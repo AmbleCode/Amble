@@ -24,4 +24,5 @@ export const SheetHeaderMenuButton = Empty;
 export const SheetHeaderSubtitle = Empty;
 export const SheetHeaderView = Empty;
 export const InlineHeaderView = Empty;
+export const AdaptiveTextInput = Empty;
 export const SheetFooter = Passthrough;

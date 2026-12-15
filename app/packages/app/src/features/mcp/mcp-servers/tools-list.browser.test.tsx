@@ -54,6 +54,7 @@ vi.mock("react-i18next", async () => {
     return resolve(en, path);
   };
   return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
     useTranslation: () => ({
       t: (key: string, values: Record<string, string | number> = {}) => {
         const template = lookup(key, values);

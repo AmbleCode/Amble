@@ -113,7 +113,8 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/components/settings/panel-visibility", () => ({
   usePanelVisible: () => fixture.visible,
 }));
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useHostFeature: (_serverId: string, feature: string) =>
     feature === "harnessExperimentSelection" ? fixture.selectionSupported : fixture.supported,
 }));

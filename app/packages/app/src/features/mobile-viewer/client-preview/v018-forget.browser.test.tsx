@@ -91,6 +91,7 @@ vi.mock("expo-router", () => ({
 }));
 vi.mock("@/desktop/browser/pane", () => ({ BrowserPane: () => null }));
 vi.mock("@/desktop/browser/store", () => ({
+  resolveBrowserRoutingMode: () => "host",
   useBrowserStore: {
     getState: () => ({
       createBrowser: () => "viewer",
