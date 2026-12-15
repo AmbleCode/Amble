@@ -1750,6 +1750,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/timeline/internal/agent-timeline.ts`
 - `packages/server/src/server/agent/timeline/internal/backend.ts`
 - `packages/server/src/server/agent/timeline/internal/provider-history.ts`
+- `packages/server/src/server/agent/timeline/internal/sqlite-backend.ts`
+- `packages/server/src/server/agent/timeline/sqlite-backend.test.ts`
 - `packages/server/src/server/agent/tools/paseo-tool-serialization.ts`
 - `packages/server/src/server/agent/tools/paseo-tools.ts`
 - `packages/server/src/server/agent/tools/plugin-tools.ts`
