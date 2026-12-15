@@ -233,16 +233,29 @@ export function createAddonCapture(input: {
       return documents.check(contents, permission, requestingOrigin, details);
     },
     displayMedia(request, callback) {
+      const refuse = (reason: string) => {
+        deps.warn(
+          `[addon-capture] ${ADDON_CAPTURE_UNAVAILABLE}: screen request refused: ${reason}`,
+        );
+        callback({});
+      };
       const deny = () => callback({});
       const frame = request.frame;
       const origin = recorderOrigin(frame?.url);
       const top = frame?.top;
-      if (!frame || !origin || !top || top === frame || !isApp(top.url)) return deny();
-      if (!request.userGesture || !request.videoRequested || choosing) return deny();
+      // Frames are compared by their process and routing ids as well, since Electron may hand
+      // back a second object for the same frame.
+      const same = (a: { processId: number; routingId: number }, b: typeof a) =>
+        a === b || (a.processId === b.processId && a.routingId === b.routingId);
+      if (!frame || !origin) return refuse("not a recorder frame");
+      if (!top || same(top, frame) || !isApp(top.url)) return refuse("not framed by the app");
+      if (!request.userGesture) return refuse("no click behind it");
+      if (!request.videoRequested) return refuse("no video requested");
+      if (choosing) return refuse("a screen is already being chosen");
       const contents = BrowserWindow.getAllWindows()
         .map((window) => window.webContents)
-        .find((candidate) => candidate.mainFrame === top);
-      if (!contents) return deny();
+        .find((candidate) => same(candidate.mainFrame, top));
+      if (!contents) return refuse("the app window was not found");
       choosing = true;
       const url = frame.url;
       const answer = async () => {
