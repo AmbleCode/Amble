@@ -76,6 +76,7 @@ function appDetail(app: AppAccessApp): string {
 }
 
 function deviceSeen(device: AppAccessDevice): string {
+  if (device.connected) return "Connected now";
   if (device.lastSeenAt) return `Last seen ${formatTimeAgo(new Date(device.lastSeenAt))}`;
   if (device.pairedAt) return `Added ${formatTimeAgo(new Date(device.pairedAt))}`;
   return "";

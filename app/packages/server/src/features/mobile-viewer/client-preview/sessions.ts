@@ -199,6 +199,29 @@ export class PreviewSessions {
     );
   }
 
+  /** A recently contacted, authorized lease for this exact app. */
+  hasConnectedViewer(principals: readonly string[], target: PreviewTarget): boolean {
+    for (const [token, session] of this.sessions) {
+      if (
+        principals.includes(session.principalId) &&
+        session.target.workspaceId === target.workspaceId &&
+        session.target.scriptName === target.scriptName &&
+        this.dependencies.now() < session.expiresAt &&
+        this.viewingActive(token) &&
+        this.dependencies.allows(session.principalId, session.target) &&
+        session.viewingAllowed?.() !== false
+      ) {
+        const runtime = this.dependencies.resolve(session.principalId, target);
+        if (
+          runtime?.runtimeId === session.runtime.runtimeId &&
+          runtime.port === session.runtime.port
+        )
+          return true;
+      }
+    }
+    return false;
+  }
+
   /** Bind a host-owned budget guard to the already authorized lease. */
   restrict(token: string, allowed: () => boolean): void {
     const session = this.sessions.get(token);

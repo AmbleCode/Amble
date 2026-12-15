@@ -31,6 +31,7 @@ export const PreviewAccessStateSchema = z
           pairedBy: Id.optional(),
           pairedAt: z.number().optional(),
           lastSeenAt: z.number().optional(),
+          connected: z.boolean().optional(),
           launchPolicy: z.enum(["start-or-attach", "attach-only"]),
           nativeScope: NativePreviewGrantScopeSchema.optional(),
           desktopAccess: z.boolean(),
@@ -61,6 +62,7 @@ export const PreviewAccessStateRequestSchema = z
   .object({
     type: z.literal("preview.access.state.request"),
     requestId: Id,
+    includePresence: z.literal(true).optional(),
   })
   .strict();
 export const PreviewAccessApproveRequestSchema = PreviewAccessApprovalSchema.extend({
