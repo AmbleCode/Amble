@@ -247,7 +247,9 @@ test.describe("Agent message rewind", () => {
     }
   });
 
-  test("keeps a pre-acknowledgement turn running after rewind is rejected", async ({ page }) => {
+  test("keeps a pre-acknowledgement turn running after rewind is rejected", async ({
+    page,
+  }, testInfo) => {
     test.setTimeout(150_000);
     // The provider acknowledges the prompt after this delay. A loaded runner needs more than two
     // seconds to hover, open the menu and confirm, and a rewind after the acknowledgement succeeds.
@@ -269,7 +271,18 @@ test.describe("Agent message rewind", () => {
 
       await rewindConversation(page, userMessage, prompt);
 
-      await expect(page.getByText(rewindError, { exact: true })).toBeVisible();
+      try {
+        await expect(page.getByText(rewindError, { exact: true })).toBeVisible();
+      } catch (error) {
+        // Playwright snapshots after cleanup deletes the workspace, so capture what was on screen now.
+        await page.screenshot({ path: testInfo.outputPath("pre-cleanup.png") });
+        const pageText = await page.locator("body").innerText();
+        await testInfo.attach("pre-cleanup-page-text", {
+          body: pageText,
+          contentType: "text/plain",
+        });
+        throw error;
+      }
       await expectAgentReadyToInterrupt(page);
       await expectTurnCompletesNormally(page, agent);
     } finally {
