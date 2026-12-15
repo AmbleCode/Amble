@@ -3,9 +3,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 // Link pairing enrolls through the owner client, which is a platform seam that does not
 // exist under node. Admit with the offer the invitation already carries.
+const ownerFixture = vi.hoisted(() => ({
+  pairings: [] as Array<{ serverId: string }>,
+  accountAdmissions: [] as string[],
+}));
 vi.mock("@/features/remote-routes/remote-access/client", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
+  listSavedOwnerConnections: async () => ownerFixture.pairings,
   getOwnerEnrollmentClient: () => ({
+    enrollWithAccount: async ({ offer }: { offer: { serverId: string } }) => {
+      ownerFixture.accountAdmissions.push(offer.serverId);
+      return { serverId: offer.serverId, label: "owner", offer };
+    },
     enroll: async (invitation: { offer: { serverId: string } }) => ({
       serverId: invitation.offer.serverId,
       label: "owner",
@@ -2699,68 +2708,6 @@ describe("HostRuntimeController", () => {
     });
   });
 
-  it("wakes an active routed client before an unrelated direct probe settles", async () => {
-    useHostRuntimeClock();
-    const route: HostConnection = {
-      id: "via:srv_parent",
-      type: "routed",
-      originServerId: "srv_parent",
-    };
-    const host = makeHost({ connections: [route] });
-    const client = makeConnectedProbeClient(5);
-    const directProbeStarted = createDeferred<void>();
-    const directProbe = createDeferred<void>();
-    let directProbeCalls = 0;
-    const controller = new HostRuntimeController({
-      host,
-      deps: {
-        getClientId: async () => "blocked-direct-probe",
-        createClient: () => new FakeDaemonClient() as unknown as DaemonClient,
-        connectToDaemon: async ({ connection }) => {
-          if (connection.type === "directTcp") {
-            directProbeCalls += 1;
-            directProbeStarted.resolve();
-            await directProbe.promise;
-            throw new Error("Direct connection unavailable");
-          }
-          return {
-            client: client as unknown as DaemonClient,
-            serverId: host.serverId,
-            hostname: host.label,
-          };
-        },
-      },
-    });
-    await controller.start({ autoProbe: false });
-    client.setConnectionState({
-      status: "disconnected",
-      reason: "origin offline",
-      nextRetryAt: new Date(Date.now() + 12000).toISOString(),
-    });
-    const probing = controller.updateHost({
-      ...host,
-      connections: [
-        route,
-        { id: "direct:unreachable", type: "directTcp", endpoint: "unreachable:6767" },
-      ],
-    });
-    await directProbeStarted.promise;
-    const recovering = controller.reconnectVia("srv_parent");
-    try {
-      expect(client.ensureConnectedCalls).toBe(1);
-      expect(controller.getSnapshot().connectionStatus).toBe("online");
-      expect(directProbeCalls).toBe(1);
-      await vi.advanceTimersByTimeAsync(0);
-      expect(client.ensureConnectedCalls).toBe(1);
-      expect(directProbeCalls).toBe(1);
-    } finally {
-      directProbe.resolve();
-      await Promise.all([probing, recovering]);
-      await controller.stop();
-    }
-    expect(directProbeCalls).toBe(1);
-  });
-
   it("keeps active client generation stable during background probe cycles", async () => {
     useHostRuntimeClock();
     const host = makeHost({
@@ -2860,309 +2807,125 @@ async function readRegistry(storage: HostRuntimeStorage): Promise<unknown> {
 }
 
 describe("HostRuntimeStore", () => {
-  function gatewayRecoveryFixture() {
-    const parent = new FakeDaemonClient();
-    parent.connectedHosts = true;
-    parent.hostDirectory = Promise.resolve({
-      self: { serverId: "srv_parent", label: "parent" },
-      hosts: ["srv_child", "srv_healthy"].map((serverId) => ({
-        registrationId: `reg_${serverId}`,
-        serverId,
-        label: serverId,
-        source: { id: "user", key: serverId },
-        metadata: {},
-        enabled: true,
-        status: "online" as const,
-        targetDescription: "relay",
-        lastOnlineAt: null,
-        nextRetryAt: null,
-        error: null,
-      })),
-    });
-    const parentReady = createDeferred<void>();
-    const child = makeConnectedProbeClient(5);
-    const healthy = makeConnectedProbeClient(5);
-    const unrelated = makeConnectedProbeClient(5);
-    const attempts = new Map<string, number>();
-    const hosts = [
-      makeHost({
-        serverId: "srv_parent",
-        connections: [
-          {
-            id: "relay:parent",
-            type: "relay",
-            relayEndpoint: "relay.paseo.sh:443",
-            daemonPublicKeyB64: "pk_parent",
-          },
-        ],
-      }),
-      ...["srv_child", "srv_healthy"].map((serverId) =>
-        makeHost({
-          serverId,
-          connections: [
-            {
-              id: "via:srv_parent",
-              type: "routed" as const,
-              originServerId: "srv_parent",
-            },
-          ],
-        }),
-      ),
-      makeHost({
-        serverId: "srv_unrelated",
-        connections: [
-          {
-            id: "direct:unrelated:6767",
-            type: "directTcp",
-            endpoint: "unrelated:6767",
-          },
-        ],
-      }),
-    ];
-    const store = new HostRuntimeStore({
-      storage: createMemoryHostRuntimeStorage({
-        "@paseo:e2e": "1",
-        "@paseo:daemon-registry": JSON.stringify(hosts),
-      }),
-      deps: {
-        getClientId: async () => "gateway-recovery",
-        createClient: () => new FakeDaemonClient() as unknown as DaemonClient,
-        connectToDaemon: async ({ host, connection }) => {
-          attempts.set(host.serverId, (attempts.get(host.serverId) ?? 0) + 1);
-          let client: FakeDaemonClient;
-          if (host.serverId === "srv_parent") {
-            await parentReady.promise;
-            parent.setConnectionState({ status: "connected" });
-            client = parent;
-          } else if (connection.type === "routed") {
-            if (!parent.isConnected) throw new Error("Origin host srv_parent is unavailable");
-            client = host.serverId === "srv_child" ? child : healthy;
-          } else {
-            client = unrelated;
-          }
-          return {
-            client: client as unknown as DaemonClient,
-            serverId: host.serverId,
-            hostname: host.label,
-          };
-        },
-      },
-    });
-    return { store, parent, parentReady, child, healthy, unrelated, attempts };
-  }
-
-  it("retries saved child routes immediately when their relay gateway first connects", async () => {
-    useHostRuntimeClock();
-    const { store, parentReady, attempts } = gatewayRecoveryFixture();
-    try {
-      await store.boot();
-      await vi.advanceTimersByTimeAsync(100);
-      expect(attempts.get("srv_child")).toBe(1);
-      expect(store.getSnapshot("srv_child")?.connectionStatus).not.toBe("online");
-      parentReady.resolve();
-      await vi.advanceTimersByTimeAsync(0);
-      expect(store.getSnapshot("srv_parent")?.connectionStatus).toBe("online");
-      expect(store.getSnapshot("srv_child")?.connectionStatus).toBe("online");
-      expect(store.getSnapshot("srv_healthy")?.connectionStatus).toBe("online");
-      expect(attempts.get("srv_child")).toBe(2);
-      expect(attempts.get("srv_healthy")).toBe(2);
-      expect(attempts.get("srv_unrelated")).toBe(1);
-    } finally {
-      store.syncHosts([]);
-    }
-  });
-
-  it("wakes disconnected routed clients on gateway recovery without disturbing healthy hosts", async () => {
-    useHostRuntimeClock();
-    const { store, parent, parentReady, child, healthy, unrelated } = gatewayRecoveryFixture();
-    try {
-      parentReady.resolve();
-      await store.boot();
-      await vi.advanceTimersByTimeAsync(2000);
-      expect(store.getSnapshot("srv_child")?.connectionStatus).toBe("online");
-      parent.setConnectionState({ status: "disconnected", reason: "relay lost" });
-      child.setConnectionState({
-        status: "disconnected",
-        reason: "origin offline",
-        nextRetryAt: new Date(Date.now() + 12000).toISOString(),
-      });
-      parent.setConnectionState({ status: "connected" });
-      await vi.advanceTimersByTimeAsync(0);
-      expect(child.ensureConnectedCalls).toBe(1);
-      expect(store.getSnapshot("srv_child")?.connectionStatus).toBe("online");
-      expect(healthy.ensureConnectedCalls).toBe(0);
-      expect(unrelated.ensureConnectedCalls).toBe(0);
-      parent.setConnectionState({ status: "connected" });
-      await vi.advanceTimersByTimeAsync(0);
-      expect(child.ensureConnectedCalls).toBe(1);
-    } finally {
-      store.syncHosts([]);
-    }
-  });
-
-  it.each([false, true])(
-    "keeps B and C distinct with routed and direct candidates (B direct first: %s)",
-    async (directFirst) => {
-      const directory = new Deferred<HostDirectory>();
-      const origin = new FakeDaemonClient();
-      origin.setConnectionState({ status: "connected" });
-      origin.connectedHosts = true;
-      origin.hostDirectory = directory.promise;
-      const store = new HostRuntimeStore({
-        storage: createMemoryHostRuntimeStorage(),
-        deps: {
-          createClient: ({ host }) =>
-            (host.serverId === "srv_a"
-              ? origin
-              : new FakeDaemonClient()) as unknown as DaemonClient,
-          connectToDaemon: async ({ host }) => ({
-            client: (host.serverId === "srv_a"
-              ? origin
-              : makeConnectedProbeClient(5)) as unknown as DaemonClient,
-            serverId: host.serverId,
-            hostname: host.label,
-          }),
-          getClientId: async () => "cid_fleet_candidates",
-        },
-      });
-      const addDirectB = () =>
-        store.upsertDirectConnection({
-          serverId: "srv_b",
-          endpoint: "b:6767",
-          label: "My B",
-        });
-      try {
-        if (directFirst) await addDirectB();
-        await store.upsertDirectConnection({
-          serverId: "srv_c",
-          endpoint: "c:6767",
-          label: "My C",
-        });
-        await store.upsertDirectConnection({ serverId: "srv_a", endpoint: "a:6767" });
-        await waitForHostOnline(store, "srv_a");
-        directory.resolve({
-          self: { serverId: "srv_a", label: "A" },
-          hosts: ["b", "c"].map((target) => ({
-            registrationId: `reg_${target}`,
-            serverId: `srv_${target}`,
-            label: `Fleet ${target.toUpperCase()}`,
-            source: { id: "user", key: target },
-            metadata: {},
-            enabled: true,
-            status: "online" as const,
-            targetDescription: `${target}:6767`,
-            lastOnlineAt: null,
-            nextRetryAt: null,
-            error: null,
-          })),
-        });
-        await vi.waitFor(() =>
-          expect(store.getHosts()).toContainEqual(
-            expect.objectContaining({
-              serverId: "srv_b",
-              connections: expect.arrayContaining([
-                { id: "via:srv_a", type: "routed", originServerId: "srv_a" },
-              ]),
-            }),
-          ),
-        );
-        await waitForHostOnline(store, "srv_b");
-        if (!directFirst) await addDirectB();
-        const targets = store.getHosts().filter((host) => host.serverId === "srv_b");
-        expect(targets).toHaveLength(1);
-        expect(targets[0]?.connections).toEqual(
-          expect.arrayContaining([
-            { id: "via:srv_a", type: "routed", originServerId: "srv_a" },
-            { id: "direct:b:6767", type: "directTcp", endpoint: "b:6767", useTls: false },
-          ]),
-        );
-        expect(targets[0]?.connections).toHaveLength(2);
-        expect(targets[0]?.label).toBe(directFirst ? "My B" : "Fleet B");
-        expect(store.getSnapshot("srv_b")?.connectionStatus).toBe("online");
-        expect(store.getHosts()).toHaveLength(3);
-        const targetC = store.getHosts().find((host) => host.serverId === "srv_c");
-        expect(targetC).toMatchObject({
-          serverId: "srv_c",
-          label: "My C",
-          connections: [
-            { id: "direct:c:6767", type: "directTcp", endpoint: "c:6767", useTls: false },
-            { id: "via:srv_a", type: "routed", originServerId: "srv_a" },
-          ],
-        });
-        await waitForHostOnline(store, "srv_c");
-        expect(store.getSnapshot("srv_c")?.connectionStatus).toBe("online");
-      } finally {
-        store.syncHosts([]);
-      }
-    },
-  );
-
-  it("keeps one saved computer when discovery lists it again while it is being paired", async () => {
+  it("adds no computer and no route from a connected computer's host list", async () => {
     const directory = new Deferred<HostDirectory>();
     const origin = new FakeDaemonClient();
     origin.setConnectionState({ status: "connected" });
     origin.connectedHosts = true;
     origin.hostDirectory = directory.promise;
+    const attempted: Array<[string, string]> = [];
     const storage = createMemoryHostRuntimeStorage();
     const store = new HostRuntimeStore({
       storage,
       deps: {
         createClient: ({ host }) =>
           (host.serverId === "srv_a" ? origin : new FakeDaemonClient()) as unknown as DaemonClient,
-        connectToDaemon: async ({ host }) => ({
-          client: (host.serverId === "srv_a"
-            ? origin
-            : makeConnectedProbeClient(5)) as unknown as DaemonClient,
-          serverId: host.serverId,
-          hostname: host.label,
-        }),
-        getClientId: async () => "cid_paired_twice",
+        connectToDaemon: async ({ host, connection }) => {
+          attempted.push([host.serverId, connection.type]);
+          return {
+            client: (host.serverId === "srv_a"
+              ? origin
+              : makeConnectedProbeClient(5)) as unknown as DaemonClient,
+            serverId: host.serverId,
+            hostname: host.label,
+          };
+        },
+        getClientId: async () => "cid_no_borrowed_routes",
       },
     });
-    const savedIds = () => store.getHosts().map((host) => host.serverId);
-    const offer = {
-      serverId: "srv_b",
-      daemonPublicKeyB64: "pk_b",
-      relayEndpoint: "relay.example.test:443",
-      relayUseTls: true,
-    };
     try {
+      await store.upsertDirectConnection({ serverId: "srv_c", endpoint: "c:6767", label: "My C" });
       await store.upsertDirectConnection({ serverId: "srv_a", endpoint: "a:6767" });
       await waitForHostOnline(store, "srv_a");
-      await store.enrollHost({
-        invitation: { kind: "lyre-owner-v1", code: "1", offer, permissions: ["daemon.manage"] },
-        enroll: async () => {
-          // The other computer's directory arrives while the new owner credential is issued.
-          directory.resolve({
-            self: { serverId: "srv_a", label: "A" },
-            hosts: [
-              {
-                registrationId: "reg_b",
-                serverId: "srv_b",
-                label: "Studio PC",
-                source: { id: "user", key: "b" },
-                metadata: {},
-                enabled: true,
-                status: "online" as const,
-                targetDescription: "b:6767",
-                lastOnlineAt: null,
-                nextRetryAt: null,
-                error: null,
-              },
-            ],
-          });
-          await vi.waitFor(() => expect(savedIds()).toContain("srv_b"));
-          return { serverId: "srv_b", label: "owner", offer };
-        },
+      directory.resolve({
+        self: { serverId: "srv_a", label: "A" },
+        hosts: ["b", "c"].map((target) => ({
+          registrationId: `reg_${target}`,
+          serverId: `srv_${target}`,
+          label: `Fleet ${target.toUpperCase()}`,
+          source: { id: "user", key: target },
+          metadata: {},
+          enabled: true,
+          status: "online" as const,
+          targetDescription: `${target}:6767`,
+          lastOnlineAt: null,
+          nextRetryAt: null,
+          error: null,
+        })),
       });
+      await directory.promise;
+      await waitForHostOnline(store, "srv_c");
+      expect(store.getHosts().map((host) => host.serverId)).toEqual(["srv_c", "srv_a"]);
+      expect(store.getHosts()[0]).toMatchObject({
+        label: "My C",
+        connections: [{ id: "direct:c:6767", type: "directTcp", endpoint: "c:6767" }],
+      });
+      expect(store.getHosts()[0]?.connections).toHaveLength(1);
+      expect(attempted.filter(([serverId]) => serverId === "srv_b")).toEqual([]);
+      expect(attempted.filter(([, type]) => type === "routed")).toEqual([]);
+    } finally {
+      store.syncHosts([]);
+    }
+  });
 
-      // Every list of computers, workspaces included, is built from these ids.
-      expect(savedIds()).toEqual(["srv_a", "srv_b"]);
-      const paired = store.getHosts().find((host) => host.serverId === "srv_b");
-      expect(paired?.label).toBe("Studio PC");
-      expect(paired?.connections.map((connection) => connection.type)).toEqual(["relay", "routed"]);
-      const stored = (await readRegistry(storage)) as HostProfile[];
-      expect(stored.map((host) => host.serverId)).toEqual(["srv_a", "srv_b"]);
+  it("removes saved routes through another computer and keeps this device's own", async () => {
+    const via: HostConnection = { id: "via:srv_a", type: "routed", originServerId: "srv_a" };
+    const { store, storage } = await bootWithRegistry(
+      JSON.stringify([
+        makeHost({ serverId: "srv_a", connections: [directA] }),
+        makeHost({ serverId: "srv_b", connections: [via], preferredConnectionId: via.id }),
+        makeHost({ serverId: "srv_c", connections: [via, directB], preferredConnectionId: via.id }),
+      ]),
+    );
+    try {
+      expect(store.getHosts().map((host) => host.serverId)).toEqual(["srv_a", "srv_c"]);
+      expect(store.getHosts()[1]?.connections).toEqual([{ ...directB, useTls: false }]);
+      expect(store.getHosts()[1]?.preferredConnectionId).toBeNull();
+      await vi.waitFor(async () =>
+        expect(JSON.stringify(await readRegistry(storage))).not.toContain("routed"),
+      );
+    } finally {
+      store.syncHosts([]);
+    }
+  });
+
+  it("keeps every network path of this device's own while removing the routes through a computer", async () => {
+    const via: HostConnection = { id: "via:srv_a", type: "routed", originServerId: "srv_a" };
+    const own: HostConnection[] = [
+      {
+        id: "direct:100.101.102.103:6767",
+        type: "directTcp",
+        endpoint: "100.101.102.103:6767",
+        useTls: false,
+      },
+      {
+        id: "direct:studio.tail1234.ts.net:443",
+        type: "directTcp",
+        endpoint: "studio.tail1234.ts.net:443",
+        useTls: true,
+      },
+      // Behind a subnet router or exit node a computer keeps its private address.
+      {
+        id: "direct:192.168.50.7:6767",
+        type: "directTcp",
+        endpoint: "192.168.50.7:6767",
+        useTls: false,
+      },
+      // The user's own SSH config, ProxyJump included, resolves this alias.
+      { id: "ssh:office-behind-jump::", type: "remoteSsh", host: "office-behind-jump" },
+      {
+        id: "relay:wss:relay.example.test:443",
+        type: "relay",
+        relayEndpoint: "relay.example.test:443",
+        useTls: true,
+        daemonPublicKeyB64: "pk",
+      },
+    ];
+    const { store } = await bootWithRegistry(
+      JSON.stringify([makeHost({ serverId: "srv_b", connections: [...own, via] })]),
+    );
+    try {
+      expect(store.getHosts()[0]?.connections).toEqual(own);
     } finally {
       store.syncHosts([]);
     }
@@ -3230,7 +2993,6 @@ describe("HostRuntimeStore", () => {
       expect(remote?.label).toBe("WORKSTN-7K2Q9D4");
       expect(store.getHosts()[1]?.connections.map((connection) => connection.id)).toEqual([
         relayFor("pk_mac").id,
-        viaRemote.id,
       ]);
       await vi.waitFor(async () => expect(await readRegistry(storage)).toHaveLength(3));
     } finally {
@@ -3307,7 +3069,7 @@ describe("HostRuntimeStore", () => {
         serverId: "srv_twice",
         label: "Studio PC",
         preferredConnectionId: directA.id,
-        connections: [directA, routed],
+        connections: [directA],
       });
       await vi.waitFor(async () => expect(await readRegistry(storage)).toHaveLength(1));
     } finally {
@@ -5936,5 +5698,82 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
 
     expect(seenProbes).not.toContainEqual(expect.objectContaining({ endpoint: "metro-host:8081" }));
     expect(store.getHosts()).toHaveLength(0);
+  });
+});
+
+describe("account pairing for a computer saved without one", () => {
+  const offer = {
+    serverId: "srv_saved",
+    daemonPublicKeyB64: "A".repeat(43) + "=",
+    relayEndpoint: "relay.example:443",
+    relayUseTls: true,
+  };
+  const saved = () =>
+    makeHost({
+      serverId: offer.serverId,
+      connections: [
+        { id: "ssh:office", type: "remoteSsh", host: "office" },
+        {
+          id: "relay:wss:relay.example:443",
+          type: "relay",
+          relayEndpoint: offer.relayEndpoint,
+          useTls: true,
+          daemonPublicKeyB64: offer.daemonPublicKeyB64,
+        },
+      ],
+    });
+  const boot = async (host: HostProfile = saved()) => {
+    const store = new HostRuntimeStore({
+      storage: createMemoryHostRuntimeStorage({
+        "@paseo:daemon-registry": JSON.stringify([host]),
+        "@paseo:e2e": "1",
+      }),
+      deps: makeDeps({}, []),
+    });
+    await store.boot();
+    return store;
+  };
+
+  it("pairs it and keeps its other connections", async () => {
+    ownerFixture.pairings = [];
+    ownerFixture.accountAdmissions = [];
+    const store = await boot();
+
+    const profile = await store.repairAccountConnection({ offer, accessToken: "token" });
+
+    expect(ownerFixture.accountAdmissions).toEqual([offer.serverId]);
+    expect(profile.accountPaired).toBe(true);
+    expect(profile.connections.map((connection) => connection.type)).toEqual([
+      "remoteSsh",
+      "relay",
+    ]);
+  });
+
+  it("keeps an account-paired profile pinned to its saved key", async () => {
+    ownerFixture.pairings = [];
+    ownerFixture.accountAdmissions = [];
+    const store = await boot({
+      ...makeHost({
+        serverId: offer.serverId,
+        connections: [{ id: "ssh:office", type: "remoteSsh", host: "office" }],
+      }),
+      accountPaired: true,
+    });
+
+    await expect(store.repairAccountConnection({ offer, accessToken: "token" })).rejects.toThrow(
+      "OWNER_IDENTITY_DENIED",
+    );
+    expect(ownerFixture.accountAdmissions).toEqual([]);
+  });
+
+  it("never replaces a pairing made by invitation", async () => {
+    ownerFixture.pairings = [{ serverId: offer.serverId }];
+    ownerFixture.accountAdmissions = [];
+    const store = await boot();
+
+    await expect(store.repairAccountConnection({ offer, accessToken: "token" })).rejects.toThrow(
+      "OWNER_ACCOUNT_REPAIR_UNAVAILABLE",
+    );
+    expect(ownerFixture.accountAdmissions).toEqual([]);
   });
 });

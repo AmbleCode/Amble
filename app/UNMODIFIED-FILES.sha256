@@ -8,7 +8,6 @@ b36854863010d4784a2d31c2bf40627b4bdfff02285d318c5ad1ae07bfb1bb5f  app/.gitignore
 46be4cfe16afced96c268a5db53dba5059c583ddab7895adb4e1f53f91038adb  app/docs/agent-stream-performance.md
 edbe372fb7f5c115cf7e5915143157f55076a4bd805ee2ca6f9ebf02f045b99d  app/docs/browser-capture-harness.md
 043c0dda624597cc5b109f9d6f99b52d59923311c335d020ca2b95c867e872be  app/docs/coding-standards.md
-f2f3db462d771c40642ba64aa45e7584ecbed4654933eee2b522ccc5804931b1  app/docs/connected-hosts.md
 f0483a91f0afa8f8d4ed4fc745d5fb51cf6f366b7f940ef92f458fcfe6fc7dbb  app/docs/drag-reorder.md
 1cda26624c89555b6dc70d359c3f4ce7c3241b405fd9b6491137c059238fa013  app/docs/file-icons.md
 ec4b91cf09ee3971b182f8b89a1cbd9be70bd863463d6674e86d5b3c5cff6a03  app/docs/floating-panels.md
@@ -253,7 +252,6 @@ ca3451590516bb6471389e041a4bb74eb9466d0bc75e1fcfe91ad05607ea08eb  app/packages/a
 5bb726e0ef607ae78ecbf2cf958e2d4382d65e34fa102eeab969aab5e0f7bfaf  app/packages/app/e2e/browser/startup-loading.spec.ts
 230741bd9807c5d2251c3bae62013b1d5444e7886986f74a9ca6ebcade1365a8  app/packages/app/e2e/browser/streaming-markdown.spec.ts
 51aa5270a0c7382c0fac5f36c73659add4ea584b5fb8f688234924597adb8a86  app/packages/app/e2e/browser/subagent-detach.spec.ts
-3c75cd4ae87764a9ee940d2483003e012a20e5808f05c940b1875a4248e4da8e  app/packages/app/e2e/browser/subagent-origin-pane.spec.ts
 e2a93f454782dde7b29b19a67ca461ef5460382cfadf50ed368e89a40aefa6bc  app/packages/app/e2e/browser/terminal-activity-indicators.spec.ts
 72d2755f34ada5a0cd6bde6fc3abc843b4c3624311599676c0551abad2f891d0  app/packages/app/e2e/browser/terminal-alternate-screen.spec.ts
 3cb5bf4f7128230414fa4b5a5c1adb4830d2c38cf922a9bb27e67e20203813b8  app/packages/app/e2e/browser/terminal-find.spec.ts
@@ -4820,15 +4818,12 @@ b66f3537a4a83984435e7ef4dfcc45417f141c62bd65650030f8aea8c0385d9d  app/packages/s
 2704e0a83dc2aa914f17d193a010bc5db6d2c4f1b25851b90df184b258dc181f  app/packages/server/src/server/config-relay.test.ts
 d9a499bd396839decb275dcf5dbb4916c95fb9cd3658a58bbdb2f2b43006b1a5  app/packages/server/src/server/config-tools.test.ts
 03efc5eaef70370d76c177fa43e576c4595f550895018dc0ddd9f65099ba72ae  app/packages/server/src/server/config-web-ui.test.ts
-829aa630604f8f080ee45a557cfb87af576933800b9a485723a444bb5d1f9e19  app/packages/server/src/server/connected-clients.e2e.test.ts
 bb1679d5d309615a4ad13a67af7e506b2095ba540849851361d4b90047a2a7fe  app/packages/server/src/server/connected-clients.test.ts
 365148dc7fd925bf0d1513e7cac44fa286422b1623708803476dfe3eb1e63a02  app/packages/server/src/server/connected-clients.ts
 49780d491cbf8a3f417b3259432bc617e6957cb1883f230db1da5f7141fd6bc1  app/packages/server/src/server/connected-hosts/flow-control.ts
 d76b58babe4c808e23bece4e3d6968370c28b05700234fd5fa4da04eacd89aae  app/packages/server/src/server/connected-hosts/index.ts
 7ca5fd8b734c14d9720bb5e23cc7bd21e962792021c5a80b84e1636adea5e511  app/packages/server/src/server/connected-hosts/link.test.ts
 f7ae049959fcd251e3e6e3632aa3f457e45fbfef42198f6edb46de19b2d2e0a9  app/packages/server/src/server/connected-hosts/link.ts
-cd0cf1b5a6a6c09f702893544cf1ac95cb22fd27aaa4cb41c226c47573c29bf0  app/packages/server/src/server/connected-hosts/session.test.ts
-6f34f4b6360cee66e553eb3b48ee366159ca03d147e54fc521af1d8823759636  app/packages/server/src/server/connected-hosts/session.ts
 2fe109b64b91086b0ced01787da5ea1a52e3ca793e975ebfe9d7c44060c7dfbb  app/packages/server/src/server/creation/creation.e2e.test.ts
 ca2ec7d399e8a7bd52783876180cf09ae98ccf4f0646253084e01ab68e376ed6  app/packages/server/src/server/creation/index.test.ts
 1a6070992e355bb8bc3bebb2d92f353d609fa5ed07797decbf981477b3f3aeef  app/packages/server/src/server/daemon-e2e/acp-child-exit-recovery.e2e.test.ts

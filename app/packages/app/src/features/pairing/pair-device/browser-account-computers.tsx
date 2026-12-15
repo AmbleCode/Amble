@@ -10,12 +10,14 @@ import {
   AccountComputerPickerHeader,
   AccountComputerTile,
   AccountSignInPanel,
-  getAccountAccessToken,
   getAccountBridge,
   getAccountSessionGeneration,
   isAccountSessionCurrent,
   reconcileDiscoveredHosts,
 } from "@/features/account-billing/account";
+import { listSavedOwnerConnections } from "@/features/remote-routes/remote-access/client";
+import { acceptsAccountKey } from "@/features/remote-routes/device-restore/saved-computer-key";
+import { accountAdmissionToken } from "@/features/remote-routes/device-restore/saved-computer-pairing";
 import { useHosts, useHostMutations } from "@/runtime/host-runtime";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -61,6 +63,23 @@ function isCurrentAccountAdmission(
   accountGeneration: number,
 ) {
   return operation === current && isAccountSessionCurrent(userId, accountGeneration);
+}
+
+/**
+ * A computer can be saved here (SSH or direct) with no pairing on this
+ * device, which app preview needs. Such a computer stays selectable.
+ */
+function needsPairing(
+  entry: Entry,
+  savedHosts: readonly HostProfile[],
+  pairingIds: ReadonlySet<string> | null,
+) {
+  if (!pairingIds || pairingIds.has(entry.offer.serverId)) return false;
+  return savedHosts.some(
+    (host) =>
+      host.serverId === entry.offer.serverId &&
+      acceptsAccountKey(host, entry.offer.daemonPublicKeyB64),
+  );
 }
 
 function pairingActionLabel(pending: boolean, selectedCount: number) {
@@ -154,7 +173,9 @@ export function BrowserAccountComputers({
   }): void;
 }) {
   const savedHosts = useHosts();
-  const { enrollAccountHost } = useHostMutations();
+  const { enrollAccountHost, repairAccountConnection } = useHostMutations();
+  // Computers this device holds a pairing for; null until read, so nothing is offered early.
+  const [pairingIds, setPairingIds] = useState<ReadonlySet<string> | null>(null);
   const [status, setStatus] = useState<HostDirectoryStatus | null>(null);
   const [busy, setBusy] = useState(false);
   // False until a directory read has settled, so the first paint is a spinner, not "none found".
@@ -186,7 +207,9 @@ export function BrowserAccountComputers({
     const accountGeneration = getAccountSessionGeneration();
     try {
       const next = HostDirectoryStatusSchema.parse(await directory({ action: "refresh" }));
+      const pairings = await listSavedOwnerConnections().catch(() => null);
       if (operation === generation.current) {
+        setPairingIds(pairings ? new Set(pairings.map((pairing) => pairing.serverId)) : null);
         setDiscoveryError("");
         setStatus(
           next.userId && !isAccountSessionCurrent(next.userId, accountGeneration) ? null : next,
@@ -222,7 +245,8 @@ export function BrowserAccountComputers({
     (entry) =>
       selectedIds.has(entry.offer.serverId) &&
       !pairedIds.has(entry.offer.serverId) &&
-      !savedHosts.some((host) => host.serverId === entry.offer.serverId),
+      (!savedHosts.some((host) => host.serverId === entry.offer.serverId) ||
+        needsPairing(entry, savedHosts, pairingIds)),
   );
   const toggleHost = useCallback(
     (serverId: string) => {
@@ -253,15 +277,18 @@ export function BrowserAccountComputers({
     setBusy(true);
     setError("");
     try {
-      const accessToken = await getAccountAccessToken();
-      if (!accessToken || !isAccountSessionCurrent(userId, accountGeneration))
+      const accessToken = await accountAdmissionToken();
+      if (!isAccountSessionCurrent(userId, accountGeneration))
         throw new Error("ACCOUNT_AUTH_REQUIRED");
       let lastSaved: { profile: HostProfile; entry: Entry } | null = null;
       for (const entry of selectedEntries) {
         if (!isCurrentAccountAdmission(operation, generation.current, userId, accountGeneration))
           return;
         const { serverId, daemonPublicKeyB64, relayEndpoint, relayUseTls } = entry.offer;
-        const profile = await enrollAccountHost({
+        const admit = savedHosts.some((host) => host.serverId === serverId)
+          ? repairAccountConnection
+          : enrollAccountHost;
+        const profile = await admit({
           offer: { serverId, daemonPublicKeyB64, relayEndpoint, relayUseTls },
           accessToken,
         });
@@ -295,7 +322,17 @@ export function BrowserAccountComputers({
       admissionPending.current = false;
       if (operation === generation.current) setBusy(false);
     }
-  }, [active, busy, onContinue, selectedEntries, status?.userId, enrollAccountHost, onSaved]);
+  }, [
+    active,
+    busy,
+    onContinue,
+    selectedEntries,
+    status?.userId,
+    savedHosts,
+    enrollAccountHost,
+    repairAccountConnection,
+    onSaved,
+  ]);
   const panel = discoveryPanel({
     busy,
     attempted,
@@ -314,9 +351,14 @@ export function BrowserAccountComputers({
         <View style={styles.grid}>
           {reconcileDiscoveredHosts(entries, savedHosts).map((row) => {
             const { entry } = row;
+            const unpaired =
+              !pairedIds.has(entry.offer.serverId) && needsPairing(entry, savedHosts, pairingIds);
             const saved =
-              pairedIds.has(entry.offer.serverId) ||
-              savedHosts.some((host) => host.serverId === entry.offer.serverId);
+              !unpaired &&
+              (pairedIds.has(entry.offer.serverId) ||
+                savedHosts.some((host) => host.serverId === entry.offer.serverId));
+            let description: string | null = saved ? "Already saved on this device" : null;
+            if (unpaired) description = "Saved here, but not paired";
             return (
               <AccountComputerTile
                 key={entry.offer.serverId}
@@ -324,7 +366,7 @@ export function BrowserAccountComputers({
                 displayName={row.displayName}
                 platform={row.platform}
                 appearance={row.appearance}
-                description={saved ? "Already saved on this device" : null}
+                description={description}
                 selected={selectedIds.has(entry.offer.serverId)}
                 disabled={busy || saved}
                 onToggle={toggleHost}

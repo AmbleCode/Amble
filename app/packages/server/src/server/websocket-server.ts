@@ -675,6 +675,7 @@ type SessionConnection = ReconnectableSessionConnection | PluginSessionConnectio
 interface SocketSessionOptions {
   principalId: string;
   sourceId?: string;
+  computerCode?: boolean;
   clientId: string;
   appVersion: string | null;
   clientCapabilities: Record<string, unknown> | null;
@@ -2777,6 +2778,7 @@ export class VoiceAssistantWebSocketServer {
         lifecycle.kind === "ephemeral-plugin"
           ? `plugin:${lifecycle.pluginId}`
           : admission.principalId,
+      computerCode: lifecycle.kind === "ephemeral-plugin",
       connectionLogger,
       listConnectedClients: (options) =>
         this.listConnectedClientsForSession(connection?.session ?? null, options),
@@ -2891,6 +2893,7 @@ export class VoiceAssistantWebSocketServer {
         return total;
       },
       sourceId: options.sourceId,
+      computerCode: options.computerCode,
       browserToolsBroker: this.browserToolsBroker,
       computerUse: this.computerUse,
       messageReactions: this.messageReactions,

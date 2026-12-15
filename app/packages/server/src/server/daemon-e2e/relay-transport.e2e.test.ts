@@ -29,6 +29,7 @@ import os from "node:os";
 
 import { generateLocalPairingOffer } from "../pairing-offer.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { connectComputerCode } from "../test-utils/computer-code-client.js";
 import { FILE_EXPLORER_STREAM_CHUNK_BYTES } from "../file-explorer/service.js";
 import {
   createClientChannel,
@@ -426,8 +427,7 @@ async function waitForCapturedLog(
           auth: { password: hashSync("relay-password", 4) },
         });
         a = await createTestPaseoDaemon();
-        origin = createHostClient(`127.0.0.1:${a.port}`, { clientId: crypto.randomUUID() });
-        await origin.connect();
+        origin = await connectComputerCode(a);
         api = createPaseoApi(origin);
         const offerUrl = await getPairingOfferUrl({
           paseoHome: b.paseoHome,

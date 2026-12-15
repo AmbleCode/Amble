@@ -2,7 +2,6 @@
 import { createHostPluginClientBundleStore } from "@/plugins/client-bundles";
 import { watchdog } from "@/watchdog";
 import { createHostLogger } from "./host-logger";
-import { createHostChannelTransport } from "@getpaseo/client/internal/hosts";
 import type { OwnedSubscription } from "@getpaseo/client";
 import type { HostDirectory } from "@getpaseo/protocol/hosts";
 import { previewTestTransport } from "./preview-test-transport";
@@ -38,7 +37,9 @@ import { mountHostSyncModules } from "@/features/host-presence/hosts/host-sync-m
 import {
   addPairedProfile,
   oneProfilePerComputer,
+  withoutRoutesThroughOtherComputers,
 } from "@/features/host-presence/hosts/registry-identity/index";
+import { acceptsAccountKey } from "@/features/remote-routes/device-restore/saved-computer-key";
 
 /** Retained here for the React Compiler warning-hook check. */
 export function shouldShowHostRuntimeConnectionWarning(
@@ -685,7 +686,6 @@ function probeIntervalForConnection(
 }
 
 function createDefaultDeps(
-  resolveOrigin: (serverId: string) => DaemonClient | null = () => null,
   onQueueSynchronized?: (serverId: string) => void,
 ): HostRuntimeControllerDeps {
   const browserHostRegistration = getDesktopBrowserHostRegistration();
@@ -735,15 +735,8 @@ function createDefaultDeps(
         localCredential: () =>
           readDesktopManagedLocalCredential({ serverId: host.serverId, connection }),
       } satisfies Omit<DaemonClientConfig, "url">;
-      if (connection.type === "routed") {
-        const origin = resolveOrigin(connection.originServerId);
-        if (!origin) throw new Error(`Origin host ${connection.originServerId} is unavailable`);
-        return new DaemonClient({
-          ...base,
-          url: "ws://routed-host/ws",
-          transportFactory: createHostChannelTransport(origin, host.serverId, clientId, null),
-        });
-      }
+      // Saved routes through another computer are removed on load; none is ever opened.
+      if (connection.type === "routed") throw new Error("ROUTE_THROUGH_COMPUTER_REFUSED");
       if (connection.type === "directSocket" || connection.type === "directPipe") {
         return new DaemonClient(
           createDirectSocketClientConfig(base, connection, desktopTransportFactory),
@@ -815,32 +808,7 @@ function createDefaultDeps(
       });
     },
     connectToDaemon: async ({ host, connection, timeoutMs }) => {
-      if (connection.type === "routed") {
-        const origin = resolveOrigin(connection.originServerId);
-        if (!origin?.isConnected)
-          throw new Error(`Origin host ${connection.originServerId} is unavailable`);
-        const client = new DaemonClient({
-          url: "ws://routed-host/ws",
-          clientId: crypto.randomUUID(),
-          transportFactory: createHostChannelTransport(
-            origin,
-            host.serverId,
-            crypto.randomUUID(),
-            null,
-          ),
-          reconnect: { enabled: false },
-          logger: createHostLogger(() => host.serverId),
-          appVersion: resolveAppVersion() ?? undefined,
-          createPluginClientBundleStore: createHostPluginClientBundleStore,
-        });
-        try {
-          await client.connect();
-          return { client, serverId: host.serverId, hostname: null };
-        } catch (error) {
-          await client.close();
-          throw error;
-        }
-      }
+      if (connection.type === "routed") throw new Error("ROUTE_THROUGH_COMPUTER_REFUSED");
       return connectToDaemon(connection, {
         ...(host.serverId ? { serverId: host.serverId } : {}),
         ...(host.password ? { password: host.password } : {}),
@@ -1071,22 +1039,6 @@ export class HostRuntimeController {
       this.updateSnapshot({ isCheckingConnection: false });
     };
     void verification.then(settled, settled);
-  }
-
-  async reconnectVia(originServerId: string): Promise<void> {
-    const routes = this.host.connections.filter(
-      (connection) =>
-        connection.type === "routed" &&
-        connection.originServerId === originServerId &&
-        !this.authRejectedConnectionIds.has(connection.id),
-    );
-    if (routes.length === 0 || !this.started || isHostRuntimeConnected(this.snapshot)) return;
-    if (routes.some((route) => route.id === this.snapshot.activeConnectionId))
-      this.ensureConnected();
-    await this.probeCycleInFlight;
-    if (!this.started || this.snapshot.connectionStatus === "online") return;
-    for (const route of routes) this.connectionLastProbedAt.delete(route.id);
-    await this.runProbeCycleNow();
   }
 
   markAgentDirectorySyncLoading(): void {
@@ -2214,6 +2166,19 @@ const REGISTRY_STORAGE_KEY = "@paseo:daemon-registry";
  * Manual sockets, SSH routes and other paired relays keep their saved order and
  * the preferred route survives when it was not the one replaced.
  */
+async function assertAccountPairable(
+  previous: HostProfile,
+  daemonPublicKeyB64: string,
+): Promise<void> {
+  // A pairing made by invitation is the person's own; the account never replaces it.
+  if (!previous.accountPaired) {
+    const paired = await listSavedOwnerConnections();
+    if (paired.some((entry) => entry.serverId === previous.serverId))
+      throw new Error("OWNER_ACCOUNT_REPAIR_UNAVAILABLE");
+  }
+  if (!acceptsAccountKey(previous, daemonPublicKeyB64)) throw new Error("OWNER_IDENTITY_DENIED");
+}
+
 function repairAccountHostProfile(host: HostProfile, connection: HostConnection): HostProfile {
   const connections: HostConnection[] = [];
   let replaced = false;
@@ -2405,10 +2370,7 @@ export class HostRuntimeStore {
     revokePushNotifications?: typeof revokePushNotifications;
   }) {
     this.deps = input?.deps ?? {
-      ...createDefaultDeps(
-        (serverId) => this.getClient(serverId),
-        (serverId) => this.resumeQueuedAgentMessages(serverId),
-      ),
+      ...createDefaultDeps((serverId) => this.resumeQueuedAgentMessages(serverId)),
       ...input?.controllerClientAdapters,
     };
     this.automaticConnections = input?.automaticConnections ?? true;
@@ -2517,7 +2479,7 @@ export class HostRuntimeStore {
         // COMPAT(connectionPassword): added in v0.9.1, remove after 2027-03-24 with stored-password migration.
         if (registry.movedConnectionPassword) shouldPersistHosts = true;
         const readable = registry.hosts.filter((entry) => !isPlaceholderServerId(entry.serverId));
-        profiles = oneProfilePerComputer(readable);
+        profiles = withoutRoutesThroughOtherComputers(oneProfilePerComputer(readable));
         if (profiles !== readable) shouldPersistHosts = true;
         if (readable.length !== registry.hosts.length && !this.unreadableHosts.hosts.length) {
           shouldPersistHosts = true;
@@ -3136,6 +3098,8 @@ export class HostRuntimeStore {
 
   /**
    * Repair an account-paired host by re-admitting this device through the host.
+   * The same path first pairs a saved computer this device holds no pairing for, such as one
+   * reached over SSH or through another computer, without dropping those routes.
    *
    * The offer must come from the authenticated account directory and must keep
    * the server id and daemon key this device already pinned; the host still
@@ -3162,13 +3126,9 @@ export class HostRuntimeStore {
       await waitForAccountPairingCleanup();
       if (!current()) throw new Error("ACCOUNT_AUTH_REQUIRED");
       const previous = this.hosts.find((host) => host.serverId === serverId);
-      if (!previous?.accountPaired) throw new Error("OWNER_ACCOUNT_REPAIR_UNAVAILABLE");
-      const pinsKey = previous.connections.some(
-        (connection) =>
-          connection.type === "relay" &&
-          connection.daemonPublicKeyB64 === input.offer.daemonPublicKeyB64,
-      );
-      if (!pinsKey) throw new Error("OWNER_IDENTITY_DENIED");
+      if (!previous) throw new Error("OWNER_ACCOUNT_REPAIR_UNAVAILABLE");
+      await assertAccountPairable(previous, input.offer.daemonPublicKeyB64);
+      if (!current()) throw new Error("ACCOUNT_AUTH_REQUIRED");
       if (hasModifiedPanelsForServer(serverId)) throw new Error("OWNER_ENROLLMENT_UNSAVED_FILES");
       if (this.enrollments.has(serverId)) throw new Error("OWNER_ENROLLMENT_IN_PROGRESS");
       const client = getOwnerEnrollmentClient();
@@ -3194,14 +3154,17 @@ export class HostRuntimeStore {
         );
         await this.persistHosts(nextHosts);
         this.setHostsAndSync(nextHosts);
+        setOwnerPairedHost(serverId, true);
         const repaired = nextHosts.find((host) => host.serverId === serverId);
         if (!repaired) throw new Error("OWNER_ENROLLMENT_HOST_MISMATCH");
         // The saved route may not have changed, but the credential did: drop the
         // client created with the old credential so the next probe uses this one.
-        await this.controllers
-          .get(serverId)
-          ?.activateConnection({ connectionId: connection.id })
-          .catch(() => undefined);
+        // A first pairing replaces no credential, so the working route stays in use.
+        if (previous.accountPaired)
+          await this.controllers
+            .get(serverId)
+            ?.activateConnection({ connectionId: connection.id })
+            .catch(() => undefined);
         return repaired;
       } catch (error) {
         // The host issued nothing usable, so the prior profile and credential stay.
@@ -3839,32 +3802,16 @@ export class HostRuntimeStore {
     previous?.unsubscribe();
     void previous?.observation.release();
     this.hostObservations.delete(serverId);
-    const host = this.hosts.find((candidate) => candidate.serverId === serverId);
-    if (
-      !client?.isConnected ||
-      !client.getLastServerInfoMessage()?.features?.connectedHosts ||
-      host?.connections.some((connection) => connection.type === "routed")
-    )
+    if (!client?.isConnected || !client.getLastServerInfoMessage()?.features?.connectedHosts)
       return;
     const observation = client.observeHosts();
     const apply = (directory: HostDirectory) => {
       if (this.hostObservations.get(serverId)?.client !== client) return;
+      // Another computer's list is never a way to reach anything: it adds no computer and no
+      // route. It only wakes the directory of computers this device has paired itself.
       for (const target of directory.hosts) {
         if (!target.serverId || target.serverId === serverId) continue;
-        const next = upsertHostConnectionInProfiles({
-          profiles: this.hosts,
-          serverId: target.serverId,
-          label: target.label ?? undefined,
-          connection: {
-            id: `via:${serverId}`,
-            type: "routed",
-            originServerId: serverId,
-          },
-        });
-        if (next !== this.hosts) {
-          this.setHostsAndSync(next);
-          void this.persistHosts();
-        }
+        if (!this.directorySyncByServer.has(target.serverId)) continue;
         if (!this.fleetDirectoryDemand.has(target.serverId))
           this.fleetDirectoryDemand.set(
             target.serverId,
@@ -3965,7 +3912,6 @@ export class HostRuntimeStore {
       this.queueDispatches.clearAutomaticFailures(serverId);
       this.syncConnectedHostMetadata(serverId, snapshot.client);
       useSessionStore.getState().bumpHistorySyncGeneration(serverId);
-      for (const child of this.controllers.values()) void child.reconnectVia(serverId);
       // Checkout git data is push-driven; pushes emitted while disconnected are gone for
       // good (the daemon dedupes by snapshot fingerprint). Mark the caches stale so active
       // queries refetch now and evicted ones on their next mount.
@@ -4830,6 +4776,7 @@ export function useHostConfirmation(): {
 export interface HostMutations {
   beginLinkPairing: () => LinkPairing;
   enrollHost: (input: HostEnrollmentInput) => Promise<HostProfile>;
+  repairAccountConnection: HostRuntimeStore["repairAccountConnection"];
   enrollAccountHost: (input: {
     offer: OwnerConnectionOffer;
     accessToken: string;
@@ -4899,6 +4846,7 @@ export function useHostMutations(): HostMutations {
       beginLinkPairing: () => store.beginLinkPairing(),
       enrollHost: (input) => store.enrollHost(input),
       enrollAccountHost: (input) => store.enrollAccountHost(input),
+      repairAccountConnection: (input) => store.repairAccountConnection(input),
       upsertDirectConnection: (input) => store.upsertDirectConnection(input),
       probeAndUpsertDirectConnection: (input) => store.probeAndUpsertDirectConnection(input),
       probeAndUpsertRemoteSshConnection: (input) => store.probeAndUpsertRemoteSshConnection(input),

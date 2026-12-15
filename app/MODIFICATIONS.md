@@ -22,6 +22,7 @@ Paths are relative to `app/`. Keep this list current with
 - `docs/agent-lifecycle.md`
 - `docs/android.md`
 - `docs/architecture.md`
+- `docs/connected-hosts.md`
 - `docs/custom-providers.md`
 - `docs/data-model.md`
 - `docs/design.md`
@@ -111,6 +112,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/settings-navigation.spec.ts`
 - `packages/app/e2e/browser/sidebar-help.spec.ts`
 - `packages/app/e2e/browser/sidebar-project-name-whitespace.spec.ts`
+- `packages/app/e2e/browser/subagent-origin-pane.spec.ts`
 - `packages/app/e2e/browser/terminal-split-resize.spec.ts`
 - `packages/app/e2e/browser/turn-collapse.spec.ts`
 - `packages/app/e2e/browser/voice-settings.spec.ts`
@@ -1549,7 +1551,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/config-environment.ts`
 - `packages/server/src/server/config.test.ts`
 - `packages/server/src/server/config.ts`
+- `packages/server/src/server/connected-clients.e2e.test.ts`
 - `packages/server/src/server/connected-hosts/hosts.e2e.test.ts`
+- `packages/server/src/server/connected-hosts/session.test.ts`
+- `packages/server/src/server/connected-hosts/session.ts`
 - `packages/server/src/server/connection-offer.ts`
 - `packages/server/src/server/creation/index.ts`
 - `packages/server/src/server/daemon-client.e2e.test.ts`

@@ -8,6 +8,9 @@ const fixture = vi.hoisted(() => ({
   directory: vi.fn(),
   token: vi.fn(),
   enroll: vi.fn(),
+  repair: vi.fn(),
+  pairings: vi.fn(),
+  desktop: false,
   current: true,
   hasDirectory: true,
   saved: [] as unknown[],
@@ -27,7 +30,17 @@ vi.mock("@/features/account-billing/account", async () => ({
 }));
 vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => fixture.saved,
-  useHostMutations: () => ({ enrollAccountHost: fixture.enroll }),
+  useHostMutations: () => ({
+    enrollAccountHost: fixture.enroll,
+    repairAccountConnection: fixture.repair,
+  }),
+}));
+vi.mock("@/desktop/host", () => ({
+  getDesktopHost: () =>
+    fixture.desktop ? { remoteOwner: { enrollAccount: async () => ({}) } } : null,
+}));
+vi.mock("@/features/remote-routes/remote-access/client", () => ({
+  listSavedOwnerConnections: fixture.pairings,
 }));
 
 const userId = "123e4567-e89b-42d3-a456-426614174000";
@@ -52,6 +65,9 @@ beforeEach(() => {
   fixture.directory.mockReset().mockResolvedValue(status());
   fixture.token.mockReset().mockResolvedValue("account-token");
   fixture.enroll.mockReset().mockResolvedValue({ serverId: "host-one" });
+  fixture.repair.mockReset().mockResolvedValue({ serverId: "host-one" });
+  fixture.pairings.mockReset().mockResolvedValue([]);
+  fixture.desktop = false;
 });
 afterEach(() => {
   cleanup();
@@ -366,4 +382,53 @@ test("shows a saved computer's own name and icon, never its server id", async ()
   expect(view.getByRole("checkbox", { name: /MacBook Air/ })).toBeTruthy();
   expect(view.queryByText(offer.serverId)).toBeNull();
   expect(view.getByTestId("host-uploaded-icon")).toBeTruthy();
+});
+
+const savedProfile = () => ({
+  serverId: offer.serverId,
+  label: "Office PC",
+  connections: [
+    { id: "ssh", type: "remoteSsh", host: "office" },
+    { id: "relay", type: "relay", daemonPublicKeyB64: offer.daemonPublicKeyB64 },
+  ],
+});
+
+test("pairs a saved computer that has no pairing on this device, keeping its profile", async () => {
+  fixture.saved = [savedProfile()];
+  const view = render(<BrowserAccountComputers onContinue={vi.fn()} onSaved={vi.fn()} />);
+  const computer = await view.findByRole("checkbox", { name: /Office PC/ });
+  expect(view.getByText("Saved here, but not paired")).toBeTruthy();
+  await act(async () => fireEvent.click(computer));
+  await act(async () => fireEvent.click(view.getByRole("button", { name: "Pair and continue" })));
+  expect(fixture.repair).toHaveBeenCalledOnce();
+  expect(fixture.enroll).not.toHaveBeenCalled();
+});
+
+test("a saved computer this device is already paired with stays unselectable", async () => {
+  fixture.saved = [savedProfile()];
+  fixture.pairings.mockResolvedValue([{ serverId: offer.serverId }]);
+  const view = render(<BrowserAccountComputers onContinue={vi.fn()} onSaved={vi.fn()} />);
+  await view.findByText("Already saved on this device");
+  expect(view.queryByText("Saved here, but not paired")).toBeNull();
+  expect(view.getByRole("button", { name: "Continue" })).toBeTruthy();
+});
+
+test("pairs a computer saved only as reached over Remote SSH, on desktop", async () => {
+  // The desktop main process holds the account token, so the screen reads none.
+  fixture.desktop = true;
+  fixture.token.mockResolvedValue(null);
+  fixture.saved = [
+    {
+      serverId: offer.serverId,
+      label: "Office PC",
+      accountPaired: false,
+      connections: [{ id: "ssh:office", type: "remoteSsh", host: "office" }],
+    },
+  ];
+  const view = render(<BrowserAccountComputers onContinue={vi.fn()} onSaved={vi.fn()} />);
+  const computer = await view.findByRole("checkbox", { name: /Office PC/ });
+  await act(async () => fireEvent.click(computer));
+  await act(async () => fireEvent.click(view.getByRole("button", { name: "Pair and continue" })));
+  expect(fixture.repair).toHaveBeenCalledWith(expect.objectContaining({ accessToken: "" }));
+  expect(view.queryByText(/Could not connect this computer/)).toBeNull();
 });
