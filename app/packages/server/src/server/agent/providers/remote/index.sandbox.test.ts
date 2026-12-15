@@ -4,8 +4,14 @@ import type { HarnessWorkspaceToolResult } from "./harness/workspace-tools.js";
 import { RemoteAgentClient } from "./index.js";
 import type { SandboxToolsHost } from "../../../../features/safety/sandbox-tools/index.js";
 
-const hostResult: HarnessWorkspaceToolResult = { content: "host", detail: { type: "plain_text", text: "host" } };
-const boxResult: HarnessWorkspaceToolResult = { content: "box", detail: { type: "plain_text", text: "box" } };
+const hostResult: HarnessWorkspaceToolResult = {
+  content: "host",
+  detail: { type: "plain_text", text: "host" },
+};
+const boxResult: HarnessWorkspaceToolResult = {
+  content: "box",
+  detail: { type: "plain_text", text: "box" },
+};
 
 function setup(sandboxed: boolean) {
   const complete = vi
@@ -24,7 +30,9 @@ function setup(sandboxed: boolean) {
     sandboxed
       ? {
           replacesHostTerminals: true as const,
-          extraToolDefinitions: () => [{ name: "sandbox_exec", description: "x", parameters: { type: "object" } }],
+          extraToolDefinitions: () => [
+            { name: "sandbox_exec", description: "x", parameters: { type: "object" } },
+          ],
           handles: (name: string) => name === "read_file" || name === "sandbox_exec",
           executeTool: sandboxExecute,
         }
@@ -34,7 +42,9 @@ function setup(sandboxed: boolean) {
     models: [{ id: "m", provider: "remote-agent", label: "M" }],
     binding: {
       assertActive: vi.fn(),
-      toolDefinitions: () => [{ name: "read_file", description: "r", parameters: { type: "object" } }],
+      toolDefinitions: () => [
+        { name: "read_file", description: "r", parameters: { type: "object" } },
+      ],
       executeTool: bindingExecute,
       complete,
     },
@@ -54,7 +64,9 @@ describe("remote harness with sandboxed tools", () => {
     expect(forSession).toHaveBeenCalledWith(
       expect.objectContaining({ agentId: "bot-1", isMain: false, workspaceDir: "/work" }),
     );
-    expect(complete.mock.calls[0]?.[0].tools.map((t: { name: string }) => t.name)).toContain("sandbox_exec");
+    expect(complete.mock.calls[0]?.[0].tools.map((t: { name: string }) => t.name)).toContain(
+      "sandbox_exec",
+    );
     expect(sandboxExecute).toHaveBeenCalledTimes(2);
     expect(bindingExecute).not.toHaveBeenCalled();
     await session.close();

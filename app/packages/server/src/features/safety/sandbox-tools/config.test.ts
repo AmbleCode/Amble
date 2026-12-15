@@ -40,7 +40,9 @@ describe("sandbox tools config", () => {
   });
 
   it("joins a setup command given as lines", () => {
-    const parsed = SandboxToolsConfigSchema.parse({ setupCommand: ["apt-get update", "apt-get i x"] });
+    const parsed = SandboxToolsConfigSchema.parse({
+      setupCommand: ["apt-get update", "apt-get i x"],
+    });
     expect(parsed.setupCommand).toBe("apt-get update\napt-get i x");
   });
 

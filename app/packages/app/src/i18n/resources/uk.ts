@@ -71,6 +71,7 @@ import { heartbeatTimingResources } from "./heartbeat-timing";
 import { documentToolsResources } from "./document-tools";
 import { dangerousCommandsResources } from "./dangerous-commands";
 import { agentMemoryResources } from "./agent-memory";
+import { sandboxToolsResources } from "./sandbox-tools";
 import { agentProtectionsResources } from "./agent-protections";
 import { projectRemovalSchedulesResources } from "./project-removal-schedules";
 import { botsStandingResources } from "./bots-standing";
@@ -194,6 +195,7 @@ const ukBase = {
   heartbeatTiming: heartbeatTimingResources.uk,
   documentTools: documentToolsResources.uk,
   dangerousCommands: dangerousCommandsResources["uk"],
+  sandboxTools: sandboxToolsResources["uk"],
   agentProtections: agentProtectionsResources["uk"],
   agentMemory: agentMemoryResources["uk"],
   projectRemovalSchedules: projectRemovalSchedulesResources["uk"],

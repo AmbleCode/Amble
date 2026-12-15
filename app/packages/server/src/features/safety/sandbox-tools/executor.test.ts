@@ -30,23 +30,42 @@ describe("resolveContainerPath", () => {
 });
 
 function fakeExecutor(
-  handler: (script: string, options: { args?: readonly string[]; input?: string }) => ContainerCommandResult,
+  handler: (
+    script: string,
+    options: { args?: readonly string[]; input?: string },
+  ) => ContainerCommandResult,
   readOnlyWorkspace = false,
 ) {
   const calls: { script: string; args?: readonly string[]; input?: string }[] = [];
   const manager = {
-    exec: async (_c: SandboxContainer, script: string, options: { args?: readonly string[]; input?: string }) => {
+    exec: async (
+      _c: SandboxContainer,
+      script: string,
+      options: { args?: readonly string[]; input?: string },
+    ) => {
       calls.push({ script, args: options.args, input: options.input });
       return handler(script, options);
     },
   } as unknown as SandboxManager;
   const executor = createSandboxToolExecutor({
     manager,
-    container: async () => ({ ...container, spec: { ...spec, readOnlyWorkspace, roots: readOnlyWorkspace ? ["/agent", "/workspace"] : spec.roots, workdir: readOnlyWorkspace ? "/agent" : "/workspace" } }),
+    container: async () => ({
+      ...container,
+      spec: {
+        ...spec,
+        readOnlyWorkspace,
+        roots: readOnlyWorkspace ? ["/agent", "/workspace"] : spec.roots,
+        workdir: readOnlyWorkspace ? "/agent" : "/workspace",
+      },
+    }),
   });
   return { executor, calls };
 }
-const out = (stdout: string, exitCode = 0): ContainerCommandResult => ({ stdout, stderr: "", exitCode });
+const out = (stdout: string, exitCode = 0): ContainerCommandResult => ({
+  stdout,
+  stderr: "",
+  exitCode,
+});
 
 describe("sandbox tool executor", () => {
   it("reads numbered lines through the container", async () => {
@@ -57,24 +76,38 @@ describe("sandbox tool executor", () => {
   });
 
   it("edits by reading, replacing and writing back with stdin", async () => {
-    const { executor, calls } = fakeExecutor((script) => (script.startsWith("head") ? out("hello world") : out("")));
-    const result = await executor.execute("edit_file", { path: "f", old_string: "world", new_string: "there" });
+    const { executor, calls } = fakeExecutor((script) =>
+      script.startsWith("head") ? out("hello world") : out(""),
+    );
+    const result = await executor.execute("edit_file", {
+      path: "f",
+      old_string: "world",
+      new_string: "there",
+    });
     expect(result.content).toMatch(/1 replacement/);
     expect(calls.at(-1)?.input).toBe("hello there");
   });
 
   it("refuses ambiguous edits and paths outside the sandbox before running anything", async () => {
     const { executor, calls } = fakeExecutor(() => out("x x"));
-    await expect(executor.execute("edit_file", { path: "f", old_string: "x", new_string: "y" })).rejects.toThrow(/2 times/);
+    await expect(
+      executor.execute("edit_file", { path: "f", old_string: "x", new_string: "y" }),
+    ).rejects.toThrow(/2 times/);
     const before = calls.length;
-    await expect(executor.execute("write_file", { path: "/etc/cron.d/x", content: "" })).rejects.toThrow(/outside/);
+    await expect(
+      executor.execute("write_file", { path: "/etc/cron.d/x", content: "" }),
+    ).rejects.toThrow(/outside/);
     expect(calls.length).toBe(before);
   });
 
   it("refuses writes into a read-only workspace", async () => {
     const { executor } = fakeExecutor(() => out(""), true);
-    await expect(executor.execute("write_file", { path: "a.txt", content: "x" })).rejects.toThrow(/read-only/);
-    await expect(executor.execute("write_file", { path: "/workspace/a.txt", content: "x" })).resolves.toBeTruthy();
+    await expect(executor.execute("write_file", { path: "a.txt", content: "x" })).rejects.toThrow(
+      /read-only/,
+    );
+    await expect(
+      executor.execute("write_file", { path: "/workspace/a.txt", content: "x" }),
+    ).resolves.toBeTruthy();
   });
 
   it("runs shell commands and reports the exit code", async () => {

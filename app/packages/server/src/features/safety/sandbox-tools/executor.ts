@@ -135,142 +135,168 @@ export function createSandboxToolExecutor(input: {
     }
   }
 
-  async function execute(
-    name: string,
+  async function readFileTool(
+    container: SandboxContainer,
     args: Record<string, unknown>,
   ): Promise<SandboxToolResult> {
-    const container = await input.container();
     const spec = container.spec;
-    switch (name) {
-      case "read_file": {
-        const target = resolveContainerPath(spec, args.path);
-        const text = await readText(container, target);
-        const lines = text.split("\n");
-        const offset = Math.max(1, Math.floor(Number(args.offset) || 1));
-        const limit = Math.min(2000, Math.max(1, Math.floor(Number(args.limit) || DEFAULT_READ_LIMIT)));
-        const slice = lines.slice(offset - 1, offset - 1 + limit);
-        const numbered = slice.map((line, index) => `${offset + index}\t${line}`).join("\n");
-        const truncated = offset - 1 + limit < lines.length;
-        return {
-          content: truncated
-            ? `${numbered}\n… ${lines.length - (offset - 1 + limit)} more lines; re-read with offset=${offset + limit}.`
-            : numbered,
-          detail: {
-            type: "read",
-            filePath: display(spec, target),
-            content: slice.join("\n"),
-            offset,
-            limit,
-          },
-        };
-      }
-      case "list_files": {
-        const target = resolveContainerPath(spec, args.path ?? ".");
-        const result = await manager.exec(container, 'ls -1Ap -- "$1"', {
-          args: [target],
-          timeoutMs: FILE_TIMEOUT_MS,
-        });
-        if (result.exitCode !== 0) throw new Error("Folder could not be listed in the sandbox.");
-        const entries = result.stdout.split("\n").filter(Boolean).slice(0, MAX_LIST_ENTRIES);
-        const content = entries.join("\n") || "(empty)";
-        return {
-          content,
-          detail: {
-            type: "search",
-            query: display(spec, target),
-            toolName: "glob",
-            content,
-            filePaths: entries,
-            numFiles: entries.length,
-          },
-        };
-      }
-      case "grep": {
-        const pattern = readString(args, "pattern");
-        if (!pattern) throw new Error("A regular expression pattern is required.");
-        const target = resolveContainerPath(spec, args.path ?? ".");
-        const result = await manager.exec(
-          container,
-          'grep -rnIE -m "$3" -e "$1" -- "$2" | head -n "$3"',
-          { args: [pattern, target, String(MAX_GREP_MATCHES)], timeoutMs: FILE_TIMEOUT_MS },
-        );
-        const lines = result.stdout.split("\n").filter(Boolean);
-        const content = lines.join("\n") || "No matches.";
-        return {
-          content,
-          detail: {
-            type: "search",
-            query: pattern,
-            toolName: "grep",
-            content,
-            numMatches: lines.length,
-          },
-        };
-      }
-      case "write_file": {
-        const target = resolveContainerPath(spec, args.path);
-        refuseReadOnly(container, target);
-        const content = readString(args, "content") ?? "";
-        await writeText(container, target, content);
-        return {
-          content: `Wrote ${content.length} characters to ${display(spec, target)}.`,
-          detail: { type: "write", filePath: display(spec, target), content },
-        };
-      }
-      case "edit_file": {
-        const target = resolveContainerPath(spec, args.path);
-        refuseReadOnly(container, target);
-        const oldString = readString(args, "old_string");
-        const newString = readString(args, "new_string");
-        if (!oldString) throw new Error("old_string is required.");
-        const text = await readText(container, target);
-        const occurrences = text.split(oldString).length - 1;
-        if (occurrences === 0) throw new Error("old_string was not found.");
-        const replaceAll = args.replace_all === true;
-        if (occurrences > 1 && !replaceAll) {
-          throw new Error(
-            `old_string occurs ${occurrences} times; add more context or set replace_all.`,
-          );
-        }
-        const updated = replaceAll
-          ? text.split(oldString).join(newString ?? "")
-          : text.replace(oldString, () => newString ?? "");
-        await writeText(container, target, updated);
-        return {
-          content: `Updated ${display(spec, target)} (${occurrences} replacement${occurrences === 1 ? "" : "s"}).`,
-          detail: {
-            type: "edit",
-            filePath: display(spec, target),
-            oldString,
-            newString: newString ?? "",
-          },
-        };
-      }
-      case SANDBOX_EXEC_TOOL: {
-        const command = readString(args, "command");
-        if (!command?.trim()) throw new Error("A command is required.");
-        const seconds = Number(args.timeout_seconds);
-        const timeoutMs = Number.isFinite(seconds) && seconds > 0
-          ? Math.min(EXEC_MAX_TIMEOUT_MS, Math.floor(seconds * 1000))
-          : EXEC_DEFAULT_TIMEOUT_MS;
-        const result = await manager.exec(container, command, {
-          login: true,
-          timeoutMs,
-          maxBuffer: EXEC_OUTPUT_LIMIT * 4,
-        });
-        const text = bound(
-          [result.stdout, result.stderr].filter((part) => part.length > 0).join("\n"),
-        );
-        const content = `${text || "(no output)"}\n[exit code ${result.exitCode}]`;
-        return {
-          content,
-          isError: result.exitCode !== 0,
-          detail: { type: "plain_text", label: command, text: content },
-        };
-      }
-      default:
-        throw new Error(`Unknown sandbox tool: ${name}`);
+    const target = resolveContainerPath(spec, args.path);
+    const text = await readText(container, target);
+    const lines = text.split("\n");
+    const offset = Math.max(1, Math.floor(Number(args.offset) || 1));
+    const limit = Math.min(2000, Math.max(1, Math.floor(Number(args.limit) || DEFAULT_READ_LIMIT)));
+    const slice = lines.slice(offset - 1, offset - 1 + limit);
+    const numbered = slice.map((line, index) => `${offset + index}\t${line}`).join("\n");
+    const truncated = offset - 1 + limit < lines.length;
+    return {
+      content: truncated
+        ? `${numbered}\n… ${lines.length - (offset - 1 + limit)} more lines; re-read with offset=${offset + limit}.`
+        : numbered,
+      detail: {
+        type: "read",
+        filePath: display(spec, target),
+        content: slice.join("\n"),
+        offset,
+        limit,
+      },
+    };
+  }
+  async function listFilesTool(
+    container: SandboxContainer,
+    args: Record<string, unknown>,
+  ): Promise<SandboxToolResult> {
+    const spec = container.spec;
+    const target = resolveContainerPath(spec, args.path ?? ".");
+    const result = await manager.exec(container, 'ls -1Ap -- "$1"', {
+      args: [target],
+      timeoutMs: FILE_TIMEOUT_MS,
+    });
+    if (result.exitCode !== 0) throw new Error("Folder could not be listed in the sandbox.");
+    const entries = result.stdout.split("\n").filter(Boolean).slice(0, MAX_LIST_ENTRIES);
+    const content = entries.join("\n") || "(empty)";
+    return {
+      content,
+      detail: {
+        type: "search",
+        query: display(spec, target),
+        toolName: "glob",
+        content,
+        filePaths: entries,
+        numFiles: entries.length,
+      },
+    };
+  }
+  async function grepTool(
+    container: SandboxContainer,
+    args: Record<string, unknown>,
+  ): Promise<SandboxToolResult> {
+    const spec = container.spec;
+    const pattern = readString(args, "pattern");
+    if (!pattern) throw new Error("A regular expression pattern is required.");
+    const target = resolveContainerPath(spec, args.path ?? ".");
+    const result = await manager.exec(
+      container,
+      'grep -rnIE -m "$3" -e "$1" -- "$2" | head -n "$3"',
+      { args: [pattern, target, String(MAX_GREP_MATCHES)], timeoutMs: FILE_TIMEOUT_MS },
+    );
+    const lines = result.stdout.split("\n").filter(Boolean);
+    const content = lines.join("\n") || "No matches.";
+    return {
+      content,
+      detail: {
+        type: "search",
+        query: pattern,
+        toolName: "grep",
+        content,
+        numMatches: lines.length,
+      },
+    };
+  }
+  async function writeFileTool(
+    container: SandboxContainer,
+    args: Record<string, unknown>,
+  ): Promise<SandboxToolResult> {
+    const spec = container.spec;
+    const target = resolveContainerPath(spec, args.path);
+    refuseReadOnly(container, target);
+    const content = readString(args, "content") ?? "";
+    await writeText(container, target, content);
+    return {
+      content: `Wrote ${content.length} characters to ${display(spec, target)}.`,
+      detail: { type: "write", filePath: display(spec, target), content },
+    };
+  }
+  async function editFileTool(
+    container: SandboxContainer,
+    args: Record<string, unknown>,
+  ): Promise<SandboxToolResult> {
+    const spec = container.spec;
+    const target = resolveContainerPath(spec, args.path);
+    refuseReadOnly(container, target);
+    const oldString = readString(args, "old_string");
+    const newString = readString(args, "new_string");
+    if (!oldString) throw new Error("old_string is required.");
+    const text = await readText(container, target);
+    const occurrences = text.split(oldString).length - 1;
+    if (occurrences === 0) throw new Error("old_string was not found.");
+    const replaceAll = args.replace_all === true;
+    if (occurrences > 1 && !replaceAll) {
+      throw new Error(
+        `old_string occurs ${occurrences} times; add more context or set replace_all.`,
+      );
     }
+    const updated = replaceAll
+      ? text.split(oldString).join(newString ?? "")
+      : text.replace(oldString, () => newString ?? "");
+    await writeText(container, target, updated);
+    return {
+      content: `Updated ${display(spec, target)} (${occurrences} replacement${occurrences === 1 ? "" : "s"}).`,
+      detail: {
+        type: "edit",
+        filePath: display(spec, target),
+        oldString,
+        newString: newString ?? "",
+      },
+    };
+  }
+  async function execTool(
+    container: SandboxContainer,
+    args: Record<string, unknown>,
+  ): Promise<SandboxToolResult> {
+    const command = readString(args, "command");
+    if (!command?.trim()) throw new Error("A command is required.");
+    const seconds = Number(args.timeout_seconds);
+    const timeoutMs =
+      Number.isFinite(seconds) && seconds > 0
+        ? Math.min(EXEC_MAX_TIMEOUT_MS, Math.floor(seconds * 1000))
+        : EXEC_DEFAULT_TIMEOUT_MS;
+    const result = await manager.exec(container, command, {
+      login: true,
+      timeoutMs,
+      maxBuffer: EXEC_OUTPUT_LIMIT * 4,
+    });
+    const text = bound([result.stdout, result.stderr].filter((part) => part.length > 0).join("\n"));
+    const content = `${text || "(no output)"}\n[exit code ${result.exitCode}]`;
+    return {
+      content,
+      isError: result.exitCode !== 0,
+      detail: { type: "plain_text", label: command, text: content },
+    };
+  }
+
+  const tools: Record<string, typeof readFileTool> = {
+    read_file: readFileTool,
+    list_files: listFilesTool,
+    grep: grepTool,
+    write_file: writeFileTool,
+    edit_file: editFileTool,
+    [SANDBOX_EXEC_TOOL]: execTool,
+  };
+
+  async function execute(name: string, args: Record<string, unknown>): Promise<SandboxToolResult> {
+    const tool = Object.hasOwn(tools, name) ? tools[name] : undefined;
+    if (!tool) throw new Error(`Unknown sandbox tool: ${name}`);
+    return tool(await input.container(), args);
   }
 
   return { execute };

@@ -9,7 +9,11 @@ const session = { agentId: "a", sessionId: "a", isMain: true, workspaceDir: "/w"
 describe("sandbox tools host", () => {
   it("returns nothing when the mode is off or the session is main in non-main mode", () => {
     const manager = {} as SandboxManager;
-    const off = createSandboxToolsHost({ home: "/h", manager, readConfig: () => SandboxToolsConfigSchema.parse({}) });
+    const off = createSandboxToolsHost({
+      home: "/h",
+      manager,
+      readConfig: () => SandboxToolsConfigSchema.parse({}),
+    });
     expect(off.forSession(session)).toBeNull();
     const nonMain = createSandboxToolsHost({
       home: "/h",
@@ -27,7 +31,14 @@ describe("sandbox tools host", () => {
       readConfig: () => SandboxToolsConfigSchema.parse({ mode: "all" }),
     });
     const tools = host.forSession(session)!;
-    for (const name of ["read_file", "write_file", "edit_file", "grep", "list_files", "sandbox_exec"]) {
+    for (const name of [
+      "read_file",
+      "write_file",
+      "edit_file",
+      "grep",
+      "list_files",
+      "sandbox_exec",
+    ]) {
       expect(tools.handles(name)).toBe(true);
     }
     expect(tools.handles("create_terminal")).toBe(false);
@@ -41,6 +52,8 @@ describe("sandbox tools host", () => {
       manager: { ensure } as unknown as SandboxManager,
       readConfig: () => SandboxToolsConfigSchema.parse({ mode: "all" }),
     });
-    await expect(host.forSession(session)!.executeTool("read_file", { path: "x" })).rejects.toThrow("no engine");
+    await expect(host.forSession(session)!.executeTool("read_file", { path: "x" })).rejects.toThrow(
+      "no engine",
+    );
   });
 });

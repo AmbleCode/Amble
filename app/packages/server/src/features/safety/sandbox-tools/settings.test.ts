@@ -14,11 +14,13 @@ afterEach(() => {
 function setup(canManage = true) {
   const home = mkdtempSync(path.join(os.tmpdir(), "amble-sandbox-set-"));
   homes.push(home);
-  const emitted: any[] = [];
+  const emitted: { type: string; payload: { snapshot?: unknown; code?: string } }[] = [];
   const ports = {
     home,
     canManage: () => canManage,
-    emit: (message: unknown) => emitted.push(message),
+    emit: (message: unknown) => {
+      emitted.push(message as (typeof emitted)[number]);
+    },
     detectEngine: async () => "docker" as const,
   };
   return { home, emitted, ports };
@@ -48,8 +50,14 @@ describe("sandbox tools settings", () => {
 
   it("saves, keeps fields the screen does not edit, and clears the setup command", async () => {
     const { home, emitted, ports } = setup();
-    writeFileSync(path.join(home, SANDBOX_TOOLS_FILE), JSON.stringify({ memory: "1g", idleHours: 2 }));
-    await handleSandboxToolsRequest({ type: "sandbox.tools.set.request", requestId: "2", settings }, ports);
+    writeFileSync(
+      path.join(home, SANDBOX_TOOLS_FILE),
+      JSON.stringify({ memory: "1g", idleHours: 2 }),
+    );
+    await handleSandboxToolsRequest(
+      { type: "sandbox.tools.set.request", requestId: "2", settings },
+      ports,
+    );
     expect(emitted[0].type).toBe("sandbox.tools.set.response");
     expect(readSandboxToolsConfig(home).config).toMatchObject({
       mode: "non-main",
@@ -58,20 +66,33 @@ describe("sandbox tools settings", () => {
       setupCommand: "echo hi",
     });
     const { setupCommand: _removed, ...without } = settings;
-    await handleSandboxToolsRequest({ type: "sandbox.tools.set.request", requestId: "3", settings: without }, ports);
+    await handleSandboxToolsRequest(
+      { type: "sandbox.tools.set.request", requestId: "3", settings: without },
+      ports,
+    );
     expect(readSandboxToolsConfig(home).config.setupCommand).toBeUndefined();
   });
 
   it("refuses invalid settings and non-owners without writing", async () => {
     const { home, emitted, ports } = setup();
     await handleSandboxToolsRequest(
-      { type: "sandbox.tools.set.request", requestId: "4", settings: { ...settings, network: "host" } },
+      {
+        type: "sandbox.tools.set.request",
+        requestId: "4",
+        settings: { ...settings, network: "host" },
+      },
       ports,
     );
-    expect(emitted[0]).toMatchObject({ type: "rpc_error", payload: { code: "SANDBOX_TOOLS_INVALID" } });
+    expect(emitted[0]).toMatchObject({
+      type: "rpc_error",
+      payload: { code: "SANDBOX_TOOLS_INVALID" },
+    });
     expect(readSandboxToolsConfig(home).fileState).toBe("missing");
     const denied = setup(false);
-    await handleSandboxToolsRequest({ type: "sandbox.tools.get.request", requestId: "5" }, denied.ports);
+    await handleSandboxToolsRequest(
+      { type: "sandbox.tools.get.request", requestId: "5" },
+      denied.ports,
+    );
     expect(denied.emitted[0]).toMatchObject({ payload: { code: "SANDBOX_TOOLS_DENIED" } });
   });
 });

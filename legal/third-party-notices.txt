@@ -320,6 +320,38 @@ app/packages/app/src/features/agent-session/bots/upstream/base/ with the OpenBot
 notice beside them. The three MIT notices are reproduced below. No upstream name, logo
 or brand asset is used as Amble branding.
 
+OPENCLAW — MIT License
+Source: https://github.com/openclaw/openclaw, tag v2026.12.11
+Copyright (c) 2026 OpenClaw Foundation
+Amble's sandboxed agent tools (app/packages/server/src/features/safety/sandbox-tools and
+the matching settings in app/packages/protocol and app/packages/app) adapt the design and
+configuration schema of OpenClaw's sandboxing: the off, non-main and all modes, the agent,
+session and shared scopes, the none, read-only and read-write workspace access, the image
+and first-run setup command, and the refusal of host networking. Each adapted file says
+so. The MIT notice is reproduced below.
+
+  MIT License
+
+  Copyright (c) 2026 OpenClaw Foundation
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
 HERMES CONDUIT ADAPTATIONS — MIT License
 Source: https://github.com/kaishi00/hermes-conduit
 Copyright (c) 2026 kaishi00

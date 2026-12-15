@@ -2,7 +2,10 @@ import { createHash } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
-import type { ContainerCommandResult, ContainerCommandRunner } from "../../cloud/temporary-containers/index.js";
+import type {
+  ContainerCommandResult,
+  ContainerCommandRunner,
+} from "../../cloud/temporary-containers/index.js";
 import type { SandboxToolsConfig } from "./config.js";
 import { sandboxScopeKey, type SandboxSessionInfo } from "./decision.js";
 
@@ -14,6 +17,10 @@ const CREATE_TIMEOUT_MS = 5 * 60_000;
 const SETUP_TIMEOUT_MS = 10 * 60_000;
 const CONTROL_TIMEOUT_MS = 60_000;
 const KEEP_ALIVE = "while :; do sleep 3600; done";
+
+async function ensureDirectory(dir: string): Promise<void> {
+  await mkdir(dir, { recursive: true });
+}
 
 export class SandboxUnavailableError extends Error {
   constructor(message: string) {
@@ -66,7 +73,11 @@ function slug(value: string): string {
 }
 
 function defaultFolderTarget(hostPath: string): string {
-  const base = hostPath.replace(/[\\/]+$/, "").split(/[\\/]/).pop() ?? "folder";
+  const base =
+    hostPath
+      .replace(/[\\/]+$/, "")
+      .split(/[\\/]/)
+      .pop() ?? "folder";
   return `/mnt/${slug(base)}`;
 }
 
@@ -275,7 +286,7 @@ export class SandboxManager {
       // Configuration changed: the old container is discarded and rebuilt.
       await this.run(engine, ["rm", "-f", spec.name], CONTROL_TIMEOUT_MS);
     }
-    const makeDir = this.options.makeDir ?? ((dir) => mkdir(dir, { recursive: true }).then(() => {}));
+    const makeDir = this.options.makeDir ?? ensureDirectory;
     for (const dir of spec.hostDirsToCreate) await makeDir(dir);
     const created = await this.run(engine, spec.runArgs, CREATE_TIMEOUT_MS);
     if (created.exitCode !== 0) {
@@ -368,7 +379,7 @@ export class SandboxManager {
   private async pruneIdle(engine: SandboxEngine, idleHours: number, keep: string): Promise<void> {
     if (idleHours <= 0) return;
     const cutoff = this.now() - idleHours * 3_600_000;
-    for (const [name, used] of [...this.lastUsed]) {
+    for (const [name, used] of this.lastUsed) {
       if (name === keep || used > cutoff) continue;
       await this.serialize(name, async () => {
         await this.run(engine, ["rm", "-f", name], CONTROL_TIMEOUT_MS);

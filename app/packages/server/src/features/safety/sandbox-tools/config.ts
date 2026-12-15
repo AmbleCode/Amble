@@ -23,6 +23,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+// The file is tiny and local, and a settings change applies to the next session that opens.
+// oxlint-disable-next-line paseo/no-sync-io
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
