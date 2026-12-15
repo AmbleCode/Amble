@@ -319,9 +319,15 @@ export async function revealSidebarAction(page: Page, testID: string): Promise<L
   const action = page.getByTestId(testID).filter({ visible: true }).first();
   const more = page.getByTestId("sidebar-more").filter({ visible: true }).first();
   await expect(action.or(more).first()).toBeVisible();
-  if (!(await action.isVisible())) await more.click();
-  await expect(action).toBeVisible();
-  return action;
+  if (await action.isVisible()) return action;
+  const phone = await page.getByTestId("sidebar-close").isVisible();
+  await more.click();
+  // The Projects header can draw the same action behind the open sheet once the list loads.
+  const revealed = phone
+    ? page.getByTestId("sidebar-mobile-more-content").getByTestId(testID)
+    : action;
+  await expect(revealed).toBeVisible();
+  return revealed;
 }
 
 /** Opens navigation without moving focus to the header, including over a fullscreen editor. */

@@ -93,7 +93,8 @@ test("projects without an app keep setup in More", async ({ page, withWorkspace 
   // At phone width the menu is a sheet, which names its content.
   const menu = page.getByTestId("workspace-header-menu-content");
   const menuShare = page.getByTestId("workspace-header-share-app");
-  await expect(menuShare).toHaveCount(0);
+  // Shared content also lists builds and videos, so it is offered without an app.
+  await expect(menuShare).toHaveText("Shared Content");
   await expect(menu).not.toContainText("Edit scripts");
   await expect(page.getByTestId("workspace-header-manage-previews")).toHaveCount(0);
   await expect(page.getByTestId("workspace-header-copy-path")).toBeVisible();

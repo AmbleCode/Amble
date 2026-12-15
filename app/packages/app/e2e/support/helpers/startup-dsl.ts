@@ -174,7 +174,9 @@ class StartupAssertions {
     await expect(this.page.getByTestId("sidebar-settings")).toBeVisible();
     // The phone sidebar keeps Add project and the computers in its More sheet.
     await this.page.getByTestId("sidebar-more").filter({ visible: true }).click();
-    await expect(this.page.getByTestId("sidebar-add-project")).toBeVisible();
+    await expect(
+      this.page.getByTestId("sidebar-mobile-more-content").getByTestId("sidebar-add-project"),
+    ).toBeVisible();
     await this.page.getByTestId("sidebar-hosts-trigger").filter({ visible: true }).click();
     const hostRow = this.page.getByTestId(`sidebar-host-row-${input.serverId}`);
     await expect(hostRow).toBeVisible({ timeout: 15_000 });
