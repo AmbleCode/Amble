@@ -33,6 +33,7 @@ import { registerChordsControlTools, type ChordsControlPort } from "./control.js
 import type { SpaceCreatorStore } from "./space-creators.js";
 import { registerChordsStructureTools } from "./structure.js";
 import { withRecordedBots } from "./recorded-bots.js";
+import type { BotsElsewhere } from "./other-computers.js";
 import { registerCoordinatorTools, type CoordinatorHost } from "../coordinator/index.js";
 import { BotsPetsError, type BotsPetsService } from "../pet-library/index.js";
 import type { ChordsCallerIdentity, ChordsProjectMemberRow } from "./structure.js";
@@ -79,6 +80,15 @@ function repeatedBot(listed: Set<string>, agent: Candidate, dotId: string) {
   listed.add(dotId);
   return false;
 }
+function computerListing({
+  serverId,
+  label,
+  status,
+  code,
+  bots,
+}: BotsElsewhere["computers"][number]) {
+  return { serverId, label, status, ...(code ? { code } : {}), bots: bots ?? [] };
+}
 interface Candidate {
   agentId: string;
   workspaceId?: string;
@@ -112,6 +122,8 @@ export interface BotsAgentToolsPort {
   candidates(): Promise<{ workspaceId?: string; agents: Candidate[] }>;
   /** Bot chats the host records that carry no descriptor label (`recorded-bots.ts`). */
   recordedBots?(): Promise<ReadonlyMap<string, BotAgentDescriptor>>;
+  /** Bots on the owner's other computers (`other-computers.ts`). Absent: this computer only. */
+  botsElsewhere?(callerAgentId: string): Promise<BotsElsewhere>;
   /** Host-owned Chords definitions and project/Space assignments from `bot.bots`. */
   assignments?: BotAssignmentStore;
   /** Real removal only: delete the removed Bot's schedules. Never called for archive/pause. */
@@ -267,7 +279,7 @@ export function registerBotsAgentToolsInScope(
     {
       title: "List Bots",
       description:
-        "Find Bots on this computer and reuse their ordinary agentId for update_agent, send_agent_prompt, status, activity, cancel, close and archive. Bots are not scoped to a workspace, so results include every bot the caller may access on this computer; a Bot kept on another of the owner's computers is not listed here. Metadata grants no capabilities. Archived agents remain in ordinary Amble history.",
+        "Find Bots on this computer and on the owner's other connected computers. `agents` are this computer's: reuse their ordinary agentId for update_agent, send_agent_prompt, status, activity, cancel, close and archive. Bots are not scoped to a workspace, so results include every bot the caller may access here. `otherComputers` lists the Bots kept elsewhere, by computer. Those tools and handoff_to_bot do not reach them: hand work to one with cross_host_agent operation send, passing that computer's serverId and the Bot's projectId, workspaceId and agentId with activeTurnBehavior steer, then check the reply with operation wait or inspect. A computer that is offline or in `otherComputersUnavailable` was not listed; that does not mean it has no Bots. Metadata grants no capabilities. Archived agents remain in ordinary Amble history.",
       inputSchema: z.strictObject({}),
     },
     async () => {
@@ -291,8 +303,16 @@ export function registerBotsAgentToolsInScope(
           model: agent.model ?? null,
         });
       }
+      const elsewhere = await port.botsElsewhere?.(source);
       if (!(await port.authorize(source))) throw new Error("BOT_AGENT_SETUP_DENIED");
-      return { content: [], structuredContent: { agents: bots } };
+      return {
+        content: [],
+        structuredContent: {
+          agents: bots,
+          ...(elsewhere ? { otherComputers: elsewhere.computers.map(computerListing) } : {}),
+          ...(elsewhere?.unavailable ? { otherComputersUnavailable: elsewhere.unavailable } : {}),
+        },
+      };
     },
   );
   /** A project Coordinator is a Bot caller: it never holds owner authority over Bots, Spaces or runtime. */

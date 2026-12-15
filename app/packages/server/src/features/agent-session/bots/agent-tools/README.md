@@ -14,6 +14,14 @@ used only when the user explicitly provides it. Use ordinary agent tools with th
 returned agent ID for updates, follow-ups, status, activity, cancellation, closure
 and archiving.
 
+`list_bots` also returns `otherComputers`: the Bots on the owner's other connected computers
+(`other-computers.ts`). It asks as the calling agent through the cross-computer bridge
+(`features/cross-host`), so the desktop app must be open, the other computer connected, and the
+`cross_host_agent` tool enabled. The desktop app reads each computer's Bot labels and saved Bots
+document; project Coordinators are not listed. Work goes to a listed Bot with `cross_host_agent`
+send; `handoff_to_bot` and the other Bot tools stay on this computer. A computer that could not be
+read is reported as unavailable, never as having no Bots.
+
 `list_bot_assignments`, `assign_bot` and `remove_bot` manage Chords
 metadata through the host-owned `bot.bots` document (`../bot-sync`).
 Assignment only references Projects, Spaces and bots that already exist there and

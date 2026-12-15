@@ -159,6 +159,8 @@ export const CrossHostAgentDiscoveryRequestSchema = z
     workspaceId: z.string().min(1).max(100).optional(),
     limit: z.number().int().min(1).max(100).optional(),
     includeBackground: z.boolean().optional(),
+    // List each computer's Bots instead of its workspaces and agents.
+    bots: z.boolean().optional(),
     hostOffset: z.number().int().min(0).max(10000).optional(),
     workspaceCursor: z.string().min(1).max(4096).optional(),
     agentCursor: z.string().min(1).max(4096).optional(),
@@ -217,6 +219,22 @@ export const CrossHostAgentDiscoveryHostSchema = z
       .max(100),
     workspaceCursor: z.string().min(1).max(4096).nullable(),
     agentCursor: z.string().min(1).max(4096).nullable(),
+    // Present only when the request asked for Bots.
+    bots: z
+      .array(
+        z
+          .object({
+            name: z.string().max(200),
+            role: z.string().max(200).optional(),
+            projectId: z.string().min(1).max(100),
+            workspaceId: z.string().min(1).max(100),
+            agentId: z.string().min(1).max(100),
+            status: z.string().max(60),
+          })
+          .strict(),
+      )
+      .max(100)
+      .optional(),
   })
   .strict();
 export type CrossHostAgentDiscoveryHost = z.infer<typeof CrossHostAgentDiscoveryHostSchema>;
