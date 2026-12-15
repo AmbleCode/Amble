@@ -23,6 +23,10 @@ import { NativeBuildDiagnosticsView } from "./native-build-diagnostics";
 import { NativeRuntimeConsoleView } from "./native-runtime-console";
 import { NativeBuildTimelineView } from "./native-build-timeline";
 import { readNativeBuildState } from "./native-build-diagnostics-model";
+import { NativeConnectedTargetTools } from "./native-connected-target-tools";
+import { createConnectedNativeSync, syncConnectedNativeTarget } from "./native-connected-sync";
+import { useConnectedNativeHosts, currentHostRuntime } from "./use-native-host-targets";
+import type { ConnectedBuildModel } from "@/features/native-builds/connected-build";
 import type { WorkspaceFileLocation } from "@/workspace/file-open";
 import { PreviewActionHint } from "./toolbar-layout";
 import {
@@ -62,6 +66,18 @@ type Control = (input: {
   includeBuildTimeline?: boolean;
   action: NativePreviewControlRequest["action"];
 }) => Promise<NativePreviewControlResponse["payload"]>;
+interface PanelTargetEntry {
+  key: string;
+  remote: boolean;
+  hostServerId: string;
+  hostLabel: string;
+  hostPlatform: string | null;
+  workspaceId: string;
+  projectId: string;
+  target: NativePreviewTarget;
+  wireTarget: NativePreviewTarget;
+  requirements: NativePreviewRequirement[];
+}
 
 const EMPTY_RUN = { startedAt: null, observed: [] } as const;
 const MAX_POLLS = 900;
@@ -119,6 +135,8 @@ function resultOf(value: unknown): ControlResult | undefined {
 function errorText(value: unknown): string {
   const result = resultOf(value);
   if (result?.ok === false) {
+    if (typeof result.code === "string" && result.code.startsWith("CONNECTED_BUILD_"))
+      return `${result.code} · The project files could not be synchronized to the connected computer.`;
     if (result.code === "NATIVE_TARGET_DENIED")
       return "NATIVE_TARGET_DENIED · This native preview is not available for this project.";
     if (result.code === "NATIVE_PREVIEW_BUSY")
@@ -183,6 +201,7 @@ function isCurrentPhase(state: NativePreviewState | null): boolean {
 
 function displayStartFailure(cause: unknown): string {
   const code = cause instanceof Error ? cause.message.split(" · ")[0] : undefined;
+  if (code && /^CONNECTED_BUILD_[A-Z_]+$/u.test(code)) return errorText({ ok: false, code });
   return errorText({ ok: false, code });
 }
 
@@ -190,34 +209,8 @@ function launchFailure(state: NativePreviewState | null): string {
   return diagnosticText(state?.code) ?? SAFE_ERROR;
 }
 
-function hasPreviewContent(
-  inspecting: boolean,
-  targetCount: number,
-  requirementCount: number,
-  error: string,
-  projectSetup?: NativeProjectSetup,
-): boolean {
-  return (
-    inspecting || targetCount > 0 || requirementCount > 0 || Boolean(error) || Boolean(projectSetup)
-  );
-}
-
 function panelFailure(error: string, state: NativePreviewState | null): string | undefined {
   return error || (state?.phase === "failed" && state.code ? launchFailure(state) : undefined);
-}
-
-function passiveInspectionOnly(
-  targetCount: number,
-  requirements: NativePreviewRequirement[],
-  failure: string | undefined,
-  projectSetup: NativeProjectSetup | undefined,
-): boolean {
-  return (
-    targetCount === 0 &&
-    !requirements.some((item) => item.status !== "ready") &&
-    !failure &&
-    !projectSetup
-  );
 }
 
 function panelStyles(fillAvailableSpace: boolean, hasViewer: boolean) {
@@ -226,6 +219,75 @@ function panelStyles(fillAvailableSpace: boolean, hasViewer: boolean) {
 
 function nativePreviewControl(client: unknown): Control | undefined {
   return (client as { nativePreview?: { control?: Control } } | null)?.nativePreview?.control;
+}
+
+function mismatchedWorkspaceResponse(
+  response: unknown,
+  workspaceId: string,
+  previewId: string | undefined,
+): boolean {
+  if (!response || typeof response !== "object" || !("workspaceId" in response)) return false;
+  const payload = response as { workspaceId?: string; previewId?: string };
+  return (
+    payload.workspaceId !== workspaceId ||
+    (previewId !== undefined && payload.previewId !== previewId)
+  );
+}
+
+async function callEntryControl(input: {
+  entry: PanelTargetEntry;
+  action: NativePreviewControlRequest["action"];
+  previewId: string | undefined;
+  localControl: Control | undefined;
+}): Promise<NativePreviewControlResponse["payload"]> {
+  const { entry, action, previewId, localControl } = input;
+  if (!entry.remote) {
+    if (!localControl) throw new Error("NATIVE_PREVIEW_FAILED");
+    return localControl({ workspaceId: entry.workspaceId, action });
+  }
+  const remoteClient = currentHostRuntime()?.getClient?.(entry.hostServerId) as
+    | {
+        nativePreview?: { control?: Control };
+        getLastServerInfoMessage?(): { features?: Record<string, boolean | undefined> } | null;
+      }
+    | null
+    | undefined;
+  const remoteControl = remoteClient?.nativePreview?.control;
+  if (typeof remoteControl !== "function") throw new Error("NATIVE_PREVIEW_FAILED");
+  const features = remoteClient?.getLastServerInfoMessage?.()?.features ?? {};
+  const response = await remoteControl({
+    workspaceId: entry.workspaceId,
+    ...(previewId ? { previewId } : {}),
+    ...(features.nativeBuildDiagnostics === true ? { includeBuildDiagnostics: true } : {}),
+    ...(features.nativeRuntimeConsole === true ? { includeRuntimeConsole: true } : {}),
+    ...(features.nativeBuildTimeline === true ? { includeBuildTimeline: true } : {}),
+    action,
+  });
+  if (mismatchedWorkspaceResponse(response, entry.workspaceId, previewId))
+    throw new Error("NATIVE_TARGET_DENIED");
+  return response as NativePreviewControlResponse["payload"];
+}
+
+async function prepareRemoteEntry(input: {
+  entry: PanelTargetEntry;
+  source: { serverId: string; workspaceId: string; projectId: string };
+  models: Map<string, ConnectedBuildModel>;
+  onCreated(): void;
+}): Promise<void> {
+  const { entry, source, models, onCreated } = input;
+  if (!entry.remote) return;
+  const modelKey = `${entry.hostServerId}:${entry.workspaceId}`;
+  let model = models.get(modelKey);
+  if (!model) {
+    model = createConnectedNativeSync(source);
+    models.set(modelKey, model);
+    onCreated();
+  }
+  await syncConnectedNativeTarget(model, {
+    serverId: entry.hostServerId,
+    workspaceId: entry.workspaceId,
+    projectId: entry.projectId,
+  });
 }
 
 export interface NativePreviewStartPanelProps {
@@ -242,6 +304,15 @@ export interface NativePreviewStartPanelProps {
   autoStart?: boolean;
   onAutoStartConsumed?(): void;
   onOpenSource?(location: WorkspaceFileLocation): void;
+  onConnectedOpenSource?(
+    location: WorkspaceFileLocation,
+    peer: { serverId: string; workspaceId: string; projectId: string },
+  ): void;
+  renderConnectedPublish?(input: {
+    model: ConnectedBuildModel;
+    target: NativePreviewTarget;
+    active: boolean;
+  }): React.ReactNode;
   renderBuildActions?(input: {
     target: NativePreviewTarget;
     updateMode?: NativePreviewUpdateMode;
@@ -256,10 +327,7 @@ function setupPlatformFor(
   return target?.platform ?? requirements.find((item) => item.platform)?.platform;
 }
 
-function nativeDeviceLabel(targets: NativePreviewTarget[], targetId: string | undefined) {
-  return targets.find((target) => target.id === targetId)?.label;
-}
-
+// eslint-disable-next-line complexity -- one Native surface owns local and connected target state; protocol, sync and routing helpers stay module-level.
 export function NativePreviewStartPanel({
   serverId,
   workspaceId,
@@ -272,6 +340,8 @@ export function NativePreviewStartPanel({
   autoStart = false,
   onAutoStartConsumed,
   onOpenSource,
+  onConnectedOpenSource,
+  renderConnectedPublish,
   renderBuildActions,
 }: NativePreviewStartPanelProps) {
   const compact = useIsCompactFormFactor();
@@ -327,6 +397,13 @@ export function NativePreviewStartPanel({
         : undefined,
     [rawControl, previewId],
   );
+  const callEntry = useCallback(
+    (entry: PanelTargetEntry, action: NativePreviewControlRequest["action"]) =>
+      callEntryControl({ entry, action, previewId, localControl: control }),
+    [control, previewId],
+  );
+  const connected = useConnectedNativeHosts({ serverId, workspaceId, projectId });
+  const refreshConnected = connected.refresh;
   const autoConsumed = useRef(false);
   const consumeAutoStart = useCallback(() => {
     if (autoConsumed.current) return;
@@ -363,18 +440,78 @@ export function NativePreviewStartPanel({
   const [state, setState] = useState<NativePreviewState | null>(null);
   const stateRef = useRef<NativePreviewState | null>(null);
   stateRef.current = state;
+  const runtime = currentHostRuntime();
+  const localHostLabel =
+    runtime?.getHosts?.()?.find((host) => host.serverId === serverId)?.label ?? "This computer";
+  const entries = useMemo<PanelTargetEntry[]>(() => {
+    const local = targets.map((target) => ({
+      key: target.id,
+      remote: false,
+      hostServerId: serverId,
+      hostLabel: localHostLabel,
+      hostPlatform: null,
+      workspaceId,
+      projectId,
+      wireTarget: target,
+      requirements,
+    }));
+    const remote = connected.discovery.targets.map((item) => ({
+      key: `remote:${item.hostServerId}:${item.workspaceId}:${item.target.id}`,
+      remote: true,
+      hostServerId: item.hostServerId,
+      hostLabel: item.hostLabel,
+      hostPlatform: item.hostPlatform,
+      workspaceId: item.workspaceId,
+      projectId: item.projectId,
+      wireTarget: item.target,
+      requirements: item.requirements,
+    }));
+    const hosts = new Set([...local, ...remote].map((entry) => entry.hostServerId));
+    const withLabel = (entry: Omit<PanelTargetEntry, "target">) => ({
+      ...entry,
+      target: {
+        ...entry.wireTarget,
+        id: entry.key,
+        label:
+          hosts.size > 1
+            ? `${entry.wireTarget.label} · ${entry.hostLabel}`.slice(0, 256)
+            : entry.wireTarget.label,
+      },
+    });
+    return [...local.map(withLabel), ...remote.map(withLabel)];
+  }, [
+    targets,
+    requirements,
+    connected.discovery.targets,
+    serverId,
+    workspaceId,
+    projectId,
+    localHostLabel,
+  ]);
+  const entriesRef = useRef(entries);
+  entriesRef.current = entries;
+  const selectedEntry = entries.find((entry) => entry.key === selected);
+  const selectedEntryRef = useRef<PanelTargetEntry | undefined>(selectedEntry);
+  selectedEntryRef.current = selectedEntry;
   const readState = useCallback(
-    (value: unknown) =>
-      readNativeBuildState(
+    (value: unknown) => {
+      const route = selectedEntryRef.current;
+      return readNativeBuildState(
         value,
-        { projectId, workspaceId, targetId: selectedRef.current },
+        {
+          projectId: route?.projectId ?? projectId,
+          workspaceId: route?.workspaceId ?? workspaceId,
+          targetId: route?.wireTarget.id ?? selectedRef.current,
+        },
         stateRef.current,
-      ),
+      );
+    },
     [projectId, workspaceId],
   );
   const [error, setError] = useState("");
   // Starts true so the first render never claims "nothing found" before inspection runs.
   const [inspecting, setInspecting] = useState(true);
+  const checking = inspecting || connected.loading;
   const [starting, setStarting] = useState(false);
   const [reloading, setReloading] = useState(false);
   const [viewer, setViewer] = useState<{ targetId: string } | null>(null);
@@ -390,32 +527,48 @@ export function NativePreviewStartPanel({
       return observed === current.observed ? current : { ...current, observed };
     });
   }, [phase]);
-  const selectedTarget = targets.find((target) => target.id === selected);
-  const canSelectUpdateMode = supportsUpdateMode(
-    liveUpdatesSupported,
-    projectSetup,
-    selectedTarget,
-  );
+  useEffect(() => {
+    if (checking) return;
+    setSelected((current) =>
+      entries.some((entry) => entry.key === current) ? current : (entries[0]?.key ?? ""),
+    );
+  }, [checking, entries]);
+  const connectedModelsRef = useRef(new Map<string, ConnectedBuildModel>());
+  const [, setConnectedModelsVersion] = useState(0);
+  const selectedModel = selectedEntry?.remote
+    ? connectedModelsRef.current.get(`${selectedEntry.hostServerId}:${selectedEntry.workspaceId}`)
+    : undefined;
+  const selectedTarget = selectedEntry?.target;
+  const canSelectUpdateMode =
+    Boolean(selectedEntry) &&
+    !selectedEntry?.remote &&
+    supportsUpdateMode(liveUpdatesSupported, projectSetup, selectedTarget);
   useEffect(() => onTargetChange?.(selectedTarget), [selectedTarget, onTargetChange]);
   const targetOptions = useMemo(
-    () => targets.map((target) => ({ id: target.id, value: target.id, label: target.label })),
-    [targets],
+    () => entries.map((entry) => ({ id: entry.key, value: entry.key, label: entry.target.label })),
+    [entries],
   );
   const selectedDisplay = useMemo(
     () => (selectedTarget ? { label: selectedTarget.label } : null),
     [selectedTarget],
   );
   useEffect(
-    () => onDetected?.(targets.length > 0 || Boolean(projectSetup)),
-    [onDetected, targets.length, projectSetup],
+    () => onDetected?.(entries.length > 0 || Boolean(projectSetup)),
+    [onDetected, entries.length, projectSetup],
   );
-  const setupPlatform = setupPlatformFor(selectedTarget, requirements);
+  const setupPlatform = setupPlatformFor(
+    selectedTarget,
+    selectedEntry?.requirements ?? requirements,
+  );
   const relevantRequirements = useMemo(
     () =>
-      requirements.filter(
-        (item) => !item.platform || !selectedTarget || item.platform === selectedTarget.platform,
-      ),
-    [requirements, selectedTarget],
+      selectedEntry?.remote
+        ? selectedEntry.requirements
+        : requirements.filter(
+            (item) =>
+              !item.platform || !selectedTarget || item.platform === selectedTarget.platform,
+          ),
+    [requirements, selectedEntry, selectedTarget],
   );
   const available = useMemo(
     () =>
@@ -435,7 +588,9 @@ export function NativePreviewStartPanel({
         await delay(POLL_DELAY_MS, abort.signal);
         if (abort.signal.aborted || generation.current !== generationAtStart) return;
         try {
-          const result = resultOf(await control({ workspaceId, action: { kind: "status" } }));
+          const entry = selectedEntryRef.current;
+          if (!entry) return;
+          const result = resultOf(await callEntry(entry, { kind: "status" }));
           if (abort.signal.aborted || generation.current !== generationAtStart) return;
           if (!result?.ok) throw new Error(errorText(result));
           const next = readState(result.state);
@@ -454,7 +609,7 @@ export function NativePreviewStartPanel({
           }
           if (next && BUSY_PHASES.has(next.phase)) setViewer(null);
           else if (isViewerPhase(next?.phase))
-            setViewer((current) => current ?? { targetId: selected });
+            setViewer((current) => current ?? { targetId: entry.key });
         } catch {
           if (!abort.signal.aborted && generation.current === generationAtStart)
             setError(SAFE_ERROR);
@@ -464,15 +619,14 @@ export function NativePreviewStartPanel({
     };
     void monitor();
     return () => abort.abort();
-  }, [control, monitoring, selected, workspaceId, visible, readState]);
+  }, [callEntry, control, monitoring, visible, readState]);
 
-  const stop = useCallback(
-    async (signal?: AbortSignal) => {
-      const current = control;
-      if (!current) return;
+  const stopEntry = useCallback(
+    async (entry: PanelTargetEntry | undefined, signal?: AbortSignal) => {
+      if (!entry) return;
       const attempt = generation.current;
       try {
-        const result = await current({ workspaceId, action: { kind: "stop" } });
+        const result = await callEntry(entry, { kind: "stop" });
         if (signal?.aborted || generation.current !== attempt) return;
         const stopResult = resultOf(result);
         if (stopResult?.ok === false) setError(errorText(result));
@@ -485,7 +639,11 @@ export function NativePreviewStartPanel({
         if (!signal?.aborted && generation.current === attempt) setError(SAFE_ERROR);
       }
     },
-    [control, workspaceId, readState],
+    [callEntry, readState],
+  );
+  const stop = useCallback(
+    async (signal?: AbortSignal) => stopEntry(selectedEntryRef.current, signal),
+    [stopEntry],
   );
 
   useEffect(() => {
@@ -549,14 +707,25 @@ export function NativePreviewStartPanel({
           // React may replay setup immediately; that screen still owns this reservation.
           const next = mountedControl.current;
           if (next?.workspaceId === workspaceId && next.previewId === previewId) return;
-          void control({ workspaceId, action: { kind: "close" } }).catch(() => {});
+          const entry = selectedEntryRef.current;
+          if (entry?.remote) void callEntry(entry, { kind: "close" }).catch(() => {});
+          else void control?.({ workspaceId, action: { kind: "close" } }).catch(() => {});
         });
       } else void stop(abort.signal);
     };
-  }, [control, stop, workspaceId, previewId]);
+  }, [callEntry, control, stop, workspaceId, previewId]);
+
+  useEffect(
+    () => () => {
+      for (const model of connectedModelsRef.current.values()) model.close();
+      connectedModelsRef.current.clear();
+    },
+    [projectId, serverId, workspaceId],
+  );
 
   const refreshReadiness = useCallback(async () => {
-    if (!control || inspecting || isPreviewActive(starting, monitoring, Boolean(viewer))) return;
+    if (!control || checking || isPreviewActive(starting, monitoring, Boolean(viewer))) return;
+    refreshConnected();
     const attempt = ++generation.current;
     const abort = new AbortController();
     running.current = abort;
@@ -581,9 +750,6 @@ export function NativePreviewStartPanel({
       setTargets(next);
       setRequirements(result.inventory?.requirements ?? []);
       setProjectSetup(result.inventory?.projectSetup);
-      setSelected((current) =>
-        next.some((target) => target.id === current) ? current : (next[0]?.id ?? ""),
-      );
     } catch {
       if (!abort.signal.aborted && generation.current === attempt) setError(SAFE_ERROR);
     } finally {
@@ -591,8 +757,9 @@ export function NativePreviewStartPanel({
       if (running.current === abort) running.current = null;
     }
   }, [
+    refreshConnected,
     control,
-    inspecting,
+    checking,
     monitoring,
     starting,
     viewer,
@@ -637,9 +804,8 @@ export function NativePreviewStartPanel({
 
   const start = useCallback(async () => {
     if (startBlocked(control, selected, available, running.current)) return;
-    if (!control) return;
-    const target = targets.find((item) => item.id === selected);
-    if (!target) return;
+    const entry = entriesRef.current.find((item) => item.key === selected);
+    if (!entry) return;
     consumeAutoStart();
     const abort = new AbortController();
     running.current = abort;
@@ -650,29 +816,34 @@ export function NativePreviewStartPanel({
     setStarting(true);
     setRun({ startedAt: Date.now(), observed: [] });
     setState({
-      projectId,
-      workspaceId,
-      targetId: selected,
+      projectId: entry.projectId,
+      workspaceId: entry.workspaceId,
+      targetId: entry.wireTarget.id,
       revision: 0,
       phase: "preparing",
     });
     try {
-      const response = await control({
-        workspaceId,
-        action: {
-          ...createStartAction(target, selected),
-          ...(target.framework === "flutter" && flutterCapability.current
-            ? { includeFlutter: true }
-            : {}),
-          ...(canSelectUpdateMode ? { updateMode } : {}),
-        },
+      await prepareRemoteEntry({
+        entry,
+        source: { serverId, workspaceId, projectId },
+        models: connectedModelsRef.current,
+        onCreated: () => setConnectedModelsVersion((value) => value + 1),
+      });
+      if (abort.signal.aborted || generation.current !== attempt) return;
+      const target = entry.wireTarget;
+      const response = await callEntry(entry, {
+        ...createStartAction(target, target.id),
+        ...(target.framework === "flutter" && flutterCapability.current
+          ? { includeFlutter: true }
+          : {}),
+        ...(canSelectUpdateMode ? { updateMode } : {}),
       });
       if (abort.signal.aborted || generation.current !== attempt) return;
       const result = resultOf(response);
       if (!result?.ok) throw new Error(errorText(response));
       const lastState = await pollNativePreview(
-        control,
-        workspaceId,
+        (input) => callEntry(entry, input.action),
+        entry.workspaceId,
         readState(result.state),
         abort.signal,
         () => !abort.signal.aborted && generation.current === attempt,
@@ -684,12 +855,12 @@ export function NativePreviewStartPanel({
       stateRef.current = lastState;
       setState(lastState);
       if (!isCurrentPhase(lastState)) throw new Error(launchFailure(lastState));
-      setViewer({ targetId: selected });
+      setViewer({ targetId: entry.key });
       setMonitoring(true);
     } catch (cause) {
       if (!abort.signal.aborted && generation.current === attempt) {
         setError(displayStartFailure(cause));
-        await stop(abort.signal);
+        await stopEntry(entry, abort.signal);
       }
     } finally {
       if (running.current === abort) running.current = null;
@@ -697,21 +868,23 @@ export function NativePreviewStartPanel({
     }
   }, [
     available,
+    callEntry,
+    canSelectUpdateMode,
     consumeAutoStart,
     control,
     projectId,
-    selected,
-    stop,
-    targets,
-    workspaceId,
-    waitVisible,
-    canSelectUpdateMode,
-    updateMode,
     readState,
+    selected,
+    serverId,
+    stopEntry,
+    updateMode,
+    waitVisible,
+    workspaceId,
   ]);
 
   useEffect(() => {
     const setupBlocked =
+      !selectedEntry?.remote &&
       projectSetup &&
       (!projectSetup.cliReady ||
         projectSetup.platforms.some(
@@ -721,7 +894,7 @@ export function NativePreviewStartPanel({
       !autoStart ||
       autoConsumed.current ||
       !visible ||
-      inspecting ||
+      checking ||
       !control ||
       !selectedTarget ||
       !available ||
@@ -739,12 +912,13 @@ export function NativePreviewStartPanel({
   }, [
     autoStart,
     available,
+    checking,
     consumeAutoStart,
     control,
     error,
-    inspecting,
     monitoring,
     projectSetup,
+    selectedEntry,
     selectedTarget,
     start,
     starting,
@@ -756,6 +930,7 @@ export function NativePreviewStartPanel({
   const selectTarget = useCallback(
     (targetId: string) => {
       if (targetId === selected) return;
+      const previous = selectedEntryRef.current;
       generation.current += 1;
       running.current?.abort();
       running.current = null;
@@ -765,9 +940,9 @@ export function NativePreviewStartPanel({
       setSelected(targetId);
       setState(null);
       setViewer(null);
-      void stop();
+      void stopEntry(previous);
     },
-    [selected, stop],
+    [selected, stopEntry],
   );
   const cancel = useCallback(() => {
     consumeAutoStart();
@@ -782,7 +957,8 @@ export function NativePreviewStartPanel({
   }, [consumeAutoStart, stop]);
   const startPreview = useCallback(() => void start(), [start]);
   const restart = useCallback(async () => {
-    if (!control || running.current || starting) return;
+    const entry = selectedEntryRef.current;
+    if (!entry || (!entry.remote && !control) || running.current || starting) return;
     const abort = new AbortController();
     const attempt = ++generation.current;
     running.current = abort;
@@ -790,7 +966,7 @@ export function NativePreviewStartPanel({
     setMonitoring(false);
     setError("");
     try {
-      const response = await control({ workspaceId, action: { kind: "stop" } });
+      const response = await callEntry(entry, { kind: "stop" });
       if (abort.signal.aborted || generation.current !== attempt) return;
       if (!resultOf(response)?.ok) {
         setError(errorText(response));
@@ -809,12 +985,14 @@ export function NativePreviewStartPanel({
       if (running.current === abort) running.current = null;
       if (generation.current === attempt) setStarting(false);
     }
-  }, [control, start, starting, workspaceId]);
+  }, [callEntry, control, start, starting]);
   const restartPreview = useCallback(() => void restart(), [restart]);
   const reload = useCallback(
     async (mode: "hot-reload" | "hot-restart") => {
+      const entry = selectedEntryRef.current;
       if (
-        !control ||
+        !entry ||
+        (!entry.remote && !control) ||
         reloading ||
         !visible ||
         selectedTarget?.framework !== "flutter" ||
@@ -824,7 +1002,7 @@ export function NativePreviewStartPanel({
       const attempt = generation.current;
       setReloading(true);
       try {
-        const result = resultOf(await control({ workspaceId, action: { kind: "reload", mode } }));
+        const result = resultOf(await callEntry(entry, { kind: "reload", mode }));
         if (attempt !== generation.current || !visibility.current.active) return;
         if (!result?.ok) {
           setError(errorText(result));
@@ -838,28 +1016,31 @@ export function NativePreviewStartPanel({
         if (attempt === generation.current) setReloading(false);
       }
     },
-    [control, reloading, visible, selectedTarget, workspaceId, readState],
+    [callEntry, control, reloading, visible, selectedTarget, readState],
   );
   const bridge = getNativeSimulatorBridge();
+  const viewerEntry = viewer
+    ? (entries.find((entry) => entry.key === viewer.targetId) ?? selectedEntry)
+    : undefined;
   const nativeTarget = useMemo(
     () =>
-      viewer
+      viewer && viewerEntry
         ? {
-            serverId,
+            serverId: viewerEntry.hostServerId,
             target: {
               target: {
-                workspaceId,
-                scriptName: `native-${viewer.targetId}${previewId ? `-${previewId}` : ""}`,
+                workspaceId: viewerEntry.workspaceId,
+                scriptName: `native-${viewerEntry.wireTarget.id}${previewId ? `-${previewId}` : ""}`,
               },
               scope: {
-                projectId,
-                targetId: viewer.targetId,
-                grant: nativeTargetGrant(targets.find((item) => item.id === viewer.targetId)),
+                projectId: viewerEntry.projectId,
+                targetId: viewerEntry.wireTarget.id,
+                grant: nativeTargetGrant(viewerEntry.wireTarget),
               },
             },
           }
         : null,
-    [projectId, serverId, viewer, workspaceId, previewId, targets],
+    [previewId, viewer, viewerEntry],
   );
   const connect = useMemo(
     () =>
@@ -869,16 +1050,20 @@ export function NativePreviewStartPanel({
     [bridge, nativeTarget],
   );
   const setupRequest = useCallback(
-    async (action: NativePreviewControlRequest["action"]) =>
-      control ? resultOf(await control({ workspaceId, action })) : undefined,
-    [control, workspaceId],
+    async (action: NativePreviewControlRequest["action"]) => {
+      const entry = selectedEntryRef.current;
+      if (entry) return resultOf(await callEntry(entry, action));
+      return control ? resultOf(await control({ workspaceId, action })) : undefined;
+    },
+    [callEntry, control, workspaceId],
   );
   const recheck = useCallback(() => void refreshReadiness(), [refreshReadiness]);
   const keepRunning = useCallback(async () => {
-    if (!control || !isViewerPhase(state?.phase)) return;
+    const entry = selectedEntryRef.current;
+    if (!entry || (!entry.remote && !control) || !isViewerPhase(state?.phase)) return;
     const attempt = generation.current;
     try {
-      const result = resultOf(await control({ workspaceId, action: { kind: "keep-running" } }));
+      const result = resultOf(await callEntry(entry, { kind: "keep-running" }));
       if (attempt !== generation.current) return;
       if (!result?.ok) throw new Error(errorText(result));
       const next = readState(result.state);
@@ -886,7 +1071,7 @@ export function NativePreviewStartPanel({
     } catch {
       if (attempt === generation.current) setError(SAFE_ERROR);
     }
-  }, [control, state?.phase, workspaceId, readState]);
+  }, [callEntry, control, state?.phase, readState]);
   const targetPicker = useMemo(
     () => (
       <SelectField
@@ -904,8 +1089,9 @@ export function NativePreviewStartPanel({
     ),
     [compact, selected, selectedDisplay, targetOptions, selectTarget, starting],
   );
-  const activeTargetId = viewer ? viewer.targetId : selected;
-  const deviceLabel = nativeDeviceLabel(targets, activeTargetId);
+  const activeEntry = viewerEntry ?? selectedEntry;
+  const activeTargetId = activeEntry?.wireTarget.id ?? viewer?.targetId ?? selected;
+  const deviceLabel = activeEntry?.target.label;
   const renderNativeToolbar = useCallback(
     (controls: SimulatorViewControls) => (
       <NativePreviewToolbar
@@ -934,14 +1120,49 @@ export function NativePreviewStartPanel({
     ],
   );
   const failure = panelFailure(error, state);
+  const openSource =
+    selectedEntry?.remote && onConnectedOpenSource
+      ? (location: WorkspaceFileLocation) =>
+          onConnectedOpenSource(location, {
+            serverId: selectedEntry.hostServerId,
+            workspaceId: selectedEntry.workspaceId,
+            projectId: selectedEntry.projectId,
+          })
+      : onOpenSource;
+  const meaningfulRequirements = requirements.filter((item) => item.status !== "ready");
+  const localHasProject =
+    targets.length > 0 || meaningfulRequirements.length > 0 || Boolean(projectSetup);
+  const sourcePlatform =
+    runtime?.getClient?.(serverId)?.getLastServerInfoMessage?.()?.platform ?? null;
+  // The source client's platform is read for empty-state wording only; no request is sent.
+  const emptyReason: "no-project" | "no-mac" | "no-device" = !localHasProject
+    ? "no-project"
+    : (() => {
+        const platforms = new Set<string>([
+          ...targets.map((target) => target.platform),
+          ...meaningfulRequirements.flatMap((item) => (item.platform ? [item.platform] : [])),
+          ...(projectSetup?.platforms.map((item) => item.platform) ?? []),
+        ]);
+        const iosOnly =
+          platforms.has("ios") && !platforms.has("android") && !platforms.has("wearos");
+        const connectedMac = connected.discovery.connectedMac || sourcePlatform === "macos";
+        return iosOnly && !connectedMac ? "no-mac" : "no-device";
+      })();
+  const localUnsupportedOnly = requirements.every(
+    (item) => item.status === "ready" || item.status === "unsupported",
+  );
+  const hasContent =
+    checking ||
+    entries.length > 0 ||
+    Boolean(error) ||
+    Boolean(projectSetup) ||
+    !localUnsupportedOnly;
   const passive = passiveView({
     hasControl: Boolean(control),
     full: fillAvailableSpace,
-    inspecting,
-    visible:
-      Boolean(control) &&
-      hasPreviewContent(inspecting, targets.length, requirements.length, error, projectSetup) &&
-      !passiveInspectionOnly(targets.length, requirements, failure, projectSetup),
+    inspecting: checking,
+    emptyReason,
+    visible: Boolean(control) && hasContent,
     onRefresh: recheck,
   });
   if (passive !== undefined) return passive;
@@ -952,8 +1173,8 @@ export function NativePreviewStartPanel({
     failure,
     run,
     headline: {
-      inspecting,
-      targetCount: targets.length,
+      inspecting: checking,
+      targetCount: entries.length,
       available,
       projectSetup: Boolean(projectSetup && projectSetupSupported),
       failed: Boolean(failure),
@@ -978,30 +1199,30 @@ export function NativePreviewStartPanel({
           />
           <NativePreviewFailure diagnostic={view.pageFailure} />
           <NativePanelBuildDiagnostics
-            workspaceId={workspaceId}
+            workspaceId={selectedEntry?.workspaceId ?? workspaceId}
             state={state}
-            enabled={diagnosticsSupported}
+            enabled={selectedEntry?.remote ? true : diagnosticsSupported}
             visible={!connect}
-            onOpenSource={onOpenSource}
+            onOpenSource={openSource}
           />
           <NativeTargetField
             options={targetOptions}
             value={selected}
             selectedDisplay={selectedDisplay}
             onChange={selectTarget}
-            disabled={inspecting}
+            disabled={checking}
           />
           <NativeUpdateModeField
             visible={canSelectUpdateMode}
             value={updateMode}
             onChange={setUpdateMode}
-            disabled={updateModeLocked(inspecting, starting, monitoring, viewer)}
+            disabled={updateModeLocked(checking, starting, monitoring, viewer)}
           />
           <NativeViewOnlyNote target={selectedTarget} />
           <NativePanelActions
             externalActionsProvided={Boolean(renderBuildActions)}
             available={available && Boolean(selected)}
-            inspecting={inspecting}
+            inspecting={checking}
             starting={starting}
             active={monitoring || Boolean(viewer)}
             start={startPreview}
@@ -1009,7 +1230,7 @@ export function NativePreviewStartPanel({
             refresh={recheck}
           />
           <NativeReadinessList requirements={relevantRequirements} />
-          {projectSetup && projectSetupSupported ? (
+          {projectSetup && projectSetupSupported && !selectedEntry?.remote ? (
             <NativeProjectSetupPanel
               key={`${serverId}:${workspaceId}`}
               project={projectSetup}
@@ -1030,21 +1251,37 @@ export function NativePreviewStartPanel({
         target={selectedTarget}
         render={renderBuildActions}
         updateMode={canSelectUpdateMode ? updateMode : undefined}
-        active={visible && !inspecting}
+        active={visible && !checking}
       />
+      {selectedEntry?.remote && selectedEntry.hostPlatform === "macos" && selectedModel ? (
+        <>
+          <NativeConnectedTargetTools
+            model={selectedModel}
+            source={{ serverId, workspaceId, projectId }}
+            target={selectedEntry.wireTarget}
+            updateMode={canSelectUpdateMode ? updateMode : undefined}
+            active={visible && !checking}
+          />
+          {renderConnectedPublish?.({
+            model: selectedModel,
+            target: selectedEntry.wireTarget,
+            active: visible && !checking,
+          })}
+        </>
+      ) : null}
       <NativePanelActions
         externalActionsProvided={Boolean(renderBuildActions)}
         externalSlot
         connected={Boolean(connect)}
         available={available && Boolean(selected)}
-        inspecting={inspecting}
+        inspecting={checking}
         starting={starting}
         active={monitoring || Boolean(viewer)}
         start={startPreview}
         stop={cancel}
         refresh={recheck}
       />
-      {targets.length ? (
+      {entries.length ? (
         <NativeRunStatus
           state={state}
           connect={connect}
@@ -1055,11 +1292,11 @@ export function NativePreviewStartPanel({
       ) : null}
       <NativePreviewFailure diagnostic={view.viewerFailure} />
       <NativePanelBuildDiagnostics
-        workspaceId={workspaceId}
+        workspaceId={selectedEntry?.workspaceId ?? workspaceId}
         state={state}
-        enabled={diagnosticsSupported}
+        enabled={selectedEntry?.remote ? true : diagnosticsSupported}
         visible={Boolean(connect)}
-        onOpenSource={onOpenSource}
+        onOpenSource={openSource}
       />
       <NativeFlutterReloadActions
         target={selectedTarget}
@@ -1072,7 +1309,7 @@ export function NativePreviewStartPanel({
         state={state}
         runtimeEnabled={runtimeSupported}
         timelineEnabled={timelineSupported}
-        onOpenSource={onOpenSource}
+        onOpenSource={openSource}
       />
     </View>
   );
@@ -1287,6 +1524,7 @@ function passiveView(input: {
   hasControl: boolean;
   full: boolean;
   inspecting: boolean;
+  emptyReason: "no-project" | "no-mac" | "no-device";
   visible: boolean;
   onRefresh(): void;
 }): React.ReactElement | null | undefined {
@@ -1301,7 +1539,9 @@ function passiveView(input: {
         </Text>
       </View>
     );
-  return input.full ? <NativeEmptyState kind="empty" onRefresh={input.onRefresh} /> : null;
+  return input.full ? (
+    <NativeEmptyState kind="empty" reason={input.emptyReason} onRefresh={input.onRefresh} />
+  ) : null;
 }
 
 function NativeTargetField({

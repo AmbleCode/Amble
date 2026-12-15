@@ -6398,6 +6398,9 @@ export const ServerInfoStatusPayloadSchema = z
         nativePreviewLiveUpdates: z.boolean().optional(),
         // COMPAT(nativePreviewTabs): added 2026-10-01; retain legacy control until 2027-10-01.
         nativePreviewTabs: z.boolean().optional(),
+        // COMPAT(nativePreviewHostDevices): added 2026-12-15. Gate the connected-host device
+        // inventory action; remove after 2027-12-15 when the supported old-host floor has it.
+        nativePreviewHostDevices: z.boolean().optional(),
         // COMPAT(nativeProjectSetup): added 2026-10-01. Gate Expo preparation and
         // extended inspection; remove after 2027-10-01 when the host floor supports it.
         nativeProjectSetup: z.boolean().optional(),

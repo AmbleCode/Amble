@@ -255,6 +255,44 @@ export function createSystemIosPreviewDriver(
           .digest("hex"),
       };
     },
+    async inspectDevices(input) {
+      allowed(input);
+      if (platform !== "darwin") return { devices: [] };
+      const run = async (executable: string, args: readonly string[]) => {
+        allowed(input);
+        try {
+          return await command(executable, args, {
+            cwd: input.root,
+            env: environment,
+            signal: input.signal,
+            timeoutMs: 10_000,
+            maxOutputBytes: 1024 * 1024,
+          });
+        } catch {
+          allowed(input);
+          return { exitCode: 1, stdout: "", stderr: "" };
+        }
+      };
+      let destinations = await availableDestinations(
+        run,
+        platform,
+        options.architecture ?? process.arch,
+        options.runtime,
+        options.deviceType,
+      );
+      destinations = [
+        ...offeredPhones(destinations.filter((item) => !isTablet(item.deviceType))),
+        ...offeredTablets(destinations),
+      ];
+      allowed(input);
+      return {
+        devices: destinations.slice(0, 32).map((item) => ({
+          id: item.id,
+          platform: "ios" as const,
+          label: item.label.slice(0, 256),
+        })),
+      };
+    },
     async inspect(input) {
       const { selections, requirements } = await inventory(input);
       return {

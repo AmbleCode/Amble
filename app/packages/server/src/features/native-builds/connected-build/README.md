@@ -9,7 +9,10 @@ Both peers must advertise `connectedBuild`; continuous updates additionally requ
 `connectedBuildLiveSync` on both connections. Session composition binds the original
 actor, session lifetime, exact project/workspace placements and current read/write and
 source-trust authority. Every async result and outgoing reply rechecks those bindings.
-Target operations require macOS; source capture works on supported host platforms.
+The transfer itself works between supported host platforms; Mac-only build readiness,
+signed IPA export and Publish checks remain on their own macOS owners. Native preview
+uses this path automatically for a selected connected target (a Mac for iOS simulators,
+any connected host for Android emulators) without a second Mac/workspace picker.
 
 Capture includes saved modified and eligible untracked source, preserving bytes. The
 canonical manifest binds paths, hashes, sizes and supported executable modes to both

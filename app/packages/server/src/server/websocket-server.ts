@@ -2093,6 +2093,7 @@ export class VoiceAssistantWebSocketServer {
       previewIdleSettings: true,
       nativeProjectSetup: true,
       nativePreviewTabs: true,
+      nativePreviewHostDevices: true,
       ...this.nativeWatchFeatures(),
       ...(this.nativePreview?.supportsBuildDiagnostics === true
         ? { nativeBuildDiagnostics: true }

@@ -1,5 +1,6 @@
 import {
   NativePreviewControlRequestSchema,
+  NativePreviewDeviceSchema,
   NativePreviewRequirementSchema,
   NativePreviewTargetSchema,
   NativeProjectSetupSchema,
@@ -48,6 +49,9 @@ export interface NativeWorkspaceControlDependencies extends Omit<
     includeWearos?: boolean;
     includeFlutter?: boolean;
   }): Promise<Inventory>;
+  inspectDevices?(): Promise<{
+    devices: Array<{ id: string; platform: "ios" | "android"; label: string }>;
+  }>;
   launch(
     input: Parameters<NativePreviewLifecycleDependencies["launch"]>[0],
   ): ReturnType<NativePreviewLifecycleDependencies["launch"]>;
@@ -376,6 +380,14 @@ export function createNativeWorkspaceControl(deps: NativeWorkspaceControlDepende
       rebuilding--;
     }
   };
+  const deviceInventory = async (): Promise<Result> => {
+    if (!deps.inspectDevices) return { ok: true, devices: [] };
+    const result = await deps.inspectDevices();
+    if (!hasAuthority()) return failure("NATIVE_TARGET_DENIED");
+    const devices = result.devices.map((device) => NativePreviewDeviceSchema.parse(device));
+    if (devices.length > 32) throw new Error("NATIVE_PREVIEW_UNAVAILABLE");
+    return { ok: true, devices };
+  };
   const execute = async (request: NativePreviewControlRequest): Promise<Result> => {
     if (!hasAuthority()) return failure("NATIVE_TARGET_DENIED");
     if (request.action.kind === "inspect") {
@@ -392,6 +404,7 @@ export function createNativeWorkspaceControl(deps: NativeWorkspaceControlDepende
         },
       };
     }
+    if (request.action.kind === "devices") return deviceInventory();
     if (request.action.kind.startsWith("project-")) {
       return prepareProject(request);
     }

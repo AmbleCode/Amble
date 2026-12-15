@@ -5,9 +5,8 @@ import { StyleSheet } from "react-native-unistyles";
 import { useHostFeatureAvailabilityMap } from "@/runtime/host-features";
 import { generateMessageId } from "@/types/stream";
 import { NativePreviewStartPanel, type NativePreviewStartPanelProps } from "./native-panel";
+import { NativeConnectedPublish } from "./native-connected-publish";
 import { NativeEmptyState, NativeStatusIcon } from "./native-status";
-import { NativeBuildDestination } from "./native-build-destination";
-import type { ConnectedBuildPreviewInput } from "@/features/native-builds/connected-build";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { createWorkspaceFileTabTarget, type WorkspaceFileLocation } from "@/workspace/file-open";
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
@@ -15,18 +14,28 @@ import { FOCUSED_PANE_PLACEMENT, useWorkspaceLayoutStore } from "@/stores/worksp
 import { buildHostWorkspaceRoute } from "@/utils/host-routes";
 
 interface NativePreviewScreenProps extends NativePreviewStartPanelProps {
+  /** Retained for older callers; the same native panel owns local and connected targets. */
   allowConnectedBuild?: boolean;
 }
 
-function ConnectedNativePreview(input: ConnectedBuildPreviewInput) {
+/** One screen owns one app. Device-local workspace tabs supply distinct durable identities. */
+export function NativePreviewScreen(props: NativePreviewScreenProps) {
   const router = useRouter();
-  const active = useRetainedPanelActive();
-  const openSource = useCallback(
-    (location: WorkspaceFileLocation) => {
-      if (!active) return;
+  const panelActive = useRetainedPanelActive();
+  const hosts = useMemo(() => [props.serverId], [props.serverId]);
+  const supported =
+    useHostFeatureAvailabilityMap(hosts, "nativePreviewTabs").get(props.serverId) ?? null;
+  const [instanceId] = useState(generateMessageId);
+  const mode = useRef<boolean | null>(null);
+  const openConnectedSource = useCallback(
+    (
+      location: WorkspaceFileLocation,
+      peer: { serverId: string; workspaceId: string; projectId: string },
+    ) => {
+      if (!panelActive) return;
       const workspaceKey = buildWorkspaceTabPersistenceKey({
-        serverId: input.serverId,
-        workspaceId: input.workspaceId,
+        serverId: peer.serverId,
+        workspaceId: peer.workspaceId,
       });
       if (!workspaceKey) return;
       const store = useWorkspaceLayoutStore.getState();
@@ -38,32 +47,10 @@ function ConnectedNativePreview(input: ConnectedBuildPreviewInput) {
       });
       if (!tabId) return;
       store.focusTab(workspaceKey, tabId);
-      router.push(buildHostWorkspaceRoute(input.serverId, input.workspaceId));
+      router.push(buildHostWorkspaceRoute(peer.serverId, peer.workspaceId));
     },
-    [active, input.serverId, input.workspaceId, router],
+    [panelActive, router],
   );
-  return <NativePreviewScreen {...input} allowConnectedBuild={false} onOpenSource={openSource} />;
-}
-
-function renderConnectedPreview(input: ConnectedBuildPreviewInput) {
-  return (
-    <ConnectedNativePreview
-      key={JSON.stringify([input.serverId, input.workspaceId, input.projectId])}
-      {...input}
-    />
-  );
-}
-
-/** One screen owns one app. Device-local workspace tabs supply distinct durable identities. */
-export function NativePreviewScreen({
-  allowConnectedBuild = true,
-  ...props
-}: NativePreviewScreenProps) {
-  const hosts = useMemo(() => [props.serverId], [props.serverId]);
-  const supported =
-    useHostFeatureAvailabilityMap(hosts, "nativePreviewTabs").get(props.serverId) ?? null;
-  const [instanceId] = useState(generateMessageId);
-  const mode = useRef<boolean | null>(null);
   if (mode.current === null && supported !== null) mode.current = supported;
   if (props.previewId && supported === false) return <NativeEmptyState kind="outdated" />;
   if (mode.current === null)
@@ -75,23 +62,15 @@ export function NativePreviewScreen({
         </Text>
       </View>
     );
-  const local = (
+  return (
     <NativePreviewStartPanel
       {...props}
+      onConnectedOpenSource={openConnectedSource}
+      renderConnectedPublish={({ model, active: publishActive }) => (
+        <NativeConnectedPublish model={model} active={publishActive} />
+      )}
       previewId={props.previewId ?? (mode.current ? instanceId : undefined)}
     />
-  );
-  return allowConnectedBuild ? (
-    <NativeBuildDestination
-      serverId={props.serverId}
-      workspaceId={props.workspaceId}
-      projectId={props.projectId}
-      renderPreview={renderConnectedPreview}
-    >
-      {local}
-    </NativeBuildDestination>
-  ) : (
-    local
   );
 }
 

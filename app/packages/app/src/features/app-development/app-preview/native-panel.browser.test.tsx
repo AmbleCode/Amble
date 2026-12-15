@@ -151,7 +151,10 @@ test.each(
     }
   },
 );
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
+  getHostRuntimeStore: () => undefined,
+  useHostRuntimeIsConnected: () => true,
   useHostRuntimeClient: () => ({ nativePreview: { control: fixture.control } }),
 }));
 vi.mock("@/runtime/host-features", () => ({
