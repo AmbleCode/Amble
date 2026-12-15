@@ -465,7 +465,8 @@ test("mobile navigation opens More and launches New from the dock", async () => 
     await page.getByTestId("sidebar-more").click();
     await expect.element(page.getByTestId("sidebar-add-project")).toBeVisible();
     await expect.element(page.getByTestId("sidebar-more-display")).toBeVisible();
-    await page.getByRole("button", { name: "Close", exact: true }).click();
+    // At this width the menu opens as a popover, which Escape closes.
+    await userEvent.keyboard("{Escape}");
     await expect.element(page.getByTestId("sidebar-add-project")).not.toBeInTheDocument();
     await page.getByTestId("sidebar-global-new-workspace").click();
     expect(mocks.presses).toEqual(["close", "new-workspace"]);
