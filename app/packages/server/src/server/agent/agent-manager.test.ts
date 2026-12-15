@@ -5156,7 +5156,7 @@ test("createAgent gives internal sessions no tool server", async () => {
   });
 
   try {
-    const internalBare = await manager.createAgent(
+    await manager.createAgent(
       {
         provider: "codex",
         cwd: workdir,
@@ -5168,7 +5168,7 @@ test("createAgent gives internal sessions no tool server", async () => {
 
     expect(client.configs[0]?.mcpServers).toBeUndefined();
 
-    const internalWithCustomMcp = await manager.createAgent(
+    await manager.createAgent(
       {
         provider: "codex",
         cwd: workdir,
