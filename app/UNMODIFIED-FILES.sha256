@@ -651,7 +651,6 @@ c5baf1ae07bf620fc5f4103e26f7c5529f7cd35d347554b01c59c1ca9ed406e8  app/packages/a
 3638a2ec6d51af51ddfc7bc6e38c1a5e0b290f176d83a0b825a6ba11fbb27363  app/packages/app/src/agent-stream/strategy-resolver.ts
 8ae4ced4a50b52ceda66e73caaad9e8c0730d7551a0088a4642d5eaf3e3b5763  app/packages/app/src/agent-stream/strategy-web.browser.test.tsx
 c3b08336f9b240744512ff63d013d3cc2545cd5d09c6b218b3967bf5096970e7  app/packages/app/src/agent-stream/strategy-web.test.tsx
-16a0f438a550f903e9ca5d05aa75b08d4dbcaff3f850e20b7720874d2a4de1e1  app/packages/app/src/agent-stream/strategy-web.tsx
 156f22ef084a610e9e784d4ddadda67d6fd30d0ae3fb929e74167b0bbc0f2aa2  app/packages/app/src/agent-stream/strategy.ts
 39f70ec93b71949506d2df7839bc9576e7ccb5b70376eae4ef646b88e2b3873c  app/packages/app/src/agent-stream/stream-row.browser.test.tsx
 d39b25ae202865654d650af8189ce8e86368fcdb2b3c81a56145018486bde0fb  app/packages/app/src/agent-stream/stream-row.tsx
@@ -1795,7 +1794,6 @@ de50cb92af720c10658411348f86f3730e93dca54508fe87a080014e4f8da416  app/packages/a
 b4d706f3695a0d476ea524bafcee1032d4937b20f1921314ee487cdf30b7b372  app/packages/app/src/keyboard/shortcut-override-store.ts
 ce14fa0e75b907aabfc7701c4a6f017e59ed1f2fa366c8e50347459046f04306  app/packages/app/src/keyboard/shortcut-string.test.ts
 efb28f2f6f5d229c580043bf625b23071cece59841aaa1d3abed4f4ea9b74225  app/packages/app/src/keyboard/shortcut-string.ts
-6997f3bbfa211f402d29d26134e48ed9ebd9b76d7b58f07279dea6f55f6de338  app/packages/app/src/lib/overlay-root.browser.test.tsx
 254cebaff25692097d87fae7a82c99ffa79b836e26ace74adbfd576f51771f93  app/packages/app/src/lib/overlay-root.ts
 31952766a9200a238a916315e9e9910a1bd97a72b345913a7dfb25c98b802c6f  app/packages/app/src/mobile-panels/explorer-open-gesture.tsx
 fe0d758082f82f73f450ce32af5c5190dfd01ac7d56eaf07ae51aa5d6197ba65  app/packages/app/src/mobile-panels/gesture-intent.test.ts
@@ -4537,9 +4535,7 @@ cbdf08ce948ad5dadbcb63be0b078bc78e1b62b34642016bbea8f0af1fd0d052  app/packages/s
 0bd75b7814460a388a560038947fdee49c219342c50fb01fc0690c320e531312  app/packages/server/src/server/agent/timeline/internal/fetch-page.ts
 a79b3c64ef0e48bef34058626ebf7f0f4c4918ff83e4bc9593e27ba1a4db778d  app/packages/server/src/server/agent/timeline/internal/memory-backend.ts
 e034b5715aa04ea9a8b196e32e6a275ae0d8e9f7ad8667a91372b6a7e82ea0ad  app/packages/server/src/server/agent/timeline/internal/source-row.ts
-171e974b0c6b937109cfa700bb0851fda5ece1f3bc1182b5e88804aeeeb64928  app/packages/server/src/server/agent/timeline/internal/sqlite-backend.ts
 145bd7c4729a017398335e0fd2fbb0a3e518b4ad796f169ad06bdec85b1d7eaf  app/packages/server/src/server/agent/timeline/provider-switch.test.ts
-306458f9a36bee6ef63021c8754257a588ad88add2dc5f858b1e90d5c2ae7cc6  app/packages/server/src/server/agent/timeline/sqlite-backend.test.ts
 0e7624cc56d83e94861255d70b124f9f5d2975533ace1b699c14b7c64e398e7b  app/packages/server/src/server/agent/timeline/testing.ts
 5fba06caeeb32b3e233338f6164f4fbc936fe27b5e9f582572342349f58654a6  app/packages/server/src/server/agent/tool-name-normalization.test.ts
 ba6cf79e8f77f850438ce05e5079c2b1fae63d80e1887bc7401a3bccd80b9782  app/packages/server/src/server/agent/tts-debug.ts
@@ -4728,7 +4724,6 @@ c33c09a995bdff7a9593ca354842a4affda83ebc5eb4a2a8c54fcc6711933749  app/packages/s
 6dc93a3cc09023f8274750d87c61c4c0901e12372a4387d3c293a5a01d6eb2dc  app/packages/server/src/server/listeners.test.ts
 902002e904942158e9708fde98a912ec4375acb9a282141748fab7b833ec4385  app/packages/server/src/server/local-service-connection.ts
 5604652e9e0c62201cdc862a63bfd3c9f7608e81ba985a8e695daea99c3659ad  app/packages/server/src/server/logger.test.ts
-0766c378bfcbadc875ba34fc28311c5707e59f6bab480399337a160fb11e3b9c  app/packages/server/src/server/managed-processes/managed-processes.test.ts
 0db42a127afbb721e7c5945122a8e68248008f5804353954eef7fe36c74bf339  app/packages/server/src/server/message-receipts/index.test.ts
 1e8dacf84a60fe35b2b1689314e8c1dc8a29bd632d05e5fca09f6ad775764f93  app/packages/server/src/server/messages.test.ts
 10791d72fe1af06555c814ce9d8c39a41b915fd3e2b955e4d016483189fbd100  app/packages/server/src/server/messages.ts
@@ -4919,11 +4914,8 @@ f3ced96653c634c6672f68bd9cd53aa80410027be3ac2b7cc1ff50787e35d8fd  app/packages/s
 cff32e0cc7f50c86b56984bee49a92352ba02c3bae380eb47e407401270fe9e0  app/packages/server/src/server/workspace-git-metadata.test.ts
 a844d2ac8d084184cec50aabcc634060c4e0c04121e81a4c11b561182d0b2e43  app/packages/server/src/server/workspace-git-metadata.ts
 24f904647e1041c266880463d99dd572755fa1a02b9430e88f7af2aa6aca861f  app/packages/server/src/server/workspace-git-noop-fetch.local.e2e.test.ts
-72b9770e32327af6bff2f753ea4e8e7cf3f35a0627ed4ad66d6846a25195219d  app/packages/server/src/server/workspace-labels/index.test.ts
 377c7c623feb4d5dc1d393496e81ca3e1d2a4d67d9d63885c77bbb3788b4e4b9  app/packages/server/src/server/workspace-labels/index.ts
 37385ed663b27f71ab7fc074023c218dd340d2f71653f1da7e88ec6b3daf258e  app/packages/server/src/server/workspace-labels/internal/catalog-store.ts
-6e7fd7a5dddda76a0cee7025d2aab599b22776e02131fca91133e40d0a2412bc  app/packages/server/src/server/workspace-labels/internal/sequence.ts
-f3e91fb421f40601222e68c51cd01a19e7c146d5391a7319506e79a2404a0255  app/packages/server/src/server/workspace-labels/internal/service.ts
 dba61a26dbb4054325017c90300ff406cbba3ca96349d4bc7ce758507f9b9b19  app/packages/server/src/server/workspace-reconciliation-service.test.ts
 0130376137b8c6e4a8df9afac51b66f6ebc5fe22b568ec4eb916250abaf45b29  app/packages/server/src/server/workspace-registry-bootstrap-legacy.ts
 3067d18d0451c09b153ada5745d74a91543d3799fb10cd414f154ba68212fe8d  app/packages/server/src/server/workspace-registry-bootstrap.test.ts
@@ -5006,12 +4998,8 @@ b0c72b4d30636de85341932841cf026962637b2ff3f6d58265f17c3e18681258  app/packages/s
 e507bcdf276788d8e7753cd28722740099d26a2d4506d26bb24ff2bbdfb55d79  app/packages/server/src/terminal/terminal-worker-client.ts
 c441b1a7113dcabcb0f51b02f22260eab0f596210117960da6f6fbb91a080515  app/packages/server/src/terminal/terminal-worker-frames.ts
 f463f24f0573a8a973c038edda7f45260173be42675d4c3885aa62b3bdee1f30  app/packages/server/src/terminal/terminal-worker-launch.ts
-9d04fc5ec858e95710f2d26aecec5fd624928d2cc836fa51fd714bf34c7501c8  app/packages/server/src/terminal/terminal-worker-ownership.test.ts
-c9d2ab83e3a0a66563eeae7725dae18f8e003a8378f40e8da3ea541754fba541  app/packages/server/src/terminal/terminal-worker-ownership.ts
 ce9a83f0050576004fe6e0e53093da74ee36ff142abcd326911b65855d236e1d  app/packages/server/src/terminal/terminal-worker-pool.test.ts
 b7a0e28e59e8a3b9cae94508c1b0ae550c914d987efceed495f346e735af3729  app/packages/server/src/terminal/terminal-worker-process.ts
-cae4e9bcf30e462913126ed47d366d35ad4124e123e5186a838d40aa58184ef4  app/packages/server/src/terminal/terminal-worker-processes.ts
-53d37dc6f59b5298430f8582e85e91a52f87d16b37dd71363ef5b40041b885f5  app/packages/server/src/terminal/terminal-worker-reaper.test.ts
 d151f3ad65c3580cabadd9d8c5dd4d158d9f15795e341733be8e7fa24b77d8b7  app/packages/server/src/terminal/terminal-worker-record-publisher.test.ts
 783dcf3f9db216705cdb2fad6ed968dbf1410f31195840396f91ff87f42ffcf8  app/packages/server/src/terminal/terminal-worker-record-publisher.ts
 fb092d9e83ee9d99fd6e12f1c21dffad1760917a2ea611a2129f2e21dc7f688d  app/packages/server/src/terminal/terminal-worker-runtime.test.ts
