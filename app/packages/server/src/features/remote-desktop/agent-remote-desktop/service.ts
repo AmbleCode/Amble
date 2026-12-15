@@ -31,7 +31,23 @@ export type AgentRemoteDesktopCode =
   | "ARD_BUSY"
   | "ARD_RATE_LIMITED"
   | "ARD_SNAPSHOT_UNAVAILABLE"
-  | "ARD_TOO_LARGE";
+  | "ARD_TOO_LARGE"
+  // Control (ADR-0165).
+  | "ARD_CONTROL_OFF"
+  | "ARD_CONTROL_NOT_APPROVED"
+  | "ARD_CONTROL_PENDING"
+  | "ARD_CONTROL_BUSY"
+  | "ARD_CONTROL_ENDED"
+  | "ARD_HUMAN_HAS_CONTROL"
+  | "ARD_PAUSED"
+  | "ARD_FRAME_STALE"
+  | "ARD_KEY_REFUSED"
+  | "ARD_CLICK_FIRST"
+  | "ARD_SURFACE_LOCKED"
+  | "ARD_AMBLE_ON_SCREEN"
+  | "ARD_PERSON_ACTIVE"
+  | "ARD_NO_WATCHER"
+  | "ARD_INPUT_REFUSED";
 
 export interface AgentRemoteDesktopFailure {
   ok: false;
@@ -207,6 +223,8 @@ const fail = (
 export class AgentRemoteDesktopService {
   private readonly sessions = new Map<string, Session>();
   private readonly limits: AgentRemoteDesktopLimits;
+  /** ADR-0165: present only when the host can offer agent control. */
+  control: import("./control.js").AgentDesktopControl | null = null;
 
   constructor(private readonly deps: AgentRemoteDesktopDependencies) {
     this.limits = { ...DEFAULT_AGENT_REMOTE_DESKTOP_LIMITS, ...deps.limits };
@@ -418,12 +436,37 @@ export class AgentRemoteDesktopService {
     );
   }
 
+  /** What control needs to know about the caller's own viewing session (ADR-0165). */
+  viewSession(
+    caller: Pick<AgentCaller, "agentId">,
+    sessionId: string,
+  ):
+    | { state: "pending" | "active"; screenId: string; relayed: boolean; expiresAtMs: number }
+    | AgentRemoteDesktopFailure {
+    const session = this.ownSession(caller, sessionId);
+    if ("ok" in session) return session;
+    this.settle(session, this.deps.nowMs());
+    if (session.state === "ended") return fail(this.endedCode(session));
+    return {
+      state: session.state,
+      screenId: session.screenId,
+      relayed: session.relayed === true,
+      expiresAtMs: session.expiresAtMs,
+    };
+  }
+
   /** The owning agent ends its own session. */
   endByAgent(caller: AgentCaller, sessionId: string): { ok: true } | AgentRemoteDesktopFailure {
     const session = this.ownSession(caller, sessionId);
     if ("ok" in session) return session;
     this.end(session, "ended-by-agent");
     return { ok: true };
+  }
+
+  /** Stop was pressed on the notice at the computer itself, by whoever is sitting there. */
+  endFromComputer(sessionId: string): void {
+    const session = this.sessions.get(sessionId);
+    if (session) this.end(session, "ended-by-owner");
   }
 
   /** An Owner-level principal may end any session. */
@@ -499,7 +542,10 @@ export class AgentRemoteDesktopService {
     return !this.deps.listScreens().some((screen) => screen.id === session.screenId);
   }
 
-  private ownSession(caller: AgentCaller, sessionId: string): Session | AgentRemoteDesktopFailure {
+  private ownSession(
+    caller: Pick<AgentCaller, "agentId">,
+    sessionId: string,
+  ): Session | AgentRemoteDesktopFailure {
     const session = this.sessions.get(sessionId);
     if (!session) return fail("ARD_NO_SUCH_SESSION");
     // A session id is not a bearer token: only the agent it was approved for may use it.
