@@ -59,7 +59,6 @@ function spawnExternalCli(
     log.warn("[desktop external-cli]", "CLI command failed to complete", { args, timeoutMs });
     throw error;
   });
-  return collectCliOutput(child, { timeoutMs: 30_000, maxBytes: 1024 * 1024 });
 }
 
 function externalCliFailureMessage(
