@@ -522,7 +522,7 @@ import type { TerminalManager } from "../terminal/terminal-manager.js";
 import { startWorkerTerminalManager } from "../terminal/worker-terminal-manager.js";
 import { withTerminalCreateHook } from "../terminal/terminal-create-hook.js";
 import { applyTerminalAgentHookSetting } from "../terminal/agent-hooks/terminal-agent-hook-setting.js";
-import { loadOrCreateDaemonKeyPair } from "./daemon-keypair.js";
+import { daemonKeyFingerprint, loadOrCreateDaemonKeyPair } from "./daemon-keypair.js";
 import { createRelayRuntime, type RelayRuntime } from "./relay-runtime.js";
 import { admitSecuredRelaySocket } from "./websocket/secure-relay-ingress.js";
 import type { PushNotifications, PushNotificationSender } from "./push/index.js";
@@ -2570,7 +2570,7 @@ async function assemblePaseoDaemon({
     paseoHome: config.paseoHome,
     hostname: getHostName(),
     serverId,
-    daemonPublicKey: daemonKeyPair.publicKeyB64,
+    daemonKeyFingerprint: daemonKeyFingerprint(daemonKeyPair.publicKeyB64),
     logger,
     remote: dependencies.hubRelationshipRemote ?? new DirectHubRelationshipRemote(),
     clock: dependencies.hubRelationshipClock,
@@ -2865,6 +2865,7 @@ async function assemblePaseoDaemon({
       waitForResume: restartRecovery.waitForResume,
       serverId,
       logger,
+      holdPermissionNotices: () => pluginRuntime.hasHook("agent.permission.before"),
       messages: () => {
         if (!wsServer) throw new Error("Daemon is not accepting agent messages");
         return wsServer.agentMessages;

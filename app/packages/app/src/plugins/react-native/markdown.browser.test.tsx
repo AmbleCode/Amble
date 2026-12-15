@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { type ReactNode } from "react";
 import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
 import { createPaseoApi } from "@getpaseo/client";
@@ -163,6 +164,7 @@ function createInstalledPlugin(serverId: string): InstalledPlugin {
     clientSlashCommands: [],
     attachmentSources: [],
     themes: [],
+    chatFooterItems: [],
     timelineTransformers: [],
     timelineRenderers: [],
     notificationOpenHandlers: [],
