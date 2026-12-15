@@ -57,7 +57,7 @@ vi.mock("./use-upload-preview", () => ({
     return { status: "idle" };
   },
 }));
-vi.mock("@/stores/session-store", () => {
+vi.mock("@/stores/session-store", async (importOriginal) => {
   const client = {
     isConnected: true,
     getConnectionRoute: () => fixture.route,
@@ -72,6 +72,7 @@ vi.mock("@/stores/session-store", () => {
     },
   };
   return {
+    ...(await importOriginal<Record<string, unknown>>()),
     useSessionStore: (selector: (store: unknown) => unknown) =>
       selector({
         sessions: { server: { client, serverInfo: { features: { uploadDownload: true } } } },

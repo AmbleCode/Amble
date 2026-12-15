@@ -11,7 +11,10 @@ import { I18nextProvider } from "react-i18next";
 import { i18n } from "@/i18n/i18next";
 
 const buildPolicy = vi.hoisted(() => ({ enabled: true, accessLevels: false }));
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => buildPolicy.accessLevels }));
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useHostFeature: () => buildPolicy.accessLevels,
+}));
 const presentation = vi.hoisted(() => ({
   mode: "dark",
   scale: 1,

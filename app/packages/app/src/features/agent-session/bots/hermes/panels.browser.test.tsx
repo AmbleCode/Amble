@@ -22,7 +22,7 @@ const session = vi.hoisted(() => ({
   features: {} as Record<string, boolean>,
   client: null as unknown,
 }));
-vi.mock("@/stores/session-store", () => {
+vi.mock("@/stores/session-store", async (importOriginal) => {
   const state = () => ({
     sessions: {
       host: {
@@ -34,7 +34,10 @@ vi.mock("@/stores/session-store", () => {
     },
   });
   const select = (selector: (value: ReturnType<typeof state>) => unknown) => selector(state());
-  return { useSessionStore: Object.assign(select, { getState: state }) };
+  return {
+    ...(await importOriginal<Record<string, unknown>>()),
+    useSessionStore: Object.assign(select, { getState: state }),
+  };
 });
 vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../../test-stubs/host-runtime")),

@@ -1,9 +1,10 @@
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
 // The browser prebundle of @floating-ui/react-native can hold a second React copy; the run-on
 // gating check only needs the label, so keep this test on a plain element.
-vi.mock("@/components/ui/select-field", async () => {
+vi.mock("@/components/ui/select-field", async (importOriginal) => {
   const React = await import("react");
   return {
+    ...(await importOriginal<Record<string, unknown>>()),
     SelectField: ({ label, value }: { label?: string; value?: string }) =>
       React.createElement("div", null, `${label ?? ""}:${value ?? ""}`),
   };

@@ -72,6 +72,7 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 vi.mock("@/components/adaptive-modal-sheet", async () => ({
+  ...(await import("../../../../test-stubs/adaptive-modal-sheet")),
   AdaptiveTextInput: (await import("@/components/adaptive-text-input")).AdaptiveTextInput,
 }));
 
