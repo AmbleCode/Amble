@@ -19,12 +19,20 @@ import { chatAgentOnHost, page, readBotsDocument, type BotChat } from "./shared"
 import { keepAsWritten } from "../../kit/strings/own-words";
 
 /** When the person last saw it: now, unless the app still marks what the agent did as unseen. */
+/** An ISO time, or null when the time is missing or zero: a zero time is "no date", never 1970. */
+export function isoOrNull(ms: number | Date | null | undefined): string | null {
+  const value = ms instanceof Date ? ms.getTime() : ms;
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? new Date(value).toISOString()
+    : null;
+}
+
 function readAt(agent: SeamAgent | undefined): string | null {
-  return agent && !agent.unread ? new Date(agent.updatedAt).toISOString() : null;
+  return agent && !agent.unread ? isoOrNull(agent.updatedAt) : null;
 }
 
 function summaryOf(chat: BotChat, agent: SeamAgent | undefined): ConversationSummary {
-  const createdAt = new Date(chat.createdAt).toISOString();
+  const createdAt = isoOrNull(chat.createdAt) ?? "";
   keepAsWritten(chat.title, agent?.title, agent?.lastMessage);
   return {
     id: chat.draftId,
@@ -32,7 +40,7 @@ function summaryOf(chat: BotChat, agent: SeamAgent | undefined): ConversationSum
     botIds: [chat.dotId],
     threadId: chat.agentId ?? chat.draftId,
     active: true,
-    lastMessageAt: agent ? new Date(agent.updatedAt).toISOString() : null,
+    lastMessageAt: isoOrNull(agent?.updatedAt),
     summary: null,
     opening: null,
     lastMessage: agent?.lastMessage ?? null,
@@ -56,12 +64,12 @@ function roomSummary(room: SeamRoom, agent: SeamAgent | undefined): Conversation
     botIds: [...room.botIds],
     threadId: room.agentId ?? roomConversationId(room.id),
     active: true,
-    lastMessageAt: agent ? new Date(agent.updatedAt).toISOString() : null,
+    lastMessageAt: isoOrNull(agent?.updatedAt),
     summary: null,
     opening: null,
     lastMessage: agent?.lastMessage ?? null,
     lastMessageBotId: null,
-    createdAt: new Date(room.createdAt).toISOString(),
+    createdAt: isoOrNull(room.createdAt) ?? "",
     pinned: false,
     lastReadAt: readAt(agent),
     canRename: false,
