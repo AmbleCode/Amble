@@ -134,8 +134,16 @@ export async function scrollChatAwayFromBottom(
   input: { deltaY: number; minDistanceFromBottom: number },
 ): Promise<ScrollMetrics> {
   const scroll = getVisibleChatScroll(page);
-  const box = await scroll.boundingBox();
-  if (!box) {
+  // Right after a reload the container can exist but be unmeasured for a frame, so a single
+  // boundingBox() read returns null. Wait for it to be visible and measurable instead.
+  await expect(scroll).toBeVisible();
+  const readBounds = async () => {
+    const measured = await scroll.boundingBox();
+    return measured && measured.width > 0 && measured.height > 0 ? measured : null;
+  };
+  await expect.poll(async () => (await readBounds()) !== null).toBe(true);
+  const bounds = await readBounds();
+  if (!bounds) {
     throw new Error("Agent chat scroll container is not visible");
   }
   // Letting the scroll animation stop before measuring is an optimization, so it must never be
@@ -173,7 +181,7 @@ export async function scrollChatAwayFromBottom(
       sample();
     });
   }, WHEEL_SETTLE_TIMEOUT_MS);
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.wheel(0, input.deltaY);
   await wheelSettled;
 
