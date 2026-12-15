@@ -40,11 +40,7 @@ export const nativeStyles = StyleSheet.create((theme) => ({
     justifyContent: "space-between",
     gap: theme.spacing[1],
   },
-  zoomControls: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[1],
-  },
+  zoomControls: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
   optionsTrigger: {
     width: 44,
     height: 44,
