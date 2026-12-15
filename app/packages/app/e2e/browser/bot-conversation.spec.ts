@@ -51,7 +51,11 @@ async function openBot(page: Page, width: number, name: string) {
   const back = page.getByTestId("bots-next-chat-back");
   // A phone's chat covers the list.
   if (width < 900 && (await back.isVisible())) await back.click();
-  await page.getByTestId("bots-next-column").getByText(name, { exact: true }).click();
+  // The list is the column beside the chat, or a phone's Home page.
+  await page
+    .getByTestId(width < 900 ? "bots-next-home-page" : "bots-next-column")
+    .getByText(name, { exact: true })
+    .click();
   await expect(page.getByTestId("bots-next-chat")).toBeVisible();
 }
 
