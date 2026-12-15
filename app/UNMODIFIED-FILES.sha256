@@ -994,7 +994,6 @@ b374aacf80982323afa28c6885d612a7b2ba189bb493b7f95fd7927bc44bf66b  app/packages/a
 847d9101309ab074bc5d1a8c80e30e0c1045e1cc41a80c2ebf656f82374b84c1  app/packages/app/src/components/provider-catalog-search.test.ts
 00bac2ba4e584f4fa9c15271b09e1cf72988accf9b159c6baef1c30250d048c7  app/packages/app/src/components/provider-installation-section.browser.test.tsx
 77a3a447cdee11399811fb96868b646b4a5e701cb9dc8cac256ba0d695aeda9d  app/packages/app/src/components/provider-installation-section.tsx
-35a77e1ef34f3a2416dd8bcb1ae815d2e59fcc22e067c3a21ebc48c71c605cda  app/packages/app/src/components/provider-settings-host.tsx
 9269de7f2e29dcabb662241c4be35877b4763a0867a861897ccf96a17886c2a1  app/packages/app/src/components/provider-update-progress.test.ts
 1753c75933ea63e436a437c0bf469d50c183fd9edbf3c10681b2a371ab43094c  app/packages/app/src/components/provider-update-progress.ts
 29267802d63a383d774d9b0e14f2b6e6e597dcd94e99ee63ebc01490cd7d2a71  app/packages/app/src/components/question-form-card-core.test.ts
@@ -1408,7 +1407,6 @@ d42fadacc042b9829352de8a74f77efc5995c9499f790a0b5ccef53b8c52251e  app/packages/a
 6aa60e854942e74f39b9ce0517c246619e8272e0728eeefc13c74838a255871f  app/packages/app/src/devices/client-info.native.ts
 7c5785985cb469f5768099af5aafb130a2f1eb60d7e49ded6e13406785aa0a1d  app/packages/app/src/devices/client-info.ts
 01ada66f944e9afa4773388e145bd04fab8097c36a68fcd421df328337b84448  app/packages/app/src/devices/index.tsx
-a5e842418ad20d15d3474bdf7020ffbffebf09c7613a10598e53b2a17ca40512  app/packages/app/src/devices/pair-device-header-action.tsx
 1d0f433862f931fe89814c0a9caf44e37664079a76c4f79a25cf990be1cd49b0  app/packages/app/src/devices/scope-summary.test.ts
 72fcd564b5a80d799e18b5784b2efdb7c48ad559ebaa917bb210871bc2d2b2f6  app/packages/app/src/devices/scope-summary.ts
 97b3782d912256eeb0e4fd15dde5dc8ed75dd611e1c7f4ee8d21685f6a13c882  app/packages/app/src/devices/tailscale-hint.test.ts
@@ -2245,7 +2243,6 @@ f76652ff53357117d6b534f798dbe22939fc882e4c3964b79e676a8eb38aa175  app/packages/a
 12732178ad2babc687d89966af9ae1bcefa315a2b76567cfbd6c0d1486661ff6  app/packages/app/src/stores/panel-store/state.test.ts
 1583a2733e6df26f277f74b89e81161d12e7dfd42c919608043456500bbf28a2  app/packages/app/src/stores/panel-store/state.ts
 372ea17dfbf0352ddbb2ae8c76b9c8b23da5d3c2285dae1ff551ad6b5da2d3c3  app/packages/app/src/stores/provider-settings-store.test.ts
-38b03d84e92942cc2f340b0cdab88d4a2b8dae953d755d1a8ca40723db5f5657  app/packages/app/src/stores/provider-settings-store.ts
 d611823b8529eac120828309a3e9323de6cb9c6724d12f4f0e6bf368d4049964  app/packages/app/src/stores/session-store-hooks/index.ts
 0b455facef84d2cad6349429b8790e22749df94ff1b5b3a6cb35fa1c8c91e450  app/packages/app/src/stores/session-store-hooks/selectors.test.ts
 3d1cc3e909fa81f0ac65b2c951fd7cc74fdf4005ce32f0c540c2d6779d9592f8  app/packages/app/src/stores/session-store-hooks/selectors.ts

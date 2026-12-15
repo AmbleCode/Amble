@@ -121,7 +121,8 @@ function pairingFailure(error: unknown, remote: boolean): string {
     return "Web connections are disabled on this computer. Open its Permissions > Web Access and enable web connections, then create a new invitation. (WEB_ACCESS_UNAVAILABLE)";
   if (!remote)
     return "Couldn't reach the built-in host. Make sure the host shows Connected, then use Refresh devices and apps to try again. (PAIR_DEVICE_FAILED)";
-  if (error instanceof Error && error.message.includes("OWNER_ACCOUNT_DENIED"))
+  // OWNER_REPAIR_REQUIRED: this app holds no pairing for the computer, so nothing was sent.
+  if (error instanceof Error && /OWNER_ACCOUNT_DENIED|OWNER_REPAIR_REQUIRED/.test(error.message))
     return "This connection can't create Full Access invitations or change device access. Use a Full Access connection. (OWNER_ACCOUNT_DENIED)";
   return "The result could not be confirmed. Reconnect and refresh before trying again. (PAIR_DEVICE_FAILED)";
 }
