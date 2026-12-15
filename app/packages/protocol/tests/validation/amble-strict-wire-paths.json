@@ -24,8 +24,6 @@
     "|session.message|agent.skills.proposals.response.payload.result|review.review.diff",
     "|session.message|agent.skills.proposals.response.payload.result|review.review.diff.lines[]",
     "|session.message|agent.skills.proposals.response.payload.result|review.review.references[]",
-    "|session.message|agent.skills.proposals.response.payload.result|review.review.scan",
-    "|session.message|agent.skills.proposals.response.payload.result|review.review.scan.findings[]",
     "|session.message|agent.task_budget.get.response.payload.snapshot.limits",
     "|session.message|agui.providers.manage.response",
     "|session.message|agui.providers.manage.response.payload",
@@ -1146,7 +1144,13 @@
     "|session.message|worktree_relationships_response.payload|snapshot",
     "|session.message|worktree_relationships_response.payload|snapshot.snapshot",
     "|session.message|worktree_relationships_response.payload|snapshot.snapshot.relationships[]",
-    "|session.message|worktree_relationships_response.payload|updated"
+    "|session.message|worktree_relationships_response.payload|updated",
+    "|session.message|agent.skills.proposals.response.payload.result|suggestions",
+    "|session.message|agent.skills.proposals.response.payload.result|suggestions.proposals[]",
+    "|session.message|agent.skills.proposals.response.payload.result|suggestions.proposals[].proposedBy",
+    "|session.message|agent.skills.proposals.response.payload.result|revised",
+    "|session.message|agent.skills.proposals.response.payload.result|revised.scan",
+    "|session.message|agent.skills.proposals.response.payload.result|revised.scan.findings[]"
   ],
   "inbound": [
     "|session.message|a2a.peers.create.request.peer",
@@ -2030,6 +2034,9 @@
     "|session.message|worktree_relationships_request.action|add",
     "|session.message|worktree_relationships_request.action|clear",
     "|session.message|worktree_relationships_request.action|remove",
-    "|session.message|worktree_relationships_request.action|snapshot"
+    "|session.message|worktree_relationships_request.action|snapshot",
+    "|session.message|agent.skills.proposals.request.operation|list_suggestions",
+    "|session.message|agent.skills.proposals.request.operation|revise",
+    "|session.message|bot.knowledge.request.request|revise_proposal"
   ]
 }
