@@ -6,6 +6,7 @@ import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 vi.mock("lucide-react-native", async () => import("lucide-react"));
 // The native asset registry is unavailable in Vite; shipped SVG marks remain real.
 vi.mock("expo-asset", () => ({ Asset: { fromModule: (uri: string) => ({ uri }) } }));
@@ -92,6 +93,8 @@ vi.mock("react-i18next", async () => {
   };
   return { useTranslation: () => ({ t }), initReactI18next: { type: "3rdParty", init() {} } };
 });
+// Spy mode loads the module graph before applying the in-place substitute above.
+vi.mock("@/components/adaptive-modal-sheet", { spy: true });
 vi.mock("@/runtime/host-features", () => ({
   useHostFeatureMap: () => new Map(),
   useHostFeature: (_: string, feature: string) => feature !== "credentialPool" || host.pool,
@@ -127,6 +130,18 @@ vi.mock("@/features/models/local-models", () => ({ LocalModelsSheet: () => null 
 vi.mock("@/features/providers/provider-setup", () => ({ ProviderSetupSheet: () => null }));
 
 import { DirectProviderConnections, ProviderKeySetupSheet } from "./section";
+
+// The real compact sheet is animated by native drivers the browser run does not advance, so its
+// body can stay below the visible area and its backdrop takes the click. Draw the sheet's header
+// and body in place: this test is about the masked field and the 390px fit of the form itself.
+vi.mocked(AdaptiveModalSheet).mockImplementation(
+  ({ header, children }: React.PropsWithChildren<{ header?: React.ReactNode }>) => (
+    <div>
+      {header}
+      {children}
+    </div>
+  ),
+);
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
