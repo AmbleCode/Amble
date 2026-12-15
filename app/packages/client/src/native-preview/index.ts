@@ -111,6 +111,12 @@ export interface NativeSimulatorChannel {
   close(): void;
 }
 
+const REFUSED_INPUT_CODES = {
+  "text-unsupported": "NATIVE_TEXT_UNSUPPORTED",
+  "text-too-long": "NATIVE_TEXT_TOO_LONG",
+  "text-no-field": "NATIVE_TEXT_NO_FIELD",
+} as const;
+
 export class NativeSimulatorChannelError extends Error {
   constructor(readonly code: string) {
     super(code);
@@ -580,6 +586,8 @@ export async function createNativeSimulatorChannel(
       }
       if ("idleDeadlineAt" in ack && typeof ack.idleDeadlineAt === "number")
         idleDeadlineAt = ack.idleDeadlineAt;
+      // The channel stays open: only this input was turned down.
+      if (ack.refused) throw new NativeSimulatorChannelError(REFUSED_INPUT_CODES[ack.refused]);
     },
     async keepRunning() {
       if (closed) throw new NativeSimulatorChannelError("PREVIEW_DISCONNECTED");

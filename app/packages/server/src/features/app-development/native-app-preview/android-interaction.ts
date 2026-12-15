@@ -4,8 +4,10 @@ import type {
   NativeInteractionSession,
 } from "./interaction.js";
 import { NativeInteractionDenied } from "./interaction.js";
+import { androidTextCommands } from "./android-text.js";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 
-const MAX_PNG_BYTES = 4 * 1024 * 1024;
+const MAX_PNG_BYTES = NATIVE_PREVIEW_MAX_FRAME_BYTES;
 const PNG_SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 
 export interface AndroidInteractionTarget {
@@ -81,20 +83,6 @@ function settle(signal: AbortSignal, milliseconds: number): Promise<void> {
     if (signal.aborted) abort();
   });
 }
-/** The viewer sends one editing key as its own text input. */
-const KEY_EVENTS: Readonly<Record<string, string>> = {
-  "\n": "66",
-  "\b": "67",
-  "\uF700": "19",
-  "\uF701": "20",
-  "\uF702": "21",
-  "\uF703": "22",
-};
-function textArg(value: string): string {
-  if (!/^[A-Za-z0-9 .,!?@_+\-/:=]{1,4096}$/u.test(value))
-    throw new AndroidInteractionError("ANDROID_INTERACTION_INVALID");
-  return `'${value.replace(/ /gu, "%s")}'`;
-}
 function pngDimensions(bytes: Uint8Array): { width: number; height: number } | null {
   if (bytes.byteLength < 33 || !PNG_SIGNATURE.every((value, index) => bytes[index] === value))
     return null;
@@ -147,81 +135,71 @@ export function createAndroidInteractionAdapter(options: AndroidInteractionAdapt
       throw new AndroidInteractionError("ANDROID_INTERACTION_CANCELLED");
     }
   }
-  async function command(args: readonly string[], operation: "input" | "frame"): Promise<void> {
+  /** Runs one input as one or more commands, holding the adapter for all of them. */
+  async function command(...commands: (readonly string[])[]): Promise<void> {
     if (busy) throw new AndroidInteractionError("ANDROID_INTERACTION_BUSY");
     busy = true;
     try {
-      const signal = session.signal;
-      await checkTarget(signal);
-      session.assertAuthorized(operation);
-      let result: Awaited<ReturnType<AndroidInteractionOperations["run"]>>;
-      try {
-        result = await runOperation("adb", ["-s", serial, ...args], { signal, timeoutMs });
-      } catch {
-        throw new AndroidInteractionError(
-          signal.aborted ? "ANDROID_INTERACTION_CANCELLED" : "ANDROID_INTERACTION_FAILED",
-        );
-      }
-      if (signal.aborted) throw new AndroidInteractionError("ANDROID_INTERACTION_CANCELLED");
-      await checkTarget(signal);
-      session.assertAuthorized(operation);
-      if (result.exitCode !== 0) throw new AndroidInteractionError("ANDROID_INTERACTION_FAILED");
+      for (const args of commands) await runInput(args);
     } finally {
       busy = false;
     }
+  }
+  async function runInput(args: readonly string[]): Promise<void> {
+    const signal = session.signal;
+    await checkTarget(signal);
+    session.assertAuthorized("input");
+    let result: Awaited<ReturnType<AndroidInteractionOperations["run"]>>;
+    try {
+      result = await runOperation("adb", ["-s", serial, ...args], { signal, timeoutMs });
+    } catch {
+      throw new AndroidInteractionError(
+        signal.aborted ? "ANDROID_INTERACTION_CANCELLED" : "ANDROID_INTERACTION_FAILED",
+      );
+    }
+    if (signal.aborted) throw new AndroidInteractionError("ANDROID_INTERACTION_CANCELLED");
+    await checkTarget(signal);
+    session.assertAuthorized("input");
+    if (result.exitCode !== 0) throw new AndroidInteractionError("ANDROID_INTERACTION_FAILED");
   }
   async function sendInput(raw: unknown): Promise<void> {
     const input = session.sendInput(raw);
     switch (input.kind) {
       case "touch":
         if (input.pointerId !== 0) throw new AndroidInteractionError("ANDROID_INTERACTION_INVALID");
-        await command(
-          [
-            "shell",
-            "input",
-            "motionevent",
-            input.action.toUpperCase(),
-            String(input.x),
-            String(input.y),
-          ],
+        await command([
+          "shell",
           "input",
-        );
+          "motionevent",
+          input.action.toUpperCase(),
+          String(input.x),
+          String(input.y),
+        ]);
         return;
       case "swipe":
-        await command(
-          [
-            "shell",
-            "input",
-            "swipe",
-            String(input.x1),
-            String(input.y1),
-            String(input.x2),
-            String(input.y2),
-            String(input.durationMs),
-          ],
+        await command([
+          "shell",
           "input",
-        );
+          "swipe",
+          String(input.x1),
+          String(input.y1),
+          String(input.x2),
+          String(input.y2),
+          String(input.durationMs),
+        ]);
         return;
       case "text":
-        await command(
-          Object.hasOwn(KEY_EVENTS, input.text)
-            ? ["shell", "input", "keyevent", KEY_EVENTS[input.text]!]
-            : ["shell", "input", "text", textArg(input.text)],
-          "input",
-        );
+        await command(...androidTextCommands(input.text));
         return;
       case "orientation":
-        await command(
-          [
-            "shell",
-            "cmd",
-            "window",
-            "user-rotation",
-            "lock",
-            input.value === "portrait" ? "0" : "1",
-          ],
-          "input",
-        );
+        await command([
+          "shell",
+          "cmd",
+          "window",
+          "user-rotation",
+          "lock",
+          input.value === "portrait" ? "0" : "1",
+        ]);
         return;
       default:
         throw new AndroidInteractionError("ANDROID_INTERACTION_INVALID");
