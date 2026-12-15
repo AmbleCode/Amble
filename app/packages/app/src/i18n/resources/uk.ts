@@ -1115,6 +1115,7 @@ const ukBase = {
     },
     errors: {
       failedToSend: "Не вдалося надіслати повідомлення",
+      remoteAccountNeedsManagement: "Щоб користуватися цим обліковим записом на цьому комп’ютері, пристрою потрібне керування хостом. Дозвольте його в Amble: Налаштування > Пристрої.",
       failedToCreateAgent: "Не вдалося створити агента",
       noHostSelected: "Хост не вибрано",
       initialPromptRequired: "Потрібен початковий промпт",

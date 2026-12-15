@@ -15,6 +15,16 @@ export interface RemoteTurnAuthority {
   admittedToManage: boolean;
   /** A Hub relationship is host-wired and keeps its own rules; this check does not cover it. */
   hubExecution: boolean;
+  /** Called with the reason just before a turn is refused, so a denial can be explained in logs. */
+  onDenied?: (reason: RemoteTurnDenial) => void;
+}
+
+export interface RemoteTurnDenial {
+  provider: string;
+  knownProvider: boolean;
+  policy: "local-only" | "owner-only";
+  admittedToManage: boolean;
+  principalHasManage: boolean;
 }
 
 /**
@@ -28,16 +38,22 @@ export function assertRemoteTurnAuthority(input: RemoteTurnAuthority): void {
     throw new Error("ACCESS_DENIED");
   if (input.provider === undefined) return;
   const definition = input.definition(input.provider);
+  // A provider this computer does not list yet (an account added moments ago, a plugin still
+  // loading) is not a sharing decision. It is held to the owner-only rule: a device with host
+  // management gets the ordinary provider answer, and nobody else is offered more than before.
   const policy = definition
     ? providerAccountSharingPolicy(input.provider, definition)
-    : "local-only";
+    : "owner-only";
   if (policy === "lendable") return;
-  if (
-    policy === "owner-only" &&
-    input.admittedToManage &&
-    principal?.permissions.includes("daemon.manage")
-  )
-    return;
+  const principalHasManage = principal?.permissions.includes("daemon.manage") === true;
+  if (policy === "owner-only" && input.admittedToManage && principalHasManage) return;
+  input.onDenied?.({
+    provider: input.provider,
+    knownProvider: definition !== undefined,
+    policy,
+    admittedToManage: input.admittedToManage,
+    principalHasManage,
+  });
   throw new Error("REMOTE_MODEL_DENIED");
 }
 

@@ -228,6 +228,7 @@ export const fr: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "Retirez les pièces jointes pour exécuter /{{command}}.",
       failedToSend: "Impossible d’envoyer le message",
+      remoteAccountNeedsManagement: "Cet appareil a besoin de la gestion de l’hôte pour utiliser ce compte sur cet ordinateur. Accordez-la dans Amble, sous Réglages > Appareils.",
       failedToCreateAgent: "Impossible de créer l’agent",
       noHostSelected: "Aucun hôte sélectionné",
       initialPromptRequired: "Un prompt initial est requis",

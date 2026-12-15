@@ -226,6 +226,7 @@ export const zhCN: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "请先移除附件，再运行 /{{command}}。",
       failedToSend: "发送消息失败",
+      remoteAccountNeedsManagement: "此设备需要主机管理权限，才能在这台电脑上使用该账户。请在 Amble 的“设置 > 设备”中授予。",
       failedToCreateAgent: "创建 Agent 失败",
       noHostSelected: "未选择 Host",
       initialPromptRequired: "初始 prompt 必填",
