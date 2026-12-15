@@ -1,5 +1,6 @@
 import { useHostMayHaveFeature } from "@/features/host-presence/update-notices";
 import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
@@ -204,6 +205,7 @@ function UploadPreview({
   mimeType: string;
   enabled: boolean;
 }) {
+  const { t } = useTranslation();
   if (!supported) {
     return (
       <Text style={styles.note}>
@@ -223,6 +225,13 @@ function UploadPreview({
         accessibilityLabel="Loading artifact preview"
         testID="agent-artifact-upload-loading"
       />
+    );
+  }
+  if (state.status === "unavailable") {
+    return (
+      <Text style={styles.note} testID="agent-artifact-upload-unavailable">
+        {t("artifactsLibrary.unavailable")}
+      </Text>
     );
   }
   if (state.status === "error") {
@@ -326,6 +335,8 @@ interface ArtifactUploadView {
   meta: string;
   handleDownload: () => void;
   downloadDisabled: boolean;
+  /** The artifact record says no original or copy can be opened, or the preview found it gone. */
+  unavailable: boolean;
   /** The document viewer saves the original bytes itself, so no generic download is offered. */
   viewerOwnsDownload: boolean;
 }
@@ -361,7 +372,7 @@ function useArtifactUploadView({
   const preview = useUploadPreview({
     serverId,
     artifact,
-    enabled: enabled && supported && !video,
+    enabled: enabled && supported && !video && artifact.unavailable !== true,
     cache: showMetadata,
   });
   const meta = useMemo(
@@ -394,6 +405,7 @@ function useArtifactUploadView({
   }, [artifact, client, daemonProfile, serverId, startDownload, supported]);
   const viewerOwnsDownload =
     preview.status === "ready" && ["spreadsheet", "pdf"].includes(preview.source.kind);
+  const unavailable = artifact.unavailable === true || preview.status === "unavailable";
   return {
     serverId,
     artifact,
@@ -411,7 +423,8 @@ function useArtifactUploadView({
     preview,
     meta,
     handleDownload,
-    downloadDisabled: !connected || !client || !supported,
+    downloadDisabled: !connected || !client || !supported || unavailable,
+    unavailable,
     viewerOwnsDownload,
   };
 }
@@ -436,22 +449,25 @@ export function AgentArtifactUploadSheet({
     showMetadata: true,
   });
   const header = useMemo(() => {
-    const download = view.viewerOwnsDownload ? null : (
-      <SheetHeaderIconButton
-        icon={Download}
-        label={`Download ${artifact.label}`}
-        onPress={view.handleDownload}
-        disabled={view.downloadDisabled}
-        testID="agent-artifact-upload-download"
-      />
-    );
+    const download =
+      view.viewerOwnsDownload || view.unavailable ? null : (
+        <SheetHeaderIconButton
+          icon={Download}
+          label={`Download ${artifact.label}`}
+          onPress={view.handleDownload}
+          disabled={view.downloadDisabled}
+          testID="agent-artifact-upload-download"
+        />
+      );
     return {
       title: artifact.label,
       actions:
-        download || onOpenInTab ? (
+        download || (onOpenInTab && !view.unavailable) ? (
           <>
             {download}
-            {onOpenInTab ? <OpenArtifactInTabButton onPress={onOpenInTab} /> : null}
+            {onOpenInTab && !view.unavailable ? (
+              <OpenArtifactInTabButton onPress={onOpenInTab} />
+            ) : null}
           </>
         ) : undefined,
     };
@@ -460,6 +476,7 @@ export function AgentArtifactUploadSheet({
     onOpenInTab,
     view.downloadDisabled,
     view.handleDownload,
+    view.unavailable,
     view.viewerOwnsDownload,
   ]);
   return (
@@ -509,6 +526,7 @@ function AgentArtifactUploadBody({
   /** A full tab has no sheet header, so the generic download stays in the body. */
   inlineDownload: boolean;
 }) {
+  const { t } = useTranslation();
   const {
     serverId,
     artifact,
@@ -527,6 +545,7 @@ function AgentArtifactUploadBody({
     meta,
     handleDownload,
     downloadDisabled,
+    unavailable,
     viewerOwnsDownload,
   } = view;
   let previewContent = (
@@ -542,7 +561,13 @@ function AgentArtifactUploadBody({
       enabled={enabled}
     />
   );
-  if (["audio", "video"].includes(kind) && !enabled) previewContent = <View />;
+  if (unavailable) {
+    previewContent = (
+      <Text style={styles.note} testID="agent-artifact-upload-unavailable">
+        {t("artifactsLibrary.unavailable")}
+      </Text>
+    );
+  } else if (["audio", "video"].includes(kind) && !enabled) previewContent = <View />;
   else if (video && supported) {
     previewContent = (
       <ArtifactVideoPreview client={client} daemonProfile={daemonProfile} artifact={artifact} />
@@ -555,8 +580,10 @@ function AgentArtifactUploadBody({
     >
       {showMetadata ? <Text style={styles.meta}>{meta}</Text> : null}
       <View style={flexiblePreview ? styles.previewArea : undefined}>{previewContent}</View>
-      <OpenOnHostAction serverId={serverId} artifact={artifact} kind={kind} />
-      {inlineDownload && !viewerOwnsDownload ? (
+      {!unavailable ? (
+        <OpenOnHostAction serverId={serverId} artifact={artifact} kind={kind} />
+      ) : null}
+      {inlineDownload && !viewerOwnsDownload && !unavailable ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Download ${artifact.label}`}

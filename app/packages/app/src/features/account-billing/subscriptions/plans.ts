@@ -29,9 +29,6 @@ export const CLOUD_INCLUDED_GIB: number = facts.cloud.includedGib;
 /** Plan prices in cents, from `plan-facts.json`. Annual prices are not sold in the app yet. */
 export const PLAN_PRICES = facts.prices;
 
-export const HOSTED_USAGE_NOTE =
-  "Local and LAN viewing have no time limit. Remote app previews and desktop off your local network need Amble Premium or above; sign in on the host to use them. Hosted allowances are shared across your account. Cloud transcription resets at 00:00 UTC; each recording uses at least ten seconds of allowance. Application relay and hosted video fallback reset on the first of each month at 00:00 UTC. Heavy relay traffic may reach a separate request limit before the GB figure; Settings shows your usage. Direct video does not use the hosted video allowance. Video fallback usage is estimated; active connections and delayed reports can exceed the allowance.";
-
 /**
  * A recorded copy of the fields the upgrade copy quotes. The daemon cannot be
  * imported from the app bundle, so `tier-limits.test.ts` asserts this stays
@@ -68,17 +65,18 @@ export interface PlanLimits {
 export interface PlanFact {
   readonly tier: PaidTierId;
   readonly name: string;
-  readonly headline: string;
-  /** One line of context under the headline. */
-  readonly description: string;
   /** Display copy for the account TURN policy, checked against the relay gateway. */
   readonly estimatedTurnMonthlyBytes: number;
   readonly limits: PlanLimits;
 }
 
-/** One quoted line in a plan card: the text and whether the tier includes it. */
+/**
+ * One quoted line about a plan: a `planCard.*` translation key, the figures it takes and
+ * whether the tier includes it.
+ */
 export interface PlanFeature {
-  readonly label: string;
+  readonly key: string;
+  readonly values?: Readonly<Record<string, number>>;
   readonly included: boolean;
 }
 
@@ -95,8 +93,9 @@ export interface PlanPrice {
 export interface UpgradePlan {
   readonly tier: PaidTierId;
   readonly name: string;
-  readonly headline: string;
-  readonly description: string;
+  /** The few lines on the card: only what this tier adds over the one below it. */
+  readonly highlights: readonly PlanFeature[];
+  /** Every limit of the tier, shown on demand. */
   readonly features: readonly PlanFeature[];
   /** The paid tier directly below this one, or null for the lowest tier. */
   readonly lowerTierName: string | null;
@@ -122,71 +121,89 @@ function remoteViewingHours(monthlySeconds: number): number {
   return Math.floor(monthlySeconds / 3600);
 }
 
+interface CloudAllowance {
+  readonly hours: number;
+  readonly gib: number;
+}
+
 /**
- * The concrete, implemented differences for one tier. Every number comes from
- * plan metadata; figures in `plan-facts.json` are checked against the server
- * entitlements and account TURN gateway policy. A line is marked
- * `included: false` when the tier does not carry it, so the card can show a
- * distinct glyph instead of a check.
+ * Every implemented limit of one tier. Each number comes from plan metadata; figures in
+ * `plan-facts.json` are checked against the server entitlements and account TURN gateway
+ * policy. A line is marked `included: false` when the tier does not carry it, so the list
+ * can show a distinct glyph instead of a check.
  */
 export function planFeatures(
   limits: PlanLimits,
   estimatedTurnMonthlyBytes = 0,
-  cloud: { readonly hours: number; readonly gib: number } | null = null,
+  cloud: CloudAllowance | null = null,
 ): PlanFeature[] {
   return [
-    feature(`${limits.activeClients} concurrent clients per host`),
-    feature(
-      limits.relayMessaging
-        ? "Remote messaging over the relay"
-        : "Remote messaging off your local network is not included",
-      limits.relayMessaging,
-    ),
+    feature("limit.devices", { devices: limits.activeClients }),
+    limits.relayMessaging
+      ? feature("limit.messaging")
+      : feature("limit.messagingNone", undefined, false),
     ...(limits.relayLivePreview
       ? [
-          feature("Remote app previews and desktop"),
+          feature("limit.previews"),
           // COMPAT(unmeteredPaidViewing): a host or plan table from before 2026-11-18 reports no
           // cap (null) for paid plans. Remove after the previous release is retired.
-          feature(
-            limits.remoteMonthlySeconds === null
-              ? "No monthly remote viewing time limit"
-              : `Up to ${remoteViewingHours(limits.remoteMonthlySeconds)} hours a month of remote viewing`,
-          ),
-          feature(
-            `${limits.relayMonthlyBytes / 1_000_000_000} GB of application relay traffic per account per month`,
-          ),
+          limits.remoteMonthlySeconds === null
+            ? feature("limit.viewingUnlimited")
+            : feature("limit.viewing", { hours: remoteViewingHours(limits.remoteMonthlySeconds) }),
+          feature("limit.relayData", { gb: limits.relayMonthlyBytes / 1_000_000_000 }),
         ]
-      : [feature("Remote viewing off your local network is not included", false)]),
-    feature(
-      estimatedTurnMonthlyBytes > 0
-        ? `${estimatedTurnMonthlyBytes / 1_000_000_000} GB/month of hosted video fallback (estimated)`
-        : "Hosted video fallback is not included",
-      estimatedTurnMonthlyBytes > 0,
-    ),
-    feature(`${limits.pairedDevices} saved pairings per host`),
-    feature(voiceInputLabel(limits.voiceDailySeconds), limits.voiceDailySeconds !== 0),
-    ...(cloud
-      ? [
-          feature(
-            `Amble Cloud included: ${cloud.hours} running hours and ${cloud.gib} GiB of storage`,
-          ),
-        ]
-      : []),
-    feature("Connections to Google, Microsoft, Slack and more", limits.connections),
+      : [feature("limit.viewingNone", undefined, false)]),
+    estimatedTurnMonthlyBytes > 0
+      ? feature("limit.video", { gb: estimatedTurnMonthlyBytes / 1_000_000_000 })
+      : feature("limit.videoNone", undefined, false),
+    feature("limit.pairings", { devices: limits.pairedDevices }),
+    voiceFeature(limits.voiceDailySeconds),
+    ...(cloud ? [feature("limit.cloud", { hours: cloud.hours, gib: cloud.gib })] : []),
+    feature("limit.connections", undefined, limits.connections),
   ];
 }
 
-function voiceInputLabel(seconds: number | null): string {
-  if (seconds === null) return "Unlimited cloud transcription";
-  if (seconds === 0) return "Cloud transcription is not included";
-  if (seconds % 3_600 === 0) {
-    return `${seconds / 3_600} ${seconds === 3_600 ? "hour" : "hours"} of cloud transcription per day`;
-  }
-  return `${Math.round(seconds / 60)} ${seconds === 60 ? "minute" : "minutes"} of cloud transcription per day`;
+function voiceFeature(seconds: number | null): PlanFeature {
+  if (seconds === null) return feature("limit.voiceUnlimited");
+  if (seconds === 0) return feature("limit.voiceNone", undefined, false);
+  return feature("limit.voice", { minutes: Math.round(seconds / 60) });
 }
 
-function feature(label: string, included = true): PlanFeature {
-  return { label, included };
+/**
+ * The card's short list, in order of what a buyer cares about. A line the tier below already
+ * gives, unchanged, is left out: the card says "Everything in …" instead.
+ */
+export function planHighlights(
+  limits: PlanLimits,
+  cloud: CloudAllowance | null = null,
+  lower: PlanLimits | null = null,
+): PlanFeature[] {
+  const lines: PlanFeature[] = [];
+  if (cloud) lines.push(feature("short.cloud", { hours: cloud.hours, gib: cloud.gib }));
+  const viewingChanged =
+    !lower?.relayLivePreview || lower.remoteMonthlySeconds !== limits.remoteMonthlySeconds;
+  if (limits.relayLivePreview && viewingChanged) {
+    lines.push(
+      limits.remoteMonthlySeconds === null
+        ? feature("short.viewingUnlimited")
+        : feature("short.viewing", { hours: remoteViewingHours(limits.remoteMonthlySeconds) }),
+    );
+  }
+  if (lower?.activeClients !== limits.activeClients)
+    lines.push(feature("short.devices", { devices: limits.activeClients }));
+  if (limits.connections && !lower?.connections) lines.push(feature("short.connections"));
+  if (limits.voiceDailySeconds !== 0 && lower?.voiceDailySeconds !== limits.voiceDailySeconds) {
+    lines.push(
+      limits.voiceDailySeconds === null
+        ? feature("short.voiceUnlimited")
+        : feature("short.voice", { minutes: Math.round(limits.voiceDailySeconds / 60) }),
+    );
+  }
+  return lines;
+}
+
+function feature(key: string, values?: PlanFeature["values"], included = true): PlanFeature {
+  return { key, values, included };
 }
 
 /**
@@ -200,28 +217,28 @@ export function sharedPlanFeatures(plans: readonly PlanFact[] = PLAN_FACTS): Pla
   if (!plans.length) return [];
   const lines: PlanFeature[] = [];
   if (plans.every((plan) => plan.limits.relayMessaging)) {
-    lines.push(feature("End-to-end encrypted relay messaging"));
+    lines.push(feature("sharedMessaging"));
   }
   if (plans.every((plan) => plan.limits.teamFeatures)) {
-    lines.push(feature("Team features under User access"));
+    lines.push(feature("sharedTeam"));
   }
   return lines;
 }
 
-export const UPGRADE_PLANS: readonly UpgradePlan[] = PLAN_FACTS.map((plan, index, plans) => ({
-  tier: plan.tier,
-  name: plan.name,
-  headline: plan.headline,
-  description: plan.description,
-  features: planFeatures(
-    plan.limits,
-    plan.estimatedTurnMonthlyBytes,
-    plan.tier === "ai" ? { hours: CLOUD_INCLUDED_HOURS, gib: CLOUD_INCLUDED_GIB } : null,
-  ),
-  lowerTierName: index > 0 ? plans[index - 1].name : null,
-  recommended: plan.tier === RECOMMENDED_TIER,
-  priceStartsAt: plan.tier === "ai",
-}));
+export const UPGRADE_PLANS: readonly UpgradePlan[] = PLAN_FACTS.map((plan, index, plans) => {
+  const lower = index > 0 ? plans[index - 1] : null;
+  const cloud =
+    plan.tier === "ai" ? { hours: CLOUD_INCLUDED_HOURS, gib: CLOUD_INCLUDED_GIB } : null;
+  return {
+    tier: plan.tier,
+    name: plan.name,
+    highlights: planHighlights(plan.limits, cloud, lower?.limits ?? null),
+    features: planFeatures(plan.limits, plan.estimatedTurnMonthlyBytes, cloud),
+    lowerTierName: lower?.name ?? null,
+    recommended: plan.tier === RECOMMENDED_TIER,
+    priceStartsAt: plan.tier === "ai",
+  };
+});
 
 /**
  * The price split into the amount the card renders large and the interval it

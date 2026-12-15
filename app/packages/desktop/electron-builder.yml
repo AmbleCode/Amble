@@ -256,6 +256,8 @@ mac:
       to: native-screen-guard
     - from: bin/paseo
       to: bin/paseo
+    - from: bin/amble
+      to: bin/amble
     - from: assets/icon.png
       to: icon.png
   target:
@@ -287,6 +289,8 @@ linux:
       to: native-portal
     - from: bin/paseo
       to: bin/paseo
+    - from: bin/amble
+      to: bin/amble
     - from: assets/icon.png
       to: icon.png
   target:
@@ -331,6 +335,8 @@ win:
         - vdd-build.json
     - from: bin/paseo.cmd
       to: bin/paseo.cmd
+    - from: bin/amble.cmd
+      to: bin/amble.cmd
   target:
     - target: nsis
       arch:

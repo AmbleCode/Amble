@@ -224,10 +224,21 @@ export async function expectWorkspaceListed(page: Page, name: string): Promise<v
 // The workspace row kebab and its menu items carry no web ARIA role, so the sidebar
 // suite addresses them by the stable test ids the app assigns per workspace — the same
 // convention the rename flow uses. The kebab only reveals on hover.
+/**
+ * After a reload the sidebar draws from the saved list before the computer answers. Archiving
+ * needs the connection; without it the press only raises a "Host disconnected" toast.
+ */
+export async function expectHostConnected(page: Page): Promise<void> {
+  const dot = page.getByTestId("sidebar-host-connection-status");
+  if ((await dot.count()) === 0) return;
+  await expect(dot.first()).toHaveAccessibleName("Connected", { timeout: 30_000 });
+}
+
 export async function clickArchiveWorkspaceMenuItem(
   page: Page,
   workspaceId: string,
 ): Promise<void> {
+  await expectHostConnected(page);
   const serverId = await openWorkspaceSidebarKebab(page, workspaceId);
   const archiveItem = page.getByTestId(`sidebar-workspace-menu-archive-${serverId}:${workspaceId}`);
   await expect(archiveItem).toBeVisible({ timeout: 10_000 });
@@ -319,9 +330,15 @@ export async function revealSidebarAction(page: Page, testID: string): Promise<L
   const action = page.getByTestId(testID).filter({ visible: true }).first();
   const more = page.getByTestId("sidebar-more").filter({ visible: true }).first();
   await expect(action.or(more).first()).toBeVisible();
-  if (!(await action.isVisible())) await more.click();
-  await expect(action).toBeVisible();
-  return action;
+  if (await action.isVisible()) return action;
+  const phone = await page.getByTestId("sidebar-close").isVisible();
+  await more.click();
+  // The Projects header can draw the same action behind the open sheet once the list loads.
+  const revealed = phone
+    ? page.getByTestId("sidebar-mobile-more-content").getByTestId(testID)
+    : action;
+  await expect(revealed).toBeVisible();
+  return revealed;
 }
 
 /** Opens navigation without moving focus to the header, including over a fullscreen editor. */

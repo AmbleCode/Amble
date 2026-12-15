@@ -6,6 +6,7 @@ import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
@@ -21,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -41,6 +43,7 @@ export const enPorted = {
   chatHistory: chatHistoryResources["en"],
   botsPersonMemory: botsPersonMemoryResources["en"],
   botsCheckIns: botsCheckInsResources["en"],
+  botsReviewDelegate: botsReviewDelegateResources["en"],
   activityAnswer: activityAnswerResources["en"],
   botsAppMemory: botsAppMemoryResources["en"],
   botsAskLog: botsAskLogResources["en"],
@@ -58,6 +61,7 @@ export const enPorted = {
   botsLearning: botsLearningResources["en"],
   botsTeach: botsTeachResources["en"],
   agentBrowserPreview: agentBrowserPreviewResources["en"],
+  agentDesktopPreview: agentDesktopPreviewResources["en"],
   browserAgentAccess: browserAgentAccessResources["en"],
   browserPressGuard: browserPressGuardResources["en"],
   browserPage: browserPageResources["en"],

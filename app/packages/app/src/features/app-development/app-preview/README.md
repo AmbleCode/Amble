@@ -834,7 +834,7 @@ tracked in root `output/preview-dimensions-20260914-7aepi2`. Installed builds ar
 
 Agent/Files use an underline selection in the dock; Checks is an icon action in the Studio/source
 header. Services, command editing, repair and expansion reuse existing owners. `useAppDiagnosis` is the shared mobile/desktop
-repair action and guards asynchronous completion against workspace changes. The product-navigation
+repair action and guards asynchronous completion against workspace changes. The toolbar diagnosis button only fills a message box and never sends it; "Ask agent to fix" a script still sends. The product-navigation
 module owns mobile tools composition; native viewing and authorized resume remain in client-preview.
 
 ### Additional display sizes

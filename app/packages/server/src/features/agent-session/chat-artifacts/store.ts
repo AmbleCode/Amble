@@ -107,6 +107,43 @@ export class ChatArtifactStore {
       .map(toRecord);
   }
 
+  /** Entries a person removed from this chat's list, remembered so old history cannot list them again. */
+  removed(agentId: string): ArtifactRecord[] {
+    return this.database
+      .read((sql) =>
+        sql.all<Row>(
+          "SELECT * FROM chat_artifacts WHERE agent_id = ? AND deleted_at IS NOT NULL " +
+            "ORDER BY deleted_at, rowid",
+          agentId,
+        ),
+      )
+      .map(toRecord);
+  }
+
+  /** Every chat that still has an artifact record, scan position or expiry. */
+  agentIds(): string[] {
+    return this.database.read((sql) =>
+      sql
+        .all<{ agent_id: string }>(
+          "SELECT agent_id FROM chat_artifacts UNION " +
+            "SELECT agent_id FROM chat_artifact_scans UNION " +
+            "SELECT agent_id FROM chat_artifact_expiries",
+        )
+        .map((row) => row.agent_id),
+    );
+  }
+
+  /** Content hashes any live (not deleted) entry still refers to. */
+  usedHashes(): string[] {
+    return this.database.read((sql) =>
+      sql
+        .all<{ content_hash: string }>(
+          "SELECT DISTINCT content_hash FROM chat_artifacts WHERE content_hash IS NOT NULL",
+        )
+        .map((row) => row.content_hash),
+    );
+  }
+
   count(agentId: string): number {
     return this.database.read(
       (sql) =>

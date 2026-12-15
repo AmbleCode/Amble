@@ -215,6 +215,7 @@ import type { SpeechReadinessSnapshot, SpeechService } from "./speech/speech-run
 import type { VoiceCallerContext, VoiceSpeakHandler } from "./voice-types.js";
 import {
   computeNotificationPlan,
+  hasNotifiableAttentionContent,
   isPushEligibleAttentionReason,
   type ClientPresenceState,
   type NotificationPlan,
@@ -402,6 +403,14 @@ function resolveMonotonicNow(wsConfig: WebSocketServerConfig): () => number {
 }
 
 /** A session that may manage the daemon or write to workspaces; it sees host-local details. */
+/** A notice brings its own title and body. */
+function withNoticeText<Notification extends { title: string; body: string }>(
+  notification: Notification,
+  notice: { title: string; body: string } | undefined,
+): Notification {
+  return notice ? { ...notification, title: notice.title, body: notice.body } : notification;
+}
+
 function isManagingSession(session: Session): boolean {
   const permissions = session.getPermissions();
   return permissions.includes("daemon.manage") || permissions.includes("workspace.write");
@@ -735,6 +744,7 @@ type SessionConnection = ReconnectableSessionConnection | PluginSessionConnectio
 interface SocketSessionOptions {
   principalId: string;
   sourceId?: string;
+  computerCode?: boolean;
   clientId: string;
   appVersion: string | null;
   clientCapabilities: Record<string, unknown> | null;
@@ -1184,8 +1194,13 @@ export class VoiceAssistantWebSocketServer {
       paseoHome,
       recipientStatus: async (agentId) => {
         const record = await agentStorage.get(agentId);
-        if (!record) return "deleted";
-        return record.archivedAt ? "archived" : "active";
+        if (!record) return { status: "deleted" };
+        return {
+          status: record.archivedAt ? "archived" : "active",
+          ...(record.archivedQueueIds?.length
+            ? { clearedMessageIds: record.archivedQueueIds }
+            : {}),
+        };
       },
       verifyModeActor: createQueuedModeActorVerifier({
         agentManager,
@@ -1197,6 +1212,8 @@ export class VoiceAssistantWebSocketServer {
             purpose: "history",
           }),
       }),
+      onClearedMessageIdsPurged: (agentId, purgedIds) =>
+        agentManager.removeArchivedQueueIds(agentId, purgedIds),
       readHistory: readQueueHistory,
       onDelivered: async ({ recipientId, id, fingerprint }) => {
         if (fingerprint)
@@ -1941,6 +1958,7 @@ export class VoiceAssistantWebSocketServer {
   private streamRemoteAppFeature(): {
     streamRemoteApp?: true;
     streamWholeDesktop?: true;
+    agentDesktopControl?: true;
     streamAppDocumentLaunch?: true;
     projectToolDiscovery?: true;
   } {
@@ -1960,6 +1978,8 @@ export class VoiceAssistantWebSocketServer {
         ? { projectToolDiscovery: true as const }
         : {}),
       ...(this.wholeDesktop ? { streamWholeDesktop: true as const } : {}),
+      // ADR-0165: the host knows the control messages and switch; the engine is checked per use.
+      ...(this.wholeDesktop?.agentDesktop?.control ? { agentDesktopControl: true as const } : {}),
     };
   }
 
@@ -2945,6 +2965,7 @@ export class VoiceAssistantWebSocketServer {
         lifecycle.kind === "ephemeral-plugin"
           ? `plugin:${lifecycle.pluginId}`
           : admission.principalId,
+      computerCode: lifecycle.kind === "ephemeral-plugin",
       connectionLogger,
       listConnectedClients: (options) =>
         this.listConnectedClientsForSession(connection?.session ?? null, options),
@@ -3059,6 +3080,7 @@ export class VoiceAssistantWebSocketServer {
         return total;
       },
       sourceId: options.sourceId,
+      computerCode: options.computerCode,
       browserToolsBroker: this.browserToolsBroker,
       computerUse: this.computerUse,
       messageReactions: this.messageReactions,
@@ -3765,6 +3787,8 @@ export class VoiceAssistantWebSocketServer {
         ...this.readHostState("computerUse", this.computerUse),
         // COMPAT(computerControlStop, ADR-0401): added in Amble 0.2.3.
         ...(this.computerUse ? { computerControlStop: true } : {}),
+        // COMPAT(computerDesktopPreview): added in Amble 0.2.6.
+        ...(this.computerUse && this.streamEngineRegistry ? { computerDesktopPreview: true } : {}),
         // COMPAT(messageReactions, ADR-0361): added in Amble 0.2.3.
         ...(this.messageReactions ? { messageReactions: true } : {}),
         // COMPAT(agentMemory): added in v0.2.6, remove the gate after 2027-06-01.
@@ -4098,6 +4122,9 @@ export class VoiceAssistantWebSocketServer {
         // COMPAT(storePublishDesktopOptions): `publish.desktop.run` honours targets, signing
         // and destination. Remove after 2027-09-20.
         storePublishDesktopOptions: true,
+        // COMPAT(publishSetupAssistant): `get_publish_setup` and `change_publish_setup`.
+        // Remove after 2027-06-09.
+        publishSetupAssistant: true,
         // COMPAT(storePublishOwnerScripts): only Owner-saved publish scripts run (ADR-0324).
         storePublishOwnerScripts: true,
         // COMPAT(storePublishWebExtraProviders): Cloudflare, Fly.io and Surge.
@@ -5189,19 +5216,22 @@ export class VoiceAssistantWebSocketServer {
       assistantMessage,
       permissionRequest: findLatestPermissionRequest(agent.pendingPermissions),
     });
-    const notification = params.notice
-      ? { ...builtNotification, title: params.notice.title, body: params.notice.body }
-      : builtNotification;
+    const notification = withNoticeText(builtNotification, params.notice);
 
-    const plan = this.planOncePerUnreadFinish(
-      params,
-      computeNotificationPlan({
-        allStates,
-        focusTarget: { kind: "agent", id: params.agentId },
-        pushEligible: isPushEligibleAttentionReason(params.reason),
-        nowMs,
-      }),
-    );
+    // A finished turn that wrote nothing still updates every client, but notifies nobody and
+    // does not use up the one notification an unread finish gets.
+    const silent = await this.finishedWithoutReply(params.agentId, params.reason, params.notice);
+    const plan = silent
+      ? { inAppRecipientIndex: null, shouldPush: false }
+      : this.planOncePerUnreadFinish(
+          params,
+          computeNotificationPlan({
+            allStates,
+            focusTarget: { kind: "agent", id: params.agentId },
+            pushEligible: isPushEligibleAttentionReason(params.reason),
+            nowMs,
+          }),
+        );
 
     if (plan.shouldPush) {
       void this.pushNotificationSender
@@ -5256,6 +5286,16 @@ export class VoiceAssistantWebSocketServer {
         this.sessions.get(ws)!.session.publishToSource(ws, message.message);
       else this.sendToClient(ws, message);
     }
+  }
+
+  private async finishedWithoutReply(
+    agentId: string,
+    reason: "finished" | "error" | "permission",
+    notice: unknown,
+  ): Promise<boolean> {
+    if (reason !== "finished" || notice) return false;
+    const reply = await this.agentManager.getReplySinceLatestPrompt(agentId);
+    return !hasNotifiableAttentionContent(reason, reply);
   }
 
   public evictAgentNotificationState(agentId: string): void {

@@ -93,6 +93,7 @@ import {
   StoreTargetControl,
 } from "./store-publish-toolkit";
 import { WebReleasePanel } from "./web-release";
+import { SetupAssistantRow } from "../setup-assistant";
 
 // Theme-reactive leaf icons. `withUnistyles` keeps the icon's themed `color` on the
 // native update path instead of re-rendering the wizard through a theme hook.
@@ -1640,6 +1641,12 @@ function PublishSheetContent({
       header={header}
       footer={setupFooter}
     >
+      <SetupAssistantRow
+        serverId={serverId}
+        workspaceId={workspaceId}
+        onOpened={onClose}
+        view={{ guide, toolsOpen, reviewOpen: flow.reviewOpen, target: flow.target }}
+      />
       {page}
     </PublishFrame>
   );

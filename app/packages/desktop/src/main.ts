@@ -46,6 +46,7 @@ import {
 } from "electron";
 import {
   APP_WINDOW_PERMISSION_NEEDS,
+  extractOrigin,
   installAppSessionPermissions,
   resolveAppTrustedOrigin,
 } from "./features/session-permissions.js";
@@ -140,7 +141,8 @@ import {
 } from "./features/host-presence/lock-state/index.js";
 import { showWindowWhenReady } from "./window/show-when-ready.js";
 import { resolveDesktopWindowChromeMode, windowChromeModeArgument } from "./window/chrome.js";
-import { registerDialogHandlers } from "./features/dialogs.js";
+import { registerDialogHandlers, showExternalProtocolPrompt } from "./features/dialogs.js";
+import { createExternalProtocolPolicy } from "./features/external-protocol-policy.js";
 import {
   registerNotificationHandlers,
   ensureNotificationCenterRegistration,
@@ -247,11 +249,11 @@ import { getRealProfileRuntime } from "./features/browser-access/real-browser-pr
 import { BrowserKeyboard } from "./features/browser-access/browser-keyboard/index.js";
 import { installAppUpdateOnQuit, startAppUpdatePacing } from "./features/auto-updater.js";
 import {
-  buildAgentDeepLinkRoute,
-  parseAgentDeepLink,
-  type AgentDeepLinkTarget,
-} from "@getpaseo/protocol/agent-deep-link";
-import { AgentNavigationInbox, parseAgentDeepLinkFromArgv } from "./agent-navigation.js";
+  buildInternalLinkRoute,
+  parseInternalLink,
+  type PaseoInternalLinkTarget,
+} from "@getpaseo/protocol/internal-link";
+import { InternalNavigationInbox, parseInternalLinkFromArgv } from "./agent-navigation.js";
 import { applyProductEnvAliases } from "@getpaseo/server/product-env";
 import { resolvePaseoHome } from "@getpaseo/server/daemon-control";
 import {
@@ -299,7 +301,7 @@ const DESKTOP_WINDOW_CHROME_MODE = resolveDesktopWindowChromeMode({
 });
 const UPDATE_QUIT_DEADLINE_MS = 5_000;
 const pendingBrowserWindowOpenRequests = new PendingBrowserWindowOpenRequests();
-const agentNavigationInbox = new AgentNavigationInbox();
+const internalNavigationInbox = new InternalNavigationInbox<PaseoInternalLinkTarget>();
 const desktopAttachments = createDesktopAttachmentManager();
 
 // A second-instance launch can arrive before the packaged protocol handler,
@@ -389,7 +391,7 @@ function showBrowserWebviewContextMenu(
     : [];
   const menu = Menu.buildFromTemplate([
     ...askItems,
-    ...buildStandardContextMenuItems(contents, params, linkItems),
+    ...buildStandardContextMenuItems(contents, params, { linkItems }),
     ...(app.isPackaged
       ? []
       : [
@@ -558,13 +560,36 @@ if (process.platform === "linux") {
   });
 }
 
-const externalUrlOpener = createExternalUrlOpener({ open: shell.openExternal });
+const APP_TRUSTED_ORIGIN = resolveAppTrustedOrigin({
+  isPackaged: app.isPackaged,
+  appScheme: APP_SCHEME,
+  devServerUrl: DEV_SERVER_URL,
+});
+const externalProtocolPolicy = createExternalProtocolPolicy({
+  userDataPath: app.getPath("userData"),
+  prompt: showExternalProtocolPrompt,
+  onStorageError: (error) => {
+    log.warn("[external-protocol] failed to read or persist allowed protocols", error);
+  },
+});
+const externalUrlOpener = createExternalUrlOpener({
+  openExternal: shell.openExternal,
+  openInternal: (target, options) =>
+    desktopWindowOwner.openOrFocusNavigation(target, {
+      // A popped-out panel keeps what it shows; the link opens in a main window.
+      preferredWindow:
+        options?.parentWindow && !poppedOutWindows.has(options.parentWindow.webContents.id)
+          ? ownedDesktopWindow(options.parentWindow)
+          : null,
+    }),
+  policy: externalProtocolPolicy,
+});
 
 let pendingOpenProjectPath = parseOpenProjectPathFromArgv({
   argv: process.argv,
   isDefaultApp: process.defaultApp,
 });
-let pendingAgentNavigation = parseAgentDeepLinkFromArgv(process.argv);
+let pendingInternalNavigation = parseInternalLinkFromArgv(process.argv);
 // A relay link launched the app (cold start). Delivered to the renderer once the
 // first window exists, so the existing enrollment listener owns it.
 let pendingInvitationLink =
@@ -578,7 +603,7 @@ let pendingAccountReturn = hasAccountReturnDeepLink(process.argv);
 // webContents id, so deep-linked windows (second-instance launches, the
 // in-app "Open in new window" action) land on the right project without
 // racing a global.
-let desktopWindowOwner: DesktopWindowOwner<AgentDeepLinkTarget>;
+let desktopWindowOwner: DesktopWindowOwner<PaseoInternalLinkTarget>;
 
 if (PASEO_DEBUG) {
   log.info("[open-project] argv:", process.argv);
@@ -601,7 +626,7 @@ ipcMain.handle("paseo:get-pending-open-project", (event) => {
 
 ipcMain.handle("paseo:agent-navigation:ready", (event) => {
   requireAppRequest(event);
-  return agentNavigationInbox.windowReady(event.sender.id);
+  return internalNavigationInbox.windowReady(event.sender.id);
 });
 
 // Amble's browser-profile catalog (chain step 103). Amble's profiles runtime still owns the
@@ -1219,9 +1244,14 @@ async function createWindow(
   }
   // TEMP-DIAG: forward renderer console (DIAG-CLOSE) to main.log for close-churn diagnosis.
   desktopRecovery.attachTraceConsole(mainWindow.webContents);
-  mainWindow.webContents.on("did-start-navigation", (_event, _url, isSameDocument, isMainFrame) => {
-    if (isMainFrame && !isSameDocument) {
-      agentNavigationInbox.windowLoading(webContentsId);
+  mainWindow.webContents.on("did-start-navigation", (_event, url, isSameDocument, isMainFrame) => {
+    if (
+      isMainFrame &&
+      !isSameDocument &&
+      APP_TRUSTED_ORIGIN !== null &&
+      extractOrigin(url) === APP_TRUSTED_ORIGIN
+    ) {
+      internalNavigationInbox.windowLoading(webContentsId);
       desktopAttachments.windowLoading(webContentsId);
     }
   });
@@ -1233,7 +1263,7 @@ async function createWindow(
     profileGuestSwitches.forgetCaller(webContentsId);
     untrackWindow();
     options.onClosed?.(webContentsId);
-    agentNavigationInbox.removeWindow(webContentsId);
+    internalNavigationInbox.removeWindow(webContentsId);
     desktopAttachments.unregisterWindow(webContentsId);
     unregisterPaseoBrowserHost(webContentsId);
     browserKeyboard.detachHost(webContentsId);
@@ -1252,13 +1282,40 @@ async function createWindow(
   if (windowStateStore) {
     setupWindowStatePersistence(mainWindow, windowStateStore);
   }
-  setupDefaultContextMenu(mainWindow);
-  setupDragDropPrevention(mainWindow, expectedAppUrl);
-  // Web links open in the system browser. No pop-up ever becomes an app window.
+  setupDefaultContextMenu(mainWindow, {
+    onOpenLink: (url) => {
+      void externalUrlOpener.open(url, { parentWindow: mainWindow }).catch((error) => {
+        log.warn("[window] failed to open context menu link", error);
+      });
+    },
+  });
+  setupDragDropPrevention(mainWindow, expectedAppUrl, (url) => {
+    void externalUrlOpener.open(url, { parentWindow: mainWindow }).catch((error) => {
+      log.warn("[window] failed to open navigation link", error);
+    });
+  });
+  mainWindow.webContents.on("will-frame-navigate", (event) => {
+    if (event.isMainFrame) {
+      return;
+    }
+    try {
+      const frameProtocol = new URL(event.url).protocol.toLowerCase();
+      if (frameProtocol === `${APP_SCHEME}:` || frameProtocol === "file:") {
+        event.preventDefault();
+      }
+    } catch {
+      event.preventDefault();
+    }
+  });
+  // Links open through the one opener. No pop-up ever becomes an app window.
   mainWindow.webContents.setWindowOpenHandler((details) =>
-    externalUrlOpener.handleWindowOpen(details, (error) => {
-      log.warn("[window] failed to open external link", error);
-    }),
+    externalUrlOpener.handleWindowOpen(
+      details,
+      (error) => {
+        log.warn("[window] failed to open external link", error);
+      },
+      { parentWindow: mainWindow },
+    ),
   );
   mainWindow.webContents.on("will-attach-webview", (event, webPreferences, params) => {
     applyMainWindowWebviewAttachPolicy({
@@ -1333,7 +1390,7 @@ function focusMainWindow(): Promise<void> {
     : desktopWindowOwner.openPrimary();
 }
 
-function ownedDesktopWindow(win: BrowserWindow): OwnedDesktopWindow<AgentDeepLinkTarget> {
+function ownedDesktopWindow(win: BrowserWindow): OwnedDesktopWindow<PaseoInternalLinkTarget> {
   return {
     webContentsId: win.webContents.id,
     isDestroyed: () => win.isDestroyed(),
@@ -1342,17 +1399,17 @@ function ownedDesktopWindow(win: BrowserWindow): OwnedDesktopWindow<AgentDeepLin
     restore: () => win.restore(),
     show: () => win.show(),
     focus: () => win.focus(),
-    sendAgent: (target) => win.webContents.send("paseo:event:open-agent", target),
+    sendNavigation: (target) => win.webContents.send("paseo:event:open-agent", target),
   };
 }
 
-function pickableWhileHidden(win: BrowserWindow): OwnedDesktopWindow<AgentDeepLinkTarget> {
+function pickableWhileHidden(win: BrowserWindow): OwnedDesktopWindow<PaseoInternalLinkTarget> {
   const owned = ownedDesktopWindow(win);
   owned.isVisible = () => true;
   return owned;
 }
 
-desktopWindowOwner = createDesktopWindowOwner<AgentDeepLinkTarget>({
+desktopWindowOwner = createDesktopWindowOwner<PaseoInternalLinkTarget>({
   async create(input) {
     const win = await createWindow({
       initialRoute: input.initialRoute,
@@ -1375,37 +1432,37 @@ desktopWindowOwner = createDesktopWindowOwner<AgentDeepLinkTarget>({
     if (!win || !profileOwnerWindows.has(win.webContents.id)) return null;
     return ownedDesktopWindow(win);
   },
-  agentRoute: buildAgentDeepLinkRoute,
-  deliverAgent: (webContentsId, target) =>
-    agentNavigationInbox.deliverOrQueue(webContentsId, target),
+  navigationRoute: buildInternalLinkRoute,
+  deliverNavigation: (webContentsId, target) =>
+    internalNavigationInbox.deliverOrQueue(webContentsId, target),
 });
 
 // ---------------------------------------------------------------------------
 // App lifecycle
 // ---------------------------------------------------------------------------
 
-function receiveAgentDeepLink(input: string): void {
-  const target = parseAgentDeepLink(input);
+function receiveInternalDeepLink(input: string): void {
+  const target = parseInternalLink(input);
   if (!target) {
     return;
   }
 
   if (bootstrapIsComplete) {
     void desktopWindowOwner
-      .openOrFocusAgent(target)
-      .catch((error) => log.error("[window] failed to route agent link", error));
+      .openOrFocusNavigation(target)
+      .catch((error) => log.error("[window] failed to route internal link", error));
     return;
   }
 
-  pendingAgentNavigation = target;
+  pendingInternalNavigation = target;
   void bootstrapComplete.then(() => {
-    if (pendingAgentNavigation !== target) {
+    if (pendingInternalNavigation !== target) {
       return undefined;
     }
-    pendingAgentNavigation = null;
+    pendingInternalNavigation = null;
     void desktopWindowOwner
-      .openOrFocusAgent(target)
-      .catch((error) => log.error("[window] failed to route queued agent link", error));
+      .openOrFocusNavigation(target)
+      .catch((error) => log.error("[window] failed to route queued internal link", error));
     return undefined;
   });
 }
@@ -1474,7 +1531,7 @@ app.on("open-url", (event, url) => {
     receiveInvitationDeepLink(url);
     return;
   }
-  receiveAgentDeepLink(url);
+  receiveInternalDeepLink(url);
 });
 
 function setupSingleInstanceLock(): boolean {
@@ -1502,11 +1559,13 @@ function setupSingleInstanceLock(): boolean {
       return;
     }
 
-    const agentTarget = parseAgentDeepLinkFromArgv(commandLine);
-    if (agentTarget) {
+    const internalTarget = parseInternalLinkFromArgv(commandLine);
+    if (internalTarget) {
       void bootstrapComplete
-        .then(() => desktopWindowOwner.openOrFocusAgent(agentTarget))
-        .catch((error) => log.error("[window] failed to route second-instance agent link", error));
+        .then(() => desktopWindowOwner.openOrFocusNavigation(internalTarget))
+        .catch((error) =>
+          log.error("[window] failed to route second-instance internal link", error),
+        );
       return;
     }
 
@@ -1554,12 +1613,10 @@ async function bootstrap(): Promise<void> {
 
   await app.whenReady();
   installAppSessionPermissions(session.defaultSession, {
-    trustedOrigin: resolveAppTrustedOrigin({
-      isPackaged: app.isPackaged,
-      appScheme: APP_SCHEME,
-      devServerUrl: DEV_SERVER_URL,
-    }),
+    trustedOrigin: APP_TRUSTED_ORIGIN,
     ...APP_WINDOW_PERMISSION_NEEDS,
+    externalProtocolPolicy,
+    resolveParentWindow: (contents) => BrowserWindow.fromWebContents(contents),
   });
   await folderGrants?.restore();
   if (isMacStoreHost)
@@ -1626,7 +1683,10 @@ async function bootstrap(): Promise<void> {
     downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
   });
   protocol.handle(APP_SCHEME, (request) => {
-    const { pathname, search, hash } = new URL(request.url);
+    const { hostname: requestHost, pathname, search, hash } = new URL(request.url);
+    if (requestHost.toLowerCase() !== "app") {
+      return new Response("Not found", { status: 404 });
+    }
     const decodedPath = decodeURIComponent(pathname);
     const runtimeFile = addonRuntime.respond(decodedPath);
     if (runtimeFile) return runtimeFile;
@@ -1712,7 +1772,17 @@ async function bootstrap(): Promise<void> {
   registerNotificationHandlers(isTrustedAppRequest);
   ipcMain.handle("paseo:opener:openUrl", (event, value: unknown) => {
     requireAppRequest(event);
-    return externalUrlOpener.open(value);
+    return externalUrlOpener
+      .open(value, { parentWindow: BrowserWindow.fromWebContents(event.sender) })
+      .then(() => undefined);
+  });
+  ipcMain.handle("paseo:opener:listAllowedProtocols", (event) => {
+    requireAppRequest(event);
+    return externalProtocolPolicy.listAllowedProtocols();
+  });
+  ipcMain.handle("paseo:opener:resetAllowedProtocols", (event) => {
+    requireAppRequest(event);
+    return externalProtocolPolicy.resetAllowedProtocols();
   });
   const trustedMainWindowIpc = {
     handle(channel: string, listener: (event: unknown, ...args: unknown[]) => unknown) {
@@ -1803,11 +1873,13 @@ async function bootstrap(): Promise<void> {
   });
 
   // The first window of the session restores and persists saved geometry.
-  const initialAgentNavigation = pendingAgentNavigation;
-  pendingAgentNavigation = null;
+  const initialInternalNavigation = pendingInternalNavigation;
+  pendingInternalNavigation = null;
   await browserProfilesStarted;
   await desktopWindowOwner.openPrimary({
-    initialRoute: initialAgentNavigation ? buildAgentDeepLinkRoute(initialAgentNavigation) : null,
+    initialRoute: initialInternalNavigation
+      ? buildInternalLinkRoute(initialInternalNavigation)
+      : null,
     pendingProjectPath: pendingOpenProjectPath,
   });
   pendingOpenProjectPath = null;
@@ -1850,10 +1922,10 @@ async function bootstrap(): Promise<void> {
   bootstrapIsComplete = true;
   resolveBootstrapComplete();
 
-  if (pendingAgentNavigation) {
-    const target = pendingAgentNavigation;
-    pendingAgentNavigation = null;
-    await desktopWindowOwner.openOrFocusAgent(target);
+  if (pendingInternalNavigation) {
+    const target = pendingInternalNavigation;
+    pendingInternalNavigation = null;
+    await desktopWindowOwner.openOrFocusNavigation(target);
   }
 
   if (pendingAccountReturn) {
@@ -1872,7 +1944,7 @@ async function bootstrap(): Promise<void> {
 void runDesktopStartup({
   hasPendingGuiLaunchRequest: Boolean(
     pendingOpenProjectPath ||
-    pendingAgentNavigation ||
+    pendingInternalNavigation ||
     pendingInvitationLink ||
     pendingAccountReturn,
   ),

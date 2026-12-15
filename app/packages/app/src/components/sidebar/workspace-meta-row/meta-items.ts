@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { WorkspaceLabelDefinition } from "@getpaseo/protocol/workspace-labels";
 import type { PrHint } from "@/git/pr-hint";
 import type { SidebarChecksDisplay } from "@/components/sidebar/display-preferences/checks-display";
@@ -11,9 +12,8 @@ import type { WorkspaceServiceSummary } from "./service-summary";
  * running, and what someone filed it under. Identity first, then the work, then the work's
  * state, then the labels a person put on it.
  *
- * Labels are one item rather than one per label: they are drawn as a run of chips with a single
- * separator in front of them, so the line reads as four peers however many labels a workspace
- * carries.
+ * Labels are one item rather than one per label: they are drawn as a run of chips that shrinks
+ * as a whole when the line runs out of room.
  */
 export type MetaRowItem =
   | { kind: "branch"; name: string }

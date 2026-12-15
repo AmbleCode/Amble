@@ -653,6 +653,8 @@ export const PersistedConfigSchema = z
               .object({ enabled: z.boolean(), minimumRole: z.enum(["owner", "developer"]) })
               .strict()
               .optional(),
+            // ADR-0165: agent desktop control, off unless saved on.
+            agentDesktopControl: z.object({ enabled: z.boolean() }).strict().optional(),
             models: z
               .object({ enabled: z.boolean(), minimumRole: z.enum(["owner", "developer"]) })
               .strict()

@@ -647,7 +647,8 @@ test.describe("Settings — compact master-detail", () => {
     withWorkspace,
   }, testInfo) => {
     const workspace = await withWorkspace({ prefix: "settings-sidebar-continuity-" });
-    for (let i = 0; i < 12; i++) await withWorkspace({ prefix: "settings-sidebar-scroll-" });
+    // Enough rows to overflow the phone's workspace list, which the captured offset needs.
+    for (let i = 0; i < 18; i++) await withWorkspace({ prefix: "settings-sidebar-scroll-" });
     await openWorkspace(page, workspace);
     await openCompactSidebar(page);
     await expectCompactSidebarOpen(page);

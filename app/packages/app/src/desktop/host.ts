@@ -21,6 +21,7 @@ import type {
 } from "@/features/mobile-viewer/client-preview";
 import { getElectronHost } from "@/desktop/electron/host";
 import type { BrowserKeyboardPolicy } from "@/keyboard";
+import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import type { DaemonPermission } from "@getpaseo/protocol/messages";
 import type { OwnerInvitation, RemoteOffer } from "@getpaseo/protocol/remote-access";
@@ -98,6 +99,8 @@ export interface DesktopNotificationBridge {
 
 export interface DesktopOpenerBridge {
   openUrl?: (url: string) => Promise<void>;
+  listAllowedProtocols?: () => Promise<string[]>;
+  resetAllowedProtocols?: () => Promise<void>;
 }
 
 export interface DesktopEditorTargetDescriptor {
@@ -211,7 +214,7 @@ export interface DesktopEventsBridge {
 }
 
 export interface DesktopAgentNavigationBridge {
-  ready?: () => Promise<{ serverId: string; agentId: string } | null>;
+  ready?: () => Promise<PaseoInternalLinkTarget | { serverId: string; agentId: string } | null>;
 }
 
 export interface DesktopInvitationLinkBridge {

@@ -695,7 +695,10 @@ import {
   isCleanRewindRefusal,
   type RewindApplyProgress,
 } from "../features/agent-session/safe-rewind/index.js";
-import { ComputerControlSession } from "../features/safety/computer-use/index.js";
+import {
+  ComputerControlSession,
+  type DesktopPreviewSource,
+} from "../features/safety/computer-use/index.js";
 import { MessageReactionsSession } from "../features/agent-session/message-reactions/index.js";
 import { ChatArtifactsSession } from "../features/agent-session/chat-artifacts/index.js";
 import { FileCheckpoints } from "./file-explorer/checkpoints.js";
@@ -895,6 +898,8 @@ export interface SessionOptions {
   tunnelManager?: TunnelManager;
   sourceId?: string;
   routed?: boolean;
+  /** True only for sessions of plugin code running inside this daemon. */
+  computerCode?: boolean;
   browserToolsBroker?: BrowserToolsBroker | null;
   /** Remote-desktop control plane; absent on daemons without a stream engine. */
   streamControlPlane?: StreamControlPlane | null;
@@ -2352,7 +2357,6 @@ export class Session {
           this.sessionLogger.error({ err: error, resource }, "Failed to emit archive head update"),
       });
     this.creationService = options.creationService;
-    this.projectIcons = new ProjectIconReader(paseoHome);
     this.worktreesRoot = worktreesRoot;
     this.daemonState = new DaemonStateGuard({
       paseoHome,
@@ -2361,6 +2365,7 @@ export class Session {
         this.authorization.allowsPermission("daemon.manage") &&
         this.authorization.allowsPermission("access.manage"),
     });
+    this.projectIcons = new ProjectIconReader(paseoHome, { daemonState: this.daemonState });
     this.pluginRuntime = pluginRuntime;
     this.orchestrationSkills = orchestrationSkills;
     this.engineeringSourceObservation = options.engineeringSourceObservation;
@@ -2476,6 +2481,7 @@ export class Session {
       canRead: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.read"),
       canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
       agentExists: (agentId) => !!agentManager.getAgent(agentId),
+      preview: this.createDesktopPreviewSource(options.streamEngineRegistry),
       emitForSource: (message, source) => this.emitForSource(message, source),
     });
     this.hostMemorySession = new HostMemorySession({
@@ -4662,6 +4668,7 @@ export class Session {
     this.harnessLifetime = new AbortController();
     this.invalidateMcpAppsSession();
     this.authorization.replacePermissions(withLegacyPublishAuthority(permissions));
+    this.projectIcons.clear();
     this.reconcileAppIdleActors();
     this.applyGitToolsPermissions();
     if (
@@ -4839,6 +4846,7 @@ export class Session {
         this.authorization.allowsPermission("workspace.write"),
       readAgent: () => {
         const agent = this.agentManager.getAgent(agentId);
+        const localOrigin = this.agentManager.getLocalWorkflowOrigin(agentId);
         return agent?.workspaceId
           ? {
               agentId,
@@ -4849,10 +4857,11 @@ export class Session {
               originId:
                 agent.owner?.kind === "device"
                   ? agent.owner.principalId
-                  : agent.restartRecovery?.principalId,
+                  : (agent.restartRecovery?.principalId ?? localOrigin),
               originKey: JSON.stringify([
                 agent.owner ?? null,
                 agent.restartRecovery?.principalId ?? null,
+                localOrigin ?? null,
               ]),
             }
           : null;
@@ -4930,6 +4939,24 @@ export class Session {
         : this.authorization.allowsPermission("workspace.read")) &&
       this.desktopManageAllowed()
     );
+  }
+
+  /**
+   * The computer-use live preview shows the same pixels as Remote Desktop, so it asks Remote
+   * Desktop's questions. It is stricter on the lock screen: no picture of a locked computer.
+   */
+  private createDesktopPreviewSource(
+    engine: SessionOptions["streamEngineRegistry"],
+  ): DesktopPreviewSource | undefined {
+    if (!engine) return undefined;
+    return {
+      engine,
+      allowed: (source) =>
+        this.desktopViewingAllowed() &&
+        source !== undefined &&
+        this.desktopRelayAllowed?.(source) !== false,
+      locked: () => this.lockedHost?.state().locked === true,
+    };
   }
 
   private createWholeDesktopSession(
@@ -9473,6 +9500,7 @@ export class Session {
         runOptions: {
           ...runOptions,
           ...remoteRunOptions,
+          personRequest: this.allowsAppAction("publish"),
           assertCanRun: managerTurn.assertCanRun,
           initializationAdmission: this.remoteProviderInitializationAdmission(),
           resolveHarnessExperiment: () => this.resolveHarnessExperiment(agentId),
@@ -9940,6 +9968,7 @@ export class Session {
           routingEntryOwner: msg.callerAgentId ? undefined : routingEntryOwner,
           routingEntryBlocked: !routingEntryOwner,
           unattended,
+          personRequest: !msg.callerAgentId && !unattended && this.allowsAppAction("publish"),
           ...this.createSessionAgentAuthority(resolvedIntent.config.provider),
           imageValidationSignal: this.imageValidationSignal(),
           resolveHarnessExperiment: !msg.callerAgentId
@@ -9960,6 +9989,16 @@ export class Session {
           onAgentReady: async (agent) => {
             createdAgentId = agent.id;
             await botsCreation.admit(agent.id);
+            const principalId = this.principalId;
+            if (
+              principalId &&
+              isLocalOwnerPrincipalId(principalId) &&
+              this.isOwnerClient() &&
+              !msg.callerAgentId &&
+              !unattended
+            ) {
+              this.agentManager.recordLocalWorkflowOrigin(agent.id, principalId);
+            }
             await onAgentReady?.(await this.buildAgentPayload(agent));
           },
           agentId: botsCreation.agentId,
@@ -10961,6 +11000,16 @@ export class Session {
       // path, logs or the echo below.
       const sitePrompt = await this.agentManager.respondSitePrompt(agentId, requestId, response, {
         owner: this.allowsOwnerAccountTransfer(),
+        person: answeredBy === "person",
+        mayPublish: async (projectId: string, cwd: string) => {
+          if (!this.isOwnerClient()) return false;
+          const access = await this.resolveAgentWorkflowAccess(agentId);
+          return (
+            access?.projectId === projectId &&
+            access.cwd === cwd &&
+            (await access.authorize("publish"))
+          );
+        },
       });
       if (sitePrompt) {
         // `sitePrompt` is the host's sanitized decision, never the client's `response`.
@@ -11015,7 +11064,7 @@ export class Session {
       const searchesWorkspace = Boolean(workspaceCwd);
       const homeRoot = process.env.HOME ?? homedir();
       // readdir on TCC-protected folders under ~/Library blocks forever for a process that cannot
-      // show a consent prompt, and each blocked call holds a libuv threadpool thread.
+      // show a consent prompt, so discovery never starts one.
       const excludedDiscoveryPaths =
         !searchesWorkspace && process.platform === "darwin" ? [join(homeRoot, "Library")] : [];
       const searchRoot = workspaceCwd ? expandTilde(workspaceCwd) : homeRoot;
@@ -15807,6 +15856,7 @@ export class Session {
               goalAuthorityForAgent: (targetId) =>
                 this.goalTurnAdmission(targetId, this.agentManager.getAgent(agentId)?.workspaceId),
               goalUserRequest: !msg.sourceAgentId,
+              personRequest: !msg.sourceAgentId && this.allowsAppAction("publish"),
             },
             logger: this.sessionLogger,
           });
@@ -16212,6 +16262,7 @@ export class Session {
           has(CLIENT_CAPS.appActionPolicy),
           has(CLIENT_CAPS.desktopControlPolicy),
           has(CLIENT_CAPS.fileTransfer),
+          has(CLIENT_CAPS.agentDesktopControlPolicy),
         ),
         has(CLIENT_CAPS.speechSettingsConfig),
       ),
@@ -16572,7 +16623,7 @@ function createHostSession(options: SessionOptions, session: Session): Connected
     { sourceId: options.sourceId ?? "owner", manageSources: false },
     () => session.getPermissions(),
     (message) => session.publish(message),
-    () => session.isRouted(),
+    () => options.computerCode === true && !session.isRouted(),
     session.getSessionId(),
     () => options.getConnectedHostBufferedAmount?.() ?? 0,
   );

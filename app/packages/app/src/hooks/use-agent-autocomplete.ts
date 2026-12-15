@@ -339,6 +339,7 @@ function buildTagOptions(
     label: `@${target.name}`,
     description: tagDescription(target, t),
     icon: "bot" as const,
+    botId: target.botId,
     name: target.name,
   }));
 }

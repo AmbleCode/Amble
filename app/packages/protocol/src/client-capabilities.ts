@@ -16,6 +16,9 @@ export const CLIENT_CAPS = {
   botHostBrowser: "bot_host_browser_v1",
   // COMPAT(botPetLibrary): older clients reject a bot carrying `mascot`; hosts project it away.
   botPetLibrary: "bot_pet_library_v1",
+  // COMPAT(botHandoffNote): older clients reject a bot carrying `handoffNote`; hosts project it
+  // away. The note then stays on the device that wrote it. Retain while older peers are supported.
+  botHandoffNote: "bot_handoff_note_v1",
   // COMPAT(botPetsChanged, ADR-0189): the host sends `bot.pets.changed` only to clients that
   // understand it. Retain while older peers are supported.
   botPetsChanged: "bot_pets_changed_v1",
@@ -57,6 +60,8 @@ export const CLIENT_CAPS = {
   // COMPAT(desktopControlPolicy): retain config projection through 2027-04-13
   // and until the supported peer floor accepts the independent control key.
   desktopControlPolicy: "desktop_control_policy",
+  // COMPAT(agentDesktopControl): older clients strictly parse remoteAccess.
+  agentDesktopControlPolicy: "agent_desktop_control_policy",
   // COMPAT(fileTransfer): old clients strictly parse remoteAccess; only
   // advertise the new files policy to clients that understand it. Retain
   // through at least 2027-04-27 and while older peers remain supported.

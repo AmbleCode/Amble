@@ -1,7 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, test } from "vitest";
 import { createPaseoApi, type DaemonClientsSnapshot } from "@getpaseo/client";
 import { createHostClient } from "@getpaseo/client/node";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { connectComputerCode } from "./test-utils/computer-code-client.js";
 
 const cleanup: Array<() => Promise<unknown>> = [];
 
@@ -179,7 +181,10 @@ describe("daemon.clients.list", () => {
 
     // Open a routed client from A to B so B observes both A (servesHostLink) and the via session.
     const serverIdB = clientB.getLastServerInfoMessage()!.serverId;
-    const remoteB = await paseoA.hosts.client(serverIdB);
+    // Only A's own code may pass through A; a connected device may not.
+    const ownA = await connectComputerCode(a);
+    cleanup.push(() => ownA.close());
+    const remoteB = await createPaseoApi(ownA).hosts.client(serverIdB);
     cleanup.push(() => remoteB.dispose());
 
     await expect

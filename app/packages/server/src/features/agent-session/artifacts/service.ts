@@ -24,7 +24,7 @@ const MAX_MESSAGE_LENGTH = 1_024;
 const MESSAGES = {
   denied: "This session does not have access to agent artifacts.",
   invalid: "Check the artifact kind, title and content, then try again.",
-  notFound: "That artifact no longer exists. Refresh the gallery.",
+  notFound: "This artifact is no longer available.",
   conflict: "This artifact changed. Refresh it before publishing again.",
   archived: "Archived artifacts cannot receive new versions. Restore the artifact first.",
   unavailable: "Artifacts could not be loaded on this computer.",

@@ -38,6 +38,7 @@ import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
@@ -53,6 +54,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -156,6 +158,7 @@ const ukBase = {
   chatHistory: chatHistoryResources["uk"],
   botsPersonMemory: botsPersonMemoryResources["uk"],
   botsCheckIns: botsCheckInsResources["uk"],
+  botsReviewDelegate: botsReviewDelegateResources["uk"],
   activityAnswer: activityAnswerResources["uk"],
   botsAppMemory: botsAppMemoryResources["uk"],
   botsAskLog: botsAskLogResources["uk"],
@@ -179,6 +182,7 @@ const ukBase = {
   botsLearning: botsLearningResources["uk"],
   botsTeach: botsTeachResources["uk"],
   agentBrowserPreview: agentBrowserPreviewResources["uk"],
+  agentDesktopPreview: agentDesktopPreviewResources["uk"],
   browserAgentAccess: browserAgentAccessResources["uk"],
   browserPressGuard: browserPressGuardResources["uk"],
   browserPage: browserPageResources["uk"],
@@ -3278,6 +3282,10 @@ const ukBase = {
   devices: {
     title: "Пристрої",
     waysToConnect: "Способи підключення",
+    addDevice: {
+      title: "Додати пристрій",
+      hint: "Виберіть повний доступ або лише спільні застосунки та надішліть запрошення.",
+    },
     docs: "Документація",
     docsAccessibility: "Відкрити документацію про підключення",
     relay: {
@@ -7936,6 +7944,32 @@ export const uk = mergeResources(
       desktopBackground: desktopBackgroundResources.uk,
       recoveredDatabase: recoveredDatabaseResources.uk,
       ...archivedViewResources.uk,
+      workspace: {
+        linkActions: {
+          openInExternalApp: "Відкрити в зовнішній програмі",
+          openFailed: "Не вдалося відкрити посилання",
+        },
+      },
+      settings: {
+        general: {
+          externalAppLinks: {
+            label: "Посилання на зовнішні програми",
+            empty: "Запитувати перед відкриттям посилань сторонніх програм",
+            allowed: "Завжди дозволено: {{schemes}}",
+            reset: "Скинути",
+            resetSuccess: "Дозволи для посилань на зовнішні програми скинуто",
+            loadFailed: "Не вдалося завантажити дозволені посилання на зовнішні програми",
+            resetFailed: "Не вдалося скинути дозволені посилання на зовнішні програми",
+          },
+        },
+      },
+      externalProtocolPrompt: {
+        title: "Відкрити зовнішнє посилання",
+        message: "Відкрити посилання «{{protocol}}» в іншій програмі?",
+        destinationLabel: "Посилання",
+        alwaysAllow: "Завжди дозволяти посилання {{protocol}}",
+        open: "Відкрити",
+      },
     },
   ),
 );

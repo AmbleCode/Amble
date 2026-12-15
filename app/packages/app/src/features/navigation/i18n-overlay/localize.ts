@@ -2,6 +2,7 @@ import { brandResources } from "@/features/navigation/product-name";
 import type { SupportedLocale } from "@/i18n/locales";
 import { withContextTools } from "@/i18n/resources/context-tools";
 import { withPhoneAudit } from "@/i18n/resources/phone-audit";
+import { withPlanCard } from "@/i18n/resources/plan-card";
 import { sharedContentResources } from "@/i18n/resources/shared-content";
 import { withReaderChrome } from "@/i18n/resources/reader-chrome";
 import { withServiceConnections } from "@/i18n/resources/service-connections";
@@ -17,14 +18,17 @@ export function localizeResources<Resource extends object>(
   resource: Resource,
   locale: SupportedLocale,
 ) {
-  return withStorePublishTools(
-    withStorePublish(
-      withServiceConnections(
-        withContextTools(
-          withPhoneAudit(
-            withWorkspaceChrome(
-              withReaderChrome(
-                { ...brandResources(resource), sharedContent: sharedContentResources[locale] },
+  return withPlanCard(
+    withStorePublishTools(
+      withStorePublish(
+        withServiceConnections(
+          withContextTools(
+            withPhoneAudit(
+              withWorkspaceChrome(
+                withReaderChrome(
+                  { ...brandResources(resource), sharedContent: sharedContentResources[locale] },
+                  locale,
+                ),
                 locale,
               ),
               locale,

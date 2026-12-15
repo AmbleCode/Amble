@@ -91,6 +91,8 @@ export const DotSchema = z.strictObject({
     })
     .optional(),
   identity: z.string().max(2000).optional(),
+  /** One line saying what to hand this Bot; shown wherever the person hands it work. */
+  handoffNote: z.string().trim().min(1).max(120).optional(),
   /** The icon the person picked in bot settings; absent means the automatic one. */
   mascot: z.string().min(1).max(200).optional(),
   composerDraftId: id.optional(),

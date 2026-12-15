@@ -174,8 +174,14 @@ class StartupAssertions {
     await expect(this.page.getByTestId("sidebar-settings")).toBeVisible();
     // The phone sidebar keeps Add project and the computers in its More sheet.
     await this.page.getByTestId("sidebar-more").filter({ visible: true }).click();
-    await expect(this.page.getByTestId("sidebar-add-project")).toBeVisible();
-    await this.page.getByTestId("sidebar-hosts-trigger").filter({ visible: true }).click();
+    await expect(
+      this.page.getByTestId("sidebar-mobile-more-content").getByTestId("sidebar-add-project"),
+    ).toBeVisible();
+    // The host card behind the sheet carries the same id; the computers row is the sheet's own.
+    await this.page
+      .getByTestId("sidebar-mobile-more-content")
+      .getByTestId("sidebar-hosts-trigger")
+      .click();
     const hostRow = this.page.getByTestId(`sidebar-host-row-${input.serverId}`);
     await expect(hostRow).toBeVisible({ timeout: 15_000 });
     await expect(hostRow).toContainText(input.label);
@@ -185,7 +191,24 @@ class StartupAssertions {
 
   async expectsNoSavedHostErrorStatus(): Promise<this> {
     await expect(this.page.getByText("Connection error", { exact: true })).toHaveCount(0);
-    await expect(this.page.getByText("Offline", { exact: true })).toHaveCount(0);
+    // The reconnect target is unreachable on purpose, so the computers button and the
+    // computers list name it Offline once the connection is refused. What must not
+    // appear is an error status anywhere else in the shell.
+    await expect
+      .poll(() =>
+        this.page.evaluate(
+          () =>
+            Array.from(document.querySelectorAll("*")).filter(
+              (node) =>
+                node.children.length === 0 &&
+                node.textContent?.trim() === "Offline" &&
+                !node.closest(
+                  '[data-testid="sidebar-hosts-trigger"], [data-testid^="sidebar-host-row-"]',
+                ),
+            ).length,
+        ),
+      )
+      .toBe(0);
     return this;
   }
 

@@ -110,7 +110,8 @@ test("an unreadable or non-page item says so instead of running anything", async
   const first = await mount();
   await settle();
   expect(first.querySelector('[data-testid="live-page"]')).toBeNull();
-  expect(first.textContent).toContain("could not be opened");
+  expect(first.textContent).toContain("This artifact is no longer available.");
+  expect(first.querySelector('[role="alert"]')).toBeNull();
 
   send.mockResolvedValue({
     kind: "artifact",

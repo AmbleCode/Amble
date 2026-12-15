@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ChildProcess } from "node:child_process";
 import {
   spawnProcess as spawnCli,
@@ -6,6 +7,7 @@ import {
 } from "@getpaseo/plugin/server";
 import {
   createExternalCommandProcessEnv,
+  createPaseoInternalEnv,
   stripAppImageRuntimeEnv,
   stripLinuxDesktopRuntimeEnv,
   type ProcessEnvRecord,
@@ -46,7 +48,7 @@ export function spawnProcess(
   const resolvedBaseEnv = env ?? baseEnv ?? process.env;
   const childEnv =
     options?.envMode === "internal"
-      ? ({ ...resolvedBaseEnv, ...envOverlay } as NodeJS.ProcessEnv)
+      ? createPaseoInternalEnv({ ...resolvedBaseEnv, ...envOverlay })
       : createExternalCommandProcessEnv(
           command,
           resolvedBaseEnv,
@@ -69,7 +71,7 @@ export async function execCommand(
   const resolvedBaseEnv = env ?? baseEnv ?? process.env;
   const childEnv =
     options?.envMode === "internal"
-      ? ({ ...resolvedBaseEnv, ...envOverlay } as NodeJS.ProcessEnv)
+      ? createPaseoInternalEnv({ ...resolvedBaseEnv, ...envOverlay })
       : createExternalCommandProcessEnv(
           command,
           resolvedBaseEnv,

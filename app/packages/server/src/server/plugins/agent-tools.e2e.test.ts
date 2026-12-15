@@ -147,14 +147,23 @@ async function setup(
     async mcp(agentId?: string) {
       const server = recorder.launches.at(-1)!.config.mcpServers?.lyre;
       let url: string;
-      if (agentId) url = `http://127.0.0.1:${daemon.port}/mcp/agents?callerAgentId=${agentId}`;
-      else {
+      let headers: Record<string, string> | undefined;
+      if (agentId) {
+        url = `http://127.0.0.1:${daemon.port}/mcp/agents?callerAgentId=${agentId}`;
+        headers = { Authorization: daemon.mcpAuthorization(agentId) };
+      } else {
         if (server?.type !== "http") throw new Error("Expected HTTP server");
         url = server.url;
+        headers = server.headers;
       }
       const mcp = new Client({ name: "plugin-tools-test", version: "1" });
       mcps.push(mcp);
-      await mcp.connect(new StreamableHTTPClientTransport(new URL(url)));
+      await mcp.connect(
+        new StreamableHTTPClientTransport(
+          new URL(url),
+          headers ? { requestInit: { headers } } : undefined,
+        ),
+      );
       return mcp;
     },
     async close() {

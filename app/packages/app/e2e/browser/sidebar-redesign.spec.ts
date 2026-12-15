@@ -16,7 +16,6 @@ const visible = (page: import("@playwright/test").Page, id: string) =>
 const BAR_ROWS = [
   "quick-access-home",
   "sidebar-search",
-  "quick-access-new-workspace",
   "quick-access-library",
   "sidebar-schedules",
   "sidebar-dots",

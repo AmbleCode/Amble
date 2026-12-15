@@ -205,10 +205,8 @@ export function MobileSidebarDock({
   const SearchIcon = actions.search.icon;
   const search = actions.search;
   const newWorkspace = actions["new-workspace"];
-  const openSearch = useCallback(() => {
-    closeSidebar();
-    search.onPress();
-  }, [closeSidebar, search]);
+  // Search opens over the current screen, so canceling it returns to the open sidebar.
+  const openSearch = search.onPress;
   const openNew = useCallback(() => {
     closeSidebar();
     newWorkspace.onPress();
@@ -377,7 +375,13 @@ export function MobileSidebarNavigation({
     [closeMore, muted, t, theme.colors.foreground],
   );
   return (
-    <View ref={navigationRef} collapsable={false} style={styles.navigation}>
+    <View
+      ref={navigationRef}
+      collapsable={false}
+      style={styles.navigation}
+      role="navigation"
+      accessibilityLabel={t("sidebar.actions.navigation")}
+    >
       <View style={styles.firstRow}>
         {visibleBots ? (
           <PressHighlight
@@ -439,6 +443,7 @@ export function MobileSidebarNavigation({
             }
             if (item.id === "search" || item.id === "new-workspace" || item.id === "dots")
               return null;
+            if (!item.visible) return null;
             if (item.id === "shared-apps" && !sharedApps.available) return null;
             return (
               <MoreDestination

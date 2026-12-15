@@ -22,7 +22,8 @@ test("holding New on a phone starts work in a recent project", async ({ page, wi
 
   await holdNewRow(page);
 
-  const menu = page.getByTestId("recent-projects-menu");
+  // A sheet's test id is on its scrolled content.
+  const menu = page.getByTestId("recent-projects-menu-content");
   await expect(menu).toBeVisible();
   await expect(page).not.toHaveURL(/\/new\b/);
   await menu.locator('[data-testid^="recent-project-"]').first().click();
@@ -43,5 +44,5 @@ test("a plain press on New still opens New with no project chosen", async ({
 
   await expect(page).toHaveURL(/\/new\b/);
   await expect(page).not.toHaveURL(/projectId=/);
-  await expect(page.getByTestId("recent-projects-menu")).toBeHidden();
+  await expect(page.getByTestId("recent-projects-menu-content")).toBeHidden();
 });

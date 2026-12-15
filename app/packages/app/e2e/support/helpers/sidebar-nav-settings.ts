@@ -157,7 +157,8 @@ export async function expectPhoneSidebarRows(page: Page, keys: SidebarNavKey[]):
     );
   }
   await page.locator('[data-testid="sidebar-more"]:visible').click();
-  const sheet = page.getByTestId("sidebar-mobile-more");
+  // A sheet's test id is on its scrolled content.
+  const sheet = page.getByTestId("sidebar-mobile-more-content");
   await expect(sheet).toBeVisible();
   const inSheet = (Object.keys(SHELL_ROW_TEST_IDS) as SidebarNavKey[]).filter(
     (key) => !fixed.includes(key),

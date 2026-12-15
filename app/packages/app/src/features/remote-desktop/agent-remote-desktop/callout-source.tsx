@@ -3,12 +3,18 @@ import { useSidebarCallouts } from "@/contexts/sidebar-callout-context";
 import {
   agentDesktopApprovalCopy,
   agentDesktopCalloutText,
+  agentDesktopControlApprovalCopy,
+  agentDesktopControlNote,
   pendingApprovals,
+  pendingControls,
+  type AgentDesktopControlAction,
   type AgentDesktopSessionRow,
 } from "./model";
 
 export const AGENT_DESKTOP_CALLOUT_ID = "agent-remote-desktop";
 export const AGENT_DESKTOP_APPROVAL_CALLOUT_ID = "agent-remote-desktop-approval";
+export const AGENT_DESKTOP_CONTROL_CALLOUT_ID = "agent-remote-desktop-control";
+export const AGENT_DESKTOP_CONTROL_APPROVAL_CALLOUT_ID = "agent-remote-desktop-control-approval";
 
 /**
  * Sidebar notes for ADR-0158. A non-dismissible note while an agent is viewing this computer, with a Stop action,
@@ -23,9 +29,12 @@ export function AgentRemoteDesktopCalloutSource(props: {
   nowMs: number;
   onDecide(sessionId: string, decision: "approve" | "deny"): void;
   onStop(sessionId: string): void;
+  onDecideControl(sessionId: string, decision: "approve-control" | "deny-control"): void;
+  onControl(sessionId: string, action: AgentDesktopControlAction): void;
 }) {
   const callouts = useSidebarCallouts();
   const { sessions, computerName, nowMs, onDecide, onStop, hostKey } = props;
+  const { onDecideControl, onControl } = props;
   const suffix = hostKey ? `:${hostKey}` : "";
   const text = agentDesktopCalloutText(sessions, computerName);
   const firstActive = sessions.find((row) => row.state === "active");
@@ -79,6 +88,74 @@ export function AgentRemoteDesktopCalloutSource(props: {
       testID: "agent-remote-desktop-approval",
     });
   }, [callouts, pendingId, approvalTitle, approvalBody, approveLabel, denyLabel, onDecide, suffix]);
+
+  const controlNote = agentDesktopControlNote(sessions, computerName);
+  // The rows are polled, so effects depend on the words and ids, never on object identity.
+  const controlKey = controlNote ? JSON.stringify(controlNote) : "";
+  useEffect(() => {
+    if (!controlKey) return;
+    const note = JSON.parse(controlKey) as NonNullable<typeof controlNote>;
+    return callouts.show({
+      id: `${AGENT_DESKTOP_CONTROL_CALLOUT_ID}${suffix}`,
+      title: note.title,
+      description: note.description,
+      priority: 300,
+      dismissible: false,
+      variant: "error",
+      actions: note.actions.map((entry) => ({
+        label: entry.label,
+        onPress: () => onControl(note.sessionId, entry.action),
+        variant: entry.action === "take-over" ? ("primary" as const) : ("secondary" as const),
+        testID: `agent-remote-desktop-${entry.action}`,
+      })),
+      testID: "agent-remote-desktop-control",
+    });
+  }, [callouts, controlKey, onControl, suffix]);
+
+  const controlRequest = pendingControls(sessions)[0];
+  const controlRequestId = controlRequest?.sessionId;
+  const controlCopy = controlRequest
+    ? agentDesktopControlApprovalCopy(controlRequest, computerName)
+    : undefined;
+  const controlTitle = controlCopy?.title;
+  const controlBody = controlCopy?.body;
+  const controlAllow = controlCopy?.approveLabel;
+  const controlDeny = controlCopy?.denyLabel;
+  useEffect(() => {
+    if (!controlRequestId || !controlTitle || !controlBody || !controlAllow || !controlDeny) return;
+    return callouts.show({
+      id: `${AGENT_DESKTOP_CONTROL_APPROVAL_CALLOUT_ID}${suffix}`,
+      title: controlTitle,
+      description: controlBody,
+      priority: 250,
+      dismissible: false,
+      variant: "error",
+      actions: [
+        {
+          label: controlDeny,
+          onPress: () => onDecideControl(controlRequestId, "deny-control"),
+          variant: "primary",
+          testID: "agent-remote-desktop-control-deny",
+        },
+        {
+          label: controlAllow,
+          onPress: () => onDecideControl(controlRequestId, "approve-control"),
+          variant: "secondary",
+          testID: "agent-remote-desktop-control-approve",
+        },
+      ],
+      testID: "agent-remote-desktop-control-approval",
+    });
+  }, [
+    callouts,
+    controlRequestId,
+    controlTitle,
+    controlBody,
+    controlAllow,
+    controlDeny,
+    onDecideControl,
+    suffix,
+  ]);
 
   return null;
 }

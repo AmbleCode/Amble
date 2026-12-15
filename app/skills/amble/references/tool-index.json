@@ -468,9 +468,15 @@
         "remote_desktop_request_session",
         "remote_desktop_status",
         "remote_desktop_screenshot",
-        "remote_desktop_end_session"
+        "remote_desktop_end_session",
+        "remote_desktop_request_control",
+        "remote_desktop_release_control",
+        "remote_desktop_pointer",
+        "remote_desktop_scroll",
+        "remote_desktop_type",
+        "remote_desktop_key"
       ],
-      "availability": "View only, as still images of this computer's screen. Present when the host built the agent viewing service; each session needs the person's approval in the app, an Owner-level conversation and a paid plan, and Bots are refused. No click or type tools exist. Separate from desktop_* (app control) and browser_*."
+      "availability": "Still images of this computer's screen, present when the host built the agent viewing service; each session needs the person's approval in the app and an Owner-level conversation, relayed use needs a paid plan, and Bots are refused. Clicking and typing need the owner switch (off by default), and a second approval per session; a person using the computer takes control back. Separate from desktop_* (app control) and browser_*."
     }
   ]
 }

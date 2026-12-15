@@ -734,6 +734,11 @@ async function handleDownloadError(context: TransferContext, error: unknown): Pr
     showRelayDownloadWarning();
     return;
   }
+  const rawMessage = error instanceof Error ? error.message : "";
+  if (/upload not found|no longer available|file could not be found|http 404/i.test(rawMessage)) {
+    get().failDownload(id, i18n.t("artifactsLibrary.unavailable"));
+    return;
+  }
   const { code, detail } = classifyDownloadFailure(error);
   const recovery: Record<string, string> = {
     DOWNLOAD_SESSION_LIMIT: i18n.t("composer.errors.fileTooLarge", {

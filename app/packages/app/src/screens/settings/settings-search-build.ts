@@ -124,11 +124,6 @@ export function buildSettingsSearchIndex(
     }
   }
 
-  // Metadata generation is part of Tools & prompts; the old Metadata slug stays findable.
-  if (hasAi && !hostDestinations.some((item) => item.id === "metadata")) {
-    hostDestinations.push({ id: "metadata", labelKey: "settings.hostSections.metadata" });
-  }
-
   return {
     targets: layoutSearchTargets(input),
     appSections: input.appDestinations.map((item) => ({ id: item.id, label: t(item.labelKey) })),

@@ -78,6 +78,10 @@ import {
   type AgentPublishToolPort,
 } from "../../../features/store-publishing/agent-publish/index.js";
 import {
+  registerPublishSetupToolsInScope,
+  type PublishSetupToolPort,
+} from "../../../features/store-publishing/publish-setup/index.js";
+import {
   registerNativeBuildStatusTool,
   type NativeBuildStatusToolPort,
 } from "../../../features/native-builds/native-build-tools/index.js";
@@ -400,6 +404,7 @@ export interface PaseoToolHostDependencies {
   /** API keys the agent may use without seeing; every call is approved by the owner. */
   keyBroker?: Pick<ApiKeys, "available" | "call"> | null;
   agentPublish?: AgentPublishToolPort;
+  publishSetup?: PublishSetupToolPort;
   /** Proposal-only skill tools (ADR-0198); the owner reviews every proposal. */
   skillAuthoring?: SkillAuthoringToolPort;
   nativeBuildStatus?: NativeBuildStatusToolPort;
@@ -2139,6 +2144,15 @@ function createToolCatalog(
     options.agentPublish,
     registerTool,
   );
+  registerPublishSetupToolsInScope(
+    {
+      callerAgentId,
+      agentSchemas: Boolean(callerAgentId) || scope === "agent",
+      voiceOnly: options.voiceOnly,
+    },
+    options.publishSetup,
+    registerTool,
+  );
   registerSkillAuthoringToolsInScope(
     {
       callerAgentId,
@@ -3446,9 +3460,7 @@ function createToolCatalog(
           );
       }
       function formatQueuedResponse(receipt: AgentMessageReceipt) {
-        void receipt.dispatched.catch(() => {
-          rejectNotification();
-        });
+        notification?.followDispatch(receipt.dispatched);
         return {
           content: [],
           structuredContent: {

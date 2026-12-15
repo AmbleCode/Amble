@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { navigateToAgent } from "@/utils/navigate-to-agent";
+import { tx } from "../review-delegate";
 import { dismissTagReceipt, useTagReceipts, type TagReceipt } from "./composer-tags";
 import type { TagSource } from "./targets";
 
@@ -22,13 +23,24 @@ const Receipt = memo(function Receipt({
     [serverId, agentId, receipt.id],
   );
   return (
-    <View style={styles.card} testID="tag-receipt" accessibilityLiveRegion="polite">
+    <View
+      style={styles.card}
+      testID={receipt.via === "delegate" ? "handoff-receipt" : "tag-receipt"}
+      accessibilityLiveRegion="polite"
+    >
       <View style={styles.header}>
         <Text style={styles.title} numberOfLines={1}>
-          {t("Sent to {{name}}", { name: receipt.name })}
+          {receipt.via === "delegate"
+            ? tx(t, "handedOffTo", { name: receipt.name })
+            : t("Sent to {{name}}", { name: receipt.name })}
         </Text>
-        <PressHighlight accessibilityRole="link" onPress={open} hitSlop={8} testID="tag-open-chat">
-          <Text style={styles.link}>{t("Open chat")}</Text>
+        <PressHighlight
+          accessibilityRole="link"
+          onPress={open}
+          hitSlop={8}
+          testID={receipt.via === "delegate" ? "handoff-open-chat" : "tag-open-chat"}
+        >
+          <Text style={styles.link}>{tx(t, "openChat")}</Text>
         </PressHighlight>
         <PressHighlight accessibilityRole="button" onPress={dismiss} hitSlop={8}>
           <Text style={styles.muted}>{t("Dismiss")}</Text>
@@ -42,7 +54,7 @@ const Receipt = memo(function Receipt({
   );
 });
 
-/** What was tagged out of this chat, with a way to follow each message. */
+/** What was handed to another Bot or tagged out of this chat, with a way to follow each message. */
 export function TagReceipts({ serverId, agentId }: TagSource) {
   const receipts = useTagReceipts({ serverId, agentId });
   if (!receipts?.length) return null;

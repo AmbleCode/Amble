@@ -44,15 +44,25 @@ worktrees live in the host's folder and are copied like any other workspace), or
 
 ## When entries go away
 
-| Event                                                          | Effect                                                                  |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Compaction, provider, account or model switch, reload, restart | None                                                                    |
-| Rewind                                                         | None: what was made stays listed                                        |
-| Fork to a new chat                                             | The new chat starts its own list                                        |
-| Person deletes an entry                                        | Entry and copy removed; it returns only if made again                   |
-| Chat deleted                                                   | Everything removed at once                                              |
-| Chat archived                                                  | Removed after `daemon.chatArtifactRetentionDays` (default 5, 0 = never) |
-| Chat unarchived before then                                    | Nothing removed                                                         |
+| Event                                                          | Effect                                                                                                                                                                 |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compaction, provider, account or model switch, reload, restart | None                                                                                                                                                                   |
+| Rewind                                                         | None: what was made stays listed                                                                                                                                       |
+| Fork to a new chat                                             | The new chat starts its own list                                                                                                                                       |
+| Person deletes an entry                                        | Entry and copy removed; it returns only if made again                                                                                                                  |
+| Chat tab closed on every device                                | Its readable copy URLs are withdrawn at once; reopening publishes them again. Content-addressed copies stay according to the rules below                               |
+| Chat deleted                                                   | Everything removed at once; a copy shared with another live chat stays until that chat's link also ends                                                                |
+| Chat archived                                                  | Removed after `daemon.chatArtifactRetentionDays` (default 5, 0 = never)                                                                                                |
+| Chat unarchived before then                                    | Nothing removed                                                                                                                                                        |
+| Host restart                                                   | Reconciles on start: missing/internal chats are purged, due archives expired, closed tabs' readable copies withdrawn, and unreferenced readable names and blobs pruned |
+
+`AgentManager.subscribeAgentLifecycle` is the single owner of chat close, archive,
+unarchive and delete events; archived chats get an event-driven expiry timer (no new
+polling), and the hourly sweep remains as a fallback for retention setting changes.
+A deleted, missing or foreign-host chat resolves as empty without disturbing local rows.
+A missing original or copy is listed as `missing` (the `list_chat_artifacts` tool reports
+it as `removed`) instead of failing, and a person-removed entry is reported under
+`removed` by the tool. Deleting an artifact never breaks the chat or a later turn.
 
 The default follows the existing rule for archived chats' attachment copies
 (`server/agent/attachment-retention.ts`). Only the host's records and copies are ever
@@ -69,4 +79,4 @@ loaded conversation.
 
 ## Checks
 
-`service.test.ts`.
+`service.test.ts`, `lifecycle.test.ts`, `deletion.test.ts`, `tool-results.test.ts`.

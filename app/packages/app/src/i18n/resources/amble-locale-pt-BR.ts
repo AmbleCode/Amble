@@ -7,6 +7,7 @@ import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
@@ -22,6 +23,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -47,6 +49,7 @@ export const ptBRLocalePorted = {
   chatHistory: chatHistoryResources["pt-BR"],
   botsPersonMemory: botsPersonMemoryResources["pt-BR"],
   botsCheckIns: botsCheckInsResources["pt-BR"],
+  botsReviewDelegate: botsReviewDelegateResources["pt-BR"],
   activityAnswer: activityAnswerResources["pt-BR"],
   botsAppMemory: botsAppMemoryResources["pt-BR"],
   botsAskLog: botsAskLogResources["pt-BR"],
@@ -69,6 +72,7 @@ export const ptBRLocalePorted = {
   botsLearning: botsLearningResources["pt-BR"],
   botsTeach: botsTeachResources["pt-BR"],
   agentBrowserPreview: agentBrowserPreviewResources["pt-BR"],
+  agentDesktopPreview: agentDesktopPreviewResources["pt-BR"],
   browserAgentAccess: browserAgentAccessResources["pt-BR"],
   browserPressGuard: browserPressGuardResources["pt-BR"],
   browserPage: browserPageResources["pt-BR"],

@@ -22,6 +22,9 @@ export type TunnelDestinationResolution =
       message: string;
     };
 
+// 64:ff9b::/96 and 64:ff9b:1::/48 — NAT64, which carries an IPv4 address in the last 4 bytes
+const NAT64_PREFIX = new Uint8Array([0, 0x64, 0xff, 0x9b, 0, 0, 0, 0, 0, 0, 0, 0]);
+const NAT64_LOCAL_PREFIX = new Uint8Array([0, 0x64, 0xff, 0x9b, 0, 0x01]);
 const BLOCKED_METADATA_HOSTS = new Set(["metadata.google.internal", "metadata.goog"]);
 // fd00:ec2::254/128 — AWS IPv6 IMDSv2
 const AWS_IPV6_METADATA_BYTES = new Uint8Array([
@@ -140,6 +143,8 @@ function isBlockedIpv4Bytes(bytes: Uint8Array): boolean {
   const d = bytes[3]!;
   // 169.254.0.0/16 — link-local & cloud metadata (AWS, GCP, Azure, DigitalOcean, etc.)
   if (a === 169 && b === 254) return true;
+  // 168.63.129.16/32 — Azure's platform and agent address
+  if (a === 168 && b === 63 && c === 129 && d === 16) return true;
   // 100.100.100.200/32 — Alibaba Cloud metadata
   return a === 100 && b === 100 && c === 100 && d === 200;
 }
@@ -150,7 +155,11 @@ function isBlockedIpv6Bytes(bytes: Uint8Array): boolean {
   // fd00:ec2::254/128 — AWS IPv6 IMDSv2
   if (bytesMatchPrefix(bytes, AWS_IPV6_METADATA_BYTES)) return true;
   // ::ffff:0:0/96 — IPv4-mapped IPv6
-  if (bytesMatchPrefix(bytes, IPV4_MAPPED_IPV6_PREFIX)) {
+  if (
+    bytesMatchPrefix(bytes, IPV4_MAPPED_IPV6_PREFIX) ||
+    bytesMatchPrefix(bytes, NAT64_PREFIX) ||
+    bytesMatchPrefix(bytes, NAT64_LOCAL_PREFIX)
+  ) {
     return isBlockedIpv4Bytes(bytes.subarray(12, 16));
   }
   return false;
