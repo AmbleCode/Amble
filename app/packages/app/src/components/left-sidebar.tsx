@@ -506,7 +506,6 @@ function MobileSidebar({
         <MobileSidebarNavigation
           theme={theme}
           closeSidebar={closeSidebar}
-          closeLabel={labels.closeSidebar}
           target={blurTarget}
           handleOpenProject={handleOpenProject}
           handleImportSession={handleImportSession}
@@ -866,7 +865,7 @@ function WorkspacesSectionHeader({ mobile = false }: { mobile?: boolean }) {
           onPress={openLibrary}
           style={styles.libraryView}
         >
-          <Text style={styles.libraryViewText}>
+          <Text style={mobile ? styles.libraryViewTextMobile : styles.libraryViewText}>
             {view === "working" ? workingLabel : t("library.projectsHeading")}
           </Text>
         </Pressable>
@@ -997,6 +996,12 @@ const styles = StyleSheet.create((theme) => ({
   libraryViewText: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+  },
+  // The phone's section label shares the row type size.
+  libraryViewTextMobile: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.base,
     fontWeight: theme.fontWeight.medium,
   },
   // The Archived button closes the footer, at the end of its line.

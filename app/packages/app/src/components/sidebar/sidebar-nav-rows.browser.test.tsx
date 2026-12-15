@@ -436,7 +436,6 @@ test("mobile navigation opens More and launches New from the dock", async () => 
               <MobileSidebarNavigation
                 theme={lightTheme}
                 closeSidebar={closeMobileSidebar}
-                closeLabel="Close sidebar"
                 target={mobileBlurTarget}
                 handleOpenProject={noOp}
                 handleImportSession={noOp}

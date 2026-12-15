@@ -27,6 +27,7 @@ import {
   ChevronRight,
   CircleGauge,
   CircleHelp,
+  FolderPlus,
   House,
   Import,
   MoreHorizontal,
@@ -56,7 +57,6 @@ import { useOpenSidebarUsage } from "@/usage/sidebar-item";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
 import { hexColorWithAlpha } from "@/utils/color";
 import { buildSettingsSectionRoute } from "@/utils/host-routes";
-import { SidebarAddProjectButton } from "./add-project-button";
 import { SidebarDisplayPreferencesMenu } from "./display-preferences/menu";
 import { SidebarHelpMenuItems } from "./sidebar-help-menu";
 import { RecentProjectsHold } from "./phone/recent-projects-hold";
@@ -124,6 +124,7 @@ function resolvePillMaterial(reduced: boolean) {
   return "solid";
 }
 
+/** The floating rails: a lighter, outlined pill so they read against the page. */
 function GlassPill({
   accent = false,
   children,
@@ -138,8 +139,8 @@ function GlassPill({
   target: RefObject<View | null>;
 }) {
   const dark = useColorScheme() === "dark";
-  const solidColor = accent ? theme.colors.accent : theme.colors.surfaceSidebar;
-  const tint = hexColorWithAlpha(solidColor, accent ? 0.96 : 0.78);
+  const solidColor = accent ? theme.colors.accent : theme.colors.surface2;
+  const tint = hexColorWithAlpha(solidColor, accent ? 0.96 : 0.94);
   const material = resolvePillMaterial(reduceTransparency);
   const tintStyle = useMemo(
     () => [
@@ -173,7 +174,7 @@ function GlassPill({
   }
   return (
     <View style={styles.pillShadow}>
-      <View style={styles.pillClip}>
+      <View style={[styles.pillClip, !accent && styles.pillOutline]}>
         {backdrop}
         {material === "glass" ? null : <View pointerEvents="none" style={tintStyle} />}
         <View style={styles.pillContents}>{children}</View>
@@ -185,7 +186,6 @@ function GlassPill({
 interface ChromeProps {
   theme: Theme;
   closeSidebar: () => void;
-  closeLabel: string;
   handleSettings: () => void;
   settingsLabel: string;
   target: RefObject<View | null>;
@@ -198,7 +198,7 @@ export function MobileSidebarDock({
   target,
   theme,
   onOpenMore,
-}: Omit<ChromeProps, "closeLabel"> & { onOpenMore?: () => void }) {
+}: ChromeProps & { onOpenMore?: () => void }) {
   const { t } = useTranslation();
   const actions = useSidebarNavActions();
   const { items } = useSidebarNavItems("header");
@@ -294,7 +294,6 @@ export function MobileSidebarDock({
 
 export function MobileSidebarNavigation({
   closeSidebar,
-  closeLabel,
   target,
   theme,
   handleOpenProject,
@@ -304,7 +303,7 @@ export function MobileSidebarNavigation({
   hostsLabel,
   moreOpen: controlledMoreOpen,
   onMoreOpenChange,
-}: Pick<ChromeProps, "closeSidebar" | "closeLabel" | "target" | "theme"> & {
+}: Pick<ChromeProps, "closeSidebar" | "target" | "theme"> & {
   /** The dock's More button and the More row open the same sheet when the parent holds the state. */
   moreOpen?: boolean;
   onMoreOpenChange?: (open: boolean) => void;
@@ -422,18 +421,25 @@ export function MobileSidebarNavigation({
           <Text style={styles.primaryLabel}>{homeLabel}</Text>
         </PressHighlight>
         <GlassPill theme={theme} target={target} reduceTransparency={reduceTransparency}>
-          <SidebarDisplayPreferencesMenu />
-          <SidebarAddProjectButton />
           <PressHighlight
             accessibilityRole="button"
-            accessibilityLabel={closeLabel}
-            testID="sidebar-close"
-            nativeID="sidebar-close"
-            onPress={closeSidebar}
+            accessibilityLabel={t("sidebar.display.trigger")}
+            testID="sidebar-display-preferences-menu"
+            onPress={openDisplay}
             style={styles.iconButton}
             highlightStyle={styles.pillPressed}
           >
-            <X size={21} color={theme.colors.foregroundMuted} />
+            <Settings2 size={21} color={theme.colors.foreground} />
+          </PressHighlight>
+          <PressHighlight
+            accessibilityRole="button"
+            accessibilityLabel={t("sidebar.actions.addProject")}
+            testID="sidebar-add-project"
+            onPress={handleOpenProject}
+            style={styles.iconButton}
+            highlightStyle={styles.pillPressed}
+          >
+            <FolderPlus size={21} color={theme.colors.foreground} />
           </PressHighlight>
         </GlassPill>
       </View>
@@ -620,7 +626,7 @@ function moreTriggerStyle({ pressed }: { pressed: boolean }) {
 const styles = StyleSheet.create((theme) => ({
   sheet: { borderTopLeftRadius: 30, borderTopRightRadius: 30, overflow: "hidden" },
   navigation: { paddingTop: 8, paddingBottom: 18 },
-  firstRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  firstRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   grow: { flex: 1 },
   primaryRow: {
     flexGrow: 1,
@@ -636,7 +642,7 @@ const styles = StyleSheet.create((theme) => ({
   primaryLabel: {
     flex: 1,
     color: theme.colors.foreground,
-    fontSize: theme.fontSize.lg,
+    fontSize: theme.fontSize.base,
     fontWeight: "500",
   },
   rowPressed: { backgroundColor: theme.colors.surfaceSidebarHover },
@@ -656,6 +662,7 @@ const styles = StyleSheet.create((theme) => ({
     boxShadow: "0px 5px 18px rgba(20, 35, 50, 0.2)",
   },
   pillClip: { borderRadius: 32, overflow: "hidden" },
+  pillOutline: { borderWidth: 1, borderColor: theme.colors.border },
   pillContents: {
     flexDirection: "row",
     borderTopWidth: 1,
