@@ -329,16 +329,24 @@ export async function expectMobileAgentSidebarHidden(page: Page): Promise<void> 
 export async function revealSidebarAction(page: Page, testID: string): Promise<Locator> {
   const action = page.getByTestId(testID).filter({ visible: true }).first();
   const more = page.getByTestId("sidebar-more").filter({ visible: true }).first();
-  await expect(action.or(more).first()).toBeVisible();
-  if (await action.isVisible()) return action;
   const phone = await page.getByTestId("sidebar-close").isVisible();
-  await more.click();
-  // The Projects header can draw the same action behind the open sheet once the list loads.
   const revealed = phone
     ? page.getByTestId("sidebar-mobile-more-content").getByTestId(testID)
     : action;
-  await expect(revealed).toBeVisible();
-  return revealed;
+  // The sidebar re-renders while projects load: the action can appear in place, or the More
+  // trigger can be replaced, between a check and a click. Decide from current state each pass.
+  let result = revealed;
+  await expect(async () => {
+    if (await revealed.isVisible()) return;
+    await expect(action.or(more).first()).toBeVisible({ timeout: 2_000 });
+    if (await action.isVisible()) {
+      result = action;
+      return;
+    }
+    await more.click({ timeout: 2_000 });
+    await expect(revealed).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  return result;
 }
 
 /** Opens navigation without moving focus to the header, including over a fullscreen editor. */
