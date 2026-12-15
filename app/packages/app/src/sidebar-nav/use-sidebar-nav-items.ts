@@ -4,6 +4,7 @@ import { isNative } from "@/constants/platform";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useAppSettings } from "@/hooks/use-settings";
 import type { AppSettings } from "@/hooks/use-settings/storage";
+import { pluginsOfferedInLayout } from "@/plugins/phone-layout";
 import { useInstalledPlugins } from "@/plugins/registry";
 import { groupPluginSidebarItems } from "@/plugins/sidebar-groups";
 import {
@@ -38,12 +39,10 @@ export function useSidebarNavItems<Section extends SidebarSection>(
   const { settings, updateSettings } = useAppSettings();
   const field = PREFERENCE_FIELDS[section];
   const preferences = settings[field];
-  const pluginGroups = useMemo(() => {
-    const groups = groupPluginSidebarItems(plugins, section);
-    return isNative || compact
-      ? groups.filter((group) => group.pluginId !== "amble-design")
-      : groups;
-  }, [compact, plugins, section]);
+  const pluginGroups = useMemo(
+    () => groupPluginSidebarItems(pluginsOfferedInLayout(plugins, isNative || compact), section),
+    [compact, plugins, section],
+  );
 
   const items = useMemo(
     () => resolveSidebarNavItems({ section, pluginGroups, preferences }),
