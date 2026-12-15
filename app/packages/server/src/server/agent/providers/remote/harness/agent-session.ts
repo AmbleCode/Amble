@@ -404,6 +404,7 @@ export class HarnessAgentSession implements AgentSession {
   private toolPermissionDescription(name: string): string {
     if (this.options.additionalWriteTools?.includes(name))
       return this.options.writeToolDescription ?? "The agent wants to run a tool on this computer.";
+    if (name === "sandbox_exec") return "The agent wants to run a command in its sandbox container.";
     return HARNESS_WRITE_TOOLS.has(name) && name.includes("terminal")
       ? "The agent wants to control a terminal in this workspace."
       : "The agent wants to change a file in your workspace.";

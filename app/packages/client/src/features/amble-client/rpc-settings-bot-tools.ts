@@ -8,6 +8,7 @@ import type {
 } from "@getpaseo/protocol/skill-proposals";
 import { createConnectedBuildClient } from "../../connected-build.js";
 import type { DangerousCommandMode } from "@getpaseo/protocol/dangerous-commands";
+import type { SandboxToolsSettings } from "@getpaseo/protocol/sandbox-tools";
 import { createNativeArtifactExportClient } from "../../native-artifact-export.js";
 import { createNativeBuildReadinessClient } from "../../native-build-readiness.js";
 import {
@@ -869,6 +870,18 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     set: (mode: DangerousCommandMode) =>
       this.sendNamespacedCorrelatedSessionRequest<"dangerous.commands.set_policy.response">({
         message: { type: "dangerous.commands.set_policy.request", mode },
+      }),
+  };
+
+  /** The owner's sandboxed agent tools: read the saved settings and engine, or change them. */
+  readonly sandboxTools = {
+    get: () =>
+      this.sendNamespacedCorrelatedSessionRequest<"sandbox.tools.get.response">({
+        message: { type: "sandbox.tools.get.request" },
+      }),
+    set: (settings: SandboxToolsSettings) =>
+      this.sendNamespacedCorrelatedSessionRequest<"sandbox.tools.set.response">({
+        message: { type: "sandbox.tools.set.request", settings },
       }),
   };
 
