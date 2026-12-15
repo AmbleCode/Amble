@@ -7047,7 +7047,7 @@ export class AgentManager {
       throw new Error("Timeline item belongs to a rewound turn");
     }
     this.reportUnpublished(agentId, result);
-    this.rememberTurnRow(agentId, result.row);
+    if (agent) this.rememberTurnRow(agentId, result.row);
     if (agent) {
       await this.persistSnapshot(agent);
     } else if (stored) {
