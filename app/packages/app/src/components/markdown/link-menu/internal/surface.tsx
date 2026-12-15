@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, type ReactElement } from "react";
 import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";

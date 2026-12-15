@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import * as Linking from "expo-linking";
 import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
 import { classifyLink } from "@getpaseo/protocol/link-classification";

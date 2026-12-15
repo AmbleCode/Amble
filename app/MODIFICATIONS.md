@@ -128,6 +128,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/file-editing.spec.ts`
 - `packages/app/e2e/browser/file-explorer-collapse.spec.ts`
 - `packages/app/e2e/browser/file-explorer-context-actions.spec.ts`
+- `packages/app/e2e/browser/file-link-context-menu.spec.ts`
 - `packages/app/e2e/browser/fork-workspace-setup-gate.spec.ts`
 - `packages/app/e2e/browser/host-appearance.spec.ts`
 - `packages/app/e2e/browser/host-confirmation.spec.ts`
@@ -462,9 +463,13 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/markdown/images.test.tsx`
 - `packages/app/src/components/markdown/images.ts`
 - `packages/app/src/components/markdown/legacy-renderer.test.ts`
+- `packages/app/src/components/markdown/link-menu/index.tsx`
+- `packages/app/src/components/markdown/link-menu/internal/surface.tsx`
+- `packages/app/src/components/markdown/link-menu/internal/types.ts`
 - `packages/app/src/components/markdown/link-text.tsx`
 - `packages/app/src/components/markdown/renderer.test.ts`
 - `packages/app/src/components/markdown/renderer.tsx`
+- `packages/app/src/components/markdown/renderers.web.browser.test.tsx`
 - `packages/app/src/components/markdown/renderers.web.tsx`
 - `packages/app/src/components/markdown/source.ts`
 - `packages/app/src/components/material-file-icons.ts`
@@ -625,6 +630,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/contexts/session-notifications.test.ts`
 - `packages/app/src/contexts/session-notifications.ts`
 - `packages/app/src/contexts/toast-api-context.tsx`
+- `packages/app/src/contexts/toast-context.tsx`
 - `packages/app/src/contexts/voice-context.tsx`
 - `packages/app/src/create-agent-preferences/preferences.ts`
 - `packages/app/src/create-agent-preferences/service.ts`
@@ -634,6 +640,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/data/providers-snapshot.test.ts`
 - `packages/app/src/data/push-router.ts`
 - `packages/app/src/data/query.ts`
+- `packages/app/src/desktop/agent-navigation.tsx`
 - `packages/app/src/desktop/attachments/desktop-attachment-bridge.ts`
 - `packages/app/src/desktop/attachments/desktop-attachment-store.ts`
 - `packages/app/src/desktop/attachments/desktop-file-commands.ts`
@@ -758,6 +765,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/git/forges/gitlab.view.tsx`
 - `packages/app/src/git/forges/index.test.ts`
 - `packages/app/src/git/policy.ts`
+- `packages/app/src/git/pull-request-panel/checks-section.tsx`
 - `packages/app/src/git/pull-request-panel/data.ts`
 - `packages/app/src/git/pull-request-panel/index.ts`
 - `packages/app/src/git/pull-request-panel/pane.tsx`
@@ -1178,6 +1186,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/utils/notification-routing.test.ts`
 - `packages/app/src/utils/notification-routing.ts`
 - `packages/app/src/utils/open-external-url.test.ts`
+- `packages/app/src/utils/open-external-url.ts`
 - `packages/app/src/utils/os-notifications.test.ts`
 - `packages/app/src/utils/os-notifications.ts`
 - `packages/app/src/utils/path.test.ts`
@@ -1426,6 +1435,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/desktop/scripts/linux-sandbox/after-install.tpl`
 - `packages/desktop/scripts/linux-sandbox/index.js`
 - `packages/desktop/scripts/linux-sandbox/launcher.sh`
+- `packages/desktop/src/agent-navigation.test.ts`
+- `packages/desktop/src/agent-navigation.ts`
 - `packages/desktop/src/daemon/cli/external.test.ts`
 - `packages/desktop/src/daemon/cli/external.ts`
 - `packages/desktop/src/daemon/cli/passthrough.test.ts`
@@ -1471,6 +1482,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/desktop/src/features/notifications.ts`
 - `packages/desktop/src/features/opener.test.ts`
 - `packages/desktop/src/features/opener.ts`
+- `packages/desktop/src/features/session-permissions.test.ts`
 - `packages/desktop/src/features/session-permissions.ts`
 - `packages/desktop/src/features/stamped-icon.ts`
 - `packages/desktop/src/integrations/cli-install/install.ts`

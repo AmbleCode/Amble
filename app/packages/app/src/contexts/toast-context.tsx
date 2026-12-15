@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ReactNode } from "react";
 import { ToastViewport, useToastHost } from "@/components/toast-host";
 import { ToastApiProvider } from "./toast-api-context";

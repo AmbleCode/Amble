@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { parseInternalLink, type PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
 
 export function parseInternalLinkFromArgv(argv: string[]): PaseoInternalLinkTarget | null {
