@@ -389,7 +389,6 @@ f8ef45524d0de67af2682763ac990bf50a87ebc465908e0604682064a0f0c541  app/packages/a
 c2f170e38ffd63bf08de6a834963deba6500f0b14bf8605ad96de6cab0efe854  app/packages/app/e2e/support/helpers/tool-call-gate.ts
 bd05c8bae929399add9e76899b1bfcd7ddc1816da9ce44890892c8cea0acf056  app/packages/app/e2e/support/helpers/versioned-host-daemon.ts
 477a51ee000a4b5fc1fb60c1af72c0e594ea72c3a316e72d575cfa9bd7b45f78  app/packages/app/e2e/support/helpers/voice-settings.ts
-65c952b2d50b19ebfecc63cff43f0773d391ea0fde36e295eefd44bcb15eee86  app/packages/app/e2e/support/helpers/workspace-archive-undo.ts
 fe06be1f22222cbb66351078e347f296b8499d6b96b8212319585cdc30e17b43  app/packages/app/e2e/support/helpers/workspace-layout.ts
 2699c2f5428a543608db5f666303b9bcf35cecd7997c889591185edba3361397  app/packages/app/e2e/support/helpers/workspace-lifecycle.ts
 267f5ca7ea3b936cec313b8cd7c72b537512b9ddfd0a763fb6534cc217dd1b5a  app/packages/app/e2e/support/helpers/workspace-recovery.ts
