@@ -23,7 +23,7 @@ const Suggestion = memo(function Suggestion({
       style={styles.row}
       testID={`bot-mention-option-${bot.id}`}
     >
-      <DotMascot identity={bot.id} small />
+      <DotMascot identity={bot.id} small still />
       <Text style={styles.name} numberOfLines={1}>
         {bot.name.trim()}
       </Text>
