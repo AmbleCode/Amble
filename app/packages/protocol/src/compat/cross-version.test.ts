@@ -143,6 +143,10 @@ describe("current -> previous release", () => {
       "COMPAT(artifactPageData): app features/agent-session/artifacts/ports.ts pageData requires the feature",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(agentBrowserControl): live-browser/host.ts adds `agentControl` to a preview result only
+    // for a client that advertised the capability.
+    "bot.live-browser.response":
+      "COMPAT(agentBrowserControl): live-browser/host.ts adds agentControl only for a capable client",
     // COMPAT(artifactPageData): the data result kinds answer only the data.* ops, which a 0.2.3
     // client never sends.
     "artifacts.response":

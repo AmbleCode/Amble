@@ -5,6 +5,7 @@ import { useAppVisible } from "@/hooks/use-app-visible";
 import { useHostFeature } from "@/runtime/host-features";
 import { getHostRuntimeStore, useHostRuntimeConnectionStatus } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
+import { useAgentTabControlStore } from "./control-store";
 
 export const DRIVING_POLL_MS = 1_500;
 export const WATCHING_POLL_MS = 3_000;
@@ -12,7 +13,22 @@ export const FAILED_POLL_MS = 10_000;
 
 export type AgentBrowserView = Pick<BotLiveBrowserResult, "frame" | "paused"> & {
   browserId: string;
+  /** Who controls the tab. Absent when the host predates Take control or nobody has taken it. */
+  control?: NonNullable<BotLiveBrowserResult["agentControl"]>;
 };
+
+export type AgentBrowserControlAction = "agent_take" | "agent_hand_back";
+
+/** A person takes the tab from the agent, or hands it back. The host re-checks Owner authority. */
+export async function sendAgentBrowserControl(
+  serverId: string,
+  agentId: string,
+  action: AgentBrowserControlAction,
+): Promise<AgentBrowserView["control"]> {
+  const client = getHostRuntimeStore().getClient(serverId);
+  const result = await client?.botLiveBrowser({ action, botId: agentId });
+  return result?.agentControl;
+}
 
 export function useAgentRunning(serverId: string, agentId: string): boolean {
   return useSessionStore((state) => {
@@ -55,7 +71,12 @@ export function useAgentBrowserView(
         const result = await client?.botLiveBrowser({ action: "preview", botId: agentId });
         if (result) {
           view = result.preview
-            ? { browserId: result.preview.browserId, frame: result.frame, paused: result.paused }
+            ? {
+                browserId: result.preview.browserId,
+                frame: result.frame,
+                paused: result.paused,
+                ...(result.agentControl ? { control: result.agentControl } : {}),
+              }
             : null;
           wait = view ? DRIVING_POLL_MS : WATCHING_POLL_MS;
         }
@@ -74,5 +95,15 @@ export function useAgentBrowserView(
     };
   }, [agentId, enabled, key, serverId]);
 
-  return enabled && answer?.key === key ? answer.view : null;
+  const shown = enabled && answer?.key === key ? answer.view : null;
+  const shownBrowserId = shown?.browserId;
+  const shownControl = shown?.control;
+  // Tell the tab itself who controls it (read by the tab's control bar).
+  useEffect(() => {
+    if (!shownBrowserId || !shownControl) return;
+    const store = useAgentTabControlStore.getState();
+    store.set(shownBrowserId, { serverId, agentId, control: shownControl });
+    return () => useAgentTabControlStore.getState().clear(shownBrowserId, agentId);
+  }, [agentId, serverId, shownBrowserId, shownControl]);
+  return shown;
 }

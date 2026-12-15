@@ -123,6 +123,8 @@ export interface LiveBrowserAccess {
   ownerAllowed(): boolean;
   /** True when this connection's client advertises `botLiveBrowserGeneration` (ADR-0167). */
   supportsGeneration?(): boolean;
+  /** True when this connection's client advertises `agentBrowserControl`. */
+  supportsAgentControl?(): boolean;
   /** True when this connection's client advertises `botTeachRecorder` (ADR-0182). */
   supportsRecorder?(): boolean;
   /** True when this connection's client advertises `botTeachDrafts` (ADR-0162). */

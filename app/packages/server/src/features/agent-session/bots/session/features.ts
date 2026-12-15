@@ -40,6 +40,8 @@ export function botsSessionFeatureFlags(session: {
     // COMPAT(agentBrowserPreview): owner sessions only. Stated whether or not a desktop browser is
     // connected yet; without one the preview is simply empty (ADR-0362).
     agentBrowserPreview: session.allowsBotCapability("liveBrowser"),
+    // COMPAT(agentBrowserControl): Take control / Hand back on a browser tab an agent is using.
+    agentBrowserControl: agentBrowserControlFlag(session),
     // COMPAT(botLiveBrowserGeneration): host built the live view and this client understands the generation.
     botLiveBrowserGeneration:
       session.allowsBotCapability("liveBrowserChannel") &&
@@ -124,4 +126,12 @@ export function botsSessionFeatureFlags(session: {
 
 function createsBotChats(session: Parameters<typeof botsSessionFeatureFlags>[0]): boolean {
   return session.allowsBotCapability("creation") && session.allowsBotPages();
+}
+
+/** The host offers Take control only to an Owner session whose client understands `agentControl`. */
+function agentBrowserControlFlag(session: Parameters<typeof botsSessionFeatureFlags>[0]): boolean {
+  return (
+    session.allowsBotCapability("liveBrowser") &&
+    session.supports?.(CLIENT_CAPS.agentBrowserControl) === true
+  );
 }

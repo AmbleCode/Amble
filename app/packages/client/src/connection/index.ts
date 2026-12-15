@@ -148,6 +148,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.botPetLibrary]: true,
   [CLIENT_CAPS.botPetsChanged]: true,
   [CLIENT_CAPS.botLiveBrowserGeneration]: true,
+  [CLIENT_CAPS.agentBrowserControl]: true,
   [CLIENT_CAPS.botTeachRecorder]: true,
   [CLIENT_CAPS.botTeachDrafts]: true,
   [CLIENT_CAPS.scheduleAt]: true,

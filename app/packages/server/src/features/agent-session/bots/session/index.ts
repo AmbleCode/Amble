@@ -301,6 +301,7 @@ export function createBotsSessionHandler(ports: {
       | "botPetLibrary"
       | "botPetsChanged"
       | "botLiveBrowserGeneration"
+      | "agentBrowserControl"
       | "botTeachRecorder"
       | "botTeachDrafts"
       | "botSpaceGrantHold",
@@ -364,6 +365,7 @@ export function createBotsSessionHandler(ports: {
             principalId: ports.callerId(),
             ownerAllowed: () => access().current(),
             supportsGeneration: () => ports.supports?.("botLiveBrowserGeneration") === true,
+            supportsAgentControl: () => ports.supports?.("agentBrowserControl") === true,
             supportsRecorder: () => ports.supports?.("botTeachRecorder") === true,
             supportsDrafts: () => ports.supports?.("botTeachDrafts") === true,
           },

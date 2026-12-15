@@ -55,6 +55,11 @@ export const BotLiveBrowserRequestSchema = z.discriminatedUnion("action", [
   // frame of it. `botId` carries the agent id. Added 2026-11-28; sent only to hosts that advertise
   // features.agentBrowserPreview. Remove the gate no earlier than 2027-11-28.
   z.strictObject({ action: z.literal("preview"), ...Bot }),
+  // COMPAT(agentBrowserControl): a person takes a browser tab from the agent driving it, and hands
+  // it back. `botId` carries the agent id. Sent only to hosts that advertise
+  // features.agentBrowserControl. Model: OpenBot take-over / hand-back (MIT).
+  z.strictObject({ action: z.literal("agent_take"), ...Bot }),
+  z.strictObject({ action: z.literal("agent_hand_back"), ...Bot }),
   z.strictObject({ action: z.literal("take"), ...Bot }),
   // COMPAT(botLiveBrowserHelpCancel): an Owner ends a waiting help request without taking
   // control, so the Bot stops waiting now. Older hosts reject the unknown action.
@@ -222,6 +227,14 @@ export const BotLiveBrowserResultSchema = z.strictObject({
   preview: z
     .strictObject({ browserId: Id, workspaceId: z.string().min(1).max(1024) })
     .nullable()
+    .optional(),
+  // COMPAT(agentBrowserControl): who controls the previewed tab. Present only for hosts that
+  // advertise the capability; `resumeSnapshotRequired` holds until the agent takes a fresh snapshot.
+  agentControl: z
+    .strictObject({
+      holder: z.enum(["agent", "human"]),
+      resumeSnapshotRequired: z.boolean(),
+    })
     .optional(),
 });
 export type BotLiveBrowserResult = z.infer<typeof BotLiveBrowserResultSchema>;

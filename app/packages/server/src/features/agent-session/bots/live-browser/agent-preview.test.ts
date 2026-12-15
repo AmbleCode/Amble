@@ -1,8 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { BotLiveBrowserResultSchema } from "@getpaseo/protocol/bot-live-browser";
+import { AgentBrowserActivity } from "../../agent-browser-preview/index.js";
 import { BotsLiveBrowserHost, LiveBrowserControl, type LiveBrowserAccess } from "./index.js";
 
-const owner: LiveBrowserAccess = { principalId: "dev-1", ownerAllowed: () => true };
+const owner: LiveBrowserAccess = {
+  principalId: "dev-1",
+  ownerAllowed: () => true,
+  supportsAgentControl: () => true,
+};
 const viewer: LiveBrowserAccess = { principalId: "dev-2", ownerAllowed: () => false };
 const PREVIEW = { browserId: "tab-1", workspaceId: "ws-1" };
 const FRAME = {
@@ -29,7 +34,7 @@ function setup() {
     } as never,
     frames: {} as never,
     grantActive: async () => false,
-    activity: { view },
+    activity: { view, control: () => undefined, take: vi.fn(), handBack: vi.fn() },
   });
   const request = (access: LiveBrowserAccess) =>
     host.request(access, { action: "preview", botId: "agent-a" }, "session-1");
@@ -59,5 +64,55 @@ describe("agent browser preview request", () => {
     expect(result.preview).toBeNull();
     expect(result.frame).toBeNull();
     expect(view).not.toHaveBeenCalled();
+  });
+});
+
+describe("agent browser take control request", () => {
+  function withActivity() {
+    const execute = vi.fn(async () => ({
+      requestId: "r",
+      ok: true,
+      result: { command: "click", browserId: "tab-1" },
+    }));
+    const activity = new AgentBrowserActivity({
+      broker: { execute } as never,
+      turnId: () => "turn-1",
+    });
+    const { control } = setup();
+    const host = new BotsLiveBrowserHost({
+      control,
+      session: {
+        interactive: false,
+        state: (_access: unknown, input: { botId: string }) => control.get(input.botId),
+        paused: () => null,
+      } as never,
+      frames: {} as never,
+      grantActive: async () => false,
+      activity,
+    });
+    const send = (action: string, access: LiveBrowserAccess = owner) =>
+      host.request(access, { action, botId: "agent-a" }, "session-1");
+    return { activity, send };
+  }
+
+  it("lets an Owner take a tab the agent is using, then hand it back", async () => {
+    const { activity, send } = withActivity();
+    await activity.view("agent-a").catch(() => undefined);
+    await (activity as never as { observe(i: unknown): Promise<unknown> }).observe({
+      agentId: "agent-a",
+      workspaceId: "ws-1",
+      command: { command: "click", args: { browserId: "tab-1" } },
+    });
+    const taken = await send("agent_take");
+    expect(taken.agentControl).toEqual({ holder: "human", resumeSnapshotRequired: true });
+    expect(BotLiveBrowserResultSchema.safeParse(taken).success).toBe(true);
+    const back = await send("agent_hand_back");
+    expect(back.agentControl).toEqual({ holder: "agent", resumeSnapshotRequired: true });
+  });
+
+  it("refuses a non-Owner, and a take with no tab", async () => {
+    const { send } = withActivity();
+    await expect(send("agent_take", viewer)).rejects.toMatchObject({ code: "BOT_LIVE_DENIED" });
+    await expect(send("agent_take")).rejects.toMatchObject({ code: "BOT_LIVE_INVALID" });
   });
 });

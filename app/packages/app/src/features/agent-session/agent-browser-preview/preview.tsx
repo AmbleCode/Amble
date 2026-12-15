@@ -11,10 +11,13 @@ import { useBrowserStore } from "@/desktop/browser/store";
 import { usePaneContext } from "@/panels/pane-context";
 import type { Theme } from "@/styles/theme";
 import {
+  sendAgentBrowserControl,
   useAgentBrowserView,
   useAgentRunning,
+  type AgentBrowserControlAction,
   type AgentBrowserView,
 } from "./use-agent-browser-view";
+import { getHostRuntimeStore } from "@/runtime/host-runtime";
 
 const ThemedX = withUnistyles(X);
 const mutedIcon = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
@@ -41,11 +44,49 @@ function ConnectedPreview({ serverId, agentId }: AgentBrowserPreviewProps) {
     if (!running) setHidden(false);
   }, [running]);
   if (!view || hidden) return null;
-  return <PreviewCard view={view} onHide={hide} />;
+  return <PreviewCard view={view} onHide={hide} serverId={serverId} agentId={agentId} />;
 }
 
-function PreviewCard({ view, onHide }: { view: AgentBrowserView; onHide(): void }) {
+/** Who controls the tab and the three presses. The host's answer to a press shows now; the next poll replaces it. */
+function useTabControl(view: AgentBrowserView, serverId: string, agentId: string) {
+  const [override, setOverride] = useState<AgentBrowserView["control"] | null>(null);
+  const polled = view.control;
+  useEffect(() => setOverride(null), [polled?.holder]);
+  const control = override ?? polled;
+  const youHold = control?.holder === "human";
+  const [busy, setBusy] = useState(false);
+  const send = useCallback(
+    async (action: AgentBrowserControlAction) => {
+      setBusy(true);
+      try {
+        const next = await sendAgentBrowserControl(serverId, agentId, action);
+        if (next) setOverride(next);
+      } catch {
+        // The next poll shows the real holder.
+      } finally {
+        setBusy(false);
+      }
+    },
+    [agentId, serverId],
+  );
+  const take = useCallback(() => void send("agent_take"), [send]);
+  const handBack = useCallback(() => void send("agent_hand_back"), [send]);
+  const stop = useCallback(() => {
+    void getHostRuntimeStore().getClient(serverId)?.cancelAgent(agentId);
+  }, [agentId, serverId]);
+  return { control, youHold, busy, take, handBack, stop };
+}
+
+interface PreviewCardProps {
+  view: AgentBrowserView;
+  onHide(): void;
+  serverId: string;
+  agentId: string;
+}
+
+function PreviewCard({ view, onHide, serverId, agentId }: PreviewCardProps) {
   const { t } = useTranslation();
+  const { control, youHold, busy, take, handBack, stop } = useTabControl(view, serverId, agentId);
   const compact = useIsCompactFormFactor();
   const { openTab } = usePaneContext();
   const { browserId, frame, paused } = view;
@@ -75,6 +116,31 @@ function PreviewCard({ view, onHide }: { view: AgentBrowserView; onHide(): void 
     </PressHighlight>
   ) : null;
 
+  const actions = (
+    <View style={compact ? styles.actionsCompact : styles.actions}>
+      {control ? (
+        <Button
+          variant={youHold ? "default" : "outline"}
+          size="sm"
+          disabled={busy}
+          onPress={youHold ? handBack : take}
+        >
+          {t(youHold ? "agentBrowserPreview.handBack" : "agentBrowserPreview.takeControl")}
+        </Button>
+      ) : null}
+      {control ? (
+        <Button variant="outline" size="sm" onPress={stop}>
+          {t("agentBrowserPreview.stop")}
+        </Button>
+      ) : null}
+      {hasTab ? (
+        <Button variant="outline" size="sm" onPress={open}>
+          {t("agentBrowserPreview.open")}
+        </Button>
+      ) : null}
+    </View>
+  );
+
   return (
     <View style={styles.rail}>
       <View style={styles.card} testID="agent-browser-preview">
@@ -83,8 +149,11 @@ function PreviewCard({ view, onHide }: { view: AgentBrowserView; onHide(): void 
           {large ? null : picture}
           <View style={styles.words}>
             <Text style={styles.title} numberOfLines={2}>
-              {t("agentBrowserPreview.title")}
+              {t(youHold ? "agentBrowserPreview.youControl" : "agentBrowserPreview.title")}
             </Text>
+            {youHold ? (
+              <Text style={styles.note}>{t("agentBrowserPreview.youControlNote")}</Text>
+            ) : null}
             {source ? null : (
               <Text style={styles.note} accessibilityLiveRegion="polite">
                 {t(
@@ -95,15 +164,12 @@ function PreviewCard({ view, onHide }: { view: AgentBrowserView; onHide(): void 
               </Text>
             )}
           </View>
-          {hasTab ? (
-            <Button variant="outline" size="sm" onPress={open}>
-              {t("agentBrowserPreview.open")}
-            </Button>
-          ) : null}
+          {compact ? null : actions}
           <ToolbarButton label={t("agentBrowserPreview.hide")} onPress={onHide} compact={compact}>
             <ThemedX size={16} uniProps={mutedIcon} />
           </ToolbarButton>
         </View>
+        {compact ? actions : null}
       </View>
     </View>
   );
@@ -126,6 +192,8 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.lg,
     backgroundColor: theme.colors.surface1,
   },
+  actions: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  actionsCompact: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   row: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   thumbnail: {
     width: 128,

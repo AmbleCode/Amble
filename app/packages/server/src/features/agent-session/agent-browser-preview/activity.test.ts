@@ -159,3 +159,60 @@ describe("agent browser activity", () => {
     expect(await activity.view("agent-a")).toEqual({ preview: null, frame: null, paused: null });
   });
 });
+
+describe("agent browser take control", () => {
+  it("refuses a held tab's actions at once, never queues them, and leaves other tabs alone", async () => {
+    const { activity, drive, execute } = setup();
+    await drive("click");
+    activity.take("agent-a", "owner-1");
+    execute.mockClear();
+    const refused = await drive("click");
+    expect(refused.ok).toBe(false);
+    expect((await drive("snapshot")).ok).toBe(false);
+    expect((await drive("click", "agent-a", OTHER)).ok).toBe(true);
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(activity.control("agent-a")).toEqual({ holder: "human", resumeSnapshotRequired: true });
+  });
+
+  it("keeps showing the held tab after the idle window", async () => {
+    const { activity, drive, advance } = setup();
+    await drive("click");
+    activity.take("agent-a", "owner-1");
+    advance(AGENT_BROWSER_IDLE_MS * 4);
+    expect(activity.current("agent-a")).toEqual({ browserId: BROWSER, workspaceId: "ws-1" });
+  });
+
+  it("needs a fresh snapshot after hand-back and never resumes by itself", async () => {
+    const { activity, drive } = setup();
+    await drive("click");
+    activity.take("agent-a", "owner-1");
+    activity.handBack("agent-a");
+    expect((await drive("click")).ok).toBe(false);
+    expect((await drive("snapshot")).ok).toBe(true);
+    expect((await drive("click")).ok).toBe(true);
+    expect(activity.control("agent-a")).toEqual({ holder: "agent", resumeSnapshotRequired: false });
+  });
+
+  it("drops an action that was already running when a person took the tab", async () => {
+    const { activity, drive, execute } = setup();
+    await drive("click");
+    execute.mockImplementationOnce(async () => {
+      activity.take("agent-a", "owner-1");
+      return ok({ command: "click", browserId: BROWSER });
+    });
+    expect((await drive("snapshot")).ok).toBe(false);
+  });
+
+  it("refuses to take with no tab, or to hand back what nobody holds", () => {
+    const { activity } = setup();
+    expect(() => activity.take("agent-a", "owner-1")).toThrow();
+    expect(() => activity.handBack("agent-a")).toThrow();
+  });
+
+  it("lets a person's own view and input through while held", async () => {
+    const { activity, drive } = setup();
+    await drive("click");
+    activity.take("agent-a", "owner-1");
+    expect((await drive("live_input")).ok).toBe(true);
+  });
+});

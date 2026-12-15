@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo } from "react";
-import { Image, Text } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
+import { AgentTabControlBar } from "@/features/agent-session/agent-browser-preview";
 import { Globe } from "lucide-react-native";
 import invariant from "tiny-invariant";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
@@ -573,11 +574,23 @@ function BrowserPanel() {
   invariant(target.kind === "browser", "BrowserPanel requires browser target");
   // A plain browser tab is the Script surface alone. An app preview gets the
   // unified frame, which owns the layout and the Native side.
-  if (!isStudioTab({ target, state })) {
-    return <StudioScriptPreview browserId={target.browserId} studio={false} />;
-  }
-  return <UnifiedStudioPreview browserId={target.browserId} />;
+  const surface = !isStudioTab({ target, state }) ? (
+    <StudioScriptPreview browserId={target.browserId} studio={false} />
+  ) : (
+    <UnifiedStudioPreview browserId={target.browserId} />
+  );
+  return (
+    <View style={styles.panel}>
+      <AgentTabControlBar browserId={target.browserId} />
+      <View style={styles.panelBody}>{surface}</View>
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  panel: { flex: 1, minHeight: 0 },
+  panelBody: { flex: 1, minHeight: 0 },
+});
 
 export const browserPanelRegistration = definePanel("browser", {
   component: BrowserPanel,

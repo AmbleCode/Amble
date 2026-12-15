@@ -14,6 +14,7 @@ const fixture = vi.hoisted(() => ({
   requests: [] as unknown[],
   answer: null as unknown,
   openTab: vi.fn(),
+  cancel: vi.fn(),
 }));
 vi.mock("react-i18next", async () => {
   const { agentBrowserPreviewResources } = await import("@/i18n/resources/agent-browser-preview");
@@ -26,10 +27,21 @@ vi.mock("react-i18next", async () => {
 });
 vi.mock("@/runtime/host-runtime", () => {
   const client = {
-    botLiveBrowser: async (request: unknown) => {
+    botLiveBrowser: async (request: { action: string }) => {
       fixture.requests.push(request);
+      if (request.action === "agent_take")
+        return {
+          ...(fixture.answer as object),
+          agentControl: { holder: "human", resumeSnapshotRequired: true },
+        };
+      if (request.action === "agent_hand_back")
+        return {
+          ...(fixture.answer as object),
+          agentControl: { holder: "agent", resumeSnapshotRequired: true },
+        };
       return fixture.answer;
     },
+    cancelAgent: fixture.cancel,
   };
   return {
     useHostRuntimeConnectionStatus: () => fixture.connection,
@@ -182,6 +194,7 @@ beforeEach(async () => {
   fixture.requests = [];
   fixture.answer = driving();
   fixture.openTab.mockReset();
+  fixture.cancel.mockReset();
   useBrowserStore.setState({ browsersById: {} });
   await page.viewport(1280, 900);
 });
@@ -300,15 +313,40 @@ test.each([
   await page.viewport(width, 844);
   if (width > 720)
     useBrowserStore.setState({ browsersById: { "tab-1": { browserId: "tab-1" } as never } });
+  fixture.answer = driving({ agentControl: { holder: "agent", resumeSnapshotRequired: false } });
   seed();
   await mount();
   await expect.element(card()).toBeVisible();
   const surface = page.getByTestId("preview-surface");
   await surface.screenshot({ path: `.vitest-screenshots/${name}.png` });
+  await userEvent.click(page.getByRole("button", { name: "Take control" }));
+  await expect.element(page.getByRole("button", { name: "Hand back" })).toBeVisible();
+  await surface.screenshot({ path: `.vitest-screenshots/${name}-you-control.png` });
   if (width < 720) {
     await userEvent.click(page.getByRole("button", { name: "Enlarge preview" }));
     await surface.screenshot({ path: `.vitest-screenshots/${name}-enlarged.png` });
   }
   const box = (await card().element()).getBoundingClientRect();
   expect(box.right).toBeLessThanOrEqual(width);
+});
+
+test("Take control and Hand back go to the host, and Stop cancels the agent", async () => {
+  fixture.answer = driving({ agentControl: { holder: "agent", resumeSnapshotRequired: false } });
+  seed();
+  await mount();
+  await userEvent.click(page.getByRole("button", { name: "Take control" }));
+  expect(fixture.requests).toContainEqual({ action: "agent_take", botId: "agent-a" });
+  await expect.element(page.getByText("You have control")).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Hand back" }));
+  expect(fixture.requests).toContainEqual({ action: "agent_hand_back", botId: "agent-a" });
+  await expect.element(page.getByRole("button", { name: "Take control" })).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Stop" }));
+  expect(fixture.cancel).toHaveBeenCalledWith("agent-a");
+});
+
+test("offers no control buttons when the host does not report who controls the tab", async () => {
+  seed();
+  await mount();
+  await expect.element(card()).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Take control" })).not.toBeInTheDocument();
 });

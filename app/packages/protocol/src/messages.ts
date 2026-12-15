@@ -6566,6 +6566,8 @@ export const ServerInfoStatusPayloadSchema = z
         botLiveBrowserHelpCancel: z.boolean().optional(),
         // COMPAT(agentBrowserPreview): optional; absent hosts show no browser preview (ADR-0362).
         agentBrowserPreview: z.boolean().optional(),
+        // COMPAT(agentBrowserControl): optional; absent hosts offer no Take control on browser tabs.
+        agentBrowserControl: z.boolean().optional(),
         // COMPAT(botLiveBrowserGeneration): optional; true only when the host and this client both
         // support the control generation on live-browser state and hand-back (ADR-0167).
         botLiveBrowserGeneration: z.boolean().optional(),

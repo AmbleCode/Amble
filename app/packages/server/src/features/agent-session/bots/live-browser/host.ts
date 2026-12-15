@@ -11,7 +11,10 @@ import type { LiveFrameStore } from "./frames.js";
 import type { LiveBrowserControl } from "./control.js";
 import type { LiveBrowserSessionService } from "./session.js";
 import type { TeachRecorder, TeachStopResult } from "../teach-recorder/recorder.js";
-import type { AgentBrowserActivity } from "../../agent-browser-preview/index.js";
+import {
+  AgentBrowserControlError,
+  type AgentBrowserActivity,
+} from "../../agent-browser-preview/index.js";
 
 export interface BotsLiveBrowserHostPorts {
   session: LiveBrowserSessionService;
@@ -22,10 +25,13 @@ export interface BotsLiveBrowserHostPorts {
   /** Teach-by-recording (ADR-0182). Absent when the host cannot record. */
   recorder?: TeachRecorder;
   /** The tab each agent is driving now (ADR-0362). Absent when the host cannot tell. */
-  activity?: Pick<AgentBrowserActivity, "view">;
+  activity?: Pick<AgentBrowserActivity, "view" | "control" | "take" | "handBack">;
 }
 
 /** Wire dispatcher for `bot.live-browser.request`. Owner access is checked before parsing. */
+/** Nobody has taken the tab: the agent holds it. Sent so a client knows Take control is available. */
+const AGENT_HOLDS = { holder: "agent", resumeSnapshotRequired: false } as const;
+
 export class BotsLiveBrowserHost {
   constructor(private readonly ports: BotsLiveBrowserHostPorts) {}
 
@@ -45,6 +51,8 @@ export class BotsLiveBrowserHost {
     const parsed = BotLiveBrowserRequestSchema.safeParse(raw);
     if (!parsed.success) throw new LiveBrowserError("BOT_LIVE_INVALID");
     const req = parsed.data;
+    if (req.action === "agent_take" || req.action === "agent_hand_back")
+      return this.agentControl(access, req.action, req.botId);
     return req.action === "preview"
       ? this.preview(access, req.botId)
       : this.apply(access, req, sessionId);
@@ -52,7 +60,7 @@ export class BotsLiveBrowserHost {
 
   private async apply(
     access: LiveBrowserAccess,
-    req: Exclude<BotLiveBrowserRequest, { action: "preview" }>,
+    req: Exclude<BotLiveBrowserRequest, { action: "preview" | "agent_take" | "agent_hand_back" }>,
     sessionId: string,
   ): Promise<BotLiveBrowserResult> {
     const { session, control } = this.ports;
@@ -134,6 +142,27 @@ export class BotsLiveBrowserHost {
   }
 
   /**
+   * A person takes a browser tab from the agent using it, or hands it back (`botId` carries the agent id).
+   * Owner-checked by `request`. A refusal changes nothing.
+   */
+  private async agentControl(
+    access: LiveBrowserAccess,
+    action: "agent_take" | "agent_hand_back",
+    agentId: string,
+  ): Promise<BotLiveBrowserResult> {
+    const { activity } = this.ports;
+    if (!activity) throw new LiveBrowserError("BOT_LIVE_UNAVAILABLE");
+    try {
+      if (action === "agent_take") activity.take(agentId, access.principalId);
+      else activity.handBack(agentId);
+    } catch (error) {
+      if (error instanceof AgentBrowserControlError) throw new LiveBrowserError("BOT_LIVE_INVALID");
+      throw error;
+    }
+    return this.preview(access, agentId);
+  }
+
+  /**
    * The tab an agent (`botId` carries its id) is driving, with one frame (ADR-0362). No computer
    * grant: the agent drove this tab itself. Nothing while a person holds the browser.
    */
@@ -142,6 +171,7 @@ export class BotsLiveBrowserHost {
     if (!activity) throw new LiveBrowserError("BOT_LIVE_UNAVAILABLE");
     const held = () => session.state(access, { botId: agentId }).holder === "human";
     const view = held() ? null : await activity.view(agentId);
+    const agentControl = activity.control(agentId) ?? AGENT_HOLDS;
     // Owner access or the holder may have changed while the frame was produced.
     if (!access.ownerAllowed()) throw new LiveBrowserError("BOT_LIVE_DENIED");
     const state = session.state(access, { botId: agentId });
@@ -153,6 +183,7 @@ export class BotsLiveBrowserHost {
       paused: shown?.paused ?? null,
       frame: shown?.frame ?? null,
       preview: shown?.preview ?? null,
+      ...(agentControl && shown && access.supportsAgentControl?.() ? { agentControl } : {}),
     };
   }
 

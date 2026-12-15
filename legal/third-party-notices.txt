@@ -319,6 +319,9 @@ OpenBot's mobile app screens and logic at revision
 app/packages/app/src/features/agent-session/bots/upstream/base/ with the OpenBot MIT
 notice beside them. The three MIT notices are reproduced below. No upstream name, logo
 or brand asset is used as Amble branding.
+The Take control / Hand back flow for browser tabs agents use follows the take-over model of
+OpenBot's computer controls (app/src/components/computer/computer-controls.tsx); the code is
+Amble's own.
 
 HERMES CONDUIT ADAPTATIONS — MIT License
 Source: https://github.com/kaishi00/hermes-conduit
