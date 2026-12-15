@@ -1060,9 +1060,24 @@ export async function captureCompactSidebarContext(page: Page) {
   const list = page.getByTestId("sidebar-project-workspace-list-scroll");
   // The list can remount while the sidebar hydrates, so wait on the live element for the overflow
   // and only then hold the handle whose identity the return trip must keep.
+  // Report the geometry on failure: an unbounded list (no overflow although rows run past the
+  // window) reads differently from rows that have not arrived yet.
   await expect
-    .poll(() => list.evaluate((el) => el.scrollHeight - el.clientHeight), { timeout: 30_000 })
-    .toBeGreaterThan(0);
+    .poll(
+      () =>
+        list.evaluate((el) => ({
+          overflow: el.scrollHeight - el.clientHeight > 0,
+          scrollHeight: el.scrollHeight,
+          clientHeight: el.clientHeight,
+          windowHeight: window.innerHeight,
+          matches: document.querySelectorAll(
+            '[data-testid="sidebar-project-workspace-list-scroll"]',
+          ).length,
+          rows: el.querySelectorAll('[data-testid^="sidebar-workspace-row-"]').length,
+        })),
+      { timeout: 30_000 },
+    )
+    .toMatchObject({ overflow: true });
   const sidebar = await list.elementHandle();
   if (!sidebar) throw new Error("Open sidebar has no workspace list");
   const offset = await sidebar.evaluate((el) => {
