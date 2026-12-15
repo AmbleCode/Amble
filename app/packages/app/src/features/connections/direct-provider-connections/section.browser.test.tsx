@@ -135,9 +135,13 @@ import { DirectProviderConnections, ProviderKeySetupSheet } from "./section";
 // body can stay below the visible area and its backdrop takes the click. Draw the sheet's header
 // and body in place: this test is about the masked field and the 390px fit of the form itself.
 vi.mocked(AdaptiveModalSheet).mockImplementation(
-  ({ header, children }: React.PropsWithChildren<{ header?: React.ReactNode }>) => (
+  ({
+    header,
+    children,
+  }: React.PropsWithChildren<{ header?: { title: string; subtitle?: React.ReactNode } }>) => (
     <div>
-      {header}
+      {header ? <div>{header.title}</div> : null}
+      {header?.subtitle}
       {children}
     </div>
   ),
