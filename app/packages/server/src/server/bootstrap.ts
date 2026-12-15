@@ -1632,6 +1632,7 @@ async function assemblePaseoDaemon({
       "/api/schedule-webhooks",
       "/api/cross-host-agent",
       "/api/public-links",
+      "/api/client-preview",
     ],
     requirePreviewLocalOwner,
   );

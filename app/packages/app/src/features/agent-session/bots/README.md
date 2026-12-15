@@ -357,6 +357,34 @@ Bot is left alone. A Bot with an unsent task or a project role, one naming or cl
 that has not been read, one with no chat that the person moved to another computer, one with a chat
 that never got a conversation, or one whose chat was archived from this device, stays.
 
+## The new layout (preview)
+
+`next/` is a second Bots layout built on the OpenBot screens rather than beside them. It is **off
+by default**: a device turns it on in Bots settings > Advanced, or a `/dots?ui=next` link shows it
+for that app session only (`next/switch.ts`, key `amble-bots-ui-v1`; `amble-dots-v1` is never
+touched). `/dots?ui=current` and Turn off go back.
+
+It is four layers, and a change belongs in exactly one of them:
+
+| Layer           | What it is                                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `upstream/base/` | Near-verbatim OpenBot screens, shared rules and generated models, pinned by `source.json` and kept reachable only through the kit and the seams (`layout.test.ts`, `names.test.ts`) |
+| `kit/`          | Bots' own primitives: the role-based token table, components, the nine-locale string catalogue, and the compat layer the shared screens compile against |
+| `seams/`        | The only way a shared screen reads or writes the host; `seams.test.ts` and `writes.test.ts` hold the boundary              |
+| `next/`         | The layout Amble writes: frame, Home, list, chat, Bot panel, routines, Needs you, apps, activity, chats, Spaces, projects, memory and skills, backups |
+
+`DESIGN.md` is the contract all four are checked against; where it and the app design guide
+disagree, the app guide wins for primitives and tokens and `DESIGN.md` wins for how Bots arranges
+them.
+
+**The switch cannot become the default on a hunch.** `next/parity/` holds a gate over the 92
+behaviours the current layout has (one row split, 93 ids). A row is covered only with a proof that
+matches its basis; a gap is either `partial`/`not-covered` with what is missing, or `accepted` with
+the owner's decision and its date. `npm run bots:parity` reports the verdict and
+`next/parity/parity.test.ts` holds the list honest. Parity also needs its own preconditions met:
+the security review closed, the full suites green, the end-to-end specs run with the switch on and
+off, and the owner's open questions answered.
+
 ## Live call voice
 
 The call button in the conversation header ("Talk with this bot live") opens the call panel and starts the existing realtime
