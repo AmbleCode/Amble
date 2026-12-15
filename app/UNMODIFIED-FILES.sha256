@@ -962,7 +962,6 @@ e7be1fda32b7430f4af5787b1269b447ea22567829646a0f3870a2e3e5c7dcf3  app/packages/a
 1a746ec0e7181bec62e5f9642d1e92631387296368b8ee853fef44c4a2ec9188  app/packages/app/src/components/markdown/parser-ready.ts
 540cf371d1ac6a1e6abd07bd5f7ce8dcc2b67c9fad4d1eef19707124599c2233  app/packages/app/src/components/markdown/quote-block.web.tsx
 7e421c3f5eea3645f577d7323347702815ccb6f85e2216b5eb56483567c03e88  app/packages/app/src/components/markdown/renderers.tsx
-bdc5dffc35bb35fdc87d363c5ac1292e7b8fcc7a68fdb9a6e80c1470a2a23d8a  app/packages/app/src/components/markdown/renderers.web.browser.test.tsx
 e8169fd779fd80fec6c077e84f9faf8304fd41ce08b9b76b370f352953a3636f  app/packages/app/src/components/markdown/streaming-context.ts
 567b9fb21a854595fbc04e94b4a4f5ceb0e0796f432e2faacf4dd4c624e7317b  app/packages/app/src/components/markdown/streaming-stabilize.ts
 c8cd0a0104deddf8cc5a636f4f61725550a028f163bbf3ae3eb8f8d2346c8c8e  app/packages/app/src/components/markdown/streaming.fixture.md
@@ -2739,7 +2738,6 @@ b5e44bf3e377acc04f57448ffe1495c06b48253319bcceb0b2207b47103a88f1  app/packages/c
 73109b6ede73ae288d1b1900d1b2e3c3ff19595adabcfc47f35f611006a53156  app/packages/cli/src/utils/daemon-target.ts
 3b0faa5acf5421f30d728f55a93de81c8dd6b4940f6bc14722769c212c4e9daf  app/packages/cli/src/utils/duration.ts
 488e161bc181df631150f65f32bdf875034d62c765af5b47c118f5d1b7e2556e  app/packages/cli/src/utils/errors.ts
-b8da073e54764b70037e5cb4f4ee4bd149a1f009848b14ec20fa8e841b71b828  app/packages/cli/src/utils/paths.ts
 b836cc0e97a2124d7c2c9af25840a4ca24fe8c3d580cd5f328aa2150cf40095e  app/packages/cli/src/utils/provider-model.test.ts
 8685264735d25c72dba2d7045e8209516a2db37b694a9be1e850133664b23c8c  app/packages/cli/src/utils/timeline.ts
 a470360277f9522467b65fb42e5d47b5d137aff33e899a092eb09a356e1377b1  app/packages/cli/src/utils/wait-for-stop.ts

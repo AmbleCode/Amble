@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { homedir } from "node:os";
 import { isAbsolute as isPosixAbsolute } from "node:path/posix";
 import { isAbsolute as isWindowsAbsolute } from "node:path/win32";
