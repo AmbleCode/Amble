@@ -87,6 +87,9 @@ import { mergeResources } from "./merge";
 // intended messages (a missing file and an unavailable artifact no longer show a raw error code or
 // connection advice) and ru for the artifact one; every other change is a newly added feature group,
 // excluded above.
+// Hashes unchanged on the second 0.2.6 integration branch: the new attachment reader messages and the
+// two new messages (a remote account needing host management, a parent agent on another computer) are
+// added feature strings present in all ten locales, so they are excluded below.
 const PRE_OVERLAY_HASH: Record<string, string> = {
   ar: "07abc705345de2503ac5b5272b3799b9f3cee1da7f5661a956df2ec21a4583db",
   en: "c2983fb0f9958388b478a7f204dc93898ce89085d84bac90bd96178a4595b701",
@@ -247,6 +250,9 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "storePublishTools.assistant",
   "workspace.linkActions.openFailed",
   "workspace.linkActions.openInExternalApp",
+  "attachmentReader",
+  "composer.errors.remoteAccountNeedsManagement",
+  "subagents.parent.parentOnComputer",
 ];
 
 interface Node {
