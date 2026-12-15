@@ -162,7 +162,11 @@ import {
   applyFailedStartupSettings,
   discardFailedStartupSettings,
 } from "@/composer/provider-switch";
-import { DirectorySync, type RefreshAgentDirectoryResult } from "@/runtime/directory-sync";
+import {
+  DirectorySync,
+  DirectoryRefreshSupersededError,
+  type RefreshAgentDirectoryResult,
+} from "@/runtime/directory-sync";
 import { ReplicaCache } from "@/runtime/replica-cache";
 import type { ReplicaRowStore } from "@/runtime/replica-cache/row-store";
 import { createReplicaRowStore } from "@/runtime/replica-cache/row-store-factory";
@@ -346,6 +350,7 @@ const ACTIVE_RTT_WINDOW_MS = 60_000;
 const ADAPTIVE_SWITCH_THRESHOLD_MS = 40;
 const ADAPTIVE_SWITCH_MIN_IMPROVEMENT_RATIO = 0.35;
 const MAX_STALE_TIMELINE_PAGE_ATTEMPTS = 3;
+const MAX_SUPERSEDED_TIMELINE_FETCH_ATTEMPTS = 4;
 const ADAPTIVE_SWITCH_CONSECUTIVE_PROBES = 3;
 const CONFIGURED_OVERRIDE_BOOTSTRAP_RETRY_MS = 1_000;
 
@@ -4224,8 +4229,24 @@ export class HostRuntimeStore {
     const owner = useSessionStore.getState().sessions[serverId]?.viewedTimelineSync;
     // A page served before a rewind this client applied is asked for again. Seqs only grow within
     // an epoch, so the next page includes the rewind unless another one landed meanwhile.
+    let supersededAttempts = 0;
     for (let attempt = 1; ; attempt += 1) {
-      const page = await directory.fetchTimeline(agentId, request);
+      let page: Awaited<ReturnType<DaemonClient["fetchAgentTimeline"]>>;
+      try {
+        page = await directory.fetchTimeline(agentId, request);
+      } catch (error) {
+        // A live update for this chat landed while the page was in flight, so the page no longer
+        // describes it. That is not a failure to load the chat: ask again for a current one.
+        if (
+          error instanceof DirectoryRefreshSupersededError &&
+          this.directorySyncByServer.get(serverId) === directory &&
+          (supersededAttempts += 1) < MAX_SUPERSEDED_TIMELINE_FETCH_ATTEMPTS
+        ) {
+          attempt -= 1;
+          continue;
+        }
+        throw error;
+      }
       if (this.directorySyncByServer.get(serverId) !== directory) {
         throw new Error("Timeline response belongs to a removed host");
       }
