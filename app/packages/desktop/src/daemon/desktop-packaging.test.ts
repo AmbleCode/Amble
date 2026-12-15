@@ -276,6 +276,7 @@ describe("desktop packaging", () => {
       "com.apple.security.cs.allow-jit",
       "com.apple.security.cs.allow-unsigned-executable-memory",
       "com.apple.security.device.audio-input",
+      "com.apple.security.device.camera",
     ];
     expect(appEntitlements).toEqual(baseEntitlements);
     expect(inheritEntitlements).toEqual(baseEntitlements);
