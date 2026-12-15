@@ -5,6 +5,7 @@
 import React, { act } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
+import { ToastProvider } from "@/contexts/toast-context";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -274,12 +275,14 @@ async function mount(width = 1440) {
     root.render(
       <CommandCenterProvider>
         <QueryClientProvider client={client}>
-          <ReducedMotionConfig mode={ReduceMotion.Always} />
-          <BottomSheetModalProvider>
-            <SharedScreenTheme>
-              <BotsFrame data={data} hostId="host" linkedBotId={width < 600 ? "writer" : null} />
-            </SharedScreenTheme>
-          </BottomSheetModalProvider>
+          <ToastProvider>
+            <ReducedMotionConfig mode={ReduceMotion.Always} />
+            <BottomSheetModalProvider>
+              <SharedScreenTheme>
+                <BotsFrame data={data} hostId="host" linkedBotId={width < 600 ? "writer" : null} />
+              </SharedScreenTheme>
+            </BottomSheetModalProvider>
+          </ToastProvider>
         </QueryClientProvider>
       </CommandCenterProvider>,
     ),

@@ -222,7 +222,7 @@ test("several suggestions share one card, one expanded, the rest one line each",
   const ui = await mount(model, { width: 1100 });
   try {
     expect(page.getByTestId("bot-suggestion-card").elements()).toHaveLength(1);
-    await expect.element(page.getByText("Rimuru suggests 3 memories and 1 skills")).toBeVisible();
+    await expect.element(page.getByText("Rimuru suggests: memories 3, skills 1")).toBeVisible();
     expect(page.getByTestId("bot-suggestion").elements()).toHaveLength(1);
     expect(ui.container.textContent).not.toContain("Fourth memory");
     await button("Show all 4").click();

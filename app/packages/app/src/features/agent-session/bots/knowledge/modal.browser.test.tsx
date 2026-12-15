@@ -282,8 +282,7 @@ describe("Memories and research as a modal", () => {
     await ui.show(false);
     await ui.show(true);
     await button("Memories").click();
-    // A change reads everything again, pins included.
-    await button("Disable recall: Tone").click();
+    // Memories here are only looked through: pin, archive and remove remain.
     await expect.element(button("Pinned · 1")).toBeVisible();
     await expect.element(button("Unpin: Tone")).toBeVisible();
     await button("Archive: Tone").click();
@@ -292,7 +291,7 @@ describe("Memories and research as a modal", () => {
     await expect.element(page.getByText("Saved memories (0)")).toBeVisible();
     await button("Archived · 1").click();
     await expect.element(button("Restore: Tone")).toBeVisible();
-    expect(document.body.textContent).toContain("Written by you ·");
+    expect(document.body.textContent).toContain("Added by you ·");
     expect(document.body.textContent).not.toContain("explicit-save");
     expect(button("Disable recall: Tone").query()).toBeNull();
   });

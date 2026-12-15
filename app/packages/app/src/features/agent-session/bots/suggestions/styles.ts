@@ -10,11 +10,13 @@ export const styles = StyleSheet.create((theme) => ({
     flexShrink: 1,
   },
   card: {
-    gap: theme.spacing[2],
-    padding: theme.spacing[3],
+    // Roomy, rounded and quiet, like OpenBot's Bot cards: the title leads, the description is
+    // muted, and one clear action sits at the end.
+    gap: theme.spacing[3],
+    padding: theme.spacing[4],
     borderWidth: theme.borderWidth[1],
     borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.lg,
+    borderRadius: theme.borderRadius.xl,
     backgroundColor: theme.colors.surface1,
     // Never taller than about 40% of the chat; the body scrolls inside the card.
     maxHeight: "40%",
@@ -38,7 +40,13 @@ export const styles = StyleSheet.create((theme) => ({
     justifyContent: "flex-end",
     gap: theme.spacing[2],
   },
-  title: { color: theme.colors.foreground, fontSize: theme.fontSize.base },
+  title: {
+    flex: 1,
+    minWidth: 0,
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.semibold,
+  },
   text: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
   muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   error: { color: theme.colors.destructive, fontSize: theme.fontSize.sm },
@@ -64,10 +72,10 @@ export const styles = StyleSheet.create((theme) => ({
   },
   pendingRow: {
     gap: theme.spacing[1],
-    padding: theme.spacing[3],
+    padding: theme.spacing[4],
     borderWidth: theme.borderWidth[1],
     borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.lg,
+    borderRadius: theme.borderRadius.xl,
     backgroundColor: theme.colors.surface1,
   },
 }));
