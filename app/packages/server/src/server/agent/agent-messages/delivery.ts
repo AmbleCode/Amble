@@ -319,6 +319,11 @@ const isHumanQueued = (message: Admitted): boolean =>
   message.source === null && message.urgency === null;
 const isDirectUrgent = (message: Admitted): boolean =>
   isUrgent(message) && (message.promoted || message.source === null);
+const isInterruptingReport = (message: Admitted): boolean =>
+  isUrgent(message) &&
+  message.urgency === "interrupt" &&
+  !message.promoted &&
+  message.source?.kind === "agent-notification";
 const canInterruptOrDirectSteer = (message: Admitted): boolean =>
   isUrgent(message) && (message.urgency === "interrupt" || isDirectUrgent(message));
 const isOfferable = (message: Admitted): boolean =>
@@ -985,6 +990,16 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     const sweepsHumanQueued = prefix.some(isDirectUrgent);
     const replaceActiveTurn = behavior === "interrupt" || sweepsHumanQueued;
     const running = isRunning(recipientId);
+    // A finish report never interrupts a turn that waits on a permission request: that would
+    // discard the request. It waits for the turn to end. "Send now" and senders that ask for an
+    // interrupt themselves are unaffected.
+    if (running && dependencies.hasPendingPermission?.(recipientId)) {
+      const reports = prefix.filter(isInterruptingReport);
+      if (reports.length) {
+        await clearUrgency(recipientId, reports);
+        return release(recipientId, ahead, stopped);
+      }
+    }
     // While a turn is running, agent steers and interrupts leave human-queued items untouched.
     // Once idle, release in strict FIFO order so agent steers never overtake waiting human items.
     const released =

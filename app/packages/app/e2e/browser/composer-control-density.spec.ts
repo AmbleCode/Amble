@@ -377,24 +377,25 @@ test.describe("Composer model and effort shortcuts", () => {
         await expectShortcutHint(page, thinkingControl(page, "High"), "Thinking mode");
       });
 
-      await test.step("Wrap from High to Low and advance to Medium", async () => {
+      await test.step("Wrap from High to Low", async () => {
         await cycleComposerEffort(page);
         await expect(thinkingControl(page, "Low")).toBeVisible();
-        await cycleComposerEffort(page);
-        await expect(thinkingControl(page, "Medium")).toBeVisible();
       });
 
       await test.step("Toggle the folded picker and cycle effort in a compact window", async () => {
-        await page.setViewportSize({ width: 560, height: 844 });
+        // The composer folds below 500px, where "Low" still fits beside the model and "Medium"
+        // does not.
+        await page.setViewportSize({ width: 492, height: 844 });
         const effortLabel = page.getByTestId("combined-model-selector-thinking-label");
-        await expect(effortLabel).toHaveText("Medium");
+        await expect(effortLabel).toHaveText("Low");
         await toggleModelPickerFromComposer(page);
         const drawerModelRow = page.getByTestId("agent-controls-model");
         await expect(drawerModelRow).toBeVisible();
         await page.keyboard.press(`${SHORTCUT_MOD}+Slash`);
         await expect(drawerModelRow).toBeHidden();
         await cycleComposerEffort(page);
-        await expect(effortLabel).toHaveText("High");
+        await page.setViewportSize({ width: 1280, height: 844 });
+        await expect(thinkingControl(page, "Medium")).toBeVisible();
       });
     } finally {
       await agent.cleanup();

@@ -228,6 +228,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.appearance.layout.pillsPositionTop",
   "storePublish.prereq.moreDetail",
   "storePublish.prereq.lessDetail",
+  "agentReplyDelivery",
 ];
 
 interface Node {

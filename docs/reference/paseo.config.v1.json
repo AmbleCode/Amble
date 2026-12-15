@@ -831,6 +831,10 @@
         "autoArchiveFinishedSubagents": {
           "type": "boolean"
         },
+        "agentReplyDelivery": {
+          "type": "string",
+          "enum": ["steer", "interrupt", "queue"]
+        },
         "chatArtifactRetentionDays": {
           "type": "integer",
           "minimum": 0,
@@ -928,6 +932,7 @@
               "autoUpdateProviderClis",
               "autoContextHandoff",
               "autoArchiveFinishedSubagents",
+              "agentReplyDelivery",
               "chatArtifactRetentionDays",
               "loadOnlyVisibleChats",
               "botsBotsOnOwnComputer",

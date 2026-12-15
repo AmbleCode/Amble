@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import type { Logger } from "pino";
 import type { WaitForFinishResult } from "@getpaseo/client/internal/daemon-client";
 import type { FinishObservationResult } from "./internal/observation-buffer.js";
-import type { AgentMessageDelivery } from "../agent-messages/index.js";
+import type { AgentMessageBehavior, AgentMessageDelivery } from "../agent-messages/index.js";
 import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
 import {
   formatFinishNotificationBody,
@@ -75,6 +75,8 @@ interface Dependencies extends FinishObservation {
   serverId: string;
   logger: Logger;
   retryDelayMs?: number;
+  /** The host's "Subagent replies" setting, read at each delivery. Absent: steer. */
+  replyDelivery?(): AgentMessageBehavior;
   /** How long a child with pending work is followed before its last reply is reported. */
   followLimitMs?: number;
 }
@@ -341,8 +343,9 @@ export function createFinishSubscriptions(deps: Dependencies): FinishSubscriptio
           title,
           event: finishNotificationEvents[reason],
         },
-        // A finish report steers when the provider supports it and queues until turn end otherwise.
-        activeTurnBehavior: "steer",
+        // The owner chooses. A steer waits for turn end when the provider cannot steer, and an
+        // interrupt waits while the recipient has a permission request open.
+        activeTurnBehavior: deps.replyDelivery?.() ?? "steer",
         unarchive: false,
       });
       const acknowledge = () => {

@@ -787,11 +787,18 @@ describe("DaemonConfigStore", () => {
     expect(store.get()).toMatchObject({
       autoArchiveFinishedSubagents: false,
       autoContextHandoff: false,
+      agentReplyDelivery: "steer",
       loadOnlyVisibleChats: false,
       autoUnloadHiddenChats: true,
       idleChatUnloadAfterMinutes: 2,
       chatArtifactRetentionDays: 5,
     });
+
+    await store.patch({ agentReplyDelivery: "queue" });
+    expect(new DaemonConfigStore(paseoHome, initial).get()).toMatchObject({
+      agentReplyDelivery: "queue",
+    });
+    expect(loadPersistedConfig(paseoHome).daemon?.agentReplyDelivery).toBe("queue");
 
     await store.patch({
       loadOnlyVisibleChats: true,

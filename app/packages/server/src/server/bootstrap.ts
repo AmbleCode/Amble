@@ -2846,6 +2846,7 @@ async function assemblePaseoDaemon({
     store: createJsonFinishSubscriptionStore(config.paseoHome),
     serverId,
     logger,
+    replyDelivery: () => daemonConfigStore.get().agentReplyDelivery ?? "steer",
     messages: () => {
       if (!wsServer) throw new Error("Daemon is not accepting agent messages");
       return wsServer.agentMessages;
