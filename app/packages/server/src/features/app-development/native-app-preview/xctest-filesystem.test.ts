@@ -113,7 +113,19 @@ test("integrates the real filesystem adapter with the XCTest input bridge", asyn
     sequence: 0,
     input: { kind: "text", text: "hello" },
   });
-  for (let attempt = 0; attempt < 20; attempt++) {
+  // Wait on state (the request file appearing), not a fixed handful of short
+  // polls: a loaded runner can take longer than that to write the request.
+  let settled = false;
+  const watched = pending.then(
+    () => {
+      settled = true;
+    },
+    () => {
+      settled = true;
+    },
+  );
+  let answeredRequest = false;
+  while (!settled && !answeredRequest) {
     try {
       const request = JSON.parse(
         await readFile(path.join(f.directory, "request.json"), "utf8"),
@@ -122,11 +134,12 @@ test("integrates the real filesystem adapter with the XCTest input bridge", asyn
         path.join(f.directory, "response.json"),
         JSON.stringify({ token: request.token, sequence: request.sequence, ok: true }),
       );
-      break;
+      answeredRequest = true;
     } catch {
       await new Promise((resolve) => setTimeout(resolve, 5));
     }
   }
+  await watched;
   await pending;
   await bridge.stop();
   await rm(f.root, { recursive: true, force: true });
