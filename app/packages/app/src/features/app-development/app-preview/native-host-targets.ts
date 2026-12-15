@@ -230,6 +230,25 @@ function hostTargetEntries(input: {
   });
 }
 
+async function hostDeviceEntry(input: {
+  control: Control;
+  host: { serverId: string; label: string };
+  platform: string | null;
+  workspaces: WorkspacePage["entries"];
+  enabled: boolean;
+}): Promise<ConnectedHostDevices | undefined> {
+  const { control, host, platform, workspaces, enabled } = input;
+  const anchor = workspaces.find((workspace) => !workspace.archivingAt);
+  const devices =
+    enabled && anchor
+      ? await readHostDevices(control, anchor.id)
+      : platform === "macos"
+        ? []
+        : undefined;
+  if (!devices) return undefined;
+  return { serverId: host.serverId, label: host.label, platform, devices };
+}
+
 async function discoverHost(input: {
   host: { serverId: string; label: string };
   runtime: ConnectedNativeRuntime;
@@ -251,13 +270,13 @@ async function discoverHost(input: {
     return null;
   }
   if (signal?.aborted) return null;
-  let device: ConnectedHostDevices | undefined;
-  const anchor = workspaces.find((workspace) => !workspace.archivingAt);
-  if (anchor) {
-    const devices = await readHostDevices(control, anchor.id);
-    if (devices.length || platform === "macos")
-      device = { serverId: host.serverId, label: host.label, platform, devices };
-  }
+  const device = await hostDeviceEntry({
+    control,
+    host,
+    platform,
+    workspaces,
+    enabled: info.features?.nativePreviewHostDevices === true,
+  });
   let targets: ConnectedNativeTarget[] = [];
   const canSync = sourceCanSync && info.features?.connectedBuild === true;
   const match = canSync ? matchingWorkspace(workspaces, source) : null;

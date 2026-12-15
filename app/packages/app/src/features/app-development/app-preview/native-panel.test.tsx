@@ -950,6 +950,7 @@ function connectedRuntime(macControl: ReturnType<typeof vi.fn>, emptyMac = false
       permissions: ["workspace.read", "workspace.write"],
       features: {
         nativePreviewTabs: true,
+        nativePreviewHostDevices: true,
         connectedBuild: true,
         nativeBuildDiagnostics: true,
       },

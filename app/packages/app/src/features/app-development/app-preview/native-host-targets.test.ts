@@ -62,6 +62,7 @@ function client(options: {
         permissions: ["workspace.read", "workspace.write"],
         features: {
           nativePreviewTabs: true,
+          nativePreviewHostDevices: true,
           connectedBuild: true,
           ...options.features,
         },
@@ -191,6 +192,24 @@ describe("connected native host discovery", () => {
     );
     expect(mac.control).not.toHaveBeenCalledWith(
       expect.objectContaining({ action: expect.objectContaining({ kind: "inspect" }) }),
+    );
+  });
+
+  test("does not send devices to an older host without the negotiated feature", async () => {
+    const mac = client({
+      serverId: "mac",
+      platform: "macos",
+      features: { nativePreviewHostDevices: false },
+      workspaces: [{ id: "mac-ws", projectId: "mac-project", branch: "main" }],
+      devices: [{ id: "ios_1", platform: "ios", label: "iPhone 17 / iOS 27.0" }],
+    });
+    const result = await discoverConnectedNativeHosts({
+      runtime: runtime([["mac", mac.client]]),
+      source,
+    });
+    expect(result.hostDevices[0]?.devices).toEqual([]);
+    expect(mac.control).not.toHaveBeenCalledWith(
+      expect.objectContaining({ action: { kind: "devices" } }),
     );
   });
 

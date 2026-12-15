@@ -90,6 +90,7 @@ function client(serverId: string, label: string, platform: string) {
       permissions: ["workspace.read", "workspace.write"],
       features: {
         nativePreviewTabs: true,
+        nativePreviewHostDevices: true,
         connectedBuild: true,
         nativeBuildDiagnostics: true,
       },

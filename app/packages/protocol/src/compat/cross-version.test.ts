@@ -145,6 +145,10 @@ describe("current -> previous release", () => {
     // features.artifactPageData.
     "artifacts.request":
       "COMPAT(artifactPageData): app features/agent-session/artifacts/ports.ts pageData requires the feature",
+    // COMPAT(nativePreviewHostDevices): the devices action is sent only to a host that advertises
+    // features.nativePreviewHostDevices; older native preview tabs keep inspect/start as before.
+    "native.preview.control.request":
+      "COMPAT(nativePreviewHostDevices): app native-host-targets.ts gates devices on features.nativePreviewHostDevices",
   };
   const GATED_OUTBOUND = {
     // COMPAT(artifactPageData): the data result kinds answer only the data.* ops, which a 0.2.3
@@ -213,6 +217,10 @@ describe("current -> previous release", () => {
     // Manager capability, so no 0.2.3 client can make one and none receives the new code.
     "manager.response":
       "COMPAT(managerReviewUnavailable): sent only in answer to a Manager request, which 0.2.3 clients cannot make",
+    // COMPAT(nativePreviewHostDevices): the devices result answers only the gated devices action,
+    // which a 0.2.3 client cannot send.
+    "native.preview.control.response":
+      "COMPAT(nativePreviewHostDevices): host answers devices only after a devices request, which a 0.2.3 client cannot make",
   };
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
