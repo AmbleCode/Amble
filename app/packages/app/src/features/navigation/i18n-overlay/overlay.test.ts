@@ -77,17 +77,23 @@ import { mergeResources } from "./merge";
 // details (owner request). Only the seven control strings of that button were deleted.
 // Re-pinned 2026-12-13 for every locale but uk: the New workspace screen heading says "New workspace"
 // again instead of "New" (owner request). Only newWorkspace.title changed.
+// Re-pinned 2026-12-14 for all ten locales on the second 0.2.6 integration branch, after comparing
+// the served bundles key by key with the previous pin (6f4f8a58c, which reproduced every hash).
+// Additions belong to the merged feature branches. Removals are the old Bots layout setting and the
+// Quick Access account label (renamed to Account). The only changed strings are the numbered bring
+// your own cloud steps, product help messages without raw error codes, and the sidebar footer
+// description (en, uk) now that Add project lives in the Projects header.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "c25df5bb0039d5189cec5fce2f7e5c936fa83916880b0fb3e4f9516793dfc437",
-  en: "1eefb3c3c2a2dcb386de79a30117fa751ef88f152f10fcbb6457870185ade5a2",
-  es: "706e03ce353440a8122933b825e56472003fae8022ea22ca38ae0be6d8672670",
-  fr: "5af5947845fd3867fca02f390cea0ba1edca9dcd81661aa57f740aa75f0ef96b",
-  ja: "c2012505b1aa0923af93ab9993418aa65b14dd5e482f5637d24c41a265cda2c4",
-  ko: "45ff60d6ba5dc2217605a7693fd82462ed42ce959965262c15246e0cff00da00",
-  "pt-BR": "c0a0cc6e0b4c26af184961cacac2c47c073d27e2e528bad9c68f215577a9612d",
-  ru: "4dcc6f7303c1c9339b4b3c3e4524aa28f1117b4b54ebc7ef0c7a1641880a172e",
-  "zh-CN": "6fd38c401c81ccb4a273a65ad5de319887b86500e4327a85c22a6222d19e91dc",
-  uk: "7798bd5502dcaae04517e140f68ba60481e4d53b48041abbf1d567aa88bb62a9",
+  ar: "07abc705345de2503ac5b5272b3799b9f3cee1da7f5661a956df2ec21a4583db",
+  en: "70d8cdae7de55447a4dc6f57c5770af4e4d2b9e511f410143e89848587661403",
+  es: "7b34cffe102d5ce27179ee385307ca9d2f1bdde0f05cee826aa62388f78d8977",
+  fr: "f0b96fb2ebe6c488ab200d9b00e9e94c5824541cb8910ef65694a5aea30c08af",
+  ja: "dbb712c170013386ce46aafe8bca8aa55d1a64c86f7ba05a3f7aef4821d47897",
+  ko: "13d3a888fa21bfad32fb03af95d9a349f07d2eefc503d39e71a789a121a047e4",
+  "pt-BR": "15fb47aadfd7e6111d24c284e097bab2f8b3edac3e4eaa2a961d6666e2586d82",
+  ru: "d30355a6d76639a7fad8767353bf5d1aa18e75b9df7b049d442acd9d1605e425",
+  "zh-CN": "b85b8762f500fba50774d8eb8aacc652506793ebe98412caf2c33550c050ac13",
+  uk: "23eae6ebf555daca1d2edc2593fe8dac92116e53bb546d9211fd3a6e3775f92a",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
