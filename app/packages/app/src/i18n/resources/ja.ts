@@ -3147,6 +3147,7 @@ export const ja: TranslationResources = {
         tabsPanes: "タブ＆ペイン",
         layout: "レイアウト",
         agentInput: "エージェント入力",
+        bots: "Bot",
       },
       help: {
         openProject: "プロジェクトを開く",
@@ -3195,6 +3196,9 @@ export const ja: TranslationResources = {
         queueMessage: "メッセージをキューに追加",
         muteUnmuteVoiceMode: "音声モードのミュートを切り替え",
         switchProject: "プロジェクトを切り替え",
+        nextBot: "次の Bot",
+        previousBot: "前の Bot",
+        jumpToBot: "Bot へ移動",
       },
       helpNotes: {
         showKeyboardShortcuts:

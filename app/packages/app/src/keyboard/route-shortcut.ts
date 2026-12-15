@@ -129,6 +129,18 @@ function routeWorkspaceTabNavigateRelative(payload: KeyboardShortcutPayload): Sh
   });
 }
 
+/** Switching Bots, the same from every route: only the Bots screen answers it. */
+const BOTS_ROUTES: Partial<Record<string, (payload: KeyboardShortcutPayload) => ShortcutAction>> = {
+  "bots.navigate.index": (payload) =>
+    hasPayloadKey(payload, "index")
+      ? dispatch({ id: "bots.navigate-index", scope: "global", index: payload.index })
+      : NONE,
+  "bots.navigate.relative": (payload) =>
+    hasPayloadKey(payload, "delta")
+      ? dispatch({ id: "bots.navigate-relative", scope: "global", delta: payload.delta })
+      : NONE,
+};
+
 function routeWorkspaceNavigateIndex(
   payload: KeyboardShortcutPayload,
   ctx: ShortcutRoutingContext,
@@ -206,6 +218,9 @@ export function routeKeyboardShortcut(
   if (callback) {
     return { kind: "callback", name: callback };
   }
+
+  const bots = BOTS_ROUTES[input.action];
+  if (bots) return bots(input.payload);
 
   switch (input.action) {
     case "workspace.tab.navigate.index":

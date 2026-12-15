@@ -3186,6 +3186,7 @@ export const es: TranslationResources = {
         tabsPanes: "Pestañas y paneles",
         layout: "Diseño",
         agentInput: "EntradaAgent",
+        bots: "Bots",
       },
       help: {
         openProject: "Abrir proyecto",
@@ -3234,6 +3235,9 @@ export const es: TranslationResources = {
         queueMessage: "mensaje de cola",
         muteUnmuteVoiceMode: "Silenciar el modo de voz/unmute",
         switchProject: "Cambiar proyecto",
+        nextBot: "Bot siguiente",
+        previousBot: "Bot anterior",
+        jumpToBot: "Ir a un Bot",
       },
       helpNotes: {
         showKeyboardShortcuts: "Disponible cuando el foco no está en un campo de texto o terminal.",

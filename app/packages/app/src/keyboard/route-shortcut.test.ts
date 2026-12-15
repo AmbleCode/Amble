@@ -67,6 +67,24 @@ describe("routeKeyboardShortcut — dispatch passthroughs", () => {
     });
   });
 
+  it("dispatches Bot switching with its step or position", () => {
+    expect(
+      routeKeyboardShortcut(
+        { action: "bots.navigate.relative", payload: { delta: -1 } },
+        makeCtx(),
+      ),
+    ).toEqual({
+      kind: "dispatch",
+      action: { id: "bots.navigate-relative", scope: "global", delta: -1 },
+    });
+    expect(
+      routeKeyboardShortcut({ action: "bots.navigate.index", payload: { index: 4 } }, makeCtx()),
+    ).toEqual({
+      kind: "dispatch",
+      action: { id: "bots.navigate-index", scope: "global", index: 4 },
+    });
+  });
+
   it("closes desktop settings when Escape routes through agent interrupt", () => {
     expect(
       routeKeyboardShortcut(

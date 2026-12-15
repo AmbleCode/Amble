@@ -3167,6 +3167,7 @@ export const ptBR: TranslationResources = {
         tabsPanes: "Abas e painéis",
         layout: "Layout",
         agentInput: "Entrada do agente",
+        bots: "Bots",
       },
       help: {
         openProject: "Abrir projeto",
@@ -3215,6 +3216,9 @@ export const ptBR: TranslationResources = {
         queueMessage: "Enfileirar mensagem",
         muteUnmuteVoiceMode: "Silenciar/ativar modo de voz",
         switchProject: "Trocar projeto",
+        nextBot: "Próximo Bot",
+        previousBot: "Bot anterior",
+        jumpToBot: "Ir para um Bot",
       },
       helpNotes: {
         showKeyboardShortcuts:

@@ -47,10 +47,12 @@ import { selectProjectCoordinator } from "../project-room/coordinator";
 import { FrameRoom, RoomPane, useFrameRoom } from "./room";
 import { readKindsAgain } from "../seams/live";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
+import { BotSwitchKeys } from "./bot-switch-keys";
 import { useLinkedChat, type LinkedChat } from "./linked-chat";
 import { AmbleTools, type AmbleToolOpeners, type AmbleToolRequest } from "./amble-tools";
 import { BotGroups } from "./bot-groups";
 import { BotTilesProvider } from "./bot-tiles";
+import { unseenRunNow } from "./use-bot-status";
 import { resolveChatRoute, type ChatRoute } from "./chat-route";
 import { ChatsPlace } from "./chats-place";
 import { BotsHome, HomeMessage } from "./home";
@@ -95,6 +97,8 @@ export interface BotsFrameProps {
    * person and which Bots are working are not known, so nothing claims either until it does.
    */
   loading?: boolean;
+  /** The Bots screen is in front of the person: its route is focused and the app is showing. */
+  visible?: boolean;
   /** A Bot a link opened (`/dots?specialist=`); on a phone its chat is pushed over the tabs. */
   linkedBotId: string | null;
   /** A Space or page a link opened (`/dots?space=&page=`); it opens in the Spaces place. */
@@ -483,6 +487,7 @@ function FrameBody({
   data,
   hostId,
   loading = false,
+  visible = true,
   hosts,
   linkedBotId,
   linkedPage,
@@ -586,6 +591,14 @@ function FrameBody({
     [nextChatKey, t],
   );
   const { creating, newBot, newProject, closeCreating } = useCreating(data, setNotice);
+  // A Bot with a result nobody has seen opens at that chat, however the Bot was asked for.
+  const showUnseen = useCallback(
+    (id: string) => {
+      const run = unseenRunNow(id, dataRef.current.chats);
+      if (run) setChatRequest({ dotId: id, key: nextChatKey(), action: "open", chat: run.chat });
+    },
+    [nextChatKey],
+  );
   // Where a shared screen asked to go: the frame opens it in its place and keeps the tab's root.
   useEffect(() => {
     const route = frameRoute(stack);
@@ -621,6 +634,7 @@ function FrameBody({
       return;
     }
     if (opensBot(route)) {
+      if (route.kind === "open-bot") showUnseen(route.botId);
       setBotId(route.botId);
       setChatPushed(true);
       setHome(null);
@@ -633,7 +647,7 @@ function FrameBody({
     } else {
       setNotice(t("This part is not in the new layout yet."));
     }
-  }, [closeCreating, newBot, nextChatKey, showChatRoute, size, stack, t]);
+  }, [closeCreating, newBot, nextChatKey, showChatRoute, showUnseen, size, stack, t]);
   // Until a Bot is chosen here, a wide window shows the one last open on this device.
   const shownId = botId ?? (size === "compact" ? null : data.selectedDotId);
   const dot = data.dots.find((row) => row.id === shownId) ?? null;
@@ -653,12 +667,25 @@ function FrameBody({
   const showBot = useCallback(
     (id: string) => {
       leaveRoutines();
+      showUnseen(id);
       setBotId(id);
       setChatPushed(true);
       setHome(null);
     },
-    [leaveRoutines],
+    [leaveRoutines, showUnseen],
   );
+  // The Bot a switching key arrived at, until another is shown: its composer leaves the keyboard be.
+  const [keyedBotId, setKeyedBotId] = useState<string | null>(null);
+  const showBotByKey = useCallback(
+    (id: string) => {
+      showBot(id);
+      setKeyedBotId(id);
+    },
+    [showBot],
+  );
+  useEffect(() => {
+    if (keyedBotId !== null && keyedBotId !== shownDotId) setKeyedBotId(null);
+  }, [keyedBotId, shownDotId]);
   const openHome = useCallback(() => {
     leaveRoutines();
     setHome({ requestId: null });
@@ -860,8 +887,10 @@ function FrameBody({
   const noticeRow = <NoticeRow message={notice || rosterNotice} />;
 
   const panelFor = (target: Dot) => (panel?.dotId === target.id ? panel : null);
-  const chatPlace = (target: Dot, onBack?: () => void) => (
+  const chatPlace = (target: Dot, onBack?: () => void, covered?: boolean) => (
     <BotsChat
+      onScreen={visible && !covered && !creating}
+      reachedByKey={keyedBotId === target.id}
       key={target.id}
       data={data}
       dot={target}
@@ -954,7 +983,7 @@ function FrameBody({
     if (size !== "wide") {
       shown = panelFor(target) ? botPanel(target, backToChat) : roomPaneFor();
     }
-    const chat = chatPlace(target, onBack);
+    const chat = chatPlace(target, onBack, Boolean(shown));
     return (
       <>
         <View style={shown ? styles.hidden : styles.fill}>
@@ -1043,6 +1072,13 @@ function FrameBody({
   return (
     <BotGroups data={data} openTeamChat={openTeamChat} editProject={editProject}>
       <FramePets dots={data.dots} dot={dot} />
+      <BotSwitchKeys
+        data={data}
+        hostId={hostId}
+        currentId={shownDotId}
+        enabled={visible && !creating}
+        show={showBotByKey}
+      />
       {size === "compact" ? compactBody() : besideBody()}
       <CreatingModal creating={creating} close={closeCreating} created={projectCreated} />
     </BotGroups>

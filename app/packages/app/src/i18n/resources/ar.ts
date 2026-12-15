@@ -3155,6 +3155,7 @@ export const ar: TranslationResources = {
         tabsPanes: "علامات التبويب والأجزاء",
         layout: "التخطيط",
         agentInput: "إدخال Agent",
+        bots: "البوتات",
       },
       help: {
         openProject: "مشروع مفتوح",
@@ -3203,6 +3204,9 @@ export const ar: TranslationResources = {
         queueMessage: "رسالة قائمة الانتظار",
         muteUnmuteVoiceMode: "كتم وضع الصوت /unmute",
         switchProject: "تبديل المشروع",
+        nextBot: "البوت التالي",
+        previousBot: "البوت السابق",
+        jumpToBot: "الانتقال إلى بوت",
       },
       helpNotes: {
         showKeyboardShortcuts: "متاح عندما لا يكون التركيز في حقل نص أو محطة طرفية.",

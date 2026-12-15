@@ -50,6 +50,8 @@ export type KeyboardActionId =
   | "workspace.navigate.index"
   | "workspace.navigate.relative"
   | "workspace.switcher.cycle"
+  | "bots.navigate.index"
+  | "bots.navigate.relative"
   | "sidebar.toggle.left"
   | "sidebar.toggle.right"
   | "sidebar.toggle.both"

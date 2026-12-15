@@ -5612,6 +5612,7 @@ const ukBase = {
         tabsPanes: "Вкладки й панелі",
         layout: "Макет",
         agentInput: "Поле повідомлення",
+        bots: "Боти",
         remoteDesktop: "Віддалений робочий стіл",
       },
       help: {
@@ -5657,6 +5658,9 @@ const ukBase = {
         queueMessage: "Додати повідомлення в чергу",
         muteUnmuteVoiceMode: "Вимкнути/увімкнути мікрофон у голосовому режимі",
         switchProject: "Перемкнути проєкт",
+        nextBot: "Наступний бот",
+        previousBot: "Попередній бот",
+        jumpToBot: "Перейти до бота",
         closeRemoteDesktop: "Закрити віддалений робочий стіл",
         exitRemoteDesktopFullscreen: "Вийти з повноекранного режиму",
       },

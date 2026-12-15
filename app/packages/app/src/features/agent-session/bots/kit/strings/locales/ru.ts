@@ -533,4 +533,9 @@ export const ru: Readonly<Record<Source, string>> = {
     "В Amble нельзя удалить Bot с этого экрана.",
   "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
     "Модель Bot здесь не выбирается: используйте выбор модели Amble.",
+  Finished: "Готово",
+  "Finished · {{chat}}": "Готово · {{chat}}",
+  "Failed · {{chat}}": "Ошибка · {{chat}}",
+  "Show as list": "Показать списком",
+  "Show as grid": "Показать сеткой",
 };

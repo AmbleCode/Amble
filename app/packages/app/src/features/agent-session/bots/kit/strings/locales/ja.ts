@@ -531,4 +531,9 @@ export const ja: Readonly<Record<Source, string>> = {
     "Amble では、この画面から Bot を削除できません。",
   "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
     "Bot のモデルはここでは選べません。Amble のモデル選択を使ってください。",
+  Finished: "完了",
+  "Finished · {{chat}}": "完了 · {{chat}}",
+  "Failed · {{chat}}": "失敗 · {{chat}}",
+  "Show as list": "リスト表示",
+  "Show as grid": "グリッド表示",
 };

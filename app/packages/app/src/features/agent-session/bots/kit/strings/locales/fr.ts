@@ -539,4 +539,9 @@ export const fr: Readonly<Record<Source, string>> = {
     "Amble ne permet pas de supprimer un Bot depuis cet écran.",
   "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
     "Le modèle d'un Bot ne se choisit pas ici : utilisez le sélecteur de modèles d'Amble.",
+  Finished: "Terminé",
+  "Finished · {{chat}}": "Terminé · {{chat}}",
+  "Failed · {{chat}}": "Échec · {{chat}}",
+  "Show as list": "Afficher en liste",
+  "Show as grid": "Afficher en grille",
 };

@@ -2,7 +2,6 @@
 // beside the new layout's own chat. Each Bot row also carries what the frame knows about it (status,
 // role, next run, cost, paused schedule) and its menu, through the tile details `bot-tiles.tsx`
 // provides. Nothing here changes what a Bot may do.
-import { useFetchQuery } from "@/data/query";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -15,9 +14,10 @@ import { useBotsStrings } from "../kit/strings";
 import { botsColor } from "../kit/tokens";
 import type { DotsData } from "../model";
 import { DotsNavigation, type BotsNavigationTools } from "../navigation";
-import { queries } from "../seams/queries";
 import { useNeedsYouCount } from "./answer-in-chat";
-import { HiddenBots, useHiddenBots } from "./hidden-bots";
+import { useDeviceRoster } from "./device-roster";
+import { HiddenBots } from "./hidden-bots";
+import { useBotListViewStore } from "./list-view-store";
 
 /** The width the v0.2.4 selector has beside the work. */
 export const SELECTOR_WIDTH = 260;
@@ -44,24 +44,6 @@ export interface BotsSelectorProps {
   message?: ReactNode;
 }
 
-/** The Bots this device pins to the top and the ones it hides. */
-function useDeviceRoster(enabled: boolean) {
-  const listed = useFetchQuery({
-    dataShape: "list",
-    staleTimeMs: 0,
-    ...queries.bots(),
-    enabled,
-  });
-  const hidden = useHiddenBots(enabled);
-  return useMemo(
-    () => ({
-      pinned: new Set((listed.data ?? []).filter((bot) => bot.pinned).map((bot) => bot.id)),
-      hidden: new Set((hidden ?? []).map((bot) => bot.id)),
-    }),
-    [hidden, listed.data],
-  );
-}
-
 export function BotsSelector({
   data,
   hostId,
@@ -81,9 +63,12 @@ export function BotsSelector({
   const { pinned, hidden } = useDeviceRoster(Boolean(hostId));
   const waiting = useNeedsYouCount(Boolean(hostId) && !loading);
   const note = waiting ? t("{{count}} need you", { count: waiting > 99 ? "99+" : waiting }) : "";
+  const view = useBotListViewStore((state) => state.view);
+  const toggleView = useBotListViewStore((state) => state.toggle);
+  const viewLabel = view === "grid" ? t("Show as list") : t("Show as grid");
   const listing = useMemo<BoardListing>(
-    () => ({ team: true, pinned, hidden, selectedDotId, note }),
-    [pinned, hidden, selectedDotId, note],
+    () => ({ team: true, pinned, hidden, selectedDotId, note, view, viewLabel, toggleView }),
+    [pinned, hidden, selectedDotId, note, view, viewLabel, toggleView],
   );
   const openBot = useCallback(
     (id: string) => router.push({ pathname: "/bot", params: { botId: id } }),

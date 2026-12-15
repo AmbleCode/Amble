@@ -453,6 +453,12 @@ export const SOURCES = [
   "Removing an app from this screen is not available in Amble.",
   "Deleting a Bot from this screen is not available in Amble.",
   "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.",
+  // Finished and failed runs, and the list's grid view
+  "Finished",
+  "Finished · {{chat}}",
+  "Failed · {{chat}}",
+  "Show as list",
+  "Show as grid",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

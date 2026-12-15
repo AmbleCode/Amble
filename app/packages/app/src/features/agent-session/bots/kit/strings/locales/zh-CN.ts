@@ -502,4 +502,9 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Deleting a Bot from this screen is not available in Amble.": "Amble 不支持在此界面删除 Bot。",
   "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
     "无法在此选择 Bot 的模型，请使用 Amble 的模型选择器。",
+  Finished: "已完成",
+  "Finished · {{chat}}": "已完成 · {{chat}}",
+  "Failed · {{chat}}": "失败 · {{chat}}",
+  "Show as list": "列表视图",
+  "Show as grid": "网格视图",
 };

@@ -3,16 +3,14 @@
 // chat. Before a chat is sent, that is the same start composer the current layout uses; once a
 // conversation exists, it is the canonical agent panel with the app's queue, Stop and transcript.
 // The chat body, drafts, creation, recovery and host authority keep their existing owners.
+import { ComposerAutoFocusContext } from "@/composer/auto-focus";
 import { BotsBrowserPanelContext } from "../browser-panel";
 import { ArrowLeft, Monitor, MonitorPlay, PanelRight, Plus } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { useFetchQuery } from "@/data/query";
 import { Button } from "@/components/ui/button";
-import { useSessionStore } from "@/stores/session-store";
-import { useShallow } from "zustand/react/shallow";
 import {
   getHostRuntimeStore,
   isHostRuntimeConnected,
@@ -47,9 +45,8 @@ import { BotQuickActions, useQuickDraft } from "./quick-actions";
 import { makeBotsDraftPolicy, saveBotsDraftContext, saveBotsDraftPolicy } from "../draft-policy";
 import { prepareBotsCreationDraft } from "../creation-receipts";
 import { dotsRepository as repository } from "../device-store";
-import { loadAttention } from "../seams/api/attention";
-import { KINDS } from "../seams/live";
-import { botStatusOf, type BotWaiting } from "./bot-status";
+import { useBotStatuses } from "./use-bot-status";
+import { useSeenResult } from "./use-seen-result";
 import type { FrameWidth } from "./frame-model";
 
 const BACK = buttonGlyph(ArrowLeft);
@@ -59,41 +56,6 @@ const SettingsIcon = buttonGlyph(PanelRight);
 
 /** As many Bots as one device holds. */
 const CHAT_LIMIT = 512;
-
-/** The agents with a turn running right now, as `serverId:agentId`, from every loaded host. */
-function useRunningAgents(): ReadonlySet<string> {
-  const running = useSessionStore(
-    useShallow((state) =>
-      Object.entries(state.sessions).flatMap(([serverId, session]) =>
-        [...session.agents.values()]
-          .filter((agent) => agent.status === "running")
-          .map((agent) => `${serverId}:${agent.id}`),
-      ),
-    ),
-  );
-  return useMemo(() => new Set(running), [running]);
-}
-
-/** What waits on the person, per Bot, from the host's Needs you. */
-function useWaiting(enabled: boolean): ReadonlyMap<string, BotWaiting> {
-  const { data } = useFetchQuery({
-    dataShape: "list",
-    staleTimeMs: 0,
-    queryKey: [...KINDS.needsYou, "by-bot"],
-    queryFn: loadAttention,
-    enabled,
-  });
-  return useMemo(
-    () =>
-      new Map(
-        (enabled ? (data ?? []) : []).map((row) => [
-          row.botId,
-          { approvals: row.approvals.length, questions: row.questions.length },
-        ]),
-      ),
-    [data, enabled],
-  );
-}
 
 function botName(dot: Dot, fallback: string): string {
   return dot.name.trim() || fallback;
@@ -275,6 +237,10 @@ export interface BotsChatProps {
   showBotPanel(dotId: string, group?: SpecialistSettingsGroup): void;
   /** The Bot panel is open beside or in place of this chat. */
   panelOpen?: boolean;
+  /** The person can see this chat; a result that ends while they can is marked read. */
+  onScreen?: boolean;
+  /** This Bot was reached with a switching key, so its composer does not take the keyboard. */
+  reachedByKey?: boolean;
   /** A chat the Bot panel asked to open, or to leave because it was archived or deleted. */
   chatRequest?: BotsChatRequest;
   onChatRequestApplied?(key: string): void;
@@ -283,6 +249,25 @@ export interface BotsChatProps {
   /** Text Home asked to place in this Bot's composer, once, unsent. */
   textRequest?: { key: string; text: string };
   onTextRequestApplied?(key: string): void;
+}
+
+/** A chat asked for as this place opens is the one first shown, so no other flashes before it. */
+function firstSelection(
+  data: DotsData,
+  dotId: string,
+  request: BotsChatRequest | undefined,
+): BotsConversationSelection | null {
+  const asked = request?.action === "open" ? selectionOfChat(request.chat) : null;
+  return asked ?? selectionOf(data, dotId);
+}
+
+/**
+ * Whether the composer of the chat shown may take the keyboard. Not while it is still the chat a
+ * switching key arrived at; one the person then starts or picks takes focus as usual.
+ */
+function useComposerAutoFocus(reachedByKey = false, draftId: string | null): boolean {
+  const [arrivedAt] = useState(() => (reachedByKey ? { draftId } : null));
+  return arrivedAt?.draftId !== draftId;
 }
 
 /**
@@ -300,6 +285,8 @@ export function BotsChat({
   openInCurrent,
   showBotPanel,
   panelOpen = false,
+  onScreen = true,
+  reachedByKey,
   chatRequest,
   onChatRequestApplied,
   onShownChat,
@@ -308,7 +295,7 @@ export function BotsChat({
 }: BotsChatProps) {
   const { t } = useBotsStrings();
   const [selection, setSelection] = useState<BotsConversationSelection | null>(() =>
-    selectionOf(data, dot.id),
+    firstSelection(data, dot.id, chatRequest),
   );
   // A message from Home starts a new chat for this Bot, as the current layout's Home does; it is
   // placed in the composer, never sent.
@@ -329,22 +316,14 @@ export function BotsChat({
     onChatRequestApplied?.(chatRequest.key);
   }, [chatRequest, dot.id, onChatRequestApplied]);
   const shownDraftId = selection?.draftId ?? null;
+  const autoFocus = useComposerAutoFocus(reachedByKey, shownDraftId);
   useEffect(() => {
     onShownChat?.(dot.id, shownDraftId);
   }, [dot.id, onShownChat, shownDraftId]);
-  const running = useRunningAgents();
-  const waiting = useWaiting(Boolean(hostId) && !loading);
-  const status = useMemo(() => {
-    const isRunning = (chat: DotChat) =>
-      Boolean(chat.serverId && chat.agentId && running.has(`${chat.serverId}:${chat.agentId}`));
-    return botStatusOf({
-      botId: dot.id,
-      name: botName(dot, t("Unnamed bot")),
-      waiting: waiting.get(dot.id),
-      chats: data.chats,
-      running: isRunning,
-    });
-  }, [data.chats, dot, running, t, waiting]);
+  const statusOf = useBotStatuses(data.chats, { hostId, loading });
+  const status = statusOf(dot.id, botName(dot, t("Unnamed bot")));
+  // A chat still being asked for is not the one the person came to see.
+  useSeenResult(selection, onScreen && !chatRequest);
   const source = data.taskSources?.[dot.id] ?? "";
   const connections = useHostRuntimeConnectionStatuses([startServerId(dot, hostId)]);
   const available =
@@ -498,25 +477,27 @@ export function BotsChat({
         </View>
       </View>
       {selection ? (
-        <BotsBrowserPanelContext.Provider value={browserPanel}>
-          <BotsConversationPanel
-            key={selection.draftId}
-            selection={selection}
-            active
-            isCurrent={isCurrentChat}
-            onDestination={receivePanelDestination}
-            onClose={closeChat}
-            openWorkspace={openCurrent}
-            botName={dot.name}
-            readAloud={dot.readAloud === true}
-            voice={dot.voice}
-            browserOpen={watch.open}
-            deviceBrowser={deviceBrowserFor(dot)}
-            hasBrowser={watch.hasBrowser}
-            onCloseBrowser={watch.close}
-            onOpenComputerSettings={openComputerSettings}
-          />
-        </BotsBrowserPanelContext.Provider>
+        <ComposerAutoFocusContext.Provider value={autoFocus}>
+          <BotsBrowserPanelContext.Provider value={browserPanel}>
+            <BotsConversationPanel
+              key={selection.draftId}
+              selection={selection}
+              active
+              isCurrent={isCurrentChat}
+              onDestination={receivePanelDestination}
+              onClose={closeChat}
+              openWorkspace={openCurrent}
+              botName={dot.name}
+              readAloud={dot.readAloud === true}
+              voice={dot.voice}
+              browserOpen={watch.open}
+              deviceBrowser={deviceBrowserFor(dot)}
+              hasBrowser={watch.hasBrowser}
+              onCloseBrowser={watch.close}
+              onOpenComputerSettings={openComputerSettings}
+            />
+          </BotsBrowserPanelContext.Provider>
+        </ComposerAutoFocusContext.Provider>
       ) : (
         <View style={styles.fill}>
           {dot.name.trim() ? null : (

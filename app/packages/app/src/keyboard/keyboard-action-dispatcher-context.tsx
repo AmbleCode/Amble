@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createContext, type ReactNode, useContext, useRef } from "react";
 
 import { createKeyboardActionDispatcher } from "@/keyboard/keyboard-action-dispatcher";
@@ -25,4 +26,9 @@ export function useKeyboardActionDispatcher(): KeyboardActionDispatcher {
     throw new Error("useKeyboardActionDispatcher must be used within its provider");
   }
   return dispatcher;
+}
+
+/** Whether the app's shortcuts are mounted, for a surface that can also be drawn without them. */
+export function useHasKeyboardActionDispatcher(): boolean {
+  return useContext(KeyboardActionDispatcherContext) !== null;
 }

@@ -532,4 +532,9 @@ export const es: Readonly<Record<Source, string>> = {
     "Amble no permite eliminar un Bot desde esta pantalla.",
   "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
     "El modelo de un Bot no se elige aquí: usa el selector de modelos de Amble.",
+  Finished: "Terminado",
+  "Finished · {{chat}}": "Terminado · {{chat}}",
+  "Failed · {{chat}}": "Falló · {{chat}}",
+  "Show as list": "Ver como lista",
+  "Show as grid": "Ver como cuadrícula",
 };

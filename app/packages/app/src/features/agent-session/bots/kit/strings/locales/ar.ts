@@ -517,4 +517,9 @@ export const ar: Readonly<Record<Source, string>> = {
     "لا يمكن في Amble حذف Bot من هذه الشاشة.",
   "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
     "اختر نموذج الـ Bot من منتقي النماذج في Amble وليس من هنا.",
+  Finished: "انتهى",
+  "Finished · {{chat}}": "انتهى · {{chat}}",
+  "Failed · {{chat}}": "فشل · {{chat}}",
+  "Show as list": "عرض كقائمة",
+  "Show as grid": "عرض كشبكة",
 };

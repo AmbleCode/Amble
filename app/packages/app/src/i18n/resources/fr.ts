@@ -3189,6 +3189,7 @@ export const fr: TranslationResources = {
         tabsPanes: "Onglets et panneaux",
         layout: "Disposition",
         agentInput: "Zone de saisie",
+        bots: "Bots",
       },
       help: {
         openProject: "Ouvrir un projet",
@@ -3237,6 +3238,9 @@ export const fr: TranslationResources = {
         queueMessage: "Mettre le message en file d’attente",
         muteUnmuteVoiceMode: "Couper/réactiver le micro en mode vocal",
         switchProject: "Changer de projet",
+        nextBot: "Bot suivant",
+        previousBot: "Bot précédent",
+        jumpToBot: "Aller à un Bot",
       },
       helpNotes: {
         showKeyboardShortcuts:

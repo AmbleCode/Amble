@@ -59,6 +59,7 @@ export type ShortcutSectionId =
   | "tabs-panes"
   | "layout"
   | "agent-input"
+  | "bots"
   | "remote-desktop";
 
 export interface KeyboardShortcutHelpSection {
@@ -116,6 +117,11 @@ interface ShortcutBinding {
   action: KeyboardActionId;
   combo: string;
   repeat?: false;
+  /**
+   * For a default added after people could already rebind: it has no keys while the person's own
+   * choice for something else starts with the same combo, so theirs keeps working.
+   */
+  yieldsToOverrides?: true;
   when?: ShortcutWhen;
   payload?: ShortcutPayloadDef;
   preventDefault?: boolean;
@@ -142,6 +148,7 @@ const SHORTCUT_HELP_SECTION_ORDER: readonly ShortcutSectionId[] = [
   "tabs-panes",
   "layout",
   "agent-input",
+  "bots",
   "remote-desktop",
 ];
 
@@ -151,6 +158,7 @@ const SHORTCUT_HELP_SECTION_TITLES: Record<ShortcutSectionId, string> = {
   "tabs-panes": "Tabs & Panes",
   layout: "Layout",
   "agent-input": "Agent Input",
+  bots: "Bots",
   "remote-desktop": "Remote Desktop",
 };
 
@@ -160,6 +168,7 @@ const SHORTCUT_HELP_SECTION_LABEL_KEYS: Record<ShortcutSectionId, string> = {
   "tabs-panes": "settings.shortcuts.sections.tabsPanes",
   layout: "settings.shortcuts.sections.layout",
   "agent-input": "settings.shortcuts.sections.agentInput",
+  bots: "settings.shortcuts.sections.bots",
   "remote-desktop": "settings.shortcuts.sections.remoteDesktop",
 };
 
@@ -223,6 +232,7 @@ export const SHORTCUT_HELP_ROW_ORDER: Record<ShortcutSectionId, readonly string[
     "agent-interrupt",
     "voice-mute-toggle",
   ],
+  bots: ["bots-next", "bots-prev", "bots-jump-index"],
   "remote-desktop": ["remote-desktop-disconnect", "remote-desktop-exit-fullscreen"],
 };
 
@@ -278,6 +288,9 @@ const SHORTCUT_HELP_LABEL_KEYS: Record<string, string> = {
   "dictation-toggle": "settings.shortcuts.help.startStopDictation",
   "agent-interrupt": "settings.shortcuts.help.interruptAgent",
   "voice-mute-toggle": "settings.shortcuts.help.muteUnmuteVoiceMode",
+  "bots-next": "settings.shortcuts.help.nextBot",
+  "bots-prev": "settings.shortcuts.help.previousBot",
+  "bots-jump-index": "settings.shortcuts.help.jumpToBot",
 };
 
 const SHORTCUT_HELP_NOTE_KEYS: Record<string, string> = {
@@ -288,7 +301,45 @@ const SHORTCUT_HELP_NOTE_KEYS: Record<string, string> = {
 
 // --- Binding definitions ---
 
+// Switching Bots never takes a key from typing: not in a text field, and not in a terminal, a
+// remote desktop or an embedded browser. A rebound combo may work in text fields, as elsewhere.
+const BOTS_SWITCH_WHEN: ShortcutWhen = {
+  commandCenter: false,
+  editable: false,
+  focusScope: ["other", "message-input", "editable"],
+};
+
 const SHORTCUT_BINDINGS: readonly ShortcutBinding[] = [
+  // --- Bots ---
+  // Answered only while the Bots screen is in front. Alt+Digit already jumps to a workspace or a
+  // tab, so a position is the two-step Alt+B, then the number.
+  {
+    id: "bots-navigate-next-alt-j",
+    yieldsToOverrides: true,
+    action: "bots.navigate.relative",
+    combo: "Alt+J",
+    when: BOTS_SWITCH_WHEN,
+    payload: { type: "delta", delta: 1 },
+    help: { id: "bots-next", section: "bots", label: "Next Bot" },
+  },
+  {
+    id: "bots-navigate-prev-alt-k",
+    yieldsToOverrides: true,
+    action: "bots.navigate.relative",
+    combo: "Alt+K",
+    when: BOTS_SWITCH_WHEN,
+    payload: { type: "delta", delta: -1 },
+    help: { id: "bots-prev", section: "bots", label: "Previous Bot" },
+  },
+  {
+    id: "bots-navigate-index-alt-b-digit",
+    yieldsToOverrides: true,
+    action: "bots.navigate.index",
+    combo: "Alt+B Digit",
+    when: BOTS_SWITCH_WHEN,
+    payload: { type: "index" },
+    help: { id: "bots-jump-index", section: "bots", label: "Jump to Bot" },
+  },
   {
     id: "remote-desktop-disconnect",
     action: "remote-desktop.disconnect",
@@ -1513,7 +1564,15 @@ export function isShortcutCaptureComplete(bindingId: string, combos: readonly st
   return binding?.payload?.type !== "index" || /(^|\+)(Digit|[1-9])$/.test(lastCombo);
 }
 
+/** The first combo of every override, by the binding it belongs to. */
+function overriddenFirstCombos(overrides: ShortcutOverrides): [string, string][] {
+  return Object.entries(overrides).flatMap(([id, combo]) =>
+    typeof combo === "string" ? [[id, combo.split(" ")[0] ?? ""] as [string, string]] : [],
+  );
+}
+
 export function buildEffectiveBindings(overrides: ShortcutOverrides): ParsedShortcutBinding[] {
+  const taken = overriddenFirstCombos(overrides);
   return DEFAULT_BINDINGS.map(function (binding) {
     const override = overrides[binding.id];
     if (override === UNASSIGNED_COMBO) {
@@ -1521,7 +1580,10 @@ export function buildEffectiveBindings(overrides: ShortcutOverrides): ParsedShor
     }
     // Storage is unvalidated JSON, so anything can turn up here.
     if (typeof override !== "string") {
-      return binding;
+      const first = binding.combo.split(" ")[0];
+      return binding.yieldsToOverrides && taken.some(([, combo]) => combo === first)
+        ? { ...binding, combo: "", parsedChord: [] }
+        : binding;
     }
     let parsedChord: KeyCombo[];
     try {

@@ -3082,6 +3082,7 @@ export const zhCN: TranslationResources = {
         tabsPanes: "标签和窗格",
         layout: "布局",
         agentInput: "Agent 输入",
+        bots: "Bot",
       },
       help: {
         openProject: "打开项目",
@@ -3130,6 +3131,9 @@ export const zhCN: TranslationResources = {
         queueMessage: "消息排队",
         muteUnmuteVoiceMode: "静音/取消静音语音模式",
         switchProject: "切换项目",
+        nextBot: "下一个 Bot",
+        previousBot: "上一个 Bot",
+        jumpToBot: "跳转到 Bot",
       },
       helpNotes: {
         showKeyboardShortcuts: "焦点不在文本输入框或终端内时可用。",

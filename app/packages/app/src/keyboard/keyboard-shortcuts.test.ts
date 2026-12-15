@@ -1620,3 +1620,97 @@ describe("fast workspace switcher shortcuts", () => {
     ).toBe("J");
   });
 });
+
+describe("Bot switching shortcuts", () => {
+  const platforms = [
+    { isMac: false, usesDesktopBindings: false },
+    { isMac: false, usesDesktopBindings: true },
+    { isMac: true, usesDesktopBindings: false },
+    { isMac: true, usesDesktopBindings: true },
+  ];
+  // macOS rewrites the character while Option is held, so these match by physical key.
+  const next = { altKey: true, code: "KeyJ", key: "∆" };
+  const previous = { altKey: true, code: "KeyK", key: "k" };
+  const jump = { altKey: true, code: "KeyB", key: "b" };
+  const three = { code: "Digit3", key: "3" };
+
+  it.each(platforms)("steps and jumps on %o", (platform) => {
+    expect(resolveShortcut({ event: next, context: platform }).match).toMatchObject({
+      action: "bots.navigate.relative",
+      payload: { delta: 1 },
+    });
+    expect(resolveShortcut({ event: previous, context: platform }).match).toMatchObject({
+      action: "bots.navigate.relative",
+      payload: { delta: -1 },
+    });
+    const started = resolveShortcut({ event: jump, context: platform });
+    expect(started.match).toBeNull();
+    const finished = resolveShortcut({
+      event: three,
+      context: platform,
+      chordState: started.nextChordState,
+    });
+    expect(finished.match).toMatchObject({
+      action: "bots.navigate.index",
+      payload: { index: 3 },
+    });
+  });
+
+  it.each(["message-input", "editable", "terminal", "remote-desktop", "browser"] as const)(
+    "leaves the keys alone in %s",
+    (focusScope) => {
+      for (const event of [next, previous, jump]) {
+        const result = resolveShortcut({ event, context: { focusScope } });
+        expect(result.match).toBeNull();
+        expect(result.preventDefault).toBe(false);
+        expect(result.nextChordState.step).toBe(0);
+      }
+    },
+  );
+
+  it("takes no combination another shortcut ships with", () => {
+    const mine = new Set(["Alt+J", "Alt+K", "Alt+B Digit"]);
+    const others = DEFAULT_BINDINGS.filter((binding) => !binding.action.startsWith("bots."));
+    for (const binding of others) {
+      expect(mine.has(binding.combo), binding.id).toBe(false);
+      expect(["Alt+J", "Alt+K", "Alt+B"], binding.id).not.toContain(binding.combo.split(" ")[0]);
+    }
+  });
+
+  it("lets a rebound key work in a text field, never in a terminal", () => {
+    const bindings = buildEffectiveBindings({ "bots-navigate-next-alt-j": "Ctrl+Alt+J" });
+    const event = { altKey: true, ctrlKey: true, code: "KeyJ", key: "j" };
+    expect(
+      resolveShortcut({ event, bindings, context: { focusScope: "message-input" } }).match,
+    ).toMatchObject({ action: "bots.navigate.relative" });
+    expect(
+      resolveShortcut({ event, bindings, context: { focusScope: "terminal" } }).match,
+    ).toBeNull();
+  });
+
+  it.each([
+    ["Alt+J", next],
+    ["Alt+B", jump],
+  ])("steps aside where the person gave %s to something else", (combo, event) => {
+    const bindings = buildEffectiveBindings({ "workspace-pane-focus-down-cmd-shift-down": combo });
+    expect(resolveShortcut({ event, bindings, context: { isMac: true } }).match?.action).toBe(
+      "workspace.pane.focus.down",
+    );
+    // The others keep their keys.
+    expect(
+      resolveShortcut({ event: previous, bindings, context: { isMac: true } }).match?.action,
+    ).toBe("bots.navigate.relative");
+  });
+
+  it("lists them in their own section of the shortcuts sheet", () => {
+    const bots = buildKeyboardShortcutHelpSections(platforms[0]!).find(
+      (section) => section.id === "bots",
+    );
+    expect(bots?.titleKey).toBe("settings.shortcuts.sections.bots");
+    expect(bots?.rows.map((row) => [row.id, row.chord])).toEqual([
+      ["bots-next", [["alt", "J"]]],
+      ["bots-prev", [["alt", "K"]]],
+      ["bots-jump-index", [["alt", "B"], ["1-9"]]],
+    ]);
+  });
+});

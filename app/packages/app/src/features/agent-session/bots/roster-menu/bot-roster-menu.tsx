@@ -201,19 +201,29 @@ function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActio
 export function BotRosterRow({
   dot,
   actions,
+  layout,
   children,
 }: {
   dot: Dot;
   actions: BotRosterActions;
+  /** `"grid"` puts More over the corner of a compact grid cell instead of beside a row. */
+  layout?: "grid";
   children: ReactNode;
 }): ReactElement {
   const { t } = useTranslation();
   const compact = useIsCompactFormFactor();
   const label = t("More actions for {{name}}", { name: botLabel(dot, t("Unnamed bot")) });
+  const grid = layout === "grid";
+  const size = compact ? styles.moreTouch : styles.more;
+  const moreStyle = useMemo(() => (grid ? [size, styles.moreCorner] : size), [grid, size]);
   return (
-    <View style={styles.frame} testID={`bot-roster-frame-${dot.id}`}>
+    <View style={grid ? styles.cell : styles.frame} testID={`bot-roster-frame-${dot.id}`}>
       <ContextMenu>
-        <ContextMenuTrigger contextOnly enabledOnMobile={false} style={styles.rowSlot}>
+        <ContextMenuTrigger
+          contextOnly
+          enabledOnMobile={false}
+          style={grid ? null : styles.rowSlot}
+        >
           {children}
         </ContextMenuTrigger>
         <RosterMenuSurface dot={dot} actions={actions} />
@@ -222,7 +232,7 @@ export function BotRosterRow({
         <MenuTrigger
           accessibilityRole="button"
           accessibilityLabel={label}
-          style={compact ? styles.moreTouch : styles.more}
+          style={moreStyle}
           testID={`bot-roster-more-${dot.id}`}
         >
           <MoreHorizontal size={16} color={styles.moreIcon.color} />
@@ -236,6 +246,8 @@ export function BotRosterRow({
 const styles = StyleSheet.create((theme) => ({
   frame: { flexDirection: "row", alignItems: "center", gap: theme.spacing[0.5] },
   rowSlot: { flex: 1, minWidth: 0 },
+  cell: { position: "relative" },
+  moreCorner: { position: "absolute", top: 0, right: 0 },
   more: {
     width: 28,
     height: 28,

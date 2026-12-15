@@ -3192,6 +3192,7 @@ export const ko: TranslationResources = {
         tabsPanes: "탭 및 창",
         layout: "레이아웃",
         agentInput: "에이전트 입력",
+        bots: "Bot",
       },
       help: {
         openProject: "프로젝트 열기",
@@ -3240,6 +3241,9 @@ export const ko: TranslationResources = {
         queueMessage: "메시지 대기열에 추가",
         muteUnmuteVoiceMode: "음성 모드 음소거/해제",
         switchProject: "프로젝트 전환",
+        nextBot: "다음 Bot",
+        previousBot: "이전 Bot",
+        jumpToBot: "Bot으로 이동",
       },
       helpNotes: {
         showKeyboardShortcuts: "포커스가 텍스트 필드나 터미널에 있지 않을 때 사용할 수 있습니다.",

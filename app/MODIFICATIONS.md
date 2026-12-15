@@ -786,6 +786,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/keyboard/focus-scope.ts`
 - `packages/app/src/keyboard/internal/overlay-contract.ts`
 - `packages/app/src/keyboard/internal/overlay-registration.web.ts`
+- `packages/app/src/keyboard/keyboard-action-dispatcher-context.tsx`
 - `packages/app/src/keyboard/keyboard-action-dispatcher.ts`
 - `packages/app/src/keyboard/keyboard-shortcuts.test.ts`
 - `packages/app/src/keyboard/keyboard-shortcuts.ts`

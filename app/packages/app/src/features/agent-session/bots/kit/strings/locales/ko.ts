@@ -525,4 +525,9 @@ export const ko: Readonly<Record<Source, string>> = {
     "Amble에서는 이 화면에서 Bot을 삭제할 수 없습니다.",
   "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
     "여기에서는 Bot의 모델을 선택할 수 없습니다. Amble의 모델 선택기를 사용하세요.",
+  Finished: "완료됨",
+  "Finished · {{chat}}": "완료됨 · {{chat}}",
+  "Failed · {{chat}}": "실패 · {{chat}}",
+  "Show as list": "목록으로 보기",
+  "Show as grid": "그리드로 보기",
 };

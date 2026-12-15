@@ -17,8 +17,11 @@ export interface BotTileDetail {
   status?: string;
   /** The status dot's state, drawn with `getStatusDotColor`; null draws none. */
   bucket?: SidebarStateBucket | null;
-  /** Puts the tile in its roster menu (right click and More), which then replaces the chevron. */
-  frame?: (tile: ReactNode) => ReactNode;
+  /**
+   * Puts the tile in its roster menu (right click and More), which then replaces the chevron.
+   * `"grid"` asks for the menu a compact grid cell holds, with More over its corner.
+   */
+  frame?: (tile: ReactNode, layout?: "grid") => ReactNode;
   /** What an installed extension adds under the Bot's lines, such as its badges. */
   extra?: ReactNode;
 }

@@ -5,60 +5,22 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useFetchQuery } from "@/data/query";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { useBotsStrings } from "../kit/strings";
-import { useShallow } from "zustand/react/shallow";
-import { useSessionStore } from "@/stores/session-store";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { dotsRepository as repository } from "../device-store";
 import { BotTileDetails, type BotTileDetail } from "../kit/components/bot-tile";
-import type { DotChat, DotsData } from "../model";
+import type { DotsData } from "../model";
 import { FactsText } from "../bots-overview/roster-parts";
 import type { BotRowFacts } from "../bots-overview/row-facts-model";
 import { useBotRowFacts } from "../bots-overview/use-row-facts";
 import { ChordsBotBadges } from "../extensions/index";
 import { BotRosterRow, useBotRosterActions, type BotRosterActions } from "../roster-menu";
-import { loadAttention } from "../seams/api/attention";
 import { hideBot, pinBot, unpinBot } from "../seams/api/bots";
 import { KINDS } from "../seams/live";
 import { ORGANIZATION_ID } from "../seams/principal";
 import { queries } from "../seams/queries";
 import { assignProjectBot } from "../actions";
 import { deleteBotLikeSettings } from "./bot-removal";
-import { botStatusOf, type BotWaiting } from "./bot-status";
-
-/** The agents with a turn running right now, as `serverId:agentId`, from every loaded host. */
-function useRunningAgents(): ReadonlySet<string> {
-  const running = useSessionStore(
-    useShallow((state) =>
-      Object.entries(state.sessions).flatMap(([serverId, session]) =>
-        [...session.agents.values()]
-          .filter((agent) => agent.status === "running")
-          .map((agent) => `${serverId}:${agent.id}`),
-      ),
-    ),
-  );
-  return useMemo(() => new Set(running), [running]);
-}
-
-/** What waits on the person, per Bot, from the host's Needs you. */
-function useWaiting(enabled: boolean): ReadonlyMap<string, BotWaiting> {
-  const { data } = useFetchQuery({
-    dataShape: "list",
-    staleTimeMs: 0,
-    queryKey: [...KINDS.needsYou, "by-bot"],
-    queryFn: loadAttention,
-    enabled,
-  });
-  return useMemo(
-    () =>
-      new Map(
-        (enabled ? (data ?? []) : []).map((row) => [
-          row.botId,
-          { approvals: row.approvals.length, questions: row.questions.length },
-        ]),
-      ),
-    [data, enabled],
-  );
-}
+import { useBotStatuses } from "./use-bot-status";
 
 /** The project's name is already the heading the Bot is listed under, so the line leaves it out. */
 function rowFacts(facts: BotRowFacts | undefined): BotRowFacts | undefined {
@@ -90,8 +52,7 @@ export function BotTilesProvider({
 }) {
   const { t } = useBotsStrings();
   const client = useQueryClient();
-  const running = useRunningAgents();
-  const waiting = useWaiting(Boolean(hostId) && !loading);
+  const statusOf = useBotStatuses(data.chats, { hostId, loading });
   const { facts, setSchedulePaused } = useBotRowFacts(data);
   const listed = useFetchQuery({
     dataShape: "list",
@@ -168,17 +129,9 @@ export function BotTilesProvider({
   const detailOf = useCallback(
     (botId: string): BotTileDetail | undefined => {
       const dot = data.dots.find((row) => row.id === botId);
-      const isRunning = (chat: DotChat) =>
-        Boolean(chat.serverId && chat.agentId && running.has(`${chat.serverId}:${chat.agentId}`));
       const status = loading
         ? { line: t("Loading…"), bucket: null }
-        : botStatusOf({
-            botId,
-            name: dot?.name ?? "",
-            waiting: waiting.get(botId),
-            chats: data.chats,
-            running: isRunning,
-          });
+        : statusOf(botId, dot?.name ?? "");
       return {
         status: status.line,
         bucket: status.bucket,
@@ -195,15 +148,15 @@ export function BotTilesProvider({
         ) : undefined,
         // A Bot this device does not hold yet has no menu: its owners act on the device's copy.
         frame: dot
-          ? (tile) => (
-              <BotRosterRow dot={dot} actions={actions}>
+          ? (tile, layout) => (
+              <BotRosterRow dot={dot} actions={actions} layout={layout}>
                 {tile}
               </BotRosterRow>
             )
           : undefined,
       };
     },
-    [actions, data.chats, data.dots, facts, loading, running, t, waiting],
+    [actions, data.chats, data.dots, facts, loading, statusOf, t],
   );
   return <BotTileDetails.Provider value={detailOf}>{children}</BotTileDetails.Provider>;
 }

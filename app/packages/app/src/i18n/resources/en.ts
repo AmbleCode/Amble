@@ -3270,6 +3270,7 @@ export const en = {
         tabsPanes: "Tabs & Panes",
         layout: "Layout",
         agentInput: "Agent Input",
+        bots: "Bots",
       },
       help: {
         openProject: "Open project",
@@ -3318,6 +3319,9 @@ export const en = {
         queueMessage: "Queue message",
         muteUnmuteVoiceMode: "Mute/unmute voice mode",
         switchProject: "Switch project",
+        nextBot: "Next Bot",
+        previousBot: "Previous Bot",
+        jumpToBot: "Jump to Bot",
       },
       helpNotes: {
         showKeyboardShortcuts: "Available when focus is not in a text field or terminal.",

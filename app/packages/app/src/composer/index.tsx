@@ -48,6 +48,7 @@ import {
   useContext,
   type ReactElement,
 } from "react";
+import { ComposerAutoFocusContext } from "@/composer/auto-focus";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { CHAT_COLUMN_RAIL_DATASET } from "@/chat-rail";
@@ -3331,7 +3332,9 @@ function ComposerContentImpl({
   );
 
   // Focusing the composer on a touch screen raises the on-screen keyboard over the conversation.
-  const messageInputAutoFocus = autoFocus && isDesktopWebBreakpoint && hasFinePointer;
+  const mayAutoFocus = useContext(ComposerAutoFocusContext);
+  const messageInputAutoFocus =
+    autoFocus && mayAutoFocus && isDesktopWebBreakpoint && hasFinePointer;
   const submitLoadingPressHandler = isAgentRunning ? handleCancelAgent : undefined;
   const displayError =
     externalError || sendError || failedStartupSettings?.errorMessage || queuedSendError;

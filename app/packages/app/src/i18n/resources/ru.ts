@@ -3176,6 +3176,7 @@ export const ru: TranslationResources = {
         tabsPanes: "Вкладки и панели",
         layout: "Макет",
         agentInput: "Ввод для агента",
+        bots: "Боты",
       },
       help: {
         openProject: "Открыть проект",
@@ -3224,6 +3225,9 @@ export const ru: TranslationResources = {
         queueMessage: "Поставить сообщение в очередь",
         muteUnmuteVoiceMode: "Выключить/включить звук в голосовом режиме",
         switchProject: "Сменить проект",
+        nextBot: "Следующий бот",
+        previousBot: "Предыдущий бот",
+        jumpToBot: "Перейти к боту",
       },
       helpNotes: {
         showKeyboardShortcuts: "Доступно, когда фокус находится не в текстовом поле или терминале.",

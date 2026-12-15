@@ -532,4 +532,9 @@ export const ptBR: Readonly<Record<Source, string>> = {
     "O Amble não permite excluir um Bot nesta tela.",
   "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
     "O modelo de um Bot não é escolhido aqui: use o seletor de modelos do Amble.",
+  Finished: "Concluído",
+  "Finished · {{chat}}": "Concluído · {{chat}}",
+  "Failed · {{chat}}": "Falhou · {{chat}}",
+  "Show as list": "Ver como lista",
+  "Show as grid": "Ver como grade",
 };

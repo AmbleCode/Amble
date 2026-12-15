@@ -220,6 +220,7 @@ export function NextBotsScreen() {
                   data={snapshot.data}
                   hostId={serverId}
                   loading={loading}
+                  visible={visible}
                   hosts={createHosts}
                   linkedBotId={linkedBot}
                   linkedPage={linkedPage}
