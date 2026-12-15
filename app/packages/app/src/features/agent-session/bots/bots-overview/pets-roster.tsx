@@ -24,6 +24,7 @@ import {
   type AssignProject,
 } from "./roster-parts";
 import { rosterStyles } from "./roster-styles";
+import { chatDateLabel } from "./team-chats-model";
 import { FactsRevealed, useRowHighlight } from "./row-highlight";
 
 export interface RosterHandlers {
@@ -103,7 +104,7 @@ function summaryLines(t: BotsT, item: HubItem, name: string) {
     : (chatTitle ?? t("Start a conversation"));
   const time =
     item.bucket === "ready" && !item.draft && item.chat
-      ? new Date(item.chat.createdAt).toLocaleDateString()
+      ? chatDateLabel(item.chat.createdAt)
       : null;
   return { secondary, time };
 }
