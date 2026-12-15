@@ -833,6 +833,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/mobile-panels/presentation.tsx`
 - `packages/app/src/mobile-panels/provider.tsx`
 - `packages/app/src/navigation/settings-navigation.ts`
+- `packages/app/src/navigation/settings-presentation/index.ts`
 - `packages/app/src/notification-open/model.test.ts`
 - `packages/app/src/notification-open/model.ts`
 - `packages/app/src/notification-open/react/index.tsx`
