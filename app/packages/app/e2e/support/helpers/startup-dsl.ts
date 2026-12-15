@@ -177,7 +177,11 @@ class StartupAssertions {
     await expect(
       this.page.getByTestId("sidebar-mobile-more-content").getByTestId("sidebar-add-project"),
     ).toBeVisible();
-    await this.page.getByTestId("sidebar-hosts-trigger").filter({ visible: true }).click();
+    // The host card behind the sheet carries the same id; the computers row is the sheet's own.
+    await this.page
+      .getByTestId("sidebar-mobile-more-content")
+      .getByTestId("sidebar-hosts-trigger")
+      .click();
     const hostRow = this.page.getByTestId(`sidebar-host-row-${input.serverId}`);
     await expect(hostRow).toBeVisible({ timeout: 15_000 });
     await expect(hostRow).toContainText(input.label);
