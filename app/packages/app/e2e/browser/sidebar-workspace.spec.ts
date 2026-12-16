@@ -679,15 +679,15 @@ test.describe("Mobile sidebar panelState transition", () => {
     await expectMobileAgentSidebarHidden(page);
   });
 
-  test("places the close button above the More row instead of over it", async ({ page }) => {
+  test("places the Home row above the More row instead of over it", async ({ page }) => {
     await gotoAppShell(page);
     await openMobileAgentSidebar(page);
     await expectMobileAgentSidebarVisible(page);
 
     const moreRow = await page.getByTestId("sidebar-more").boundingBox();
-    const closeButton = await page.getByTestId("sidebar-close").boundingBox();
-    if (!moreRow || !closeButton) throw new Error("More row and close button must render");
-    expect(closeButton.y + closeButton.height).toBeLessThanOrEqual(moreRow.y);
+    const homeRow = await page.getByTestId("sidebar-home").boundingBox();
+    if (!moreRow || !homeRow) throw new Error("More row and Home row must render");
+    expect(homeRow.y + homeRow.height).toBeLessThanOrEqual(moreRow.y);
   });
 
   test("keeps a pinned workspace rendered while the retained sidebar is closed", async ({
