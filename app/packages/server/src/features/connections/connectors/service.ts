@@ -68,6 +68,8 @@ export interface ConnectorsServiceDeps {
   /** Injected in tests. The default is the ADR-0150 guarded fetch (https, pinned address). */
   fetch?: ConnectorsFetch;
   now?: () => number;
+  /** Whether the plan lets this computer connect a new app. */
+  planAllows?: () => boolean;
   /** The agent manager's captured launches (ADR-0333). Absent: agent apps are unavailable. */
   agents?: ConnectorAgentManagerView;
   /** Injected in tests. The default is the reviewed `tools/list` reader (ADR-0334). */
@@ -268,6 +270,7 @@ export class ConnectorsService {
 
   async connect(input: ConnectorConnectInput): Promise<ConnectorActionResult> {
     const definition = this.definition(input.connectorId);
+    if (this.deps.planAllows?.() === false) throw new ConnectorsError(codes.PLAN_REQUIRED);
     // A hidden app takes no new connection; a saved one can still sign in or replace its key.
     if (
       !isConnectorListed(definition.id) &&

@@ -92,6 +92,10 @@ import { extendBotsSessionServices } from "../features/agent-session/bots/sessio
 import { createHarnessExperimentService } from "../features/providers/harness-experiments/index.js";
 import { createIntegrationContextService } from "../features/connections/integration-context/index.js";
 import { createServiceConnectionToolPort } from "../features/connections/service-connections/index.js";
+import {
+  connectionsIncluded,
+  planGatedIntegrationContext,
+} from "../features/connections/plan/index.js";
 import { countRunningAgents } from "../features/events-and-schedules/keep-awake-agents/index.js";
 import { createFileObserver } from "./file-observer/index.js";
 import { createSemanticSearchService } from "../features/retrieval/semantic-search/index.js";
@@ -2150,7 +2154,11 @@ async function assemblePaseoDaemon({
     read: (connectionId) => usageResets.liveUsage(connectionId),
   });
   const imageInput = await createHostImageInputStaging(config.paseoHome, logger);
+  // Assigned once the preview entitlement exists; unassigned reads as Free.
+  let connectionHostTier: (() => string | null) | null = null;
+  const planIncludesConnections = () => connectionsIncluded(connectionHostTier?.());
   const agentManager: AgentManager = new AgentManager({
+    connectionsPlanCheck: planIncludesConnections,
     imageInputStaging: imageInput.owner,
     agentOwnerCheck: createAgentOwnerCheck(remoteOwner.access),
     connectedAccountsCheck: (owner) =>
@@ -3608,7 +3616,7 @@ async function assemblePaseoDaemon({
           unavailableReason: (provider) =>
             agentManager.managerCoordinatorUnavailableReason(provider),
         }),
-      connectors: integrationContextService,
+      connectors: planGatedIntegrationContext(integrationContextService, planIncludesConnections),
       connectionGeneration: (provider) =>
         integrationConnectionGeneration(config.paseoHome, provider),
       checkOutcome: managerOutcome.check,
@@ -3639,7 +3647,6 @@ async function assemblePaseoDaemon({
     remoteOwner.setManagerPeerDoor(managerPeer.door);
   }
 
-  let connectionHostTier: (() => string | null) | null = null;
   const serviceConnectionTools = createServiceConnectionToolPort({
     paseoHome: config.paseoHome,
     getHostTier: () => connectionHostTier?.() ?? "free",
@@ -4286,6 +4293,7 @@ async function assemblePaseoDaemon({
   // host-private files and registry entries are ordinary MCP servers reached through the
   // existing Tools and Bots connections path.
   const connectors = new ConnectorsService({
+    planAllows: planIncludesConnections,
     accounts: new ConnectorAccountStore(path.join(config.paseoHome, "connectors", "accounts.json")),
     oauth: mcpOauth,
     agents: agentManager,

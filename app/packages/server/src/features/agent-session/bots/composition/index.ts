@@ -154,6 +154,7 @@ import { createBotsTrackingHost } from "../page-tracking/index.js";
 import { FileBotsResearchAdmissions, BotsResearchRunner } from "../research-runner/index.js";
 import { createBotsResearchConfiguration } from "../research-host/index.js";
 import { createBotsConnectionsHost } from "../connections-host/index.js";
+import { isConnectorServer } from "../../../connections/plan/index.js";
 import { BotsStandingAnswers, FileBotsStandingPersistence } from "../connections/index.js";
 import { createBotsResponsibilitiesHost } from "../responsibilities-host/index.js";
 import { createBotsResponsibilityDelivery } from "../responsibility-updates/index.js";
@@ -1248,6 +1249,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       return botsResponsibilitiesHost.monitorContext(agentId);
     },
     directory: path.join(config.paseoHome, "bot", "connections"),
+    planRefuses: (name, server) =>
+      !agentManager.connectionsIncluded() && isConnectorServer(name, server),
     pages: botsPagesHost.service,
     authorizeAgent: botsPagesHost.authorizeAgent,
     agentScope: botsAgentScope,

@@ -265,6 +265,51 @@ const read = async (f: ReturnType<typeof fixture>, action: BotConnectionAction) 
   return result.action;
 };
 
+describe("Connections on a plan that does not include them", () => {
+  it("runs a connected app on an included plan, and refuses it once the plan drops", async () => {
+    const f = fixture();
+    let refused = false;
+    f.ports.planRefuses = () => refused;
+    await f.ready();
+    await f.run({
+      action: "set_tool",
+      serverName: "mail",
+      toolName: "lookup",
+      expectedRevision: 2,
+      enabled: true,
+      requiresApproval: false,
+    });
+    const first = await f.prepare("lookup");
+    const ran = await f.run(
+      { action: "run_action", actionId: first.id, expectedDigest: first.digest },
+      f.agent,
+    );
+    expect(ran).toMatchObject({ type: "action", action: { status: "result" } });
+    const held = await f.prepare("lookup", "second@example.test");
+    refused = true;
+    await expect(
+      f.run({ action: "run_action", actionId: held.id, expectedDigest: held.digest }, f.agent),
+    ).rejects.toMatchObject({ code: "BOT_CONNECTIONS_DENIED" });
+    await expect(f.prepare("lookup", "third@example.test")).rejects.toMatchObject({
+      code: "BOT_CONNECTIONS_DENIED",
+    });
+    expect(f.call).toHaveBeenCalledOnce();
+
+    const tools = new Map<string, PaseoToolDefinition["handler"]>();
+    registerBotsConnectionToolsInScope(
+      { callerAgentId: "agent" },
+      { service: f.service, resolveAccess: async () => f.agent },
+      (name, _config, handler) => tools.set(name, handler),
+    );
+    const reply = await tools.get("list_bot_connection_tools")!({ serverName: "mail" }, {});
+    expect(reply.content).toEqual([
+      { type: "text", text: "Connections are included in Amble Premium and above." },
+    ]);
+    // The owner can still look at what is set up.
+    await expect(f.run({ action: "snapshot" })).resolves.toMatchObject({ type: "snapshot" });
+  });
+});
+
 describe("Bot connection authority and immutable actions", () => {
   it("reserves exact prelaunch scope without granting data; unrelated agents remain unchanged", async () => {
     const f = fixture();

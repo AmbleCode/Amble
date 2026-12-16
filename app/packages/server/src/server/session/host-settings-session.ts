@@ -11,6 +11,7 @@ import {
   removeIntegrationConnection,
   saveIntegrationConnection,
 } from "../../features/connections/integration-context/index.js";
+import { CONNECTIONS_PLAN_REQUIRED } from "../../features/connections/plan/index.js";
 import type { McpOauthService, McpOauthStatus } from "../../features/mcp/mcp-oauth/index.js";
 import {
   ConnectorsError,
@@ -63,6 +64,8 @@ type HostSettingsMessage = Extract<
 
 export interface HostSettingsSessionOptions {
   paseoHome: string;
+  /** Whether the plan lets this computer connect a new app. */
+  connectionsIncluded?: () => boolean;
   daemonConfigStore: Pick<DaemonConfigStore, "get" | "patch" | "patchSync">;
   speechSettings?: SpeechSettingsService;
   /** Daemon-wide remote MCP sign-in (ADR-0150). Absent: the feature is not advertised. */
@@ -250,6 +253,8 @@ export class HostSettingsSession {
         });
         return;
       case "integrations.connection.save.request":
+        if (this.options.connectionsIncluded?.() === false)
+          throw new Error(CONNECTIONS_PLAN_REQUIRED);
         emit({
           type: "integrations.connection.save.response",
           payload: {

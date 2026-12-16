@@ -61,6 +61,7 @@ import {
 } from "../../../../integrations/bot-mcp/index.js";
 import {
   BotsConnectionsError,
+  BotsConnectionsPlanError,
   BotsConnectionsStateSchema,
   type BotsConnectionsAccess,
   type BotsConnectionsCode,
@@ -680,6 +681,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       .digest("hex");
     return { config, revision };
   }
+  private assertPlan(serverName: string): void {
+    const config = this.ports.registrySnapshot().servers[serverName];
+    if (config && this.ports.planRefuses?.(serverName, config))
+      throw new BotsConnectionsPlanError();
+  }
   private catalog(state: BotsConnectionsState, target: BotConnectionTarget, serverName: string) {
     const catalog = state.catalogs.find(
       (row) => row.dotId === target.dotId && row.serverName === serverName,
@@ -809,6 +815,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     const { seal, ...body } = BotConnectionMonitorSourceSchema.parse(source);
     if (seal !== this.sourceSeal(state, body)) fail("BOT_CONNECTIONS_DENIED");
     if (source.expiresAt <= this.now()) fail("BOT_CONNECTIONS_EXPIRED");
+    this.assertPlan(source.serverName);
     await this.assertServerAllowed(access.ownerId, source.serverName);
     const catalog = this.catalog(state, source.target, source.serverName);
     const current = this.config(state, source.serverName);
@@ -1462,6 +1469,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     signal?: AbortSignal,
   ) {
     const binding = await this.usable(access, state, row.target, signal);
+    this.assertPlan(row.serverName);
     await this.assertServerAllowed(access.ownerId, row.serverName);
     const asks = await this.asks(access.ownerId, row.target.dotId);
     const catalog = this.catalog(state, row.target, row.serverName);
@@ -2489,6 +2497,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     signal?: AbortSignal,
   ): Promise<BotConnectionsResult> {
     await this.usable(access, state, request.target, signal);
+    if (access.actor === "agent") this.assertPlan(request.serverName);
     const catalog = this.catalog(state, request.target, request.serverName);
     if (this.config(state, request.serverName).revision !== catalog.configRevision)
       fail("BOT_CONNECTIONS_CHANGED");
@@ -2708,6 +2717,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     signal?: AbortSignal,
   ): Promise<BotConnectionsResult> {
     const binding = await this.usable(access, state, request.target, signal);
+    this.assertPlan(request.serverName);
     await this.assertServerAllowed(access.ownerId, request.serverName);
     const { catalog, selected, resourceUri, toolName, tool, requiresApproval, args } =
       this.preparationInput(state, request, await this.asks(access.ownerId, request.target.dotId));

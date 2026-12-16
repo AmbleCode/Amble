@@ -6,6 +6,11 @@ import {
   mayReachChat,
   withoutHostAccountServers,
 } from "../../features/connections/device-access/index.js";
+import {
+  CONNECTIONS_PLAN_REQUIRED,
+  connectorServers,
+  isConnectorToolName,
+} from "../../features/connections/plan/index.js";
 import { createHostMetadataWriteGuard } from "../file-explorer/host-metadata-policy.js";
 import { providerRunOptions } from "../../features/agent-session/agent-run-options/index.js";
 import type { StandingIntentHost } from "../../features/chat-agents/standing-intents/index.js";
@@ -904,6 +909,8 @@ export interface AgentManagerOptions {
   agentOwnerCheck?: (owner: AgentOwner) => boolean;
   /** Whether agents with this stored owner may use the computer's connected accounts. */
   connectedAccountsCheck?: (owner: AgentOwner) => boolean;
+  /** Whether this computer's plan includes Connections. */
+  connectionsPlanCheck?: () => boolean;
   /** Host-only source evidence capture at actual foreground admission; never a provider option. */
   runEvidenceAdmission?: RunEvidenceAdmissionPort;
   pluginLifecycle?: PluginLifecycle;
@@ -1860,6 +1867,11 @@ export class AgentManager {
 
   private readonly agentOwnerCheck: AgentManagerOptions["agentOwnerCheck"];
   private readonly connectedAccountsCheck: AgentManagerOptions["connectedAccountsCheck"];
+  private readonly connectionsPlanCheck: AgentManagerOptions["connectionsPlanCheck"];
+
+  connectionsIncluded(): boolean {
+    return this.connectionsPlanCheck?.() ?? true;
+  }
 
   /** No stored owner (this computer's own chats), or a device that has been given them. */
   mayUseConnectedAccounts(owner: AgentOwner | undefined): boolean {
@@ -1907,6 +1919,7 @@ export class AgentManager {
   constructor(options: AgentManagerOptions) {
     this.agentOwnerCheck = options.agentOwnerCheck;
     this.connectedAccountsCheck = options.connectedAccountsCheck;
+    this.connectionsPlanCheck = options.connectionsPlanCheck;
     this.imageValidator = options.imageValidator ?? new HostImageValidator();
     this.imageInputStaging = options.imageInputStaging ?? new InputImageStaging();
     this.pluginLifecycle = options.pluginLifecycle;
@@ -12295,6 +12308,26 @@ export class AgentManager {
       }
     }
 
+    // A chat started before the plan changed still holds its connector servers.
+    if (
+      !options?.fromHistory &&
+      !this.connectionsIncluded() &&
+      isConnectorToolName(event.request.name, this.hostMcpServers)
+    ) {
+      try {
+        await this.respondToPermission(agent.id, event.request.id, {
+          behavior: "deny",
+          message: CONNECTIONS_PLAN_REQUIRED,
+        });
+        flags.shouldDispatchEvent = false;
+        flags.shouldNotifyWaiters = false;
+        return;
+      } catch (error) {
+        this.logger.warn({ err: error, agentId: agent.id }, "Failed to deny a connector tool");
+        if (this.agents.get(agent.id) !== agent) return;
+      }
+    }
+
     if (!options?.fromHistory && this.cloudBotPermissionPolicy) {
       void this.answerCloudBotPermission(agent, event.request);
       return;
@@ -13550,9 +13583,11 @@ export class AgentManager {
     owner: AgentOwner | undefined,
   ): AgentSessionConfig {
     const resolved = this.resolveUngatedProviderLaunchConfig(launchConfig, launchContext);
-    return this.mayUseConnectedAccounts(owner)
+    if (!this.mayUseConnectedAccounts(owner))
+      return withoutHostAccountServers(resolved, this.hostMcpServers);
+    return this.connectionsIncluded()
       ? resolved
-      : withoutHostAccountServers(resolved, this.hostMcpServers);
+      : withoutHostAccountServers(resolved, connectorServers(this.hostMcpServers));
   }
 
   private resolveUngatedProviderLaunchConfig(

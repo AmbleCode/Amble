@@ -5,6 +5,7 @@ import type {
   ServiceConnectionOAuthStartResult,
 } from "@getpaseo/protocol/messages";
 import { listIntegrationConnections } from "../integration-context/index.js";
+import { CONNECTIONS_PLAN_REQUIRED } from "../plan/index.js";
 import { OAUTH_SERVICES, TOKEN_SERVICES, findOAuthService } from "./catalog.js";
 import { ServiceConnectionError } from "./errors.js";
 import { findContentAdapter, invalidParamsMessage } from "./oauth/adapters.js";
@@ -53,6 +54,8 @@ function isObviouslyNotAccessToken(value: string): boolean {
 export interface CreateServiceConnectionsOptions {
   paseoHome: string;
   isAuthorized: () => boolean;
+  /** Whether the plan lets this computer connect a new service. */
+  planAllows?: () => boolean;
   clients?: OAuthClients;
   fetchImpl?: typeof fetch;
   now?: () => number;
@@ -144,6 +147,8 @@ export function createServiceConnectionsService(options: CreateServiceConnection
             : "unknown_provider",
           message: "OAuth is not available for this service.",
         };
+      if (options.planAllows?.() === false)
+        return { status: "error", code: "unsupported", message: CONNECTIONS_PLAN_REQUIRED };
       const result = await flow.start(service);
       assertAuthorized();
       return result;
@@ -232,6 +237,8 @@ export function createServiceConnectionsService(options: CreateServiceConnection
           message: "OAuth is not available for this service.",
         };
       }
+      if (options.planAllows?.() === false)
+        return { status: "error", code: "unsupported", message: CONNECTIONS_PLAN_REQUIRED };
       const accessToken = input.accessToken.trim();
       if (!/^[\x21-\x7e]+$/.test(accessToken) || isObviouslyNotAccessToken(accessToken)) {
         return {

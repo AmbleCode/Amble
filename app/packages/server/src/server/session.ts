@@ -420,6 +420,7 @@ import {
   type CrossHostToolAccess,
 } from "../features/cross-host/cross-host-tools/index.js";
 import { readIntegrationContext } from "../features/connections/integration-context/index.js";
+import { isConnectorServer } from "../features/connections/plan/index.js";
 import { createConfigurationPreflightSession } from "../features/safety/configuration-preflight-session/index.js";
 import { createConfigurationPreflightSources } from "../features/safety/configuration-preflight-sources/index.js";
 import {
@@ -2571,6 +2572,7 @@ export class Session {
     });
     this.hostSettings = new HostSettingsSession({
       paseoHome,
+      connectionsIncluded: () => this.agentManager.connectionsIncluded?.() !== false,
       daemonConfigStore,
       speechSettings: options.speechSettings,
       mcpOauth: options.mcpOauth,
@@ -2579,6 +2581,7 @@ export class Session {
       canManage: () => !this.isCleanedUp && this.authorization.allowsPermission("daemon.manage"),
     });
     this.serviceConnections = createServiceConnectionsService({
+      planAllows: () => this.agentManager.connectionsIncluded?.() !== false,
       paseoHome,
       clients: options.serviceConnectionOAuthClients,
       isAuthorized: () =>
@@ -5473,7 +5476,12 @@ export class Session {
       allowed: () => this.allowsOwnerAdmin(),
       server: (name) => {
         const servers = this.daemonConfigStore.get().mcp?.servers;
-        return servers && Object.hasOwn(servers, name) ? servers[name] : undefined;
+        const server = servers && Object.hasOwn(servers, name) ? servers[name] : undefined;
+        const refused =
+          server &&
+          this.agentManager.connectionsIncluded?.() === false &&
+          isConnectorServer(name, server);
+        return refused ? undefined : server;
       },
       emit: (message) => this.emit(message),
     });

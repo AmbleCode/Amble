@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import type { AgentOwner } from "../../../server/agent/agent-owner.js";
-import { limitsForTier } from "../../account-billing/entitlements/index.js";
+import { CONNECTIONS_PLAN_REQUIRED, connectionsIncluded } from "../plan/index.js";
 import { ServiceConnectionError } from "./errors.js";
 import { createServiceConnectionsService, type ReadConnectionInput } from "./service.js";
 import type { ServiceConnectionToolAccess, ServiceConnectionToolPort } from "./tools.js";
@@ -31,7 +31,7 @@ export interface ServiceConnectionAgentDependencies {
     id: string,
   ): Promise<Placement<{ cwd: string; projectId: string; archivedAt?: string | null }> | null>;
   captureProject(id: string): Promise<Placement<{ archivedAt?: string | null }> | null>;
-  /** Verified host tier. Connections are Pro and above. */
+  /** Verified host tier. Connections are Premium and above. */
   getHostTier?: () => string | null | undefined;
 }
 
@@ -87,8 +87,14 @@ function principalCheck(
 export function createServiceConnectionToolPort(
   deps: ServiceConnectionAgentDependencies,
 ): ServiceConnectionToolPort {
+  const assertPlan = () => {
+    // An absent tier is handled by the caller; a known Free tier is refused.
+    const tier = deps.getHostTier?.();
+    if (tier && !connectionsIncluded(tier)) throw new Error(CONNECTIONS_PLAN_REQUIRED);
+  };
   return {
     async resolveAccess(agentId): Promise<ServiceConnectionToolAccess | null> {
+      assertPlan();
       try {
         const initial = deps.getAgent(agentId);
         if (
@@ -98,10 +104,6 @@ export function createServiceConnectionToolPort(
           deps.isRemoteProvider(initial.provider)
         )
           return null;
-        // Connections are a Pro-and-above feature. An unverified or absent tier
-        // is handled by the caller; a known Free tier is denied.
-        const tier = deps.getHostTier?.();
-        if (tier && !limitsForTier(tier).connections) return null;
         const initialIdentity = identity(initial);
         const session = initial.session;
         const assertPrincipal = principalCheck(deps, agentId, initial);
@@ -117,6 +119,7 @@ export function createServiceConnectionToolPort(
         const project = await deps.captureProject(workspace.record.projectId);
         if (!project || project.record.archivedAt) return null;
         const assertCurrent = () => {
+          assertPlan();
           try {
             const current = deps.getAgent(agentId);
             if (

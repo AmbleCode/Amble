@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { pairedDeviceOwner } from "../agent-owner.js";
 import { guardConnectedAccountTools } from "../../../features/connections/device-access/index.js";
+import { guardConnectionsPlanTools } from "../../../features/connections/plan/index.js";
 import {
   hiddenMemoryToolNames,
   registerHostMemoryTool,
@@ -2249,7 +2250,10 @@ function createToolCatalog(
   );
   if (options.integrationContext && !options.voiceOnly && !managerCoordinator) {
     registerIntegrationContextTools({
-      registerTool: guardConnectedAccountTools(registerTool, callerAgentId, agentManager),
+      registerTool: guardConnectionsPlanTools(
+        guardConnectedAccountTools(registerTool, callerAgentId, agentManager),
+        () => agentManager.connectionsIncluded?.() !== false,
+      ),
       service: options.integrationContext,
     });
   }
