@@ -4885,7 +4885,7 @@ export const arLocalePorted = {
         newScript: "نص جديد",
         editScript: "تحرير{{name}}",
         runAsService: "تشغيل كخدمة",
-        serviceHint: "يشرف Amble على العملية ويعين منفذًا عبر $PASEO_PORT",
+        serviceHint: "يشرف Amble على العملية ويعين منفذًا عبر $AMBLE_PORT",
         actions: {
           add: "إضافة البرنامج النصي",
           edit: "يحرر",

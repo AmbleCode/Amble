@@ -67,9 +67,9 @@ export function buildDaemonConnectionCommandError(options: ConnectOptions & { er
 
 function describeConnectionRemedy(code: string, target: DaemonTarget, message: string): string {
   if (code === "AUTH_REQUIRED")
-    return "The daemon requires a password. Set PASEO_PASSWORD and retry.";
+    return "The daemon requires a password. Set AMBLE_PASSWORD and retry.";
   if (code === "AUTH_FAILED")
-    return "The daemon rejected the password. Check PASEO_PASSWORD and retry.";
+    return "The daemon rejected the password. Check AMBLE_PASSWORD and retry.";
   if (target.kind === "instance")
     return `Start with: amble daemon start --home ${JSON.stringify(target.home)}`;
   const tlsUrl =

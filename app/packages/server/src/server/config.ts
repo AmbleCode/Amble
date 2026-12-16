@@ -554,7 +554,7 @@ function parsePasswordEnv(value: string | undefined): string | undefined {
     throw new EnvConfigError(
       "PASEO_PASSWORD",
       "whitespace_only",
-      "PASEO_PASSWORD contains only whitespace. Set a password, or unset PASEO_PASSWORD to run without one.",
+      "AMBLE_PASSWORD contains only whitespace. Set a password, or unset AMBLE_PASSWORD to run without one.",
     );
   }
   return password;

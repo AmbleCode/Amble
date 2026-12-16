@@ -41,7 +41,7 @@ The image:
 Open the container's HTTP origin, for example `http://localhost:6767`, to load the web UI. The
 served app receives a same-origin connection hint and connects back to that daemon. Static UI
 files load without daemon auth; API and WebSocket requests still require the daemon password
-(`PASEO_PASSWORD`) when one is configured.
+(`AMBLE_PASSWORD`) when one is configured.
 
 Host-side CLI commands select the container explicitly, for example
 `amble project ls --host 127.0.0.1:6767`. Without an endpoint selector the CLI looks for a local
@@ -53,7 +53,7 @@ preserves them. Your container manager owns full supervisor replacement.
 ```bash
 docker run -d --name amble \
   -p 6767:6767 \
-  -e PASEO_PASSWORD=change-me \
+  -e AMBLE_PASSWORD=change-me \
   -v "$PWD/amble-home:/home/paseo" \
   -v "$PWD:/workspace" \
   amble-daemon:local
@@ -83,7 +83,7 @@ services:
     ports:
       - "6767:6767"
     environment:
-      PASEO_PASSWORD: "change-me"
+      AMBLE_PASSWORD: "change-me"
     volumes:
       - ./amble-home:/home/paseo
       - ./workspace:/workspace
@@ -185,7 +185,7 @@ IPs and `localhost` are allowed by default.
 
 ## Security
 
-- Set a daemon password (`PASEO_PASSWORD`) for any published port or network-reachable deployment.
+- Set a daemon password (`AMBLE_PASSWORD`) for any published port or network-reachable deployment.
 - Prefer HTTPS at the reverse proxy for direct browser access.
 - Do not expose the daemon port to untrusted networks. Use a private network or VPN you control
   instead.

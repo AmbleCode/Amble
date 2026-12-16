@@ -3436,7 +3436,7 @@ export const esLocalePorted = {
         nameAccessibility: "Nombre del guión",
         commandAccessibility: "Comando de guión",
         newScript: "Nuevo guión",
-        serviceHint: "Amble supervisa el proceso y asigna un puerto vía $PASEO_PORT",
+        serviceHint: "Amble supervisa el proceso y asigna un puerto vía $AMBLE_PORT",
         actions: {
           add: "Agregar guión",
         },
