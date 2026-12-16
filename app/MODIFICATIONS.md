@@ -1775,6 +1775,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/create-agent-lifecycle-dispatch.ts`
 - `packages/server/src/server/agent/create-agent-mode.test.ts`
 - `packages/server/src/server/agent/create-agent-mode.ts`
+- `packages/server/src/server/agent/create-agent-title.ts`
 - `packages/server/src/server/agent/create-agent/create.test.ts`
 - `packages/server/src/server/agent/create-agent/create.ts`
 - `packages/server/src/server/agent/finish-subscriptions/finish-subscriptions.test.ts`
