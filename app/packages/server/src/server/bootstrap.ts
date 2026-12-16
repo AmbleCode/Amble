@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { createSecureKeyEntry } from "../features/safety/secure-key-entry/index.js";
 import { HostMemory, HostMemoryReview } from "../features/agent-tools/host-memory/index.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
@@ -3398,6 +3399,13 @@ async function assemblePaseoDaemon({
     lock: (id) => passwordManagers.lock(id),
     setEnabled: (id, enabled) => passwordManagers.setEnabled(id, enabled),
   });
+  // Keys a person types into a chat card and the host writes to a dotenv file; see
+  // features/safety/secure-key-entry/README.md.
+  const secureKeys = createSecureKeyEntry({
+    manager: agentManager,
+    paseoHome: config.paseoHome,
+    worktreesRoot: config.worktreesRoot,
+  });
   // API keys agents may use but never see; see features/connections/api-keys/README.md.
   const keyBroker = createKeyBroker({ home: config.paseoHome, manager: agentManager });
   agentManager.setApiKeysAdmin(keyBroker.keys);
@@ -3414,6 +3422,8 @@ async function assemblePaseoDaemon({
     manager: agentManager,
     requests: computerUse.accessRequests,
     otherwise: async (agentId, requestId, response, responder) =>
+      // First: an answer to a key card carries the keys, so nothing else may see it.
+      (await secureKeys.respond(agentId, requestId, response, responder)) ??
       (await publishSetupApprovals.respond(agentId, requestId, response, responder)) ??
       browserPressPrompts.respond(agentId, requestId, response, responder) ??
       keyBroker.approvals.respond(agentId, requestId, response, responder) ??
@@ -4143,6 +4153,7 @@ async function assemblePaseoDaemon({
     multitaskTaskQueue,
     siteLogins,
     keyBroker: keyBroker.keys,
+    secureKeys,
     agentExtensions: {
       resolveAccess: (agentId) =>
         wsServer?.resolveAgentWorkflowAccess(agentId, { retainPlacement: true }) ??

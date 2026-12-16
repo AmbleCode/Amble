@@ -4,6 +4,10 @@ import {
   registerSessionSearchTool,
   type HostMemory,
 } from "../../../features/agent-tools/host-memory/index.js";
+import {
+  registerSecureKeyToolInScope,
+  type SecureKeyEntry,
+} from "../../../features/safety/secure-key-entry/index.js";
 import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { reportFailedAgentMessage } from "../../../features/agent-session/agent-message-failure/index.js";
@@ -402,6 +406,8 @@ export interface PaseoToolHostDependencies {
   multitaskTaskQueue?: TaskQueueService;
   /** Private sign-in prompt for browser tasks; needs the same browser tools. */
   siteLogins?: Pick<SiteLogins, "request" | "requestCode"> | null;
+  /** Keys a person types into a private card, written to a dotenv file the agent names. */
+  secureKeys?: Pick<SecureKeyEntry, "request" | "startedByLimitedDevice"> | null;
   /** API keys the agent may use without seeing; every call is approved by the owner. */
   keyBroker?: Pick<ApiKeys, "available" | "call"> | null;
   agentPublish?: AgentPublishToolPort;
@@ -2189,6 +2195,8 @@ function createToolCatalog(
       resolveCallerAgent,
     );
   }
+
+  registerSecureKeyToolInScope(options, { registerTool, agents: agentManager, resolveCallerAgent });
 
   if (options.keyBroker && !options.voiceOnly) {
     registerApiKeyTools({ registerTool, service: options.keyBroker, resolveCallerAgent });

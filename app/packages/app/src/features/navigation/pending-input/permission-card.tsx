@@ -25,6 +25,8 @@ import type {
 import { BrowserPressCard } from "@/features/browser-access/browser-press-guard/press-card";
 import { SiteLoginCredentialsCard } from "./site-login-card";
 import { parseSiteLoginCredentialsPrompt } from "./site-login";
+import { SecureKeysCard } from "./secure-keys-card";
+import { parseSecureKeysPrompt } from "./secure-keys";
 import {
   getPendingInputModel,
   pendingInputIdentity,
@@ -55,6 +57,14 @@ export function PermissionRequestCard(props: PermissionRequestCardProps) {
       />
     );
   }
+  if (parseSecureKeysPrompt(props.permission.request)) {
+    return (
+      <SecureKeysRequestCard
+        key={pendingInputIdentity(props.serverId, props.permission)}
+        {...props}
+      />
+    );
+  }
   return (
     <PermissionRequestCardContent
       key={pendingInputIdentity(props.serverId, props.permission)}
@@ -78,6 +88,25 @@ function SiteLoginRequestCard(props: PermissionRequestCardProps) {
         request.description ??
         t("siteLogin.reason", { defaultValue: "This agent needs you to sign in to keep going." })
       }
+      disabled={isResponding || !armed}
+      feedback={resolvePermissionFeedback(canRespond, waitingForSync, state.response, t)}
+      onRespond={handleResponse}
+    />
+  );
+}
+
+function SecureKeysRequestCard(props: PermissionRequestCardProps) {
+  const { t } = useTranslation();
+  const { request } = props.permission;
+  const prompt = useMemo(() => parseSecureKeysPrompt(request), [request]);
+  const { state, canRespond, waitingForSync, isResponding, handleResponse } =
+    usePendingInputResponse(props);
+  const armed = useCardArmed(props);
+  if (!prompt) return null;
+  return (
+    <SecureKeysCard
+      prompt={prompt}
+      reason={request.description ?? ""}
       disabled={isResponding || !armed}
       feedback={resolvePermissionFeedback(canRespond, waitingForSync, state.response, t)}
       onRespond={handleResponse}
@@ -206,6 +235,13 @@ function usePendingInputResponse({ serverId, permission, client }: PermissionReq
             15000,
             { answeredBy: "person" },
           );
+          // The host keeps a key request open when it won't take this device's answer.
+          if (
+            answer.behavior === "allow" &&
+            resolved.resolution.behavior === "deny" &&
+            parseSecureKeysPrompt(permission.request)
+          )
+            throw new Error("The computer did not save the keys.");
           void dismissChatNotifications({ serverId, agentId: permission.agentId });
           return resolved;
         },
