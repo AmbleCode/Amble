@@ -1138,6 +1138,36 @@
       "expectedLicense": "Apache-2.0"
     },
     {
+      "id": "git-history",
+      "directory": "app/extensions/git-history",
+      "version": "0.1.0",
+      "delivery": "candidate",
+      "requiredNotices": [
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md",
+        "assets/ICONS-LICENSE.txt"
+      ],
+      "members": [
+        "LICENSE",
+        "README.md",
+        "THIRD_PARTY_NOTICES.md",
+        "assets/ICONS-LICENSE.txt",
+        "assets/icon.png",
+        "client/git-tree-panel.tsx",
+        "index.client.tsx",
+        "index.server.ts",
+        "package.json",
+        "paseo-plugin.json",
+        "server/git-tree.ts",
+        "server/workspace.ts",
+        "shared/git-tree.ts",
+        "tsconfig.json"
+      ],
+      "inspectionOnly": [],
+      "blockers": [],
+      "expectedLicense": "Apache-2.0"
+    },
+    {
       "id": "craft-anything",
       "directory": "app/extensions/craft-anything",
       "version": "0.1.0",
