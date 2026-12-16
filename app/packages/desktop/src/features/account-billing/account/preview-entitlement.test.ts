@@ -845,3 +845,103 @@ test("a failed fresh claim after committed status cannot retain or mint paid acc
   expect(vi.getTimerCount()).toBe(0);
   await f.sync.close();
 });
+
+const account = "33333333-3333-4333-8333-333333333333";
+function sessionToken(sub: string, issued: number) {
+  const part = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  return `${part({ alg: "HS256", typ: "JWT" })}.${part({ sub, iat: issued })}.signature`;
+}
+function rotationFixture() {
+  let current = { ...auth, accessToken: sessionToken(account, 1) };
+  const claimHost = vi.fn<(hostId: string, token: string) => Promise<unknown>>();
+  claimHost.mockResolvedValueOnce(paid());
+  const deliver = vi.fn(async (_lease: unknown) => {});
+  const sync = createPreviewEntitlementSync({
+    client: { claimHost },
+    authorization: () => current,
+    deliver,
+  });
+  const rotate = (sub = account) => {
+    current = { ...auth, accessToken: sessionToken(sub, 2) };
+  };
+  return { sync, claimHost, deliver, rotate };
+}
+
+test("a same-account token refresh keeps the paid lease while the new claim is pending", async () => {
+  const f = rotationFixture();
+  await f.sync.sync();
+  let finish!: (value: unknown) => void;
+  f.claimHost.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  f.rotate();
+  const pending = f.sync.sync();
+  await vi.waitFor(() => expect(finish).toBeDefined());
+  expect(f.deliver).not.toHaveBeenCalledWith(null);
+  finish(paid());
+  await pending;
+  expect(f.deliver).not.toHaveBeenCalledWith(null);
+  expect(f.deliver).toHaveBeenLastCalledWith(expect.objectContaining({ tier: "premium" }));
+  await f.sync.close();
+});
+
+test("a same-account token refresh keeps the unexpired paid lease when the service is unreachable", async () => {
+  const f = rotationFixture();
+  await f.sync.sync();
+  f.claimHost.mockRejectedValueOnce(new AuthClientError("ACCOUNT_UNAVAILABLE"));
+  f.rotate();
+  await f.sync.sync();
+  expect(f.deliver).not.toHaveBeenCalledWith(null);
+  expect(f.deliver).toHaveBeenLastCalledWith(expect.objectContaining({ tier: "premium" }));
+  await f.sync.close();
+});
+
+test("a token refresh during an in-flight claim does not withdraw the paid lease", async () => {
+  const f = rotationFixture();
+  await f.sync.sync();
+  let finish!: (value: unknown) => void;
+  f.claimHost.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const pending = f.sync.sync(true);
+  await vi.waitFor(() => expect(finish).toBeDefined());
+  f.rotate();
+  finish(paid());
+  await pending;
+  expect(f.deliver).not.toHaveBeenCalledWith(null);
+  await f.sync.close();
+});
+
+test("a token for another account still clears the paid lease before the new claim answers", async () => {
+  const f = rotationFixture();
+  await f.sync.sync();
+  let finish!: (value: unknown) => void;
+  f.claimHost.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  f.rotate("44444444-4444-4444-8444-444444444444");
+  const pending = f.sync.sync();
+  await vi.waitFor(() => expect(f.deliver).toHaveBeenLastCalledWith(null));
+  finish(paid());
+  await pending;
+  await f.sync.close();
+});
+
+test("a refused claim after a same-account token refresh still clears the paid lease", async () => {
+  const f = rotationFixture();
+  await f.sync.sync();
+  f.claimHost.mockRejectedValueOnce(new AuthClientError("ACCOUNT_AUTH_REQUIRED"));
+  f.rotate();
+  await f.sync.sync();
+  expect(f.deliver).toHaveBeenLastCalledWith(null);
+  await f.sync.close();
+});
