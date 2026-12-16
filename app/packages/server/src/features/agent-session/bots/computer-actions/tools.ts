@@ -9,6 +9,7 @@ import type {
 } from "../../../../server/agent/tools/types.js";
 import { BotsComputerError, type BotsComputerAccess } from "./contracts.js";
 import type { BotsComputerService } from "./service.js";
+import { registerBotDesktopTool, type BotsDesktopToolPort } from "./desktop-tool.js";
 
 export interface BotsComputerToolPort {
   service: BotsComputerService;
@@ -17,6 +18,8 @@ export interface BotsComputerToolPort {
   ): Promise<{ access: BotsComputerAccess; target: BotsComputerTarget } | null>;
   /** True when the agent is an enrolled Bot specialist, independent of its current grant. */
   isSpecialist(agentId: string): Promise<boolean>;
+  /** Present when this host can run a Bot's cloud desktop. */
+  desktop?: BotsDesktopToolPort;
 }
 export const BOT_BROWSER_TOOL_PREFIX = "bot_browser_";
 /**
@@ -76,6 +79,7 @@ export function registerBotsComputerToolsInScope(
 ) {
   if ((!scope.callerAgentId && !scope.agentSchemas) || scope.voiceOnly || !port) return;
   const agentId = scope.callerAgentId;
+  if (port.desktop) registerBotDesktopTool(agentId, port.desktop, register);
   for (const schema of BotComputerActionSchema.options) {
     const action = schema.shape.action.value;
     const { action: _action, ...inputSchema } = schema.shape;
