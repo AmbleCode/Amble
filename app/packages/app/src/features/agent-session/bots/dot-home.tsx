@@ -564,6 +564,7 @@ export function DotSettings({
     modelSummary = [displays.profile.label, modelHostName || t("Saved computer unavailable")].join(
       " · ",
     );
+  const modelSetting = keepsBotModelSetting(data, dot);
   let runsOnSummary: string | undefined = modelSummary;
   if (!modelSetting) runsOnSummary = computerServerId ? displays.computer.label : undefined;
   let spacesDescription = t("No Space");
@@ -608,7 +609,6 @@ export function DotSettings({
       </View>
     </>
   );
-  const modelSetting = keepsBotModelSetting(data, dot);
   let modelsRow: ReactNode = null;
   if (modelSetting && grouped)
     modelsRow = (
