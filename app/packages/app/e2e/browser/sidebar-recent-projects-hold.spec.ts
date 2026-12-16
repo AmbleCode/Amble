@@ -19,6 +19,11 @@ test("holding New on a phone starts work in a recent project", async ({ page, wi
   await gotoAppShell(page);
   await openMobileAgentSidebar(page);
   await waitForSidebarHydration(page);
+  // The hold is offered once a recent project exists, which needs the workspaces as well as the
+  // project row; before that the same gesture is a plain press on New.
+  await expect(
+    page.locator('[data-testid^="sidebar-workspace-row-"]').filter({ visible: true }).first(),
+  ).toBeVisible();
 
   await holdNewRow(page);
 

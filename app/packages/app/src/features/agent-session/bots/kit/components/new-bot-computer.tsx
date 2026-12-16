@@ -58,7 +58,7 @@ export function useNewBotComputer(): NewBotComputer {
         .map(({ serverId, label, standing }) => ({
           serverId,
           label,
-          ...(standing === "ready" ? {} : { unavailableReason: t(COMPUTER_PROBLEMS[standing]) }),
+          unavailableReason: standing === "ready" ? undefined : t(COMPUTER_PROBLEMS[standing]),
         })),
     [computers, t],
   );

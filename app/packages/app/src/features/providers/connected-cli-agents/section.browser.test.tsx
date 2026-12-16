@@ -85,6 +85,8 @@ vi.mock("@/runtime/host-runtime", async () => {
   };
 });
 vi.mock("@/runtime/host-features", () => ({
+  useHostFeatureMap: (serverIds: readonly string[]) =>
+    new Map(serverIds.map((serverId) => [serverId, state.feature])),
   useHostFeature: (_serverId: string, feature: string) => {
     if (feature === "providerInstallation") return state.providerInstallFeature;
     if (feature === "cliToolDiscovery") return state.lookupFeature;

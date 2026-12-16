@@ -224,7 +224,8 @@ test.describe("Plugin sidebar items", () => {
     await expect(botRow(page, "status")).toBeAttached();
     const workspace = visibleTestId(page, `sidebar-workspace-row-${getServerId()}:${workspaceId}`);
     await expect(workspace).toBeInViewport({ ratio: 1 });
-    await expect(botRow(page, "status")).not.toBeInViewport();
+    // Clipped by the navigation's scroll area: part of the row may show, all of it may not.
+    await expect(botRow(page, "status")).not.toBeInViewport({ ratio: 1 });
 
     await test.step("navigation stays within half the sidebar", async () => {
       const nav = await boxOf(visibleTestId(page, "sidebar-nav-scroll"));

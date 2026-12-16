@@ -19,7 +19,8 @@ const planFixture = vi.hoisted(() => ({ reader: vi.fn(), textScale: 1, mode: "da
 vi.mock("../account-usage/transport", () => ({ readAccountUsage: planFixture.reader }));
 vi.mock("@/features/account-billing/account-usage", async () => import("../account-usage/query"));
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => [],
   useHostMutations: () => ({ enrollAccountHost: vi.fn() }),
   getHostRuntimeStore: () => ({ enrollAccountHost: vi.fn() }),

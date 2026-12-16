@@ -175,7 +175,7 @@ class StartupAssertions {
     // The phone sidebar keeps Add project and the computers in its More sheet.
     await this.page.getByTestId("sidebar-more").filter({ visible: true }).click();
     await expect(
-      this.page.getByTestId("sidebar-mobile-more-content").getByTestId("sidebar-add-project"),
+      this.page.getByTestId("sidebar-mobile-more-content").getByTestId("sidebar-more-add-project"),
     ).toBeVisible();
     // The host card behind the sheet carries the same id; the computers row is the sheet's own.
     await this.page

@@ -2270,7 +2270,7 @@ test("close_items_request archives agents and kills terminals in one batch", asy
     attentionTimestamp: null,
     archivedAt: null,
   };
-  const killTerminal = vi.fn();
+  const killTerminal = vi.fn(async () => {});
   const archiveAgentForClient = vi.fn(async () => ({ archivedAt }));
   const session = asTestSession(
     new Session({
@@ -2372,7 +2372,7 @@ test("close_items_request archives agents and kills terminals in one batch", asy
       tts: null,
       providerSnapshotManager: createProviderSnapshotManagerStub().manager,
       terminalManager: asTerminalManager({
-        killTerminal,
+        killTerminalAndWait: killTerminal,
         subscribeTerminalsChanged: () => () => {},
       }),
     }),
@@ -2608,7 +2608,7 @@ test("close_items_request continues after an archive failure", async () => {
     }),
     archivedAt: null as string | null,
   };
-  const killTerminalBestEffort = vi.fn();
+  const killTerminalBestEffort = vi.fn(async () => {});
   const session = asTestSession(
     new Session({
       workspaceRuntimeStore: createWorkspaceRuntimeStore(),
@@ -2715,7 +2715,7 @@ test("close_items_request continues after an archive failure", async () => {
       tts: null,
       providerSnapshotManager: createProviderSnapshotManagerStub().manager,
       terminalManager: asTerminalManager({
-        killTerminal: killTerminalBestEffort,
+        killTerminalAndWait: killTerminalBestEffort,
         subscribeTerminalsChanged: () => () => {},
       }),
     }),

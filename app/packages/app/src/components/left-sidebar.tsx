@@ -438,7 +438,7 @@ function MobileSidebar({
           moreOpen={moreOpen}
           onMoreOpenChange={setMoreOpen}
         />
-        <BlurTargetView ref={blurTarget} style={styles.sidebarContent}>
+        <BlurTargetView ref={blurTarget} style={SIDEBAR_CONTENT_STYLE}>
           <SidebarViewSlot dismiss={handleWorkspacePress}>
             <SidebarToastRegion active={active}>
               <SharedSidebarSection />
@@ -483,6 +483,10 @@ function MobileSidebar({
     </MobilePanelOverlay>
   );
 }
+
+// A plain object: BlurTargetView is expo-blur's own View, which drops Unistyles styles on web,
+// and without these the project list grows to its content and cannot scroll.
+const SIDEBAR_CONTENT_STYLE = { flex: 1, minHeight: 0 } as const;
 
 interface SidebarNavScrollProps {
   closeGestureRef: RefObject<GestureType | undefined>;
@@ -859,10 +863,6 @@ const styles = StyleSheet.create((theme) => ({
     maxWidth: 620,
   },
   mobileDockClearance: { height: MOBILE_SIDEBAR_DOCK_CLEARANCE },
-  sidebarContent: {
-    flex: 1,
-    minHeight: 0,
-  },
   desktopSidebarBorder: (hasDivision: boolean) => ({
     borderRightWidth: hasDivision ? 0 : 1,
     borderRightColor: theme.colors.border,

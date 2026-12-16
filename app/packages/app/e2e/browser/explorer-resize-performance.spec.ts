@@ -31,7 +31,9 @@ async function waitForSharedStylesheetToSettle(page: Page): Promise<void> {
               requestAnimationFrame(() => {
                 const tag = document.getElementById("unistyles-web");
                 const sheet = tag instanceof HTMLStyleElement ? tag.sheet : null;
-                resolve(sheet ? Array.from(sheet.cssRules, (rule) => rule.cssText).join("\n") : "");
+                let text = "";
+                for (const rule of Array.from(sheet?.cssRules ?? [])) text += `${rule.cssText}\n`;
+                resolve(text);
               });
             }),
         );

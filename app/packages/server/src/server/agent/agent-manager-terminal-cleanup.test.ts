@@ -59,7 +59,7 @@ describe("AgentManager terminal lifecycle cleanup", () => {
     const archiveTargetId = "00000000-0000-4000-8000-000000000702";
 
     try {
-      await manager.createAgent({ provider: "claude", cwd: root }, closeTargetId);
+      await manager.createAgent({ provider: "claude", cwd: root }, closeTargetId, {});
       tracker.track(closeTargetId, termSwitchReloadUnload);
 
       // 1. Reload / context refresh must NOT kill agent terminals.
@@ -89,7 +89,7 @@ describe("AgentManager terminal lifecycle cleanup", () => {
       expect(tracker.listForAgent(closeTargetId)).toEqual([]);
 
       // 5. Archiving (live or after unload) MUST dispose tracked agent terminals.
-      await manager.createAgent({ provider: "claude", cwd: root }, archiveTargetId);
+      await manager.createAgent({ provider: "claude", cwd: root }, archiveTargetId, {});
       tracker.track(archiveTargetId, termAfterArchive);
       nowMs += 60 * 60 * 1000;
       expect(await manager.unloadAgent(archiveTargetId, () => {}, "user")).toBe(true);
@@ -101,7 +101,7 @@ describe("AgentManager terminal lifecycle cleanup", () => {
       expect(tracker.listForAgent(archiveTargetId)).toEqual([]);
 
       // 6. Daemon shutdown closes every agent and must NOT kill agent terminals.
-      await manager.createAgent({ provider: "claude", cwd: root }, closeTargetId);
+      await manager.createAgent({ provider: "claude", cwd: root }, closeTargetId, {});
       tracker.track(closeTargetId, termSwitchReloadUnload);
       manager.prepareForShutdown();
       await manager.closeAgent(closeTargetId);
