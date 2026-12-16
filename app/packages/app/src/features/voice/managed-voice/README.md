@@ -30,15 +30,13 @@ their recorded inputs.
 See `docs/implementation/composer-voice-menu-20261013.md` in the repository root
 for the retention map, current validation and native acceptance limits.
 
-## Human-check recovery: 2026-10-07
+## Hosted voice removed: 0.2.7
 
-The feature's public `managedVoiceFailureMessage` supplies safe guidance for
-`VOICE_VERIFICATION_REQUIRED`: open Settings Account, verify, then retry. The
-dictation owner keeps the rejected recording for explicit Retry/Discard while
-ordinary host access remains valid. Verification never resets consumed seconds
-or changes the daily tier allowance. Loss of consent/access and host changes
-retain their existing clearing behavior. No new protocol contract is introduced;
-an older host may sanitize this new diagnostic to its existing unavailable code.
+Dictation and voice mode use only the speech model on the connected computer, advertised as
+the `guest` tier. A computer that still advertises `free` or `pro` sends audio to Groq, so this
+app refuses to record for it and asks for that computer to be updated. The wire schema keeps
+both tiers for older apps and hosts. Sections below that mention Free, Pro or consent are
+history.
 
 Voice keeps the composer quiet while usage is available: no remaining-time footer,
 plan label or usage warning. Exhaustion disables recording; highlighting the microphone

@@ -286,24 +286,6 @@ it.each([400, 401])(
   },
 );
 
-it.each([true, false])("native account reads its server bot-check flag (%s)", async (required) => {
-  const fetcher = vi.fn(async (url: string, input?: RequestInit) => {
-    if (url.includes("/auth/v1/token")) return Response.json(response());
-    expect(url).toBe(
-      "https://abcdefghijklmnopqrst.supabase.co/rest/v1/rpc/lyre_voice_verification_status",
-    );
-    expect(input?.body).toBe("{}");
-    expect(new Headers(input?.headers).get("Authorization")).toBe("Bearer access");
-    return Response.json({ required, verifiedUntil: null });
-  });
-  vi.stubGlobal("fetch", fetcher);
-  const bridge = (await import("./runtime.native")).getAccountBridge();
-  await expect(bridge.verificationRequired!()).rejects.toThrow("ACCOUNT_AUTH_REQUIRED");
-  expect(fetcher).not.toHaveBeenCalled();
-  await bridge.signInWithPassword!({ email: "user@example.test", password: "fixture-password" });
-  expect(await bridge.verificationRequired!()).toBe(required);
-});
-
 it.each(["account switch", "revoked session"])("revokes saved wake setup on %s", async (change) => {
   storage.deleteItemAsync.mockResolvedValue(undefined);
   const userA = "11111111-1111-4111-8111-111111111111";

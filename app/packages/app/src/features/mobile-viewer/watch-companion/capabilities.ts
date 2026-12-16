@@ -9,8 +9,6 @@ export interface WatchCapabilityInputs {
   connected: boolean;
   /** The connection's live permission list includes workspace read and write. */
   canWrite: boolean;
-  /** The same third-party AI consent phone dictation and spoken replies already require. */
-  thirdPartyAiAllowed: boolean;
   /** A speech provider is configured on the selected computer. */
   speechReady: boolean;
   /** The build includes the watch live-call path (off by default). */
@@ -34,7 +32,6 @@ function connection(input: WatchCapabilityInputs): WatchCapability | null {
 function voiceNotes(input: WatchCapabilityInputs): WatchCapability {
   const blocked = connection(input);
   if (blocked) return blocked;
-  if (!input.thirdPartyAiAllowed) return no("consent");
   if (!input.speechReady) return no("provider");
   return ready;
 }
@@ -43,7 +40,6 @@ function liveCalls(input: WatchCapabilityInputs): WatchCapability {
   const blocked = connection(input);
   if (blocked) return blocked;
   if (!input.liveCallsEnabled) return no("unavailable");
-  if (!input.thirdPartyAiAllowed) return no("consent");
   if (!input.speechReady) return no("provider");
   if (!input.liveRuntimeReady) return no("runtime");
   return ready;

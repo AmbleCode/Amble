@@ -55,5 +55,5 @@ test("a paid plan shows its monthly remote viewing hours before Voice, and Free 
   );
   // Free has no remote viewing, even if a report carried the field.
   const free = { ...freeUsageFixture(), remoteViewingMonthly: hours };
-  expect(visibleUsageMeters(free).map((meter) => meter.id)).toEqual(["voice"]);
+  expect(visibleUsageMeters(free).map((meter) => meter.id)).toEqual([]);
 });

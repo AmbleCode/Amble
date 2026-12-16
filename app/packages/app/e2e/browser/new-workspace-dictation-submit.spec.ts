@@ -70,8 +70,8 @@ function enableDictationCapability(message: WebSocketMessage): WebSocketMessage 
       version: 1,
       code: "ready",
       usage: {
-        tier: "pro",
-        remainingMs: null,
+        tier: "guest",
+        remainingMs: 300_000,
         resetAt: new Date(Date.now() + 3_600_000).toISOString(),
         expiresAt: new Date(Date.now() + 600_000).toISOString(),
         maxAudioMs: 120_000,

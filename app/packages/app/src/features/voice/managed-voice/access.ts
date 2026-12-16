@@ -4,15 +4,10 @@ import {
   type ManagedVoiceCapability,
   type ManagedVoiceUsage,
 } from "@getpaseo/protocol/managed-voice";
-import {
-  ManagedVoiceDailySchema,
-  isManagedVoiceDailyCurrent,
-  type ManagedVoiceDaily,
-} from "@getpaseo/protocol/managed-voice-daily";
 
-function managedVoiceCapability(
-  serverInfo: { capabilities?: unknown } | null | undefined,
-): ManagedVoiceCapability | null {
+type ServerInfo = { capabilities?: unknown } | null | undefined;
+
+function managedVoiceCapability(serverInfo: ServerInfo): ManagedVoiceCapability | null {
   const capabilities = serverInfo?.capabilities;
   const parsed = ManagedVoiceCapabilitySchema.safeParse(
     capabilities && typeof capabilities === "object" && "ambleVoice" in capabilities
@@ -22,63 +17,39 @@ function managedVoiceCapability(
   return parsed.success ? parsed.data : null;
 }
 
+/**
+ * An older computer can still report account voice (`free` or `pro`), which transcribes at a hosted
+ * provider. This app sends it no audio. Expiry is ignored: a stale report is not proof it stopped.
+ */
+export function hostUsesAccountVoice(serverInfo: ServerInfo): boolean {
+  const tier = managedVoiceCapability(serverInfo)?.usage?.tier;
+  return tier === "free" || tier === "pro";
+}
+
+/** The current allowance of the computer's own speech model, or null. */
 export function managedVoiceUsage(
-  serverInfo: { capabilities?: unknown } | null | undefined,
+  serverInfo: ServerInfo,
   now = Date.now(),
 ): ManagedVoiceUsage | null {
   const usage = managedVoiceCapability(serverInfo)?.usage ?? null;
-  return usage && isManagedVoiceUsageCurrent(usage, now) ? usage : null;
+  return usage?.tier === "guest" && isManagedVoiceUsageCurrent(usage, now) ? usage : null;
 }
 
-/**
- * The finite daily allowance (hosted Free 0 min, Premium and Pro 15), a sibling capability
- * that carries what the strict v1 usage object cannot. Null on an older daemon, in
- * which case the v1 allowance is the only source.
- */
-export function managedVoiceDaily(
-  serverInfo: { capabilities?: unknown } | null | undefined,
-  now = Date.now(),
-): ManagedVoiceDaily | null {
-  const capabilities = serverInfo?.capabilities;
-  const parsed = ManagedVoiceDailySchema.safeParse(
-    capabilities && typeof capabilities === "object" && "ambleVoiceDaily" in capabilities
-      ? capabilities.ambleVoiceDaily
-      : null,
-  );
-  const daily = parsed.success ? parsed.data : null;
-  return daily && isManagedVoiceDailyCurrent(daily, now) ? daily : null;
-}
-
-/**
- * Effective allowance: the finite daily cap when the daemon advertises it, otherwise
- * the v1 allowance. Capture flows must use this, not `usage.allowed`, so a capped paid
- * host is stopped even though the v1 object still reports a paid plan as unbounded.
- */
-export function managedVoiceAllowed(
-  serverInfo: { capabilities?: unknown } | null | undefined,
-  now = Date.now(),
-): boolean {
-  const daily = managedVoiceDaily(serverInfo, now);
-  if (daily) return daily.allowed;
+export function managedVoiceAllowed(serverInfo: ServerInfo, now = Date.now()): boolean {
   return managedVoiceUsage(serverInfo, now)?.allowed === true;
 }
 
+const ACCOUNT_VOICE_REMOVED =
+  "This computer uses cloud voice, which Amble no longer offers. Update Amble on the computer.";
 const VOICE_UNAVAILABLE_FALLBACK =
-  "Voice is unavailable. Check this host’s connection and local speech setup, or sign in for cloud voice.";
+  "Voice is unavailable. Check this computer’s connection and speech setup.";
 
-/**
- * A host with no current usage still says which reason it advertised, so the hint
- * points at what is actually missing instead of always implying an account is needed.
- * Legacy, malformed or stale capabilities keep the combined fallback.
- */
 function voiceUnavailableMessage(code: ManagedVoiceCapability["code"]): string {
   switch (code) {
     case "VOICE_SETUP_REQUIRED":
-      return "Voice needs local speech set up on this host, or sign in for cloud voice.";
-    case "VOICE_AUTH_REQUIRED":
-      return "Voice is unavailable. Sign in for cloud voice, or set up local speech on this host.";
+      return "Voice needs speech set up on this computer.";
     case "VOICE_UNAVAILABLE":
-      return "Local speech is not ready on this host. Check its speech setup, or sign in for cloud voice.";
+      return "Speech is not ready on this computer. Check its speech setup.";
     default:
       return VOICE_UNAVAILABLE_FALLBACK;
   }
@@ -94,14 +65,8 @@ function resetMessage(resetAt: string, now: number): string {
   return `Voice usage will reset in ${count} ${unit}${suffix}.`;
 }
 
-export function managedVoiceMessage(
-  serverInfo: { capabilities?: unknown } | null | undefined,
-  now = Date.now(),
-): string {
-  // The finite daily allowance is authoritative when present, so a capped paid host
-  // reports exhaustion even though the v1 object still says Pro is unbounded.
-  const daily = managedVoiceDaily(serverInfo, now);
-  if (daily && !daily.allowed) return resetMessage(daily.resetAt, now);
+export function managedVoiceMessage(serverInfo: ServerInfo, now = Date.now()): string {
+  if (hostUsesAccountVoice(serverInfo)) return ACCOUNT_VOICE_REMOVED;
   const usage = managedVoiceUsage(serverInfo, now);
   if (!usage) {
     const capability = managedVoiceCapability(serverInfo);

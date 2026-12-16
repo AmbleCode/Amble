@@ -5,7 +5,6 @@ type LocalOwnerFeature =
   | "client-preview"
   | "remote-access"
   | "account-access"
-  | "managed-voice"
   | "managed-ai"
   | "locked-host"
   | "web-access"
@@ -19,7 +18,6 @@ type LocalOwnerFeature =
 function unavailableError(feature: LocalOwnerFeature): Error {
   return new Error(
     {
-      "managed-voice": "VOICE_UNAVAILABLE",
       "managed-ai": "MANAGED_AI_UNAVAILABLE",
       "account-access": "ACCOUNT_ACCESS_UNAVAILABLE",
       "client-preview": "PREVIEW_HOST_UNAVAILABLE",

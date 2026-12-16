@@ -60,9 +60,6 @@ vi.mock("@/contexts/voice-context", () => {
   return { useVoiceOptional: () => voice };
 });
 vi.mock("@/features/account-billing/age-assurance", () => ({ useAgeAssuranceAccess: () => true }));
-vi.mock("@/features/safety/third-party-ai-consent", () => ({
-  useThirdPartyAiAllowed: () => true,
-}));
 vi.mock("@/features/voice/reply-speech", () => ({
   liveCallVoiceFor: () => ({ voice: undefined }),
 }));

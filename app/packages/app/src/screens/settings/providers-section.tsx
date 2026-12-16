@@ -51,6 +51,7 @@ import {
   ThirdPartyAiConsentSection,
   requiresThirdPartyAiConsent,
 } from "@/features/safety/third-party-ai-consent";
+import { isMacAppStoreDesktop } from "@/features/host-presence/host-distribution";
 import { DirectProviderConnections } from "@/features/connections/direct-provider-connections";
 import { LocalModelHelp, ProviderSetupSheet } from "@/features/providers/provider-setup";
 import { keepsMissingAgentRow } from "@/features/providers/credential-pool/missing-agent";
@@ -616,7 +617,7 @@ export function ProviderConnectionsSection({ serverId }: ProvidersSectionProps) 
       {/* Guideline 5.1.2(i) and Google Play's User Data policy: name each third-party
           AI provider and let the user turn sharing on and off. Off by default; send
           paths re-check at share time. Renders only where a store requires it. */}
-      {requiresThirdPartyAiConsent ? (
+      {requiresThirdPartyAiConsent && isMacAppStoreDesktop() ? (
         <SettingsSection
           title="Third-party AI"
           info={THIRD_PARTY_AI_INTRO}

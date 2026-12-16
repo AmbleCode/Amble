@@ -1,5 +1,7 @@
 # Desktop account prerequisites
 
+> Hosted voice was removed in 0.2.7. Passages here about voice leases or the voice human check are history.
+
 ## Restoring account computers
 
 `host-admission.ts` composes the existing authenticated directory reader with the

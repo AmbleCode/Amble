@@ -23,9 +23,6 @@ vi.mock("../kit/components/icon", () => ({ buttonGlyph: () => () => null }));
 vi.mock("../kit/strings", () => ({ useBotsStrings: () => ({ t: (key: string) => key }) }));
 vi.mock("@/contexts/voice-context", () => ({ useVoiceOptional: () => null }));
 vi.mock("@/features/voice/reply-speech", () => ({ liveCallVoiceFor: () => ({}) }));
-vi.mock("@/features/safety/third-party-ai-consent", () => ({
-  useThirdPartyAiAllowed: () => true,
-}));
 vi.mock("@/stores/session-store", () => ({ useSessionStore: () => undefined }));
 vi.mock("@/utils/server-info-capabilities", () => ({
   resolveVoiceUnavailableMessage: () => null,

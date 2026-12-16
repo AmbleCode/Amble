@@ -10,10 +10,7 @@ import {
 } from "./providers/local/worker-client.js";
 import { Pcm16MonoResampler } from "../agent/pcm16-resampler.js";
 import { parsePcm16MonoWav, wordSimilarity } from "../test-utils/dictation-e2e.js";
-import {
-  createVoiceInputRuntime,
-  createManagedVoiceRuntime,
-} from "../../features/voice/managed-voice/index.js";
+import { createVoiceInputRuntime } from "../../features/voice/managed-voice/index.js";
 import { OpenAISTT } from "./providers/openai/stt.js";
 
 // Opt-in local native acceptance. Never downloads models or uses a cloud provider/key.
@@ -35,7 +32,6 @@ test.skipIf(!process.env.LYRE_LOCAL_VOICE_TEST_MODELS)(
     const voice = createVoiceInputRuntime({
       home,
       local: createLocalVoiceInput(() => provider, logger),
-      managed: createManagedVoiceRuntime({ service: null }),
     });
     const session = new OpenAISTT(
       {
