@@ -1200,7 +1200,7 @@ function DesktopViewerForHost({
         video.playsInline = true;
         video.tabIndex = 0;
         video.setAttribute("aria-label", `${title} remote desktop`);
-        video.style.cssText = `width:100%;height:100%;object-fit:${fitRef.current};background:#000;cursor:default`;
+        video.style.cssText = `width:100%;height:100%;object-fit:${fitRef.current};background:#000;cursor:default;user-select:none`;
         let firstFrameTimer: ReturnType<typeof setTimeout> | undefined;
         let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
         let decodedFrame = false;
@@ -1443,6 +1443,21 @@ function DesktopViewerForHost({
               liveReported &&
               mediaConnected &&
               panelActiveRef.current,
+            {
+              captureClicks: () =>
+                !disposed &&
+                !terminal &&
+                currentEffectOwner.current === effectOwner &&
+                control &&
+                liveReported &&
+                mediaConnected &&
+                panelActiveRef.current &&
+                clientActiveRef.current &&
+                inputPreferenceRef.current.captureSystemShortcuts &&
+                document.fullscreenElement === (root.current as unknown as HTMLElement | null) &&
+                !document.hidden &&
+                document.hasFocus(),
+            },
           );
           pointer.setMode(pointerModeRef.current);
           pointer.setSensitivity(
@@ -2167,10 +2182,9 @@ function DesktopViewerForHost({
                     )}
                     <DropdownMenuItem
                       selected={viewingPreference.captureSystemShortcuts}
-                      disabled={!desktopKeyboardLock()}
                       onSelect={toggleKeyboardCapture}
                     >
-                      Capture system keyboard shortcuts (fullscreen only)
+                      Capture keyboard and mouse clicks (fullscreen only)
                     </DropdownMenuItem>
                     {!desktopKeyboardLock() && (
                       <DropdownMenuLabel>

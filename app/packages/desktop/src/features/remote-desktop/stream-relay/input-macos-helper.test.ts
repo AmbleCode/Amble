@@ -273,3 +273,22 @@ describe("sink teardown ordering", () => {
     expect(generations.start("s2")).toBeGreaterThan(afterClose);
   });
 });
+
+describe("macOS mouse click state and drag button resolution", () => {
+  it("stamps presses, releases and drags with a click count, so a double click is one", () => {
+    expect(swift).toContain(
+      "func clickState(_ button: String, _ point: CGPoint, down: Bool) -> Int64",
+    );
+    expect(swift).toContain('"com.apple.mouse.doubleClickThreshold"');
+    expect(swift).toContain("if down || up || dragging {");
+    // The pointer path and the owned-release path both carry it.
+    expect(swift.match(/setIntegerValueField\(\.mouseEventClickState/g)).toHaveLength(2);
+  });
+
+  it("a move without a button drags with the button this session holds", () => {
+    expect(swift).toContain(
+      'let held = ["left", "right", "middle"].first { (heldButtons[$0] ?? []).contains(id) }',
+    );
+    expect(swift).toContain('let button = string(value["button"]) ?? held ?? "left"');
+  });
+});
