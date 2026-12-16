@@ -219,6 +219,7 @@ jobs:
   linux:
     needs: [verify, release-checks, extensions]
     runs-on: ubuntu-24.04
+    environment: connection-clients
     timeout-minutes: 80
     env:
       APP_VARIANT: production
@@ -278,9 +279,12 @@ jobs:
           git diff --exit-code
       - name: Build and smoke Linux x64 packages
         working-directory: app
+        env:
+          AMBLE_GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.AMBLE_GOOGLE_OAUTH_CLIENT_SECRET }}
         run: |
           set -euo pipefail
           npm run build:desktop:linux:updates -- --linux AppImage deb rpm tar.gz --x64
+          node packages/server/scripts/check-build-clients.mjs packages/desktop/release/linux-unpacked/resources
           xvfb-run -a node packages/desktop/e2e/packaged-app-smoke.js --app "packages/desktop/release/linux-unpacked"
           git diff --exit-code
       - name: Stage only expected Linux installers
