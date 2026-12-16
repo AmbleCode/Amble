@@ -159,8 +159,7 @@ strictly newer, and the person confirms it. An add-on installed any other way is
 
 ## Install from a registry
 
-`amble plugin add owner/slug` installs the registry's reviewed artifact by default.
-The default registry is run by a third party; browse it at [paseo.sh/plugins](https://paseo.sh/plugins).
+Amble's own plugins install by their listed ID, for example `amble plugin add amble/video-editor`; the list is under **Settings > Plugins**. Amble hosts no registry and fetches no third-party plugin list. A registry you or your organisation run (below) adds its listings next to Amble's.
 Use `git:owner/repository` or a full Git URL for a Git source. Registry installs
 keep the registry URL and ID, so update checks use its approved pin. Explicit version/ref
 selection is unavailable for registry installs; install an explicit source to select your own.
@@ -186,14 +185,16 @@ URLs, and isolated external links. The website adapter and corpus tests live in
 this policy. Installed-plugin descriptions in the app remain plain text.
 
 Use `host/owner/slug` for a registry at `https://host`, or set
-`PASEO_PLUGIN_REGISTRY` to change the default base (including a path prefix).
+`AMBLE_PLUGIN_REGISTRY` to choose a default registry base (including a path prefix). With none
+set, `owner/slug` resolves only to Amble's own plugins and no registry is contacted.
 Private registry credentials live in daemon config under
 `pluginRegistries: { "host": { "authorization": "Bearer token" } }`.
 Restart your daemon after changing these startup settings. Credentials go only to the registry,
 never artifact hosts or redirects. Git/npm use their own host authentication.
 
-The [open registry protocol](https://github.com/getpaseo/plugins/blob/main/PROTOCOL.md)
-owns static hosting, record shapes, pins, and advisory install counts.
+A registry is a static host: a directory at `index.json` and one record per plugin at
+`plugins/<owner>/<slug>.json`, each with its reviewed pin. The record shapes are the schemas in
+`packages/protocol/src/plugin-registry.ts`.
 
 ## Install a Git source
 

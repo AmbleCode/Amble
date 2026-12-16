@@ -292,7 +292,7 @@ export function createAntigravityProvider(): ProviderRegistration {
       const key = await provider.getCatalogCacheKey?.(options);
       return key && `mode-metadata:${modeMetadataFingerprint}:${key}`;
     },
-    docsUrl: "https://paseo.sh/docs/supported-providers/antigravity#troubleshooting",
+    docsUrl: "https://www.amblecode.com/docs/providers.html",
     // agy documents no update command and no release source, so there is nothing to check or run.
     installation: {
       installUrl: "https://antigravity.google/docs/getting-started?tab=cli",

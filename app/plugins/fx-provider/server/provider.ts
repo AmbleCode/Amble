@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { runAcpProvider } from "@getpaseo/plugin/server/acp";
 import type { ProviderRegistration } from "@getpaseo/plugin/server/provider";
 import { fileToolTransformer } from "./file-tools.js";
@@ -13,6 +14,6 @@ export function createFxProvider(): ProviderRegistration {
       command: ["fx", "acp"],
       transformers: [fileToolTransformer],
     }),
-    docsUrl: "https://paseo.sh/docs/supported-providers/fx",
+    docsUrl: "https://www.amblecode.com/docs/providers.html",
   };
 }

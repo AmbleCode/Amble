@@ -212,9 +212,9 @@ Building from source grants no access to a hosted service and no paid plan. Host
 their own terms.
 
 Some defaults in the source point at services run for Amble, including the relay
-(`relay.amblecode.com`) and the web app (`app.amblecode.com`). Until Amble has its own plugin
-suite, the default plugin registry is one run by a third party (`plugins.paseo.sh`); you can
-configure another. To run a daemon without a relay, turn off Amble's relay setting
+(`relay.amblecode.com`) and the web app (`app.amblecode.com`). Amble's plugin list is its own and
+ships with the app; no third-party plugin registry is contacted unless you configure one with
+`AMBLE_PLUGIN_REGISTRY`. To run a daemon without a relay, turn off Amble's relay setting
 (the environment variable `PASEO_RELAY_ENABLED=false`), or set `daemon.relay.enabled` to `false` in the daemon's
 `config.json`. Some environment variables, package names and file names keep earlier names so that
 existing installations keep working.

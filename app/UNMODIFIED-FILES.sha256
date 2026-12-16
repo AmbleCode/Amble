@@ -1363,7 +1363,6 @@ d42fadacc042b9829352de8a74f77efc5995c9499f790a0b5ccef53b8c52251e  app/packages/a
 72fcd564b5a80d799e18b5784b2efdb7c48ad559ebaa917bb210871bc2d2b2f6  app/packages/app/src/devices/scope-summary.ts
 97b3782d912256eeb0e4fd15dde5dc8ed75dd611e1c7f4ee8d21685f6a13c882  app/packages/app/src/devices/tailscale-hint.test.ts
 0fe79665e30b2d8a5c0884c695ced4f3893830d99f29337c8f341d999c83c062  app/packages/app/src/devices/tailscale-hint.ts
-ef0cc0723d449668074c4097cf01f1b09728a9f9146f6c069a5d8f8f184a041a  app/packages/app/src/devices/tailscale-row.tsx
 26ebc96c8c4ed0f5613d99a4c1cf5e0f8fb8a97ead6f7b0d2e1d81ce6020d59e  app/packages/app/src/devices/tailscale-state.test.ts
 a1cb924c3730b24a29abbcc38cfaf80b61c8cc352abc581a6daa4f16a23834aa  app/packages/app/src/devices/tailscale-state.ts
 4c6f5a1d3e7bd8e9c45527afdde3991a325c74fbce32310420167d2d1184e39d  app/packages/app/src/diagnostics/desktop-diagnostic-report.test.ts
@@ -5023,7 +5022,6 @@ f9b361f2244f101d6abf0918fa730f74cd755496d1e38afae7e088f75e9c5a2d  app/plugin-exa
 0b11b9a06bbec0f87bb79f765473b25992c605a8e60624fe83dac56105fca92e  app/plugin-examples/linear/paseo-plugin.json
 3b085cc4e359d8b086c59fd303cfe371f0cc3359922c887cdbd64ed44e85445a  app/plugin-examples/linear/shared/issues.ts
 3056bc2ba8910be59c0fbde375778416971048215a4b3e37aa2854765b8134bf  app/plugin-examples/local-plugin/client/icons.ts
-6d45a7453350c354550dcb2116882e5b51b27dfcd58bbfdd7f43df52bae045b6  app/plugin-examples/local-plugin/client/main.tsx
 c080038c14328f600f623ae5c02441b9eda7d4a722802e78a29f19dc10a6b653  app/plugin-examples/local-plugin/index.client.tsx
 34767bc11178d1700dc7d6e97363058202ceb7ac2fa3f856b206170eb436d705  app/plugin-examples/local-plugin/index.server.ts
 9efcf06d79ba74ddd01f701f7149b8e1d98e6bbfa570efa60f04c5c715d231c9  app/plugin-examples/local-plugin/paseo-plugin.json
@@ -5164,7 +5162,6 @@ ccdeeb6c04e7480c28e9db244d0f40bdb0c2b3efd86119741ed51e074c980d17  app/plugins/cu
 1a767416371039a45626c40ae054e0f2c3581c1f3971f2a30411ad79fd9dd9a7  app/plugins/fx-provider/icon.svg
 03f68f276fcf725c5b52365822774edfa7d8220cb0bd1aab83c150c405d73dae  app/plugins/fx-provider/index.server.ts
 a21a1134bbc8660392351bb8b5e5bac09759e74ec5dcd1b4f9b5dc97631e23a9  app/plugins/fx-provider/server/file-tools.test.ts
-baf1cec0c86adbd258b50d59dd18c0a98f0ac31c2552057c17dbe01f7b523141  app/plugins/fx-provider/server/provider.ts
 9dacb0a0324f958fa6fbc270026526b2ad66ea5d2e01bded474546811218a316  app/plugins/goose-provider/icon.svg
 8715898ad7a74f2ed2c878d6a6ae54ece0e8f7524d41fb2d55ecfea267885f3f  app/plugins/goose-provider/index.server.ts
 415abe8b53e81bd7b0f181efeadf4371c1611c597a122518e939f3600194ec9d  app/plugins/goose-provider/paseo-plugin.json
@@ -5186,7 +5183,6 @@ dacfe90acfa9dc1851e27a037aa4c12354fcf32b01e7f70b837d08301ee3b967  app/plugins/ho
 17b0db3f40bf203aefa733f6b85b0f3df040ca7107af4a3d4fa5b23114fd7b3b  app/plugins/hoplite-provider/index.server.ts
 3f19cf047d8188d5ca194bc0cc0d6f401bd2ce1fcbb5cd57a6503d6a7c3bd190  app/plugins/hoplite-provider/server/installation.test.ts
 d145719d3e844adcfe3c12d6ed82a3ca7ada3db9667c0a53dc60284f1e4111b2  app/plugins/hoplite-provider/server/installation.ts
-5b9d6c732b567470999cd9e00451190a353306ce3bf0217c2a634a095dccade1  app/plugins/hoplite-provider/server/provider.ts
 036ec2249fda344634346247b0be4f2ee79961d231f375b6f1c5ee10939d305b  app/plugins/hoplite-provider/server/run-phase.test.ts
 e86fc96fd61588ef34cf37d81db5dbdf4d980f606d3f40b0537267de82c43f40  app/plugins/hoplite-provider/server/run-phase.ts
 e3354675d761f2b27651dce3afda0fcf7351c174bc19ecffe6c907b7121165d5  app/plugins/kimi-usage-source/icon.svg
@@ -5207,7 +5203,6 @@ a2f1697d44a1ef4b8eb2f1fc2ef1caf8f198482207509d54c6f2fbbc10f7a2f7  app/plugins/mu
 4bc493816f98da930c87a88fd123be84f48635e94349e5a72ccd960170267a05  app/plugins/muse-provider/server/errors.ts
 7e2b36ddec7b1ac5862fb0068b8524266f838e1f658b60db66b0b9e4346b7625  app/plugins/muse-provider/server/msp.d.ts
 1d8acd80a76b7b8a32054c122f1e092b8e5f66d95f45fdc05d4645946c58ec4d  app/plugins/muse-provider/server/options.ts
-cb2c002ae613b13e12dc89810e6bf82aa86796b1f2dab5aafafcf16ba24ad1b9  app/plugins/muse-provider/server/provider.ts
 377f356a130c176999c9b67c38aa833e1bcaeb8f141c506dbc4830ed3332ab64  app/plugins/muse-provider/server/questions.ts
 f0fb9cbdc937fd94311f30e85a8620adb0b6d31bd7bf7c42c64ff3d91c654b35  app/plugins/muse-provider/server/recovery.ts
 ef6a753cc138300d115039b7c7edd3d2793185176ff70bb3c28dcf9431745ea0  app/plugins/muse-provider/server/session.ts

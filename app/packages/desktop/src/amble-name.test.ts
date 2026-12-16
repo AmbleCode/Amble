@@ -55,14 +55,7 @@ const upstreamOnly = new Set(["server", "protocol", "client", "relay", "app", "a
 
 // Exact held literals, scoped to their owners. New display copy is never exempted
 // just because another literal in the same file contains an installation name.
-// Names other authors gave their own plugins.
-const communityPluginNames = ["Paseo", "Paseo Accounts", "Paseo Buddy", "Paseo Mesh", "Paseo SLP"];
-
 const held: Record<string, readonly string[]> = {
-  "app/packages/server/src/features/plugin-inventory/curated-plugins/catalog.json":
-    communityPluginNames,
-  "app/packages/app/src/features/plugin-inventory/plugin-directory/catalog.json":
-    communityPluginNames,
   // Translation keys, which hold the displayed text "Open in Amble" and "In Amble".
   "app/packages/app/src/components/markdown/link-menu/internal/surface.tsx": [
     "workspace.linkActions.openInPaseo",
