@@ -145,6 +145,25 @@ export const ConnectorAccountSummarySchema = z.object({
   clientReusable: z.boolean().optional(),
   /** The fixed loopback port the last sign-in asked for. Absent: the host picked a free port. */
   callbackPort: z.number().int().min(1024).max(65535).optional(),
+  /**
+   * COMPAT(connectorDeviceSignIn): added 2026-12-15. Present only when the host can sign in to
+   * this app with a short code; its presence is the capability, so a client sends
+   * `deviceSignIn` on a connect only after seeing it. Remove the note after 2027-12-15.
+   */
+  deviceSignIn: z
+    .object({
+      /** Where the person chooses what the app may see, such as repositories. */
+      installUrl: z.string().max(500).refine(isHttpsUrl).optional(),
+      /** Present while a sign-in is waiting for the person to enter the code. */
+      prompt: z
+        .object({
+          userCode: z.string().min(1).max(40),
+          verificationUri: z.string().max(500).refine(isHttpsUrl),
+          expiresAt: z.number(),
+        })
+        .optional(),
+    })
+    .optional(),
 });
 export type ConnectorAccountSummary = z.infer<typeof ConnectorAccountSummarySchema>;
 
@@ -209,6 +228,8 @@ export const ConnectorsAccountRequestSchema = z.object({
   callbackPort: z.number().int().min(1024).max(65535).optional(),
   /** Sign in with the client the host kept instead of a typed one. Needs no clientId. */
   reuseClient: z.boolean().optional(),
+  /** COMPAT(connectorDeviceSignIn): see the account summary. Sign in with a short code. */
+  deviceSignIn: z.boolean().optional(),
 });
 
 export const ConnectorsAccountResponseSchema = z.object({

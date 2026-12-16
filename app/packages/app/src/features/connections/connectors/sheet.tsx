@@ -27,6 +27,7 @@ import {
   ConnectorPermissions,
   connectorHint,
 } from "./sheet-sections";
+import { ConnectorDeviceCode, ConnectorRepositoryAccess } from "./device-sign-in";
 import { ConnectorSetup } from "./setup-steps";
 import type { ConnectorFeedback } from "./use-agent-apps";
 import type { ConnectorsManageInput } from "./use-connectors";
@@ -41,9 +42,10 @@ export const SIGN_IN_POLL_MS = 3000;
 
 function initialMode(row: ConnectorRow): ConnectorAuthMode {
   const { account, definition } = row;
-  const modes = connectorAuthModes(definition);
+  const modes = connectorAuthModes(definition, account);
   if (account.authKind) {
-    const own: ConnectorAuthMode = account.authKind === "oauth2" ? "oauth2" : "key";
+    const signIn: ConnectorAuthMode = account.deviceSignIn ? "device" : "oauth2";
+    const own: ConnectorAuthMode = account.authKind === "oauth2" ? signIn : "key";
     if (modes.includes(own)) return own;
   }
   return modes[0] ?? "oauth2";
@@ -90,7 +92,7 @@ export function ConnectorSheet({
   const { definition, account } = row;
   const stage = connectorStage(account);
   const status = connectorStatus(account);
-  const modes = useMemo(() => connectorAuthModes(definition), [definition]);
+  const modes = useMemo(() => connectorAuthModes(definition, account), [definition, account]);
   const [mode, setMode] = useState<ConnectorAuthMode>(() => initialMode(row));
   const [reconnecting, setReconnecting] = useState(false);
   const [key, setKey] = useState("");
@@ -268,6 +270,12 @@ export function ConnectorSheet({
           </Text>
         ) : null}
         {hint ? <Text style={styles.muted}>{hint}</Text> : null}
+        {stage === "waiting" && !formOpen && account.deviceSignIn?.prompt ? (
+          <ConnectorDeviceCode prompt={account.deviceSignIn.prompt} />
+        ) : null}
+        {stage === "connected" && !formOpen && account.deviceSignIn?.installUrl ? (
+          <ConnectorRepositoryAccess url={account.deviceSignIn.installUrl} />
+        ) : null}
         {formOpen ? (
           <ConnectorSetup
             definition={definition}

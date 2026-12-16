@@ -22,6 +22,7 @@ import {
   isConnectorListed,
   isSafeConnectorUrl,
 } from "./catalog.js";
+import { deviceSignInFromEnv, type DeviceSignInLookup } from "./device-sign-in.js";
 import type { ConnectorAccountRecord, ConnectorAccountStore } from "./store.js";
 import {
   ConnectorToolsError,
@@ -61,7 +62,9 @@ export interface ConnectorsServiceDeps {
   registry: ConnectorsRegistryPort;
   /** Absent when the host cannot sign in to remote servers; OAuth connectors then fail closed. */
   oauth?: Pick<McpOauthService, "start" | "status" | "disconnect" | "authorizationHeader"> &
-    Partial<Pick<McpOauthService, "hasClient">>;
+    Partial<Pick<McpOauthService, "hasClient" | "startDevice" | "devicePrompt">>;
+  /** Injected in tests. The default reads Amble's own registrations. */
+  deviceSignIn?: DeviceSignInLookup;
   /** Injected in tests. The default is the ADR-0150 guarded fetch (https, pinned address). */
   fetch?: ConnectorsFetch;
   now?: () => number;
@@ -80,6 +83,8 @@ export interface ConnectorConnectInput {
   callbackPort?: number;
   /** Sign in with the client this host kept, instead of a typed one. */
   reuseClient?: boolean;
+  /** Sign in with a short code against Amble's own app registration. */
+  deviceSignIn?: boolean;
 }
 
 export interface ConnectorActionResult {
@@ -137,12 +142,14 @@ export class ConnectorsService {
   private readonly now: () => number;
   private readonly fetch: ConnectorsFetch;
   private readonly listTools: ConnectorToolLister;
+  private readonly deviceSignIn: DeviceSignInLookup;
   private toolListings = 0;
 
   constructor(private readonly deps: ConnectorsServiceDeps) {
     this.now = deps.now ?? Date.now;
     this.fetch = deps.fetch ?? (guardedFetch as unknown as ConnectorsFetch);
     this.listTools = deps.listTools ?? readConnectorTools;
+    this.deviceSignIn = deps.deviceSignIn ?? deviceSignInFromEnv(process.env);
   }
 
   /** The listed apps, and any hidden app this computer still holds a connection to. */
@@ -428,7 +435,11 @@ export class ConnectorsService {
     const serverUrl = definition.endpoint.url;
     // A typed client wins; `reuseClient` asks for the one the OAuth service kept.
     const reuse = !input.clientId && input.reuseClient === true;
-    if (definition.requiresOwnOAuthClient && !input.clientId) {
+    const device = input.deviceSignIn ? this.deviceSignIn(definition.id) : null;
+    const startDevice = oauth.startDevice?.bind(oauth);
+    if (input.deviceSignIn && (!device || !startDevice))
+      throw new ConnectorsError(codes.OAUTH_UNAVAILABLE);
+    if (definition.requiresOwnOAuthClient && !input.clientId && !device) {
       const kept = reuse && (await oauth.hasClient?.(name, serverUrl));
       if (!kept) throw new ConnectorsError(codes.OAUTH_CLIENT_REQUIRED);
     }
@@ -437,7 +448,10 @@ export class ConnectorsService {
     this.ensureManagedServer(definition, name);
     let status: McpOauthStatus;
     try {
-      status = await oauth.start(oauthStartInput(name, serverUrl, definition.scopes, input, reuse));
+      status =
+        device && startDevice
+          ? await startDevice({ name, serverUrl, client: device.client })
+          : await oauth.start(oauthStartInput(name, serverUrl, definition.scopes, input, reuse));
     } catch (error) {
       if (!previous?.managedServerName) this.deps.registry.write({ removeServers: [name] });
       throw error;
@@ -587,6 +601,7 @@ export class ConnectorsService {
         verified: false,
         keySaved: false,
         managedServer: false,
+        ...this.deviceSummary(definition, null),
       };
     }
     let state = record.state;
@@ -617,6 +632,25 @@ export class ConnectorsService {
       ...(record.clientId ? { clientId: record.clientId } : {}),
       ...(clientReusable !== undefined ? { clientReusable } : {}),
       ...(record.callbackPort !== undefined ? { callbackPort: record.callbackPort } : {}),
+      ...this.deviceSummary(definition, record),
+    };
+  }
+
+  /** Nothing at all for an app without a configured registration, so the option stays hidden. */
+  private deviceSummary(
+    definition: ConnectorDefinition,
+    record: ConnectorAccountRecord | null,
+  ): Partial<ConnectorAccountSummary> {
+    const device = this.deps.oauth?.startDevice ? this.deviceSignIn(definition.id) : null;
+    if (!device) return {};
+    const prompt = record?.managedServerName
+      ? this.deps.oauth?.devicePrompt?.(record.managedServerName)
+      : null;
+    return {
+      deviceSignIn: {
+        ...(device.installUrl ? { installUrl: device.installUrl } : {}),
+        ...(prompt ? { prompt } : {}),
+      },
     };
   }
 }
