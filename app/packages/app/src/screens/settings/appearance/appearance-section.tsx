@@ -16,6 +16,7 @@ import { DropdownTrigger } from "@/components/ui/dropdown-trigger";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { SettingsCard, SettingsSelect } from "@/components/settings";
 import { ThemePicker } from "@/appearance/theme-picker";
+import { AppBackgroundSection } from "@/features/navigation/app-background/section";
 import { AgentTelemetrySetting } from "@/features/agent-session/agent-telemetry";
 
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
@@ -661,6 +662,7 @@ export function AppearanceSection() {
           <ThemePicker />
         </View>
       </SettingsSection>
+      <AppBackgroundSection />
       <SettingsSection
         title={t("settings.appearance.composerIndicator.title")}
         testID="settings-appearance-indicator"
