@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AgentManager } from "../../../../server/agent/agent-manager.js";
 import type { GenerateConversationTitleOptions } from "../../../../server/conversation-title-generator.js";
+import { resolveCreateAgentTitles } from "../../../../server/agent/create-agent-title.js";
 import { cleanBotChatTitle, createBotChatTitler, type BotChatTitleAgent } from "./index.js";
 
 const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
@@ -59,15 +60,17 @@ describe("Bot chat titles", () => {
   });
 
   it("redacts secrets before the excerpt reaches the title model", async () => {
+    const secret = "sk-abcdefghijklmnopqrstuvwxyz123456";
+    const message = `check this key ${secret}`;
     const f = fixture({
-      title: "check this key",
+      // The chat still carries the provisional title derived from its first message.
+      title: resolveCreateAgentTitles({ initialPrompt: message }).provisionalTitle,
       cwd: "/tmp/bot",
       provider: "anthropic",
       model: "claude-haiku",
       thinkingOptionId: null,
     });
-    const secret = "sk-abcdefghijklmnopqrstuvwxyz123456";
-    f.titler("agent", `check this key ${secret}`);
+    f.titler("agent", message);
     await flush();
     const prompt = JSON.stringify(f.generate.mock.calls[0]?.[0]?.firstAgentContext);
     expect(prompt).not.toContain(secret);

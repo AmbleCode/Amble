@@ -383,7 +383,11 @@ test.each(["agent", "workspace"] as const)(
           clientMessageId: agent.clientMessageId,
           messageId: agent.clientMessageId,
         },
-        { type: "assistant_message", text: `[System Error] ${rejection}` },
+        {
+          type: "assistant_message",
+          text: `[System Error] ${rejection}`,
+          messageId: expect.stringMatching(/^amble-turn-failure:[a-z_]+:codex:/),
+        },
       ];
       expect(
         (await client.fetchAgentTimeline(created.id)).entries.map((entry) => entry.item),

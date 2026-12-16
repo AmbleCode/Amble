@@ -107,8 +107,8 @@ test("retitling a Bot chat changes only its provisional title", async () => {
       title: "Anything",
     }),
   ).toBe("missing");
-  expect(
-    await f.service.retitleChatForAgent(null, {
+  await expect(
+    f.service.retitleChatForAgent(null, {
       agentId: "exact-agent",
       previousTitle: "Generated title",
       title: "No access",

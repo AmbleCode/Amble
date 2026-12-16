@@ -192,6 +192,7 @@ describe("replayed turns", () => {
         values: [
           "first",
           "~250 tok/s",
+          "~313 tok/s",
           "2.0s",
           "4.0s",
           "1.0s",

@@ -74,10 +74,12 @@ describe("sandbox tools host", () => {
         "sandbox_exec",
       ]) {
         expect(tools.handles(name)).toBe(true);
+        const refusal =
+          "Sandbox settings are damaged, so this tool won't run. Fix them in Settings > Tools.";
         await expect(tools.executeTool(name, {})).resolves.toEqual({
           isError: true,
-          content:
-            "Sandbox settings are damaged, so this tool won't run. Fix them in Settings > Tools.",
+          content: refusal,
+          detail: { type: "plain_text", text: refusal },
         });
       }
       expect(ensure).not.toHaveBeenCalled();

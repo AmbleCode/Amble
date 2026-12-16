@@ -11614,7 +11614,11 @@ test("streamAgent clears pending run when startTurn fails before a turn id exist
       clientMessageId: "rejected-prompt",
       messageId: "rejected-prompt",
     },
-    { type: "assistant_message", text: "[System Error] Invalid request: missing field `text`" },
+    {
+      type: "assistant_message",
+      text: "[System Error] Invalid request: missing field `text`",
+      messageId: expect.stringMatching(/^amble-turn-failure:[a-z_]+:codex:/),
+    },
   ]);
 
   await expect(manager.runAgent(agent.id, "second turn")).resolves.toEqual(
