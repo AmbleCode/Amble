@@ -149,7 +149,7 @@ interface UserMessageProps {
   timestamp: number;
   onRewindAlternative?: (target: AssistantForkTarget) => Promise<void> | void;
   onAskInSideChat?: () => void;
-  onSendToMainChat?: () => void;
+  onSendToMainChat?: (text: string) => Promise<void> | void;
   sideChatKey?: string;
   capabilities?: AgentCapabilityFlags;
   client?: DaemonClient | null;
@@ -597,7 +597,7 @@ function UserMessageTrailingRow({
     mode: RewindMode;
     rewoundText: string;
     reviewToken?: string;
-  }) => Promise<boolean>;
+  }) => Promise<void>;
   onRewindAlternative?: (target: AssistantForkTarget) => Promise<void> | void;
   getQuoteContent: () => string;
   getMessageContent: () => string;
