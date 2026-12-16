@@ -304,7 +304,7 @@ export default applyAmbleIdentity({
       // iOS widgets and the Live Activity; off until the widget App ID and profile exist.
       ambleWidgetsEnabled: process.env.LYRE_WIDGETS === "1",
       // Live calls are off by default. No background mode, VoIP push or CallKit is enabled.
-      ambleWatchLiveCallsEnabled: process.env.LYRE_WATCH_LIVE_CALLS === "1",
+      ambleWatchLiveCallsEnabled: process.env.LYRE_WATCH_LIVE_CALLS !== "0",
       // One operator flag; absent or malformed values keep reporting dormant on every client.
       // Public builds always expose safety reporting. Receiver/session checks
       // independently authorize delivery; development can exercise the off path.

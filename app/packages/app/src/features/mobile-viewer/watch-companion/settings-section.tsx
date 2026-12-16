@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
 import {
   SettingsAddRow,
   SettingsCard,
@@ -8,6 +7,7 @@ import {
   SettingsRow,
   SettingsSection,
   SettingsSelect,
+  SettingsSwitch,
 } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { watchCompanionModule } from "./platform";
@@ -16,14 +16,11 @@ import { WATCH_MAX_QUICK_ASKS } from "./contract";
 import { useWatchQuickAsks } from "./quick-asks";
 import { summarizeWatchLog } from "./log";
 import { ringWatch, useWatchRing } from "./ring";
-import { useWatchLiveRuntime } from "./use-watch-runtime";
-import { useHosts } from "@/runtime/host-runtime";
+import { useWatchLiveCallsSetting } from "./live-calls-setting";
 import { useToast } from "@/contexts/toast-context";
 import { confirmDialog } from "@/utils/confirm-dialog";
-import { settingsStyles } from "@/styles/settings";
-import { AppearanceText as Text } from "@/appearance/text";
 
-/** Paired watch state, what it can do, and the metadata problem log. iOS builds only. */
+/** The watch's connection, what can be changed for it, and its problem log. iOS builds only. */
 export function WatchSettingsSection() {
   const module = useMemo(() => watchCompanionModule(), []);
   if (!module) return null;
@@ -41,7 +38,6 @@ function QuickAsksSection() {
   return (
     <SettingsSection title={t("watchCompanion.quickAsks.title")} testID="watch-quick-asks">
       <SettingsCard>
-        <SettingsRow label={t("watchCompanion.quickAsks.hint")} />
         {/* Lines are only removed when the page closes, so each keeps its place. */}
         {QUICK_ASK_PLACES.slice(0, drafts.length).map((place) => (
           <QuickAskRow key={place} index={place} initialValue={drafts[place]!} />
@@ -118,14 +114,8 @@ function WatchSettingsContent({ module }: { module: NativeWatchModule }) {
     void loadLog();
   }, [loadLog]);
 
-  const hosts = useHosts();
-  const [serverId, setServerId] = useState<string | null>(hosts[0]?.serverId ?? null);
-  useEffect(() => {
-    if (!serverId || !hosts.some((host) => host.serverId === serverId))
-      setServerId(hosts[0]?.serverId ?? null);
-  }, [hosts, serverId]);
-  const runtime = useWatchLiveRuntime(serverId);
-  const hostOptions = hosts.map((host) => ({ value: host.serverId, label: host.label }));
+  const liveCalls = useWatchLiveCallsSetting((state) => state.enabled);
+  const setLiveCalls = useWatchLiveCallsSetting((state) => state.setEnabled);
 
   const ring = useWatchRing();
   const [ringTargetKey, setRingTargetKey] = useState("");
@@ -145,57 +135,12 @@ function WatchSettingsContent({ module }: { module: NativeWatchModule }) {
     else toast.show(t("watchCompanion.ring.failed"));
   }, [ring.targets, ringTargetKey, t, toast]);
 
-  const installRuntime = useCallback(async () => {
-    const host = hosts.find((item) => item.serverId === serverId);
-    const confirmed = await confirmDialog({
-      title: t("watchCompanion.runtime.installTitle"),
-      message: t("watchCompanion.runtime.installMessage", { host: host?.label ?? "" }),
-      confirmLabel: t("watchCompanion.runtime.install"),
-    });
-    if (!confirmed) return;
-    try {
-      const ok = await runtime.install();
-      toast.show(ok ? t("watchCompanion.runtime.installed") : t("watchCompanion.runtime.failed"));
-    } catch {
-      toast.show(t("watchCompanion.runtime.failed"));
-    }
-  }, [hosts, runtime, serverId, t, toast]);
-
-  const removeRuntime = useCallback(async () => {
-    const confirmed = await confirmDialog({
-      title: t("watchCompanion.runtime.removeTitle"),
-      message: t("watchCompanion.runtime.removeMessage"),
-      confirmLabel: t("watchCompanion.runtime.remove"),
-      destructive: true,
-    });
-    if (!confirmed) return;
-    try {
-      const ok = await runtime.remove();
-      toast.show(ok ? t("watchCompanion.runtime.removed") : t("watchCompanion.runtime.failed"));
-    } catch {
-      toast.show(t("watchCompanion.runtime.failed"));
-    }
-  }, [runtime, t, toast]);
-
-  const runtimeLabel = (() => {
-    switch (runtime.view.status) {
-      case "ready":
-        return t("watchCompanion.runtime.statusInstalled", {
-          version: runtime.view.version ?? "",
-        });
-      case "absent":
-        return t("watchCompanion.runtime.statusAbsent");
-      case "unavailable":
-        return t("watchCompanion.runtime.unavailable");
-      default:
-        return t("watchCompanion.runtime.loading");
-    }
-  })();
-
   const summary = useMemo(() => summarizeWatchLog(log), [log]);
-  const lastSnapshot = status?.lastSnapshotAt
-    ? new Date(status.lastSnapshotAt).toLocaleString()
-    : t("watchCompanion.status.never");
+  let connection = t("watchCompanion.connection.notNearby");
+  if (status?.supported === false) connection = t("watchCompanion.status.unavailable");
+  else if (status && !status.paired) connection = t("watchCompanion.connection.noWatch");
+  else if (status && !status.installed) connection = t("watchCompanion.connection.installApp");
+  else if (status?.reachable) connection = t("watchCompanion.connection.connected");
 
   const share = useCallback(async () => {
     if (typeof module.exportProblemLog !== "function") {
@@ -254,46 +199,17 @@ function WatchSettingsContent({ module }: { module: NativeWatchModule }) {
     <>
       <SettingsSection title={t("watchCompanion.title")} testID="watch-settings">
         <SettingsCard>
-          {status?.supported === false ? (
-            <SettingsRow label={t("watchCompanion.status.unavailable")} />
-          ) : null}
-          <SettingsRow
-            label={t("watchCompanion.status.paired")}
-            hint={status?.paired ? t("watchCompanion.status.yes") : t("watchCompanion.status.no")}
-          />
-          <SettingsRow
-            label={t("watchCompanion.status.installed")}
-            hint={
-              status?.installed ? t("watchCompanion.status.yes") : t("watchCompanion.status.no")
-            }
-          />
-          <SettingsRow
-            label={t("watchCompanion.status.reachable")}
-            hint={
-              status?.reachable ? t("watchCompanion.status.yes") : t("watchCompanion.status.no")
-            }
-          />
-          <SettingsRow label={t("watchCompanion.status.lastSnapshot")} hint={lastSnapshot} />
-          <SettingsRow
-            label={t("watchCompanion.background.title")}
-            hint={t("watchCompanion.background.hint")}
+          {/* Nothing is claimed until the phone has answered. */}
+          {status ? <SettingsRow label={connection} /> : null}
+          <SettingsSwitch
+            label={t("watchCompanion.capabilities.liveCalls")}
+            value={liveCalls}
+            onValueChange={setLiveCalls}
+            testID="watch-live-calls"
           />
         </SettingsCard>
       </SettingsSection>
       <QuickAsksSection />
-      <SettingsSection title={t("watchCompanion.capabilities.title")} testID="watch-capabilities">
-        <SettingsCard>
-          {(["voiceNotes", "approvals", "fullCommand", "queuedSend", "liveCalls"] as const).map(
-            (key) => (
-              <SettingsRow
-                key={key}
-                label={t(`watchCompanion.capabilities.${key}`)}
-                hint={t(`watchCompanion.capabilities.hints.${key}`)}
-              />
-            ),
-          )}
-        </SettingsCard>
-      </SettingsSection>
       {ring.ready && ring.available ? (
         <SettingsSection title={t("watchCompanion.ring.title")} testID="watch-ring">
           <SettingsCard>
@@ -318,69 +234,22 @@ function WatchSettingsContent({ module }: { module: NativeWatchModule }) {
           </SettingsCard>
         </SettingsSection>
       ) : null}
-      {hostOptions.length > 0 ? (
-        <SettingsSection title={t("watchCompanion.runtime.title")} testID="watch-runtime">
+      {summary.events ? (
+        <SettingsSection title={t("watchCompanion.log.title")} testID="watch-problem-log">
           <SettingsCard>
-            <SettingsSelect
-              label={t("watchCompanion.runtime.host")}
-              value={serverId ?? hostOptions[0]!.value}
-              options={hostOptions}
-              onValueChange={setServerId}
-            />
-            <SettingsRow
-              label={t("watchCompanion.runtime.status")}
-              hint={runtime.view.error ?? runtimeLabel}
-            />
-            <SettingsRow
-              label={t("watchCompanion.runtime.action")}
-              hint={t("watchCompanion.runtime.hint")}
-            >
-              {runtime.view.status === "ready" ? (
-                <Button variant="outline" onPress={removeRuntime}>
-                  {t("watchCompanion.runtime.remove")}
-                </Button>
-              ) : (
-                <Button
-                  variant="secondary"
-                  onPress={installRuntime}
-                  disabled={
-                    runtime.view.status === "loading" || runtime.view.status === "unavailable"
-                  }
-                >
-                  {t("watchCompanion.runtime.install")}
-                </Button>
-              )}
+            <SettingsRow label={t("watchCompanion.log.share")}>
+              <Button variant="secondary" onPress={share} disabled={busy}>
+                {t("watchCompanion.log.share")}
+              </Button>
+            </SettingsRow>
+            <SettingsRow label={t("watchCompanion.log.clear")}>
+              <Button variant="outline" onPress={clear} disabled={busy}>
+                {t("watchCompanion.log.clear")}
+              </Button>
             </SettingsRow>
           </SettingsCard>
         </SettingsSection>
       ) : null}
-      <SettingsSection title={t("watchCompanion.log.title")} testID="watch-problem-log">
-        <SettingsCard>
-          <View style={settingsStyles.row}>
-            <View style={settingsStyles.rowContent}>
-              <Text style={settingsStyles.rowTitle}>{t("watchCompanion.log.hint")}</Text>
-              <Text style={settingsStyles.rowHint}>
-                {summary.events
-                  ? t("watchCompanion.log.summary", {
-                      events: summary.events,
-                      size: `${Math.max(1, Math.round(summary.bytes / 1024))} KB`,
-                    })
-                  : t("watchCompanion.log.empty")}
-              </Text>
-            </View>
-          </View>
-          <SettingsRow label={t("watchCompanion.log.share")}>
-            <Button variant="secondary" onPress={share} disabled={busy || !summary.events}>
-              {t("watchCompanion.log.share")}
-            </Button>
-          </SettingsRow>
-          <SettingsRow label={t("watchCompanion.log.clear")}>
-            <Button variant="outline" onPress={clear} disabled={busy || !summary.events}>
-              {t("watchCompanion.log.clear")}
-            </Button>
-          </SettingsRow>
-        </SettingsCard>
-      </SettingsSection>
     </>
   );
 }

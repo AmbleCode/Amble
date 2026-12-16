@@ -12,6 +12,12 @@ export const watchCompanionResources = {
       no: "No",
       unavailable: "The watch companion is not included in this build.",
     },
+    connection: {
+      connected: "Connected",
+      notNearby: "Not nearby",
+      installApp: "Install Amble on your watch",
+      noWatch: "No watch paired",
+    },
     background: {
       title: "Run in background",
       hint: "Choose this on the watch. Off by default. While it is on, the watch can refresh status, take calls and deliver its log while its app is closed. Sending and approving still need Amble open on this iPhone.",
@@ -95,6 +101,12 @@ export const watchCompanionResources = {
       no: "لا",
       unavailable: "رفيق الساعة غير مشمول في هذا الإصدار.",
     },
+    connection: {
+      connected: "متصلة",
+      notNearby: "ليست قريبة",
+      installApp: "ثبّت Amble على ساعتك",
+      noWatch: "لا توجد ساعة مقترنة",
+    },
     background: {
       title: "العمل في الخلفية",
       hint: "اختر هذا من الساعة. يكون متوقفًا افتراضيًا. عند تشغيله يمكن للساعة تحديث الحالة واستقبال المكالمات وتسليم سجلها أثناء إغلاق تطبيقها. يظل الإرسال والموافقة بحاجة إلى فتح Amble على هذا الـ iPhone.",
@@ -175,6 +187,12 @@ export const watchCompanionResources = {
       yes: "Sí",
       no: "No",
       unavailable: "El complemento del reloj no está incluido en esta compilación.",
+    },
+    connection: {
+      connected: "Conectado",
+      notNearby: "No está cerca",
+      installApp: "Instala Amble en tu reloj",
+      noWatch: "Ningún reloj emparejado",
     },
     background: {
       title: "Ejecutar en segundo plano",
@@ -260,6 +278,12 @@ export const watchCompanionResources = {
       yes: "Oui",
       no: "Non",
       unavailable: "Le compagnon montre n'est pas inclus dans cette version.",
+    },
+    connection: {
+      connected: "Connectée",
+      notNearby: "Pas à proximité",
+      installApp: "Installez Amble sur votre montre",
+      noWatch: "Aucune montre jumelée",
     },
     background: {
       title: "Fonctionner en arrière-plan",
@@ -349,6 +373,12 @@ export const watchCompanionResources = {
       no: "いいえ",
       unavailable: "このビルドにはウォッチコンパニオンが含まれていません。",
     },
+    connection: {
+      connected: "接続済み",
+      notNearby: "近くにありません",
+      installApp: "ウォッチに Amble をインストール",
+      noWatch: "ペアリングされたウォッチがありません",
+    },
     background: {
       title: "バックグラウンドで実行",
       hint: "ウォッチ側で設定します。初期状態はオフです。オンにすると、ウォッチのアプリを閉じていても、状況の更新、通話の受信、ログの送信ができます。送信と承認には、この iPhone で Amble を開いておく必要があります。",
@@ -433,6 +463,12 @@ export const watchCompanionResources = {
       no: "아니요",
       unavailable: "이 빌드에는 워치 컴패니언이 포함되어 있지 않습니다.",
     },
+    connection: {
+      connected: "연결됨",
+      notNearby: "근처에 없음",
+      installApp: "워치에 Amble을 설치하세요",
+      noWatch: "페어링된 워치 없음",
+    },
     background: {
       title: "백그라운드에서 실행",
       hint: "워치에서 설정하세요. 기본값은 꺼짐입니다. 켜면 워치 앱이 닫혀 있어도 상태를 새로 고치고, 통화를 받고, 로그를 전달할 수 있습니다. 보내기와 승인은 이 iPhone에서 Amble이 열려 있어야 합니다.",
@@ -515,6 +551,12 @@ export const watchCompanionResources = {
       yes: "Sim",
       no: "Não",
       unavailable: "O complemento do relógio não está incluído nesta compilação.",
+    },
+    connection: {
+      connected: "Conectado",
+      notNearby: "Não está por perto",
+      installApp: "Instale o Amble no relógio",
+      noWatch: "Nenhum relógio emparelhado",
     },
     background: {
       title: "Executar em segundo plano",
@@ -601,6 +643,12 @@ export const watchCompanionResources = {
       no: "Нет",
       unavailable: "Компаньон часов не включён в эту сборку.",
     },
+    connection: {
+      connected: "Подключены",
+      notNearby: "Не рядом",
+      installApp: "Установите Amble на часы",
+      noWatch: "Нет сопряжённых часов",
+    },
     background: {
       title: "Работа в фоне",
       hint: "Настраивается на часах. По умолчанию выключено. Когда включено, часы могут обновлять статус, принимать вызовы и передавать журнал при закрытом приложении. Для отправки и подтверждения Amble должен быть открыт на этом iPhone.",
@@ -684,6 +732,12 @@ export const watchCompanionResources = {
       yes: "Так",
       no: "Ні",
       unavailable: "Компаньйон годинника не включено в цю збірку.",
+    },
+    connection: {
+      connected: "Підключено",
+      notNearby: "Не поруч",
+      installApp: "Установіть Amble на годинник",
+      noWatch: "Немає з’єднаного годинника",
     },
     background: {
       title: "Робота у фоні",
@@ -770,6 +824,12 @@ export const watchCompanionResources = {
       yes: "是",
       no: "否",
       unavailable: "此构建不包含手表配套应用。",
+    },
+    connection: {
+      connected: "已连接",
+      notNearby: "不在附近",
+      installApp: "在手表上安装 Amble",
+      noWatch: "未配对手表",
     },
     background: {
       title: "在后台运行",
