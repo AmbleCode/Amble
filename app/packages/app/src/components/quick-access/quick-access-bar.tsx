@@ -11,7 +11,6 @@ import {
   useSidebarNavActions,
   type SidebarNavAction,
 } from "@/components/sidebar/use-sidebar-nav-actions";
-import { useSharedAppsNavState } from "@/components/sidebar/use-shared-apps-nav";
 import { PluginSidebarItem } from "@/plugins/sidebar-items";
 import {
   builtinSidebarNavLabelKey,
@@ -88,18 +87,18 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
   const newChatRoute = useNewChatRoute();
   // The bar is the desktop sidebar's top row list, so Settings > Sidebar decides what it shows.
   const navItems = useVisibleSidebarNavItems();
-  const sharedApps = useSharedAppsNavState();
   const destinations = useMemo(
     () =>
       navItems.filter(
         (item): item is BuiltinSidebarNavItem<"header"> =>
           item.kind === "builtin" &&
           // Home already opens New Chat.
+          // Every other switched-on item gets an icon, including Shared Content before
+          // anything has been shared: its page has its own empty state.
           item.id !== "new-workspace" &&
-          !(item.id === "shared-apps" && !sharedApps.available) &&
           Boolean(actions[item.id]),
       ),
-    [actions, navItems, sharedApps.available],
+    [actions, navItems],
   );
   // Plugin rows come from the same saved list, so the rail and the sidebar agree on what exists.
   const pluginItems = useMemo(
@@ -135,8 +134,8 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
           <TitlebarDragRegion />
           <WindowChromeSafeArea placement="below" />
         </View>
-        {/* A short window scrolls the destinations instead of pushing the page taller. */}
-        <ScrollView style={styles.upper} showsVerticalScrollIndicator={false}>
+        {/* The destinations get the whole column down to the computer button, and scroll past it. */}
+        <ScrollView style={styles.upper}>
           <View
             ref={upperGroupRef}
             collapsable={false}
@@ -169,7 +168,6 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
             ))}
           </View>
         </ScrollView>
-        <View style={styles.spacer} />
         <View style={styles.group} testID="quick-access-lower">
           <QuickAccessComputers onBeforeNavigate={closeOverlay} />
           <UsageSidebarRoot>
@@ -192,7 +190,6 @@ const styles = StyleSheet.create((theme) => ({
     userSelect: "none",
   },
   dragArea: { position: "relative", alignSelf: "stretch", minHeight: theme.spacing[2] },
-  upper: { alignSelf: "stretch", flexGrow: 0, flexShrink: 1, minHeight: 0 },
+  upper: { alignSelf: "stretch", flex: 1, minHeight: 0, marginBottom: theme.spacing[2] },
   group: { alignItems: "center", gap: theme.spacing[1], paddingBottom: theme.spacing[2] },
-  spacer: { flex: 1, minHeight: theme.spacing[2] },
 }));
