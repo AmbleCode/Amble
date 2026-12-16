@@ -491,13 +491,16 @@ export async function scrollTimelineRowIntoView(page: Page, row: Locator): Promi
   const timeline = page.locator('[data-testid="agent-chat-scroll"]:visible').first();
   // A reloaded timeline draws its rows a moment after the scroller; measure once the row exists.
   await expect(row).toBeVisible({ timeout: 30_000 });
-  const [viewport, target] = await Promise.all([timeline.boundingBox(), row.boundingBox()]);
-  if (!viewport || !target) {
-    throw new Error("Expected a rendered timeline row");
-  }
-  await timeline.hover();
-  await page.mouse.wheel(0, target.y - viewport.y - (viewport.height - target.height) / 2);
-  await expect(row).toBeInViewport({ ratio: 1 });
+  // History that is still loading replaces rows, so measure and scroll again until it holds.
+  await expect(async () => {
+    const [viewport, target] = await Promise.all([timeline.boundingBox(), row.boundingBox()]);
+    if (!viewport || !target) {
+      throw new Error("Expected a rendered timeline row");
+    }
+    await timeline.hover();
+    await page.mouse.wheel(0, target.y - viewport.y - (viewport.height - target.height) / 2);
+    await expect(row).toBeInViewport({ ratio: 1, timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
   await waitForTimelineGeometryToSettle(page);
 }
 

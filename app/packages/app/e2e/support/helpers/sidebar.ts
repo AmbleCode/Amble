@@ -321,7 +321,9 @@ export async function expectMobileAgentSidebarVisible(page: Page): Promise<void>
 }
 
 export async function expectMobileAgentSidebarHidden(page: Page): Promise<void> {
-  await expect(page.getByTestId("sidebar-home")).not.toBeInViewport({ timeout: 5_000 });
+  // The whole panel, not a control on it: a control leaves the screen before the close animation
+  // ends, and a gesture started while the panel still covers the page is ignored.
+  await expect(page.getByTestId("agent-list-panel")).not.toBeInViewport({ timeout: 5_000 });
 }
 
 /**

@@ -764,8 +764,11 @@ async function openOneToolOutput(page: Page) {
     .getByTestId("tool-call-badge")
     .filter({ hasText: "node scripts/simulate-stream-burst.mjs" })
     .first();
-  await command.getByRole("button").first().click();
-  await expect(output.first()).toBeVisible();
+  // The turn is still laying out when it opens, and a press during that is lost.
+  await expect(async () => {
+    if ((await output.count()) === 0) await command.getByRole("button").first().click();
+    await expect(output.first()).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
   await command.getByRole("button").first().click();
   await expect(output).toHaveCount(0);
 }

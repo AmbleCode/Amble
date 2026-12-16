@@ -462,12 +462,15 @@ test.describe("Plugin sidebar items", () => {
       await page.setViewportSize(NARROW);
       await openCompactSidebar(page);
       await visibleTestId(page, "sidebar-more").click();
-      const entryBox = (await entry.boundingBox())!;
-      const schedulesBox = (await page
-        .getByTestId("sidebar-mobile-more-content")
-        .getByTestId("sidebar-schedules")
-        .boundingBox())!;
-      expect(entryBox.y).toBeLessThan(schedulesBox.y);
+      // The sheet is still sliding up when it first appears, so measure until it has settled.
+      await expect(async () => {
+        const entryBox = (await entry.boundingBox())!;
+        const schedulesBox = (await page
+          .getByTestId("sidebar-mobile-more-content")
+          .getByTestId("sidebar-schedules")
+          .boundingBox())!;
+        expect(entryBox.y).toBeLessThan(schedulesBox.y);
+      }).toPass();
       await page.keyboard.press("Escape");
       await page.setViewportSize(WIDE);
     });
