@@ -125,6 +125,8 @@ export function botsSessionFeatureFlags(session: {
     botCurator: session.allowsBotCapability("botCurator"),
     // COMPAT(botImport, ADR-0319): the host previews Bot packages without creating anything.
     botImport: session.allowsBotCapability("botImport"),
+    // COMPAT(botCostHistory): optional owner-only per-Bot daily cost totals.
+    botCostHistory: session.allowsBotCapability("costHistory"),
   };
 }
 

@@ -109,6 +109,11 @@ const COVERAGE: Record<string, Coverage> = {
     tools: ["read_bot_research", "record_bot_research"],
   },
   "bot.slack-tools.request": { status: "gap", planned: "Slack tool review" },
+  "bot.cost-history.request": {
+    status: "owner-only",
+    reason:
+      "A Bot's reported cost history is Owner-only spending information; no agent tool reaches the request.",
+  },
   "bot.bot-checkpoints.request": {
     status: "owner-only",
     reason:
