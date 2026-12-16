@@ -91,6 +91,8 @@ export function createBotsTurnAdmission<Prompt>(ports: {
   grantedSkills?(agentId: string): Promise<{ id: string; name: string; content: string }[]>;
   /** Playbooks kept for this Bot, matched once against its first message. Failures add nothing. */
   playbooks?(agentId: string): Promise<BotsPlaybook[]>;
+  /** Called once, after a chat's first message is admitted. Must not block the turn. */
+  firstMessage?(agentId: string, text: string): void;
   promptText?(prompt: Prompt): string;
   appendContext(prompt: Prompt, context: string): Prompt;
   stopIfCurrent(agentId: string, runToken: string): Promise<unknown>;
@@ -98,6 +100,7 @@ export function createBotsTurnAdmission<Prompt>(ports: {
 }) {
   const active = new Map<string, ActiveTurn>();
   const playbookSeen = new Set<string>();
+  const firstTurnSeen = new Set<string>();
   let disposed = false;
   const denied = () => {
     throw new BotsLearningError("BOT_LEARNING_STALE_SNAPSHOT");
@@ -170,6 +173,14 @@ export function createBotsTurnAdmission<Prompt>(ports: {
         if (disposed || !isCurrent() || active.get(agentId) !== turn)
           throw new Error("BOT_RUNTIME_CANCELLED");
         if (ports.playbooks) playbookSeen.add(agentId);
+        if (ports.firstMessage && !firstTurnSeen.has(agentId)) {
+          firstTurnSeen.add(agentId);
+          try {
+            ports.firstMessage(agentId, promptTextOf(prompt, ports.promptText));
+          } catch {
+            // Naming a chat never fails or blocks its turn.
+          }
+        }
         return context ? ports.appendContext(prompt, context) : prompt;
       } catch (error) {
         turn.retire();
@@ -185,6 +196,7 @@ export function createBotsTurnAdmission<Prompt>(ports: {
       for (const turn of active.values()) turn.retire();
       active.clear();
       playbookSeen.clear();
+      firstTurnSeen.clear();
     },
   };
 }

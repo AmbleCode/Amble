@@ -310,3 +310,19 @@ test("playbooks attach only when trigger words match the first message", async (
   second.finish();
   turn.dispose();
 });
+
+test("the first message hook runs once after a turn is admitted", async () => {
+  const f = fixture();
+  const firstMessage = vi.fn();
+  const turn = createBotsTurnAdmission({ ...f.ports, firstMessage });
+  const first = deferred();
+  await turn.admission.prepare("agent", "run-1", "hello", first.promise, () => true);
+  expect(firstMessage).toHaveBeenCalledWith("agent", "hello");
+  first.finish();
+
+  const second = deferred();
+  await turn.admission.prepare("agent", "run-2", "again", second.promise, () => true);
+  expect(firstMessage).toHaveBeenCalledTimes(1);
+  second.finish();
+  turn.dispose();
+});
