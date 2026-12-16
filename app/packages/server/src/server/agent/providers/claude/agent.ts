@@ -91,6 +91,7 @@ import {
 import { expandTilde } from "../../../../utils/path.js";
 import { parsePartialJsonObject } from "./partial-json.js";
 import { withClaudeReplayHistory, type ClaudeReplayHistory } from "./transcript-history.js";
+import { ClaudeApiRetryLine } from "./api-retry.js";
 import { ClaudeSidechainTracker } from "./sidechain-tracker.js";
 import { readClaudeSubagentHandback } from "./subagent-handback.js";
 import { ClaudeTaskState } from "./task-state.js";
@@ -2826,6 +2827,7 @@ class ClaudeAgentSession implements AgentSession {
   private rejectedRateLimit: ProviderLimitSignal | null = null;
   private readonly subscribers = new Set<(event: AgentStreamEvent) => void>();
   private readonly timelineAssembler = new TimelineAssembler();
+  private readonly apiRetryLine = new ClaudeApiRetryLine();
   private readonly taskState = new ClaudeTaskState();
   private readonly taskProtocolSource = new ClaudeTaskProtocolSource({
     getToolInput: (toolUseId) => this.toolUseCache.get(toolUseId)?.input ?? null,
@@ -5707,6 +5709,9 @@ class ClaudeAgentSession implements AgentSession {
 
   private async routeSdkMessageFromPump(message: SDKMessage): Promise<void> {
     this.observeRateLimitUsage(message);
+    const turnRunning = Boolean(this.activeForegroundTurnId || this.autonomousTurn);
+    for (const event of this.apiRetryLine.observe(message, turnRunning))
+      this.notifySubscribers(event);
     await this.routeSdkMessage(message);
   }
 
@@ -6958,6 +6963,7 @@ class ClaudeAgentSession implements AgentSession {
   };
 
   private notifySubscribers(event: AgentStreamEvent): void {
+    for (const settled of this.apiRetryLine.settleFor(event)) this.notifySubscribers(settled);
     const turnId =
       getAgentStreamEventTurnId(event) ?? this.activeForegroundTurnId ?? this.autonomousTurn?.id;
     if (turnId && this.isTerminalTurnEvent(event)) {
