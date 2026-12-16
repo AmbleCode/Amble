@@ -22,6 +22,8 @@ export interface ConnectorsManageInput {
   /** Sent only to a host that advertises `connectorOauthOptions`. */
   callbackPort?: number;
   reuseClient?: boolean;
+  /** Sent only for an app whose summary carries `deviceSignIn`. */
+  deviceSignIn?: boolean;
 }
 
 export interface ConnectorsManageResult {

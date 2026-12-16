@@ -1,22 +1,22 @@
+import { readBuildClients, type BuildClients } from "../../build-clients.js";
 import type { OAuthClients } from "./clients.js";
 
 /**
- * Amble-owned OAuth registrations shipped with the build. Client IDs are public
- * identifiers, so bundling them is safe; a client secret is never bundled and
- * is not needed for a public desktop client using PKCE.
- *
- * Google: project `lyre-513421`, desktop client "Amble Desktop", In production but
- * not yet verified, so the 100-user cap and the unverified-app warning apply. The
- * seven read-only APIs are enabled.
- *
- * Microsoft: multitenant plus personal accounts; the publisher is not verified, so
- * many work or school tenants need admin consent.
+ * Amble's own OAuth registrations. The client IDs are not committed: official builds carry them
+ * (see `../../build-clients.ts`) and a build from source has none, so these sign-ins are unavailable
+ * until a registration is saved on the host. `LYRE_GOOGLE_OAUTH_CLIENT_ID` and
+ * `LYRE_MICROSOFT_OAUTH_CLIENT_ID` set or override them on one computer. No client secret goes here.
  */
-export const LYRE_OAUTH_CLIENTS: OAuthClients = {
-  google: {
-    clientId: "949394601141-52pcjd152q1457vev2h5httmr1rk6laa.apps.googleusercontent.com",
-  },
-  microsoft: {
-    clientId: "0ac10eee-acc3-4117-acfc-f5e9afb46408",
-  },
-};
+export function shippedOAuthClients(
+  env: NodeJS.ProcessEnv,
+  build: BuildClients = readBuildClients(),
+): OAuthClients {
+  const google = env.LYRE_GOOGLE_OAUTH_CLIENT_ID?.trim() || build.googleClientId;
+  const microsoft = env.LYRE_MICROSOFT_OAUTH_CLIENT_ID?.trim() || build.microsoftClientId;
+  return {
+    ...(google ? { google: { clientId: google } } : {}),
+    ...(microsoft ? { microsoft: { clientId: microsoft } } : {}),
+  };
+}
+
+export const LYRE_OAUTH_CLIENTS: OAuthClients = shippedOAuthClients(process.env);
