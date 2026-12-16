@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
 import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
-import { createServerInfoSessionStub } from "./test-utils/server-info-session.js";
+import { createServerInfoConnectionStub } from "./test-utils/server-info-session.js";
 
 interface Payload {
   cloudComputer?: { id: string; name: string };
@@ -14,7 +14,7 @@ function payloadFor(cloudComputerId: string | null, displayName?: string): Paylo
     passwordStore: DaemonPasswordStore;
     sharedQueueStaging: { available: boolean; imagesAvailable: boolean };
     providerSnapshotManager: { supportsConfigRequiredProvider: (provider: string) => boolean };
-    buildServerInfoStatusPayload(session: unknown): Payload;
+    buildServerInfoStatusPayload(connection: unknown): Payload;
   };
   server.cloudComputerId = cloudComputerId;
   server.daemonConfigStore = { get: () => ({ displayName }) };
@@ -23,7 +23,7 @@ function payloadFor(cloudComputerId: string | null, displayName?: string): Paylo
   server.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   // The branch's payload also reads getHostSourceId; the shared stub supplies it.
   return server.buildServerInfoStatusPayload(
-    createServerInfoSessionStub({
+    createServerInfoConnectionStub({
       isDeveloperSession: false,
       getPermissions: () => [],
       allowsPermission: () => false,

@@ -19,9 +19,9 @@ function serverInfo(session: unknown): ServerInfoStatusPayload {
   stub.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   return (
     VoiceAssistantWebSocketServer.prototype as unknown as {
-      buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
+      buildServerInfoStatusPayload(connection: unknown): ServerInfoStatusPayload;
     }
-  ).buildServerInfoStatusPayload.call(stub, session);
+  ).buildServerInfoStatusPayload.call(stub, { session });
 }
 
 test("server_info advertises bounded, opt-in model-server discovery", () => {

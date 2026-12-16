@@ -25,9 +25,9 @@ function serverInfo(session: unknown): ServerInfoStatusPayload {
   stub.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   return (
     VoiceAssistantWebSocketServer.prototype as unknown as {
-      buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
+      buildServerInfoStatusPayload(connection: unknown): ServerInfoStatusPayload;
     }
-  ).buildServerInfoStatusPayload.call(stub, session);
+  ).buildServerInfoStatusPayload.call(stub, { session });
 }
 
 // A rebuild of server_info once dropped this override, so a Mac App Store host

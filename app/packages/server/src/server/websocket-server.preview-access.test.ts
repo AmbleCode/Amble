@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
 import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
-import { createServerInfoSessionStub } from "./test-utils/server-info-session.js";
+import { createServerInfoConnectionStub } from "./test-utils/server-info-session.js";
 
 // The Developer access level is not part of Amble, so its row (an Owner that is also a
 // Developer session) is dropped; the share-grant row keeps its non-Owner coverage.
@@ -20,7 +20,7 @@ test.each([
     server.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
     server.previewAccessManagement = mounted ? {} : undefined;
     const info = server.buildServerInfoStatusPayload(
-      createServerInfoSessionStub({
+      createServerInfoConnectionStub({
         getPermissions: () => (owner ? ["access.manage"] : []),
         allowsPermission: (permission: string) =>
           (owner && permission === "access.manage") ||

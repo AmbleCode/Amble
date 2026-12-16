@@ -3,7 +3,7 @@ import { createMockStreamEngine } from "@getpaseo/protocol/remote-desktop.mock";
 import { StreamControlPlane, StreamGrants } from "../features/remote-desktop/stream-relay/index.js";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
 import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
-import { createServerInfoSessionStub } from "./test-utils/server-info-session.js";
+import { createServerInfoConnectionStub } from "./test-utils/server-info-session.js";
 
 interface FeatureStub {
   streamControlPlane?: unknown;
@@ -11,7 +11,7 @@ interface FeatureStub {
   passwordStore?: DaemonPasswordStore;
   sharedQueueStaging: { available: boolean; imagesAvailable: boolean };
   providerSnapshotManager: { supportsConfigRequiredProvider: (provider: string) => boolean };
-  buildServerInfoStatusPayload(session: unknown): {
+  buildServerInfoStatusPayload(connection: unknown): {
     features: { streamRemoteApp?: boolean; projectToolDiscovery?: boolean };
   };
 }
@@ -29,7 +29,7 @@ function payloadFor(streamControlPlane: unknown): {
   server.sharedQueueStaging = { available: false, imagesAvailable: false };
   server.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   return server.buildServerInfoStatusPayload(
-    createServerInfoSessionStub({
+    createServerInfoConnectionStub({
       isDeveloperSession: false,
       getPermissions: () => [],
       allowsPermission: () => false,

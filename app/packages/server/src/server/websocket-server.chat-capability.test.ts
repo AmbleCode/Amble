@@ -15,7 +15,7 @@ test.each([
       passwordStore: DaemonPasswordStore;
       sharedQueueStaging: { available: boolean; imagesAvailable: boolean };
       providerSnapshotManager: { supportsConfigRequiredProvider: (provider: string) => boolean };
-      buildServerInfoStatusPayload(session: unknown): {
+      buildServerInfoStatusPayload(connection: unknown): {
         features: {
           ambleChatWorkspaces: boolean;
           sharedPendingQueueAttachments: boolean;
@@ -38,7 +38,7 @@ test.each([
         getPermissions: () => (write ? ["workspace.write"] : []),
         allowsPermission: (permission: string) => permission === "workspace.write" && write,
       });
-      const features = server.buildServerInfoStatusPayload(session).features;
+      const features = server.buildServerInfoStatusPayload({ session }).features;
       expect(features.ambleChatWorkspaces).toBe(allowed);
       expect(features.sharedPendingQueueAttachments).toBe(available);
       expect(features.sharedPendingQueueImages).toBe(imagesAvailable);
