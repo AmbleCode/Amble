@@ -939,7 +939,7 @@ const deviceListBase = {
         "選択したアクセスは再接続できなくなります。同じデバイスの他のアクセスは変わりません。",
       updating: "アクセスを更新中…",
       finished: "処理が終わりました。",
-      revokedCount: "{{total}} 件中 {{revoked}} 件のアクセスを取り消しました。",
+      revokedCount: "{{revoked}} 件のアクセスを取り消しました（全 {{total}} 件）。",
       shareNew:
         "新しい招待をそれぞれのデバイスに共有してください。新しいアクセスはデバイスが参加してから始まります。",
       replaceWith: "選択したアクセスの置き換え先:",
@@ -1155,7 +1155,7 @@ const deviceListBase = {
       endBody: "선택한 권한으로는 다시 연결할 수 없습니다. 같은 기기의 다른 권한은 그대로입니다.",
       updating: "접근 권한 업데이트 중…",
       finished: "요청이 완료되었습니다.",
-      revokedCount: "권한 {{total}}개 중 {{revoked}}개를 해지했습니다.",
+      revokedCount: "권한 {{revoked}}개를 해지했습니다(전체 {{total}}개).",
       shareNew: "새 초대를 해당 기기와 공유하세요. 새 접근 권한은 기기가 참여한 후에 시작됩니다.",
       replaceWith: "선택한 권한을 다음으로 교체:",
       fullAccess: "전체 접근",
