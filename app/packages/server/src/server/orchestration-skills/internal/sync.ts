@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -216,7 +217,7 @@ export async function isLegacyCodexCopy(
   return true;
 }
 
-async function retireManagedSkill(dstDir: string): Promise<number> {
+export async function retireManagedSkill(dstDir: string): Promise<number> {
   const info = await fs.lstat(dstDir).catch(() => null);
   if (!info?.isDirectory()) return 0;
   const manifest = await readManagedFilesManifest(dstDir);

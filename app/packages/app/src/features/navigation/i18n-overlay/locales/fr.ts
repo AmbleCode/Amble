@@ -75,6 +75,7 @@ export const frDelta = {
   composer: {
     clientCommands: {
       togglePet: "Afficher ou masquer l'animal flottant",
+      skillLibrary: "Parcourez les compétences prêtes et ajoutez-les à vos agents",
       hatchPet: "Faire éclore un nouvel animal à partir d'une description",
     },
   },
@@ -137,6 +138,28 @@ export const frDelta = {
       skills: {
         uninstallMessage:
           "Supprime tous les skills d’orchestration Amble de ~/.agents, ~/.claude et ~/.codex sur cet hôte.",
+        library: {
+          title: "Bibliothèque de compétences",
+          intro:
+            "Des compétences prêtes pour vos agents. Aucune n’est active tant que vous ne l’ajoutez pas.",
+          builtIn: "Intégrées",
+          optional: "Facultatives",
+          add: "Ajouter",
+          view: "Voir",
+          hide: "Masquer",
+          needsHermes: "Nécessite Hermes Agent.",
+          confirmTitle: "Ajouter {{name}} ?",
+          confirmMessage:
+            "Vos agents sur {{computer}} pourront utiliser cette compétence. Seuls son nom et sa description sont chargés tant qu’elle n’est pas utilisée.",
+          confirmScripts: "Elle contient des scripts que vos agents peuvent exécuter.",
+          conflict: "Vous avez déjà une compétence nommée {{name}}. Rien n’a été modifié.",
+          addedToast: "{{name}} ajoutée. Ouvrez une nouvelle discussion et tapez /{{name}}.",
+          addFailed: "Impossible d’ajouter {{name}}.",
+          removeMessage:
+            "Vos agents ne verront plus cette compétence. Les fichiers que vous avez modifiés sont conservés.",
+          removeFailed: "Impossible de retirer {{name}}.",
+          loadFailed: "Impossible de charger la bibliothèque de compétences.",
+        },
         catalog: {
           title: "Skills",
           scope:

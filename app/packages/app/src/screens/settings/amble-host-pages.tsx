@@ -2,7 +2,7 @@ import { useHostMayHaveFeature } from "@/features/host-presence/update-notices";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { SkillCatalogSection } from "@/agent-skills";
+import { SkillCatalogSection, SkillLibrarySection } from "@/agent-skills";
 import { SkillProposalsSection } from "@/features/agent-learning/skill-proposals";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import { ChatPerformanceSettings } from "@/features/conversations/context-handoff";
@@ -98,6 +98,7 @@ export function HostAgentSkillsPage({ serverId }: { serverId: string }) {
   if (!host) return <HostNotFound />;
   return (
     <View style={settingsStyles.section}>
+      <SkillLibrarySection serverId={serverId} computerName={hostDisplayName(host)} />
       <SkillCatalogSection serverId={serverId} computerName={hostDisplayName(host)} />
       <SkillProposalsSection serverId={serverId} />
     </View>

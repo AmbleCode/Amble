@@ -262,6 +262,18 @@ Copyright (c) 2025 Nous Research
 Amble includes code adapted from this project and changed. Its pet packing is itself
 derived from OpenAI's Apache-2.0 hatch-pet skill. The MIT notice is reproduced below.
 
+HERMES AGENT SKILLS — MIT License, with Apache-2.0 files
+Source: https://github.com/NousResearch/hermes-agent
+Revision: e4fb6d8e082eca5f5dfd1d6d98914583e5b9fd9f
+Copyright (c) 2025 Nous Research
+The skills Amble offers in its skill library (app/skill-library/) come from this project
+and are changed by Amble. Each skill's author and declared licence is listed in
+app/skill-library/NOTICE.md; several credit further authors, whose own MIT notices stay
+in the skill folders. Skills that declare Apache-2.0 (the financial modelling skills
+adapted from Anthropic's work, hyperframes by HeyGen and the impeccable entry by Paul
+Bakaus) are provided under LICENSES/Apache-2.0.txt. The MIT notice is reproduced in
+legal/licenses/hermes-agent-e4fb6d8-MIT.txt and app/skill-library/LICENSE.
+
 HERMES OFFICIAL PLUGINS (agent-importers) — MIT License
 Source: https://github.com/NousResearch/hermes-official-plugins
 Revision: 2fadff8773c28cc499e3688fe43e54bec8bbfc87

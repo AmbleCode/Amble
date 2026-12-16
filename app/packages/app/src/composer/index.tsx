@@ -273,6 +273,8 @@ import { parseSideQuestionText, readSideAnswer } from "./side-question";
 import { keepSideAnswer, useSideAnswer } from "@/features/queueing/side-questions";
 import { expandHatchCommand } from "./hatch-command";
 import { resolveClientSlashCommand, type ClientSlashCommand } from "@/client-slash-commands";
+import { router } from "expo-router";
+import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { togglePetVisibility } from "@/features/agent-session/bots";
 import {
   appendWorkspaceFileAttachment,
@@ -1749,6 +1751,14 @@ function ComposerContentImpl({
         // its attachments and the agent's own turn stay untouched.
         return true;
       }
+      if (command.execution === "immediate" && command.kind === "open-skill-library") {
+        // Navigation only: the draft and its attachments stay for when the person comes back.
+        replaceUserInput("");
+        resetSuppression();
+        setSendError(null);
+        router.push(buildSettingsHostSectionRoute(serverId, "skills"));
+        return true;
+      }
       if (command.execution === "immediate" && command.kind === "toggle-pet") {
         // Cosmetic and device-local: it neither reaches the agent nor touches the draft's attachments.
         togglePetVisibility();
@@ -1787,6 +1797,7 @@ function ComposerContentImpl({
       resetSuppression,
       setSelectedAttachments,
       replaceUserInput,
+      serverId,
     ],
   );
 
