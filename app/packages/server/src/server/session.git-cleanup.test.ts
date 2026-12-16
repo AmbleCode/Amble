@@ -23,6 +23,7 @@ function fixture(delivery: Promise<void> = Promise.resolve()) {
     unsubscribeSetupObservation: vi.fn(),
     botSession: { dispose: mark("bots") },
     messageReactionsSession: { dispose: mark("reactions") },
+    chatShellSession: { dispose: mark("shell") },
     workspaceEnvironmentsSession: { dispose: mark("environments") },
     serviceConnections: { dispose: mark("connections") },
     agentAssistance: { dispose: mark("assistance") },
