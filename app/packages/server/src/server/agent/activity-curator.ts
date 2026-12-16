@@ -283,7 +283,9 @@ function selectForkContextRows(input: {
   const boundaryIndex = boundaryCursor
     ? projectedRows.findIndex((row) => row.seqEnd === boundaryCursor.seq)
     : projectedRows.findLastIndex(
-        (row) => row.item.type === "assistant_message" && row.item.messageId === boundaryMessageId,
+        (row) =>
+          (row.item.type === "assistant_message" || row.item.type === "user_message") &&
+          row.item.messageId === boundaryMessageId,
       );
   if (boundaryIndex < 0) {
     throw new Error(

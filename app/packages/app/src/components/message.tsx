@@ -82,8 +82,10 @@ import {
   ChevronRight,
   CircleDot,
   Copy,
+  CornerUpLeft,
   FileSymlink,
   Info,
+  MessageSquarePlus,
   MicVocal,
   Plus,
   Square,
@@ -146,6 +148,9 @@ interface UserMessageProps {
   onOpenChatHistory?: (request: ChatHistoryOpenRequest) => void;
   timestamp: number;
   onRewindAlternative?: (target: AssistantForkTarget) => Promise<void> | void;
+  onAskInSideChat?: () => void;
+  onSendToMainChat?: (text: string) => Promise<void> | void;
+  sideChatKey?: string;
   capabilities?: AgentCapabilityFlags;
   client?: DaemonClient | null;
   isFirstInGroup?: boolean;
@@ -559,6 +564,95 @@ function UserMessageAttachments({
   );
 }
 
+function UserMessageTrailingRow({
+  trailingRowStyle,
+  showTrailingRow,
+  formattedTimestamp,
+  capabilities,
+  messageId,
+  message,
+  serverId,
+  agentId,
+  rewoundText,
+  rewindMutation,
+  onRewind,
+  onRewindAlternative,
+  getQuoteContent,
+  getMessageContent,
+  onAskInSideChat,
+  onSendToMainChat,
+  copyAccessibilityLabel,
+}: {
+  trailingRowStyle: StyleProp<ViewStyle>;
+  showTrailingRow: boolean;
+  formattedTimestamp: string;
+  capabilities?: AgentCapabilityFlags;
+  messageId?: string;
+  message: string;
+  serverId?: string;
+  agentId?: string;
+  rewoundText: string;
+  rewindMutation: ReturnType<typeof useRewindAgentMutation>;
+  onRewind: (input: {
+    mode: RewindMode;
+    rewoundText: string;
+    reviewToken?: string;
+  }) => Promise<void>;
+  onRewindAlternative?: (target: AssistantForkTarget) => Promise<void> | void;
+  getQuoteContent: () => string;
+  getMessageContent: () => string;
+  onAskInSideChat?: () => void;
+  onSendToMainChat?: (text: string) => Promise<void> | void;
+  copyAccessibilityLabel: string;
+}) {
+  return (
+    <View
+      style={trailingRowStyle}
+      pointerEvents={showTrailingRow ? "auto" : "none"}
+      testID="user-message-trailing-row"
+    >
+      <Text style={userMessageStylesheet.timestampText} testID="user-message-timestamp">
+        {formattedTimestamp}
+      </Text>
+      {capabilities && isRewindableMessage(messageId, message) ? (
+        <RewindMenu
+          capabilities={capabilities}
+          workflowIdentity={
+            serverId && agentId && messageId ? { serverId, agentId, messageId } : undefined
+          }
+          isPending={rewindMutation.isPending}
+          rewoundText={rewoundText}
+          onRewind={onRewind}
+          targetKey={JSON.stringify([serverId, agentId, messageId])}
+          onPreview={rewindMutation.previewRewind}
+          onAlternative={onRewindAlternative}
+        />
+      ) : null}
+      <QuoteButton getContent={getQuoteContent} containerStyle={userMessageStylesheet.copyButton} />
+      {onAskInSideChat ? (
+        <SideChatButton
+          onPress={onAskInSideChat}
+          containerStyle={userMessageStylesheet.copyButton}
+          testID="user-message-side-chat"
+        />
+      ) : null}
+      {onSendToMainChat ? (
+        <SendToMainChatButton
+          getContent={getQuoteContent}
+          onSend={onSendToMainChat}
+          containerStyle={userMessageStylesheet.copyButton}
+          testID="user-message-send-to-main"
+        />
+      ) : null}
+      <TurnCopyButton
+        getContent={getMessageContent}
+        containerStyle={userMessageStylesheet.copyButton}
+        accessibilityLabel={copyAccessibilityLabel}
+      />
+    </View>
+  );
+}
+
 export const UserMessage = memo(function UserMessage({
   itemId,
   sender,
@@ -575,6 +669,9 @@ export const UserMessage = memo(function UserMessage({
   timestamp,
   capabilities,
   onRewindAlternative,
+  onAskInSideChat,
+  onSendToMainChat,
+  sideChatKey,
   client,
   isFirstInGroup = true,
   isLastInGroup = true,
@@ -611,6 +708,10 @@ export const UserMessage = memo(function UserMessage({
       return rewindMutation.rewindAgent(input);
     },
     [rewindMutation],
+  );
+  const textDataSet = useMemo(
+    () => (sideChatKey ? { ...MESSAGE_TEXT_DATASET, sideChatKey } : MESSAGE_TEXT_DATASET),
+    [sideChatKey],
   );
 
   const containerStyle = useMemo(
@@ -677,49 +778,32 @@ export const UserMessage = memo(function UserMessage({
               onOpenWorkspaceFile={onOpenWorkspaceFile}
             />
             {hasText ? (
-              <AppearanceText
-                selectable
-                style={userMessageStylesheet.text}
-                dataSet={MESSAGE_TEXT_DATASET}
-              >
+              <AppearanceText selectable style={userMessageStylesheet.text} dataSet={textDataSet}>
                 {taskPrompt.text}
               </AppearanceText>
             ) : null}
           </MessagePreview>
         </View>
         {hasText ? (
-          <View
-            style={trailingRowStyle}
-            pointerEvents={showTrailingRow ? "auto" : "none"}
-            testID="user-message-trailing-row"
-          >
-            <Text style={userMessageStylesheet.timestampText} testID="user-message-timestamp">
-              {formattedTimestamp}
-            </Text>
-            {capabilities && isRewindableMessage(messageId, message) ? (
-              <RewindMenu
-                capabilities={capabilities}
-                workflowIdentity={
-                  serverId && agentId && messageId ? { serverId, agentId, messageId } : undefined
-                }
-                isPending={rewindMutation.isPending}
-                rewoundText={taskPrompt.text}
-                onRewind={handleRewind}
-                targetKey={JSON.stringify([serverId, agentId, messageId])}
-                onPreview={rewindMutation.previewRewind}
-                onAlternative={onRewindAlternative}
-              />
-            ) : null}
-            <QuoteButton
-              getContent={getQuoteContent}
-              containerStyle={userMessageStylesheet.copyButton}
-            />
-            <TurnCopyButton
-              getContent={getMessageContent}
-              containerStyle={userMessageStylesheet.copyButton}
-              accessibilityLabel={t("message.actions.copyMessage")}
-            />
-          </View>
+          <UserMessageTrailingRow
+            trailingRowStyle={trailingRowStyle}
+            showTrailingRow={showTrailingRow}
+            formattedTimestamp={formattedTimestamp}
+            capabilities={capabilities}
+            messageId={messageId}
+            message={message}
+            serverId={serverId}
+            agentId={agentId}
+            rewoundText={taskPrompt.text}
+            rewindMutation={rewindMutation}
+            onRewind={handleRewind}
+            onRewindAlternative={onRewindAlternative}
+            getQuoteContent={getQuoteContent}
+            getMessageContent={getMessageContent}
+            onAskInSideChat={onAskInSideChat}
+            onSendToMainChat={onSendToMainChat}
+            copyAccessibilityLabel={t("message.actions.copyMessage")}
+          />
         ) : null}
       </View>
       <AttachmentLightbox source={lightboxSource} onClose={handleLightboxClose} />
@@ -734,6 +818,8 @@ interface AssistantTurnFooterProps {
   completedAt?: Date;
   durationMs?: number | null;
   onFork?: (target: AssistantForkTarget) => Promise<void> | void;
+  onSideChat?: () => Promise<void> | void;
+  onSendToMainChat?: (text: string) => Promise<void> | void;
   /** What the provider reported about the turn. Without any, the footer has no stats button. */
   metrics?: AgentMetric[];
 }
@@ -788,6 +874,73 @@ const assistantTurnFooterStylesheet = StyleSheet.create((theme) => ({
 
 const TIMESTAMP_REVEAL_MS = 3000;
 
+function AssistantTurnFooterActions({
+  getContent,
+  speechId,
+  speakContent,
+  replySpeech,
+  onFork,
+  onSideChat,
+  onSendToMainChat,
+  metrics,
+}: {
+  getContent?: () => string;
+  speechId?: string;
+  speakContent?: () => string;
+  replySpeech: ReturnType<typeof useReplySpeechOptional>;
+  onFork?: (target: AssistantForkTarget) => Promise<void> | void;
+  onSideChat?: () => Promise<void> | void;
+  onSendToMainChat?: (text: string) => Promise<void> | void;
+  metrics?: AgentMetric[];
+}) {
+  const hasMetrics = metrics !== undefined && metrics.length > 0;
+  if (!getContent && !onFork && !onSideChat && !(getContent && onSendToMainChat) && !hasMetrics) {
+    return null;
+  }
+  return (
+    <View style={assistantTurnFooterStylesheet.actions}>
+      {getContent ? (
+        <TurnCopyButton
+          getContent={getContent}
+          containerStyle={assistantTurnFooterStylesheet.copyButton}
+        />
+      ) : null}
+      {getContent ? (
+        <QuoteButton
+          getContent={getContent}
+          containerStyle={assistantTurnFooterStylesheet.copyButton}
+        />
+      ) : null}
+      {speechId && speakContent && replySpeech ? (
+        <ReplySpeakerButton
+          speaking={replySpeech.speakingId === speechId}
+          id={speechId}
+          getText={speakContent}
+          toggle={replySpeech.toggle}
+          containerStyle={assistantTurnFooterStylesheet.copyButton}
+        />
+      ) : null}
+      {onFork ? <AssistantForkMenu onFork={onFork} /> : null}
+      {onSideChat ? (
+        <SideChatButton
+          onPress={onSideChat}
+          containerStyle={assistantTurnFooterStylesheet.copyButton}
+          testID="assistant-turn-side-chat"
+        />
+      ) : null}
+      {getContent && onSendToMainChat ? (
+        <SendToMainChatButton
+          getContent={getContent}
+          onSend={onSendToMainChat}
+          containerStyle={assistantTurnFooterStylesheet.copyButton}
+          testID="assistant-turn-send-to-main"
+        />
+      ) : null}
+      {hasMetrics ? <TurnMetricsButton metrics={metrics} /> : null}
+    </View>
+  );
+}
+
 /**
  * Footer rendered next to the copy button at the end of an assistant turn.
  * Shows the turn duration and swaps to the end timestamp when both are known.
@@ -799,6 +952,8 @@ export const AssistantTurnFooter = memo(function AssistantTurnFooter({
   completedAt,
   durationMs,
   onFork,
+  onSideChat,
+  onSendToMainChat,
   metrics,
 }: AssistantTurnFooterProps) {
   const { t } = useTranslation();
@@ -849,43 +1004,24 @@ export const AssistantTurnFooter = memo(function AssistantTurnFooter({
     },
     [onFork],
   );
-  const canFork = Boolean(onFork);
   const replySpeech = useReplySpeechOptional();
   const speakContent = useMemo(
     () => (speechId && getContent && replySpeech ? getContent : undefined),
     [speechId, getContent, replySpeech],
   );
-  const hasMetrics = metrics !== undefined && metrics.length > 0;
 
   return (
     <View style={assistantTurnFooterStylesheet.container}>
-      {getContent || canFork || hasMetrics ? (
-        <View style={assistantTurnFooterStylesheet.actions}>
-          {getContent ? (
-            <TurnCopyButton
-              getContent={getContent}
-              containerStyle={assistantTurnFooterStylesheet.copyButton}
-            />
-          ) : null}
-          {getContent ? (
-            <QuoteButton
-              getContent={getContent}
-              containerStyle={assistantTurnFooterStylesheet.copyButton}
-            />
-          ) : null}
-          {speechId && speakContent && replySpeech ? (
-            <ReplySpeakerButton
-              speaking={replySpeech.speakingId === speechId}
-              id={speechId}
-              getText={speakContent}
-              toggle={replySpeech.toggle}
-              containerStyle={assistantTurnFooterStylesheet.copyButton}
-            />
-          ) : null}
-          {canFork ? <AssistantForkMenu onFork={handleFork} /> : null}
-          {hasMetrics ? <TurnMetricsButton metrics={metrics} /> : null}
-        </View>
-      ) : null}
+      <AssistantTurnFooterActions
+        getContent={getContent}
+        speechId={speechId}
+        speakContent={speakContent}
+        replySpeech={replySpeech}
+        onFork={onFork ? handleFork : undefined}
+        onSideChat={onSideChat}
+        onSendToMainChat={onSendToMainChat}
+        metrics={metrics}
+      />
       {primaryLabel ? (
         <Pressable
           style={assistantTurnFooterStylesheet.labelButton}
@@ -970,6 +1106,7 @@ interface AssistantMessageProps {
   untrusted?: boolean;
   renderFullContent?: boolean;
   occurrenceKey: string;
+  sideChatKey?: string;
   message: string;
   timestamp: number;
   workspaceRoot?: string;
@@ -1070,6 +1207,78 @@ function TurnActionTooltip({ label, children }: { label: string; children: React
     </Tooltip>
   );
 }
+
+export const SideChatButton = memo(function SideChatButton({
+  onPress,
+  containerStyle,
+  testID = "message-side-chat",
+}: {
+  onPress: () => Promise<void> | void;
+  containerStyle?: StyleProp<ViewStyle>;
+  testID?: string;
+}) {
+  const { t } = useTranslation();
+  const pressableStyle = useMemo(
+    () => [turnCopyButtonStylesheet.container, containerStyle],
+    [containerStyle],
+  );
+  const label = t("sideChat.askAction");
+  const handlePress = useCallback(() => {
+    void onPress();
+  }, [onPress]);
+  return (
+    <TurnActionTooltip label={label}>
+      <Pressable
+        testID={testID}
+        hitSlop={8}
+        onPress={handlePress}
+        style={pressableStyle}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+      >
+        <MessageSquarePlus size={ICON_SIZE.sm} color={turnCopyButtonStylesheet.iconColor.color} />
+      </Pressable>
+    </TurnActionTooltip>
+  );
+});
+
+export const SendToMainChatButton = memo(function SendToMainChatButton({
+  getContent,
+  onSend,
+  containerStyle,
+  testID = "message-send-to-main",
+}: {
+  getContent: () => string;
+  onSend: (text: string) => Promise<void> | void;
+  containerStyle?: StyleProp<ViewStyle>;
+  testID?: string;
+}) {
+  const { t } = useTranslation();
+  const pressableStyle = useMemo(
+    () => [turnCopyButtonStylesheet.container, containerStyle],
+    [containerStyle],
+  );
+  const label = t("sideChat.sendToMain");
+  const handlePress = useCallback(() => {
+    const content = getContent().trim();
+    if (content.length === 0) return;
+    void onSend(content);
+  }, [getContent, onSend]);
+  return (
+    <TurnActionTooltip label={label}>
+      <Pressable
+        testID={testID}
+        hitSlop={8}
+        onPress={handlePress}
+        style={pressableStyle}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+      >
+        <CornerUpLeft size={ICON_SIZE.sm} color={turnCopyButtonStylesheet.iconColor.color} />
+      </Pressable>
+    </TurnActionTooltip>
+  );
+});
 
 function QuoteButton({
   getContent,
@@ -1343,6 +1552,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   untrusted = false,
   spacing = "default",
   phase,
+  sideChatKey,
 }: AssistantMessageProps) {
   const { t } = useTranslation();
   const renderedMessage = useMemo(
@@ -1367,17 +1577,16 @@ export const AssistantMessage = memo(function AssistantMessage({
     ],
     [spacing],
   );
-  const revealDataSet = useMemo(
-    () =>
-      isRenderProfileEnabled()
-        ? {
-            ...MESSAGE_TEXT_DATASET,
-            revealKey: occurrenceKey,
-            revealLength: String(revealedMessage.length),
-          }
-        : MESSAGE_TEXT_DATASET,
-    [occurrenceKey, revealedMessage.length],
-  );
+  const revealDataSet = useMemo(() => {
+    const base = sideChatKey ? { ...MESSAGE_TEXT_DATASET, sideChatKey } : MESSAGE_TEXT_DATASET;
+    return isRenderProfileEnabled()
+      ? {
+          ...base,
+          revealKey: occurrenceKey,
+          revealLength: String(revealedMessage.length),
+        }
+      : base;
+  }, [occurrenceKey, revealedMessage.length, sideChatKey]);
 
   const measureMessage = useStableEvent((event: import("react-native").LayoutChangeEvent) => {
     setAssistantMessageHeight({ markdown: revealedMessage, ...event.nativeEvent.layout });
