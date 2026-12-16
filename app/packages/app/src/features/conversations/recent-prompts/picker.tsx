@@ -71,8 +71,8 @@ function RecentPromptRow({
   );
   const starIconProps = useCallback(
     (theme: Theme) => ({
-      color: isStarred ? theme.colors.warning : theme.colors.foregroundMuted,
-      fill: isStarred ? theme.colors.warning : "none",
+      color: isStarred ? theme.colors.statusWarning : theme.colors.foregroundMuted,
+      fill: isStarred ? theme.colors.statusWarning : "none",
     }),
     [isStarred],
   );
@@ -313,7 +313,7 @@ const styles = StyleSheet.create((theme: Theme) => ({
     gap: 2,
   },
   promptTitle: {
-    fontSize: theme.fontSize.xs,
+    fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.medium,
     color: theme.colors.foregroundMuted,
   },
@@ -342,7 +342,7 @@ const styles = StyleSheet.create((theme: Theme) => ({
     backgroundColor: theme.colors.surface1,
   },
   scopeLabel: {
-    fontSize: theme.fontSize.xs,
+    fontSize: theme.fontSize.sm,
     color: theme.colors.foregroundMuted,
   },
   scopeLabelActive: {
@@ -371,7 +371,7 @@ const styles = StyleSheet.create((theme: Theme) => ({
     borderRadius: theme.borderRadius.sm,
   },
   starDraftLabel: {
-    fontSize: theme.fontSize.xs,
+    fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.medium,
     color: theme.colors.foreground,
   },

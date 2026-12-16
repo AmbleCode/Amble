@@ -5,6 +5,7 @@ export {
   collectRecentPrompts,
   extractPersonPromptText,
   isPromptSearchShortcut,
+  toPromptExcerpt,
   type RecentPrompt,
 } from "./model";
 export {

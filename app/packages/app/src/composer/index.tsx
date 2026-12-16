@@ -3064,7 +3064,7 @@ function ComposerContentImpl({
   } = useRecentPrompts({
     serverId,
     agentId,
-    workspaceId,
+    workspaceId: workspaceId ?? undefined,
     projectId: currentProjectId,
     hasAgent,
     enabled: showRecentPrompts && !isRecentPromptsBusy,
