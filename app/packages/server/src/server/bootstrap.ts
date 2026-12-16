@@ -3895,7 +3895,10 @@ async function assemblePaseoDaemon({
     access: privatePreview.access,
     grants: streamGrants,
     engine: streamEngineRegistry,
-    iceServers: () => mediaRelay.getTurnServers(),
+    iceServers: () =>
+      isPaidTier(privatePreview.entitlement.tier())
+        ? mediaRelay.getTurnServers()
+        : Promise.resolve([]),
     signals: streamEngineRegistry,
     // Free and signed-out hosts are local and LAN only; relayed streams need a paid lease.
     remoteAllowed: () => isPaidTier(privatePreview.entitlement.tier()),
@@ -4789,9 +4792,12 @@ async function assemblePaseoDaemon({
             });
             wsServer.setPreviewRtc({
               sessions: previewRtcSessions,
-              relayAllowed: () => mediaRelay.isConfigured(),
+              relayAllowed: () => privatePreview.entitlement.allows() && mediaRelay.isConfigured(),
               relayConfigured: () => mediaRelay.isConfigured(),
-              getTurnServers: () => mediaRelay.getTurnServers(),
+              getTurnServers: () =>
+                privatePreview.entitlement.allows()
+                  ? mediaRelay.getTurnServers()
+                  : Promise.resolve([]),
               rendered: renderedPreviewEngine,
               authenticationAvailable: () => renderedPreviewEngine.supportsAuthentication(),
               available: () => true,

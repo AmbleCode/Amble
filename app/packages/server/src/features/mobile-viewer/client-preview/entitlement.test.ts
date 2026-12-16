@@ -43,7 +43,9 @@ test("reports the verified tier and its authoritative limits", () => {
   const policy = new PreviewEntitlement(vi.fn());
   expect(policy.tier()).toBe("free");
   expect(policy.limits().previewClients).toBe(1);
-  expect(policy.limits().relayLivePreview).toBe(false);
+  expect(policy.limits().relayMessaging).toBe(true);
+  expect(policy.limits().relayLivePreview).toBe(true);
+  expect(policy.limits().remoteMonthlySeconds).toBe(3_600);
   expect(policy.currentLease()).toBeNull();
   policy.update(lease({ tier: "ai" }));
   expect(policy.tier()).toBe("ai");

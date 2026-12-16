@@ -2,11 +2,28 @@ import { expect, test } from "vitest";
 import { freeUsageFixture, usageFixture } from "./fixtures";
 import { usageAmounts, usageHeadline, usageLabels, visibleUsageMeters } from "./presentation";
 
-test("Free shows only Voice, with a time count", () => {
-  const meters = visibleUsageMeters(freeUsageFixture());
-  expect(meters.map((meter) => usageLabels[meter.id]).sort()).toEqual(["Voice"]);
-  expect(meters.map((meter) => usageHeadline(meter, true))).toEqual(["4 min 30 sec left"]);
-  expect(meters.map(usageAmounts)).toEqual(["30 sec / 5 min"]);
+test("Free shows relay and monthly preview meters with remaining preview time, plus not-included items", () => {
+  const report = freeUsageFixture();
+  const meters = visibleUsageMeters(report);
+  expect(meters.map((meter) => usageLabels[meter.id])).toEqual([
+    "Relay data",
+    "Relay requests",
+    "Video fallback",
+    "Remote viewing",
+    "Voice",
+  ]);
+  expect(
+    meters.filter((m) => m.state !== "not-included").map((meter) => usageHeadline(meter, true)),
+  ).toEqual(["17% used", "20% used", "45 min left"]);
+  expect(meters.filter((m) => m.state !== "not-included").map(usageAmounts)).toEqual([
+    "500 MB / 3 GB",
+    "1,200 / 6,000",
+    "15 min / 1 hr",
+  ]);
+  expect(meters.filter((m) => m.state === "not-included").map((m) => m.id)).toEqual([
+    "video",
+    "voice",
+  ]);
 });
 
 test("paid usage retains its meters and percentage headline", () => {
@@ -19,14 +36,14 @@ test("paid usage retains its meters and percentage headline", () => {
 
 test("Free unavailable and exhausted time stays truthful", () => {
   const report = freeUsageFixture();
-  const voice = report.meters.find((meter) => meter.id === "voice")!;
-  expect(usageHeadline({ ...voice, used: 300, remaining: 0 }, true)).toBe("0 sec left");
-  expect(usageHeadline({ ...voice, state: "unavailable", used: null, remaining: null }, true)).toBe(
+  const preview = report.remoteViewingMonthly!;
+  expect(usageHeadline({ ...preview, used: 3600, remaining: 0 }, true)).toBe("0 sec left");
+  expect(usageHeadline({ ...preview, state: "unavailable", used: null, remaining: null }, true)).toBe(
     "Unavailable",
   );
 });
 
-test("a paid plan shows its monthly remote viewing hours before Voice, and Free never does", () => {
+test("both Free and paid plans insert monthly remote viewing hours before Voice when reported", () => {
   const hours = {
     id: "remote-viewing" as const,
     state: "available" as const,
@@ -49,11 +66,16 @@ test("a paid plan shows its monthly remote viewing hours before Voice, and Free 
   ]);
   expect(usageAmounts(hours)).toBe("3 hr 30 min / 20 hr");
   expect(usageHeadline(hours)).toBe("18% used");
-  // An older host sends no hours meter: the paid list is unchanged.
+  // An older host sends no hours meter: the list omits it.
   expect(visibleUsageMeters(usageFixture()).some((meter) => meter.id === "remote-viewing")).toBe(
     false,
   );
-  // Free has no remote viewing, even if a report carried the field.
-  const free = { ...freeUsageFixture(), remoteViewingMonthly: hours };
-  expect(visibleUsageMeters(free).map((meter) => meter.id)).toEqual(["voice"]);
+  const free = freeUsageFixture();
+  expect(visibleUsageMeters(free).map((meter) => meter.id)).toEqual([
+    "relay",
+    "relay-requests",
+    "video",
+    "remote-viewing",
+    "voice",
+  ]);
 });

@@ -1011,12 +1011,13 @@ export class PrivatePreviewHost {
       transport === "rtc"
         ? (binding?.attestedRoute ?? "unknown")
         : privatePreviewViewingRoute(transport);
-    // Free is local and LAN only. A relayed channel, or an RTC channel whose physical
-    // route is not local IPC, loopback or LAN, needs a paid plan. The wire refusal is
-    // unchanged (PREVIEW_PAID_REQUIRED) so older clients keep their parsing.
+    // Free is local/LAN for RTC (hosted TURN stays paid), while app preview over the relay
+    // follows `relayLivePreview` (metered separately by the account service).
     if (
-      (transport === "relay" || (transport === "rtc" && !isUnmeteredViewingRoute(attestedRoute))) &&
-      !this.entitlement.limits().relayLivePreview
+      (transport === "relay" && !this.entitlement.limits().relayLivePreview) ||
+      (transport === "rtc" &&
+        !isUnmeteredViewingRoute(attestedRoute) &&
+        !isPaidTier(this.entitlement.tier()))
     )
       throw featureUnavailableError(this.entitlement.tier(), "relayLivePreview");
     // A local RTC lease cannot be borrowed by the same owner on a remote channel.

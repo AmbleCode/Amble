@@ -37,12 +37,13 @@ const WIRE: Record<Plan, string | null> = {
   unknown: "gold",
 };
 
-/** Expected capabilities per plan, from the 2026-11-17 plan lineup (Design.md). */
+/** Expected capabilities per plan: Free allows metered app preview; paid plans add desktop & more. */
 const EXPECT: Record<
   Plan,
   {
     paid: boolean;
     relayPreview: boolean;
+    paidLease: boolean;
     virtualDisplays: boolean;
     connections: boolean;
     cloud: boolean;
@@ -51,7 +52,8 @@ const EXPECT: Record<
 > = {
   free: {
     paid: false,
-    relayPreview: false,
+    relayPreview: true,
+    paidLease: false,
     virtualDisplays: false,
     connections: false,
     cloud: false,
@@ -60,6 +62,7 @@ const EXPECT: Record<
   premium: {
     paid: true,
     relayPreview: true,
+    paidLease: true,
     virtualDisplays: true,
     connections: true,
     cloud: false,
@@ -68,6 +71,7 @@ const EXPECT: Record<
   pro: {
     paid: true,
     relayPreview: true,
+    paidLease: true,
     virtualDisplays: true,
     connections: true,
     cloud: true,
@@ -77,6 +81,7 @@ const EXPECT: Record<
   business: {
     paid: true,
     relayPreview: true,
+    paidLease: true,
     virtualDisplays: true,
     connections: true,
     cloud: false,
@@ -85,6 +90,7 @@ const EXPECT: Record<
   enterprise: {
     paid: true,
     relayPreview: true,
+    paidLease: true,
     virtualDisplays: true,
     connections: true,
     cloud: false,
@@ -92,7 +98,8 @@ const EXPECT: Record<
   },
   lapsed: {
     paid: false,
-    relayPreview: false,
+    relayPreview: true,
+    paidLease: false,
     virtualDisplays: false,
     connections: false,
     cloud: false,
@@ -100,7 +107,8 @@ const EXPECT: Record<
   },
   unknown: {
     paid: false,
-    relayPreview: false,
+    relayPreview: true,
+    paidLease: false,
     virtualDisplays: false,
     connections: false,
     cloud: false,
@@ -153,11 +161,11 @@ describe.each(PLANS)("plan: %s", (plan) => {
     expect(limits.voiceDailySeconds).toBe(want.voiceDaily);
   });
 
-  it("controls relayed live preview through a verified lease only", () => {
+  it("grants a verified paid lease (for desktop relay and TURN) only to active paid tiers", () => {
     const policy = new PreviewEntitlement(() => undefined);
     policy.update(plan === "lapsed" ? (null as never) : lease(plan));
-    // Free, lapsed and unrecognised tiers never allow relayed preview; paid plans do.
-    expect(policy.allows()).toBe(want.relayPreview);
+    // Free, lapsed and unrecognised tiers never get a paid lease.
+    expect(policy.allows()).toBe(want.paidLease);
     policy.close();
   });
 });

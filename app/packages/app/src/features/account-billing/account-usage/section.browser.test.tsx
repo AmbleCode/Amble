@@ -276,7 +276,7 @@ test.each([
   { width: 1100, mode: "light", textScale: 1 },
   { width: 390, mode: "dark", textScale: 1.3 },
   { width: 320, mode: "light", textScale: 1.3 },
-])("Free shows only hosted voice at $width px", async ({ width, mode, textScale }) => {
+])("Free shows relay, monthly app preview and not-included video/voice at $width px", async ({ width, mode, textScale }) => {
   Object.assign(fixture, { mode, textScale });
   await page.viewport(width, 1000);
   setup();
@@ -285,15 +285,14 @@ test.each([
   const report = freeUsageFixture();
   const onProviderUsage = vi.fn();
   await render({ accountIdentity: report.userId, reader: async () => report, onProviderUsage });
-  expect(container.textContent).not.toMatch(/Remote viewing|per month|23 min left/);
-  await expect.element(page.getByText("Voice", { exact: true })).toBeVisible();
-  await expect.element(page.getByText("4 min 30 sec left", { exact: true })).toBeVisible();
-  expect(container.textContent).not.toContain("% used");
-  expect(container.textContent).toContain("30 sec / 5 min");
-  expect(container.textContent).not.toMatch(
-    /GB|Relay data|Relay requests|Video fallback|Amble AI|Not included/,
-  );
-  expect(container.querySelectorAll('[role="progressbar"]')).toHaveLength(1);
+  await expect.element(page.getByText("Remote viewing", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("45 min left", { exact: true })).toBeVisible();
+  expect(container.textContent).toContain("500 MB / 3 GB");
+  expect(container.textContent).toContain("1,200 / 6,000");
+  expect(container.textContent).toContain("15 min / 1 hr");
+  expect(container.textContent).toContain("Not included: Video fallback, Voice.");
+  expect(container.textContent).not.toMatch(/Amble AI/);
+  expect(container.querySelectorAll('[role="progressbar"]')).toHaveLength(3);
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
   await page.getByRole("button", { name: "Provider usage", exact: true }).click();
   expect(onProviderUsage).toHaveBeenCalledOnce();
@@ -308,16 +307,14 @@ test("Free refresh shows exhaustion, retains dated balances on failure and hides
   const report = freeUsageFixture();
   const reader = vi.fn(async () => report);
   await render({ accountIdentity: report.userId, reader });
-  await expect.element(page.getByText("4 min 30 sec left", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("45 min left", { exact: true })).toBeVisible();
   reader.mockResolvedValue({
     ...report,
-    meters: report.meters.map((meter) =>
-      meter.id === "voice" ? Object.assign({}, meter, { used: 300, remaining: 0 }) : meter,
-    ),
+    remoteViewingMonthly: { ...report.remoteViewingMonthly!, used: 3600, remaining: 0 },
   });
   await page.getByRole("button", { name: "Refresh account usage", exact: true }).click();
   await expect.element(page.getByText("0 sec left", { exact: true })).toBeVisible();
-  expect(barGeometry("voice").progress.getAttribute("aria-valuenow")).toBe("100");
+  expect(barGeometry("remote-viewing").progress.getAttribute("aria-valuenow")).toBe("100");
   reader.mockRejectedValue(new Error("ACCOUNT_REQUEST_FAILED"));
   await page.getByRole("button", { name: "Refresh account usage", exact: true }).click();
   await expect.element(page.getByText(/Refresh failed/)).toBeVisible();

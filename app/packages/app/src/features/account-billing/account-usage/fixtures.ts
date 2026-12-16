@@ -69,7 +69,35 @@ export function usageFixture(userId = "11111111-1111-4111-8111-111111111111"): A
 export function freeUsageFixture(userId?: string): AccountUsage {
   const report = usageFixture(userId);
   report.tier = "free";
-  report.meters[3] = { ...report.meters[3], used: 30, limit: 300, remaining: 270 };
+  report.meters[0] = {
+    ...report.meters[0],
+    used: 500_000_000,
+    limit: 3_000_000_000,
+    remaining: 2_500_000_000,
+  };
+  report.meters[1] = {
+    ...report.meters[1],
+    used: 1200,
+    limit: 6000,
+    remaining: 4800,
+  };
+  report.meters[2] = {
+    ...report.meters[2],
+    state: "not-included",
+    used: null,
+    limit: 0,
+    remaining: null,
+    held: 0,
+    estimated: false,
+  };
+  report.meters[3] = {
+    ...report.meters[3],
+    state: "not-included",
+    used: null,
+    limit: 0,
+    remaining: null,
+    held: 0,
+  };
   report.meters[4] = {
     ...report.meters[4],
     state: "not-included",
@@ -77,6 +105,17 @@ export function freeUsageFixture(userId?: string): AccountUsage {
     limit: 0,
     remaining: null,
     held: 0,
+  };
+  report.remoteViewingMonthly = {
+    id: "remote-viewing",
+    state: "available",
+    used: 900,
+    limit: 3600,
+    remaining: 2700,
+    held: 0,
+    period: "utc-month",
+    resetAt: "2026-11-01T00:00:00Z",
+    estimated: false,
   };
   return report;
 }
