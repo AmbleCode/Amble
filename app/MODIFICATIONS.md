@@ -729,6 +729,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/devices/connected-devices-view.tsx`
 - `packages/app/src/devices/pair-device-modal.tsx`
 - `packages/app/src/devices/pair-device-section.tsx`
+- `packages/app/src/devices/scope-summary.test.ts`
+- `packages/app/src/devices/scope-summary.ts`
+- `packages/app/src/devices/tailscale-row.tsx`
 - `packages/app/src/devices/ways-to-connect.tsx`
 - `packages/app/src/diagnostics/app-diagnostic-report.test.ts`
 - `packages/app/src/diagnostics/app-diagnostic-report.ts`

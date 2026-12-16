@@ -331,6 +331,7 @@ it.each([
   expect(alert.textContent).toContain("Robinson's PC");
   expect(alert.textContent).toContain(expected);
   expect(alert.textContent).not.toContain("unexpected private detail");
+  expect(alert.textContent).not.toMatch(/\([A-Z][A-Z_]+\)/);
   expect(view.queryByText("No devices paired yet")).toBeNull();
 });
 

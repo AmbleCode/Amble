@@ -35,9 +35,10 @@ import {
   formatTransportLabel,
 } from "./device-display";
 import { DaemonPasswordSheet } from "./daemon-password-sheet";
+import { permissionName } from "./permission-names";
 import { formatConnectedDuration, summarizePermissions } from "./scope-summary";
 
-const UPDATES_DOCS_URL = "https://paseo.sh/docs/updates";
+const UPDATES_DOCS_URL = "https://www.amblecode.com/docs/updates.html";
 
 function ScopePill({ permissions, t }: { permissions: readonly DaemonPermission[]; t: TFunction }) {
   const summary = summarizePermissions(permissions);
@@ -46,6 +47,8 @@ function ScopePill({ permissions, t }: { permissions: readonly DaemonPermission[
     label = t("devices.scopes.fullAccess");
   } else if (summary.kind === "read_only") {
     label = t("devices.scopes.readOnly");
+  } else if (!summary.count) {
+    label = t("devices.scopes.none");
   } else {
     label = t("deviceList.limited");
   }
@@ -57,7 +60,8 @@ function accessItems(permissions: readonly DaemonPermission[], t: TFunction) {
   if (summary.kind === "full") return [{ label: t("devices.scopes.fullAccess"), allowed: true }];
   if (summary.kind === "read_only") return [{ label: t("devices.scopes.readOnly"), allowed: true }];
   if (!permissions.length) return [{ label: t("devices.scopes.none"), allowed: false }];
-  return permissions.map((permission) => ({ label: permission as string, allowed: true }));
+  const names = new Set(permissions.map((permission) => permissionName(permission, t)));
+  return [...names].map((label) => ({ label, allowed: true }));
 }
 
 function facts(...entries: Array<[label: string, value: string | null | undefined]>) {

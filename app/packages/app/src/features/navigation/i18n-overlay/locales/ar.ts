@@ -42,6 +42,7 @@ import { localizeResources } from "../localize";
 import type { AmbleOverride, AmbleResources } from "./en";
 
 export const arDelta = {
+  errors: { unableToSave: "غير قادر على الحفظ" },
   watchCompanion: watchCompanionResources["ar"],
   voicePreview: voicePreviewResources.ar,
   botsHeadings: botsHeadingsResources.ar,

@@ -2,6 +2,7 @@
 import React from "react";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 import { ConnectedDevicesView } from "@/devices";
 import { RemotePairDeviceAccessSection } from "./remote-management";
@@ -167,4 +168,40 @@ it("keeps the live sessions and claims nothing about pairings when records canno
   await view.findByRole("alert");
   expect(await view.findByTestId("devices-client-Tablet session")).toBeTruthy();
   expect(view.queryByText("No devices paired yet")).toBeNull();
+});
+
+it("labels an owner connection as full access and explains partial permissions in words", async () => {
+  const ownerPermissions = DAEMON_PERMISSIONS.filter((permission) => permission !== "app.share");
+  fixture.sessions = [
+    session("Owner session", "guest-owner", { permissions: ownerPermissions }),
+    session("Partial session", "guest-partial", {
+      permissions: ["daemon.read", "workspace.write"],
+    }),
+  ];
+  const view = renderPage();
+  const owner = await view.findByTestId("devices-client-Owner session");
+  expect(within(owner).getByText("Full access")).toBeTruthy();
+  expect(within(owner).queryByText("Limited")).toBeNull();
+  const partial = view.getByTestId("devices-client-Partial session");
+  expect(within(partial).getByText("Limited")).toBeTruthy();
+  fireEvent.click(
+    within(view.getByTestId("devices-client-Partial session-toggle")).getAllByRole("button")[0]!,
+  );
+  expect(await view.findByText("See settings")).toBeTruthy();
+  expect(view.getByText("Change files")).toBeTruthy();
+  expect(view.queryByText("daemon.read")).toBeNull();
+  expect(view.queryByText("workspace.write")).toBeNull();
+});
+
+it("points device update guidance to Amble's update page", async () => {
+  const previous = fixture.serverInfo.features;
+  fixture.serverInfo.features = { ...previous, connectedClients: false };
+  try {
+    const view = renderPage();
+    expect(await view.findByText("Update this host to view connected devices")).toBeTruthy();
+    const link = view.getByRole("link", { name: "How to update" });
+    expect(link.getAttribute("href")).toBe("https://www.amblecode.com/docs/updates.html");
+  } finally {
+    fixture.serverInfo.features = previous;
+  }
 });

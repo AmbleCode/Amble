@@ -2,7 +2,10 @@
 import React from "react";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n/i18next";
 import { TeamDrawer } from "./team-drawer";
+
+void i18n;
 
 const fixture = vi.hoisted(() => ({ confirm: vi.fn(async () => true) }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));

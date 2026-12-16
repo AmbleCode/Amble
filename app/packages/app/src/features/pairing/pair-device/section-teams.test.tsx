@@ -4,7 +4,10 @@ import { useSessionStore } from "@/stores/session-store";
 import React from "react";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n/i18next";
 import { PairDeviceAccessSection } from "./section";
+
+void i18n;
 vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
 
 const fixture = vi.hoisted(() => ({
@@ -373,7 +376,7 @@ it("says no live stream is configured when the host reports none", async () => {
   fillTeamBasics(view);
   const none = await waitFor(() => view.getByTestId("pair-device-team-stream-none"));
   expect(none.textContent).toMatch(/no live stream configured/i);
-  expect(none.textContent).toContain("PREVIEW_TARGET_DENIED");
+  expect(none.textContent).not.toContain("PREVIEW_TARGET_DENIED");
   expect(view.queryByTestId("pair-device-team-stream-picker")).toBeNull();
   expect(teamCreateButton(view).disabled).toBe(true);
   fireEvent.click(teamCreateButton(view));

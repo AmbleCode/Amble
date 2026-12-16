@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
 import { parseOwnerInvitation } from "@getpaseo/protocol/connection-offer";
 import { OwnerInvitationQr } from "./owner-invitation-qr";
@@ -11,6 +12,7 @@ import {
 } from "@/components/ui/text-input";
 import { getDesktopHost } from "@/desktop/host";
 import { useHostMutations } from "@/runtime/host-runtime";
+import { permissionName } from "@/devices/permission-names";
 
 const sectionStyle = { gap: 12 };
 const hostStyle = { gap: 10 };
@@ -35,6 +37,7 @@ function RevokeOwnerButton({
 }
 
 export function RemoteOwnerSection({ serverId = "" }: { serverId?: string }) {
+  const { t } = useTranslation();
   const bridge = getDesktopHost()?.remoteOwner;
   const enrollmentClient = getOwnerEnrollmentClient();
   const mutations = useHostMutations();
@@ -162,7 +165,12 @@ export function RemoteOwnerSection({ serverId = "" }: { serverId?: string }) {
       </Text>
       {bridge && host && (!serverId || host.serverId === serverId) && (
         <View style={hostStyle}>
-          <Text>Permissions granted: {host.permissions.join(", ")}</Text>
+          <Text>
+            Permissions granted:{" "}
+            {[...new Set(host.permissions)]
+              .map((permission) => permissionName(permission, t))
+              .join(", ")}
+          </Text>
           <TextInput
             accessibilityLabel="Full Access device name"
             maxLength={80}

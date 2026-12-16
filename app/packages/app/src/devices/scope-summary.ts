@@ -1,9 +1,16 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { DAEMON_PERMISSIONS, type DaemonPermission } from "@getpaseo/protocol/messages";
 
 const READ_ONLY_PERMISSIONS: ReadonlySet<DaemonPermission> = new Set([
   "daemon.read",
   "workspace.read",
 ]);
+
+// What a host grants a Full Access connection: it leaves `app.share` out of every owner set
+// (server `authorization/owner-permissions.ts`), because owners share through `access.manage`.
+const FULL_ACCESS_PERMISSIONS = DAEMON_PERMISSIONS.filter(
+  (permission) => permission !== "app.share",
+);
 
 export type PermissionSummary =
   | { kind: "full" }
@@ -12,7 +19,7 @@ export type PermissionSummary =
 
 export function summarizePermissions(permissions: readonly DaemonPermission[]): PermissionSummary {
   const unique = new Set(permissions);
-  if (unique.size >= DAEMON_PERMISSIONS.length) {
+  if (FULL_ACCESS_PERMISSIONS.every((permission) => unique.has(permission))) {
     return { kind: "full" };
   }
   if (unique.size > 0 && [...unique].every((permission) => READ_ONLY_PERMISSIONS.has(permission))) {
