@@ -48,6 +48,7 @@ import { GestureDetector, GestureHandlerRootView } from "react-native-gesture-ha
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { AppearanceProvider } from "@/appearance/provider";
+import { AppBackgroundLayer } from "@/features/navigation/app-background/layer";
 import { CommandCenter } from "@/command-center/command-center";
 import { WorkspaceSwitcherHud } from "@/workspace-switcher";
 import { CommandCenterRootActions } from "@/command-center/root-registration";
@@ -863,6 +864,7 @@ function ProvidersWrapper({ children }: { children: ReactNode }) {
         <PreviewScreenshotListener />
         <FaviconStatusSync />
         {children}
+        <AppBackgroundLayer />
       </VoiceProvider>
     </AppearanceProvider>
   );

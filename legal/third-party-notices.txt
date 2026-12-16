@@ -4631,3 +4631,68 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+==============================================================================
+Hermes Conduit (the window background setting and its tests) - MIT
+https://github.com/kaishi00/hermes-conduit-desktop and https://github.com/kaishi00/hermes-conduit,
+adapted. Source file (desktop) -> Amble file, under app/packages/app/:
+src/renderer/src/state/background.ts -> src/features/navigation/app-background/background.ts
+src/renderer/src/state/backgroundContrast.ts and state/appearance.ts -> src/features/navigation/app-background/contrast.ts
+src/shared/backgroundRules.ts -> src/features/navigation/app-background/rules.ts
+src/renderer/src/components/BackgroundSetting.tsx -> src/features/navigation/app-background/section.tsx
+and its wording -> src/i18n/resources/app-background.ts
+test/background.test.ts -> src/features/navigation/app-background/background.hermes.test.ts
+test/backgroundContrast.test.ts -> src/features/navigation/app-background/contrast.hermes.test.ts
+test/backgroundRules.test.ts -> src/features/navigation/app-background/rules.hermes.test.ts
+ios ConduitUITests/WindowBackgroundPictureUITests.swift -> e2e/browser/appearance-background-taps.spec.ts
+
+MIT License
+
+Copyright (c) 2026 Hermes Conduit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
+react-colorful (the window background's colour picker) - MIT
+https://github.com/omgovich/react-colorful, adapted. Source file -> Amble file, under
+app/packages/app/src/features/navigation/app-background/:
+src/components/common/ColorPicker.tsx, Saturation.tsx and Hue.tsx -> color-picker.tsx
+src/utils/convert.ts -> color-math.ts
+
+MIT License
+
+Copyright (c) 2020 Vlad Shilov <omgovich@ya.ru>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
