@@ -1,5 +1,5 @@
-// What Amble adds to Bots, kept in Bots: Scheduled & activity, Memories & research,
-// Spaces and Backups. Each opens from its own button at the Bot selector's foot; a call belongs to
+// What Amble adds to Bots, kept in Bots: Scheduled & activity, Memories & research
+// and Spaces. Each opens from the Bot selector's foot, Spaces under More; a call belongs to
 // one Bot, so it starts from that Bot's chat, not from here; a project's settings open in the Projects place from its heading. Each is the
 // page the shared Bots screens show, mounted on the same reads; nothing here asks a computer for
 // anything new, grants anything or writes anything of its own.
@@ -9,14 +9,13 @@ import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { restoreDot } from "../actions";
 import { dotsRepository } from "../device-store";
 import { selectBotsLocation, type DotChat, type DotsData } from "../model";
-import { BackupsPlace } from "./backups-place";
 import { ProjectsPlace } from "./projects-place";
 import { SpacesPlace } from "./spaces-place";
 import { BotsUtilityPage } from "../utility-pages";
 import { loadBotsMemories, loadBotsSchedules, PERSON_FACTS_PORT } from "../utility-pages/ports";
 import type { DotsWorkspaceActions, SpecialistSettingsGroup } from "../dot-home";
 
-export type AmbleTool = "activity" | "memories" | "spaces" | "projects" | "backups";
+export type AmbleTool = "activity" | "memories" | "spaces" | "projects";
 
 /** A request to open one tool at a project, such as a project heading's settings. */
 export type AmbleToolRequest = { tool: "projects" | "spaces"; key: number } & (
@@ -30,8 +29,6 @@ export interface AmbleToolsProps {
   showBot(id: string): void;
   /** A Bot's own memory place, from a row of Memories & research. */
   showMemory(id: string): void;
-  /** Bots settings: the computer's Bots page in Settings. */
-  showBotsSettings(): void;
   /** Shows a project's shared room. */
   openRoom(projectId: string): void;
   /** The computers Spaces can sync with. */
@@ -54,7 +51,6 @@ export interface AmbleToolOpeners {
   activity(): void;
   memories(): void;
   spaces(): void;
-  backups(): void;
 }
 
 /** Scheduled & activity and Memories & research read nothing from the workspace's actions. */
@@ -64,7 +60,6 @@ export function AmbleTools({
   data,
   showBot,
   showMemory,
-  showBotsSettings,
   openRoom,
   hosts,
   openChat,
@@ -116,7 +111,6 @@ export function AmbleTools({
     dotsRepository.change((current) => restoreDot(current, id));
   }, []);
   const spacesHeader = useMemo(() => ({ title: t("Spaces") }), [t]);
-  const backupsHeader = useMemo(() => ({ title: t("Backups, connections and advanced") }), [t]);
   const projectsHeader = useMemo(() => ({ title: t("Projects") }), [t]);
   // A project's settings, routines or shared room open in the place that shows them, so the sheet
   // leaves first.
@@ -161,7 +155,6 @@ export function AmbleTools({
       activity: () => setTool("activity"),
       memories: () => setTool("memories"),
       spaces: () => setTool("spaces"),
-      backups: () => setTool("backups"),
     }),
     [],
   );
@@ -221,25 +214,6 @@ export function AmbleTools({
             hosts={hosts}
             notify={notify}
             openChat={openSpaceChat}
-            close={closeTool}
-          />
-        </AdaptiveModalSheet>
-      ) : null}
-      {tool === "backups" ? (
-        <AdaptiveModalSheet
-          visible
-          onClose={closeTool}
-          header={backupsHeader}
-          desktopMaxWidth={640}
-          desktopHeight="90%"
-          snapPoints={SNAP_POINTS}
-          testID="bots-next-amble-backups"
-        >
-          <BackupsPlace
-            data={data}
-            hosts={hosts}
-            notify={notify}
-            showBotsSettings={showBotsSettings}
             close={closeTool}
           />
         </AdaptiveModalSheet>

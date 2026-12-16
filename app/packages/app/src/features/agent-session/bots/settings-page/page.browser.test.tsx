@@ -284,6 +284,19 @@ test.each([
   await page.screenshot({ path: `${OUT}/mode-menu-${width}.png` });
 });
 
+test("Backup & restore is reached from Settings, under Advanced", async () => {
+  await show();
+  await expect.element(page.getByTestId("bots-settings-advanced")).toBeInTheDocument();
+  await expect.element(page.getByTestId("chords-settings-backup")).toBeInTheDocument();
+});
+
+test("a Bot with no chats has its tools and skills in Settings", async () => {
+  fixture.link = { bot: "researcher" };
+  await show();
+  await expect.element(page.getByTestId("bot-sheet-review-tools")).toBeInTheDocument();
+  await expect.element(page.getByTestId("bot-sheet-skills")).toBeInTheDocument();
+});
+
 test("an older computer says to update and is sent nothing", async () => {
   await page.viewport(390, 1600);
   fixture.supported = false;

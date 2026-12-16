@@ -46,7 +46,7 @@ export interface FrameBotSettingsInput {
   /** The chat with `draftId` was archived or deleted: leave it if it is shown. */
   chatGone(dotId: string, draftId: string): void;
   /** Opens the Bot's Memory or Apps place. */
-  showUpkeep(place: "memory" | "plugins", botId: string): void;
+  showUpkeep(place: "memory", botId: string): void;
   /** Opens the routines place for this Bot: its schedules, check-ins, responsibilities and pages. */
   showRoutines(botId: string): void;
 }
@@ -232,10 +232,12 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
             if (group) openSettings(group);
           },
           // Schedules and responsibilities are rows of the routines place; memories and research
-          // are the Memory place, and connections the Apps place.
+          // are the Memory place, and connections are the Bot's row in Settings > Bots.
           openPanel: (kind, dotId) => {
             if (kind === "schedules" || kind === "responsibilities") showRoutines(dotId);
-            else showUpkeep(kind === "connections" ? "plugins" : "memory", dotId);
+            else if (kind === "connections")
+              leaveToRoute(`/settings/bots?bot=${encodeURIComponent(dotId)}`);
+            else showUpkeep("memory", dotId);
           },
           openChat,
           deleteChat,

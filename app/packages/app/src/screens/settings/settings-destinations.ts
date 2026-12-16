@@ -98,7 +98,9 @@ export const HOST_SETTINGS_ACTIONS = {
   tools: "hostAdministration",
   orchestration: "hostAdministration",
   "amble-tools": "hostAdministration",
-  bots: "hostAdministration",
+  // Open to every grant: a Bot's tools and skills and this device's Bot backups live here. The
+  // page shows the computer's own Bot settings only with hostAdministration.
+  bots: "devicePreferences",
   skills: "hostAdministration",
   providers: "hostAdministration",
   "model-connections": "hostAdministration",

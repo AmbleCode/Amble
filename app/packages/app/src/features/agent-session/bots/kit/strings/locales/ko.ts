@@ -400,6 +400,7 @@ export const ko: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "이 Bot이 학습한 내용 검토",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Bot은 스킬을 제안하는 방식으로 배우며, 승인과 거절은 내가 결정합니다. 제안은 Bot이 학습한 내용과 함께 검토합니다.",
+  More: "더보기",
   Spaces: "스페이스",
   "Close Spaces": "스페이스 닫기",
   Space: "스페이스",
@@ -413,7 +414,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Start puts this in your message. It is not sent until you send it.":
     "시작하면 이 내용이 내 메시지에 들어갑니다. 직접 보내기 전에는 전송되지 않습니다.",
   "More choices": "더 많은 선택",
-  "Backups, connections and advanced": "백업, 연결, 고급",
   "Clear Bots chat links?": "Bots 채팅 링크를 지울까요?",
   "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.":
     "Bots에 저장된 모든 대화 링크를 제거합니다. Amble 대화와 보내지 않은 초안은 기록과 기존 작업 공간에 남습니다.",

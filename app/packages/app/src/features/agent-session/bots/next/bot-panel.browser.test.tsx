@@ -304,7 +304,7 @@ describe("the Bot panel in the new layout", () => {
         await openPage("Abilities");
         await expect.element(page.getByTestId("bot-settings-permissions")).toBeVisible();
         await expect.element(page.getByTestId("fake-computer-rules")).toBeVisible();
-        expect(places()).toEqual(["memory", "skills", "apps"]);
+        expect(places()).toEqual(["memory", "skills"]);
         await backToSettings();
         await openPage("Sharing and work");
         await expect.element(page.getByTestId("bot-settings-chats")).toBeVisible();
@@ -323,7 +323,7 @@ describe("the Bot panel in the new layout", () => {
   it("lists only the places a Bot with nothing sent yet has", async () => {
     await mount();
     await openPage("Abilities");
-    expect(places()).toEqual(["apps"]);
+    expect(places()).toEqual([]);
     await backToSettings();
     await openPage("Sharing and work");
     expect(testId("bot-settings-chats")).toBeNull();
@@ -341,7 +341,6 @@ describe("the Bot panel in the new layout", () => {
     for (const [name, place] of [
       ["Memory", "memory"],
       ["Skills", "skills"],
-      ["Apps", "plugins"],
     ] as const) {
       const row = page.getByRole("button", { name, exact: true });
       (row.element() as HTMLElement).focus();

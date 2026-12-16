@@ -405,6 +405,7 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "Revisar o que este Bot aprendeu",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Um Bot aprende uma habilidade propondo-a, e cabe a você aprovar ou recusar. As propostas são revisadas junto com o que o Bot aprendeu.",
+  More: "Mais",
   Spaces: "Espaços",
   "Close Spaces": "Fechar Espaços",
   Space: "Espaço",
@@ -418,7 +419,6 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Start puts this in your message. It is not sent until you send it.":
     "Começar coloca isto na sua mensagem. Nada é enviado até você enviar.",
   "More choices": "Mais opções",
-  "Backups, connections and advanced": "Backups, conexões e avançado",
   "Clear Bots chat links?": "Limpar os vínculos de chat dos Bots?",
   "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.":
     "Isso remove de Bots todos os vínculos de conversa salvos. As conversas do Amble e os rascunhos não enviados continuam no Histórico e em seus espaços de trabalho.",
