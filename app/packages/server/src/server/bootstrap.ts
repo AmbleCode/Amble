@@ -3591,6 +3591,7 @@ async function assemblePaseoDaemon({
           }
         : null;
     },
+    getLocalOwnerTurn: (id) => agentManager.getLocalOwnerTurn(id),
     isRemoteProvider: (provider) => agentManager.isRemoteModelProvider(provider as AgentProvider),
     requirePrincipal: (id) => remoteOwner.access.requirePrincipal(id),
     captureWorkspace: (id) => workspaceRegistry.capturePlacement?.(id) ?? Promise.resolve(null),

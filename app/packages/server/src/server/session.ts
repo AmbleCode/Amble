@@ -1643,6 +1643,17 @@ export class Session {
     };
   }
 
+  /** Marks a turn a person at this computer started, for tools that only the owner may use. */
+  private localOwnerRequest(person: boolean): { localOwnerRequest?: true } {
+    return person &&
+      !this.isRemote &&
+      this.principalId === "owner" &&
+      !this.viewerDesktop &&
+      this.authorization.allowsPermission("daemon.manage")
+      ? { localOwnerRequest: true }
+      : {};
+  }
+
   /** A request carried on after a switch is held to what a message from this person would be. */
   private cutOffTurnRunOptions(agentId: string): AgentRunOptions {
     return {
@@ -9505,6 +9516,7 @@ export class Session {
           ...runOptions,
           ...remoteRunOptions,
           personRequest: this.allowsAppAction("publish"),
+          ...this.localOwnerRequest(taskMode !== "manager"),
           assertCanRun: managerTurn.assertCanRun,
           initializationAdmission: this.remoteProviderInitializationAdmission(),
           resolveHarnessExperiment: () => this.resolveHarnessExperiment(agentId),
@@ -9973,6 +9985,9 @@ export class Session {
           routingEntryBlocked: !routingEntryOwner,
           unattended,
           personRequest: !msg.callerAgentId && !unattended && this.allowsAppAction("publish"),
+          ...this.localOwnerRequest(
+            !msg.callerAgentId && !unattended && msg.taskMode !== "manager",
+          ),
           ...this.createSessionAgentAuthority(resolvedIntent.config.provider),
           imageValidationSignal: this.imageValidationSignal(),
           resolveHarnessExperiment: !msg.callerAgentId
@@ -15648,6 +15663,7 @@ export class Session {
     const options: AgentRunOptions = {
       // The queued message's own block, when it has one, replaces this at delivery.
       ...this.remoteTurnRunOptions(agentId, !this.isRoutingEntryOwner()),
+      ...this.localOwnerRequest(true),
       initializationAdmission: this.remoteProviderInitializationAdmission(),
       goalUserRequest: true,
       ...(reasoningSummary ? { reasoningSummary } : {}),
@@ -15861,6 +15877,7 @@ export class Session {
                 this.goalTurnAdmission(targetId, this.agentManager.getAgent(agentId)?.workspaceId),
               goalUserRequest: !msg.sourceAgentId,
               personRequest: !msg.sourceAgentId && this.allowsAppAction("publish"),
+              ...this.localOwnerRequest(!msg.sourceAgentId && followup.taskMode !== "manager"),
             },
             logger: this.sessionLogger,
           });

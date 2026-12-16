@@ -68,6 +68,9 @@ export function createQueuedTurnOptions(input: {
         merged.restartPrincipalId = paired.restartPrincipalId;
         delete merged.durableLocalOwner;
       }
+      // One message from anyone else, or one with no known sender, and it is not the owner's turn.
+      if (found.length !== messageIds.length || !found.every((o) => o.localOwnerRequest))
+        delete merged.localOwnerRequest;
       if (guards.length > 0) {
         merged.assertCanRun = () => {
           for (const guard of guards) guard();
