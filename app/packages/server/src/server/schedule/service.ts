@@ -458,6 +458,7 @@ type ScheduleAgentManager = Pick<
     | "removeDaemonBackgroundWork"
   > & {
     mayUseConnectedAccounts?: AgentManager["mayUseConnectedAccounts"];
+    assertMaySpeakInto?: AgentManager["assertMaySpeakInto"];
     steerAgentRun?: AgentRunController["steerAgentRun"];
     getCurrentForegroundRun?: AgentManager["getCurrentForegroundRun"];
     /** Explicit versioned host capability; an older method ignores admission callbacks. */
@@ -1946,6 +1947,11 @@ ${options.eventContext}`,
     attempt: ScheduleLiveRunAttempt,
     lease: ScheduleResponsibilityLease | undefined,
   ): Promise<StartAgentRunOptions> {
+    // A device that wrote this schedule may have lost the connected accounts since.
+    await this.agentManager.assertMaySpeakInto?.(
+      (schedule.deviceOwners ?? []).map((principalId) => ({ kind: "device", principalId })),
+      agent.id,
+    );
     const dispatchOptions = await this.botsCoordinator.existingAgentDispatchOptions(agent.id);
     const runOptions: AgentRunOptions = { ...scheduleRunOptions(schedule) };
     const assertCanRun = () => {
