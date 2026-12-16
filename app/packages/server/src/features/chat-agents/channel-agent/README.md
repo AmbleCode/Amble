@@ -76,3 +76,7 @@ acceptance checks require the actual operator configuration.
   a refusal; a refused message is stored as a `denied` receipt and reports `CHANNEL_ROOM_REPLY_BUDGET`.
 - New platform values are gated by `CLIENT_CAPS.channelAgentWebhookChannels` in the session handler so an older client's
   strict list parse never sees them.
+
+## Several Bots in a channel
+
+See `../channel-rooms/README.md`.

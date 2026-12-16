@@ -5,6 +5,7 @@ export default defineConfig({
     fileParallelism: false,
     include: [
       "src/features/chat-agents/channel-agent/**/*.test.ts",
+      "src/features/chat-agents/channel-rooms/**/*.test.ts",
       "src/integrations/chat-platforms/**/*.test.ts",
       "src/server/session/channel-agent/**/*.test.ts",
       "src/server/authorization/channel-agent-permissions.test.ts",
