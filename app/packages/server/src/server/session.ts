@@ -666,6 +666,7 @@ import {
   type DeviceToggle,
 } from "./authorization/index.js";
 import { folderRequestAllowed, togglesAllowOutbound } from "./authorization/device-toggles.js";
+import { mayEnterKeys, noteMessageSender } from "../features/safety/secure-key-entry/index.js";
 
 function resolveWorkspaceSetupRuntime(
   runtime: WorkspaceSetupRuntime | undefined,
@@ -11005,6 +11006,12 @@ export class Session {
       const sitePrompt = await this.agentManager.respondSitePrompt(agentId, requestId, response, {
         owner: this.allowsOwnerAccountTransfer(),
         person: answeredBy === "person",
+        mayEnterKeys: mayEnterKeys({
+          authorization: this.authorization,
+          isPerson: !isPluginConnection(this.clientId) && !this.viewerDesktop,
+          roots: async () =>
+            (await this.workspaceRegistry.listActive()).map((workspace) => workspace.cwd),
+        }),
         mayPublish: async (projectId: string, cwd: string) => {
           if (!this.isOwnerClient()) return false;
           const access = await this.resolveAgentWorkflowAccess(agentId);
@@ -15712,6 +15719,10 @@ export class Session {
 
     try {
       const agentId = resolved.agentId;
+      noteMessageSender(this.agentManager, agentId, {
+        authorization: this.authorization,
+        fromAgent: Boolean(msg.sourceAgentId),
+      });
 
       // Host-owned fail-closed gate: refuse a remote prompt to a locked host when the
       // opt-in is off, before building a prompt or touching a provider.

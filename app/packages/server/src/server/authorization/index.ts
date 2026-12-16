@@ -18,6 +18,7 @@ export {
   TOGGLE_RULES,
   checkedToggles,
   effectiveToggles,
+  folderRequestAllowed,
   type DeviceToggle,
 } from "./device-toggles.js";
 export { DAEMON_PERMISSIONS, type DaemonPermission };

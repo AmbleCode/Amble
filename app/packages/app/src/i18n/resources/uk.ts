@@ -22,6 +22,7 @@ import { watchCompanionResources } from "./watch-companion";
 import { voicePreviewResources } from "./voice-preview";
 import { botsHeadingsResources } from "./bots-headings";
 import { replySpeedResources } from "./reply-speed";
+import { secureKeysResources } from "./secure-keys";
 import { agentReplyDeliveryResources } from "./agent-reply-delivery";
 import { connectionUsageResources } from "./connection-usage";
 import { deviceListResources } from "./device-list";
@@ -140,6 +141,7 @@ const ukBase = {
   ambleCloud: ambleCloudResources["uk"],
   botsHeadings: botsHeadingsResources.uk,
   replySpeed: replySpeedResources.uk,
+  secureKeys: secureKeysResources.uk,
   agentReplyDelivery: agentReplyDeliveryResources.uk,
   connectionUsage: connectionUsageResources.uk,
   deviceList: deviceListResources.uk,

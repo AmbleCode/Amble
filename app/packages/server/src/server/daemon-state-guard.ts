@@ -53,7 +53,7 @@ function isBlanketBannedSecret(relativeToHome: string): boolean {
 export interface DaemonStateGuardOptions {
   paseoHome: string;
   /** The configured worktrees root, absolute or relative to `paseoHome`. */
-  worktreesRoot?: string;
+  worktreesRoot?: string | undefined;
   /**
    * Whether the caller has owner-level daemon authority (`daemon.manage` and
    * `access.manage`). Evaluated per check so live permission updates apply
