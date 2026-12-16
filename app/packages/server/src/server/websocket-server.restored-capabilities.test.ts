@@ -81,6 +81,7 @@ test("storePublishWebConnections follows the publish and workspace gate and term
       allowsAppAction: (a: string) => publish && a === "publish",
     });
     const host = Object.create(VoiceAssistantWebSocketServer.prototype) as Record<string, unknown>;
+    host.passwordStore = new DaemonPasswordStore();
     host.serverId = "server-test";
     host.daemonVersion = "0.0.0-test";
     host.daemonConfigStore = { get: () => ({}) };
@@ -139,6 +140,7 @@ test("native development flags follow the composed native services", () => {
   });
   const build = (composed: boolean) => {
     const host = Object.create(VoiceAssistantWebSocketServer.prototype) as Record<string, unknown>;
+    host.passwordStore = new DaemonPasswordStore();
     host.serverId = "server-test";
     host.daemonVersion = "0.0.0-test";
     host.daemonConfigStore = { get: () => ({}) };
@@ -182,6 +184,7 @@ test("workspace cleanup is advertised with workspace management", () => {
     allowsWorkspaceManagement: () => true,
   });
   const host = Object.create(VoiceAssistantWebSocketServer.prototype) as Record<string, unknown>;
+  host.passwordStore = new DaemonPasswordStore();
   host.serverId = "server-test";
   host.daemonVersion = "0.0.0-test";
   host.daemonConfigStore = { get: () => ({}) };
@@ -207,6 +210,7 @@ test("server_info advertises manager and managerPeer when their hosts are compos
     reasons: [],
   };
   const host = Object.create(VoiceAssistantWebSocketServer.prototype) as Record<string, unknown>;
+  host.passwordStore = new DaemonPasswordStore();
   host.serverId = "server-test";
   host.daemonVersion = "0.0.0-test";
   host.daemonConfigStore = { get: () => ({}) };
