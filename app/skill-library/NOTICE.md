@@ -4,7 +4,7 @@ These skills come from [NousResearch/hermes-agent](https://github.com/NousResear
 
 Amble modified them: frontmatter trimmed, a "Running in Amble" note added, product names and data paths changed, upstream test suites left out. `../scripts/skill-library/import_hermes.py` performs every change.
 
-Upstream has 185 skills (43 built-in, 142 optional). 181 are included.
+Upstream has 185 skills (43 built-in, 142 optional). 178 are included.
 
 ## Not included
 
@@ -12,6 +12,16 @@ Upstream has 185 skills (43 built-in, 142 optional). 181 are included.
 - `security/unbroker`: Its data-broker records are adapted from the Big-Ass Data Broker Opt-Out List, CC BY-NC-SA 4.0. Amble is distributed commercially, so the non-commercial term rules out shipping them, and the skill does not work without them.
 - `creative/claude-design`: Owner's decision. It declares MIT but says it is adapted from Claude Design's prompts, and that provenance could not be confirmed.
 - `mlops/obliteratus`: Owner's decision. Its purpose is removing refusal behaviour from open-weight models.
+- `autonomous-ai-agents/hermes-agent`: A guide to running Hermes Agent. Amble ships its own guide as the `amble` and `amble-help` skills.
+- `mcp/mcp-oauth-remote-gateway`: Writes sign-in tokens into Hermes Agent's own files. Amble signs in to MCP apps from Settings > Connections.
+- `productivity/teams-meeting-pipeline`: A front end for a Hermes Agent plugin. Nothing in it runs without Hermes.
+
+## Rewritten for Amble
+
+- `creative/kanban-video-orchestrator` is shipped as `video-production-team`, with new text.
+- `devops/hermes-s6-container-supervision` is shipped as `amble-docker`, with new text.
+- `software-development/hermes-agent-skill-authoring` is shipped as `amble-skill-authoring`, with new text.
+- `software-development/inspecting-hermes-desktop-dom` is shipped as `inspecting-amble-desktop`, with new text.
 
 ## Included without some files
 
@@ -30,6 +40,8 @@ Upstream has 185 skills (43 built-in, 142 optional). 181 are included.
 | `agent-merge-conflict-arbiter` | Hermes Agent | MIT |
 | `agentmail` | Haakam Aujla (Haakam21), AgentMail | MIT |
 | `ai-presenter-video` | cclank (https://github.com/cclank/lanshu-create-ai-presenter-video), ported by Hermes Agent | MIT |
+| `amble-docker` | Amble Contributors | MIT |
+| `amble-skill-authoring` | Amble Contributors | MIT |
 | `anatomy` | Ryan (wheresryan22), ported to Hermes by Nous Research | MIT |
 | `antigravity-cli` | Tony Simons (asimons81), Hermes Agent | MIT |
 | `apple-notes` | Hermes Agent | MIT |
@@ -98,9 +110,6 @@ Upstream has 185 skills (43 built-in, 142 optional). 181 are included.
 | `har-derived-api-client` | Hermes Agent | MIT |
 | `heartmula` | Teknium (teknium1), Hermes Agent | MIT |
 | `here-now` | here.now | MIT |
-| `hermes-agent` | Hermes Agent + Teknium | MIT |
-| `hermes-agent-skill-authoring` | Hermes Agent | MIT |
-| `hermes-s6-container-supervision` | Hermes Agent | MIT |
 | `himalaya` | community | MIT |
 | `humanizer` | Siqi Chen (@blader, https://github.com/blader/humanizer), ported by Hermes Agent | MIT |
 | `hyperframes` | heygen-com | Apache-2.0 |
@@ -108,10 +117,9 @@ Upstream has 185 skills (43 built-in, 142 optional). 181 are included.
 | `imessage` | Hermes Agent | MIT |
 | `impeccable` | Paul Bakaus (pbakaus) | Apache-2.0 |
 | `inference-sh-cli` | okaris | MIT |
-| `inspecting-hermes-desktop-dom` | Hermes Agent | MIT |
+| `inspecting-amble-desktop` | Amble Contributors | MIT |
 | `ip-as-logo` | s1dashu (https://github.com/s1dashu, upstream s1dashu/ip-as-logo-skill), ported by Hermes Agent | MIT |
 | `jupyter-notebook` | Hermes Agent | MIT |
-| `kanban-video-orchestrator` | [SHL0MS, alt-glitch] | MIT |
 | `lambda-labs` | Orchestra Research | MIT |
 | `lbo-model` | Anthropic (adapted by Nous Research) | Apache-2.0 |
 | `live-dashboard` | Teknium (teknium1), Hermes Agent | MIT |
@@ -119,7 +127,6 @@ Upstream has 185 skills (43 built-in, 142 optional). 181 are included.
 | `llm-wiki` | Hermes Agent | MIT |
 | `manim-video` | SHL0MS, Hermes Agent | MIT |
 | `maps` | Mibayy | MIT |
-| `mcp-oauth-remote-gateway` | Ben Barclay (benbarclay), Hermes Agent | MIT |
 | `mcporter` | community | MIT |
 | `meeting-action-items` | Ben Barclay (benbarclay), Hermes Agent | MIT |
 | `meme-generation` | adanaleycio | MIT |
@@ -190,7 +197,6 @@ Upstream has 185 skills (43 built-in, 142 optional). 181 are included.
 | `subagent-driven-development` | Hermes Agent (adapted from obra/superpowers) | MIT |
 | `system-atlas` | Harshyt Goel (adapted by Nous Research) | MIT |
 | `systematic-debugging` | Hermes Agent (adapted from obra/superpowers) | MIT |
-| `teams-meeting-pipeline` | Hermes Agent + Teknium | MIT |
 | `telephony` | Nous Research | MIT |
 | `tensorrt-llm` | Orchestra Research | MIT |
 | `test-driven-development` | Hermes Agent (adapted from obra/superpowers) | MIT |
@@ -198,6 +204,7 @@ Upstream has 185 skills (43 built-in, 142 optional). 181 are included.
 | `torchtitan` | Orchestra Research | MIT |
 | `unreal-mcp` | Hermes Agent | MIT |
 | `unsloth` | Orchestra Research | MIT |
+| `video-production-team` | SHL0MS, alt-glitch, Amble Contributors | MIT |
 | `watchers` | Hermes Agent | MIT |
 | `web-pentest` | Teknium (teknium1), Hermes Agent | MIT |
 | `weekly-review-planning` | Ben Barclay (benbarclay), Hermes Agent | MIT |

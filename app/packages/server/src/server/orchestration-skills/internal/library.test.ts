@@ -33,10 +33,10 @@ afterEach(async () => {
 });
 
 describe("the shipped library", () => {
-  test("offers 42 built-in and 139 optional skills, none of them on", async () => {
+  test("offers 40 built-in and 138 optional skills, none of them on", async () => {
     const items = await listLibrarySkills(targets);
-    expect(items.filter((item) => item.library?.group === "built-in")).toHaveLength(42);
-    expect(items.filter((item) => item.library?.group === "optional")).toHaveLength(139);
+    expect(items.filter((item) => item.library?.group === "built-in")).toHaveLength(40);
+    expect(items.filter((item) => item.library?.group === "optional")).toHaveLength(138);
     expect(items.some((item) => item.installed)).toBe(false);
   });
 
