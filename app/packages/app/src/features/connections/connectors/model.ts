@@ -137,6 +137,24 @@ export function connectorSignInIsOneClick(definition: ConnectorDefinition): bool
 }
 
 /**
+ * True when the only thing between the person and a sign-in form is registering their own OAuth
+ * client. That setup is for advanced use, so the sheet keeps it folded until asked for.
+ */
+export function connectorSetupIsAdvanced(
+  definition: ConnectorDefinition,
+  stage: ConnectorStage,
+  mode: ConnectorAuthMode,
+  reusingKeptClient: boolean,
+): boolean {
+  return (
+    stage === "setup" &&
+    mode === "oauth2" &&
+    definition.requiresOwnOAuthClient &&
+    !reusingKeptClient
+  );
+}
+
+/**
  * The way of connecting a sheet opens on. A saved connection keeps the way it was made; anything
  * not connected opens on sign-in when that is one click. The other ways stay behind a button.
  */

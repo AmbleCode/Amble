@@ -1,3 +1,4 @@
+import { serviceSignInIsOneClick } from "./model";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import type { LayoutChangeEvent, PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
@@ -1317,11 +1318,13 @@ function AgentSheet({
   agentApps,
   onClose,
   onOpenAccount,
+  accountOneClick,
 }: {
   row: NonNullable<ConnectionEntry["agentApp"]>;
   agentApps: AgentApps;
   onClose: () => void;
   onOpenAccount?: () => void;
+  accountOneClick: boolean;
 }) {
   const { manage, feedback } = agentApps;
   const handleManage = useCallback(
@@ -1341,6 +1344,7 @@ function AgentSheet({
       onManage={handleManage}
       onRecheck={agentApps.refresh}
       onOpenAccount={onOpenAccount}
+      accountOneClick={accountOneClick}
     />
   );
 }
@@ -1461,6 +1465,7 @@ function SelectedSheet({
         agentApps={agentApps}
         onClose={onClose}
         onOpenAccount={connection && renderAccountSheet ? onShowAccount : undefined}
+        accountOneClick={connection !== null && serviceSignInIsOneClick(connection)}
       />
     ) : null;
   }
