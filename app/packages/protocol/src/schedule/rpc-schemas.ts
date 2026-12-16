@@ -37,6 +37,8 @@ export const ScheduleCreateRequestSchema = z.object({
   target: ScheduleCreateTargetSchema,
   // COMPAT(botRunTarget): optional; absent is this computer.
   runOn: ScheduleRunOnSchema.optional(),
+  // COMPAT(scheduleContextFrom): sent only to a host that advertises it.
+  contextFrom: z.string().min(1).optional(),
   maxRuns: z.number().int().positive().optional(),
   expiresAt: z.string().optional(),
   runOnCreate: z.boolean().optional(),
@@ -118,6 +120,8 @@ export const ScheduleUpdateRequestSchema = z.object({
   newAgentConfig: ScheduleUpdateNewAgentConfigSchema.optional(),
   // COMPAT(botRunTarget): optional; `{type:"local"}` clears a Cloud target.
   runOn: ScheduleRunOnSchema.optional(),
+  // COMPAT(scheduleContextFrom): sent only to a host that advertises it. Null clears it.
+  contextFrom: z.string().min(1).nullable().optional(),
   maxRuns: z.number().int().positive().nullable().optional(),
   expiresAt: z.string().nullable().optional(),
 });

@@ -91,6 +91,9 @@ export const ScheduleRunSchema = z.object({
   workspaceId: z.string().nullable().optional(),
   output: z.string().nullable(),
   error: z.string().nullable(),
+  // COMPAT(scheduleContextFrom): false only when the run is known to have read nothing from
+  // outside this computer's files. Absent is treated as outside content.
+  outsideContent: z.boolean().optional(),
 });
 export type ScheduleRun = z.infer<typeof ScheduleRunSchema>;
 
@@ -105,6 +108,9 @@ export const StoredScheduleSchema = z.object({
   target: ScheduleTargetSchema,
   /** COMPAT(botRunTarget): optional; absent is this computer. */
   runOn: ScheduleRunOnSchema.optional(),
+  // COMPAT(scheduleContextFrom): added in Amble 0.2.7, remove gate once the host floor includes
+  // it. The id of the schedule whose last result is added to this one's prompt at each run.
+  contextFrom: z.string().optional(),
   status: ScheduleStatusSchema,
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -138,6 +144,7 @@ export interface CreateScheduleInput {
   target: ScheduleTarget;
   /** COMPAT(botRunTarget): optional; absent is this computer. */
   runOn?: ScheduleRunOn;
+  contextFrom?: string;
   maxRuns?: number | null;
   expiresAt?: string | null;
   runOnCreate?: boolean | null;
@@ -167,6 +174,8 @@ export interface UpdateScheduleInput {
   newAgentConfig?: UpdateScheduleNewAgentConfig;
   /** COMPAT(botRunTarget): optional; `{type:"local"}` clears a Cloud target. */
   runOn?: ScheduleRunOn;
+  /** Null stops reading another schedule's result. */
+  contextFrom?: string | null;
   maxRuns?: number | null;
   expiresAt?: string | null;
 }
@@ -174,4 +183,6 @@ export interface UpdateScheduleInput {
 export interface ScheduleExecutionResult {
   agentId: string | null;
   output: string | null;
+  /** False only when the run is known to have read nothing from outside. */
+  outsideContent?: boolean;
 }

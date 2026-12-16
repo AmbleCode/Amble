@@ -6961,6 +6961,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(messageReactions, ADR-0361): added in Amble 0.2.3, remove gate once the host
         // floor includes it. The host stores chat reactions and tells the agent about them.
         messageReactions: z.boolean().optional(),
+        // COMPAT(scheduleContextFrom): added in Amble 0.2.7, remove gate once the host floor
+        // includes it. The host adds one schedule's last result to another's prompt.
+        scheduleContextFrom: z.boolean().optional(),
         // COMPAT(chatArtifacts): added in Amble 0.2.5, remove gate once the host floor includes it.
         // The host keeps each chat's artifact list and its copies (agent.artifacts.*).
         chatArtifacts: z.boolean().optional(),
