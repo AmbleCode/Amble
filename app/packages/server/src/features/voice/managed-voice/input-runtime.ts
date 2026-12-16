@@ -24,12 +24,10 @@ export interface ManagedVoiceRuntime {
  * `ambleVoice` shape with the `guest` tier, which is what older apps read before they record.
  */
 export function createVoiceInputRuntime(deps: {
-  home: string;
   local: GuestVoiceInput;
   logger?: Logger;
 }): ManagedVoiceRuntime {
   const guest = createGuestVoiceRuntime({
-    home: deps.home,
     input: deps.local,
     logger: deps.logger,
   });

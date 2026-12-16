@@ -7,7 +7,7 @@ import facts from "./plan-facts.json";
  * Enterprise are advertised on the website and bought through support (owner, 2026-11-29), so
  * here they only name and rank a held plan. Every number the app quotes lives in
  * `plan-facts.json`; this file only derives copy from it. Premium launches at 50 GB relay /
- * 10 GB hosted video fallback / 15 min voice and is planned to rise to 100 GB / 20 GB / 30 min:
+ * 10 GB hosted video fallback and is planned to rise to 100 GB / 20 GB:
  * that is an edit to the Premium limits in `plan-facts.json` (and the same edit in the server
  * table), nothing else.
  * Premium/Pro prices shown on cards still come from the billing status when it is available.
@@ -55,6 +55,7 @@ export interface PlanLimits {
   readonly relayMonthlyRequests: number;
   /** Shared remote viewing seconds per account per UTC month; null for paid plans. */
   readonly remoteMonthlySeconds: number | null;
+  /** Retired hosted voice allowance. Recorded for the drift check against the server table; never quoted. */
   readonly voiceDailySeconds: number | null;
   readonly voiceMaxAudioSeconds: number;
   readonly teamFeatures: boolean;
@@ -157,16 +158,9 @@ export function planFeatures(
       ? feature("limit.video", { gb: estimatedTurnMonthlyBytes / 1_000_000_000 })
       : feature("limit.videoNone", undefined, false),
     feature("limit.pairings", { devices: limits.pairedDevices }),
-    voiceFeature(limits.voiceDailySeconds),
     ...(cloud ? [feature("limit.cloud", { hours: cloud.hours, gib: cloud.gib })] : []),
     feature("limit.connections", undefined, limits.connections),
   ];
-}
-
-function voiceFeature(seconds: number | null): PlanFeature {
-  if (seconds === null) return feature("limit.voiceUnlimited");
-  if (seconds === 0) return feature("limit.voiceNone", undefined, false);
-  return feature("limit.voice", { minutes: Math.round(seconds / 60) });
 }
 
 /**
@@ -192,13 +186,6 @@ export function planHighlights(
   if (lower?.activeClients !== limits.activeClients)
     lines.push(feature("short.devices", { devices: limits.activeClients }));
   if (limits.connections && !lower?.connections) lines.push(feature("short.connections"));
-  if (limits.voiceDailySeconds !== 0 && lower?.voiceDailySeconds !== limits.voiceDailySeconds) {
-    lines.push(
-      limits.voiceDailySeconds === null
-        ? feature("short.voiceUnlimited")
-        : feature("short.voice", { minutes: Math.round(limits.voiceDailySeconds / 60) }),
-    );
-  }
   return lines;
 }
 
