@@ -885,6 +885,9 @@ export const MutableDaemonConfigSchema = z
     // COMPAT(autoRestart): optional; presence advertises the host setting. Absent hosts have no
     // Auto Restart.
     autoRestart: z.boolean().optional(),
+    // COMPAT(notifyActiveClientFirst): added in 0.2.7. Presence advertises the host setting;
+    // absent hosts always notify every push device together.
+    notifyActiveClientFirst: z.boolean().optional(),
     // COMPAT(whenUsageRunsOut): optional; presence advertises "When a limit is hit". Absent hosts only
     // continue chats with a switching list, after it is spent.
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
@@ -962,6 +965,7 @@ export const MutableDaemonConfigPatchSchema = z
     // COMPAT(idleChatUnload): optional; 0 is Off. Absent hosts never unload visible idle chats.
     idleChatUnloadAfterMinutes: z.number().int().min(0).max(1440).optional(),
     autoRestart: z.boolean().optional(),
+    notifyActiveClientFirst: z.boolean().optional(),
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
     idleRuntimeCleanup: z.boolean().optional(),
     resumeOnStartup: z.boolean().optional(),
@@ -6971,6 +6975,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(pushTokenRevocation): added in v0.3.2, remove gate after 2027-02-10.
         pushTokenRevocation: z.boolean().optional(),
         notificationPreferences: z.boolean().optional(),
+        // COMPAT(notifyActiveClientFirst): added in 0.2.7, remove once the host floor includes it.
+        // Host controls push delivery timing for the device in use first.
+        notifyActiveClientFirst: z.boolean().optional(),
         ntfyNotifications: z.boolean().optional(),
         // COMPAT(amble-routing): added in v0.1.10, remove gate after 2027-05-01.
         ambleRouting: z.boolean().optional(),

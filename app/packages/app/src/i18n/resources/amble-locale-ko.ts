@@ -3728,6 +3728,11 @@ export const koLocalePorted = {
       sound: {
         title: "소리 및 테스트",
       },
+      activeDeviceFirst: {
+        title: "사용 중인 기기에 먼저 알림",
+        label: "사용 중인 기기에 먼저 알림",
+        hint: "최근 2분 동안 사용한 기기에 즉시 알립니다. 다른 기기는 90초 기다렸다가 읽지 않은 채팅에 대해서만 알립니다. 권한 요청과 질문은 모든 기기에 동시에 전달됩니다.",
+      },
       delivery: {
         title: "전달 상태",
         disconnected: "알림 변경을 적용하려면 이 컴퓨터를 다시 연결하세요.",

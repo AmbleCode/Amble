@@ -252,6 +252,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "workspace.linkActions.openInExternalApp",
   "attachmentReader",
   "composer.errors.remoteAccountNeedsManagement",
+  // Added with the active-device-first push timing setting, present in all ten locales.
+  "settings.notifications.activeDeviceFirst",
   "subagents.parent.parentOnComputer",
 ];
 

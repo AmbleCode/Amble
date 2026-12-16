@@ -537,6 +537,62 @@ describe("VoiceAssistantWebSocketServer notification payloads", () => {
     expect(pushNotifications.sent).toHaveLength(1);
   });
 
+  it("hands a present recipient to in-app attention and pushes every other device when active-device-first is on", async () => {
+    const sender = {
+      send: vi.fn(async () => undefined),
+    };
+    const { server } = createServer(undefined, sender as unknown as PushNotificationSender);
+    (
+      server as unknown as {
+        daemonConfigStore: { get: () => { notifyActiveClientFirst: boolean } };
+      }
+    ).daemonConfigStore.get = () => ({ notifyActiveClientFirst: true });
+    connectClient(server, {
+      deviceType: "web",
+      appVisible: true,
+      focusedAgentId: "other-agent",
+      lastActivityAt: new Date(),
+    });
+
+    await asInternals<WebSocketServerInternals>(server).broadcastAgentAttention({
+      agentId: "agent-1",
+      provider: "claude",
+      reason: "finished",
+      attentionTimestamp: new Date(),
+    });
+
+    expect(sender.send).toHaveBeenCalledOnce();
+    const call = sender.send.mock.calls[0] as unknown[];
+    expect(call[0]).toMatchObject({
+      title: "Agent finished",
+      data: { agentId: "agent-1" },
+    });
+    expect(call[1]).toEqual({ kind: "agent", reason: "finished" });
+    expect(call[3]).toEqual({ alreadyNotifiedDevices: ["owner\u0000client-test"] });
+  });
+
+  it("sends no push for a present recipient when active-device-first is off", async () => {
+    const sender = {
+      send: vi.fn(async () => undefined),
+    };
+    const { server } = createServer(undefined, sender as unknown as PushNotificationSender);
+    connectClient(server, {
+      deviceType: "web",
+      appVisible: true,
+      focusedAgentId: "other-agent",
+      lastActivityAt: new Date(),
+    });
+
+    await asInternals<WebSocketServerInternals>(server).broadcastAgentAttention({
+      agentId: "agent-1",
+      provider: "claude",
+      reason: "permission",
+      attentionTimestamp: new Date(),
+    });
+
+    expect(sender.send).not.toHaveBeenCalled();
+  });
+
   it("bounds notifiedUnreadFinishAt and clears entries when an agent is evicted", async () => {
     const { server, pushNotifications } = createServer();
     const internals = asInternals<
