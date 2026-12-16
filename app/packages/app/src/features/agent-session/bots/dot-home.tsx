@@ -35,6 +35,7 @@ import { Switch } from "@/components/ui/switch";
 import { addDot, setDefaultSpace, setBotSpaceAccess } from "./actions";
 import { PendingSpaceGrantActions, useSpaceGrants, type SpaceGrantPorts } from "./owner-approvals";
 import { BotRunScheduleSetting, rememberBotRunSchedule } from "./run-schedule";
+import { BotHandoffRuleSetting } from "./handoff-rules/setting";
 import { resolveDotComputerServerId } from "./computer/resolve-computer";
 import { DotMascot } from "./mascot";
 import { CreateBotSheet, type CreateBotValues } from "./create-bot";
@@ -856,7 +857,7 @@ export function DotSettings({
   ) : null;
   // A grouped page boxes its rows like the overview and the capability switches.
   const RowGroup = grouped ? SettingsCard : PaneRows;
-  const permissionsSection = (
+  const rulesSection = (
     <SettingsSection
       title={t(grouped ? "Capabilities" : "Permissions")}
       testID="bot-settings-permissions"
@@ -878,6 +879,12 @@ export function DotSettings({
         ) : null}
       </RowGroup>
     </SettingsSection>
+  );
+  const permissionsSection = (
+    <>
+      {rulesSection}
+      <BotHandoffRuleSetting botId={dot.id} serverId={botServerId ?? ""} bots={data.dots} />
+    </>
   );
   const routineSection = (
     <SettingsSection title={t("When it runs without you")} testID="bot-settings-routines">

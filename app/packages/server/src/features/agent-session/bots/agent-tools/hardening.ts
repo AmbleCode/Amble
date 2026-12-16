@@ -14,6 +14,7 @@ import {
   type BotHandoffPolicy,
   type NeedsInputRequest,
 } from "../bot-escalation/index.js";
+import type { BotHandoffGate } from "../handoff-rules/index.js";
 import {
   createCloudBackend,
   createHostBackend,
@@ -83,6 +84,11 @@ export interface ChordsBotHardeningDeps {
    * Absent: no Coordinator narrowing. A read failure refuses every target for a Coordinator.
    */
   coordinatorHandoffScope?(callerDotId: string): Promise<ReadonlySet<string> | null>;
+  /**
+   * The Owner's "Can hand work to" rule for this caller; null when nothing narrows it. Absent: no
+   * rules. A failure refuses every target.
+   */
+  handoffGate?(callerAgentId: string): Promise<BotHandoffGate | null>;
   /**
    * The Coordinator id of an agent the host knows as a project Coordinator, or null. A Coordinator
    * started from the Bots screen has no Bots descriptor label, so the host reads its Bots document.
@@ -289,8 +295,13 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
     teammates: ReadonlySet<string> | null,
   ): Promise<Set<string>> {
     const allowed = new Set<string>();
+    // The Owner's rule only narrows what follows.
+    const gate = deps.handoffGate
+      ? await deps.handoffGate(callerAgentId).catch(() => async () => false)
+      : null;
     for (const bot of bots) {
       if (bot.archived || bot.agentId === callerAgentId) continue;
+      if (gate && !(await gate(bot.agentId).catch(() => false))) continue;
       const targetDotId = await handoffTargetDotId(bot);
       if (!targetDotId || (teammates && !teammates.has(targetDotId))) continue;
       if (await deps.authorize(callerAgentId, bot.agentId)) allowed.add(bot.agentId);
