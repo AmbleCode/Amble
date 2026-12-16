@@ -5,6 +5,10 @@ export const desktopBackgroundResources = {
       label: "Keep running when the window is closed",
       hint: "Amble stays in the tray or menu bar so notifications still arrive. Quit from its icon.",
     },
+    keepAwakeWhileAgents: {
+      label: "Keep awake while agents work",
+      hint: "Stops idle sleep while agents are starting or running. The display can still sleep.",
+    },
     shortcut: {
       label: "Quick Ask shortcut",
       hint: "Ask from any app. The question opens as a new chat.",
@@ -26,6 +30,10 @@ export const desktopBackgroundResources = {
     keepRunning: {
       label: "الاستمرار في العمل بعد إغلاق النافذة",
       hint: "يبقى Amble في علبة النظام أو شريط القوائم حتى تصل الإشعارات. للإنهاء استخدم أيقونته.",
+    },
+    keepAwakeWhileAgents: {
+      label: "إبقاء الكمبيوتر مستيقظًا أثناء عمل الوكلاء",
+      hint: "يمنع السكون أثناء بدء الوكلاء أو عملهم. يمكن للشاشة أن تنام.",
     },
     shortcut: {
       label: "اختصار السؤال السريع",
@@ -49,6 +57,10 @@ export const desktopBackgroundResources = {
       label: "Seguir en ejecución al cerrar la ventana",
       hint: "Amble permanece en la bandeja o en la barra de menús para que sigan llegando las notificaciones. Sal desde su icono.",
     },
+    keepAwakeWhileAgents: {
+      label: "Mantener despierto mientras trabajan los agentes",
+      hint: "Evita el reposo mientras los agentes se inician o trabajan. La pantalla puede apagarse.",
+    },
     shortcut: {
       label: "Atajo de pregunta rápida",
       hint: "Pregunta desde cualquier app. La pregunta se abre en un chat nuevo.",
@@ -70,6 +82,10 @@ export const desktopBackgroundResources = {
     keepRunning: {
       label: "Continuer à fonctionner quand la fenêtre est fermée",
       hint: "Amble reste dans la zone de notification ou la barre des menus pour que les notifications arrivent. Quittez depuis son icône.",
+    },
+    keepAwakeWhileAgents: {
+      label: "Garder éveillé pendant le travail des agents",
+      hint: "Empêche la veille pendant le démarrage ou le travail des agents. L’écran peut toujours s’éteindre.",
     },
     shortcut: {
       label: "Raccourci de question rapide",
@@ -93,6 +109,10 @@ export const desktopBackgroundResources = {
       label: "ウィンドウを閉じても実行を続ける",
       hint: "Amble はトレイまたはメニューバーに残り、通知が届き続けます。終了はアイコンから行います。",
     },
+    keepAwakeWhileAgents: {
+      label: "エージェントの作業中はスリープしない",
+      hint: "エージェントの起動中や実行中にアイドルスリープを防ぎます。画面はオフにできます。",
+    },
     shortcut: {
       label: "クイック質問のショートカット",
       hint: "どのアプリからでも質問できます。質問は新しいチャットで開きます。",
@@ -114,6 +134,10 @@ export const desktopBackgroundResources = {
     keepRunning: {
       label: "창을 닫아도 계속 실행",
       hint: "알림이 계속 오도록 Amble이 트레이나 메뉴 막대에 남습니다. 종료는 아이콘에서 하세요.",
+    },
+    keepAwakeWhileAgents: {
+      label: "에이전트가 작업하는 동안 절전 방지",
+      hint: "에이전트가 시작되거나 실행되는 동안 유휴 절전을 막습니다. 화면은 꺼질 수 있습니다.",
     },
     shortcut: {
       label: "빠른 질문 단축키",
@@ -137,6 +161,10 @@ export const desktopBackgroundResources = {
       label: "Continuar em execução com a janela fechada",
       hint: "O Amble fica na bandeja ou na barra de menus para as notificações continuarem chegando. Saia pelo ícone.",
     },
+    keepAwakeWhileAgents: {
+      label: "Manter ligado enquanto os agentes trabalham",
+      hint: "Impede a suspensão ociosa enquanto os agentes iniciam ou trabalham. A tela ainda pode dormir.",
+    },
     shortcut: {
       label: "Atalho de pergunta rápida",
       hint: "Pergunte de qualquer app. A pergunta abre em uma nova conversa.",
@@ -158,6 +186,10 @@ export const desktopBackgroundResources = {
     keepRunning: {
       label: "Продолжать работу после закрытия окна",
       hint: "Amble остаётся в трее или строке меню, и уведомления продолжают приходить. Выйти можно через значок.",
+    },
+    keepAwakeWhileAgents: {
+      label: "Не давать компьютеру уснуть, пока работают агенты",
+      hint: "Не допускает спящий режим, пока агенты запускаются или работают. Экран может отключаться.",
     },
     shortcut: {
       label: "Сочетание для быстрого вопроса",
@@ -181,6 +213,10 @@ export const desktopBackgroundResources = {
       label: "关闭窗口后继续运行",
       hint: "Amble 会留在托盘或菜单栏中，通知照常送达。可从其图标退出。",
     },
+    keepAwakeWhileAgents: {
+      label: "智能体工作时保持唤醒",
+      hint: "在智能体启动或运行期间防止空闲休眠。屏幕仍可关闭。",
+    },
     shortcut: {
       label: "快速提问快捷键",
       hint: "在任何应用中提问，问题会在新对话中打开。",
@@ -202,6 +238,10 @@ export const desktopBackgroundResources = {
     keepRunning: {
       label: "Працювати далі після закриття вікна",
       hint: "Amble залишається в треї або рядку меню, і сповіщення надходять далі. Вийти можна через значок.",
+    },
+    keepAwakeWhileAgents: {
+      label: "Не давати комп’ютеру заснути, поки працюють агенти",
+      hint: "Запобігає сплячому режиму, поки агенти запускаються або працюють. Екран може вимикатися.",
     },
     shortcut: {
       label: "Сполучення для швидкого запитання",

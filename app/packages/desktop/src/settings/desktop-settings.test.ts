@@ -105,9 +105,22 @@ describe("desktop-settings", () => {
     await store.patch({ background: { quickAskShortcut: null, keepRunningWhenClosed: false } });
     await store.patch({ background: { quickAskShortcut: "Shift+A" } });
 
-    const expected = { keepRunningWhenClosed: false, quickAskShortcut: null };
+    const expected = { keepRunningWhenClosed: false, quickAskShortcut: null, keepAwakeWhileAgents: false };
     expect((await createDesktopSettingsStore({ userDataPath }).get()).background).toEqual(expected);
     expect(seen).toEqual([expected, expected]);
+  });
+
+  it("defaults keep awake while agents work off and persists an explicit choice", async () => {
+    const userDataPath = await createTempUserDataDir();
+    directories.add(userDataPath);
+    const store = createDesktopSettingsStore({ userDataPath });
+    expect((await store.get()).background.keepAwakeWhileAgents).toBe(false);
+
+    await store.patch({ background: { keepAwakeWhileAgents: true } });
+    expect((await createDesktopSettingsStore({ userDataPath }).get()).background).toEqual({
+      ...DEFAULT_DESKTOP_SETTINGS.background,
+      keepAwakeWhileAgents: true,
+    });
   });
 
   it("persists an explicit update download mode across restarts", async () => {

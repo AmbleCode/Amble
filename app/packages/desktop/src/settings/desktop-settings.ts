@@ -42,6 +42,8 @@ export interface DesktopSettings {
     keepRunningWhenClosed: boolean;
     /** The global Quick Ask keys; null turns the shortcut off. */
     quickAskShortcut: string | null;
+    /** Off by default: hold idle sleep while agents start or run. The display may still sleep. */
+    keepAwakeWhileAgents: boolean;
   };
   screenAsk: ScreenAskSettings;
   interfaceZoom: number;
@@ -85,6 +87,7 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   background: {
     keepRunningWhenClosed: true,
     quickAskShortcut: defaultQuickAskShortcut(),
+    keepAwakeWhileAgents: false,
   },
   screenAsk: DEFAULT_SCREEN_ASK_SETTINGS,
   interfaceZoom: DEFAULT_INTERFACE_ZOOM,
@@ -137,6 +140,9 @@ const BackgroundSchema = z
     quickAskShortcut: z
       .union([z.null(), z.string().refine(isQuickAskShortcut)])
       .catch(DEFAULT_DESKTOP_SETTINGS.background.quickAskShortcut),
+    keepAwakeWhileAgents: z
+      .boolean()
+      .catch(DEFAULT_DESKTOP_SETTINGS.background.keepAwakeWhileAgents),
   })
   .catch(() => ({ ...DEFAULT_DESKTOP_SETTINGS.background }));
 
@@ -233,6 +239,7 @@ function toDesktopSettings(stored: StoredDesktopSettings): DesktopSettings {
     background: {
       keepRunningWhenClosed: stored.background.keepRunningWhenClosed,
       quickAskShortcut: stored.background.quickAskShortcut,
+      keepAwakeWhileAgents: stored.background.keepAwakeWhileAgents,
     },
     screenAsk: {
       enabled: stored.screenAsk.enabled,
@@ -252,6 +259,8 @@ function coerceBackgroundPatch(input: unknown): DesktopSettingsPatch["background
   if (keepRunningWhenClosed !== null) patch.keepRunningWhenClosed = keepRunningWhenClosed;
   const shortcut = input.quickAskShortcut;
   if (shortcut === null || isQuickAskShortcut(shortcut)) patch.quickAskShortcut = shortcut;
+  const keepAwakeWhileAgents = coerceBoolean(input.keepAwakeWhileAgents);
+  if (keepAwakeWhileAgents !== null) patch.keepAwakeWhileAgents = keepAwakeWhileAgents;
   return Object.keys(patch).length > 0 ? patch : null;
 }
 

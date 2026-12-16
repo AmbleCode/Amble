@@ -256,6 +256,7 @@ import {
 import { InternalNavigationInbox, parseInternalLinkFromArgv } from "./agent-navigation.js";
 import { applyProductEnvAliases } from "@getpaseo/server/product-env";
 import { resolvePaseoHome } from "@getpaseo/server/daemon-control";
+import { readLocalDaemonStatus } from "./daemon/local-status.js";
 import {
   appVersionArgument,
   configureDesktopStorage,
@@ -1938,6 +1939,11 @@ async function bootstrap(): Promise<void> {
     },
   );
 
+  // Turning the agent keep-awake switch on or off applies without waiting for the next poll.
+  getDesktopSettingsStore().subscribe(() => {
+    void scheduleKeepAwake.refresh();
+  });
+
   // Protocol + IPC handlers and the first window now exist: release any
   // second-instance launches that arrived during cold start.
   bootstrapIsComplete = true;
@@ -1989,14 +1995,24 @@ function showDaemonShutdownDialog(): void {
 let closeVscodium: () => Promise<void> = async () => {};
 let closeFileDownloads: () => Promise<void> = async () => {};
 let closeFileMedia: () => void = () => {};
-// Holds the app awake while an enabled schedule is recurring or due within 24 hours.
+// Holds the app awake while an enabled schedule is due, or while agents run with the switch on.
+// Adapted from get-bb/bb plugins/keep-awake (MIT); the display may still sleep.
 const scheduleKeepAwake = createScheduleKeepAwake({
   blocker: powerSaveBlocker,
   listSchedules: async () => readLocalScheduleSummaries((await resolveDesktopDaemonStatus()).home),
+  isAgentsKeepAwakeEnabled: async () =>
+    (await getDesktopSettingsStore().get()).background.keepAwakeWhileAgents === true,
+  countRunningAgents: async () => {
+    const daemon = await resolveDesktopDaemonStatus();
+    if (daemon.status !== "running") return 0;
+    const local = await readLocalDaemonStatus(daemon.home);
+    return typeof local.runningAgentCount === "number" ? local.runningAgentCount : 0;
+  },
   now: () => new Date(),
   setInterval: (task, ms) => setInterval(task, ms),
   clearInterval: (handle) => clearInterval(handle as ReturnType<typeof setInterval>),
   onError: (error) => log.warn("[schedule-keep-awake] check failed", { error }),
+  pollMs: 30_000,
 });
 let closeManagerPeerEnrollment: ManagerPeerEnrollmentHandle = Object.assign(async () => {}, {
   drainForQuit: async () => "settled" as const,

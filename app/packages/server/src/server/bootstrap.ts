@@ -85,6 +85,7 @@ import { extendBotsSessionServices } from "../features/agent-session/bots/sessio
 import { createHarnessExperimentService } from "../features/providers/harness-experiments/index.js";
 import { createIntegrationContextService } from "../features/connections/integration-context/index.js";
 import { createServiceConnectionToolPort } from "../features/connections/service-connections/index.js";
+import { countRunningAgents } from "../features/events-and-schedules/keep-awake-agents/index.js";
 import { createFileObserver } from "./file-observer/index.js";
 import { createSemanticSearchService } from "../features/retrieval/semantic-search/index.js";
 import { createLocalPublishManager } from "../features/store-publishing/local-publish/index.js";
@@ -1922,12 +1923,16 @@ async function assemblePaseoDaemon({
   app.get("/api/status", (_req, res) => {
     const machineKind = getCachedHostMachineKind();
     const passwordStatus = passwordStore.getStatus();
+    const runningAgentCount = countRunningAgents(
+      agentManager.listAgents({ includeInternal: true }),
+    );
     res.json({
       status: "server_info",
       serverId,
       hostname: getHostName(),
       version: daemonVersion,
       ...(machineKind ? { machineKind } : {}),
+      runningAgentCount,
       listen: formatListenTarget(boundListenTarget ?? listenTarget),
       passwordConfigured: passwordStatus.configured,
       passwordManagedByEnv: passwordStatus.managedByEnv,
