@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
+import { pendingDraftHash } from "@/features/navigation/pending-input/drafts/persistence";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { dotsRepository } from "../device-store";
@@ -15,7 +17,8 @@ import {
   RecordCard,
   TableCard,
 } from "./cards";
-import { repliedAfter } from "./model";
+import { createFormDraftJournal, type FormDraftRemote } from "./drafts";
+import { answerAfter, repliedAfter } from "./model";
 import { PageCard } from "./page";
 import { PlacesCard } from "./places/card";
 import { ChoicesCard, FormCard, type AnswerPort } from "./questions";
@@ -33,8 +36,42 @@ export interface GenerativeRowProps {
 
 type QuestionResult = Extract<GenerativeResult, { component: "show_choices" | "show_form" }>;
 
+const formDrafts = createFormDraftJournal(AsyncStorage);
+
 function Question({ result, serverId, agentId, active, readOnly, detail }: GenerativeRowProps) {
   const client = useHostRuntimeClient(serverId ?? "");
+  const question = result as QuestionResult;
+  const answer = useSessionStore((state) => {
+    const session = serverId ? state.sessions[serverId] : undefined;
+    if (!session) return null;
+    return answerAfter(
+      [
+        ...(session.agentStreamTail.get(agentId) ?? []),
+        ...(session.agentStreamHead.get(agentId) ?? []),
+      ],
+      detail,
+      question,
+    );
+  });
+  const hosted = useSessionStore((state) =>
+    Boolean(serverId && state.sessions[serverId]?.serverInfo?.features?.agentFormDrafts),
+  );
+  const formKey =
+    question.component === "show_form" ? pendingDraftHash(JSON.stringify(question.value)) : null;
+  const drafts = useMemo(() => {
+    if (!formKey || !serverId || readOnly) return undefined;
+    const remote: FormDraftRemote | null =
+      client && hosted
+        ? {
+            get: async () => {
+              const { values, ageMs } = await client.getAgentFormDraft(agentId, formKey);
+              return values && ageMs !== null ? { values, at: Date.now() - ageMs } : null;
+            },
+            set: async (values) => void (await client.setAgentFormDraft(agentId, formKey, values)),
+          }
+        : null;
+    return formDrafts(JSON.stringify([serverId, agentId, formKey]), remote);
+  }, [client, hosted, serverId, agentId, formKey, readOnly]);
   const replied = useSessionStore((state) => {
     const session = serverId ? state.sessions[serverId] : undefined;
     if (!session) return false;
@@ -58,10 +95,15 @@ function Question({ result, serverId, agentId, active, readOnly, detail }: Gener
     [client, agentId],
   );
   const port = useMemo<AnswerPort>(
-    () => ({ interactive: !readOnly && active && Boolean(client), replied, send }),
-    [readOnly, active, client, replied, send],
+    () => ({
+      interactive: !readOnly && active && Boolean(client),
+      replied,
+      answer,
+      drafts,
+      send,
+    }),
+    [readOnly, active, client, replied, answer, drafts, send],
   );
-  const question = result as QuestionResult;
   return question.component === "show_choices" ? (
     <ChoicesCard value={question.value} port={port} />
   ) : (
