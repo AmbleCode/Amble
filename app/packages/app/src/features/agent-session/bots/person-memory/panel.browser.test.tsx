@@ -8,7 +8,10 @@ import { BotsMemoriesPage } from "../utility-pages/memories-page";
 import { emptyDotsData, readDotsData } from "../model";
 import { BotsPersonFacts, type BotsPersonFactsPort } from "./panel";
 
-vi.mock("@/runtime/host-runtime", () => ({ useHosts: () => [] }));
+vi.mock("@/runtime/host-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/runtime/host-runtime")>()),
+  useHosts: () => [],
+}));
 vi.mock("@/features/knowledge-and-memory/agent-memory", () => ({
   AgentMemoryControls: () => null,
 }));
