@@ -208,6 +208,7 @@ test("turning smart review on records the acknowledgement and shows the on state
   const view = await mount(port, 1440);
   try {
     await vi.waitFor(() => expect(present("auto-review")).toBe(true));
+    await page.getByTestId("auto-review-model").click();
     await page.getByText("Claude · Sonnet 4").click();
     await expect.element(page.getByTestId("auto-review-on-button")).toBeEnabled();
     await page.getByTestId("auto-review-on-button").click();
