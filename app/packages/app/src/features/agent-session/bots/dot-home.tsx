@@ -57,6 +57,7 @@ import { useBotsRosterPreferences } from "./settings/roster-preferences";
 import { BotStatusSection } from "./settings/status-section";
 import { PaneRows, PaneSurfaceProvider } from "./settings/pane-rows";
 import { modelSummaryOf, voiceSummary } from "./settings/summaries";
+import { keepsBotModelSetting } from "./model-selection";
 import {
   canUseBotsSpace,
   botsWorkspaceTarget,
@@ -100,6 +101,7 @@ const cardContent = StyleSheet.create((theme) => ({
 }));
 
 const SHEET_SNAP_POINTS = ["100%"];
+const COMPUTER_ONLY_HINTS = { "Runs on": "Computer" } as const;
 
 export type SpecialistSettingsGroup =
   | "models"
@@ -562,6 +564,8 @@ export function DotSettings({
     modelSummary = [displays.profile.label, modelHostName || t("Saved computer unavailable")].join(
       " · ",
     );
+  let runsOnSummary: string | undefined = modelSummary;
+  if (!modelSetting) runsOnSummary = computerServerId ? displays.computer.label : undefined;
   let spacesDescription = t("No Space");
   if (spaceGrants.pending.size) spacesDescription = t("botsActions.spaceWaiting");
   if (accessNotice) spacesDescription = t("Needs attention");
@@ -604,20 +608,25 @@ export function DotSettings({
       </View>
     </>
   );
-  const modelsRow = grouped ? (
-    <SettingsSection title={t("Models & profiles")} testID="bot-settings-models">
-      {modelsFields}
-    </SettingsSection>
-  ) : (
-    <SettingsDisclosureRow
-      title={t("Models & profiles")}
-      description={modelSummary}
-      initiallyOpen={revealGroup === "models"}
-      testID="bot-settings-models"
-    >
-      <SettingsGroupActivity>{modelsFields}</SettingsGroupActivity>
-    </SettingsDisclosureRow>
-  );
+  const modelSetting = keepsBotModelSetting(data, dot);
+  let modelsRow: ReactNode = null;
+  if (modelSetting && grouped)
+    modelsRow = (
+      <SettingsSection title={t("Models & profiles")} testID="bot-settings-models">
+        {modelsFields}
+      </SettingsSection>
+    );
+  else if (modelSetting)
+    modelsRow = (
+      <SettingsDisclosureRow
+        title={t("Models & profiles")}
+        description={modelSummary}
+        initiallyOpen={revealGroup === "models"}
+        testID="bot-settings-models"
+      >
+        <SettingsGroupActivity>{modelsFields}</SettingsGroupActivity>
+      </SettingsDisclosureRow>
+    );
   const computerSettings =
     tools?.renderComputer?.({ close, section: grouped ? "runtime" : undefined }) ?? null;
   const computerHint = computerServerId
@@ -968,8 +977,9 @@ export function DotSettings({
             contentRef={contentRef}
             summaries={{
               "Sharing and work": spacesDescription,
-              "Runs on": modelSummary,
+              "Runs on": runsOnSummary,
             }}
+            hints={modelSetting ? undefined : COMPUTER_ONLY_HINTS}
             pages={{
               Profile: (
                 <>

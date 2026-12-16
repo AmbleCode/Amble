@@ -21,6 +21,7 @@ import {
   type Page,
 } from "../model";
 import { waitForBotsModelCatalog } from "../model-readiness";
+import { keepsBotModelSetting } from "../model-selection";
 import { frameDraftSteps } from "./chat";
 
 /** As many chats as one device keeps links for. */
@@ -89,7 +90,10 @@ export async function preparePageChat(
       createId: generateDraftId,
       saveBot: () => repository.flush(),
       ...frameDraftSteps(dot),
-      prepareModel,
+      prepareModel: async (draftId, binding) => {
+        if (keepsBotModelSetting(repository.getSnapshot().data, dot))
+          await prepareModel(draftId, binding);
+      },
       recordDraft: async (draftId) => {
         const chat: DotChat = {
           draftId,
