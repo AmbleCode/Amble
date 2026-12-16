@@ -167,3 +167,15 @@ notification banners remain unverified by these source checks.
 The owner removed ntfy delivery. Existing notification settings and delivery
 retain their owners. Compatibility and validation are recorded in the
 [removal record](../../../../../../docs/implementation/ntfy-removal-20261017.md).
+
+## Notification sound (0.2.7)
+
+The desktop app and the browser offer **Notification sound**: the system's own, which is
+the default and changes nothing, or one of six tones. `sound/` owns it. The pick is per
+device (`amble-notification-sound-v1`). With a tone picked, `sendOsNotification` sends the
+notification silent and plays the tone itself. The desktop app's **Play sound** switch
+mutes the tone too, and a browser keeps its own sound until the page has been used once.
+
+The tones are synthesized in `sound/tones.ts`; no audio files ship. Phone pushes still use
+the system sound: a push can only name a sound bundled in the installed app, which waits
+for the encrypted-push work on the same payload.
