@@ -31,7 +31,7 @@ export const planCardResources = {
     sharedMessaging: "End-to-end encrypted relay messaging",
     sharedTeam: "Team features under User access",
     finePrint:
-      "Viewing on your local network has no time limit. Away from it, remote app previews and desktop need Amble Premium or above; sign in on the computer to use them. Allowances are shared across your account. Time for speaking your messages resets at 00:00 UTC, and each recording uses at least ten seconds. Relay data and backup video reset on the first of each month at 00:00 UTC. Heavy relay traffic may reach a separate request limit before the GB figure; Settings shows your usage. Direct video does not use the backup video allowance. Backup video use is estimated; active connections and delayed reports can exceed the allowance.",
+      "Viewing on your local network has no time limit. Away from it, signed-in Free accounts include encrypted relay messaging and a limited monthly app preview allowance; remote desktop and higher allowances need Amble Premium or above, signed in on the computer. Allowances are shared across your account. Time for speaking your messages resets at 00:00 UTC, and each recording uses at least ten seconds. Relay data and backup video reset on the first of each month at 00:00 UTC. Heavy relay traffic may reach a separate request limit before the GB figure; Settings shows your usage. Direct video does not use the backup video allowance. Backup video use is estimated; active connections and delayed reports can exceed the allowance.",
     headline: { premium: "Work from anywhere", ai: "Adds a cloud computer" },
     short: {
       viewing: "Your apps and desktop away from home, up to {{hours}} hours a month",

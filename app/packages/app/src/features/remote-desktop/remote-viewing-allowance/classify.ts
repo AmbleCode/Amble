@@ -2,9 +2,8 @@ import type { AccountUsage } from "@getpaseo/protocol/account-usage";
 import type { DisplayTier } from "@/features/account-billing/subscriptions";
 
 /**
- * Free is local and LAN only (Design.md, 2026-11-15): an updated host refuses every relayed
- * app preview and remote desktop session when its plan is Free, so the reason is the plan,
- * not a time pool. Local/IPC and direct LAN viewing are never refused.
+ * Free hosts may relay app previews within a metered monthly allowance, while relayed remote
+ * desktop stays paid-only (`localOnly`). Local/IPC and direct LAN viewing are never refused.
  *
  * COMPAT(freeMonthlyViewing): hosts released before 2026-11-15 still meter Free viewing
  * against 30 minutes per UTC month and refuse with ambiguous codes. For those hosts (and
@@ -49,17 +48,15 @@ export interface RemoteViewingDenialInput {
 export type DenialCandidate = "reported" | "probable" | "check" | "none";
 
 /**
- * A Free host refuses relayed viewing: previews with `PREVIEW_PAID_REQUIRED` and the desktop
- * with `STREAM_ACCESS_DENIED`, both only on the relay. Hosts that do not report a tier keep
+ * A Free host refuses relayed remote desktop (`STREAM_ACCESS_DENIED`), while relayed app previews
+ * are metered against the Free account's monthly allowance. Hosts that do not report a tier keep
  * their generic message, since the same codes also mean a lapsed lease or a role denial.
  */
 export function isFreeOffNetworkDenial(
   input: Pick<RemoteViewingDenialInput, "surface" | "code" | "hostTier" | "viaRelay">,
 ): boolean {
   if (input.hostTier !== "free" || !input.viaRelay) return false;
-  return input.surface === "preview"
-    ? input.code === "PREVIEW_PAID_REQUIRED"
-    : input.code === "STREAM_ACCESS_DENIED";
+  return input.surface === "desktop" && input.code === "STREAM_ACCESS_DENIED";
 }
 
 /** @deprecated use `isFreeOffNetworkDenial` with `surface: "desktop"`. */
@@ -87,18 +84,18 @@ export function classifyDenialCandidate(input: RemoteViewingDenialInput): Denial
 }
 
 /**
- * A paid host refuses relayed viewing for several reasons (a lapsed lease, a signed-out host, a
- * revoked device, and since 2026-11-18 the plan's monthly hours being used up), and it sends the
- * same codes for all of them. So this is only ever a candidate: the signed-in owner's own
- * `remoteViewingMonthly` meter has to show the hours are gone before the app says so.
+ * Monthly remote-viewing denials on tier-aware hosts (Free metered app preview, or paid plans'
+ * monthly preview/desktop hours). The host sends the same denial codes for several reasons (lapsed
+ * lease, signed-out host, revoked device, exhausted hours), so the signed-in owner's own
+ * `remoteViewingMonthly` meter must show zero remaining before claiming the hours are used up.
  */
 export function isPaidHoursCandidate(
   input: Pick<RemoteViewingDenialInput, "surface" | "code" | "hostTier" | "viaRelay">,
 ): boolean {
-  if (input.hostTier === null || input.hostTier === "free" || !input.viaRelay) return false;
-  return input.surface === "preview"
-    ? input.code === "PREVIEW_PAID_REQUIRED" || input.code === "PREVIEW_DISCONNECTED"
-    : input.code === "STREAM_ACCESS_DENIED";
+  if (input.hostTier === null || !input.viaRelay) return false;
+  if (input.surface === "desktop")
+    return input.hostTier !== "free" && input.code === "STREAM_ACCESS_DENIED";
+  return input.code === "PREVIEW_PAID_REQUIRED" || input.code === "PREVIEW_DISCONNECTED";
 }
 
 /** Whether the phone is signed in with the account that owns the host's allowance. */
@@ -135,11 +132,13 @@ function exhaustedMeter(usage: AccountUsage): { exhausted: boolean; known: boole
 async function resolvePaidHoursDenial(
   base: Pick<RemoteViewingDenial, "relation" | "code">,
   facts: RemoteViewingDenialFacts,
+  hostTier: DisplayTier | null,
 ): Promise<RemoteViewingDenial | null> {
   if (facts.relation !== "same") return null;
   try {
     const usage = await facts.readUsage();
-    const meter = usage.tier === "free" ? undefined : usage.remoteViewingMonthly;
+    const tierMatches = hostTier === "free" ? usage.tier === "free" : usage.tier !== "free";
+    const meter = tierMatches ? usage.remoteViewingMonthly : undefined;
     if (meter?.state === "available" && meter.remaining !== null && meter.remaining <= 0)
       return { ...base, kind: "hoursUsed", resetAt: meter.resetAt };
   } catch {
@@ -157,7 +156,7 @@ export async function resolveRemoteViewingDenial(
   if (input.hostReason !== REMOTE_TIME_EXHAUSTED_REASON && isFreeOffNetworkDenial(input))
     return { ...base, kind: "localOnly", resetAt: null };
   if (isPaidHoursCandidate(input) && input.hostReason !== REMOTE_TIME_EXHAUSTED_REASON)
-    return resolvePaidHoursDenial(base, facts);
+    return resolvePaidHoursDenial(base, facts, input.hostTier);
   const candidate = classifyDenialCandidate(input);
   if (candidate === "none") return null;
   if (candidate === "reported") return { ...base, kind: "exhausted", resetAt: null };

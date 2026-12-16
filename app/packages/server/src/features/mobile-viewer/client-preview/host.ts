@@ -53,6 +53,7 @@ import {
 import {
   TierLimitError,
   featureUnavailableError,
+  isPaidTier,
 } from "../../account-billing/entitlements/tier-limits.js";
 import {
   PREVIEW_CREDIT_WINDOW,
@@ -522,9 +523,10 @@ export class PrivatePreviewHost {
       : undefined;
     this.entitlement = new PreviewEntitlement(
       () => {
-        // Paid lease expiry falls back to Free, which is local and LAN only: relayed
-        // sessions end here while local/direct ones continue. Device/project revocation and shutdown retain their independent owners.
-        if (this.entitlement.limits().relayLivePreview) return;
+        // Paid lease expiry falls back to Free. Relayed sessions opened under the paid plan end
+        // here while local/direct ones continue; the viewer may reconnect and is then metered as
+        // a Free preview. Device/project revocation and shutdown retain their independent owners.
+        if (isPaidTier(this.entitlement.tier())) return;
         this.sessions.revokeWhere((id) => !bypassesRelayCapability(id));
         for (const [socket, id] of this.principals)
           if (!bypassesRelayCapability(id)) socket.close(4003, "PREVIEW_PAID_REQUIRED");
@@ -1009,12 +1011,13 @@ export class PrivatePreviewHost {
       transport === "rtc"
         ? (binding?.attestedRoute ?? "unknown")
         : privatePreviewViewingRoute(transport);
-    // Free is local and LAN only. A relayed channel, or an RTC channel whose physical
-    // route is not local IPC, loopback or LAN, needs a paid plan. The wire refusal is
-    // unchanged (PREVIEW_PAID_REQUIRED) so older clients keep their parsing.
+    // Free is local/LAN for RTC (hosted TURN stays paid), while app preview over the relay
+    // follows `relayLivePreview` (metered separately by the account service).
     if (
-      (transport === "relay" || (transport === "rtc" && !isUnmeteredViewingRoute(attestedRoute))) &&
-      !this.entitlement.limits().relayLivePreview
+      (transport === "relay" && !this.entitlement.limits().relayLivePreview) ||
+      (transport === "rtc" &&
+        !isUnmeteredViewingRoute(attestedRoute) &&
+        !isPaidTier(this.entitlement.tier()))
     )
       throw featureUnavailableError(this.entitlement.tier(), "relayLivePreview");
     // A local RTC lease cannot be borrowed by the same owner on a remote channel.
@@ -1637,21 +1640,40 @@ export class PrivatePreviewHost {
     }
   }
 
+  /**
+   * A host without a paid plan may relay app previews, and only those, against the small monthly
+   * allowance the account service keeps for it. Naming the surface is what lets the service tell
+   * that apart from remote desktop, which stays paid. Paid hosts name nothing, so their request is
+   * the one older backends already answer.
+   */
+  private freeMeteredSurface(): "preview" | undefined {
+    return isPaidTier(this.entitlement.tier()) ? undefined : "preview";
+  }
+
   private async reserveNativeTime(
     socket: PreviewSocket,
     controller: AbortController,
     attestedRoute: AttestedViewingRoute,
     close: () => void,
   ): Promise<RemoteTimeReservation | undefined> {
-    if (!isTimeMeteredViewingRoute(attestedRoute) || !this.dependencies.remoteAccessTime) return;
-    const time = await this.dependencies.remoteAccessTime.open(controller.signal, () => {
-      try {
-        socket.close(4003, "PREVIEW_PAID_REQUIRED");
-      } finally {
-        controller.abort();
-        close();
-      }
-    });
+    if (!isTimeMeteredViewingRoute(attestedRoute)) return;
+    if (!this.dependencies.remoteAccessTime) {
+      if (this.freeMeteredSurface()) throw new Error("PREVIEW_PAID_REQUIRED");
+      return;
+    }
+    const time = await this.dependencies.remoteAccessTime.open(
+      controller.signal,
+      () => {
+        try {
+          socket.close(4003, "PREVIEW_PAID_REQUIRED");
+        } finally {
+          controller.abort();
+          close();
+        }
+      },
+      undefined,
+      this.freeMeteredSurface(),
+    );
     socket.on("close", () => {
       time.release();
       controller.abort();
@@ -1976,14 +1998,18 @@ export class PrivatePreviewHost {
     device: { id: string; target: PreviewTarget; attestedRoute?: AttestedViewingRoute },
     token: string,
   ): Promise<void> {
-    if (!isTimeMeteredViewingRoute(device.attestedRoute) || !this.dependencies.remoteAccessTime)
+    if (!isTimeMeteredViewingRoute(device.attestedRoute)) return;
+    if (!this.dependencies.remoteAccessTime) {
+      if (this.freeMeteredSurface()) throw new Error("PREVIEW_PAID_REQUIRED");
       return;
+    }
     const scope = { principalId: device.id, token, target: device.target };
     const live = this.sessions.resolve(scope);
     const time = await this.dependencies.remoteAccessTime.open(
       live.signal,
       () => this.sessions.revoke(token, true),
       () => this.sessions.viewingActive(token),
+      this.freeMeteredSurface(),
     );
     if (!time.allowed()) throw new Error("PREVIEW_PAID_REQUIRED");
     this.sessions.restrict(token, time.allowed);

@@ -123,6 +123,31 @@ test("free-tier limits keep local/LAN viewing and show hosted voice as not inclu
   expect(labels.join(" ")).not.toContain("host computers");
 });
 
+test("free-tier metered preview limits show 1 hour preview and 3 GB relay data without backup video or voice", () => {
+  const features = planFeatures({
+    activeClients: 10,
+    localClients: 10,
+    previewClients: 1,
+    pairedDevices: 20,
+    virtualDisplays: false,
+    relayMessaging: true,
+    relayLivePreview: true,
+    relayMonthlyBytes: 3_000_000_000,
+    relayMonthlyRequests: 6_000,
+    remoteMonthlySeconds: 3_600,
+    voiceDailySeconds: 0,
+    voiceMaxAudioSeconds: 120,
+    teamFeatures: true,
+    connections: false,
+  });
+  const labels = features.map(english);
+  expect(labels).toContain("Messages to your computer from anywhere, over the relay");
+  expect(labels).toContain("Remote app previews and desktop");
+  expect(labels).toContain("Up to 1 hours a month of remote viewing");
+  expect(labels).toContain("3 GB of app relay data a month per account");
+  expect(labels).toContain("Backup video is not included");
+});
+
 test("every feature row marks whether the tier includes it", () => {
   const premium = UPGRADE_PLANS.find((plan) => plan.tier === "premium")!;
   const ai = UPGRADE_PLANS.find((plan) => plan.tier === "ai")!;

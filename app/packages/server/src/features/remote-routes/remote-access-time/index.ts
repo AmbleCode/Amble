@@ -5,6 +5,7 @@ export {
   type RemoteTimeClient,
   type RemoteTimeReservation,
   type RemoteTimeDeployment,
+  type RemoteTimeSurface,
 } from "./service.js";
 
 export {

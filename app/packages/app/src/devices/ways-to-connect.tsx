@@ -61,7 +61,6 @@ export function WaysToConnect({ serverId, onOpenRelay, onAddDevice }: WaysToConn
             testID="pair-device-add"
           />
         ) : null}
-        {/* Amble: the relay is part of a paid plan, so the row states that. */}
         <RelaySetupRow serverId={serverId} onPress={openPairing} testID="devices-relay" />
         {methodRows}
       </SettingsCard>

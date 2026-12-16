@@ -67,7 +67,7 @@ export function usageTone(percent: number): "danger" | "warning" | "ok" {
 
 export function usageHeadline(meter: AccountUsageMeter, timeRemaining = false): string | null {
   if (meter.state !== "available") return usageStatus(meter);
-  if (timeRemaining && meter.id === "voice")
+  if (timeRemaining && (meter.id === "voice" || meter.id === "remote-viewing"))
     return `${formatUsage(meter.id, meter.remaining!)} left`;
   return `${Math.round((100 * meter.used!) / meter.limit!)}% used`;
 }
@@ -79,7 +79,6 @@ export function usageHeadline(meter: AccountUsageMeter, timeRemaining = false): 
  * hosts and account services from 2026-11-18; absent from older ones), after the data meters.
  */
 export function visibleUsageMeters(report: AccountUsage): AccountUsageMeter[] {
-  if (report.tier === "free") return [];
   const meters = report.meters.filter((meter) => meter.id !== "ai" && meter.id !== "voice");
   const hours = report.remoteViewingMonthly;
   if (!hours) return meters;
@@ -87,7 +86,7 @@ export function visibleUsageMeters(report: AccountUsage): AccountUsageMeter[] {
 }
 
 export const freeUsageInfo =
-  "Refresh for the latest balance. Unavailable or failed refresh: ACCOUNT_REQUEST_FAILED; expired access: ACCOUNT_AUTH_REQUIRED. Refresh or sign in again to retry.";
+  "Signed-in Free accounts include encrypted relay messaging and metered monthly app previews. Relay data, relay requests (connections plus one unit per 20 messages) and monthly preview time reset at 00:00 UTC on the first of each month. Remote desktop and hosted voice are not included. Refresh for the latest balance. Unavailable or failed refresh: ACCOUNT_REQUEST_FAILED; expired access: ACCOUNT_AUTH_REQUIRED. Refresh or sign in again to retry.";
 
 export const usageInfo =
   "Shared across your Amble account. Relay requests count connections plus one unit per 20 messages, and heavy traffic can reach that limit before the data allowance. Hosted video usage can lag in reporting; direct video is excluded. Local connections still work when relay quota is exhausted. Claude and Codex bill separately. Daily/monthly quotas reset at midnight UTC. Unavailable or failed refresh: ACCOUNT_REQUEST_FAILED; expired access: ACCOUNT_AUTH_REQUIRED. Refresh or sign in again to retry.";

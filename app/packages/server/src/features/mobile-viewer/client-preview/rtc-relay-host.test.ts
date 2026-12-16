@@ -18,7 +18,7 @@ test("bound relay RTC selects paid transport before any app admission", () => {
   expect(attachTransport.mock.calls[1]?.[2]).toBe("rtc");
 });
 
-test("relay RTC admission preserves capability denial and the relay principal namespace", async () => {
+test("relay admission follows preview entitlement while remote RTC (hosted TURN) stays paid", async () => {
   const host = Object.create(PrivatePreviewHost.prototype) as PrivatePreviewHost;
   const target = { workspaceId: "w", scriptName: "web" };
   const authenticated = { id: "remote:owner", target, launchPolicy: "start-or-attach" };
@@ -26,7 +26,7 @@ test("relay RTC admission preserves capability denial and the relay principal na
   Object.assign(host, {
     authenticateRemote: vi.fn(async () => authenticated),
     entitlement: {
-      limits: () => ({ relayLivePreview: paid }),
+      limits: () => ({ relayLivePreview: true }),
       tier: () => (paid ? "premium" : "free"),
     },
   });
@@ -37,8 +37,9 @@ test("relay RTC admission preserves capability denial and the relay principal na
   ).authenticateTransport.bind(host);
   const input = { credential: "paired", remote: target };
   const binding = { principalId: "owner", target };
-  await expect(authenticate(input, "relay", binding)).rejects.toThrow();
-  // Free is local and LAN only: RTC without a local route needs a paid plan, a LAN route does not.
+  // Free hosts can authenticate relay app preview (metered separately by remoteAccessTime).
+  expect(await authenticate(input, "relay", binding)).toMatchObject({ id: "remote:owner" });
+  // Free is local and LAN only for RTC (hosted TURN stays paid).
   await expect(authenticate(input, "rtc", binding)).rejects.toThrow();
   await expect(
     authenticate(input, "rtc", { ...binding, attestedRoute: "relay" }),
@@ -48,6 +49,9 @@ test("relay RTC admission preserves capability denial and the relay principal na
   });
   paid = true;
   expect(await authenticate(input, "relay", binding)).toMatchObject({ id: "remote:owner" });
+  expect(await authenticate(input, "rtc", { ...binding, attestedRoute: "relay" })).toMatchObject({
+    id: "rtc:remote:owner",
+  });
   await expect(authenticate(input, "relay", { ...binding, principalId: "other" })).rejects.toThrow(
     "PREVIEW_ACCESS_DENIED",
   );

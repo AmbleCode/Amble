@@ -562,7 +562,7 @@ test("authenticated diagnostic logging is rate limited per paired principal", as
   expect(f.recordDiagnostic).toHaveBeenCalledTimes(128);
 });
 
-test("paid tiers open an authorized remote live preview and Free does not", async () => {
+test("paid tiers open an authorized remote live preview and unmetered Free does not", async () => {
   const f = await fixture();
   for (const tier of ["premium", "business", "ai"] as const) {
     f.host.entitlement.update({
@@ -579,7 +579,7 @@ test("paid tiers open an authorized remote live preview and Free does not", asyn
   });
 });
 
-test("an unverifiable tier gets the Free local-only baseline without gaining paid access or project authority", async () => {
+test("an unverifiable tier gets the Free baseline without gaining paid access or project authority", async () => {
   const f = await fixture();
   f.host.entitlement.update({
     tier: "gold",
@@ -589,7 +589,8 @@ test("an unverifiable tier gets the Free local-only baseline without gaining pai
   expect(f.host.entitlement.tier()).toBe("free");
   expect(f.host.entitlement.allows()).toBe(false);
   expect(f.host.entitlement.currentLease()).toBeNull();
-  expect(f.host.entitlement.limits().relayLivePreview).toBe(false);
+  expect(f.host.entitlement.limits().relayLivePreview).toBe(true);
+  // Without an active remote-access-time meter (signed-out/legacy), Free remote preview fails closed.
   expect(await f.request(open)).toEqual({
     type: "lyre.preview.denied",
     code: "PREVIEW_PAID_REQUIRED",

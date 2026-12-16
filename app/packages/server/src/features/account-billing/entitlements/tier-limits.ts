@@ -73,9 +73,10 @@ export interface TierLimits {
    */
   readonly relayMonthlyRequests: number;
   /**
-   * Relayed remote viewing (app preview and remote desktop) in seconds per account per UTC
-   * month. Free is 0: local and LAN only. Paid plans are capped: Premium 20 h, Pro 45 h,
-   * Business 45 h per seat (pooled; this is the per-seat figure). Metered and enforced by the
+   * Relayed remote viewing in seconds per account per UTC month. A paid plan spends it on app
+   * preview and remote desktop: Premium 20 h, Pro 45 h, Business 45 h per seat (pooled; this is
+   * the per-seat figure). Free spends its 1 h on app preview only; relayed remote desktop is a
+   * paid feature (see `allowsDesktopRelay`). Metered and enforced by the
    * account service (`supabase/remote-viewing-hours-20261118.sql`, which must carry the same
    * figures; `tier-limits.test.ts` checks it). `null` is only a value an older host may report
    * and means no cap. Local and direct-LAN viewing are never counted.
@@ -99,12 +100,13 @@ export interface TierLimits {
 
 export const TIER_LIMITS: Readonly<Record<TierId, TierLimits>> = Object.freeze({
   // Free covers one host computer and up to ten concurrent clients: a household
-  // running its own project, or a small team the owner invites to their staff. It is
-  // local and LAN only: local/IPC and direct-LAN viewing are unlimited, while relayed
-  // app preview and remote desktop off the local network need a paid plan, so Free
-  // never reserves remote time or relay capacity (Design.md, 2026-11-15). The relay itself
-  // is paid-only too (2026-11-16): the Worker refuses unmapped and Free hosts before any
-  // Durable Object lookup, so Free has no remote messaging either.
+  // running its own project, or a small team the owner invites to their staff.
+  // Local/IPC and direct-LAN viewing are unlimited. From 0.2.7 a signed-in Free host also
+  // reaches the hosted relay: remote messaging, and relayed app preview within a small
+  // monthly allowance that the account service meters (owner decision, 2026-12-15).
+  // Remote desktop off the local network stays paid, and so does hosted TURN.
+  // The Free numbers below are the proposed defaults; the account service holds the live
+  // values in its plans row, so changing them is a data change plus this mirror.
   // The legacy preview count mirrors the deployed SQL payload; production admission
   // uses the pooled activeClients cap. Hosted TURN retains its paid allowance.
   free: Object.freeze({
@@ -114,11 +116,11 @@ export const TIER_LIMITS: Readonly<Record<TierId, TierLimits>> = Object.freeze({
     previewClients: 1,
     pairedDevices: 20,
     virtualDisplays: false,
-    relayMessaging: false,
-    relayLivePreview: false,
-    relayMonthlyBytes: 10_000_000_000,
-    relayMonthlyRequests: 20_000,
-    remoteMonthlySeconds: 0,
+    relayMessaging: true,
+    relayLivePreview: true,
+    relayMonthlyBytes: 3_000_000_000,
+    relayMonthlyRequests: 6_000,
+    remoteMonthlySeconds: 3_600,
     voiceDailySeconds: 0,
     voiceMaxAudioSeconds: 120,
     teamFeatures: true,
