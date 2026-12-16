@@ -177,6 +177,24 @@ describe("OAuth loopback connection", () => {
     await vi.waitFor(() => expect(service.status(start.attemptId).attemptStatus).toBe("failed"));
     expect(JSON.stringify(service.status(start.attemptId))).not.toContain("secret");
   });
+  it("says when the provider refused the client, so the app does not suggest trying again", async () => {
+    const { service } = setup(
+      vi.fn(async () =>
+        Response.json(
+          { error: "invalid_request", error_description: "client_secret is missing." },
+          { status: 400 },
+        ),
+      ),
+    );
+    const start = await service.start("gmail");
+    if (start.status !== "started") throw new Error();
+    await fetch(callbackFrom(start.authorizationUrl));
+    await vi.waitFor(() => expect(service.status(start.attemptId).attemptStatus).toBe("failed"));
+    expect(service.status(start.attemptId).connection).toMatchObject({
+      status: "not_connected",
+      unavailableReason: "oauth_not_configured",
+    });
+  });
   it("uses Microsoft's dynamic-port localhost redirect and accepts canonical short Graph scope names", async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => tokenResponse("Mail.Read offline_access"));
     const service = fixture.service({

@@ -169,6 +169,15 @@ export function toIntegrationConnectionProvider(
     : null;
 }
 
+/** True when the host can start this service's sign-in as it is, with nothing to type. */
+export function serviceSignInIsOneClick(connection: ServiceConnectionSummary): boolean {
+  return (
+    connection.authKind === "oauth" &&
+    (connection.status === "not_connected" || connection.status === "needs_reauth") &&
+    connection.unavailableReason !== "oauth_not_configured"
+  );
+}
+
 export type ServiceConnectionAction = "connect" | "reconnect" | "disconnect" | "unavailable";
 
 export function serviceConnectionAction(
@@ -178,7 +187,7 @@ export function serviceConnectionAction(
     case "connected":
       return "disconnect";
     case "needs_reauth":
-      return "reconnect";
+      return connection.unavailableReason === "oauth_not_configured" ? "unavailable" : "reconnect";
     case "not_connected":
       return "connect";
     case "unavailable":
@@ -190,7 +199,7 @@ export function serviceConnectionAction(
 export function needsOAuthClientSetup(connection: ServiceConnectionSummary): boolean {
   return (
     connection.authKind === "oauth" &&
-    connection.status === "unavailable" &&
+    (connection.status === "unavailable" || connection.status === "needs_reauth") &&
     connection.unavailableReason === "oauth_not_configured"
   );
 }

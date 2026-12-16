@@ -6,6 +6,7 @@ import type {
 } from "@getpaseo/protocol/messages";
 import type { OAuthServiceDefinition } from "../catalog.js";
 import { OAUTH_ENDPOINTS, type OAuthClients } from "./clients.js";
+import { OAuthClientRejectedError } from "../errors.js";
 import { exchangeOAuthToken } from "./exchange.js";
 import {
   CALLBACK_MAX_CODE_LENGTH,
@@ -26,6 +27,7 @@ interface Attempt {
   timer?: ReturnType<typeof setTimeout>;
   consumed: boolean;
   binding: boolean;
+  clientRejected?: boolean;
 }
 
 export function createOAuthFlow(options: {
@@ -173,7 +175,8 @@ export function createOAuthFlow(options: {
                 current(attempt, revision);
                 options.store.write(service.providerId, credential);
                 finish(attempt, "connected");
-              } catch {
+              } catch (error) {
+                attempt.clientRejected = error instanceof OAuthClientRejectedError;
                 if (attempt.status === "pending")
                   finish(attempt, options.now() >= attempt.expiresAt ? "expired" : "failed");
               }
@@ -248,12 +251,17 @@ export function createOAuthFlow(options: {
     status(attemptId: string): {
       attemptStatus: ServiceConnectionOAuthAttemptStatus;
       providerId?: string;
+      clientRejected?: boolean;
     } {
       expire();
       if (!options.isAuthorized()) return { attemptStatus: "failed" };
       const attempt = attempts.get(attemptId);
       return attempt
-        ? { attemptStatus: attempt.status, providerId: attempt.providerId }
+        ? {
+            attemptStatus: attempt.status,
+            providerId: attempt.providerId,
+            ...(attempt.clientRejected ? { clientRejected: true } : {}),
+          }
         : { attemptStatus: "expired" };
     },
     cancel(providerId?: string) {

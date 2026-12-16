@@ -511,6 +511,7 @@ export class HostSettingsSession {
               : {}),
             ...(msg.callbackPort !== undefined ? { callbackPort: msg.callbackPort } : {}),
             ...(msg.reuseClient ? { reuseClient: true } : {}),
+            ...(msg.deviceSignIn ? { deviceSignIn: true } : {}),
           }),
         );
         return;

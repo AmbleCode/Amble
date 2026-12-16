@@ -43,6 +43,9 @@ The footer carries one main action and a menu. Nothing else competes with it.
 | Connected, verified         | none                                    | Test, Reconnect, Disconnect, Remove (and Refresh)  |
 | Offline, older host, Viewer | no list is requested; the page says why | A Viewer is refused by the host as well as hidden  |
 
+- When sign-in is one click, the sheet shows only that, and **Use a key** is a secondary button
+  under it. Apps without a one-click sign-in show the ways side by side. A connection made with a
+  key keeps opening on the key.
 - **Disconnect** and **Remove** ask first. Cancel sign-in does not: nothing is saved yet.
 - A sign-in finishes in the computer's browser, outside the app. While the sheet shows
   **Waiting for sign-in** it re-reads the list every three seconds (read-only), stops when the

@@ -12,6 +12,7 @@ import {
   connectorClientKept,
   connectorConnectRequest,
   connectorErrorText,
+  connectorInitialMode,
   connectorMenuActions,
   connectorPrimaryAction,
   connectorStage,
@@ -27,6 +28,7 @@ import {
   ConnectorPermissions,
   connectorHint,
 } from "./sheet-sections";
+import { ConnectorDeviceCode, ConnectorRepositoryAccess } from "./device-sign-in";
 import { ConnectorSetup } from "./setup-steps";
 import type { ConnectorFeedback } from "./use-agent-apps";
 import type { ConnectorsManageInput } from "./use-connectors";
@@ -39,14 +41,36 @@ const tx = (t: Translate, key: string, values?: Record<string, unknown>) =>
 /** While a sign-in is open in the host's browser the sheet re-reads the app this often. */
 export const SIGN_IN_POLL_MS = 3000;
 
-function initialMode(row: ConnectorRow): ConnectorAuthMode {
-  const { account, definition } = row;
-  const modes = connectorAuthModes(definition);
-  if (account.authKind) {
-    const own: ConnectorAuthMode = account.authKind === "oauth2" ? "oauth2" : "key";
-    if (modes.includes(own)) return own;
-  }
-  return modes[0] ?? "oauth2";
+function ConnectorStatusNotices({
+  feedback,
+  hint,
+  stage,
+  formOpen,
+  deviceSignIn,
+}: {
+  feedback: ConnectorFeedback | null;
+  hint: string | null;
+  stage: ReturnType<typeof connectorStage>;
+  formOpen: boolean;
+  deviceSignIn: ConnectorRow["account"]["deviceSignIn"];
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {feedback && !feedback.ok && feedback.code ? (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {connectorErrorText(t, feedback.code)}
+        </Text>
+      ) : null}
+      {hint ? <Text style={styles.muted}>{hint}</Text> : null}
+      {stage === "waiting" && !formOpen && deviceSignIn?.prompt ? (
+        <ConnectorDeviceCode prompt={deviceSignIn.prompt} />
+      ) : null}
+      {stage === "connected" && !formOpen && deviceSignIn?.installUrl ? (
+        <ConnectorRepositoryAccess url={deviceSignIn.installUrl} />
+      ) : null}
+    </>
+  );
 }
 
 /**
@@ -90,8 +114,8 @@ export function ConnectorSheet({
   const { definition, account } = row;
   const stage = connectorStage(account);
   const status = connectorStatus(account);
-  const modes = useMemo(() => connectorAuthModes(definition), [definition]);
-  const [mode, setMode] = useState<ConnectorAuthMode>(() => initialMode(row));
+  const modes = useMemo(() => connectorAuthModes(definition, account), [definition, account]);
+  const [mode, setMode] = useState<ConnectorAuthMode>(() => connectorInitialMode(row));
   const [reconnecting, setReconnecting] = useState(false);
   const [key, setKey] = useState("");
   // The host reports the client ID it kept (never a secret), so the field starts filled.
@@ -262,12 +286,13 @@ export function ConnectorSheet({
             <Text style={styles.body}>{definition.description}</Text>
           </View>
         </View>
-        {feedback && !feedback.ok && feedback.code ? (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {connectorErrorText(t, feedback.code)}
-          </Text>
-        ) : null}
-        {hint ? <Text style={styles.muted}>{hint}</Text> : null}
+        <ConnectorStatusNotices
+          feedback={feedback}
+          hint={hint}
+          stage={stage}
+          formOpen={formOpen}
+          deviceSignIn={account.deviceSignIn}
+        />
         {formOpen ? (
           <ConnectorSetup
             definition={definition}
