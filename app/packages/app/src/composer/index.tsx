@@ -267,6 +267,7 @@ import { SideAnswerCard } from "./side-answer-card";
 import { ShellRunCard, useShellCommandGate, useShellRun } from "./chat-shell";
 import {
   DelegateControl,
+  openDelegatePicker,
   TagReceipts,
   useComposerTags,
 } from "@/features/agent-session/bots/mentions";
@@ -1751,6 +1752,14 @@ function ComposerContentImpl({
         setSendError(null);
         // The sheet seeds a copy of the task text and owns the run, so the draft,
         // its attachments and the agent's own turn stay untouched.
+        return true;
+      }
+      if (command.execution === "immediate" && command.kind === "delegate") {
+        replaceUserInput("");
+        resetSuppression();
+        setSendError(
+          openDelegatePicker({ serverId, agentId }) ? null : "There's no Bot to delegate to here.",
+        );
         return true;
       }
       if (command.execution === "immediate" && command.kind === "open-skill-library") {

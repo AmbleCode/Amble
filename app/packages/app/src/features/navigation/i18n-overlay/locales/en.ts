@@ -140,6 +140,7 @@ export const enDelta = {
     clientCommands: {
       togglePet: "Show or hide the floating pet",
       skillLibrary: "Browse ready-made skills and add them to your agents",
+      delegate: "Hand this chat to another Bot",
       hatchPet: "Hatch a new pet from a description",
     },
     recentPrompts: {

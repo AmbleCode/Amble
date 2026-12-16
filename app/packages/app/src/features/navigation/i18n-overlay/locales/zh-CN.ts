@@ -83,6 +83,7 @@ export const zhCNDelta = {
     clientCommands: {
       togglePet: "显示或隐藏悬浮宠物",
       skillLibrary: "浏览现成技能并添加给你的代理",
+      delegate: "把这个聊天交给另一个 Bot",
       hatchPet: "根据描述孵化一只新宠物",
     },
   },
