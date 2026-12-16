@@ -192,8 +192,12 @@ test("remote native account/time denial prevents capture on a paid host while lo
   f.host.close();
 });
 
-test("Free is local and LAN only: relayed native viewing is refused before any time or capture", async () => {
-  const meter = { open: vi.fn(async () => ({ allowed: () => true, release: vi.fn() })) };
+test("Free relayed native preview is refused without metered time, before capture; local viewing is unmetered", async () => {
+  const meter = {
+    open: vi.fn(async () => {
+      throw new Error("PREVIEW_PAID_REQUIRED");
+    }),
+  };
   const adapter = {
     open: vi.fn(async (input: Parameters<NativePreviewChannelAdapter["open"]>[0]) => ({
       ...lease(),
@@ -215,13 +219,19 @@ test("Free is local and LAN only: relayed native viewing is refused before any t
   remote.emit("message", JSON.stringify(input));
   await vi.waitFor(() => expect(remote.close).toHaveBeenCalled());
   expect(adapter.open).not.toHaveBeenCalled();
-  expect(meter.open).not.toHaveBeenCalled();
+  // Free names the preview surface; the account service refuses every other use.
+  expect(meter.open).toHaveBeenCalledExactlyOnceWith(
+    expect.any(AbortSignal),
+    expect.any(Function),
+    undefined,
+    "preview",
+  );
   const local = createSocket();
   f.host.attachLocal(local);
   local.emit("message", JSON.stringify(input));
   await vi.waitFor(() => expect(local.sent).toHaveLength(1));
   expect(adapter.open).toHaveBeenCalledOnce();
-  expect(meter.open).not.toHaveBeenCalled();
+  expect(meter.open).toHaveBeenCalledOnce();
   f.host.close();
 });
 

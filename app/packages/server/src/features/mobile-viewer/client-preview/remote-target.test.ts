@@ -212,7 +212,7 @@ async function fixture(
 const open = { type: "lyre.preview.open", credential: "remote-credential", remote: target };
 const denial = { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
 
-test("Free relayed viewing is refused before any account budget is read; local and bound LAN viewing bypass it", async () => {
+test("Free relayed viewing is metered as a preview and refused without budget; local and bound LAN viewing bypass it", async () => {
   const meter = {
     open: vi.fn(async () => {
       throw new Error("PREVIEW_PAID_REQUIRED");
@@ -229,7 +229,14 @@ test("Free relayed viewing is refused before any account budget is read; local a
     (await f.request(open, false, { principalId: "principal", target, attestedRoute: "lan" }))
       .token,
   ).toBeTypeOf("string");
-  expect(meter.open).not.toHaveBeenCalled();
+  // Only the relayed request asked the account for time, and it named the preview surface.
+  expect(meter.open).toHaveBeenCalledOnce();
+  expect(meter.open).toHaveBeenCalledWith(
+    expect.any(AbortSignal),
+    expect.any(Function),
+    expect.any(Function),
+    "preview",
+  );
   expect(f.launch).not.toHaveBeenCalled();
 });
 
@@ -285,11 +292,8 @@ test("Free local IPC preview preserves authority, survives downgrade, and cannot
   expect(await f.request(status, true)).toEqual({ active: true });
   f.host.entitlement.update(null);
   expect(await f.request(status, true)).toEqual({ active: true });
-  // On a Free host the relay is refused for its plan; it still cannot read the local lease.
-  expect(await f.request(status)).toEqual({
-    type: "lyre.preview.denied",
-    code: "PREVIEW_PAID_REQUIRED",
-  });
+  // A Free host may relay previews, but the relay still cannot read the local lease.
+  expect(await f.request(status)).toEqual(denial);
   f.host.entitlement.update({
     tier: "premium",
     expiresAt: new Date(Date.now() + 90000).toISOString(),

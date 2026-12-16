@@ -220,6 +220,7 @@ test("the deployed plans rows quote the tier table's relay allowance", () => {
   // The SQL cannot import this table. The allowance is the cost-control ceiling, so
   // a drift between the deployed mirror and the authoritative table fails here.
   // Historical schema/2026-10-06 values before the 2026-12-15 Free metered preview update.
+  const sql = supabaseFixture("schema.sql");
   expect(sql).toContain("('free',10,1,10,10000000000,20000,0,0,1000000,20)");
   expect(sql).toContain(
     `('premium',null,25,25,${TIER_LIMITS.premium.relayMonthlyBytes},${TIER_LIMITS.premium.relayMonthlyRequests},1500,14400,1000000,30)`,

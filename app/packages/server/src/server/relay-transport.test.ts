@@ -237,7 +237,8 @@ describe("relay-transport control lifecycle", () => {
       new Error("Unexpected server response: 402"),
     );
     relay.sockets[3].close(1006, "");
-    vi.advanceTimersByTime(59_000);
+    // Third rejection since the last ready, so the streak is at 240s.
+    vi.advanceTimersByTime(239_000);
     expect(relay.sockets.length).toBe(4);
     vi.advanceTimersByTime(1_000);
     expect(relay.sockets.length).toBe(5);

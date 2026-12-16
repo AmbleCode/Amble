@@ -40,7 +40,7 @@ test("a ready backend reserves time for every relayed view and refuses at exhaus
   const expired = vi.fn();
   const reservation = await meter.open(new AbortController().signal, expired);
   expect(reservation.allowed()).toBe(true);
-  expect(d.request).toHaveBeenCalledWith(expect.any(String), "reserve", 0);
+  expect(d.request).toHaveBeenCalledWith(expect.any(String), "reserve", 0, undefined);
   d.request.mockResolvedValue({ denied: "exhausted" } as never);
   await vi.advanceTimersByTimeAsync(20_000);
   expect(reservation.allowed()).toBe(false);
