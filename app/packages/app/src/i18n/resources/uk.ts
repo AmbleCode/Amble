@@ -33,6 +33,7 @@ import { phoneActionsResources } from "./phone-actions";
 import { computerControlResources } from "./computer-control";
 import { appBadgeResources } from "./app-badge";
 import { desktopBackgroundResources } from "./desktop-background";
+import { appBackgroundResources } from "./app-background";
 import { desktopKeyBarResources } from "./desktop-key-bar";
 import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
@@ -100,6 +101,7 @@ const ukBase = {
   mobileSubscriptionRead: subscriptionStatusResources["uk"],
   remoteViewingAllowance: remoteViewingAllowanceResources["uk"],
   desktopKeyBar: desktopKeyBarResources.uk,
+  appBackground: appBackgroundResources.uk,
   purchaseHostNote: purchaseHostNoteResources["uk"],
   retiredHostedModel: retiredHostedModelResources["uk"],
   multiAccountNotice: multiAccountNoticeResources["uk"],

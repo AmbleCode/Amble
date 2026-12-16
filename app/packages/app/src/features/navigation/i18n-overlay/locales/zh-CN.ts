@@ -33,6 +33,7 @@ import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
@@ -58,6 +59,7 @@ export const zhCNDelta = {
   appBadge: appBadgeResources["zh-CN"],
   desktopBackground: desktopBackgroundResources["zh-CN"],
   desktopKeyBar: desktopKeyBarResources["zh-CN"],
+  appBackground: appBackgroundResources["zh-CN"],
   recoveredDatabase: recoveredDatabaseResources["zh-CN"],
   shareIn: shareInResources["zh-CN"],
   sharedChat: sharedChatResources["zh-CN"],
