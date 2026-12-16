@@ -119,7 +119,13 @@ export interface ServiceConnectionsCopy {
     string
   >;
   oauth: Record<
-    "startFailed" | "openFailed" | "alreadyPending" | "denied" | "expired" | "failed",
+    | "startFailed"
+    | "openFailed"
+    | "alreadyPending"
+    | "denied"
+    | "expired"
+    | "failed"
+    | "clientRejected",
     string
   >;
   disconnect: Record<"title" | "message" | "confirm" | "failed", string>;
@@ -329,6 +335,7 @@ const en: ServiceConnectionsCopy = {
     denied: "Sign-in was cancelled.",
     expired: "Sign-in timed out. Try again.",
     failed: "Sign-in failed. Try again.",
+    clientRejected: "This app's sign-in key was refused. Update Amble and try again.",
   },
   disconnect: {
     title: "Disconnect {{service}}?",
@@ -522,6 +529,7 @@ const ar: ServiceConnectionsCopy = {
     denied: "أُلغي تسجيل الدخول.",
     expired: "انتهت مهلة تسجيل الدخول. حاول مرة أخرى.",
     failed: "فشل تسجيل الدخول. حاول مرة أخرى.",
+    clientRejected: "رُفض مفتاح تسجيل الدخول لهذا التطبيق. حدّث Amble وحاول مرة أخرى.",
   },
   disconnect: {
     title: "قطع اتصال {{service}}؟",
@@ -727,6 +735,8 @@ const es: ServiceConnectionsCopy = {
     denied: "Se canceló el inicio de sesión.",
     expired: "El inicio de sesión agotó el tiempo. Inténtalo de nuevo.",
     failed: "Falló el inicio de sesión. Inténtalo de nuevo.",
+    clientRejected:
+      "Se rechazó la clave de inicio de sesión. Actualiza Amble e inténtalo de nuevo.",
   },
   disconnect: {
     title: "¿Desconectar {{service}}?",
@@ -935,6 +945,7 @@ const fr: ServiceConnectionsCopy = {
     denied: "La connexion a été annulée.",
     expired: "La connexion a expiré. Réessayez.",
     failed: "La connexion a échoué. Réessayez.",
+    clientRejected: "La clé de connexion a été refusée. Mettez Amble à jour et réessayez.",
   },
   disconnect: {
     title: "Déconnecter {{service}} ?",
@@ -1137,6 +1148,7 @@ const ja: ServiceConnectionsCopy = {
     denied: "サインインはキャンセルされました。",
     expired: "サインインがタイムアウトしました。もう一度お試しください。",
     failed: "サインインに失敗しました。もう一度お試しください。",
+    clientRejected: "サインイン用のキーが拒否されました。Amble を更新してお試しください。",
   },
   disconnect: {
     title: "{{service}} を切断しますか？",
@@ -1331,6 +1343,7 @@ const ko: ServiceConnectionsCopy = {
     denied: "로그인이 취소되었습니다.",
     expired: "로그인 시간이 초과되었습니다. 다시 시도하세요.",
     failed: "로그인에 실패했습니다. 다시 시도하세요.",
+    clientRejected: "로그인 키가 거부되었습니다. Amble을 업데이트하고 다시 시도하세요.",
   },
   disconnect: {
     title: "{{service}} 연결을 해제할까요?",
@@ -1536,6 +1549,7 @@ const ptBR: ServiceConnectionsCopy = {
     denied: "A entrada foi cancelada.",
     expired: "A entrada expirou. Tente novamente.",
     failed: "A entrada falhou. Tente novamente.",
+    clientRejected: "A chave de login foi recusada. Atualize o Amble e tente de novo.",
   },
   disconnect: {
     title: "Desconectar {{service}}?",
@@ -1741,6 +1755,7 @@ const ru: ServiceConnectionsCopy = {
     denied: "Вход отменён.",
     expired: "Время входа истекло. Повторите попытку.",
     failed: "Не удалось войти. Повторите попытку.",
+    clientRejected: "Ключ входа отклонён. Обновите Amble и повторите попытку.",
   },
   disconnect: {
     title: "Отключить {{service}}?",
@@ -1946,6 +1961,7 @@ const uk: ServiceConnectionsCopy = {
     denied: "Вхід скасовано.",
     expired: "Час входу минув. Повторіть спробу.",
     failed: "Не вдалося ввійти. Повторіть спробу.",
+    clientRejected: "Ключ входу відхилено. Оновіть Amble і спробуйте ще раз.",
   },
   disconnect: {
     title: "Відключити {{service}}?",
@@ -2134,6 +2150,7 @@ const zhCN: ServiceConnectionsCopy = {
     denied: "登录已取消。",
     expired: "登录超时。请重试。",
     failed: "登录失败。请重试。",
+    clientRejected: "登录密钥被拒绝。请更新 Amble 后重试。",
   },
   disconnect: {
     title: "断开 {{service}}？",

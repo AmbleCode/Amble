@@ -5,6 +5,7 @@ import { ServiceConnectionSummarySchema } from "@getpaseo/protocol/messages";
 import { OAUTH_SERVICES, TOKEN_SERVICES } from "./catalog.js";
 import { contentOperations } from "./oauth/adapters.js";
 import { LYRE_OAUTH_CLIENTS, shippedOAuthClients } from "./oauth/default-clients.js";
+import { loadOAuthClients, saveOAuthClients } from "./oauth/clients.js";
 import { createOAuthCredentialStore } from "./oauth/storage.js";
 import { connectionFixture } from "./test-fixtures.js";
 
@@ -90,6 +91,26 @@ describe("Connections catalog and authority", () => {
     });
     expect(await service.start("slack")).toMatchObject({ status: "error", code: "unsupported" });
   });
+  it("does not offer Google sign-in in a build with no client secret", async () => {
+    const builtWithoutSecret = shippedOAuthClients(
+      {},
+      { googleClientId: "built", microsoftClientId: "built" },
+    );
+    expect(builtWithoutSecret.google).toBeUndefined();
+    const service = fixture.service({
+      paseoHome: fixture.home(),
+      isAuthorized: () => true,
+      clients: builtWithoutSecret,
+    });
+    expect(service.list().find((connection) => connection.providerId === "gmail")).toMatchObject({
+      status: "unavailable",
+      unavailableReason: "oauth_not_configured",
+    });
+    expect(service.list().find((connection) => connection.providerId === "outlook")).toMatchObject({
+      status: "not_connected",
+    });
+    expect(await service.start("gmail")).toMatchObject({ code: "oauth_not_configured" });
+  });
   it("offers sign-in for both vendors in a build that has their registrations", () => {
     const service = fixture.service({
       paseoHome: fixture.home(),
@@ -107,6 +128,28 @@ describe("Connections catalog and authority", () => {
       expect(
         service.list().find((connection) => connection.providerId === providerId),
       ).toMatchObject({ status: "not_connected" });
+  });
+  it("does not offer Reconnect for an expired sign-in this build cannot renew", () => {
+    const home = fixture.home();
+    createOAuthCredentialStore(home).write("gmail", {
+      accessToken: "synthetic",
+      expiresAt: 1,
+      scopes: [],
+      connectedAt: new Date(0).toISOString(),
+    });
+    const service = fixture.service({ paseoHome: home, isAuthorized: () => true, clients: {} });
+    expect(service.list().find((connection) => connection.providerId === "gmail")).toMatchObject({
+      status: "needs_reauth",
+      unavailableReason: "oauth_not_configured",
+    });
+  });
+  it("lets a host's own client file win over the shipped registration", () => {
+    const home = fixture.home();
+    saveOAuthClients(home, "google", { clientId: "host-client", clientSecret: "host-synthetic" });
+    expect(loadOAuthClients(home).google).toEqual({
+      clientId: "host-client",
+      clientSecret: "host-synthetic",
+    });
   });
   it("saves an OAuth client on this computer and makes that vendor connectable", () => {
     // An official build with a Google registration and none for Microsoft.

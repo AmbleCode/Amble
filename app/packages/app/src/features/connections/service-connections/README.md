@@ -18,9 +18,20 @@ It replaces the former **Integrations** surface and keeps every capability that
 surface had.
 
 It is also where agent apps live: the connector catalogue (`features/connections/connectors`, ADR-0161)
-joins the same grid, one card per app. An app with both an account connection and agent tools
-opens whichever is already in use (agent tools first when neither is), and each sheet links to
-the other. Account connections need a paid plan; agent apps are listed on every plan.
+joins the same grid, one card per app. Account connections need a paid plan; agent apps are
+listed on every plan.
+
+One rule decides what a card opens (owner decision 2026-12-15): **if any way to connect needs
+nothing typed, that opens first.** API keys, access tokens and your own client ID stay behind a
+secondary button. In order:
+
+1. The side that is already connected, or has a sign-in in progress.
+2. The account's **Connect**, when the host can start its sign-in.
+3. The app's own sign-in, when the vendor registers clients itself (`connectorSignInIsOneClick`).
+4. Only then a form.
+
+`one-click-order.test.ts` checks this against the host's whole catalogue, so a new connector is
+covered without editing it. Each sheet links to the other side.
 
 The page presents the host's catalogs as a card grid grouped by category. Each card
 carries the provider's brand mark, a one-line description, the vendor and either a
@@ -121,7 +132,8 @@ editor, sign-in progress, account identity and disconnect.
 Authorized applications need OAuth client configuration on the selected computer
 (`~/.amble/service-connections/oauth-clients.json`). Without it the host
 reports `unavailable` with `oauth_not_configured`, and the page says the computer is
-not set up rather than offering a sign-in that cannot succeed. Token applications
+not set up rather than offering a sign-in that cannot succeed. Google needs a client
+secret, which only release builds carry, so a source build reports Google this way. Token applications
 need no host configuration beyond an updated host that advertises
 `integrationsConnections`.
 
