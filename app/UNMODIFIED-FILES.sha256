@@ -4163,8 +4163,6 @@ ea08645adb802a4c9605b015334222de4e3c5628c6a043c0645065701383ff5e  app/packages/s
 934756b2a77f89ee687fa6cabd57ca09020e2c8996312892160f102d8a54fa7c  app/packages/server/src/server/agent/providers/claude/feature-definitions.ts
 26745cc36078552c8afa8b6ada88174f5ba4ceb0a4aec52141240b14fa1ac0e5  app/packages/server/src/server/agent/providers/claude/import-descriptor-scheduler.ts
 32f44a7fe7a4a21e67a723993869fdf91ecef9acb46e0fe50093785caf9442ed  app/packages/server/src/server/agent/providers/claude/interrupt-placeholder.ts
-05503566c80a96d564a47c1b915f43261f4e3c78fbace67d08f37866d48aa5fb  app/packages/server/src/server/agent/providers/claude/metrics.test.ts
-6cb1b8f2aabc7556ea44a0cb5c48801a98b56aa6804fd1ad73a10646afcce366  app/packages/server/src/server/agent/providers/claude/metrics.ts
 0ff7740c695492ac8faa8250e1c25555acc76f786adaf084b8b4467b5e3338b5  app/packages/server/src/server/agent/providers/claude/model-discovery.ts
 89da6039207f66da278f4f25f6c3533635df18acdfca0f15f720b46bc7629c01  app/packages/server/src/server/agent/providers/claude/models.test.ts
 c9231a04a37651f7ad65a68c7d8de871907762d2166aba28f00beafa9b6a9fba  app/packages/server/src/server/agent/providers/claude/models.ts
@@ -4428,8 +4426,6 @@ f22b377286abc7c2724d7c0138b14bd62ea931651a72532487fe70ea09ea3666  app/packages/s
 4a96b7880bbf8348eacc99ac5174bdf9162dc96ef7bc3613fbdc99da3f8ff428  app/packages/server/src/server/agent/providers/tool-call-mapper-utils.ts
 326c77dad9d054321260eba714fb72242da50e8584bac3c60c76edc683639a85  app/packages/server/src/server/agent/providers/tool-call-read-gutter.test.ts
 c21e5bdcb659aa4a5f292e5da20edbb232b27b74f04ffb2bd42d469c580ea6e7  app/packages/server/src/server/agent/providers/trae-acp-agent.ts
-1fe43f7cfc7e9306db255b6ac2f22379f51a1510b2ea03623ca92c0566b3adbd  app/packages/server/src/server/agent/providers/turn-metrics.test.ts
-1dee0b56898b93900a0da350d93fb6539ae4b84d0087f94709d1a7fc50675187  app/packages/server/src/server/agent/providers/turn-metrics.ts
 489fd2267d44dd38c8fc4a29e5dff0093f54c0caaeaf48c1612725a464209dde  app/packages/server/src/server/agent/restart-recovery/index.test.ts
 c28c6d7c5b35277d06057e28d9db9b9bbca1065e6d9e34535058eccc49107e45  app/packages/server/src/server/agent/rewind/test-rewind-session.ts
 b29db9983f3bcdae5525c9c8b96431ed7990206bbe38bcb460d0133de26898ee  app/packages/server/src/server/agent/stale-provider-session-error.ts
