@@ -90,17 +90,22 @@ import { mergeResources } from "./merge";
 // Hashes unchanged on the second 0.2.6 integration branch: the new attachment reader messages and the
 // two new messages (a remote account needing host management, a parent agent on another computer) are
 // added feature strings present in all ten locales, so they are excluded below.
+// Re-pinned 2026-12-15 for all ten locales after the late Devices, Remote Desktop and memory merges,
+// compared key by key with the previous pins (which the earlier head reproduced). Outside the
+// excluded groups: the Previews label was added to the workspace header actions and the old
+// workspaceChrome.chrome.managePreviews label was removed, the five Agent notes switch hints now say
+// they cover regular chats only, and uk gained errors.unableToSave. Nothing else changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "dca729b53d6e4c3c9b6d3468677843bf95c846509d10b67d8887f23f36659061",
-  en: "1a032ba766c78ea719d8e76f94b014866e825811917ec1e3c2bf4b48946aa98d",
-  es: "b94de9249730f936ba982e8c930789df774c1925c8063d74eb21ace25dd62322",
-  fr: "b6c57812524baeddc90da13926b9601404c34fe3861e03b750091a9d20046173",
-  ja: "3cf85f453f7a74678c1b192de438bd081dbfe2615b60b6e0fbdcbe24e32c4b87",
-  ko: "1d2d577bc227d3ba2d065ee93a18e77c2efc6b7a9740df065bc85020d195e8e3",
-  "pt-BR": "18dfd1b3b052fcd65ffc8f8d8c43b92a129bf2032232904857cba8e26b1df4f6",
-  ru: "71dff90c70d1709a269df1a48dffa8a08cc7d7a461acfcf2383dd57defd71bc4",
-  "zh-CN": "c760c452f4595faa0140f618a447424ca9eedf2195638b9875da40a7ea4cea95",
-  uk: "ff984efb59efd7be8c50f82e9e563b1f140c5cd8f88bd647186dcdca0a4a0feb",
+  ar: "b110cd7ac46bd767db5a30aa74834f082d4c568b906f7df3b152b38f506afbfe",
+  en: "73aee342ee46646a780e5f23065dcaf4f8272037dae1bb4701a62b6d66e68b35",
+  es: "3ec2761dc968120ff55fdcb06bc502597ff174df129b6a6b33e2eee932b4f136",
+  fr: "959b50fe464e5fefc2c33d718ca96f14bda504a5a0240bad74af9333a674fd6f",
+  ja: "ce1af44779013a45dcf6d2577f12d7aca767bd4e2d9030c4c33335c224a84f90",
+  ko: "de2c8a59753f8af47541a2aacd2425bc93975fc65408a507918c23a01646313f",
+  "pt-BR": "912501ade5ca874b5a2ffc5570791e5b07c4b61743498c640c44104df4b2f972",
+  ru: "68c4e2b9dd3f88a8081fa0d2a05103565735e1a98a4a8c2880c0f45189554e7b",
+  "zh-CN": "8fae1c2efe5fbd019ed550e87952e3c715b4037e783fa0fb6bcf60593c332aed",
+  uk: "e2daf0ad78acde245184fdae37c0c377aa7116154c2f369809d42356f7dde8b0",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
