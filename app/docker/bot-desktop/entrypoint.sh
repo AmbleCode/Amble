@@ -18,6 +18,38 @@ if command -v ip6tables >/dev/null 2>&1; then
 fi
 
 case "$POLICY" in
+  '{"mode":"open"}')
+    # Paid desktops: the public internet. Internal ranges, metadata addresses and mail-sending
+    # ports stay closed. A rule that cannot be installed aborts the start (set -e), and the
+    # default above is DROP, so a partial policy never opens more.
+    for ns in $(awk '/^nameserver/ {print $2}' /etc/resolv.conf); do
+      case "$ns" in
+        *:*) tool=ip6tables ;;
+        *) tool=iptables ;;
+      esac
+      "$tool" -A OUTPUT -p udp -d "$ns" --dport 53 -j ACCEPT
+      "$tool" -A OUTPUT -p tcp -d "$ns" --dport 53 -j ACCEPT
+    done
+    for tool in iptables ip6tables; do
+      command -v "$tool" >/dev/null 2>&1 || continue
+      for port in 25 465 587 2465 2525 2587; do
+        "$tool" -A OUTPUT -p tcp --dport "$port" -j DROP
+      done
+    done
+    for range in 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 \
+      192.0.0.0/24 192.0.2.0/24 192.88.99.0/24 192.168.0.0/16 198.18.0.0/15 198.51.100.0/24 \
+      203.0.113.0/24 224.0.0.0/3; do
+      iptables -A OUTPUT -d "$range" -j DROP
+    done
+    iptables -A OUTPUT -j ACCEPT
+    if command -v ip6tables >/dev/null 2>&1; then
+      # Only global unicast, minus the ranges that embed or tunnel to IPv4.
+      for range in 2001::/32 2001:db8::/32 2002::/16; do
+        ip6tables -A OUTPUT -d "$range" -j DROP
+      done
+      ip6tables -A OUTPUT -d 2000::/3 -j ACCEPT
+    fi
+    ;;
   *'"allow-list"'*)
     # Allow-listed hosts: resolve once at start, HTTPS only, plus DNS to the VM resolver.
     HOSTS=$(printf '%s' "$POLICY" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const p=JSON.parse(s);for(const h of p.hosts||[])if(/^[a-z0-9.-]{1,253}$/i.test(h))console.log(h)}catch{}})')

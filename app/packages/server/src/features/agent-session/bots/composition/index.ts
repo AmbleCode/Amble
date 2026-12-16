@@ -1446,6 +1446,19 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       });
     },
   };
+  if (botDesktopSession) {
+    // The desktop belongs to the Bot the app shows it under, and follows its computer grant.
+    const dotIdFor = createRecordedBotLookup({
+      serverId,
+      enrolledDotId: (agentId) => botsRuntime.enrolledDotId(agentId),
+      document: async () => (await chordsBotAssignmentStore.read()).document,
+    });
+    botsComputerHost.tools.desktop = {
+      session: botDesktopSession,
+      resolve: async (agentId) =>
+        (await chordsComputerControl.status(agentId)).granted ? dotIdFor(agentId) : null,
+    };
+  }
   const syncBotPages = createPageBindingSync({
     serverId,
     pages: botsPagesHost.service,
