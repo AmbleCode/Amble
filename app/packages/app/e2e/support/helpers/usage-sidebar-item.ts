@@ -253,9 +253,13 @@ export async function recordUsageCardPositionsAfterRelease(
 }
 
 /** Each pinned window as it reads: its percent and short label, "31% 5h". */
-export async function expectPinnedUsage(page: Page, windows: string[]): Promise<void> {
+export async function expectPinnedUsage(
+  page: Page,
+  windows: string[],
+  options: { timeout?: number } = {},
+): Promise<void> {
   const pinned = usageItem(page).getByTestId("sidebar-usage-pinned-window");
-  await expect(pinned).toHaveText(windows);
+  await expect(pinned).toHaveText(windows, options);
 }
 
 /** Without a summary window with data the footer has no Usage item, only the Usage icon. */

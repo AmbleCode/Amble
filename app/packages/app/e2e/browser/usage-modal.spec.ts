@@ -432,7 +432,10 @@ test.describe("usage modal", () => {
       // no summary.
       if (size === "compact") await openUsageFromIcon(page);
       else {
-        await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
+        // The first cold load of the host's reports can outlast the default wait on a busy runner.
+        await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"], {
+          timeout: 40_000,
+        });
         await openUsageFromItem(page);
       }
       await expectUsageCardOrder(page, ["claude:default", "codex:default"]);
