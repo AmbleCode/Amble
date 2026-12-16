@@ -59,10 +59,12 @@ export class BotsImportService {
     const parsed = BotImportPackageSchema.safeParse(raw);
     if (!parsed.success) throw new BotImportError("BOT_IMPORT_INVALID");
     const pkg = parsed.data;
+    const v1 = pkg.schema === "amble.bot-package/1" ? pkg : null;
+    const v2 = pkg.schema === "amble.bot-package/2" ? pkg : null;
     const draft: BotImportDraft = {
       name: pkg.bot.name,
       instructions: pkg.bot.instructions ?? "",
-      schedules: (pkg.schedules ?? []).map((schedule) => ({
+      schedules: (v1?.schedules ?? []).map((schedule) => ({
         name: schedule.name,
         cron: schedule.cron,
         timezone: schedule.timezone ?? null,
@@ -71,17 +73,22 @@ export class BotsImportService {
       skills: (pkg.skills ?? [])
         .filter((skill) => !looksLikeCredentialFile(skill.name))
         .map((skill) => ({ name: skill.name, status: "pending_review" })),
-      connections: (pkg.connections ?? []).map((connection) => ({
-        provider: connection.provider,
-        name: connection.name ?? null,
-      })),
+      connections: (v2 ? (v2.toolSettings?.connections ?? []) : (v1?.connections ?? [])).map(
+        (connection) => ({
+          provider: connection.provider,
+          name: connection.name ?? null,
+        }),
+      ),
       files: [],
       excluded: [],
+      ...(v2?.team ? { team: v2.team } : {}),
+      ...(v2?.memory ? { memory: v2.memory } : {}),
+      ...(v2?.toolSettings ? { toolSettings: v2.toolSettings } : {}),
     };
     for (const skill of pkg.skills ?? [])
       if (looksLikeCredentialFile(skill.name))
         draft.excluded.push({ name: skill.name, reason: "credential_looking_filename" });
-    for (const file of pkg.files ?? []) {
+    for (const file of v1?.files ?? []) {
       if (looksLikeCredentialFile(file.path))
         draft.excluded.push({ name: file.path, reason: "credential_looking_filename" });
       else draft.files.push(file.path);

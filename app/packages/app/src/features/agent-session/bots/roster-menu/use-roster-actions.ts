@@ -52,7 +52,7 @@ export function useBotRosterActions({
       exportBot: (id) => {
         const dot = dotOf(id);
         if (!dot) return;
-        exportBotPackage(dot).catch(() => {
+        exportBotPackage(dot, latest.current.data).catch(() => {
           const { t: translate, toast: notify } = latest.current;
           notify?.error(translate("Could not export this bot. DOTS_BOT_EXPORT_FAILED"));
         });
