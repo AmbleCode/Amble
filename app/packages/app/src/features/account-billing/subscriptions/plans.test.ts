@@ -55,7 +55,7 @@ test("Cloud is included with Pro (and Enterprise), never on Free, Premium or Bus
   expect(tierIncludesCloud(null)).toBe(false);
 });
 
-test("Pro quotes the owner relay, video fallback and voice allowances and adds Amble Cloud", () => {
+test("Pro quotes the owner relay and video fallback allowances and adds Amble Cloud", () => {
   const premium = PLAN_FACTS.find((plan) => plan.tier === "premium")!;
   const pro = PLAN_FACTS.find((plan) => plan.tier === "ai")!;
   expect(premium.limits.relayMonthlyBytes).toBe(50_000_000_000);
@@ -63,7 +63,6 @@ test("Pro quotes the owner relay, video fallback and voice allowances and adds A
   expect(premium.estimatedTurnMonthlyBytes).toBe(10_000_000_000);
   expect(pro.estimatedTurnMonthlyBytes).toBe(20_000_000_000);
   expect(pro.limits.relayMonthlyRequests).toBe(premium.limits.relayMonthlyRequests);
-  expect(pro.limits.voiceDailySeconds).toBe(premium.limits.voiceDailySeconds);
 });
 
 test("the top tier quotes strictly more implemented capacity and includes Amble Cloud", () => {
@@ -81,8 +80,8 @@ test("the top tier quotes strictly more implemented capacity and includes Amble 
   expect(copy.premium).toContain("30 saved device pairings per computer");
   for (const plan of UPGRADE_PLANS)
     expect(plan.features.map(english)).toContain("Remote app previews and desktop");
-  expect(copy.premium).toContain("Speak your messages instead of typing, 15 minutes a day");
-  expect(copy.ai).toContain("Speak your messages instead of typing, 15 minutes a day");
+  expect(copy.premium).not.toMatch(/speak|voice|minutes a day/i);
+  expect(copy.ai).not.toMatch(/speak|voice|minutes a day/i);
   expect(copy.premium).toContain("50 GB of app relay data a month per account");
   expect(copy.ai).toContain("100 GB of app relay data a month per account");
   expect(copy.premium).toContain(
@@ -93,7 +92,7 @@ test("the top tier quotes strictly more implemented capacity and includes Amble 
   );
 });
 
-test("free-tier limits keep local/LAN viewing and show hosted voice as not included", () => {
+test("free-tier limits keep local/LAN viewing and say nothing about voice", () => {
   const features = planFeatures({
     activeClients: 10,
     localClients: 10,
@@ -112,7 +111,7 @@ test("free-tier limits keep local/LAN viewing and show hosted voice as not inclu
     connections: false,
   });
   const labels = features.map(english);
-  expect(features.find((feature) => feature.key === "limit.voiceNone")?.included).toBe(false);
+  expect(features.some((feature) => feature.key.includes("voice"))).toBe(false);
   expect(labels).toContain("Backup video is not included");
   expect(labels).toContain("Remote viewing outside your local network is not included");
   expect(labels).not.toContain("Remote app previews");
@@ -184,7 +183,6 @@ test("the cards say only what matters, and Pro does not repeat what Premium give
     "Your apps and desktop away from home, up to 20 hours a month",
     "25 devices connected to a computer at once",
     "Connect Google, Microsoft, Slack and more",
-    "Speak your messages instead of typing, 15 minutes a day",
   ]);
   expect(lines.ai).toEqual([
     "A cloud computer: 100 running hours and 10 GiB of storage",
@@ -196,12 +194,20 @@ test("the cards say only what matters, and Pro does not repeat what Premium give
 test("a higher tier's short list follows the limits, not fixed copy", () => {
   const [premium, pro] = PLAN_FACTS;
   const keys = planHighlights(
-    { ...pro!.limits, voiceDailySeconds: 3_600 },
+    { ...pro!.limits, activeClients: premium!.limits.activeClients },
     null,
     premium!.limits,
   ).map((feature) => feature.key);
-  expect(keys).toContain("short.voice");
+  expect(keys).not.toContain("short.devices");
   expect(keys).not.toContain("short.connections");
+});
+
+test("retired hosted voice allowances are never quoted, whatever the plan data says", () => {
+  for (const voiceDailySeconds of [0, 900, null]) {
+    const limits = { ...PLAN_FACTS[0]!.limits, voiceDailySeconds };
+    const keys = [...planFeatures(limits), ...planHighlights(limits)].map((f) => f.key);
+    expect(keys.filter((key) => key.includes("voice"))).toEqual([]);
+  }
 });
 
 test("a held business tier outranks both sold tiers for plan changes", () => {

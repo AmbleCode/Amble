@@ -1,5 +1,5 @@
 {
-  "_comment": "Single data location for plan numbers shown in the app. The server table (tier-limits.ts) and the website (pricing-facts.ts) must match; a launch-to-growth allowance change (Premium 100 GB / 20 GB TURN / 30 min voice) is an edit to the Premium limits below.",
+  "_comment": "Single data location for plan numbers shown in the app. The server table (tier-limits.ts) and the website (pricing-facts.ts) must match; a launch-to-growth allowance change (Premium 100 GB / 20 GB TURN) is an edit to the Premium limits below. The voice seconds are the retired hosted allowance for 0.2.6 and earlier and are not shown.",
   "prices": {
     "premium": {
       "monthlyCents": 1500,

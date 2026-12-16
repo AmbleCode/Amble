@@ -33,11 +33,13 @@ to run and pay for are not all free:
 
 - Amble's hosted relay, which connects you when you are away from your own network, needs a paid
   plan, with monthly limits. That covers remote messaging, app previews and Remote Desktop.
-- Hosted voice needs a paid plan and has daily limits.
 
 The Free plan works on your own computer and local network, with no time limit on viewing. Away
 from home, you can also connect through a network you set up yourself. Current plans are shown in
 the app and on [amblecode.com](https://amblecode.com).
+
+Dictation and voice mode run on your own computer, free and with no daily limit, once you set up its
+speech model.
 
 Amble includes no AI model access. You sign in to your own agents and providers, and they bill you.
 
@@ -56,8 +58,7 @@ nothing to connect to.
 
 No. The apps, the program that runs on your computer, the command-line tool and the code they use
 to talk through a relay are in this repository. The relay service, Amble Cloud, and the services
-behind accounts, subscriptions, billing and hosted voice are not. Some dependencies are not open
-source either.
+behind accounts, subscriptions and billing are not. Some dependencies are not open source either.
 
 ## Is cloud hosting available?
 

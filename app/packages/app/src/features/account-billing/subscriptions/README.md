@@ -1,5 +1,13 @@
 # Subscriptions
 
+## Voice is not a plan feature (2026-12-15)
+
+Owner decision: 0.2.7 removes hosted voice, and dictation and voice mode on the person's own
+computer have no daily limit on any plan. Plan cards, the limits list and the fine print say
+nothing about voice. `voiceDailySeconds` stays in `plan-facts.json` and the server table because
+the account service still serves 0.2.6 and earlier. Other sections that quote voice minutes are
+history.
+
 ## Short plan cards: 2026-12-13
 
 Each card shows a headline, the price and three or four lines from `planHighlights`, which

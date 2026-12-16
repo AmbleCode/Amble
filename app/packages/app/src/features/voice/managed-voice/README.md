@@ -1,5 +1,10 @@
 # Voice allowance
 
+## No daily limit: 2026-12-15
+
+A 0.2.7 computer never reports exhausted voice usage. The exhaustion and reset handling below
+remains for computers on an older release, which still apply their own five-minute limit.
+
 ## Condensed composer controls (2026-10-13)
 
 The public `VoiceControlsMenu` presents existing `VoiceButton` children as
