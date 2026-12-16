@@ -92,11 +92,7 @@ function detailBlock(sectionTitle: string, article: HelpArticle): string[] {
   ];
 }
 
-function fitReference(
-  header: string[],
-  sections: ReturnType<typeof helpCenterSections>,
-  t: TFunction,
-): string {
+function fitReference(header: string[], sections: ReturnType<typeof helpCenterSections>): string {
   const reference: string[] = ["", "Amble help reference:"];
   for (const section of sections) {
     reference.push(`## ${section.title}`);
