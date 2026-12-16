@@ -700,6 +700,10 @@ import {
   type DesktopPreviewSource,
 } from "../features/safety/computer-use/index.js";
 import { MessageReactionsSession } from "../features/agent-session/message-reactions/index.js";
+import {
+  FormDraftsSession,
+  formDraftStoreFor,
+} from "../features/agent-session/form-drafts/index.js";
 import { ChatArtifactsSession } from "../features/agent-session/chat-artifacts/index.js";
 import { FileCheckpoints } from "./file-explorer/checkpoints.js";
 import { resolveCreatedAgentDirectory } from "./session/workspace-provisioning/agent-directory.js";
@@ -2125,6 +2129,7 @@ export class Session {
   private readonly backgroundProcessSession: BackgroundProcessSession;
   private readonly computerControlSession: ComputerControlSession;
   private readonly messageReactionsSession: MessageReactionsSession;
+  private readonly formDraftsSession: FormDraftsSession;
   private readonly hostMemorySession: HostMemorySession;
   private readonly chatArtifactsSession: ChatArtifactsSession;
   private readonly sidebarSync: SessionOptions["sidebarSync"];
@@ -2495,6 +2500,14 @@ export class Session {
     });
     this.messageReactionsSession = new MessageReactionsSession({
       service: options.messageReactions,
+      canRead: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.read"),
+      canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
+      agentExists: async (agentId) =>
+        !!agentManager.getAgent(agentId) || !!(await agentStorage.get(agentId)),
+      emitForSource: (message, source) => this.emitForSource(message, source),
+    });
+    this.formDraftsSession = new FormDraftsSession({
+      store: formDraftStoreFor(agentManager),
       canRead: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.read"),
       canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
       agentExists: async (agentId) =>
@@ -5250,6 +5263,7 @@ export class Session {
       this.dispatchAgentRewindMessage(msg, source) ??
       this.dispatchAgentRelationshipMessage(msg) ??
       this.messageReactionsSession.dispatch(msg, source) ??
+      this.formDraftsSession.dispatch(msg, source) ??
       this.hostMemorySession.dispatch(msg, source) ??
       this.chatArtifactsSession.dispatch(msg, source) ??
       this.computerControlSession.dispatch(msg, source) ??

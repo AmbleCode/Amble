@@ -26,6 +26,28 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
     });
   }
 
+  private requireAgentFormDrafts(): void {
+    if (this.lastServerInfoMessage?.features?.agentFormDrafts !== true) {
+      throw new Error("AGENT_FORM_DRAFT_UNAVAILABLE");
+    }
+  }
+
+  /** What was typed into one of this chat's forms and not sent yet, from any device. */
+  async getAgentFormDraft(agentId: string, key: string) {
+    this.requireAgentFormDrafts();
+    return this.sendNamespacedCorrelatedSessionRequest<"agent.form_draft.get.response">({
+      message: { type: "agent.form_draft.get.request", agentId, key },
+    });
+  }
+
+  /** Keeps unsent form input on the host for a day; null removes it. */
+  async setAgentFormDraft(agentId: string, key: string, values: Record<string, string> | null) {
+    this.requireAgentFormDrafts();
+    return this.sendNamespacedCorrelatedSessionRequest<"agent.form_draft.set.response">({
+      message: { type: "agent.form_draft.set.request", agentId, key, values },
+    });
+  }
+
   private requireAgentMemory(): void {
     if (this.lastServerInfoMessage?.features?.agentMemory !== true) {
       throw new Error("AGENT_MEMORY_UNAVAILABLE");

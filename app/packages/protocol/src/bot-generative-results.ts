@@ -423,6 +423,8 @@ export const ChoicesArgsSchema = z
   .strictObject({
     title: generativeLine(200).describe("The question being asked"),
     summary: generativeParagraph(600).optional().describe("Any context the person needs to choose"),
+    multiple: z.boolean().optional().describe("Let the person pick several options, then send"),
+    other: z.boolean().optional().describe("Add Other, where the person types their own answer"),
     options: z
       .array(
         z.strictObject({
@@ -587,6 +589,11 @@ export interface GenerativeResultEnvelope {
   type: typeof GENERATIVE_RESULT_SHOWN;
   component: GenerativeResultTool;
   value: unknown;
+  /**
+   * How show_choices is answered. Beside `value` rather than in it: an older app checks `value`
+   * strictly, and this way still draws the options as a pick-one question.
+   */
+  choice?: { multiple?: boolean; other?: boolean };
   note: string;
 }
 

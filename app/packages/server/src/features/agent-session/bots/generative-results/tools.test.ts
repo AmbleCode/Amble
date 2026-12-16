@@ -198,6 +198,19 @@ test("questions say the answer comes later, and never claim an approval", () => 
   ).toThrow(GENERATIVE_RESULT_INVALID);
 });
 
+test("pick-several and Other travel beside the value, which older apps check strictly", () => {
+  const options = [{ label: "Lint" }, { label: "Tests" }];
+  expect(
+    showGenerativeResult("show_choices", { title: "Fix?", options, multiple: true, other: true }),
+  ).toMatchObject({
+    value: { title: "Fix?", options },
+    choice: { multiple: true, other: true },
+  });
+  const plain = showGenerativeResult("show_choices", { title: "Fix?", options, multiple: false });
+  expect(plain.value).toEqual({ title: "Fix?", options });
+  expect(plain).not.toHaveProperty("choice");
+});
+
 const form = {
   title: "Book the room",
   fields: [
