@@ -147,6 +147,8 @@ export const DotChatSchema = z.strictObject({
   policy: BotsCapabilityPolicySchema.optional(),
   /** Device-local archive mirror. The host archive is authoritative; this keeps selection off it. */
   archivedAt: timestamp.optional(),
+  /** Device-local: the chat this one continues on another computer, until that computer created it. */
+  continues: id.optional(),
 });
 export const BOT_REMOVED_DOTS_LIMIT = 32;
 export const BOT_KEPT_DOTS_LIMIT = 64;
