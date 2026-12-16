@@ -8,6 +8,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { connectNewWorkspaceDaemonClient } from "./new-workspace";
 import { pluginRequirements } from "./plugin-fixture";
 import { waitForSettledPosition } from "./sheet-layout";
+import { expectMobileAgentSidebarVisible } from "./sidebar";
 
 /** Real usage-source plugin; its long report makes the Usage modal scroll. */
 export async function installTallUsageSource() {
@@ -453,8 +454,5 @@ export async function openCompactSidebar(page: Page): Promise<void> {
 }
 
 export async function expectCompactSidebarOpen(page: Page): Promise<void> {
-  await expect(page.getByRole("button", { name: "Close menu", exact: true })).toHaveAttribute(
-    "aria-expanded",
-    "true",
-  );
+  await expectMobileAgentSidebarVisible(page);
 }
