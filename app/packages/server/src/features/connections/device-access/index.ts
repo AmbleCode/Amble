@@ -4,6 +4,21 @@ import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 export const CONNECTED_ACCOUNTS_DENIED =
   "This chat was started from a device that isn't allowed to use this computer's connected accounts. The owner can allow it in Settings > Devices.";
 
+export const CONNECTED_ACCOUNTS_CHAT_DENIED =
+  "This chat can use this computer's connected accounts, and this device can't. Start a new chat, or ask the owner to allow it in Settings > Devices.";
+
+/**
+ * Whether words or approvals from all of `senders` may go into a chat owned by `chat`. A sender
+ * without the accounts may only reach a chat that doesn't have them either.
+ */
+export function mayReachChat<Owner>(
+  mayUse: (owner: Owner | undefined) => boolean,
+  senders: readonly (Owner | undefined)[],
+  chat: Owner | undefined,
+): boolean {
+  return senders.every(mayUse) || !mayUse(chat);
+}
+
 /** Where a server connects. Tokens are refreshed in place, so credentials are not compared. */
 function target(server: McpServerConfig): string {
   return server.type === "http" || server.type === "sse"

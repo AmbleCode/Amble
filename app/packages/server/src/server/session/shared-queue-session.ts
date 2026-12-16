@@ -341,3 +341,21 @@ const HANDLED: ReadonlySet<string> = new Set([
   "shared_queue_image_request",
   "shared_queue_file_request",
 ]);
+
+/** The chat a shared-queue request would put words into, if it puts any. */
+export function sharedQueuePromptTarget(msg: {
+  type: string;
+  agentId?: string;
+  items?: readonly unknown[];
+}): string | undefined {
+  switch (msg.type) {
+    case "shared_queue_publish_request":
+      return msg.items?.length ? msg.agentId : undefined;
+    case "shared_queue_stage_request":
+    case "shared_queue_edit_request":
+    case "shared.queue.send.request":
+      return msg.agentId;
+    default:
+      return undefined;
+  }
+}

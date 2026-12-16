@@ -159,6 +159,7 @@ describe("tools that spend saved credentials", () => {
 describe("connections_read", () => {
   const placement = <T>(record: T) => ({ record, assertCurrent: () => undefined });
   function resolve(permissions: readonly string[], choice: boolean) {
+    const session = {};
     const port = createServiceConnectionToolPort({
       paseoHome: tmpdir(),
       getHostTier: () => null,
@@ -167,7 +168,7 @@ describe("connections_read", () => {
         workspaceId: "w",
         provider: "claude",
         owner: { kind: "device", principalId: "phone" },
-        session: {},
+        session,
       }),
       isRemoteProvider: () => false,
       requirePrincipal: () => ({ permissions }),

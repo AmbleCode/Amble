@@ -5370,6 +5370,8 @@ function createToolCatalog(
     async ({ agentId: requestedAgentId, requestId, response }) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
       await protect.assertMayRespond(agentId, requestId, response);
+      if (callerAgentId && response.behavior !== "deny")
+        await agentManager.assertMaySpeakInto?.([resolveCallerAgent()?.owner], agentId);
       await respondToAgentPermission({
         agentManager,
         agentId,

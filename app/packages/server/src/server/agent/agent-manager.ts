@@ -1,6 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PromptTaskMode } from "@getpaseo/protocol/messages";
-import { withoutHostAccountServers } from "../../features/connections/device-access/index.js";
+import {
+  CONNECTED_ACCOUNTS_CHAT_DENIED,
+  mayReachChat,
+  withoutHostAccountServers,
+} from "../../features/connections/device-access/index.js";
 import { createHostMetadataWriteGuard } from "../file-explorer/host-metadata-policy.js";
 import { providerRunOptions } from "../../features/agent-session/agent-run-options/index.js";
 import type { McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
@@ -1865,6 +1869,33 @@ export class AgentManager {
     return !!agent && this.mayUseConnectedAccounts(agent.owner);
   }
 
+  /**
+   * Refuses a message, schedule run or approval from a device without the connected accounts when
+   * it is aimed at a chat that has them, loaded or not. `senders` are everyone it speaks for.
+   */
+  async assertMaySpeakInto(
+    senders: readonly (AgentOwner | undefined)[],
+    agentId: string,
+  ): Promise<void> {
+    if (senders.every((owner) => this.mayUseConnectedAccounts(owner))) return;
+    const chat = this.agents.get(agentId) ?? (await this.registry?.get(agentId));
+    if (chat) this.assertReachable(senders, chat.owner);
+  }
+
+  /** The same at a synchronous turn admission, where the chat is already loaded. */
+  assertMaySpeakIntoLoaded(senders: readonly (AgentOwner | undefined)[], agentId: string): void {
+    const chat = this.agents.get(agentId);
+    if (chat) this.assertReachable(senders, chat.owner);
+  }
+
+  private assertReachable(
+    senders: readonly (AgentOwner | undefined)[],
+    chat: AgentOwner | undefined,
+  ): void {
+    if (!mayReachChat((owner) => this.mayUseConnectedAccounts(owner), senders, chat))
+      throw new Error(CONNECTED_ACCOUNTS_CHAT_DENIED);
+  }
+
   /** No stored owner (this computer's own chats), or one verified as an Owner now. */
   isOwnerHeld(owner: AgentOwner | undefined): boolean {
     return !owner || this.agentOwnerCheck?.(owner) === true;
@@ -2472,6 +2503,11 @@ export class AgentManager {
     targetAgentId: string,
     actor?: OwnerConnectionActor,
   ): Promise<void> | undefined {
+    const source = this.agents.get(sourceAgentId);
+    if (source && !this.mayUseConnectedAccounts(source.owner))
+      return this.assertMaySpeakInto([source.owner], targetAgentId).then(() =>
+        this.agentMessageAuthority?.(sourceAgentId, targetAgentId, actor),
+      );
     return this.agentMessageAuthority?.(sourceAgentId, targetAgentId, actor);
   }
 
