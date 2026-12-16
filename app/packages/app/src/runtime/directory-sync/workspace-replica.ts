@@ -19,7 +19,6 @@ import {
 } from "@/contexts/session-workspace-upserts";
 import { resolveWorkspaceMapKeyByIdentity } from "@/utils/workspace-identity";
 import type { DirectoryReplicaMutation } from "@/runtime/replica-cache";
-import { traceDirectory } from "@/runtime/directory-trace";
 
 export type WorkspaceDirectoryDelta =
   | Extract<SessionOutboundMessage, { type: "workspace_update" | "project.update" }>["payload"]
@@ -170,7 +169,6 @@ export class WorkspaceDirectoryReplica {
     ) {
       return;
     }
-    traceDirectory("workspace_update remove", { id: delta.id });
     this.recordBatchWorkspaceDelete(delta.id, batch);
     if (delta.emptyProject) {
       this.recordBatchProjectUpsert(normalizeProjectDescriptor(delta.emptyProject), batch);

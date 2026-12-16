@@ -115,17 +115,17 @@ test("integrates the real filesystem adapter with the XCTest input bridge", asyn
   });
   // Wait on state (the request file appearing), not a fixed handful of short
   // polls: a loaded runner can take longer than that to write the request.
-  let settled = false;
-  const watched = pending.then(
-    () => {
-      settled = true;
-    },
-    () => {
-      settled = true;
-    },
-  );
+  const state = { settled: false };
+  const watched = (async () => {
+    try {
+      await pending;
+    } catch {
+      // The outcome is checked by `await pending` below.
+    }
+    state.settled = true;
+  })();
   let answeredRequest = false;
-  while (!settled && !answeredRequest) {
+  while (!state.settled && !answeredRequest) {
     try {
       const request = JSON.parse(
         await readFile(path.join(f.directory, "request.json"), "utf8"),
