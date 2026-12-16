@@ -115,7 +115,7 @@ test("the footer and the Quick Access Bar keep their fixed controls", async ({ p
   await setFooterItemVisible(page, "usage", false);
   await leaveSettings(page);
   await expectFooterItemHidden(page, "usage");
-  await expectFooterSeparator(page, true);
+  await expectFooterSeparator(page, false);
   await expectFooter(page);
   await footerScreenshot(page, "footer-desktop-without-rows");
   // The phone sidebar has no footer; Add project is in its More sheet.

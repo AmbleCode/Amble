@@ -50,25 +50,25 @@ async function qaScreenshot(page: Page, name: string, area?: Locator) {
 }
 
 /**
- * Docked footer rows sit above the footer's separator, so they are measured against the footer's
+ * Docked footer rows sit below the footer's separator, so they are measured against the footer's
  * 8px row rail. A phone lists them in the More sheet, which needs no rail check.
  */
 async function expectFooterRow(page: Page, row: Locator) {
   await expect
     .poll(async () => {
-      const below = visibleTestId(page, "sidebar-footer-separator");
+      const above = visibleTestId(page, "sidebar-footer-separator");
       const rail = visibleTestId(page, "sidebar-footer");
       const inset = 8;
       const line = (await rail.boundingBox())!;
-      const separator = (await below.boundingBox())!;
+      const separator = (await above.boundingBox())!;
       const box = (await row.boundingBox())!;
       return {
-        aboveBottomLine: box.y + box.height <= separator.y,
+        belowSeparator: box.y >= separator.y + separator.height,
         alignedLeft: Math.abs(box.x - (line.x + inset)) < 1,
         alignedRight: Math.abs(box.x + box.width - (line.x + line.width - inset)) < 1,
       };
     })
-    .toEqual({ aboveBottomLine: true, alignedLeft: true, alignedRight: true });
+    .toEqual({ belowSeparator: true, alignedLeft: true, alignedRight: true });
 }
 
 function botRow(page: Page, rowId: string): Locator {
