@@ -8,6 +8,8 @@ export interface McpOauthRecord {
   tokenEndpoint: string;
   clientId: string;
   clientSecret?: string;
+  /** Set for a device-flow sign-in, which renews without a secret or a resource parameter. */
+  grant?: "device";
   /** Absent means the secret goes in the token form. */
   tokenAuthMethod?: "client_secret_basic";
   scope?: string;

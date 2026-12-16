@@ -47,7 +47,8 @@ export function connectorHint(
   },
 ): string | null {
   const { stage, account, reconnecting, name, computer } = input;
-  if (stage === "waiting") return reconnecting ? null : tx(t, "waitingHint", { computer });
+  if (stage === "waiting")
+    return reconnecting || account.deviceSignIn?.prompt ? null : tx(t, "waitingHint", { computer });
   if (stage === "reconnect") {
     return tx(t, account.authKind === "oauth2" ? "reconnectOauth" : "reconnectKey", { name });
   }
