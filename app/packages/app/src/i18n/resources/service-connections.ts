@@ -86,7 +86,7 @@ export interface ServiceConnectionsCopy {
   >;
   categories: Record<"email" | "calendar" | "files" | "messaging" | "projects", string>;
   status: Record<"connected" | "needsReauth" | "notConnected" | "unavailable" | "waiting", string>;
-  actions: Record<"connect" | "reconnect" | "disconnect" | "openSignIn", string>;
+  actions: Record<"connect" | "reconnect" | "disconnect" | "openSignIn" | "switchAccount", string>;
   hints: Record<"account" | "needsReauth", string>;
   /** Shown when this app cannot receive the provider's redirect. */
   remoteSignIn: Record<"title" | "relay" | "network" | "onComputer", string>;
@@ -286,6 +286,7 @@ const en: ServiceConnectionsCopy = {
     reconnect: "Reconnect",
     disconnect: "Disconnect",
     openSignIn: "Open sign-in",
+    switchAccount: "Switch account",
   },
   hints: {
     account: "Signed in as {{account}}",
@@ -504,6 +505,7 @@ const ar: ServiceConnectionsCopy = {
     reconnect: "إعادة الاتصال",
     disconnect: "قطع الاتصال",
     openSignIn: "فتح تسجيل الدخول",
+    switchAccount: "تبديل الحساب",
   },
   hints: {
     account: "مسجّل الدخول باسم {{account}}",
@@ -710,6 +712,7 @@ const es: ServiceConnectionsCopy = {
     reconnect: "Reconectar",
     disconnect: "Desconectar",
     openSignIn: "Abrir inicio de sesión",
+    switchAccount: "Cambiar de cuenta",
   },
   hints: {
     account: "Sesión iniciada como {{account}}",
@@ -920,6 +923,7 @@ const fr: ServiceConnectionsCopy = {
     reconnect: "Reconnecter",
     disconnect: "Déconnecter",
     openSignIn: "Ouvrir la connexion",
+    switchAccount: "Changer de compte",
   },
   hints: {
     account: "Connecté en tant que {{account}}",
@@ -1123,6 +1127,7 @@ const ja: ServiceConnectionsCopy = {
     reconnect: "再接続",
     disconnect: "切断",
     openSignIn: "サインインを開く",
+    switchAccount: "アカウントを切り替え",
   },
   hints: {
     account: "{{account}} でサインイン中",
@@ -1318,6 +1323,7 @@ const ko: ServiceConnectionsCopy = {
     reconnect: "다시 연결",
     disconnect: "연결 해제",
     openSignIn: "로그인 열기",
+    switchAccount: "계정 전환",
   },
   hints: {
     account: "{{account}}(으)로 로그인됨",
@@ -1524,6 +1530,7 @@ const ptBR: ServiceConnectionsCopy = {
     reconnect: "Reconectar",
     disconnect: "Desconectar",
     openSignIn: "Abrir entrada",
+    switchAccount: "Trocar de conta",
   },
   hints: {
     account: "Conectado como {{account}}",
@@ -1729,6 +1736,7 @@ const ru: ServiceConnectionsCopy = {
     reconnect: "Переподключить",
     disconnect: "Отключить",
     openSignIn: "Открыть вход",
+    switchAccount: "Сменить аккаунт",
   },
   hints: {
     account: "Вход выполнен как {{account}}",
@@ -1935,6 +1943,7 @@ const uk: ServiceConnectionsCopy = {
     reconnect: "Перепідключити",
     disconnect: "Відключити",
     openSignIn: "Відкрити вхід",
+    switchAccount: "Змінити обліковий запис",
   },
   hints: {
     account: "Вхід виконано як {{account}}",
@@ -2125,6 +2134,7 @@ const zhCN: ServiceConnectionsCopy = {
     reconnect: "重新连接",
     disconnect: "断开连接",
     openSignIn: "打开登录",
+    switchAccount: "切换账号",
   },
   hints: {
     account: "已登录为 {{account}}",
