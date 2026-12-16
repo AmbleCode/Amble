@@ -87,6 +87,67 @@ describe("OAuth access token refresh", () => {
     });
   });
 
+  it("does not restore a credential that was disconnected while its refresh was in flight", async () => {
+    const store = createOAuthCredentialStore(home());
+    store.write("gmail", {
+      accessToken: "old-access",
+      refreshToken: "refresh-1",
+      expiresAt: NOW - 1000,
+      scopes: [],
+      connectedAt: "2026-10-31T12:00:00.000Z",
+    });
+    const fetchImpl = vi.fn(async () => {
+      store.remove("gmail");
+      return Response.json({ access_token: "new-access", expires_in: 3600 });
+    });
+    const provider = createAccessTokenProvider({
+      store,
+      clients,
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      now: () => NOW,
+    });
+
+    await expect(provider.getAccessToken("gmail")).resolves.toEqual({
+      status: "error",
+      code: "not_connected",
+    });
+    expect(store.read("gmail")).toBeNull();
+  });
+
+  it("keeps a new sign-in that landed while an older refresh was in flight", async () => {
+    const store = createOAuthCredentialStore(home());
+    store.write("gmail", {
+      accessToken: "old-access",
+      refreshToken: "refresh-1",
+      expiresAt: NOW - 1000,
+      scopes: [],
+      connectedAt: "2026-10-31T12:00:00.000Z",
+    });
+    const replacement = {
+      accessToken: "other-access",
+      refreshToken: "other-refresh",
+      expiresAt: NOW + 3_600_000,
+      scopes: [],
+      connectedAt: "2026-10-31T13:00:00.000Z",
+    };
+    const fetchImpl = vi.fn(async () => {
+      store.write("gmail", replacement);
+      return Response.json({ access_token: "stale-access", expires_in: 3600 });
+    });
+    const provider = createAccessTokenProvider({
+      store,
+      clients,
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      now: () => NOW,
+    });
+
+    await expect(provider.getAccessToken("gmail")).resolves.toEqual({
+      status: "ok",
+      accessToken: "other-access",
+    });
+    expect(store.read("gmail")).toEqual(replacement);
+  });
+
   it("reports needs_reauth on a rejected refresh and keeps the stored values", async () => {
     const store = createOAuthCredentialStore(home());
     store.write("gmail", {
