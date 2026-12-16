@@ -371,7 +371,6 @@ export function executeDesktopCandidate(
     );
     for (const expected of [
       'appId: net.lyrestudio.lyre.desktop',
-      '  executableName: Lyre Foundation',
       '  executableName: Amble',
       '  executableName: lyre',
       'publish: null',
@@ -382,6 +381,11 @@ export function executeDesktopCandidate(
           'Staged foundation identity or packaging gates changed; explicit review required.',
         );
     }
+    // macOS (Amble.app) and Windows (Amble.exe) each declare the Amble executable.
+    if (config.split(/\r?\n/).filter((line) => line === '  executableName: Amble').length !== 2)
+      throw new Error(
+        'Staged foundation identity or packaging gates changed; explicit review required.',
+      );
     const evidence = resolve(options.evidence);
     if (inside(source.stage, evidence) || existsSync(evidence))
       throw new Error('Use a new evidence directory outside frozen staging.');

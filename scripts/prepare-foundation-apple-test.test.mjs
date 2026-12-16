@@ -111,7 +111,7 @@ test('commands retain explicit unsigned desktop policy and manual non-submission
   assert.ok(desktop.includes("cd '/tmp/Amble'\\''s stage/app'"));
   assert.match(desktop, /--publish never -c\.mac\.identity=null -c\.mac\.notarize=false/);
   assert.match(desktop, /packaged-app-smoke\.js/);
-  assert.ok(desktop.includes('mac-arm64/Lyre Foundation.app'));
+  assert.ok(desktop.includes('mac-arm64/Amble.app'));
   const ios = buildInstructions({ stage, target: 'ios', arch: 'arm64' }).join('\n');
   assert.match(ios, /APP_VARIANT=production/);
   for (const command of ios

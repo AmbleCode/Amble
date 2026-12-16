@@ -98,7 +98,7 @@ function retainedRows(receipt) {
 
 function exactSigningPatterns(app, receipt) {
   assert(path.isAbsolute(app) && path.resolve(app) === app);
-  assert.equal(path.basename(app), "Lyre Foundation.app");
+  assert.equal(path.basename(app), "Amble.app");
   const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return retainedRows(receipt).map((row) => "^" + escape(path.join(app, row.relative)) + "$");
 }
@@ -187,7 +187,7 @@ function createConfig({ stage, expectedApp, receiptFile, receiptSha256, evidence
   }
   assert.equal(
     expectedApp,
-    path.join(stage, "app/packages/desktop/release/mac-arm64/Lyre Foundation.app"),
+    path.join(stage, "app/packages/desktop/release/mac-arm64/Amble.app"),
   );
   const receipt = loadReceipt(receiptFile, receiptSha256);
   const desktop = path.join(stage, "app/packages/desktop");
@@ -197,8 +197,8 @@ function createConfig({ stage, expectedApp, receiptFile, receiptSha256, evidence
   function contextApp(context) {
     assert.equal(context.electronPlatformName, "darwin");
     assert.equal(context.arch, 3);
-    assert.equal(context.packager.appInfo.productFilename, "Lyre Foundation");
-    assert.equal(path.join(context.appOutDir, "Lyre Foundation.app"), expectedApp);
+    assert.equal(context.packager.appInfo.productFilename, "Amble");
+    assert.equal(path.join(context.appOutDir, "Amble.app"), expectedApp);
     return expectedApp;
   }
   function record(phase, context) {
