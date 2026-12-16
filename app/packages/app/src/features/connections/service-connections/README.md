@@ -162,3 +162,7 @@ that already holds it (`use-access-overview.ts`) and stores nothing, changes not
 permission. A source that cannot be read is named as unchecked; "nothing can start an agent" is said
 only when every source was read, and "nothing is connected" only when both app lists were.
 Timed schedules and Bot responsibilities are not listed; the card says they are elsewhere.
+
+A one-click connection is drawn as `SignInCard` (`../connectors/sign-in-card.tsx`) on both sheets:
+"Continue with …" while it can be started, then waiting, failed or connected with Disconnect. Keys,
+tokens and an own client stay below the card.
