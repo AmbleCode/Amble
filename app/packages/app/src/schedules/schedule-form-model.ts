@@ -945,6 +945,10 @@ function buildInitialAgentState(
   };
 }
 
+function initialContextFrom(schedule: ScheduleFormSnapshot["schedule"]) {
+  return { contextFrom: schedule?.contextFrom ?? "" };
+}
+
 function buildInitialState(snapshot: ScheduleFormSnapshot): ScheduleFormState {
   const draft = snapshot.mode === "create" ? snapshot.defaults.initialDraft : undefined;
   const selectedServerId = resolveInitialServerId(snapshot);
@@ -971,7 +975,7 @@ function buildInitialState(snapshot: ScheduleFormSnapshot): ScheduleFormState {
       ? { prompt: snapshot.defaults.initialAgentTarget.prompt }
       : {}),
     maxRuns: formatInitialMaxRuns(snapshot.schedule),
-    contextFrom: snapshot.schedule?.contextFrom ?? "",
+    ...initialContextFrom(snapshot.schedule),
     cadence: initialCadence,
     submitCadence: resolveInitialSubmitCadence(snapshot.schedule, initialCadence),
     runOn: snapshot.schedule?.runOn ?? { type: "local" },
