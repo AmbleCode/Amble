@@ -109,14 +109,14 @@ export default function PluginsScreen() {
                 title={skill.title}
                 description={skill.summary || `/${skill.slug}`}
                 alert={
-                  skill.needsReview
+                  (skill as { needsReview?: boolean }).needsReview
                     ? "Changed since you approved it. Turn on to review it again."
                     : undefined
                 }
                 trailing={
                   <Toggle
                     label={`Use ${skill.title}`}
-                    value={on.has(skill.slug) && !skill.needsReview}
+                    value={on.has(skill.slug) && !(skill as { needsReview?: boolean }).needsReview}
                     disabled={Boolean(action.busy) || !granted.data}
                     onValueChange={(enabled) => {
                       void setSkill(skill.slug, enabled);

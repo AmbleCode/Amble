@@ -184,7 +184,7 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.md,
   },
   cellText: { flex: 1, minWidth: 0 },
-  raw: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.xs },
+  raw: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   fact: { flexDirection: "row", justifyContent: "space-between", gap: theme.spacing[4] },
   label: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   value: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },

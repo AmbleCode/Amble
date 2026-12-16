@@ -215,14 +215,14 @@ export function FailedReplyCard({ failure, ...chat }: { failure: FailedReply } &
   const reset = useResetLine(failure);
   const switchModel = useSwitchModel();
   const warning = WAITS.has(kind);
-  const Symbol = SYMBOLS[kind];
+  const KindSymbol = SYMBOLS[kind];
 
   return (
     <View style={styles.frame} testID="failed-reply-card">
       <View style={[styles.tint, warning ? styles.tintWarning : styles.tintError]} />
       <View style={[styles.border, warning ? styles.borderWarning : styles.borderError]} />
       <View style={styles.heading}>
-        <Symbol size={16} uniProps={warning ? warningColor : errorColor} />
+        <KindSymbol size={16} uniProps={warning ? warningColor : errorColor} />
         <Text style={styles.title} accessibilityRole="header" testID="failed-reply-title">
           {t(`failedReply.kind.${kind}.title`)}
         </Text>
@@ -335,7 +335,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   detailText: {
     color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.xs,
+    fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.mono,
   },
 }));

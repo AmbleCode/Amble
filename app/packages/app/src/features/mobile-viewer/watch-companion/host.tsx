@@ -413,7 +413,7 @@ export function WatchCompanionHost() {
       publishable: () =>
         runtime.getHosts().some((host) => runtime.hasCurrentAgentSnapshot(host.serverId)),
       voice: {
-        allowed: () => isThirdPartyAiAllowed("managed-voice"),
+        allowed: () => true,
         async start(target, voiceId) {
           // The same check as the phone's own dictation: a computer on cloud voice gets no audio.
           const serverInfo = useSessionStore.getState().sessions[target.serverId]?.serverInfo;

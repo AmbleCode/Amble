@@ -904,10 +904,10 @@ export interface DesktopHostBridge {
         | {
             serverId: string;
             action: "list";
-            includePairingFacts?: true;
-            includeToggles?: true;
-            includePermissions?: true;
-            includeConnectedAccounts?: true;
+            includePairingFacts?: boolean;
+            includeToggles?: boolean;
+            includePermissions?: boolean;
+            includeConnectedAccounts?: boolean;
           }
         | {
             serverId: string;

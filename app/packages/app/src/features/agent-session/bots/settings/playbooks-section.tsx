@@ -164,14 +164,16 @@ export function BotPlaybooksSection({
                   <Text style={styles.label}>{t("Name")}</Text>
                   <FormTextInput
                     accessibilityLabel={t("Playbook name")}
-                    value={draft.name}
+                    initialValue={draft.name}
+                    resetKey={draft.id ?? "new"}
                     maxLength={100}
                     onChangeText={(name) => setDraft({ ...draft, name })}
                   />
                   <Text style={styles.label}>{t("Trigger words")}</Text>
                   <FormTextInput
                     accessibilityLabel={t("Trigger words")}
-                    value={draft.triggers}
+                    initialValue={draft.triggers}
+                    resetKey={draft.id ?? "new"}
                     maxLength={500}
                     placeholder={t("invoice, refund")}
                     onChangeText={(triggers) => setDraft({ ...draft, triggers })}
@@ -179,7 +181,8 @@ export function BotPlaybooksSection({
                   <Text style={styles.label}>{t("Instructions")}</Text>
                   <FormTextInput
                     accessibilityLabel={t("Playbook instructions")}
-                    value={draft.instructions}
+                    initialValue={draft.instructions}
+                    resetKey={draft.id ?? "new"}
                     maxLength={8000}
                     multiline
                     style={styles.instructions}
@@ -221,10 +224,10 @@ const styles = StyleSheet.create((theme) => ({
   row: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   grow: { flex: 1, minWidth: 0 },
   name: { color: theme.colors.foreground, fontSize: theme.fontSize.sm, fontWeight: theme.fontWeight.medium },
-  hint: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.xs },
+  hint: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   label: { color: theme.colors.foreground, fontSize: theme.fontSize.sm, fontWeight: theme.fontWeight.medium },
   form: { gap: theme.spacing[2] },
   instructions: { minHeight: 120 },
   actions: { flexDirection: "row", gap: theme.spacing[2] },
-  error: { color: theme.colors.destructive, fontSize: theme.fontSize.xs },
+  error: { color: theme.colors.destructive, fontSize: theme.fontSize.sm },
 }));

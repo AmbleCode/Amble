@@ -21,7 +21,6 @@ import {
   type VoiceRuntimeSnapshot,
   type VoiceRuntimeTelemetrySnapshot,
 } from "@/voice/voice-runtime";
-import { isThirdPartyAiAllowed } from "@/features/safety/third-party-ai-consent";
 import { loadThinkingCue } from "@/voice/thinking-cue";
 
 interface VoiceContextValue extends VoiceRuntimeSnapshot {
@@ -153,7 +152,8 @@ export function VoiceProvider({ children }: VoiceProviderProps) {
       engine,
       getServerInfo: (serverId) =>
         useSessionStore.getState().getSession(serverId)?.serverInfo ?? null,
-      isThirdPartyAiAllowed: () => isThirdPartyAiAllowed("managed-voice"),
+      // Hosted voice is gone (#364): audio only goes to the computer's own speech model.
+      isThirdPartyAiAllowed: () => true,
       activateKeepAwake: async (tag) => {
         await activateKeepAwakeAsync(tag);
       },
