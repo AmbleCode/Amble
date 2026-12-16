@@ -38,6 +38,15 @@ export function isConnectorToolName(
   );
 }
 
+/** A registry entry as an MCP app view may reach it: a connector app only on an included plan. */
+export function planAllowedServer<Server extends McpServerConfig>(
+  name: string,
+  server: Server | undefined,
+  included: boolean,
+): Server | undefined {
+  return server && !included && isConnectorServer(name, server) ? undefined : server;
+}
+
 type Register<Config, Input, Context, Result> = (
   name: string,
   config: Config,

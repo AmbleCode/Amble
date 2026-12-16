@@ -420,7 +420,7 @@ import {
   type CrossHostToolAccess,
 } from "../features/cross-host/cross-host-tools/index.js";
 import { readIntegrationContext } from "../features/connections/integration-context/index.js";
-import { isConnectorServer } from "../features/connections/plan/index.js";
+import { planAllowedServer } from "../features/connections/plan/index.js";
 import { createConfigurationPreflightSession } from "../features/safety/configuration-preflight-session/index.js";
 import { createConfigurationPreflightSources } from "../features/safety/configuration-preflight-sources/index.js";
 import {
@@ -5476,12 +5476,11 @@ export class Session {
       allowed: () => this.allowsOwnerAdmin(),
       server: (name) => {
         const servers = this.daemonConfigStore.get().mcp?.servers;
-        const server = servers && Object.hasOwn(servers, name) ? servers[name] : undefined;
-        const refused =
-          server &&
-          this.agentManager.connectionsIncluded?.() === false &&
-          isConnectorServer(name, server);
-        return refused ? undefined : server;
+        return planAllowedServer(
+          name,
+          servers && Object.hasOwn(servers, name) ? servers[name] : undefined,
+          this.agentManager.connectionsIncluded?.() !== false,
+        );
       },
       emit: (message) => this.emit(message),
     });

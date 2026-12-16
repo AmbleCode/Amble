@@ -9,6 +9,7 @@ import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { findConnector } from "../connectors/catalog.js";
 import { ConnectorAccountStore } from "../connectors/store.js";
 import { ConnectorsService } from "../connectors/service.js";
+import { HostSettingsSession } from "../../../server/session/host-settings-session.js";
 import { createServiceConnectionToolPort } from "../service-connections/agent-tools.js";
 import { connectionFixture } from "../service-connections/test-fixtures.js";
 import {
@@ -16,6 +17,7 @@ import {
   connectionsIncluded,
   guardConnectionsPlanTools,
   isConnectorServer,
+  planAllowedServer,
   planGatedIntegrationContext,
 } from "./index.js";
 
@@ -128,6 +130,46 @@ describe("the linked-context tools", () => {
     );
     expect(result).toMatchObject({ message: included ? "reached" : CONNECTIONS_PLAN_REQUIRED });
     expect(resolve).toHaveBeenCalledTimes(included ? 1 : 0);
+  });
+});
+
+describe("MCP app views", () => {
+  it.each([true, false])("reach a connector app only when included: %s", (included) => {
+    expect(planAllowedServer("amble-connector-github", connector, included)).toBe(
+      included ? connector : undefined,
+    );
+    expect(planAllowedServer("mine", manual, included)).toBe(manual);
+  });
+});
+
+describe("saving a linked-context token", () => {
+  it.each([true, false])("is allowed only when included: %s", async (included) => {
+    const paseoHome = await mkdtemp(path.join(tmpdir(), "amble-connections-plan-"));
+    dirs.push(paseoHome);
+    const emit = vi.fn();
+    const session = new HostSettingsSession({
+      paseoHome,
+      connectionsIncluded: () => included,
+      canManage: () => true,
+      emit,
+    } as unknown as ConstructorParameters<typeof HostSettingsSession>[0]);
+    const send = (message: object) => session.handle(message as never);
+    const saved = send({
+      type: "integrations.connection.save.request",
+      requestId: "save",
+      provider: "linear",
+      token: "lin_api_synthetic0000000000000000000000000000",
+    });
+    if (included) await saved;
+    else await expect(saved).rejects.toThrow(CONNECTIONS_PLAN_REQUIRED);
+    expect(emit).toHaveBeenCalledTimes(included ? 1 : 0);
+    await send({ type: "integrations.connection.list.request", requestId: "list" });
+    await send({
+      type: "integrations.connection.remove.request",
+      requestId: "remove",
+      provider: "linear",
+    });
+    expect(emit).toHaveBeenCalledTimes(included ? 3 : 2);
   });
 });
 
