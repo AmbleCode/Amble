@@ -70,6 +70,7 @@ async function refresh(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
+    const revision = options.store.revision(providerId);
     const response = await options.fetchImpl(OAUTH_ENDPOINTS[service.family].token, {
       method: "POST",
       redirect: "error",
@@ -86,6 +87,14 @@ async function refresh(
     const scopes = parsed.data.scope
       ? parsed.data.scope.split(/\s+/).filter((scope) => scope.length > 0)
       : credential.scopes;
+    // Disconnect or a new sign-in landed while the provider was answering; never write over it.
+    if (options.store.revision(providerId) !== revision) {
+      const current = options.store.read(providerId);
+      if (!current) return { status: "error", code: "not_connected" };
+      if (current.expiresAt - REFRESH_SKEW_MS > options.now())
+        return { status: "ok", accessToken: current.accessToken };
+      return { status: "error", code: "needs_reauth" };
+    }
     options.store.write(providerId, {
       ...credential,
       accessToken: parsed.data.access_token,
