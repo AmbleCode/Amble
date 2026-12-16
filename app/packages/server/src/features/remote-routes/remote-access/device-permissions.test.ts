@@ -97,9 +97,7 @@ describe("RemoteAccess.setPermissions", () => {
   ])("refuses %s", (_name, extra) => {
     const { snapshot, access } = setup();
     seed(snapshot, "other", extra);
-    expect(() => access.setPermissions("other", ["daemon.manage"])).toThrow(
-      "OWNER_ACCOUNT_DENIED",
-    );
+    expect(() => access.setPermissions("other", ["daemon.manage"])).toThrow("OWNER_ACCOUNT_DENIED");
   });
 });
 
@@ -198,7 +196,10 @@ describe("owner management", () => {
   });
 
   it("refuses a device without access.manage", async () => {
-    const result = await manage(["daemon.manage", "workspace.write"], edit("phone", ["daemon.read"]));
+    const result = await manage(
+      ["daemon.manage", "workspace.write"],
+      edit("phone", ["daemon.read"]),
+    );
     expect(result.reply.type).toBe("lyre.identity.denied");
     expect(result.phone).toEqual([...OWNER_PERMISSIONS]);
   });
