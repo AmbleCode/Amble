@@ -55,6 +55,7 @@ import { BotManageSection } from "./settings/manage-section";
 import { duplicateBot, duplicateName } from "./settings/model";
 import { useBotsRosterPreferences } from "./settings/roster-preferences";
 import { BotStatusSection } from "./settings/status-section";
+import { BotPlaybooksSection } from "./settings/playbooks-section";
 import { PaneRows, PaneSurfaceProvider } from "./settings/pane-rows";
 import { modelSummaryOf, voiceSummary } from "./settings/summaries";
 import { keepsBotModelSetting } from "./model-selection";
@@ -912,6 +913,7 @@ export function DotSettings({
     <PaneSurfaceProvider>
       <View key={dot.id} ref={contentRef} collapsable={false} style={styles.section}>
         {identitySection}
+        <BotPlaybooksSection dot={dot} data={data} serverId={botServerId} />
         {places ? chatsSection : null}
         <BotStatusSection capabilities={capabilities} port={tools?.settingsHost} />
         {actions.renderSharingControls?.(dot, visible)}
@@ -984,6 +986,7 @@ export function DotSettings({
               Profile: (
                 <>
                   {identitySection}
+                  <BotPlaybooksSection dot={dot} data={data} serverId={botServerId} />
                   <PetSettings choice={dot.mascot} botId={dot.id} />
                   {voiceRow}
                   <BotStatusSection capabilities={capabilities} port={tools?.settingsHost} />

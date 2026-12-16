@@ -31,6 +31,13 @@ import {
   type BotsSkillGrants,
 } from "./skill-grants.js";
 import {
+  BOT_PLAYBOOKS_PER_BOT_CAP,
+  BotsPlaybooksStateSchema,
+  cleanPlaybookInput,
+  emptyPlaybooks,
+} from "./playbooks.js";
+import { scanSkillText } from "../../../agent-learning/skill-authoring/skill-guard.js";
+import {
   BotsKnowledgeError,
   BotsKnowledgeStateSchema,
   type BotsKnowledgeAccess,
@@ -1064,6 +1071,114 @@ ${row.content}`) === key,
     return found;
   }
 
+  private async loadPlaybooks(access: BotsKnowledgeAccess) {
+    const store = this.ports.playbooks;
+    if (!store) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const parsed = BotsPlaybooksStateSchema.safeParse(
+      (await store.load(access.ownerId)) ?? emptyPlaybooks(),
+    );
+    if (!parsed.success) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    return parsed.data;
+  }
+
+  private playbooksResult(dotId: string, playbooks: BotsPlaybooksState["playbooks"]) {
+    return {
+      type: "playbooks" as const,
+      playbooks: playbooks
+        .filter((playbook) => playbook.dotId === dotId)
+        .map(({ dotId: _dotId, ...playbook }) => playbook),
+    };
+  }
+
+  private async operationListPlaybooks(
+    context: KnowledgeOperationContext,
+    _request: Extract<BotKnowledgeRequest, { action: "list_playbooks" }>,
+  ): Promise<BotKnowledgeResult> {
+    const { access, currentScope, pageBinding } = context;
+    this.owner(access);
+    if (!this.ports.playbooks) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const state = await this.loadPlaybooks(access);
+    await currentScope();
+    return this.playbooksResult(pageBinding.dotId, state.playbooks);
+  }
+
+  private async operationSavePlaybook(
+    context: KnowledgeOperationContext,
+    request: Extract<BotKnowledgeRequest, { action: "save_playbook" }>,
+  ): Promise<BotKnowledgeResult> {
+    const { access, currentScope, pageBinding } = context;
+    this.owner(access);
+    const store = this.ports.playbooks;
+    if (!store) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const input = cleanPlaybookInput(request);
+    if (scanSkillText(`${input.name}\n${input.instructions}`).severity !== "none")
+      fail("BOT_KNOWLEDGE_INVALID");
+    const state = await this.loadPlaybooks(access);
+    const mine = state.playbooks.filter((row) => row.dotId === pageBinding.dotId);
+    const existing = request.playbookId
+      ? mine.find((row) => row.id === request.playbookId)
+      : undefined;
+    if (request.playbookId && !existing) fail("BOT_KNOWLEDGE_NOT_FOUND");
+    if (!existing && mine.length >= BOT_PLAYBOOKS_PER_BOT_CAP) fail("BOT_KNOWLEDGE_LIMIT");
+    const saved = {
+      id: existing?.id ?? this.ports.newId?.() ?? randomUUID(),
+      dotId: pageBinding.dotId,
+      ...input,
+    };
+    const playbooks = existing
+      ? state.playbooks.map((row) =>
+          row.dotId === pageBinding.dotId && row.id === existing.id ? saved : row,
+        )
+      : [...state.playbooks, saved];
+    const next = BotsPlaybooksStateSchema.safeParse({ version: 1, playbooks });
+    if (!next.success) fail("BOT_KNOWLEDGE_INVALID");
+    await currentScope();
+    await store.save(access.ownerId, next.data);
+    await currentScope();
+    return this.playbooksResult(pageBinding.dotId, next.data.playbooks);
+  }
+
+  private async operationDeletePlaybook(
+    context: KnowledgeOperationContext,
+    request: Extract<BotKnowledgeRequest, { action: "delete_playbook" }>,
+  ): Promise<BotKnowledgeResult> {
+    const { access, currentScope, pageBinding } = context;
+    this.owner(access);
+    const store = this.ports.playbooks;
+    if (!store) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const state = await this.loadPlaybooks(access);
+    const mine = state.playbooks.filter((row) => row.dotId === pageBinding.dotId);
+    if (!mine.some((row) => row.id === request.playbookId)) fail("BOT_KNOWLEDGE_NOT_FOUND");
+    const next = BotsPlaybooksStateSchema.safeParse({
+      version: 1,
+      playbooks: state.playbooks.filter(
+        (row) => !(row.dotId === pageBinding.dotId && row.id === request.playbookId),
+      ),
+    });
+    if (!next.success) fail("BOT_KNOWLEDGE_INVALID");
+    await currentScope();
+    await store.save(access.ownerId, next.data);
+    await currentScope();
+    return this.playbooksResult(pageBinding.dotId, next.data.playbooks);
+  }
+
+  /** Playbooks kept for this Bot's page binding, read at turn start to match the first message. */
+  async readPlaybooks(
+    access: BotsKnowledgeAccess,
+    agentId: string,
+    signal?: AbortSignal,
+  ) {
+    const current = await this.check(access, signal);
+    const page = await this.scope(current, agentId, signal);
+    if (!this.ports.playbooks) return [];
+    const state = await this.loadPlaybooks(current);
+    const mine = state.playbooks.filter((row) => row.dotId === page.dotId);
+    const fresh = await this.scope(current, agentId, signal);
+    if (fresh.dotId !== page.dotId || fresh.revision !== page.revision)
+      fail("BOT_KNOWLEDGE_DENIED");
+    return mine;
+  }
+
   private async operationReadSkill(
     context: KnowledgeOperationContext,
     request: Extract<BotKnowledgeRequest, { action: "read_skill" }>,
@@ -1301,6 +1416,12 @@ ${row.content}`) === key,
         return this.operationListSkillGrants(context, request);
       case "set_skill_grant":
         return this.operationSetSkillGrant(context, request);
+      case "list_playbooks":
+        return this.operationListPlaybooks(context, request);
+      case "save_playbook":
+        return this.operationSavePlaybook(context, request);
+      case "delete_playbook":
+        return this.operationDeletePlaybook(context, request);
       case "apply_skill":
         return this.operationApplySkill(context, request);
       case "recall_memories":
