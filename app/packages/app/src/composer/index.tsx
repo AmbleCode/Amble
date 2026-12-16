@@ -185,8 +185,14 @@ import { holdMessage } from "@/features/queueing/host-queue/hold";
 import { QueuePanel } from "@/features/queueing/host-queue/panel";
 import { HeldQueueTrack } from "@/features/queueing/host-queue/track";
 import {
+  collectRecentPrompts,
+  extractPersonPromptText,
+  isPromptSearchShortcut,
   RecentPromptsPicker,
+  toPromptExcerpt,
   useRecentPrompts,
+  type PromptSearchScope,
+  type RecentPrompt,
   type RecentPromptsScope,
 } from "@/features/conversations/recent-prompts";
 import {
@@ -2787,21 +2793,6 @@ function ComposerContentImpl({
   );
   shellSenders.current = { submit: handleSubmit, queue: handleQueue };
 
-  // An open autocomplete owns the arrows; otherwise they may recall sent messages.
-  const handleCommandKeyPress = useCallback(
-    (event: ComposerKeyPressEvent) => {
-      if (autocompleteRef.current?.onKeyPress(event)) return true;
-      const recalledText = recall.handleKeyPress(event, () =>
-        selectAgentSentMessages(useSessionStore.getState().sessions[serverId], agentId),
-      );
-      if (recalledText === null) return false;
-      event.preventDefault();
-      replaceUserInput(recalledText);
-      return true;
-    },
-    [agentId, recall, replaceUserInput, serverId],
-  );
-
   const cancelButtonStyle = useCallback(
     (state: PressableStateCallbackType) => buildCancelButtonStyle(state.pressed, isConnected),
     [isConnected],
@@ -3004,10 +2995,61 @@ function ComposerContentImpl({
     const head = session.agentStreamHead.get(scope.agentId) ?? [];
     return [...tail, ...head];
   }, []);
+  const currentProjectId = useSessionStore((state) => {
+    if (!workspaceId) return undefined;
+    return state.sessions[serverId]?.workspaces.get(workspaceId)?.projectId ?? undefined;
+  });
+  const readAllLoadedPrompts = useCallback((): RecentPrompt[] => {
+    const session = useSessionStore.getState().sessions[serverId];
+    if (!session) return [];
+    const collected: RecentPrompt[] = [];
+    for (const [candidateAgentId, tail] of session.agentStreamTail.entries()) {
+      const head = session.agentStreamHead.get(candidateAgentId) ?? [];
+      const agent =
+        session.agents.get(candidateAgentId) ?? session.agentDetails.get(candidateAgentId);
+      const agentWorkspaceId = agent?.workspaceId ?? undefined;
+      const agentProjectId = agentWorkspaceId
+        ? (session.workspaces.get(agentWorkspaceId)?.projectId ?? undefined)
+        : undefined;
+      collected.push(
+        ...collectRecentPrompts([...tail, ...head], undefined, {
+          agentId: candidateAgentId,
+          workspaceId: agentWorkspaceId,
+          projectId: agentProjectId,
+        }),
+      );
+    }
+    return collected;
+  }, [serverId]);
+  const fetchRemotePrompts = useCallback(
+    async (requestedScope: PromptSearchScope): Promise<RecentPrompt[]> => {
+      if (!client?.supportsPromptHistory?.()) return [];
+      const response = await client.fetchPromptHistory({
+        scope: requestedScope,
+        ...(hasAgent ? { agentId } : {}),
+        ...(workspaceId ? { workspaceId } : {}),
+        limit: 200,
+      });
+      const results: RecentPrompt[] = [];
+      for (const entry of response.prompts) {
+        for (const text of extractPersonPromptText(entry.text)) {
+          results.push({
+            id: entry.id,
+            text,
+            excerpt: toPromptExcerpt(text),
+            createdAt: entry.createdAt,
+            agentId: entry.agentId,
+            workspaceId: entry.workspaceId,
+            projectId: entry.projectId,
+          });
+        }
+      }
+      return results;
+    },
+    [agentId, client, hasAgent, workspaceId],
+  );
   const readRecentPromptDraft = useCallback(() => textSource.getSnapshot(), [textSource]);
-  // A new-agent draft has no timeline of its own to reuse prompts from.
-  const isNewAgentDraft = commandDraft !== undefined || !hasAgent;
-  const showRecentPrompts = mode.showAttachments && !readOnly && !isNewAgentDraft;
+  const showRecentPrompts = mode.showAttachments && !readOnly && commandDraft === undefined;
   const isRecentPromptsBusy =
     isProcessing ||
     isSubmitLoading ||
@@ -3022,12 +3064,47 @@ function ComposerContentImpl({
   } = useRecentPrompts({
     serverId,
     agentId,
+    workspaceId,
+    projectId: currentProjectId,
+    hasAgent,
     enabled: showRecentPrompts && !isRecentPromptsBusy,
     readTimelineItems: readRecentPromptTimeline,
+    readAllPrompts: readAllLoadedPrompts,
+    fetchRemotePrompts: client?.supportsPromptHistory?.() ? fetchRemotePrompts : undefined,
     readDraft: readRecentPromptDraft,
     replaceDraft: replaceUserInput,
     focus: focusMessageInputForKeyboardAction,
   });
+
+  // An open autocomplete owns arrows; Ctrl+R opens prompt search inside the composer without
+  // taking Ctrl+R away from reload elsewhere or from a focused terminal.
+  const handleCommandKeyPress = useCallback(
+    (event: ComposerKeyPressEvent) => {
+      if (autocompleteRef.current?.onKeyPress(event)) return true;
+      if (isPromptSearchShortcut(event)) {
+        if (!recentPromptsController.canOpen) return false;
+        event.preventDefault();
+        setIsGithubPickerOpen(false);
+        openRecentPrompts();
+        return true;
+      }
+      const recalledText = recall.handleKeyPress(event, () =>
+        selectAgentSentMessages(useSessionStore.getState().sessions[serverId], agentId),
+      );
+      if (recalledText === null) return false;
+      event.preventDefault();
+      replaceUserInput(recalledText);
+      return true;
+    },
+    [
+      agentId,
+      openRecentPrompts,
+      recall,
+      recentPromptsController.canOpen,
+      replaceUserInput,
+      serverId,
+    ],
+  );
 
   const attachmentMenuItems = useMemo<AttachmentMenuItem[]>(() => {
     const items: AttachmentMenuItem[] = [
@@ -3629,6 +3706,13 @@ function ComposerContentImpl({
                 anchorRef={attachButtonRef}
                 items={recentPromptsController.items}
                 onSelectPrompt={recentPromptsController.selectPrompt}
+                scope={recentPromptsController.scope}
+                availableScopes={recentPromptsController.availableScopes}
+                onScopeChange={recentPromptsController.setScope}
+                onToggleStar={recentPromptsController.toggleStar}
+                onStarDraft={recentPromptsController.starDraft}
+                canStarDraft={recentPromptsController.canStarDraft}
+                isLoading={recentPromptsController.isLoadingHistory}
               />
               {pluginAttachments.picker}
             </ComposerAutocompleteBinding>

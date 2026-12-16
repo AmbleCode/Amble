@@ -2,8 +2,9 @@
  * @vitest-environment jsdom
  */
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createUserMessage, type StreamItem } from "@/types/stream";
+import { resetStarredPromptsStoreForTest } from "./starred-store";
 import {
   useRecentPrompts,
   type RecentPromptsScope,
@@ -52,6 +53,9 @@ function renderController(options: UseRecentPromptsOptions) {
 }
 
 describe("useRecentPrompts", () => {
+  beforeEach(() => {
+    resetStarredPromptsStoreForTest();
+  });
   it("reads the scoped timeline on open only, newest-first, and never on plain rerenders", () => {
     const harness = createHarness();
     const { result, rerender } = renderController(harness.options);
@@ -158,5 +162,47 @@ describe("useRecentPrompts", () => {
     act(() => result.current.selectPrompt("missing"));
 
     expect(harness.replaceDraft).not.toHaveBeenCalled();
+  });
+
+  it("pins starred prompts at the top, stars drafts, and merges cross-chat remote history", async () => {
+    const fetchRemotePrompts = vi.fn(async () => [
+      {
+        id: "remote-1",
+        text: "Check CI logs across repos",
+        excerpt: "Check CI logs across repos",
+        createdAt: 1_000,
+        agentId: "agent-other",
+        workspaceId: "ws-1",
+      },
+    ]);
+    const harness = createHarness({
+      workspaceId: "ws-1",
+      readAllPrompts: () => [],
+      fetchRemotePrompts,
+    });
+    const { result } = renderController(harness.options);
+
+    await act(async () => {
+      result.current.open();
+      await Promise.resolve();
+    });
+
+    expect(fetchRemotePrompts).toHaveBeenCalledWith("all");
+    expect(result.current.items.map((item) => item.text)).toContain("Check CI logs across repos");
+
+    act(() => {
+      expect(result.current.starDraft()).toBe(true);
+    });
+    expect(result.current.items[0]).toMatchObject({
+      text: "existing draft",
+      section: "starred",
+    });
+
+    act(() => {
+      result.current.toggleStar(result.current.items[0]!);
+    });
+    expect(
+      result.current.items.some((item) => item.text === "existing draft" && item.starredId),
+    ).toBe(false);
   });
 });

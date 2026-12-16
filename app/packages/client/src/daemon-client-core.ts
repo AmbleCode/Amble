@@ -933,6 +933,20 @@ export type AgentTimelinePromptIndexPayload = Extract<
   { type: "agent.timeline.list_prompts.response" }
 >["payload"];
 
+export type AgentPromptHistoryPayload = Extract<
+  SessionOutboundMessage,
+  { type: "agent.prompts.history.response" }
+>["payload"];
+
+export interface FetchPromptHistoryOptions {
+  scope?: "thread" | "project" | "all";
+  agentId?: string;
+  workspaceId?: string;
+  limit?: number;
+  requestId?: string;
+  timeout?: number;
+}
+
 export type ProviderSubagentListPayload = Extract<
   SessionOutboundMessage,
   { type: "agent.provider_subagents.list.response" }
@@ -4723,6 +4737,42 @@ export class DaemonClientCore extends AmbleClientHost {
       options: { skipQueue: true },
       select: (response) =>
         response.type === "agent.timeline.list_prompts.response" &&
+        response.payload.requestId === requestId
+          ? response.payload
+          : null,
+    });
+    if (payload.error) {
+      throw new Error(payload.error);
+    }
+    return payload;
+  }
+
+  supportsPromptHistory(): boolean {
+    return this.lastServerInfoMessage?.features?.promptHistory === true;
+  }
+
+  async fetchPromptHistory(
+    options: FetchPromptHistoryOptions = {},
+  ): Promise<AgentPromptHistoryPayload> {
+    if (!this.supportsPromptHistory()) {
+      throw new Error("PROMPT_HISTORY_UNSUPPORTED");
+    }
+    const requestId = this.createRequestId(options.requestId);
+    const message = this.codec.parseInbound({
+      type: "agent.prompts.history.request",
+      requestId,
+      ...(options.scope ? { scope: options.scope } : {}),
+      ...(options.agentId ? { agentId: options.agentId } : {}),
+      ...(options.workspaceId ? { workspaceId: options.workspaceId } : {}),
+      ...(options.limit !== undefined ? { limit: options.limit } : {}),
+    });
+    const payload = await this.sendRequest({
+      requestId,
+      message,
+      timeout: options.timeout,
+      options: { skipQueue: true },
+      select: (response) =>
+        response.type === "agent.prompts.history.response" &&
         response.payload.requestId === requestId
           ? response.payload
           : null,

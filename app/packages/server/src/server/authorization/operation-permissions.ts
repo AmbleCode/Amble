@@ -82,6 +82,7 @@ const INBOUND_PERMISSION = {
   // conditions before every answer.
   "computer.control.preview.request": "daemon.manage",
   "agent.timeline.list_prompts.request": "workspace.read",
+  "agent.prompts.history.request": "workspace.read",
   "agent.timeline.append.request": "workspace.write",
   "browser.host.register.request": ["workspace.write"],
   "subscription.release.request": null,
@@ -725,6 +726,7 @@ const OUTBOUND_PERMISSION = {
   "computer.control.stop.response": "workspace.write",
   "computer.control.preview.response": "daemon.manage",
   "agent.timeline.list_prompts.response": "workspace.read",
+  "agent.prompts.history.response": "workspace.read",
   "agent.timeline.append.response": "workspace.write",
   "agent.timeline.replacement": ["workspace.read", "hub.execute"],
   "agent.timeline.rewind": ["workspace.read", "hub.execute"],

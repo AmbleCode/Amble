@@ -1311,6 +1311,13 @@ export const zhCNLocalePorted = {
       empty: "此对话尚未加载任何提示词",
       noMatch: "没有匹配的提示词",
       hint: "将文本添加到草稿，不包含附件。",
+      star: "收藏提示词",
+      unstar: "取消收藏",
+      starDraft: "收藏草稿",
+      scopeThread: "当前对话",
+      scopeProject: "项目",
+      scopeAll: "全部",
+      loading: "正在加载更早的提示词…",
     },
   },
   agentControls: {

@@ -1350,6 +1350,13 @@ export const koLocalePorted = {
       empty: "이 대화에 불러온 프롬프트가 없습니다",
       noMatch: "일치하는 프롬프트가 없습니다",
       hint: "초안에 텍스트를 추가합니다. 첨부 파일은 포함되지 않습니다.",
+      star: "프롬프트 별표 표시",
+      unstar: "별표 해제",
+      starDraft: "초안 별표 표시",
+      scopeThread: "채팅",
+      scopeProject: "프로젝트",
+      scopeAll: "전체",
+      loading: "이전 프롬프트 불러오는 중…",
     },
   },
   agentControls: {

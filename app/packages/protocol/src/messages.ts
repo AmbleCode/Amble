@@ -3684,6 +3684,15 @@ export const AgentTimelineListPromptsRequestMessageSchema = z.object({
   requestId: z.string(),
 });
 
+export const AgentPromptHistoryRequestMessageSchema = z.object({
+  type: z.literal("agent.prompts.history.request"),
+  requestId: z.string(),
+  scope: z.enum(["thread", "project", "all"]).optional(),
+  agentId: z.string().optional(),
+  workspaceId: z.string().optional(),
+  limit: z.number().int().positive().max(500).optional(),
+});
+
 export const ProviderSubagentListRequestMessageSchema = z.object({
   type: z.literal("agent.provider_subagents.list.request"),
   parentAgentId: z.string(),
@@ -5862,6 +5871,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   FetchAgentTimelineRequestMessageSchema,
   AgentTimelineSearchRequestMessageSchema,
   AgentTimelineListPromptsRequestMessageSchema,
+  AgentPromptHistoryRequestMessageSchema,
   ProviderSubagentListRequestMessageSchema,
   AgentBackgroundWorkListRequestMessageSchema,
   AgentBackgroundWorkStopRequestMessageSchema,
@@ -6721,6 +6731,8 @@ export const ServerInfoStatusPayloadSchema = z
         workspaceCleanup: z.boolean().optional(),
         // COMPAT(taskBudgets): optional persisted per-conversation active-turn limits; absent hosts expose no budget RPC.
         taskBudgets: z.boolean().optional(),
+        // COMPAT(promptHistory): absent/false hosts receive no agent.prompts.history.request; remove after 2027-06-30.
+        promptHistory: z.boolean().optional(),
         // Optional source-host checkpoint RPC; absence retains previous peer workflows.
         cloudCheckpoints: z.boolean().optional(),
         // COMPAT(cloudCheckpointSafeReturn): added 2026-11-07; retain through 2027-11-07.
@@ -8538,6 +8550,24 @@ export const AgentTimelineListPromptsResponseMessageSchema = z.object({
     prompts: z.array(
       z.object({ seq: z.number().int().nonnegative(), timestamp: z.string(), preview: z.string() }),
     ),
+    error: z.string().nullable(),
+  }),
+});
+
+export const AgentPromptHistoryEntrySchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  createdAt: z.number(),
+  agentId: z.string(),
+  workspaceId: z.string().optional(),
+  projectId: z.string().optional(),
+});
+
+export const AgentPromptHistoryResponseMessageSchema = z.object({
+  type: z.literal("agent.prompts.history.response"),
+  payload: z.object({
+    requestId: z.string(),
+    prompts: z.array(AgentPromptHistoryEntrySchema),
     error: z.string().nullable(),
   }),
 });
@@ -11631,6 +11661,7 @@ type SessionOutboundMessageOptions = [
   typeof AgentTimelineRewindMessageSchema,
   typeof AgentTimelineSearchResponseMessageSchema,
   typeof AgentTimelineListPromptsResponseMessageSchema,
+  typeof AgentPromptHistoryResponseMessageSchema,
   typeof ProviderSubagentListResponseMessageSchema,
   typeof ProviderSubagentTimelineResponseMessageSchema,
   typeof ProviderSubagentUpdateMessageSchema,
@@ -12304,6 +12335,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentTimelineRewindMessageSchema,
   AgentTimelineSearchResponseMessageSchema,
   AgentTimelineListPromptsResponseMessageSchema,
+  AgentPromptHistoryResponseMessageSchema,
   ProviderSubagentListResponseMessageSchema,
   ProviderSubagentTimelineResponseMessageSchema,
   ProviderSubagentUpdateMessageSchema,
@@ -12756,6 +12788,10 @@ export type FetchAgentTimelineResponseMessage = z.infer<
 >;
 export type AgentTimelineListPromptsResponseMessage = z.infer<
   typeof AgentTimelineListPromptsResponseMessageSchema
+>;
+export type AgentPromptHistoryEntry = z.infer<typeof AgentPromptHistoryEntrySchema>;
+export type AgentPromptHistoryResponseMessage = z.infer<
+  typeof AgentPromptHistoryResponseMessageSchema
 >;
 export type AgentForkContextResponseMessage = z.infer<typeof AgentForkContextResponseMessageSchema>;
 export type CancelAgentResponseMessage = z.infer<typeof CancelAgentResponseMessageSchema>;

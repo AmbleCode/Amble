@@ -1358,6 +1358,13 @@ export const jaLocalePorted = {
       empty: "この会話には読み込み済みのプロンプトがありません",
       noMatch: "一致するプロンプトはありません",
       hint: "下書きにテキストを追加します。添付ファイルは含まれません。",
+      star: "プロンプトにスターを付ける",
+      unstar: "スターを外す",
+      starDraft: "下書きにスターを付ける",
+      scopeThread: "チャット",
+      scopeProject: "プロジェクト",
+      scopeAll: "すべて",
+      loading: "以前のプロンプトを読み込み中…",
     },
   },
   agentControls: {

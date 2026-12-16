@@ -151,6 +151,13 @@ export const enDelta = {
       empty: "No prompts loaded in this conversation",
       noMatch: "No matching prompts",
       hint: "Adds text to your draft. Attachments are not included.",
+      star: "Star prompt",
+      unstar: "Unstar prompt",
+      starDraft: "Star draft",
+      scopeThread: "Chat",
+      scopeProject: "Project",
+      scopeAll: "All",
+      loading: "Loading older prompts…",
     },
   },
   sessions: {
