@@ -223,7 +223,10 @@ describe("runShellCommand", () => {
     expect(script).toContain(`echo "a 'b'"`);
   });
 
-  it("hands the command to a POSIX shell as one argument", () => {
-    expect(shellCommand({}, "git status; ls", "linux").args).toEqual(["-c", "git status; ls"]);
+  it("hands the command to a POSIX shell as one argument", async () => {
+    expect((await shellCommand({}, "git status; ls", "linux")).args).toEqual([
+      "-c",
+      "git status; ls",
+    ]);
   });
 });

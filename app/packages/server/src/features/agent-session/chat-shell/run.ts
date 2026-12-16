@@ -1,7 +1,8 @@
 // The shell choice and the PowerShell encoding are adapted from Shell Yeah
 // (stevecastaneda/paseo-plugins, shell-yeah/server/shells.ts and proc.ts at 6e67f40a),
 // MIT License, Copyright (c) 2026 Steve Castaneda. See legal/licenses/shell-yeah-6e67f40-MIT.txt.
-import { accessSync, constants } from "node:fs";
+import { constants } from "node:fs";
+import { access } from "node:fs/promises";
 import { basename, win32 } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { spawnProcess } from "../../../utils/spawn.js";
@@ -28,19 +29,19 @@ const MAX_OUTPUT_CHARS = 64_000;
 const EXIT_FLUSH_MS = 500;
 const SHELLS = new Set(["zsh", "bash", "sh", "dash", "ksh", "fish"]);
 
-function runnable(file: string, mode: number): boolean {
+async function runnable(file: string, mode: number): Promise<boolean> {
   try {
-    accessSync(file, mode);
+    await access(file, mode);
     return true;
   } catch {
     return false;
   }
 }
 
-function pickPowerShell(env: NodeJS.ProcessEnv): string {
+async function pickPowerShell(env: NodeJS.ProcessEnv): Promise<string> {
   for (const dir of (env.PATH ?? env.Path ?? "").split(";").filter(Boolean)) {
     const pwsh = win32.join(dir, "pwsh.exe");
-    if (runnable(pwsh, constants.F_OK)) return pwsh;
+    if (await runnable(pwsh, constants.F_OK)) return pwsh;
   }
   return win32.join(
     env.SystemRoot ?? "C:\\Windows",
@@ -63,14 +64,22 @@ export function encodePowerShell(command: string): string {
   return Buffer.from(script, "utf16le").toString("base64");
 }
 
-export function shellCommand(
+async function pickPosixShell(env: NodeJS.ProcessEnv): Promise<string> {
+  const preferred = env.SHELL && SHELLS.has(basename(env.SHELL)) ? env.SHELL : null;
+  for (const candidate of [preferred, "/bin/bash"]) {
+    if (candidate && (await runnable(candidate, constants.X_OK))) return candidate;
+  }
+  return "/bin/sh";
+}
+
+export async function shellCommand(
   env: NodeJS.ProcessEnv,
   command: string,
   platform: NodeJS.Platform = process.platform,
-): { file: string; args: string[] } {
+): Promise<{ file: string; args: string[] }> {
   if (platform === "win32")
     return {
-      file: pickPowerShell(env),
+      file: await pickPowerShell(env),
       args: [
         "-NoLogo",
         "-NoProfile",
@@ -79,21 +88,16 @@ export function shellCommand(
         encodePowerShell(command),
       ],
     };
-  const preferred = env.SHELL && SHELLS.has(basename(env.SHELL)) ? env.SHELL : null;
-  const file =
-    [preferred, "/bin/bash"].find(
-      (candidate) => candidate && runnable(candidate, constants.X_OK),
-    ) ?? "/bin/sh";
-  return { file, args: ["-c", command] };
+  return { file: await pickPosixShell(env), args: ["-c", command] };
 }
 
 /**
  * Runs one command without a terminal or stdin and returns what it printed. It always settles:
  * the time limit, or the caller's signal, ends the command and everything it started.
  */
-export function runShellCommand(options: ShellRunOptions): Promise<ShellRunResult> {
+export async function runShellCommand(options: ShellRunOptions): Promise<ShellRunResult> {
   const limit = options.maxOutputChars ?? MAX_OUTPUT_CHARS;
-  const { file, args } = shellCommand(process.env, options.command);
+  const { file, args } = await shellCommand(process.env, options.command);
   return new Promise((resolve, reject) => {
     if (options.signal?.aborted) {
       reject(new Error("The command was cancelled."));
