@@ -7,9 +7,8 @@ project's **Coordinator**. The right-hand **project sidebar** (`settings-sidebar
 the header's **Project settings** toggle) holds the existing project settings (org chart, a
 **Space** row, name, Space choice, removal). There is no separate Manage project button.
 
-**Model.** A Coordinator's composer hides the provider/model picker
-(`ComposerPurposeProvider hideModelControls`). Its model changes like any bot's: from the Bot panel
-once it has a conversation, or Specialist settings before. The saved selection still applies.
+**Model.** A Coordinator's composer is the same as any chat's, with the provider/model picker. Its
+model can also be changed from the Bot panel or Specialist settings.
 
 **Coordinator.** An ordinary bot (`coordinator.ts`), created the first time a project is opened and
 identified only by the id `coordinator-<projectId>`. Nothing is added to the saved document, so
