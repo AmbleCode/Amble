@@ -117,6 +117,9 @@ function Rule({
           <>
             <SegmentedControl options={options} value={rule.mode} onValueChange={changeMode} wrap />
             <Text style={styles.note}>{t(`botsHandoffRules.${rule.mode}Hint`)}</Text>
+            {rule.mode === "default" ? null : (
+              <Text style={styles.note}>{t("botsHandoffRules.limits")}</Text>
+            )}
           </>
         ) : null}
         {!rule && !problem ? (
