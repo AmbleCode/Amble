@@ -23,7 +23,6 @@ export const enNavPorted = {
   settings: {
     hostSections: {
       mcp: "Tools",
-      skills: "Skills",
       integrations: "Connections",
       addons: "Add-ons",
       performance: "Performance",
@@ -181,7 +180,6 @@ export const arNavPorted = {
   settings: {
     hostSections: {
       mcp: "الأدوات",
-      skills: "المهارات",
       integrations: "الاتصالات",
       addons: "الإضافات",
       performance: "الأداء",
@@ -337,7 +335,6 @@ export const esNavPorted = {
   settings: {
     hostSections: {
       mcp: "Herramientas",
-      skills: "Habilidades",
       integrations: "Conexiones",
       addons: "Complementos",
       performance: "Rendimiento",
@@ -495,7 +492,6 @@ export const frNavPorted = {
   settings: {
     hostSections: {
       mcp: "Outils",
-      skills: "Compétences",
       integrations: "Connexions",
       addons: "Modules",
       performance: "Performances",
@@ -654,7 +650,6 @@ export const jaNavPorted = {
   settings: {
     hostSections: {
       mcp: "ツール",
-      skills: "スキル",
       integrations: "接続",
       addons: "アドオン",
       performance: "パフォーマンス",
@@ -812,7 +807,6 @@ export const koNavPorted = {
   settings: {
     hostSections: {
       mcp: "도구",
-      skills: "스킬",
       integrations: "연결",
       addons: "애드온",
       performance: "성능",
@@ -968,7 +962,6 @@ export const ptBRNavPorted = {
   settings: {
     hostSections: {
       mcp: "Ferramentas",
-      skills: "Habilidades",
       integrations: "Conexões",
       addons: "Complementos",
       performance: "Desempenho",
@@ -1126,7 +1119,6 @@ export const ruNavPorted = {
   settings: {
     hostSections: {
       mcp: "Инструменты",
-      skills: "Навыки",
       integrations: "Подключения",
       addons: "Дополнения",
       performance: "Производительность",
@@ -1283,7 +1275,6 @@ export const zhCNNavPorted = {
   settings: {
     hostSections: {
       mcp: "工具",
-      skills: "技能",
       integrations: "连接",
       addons: "附加组件",
       performance: "性能",
