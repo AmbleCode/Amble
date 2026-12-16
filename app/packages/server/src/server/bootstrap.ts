@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { startReplyCosts } from "../features/work-tracking/reply-costs/index.js";
+import { startCodeSafetyWarnings } from "../features/safety/code-safety-warnings/index.js";
 import { HostMemory, HostMemoryReview } from "../features/agent-tools/host-memory/index.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
@@ -3106,6 +3108,16 @@ async function assemblePaseoDaemon({
     },
     { replayState: false },
   );
+  startReplyCosts({
+    home: config.paseoHome,
+    agentManager,
+    warn: (error, message) => logger.warn({ err: error }, message),
+  });
+  startCodeSafetyWarnings({
+    agentManager,
+    enabled: () => daemonConfigStore.get().codeSafetyWarnings !== false,
+    warn: (error, message) => logger.warn({ err: error }, message),
+  });
   const {
     botsPagesHost,
     botsRuntime,

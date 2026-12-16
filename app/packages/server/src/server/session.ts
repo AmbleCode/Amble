@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { handleSidebarAndHistoryRequest } from "./session/sidebar-and-history.js";
 import { HostMemorySession } from "../features/agent-tools/host-memory/index.js";
 import { parseSideQuestion } from "../features/queueing/side-questions/index.js";
 import type { QueuedMessageDetailsStore } from "../features/queueing/host-queue/details.js";
@@ -8323,6 +8324,18 @@ export class Session {
         return this.usageSession.handleLegacyList(msg);
       case "usage.list_reports.request":
         return this.usageSession.handleListReports(msg);
+      case "daemon.get_computer_stats.request":
+      case "daemon.get_reply_costs.request":
+      case "checkout.history.read.request":
+      case "checkout.history.write.request":
+        return handleSidebarAndHistoryRequest(msg, {
+          paseoHome: this.paseoHome,
+          emit: (message) => this.emit(message),
+          workspaceDirectories: async () =>
+            (await this.workspaceRegistry.listAll())
+              .filter((workspace) => !workspace.archivedAt)
+              .map((workspace) => workspace.cwd),
+        });
       case "usage.reset.read.request":
       case "usage.reset.consume.request":
         return this.usageSession.handleReset(msg);

@@ -207,6 +207,8 @@ const FOLDER_REQUESTS: ReadonlySet<In> = new Set([
   "checkout.diff.get.request",
   "checkout.commits.list.request",
   "checkout.commits.file_diff.request",
+  "checkout.history.read.request",
+  "checkout.history.write.request",
 ]);
 
 /** The real location, also for a file that does not exist yet. Null when it cannot be known. */

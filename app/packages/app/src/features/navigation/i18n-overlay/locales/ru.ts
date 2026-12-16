@@ -22,6 +22,7 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
 import { deviceListResources } from "@/i18n/resources/device-list";
@@ -46,6 +47,7 @@ export const ruDelta = {
   voicePreview: voicePreviewResources.ru,
   botsHeadings: botsHeadingsResources.ru,
   replySpeed: replySpeedResources.ru,
+  builtInTools: builtInToolsResources.ru,
   agentReplyDelivery: agentReplyDeliveryResources.ru,
   connectionUsage: connectionUsageResources.ru,
   deviceList: deviceListResources.ru,

@@ -785,6 +785,7 @@ const panelTargets = {
   working_diff: { kind: "working_diff", focusPath: "src/keep-draft.ts" },
   plugin: { kind: "plugin", pluginId: "retained-plugin", panelId: "panel", context: "workspace" },
   setup: { kind: "setup", workspaceId: "workspace" },
+  git_history: { kind: "git_history" },
   commit_diff: { kind: "commit_diff", sha: "a".repeat(40) },
 } satisfies Record<WorkspaceTabTarget["kind"], WorkspaceTabTarget>;
 

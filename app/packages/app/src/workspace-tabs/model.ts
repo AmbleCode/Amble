@@ -81,6 +81,7 @@ export type WorkspaceTabTarget =
   | { kind: "pull_request" }
   | { kind: "publish" }
   | { kind: "repository" }
+  | { kind: "git_history" }
   | { kind: "workspace_attention" }
   | WorkspaceFileTabTarget
   | WorkspaceWorkingDiffTabTarget
