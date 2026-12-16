@@ -120,8 +120,9 @@ test.each([
   expect(container.textContent).not.toContain("per recording");
   expect(container.textContent).not.toContain("bill separately");
   expect(container.textContent).not.toContain("Shared across");
-  expect(container.querySelectorAll('[role="progressbar"]')).toHaveLength(4);
-  for (const meter of report.meters.filter((item) => item.id !== "ai")) {
+  expect(container.querySelectorAll('[role="progressbar"]')).toHaveLength(3);
+  expect(container.textContent).not.toContain("Voice");
+  for (const meter of report.meters.filter((item) => item.id !== "ai" && item.id !== "voice")) {
     const bar = barGeometry(meter.id);
     expect(bar.track.height).toBeGreaterThanOrEqual(12);
     expect(bar.track.width).toBeGreaterThan(200);
@@ -161,25 +162,21 @@ test("unavailable and not-included are distinct from reported zero", async () =>
   const report = usageFixture();
   report.meters[0] = { ...report.meters[0], used: 0, limit: 1e9, remaining: 1e9 };
   report.meters[2] = { ...report.meters[2], state: "unavailable", used: null, remaining: null };
-  report.meters[3] = {
-    ...report.meters[3],
+  report.remoteViewingMonthly = {
+    id: "remote-viewing",
     state: "not-included",
     used: null,
-    remaining: null,
     limit: 0,
-  };
-  report.meters[4] = {
-    ...report.meters[4],
-    state: "not-included",
-    used: null,
     remaining: null,
-    limit: 0,
     held: 0,
+    period: "utc-month",
+    resetAt: "2026-11-01T00:00:00Z",
+    estimated: false,
   };
   await render({ accountIdentity: report.userId, reader: async () => report });
   await expect.element(page.getByText("0% used", { exact: true })).toBeVisible();
   expect(container.textContent).toContain("Unavailable");
-  expect(container.textContent).toContain("Not included:");
+  expect(container.textContent).toContain("Not included: Remote viewing.");
   expect(container.querySelectorAll('[role="progressbar"]')).toHaveLength(2);
   const emptyBar = barGeometry("relay");
   expect(emptyBar.track.width).toBeGreaterThan(0);

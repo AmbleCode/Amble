@@ -1,6 +1,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { page, userEvent } from "vitest/browser";
 import type { DesktopPermissionStatus } from "@/desktop/permissions/desktop-permissions";
 import type { TestNotificationState } from "@/desktop/permissions/use-desktop-permissions";
@@ -238,7 +239,11 @@ async function mount(): Promise<{ container: HTMLDivElement; root: Root }> {
   document.body.append(container);
   const root = createRoot(container);
   await act(async () => {
-    root.render(<NotificationSettings />);
+    root.render(
+      <QueryClientProvider client={new QueryClient()}>
+        <NotificationSettings />
+      </QueryClientProvider>,
+    );
   });
   return { container, root };
 }
@@ -441,8 +446,13 @@ test("the active-device-first row updates the host setting", async () => {
   await page.viewport(390, 844);
   const { container, root } = await mount();
   try {
+    // The section heading repeats this sentence, so read it from the host's row.
     await expect
-      .element(page.getByText("Notify the device you're using first", { exact: true }))
+      .element(
+        page
+          .getByTestId("notification-active-device-first-host")
+          .getByText("Notify the device you're using first", { exact: true }),
+      )
       .toBeVisible();
     const toggle = page.getByRole("switch", {
       name: "Notify the device you're using first",

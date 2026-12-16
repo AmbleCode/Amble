@@ -185,9 +185,8 @@ test.each([
       await expect
         .element(page.getByRole("button", { name: "Sign out", exact: true }))
         .toBeVisible();
-      await expect
-        .element(page.getByRole("button", { name: "Verify account", exact: true }))
-        .toBeVisible();
+      // Account verification went with hosted voice.
+      expect(container.textContent).not.toContain("Verify account");
       const identity = container.querySelector('[data-testid="account-identity"]')!;
       const badge = container.querySelector('[data-testid="account-subscription"]')!;
       expect(identity.contains(badge)).toBe(true);
@@ -251,9 +250,8 @@ test.each(["browser", "desktop"])(
         await expect
           .element(page.getByRole("button", { name: "Sign out", exact: true }))
           .toBeVisible();
-        await expect
-          .element(page.getByRole("button", { name: "Verify account", exact: true }))
-          .toBeVisible();
+        // Account verification went with hosted voice.
+        expect(container.textContent).not.toContain("Verify account");
         expect(container.textContent).not.toContain("Compare account");
         expect(container.textContent).not.toContain("Hide account reference");
         expect(container.querySelector('[data-testid="account-reference"]')).toBeNull();

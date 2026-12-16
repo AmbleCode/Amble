@@ -193,7 +193,7 @@ test.each([
   });
   await act(async () => page.getByRole("button", { name: "See all limits", exact: true }).click());
   for (const text of [
-    "remote app previews and desktop need Amble Premium or above",
+    "remote desktop and higher allowances need Amble Premium or above",
     "Viewing on your local network has no time limit",
     "Up to 20 hours a month of remote viewing",
     "Up to 45 hours a month of remote viewing",
