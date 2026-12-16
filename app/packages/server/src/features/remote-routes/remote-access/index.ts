@@ -906,13 +906,11 @@ export function createRemoteOwnerRoutes(
   router.get("/", (_req, res) =>
     res.json({
       serverId: offer().serverId,
-      principals: access
-        .list()
-        .map((principal) =>
-          Object.assign(principal, {
-            connectedAccounts: access.allowsConnectedAccounts(principal.id),
-          }),
-        ),
+      principals: access.list().map((principal) =>
+        Object.assign(principal, {
+          connectedAccounts: access.allowsConnectedAccounts(principal.id),
+        }),
+      ),
       permissions: OWNER_PERMISSIONS,
     }),
   );
