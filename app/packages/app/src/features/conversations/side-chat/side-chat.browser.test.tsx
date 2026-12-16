@@ -33,7 +33,7 @@ const userPrompt: StreamItem = {
   messageId: "user-msg-1",
   text: "Explain how caching works here",
   timestamp: new Date(2026, 10, 6, 23, 10),
-  timelineCursor: { epoch: "ep-1", seq: 1 },
+  timelineCursor: { epoch: "ep-1", seq: 1, anchorSeq: 1 },
 };
 
 const assistantReply: StreamItem = {
@@ -42,7 +42,7 @@ const assistantReply: StreamItem = {
   messageId: "assistant-msg-1",
   text: "The cache stores parsed items by key.",
   timestamp: new Date(2026, 10, 6, 23, 11),
-  timelineCursor: { epoch: "ep-1", seq: 2 },
+  timelineCursor: { epoch: "ep-1", seq: 2, anchorSeq: 2 },
 };
 
 async function mountStream(options: { forkHidden?: boolean; sideChatSourceAgentId?: string } = {}) {

@@ -162,7 +162,7 @@ describe("side-chat sidebar visibility", () => {
 describe("side-chat layout integration", () => {
   beforeEach(() => {
     useWorkspaceLayoutStore.setState({ layoutMode: "split-panes", layoutByWorkspace: {} });
-    useWorkspaceAttachmentsStore.setState({ byScopeKey: {} });
+    useWorkspaceAttachmentsStore.setState({ attachmentsByScope: {} });
     useSideChatDraftStore.setState({ draftsById: {} });
     useSessionStore.setState({ sessions: {} });
   });

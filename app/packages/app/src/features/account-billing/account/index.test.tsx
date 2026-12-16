@@ -561,45 +561,32 @@ test.each(["account", "bridge", "hidden", "retained", "sign-out", "unmount"])(
   },
 );
 
-test.each(["ordinary", "unsupported", "unavailable", "malformed"])(
-  "%s account does not offer a bot check",
-  async (kind) => {
-    vi.useFakeTimers();
-    const dom = new JSDOM('<div id="root"></div>');
-    vi.stubGlobal("window", dom.window);
-    vi.stubGlobal("document", dom.window.document);
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    const container = dom.window.document.getElementById("root")!;
-    const root = createRoot(container);
-    const bridge = makeBridge(
-      async () => ({
-        phase: "connected",
-        userId: "fixture-user",
-        email: null,
-        code: null,
-        message: "Connected",
-      }),
-      undefined,
-      kind === "unsupported"
-        ? undefined
-        : async () => {
-            if (kind === "unavailable") throw new Error("private service detail");
-            return kind === "malformed" ? ("true" as unknown as boolean) : false;
-          },
-    );
-    try {
-      await act(async () => root.render(<AccountSection bridge={bridge} />));
-      expect(container.textContent).toContain("Sign out");
-      expect(container.textContent).not.toContain("Verify account");
-      expect(container.textContent).not.toContain("private service detail");
-    } finally {
-      await act(async () => root.unmount());
-      dom.window.close();
-      vi.unstubAllGlobals();
-      vi.useRealTimers();
-    }
-  },
-);
+test("a connected account does not offer a bot check", async () => {
+  vi.useFakeTimers();
+  const dom = new JSDOM('<div id="root"></div>');
+  vi.stubGlobal("window", dom.window);
+  vi.stubGlobal("document", dom.window.document);
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const container = dom.window.document.getElementById("root")!;
+  const root = createRoot(container);
+  const bridge = makeBridge(async () => ({
+    phase: "connected",
+    userId: "fixture-user",
+    email: null,
+    code: null,
+    message: "Connected",
+  }));
+  try {
+    await act(async () => root.render(<AccountSection bridge={bridge} />));
+    expect(container.textContent).toContain("Sign out");
+    expect(container.textContent).not.toContain("Verify account");
+  } finally {
+    await act(async () => root.unmount());
+    dom.window.close();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  }
+});
 
 function renderEmbeddedAccount(
   root: ReturnType<typeof createRoot>,

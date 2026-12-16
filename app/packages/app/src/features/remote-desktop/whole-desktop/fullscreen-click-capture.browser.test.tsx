@@ -286,7 +286,6 @@ function mountViewer(
     setLocalDescription: async () => {},
     localDescription: { sdp: "v=0" },
     addIceCandidate: async () => {},
-    localDescription: null,
     setIceCandidateHandler: () => {},
     setTrackHandler: (handler) => {
       onTrack = handler;

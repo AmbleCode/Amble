@@ -139,7 +139,7 @@ describe("checks before a move", () => {
     ["busy", { busy: () => true }],
     ["target-offline", { online: (id: string) => id !== "desktop" }],
     ["source-offline", { online: (id: string) => id !== "laptop" }],
-    ["no-model", { hasModel: async () => false }],
+    ["no-model", { hasModel: async (): Promise<boolean> => false }],
     [
       "target-offline",
       {
