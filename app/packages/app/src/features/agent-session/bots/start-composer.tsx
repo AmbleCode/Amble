@@ -43,8 +43,6 @@ export interface BotsStartComposerProps {
   isCurrent(dotId: string): boolean;
   onChangeText(text: string): void;
   onOpenSettings?(group: SpecialistSettingsGroup): void;
-  /** A project Coordinator's model is changed from its Bot panel, not from the composer. */
-  hideModelControls?: boolean;
   textRequest?: { key: string; text: string };
   onTextRequestApplied?(key: string): void;
   /** This composer writes the first message of a chat's continuation on another computer. */
@@ -111,7 +109,6 @@ export function BotsStartComposer({
   isCurrent,
   onChangeText,
   onOpenSettings,
-  hideModelControls,
   textRequest,
   onTextRequestApplied,
   move,
@@ -260,7 +257,7 @@ export function BotsStartComposer({
       </View>
     );
   return (
-    <ComposerPurposeProvider purpose="assistant" hideModelControls={hideModelControls}>
+    <ComposerPurposeProvider purpose="assistant">
       <WorkspaceComposerEditingSessionsProvider workspaceKey={`bot:${draftId}`} tabIds={tabIds}>
         <ComposerEditingScope tabId={draftId} targetKey={draftId}>
           <NewWorkspaceScreen

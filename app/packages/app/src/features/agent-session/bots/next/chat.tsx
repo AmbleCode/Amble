@@ -703,7 +703,6 @@ export function BotsChat({
               isCurrent={isCurrentChat}
               onChangeText={changeText}
               onOpenSettings={openSettings}
-              hideModelControls={coordinator}
               textRequest={quickDraft.request}
               onTextRequestApplied={quickDraft.applied}
             />

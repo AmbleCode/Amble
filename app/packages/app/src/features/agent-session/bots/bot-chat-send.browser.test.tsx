@@ -102,7 +102,6 @@ async function show(
     React.ComponentProps<typeof NewWorkspaceScreen>,
     "activePathname" | "beforeSubmit" | "isPresentationCurrent"
   > = {},
-  hideModelControls = false,
 ) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   await act(async () =>
@@ -115,10 +114,7 @@ async function show(
                 <KeyboardShiftProvider>
                   <ToastProvider>
                     <ReducedMotionConfig mode={ReduceMotion.Always} />
-                    <ComposerPurposeProvider
-                      purpose="assistant"
-                      hideModelControls={hideModelControls}
-                    >
+                    <ComposerPurposeProvider purpose="assistant">
                       <WorkspaceComposerEditingSessionsProvider
                         workspaceKey={`bot:${draftId}`}
                         tabIds={[draftId]}
@@ -369,15 +365,12 @@ test("a model chosen for a new chat applies to it without replacing the usual ch
   );
 });
 
-test.each([
-  [false, 1],
-  [true, 0],
-])("the composer's model controls follow hidden=%s", async (hideModelControls, count) => {
+test("a Bot chat's composer shows the model controls", async () => {
   await page.viewport(1280, 900);
-  await show("controls-draft", "library-chat", {}, hideModelControls);
+  await show("controls-draft", "library-chat");
   const selectors = () => document.querySelectorAll('[data-testid="combined-model-selector"]');
   await expect
     .element(page.getByRole("textbox", { name: "Message agent...", exact: true }))
     .toBeVisible();
-  await expect.poll(() => selectors().length).toBe(count);
+  await expect.poll(() => selectors().length).toBe(1);
 });

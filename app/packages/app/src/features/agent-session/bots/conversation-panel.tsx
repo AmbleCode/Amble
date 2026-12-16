@@ -200,7 +200,7 @@ export function BotsConversationPanel(props: BotsConversationPanelProps) {
   const tabIds = useMemo(() => [tabId], [tabId]);
   return (
     <ForkHiddenProvider value>
-      <ComposerPurposeProvider purpose="assistant" hideModelControls={Boolean(props.coordinated)}>
+      <ComposerPurposeProvider purpose="assistant">
         <ReplySpeechProvider
           autoRead={props.readAloud === true && active}
           disabled={inCall}
