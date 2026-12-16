@@ -577,6 +577,7 @@ export const PersistedConfigSchema = z
         idleChatUnloadAfterMinutes: z.number().int().min(0).max(1440).optional(),
         // Absent means off: Auto Restart is opt-in (ADR-0372).
         autoRestart: z.boolean().optional(),
+        codeSafetyWarnings: z.boolean().optional(),
         // Absent means no choice: only chats with a switching list wait, after it is spent.
         whenUsageRunsOut: HostLimitPolicySchema.optional(),
         auth: DaemonAuthSchema.optional(),

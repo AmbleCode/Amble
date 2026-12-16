@@ -205,6 +205,7 @@ function getCloseButtonTestId(tab: WorkspaceTabDescriptor): string {
     tab.target.kind === "pull_request" ||
     tab.target.kind === "publish" ||
     tab.target.kind === "repository" ||
+    tab.target.kind === "git_history" ||
     tab.target.kind === "workspace_attention" ||
     tab.target.kind === "remote_desktop"
   ) {

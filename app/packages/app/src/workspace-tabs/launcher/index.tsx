@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { useGitHistoryAvailable } from "@/features/workspaces/git-history";
 import {
   createContext,
   useCallback,
@@ -98,6 +99,7 @@ const BUILT_IN_SELECTIONS = {
   pullRequest: { kind: "target", target: { kind: "pull_request" } },
   repository: { kind: "target", target: { kind: "repository" } },
   publish: { kind: "target", target: { kind: "publish" } },
+  gitHistory: { kind: "target", target: { kind: "git_history" } },
   remoteDesktop: { kind: "target", target: { kind: "remote_desktop" } },
 } satisfies Record<Exclude<BuiltInLaunchItemId, "nativePreview">, NewTabSelection>;
 
@@ -134,6 +136,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
   const vscodiumInstalled = useVscodiumSurfaceAvailable(serverId);
   const githubPluginAvailable = useGithubPanelAvailability(serverId).kind === "available";
   const publishOffered = useStorePublishOffered(serverId);
+  const gitHistoryAvailable = useGitHistoryAvailable(serverId);
   ensurePanelsRegistered();
 
   const launchSelection = useCallback(
@@ -154,6 +157,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
     const pullRequestPresentation = getLaunchPresentation("pull_request");
     const repositoryPresentation = getLaunchPresentation("repository");
     const publishPresentation = getLaunchPresentation("publish");
+    const gitHistoryPresentation = getLaunchPresentation("git_history");
     const nativePreviewPresentation = getLaunchPresentation("native_preview");
     const remoteDesktopPresentation = getLaunchPresentation("remote_desktop");
     const builtIns: Record<BuiltInLaunchItemId, WorkspaceTabLaunchItem & { hidden?: boolean }> = {
@@ -275,6 +279,15 @@ export function useWorkspaceTabLaunchCatalog(input: {
         hidden: host !== "explorer" || !publishOffered,
         launch: launchSelection(BUILT_IN_SELECTIONS.publish),
       },
+      gitHistory: {
+        id: "git-history",
+        label: gitHistoryPresentation.label(t),
+        Icon: gitHistoryPresentation.icon,
+        disabled: false,
+        panelKind: "git_history",
+        hidden: !launcher.showChanges || !gitHistoryAvailable,
+        launch: launchSelection(BUILT_IN_SELECTIONS.gitHistory),
+      },
       pullRequest: {
         id: "pull-request",
         label: pullRequestPresentation.label(t),
@@ -334,6 +347,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
     vscodiumInstalled,
     githubPluginAvailable,
     publishOffered,
+    gitHistoryAvailable,
     launchSelection,
     launcher,
     plugins,

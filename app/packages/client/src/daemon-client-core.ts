@@ -6167,6 +6167,47 @@ export class DaemonClientCore extends AmbleClientHost {
     });
   }
 
+  /** CPU, memory and disk use of the host's computer. */
+  async getComputerStats() {
+    const payload =
+      await this.sendNamespacedCorrelatedSessionRequest<"daemon.get_computer_stats.response">({
+        message: { type: "daemon.get_computer_stats.request" },
+        timeout: 15000,
+      });
+    if (payload.error || !payload.stats) throw new Error(payload.error ?? "No computer stats");
+    return payload.stats;
+  }
+
+  /** What the host's agents' replies cost since `since` (ISO time), as providers reported it. */
+  async getReplyCosts(since: string) {
+    const payload =
+      await this.sendNamespacedCorrelatedSessionRequest<"daemon.get_reply_costs.response">({
+        message: { type: "daemon.get_reply_costs.request", since },
+        timeout: 15000,
+      });
+    if (payload.error || !payload.summary) throw new Error(payload.error ?? "No reply costs");
+    return payload.summary;
+  }
+
+  /** One Git history operation in a workspace folder. The caller validates the output. */
+  async runGitHistory(
+    kind: "read" | "write",
+    request: { cwd: string; op: string; input: Record<string, unknown> },
+  ): Promise<unknown> {
+    const payload =
+      kind === "read"
+        ? await this.sendNamespacedCorrelatedSessionRequest<"checkout.history.read.response">({
+            message: { type: "checkout.history.read.request", ...request },
+            timeout: 120000,
+          })
+        : await this.sendNamespacedCorrelatedSessionRequest<"checkout.history.write.response">({
+            message: { type: "checkout.history.write.request", ...request },
+            timeout: 120000,
+          });
+    if (payload.error) throw new Error(payload.error);
+    return payload.output;
+  }
+
   async listCheckoutCommits(
     cwd: string,
     options?: string | { requestId?: string; comparisonBaseRef?: string },
