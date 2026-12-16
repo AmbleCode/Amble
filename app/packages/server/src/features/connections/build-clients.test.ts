@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +13,9 @@ function sandbox() {
   const root = mkdtempSync(join(tmpdir(), "amble-build-clients-"));
   onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, "scripts"));
+  const file = join(root, "dist/server/features/connections/build-client-values.js");
+  mkdirSync(join(root, "dist/server/features/connections"), { recursive: true });
+  writeFileSync(file, "export const BUILD_CLIENT_VALUES = {};\n");
   for (const name of [
     "write-build-clients.mjs",
     "check-build-clients.mjs",
@@ -20,7 +23,9 @@ function sandbox() {
   ])
     copyFileSync(join(scripts, name), join(root, "scripts", name));
   return {
-    file: join(root, "dist/server/features/connections/build-clients.json"),
+    file,
+    /** What the compiled module now exports. */
+    values: (): unknown => JSON.parse(/= (.*);/.exec(readFileSync(file, "utf8"))![1]!),
     resources: join(root, "resources"),
     write: (env: Record<string, string>) =>
       execFileSync(process.execPath, [join(root, "scripts/write-build-clients.mjs")], {
@@ -47,15 +52,15 @@ describe("connection client IDs of a build", () => {
   it("are absent from a build without the release variables", () => {
     const build = sandbox();
     build.write({});
-    expect(existsSync(build.file)).toBe(false);
-    expect(readBuildClients(build.file)).toEqual({});
+    expect(readBuildClients(build.values())).toEqual({});
+    expect(readBuildClients()).toEqual({});
   });
 
   it("are written from the release variables, without printing them", () => {
     const build = sandbox();
     const output = build.write(env);
     expect(output).not.toContain("example-");
-    expect(readBuildClients(build.file)).toEqual({
+    expect(readBuildClients(build.values())).toEqual({
       githubAppClientId: "example-client",
       githubAppSlug: "example-slug",
       googleClientId: "example-google",
@@ -67,16 +72,14 @@ describe("connection client IDs of a build", () => {
     const build = sandbox();
     build.write(env);
     build.write({});
-    expect(existsSync(build.file)).toBe(false);
+    expect(build.values()).toEqual({});
   });
 
-  it("ignore an unreadable file or a value of the wrong type", () => {
-    const build = sandbox();
-    build.write(env);
-    writeFileSync(build.file, "not json");
-    expect(readBuildClients(build.file)).toEqual({});
-    writeFileSync(build.file, JSON.stringify({ githubAppClientId: 7, githubAppSlug: "kept" }));
-    expect(readBuildClients(build.file).githubAppClientId).toBeUndefined();
+  it("ignore a value of the wrong type", () => {
+    expect(readBuildClients(null)).toEqual({});
+    expect(readBuildClients({ githubAppClientId: 7, githubAppSlug: "kept" })).toEqual({
+      githubAppSlug: "kept",
+    });
   });
 
   it("pass the release check only when the packaged app contains them", () => {
