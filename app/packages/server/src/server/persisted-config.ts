@@ -565,6 +565,7 @@ export const PersistedConfigSchema = z
         autoUpdateProviderClis: z.boolean().optional(),
         autoContextHandoff: z.boolean().optional(),
         autoArchiveFinishedSubagents: z.boolean().optional(),
+        cleanUpAgentScratchFiles: z.boolean().optional(),
         // Absent means steer. How child and agent replies reach a working agent.
         agentReplyDelivery: z.enum(["steer", "interrupt", "queue"]).optional(),
         chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),

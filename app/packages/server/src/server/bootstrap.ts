@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { ScratchCleanup } from "../features/agent-session/scratch-cleanup/index.js";
 import { HostMemory, HostMemoryReview } from "../features/agent-tools/host-memory/index.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
@@ -2833,6 +2834,12 @@ async function assemblePaseoDaemon({
     },
   });
 
+  new ScratchCleanup({
+    agents: agentManager,
+    directory: path.join(config.paseoHome, "scratch-cleanup"),
+    enabled: () => daemonConfigStore.get().cleanUpAgentScratchFiles === true,
+    logger,
+  });
   agentManager.setAgentArchivedCallback(async (agentId) => {
     wsServer?.agentQueue.evict({ agentId });
     wsServer?.evictAgentNotificationState(agentId);

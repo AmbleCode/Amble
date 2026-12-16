@@ -9,6 +9,7 @@ import { ChatUnloadingSettings } from "@/features/conversations/chat-unloading";
 type Setting =
   | "autoContextHandoff"
   | "autoArchiveFinishedSubagents"
+  | "cleanUpAgentScratchFiles"
   | "loadOnlyVisibleChats"
   | "chordsBotsOnOwnComputer";
 const settings = {
@@ -21,6 +22,11 @@ const settings = {
     label: "Automatically archive finished subagents",
     hint: "Archive managed subagents after a successful reply. Failed, stopped and unfinished Goal work stays available. Archived chats can be restored.",
     code: "SUBAGENT_ARCHIVE_SETTING_FAILED",
+  },
+  cleanUpAgentScratchFiles: {
+    label: "Delete agents' scratch files",
+    hint: "When a chat is archived, deletes the tmp and scratch files its agent created.",
+    code: "SCRATCH_CLEANUP_SETTING_FAILED",
   },
   loadOnlyVisibleChats: {
     label: "Load only visible chats",
@@ -78,6 +84,11 @@ function PerformanceSection({ serverId, heading }: { serverId: string; heading: 
           key={`${serverId}:archive`}
           serverId={serverId}
           field="autoArchiveFinishedSubagents"
+        />
+        <HostSetting
+          key={`${serverId}:scratch`}
+          serverId={serverId}
+          field="cleanUpAgentScratchFiles"
         />
         <HostSetting key={`${serverId}:loading`} serverId={serverId} field="loadOnlyVisibleChats" />
         <ChatUnloadingSettings key={`${serverId}:unloading`} serverId={serverId} />

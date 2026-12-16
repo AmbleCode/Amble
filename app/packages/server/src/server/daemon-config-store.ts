@@ -62,6 +62,7 @@ const HOST_PREFERENCE_DEFAULTS = {
   // Owner decision: provider CLIs update automatically (checked every 5 hours) unless turned off.
   autoUpdateProviderClis: true,
   autoArchiveFinishedSubagents: false,
+  cleanUpAgentScratchFiles: false,
   autoContextHandoff: false,
   // Owner decision (2026-12-14): child replies steer the parent's running turn unless changed.
   agentReplyDelivery: "steer",
@@ -424,6 +425,7 @@ const RELOADABLE_PATHS = [
   "daemon.enableTerminalAgentHooks",
   "daemon.autoUpdateProviderClis",
   "daemon.autoArchiveFinishedSubagents",
+  "daemon.cleanUpAgentScratchFiles",
   "daemon.autoContextHandoff",
   "daemon.agentReplyDelivery",
   "daemon.chatArtifactRetentionDays",
@@ -474,6 +476,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.enableTerminalAgentHooks", "enableTerminalAgentHooks"],
   ["daemon.autoUpdateProviderClis", "autoUpdateProviderClis"],
   ["daemon.autoArchiveFinishedSubagents", "autoArchiveFinishedSubagents"],
+  ["daemon.cleanUpAgentScratchFiles", "cleanUpAgentScratchFiles"],
   ["daemon.autoContextHandoff", "autoContextHandoff"],
   ["daemon.agentReplyDelivery", "agentReplyDelivery"],
   ["daemon.chatArtifactRetentionDays", "chatArtifactRetentionDays"],
