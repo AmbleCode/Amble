@@ -106,17 +106,21 @@ import { mergeResources } from "./merge";
 // reproduced). Outside the excluded groups the only change is the removal of settings.ambleTools.open
 // and settings.ambleTools.relatedSettings in every locale and settings.hostSections.skills in every
 // locale. No key was added or reworded.
+// Re-pinned 2026-12-15 for all ten locales after the Shared apps sidebar entry was renamed to
+// Shared Content, compared key by key with the previous pins (which the parent tree, c60606127,
+// reproduced). The only change is the value of sidebar.sections.sharedApps in every locale. No key
+// was added or removed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "c4fd81aa68b59ef5aa24c2d22ca9ce91374de93676df431493e389945d583e4f",
-  en: "beff356407570605aedb05bc31ed4bb7900b16838d409f39f9a9479f934bb1d9",
-  es: "82c604b3cc24d44211129f9ac06b5eda75fb5cb0f24cfea96f170cd5b2c40926",
-  fr: "822ea2b6be39dd636b6fa5225307bc44d90caef97ed50402b40a11081cb05ff9",
-  ja: "7e29a101e55438a23af022a07587138eb46d0f7af29464ca179da2d482e2b48e",
-  ko: "91e3ee78cc5c2d22d2107b43632366c994551552d13f017fd8bc7712e790736e",
-  "pt-BR": "ab341e31326e560056fd080189ea00b2de4a70a7475f6290558403e22b6bb1d2",
-  ru: "16dd77dff2758e089b553fae0c76c776096f5c344eafdc6056f27fdc318a2c9d",
-  "zh-CN": "aac535a967467c1406a456bde1bdbafb9fbcf71c0d2041294362db99558b640f",
-  uk: "64ac1e4e30894536df811a2148af333b619ea0db8f4ed5fd1cee91fd1968a38f",
+  ar: "53be79fa4314b0772b0e362f2a9030acee423419b9bad9320f4dc07ca8ddeec6",
+  en: "d220d24272e76cabb04a8d9338e00a0f6b9bb82844cd0aba39665bbe767fee21",
+  es: "9b05f0f9959001236b071f75e3b4e2259fc4a2f9a9e316d4be909084d7df9490",
+  fr: "fabd134316366e6aaa843123babfc481cbd736d0d6c1ef03714f3d744e68d6d3",
+  ja: "0a75c0f0c3aff70a4035aa0108b53c8bd6fc59bbd395f52abed83309abf8e5c3",
+  ko: "fd16aa8b7cf81fd374cc72442505a91ad673d2372ecf27632f97a71ce5f7e872",
+  "pt-BR": "a540f34774f80811f034134cf0529c308b358a7b8277d9ed11550f8128b03639",
+  ru: "535d5732259d5382286f9e8dd6759e0d31dfcc5f9c8405ab4beebc45be1837ec",
+  "zh-CN": "d617e45b7db38525b45c45f5cc28209ffe14348c476c839ec7b83c591cb968bf",
+  uk: "97df6a19ac9f8f777ccbdf94f1594806584e3db33a9664c72392cec609820c02",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
