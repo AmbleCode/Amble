@@ -3,8 +3,25 @@ import { AGENT_PROVIDER_DEFINITIONS } from "@getpaseo/protocol/provider-manifest
 import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
 import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
 import type { PersistedConfig } from "../../../server/persisted-config.js";
+import { readAmbleEnv } from "../../../utils/amble-env.js";
+
+/**
+ * CLIs an Amble Cloud computer image ships with. They are switched on when found, signed in or
+ * not, because signing in is the person's first step there. Ignored on any other host.
+ */
+export function cloudPreinstalledProviders(env: NodeJS.ProcessEnv): ReadonlySet<string> {
+  if (!readAmbleEnv(env, "CLOUD_COMPUTER_ID")) return new Set();
+  return new Set(
+    (readAmbleEnv(env, "CLOUD_PREINSTALLED_PROVIDERS") ?? "")
+      .split(",")
+      .map((provider) => provider.trim())
+      .filter(Boolean),
+  );
+}
 
 interface InitialProviderChecksOptions {
+  /** Enabled once installed, without waiting for a sign-in. */
+  preinstalled?: ReadonlySet<string>;
   read: () => PersistedConfig;
   save: (config: PersistedConfig) => void;
   check: (provider: string) => Promise<ProviderSetupState>;
@@ -50,7 +67,7 @@ export function startProviderDefaults(options: InitialProviderChecksOptions) {
         if (
           result.status === "fulfilled" &&
           result.value.installed &&
-          result.value.auth === "authenticated" &&
+          (result.value.auth === "authenticated" || options.preinstalled?.has(provider)) &&
           !edited.has(provider) &&
           isDeepStrictEqual(
             current.agents?.providers?.[provider],
