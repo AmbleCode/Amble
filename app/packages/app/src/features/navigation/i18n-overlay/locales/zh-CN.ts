@@ -42,7 +42,6 @@ import { localizeResources } from "../localize";
 import type { AmbleOverride, AmbleResources } from "./en";
 
 export const zhCNDelta = {
-  errors: { unableToSave: "无法保存" },
   watchCompanion: watchCompanionResources["zh-CN"],
   voicePreview: voicePreviewResources["zh-CN"],
   botsHeadings: botsHeadingsResources["zh-CN"],

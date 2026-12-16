@@ -58,7 +58,6 @@ import { localizeResources } from "../localize";
 import type { TranslationResources as PaseoResources } from "@/i18n/resources/en";
 
 export const enDelta = {
-  errors: { unableToSave: "Unable to save" },
   watchCompanion: watchCompanionResources["en"],
   voicePreview: voicePreviewResources.en,
   botsHeadings: botsHeadingsResources.en,

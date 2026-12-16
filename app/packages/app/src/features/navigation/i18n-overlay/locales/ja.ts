@@ -42,7 +42,6 @@ import { localizeResources } from "../localize";
 import type { AmbleOverride, AmbleResources } from "./en";
 
 export const jaDelta = {
-  errors: { unableToSave: "保存できません" },
   watchCompanion: watchCompanionResources["ja"],
   voicePreview: voicePreviewResources.ja,
   botsHeadings: botsHeadingsResources.ja,

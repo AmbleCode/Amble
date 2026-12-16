@@ -42,7 +42,6 @@ import { localizeResources } from "../localize";
 import type { AmbleOverride, AmbleResources } from "./en";
 
 export const koDelta = {
-  errors: { unableToSave: "저장할 수 없습니다" },
   watchCompanion: watchCompanionResources["ko"],
   voicePreview: voicePreviewResources.ko,
   botsHeadings: botsHeadingsResources.ko,

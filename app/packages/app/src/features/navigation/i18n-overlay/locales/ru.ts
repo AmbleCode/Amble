@@ -42,7 +42,6 @@ import { localizeResources } from "../localize";
 import type { AmbleOverride, AmbleResources } from "./en";
 
 export const ruDelta = {
-  errors: { unableToSave: "Не удалось сохранить" },
   watchCompanion: watchCompanionResources["ru"],
   voicePreview: voicePreviewResources.ru,
   botsHeadings: botsHeadingsResources.ru,
