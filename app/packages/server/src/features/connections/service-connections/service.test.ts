@@ -11,6 +11,30 @@ import { connectionFixture } from "./test-fixtures.js";
 
 describe("Connections catalog and authority", () => {
   const fixture = connectionFixture();
+  it("ships a registration only when the build or this computer supplies its client ID", () => {
+    expect(shippedOAuthClients({}, {})).toEqual({});
+    const built = { googleClientId: "built", googleClientSecret: "built-synthetic" };
+    expect(shippedOAuthClients({}, built)).toEqual({
+      google: { clientId: "built", clientSecret: "built-synthetic" },
+    });
+    // Google cannot finish a sign-in without the secret, so an ID alone offers nothing.
+    expect(shippedOAuthClients({}, { googleClientId: "built" })).toEqual({});
+    // A local ID is never paired with the build's secret.
+    expect(shippedOAuthClients({ LYRE_GOOGLE_OAUTH_CLIENT_ID: "local" }, built)).toEqual({});
+    expect(
+      shippedOAuthClients(
+        {
+          LYRE_GOOGLE_OAUTH_CLIENT_ID: "local",
+          LYRE_GOOGLE_OAUTH_CLIENT_SECRET: "local-synthetic",
+          LYRE_MICROSOFT_OAUTH_CLIENT_ID: " ms ",
+        },
+        built,
+      ),
+    ).toEqual({
+      google: { clientId: "local", clientSecret: "local-synthetic" },
+      microsoft: { clientId: "ms" },
+    });
+  });
   it("lists configured and unavailable services, with existing token readers and no invented connection", async () => {
     const service = fixture.service({
       paseoHome: fixture.home(),
@@ -68,11 +92,15 @@ describe("Connections catalog and authority", () => {
     expect(await service.start("slack")).toMatchObject({ status: "error", code: "unsupported" });
   });
   it("does not offer Google sign-in in a build with no client secret", async () => {
-    expect(shippedOAuthClients({}).google).toBeUndefined();
+    const builtWithoutSecret = shippedOAuthClients(
+      {},
+      { googleClientId: "built", microsoftClientId: "built" },
+    );
+    expect(builtWithoutSecret.google).toBeUndefined();
     const service = fixture.service({
       paseoHome: fixture.home(),
       isAuthorized: () => true,
-      clients: shippedOAuthClients({}),
+      clients: builtWithoutSecret,
     });
     expect(service.list().find((connection) => connection.providerId === "gmail")).toMatchObject({
       status: "unavailable",
@@ -83,11 +111,18 @@ describe("Connections catalog and authority", () => {
     });
     expect(await service.start("gmail")).toMatchObject({ code: "oauth_not_configured" });
   });
-  it("offers sign-in for both vendors in a build that has the secret", () => {
+  it("offers sign-in for both vendors in a build that has their registrations", () => {
     const service = fixture.service({
       paseoHome: fixture.home(),
       isAuthorized: () => true,
-      clients: shippedOAuthClients({ google: "synthetic" }),
+      clients: shippedOAuthClients(
+        {},
+        {
+          googleClientId: "built",
+          googleClientSecret: "built-synthetic",
+          microsoftClientId: "built",
+        },
+      ),
     });
     for (const providerId of ["gmail", "outlook"])
       expect(
@@ -117,11 +152,13 @@ describe("Connections catalog and authority", () => {
     });
   });
   it("saves an OAuth client on this computer and makes that vendor connectable", () => {
-    // Microsoft ships a registration, so drop it to cover a vendor without one.
-    const shippedMicrosoft = LYRE_OAUTH_CLIENTS.microsoft;
+    // An official build with a Google registration and none for Microsoft.
+    const before = { ...LYRE_OAUTH_CLIENTS };
     delete LYRE_OAUTH_CLIENTS.microsoft;
+    LYRE_OAUTH_CLIENTS.google = { clientId: "shipped-google" };
     onTestFinished(() => {
-      LYRE_OAUTH_CLIENTS.microsoft = shippedMicrosoft;
+      delete LYRE_OAUTH_CLIENTS.google;
+      Object.assign(LYRE_OAUTH_CLIENTS, before);
     });
     const home = fixture.home();
     const service = fixture.service({ paseoHome: home, isAuthorized: () => true });
@@ -130,8 +167,8 @@ describe("Connections catalog and authority", () => {
     const find = (providerId: string) =>
       service.list().find((connection) => connection.providerId === providerId);
 
-    // A source build has no Google client secret, so Google starts unavailable.
-    expect(find("gmail")).toMatchObject({ status: "unavailable" });
+    // Google ships with the build, so it is connectable without a host file.
+    expect(find("gmail")).toMatchObject({ status: "not_connected" });
     // Without a registration, a vendor stays unavailable until the host adds one.
     expect(find("outlook")).toMatchObject({
       status: "unavailable",

@@ -28,6 +28,7 @@ import {
   ConnectorPermissions,
   connectorHint,
 } from "./sheet-sections";
+import { ConnectorDeviceCode, ConnectorRepositoryAccess } from "./device-sign-in";
 import { ConnectorSetup } from "./setup-steps";
 import type { ConnectorFeedback } from "./use-agent-apps";
 import type { ConnectorsManageInput } from "./use-connectors";
@@ -81,7 +82,7 @@ export function ConnectorSheet({
   const { definition, account } = row;
   const stage = connectorStage(account);
   const status = connectorStatus(account);
-  const modes = useMemo(() => connectorAuthModes(definition), [definition]);
+  const modes = useMemo(() => connectorAuthModes(definition, account), [definition, account]);
   const [mode, setMode] = useState<ConnectorAuthMode>(() => connectorInitialMode(row));
   const [reconnecting, setReconnecting] = useState(false);
   const [key, setKey] = useState("");
@@ -259,6 +260,12 @@ export function ConnectorSheet({
           </Text>
         ) : null}
         {hint ? <Text style={styles.muted}>{hint}</Text> : null}
+        {stage === "waiting" && !formOpen && account.deviceSignIn?.prompt ? (
+          <ConnectorDeviceCode prompt={account.deviceSignIn.prompt} />
+        ) : null}
+        {stage === "connected" && !formOpen && account.deviceSignIn?.installUrl ? (
+          <ConnectorRepositoryAccess url={account.deviceSignIn.installUrl} />
+        ) : null}
         {formOpen ? (
           <ConnectorSetup
             definition={definition}

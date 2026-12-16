@@ -1,33 +1,35 @@
+import { readBuildClients, type BuildClients } from "../../build-clients.js";
 import type { OAuthClients } from "./clients.js";
-import { PACKAGED_OAUTH_CLIENT_SECRETS } from "./packaged-secrets.js";
 
 /**
- * Amble-owned OAuth registrations. Client IDs are public identifiers, so they live
- * in source.
+ * Amble's own OAuth registrations. The client IDs are not committed: official builds carry them
+ * (see `../../build-clients.ts`) and a build from source has none, so these sign-ins are unavailable
+ * until a registration is saved on the host. `LYRE_GOOGLE_OAUTH_CLIENT_ID` and
+ * `LYRE_MICROSOFT_OAUTH_CLIENT_ID` set or override them on one computer.
  *
- * Google: project `lyre-513421`, desktop client "Amble Desktop", In production but
- * not yet verified, so the 100-user cap and the unverified-app warning apply. The
- * seven read-only APIs are enabled. Google's token endpoint requires this client's
- * secret even with PKCE (`client_secret is missing.`), so Google is included only
- * when the build supplied one. Without it, sign-in could not finish.
- *
- * Microsoft: a public client, no secret. Multitenant plus personal accounts; the
- * publisher is not verified, so many work or school tenants need admin consent.
+ * Google's token endpoint requires its Desktop client's secret even with PKCE, so Google is offered
+ * only with both values, taken as a pair from the same place (`LYRE_GOOGLE_OAUTH_CLIENT_SECRET` goes
+ * with the local ID). Microsoft is a public client and has none.
  */
-export function shippedOAuthClients(secrets: { google?: string }): OAuthClients {
+function googleClient(env: NodeJS.ProcessEnv, build: BuildClients): OAuthClients["google"] {
+  const localId = env.LYRE_GOOGLE_OAUTH_CLIENT_ID?.trim();
+  const clientId = localId || build.googleClientId;
+  const clientSecret = localId
+    ? env.LYRE_GOOGLE_OAUTH_CLIENT_SECRET?.trim()
+    : build.googleClientSecret;
+  return clientId && clientSecret ? { clientId, clientSecret } : undefined;
+}
+
+export function shippedOAuthClients(
+  env: NodeJS.ProcessEnv,
+  build: BuildClients = readBuildClients(),
+): OAuthClients {
+  const google = googleClient(env, build);
+  const microsoft = env.LYRE_MICROSOFT_OAUTH_CLIENT_ID?.trim() || build.microsoftClientId;
   return {
-    ...(secrets.google
-      ? {
-          google: {
-            clientId: "949394601141-52pcjd152q1457vev2h5httmr1rk6laa.apps.googleusercontent.com",
-            clientSecret: secrets.google,
-          },
-        }
-      : {}),
-    microsoft: {
-      clientId: "0ac10eee-acc3-4117-acfc-f5e9afb46408",
-    },
+    ...(google ? { google } : {}),
+    ...(microsoft ? { microsoft: { clientId: microsoft } } : {}),
   };
 }
 
-export const LYRE_OAUTH_CLIENTS: OAuthClients = shippedOAuthClients(PACKAGED_OAUTH_CLIENT_SECRETS);
+export const LYRE_OAUTH_CLIENTS: OAuthClients = shippedOAuthClients(process.env);

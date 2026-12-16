@@ -109,15 +109,20 @@ export function connectorStage(account: ConnectorAccountSummary): ConnectorStage
   }
 }
 
-export type ConnectorAuthMode = "oauth2" | "key";
+export type ConnectorAuthMode = "oauth2" | "device" | "key";
 
 /**
  * The ways this app can be connected. A key is offered only when the catalogue documents where
  * it goes: the host refuses a key for an entry without it.
  */
-export function connectorAuthModes(definition: ConnectorDefinition): ConnectorAuthMode[] {
+export function connectorAuthModes(
+  definition: ConnectorDefinition,
+  /** A host that can sign in with a short code says so here; that replaces the browser sign-in. */
+  account?: ConnectorAccountSummary,
+): ConnectorAuthMode[] {
   const modes: ConnectorAuthMode[] = [];
-  if (definition.authKinds.includes("oauth2")) modes.push("oauth2");
+  if (definition.authKinds.includes("oauth2"))
+    modes.push(account?.deviceSignIn ? "device" : "oauth2");
   const keyKind =
     definition.authKinds.includes("api-key") || definition.authKinds.includes("bearer-token");
   if (keyKind && definition.apiKey) modes.push("key");
@@ -142,10 +147,17 @@ export function connectorSignInIsOneClick(definition: ConnectorDefinition): bool
  */
 export function connectorInitialMode(row: ConnectorRow): ConnectorAuthMode {
   const { account, definition } = row;
-  const modes = connectorAuthModes(definition);
-  if (account.state === "not-connected" && connectorSignInIsOneClick(definition)) return "oauth2";
+  const modes = connectorAuthModes(definition, account);
+  const signIn: ConnectorAuthMode = account.deviceSignIn ? "device" : "oauth2";
+  if (
+    account.state === "not-connected" &&
+    connectorSignInIsOneClick(definition) &&
+    modes.includes(signIn)
+  ) {
+    return signIn;
+  }
   if (account.authKind) {
-    const own: ConnectorAuthMode = account.authKind === "oauth2" ? "oauth2" : "key";
+    const own: ConnectorAuthMode = account.authKind === "oauth2" ? signIn : "key";
     if (modes.includes(own)) return own;
   }
   return modes[0] ?? "oauth2";
@@ -179,12 +191,12 @@ export function connectorPrimaryAction(
 ): ConnectorPrimary {
   const stage = connectorStage(account);
   if (stage === "setup") {
-    return mode === "oauth2"
+    return mode !== "key"
       ? { kind: "connect-oauth", labelKey: "connectOAuth" }
       : { kind: "connect-key", labelKey: "connect" };
   }
   if (stage === "reconnect" || reconnecting) {
-    return mode === "oauth2"
+    return mode !== "key"
       ? { kind: "sign-in-again", labelKey: "signInAgain" }
       : { kind: "replace-key", labelKey: "replaceKey" };
   }
@@ -223,7 +235,7 @@ export function connectorMenuActions(account: ConnectorAccountSummary): Connecto
 }
 
 export interface ConnectorStep {
-  id: "vendor" | "client" | "credentials" | "sign-in" | "key-create" | "key-paste";
+  id: "vendor" | "client" | "credentials" | "sign-in" | "device" | "key-create" | "key-paste";
 }
 
 /**
@@ -235,6 +247,7 @@ export function connectorSetupSteps(
   mode: ConnectorAuthMode,
 ): ConnectorStep[] {
   if (mode === "key") return [{ id: "key-create" }, { id: "key-paste" }];
+  if (mode === "device") return [{ id: "device" }];
   const steps: ConnectorStep[] = [];
   if (definition.availability !== "general") steps.push({ id: "vendor" });
   if (definition.requiresOwnOAuthClient) {
@@ -309,6 +322,7 @@ export interface ConnectorConnectRequest {
   clientSecret?: string;
   callbackPort?: number;
   reuseClient?: boolean;
+  deviceSignIn?: boolean;
 }
 
 /**
@@ -324,6 +338,7 @@ export function connectorConnectRequest(
     const key = entered.key.trim();
     return key ? { action: "connect", key } : null;
   }
+  if (entered.mode === "device") return { action: "connect", deviceSignIn: true };
   const options = entered.oauthOptions && definition.requiresOwnOAuthClient;
   if (options && entered.port.kind === "invalid") return null;
   const port = options && entered.port.kind === "port" ? { callbackPort: entered.port.port } : {};

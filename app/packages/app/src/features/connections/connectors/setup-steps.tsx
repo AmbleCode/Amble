@@ -313,6 +313,8 @@ function StepContent({
       );
     case "sign-in":
       return <Text style={styles.body}>{tx(t, "oauthOn", { computer: computerName })}</Text>;
+    case "device":
+      return <Text style={styles.body}>{tx(t, "deviceStepBody", { name })}</Text>;
     case "key-create":
       return (
         <>
@@ -356,6 +358,7 @@ const STEP_TITLE_KEYS: Record<ConnectorStep["id"], string> = {
   client: "stepClientTitle",
   credentials: "stepCredentialsTitle",
   "sign-in": "stepSignInTitle",
+  device: "stepSignInTitle",
   "key-create": "stepKeyCreateTitle",
   "key-paste": "stepKeyPasteTitle",
 };
@@ -379,6 +382,7 @@ function ModeChoice({
         label: tx(t, "modeOauth"),
         testID: "connector-mode-oauth",
       },
+      { value: "device", label: tx(t, "modeOauth"), testID: "connector-mode-device" },
       { value: "key", label: tx(t, "modeKey"), testID: "connector-mode-key" },
     ],
     [t],
@@ -387,7 +391,7 @@ function ModeChoice({
     () => options.filter((option) => modes.includes(option.value)),
     [modes, options],
   );
-  const other: ConnectorAuthMode = mode === "key" ? "oauth2" : "key";
+  const other: ConnectorAuthMode = modes.find((m) => m !== mode) ?? mode;
   const switchMode = useCallback(() => onMode(other), [onMode, other]);
   if (modes.length < 2) return null;
   if (connectorSignInIsOneClick(definition)) {
