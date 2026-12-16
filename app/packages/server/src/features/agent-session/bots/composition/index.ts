@@ -44,6 +44,7 @@ import { classifyProviderAccountFailure } from "../../../../server/agent/provide
 import { FileBotsWorkflowsPersistence, BotsWorkflowsService } from "../workflows/index.js";
 import {
   FileBotsPlaybooksPersistence,
+  FileBotsMemoryHistoryPersistence,
   FileBotsSkillGrantsPersistence,
 } from "../knowledge/index.js";
 import { createBotsKnowledgeHost, createBotsThreadStampReader } from "../knowledge-host/index.js";
@@ -634,6 +635,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       path.join(config.paseoHome, "bot", "skill-grants"),
     ),
     playbooks: new FileBotsPlaybooksPersistence(path.join(config.paseoHome, "bot", "playbooks")),
+    memoryHistory: new FileBotsMemoryHistoryPersistence(
+      path.join(config.paseoHome, "bot", "memory-history"),
+    ),
     readThreadStamp: createBotsThreadStampReader({ agents: agentManager }),
     resolveAgentProject: async (agentId) => {
       const agent = await readMessageAgent(agentId);

@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { BotsMemoryMarksPersistence } from "./memory-marks.js";
 import type { BotsSkillGrantsPersistence } from "./skill-grants.js";
 import type { BotsPlaybooksPersistence } from "./playbooks.js";
+import type { BotsMemoryHistoryPersistence } from "./memory-history.js";
 import {
   BotKnowledgeBindingSchema,
   BotResearchCaptureSchema,
@@ -84,6 +85,8 @@ export interface BotsKnowledgePorts {
   playbooks?: BotsPlaybooksPersistence;
   /** Which memories are pinned or archived. Without it neither can be done. */
   memoryMarks?: BotsMemoryMarksPersistence;
+  /** Owner-scoped history of memory changes, outside the Bot's reach, for one-click undo. */
+  memoryHistory?: BotsMemoryHistoryPersistence;
   /** Canonical host learning configuration plus current source-page grant. No model can self-enroll. */
   canDistill?(
     access: BotsKnowledgeAccess,

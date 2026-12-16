@@ -1,5 +1,15 @@
 import { createHash, randomUUID } from "node:crypto";
 import { BotsMemoryMarksSchema, planMemoryMark, type BotsMemoryMarks } from "./memory-marks.js";
+import {
+  BOT_MEMORY_HISTORY_CAP,
+  BotsMemoryHistoryStateSchema,
+  emptyMemoryHistory,
+  memorySnapshotOf,
+  sameMemorySnapshot,
+  type BotsMemoryHistoryEntry,
+  type BotsMemoryHistoryState,
+  type BotsMemorySnapshot,
+} from "./memory-history.js";
 import { rankMemories } from "./recall-rank.js";
 import {
   LEARNING_PENDING_CAP,
@@ -515,10 +525,19 @@ export class BotsKnowledgeService {
       updatedAt: this.now(),
       origin: previous?.origin ?? this.origin(access, approved),
     };
+    const before = previous && !previous.deleted ? memorySnapshotOf(previous) : null;
     await this.unarchive(access, memory);
     this.invalidateDotBindings(state, memory.origin.dotId);
     if (previous) state.memories[state.memories.indexOf(previous)] = memory;
     else state.memories.push(memory);
+    await this.recordMemoryChange(access, {
+      dotId: memory.origin.dotId,
+      memoryId: memory.id,
+      actor: "owner",
+      action: before ? "edit" : "create",
+      before,
+      after: memorySnapshotOf(memory),
+    });
     return commit({ type: "memory", memory });
   }
 
@@ -560,6 +579,55 @@ export class BotsKnowledgeService {
     );
     if (!parsed.success) fail("BOT_KNOWLEDGE_UNAVAILABLE");
     return parsed.data;
+  }
+
+  private async loadMemoryHistory(access: BotsKnowledgeAccess): Promise<BotsMemoryHistoryState> {
+    const store = this.ports.memoryHistory;
+    if (!store) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const parsed = BotsMemoryHistoryStateSchema.safeParse(
+      (await store.load(access.ownerId)) ?? emptyMemoryHistory(),
+    );
+    if (!parsed.success) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    return parsed.data;
+  }
+
+  private async recordMemoryChange(
+    access: BotsKnowledgeAccess,
+    input: {
+      dotId: string;
+      memoryId: string;
+      actor: "owner" | "bot";
+      action: "create" | "edit" | "delete" | "approve";
+      before: BotsMemorySnapshot | null;
+      after: BotsMemorySnapshot | null;
+    },
+  ): Promise<void> {
+    const store = this.ports.memoryHistory;
+    if (!store) return;
+    const state = await this.loadMemoryHistory(access);
+    const entry = {
+      id: randomUUID(),
+      ...input,
+      at: this.now(),
+      undoneAt: null,
+    };
+    const entries = [...state.entries, entry].slice(-BOT_MEMORY_HISTORY_CAP);
+    const next = BotsMemoryHistoryStateSchema.safeParse({ version: 1, entries });
+    if (!next.success) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    await store.save(access.ownerId, next.data);
+  }
+
+  private historyResult(
+    dotId: string,
+    entries: readonly BotsMemoryHistoryEntry[],
+  ): BotKnowledgeResult {
+    return {
+      type: "memory-history",
+      entries: entries
+        .filter((entry) => entry.dotId === dotId)
+        .map(({ dotId: _dotId, ...entry }) => entry)
+        .toReversed(),
+    };
   }
 
   /**
@@ -667,12 +735,75 @@ export class BotsKnowledgeService {
     if (memory.deleted && memory.revision === request.expectedRevision + 1)
       return { type: "memory", memory };
     if (memory.revision !== request.expectedRevision) fail("BOT_KNOWLEDGE_CONFLICT");
+    const before = memorySnapshotOf(memory);
     this.invalidateDotBindings(state, memory.origin.dotId);
     memory.deleted = true;
     memory.enabled = false;
     memory.revision++;
     memory.updatedAt = this.now();
+    await this.recordMemoryChange(access, {
+      dotId: memory.origin.dotId,
+      memoryId: memory.id,
+      actor: "owner",
+      action: "delete",
+      before,
+      after: memorySnapshotOf(memory),
+    });
     return commit({ type: "memory", memory });
+  }
+
+  private async operationListMemoryHistory(
+    context: KnowledgeOperationContext,
+  ): Promise<BotKnowledgeResult> {
+    const { access, currentScope, pageBinding } = context;
+    this.owner(access);
+    if (!this.ports.memoryHistory) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const history = await this.loadMemoryHistory(access);
+    await currentScope();
+    return this.historyResult(pageBinding.dotId, history.entries);
+  }
+
+  private async operationUndoMemoryChange(
+    context: KnowledgeOperationContext,
+    request: Extract<BotKnowledgeRequest, { action: "undo_memory_change" }>,
+  ): Promise<BotKnowledgeResult> {
+    const { state, access, currentScope, commit, own, pageBinding } = context;
+    this.owner(access);
+    const store = this.ports.memoryHistory;
+    if (!store) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const history = await this.loadMemoryHistory(access);
+    const entry = history.entries.find(
+      (row) => row.id === request.historyId && row.dotId === pageBinding.dotId,
+    );
+    if (!entry) fail("BOT_KNOWLEDGE_NOT_FOUND");
+    if (entry.undoneAt !== null) fail("BOT_KNOWLEDGE_CONFLICT");
+    const memory = own(state.memories.find((row) => row.id === entry.memoryId));
+    if (!entry.after || !sameMemorySnapshot(memorySnapshotOf(memory), entry.after))
+      fail("BOT_KNOWLEDGE_CONFLICT");
+    const target = entry.before;
+    this.invalidateDotBindings(state, memory.origin.dotId);
+    if (!target) {
+      memory.deleted = true;
+      memory.enabled = false;
+    } else {
+      memory.title = target.title;
+      memory.text = target.text;
+      memory.enabled = target.enabled && !target.deleted;
+      memory.deleted = target.deleted;
+    }
+    memory.revision++;
+    memory.updatedAt = this.now();
+    if (!memory.deleted && memory.enabled) await this.unarchive(access, memory);
+    const nextHistory: BotsMemoryHistoryState = {
+      version: 1,
+      entries: history.entries.map((row) =>
+        row.id === entry.id ? { ...row, undoneAt: this.now() } : row,
+      ),
+    };
+    await currentScope();
+    await store.save(access.ownerId, nextHistory);
+    await currentScope();
+    return commit(this.historyResult(pageBinding.dotId, nextHistory.entries));
   }
 
   private async operationProposeLearning(
@@ -900,7 +1031,7 @@ ${row.content}`) === key,
       if (proposal.kind === "memory") {
         this.requirePolicy(bound(), "memory");
         const memoryId = this.newId();
-        state.memories.push({
+        const memory = {
           id: memoryId,
           title: proposal.title,
           text: proposal.content,
@@ -909,10 +1040,19 @@ ${row.content}`) === key,
           deleted: false,
           origin: proposal.origin,
           updatedAt: this.now(),
-        });
+        };
+        state.memories.push(memory);
         proposal.memoryId = memoryId;
         // A saved memory changes what live conversations may recall, like an explicit save.
         this.invalidateDotBindings(state, proposal.origin.dotId);
+        await this.recordMemoryChange(access, {
+          dotId: memory.origin.dotId,
+          memoryId,
+          actor: "bot",
+          action: "approve",
+          before: null,
+          after: memorySnapshotOf(memory),
+        });
       }
     }
     proposal.decision = decision;
@@ -1400,6 +1540,10 @@ ${row.content}`) === key,
         return this.operationSaveMemory(context, request);
       case "delete_memory":
         return this.operationDeleteMemory(context, request);
+      case "list_memory_history":
+        return this.operationListMemoryHistory(context);
+      case "undo_memory_change":
+        return this.operationUndoMemoryChange(context, request);
       case "list_memory_marks":
         return this.operationListMemoryMarks(context);
       case "set_memory_mark":
