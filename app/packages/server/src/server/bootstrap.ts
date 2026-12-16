@@ -1126,7 +1126,6 @@ async function assemblePaseoDaemon({
   await loadAgentProtections(config.paseoHome);
   let localSpeech: ReturnType<typeof createSpeechService> | null = null;
   const managedVoice = createVoiceInputRuntime({
-    home: config.paseoHome,
     local: createLocalVoiceInput(() => localSpeech?.resolveLocalDictationStt?.() ?? null, logger),
     logger,
   });

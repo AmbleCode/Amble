@@ -197,14 +197,12 @@ test.each([
     "Viewing on your local network has no time limit",
     "Up to 20 hours a month of remote viewing",
     "Up to 45 hours a month of remote viewing",
-    "Speak your messages instead of typing, 15 minutes a day",
     "50 GB of app relay data a month per account",
     "100 GB of app relay data a month per account",
     "10 GB a month of backup video",
     "20 GB a month of backup video",
     "Direct video does not use the backup video allowance",
     "Heavy relay traffic may reach a separate request limit before the GB figure",
-    "each recording uses at least ten seconds",
   ]) {
     expect(container.textContent).toContain(text);
   }

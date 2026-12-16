@@ -5,6 +5,14 @@
 > and headless sync are gone. Sections below that describe them are history. The protocol
 > schemas keep the `free` and `pro` tiers for older apps.
 
+## No daily limit on this computer's speech: 2026-12-15
+
+Owner decision for 0.2.7. The five-minute daily ledger (`guest-ledger.ts`) is deleted; an existing
+`guest-voice-usage.v1.sqlite` is left in place and never read. The `guest` status reports
+`remainingMs: 300000` at all times, because shipped apps refuse to record without a positive value
+in that range. One job at a time, the 120-second clip bound, the 45-second deadline and the burst
+limit are unchanged. Sections below that describe the allowance or the ledger are history.
+
 ## Idle cloud status cost: 2026-10-13
 
 An installed lease retains local readiness and exact expiry while idle, with no

@@ -205,8 +205,7 @@ daemon reports and send it requests. A relay only forwards encrypted traffic. Mo
 
 - The relay service. The client and encryption library that the apps use to talk through a relay
   is included in `app/packages/relay`.
-- Amble Cloud (hosted computers) and the services behind accounts, subscriptions, billing and
-  hosted voice.
+- Amble Cloud (hosted computers) and the services behind accounts, subscriptions and billing.
 
 Building from source grants no access to a hosted service and no paid plan. Hosted services have
 their own terms.
