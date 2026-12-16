@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
@@ -35,6 +35,65 @@ const iconProps = (theme: Theme) => ({
   size: theme.iconSize.sm,
   color: theme.colors.foregroundMuted,
 });
+
+const ThemedDrawerDown = withUnistyles(ChevronDown);
+const ThemedDrawerRight = withUnistyles(ChevronRight);
+
+/**
+ * Keeps the bring-your-own-client setup folded under Advanced. When not `enabled` it renders its
+ * children as they are.
+ */
+export function ConnectorAdvanced({
+  enabled,
+  open,
+  onToggle,
+  unavailable,
+  children,
+}: {
+  enabled: boolean;
+  open: boolean;
+  onToggle(): void;
+  /** There is no one-click sign-in to offer above the drawer, so say so. */
+  unavailable: boolean;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  if (!enabled) return children;
+  const Chevron = open ? ThemedDrawerDown : ThemedDrawerRight;
+  return (
+    <View style={advancedStyles.root}>
+      {unavailable && !open ? (
+        <Text style={advancedStyles.note}>{tx(t, "oneClickUnavailable")}</Text>
+      ) : null}
+      <View style={advancedStyles.row}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onPress={onToggle}
+          accessibilityState={open ? EXPANDED : COLLAPSED}
+          testID="connector-advanced"
+        >
+          {tx(t, "advanced")}
+        </Button>
+        <Chevron uniProps={iconProps} />
+      </View>
+      {open ? children : null}
+    </View>
+  );
+}
+
+const EXPANDED = { expanded: true };
+const COLLAPSED = { expanded: false };
+
+const advancedStyles = StyleSheet.create((theme) => ({
+  root: { gap: theme.spacing[3] },
+  row: { flexDirection: "row", alignItems: "center" },
+  note: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    lineHeight: 18,
+  },
+}));
 
 /** The sentence under the status for the app's current stage; none while it needs setup. */
 export function connectorHint(

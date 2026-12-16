@@ -92,6 +92,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "Disconnect {{name}}?",
     disconnectConfirmBody:
       "This deletes the saved key or sign-in on this computer. Agents can't use {{name}} until you connect again.",
+    advanced: "Advanced",
+    oneClickUnavailable: "One-click sign-in isn’t available on this computer yet.",
     stepVendorTitle: "Check what the vendor requires",
     stepClientTitle: "Create an OAuth client",
     stepClientGoogle:
@@ -242,6 +244,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "¿Desconectar {{name}}?",
     disconnectConfirmBody:
       "Esto borra la clave o el inicio de sesión guardados en este ordenador. Los agentes no podrán usar {{name}} hasta que vuelvas a conectar.",
+    advanced: "Avanzado",
+    oneClickUnavailable: "El inicio de sesión con un clic aún no está disponible en este equipo.",
     stepVendorTitle: "Revisa lo que exige el proveedor",
     stepClientTitle: "Crea un cliente OAuth",
     stepClientGoogle:
@@ -395,6 +399,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "Déconnecter {{name}} ?",
     disconnectConfirmBody:
       "Cela supprime la clé ou la connexion enregistrée sur cet ordinateur. Les agents ne pourront plus utiliser {{name}} avant une nouvelle connexion.",
+    advanced: "Avancé",
+    oneClickUnavailable: "La connexion en un clic n’est pas encore disponible sur cet ordinateur.",
     stepVendorTitle: "Vérifiez ce qu'exige l'éditeur",
     stepClientTitle: "Créez un client OAuth",
     stepClientGoogle:
@@ -543,6 +549,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "Desconectar {{name}}?",
     disconnectConfirmBody:
       "Isso apaga a chave ou o login salvo neste computador. Os agentes não poderão usar {{name}} até você conectar de novo.",
+    advanced: "Avançado",
+    oneClickUnavailable: "O login com um clique ainda não está disponível neste computador.",
     stepVendorTitle: "Confira o que o fornecedor exige",
     stepClientTitle: "Crie um cliente OAuth",
     stepClientGoogle:
@@ -694,6 +702,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "Отключить {{name}}?",
     disconnectConfirmBody:
       "Сохранённый на этом компьютере ключ или вход будет удалён. Агенты не смогут использовать {{name}}, пока вы не подключитесь снова.",
+    advanced: "Дополнительно",
+    oneClickUnavailable: "Вход в один клик на этом компьютере пока недоступен.",
     stepVendorTitle: "Проверьте требования поставщика",
     stepClientTitle: "Создайте клиент OAuth",
     stepClientGoogle:
@@ -843,6 +853,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "Від'єднати {{name}}?",
     disconnectConfirmBody:
       "Збережений на цьому комп'ютері ключ або вхід буде видалено. Агенти не зможуть користуватися {{name}}, доки ви не підключитеся знову.",
+    advanced: "Додатково",
+    oneClickUnavailable: "Вхід в один клік на цьому комп’ютері поки недоступний.",
     stepVendorTitle: "Перевірте вимоги постачальника",
     stepClientTitle: "Створіть клієнт OAuth",
     stepClientGoogle:
@@ -986,6 +998,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "هل تريد فصل {{name}}؟",
     disconnectConfirmBody:
       "سيحذف هذا المفتاح أو تسجيل الدخول المحفوظ على هذا الكمبيوتر. لن يتمكن الوكلاء من استخدام {{name}} حتى تتصل مجددًا.",
+    advanced: "متقدم",
+    oneClickUnavailable: "تسجيل الدخول بنقرة واحدة غير متاح بعد على هذا الكمبيوتر.",
     stepVendorTitle: "راجع ما يشترطه المزوّد",
     stepClientTitle: "أنشئ عميل OAuth",
     stepClientGoogle:
@@ -1135,6 +1149,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "{{name}} を切断しますか？",
     disconnectConfirmBody:
       "このコンピューターに保存されたキーまたはサインインを削除します。再接続するまで、エージェントは {{name}} を使えません。",
+    advanced: "詳細設定",
+    oneClickUnavailable: "このコンピュータでは、ワンクリックのサインインはまだ利用できません。",
     stepVendorTitle: "ベンダーの要件を確認",
     stepClientTitle: "OAuth クライアントを作成",
     stepClientGoogle:
@@ -1282,6 +1298,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "{{name}} 연결을 해제할까요?",
     disconnectConfirmBody:
       "이 컴퓨터에 저장된 키 또는 로그인을 삭제합니다. 다시 연결하기 전까지 에이전트는 {{name}}을(를) 사용할 수 없습니다.",
+    advanced: "고급",
+    oneClickUnavailable: "이 컴퓨터에서는 아직 원클릭 로그인을 사용할 수 없습니다.",
     stepVendorTitle: "공급업체 요구 사항 확인",
     stepClientTitle: "OAuth 클라이언트 만들기",
     stepClientGoogle:
@@ -1424,6 +1442,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "要断开 {{name}} 吗？",
     disconnectConfirmBody:
       "这会删除此电脑上保存的密钥或登录信息。重新连接之前，智能体无法使用 {{name}}。",
+    advanced: "高级",
+    oneClickUnavailable: "这台电脑暂不支持一键登录。",
     stepVendorTitle: "确认服务商的要求",
     stepClientTitle: "创建 OAuth 客户端",
     stepClientGoogle:
