@@ -3836,7 +3836,7 @@ export const fr: TranslationResources = {
         newScript: "Nouveau script",
         editScript: "Modifier {{name}}",
         runAsService: "Exécuter comme service",
-        serviceHint: "Amble supervise le processus et lui attribue un port via $PASEO_PORT",
+        serviceHint: "Amble supervise le processus et lui attribue un port via $AMBLE_PORT",
         actions: {
           add: "Ajouter un script",
           edit: "Modifier",

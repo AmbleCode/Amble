@@ -63,7 +63,7 @@ function terminalPasswordPrompt(): PromptPassword {
     throw createCommandError(
       "PASSWORD_TTY_REQUIRED",
       "amble daemon set-password needs a terminal to read the password",
-      "Run it in an interactive terminal, or set PASEO_PASSWORD in the daemon's environment instead.",
+      "Run it in an interactive terminal, or set AMBLE_PASSWORD in the daemon's environment instead.",
     );
   }
   return (message) => passwordPrompt({ message });

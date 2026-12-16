@@ -57,11 +57,11 @@ if [[ "$#" -gt 0 ]]; then
   exec "$@"
 fi
 
-if [[ -z "${PASEO_PASSWORD:-}" ]]; then
+if [[ -z "${AMBLE_PASSWORD:-}${LYRE_PASSWORD:-}${PASEO_PASSWORD:-}" ]]; then
   {
-    echo "[paseo] WARNING: PASEO_PASSWORD is not set."
+    echo "[paseo] WARNING: AMBLE_PASSWORD is not set."
     echo "[paseo] The daemon accepts unauthenticated control connections from any client that can reach it."
-    echo "[paseo] Set PASEO_PASSWORD for any published port or network-reachable deployment."
+    echo "[paseo] Set AMBLE_PASSWORD for any published port or network-reachable deployment."
   } >&2
 fi
 

@@ -3821,7 +3821,7 @@ export const ru: TranslationResources = {
         newScript: "Новый скрипт",
         editScript: "Изменить {{name}}",
         runAsService: "Запускать как сервис",
-        serviceHint: "Amble управляет процессом и назначает порт через переменную $PASEO_PORT.",
+        serviceHint: "Amble управляет процессом и назначает порт через переменную $AMBLE_PORT.",
         actions: {
           add: "Добавить скрипт",
           edit: "Редактировать",
