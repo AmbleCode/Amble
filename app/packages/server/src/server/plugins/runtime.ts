@@ -340,12 +340,14 @@ function resolveWorkerExecArgv(): string[] {
 }
 
 function spawnPluginChild(): PluginChild {
+  // Spread in: Node honours windowsHide for fork, but ForkOptions does not declare it.
+  const hiddenWindow = { windowsHide: true };
   return fork(fileURLToPath(resolveWorkerUrl()), [], {
     execArgv: resolveWorkerExecArgv(),
     serialization: "advanced",
     stdio: ["ignore", "pipe", "pipe", "ipc"],
     // Amble: hide plugin worker console on Windows.
-    windowsHide: true,
+    ...hiddenWindow,
   }) as PluginChild;
 }
 

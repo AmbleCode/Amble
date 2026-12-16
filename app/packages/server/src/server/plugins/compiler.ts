@@ -87,12 +87,14 @@ class PluginCompiler {
   }
 
   private startWorker(): CompilerProcess {
+    // Spread in: Node honours windowsHide for fork, but ForkOptions does not declare it.
+    const hiddenWindow = { windowsHide: true };
     const child = fork(workerUrl, [], {
       execArgv: workerExecArgv,
       serialization: "advanced",
       stdio: ["ignore", "inherit", "inherit", "ipc"],
       // Amble: hide compiler worker console on Windows.
-      windowsHide: true,
+      ...hiddenWindow,
     });
     const exited = new Promise<void>((resolve) => {
       child.once("exit", () => resolve());

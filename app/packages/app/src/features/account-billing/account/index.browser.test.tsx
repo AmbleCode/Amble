@@ -38,11 +38,15 @@ vi.mock("@/features/account-billing/account-usage", async () => import("../accou
 
 vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => [],
+  useHostRuntimeClient: () => null,
+  useHostRuntimeConnectionStatus: () => "offline",
+  useHostRuntimeIsConnected: () => false,
   useHostMutations: () => ({ enrollAccountHost: vi.fn() }),
   getHostRuntimeStore: () => ({ enrollAccountHost: vi.fn() }),
 }));
 vi.mock("@/hooks/use-is-local-daemon", () => ({
   useLocalDaemonServerId: () => null,
+  useIsLocalDaemon: () => false,
   useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: null }),
 }));
 vi.mock("react-native-unistyles", async (importOriginal) => {
@@ -86,6 +90,11 @@ vi.mock("react-native-unistyles", async (importOriginal) => {
   }
 });
 vi.mock("react-native-svg", () => ({
+  SvgXml: () => null,
+  Defs: () => null,
+  LinearGradient: () => null,
+  Rect: () => null,
+  Stop: () => null,
   default: ({
     children,
     width,
@@ -105,6 +114,8 @@ vi.mock("@/desktop/host", () => ({
   getDesktopHost: () => (desktop.opener ? { opener: desktop.opener } : null),
   isElectronRuntime: () => desktop.opener !== null,
   isElectronRuntimeMac: () => false,
+  getInstalledDesktopAppVersion: () => null,
+  getDesktopWindowChromeMode: () => null,
 }));
 vi.mock("./runtime", () => ({
   getAccountBridge: () => undefined,
@@ -117,6 +128,7 @@ vi.mock("./runtime", () => ({
 }));
 vi.mock("@/components/settings/headings/settings-section", () => ({
   SettingsSection: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
+  SettingsBlock: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 function makeBridge(
   request: AccountBridge["request"],
