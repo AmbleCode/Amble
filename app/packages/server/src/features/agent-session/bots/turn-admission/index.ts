@@ -57,6 +57,19 @@ export interface BotsTurnAdmission<Prompt> {
   ): Promise<Prompt>;
   assertRunning(agentId: string): Promise<void>;
 }
+function promptTextOf<Prompt>(prompt: Prompt, read?: (prompt: Prompt) => string): string {
+  if (read) return read(prompt);
+  if (typeof prompt === "string") return prompt;
+  if (!Array.isArray(prompt)) return "";
+  return prompt
+    .flatMap((block) => {
+      if (!block || typeof block !== "object") return [];
+      const value = block as { type?: unknown; text?: unknown };
+      return value.type === "text" && typeof value.text === "string" ? [value.text] : [];
+    })
+    .join("\n");
+}
+
 interface ActiveTurn {
   token: string;
   lease: BotsRuntimeLease;
@@ -74,11 +87,15 @@ export function createBotsTurnAdmission<Prompt>(ports: {
   learning: Pick<BotsLearningService, "prepareTurn">;
   /** Installed skills the Owner switched on for this Bot. Read fresh each turn; failures add nothing. */
   grantedSkills?(agentId: string): Promise<{ id: string; name: string; content: string }[]>;
+  /** Called once, after a chat's first message is admitted. Must not block the turn. */
+  firstMessage?(agentId: string, text: string): void;
+  promptText?(prompt: Prompt): string;
   appendContext(prompt: Prompt, context: string): Prompt;
   stopIfCurrent(agentId: string, runToken: string): Promise<unknown>;
   diagnostic(code: string): void;
 }) {
   const active = new Map<string, ActiveTurn>();
+  const firstTurnSeen = new Set<string>();
   let disposed = false;
   const denied = () => {
     throw new BotsLearningError("BOT_LEARNING_STALE_SNAPSHOT");
@@ -140,6 +157,14 @@ export function createBotsTurnAdmission<Prompt>(ports: {
         await lease.assertCurrent();
         if (disposed || !isCurrent() || active.get(agentId) !== turn)
           throw new Error("BOT_RUNTIME_CANCELLED");
+        if (ports.firstMessage && !firstTurnSeen.has(agentId)) {
+          firstTurnSeen.add(agentId);
+          try {
+            ports.firstMessage(agentId, promptTextOf(prompt, ports.promptText));
+          } catch {
+            // Naming a chat never fails or blocks its turn.
+          }
+        }
         return context ? ports.appendContext(prompt, context) : prompt;
       } catch (error) {
         turn.retire();
@@ -154,6 +179,7 @@ export function createBotsTurnAdmission<Prompt>(ports: {
       disposed = true;
       for (const turn of active.values()) turn.retire();
       active.clear();
+      firstTurnSeen.clear();
     },
   };
 }

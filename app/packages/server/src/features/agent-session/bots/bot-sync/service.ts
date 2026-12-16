@@ -65,6 +65,70 @@ export class BotsService {
     private readonly onSaved?: (previous: BotsState, next: BotsState) => Promise<void>,
   ) {}
 
+  /**
+   * Replaces a Bot chat's provisional first-line title with a generated one. A title that no
+   * longer equals the provisional value belongs to the person and is left untouched.
+   */
+  retitleChatForAgent(
+    access: BotsAccess | null,
+    input: { agentId: string; previousTitle: string; title: string },
+  ): Promise<"updated" | "missing" | "user-set"> {
+    const assertCurrent = () => {
+      let allowed = false;
+      try {
+        allowed = !!access && access.actor === "owner" && access.current();
+      } catch {
+        /* An unreadable live role is denied. */
+      }
+      if (!allowed) throw new BotsError("BOTS_DENIED");
+    };
+    try {
+      assertCurrent();
+    } catch (error) {
+      return Promise.reject(error);
+    }
+    const run = this.tail.then(async (): Promise<"updated" | "missing" | "user-set"> => {
+      assertCurrent();
+      try {
+        const raw = await this.persistence.load();
+        assertCurrent();
+        const state = BotsStateSchema.safeParse(
+          raw ?? {
+            generation: 0,
+            document: { version: 1, bots: [], spaces: [], projects: [], chats: [] },
+          },
+        );
+        if (!state.success) throw new BotsError("BOTS_UNAVAILABLE");
+        const chat = state.data.document.chats.find((row) => row.agentId === input.agentId);
+        if (!chat) return "missing";
+        const title = input.title.trim().slice(0, 160);
+        if (!title) return "user-set";
+        if (chat.title !== input.previousTitle) return "user-set";
+        if (chat.title === title) return "updated";
+        if (state.data.generation === Number.MAX_SAFE_INTEGER) throw new BotsError("BOTS_LIMIT");
+        const nextDocument = BotDocumentSchema.safeParse({
+          ...state.data.document,
+          chats: state.data.document.chats.map((row) =>
+            row.draftId === chat.draftId ? { ...row, title } : row,
+          ),
+        });
+        if (!nextDocument.success) throw new BotsError("BOTS_INVALID");
+        const next = { generation: state.data.generation + 1, document: nextDocument.data };
+        if (Buffer.byteLength(JSON.stringify(next)) > BOTS_MAX_BYTES)
+          throw new BotsError("BOTS_LIMIT");
+        assertCurrent();
+        await this.persistence.save(next, assertCurrent);
+        assertCurrent();
+        return "updated";
+      } catch (error) {
+        if (error instanceof BotsError) throw error;
+        throw new BotsError("BOTS_UNAVAILABLE");
+      }
+    });
+    this.tail = run.catch(() => {});
+    return run;
+  }
+
   execute(
     access: BotsAccess | null,
     input: unknown,

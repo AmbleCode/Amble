@@ -159,6 +159,7 @@ import {
 } from "../computer-actions-host/index.js";
 import { FileBotsLearningPersistence, BotsLearningService } from "../learning/index.js";
 import { createBotsDeliveryPolicy, createBotsTurnAdmission } from "../turn-admission/index.js";
+import { createBotChatTitler } from "../chat-title/index.js";
 import { RemoteOwnerAdmission } from "../../../remote-routes/remote-access/index.js";
 import { WebAccessService } from "../../../browser-access/web-access/index.js";
 import { AccountAccessStore } from "../../../pairing/account-access/index.js";
@@ -675,6 +676,27 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
   });
   botsLearningService = botsLearning;
+  const botChatTitler = createBotChatTitler({
+    agentManager,
+    providerSnapshotManager,
+    readDaemonConfig: () => ({ metadataGeneration: daemonConfigStore.get().metadataGeneration }),
+    readAgent: (agentId) => {
+      const agent = agentManager.getAgent(agentId);
+      return agent
+        ? {
+            title: agent.config.title ?? null,
+            cwd: agent.cwd,
+            provider: agent.provider,
+            model: agent.config.model ?? null,
+            thinkingOptionId: agent.config.thinkingOptionId ?? null,
+          }
+        : null;
+    },
+    setAgentTitle: (agentId, title) => agentManager.setTitle(agentId, title),
+    retitleChat: (input) =>
+      botsBotsService.retitleChatForAgent({ actor: "owner", current: () => true }, input),
+    logger,
+  });
   // Turn admission leases a Bot operation before its prompt runs and releases it after a
   // bounded settle, so unload and pause checks observe the real turn.
   const botsTurnAdmission = createBotsTurnAdmission<AgentPromptInput>({
@@ -698,6 +720,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         agentId,
       );
     },
+    firstMessage: botChatTitler,
     appendContext: (prompt, context) =>
       typeof prompt === "string"
         ? `${prompt}\n\n${context}`
