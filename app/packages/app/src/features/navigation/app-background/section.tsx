@@ -14,7 +14,6 @@ import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SteppedSlider } from "@/components/ui/stepped-slider";
 import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
-import { isWeb } from "@/constants/platform";
 import { appBackgroundResources, type AppBackgroundStrings } from "@/i18n/resources/app-background";
 import { settingsStyles } from "@/styles/settings";
 import {
@@ -47,6 +46,7 @@ import {
   type Level,
   type Mode,
 } from "./contrast";
+import { ColorPicker } from "./color-picker";
 import { BackgroundFill } from "./layer";
 import { pickBackgroundPicture } from "./pick-picture";
 import { useBackgroundStore } from "./store";
@@ -104,29 +104,32 @@ function HexField(props: {
   );
 }
 
-/** A swatch, its hex and, where the system has one, the color picker. */
+/** A swatch that opens the color picker, and the hex for typing or pasting. */
 function ColorField(props: {
   id: string;
   label: string;
   value: string;
   onChange: (hex: string) => void;
 }) {
-  const { onChange } = props;
+  const [open, setOpen] = useState(false);
+  const toggle = useCallback(() => setOpen((was) => !was), []);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{props.label}</Text>
       <View style={styles.inline}>
-        <View style={[styles.swatch, { backgroundColor: props.value }]} />
+        <Pressable
+          testID={`app-background-${props.id}-swatch`}
+          accessibilityRole="button"
+          accessibilityLabel={props.label}
+          aria-expanded={open}
+          onPress={toggle}
+          style={[styles.swatchFrame, open && styles.selected]}
+        >
+          <View style={[styles.swatch, { backgroundColor: props.value }]} />
+        </Pressable>
         <HexField {...props} />
-        {isWeb ? (
-          <input
-            type="color"
-            aria-label={props.label}
-            value={props.value.toLowerCase()}
-            onChange={(event) => onChange(event.target.value)}
-          />
-        ) : null}
       </View>
+      {open ? <ColorPicker {...props} /> : null}
     </View>
   );
 }
@@ -597,7 +600,7 @@ export function AppBackgroundSection() {
 const styles = StyleSheet.create((theme) => ({
   card: { padding: theme.spacing[4], gap: theme.spacing[3], alignItems: "stretch" },
   controls: { gap: theme.spacing[3] },
-  field: { gap: theme.spacing[2], alignItems: "flex-start" },
+  field: { gap: theme.spacing[2], alignItems: "stretch" },
   inline: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[1] },
   label: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
@@ -610,6 +613,12 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.md,
     borderWidth: 1,
     borderColor: theme.colors.border,
+  },
+  swatchFrame: {
+    padding: 2,
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: 2,
+    borderColor: "transparent",
   },
   hex: {
     width: 104,
