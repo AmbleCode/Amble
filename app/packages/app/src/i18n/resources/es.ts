@@ -2157,7 +2157,7 @@ export const es: TranslationResources = {
       changeInfo:
         "Los demás dispositivos remotos se desconectarán de inmediato y necesitarán la nueva contraseña. Este dispositivo seguirá conectado.",
       removeWarning:
-        "Cualquiera con un enlace de emparejamiento o acceso a la red podrá conectarse sin contraseña.",
+        "Se desconectarán los dispositivos que iniciaron sesión con esta contraseña. Los dispositivos emparejados seguirán conectados.",
       fields: {
         current: "Contraseña actual",
         new: "Nueva contraseña",

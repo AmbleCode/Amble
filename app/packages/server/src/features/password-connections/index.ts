@@ -52,6 +52,28 @@ export function requirePasswordForNetworkHttp(
 }
 
 /**
+ * What a password removal ends. Narrower than a change: a session admitted without a password
+ * can only be on this computer, and it may connect again as it is.
+ */
+export function endsOnPasswordRemoval(authMethod: string | undefined): boolean {
+  return authMethod === "password" || authMethod === "header_bearer";
+}
+
+/**
+ * A socket that has not finished hello when the password is removed. From the network it was
+ * let in because a password existed, so it must not finish as a no-password owner.
+ */
+export function pendingSurvivesPasswordRemoval(input: {
+  authMethod: string | undefined;
+  admitted: boolean;
+  transport: string;
+  remoteAddress: string | undefined;
+}): boolean {
+  if (input.admitted) return !endsOnPasswordRemoval(input.authMethod);
+  return input.transport === "direct" && !isNetworkPeer(input.remoteAddress);
+}
+
+/**
  * Sessions that a password change does not end. Only what was admitted by the password, or by
  * the lack of one, has to sign in again. `paired` covers host-stamped admissions.
  */

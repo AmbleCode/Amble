@@ -2154,7 +2154,7 @@ export const fr: TranslationResources = {
       changeInfo:
         "Les autres appareils distants seront immédiatement déconnectés et devront saisir le nouveau mot de passe. Cet appareil reste connecté.",
       removeWarning:
-        "Toute personne disposant d’un lien d’association ou d’un accès réseau pourra se connecter sans mot de passe.",
+        "Les appareils connectés avec ce mot de passe seront déconnectés. Les appareils associés restent connectés.",
       fields: {
         current: "Mot de passe actuel",
         new: "Nouveau mot de passe",

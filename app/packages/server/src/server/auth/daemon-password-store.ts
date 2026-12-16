@@ -43,6 +43,8 @@ export interface SetDaemonPasswordInput {
   password: string | null;
   currentPassword?: string;
   isLocalCredential: boolean;
+  /** Amble: the caller's only authority is the password, so it ends when the password does. */
+  signedInWithPassword?: boolean;
 }
 
 export interface SetDaemonPasswordResult {
@@ -183,6 +185,10 @@ export class DaemonPasswordStore {
 
     const versionBefore = this.version;
     const previousConfigured = Boolean(this.passwordHash);
+    // Amble: no password means no network access, so a former password client cannot set one.
+    if (!previousConfigured && input.signedInWithPassword) {
+      throw new DaemonPasswordError("incorrect_password", "The daemon password was removed");
+    }
     if (previousConfigured && !input.isLocalCredential) {
       if (!input.currentPassword) {
         throw new DaemonPasswordError("current_password_required", "Current password is required");
