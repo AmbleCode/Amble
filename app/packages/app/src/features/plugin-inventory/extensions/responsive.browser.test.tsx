@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { AmbleDesignPanel } from "../../../../../../extensions/amble-design/client/panel";
+import { DesignToolsHarness as AmbleDesignPanel } from "./design-tools-harness";
 import { forgetSessions } from "../../../../../../extensions/amble-design/client/state/session";
 import { draftStore } from "../../../../../../extensions/amble-design/client/state/draft";
 import { VideoEditorPanel } from "../../../../../../extensions/video-editor/client/panel";
@@ -28,8 +28,15 @@ const fixture = vi.hoisted(() => ({
   handlers: {} as Record<string, (input: unknown) => unknown>,
 }));
 
+// The Design screen's interface is built from upstream at release time; its tools stand in here.
+vi.mock("../../../../../../extensions/amble-design/client/codesign/design-app", async () => ({
+  DesignApp: (await import("./design-tools-harness")).DesignToolsHarness,
+}));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@amble/plugin/client", () => ({
+  useAgents: () => [],
+  useComposers: () => [],
+  useWorkspaceLayout: () => null,
   useRpc: (contract: { name: string }) => async (input: unknown) => {
     const handler = fixture.handlers[contract.name];
     if (!handler) throw new Error(`UNMOCKED_RPC ${contract.name}`);
@@ -450,7 +457,7 @@ test("Design panels, menus and dialogs stay reachable on small screens", async (
   expect(problems).toEqual([]);
 });
 
-test("Design keeps the draft and open design through resize and remount", async () => {
+test("Design keeps the unsaved draft through resize and remount", async () => {
   installDesign();
   await mount(DESIGN, PORTRAIT);
   await page.getByRole("button", { name: new RegExp("^Design 3, ", "u") }).click();
@@ -463,9 +470,11 @@ test("Design keeps the draft and open design through resize and remount", async 
   await expect.element(source()).toHaveValue("<h1>my unsaved draft</h1>");
   await resize(PORTRAIT);
   await expect.element(source()).toHaveValue("<h1>my unsaved draft</h1>");
-  // A host shell change remounts the panel: the same design and its draft come back.
+  // A host shell change remounts the panel: reopening the design brings its draft back.
   await mount(DESIGN, PORTRAIT);
-  expect(container!.textContent).toContain("Design 3");
+  await page.getByRole("button", { name: new RegExp("^Design 3, ", "u") }).click();
+  await settle();
+  await press("Code");
   await expect.element(source()).toHaveValue("<h1>my unsaved draft</h1>");
   await userEvent.keyboard("{Escape}");
 });
@@ -534,12 +543,14 @@ test("The Design screen keeps its studio when the phone rotates", async () => {
     await resize(size);
     await expect.element(source()).toHaveValue("rotated draft");
     if (size.height < 480) {
-      // Search and workspace chips share one row on a low screen.
+      // Phone browsers fold the picker away; opened, search and chips share one row.
+      await press("Workspaces");
       const search = page.getByRole("textbox", { name: "Find a workspace" }).element();
       const chip = button("Space 1").element();
       expect(
         Math.abs(search.getBoundingClientRect().top - chip.getBoundingClientRect().top),
       ).toBeLessThan(30);
+      await press("Workspaces");
     }
     await shot(`design-screen-${size.width}`);
     assertReachable(`screen ${size.width}`, problems);

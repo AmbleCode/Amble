@@ -19,12 +19,12 @@ afterEach(() => setDesignLocale("en"));
 
 describe("t()", () => {
   test("substitutes variables", () => {
-    expect(t("tabs.close", { title: "Pitch" })).toBe("Close Pitch");
+    expect(t("create.show", { label: "Pitch" })).toBe("Show Pitch options");
   });
 
   test("uses the .one form when count is 1", () => {
-    expect(t("header.count", { count: 1, workspace: "W" })).toBe("1 design in W");
-    expect(t("header.count", { count: 3, workspace: "W" })).toBe("3 designs in W");
+    expect(t("notice.imported", { count: 1 })).toBe("Imported 1 design.");
+    expect(t("notice.imported", { count: 3 })).toBe("Imported 3 designs.");
   });
 
   test("falls back to the key, then to English for an unknown locale", () => {
