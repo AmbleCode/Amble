@@ -21,6 +21,11 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet as RNStyleSheet, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { ContextHandoffNotice } from "@/features/conversations/context-handoff";
+import {
+  readSideChatAnchorText,
+  SideChatAnchorBanner,
+  useSideChatDraftStore,
+} from "@/features/conversations/side-chat";
 import { ConversationAgentGoal } from "@/features/agent-session/agent-goals";
 import { AgentBrowserPreview } from "@/features/agent-session/agent-browser-preview";
 import { AgentDesktopPreview } from "@/features/agent-session/agent-desktop-preview";
@@ -1123,6 +1128,23 @@ function ChatAgentContent({
   );
 }
 
+function useSideChatAnchorText(
+  serverId: string,
+  agentId: string,
+  draft: DraftConversation | null,
+): string {
+  const draftAnchorText = useSideChatDraftStore((state) =>
+    draft ? (state.draftsById[draft.draftId]?.anchorText ?? "") : "",
+  );
+  const agentAnchorText = useSessionStore((state) => {
+    if (draft) return "";
+    const session = state.sessions[serverId];
+    const current = session?.agents?.get(agentId) ?? session?.agentDetails?.get(agentId);
+    return readSideChatAnchorText(current?.labels) ?? "";
+  });
+  return draft ? draftAnchorText : agentAnchorText;
+}
+
 const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
   serverId,
   workspaceId,
@@ -1348,6 +1370,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
       />
     </RenderProfile>
   );
+  const sideChatAnchorText = useSideChatAnchorText(serverId, agentId, draft);
   const streamContent = (
     <View
       style={animatedStaticStyles.content}
@@ -1355,6 +1378,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
       onStartShouldSetResponderCapture={handleAttentionInteraction}
     >
       <ContextHandoffNotice serverId={serverId} agentId={agentId} />
+      <SideChatAnchorBanner anchorText={sideChatAnchorText} />
       {draft ? null : <ConversationAgentGoal serverId={serverId} agentId={agentId} />}
       {showsComposer ? null : <SheetAgentFacts serverId={serverId} agentId={agentId} />}
       {arrangePillsAroundList(pillsPosition, agentTracks, streamSection)}

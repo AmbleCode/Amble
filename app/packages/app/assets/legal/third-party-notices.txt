@@ -68,6 +68,12 @@ Copyright (c) Meta Platforms, Inc. and affiliates
 app/plugins/muse-provider/server/msp.d.ts holds the SDK's protocol type
 declarations. The MIT text is reproduced below.
 
+BB SIDE CHAT — MIT License
+Source: https://github.com/get-bb/bb (commit feac1ee3f2bd688486932c96b30e91faefe5bd5f)
+Copyright (c) 2026 Michael Yong
+Files in app/packages/app/src/features/conversations/side-chat/ adapt behavior and UI
+from plugins/side-chat. The MIT text is reproduced below.
+
 PASEO — application source, Apache License, Version 2.0
 Source: https://github.com/getpaseo/paseo
 Copyright (c) 2025-present Mohamed Boudra

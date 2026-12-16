@@ -14,6 +14,7 @@ import { resolveAssistantTurnForkBoundary, type AssistantTurnForkBoundary } from
 import {
   AssistantTurnFooter,
   LiveElapsed,
+  SideChatButton,
   STREAM_METADATA_FONT_SIZE,
   type AssistantForkTarget,
 } from "@/components/message";
@@ -39,6 +40,12 @@ export type AssistantTurnForkHandler = (input: {
   target: AssistantForkTarget;
   boundary: AssistantTurnForkBoundary;
 }) => Promise<void> | void;
+export type AssistantTurnSideChatHandler = (input: {
+  boundary?: AssistantTurnForkBoundary;
+  anchorText: string;
+}) => Promise<void> | void;
+export type InFlightTurnSideChatHandler = () => Promise<void> | void;
+export type SendToMainChatHandler = (text: string) => Promise<void> | void;
 /**
  * Fork handler for the turn that is still streaming. It deliberately takes no
  * boundary: `selectForkContextRows` projects the entire timeline when neither
@@ -59,6 +66,9 @@ export const TurnFooter = memo(function TurnFooter({
   supportsTimelineCursor,
   onForkAssistantTurn,
   onForkInFlightTurn,
+  onSideChatAssistantTurn,
+  onSideChatInFlightTurn,
+  onSendToMainChat,
 }: {
   isRunning: boolean;
   inFlightTurnStartedAt: Date | null;
@@ -67,6 +77,9 @@ export const TurnFooter = memo(function TurnFooter({
   supportsTimelineCursor: boolean;
   onForkAssistantTurn?: AssistantTurnForkHandler;
   onForkInFlightTurn?: InFlightTurnForkHandler;
+  onSideChatAssistantTurn?: AssistantTurnSideChatHandler;
+  onSideChatInFlightTurn?: InFlightTurnSideChatHandler;
+  onSendToMainChat?: SendToMainChatHandler;
 }) {
   if (isRunning) {
     return (
@@ -74,6 +87,7 @@ export const TurnFooter = memo(function TurnFooter({
         <RunningTurnFooter
           inFlightTurnStartedAt={inFlightTurnStartedAt}
           onForkInFlightTurn={onForkInFlightTurn}
+          onSideChatInFlightTurn={onSideChatInFlightTurn}
         />
       </TurnFooterRow>
     );
@@ -90,6 +104,8 @@ export const TurnFooter = memo(function TurnFooter({
       turnMetrics={host.turnMetrics}
       supportsTimelineCursor={supportsTimelineCursor}
       onForkAssistantTurn={onForkAssistantTurn}
+      onSideChatAssistantTurn={onSideChatAssistantTurn}
+      onSendToMainChat={onSendToMainChat}
     />
   );
 });
@@ -102,6 +118,8 @@ export const CompletedTurnFooterRow = memo(function CompletedTurnFooterRow({
   turnMetrics,
   supportsTimelineCursor,
   onForkAssistantTurn,
+  onSideChatAssistantTurn,
+  onSendToMainChat,
 }: {
   strategy: TurnContentStrategy;
   items: StreamItem[];
@@ -110,6 +128,8 @@ export const CompletedTurnFooterRow = memo(function CompletedTurnFooterRow({
   turnMetrics?: AgentMetric[];
   supportsTimelineCursor: boolean;
   onForkAssistantTurn?: AssistantTurnForkHandler;
+  onSideChatAssistantTurn?: AssistantTurnSideChatHandler;
+  onSendToMainChat?: SendToMainChatHandler;
 }) {
   return (
     <TurnFooterRow>
@@ -121,6 +141,8 @@ export const CompletedTurnFooterRow = memo(function CompletedTurnFooterRow({
         turnMetrics={turnMetrics}
         supportsTimelineCursor={supportsTimelineCursor}
         onForkAssistantTurn={onForkAssistantTurn}
+        onSideChatAssistantTurn={onSideChatAssistantTurn}
+        onSendToMainChat={onSendToMainChat}
       />
     </TurnFooterRow>
   );
@@ -129,9 +151,11 @@ export const CompletedTurnFooterRow = memo(function CompletedTurnFooterRow({
 const WorkingIndicator = memo(function WorkingIndicator({
   inFlightTurnStartedAt = null,
   onForkInFlightTurn,
+  onSideChatInFlightTurn,
 }: {
   inFlightTurnStartedAt?: Date | null;
   onForkInFlightTurn?: InFlightTurnForkHandler;
+  onSideChatInFlightTurn?: InFlightTurnSideChatHandler;
 }) {
   const active = useRetainedPanelActive();
   return (
@@ -141,6 +165,13 @@ const WorkingIndicator = memo(function WorkingIndicator({
       </View>
       {/* Match the completed-turn footer: actions precede timing metadata. */}
       {onForkInFlightTurn ? <AssistantForkMenu onFork={onForkInFlightTurn} /> : null}
+      {onSideChatInFlightTurn ? (
+        <SideChatButton
+          onPress={onSideChatInFlightTurn}
+          containerStyle={stylesheet.inFlightSideChatButton}
+          testID="in-flight-turn-side-chat"
+        />
+      ) : null}
       {inFlightTurnStartedAt ? (
         <LiveElapsed
           startedAt={inFlightTurnStartedAt}
@@ -156,15 +187,18 @@ const WorkingIndicator = memo(function WorkingIndicator({
 function RunningTurnFooter({
   inFlightTurnStartedAt,
   onForkInFlightTurn,
+  onSideChatInFlightTurn,
 }: {
   inFlightTurnStartedAt: Date | null;
   onForkInFlightTurn?: InFlightTurnForkHandler;
+  onSideChatInFlightTurn?: InFlightTurnSideChatHandler;
 }) {
   return (
     <View style={stylesheet.turnFooterSlot} testID="turn-working-indicator">
       <WorkingIndicator
         inFlightTurnStartedAt={inFlightTurnStartedAt}
         onForkInFlightTurn={onForkInFlightTurn}
+        onSideChatInFlightTurn={onSideChatInFlightTurn}
       />
     </View>
   );
@@ -178,6 +212,8 @@ function CompletedTurnFooter({
   turnMetrics,
   supportsTimelineCursor,
   onForkAssistantTurn,
+  onSideChatAssistantTurn,
+  onSendToMainChat,
 }: {
   strategy: TurnContentStrategy;
   items: StreamItem[];
@@ -186,6 +222,8 @@ function CompletedTurnFooter({
   turnMetrics?: AgentMetric[];
   supportsTimelineCursor: boolean;
   onForkAssistantTurn?: AssistantTurnForkHandler;
+  onSideChatAssistantTurn?: AssistantTurnSideChatHandler;
+  onSendToMainChat?: SendToMainChatHandler;
 }) {
   const getContent = useCallback(
     () =>
@@ -212,6 +250,13 @@ function CompletedTurnFooter({
     },
     [boundary, onForkAssistantTurn],
   );
+  const handleSideChat = useCallback(() => {
+    if (!onSideChatAssistantTurn) return;
+    return onSideChatAssistantTurn({
+      boundary,
+      anchorText: getContent(),
+    });
+  }, [boundary, getContent, onSideChatAssistantTurn]);
   return (
     <View style={stylesheet.turnFooterSlot}>
       <AssistantTurnFooter
@@ -220,6 +265,8 @@ function CompletedTurnFooter({
         completedAt={timing?.completedAt}
         durationMs={timing?.durationMs}
         onFork={boundary && onForkAssistantTurn ? handleFork : undefined}
+        onSideChat={onSideChatAssistantTurn ? handleSideChat : undefined}
+        onSendToMainChat={onSendToMainChat}
         metrics={turnMetrics}
       />
       <ReplyReactions messageId={getAssistantReply(items[startIndex])?.messageId} />
@@ -283,5 +330,12 @@ const stylesheet = StyleSheet.create((theme) => ({
   },
   workingLoader: {
     marginLeft: -2,
+  },
+  inFlightSideChatButton: {
+    alignSelf: "center",
+    padding: theme.spacing[1],
+    paddingTop: theme.spacing[1],
+    marginTop: 0,
+    marginLeft: -theme.spacing[1],
   },
 }));

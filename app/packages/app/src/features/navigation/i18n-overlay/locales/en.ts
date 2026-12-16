@@ -22,6 +22,7 @@ import { ambleRoutingResources } from "@/i18n/resources/amble-routing";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
 import { documentToolsResources } from "@/i18n/resources/document-tools";
+import { sideChatResources } from "@/i18n/resources/side-chat";
 import { ambleCloudResources } from "@/i18n/resources/amble-cloud";
 import { executionLocationResources } from "@/i18n/resources/execution-location";
 import { scheduleRunOnResources } from "@/i18n/resources/schedule-run-on";
@@ -97,6 +98,7 @@ export const enDelta = {
   credentialPool: credentialPoolResources["en"],
   heartbeatTiming: heartbeatTimingResources.en,
   documentTools: documentToolsResources.en,
+  sideChat: sideChatResources.en,
   ambleCloud: ambleCloudResources["en"],
   executionLocation: executionLocationResources["en"],
   scheduleRunOn: scheduleRunOnResources["en"],

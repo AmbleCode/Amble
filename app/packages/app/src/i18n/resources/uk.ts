@@ -73,6 +73,7 @@ import { publicLinkResources } from "./public-links";
 import { credentialPoolResources } from "./credential-pool";
 import { heartbeatTimingResources } from "./heartbeat-timing";
 import { documentToolsResources } from "./document-tools";
+import { sideChatResources } from "./side-chat";
 import { dangerousCommandsResources } from "./dangerous-commands";
 import { agentMemoryResources } from "./agent-memory";
 import { sandboxToolsResources } from "./sandbox-tools";
@@ -202,6 +203,7 @@ const ukBase = {
   credentialPool: credentialPoolResources["uk"],
   heartbeatTiming: heartbeatTimingResources.uk,
   documentTools: documentToolsResources.uk,
+  sideChat: sideChatResources.uk,
   dangerousCommands: dangerousCommandsResources["uk"],
   sandboxTools: sandboxToolsResources["uk"],
   agentProtections: agentProtectionsResources["uk"],

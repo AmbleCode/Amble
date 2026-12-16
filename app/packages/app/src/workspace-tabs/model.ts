@@ -3,6 +3,10 @@ import type { AgentProvider } from "@getpaseo/protocol/agent-types";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type { WorkspaceFileLocation, WorkspaceFileTabTarget } from "@/workspace/file-open";
 
+export interface WorkspaceDraftSideChatSetup {
+  sourceAgentId: string;
+}
+
 export interface WorkspaceDraftTabSetup {
   provider: AgentProvider;
   cwd: string;
@@ -11,6 +15,7 @@ export interface WorkspaceDraftTabSetup {
   thinkingOptionId: string | null;
   providerOptions: Record<string, unknown>;
   systemPrompt?: string | null;
+  sideChat?: WorkspaceDraftSideChatSetup;
 }
 
 /** The single embedded VSCodium page for this workspace. */
