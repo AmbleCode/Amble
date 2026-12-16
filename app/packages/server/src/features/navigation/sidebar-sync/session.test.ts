@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { Session } from "../../../server/session.js";
 import { VoiceAssistantWebSocketServer } from "../../../server/websocket-server.js";
+import { DaemonPasswordStore } from "../../../server/auth/daemon-password-store.js";
 import { SessionAuthorization } from "../../../server/authorization/index.js";
 import { createServerInfoSessionStub } from "../../../server/test-utils/server-info-session.js";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
@@ -143,6 +144,7 @@ describe("sidebar sync session authority", () => {
     Object.assign(server, {
       agentManager: {},
       daemonConfigStore: { get: () => ({}) },
+      passwordStore: new DaemonPasswordStore(),
       sharedQueueStaging: { available: false, imagesAvailable: false },
       providerSnapshotManager: { supportsConfigRequiredProvider: () => false },
     });

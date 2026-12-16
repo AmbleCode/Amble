@@ -1,4 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import treeKill from "tree-kill";
+import {
+  killWindowsProcessTree,
+  readChildLifespan,
+  reapWindowsOrphanedDescendants,
+} from "./windows-tree-kill.js";
 
 export interface TreeKillTarget {
   pid?: number;
@@ -41,6 +47,14 @@ export async function terminateWithTreeKill(
     options.ownsProcessGroup && child.pid !== undefined && child.pid > 1 ? child.pid : undefined;
   const launcherExited = isProcessExited(child);
   if (launcherExited && (processGroupId === undefined || !signalGroup(processGroupId, 0))) {
+    // Amble: on Windows, taskkill /T cannot walk a tree after the root exits; reap
+    // any tracked descendants whose ParentProcessId still names this child.
+    if (process.platform === "win32" && child.pid !== undefined && child.pid > 4) {
+      const lifespan = readChildLifespan(child);
+      if (lifespan) {
+        await reapWindowsOrphanedDescendants(child.pid, lifespan);
+      }
+    }
     return "already-exited";
   }
 
@@ -113,6 +127,14 @@ export function signalProcessTree(child: TreeKillTarget, signal: NodeJS.Signals)
   if (typeof pid !== "number" || pid <= 0) {
     signalDirectChild(child, signal);
     return Promise.resolve();
+  }
+
+  // Amble: on Windows, run taskkill.exe directly with windowsHide: true instead of
+  // `tree-kill`'s un-hidden `cmd.exe` wrapper (which leaks console hosts).
+  if (process.platform === "win32") {
+    return killWindowsProcessTree(pid).catch(() => {
+      signalDirectChild(child, signal);
+    });
   }
 
   return new Promise((resolve) => {

@@ -2,6 +2,11 @@ import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { getServerId } from "../support/helpers/server-id";
+import {
+  closeMobileAgentSidebar,
+  expectMobileAgentSidebarHidden,
+  expectMobileAgentSidebarVisible,
+} from "../support/helpers/sidebar";
 import { buildWorkspaceTabPersistenceKey } from "../../src/workspace-tabs/model";
 import { WorkspaceLayoutPersistedStateSchema } from "../../src/stores/workspace-layout-storage";
 import type { SplitNode } from "../../src/stores/workspace-layout-store";
@@ -42,8 +47,10 @@ test("sidebar collapse has one owner and compact keeps both distinct openers", a
   await expect(explorerToggle).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: testInfo.outputPath("compact.png") });
   await menu.click();
-  await expect(page.getByTestId("sidebar-close").filter({ visible: true })).toBeVisible();
-  await page.getByTestId("sidebar-close").filter({ visible: true }).click();
+  // The phone sidebar has no close button; it closes with the sidebar shortcut.
+  await expectMobileAgentSidebarVisible(page);
+  await closeMobileAgentSidebar(page);
+  await expectMobileAgentSidebarHidden(page);
   await explorerToggle.click();
   const explorer = page.getByTestId("workspace-explorer-sidebar").filter({ visible: true });
   await expect(explorer.getByTestId("workspace-tab-files")).toBeVisible();

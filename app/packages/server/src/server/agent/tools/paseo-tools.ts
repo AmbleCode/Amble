@@ -1,9 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
+  hiddenMemoryToolNames,
   registerHostMemoryTool,
   registerSessionSearchTool,
   type HostMemory,
 } from "../../../features/agent-tools/host-memory/index.js";
+import type { AgentTerminalTracker } from "../../../features/agent-tools/agent-terminal-cleanup.js";
 import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { reportFailedAgentMessage } from "../../../features/agent-session/agent-message-failure/index.js";
@@ -461,6 +463,7 @@ export interface PaseoToolHostDependencies {
   agentManager: AgentManager;
   agentStorage: AgentStorage;
   terminalManager?: TerminalManager | null;
+  agentTerminals?: AgentTerminalTracker;
   getDaemonTcpPort?: () => number | null;
   scheduleService?: ScheduleService | null;
   /**
@@ -1094,6 +1097,7 @@ function createToolCatalog(
     agentManager,
     agentStorage,
     terminalManager,
+    agentTerminals,
     workspaceScripts,
     scheduleService,
     providerSnapshotManager,
@@ -2133,8 +2137,19 @@ function createToolCatalog(
     broker: options.browserToolsEnabled ? (options.browserToolsBroker ?? undefined) : undefined,
     callerAgentId,
     resolveCallerAgent,
-    getSessionToolNames: () =>
-      callableToolNames([...tools.keys()], options.botComputer, callerAgentId),
+    getSessionToolNames: async () => {
+      const names = await callableToolNames([...tools.keys()], options.botComputer, callerAgentId);
+      // Match the session catalog: hide memory/search tools when turned off for this caller.
+      if (
+        !callerAgentId ||
+        !options.hostMemory ||
+        typeof agentManager.memoryForAgent !== "function"
+      ) {
+        return names;
+      }
+      const hidden = await hiddenMemoryToolNames(() => agentManager.memoryForAgent(callerAgentId));
+      return hidden.size === 0 ? names : names.filter((name) => !hidden.has(name));
+    },
   });
   registerAgentPublishToolsInScope(
     {
@@ -4193,6 +4208,9 @@ function createToolCatalog(
         workspaceId,
         ...(name?.trim() ? { name: name.trim() } : {}),
       });
+      if (callerAgentId) {
+        agentTerminals?.track(callerAgentId, terminal);
+      }
 
       return {
         content: [],
@@ -4227,7 +4245,12 @@ function createToolCatalog(
         throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
       }
 
-      terminal.kill();
+      agentTerminals?.untrack(terminalId);
+      if (typeof terminalManager.killTerminalAndWait === "function") {
+        await terminalManager.killTerminalAndWait(terminalId);
+      } else {
+        terminal.kill();
+      }
 
       return {
         content: [],

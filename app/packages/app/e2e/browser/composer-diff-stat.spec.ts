@@ -13,6 +13,12 @@ import {
   attachFileFromMenu,
 } from "../support/helpers/composer";
 import { ensureExplorerSidebar, openFilesPanel } from "../support/helpers/workspace-tabs";
+import {
+  closeMobileAgentSidebar,
+  expectMobileAgentSidebarHidden,
+  expectMobileAgentSidebarVisible,
+  openMobileAgentSidebar,
+} from "../support/helpers/sidebar";
 
 test.use({ e2eSidebarRows: ["history"] });
 
@@ -942,12 +948,12 @@ test.describe("touch composer tracks", () => {
       await expect.poll(() => trackScrollOffset(track)).toBeLessThanOrEqual(1);
       await swipeComposerTracks(page, touch, "left");
       await expect.poll(() => trackScrollOffset(track)).toBeGreaterThan(0);
-      await expect(page.getByTestId("sidebar-close")).not.toBeInViewport();
+      await expectMobileAgentSidebarHidden(page);
       await expect(page.getByTestId("workspace-explorer-sidebar")).not.toBeInViewport();
-      await page.getByRole("button", { name: "Open menu" }).click();
-      await expect(page.getByTestId("sidebar-close")).toBeInViewport({ ratio: 1 });
-      await page.getByTestId("sidebar-close").click();
-      await expect(page.getByTestId("sidebar-close")).not.toBeInViewport();
+      await openMobileAgentSidebar(page);
+      await expectMobileAgentSidebarVisible(page);
+      await closeMobileAgentSidebar(page);
+      await expectMobileAgentSidebarHidden(page);
       await expect(changes).toBeInViewport();
       await changes.click();
       await expect(

@@ -76,7 +76,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   test("switches Tailscale live and requires confirmation from the extra listener", async () => {
     let tailscaleAddress: string | null = null;
     const daemon = await createTestPaseoDaemon({
-      allowExtraListeners: true,
       relayEnabled: false,
       getTailscaleNetwork: () => ({
         addresses: tailscaleAddress ? [tailscaleAddress] : [],
@@ -155,7 +154,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     async ({ nextAddress, nextState }) => {
       let tailscaleAddress: string | null = "100.127.255.254";
       const daemon = await createTestPaseoDaemon({
-        allowExtraListeners: true,
         relayEnabled: false,
         getTailscaleNetwork: () => ({
           addresses: tailscaleAddress ? [tailscaleAddress] : [],
@@ -203,7 +201,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     if (!bound || typeof bound === "string") throw new Error("Expected TCP");
     const address = `127.0.0.2:${bound.port}`;
     const daemon = await createTestPaseoDaemon({
-      allowExtraListeners: true,
       relayEnabled: false,
       listenPort: bound.port,
       getTailscaleNetwork: () => ({ addresses: ["127.0.0.2"], otherAddresses: new Set() }),
@@ -239,7 +236,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     const tailscaleIp = "127.0.0.2";
     const carrierNatIp = "100.127.255.254";
     const dependencies = {
-      allowExtraListeners: true,
       getTailscaleNetwork: () => ({
         addresses: [tailscaleIp],
         otherAddresses: new Set([carrierNatIp]),
@@ -320,7 +316,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
 
   test("reload changes only the extra TCP listeners without replacing the main endpoint", async () => {
     const daemon = await createTestPaseoDaemon({
-      allowExtraListeners: true,
       relayEnabled: false,
       hostnames: [],
     });
@@ -369,7 +364,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   test("switching Tailscale preserves unrelated live listeners and pending listen edits", async () => {
     const carrierNatIp = "100.127.255.254";
     const daemon = await createTestPaseoDaemon({
-      allowExtraListeners: true,
       relayEnabled: false,
       getTailscaleNetwork: () => ({
         addresses: ["127.0.0.2"],
@@ -749,71 +743,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       req.on("error", reject);
     });
   }
-
-  test("logs a startup deprecation warning when daemon.serviceProxy is configured and boots cleanly", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-service-proxy-deprecated-"));
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
-    await mkdir(paseoHome, { recursive: true });
-    await writeFile(
-      path.join(paseoHome, "config.json"),
-      JSON.stringify({
-        version: 1,
-        daemon: {
-          listen: "127.0.0.1:0",
-          relay: { enabled: false },
-          serviceProxy: {
-            enabled: true,
-            listen: "127.0.0.1:9999",
-            publicBaseUrl: "https://services.example.com",
-          },
-        },
-      }),
-      "utf-8",
-    );
-
-    const logLines: string[] = [];
-    const logger = pino(
-      { level: "warn" },
-      {
-        write: (line: string) => {
-          logLines.push(line);
-        },
-      },
-    );
-    const config = loadConfig(paseoHome, { env: {} });
-    config.staticDir = staticDir;
-    config.agentClients = createTestAgentClients();
-    config.agentStoragePath = path.join(paseoHome, "agents");
-    config.speech = {
-      providers: {
-        dictationStt: { provider: "local", explicit: true, enabled: false },
-        voiceTurnDetection: { provider: "local", explicit: true, enabled: false },
-        voiceStt: { provider: "local", explicit: true, enabled: false },
-        voiceTts: { provider: "local", explicit: true, enabled: false },
-      },
-    };
-    const daemon = await createPaseoDaemon(config, logger, {
-      builtinPlugins: new BuiltinPluginLoader(undefined, []),
-      lazyTerminalWorker: true,
-    });
-    try {
-      await daemon.start();
-      const target = daemon.getListenTarget();
-      if (!target || target.type !== "tcp") throw new Error("Expected TCP listener");
-      const health = await fetch(`http://127.0.0.1:${target.port}/api/health`);
-      expect(health.status).toBe(200);
-      expect(
-        logLines.some((line) =>
-          line.includes("`daemon.serviceProxy` was removed in favor of tunnel providers"),
-        ),
-      ).toBe(true);
-    } finally {
-      await daemon.stop().catch(() => undefined);
-      await rm(paseoHomeRoot, { recursive: true, force: true });
-      await rm(staticDir, { recursive: true, force: true });
-    }
-  });
 
   test("pushes live script_status_update on workspace service tunnel transitions and closes tunnels on archive", async () => {
     const workspaceDir = await mkdtemp(path.join(os.tmpdir(), "paseo-service-tunnel-ws-"));

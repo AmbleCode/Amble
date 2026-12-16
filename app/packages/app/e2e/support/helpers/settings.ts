@@ -3,6 +3,7 @@
 import { expect, type Page } from "@playwright/test";
 import { buildCreateAgentPreferences, buildSeededHost, TEST_HOST_LABEL } from "./daemon-registry";
 import { getServerId } from "./server-id";
+import { closeMobileAgentSidebar, expectMobileAgentSidebarVisible } from "./sidebar";
 import { expectAppRoute } from "./route-assertions";
 import {
   buildClientHostSettingsRoute,
@@ -1016,7 +1017,8 @@ export async function captureCompactSidebarReturn(page: Page, returnAction: () =
     const start = performance.now();
     function sample() {
       if (capture.stopped) return;
-      const close = document.querySelector('[data-testid="sidebar-close"]');
+      // The phone sidebar has no close button; its Home row marks the open panel.
+      const close = document.querySelector('[data-testid="sidebar-home"]');
       capture.frames.push({
         time: performance.now() - start,
         pathname: location.pathname,
@@ -1062,22 +1064,25 @@ export async function captureCompactSidebarContext(page: Page) {
   // and only then hold the handle whose identity the return trip must keep.
   // Report the geometry on failure: an unbounded list (no overflow although rows run past the
   // window) reads differently from rows that have not arrived yet.
-  await expect
-    .poll(
-      () =>
-        list.evaluate((el) => ({
-          overflow: el.scrollHeight - el.clientHeight > 0,
-          scrollHeight: el.scrollHeight,
-          clientHeight: el.clientHeight,
-          windowHeight: window.innerHeight,
-          matches: document.querySelectorAll(
-            '[data-testid="sidebar-project-workspace-list-scroll"]',
-          ).length,
-          rows: el.querySelectorAll('[data-testid^="sidebar-workspace-row-"]').length,
-        })),
-      { timeout: 30_000 },
-    )
-    .toMatchObject({ overflow: true });
+  await expect(async () => {
+    const geometry = await list.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return {
+        overflow: el.scrollHeight - el.clientHeight > 0,
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+        top: rect.top,
+        bottom: rect.bottom,
+        windowHeight: window.innerHeight,
+        matches: document.querySelectorAll('[data-testid="sidebar-project-workspace-list-scroll"]')
+          .length,
+        rows: el.querySelectorAll('[data-testid^="sidebar-workspace-row-"]').length,
+      };
+    });
+    // The message carries the geometry, so a failure says whether the list was unbounded.
+    if (!geometry.overflow)
+      throw new Error(`The sidebar list does not overflow: ${JSON.stringify(geometry)}`);
+  }).toPass({ timeout: 30_000 });
   const sidebar = await list.elementHandle();
   if (!sidebar) throw new Error("Open sidebar has no workspace list");
   const offset = await sidebar.evaluate((el) => {
@@ -1093,11 +1098,11 @@ export async function captureCompactSidebarContext(page: Page) {
 }
 
 export async function expectCompactSidebarOpen(page: Page) {
-  await expect(page.getByRole("button", { name: "Close sidebar", exact: true })).toBeInViewport();
+  await expectMobileAgentSidebarVisible(page);
 }
 
 export async function closeCompactSidebar(page: Page) {
-  await page.getByRole("button", { name: "Close sidebar", exact: true }).click();
+  await closeMobileAgentSidebar(page);
   await expect(
     page.getByRole("button", { name: "Open menu", exact: true }).first(),
   ).toBeInViewport();

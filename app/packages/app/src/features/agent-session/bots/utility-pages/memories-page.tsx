@@ -11,6 +11,9 @@ import { settingsStyles } from "@/styles/settings";
 import { DotMascot } from "../mascot";
 import type { Dot, DotsData } from "../model";
 import { botAgentLinks } from "./activity-model";
+import { useHosts } from "@/runtime/host-runtime";
+import { hostDisplayName } from "@/hosts/host-display-name";
+import { AgentMemoryControls } from "@/features/knowledge-and-memory/agent-memory";
 import { BotsPersonFacts, type BotsPersonFactsPort } from "../person-memory/panel";
 
 /** Reads one conversation's saved memories; null when its computer cannot answer. */
@@ -277,6 +280,16 @@ export function BotsMemoriesPage({
     () => [...new Set(botAgentLinks(data).map((link) => link.serverId))],
     [data],
   );
+  // Every computer you can manage, not only those with a Bot: the switches belong to the computer.
+  const hosts = useHosts();
+  const memoryServerIds = useMemo(
+    () => [...new Set([...hosts.map((host) => host.serverId), ...serverIds])],
+    [hosts, serverIds],
+  );
+  const computerNameOf = (serverId: string) => {
+    const host = hosts.find((entry) => entry.serverId === serverId);
+    return host ? hostDisplayName(host) : serverId;
+  };
   return (
     <View testID="bot-memories-page">
       {personFacts
@@ -284,12 +297,19 @@ export function BotsMemoriesPage({
             <BotsPersonFacts
               key={serverId}
               serverId={serverId}
-              computerName={serverIds.length > 1 ? serverId : null}
+              computerName={serverIds.length > 1 ? computerNameOf(serverId) : null}
               port={personFacts}
               active={active}
             />
           ))
         : null}
+      {memoryServerIds.map((serverId) => (
+        <AgentMemoryControls
+          key={serverId}
+          serverId={serverId}
+          computerName={memoryServerIds.length > 1 ? computerNameOf(serverId) : null}
+        />
+      ))}
       <MemoriesGrid
         data={data}
         active={active}

@@ -544,7 +544,8 @@ it("explains disabled web connections before showing or copying an owner invitat
     target: { value: "Other PC" },
   });
   fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
-  expect(await view.findByText(/Permissions > Web Access/)).toBeTruthy();
+  const message = await view.findByText(/Permissions > Web Access/);
+  expect(message.textContent).not.toContain("WEB_ACCESS_UNAVAILABLE");
   expect(view.queryByLabelText("Full Access invitation")).toBeNull();
   expect(fixture.ownerQr).not.toHaveBeenCalled();
 });

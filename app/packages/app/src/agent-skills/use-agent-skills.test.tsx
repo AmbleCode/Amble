@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /** @vitest-environment jsdom */
 import React, { type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -19,9 +20,12 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: (serverId: string) => runtime.clients.get(serverId) ?? null,
   useHostRuntimeIsConnected: () => runtime.connected,
 }));
-vi.mock("@/contexts/toast-context", () => ({
-  useToast: () => ({ error: vi.fn() }),
-}));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = {
+    useToast: () => ({ error: vi.fn() }),
+  };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 
 function wrapper({ children }: { children: ReactNode }) {
   return (

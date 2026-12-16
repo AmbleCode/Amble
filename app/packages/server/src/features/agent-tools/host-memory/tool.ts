@@ -1,7 +1,52 @@
 import { z } from "zod";
 import type { AgentMemoryOperation } from "@getpaseo/protocol/agent-memory";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { PaseoToolCatalog, PaseoToolDefinition } from "../../../server/agent/tools/types.js";
 import { HostMemoryError, type HostMemory } from "./store.js";
+
+export const HOST_MEMORY_TOOL_NAMES = ["memory", "session_search"] as const;
+
+export async function hiddenMemoryToolNames(
+  memoryFor: (() => Promise<HostMemory | null>) | undefined,
+): Promise<ReadonlySet<string>> {
+  if (!memoryFor) return new Set();
+  const memory = await memoryFor().catch(() => null);
+  if (!memory) return new Set(HOST_MEMORY_TOOL_NAMES);
+  const settings = await memory.settings().catch(() => null);
+  if (!settings) return new Set(HOST_MEMORY_TOOL_NAMES);
+  const hidden = new Set<string>();
+  if (!settings.memoryEnabled && !settings.userProfileEnabled) hidden.add("memory");
+  if (!settings.sessionSearchEnabled) hidden.add("session_search");
+  return hidden;
+}
+
+/**
+ * Omit host memory tools when turned off for the caller (for example ordinary agents with
+ * default settings) or when the caller has no memory access. Unbound schema manifests stay full.
+ */
+export async function hideDisabledMemoryTools(
+  catalog: PaseoToolCatalog,
+  memoryFor: ((agentId: string) => Promise<HostMemory | null>) | undefined,
+  callerAgentId: string | undefined,
+): Promise<PaseoToolCatalog> {
+  if (!callerAgentId || !memoryFor) return catalog;
+  const hidden = await hiddenMemoryToolNames(() => memoryFor(callerAgentId));
+  if (hidden.size === 0) return catalog;
+  const tools = new Map([...catalog.tools].filter(([name]) => !hidden.has(name)));
+  return {
+    tools,
+    getTool: (name) => tools.get(name),
+    executeTool: async (name, input, context) => {
+      if (hidden.has(name)) {
+        throw new HostMemoryError(
+          name === "session_search"
+            ? "Past chats are not available in this chat."
+            : "Memory is not available in this chat.",
+        );
+      }
+      return catalog.executeTool(name, input, context);
+    },
+  };
+}
 
 type Register = (
   name: string,

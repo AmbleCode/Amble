@@ -18,7 +18,10 @@ const mocks = vi.hoisted(() => ({
   tabs: [] as { tabId: string; target: { kind: string; agentId?: string } }[],
 }));
 vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => mocks }));
-vi.mock("@/contexts/toast-context", () => ({ useToast: () => mocks }));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = { useToast: () => mocks };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => mocks.compact }));
 vi.mock("@/workspace-tabs/model", () => ({
   buildWorkspaceTabPersistenceKey: ({

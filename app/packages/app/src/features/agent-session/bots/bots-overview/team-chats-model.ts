@@ -37,3 +37,9 @@ export function teamChats(
     };
   });
 }
+
+/** A chat's start as a date for a card, or null when the time is missing or zero (never 1970). */
+export function chatDateLabel(createdAt: number | null | undefined): string | null {
+  if (typeof createdAt !== "number" || !Number.isFinite(createdAt) || createdAt <= 0) return null;
+  return new Date(createdAt).toLocaleDateString();
+}

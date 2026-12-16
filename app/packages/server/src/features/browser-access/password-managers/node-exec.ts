@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { killWindowsProcessTree } from "../../../utils/windows-tree-kill.js";
 import { existsSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -127,7 +128,11 @@ export function createNodeExec(): Exec {
       });
       let stdout = "";
       const timer = setTimeout(() => {
-        child.kill();
+        if (process.platform === "win32" && child.pid) {
+          void killWindowsProcessTree(child.pid).catch(() => child.kill());
+        } else {
+          child.kill();
+        }
         reject(new Error("timeout"));
       }, options.timeoutMs);
       child.stdout.on("data", (chunk: Buffer) => {

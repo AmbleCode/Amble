@@ -52,6 +52,9 @@ const SAFE_DIAGNOSTICS = new Set([
   "NATIVE_CHANNEL_BUSY",
   "NATIVE_INPUT_DENIED",
   "NATIVE_INPUT_INVALID",
+  "NATIVE_TEXT_UNSUPPORTED",
+  "NATIVE_TEXT_TOO_LONG",
+  "NATIVE_TEXT_NO_FIELD",
   "NATIVE_FRAME_INVALID",
   "NATIVE_RESPONSE_INVALID",
   "NATIVE_SESSION_STALE",
@@ -152,6 +155,14 @@ function isTransient(error: unknown): boolean {
   return code === "PREVIEW_DISCONNECTED" || code === "PREVIEW_CONNECTION_TIMEOUT";
 }
 
+/** Inputs the host turned down while keeping the channel open. */
+const KEPT_REFUSALS: Readonly<Record<string, string>> = {
+  NATIVE_TEXT_UNSUPPORTED:
+    "Nothing was typed. This Android preview can only type English letters, numbers and symbols.",
+  NATIVE_TEXT_TOO_LONG: "Nothing was typed. Send that text in smaller parts.",
+  NATIVE_TEXT_NO_FIELD: "Nothing was typed. Tap a text field in the app first.",
+};
+
 /**
  * The host refused the input itself rather than losing the stream. Say what
  * happened and keep the last frame: a refused character is not a broken
@@ -159,6 +170,7 @@ function isTransient(error: unknown): boolean {
  */
 function inputRefusalMessage(error: unknown): string | null {
   const code = error instanceof Error ? error.message : "";
+  if (code in KEPT_REFUSALS) return KEPT_REFUSALS[code]!;
   if (code === "NATIVE_INPUT_INVALID")
     return "That input was not accepted. The preview stopped; reconnect to keep interacting.";
   if (code === "NATIVE_CHANNEL_BUSY") return "The preview was busy with another input. Try again.";
@@ -424,8 +436,8 @@ function useSimulatorView({
               fail(error);
               return;
             }
-            if (codeOf(error) === "NATIVE_CHANNEL_BUSY") {
-              // A busy channel is transient: keep the stream and the frame.
+            if (codeOf(error) === "NATIVE_CHANNEL_BUSY" || codeOf(error) in KEPT_REFUSALS) {
+              // A busy channel or refused text is not a broken stream: keep it and the frame.
               setInputNotice(refusal);
               return;
             }
@@ -610,6 +622,7 @@ function useSimulatorView({
     const value = text;
     if (!value || !channelRef.current || !canControl) return;
     const generation = generationRef.current;
+    setInputNotice(null);
     enqueue(async () => {
       const channel = channelRef.current;
       if (!channel) return;

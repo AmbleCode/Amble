@@ -276,6 +276,44 @@ test("a device may route to a saved computer through this one with its own autho
   await remote.dispose();
 });
 
+test("narrowing a device's grants narrows the route it already has open through this computer", async () => {
+  const b = await daemon();
+  const a = await daemon();
+  const owner = await api(a);
+  await owner.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  const serverId = (await online(owner.paseo)).hosts[0]!.serverId!;
+  const origin = createHostClient(`127.0.0.1:${a.port}`, {
+    clientId: "resumed-authority",
+    reconnect: { enabled: false },
+  });
+  await origin.connect();
+  const paseo = createPaseoApi(origin);
+  cleanup.push(async () => {
+    await paseo.dispose();
+    await origin.close();
+  });
+  const remote = await paseo.hosts.client(serverId);
+  const observed = await remote.workspaces.list({ subscribe: {} });
+  const snapshots: unknown[] = [];
+  observed.subscription.subscribe({
+    snapshot: (snapshot) => snapshots.push(snapshot),
+    update() {},
+  });
+  const restricted = createHostClient(`127.0.0.1:${a.port}`, {
+    clientId: "resumed-authority",
+    sessionPermissions: ["daemon.read", "workspace.read"],
+    reconnect: { enabled: false },
+  });
+  await restricted.connect();
+  cleanup.push(() => restricted.close());
+  await expect.poll(() => snapshots.length, { timeout: 15000 }).toBe(2);
+  await expect(
+    remote.workspaces.create({ source: { kind: "directory", path: b.staticDir } }),
+  ).rejects.toMatchObject({ code: "access_denied" });
+  expect((await remote.workspaces.list()).entries).toEqual([]);
+  await remote.dispose();
+});
+
 /**
  * Stands in for an overlay network's forwarder or a reverse proxy (Tailscale Serve, nginx) in
  * front of a computer: it renames the Host and adds the headers such a path adds.

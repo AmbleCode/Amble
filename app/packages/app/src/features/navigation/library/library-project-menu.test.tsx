@@ -15,9 +15,12 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
   },
 }));
 
-vi.mock("@/contexts/toast-context", () => ({
-  useToast: () => ({ show: vi.fn(), error: vi.fn(), success: vi.fn() }),
-}));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = {
+    useToast: () => ({ show: vi.fn(), error: vi.fn(), success: vi.fn() }),
+  };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 
 vi.mock("@/workspace/open-in-file-manager/menu-item", () => ({
   OpenInFileManagerMenuItem: () => null,

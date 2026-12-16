@@ -9,8 +9,11 @@ import { SettingsCollapsibleRow, SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { permissionItems } from "@/devices/permission-names";
+import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import { entryKey, type PairedEntry } from "./batch-access";
 import { AccessDetails, type AccessItem, type DeviceFact } from "./access-details";
+import { EditableAccess } from "./access-editor";
 import { toggleStates } from "./device-toggles";
 import { EMPTY_STATUS_DOT, STATUS_DOTS, type StatusDotTone } from "./status-dot";
 
@@ -68,19 +71,38 @@ export interface PairedDeviceRowProps {
   revoke: (entry: PairedEntry) => void;
   change?: (entry: PairedEntry) => void;
   edit?: (entry: PairedEntry) => void;
+  /** Resolves true once the computer has taken the change. */
+  savePermissions?: (principalId: string, permissions: string[]) => Promise<boolean>;
 }
 
 function accessBadge(entry: PairedEntry, t: TFunction): string {
   if (entry.kind === "user") return t("deviceList.appOnly");
-  return entry.toggles ? t("deviceList.limited") : t("deviceList.fullAccess");
+  if (entry.toggles || (entry.permissions && !holdsFullAccess(entry.permissions)))
+    return t("deviceList.limited");
+  return t("deviceList.fullAccess");
 }
 
-function accessItems(entry: PairedEntry, t: TFunction): AccessItem[] {
+function holdsFullAccess(permissions: readonly string[]): boolean {
+  return FULL_ACCESS_PERMISSIONS.every((permission) => permissions.includes(permission));
+}
+
+function accessItems(
+  entry: PairedEntry,
+  sessions: readonly DaemonSessionSummary[],
+  t: TFunction,
+): AccessItem[] {
   if (entry.kind === "user")
     return [{ label: `${t("deviceList.appOnly")} · ${entry.app}`, allowed: true }];
-  return entry.toggles
-    ? toggleStates(entry.toggles)
-    : [{ label: t("deviceList.fullAccess"), allowed: true }];
+  if (entry.toggles) return toggleStates(entry.toggles, t);
+  // A connected device reports what it holds; an offline Full Access one holds the owner set.
+  return permissionItems(heldPermissions(entry, sessions), t);
+}
+
+function heldPermissions(
+  entry: PairedEntry & { kind: "owner" },
+  sessions: readonly DaemonSessionSummary[],
+): readonly string[] {
+  return entry.permissions ?? sessions[0]?.permissions ?? FULL_ACCESS_PERMISSIONS;
 }
 
 function deviceFacts(entry: PairedEntry, t: TFunction): DeviceFact[] {
@@ -219,7 +241,18 @@ export function PairedDeviceRow(props: PairedDeviceRowProps) {
       control={control}
       trailing={trailing}
     >
-      <AccessDetails access={accessItems(entry, t)} facts={deviceFacts(entry, t)} />
+      {props.savePermissions && entry.kind === "owner" && !entry.toggles && !entry.self ? (
+        <EditableAccess
+          id={entry.id}
+          name={entry.label}
+          held={heldPermissions(entry, sessions)}
+          busy={busy}
+          save={props.savePermissions}
+          facts={deviceFacts(entry, t)}
+        />
+      ) : (
+        <AccessDetails access={accessItems(entry, sessions, t)} facts={deviceFacts(entry, t)} />
+      )}
       {sessions.map((item) => (
         <SettingsRow key={item.sessionId} label={describeSession?.(item) ?? item.sessionId} />
       ))}

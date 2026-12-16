@@ -17,6 +17,7 @@ import {
 import type { PreviewTarget } from "@getpaseo/protocol/client-preview";
 import {
   createNativeInteractionSession,
+  NativeInputRefused,
   type NativeInteractionFrame,
   type NativeInteractionSession,
   type NativeInteractionInput,
@@ -113,6 +114,18 @@ export interface NativePreviewVideoChannelAdapter extends NativePreviewChannelAd
     width: number;
     height: number;
   }): Promise<NativeInteractionFrame>;
+}
+/** A refusal is part of the answer; any other failure still ends the channel. */
+async function refusalOf(
+  operation: () => Promise<void>,
+): Promise<{ refused?: NativeInputRefused["reason"] }> {
+  try {
+    await operation();
+    return {};
+  } catch (error) {
+    if (!(error instanceof NativeInputRefused)) throw error;
+    return { refused: error.reason };
+  }
 }
 export class NativePreviewChannelDenied extends Error {
   /** `cause` stays inside the host; viewers only ever receive the code. */
@@ -614,16 +627,20 @@ export function createNativePreviewChannelAdapter(
         if (request.data.type === "lyre.native.input") {
           if (!inputOperation) throw new NativePreviewChannelDenied("NATIVE_INPUT_DENIED");
           session.assertAuthorized("input");
-          await inputOperation({
-            session,
-            envelope: {
-              sessionId: request.data.sessionId,
-              grantId: request.data.grantId,
-              generation: request.data.generation,
-              sequence: request.data.sequence,
-              input: request.data.input,
-            },
-          });
+          // A constant keeps the narrowed type inside the callback.
+          const message = request.data;
+          const outcome = await refusalOf(() =>
+            inputOperation({
+              session,
+              envelope: {
+                sessionId: message.sessionId,
+                grantId: message.grantId,
+                generation: message.generation,
+                sequence: message.sequence,
+                input: message.input,
+              },
+            }),
+          );
           session.assertAuthorized("input");
           if (target.recordActivity?.() === false)
             throw new NativePreviewChannelDenied("NATIVE_SESSION_STALE");
@@ -634,6 +651,7 @@ export function createNativePreviewChannelAdapter(
               grantId: request.data.grantId,
               generation: request.data.generation,
               sequence: request.data.sequence,
+              ...outcome,
               ...(attached.idleV4 && target.idleDeadline?.()
                 ? { idleDeadlineAt: target.idleDeadline() }
                 : {}),

@@ -266,9 +266,8 @@ HERMES OFFICIAL PLUGINS (agent-importers) — MIT License
 Source: https://github.com/NousResearch/hermes-official-plugins
 Revision: 2fadff8773c28cc499e3688fe43e54bec8bbfc87
 Copyright (c) 2025 Nous Research
-The reading of another agent's memory text and text-only skills, the markdown entry
-split, Cursor rule frontmatter handling and the credential-looking text check are
-adapted from the agent-importers plugin and changed by Amble. The MIT notice is
+The reading of another agent's text-only skills and the credential-looking text
+check are adapted from the agent-importers plugin and changed by Amble. The MIT notice is
 reproduced in legal/licenses/hermes-official-plugins-2fadff8-MIT.txt and below.
 
 HERMES CONDUIT — MIT License

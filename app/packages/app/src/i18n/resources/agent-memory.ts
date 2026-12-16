@@ -3,18 +3,18 @@ import type { SupportedLocale } from "../locales";
 // Settings > this computer > Memory: what agents remember between chats.
 const en = {
   title: "Memory",
-  info: "What agents remember between chats on this computer, shared by every provider and account. A new chat starts with a copy. Shared chats, limited-access devices and chat apps don’t get it, and each Bot keeps its own.",
   enabled: "Agent notes",
-  enabledHint: "Facts about this computer, your projects and lessons agents learned.",
+  enabledHint: "Regular chats only: facts about this computer, your projects and lessons learned.",
   profile: "About you",
-  profileHint: "Your preferences and how you like to work.",
+  profileHint: "Regular chats only: your preferences and how you like to work.",
   approval: "Ask before saving",
-  approvalHint: "Agents’ changes wait here until you approve them.",
+  approvalHint: "Memory changes wait for your approval before saving.",
   review: "Review chats",
   reviewHint:
-    "Every few messages, the chat’s model looks back and saves what is worth keeping. This uses some of your usage.",
+    "Regular chats only: every few messages, the chat’s model looks back and saves what is worth keeping. This uses some of your usage.",
   search: "Search past chats",
-  searchHint: "Agents can look up what was said in earlier chats.",
+  searchHint:
+    "Regular chats only: regular chats can look up what was said in earlier regular chats.",
   usage: "{{used}} of {{limit}} characters",
   empty: "Nothing saved yet.",
   add: "Add",
@@ -34,18 +34,19 @@ type Copy = typeof en;
 
 const es: Copy = {
   title: "Memoria",
-  info: "Lo que los agentes recuerdan entre chats en este equipo, compartido por todos los proveedores y cuentas. Cada chat nuevo empieza con una copia. No la reciben los chats compartidos, los dispositivos con acceso limitado ni las apps de mensajería, y cada Bot tiene la suya.",
   enabled: "Notas del agente",
-  enabledHint: "Datos sobre este equipo, tus proyectos y lo que los agentes han aprendido.",
+  enabledHint:
+    "Solo chats normales: datos sobre este equipo, tus proyectos y lo que han aprendido.",
   profile: "Sobre ti",
-  profileHint: "Tus preferencias y tu forma de trabajar.",
+  profileHint: "Solo chats normales: tus preferencias y tu forma de trabajar.",
   approval: "Preguntar antes de guardar",
-  approvalHint: "Los cambios de los agentes esperan aquí hasta que los apruebes.",
+  approvalHint: "Los cambios de memoria esperan tu aprobación antes de guardarse.",
   review: "Revisar chats",
   reviewHint:
-    "Cada pocos mensajes, el modelo del chat lo repasa y guarda lo que merece la pena. Consume parte de tu uso.",
+    "Solo chats normales: cada pocos mensajes, el modelo del chat lo repasa y guarda lo que merece la pena. Consume parte de tu uso.",
   search: "Buscar en chats anteriores",
-  searchHint: "Los agentes pueden consultar lo que se dijo en otros chats.",
+  searchHint:
+    "Solo chats normales: los chats normales pueden consultar lo que se dijo en otros chats normales.",
   usage: "{{used}} de {{limit}} caracteres",
   empty: "Aún no hay nada guardado.",
   add: "Añadir",
@@ -63,18 +64,20 @@ const es: Copy = {
 };
 const fr: Copy = {
   title: "Mémoire",
-  info: "Ce que les agents retiennent d’une conversation à l’autre sur cet ordinateur, partagé par tous les fournisseurs et comptes. Chaque nouvelle conversation en reçoit une copie. Ni les conversations partagées, ni les appareils à accès limité, ni les messageries ne la reçoivent, et chaque Bot a la sienne.",
   enabled: "Notes des agents",
-  enabledHint: "Faits sur cet ordinateur, vos projets et les leçons apprises.",
+  enabledHint:
+    "Conversations ordinaires uniquement : faits sur cet ordinateur, vos projets et leçons apprises.",
   profile: "À propos de vous",
-  profileHint: "Vos préférences et votre façon de travailler.",
+  profileHint:
+    "Conversations ordinaires uniquement : vos préférences et votre façon de travailler.",
   approval: "Demander avant d’enregistrer",
-  approvalHint: "Les changements des agents attendent ici votre accord.",
+  approvalHint: "Les changements de mémoire attendent votre accord avant d’être enregistrés.",
   review: "Relire les conversations",
   reviewHint:
-    "Tous les quelques messages, le modèle de la conversation la relit et garde ce qui est utile. Cela consomme une partie de votre quota.",
+    "Conversations ordinaires uniquement : tous les quelques messages, le modèle de la conversation la relit et garde ce qui est utile. Cela consomme une partie de votre quota.",
   search: "Chercher dans les anciennes conversations",
-  searchHint: "Les agents peuvent retrouver ce qui s’est dit auparavant.",
+  searchHint:
+    "Conversations ordinaires uniquement : elles peuvent retrouver ce qui s’est dit dans d’autres conversations ordinaires.",
   usage: "{{used}} sur {{limit}} caractères",
   empty: "Rien d’enregistré pour l’instant.",
   add: "Ajouter",
@@ -92,18 +95,19 @@ const fr: Copy = {
 };
 const ptBR: Copy = {
   title: "Memória",
-  info: "O que os agentes lembram entre conversas neste computador, compartilhado por todos os provedores e contas. Cada conversa nova começa com uma cópia. Conversas compartilhadas, dispositivos com acesso limitado e apps de mensagens não a recebem, e cada Bot tem a sua.",
   enabled: "Anotações dos agentes",
-  enabledHint: "Fatos sobre este computador, seus projetos e lições aprendidas.",
+  enabledHint:
+    "Apenas conversas comuns: fatos sobre este computador, seus projetos e lições aprendidas.",
   profile: "Sobre você",
-  profileHint: "Suas preferências e seu jeito de trabalhar.",
+  profileHint: "Apenas conversas comuns: suas preferências e seu jeito de trabalhar.",
   approval: "Perguntar antes de salvar",
-  approvalHint: "As mudanças dos agentes esperam aqui pela sua aprovação.",
+  approvalHint: "As mudanças de memória aguardam sua aprovação antes de serem salvas.",
   review: "Revisar conversas",
   reviewHint:
-    "A cada poucas mensagens, o modelo da conversa a relê e salva o que vale guardar. Isso consome parte do seu uso.",
+    "Apenas conversas comuns: a cada poucas mensagens, o modelo da conversa a relê e salva o que vale guardar. Isso consome parte do seu uso.",
   search: "Pesquisar conversas anteriores",
-  searchHint: "Os agentes podem consultar o que foi dito antes.",
+  searchHint:
+    "Apenas conversas comuns: elas podem consultar o que foi dito em conversas comuns anteriores.",
   usage: "{{used}} de {{limit}} caracteres",
   empty: "Nada salvo ainda.",
   add: "Adicionar",
@@ -121,18 +125,17 @@ const ptBR: Copy = {
 };
 const ru: Copy = {
   title: "Память",
-  info: "Что агенты помнят между чатами на этом компьютере; память общая для всех поставщиков и аккаунтов. Новый чат получает копию. Общие чаты, устройства с ограниченным доступом и мессенджеры её не получают, а у каждого бота своя память.",
   enabled: "Заметки агентов",
-  enabledHint: "Сведения о компьютере, ваших проектах и усвоенные уроки.",
+  enabledHint: "Только для обычных чатов: сведения о компьютере, ваших проектах и усвоенные уроки.",
   profile: "О вас",
-  profileHint: "Ваши предпочтения и стиль работы.",
+  profileHint: "Только для обычных чатов: ваши предпочтения и стиль работы.",
   approval: "Спрашивать перед сохранением",
-  approvalHint: "Изменения агентов ждут здесь вашего одобрения.",
+  approvalHint: "Изменения памяти ждут вашего одобрения перед сохранением.",
   review: "Пересматривать чаты",
   reviewHint:
-    "Через каждые несколько сообщений модель чата перечитывает его и сохраняет важное. Это расходует часть лимита.",
+    "Только для обычных чатов: через каждые несколько сообщений модель чата перечитывает его и сохраняет важное. Это расходует часть лимита.",
   search: "Поиск по прошлым чатам",
-  searchHint: "Агенты могут находить сказанное в прежних чатах.",
+  searchHint: "Только для обычных чатов: они могут находить сказанное в прежних обычных чатах.",
   usage: "{{used}} из {{limit}} символов",
   empty: "Пока ничего не сохранено.",
   add: "Добавить",
@@ -150,18 +153,18 @@ const ru: Copy = {
 };
 const uk: Copy = {
   title: "Пам’ять",
-  info: "Що агенти пам’ятають між чатами на цьому комп’ютері; пам’ять спільна для всіх постачальників і облікових записів. Новий чат отримує копію. Спільні чати, пристрої з обмеженим доступом і месенджери її не отримують, а кожен бот має власну.",
   enabled: "Нотатки агентів",
-  enabledHint: "Відомості про комп’ютер, ваші проєкти та засвоєні уроки.",
+  enabledHint: "Лише для звичайних чатів: відомості про комп’ютер, ваші проєкти та засвоєні уроки.",
   profile: "Про вас",
-  profileHint: "Ваші вподобання та стиль роботи.",
+  profileHint: "Лише для звичайних чатів: ваші вподобання та стиль роботи.",
   approval: "Запитувати перед збереженням",
-  approvalHint: "Зміни агентів чекають тут на ваше схвалення.",
+  approvalHint: "Зміни пам’яті чекають на ваше схвалення перед збереженням.",
   review: "Переглядати чати",
   reviewHint:
-    "Через кожні кілька повідомлень модель чату перечитує його та зберігає важливе. Це витрачає частину ліміту.",
+    "Лише для звичайних чатів: через кожні кілька повідомлень модель чату перечитує його та зберігає важливе. Це витрачає частину ліміту.",
   search: "Пошук у минулих чатах",
-  searchHint: "Агенти можуть знаходити сказане в попередніх чатах.",
+  searchHint:
+    "Лише для звичайних чатів: вони можуть знаходити сказане в попередніх звичайних чатах.",
   usage: "{{used}} з {{limit}} символів",
   empty: "Ще нічого не збережено.",
   add: "Додати",
@@ -179,17 +182,17 @@ const uk: Copy = {
 };
 const ar: Copy = {
   title: "الذاكرة",
-  info: "ما يتذكره الوكلاء بين المحادثات على هذا الحاسوب، وهو مشترك بين كل المزوّدين والحسابات. تبدأ كل محادثة جديدة بنسخة منه. لا تحصل عليه المحادثات المشتركة ولا الأجهزة محدودة الوصول ولا تطبيقات المراسلة، ولكل روبوت ذاكرته الخاصة.",
   enabled: "ملاحظات الوكلاء",
-  enabledHint: "حقائق عن هذا الحاسوب ومشاريعك والدروس المستفادة.",
+  enabledHint: "للمحادثات العادية فقط: حقائق عن هذا الحاسوب ومشاريعك والدروس المستفادة.",
   profile: "عنك",
-  profileHint: "تفضيلاتك وطريقتك في العمل.",
+  profileHint: "للمحادثات العادية فقط: تفضيلاتك وطريقتك في العمل.",
   approval: "اسأل قبل الحفظ",
-  approvalHint: "تنتظر تغييرات الوكلاء هنا حتى توافق عليها.",
+  approvalHint: "تنتظر تغييرات الذاكرة موافقتك قبل حفظها.",
   review: "مراجعة المحادثات",
-  reviewHint: "كل بضع رسائل يراجع نموذج المحادثة ما قيل ويحفظ ما يستحق. يستهلك ذلك جزءًا من حصتك.",
+  reviewHint:
+    "للمحادثات العادية فقط: كل بضع رسائل يراجع نموذج المحادثة ما قيل ويحفظ ما يستحق. يستهلك ذلك جزءًا من حصتك.",
   search: "البحث في المحادثات السابقة",
-  searchHint: "يمكن للوكلاء الرجوع إلى ما قيل في محادثات سابقة.",
+  searchHint: "للمحادثات العادية فقط: يمكنها الرجوع إلى ما قيل في محادثات عادية سابقة.",
   usage: "{{used}} من {{limit}} حرفًا",
   empty: "لا شيء محفوظ بعد.",
   add: "إضافة",
@@ -207,18 +210,17 @@ const ar: Copy = {
 };
 const ja: Copy = {
   title: "メモリー",
-  info: "このコンピューターでエージェントがチャットをまたいで覚えている内容です。すべてのプロバイダーとアカウントで共有され、新しいチャットはそのコピーを持って始まります。共有チャット、アクセスが制限された端末、チャットアプリには渡されず、Bot はそれぞれ専用のメモリーを持ちます。",
   enabled: "エージェントのメモ",
-  enabledHint: "このコンピューターやプロジェクトの情報、学んだこと。",
+  enabledHint: "通常のチャットのみ：このコンピューターやプロジェクトの情報、学んだこと。",
   profile: "あなたについて",
-  profileHint: "好みや仕事の進め方。",
+  profileHint: "通常のチャットのみ：好みや仕事の進め方。",
   approval: "保存前に確認する",
-  approvalHint: "エージェントの変更は承認されるまでここで待ちます。",
+  approvalHint: "メモリーの変更は保存前に承認を待ちます。",
   review: "チャットを振り返る",
   reviewHint:
-    "数件のメッセージごとに、そのチャットのモデルが読み返して残すべきことを保存します。利用枠を少し使います。",
+    "通常のチャットのみ：数件のメッセージごとに、そのチャットのモデルが読み返して残すべきことを保存します。利用枠を少し使います。",
   search: "過去のチャットを検索",
-  searchHint: "エージェントが以前のチャットの内容を調べられます。",
+  searchHint: "通常のチャットのみ：以前の通常のチャットの内容を調べられます。",
   usage: "{{limit}} 文字中 {{used}} 文字",
   empty: "まだ何も保存されていません。",
   add: "追加",
@@ -236,18 +238,17 @@ const ja: Copy = {
 };
 const ko: Copy = {
   title: "메모리",
-  info: "이 컴퓨터에서 에이전트가 대화 간에 기억하는 내용입니다. 모든 제공자와 계정이 공유하며 새 대화는 사본을 가지고 시작합니다. 공유 대화, 제한된 액세스 기기, 채팅 앱에는 전달되지 않으며 Bot은 각자의 메모리를 가집니다.",
   enabled: "에이전트 노트",
-  enabledHint: "이 컴퓨터와 프로젝트에 대한 사실, 배운 점.",
+  enabledHint: "일반 대화 전용: 이 컴퓨터와 프로젝트에 대한 사실, 배운 점.",
   profile: "사용자 정보",
-  profileHint: "선호 사항과 일하는 방식.",
+  profileHint: "일반 대화 전용: 선호 사항과 일하는 방식.",
   approval: "저장 전에 확인",
-  approvalHint: "에이전트의 변경은 승인할 때까지 여기서 대기합니다.",
+  approvalHint: "메모리 변경 사항은 저장하기 전에 승인을 기다립니다.",
   review: "대화 돌아보기",
   reviewHint:
-    "메시지 몇 개마다 해당 대화의 모델이 다시 읽고 남길 내용을 저장합니다. 사용량이 조금 소모됩니다.",
+    "일반 대화 전용: 메시지 몇 개마다 해당 대화의 모델이 다시 읽고 남길 내용을 저장합니다. 사용량이 조금 소모됩니다.",
   search: "지난 대화 검색",
-  searchHint: "에이전트가 이전 대화 내용을 찾아볼 수 있습니다.",
+  searchHint: "일반 대화 전용: 이전 일반 대화 내용을 찾아볼 수 있습니다.",
   usage: "{{limit}}자 중 {{used}}자",
   empty: "아직 저장된 항목이 없습니다.",
   add: "추가",
@@ -265,17 +266,17 @@ const ko: Copy = {
 };
 const zhCN: Copy = {
   title: "记忆",
-  info: "这台电脑上的智能体在对话之间记住的内容，由所有提供方和账户共享。新对话开始时会带上一份副本。共享对话、受限访问的设备和聊天应用不会获得它，每个 Bot 有自己的记忆。",
   enabled: "智能体笔记",
-  enabledHint: "关于这台电脑、你的项目以及智能体学到的经验。",
+  enabledHint: "仅限常规对话：关于这台电脑、你的项目以及学到的经验。",
   profile: "关于你",
-  profileHint: "你的偏好和工作方式。",
+  profileHint: "仅限常规对话：你的偏好和工作方式。",
   approval: "保存前先询问",
-  approvalHint: "智能体的更改会在此等待你批准。",
+  approvalHint: "记忆更改会在保存前等待你批准。",
   review: "回顾对话",
-  reviewHint: "每隔几条消息，对话所用的模型会回看并保存值得保留的内容。这会消耗部分用量。",
+  reviewHint:
+    "仅限常规对话：每隔几条消息，对话所用的模型会回看并保存值得保留的内容。这会消耗部分用量。",
   search: "搜索过往对话",
-  searchHint: "智能体可以查找以前对话中说过的内容。",
+  searchHint: "仅限常规对话：可以查找以前常规对话中说过的内容。",
   usage: "{{used}} / {{limit}} 个字符",
   empty: "尚未保存任何内容。",
   add: "添加",

@@ -1,7 +1,8 @@
 /** @vitest-environment jsdom */
 import React from "react";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 import { ConnectedDevicesView } from "@/devices";
 import { RemotePairDeviceAccessSection } from "./remote-management";
@@ -167,4 +168,138 @@ it("keeps the live sessions and claims nothing about pairings when records canno
   await view.findByRole("alert");
   expect(await view.findByTestId("devices-client-Tablet session")).toBeTruthy();
   expect(view.queryByText("No devices paired yet")).toBeNull();
+});
+
+it("labels an owner connection as full access and explains partial permissions in words", async () => {
+  const ownerPermissions = DAEMON_PERMISSIONS.filter((permission) => permission !== "app.share");
+  fixture.sessions = [
+    session("Owner session", "guest-owner", { permissions: ownerPermissions }),
+    session("Partial session", "guest-partial", {
+      permissions: ["daemon.read", "workspace.write"],
+    }),
+  ];
+  const view = renderPage();
+  const owner = await view.findByTestId("devices-client-Owner session");
+  expect(within(owner).getByText("Full access")).toBeTruthy();
+  expect(within(owner).queryByText("Limited")).toBeNull();
+  const partial = view.getByTestId("devices-client-Partial session");
+  expect(within(partial).getByText("Limited")).toBeTruthy();
+  fireEvent.click(
+    within(view.getByTestId("devices-client-Partial session-toggle")).getAllByRole("button")[0]!,
+  );
+  expect(await view.findByText("See settings")).toBeTruthy();
+  expect(view.getByText("Change files")).toBeTruthy();
+  // Every permission has a cell, held or not, with the computer's name for it underneath.
+  const cell = (raw: string) => within(view.getByTestId(`access-cell-${raw}`));
+  expect(cell("daemon.read").getByText("daemon.read")).toBeTruthy();
+  expect(view.getByLabelText("Change files: allowed")).toBeTruthy();
+  expect(view.getByLabelText("Change settings: not allowed")).toBeTruthy();
+  expect(view.getByLabelText("Manage devices: not allowed")).toBeTruthy();
+  expect(view.queryByTestId("access-cell-app.share")).toBeNull();
+});
+
+it("points device update guidance to Amble's update page", async () => {
+  const previous = fixture.serverInfo.features;
+  fixture.serverInfo.features = { ...previous, connectedClients: false };
+  try {
+    const view = renderPage();
+    expect(await view.findByText("Update this host to view connected devices")).toBeTruthy();
+    const link = view.getByRole("link", { name: "How to update" });
+    expect(link.getAttribute("href")).toBe("https://www.amblecode.com/docs/updates.html");
+  } finally {
+    fixture.serverInfo.features = previous;
+  }
+});
+
+describe("editing a paired device's access", () => {
+  const held = ["daemon.read", "workspace.read", "workspace.write"];
+  const previous = fixture.serverInfo.features;
+  beforeEach(() => {
+    fixture.serverInfo.features = { ...previous, devicePermissions: true } as typeof previous;
+    fixture.manage.mockImplementation(async ({ action }: { action: string }) =>
+      action === "list"
+        ? {
+            action: "list",
+            serverId: "pc",
+            principals: [{ id: "ipad", label: "Test iPad", permissions: held }],
+            users: [],
+          }
+        : { action, ok: true },
+    );
+  });
+  afterEach(() => {
+    fixture.serverInfo.features = previous;
+  });
+
+  async function open() {
+    const view = renderPage();
+    await view.findByTestId("access-row-owner:ipad");
+    fireEvent.click(
+      within(view.getByTestId("access-row-owner:ipad-toggle")).getAllByRole("button")[0]!,
+    );
+    return view;
+  }
+  const writes = () =>
+    fixture.manage.mock.calls.filter(([input]) => input.action === "set-permissions");
+
+  it("is read-only until Edit access is pressed", async () => {
+    const view = await open();
+    expect(view.getByLabelText("Change files: allowed")).toBeTruthy();
+    expect(view.queryByRole("checkbox", { name: "Change files" })).toBeNull();
+    expect(view.getByText("Limited")).toBeTruthy();
+  });
+
+  it("saves the ticked permissions for that device", async () => {
+    const view = await open();
+    fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));
+    fireEvent.click(view.getByRole("checkbox", { name: "Change files" }));
+    fireEvent.click(view.getByRole("checkbox", { name: "Publish apps" }));
+    expect(writes()).toHaveLength(0);
+    fireEvent.click(view.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(fixture.manage).toHaveBeenCalledWith({
+        serverId: "pc",
+        action: "set-permissions",
+        principalId: "ipad",
+        permissions: ["daemon.read", "workspace.read", "publish.manage"],
+      }),
+    );
+    await view.findByRole("button", { name: "Edit access: Test iPad" });
+  });
+
+  it("changes nothing on Cancel", async () => {
+    const view = await open();
+    fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));
+    fireEvent.click(view.getByRole("checkbox", { name: "Change files" }));
+    fireEvent.click(view.getByRole("button", { name: "Cancel" }));
+    expect(writes()).toHaveLength(0);
+    expect(view.getByLabelText("Change files: allowed")).toBeTruthy();
+  });
+
+  it("keeps the edits on screen when the computer refuses them", async () => {
+    const view = await open();
+    fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));
+    fireEvent.click(view.getByRole("checkbox", { name: "Change files" }));
+    fixture.manage.mockRejectedValue(new Error("OWNER_ACCOUNT_DENIED"));
+    fireEvent.click(view.getByRole("button", { name: "Save changes" }));
+    await view.findByRole("alert");
+    expect(view.getByRole("button", { name: "Save changes" })).toBeTruthy();
+  });
+
+  it("is not offered on this device itself", async () => {
+    fixture.manage.mockImplementation(async () => ({
+      action: "list",
+      serverId: "pc",
+      principals: [{ id: "ipad", label: "Test iPad", permissions: held, self: true }],
+      users: [],
+    }));
+    const view = await open();
+    expect(view.queryByRole("button", { name: "Edit access: Test iPad" })).toBeNull();
+  });
+
+  it("is not offered by a computer that cannot do it", async () => {
+    fixture.serverInfo.features = previous;
+    const view = await open();
+    expect(view.queryByRole("button", { name: "Edit access: Test iPad" })).toBeNull();
+  });
 });

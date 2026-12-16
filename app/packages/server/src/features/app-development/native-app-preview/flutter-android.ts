@@ -1,3 +1,4 @@
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { access, mkdir, readdir, realpath, rm } from "node:fs/promises";
@@ -257,7 +258,7 @@ export async function acquireFlutterAndroidDevice(
             env: environment,
             signal,
             timeoutMs: 10_000,
-            maxOutputBytes: 4 * 1024 * 1024,
+            maxOutputBytes: NATIVE_PREVIEW_MAX_FRAME_BYTES,
           },
         );
         if (frame.exitCode !== 0) throw new Error("NATIVE_FRAME_INVALID");
@@ -291,7 +292,7 @@ export async function acquireFlutterAndroidDevice(
                     cwd: input.root,
                     env: environment,
                     signal: AbortSignal.any([signal, command.signal]),
-                    maxOutputBytes: 4 * 1024 * 1024,
+                    maxOutputBytes: NATIVE_PREVIEW_MAX_FRAME_BYTES,
                   });
                   return { exitCode: result.exitCode, bytes: result.stdout };
                 },

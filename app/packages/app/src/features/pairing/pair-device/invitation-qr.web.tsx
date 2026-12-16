@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Image, Text, View } from "react-native";
 import QRCode from "qrcode";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import type { Theme } from "@/styles/theme";
@@ -14,13 +15,15 @@ export function PairingLinkQr({
   link,
   testID,
   caption,
-  accessibilityLabel = "Pairing QR code",
+  accessibilityLabel,
 }: {
   link: string;
   testID?: string;
   caption?: string;
   accessibilityLabel?: string;
 }) {
+  const { t } = useTranslation();
+  const label = accessibilityLabel ?? t("deviceList.qr.label");
   const [source, setSource] = useState<{ uri: string } | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -32,7 +35,8 @@ export function PairingLinkQr({
         if (active) setSource({ uri: value });
         return undefined;
       })
-      .catch(() => {
+      .catch((error) => {
+        console.warn("[pair-device] PAIR_DEVICE_QR_UNAVAILABLE", error);
         if (active) setFailed(true);
       });
     return () => {
@@ -41,7 +45,7 @@ export function PairingLinkQr({
   }, [link]);
   let code: ReactNode;
   if (source) {
-    code = <Image source={source} style={styles.image} accessibilityLabel={accessibilityLabel} />;
+    code = <Image source={source} style={styles.image} accessibilityLabel={label} />;
   } else if (failed) {
     code = null;
   } else {
@@ -53,12 +57,7 @@ export function PairingLinkQr({
   }
   let footer: ReactNode = null;
   if (failed) {
-    footer = (
-      <Text style={styles.error}>
-        Unable to show a QR code for this invitation. Use the pairing link below.
-        (PAIR_DEVICE_QR_UNAVAILABLE)
-      </Text>
-    );
+    footer = <Text style={styles.error}>{t("deviceList.add.qrUnavailable")}</Text>;
   } else if (caption) {
     footer = <Text style={styles.caption}>{caption}</Text>;
   }

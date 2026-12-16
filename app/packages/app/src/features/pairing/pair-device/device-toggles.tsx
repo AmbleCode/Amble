@@ -7,6 +7,8 @@ import {
 } from "@getpaseo/protocol/remote-access";
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { SettingsCard, SettingsRow } from "@/components/settings";
@@ -17,24 +19,24 @@ import { useSessionStore } from "@/stores/session-store";
 
 const COPY: Record<DeviceToggle, { label: string; hint: string }> = {
   "chats.read": {
-    label: "See chats",
-    hint: "List projects and chats and read their history, including anything agents printed.",
+    label: "deviceList.toggle.chatsRead",
+    hint: "deviceList.toggle.chatsReadHint",
   },
   "chats.send": {
-    label: "Send to chats",
-    hint: "Send, stop and answer permission requests. Agents run commands, so this is full control. It can't send to chats that use your subscription sign-ins, such as Claude or Codex.",
+    label: "deviceList.toggle.chatsSend",
+    hint: "deviceList.toggle.chatsSendHint",
   },
   "files.read": {
-    label: "See files",
-    hint: "Browse and read files in your projects, including any secrets stored there.",
+    label: "deviceList.toggle.filesRead",
+    hint: "deviceList.toggle.filesReadHint",
   },
   "files.write": {
-    label: "Change files",
-    hint: "Edit files in your projects. Edited scripts run, so this is full control.",
+    label: "deviceList.toggle.filesWrite",
+    hint: "deviceList.toggle.filesWriteHint",
   },
   terminal: {
-    label: "Terminals",
-    hint: "Open and type in terminals. This is full control.",
+    label: "deviceList.toggle.terminal",
+    hint: "deviceList.toggle.terminalHint",
   },
 };
 
@@ -61,16 +63,17 @@ export function withToggle(
 }
 
 /** Every choice by name, with whether this device has it. */
-export function toggleStates(stored: readonly string[]) {
+export function toggleStates(stored: readonly string[], t: TFunction) {
   return DEVICE_TOGGLES.map((toggle) => ({
-    label: COPY[toggle].label,
+    label: t(COPY[toggle].label),
+    raw: toggle,
     allowed: stored.includes(toggle),
   }));
 }
 
-export function toggleSummary(stored: readonly string[]): string {
-  const names = stored.filter(isToggle).map((toggle) => COPY[toggle].label);
-  return names.length ? names.join(", ") : "Nothing this version knows about";
+export function toggleSummary(stored: readonly string[], t: TFunction): string {
+  const names = stored.filter(isToggle).map((toggle) => t(COPY[toggle].label));
+  return names.length ? names.join(", ") : t("deviceList.toggle.unknown");
 }
 
 function ToggleRow({
@@ -84,18 +87,19 @@ function ToggleRow({
   disabled: boolean;
   onChange: (next: DeviceToggle[]) => void;
 }) {
+  const { t } = useTranslation();
   const change = useCallback(
     (on: boolean) => onChange(withToggle(selected, toggle, on)),
     [onChange, selected, toggle],
   );
   return (
     <SettingsRow
-      label={COPY[toggle].label}
-      hint={COPY[toggle].hint}
+      label={t(COPY[toggle].label)}
+      hint={t(COPY[toggle].hint)}
       testID={`device-toggle-${toggle}`}
     >
       <Switch
-        accessibilityLabel={COPY[toggle].label}
+        accessibilityLabel={t(COPY[toggle].label)}
         value={selected.includes(toggle)}
         disabled={disabled}
         onValueChange={change}
@@ -113,6 +117,7 @@ export function DeviceTogglePicker({
   disabled: boolean;
   onChange: (next: DeviceToggle[]) => void;
 }) {
+  const { t } = useTranslation();
   const full = selected.filter(isToggle).filter((item) => DEVICE_TOGGLE_RULES[item].fullControl);
   return (
     <View style={styles.stack}>
@@ -130,8 +135,10 @@ export function DeviceTogglePicker({
       {full.length ? (
         <Alert
           variant="warning"
-          title="Full control of this computer"
-          description={`With ${full.map((item) => COPY[item].label).join(", ")} on, this device can reach everything on this computer, whatever else is off.`}
+          title={t("deviceList.toggle.fullTitle")}
+          description={t("deviceList.toggle.fullBody", {
+            names: full.map((item) => t(COPY[item].label)).join(", "),
+          })}
         />
       ) : null}
     </View>
@@ -150,22 +157,21 @@ export function EditDeviceTogglesSheet({
   onClose: () => void;
   onSave: (id: string, toggles: DeviceToggle[]) => void;
 }) {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<DeviceToggle[]>(() => device.toggles.filter(isToggle));
   const save = useCallback(() => onSave(device.id, selected), [onSave, device.id, selected]);
   return (
     <AdaptiveModalSheet
-      header={{ title: `What ${device.label} can do` }}
+      header={{ title: t("deviceList.toggle.editTitle", { name: device.label }) }}
       visible
       onClose={onClose}
       testID="device-toggle-edit"
     >
       <View style={styles.stack}>
         <DeviceTogglePicker selected={selected} disabled={busy} onChange={setSelected} />
-        <Text style={styles.hint}>
-          Changes apply at once. To remove all access, revoke the device instead.
-        </Text>
+        <Text style={styles.hint}>{t("deviceList.toggle.editHint")}</Text>
         <Button disabled={busy || !selected.length} onPress={save}>
-          Save changes
+          {t("deviceList.toggle.save")}
         </Button>
       </View>
     </AdaptiveModalSheet>

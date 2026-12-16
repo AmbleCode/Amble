@@ -1030,6 +1030,37 @@ test("an Android-only mobile release skips every iOS job and the store submissio
     );
 });
 
+test("a version bump keeps the Watch app and leaves App Review to an explicit opt-in", () => {
+  const text = readFileSync(
+    new URL("../.github/workflows/mobile-release.yml", import.meta.url),
+    "utf8",
+  ).replace(/\r\n/g, "\n");
+  assert.match(
+    text,
+    /^      watch_companion:\n        description: [^\n]+\n        type: boolean\n        default: true$/m,
+  );
+  assert.ok(
+    text.includes(
+      "      LYRE_WATCH_COMPANION: ${{ (github.event_name == 'push' || inputs.watch_companion) && '1' || '' }}\n",
+    ),
+  );
+  for (const secret of [
+    "IOS_WATCH_APP_STORE_PROFILE_BASE64",
+    "IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64",
+  ])
+    assert.ok(
+      text.includes(
+        `          ${secret}: \${{ env.LYRE_WATCH_COMPANION == '1' && secrets.${secret} || '' }}\n`,
+      ),
+      secret,
+    );
+  assert.ok(
+    text.includes(
+      "      - name: Submit the TestFlight build for App Review\n        if: vars.IOS_APP_REVIEW == 'submit'\n",
+    ),
+  );
+});
+
 test("the iPhone widgets are signed only when a release asks for them", () => {
   const text = readFileSync(
     new URL("../.github/workflows/mobile-release.yml", import.meta.url),

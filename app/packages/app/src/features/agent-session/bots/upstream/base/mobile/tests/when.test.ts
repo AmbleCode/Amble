@@ -3,7 +3,7 @@
  * "Tomorrow, 9:00 AM", never "11/26/2026, 9:00:00 AM".
  */
 import { expect, test } from "@/features/agent-session/bots/kit/compat/bun-test";
-import { momentWhen, took } from "../src/when";
+import { momentWhen, shortWhen, took } from "../src/when";
 
 const now = new Date(2026, 10, 25, 12, 0); // Wednesday, November 25th 2026, noon
 const at = (day: number, hour: number, minute = 0) =>
@@ -45,4 +45,10 @@ test("how long a run took reads in minutes and hours", () => {
   expect(took(start, after(120))).toBe("2 hr");
   expect(took(start, null)).toBe("");
   expect(took(after(5), start)).toBe("");
+});
+
+test("a zero or missing time shows no date, never 1970", () => {
+  expect(shortWhen(new Date(0).toISOString(), now)).toBe("");
+  expect(shortWhen("", now)).toBe("");
+  expect(shortWhen(null, now)).toBe("");
 });

@@ -33,7 +33,13 @@ function ports(): PastChatPorts {
 const ids = (found: object) =>
   (found as { chats: { chat_id: string }[] }).chats.map((c) => c.chat_id);
 
-test("finds only chats that share the caller's memory", async () => {
+test("is refused for ordinary chats by default, while Bots can still search their own chats", async () => {
+  await expect(searchPastChats(ports(), "now", {})).rejects.toThrow("turned searching");
+  expect(ids(await searchPastChats(ports(), "bot-other", {}))).toEqual(["bot-chat"]);
+});
+
+test("finds only chats that share the caller's memory when enabled", async () => {
+  await memory.updateSettings({ sessionSearchEnabled: true });
   read.length = 0;
   expect(ids(await searchPastChats(ports(), "now", { query: "deploy vault" }))).toEqual(["old"]);
   expect(read).toEqual(["old"]);
@@ -42,6 +48,7 @@ test("finds only chats that share the caller's memory", async () => {
 });
 
 test("reads a visible chat and answers the same for hidden and missing ones", async () => {
+  await memory.updateSettings({ sessionSearchEnabled: true });
   const found = await searchPastChats(ports(), "now", { chat_id: "old" });
   expect(found).toMatchObject({ chat_id: "old", messages: [{ seq: 1 }] });
   for (const chat_id of ["guest", "bot-chat", "nothing"])
@@ -52,6 +59,5 @@ test("reads a visible chat and answers the same for hidden and missing ones", as
 
 test("is refused without memory, and when the owner turns it off", async () => {
   await expect(searchPastChats(ports(), "guest", {})).rejects.toThrow("not available");
-  await memory.updateSettings({ sessionSearchEnabled: false });
   await expect(searchPastChats(ports(), "now", {})).rejects.toThrow("turned searching");
 });

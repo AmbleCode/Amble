@@ -35,6 +35,7 @@ import type {
 import { z } from "zod";
 import { validateBeforeRequest, validateBeforeResult } from "./lifecycle/index.js";
 import { fork } from "node:child_process";
+import { killWindowsProcessTree } from "../../utils/windows-tree-kill.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
@@ -121,6 +122,7 @@ interface PluginOutputStream {
 }
 
 interface PluginChild {
+  pid?: number;
   connected: boolean;
   killed: boolean;
   stdout?: PluginOutputStream | null;
@@ -342,12 +344,21 @@ function spawnPluginChild(): PluginChild {
     execArgv: resolveWorkerExecArgv(),
     serialization: "advanced",
     stdio: ["ignore", "pipe", "pipe", "ipc"],
+    // Amble: hide plugin worker console on Windows.
+    windowsHide: true,
   }) as PluginChild;
 }
 
 // Kill only. Node never emits "close" for a child whose IPC channel the parent disconnected, and
 // "close" is how the runtime learns that a plugin exited; the channel closes with the process.
 function terminatePluginChild(child: PluginChild): void {
+  if (process.platform === "win32" && child.pid !== undefined && child.pid > 0) {
+    // Amble: kill the plugin's whole process tree on Windows so child tools don't orphan.
+    void killWindowsProcessTree(child.pid).catch(() => {
+      if (!child.killed) child.kill();
+    });
+    return;
+  }
   if (!child.killed) child.kill();
 }
 
@@ -2023,6 +2034,13 @@ export class PluginRuntime {
       await send(child, { type: "shutdown" }).catch(() => undefined);
     }
     let forceTimer: ReturnType<typeof setTimeout> | null = setTimeout(() => {
+      if (process.platform === "win32" && child.pid !== undefined && child.pid > 0) {
+        // Amble: terminate the plugin process tree on Windows when graceful shutdown times out.
+        void killWindowsProcessTree(child.pid).catch(() => {
+          if (!child.killed) child.kill("SIGKILL");
+        });
+        return;
+      }
       if (!child.killed) child.kill("SIGTERM");
       forceTimer = setTimeout(() => {
         child.kill("SIGKILL");

@@ -279,7 +279,12 @@ export function HostDevicesPage({
     return <HostNotFound />;
   }
 
-  return <ConnectedDevicesView serverId={serverId}>{children}</ConnectedDevicesView>;
+  return (
+    <View>
+      <HostConnectionError serverId={serverId} />
+      <ConnectedDevicesView serverId={serverId}>{children}</ConnectedDevicesView>
+    </View>
+  );
 }
 
 export function HostToolsPage({ serverId }: { serverId: string }) {

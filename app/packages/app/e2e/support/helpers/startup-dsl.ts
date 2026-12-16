@@ -167,7 +167,7 @@ class StartupAssertions {
   async expectsSavedHostShell(input: { serverId: string; label: string }): Promise<this> {
     await this.page.getByRole("button", { name: "Open menu", exact: true }).click();
     // The mobile panel slides in; its rows are on top of the footer until the animation settles.
-    await expect(this.page.getByTestId("sidebar-close")).toBeInViewport({
+    await expect(this.page.getByTestId("sidebar-home")).toBeInViewport({
       ratio: 1,
       timeout: 15_000,
     });

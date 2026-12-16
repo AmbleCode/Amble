@@ -1,6 +1,8 @@
 import { subscribeAddDeviceRequest, useAddSheetClosed } from "./add-device-request";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { StyleSheet } from "react-native-unistyles";
 import * as Clipboard from "expo-clipboard";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
@@ -40,6 +42,7 @@ function listedEntries(
           kind: "owner" as const,
           self: item.self,
           toggles: item.toggles,
+          permissions: item.permissions,
           pairedBy: item.pairedBy,
           pairedAt: item.pairedAt,
           lastSeenAt: item.lastSeenAt,
@@ -59,22 +62,23 @@ function listedEntries(
   ];
 }
 
-function managementFailure(error: unknown, hostLabel: string): string {
+function managementFailure(error: unknown, host: string, t: TFunction): string {
   const failure = describeConnectionFailure(error instanceof Error ? error.message : error);
+  console.warn(`[pair-device] device management failed: ${failure?.code ?? "CONNECTION_FAILED"}`);
   switch (failure?.code) {
     case "OWNER_ACCOUNT_DENIED":
-      return `${hostLabel} requires a saved Full Access connection to manage devices. Check it before retrying. (OWNER_ACCOUNT_DENIED)`;
+      return t("deviceList.error.accountDenied", { host });
     case "OWNER_LOCAL_APPROVAL_REQUIRED":
-      return `Open ${hostLabel} from the trusted Amble desktop window to manage its devices. (OWNER_LOCAL_APPROVAL_REQUIRED)`;
+      return t("deviceList.error.localApproval", { host });
     case "OWNER_CONNECTION_UNAVAILABLE":
     case "OWNER_CONNECTION_CLOSED":
     case "PREVIEW_TRANSPORT_DISCONNECTED":
     case "PREVIEW_CONNECTION_TIMEOUT":
-      return `${hostLabel} did not answer device management. Check that it is online, then retry. (${failure.code})`;
+      return t("deviceList.error.noAnswer", { host });
     case "OWNER_ACCOUNT_TIMEOUT":
-      return `The account service did not answer while managing ${hostLabel}. Retry after checking your connection. (OWNER_ACCOUNT_TIMEOUT)`;
+      return t("deviceList.error.accountTimeout", { host });
     default:
-      return `${hostLabel} could not complete device management. Check its connection and Full Access before retrying. (CONNECTION_FAILED)`;
+      return t("deviceList.error.managementFailed", { host });
   }
 }
 
@@ -117,11 +121,13 @@ function RemotePairDeviceAccessForHost({
   openAddOnMount: boolean;
   onAddClosed?: () => void;
 }) {
+  const { t } = useTranslation();
   const manage = managePairedOwnerHost;
   const visible = usePanelVisible();
   const hosts = useHosts();
   const hostLabel =
-    hosts.find((host) => host.serverId === serverId)?.label?.trim() || "The selected computer";
+    hosts.find((host) => host.serverId === serverId)?.label?.trim() ||
+    t("deviceList.add.hostFallback");
   const generation = useRef(0);
   const refreshSequence = useRef(0);
   const inFlight = useRef(false);
@@ -136,6 +142,9 @@ function RemotePairDeviceAccessForHost({
   const togglesSupported = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.deviceToggles === true,
   );
+  const permissionsSupported = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.devicePermissions === true,
+  );
   const [message, setMessage] = useState("");
   const [messageIsError, setMessageIsError] = useState(false);
 
@@ -147,13 +156,21 @@ function RemotePairDeviceAccessForHost({
       action: "list",
       includePairingFacts: true,
       ...(togglesSupported ? { includeToggles: true as const } : {}),
+      ...(permissionsSupported ? { includePermissions: true as const } : {}),
     });
     if (generation.current !== current || refreshSequence.current !== sequence) return;
     if (result.action !== "list" || result.serverId !== serverId)
       throw new Error("CONNECTION_FAILED");
     setEntries(listedEntries(result).filter((entry) => includeUsers || entry.kind !== "user"));
     setLoadState("loaded");
-  }, [includeUsers, manage, serverId, togglesSupported]);
+  }, [includeUsers, manage, permissionsSupported, serverId, togglesSupported]);
+
+  const setDevicePermissions = useCallback(
+    async (principalId: string, permissions: string[]) => {
+      await manage({ serverId, action: "set-permissions", principalId, permissions });
+    },
+    [manage, serverId],
+  );
 
   const setDeviceToggles = useCallback(
     async (principalId: string, toggles: DeviceToggle[]) => {
@@ -178,12 +195,12 @@ function RemotePairDeviceAccessForHost({
       if (!active || generation.current !== current || refreshSequence.current !== sequence) return;
       setLoadState("failed");
       setMessageIsError(true);
-      setMessage(managementFailure(error, hostLabel));
+      setMessage(managementFailure(error, hostLabel, t));
     });
     return () => {
       active = false;
     };
-  }, [hostLabel, refresh, visible]);
+  }, [hostLabel, refresh, visible, t]);
 
   const run = useCallback<RunAccessAction>(
     async (action) => {
@@ -202,14 +219,14 @@ function RemotePairDeviceAccessForHost({
       } catch (error) {
         publish(() => {
           setMessageIsError(true);
-          setMessage(managementFailure(error, hostLabel));
+          setMessage(managementFailure(error, hostLabel, t));
         });
       } finally {
         inFlight.current = false;
         publish(() => setBusy(false));
       }
     },
-    [hostLabel],
+    [hostLabel, t],
   );
 
   const refreshPressed = useCallback(() => {
@@ -223,15 +240,15 @@ function RemotePairDeviceAccessForHost({
           setMessageIsError(!!warning);
           setMessage(
             warning
-              ? `Devices and apps refreshed. ${warning}`
-              : "Devices, apps and saved pairings refreshed.",
+              ? t("deviceList.add.refreshedWith", { warning })
+              : t("deviceList.add.refreshed"),
           );
         });
       } finally {
         publish(() => setRefreshing(false));
       }
     });
-  }, [refresh, run]);
+  }, [refresh, run, t]);
 
   const approveOwner = useCallback(() => {
     void run(async (publish) => {
@@ -240,10 +257,10 @@ function RemotePairDeviceAccessForHost({
         throw new Error("CONNECTION_FAILED");
       publish(() => {
         setInvitation(result.invitation);
-        setMessage("Pairing code ready. Use it once within five minutes.");
+        setMessage(t("deviceList.add.codeReady"));
       });
     });
-  }, [label, manage, run, serverId]);
+  }, [label, manage, run, serverId, t]);
 
   const revoke = useCallback(
     async (entry: PairedEntry) => {
@@ -268,16 +285,19 @@ function RemotePairDeviceAccessForHost({
     if (!busy) setAddOpen(false);
   }, [busy]);
   const sheetHeader = useMemo(
-    () => ({ title: "Add a device", subtitle: <Text style={styles.hint}>{hostLabel}</Text> }),
-    [hostLabel],
+    () => ({
+      title: t("deviceList.add.title"),
+      subtitle: <Text style={styles.hint}>{hostLabel}</Text>,
+    }),
+    [hostLabel, t],
   );
   const copyLink = useCallback(() => {
     if (!link) return;
     void run(async (publish) => {
       await Clipboard.setStringAsync(link);
-      publish(() => setMessage("Pairing link copied."));
+      publish(() => setMessage(t("deviceList.add.linkCopied")));
     });
-  }, [link, run]);
+  }, [link, run, t]);
   const status = message ? (
     <Text accessibilityRole="alert" style={messageIsError ? styles.error : styles.hint}>
       {message}
@@ -292,7 +312,7 @@ function RemotePairDeviceAccessForHost({
         testID="pair-device-add-sheet"
       >
         <View style={styles.container}>
-          <Text style={styles.heading}>1 · Owner — full access</Text>
+          <Text style={styles.heading}>{t("deviceList.add.stepOwner")}</Text>
           <OwnerDeviceInvitationForm
             label={label}
             onLabel={setLabel}
@@ -303,20 +323,20 @@ function RemotePairDeviceAccessForHost({
           {invitation && link ? (
             <View style={styles.container}>
               <OwnerInvitationQr invitation={JSON.stringify(invitation)} />
-              <Text style={styles.heading}>Pairing link</Text>
+              <Text style={styles.heading}>{t("deviceList.add.linkTitle")}</Text>
               <Text selectable style={styles.text}>
-                Pairing code: {invitation.code}
+                {t("deviceList.add.code", { code: invitation.code })}
               </Text>
-              <Text style={styles.hint}>Use this link once within five minutes.</Text>
+              <Text style={styles.hint}>{t("deviceList.add.linkOnce")}</Text>
               <EditingTextInput
-                accessibilityLabel="Pairing link"
+                accessibilityLabel={t("deviceList.add.linkTitle")}
                 initialValue={link}
                 editable={false}
                 selectTextOnFocus
                 style={styles.input}
               />
               <Button disabled={busy} onPress={copyLink}>
-                Copy pairing link
+                {t("deviceList.add.copyLink")}
               </Button>
             </View>
           ) : null}
@@ -332,6 +352,7 @@ function RemotePairDeviceAccessForHost({
         refresh={refresh}
         revoke={revoke}
         setToggles={togglesSupported ? setDeviceToggles : undefined}
+        setPermissions={permissionsSupported ? setDevicePermissions : undefined}
         loadState={loadState}
         refreshing={refreshing}
         onRefresh={refreshPressed}

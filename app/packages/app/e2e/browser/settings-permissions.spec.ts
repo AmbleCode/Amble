@@ -15,6 +15,8 @@ for (const width of [1280, 390]) {
   test(`computer Permissions and Paired Devices have separate destinations at ${width}px`, async ({
     page,
   }, testInfo) => {
+    // Eleven full navigations, each of which waits for the host socket to reconnect.
+    test.setTimeout(180_000);
     await page.setViewportSize({ width, height: 900 });
     await gotoAppShell(page);
     await page.evaluate(
@@ -119,7 +121,7 @@ for (const width of [1280, 390]) {
     ).toBeVisible();
 
     await page.goto(buildSettingsHostSectionRoute(serverId, "devices"));
-    await expect(page.getByTestId("pair-device-paired-list")).toBeVisible();
+    await expect(page.getByTestId("pair-device-paired-list")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("host-remote-access-enabled-models")).toHaveCount(0);
     if (width > 600) {
       await expectSettingsHeader(page, "Devices");
@@ -161,7 +163,11 @@ for (const width of [1280, 390]) {
     await expect(ownerName).toBeVisible();
     await ownerName.fill("Browser Owner invitation");
     await page.getByTestId("pair-device-owner-create").click();
-    await expect(page.getByRole("alert").filter({ hasText: "OWNER_ACCOUNT_DENIED" })).toBeVisible();
+    await expect(
+      page
+        .getByRole("alert")
+        .filter({ hasText: "This connection can't create Full Access invitations" }),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: "Copy pairing link" })).toHaveCount(0);
     await page.screenshot({
       path: testInfo.outputPath(`owner-sign-in-required-${width}.png`),

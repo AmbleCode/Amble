@@ -27,7 +27,9 @@ export function createCliParseArgv(input: {
   const nodeArgv = input.nodeArgv ?? [CLI_NAME, CLI_NAME];
   const isOnboardRootFlag = invocation.argv[0] === "--relay" || invocation.argv[0] === "--no-relay";
   let cliArgv = invocation.argv;
-  if (isOnboardRootFlag) {
+  if (invocation.argv.length === 0) {
+    cliArgv = ["onboard"];
+  } else if (isOnboardRootFlag) {
     cliArgv = ["onboard", ...invocation.argv];
   }
   return [...nodeArgv, ...cliArgv];

@@ -17,16 +17,21 @@ vi.mock("@/constants/platform", async (importOriginal) => {
 const planFixture = vi.hoisted(() => ({ reader: vi.fn(), textScale: 1, mode: "dark" }));
 const language = vi.hoisted(() => ({ locale: "en" as "en" | "fr" }));
 vi.mock("react-i18next", async () => {
-  const { phoneAuditResources } = await import("@/i18n/resources/phone-audit");
-  const t = (key: string) => {
-    const value = key
-      .split(".")
-      .reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], {
-        phoneAudit: phoneAuditResources[language.locale],
-      });
-    return typeof value === "string" ? value : key;
-  };
-  return { useTranslation: () => ({ t }), initReactI18next: { type: "3rdParty", init() {} } };
+  try {
+    const { phoneAuditResources } = await import("@/i18n/resources/phone-audit");
+    const t = (key: string) => {
+      const value = key
+        .split(".")
+        .reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], {
+          phoneAudit: phoneAuditResources[language.locale],
+        });
+      return typeof value === "string" ? value : key;
+    };
+    return { useTranslation: () => ({ t }), initReactI18next: { type: "3rdParty", init() {} } };
+  } catch (error) {
+    console.error("[mock-factory react-i18next]", (error as Error)?.stack ?? error);
+    throw error;
+  }
 });
 vi.mock("../account-usage/transport", () => ({ readAccountUsage: planFixture.reader }));
 vi.mock("@/features/account-billing/account-usage", async () => import("../account-usage/query"));
@@ -41,36 +46,44 @@ vi.mock("@/hooks/use-is-local-daemon", () => ({
   useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: null }),
 }));
 vi.mock("react-native-unistyles", async (importOriginal) => {
-  const original = await importOriginal<typeof import("react-native-unistyles")>();
-  const { darkTheme, lightTheme } = await import("@/styles/theme");
-  const currentTheme = () => {
-    const theme = planFixture.mode === "light" ? lightTheme : darkTheme;
-    return {
-      ...theme,
-      fontSize: Object.fromEntries(
-        Object.entries(theme.fontSize).map(([key, value]) => [key, value * planFixture.textScale]),
-      ) as typeof theme.fontSize,
+  try {
+    const original = await importOriginal<typeof import("react-native-unistyles")>();
+    const { darkTheme, lightTheme } = await import("@/styles/theme");
+    const currentTheme = () => {
+      const theme = planFixture.mode === "light" ? lightTheme : darkTheme;
+      return {
+        ...theme,
+        fontSize: Object.fromEntries(
+          Object.entries(theme.fontSize).map(([key, value]) => [
+            key,
+            value * planFixture.textScale,
+          ]),
+        ) as typeof theme.fontSize,
+      };
     };
-  };
-  return {
-    ...original,
-    withUnistyles: (Component: React.ComponentType<Record<string, unknown>>) =>
-      function ThemedComponent({
-        uniProps,
-        ...props
-      }: {
-        uniProps?: (theme: Theme) => Record<string, unknown>;
-      }) {
-        return <Component {...props} {...uniProps?.(currentTheme())} />;
+    return {
+      ...original,
+      withUnistyles: (Component: React.ComponentType<Record<string, unknown>>) =>
+        function ThemedComponent({
+          uniProps,
+          ...props
+        }: {
+          uniProps?: (theme: Theme) => Record<string, unknown>;
+        }) {
+          return <Component {...props} {...uniProps?.(currentTheme())} />;
+        },
+      StyleSheet: {
+        ...original.StyleSheet,
+        create: (styles: unknown) =>
+          typeof styles === "function"
+            ? new Proxy({}, { get: (_target, key) => styles(currentTheme())[key] })
+            : styles,
       },
-    StyleSheet: {
-      ...original.StyleSheet,
-      create: (styles: unknown) =>
-        typeof styles === "function"
-          ? new Proxy({}, { get: (_target, key) => styles(currentTheme())[key] })
-          : styles,
-    },
-  };
+    };
+  } catch (error) {
+    console.error("[mock-factory react-native-unistyles]", (error as Error)?.stack ?? error);
+    throw error;
+  }
 });
 vi.mock("react-native-svg", () => ({
   default: ({

@@ -470,6 +470,8 @@ function MobileSidebar({
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const blurTarget = useRef<View>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const openMore = useCallback(() => setMoreOpen(true), []);
   const gutter = width <= 360 ? 16 : 20;
   const hasActiveHostFilter = useSidebarViewStore((state) => state.hostFilters.length > 0);
   const { gesture: closeGesture, gestureRef: closeGestureRef } = useCloseAgentListGesture();
@@ -504,13 +506,14 @@ function MobileSidebar({
         <MobileSidebarNavigation
           theme={theme}
           closeSidebar={closeSidebar}
-          closeLabel={labels.closeSidebar}
           target={blurTarget}
           handleOpenProject={handleOpenProject}
           handleImportSession={handleImportSession}
           handleAddHost={handleAddHost}
           handleOpenHostSettings={handleOpenHostSettings}
           hostsLabel={labels.hosts}
+          moreOpen={moreOpen}
+          onMoreOpenChange={setMoreOpen}
         />
         <BlurTargetView ref={blurTarget} style={styles.sidebarContent}>
           <SidebarViewSlot dismiss={handleWorkspacePress}>
@@ -551,6 +554,7 @@ function MobileSidebar({
           handleSettings={handleSettings}
           settingsLabel={labels.settings}
           target={blurTarget}
+          onOpenMore={openMore}
         />
       </View>
     </MobilePanelOverlay>
@@ -845,9 +849,8 @@ function WorkspacesSectionHeader({ mobile = false }: { mobile?: boolean }) {
   const view = useLibraryView((state) => state.view);
   const setView = useLibraryView((state) => state.setView);
   const openLibrary = useCallback(() => setView("library"), [setView]);
-  const workingLabel = mobile
-    ? t("sidebar.mobile.workspaces", { defaultValue: "Workspaces" })
-    : t("sidebar.sections.backToProjects");
+  // The phone lists the projects under one plain Projects label.
+  const workingLabel = mobile ? t("library.projectsHeading") : t("sidebar.sections.backToProjects");
   const accessibilityState = useMemo(() => ({ selected: view === "library" }), [view]);
   return (
     <View style={styles.workspacesSectionHeader}>
@@ -860,12 +863,12 @@ function WorkspacesSectionHeader({ mobile = false }: { mobile?: boolean }) {
           onPress={openLibrary}
           style={styles.libraryView}
         >
-          <Text style={styles.libraryViewText}>
+          <Text style={mobile ? styles.libraryViewTextMobile : styles.libraryViewText}>
             {view === "working" ? workingLabel : t("library.projectsHeading")}
           </Text>
         </Pressable>
       </View>
-      <SectionHeaderActions />
+      {mobile ? null : <SectionHeaderActions />}
     </View>
   );
 }
@@ -991,6 +994,12 @@ const styles = StyleSheet.create((theme) => ({
   libraryViewText: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+  },
+  // The phone's section label shares the row type size.
+  libraryViewTextMobile: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.base,
     fontWeight: theme.fontWeight.medium,
   },
   // The Archived button closes the footer, at the end of its line.

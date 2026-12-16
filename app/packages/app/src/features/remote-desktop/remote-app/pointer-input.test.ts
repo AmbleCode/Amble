@@ -836,3 +836,228 @@ describe("wheel accumulation", () => {
     vi.useRealTimers();
   });
 });
+
+describe("mouse buttons, touch long-press, double-tap, and fullscreen click capture", () => {
+  const createEvent = (type: string, fields: Record<string, unknown> = {}) => {
+    const { timeStamp, ...rest } = fields;
+    const event = Object.assign(new Event(type, { cancelable: true }), rest);
+    if (typeof timeStamp === "number")
+      Object.defineProperty(event, "timeStamp", { value: timeStamp, configurable: true });
+    return event;
+  };
+
+  test.each([
+    [0, "left"],
+    [1, "middle"],
+    [2, "right"],
+  ] as const)("mouse button %s is pressed and released as %s", (button, name) => {
+    const send = vi.fn();
+    const element = Object.assign(new EventTarget(), {
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
+    });
+    const detach = attachPointerInput(element, send);
+    element.dispatchEvent(
+      createEvent("pointerdown", {
+        pointerId: 1,
+        pointerType: "mouse",
+        isPrimary: true,
+        clientX: 50,
+        clientY: 50,
+        button,
+      }),
+    );
+    element.dispatchEvent(
+      createEvent("pointerup", {
+        pointerId: 1,
+        pointerType: "mouse",
+        isPrimary: true,
+        clientX: 50,
+        clientY: 50,
+        button,
+      }),
+    );
+    expect(send.mock.calls.map(([event]) => [event.button, event.down])).toEqual([
+      [name, true],
+      [name, false],
+    ]);
+    detach();
+  });
+
+  test("stationary touch long-press sends right-click on release without firing during pinch", () => {
+    const send = vi.fn();
+    const element = Object.assign(new EventTarget(), {
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
+    });
+    const emit = (type: string, fields: Record<string, unknown> = {}) =>
+      element.dispatchEvent(
+        createEvent(type, {
+          pointerId: 1,
+          pointerType: "touch",
+          isPrimary: true,
+          clientX: 50,
+          clientY: 50,
+          button: 0,
+          ...fields,
+        }),
+      );
+    const detach = attachPointerInput(element, send);
+    emit("pointerdown", { timeStamp: 1000 });
+    // Nothing is sent while still pressed, so a slow second finger cannot be clicked.
+    expect(send).not.toHaveBeenCalled();
+    emit("pointerup", { timeStamp: 1650 });
+    expect(send.mock.calls.map(([event]) => [event.button, event.down])).toEqual([
+      ["right", true],
+      ["right", false],
+    ]);
+    detach();
+  });
+
+  test("fullscreen click capture prevents browser contextmenu, autoscroll, auxclick, and wheel only when active", () => {
+    let capture = false;
+    let allowed = true;
+    const send = vi.fn();
+    const element = Object.assign(new EventTarget(), {
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
+    });
+    const dispatch = (type: string, fields: Record<string, unknown> = {}) => {
+      const event = createEvent(type, fields);
+      element.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const detach = attachDesktopPointerInput(
+      element,
+      send,
+      () => "contain",
+      () => allowed,
+      {
+        captureClicks: () => capture,
+      },
+    );
+    expect(dispatch("contextmenu")).toBe(false);
+    expect(dispatch("mousedown", { button: 1 })).toBe(false);
+    expect(dispatch("auxclick", { button: 2 })).toBe(false);
+    expect(dispatch("wheel", { deltaY: 120 })).toBe(false);
+
+    capture = true;
+    expect(dispatch("contextmenu")).toBe(true);
+    expect(dispatch("mousedown", { button: 1 })).toBe(true);
+    expect(dispatch("mousedown", { button: 3 })).toBe(true);
+    expect(dispatch("mousedown", { button: 0 })).toBe(false);
+    expect(dispatch("auxclick", { button: 2 })).toBe(true);
+    expect(dispatch("wheel", { deltaY: 120 })).toBe(true);
+    expect(
+      dispatch("pointerdown", {
+        pointerId: 1,
+        pointerType: "mouse",
+        isPrimary: true,
+        clientX: 50,
+        clientY: 50,
+        button: 2,
+      }),
+    ).toBe(true);
+    expect(send.mock.calls.at(-1)?.[0]).toMatchObject({
+      kind: "pointer",
+      button: "right",
+      down: true,
+    });
+    expect(
+      dispatch("pointerup", {
+        pointerId: 1,
+        pointerType: "mouse",
+        isPrimary: true,
+        clientX: 50,
+        clientY: 50,
+        button: 2,
+      }),
+    ).toBe(false);
+
+    // When input is disallowed (e.g. view-only or inactive), nothing is captured or sent.
+    allowed = false;
+    const before = send.mock.calls.length;
+    expect(dispatch("contextmenu")).toBe(false);
+    expect(dispatch("mousedown", { button: 1 })).toBe(false);
+    expect(send).toHaveBeenCalledTimes(before);
+    detach();
+  });
+
+  test.each([3, 4])(
+    "side button %s sends nothing and leaves a held left button alone",
+    (button) => {
+      const send = vi.fn();
+      const element = Object.assign(new EventTarget(), {
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
+      });
+      const emit = (type: string, fields: Record<string, unknown> = {}) =>
+        element.dispatchEvent(
+          createEvent(type, {
+            pointerId: 1,
+            pointerType: "mouse",
+            isPrimary: true,
+            clientX: 50,
+            clientY: 50,
+            button: 0,
+            ...fields,
+          }),
+        );
+      const detach = attachPointerInput(element, send);
+      emit("pointerdown", { button });
+      emit("pointerup", { button });
+      expect(send).not.toHaveBeenCalled();
+      emit("pointerdown", { button: 0 });
+      emit("pointerup", { button });
+      expect(send.mock.calls.map(([event]) => [event.button, event.down])).toEqual([
+        ["left", true],
+      ]);
+      detach();
+    },
+  );
+
+  test("a quick second touch tap nearby repeats the first tap's point", () => {
+    const send = vi.fn();
+    const element = Object.assign(new EventTarget(), {
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
+    });
+    const tap = (clientX: number, clientY: number, at: number) => {
+      element.dispatchEvent(
+        createEvent("pointerdown", {
+          pointerId: 1,
+          pointerType: "touch",
+          isPrimary: true,
+          clientX,
+          clientY,
+          button: 0,
+          timeStamp: at,
+        }),
+      );
+      element.dispatchEvent(
+        createEvent("pointerup", {
+          pointerId: 1,
+          pointerType: "touch",
+          isPrimary: true,
+          clientX,
+          clientY,
+          button: 0,
+          timeStamp: at + 60,
+        }),
+      );
+    };
+    const detach = attachPointerInput(element, send);
+    tap(50, 50, 1000);
+    tap(60, 58, 1250);
+    expect(send.mock.calls.map(([event]) => event)).toEqual([
+      { kind: "pointer", x: 8192, y: 8192, down: true, button: "left", space: "normalized" },
+      { kind: "pointer", x: 8192, y: 8192, down: false, button: "left", space: "normalized" },
+      { kind: "pointer", x: 8192, y: 8192, down: true, button: "left", space: "normalized" },
+      { kind: "pointer", x: 8192, y: 8192, down: false, button: "left", space: "normalized" },
+    ]);
+    // Distant second tap keeps its own point.
+    tap(50, 50, 3000);
+    tap(90, 90, 3250);
+    const own = normalizePointerPosition({ left: 0, top: 0, width: 100, height: 100 }, 90, 90)!;
+    expect(send.mock.calls.slice(6).map(([event]) => event)).toEqual([
+      { kind: "pointer", ...own, down: true, button: "left", space: "normalized" },
+      { kind: "pointer", ...own, down: false, button: "left", space: "normalized" },
+    ]);
+    detach();
+  });
+});

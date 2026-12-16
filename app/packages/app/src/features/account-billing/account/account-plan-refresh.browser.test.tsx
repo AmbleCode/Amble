@@ -29,36 +29,44 @@ vi.mock("@/hooks/use-is-local-daemon", () => ({
   useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: null }),
 }));
 vi.mock("react-native-unistyles", async (importOriginal) => {
-  const original = await importOriginal<typeof import("react-native-unistyles")>();
-  const { darkTheme, lightTheme } = await import("@/styles/theme");
-  const currentTheme = () => {
-    const theme = planFixture.mode === "light" ? lightTheme : darkTheme;
-    return {
-      ...theme,
-      fontSize: Object.fromEntries(
-        Object.entries(theme.fontSize).map(([key, value]) => [key, value * planFixture.textScale]),
-      ) as typeof theme.fontSize,
+  try {
+    const original = await importOriginal<typeof import("react-native-unistyles")>();
+    const { darkTheme, lightTheme } = await import("@/styles/theme");
+    const currentTheme = () => {
+      const theme = planFixture.mode === "light" ? lightTheme : darkTheme;
+      return {
+        ...theme,
+        fontSize: Object.fromEntries(
+          Object.entries(theme.fontSize).map(([key, value]) => [
+            key,
+            value * planFixture.textScale,
+          ]),
+        ) as typeof theme.fontSize,
+      };
     };
-  };
-  return {
-    ...original,
-    withUnistyles: (Component: React.ComponentType<Record<string, unknown>>) =>
-      function ThemedComponent({
-        uniProps,
-        ...props
-      }: {
-        uniProps?: (theme: Theme) => Record<string, unknown>;
-      }) {
-        return <Component {...props} {...uniProps?.(currentTheme())} />;
+    return {
+      ...original,
+      withUnistyles: (Component: React.ComponentType<Record<string, unknown>>) =>
+        function ThemedComponent({
+          uniProps,
+          ...props
+        }: {
+          uniProps?: (theme: Theme) => Record<string, unknown>;
+        }) {
+          return <Component {...props} {...uniProps?.(currentTheme())} />;
+        },
+      StyleSheet: {
+        ...original.StyleSheet,
+        create: (styles: unknown) =>
+          typeof styles === "function"
+            ? new Proxy({}, { get: (_target, key) => styles(currentTheme())[key] })
+            : styles,
       },
-    StyleSheet: {
-      ...original.StyleSheet,
-      create: (styles: unknown) =>
-        typeof styles === "function"
-          ? new Proxy({}, { get: (_target, key) => styles(currentTheme())[key] })
-          : styles,
-    },
-  };
+    };
+  } catch (error) {
+    console.error("[mock-factory react-native-unistyles]", (error as Error)?.stack ?? error);
+    throw error;
+  }
 });
 vi.mock("react-native-svg", () => ({
   default: ({

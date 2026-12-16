@@ -90,7 +90,8 @@ vi.mock("expo-router", () => ({
   useFocusEffect: (effect: () => () => void) => React.useEffect(effect, [effect]),
 }));
 vi.mock("@/desktop/browser/pane", () => ({ BrowserPane: () => null }));
-vi.mock("@/desktop/browser/store", () => ({
+vi.mock("@/desktop/browser/store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   resolveBrowserRoutingMode: () => "host",
   useBrowserStore: {
     getState: () => ({

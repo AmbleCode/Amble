@@ -33,10 +33,16 @@ export interface AgentMemoryClient {
 type Apply = (change: AgentMemoryChange) => Promise<boolean>;
 
 /**
- * Settings > this computer > Memory. Owner only and gated once on
- * `server_info.features.agentMemory`; an older host shows nothing.
+ * The memory switches and each Bot's own host memory, shown in the Bots memories page. Owner only
+ * and gated once on `server_info.features.agentMemory`; an older host shows nothing.
  */
-export function AgentMemorySettingsSection({ serverId }: { serverId: string }) {
+export function AgentMemoryControls({
+  serverId,
+  computerName = null,
+}: {
+  serverId: string;
+  computerName?: string | null;
+}) {
   const supported = useHostFeature(serverId, "agentMemory");
   const isOwner = useSessionStore(
     (state) =>
@@ -44,10 +50,16 @@ export function AgentMemorySettingsSection({ serverId }: { serverId: string }) {
   );
   const client = useHostRuntimeClient(serverId) as AgentMemoryClient | null;
   if (!supported || !isOwner || !client) return null;
-  return <Connected key={serverId} client={client} />;
+  return <Connected key={serverId} client={client} computerName={computerName} />;
 }
 
-function Connected({ client }: { client: AgentMemoryClient }) {
+function Connected({
+  client,
+  computerName,
+}: {
+  client: AgentMemoryClient;
+  computerName: string | null;
+}) {
   const { t } = useTranslation();
   const [memory, setMemory] = useState<AgentMemoryState | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -107,9 +119,16 @@ function Connected({ client }: { client: AgentMemoryClient }) {
     [apply],
   );
 
+  const sectionTitle = computerName
+    ? `${t("agentMemory.title")} · ${t("botsPersonMemory.computer", {
+        defaultValue: "On {{name}}",
+        name: computerName,
+      })}`
+    : t("agentMemory.title");
+
   return (
-    <View testID="agent-memory-settings">
-      <SettingsSection title={t("agentMemory.title")} info={t("agentMemory.info")}>
+    <View testID="agent-memory-controls">
+      <SettingsSection title={sectionTitle}>
         <View style={settingsStyles.card}>
           <SwitchRow
             title={t("agentMemory.enabled")}
@@ -162,9 +181,6 @@ function Connected({ client }: { client: AgentMemoryClient }) {
           ) : null}
         </View>
       </SettingsSection>
-      {memory ? (
-        <MemoryOwner stores={memory.stores} pending={memory.pending} busy={busy} apply={apply} />
-      ) : null}
       {memory?.bots.map((bot) => (
         <MemoryOwner
           key={bot.id}

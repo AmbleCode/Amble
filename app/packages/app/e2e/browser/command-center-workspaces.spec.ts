@@ -14,6 +14,7 @@ import {
 import { addOfflineHostAndReload } from "../support/helpers/hosts";
 import { expectAppRoute } from "../support/helpers/route-assertions";
 import { seedWorkspace } from "../support/helpers/seed-client";
+import { expectMobileAgentSidebarVisible } from "../support/helpers/sidebar";
 import { getServerId } from "../support/helpers/server-id";
 import { seedRunningMockAgentWorkspace, openAgentRoute } from "../support/helpers/mock-agent";
 import { buildHostWorkspaceRoute } from "@/utils/host-routes";
@@ -290,10 +291,7 @@ test.describe("Compact sidebar inspection", () => {
   }
 
   async function expectSidebarPreserved(page: import("@playwright/test").Page) {
-    await expect(page.getByRole("button", { name: "Close menu", exact: true })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
+    await expectMobileAgentSidebarVisible(page);
     await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible();
   }
 

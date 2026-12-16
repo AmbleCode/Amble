@@ -19,9 +19,14 @@ import {
 import { daemonLaunchEnvironment } from "./config-environment.js";
 import { readPersistedConfig } from "./persisted-config.js";
 import { reapTerminalWorkers } from "../terminal/terminal-worker-reaper.js";
+import { killWindowsProcessTree } from "../utils/windows-tree-kill.js";
 import treeKill from "tree-kill";
-const killTree = (pid: number, signal: string): Promise<void> =>
-  new Promise((resolve, reject) =>
+const killTree = (pid: number, signal: string): Promise<void> => {
+  // Amble: on Windows, use hidden taskkill.exe instead of tree-kill's un-hidden cmd.exe.
+  if (process.platform === "win32") {
+    return killWindowsProcessTree(pid);
+  }
+  return new Promise((resolve, reject) =>
     treeKill(pid, signal, (error) => {
       if (error) {
         reject(error);
@@ -30,6 +35,7 @@ const killTree = (pid: number, signal: string): Promise<void> =>
       resolve();
     }),
   );
+};
 
 // Process ownership only: desktop and CLI load this entry in their own processes.
 // Keep daemon bootstrap and WebSocket schemas out of its dependency tree.
@@ -290,7 +296,11 @@ export async function startDaemonInstance(input: {
   const cancel = () => {
     if (child.pid && !exit) {
       child.ref();
-      child.kill("SIGTERM");
+      if (process.platform === "win32") {
+        void killWindowsProcessTree(child.pid).catch(() => child.kill("SIGTERM"));
+      } else {
+        child.kill("SIGTERM");
+      }
     }
   };
   signal?.addEventListener("abort", cancel, { once: true });

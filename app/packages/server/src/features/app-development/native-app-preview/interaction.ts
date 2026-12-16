@@ -54,6 +54,13 @@ export class NativeInteractionDenied extends Error {
     this.name = "NativeInteractionDenied";
   }
 }
+/** The device would not take this input. Nothing was sent and the session stays open. */
+export class NativeInputRefused extends Error {
+  constructor(readonly reason: "text-unsupported" | "text-too-long" | "text-no-field") {
+    super(`NATIVE_INPUT_REFUSED:${reason}`);
+    this.name = "NativeInputRefused";
+  }
+}
 export interface NativeInteractionSession {
   readonly binding: NativeInteractionBinding;
   readonly signal: AbortSignal;

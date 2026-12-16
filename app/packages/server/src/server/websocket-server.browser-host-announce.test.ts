@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
+import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { createServerInfoSessionStub } from "./test-utils/server-info-session.js";
 
 interface Published {
@@ -25,6 +26,7 @@ function server(entries: { session: unknown; sockets: Set<unknown> }[]) {
   host.serverId = "server-test";
   host.daemonVersion = "0.0.0-test";
   host.daemonConfigStore = { get: () => ({}) };
+  host.passwordStore = new DaemonPasswordStore();
   host.serverCapabilities = {};
   host.sharedQueueStaging = { available: false, imagesAvailable: false };
   host.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };

@@ -2,7 +2,7 @@ import React, { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import type { AgentMemoryChange, AgentMemoryState } from "@getpaseo/protocol/agent-memory";
-import { AgentMemorySettingsSection } from "./settings-section";
+import { AgentMemoryControls } from "./memory-controls";
 
 const fixture = vi.hoisted(() => ({
   changes: [] as unknown[],
@@ -30,14 +30,22 @@ vi.mock("react-native-unistyles", async () => {
 });
 vi.mock("react-i18next", async () => {
   const { agentMemoryResources } = await import("@/i18n/resources/agent-memory");
-  const t = (key: string) =>
-    key
-      .split(".")
-      .slice(1)
-      .reduce<unknown>(
-        (value, part) => (value as Record<string, unknown>)[part],
-        agentMemoryResources.en,
-      );
+  const t = (key: string, values?: Record<string, unknown>) => {
+    const template = key.startsWith("agentMemory.")
+      ? (key
+          .split(".")
+          .slice(1)
+          .reduce<unknown>(
+            (value, part) => (value as Record<string, unknown>)[part],
+            agentMemoryResources.en,
+          ) as string)
+      : typeof values?.defaultValue === "string"
+        ? values.defaultValue
+        : key;
+    return template.replace(/\{\{(\w+)\}\}/g, (_match, name: string) =>
+      String(values?.[name] ?? name),
+    );
+  };
   return { useTranslation: () => ({ t }), initReactI18next: { type: "3rdParty", init() {} } };
 });
 vi.mock("@/runtime/host-runtime", async () => ({
@@ -84,7 +92,7 @@ const state: AgentMemoryState = {
 let root: Root | undefined;
 let container: HTMLDivElement;
 
-async function show() {
+async function show(computerName: string | null = null) {
   fixture.client.getAgentMemory.mockResolvedValue({ state, error: null });
   fixture.client.applyAgentMemoryChange.mockImplementation(async (change: AgentMemoryChange) => {
     fixture.changes.push(change);
@@ -93,7 +101,9 @@ async function show() {
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
-  await act(async () => root!.render(<AgentMemorySettingsSection serverId="host" />));
+  await act(async () =>
+    root!.render(<AgentMemoryControls serverId="host" computerName={computerName} />),
+  );
 }
 
 afterEach(async () => {
@@ -103,29 +113,76 @@ afterEach(async () => {
   fixture.permissions = ["daemon.manage"];
 });
 
-test("shows the owner what is stored, their own and each Bot's", async () => {
+test("shows each Bot's memory and the switches, not the agents' own entries", async () => {
   await show();
   for (const text of [
-    "Node 24 is installed.",
-    "Prefers short answers.",
     "Scout · Agent notes",
     "Scout watches releases.",
+    "About you",
+    "Ask before saving",
     "Review chats",
     "Search past chats",
   ])
     expect(container.textContent).toContain(text);
+  expect(container.textContent).not.toContain("Node 24 is installed.");
+  expect(container.textContent).not.toContain("Prefers short answers.");
 });
 
-test("turns the review and past-chat search off", async () => {
+test("turns memory, profile, approval, review and search on or off", async () => {
   await show();
-  for (const label of ["Review chats", "Search past chats"]) {
+  const toggles: [string, unknown][] = [
+    ["Agent notes", { memoryEnabled: false }],
+    ["About you", { userProfileEnabled: false }],
+    ["Ask before saving", { writeApproval: true }],
+    ["Review chats", { reviewEnabled: false }],
+    ["Search past chats", { sessionSearchEnabled: false }],
+  ];
+  for (const [label] of toggles) {
     const control = container.querySelector<HTMLElement>(`[aria-label="${label}"]`)!;
     await act(async () => control.click());
   }
+  expect(fixture.changes).toEqual(toggles.map(([, settings]) => ({ kind: "settings", settings })));
+});
+
+test("approves a Bot's waiting memory change", async () => {
+  fixture.client.getAgentMemory.mockResolvedValue({
+    state: {
+      ...state,
+      bots: [
+        {
+          ...state.bots[0]!,
+          pending: [
+            {
+              id: "p1",
+              target: "memory",
+              operations: [{ action: "add", content: "Scout checks weekly." }],
+            } as never,
+          ],
+        },
+      ],
+    },
+    error: null,
+  });
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  fixture.client.applyAgentMemoryChange.mockImplementation(async (change: AgentMemoryChange) => {
+    fixture.changes.push(change);
+    return { state, error: null };
+  });
+  await act(async () => root!.render(<AgentMemoryControls serverId="host" />));
+  const approve = [...container.querySelectorAll<HTMLElement>("button,[role=button]")].find(
+    (node) => node.textContent === "Approve",
+  )!;
+  await act(async () => approve.click());
   expect(fixture.changes).toEqual([
-    { kind: "settings", settings: { reviewEnabled: false } },
-    { kind: "settings", settings: { sessionSearchEnabled: false } },
+    { kind: "decide", botId: "scout", pendingId: "p1", approve: true },
   ]);
+});
+
+test("shows the computer name above the switches when multiple computers are present", async () => {
+  await show("Studio Mac");
+  expect(container.textContent).toContain("Memory · On Studio Mac");
 });
 
 test("shows nothing to someone who is not the owner", async () => {

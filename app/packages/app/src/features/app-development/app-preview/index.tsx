@@ -97,7 +97,6 @@ export type { RemoteStudioBridge } from "./remote-studio";
 export { MobileDevelopmentIndicator } from "./mobile-development";
 export {
   WorkspacePreviewPicker,
-  WorkspacePreviewPickerTrigger,
   isWorkspacePreviewPickerVisible,
   PreviewTargetsPanel,
   usePreviewTargetName,

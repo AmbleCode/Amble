@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { type ChildProcess, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { query, type Options, type Query, type SpawnOptions } from "@anthropic-ai/claude-agent-sdk";
 
@@ -7,6 +8,10 @@ import {
 } from "../../provider-launch-config.js";
 import { buildSelfNodeCommand, createExternalProcessEnv } from "../../../paseo-env.js";
 import { execCommand, spawnProcess } from "../../../../utils/spawn.js";
+import {
+  recordChildExitTimestamp,
+  recordChildSpawnTimestamp,
+} from "../../../../utils/windows-tree-kill.js";
 import type { AgentLaunchContext } from "../../agent-sdk-types.js";
 
 // Keep the raw SDK query import in this module only. Claude process launch behavior
@@ -130,6 +135,9 @@ function applyRuntimeSettingsToClaudeOptions(
         // The command is always a resolved binary path, so shell routing is unnecessary.
         shell: false,
       });
+      // Amble: track child lifespan so Windows tree-kill can reap descendants even if claude exits first.
+      recordChildSpawnTimestamp(child);
+      child.once("exit", () => recordChildExitTimestamp(child));
       onChildProcess?.(child);
       if (typeof options.stderr === "function") {
         child.stderr?.on("data", (chunk: Buffer | string) => {

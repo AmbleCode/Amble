@@ -1,5 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { HostMemory, HostMemoryReview } from "../features/agent-tools/host-memory/index.js";
+import {
+  HostMemory,
+  HostMemoryReview,
+  hideDisabledMemoryTools,
+} from "../features/agent-tools/host-memory/index.js";
+import { AgentTerminalTracker } from "../features/agent-tools/agent-terminal-cleanup.js";
+import { startWindowsConsoleHostSweep } from "./managed-processes/windows-console-host-sweep.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
 import { FinishedSubagentCleanup } from "../features/agent-session/subagent-cleanup/index.js";
@@ -575,6 +581,8 @@ import { terminateWithTreeKill } from "../utils/tree-kill.js";
 import { withTimeout } from "../utils/promise-timeout.js";
 import { isHostnameAllowed, type HostnamesConfig } from "./hostnames.js";
 import { createRequireBearerMiddleware, type DaemonAuthConfig } from "./auth.js";
+import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
+import { requirePasswordForNetworkHttp } from "../features/password-connections/index.js";
 import { deleteLocalCredential, writeLocalCredential } from "./local-credential.js";
 import { createWebUiMiddleware } from "./web-ui.js";
 import { WorkspaceAutoName } from "./workspace-auto-name.js";
@@ -789,7 +797,6 @@ export interface PaseoDaemonConfig {
   relayPublicEndpoint?: string;
   relayUseTls?: boolean;
   relayPublicUseTls?: boolean;
-  deprecatedConfigWarnings?: string[];
   serviceProxy?: {
     publicBaseUrl: string | null;
     standaloneListen: string | null;
@@ -887,8 +894,6 @@ export interface PaseoDaemonDependencies {
   lazyTerminalWorker?: boolean;
   speechService?: SpeechService;
   getTailscaleNetwork?: () => TailscaleNetwork;
-  /** Test hosts may exercise the shared extra-listener mechanics; production stays main-only. */
-  allowExtraListeners?: boolean;
   hubRelationshipRemote?: HubRelationshipRemote;
   hubRelationshipClock?: HubRelationshipClock;
   hubRelationshipRetryPolicy?: HubRelationshipRetryPolicy;
@@ -1054,9 +1059,6 @@ export async function createPaseoDaemon(
   const hostMachineKindReady = primeHostMachineKind();
   configureGitProcessPolicy(config.git ?? resolveGitProcessPolicy({ env: process.env }));
   const logger = rootLogger.child({ module: "bootstrap" });
-  for (const warning of config.deprecatedConfigWarnings ?? []) {
-    logger.warn(warning);
-  }
   const obsoleteTimelineDirectory = path.join(config.paseoHome, "agent-timelines");
   await rm(obsoleteTimelineDirectory, { recursive: true, force: true }).catch((error) => {
     logger.warn(
@@ -1301,6 +1303,7 @@ async function assemblePaseoDaemon({
   void reconcileManagedProcessLedger(managedProcesses, logger).catch((error) => {
     logger.warn({ err: error }, "Failed to reconcile managed helper process ledger");
   });
+  const windowsConsoleHostSweep = startWindowsConsoleHostSweep({ logger });
   let relayRuntime: RelayRuntime | null = null;
   let stopLanDiscovery: () => void = () => {};
   // Host-owned locked-host remote-session opt-in. Observation is reported by the
@@ -1377,6 +1380,7 @@ async function assemblePaseoDaemon({
     }),
     pluginRuntime,
   );
+  const agentTerminals = new AgentTerminalTracker();
   applyTerminalAgentHookSetting({ store: daemonConfigStore, logger });
 
   const serviceProxyPublicBaseUrl = config.serviceProxy?.publicBaseUrl
@@ -1636,6 +1640,15 @@ async function assemblePaseoDaemon({
     undefined,
     buildInvitationOffer,
   );
+  remoteOwner.access.onPermissionsChanged((principalId, permissions, removed) => {
+    if (removed) {
+      // Whatever was opened under the wider set ends, as it does when a device is revoked.
+      downloadTokenStore.revokeForPrincipal(principalId);
+      streamRelayHost?.revokeDevice(principalId);
+      directPreviewHost?.revokeDirectOwnerSessions(principalId);
+    }
+    wsServer?.updatePrincipalPermissions(principalId, permissions);
+  });
   if (pairings.pendingAccountSweep())
     logger.warn({ code: "ACCOUNT_DEVICE_REMOVAL_INCOMPLETE" }, "Account devices remain refused");
   // Switching the bound owner account revokes owners enrolled under the previous account.
@@ -1744,7 +1757,22 @@ async function assemblePaseoDaemon({
   // Holds the owner account's bearer for the Cloud entitlement gate (Cloud is a Pro feature). It
   // used to double as the removed Amble AI lease holder; only the Cloud gate reads it now.
   const hostAccountAuthorization = createHostAccountAuthorization();
-  const daemonAuth = { ...config.auth, localCredential: () => localCredential };
+  const passwordStore =
+    config.auth?.passwordStore ??
+    new DaemonPasswordStore({
+      initialHash: config.auth?.password,
+      managedByEnv: config.auth?.managedByEnv === true,
+      persistHash: (hash) => daemonConfigStore.persistAuthPasswordHash(hash),
+    });
+  daemonConfigStore.attachPasswordOwner(passwordStore);
+  const daemonAuth: DaemonAuthConfig = {
+    getPasswordHash: () => passwordStore.getPasswordHash(),
+    verifyPassword: (token) => passwordStore.verify(token),
+    localCredential: () => localCredential,
+    managedByEnv: passwordStore.getStatus().managedByEnv,
+    passwordStore,
+  };
+  app.use(requirePasswordForNetworkHttp(() => passwordStore.getPasswordHash()));
   app.use(
     createRequireBearerMiddleware(daemonAuth, (context) => {
       logger.warn(context, "Rejected HTTP request with invalid daemon password");
@@ -1796,7 +1824,8 @@ async function assemblePaseoDaemon({
         isLoopbackRemoteAddress(req.socket.remoteAddress),
       );
     },
-    password: config.auth?.password,
+    getPasswordHash: () => passwordStore.getPasswordHash(),
+    verifyPassword: (token) => passwordStore.verify(token),
     capabilityRoot: agentMcpAuthToken,
     localCredential: () => localCredential,
     agentExists: (agentId) =>
@@ -1912,6 +1941,7 @@ async function assemblePaseoDaemon({
 
   app.get("/api/status", (_req, res) => {
     const machineKind = getCachedHostMachineKind();
+    const passwordStatus = passwordStore.getStatus();
     res.json({
       status: "server_info",
       serverId,
@@ -1919,6 +1949,8 @@ async function assemblePaseoDaemon({
       version: daemonVersion,
       ...(machineKind ? { machineKind } : {}),
       listen: formatListenTarget(boundListenTarget ?? listenTarget),
+      passwordConfigured: passwordStatus.configured,
+      passwordManagedByEnv: passwordStatus.managedByEnv,
     });
   });
 
@@ -1945,9 +1977,6 @@ async function assemblePaseoDaemon({
     overridden: isListenOverridden(config),
     getMain: () => boundListenTarget,
     getTailscaleNetwork: dependencies.getTailscaleNetwork,
-    // Amble: owners reach a computer over the network only through the paired LAN, overlay and
-    // relay listeners. A raw TCP listener would expose HTTP routes to unauthenticated peers.
-    allowExtraListeners: dependencies.allowExtraListeners ?? false,
   });
   daemonConfigStore.attachListeners(listeners);
   // Every port that answers as Amble: the main and extra listeners, the agents' loopback
@@ -2152,6 +2181,7 @@ async function assemblePaseoDaemon({
     onWorkspaceStateMayHaveChanged: ({ cwd }) => {
       workspaceGitService.onWorkspaceStateMayHaveChanged(cwd);
     },
+    onAgentClosedOrArchived: (agentId) => agentTerminals.disposeForAgent(agentId, terminalManager),
     mcpAuthToken: agentMcpAuthToken,
     hasActiveVoiceTools,
     resolvePaseoToolPolicy: (provider) =>
@@ -2585,6 +2615,7 @@ async function assemblePaseoDaemon({
         {
           principalId: options.principalId,
           permissions: options.permissions,
+          authMethod: "hub",
           hubExecutionAgents: options.agents,
         },
         options.sessionProtocol === "legacy"
@@ -4057,6 +4088,7 @@ async function assemblePaseoDaemon({
     },
     manager: managerHost?.tools,
     terminalManager,
+    agentTerminals,
     getDaemonTcpPort: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
     scheduleService: senderSchedules.recording(scheduleService, runtime.callerAgentId),
     // `get_usage_status` answers from what the usage registry already holds; it never fetches.
@@ -4165,8 +4197,13 @@ async function assemblePaseoDaemon({
       : {}),
     logger,
   });
+  // Omit host memory tools when memory/search is off for the caller (ordinary agents by default).
   const createAgentToolCatalog = (runtime: PaseoToolRuntimeContext) =>
-    createPaseoToolCatalog(createAgentToolHostDependencies(runtime));
+    hideDisabledMemoryTools(
+      createPaseoToolCatalog(createAgentToolHostDependencies(runtime)),
+      (id) => agentManager.memoryForAgent(id),
+      runtime.callerAgentId,
+    );
   const getCurrentToolsConfig = () => resolveDaemonToolsFromMutableConfig(daemonConfigStore.get());
   let mcpEnabled = config.mcpEnabled ?? true;
   const setAgentProviderToolsEnabled = (enabled: boolean) => {
@@ -4544,7 +4581,7 @@ async function assemblePaseoDaemon({
                 {
                   host: boundListenTarget.host,
                   port: boundListenTarget.port,
-                  authRequired: !!config.auth?.password,
+                  authRequired: !!passwordStore.getPasswordHash(),
                   elapsed: elapsed(),
                 },
                 `Server listening on http://${boundListenTarget.host}:${boundListenTarget.port}`,
@@ -4553,13 +4590,13 @@ async function assemblePaseoDaemon({
               logger.info(
                 {
                   path: boundListenTarget.path,
-                  authRequired: !!config.auth?.password,
+                  authRequired: !!passwordStore.getPasswordHash(),
                   elapsed: elapsed(),
                 },
                 `Server listening on ${boundListenTarget.path}`,
               );
             }
-            if (config.auth?.password) {
+            if (passwordStore.getPasswordHash()) {
               logger.info("Daemon password authentication enabled");
             }
 
@@ -5295,6 +5332,8 @@ async function assemblePaseoDaemon({
         terminalShutdownError = error;
         logger.error({ err: error }, "Terminal shutdown failed");
       }
+      agentTerminals.clear();
+      windowsConsoleHostSweep.dispose();
       appIdle.dispose();
       scriptRuntimeStore.dispose();
       teamAccess.close();

@@ -25,6 +25,7 @@ import {
 } from "../support/helpers/command-center-scroll";
 import { expectFileTabOpen } from "../support/helpers/file-explorer";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import { expectMobileAgentSidebarVisible } from "../support/helpers/sidebar";
 import { getServerId } from "../support/helpers/server-id";
 import { seedWorkspace, type SeededWorkspace } from "../support/helpers/seed-client";
 
@@ -305,10 +306,7 @@ test.describe("Compact file search context", () => {
         .getByRole("button", { name: "Close", exact: true })
         .click();
       await expect(page.getByTestId("sheet-tab-body")).not.toBeVisible();
-      await expect(page.getByRole("button", { name: "Close menu", exact: true })).toHaveAttribute(
-        "aria-expanded",
-        "true",
-      );
+      await expectMobileAgentSidebarVisible(page);
       await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible();
     } finally {
       await seeded.cleanup();

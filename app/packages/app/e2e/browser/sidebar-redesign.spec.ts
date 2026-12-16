@@ -1,6 +1,7 @@
 import { test, expect } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import {
+  expectMobileAgentSidebarHidden,
   expectWorkspaceHoverCardClosed,
   movePointerAwayFromWorkspaceHoverCard,
   openMobileAgentSidebar,
@@ -34,7 +35,7 @@ async function expectCompactDrawerFlush(
   await expect.poll(async () => (await panel.boundingBox())?.x).toBe(0);
   await expect.poll(async () => (await panel.boundingBox())?.width).toBe(width);
   await expect(page.getByTestId("amble-sidebar-identity")).toHaveCount(0);
-  await expect(visible(page, "sidebar-close")).toBeInViewport({ ratio: 1 });
+  await expect(visible(page, "sidebar-home")).toBeInViewport({ ratio: 1 });
   await expect(visible(page, "sidebar-more")).toBeInViewport({ ratio: 1 });
 }
 
@@ -169,7 +170,7 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   await visible(page, "sidebar-more").click();
   await page.getByTestId("sidebar-sessions").click();
   await expect(page).toHaveURL(/\/sessions$/);
-  await expect(visible(page, "sidebar-close")).toBeHidden();
+  await expectMobileAgentSidebarHidden(page);
 });
 
 test("light theme, reduced motion, resizing and a short window", async ({

@@ -2,7 +2,10 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
+import { i18n } from "@/i18n/i18next";
 import { ConnectionSettingsPanel } from "./connection-settings";
+
+void i18n;
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import { switchGeometryForLayout } from "@/components/ui/control-geometry";
 
