@@ -14861,7 +14861,7 @@ export class Session {
           ...collectPersonPromptsFromRows({
             agentId,
             workspaceId,
-            projectId: placement?.projectId ?? undefined,
+            projectId: placement?.projectKey ?? undefined,
             rows,
           }),
         );
