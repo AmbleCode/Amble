@@ -2133,7 +2133,7 @@ export const en = {
       changeInfo:
         "Other remote devices disconnect immediately and will need the new password. This device stays connected.",
       removeWarning:
-        "Anyone with a pairing link or network access will be able to connect without a password.",
+        "Devices that signed in with this password will be disconnected. Paired devices stay connected.",
       fields: {
         current: "Current password",
         new: "New password",

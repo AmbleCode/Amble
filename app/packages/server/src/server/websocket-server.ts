@@ -238,6 +238,8 @@ import {
   isLoopbackSocketAddress as isLoopbackAddress,
   refusesDirectSocket,
   survivesPasswordChange,
+  endsOnPasswordRemoval,
+  pendingSurvivesPasswordRemoval,
 } from "../features/password-connections/index.js";
 import {
   WebSocketRuntimeMetricsWindow,
@@ -1788,10 +1790,8 @@ export class VoiceAssistantWebSocketServer {
           ws.close(WS_CLOSE_DAEMON_AUTH_FAILED, reason);
           return;
         }
-        if (
-          this.passwordStore.getVersion() !== versionBefore &&
-          this.passwordStore.getPasswordHash()
-        ) {
+        // Amble: a removal during the check ends this sign-in too.
+        if (this.passwordStore.getVersion() !== versionBefore) {
           this.logger.warn(
             { ...requestMetadata, hasToken: true },
             "Rejected WebSocket connection after daemon password rotated during authentication",
@@ -3588,7 +3588,7 @@ export class VoiceAssistantWebSocketServer {
         resolved.admission.authMethod !== "local_credential" &&
         resolved.admission.authMethod !== "hub" &&
         this.passwordStore.getVersion() !== versionBefore &&
-        this.passwordStore.getPasswordHash()
+        (this.passwordStore.getPasswordHash() || resolved.admission.authMethod === "password")
       ) {
         this.clearPendingConnection(ws);
         await this.rejectHello(
@@ -4456,6 +4456,7 @@ export class VoiceAssistantWebSocketServer {
       password: input.password,
       currentPassword: input.currentPassword,
       isLocalCredential: connection.authMethod === "local_credential",
+      signedInWithPassword: endsOnPasswordRemoval(connection.authMethod),
     });
     if (!result.changed) {
       return {
@@ -4473,10 +4474,21 @@ export class VoiceAssistantWebSocketServer {
         disconnectedSessionCount,
       };
     }
-    this.broadcastCapabilitiesUpdate();
+    // Amble: unlike Paseo, no password means no network access, so removal signs clients out.
+    const disconnectedSessionCount = await this.evictSessionsAfterPasswordChange({
+      exceptSessionId: connection.session.getSessionId(),
+      closeReason: "Password required",
+      removed: true,
+    });
+    if (endsOnPasswordRemoval(connection.authMethod)) {
+      // After this turn, so the caller still receives the reply to its own request.
+      setImmediate(() => {
+        void this.evictConnectionAfterPasswordChange(connection, "Password required");
+      });
+    }
     return {
       passwordConfigured: false,
-      disconnectedSessionCount: 0,
+      disconnectedSessionCount,
     };
   }
 
@@ -4502,7 +4514,10 @@ export class VoiceAssistantWebSocketServer {
           closeReason: event.previousConfigured ? "Incorrect password" : "Password required",
         });
       } else {
-        this.broadcastCapabilitiesUpdate();
+        void this.evictSessionsAfterPasswordChange({
+          closeReason: "Password required",
+          removed: true,
+        });
       }
     });
   }
@@ -4510,8 +4525,9 @@ export class VoiceAssistantWebSocketServer {
   public async evictSessionsAfterPasswordChange(options: {
     exceptSessionId?: string;
     closeReason: "Password required" | "Incorrect password";
+    removed?: boolean;
   }): Promise<number> {
-    this.evictPendingNonLocalConnections(options.closeReason);
+    this.evictPendingNonLocalConnections(options.closeReason, options.removed);
 
     const uniqueConnections = new Set<SessionConnection>([
       ...this.sessions.values(),
@@ -4520,7 +4536,8 @@ export class VoiceAssistantWebSocketServer {
 
     const evictedConnections = [...uniqueConnections].filter(
       (connection) =>
-        !this.shouldPreserveSessionOnPasswordChange(connection, options.exceptSessionId),
+        !this.shouldPreserveSessionOnPasswordChange(connection, options.exceptSessionId) &&
+        (!options.removed || endsOnPasswordRemoval(connection.authMethod)),
     );
 
     for (const connection of evictedConnections) {
@@ -4534,11 +4551,19 @@ export class VoiceAssistantWebSocketServer {
 
   private evictPendingNonLocalConnections(
     closeReason: "Password required" | "Incorrect password",
+    removed = false,
   ): void {
     // Drop in-flight non-local handshakes so they cannot race past the password change.
     for (const [ws, pending] of Array.from(this.pendingConnections.entries())) {
       if (
         (pending.admission && survivesPasswordChange(pending.admission.authMethod ?? "paired")) ||
+        (removed &&
+          pendingSurvivesPasswordRemoval({
+            authMethod: pending.admission?.authMethod,
+            admitted: pending.admission !== null,
+            transport: pending.identity.transport,
+            remoteAddress: pending.identity.remoteAddress,
+          })) ||
         this.pluginSocketIds.has(ws)
       ) {
         continue;

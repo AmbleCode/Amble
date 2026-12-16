@@ -2076,7 +2076,7 @@ export const zhCN: TranslationResources = {
       hide: "隐藏密码",
       setInfo: "其他远程设备会立即断开连接，并需要输入此密码。当前设备保持连接。",
       changeInfo: "其他远程设备会立即断开连接，并需要输入新密码。当前设备保持连接。",
-      removeWarning: "任何拥有配对链接或网络访问权限的人都可以无需密码连接。",
+      removeWarning: "使用此密码登录的设备将被断开连接。已配对的设备会保持连接。",
       fields: {
         current: "当前密码",
         new: "新密码",

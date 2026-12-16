@@ -2141,7 +2141,7 @@ export const ptBR: TranslationResources = {
       changeInfo:
         "Outros dispositivos remotos desconectam imediatamente e precisarão da nova senha. Este dispositivo permanece conectado.",
       removeWarning:
-        "Qualquer pessoa com um link de pareamento ou acesso à rede poderá conectar sem senha.",
+        "Os dispositivos que entraram com esta senha serão desconectados. Os dispositivos pareados continuam conectados.",
       fields: {
         current: "Senha atual",
         new: "Nova senha",
