@@ -1050,49 +1050,52 @@ function AllOnly({ view, children }: { view: ConnectionView; children: ReactNode
   return <View style={view === "all" ? undefined : styles.hidden}>{children}</View>;
 }
 
-/** Account connections are paid. Apps that agents use are not, so they stay listed. */
-function ServiceConnectionsGate({ serverId, view, onView, setup }: ServiceConnectionsViewProps) {
+/** Connections are paid. Below Premium only apps already connected are listed, to disconnect. */
+function ServiceConnectionsGate({ serverId, view, onView }: ServiceConnectionsViewProps) {
   const { t } = useTranslation();
   const router = useRouter();
-  const agentApps = useAgentApps(serverId);
+  const allAgentApps = useAgentApps(serverId);
+  const agentApps = useMemo(
+    () => ({
+      ...allAgentApps,
+      rows: allAgentApps.rows.filter((row) => row.account.state !== "not-connected"),
+    }),
+    [allAgentApps],
+  );
   const openAccount = useCallback(
     () => router.push(buildSettingsSectionRoute("account")),
     [router],
   );
   return (
     <View testID="service-connections-page">
-      <AllOnly view={view}>
-        <SettingsSection title={t("serviceConnections.title")} heading={false}>
-          <SettingsCard testID="service-connections-paid-required">
-            <SettingsRow
-              label={t("serviceConnections.paidRequiredTitle", {
-                defaultValue: "Connections are included in Amble Premium and above",
+      <SettingsSection title={t("serviceConnections.title")} heading={false}>
+        <SettingsCard testID="service-connections-paid-required">
+          <SettingsRow
+            label={t("serviceConnections.paidRequiredTitle", {
+              defaultValue: "Connections are included in Amble Premium and above",
+            })}
+            hint={t("serviceConnections.paidRequiredHint", {
+              defaultValue:
+                "Upgrade the account signed in on this computer to add Google, Microsoft, Slack, GitHub and other connections.",
+            })}
+            stackOnCompact
+          >
+            <Button variant="outline" size="sm" onPress={openAccount}>
+              {t("serviceConnections.paidRequiredAction", {
+                defaultValue: "Open Account settings",
               })}
-              hint={t("serviceConnections.paidRequiredHint", {
-                defaultValue:
-                  "Upgrade the account signed in on this computer to add Google, Microsoft, Slack, GitHub and other connections.",
-              })}
-              stackOnCompact
-            >
-              <Button variant="outline" size="sm" onPress={openAccount}>
-                {t("serviceConnections.paidRequiredAction", {
-                  defaultValue: "Open Account settings",
-                })}
-              </Button>
-            </SettingsRow>
-          </SettingsCard>
-        </SettingsSection>
-      </AllOnly>
-      <AllOnly view={view}>
-        <AccessOverview serverId={serverId} connections={null} agentApps={agentApps} />
-      </AllOnly>
-      <AppDirectory
-        view={view}
-        onView={onView}
-        connections={NO_CONNECTIONS}
-        agentApps={agentApps}
-      />
-      <AllOnly view={view}>{setup}</AllOnly>
+            </Button>
+          </SettingsRow>
+        </SettingsCard>
+      </SettingsSection>
+      {agentApps.rows.length > 0 ? (
+        <AppDirectory
+          view={view}
+          onView={onView}
+          connections={NO_CONNECTIONS}
+          agentApps={agentApps}
+        />
+      ) : null}
     </View>
   );
 }
