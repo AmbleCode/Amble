@@ -230,7 +230,6 @@ export function BotsStartComposer({
     <ComposerPurposeProvider purpose="assistant" hideModelControls={hideModelControls}>
       <WorkspaceComposerEditingSessionsProvider workspaceKey={`bot:${draftId}`} tabIds={tabIds}>
         <ComposerEditingScope tabId={draftId} targetKey={draftId}>
-          {offerStarters && <StarterTour disabled={disabled} pick={pickStarter} />}
           <NewWorkspaceScreen
             presentation="library-chat"
             activePathname="/dots"
@@ -238,7 +237,16 @@ export function BotsStartComposer({
             onOpenConversation={receiveDestination}
             serverId={destinationServerId}
             draftId={draftId}
-            composerHeader={header}
+            composerHeader={
+              offerStarters ? (
+                <>
+                  <StarterTour disabled={disabled} pick={pickStarter} />
+                  {header}
+                </>
+              ) : (
+                header
+              )
+            }
             composerSubmitDisabled={disabled}
             beforeSubmit={beforeSubmit}
             onChangeText={onChangeText}
