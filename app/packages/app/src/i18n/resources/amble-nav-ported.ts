@@ -17,7 +17,7 @@ import {
 
 export const enNavPorted = {
   sidebar: {
-    sections: { activity: "Activity", sharedApps: "Shared apps" },
+    sections: { activity: "Activity", sharedApps: "Shared Content" },
     tooltips: sidebarTooltipResources["en"],
   },
   settings: {
@@ -175,7 +175,7 @@ export const enNavPorted = {
 
 export const arNavPorted = {
   sidebar: {
-    sections: { activity: "النشاط", sharedApps: "التطبيقات المشتركة" },
+    sections: { activity: "النشاط", sharedApps: "المحتوى المشترك" },
     tooltips: sidebarTooltipResources["ar"],
   },
   settings: {
@@ -331,7 +331,7 @@ export const arNavPorted = {
 
 export const esNavPorted = {
   sidebar: {
-    sections: { activity: "Actividad", sharedApps: "Aplicaciones compartidas" },
+    sections: { activity: "Actividad", sharedApps: "Contenido compartido" },
     tooltips: sidebarTooltipResources["es"],
   },
   settings: {
@@ -489,7 +489,7 @@ export const esNavPorted = {
 
 export const frNavPorted = {
   sidebar: {
-    sections: { activity: "Activité", sharedApps: "Applications partagées" },
+    sections: { activity: "Activité", sharedApps: "Contenu partagé" },
     tooltips: sidebarTooltipResources["fr"],
   },
   settings: {
@@ -648,7 +648,7 @@ export const frNavPorted = {
 
 export const jaNavPorted = {
   sidebar: {
-    sections: { activity: "アクティビティ", sharedApps: "共有アプリ" },
+    sections: { activity: "アクティビティ", sharedApps: "共有コンテンツ" },
     tooltips: sidebarTooltipResources["ja"],
   },
   settings: {
@@ -806,7 +806,7 @@ export const jaNavPorted = {
 
 export const koNavPorted = {
   sidebar: {
-    sections: { activity: "활동", sharedApps: "공유된 앱" },
+    sections: { activity: "활동", sharedApps: "공유 콘텐츠" },
     tooltips: sidebarTooltipResources["ko"],
   },
   settings: {
@@ -962,7 +962,7 @@ export const koNavPorted = {
 
 export const ptBRNavPorted = {
   sidebar: {
-    sections: { activity: "Atividade", sharedApps: "Aplicativos compartilhados" },
+    sections: { activity: "Atividade", sharedApps: "Conteúdo compartilhado" },
     tooltips: sidebarTooltipResources["pt-BR"],
   },
   settings: {
@@ -1120,7 +1120,7 @@ export const ptBRNavPorted = {
 
 export const ruNavPorted = {
   sidebar: {
-    sections: { activity: "Активность", sharedApps: "Общие приложения" },
+    sections: { activity: "Активность", sharedApps: "Общий контент" },
     tooltips: sidebarTooltipResources["ru"],
   },
   settings: {
@@ -1277,7 +1277,7 @@ export const ruNavPorted = {
 
 export const zhCNNavPorted = {
   sidebar: {
-    sections: { activity: "活动", sharedApps: "共享的应用" },
+    sections: { activity: "活动", sharedApps: "共享内容" },
     tooltips: sidebarTooltipResources["zh-CN"],
   },
   settings: {
