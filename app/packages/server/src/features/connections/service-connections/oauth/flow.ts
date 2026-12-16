@@ -16,6 +16,11 @@ import {
 import type { OAuthCredential, OAuthCredentialStore } from "./storage.js";
 
 const ATTEMPT_TTL_MS = 5 * 60 * 1000;
+/** OpenID scopes that put the account's address in the ID token, so Amble can show it. */
+const IDENTITY_SCOPES = {
+  google: ["openid", "email"],
+  microsoft: ["openid", "profile", "email", "offline_access"],
+} as const;
 interface Attempt {
   id: string;
   providerId: string;
@@ -218,15 +223,14 @@ export function createOAuthFlow(options: {
           state,
           code_challenge: createHash("sha256").update(verifier).digest("base64url"),
           code_challenge_method: "S256",
-          scope: [
-            ...service.scopes,
-            ...(service.family === "microsoft" ? ["offline_access"] : []),
-          ].join(" "),
+          scope: [...service.scopes, ...IDENTITY_SCOPES[service.family]].join(" "),
+          // Always offer the account chooser; otherwise the browser's current account is used.
+          // Google also needs `consent` to issue a refresh token on a repeat sign-in.
+          prompt: service.family === "google" ? "select_account consent" : "select_account",
         }))
           url.searchParams.set(name, value);
         if (service.family === "google") {
           url.searchParams.set("access_type", "offline");
-          url.searchParams.set("prompt", "consent");
         }
         return {
           status: "started",
