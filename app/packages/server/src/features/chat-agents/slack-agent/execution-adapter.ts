@@ -69,6 +69,16 @@ function createdProfileCurrent(
     ? config.remoteInference !== true && config.model === tools.model
     : config.remoteInference === true;
 }
+/** What the owner is being asked to allow. A provider's description is often only its reason. */
+function approvalDetail(request: AgentPermissionRequest): string {
+  const call =
+    request.detail?.type === "shell"
+      ? request.detail.command
+      : request.input && Object.keys(request.input).length > 0
+        ? JSON.stringify(request.input, null, 2)
+        : "";
+  return [request.description, call].filter(Boolean).join("\n\n");
+}
 /** Compose existing manager/provisioning owners. No provider, credentials or runner is constructed. */
 export function createSlackAgentExecutionAdapter(
   deps: SlackAgentAdapterDependencies,
@@ -256,7 +266,7 @@ export function createSlackAgentExecutionAdapter(
         const requestId = request.id;
         const status = await interaction.requestApproval({
           title: safeSlackText(request.title ?? request.name).slice(0, 150),
-          detail: safeSlackText(request.description ?? "", 256_000),
+          detail: safeSlackText(approvalDetail(request), 256_000),
           scopes: approvalScopesFor(request),
           stillPending: () =>
             deps.agentManager.getAgent(conversation.agentId)?.pendingPermissions.has(requestId) ===

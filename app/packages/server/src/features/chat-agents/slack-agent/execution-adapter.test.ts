@@ -283,17 +283,23 @@ describe("existing manager Slack execution adapter", () => {
     } as AgentStreamEvent;
     async function run(
       status: "approved" | "denied" | "cancelled" | "expired" | "unavailable",
-      options: { pending?: boolean; mode?: typeof job } = {},
+      options: { pending?: boolean; mode?: typeof job; request?: object } = {},
     ) {
+      const event = options.request
+        ? ({
+            ...permission,
+            request: { id: "request-1", kind: "tool", ...options.request },
+          } as AgentStreamEvent)
+        : permission;
       const mode = options.mode ?? job;
       const conversation = await create(mode);
       // The request becomes pending only once the provider asks, as in the real manager.
       if (options.pending !== false)
         vi.mocked(deps.agentManager.streamAgent).mockImplementationOnce(async function* () {
           agents.get(conversation.agentId)!.pendingPermissions.set("request-1", {} as never);
-          for (const event of events) yield event;
+          for (const item of events) yield item;
         });
-      events = [permission, { type: "turn_completed", provider: "claude" }];
+      events = [event, { type: "turn_completed", provider: "claude" }];
       const requestApproval = vi.fn(async () => status);
       const result = await adapter.run(
         connection,
@@ -320,6 +326,35 @@ describe("existing manager Slack execution adapter", () => {
         { behavior: "allow" },
       );
       expect(result.status).toBe("completed");
+    });
+    it.each([
+      [
+        "a shell command",
+        {
+          name: "Bash",
+          input: { command: "rm -rf dist && npm publish" },
+          detail: { type: "shell", command: "rm -rf dist && npm publish" },
+        },
+        "rm -rf dist && npm publish",
+      ],
+      [
+        "a command with a reason",
+        {
+          name: "Bash",
+          description: "This command needs approval",
+          input: { command: "npm publish" },
+          detail: { type: "shell", command: "npm publish" },
+        },
+        "This command needs approval\n\nnpm publish",
+      ],
+      [
+        "any other tool's input",
+        { name: "deploy", input: { target: "production" } },
+        '{\n  "target": "production"\n}',
+      ],
+    ])("shows %s on the card being approved", async (_name, request, detail) => {
+      const { requestApproval } = await run("approved", { request });
+      expect(requestApproval).toHaveBeenCalledWith(expect.objectContaining({ detail }));
     });
     it("denies a request the owner declined", async () => {
       await run("denied");
