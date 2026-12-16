@@ -3595,6 +3595,11 @@ export const zhCNLocalePorted = {
       sound: {
         title: "声音与测试",
       },
+      activeDeviceFirst: {
+        title: "先通知正在使用的设备",
+        label: "先通知正在使用的设备",
+        hint: "过去两分钟内使用的设备会立即收到通知。其他设备等待 90 秒，且仅在聊天仍未读时才通知。权限请求和问题会同时发送到所有设备。",
+      },
       delivery: {
         title: "投递状态",
         disconnected: "重新连接此电脑以应用通知更改。",

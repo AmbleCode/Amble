@@ -2615,6 +2615,11 @@ export const ptBRLocalePorted = {
       sound: {
         title: "Som e teste",
       },
+      activeDeviceFirst: {
+        title: "Notificar primeiro o dispositivo que você está usando",
+        label: "Notificar primeiro o dispositivo que você está usando",
+        hint: "O dispositivo usado nos últimos dois minutos é notificado na hora. Os outros esperam 90 segundos e só são avisados sobre conversas não lidas. Pedidos de permissão e perguntas vão para todos os dispositivos ao mesmo tempo.",
+      },
       delivery: {
         title: "Status de entrega",
         disconnected: "Reconecte este computador para aplicar as alterações de notificação.",
