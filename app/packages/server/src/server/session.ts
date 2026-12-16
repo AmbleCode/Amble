@@ -2826,6 +2826,7 @@ export class Session {
     });
     this.scheduleSession = new ScheduleSession({
       routingEntryBlocked: () => !this.isRoutingEntryOwner(),
+      deviceOwner: () => this.pairedDeviceStamp()?.principalId,
       supportsAt: () => this.supports(CLIENT_CAPS.scheduleAt),
       supportsAtReset: () => this.supports(CLIENT_CAPS.scheduleAtReset),
       captureRunCancellation: () => this.captureScheduleRunCancellation(),
@@ -6032,7 +6033,11 @@ export class Session {
     }
     if (msg.type !== "integrations.context.read.request") return undefined;
     const signal = this.delivery.requestSignal;
-    return readIntegrationContext(this.integrationContext, msg.url, signal).then((result) => {
+    const integrationContext =
+      this.agentManager.mayUseConnectedAccounts?.(this.pairedDeviceStamp()) === false
+        ? undefined
+        : this.integrationContext;
+    return readIntegrationContext(integrationContext, msg.url, signal).then((result) => {
       if (!signal.aborted && !this.isCleanedUp)
         this.emit({
           type: "integrations.context.read.response",

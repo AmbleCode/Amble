@@ -7,12 +7,24 @@ import { Button } from "@/components/ui/button";
 import { permissionItems } from "@/devices/permission-names";
 import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import { useSessionStore } from "@/stores/session-store";
-import { AccessDetails, type DeviceFact } from "./access-details";
+import type { TFunction } from "i18next";
+import { AccessDetails, type AccessItem, type DeviceFact } from "./access-details";
+
+/** Saved beside the permissions rather than as one of them; this is only the cell's id. */
+const CONNECTED_ACCOUNTS = "connected.accounts";
+
+/** The "Use my connected accounts" cell, or nothing for a computer that does not report it. */
+export function connectedAccountsItems(allowed: boolean | undefined, t: TFunction): AccessItem[] {
+  return allowed === undefined
+    ? []
+    : [{ label: t("deviceList.connectedAccounts"), raw: CONNECTED_ACCOUNTS, allowed }];
+}
 
 export function EditableAccess({
   id,
   name,
   held,
+  connectedAccounts,
   busy,
   save,
   facts,
@@ -20,42 +32,54 @@ export function EditableAccess({
   id: string;
   name: string;
   held: readonly string[];
+  /** Undefined when the computer does not have this setting. */
+  connectedAccounts?: boolean;
   busy: boolean;
-  save: (principalId: string, permissions: string[]) => Promise<boolean>;
+  save: (
+    principalId: string,
+    permissions: string[],
+    connectedAccounts?: boolean,
+  ) => Promise<boolean>;
   facts: readonly DeviceFact[];
 }) {
   const { t } = useTranslation();
   /** The ticks being edited; null while the grid is only being read. */
   const [draft, setDraft] = useState<readonly string[] | null>(null);
-  const start = useCallback(
-    () => setDraft(FULL_ACCESS_PERMISSIONS.filter((item) => held.includes(item))),
-    [held],
-  );
+  const [accounts, setAccounts] = useState(connectedAccounts);
+  const start = useCallback(() => {
+    setAccounts(connectedAccounts);
+    setDraft(FULL_ACCESS_PERMISSIONS.filter((item) => held.includes(item)));
+  }, [held, connectedAccounts]);
   const cancel = useCallback(() => setDraft(null), []);
-  const onToggle = useCallback(
-    (raw: string) =>
-      setDraft(
-        (current) =>
-          current &&
-          FULL_ACCESS_PERMISSIONS.filter((item) =>
-            item === raw ? !current.includes(item) : current.includes(item),
-          ),
-      ),
-    [],
-  );
+  const onToggle = useCallback((raw: string) => {
+    if (raw === CONNECTED_ACCOUNTS) {
+      setAccounts((current) => !current);
+      return;
+    }
+    setDraft(
+      (current) =>
+        current &&
+        FULL_ACCESS_PERMISSIONS.filter((item) =>
+          item === raw ? !current.includes(item) : current.includes(item),
+        ),
+    );
+  }, []);
   const submit = useCallback(() => {
     if (!draft?.length) return;
-    void save(id, [...draft]).then((saved) => {
+    void save(id, [...draft], accounts).then((saved) => {
       if (saved) setDraft(null);
       return saved;
     });
-  }, [draft, save, id]);
+  }, [draft, accounts, save, id]);
   const access = useMemo(
     () =>
       draft
-        ? permissionItems(draft, t).filter((item) => item.raw !== "app.share")
-        : permissionItems(held, t),
-    [draft, held, t],
+        ? [
+            ...permissionItems(draft, t).filter((item) => item.raw !== "app.share"),
+            ...connectedAccountsItems(accounts, t),
+          ]
+        : [...permissionItems(held, t), ...connectedAccountsItems(connectedAccounts, t)],
+    [draft, accounts, connectedAccounts, held, t],
   );
   const editing = useMemo(
     () => (draft ? { disabled: busy, onToggle } : undefined),
@@ -94,15 +118,23 @@ export function EditableAccess({
 export function useDevicePermissionSupport(
   serverId: string,
   owner: {
-    setPermissions?(input: { principalId: string; permissions: string[] }): Promise<unknown>;
+    setPermissions?(input: {
+      principalId: string;
+      permissions: string[];
+      connectedAccounts?: boolean;
+    }): Promise<unknown>;
   } | null,
 ) {
   const hostKnows = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.devicePermissions === true,
   );
   const save = useCallback(
-    async (principalId: string, permissions: string[]) => {
-      await owner?.setPermissions?.({ principalId, permissions });
+    async (principalId: string, permissions: string[], connectedAccounts?: boolean) => {
+      await owner?.setPermissions?.({
+        principalId,
+        permissions,
+        ...(connectedAccounts === undefined ? {} : { connectedAccounts }),
+      });
     },
     [owner],
   );

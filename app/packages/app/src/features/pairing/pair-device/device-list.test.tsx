@@ -308,3 +308,84 @@ describe("editing a paired device's access", () => {
     expect(view.queryByRole("button", { name: "Edit access: Test iPad" })).toBeNull();
   });
 });
+
+describe("Use my connected accounts", () => {
+  const previous = fixture.serverInfo.features;
+  function host(connectedAccounts: boolean | undefined, supported = true) {
+    fixture.serverInfo.features = {
+      ...previous,
+      devicePermissions: true,
+      deviceConnectedAccounts: supported,
+    } as typeof previous;
+    fixture.manage.mockImplementation(async ({ action }: { action: string }) =>
+      action === "list"
+        ? {
+            action: "list",
+            serverId: "pc",
+            principals: [
+              {
+                id: "ipad",
+                label: "Test iPad",
+                permissions: ["daemon.read"],
+                ...(connectedAccounts === undefined ? {} : { connectedAccounts }),
+              },
+            ],
+            users: [],
+          }
+        : { action, ok: true },
+    );
+  }
+  afterEach(() => {
+    fixture.serverInfo.features = previous;
+  });
+  async function open() {
+    const view = renderPage();
+    await view.findByTestId("access-row-owner:ipad");
+    fireEvent.click(
+      within(view.getByTestId("access-row-owner:ipad-toggle")).getAllByRole("button")[0]!,
+    );
+    return view;
+  }
+
+  it.each([
+    [false, true],
+    [true, false],
+  ])("starts %s and saves %s after one tick", async (before, after) => {
+    host(before);
+    const view = await open();
+    expect(
+      view.getByLabelText(`Use my connected accounts: ${before ? "allowed" : "not allowed"}`),
+    ).toBeTruthy();
+    fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));
+    fireEvent.click(view.getByRole("checkbox", { name: "Use my connected accounts" }));
+    fireEvent.click(view.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(fixture.manage).toHaveBeenCalledWith({
+        serverId: "pc",
+        action: "set-permissions",
+        principalId: "ipad",
+        permissions: ["daemon.read"],
+        connectedAccounts: after,
+      }),
+    );
+  });
+
+  it("is not shown, asked for or sent to a computer without the setting", async () => {
+    host(undefined, false);
+    const view = await open();
+    expect(view.queryByTestId("access-cell-connected.accounts")).toBeNull();
+    fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));
+    fireEvent.click(view.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(fixture.manage).toHaveBeenCalledWith({
+        serverId: "pc",
+        action: "set-permissions",
+        principalId: "ipad",
+        permissions: ["daemon.read"],
+      }),
+    );
+    expect(fixture.manage.mock.calls.some(([input]) => "includeConnectedAccounts" in input)).toBe(
+      false,
+    );
+  });
+});
