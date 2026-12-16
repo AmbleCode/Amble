@@ -120,3 +120,10 @@ login completed there would store its refresh token on Amble-operated storage. E
 signed-in accounts, saved API keys and sign-in on the person's own computer are unchanged.
 A person can still run a provider CLI's login in a terminal on the VM; this policy covers
 Amble's own sign-in flow, not the shell.
+
+## Amble Cloud computer images
+
+A cloud computer image that ships agent CLIs names them in `LYRE_CLOUD_PREINSTALLED_PROVIDERS`
+(comma-separated provider ids). On a new home those providers are switched on once found, without
+waiting for a sign-in. The variable is ignored unless `LYRE_CLOUD_COMPUTER_ID` is set, and the
+usual rules still hold: existing configuration and edits made by the person are never changed.

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
 import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
-import { startProviderDefaults } from "./initial-defaults.js";
+import { cloudPreinstalledProviders, startProviderDefaults } from "./initial-defaults.js";
 import { startInitialProviderChecks } from "./index.js";
 import {
   loadPersistedConfig,
@@ -240,4 +240,32 @@ test("the public setup owner checks native auth without initiating login", async
   expect(login).not.toHaveBeenCalled();
   expect(cancel).toHaveBeenCalledOnce();
   expect(f.options.onError).not.toHaveBeenCalled();
+});
+
+test("a cloud image's own CLIs are switched on once found, before anyone signs in", async () => {
+  const f = fixture();
+  f.options.check.mockImplementation(async (provider) =>
+    state(provider !== "opencode", "unauthenticated"),
+  );
+  await startProviderDefaults({
+    ...f.options,
+    preinstalled: new Set(["claude", "codex", "opencode"]),
+  }).completion;
+  const providers = f.read().agents?.providers;
+  expect(providers?.claude).toEqual({ enabled: true });
+  expect(providers?.codex).toEqual({ enabled: true });
+  // Not found on disk, or not named by the image: unchanged.
+  expect(providers?.opencode).toEqual({ enabled: false });
+  expect(providers?.copilot).toEqual({ enabled: false });
+});
+
+test("the preinstalled list only applies on a cloud computer", () => {
+  const list = { LYRE_CLOUD_PREINSTALLED_PROVIDERS: "claude, codex,,opencode" };
+  expect([...cloudPreinstalledProviders(list)]).toEqual([]);
+  expect([...cloudPreinstalledProviders({ ...list, LYRE_CLOUD_COMPUTER_ID: "c1" })]).toEqual([
+    "claude",
+    "codex",
+    "opencode",
+  ]);
+  expect([...cloudPreinstalledProviders({ LYRE_CLOUD_COMPUTER_ID: "c1" })]).toEqual([]);
 });
