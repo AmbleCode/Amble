@@ -8,6 +8,7 @@ import type {
 
 import { addModelVisibleStructuredContent } from "./tools/paseo-tool-serialization.js";
 import { hideBotBrowserToolsFromOrdinaryAgent } from "../../features/agent-session/bots/computer-actions/index.js";
+import { hideDisabledMemoryTools } from "../../features/agent-tools/host-memory/index.js";
 import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./tools/paseo-tools.js";
 import type { PaseoToolResult } from "./tools/types.js";
 
@@ -30,9 +31,17 @@ function toMcpToolResult(result: PaseoToolResult): CallToolResult {
 }
 
 export async function createAgentMcpServer(options: AgentMcpServerOptions): Promise<McpServer> {
-  const catalog = await hideBotBrowserToolsFromOrdinaryAgent(
+  const browserFiltered = await hideBotBrowserToolsFromOrdinaryAgent(
     createPaseoToolCatalog(options),
     options.botComputer,
+    options.callerAgentId,
+  );
+  // Hide host memory tools from callers whose memory/search switches are off (ordinary agents by default).
+  const catalog = await hideDisabledMemoryTools(
+    browserFiltered,
+    options.hostMemory && typeof options.agentManager.memoryForAgent === "function"
+      ? (id) => options.agentManager.memoryForAgent(id)
+      : undefined,
     options.callerAgentId,
   );
   const server = new McpServer({

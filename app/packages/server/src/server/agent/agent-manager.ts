@@ -1807,6 +1807,7 @@ export class AgentManager {
   private hostMemory: HostMemory | null = null;
   private memoryOwners: HostMemoryOwners | null = null;
   private readonly plannedBotChats = new Map<string, string>();
+  private readonly openingMemoryFacts = new Map<string, MemoryChatFacts>();
   private readonly memoryLoaded = new Set<string>();
   private readonly memoryReloads = new Set<string>();
   private readonly labelWriteListeners = new Set<
@@ -2193,7 +2194,11 @@ export class AgentManager {
     return resolveChatMemory(
       {
         memory,
-        facts: async (id) => this.agents.get(id) ?? (await this.registry?.get(id)) ?? null,
+        facts: async (id) =>
+          this.agents.get(id) ??
+          this.openingMemoryFacts.get(id) ??
+          (await this.registry?.get(id)) ??
+          null,
         isShared: (id) => this.workspaceShare?.isShared(id) === true || this.isGuestTurn(id),
         botOf: (id, chat) => this.botOfChat(id, chat),
         isBotHelper: (id) => this.isHostMetadataProtectedAgent(id),
@@ -2250,8 +2255,13 @@ export class AgentManager {
     try {
       const memory = await this.memoryForAgent(agentId, opening);
       if (!memory) return "";
+      if (memory === this.hostMemory) {
+        // Leave ordinary sessions unmarked when both stores are off so nothing is injected or reloaded.
+        const prompt = renderMemoryPrompt(await memory.state());
+        if (prompt) this.memoryLoaded.add(agentId);
+        return prompt;
+      }
       this.memoryLoaded.add(agentId);
-      if (memory === this.hostMemory) return renderMemoryPrompt(await memory.state());
       const name = readBotAgentDescriptor(opening.labels)?.name ?? opening.title;
       if (name) await memory.rememberName(name);
       return renderMemoryPrompt(await memory.state(), "yours alone as this Bot");
@@ -13311,7 +13321,12 @@ export class AgentManager {
         ? { openToolDiscovery: () => this.openingAgentDiscovery.open(agentId) }
         : {}),
     };
-    await this.attachLaunchPaseoTools(context, agentId, client, paseoToolPolicy);
+    if (opening) this.openingMemoryFacts.set(agentId, opening);
+    try {
+      await this.attachLaunchPaseoTools(context, agentId, client, paseoToolPolicy);
+    } finally {
+      this.openingMemoryFacts.delete(agentId);
+    }
     await this.attachProjectResourceApproval(context, cwd, opening);
     return context;
   }

@@ -1,5 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { HostMemory, HostMemoryReview } from "../features/agent-tools/host-memory/index.js";
+import {
+  HostMemory,
+  HostMemoryReview,
+  hideDisabledMemoryTools,
+} from "../features/agent-tools/host-memory/index.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
 import { FinishedSubagentCleanup } from "../features/agent-session/subagent-cleanup/index.js";
@@ -4178,8 +4182,13 @@ async function assemblePaseoDaemon({
       : {}),
     logger,
   });
+  // Omit host memory tools when memory/search is off for the caller (ordinary agents by default).
   const createAgentToolCatalog = (runtime: PaseoToolRuntimeContext) =>
-    createPaseoToolCatalog(createAgentToolHostDependencies(runtime));
+    hideDisabledMemoryTools(
+      createPaseoToolCatalog(createAgentToolHostDependencies(runtime)),
+      (id) => agentManager.memoryForAgent(id),
+      runtime.callerAgentId,
+    );
   const getCurrentToolsConfig = () => resolveDaemonToolsFromMutableConfig(daemonConfigStore.get());
   let mcpEnabled = config.mcpEnabled ?? true;
   const setAgentProviderToolsEnabled = (enabled: boolean) => {
