@@ -19,9 +19,9 @@ function serverInfo(
   if (managerHost) stub.managerHost = managerHost;
   return (
     VoiceAssistantWebSocketServer.prototype as unknown as {
-      buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
+      buildServerInfoStatusPayload(connection: unknown): ServerInfoStatusPayload;
     }
-  ).buildServerInfoStatusPayload.call(stub, session);
+  ).buildServerInfoStatusPayload.call(stub, { session });
 }
 
 const session = () =>
@@ -91,9 +91,10 @@ test("storePublishWebConnections follows the publish and workspace gate and term
     host.terminalManager = terminals ? {} : null;
     return (
       VoiceAssistantWebSocketServer.prototype as unknown as {
-        buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
+        buildServerInfoStatusPayload(connection: unknown): ServerInfoStatusPayload;
       }
-    ).buildServerInfoStatusPayload.call(host, stub).features?.storePublishWebConnections;
+    ).buildServerInfoStatusPayload.call(host, { session: stub }).features
+      ?.storePublishWebConnections;
   };
   expect(withPublish(true, true, true)).toBe(true);
   expect(withPublish(false, true, true)).toBe(false);
@@ -158,9 +159,9 @@ test("native development flags follow the composed native services", () => {
     }
     return (
       VoiceAssistantWebSocketServer.prototype as unknown as {
-        buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
+        buildServerInfoStatusPayload(connection: unknown): ServerInfoStatusPayload;
       }
-    ).buildServerInfoStatusPayload.call(host, nativeSession).features;
+    ).buildServerInfoStatusPayload.call(host, { session: nativeSession }).features;
   };
   const flags = [
     "connectedBuildLiveSync",
@@ -194,9 +195,9 @@ test("workspace cleanup is advertised with workspace management", () => {
   host.workspaceManagement = { board: { cardActivityAvailable: false } };
   const features = (
     VoiceAssistantWebSocketServer.prototype as unknown as {
-      buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
+      buildServerInfoStatusPayload(connection: unknown): ServerInfoStatusPayload;
     }
-  ).buildServerInfoStatusPayload.call(host, managed).features;
+  ).buildServerInfoStatusPayload.call(host, { session: managed }).features;
   expect(features?.workspaceCleanup).toBe(true);
   expect(serverInfo(session()).features?.workspaceCleanup).toBeUndefined();
 });
@@ -222,9 +223,9 @@ test("server_info advertises manager and managerPeer when their hosts are compos
 
   const composed = (
     VoiceAssistantWebSocketServer.prototype as unknown as {
-      buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
+      buildServerInfoStatusPayload(connection: unknown): ServerInfoStatusPayload;
     }
-  ).buildServerInfoStatusPayload.call(host, session()).features;
+  ).buildServerInfoStatusPayload.call(host, { session: session() }).features;
   expect(composed?.manager).toEqual({ version: 1, ...support });
   expect(composed?.managerPeer).toEqual({ version: 1 });
 

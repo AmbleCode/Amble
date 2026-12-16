@@ -155,15 +155,15 @@ describe("sidebar sync session authority", () => {
       allowsPermission: () => true,
     });
     expect(
-      server["buildServerInfoStatusPayload"](session as never).features?.sidebarSync,
+      server["buildServerInfoStatusPayload"]({ session } as never).features?.sidebarSync,
     ).toBeUndefined();
     Object.assign(server, { sidebarSync: {} });
-    expect(server["buildServerInfoStatusPayload"](session as never).features?.sidebarSync).toBe(
+    expect(server["buildServerInfoStatusPayload"]({ session } as never).features?.sidebarSync).toBe(
       true,
     );
     session.allowsSidebarSync = () => false;
     expect(
-      server["buildServerInfoStatusPayload"](session as never).features?.sidebarSync,
+      server["buildServerInfoStatusPayload"]({ session } as never).features?.sidebarSync,
     ).toBeUndefined();
   });
   it("rejects denied payloads before schema parsing and redacts invalid Owner payloads", () => {

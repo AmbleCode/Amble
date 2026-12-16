@@ -88,15 +88,15 @@ test("capability is additive and advertised only when composed and currently aut
     allowsPermission: () => true,
   });
   expect(
-    server["buildServerInfoStatusPayload"](session as never).features?.ownerAccountTransfer,
+    server["buildServerInfoStatusPayload"]({ session } as never).features?.ownerAccountTransfer,
   ).toBeUndefined();
   Object.assign(server, { ownerAccountTransfer: {} });
   expect(
-    server["buildServerInfoStatusPayload"](session as never).features?.ownerAccountTransfer,
+    server["buildServerInfoStatusPayload"]({ session } as never).features?.ownerAccountTransfer,
   ).toBe(true);
   session.allowsOwnerAccountTransfer = () => false;
   expect(
-    server["buildServerInfoStatusPayload"](session as never).features?.ownerAccountTransfer,
+    server["buildServerInfoStatusPayload"]({ session } as never).features?.ownerAccountTransfer,
   ).toBeUndefined();
 });
 
