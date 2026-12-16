@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 import assert from "node:assert";
 import { runLocalPaseo } from "./helpers/local-cli.ts";

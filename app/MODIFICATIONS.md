@@ -100,6 +100,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/archive-tab.spec.ts`
 - `packages/app/e2e/browser/archived-codex-agent.real.spec.ts`
 - `packages/app/e2e/browser/assistant-file-link-tooltip.spec.ts`
+- `packages/app/e2e/browser/assistant-fork-menu.spec.ts`
 - `packages/app/e2e/browser/assistant-selection-copy.spec.ts`
 - `packages/app/e2e/browser/auto-archive-after-merge.real.spec.ts`
 - `packages/app/e2e/browser/background-reconnect.spec.ts`
@@ -1447,6 +1448,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/tests/32-daemon-set-password.test.ts`
 - `packages/cli/tests/34-daemon-status-auth.test.ts`
 - `packages/cli/tests/38-workspace-rename.test.ts`
+- `packages/cli/tests/41-daemon-auth-command-errors.test.ts`
 - `packages/cli/tests/43-agent-follow-closed-stdout.test.ts`
 - `packages/cli/tests/44-usage.test.ts`
 - `packages/cli/tests/46-daemon-terminal-worker-upgrade.test.ts`
@@ -2426,6 +2428,7 @@ Paths are relative to `app/`. Keep this list current with
 - `plugins/hermes-provider/server/provider.ts`
 - `plugins/hermes-provider/server/terminal-command.ts`
 - `plugins/muse-provider/server/catalog.ts`
+- `plugins/muse-provider/test/provider.test.ts`
 - `plugins/opencode-go-usage-source/index.server.ts`
 - `plugins/opencode-go-usage-source/server/usage.test.ts`
 - `plugins/opencode-go-usage-source/server/usage.ts`

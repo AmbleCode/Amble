@@ -56,7 +56,6 @@ b0dd5183a79973999f7dd2f1967d0958dd0b73e4861fc3a58acb202b9bf8818a  app/packages/a
 5120e6ffd2a0a3a10dc26c6b56fed610cb68a9f4ab5ea26bd4cdd4fd52b0657c  app/packages/app/e2e/browser/agent-update-cost.spec.ts
 7fb4f14129b3cd8d6c92d9995120154cc41c9319805618a580aa543c20f08b86  app/packages/app/e2e/browser/appearance-font-family.spec.ts
 87b3a3f1163b9ab158ea6179c499144377d89a470d958a14e3fd4a3ce2c259a6  app/packages/app/e2e/browser/archive-finished-subagents.spec.ts
-0037c1d9e0b6b0012fc87c39d7a19852c83cb52607fdcb6849c8f9e4904c9b86  app/packages/app/e2e/browser/assistant-fork-menu.spec.ts
 d695b1aad677d7db64e9b217c5fb491c494c69361800b47ffc1ef6a4bdc1c3cc  app/packages/app/e2e/browser/assistant-message-render-limit.spec.ts
 34056283b05603a5c1c8c6ea7603240fe9e8c22960b5f1be030cd68ebf71dc8f  app/packages/app/e2e/browser/background-agents.spec.ts
 3e2c812f6570d3b12c9c9dd3b7c109dd159334682f685c3083df7e7b0f6dadb1  app/packages/app/e2e/browser/bottom-sheet-reopen.spec.ts
@@ -2696,7 +2695,6 @@ d34c51d5c40c96fc51ec50ef77df04a957cd3e94ab67386e634525c85071622c  app/packages/c
 20ace7b92f426aa592ab306e67f9fdaecc091064caa855cab5b055f76e989ebc  app/packages/cli/tests/37-hub-deploy.test.ts
 e43c3029d6a075afa2f58ee78d60c24e718afb24716470be638c4a7314606fbb  app/packages/cli/tests/39-terminal-workspace.test.ts
 2e7c074a8f798076c0470acce7db3180f6834f944cec9a61de2c121376126d03  app/packages/cli/tests/40-daemon-stale-boot-lock.test.ts
-1aa5d28b82487875479ab78e39cc2805bd3de90043a32de71f8f9f0c4ad3f9cc  app/packages/cli/tests/41-daemon-auth-command-errors.test.ts
 7183bfe9f2ef1f77f55dc4bf520490f90c9c08c0cd837ccf1ae646b6c5df981f  app/packages/cli/tests/42-agent-open.test.ts
 7e83b4aa981456cd4284002a51f37fd52c5371fe3fd3dd49f6f1fac9b2c856f6  app/packages/cli/tests/42-test-daemon-ephemeral-port.test.ts
 d64948849aa2c3f37edf8b0e0a4253eafd86289e8564c25c6c4aaf7ac9e5fd85  app/packages/cli/tests/45-daemon-terminals-survive.test.ts
@@ -5208,7 +5206,6 @@ a8750e6f10fcb274ffa778cd997b3037d1de676b51efd9f7d80ebf6225407592  app/plugins/mu
 fe41ce92432a0dca16e87887f2ac8f28e52af734b9cbc7032fa1dcef5d487917  app/plugins/muse-provider/test/fixtures/text-reasoning.ndjson
 a36828fa63e5d611a0a80f62991d26115c70cd54a24ceb8f5fe18f101017a84b  app/plugins/muse-provider/test/fixtures/tools-edit.ndjson
 191175873713afc84e7e99ab6b1ba92105f522857dab830900071660b8127cc3  app/plugins/muse-provider/test/fixtures/unsafe-path.ndjson
-4afe7310020572b6b0ea50b6580dad514949b709d8bf02686a75e65d301002f3  app/plugins/muse-provider/test/provider.test.ts
 0c3337f139e5a3253271e5695af3123c1fe10d7960c9e3163204ce0458fa622d  app/plugins/opencode-go-usage-source/icon.svg
 9868df3ecc6fde34494df43532f623fe537cc6c5c4b730333ee8ada8692c0727  app/plugins/opencode-go-usage-source/server/console.ts
 dc8d34954d1852b6aaec927020e2f7bfbfb8867df36a9b193b3d4f581945bacd  app/plugins/opencode-go-usage-source/server/opencode.ts
