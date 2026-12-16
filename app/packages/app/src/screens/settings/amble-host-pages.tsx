@@ -88,8 +88,8 @@ export function HostToolsAndPromptsPage({ serverId }: { serverId: string }) {
       <View style={settingsStyles.section}>
         <McpToolsSection serverId={serverId} />
         <HostAmbleToolsSection serverId={serverId} />
-        <AutoRestartSection serverId={serverId} />
         <SandboxToolsSettingsSection serverId={serverId} />
+        <AutoRestartSection serverId={serverId} />
       </View>
     </>
   );
