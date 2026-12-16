@@ -1138,6 +1138,35 @@
       "expectedLicense": "Apache-2.0"
     },
     {
+      "id": "code-safety",
+      "directory": "app/extensions/code-safety",
+      "version": "0.1.0",
+      "delivery": "candidate",
+      "requiredNotices": [
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md",
+        "assets/ICONS-LICENSE.txt"
+      ],
+      "members": [
+        "LICENSE",
+        "README.md",
+        "THIRD_PARTY_NOTICES.md",
+        "assets/ICONS-LICENSE.txt",
+        "assets/icon.png",
+        "index.server.ts",
+        "package.json",
+        "paseo-plugin.json",
+        "server/patterns.ts",
+        "server/scan.ts",
+        "server/warning.ts",
+        "server/watcher.ts",
+        "tsconfig.json"
+      ],
+      "inspectionOnly": [],
+      "blockers": [],
+      "expectedLicense": "Apache-2.0"
+    },
+    {
       "id": "craft-anything",
       "directory": "app/extensions/craft-anything",
       "version": "0.1.0",

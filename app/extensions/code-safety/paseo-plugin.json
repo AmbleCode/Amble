@@ -1,0 +1,10 @@
+{
+  "id": "code-safety",
+  "name": "Code Safety Warnings",
+  "category": "plugin",
+  "description": "Warns an agent when it writes risky code, so it can fix it in the same reply.",
+  "icon": "assets/icon.png",
+  "requirements": {
+    "paseo": ">=0.14.0"
+  }
+}
