@@ -701,5 +701,31 @@
       "Enable it, then open Amble Organization from the Command Center. Create an Organization and give an existing Bot the CEO role by its Bot id.",
       "Add coordinators and workers under it. The CEO and coordinators get tools to read the chart, set goals and report; every Bot keeps its own computer, tools and grants."
     ]
+  },
+  {
+    "category": "plugin",
+    "license": "Apache-2.0",
+    "status": "source",
+    "demoUnavailable": "No demo available yet",
+    "id": "computer-health",
+    "name": "Computer Health",
+    "summary": "CPU, memory and disk use of the computer your agents run on, in the sidebar.",
+    "overview": [
+      "A line at the bottom of the sidebar shows how busy the computer running your agents is. Press it for short graphs and space used per disk."
+    ],
+    "dataAccess": [
+      "Reads CPU, memory and disk figures, the computer's name and its uptime on that computer. No network requests."
+    ],
+    "credits": [
+      "Adapted from host-monitor in a31521424/paseo-kit (Apache-2.0, Copyright (c) 2026-present banbxio). See the package's THIRD_PARTY_NOTICES.md."
+    ],
+    "reason": "New in 0.2.7. The download appears once the plugin release is published; installed-build acceptance is pending.",
+    "requirements": ["Requires Amble 0.2.7 or later on the computer running the agents."],
+    "setup": [
+      "Choose Install from this entry and enable the plugin. The readout appears at the bottom of the sidebar."
+    ],
+    "version": "0.1.0",
+    "directory": "extensions/computer-health",
+    "releaseTag": "computer-health-v0.1.0"
   }
 ]
