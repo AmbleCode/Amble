@@ -134,7 +134,7 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
           <TitlebarDragRegion />
           <WindowChromeSafeArea placement="below" />
         </View>
-        {/* A short window scrolls the destinations instead of pushing the page taller. */}
+        {/* The destinations get the whole column down to the computer button, and scroll past it. */}
         <ScrollView style={styles.upper}>
           <View
             ref={upperGroupRef}
@@ -168,7 +168,6 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
             ))}
           </View>
         </ScrollView>
-        <View style={styles.spacer} />
         <View style={styles.group} testID="quick-access-lower">
           <QuickAccessComputers onBeforeNavigate={closeOverlay} />
           <UsageSidebarRoot>
@@ -191,7 +190,6 @@ const styles = StyleSheet.create((theme) => ({
     userSelect: "none",
   },
   dragArea: { position: "relative", alignSelf: "stretch", minHeight: theme.spacing[2] },
-  upper: { alignSelf: "stretch", flexGrow: 0, flexShrink: 1, minHeight: 0 },
+  upper: { alignSelf: "stretch", flex: 1, minHeight: 0, marginBottom: theme.spacing[2] },
   group: { alignItems: "center", gap: theme.spacing[1], paddingBottom: theme.spacing[2] },
-  spacer: { flex: 1, minHeight: theme.spacing[2] },
 }));
