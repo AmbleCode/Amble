@@ -48,6 +48,18 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
     });
   }
 
+  /** Runs `command` in the chat's folder on the host. Needs the host's terminal permission. */
+  async runChatShellCommand(agentId: string, command: string) {
+    if (this.lastServerInfoMessage?.features?.chatShell !== true) {
+      throw new Error("CHAT_SHELL_UNAVAILABLE");
+    }
+    return this.sendNamespacedCorrelatedSessionRequest<"agent.shell.run.response">({
+      message: { type: "agent.shell.run.request", agentId, command },
+      // Above the host's own two-minute limit, so the host's answer arrives first.
+      timeout: 150_000,
+    });
+  }
+
   private requireAgentMemory(): void {
     if (this.lastServerInfoMessage?.features?.agentMemory !== true) {
       throw new Error("AGENT_MEMORY_UNAVAILABLE");

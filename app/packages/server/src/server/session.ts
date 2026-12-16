@@ -2,6 +2,7 @@
 import { handleSidebarAndHistoryRequest } from "./session/sidebar-and-history.js";
 import { HostMemorySession } from "../features/agent-tools/host-memory/index.js";
 import { parseSideQuestion } from "../features/queueing/side-questions/index.js";
+import { ChatShellSession } from "../features/agent-session/chat-shell/index.js";
 import type { QueuedMessageDetailsStore } from "../features/queueing/host-queue/details.js";
 import type { QueuedTurnOptions } from "../features/queueing/host-queue/turn-options.js";
 import { readQueuedImage } from "../features/queueing/host-queue/image.js";
@@ -2136,6 +2137,7 @@ export class Session {
   private readonly computerControlSession: ComputerControlSession;
   private readonly messageReactionsSession: MessageReactionsSession;
   private readonly formDraftsSession: FormDraftsSession;
+  private readonly chatShellSession: ChatShellSession;
   private readonly hostMemorySession: HostMemorySession;
   private readonly chatArtifactsSession: ChatArtifactsSession;
   private readonly sidebarSync: SessionOptions["sidebarSync"];
@@ -2518,6 +2520,14 @@ export class Session {
       canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
       agentExists: async (agentId) =>
         !!agentManager.getAgent(agentId) || !!(await agentStorage.get(agentId)),
+      emitForSource: (message, source) => this.emitForSource(message, source),
+    });
+    this.chatShellSession = new ChatShellSession({
+      // `!command` is a terminal by another door, so it asks what opening a terminal asks.
+      allowed: () =>
+        !this.isCleanedUp && this.authorization.allowsInbound({ type: "create_terminal_request" }),
+      resolveFolder: async (agentId) =>
+        agentManager.getAgent(agentId)?.cwd ?? (await agentStorage.get(agentId))?.cwd ?? null,
       emitForSource: (message, source) => this.emitForSource(message, source),
     });
     this.chatArtifactsSession = new ChatArtifactsSession({
@@ -5273,6 +5283,7 @@ export class Session {
       this.dispatchAgentRelationshipMessage(msg) ??
       this.messageReactionsSession.dispatch(msg, source) ??
       this.formDraftsSession.dispatch(msg, source) ??
+      this.chatShellSession.dispatch(msg, source) ??
       this.hostMemorySession.dispatch(msg, source) ??
       this.chatArtifactsSession.dispatch(msg, source) ??
       this.computerControlSession.dispatch(msg, source) ??
@@ -16473,6 +16484,7 @@ export class Session {
     this.wholeDesktop.revoke();
     this.workspaceScripts.dispose();
     this.messageReactionsSession.dispose();
+    this.chatShellSession.dispose();
     this.unsubscribeMcpRegistryChange();
     this.mcpAppsSession?.dispose();
     void this.engineeringWorkbenchInstance?.dispose();

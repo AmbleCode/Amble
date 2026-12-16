@@ -3890,6 +3890,8 @@ export class VoiceAssistantWebSocketServer {
         ...(this.computerUse ? { computerControlStop: true } : {}),
         // COMPAT(computerDesktopPreview): added in Amble 0.2.6.
         ...(this.computerUse && this.streamEngineRegistry ? { computerDesktopPreview: true } : {}),
+        // COMPAT(chatShell): added in Amble 0.2.7.
+        chatShell: true,
         // COMPAT(messageReactions, ADR-0361): added in Amble 0.2.3.
         ...(this.messageReactions ? { messageReactions: true } : {}),
         // COMPAT(agentFormDrafts): added in Amble 0.2.7.

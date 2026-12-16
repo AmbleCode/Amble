@@ -187,6 +187,7 @@ import {
   MessageReactionsSetRequestSchema,
   MessageReactionsSetResponseSchema,
 } from "./message-reactions.js";
+import { ChatShellRunRequestSchema, ChatShellRunResponseSchema } from "./chat-shell.js";
 import {
   AgentFormDraftGetRequestSchema,
   AgentFormDraftGetResponseSchema,
@@ -5994,6 +5995,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   MessageReactionsSetRequestSchema,
   AgentFormDraftGetRequestSchema,
   AgentFormDraftSetRequestSchema,
+  ChatShellRunRequestSchema,
   ChatArtifactsListRequestSchema,
   ChatArtifactsDeleteRequestSchema,
   ScheduleInspectRequestSchema,
@@ -7015,6 +7017,9 @@ export const ServerInfoStatusPayloadSchema = z
         messageReactions: z.boolean().optional(),
         // COMPAT(agentFormDrafts): added in Amble 0.2.7. The host keeps unsent Bot form input.
         agentFormDrafts: z.boolean().optional(),
+        // COMPAT(chatShell): added in Amble 0.2.7, remove gate once the host floor includes it.
+        // The host runs `!command` from the chat box (agent.shell.run.request).
+        chatShell: z.boolean().optional(),
         // COMPAT(chatArtifacts): added in Amble 0.2.5, remove gate once the host floor includes it.
         // The host keeps each chat's artifact list and its copies (agent.artifacts.*).
         chatArtifacts: z.boolean().optional(),
@@ -11801,6 +11806,7 @@ type SessionOutboundMessageOptions = [
   typeof MessageReactionsSetResponseSchema,
   typeof AgentFormDraftGetResponseSchema,
   typeof AgentFormDraftSetResponseSchema,
+  typeof ChatShellRunResponseSchema,
   typeof ChatArtifactsListResponseSchema,
   typeof ChatArtifactsDeleteResponseSchema,
   typeof MessageReactionsChangedSchema,
@@ -12471,6 +12477,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   MessageReactionsSetResponseSchema,
   AgentFormDraftGetResponseSchema,
   AgentFormDraftSetResponseSchema,
+  ChatShellRunResponseSchema,
   ChatArtifactsListResponseSchema,
   ChatArtifactsDeleteResponseSchema,
   MessageReactionsChangedSchema,
