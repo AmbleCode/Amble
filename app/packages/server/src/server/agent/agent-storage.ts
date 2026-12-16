@@ -749,6 +749,39 @@ export class AgentStorage {
     await this.upsert({ ...record, title });
   }
 
+  /** Marks the one resume attempt as used and returns the record as saved, or null if it is gone. */
+  async claimRestartRecovery(agentId: string): Promise<StoredAgentRecord | null> {
+    await this.load();
+    let claimed = false;
+    await this.queueRecordMutation(agentId, (existing) => {
+      if (!existing) throw new Error("Agent not found");
+      if (existing.archivedAt) return existing;
+      if (!existing.restartRecovery && existing.lastStatus !== "running") return existing;
+      claimed = true;
+      return {
+        ...existing,
+        resumeOnStartup: false,
+        restartRecovery: { ...existing.restartRecovery, resumed: true },
+      };
+    });
+    return claimed ? await this.get(agentId) : null;
+  }
+
+  /** Forgets an unfinished turn that will not be continued. A chat with none is left alone. */
+  async dropRestartRecovery(agentId: string): Promise<void> {
+    await this.load();
+    if (!(await this.get(agentId))?.restartRecovery) return;
+    await this.queueRecordMutation(agentId, (existing) => {
+      if (!existing) throw new Error("Agent not found");
+      const { restartRecovery: _recovery, resumeOnStartup: _resume, ...record } = existing;
+      return {
+        ...record,
+        resumeOnStartup: false,
+        lastStatus: record.lastStatus === "error" ? "error" : "closed",
+      };
+    });
+  }
+
   async markRestartRecoveryFailed(agentId: string, code: string): Promise<void> {
     await this.load();
     await this.queueRecordMutation(agentId, (existing) => {

@@ -9500,6 +9500,11 @@ export class AgentManager {
     }
     if (cause === "stop") {
       for (const listener of this.stopListeners) listener(agentId);
+      // Saved before the provider answers: a daemon that dies mid-Stop must not resume this turn.
+      if (agent.restartRecovery) {
+        agent.restartRecovery = { ...agent.restartRecovery, stopped: true };
+        this.enqueueBackgroundPersist(agent);
+      }
       if (stopEntry && typeof agent.session.forceInterrupt === "function") {
         stopEntry.canForce = true;
         if (this.timedOutStopRuns.has(run)) {
@@ -10707,6 +10712,9 @@ export class AgentManager {
     turnId: string | undefined,
     options?: AgentRunOptions,
   ): void {
+    const resumed =
+      options?.isRestartRecovery ||
+      (agent.restartRecovery?.turnId === turnId && agent.restartRecovery?.resumed);
     const previousRoutingBlock =
       agent.restartRecovery?.turnId === turnId
         ? agent.restartRecovery?.routingEntryBlocked
@@ -10715,6 +10723,7 @@ export class AgentManager {
       previousRoutingBlock === true ? true : (options?.routingEntryBlocked ?? previousRoutingBlock);
     agent.restartRecovery = {
       turnId,
+      ...(resumed ? { resumed: true } : {}),
       ...(routingEntryBlocked !== undefined ? { routingEntryBlocked } : {}),
       clientMessageId: options?.clientMessageId,
       principalId: options?.restartPrincipalId ?? agent.restartRecovery?.principalId,
@@ -11146,6 +11155,10 @@ export class AgentManager {
     this.runs.clearAgentRun(agent.id);
     return {
       ...agent,
+      // Closing drops the pending requests; the next start must still know it was waiting.
+      ...(agent.restartRecovery && agent.pendingPermissions.size
+        ? { restartRecovery: { ...agent.restartRecovery, awaitingPermission: true } }
+        : {}),
       lifecycle: "closed",
       session: null,
       activeForegroundTurnId: null,

@@ -1432,6 +1432,9 @@ test("an empty first Goal successor pauses and saved intent cannot use generic r
     throw new Error("Unexpected automatic recovery");
   });
   const recovery = new AgentRestartRecovery({
+    enabled: () => true,
+    claim: (id) => h.storage.claimRestartRecovery(id),
+    abandon: (id) => h.storage.dropRestartRecovery(id),
     list: async () => [saved],
     get: async () => saved,
     isRunning: () => false,

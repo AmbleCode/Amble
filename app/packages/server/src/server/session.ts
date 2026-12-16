@@ -10530,6 +10530,9 @@ export class Session {
     try {
       // Stopping a chat needs the same access to it as sending to it.
       await this.assertRemoteMessageAllowed(agentId);
+      // A chat a restart cut off is not running yet. Stop means it is not resumed either.
+      if (!this.agentManager.hasInFlightRun(agentId))
+        await this.agentStorage.dropRestartRecovery(agentId);
       await cancelAgentRunCommand(
         { agentManager: this.agentManager, logger: this.sessionLogger },
         agentId,

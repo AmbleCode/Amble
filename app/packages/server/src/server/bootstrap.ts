@@ -289,6 +289,9 @@ import {
   createRestartRecoveryContinuation,
   isRestartRecoveryPending,
   resolveRestartRecoveryPrompt,
+  describeCutOffStep,
+  withCutOffStep,
+  RESTART_RECOVERY_PROMPT,
 } from "./agent/restart-recovery/index.js";
 import { DEFAULT_RESUME_PROMPT } from "@getpaseo/protocol/restart-recovery";
 import { ensureUnarchivedAgentLoaded } from "./agent/agent-loading.js";
@@ -2279,6 +2282,8 @@ async function assemblePaseoDaemon({
         logger,
         unarchive: false,
         resumesTurn: true,
+        // Marks the turn, so another restart during it does not resume it again.
+        runOptions: { isRestartRecovery: true },
       });
     },
     report: (agentId, err) => logger.error({ agentId, err }, "Agent restart recovery failed"),
@@ -4440,6 +4445,9 @@ async function assemblePaseoDaemon({
 
   // COMPAT(amble): Amble's unfinished-turn recovery runs after host services are ready.
   const agentRestartRecovery = new AgentRestartRecovery({
+    enabled: () => daemonConfigStore.get().resumeOnStartup === true,
+    claim: (id) => agentStorage.claimRestartRecovery(id),
+    abandon: (id) => agentStorage.dropRestartRecovery(id),
     list: async () =>
       (await agentStorage.listAll()).filter(
         (record) =>
@@ -4468,7 +4476,12 @@ async function assemblePaseoDaemon({
       },
     }),
     // Read live so a resume prompt changed after startup applies to the next recovery.
-    prompt: () => resolveRestartRecoveryPrompt(daemonConfigStore.get().resumePrompt),
+    prompt: async (id) =>
+      withCutOffStep(
+        resolveRestartRecoveryPrompt(daemonConfigStore.get().resumePrompt),
+        RESTART_RECOVERY_PROMPT,
+        describeCutOffStep(await agentManager.getTimeline(id).catch(() => [])),
+      ),
     continue: createRestartRecoveryContinuation({
       getRecord: (id) => agentStorage.get(id),
       manager: agentManager,
