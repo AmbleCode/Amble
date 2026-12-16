@@ -193,13 +193,23 @@ describe("New Bot's computer", () => {
     await expect.element(page.getByTestId("bots-new-bot-computer")).toHaveTextContent("Desk PC");
   });
 
-  it("only names a single computer", async () => {
+  it.each([1440, 390])("is a selector with a single computer at %ipx", async (width) => {
     saveComputers(computer("desk", "Desk PC"));
+    await open(width);
+    await expect.element(page.getByTestId("bots-new-bot-computer")).toHaveTextContent("Desk PC");
+    await expect.element(page.getByText("Chats, files and schedules stay here.")).toBeVisible();
+    await page.getByTestId("bots-new-bot-computer").click();
+    await expect.element(page.getByRole("button", { name: "Desk PC", exact: true })).toBeVisible();
+  });
+
+  it("keeps Create off only until a name is typed, and makes the Bot on the default", async () => {
     await open();
-    await expect
-      .element(page.getByTestId("bots-new-bot-computer-only"))
-      .toHaveTextContent("Desk PC");
-    expect(page.getByTestId("bots-new-bot-computer").query()).toBeNull();
+    await expect.element(page.getByTestId("bots-new-bot-computer")).toHaveTextContent("Desk PC");
+    await expect.element(create()).toBeDisabled();
+    await page.getByPlaceholder("Research").fill("Planner");
+    await expect.element(create()).toBeEnabled();
+    await create().click();
+    await expect.poll(() => made()?.computerBinding?.serverId).toBe("desk");
   });
 
   it("says why, and does not create, when no computer can take a Bot", async () => {
