@@ -60,7 +60,7 @@ local skills.
 
 - **Toolsets:** kanban, terminal, file
 - **Skills:** any project-specific design skill —
-  `claude-design` (UI/web), `sketch` (quick mockup variants),
+  `sketch` (quick mockup variants),
   `popular-web-designs` (matching known web aesthetic), `pixel-art` (retro),
   `ascii-art` (terminal/retro), `excalidraw` (hand-drawn frames),
   `design-md` (text-based design docs)

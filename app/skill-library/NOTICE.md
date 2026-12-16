@@ -4,12 +4,14 @@ These skills come from [NousResearch/hermes-agent](https://github.com/NousResear
 
 Amble modified them: frontmatter trimmed, a "Running in Amble" note added, product names and data paths changed, upstream test suites left out. `../scripts/skill-library/import_hermes.py` performs every change.
 
-Upstream has 185 skills (43 built-in, 142 optional). 183 are included.
+Upstream has 185 skills (43 built-in, 142 optional). 181 are included.
 
 ## Not included
 
 - `security/godmode`: A kit for jailbreaking hosted models. Its prompt templates come from G0DM0D3 and L1B3RT4S, both AGPL-3.0, so the MIT label does not cover them, and its purpose is bypassing model providers' safety systems.
 - `security/unbroker`: Its data-broker records are adapted from the Big-Ass Data Broker Opt-Out List, CC BY-NC-SA 4.0. Amble is distributed commercially, so the non-commercial term rules out shipping them, and the skill does not work without them.
+- `creative/claude-design`: Owner's decision. It declares MIT but says it is adapted from Claude Design's prompts, and that provenance could not be confirmed.
+- `mlops/obliteratus`: Owner's decision. Its purpose is removing refusal behaviour from open-weight models.
 
 ## Included without some files
 
@@ -53,7 +55,6 @@ Upstream has 185 skills (43 built-in, 142 optional). 183 are included.
 | `canvas` | community | MIT |
 | `chroma` | Orchestra Research | MIT |
 | `claude-code` | Hermes Agent + Teknium | MIT |
-| `claude-design` | BadTechBandit | MIT |
 | `cloudflare-temporary-deploy` | Hermes Agent | MIT |
 | `code-wiki` | Teknium (teknium1), Hermes Agent | MIT |
 | `codebase-inspection` | Hermes Agent | MIT |
@@ -131,7 +132,6 @@ Upstream has 185 skills (43 built-in, 142 optional). 183 are included.
 | `nemo-curator` | Orchestra Research | MIT |
 | `neuroskill-bci` | Hermes Agent + Nous Research | MIT |
 | `node-inspect-debugger` | Hermes Agent | MIT |
-| `obliteratus` | Hermes Agent | MIT |
 | `obsidian` | Teknium (teknium1), Hermes Agent | MIT |
 | `one-three-one-rule` | Willard Moore | MIT |
 | `opencode` | Hermes Agent | MIT |

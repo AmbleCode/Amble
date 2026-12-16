@@ -25,6 +25,48 @@ EXCLUDED = {
         "CC BY-NC-SA 4.0. Amble is distributed commercially, so the non-commercial term "
         "rules out shipping them, and the skill does not work without them."
     ),
+    "creative/claude-design": (
+        "Owner's decision. It declares MIT but says it is adapted from Claude Design's prompts, "
+        "and that provenance could not be confirmed."
+    ),
+    "mlops/obliteratus": (
+        "Owner's decision. Its purpose is removing refusal behaviour from open-weight models."
+    ),
+}
+
+# Lines in included skills that send the agent to an excluded one. Each must match exactly once,
+# after adaptation, so an upstream change to any of them is noticed.
+FIXUPS = {
+    "design-md/SKILL.md": [(
+        "instead. For *process and taste* when designing a one-off HTML artifact\n"
+        "from scratch (prototype, deck, landing page, component lab), use\n"
+        "`claude-design`. This skill is for the *formal spec file* itself.",
+        "instead. This skill is for the *formal spec file* itself.",
+    )],
+    "kanban-video-orchestrator/references/examples.md": [
+        ("style frames (loads `claude-design` for UI mockups)", "style frames for UI mockups"),
+        ("- `claude-design` skill for UI mockups maps directly to the product video idiom\n", ""),
+    ],
+    "kanban-video-orchestrator/references/role-archetypes.md": [
+        ("`claude-design` (UI/web), `sketch`", "`sketch`"),
+    ],
+    "kanban-video-orchestrator/references/tool-matrix.md": [
+        ("| `claude-design` | Design one-off HTML artifacts (landing, deck, prototype) | Concept artist for product video style frames; storyboarder for UI-heavy content |\n", ""),
+        ("    # - claude-design       (UI / web product video)\n", ""),
+    ],
+    "popular-web-designs/SKILL.md": [(
+        "- **`claude-design`** — use for the design *process and taste* (scoping a brief,\n"
+        "  producing variants, verifying a local HTML artifact, avoiding AI-design slop).\n"
+        "  Pair it with this skill when the user wants a thoughtfully-designed page styled\n"
+        "  after a known brand: `claude-design` drives the workflow, this skill supplies\n"
+        "  the visual vocabulary.\n",
+        "",
+    )],
+    "sketch/SKILL.md": [(
+        "- User wants a production component — use `claude-design` or build it properly\n"
+        "- User wants a polished one-off HTML artifact (landing page, deck) — `claude-design`\n",
+        "- User wants a production component or a polished one-off HTML artifact — build it properly\n",
+    )],
 }
 
 # Skill shipped, listed files left out. Paths are relative to the skill folder.
@@ -179,6 +221,7 @@ def main(source, commit, output):
     os.makedirs(output)
 
     index = []
+    unapplied = {(path, old) for path, edits in FIXUPS.items() for old, _ in edits}
     for top, group, rel, folder in included:
         with open(os.path.join(folder, "SKILL.md"), encoding="utf-8") as handle:
             frontmatter = FRONTMATTER.match(handle.read()).group(1)
@@ -226,6 +269,11 @@ def main(source, commit, output):
                         body = adapt_paths(body, names)
                         if filename.lower().endswith(".md"):
                             body = adapt_prose(body)
+                    for old, new in FIXUPS.get(f"{name}/{inner}", ()):
+                        if body.count(old) != 1:
+                            sys.exit(f"{name}/{inner}: fixup no longer matches: {old[:80]!r}")
+                        body = body.replace(old, new)
+                        unapplied.discard((f"{name}/{inner}", old))
                     if inner == "SKILL.md":
                         header += amble_note(text[body_start:], f"{top}/{rel}")
                     data = (header + body).encode("utf-8")
@@ -243,6 +291,9 @@ def main(source, commit, output):
                 **({"needsHermes": True} if hermes_only else {}),
             }
         )
+
+    if unapplied:
+        sys.exit(f"fixups for files that were not imported: {sorted(unapplied)}")
 
     index.sort(key=lambda row: row["name"])
     with open(os.path.join(output, "index.json"), "w", encoding="utf-8", newline="\n") as handle:

@@ -33,10 +33,10 @@ afterEach(async () => {
 });
 
 describe("the shipped library", () => {
-  test("offers 43 built-in and 140 optional skills, none of them on", async () => {
+  test("offers 42 built-in and 139 optional skills, none of them on", async () => {
     const items = await listLibrarySkills(targets);
-    expect(items.filter((item) => item.library?.group === "built-in")).toHaveLength(43);
-    expect(items.filter((item) => item.library?.group === "optional")).toHaveLength(140);
+    expect(items.filter((item) => item.library?.group === "built-in")).toHaveLength(42);
+    expect(items.filter((item) => item.library?.group === "optional")).toHaveLength(139);
     expect(items.some((item) => item.installed)).toBe(false);
   });
 
@@ -49,8 +49,10 @@ describe("the shipped library", () => {
     }
   });
 
-  test("leaves out what cannot be redistributed", () => {
+  test("leaves out what is excluded", () => {
     for (const left of [
+      "claude-design",
+      "obliteratus",
       "godmode",
       "unbroker",
       "research-paper-writing/templates/icml2026",

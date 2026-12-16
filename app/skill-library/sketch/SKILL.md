@@ -23,8 +23,7 @@ Load this when the user says things like "sketch this screen", "show me what X c
 
 ## When NOT to use this
 
-- User wants a production component — use `claude-design` or build it properly
-- User wants a polished one-off HTML artifact (landing page, deck) — `claude-design`
+- User wants a production component or a polished one-off HTML artifact — build it properly
 - User wants a diagram — `excalidraw`, `architecture-diagram`
 - The design is already locked — just build it
 

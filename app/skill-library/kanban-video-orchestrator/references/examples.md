@@ -51,7 +51,7 @@ terminal + UI screen recordings, voiceover, CTA at end. Square 1:1.
 **Team:**
 - `director`
 - `copywriter` — taglines, voiceover script, CTA (loads `humanizer`)
-- `concept-artist` — style frames (loads `claude-design` for UI mockups)
+- `concept-artist` — style frames for UI mockups
 - `renderer-motion-graphics` — animated UI sequences (Remotion CLI)
 - `renderer-ascii` — terminal-style demo scenes (loads `ascii-video`)
 - `voice-talent` — VO via ElevenLabs
@@ -79,7 +79,6 @@ T8  masterer              1:1, 9:16, 16:9 variants                (parent: T7)
 **Key choices:**
 - Multiple specialized renderers (motion-graphics + ASCII) coexist
 - Captioner is included because muted autoplay is the norm on social
-- `claude-design` skill for UI mockups maps directly to the product video idiom
 
 ## Example 3 — Music video (synced to provided track)
 

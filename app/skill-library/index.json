@@ -267,14 +267,6 @@
       "hasScripts": false
     },
     {
-      "name": "claude-design",
-      "description": "Design one-off HTML artifacts (landing, deck, prototype).",
-      "group": "built-in",
-      "category": "creative",
-      "license": "MIT",
-      "hasScripts": false
-    },
-    {
       "name": "cloudflare-temporary-deploy",
       "description": "Deploy a Worker live, no account, via wrangler --temporary.",
       "group": "optional",
@@ -893,14 +885,6 @@
       "description": "Debug Node.js via --inspect + Chrome DevTools Protocol CLI.",
       "group": "optional",
       "category": "software-development",
-      "license": "MIT",
-      "hasScripts": false
-    },
-    {
-      "name": "obliteratus",
-      "description": "OBLITERATUS: abliterate LLM refusals (diff-in-means).",
-      "group": "optional",
-      "category": "mlops",
       "license": "MIT",
       "hasScripts": false
     },

@@ -26,7 +26,6 @@ called from the terminal toolset; they don't appear in `always_load`.
 
 | Skill | What it does | Best fit for |
 |-------|--------------|--------------|
-| `claude-design` | Design one-off HTML artifacts (landing, deck, prototype) | Concept artist for product video style frames; storyboarder for UI-heavy content |
 | `design-md` | Design markdown docs | Concept artist documenting visual specs |
 | `popular-web-designs` | Reference patterns for popular web designs | Concept artist; cinematographer when matching a known UI aesthetic |
 | `sketch` | Throwaway HTML mockups (2-3 design variants to compare) | Concept artist exploring directions; storyboarder for UI flows |
@@ -124,7 +123,6 @@ toolsets:
 skills:
   always_load:
     # plus one or more (style-dependent):
-    # - claude-design       (UI / web product video)
     # - sketch              (quick mockup variants)
     # - excalidraw          (hand-drawn frames)
     # - ascii-art           (ASCII style frames)
