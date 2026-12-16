@@ -1046,6 +1046,34 @@ function isSessionServerInfoUnchanged(input: {
   );
 }
 
+function buildSessionServerInfo(
+  input: Omit<Parameters<typeof isSessionServerInfoUnchanged>[0], "currentServerInfo">,
+): NonNullable<SessionState["serverInfo"]> {
+  return {
+    serverId: input.nextServerId,
+    hostname: input.nextHostname,
+    version: input.nextVersion,
+    ...(input.nextMachineKind !== null ? { machineKind: input.nextMachineKind } : {}),
+    ...(input.nextDesktopManaged !== undefined ? { desktopManaged: input.nextDesktopManaged } : {}),
+    ...(input.nextPasswordConfigured !== undefined
+      ? { passwordConfigured: input.nextPasswordConfigured }
+      : {}),
+    ...(input.nextPasswordManagedByEnv !== undefined
+      ? { passwordManagedByEnv: input.nextPasswordManagedByEnv }
+      : {}),
+    ...(input.nextLocalCredentialAuth !== undefined
+      ? { localCredentialAuth: input.nextLocalCredentialAuth }
+      : {}),
+    ...(input.nextPermissions ? { permissions: input.nextPermissions } : {}),
+    ...(input.nextCapabilities ? { capabilities: input.nextCapabilities } : {}),
+    ...(input.nextFeatures ? { features: input.nextFeatures } : {}),
+    ...(input.nextHostTier ? { hostTier: input.nextHostTier } : {}),
+    ...(input.nextPlatform ? { platform: input.nextPlatform } : {}),
+    ...(input.nextCloudComputer ? { cloudComputer: input.nextCloudComputer } : {}),
+    ...(input.nextRecoveredDatabase ? { recoveredDatabase: input.nextRecoveredDatabase } : {}),
+  };
+}
+
 function isServerInfoIdentityUnchanged(input: {
   currentServerInfo: SessionState["serverInfo"] | undefined;
   nextHostname: string | null;
@@ -1258,31 +1286,23 @@ export const useSessionStore = create<SessionStore>()(
               ...prev.sessions,
               [serverId]: {
                 ...session,
-                serverInfo: {
-                  serverId: info.serverId,
-                  hostname: nextHostname,
-                  version: nextVersion,
-                  ...(nextMachineKind !== null ? { machineKind: nextMachineKind } : {}),
-                  ...(nextDesktopManaged !== undefined
-                    ? { desktopManaged: nextDesktopManaged }
-                    : {}),
-                  ...(nextPasswordConfigured !== undefined
-                    ? { passwordConfigured: nextPasswordConfigured }
-                    : {}),
-                  ...(nextPasswordManagedByEnv !== undefined
-                    ? { passwordManagedByEnv: nextPasswordManagedByEnv }
-                    : {}),
-                  ...(nextLocalCredentialAuth !== undefined
-                    ? { localCredentialAuth: nextLocalCredentialAuth }
-                    : {}),
-                  ...(nextPermissions ? { permissions: nextPermissions } : {}),
-                  ...(nextCapabilities ? { capabilities: nextCapabilities } : {}),
-                  ...(nextFeatures ? { features: nextFeatures } : {}),
-                  ...(nextHostTier ? { hostTier: nextHostTier } : {}),
-                  ...(nextPlatform ? { platform: nextPlatform } : {}),
-                  ...(nextCloudComputer ? { cloudComputer: nextCloudComputer } : {}),
-                  ...(nextRecoveredDatabase ? { recoveredDatabase: nextRecoveredDatabase } : {}),
-                },
+                serverInfo: buildSessionServerInfo({
+                  nextServerId: info.serverId,
+                  nextHostname,
+                  nextVersion,
+                  nextMachineKind,
+                  nextDesktopManaged,
+                  nextPasswordConfigured,
+                  nextPasswordManagedByEnv,
+                  nextLocalCredentialAuth,
+                  nextPermissions,
+                  nextCapabilities,
+                  nextFeatures,
+                  nextHostTier,
+                  nextPlatform,
+                  nextCloudComputer,
+                  nextRecoveredDatabase,
+                }),
               },
             },
           };

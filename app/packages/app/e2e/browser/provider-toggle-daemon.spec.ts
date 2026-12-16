@@ -63,12 +63,14 @@ test("daemon stays responsive when a provider is toggled", async ({
     // answering pings meanwhile, so wait a bounded time and let a slow refresh run on in the
     // background, which is also what the app does.
     let refreshMs: number | null = null;
-    const refresh = admin.refreshProvidersSnapshot({}).then(
-      () => {
+    const refresh = (async () => {
+      try {
+        await admin.refreshProvidersSnapshot({});
         refreshMs = Date.now() - t1;
-      },
-      () => undefined,
-    );
+      } catch {
+        // A slow or failed refresh is not what this test measures.
+      }
+    })();
     await Promise.race([refresh, new Promise((resolve) => setTimeout(resolve, 8_000))]);
     await new Promise((resolve) => setTimeout(resolve, 1500));
     const r = {
