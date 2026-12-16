@@ -80,6 +80,11 @@ import {
   resolveScheduleMaxRuns,
   resolveScheduleNewAgentSelection,
 } from "@/schedules/schedule-form-submission";
+import {
+  buildScheduleContextFromSubmission,
+  buildScheduleContextFromUpdate,
+} from "@/schedules/schedule-form-submission";
+import { ScheduleContextFromField } from "@/components/schedules/schedule-context-from-field";
 import { useScheduleFormModel } from "@/schedules/use-schedule-form-model";
 import { useScheduleFormProviderSnapshot } from "@/schedules/use-schedule-form-provider-snapshot";
 import { scheduleFormBlocker } from "@/schedules/schedule-form-model";
@@ -461,6 +466,7 @@ function OpenScheduleFormSheet({
         ...(state.submitCadence ? { cadence: state.submitCadence } : {}),
         ...(promptEdited ? buildSchedulePromptSubmission(state) : {}),
         ...(runOnEdited ? { runOn: state.runOn } : {}),
+        ...buildScheduleContextFromUpdate(state, schedule.contextFrom),
       });
       return true;
     }
@@ -480,6 +486,7 @@ function OpenScheduleFormSheet({
         cadence: requireCronCadence(state.submitCadence),
         target,
         ...(state.runOn.type === "cloud" ? { runOn: state.runOn } : {}),
+        ...buildScheduleContextFromSubmission(state, undefined),
         ...(maxRuns != null ? { maxRuns } : {}),
       });
     } catch (error) {
@@ -521,6 +528,7 @@ function OpenScheduleFormSheet({
         ...(state.submitCadence ? { cadence: state.submitCadence } : {}),
         newAgentConfig,
         ...(runOnEdited ? { runOn: state.runOn } : {}),
+        ...buildScheduleContextFromUpdate(state, schedule.contextFrom),
         maxRuns,
       });
       return true;
@@ -539,6 +547,7 @@ function OpenScheduleFormSheet({
       cadence: requireCronCadence(state.submitCadence),
       target,
       ...(state.runOn.type === "cloud" ? { runOn: state.runOn } : {}),
+      ...buildScheduleContextFromSubmission(state, undefined),
       ...(maxRuns != null ? { maxRuns } : {}),
     });
     return true;
@@ -849,6 +858,14 @@ function NewAgentFormFields({
             keyboardType="number-pad"
           />
         </Field>
+
+        <ScheduleContextFromField
+          serverId={state.selectedServerId}
+          scheduleId={schedule?.id ?? null}
+          value={state.contextFrom}
+          onChange={model.setContextFrom}
+          size={controlSize}
+        />
 
         <CadenceCronEditor controller={cadence} size={controlSize} />
       </ScheduleDisclosure>

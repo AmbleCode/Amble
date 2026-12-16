@@ -1095,6 +1095,8 @@ export type ProjectListOptions = Omit<ProjectListRequest, "type" | "requestId"> 
   requestId?: string;
 };
 export interface CreateScheduleOptions {
+  // COMPAT(scheduleContextFrom): needs a host that advertises it.
+  contextFrom?: string;
   prompt: string;
   taskMode?: PromptTaskMode;
   name?: string | null;
@@ -1158,6 +1160,8 @@ export interface UpdateScheduleOptions {
   newAgentConfig?: UpdateScheduleNewAgentConfig;
   // COMPAT(botRunTarget): `{type:"local"}` clears a Cloud target.
   runOn?: ScheduleRunOn;
+  // COMPAT(scheduleContextFrom): null stops reading another schedule's result.
+  contextFrom?: string | null;
   maxRuns?: number | null;
   expiresAt?: string | null;
   requestId?: string;
@@ -8418,6 +8422,12 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   /** An older host would reject or misread a one-time cadence it never advertised. */
+  // COMPAT(scheduleContextFrom): an older host would drop the field and run without the result.
+  private assertScheduleContextFromSupported(): void {
+    if (this.lastServerInfoMessage?.features?.scheduleContextFrom !== true)
+      throw new Error("SCHEDULE_CONTEXT_FROM_UNSUPPORTED");
+  }
+
   private assertCadenceSupported(cadence: UpdateScheduleOptions["cadence"]): void {
     const features = this.lastServerInfoMessage?.features;
     if (cadence?.type === "at" && features?.scheduleAt !== true)
@@ -8434,10 +8444,12 @@ export class DaemonClientCore extends AmbleClientHost {
       this.lastServerInfoMessage?.features?.botRunTarget !== true
     )
       throw new Error("BOT_RUN_TARGET_UNSUPPORTED");
+    if (options.contextFrom) this.assertScheduleContextFromSupported();
     return this.sendCorrelatedSessionRequest({
       requestId: options.requestId,
       message: {
         type: "schedule/create",
+        ...(options.contextFrom ? { contextFrom: options.contextFrom } : {}),
         prompt: options.prompt,
         ...(options.taskMode !== undefined ? { taskMode: options.taskMode } : {}),
         cadence: options.cadence,
@@ -8515,11 +8527,13 @@ export class DaemonClientCore extends AmbleClientHost {
     const omitCloudRunOn =
       options.runOn?.type === "cloud" &&
       this.lastServerInfoMessage?.features?.botRunTarget !== true;
+    if (options.contextFrom !== undefined) this.assertScheduleContextFromSupported();
     return this.sendCorrelatedSessionRequest({
       requestId: options.requestId,
       message: {
         type: "schedule/update",
         scheduleId: options.id,
+        ...(options.contextFrom !== undefined ? { contextFrom: options.contextFrom } : {}),
         ...(options.taskMode !== undefined ? { taskMode: options.taskMode } : {}),
         ...(options.name !== undefined ? { name: options.name } : {}),
         ...(options.prompt !== undefined ? { prompt: options.prompt } : {}),

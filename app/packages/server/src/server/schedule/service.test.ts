@@ -388,6 +388,61 @@ describe("ScheduleService", () => {
     expect(inspected.nextRunAt).toBe("2026-01-01T00:02:00.000Z");
   });
 
+  test("one schedule's last result is added to the next schedule's run, and nothing is stored", async () => {
+    const prompts: string[] = [];
+    const service = createScheduleService({
+      paseoHome: tempDir,
+      logger: createTestLogger(),
+      agentManager: new AgentManager({ logger: createTestLogger() }),
+      agentStorage,
+      providerSnapshotManager: NO_UNATTENDED_SCHEDULE_POLICY,
+      now: () => now,
+      runner: async (schedule) => {
+        prompts.push(schedule.prompt);
+        return { agentId: null, output: "three reviews are waiting" };
+      },
+    });
+    const target = {
+      type: "new-agent" as const,
+      config: { provider: "claude", cwd: tempDir },
+    };
+    const cadence = { type: "cron" as const, expression: "0 9 * * *" };
+    const briefing = await service.create({
+      name: "Briefing",
+      prompt: "Brief me",
+      cadence,
+      target,
+    });
+    const plan = await service.create({
+      prompt: "Plan my day",
+      cadence,
+      target,
+      contextFrom: briefing.id,
+    });
+
+    await service.runOnce(plan.id);
+    await vi.waitFor(() => expect(prompts).toHaveLength(1));
+    expect(prompts[0]).toContain("has no result yet");
+
+    await service.runOnce(briefing.id);
+    await vi.waitFor(async () =>
+      expect((await service.inspect(briefing.id)).runs[0]?.status).toBe("succeeded"),
+    );
+    await vi.waitFor(async () =>
+      expect((await service.inspect(plan.id)).runs[0]?.status).toBe("succeeded"),
+    );
+    await service.runOnce(plan.id);
+    await vi.waitFor(() => expect(prompts).toHaveLength(3));
+    expect(prompts[2]).toMatch(/^Plan my day\n\nLast result of "Briefing"/u);
+    expect(prompts[2]).toContain("> three reviews are waiting");
+    expect((await service.inspect(plan.id)).prompt).toBe("Plan my day");
+
+    await expect(service.update({ id: plan.id, contextFrom: plan.id })).rejects.toThrow(
+      "own result",
+    );
+    expect((await service.update({ id: plan.id, contextFrom: null })).contextFrom).toBeUndefined();
+  });
+
   test("a due existing-agent recurrence waits for its busy conversation without a failure", async () => {
     const manager = new AgentManager({ logger: createTestLogger() });
     const agentId = "00000000-0000-0000-0000-0000000000b1";

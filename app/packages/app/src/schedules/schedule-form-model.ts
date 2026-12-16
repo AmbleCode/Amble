@@ -151,6 +151,8 @@ export interface ScheduleFormState {
   /** Edit only: the name differs from the saved one. */
   nameChanged: boolean;
   maxRuns: string;
+  /** Id of the schedule whose last result this one starts from; empty for none. */
+  contextFrom: string;
   cadence: ScheduleCadence;
   submitCadence: CronCadence | undefined;
   /** COMPAT(botRunTarget): where this Bot run happens; absent in old records is local. */
@@ -213,6 +215,7 @@ export interface ScheduleFormModel {
   setName: (value: string) => void;
   setPrompt: (value: string) => void;
   setMaxRuns: (value: string) => void;
+  setContextFrom: (value: string) => void;
   setCadence: (value: ScheduleCadence) => void;
   setRunOn: (value: ScheduleRunOn) => void;
   setIsolation: (value: "local" | "worktree") => void;
@@ -968,6 +971,7 @@ function buildInitialState(snapshot: ScheduleFormSnapshot): ScheduleFormState {
       ? { prompt: snapshot.defaults.initialAgentTarget.prompt }
       : {}),
     maxRuns: formatInitialMaxRuns(snapshot.schedule),
+    contextFrom: snapshot.schedule?.contextFrom ?? "",
     cadence: initialCadence,
     submitCadence: resolveInitialSubmitCadence(snapshot.schedule, initialCadence),
     runOn: snapshot.schedule?.runOn ?? { type: "local" },
@@ -1551,6 +1555,9 @@ export function openScheduleForm(snapshot: ScheduleFormSnapshot): ScheduleFormMo
     },
     setMaxRuns(value) {
       publish({ ...state, maxRuns: value });
+    },
+    setContextFrom(value) {
+      publish({ ...state, contextFrom: value });
     },
     setCadence(value) {
       // The recurring editor cannot retime or convert an existing one-shot or reset schedule.

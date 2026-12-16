@@ -139,7 +139,10 @@ export class ScheduleSession {
           ? { type: "agent" as const, agentId: request.target.agentId }
           : request.target;
       await this.assertMayPrompt(null, { target });
+      // Reading a schedule's result asks what editing that schedule asks.
+      if (request.contextFrom) await this.assertMayPrompt(request.contextFrom);
       const schedule = await this.scheduleService.create({
+        ...(request.contextFrom ? { contextFrom: request.contextFrom } : {}),
         routingEntryBlocked: this.routingEntryBlocked(),
         prompt: request.prompt,
         ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),
@@ -349,6 +352,7 @@ export class ScheduleSession {
       const routingEntryBlocked = this.routingEntryBlocked();
       // Both what it targets now and what the edit would make it target.
       await this.assertMayPrompt(request.scheduleId);
+      if (request.contextFrom) await this.assertMayPrompt(request.contextFrom);
       if (request.newAgentConfig?.provider)
         await this.assertMayPrompt(request.scheduleId, {
           provider: request.newAgentConfig.provider,
@@ -356,6 +360,7 @@ export class ScheduleSession {
       const schedule = await this.scheduleService.update(
         {
           id: request.scheduleId,
+          ...(request.contextFrom !== undefined ? { contextFrom: request.contextFrom } : {}),
           ...(request.name !== undefined ? { name: request.name } : {}),
           ...(request.prompt !== undefined ? { prompt: request.prompt } : {}),
           ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),
