@@ -30,14 +30,22 @@ vi.mock("react-native-unistyles", async () => {
 });
 vi.mock("react-i18next", async () => {
   const { agentMemoryResources } = await import("@/i18n/resources/agent-memory");
-  const t = (key: string) =>
-    key
-      .split(".")
-      .slice(1)
-      .reduce<unknown>(
-        (value, part) => (value as Record<string, unknown>)[part],
-        agentMemoryResources.en,
-      );
+  const t = (key: string, values?: Record<string, unknown>) => {
+    const template = key.startsWith("agentMemory.")
+      ? (key
+          .split(".")
+          .slice(1)
+          .reduce<unknown>(
+            (value, part) => (value as Record<string, unknown>)[part],
+            agentMemoryResources.en,
+          ) as string)
+      : typeof values?.defaultValue === "string"
+        ? values.defaultValue
+        : key;
+    return template.replace(/\{\{(\w+)\}\}/g, (_match, name: string) =>
+      String(values?.[name] ?? name),
+    );
+  };
   return { useTranslation: () => ({ t }), initReactI18next: { type: "3rdParty", init() {} } };
 });
 vi.mock("@/runtime/host-runtime", async () => ({
@@ -84,7 +92,7 @@ const state: AgentMemoryState = {
 let root: Root | undefined;
 let container: HTMLDivElement;
 
-async function show() {
+async function show(computerName: string | null = null) {
   fixture.client.getAgentMemory.mockResolvedValue({ state, error: null });
   fixture.client.applyAgentMemoryChange.mockImplementation(async (change: AgentMemoryChange) => {
     fixture.changes.push(change);
@@ -93,7 +101,9 @@ async function show() {
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
-  await act(async () => root!.render(<AgentMemoryControls serverId="host" />));
+  await act(async () =>
+    root!.render(<AgentMemoryControls serverId="host" computerName={computerName} />),
+  );
 }
 
 afterEach(async () => {
@@ -168,6 +178,11 @@ test("approves a Bot's waiting memory change", async () => {
   expect(fixture.changes).toEqual([
     { kind: "decide", botId: "scout", pendingId: "p1", approve: true },
   ]);
+});
+
+test("shows the computer name above the switches when multiple computers are present", async () => {
+  await show("Studio Mac");
+  expect(container.textContent).toContain("Memory · On Studio Mac");
 });
 
 test("shows nothing to someone who is not the owner", async () => {

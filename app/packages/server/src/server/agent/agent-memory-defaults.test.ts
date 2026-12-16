@@ -1,0 +1,259 @@
+import { expect, onTestFinished, test } from "vitest";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve as resolvePath } from "node:path";
+import { tmpdir } from "node:os";
+import { randomUUID } from "node:crypto";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import {
+  HostMemory,
+  hideDisabledMemoryTools,
+} from "../../features/agent-tools/host-memory/index.js";
+import { createTestLogger } from "../../test-utils/test-logger.js";
+import { AgentManager } from "./agent-manager.js";
+import { AgentStorage } from "./agent-storage.js";
+import { createAgentMcpServer } from "./mcp-server.js";
+import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./tools/paseo-tools.js";
+import type { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
+import type {
+  AgentClient,
+  AgentLaunchContext,
+  AgentPersistenceHandle,
+  AgentProvider,
+  AgentRunResult,
+  AgentSession,
+  AgentSessionConfig,
+  AgentStreamEvent,
+} from "./agent-sdk-types.js";
+
+const logger = createTestLogger();
+
+const CAPABILITIES = {
+  supportsStreaming: false,
+  supportsSessionPersistence: false,
+  supportsSessionListing: true,
+  supportsDynamicModes: false,
+  supportsMcpServers: false,
+  supportsNativePaseoTools: true,
+  supportsReasoningStream: false,
+  supportsToolInvocations: false,
+} as const;
+
+class StubSession implements AgentSession {
+  readonly provider: AgentProvider = "codex";
+  readonly capabilities = CAPABILITIES;
+  readonly id = randomUUID();
+  private subscribers = new Set<(event: AgentStreamEvent) => void>();
+
+  constructor(readonly config: AgentSessionConfig) {}
+
+  async run(): Promise<AgentRunResult> {
+    return { sessionId: this.id, finalText: "", timeline: [] };
+  }
+  subscribe(cb: (event: AgentStreamEvent) => void) {
+    this.subscribers.add(cb);
+    return () => this.subscribers.delete(cb);
+  }
+  async *streamHistory(): AsyncGenerator<AgentStreamEvent> {}
+  async getRuntimeInfo() {
+    return {
+      provider: this.provider,
+      sessionId: this.id,
+      model: this.config.model ?? null,
+      modeId: this.config.modeId ?? null,
+    };
+  }
+  async getAvailableModes() {
+    return [];
+  }
+  async getCurrentMode() {
+    return null;
+  }
+  async setMode() {}
+  getPendingPermissions() {
+    return [];
+  }
+  async respondToPermission() {}
+  describePersistence(): AgentPersistenceHandle {
+    return { provider: this.provider, sessionId: this.id };
+  }
+  async interrupt() {}
+  async close() {}
+}
+
+class RecordingClient implements AgentClient {
+  readonly provider: AgentProvider = "codex";
+  readonly capabilities = CAPABILITIES;
+  readonly launches: Array<{ config: AgentSessionConfig; context?: AgentLaunchContext }> = [];
+
+  async isAvailable() {
+    return true;
+  }
+  async createSession(config: AgentSessionConfig, context?: AgentLaunchContext) {
+    this.launches.push({ config, context });
+    return new StubSession(config);
+  }
+  async fetchCatalog() {
+    return {
+      models: [{ provider: this.provider, id: "m", label: "M", isDefault: true }],
+      modes: [],
+    };
+  }
+  async resumeSession(_handle: AgentPersistenceHandle, config?: Partial<AgentSessionConfig>) {
+    return new StubSession({ provider: this.provider, cwd: config?.cwd ?? process.cwd() });
+  }
+}
+
+function setup() {
+  const workdir = mkdtempSync(join(tmpdir(), "amble-memory-defaults-"));
+  const memoryDir = join(workdir, "memory");
+  const storage = new AgentStorage(join(workdir, "agents"), logger);
+  const hostMemory = new HostMemory(memoryDir);
+  const client = new RecordingClient();
+  const manager = new AgentManager({
+    clients: { codex: client },
+    registry: storage,
+    logger,
+    paseoToolsEnabled: true,
+  });
+  manager.setHostMemory(hostMemory, {
+    isOwnerDevice: () => true,
+    enrolledBot: async () => null,
+  });
+  const providerSnapshotManager = { getSnapshot: () => [] } as unknown as ProviderSnapshotManager;
+  const toolDeps = (callerAgentId?: string): PaseoToolHostDependencies => ({
+    agentManager: manager,
+    agentStorage: storage,
+    providerSnapshotManager,
+    hostMemory,
+    callerAgentId,
+    logger,
+  });
+  manager.setPaseoToolCatalogFactory((runtime) =>
+    hideDisabledMemoryTools(
+      createPaseoToolCatalog(toolDeps(runtime.callerAgentId)),
+      (id) => manager.memoryForAgent(id),
+      runtime.callerAgentId,
+    ),
+  );
+  onTestFinished(async () => {
+    manager.prepareForShutdown();
+    for (const agent of manager.listAgents({ includeInternal: true }))
+      await manager.closeAgent(agent.id);
+    await manager.flushForShutdown();
+    if (!resolvePath(workdir).startsWith(resolvePath(tmpdir(), "amble-memory-defaults-")))
+      throw new Error("Refusing cleanup outside temporary root");
+    rmSync(workdir, { recursive: true, force: true });
+  });
+  return { workdir, memoryDir, hostMemory, client, manager, toolDeps };
+}
+
+function mcpToolNames(server: Awaited<ReturnType<typeof createAgentMcpServer>>) {
+  return Object.keys(
+    (server as unknown as { _registeredTools: Record<string, unknown> })._registeredTools,
+  );
+}
+
+test("ordinary agent gets no memory prompt text and no memory tools with default settings", async () => {
+  const f = setup();
+  // Seed pre-existing ordinary-agent entries on disk: they must stay untouched and unused.
+  const fs = await import("node:fs/promises");
+  await fs.mkdir(f.memoryDir, { recursive: true });
+  writeFileSync(join(f.memoryDir, "MEMORY.md"), "Existing note from earlier version.", "utf8");
+
+  const agent = await f.manager.createAgent(
+    { provider: "codex", cwd: f.workdir, title: "Plain" },
+    undefined,
+    { workspaceId: "ws-1" },
+  );
+  const launch = f.client.launches.at(-1)!;
+  expect(launch.config.pluginAppendSystemPrompt ?? []).toEqual([]);
+  expect(launch.context?.paseoTools?.getTool("memory")).toBeUndefined();
+  expect(launch.context?.paseoTools?.getTool("session_search")).toBeUndefined();
+
+  const capabilities = await launch.context!.paseoTools!.executeTool("get_capabilities", {});
+  const toolList =
+    (capabilities.structuredContent as { tools?: { names?: string[] } }).tools?.names ?? [];
+  expect(toolList.length).toBeGreaterThan(0);
+  expect(toolList).not.toContain("memory");
+  expect(toolList).not.toContain("session_search");
+
+  const mcp = await createAgentMcpServer(f.toolDeps(agent.id));
+  expect(mcpToolNames(mcp)).not.toContain("memory");
+  expect(mcpToolNames(mcp)).not.toContain("session_search");
+
+  expect(readFileSync(join(f.memoryDir, "MEMORY.md"), "utf8")).toBe(
+    "Existing note from earlier version.",
+  );
+});
+
+test("ordinary agent receives memory prompt and tools only when explicitly enabled", async () => {
+  const f = setup();
+  await f.hostMemory.updateSettings({ memoryEnabled: true, sessionSearchEnabled: true });
+  await f.hostMemory.agentWrite("memory", [{ action: "add", content: "Uses pnpm." }]);
+
+  const agent = await f.manager.createAgent(
+    {
+      provider: "codex",
+      cwd: f.workdir,
+      title: "OptedIn",
+    },
+    undefined,
+    {},
+  );
+  const launch = f.client.launches.at(-1)!;
+  expect(launch.config.pluginAppendSystemPrompt?.join("\n")).toContain("Uses pnpm.");
+  expect(launch.context?.paseoTools?.getTool("memory")).toBeDefined();
+  expect(launch.context?.paseoTools?.getTool("session_search")).toBeDefined();
+
+  const mcp = await createAgentMcpServer(f.toolDeps(agent.id));
+  expect(mcpToolNames(mcp)).toContain("memory");
+  expect(mcpToolNames(mcp)).toContain("session_search");
+});
+
+test("a Bot keeps its own memory prompt, tools, and storage when defaults are used", async () => {
+  const f = setup();
+  await f.hostMemory
+    .forBot("scout")
+    .agentWrite("memory", [{ action: "add", content: "Scout watches releases." }]);
+
+  const bot = await f.manager.createAgent(
+    {
+      provider: "codex",
+      cwd: f.workdir,
+      title: "Scout",
+    },
+    undefined,
+    {
+      labels: {
+        [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+          version: 1,
+          dotId: "scout",
+          name: "Scout",
+          instructions: "Watch releases.",
+          createdAt: 1,
+        }),
+      },
+    },
+  );
+  const launch = f.client.launches.at(-1)!;
+  const appended = launch.config.pluginAppendSystemPrompt?.join("\n") ?? "";
+  expect(appended).toContain("yours alone as this Bot");
+  expect(appended).toContain("Scout watches releases.");
+  expect(launch.context?.paseoTools?.getTool("memory")).toBeDefined();
+  expect(launch.context?.paseoTools?.getTool("session_search")).toBeDefined();
+
+  const mcp = await createAgentMcpServer(f.toolDeps(bot.id));
+  expect(mcpToolNames(mcp)).toContain("memory");
+  expect(mcpToolNames(mcp)).toContain("session_search");
+
+  await launch.context!.paseoTools!.executeTool("memory", {
+    target: "memory",
+    action: "add",
+    content: "Scout saved this.",
+  });
+  expect((await f.hostMemory.forBot("scout").state()).stores[0].entries).toEqual([
+    "Scout watches releases.",
+    "Scout saved this.",
+  ]);
+  expect((await f.hostMemory.state()).stores[0].entries).toEqual([]);
+});

@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
+  hiddenMemoryToolNames,
   registerHostMemoryTool,
   registerSessionSearchTool,
   type HostMemory,
@@ -2133,8 +2134,19 @@ function createToolCatalog(
     broker: options.browserToolsEnabled ? (options.browserToolsBroker ?? undefined) : undefined,
     callerAgentId,
     resolveCallerAgent,
-    getSessionToolNames: () =>
-      callableToolNames([...tools.keys()], options.botComputer, callerAgentId),
+    getSessionToolNames: async () => {
+      const names = await callableToolNames([...tools.keys()], options.botComputer, callerAgentId);
+      // Match the session catalog: hide memory/search tools when turned off for this caller.
+      if (
+        !callerAgentId ||
+        !options.hostMemory ||
+        typeof agentManager.memoryForAgent !== "function"
+      ) {
+        return names;
+      }
+      const hidden = await hiddenMemoryToolNames(() => agentManager.memoryForAgent(callerAgentId));
+      return hidden.size === 0 ? names : names.filter((name) => !hidden.has(name));
+    },
   });
   registerAgentPublishToolsInScope(
     {

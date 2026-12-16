@@ -23,6 +23,14 @@ const TARGETS: AgentMemoryTarget[] = ["memory", "user"];
 const MAX_PENDING = 50;
 const BOT_ID = /^[A-Za-z0-9_-]{1,128}$/;
 const DEFAULT_SETTINGS: AgentMemorySettings = {
+  memoryEnabled: false,
+  userProfileEnabled: false,
+  writeApproval: false,
+  reviewEnabled: false,
+  sessionSearchEnabled: false,
+};
+// Bots keep their own memory on by default, independent of ordinary-agent switches.
+const BOT_DEFAULT_SETTINGS: AgentMemorySettings = {
   memoryEnabled: true,
   userProfileEnabled: true,
   writeApproval: false,
@@ -104,10 +112,11 @@ export class HostMemory {
   private queue: Promise<unknown> = Promise.resolve();
   private readonly bots = new Map<string, HostMemory>();
 
-  /** A Bot's memory keeps its own files and follows the computer's switches. */
+  /** A Bot's memory keeps its own files and defaults while honoring write approval. */
   constructor(
     private readonly directory: string,
     private readonly settingsDirectory = directory,
+    private readonly isBot = false,
   ) {}
 
   /** The separate memory of one Bot: never the owner's, never another Bot's. */
@@ -115,7 +124,11 @@ export class HostMemory {
     if (!BOT_ID.test(botId)) throw new HostMemoryError("Unknown Bot.");
     let memory = this.bots.get(botId);
     if (!memory) {
-      memory = new HostMemory(path.join(this.directory, "bots", botId), this.settingsDirectory);
+      memory = new HostMemory(
+        path.join(this.directory, "bots", botId),
+        this.settingsDirectory,
+        true,
+      );
       this.bots.set(botId, memory);
     }
     return memory;
@@ -190,10 +203,17 @@ export class HostMemory {
 
   async settings(): Promise<AgentMemorySettings> {
     const raw = await readText(path.join(this.settingsDirectory, "settings.json"));
-    if (!raw) return { ...DEFAULT_SETTINGS };
-    const parsed = AgentMemorySettingsSchema.partial().safeParse(JSON.parse(raw));
-    if (!parsed.success) throw new HostMemoryError("Memory settings are unreadable.");
-    return { ...DEFAULT_SETTINGS, ...parsed.data };
+    const parsed = raw ? AgentMemorySettingsSchema.partial().safeParse(JSON.parse(raw)) : null;
+    if (parsed && !parsed.success) throw new HostMemoryError("Memory settings are unreadable.");
+    if (this.isBot) {
+      return {
+        ...BOT_DEFAULT_SETTINGS,
+        ...(parsed?.data.writeApproval !== undefined
+          ? { writeApproval: parsed.data.writeApproval }
+          : {}),
+      };
+    }
+    return { ...DEFAULT_SETTINGS, ...parsed?.data };
   }
 
   private async pending(): Promise<AgentMemoryPending[]> {

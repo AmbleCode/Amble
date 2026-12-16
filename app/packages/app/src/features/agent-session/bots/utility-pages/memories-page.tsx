@@ -12,6 +12,7 @@ import { DotMascot } from "../mascot";
 import type { Dot, DotsData } from "../model";
 import { botAgentLinks } from "./activity-model";
 import { useHosts } from "@/runtime/host-runtime";
+import { hostDisplayName } from "@/hosts/host-display-name";
 import { AgentMemoryControls } from "@/features/knowledge-and-memory/agent-memory";
 import { BotsPersonFacts, type BotsPersonFactsPort } from "../person-memory/panel";
 
@@ -285,6 +286,10 @@ export function BotsMemoriesPage({
     () => [...new Set([...hosts.map((host) => host.serverId), ...serverIds])],
     [hosts, serverIds],
   );
+  const computerNameOf = (serverId: string) => {
+    const host = hosts.find((entry) => entry.serverId === serverId);
+    return host ? hostDisplayName(host) : serverId;
+  };
   return (
     <View testID="bot-memories-page">
       {personFacts
@@ -292,14 +297,18 @@ export function BotsMemoriesPage({
             <BotsPersonFacts
               key={serverId}
               serverId={serverId}
-              computerName={serverIds.length > 1 ? serverId : null}
+              computerName={serverIds.length > 1 ? computerNameOf(serverId) : null}
               port={personFacts}
               active={active}
             />
           ))
         : null}
       {memoryServerIds.map((serverId) => (
-        <AgentMemoryControls key={serverId} serverId={serverId} />
+        <AgentMemoryControls
+          key={serverId}
+          serverId={serverId}
+          computerName={memoryServerIds.length > 1 ? computerNameOf(serverId) : null}
+        />
       ))}
       <MemoriesGrid
         data={data}
