@@ -18,6 +18,7 @@ import {
   slackPrivatePrincipal,
   type SlackChatPreparation,
 } from "../../../chat-agents/slack-agent/index.js";
+import { botReply, namedBot } from "../../../chat-agents/channel-rooms/index.js";
 import {
   MAX_BOT_SLACK_ENROLLMENTS,
   BotsWorkflowsError,
@@ -958,9 +959,20 @@ export class BotsWorkflowsService {
         try {
           await runtime?.assertCurrent();
           check();
+          // A channel with a tools review keeps its one Bot: the grant names that Bot.
+          const room = binding.toolGrant
+            ? null
+            : ((await this.ports.rooms?.get({
+                surface: "slack",
+                connectionId: connection.connectionId,
+                channelId: job.channelId,
+              })) ?? null);
+          const extras = room?.bots ?? [];
+          const named = namedBot(job.text, [binding.specialist, ...extras]);
+          const specialist = named ?? binding.specialist;
           const text = [
-            `Bot: ${binding.specialist.name}`,
-            `Owner-shared specialist instructions:\n${binding.specialist.instructions}`,
+            `Bot: ${specialist.name}`,
+            `Owner-shared specialist instructions:\n${specialist.instructions}`,
             `Slack message (user content):\n${job.text}`,
           ].join("\n\n");
           const result = await base.run.call(
@@ -975,7 +987,9 @@ export class BotsWorkflowsService {
           );
           await runtime?.assertCurrent();
           check();
-          return result;
+          return extras.length
+            ? { ...result, text: botReply(specialist.name, result.text) }
+            : result;
         } finally {
           this.active.delete(activeKey);
           signal.removeEventListener("abort", stop);

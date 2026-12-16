@@ -5,8 +5,15 @@ import {
   type ChannelAgentConnectionConfig,
   type ChannelAgentConnectionStatus,
 } from "@getpaseo/protocol/channel-agent";
+import type { ChannelRoom, ChannelRoomSurface } from "@getpaseo/protocol/channel-rooms";
 
 export interface ChannelAgentSessionService {
+  room?(
+    surface: ChannelRoomSurface,
+    connectionId: string,
+    channelId: string,
+    value: ChannelRoom | null | undefined,
+  ): Promise<ChannelRoom | null>;
   list(): Promise<ChannelAgentConnectionStatus[]>;
   configure(
     connection: ChannelAgentConnectionConfig,
@@ -118,6 +125,26 @@ export function createChannelAgentSessionHandler(options: {
             {
               type: "channel.agent.connections.remove.response",
               payload: { requestId: message.requestId, connectionId: message.connectionId },
+            },
+            admission,
+          );
+        })();
+      case "channel.agent.rooms.request":
+        return (async () => {
+          const admission = options.captureManagement();
+          admission.assertCurrent();
+          const service = current();
+          if (!service.room) throw new Error("CHANNEL_AGENT_UNAVAILABLE");
+          const room = await service.room(
+            message.surface,
+            message.connectionId,
+            message.channelId,
+            message.room,
+          );
+          emit(
+            {
+              type: "channel.agent.rooms.response",
+              payload: { requestId: message.requestId, room },
             },
             admission,
           );
