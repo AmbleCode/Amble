@@ -518,6 +518,9 @@ test.each([390, 1200])("tool icons show where the frame gives them (%ipx)", asyn
   await shot(`home-tools-${width}`, width);
   // Settings is not an icon of its own: it is listed under More.
   expect(container.querySelector('[data-testid="bot-footer-settings"]')).toBeNull();
+  // A phone's More is a bottom sheet, which this file does not mount; next/frame.browser.test.tsx
+  // opens it at 390px with the real sheet and presses Bots settings.
+  if (width < 720) return;
   await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByTestId("bot-footer-settings").click();
   await expect.poll(() => tools.settings.mock.calls.length).toBe(1);

@@ -121,7 +121,8 @@ const desktopSettings = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/desktop/settings/desktop-settings", () => ({
+vi.mock("@/desktop/settings/desktop-settings", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDesktopSettings: () => desktopSettings.current,
 }));
 
@@ -150,8 +151,14 @@ vi.mock("@/runtime/host-features", () => ({
 }));
 
 const routerPush = vi.hoisted(() => vi.fn());
-vi.mock("expo-router", () => ({ useRouter: () => ({ push: routerPush }) }));
-vi.mock("@/utils/host-routes", () => ({
+vi.mock("expo-router", () => ({
+  router: { push: routerPush },
+  useLocalSearchParams: () => ({}),
+  usePathname: () => "/",
+  useRouter: () => ({ push: routerPush }),
+}));
+vi.mock("@/utils/host-routes", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   buildSettingsSectionRoute: (section: string) => `/settings/${section}`,
 }));
 vi.mock("@react-native-async-storage/async-storage", () => ({

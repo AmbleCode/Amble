@@ -54,73 +54,75 @@ export function selectOrphanedConsoleHostPids(
 ): number[] {
   const byPid = new Map<number, WindowsProcessSnapshot>();
   const attachedHostPids = new Set<number>();
-  const parentPidsWithLiveChildren = new Set<number>();
+  const liveChildCounts = new Map<number, number>();
 
   for (const proc of processes) {
     if (!Number.isInteger(proc.pid) || proc.pid <= 0) continue;
     byPid.set(proc.pid, proc);
     if (Number.isInteger(proc.parentPid) && proc.parentPid > 4) {
-      parentPidsWithLiveChildren.add(proc.parentPid);
+      liveChildCounts.set(proc.parentPid, (liveChildCounts.get(proc.parentPid) ?? 0) + 1);
     }
     if (typeof proc.consoleHostPid === "number" && proc.consoleHostPid > 4) {
       attachedHostPids.add(proc.consoleHostPid);
     }
   }
 
-  const orphaned: number[] = [];
-  for (const proc of processes) {
-    if (!Number.isInteger(proc.pid) || proc.pid <= 4) continue;
-    if (!Number.isInteger(proc.parentPid) || proc.parentPid <= 4) continue;
-    if (!CONSOLE_HOST_IMAGE_NAMES.has(proc.name.toLowerCase())) continue;
-    if (proc.creationTimeMs === null || !Number.isFinite(proc.creationTimeMs)) continue;
-    if (nowMs - proc.creationTimeMs <= maxAgeMs) continue;
+  return processes
+    .filter(
+      (proc) =>
+        isOldProbedConsoleHost(proc, nowMs, maxAgeMs) &&
+        !hasLiveParent(proc, byPid) &&
+        // Never touch a console host if it has live children, if its dead creator has another
+        // live child (the host itself counts as one), or if any process is attached to it.
+        !liveChildCounts.has(proc.pid) &&
+        (liveChildCounts.get(proc.parentPid) ?? 0) <= 1 &&
+        !attachedHostPids.has(proc.pid) &&
+        !processes.some((other) => mayBeUnprovableClient(other, proc)),
+    )
+    .map((proc) => proc.pid);
+}
 
-    // Require proven console-attachment telemetry for the host itself (fail closed otherwise).
-    if (typeof proc.consoleHostPid !== "number") continue;
+type ProbedConsoleHost = WindowsProcessSnapshot & { creationTimeMs: number };
 
-    const parent = byPid.get(proc.parentPid);
-    if (
-      parent &&
-      (parent.creationTimeMs === null || parent.creationTimeMs <= proc.creationTimeMs)
-    ) {
-      continue;
-    }
+/** Old enough, a console host image, and with proven attachment telemetry (fail closed otherwise). */
+function isOldProbedConsoleHost(
+  proc: WindowsProcessSnapshot,
+  nowMs: number,
+  maxAgeMs: number,
+): proc is ProbedConsoleHost {
+  if (!Number.isInteger(proc.pid) || proc.pid <= 4) return false;
+  if (!Number.isInteger(proc.parentPid) || proc.parentPid <= 4) return false;
+  if (!CONSOLE_HOST_IMAGE_NAMES.has(proc.name.toLowerCase())) return false;
+  if (proc.creationTimeMs === null || !Number.isFinite(proc.creationTimeMs)) return false;
+  if (nowMs - proc.creationTimeMs <= maxAgeMs) return false;
+  return typeof proc.consoleHostPid === "number";
+}
 
-    // Never touch a console host if its own PID or dead creator PID still has live children,
-    // or if any live process reports this console host as its attached console.
-    if (parentPidsWithLiveChildren.has(proc.pid)) continue;
-    if (parentPidsWithLiveChildren.has(proc.parentPid)) continue;
-    if (attachedHostPids.has(proc.pid)) continue;
+/** A parent that started after the host is a reused PID; an unknown start time counts as live. */
+function hasLiveParent(
+  proc: ProbedConsoleHost,
+  byPid: ReadonlyMap<number, WindowsProcessSnapshot>,
+): boolean {
+  const parent = byPid.get(proc.parentPid);
+  if (!parent) return false;
+  return parent.creationTimeMs === null || parent.creationTimeMs <= proc.creationTimeMs;
+}
 
-    // Fail closed if any same-session (or unknown-session) live process started near/after this
-    // console host could not have its console attachment queried (e.g. elevated/protected process).
-    const procSession = proc.sessionId;
-    let hasUnprovableNewerSameSessionProcess = false;
-    for (const other of processes) {
-      if (other.pid === proc.pid || other.pid <= 4) continue;
-      if (typeof other.consoleHostPid === "number") continue;
-      const sameOrUnknownSession =
-        procSession === undefined ||
-        procSession === null ||
-        other.sessionId === undefined ||
-        other.sessionId === null ||
-        other.sessionId === procSession;
-      if (!sameOrUnknownSession) continue;
-      if (
-        other.creationTimeMs === null ||
-        !Number.isFinite(other.creationTimeMs) ||
-        other.creationTimeMs >= proc.creationTimeMs - CREATION_TIME_SKEW_MS
-      ) {
-        hasUnprovableNewerSameSessionProcess = true;
-        break;
-      }
-    }
-    if (hasUnprovableNewerSameSessionProcess) continue;
-
-    orphaned.push(proc.pid);
-  }
-
-  return orphaned;
+/**
+ * A same-session (or unknown-session) live process started near or after the host whose console
+ * attachment could not be queried (e.g. elevated or protected). Fail closed on any of these.
+ */
+function mayBeUnprovableClient(other: WindowsProcessSnapshot, host: ProbedConsoleHost): boolean {
+  if (other.pid === host.pid || other.pid <= 4) return false;
+  if (typeof other.consoleHostPid === "number") return false;
+  const otherSession = other.sessionId ?? null;
+  const hostSession = host.sessionId ?? null;
+  if (otherSession !== null && hostSession !== null && otherSession !== hostSession) return false;
+  return (
+    other.creationTimeMs === null ||
+    !Number.isFinite(other.creationTimeMs) ||
+    other.creationTimeMs >= host.creationTimeMs - CREATION_TIME_SKEW_MS
+  );
 }
 
 function parseWindowsProcessSnapshotList(rawJson: string): WindowsProcessSnapshot[] {
@@ -295,6 +297,7 @@ export function startWindowsConsoleHostSweep(
         if (result.terminated > 0) {
           options.logger.info(result, "Swept orphaned Windows console host processes");
         }
+        return undefined;
       })
       .catch((error) => {
         options.logger.debug({ err: error }, "Windows console host sweep failed");

@@ -4077,7 +4077,6 @@ bc0068f6fd85040d405c9dc2900ce873f569f582238ccde60ce5622e4bd9292e  app/packages/s
 1f72f8303f586f4b5b2eabb803ff64f3b3e275522a6476e255e1f175d911e74c  app/packages/server/src/server/agent/chat-search/index.test.ts
 91cfc73d22ef9e66339f0180e2fbec155a0794568c1cefebd0b784d23358dbf7  app/packages/server/src/server/agent/chat-search/index.ts
 057dc43372da11ce50d3f422e2a7bb7b416ea6c14483e8b4105dea785e3a983c  app/packages/server/src/server/agent/create-agent-lifecycle-dispatch.test.ts
-a84a1cba49657a90b058fe140decccd304673cadabeb65d5c5e25e3ceee0319e  app/packages/server/src/server/agent/create-agent-title.ts
 88f6b404a52a6d000ef67f9efd0ec4063ae58f9bde5996b91ad7ed9021c1ba40  app/packages/server/src/server/agent/create-agent/intent.test.ts
 3b78b2f46c86563b208f282c9f5005d2754f55ed61010ebfd84617274a2ebf31  app/packages/server/src/server/agent/create-agent/intent.ts
 0f0819cbdfb5a53ba5ba53f2a926993252955dc59f9c950ceab43c69ed8275be  app/packages/server/src/server/agent/dictation-debug.ts

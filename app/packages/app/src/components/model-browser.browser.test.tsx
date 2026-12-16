@@ -263,6 +263,7 @@ vi.mock("@/features/connections/direct-provider-connections", async (importOrigi
 
 vi.mock("@/contexts/toast-context", () => ({
   useToast: () => ({ show: vi.fn(), error: vi.fn(), copied: vi.fn() }),
+  useOptionalToast: () => null,
   ToastApiProvider: ({ children }: { children?: React.ReactNode }) => children,
 }));
 

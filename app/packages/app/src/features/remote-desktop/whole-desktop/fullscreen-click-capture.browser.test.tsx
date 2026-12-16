@@ -7,6 +7,8 @@ import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
 import { DesktopViewer } from "./viewer.web";
 import type { RemotePeer } from "@/features/remote-desktop/remote-app";
 
+type ConnectionStateHandler = Parameters<NonNullable<RemotePeer["setConnectionStateHandler"]>>[0];
+
 const mocks = vi.hoisted(() => ({
   qualityReady: true,
   viewingPreference: {
@@ -44,6 +46,7 @@ vi.mock("@/hooks/use-keyboard-shortcut-overrides", () => ({
 }));
 vi.mock("@/components/retained-panel", () => ({
   useRetainedPanelActive: () => true,
+  RetainedPanelActivity: ({ children }: { children?: ReactNode }) => children ?? null,
 }));
 vi.mock("@/mobile-panels", () => ({
   ViewSwitchGesture: ({ children }: { children?: ReactNode }) => children ?? null,
@@ -55,32 +58,42 @@ vi.mock("./agent-return-web", () => ({
 vi.mock("./quality-preferences", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./quality-preferences")>();
   const React = await import("react");
+  const preference = {
+    resolution: null,
+    bitrateKbps: null,
+    frameRate: null,
+    videoPreference: "detail" as const,
+  };
+  const quality = {
+    preference,
+    requestPreference: preference,
+    get ready() {
+      return mocks.qualityReady;
+    },
+    update: vi.fn(),
+    saveLiveBitrate: vi.fn(),
+    getCapturePreference: () => preference,
+    beginCalibration: () => null,
+  };
+  const setters = {
+    setFit: vi.fn(),
+    setZoom: vi.fn(),
+    setPointerMode: vi.fn(),
+    setTrackpadSensitivity: vi.fn(),
+    setShowStats: vi.fn(),
+    setShowCompactStats: vi.fn(),
+    setShowKeyboardTools: vi.fn(),
+    setShowWarnings: vi.fn(),
+    setShowLocalCursor: vi.fn(),
+    setMuteWhenInactive: vi.fn(),
+    setCaptureSystemShortcuts: mocks.setCaptureSystemShortcuts,
+    setSwapMouseButtons: vi.fn(),
+    setReverseScrolling: vi.fn(),
+  };
   return {
     ...actual,
-    useDesktopViewerQualityPreferences: () => ({
-      preference: {
-        resolution: null,
-        bitrateKbps: null,
-        frameRate: null,
-        videoPreference: "detail" as const,
-      },
-      requestPreference: {
-        resolution: null,
-        bitrateKbps: null,
-        frameRate: null,
-        videoPreference: "detail" as const,
-      },
-      ready: mocks.qualityReady,
-      update: vi.fn(),
-      saveLiveBitrate: vi.fn(),
-      getCapturePreference: () => ({
-        resolution: null,
-        bitrateKbps: null,
-        frameRate: null,
-        videoPreference: "detail" as const,
-      }),
-      beginCalibration: () => null,
-    }),
+    // One object for the whole file: a fresh one per render re-runs the viewer's effects forever.
+    useDesktopViewerQualityPreferences: () => quality,
     useDesktopViewerViewingPreferences: () => {
       const [, setTick] = React.useState(0);
       React.useEffect(() => {
@@ -90,22 +103,7 @@ vi.mock("./quality-preferences", async (importOriginal) => {
           mocks.listeners.delete(listener);
         };
       }, []);
-      return {
-        preference: mocks.viewingPreference,
-        setFit: vi.fn(),
-        setZoom: vi.fn(),
-        setPointerMode: vi.fn(),
-        setTrackpadSensitivity: vi.fn(),
-        setShowStats: vi.fn(),
-        setShowCompactStats: vi.fn(),
-        setShowKeyboardTools: vi.fn(),
-        setShowWarnings: vi.fn(),
-        setShowLocalCursor: vi.fn(),
-        setMuteWhenInactive: vi.fn(),
-        setCaptureSystemShortcuts: mocks.setCaptureSystemShortcuts,
-        setSwapMouseButtons: vi.fn(),
-        setReverseScrolling: vi.fn(),
-      };
+      return { preference: mocks.viewingPreference, ...setters };
     },
   };
 });
@@ -134,6 +132,8 @@ vi.mock("@/components/ui/dropdown-menu", () => ({
   DropdownMenuTrigger: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   DropdownMenuContent: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   DropdownMenuLabel: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+  DropdownMenuSeparator: () => <hr />,
+  useDropdownMenuClose: () => () => undefined,
   DropdownMenuSubTrigger: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   DropdownMenuItem: ({
     children,
@@ -159,12 +159,15 @@ vi.mock("@/features/remote-desktop/remote-app", async (importOriginal) => {
       extraActions,
       optionPages,
       options,
+      status,
     }: {
+      status?: string;
       extraActions?: ReactNode;
       optionPages?: Array<{ id: string; content: ReactNode }>;
       options?: ReactNode;
     }) => (
       <div>
+        <span>{status}</span>
         {extraActions}
         {options}
         {optionPages?.map((pageItem) => (
@@ -275,10 +278,12 @@ function mountViewer(
   } as unknown as DaemonClient;
 
   let onTrack: ((event: { streams: readonly unknown[] }) => void) | undefined;
-  let onConnectionState: ((state: string) => void) | undefined;
+  let onConnectionState: ConnectionStateHandler | undefined;
   const createNativePeer = (): RemotePeer => ({
-    applyOffer: async () => ({ kind: "answer", sdp: "v=0" }),
-    applyAnswer: async () => {},
+    setRemoteDescription: async () => {},
+    createAnswer: async () => ({ sdp: "v=0" }),
+    setLocalDescription: async () => {},
+    localDescription: { sdp: "v=0" },
     addIceCandidate: async () => {},
     setIceCandidateHandler: () => {},
     setTrackHandler: (handler) => {
@@ -390,10 +395,19 @@ test("single fullscreen switch gates both keyboard lock and mouse-click capture,
   expect(dispatchMouse("auxclick", { button: 2 })).toBe(true);
   expect(dispatchMouse("wheel", { deltaY: 120 })).toBe(true);
 
-  // Switch to View only while still in fullscreen with switch ON: no clicks sent or captured.
-  const beforeViewOnly = fixture.sentInputs.length;
+  // View only in fullscreen with the switch still ON: no clicks sent or captured. The toolbar is
+  // hidden in fullscreen, so leave it to change the mode and come back.
+  const setFullscreen = (element: Element | null) => {
+    fullscreenEl = element;
+    act(() => {
+      document.dispatchEvent(new Event("fullscreenchange"));
+    });
+  };
+  setFullscreen(null);
   await page.getByRole("button", { name: "View only", exact: true }).first().click();
   const viewVideo = await fixture.waitLive("View only");
+  setFullscreen(viewerRoot);
+  const beforeViewOnly = fixture.sentInputs.length;
   const viewCtx = Object.assign(new Event("contextmenu", { bubbles: true, cancelable: true }), {});
   viewVideo.dispatchEvent(viewCtx);
   expect(viewCtx.defaultPrevented).toBe(false);

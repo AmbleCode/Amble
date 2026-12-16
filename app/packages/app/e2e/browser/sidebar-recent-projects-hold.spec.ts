@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
-import { openMobileAgentSidebar } from "../support/helpers/sidebar";
+import {
+  expectMobileAgentSidebarVisible,
+  openMobileAgentSidebar,
+} from "../support/helpers/sidebar";
 import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
 
 async function holdNewRow(page: Page): Promise<void> {
@@ -19,12 +22,24 @@ test("holding New on a phone starts work in a recent project", async ({ page, wi
   await gotoAppShell(page);
   await openMobileAgentSidebar(page);
   await waitForSidebarHydration(page);
-
-  await holdNewRow(page);
-
+  // The hold is offered once a recent project exists, which needs the workspaces as well as the
+  // project row; before that the same gesture is a plain press on New.
+  await expect(
+    page.locator('[data-testid^="sidebar-workspace-row-"]').filter({ visible: true }).first(),
+  ).toBeVisible();
+  // Until the recent projects have loaded, the same gesture is a plain press and opens New. No
+  // element announces that moment, so go back and hold again.
   // A sheet's test id is on its scrolled content.
   const menu = page.getByTestId("recent-projects-menu-content");
-  await expect(menu).toBeVisible();
+  await expect(async () => {
+    if (/\/new\b/.test(page.url())) {
+      await gotoAppShell(page);
+      await openMobileAgentSidebar(page);
+    }
+    await expectMobileAgentSidebarVisible(page);
+    await holdNewRow(page);
+    await expect(menu).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 60_000 });
   await expect(page).not.toHaveURL(/\/new\b/);
   await menu.locator('[data-testid^="recent-project-"]').first().click();
   await expect(page).toHaveURL(/\/new\?.*projectId=/);

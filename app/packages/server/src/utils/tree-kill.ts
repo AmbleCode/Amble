@@ -47,14 +47,7 @@ export async function terminateWithTreeKill(
     options.ownsProcessGroup && child.pid !== undefined && child.pid > 1 ? child.pid : undefined;
   const launcherExited = isProcessExited(child);
   if (launcherExited && (processGroupId === undefined || !signalGroup(processGroupId, 0))) {
-    // Amble: on Windows, taskkill /T cannot walk a tree after the root exits; reap
-    // any tracked descendants whose ParentProcessId still names this child.
-    if (process.platform === "win32" && child.pid !== undefined && child.pid > 4) {
-      const lifespan = readChildLifespan(child);
-      if (lifespan) {
-        await reapWindowsOrphanedDescendants(child.pid, lifespan);
-      }
-    }
+    await reapExitedLauncherDescendants(child);
     return "already-exited";
   }
 
@@ -83,6 +76,14 @@ export async function terminateWithTreeKill(
     return "killed";
   }
   return (await waitForExit(options.forceTimeoutMs)) ? "killed" : "kill-timeout";
+}
+
+// Amble: on Windows, taskkill /T cannot walk a tree after the root exits; reap
+// any tracked descendants whose ParentProcessId still names this child.
+async function reapExitedLauncherDescendants(child: TreeKillTarget): Promise<void> {
+  if (process.platform !== "win32" || child.pid === undefined || child.pid <= 4) return;
+  const lifespan = readChildLifespan(child);
+  if (lifespan) await reapWindowsOrphanedDescendants(child.pid, lifespan);
 }
 
 function createExitWaiter(

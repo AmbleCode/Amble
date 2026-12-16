@@ -164,9 +164,12 @@ vi.mock("@/features/native-builds/connected-build/panel", () => ({
   ConnectedBuildPanel: () => null,
   ConnectedBuildView: () => null,
 }));
-vi.mock("@/hosts/add-host", (importOriginal) =>
-  stub(importOriginal, { useAddHost: () => () => undefined }),
-);
+// Listed by hand: the real module imports back into the screen, so importOriginal never finishes.
+vi.mock("@/hosts/add-host", () => ({
+  useAddHost: () => () => undefined,
+  canScanQr: () => false,
+  canSearchLocalNetwork: () => false,
+}));
 
 const DEFAULT_WIDTH = 1440;
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

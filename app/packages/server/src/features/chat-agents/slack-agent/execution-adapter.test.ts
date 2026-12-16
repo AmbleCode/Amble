@@ -315,8 +315,8 @@ describe("existing manager Slack execution adapter", () => {
     it("allows a pending request the owner approved and continues the turn", async () => {
       const { result, requestApproval } = await run("approved");
       expect(requestApproval).toHaveBeenCalledWith({
-        title: "Run tests",
-        detail: "",
+        title: "Bash",
+        detail: "Open Amble to see the full request.",
         scopes: ["once"],
         stillPending: expect.any(Function),
       });
@@ -327,34 +327,109 @@ describe("existing manager Slack execution adapter", () => {
       );
       expect(result.status).toBe("completed");
     });
+    const open = "Open Amble to see the full request.";
+    const shell = (command: string) => ({
+      name: "Bash",
+      input: { command },
+      detail: { type: "shell", command },
+    });
     it.each([
       [
         "a shell command",
-        {
-          name: "Bash",
-          input: { command: "rm -rf dist && npm publish" },
-          detail: { type: "shell", command: "rm -rf dist && npm publish" },
-        },
-        "rm -rf dist && npm publish",
+        shell("rm -rf dist && npm publish"),
+        { title: "Bash", detail: "rm -rf dist && npm publish" },
       ],
       [
-        "a command with a reason",
+        "a command without the provider's title or reason",
         {
-          name: "Bash",
-          description: "This command needs approval",
-          input: { command: "npm publish" },
-          detail: { type: "shell", command: "npm publish" },
+          name: "CodexBash",
+          title: "Run command: deploy --token hunter2",
+          description: "needs hunter2",
+          input: { command: "deploy --token hunter2" },
+          detail: { type: "shell", command: "deploy --token hunter2" },
         },
-        "This command needs approval\n\nnpm publish",
+        { title: "CodexBash", detail: "deploy --token [redacted]" },
       ],
       [
-        "any other tool's input",
-        { name: "deploy", input: { target: "production" } },
-        '{\n  "target": "production"\n}',
+        "a heredoc without its body",
+        shell("cat > .env <<EOF\nDB=hunter2\nEOF"),
+        { title: "Bash", detail: `cat > .env\n\n${open}` },
       ],
-    ])("shows %s on the card being approved", async (_name, request, detail) => {
+      [
+        "a Write as its path only",
+        {
+          name: "Write",
+          title: "Write hunter2",
+          description: "hunter2",
+          input: { file_path: "config/app.json", content: '{"password": "hunter2"}' },
+          detail: {
+            type: "write",
+            filePath: "config/app.json",
+            content: '{"password": "hunter2"}',
+          },
+        },
+        { title: "Write", detail: `config/app.json\n\n${open}` },
+      ],
+      [
+        "an Edit as its path only",
+        {
+          name: "Edit",
+          input: { file_path: "src/db.ts", old_string: "hunter2", new_string: "hunter3" },
+          detail: {
+            type: "edit",
+            filePath: "src/db.ts",
+            oldString: "hunter2",
+            newString: "hunter3",
+          },
+        },
+        { title: "Edit", detail: `src/db.ts\n\n${open}` },
+      ],
+      [
+        "a file outside the workspace as its name only",
+        {
+          name: "Write",
+          input: {},
+          detail: { type: "write", filePath: "/srv/clients/acme/plan.md", content: "hunter2" },
+        },
+        { title: "Write", detail: `plan.md\n\n${open}` },
+      ],
+      [
+        "any other tool as its name only",
+        {
+          name: "deploy",
+          description: "hunter2",
+          input: { target: "production", password: "hunter2" },
+        },
+        { title: "deploy", detail: open },
+      ],
+      [
+        "a tool whose name is free text without that text",
+        { name: "write hunter2 to disk", input: {} },
+        { title: "Tool request", detail: open },
+      ],
+    ])("shows %s on the card being approved", async (_name, request, card) => {
       const { requestApproval } = await run("approved", { request });
-      expect(requestApproval).toHaveBeenCalledWith(expect.objectContaining({ detail }));
+      expect(requestApproval).toHaveBeenCalledWith({
+        ...card,
+        scopes: ["once"],
+        stillPending: expect.any(Function),
+      });
+    });
+    it.each([
+      ['curl -d \'{"password": "hunter2"}\' https://example.com'],
+      ['curl -d "{\\"password\\": \\"hunter2\\"}" https://example.com'],
+      ['echo \'{"client_secret":"hunter2"}\''],
+      ["AWS_SECRET_ACCESS_KEY=hunter2 aws s3 ls"],
+      ["export DB_PASSWORD='hunter2 with spaces'"],
+      ["psql postgres://admin:hunter2@db.internal/app"],
+      ["curl -u admin:hunter2 https://example.com"],
+      ["curl -H 'Authorization: Basic hunter2' https://example.com"],
+      ["login --password hunter2"],
+    ])("never posts the secret in %s", async (command) => {
+      const { requestApproval } = await run("approved", { request: shell(command) });
+      const posted = JSON.stringify(requestApproval.mock.calls);
+      expect(posted).not.toContain("hunter2");
+      expect(posted).toContain("redacted");
     });
     it("denies a request the owner declined", async () => {
       await run("denied");

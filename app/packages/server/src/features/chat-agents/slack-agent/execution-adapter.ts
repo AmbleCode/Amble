@@ -1,4 +1,5 @@
 import {
+  approvalCard,
   approvalScopesFor,
   isAnsweredApproval,
   permissionResponseFor,
@@ -68,16 +69,6 @@ function createdProfileCurrent(
   return tools
     ? config.remoteInference !== true && config.model === tools.model
     : config.remoteInference === true;
-}
-/** What the owner is being asked to allow. A provider's description is often only its reason. */
-function approvalDetail(request: AgentPermissionRequest): string {
-  const call =
-    request.detail?.type === "shell"
-      ? request.detail.command
-      : request.input && Object.keys(request.input).length > 0
-        ? JSON.stringify(request.input, null, 2)
-        : "";
-  return [request.description, call].filter(Boolean).join("\n\n");
 }
 /** Compose existing manager/provisioning owners. No provider, credentials or runner is constructed. */
 export function createSlackAgentExecutionAdapter(
@@ -264,9 +255,10 @@ export function createSlackAgentExecutionAdapter(
         if (!interaction || job.mode !== "project") return "needs_input";
         if (request.name.startsWith("site_login")) return "needs_input";
         const requestId = request.id;
+        const card = approvalCard(request, agent.config.cwd);
         const status = await interaction.requestApproval({
-          title: safeSlackText(request.title ?? request.name).slice(0, 150),
-          detail: safeSlackText(approvalDetail(request), 256_000),
+          title: safeSlackText(card.title).slice(0, 150),
+          detail: safeSlackText(card.detail),
           scopes: approvalScopesFor(request),
           stillPending: () =>
             deps.agentManager.getAgent(conversation.agentId)?.pendingPermissions.has(requestId) ===

@@ -224,7 +224,8 @@ test.describe("Plugin sidebar items", () => {
     await expect(botRow(page, "status")).toBeAttached();
     const workspace = visibleTestId(page, `sidebar-workspace-row-${getServerId()}:${workspaceId}`);
     await expect(workspace).toBeInViewport({ ratio: 1 });
-    await expect(botRow(page, "status")).not.toBeInViewport();
+    // Clipped by the navigation's scroll area: part of the row may show, all of it may not.
+    await expect(botRow(page, "status")).not.toBeInViewport({ ratio: 1 });
 
     await test.step("navigation stays within half the sidebar", async () => {
       const nav = await boxOf(visibleTestId(page, "sidebar-nav-scroll"));
@@ -461,12 +462,7 @@ test.describe("Plugin sidebar items", () => {
       await page.setViewportSize(NARROW);
       await openCompactSidebar(page);
       await visibleTestId(page, "sidebar-more").click();
-      const entryBox = (await entry.boundingBox())!;
-      const schedulesBox = (await page
-        .getByTestId("sidebar-mobile-more-content")
-        .getByTestId("sidebar-schedules")
-        .boundingBox())!;
-      expect(entryBox.y).toBeLessThan(schedulesBox.y);
+      await expectListedAboveSchedules(page, entry);
       await page.keyboard.press("Escape");
       await page.setViewportSize(WIDE);
     });
@@ -677,3 +673,14 @@ test.describe("Plugin sidebar items", () => {
     });
   });
 });
+
+/** The More sheet is still sliding up when it first appears, so measure until it has settled. */
+async function expectListedAboveSchedules(page: Page, row: Locator): Promise<void> {
+  const schedules = page
+    .getByTestId("sidebar-mobile-more-content")
+    .getByTestId("sidebar-schedules");
+  await expect(async () => {
+    const [rowBox, schedulesBox] = await Promise.all([row.boundingBox(), schedules.boundingBox()]);
+    expect(rowBox!.y).toBeLessThan(schedulesBox!.y);
+  }).toPass();
+}

@@ -77,14 +77,14 @@ test("a second socket's hello does not swallow the broadcast the first socket st
   const probe = {};
   const host = server([owner.entry]) as unknown as {
     broadcastCapabilitiesUpdate(): void;
-    createServerInfoMessage(session: unknown, ws: unknown): unknown;
+    createServerInfoMessage(connection: unknown, ws: unknown): unknown;
     sessions: Map<unknown, unknown>;
   };
   host.broadcastCapabilitiesUpdate();
   registered = true;
   owner.entry.sockets.add(probe);
   host.sessions.set(probe, owner.entry);
-  host.createServerInfoMessage(owner.entry.session, probe);
+  host.createServerInfoMessage(owner.entry, probe);
   host.broadcastCapabilitiesUpdate();
   expect(owner.published.at(-1)?.payload.features?.botLiveBrowser).toBe(true);
 });

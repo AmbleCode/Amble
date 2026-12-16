@@ -69,36 +69,34 @@ function WorkspacePreviewPickerOwner({
   const showLoadingViews = useCallback(() => setLaunching(true), []);
   const settleLaunch = useCallback(() => setLaunching(false), []);
   return (
-    <>
-      <AdaptiveModalSheet
-        webOverlay
-        keepMounted
-        visible={visible && !launching}
-        onClose={close}
-        header={pickerHeader}
-        desktopMaxWidth={520}
-        testID="workspace-preview-picker-sheet"
-      >
-        <ScrollView contentContainerStyle={styles.panel}>
-          <View style={styles.content}>
-            <PreviewSourcesPanel
-              key={JSON.stringify([serverId, workspaceId])}
-              serverId={serverId}
-              workspaceId={workspaceId}
-              active={visible}
-              source={source}
-              onSourceChange={chooseSource}
-              visitedBuilds={visitedBuilds}
-              localModel={localModel}
-              onSelected={close}
-              onServiceStarted={onServiceStarted}
-              onOpening={showLoadingViews}
-              onLaunchSettled={settleLaunch}
-            />
-            {children}
-          </View>
-        </ScrollView>
-      </AdaptiveModalSheet>
-    </>
+    <AdaptiveModalSheet
+      webOverlay
+      keepMounted
+      visible={visible && !launching}
+      onClose={close}
+      header={pickerHeader}
+      desktopMaxWidth={520}
+      testID="workspace-preview-picker-sheet"
+    >
+      <ScrollView contentContainerStyle={styles.panel}>
+        <View style={styles.content}>
+          <PreviewSourcesPanel
+            key={JSON.stringify([serverId, workspaceId])}
+            serverId={serverId}
+            workspaceId={workspaceId}
+            active={visible}
+            source={source}
+            onSourceChange={chooseSource}
+            visitedBuilds={visitedBuilds}
+            localModel={localModel}
+            onSelected={close}
+            onServiceStarted={onServiceStarted}
+            onOpening={showLoadingViews}
+            onLaunchSettled={settleLaunch}
+          />
+          {children}
+        </View>
+      </ScrollView>
+    </AdaptiveModalSheet>
   );
 }
