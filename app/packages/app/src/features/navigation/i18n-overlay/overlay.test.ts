@@ -113,17 +113,22 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-15 for uk only: the stray top-level errors.unableToSave was removed (English and the
 // other locales dropped it; the password sheet uses common.errors.unableToSave). The parent tree
 // reproduced the previous uk pin, and the removed key is the only difference.
+// Re-pinned 2026-12-16 on the merged 0.2.6 tree for all ten locales, compared key by key with
+// 2e36098d4 (which reproduced the previous pins). No key was removed; the same 146 keys were added
+// in every locale (appearance background, built-in tools, failed reply, side chat, recent prompts,
+// agent limit, chat export and watch connection), all translated. The only changed string is
+// settings.project.scripts.serviceHint, which now names $AMBLE_PORT.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "53be79fa4314b0772b0e362f2a9030acee423419b9bad9320f4dc07ca8ddeec6",
-  en: "d220d24272e76cabb04a8d9338e00a0f6b9bb82844cd0aba39665bbe767fee21",
-  es: "9b05f0f9959001236b071f75e3b4e2259fc4a2f9a9e316d4be909084d7df9490",
-  fr: "fabd134316366e6aaa843123babfc481cbd736d0d6c1ef03714f3d744e68d6d3",
-  ja: "0a75c0f0c3aff70a4035aa0108b53c8bd6fc59bbd395f52abed83309abf8e5c3",
-  ko: "fd16aa8b7cf81fd374cc72442505a91ad673d2372ecf27632f97a71ce5f7e872",
-  "pt-BR": "a540f34774f80811f034134cf0529c308b358a7b8277d9ed11550f8128b03639",
-  ru: "535d5732259d5382286f9e8dd6759e0d31dfcc5f9c8405ab4beebc45be1837ec",
-  "zh-CN": "d617e45b7db38525b45c45f5cc28209ffe14348c476c839ec7b83c591cb968bf",
-  uk: "2d2a2057fd2ba882dc1729ad6476eb9d2a8ea34dcc7fd4f7d0a96a2e76bd8107",
+  ar: "2ca6ce38f6f3e1ccec0b254049a35d7fde20d5dc8dcf8e5f8a430174f0d5354f",
+  en: "f0b8b789cf8f1a0b93354372f3a7f9aa3bc556c790484f6fd13fdd920deaf0e7",
+  es: "6806475d75a2cd8a558a831d2674f2598403bd3ba172d7fa3f49c0181d787f42",
+  fr: "3dd5a57eed620ccbce2b6ef39dc5a1b2b5eb4382aebfc8e7b76110273244ba5e",
+  ja: "72ce5746d32ddfffb0ae9b58fb15a15582f3e2889349e96dee39b305bc9f9d28",
+  ko: "8ab2b4c12a3fadcf44a141ddc00a6c4a8ab3f31bc561a962a63f5b3bfab2f663",
+  "pt-BR": "4d868d71f78283cc6f951ed75cf1345c0394e3e22cded8d00ab2a02c5e0601e6",
+  ru: "05a5bdf1e19d1b458fff64bd1df539cb0984dc257b37af15a320ac1f5250e201",
+  "zh-CN": "5836e5f7fbd94df62af629da22b704c7b7e392babd434a17347c5892c9aaf29e",
+  uk: "651997cd11c8d7c09ccef23b2d4f83cb908f284494a5d5630b21a772fcc5051f",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
