@@ -266,7 +266,7 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
 
   async listAgentSkillLibrary(): Promise<AgentSkillCatalogItem[]> {
     const requestId = this.createRequestId();
-    const response = await this.sendCorrelatedSessionRequest<{ items: AgentSkillCatalogItem[] }>({
+    const response = await this.sendCorrelatedSessionRequest({
       message: { type: "agent.skills.catalog.list.request", requestId, includeLibrary: true },
       responseType: "agent.skills.catalog.list.response",
     });
