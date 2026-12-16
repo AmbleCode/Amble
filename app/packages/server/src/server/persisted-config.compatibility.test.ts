@@ -117,6 +117,7 @@ const NON_AUTHORITY_DAEMON_KEYS = [
   "unloadChatsUnderMemoryPressure",
   "idleChatUnloadAfterMinutes",
   "autoRestart",
+  "notifyActiveClientFirst",
   // What a chat does when a usage limit is hit; an older host may safely ignore it.
   "whenUsageRunsOut",
   "appendSystemPrompt",

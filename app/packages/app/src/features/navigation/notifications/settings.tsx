@@ -13,6 +13,7 @@ import {
 } from "@/components/settings";
 import type { NotificationMode } from "@getpaseo/protocol/agent-attention-notification";
 import { DesktopNotificationControls } from "@/desktop/components/desktop-notification-controls";
+import { ActiveDeviceFirstSettings } from "./active-device-first";
 import { useDesktopPermissions } from "@/desktop/permissions/use-desktop-permissions";
 import { isWeb } from "@/constants/platform";
 import { useAppSettings } from "@/hooks/use-settings";
@@ -228,6 +229,7 @@ export function NotificationSettings({ heading = true }: { heading?: boolean }) 
         </SettingsCard>
         <AppBadgeSettings />
       </SettingsSection>
+      <ActiveDeviceFirstSettings />
       {isDesktopApp ? (
         <SettingsSection
           title={t("settings.notifications.sound.title")}

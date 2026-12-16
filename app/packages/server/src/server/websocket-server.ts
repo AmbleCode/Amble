@@ -199,7 +199,10 @@ import { createPluginClientId, isPluginClientId } from "./plugins/plugin-session
 import type { WorkspaceAutoName } from "./workspace-auto-name.js";
 import { deriveProjectSlug } from "./workspace-git-metadata.js";
 import {
+  ACTIVE_DEVICE_WINDOW_MS,
   createPushNotifications,
+  pushDeviceKey,
+  type PushNotificationCoordination,
   type PushNotifications,
   type PushNotificationSender,
 } from "./push/index.js";
@@ -859,6 +862,7 @@ function initPushNotifications(
   pushNotifications?: PushNotifications,
   pushNotificationSender?: PushNotificationSender,
   countAppBadge?: HostAppBadgeCounter,
+  coordination?: PushNotificationCoordination,
 ): { pushNotifications: PushNotifications; pushNotificationSender: PushNotificationSender } {
   const notifications =
     pushNotifications ??
@@ -866,6 +870,7 @@ function initPushNotifications(
       logger: logger.child({ module: "push" }),
       filePath: join(paseoHome, "push-tokens.json"),
       countAppBadge,
+      ...coordination,
     });
   return {
     pushNotifications: notifications,
@@ -1521,6 +1526,11 @@ export class VoiceAssistantWebSocketServer {
           providers: this.providerSnapshotManager,
         }),
       ),
+      {
+        isActiveDeviceFirstEnabled: () => this.isActiveDeviceFirstEnabled(),
+        listActiveDevices: (nowMs) => this.listActivePushDeviceKeys(nowMs),
+        isChatStillUnread: ({ payload }) => this.isPushChatStillUnread(payload),
+      },
     );
     this.pushNotifications = push.pushNotifications;
     this.pushNotificationSender = push.pushNotificationSender;
@@ -3855,6 +3865,8 @@ export class VoiceAssistantWebSocketServer {
         crossHostAgentSafeSend: true,
         multitaskUnlimitedConcurrency: true,
         notificationPreferences: true,
+        // Host setting: push timing follows the device used in the last two minutes.
+        notifyActiveClientFirst: true,
         // The Bots/Bot capability flags. Without them clients treat this computer as "Update
         // Amble for Bots sync" and hide pets, specialists, connections and the rest.
         ...botsSessionFeatureFlags(session),
@@ -5461,6 +5473,84 @@ export class VoiceAssistantWebSocketServer {
     };
   }
 
+  private isActiveDeviceFirstEnabled(): boolean {
+    try {
+      return this.daemonConfigStore.get?.()?.notifyActiveClientFirst === true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Connected clients touched within the last two minutes, keyed like push token leases. */
+  private listActivePushDeviceKeys(nowMs: number): ReadonlySet<string> {
+    const keys = new Set<string>();
+    for (const connection of this.sessions.values()) {
+      if (connection.lifecycle === "ephemeral-plugin") continue;
+      const session = connection.session as Session & {
+        getMostRecentClientActivityAt?: () => Date | null;
+      };
+      const latest =
+        typeof session.getMostRecentClientActivityAt === "function"
+          ? session.getMostRecentClientActivityAt()
+          : (session.getClientActivity?.()?.lastActivityAt ?? null);
+      if (!latest) continue;
+      const at = Math.min(latest.getTime(), nowMs);
+      if (!Number.isFinite(at) || nowMs - at > ACTIVE_DEVICE_WINDOW_MS) continue;
+      const key = pushDeviceKey(connection.principalId, connection.clientId);
+      if (key) keys.add(key);
+    }
+    return keys;
+  }
+
+  private async isPushChatStillUnread(payload: {
+    data?: Record<string, unknown>;
+  }): Promise<boolean> {
+    const agentId =
+      typeof payload.data?.agentId === "string" && payload.data.agentId.length > 0
+        ? payload.data.agentId
+        : null;
+    if (!agentId) return true;
+    const agent = this.agentManager.getAgent(agentId);
+    if (agent) {
+      const attention = (agent as { attention?: { requiresAttention?: boolean } }).attention;
+      return attention?.requiresAttention === true;
+    }
+    const record = await this.agentStorage.get(agentId).catch(() => null);
+    return record !== null && !record.archivedAt && record.requiresAttention === true;
+  }
+
+  /**
+   * With active-device-first on, a present non-focused recipient is notified in-app now;
+   * other devices are pushed immediately or after the handoff through the push owner.
+   */
+  private notifyAgentAttentionPush(input: {
+    readonly plan: NotificationPlan;
+    readonly silent: boolean;
+    readonly recipientDeviceKeys: readonly (string | null)[];
+    readonly payload: Parameters<PushNotificationSender["send"]>[0];
+    readonly kind: Parameters<PushNotificationSender["send"]>[1];
+    readonly sources: Parameters<PushNotificationSender["send"]>[2];
+    readonly agentId: string;
+  }): void {
+    const recipientIndex = input.plan.inAppRecipientIndex;
+    const presentKey =
+      recipientIndex === null ? null : (input.recipientDeviceKeys[recipientIndex] ?? null);
+    const notifyPresent =
+      this.isActiveDeviceFirstEnabled() && !input.silent && recipientIndex !== null;
+    if (!input.plan.shouldPush && !notifyPresent) return;
+    const alreadyNotifiedDevices = notifyPresent && presentKey ? [presentKey] : undefined;
+    void this.pushNotificationSender
+      .send(
+        input.payload,
+        input.kind,
+        input.sources,
+        alreadyNotifiedDevices ? { alreadyNotifiedDevices } : undefined,
+      )
+      .catch((err) => {
+        this.logger.warn({ err, agentId: input.agentId }, "Failed to send push notification");
+      });
+  }
+
   private async broadcastAgentAttention(params: {
     agentId: string;
     provider: AgentProvider;
@@ -5477,6 +5567,7 @@ export class VoiceAssistantWebSocketServer {
     const clientEntries: Array<{
       ws: WebSocketLike;
       state: ClientPresenceState;
+      deviceKey: string | null;
     }> = [];
 
     for (const [ws, connection] of this.sessions) {
@@ -5490,6 +5581,7 @@ export class VoiceAssistantWebSocketServer {
       clientEntries.push({
         ws,
         state: this.getClientActivityState(connection.session, ws),
+        deviceKey: pushDeviceKey(connection.principalId, connection.clientId),
       });
     }
 
@@ -5524,17 +5616,15 @@ export class VoiceAssistantWebSocketServer {
           }),
         );
 
-    if (plan.shouldPush) {
-      void this.pushNotificationSender
-        .send(
-          withNotificationSender(notification, agent.labels),
-          { kind: "agent", reason: params.reason },
-          params.sources,
-        )
-        .catch((err) => {
-          this.logger.warn({ err, agentId: params.agentId }, "Failed to send push notification");
-        });
-    }
+    this.notifyAgentAttentionPush({
+      plan,
+      silent,
+      recipientDeviceKeys: notificationEntries.map((entry) => entry.deviceKey),
+      payload: withNotificationSender(notification, agent.labels),
+      kind: { kind: "agent", reason: params.reason },
+      sources: params.sources,
+      agentId: params.agentId,
+    });
 
     for (const { ws } of clientEntries) {
       const shouldNotify =

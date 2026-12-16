@@ -2619,6 +2619,11 @@ export const esLocalePorted = {
         bubble: "Burbuja",
         soft: "Suave",
       },
+      activeDeviceFirst: {
+        title: "Notificar primero al dispositivo que estás usando",
+        label: "Notificar primero al dispositivo que estás usando",
+        hint: "El dispositivo usado en los últimos dos minutos recibe el aviso al momento. Los demás esperan 90 segundos y solo reciben avisos de chats sin leer. Las solicitudes de permiso y las preguntas llegan a todos los dispositivos a la vez.",
+      },
       delivery: {
         title: "Estado de entrega",
         disconnected: "Vuelve a conectar este equipo para aplicar los cambios de notificaciones.",

@@ -3812,6 +3812,17 @@ export class Session {
     return source ? (this.clientSources.get(source)?.activity ?? null) : null;
   }
 
+  /** Most recent heartbeat activity across this connection's sources. */
+  public getMostRecentClientActivityAt(): Date | null {
+    let latestMs: number | null = null;
+    for (const { activity } of this.clientSources.values()) {
+      if (!activity) continue;
+      const at = activity.lastActivityAt.getTime();
+      if (Number.isFinite(at) && (latestMs === null || at > latestMs)) latestMs = at;
+    }
+    return latestMs === null ? null : new Date(latestMs);
+  }
+
   private getFocusedAgentSelectionForCwd(cwd: string):
     | {
         provider?: string | null;

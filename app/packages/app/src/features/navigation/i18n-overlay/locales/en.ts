@@ -575,6 +575,11 @@ export const enDelta = {
         bubble: "Bubble",
         soft: "Soft",
       },
+      activeDeviceFirst: {
+        title: "Notify the device you're using first",
+        label: "Notify the device you're using first",
+        hint: "The device used in the last two minutes is notified at once. Others wait 90 seconds and only hear about unread chats. Permission requests and questions go to all devices at once.",
+      },
       delivery: {
         title: "Delivery status",
         disconnected: "Reconnect this computer to apply notification changes.",

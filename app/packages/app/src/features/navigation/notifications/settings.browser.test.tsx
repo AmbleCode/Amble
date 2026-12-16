@@ -33,6 +33,10 @@ const TRANSLATIONS: Record<string, string> = {
     "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
   "settings.notifications.digest.interval.label": "Send summary every",
   "settings.notifications.digest.interval.option": "Every {{minutes}} minutes",
+  "settings.notifications.activeDeviceFirst.title": "Notify the device you're using first",
+  "settings.notifications.activeDeviceFirst.label": "Notify the device you're using first",
+  "settings.notifications.activeDeviceFirst.hint":
+    "The device used in the last two minutes is notified at once. Others wait 90 seconds and only hear about unread chats. Permission requests and questions go to all devices at once.",
   "settings.notifications.sound.title": "Sound & test",
   "settings.notifications.permissionsLink": "Open Permissions",
   "settings.notifications.tone.section": "Sound",
@@ -136,12 +140,23 @@ const hostRuntime = vi.hoisted(() => ({
 
 vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),
-  useHostRuntimeClient: () => {
-    throw new Error("Retired ntfy settings must not load a host client");
-  },
+  useHostRuntimeClient: () => null,
   useHostRuntimeConnectionStatus: () => "online",
   useHosts: () => hostRuntime.current.hosts,
   useHostRuntimeConnectionStatuses: () => hostRuntime.current.statuses,
+}));
+
+const activeDeviceConfig = vi.hoisted(() => ({
+  current: {
+    config: { notifyActiveClientFirst: false } as { notifyActiveClientFirst?: boolean } | null,
+    patchConfig: vi.fn(async (patch: { notifyActiveClientFirst?: boolean }) => ({
+      notifyActiveClientFirst: patch.notifyActiveClientFirst === true,
+    })),
+  },
+}));
+
+vi.mock("@/hooks/use-daemon-config", () => ({
+  useDaemonConfig: () => activeDeviceConfig.current,
 }));
 
 vi.mock("@/runtime/host-features", () => ({
@@ -263,6 +278,8 @@ beforeEach(async () => {
   hostRuntime.current.hosts = [{ serverId: "host", label: "Home Mac" }];
   hostRuntime.current.statuses = new Map([["host", "online"]]);
   hostRuntime.current.features = new Map([["host", true]]);
+  activeDeviceConfig.current.config = { notifyActiveClientFirst: false };
+  activeDeviceConfig.current.patchConfig.mockClear();
   routerPush.mockClear();
   await vi.waitFor(() => expect(useNotificationPreferences.persist.hasHydrated()).toBe(true));
   useNotificationPreferences.getState().setMode("all");
@@ -415,6 +432,29 @@ test("notify-about radio rows rove with arrow/Home/End and keep one tab stop", a
       group!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
     });
     expect(useNotificationPreferences.getState().mode).toBe("all");
+  } finally {
+    await unmount(container, root);
+  }
+});
+
+test("the active-device-first row updates the host setting", async () => {
+  await page.viewport(390, 844);
+  const { container, root } = await mount();
+  try {
+    await expect
+      .element(page.getByText("Notify the device you're using first", { exact: true }))
+      .toBeVisible();
+    const toggle = page.getByRole("switch", {
+      name: "Notify the device you're using first",
+      exact: true,
+    });
+    await expect.element(toggle).toHaveAttribute("aria-checked", "false");
+    await toggle.click();
+    await vi.waitFor(() =>
+      expect(activeDeviceConfig.current.patchConfig).toHaveBeenCalledWith({
+        notifyActiveClientFirst: true,
+      }),
+    );
   } finally {
     await unmount(container, root);
   }
