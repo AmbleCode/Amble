@@ -24,6 +24,7 @@ import { botsHeadingsResources } from "./bots-headings";
 import { replySpeedResources } from "./reply-speed";
 import { failedReplyResources } from "./failed-reply";
 import { builtInToolsResources } from "./built-in-tools";
+import { agentLimitResources } from "./agent-limit";
 import { agentReplyDeliveryResources } from "./agent-reply-delivery";
 import { connectionUsageResources } from "./connection-usage";
 import { deviceListResources } from "./device-list";
@@ -149,6 +150,7 @@ const ukBase = {
   replySpeed: replySpeedResources.uk,
   failedReply: failedReplyResources.uk,
   builtInTools: builtInToolsResources.uk,
+  agentLimit: agentLimitResources.uk,
   agentReplyDelivery: agentReplyDeliveryResources.uk,
   connectionUsage: connectionUsageResources.uk,
   deviceList: deviceListResources.uk,

@@ -78,6 +78,7 @@ const HOST_PREFERENCE_DEFAULTS = {
   // Owner decision (2026-12-16): built in and on unless turned off.
   codeSafetyWarnings: true,
   notifyActiveClientFirst: false,
+  maxRunningAgents: 0,
   // "When a limit is hit": no default and no workspace choice until the owner makes one.
   whenUsageRunsOut: {},
 } as const;
@@ -442,6 +443,7 @@ const RELOADABLE_PATHS = [
   "daemon.autoRestart",
   "daemon.codeSafetyWarnings",
   "daemon.notifyActiveClientFirst",
+  "daemon.maxRunningAgents",
   "daemon.whenUsageRunsOut",
   "daemon.chordsBotsOnOwnComputer",
   "daemon.appendSystemPrompt",
@@ -495,6 +497,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.autoRestart", "autoRestart"],
   ["daemon.codeSafetyWarnings", "codeSafetyWarnings"],
   ["daemon.notifyActiveClientFirst", "notifyActiveClientFirst"],
+  ["daemon.maxRunningAgents", "maxRunningAgents"],
   ["daemon.whenUsageRunsOut", "whenUsageRunsOut"],
   ["daemon.chordsBotsOnOwnComputer", "chordsBotsOnOwnComputer"],
   ["daemon.appendSystemPrompt", "appendSystemPrompt"],

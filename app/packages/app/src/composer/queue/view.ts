@@ -24,6 +24,8 @@ export interface QueueView {
   /** In send order: the first row goes next. */
   rows: QueueRowView[];
   notice: string | null;
+  /** The message "Run now" sends, while the agent limit is what holds the queue. */
+  runNowId: string | null;
 }
 
 interface PresentQueueContext {
@@ -34,7 +36,10 @@ interface PresentQueueContext {
 }
 
 export function presentQueue(queue: AgentQueueSnapshot, context: PresentQueueContext): QueueView {
+  const next = queue.items.find((item) => item.state === "queued");
+  const waiting = Boolean(queue.waiting) && !queue.held && next !== undefined;
   return {
+    runNowId: waiting && next ? next.id : null,
     rows: queue.items.map((item) => ({
       id: item.id,
       ...presentSender(item, context),
@@ -50,8 +55,13 @@ export function presentQueue(queue: AgentQueueSnapshot, context: PresentQueueCon
       disabled: item.state === "dispatching" || queue.busy.has(item.id),
       movable: item.state !== "dispatching",
     })),
-    notice: queue.held && queue.items.length > 0 ? context.t("composer.queue.paused") : null,
+    notice: queueNotice(queue, waiting, context.t),
   };
+}
+
+function queueNotice(queue: AgentQueueSnapshot, waiting: boolean, t: TFunction): string | null {
+  if (queue.held && queue.items.length > 0) return t("composer.queue.paused");
+  return waiting ? t("agentLimit.waiting") : null;
 }
 
 function presentSender(

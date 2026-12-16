@@ -21,6 +21,8 @@ export interface AgentQueueSnapshot {
   status: SyncStatus;
   /** The host waits for Send now or the next prompt before it sends these. */
   held: boolean;
+  /** The host's agent limit is holding the next message back until a slot frees. */
+  waiting?: boolean;
   /** Admission order. The first row is sent next. */
   items: readonly PaseoAgentQueueItem[];
   /** Rows with a command or optimistic enqueue in flight. */
@@ -63,6 +65,7 @@ export function createAgentQueueModel({
         snapshot: {
           status: source.status,
           held: source.data?.meta.held ?? false,
+          ...(source.data?.meta.waiting ? { waiting: true } : {}),
           items: source.data?.items ?? [],
           busy: mergeSets(busy, source.pending),
         },

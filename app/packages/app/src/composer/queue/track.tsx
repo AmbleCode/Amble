@@ -8,6 +8,7 @@ import {
   ArrowRightLeft,
   ArrowUp,
   Bot,
+  Clock,
   GitPullRequest,
   Monitor,
   Paperclip,
@@ -44,6 +45,7 @@ import { presentQueue, type QueueRowView } from "./view";
 const ThemedArrowRightLeft = withUnistyles(ArrowRightLeft);
 const ThemedArrowUp = withUnistyles(ArrowUp);
 const ThemedBot = withUnistyles(Bot);
+const ThemedClock = withUnistyles(Clock);
 const ThemedGitPullRequest = withUnistyles(GitPullRequest);
 const ThemedMonitor = withUnistyles(Monitor);
 const ThemedPaperclip = withUnistyles(Paperclip);
@@ -161,6 +163,11 @@ export function ComposerQueueTrack({
     [agentId, canControl, canReorder, handleCancel, handleEdit, handleSendNow, serverId],
   );
 
+  const { runNowId } = view;
+  const handleRunNow = useCallback(() => {
+    if (runNowId) handleSendNow(runNowId);
+  }, [handleSendNow, runNowId]);
+
   const failedToLoad = queue.status === "error";
   if (view.rows.length === 0 && !failedToLoad) return null;
 
@@ -177,9 +184,18 @@ export function ComposerQueueTrack({
       {view.notice ? (
         <View style={styles.status}>
           <LineIcon>
-            <ThemedPause size={ICON_SIZE.xs} uniProps={mutedIconColorMapping} />
+            {runNowId ? (
+              <ThemedClock size={ICON_SIZE.xs} uniProps={mutedIconColorMapping} />
+            ) : (
+              <ThemedPause size={ICON_SIZE.xs} uniProps={mutedIconColorMapping} />
+            )}
           </LineIcon>
           <Text style={styles.muted}>{view.notice}</Text>
+          {runNowId && canControl ? (
+            <Button variant="ghost" size="sm" onPress={handleRunNow} testID="agent-limit-run-now">
+              {t("agentLimit.runNow")}
+            </Button>
+          ) : null}
         </View>
       ) : null}
       {/* The frame sizes the list: a style on this ScrollView is dropped on web. */}

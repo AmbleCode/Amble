@@ -11,6 +11,10 @@ import {
   gitToolsReleaseAllows,
 } from "../features/workspaces/git-tools/index.js";
 import { isPeerCoordinationEnabled } from "./peer/feature-gate.js";
+import {
+  createHostAgentStartGate,
+  createInitialPromptHold,
+} from "../features/queueing/agent-limit/index.js";
 import type { PeerRuntime } from "./peer/runtime.js";
 import {
   MainThreadActivity,
@@ -1218,6 +1222,10 @@ export class VoiceAssistantWebSocketServer {
         }),
     });
     this.agentMessages = createAgentMessageDelivery({
+      startGate: createHostAgentStartGate({
+        manager: agentManager,
+        limit: () => this.daemonConfigStore.get().maxRunningAgents,
+      }),
       store: resolveAgentMessageQueueStore(agentMessageQueueStore),
       paseoHome,
       recipientStatus: async (agentId) => {
@@ -1325,6 +1333,7 @@ export class VoiceAssistantWebSocketServer {
         queueRetry.failed(batch.recipientId, batch.messageIds, err);
       },
     });
+    agentManager.holdInitialPrompt = createInitialPromptHold(this.agentMessages);
     this.agentQueue = createAgentQueueBackend({
       agentMessages: this.agentMessages,
       describe: async (agentId, messageId) => {

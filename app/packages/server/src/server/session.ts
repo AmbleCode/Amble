@@ -16149,7 +16149,14 @@ export class Session {
           }
         }
       };
-      if (msg.sourceAgentId || requested === "queue") {
+      // COMPAT(agentLimit): a person's message that would start a turn past the agent limit waits
+      // in the queue, with the same admission as one they queued themselves.
+      const waitsForSlot =
+        !msg.sourceAgentId &&
+        requested !== "queue" &&
+        parseSideQuestion(msg.text) === undefined &&
+        this.agentMessages.mustWaitForSlot(agentId, msg.text);
+      if (msg.sourceAgentId || requested === "queue" || waitsForSlot) {
         // The queue owns the message until it is delivered, so a retry is answered at once.
         if (msg.messageId)
           await this.messageReceipts.accept({

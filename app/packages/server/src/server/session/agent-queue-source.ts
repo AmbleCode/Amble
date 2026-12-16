@@ -10,7 +10,7 @@ import { createMemoryCollectionBackend, type MemoryCollectionBackend } from "../
 export type AgentQueueBackend = MemoryCollectionBackend<
   { agentId: string },
   QueuedAgentMessagePayload,
-  { held: boolean }
+  { held: boolean; waiting?: boolean }
 >;
 
 function toQueuedMessageSender(source: PersistedQueuedMessage["source"]): QueuedMessageSender {
@@ -73,13 +73,13 @@ export function createAgentQueueBackend(options: {
   return createMemoryCollectionBackend({
     resource: AgentQueueCollection,
     read: async ({ agentId }) => {
-      const { held, items } = await agentMessages.list(agentId);
+      const { held, waiting, items } = await agentMessages.list(agentId);
       const described = await Promise.all(
         items.map(async (item) =>
           toQueuedAgentMessagePayload(item, await options.describe?.(agentId, item.id)),
         ),
       );
-      return { items: described, meta: { held } };
+      return { items: described, meta: { held, ...(waiting ? { waiting } : {}) } };
     },
     onChange: (notify) => agentMessages.onChange((agentId) => notify({ agentId })),
     onError: options.onError,

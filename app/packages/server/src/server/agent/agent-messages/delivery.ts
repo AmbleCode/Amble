@@ -5,6 +5,10 @@ import {
   type PromptDispatchDisposition,
   type PromptDispatchResult,
 } from "../agent-prompt.js";
+import type {
+  AgentStartGate,
+  AgentStartSlot,
+} from "../../../features/queueing/agent-limit/index.js";
 import type { ModeChangeActor } from "../../../features/agent-session/agent-mode-guard/index.js";
 import { randomUUID } from "node:crypto";
 import type { UploadedImage } from "@getpaseo/protocol/agent-types";
@@ -207,6 +211,8 @@ export type RecipientStartupStatus =
   | { status: "active" | "archived"; clearedMessageIds?: readonly string[] };
 
 interface Dependencies {
+  /** The agent limit: an idle recipient's next turn waits while this answers null. */
+  startGate?: AgentStartGate;
   /** Holds every admitted message until the provider takes it. */
   store: AgentMessageQueueStore;
   /** Where uploaded image attachments are read from at dispatch. */
@@ -288,7 +294,11 @@ export interface AgentMessageDelivery {
     send: (joined: JoinedPrompt) => Promise<Result>,
   ): Promise<DirectSendResult<Result>>;
   /** The saved queue in delivery order. `held`: it waits for the recipient's next prompt. */
-  list(recipientId: string): Promise<{ held: boolean; items: PersistedQueuedMessage[] }>;
+  list(
+    recipientId: string,
+  ): Promise<{ held: boolean; waiting?: boolean; items: PersistedQueuedMessage[] }>;
+  /** Whether a new prompt for this recipient belongs in its queue because of the agent limit. */
+  mustWaitForSlot(recipientId: string, text: string, onBehalfOf?: readonly string[]): boolean;
   /** Settles with the delivery of a message still in the queue. Undefined once it has left. */
   dispatchOf(recipientId: string, messageId: string): Promise<unknown> | undefined;
   /** Take one message back, unless a dispatch already has it. */
@@ -338,6 +348,9 @@ export interface AgentMessageDelivery {
   /** Completion waits include admitted messages, but return at permission checkpoints and holds. */
   waitForDispatch(recipientId: string, signal: AbortSignal): Promise<void>;
 }
+
+/** The answer when the agent limit does not apply. */
+const NO_SLOT: AgentStartSlot = { release: () => undefined };
 
 const isQueued = (message: Admitted): boolean => message.state === "queued";
 const isWithdrawn = (message: Admitted): boolean => message.state === "withdrawn";
@@ -679,7 +692,30 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     inbox.cancelCap = null;
   }
 
+  /** Local agents that may be waiting on the turn these messages start. */
+  function sendersOf(sources: readonly (AgentPromptSource | null | undefined)[]): string[] {
+    return sources.flatMap((source) => (source?.kind === "agent-message" ? [source.agentId] : []));
+  }
+
+  /**
+   * The agent limit's answer for starting `batch`. A turn already running, a message sent by hand,
+   * a command and a provider switch never wait.
+   */
+  function startSlot(recipientId: string, batch: Admitted[]): AgentStartSlot | null {
+    const gate = dependencies.startGate;
+    const inbox = inboxes.get(recipientId);
+    const first = batch.find(isQueued);
+    if (!gate || !first || isRunning(recipientId)) return NO_SLOT;
+    if (inbox?.messages.some((message) => message.promoted)) return NO_SLOT;
+    if (first.providerSwitch || (!first.source && isCommand(first.text))) return NO_SLOT;
+    const wasWaiting = gate.isWaiting(recipientId);
+    const slot = gate.tryStart(recipientId, sendersOf(batch.map((message) => message.source)));
+    if (!slot && !wasWaiting) changed(recipientId);
+    return slot;
+  }
+
   function retire(recipientId: string, inbox: Inbox): void {
+    dependencies.startGate?.forget(recipientId);
     inbox.cancelTimer();
     clearCap(inbox);
     if (inboxes.get(recipientId) === inbox) inboxes.delete(recipientId);
@@ -914,6 +950,25 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
 
   /** Dispatch one batch. A batch that finds the recipient stopped, or busy when idle-only, stays queued. */
   async function deliver(
+    recipientId: string,
+    batch: Admitted[],
+    stopped: () => boolean,
+    options: {
+      idleOnly: boolean;
+      activeTurnBehavior?: QueuedMessageUrgency;
+      allowReplace?: boolean;
+    },
+  ): Promise<void> {
+    const slot = startSlot(recipientId, batch);
+    if (!slot) return;
+    try {
+      await deliverAdmitted(recipientId, batch, stopped, options);
+    } finally {
+      slot.release();
+    }
+  }
+
+  async function deliverAdmitted(
     recipientId: string,
     batch: Admitted[],
     stopped: () => boolean,
@@ -1310,6 +1365,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
    * a later prompt reopens it or a queued item is promoted.
    */
   function hold(recipientId: string, inbox: Inbox): void {
+    dependencies.startGate?.forget(recipientId);
     inbox.cancelTimer();
     clearCap(inbox);
     inbox.phase = "held";
@@ -1484,6 +1540,22 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     return item.receipt;
   }
 
+  /**
+   * The agent limit for an agent's or the daemon's direct prompt. A person's is decided by the
+   * session, which queues it with its sender's own admission.
+   */
+  function directStartSlot(direct: DirectPrompt): AgentStartSlot | null {
+    const gate = dependencies.startGate;
+    if (!gate || !direct.source || direct.resumesTurn || direct.providerSwitch) return NO_SLOT;
+    if (isRunning(direct.recipientId) || isCommand(direct.prompt)) return NO_SLOT;
+    return gate.tryStart(direct.recipientId, sendersOf([direct.source]));
+  }
+
+  /** A provider switch releases what is ahead of it; a prompt the agent limit holds only waits. */
+  function queuedDirectBehavior(direct: DirectPrompt): AgentMessageBehavior {
+    return direct.providerSwitch ? "interrupt" : "queue";
+  }
+
   function enqueueDirect(input: {
     direct: DirectPrompt;
     insertBeforeId?: string;
@@ -1503,7 +1575,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         providerSwitch: direct.providerSwitch,
         unarchive: direct.unarchive,
         clearPendingPermissions: direct.clearPendingPermissions,
-        activeTurnBehavior: direct.activeTurnBehavior ?? "interrupt",
+        activeTurnBehavior: direct.activeTurnBehavior ?? queuedDirectBehavior(direct),
         fingerprint: direct.fingerprint,
         onDispatch: direct.onDispatch,
       },
@@ -1595,23 +1667,30 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
 
       return new Promise<DirectSendResult<Result>>((resolve, reject) => {
         run(recipientId, async () => {
-          let result: Result;
+          let outcome: DirectSendResult<Result>;
+          let slot: AgentStartSlot | null = null;
           try {
             const deferredBoundary = queuedBehindCurrentProvider();
-            if (deferredBoundary) {
-              const receipt = await enqueueDirect({
-                direct,
-                insertBeforeId: deferredBoundary.insertBeforeId,
-              });
-              resolve({ disposition: "queued", receipt });
-              return;
-            }
-            result = await send(prepareDirectPrompt(direct));
+            slot = deferredBoundary ? null : directStartSlot(direct);
+            outcome = slot
+              ? await send(prepareDirectPrompt(direct))
+              : {
+                  disposition: "queued",
+                  receipt: await enqueueDirect(
+                    deferredBoundary
+                      ? { direct, insertBeforeId: deferredBoundary.insertBeforeId }
+                      : { direct: { ...direct, activeTurnBehavior: undefined } },
+                  ),
+                };
           } catch (error) {
+            slot?.release();
             reject(error);
             return;
           }
-          resolve(result);
+          slot?.release();
+          resolve(outcome);
+          if (outcome.disposition === "queued") return;
+          const result = outcome as Result;
           const mayReopenHeld = !direct.resumesTurn && !isCommand(direct.prompt);
           if (mayReopenHeld && hasHeldMessages() && result.disposition === "turn_started") {
             try {
@@ -1634,7 +1713,17 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       const items = records.map((record) =>
         offering.has(record.id) ? Object.assign({}, record, { state: "queued" as const }) : record,
       );
-      return { held: isHeld(recipientId), items };
+      const held = isHeld(recipientId);
+      const waiting = !held && items.length > 0 && dependencies.startGate?.isWaiting(recipientId);
+      return { held, ...(waiting ? { waiting } : {}), items };
+    },
+    mustWaitForSlot(recipientId, text, onBehalfOf) {
+      const gate = dependencies.startGate;
+      if (!gate || closed || isRunning(recipientId) || isCommand(text)) return false;
+      const slot = gate.tryStart(recipientId, onBehalfOf);
+      // Only asking: the send takes its own slot when it dispatches.
+      slot?.release();
+      return !slot;
     },
     dispatchOf(recipientId, messageId) {
       return inboxes.get(recipientId)?.messages.find((message) => message.id === messageId)?.receipt

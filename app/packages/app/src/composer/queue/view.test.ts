@@ -162,3 +162,34 @@ describe("presentQueue", () => {
     expect(present([], { held: true }).notice).toBeNull();
   });
 });
+
+describe("presentQueue under the agent limit", () => {
+  const view = (patch: { waiting?: boolean; held?: boolean }) =>
+    presentQueue(
+      {
+        status: "ready",
+        held: patch.held ?? false,
+        waiting: patch.waiting,
+        items: [item("a"), item("b")],
+        busy: new Set<string>(),
+      },
+      { t: i18n.t, agentTitle: () => null, providerLabel: (provider) => provider },
+    );
+
+  it("says it is waiting and offers to run the next message", () => {
+    expect(view({ waiting: true })).toMatchObject({
+      notice: "Waiting for other agents",
+      runNowId: "a",
+    });
+  });
+
+  it("offers nothing when the host is not holding the queue back", () => {
+    expect(view({})).toMatchObject({ notice: null, runNowId: null });
+  });
+
+  it("shows a stopped queue as paused, not waiting", () => {
+    const paused = view({ waiting: true, held: true });
+    expect(paused.runNowId).toBeNull();
+    expect(paused.notice).not.toBe("Waiting for other agents");
+  });
+});

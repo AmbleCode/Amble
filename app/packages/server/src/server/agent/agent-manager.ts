@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { InitialPromptHold } from "../../features/queueing/agent-limit/index.js";
 import type { PromptTaskMode } from "@getpaseo/protocol/messages";
 import {
   CONNECTED_ACCOUNTS_CHAT_DENIED,
@@ -5497,6 +5498,9 @@ export class AgentManager {
   }
 
   /** Composed after the schedule service, which holds the pending continuations. */
+  /** Set by the host when the agent limit can hold a new chat's first prompt. */
+  holdInitialPrompt: InitialPromptHold | undefined;
+
   setAutoRestart(autoRestart: AutoRestartPort): void {
     this.autoRestart = autoRestart;
   }

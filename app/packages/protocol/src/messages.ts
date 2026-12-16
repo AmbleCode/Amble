@@ -914,6 +914,9 @@ export const MutableDaemonConfigSchema = z
     // COMPAT(notifyActiveClientFirst): added in 0.2.7. Presence advertises the host setting;
     // absent hosts always notify every push device together.
     notifyActiveClientFirst: z.boolean().optional(),
+    // COMPAT(agentLimit): added in 0.2.7. Presence advertises the setting; 0 is off. Older hosts
+    // omit it and apps neither show nor send it.
+    maxRunningAgents: z.number().int().min(0).max(1000).optional(),
     // COMPAT(whenUsageRunsOut): optional; presence advertises "When a limit is hit". Absent hosts only
     // continue chats with a switching list, after it is spent.
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
@@ -995,6 +998,7 @@ export const MutableDaemonConfigPatchSchema = z
     idleChatUnloadAfterMinutes: z.number().int().min(0).max(1440).optional(),
     autoRestart: z.boolean().optional(),
     notifyActiveClientFirst: z.boolean().optional(),
+    maxRunningAgents: z.number().int().min(0).max(1000).optional(),
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
     idleRuntimeCleanup: z.boolean().optional(),
     resumeOnStartup: z.boolean().optional(),
@@ -3770,7 +3774,7 @@ const AgentQueueSyncSchemas = defineSyncCollectionSchemas({
   resource: AgentQueueCollection,
   args: z.object({ agentId: z.string() }),
   item: QueuedAgentMessagePayloadSchema,
-  meta: z.object({ held: z.boolean() }),
+  meta: z.object({ held: z.boolean(), waiting: z.boolean().optional() }),
 });
 
 export const AgentQueueSyncRequestMessageSchema = AgentQueueSyncSchemas.request;

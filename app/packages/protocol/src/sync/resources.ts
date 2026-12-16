@@ -13,7 +13,8 @@ export const AgentQueueCollection = defineSyncCollection<
   "agent.queue",
   { agentId: string },
   QueuedAgentMessagePayload,
-  { held: boolean }
+  // COMPAT(agentLimit): `waiting` is set while the agent limit holds the next message back.
+  { held: boolean; waiting?: boolean }
 >({
   prefix: "agent.queue",
   key: ({ agentId }) => agentId,
