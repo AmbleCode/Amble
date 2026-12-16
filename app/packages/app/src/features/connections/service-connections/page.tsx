@@ -28,6 +28,8 @@ import { SlackAgentSection } from "@/features/chat-agents/slack-agent";
 import {
   AppMarkTile,
   ConnectorSheet,
+  SignInCard,
+  useContinueWithLabel,
   connectorStatus,
   connectorText,
   useAgentApps,
@@ -440,6 +442,99 @@ function ConnectionFooterAction({
   );
 }
 
+interface AccountSignInCardProps {
+  connection: ServiceConnectionSummary;
+  pending: ServiceConnectionAttempt | null;
+  error: string | null;
+  busy: boolean;
+  starting: boolean;
+  canStartOAuthOnThisDevice: boolean;
+  onRemove: () => void;
+  onReopen: () => void;
+  onConnect: () => void;
+}
+
+function accountSignInError(
+  t: ReturnType<typeof useTranslation>["t"],
+  pending: ServiceConnectionAttempt | null,
+  error: string | null,
+): string | null {
+  if (pending?.kind === "failed") return t(oauthFailureKey(pending.code));
+  if (pending?.kind === "waiting" && pending.openFailed)
+    return t("serviceConnections.oauth.openFailed");
+  return error;
+}
+
+/** The account sign-in of one service: connect, wait, try again, or see who is connected. */
+function AccountSignInCard({
+  connection,
+  pending,
+  error,
+  busy,
+  starting,
+  canStartOAuthOnThisDevice,
+  onRemove,
+  onReopen,
+  onConnect,
+}: AccountSignInCardProps) {
+  const { t } = useTranslation();
+  const id = connection.providerId;
+  const vendor = connectedApplicationVendor(id);
+  const continueWith = useContinueWithLabel(vendor ?? connection.displayName);
+  const installed = isInstalledConnection(connection);
+  const waiting = pending?.kind === "waiting";
+  const badge = serviceConnectionBadge(connection.status, waiting);
+  const notes = [
+    connection.contentReadable === false ? t("serviceConnections.sheet.authorizationOnly") : null,
+    connection.status === "needs_reauth" ? t("serviceConnections.hints.needsReauth") : null,
+  ].filter(Boolean);
+  let secondary = null;
+  if (installed) {
+    secondary = {
+      label: t("serviceConnections.actions.disconnect"),
+      onPress: onRemove,
+      disabled: busy,
+      loading: busy,
+      testID: `service-connection-${id}-disconnect`,
+    };
+  } else if (waiting) {
+    secondary = {
+      label: t("serviceConnections.actions.openSignIn"),
+      onPress: onReopen,
+      testID: `service-connection-${id}-action`,
+    };
+  }
+  return (
+    <SignInCard
+      id={id}
+      name={connection.displayName}
+      caption={vendor ? t("serviceConnections.card.vendorBy", { vendor }) : null}
+      badge={{ label: t(badge.labelKey), variant: badge.variant }}
+      access={t(connectedApplicationDescriptionKey(id), { service: connection.displayName })}
+      account={
+        connection.accountLabel
+          ? t("serviceConnections.hints.account", { account: connection.accountLabel })
+          : null
+      }
+      message={notes.length > 0 ? notes.join(" ") : null}
+      error={accountSignInError(t, pending, error)}
+      primary={
+        installed || waiting
+          ? null
+          : {
+              label: continueWith,
+              onPress: onConnect,
+              disabled: !canStartOAuthOnThisDevice || starting,
+              loading: starting,
+              testID: `service-connection-${id}-action`,
+            }
+      }
+      secondary={secondary}
+      destructive={installed}
+    />
+  );
+}
+
 function tokenSaveFailureKey(code: string): string {
   switch (code) {
     case "invalid_token":
@@ -784,6 +879,48 @@ function SheetIdentity({
   );
 }
 
+function usesSignInCard(connection: ServiceConnectionSummary): boolean {
+  return (
+    connection.authKind === "oauth" &&
+    !needsOAuthClientSetup(connection) &&
+    serviceConnectionAction(connection) !== "unavailable"
+  );
+}
+
+/** The top of a service's sheet: its sign-in card, or its identity and what is blocking it. */
+function AccountSheetHead({
+  card,
+  errorShownInForm,
+  signInAction,
+  ...props
+}: AccountSignInCardProps & {
+  card: boolean;
+  errorShownInForm: boolean;
+  signInAction: ReactNode;
+}) {
+  const { t } = useTranslation();
+  if (card) return <AccountSignInCard {...props} />;
+  const { connection, pending, error } = props;
+  return (
+    <>
+      <SheetIdentity connection={connection} waiting={pending?.kind === "waiting"} />
+      <ConnectionSheetNotes
+        connection={connection}
+        description={t(connectedApplicationDescriptionKey(connection.providerId), {
+          service: connection.displayName,
+        })}
+        action={serviceConnectionAction(connection)}
+        pending={pending}
+        waiting={pending?.kind === "waiting"}
+        openFailed={pending?.kind === "waiting" && Boolean(pending.openFailed)}
+        unavailableReason={serviceConnectionUnavailableReasonKey(connection.unavailableReason)}
+      />
+      {signInAction}
+      {error && !errorShownInForm ? <Text style={styles.sheetError}>{error}</Text> : null}
+    </>
+  );
+}
+
 function ConnectionSheet({
   onOpenAgentTools,
   connection,
@@ -812,11 +949,6 @@ function ConnectionSheet({
   const installed = isInstalledConnection(connection);
   const pending = pendingAttempt(attempt, connection.providerId);
   const waiting = pending?.kind === "waiting";
-  const openFailed = pending?.kind === "waiting" && pending.openFailed;
-  const description = t(connectedApplicationDescriptionKey(connection.providerId), {
-    service: connection.displayName,
-  });
-  const unavailableReason = serviceConnectionUnavailableReasonKey(connection.unavailableReason);
   const provider = toIntegrationConnectionProvider(connection.providerId);
   const canEditToken = connection.authKind === "token" && tokenEditorAvailable && provider !== null;
   const tokenCopy = connectedApplicationTokenCopy(connection.providerId);
@@ -825,6 +957,7 @@ function ConnectionSheet({
   const needsClient = needsOAuthClientSetup(connection);
   // Sign-in sits in the body, above the manual token. A pinned footer would put it below.
   const signingIn = connection.authKind === "oauth" && !installed;
+  const signInCard = usesSignInCard(connection);
 
   const save = useCallback(async () => {
     if (busy || token.trim().length === 0) return;
@@ -944,7 +1077,7 @@ function ConnectionSheet({
       header={header}
       visible
       onClose={onClose}
-      footer={signingIn ? undefined : footer}
+      footer={signingIn || signInCard ? undefined : footer}
       desktopMaxWidth={520}
       testID={`service-connection-sheet-${connection.providerId}`}
     >
@@ -952,18 +1085,20 @@ function ConnectionSheet({
         {signingIn && !canStartOAuthOnThisDevice ? (
           <RemoteSignInWarning providerId={connection.providerId} route={signInRoute} />
         ) : null}
-        <SheetIdentity connection={connection} waiting={waiting} />
-        <ConnectionSheetNotes
+        <AccountSheetHead
+          card={signInCard}
           connection={connection}
-          description={description}
-          action={action}
           pending={pending}
-          waiting={waiting}
-          openFailed={openFailed}
-          unavailableReason={unavailableReason}
+          error={error}
+          errorShownInForm={canEditToken}
+          busy={busy}
+          starting={startingProviderId === connection.providerId}
+          canStartOAuthOnThisDevice={canStartOAuthOnThisDevice}
+          onRemove={handleRemovePress}
+          onReopen={handleReopenPress}
+          onConnect={handleConnectPress}
+          signInAction={signingIn ? footer : null}
         />
-        {signingIn ? footer : null}
-        {error && !canEditToken ? <Text style={styles.sheetError}>{error}</Text> : null}
         <OAuthClientSetup
           connection={connection}
           controlSize={controlSize}

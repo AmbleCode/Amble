@@ -86,7 +86,10 @@ export interface ServiceConnectionsCopy {
   >;
   categories: Record<"email" | "calendar" | "files" | "messaging" | "projects", string>;
   status: Record<"connected" | "needsReauth" | "notConnected" | "unavailable" | "waiting", string>;
-  actions: Record<"connect" | "reconnect" | "disconnect" | "openSignIn" | "switchAccount", string>;
+  actions: Record<
+    "connect" | "continueWith" | "reconnect" | "disconnect" | "openSignIn" | "switchAccount",
+    string
+  >;
   hints: Record<"account" | "needsReauth", string>;
   /** Shown when this app cannot receive the provider's redirect. */
   remoteSignIn: Record<"title" | "relay" | "network" | "onComputer", string>;
@@ -283,6 +286,7 @@ const en: ServiceConnectionsCopy = {
   },
   actions: {
     connect: "Connect",
+    continueWith: "Continue with {{provider}}",
     reconnect: "Reconnect",
     disconnect: "Disconnect",
     openSignIn: "Open sign-in",
@@ -502,6 +506,7 @@ const ar: ServiceConnectionsCopy = {
   },
   actions: {
     connect: "اتصال",
+    continueWith: "المتابعة باستخدام {{provider}}",
     reconnect: "إعادة الاتصال",
     disconnect: "قطع الاتصال",
     openSignIn: "فتح تسجيل الدخول",
@@ -709,6 +714,7 @@ const es: ServiceConnectionsCopy = {
   },
   actions: {
     connect: "Conectar",
+    continueWith: "Continuar con {{provider}}",
     reconnect: "Reconectar",
     disconnect: "Desconectar",
     openSignIn: "Abrir inicio de sesión",
@@ -920,6 +926,7 @@ const fr: ServiceConnectionsCopy = {
   },
   actions: {
     connect: "Connecter",
+    continueWith: "Continuer avec {{provider}}",
     reconnect: "Reconnecter",
     disconnect: "Déconnecter",
     openSignIn: "Ouvrir la connexion",
@@ -1124,6 +1131,7 @@ const ja: ServiceConnectionsCopy = {
   },
   actions: {
     connect: "接続",
+    continueWith: "{{provider}} で続行",
     reconnect: "再接続",
     disconnect: "切断",
     openSignIn: "サインインを開く",
@@ -1320,6 +1328,7 @@ const ko: ServiceConnectionsCopy = {
   },
   actions: {
     connect: "연결",
+    continueWith: "{{provider}}(으)로 계속",
     reconnect: "다시 연결",
     disconnect: "연결 해제",
     openSignIn: "로그인 열기",
@@ -1527,6 +1536,7 @@ const ptBR: ServiceConnectionsCopy = {
   },
   actions: {
     connect: "Conectar",
+    continueWith: "Continuar com {{provider}}",
     reconnect: "Reconectar",
     disconnect: "Desconectar",
     openSignIn: "Abrir entrada",
@@ -1733,6 +1743,7 @@ const ru: ServiceConnectionsCopy = {
   },
   actions: {
     connect: "Подключить",
+    continueWith: "Продолжить с {{provider}}",
     reconnect: "Переподключить",
     disconnect: "Отключить",
     openSignIn: "Открыть вход",
@@ -1940,6 +1951,7 @@ const uk: ServiceConnectionsCopy = {
   },
   actions: {
     connect: "Підключити",
+    continueWith: "Продовжити з {{provider}}",
     reconnect: "Перепідключити",
     disconnect: "Відключити",
     openSignIn: "Відкрити вхід",
@@ -2131,6 +2143,7 @@ const zhCN: ServiceConnectionsCopy = {
   },
   actions: {
     connect: "连接",
+    continueWith: "使用 {{provider}} 继续",
     reconnect: "重新连接",
     disconnect: "断开连接",
     openSignIn: "打开登录",

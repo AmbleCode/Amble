@@ -676,6 +676,26 @@ describe("ServiceConnectionsPage", () => {
     expect(view.getByText("serviceConnections.oauth.denied")).toBeTruthy();
   });
 
+  test.each([
+    ["ready", "not_connected", null, "action", "serviceConnections.actions.continueWith"],
+    ["waiting", "not_connected", "waiting", "action", "serviceConnections.actions.openSignIn"],
+    ["failed", "not_connected", "failed", "action", "serviceConnections.actions.continueWith"],
+    ["expired", "needs_reauth", null, "action", "serviceConnections.actions.continueWith"],
+    ["connected", "connected", null, "disconnect", "serviceConnections.actions.disconnect"],
+  ] as const)("the sign-in card when %s", (_name, status, kind, action, label) => {
+    fixture.connections = [
+      connection({ providerId: "gmail", displayName: "Gmail", category: "email", status }),
+    ];
+    fixture.attempt = kind ? { kind, providerId: "gmail", code: "denied" } : null;
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-gmail"));
+    const card = within(view.getByTestId("sign-in-card"));
+    expect(card.getByTestId(`service-connection-gmail-${action}`).textContent).toBe(label);
+    if (kind === "failed") {
+      expect(card.getByText("serviceConnections.oauth.denied")).toBeTruthy();
+    }
+  });
+
   test("a token service saves its access token inline and refreshes the list", async () => {
     const view = render(<ServiceConnectionsPage serverId="host" />);
     fireEvent.click(view.getByTestId("service-connection-github"));

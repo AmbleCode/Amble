@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Theme } from "@/styles/theme";
+import { SignInCard, useContinueWithLabel, type SignInCardAction } from "./sign-in-card";
 import { openExternalUrl } from "@/utils/open-external-url";
 import {
   connectorHost,
@@ -106,6 +107,74 @@ export function ConnectorFooter({
         onSelect={onMenuSelect}
       />
     </View>
+  );
+}
+
+/** The one-click sign-in of an app's agent tools, in whichever state it is. */
+export function ConnectorSignInCard({
+  definition,
+  stage,
+  primary,
+  badge,
+  message,
+  error,
+  primaryLabel,
+  primaryDisabled,
+  loading,
+  onPrimary,
+  onDisconnect,
+  disabled,
+}: {
+  definition: ConnectorDefinition;
+  stage: ConnectorStage;
+  primary: ConnectorPrimaryKind;
+  badge: { label: string; variant: "success" | "warning" | "muted" | "error" };
+  message: string | null;
+  error: string | null;
+  primaryLabel: string;
+  primaryDisabled: boolean;
+  loading: boolean;
+  onPrimary(): void;
+  onDisconnect(): void;
+  disabled: boolean;
+}) {
+  const { t } = useTranslation();
+  const continueWith = useContinueWithLabel(definition.name);
+  const signIn = primary === "connect-oauth" || primary === "sign-in-again";
+  const main: SignInCardAction | null =
+    primary === "none"
+      ? null
+      : {
+          label: signIn ? continueWith : primaryLabel,
+          onPress: onPrimary,
+          disabled: primaryDisabled,
+          loading,
+          testID: "connector-primary",
+        };
+  const connected = stage === "connected" && !signIn;
+  return (
+    <SignInCard
+      id={definition.id}
+      name={definition.name}
+      badge={badge}
+      access={definition.description}
+      message={message}
+      error={error}
+      primary={primary === "check" ? null : main}
+      secondary={
+        connected
+          ? {
+              label: tx(t, "disconnect"),
+              onPress: onDisconnect,
+              disabled,
+              testID: "connector-disconnect",
+            }
+          : primary === "check"
+            ? main
+            : null
+      }
+      destructive={connected}
+    />
   );
 }
 
