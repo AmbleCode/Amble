@@ -29,7 +29,7 @@ import { useHostRuntimeClient, useHostRuntimeSnapshot } from "@/runtime/host-run
 import { useSessionStore } from "@/stores/session-store";
 import { formatConnectedDuration, summarizePermissions } from "./scope-summary";
 
-const UPDATES_DOCS_URL = "https://paseo.sh/docs/updates";
+const UPDATES_DOCS_URL = "https://www.amblecode.com/docs/updates.html";
 
 function ScopePill({ permissions, t }: { permissions: readonly DaemonPermission[]; t: TFunction }) {
   const summary = summarizePermissions(permissions);

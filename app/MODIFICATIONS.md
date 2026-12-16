@@ -726,6 +726,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/devices/connected-devices-view.tsx`
 - `packages/app/src/devices/pair-device-modal.tsx`
 - `packages/app/src/devices/pair-device-section.tsx`
+- `packages/app/src/devices/tailscale-row.tsx`
 - `packages/app/src/devices/ways-to-connect.tsx`
 - `packages/app/src/diagnostics/app-diagnostic-report.test.ts`
 - `packages/app/src/diagnostics/app-diagnostic-report.ts`
@@ -2362,6 +2363,7 @@ Paths are relative to `app/`. Keep this list current with
 - `plugin-examples/linear/index.server.ts`
 - `plugin-examples/linear/server/issues.ts`
 - `plugin-examples/linear/server/linear.ts`
+- `plugin-examples/local-plugin/client/main.tsx`
 - `plugin-examples/markdown-panel/README.md`
 - `plugin-examples/markdown-panel/package.json`
 - `plugin-examples/media-stream/README.md`
@@ -2390,9 +2392,12 @@ Paths are relative to `app/`. Keep this list current with
 - `plugins/antigravity-provider/server/provider.ts`
 - `plugins/antigravity-provider/server/tool-calls.ts`
 - `plugins/fx-provider/server/file-tools.ts`
+- `plugins/fx-provider/server/provider.ts`
 - `plugins/hermes-provider/server/provider.ts`
 - `plugins/hermes-provider/server/terminal-command.ts`
+- `plugins/hoplite-provider/server/provider.ts`
 - `plugins/muse-provider/server/catalog.ts`
+- `plugins/muse-provider/server/provider.ts`
 - `plugins/opencode-go-usage-source/index.server.ts`
 - `plugins/opencode-go-usage-source/server/usage.test.ts`
 - `plugins/opencode-go-usage-source/server/usage.ts`

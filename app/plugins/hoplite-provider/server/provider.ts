@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { runAcpProvider } from "@getpaseo/plugin/server/acp";
 import type { ProviderRegistration } from "@getpaseo/plugin/server/provider";
 import { createHopliteInstallation } from "./installation.js";
@@ -15,7 +16,7 @@ export function createHopliteProvider(): ProviderRegistration {
       acpOptions: { workspaceOnlyCatalog: true },
       transformers: [runPhaseTransformer],
     }),
-    docsUrl: "https://paseo.sh/docs/supported-providers/hoplite",
+    docsUrl: "https://www.amblecode.com/docs/providers.html",
     installation: createHopliteInstallation(),
   };
 }

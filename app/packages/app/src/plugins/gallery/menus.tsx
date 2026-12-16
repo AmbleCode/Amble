@@ -67,8 +67,7 @@ import type { PluginAction } from "./actions";
 import { InstallPluginSheet } from "./install-sheet";
 import { pluginErrorText } from "./error-text";
 
-const SUBMIT_PLUGIN_URL =
-  "https://github.com/getpaseo/plugins/issues/new?template=submit-plugin.yml";
+const SUBMIT_PLUGIN_URL = "https://github.com/AmbleCode/extensions/blob/main/CONTRIBUTING.md";
 const ThemedMore = withUnistyles(MoreHorizontal);
 const dangerIconMapping = (theme: Theme) => ({ color: theme.colors.statusDanger });
 const ThemedPackagePlus = withUnistyles(PackagePlus);

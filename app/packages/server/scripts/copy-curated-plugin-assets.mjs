@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 // The curated plugin list loads these JSON files at runtime with createRequire, which tsc does not
 // follow, so the build copies them next to the compiled module.
-const FILES = ["catalog.json", "built-addons.json"];
+const FILES = ["built-addons.json"];
 
 export function copyCuratedPluginAssets({
   packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."),
