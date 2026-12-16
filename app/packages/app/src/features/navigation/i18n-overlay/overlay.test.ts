@@ -95,17 +95,23 @@ import { mergeResources } from "./merge";
 // excluded groups: the Previews label was added to the workspace header actions and the old
 // workspaceChrome.chrome.managePreviews label was removed, the five Agent notes switch hints now say
 // they cover regular chats only, and uk gained errors.unableToSave. Nothing else changed.
+// Re-pinned 2026-12-15 for all ten locales on the merged tree (the second 0.2.6 integration branch plus
+// the failure-responsibility removal, the Bot model following the computer and the simplified Bots
+// footer), compared key by key with the previous pins (which the earlier head, 14b354a64, reproduced).
+// Outside the excluded groups the only change is the removal of workspaceChrome.chrome.failureResponsibility
+// and workspaceChrome.chrome.failureResponsibilityFor in every locale. No key was added or reworded: the
+// Bot model and Bots footer changes touch only the Bots kit catalogs, which are not part of this bundle.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "b110cd7ac46bd767db5a30aa74834f082d4c568b906f7df3b152b38f506afbfe",
-  en: "73aee342ee46646a780e5f23065dcaf4f8272037dae1bb4701a62b6d66e68b35",
-  es: "3ec2761dc968120ff55fdcb06bc502597ff174df129b6a6b33e2eee932b4f136",
-  fr: "959b50fe464e5fefc2c33d718ca96f14bda504a5a0240bad74af9333a674fd6f",
-  ja: "ce1af44779013a45dcf6d2577f12d7aca767bd4e2d9030c4c33335c224a84f90",
-  ko: "de2c8a59753f8af47541a2aacd2425bc93975fc65408a507918c23a01646313f",
-  "pt-BR": "912501ade5ca874b5a2ffc5570791e5b07c4b61743498c640c44104df4b2f972",
-  ru: "68c4e2b9dd3f88a8081fa0d2a05103565735e1a98a4a8c2880c0f45189554e7b",
-  "zh-CN": "8fae1c2efe5fbd019ed550e87952e3c715b4037e783fa0fb6bcf60593c332aed",
-  uk: "e2daf0ad78acde245184fdae37c0c377aa7116154c2f369809d42356f7dde8b0",
+  ar: "7c2902acc83fe313c4edfbe8acfe4fbfbdcaa1492625871c6f95747e137c788b",
+  en: "4e1b601f6bb895abc3a447afc5347b149e868a0480c4a229ba6f2fc45a7b2393",
+  es: "5f6c14e11fcd37853dda1ae92ca64a6f4806cda5ccdfcd1ce244dbe2bc47318c",
+  fr: "5017e31738cb441a0a69b39ef350a563895a01b81cddffe271e97116e0be8b25",
+  ja: "428d4436c7940566bcc38946ca8d03c6e419c3c26ca9f6380ce8646b8fb086b9",
+  ko: "519d76f836f8600d2e114b753561e7fdc4a5372a64864ec0a9aca5f5a4407d18",
+  "pt-BR": "a3d75637db4eeca692c897308e8e4c09b934eda925c4fd3f7c5626670abf6298",
+  ru: "3d60b834226aa2efc652f79978164b39fbff87d1eae16b72b0bf44806419cc1c",
+  "zh-CN": "01bfe6c55231f53ef0b8161a52b33b77c1bc18df8b2715e83eea0ea8926cdb66",
+  uk: "ad0c5828903e0894ba917249b88df6f271be0306c06a6bfee5fa520f77f81708",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
