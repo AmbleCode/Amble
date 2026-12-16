@@ -960,14 +960,20 @@ describe("one app list", () => {
     expect(view.getByTestId("service-connections-view-connected").textContent).toContain("1");
   });
 
-  test("keeps agent apps listed on the free plan, without account connections", () => {
+  test("lists only already connected apps on the free plan", () => {
+    fixture.agentRows = [
+      agentApp("gmail", "Gmail", "Communication"),
+      agentApp("stripe", "Stripe", "Finance", "connected"),
+    ];
     useSessionStore.setState({
       sessions: { free: { serverInfo: { hostTier: "free" } } },
     } as never);
     const view = render(<ServiceConnectionsPage serverId="free" />);
     expect(view.getByTestId("service-connections-paid-required")).toBeTruthy();
     expect(view.getByTestId("service-connection-stripe")).toBeTruthy();
+    expect(view.queryByTestId("service-connection-gmail")).toBeNull();
     expect(view.queryByTestId("service-connection-slack")).toBeNull();
+    expect(view.queryByTestId("service-connections-popular")).toBeNull();
   });
 });
 
