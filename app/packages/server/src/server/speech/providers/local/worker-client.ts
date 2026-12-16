@@ -104,6 +104,8 @@ function forkLocalSpeechWorker(): LocalSpeechWorkerProcess {
     execArgv: resolveWorkerExecArgv(),
     serialization: "advanced",
     stdio: ["ignore", "ignore", "pipe", "ipc"],
+    // Amble: hide speech worker console on Windows.
+    windowsHide: true,
   }) as LocalSpeechWorkerProcess;
 }
 

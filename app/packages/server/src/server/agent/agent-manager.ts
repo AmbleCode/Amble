@@ -904,6 +904,7 @@ export interface AgentManagerOptions {
   registry?: AgentStorage;
   onAgentAttention?: AgentAttentionCallback;
   onWorkspaceStateMayHaveChanged?: (params: { cwd: string }) => void;
+  onAgentClosedOrArchived?: (agentId: string) => Promise<void> | void;
   timeline?: AgentTimeline;
   sentAttachmentArchive?: SentAttachmentArchive;
   /** Regenerable chat snapshot sink; never delays the canonical timeline. */
@@ -1825,6 +1826,7 @@ export class AgentManager {
   private onAgentArchived?: AgentArchivedCallback;
   private archivedQueueBoundary?: ArchivedQueueBoundary;
   private onWorkspaceStateMayHaveChanged?: (params: { cwd: string }) => void;
+  private readonly onAgentClosedOrArchived?: AgentManagerOptions["onAgentClosedOrArchived"];
   private logger: Logger;
   private readonly rescueTimeouts: Required<AgentManagerRescueTimeouts>;
   private readonly beforeSteerUnavailableFallback?: AgentManagerOptions["beforeSteerUnavailableFallback"];
@@ -1867,6 +1869,7 @@ export class AgentManager {
     this.configureHostIntegrations(options);
     this.onAgentAttention = options?.onAgentAttention;
     this.onWorkspaceStateMayHaveChanged = options?.onWorkspaceStateMayHaveChanged;
+    this.onAgentClosedOrArchived = options?.onAgentClosedOrArchived;
     this.mcpBaseUrl = options?.mcpBaseUrl ?? null;
     this.mcpSocketPath = options?.mcpSocketPath ?? null;
     this.mcpAuthToken = options?.mcpAuthToken ?? null;
@@ -2115,7 +2118,8 @@ export class AgentManager {
     for (const provider of input.retiredProviders ?? []) {
       for (const agent of this.agents.values()) {
         if (agent.provider !== provider) continue;
-        void this.closeAgent(agent.id).catch((error) => {
+        // Amble: the chat survives a retired provider, so its terminals do too.
+        void this.closeAgent(agent.id, { keepTerminals: true }).catch((error) => {
           this.logger.warn(
             { err: error, agentId: agent.id, provider },
             "Failed to close agent after provider retirement",
@@ -5719,7 +5723,7 @@ export class AgentManager {
     this.releaseImageInputs(agentId);
   }
 
-  closeAgent(agentId: string): Promise<void> {
+  closeAgent(agentId: string, options?: { keepTerminals?: boolean }): Promise<void> {
     this.accountSwitch.retireAccountContinuation(agentId);
     this.taskBudgets.clear(agentId);
     this.abortImageValidations(agentId);
@@ -5731,6 +5735,7 @@ export class AgentManager {
     const close = this.runLifecycleMutation(agentId, async () => {
       // A preceding reload or archive may already have closed the durable agent.
       if (this.agents.has(agentId)) await this.closeAgentRuntime(agentId);
+      if (!options?.keepTerminals) await this.disposeClosedOrArchivedAgent(agentId);
       await this.evictClosedAgentTimeline(agentId);
       this.currentTurnRows.delete(agentId);
     });
@@ -6082,6 +6087,7 @@ export class AgentManager {
         { archivedAt, updatedAt: archivedAt },
       );
       await this.closeAgentRuntime(agentId);
+      await this.disposeClosedOrArchivedAgent(agentId);
       await this.deleteAgentState(agentId);
       this.retireInternalAgent({ record, lastMessage });
       await this.cascadeArchiveChildren(record);
@@ -6239,6 +6245,7 @@ export class AgentManager {
       }
     }
     await this.emitAgentLifecycle({ type: "archived", agentId });
+    await this.disposeClosedOrArchivedAgent(agentId);
     const callback = this.onAgentArchived;
     if (!callback) {
       return;
@@ -10063,6 +10070,7 @@ export class AgentManager {
     finishMultitaskTeam(this, agentId);
     this.invalidateTimelineSnapshot(agentId);
     await this.discardRetainedAgentState(agentId);
+    await this.disposeClosedOrArchivedAgent(agentId);
     await this.agentStateDeletedListener?.(agentId);
     await this.emitAgentLifecycle({ type: "deleted", agentId });
     await this.sentAttachmentArchive?.deleteAgent(agentId).catch((err: unknown) => {
@@ -11026,6 +11034,19 @@ export class AgentManager {
       finalizedForegroundTurnIds: new Set(),
       unsubscribeSession: null,
     };
+  }
+
+  private async disposeClosedOrArchivedAgent(agentId: string): Promise<void> {
+    // Shutdown closes every agent; that is not the person closing the chat.
+    if (!this.onAgentClosedOrArchived || !this.acceptingAgentRegistrations) return;
+    try {
+      await this.onAgentClosedOrArchived(agentId);
+    } catch (error) {
+      this.logger.warn(
+        { err: error, agentId },
+        "Failed to clean up closed or archived agent resources",
+      );
+    }
   }
 
   private async discardRetainedAgentState(agentId: string): Promise<void> {

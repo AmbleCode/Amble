@@ -152,6 +152,10 @@ import { CODEX_USAGE_SOURCE_ID, readCodexRateLimitUsage } from "./codex/rate-lim
 import { readCodexLimitSignal } from "./account-switching/limit-signal.js";
 import { createPathEquivalenceMatcher } from "../../../utils/path.js";
 import { spawnProcess, type SpawnProcessOptions } from "../../../utils/spawn.js";
+import {
+  recordChildExitTimestamp,
+  recordChildSpawnTimestamp,
+} from "../../../utils/windows-tree-kill.js";
 import { extractCodexTerminalSessionId, nonEmptyString } from "./tool-call-mapper-utils.js";
 import {
   buildCodexControls,
@@ -11272,6 +11276,9 @@ export class CodexAppServerAgentClient implements AgentClient {
         },
       });
       assertChildWithPipes(child);
+      // Amble: track child lifespan for Windows orphan-descendant cleanup.
+      recordChildSpawnTimestamp(child);
+      child.once("exit", () => recordChildExitTimestamp(child));
       if (detached) {
         ownedProcessGroupChildren.add(child);
       }

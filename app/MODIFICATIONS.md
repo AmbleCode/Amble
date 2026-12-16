@@ -1369,6 +1369,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/hub/init-plan.test.ts`
 - `packages/cli/src/commands/hub/init-plan.ts`
 - `packages/cli/src/commands/hub/init.ts`
+- `packages/cli/src/commands/hub/login-flow.ts`
 - `packages/cli/src/commands/hub/login.ts`
 - `packages/cli/src/commands/hub/projects.ts`
 - `packages/cli/src/commands/hub/run/index.test.ts`
@@ -1832,6 +1833,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/hooks.test.ts`
 - `packages/server/src/server/agent/providers/claude/hooks.ts`
 - `packages/server/src/server/agent/providers/claude/model-manifest.ts`
+- `packages/server/src/server/agent/providers/claude/query.ts`
 - `packages/server/src/server/agent/providers/claude/rewind.ts`
 - `packages/server/src/server/agent/providers/claude/subagent-handback.ts`
 - `packages/server/src/server/agent/providers/claude/subagents/live-source.ts`
@@ -1854,6 +1856,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/cursor-acp-agent.ts`
 - `packages/server/src/server/agent/providers/diagnostic-utils.ts`
 - `packages/server/src/server/agent/providers/generic-acp-agent.ts`
+- `packages/server/src/server/agent/providers/jsonl-rpc-process.ts`
 - `packages/server/src/server/agent/providers/kiro-acp-agent.ts`
 - `packages/server/src/server/agent/providers/message-content-stream.ts`
 - `packages/server/src/server/agent/providers/mock-load-test-agent.ts`
@@ -2307,9 +2310,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/terminal/paseo-cli-path.ts`
 - `packages/server/src/terminal/terminal-manager-factory.ts`
 - `packages/server/src/terminal/terminal-manager.ts`
+- `packages/server/src/terminal/terminal-session-controller.ts`
 - `packages/server/src/terminal/terminal-worker-ownership.test.ts`
 - `packages/server/src/terminal/terminal-worker-ownership.ts`
 - `packages/server/src/terminal/terminal-worker-pool.ts`
+- `packages/server/src/terminal/terminal-worker-process.ts`
 - `packages/server/src/terminal/terminal-worker-processes.ts`
 - `packages/server/src/terminal/terminal-worker-protocol.test.ts`
 - `packages/server/src/terminal/terminal-worker-protocol.ts`
@@ -2340,6 +2345,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/utils/run-git-command.ts`
 - `packages/server/src/utils/spawn.test.ts`
 - `packages/server/src/utils/spawn.ts`
+- `packages/server/src/utils/tree-kill.ts`
 - `packages/server/src/utils/worktree-base-ref.test.ts`
 - `packages/server/src/utils/worktree-base-ref.ts`
 - `packages/server/src/utils/worktree-metadata.ts`

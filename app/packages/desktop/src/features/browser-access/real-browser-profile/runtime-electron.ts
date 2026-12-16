@@ -32,7 +32,11 @@ function nodeEnvironment(): BrowserEnvironment {
     which: (name) => {
       try {
         const finder = process.platform === "win32" ? "where" : "which";
-        const out = execFileSync(finder, [name], { encoding: "utf8", timeout: 3000 });
+        const out = execFileSync(finder, [name], {
+          encoding: "utf8",
+          timeout: 3000,
+          windowsHide: true,
+        });
         return out.split(/\r?\n/)[0]?.trim() || null;
       } catch {
         return null;

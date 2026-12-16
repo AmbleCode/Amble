@@ -1,5 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { HostMemory, HostMemoryReview } from "../features/agent-tools/host-memory/index.js";
+import { AgentTerminalTracker } from "../features/agent-tools/agent-terminal-cleanup.js";
+import { startWindowsConsoleHostSweep } from "./managed-processes/windows-console-host-sweep.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
 import { FinishedSubagentCleanup } from "../features/agent-session/subagent-cleanup/index.js";
@@ -1297,6 +1299,7 @@ async function assemblePaseoDaemon({
   void reconcileManagedProcessLedger(managedProcesses, logger).catch((error) => {
     logger.warn({ err: error }, "Failed to reconcile managed helper process ledger");
   });
+  const windowsConsoleHostSweep = startWindowsConsoleHostSweep({ logger });
   let relayRuntime: RelayRuntime | null = null;
   let stopLanDiscovery: () => void = () => {};
   // Host-owned locked-host remote-session opt-in. Observation is reported by the
@@ -1373,6 +1376,7 @@ async function assemblePaseoDaemon({
     }),
     pluginRuntime,
   );
+  const agentTerminals = new AgentTerminalTracker();
   applyTerminalAgentHookSetting({ store: daemonConfigStore, logger });
 
   const serviceProxyPublicBaseUrl = config.serviceProxy?.publicBaseUrl
@@ -2164,6 +2168,7 @@ async function assemblePaseoDaemon({
     onWorkspaceStateMayHaveChanged: ({ cwd }) => {
       workspaceGitService.onWorkspaceStateMayHaveChanged(cwd);
     },
+    onAgentClosedOrArchived: (agentId) => agentTerminals.disposeForAgent(agentId, terminalManager),
     mcpAuthToken: agentMcpAuthToken,
     hasActiveVoiceTools,
     resolvePaseoToolPolicy: (provider) =>
@@ -4070,6 +4075,7 @@ async function assemblePaseoDaemon({
     },
     manager: managerHost?.tools,
     terminalManager,
+    agentTerminals,
     getDaemonTcpPort: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
     scheduleService: senderSchedules.recording(scheduleService, runtime.callerAgentId),
     // `get_usage_status` answers from what the usage registry already holds; it never fetches.
@@ -5308,6 +5314,8 @@ async function assemblePaseoDaemon({
         terminalShutdownError = error;
         logger.error({ err: error }, "Terminal shutdown failed");
       }
+      agentTerminals.clear();
+      windowsConsoleHostSweep.dispose();
       appIdle.dispose();
       scriptRuntimeStore.dispose();
       teamAccess.close();
