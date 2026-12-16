@@ -30,7 +30,10 @@ vi.mock("@/stores/session-store-hooks", () => ({
 vi.mock("@/hooks/use-settings", () => ({
   useAppSettings: () => ({ settings: { experienceMode: state.mode } }),
 }));
-vi.mock("@/contexts/toast-context", () => ({ useToast: () => state.toast }));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = { useToast: () => state.toast };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/navigation/settings-navigation", () => ({ openProjectSettings: vi.fn() }));
 vi.mock("./diagnosis", () => ({
   useAppDiagnosis: () => ({ askAgent: vi.fn(), pending: false }),

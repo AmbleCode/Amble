@@ -362,6 +362,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-queue/model.ts`
 - `packages/app/src/agent-queue/overlays.ts`
 - `packages/app/src/agent-skills/index.tsx`
+- `packages/app/src/agent-skills/use-agent-skills.test.tsx`
 - `packages/app/src/agent-stream/chat-outline/rail.web.tsx`
 - `packages/app/src/agent-stream/chat-outline/use-chat-outline.test.tsx`
 - `packages/app/src/agent-stream/chat-outline/use-chat-outline.ts`

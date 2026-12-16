@@ -21,7 +21,10 @@ vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({ config: null, patchConfig: vi.fn() }),
 }));
 vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => null }));
-vi.mock("@/contexts/toast-context", () => ({ useToast: () => ({}) }));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = { useToast: () => ({}) };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => false }));

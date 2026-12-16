@@ -54,7 +54,10 @@ vi.mock("@/components/ui/button", () => ({
   ),
 }));
 vi.mock("@/constants/platform", () => ({ isNative: false }));
-vi.mock("@/contexts/toast-context", () => ({ useToast: () => ({ error: () => {} }) }));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = { useToast: () => ({ error: () => {} }) };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/contexts/voice-context", () => {
   const voice = { phase: "disabled", startVoice: f.startVoice };
   return { useVoiceOptional: () => voice };
