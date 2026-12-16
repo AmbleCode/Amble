@@ -467,13 +467,13 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
   const supportsIdleCleanup = useHostFeature(serverId, "idleRuntimeCleanupSetting");
   const { config } = useDaemonConfig(serverId);
 
-<<<<<<< HEAD
   const supportsCodeSafety = config?.codeSafetyWarnings !== undefined;
-  if (!isConnected || !config || (!supportsResume && !supportsIdleCleanup && !supportsCodeSafety)) {
-=======
   const supportsAgentLimit = typeof config?.maxRunningAgents === "number";
-  if (!isConnected || !config || !(supportsResume || supportsIdleCleanup || supportsAgentLimit)) {
->>>>>>> a64e8e422259936b8b6b191aa038c5bb1e160b8a
+  if (
+    !isConnected ||
+    !config ||
+    !(supportsResume || supportsIdleCleanup || supportsCodeSafety || supportsAgentLimit)
+  ) {
     return null;
   }
 
