@@ -1769,6 +1769,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/agent-storage.ts`
 - `packages/server/src/server/agent/agent-timeline-store-types.ts`
 - `packages/server/src/server/agent/archive-discovery.e2e.test.ts`
+- `packages/server/src/server/agent/assistant-message.ts`
 - `packages/server/src/server/agent/background-work/index.ts`
 - `packages/server/src/server/agent/change-request-watches/index.ts`
 - `packages/server/src/server/agent/change-request-watches/watches.test.ts`

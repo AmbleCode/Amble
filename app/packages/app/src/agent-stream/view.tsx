@@ -19,6 +19,11 @@ import React, {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  FailedReplyCard,
+  readFailedReply,
+  retryLineDetail,
+} from "@/features/agent-session/failed-reply";
 import { chatHistoryMessageKey, type ChatHistoryOpenRequest } from "@/chat-history/model";
 import { View, Text, Pressable, Platform, type StyleProp, type ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -851,6 +856,17 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
 
     const renderAssistantMessageItem = useCallback(
       (layoutItem: StreamLayoutItem, item: Extract<StreamItem, { kind: "assistant_message" }>) => {
+        const failure = readFailedReply(item.messageId, item.text);
+        if (failure)
+          return (
+            <FailedReplyCard
+              failure={failure}
+              serverId={resolvedServerId}
+              agentId={agentId}
+              itemId={item.id}
+              readOnly={readOnly}
+            />
+          );
         return (
           <AssistantFileLinkResolverProvider
             client={client}
@@ -887,6 +903,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
         handleInlinePathPress,
         openUrlInApp,
         onOpenWebUrl,
+        readOnly,
         resolvedServerId,
         toast,
         workspaceRoot,
@@ -964,7 +981,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
                     toolName={data.name}
                     error={data.error}
                     status={data.status}
-                    detail={data.detail}
+                    detail={retryLineDetail(data)}
                     cwd={context.cwd}
                     serverId={resolvedServerId}
                     metadata={data.metadata}

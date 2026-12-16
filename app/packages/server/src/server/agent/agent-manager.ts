@@ -324,6 +324,7 @@ import {
   type PersonSwitchOptions,
 } from "../../features/agent-session/agent-account-switch/index.js";
 export type { ProviderContinuationAssessment };
+import { turnFailureMessageId } from "../../features/agent-session/failed-reply/index.js";
 import { TimelineGuarantees } from "../../features/agent-session/timeline-guarantees/index.js";
 import { StartupCleanupOwner } from "./startup-cleanup/index.js";
 import { beginMultitaskTeam, finishMultitaskTeam } from "./multitask-team/index.js";
@@ -12022,7 +12023,7 @@ export class AgentManager {
       agent,
       event.provider,
       this.formatTurnFailedMessage(event),
-      options,
+      { ...options, limit: event.limit },
     );
     if (!options?.fromHistory && !isForegroundEvent && !agent.activeForegroundTurnId)
       this.accountSwitch.onAutonomousTurnFailed(agent, event);
@@ -12662,7 +12663,7 @@ export class AgentManager {
     agent: ActiveManagedAgent,
     provider: AgentProvider,
     message: string,
-    options?: { fromHistory?: boolean },
+    options?: { fromHistory?: boolean; limit?: ProviderLimitSignal },
   ): Promise<void> {
     if (options?.fromHistory) {
       return;
@@ -12679,7 +12680,8 @@ export class AgentManager {
       return;
     }
 
-    const item: AgentTimelineItem = { type: "assistant_message", text };
+    const messageId = turnFailureMessageId({ provider, text: normalized, limit: options?.limit });
+    const item: AgentTimelineItem = { type: "assistant_message", text, messageId };
     await this.recordAndDispatchTimelineItem(agent.id, item, provider);
   }
 
