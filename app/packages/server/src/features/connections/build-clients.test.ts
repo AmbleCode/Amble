@@ -36,7 +36,12 @@ function sandbox() {
   };
 }
 
-const env = { AMBLE_GITHUB_APP_CLIENT_ID: "example-client", AMBLE_GITHUB_APP_SLUG: "example-slug" };
+const env = {
+  AMBLE_GITHUB_APP_CLIENT_ID: "example-client",
+  AMBLE_GITHUB_APP_SLUG: "example-slug",
+  AMBLE_GOOGLE_OAUTH_CLIENT_ID: "example-google",
+  AMBLE_MICROSOFT_OAUTH_CLIENT_ID: "example-microsoft",
+};
 
 describe("connection client IDs of a build", () => {
   it("are absent from a build without the release variables", () => {
@@ -53,6 +58,8 @@ describe("connection client IDs of a build", () => {
     expect(readBuildClients(build.file)).toEqual({
       githubAppClientId: "example-client",
       githubAppSlug: "example-slug",
+      googleClientId: "example-google",
+      microsoftClientId: "example-microsoft",
     });
   });
 

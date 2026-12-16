@@ -4,12 +4,24 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { ServiceConnectionSummarySchema } from "@getpaseo/protocol/messages";
 import { OAUTH_SERVICES, TOKEN_SERVICES } from "./catalog.js";
 import { contentOperations } from "./oauth/adapters.js";
-import { LYRE_OAUTH_CLIENTS } from "./oauth/default-clients.js";
+import { LYRE_OAUTH_CLIENTS, shippedOAuthClients } from "./oauth/default-clients.js";
 import { createOAuthCredentialStore } from "./oauth/storage.js";
 import { connectionFixture } from "./test-fixtures.js";
 
 describe("Connections catalog and authority", () => {
   const fixture = connectionFixture();
+  it("ships a registration only when the build or this computer supplies its client ID", () => {
+    expect(shippedOAuthClients({}, {})).toEqual({});
+    expect(shippedOAuthClients({}, { googleClientId: "built" })).toEqual({
+      google: { clientId: "built" },
+    });
+    expect(
+      shippedOAuthClients(
+        { LYRE_GOOGLE_OAUTH_CLIENT_ID: "local", LYRE_MICROSOFT_OAUTH_CLIENT_ID: " ms " },
+        { googleClientId: "built" },
+      ),
+    ).toEqual({ google: { clientId: "local" }, microsoft: { clientId: "ms" } });
+  });
   it("lists configured and unavailable services, with existing token readers and no invented connection", async () => {
     const service = fixture.service({
       paseoHome: fixture.home(),
@@ -74,11 +86,13 @@ describe("Connections catalog and authority", () => {
       ).toMatchObject({ status: "not_connected" });
   });
   it("saves an OAuth client on this computer and makes that vendor connectable", () => {
-    // Both vendors ship a registration, so drop Microsoft's to cover a vendor without one.
-    const shippedMicrosoft = LYRE_OAUTH_CLIENTS.microsoft;
+    // An official build with a Google registration and none for Microsoft.
+    const before = { ...LYRE_OAUTH_CLIENTS };
     delete LYRE_OAUTH_CLIENTS.microsoft;
+    LYRE_OAUTH_CLIENTS.google = { clientId: "shipped-google" };
     onTestFinished(() => {
-      LYRE_OAUTH_CLIENTS.microsoft = shippedMicrosoft;
+      delete LYRE_OAUTH_CLIENTS.google;
+      Object.assign(LYRE_OAUTH_CLIENTS, before);
     });
     const home = fixture.home();
     const service = fixture.service({ paseoHome: home, isAuthorized: () => true });
