@@ -9,8 +9,7 @@
       "distribution": "internal",
       "env": {
         "APP_VARIANT": "development",
-        "LYRE_SAFETY_REPORTS_ENABLED": "false",
-        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "1024405851084-e3iqm4m951pfmla1ppsf7uodajh930l7.apps.googleusercontent.com"
+        "LYRE_SAFETY_REPORTS_ENABLED": "false"
       },
       "android": {
         "gradleCommand": ":app:assembleDebug"
@@ -23,7 +22,6 @@
       "env": {
         "APP_VARIANT": "production",
         "LYRE_SAFETY_REPORTS_ENABLED": "true",
-        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "1024405851084-e3iqm4m951pfmla1ppsf7uodajh930l7.apps.googleusercontent.com",
         "EXPO_PUBLIC_AMBLE_QA_PHONE_PREVIEW": "1"
       },
       "android": {
