@@ -130,7 +130,7 @@ test.each([
     "an address with sign-in parts",
     { ...bar, sources: [{ title: "x", url: "https://u:p@a.example/" }] },
   ],
-])("a bar chart with %s is refused with the code and the first problem", (_, args) => {
+])("a bar chart with %s is refused with the code", (_, args) => {
   expect(() => showGenerativeResult("show_bar_chart", args)).toThrow(GENERATIVE_RESULT_INVALID);
 });
 
@@ -143,6 +143,19 @@ test("the refusal names the field so the Bot can correct it", () => {
       series: [{ name: "Signups", values: [1, 2] }],
     }),
   ).toThrow(`${GENERATIVE_RESULT_INVALID}: series: Every series needs exactly one value per label`);
+});
+
+test("the refusal lists every problem at once, including past a wrong type", () => {
+  expect(() =>
+    showGenerativeResult("show_table", {
+      title: 4,
+      basis: "read",
+      columns: ["A", "A"],
+      rows: [{ cells: ["only one"] }],
+    }),
+  ).toThrow(
+    `${GENERATIVE_RESULT_INVALID}: title: Invalid input: expected string, received number; sources: Name the sources you read; columns: Column labels must be unique; rows: Every row needs exactly one cell per column`,
+  );
 });
 
 test("pie, progress and table bounds", () => {

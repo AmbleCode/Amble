@@ -13,7 +13,7 @@ import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.j
  * the result after checking it again.
  */
 export const GENERATIVE_RESULT_INVALID = "BOT_GENERATIVE_RESULT_INVALID";
-const DETAIL_MAX = 400;
+const DETAIL_MAX = 1500;
 
 type Register = (
   name: string,
@@ -119,22 +119,23 @@ export const GENERATIVE_RESULT_TOOL_TEXT: Record<GenerativeResultTool, ToolText>
   },
 };
 
-/** The first problem with the arguments, in words the Bot can act on. */
-function describeProblem(issues: readonly { path: PropertyKey[]; message: string }[]): string {
-  const issue = issues[0];
-  if (!issue) return "";
-  const where = issue.path.map(String).join(".");
-  return (where ? `${where}: ${issue.message}` : issue.message).slice(0, DETAIL_MAX);
+/** Every problem with the arguments, in words the Bot can act on, so one retry can fix them all. */
+function describeProblems(issues: readonly { path: PropertyKey[]; message: string }[]): string {
+  const lines = issues.map((issue) => {
+    const where = issue.path.map(String).join(".");
+    return where ? `${where}: ${issue.message}` : issue.message;
+  });
+  return [...new Set(lines)].join("; ").slice(0, DETAIL_MAX);
 }
 
-/** Checks one component's arguments. Throws the diagnostic code with the first problem. */
+/** Checks one component's arguments. Throws the diagnostic code with every problem. */
 export function showGenerativeResult(
   component: GenerativeResultTool,
   raw: unknown,
 ): GenerativeResultEnvelope {
   const parsed = GENERATIVE_RESULT_SCHEMAS[component].safeParse(raw);
   if (!parsed.success)
-    throw new Error(`${GENERATIVE_RESULT_INVALID}: ${describeProblem(parsed.error.issues)}`);
+    throw new Error(`${GENERATIVE_RESULT_INVALID}: ${describeProblems(parsed.error.issues)}`);
   return {
     type: GENERATIVE_RESULT_SHOWN,
     component,
