@@ -94,6 +94,7 @@ import { createIntegrationContextService } from "../features/connections/integra
 import { createServiceConnectionToolPort } from "../features/connections/service-connections/index.js";
 import {
   connectionsIncluded,
+  createRestartGrace,
   planGatedIntegrationContext,
 } from "../features/connections/plan/index.js";
 import { countRunningAgents } from "../features/events-and-schedules/keep-awake-agents/index.js";
@@ -2156,7 +2157,9 @@ async function assemblePaseoDaemon({
   const imageInput = await createHostImageInputStaging(config.paseoHome, logger);
   // Assigned once the preview entitlement exists; unassigned reads as Free.
   let connectionHostTier: (() => string | null) | null = null;
-  const planIncludesConnections = () => connectionsIncluded(connectionHostTier?.());
+  const restartGrace = await createRestartGrace({ paseoHome: config.paseoHome });
+  const planIncludesConnections = () =>
+    restartGrace.active() || connectionsIncluded(connectionHostTier?.());
   const agentManager: AgentManager = new AgentManager({
     connectionsPlanCheck: planIncludesConnections,
     imageInputStaging: imageInput.owner,
@@ -3649,7 +3652,7 @@ async function assemblePaseoDaemon({
 
   const serviceConnectionTools = createServiceConnectionToolPort({
     paseoHome: config.paseoHome,
-    getHostTier: () => connectionHostTier?.() ?? "free",
+    connectionsIncluded: planIncludesConnections,
     getAgent: (id) => {
       const agent = agentManager.getAgent(id);
       return agent
@@ -3896,6 +3899,9 @@ async function assemblePaseoDaemon({
     });
   }
   connectionHostTier = () => privatePreview.entitlement.tier();
+  privatePreview.entitlement.onLeaseUpdate(() =>
+    restartGrace.observe(privatePreview.entitlement.currentLease()),
+  );
   pairedDeviceLimit = () => privatePreview.entitlement.limits().pairedDevices;
   // Headless host account (LYRE_HOST_ACCOUNT_EMAIL/PASSWORD; off by default): supplies the
   // verified host lease and the owner account's bearer to the Cloud entitlement gate.

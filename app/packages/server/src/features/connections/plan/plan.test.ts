@@ -1,10 +1,11 @@
 // Below Premium, agents get no connected account and no new app can be connected.
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 import { AgentManager } from "../../../server/agent/agent-manager.js";
+import { PreviewEntitlement } from "../../mobile-viewer/client-preview/entitlement.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { findConnector } from "../connectors/catalog.js";
 import { ConnectorAccountStore } from "../connectors/store.js";
@@ -15,6 +16,8 @@ import { connectionFixture } from "../service-connections/test-fixtures.js";
 import {
   CONNECTIONS_PLAN_REQUIRED,
   connectionsIncluded,
+  createRestartGrace,
+  RESTART_GRACE_MS,
   guardConnectionsPlanTools,
   isConnectorServer,
   planAllowedServer,
@@ -181,7 +184,7 @@ describe("connections_get_context and connections_read", () => {
     const placement = { assertCurrent: () => {} };
     const port = createServiceConnectionToolPort({
       paseoHome: home,
-      getHostTier: () => tier,
+      connectionsIncluded: () => connectionsIncluded(tier),
       getAgent: () => ({ cwd: home, workspaceId: "workspace", provider: "claude" }),
       getLocalOwnerTurn: () => turn,
       isRemoteProvider: () => false,
@@ -252,4 +255,102 @@ describe("connecting from the computer", () => {
     await expect(service.disconnect("github")).resolves.toMatchObject({ ok: true });
     await expect(service.delete("github")).resolves.toMatchObject({ ok: true });
   });
+});
+
+describe("after a restart, before the first lease", () => {
+  const start = Date.parse("2026-12-16T12:00:00.000Z");
+  const day = 24 * 60 * 60_000;
+
+  /** One daemon process: what bootstrap wires together, on a settable clock. */
+  async function boot(paseoHome: string, clock: { now: number }) {
+    const grace = await createRestartGrace({ paseoHome, now: () => clock.now });
+    const entitlement = new PreviewEntitlement(
+      () => {},
+      () => clock.now,
+    );
+    entitlement.onLeaseUpdate(() => grace.observe(entitlement.currentLease()));
+    const paid = (membershipMs = 30 * day) =>
+      entitlement.update({
+        tier: "premium",
+        expiresAt: new Date(clock.now + 5 * 60_000).toISOString(),
+        membershipExpiresAt: new Date(clock.now + membershipMs).toISOString(),
+      });
+    /** What the desktop sends for Free, and when it quits. */
+    const free = () => entitlement.update({});
+    const included = () => grace.active() || connectionsIncluded(entitlement.tier());
+    const stop = async () => {
+      entitlement.close();
+      await grace.saved();
+    };
+    return { paid, free, included, stop };
+  }
+
+  async function home() {
+    const dir = await mkdtemp(path.join(tmpdir(), "amble-connections-grace-"));
+    dirs.push(dir);
+    return dir;
+  }
+
+  it("keeps Connections for a host that was paid, for at most ten minutes", async () => {
+    const dir = await home();
+    const clock = { now: start };
+    const first = await boot(dir, clock);
+    first.paid();
+    // Quitting the desktop withdraws the lease; the record must survive it.
+    first.free();
+    expect(first.included()).toBe(false);
+    await first.stop();
+    const next = await boot(dir, clock);
+    expect(next.included()).toBe(true);
+    clock.now += RESTART_GRACE_MS - 1;
+    expect(next.included()).toBe(true);
+    clock.now += 1;
+    expect(next.included()).toBe(false);
+  });
+
+  it("is Free for a host that was Free", async () => {
+    const dir = await home();
+    const clock = { now: start };
+    const first = await boot(dir, clock);
+    expect(first.included()).toBe(false);
+    first.free();
+    await first.stop();
+    expect((await boot(dir, clock)).included()).toBe(false);
+  });
+
+  it("never lasts past the paid term", async () => {
+    const dir = await home();
+    const clock = { now: start };
+    const first = await boot(dir, clock);
+    first.paid(day);
+    await first.stop();
+    clock.now = start + day - 60_000;
+    const late = await boot(dir, clock);
+    expect(late.included()).toBe(true);
+    clock.now = start + day;
+    expect(late.included()).toBe(false);
+    expect((await boot(dir, clock)).included()).toBe(false);
+  });
+
+  it("ends when the first lease says Free, and is forgotten", async () => {
+    const dir = await home();
+    const clock = { now: start };
+    const first = await boot(dir, clock);
+    first.paid();
+    await first.stop();
+    const next = await boot(dir, clock);
+    next.free();
+    expect(next.included()).toBe(false);
+    await next.stop();
+    expect((await boot(dir, clock)).included()).toBe(false);
+  });
+
+  it.each(["not json", '{"paidUntil":"tomorrow"}', "{}"])(
+    "reads a damaged record as Free: %s",
+    async (text) => {
+      const dir = await home();
+      await writeFile(path.join(dir, "connections-plan.json"), text);
+      expect((await boot(dir, { now: start })).included()).toBe(false);
+    },
+  );
 });

@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import type { AgentOwner } from "../../../server/agent/agent-owner.js";
-import { CONNECTIONS_PLAN_REQUIRED, connectionsIncluded } from "../plan/index.js";
+import { CONNECTIONS_PLAN_REQUIRED } from "../plan/index.js";
 import { ServiceConnectionError } from "./errors.js";
 import { createServiceConnectionsService, type ReadConnectionInput } from "./service.js";
 import type { ServiceConnectionToolAccess, ServiceConnectionToolPort } from "./tools.js";
@@ -31,8 +31,8 @@ export interface ServiceConnectionAgentDependencies {
     id: string,
   ): Promise<Placement<{ cwd: string; projectId: string; archivedAt?: string | null }> | null>;
   captureProject(id: string): Promise<Placement<{ archivedAt?: string | null }> | null>;
-  /** Verified host tier. Connections are Premium and above. */
-  getHostTier?: () => string | null | undefined;
+  /** Whether the host's plan includes Connections. */
+  connectionsIncluded?: () => boolean;
 }
 
 function deny(): never {
@@ -88,9 +88,7 @@ export function createServiceConnectionToolPort(
   deps: ServiceConnectionAgentDependencies,
 ): ServiceConnectionToolPort {
   const assertPlan = () => {
-    // An absent tier is handled by the caller; a known Free tier is refused.
-    const tier = deps.getHostTier?.();
-    if (tier && !connectionsIncluded(tier)) throw new Error(CONNECTIONS_PLAN_REQUIRED);
+    if (deps.connectionsIncluded?.() === false) throw new Error(CONNECTIONS_PLAN_REQUIRED);
   };
   return {
     async resolveAccess(agentId): Promise<ServiceConnectionToolAccess | null> {

@@ -5,6 +5,8 @@ import { limitsForTier } from "../../account-billing/entitlements/index.js";
 import { findConnector, isConnectorAddress } from "../connectors/index.js";
 import type { IntegrationContextService } from "../integration-context/index.js";
 
+export { createRestartGrace, RESTART_GRACE_MS } from "./restart-grace.js";
+
 export const CONNECTIONS_PLAN_REQUIRED = "Connections are included in Amble Premium and above.";
 
 /** `tier` is the host's verified tier; unknown or missing reads as Free. */
