@@ -912,7 +912,6 @@ f44c85c70153e55e84a0611868bfcd7a056902b71529bb883e551293dcaa2b18  app/packages/a
 f61664e24d6aeb8da7f3be067b5567c29d5d3a48106d6467e6cba79eeacb32d1  app/packages/app/src/components/markdown/block-stack.tsx
 ec9ad18b7348838ecebfed4e0aae5b5ce9931bafab015224c0e74c5db6a8a7b3  app/packages/app/src/components/markdown/fence/mermaid/build-runtime.mjs
 56f7583a61084d10f3578580836aaeeab291992c8aec9b6b0f6cab3fb9c8e547  app/packages/app/src/components/markdown/fence/mermaid/fullscreen-viewer.browser.test.tsx
-b0e650995d45dff806a2357c12757fc1f95849f30006f3ce8b61ad7596f2d580  app/packages/app/src/components/markdown/fence/mermaid/fullscreen-viewer.web.tsx
 b2b8d679b3eec70c5d5a6c4fa1ab16e5cac2c527caf850a56eb3973a467a4830  app/packages/app/src/components/markdown/fence/mermaid/host.native.tsx
 8957c1ba3ee4a1632f3a6b174a20fd5081a76ef97dbf591d583127596d471105  app/packages/app/src/components/markdown/fence/mermaid/host.tsx
 61677d08053f04d3f2d047f1ad77995645a981ea08006143c8f356ec05663bd0  app/packages/app/src/components/markdown/fence/mermaid/index.tsx
