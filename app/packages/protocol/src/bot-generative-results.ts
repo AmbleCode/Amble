@@ -42,14 +42,12 @@ export const generativeParagraph = (max: number) =>
  * them one retry at a time; this runs them regardless. A value too malformed to read passes here,
  * because the field's own error already refuses it.
  */
-function rule<T>(check: (value: T) => boolean) {
-  return (value: T) => {
-    try {
-      return check(value);
-    } catch {
-      return true;
-    }
-  };
+function safe(check: () => boolean): boolean {
+  try {
+    return check();
+  } catch {
+    return true;
+  }
 }
 const always = () => true;
 
@@ -114,10 +112,8 @@ const titled = {
     .optional()
     .describe("One line under the title saying what the reader should take from it"),
 };
-const sourcedWhenRead = rule(
-  (value: { basis?: GenerativeBasis; sources?: unknown[] }) =>
-    value.basis !== "read" || (value.sources?.length ?? 0) > 0,
-);
+const sourcedWhenRead = (value: { basis?: GenerativeBasis; sources?: unknown[] }) =>
+  safe(() => value.basis !== "read" || (value.sources?.length ?? 0) > 0);
 const SOURCES_REQUIRED = {
   message: "Name the sources you read",
   path: ["sources"],
@@ -154,14 +150,11 @@ export const PieChartArgsSchema = z
       .describe("One slice per point. Values are summed to make the whole"),
   })
   .refine(sourcedWhenRead, SOURCES_REQUIRED)
-  .refine(
-    rule((chart) => chart.points.some((point) => point.value > 0)),
-    {
-      message: "At least one slice must be larger than zero",
-      path: ["points"],
-      when: always,
-    },
-  );
+  .refine((chart) => safe(() => chart.points.some((point) => point.value > 0)), {
+    message: "At least one slice must be larger than zero",
+    path: ["points"],
+    when: always,
+  });
 
 export const GENERATIVE_LINE_LABELS_MAX = 60;
 export const GENERATIVE_LINE_SERIES_MAX = 6;
@@ -195,7 +188,8 @@ export const LineChartArgsSchema = z
   })
   .refine(sourcedWhenRead, SOURCES_REQUIRED)
   .refine(
-    rule((chart) => chart.series.every((series) => series.values.length === chart.labels.length)),
+    (chart) =>
+      safe(() => chart.series.every((series) => series.values.length === chart.labels.length)),
     {
       message: "Every series needs exactly one value per label",
       path: ["series"],
@@ -250,27 +244,29 @@ export const TableArgsSchema = z
       .describe("One cell per column. Use numbers for quantities so sorting is numeric"),
   })
   .refine(sourcedWhenRead, SOURCES_REQUIRED)
+  .refine((table) => safe(() => new Set(table.columns).size === table.columns.length), {
+    message: "Column labels must be unique",
+    path: ["columns"],
+    when: always,
+  })
   .refine(
-    rule((table) => new Set(table.columns).size === table.columns.length),
-    { message: "Column labels must be unique", path: ["columns"], when: always },
-  )
-  .refine(
-    rule((table) => table.rows.every((row) => row.cells.length === table.columns.length)),
+    (table) => safe(() => table.rows.every((row) => row.cells.length === table.columns.length)),
     { message: "Every row needs exactly one cell per column", path: ["rows"], when: always },
   )
   .refine(
-    rule(
-      (table) =>
-        table.rows.reduce(
-          (total, row) =>
-            total +
-            row.cells.reduce<number>(
-              (sum, cell) => sum + (typeof cell === "string" ? cell.length : 0),
-              0,
-            ),
-          0,
-        ) <= GENERATIVE_TABLE_TEXT_MAX,
-    ),
+    (table) =>
+      safe(
+        () =>
+          table.rows.reduce(
+            (total, row) =>
+              total +
+              row.cells.reduce<number>(
+                (sum, cell) => sum + (typeof cell === "string" ? cell.length : 0),
+                0,
+              ),
+            0,
+          ) <= GENERATIVE_TABLE_TEXT_MAX,
+      ),
     {
       message: `Keep the table under ${GENERATIVE_TABLE_TEXT_MAX} characters`,
       path: ["rows"],
@@ -391,14 +387,11 @@ export const GenerativePlaceSchema = z
     hours: generativeLine(160).optional().describe("Opening hours, as the source states them"),
     price: generativeLine(80).optional().describe("A price or price range, already formatted"),
   })
-  .refine(
-    rule((place) => (place.lat === undefined) === (place.lon === undefined)),
-    {
-      message: "Give both lat and lon, or neither",
-      path: ["lat"],
-      when: always,
-    },
-  );
+  .refine((place) => safe(() => (place.lat === undefined) === (place.lon === undefined)), {
+    message: "Give both lat and lon, or neither",
+    path: ["lat"],
+    when: always,
+  });
 
 export const GenerativeTravelModeSchema = z
   .enum(["driving", "walking", "transit", "cycling"])
@@ -431,21 +424,21 @@ export const PlacesArgsSchema = z
       .describe("A journey between two of the places. Nothing is routed or timed by the app"),
   })
   .refine(sourcedWhenRead, SOURCES_REQUIRED)
+  .refine((card) => safe(() => !card.route || card.route.to < card.places.length), {
+    message: "The route must name a place in places",
+    path: ["route", "to"],
+    when: always,
+  })
   .refine(
-    rule((card) => !card.route || card.route.to < card.places.length),
-    { message: "The route must name a place in places", path: ["route", "to"], when: always },
-  )
-  .refine(
-    rule(
-      (card) =>
-        !card.route || card.route.from === undefined || card.route.from < card.places.length,
-    ),
+    (card) =>
+      safe(
+        () => !card.route || card.route.from === undefined || card.route.from < card.places.length,
+      ),
     { message: "The route must name a place in places", path: ["route", "from"], when: always },
   )
   .refine(
-    rule(
-      (card) => !card.route || card.route.from === undefined || card.route.from !== card.route.to,
-    ),
+    (card) =>
+      safe(() => !card.route || card.route.from === undefined || card.route.from !== card.route.to),
     { message: "The route needs two different places", path: ["route", "from"], when: always },
   );
 
@@ -481,14 +474,11 @@ export const ChoicesArgsSchema = z
       .max(GENERATIVE_CHOICES_MAX)
       .describe("The options, in the order they should be offered"),
   })
-  .refine(
-    rule((card) => unique(card.options.map((option) => option.label))),
-    {
-      message: "Option labels must be unique",
-      path: ["options"],
-      when: always,
-    },
-  );
+  .refine((card) => safe(() => unique(card.options.map((option) => option.label))), {
+    message: "Option labels must be unique",
+    path: ["options"],
+    when: always,
+  });
 
 /**
  * A field that asks for a secret. A form's answer is an ordinary message in the conversation, so a
@@ -545,16 +535,19 @@ const FormFieldSchema = z
     min: figure.optional().describe("Minimum for a number field"),
     max: figure.optional().describe("Maximum for a number field"),
   })
+  .refine((field) => safe(() => field.type !== "select" || Boolean(field.options?.length)), {
+    message: "A select field needs options",
+    path: ["options"],
+    when: always,
+  })
+  .refine((field) => safe(() => !field.options || unique(field.options)), {
+    message: "Options must be unique",
+    path: ["options"],
+    when: always,
+  })
   .refine(
-    rule((field) => field.type !== "select" || Boolean(field.options?.length)),
-    { message: "A select field needs options", path: ["options"], when: always },
-  )
-  .refine(
-    rule((field) => !field.options || unique(field.options)),
-    { message: "Options must be unique", path: ["options"], when: always },
-  )
-  .refine(
-    rule((field) => field.min === undefined || field.max === undefined || field.min <= field.max),
+    (field) =>
+      safe(() => field.min === undefined || field.max === undefined || field.min <= field.max),
     { message: "The minimum must not exceed the maximum", path: ["min"], when: always },
   );
 export type GenerativeFormField = z.infer<typeof FormFieldSchema>;
@@ -566,10 +559,11 @@ export const FormArgsSchema = z
     fields: z.array(FormFieldSchema).min(1).max(GENERATIVE_FORM_FIELDS_MAX),
     submitLabel: generativeLine(40).optional(),
   })
-  .refine(
-    rule((form) => unique(form.fields.map((field) => field.id))),
-    { message: "Field ids must be unique", path: ["fields"], when: always },
-  )
+  .refine((form) => safe(() => unique(form.fields.map((field) => field.id))), {
+    message: "Field ids must be unique",
+    path: ["fields"],
+    when: always,
+  })
   .refine(
     // Read loosely, not through `rule`: one malformed field must not hide a credential in another.
     (form) => {
