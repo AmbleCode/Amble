@@ -7020,6 +7020,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(chatShell): added in Amble 0.2.7, remove gate once the host floor includes it.
         // The host runs `!command` from the chat box (agent.shell.run.request).
         chatShell: z.boolean().optional(),
+        // COMPAT(scheduleContextFrom): added in Amble 0.2.7, remove gate once the host floor
+        // includes it. The host adds one schedule's last result to another's prompt.
+        scheduleContextFrom: z.boolean().optional(),
         // COMPAT(chatArtifacts): added in Amble 0.2.5, remove gate once the host floor includes it.
         // The host keeps each chat's artifact list and its copies (agent.artifacts.*).
         chatArtifacts: z.boolean().optional(),

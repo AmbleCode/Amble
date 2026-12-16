@@ -1,3 +1,7 @@
+import {
+  buildScheduleContextFromSubmission,
+  buildScheduleContextFromUpdate,
+} from "./schedule-form-submission";
 import type { AgentModelDefinition, ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
 import { describe, expect, it } from "vitest";
@@ -295,5 +299,23 @@ describe("schedule form submission", () => {
     expect(resolveScheduleMaxRuns("0")).toBeNull();
     expect(resolveScheduleMaxRuns("")).toBeNull();
     expect(resolveScheduleMaxRuns("unlimited")).toBeNull();
+  });
+});
+
+describe("starting from another task's result", () => {
+  it.each([
+    ["", undefined, {}],
+    ["a", "a", {}],
+    ["b", "a", { contextFrom: "b" }],
+    ["", "a", { contextFrom: null }],
+  ])("editing with %j chosen and %j saved sends %j", (contextFrom, saved, expected) => {
+    expect(buildScheduleContextFromUpdate({ contextFrom }, saved)).toEqual(expected);
+  });
+
+  it.each([
+    ["", {}],
+    ["a", { contextFrom: "a" }],
+  ])("creating with %j chosen sends %j", (contextFrom, expected) => {
+    expect(buildScheduleContextFromSubmission({ contextFrom }, undefined)).toEqual(expected);
   });
 });

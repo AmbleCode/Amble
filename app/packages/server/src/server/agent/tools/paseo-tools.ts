@@ -5024,7 +5024,9 @@ function createToolCatalog(
         throw new Error("Schedule service is not configured");
       }
       await protect.assertMayRunSchedule((await requireManagedSchedule(id)).target);
-      const schedule = await runScheduleAction(() => scheduleService.runOnce(id));
+      const schedule = await runScheduleAction(() =>
+        scheduleService.runOnce(id, undefined, "agent"),
+      );
       return {
         content: [],
         structuredContent: ensureValidJson(schedule),
