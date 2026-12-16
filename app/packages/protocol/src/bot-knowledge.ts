@@ -210,6 +210,21 @@ export const BotKnowledgeRequestSchema = z.discriminatedUnion("action", [
    * Owner-only memory curation: which memories are pinned or archived. A host that predates this
    * rejects both actions.
    */
+  /** Owner-only playbooks: short how-to guides loaded only when the first message matches a trigger. */
+  z.strictObject({ action: z.literal("list_playbooks"), agentId: id }),
+  z.strictObject({
+    action: z.literal("save_playbook"),
+    agentId: id,
+    playbookId: id.optional(),
+    name: z.string().trim().min(1).max(100),
+    triggers: z.array(z.string().trim().min(2).max(80)).min(1).max(20),
+    instructions: z.string().trim().min(1).max(8000),
+  }),
+  z.strictObject({
+    action: z.literal("delete_playbook"),
+    agentId: id,
+    playbookId: id,
+  }),
   z.object({ action: z.literal("list_memory_marks"), agentId: id }),
   z.object({
     action: z.literal("set_memory_mark"),
@@ -286,6 +301,13 @@ export const BotKnowledgeSkillGrantSchema = BotKnowledgeSkillSchema.omit({
   .extend({ enabled: z.boolean() })
   .strip();
 /** Carried beside the memories, never on them: an earlier app refuses a memory with extra fields. */
+export const BotPlaybookSchema = z.strictObject({
+  id: z.string().min(1).max(120),
+  name: z.string().min(1).max(100),
+  triggers: z.array(z.string().min(1).max(80)).min(1).max(20),
+  instructions: z.string().min(1).max(8000),
+});
+export type BotPlaybook = z.infer<typeof BotPlaybookSchema>;
 export const BotMemoryMarkSchema = z.object({
   memoryId: id,
   pinned: z.boolean(),
@@ -302,6 +324,10 @@ export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("skill-grants"),
     skills: z.array(BotKnowledgeSkillGrantSchema).max(256),
+  }),
+  z.strictObject({
+    type: z.literal("playbooks"),
+    playbooks: z.array(BotPlaybookSchema).max(32),
   }),
   z.strictObject({
     type: z.literal("skill"),
