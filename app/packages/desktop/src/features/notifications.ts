@@ -15,6 +15,8 @@ interface NotificationInput {
   body?: unknown;
   data?: unknown;
   sender?: unknown;
+  /** Amble: the renderer plays the picked notification sound itself. */
+  silent?: unknown;
 }
 
 interface NotificationClickPayload {
@@ -125,7 +127,7 @@ export function registerNotificationHandlers(
       title: sender ? senderNotificationTitle(sender, title) : title,
       ...(body ? { body } : {}),
       ...(icon ? { icon } : {}),
-      silent: !settings.notifications.playSound,
+      silent: !settings.notifications.playSound || rawInput?.silent === true,
     });
 
     activeNotifications.add(notification);

@@ -35,6 +35,18 @@ const TRANSLATIONS: Record<string, string> = {
   "settings.notifications.digest.interval.option": "Every {{minutes}} minutes",
   "settings.notifications.sound.title": "Sound & test",
   "settings.notifications.permissionsLink": "Open Permissions",
+  "settings.notifications.tone.section": "Sound",
+  "settings.notifications.tone.label": "Notification sound",
+  "settings.notifications.tone.system": "System sound",
+  "settings.notifications.tone.chime": "Chime",
+  "settings.notifications.tone.ding": "Ding",
+  "settings.notifications.tone.bell": "Bell",
+  "settings.notifications.tone.marimba": "Marimba",
+  "settings.notifications.tone.bubble": "Bubble",
+  "settings.notifications.tone.soft": "Soft",
+  "settings.notifications.tone.systemHint": "Your device's usual sound.",
+  "settings.notifications.tone.toneHint": "Amble plays this, even in Do Not Disturb.",
+  "settings.notifications.tone.mutedHint": "Turn on Play sound to hear it.",
   "settings.notifications.delivery.title": "Delivery status",
   "settings.notifications.delivery.disconnected":
     "Reconnect this computer to apply notification changes.",
@@ -430,6 +442,48 @@ test("desktop rows keep the sound toggle and test action in the behavior section
     expect(page.getByText("Delivery status", { exact: true }).elements()).toHaveLength(0);
 
     expect(container.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
+  } finally {
+    await unmount(container, root);
+  }
+});
+
+test.each([
+  ["browser", false, 390],
+  ["desktop app", true, 1024],
+])("the %s offers the notification sounds and keeps the pick", async (_name, isApp, width) => {
+  await page.viewport(width, 844);
+  localStorage.removeItem("amble-notification-sound-v1");
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  desktop.current.isDesktopApp = isApp;
+  desktop.current.snapshot = { checkedAt: 1, notifications: GRANTED, microphone: GRANTED };
+  const { container, root } = await mount();
+  try {
+    await page.getByRole("button", { name: "Notification sound: System sound" }).click();
+    for (const name of ["Chime", "Ding", "Bell", "Marimba", "Bubble", "Soft"]) {
+      await expect.element(page.getByText(name, { exact: true })).toBeVisible();
+    }
+    await page.getByText("Marimba", { exact: true }).click();
+    await expect
+      .element(page.getByRole("button", { name: "Notification sound: Marimba" }))
+      .toBeVisible();
+    expect(localStorage.getItem("amble-notification-sound-v1")).toBe("marimba");
+    expect(play).toHaveBeenCalledTimes(1);
+  } finally {
+    play.mockRestore();
+    localStorage.removeItem("amble-notification-sound-v1");
+    await unmount(container, root);
+  }
+});
+
+test("the sound can still be picked while Play sound is off, with a note that it is muted", async () => {
+  desktop.current.isDesktopApp = true;
+  desktopSettings.current.settings.notifications.playSound = false;
+  const { container, root } = await mount();
+  try {
+    await expect.element(page.getByText("Turn on Play sound to hear it.")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Notification sound: System sound" }))
+      .toBeEnabled();
   } finally {
     await unmount(container, root);
   }

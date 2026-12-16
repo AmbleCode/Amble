@@ -253,6 +253,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "attachmentReader",
   "composer.errors.remoteAccountNeedsManagement",
   "subagents.parent.parentOnComputer",
+  // Added with the notification sound picker, present in all ten locales.
+  "settings.notifications.tone",
 ];
 
 interface Node {

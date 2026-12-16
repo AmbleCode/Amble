@@ -2596,6 +2596,20 @@ export const esLocalePorted = {
       sound: {
         title: "Sonido y prueba",
       },
+      tone: {
+        section: "Sonido",
+        label: "Sonido de notificación",
+        systemHint: "El sonido habitual de tu dispositivo.",
+        toneHint: "Amble lo reproduce, incluso en No molestar.",
+        mutedHint: "Activa Reproducir sonido para oírlo.",
+        system: "Sonido del sistema",
+        chime: "Carillón",
+        ding: "Ding",
+        bell: "Campana",
+        marimba: "Marimba",
+        bubble: "Burbuja",
+        soft: "Suave",
+      },
       delivery: {
         title: "Estado de entrega",
         disconnected: "Vuelve a conectar este equipo para aplicar los cambios de notificaciones.",

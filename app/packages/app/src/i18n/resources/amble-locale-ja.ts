@@ -3750,6 +3750,20 @@ export const jaLocalePorted = {
       sound: {
         title: "サウンドとテスト",
       },
+      tone: {
+        section: "サウンド",
+        label: "通知音",
+        systemHint: "デバイスの通常の音です。",
+        toneHint: "おやすみモード中でも Amble が再生します。",
+        mutedHint: "聞くには「サウンドを再生」をオンにしてください。",
+        system: "システムの音",
+        chime: "チャイム",
+        ding: "ディン",
+        bell: "ベル",
+        marimba: "マリンバ",
+        bubble: "バブル",
+        soft: "ソフト",
+      },
       delivery: {
         title: "配信状態",
         disconnected: "通知の変更を適用するには、このコンピューターを再接続してください。",

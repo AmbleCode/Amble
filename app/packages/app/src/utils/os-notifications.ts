@@ -8,6 +8,7 @@ import {
   senderTitle,
   type NotificationSender,
 } from "@/features/navigation/notification-avatars";
+import { withChosenNotificationSound } from "@/features/navigation/notifications/sound/delivery";
 
 interface OsNotificationPayload {
   title: string;
@@ -15,6 +16,8 @@ interface OsNotificationPayload {
   data?: Record<string, unknown>;
   /** Amble: the Bot this is from; its picture replaces the app icon where the device keeps one. */
   sender?: NotificationSender;
+  /** Amble: set when Amble plays the picked notification sound itself. */
+  silent?: boolean;
 }
 
 export interface WebNotificationClickDetail {
@@ -150,6 +153,10 @@ export async function sendOsNotification(payload: OsNotificationPayload): Promis
     return false;
   }
 
+  return await withChosenNotificationSound(payload, deliverOsNotification);
+}
+
+async function deliverOsNotification(payload: OsNotificationPayload): Promise<boolean> {
   const desktopNotificationSender = getDesktopNotificationSender();
   if (desktopNotificationSender) {
     return await desktopNotificationSender(payload);
@@ -165,6 +172,7 @@ export async function sendOsNotification(payload: OsNotificationPayload): Promis
         {
           body: payload.body,
           data: payload.data,
+          ...(payload.silent ? { silent: true } : {}),
           icon:
             (sender ? browserNotificationAvatar(sender.profile) : null) ??
             getWebNotificationIconUrl(),
