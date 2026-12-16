@@ -11,7 +11,7 @@ export function CodeSafetyWarningsRow({ serverId }: { serverId: string }) {
   const { config, patchConfig } = useDaemonConfig(serverId);
   const mutation = useMutation({
     mutationFn: async (next: boolean) => {
-      const result = await patchConfig({ codeSafetyWarnings: next });
+      const result = await patchConfig({ codeWarnings: next });
       if (!result) throw new Error(t("workspace.terminal.hostDisconnected"));
       return result;
     },
@@ -27,7 +27,7 @@ export function CodeSafetyWarningsRow({ serverId }: { serverId: string }) {
       testID="host-page-code-safety-warnings"
     >
       <Switch
-        value={config.codeSafetyWarnings !== false}
+        value={config.codeWarnings !== false}
         onValueChange={change}
         disabled={mutation.isPending}
         accessibilityLabel={t("builtInTools.codeSafety.title")}

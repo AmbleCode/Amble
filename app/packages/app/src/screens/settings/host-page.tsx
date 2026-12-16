@@ -467,7 +467,7 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
   const supportsIdleCleanup = useHostFeature(serverId, "idleRuntimeCleanupSetting");
   const { config } = useDaemonConfig(serverId);
 
-  const supportsCodeSafety = config?.codeSafetyWarnings !== undefined;
+  const supportsCodeSafety = config?.codeWarnings !== undefined;
   const supportsAgentLimit = typeof config?.maxRunningAgents === "number";
   if (
     !isConnected ||

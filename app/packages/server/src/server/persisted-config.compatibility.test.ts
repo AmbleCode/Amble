@@ -87,6 +87,8 @@ const AUTHORITY_DAEMON_KEYS = [
   "remoteDesktop",
   // ADR-0109: the local-owner switch and app allowlist are input authority.
   "computerUse",
+  // A cap on running agents is a restriction: an older host must not silently exceed it.
+  "maxRunningAgents",
   "auth",
 ];
 const NON_AUTHORITY_DAEMON_KEYS = [
@@ -117,6 +119,9 @@ const NON_AUTHORITY_DAEMON_KEYS = [
   "unloadChatsUnderMemoryPressure",
   "idleChatUnloadAfterMinutes",
   "autoRestart",
+  // Host housekeeping and advice preferences; none of them grants or restricts access.
+  "cleanUpAgentScratchFiles",
+  "codeWarnings",
   "notifyActiveClientFirst",
   // What a chat does when a usage limit is hit; an older host may safely ignore it.
   "whenUsageRunsOut",

@@ -3170,7 +3170,7 @@ async function assemblePaseoDaemon({
   });
   startCodeSafetyWarnings({
     agentManager,
-    enabled: () => daemonConfigStore.get().codeSafetyWarnings !== false,
+    enabled: () => daemonConfigStore.get().codeWarnings !== false,
     warn: (error, message) => logger.warn({ err: error }, message),
   });
   const {
