@@ -144,7 +144,7 @@ export const ukPaseo019Gaps = {
       passwordSetSummary: "Задано",
       passwordSetHint: "Потрібен для віддалених підключень",
       passwordEnvSummary: "Задано середовищем",
-      passwordEnvHint: "Керується змінною PASEO_PASSWORD на цьому хості",
+      passwordEnvHint: "Керується змінною AMBLE_PASSWORD на цьому хості",
     },
     password: {
       setTitle: "Задати пароль",

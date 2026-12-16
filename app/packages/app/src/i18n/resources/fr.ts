@@ -2135,7 +2135,7 @@ export const fr: TranslationResources = {
       passwordSetSummary: "Défini",
       passwordSetHint: "Requis pour les connexions distantes",
       passwordEnvSummary: "Défini par l’environnement",
-      passwordEnvHint: "Contrôlé par PASEO_PASSWORD sur cet hôte",
+      passwordEnvHint: "Contrôlé par AMBLE_PASSWORD sur cet hôte",
     },
     password: {
       setTitle: "Définir le mot de passe",

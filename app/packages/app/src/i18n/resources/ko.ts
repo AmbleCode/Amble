@@ -2109,7 +2109,7 @@ export const ko: TranslationResources = {
       passwordSetSummary: "설정됨",
       passwordSetHint: "원격 연결에 필요",
       passwordEnvSummary: "환경 변수로 설정됨",
-      passwordEnvHint: "이 호스트의 PASEO_PASSWORD로 제어됩니다",
+      passwordEnvHint: "이 호스트의 AMBLE_PASSWORD로 제어됩니다",
     },
     password: {
       setTitle: "비밀번호 설정",

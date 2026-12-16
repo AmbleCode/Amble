@@ -2138,7 +2138,7 @@ export const es: TranslationResources = {
       passwordSetSummary: "Configurada",
       passwordSetHint: "Obligatoria para conexiones remotas",
       passwordEnvSummary: "Definida por el entorno",
-      passwordEnvHint: "Controlada por PASEO_PASSWORD en este host",
+      passwordEnvHint: "Controlada por AMBLE_PASSWORD en este host",
     },
     password: {
       setTitle: "Establecer contraseña",

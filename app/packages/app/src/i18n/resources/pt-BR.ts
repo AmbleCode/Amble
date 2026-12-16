@@ -2122,7 +2122,7 @@ export const ptBR: TranslationResources = {
       passwordSetSummary: "Definida",
       passwordSetHint: "Obrigatória para conexões remotas",
       passwordEnvSummary: "Definida pelo ambiente",
-      passwordEnvHint: "Controlada por PASEO_PASSWORD neste host",
+      passwordEnvHint: "Controlada por AMBLE_PASSWORD neste host",
     },
     password: {
       setTitle: "Definir senha",

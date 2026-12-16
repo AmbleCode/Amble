@@ -2114,7 +2114,7 @@ export const en = {
       passwordSetSummary: "Set",
       passwordSetHint: "Required for remote connections",
       passwordEnvSummary: "Set by environment",
-      passwordEnvHint: "Controlled by PASEO_PASSWORD on this host",
+      passwordEnvHint: "Controlled by AMBLE_PASSWORD on this host",
     },
     password: {
       setTitle: "Set password",

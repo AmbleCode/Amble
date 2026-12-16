@@ -2105,7 +2105,7 @@ export const ja: TranslationResources = {
       passwordSetSummary: "設定済み",
       passwordSetHint: "リモート接続に必須",
       passwordEnvSummary: "環境変数で設定",
-      passwordEnvHint: "このホストの PASEO_PASSWORD で管理されています",
+      passwordEnvHint: "このホストの AMBLE_PASSWORD で管理されています",
     },
     password: {
       setTitle: "パスワードを設定",

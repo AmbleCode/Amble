@@ -2060,7 +2060,7 @@ export const zhCN: TranslationResources = {
       passwordSetSummary: "已设置",
       passwordSetHint: "远程连接必填",
       passwordEnvSummary: "由环境变量设置",
-      passwordEnvHint: "由此主机上的 PASEO_PASSWORD 控制",
+      passwordEnvHint: "由此主机上的 AMBLE_PASSWORD 控制",
     },
     password: {
       setTitle: "设置密码",

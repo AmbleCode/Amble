@@ -229,8 +229,8 @@ function toPasswordRpcCommandError(error: DaemonRpcError): CommandError {
   if (error.code === "managed_by_env") {
     return createCommandError(
       "PASSWORD_MANAGED_BY_ENV",
-      "Daemon password is controlled by PASEO_PASSWORD",
-      "Update or unset PASEO_PASSWORD in the daemon's environment and restart.",
+      "Daemon password is controlled by AMBLE_PASSWORD",
+      "Update or unset AMBLE_PASSWORD in the daemon's environment and restart.",
     );
   }
   return createCommandError(

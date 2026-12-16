@@ -2123,7 +2123,7 @@ export const ru: TranslationResources = {
       passwordSetSummary: "Задан",
       passwordSetHint: "Требуется для удалённых подключений",
       passwordEnvSummary: "Задан через окружение",
-      passwordEnvHint: "Управляется переменной PASEO_PASSWORD на этом хосте",
+      passwordEnvHint: "Управляется переменной AMBLE_PASSWORD на этом хосте",
     },
     password: {
       setTitle: "Задать пароль",

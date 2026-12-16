@@ -2084,7 +2084,7 @@ export const ar: TranslationResources = {
       passwordSetSummary: "مضبوطة",
       passwordSetHint: "مطلوبة للاتصالات البعيدة",
       passwordEnvSummary: "مضبوطة عبر البيئة",
-      passwordEnvHint: "يتم التحكم بها عبر PASEO_PASSWORD على هذا المضيف",
+      passwordEnvHint: "يتم التحكم بها عبر AMBLE_PASSWORD على هذا المضيف",
     },
     password: {
       setTitle: "تعيين كلمة المرور",
