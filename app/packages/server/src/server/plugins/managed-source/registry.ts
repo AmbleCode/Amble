@@ -148,11 +148,29 @@ function assertPermissiveLicense(plugin: { id: string; license?: string }): void
     );
 }
 
+/** A registry address saved by an older install that pointed at Paseo's hosted registry. */
+function isPaseoHostedRegistry(url: string, options: RegistryOptions): boolean {
+  const normalize = (value: string) => value.trim().replace(/\/+$/, "");
+  const configured = options.defaultUrl ? normalize(options.defaultUrl) : null;
+  if (configured && configured === normalize(url)) return false; // the person's own choice
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host === "paseo.sh" || host.endsWith(".paseo.sh");
+  } catch {
+    return false;
+  }
+}
+
 export async function resolveRegistryPlugin(
   identity: PluginRegistryIdentity,
   options: RegistryOptions,
   install: boolean,
 ) {
+  // Installed plugins keep running but never contact Paseo's registry, even via a saved address.
+  if (isPaseoHostedRegistry(identity.url, options))
+    throw new Error(
+      `${identity.id} was installed from a registry Amble no longer contacts, so it is not checked for updates.`,
+    );
   const base = new URL(identity.url);
   const headers = registryHeaders(identity.url, options);
   if (install) headers["X-Paseo-Install"] = "1";

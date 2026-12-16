@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getRegistryPlugin, listRegistryPlugins } from "./registry.js";
+import { getRegistryPlugin, listRegistryPlugins, resolveRegistryPlugin } from "./registry.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -43,5 +43,33 @@ describe("plugin registry the person configured", () => {
       "https://registry.example/base/index.json",
     );
     expect(index.plugins.length).toBeGreaterThan(0);
+  });
+});
+
+describe("update checks for plugins saved with Paseo's registry", () => {
+  it("make no request, including for a saved registry address", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    for (const url of ["https://plugins.paseo.sh", "https://plugins.paseo.sh/", "https://x.paseo.sh/r"]) {
+      await expect(
+        resolveRegistryPlugin({ url, id: "acme/tool" } as never, {}, false),
+      ).rejects.toThrow("no longer contacts");
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("still ask a registry the person set, even if it is that address", async () => {
+    const fetchMock = vi.fn(async () => {
+      throw new Error("offline");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(
+      resolveRegistryPlugin(
+        { url: "https://registry.example", id: "acme/tool" } as never,
+        {},
+        false,
+      ),
+    ).rejects.toThrow("Could not reach");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
