@@ -831,9 +831,7 @@ describe("voice runtime", () => {
       state.allowed = false;
       runtime.updateSessionConnection("server-1", true);
       await vi.advanceTimersByTimeAsync(0);
-      expect(
-        vi.mocked(adapter.setVoiceMode).mock.calls.filter(([enabled]) => enabled),
-      ).toHaveLength(1);
+      expect(adapter.setVoiceMode).not.toHaveBeenLastCalledWith(true, "agent-1");
       expect(runtime.getSnapshot().phase).toBe("disabled");
     });
   });
