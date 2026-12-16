@@ -44,6 +44,7 @@ import { buttonGlyph } from "../kit/components/icon";
 import { botsColor } from "../kit/tokens";
 import { chatToOpen } from "../bot-dock/data";
 import { validBotsSource } from "../composer-source";
+import { useChatComputerMove } from "../computer-move/controller";
 import { prepareDotChat } from "../handoff";
 import type { SpecialistSettingsGroup } from "../dot-home";
 import type { Dot, DotChat, DotsData, Page } from "../model";
@@ -420,7 +421,16 @@ function useChatExtras({
     },
     [selection],
   );
-  return { linkedChat, chatExport, coordinator, coordinated, openSupportingWorkspace };
+  const move = useChatComputerMove({
+    data,
+    dot,
+    shownDraftId: selection?.draftId ?? null,
+    linkedChat,
+    // A Coordinator stays on its project's computer.
+    enabled: !coordinator,
+    showChat,
+  });
+  return { linkedChat, chatExport, coordinator, coordinated, openSupportingWorkspace, move };
 }
 
 /**
@@ -571,8 +581,9 @@ export function BotsChat({
   const openWorkspace = useCallback((destination: NewWorkspaceConversationDestination) => {
     void repository.flush().then(() => navigateToWorkspace(destination));
   }, []);
-  const { linkedChat, chatExport, coordinator, coordinated, openSupportingWorkspace } =
+  const { linkedChat, chatExport, coordinator, coordinated, openSupportingWorkspace, move } =
     useChatExtras({ data, dot, selection, showBotPanel, setSelection });
+  const shownSelection = move.conversationOf(selection);
   const header = useMemo(
     () => (
       <>
@@ -646,11 +657,12 @@ export function BotsChat({
       </View>
       {chatExport.notice}
       {chatExport.space}
-      {selection ? (
+      {move.notice}
+      {shownSelection ? (
         <BotsBrowserPanelContext.Provider value={browserPanel}>
           <BotsConversationPanel
-            key={selection.draftId}
-            selection={selection}
+            key={shownSelection.draftId}
+            selection={shownSelection}
             active
             isCurrent={isCurrentChat}
             onDestination={receivePanelDestination}
@@ -683,12 +695,13 @@ export function BotsChat({
             </View>
           )}
           <BotsStartComposer
-            key={dot.id}
+            key={move.composer.key}
+            move={move.composer.move}
             dot={dot}
             page={null}
             header={header}
             disabled={disabled}
-            available={available}
+            available={[available, move.composer.ready].includes(true)}
             prepareChat={prepareChat}
             getSnapshot={getSnapshot}
             change={repository.change}
@@ -704,6 +717,7 @@ export function BotsChat({
           <BotQuickActions dot={dot} chats={data.chats} fill={quickDraft.fill} />
         </View>
       )}
+      {move.selector}
     </View>
   );
 }

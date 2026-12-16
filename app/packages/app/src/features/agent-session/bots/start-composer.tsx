@@ -18,6 +18,7 @@ import { styles } from "./styles";
 import { buildDotContext, effectiveBotsPolicy, type Dot, type Page } from "./model";
 import { retainedComposerDraftId } from "./composer-draft";
 import { activeMove } from "./computer/resolve-computer";
+import type { ChatComputerMove } from "./computer-move/model";
 import { botsComposerDraftOwner, saveBotsDraftContext } from "./draft-policy";
 import type { DotsSnapshot } from "./repository";
 import type { DotsWorkspaceActions } from "./dot-home";
@@ -46,6 +47,40 @@ export interface BotsStartComposerProps {
   hideModelControls?: boolean;
   textRequest?: { key: string; text: string };
   onTextRequestApplied?(key: string): void;
+  /** This composer writes the first message of a chat's continuation on another computer. */
+  move?: ChatComputerMove;
+}
+
+function requireMovedHistory(
+  move: ChatComputerMove | undefined,
+  payload: MessagePayload,
+  t: (key: string) => string,
+) {
+  if (!move || payload.attachments.some((entry) => entry.kind === "chat_history")) return;
+  throw new Error(
+    t("The earlier messages are not attached, so this was not sent. Choose the computer again."),
+  );
+}
+
+/** A continuation keeps its chat's title and remembers which chat it continues. */
+function chatRowStart(move: ChatComputerMove | undefined, payload: MessagePayload) {
+  if (move) return { title: move.title, continues: move.continues };
+  return { title: payload.text.trim().slice(0, 160) };
+}
+
+function startDestination(
+  move: ChatComputerMove | undefined,
+  movedTo: string | null,
+  dot: Dot,
+): string {
+  if (move) return move.serverId;
+  return (
+    movedTo ??
+    dot.modelBinding?.serverId ??
+    dot.profileBinding?.serverId ??
+    dot.computerBinding?.serverId ??
+    ""
+  );
 }
 
 function initializedComposer() {
@@ -79,6 +114,7 @@ export function BotsStartComposer({
   hideModelControls,
   textRequest,
   onTextRequestApplied,
+  move,
 }: BotsStartComposerProps) {
   const { t } = useTranslation();
   const dotId = dot.id;
@@ -89,12 +125,7 @@ export function BotsStartComposer({
   })();
   // The host this Bot's next chat starts on. The chat link carries it from the moment the send is
   // accepted, so a create receipt that lands later can only confirm it.
-  const destinationServerId =
-    movedTo ??
-    dot.modelBinding?.serverId ??
-    dot.profileBinding?.serverId ??
-    dot.computerBinding?.serverId ??
-    "";
+  const destinationServerId = startDestination(move, movedTo, dot);
   // Starter tour: a chip fills the unsent composer; the person still sends it.
   const [starter, setStarter] = useState<{ key: string; text: string } | null>(null);
   const [offerStarters] = useState(() => showStarterTour(getSnapshot().data.chats, dotId));
@@ -115,7 +146,8 @@ export function BotsStartComposer({
     [starter, onTextRequestApplied],
   );
   const [draftId] = useState(
-    () => retainedComposerDraftId(dot, getSnapshot().data.chats) ?? generateDraftId(),
+    () =>
+      move?.draftId ?? retainedComposerDraftId(dot, getSnapshot().data.chats) ?? generateDraftId(),
   );
   const [tabIds] = useState(() => [draftId]);
   const initialized = useFetchQuery({
@@ -144,6 +176,7 @@ export function BotsStartComposer({
       if (!currentDot || currentDot.composerDraftId !== draftId)
         throw new Error("DOTS_CONTEXT_TARGET_CHANGED (draft-mismatch)");
       if (!payload.text.trim()) throw new Error("DOTS_CHAT_INVALID");
+      requireMovedHistory(move, payload, t);
       const currentPage = page ? data.pages.find((row) => row.id === page.id) : null;
       if (page && (!currentPage || currentPage.revision !== page.revision))
         throw new Error("DOTS_CONTEXT_TARGET_CHANGED (page-revision)");
@@ -160,7 +193,7 @@ export function BotsStartComposer({
                 draftId,
                 dotId,
                 pageId: currentPage?.id ?? null,
-                title: payload.text.trim().slice(0, 160),
+                ...chatRowStart(move, payload),
                 createdAt: Date.now(),
                 serverId: destinationServerId || null,
                 workspaceId: null,
@@ -175,7 +208,7 @@ export function BotsStartComposer({
         await saveBots();
       }
     },
-    [getSnapshot, isCurrent, dotId, draftId, page, saveBots, change, destinationServerId],
+    [getSnapshot, isCurrent, dotId, draftId, page, saveBots, change, destinationServerId, move, t],
   );
   const receiveDestination = useCallback(
     (destination: NewWorkspaceConversationDestination) =>

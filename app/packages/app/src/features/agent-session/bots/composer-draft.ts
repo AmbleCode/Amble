@@ -8,10 +8,12 @@ import type { Dot, DotChat, DotsData } from "./model";
  */
 export function retainedComposerDraftId(
   dot: Pick<Dot, "composerDraftId">,
-  chats: readonly Pick<DotChat, "draftId" | "agentId">[],
+  chats: readonly Pick<DotChat, "draftId" | "agentId" | "continues">[],
 ): string | undefined {
   const draftId = dot.composerDraftId;
-  if (!draftId || chats.some((chat) => chat.draftId === draftId && chat.agentId)) return undefined;
+  // A draft that continues another chat on another computer belongs to that chat, not to New chat.
+  if (!draftId || chats.some((c) => c.draftId === draftId && (c.agentId || c.continues)))
+    return undefined;
   return draftId;
 }
 
