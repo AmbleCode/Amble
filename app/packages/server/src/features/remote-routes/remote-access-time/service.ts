@@ -106,9 +106,7 @@ export class RemoteAccessTime {
       this.releases.delete(release);
       // A late reserve cannot reopen the closed server-side stream.
       if (reserved)
-        void this.dependencies.client
-          .request(streamId, "close", sequence, surface)
-          .catch(() => {});
+        void this.dependencies.client.request(streamId, "close", sequence, surface).catch(() => {});
     };
     const end = () => {
       if (!active) return;

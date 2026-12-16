@@ -188,9 +188,7 @@ describe("what was cut off", () => {
     }) as unknown as AgentTimelineItem;
 
   test("names a shell command that was still running", () => {
-    expect(describeCutOffStep([user, call("a", "running", "npm test")])).toBe(
-      "running `npm test`",
-    );
+    expect(describeCutOffStep([user, call("a", "running", "npm test")])).toBe("running `npm test`");
   });
 
   test("names one that a graceful shutdown canceled", () => {
@@ -205,7 +203,11 @@ describe("what was cut off", () => {
 
   test("says nothing about a call that finished", () => {
     expect(
-      describeCutOffStep([user, call("a", "running", "npm test"), call("a", "completed", "npm test")]),
+      describeCutOffStep([
+        user,
+        call("a", "running", "npm test"),
+        call("a", "completed", "npm test"),
+      ]),
     ).toBeNull();
   });
 

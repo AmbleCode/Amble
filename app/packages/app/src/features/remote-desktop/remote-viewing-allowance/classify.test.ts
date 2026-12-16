@@ -161,9 +161,9 @@ describe("resolveRemoteViewingDenial", () => {
       code: "STREAM_ACCESS_DENIED",
       hostTier: "free" as const,
     };
-    await expect(resolveRemoteViewingDenial(input, { relation: "same", readUsage })).resolves.toEqual(
-      { kind: "localOnly", relation: "same", code: input.code, resetAt: null },
-    );
+    await expect(
+      resolveRemoteViewingDenial(input, { relation: "same", readUsage }),
+    ).resolves.toEqual({ kind: "localOnly", relation: "same", code: input.code, resetAt: null });
     expect(readUsage).not.toHaveBeenCalled();
   });
 

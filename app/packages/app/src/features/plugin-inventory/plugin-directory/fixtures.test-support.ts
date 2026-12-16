@@ -26,8 +26,10 @@ export const gitFixtureEntry: PluginDirectoryEntry = {
   id: "example/host-monitor",
   name: "Host monitor",
   description: "A Git plugin used in tests.",
-  sourceUrl: "https://github.com/example/plugin-kit/tree/d3a502c33e8842ffc2650418427996bc4bdd5ca5/plugins/host-monitor",
-  licenseUrl: "https://github.com/example/plugin-kit/blob/d3a502c33e8842ffc2650418427996bc4bdd5ca5/LICENSE",
+  sourceUrl:
+    "https://github.com/example/plugin-kit/tree/d3a502c33e8842ffc2650418427996bc4bdd5ca5/plugins/host-monitor",
+  licenseUrl:
+    "https://github.com/example/plugin-kit/blob/d3a502c33e8842ffc2650418427996bc4bdd5ca5/LICENSE",
   runtimeId: "host-monitor",
   installInput: {
     source: "github:example/plugin-kit:plugins/host-monitor",

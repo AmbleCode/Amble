@@ -38,9 +38,9 @@ test("Free unavailable and exhausted time stays truthful", () => {
   const report = freeUsageFixture();
   const preview = report.remoteViewingMonthly!;
   expect(usageHeadline({ ...preview, used: 3600, remaining: 0 }, true)).toBe("0 sec left");
-  expect(usageHeadline({ ...preview, state: "unavailable", used: null, remaining: null }, true)).toBe(
-    "Unavailable",
-  );
+  expect(
+    usageHeadline({ ...preview, state: "unavailable", used: null, remaining: null }, true),
+  ).toBe("Unavailable");
 });
 
 test("both Free and paid plans insert monthly remote viewing hours before Voice when reported", () => {

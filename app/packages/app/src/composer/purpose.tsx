@@ -13,9 +13,7 @@ export function ComposerPurposeProvider({
   children: ReactNode;
 }) {
   return (
-    <ComposerPurposeContext.Provider value={purpose}>
-      {children}
-    </ComposerPurposeContext.Provider>
+    <ComposerPurposeContext.Provider value={purpose}>{children}</ComposerPurposeContext.Provider>
   );
 }
 

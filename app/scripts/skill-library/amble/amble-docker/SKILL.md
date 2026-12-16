@@ -63,15 +63,15 @@ docker exec amble tail -n 100 /home/paseo/.paseo/daemon.log
 docker exec amble curl -fsS http://127.0.0.1:6767/api/health
 ```
 
-| What you see | Likely cause | Fix |
-| --- | --- | --- |
-| Web UI loads, won't connect | A password is set | Add a direct connection using the same password |
-| `403` / host not allowed | Reached by a DNS name | Set `PASEO_HOSTNAMES=amble.example.com` |
-| Provider not available | That agent's CLI isn't in the image | Add it in a child image |
-| Permission denied in `/workspace` | Mount not writable by uid 1000 | Fix the mount's owner, or run with `--user` |
-| Agent asks to log in again after recreate | `/home/paseo` isn't a volume | Mount it |
-| Works directly, not behind a proxy | WebSocket upgrade not forwarded | Forward `Upgrade` and `Connection` headers |
-| `FATAL: /etc/paseo-server-entry is missing` | Image not built from `docker/base/Dockerfile` | Rebuild from that file |
+| What you see                                | Likely cause                                  | Fix                                             |
+| ------------------------------------------- | --------------------------------------------- | ----------------------------------------------- |
+| Web UI loads, won't connect                 | A password is set                             | Add a direct connection using the same password |
+| `403` / host not allowed                    | Reached by a DNS name                         | Set `PASEO_HOSTNAMES=amble.example.com`         |
+| Provider not available                      | That agent's CLI isn't in the image           | Add it in a child image                         |
+| Permission denied in `/workspace`           | Mount not writable by uid 1000                | Fix the mount's owner, or run with `--user`     |
+| Agent asks to log in again after recreate   | `/home/paseo` isn't a volume                  | Mount it                                        |
+| Works directly, not behind a proxy          | WebSocket upgrade not forwarded               | Forward `Upgrade` and `Connection` headers      |
+| `FATAL: /etc/paseo-server-entry is missing` | Image not built from `docker/base/Dockerfile` | Rebuild from that file                          |
 
 Run commands inside the container as the daemon's user: `docker exec -it --user paseo amble bash`.
 Files created as root under `/home/paseo` cause permission errors later.

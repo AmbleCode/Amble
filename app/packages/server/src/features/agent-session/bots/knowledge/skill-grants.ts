@@ -22,7 +22,10 @@ export const BotsSkillGrantsSchema = z.strictObject({
         skillId: z.string().min(1).max(150),
         projectId: z.string().min(1).max(120).nullable(),
         /** SHA-256 of the skill text the Owner approved. Absent on legacy grants, which need review. */
-        approvedDigest: z.string().regex(/^[a-f0-9]{64}$/u).optional(),
+        approvedDigest: z
+          .string()
+          .regex(/^[a-f0-9]{64}$/u)
+          .optional(),
       }),
     )
     .max(2048),

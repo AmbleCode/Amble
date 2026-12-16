@@ -100,7 +100,9 @@ export function BotImportPanel({ client }: { client: BotsHermesClient }) {
               {t("botImport.teamProject", {
                 defaultValue: "{{project}} team: {{bots}}",
                 project: project.project,
-                bots: project.bots.join(", ") || t("botImport.onlyThisBot", { defaultValue: "this Bot only" }),
+                bots:
+                  project.bots.join(", ") ||
+                  t("botImport.onlyThisBot", { defaultValue: "this Bot only" }),
               })}
             </Text>
           ))}

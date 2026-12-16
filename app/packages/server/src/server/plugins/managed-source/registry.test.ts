@@ -50,7 +50,11 @@ describe("update checks for plugins saved with Paseo's registry", () => {
   it("make no request, including for a saved registry address", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    for (const url of ["https://plugins.paseo.sh", "https://plugins.paseo.sh/", "https://x.paseo.sh/r"]) {
+    for (const url of [
+      "https://plugins.paseo.sh",
+      "https://plugins.paseo.sh/",
+      "https://x.paseo.sh/r",
+    ]) {
       await expect(
         resolveRegistryPlugin({ url, id: "acme/tool" } as never, {}, false),
       ).rejects.toThrow("no longer contacts");

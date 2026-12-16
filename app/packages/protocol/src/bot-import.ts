@@ -109,7 +109,10 @@ const BotImportPackageV2Schema = z.strictObject({
     .array(
       z.strictObject({
         name: z.string().min(1).max(100),
-        content: z.string().max(64 * 1024).optional(),
+        content: z
+          .string()
+          .max(64 * 1024)
+          .optional(),
       }),
     )
     .max(32)

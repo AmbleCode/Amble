@@ -90,9 +90,9 @@ test("retitling a Bot chat changes only its provisional title", async () => {
       title: "Generated title",
     }),
   ).toBe("updated");
-  expect(
-    await f.service.execute(f.access, { action: "get" }),
-  ).toMatchObject({ document: { chats: [{ title: "Generated title" }] } });
+  expect(await f.service.execute(f.access, { action: "get" })).toMatchObject({
+    document: { chats: [{ title: "Generated title" }] },
+  });
   expect(
     await f.service.retitleChatForAgent(f.access, {
       agentId: "exact-agent",
@@ -107,11 +107,13 @@ test("retitling a Bot chat changes only its provisional title", async () => {
       title: "Anything",
     }),
   ).toBe("missing");
-  expect(await f.service.retitleChatForAgent(null, {
-    agentId: "exact-agent",
-    previousTitle: "Generated title",
-    title: "No access",
-  })).rejects.toThrow("BOTS_DENIED");
+  expect(
+    await f.service.retitleChatForAgent(null, {
+      agentId: "exact-agent",
+      previousTitle: "Generated title",
+      title: "No access",
+    }),
+  ).rejects.toThrow("BOTS_DENIED");
 });
 
 test("remove deletes the Bot's schedules before saving the document without it", async () => {

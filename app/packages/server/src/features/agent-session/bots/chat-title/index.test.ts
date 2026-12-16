@@ -1,11 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AgentManager } from "../../../../server/agent/agent-manager.js";
 import type { GenerateConversationTitleOptions } from "../../../../server/conversation-title-generator.js";
-import {
-  cleanBotChatTitle,
-  createBotChatTitler,
-  type BotChatTitleAgent,
-} from "./index.js";
+import { cleanBotChatTitle, createBotChatTitler, type BotChatTitleAgent } from "./index.js";
 
 const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));

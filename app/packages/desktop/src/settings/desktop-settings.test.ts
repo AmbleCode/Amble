@@ -105,7 +105,11 @@ describe("desktop-settings", () => {
     await store.patch({ background: { quickAskShortcut: null, keepRunningWhenClosed: false } });
     await store.patch({ background: { quickAskShortcut: "Shift+A" } });
 
-    const expected = { keepRunningWhenClosed: false, quickAskShortcut: null, keepAwakeWhileAgents: false };
+    const expected = {
+      keepRunningWhenClosed: false,
+      quickAskShortcut: null,
+      keepAwakeWhileAgents: false,
+    };
     expect((await createDesktopSettingsStore({ userDataPath }).get()).background).toEqual(expected);
     expect(seen).toEqual([expected, expected]);
   });

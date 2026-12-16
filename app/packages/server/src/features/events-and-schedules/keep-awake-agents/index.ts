@@ -6,9 +6,7 @@ export function isRunningAgentStatus(status: string | null | undefined): boolean
 }
 
 /** Counts live agents, including background ones, that are starting or running. */
-export function countRunningAgents(
-  agents: readonly { lifecycle?: string | null }[],
-): number {
+export function countRunningAgents(agents: readonly { lifecycle?: string | null }[]): number {
   let count = 0;
   for (const agent of agents) {
     if (isRunningAgentStatus(agent.lifecycle)) count += 1;

@@ -1304,11 +1304,7 @@ ${row.content}`) === key,
   }
 
   /** Playbooks kept for this Bot's page binding, read at turn start to match the first message. */
-  async readPlaybooks(
-    access: BotsKnowledgeAccess,
-    agentId: string,
-    signal?: AbortSignal,
-  ) {
+  async readPlaybooks(access: BotsKnowledgeAccess, agentId: string, signal?: AbortSignal) {
     const current = await this.check(access, signal);
     const page = await this.scope(current, agentId, signal);
     if (!this.ports.playbooks) return [];

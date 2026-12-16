@@ -26,8 +26,14 @@ export interface BotChatTitleLogger {
 export function cleanBotChatTitle(raw: string): string {
   let title = raw.replace(/\s+/gu, " ").trim();
   title = title.replace(/^(?:conversation\s+)?title\s*:\s*/iu, "");
-  title = title.replace(/^["'\u201c\u201d\u2018\u2019`*_#\s]+|["'\u201c\u201d\u2018\u2019`*_#\s]+$/gu, "");
-  title = title.replace(/[*_`~]/gu, "").replace(/\s+/gu, " ").trim();
+  title = title.replace(
+    /^["'\u201c\u201d\u2018\u2019`*_#\s]+|["'\u201c\u201d\u2018\u2019`*_#\s]+$/gu,
+    "",
+  );
+  title = title
+    .replace(/[*_`~]/gu, "")
+    .replace(/\s+/gu, " ")
+    .trim();
   title = title.replace(/[.!?;:,]+$/u, "").trim();
   if (title.length > 80) {
     const cut = title.slice(0, 80);

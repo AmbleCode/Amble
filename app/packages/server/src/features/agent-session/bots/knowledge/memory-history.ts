@@ -42,10 +42,7 @@ export const memorySnapshotOf = (memory: BotsMemorySnapshot): BotsMemorySnapshot
   deleted: memory.deleted,
 });
 export const sameMemorySnapshot = (a: BotsMemorySnapshot, b: BotsMemorySnapshot) =>
-  a.title === b.title &&
-  a.text === b.text &&
-  a.enabled === b.enabled &&
-  a.deleted === b.deleted;
+  a.title === b.title && a.text === b.text && a.enabled === b.enabled && a.deleted === b.deleted;
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const unavailable = () => new BotsKnowledgeError("BOT_KNOWLEDGE_UNAVAILABLE");

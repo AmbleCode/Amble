@@ -116,7 +116,8 @@ export function createScheduleKeepAwake(ports: ScheduleKeepAwakePorts): Schedule
     } else if (!agentsResult.ok) ports.onError?.(agentsResult.error);
     // A newer refresh or stop() superseded this read.
     if (stopped || mine !== generation) return;
-    if (schedulesResult.ok) schedulesWanted = shouldKeepAwake(schedulesResult.schedules, ports.now());
+    if (schedulesResult.ok)
+      schedulesWanted = shouldKeepAwake(schedulesResult.schedules, ports.now());
     if (agentsResult.ok && agentsResult.wanted !== null) agentsWanted = agentsResult.wanted;
     const wanted = schedulesWanted || agentsWanted;
     if (wanted && blockerId === null) {

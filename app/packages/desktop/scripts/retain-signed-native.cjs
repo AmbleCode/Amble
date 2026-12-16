@@ -185,10 +185,7 @@ function createConfig({ stage, expectedApp, receiptFile, receiptSha256, evidence
     unlinked(directory);
     assert.equal(fs.realpathSync(directory), directory);
   }
-  assert.equal(
-    expectedApp,
-    path.join(stage, "app/packages/desktop/release/mac-arm64/Amble.app"),
-  );
+  assert.equal(expectedApp, path.join(stage, "app/packages/desktop/release/mac-arm64/Amble.app"));
   const receipt = loadReceipt(receiptFile, receiptSha256);
   const desktop = path.join(stage, "app/packages/desktop");
   const base = require(path.join(desktop, "electron-builder.updates.cjs"));

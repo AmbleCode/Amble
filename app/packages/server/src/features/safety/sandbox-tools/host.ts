@@ -37,7 +37,11 @@ function refusingSessionTools(): SandboxedSessionTools {
     replacesHostTerminals: true,
     extraToolDefinitions: () => [],
     handles: (name) => name === SANDBOX_EXEC_TOOL || SANDBOXED_FILE_TOOLS.has(name),
-    executeTool: async () => ({ content: DAMAGED_SETTINGS_MESSAGE, isError: true, detail: { type: "plain_text", text: DAMAGED_SETTINGS_MESSAGE } }),
+    executeTool: async () => ({
+      content: DAMAGED_SETTINGS_MESSAGE,
+      isError: true,
+      detail: { type: "plain_text", text: DAMAGED_SETTINGS_MESSAGE },
+    }),
   };
 }
 

@@ -84,19 +84,19 @@ export function DelegateControl({ serverId, agentId, enabled }: TagSource & { en
     <View style={chosen ? styles.row : null}>
       {/* The picker opens from `/delegate`; the pill appears only once a Bot is chosen. */}
       {chosen ? (
-      <PressHighlight
-        accessibilityRole="button"
-        accessibilityLabel={tx(t, "delegateTo")}
-        onPress={show}
-        hitSlop={6}
-        style={styles.pill}
-        testID="composer-delegate"
-      >
-        <HandoffIcon />
-        <Text style={styles.pillText} numberOfLines={1}>
-          {tx(t, "delegateCurrent", { name: chosen.name })}
-        </Text>
-      </PressHighlight>
+        <PressHighlight
+          accessibilityRole="button"
+          accessibilityLabel={tx(t, "delegateTo")}
+          onPress={show}
+          hitSlop={6}
+          style={styles.pill}
+          testID="composer-delegate"
+        >
+          <HandoffIcon />
+          <Text style={styles.pillText} numberOfLines={1}>
+            {tx(t, "delegateCurrent", { name: chosen.name })}
+          </Text>
+        </PressHighlight>
       ) : null}
       {chosen ? (
         <PressHighlight

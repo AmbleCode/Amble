@@ -62,7 +62,14 @@ export function BotPlaybooksSection({
   const run = useCallback(
     async (
       request:
-        | { action: "save_playbook"; agentId: string; playbookId?: string; name: string; triggers: string[]; instructions: string }
+        | {
+            action: "save_playbook";
+            agentId: string;
+            playbookId?: string;
+            name: string;
+            triggers: string[];
+            instructions: string;
+          }
         | { action: "delete_playbook"; agentId: string; playbookId: string },
       done?: () => void,
     ) => {
@@ -111,16 +118,16 @@ export function BotPlaybooksSection({
       <SettingsCard>
         <View style={styles.body}>
           <Text style={styles.hint}>
-            {t("How-to guides that load only when the first message contains a trigger word. They grant no tools or permissions.")}
+            {t(
+              "How-to guides that load only when the first message contains a trigger word. They grant no tools or permissions.",
+            )}
           </Text>
           {!serverId || !agentId ? (
             <Text style={styles.hint}>
               {t("Start a chat with this Bot on its computer to add playbooks.")}
             </Text>
           ) : !supported || unavailable ? (
-            <Text style={styles.hint}>
-              {t("Playbooks need a newer Amble on this computer.")}
-            </Text>
+            <Text style={styles.hint}>{t("Playbooks need a newer Amble on this computer.")}</Text>
           ) : !loaded ? (
             <Text style={styles.hint}>{t("Loading playbooks…")}</Text>
           ) : (
@@ -149,7 +156,11 @@ export function BotPlaybooksSection({
                     variant="ghost"
                     disabled={busy}
                     onPress={() =>
-                      void run({ action: "delete_playbook", agentId: agentId!, playbookId: playbook.id })
+                      void run({
+                        action: "delete_playbook",
+                        agentId: agentId!,
+                        playbookId: playbook.id,
+                      })
                     }
                   >
                     {t("Remove")}
@@ -202,9 +213,7 @@ export function BotPlaybooksSection({
                   <Button
                     variant="ghost"
                     disabled={busy}
-                    onPress={() =>
-                      setDraft({ name: "", triggers: "", instructions: "" })
-                    }
+                    onPress={() => setDraft({ name: "", triggers: "", instructions: "" })}
                   >
                     {t("Add playbook")}
                   </Button>
@@ -220,12 +229,24 @@ export function BotPlaybooksSection({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  body: { paddingHorizontal: theme.spacing[4], paddingVertical: theme.spacing[3], gap: theme.spacing[3] },
+  body: {
+    paddingHorizontal: theme.spacing[4],
+    paddingVertical: theme.spacing[3],
+    gap: theme.spacing[3],
+  },
   row: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   grow: { flex: 1, minWidth: 0 },
-  name: { color: theme.colors.foreground, fontSize: theme.fontSize.sm, fontWeight: theme.fontWeight.medium },
+  name: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+  },
   hint: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  label: { color: theme.colors.foreground, fontSize: theme.fontSize.sm, fontWeight: theme.fontWeight.medium },
+  label: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+  },
   form: { gap: theme.spacing[2] },
   instructions: { minHeight: 120 },
   actions: { flexDirection: "row", gap: theme.spacing[2] },

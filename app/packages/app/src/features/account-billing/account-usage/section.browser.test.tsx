@@ -275,31 +275,34 @@ test.each([
   { width: 1100, mode: "light", textScale: 1 },
   { width: 390, mode: "dark", textScale: 1.3 },
   { width: 320, mode: "light", textScale: 1.3 },
-])("Free shows relay, monthly app preview and not-included video/voice at $width px", async ({ width, mode, textScale }) => {
-  Object.assign(fixture, { mode, textScale });
-  await page.viewport(width, 1000);
-  setup();
-  const { darkTheme, lightTheme } = await import("@/styles/theme");
-  document.body.style.background = (mode === "dark" ? darkTheme : lightTheme).colors.background;
-  const report = freeUsageFixture();
-  const onProviderUsage = vi.fn();
-  await render({ accountIdentity: report.userId, reader: async () => report, onProviderUsage });
-  await expect.element(page.getByText("Remote viewing", { exact: true })).toBeVisible();
-  await expect.element(page.getByText("45 min left", { exact: true })).toBeVisible();
-  expect(container.textContent).toContain("500 MB / 3 GB");
-  expect(container.textContent).toContain("1,200 / 6,000");
-  expect(container.textContent).toContain("15 min / 1 hr");
-  expect(container.textContent).toContain("Not included: Video fallback.");
-  expect(container.textContent).not.toMatch(/Amble AI/);
-  expect(container.querySelectorAll('[role="progressbar"]')).toHaveLength(3);
-  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
-  await page.getByRole("button", { name: "Provider usage", exact: true }).click();
-  expect(onProviderUsage).toHaveBeenCalledOnce();
-  await page.screenshot({
-    element: container,
-    path: `../../../../../../../output/free-account-usage-20261022/free-${width}.png`,
-  });
-});
+])(
+  "Free shows relay, monthly app preview and not-included video/voice at $width px",
+  async ({ width, mode, textScale }) => {
+    Object.assign(fixture, { mode, textScale });
+    await page.viewport(width, 1000);
+    setup();
+    const { darkTheme, lightTheme } = await import("@/styles/theme");
+    document.body.style.background = (mode === "dark" ? darkTheme : lightTheme).colors.background;
+    const report = freeUsageFixture();
+    const onProviderUsage = vi.fn();
+    await render({ accountIdentity: report.userId, reader: async () => report, onProviderUsage });
+    await expect.element(page.getByText("Remote viewing", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("45 min left", { exact: true })).toBeVisible();
+    expect(container.textContent).toContain("500 MB / 3 GB");
+    expect(container.textContent).toContain("1,200 / 6,000");
+    expect(container.textContent).toContain("15 min / 1 hr");
+    expect(container.textContent).toContain("Not included: Video fallback.");
+    expect(container.textContent).not.toMatch(/Amble AI/);
+    expect(container.querySelectorAll('[role="progressbar"]')).toHaveLength(3);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+    await page.getByRole("button", { name: "Provider usage", exact: true }).click();
+    expect(onProviderUsage).toHaveBeenCalledOnce();
+    await page.screenshot({
+      element: container,
+      path: `../../../../../../../output/free-account-usage-20261022/free-${width}.png`,
+    });
+  },
+);
 
 test("Free refresh shows exhaustion, retains dated balances on failure and hides them after denial", async () => {
   setup();

@@ -16,9 +16,9 @@ reads the body only when a task matches.
 
 ## Where it goes
 
-| Who should get it | Folder |
-| --- | --- |
-| Everyone working in one project | `<project>/.agents/skills/<name>/` (commit it) |
+| Who should get it                 | Folder                                                          |
+| --------------------------------- | --------------------------------------------------------------- |
+| Everyone working in one project   | `<project>/.agents/skills/<name>/` (commit it)                  |
 | One person, in all their projects | `~/.agents/skills/<name>/` on the computer that runs the agents |
 
 Amble also lists skills from `.claude/skills/` and `.codex/skills/` in a project, and from

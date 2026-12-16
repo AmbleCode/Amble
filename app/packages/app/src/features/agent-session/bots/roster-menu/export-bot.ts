@@ -1,9 +1,6 @@
 import { BOT_IMPORT_MAX_BYTES } from "@getpaseo/protocol/bot-import";
 import { saveFileToDevice } from "@/features/file-previews/device-file-save";
-import {
-  requestBotsKnowledge,
-  supportsBotsKnowledge,
-} from "../host-capabilities";
+import { requestBotsKnowledge, supportsBotsKnowledge } from "../host-capabilities";
 import type { Dot, DotsData } from "../model";
 
 /** A bot package is a small hand-readable note, never a backup of grants or bindings. */

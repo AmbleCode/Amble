@@ -18,9 +18,9 @@ describe("Bot playbooks", () => {
       playbook("ship", ["ship"], "x".repeat(8000)),
       playbook("other", ["unrelated"]),
     ];
-    expect(matchPlaybooks(guides, "Please handle this INVOICE today").map((row) => row.id)).toEqual([
-      "invoice",
-    ]);
+    expect(matchPlaybooks(guides, "Please handle this INVOICE today").map((row) => row.id)).toEqual(
+      ["invoice"],
+    );
     expect(matchPlaybooks(guides, "invoice refund tax ship").map((row) => row.id)).toEqual([
       "invoice",
       "refund",
@@ -57,12 +57,12 @@ describe("Bot playbooks", () => {
       triggers: ["refund", "chargeback"],
       instructions: "Check the order.",
     });
-    expect(() =>
-      cleanPlaybookInput({ name: "x", triggers: ["a"], instructions: "steps" }),
-    ).toThrow("BOT_KNOWLEDGE_INVALID");
-    expect(() =>
-      cleanPlaybookInput({ name: "x", triggers: [""], instructions: "steps" }),
-    ).toThrow("BOT_KNOWLEDGE_INVALID");
+    expect(() => cleanPlaybookInput({ name: "x", triggers: ["a"], instructions: "steps" })).toThrow(
+      "BOT_KNOWLEDGE_INVALID",
+    );
+    expect(() => cleanPlaybookInput({ name: "x", triggers: [""], instructions: "steps" })).toThrow(
+      "BOT_KNOWLEDGE_INVALID",
+    );
   });
 
   it("labels guides as reference without granting tools or permissions", () => {

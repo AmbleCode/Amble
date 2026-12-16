@@ -162,10 +162,7 @@ export function createBotsTurnAdmission<Prompt>(ports: {
         if (ports.playbooks && !playbookSeen.has(agentId)) {
           // Fail open for the turn: unreadable playbooks simply add nothing. Match only once.
           const available = await ports.playbooks(agentId).catch(() => []);
-          const selected = matchPlaybooks(
-            available,
-            promptTextOf(prompt, ports.promptText),
-          );
+          const selected = matchPlaybooks(available, promptTextOf(prompt, ports.promptText));
           const guides = playbookContext(selected);
           if (guides) context = context ? `${context}\n\n${guides}` : guides;
         }
