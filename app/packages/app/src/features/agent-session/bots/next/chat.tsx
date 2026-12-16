@@ -575,10 +575,10 @@ export function BotsChat({
     useChatExtras({ data, dot, selection, showBotPanel, setSelection });
   const header = useMemo(
     () => (
-      <>
+      <View style={styles.sourceHeader}>
         <BotsComposerSource value={source} onChange={changeSource} />
         <BotsComposerSourceError value={source} />
-      </>
+      </View>
     ),
     [changeSource, source],
   );
@@ -733,6 +733,8 @@ const styles = StyleSheet.create((theme) => ({
   },
   fill: { flex: 1, minHeight: 0 },
   startDock: { marginTop: "auto" },
+  // The Source row keeps clear space above the docked composer card.
+  sourceHeader: { paddingBottom: theme.spacing[2] },
   nameNeeded: {
     flexDirection: "row",
     flexWrap: "wrap",
