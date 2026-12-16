@@ -159,16 +159,11 @@ import {
   createTeamProofVerifier,
   createTeamSwitch,
   createAccountSessionVerifier,
-  createManagedVoiceServiceClient,
   createRemoteAccessTimeClient,
   probeRemoteAccessTimeDeployment,
 } from "../integrations/supabase/index.js";
 import { createDeferredRemoteAccessTime } from "../features/remote-routes/remote-access-time/index.js";
-import {
-  createManagedVoiceRoutes,
-  createManagedVoiceRuntime,
-  createVoiceInputRuntime,
-} from "../features/voice/managed-voice/index.js";
+import { createVoiceInputRuntime } from "../features/voice/managed-voice/index.js";
 import {
   createHostAccountAuthorization,
   createHostAccountAuthorizationRoutes,
@@ -614,16 +609,6 @@ const MCP_DEBUG_BATCH_LIMIT = 10;
 const MCP_DEBUG_SECRET = "[redacted]";
 const DOWNLOAD_OPEN_FLAGS =
   process.platform === "win32" ? constants.O_RDONLY : constants.O_RDONLY | constants.O_NOFOLLOW;
-
-function createConfiguredManagedVoice(config: PaseoDaemonConfig) {
-  let service: ReturnType<typeof createManagedVoiceServiceClient> | null = null;
-  try {
-    if (config.accountAccess) service = createManagedVoiceServiceClient(config.accountAccess);
-  } catch {
-    // Invalid or missing service configuration leaves input unavailable.
-  }
-  return { runtime: createManagedVoiceRuntime({ service }), service };
-}
 
 const TerminalActivityReportSchema = z.object({
   terminalId: z.string().min(1),
@@ -1140,9 +1125,7 @@ async function assemblePaseoDaemon({
   // Read before any agent tool can ask, so a saved choice applies from the first call.
   await loadAgentProtections(config.paseoHome);
   let localSpeech: ReturnType<typeof createSpeechService> | null = null;
-  const configuredVoice = createConfiguredManagedVoice(config);
   const managedVoice = createVoiceInputRuntime({
-    managed: configuredVoice.runtime,
     home: config.paseoHome,
     local: createLocalVoiceInput(() => localSpeech?.resolveLocalDictationStt?.() ?? null, logger),
     logger,
@@ -1757,7 +1740,6 @@ async function assemblePaseoDaemon({
     [
       "/api/remote-access",
       "/api/account-access",
-      "/api/managed-voice",
       "/api/host-account",
       "/api/managed-ai",
       "/api/locked-host",
@@ -1839,7 +1821,6 @@ async function assemblePaseoDaemon({
       : createPublicLinkUnavailableRoutes(publicLinksDisabledReason),
   );
   app.use("/api/account-access", createAccountHostBindingRoutes(accountHostBinding, hostDirectory));
-  app.use("/api/managed-voice", createManagedVoiceRoutes(managedVoice));
   app.use("/api/host-account", createHostAccountAuthorizationRoutes(hostAccountAuthorization));
   // COMPAT(ambleAiRemoved): older desktop shells install the account bearer at the old path. The
   // route only feeds the Cloud entitlement gate now. Remove after 2027-06-30.

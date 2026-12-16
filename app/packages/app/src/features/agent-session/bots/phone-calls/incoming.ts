@@ -98,8 +98,6 @@ export interface IncomingCallGate {
   appActive: boolean;
   /** The access gate admits the account now. */
   admitted: boolean;
-  /** Third-party AI consent for managed voice, as the call button requires. */
-  consent: boolean;
   voiceAvailable: boolean;
   /** A call is already active on this device. */
   activeCall: boolean;
@@ -112,7 +110,6 @@ export function mayRing(gate: IncomingCallGate): boolean {
   return (
     gate.appActive &&
     gate.admitted &&
-    gate.consent &&
     gate.voiceAvailable &&
     !gate.activeCall &&
     gate.computerConnected &&

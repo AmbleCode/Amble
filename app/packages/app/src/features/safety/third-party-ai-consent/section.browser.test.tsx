@@ -68,8 +68,6 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 
-const { ThirdPartyAiConsentSection, thirdPartyAiProvider, useThirdPartyAiConsent } =
-  await import("./index");
 const { StoreRecipientConsentSection } = await import("./store-recipients");
 const { PanelVisibilityProvider } = await import("@/components/settings/panel-visibility");
 
@@ -190,55 +188,6 @@ test.each([390, 1100])(
           path: `../../../../output/mac-store-host-20261024/recipients-${mode}-${width}.png`,
           element: container,
         });
-      }
-    } finally {
-      await act(async () => root.unmount());
-      container.remove();
-      vi.unstubAllGlobals();
-    }
-  },
-);
-
-test.each([360, 1024])(
-  "the Groq voice notice names what it sends, in full, at %ipx",
-  async (width) => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    await page.viewport(width, 900);
-    document.body.style.margin = "0";
-    const container = document.createElement("div");
-    container.style.width = `${width}px`;
-    container.style.boxSizing = "border-box";
-    container.style.padding = "16px";
-    document.body.append(container);
-    const root = createRoot(container);
-    const { dataLabel } = thirdPartyAiProvider("managed-voice");
-    try {
-      for (const mode of ["dark", "light"]) {
-        fixture.mode = mode;
-        useThirdPartyAiConsent.setState({ grantedProviderIds: [] });
-        container.style.backgroundColor = mode === "dark" ? "#151a19" : "#ffffff";
-        await act(async () => root.render(<ThirdPartyAiConsentSection key={mode} />));
-        const notice = [...container.querySelectorAll<HTMLElement>("div")].find((element) =>
-          element.textContent?.startsWith(`Sends ${dataLabel} to Groq`),
-        );
-        expect(notice, "voice notice").toBeDefined();
-        // The notice states recipient, data and purpose only; no downstream-use assurance.
-        expect(notice!.textContent).toBe(
-          `Sends ${dataLabel} to Groq to transcribe your speech into text.`,
-        );
-        expect(container.textContent).not.toMatch(/advertis/i);
-        expect(notice!.scrollHeight).toBeLessThanOrEqual(notice!.clientHeight + 1);
-        expect(container.scrollWidth).toBeLessThanOrEqual(width);
-        await page.screenshot({
-          path: `../../../../.vitest-screenshots/voice-consent-${mode}-${width}.png`,
-          element: container,
-        });
-        // The switch is the explicit grant, and turning it off withdraws it again.
-        const toggle = page.getByLabelText("Allow Groq");
-        await toggle.click();
-        expect(useThirdPartyAiConsent.getState().grantedProviderIds).toContain("managed-voice");
-        await toggle.click();
-        expect(useThirdPartyAiConsent.getState().grantedProviderIds).not.toContain("managed-voice");
       }
     } finally {
       await act(async () => root.unmount());

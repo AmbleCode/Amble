@@ -63,7 +63,7 @@ test("available voice has no usage warning and remains actionable", async () => 
   expect(recorder.count).toBe(1);
 });
 
-test.each(["guest", "free"])(
+test.each(["guest"])(
   "exhausted %s voice explains reset on hover and focus without recording",
   async (tier) => {
     await page.viewport(1024, 700);
