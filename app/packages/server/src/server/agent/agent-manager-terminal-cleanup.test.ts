@@ -69,8 +69,9 @@ describe("AgentManager terminal lifecycle cleanup", () => {
 
       // 2. Provider switch must NOT kill agent terminals.
       await manager.switchAgentProvider(closeTargetId, {
-        provider: "codex",
-        handoffPrompt: "Continue work",
+        toProvider: "codex",
+        prompt: "Continue work",
+        messageId: "msg-switch",
       });
       expect(killTerminalAndWait).not.toHaveBeenCalled();
       expect(tracker.listForAgent(closeTargetId)).toEqual(["term-survive"]);
