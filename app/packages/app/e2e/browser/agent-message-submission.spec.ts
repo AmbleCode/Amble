@@ -11,6 +11,7 @@ import {
   expectVisibleAgentSurfacesIdle,
 } from "../support/helpers/agent-stream";
 import { gateNextAgentMessage } from "../support/helpers/agent-message-gate";
+import { expectFailedReply } from "../support/helpers/failed-reply";
 import {
   attachImageFromMenu,
   expectComposerDraft,
@@ -315,10 +316,10 @@ async function retryRestoredSubmission(page: Page, prompt: string): Promise<void
 }
 
 async function expectRejectedPromptBeforeError(page: Page, prompt: string, errorMessage: string) {
-  const messages = page.getByTestId("user-message").or(page.getByTestId("assistant-message"));
+  const messages = page.getByTestId("user-message").or(page.getByTestId("failed-reply-card"));
   await expect(messages).toHaveCount(2);
   await expect(messages.nth(0)).toContainText(prompt);
-  await expect(messages.nth(1)).toContainText(`[System Error] ${errorMessage}`);
+  await expectFailedReply(messages.nth(1), errorMessage);
 }
 
 async function configureSteerInSettings(page: Page): Promise<void> {
