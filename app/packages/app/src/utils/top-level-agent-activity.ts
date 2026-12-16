@@ -1,4 +1,5 @@
 import type { Agent } from "@/stores/session-store";
+import { isSidebarHiddenAgent } from "@/features/conversations/side-chat/model";
 import {
   aggregateSidebarStateBuckets,
   deriveSidebarStateBucket,
@@ -10,7 +11,7 @@ export function isTopLevelActivityAgent(
   agent: Agent,
   _agents: ReadonlyMap<string, Agent>,
 ): boolean {
-  if (agent.archivedAt) return false;
+  if (agent.archivedAt || isSidebarHiddenAgent(agent)) return false;
   if (!agent.workspaceId && !agent.projectPlacement) return false;
   // A child belongs to its parent even when an orchestrator placed it in another
   // workspace. Never count it as a top-level row while its parent is hydrating.

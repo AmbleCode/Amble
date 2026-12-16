@@ -120,6 +120,12 @@ export function normalizeWorkspaceDraftTabSetup(
   const systemPrompt = trimOptionalString(
     typeof record.systemPrompt === "string" ? record.systemPrompt : null,
   );
+  const sideChatRecord = isPlainRecord(record.sideChat) ? record.sideChat : null;
+  const sideChatSourceAgentId = sideChatRecord
+    ? trimNonEmpty(
+        typeof sideChatRecord.sourceAgentId === "string" ? sideChatRecord.sourceAgentId : null,
+      )
+    : null;
   return {
     provider,
     cwd,
@@ -130,6 +136,7 @@ export function normalizeWorkspaceDraftTabSetup(
     ),
     providerOptions: isPlainRecord(record.providerOptions) ? { ...record.providerOptions } : {},
     ...(systemPrompt ? { systemPrompt } : {}),
+    ...(sideChatSourceAgentId ? { sideChat: { sourceAgentId: sideChatSourceAgentId } } : {}),
   };
 }
 
@@ -245,6 +252,7 @@ function workspaceDraftTabSetupsEqual(
     left.model === right.model &&
     left.thinkingOptionId === right.thinkingOptionId &&
     (left.systemPrompt ?? null) === (right.systemPrompt ?? null) &&
+    (left.sideChat?.sourceAgentId ?? null) === (right.sideChat?.sourceAgentId ?? null) &&
     recordsShallowEqual(left.providerOptions, right.providerOptions)
   );
 }

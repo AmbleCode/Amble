@@ -17,6 +17,7 @@ import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
 import { documentToolsResources } from "@/i18n/resources/document-tools";
+import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
@@ -67,6 +68,7 @@ export const koDelta = {
   credentialPool: credentialPoolResources["ko"],
   heartbeatTiming: heartbeatTimingResources.ko,
   documentTools: documentToolsResources.ko,
+  sideChat: sideChatResources.ko,
   projectRemovalSchedules: projectRemovalSchedulesResources["ko"],
   devices: {
     relayPaidHint: "Premium 이상. Free는 로컬 네트워크 또는 Tailscale로 연결됩니다.",

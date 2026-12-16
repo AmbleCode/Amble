@@ -538,7 +538,6 @@ fee1f8f90e0808d6fb390e9fd5d7cb4ee5a4edc004bcce56e35b2aee4d79fb70  app/packages/a
 1b83ceb206ae5af4fea03e8a42e98ee3cee479b640966f8551fbc163c4e27f5f  app/packages/app/src/agent-controls/option-controls.test.ts
 57e12a9ab100e1acc6fa67e0932e648c771d74dd3741ee5d35705f532a7faf98  app/packages/app/src/agent-controls/option-controls.ts
 2e582fb5adf31601ae16d730669637001eaad04756cb92bf3bfa57f3161f5075  app/packages/app/src/agent-controls/policy.test.ts
-ed7c9273cbc4279055c651095037e2d09fa650d0a2412c49f53d38374739c1ca  app/packages/app/src/agent-presentation/index.ts
 9a3a5cc0d50dde5bb1aa545822419726f95c7f5af59901650fdddd32d1da10e5  app/packages/app/src/agent-profiles/agent-profile-editor.tsx
 c7a5c3ef5ef556a38be7986dc7dafef39691eca34752529f8d3f3316d20590bd  app/packages/app/src/agent-profiles/internal/agent-profile-glyph.tsx
 9e237d5f98d4cb92c74ff1ae67277aab1b0f053edbf46db2a897fc83730cd521  app/packages/app/src/agent-profiles/internal/applicable-profiles.test.ts
@@ -1600,7 +1599,6 @@ a4326eaf19cf89d5f489d620b6bf7b30841f37745f195b9e0823fc74f7bde188  app/packages/a
 a89327a0bc759b14b7c901c159b3502cbca4f23df0c176bcaf64920c6a6b169a  app/packages/app/src/hooks/use-agent-history.test.ts
 8125f6e88d4a055203cc5b955b17dbde4da93f1f562014d56a7291b386587ce9  app/packages/app/src/hooks/use-agent-screen-state-machine.test.ts
 979fb89ea2857d149cab7e99b7f958b722103a8b20777a43547e1db89792b024  app/packages/app/src/hooks/use-agent-screen-state-machine.ts
-fe553b51f50849dc38b76d5c3a9ffa9da5d435a6070f516d0e85a51a560a8ae2  app/packages/app/src/hooks/use-aggregated-agents.ts
 b695cad410fe5eb67921970d423bde4062bf071ee74613dcdab922c718fb3de7  app/packages/app/src/hooks/use-app-visible.ts
 c9bccc9d0145fb56a1854cf96cc8a336bacc647d8902e23cb31ff842c1dd0744  app/packages/app/src/hooks/use-archive-agent.test.ts
 0bfa6d12fda23f064c88075d601ca73901f5c2c9ad5cfda431e5f51cd9c31bea  app/packages/app/src/hooks/use-archive-agent.ts

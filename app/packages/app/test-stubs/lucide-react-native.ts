@@ -42,6 +42,7 @@ export const CircleX = StubIcon;
 export const ClipboardPaste = StubIcon;
 export const Copy = StubIcon;
 export const CornerDownLeft = StubIcon;
+export const CornerDownRight = StubIcon;
 export const DatabaseBackup = StubIcon;
 export const Download = StubIcon;
 export const ExternalLink = StubIcon;
