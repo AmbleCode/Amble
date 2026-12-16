@@ -283,7 +283,11 @@ export const BotKnowledgeSkillSchema = z.strictObject({
 export const BotKnowledgeSkillGrantSchema = BotKnowledgeSkillSchema.omit({
   revision: true,
 })
-  .extend({ enabled: z.boolean() })
+  .extend({
+    enabled: z.boolean(),
+    /** On, but the skill text changed since it was approved. Switch it on again to review it. */
+    needsReview: z.boolean().optional(),
+  })
   .strip();
 /** Carried beside the memories, never on them: an earlier app refuses a memory with extra fields. */
 export const BotMemoryMarkSchema = z.object({
