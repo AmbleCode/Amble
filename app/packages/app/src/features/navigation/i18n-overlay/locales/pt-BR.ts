@@ -80,6 +80,7 @@ export const ptBRDelta = {
   composer: {
     clientCommands: {
       togglePet: "Mostrar ou ocultar o pet flutuante",
+      skillLibrary: "Explore habilidades prontas e adicione aos seus agentes",
       hatchPet: "Chocar um novo pet a partir de uma descrição",
     },
   },
@@ -144,6 +145,27 @@ export const ptBRDelta = {
       skills: {
         uninstallMessage:
           "Remove todas as skills de orquestração do Amble de ~/.agents, ~/.claude e ~/.codex.",
+        library: {
+          title: "Biblioteca de habilidades",
+          intro: "Habilidades prontas para seus agentes. Nenhuma fica ativa até você adicionar.",
+          builtIn: "Incluídas",
+          optional: "Opcionais",
+          add: "Adicionar",
+          view: "Ver",
+          hide: "Ocultar",
+          needsHermes: "Requer o Hermes Agent instalado.",
+          confirmTitle: "Adicionar {{name}}?",
+          confirmMessage:
+            "Seus agentes em {{computer}} poderão usar esta habilidade. Até ela ser usada, só o nome e a descrição são carregados.",
+          confirmScripts: "Inclui scripts que seus agentes podem executar.",
+          conflict: "Você já tem uma habilidade chamada {{name}}. Nada foi alterado.",
+          addedToast: "{{name}} adicionada. Inicie um novo chat e digite /{{name}}.",
+          addFailed: "Não foi possível adicionar {{name}}.",
+          removeMessage:
+            "Seus agentes deixarão de ver esta habilidade. Os arquivos que você editou são mantidos.",
+          removeFailed: "Não foi possível remover {{name}}.",
+          loadFailed: "Não foi possível carregar a biblioteca de habilidades.",
+        },
         catalog: {
           title: "Skills",
           scope:

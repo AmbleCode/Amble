@@ -80,6 +80,7 @@ export const arDelta = {
   composer: {
     clientCommands: {
       togglePet: "إظهار الحيوان الأليف العائم أو إخفاؤه",
+      skillLibrary: "تصفح المهارات الجاهزة وأضفها إلى وكلائك",
       hatchPet: "استنساخ حيوان أليف جديد من وصف",
     },
   },
@@ -132,6 +133,26 @@ export const arDelta = {
     host: {
       skills: {
         uninstallMessage: "يزيل جميع مهارات تنسيق Amble من ~/.agents ، ~/.claude ، ~/.codex.",
+        library: {
+          title: "مكتبة المهارات",
+          intro: "مهارات جاهزة لوكلائك. لا تعمل أي مهارة حتى تضيفها.",
+          builtIn: "مدمجة",
+          optional: "اختيارية",
+          add: "إضافة",
+          view: "عرض",
+          hide: "إخفاء",
+          needsHermes: "تتطلب تثبيت Hermes Agent.",
+          confirmTitle: "إضافة {{name}}؟",
+          confirmMessage:
+            "سيتمكن وكلاؤك على {{computer}} من استخدام هذه المهارة. لا يُحمَّل سوى اسمها ووصفها حتى تُستخدم.",
+          confirmScripts: "تتضمن سكربتات يمكن لوكلائك تشغيلها.",
+          conflict: "لديك بالفعل مهارة باسم {{name}}. لم يتغير شيء.",
+          addedToast: "تمت إضافة {{name}}. ابدأ محادثة جديدة واكتب ‎/{{name}}.",
+          addFailed: "تعذرت إضافة {{name}}.",
+          removeMessage: "لن يرى وكلاؤك هذه المهارة. تبقى الملفات التي عدلتها.",
+          removeFailed: "تعذرت إزالة {{name}}.",
+          loadFailed: "تعذر تحميل مكتبة المهارات.",
+        },
         catalog: {
           title: "Skills",
           scope:

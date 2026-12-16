@@ -80,6 +80,7 @@ export const koDelta = {
   composer: {
     clientCommands: {
       togglePet: "플로팅 펫 표시 또는 숨기기",
+      skillLibrary: "준비된 스킬을 둘러보고 에이전트에 추가",
       hatchPet: "설명으로 새 펫 부화시키기",
     },
   },
@@ -132,6 +133,27 @@ export const koDelta = {
       skills: {
         uninstallMessage:
           "~/.agents, ~/.claude, ~/.codex에서 모든 Amble 오케스트레이션 스킬을 제거합니다.",
+        library: {
+          title: "스킬 라이브러리",
+          intro: "에이전트용으로 준비된 스킬입니다. 추가하기 전에는 꺼져 있습니다.",
+          builtIn: "기본 제공",
+          optional: "선택",
+          add: "추가",
+          view: "보기",
+          hide: "숨기기",
+          needsHermes: "Hermes Agent 설치가 필요합니다.",
+          confirmTitle: "{{name}}을(를) 추가할까요?",
+          confirmMessage:
+            "{{computer}}의 에이전트가 이 스킬을 사용할 수 있게 됩니다. 사용 전에는 이름과 설명만 로드됩니다.",
+          confirmScripts: "에이전트가 실행할 수 있는 스크립트가 포함되어 있습니다.",
+          conflict: "{{name}}이라는 스킬이 이미 있습니다. 변경된 내용이 없습니다.",
+          addedToast: "{{name}}을(를) 추가했습니다. 새 채팅에서 /{{name}}을 입력하세요.",
+          addFailed: "{{name}}을(를) 추가하지 못했습니다.",
+          removeMessage:
+            "에이전트가 이 스킬을 더 이상 보지 않습니다. 직접 수정한 파일은 유지됩니다.",
+          removeFailed: "{{name}}을(를) 제거하지 못했습니다.",
+          loadFailed: "스킬 라이브러리를 불러오지 못했습니다.",
+        },
         catalog: {
           title: "Skills",
           scope:

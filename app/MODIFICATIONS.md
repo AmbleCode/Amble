@@ -2093,9 +2093,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/orchestration-skills/internal/controller.ts`
 - `packages/server/src/server/orchestration-skills/internal/operations.test.ts`
 - `packages/server/src/server/orchestration-skills/internal/operations.ts`
+- `packages/server/src/server/orchestration-skills/internal/paths.ts`
 - `packages/server/src/server/orchestration-skills/internal/selection-store.test.ts`
 - `packages/server/src/server/orchestration-skills/internal/selection-store.ts`
 - `packages/server/src/server/orchestration-skills/internal/sync.test.ts`
+- `packages/server/src/server/orchestration-skills/internal/sync.ts`
 - `packages/server/src/server/orchestration-skills/internal/transaction.ts`
 - `packages/server/src/server/package-version.ts`
 - `packages/server/src/server/pairing-offer.ts`

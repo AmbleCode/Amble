@@ -80,6 +80,7 @@ export const zhCNDelta = {
   composer: {
     clientCommands: {
       togglePet: "显示或隐藏悬浮宠物",
+      skillLibrary: "浏览现成技能并添加给你的代理",
       hatchPet: "根据描述孵化一只新宠物",
     },
   },
@@ -131,6 +132,25 @@ export const zhCNDelta = {
     host: {
       skills: {
         uninstallMessage: "会从 ~/.agents、~/.claude、~/.codex 移除所有 Amble 编排 skills。",
+        library: {
+          title: "技能库",
+          intro: "为代理准备好的现成技能。添加之前均不启用。",
+          builtIn: "内置",
+          optional: "可选",
+          add: "添加",
+          view: "查看",
+          hide: "收起",
+          needsHermes: "需要安装 Hermes Agent。",
+          confirmTitle: "添加 {{name}}？",
+          confirmMessage: "{{computer}} 上的代理将可以使用此技能。使用之前只会加载其名称和描述。",
+          confirmScripts: "其中包含代理可以运行的脚本。",
+          conflict: "你已有一个名为 {{name}} 的技能。未做任何更改。",
+          addedToast: "已添加 {{name}}。新建聊天并输入 /{{name}}。",
+          addFailed: "无法添加 {{name}}。",
+          removeMessage: "你的代理将不再看到此技能。你编辑过的文件会保留。",
+          removeFailed: "无法移除 {{name}}。",
+          loadFailed: "无法加载技能库。",
+        },
         catalog: {
           title: "Skills",
           scope:

@@ -81,6 +81,7 @@ export const ruDelta = {
   composer: {
     clientCommands: {
       togglePet: "Показать или скрыть плавающего питомца",
+      skillLibrary: "Найти готовые навыки и добавить их агентам",
       hatchPet: "Вывести нового питомца по описанию",
     },
   },

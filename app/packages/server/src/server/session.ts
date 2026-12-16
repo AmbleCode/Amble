@@ -7106,7 +7106,7 @@ export class Session {
           const projects = msg.includeProjectSkills
             ? await listCatalogProjects(this.projectRegistry)
             : [];
-          const items = await skills.listCatalog(projects);
+          const items = await skills.listCatalog(projects, msg.includeLibrary);
           this.emit({
             type: "agent.skills.catalog.list.response",
             payload: { requestId: msg.requestId, items },
@@ -7132,6 +7132,14 @@ export class Session {
             });
             return undefined;
           });
+      case "agent.skills.catalog.install.request":
+        return skills.installCatalog(msg.id).then((result) => {
+          this.emit({
+            type: "agent.skills.catalog.install.response",
+            payload: { requestId: msg.requestId, ...result },
+          });
+          return undefined;
+        });
       case "agent.skills.catalog.remove.request":
         return resolveCatalogProject(this.projectRegistry, msg.projectId)
           .then((project) => skills.removeCatalog(msg.id, msg.expectedRevision, project))

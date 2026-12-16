@@ -3850,6 +3850,7 @@ export class VoiceAssistantWebSocketServer {
         containerManagement: true,
         pluginAddonDownload: true,
         projectSkillCatalog: true,
+        skillLibrary: true,
         crossHostAgentSafeSend: true,
         multitaskUnlimitedConcurrency: true,
         notificationPreferences: true,

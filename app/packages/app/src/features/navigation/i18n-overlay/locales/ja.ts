@@ -80,6 +80,7 @@ export const jaDelta = {
   composer: {
     clientCommands: {
       togglePet: "フローティングペットを表示または非表示にする",
+      skillLibrary: "すぐ使えるスキルを探してエージェントに追加",
       hatchPet: "説明から新しいペットを孵化させる",
     },
   },
@@ -133,6 +134,27 @@ export const jaDelta = {
       skills: {
         uninstallMessage:
           "~/.agents、~/.claude、~/.codexからすべてのAmbleオーケストレーションスキルを削除します。",
+        library: {
+          title: "スキルライブラリ",
+          intro: "エージェント用のすぐ使えるスキルです。追加するまでオフです。",
+          builtIn: "標準",
+          optional: "オプション",
+          add: "追加",
+          view: "表示",
+          hide: "隠す",
+          needsHermes: "Hermes Agent のインストールが必要です。",
+          confirmTitle: "{{name}} を追加しますか？",
+          confirmMessage:
+            "{{computer}} のエージェントがこのスキルを使えるようになります。使われるまでは名前と説明だけが読み込まれます。",
+          confirmScripts: "エージェントが実行できるスクリプトを含みます。",
+          conflict: "{{name}} という名前のスキルがすでにあります。何も変更していません。",
+          addedToast: "{{name}} を追加しました。新しいチャットで /{{name}} と入力してください。",
+          addFailed: "{{name}} を追加できませんでした。",
+          removeMessage:
+            "エージェントはこのスキルを参照しなくなります。編集したファイルは残ります。",
+          removeFailed: "{{name}} を削除できませんでした。",
+          loadFailed: "スキルライブラリを読み込めませんでした。",
+        },
         catalog: {
           title: "Skills",
           scope:

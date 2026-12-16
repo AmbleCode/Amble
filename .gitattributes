@@ -20,3 +20,6 @@ app/packages/server/src/features/native-builds/native-artifact-export/README.md 
 app/packages/server/src/features/native-builds/native-build-readiness/README.md -text
 app/packages/server/src/features/native-builds/native-development-workflows/README.md -text
 app/packages/server/src/features/review/project-review/README.md -text
+
+# Imported skills are copied byte for byte into agent folders; their scripts need LF.
+app/skill-library/** text=auto eol=lf
