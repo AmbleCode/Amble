@@ -66,6 +66,7 @@ export function withToggle(
 export function toggleStates(stored: readonly string[], t: TFunction) {
   return DEVICE_TOGGLES.map((toggle) => ({
     label: t(COPY[toggle].label),
+    raw: toggle,
     allowed: stored.includes(toggle),
   }));
 }

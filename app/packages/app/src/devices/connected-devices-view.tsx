@@ -35,7 +35,7 @@ import {
   formatTransportLabel,
 } from "./device-display";
 import { DaemonPasswordSheet } from "./daemon-password-sheet";
-import { permissionName } from "./permission-names";
+import { permissionItems } from "./permission-names";
 import { formatConnectedDuration, summarizePermissions } from "./scope-summary";
 
 const UPDATES_DOCS_URL = "https://www.amblecode.com/docs/updates.html";
@@ -53,15 +53,6 @@ function ScopePill({ permissions, t }: { permissions: readonly DaemonPermission[
     label = t("deviceList.limited");
   }
   return <StatusBadge label={label} variant="muted" size="xs" />;
-}
-
-function accessItems(permissions: readonly DaemonPermission[], t: TFunction) {
-  const summary = summarizePermissions(permissions);
-  if (summary.kind === "full") return [{ label: t("devices.scopes.fullAccess"), allowed: true }];
-  if (summary.kind === "read_only") return [{ label: t("devices.scopes.readOnly"), allowed: true }];
-  if (!permissions.length) return [{ label: t("devices.scopes.none"), allowed: false }];
-  const names = new Set(permissions.map((permission) => permissionName(permission, t)));
-  return [...names].map((label) => ({ label, allowed: true }));
 }
 
 function facts(...entries: Array<[label: string, value: string | null | undefined]>) {
@@ -102,7 +93,7 @@ function ConnectedClientRow({
       testID={`devices-client-${session.sessionId}`}
     >
       <AccessDetails
-        access={accessItems(session.permissions, t)}
+        access={permissionItems(session.permissions, t)}
         facts={facts(
           [t("devices.details.device"), formatDeviceDetail(session)],
           [t("devices.details.app"), formatAppDetail(session, t)],
@@ -153,7 +144,7 @@ function InboundDaemonRow({
       testID={`devices-inbound-host-${daemon.sessionId}`}
     >
       <AccessDetails
-        access={accessItems(daemon.permissions, t)}
+        access={permissionItems(daemon.permissions, t)}
         facts={facts(
           [t("devices.details.ipAddress"), daemon.remoteIp],
           [t("devices.details.version"), daemon.appVersion],
@@ -232,7 +223,7 @@ function OutboundHostRow({ host }: { host: HostSummary }) {
       testID={`devices-outbound-host-${host.registrationId}`}
     >
       <AccessDetails
-        access={host.permissions ? accessItems(host.permissions, t) : undefined}
+        access={host.permissions ? permissionItems(host.permissions, t) : undefined}
         facts={facts(
           [t("devices.details.version"), host.version],
           [
