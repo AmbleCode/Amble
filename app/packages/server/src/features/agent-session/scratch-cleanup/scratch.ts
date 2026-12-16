@@ -26,14 +26,11 @@ export interface ScratchFile {
 export const MAX_SCRATCH_BYTES = 5 * 1024 * 1024;
 
 /**
- * The name has to say it is throwaway. `test_login.py` or `foo.test.ts` is usually work the person
- * asked for, so a test file counts only when it is also marked tmp or scratch.
+ * Only a final `.tmp` extension counts. Words in a name are not evidence: `temp_converter.py`,
+ * `scratch-card.tsx` and `tmp_results.csv` are often the work itself, and deletion is permanent.
  */
 export function isScratchName(name: string): boolean {
-  return (
-    /^(?:test[_.-])?(?:tmp|temp|scratch)[_.-].*\.[a-z0-9]+$/iu.test(name) ||
-    /.\.(?:tmp|temp|scratch)(?:\.[a-z0-9]+)?$/iu.test(name)
-  );
+  return /[^.]\.tmp$/iu.test(name);
 }
 
 function isMissing(error: unknown): boolean {
