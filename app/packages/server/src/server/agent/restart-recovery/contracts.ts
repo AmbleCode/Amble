@@ -9,6 +9,12 @@ export const RestartRecoverySchema = z.object({
   principalId: z.string().optional(),
   routingEntryBlocked: z.boolean().optional(),
   requiresLiveSession: z.boolean().optional(),
+  /** This turn is already a resume, or one was attempted. It is not resumed again. */
+  resumed: z.boolean().optional(),
+  /** The person pressed Stop. */
+  stopped: z.boolean().optional(),
+  /** The turn was paused on a permission request or a question for the person. */
+  awaitingPermission: z.boolean().optional(),
 });
 
 export type RestartRecovery = z.infer<typeof RestartRecoverySchema>;
@@ -18,6 +24,11 @@ export function storedRestartRecovery(
 ): RestartRecovery | undefined {
   if (record?.restartRecovery) return record.restartRecovery;
   return record?.lastStatus === "running" ? {} : undefined;
+}
+
+/** Whether this unfinished turn is one that must not be continued on the host's own initiative. */
+export function mustNotResume(intent: RestartRecovery | undefined): boolean {
+  return Boolean(intent?.resumed || intent?.stopped || intent?.awaitingPermission);
 }
 
 export const RESTART_RECOVERY_FAILED = "AGENT_RESTART_RECOVERY_FAILED";

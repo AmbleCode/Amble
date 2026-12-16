@@ -149,7 +149,13 @@ export function toStoredAgentRecord(
     internal: options?.internal,
     ...(agent.background ? { background: true } : {}),
     owner: agent.owner,
-    ...(agent.restartRecovery ? { restartRecovery: agent.restartRecovery } : {}),
+    ...(agent.restartRecovery
+      ? {
+          restartRecovery: agent.pendingPermissions.size
+            ? { ...agent.restartRecovery, awaitingPermission: true }
+            : agent.restartRecovery,
+        }
+      : {}),
     ...storedGoalFields(agent),
   } satisfies StoredAgentRecord;
 }
