@@ -1,4 +1,5 @@
 import type { BotDesktopRequest, BotDesktopResult } from "@getpaseo/protocol/bot-desktop";
+import { cloudRuntimeConfiguration } from "../../../cloud/cloud-runtime/reporter.js";
 import type {
   BotDesktopEnsureResult,
   BotDesktopOpenResult,
@@ -93,6 +94,7 @@ function readResult(value: unknown): BotDesktopResult | null {
     }
     return null;
   }
+  if (v.kind === "act") return typeof v.ok === "boolean" ? { kind: "act", ok: v.ok } : null;
   if (v.kind === "preview") {
     if (v.frame === null) return { kind: "preview", frame: null };
     const f = v.frame as Record<string, unknown> | undefined;
@@ -105,6 +107,8 @@ function readResult(value: unknown): BotDesktopResult | null {
 
 export interface BrokerBotDesktopClientDeps {
   origin: string;
+  /** Route on the control service. Default: the account route. */
+  path?: string;
   /** The signed-in host account's bearer, or null when nobody is signed in. Never logged. */
   accessToken(): string | null;
   fetcher?: typeof fetch;
@@ -143,7 +147,7 @@ export function createBrokerBotDesktopSession(
       };
     }
     try {
-      const response = await fetcher(`${deps.origin}/v1/bot-desktops`, {
+      const response = await fetcher(`${deps.origin}${deps.path ?? "/v1/bot-desktops"}`, {
         method: "POST",
         redirect: "error",
         credentials: "omit",
@@ -236,6 +240,10 @@ export function createBrokerBotDesktopSession(
     async stop(botId) {
       await call({ action: "stop", botId });
     },
+    async act(botId, input) {
+      const outcome = await call({ action: "act", botId, input });
+      return outcome.kind === "result" && outcome.result.kind === "act" && outcome.result.ok;
+    },
   };
 }
 
@@ -250,6 +258,17 @@ export function chooseBotDesktopSession(options: {
   accessToken(): string | null;
 }): BotDesktopSessionPort | undefined {
   if (options.direct) return options.direct;
+  // An Amble Cloud computer has no signed-in account. It asks with its own runtime token, which
+  // the control service resolves to the account that owns the computer.
+  const computer = cloudRuntimeConfiguration(options.env as NodeJS.ProcessEnv, "/");
+  if (computer) {
+    const endpoint = new URL(computer.endpoint);
+    return createBrokerBotDesktopSession({
+      origin: endpoint.origin,
+      path: endpoint.pathname.replace(/\/heartbeat$/u, "/bot-desktops"),
+      accessToken: () => computer.token,
+    });
+  }
   const origin = resolveBotDesktopBrokerOrigin(options.env);
   return origin
     ? createBrokerBotDesktopSession({ origin, accessToken: options.accessToken })
