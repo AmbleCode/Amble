@@ -129,6 +129,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/custom-model-removal.spec.ts`
 - `packages/app/e2e/browser/empty-project-persists.spec.ts`
 - `packages/app/e2e/browser/explorer-pane-placement.spec.ts`
+- `packages/app/e2e/browser/explorer-resize-performance.spec.ts`
 - `packages/app/e2e/browser/explorer-sidebar.spec.ts`
 - `packages/app/e2e/browser/explorer-surface-upgrade.spec.ts`
 - `packages/app/e2e/browser/file-editing.spec.ts`
