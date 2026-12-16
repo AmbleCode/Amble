@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { runWorkspaceActionFromCommandCenter } from "../support/helpers/command-center-workspace-actions";
@@ -13,6 +14,34 @@ async function waitForResizePaint(page: Page): Promise<void> {
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
       }),
   );
+}
+
+// Wait on state, not time: unrelated components finishing their own work (a loading row or a
+// transient tooltip unmounting) delete their style rules. Measure only once the shared stylesheet
+// has stopped changing, so the counts below belong to the drag alone.
+async function waitForSharedStylesheetToSettle(page: Page): Promise<void> {
+  let previous = "";
+  let stableFrames = 0;
+  await expect
+    .poll(
+      async () => {
+        const current = await page.evaluate(
+          () =>
+            new Promise<string>((resolve) => {
+              requestAnimationFrame(() => {
+                const tag = document.getElementById("unistyles-web");
+                const sheet = tag instanceof HTMLStyleElement ? tag.sheet : null;
+                resolve(sheet ? Array.from(sheet.cssRules, (rule) => rule.cssText).join("\n") : "");
+              });
+            }),
+        );
+        stableFrames = current === previous ? stableFrames + 1 : 0;
+        previous = current;
+        return stableFrames;
+      },
+      { timeout: 15_000, intervals: [50] },
+    )
+    .toBeGreaterThanOrEqual(20);
 }
 
 async function beginResizeMeasurement(page: Page): Promise<void> {
@@ -33,6 +62,7 @@ async function previewExplorerResize(page: Page, distance: number) {
   await page.mouse.move(x, y);
   await page.mouse.down();
   await waitForResizePaint(page);
+  await waitForSharedStylesheetToSettle(page);
   await beginResizeMeasurement(page);
   for (let move = 1; move <= 20; move++) {
     await page.mouse.move(x + (distance * move) / 20, y);

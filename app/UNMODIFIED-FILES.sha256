@@ -86,7 +86,6 @@ c6a3a4524f584380a75763ee721b4e077333ede08ea8e4bb899debfd7a6a374f  app/packages/a
 e53721355a71544c5857d1798e51cdd3a68a8de4e491b87b44eb186aaf52cdbd  app/packages/app/e2e/browser/directory-bootstrap.spec.ts
 af0fc6012bb58e0f76b744b09d5612f4c62099e1be6d810756dbfd9a225c6a66  app/packages/app/e2e/browser/empty-pane-keyboard.spec.ts
 01266de68afe2f8425c7be8b1c824de9b5eacc8a628ebc5f9f1c401b74550321  app/packages/app/e2e/browser/explorer-plugin-menu.spec.ts
-1993df64f91f1e2a69aca8888bdd2ea2d13ef58bc7f7880072d761b9fc776e47  app/packages/app/e2e/browser/explorer-resize-performance.spec.ts
 edb9037ff2bb3ce50a99f32b81cd341f54e3b0c093967410d785742ba3fd86ba  app/packages/app/e2e/browser/file-change-conflicts.spec.ts
 c3aca6f05ff4844e58ee3d5a95851507481f2a719ff03c6dd56cee5c56e45ba9  app/packages/app/e2e/browser/file-explorer-filter.spec.ts
 b64325ce704ae02cbe1b07712ceb14d1402184c65f93750a1ea1f5953373a912  app/packages/app/e2e/browser/file-transition.spec.ts
