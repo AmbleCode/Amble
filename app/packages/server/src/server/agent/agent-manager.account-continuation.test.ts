@@ -1239,3 +1239,31 @@ test("a connection the pool reports dead is skipped", async () => {
   await f.manager.runAgent(f.agent.id, "Finish");
   expect(f.starts.map((s) => s.provider)).toEqual(["p0", "p2"]);
 });
+
+test("a local owner turn ends its owner marking when anyone else steers it, and when it ends", async () => {
+  const f = await fixture(["hold", "success"]);
+  await f.manager.setAutoKeyFailover(f.agent.id, false);
+  expect(f.manager.getLocalOwnerTurn(f.agent.id)).toBeNull();
+  const run = f.manager.runAgent(f.agent.id, "Check my calendar", { localOwnerRequest: true });
+  const held = await failHeldTurn(f, run);
+  const turn = f.manager.getLocalOwnerTurn(f.agent.id);
+  expect(turn).not.toBeNull();
+  await f.manager.steerAgentRun(f.agent.id, "And tomorrow", {
+    clientMessageId: "own",
+    localOwnerRequest: true,
+  });
+  expect(f.manager.getLocalOwnerTurn(f.agent.id)).toBe(turn);
+  await f.manager.steerAgentRun(f.agent.id, "From a phone", {
+    clientMessageId: "other",
+    restartPrincipalId: "phone",
+  });
+  expect(f.manager.getLocalOwnerTurn(f.agent.id)).toBeNull();
+  await f.manager.steerAgentRun(f.agent.id, "Owner again", {
+    clientMessageId: "own-2",
+    localOwnerRequest: true,
+  });
+  expect(f.manager.getLocalOwnerTurn(f.agent.id)).toBeNull();
+  held.fail();
+  await expect(run).rejects.toThrow("usage_limit_reached");
+  expect(f.manager.getLocalOwnerTurn(f.agent.id)).toBeNull();
+});

@@ -314,6 +314,11 @@ export interface AgentRunOptions {
    * Absent for schedules, agents, notifications and every other automatic delivery.
    */
   personRequest?: boolean;
+  /**
+   * Host-owned: the owner of this computer sent this message from a local client. Lasts for one
+   * turn and is never saved, so automatic, agent-sent and remote turns never carry it.
+   */
+  localOwnerRequest?: true;
   /** Host-owned context successor activation; durable intent is paused until acceptance. */
   goalHandoffStart?: { goalId: string; revision: number };
   /** The existing handoff owner requests a summary, without goal execution guidance. */

@@ -42,6 +42,17 @@ describe("queued turn options", () => {
     expect(owner).toHaveBeenCalled();
   });
 
+  it.each([
+    ["only the local owner's messages", ["one", "owner-two"], true],
+    ["a paired device's message", ["one", "paired"], undefined],
+    ["a message with no known sender", ["one", "agent-message"], undefined],
+  ] as const)("marks a batch with %s", async (_name, ids, expected) => {
+    const { turns } = setup({ paired: { principalId: "phone" } });
+    for (const id of ["one", "owner-two"])
+      turns.remember("agent", id, () => ({ localOwnerRequest: true }));
+    expect((await turns.forBatch("agent", ids)).localOwnerRequest).toBe(expected);
+  });
+
   it("adds nothing for a message no person's session sent", async () => {
     const { turns } = setup();
     expect(await turns.forBatch("agent", ["agent-message"])).toEqual({});
