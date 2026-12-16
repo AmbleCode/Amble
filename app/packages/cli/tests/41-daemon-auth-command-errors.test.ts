@@ -30,9 +30,9 @@ try {
     const error = await lsError("", true);
     assert.strictEqual(error.code, "AUTH_REQUIRED");
     assert.match(error.message, /Password required/);
-    assert.match(error.details, /PASEO_PASSWORD/);
+    assert.match(error.details, /AMBLE_PASSWORD/);
     assert.doesNotMatch(error.details, /daemon start/);
-    console.log("✓ client without the local credential is asked for PASEO_PASSWORD\n");
+    console.log("✓ client without the local credential is asked for AMBLE_PASSWORD\n");
   }
 
   {
@@ -40,9 +40,9 @@ try {
     const error = await lsError("wrong-secret");
     assert.strictEqual(error.code, "AUTH_FAILED");
     assert.match(error.message, /Incorrect password/);
-    assert.match(error.details, /PASEO_PASSWORD/);
+    assert.match(error.details, /AMBLE_PASSWORD/);
     assert.doesNotMatch(error.details, /daemon start/);
-    console.log("✓ wrong password points at PASEO_PASSWORD\n");
+    console.log("✓ wrong password points at AMBLE_PASSWORD\n");
   }
 } finally {
   await daemon.stop();
