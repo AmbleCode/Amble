@@ -257,6 +257,9 @@ describe("useOverlayRegistration", () => {
   });
 
   it("takes initial focus without scrolling a sheet that is still sliding in", () => {
+    // jsdom has no layout, so the focusable-element scan sees nothing; mark the input as the
+    // first menu item the way the other focus cases here do.
+    input.setAttribute("data-menu-item", "true");
     const inputFocus = vi.spyOn(input, "focus");
     const { result, unmount } = renderHook(() =>
       useOverlayRegistration({ keys: [], active: true, layer: 20, onKeyDown: () => false }),
