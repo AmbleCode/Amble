@@ -206,7 +206,9 @@ extraResources:
 # electron-builder.updates.cjs, which names Amble's own feed.
 publish: null
 mac:
-  executableName: Lyre Foundation
+  # The bundle is Amble.app and its executable Amble. An install updated in place keeps the
+  # path it was installed at (Squirrel.Mac replaces the bundle there); identity is the appId.
+  executableName: Amble
   binaries:
     - Contents/Resources/native-screen-guard/amble-screen-guard
     - Contents/Resources/native-virtual-display/amble-virtual-display

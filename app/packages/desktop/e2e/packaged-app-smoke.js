@@ -11,8 +11,8 @@ const { WebSocket } = require("ws");
 const assert = require("node:assert/strict");
 
 // Per-platform install identity (electron-builder.yml): Windows Amble.exe, Linux lyre, and the macOS
-// bundle keeps the Lyre Foundation executable. The Linux desktop id stays the legacy package id.
-const EXECUTABLE_NAMES = { win32: "Amble", linux: "lyre", darwin: "Lyre Foundation" };
+// bundle is Amble.app with an Amble executable. The Linux desktop id stays the legacy package id.
+const EXECUTABLE_NAMES = { win32: "Amble", linux: "lyre", darwin: "Amble" };
 const EXECUTABLE_NAME = EXECUTABLE_NAMES[process.platform] ?? "Lyre Foundation";
 const MAC_EXECUTABLE_NAME = EXECUTABLE_NAMES.darwin;
 // electron-builder names the macOS helpers from productName, not from the executable.
