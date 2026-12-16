@@ -87,7 +87,7 @@ import { expectAppRoute } from "../support/helpers/route-assertions";
 import { clickNewChat, gotoWorkspace } from "../support/helpers/launcher";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { openAccountMenu } from "../support/helpers/quick-access";
-import { revealSidebarAction } from "../support/helpers/sidebar";
+import { expectMobileAgentSidebarHidden, revealSidebarAction } from "../support/helpers/sidebar";
 
 async function openWorkspace(
   page: import("@playwright/test").Page,
@@ -718,7 +718,7 @@ test.describe("Settings — compact master-detail", () => {
     await goBackInSettings(page);
     await expectCompactSettingsList(page);
     await closeCompactSettings(page);
-    await expect(page.getByRole("button", { name: "Close sidebar", exact: true })).toBeHidden();
+    await expectMobileAgentSidebarHidden(page);
     await expect(
       page.getByRole("button", { name: "Open menu", exact: true }).first(),
     ).toBeInViewport();

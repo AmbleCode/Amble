@@ -3,6 +3,7 @@
 import { expect, type Page } from "@playwright/test";
 import { buildCreateAgentPreferences, buildSeededHost, TEST_HOST_LABEL } from "./daemon-registry";
 import { getServerId } from "./server-id";
+import { closeMobileAgentSidebar, expectMobileAgentSidebarVisible } from "./sidebar";
 import { expectAppRoute } from "./route-assertions";
 import {
   buildClientHostSettingsRoute,
@@ -1016,7 +1017,8 @@ export async function captureCompactSidebarReturn(page: Page, returnAction: () =
     const start = performance.now();
     function sample() {
       if (capture.stopped) return;
-      const close = document.querySelector('[data-testid="sidebar-close"]');
+      // The phone sidebar has no close button; its Home row marks the open panel.
+      const close = document.querySelector('[data-testid="sidebar-home"]');
       capture.frames.push({
         time: performance.now() - start,
         pathname: location.pathname,
@@ -1096,11 +1098,11 @@ export async function captureCompactSidebarContext(page: Page) {
 }
 
 export async function expectCompactSidebarOpen(page: Page) {
-  await expect(page.getByRole("button", { name: "Close sidebar", exact: true })).toBeInViewport();
+  await expectMobileAgentSidebarVisible(page);
 }
 
 export async function closeCompactSidebar(page: Page) {
-  await page.getByRole("button", { name: "Close sidebar", exact: true }).click();
+  await closeMobileAgentSidebar(page);
   await expect(
     page.getByRole("button", { name: "Open menu", exact: true }).first(),
   ).toBeInViewport();
