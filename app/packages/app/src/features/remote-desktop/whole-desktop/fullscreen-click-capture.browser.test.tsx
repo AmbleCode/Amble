@@ -44,6 +44,7 @@ vi.mock("@/hooks/use-keyboard-shortcut-overrides", () => ({
 }));
 vi.mock("@/components/retained-panel", () => ({
   useRetainedPanelActive: () => true,
+  RetainedPanelActivity: ({ children }: { children?: ReactNode }) => children ?? null,
 }));
 vi.mock("@/mobile-panels", () => ({
   ViewSwitchGesture: ({ children }: { children?: ReactNode }) => children ?? null,
@@ -135,6 +136,7 @@ vi.mock("@/components/ui/dropdown-menu", () => ({
   DropdownMenuContent: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   DropdownMenuLabel: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   DropdownMenuSeparator: () => <hr />,
+  useDropdownMenuClose: () => () => undefined,
   DropdownMenuSubTrigger: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   DropdownMenuItem: ({
     children,

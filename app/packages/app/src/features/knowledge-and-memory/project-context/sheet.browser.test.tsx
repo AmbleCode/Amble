@@ -52,6 +52,8 @@ vi.mock("@/stores/session-store", () => {
     },
   });
   return {
+    selectAgentTimelineState: () => undefined,
+    getSessionAgentBase: () => null,
     useSessionStore: Object.assign((select: (state: unknown) => unknown) => select(snapshot()), {
       getState: snapshot,
     }),
@@ -61,6 +63,8 @@ vi.mock("@/stores/session-store", () => {
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => false,
+  useHostRuntimeConnectionStatus: () => "offline",
+  useHosts: () => [],
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
 }));
 vi.mock("@/features/mcp/mcp-servers", () => ({
@@ -78,6 +82,7 @@ vi.mock("@/features/knowledge-and-memory/design-context", async (importOriginal)
 }));
 vi.mock("expo-router", () => ({
   usePathname: () => "/",
+  useLocalSearchParams: () => ({}),
   router: { push: vi.fn() },
   useRouter: () => ({ push: vi.fn() }),
 }));

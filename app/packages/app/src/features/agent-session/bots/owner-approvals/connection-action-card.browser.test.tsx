@@ -325,7 +325,14 @@ test("long names and arguments stay inside the card at a narrow width", async ()
   try {
     await vi.waitFor(() => expect(answerButtons().length).toBeGreaterThan(0));
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
-    expect(view.container.textContent).not.toContain(long);
+    // The whole request is there to read, in a box that scrolls instead of growing the card.
+    expect(view.container.textContent).toContain(long);
+    const box = [...view.container.querySelectorAll<HTMLElement>("div")].find(
+      (element) =>
+        element.textContent?.includes(long) &&
+        ["auto", "scroll"].includes(getComputedStyle(element).overflowY),
+    );
+    expect(box?.clientHeight).toBeLessThanOrEqual(180);
   } finally {
     await view.unmount();
   }
