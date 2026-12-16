@@ -149,7 +149,7 @@ interface ColumnProps {
   /** Opens the Chats list beside the selector; on a phone Chats is a tab. */
   openChats?: () => void;
   /** What Amble's tools need; absent where Bots settings cannot open. */
-  tools?: Omit<ComponentProps<typeof AmbleTools>, "trigger">;
+  tools?: Omit<ComponentProps<typeof AmbleTools>, "trigger"> & { showBotsSettings(): void };
 }
 
 /** The Bot selector, its foot opening Amble's own tools one by one. */
@@ -163,11 +163,15 @@ function BotsColumn({ openHome, openChats, tools, ...rest }: ColumnProps) {
         schedules: open?.activity,
         knowledge: open?.memories,
         spaces: open?.spaces,
-        backups: open?.backups,
+        settings: open ? tools?.showBotsSettings : undefined,
       }}
     />
   );
   return tools ? <AmbleTools {...tools} trigger={selector} /> : selector();
+}
+
+function openChatsTab() {
+  sharedNavigation.reset({ view: "conversations", params: NO_PARAMS });
 }
 
 /** A phone's Bots tab: the Home page, its foot opening Amble's own tools. */
@@ -182,10 +186,10 @@ function PhoneHome({
       tools={
         open
           ? {
+              chats: openChatsTab,
               schedules: open.activity,
               knowledge: open.memories,
               spaces: open.spaces,
-              backups: open.backups,
               settings: tools?.showBotsSettings,
             }
           : undefined

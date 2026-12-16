@@ -1,5 +1,5 @@
 // The parts of Bots settings that Backups and Advanced are made of, drawn the same way wherever they
-// are mounted: Bots settings and the Backups and advanced place.
+// are mounted: Settings > Bots and the older Bots settings content.
 // They hold no state about the Bots of their own and grant nothing; each button hands its press to
 // the owner the caller names (the computer's Connections page, the guarded restore, the clearing of
 // saved chat links, the import of computer Spaces).

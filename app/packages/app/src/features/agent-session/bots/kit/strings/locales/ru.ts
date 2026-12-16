@@ -407,6 +407,7 @@ export const ru: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "Просмотреть, чему научился этот бот",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Бот осваивает навык, предлагая его, а вы решаете, принять или отклонить. Предложения рассматриваются вместе с тем, чему научился бот.",
+  More: "Ещё",
   Spaces: "Пространства",
   "Close Spaces": "Закрыть Пространства",
   Space: "Пространство",
@@ -420,7 +421,6 @@ export const ru: Readonly<Record<Source, string>> = {
   "Start puts this in your message. It is not sent until you send it.":
     "«Начать» добавляет это в ваше сообщение. Оно не отправляется, пока вы сами его не отправите.",
   "More choices": "Другие варианты",
-  "Backups, connections and advanced": "Резервные копии, подключения и дополнительно",
   "Clear Bots chat links?": "Очистить ссылки на чаты Bots?",
   "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.":
     "Будут удалены все сохранённые ссылки на беседы в Bots. Беседы Amble и неотправленные черновики останутся в истории и в своих рабочих пространствах.",

@@ -1,5 +1,5 @@
-// Amble's own tools in Bots: Scheduled & activity, Memories & research, Spaces and
-// Backups, each with its own opener. Each page is the existing one, so only what opens them, what
+// Amble's own tools in Bots: Scheduled & activity, Memories & research and Spaces,
+// each with its own opener (the foot draws Spaces under More). Each page is the existing one, so only what opens them, what
 // they are given and that nothing else is sent is proved here.
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -34,9 +34,6 @@ vi.mock("react-i18next", () => {
 });
 vi.mock("./spaces-place", () => ({
   SpacesPlace: () => React.createElement("div", { "data-testid": "fake-spaces-place" }),
-}));
-vi.mock("./backups-place", () => ({
-  BackupsPlace: () => React.createElement("div", { "data-testid": "fake-backups-place" }),
 }));
 vi.mock("./projects-place", () => ({
   ProjectsPlace: () => React.createElement("div", { "data-testid": "fake-projects-place" }),
@@ -127,7 +124,6 @@ async function mount(request?: AmbleToolRequest) {
   const calls = {
     showBot: vi.fn(),
     showMemory: vi.fn(),
-    showBotsSettings: vi.fn(),
     openRoom: vi.fn(),
     hosts: [],
     openChat: vi.fn(),
@@ -168,7 +164,6 @@ describe("Amble's tools in the new layout", () => {
     expect(seen.utility?.personFacts).toBeTruthy();
     await act(async () => seen.utility?.openMemories("writer"));
     expect(calls.showMemory).toHaveBeenCalledWith("writer");
-    expect(calls.showBotsSettings).not.toHaveBeenCalled();
   });
 
   it("offers no call here: a call starts from one Bot's chat", async () => {
@@ -198,11 +193,5 @@ describe("Amble's tools in the new layout", () => {
   it("opens the project a heading names in the Projects place", async () => {
     await mount({ tool: "projects", projectId: "launch", key: 1 });
     await expect.element(page.getByTestId("fake-projects-place")).toBeInTheDocument();
-  });
-
-  it("opens Backups, connections and advanced in place", async () => {
-    await mount();
-    await page.getByTestId("open-backups").click();
-    await expect.element(page.getByTestId("fake-backups-place")).toBeInTheDocument();
   });
 });
