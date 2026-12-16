@@ -95,12 +95,19 @@ export function createOAuthFlow(options: {
           code: "oauth_not_configured",
           message: "OAuth is not configured on this computer.",
         };
-      if (
-        attempts.size >= 32 ||
-        [...attempts.values()].some(
-          (attempt) => attempt.providerId === service.providerId && attempt.status === "pending",
-        )
-      )
+      const pending = [...attempts.values()].filter(
+        (attempt) => attempt.providerId === service.providerId && attempt.status === "pending",
+      );
+      // A code already being exchanged may still store a credential, and a listener that is
+      // still binding belongs to a start that has not answered yet. Anything else is a sign-in
+      // page nobody came back from, so the new start replaces it.
+      const busy = pending.some((attempt) => attempt.consumed || attempt.binding);
+      if (!busy)
+        for (const abandoned of pending) {
+          finish(abandoned, "expired");
+          attempts.delete(abandoned.id);
+        }
+      if (busy || attempts.size >= 32)
         return {
           status: "error",
           code: "already_pending",
