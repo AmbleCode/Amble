@@ -700,7 +700,7 @@ describe("loadSettingsFromStorage", () => {
         notifications: { playSound: true },
         daemon: { manageBuiltInDaemon: false, keepRunningAfterQuit: true },
         browser: { useRealProfile: false },
-        background: { keepRunningWhenClosed: true, quickAskShortcut: null },
+        background: { keepRunningWhenClosed: true, quickAskShortcut: null, keepAwakeWhileAgents: false },
         screenAsk: {
           enabled: false,
           shortcut: "CommandOrControl+Shift+Space",
