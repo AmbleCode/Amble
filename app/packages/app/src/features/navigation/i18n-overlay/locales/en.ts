@@ -131,6 +131,7 @@ export const enDelta = {
   composer: {
     clientCommands: {
       togglePet: "Show or hide the floating pet",
+      skillLibrary: "Browse ready-made skills and add them to your agents",
       hatchPet: "Hatch a new pet from a description",
     },
     recentPrompts: {
@@ -842,6 +843,26 @@ export const enDelta = {
       skills: {
         uninstallMessage:
           "Removes all Amble orchestration skills from ~/.agents, ~/.claude, ~/.codex on this host.",
+        library: {
+          title: "Skill library",
+          intro: "Ready-made skills for your agents. None is on until you add it.",
+          builtIn: "Built-in",
+          optional: "Optional",
+          add: "Add",
+          view: "View",
+          hide: "Hide",
+          needsHermes: "Needs Hermes Agent installed.",
+          confirmTitle: "Add {{name}}?",
+          confirmMessage:
+            "Your agents on {{computer}} will be able to use this skill. Only its name and description are loaded until it is used.",
+          confirmScripts: "It includes scripts your agents can run.",
+          conflict: "You already have a skill called {{name}}. Nothing was changed.",
+          addedToast: "{{name}} added. Start a new chat and type /{{name}}.",
+          addFailed: "Could not add {{name}}.",
+          removeMessage: "Your agents will stop seeing this skill. Files you edited are kept.",
+          removeFailed: "Could not remove {{name}}.",
+          loadFailed: "Could not load the skill library.",
+        },
         catalog: {
           title: "Skills",
           scope:

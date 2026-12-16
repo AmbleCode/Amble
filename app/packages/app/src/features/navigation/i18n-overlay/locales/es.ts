@@ -95,6 +95,7 @@ export const esDelta = {
     },
     clientCommands: {
       togglePet: "Mostrar u ocultar la mascota flotante",
+      skillLibrary: "Explora habilidades listas y añádelas a tus agentes",
       hatchPet: "Crear una mascota nueva a partir de una descripción",
     },
     github: {
@@ -557,6 +558,27 @@ export const esDelta = {
         uninstallTitle: "¿Desinstalar las habilidades de Amble?",
         uninstallMessage:
           "Elimina todas las habilidades de orquestación de Amble de ~/.agents, ~/.claude, ~/.codex.",
+        library: {
+          title: "Biblioteca de habilidades",
+          intro: "Habilidades listas para tus agentes. Ninguna está activa hasta que la añadas.",
+          builtIn: "Integradas",
+          optional: "Opcionales",
+          add: "Añadir",
+          view: "Ver",
+          hide: "Ocultar",
+          needsHermes: "Requiere tener Hermes Agent instalado.",
+          confirmTitle: "¿Añadir {{name}}?",
+          confirmMessage:
+            "Tus agentes en {{computer}} podrán usar esta habilidad. Hasta que se use, solo se cargan su nombre y su descripción.",
+          confirmScripts: "Incluye scripts que tus agentes pueden ejecutar.",
+          conflict: "Ya tienes una habilidad llamada {{name}}. No se cambió nada.",
+          addedToast: "{{name}} añadida. Inicia un chat nuevo y escribe /{{name}}.",
+          addFailed: "No se pudo añadir {{name}}.",
+          removeMessage:
+            "Tus agentes dejarán de ver esta habilidad. Se conservan los archivos que editaste.",
+          removeFailed: "No se pudo quitar {{name}}.",
+          loadFailed: "No se pudo cargar la biblioteca de habilidades.",
+        },
         catalog: {
           title: "Skills",
           scope:
