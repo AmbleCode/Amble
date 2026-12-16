@@ -34,10 +34,8 @@ vi.mock("@/components/sidebar/use-sidebar-nav-actions", () => ({
   useSidebarNavActions: () => ({
     "new-workspace": { id: "new-workspace", testID: "sidebar-global-new-workspace" },
     library: { id: "library", testID: "sidebar-library" },
+    "shared-apps": { id: "shared-apps", testID: "sidebar-shared-apps" },
   }),
-}));
-vi.mock("@/components/sidebar/use-shared-apps-nav", () => ({
-  useSharedAppsNavState: () => ({ available: false, count: 0 }),
 }));
 vi.mock("@/sidebar-nav/use-sidebar-nav-items", () => ({
   useVisibleSidebarNavItems: () => state.items,
@@ -119,4 +117,12 @@ test("Home is the rail's only way to New Chat", () => {
   expect(screen.getByTestId("quick-access-library")).toBeTruthy();
   expect(screen.queryByTestId("quick-access-new-workspace")).toBeNull();
   expect(screen.queryByTestId("sidebar-global-new-workspace")).toBeNull();
+});
+
+test("Shared Content has its icon while switched on, before anything is shared", () => {
+  state.items = [
+    { kind: "builtin", key: "shared-apps", id: "shared-apps", visible: true },
+  ] satisfies unknown[] as SidebarNavItem<"header">[];
+  render(<QuickAccessBar sidebarDocked />);
+  expect(screen.getByTestId("sidebar-shared-apps")).toBeTruthy();
 });
