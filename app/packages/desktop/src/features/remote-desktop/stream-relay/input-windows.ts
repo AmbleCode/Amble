@@ -319,6 +319,7 @@ public static class AmbleInput {
   [StructLayout(LayoutKind.Sequential)] public struct INPUT { public int type; public INPUTUNION u; }
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
   [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
+  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
   [DllImport("user32.dll", SetLastError = true)] public static extern uint SendInput(uint n, INPUT[] inputs, int size);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hWnd);
@@ -490,6 +491,7 @@ public static class AmbleInput {
 }
 "@
 $script:targets = @{}
+try { [AmbleInput]::SetThreadDpiAwarenessContext([IntPtr]::new(-4)) | Out-Null } catch { }
 # Held keys and buttons per session, so an unbind or EOF releases only what that
 # OS key state is global, so ownership is tracked per native key and every
 # release is a refcount decision: a key goes up only when its last owner lets
