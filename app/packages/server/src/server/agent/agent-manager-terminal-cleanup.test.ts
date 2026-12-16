@@ -51,9 +51,17 @@ describe("AgentManager terminal lifecycle cleanup", () => {
       clients,
       registry: storage,
       idleRuntimeClock: () => nowMs,
+      idleRuntimeHasExternalWork: () => false,
+      idleRuntimeScheduleGuard: async () => () => true,
       onAgentClosedOrArchived: (agentId) => tracker.disposeForAgent(agentId, terminalManager),
       logger,
     });
+
+    // Unload releases a runtime only when its session reports that doing so is safe.
+    const allowUnload = (id: string) =>
+      Object.assign(manager.getAgent(id)!.session!, {
+        getIdleRuntimeReleaseSafety: async () => "safe" as const,
+      });
 
     const closeTargetId = "00000000-0000-4000-8000-000000000701";
     const archiveTargetId = "00000000-0000-4000-8000-000000000702";
@@ -77,6 +85,7 @@ describe("AgentManager terminal lifecycle cleanup", () => {
       expect(tracker.listForAgent(closeTargetId)).toEqual(["term-survive"]);
 
       // 3. Explicit / idle unload must NOT kill agent terminals.
+      allowUnload(closeTargetId);
       nowMs += 60 * 60 * 1000;
       const unloaded = await manager.unloadAgent(closeTargetId, () => {}, "user");
       expect(unloaded).toBe(true);
@@ -92,6 +101,7 @@ describe("AgentManager terminal lifecycle cleanup", () => {
       // 5. Archiving (live or after unload) MUST dispose tracked agent terminals.
       await manager.createAgent({ provider: "claude", cwd: root }, archiveTargetId, {});
       tracker.track(archiveTargetId, termAfterArchive);
+      allowUnload(archiveTargetId);
       nowMs += 60 * 60 * 1000;
       expect(await manager.unloadAgent(archiveTargetId, () => {}, "user")).toBe(true);
       expect(killTerminalAndWait).toHaveBeenCalledTimes(1);
