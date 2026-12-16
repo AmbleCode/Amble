@@ -2745,6 +2745,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         (row.requiresApproval === requiresApproval ||
           ["running", "unknown"].includes(row.status)) &&
         ["pending", "ready", "running", "unknown"].includes(row.status) &&
+        // A read whose outcome is unknown changed nothing, so it can be tried again.
+        !(row.status === "unknown" && (resourceUri || isBotsReadActionName(toolName))) &&
         botsJson(row.arguments) === botsJson(args),
     );
     if (previous) return { type: "action", action: previous };
@@ -2760,6 +2762,18 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         .slice(0, Math.max(0, state.actions.length - 160));
       this.compactActions(state, compact);
     }
+    // The cap is shared by every Bot of this owner. Pending decisions and unknown effects survive.
+    if (state.actions.length >= 256)
+      this.compactActions(
+        state,
+        state.actions
+          .filter(
+            (row) =>
+              ["result", "declined", "expired"].includes(row.status) &&
+              !ruleActionPinned(state.ruleChecks, row.id),
+          )
+          .slice(0, state.actions.length - 224),
+      );
     if (state.actions.length >= 256 || state.nextSequence >= Number.MAX_SAFE_INTEGER)
       fail("BOT_CONNECTIONS_LIMIT");
     const sequence = state.nextSequence++;

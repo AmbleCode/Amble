@@ -1349,6 +1349,50 @@ describe("Bot connection authority and immutable actions", () => {
     expect(JSON.stringify(result)).not.toContain("SECRET_TRANSPORT_EXCEPTION");
     expect(f.call).toHaveBeenCalledTimes(1);
   });
+  it("lets a read be tried again after a failed call, while a failed send stays held", async () => {
+    const f = fixture();
+    await f.ready();
+    const lookup = await f.prepare("lookup");
+    f.call.mockRejectedValueOnce(new Error("fetch failed"));
+    expect(await f.approve(lookup)).toMatchObject({ action: { status: "unknown" } });
+    const again = await f.prepare("lookup");
+    expect(again.id).not.toBe(lookup.id);
+    expect(await f.approve(again)).toMatchObject({ action: { status: "result" } });
+    expect(f.call).toHaveBeenCalledTimes(2);
+
+    const send = await f.prepare("send");
+    f.call.mockRejectedValueOnce(new Error("fetch failed"));
+    expect(await f.approve(send)).toMatchObject({ action: { status: "unknown" } });
+    expect(await f.prepare("send")).toMatchObject({ id: send.id, status: "unknown" });
+    expect(f.call).toHaveBeenCalledTimes(3);
+  });
+  it("makes room by retiring the oldest settled records when all 256 are used", async () => {
+    const f = fixture();
+    await f.ready();
+    const uncertain = await f.prepare("send", "uncertain@example.test");
+    f.call.mockRejectedValueOnce(new Error("fetch failed"));
+    await f.approve(uncertain);
+    const waiting = await f.prepare("send", "waiting@example.test");
+    let oldest: BotConnectionAction | undefined;
+    for (let index = 2; index < 256; index++) {
+      const action = await f.prepare();
+      oldest ??= action;
+      await f.run({
+        action: "decide_action",
+        actionId: action.id,
+        expectedDigest: action.digest,
+        decision: "decline",
+      });
+    }
+    expect(f.getState().actions).toHaveLength(256);
+    const next = await f.prepare();
+    expect(next).toMatchObject({ sequence: 257, status: "pending" });
+    const ids = f.getState().actions.map((row) => row.id);
+    expect(ids).toEqual(expect.arrayContaining([uncertain.id, waiting.id, next.id]));
+    expect(ids).not.toContain(oldest!.id);
+    await expect(runAction(f, oldest!)).rejects.toThrow("BOT_CONNECTIONS_RETIRED");
+    expect(f.call).toHaveBeenCalledTimes(1);
+  }, 120_000);
   it("filters registry credentials reflected in a successful tool response", async () => {
     const f = fixture();
     await f.ready();
