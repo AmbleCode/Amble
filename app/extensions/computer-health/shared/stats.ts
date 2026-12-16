@@ -1,0 +1,43 @@
+/*
+ * Adapted from plugins/host-monitor in a31521424/paseo-kit (Apache-2.0), Copyright (c) 2026-present
+ * banbxio. Modified by Amble Contributors; see THIRD_PARTY_NOTICES.md.
+ */
+import { defineRpc } from "@getpaseo/plugin";
+import { z } from "zod";
+
+const sampleSchema = z.object({
+  at: z.number(),
+  cpuPercent: z.number(),
+  memoryPercent: z.number(),
+});
+
+const diskSchema = z.object({
+  mount: z.string(),
+  device: z.string(),
+  fsType: z.string(),
+  totalBytes: z.number(),
+  usedBytes: z.number(),
+  /** Free space an unprivileged user can still write; excludes blocks reserved for root. */
+  availableBytes: z.number(),
+});
+
+export const hostStatsRpc = defineRpc({
+  name: "host.stats",
+  input: z.object({}),
+  output: z.object({
+    hostname: z.string(),
+    platform: z.string(),
+    uptimeSeconds: z.number(),
+    cpuCount: z.number(),
+    cpuModel: z.string(),
+    loadAverage: z.tuple([z.number(), z.number(), z.number()]),
+    memory: z.object({ totalBytes: z.number(), usedBytes: z.number() }),
+    disks: z.array(diskSchema),
+    sampleIntervalMs: z.number(),
+    current: sampleSchema,
+    history: z.array(sampleSchema),
+  }),
+});
+
+export type HostSample = z.infer<typeof sampleSchema>;
+export type DiskUsage = z.infer<typeof diskSchema>;
