@@ -1,8 +1,13 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { type ChildProcess, type ChildProcessWithoutNullStreams } from "node:child_process";
 import type { Logger } from "pino";
 
 import { spawnProcess } from "../../../utils/spawn.js";
 import { terminateWithTreeKill } from "../../../utils/tree-kill.js";
+import {
+  recordChildExitTimestamp,
+  recordChildSpawnTimestamp,
+} from "../../../utils/windows-tree-kill.js";
 import { JsonlFrameDecoder, ProviderStreamLimitError } from "./jsonl-frame-decoder.js";
 export { supportsJsonlRpcProtocolV2 } from "./jsonl-frame-decoder.js";
 
@@ -79,6 +84,9 @@ function spawnJsonlRpcProcess(launch: JsonlRpcLaunch): ChildProcessWithoutNullSt
     stdio: ["pipe", "pipe", "pipe"],
   });
   assertChildWithPipes(child);
+  // Amble: track child lifespan for Windows orphan-descendant cleanup.
+  recordChildSpawnTimestamp(child);
+  child.once("exit", () => recordChildExitTimestamp(child));
   return child;
 }
 

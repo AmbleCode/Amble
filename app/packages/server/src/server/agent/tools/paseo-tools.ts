@@ -5,6 +5,7 @@ import {
   registerSessionSearchTool,
   type HostMemory,
 } from "../../../features/agent-tools/host-memory/index.js";
+import type { AgentTerminalTracker } from "../../../features/agent-tools/agent-terminal-cleanup.js";
 import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { reportFailedAgentMessage } from "../../../features/agent-session/agent-message-failure/index.js";
@@ -462,6 +463,7 @@ export interface PaseoToolHostDependencies {
   agentManager: AgentManager;
   agentStorage: AgentStorage;
   terminalManager?: TerminalManager | null;
+  agentTerminals?: AgentTerminalTracker;
   getDaemonTcpPort?: () => number | null;
   scheduleService?: ScheduleService | null;
   /**
@@ -1095,6 +1097,7 @@ function createToolCatalog(
     agentManager,
     agentStorage,
     terminalManager,
+    agentTerminals,
     workspaceScripts,
     scheduleService,
     providerSnapshotManager,
@@ -4205,6 +4208,9 @@ function createToolCatalog(
         workspaceId,
         ...(name?.trim() ? { name: name.trim() } : {}),
       });
+      if (callerAgentId) {
+        agentTerminals?.track(callerAgentId, terminal);
+      }
 
       return {
         content: [],
@@ -4239,7 +4245,12 @@ function createToolCatalog(
         throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
       }
 
-      terminal.kill();
+      agentTerminals?.untrack(terminalId);
+      if (typeof terminalManager.killTerminalAndWait === "function") {
+        await terminalManager.killTerminalAndWait(terminalId);
+      } else {
+        terminal.kill();
+      }
 
       return {
         content: [],

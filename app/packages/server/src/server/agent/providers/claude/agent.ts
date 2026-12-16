@@ -225,6 +225,12 @@ import {
 } from "../../provider-launch-config.js";
 import { withTimeout } from "../../../../utils/promise-timeout.js";
 import { terminateWithTreeKill } from "../../../../utils/tree-kill.js";
+import {
+  readChildLifespan,
+  reapWindowsOrphanedDescendants,
+  recordChildExitTimestamp,
+  recordChildSpawnTimestamp,
+} from "../../../../utils/windows-tree-kill.js";
 import { execCommand } from "../../../../utils/spawn.js";
 import { composeSystemPromptParts } from "../../system-prompt.js";
 
@@ -4033,28 +4039,25 @@ class ClaudeAgentSession implements AgentSession {
     this.sidechainTracker.clear();
     this.settledSubagentToolCalls.clear();
     this.taskProtocolSource.reset();
+    const childToTerminate = this.childProcess;
+    this.childProcess = null;
     this.input?.end();
-    this.query?.close?.();
-    // close() already terminates the SDK query. Its control plane is no longer
-    // available; waiting for interrupt/return here delays our process-tree cleanup
-    // beyond the daemon's close deadline when the provider stops answering.
-    this.detachQuery();
-    // Terminate the entire process tree (claude + MCP children) to prevent
-    // orphan accumulation. The SDK's internal cleanup may only kill the
-    // direct child process.
-    if (this.childProcess) {
-      const result = await terminateWithTreeKill(this.childProcess, {
+    // Amble: terminate the entire process tree before query.close() aborts the direct
+    // Claude process, so Windows taskkill /T can still walk live bash/cmd/python/git children.
+    if (childToTerminate) {
+      const result = await terminateWithTreeKill(childToTerminate, {
         gracefulTimeoutMs: 2_000,
         forceTimeoutMs: 2_000,
       });
       if (result === "kill-timeout") {
         this.logger.warn(
-          { pid: this.childProcess.pid, agentId: this.agentId },
+          { pid: childToTerminate.pid, agentId: this.agentId },
           "Claude process tree did not report exit after SIGKILL",
         );
       }
-      this.childProcess = null;
     }
+    this.query?.close?.();
+    this.detachQuery();
     if (this.persistSession === false && this.claudeSessionId) {
       // Claude Code currently ignores --no-session-persistence outside --print mode
       // (see `claude --help`), so the SDK's persistSession=false is silently dropped
@@ -4702,7 +4705,11 @@ class ClaudeAgentSession implements AgentSession {
             queryFactory: this.queryFactory,
             onChildProcess: (child) => {
               this.childProcess = child;
-              child.once("exit", (code, signal) => this.handleRuntimeExit(child, code, signal));
+              recordChildSpawnTimestamp(child);
+              child.once("exit", (code, signal) => {
+                recordChildExitTimestamp(child);
+                this.handleRuntimeExit(child, code, signal);
+              });
             },
           },
         ),
@@ -5441,6 +5448,13 @@ class ClaudeAgentSession implements AgentSession {
     code: number | null,
     signal: NodeJS.Signals | null,
   ): void {
+    // Amble: if claude.exe exits or crashes with Windows children still alive, reap them.
+    if (process.platform === "win32" && child.pid !== undefined && child.pid > 4) {
+      const lifespan = readChildLifespan(child);
+      if (lifespan) {
+        void reapWindowsOrphanedDescendants(child.pid, lifespan).catch(() => undefined);
+      }
+    }
     if (this.closed || this.childProcess !== child) {
       return;
     }
