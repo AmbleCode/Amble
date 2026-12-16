@@ -110,6 +110,7 @@ test("ending the voice waiting cue leaves a plugin's active audio playing", asyn
         voice: { dictation: { enabled: true, reason: "" }, voice: { enabled: true, reason: "" } },
       },
     }),
+    isThirdPartyAiAllowed: () => true,
     activateKeepAwake: async () => {},
     deactivateKeepAwake: async () => {},
     loadThinkingCue,
