@@ -6,6 +6,7 @@ export {
 } from "./service.js";
 export { McpOauthStore, McpOauthStoreError, type McpOauthRecord } from "./store.js";
 export { McpOauthError } from "./oauth.js";
+export type { DeviceClient, DevicePrompt } from "./device.js";
 export { openUrlOnHost } from "./open-url.js";
 export {
   McpOauthNetworkError,

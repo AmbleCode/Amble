@@ -1,5 +1,6 @@
 import { createServer, type Server } from "node:http";
 import { timingSafeEqual } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import { guardedFetch, McpOauthNetworkError, type GuardedFetch } from "./network.js";
 import {
   buildAuthorizationUrl,
@@ -10,6 +11,15 @@ import {
   registerClient,
   type OauthClient,
 } from "./oauth.js";
+import {
+  DeviceRefreshUnavailable,
+  pollDeviceToken,
+  refreshDeviceRecord,
+  requestDeviceAuthorization,
+  type DeviceAuthorization,
+  type DeviceClient,
+  type DevicePrompt,
+} from "./device.js";
 import { createPkce, randomState } from "./pkce.js";
 import { McpOauthStoreError, type McpOauthRecord, type McpOauthStore } from "./store.js";
 
@@ -33,6 +43,21 @@ export interface McpOauthServiceDeps {
   fetch?: GuardedFetch;
   now?: () => number;
   flowLifetimeMs?: number;
+  /** Injected in tests. Resolves early when the signal aborts. */
+  sleep?(ms: number, signal: AbortSignal): Promise<void>;
+}
+
+async function sleepFor(ms: number, signal: AbortSignal): Promise<void> {
+  // An abort ends the wait; the caller checks whether its flow is still current.
+  await delay(ms, undefined, { signal, ref: false }).catch(() => undefined);
+}
+
+interface DeviceFlow {
+  name: string;
+  serverUrl: string;
+  epoch: number;
+  controller: AbortController;
+  prompt: DevicePrompt;
 }
 
 export interface McpOauthStartInput {
@@ -86,6 +111,7 @@ const PAGE_HEADERS = {
  */
 export class McpOauthService {
   private readonly flows = new Map<string, Flow>();
+  private readonly deviceFlows = new Map<string, DeviceFlow>();
   private readonly outcome = new Map<string, McpOauthStatus>();
   private readonly refreshing = new Map<string, Promise<McpOauthRecord>>();
   private readonly refreshFailed = new Set<string>();
@@ -206,6 +232,103 @@ export class McpOauthService {
       const failed: McpOauthStatus = { state: "failed", code };
       this.outcome.set(input.name, failed);
       return failed;
+    }
+  }
+
+  /**
+   * Starts a device-flow sign-in and returns once there is a code to show. Nothing is opened on
+   * the host: the person may be holding a phone. Polling continues here until the code is used,
+   * refused or expires, or a newer start, disconnect or registry edit retires it.
+   */
+  async startDevice(input: {
+    name: string;
+    serverUrl: string;
+    client: DeviceClient;
+  }): Promise<McpOauthStatus> {
+    const epoch = this.bump(input.name);
+    this.cancel(input.name);
+    this.outcome.delete(input.name);
+    this.refreshFailed.delete(input.name);
+    let authorization: DeviceAuthorization;
+    try {
+      authorization = await requestDeviceAuthorization(input.client, this.fetch, this.now());
+    } catch {
+      if (!this.epochIs(input.name, epoch)) return this.status(input.name);
+      const failed: McpOauthStatus = { state: "failed", code: "MCP_OAUTH_DISCOVERY_FAILED" };
+      this.outcome.set(input.name, failed);
+      return failed;
+    }
+    if (!this.epochIs(input.name, epoch)) return this.status(input.name);
+    const flow: DeviceFlow = {
+      name: input.name,
+      serverUrl: input.serverUrl,
+      epoch,
+      controller: new AbortController(),
+      prompt: {
+        userCode: authorization.userCode,
+        verificationUri: authorization.verificationUri,
+        expiresAt: authorization.expiresAt,
+      },
+    };
+    this.deviceFlows.set(input.name, flow);
+    void this.pollDevice(flow, input.client, authorization);
+    return { state: "pending" };
+  }
+
+  /** The code to show while a device-flow sign-in is open for the name. */
+  devicePrompt(name: string): DevicePrompt | null {
+    return this.deviceFlows.get(name)?.prompt ?? null;
+  }
+
+  private async pollDevice(
+    flow: DeviceFlow,
+    client: DeviceClient,
+    authorization: DeviceAuthorization,
+  ): Promise<void> {
+    const sleep = this.deps.sleep ?? sleepFor;
+    const current = () =>
+      this.deviceFlows.get(flow.name) === flow && this.epochIs(flow.name, flow.epoch);
+    const finish = (status: McpOauthStatus) => {
+      if (!current()) return;
+      this.deviceFlows.delete(flow.name);
+      this.outcome.set(flow.name, status);
+      this.notify();
+    };
+    let intervalMs = authorization.intervalMs;
+    for (;;) {
+      await sleep(intervalMs, flow.controller.signal);
+      if (!current()) return;
+      if (this.now() >= authorization.expiresAt)
+        return finish({ state: "failed", code: "MCP_OAUTH_EXPIRED" });
+      const result = await pollDeviceToken(client, authorization.deviceCode, this.fetch, this.now);
+      // A disconnect or a newer start while the request was in flight owns the name now.
+      if (!current()) return;
+      switch (result.kind) {
+        case "wait":
+          continue;
+        case "slow-down":
+          intervalMs += 5000;
+          continue;
+        case "denied":
+          return finish({ state: "failed", code: "MCP_OAUTH_DENIED" });
+        case "expired":
+          return finish({ state: "failed", code: "MCP_OAUTH_EXPIRED" });
+        case "failed":
+          return finish({ state: "failed", code: "MCP_OAUTH_TOKEN_FAILED" });
+        case "tokens":
+          try {
+            await this.deps.store.set(flow.name, {
+              serverUrl: flow.serverUrl,
+              tokenEndpoint: client.tokenEndpoint,
+              clientId: client.clientId,
+              grant: "device",
+              ...result.tokens,
+            });
+          } catch {
+            return finish({ state: "failed", code: "MCP_OAUTH_STORE_UNAVAILABLE" });
+          }
+          return finish({ state: "connected" });
+      }
     }
   }
 
@@ -392,6 +515,8 @@ export class McpOauthService {
   private cancel(name: string) {
     const flow = this.flows.get(name);
     if (flow) this.cancelFlow(flow);
+    this.deviceFlows.get(name)?.controller.abort();
+    this.deviceFlows.delete(name);
   }
 
   private remoteUrl(server: { type: string; url?: string } | undefined): string | undefined {
@@ -429,11 +554,18 @@ export class McpOauthService {
       this.retained.delete(flow.name);
       changed = true;
     }
+    for (const flow of this.deviceFlows.values()) {
+      if (this.remoteUrl(servers[flow.name]) === flow.serverUrl) continue;
+      this.bump(flow.name);
+      this.cancel(flow.name);
+      this.outcome.delete(flow.name);
+      changed = true;
+    }
     return changed;
   }
 
   async status(name: string, serverUrl?: string): Promise<McpOauthStatus> {
-    if (this.flows.has(name)) return { state: "pending" };
+    if (this.flows.has(name) || this.deviceFlows.has(name)) return { state: "pending" };
     const record = await this.deps.store.get(name);
     if (record) {
       // A saved URL that no longer matches the token's server must not read as connected.
@@ -486,7 +618,8 @@ export class McpOauthService {
       if (!pending) {
         const current = record;
         const epoch = this.epoch(name);
-        pending = refreshRecord(current, this.fetch, this.now()).then(async (next) => {
+        const renew = current.grant === "device" ? refreshDeviceRecord : refreshRecord;
+        pending = renew(current, this.fetch, this.now()).then(async (next) => {
           // A disconnect or registry edit retired this record while the refresh was in flight.
           if (!this.epochIs(name, epoch)) throw new McpOauthError("MCP_OAUTH_TOKEN_FAILED");
           await this.deps.store.set(name, next);
@@ -500,7 +633,11 @@ export class McpOauthService {
       }
       try {
         record = await pending;
-      } catch {
+      } catch (error) {
+        // GitHub tokens last eight hours, so a blip at renewal time must not end the sign-in.
+        // Keep using the token while it lasts and try again on the next call.
+        if (error instanceof DeviceRefreshUnavailable)
+          return (record.expiresAt ?? 0) > this.now() ? `Bearer ${record.accessToken}` : null;
         this.refreshFailed.add(name);
         return null;
       }
@@ -525,6 +662,6 @@ export class McpOauthService {
   }
 
   dispose() {
-    for (const name of this.flows.keys()) this.cancel(name);
+    for (const name of [...this.flows.keys(), ...this.deviceFlows.keys()]) this.cancel(name);
   }
 }

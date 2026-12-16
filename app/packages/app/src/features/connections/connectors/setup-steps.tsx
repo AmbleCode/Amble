@@ -312,6 +312,8 @@ function StepContent({
       );
     case "sign-in":
       return <Text style={styles.body}>{tx(t, "oauthOn", { computer: computerName })}</Text>;
+    case "device":
+      return <Text style={styles.body}>{tx(t, "deviceStepBody", { name })}</Text>;
     case "key-create":
       return (
         <>
@@ -355,6 +357,7 @@ const STEP_TITLE_KEYS: Record<ConnectorStep["id"], string> = {
   client: "stepClientTitle",
   credentials: "stepCredentialsTitle",
   "sign-in": "stepSignInTitle",
+  device: "stepSignInTitle",
   "key-create": "stepKeyCreateTitle",
   "key-paste": "stepKeyPasteTitle",
 };
@@ -375,6 +378,7 @@ export function ConnectorSetup(props: ConnectorSetupProps) {
         label: tx(t, "modeOauth"),
         testID: "connector-mode-oauth",
       },
+      { value: "device", label: tx(t, "modeOauth"), testID: "connector-mode-device" },
       { value: "key", label: tx(t, "modeKey"), testID: "connector-mode-key" },
     ],
     [t],
