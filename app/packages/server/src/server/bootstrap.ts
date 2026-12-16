@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-<<<<<<< HEAD
+import { startScratchCleanup } from "../features/agent-session/scratch-cleanup/index.js";
 import { startReplyCosts } from "../features/work-tracking/reply-costs/index.js";
 import { startCodeSafetyWarnings } from "../features/safety/code-safety-warnings/index.js";
 import {
@@ -9,10 +9,6 @@ import {
 } from "../features/agent-tools/host-memory/index.js";
 import { AgentTerminalTracker } from "../features/agent-tools/agent-terminal-cleanup.js";
 import { startWindowsConsoleHostSweep } from "./managed-processes/windows-console-host-sweep.js";
-=======
-import { startScratchCleanup } from "../features/agent-session/scratch-cleanup/index.js";
-import { HostMemory, HostMemoryReview } from "../features/agent-tools/host-memory/index.js";
->>>>>>> 1bde33b48287b9a77cfb4d3e18aa6ec344224c8f
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
 import { FinishedSubagentCleanup } from "../features/agent-session/subagent-cleanup/index.js";
