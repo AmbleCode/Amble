@@ -19,8 +19,8 @@ Approval detail (owner decision 2026-11-25, ADR-0201 item 5): a request longer t
 as up to eight ordered plain-text parts of 1,500 characters (12,000 total), with mentions defused. The card follows, and
 Approve is offered only after every part was delivered. A failed part sets `denyOnly` and reports
 `CHANNEL_CODE_APPROVAL_DETAIL_FAILED`. A request over 12,000 characters still offers Approve, with an explicit warning in the
-last part and on the card that part is not shown and must be read in Amble. The execution adapters pass the full redacted
-description; they no longer cut it at 400 characters. The 600-character card text, the 200-character title and the
-provider adapters' redaction are the remaining presentation limits: the title cut shows less than the full title, and a
-description over 256,000 characters is truncated by the redactor before the broker can count it. Approval descriptions
-are normally far below that.
+last part and on the card that part is not shown and must be read in Amble.
+
+What a card says comes from `approval-card.ts`, shared by the Slack and channel execution adapters. It is an allowlist:
+the tool's name, plus a redacted shell command (cut at 1,500 characters) or a file path. The provider's title, description
+and tool input are never posted. Anything else reads "Open Amble to see the full request."

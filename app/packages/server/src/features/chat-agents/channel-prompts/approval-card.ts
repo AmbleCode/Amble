@@ -1,12 +1,12 @@
 import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
 
 /**
- * What an approval card may say. The card is an ordinary message in a Slack channel, readable by
- * everyone in it and kept after Deny, so it is built from an allowlist: the tool's name, a redacted
+ * What an approval card may say in Slack or any other chat app. The card is an ordinary message, readable by
+ * everyone in the conversation and kept after Deny, so it is built from an allowlist: the tool's name, a redacted
  * shell command, or a file path. The provider's title, description and input are never posted;
  * providers put commands, file contents and resource lists in all three.
  */
-export interface SlackApprovalCard {
+export interface ApprovalCard {
   title: string;
   detail: string;
 }
@@ -69,10 +69,10 @@ function toolName(name: string): string {
   return /^[\w.:-]{1,80}$/.test(name) ? name : "Tool request";
 }
 
-export function slackApprovalCard(
+export function approvalCard(
   request: Pick<AgentPermissionRequest, "name" | "detail">,
   cwd: string | undefined,
-): SlackApprovalCard {
+): ApprovalCard {
   const title = toolName(request.name);
   const detail = request.detail;
   if (detail?.type === "shell") return { title, detail: commandDetail(detail.command) };

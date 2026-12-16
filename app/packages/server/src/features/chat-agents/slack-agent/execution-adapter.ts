@@ -1,4 +1,5 @@
 import {
+  approvalCard,
   approvalScopesFor,
   isAnsweredApproval,
   permissionResponseFor,
@@ -6,7 +7,6 @@ import {
 import { createHash } from "node:crypto";
 import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
 import { safeSlackText } from "./service.js";
-import { slackApprovalCard } from "./approval-card.js";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../../server/workspace-registry.js";
 import type { WorkspaceProvisioningService } from "../../../server/session/workspace-provisioning/workspace-provisioning-service.js";
@@ -255,7 +255,7 @@ export function createSlackAgentExecutionAdapter(
         if (!interaction || job.mode !== "project") return "needs_input";
         if (request.name.startsWith("site_login")) return "needs_input";
         const requestId = request.id;
-        const card = slackApprovalCard(request, agent.config.cwd);
+        const card = approvalCard(request, agent.config.cwd);
         const status = await interaction.requestApproval({
           title: safeSlackText(card.title).slice(0, 150),
           detail: safeSlackText(card.detail),
