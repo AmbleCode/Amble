@@ -8,6 +8,22 @@ const REFRESH_SKEW_MS = 60_000;
 const MAX_RESPONSE_BYTES = 65536;
 const REQUEST_TIMEOUT_MS = 15000;
 
+/**
+ * Token endpoint errors that mean this grant will not work again without the person.
+ * Anything else (offline, timeout, 429, 5xx, a proxy's own page) may pass by itself.
+ */
+const REJECTED_GRANT_ERRORS: ReadonlySet<string> = new Set([
+  "invalid_grant",
+  "invalid_client",
+  "unauthorized_client",
+  "deleted_client",
+  "interaction_required",
+  "consent_required",
+  "login_required",
+]);
+
+const RefreshErrorSchema = z.object({ error: z.string() });
+
 const RefreshResponseSchema = z.object({
   access_token: z.string().min(1).max(16384),
   expires_in: z.number().finite().positive().max(86400),
@@ -17,10 +33,25 @@ const RefreshResponseSchema = z.object({
 
 export type AccessTokenResult =
   | { status: "ok"; accessToken: string }
-  | { status: "error"; code: "not_connected" | "needs_reauth" };
+  | { status: "error"; code: "not_connected" | "needs_reauth" | "rate_limited" | "failed" };
 
 export interface AccessTokenProvider {
   getAccessToken(providerId: string): Promise<AccessTokenResult>;
+}
+
+async function failureFor(response: Response): Promise<AccessTokenResult> {
+  if (response.status === 401) return { status: "error", code: "needs_reauth" };
+  if (response.status === 429) return { status: "error", code: "rate_limited" };
+  if (response.status >= 400 && response.status < 500) {
+    try {
+      const parsed = RefreshErrorSchema.safeParse(JSON.parse(await boundedText(response)));
+      if (parsed.success && REJECTED_GRANT_ERRORS.has(parsed.data.error))
+        return { status: "error", code: "needs_reauth" };
+    } catch {
+      // Not an OAuth error document, so not a verdict on the grant.
+    }
+  }
+  return { status: "error", code: "failed" };
 }
 
 async function boundedText(response: Response): Promise<string> {
@@ -77,11 +108,11 @@ async function refresh(
       body: body.toString(),
       signal: controller.signal,
     });
-    if (!response.ok) return { status: "error", code: "needs_reauth" };
+    if (!response.ok) return await failureFor(response);
     const parsed = RefreshResponseSchema.safeParse(
       JSON.parse(await boundedText(response)) as unknown,
     );
-    if (!parsed.success) return { status: "error", code: "needs_reauth" };
+    if (!parsed.success) return { status: "error", code: "failed" };
 
     const scopes = parsed.data.scope
       ? parsed.data.scope.split(/\s+/).filter((scope) => scope.length > 0)
@@ -95,7 +126,7 @@ async function refresh(
     });
     return { status: "ok", accessToken: parsed.data.access_token };
   } catch {
-    return { status: "error", code: "needs_reauth" };
+    return { status: "error", code: "failed" };
   } finally {
     clearTimeout(timer);
   }
