@@ -12,15 +12,27 @@ describe("Connections catalog and authority", () => {
   const fixture = connectionFixture();
   it("ships a registration only when the build or this computer supplies its client ID", () => {
     expect(shippedOAuthClients({}, {})).toEqual({});
-    expect(shippedOAuthClients({}, { googleClientId: "built" })).toEqual({
-      google: { clientId: "built" },
+    const built = { googleClientId: "built", googleClientSecret: "built-synthetic" };
+    expect(shippedOAuthClients({}, built)).toEqual({
+      google: { clientId: "built", clientSecret: "built-synthetic" },
     });
+    // Google cannot finish a sign-in without the secret, so an ID alone offers nothing.
+    expect(shippedOAuthClients({}, { googleClientId: "built" })).toEqual({});
+    // A local ID is never paired with the build's secret.
+    expect(shippedOAuthClients({ LYRE_GOOGLE_OAUTH_CLIENT_ID: "local" }, built)).toEqual({});
     expect(
       shippedOAuthClients(
-        { LYRE_GOOGLE_OAUTH_CLIENT_ID: "local", LYRE_MICROSOFT_OAUTH_CLIENT_ID: " ms " },
-        { googleClientId: "built" },
+        {
+          LYRE_GOOGLE_OAUTH_CLIENT_ID: "local",
+          LYRE_GOOGLE_OAUTH_CLIENT_SECRET: "local-synthetic",
+          LYRE_MICROSOFT_OAUTH_CLIENT_ID: " ms ",
+        },
+        built,
       ),
-    ).toEqual({ google: { clientId: "local" }, microsoft: { clientId: "ms" } });
+    ).toEqual({
+      google: { clientId: "local", clientSecret: "local-synthetic" },
+      microsoft: { clientId: "ms" },
+    });
   });
   it("lists configured and unavailable services, with existing token readers and no invented connection", async () => {
     const service = fixture.service({

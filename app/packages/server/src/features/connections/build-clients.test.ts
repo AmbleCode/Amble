@@ -40,6 +40,7 @@ const env = {
   AMBLE_GITHUB_APP_CLIENT_ID: "example-client",
   AMBLE_GITHUB_APP_SLUG: "example-slug",
   AMBLE_GOOGLE_OAUTH_CLIENT_ID: "example-google",
+  AMBLE_GOOGLE_OAUTH_CLIENT_SECRET: "example-google-secret",
   AMBLE_MICROSOFT_OAUTH_CLIENT_ID: "example-microsoft",
 };
 
@@ -59,6 +60,7 @@ describe("connection client IDs of a build", () => {
       githubAppClientId: "example-client",
       githubAppSlug: "example-slug",
       googleClientId: "example-google",
+      googleClientSecret: "example-google-secret",
       microsoftClientId: "example-microsoft",
     });
   });

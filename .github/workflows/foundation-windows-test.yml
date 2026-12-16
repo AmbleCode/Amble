@@ -318,6 +318,7 @@ jobs:
           AMBLE_GITHUB_APP_CLIENT_ID: ${{ secrets.AMBLE_GITHUB_APP_CLIENT_ID }}
           AMBLE_GITHUB_APP_SLUG: ${{ secrets.AMBLE_GITHUB_APP_SLUG }}
           AMBLE_GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_GOOGLE_OAUTH_CLIENT_ID }}
+          AMBLE_GOOGLE_OAUTH_CLIENT_SECRET: ${{ startsWith(github.ref, 'refs/tags/desktop-v') && secrets.AMBLE_GOOGLE_OAUTH_CLIENT_SECRET || '' }}
           AMBLE_MICROSOFT_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_MICROSOFT_OAUTH_CLIENT_ID }}
           AMBLE_WINDOWS_PUBLISHER: ${{ vars.AMBLE_WINDOWS_PUBLISHER }}
           AMBLE_WINDOWS_SIGNER_SUBJECT: ${{ vars.AMBLE_WINDOWS_SIGNER_SUBJECT }}
@@ -358,6 +359,7 @@ jobs:
           AMBLE_GITHUB_APP_CLIENT_ID: ${{ secrets.AMBLE_GITHUB_APP_CLIENT_ID }}
           AMBLE_GITHUB_APP_SLUG: ${{ secrets.AMBLE_GITHUB_APP_SLUG }}
           AMBLE_GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_GOOGLE_OAUTH_CLIENT_ID }}
+          AMBLE_GOOGLE_OAUTH_CLIENT_SECRET: ${{ startsWith(github.ref, 'refs/tags/desktop-v') && secrets.AMBLE_GOOGLE_OAUTH_CLIENT_SECRET || '' }}
           AMBLE_MICROSOFT_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_MICROSOFT_OAUTH_CLIENT_ID }}
         run: |
           node "$env:STAGE\app\packages\server\scripts\check-build-clients.mjs" "$env:STAGE\app\packages\desktop\release\win-unpacked\resources"
