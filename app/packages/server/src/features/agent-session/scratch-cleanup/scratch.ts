@@ -4,7 +4,9 @@
 // Copyright (c) 2025 Nous Research. Rewritten in TypeScript with narrower rules.
 // See legal/licenses/hermes-agent-ab7e19a-MIT.txt.
 import { createHash } from "node:crypto";
-import { lstatSync, realpathSync, type BigIntStats } from "node:fs";
+// One lstat, only for scratch-named paths, and it must happen before the agent's write does.
+// oxlint-disable-next-line paseo/no-sync-io
+import { lstatSync, type BigIntStats } from "node:fs";
 import { lstat, readFile, realpath, unlink } from "node:fs/promises";
 import path from "node:path";
 import { execCommand } from "../../../utils/spawn.js";
@@ -170,7 +172,7 @@ export async function deleteScratchFile(
     if (String(stats.dev) !== entry.dev || String(stats.ino) !== entry.ino) return "kept";
     if (digest(await readFile(entry.file)) !== entry.sha256) return "kept";
     // Looked at once more, last thing, because the checks above take time.
-    if (realpathSync(entry.file) !== entry.file) return "kept";
+    if ((await realpath(entry.file)) !== entry.file) return "kept";
     await unlink(entry.file);
     return "deleted";
   } catch (error) {
