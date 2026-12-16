@@ -2491,7 +2491,7 @@ const ukBase = {
       search: "Пошук",
       schedules: "Розклади",
       activity: "Активність",
-      sharedApps: "Спільні застосунки",
+      sharedApps: "Спільний вміст",
       yourProjects: "Ваші проєкти",
       backToProjects: "Повернутися до своїх проєктів",
     },

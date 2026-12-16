@@ -69,7 +69,7 @@ const mocks = vi.hoisted(() => {
       "new-workspace": action("new-workspace", "New", "sidebar-global-new-workspace"),
       activity: action("activity", "Activity", "sidebar-activity"),
       artifacts: action("artifacts", "Artifacts", "sidebar-artifacts"),
-      "shared-apps": action("shared-apps", "Shared apps", "sidebar-shared-apps"),
+      "shared-apps": action("shared-apps", "Shared Content", "sidebar-shared-apps"),
       history: action("history", "History", "sidebar-sessions"),
       schedules: action("schedules", "Schedules", "sidebar-schedules"),
       dots: action("dots", "Bots", "sidebar-dots"),
@@ -320,7 +320,7 @@ test("the Projects row runs its action and is named Projects", async () => {
   expect(mocks.presses).toEqual(["library"]);
 });
 
-test("the Shared apps row is absent when this device has saved no app-only connections", async () => {
+test("the Shared Content row is absent when this device has saved no app-only connections", async () => {
   await page.viewport(280, 900);
   flushSync(() => root.render(<SidebarNavRows />));
 
@@ -329,7 +329,7 @@ test("the Shared apps row is absent when this device has saved no app-only conne
   expect(page.getByTestId("sidebar-shared-apps-count").query()).toBeNull();
 });
 
-test("the Shared apps row shows a quiet trailing count and runs its action", async () => {
+test("the Shared Content row shows a quiet trailing count and runs its action", async () => {
   await page.viewport(280, 900);
   mocks.sharedApps = { count: 3, available: true };
   flushSync(() => root.render(<SidebarNavRows />));
@@ -337,7 +337,7 @@ test("the Shared apps row shows a quiet trailing count and runs its action", asy
   const row = page.getByTestId("sidebar-shared-apps");
   await expect.element(row).toBeVisible();
   await expect.element(page.getByTestId("sidebar-shared-apps-count")).toHaveTextContent("3");
-  await expect.element(row).toHaveAttribute("aria-label", "Shared apps. 3");
+  await expect.element(row).toHaveAttribute("aria-label", "Shared Content. 3");
   // A saved count is not an attention badge: the row owns no accent-filled badge.
   expect(page.getByTestId("sidebar-shared-apps-badge").query()).toBeNull();
 
@@ -345,7 +345,7 @@ test("the Shared apps row shows a quiet trailing count and runs its action", asy
   expect(mocks.presses).toEqual(["shared-apps"]);
 });
 
-test("a saved hidden preference keeps the Shared apps row hidden even with saved apps", async () => {
+test("a saved hidden preference keeps the Shared Content row hidden even with saved apps", async () => {
   await page.viewport(280, 900);
   const visible = mocks.items.map((item) => item.visible);
   mocks.sharedApps = { count: 4, available: true };
@@ -365,7 +365,7 @@ test("a saved hidden preference keeps the Shared apps row hidden even with saved
   }
 });
 
-test("the compact drawer keeps the Shared apps row beside the other builtins", async () => {
+test("the compact drawer keeps the Shared Content row beside the other builtins", async () => {
   await page.viewport(390, 844);
   mocks.sharedApps = { count: 2, available: true };
   flushSync(() => root.render(<SidebarNavRows />));

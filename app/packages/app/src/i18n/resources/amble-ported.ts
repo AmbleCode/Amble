@@ -313,7 +313,7 @@ export const enPorted = {
     },
     sections: {
       activity: "Activity",
-      sharedApps: "Shared apps",
+      sharedApps: "Shared Content",
       yourProjects: "Your projects",
       backToProjects: "Back to your projects",
     },
@@ -911,7 +911,7 @@ export const arPorted = {
     },
     sections: {
       activity: "النشاط",
-      sharedApps: "التطبيقات المشتركة",
+      sharedApps: "المحتوى المشترك",
       yourProjects: "مشاريعك",
       backToProjects: "العودة إلى مشاريعك",
     },
@@ -1514,7 +1514,7 @@ export const esPorted = {
     },
     sections: {
       activity: "Actividad",
-      sharedApps: "Aplicaciones compartidas",
+      sharedApps: "Contenido compartido",
       yourProjects: "Tus proyectos",
       backToProjects: "Volver a tus proyectos",
     },
@@ -2122,7 +2122,7 @@ export const frPorted = {
     },
     sections: {
       activity: "Activité",
-      sharedApps: "Applications partagées",
+      sharedApps: "Contenu partagé",
       yourProjects: "Vos projets",
       backToProjects: "Retour à vos projets",
     },
@@ -2729,7 +2729,7 @@ export const jaPorted = {
     },
     sections: {
       activity: "アクティビティ",
-      sharedApps: "共有アプリ",
+      sharedApps: "共有コンテンツ",
       yourProjects: "あなたのプロジェクト",
       backToProjects: "プロジェクトに戻る",
     },
@@ -3331,7 +3331,7 @@ export const koPorted = {
     },
     sections: {
       activity: "활동",
-      sharedApps: "공유된 앱",
+      sharedApps: "공유 콘텐츠",
       yourProjects: "내 프로젝트",
       backToProjects: "내 프로젝트로 돌아가기",
     },
@@ -3935,7 +3935,7 @@ export const ptBRPorted = {
     },
     sections: {
       activity: "Atividade",
-      sharedApps: "Aplicativos compartilhados",
+      sharedApps: "Conteúdo compartilhado",
       yourProjects: "Seus projetos",
       backToProjects: "Voltar aos seus projetos",
     },
@@ -4540,7 +4540,7 @@ export const ruPorted = {
     },
     sections: {
       activity: "Активность",
-      sharedApps: "Общие приложения",
+      sharedApps: "Общий контент",
       yourProjects: "Ваши проекты",
       backToProjects: "Назад к проектам",
     },
@@ -5136,7 +5136,7 @@ export const zhCNPorted = {
     },
     sections: {
       activity: "活动",
-      sharedApps: "共享的应用",
+      sharedApps: "共享内容",
       yourProjects: "你的项目",
       backToProjects: "返回你的项目",
     },
