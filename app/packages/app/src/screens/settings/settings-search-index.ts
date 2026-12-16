@@ -192,6 +192,7 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
   daemon: [
     "settings.host.agents.resumeOnStartup.title",
     "settings.host.agents.idleRuntimeCleanup.title",
+    "agentLimit.title",
     "settings.host.daemon.restart.title",
     "dangerousCommands.title",
     "agentProtections.title",

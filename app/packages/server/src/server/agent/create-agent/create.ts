@@ -1087,6 +1087,15 @@ async function sendInitialPrompt(
     if (prompt === undefined) {
       return { started: false, liveSnapshot: snapshot };
     }
+    // COMPAT(agentLimit): past the agent limit, the first prompt waits in the new chat's queue.
+    const held = await dependencies.agentManager.holdInitialPrompt?.({
+      agentId: snapshot.id,
+      prompt,
+      uploadedImages: resolved.uploadedImages,
+      source: resolved.source,
+      runOptions: resolved.runOptions,
+    });
+    if (held) return { started: true, liveSnapshot: snapshot };
     const liveSnapshot = await startCreatedAgentInitialPrompt({
       agentStorage: dependencies.agentStorage,
       agentManager: dependencies.agentManager,

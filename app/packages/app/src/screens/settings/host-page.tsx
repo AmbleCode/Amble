@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { AgentLimitRow } from "@/features/queueing/agent-limit/settings-row";
 import {
   ArrowDown,
   ArrowUp,
@@ -460,7 +461,8 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
   const supportsIdleCleanup = useHostFeature(serverId, "idleRuntimeCleanupSetting");
   const { config } = useDaemonConfig(serverId);
 
-  if (!isConnected || !config || (!supportsResume && !supportsIdleCleanup)) {
+  const supportsAgentLimit = typeof config?.maxRunningAgents === "number";
+  if (!isConnected || !config || !(supportsResume || supportsIdleCleanup || supportsAgentLimit)) {
     return null;
   }
 
@@ -468,6 +470,7 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
     <SettingsSection title={t("settings.host.daemon.runtimeTitle")}>
       <SettingsCard>
         {supportsResume ? <RestartRecoveryRow serverId={serverId} /> : null}
+        <AgentLimitRow serverId={serverId} />
         {supportsIdleCleanup ? <IdleRuntimeCleanupRow serverId={serverId} /> : null}
       </SettingsCard>
     </SettingsSection>

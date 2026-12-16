@@ -72,6 +72,7 @@ const HOST_PREFERENCE_DEFAULTS = {
   unloadChatsUnderMemoryPressure: false,
   idleChatUnloadAfterMinutes: 2,
   autoRestart: false,
+  maxRunningAgents: 0,
   // "When a limit is hit": no default and no workspace choice until the owner makes one.
   whenUsageRunsOut: {},
 } as const;
@@ -433,6 +434,7 @@ const RELOADABLE_PATHS = [
   "daemon.unloadChatsUnderMemoryPressure",
   "daemon.idleChatUnloadAfterMinutes",
   "daemon.autoRestart",
+  "daemon.maxRunningAgents",
   "daemon.whenUsageRunsOut",
   "daemon.chordsBotsOnOwnComputer",
   "daemon.appendSystemPrompt",
@@ -483,6 +485,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.unloadChatsUnderMemoryPressure", "unloadChatsUnderMemoryPressure"],
   ["daemon.idleChatUnloadAfterMinutes", "idleChatUnloadAfterMinutes"],
   ["daemon.autoRestart", "autoRestart"],
+  ["daemon.maxRunningAgents", "maxRunningAgents"],
   ["daemon.whenUsageRunsOut", "whenUsageRunsOut"],
   ["daemon.chordsBotsOnOwnComputer", "chordsBotsOnOwnComputer"],
   ["daemon.appendSystemPrompt", "appendSystemPrompt"],
