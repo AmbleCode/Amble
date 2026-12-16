@@ -701,5 +701,33 @@
       "Enable it, then open Amble Organization from the Command Center. Create an Organization and give an existing Bot the CEO role by its Bot id.",
       "Add coordinators and workers under it. The CEO and coordinators get tools to read the chart, set goals and report; every Bot keeps its own computer, tools and grants."
     ]
+  },
+  {
+    "category": "plugin",
+    "license": "Apache-2.0",
+    "status": "source",
+    "demoUnavailable": "No demo available yet",
+    "id": "code-safety",
+    "name": "Code Safety Warnings",
+    "summary": "Warns an agent when it writes risky code, so it can fix it in the same reply.",
+    "overview": [
+      "When an agent writes code with a known risky pattern, such as eval, shell injection, unsafe loading or turned-off certificate checks, Amble tells the agent so it can fix it.",
+      "Providers that accept messages mid-reply get the warning in the same reply. Others get it when the reply ends."
+    ],
+    "dataAccess": [
+      "Reads the file edits your agents make on this computer and matches them against 25 local rules. No model call to check and no network requests; acting on a warning uses tokens like any message.",
+      "It never blocks or changes a write. Warnings can be false positives, and edits made through shell commands are not seen."
+    ],
+    "credits": [
+      "Rules from Anthropic's claude-plugins-official security-guidance plugin (Apache-2.0), via Nous Research's Hermes Agent (MIT). See the package's THIRD_PARTY_NOTICES.md."
+    ],
+    "reason": "New in 0.2.7. The download appears once the plugin release is published; installed-build acceptance is pending.",
+    "requirements": ["Requires Amble 0.2.7 or later on the computer running the agents."],
+    "setup": [
+      "Choose Install from this entry and enable the plugin. There is nothing to configure."
+    ],
+    "version": "0.1.0",
+    "directory": "extensions/code-safety",
+    "releaseTag": "code-safety-v0.1.0"
   }
 ]
