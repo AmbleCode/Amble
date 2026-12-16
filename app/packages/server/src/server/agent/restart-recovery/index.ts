@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentOwner } from "../agent-owner.js";
 import type { AgentStorage, StoredAgentRecord } from "../agent-storage.js";
+import { mustNotResume } from "./contracts.js";
 interface Dependencies {
   storage: AgentStorage;
   settings(): { enabled: boolean; prompt: string };
@@ -21,6 +22,7 @@ export function createRestartRecovery(deps: Dependencies) {
   const eligible = async (record: StoredAgentRecord) =>
     !record.archivedAt &&
     !record.internal &&
+    !mustNotResume(record.restartRecovery) &&
     (!record.owner || deps.ownerEligible?.(record.owner) === true) &&
     (await deps.eligible(record));
   async function resume(agentId: string) {
@@ -103,11 +105,13 @@ export function createRestartRecovery(deps: Dependencies) {
 }
 
 // Amble restart-recovery contracts, authorization and composition.
+export { describeCutOffStep, withCutOffStep } from "./cut-off.js";
 export {
   RestartRecoverySchema,
   storedRestartRecovery,
   RESTART_RECOVERY_FAILED,
   RESTART_RECOVERY_PROMPT,
+  mustNotResume,
   resolveRestartRecoveryPrompt,
   type RestartRecovery,
 } from "./contracts.js";
