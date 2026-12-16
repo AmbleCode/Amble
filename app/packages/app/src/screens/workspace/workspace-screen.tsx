@@ -580,6 +580,7 @@ interface WorkspaceHeaderTitleBarProps {
   onOpenProjectContext?: () => void;
   onOpenReviewPacket?: () => void;
   onOpenDependencyAlerts?: () => void;
+  onOpenPreviews?: () => void;
   onCopyWorkspacePath: () => void;
   onCopyBranchName: () => void;
   onOpenSetupTab: () => void;
@@ -600,6 +601,7 @@ function WorkspaceHeaderTitleBar({
   onOpenProjectContext,
   onOpenReviewPacket,
   onOpenDependencyAlerts,
+  onOpenPreviews,
   onCopyWorkspacePath,
   onCopyBranchName,
   onOpenSetupTab,
@@ -639,6 +641,7 @@ function WorkspaceHeaderTitleBar({
             onOpenProjectContext={onOpenProjectContext}
             onOpenReviewPacket={onOpenReviewPacket}
             onOpenDependencyAlerts={onOpenDependencyAlerts}
+            onOpenPreviews={onOpenPreviews}
             onCopyWorkspacePath={onCopyWorkspacePath}
             onCopyBranchName={onCopyBranchName}
             onOpenSetupTab={onOpenSetupTab}
@@ -3923,7 +3926,6 @@ function WorkspaceScreenContent({
     () => (
       <View style={styles.headerRight}>
         <PluginHeaderButtons serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
-        {previewPicker.trigger}
         {workspaceDescriptor ? (
           <WorkspaceScriptsButton
             serverId={normalizedServerId}
@@ -3982,7 +3984,6 @@ function WorkspaceScreenContent({
       explorerControls.headerAction,
       workspaceActionsInBar,
       isMobile,
-      previewPicker.trigger,
       hostName,
       t,
     ],
@@ -4057,6 +4058,7 @@ function WorkspaceScreenContent({
                 onOpenProjectContext={workspaceDirectory ? openProjectContext : undefined}
                 onOpenReviewPacket={workspaceDirectory ? openReviewPacket : undefined}
                 onOpenDependencyAlerts={canOpenDependencyAlerts ? openDependencyAlerts : undefined}
+                onOpenPreviews={previewPicker.open}
                 onCopyWorkspacePath={handleCopyWorkspacePath}
                 onCopyBranchName={handleCopyBranchName}
                 onOpenSetupTab={handleOpenSetupTab}
@@ -4067,6 +4069,7 @@ function WorkspaceScreenContent({
         />
       ) : null,
     [
+      previewPicker.open,
       canOpenDependencyAlerts,
       openDependencyAlerts,
       canOpenImportSheet,

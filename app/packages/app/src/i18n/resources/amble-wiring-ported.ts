@@ -25,7 +25,13 @@ export const enWiringPorted = {
     },
   },
   workspace: {
-    header: { actions: { shareApp: "Share app", dependencyAlerts: "Dependency alerts" } },
+    header: {
+      actions: {
+        shareApp: "Share app",
+        dependencyAlerts: "Dependency alerts",
+        previews: "Previews",
+      },
+    },
   },
   settings: {
     hostGroups: { devices: "Computer", apps: "Work", extensions: "Extend" },
@@ -272,7 +278,13 @@ export const arWiringPorted = {
     },
   },
   workspace: {
-    header: { actions: { shareApp: "مشاركة التطبيق", dependencyAlerts: "تنبيهات التبعيات" } },
+    header: {
+      actions: {
+        shareApp: "مشاركة التطبيق",
+        dependencyAlerts: "تنبيهات التبعيات",
+        previews: "المعاينات",
+      },
+    },
   },
   settings: {
     hostGroups: { devices: "الكمبيوتر", apps: "العمل", extensions: "توسيع" },
@@ -519,7 +531,13 @@ export const esWiringPorted = {
     },
   },
   workspace: {
-    header: { actions: { shareApp: "Compartir app", dependencyAlerts: "Alertas de dependencias" } },
+    header: {
+      actions: {
+        shareApp: "Compartir app",
+        dependencyAlerts: "Alertas de dependencias",
+        previews: "Vistas previas",
+      },
+    },
   },
   settings: {
     hostGroups: { devices: "Equipo", apps: "Trabajo", extensions: "Ampliar" },
@@ -769,7 +787,11 @@ export const frWiringPorted = {
   },
   workspace: {
     header: {
-      actions: { shareApp: "Partager l’application", dependencyAlerts: "Alertes de dépendances" },
+      actions: {
+        shareApp: "Partager l’application",
+        dependencyAlerts: "Alertes de dépendances",
+        previews: "Aperçus",
+      },
     },
   },
   settings: {
@@ -1020,7 +1042,13 @@ export const jaWiringPorted = {
     },
   },
   workspace: {
-    header: { actions: { shareApp: "アプリを共有", dependencyAlerts: "依存関係アラート" } },
+    header: {
+      actions: {
+        shareApp: "アプリを共有",
+        dependencyAlerts: "依存関係アラート",
+        previews: "プレビュー",
+      },
+    },
   },
   settings: {
     hostGroups: { devices: "コンピューター", apps: "作業", extensions: "拡張" },
@@ -1269,7 +1297,11 @@ export const koWiringPorted = {
       done: "완료",
     },
   },
-  workspace: { header: { actions: { shareApp: "앱 공유", dependencyAlerts: "종속성 알림" } } },
+  workspace: {
+    header: {
+      actions: { shareApp: "앱 공유", dependencyAlerts: "종속성 알림", previews: "미리보기" },
+    },
+  },
   settings: {
     hostGroups: { devices: "컴퓨터", apps: "작업", extensions: "확장" },
     search: {
@@ -1516,7 +1548,11 @@ export const ptBRWiringPorted = {
   },
   workspace: {
     header: {
-      actions: { shareApp: "Compartilhar app", dependencyAlerts: "Alertas de dependências" },
+      actions: {
+        shareApp: "Compartilhar app",
+        dependencyAlerts: "Alertas de dependências",
+        previews: "Prévias",
+      },
     },
   },
   settings: {
@@ -1770,6 +1806,7 @@ export const ruWiringPorted = {
       actions: {
         shareApp: "Поделиться приложением",
         dependencyAlerts: "Оповещения о зависимостях",
+        previews: "Предпросмотр",
       },
     },
   },
@@ -2022,7 +2059,9 @@ export const zhCNWiringPorted = {
       done: "完成",
     },
   },
-  workspace: { header: { actions: { shareApp: "分享应用", dependencyAlerts: "依赖项警报" } } },
+  workspace: {
+    header: { actions: { shareApp: "分享应用", dependencyAlerts: "依赖项警报", previews: "预览" } },
+  },
   settings: {
     hostGroups: { devices: "计算机", apps: "工作", extensions: "扩展" },
     search: {

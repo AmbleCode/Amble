@@ -75,7 +75,8 @@ test("preview and startup output share a tab row with the site selected", async 
     // A workspace opens on a blank New tab, which the preview would replace. Start the chat the
     // preview sits beside.
     await page.getByTestId("workspace-new-tab-agent").filter({ visible: true }).first().click();
-    await page.getByTestId("workspace-preview-picker").click();
+    await page.getByTestId("workspace-header-menu-trigger").click();
+    await page.getByTestId("workspace-header-previews").click();
     await page.getByRole("button", { name: "Development", exact: true }).click();
     await page.getByRole("button", { name: "Run set", exact: true }).click();
     await expect(page.getByTestId("preview-starting").filter({ visible: true })).toBeVisible({
