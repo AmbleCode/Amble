@@ -924,7 +924,7 @@ describe("mouse buttons, touch long-press, double-tap, and fullscreen click capt
       element.dispatchEvent(event);
       return event.defaultPrevented;
     };
-    const detach = attachDesktopPointerInput(
+    const input = attachDesktopPointerInput(
       element,
       send,
       () => "contain",
@@ -977,7 +977,7 @@ describe("mouse buttons, touch long-press, double-tap, and fullscreen click capt
     expect(dispatch("contextmenu")).toBe(false);
     expect(dispatch("mousedown", { button: 1 })).toBe(false);
     expect(send).toHaveBeenCalledTimes(before);
-    detach();
+    input.detach();
   });
 
   test.each([3, 4])(
