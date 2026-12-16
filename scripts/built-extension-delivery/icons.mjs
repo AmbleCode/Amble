@@ -20,6 +20,7 @@ const icons = [
   'amble-notebooks',
   'craft-anything',
   'amble-organization',
+  'reply-costs',
   'research-marimo',
 ];
 assert.deepEqual(icons.slice().sort(), products.map((p) => p.id).sort());
