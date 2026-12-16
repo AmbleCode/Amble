@@ -75,6 +75,15 @@ export class RemoteAccess {
   setTeamGuard(guard: TeamPromotionGuard | null) {
     this.teamGuard = guard;
   }
+  private permissionsChanged:
+    | ((principalId: string, permissions: DaemonPermission[], removed: boolean) => void)
+    | null = null;
+  /** The host applies an edited permission set to the device's live sessions. */
+  onPermissionsChanged(
+    listener: (principalId: string, permissions: DaemonPermission[], removed: boolean) => void,
+  ) {
+    this.permissionsChanged = listener;
+  }
   private codeAttempts = 0;
   private codeAttemptsResetAt = 0;
   private get principals() {
@@ -191,6 +200,37 @@ export class RemoteAccess {
       if (principal) principal.toggles = toggles;
     });
     return toggles;
+  }
+  /**
+   * Change what a paired Owner device may do. Limited devices have their toggles; Viewer and
+   * project-scoped records are refused.
+   */
+  setPermissions(principalId: string, requested: readonly string[]) {
+    const owned: readonly string[] = OWNER_PERMISSIONS;
+    const chosen = OWNER_PERMISSIONS.filter((permission) => requested.includes(permission));
+    if (!chosen.length || requested.some((permission) => !owned.includes(permission)))
+      throw new Error("OWNER_ACCOUNT_DENIED");
+    const editable = (item: Principal) =>
+      item.id === principalId &&
+      !item.revoked &&
+      !item.viewer &&
+      !item.projectIds &&
+      !isReviewerPrincipal(item.id);
+    // Refused before the transaction: an error thrown inside one closes the whole pairing store.
+    const before = this.principals.find(editable);
+    if (!before) throw new Error("OWNER_ACCOUNT_DENIED");
+    const removed = before.permissions.some(
+      (permission) => owned.includes(permission) && !requested.includes(permission),
+    );
+    // Names outside the owner set (a newer daemon's, or app.share) are not this edit's to change.
+    const permissions = [...chosen, ...before.permissions.filter((p) => !owned.includes(p))];
+    this.store.transaction((state) => {
+      const principal = state.owners.find(editable);
+      if (principal) principal.permissions = permissions;
+    });
+    const granted = permissions.filter(isDaemonPermission);
+    this.permissionsChanged?.(principalId, granted, removed);
+    return granted;
   }
   private issue(
     label: string | undefined,
@@ -365,7 +405,13 @@ export class RemoteAccess {
   requireAccountManager(credential: string) {
     const admission = this.authenticate(credential);
     const principal = this.principals.find((p) => p.id === admission.principalId);
-    if (!principal || principal.projectIds || principal.viewer)
+    if (
+      !principal ||
+      principal.projectIds ||
+      principal.viewer ||
+      // An edited device manages other devices only while it holds this.
+      !admission.permissions.includes("access.manage")
+    )
       throw new Error("OWNER_ACCOUNT_DENIED");
     return admission;
   }

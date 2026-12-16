@@ -64,6 +64,8 @@ interface AccessManagementProps {
   invite?: (entry: PairedEntry, target?: UserTarget) => Promise<string>;
   /** Present when the computer can change what a limited device does. */
   setToggles?: (principalId: string, toggles: DeviceToggle[]) => Promise<unknown>;
+  /** Present when the computer can change what a paired Owner device holds. */
+  setPermissions?: (principalId: string, permissions: string[]) => Promise<unknown>;
   teams?: TeamListEntry[];
   loadTeamMembers?: (teamId: string) => Promise<TeamDrawerMember[]>;
   loadTeamBans?: (teamId: string) => Promise<TeamBanEntry[]>;
@@ -87,6 +89,7 @@ function useAccessManagement({
   revoke,
   invite,
   setToggles,
+  setPermissions,
 }: AccessManagementProps) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string[]>([]);
@@ -102,6 +105,18 @@ function useAccessManagement({
       });
     },
     [setToggles, run, refresh],
+  );
+  const savePermissions = useCallback(
+    async (id: string, permissions: string[]) => {
+      let saved = false;
+      await run(async () => {
+        await setPermissions?.(id, permissions);
+        saved = true;
+        await refresh();
+      });
+      return saved;
+    },
+    [setPermissions, run, refresh],
   );
   const [review, setReview] = useState<{
     kind: "revoke" | "change";
@@ -274,6 +289,7 @@ function useAccessManagement({
     editing,
     closeEditing,
     saveToggles,
+    savePermissions,
   };
 }
 
@@ -572,6 +588,7 @@ function useDeviceRows(
       revoke={model.revokeOne}
       change={props.invite ? model.changeOne : undefined}
       edit={props.setToggles && isLimited(row.entry) ? model.editOne : undefined}
+      savePermissions={props.setPermissions ? model.savePermissions : undefined}
     />
   );
   const rows: React.ReactNode[] = [];

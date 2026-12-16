@@ -12,6 +12,7 @@ import {
   OwnerAccountEnrollmentSchema,
   OwnerApprovalSchema,
   OwnerLimitedApprovalSchema,
+  DevicePermissionsSchema,
   DeviceTogglesSchema,
   OwnerManagementResponseSchema,
 } from "@getpaseo/protocol/remote-access";
@@ -215,6 +216,15 @@ export function registerRemoteOwnerIpc(
             action: z.literal("list"),
             includePairingFacts: z.literal(true).optional(),
             includeToggles: z.literal(true).optional(),
+            includePermissions: z.literal(true).optional(),
+          })
+          .strict(),
+        z
+          .object({
+            serverId: z.string().min(1).max(200),
+            action: z.literal("set-permissions"),
+            principalId: z.string().min(1).max(128),
+            permissions: DevicePermissionsSchema,
           })
           .strict(),
         z
@@ -344,6 +354,16 @@ export function registerRemoteOwnerIpc(
       "/toggles",
       z
         .object({ principalId: z.string().min(1).max(128), toggles: DeviceTogglesSchema })
+        .strict()
+        .parse(input),
+    ),
+  );
+  handle("setPermissions", (input) =>
+    requestLocalOwner(
+      "remote-access",
+      "/permissions",
+      z
+        .object({ principalId: z.string().min(1).max(128), permissions: DevicePermissionsSchema })
         .strict()
         .parse(input),
     ),

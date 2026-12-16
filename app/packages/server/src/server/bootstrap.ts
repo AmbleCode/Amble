@@ -1640,6 +1640,15 @@ async function assemblePaseoDaemon({
     undefined,
     buildInvitationOffer,
   );
+  remoteOwner.access.onPermissionsChanged((principalId, permissions, removed) => {
+    if (removed) {
+      // Whatever was opened under the wider set ends, as it does when a device is revoked.
+      downloadTokenStore.revokeForPrincipal(principalId);
+      streamRelayHost?.revokeDevice(principalId);
+      directPreviewHost?.revokeDirectOwnerSessions(principalId);
+    }
+    wsServer?.updatePrincipalPermissions(principalId, permissions);
+  });
   if (pairings.pendingAccountSweep())
     logger.warn({ code: "ACCOUNT_DEVICE_REMOVAL_INCOMPLETE" }, "Account devices remain refused");
   // Switching the bound owner account revokes owners enrolled under the previous account.
