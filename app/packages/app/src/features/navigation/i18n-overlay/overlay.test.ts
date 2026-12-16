@@ -90,17 +90,19 @@ import { mergeResources } from "./merge";
 // Hashes unchanged on the second 0.2.6 integration branch: the new attachment reader messages and the
 // two new messages (a remote account needing host management, a parent agent on another computer) are
 // added feature strings present in all ten locales, so they are excluded below.
+// Re-pinned 2026-12-15 for all ten locales: the Failure responsibility button was removed from the
+// scripts menu (owner request). Only its two workspaceChrome.chrome strings were deleted.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "07abc705345de2503ac5b5272b3799b9f3cee1da7f5661a956df2ec21a4583db",
-  en: "c2983fb0f9958388b478a7f204dc93898ce89085d84bac90bd96178a4595b701",
-  es: "7b34cffe102d5ce27179ee385307ca9d2f1bdde0f05cee826aa62388f78d8977",
-  fr: "f0b96fb2ebe6c488ab200d9b00e9e94c5824541cb8910ef65694a5aea30c08af",
-  ja: "dbb712c170013386ce46aafe8bca8aa55d1a64c86f7ba05a3f7aef4821d47897",
-  ko: "13d3a888fa21bfad32fb03af95d9a349f07d2eefc503d39e71a789a121a047e4",
-  "pt-BR": "15fb47aadfd7e6111d24c284e097bab2f8b3edac3e4eaa2a961d6666e2586d82",
-  ru: "332722c53e4f5bc02d4180abc67a5213aa386c71974965fb2b1812fd030df6b6",
-  "zh-CN": "b85b8762f500fba50774d8eb8aacc652506793ebe98412caf2c33550c050ac13",
-  uk: "23eae6ebf555daca1d2edc2593fe8dac92116e53bb546d9211fd3a6e3775f92a",
+  ar: "58eac0d266a54940a5009125df4c09fefd7b39f3d8c4847cddc72045be955aca",
+  en: "473c60ff6ac9ce5482944ec8a75ba2fdaa1f4ac688d5907255ed43089b881c32",
+  es: "5adb91e0d99f5a8a4f9715c193e36a8207b9128b4676c66e6a92698a6d9fb034",
+  fr: "1501f1edd7f4fdf1d4bd6e40a9fc54f6217a86ad571d9dcfe2315805d8b594ae",
+  ja: "c0a65f2281f3ea54785ed5d58e77bda6ec7acd5f8f329afc94c6881f9e85e3ef",
+  ko: "a85a805353cd118a5de0eae0345c76ad2bc16410720c4242e80ea3996fd04d8c",
+  "pt-BR": "4de3fd82ce5b1369aa50a05f9fd4e2844c20a72ba4bffbbce19c8e83acdc6ab2",
+  ru: "1a258778a8b260600a39cb08efd406b0bb139c0928d2977a77fd85f7398cc276",
+  "zh-CN": "7ef04ed9947d16ba8d4d9f662919eabbb1017a1f97bcf7aade52e0eb05346501",
+  uk: "f80e6dfef1a27ad6bcd3d58eb057c16bdcd7e01c857929cf6bfa25009bed313d",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
