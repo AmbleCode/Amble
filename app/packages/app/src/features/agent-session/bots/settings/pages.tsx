@@ -44,6 +44,7 @@ export function BotSettingsPages({
   contentRef,
   pages: content,
   summaries,
+  hints,
 }: {
   dot: Dot;
   page: BotSettingsPage | null;
@@ -54,6 +55,8 @@ export function BotSettingsPages({
   pages: Record<BotSettingsPage, ReactNode>;
   /** The current value of each page, shown on its row; omitted when not known. */
   summaries?: Partial<Record<BotSettingsPage, string>>;
+  /** Replaces a page's line when this Bot's page holds less than usual. */
+  hints?: Partial<Record<BotSettingsPage, string>>;
 }) {
   const { t } = useTranslation();
   const [visited, setVisited] = useState<ReadonlySet<BotSettingsPage>>(() => new Set());
@@ -76,7 +79,7 @@ export function BotSettingsPages({
                 key={destination}
                 label={t(destination)}
                 leading={icon}
-                hint={t(hint)}
+                hint={t(hints?.[destination] ?? hint)}
                 summary={summaries?.[destination]}
                 onPress={() => onPage(destination)}
                 testID={`bot-settings-page-${destination.toLowerCase().replaceAll(" ", "-")}`}

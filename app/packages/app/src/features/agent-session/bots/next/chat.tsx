@@ -18,9 +18,11 @@ import {
   useHostRuntimeConnectionStatuses,
 } from "@/runtime/host-runtime";
 import {
+  clearAgentProfileDraftIntent,
   saveAgentModelDraftIntent,
   saveAgentProfileDraftIntent,
 } from "@/agent-profiles/draft-intent";
+import { keepsBotModelSetting } from "../model-selection";
 import { buildNewWorkspaceDraftKey } from "@/stores/draft-keys";
 import { flushDraftPersistStorage, useDraftStore } from "@/stores/draft-store";
 import type { NewWorkspaceConversationDestination } from "@/screens/new-workspace-screen";
@@ -200,6 +202,17 @@ function selectionOfChat(chat: DotChat | undefined): BotsConversationSelection |
   };
 }
 
+/** Only a saved profile that is still applied has to wait for its computer. */
+function composerAvailable(
+  data: DotsData,
+  dot: Dot,
+  connections: ReadonlyMap<string, string>,
+): boolean {
+  const profile = dot.profileBinding;
+  if (!profile || dot.modelBinding || !keepsBotModelSetting(data, dot)) return true;
+  return connections.get(profile.serverId) === "online";
+}
+
 /** The computer a Bot's next chat starts on, . */
 function startServerId(dot: Dot, hostId: string | null): string {
   return (
@@ -228,9 +241,11 @@ export function frameDraftSteps(dot: Dot): FrameDraftSteps {
       if (intent) await saveBotsDraftPolicy(intent);
     },
     prepareModel: async (id, binding) => {
+      if (!keepsBotModelSetting(repository.getSnapshot().data, dot)) return;
       await saveAgentModelDraftIntent({ draftId: id, ...binding });
     },
     prepareProfile: async (id, binding) => {
+      if (!keepsBotModelSetting(repository.getSnapshot().data, dot)) return;
       const runtime = getHostRuntimeStore();
       const client = runtime.getClient(binding.serverId);
       if (!client || !isHostRuntimeConnected(runtime.getSnapshot(binding.serverId)))
@@ -269,6 +284,9 @@ export async function prepareFrameChat(
   page: Page | null = null,
 ): Promise<void> {
   if (dot.composerDraftId === draftId) {
+    // A draft held from before this Bot's model came from the composer may carry the old default.
+    if (!keepsBotModelSetting(repository.getSnapshot().data, dot))
+      await clearAgentProfileDraftIntent(draftId);
     await repository.flush();
     return;
   }
@@ -453,10 +471,7 @@ export function BotsChat({
     resolveDotComputerServerId(dot, data.chats, data.runsOn) ?? "",
   ]);
   const offline = botIsOffline(data, dot, connections);
-  const available =
-    !dot.profileBinding ||
-    !!dot.modelBinding ||
-    connections.get(dot.profileBinding.serverId) === "online";
+  const available = composerAvailable(data, dot, connections);
   const status = useMemo(() => {
     return botStatusOf({
       botId: dot.id,

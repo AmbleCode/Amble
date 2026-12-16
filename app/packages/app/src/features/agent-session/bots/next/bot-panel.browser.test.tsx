@@ -312,7 +312,8 @@ describe("the Bot panel in the new layout", () => {
         await backToSettings();
         await openPage("Runs on");
         await expect.element(page.getByTestId("bot-settings-computer")).toBeVisible();
-        await expect.element(page.getByTestId("bot-settings-models")).toBeVisible();
+        // An ordinary Bot chooses its model and profile in its composer.
+        expect(testId("bot-settings-models")).toBeNull();
         await expect.element(page.getByRole("button", { name: "Done" })).not.toBeInTheDocument();
         expect(testId("bot-settings-close")).toBeNull();
         await backToSettings();
