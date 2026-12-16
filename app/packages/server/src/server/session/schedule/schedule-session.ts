@@ -289,7 +289,14 @@ export class ScheduleSession {
     try {
       await this.assertCompatibleSchedule(request.scheduleId);
       await this.assertMayPrompt(request.scheduleId);
-      const schedule = await this.scheduleService.runOnce(request.scheduleId);
+      // Run now from the owner is also the approval a chained run may be waiting for.
+      const schedule = await this.scheduleService.runOnce(
+        request.scheduleId,
+        undefined,
+        "person",
+        undefined,
+        !this.routingEntryBlocked(),
+      );
       this.host.emit({
         type: "schedule/run-once/response",
         payload: {

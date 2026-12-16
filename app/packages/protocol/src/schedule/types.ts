@@ -91,6 +91,9 @@ export const ScheduleRunSchema = z.object({
   workspaceId: z.string().nullable().optional(),
   output: z.string().nullable(),
   error: z.string().nullable(),
+  // COMPAT(scheduleContextFrom): false only when the run is known to have read nothing from
+  // outside this computer's files. Absent is treated as outside content.
+  outsideContent: z.boolean().optional(),
 });
 export type ScheduleRun = z.infer<typeof ScheduleRunSchema>;
 
@@ -180,4 +183,6 @@ export interface UpdateScheduleInput {
 export interface ScheduleExecutionResult {
   agentId: string | null;
   output: string | null;
+  /** False only when the run is known to have read nothing from outside. */
+  outsideContent?: boolean;
 }

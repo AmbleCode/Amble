@@ -1,5 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { assertContextSource, withChainedResult } from "./context-from.js";
+import {
+  assertContextSource,
+  mayHaveReadOutsideContent,
+  withChainedResult,
+} from "./context-from.js";
 import {
   INTERNAL_ACTOR,
   assertScheduleWithinCeiling,
@@ -1209,6 +1213,8 @@ export class ScheduleService {
     initiator: ChordsGuard.ManualRunInitiator = "person",
     /** Redacted vendor-event summary (webhook triggers); appended to this run's prompt only, never stored. */
     eventContext?: string,
+    /** True only when the owner asked for this run themselves. Approves outside chained input. */
+    ownerApproved = false,
   ): Promise<StoredSchedule> {
     this.botsCoordinator.assertMutable(id);
     const schedule = await this.inspect(id);
@@ -1237,6 +1243,7 @@ export class ScheduleService {
       authorize,
       initiator,
       eventContext,
+      ownerApproved,
     });
     return this.inspect(id);
   }
@@ -1676,6 +1683,7 @@ export class ScheduleService {
       authorize?: (schedule: StoredSchedule) => void;
       initiator?: ChordsGuard.ManualRunInitiator;
       eventContext?: string;
+      ownerApproved?: boolean;
     },
   ): Promise<void> {
     const manual = options?.manual === true;
@@ -1724,7 +1732,7 @@ export class ScheduleService {
             assertExternalScheduleActive(current, this.now());
           }
           // The stored schedule and its review hash are untouched; only this run sees the context.
-          const executing = await withChainedResult(
+          const chained = await withChainedResult(
             options?.eventContext
               ? {
                   ...scheduleWithRun,
@@ -1734,7 +1742,9 @@ ${options.eventContext}`,
                 }
               : scheduleWithRun,
             this.lookupSchedule,
+            options?.ownerApproved === true,
           );
+          const executing = chained.schedule;
           const result = this.runner
             ? await this.runner(executing, runId)
             : await this.executeSchedule(executing, runId, manual, cancellationActivity, trigger);
@@ -1744,6 +1754,8 @@ ${options.eventContext}`,
             status: "succeeded",
             agentId: result.agentId,
             output: result.output,
+            outsideContent:
+              trigger === "event" || chained.outsideContent || result.outsideContent !== false,
             error: null,
             targetGone: false,
             manual,
@@ -1851,6 +1863,7 @@ ${options.eventContext}`,
     status: "succeeded" | "failed";
     agentId: string | null;
     output: string | null;
+    outsideContent?: boolean;
     error: string | null;
     targetGone: boolean;
     manual: boolean;
@@ -1867,6 +1880,9 @@ ${options.eventContext}`,
               agentId: run.agentId ?? params.agentId,
               output: params.output,
               error: params.error,
+              ...(params.outsideContent === undefined
+                ? {}
+                : { outsideContent: params.outsideContent }),
             }
           : run,
       );
@@ -2323,6 +2339,7 @@ ${options.eventContext}`,
       const timelineText = curateAgentActivity(result.timeline);
       return {
         agentId: agent.id,
+        outsideContent: mayHaveReadOutsideContent(result.timeline),
         output: buildRunOutput({
           output: waitResult.lastMessage ?? null,
           timelineText,
