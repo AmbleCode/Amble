@@ -101,17 +101,22 @@ import { mergeResources } from "./merge";
 // Outside the excluded groups the only change is the removal of workspaceChrome.chrome.failureResponsibility
 // and workspaceChrome.chrome.failureResponsibilityFor in every locale. No key was added or reworded: the
 // Bot model and Bots footer changes touch only the Bots kit catalogs, which are not part of this bundle.
+// Re-pinned 2026-12-15 for all ten locales after the Related tooling Open rows were removed from
+// Tools & prompts, compared key by key with the previous pins (which the parent tree, 0a706094f,
+// reproduced). Outside the excluded groups the only change is the removal of settings.ambleTools.open
+// and settings.ambleTools.relatedSettings in every locale and settings.hostSections.skills in every
+// locale. No key was added or reworded.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "7c2902acc83fe313c4edfbe8acfe4fbfbdcaa1492625871c6f95747e137c788b",
-  en: "4e1b601f6bb895abc3a447afc5347b149e868a0480c4a229ba6f2fc45a7b2393",
-  es: "5f6c14e11fcd37853dda1ae92ca64a6f4806cda5ccdfcd1ce244dbe2bc47318c",
-  fr: "5017e31738cb441a0a69b39ef350a563895a01b81cddffe271e97116e0be8b25",
-  ja: "428d4436c7940566bcc38946ca8d03c6e419c3c26ca9f6380ce8646b8fb086b9",
-  ko: "519d76f836f8600d2e114b753561e7fdc4a5372a64864ec0a9aca5f5a4407d18",
-  "pt-BR": "a3d75637db4eeca692c897308e8e4c09b934eda925c4fd3f7c5626670abf6298",
-  ru: "3d60b834226aa2efc652f79978164b39fbff87d1eae16b72b0bf44806419cc1c",
-  "zh-CN": "01bfe6c55231f53ef0b8161a52b33b77c1bc18df8b2715e83eea0ea8926cdb66",
-  uk: "ad0c5828903e0894ba917249b88df6f271be0306c06a6bfee5fa520f77f81708",
+  ar: "c4fd81aa68b59ef5aa24c2d22ca9ce91374de93676df431493e389945d583e4f",
+  en: "beff356407570605aedb05bc31ed4bb7900b16838d409f39f9a9479f934bb1d9",
+  es: "82c604b3cc24d44211129f9ac06b5eda75fb5cb0f24cfea96f170cd5b2c40926",
+  fr: "822ea2b6be39dd636b6fa5225307bc44d90caef97ed50402b40a11081cb05ff9",
+  ja: "7e29a101e55438a23af022a07587138eb46d0f7af29464ca179da2d482e2b48e",
+  ko: "91e3ee78cc5c2d22d2107b43632366c994551552d13f017fd8bc7712e790736e",
+  "pt-BR": "ab341e31326e560056fd080189ea00b2de4a70a7475f6290558403e22b6bb1d2",
+  ru: "16dd77dff2758e089b553fae0c76c776096f5c344eafdc6056f27fdc318a2c9d",
+  "zh-CN": "aac535a967467c1406a456bde1bdbafb9fbcf71c0d2041294362db99558b640f",
+  uk: "64ac1e4e30894536df811a2148af333b619ea0db8f4ed5fd1cee91fd1968a38f",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
