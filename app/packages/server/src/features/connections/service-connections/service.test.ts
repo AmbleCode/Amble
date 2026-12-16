@@ -90,8 +90,19 @@ describe("Connections catalog and authority", () => {
     });
     expect(await service.start("slack")).toMatchObject({ status: "error", code: "unsupported" });
   });
-  it("offers sign-in for both vendors with the shipped registrations and no host file", () => {
-    const service = fixture.service({ paseoHome: fixture.home(), isAuthorized: () => true });
+  it("offers sign-in for both vendors in a build that has their registrations", () => {
+    const service = fixture.service({
+      paseoHome: fixture.home(),
+      isAuthorized: () => true,
+      clients: shippedOAuthClients(
+        {},
+        {
+          googleClientId: "built",
+          googleClientSecret: "built-synthetic",
+          microsoftClientId: "built",
+        },
+      ),
+    });
     for (const providerId of ["gmail", "outlook"])
       expect(
         service.list().find((connection) => connection.providerId === providerId),
