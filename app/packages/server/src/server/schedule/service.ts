@@ -2,6 +2,7 @@
 import {
   assertContextSource,
   mayHaveReadOutsideContent,
+  runOutsideContent,
   withChainedResult,
 } from "./context-from.js";
 import {
@@ -1754,8 +1755,7 @@ ${options.eventContext}`,
             status: "succeeded",
             agentId: result.agentId,
             output: result.output,
-            outsideContent:
-              trigger === "event" || chained.outsideContent || result.outsideContent !== false,
+            outsideContent: runOutsideContent(trigger, chained, result),
             error: null,
             targetGone: false,
             manual,
@@ -1880,9 +1880,7 @@ ${options.eventContext}`,
               agentId: run.agentId ?? params.agentId,
               output: params.output,
               error: params.error,
-              ...(params.outsideContent === undefined
-                ? {}
-                : { outsideContent: params.outsideContent }),
+              outsideContent: params.outsideContent,
             }
           : run,
       );

@@ -7,6 +7,15 @@ export const MAX_CONTEXT_CHARS = 8_000;
 
 type Lookup = (id: string) => Promise<StoredSchedule | null>;
 
+/** Whether a finished run's output may carry outside content, from its trigger, input and tools. */
+export function runOutsideContent(
+  trigger: string,
+  input: { outsideContent: boolean },
+  result: { outsideContent?: boolean },
+): boolean {
+  return trigger === "event" || input.outsideContent || result.outsideContent !== false;
+}
+
 export const APPROVAL_NEEDED =
   "Waiting for your approval: this starts from outside content. Run now to approve.";
 
