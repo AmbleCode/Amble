@@ -825,7 +825,7 @@ export function BotsProjectSettings(
         disabled={!active}
         onChange={changeSpace}
       />
-      {!!space && (
+      {!!space && !props.spaceRow && (
         <Button size="sm" variant="ghost" disabled={!active} onPress={openSpace}>
           {t("Open project Space")}
         </Button>

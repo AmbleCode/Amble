@@ -553,7 +553,7 @@ describe("a project's room", () => {
   });
 
   for (const width of [1440, 390]) {
-    it(`${width}px: Open project Space opens the Space over the room, and closing returns`, async () => {
+    it(`${width}px: the Space row opens the Space over the room, and closing returns`, async () => {
       const data: DotsData = {
         ...device(),
         spaces: [{ id: "notes", name: "Marketing Team", description: "" }],
@@ -563,7 +563,8 @@ describe("a project's room", () => {
       if (width > 600) await page.getByTestId("bot-footer-chats").click();
       await openTeamRoom(width < 600);
       if (width < 600) await page.getByTestId("bot-project-settings-toggle").click();
-      await page.getByRole("button", { name: "Open project Space" }).click();
+      expect(document.body.textContent).not.toContain("Open project Space");
+      await page.getByTestId("bot-project-space-row").click();
       await expect.element(page.getByTestId("bots-next-room-space")).toBeVisible();
       await expect.element(page.getByTestId("bots-next-spaces")).toBeVisible();
       await page.getByTestId("bots-next-spaces-close").click();
