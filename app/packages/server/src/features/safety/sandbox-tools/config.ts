@@ -130,8 +130,8 @@ export type SandboxToolsConfigRead =
 
 /**
  * Reads `sandbox-tools.json` from the Amble home. A missing file is the default (off). A file that
- * cannot be read or parsed keeps the sandbox off and says why: it never turns containment on or
- * silently drops it for a session that asked for it.
+ * cannot be read or parsed is `ok: false`: whether the sandbox was on is unknown, so callers must
+ * not treat `config` (the defaults, for the Settings screen) as "off". The tools host refuses.
  */
 export function readSandboxToolsConfig(home: string): SandboxToolsConfigRead {
   let raw: string;

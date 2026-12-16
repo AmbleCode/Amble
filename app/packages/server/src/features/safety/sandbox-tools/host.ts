@@ -2,7 +2,11 @@ import {
   ContainerCliRuntime,
   createContainerCommandRunner,
 } from "../../cloud/temporary-containers/index.js";
-import { readSandboxToolsConfig, type SandboxToolsConfig } from "./config.js";
+import {
+  readSandboxToolsConfig,
+  type SandboxToolsConfig,
+  type SandboxToolsConfigRead,
+} from "./config.js";
 import { shouldSandbox, type SandboxSessionInfo } from "./decision.js";
 import {
   SANDBOX_EXEC_TOOL,
@@ -24,6 +28,19 @@ export const SANDBOXED_FILE_TOOLS: ReadonlySet<string> = new Set([
 
 const CONTAINER_CACHE_MS = 30_000;
 
+const DAMAGED_SETTINGS_MESSAGE =
+  "Sandbox settings are damaged, so this tool won't run. Fix them in Settings > Tools.";
+
+/** Settings that cannot be read may have had the sandbox on, so nothing falls back to the host. */
+function refusingSessionTools(): SandboxedSessionTools {
+  return {
+    replacesHostTerminals: true,
+    extraToolDefinitions: () => [],
+    handles: (name) => name === SANDBOX_EXEC_TOOL || SANDBOXED_FILE_TOOLS.has(name),
+    executeTool: async () => ({ content: DAMAGED_SETTINGS_MESSAGE, isError: true }),
+  };
+}
+
 export interface SandboxedSessionTools {
   /** Added to the session's tools. */
   extraToolDefinitions(): SandboxToolDefinition[];
@@ -44,6 +61,8 @@ export interface SandboxToolsHostOptions {
   home: string;
   manager?: SandboxManager;
   readConfig?: () => SandboxToolsConfig;
+  /** Reads the saved settings, including whether they could be read at all. */
+  readSettings?: () => SandboxToolsConfigRead;
   now?: () => number;
 }
 
@@ -62,12 +81,19 @@ export function createSandboxToolsHost(options: SandboxToolsHostOptions): Sandbo
           : {}),
       });
     })();
-  const readConfig = options.readConfig ?? (() => readSandboxToolsConfig(options.home).config);
+  const { readConfig } = options;
+  const readSettings =
+    options.readSettings ??
+    (readConfig
+      ? (): SandboxToolsConfigRead => ({ ok: true, config: readConfig(), fileState: "present" })
+      : () => readSandboxToolsConfig(options.home));
 
   return {
     manager,
     forSession(session) {
-      const config = readConfig();
+      const read = readSettings();
+      if (!read.ok) return refusingSessionTools();
+      const { config } = read;
       if (!shouldSandbox(config, session)) return null;
       let cached: { at: number; value: Promise<SandboxContainer> } | null = null;
       const container = (): Promise<SandboxContainer> => {

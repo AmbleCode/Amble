@@ -57,7 +57,7 @@ describe("sandbox tools config", () => {
     ).toBe(true);
   });
 
-  it("keeps the sandbox off and says why when the file is invalid", () => {
+  it("says why when the file is invalid", () => {
     const dir = home();
     writeFileSync(path.join(dir, SANDBOX_TOOLS_FILE), '{"mode":"sometimes"}');
     const read = readSandboxToolsConfig(dir);
