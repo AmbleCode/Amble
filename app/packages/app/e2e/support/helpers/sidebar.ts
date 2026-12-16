@@ -306,20 +306,22 @@ export async function openMobileAgentSidebar(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Open menu" }).click();
 }
 
+// The phone sidebar has no close button: it closes by swiping, by choosing a destination, and with
+// the sidebar shortcut, which is the path a browser test can drive without touch input.
 export async function closeMobileAgentSidebar(page: Page): Promise<void> {
-  const closeButton = page.getByTestId("sidebar-close");
-  await expect(closeButton).toBeInViewport({ ratio: 1, timeout: 5_000 });
-  await closeButton.click();
+  await expectMobileAgentSidebarVisible(page);
+  await page.keyboard.press("ControlOrMeta+b");
 }
 
-// The mobile sidebar panel animates via translateX. Waiting for its header to be fully visible
-// prevents a close click from targeting a button while the panel is still moving.
+// The mobile sidebar panel animates via translateX. Waiting for its panel to be fully visible
+// prevents a later click from targeting a control while the panel is still moving.
 export async function expectMobileAgentSidebarVisible(page: Page): Promise<void> {
-  await expect(page.getByTestId("sidebar-close")).toBeInViewport({ ratio: 1, timeout: 5_000 });
+  await expect(page.getByTestId("agent-list-panel")).toBeInViewport({ ratio: 1, timeout: 5_000 });
+  await expect(page.getByTestId("sidebar-home")).toBeInViewport({ ratio: 1, timeout: 5_000 });
 }
 
 export async function expectMobileAgentSidebarHidden(page: Page): Promise<void> {
-  await expect(page.getByTestId("sidebar-close")).not.toBeInViewport({ timeout: 5_000 });
+  await expect(page.getByTestId("sidebar-home")).not.toBeInViewport({ timeout: 5_000 });
 }
 
 /**
@@ -329,7 +331,7 @@ export async function expectMobileAgentSidebarHidden(page: Page): Promise<void> 
 export async function revealSidebarAction(page: Page, testID: string): Promise<Locator> {
   const action = page.getByTestId(testID).filter({ visible: true }).first();
   const more = page.getByTestId("sidebar-more").filter({ visible: true }).first();
-  const phone = await page.getByTestId("sidebar-close").isVisible();
+  const phone = await page.getByTestId("sidebar-home").isVisible();
   const revealed = phone
     ? page.getByTestId("sidebar-mobile-more-content").getByTestId(testID)
     : action;
