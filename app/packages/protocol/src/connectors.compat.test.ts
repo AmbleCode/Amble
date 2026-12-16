@@ -81,6 +81,26 @@ describe("connector fields added for sign-in options and catalogue hints", () =>
     );
   });
 
+  test("short-code sign-in is optional, ignored by an older client, and https only", () => {
+    const prompt = {
+      userCode: "WDJB-MJHT",
+      verificationUri: "https://github.com/login/device",
+      expiresAt: 1,
+    };
+    const withCode = { ...account, deviceSignIn: { prompt } };
+    expect(ConnectorAccountSummarySchema.parse(withCode)).toEqual(withCode);
+    expect(ConnectorAccountSummarySchema.omit({ deviceSignIn: true }).parse(withCode)).toEqual(
+      account,
+    );
+    expect(ConnectorAccountSummarySchema.parse(account).deviceSignIn).toBeUndefined();
+    expect(
+      ConnectorAccountSummarySchema.safeParse({
+        ...account,
+        deviceSignIn: { prompt: { ...prompt, verificationUri: "javascript:alert(1)" } },
+      }).success,
+    ).toBe(false);
+  });
+
   test.each([
     "http://console.example.com/apps",
     "javascript:alert(1)",

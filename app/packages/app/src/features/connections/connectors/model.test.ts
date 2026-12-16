@@ -352,3 +352,53 @@ describe("sign-in options and catalogue links", () => {
     ).toBe("https://docs.github.com/mcp");
   });
 });
+
+describe("short-code sign-in", () => {
+  const github = {
+    id: "github",
+    name: "GitHub",
+    category: "Code",
+    description: "Repositories.",
+    docsUrl: "https://docs.github.com",
+    source: "test",
+    monogram: "GH",
+    availability: "general",
+    authKinds: ["oauth2", "api-key"],
+    requiresOwnOAuthClient: true,
+    scopes: [],
+    endpoint: { kind: "mcp", transport: "http", url: "https://api.githubcopilot.com/mcp/" },
+    apiKey: {
+      header: "authorization-bearer",
+      hintUrl: "https://github.com/settings/tokens",
+      testUrl: null,
+    },
+    kindHints: ["read"],
+  } satisfies Parameters<typeof connectorAuthModes>[0];
+  const idle = {
+    connectorId: "github",
+    state: "not-connected",
+    verified: false,
+    keySaved: false,
+    managedServer: false,
+  } as const;
+
+  it("is hidden until the host offers it", () => {
+    expect(connectorAuthModes(github, idle)).toEqual(["oauth2", "key"]);
+    expect(connectorAuthModes(github, { ...idle, deviceSignIn: {} })).toEqual(["device", "key"]);
+  });
+
+  it("is one step and needs nothing typed", () => {
+    expect(connectorSetupSteps(github, "device")).toEqual([{ id: "device" }]);
+    expect(
+      connectorConnectRequest(github, {
+        mode: "device",
+        key: "",
+        clientId: "",
+        clientSecret: "",
+        port: { kind: "none" },
+        reusingKeptClient: false,
+        oauthOptions: true,
+      }),
+    ).toEqual({ action: "connect", deviceSignIn: true });
+  });
+});

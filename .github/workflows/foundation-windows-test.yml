@@ -64,6 +64,7 @@ jobs:
     needs: private-tooling
     if: needs.private-tooling.outputs.available == 'true' && github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && inputs.operation == 'build-candidate'
     runs-on: windows-2025
+    environment: ${{ startsWith(github.ref, 'refs/tags/desktop-v') && 'connection-clients' || '' }}
     timeout-minutes: 70
     defaults:
       run:
@@ -313,6 +314,9 @@ jobs:
 
       - name: Build and audit the exact candidate
         env:
+          # Amble's own OAuth client IDs, from a tag-gated environment. Never in pull request jobs.
+          AMBLE_GITHUB_APP_CLIENT_ID: ${{ secrets.AMBLE_GITHUB_APP_CLIENT_ID }}
+          AMBLE_GITHUB_APP_SLUG: ${{ secrets.AMBLE_GITHUB_APP_SLUG }}
           AMBLE_WINDOWS_PUBLISHER: ${{ vars.AMBLE_WINDOWS_PUBLISHER }}
           AMBLE_WINDOWS_SIGNER_SUBJECT: ${{ vars.AMBLE_WINDOWS_SIGNER_SUBJECT }}
           AMBLE_WINDOWS_CERT_SHA1: ${{ vars.AMBLE_WINDOWS_CERT_SHA1 }}
@@ -345,6 +349,15 @@ jobs:
           ]);
           '@
           if ($LASTEXITCODE -ne 0) { throw 'Windows candidate build or audit failed.' }
+
+      - name: Verify the packaged app carries Amble's connection client IDs
+        if: startsWith(github.ref, 'refs/tags/desktop-v')
+        env:
+          AMBLE_GITHUB_APP_CLIENT_ID: ${{ secrets.AMBLE_GITHUB_APP_CLIENT_ID }}
+          AMBLE_GITHUB_APP_SLUG: ${{ secrets.AMBLE_GITHUB_APP_SLUG }}
+        run: |
+          node "$env:STAGE\app\packages\server\scripts\check-build-clients.mjs" "$env:STAGE\app\packages\desktop\release\win-unpacked\resources"
+          if ($LASTEXITCODE -ne 0) { throw 'The packaged app is missing connection client IDs.' }
 
       - name: Verify consumed hosted VDD inputs after packaging
         run: |
