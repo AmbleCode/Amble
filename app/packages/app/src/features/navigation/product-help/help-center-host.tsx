@@ -1,9 +1,11 @@
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { LYRE_ISSUES_URL } from "@/features/navigation/branding";
 import { useAppDiagnosticStore } from "@/diagnostics/store";
 import { useOpenOnboarding } from "@/onboarding/use-open-onboarding";
 import { openExternalUrl } from "@/utils/open-external-url";
+import { openAmbleHelper } from "@/features/agent-session/bots/amble-helper";
 import { HelpCenterSheet } from "./help-center-sheet";
 
 interface HelpCenterState {
@@ -25,6 +27,7 @@ export function openHelpCenter(): void {
 
 /** Mounted once in the app shell so the sheet outlives the menu that opened it. */
 export function HelpCenterHost() {
+  const { t } = useTranslation();
   const open = useHelpCenterStore((state) => state.open);
   const hide = useHelpCenterStore((state) => state.hide);
   const openDiagnostic = useAppDiagnosticStore((state) => state.open);
@@ -40,6 +43,7 @@ export function HelpCenterHost() {
   const reportIssue = useCallback(() => {
     void openExternalUrl(LYRE_ISSUES_URL);
   }, []);
+  const askAmble = useCallback(() => openAmbleHelper(t, hide), [hide, t]);
   if (!open) return null;
   return (
     <HelpCenterSheet
@@ -47,6 +51,7 @@ export function HelpCenterHost() {
       onOpenGuide={openGuide}
       onDiagnostics={openDiagnostics}
       onReportIssue={reportIssue}
+      onAskAmble={askAmble}
     />
   );
 }

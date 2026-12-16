@@ -37,6 +37,7 @@ import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
+import { ambleHelperResources } from "./amble-helper";
 import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the fr catalog, kept apart from the base resource
@@ -67,6 +68,7 @@ export const frLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["fr"],
   setupWalkthrough: setupWalkthroughResources["fr"],
   botsActions: botsActionsResources["fr"],
+  ambleHelper: ambleHelperResources["fr"],
   dependencyAlerts: dependencyAlertsResources["fr"],
   publicLinks: publicLinkResources["fr"],
   agUiSettings: agUiSettingsResources["fr"],

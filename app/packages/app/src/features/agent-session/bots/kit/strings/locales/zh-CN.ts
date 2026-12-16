@@ -35,6 +35,8 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Talk to {0}": "与 {0} 对话",
   "Start group with {0} Bots": "与 {0} 个 Bot 创建群组",
 
+  "Ask Amble": "询问 Amble",
+  "Make a Bot that answers questions about Amble.": "创建一个回答 Amble 相关问题的 Bot。",
   "New Bot": "新建 Bot",
   Name: "名称",
   "Give this Bot a name before sending a message.": "发送消息前，请先为此 Bot 命名。",

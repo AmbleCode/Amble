@@ -197,6 +197,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "productHelp.developerNote",
   "productHelp.sendComments",
   "productHelp.feedbackFailed",
+  "ambleHelper",
   // Added with the Files-tab office, Apple, spreadsheet and e-book readers.
   "panels.file.filePanels.builtin.office",
   "panels.file.filePanels.builtin.apple",

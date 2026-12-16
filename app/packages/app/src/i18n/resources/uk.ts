@@ -70,6 +70,7 @@ import { botsSettingsResources } from "./bots-settings";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
+import { ambleHelperResources } from "./amble-helper";
 import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { credentialPoolResources } from "./credential-pool";
@@ -188,6 +189,7 @@ const ukBase = {
   scheduleRunOn: scheduleRunOnResources["uk"],
   setupWalkthrough: setupWalkthroughResources["uk"],
   botsActions: botsActionsResources["uk"],
+  ambleHelper: ambleHelperResources["uk"],
   dependencyAlerts: dependencyAlertsResources["uk"],
   publicLinks: publicLinkResources["uk"],
   heldQueue: heldQueueResources.uk,

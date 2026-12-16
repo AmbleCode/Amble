@@ -158,8 +158,14 @@ non-English locales. This is not a claim of fully translated guide bodies or
 installed native-sheet acceptance.
 
 Reading Help needs no account, host connection, provider, permission request or
-inference. It creates no backend, route or agent. The future support assistant is
-outside this work. Newer Tasks, environment and Bot capabilities are described
+inference. It creates no backend, route or agent until someone presses **Ask Amble**
+in the footer. Ask Amble and the New Bot starter share the Amble Helper owner in
+`features/agent-session/bots/amble-helper/`: the first press makes the device Bot
+named **Amble Helper** from the shipped help content and opens it, later presses
+open the same Bot, and after deletion the next press makes a new one. It starts with
+no Space, computer binding, schedule or capability grant, and its instructions stay
+within the 16,000-character Bots limit and tell it to say when it does not know.
+Newer Tasks, environment and Bot capabilities are described
 conditionally and remain gated by their existing host, platform and permission
 owners. See the current
 [implementation and verification record](../../../../../../docs/implementation/help-support-v019-20261022.md)

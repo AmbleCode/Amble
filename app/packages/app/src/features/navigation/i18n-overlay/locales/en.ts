@@ -28,6 +28,7 @@ import { executionLocationResources } from "@/i18n/resources/execution-location"
 import { scheduleRunOnResources } from "@/i18n/resources/schedule-run-on";
 import { setupWalkthroughResources } from "@/i18n/resources/setup-walkthrough";
 import { botsActionsResources } from "@/i18n/resources/bots-actions";
+import { ambleHelperResources } from "@/i18n/resources/amble-helper";
 import { helpCenterEnglish } from "@/i18n/resources/help-center";
 import { enPorted } from "@/i18n/resources/amble-ported";
 import { enNavPorted } from "@/i18n/resources/amble-nav-ported";
@@ -108,6 +109,7 @@ export const enDelta = {
   scheduleRunOn: scheduleRunOnResources["en"],
   setupWalkthrough: setupWalkthroughResources.en,
   botsActions: botsActionsResources["en"],
+  ambleHelper: ambleHelperResources.en,
   extensionDemo: extensionDemoResources["en"],
   chatShare: chatShareResources["en"],
   shareIn: shareInResources["en"],
