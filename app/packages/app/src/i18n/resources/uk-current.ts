@@ -208,7 +208,6 @@ export const ukCurrent = {
     hostSections: {
       voice: "Голос",
       mcp: "Інструменти",
-      skills: "Навички",
       integrations: "Підключення",
       performance: "Продуктивність",
       network: "Мережа",

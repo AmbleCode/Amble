@@ -128,8 +128,8 @@ agents no longer has a Tools & Prompts tab.
 `amble-tools-page.tsx` exports `HostAmbleToolsSection`: the cross-computer access switches,
 real-browser profile, computer use, Conversation continuity, AG-UI providers and Metadata
 generation. It leaves out the controls the rows above it already own: the appended system
-prompt, Enable Amble tools, Browser tools and skills. Related tooling links open Skills and
-Terminals for the selected computer.
+prompt, Enable Amble tools, Browser tools and skills. It has no links to other pages: Skills
+is a tab of AI & agents and Terminals has its own row.
 
 The `tools`, `mcp` and `amble-tools` host slugs open the same page. Settings search finds
 Amble Tools by name and sends its rows to `tools`. The section reads panel visibility through
