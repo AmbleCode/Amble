@@ -75,6 +75,7 @@ export const arDelta = {
     clientCommands: {
       togglePet: "إظهار الحيوان الأليف العائم أو إخفاؤه",
       skillLibrary: "تصفح المهارات الجاهزة وأضفها إلى وكلائك",
+      delegate: "سلّم هذه الدردشة إلى بوت آخر",
       hatchPet: "استنساخ حيوان أليف جديد من وصف",
     },
   },

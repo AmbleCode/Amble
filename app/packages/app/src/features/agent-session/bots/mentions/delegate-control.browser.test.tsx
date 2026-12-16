@@ -5,6 +5,7 @@ import { page } from "vitest/browser";
 import { emptyDotsData, type DotsData } from "../model";
 import type { TagTarget } from "./tags";
 import { DelegateControl } from "./delegate-control";
+import { openDelegatePicker } from "./delegate-store";
 import { clearDelegateTarget, readDelegateTarget } from "./delegate-store";
 
 const state = vi.hoisted(() => ({
@@ -126,8 +127,8 @@ async function render() {
 
 test("the message box offers the other Bots, with what to hand each one", async () => {
   await render();
-  expect(document.body.textContent).toContain("Delegate to…");
-  await act(async () => page.getByTestId("composer-delegate").click());
+  expect(document.body.textContent).not.toContain("Delegate to…");
+  await act(async () => void openDelegatePicker(source));
   expect(document.body.textContent).toContain("Hand this chat to a Bot");
   expect(document.body.textContent).toContain("Researcher");
   expect(document.body.textContent).toContain("Long reading, source checks");
@@ -138,7 +139,7 @@ test("the message box offers the other Bots, with what to hand each one", async 
 
 test("choosing a Bot is the target the composer will hand to, and it can be removed", async () => {
   await render();
-  await act(async () => page.getByTestId("composer-delegate").click());
+  await act(async () => void openDelegatePicker(source));
   await act(async () => page.getByTestId("composer-delegate-target-researcher").click());
   expect(readDelegateTarget(source)).toMatchObject({
     name: "Researcher",
@@ -148,5 +149,5 @@ test("choosing a Bot is the target the composer will hand to, and it can be remo
   expect(document.body.textContent).toContain("To Researcher");
   await act(async () => page.getByTestId("composer-delegate-clear").click());
   expect(readDelegateTarget(source)).toBeNull();
-  expect(document.body.textContent).toContain("Delegate to…");
+  expect(document.body.textContent).not.toContain("To Researcher");
 });

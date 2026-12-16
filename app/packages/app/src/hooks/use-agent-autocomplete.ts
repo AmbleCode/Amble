@@ -191,6 +191,7 @@ const CLIENT_COMMAND_ICONS = {
   "hatch-pet": "command",
   "send-later": "command",
   "open-skill-library": "command",
+  delegate: "command",
 } as const satisfies Record<ClientSlashCommand["kind"], AutocompleteOption["icon"]>;
 
 interface CommandOptionContext {

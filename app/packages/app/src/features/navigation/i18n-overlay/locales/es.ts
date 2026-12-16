@@ -96,6 +96,7 @@ export const esDelta = {
     clientCommands: {
       togglePet: "Mostrar u ocultar la mascota flotante",
       skillLibrary: "Explora habilidades listas y añádelas a tus agentes",
+      delegate: "Pasa este chat a otro Bot",
       hatchPet: "Crear una mascota nueva a partir de una descripción",
     },
     github: {

@@ -75,6 +75,7 @@ export const koDelta = {
     clientCommands: {
       togglePet: "플로팅 펫 표시 또는 숨기기",
       skillLibrary: "준비된 스킬을 둘러보고 에이전트에 추가",
+      delegate: "이 채팅을 다른 Bot에게 맡기기",
       hatchPet: "설명으로 새 펫 부화시키기",
     },
   },
