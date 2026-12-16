@@ -76,8 +76,9 @@ describe("OAuth loopback connection", () => {
     expect(authorization.origin).toBe("https://accounts.google.com");
     expect(authorization.searchParams.get("code_challenge_method")).toBe("S256");
     expect(authorization.searchParams.get("scope")).toBe(
-      "https://www.googleapis.com/auth/gmail.readonly",
+      "https://www.googleapis.com/auth/gmail.readonly openid email",
     );
+    expect(authorization.searchParams.get("prompt")).toBe("select_account consent");
     const callback = callbackFrom(result.authorizationUrl);
     expect(callback.hostname).toBe("127.0.0.1");
     const badState = new URL(callback);
@@ -232,7 +233,10 @@ describe("OAuth loopback connection", () => {
     if (start.status !== "started") throw new Error();
     const authorization = new URL(start.authorizationUrl);
     expect(authorization.origin).toBe("https://login.microsoftonline.com");
-    expect(authorization.searchParams.get("scope")).toContain("offline_access");
+    expect(authorization.searchParams.get("scope")).toBe(
+      "https://graph.microsoft.com/Mail.Read openid profile email offline_access",
+    );
+    expect(authorization.searchParams.get("prompt")).toBe("select_account");
     const callback = callbackFrom(start.authorizationUrl);
     expect(callback.hostname).toBe("localhost");
     await fetch(callback);

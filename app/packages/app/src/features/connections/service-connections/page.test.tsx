@@ -721,6 +721,14 @@ describe("ServiceConnectionsPage", () => {
     expect(fixture.removeToken).not.toHaveBeenCalled();
   });
 
+  test("an installed OAuth service can switch to another account", async () => {
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-google-drive"));
+    fireEvent.click(view.getByTestId("service-connection-google-drive-switch-account"));
+    await vi.waitFor(() => expect(fixture.startOAuth).toHaveBeenCalledWith("google-drive"));
+    expect(fixture.disconnect).not.toHaveBeenCalled();
+  });
+
   test("an installed OAuth service disconnects through the connections RPC", async () => {
     const view = render(<ServiceConnectionsPage serverId="host" />);
     fireEvent.click(view.getByTestId("service-connection-google-drive"));

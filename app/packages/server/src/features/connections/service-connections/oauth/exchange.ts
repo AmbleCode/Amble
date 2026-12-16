@@ -14,7 +14,38 @@ const TokenSchema = z.object({
   refresh_token: z.string().min(1).max(16384).optional(),
   expires_in: z.number().positive().max(31536000),
   scope: z.string().max(8192).optional(),
+  // Display only, so an unexpected shape never fails a sign-in.
+  id_token: z.unknown().optional(),
 });
+
+const IdentityClaimsSchema = z.object({
+  email: z.unknown().optional(),
+  preferred_username: z.unknown().optional(),
+});
+
+/**
+ * The address to show for the connected account. The ID token comes straight from the provider's
+ * token endpoint over TLS and is used for display only, so its signature is not checked
+ * (OpenID Connect Core 3.1.3.7). Never use this value to authorize anything.
+ */
+function accountLabelFrom(idToken: unknown): string | undefined {
+  if (typeof idToken !== "string") return undefined;
+  const payload = idToken.split(".")[1];
+  if (!payload) return undefined;
+  try {
+    const claims = IdentityClaimsSchema.parse(
+      JSON.parse(Buffer.from(payload, "base64url").toString("utf8")),
+    );
+    for (const value of [claims.email, claims.preferred_username]) {
+      if (typeof value !== "string") continue;
+      const label = value.trim();
+      if (label.length > 0 && label.length <= 256 && !/[\p{Cc}\p{Cf}]/u.test(label)) return label;
+    }
+  } catch {
+    // Not a readable ID token: the connection simply shows no address.
+  }
+  return undefined;
+}
 
 export async function exchangeOAuthToken(input: {
   service: OAuthServiceDefinition;
@@ -77,7 +108,9 @@ export async function exchangeOAuthToken(input: {
       )
     )
       throw new Error();
+    const accountLabel = accountLabelFrom(token.id_token);
     return {
+      ...(accountLabel ? { accountLabel } : {}),
       accessToken: token.access_token,
       ...(token.refresh_token ? { refreshToken: token.refresh_token } : {}),
       expiresAt: input.now + token.expires_in * 1000,

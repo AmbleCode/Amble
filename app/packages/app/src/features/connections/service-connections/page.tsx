@@ -359,7 +359,8 @@ function ConnectionFooterAction({
   const { t } = useTranslation();
   if (hidden) return null;
   if (installed) {
-    return (
+    const id = `service-connection-${connection.providerId}`;
+    const disconnect = (
       <Button
         variant="outline"
         size={controlSize}
@@ -371,6 +372,28 @@ function ConnectionFooterAction({
       >
         {t("serviceConnections.actions.disconnect")}
       </Button>
+    );
+    if (connection.authKind !== "oauth") return disconnect;
+    return (
+      <>
+        {waiting ? (
+          <Button size={controlSize} variant="outline" onPress={onReopen} testID={`${id}-action`}>
+            {t("serviceConnections.actions.openSignIn")}
+          </Button>
+        ) : (
+          <Button
+            size={controlSize}
+            variant="outline"
+            loading={starting}
+            disabled={busy || starting || !canStartOAuthOnThisDevice}
+            onPress={onConnect}
+            testID={`${id}-switch-account`}
+          >
+            {t("serviceConnections.actions.switchAccount")}
+          </Button>
+        )}
+        {disconnect}
+      </>
     );
   }
   if (connection.authKind === "token") {
