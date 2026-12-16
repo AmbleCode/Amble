@@ -40,6 +40,10 @@ function consentAllows(serverId: string | null | undefined): boolean {
   return isThirdPartyAiAllowed("managed-voice") || hostVoiceTier(serverId) === "guest";
 }
 
+function needsConsent(tier: ReturnType<typeof hostVoiceTier>): boolean {
+  return (tier === "free" || tier === "pro") && !isThirdPartyAiAllowed("managed-voice");
+}
+
 /**
  * Why a press on a connected computer cannot record. Null while a dropped connection or a stopping
  * capture is the cause, because those clear themselves.
@@ -384,7 +388,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     // Guideline 5.1.2(i): explicit permission before audio reaches Groq. The composer's
     // microphone stays enabled without it, so the press has to say what to turn on.
     const tier = hostVoiceTier(optionsRef.current.serverId);
-    if (!isThirdPartyAiAllowed("managed-voice") && (tier === "free" || tier === "pro")) {
+    if (needsConsent(tier)) {
       reportError(
         new Error(DICTATION_THIRD_PARTY_AI_MESSAGE),
         "Dictation blocked by third-party AI consent",
@@ -641,13 +645,16 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
         });
       }
     };
-    const reconcile = () => {
-      if (timer) clearTimeout(timer);
+    const cancelIfNotPermitted = () => {
       const offline = !client?.isConnected || reconnectPendingRef.current;
       const permitted = offline
         ? isThirdPartyAiAllowed("managed-voice") || audioOwnerRef.current?.local === true
         : consentAllows(serverId);
       if (!permitted) cancelIfActive();
+    };
+    const reconcile = () => {
+      if (timer) clearTimeout(timer);
+      cancelIfNotPermitted();
       const info = serverId ? useSessionStore.getState().sessions[serverId]?.serverInfo : null;
       // Cached or expired status during an outage is not a revocation. Wait for
       // this host's new status before replaying, including after a long outage.
@@ -663,7 +670,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
         if (holdsAudio && info === disconnectedInfo) return;
         reconnectPendingRef.current = false;
         wakeDelivery();
-        if (!consentAllows(serverId)) cancelIfActive();
+        cancelIfNotPermitted();
       }
       const usage = serverId ? managedVoiceUsage(info) : null;
       if (!usage) {
