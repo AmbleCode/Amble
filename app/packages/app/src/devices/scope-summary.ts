@@ -8,7 +8,7 @@ const READ_ONLY_PERMISSIONS: ReadonlySet<DaemonPermission> = new Set([
 
 // What a host grants a Full Access connection: it leaves `app.share` out of every owner set
 // (server `authorization/owner-permissions.ts`), because owners share through `access.manage`.
-const FULL_ACCESS_PERMISSIONS = DAEMON_PERMISSIONS.filter(
+export const FULL_ACCESS_PERMISSIONS = DAEMON_PERMISSIONS.filter(
   (permission) => permission !== "app.share",
 );
 

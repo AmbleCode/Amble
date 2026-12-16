@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 import { deviceListResources } from "@/i18n/resources/device-list";
-import { permissionName } from "./permission-names";
+import { permissionItems, permissionName } from "./permission-names";
 
 describe("permissionName", () => {
   it.each(DAEMON_PERMISSIONS)("%s reads as words", (permission) => {
@@ -31,4 +31,25 @@ describe("permissionName", () => {
       }
     },
   );
+});
+
+describe("permissionItems", () => {
+  it("lists every Full Access permission, ticked only when held", () => {
+    const items = permissionItems(["daemon.read", "workspace.write"], i18n.t);
+    expect(items.map((item) => item.raw)).toEqual(
+      DAEMON_PERMISSIONS.filter((permission) => permission !== "app.share"),
+    );
+    expect(items.filter((item) => item.allowed).map((item) => item.raw)).toEqual([
+      "daemon.read",
+      "workspace.write",
+    ]);
+  });
+
+  it("lists app sharing only for a device that was given it", () => {
+    expect(permissionItems(["app.share"], i18n.t)).toContainEqual({
+      label: "Share apps",
+      raw: "app.share",
+      allowed: true,
+    });
+  });
 });

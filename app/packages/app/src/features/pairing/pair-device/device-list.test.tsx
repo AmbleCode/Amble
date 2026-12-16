@@ -189,8 +189,13 @@ it("labels an owner connection as full access and explains partial permissions i
   );
   expect(await view.findByText("See settings")).toBeTruthy();
   expect(view.getByText("Change files")).toBeTruthy();
-  expect(view.queryByText("daemon.read")).toBeNull();
-  expect(view.queryByText("workspace.write")).toBeNull();
+  // Every permission has a cell, held or not, with the computer's name for it underneath.
+  const cell = (raw: string) => within(view.getByTestId(`access-cell-${raw}`));
+  expect(cell("daemon.read").getByText("daemon.read")).toBeTruthy();
+  expect(view.getByLabelText("Change files: allowed")).toBeTruthy();
+  expect(view.getByLabelText("Change settings: not allowed")).toBeTruthy();
+  expect(view.getByLabelText("Manage devices: not allowed")).toBeTruthy();
+  expect(view.queryByTestId("access-cell-app.share")).toBeNull();
 });
 
 it("points device update guidance to Amble's update page", async () => {
