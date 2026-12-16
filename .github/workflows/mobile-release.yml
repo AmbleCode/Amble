@@ -5,8 +5,9 @@ name: Mobile release
 # which also advances the Play counter) starts it; it can also be run by hand on main.
 #
 #   automatic: checks -> numbers -> build and sign both apps -> TestFlight + Play internal testing
-#   one click: the `store-submission` environment requires approval, then App Review and the Play
-#              production track are submitted automatically with release/notes/<version>.md.
+#   one click: the `store-submission` environment requires approval, then the Play production track
+#              is submitted automatically with release/notes/<version>.md. App Review is submitted
+#              only while the variable IOS_APP_REVIEW is 'submit'.
 #
 # Runs only in the public repository, on free standard hosted runners. Signing secrets live in
 # environments limited to main; no secret reaches a pull request or a fork.
@@ -17,9 +18,9 @@ on:
   workflow_dispatch:
     inputs:
       watch_companion:
-        description: Include the Apple Watch app in the iOS build (TestFlight testing)
+        description: Include the Apple Watch app in the iOS build (a version bump on main always includes it)
         type: boolean
-        default: false
+        default: true
       home_widgets:
         description: Include the iPhone home screen widgets and reply Live Activity in the iOS build
         type: boolean
@@ -189,8 +190,9 @@ jobs:
       VERSION: ${{ needs.plan.outputs.version }}
       IOS_BUILD_NUMBER: ${{ needs.ios-number.outputs.build_number }}
       IOS_DISTRIBUTION: app-store
-      # Read by prebuild, signing, configure and both iOS checks. Empty unless asked for by hand.
-      LYRE_WATCH_COMPANION: ${{ inputs.watch_companion && '1' || '' }}
+      # Read by prebuild, signing, configure and both iOS checks. On for a version bump, because the
+      # App Store app has had the Watch app since 0.2.5; a run by hand can turn it off.
+      LYRE_WATCH_COMPANION: ${{ (github.event_name == 'push' || inputs.watch_companion) && '1' || '' }}
       # Read by prebuild, signing, configure and both iOS checks. Empty unless asked for by hand.
       LYRE_WIDGETS: ${{ inputs.home_widgets && '1' || '' }}
       # Xcode 27.2 is pinned; the repository variable can select another installed compiler.
@@ -237,8 +239,8 @@ jobs:
           IOS_DISTRIBUTION_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
           IOS_DISTRIBUTION_P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
           IOS_APP_STORE_PROFILE_BASE64: ${{ secrets.IOS_APP_STORE_PROFILE_BASE64 }}
-          IOS_WATCH_APP_STORE_PROFILE_BASE64: ${{ inputs.watch_companion && secrets.IOS_WATCH_APP_STORE_PROFILE_BASE64 || '' }}
-          IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ inputs.watch_companion && secrets.IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}
+          IOS_WATCH_APP_STORE_PROFILE_BASE64: ${{ env.LYRE_WATCH_COMPANION == '1' && secrets.IOS_WATCH_APP_STORE_PROFILE_BASE64 || '' }}
+          IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ env.LYRE_WATCH_COMPANION == '1' && secrets.IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}
           IOS_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ inputs.home_widgets && secrets.IOS_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}
         run: python3 scripts/apple-signing.py install
       - name: Install the locked CocoaPods toolchain outside source
@@ -499,10 +501,11 @@ jobs:
         run: |
           test "$NOTES" = true ||
             { echo "Add release/notes/$VERSION.md (first line '# Version $VERSION') and run this workflow again."; exit 1; }
-      # Set the repository variable IOS_APP_REVIEW to 'skip' to leave iOS on TestFlight and
-      # release only Android to production.
+      # Off unless the repository variable IOS_APP_REVIEW is 'submit': ios-submit writes the English
+      # release notes into What's New in every App Store language, replacing the translations.
+      # Otherwise iOS stays on TestFlight and is submitted by hand in App Store Connect.
       - name: Submit the TestFlight build for App Review
-        if: vars.IOS_APP_REVIEW != 'skip'
+        if: vars.IOS_APP_REVIEW == 'submit'
         env:
           ASC_API_KEY_BASE64: ${{ secrets.ASC_API_KEY_BASE64 }}
           ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
