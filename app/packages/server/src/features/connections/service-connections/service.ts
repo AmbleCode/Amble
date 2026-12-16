@@ -21,6 +21,13 @@ export interface ReadConnectionInput {
   signal?: AbortSignal;
 }
 
+const ACCESS_TOKEN_ERROR_MESSAGES = {
+  not_connected: "Connect this service on the selected computer first.",
+  needs_reauth: "The saved sign-in expired. Reconnect on the selected computer.",
+  rate_limited: "The service is rate limiting requests. Try again shortly.",
+  failed: "The service could not be reached to renew the sign-in. Try again shortly.",
+} as const;
+
 /** A pasted access token has no refresh path; providers usually issue one hour. */
 const PASTED_TOKEN_TTL_MS = 55 * 60 * 1000;
 
@@ -252,10 +259,7 @@ export function createServiceConnectionsService(options: CreateServiceConnection
         return {
           status: "error",
           code: token.code,
-          message:
-            token.code === "not_connected"
-              ? "Connect this service on the selected computer first."
-              : "The saved sign-in expired. Reconnect on the selected computer.",
+          message: ACCESS_TOKEN_ERROR_MESSAGES[token.code],
         };
       }
       assertAuthorized();
