@@ -56,6 +56,7 @@ import { duplicateBot, duplicateName } from "./settings/model";
 import { useBotsRosterPreferences } from "./settings/roster-preferences";
 import { BotStatusSection } from "./settings/status-section";
 import { BotPlaybooksSection } from "./settings/playbooks-section";
+import { BotCostSection } from "./cost-history/section";
 import { PaneRows, PaneSurfaceProvider } from "./settings/pane-rows";
 import { modelSummaryOf, voiceSummary } from "./settings/summaries";
 import { keepsBotModelSetting } from "./model-selection";
@@ -550,6 +551,7 @@ export function DotSettings({
   const modelHostName = actions.hosts?.find((host) => host.serverId === modelHost)?.label;
   // The computer that answers for this Bot's own rows: the one its model runs on, else its computer.
   const botServerId = modelHost ?? dot.computerBinding?.serverId ?? computerServerId ?? null;
+  const costServerId = computerServerId ?? botServerId;
   const capabilities = useBotSettingsCapabilities(botServerId);
   const rosterPreferences = useBotsRosterPreferences();
   const ring = useIncomingCallPrefsStore((state) => state.settings[dot.id] === "ring");
@@ -924,6 +926,7 @@ export function DotSettings({
             {computerRow}
           </PaneRows>
         </SettingsSection>
+        <BotCostSection botId={dot.id} serverId={costServerId} />
         <BotConnectionSection dot={dot} serverId={botServerId} />
         <SettingsSection title={t("What it works on")} testID="bot-settings-context">
           <PaneRows>
@@ -1034,6 +1037,7 @@ export function DotSettings({
                 <>
                   {computerRow}
                   {modelsRow}
+                  <BotCostSection botId={dot.id} serverId={costServerId} />
                 </>
               ),
             }}
