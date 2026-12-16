@@ -1,4 +1,4 @@
-import { FilePlus2, Wrench } from "lucide-react";
+import { Ellipsis, FilePlus2 } from "lucide-react";
 import { IconButton } from "../upstream/packages/ui/src/components/IconButton";
 import { useCodesignStore } from "../upstream/apps/desktop/src/renderer/src/store";
 
@@ -30,7 +30,7 @@ export function ThemeToggle() {
       onClick={() => __amble.openTools(designId, designId === null)}
     >
       {designId ? (
-        <Wrench className="h-[18px] w-[18px]" />
+        <Ellipsis className="h-[18px] w-[18px]" />
       ) : (
         <FilePlus2 className="h-[18px] w-[18px]" />
       )}

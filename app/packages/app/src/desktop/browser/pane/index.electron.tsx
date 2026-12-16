@@ -62,7 +62,6 @@ import {
   MousePointer2,
   RotateCw,
   X,
-  Wrench,
 } from "lucide-react-native";
 import { StyleSheet, useUnistyles, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
@@ -699,9 +698,7 @@ function BrowserProxyStatusPanel({
 
 function BrowserToolsButton({
   style,
-  studio,
 }: {
-  studio: boolean;
   style: (state: { hovered?: boolean; pressed?: boolean }) => StyleProp<ViewStyle>;
 }) {
   const { theme } = useUnistyles();
@@ -714,11 +711,7 @@ function BrowserToolsButton({
             testID="studio-browser-tools"
             style={style}
           >
-            {studio ? (
-              <Wrench size={ICON_SIZE.xs} color={theme.colors.foregroundMuted} />
-            ) : (
-              <Ellipsis size={16} color={theme.colors.foregroundMuted} />
-            )}
+            <Ellipsis size={16} color={theme.colors.foregroundMuted} />
           </DropdownMenuTrigger>
         </View>
       </TooltipTrigger>
@@ -977,30 +970,18 @@ function PreviewNavigationHeader({
 function BrowserToolbarButtons({
   visible,
   baseIconButtonStyle,
-  handleOpenDevTools,
   handleToggleElementSelector,
   handleToggleScreenshot,
   selectorMode,
 }: Pick<
   BrowserPaneChromeProps,
-  | "baseIconButtonStyle"
-  | "handleOpenDevTools"
-  | "handleToggleElementSelector"
-  | "handleToggleScreenshot"
-  | "selectorMode"
+  "baseIconButtonStyle" | "handleToggleElementSelector" | "handleToggleScreenshot" | "selectorMode"
 > & { visible: boolean }) {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
   if (!visible) return null;
   return (
     <>
-      <ToolbarButton
-        label={t("workspace.browser.controls.openDevTools")}
-        onPress={handleOpenDevTools}
-        style={baseIconButtonStyle}
-      >
-        <Wrench size={16} color={theme.colors.foregroundMuted} />
-      </ToolbarButton>
       <ToolbarButton
         label={
           selectorMode === "annotate"
@@ -1165,20 +1146,22 @@ export function BrowserPaneChrome({
           <BrowserToolbarButtons
             visible={!privatePartition && !fitToPane}
             baseIconButtonStyle={baseIconButtonStyle}
-            handleOpenDevTools={handleOpenDevTools}
             handleToggleElementSelector={handleToggleElementSelector}
             handleToggleScreenshot={handleToggleScreenshot}
             selectorMode={selectorMode}
           />
           {!privatePartition ? (
             <DropdownMenu>
-              <BrowserToolsButton style={baseIconButtonStyle} studio={fitToPane} />
+              <BrowserToolsButton style={baseIconButtonStyle} />
               <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  testID="browser-tools-open-devtools"
+                  onSelect={handleOpenDevTools}
+                >
+                  {t("workspace.browser.controls.openDevTools")}
+                </DropdownMenuItem>
                 {fitToPane && (
                   <>
-                    <DropdownMenuItem onSelect={handleOpenDevTools}>
-                      {t("workspace.browser.controls.openDevTools")}
-                    </DropdownMenuItem>
                     <DropdownMenuItem onSelect={handleToggleElementSelector}>
                       {selectorMode === "annotate"
                         ? t("workspace.browser.controls.cancelSelector")
