@@ -92,7 +92,7 @@ class PluginCompiler {
       serialization: "advanced",
       stdio: ["ignore", "inherit", "inherit", "ipc"],
       // Amble: hide compiler worker console on Windows.
-      windowsHide: true,
+      ...({ windowsHide: true } as const),
     });
     const exited = new Promise<void>((resolve) => {
       child.once("exit", () => resolve());

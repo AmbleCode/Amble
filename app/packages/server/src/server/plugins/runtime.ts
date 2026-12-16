@@ -345,7 +345,7 @@ function spawnPluginChild(): PluginChild {
     serialization: "advanced",
     stdio: ["ignore", "pipe", "pipe", "ipc"],
     // Amble: hide plugin worker console on Windows.
-    windowsHide: true,
+    ...({ windowsHide: true } as const),
   }) as PluginChild;
 }
 

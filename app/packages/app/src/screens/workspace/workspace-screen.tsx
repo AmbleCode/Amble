@@ -3918,7 +3918,6 @@ function WorkspaceScreenContent({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
     active: isRouteFocused,
-    compact: isMobile,
     scriptCount: workspaceScripts.length,
     onServiceStarted: handleScriptTerminalStarted,
   });
@@ -4206,6 +4205,7 @@ function WorkspaceScreenContent({
             onOpenProjectContext={workspaceDirectory ? openProjectContext : undefined}
             onOpenReviewPacket={workspaceDirectory ? openReviewPacket : undefined}
             onOpenDependencyAlerts={canOpenDependencyAlerts ? openDependencyAlerts : undefined}
+            onOpenPreviews={previewPicker.open}
             onOpenShareApp={openShareApp}
             onCopyWorkspacePath={handleCopyWorkspacePath}
             onCopyBranchName={handleCopyBranchName}
@@ -4242,6 +4242,7 @@ function WorkspaceScreenContent({
       openProjectContext,
       openShareApp,
       openReviewPacket,
+      previewPicker.open,
       showCreateBrowserTab,
       showWorkspaceSetup,
       workspaceDirectory,

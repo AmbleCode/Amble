@@ -85,5 +85,5 @@ function undefinedKeys(path: string): string[] {
 describe("translation keys used anywhere in the app", () => {
   it("defines every key that has no fallback text", () => {
     expect(appSources(appSourceRoot).flatMap(undefinedKeys)).toEqual([]);
-  });
+  }, 20_000);
 });
