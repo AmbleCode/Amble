@@ -3,11 +3,12 @@ import type {
   ServiceConnectionCategory,
   ServiceConnectionSummary,
 } from "@getpaseo/protocol/messages";
-import { filterConnectorRows } from "@/features/connections/connectors";
+import { connectorSignInIsOneClick, filterConnectorRows } from "@/features/connections/connectors";
 import {
   SERVICE_CONNECTION_CATEGORY_ORDER,
   filterServiceConnections,
   isInstalledConnection,
+  serviceSignInIsOneClick,
   type ConnectionView,
 } from "./model";
 
@@ -66,12 +67,25 @@ export function isInstalledEntry(entry: ConnectionEntry): boolean {
   );
 }
 
-/** Which of an app's two surfaces a card opens first: the one that already has something. */
+/**
+ * Which of an app's two surfaces a card opens first. The one that already has something wins.
+ * With neither in use it is the one-click sign-in, the account's before the agent tools'; a form
+ * opens first only when neither side has one.
+ */
 export function initialSurface(entry: ConnectionEntry): "agent" | "account" {
   if (!entry.agentApp) return "account";
   if (!entry.connection || entry.agentApp.account.state !== "not-connected") return "agent";
   const { status } = entry.connection;
-  return status === "connected" || status === "needs_reauth" ? "account" : "agent";
+  if (status === "connected" || status === "needs_reauth") return "account";
+  return serviceSignInIsOneClick(entry.connection) ? "account" : "agent";
+}
+
+/** True when the app has any way to connect that needs nothing typed. */
+export function entryHasOneClick(entry: ConnectionEntry): boolean {
+  return (
+    (entry.connection !== null && serviceSignInIsOneClick(entry.connection)) ||
+    (entry.agentApp !== null && connectorSignInIsOneClick(entry.agentApp.definition))
+  );
 }
 
 export function filterConnectionEntries(

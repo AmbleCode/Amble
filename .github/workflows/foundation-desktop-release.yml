@@ -278,6 +278,9 @@ jobs:
           git diff --exit-code
       - name: Build and smoke Linux x64 packages
         working-directory: app
+        env:
+          # Stamped into the compiled daemon; without it the build does not offer Google sign-in.
+          AMBLE_GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.AMBLE_GOOGLE_OAUTH_CLIENT_SECRET }}
         run: |
           set -euo pipefail
           npm run build:desktop:linux:updates -- --linux AppImage deb rpm tar.gz --x64

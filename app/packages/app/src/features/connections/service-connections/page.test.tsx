@@ -833,6 +833,30 @@ describe("one app list", () => {
     expect(view.getByTestId("connector-sheet-github")).toBeTruthy();
   });
 
+  test("opens a one-click account sign-in first, with agent tools behind a button", () => {
+    const row = agentApp("gmail", "Gmail", "Communication");
+    fixture.agentRows = [
+      { ...row, definition: { ...row.definition, requiresOwnOAuthClient: true } },
+    ];
+    fixture.connections = [
+      connection({
+        providerId: "gmail",
+        displayName: "Gmail",
+        category: "email",
+        authKind: "oauth",
+        status: "not_connected",
+      }),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getAllByTestId("service-connection-gmail")[0]);
+    const sheet = view.getByTestId("service-connection-sheet-gmail");
+    expect(within(sheet).getByTestId("service-connection-gmail-action")).toBeTruthy();
+    expect(within(sheet).queryByTestId("service-connection-gmail-client-form")).toBeNull();
+    expect(view.queryByTestId("connector-sheet-gmail")).toBeNull();
+    fireEvent.click(within(sheet).getByText("connectors.openAgentTools"));
+    expect(view.getByTestId("connector-sheet-gmail")).toBeTruthy();
+  });
+
   test("opens the account connection first when only it is in use", () => {
     fixture.connections = [
       connection({ providerId: "github", displayName: "GitHub", status: "connected" }),

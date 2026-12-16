@@ -7,7 +7,7 @@ import type {
 import { listIntegrationConnections } from "../integration-context/index.js";
 import { OAUTH_SERVICES, TOKEN_SERVICES, findOAuthService } from "./catalog.js";
 import { ServiceConnectionError } from "./errors.js";
-import { findContentAdapter } from "./oauth/adapters.js";
+import { findContentAdapter, invalidParamsMessage } from "./oauth/adapters.js";
 import { loadOAuthClients, saveOAuthClients, type OAuthClients } from "./oauth/clients.js";
 import type { ConnectionsReadOutcome } from "./oauth/content.js";
 import { createOAuthFlow } from "./oauth/flow.js";
@@ -82,17 +82,22 @@ export function createServiceConnectionsService(options: CreateServiceConnection
       // The same lookup `read` uses, so the sheet cannot disagree with the read tool.
       contentReadable: findContentAdapter(providerId) !== null,
     };
+    // Signing in again needs a client too, so say so instead of offering Reconnect.
+    const reauth = {
+      status: "needs_reauth" as const,
+      ...(clients()[service.family] ? {} : { unavailableReason: "oauth_not_configured" as const }),
+    };
     try {
       const credential = store.read(providerId);
       if (credential)
         return {
           ...base,
-          status: credential.expiresAt <= now() ? "needs_reauth" : "connected",
+          ...(credential.expiresAt <= now() ? reauth : { status: "connected" as const }),
           connectedAt: credential.connectedAt,
           ...(credential.accountLabel ? { accountLabel: credential.accountLabel } : {}),
         };
     } catch {
-      return { ...base, status: "needs_reauth" };
+      return { ...base, ...reauth };
     }
     return clients()[service.family]
       ? { ...base, status: "not_connected" }
@@ -141,7 +146,17 @@ export function createServiceConnectionsService(options: CreateServiceConnection
       const result = flow.status(attemptId);
       return {
         attemptStatus: result.attemptStatus,
-        ...(result.providerId ? { connection: summary(result.providerId) } : {}),
+        ...(result.providerId
+          ? {
+              connection: {
+                ...summary(result.providerId),
+                // The provider refused this computer's client, so the app can say why.
+                ...(result.clientRejected
+                  ? { unavailableReason: "oauth_not_configured" as const }
+                  : {}),
+              },
+            }
+          : {}),
       };
     },
     disconnect(providerId: string): ServiceConnectionSummary {
@@ -268,6 +283,15 @@ export function createServiceConnectionsService(options: CreateServiceConnection
         ...(input.signal ? { signal: input.signal } : {}),
       });
       assertAuthorized();
+      if (outcome.status === "error" && outcome.code === "invalid_input") {
+        const message = invalidParamsMessage(
+          adapter,
+          input.providerId,
+          input.operation,
+          input.params ?? {},
+        );
+        if (message) return { ...outcome, message };
+      }
       return outcome;
     },
     revoke() {

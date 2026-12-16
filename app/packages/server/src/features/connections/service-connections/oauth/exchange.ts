@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { OAuthServiceDefinition } from "../catalog.js";
-import { ServiceConnectionError } from "../errors.js";
+import { OAuthClientRejectedError, ServiceConnectionError } from "../errors.js";
 import { OAUTH_ENDPOINTS, type OAuthClients } from "./clients.js";
 import type { OAuthCredential } from "./storage.js";
 
@@ -15,6 +15,39 @@ const TokenSchema = z.object({
   expires_in: z.number().positive().max(31536000),
   scope: z.string().max(8192).optional(),
 });
+
+/**
+ * Whether an error response says the client registration itself is unusable. Only the
+ * standard code and a fixed phrase are read, from a bounded body; nothing is kept.
+ */
+async function isClientRejection(response: Response): Promise<boolean> {
+  const reader = response.body?.getReader();
+  if (!reader) return false;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      size += part.value.byteLength;
+      if (size > 4096) return false;
+      chunks.push(part.value);
+    }
+    const body = z
+      .object({ error: z.string(), error_description: z.string().optional() })
+      .parse(JSON.parse(Buffer.concat(chunks).toString("utf8")));
+    return (
+      body.error === "invalid_client" ||
+      body.error === "unauthorized_client" ||
+      (body.error === "invalid_request" && /client_secret/i.test(body.error_description ?? ""))
+    );
+  } catch {
+    return false;
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
 
 export async function exchangeOAuthToken(input: {
   service: OAuthServiceDefinition;
@@ -46,7 +79,8 @@ export async function exchangeOAuthToken(input: {
       signal,
     });
     if (!response.ok || !response.body) {
-      await response.body?.cancel();
+      if (!response.ok && (await isClientRejection(response))) throw new OAuthClientRejectedError();
+      await response.body?.cancel().catch(() => {});
       throw new Error();
     }
     const reader = response.body.getReader();
@@ -84,7 +118,8 @@ export async function exchangeOAuthToken(input: {
       scopes,
       connectedAt: new Date(input.now).toISOString(),
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof OAuthClientRejectedError) throw error;
     throw new ServiceConnectionError("CONNECTIONS_OAUTH_FAILED");
   }
 }

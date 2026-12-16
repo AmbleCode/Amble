@@ -40,6 +40,8 @@ export interface OAuthContentAdapter {
   readonly providerIds: readonly string[];
   /** Strict per-operation input schemas; the adapter validates them itself. */
   readonly operations: Readonly<Record<string, z.ZodTypeAny>>;
+  /** The operations one provider id actually serves; `operations` is the whole family's. */
+  operationsFor(providerId: string): Readonly<Record<string, z.ZodTypeAny>>;
   read(request: ContentRequest): Promise<ConnectionsReadOutcome>;
 }
 

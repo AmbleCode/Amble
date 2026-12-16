@@ -124,6 +124,33 @@ export function connectorAuthModes(definition: ConnectorDefinition): ConnectorAu
   return modes;
 }
 
+/**
+ * True when connecting takes a sign-in and nothing else: the vendor registers Amble's client
+ * itself, so there is no client ID, secret or key to type.
+ */
+export function connectorSignInIsOneClick(definition: ConnectorDefinition): boolean {
+  return (
+    definition.availability === "general" &&
+    !definition.requiresOwnOAuthClient &&
+    connectorAuthModes(definition).includes("oauth2")
+  );
+}
+
+/**
+ * The way of connecting a sheet opens on. A saved connection keeps the way it was made; anything
+ * not connected opens on sign-in when that is one click. The other ways stay behind a button.
+ */
+export function connectorInitialMode(row: ConnectorRow): ConnectorAuthMode {
+  const { account, definition } = row;
+  const modes = connectorAuthModes(definition);
+  if (account.state === "not-connected" && connectorSignInIsOneClick(definition)) return "oauth2";
+  if (account.authKind) {
+    const own: ConnectorAuthMode = account.authKind === "oauth2" ? "oauth2" : "key";
+    if (modes.includes(own)) return own;
+  }
+  return modes[0] ?? "oauth2";
+}
+
 export type ConnectorPrimaryKind =
   | "connect-oauth"
   | "connect-key"

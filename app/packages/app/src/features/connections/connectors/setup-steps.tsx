@@ -14,6 +14,7 @@ import {
   connectorKeyHintHost,
   connectorLinkHost,
   connectorSetupSteps,
+  connectorSignInIsOneClick,
   connectorText,
   isGoogleConnector,
   type ConnectorAuthMode,
@@ -360,14 +361,17 @@ const STEP_TITLE_KEYS: Record<ConnectorStep["id"], string> = {
 };
 
 /**
- * The guided setup for one way of connecting: ordered steps, each with its vendor link or its
- * field. A plain sign-in is a single step and carries no numbers. Nothing here sends anything;
- * the main action in the sheet footer does.
+ * How the other way of connecting is reached. An app with a one-click sign-in shows that alone,
+ * with the key behind a secondary button; otherwise both ways are offered side by side.
  */
-export function ConnectorSetup(props: ConnectorSetupProps) {
+function ModeChoice({
+  definition,
+  mode,
+  modes,
+  onMode,
+  busy,
+}: Pick<ConnectorSetupProps, "definition" | "mode" | "modes" | "onMode" | "busy">) {
   const { t } = useTranslation();
-  const { definition, mode, modes, onMode } = props;
-  const steps = useMemo(() => connectorSetupSteps(definition, mode), [definition, mode]);
   const options = useMemo<SegmentedControlOption<ConnectorAuthMode>[]>(
     () => [
       {
@@ -383,20 +387,54 @@ export function ConnectorSetup(props: ConnectorSetupProps) {
     () => options.filter((option) => modes.includes(option.value)),
     [modes, options],
   );
+  const other: ConnectorAuthMode = mode === "key" ? "oauth2" : "key";
+  const switchMode = useCallback(() => onMode(other), [onMode, other]);
+  if (modes.length < 2) return null;
+  if (connectorSignInIsOneClick(definition)) {
+    return (
+      <View style={styles.linkRow}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onPress={switchMode}
+          disabled={busy}
+          testID={other === "key" ? "connector-mode-key" : "connector-mode-oauth"}
+        >
+          {tx(t, other === "key" ? "modeKey" : "modeOauth")}
+        </Button>
+      </View>
+    );
+  }
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={tx(t, "modeLabel")}>
+      <SegmentedControl
+        options={available}
+        value={mode}
+        onValueChange={onMode}
+        size="sm"
+        fill
+        testID="connector-mode"
+      />
+    </View>
+  );
+}
+
+/**
+ * The guided setup for one way of connecting: ordered steps, each with its vendor link or its
+ * field. A plain sign-in is a single step and carries no numbers. Nothing here sends anything;
+ * the main action in the sheet footer does.
+ */
+export function ConnectorSetup(props: ConnectorSetupProps) {
+  const { t } = useTranslation();
+  const { definition, mode, modes, onMode, busy } = props;
+  const steps = useMemo(() => connectorSetupSteps(definition, mode), [definition, mode]);
+  const oneClick = connectorSignInIsOneClick(definition);
+  const choice = (
+    <ModeChoice definition={definition} mode={mode} modes={modes} onMode={onMode} busy={busy} />
+  );
   return (
     <View style={styles.setup} testID="connector-setup">
-      {modes.length > 1 ? (
-        <View accessibilityRole="radiogroup" accessibilityLabel={tx(t, "modeLabel")}>
-          <SegmentedControl
-            options={available}
-            value={mode}
-            onValueChange={onMode}
-            size="sm"
-            fill
-            testID="connector-mode"
-          />
-        </View>
-      ) : null}
+      {oneClick ? null : choice}
       {steps.map((step, index) => (
         <Step
           key={step.id}
@@ -407,6 +445,7 @@ export function ConnectorSetup(props: ConnectorSetupProps) {
           <StepContent step={step} props={props} />
         </Step>
       ))}
+      {oneClick ? choice : null}
     </View>
   );
 }

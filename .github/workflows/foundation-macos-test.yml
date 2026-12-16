@@ -251,6 +251,8 @@ jobs:
         working-directory: app
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'true'
+          # Stamped into the compiled daemon; without it the build does not offer Google sign-in.
+          AMBLE_GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.AMBLE_GOOGLE_OAUTH_CLIENT_SECRET }}
           # The packaging hook runs the payload audit from the repository scripts folder.
           NODE_PATH: ${{ github.workspace }}/app/node_modules
           # The renderer export does not finish within the job under a 4 GiB heap and Metro's default

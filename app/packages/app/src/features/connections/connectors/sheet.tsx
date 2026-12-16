@@ -12,6 +12,7 @@ import {
   connectorClientKept,
   connectorConnectRequest,
   connectorErrorText,
+  connectorInitialMode,
   connectorMenuActions,
   connectorPrimaryAction,
   connectorStage,
@@ -38,16 +39,6 @@ const tx = (t: Translate, key: string, values?: Record<string, unknown>) =>
 
 /** While a sign-in is open in the host's browser the sheet re-reads the app this often. */
 export const SIGN_IN_POLL_MS = 3000;
-
-function initialMode(row: ConnectorRow): ConnectorAuthMode {
-  const { account, definition } = row;
-  const modes = connectorAuthModes(definition);
-  if (account.authKind) {
-    const own: ConnectorAuthMode = account.authKind === "oauth2" ? "oauth2" : "key";
-    if (modes.includes(own)) return own;
-  }
-  return modes[0] ?? "oauth2";
-}
 
 /**
  * One app, one next step. The footer carries the single main action for the app's state
@@ -91,7 +82,7 @@ export function ConnectorSheet({
   const stage = connectorStage(account);
   const status = connectorStatus(account);
   const modes = useMemo(() => connectorAuthModes(definition), [definition]);
-  const [mode, setMode] = useState<ConnectorAuthMode>(() => initialMode(row));
+  const [mode, setMode] = useState<ConnectorAuthMode>(() => connectorInitialMode(row));
   const [reconnecting, setReconnecting] = useState(false);
   const [key, setKey] = useState("");
   // The host reports the client ID it kept (never a secret), so the field starts filled.

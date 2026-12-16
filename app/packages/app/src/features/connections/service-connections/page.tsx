@@ -102,6 +102,8 @@ function oauthFailureKey(code: string): string {
       return "serviceConnections.oauth.expired";
     case "failed":
       return "serviceConnections.oauth.failed";
+    case "client_rejected":
+      return "serviceConnections.oauth.clientRejected";
     case "open_failed":
       return "serviceConnections.oauth.openFailed";
     default:

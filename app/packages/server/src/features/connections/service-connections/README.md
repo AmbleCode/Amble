@@ -28,8 +28,12 @@ configuration returns `oauth_not_configured`, with no provider request or listen
 Endpoints and scopes come from the reviewed catalog, never from wire arguments.
 
 Two connection paths exist for these services. The durable one is Amble sign-in:
-`oauth/default-clients.ts` carries the shipped client IDs (public identifiers, no
-secret), and the host file overrides them per vendor. The manual one is
+`oauth/default-clients.ts` carries the shipped client IDs, and the host file overrides
+them per vendor. Microsoft's is a public client. Google's token endpoint requires the
+desktop client's secret even with PKCE, so Google is shipped only when the build had
+`AMBLE_GOOGLE_OAUTH_CLIENT_SECRET`: `scripts/stamp-oauth-client-secrets.mjs` writes it
+into the compiled `oauth/packaged-secrets.js` after `tsc`. The source module stays empty,
+and a build without the variable reports Google as `oauth_not_configured`. The manual one is
 `connections.oauth.token.save.request`: the owner pastes an access token the provider
 issued, and it is stored encrypted with the provider's usual hour. A pasted token has
 no refresh path, so the row returns to `needs_reauth` when it lapses; the sheet says

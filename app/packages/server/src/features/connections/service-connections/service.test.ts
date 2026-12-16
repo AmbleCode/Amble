@@ -4,7 +4,8 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { ServiceConnectionSummarySchema } from "@getpaseo/protocol/messages";
 import { OAUTH_SERVICES, TOKEN_SERVICES } from "./catalog.js";
 import { contentOperations } from "./oauth/adapters.js";
-import { LYRE_OAUTH_CLIENTS } from "./oauth/default-clients.js";
+import { LYRE_OAUTH_CLIENTS, shippedOAuthClients } from "./oauth/default-clients.js";
+import { loadOAuthClients, saveOAuthClients } from "./oauth/clients.js";
 import { createOAuthCredentialStore } from "./oauth/storage.js";
 import { connectionFixture } from "./test-fixtures.js";
 
@@ -66,15 +67,57 @@ describe("Connections catalog and authority", () => {
     });
     expect(await service.start("slack")).toMatchObject({ status: "error", code: "unsupported" });
   });
-  it("offers sign-in for both vendors with the shipped registrations and no host file", () => {
-    const service = fixture.service({ paseoHome: fixture.home(), isAuthorized: () => true });
+  it("does not offer Google sign-in in a build with no client secret", async () => {
+    expect(shippedOAuthClients({}).google).toBeUndefined();
+    const service = fixture.service({
+      paseoHome: fixture.home(),
+      isAuthorized: () => true,
+      clients: shippedOAuthClients({}),
+    });
+    expect(service.list().find((connection) => connection.providerId === "gmail")).toMatchObject({
+      status: "unavailable",
+      unavailableReason: "oauth_not_configured",
+    });
+    expect(service.list().find((connection) => connection.providerId === "outlook")).toMatchObject({
+      status: "not_connected",
+    });
+    expect(await service.start("gmail")).toMatchObject({ code: "oauth_not_configured" });
+  });
+  it("offers sign-in for both vendors in a build that has the secret", () => {
+    const service = fixture.service({
+      paseoHome: fixture.home(),
+      isAuthorized: () => true,
+      clients: shippedOAuthClients({ google: "synthetic" }),
+    });
     for (const providerId of ["gmail", "outlook"])
       expect(
         service.list().find((connection) => connection.providerId === providerId),
       ).toMatchObject({ status: "not_connected" });
   });
+  it("does not offer Reconnect for an expired sign-in this build cannot renew", () => {
+    const home = fixture.home();
+    createOAuthCredentialStore(home).write("gmail", {
+      accessToken: "synthetic",
+      expiresAt: 1,
+      scopes: [],
+      connectedAt: new Date(0).toISOString(),
+    });
+    const service = fixture.service({ paseoHome: home, isAuthorized: () => true, clients: {} });
+    expect(service.list().find((connection) => connection.providerId === "gmail")).toMatchObject({
+      status: "needs_reauth",
+      unavailableReason: "oauth_not_configured",
+    });
+  });
+  it("lets a host's own client file win over the shipped registration", () => {
+    const home = fixture.home();
+    saveOAuthClients(home, "google", { clientId: "host-client", clientSecret: "host-synthetic" });
+    expect(loadOAuthClients(home).google).toEqual({
+      clientId: "host-client",
+      clientSecret: "host-synthetic",
+    });
+  });
   it("saves an OAuth client on this computer and makes that vendor connectable", () => {
-    // Both vendors ship a registration, so drop Microsoft's to cover a vendor without one.
+    // Microsoft ships a registration, so drop it to cover a vendor without one.
     const shippedMicrosoft = LYRE_OAUTH_CLIENTS.microsoft;
     delete LYRE_OAUTH_CLIENTS.microsoft;
     onTestFinished(() => {
@@ -87,8 +130,8 @@ describe("Connections catalog and authority", () => {
     const find = (providerId: string) =>
       service.list().find((connection) => connection.providerId === providerId);
 
-    // Google ships with the build, so it is connectable without a host file.
-    expect(find("gmail")).toMatchObject({ status: "not_connected" });
+    // A source build has no Google client secret, so Google starts unavailable.
+    expect(find("gmail")).toMatchObject({ status: "unavailable" });
     // Without a registration, a vendor stays unavailable until the host adds one.
     expect(find("outlook")).toMatchObject({
       status: "unavailable",

@@ -325,6 +325,7 @@ jobs:
           AMBLE_AZURE_CLIENT_SECRET: ${{ secrets.AMBLE_AZURE_CLIENT_SECRET }}
           WIN_CSC_LINK: ${{ secrets.AMBLE_WINDOWS_PFX_BASE64 }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.AMBLE_WINDOWS_PFX_PASSWORD }}
+          AMBLE_GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.AMBLE_GOOGLE_OAUTH_CLIENT_SECRET }}
         run: |
           $ErrorActionPreference = 'Stop'
           Set-Location $env:CONTROL

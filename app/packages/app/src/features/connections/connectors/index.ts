@@ -17,6 +17,8 @@ export {
   connectorHost,
   connectorKeyHintHost,
   connectorAuthModes,
+  connectorInitialMode,
+  connectorSignInIsOneClick,
   connectorMenuActions,
   connectorPermissionKinds,
   connectorPrimaryAction,
