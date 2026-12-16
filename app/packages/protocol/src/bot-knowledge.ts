@@ -91,6 +91,24 @@ export const BotSpecialistMemorySchema = z.strictObject({
   origin: BotKnowledgeOriginSchema,
   updatedAt: revision,
 });
+export const BotMemorySnapshotSchema = z.strictObject({
+  title: z.string().max(160),
+  text: z.string().max(4000),
+  enabled: z.boolean(),
+  deleted: z.boolean(),
+});
+export const BotMemoryHistoryEntrySchema = z.strictObject({
+  id: z.string().min(1).max(120),
+  memoryId: z.string().min(1).max(200),
+  actor: z.enum(["owner", "bot"]),
+  action: z.enum(["create", "edit", "delete", "approve"]),
+  at: z.number(),
+  before: BotMemorySnapshotSchema.nullable(),
+  after: BotMemorySnapshotSchema.nullable(),
+  undoneAt: z.number().nullable(),
+});
+export type BotMemorySnapshot = z.infer<typeof BotMemorySnapshotSchema>;
+export type BotMemoryHistoryEntry = z.infer<typeof BotMemoryHistoryEntrySchema>;
 export const BotLearningProposalSchema = z.strictObject({
   id,
   requestId: id,
@@ -169,6 +187,13 @@ export const BotKnowledgeRequestSchema = z.discriminatedUnion("action", [
     agentId: id,
     memoryId: id,
     expectedRevision: revision,
+  }),
+  /** Owner-only: recent memory changes, newest first, with before/after snapshots. */
+  z.strictObject({ action: z.literal("list_memory_history"), agentId: id }),
+  z.strictObject({
+    action: z.literal("undo_memory_change"),
+    agentId: id,
+    historyId: id,
   }),
   z.strictObject({
     action: z.literal("propose_learning"),
@@ -296,6 +321,10 @@ export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("binding"), binding: BotKnowledgeBindingSchema }),
   z.strictObject({ type: z.literal("capture"), capture: BotResearchCaptureSchema }),
   z.strictObject({ type: z.literal("memory"), memory: BotSpecialistMemorySchema }),
+  z.strictObject({
+    type: z.literal("memory-history"),
+    entries: z.array(BotMemoryHistoryEntrySchema).max(200),
+  }),
   z.strictObject({ type: z.literal("proposal"), proposal: BotLearningProposalSchema }),
   z.strictObject({ type: z.literal("skills"), skills: z.array(BotKnowledgeSkillSchema).max(256) }),
   z.object({ type: z.literal("memory-marks"), marks: z.array(BotMemoryMarkSchema).max(128) }),

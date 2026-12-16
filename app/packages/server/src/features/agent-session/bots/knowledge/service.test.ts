@@ -974,4 +974,141 @@ describe("Bot skill switches", () => {
       "BOT_KNOWLEDGE_DENIED",
     );
   });
+
+  describe("Bot memory history", () => {
+    function withHistory() {
+      const store = new Map<string, unknown>();
+      const f = fixture({
+        memoryHistory: {
+          load: async (owner) => structuredClone(store.get(owner) ?? null),
+          save: async (owner, state) => {
+            store.set(owner, structuredClone(state));
+          },
+        },
+      });
+      return { ...f, historyStore: store };
+    }
+    const history = async (f: ReturnType<typeof withHistory>) =>
+      result(
+        await f.run({ action: "list_memory_history", agentId: "agent" }),
+        "memory-history",
+      ).entries;
+
+    it("records who changed a memory with before and after, and undoes an edit once", async () => {
+      const f = withHistory();
+      await f.bind();
+      await f.run({
+        action: "save_memory",
+        agentId: "agent",
+        memoryId: "memory",
+        expectedRevision: 0,
+        title: "First title",
+        text: "First text",
+        enabled: true,
+      });
+      let entries = await history(f);
+      expect(entries).toHaveLength(1);
+      expect(entries[0]).toMatchObject({
+        actor: "owner",
+        action: "create",
+        before: null,
+        after: { title: "First title", text: "First text", enabled: true, deleted: false },
+        undoneAt: null,
+      });
+      await f.run({
+        action: "save_memory",
+        agentId: "agent",
+        memoryId: "memory",
+        expectedRevision: 1,
+        title: "Second title",
+        text: "Second text",
+        enabled: true,
+      });
+      entries = await history(f);
+      expect(entries[0]).toMatchObject({
+        action: "edit",
+        before: { title: "First title", text: "First text" },
+        after: { title: "Second title", text: "Second text" },
+      });
+      await f.run({
+        action: "undo_memory_change",
+        agentId: "agent",
+        historyId: entries[0]!.id,
+      });
+      expect((await f.snapshot()).memories.find((row) => row.id === "memory")).toMatchObject({
+        title: "First title",
+        text: "First text",
+        revision: 3,
+      });
+      await expect(
+        f.run({
+          action: "undo_memory_change",
+          agentId: "agent",
+          historyId: entries[0]!.id,
+        }),
+      ).rejects.toThrow("BOT_KNOWLEDGE_CONFLICT");
+      expect((await history(f))[0]?.undoneAt).not.toBeNull();
+    });
+
+    it("undoes a delete and a Bot-approved memory, and refuses stale undo", async () => {
+      const f = withHistory();
+      await f.bind();
+      await f.run({
+        action: "save_memory",
+        agentId: "agent",
+        memoryId: "memory",
+        expectedRevision: 0,
+        title: "Keep me",
+        text: "Useful fact",
+        enabled: true,
+      });
+      await f.run({
+        action: "delete_memory",
+        agentId: "agent",
+        memoryId: "memory",
+        expectedRevision: 1,
+      });
+      let entries = await history(f);
+      expect(entries[0]).toMatchObject({
+        action: "delete",
+        before: { deleted: false },
+        after: { deleted: true },
+      });
+      await f.run({
+        action: "undo_memory_change",
+        agentId: "agent",
+        historyId: entries[0]!.id,
+      });
+      expect((await f.snapshot()).memories.find((row) => row.id === "memory")).toMatchObject({
+        title: "Keep me",
+        deleted: false,
+        enabled: true,
+      });
+      await f.run({
+        action: "save_memory",
+        agentId: "agent",
+        memoryId: "memory",
+        expectedRevision: 3,
+        title: "Changed again",
+        text: "Newer fact",
+        enabled: true,
+      });
+      entries = await history(f);
+      await expect(
+        f.run({
+          action: "undo_memory_change",
+          agentId: "agent",
+          historyId: entries[2]!.id,
+        }),
+      ).rejects.toThrow("BOT_KNOWLEDGE_CONFLICT");
+      const c = result(await f.capture(), "capture").capture;
+      const proposal = result(await f.propose([c.id]), "proposal").proposal;
+      await f.decide(proposal);
+      entries = await history(f);
+      expect(entries[0]).toMatchObject({ actor: "bot", action: "approve" });
+      await expect(
+        f.run({ action: "list_memory_history", agentId: "agent" }, f.agent),
+      ).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
+    });
+  });
 });

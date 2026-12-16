@@ -16,6 +16,8 @@ import type {
   BotKnowledgeResult,
   BotKnowledgeSkill,
   BotLearningProposal,
+  BotMemoryHistoryEntry,
+  BotMemorySnapshot,
   BotResearchCapture,
   BotSpecialistMemory,
 } from "@getpaseo/protocol/bot-knowledge";
@@ -1235,6 +1237,63 @@ function filterMemories(memories: BotSpecialistMemory[], filter: string) {
     ? memories.filter((row) => `${row.title} ${row.text}`.toLocaleLowerCase().includes(needle))
     : memories;
 }
+function memorySnapshotLabel(snapshot: BotMemorySnapshot, t: (key: string) => string) {
+  const state = snapshot.deleted ? t("Deleted") : snapshot.enabled ? t("On") : t("Off");
+  return `${state} · ${snapshot.title}: ${snapshot.text}`;
+}
+function MemoryHistorySection({
+  history,
+  disabled,
+  busy,
+  onUndo,
+}: {
+  history: BotMemoryHistoryEntry[] | null;
+  disabled: boolean;
+  busy: boolean;
+  onUndo(entry: BotMemoryHistoryEntry): void;
+}) {
+  const { t } = useTranslation();
+  if (!history?.length) return null;
+  return (
+    <SettingsSection title={t("Recent memory changes")}>
+      <View style={styles.section}>
+        {history.map((entry) => {
+          const who = entry.actor === "bot" ? t("Bot") : t("You");
+          const action =
+            entry.action === "create"
+              ? t("added this memory")
+              : entry.action === "edit"
+                ? t("edited this memory")
+                : entry.action === "delete"
+                  ? t("deleted this memory")
+                  : t("Bot proposed this memory");
+          return (
+            <View key={entry.id} style={styles.record}>
+              <Text style={styles.text}>
+                {who} · {action}
+              </Text>
+              <Text style={styles.muted} numberOfLines={3}>
+                {t("Before")}: {entry.before ? memorySnapshotLabel(entry.before, t) : t("None")}
+              </Text>
+              <Text style={styles.muted} numberOfLines={3}>
+                {t("After")}: {entry.after ? memorySnapshotLabel(entry.after, t) : t("None")}
+              </Text>
+              <View style={styles.actions}>
+                <Button
+                  variant="ghost"
+                  disabled={disabled || busy || entry.undoneAt !== null}
+                  onPress={() => onUndo(entry)}
+                >
+                  {entry.undoneAt !== null ? t("Undone") : t("Undo")}
+                </Button>
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    </SettingsSection>
+  );
+}
 function MemoriesSection({
   target,
   dot,
@@ -1325,6 +1384,17 @@ function MemoriesSection({
   const newMemory = useCallback(
     () => setDraft({ id: ports.createId(), title: "", text: "", revision: 0, enabled: true }),
     [ports],
+  );
+  const undoMemory = useCallback(
+    async (entry: BotMemoryHistoryEntry) => {
+      const result = await model.execute({
+        action: "undo_memory_change",
+        agentId: target.agentId,
+        historyId: entry.id,
+      });
+      if (result?.type === "memory-history") notify(t("Memory change undone."));
+    },
+    [model, target.agentId, notify, t],
   );
   const reviewMemory = useCallback(
     async (memory: BotSpecialistMemory) => {
@@ -1458,6 +1528,12 @@ function MemoriesSection({
         />
       ))}
       <MemoryListState loaded={!!snapshot} total={memories.length} shown={shownMemories.length} />
+      <MemoryHistorySection
+        history={state.history}
+        disabled={disabled}
+        busy={state.busy}
+        onUndo={(entry) => void undoMemory(entry)}
+      />
       {legacyProjectMemory && (
         <Button variant="outline" onPress={toggleProject}>
           {projectOpen ? t("Hide project brief") : t("Open project brief")}

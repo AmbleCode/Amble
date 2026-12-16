@@ -2,6 +2,7 @@ export { BotsKnowledgeService } from "./service.js";
 export { FileBotsKnowledgePersistence } from "./persistence.js";
 export { FileBotsSkillGrantsPersistence } from "./skill-grants.js";
 export { FileBotsMemoryMarksPersistence } from "./memory-marks.js";
+export { FileBotsMemoryHistoryPersistence } from "./memory-history.js";
 export { registerBotsKnowledgeToolsInScope, type BotsKnowledgeToolPort } from "./tools.js";
 export {
   BotsKnowledgeError,
