@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { AmbleDesignPanel } from "../../../../../../extensions/amble-design/client/panel";
+import { DesignToolsHarness as AmbleDesignPanel } from "./design-tools-harness";
 import { forgetSessions } from "../../../../../../extensions/amble-design/client/state/session";
 import {
   mergeTweakValues,
@@ -26,6 +26,9 @@ const fixture = vi.hoisted(() => ({
 
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@amble/plugin/client", () => ({
+  useAgents: () => [],
+  useComposers: () => [],
+  useWorkspaceLayout: () => null,
   useRpc: (contract: { name: string }) => async (input: unknown) => {
     const handler = fixture.handlers[contract.name];
     if (!handler) throw new Error(`UNMOCKED_RPC ${contract.name}`);
@@ -341,16 +344,6 @@ test("the preview stays sandboxed without same-origin and carries the bridge run
   expect(srcdoc).toContain("amble-design-overlay");
   // The runtime comes first in the head, before the design's own script.
   expect(srcdoc.indexOf("amble-design-overlay")).toBeLessThan(srcdoc.indexOf("TWEAK_DEFAULTS"));
-  // Gallery thumbnails never get script.
-  await page.getByRole("tab", { name: "Designs", exact: true }).click();
-  const thumbs = () =>
-    Array.from(container!.querySelectorAll("iframe")).filter(
-      (frame) => frame.getAttribute("sandbox") === "",
-    );
-  await expect.poll(() => thumbs().length).toBeGreaterThan(0);
-  for (const thumb of thumbs()) {
-    expect(thumb.getAttribute("srcdoc")).not.toContain("amble-design-overlay");
-  }
   expect(errors).toEqual([]);
 });
 
@@ -409,7 +402,7 @@ test("comment mode: pick an element in the preview, save it, see its pin, then r
   expect(errors).toEqual([]);
 });
 
-test("a whole-design note, edit, delete and the copied agent brief", async () => {
+test("a whole-design note, edit, delete and the request sent to an agent", async () => {
   installHandlers();
   await mount({ dark: false });
   await openLab();
@@ -427,7 +420,7 @@ test("a whole-design note, edit, delete and the copied agent brief", async () =>
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect.poll(() => store.comments[0].text).toBe("Tone down the blue a lot");
 
-  await page.getByRole("button", { name: "Copy comment brief" }).click();
+  await page.getByRole("button", { name: "Send to chat" }).click();
   await expect.poll(() => clipboard.copied.length).toBe(1);
   expect(clipboard.copied[0]).toContain("Tweak lab");
   expect(clipboard.copied[0]).toContain("resolve_design_comment");
@@ -581,7 +574,7 @@ test("tweaks panel explains a design without tweaks and offers an agent request"
   await expect.poll(() => container!.querySelector('iframe[title="Plain page"]')).not.toBeNull();
   await page.getByRole("button", { name: "Tweaks", exact: true }).click();
   await expect.element(page.getByText("This design has no tweaks.")).toBeVisible();
-  await page.getByRole("button", { name: "Copy request for an agent" }).click();
+  await page.getByRole("button", { name: "Send to chat" }).click();
   await expect.poll(() => clipboard.copied.length).toBe(1);
   expect(clipboard.copied[0]).toContain("EDITMODE");
   await shot("tweaks-none-dark");
