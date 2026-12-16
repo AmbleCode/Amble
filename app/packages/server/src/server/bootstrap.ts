@@ -17,7 +17,6 @@ import { eventTriggerCapability } from "../features/events-and-schedules/event-t
 import { createCrossHostAgentComposition } from "../features/cross-host/cross-host-agent-bridge/index.js";
 import { startPluginsInBackground } from "../features/plugin-inventory/curated-plugins/index.js";
 import { startTrustedPluginUpdates } from "../features/plugin-inventory/curated-plugins/trusted-updates.js";
-import { startFirstBootLicenseCheck } from "../features/plugin-inventory/curated-plugins/index.js";
 import { OWNER_LAN_EMIT, OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
 import { mountHostAccount } from "../features/host-presence/host-account/index.js";
 import { McpServerRegistrySchema } from "@getpaseo/protocol/mcp-registry";
@@ -1280,7 +1279,6 @@ async function assemblePaseoDaemon({
     home: config.paseoHome,
     settingsDirectory: path.join(config.paseoHome, "plugin-settings"),
   });
-  startFirstBootLicenseCheck({ home: config.paseoHome, logger });
 
   const serverId = getOrCreateServerId(config.paseoHome, { logger });
   // Active only inside an Amble Cloud computer; an ordinary local daemon activates nothing.

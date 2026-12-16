@@ -24,4 +24,4 @@ switches the tab back to Amble's Markdown panel. Native shows selectable, read-o
 Amble bundles the editor dependencies into this plugin. They are loaded only on web; the native
 path uses React Native primitives. DOM integration lives in `client/web.ts`.
 
-See the [file panel reference](https://paseo.sh/docs/plugins/reference#file-panels).
+See the [file panel reference](https://www.amblecode.com/docs/plugins.html).

@@ -21,19 +21,8 @@ This skill gives the workflow, a map of every contribution, and the rules that b
 Before you write a contribution, read its section in the docs:
 
 - Start with [Amble plugin installation](https://lyrestudio.net/docs/plugins.html) and [creating a plugin](https://lyrestudio.net/docs/create-plugin.html).
-- In this checkout, `app/public-docs/plugins/` owns the inherited runtime API, including `reference.md` and `publishing.md`, and `app/docs/plugins.md` supplies maintainer guidance. Paths are relative to the repository root; inside `app`, omit that prefix.
-- The upstream pages below can explain inherited interfaces when local sources are unavailable. Match them to the host's foundation runtime version before applying them. A newer upstream release does not establish Amble compatibility or authorize a different installation or service.
+- The plugin guide is `app/docs/plugins.md`; it covers contributions, host UI, the Amble SDK, RPCs, usage sources, worktree managers, the CLI, load failures, provider plugins and publishing.
 - If the network is not available, continue from this skill.
-
-| Page                                                            | Read it for                                                                                                      |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| [Quickstart](https://paseo.sh/docs/plugins.md)                  | A first plugin, installation, and reload                                                                         |
-| [Reference](https://paseo.sh/docs/plugins/reference.md)         | Client contributions, host UI, the Amble SDK, RPCs, usage sources, worktree managers, the CLI, and load failures |
-| [Hooks](https://paseo.sh/docs/plugins/hooks.md)                 | Lifecycle hooks, payloads, ordering, agent tools, and MCP servers                                                |
-| [Provider plugins](https://paseo.sh/docs/plugins/providers.md)  | Coding agents added as providers, direct or through ACP                                                          |
-| [Sidebar views](https://paseo.sh/docs/plugins/sidebar-views.md) | Sidebar views and the ref queries that feed them                                                                 |
-| [Publishing](https://paseo.sh/docs/plugins/publishing.md)       | The listing page, npm, Git, and the plugin registry                                                              |
-| [Migration](https://paseo.sh/docs/plugins/migration.md)         | Plugins written before 0.8 runtime entries, and renamed APIs                                                     |
 
 If the docs and this skill disagree, follow the docs.
 
@@ -126,7 +115,7 @@ Keep `requirements.paseo` correct each time you create or edit a plugin:
 - `init` writes `>=` followed by the version of the installed CLI. Keep that value. Do not replace it with a version from memory, an example, or this skill.
 - Raise the minimum when you use an API from a newer release. The reference names the release for each newer API. Run `paseo --version` to check the installed version before you edit the range, and use the release that the reference names, not a guess.
 - Add an upper bound when a later release breaks the plugin.
-- A missing `requirements.paseo` means `<0.8.0`. Finish the [migration](https://paseo.sh/docs/plugins/migration.md) before you add `>=0.8.0`.
+- A missing `requirements.paseo` means `<0.8.0`. Finish the migration to the 0.8 runtime entries before you add `>=0.8.0`.
 
 The daemon and each app check the range separately. Make sure that the daemon and the app both satisfy it.
 
@@ -655,7 +644,7 @@ amble-foundation plugin remove my-plugin
 
 ## Publish
 
-Follow the [publishing guide](https://paseo.sh/docs/plugins/publishing.md) for package contents and the registry.
+Follow the publishing section of `app/docs/plugins.md` for package contents and the plugin list.
 
 Write `OVERVIEW.md` beside `paseo-plugin.json` for the upstream registry listing. Amble's inherited scaffold includes it in the npm package. Commit it at the pinned source revision, under `pluginPath` for monorepos, and replace the scaffold guidance with facts before publication. Amble's installed-plugin description remains plain text; the registry website owns the overview page. A README does not substitute for `OVERVIEW.md`.
 

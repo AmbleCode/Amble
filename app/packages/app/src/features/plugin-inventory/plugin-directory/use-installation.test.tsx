@@ -5,16 +5,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { useDirectoryInstallation } from "./use-installation";
-import { pluginDirectoryEntries } from "./model";
+import { npmFixtureEntry } from "./fixtures.test-support";
 
 vi.mock("@/constants/platform", () => ({ isNative: false }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: vi.fn() }));
 
-const original = pluginDirectoryEntries.find((entry) => entry.id === "oliexe/bots")!;
-const entry = {
-  ...original,
-  verification: { ...original.verification, status: "static-check-passed" as const },
-};
+const entry = npmFixtureEntry;
 const installed = { id: "bots", path: "/fixture/bots", enabled: true, status: "running" as const };
 
 function setup() {
@@ -34,6 +30,7 @@ function setup() {
         sourceSupported: true,
         config: { pluginsEnabled: enabled },
         plugins: [],
+        entries: [entry],
         busy: false,
         ...callbacks,
       }),
