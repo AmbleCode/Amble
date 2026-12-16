@@ -193,7 +193,7 @@ export function useSendToMainChat(input: {
         trimmed,
         supportsNonAgentQueue ? { activeTurnBehavior: "queue" } : {},
       );
-      toast?.success(t("sideChat.sentToMain"));
+      toast?.show(t("sideChat.sentToMain"));
     } catch (error) {
       toast?.error(toErrorMessage(error) || t("sideChat.sendToMainFailed"));
     }

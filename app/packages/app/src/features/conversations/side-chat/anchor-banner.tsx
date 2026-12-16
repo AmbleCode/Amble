@@ -88,13 +88,13 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[1],
   },
   label: {
-    fontSize: theme.fontSize.xs,
+    fontSize: theme.fontSize.sm,
     color: theme.colors.foregroundMuted,
   },
   card: {
     backgroundColor: theme.colors.surface1,
     borderRadius: theme.borderRadius.md,
-    paddingHorizontal: theme.spacing[2.5],
+    paddingHorizontal: theme.spacing[2],
     paddingVertical: theme.spacing[2],
   },
   quote: {
