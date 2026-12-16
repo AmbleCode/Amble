@@ -39,6 +39,7 @@ import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
+import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
 import { deviceListResources } from "@/i18n/resources/device-list";
@@ -65,6 +66,7 @@ export const enDelta = {
   botsHeadings: botsHeadingsResources.en,
   replySpeed: replySpeedResources.en,
   failedReply: failedReplyResources.en,
+  builtInTools: builtInToolsResources.en,
   agentReplyDelivery: agentReplyDeliveryResources.en,
   connectionUsage: connectionUsageResources.en,
   deviceList: deviceListResources.en,

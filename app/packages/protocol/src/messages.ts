@@ -818,6 +818,21 @@ const MutableRelayConfigSchema = z
 import { PreviewIdleSettingsSchema } from "./preview-idle.js";
 import { RemoteDesktopConfigSchema, RemoteDesktopConfigPatchSchema } from "./host-settings.js";
 
+import {
+  ComputerStatsGetRequestMessageSchema,
+  ComputerStatsGetResponseMessageSchema,
+} from "./computer-stats.js";
+import {
+  ReplyCostsGetRequestMessageSchema,
+  ReplyCostsGetResponseMessageSchema,
+} from "./reply-costs.js";
+import {
+  GitHistoryReadRequestMessageSchema,
+  GitHistoryReadResponseMessageSchema,
+  GitHistoryWriteRequestMessageSchema,
+  GitHistoryWriteResponseMessageSchema,
+} from "./git-history/messages.js";
+
 export const MutableDaemonConfigSchema = z
   .object({
     // User-chosen computer name. Advertised in discovery, server_info and the
@@ -875,6 +890,8 @@ export const MutableDaemonConfigSchema = z
     autoContextHandoff: z.boolean().optional(),
     // Optional presence advertises host-owned chat cleanup/performance preferences.
     autoArchiveFinishedSubagents: z.boolean().optional(),
+    // COMPAT(codeSafetyWarnings): added in 0.2.7. Absent hosts neither show nor receive the setting.
+    codeSafetyWarnings: z.boolean().optional(),
     // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
     // it and apps neither show nor send it. Declared after ActiveTurnBehavior schemas, hence lazy.
     agentReplyDelivery: z.lazy(() => AgentActiveTurnBehaviorSchema).optional(),
@@ -954,6 +971,7 @@ export const MutableDaemonConfigPatchSchema = z
     autoUpdateProviderClis: z.boolean().optional(),
     autoContextHandoff: z.boolean().optional(),
     autoArchiveFinishedSubagents: z.boolean().optional(),
+    codeSafetyWarnings: z.boolean().optional(),
     // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
     // it and apps neither show nor send it. Declared after ActiveTurnBehavior schemas, hence lazy.
     agentReplyDelivery: z.lazy(() => AgentActiveTurnBehaviorSchema).optional(),
@@ -5819,6 +5837,10 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ProviderInstallationUpdateSubscribeRequestMessageSchema,
   ProviderUsageListRequestMessageSchema,
   UsageListReportsRequestMessageSchema,
+  ComputerStatsGetRequestMessageSchema,
+  ReplyCostsGetRequestMessageSchema,
+  GitHistoryReadRequestMessageSchema,
+  GitHistoryWriteRequestMessageSchema,
   ResumeAgentRequestMessageSchema,
   ImportAgentRequestMessageSchema,
   RefreshAgentRequestMessageSchema,
@@ -7124,6 +7146,8 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(usageReportUpdates): added in v0.18.2, remove gate after 2027-05-27.
         // Older hosts reject the `status.usage_report_changed` subscription, so subscribe only here.
         usageReportUpdates: z.boolean().optional(),
+        // COMPAT(sidebarStatsAndGitHistory): added in 0.2.7, remove gate after 2027-07-01.
+        sidebarStatsAndGitHistory: z.boolean().optional(),
         // COMPAT(skillManagement): added in v0.4.0, remove gate after 2027-08-16.
         skillManagement: z.boolean().optional(),
         // COMPAT(skillCatalog): added in v0.9.7-beta.19, remove after 2027-03-22.
@@ -11730,6 +11754,10 @@ type SessionOutboundMessageOptions = [
   typeof ProviderUsageListResponseMessageSchema,
   typeof UsageListReportsUpdateMessageSchema,
   typeof UsageListReportsResponseMessageSchema,
+  typeof ComputerStatsGetResponseMessageSchema,
+  typeof ReplyCostsGetResponseMessageSchema,
+  typeof GitHistoryReadResponseMessageSchema,
+  typeof GitHistoryWriteResponseMessageSchema,
   typeof ListCommandsResponseSchema,
   typeof ListTerminalsResponseSchema,
   typeof TerminalsChangedSchema,
@@ -12395,6 +12423,10 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ProviderUsageListResponseMessageSchema,
   UsageListReportsUpdateMessageSchema,
   UsageListReportsResponseMessageSchema,
+  ComputerStatsGetResponseMessageSchema,
+  ReplyCostsGetResponseMessageSchema,
+  GitHistoryReadResponseMessageSchema,
+  GitHistoryWriteResponseMessageSchema,
   ListCommandsResponseSchema,
   ListTerminalsResponseSchema,
   TerminalsChangedSchema,

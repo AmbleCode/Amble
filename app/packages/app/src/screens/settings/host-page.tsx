@@ -75,6 +75,7 @@ import type { Theme } from "@/styles/theme";
 import { HostAgentToolsRow } from "./agent-tools-row";
 import { RestartRecoveryRow } from "./restart-recovery-card";
 import { IdleRuntimeCleanupRow } from "./idle-runtime-cleanup-card";
+import { CodeSafetyWarningsRow } from "./code-safety-warnings-row";
 import { RepairConnectionCard } from "@/features/host-presence/hosts";
 import { restartDaemonFromSettings, updateDaemonFromSettings } from "./daemon-lifecycle";
 
@@ -465,7 +466,8 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
   const supportsIdleCleanup = useHostFeature(serverId, "idleRuntimeCleanupSetting");
   const { config } = useDaemonConfig(serverId);
 
-  if (!isConnected || !config || (!supportsResume && !supportsIdleCleanup)) {
+  const supportsCodeSafety = config?.codeSafetyWarnings !== undefined;
+  if (!isConnected || !config || (!supportsResume && !supportsIdleCleanup && !supportsCodeSafety)) {
     return null;
   }
 
@@ -474,6 +476,7 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
       <SettingsCard>
         {supportsResume ? <RestartRecoveryRow serverId={serverId} /> : null}
         {supportsIdleCleanup ? <IdleRuntimeCleanupRow serverId={serverId} /> : null}
+        {supportsCodeSafety ? <CodeSafetyWarningsRow serverId={serverId} /> : null}
       </SettingsCard>
     </SettingsSection>
   );

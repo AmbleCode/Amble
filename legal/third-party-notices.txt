@@ -4702,3 +4702,43 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+==============================================================================
+CODE SAFETY WARNINGS, built into Amble
+Rules translated from security-guidance in anthropics/claude-plugins-official
+(https://github.com/anthropics/claude-plugins-official, commit 0bde168), Copyright (c)
+Anthropic, PBC. and the security-guidance contributors, Apache License, Version 2.0.
+Warning wording adapted from NousResearch/hermes-agent (https://github.com/NousResearch/hermes-agent,
+commit 2028f79), MIT License, Copyright (c) 2025 Nous Research.
+
+CPU, MEMORY AND DISK USE, built into Amble
+Adapted from plugins/host-monitor in paseo-kit (https://github.com/a31521424/paseo-kit,
+commit d3a502c), Copyright (c) 2026-present banbxio, Apache License, Version 2.0.
+
+REPLY COSTS, built into Amble
+Adapted in part from TokenLedger (https://github.com/stv1024/token-ledger, commit e898cc4),
+MIT License, Copyright (c) 2026 TokenLedger contributors.
+
+GIT HISTORY, built into Amble
+Adapted from paseo-git-tree (https://github.com/ZFhuang/paseo-git-tree, commit 8c99642),
+MIT License, Copyright (c) 2025 Zifeng Huang.
+
+The MIT-licensed material above is provided under these terms:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

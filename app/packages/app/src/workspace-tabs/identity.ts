@@ -90,6 +90,7 @@ function normalizeSimpleWorkspaceTabTarget(value: WorkspaceTabTarget): Workspace
     case "pull_request":
     case "publish":
     case "repository":
+    case "git_history":
     case "workspace_attention":
       return { kind: value.kind };
     case "setup": {
@@ -219,6 +220,9 @@ function secondaryWorkspaceTabTargetsEqual(
   if (left.kind === "repository" && right.kind === "repository") {
     return true;
   }
+  if (left.kind === "git_history" && right.kind === "git_history") {
+    return true;
+  }
   if (left.kind === "workspace_attention" && right.kind === "workspace_attention") {
     return true;
   }
@@ -311,6 +315,7 @@ export function buildDeterministicWorkspaceTabId(target: WorkspaceTabTarget): st
     target.kind === "pull_request" ||
     target.kind === "publish" ||
     target.kind === "repository" ||
+    target.kind === "git_history" ||
     target.kind === "workspace_attention"
   ) {
     return target.kind;

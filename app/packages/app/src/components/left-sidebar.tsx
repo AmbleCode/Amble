@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { ComputerStatsSidebarRow } from "@/features/diagnostics/computer-stats/sidebar-row";
+import { ReplyCostsSidebarRow } from "@/features/work-tracking/reply-costs/sidebar-row";
 import {
   MobileSidebarDock,
   MobileSidebarNavigation,
@@ -323,6 +325,8 @@ function DesktopSidebarFooter({ onBeforeNavigate }: { onBeforeNavigate: () => vo
   return (
     <UsageSidebarRoot>
       <View testID="sidebar-footer" style={styles.footer}>
+        <ComputerStatsSidebarRow />
+        <ReplyCostsSidebarRow />
         <SidebarFooterRows onBeforeNavigate={onBeforeNavigate} />
       </View>
     </UsageSidebarRoot>

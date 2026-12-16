@@ -225,6 +225,11 @@ describe("current -> previous release", () => {
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
   const NEW_INBOUND = [
+    // COMPAT(sidebarStatsAndGitHistory): sent only to a host that advertises the feature.
+    "checkout.history.read.request",
+    "checkout.history.write.request",
+    "daemon.get_computer_stats.request",
+    "daemon.get_reply_costs.request",
     // COMPAT(archiveHeads, workspaceArchiveList): the Archived tab asks only hosts that advertise
     // them (app archived-agents and archived-workspaces).
     "agent.archive.sync.request",
@@ -273,6 +278,11 @@ describe("current -> previous release", () => {
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
+    // COMPAT(sidebarStatsAndGitHistory): answers to requests an older client never sends.
+    "checkout.history.read.response",
+    "checkout.history.write.response",
+    "daemon.get_computer_stats.response",
+    "daemon.get_reply_costs.response",
     "agent.archive.sync.response",
     "agent.archive.update",
     "agent.setup.scan.response",
