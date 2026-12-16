@@ -281,7 +281,7 @@ test.each([320, 390, 1100])("legacy device list fits %ipx in both themes", async
       await expect.element(page.getByText("No devices paired yet", { exact: true })).toBeVisible();
       fixture.state = "failed";
       await render(`${mode}-failed`);
-      await expect.element(page.getByText(/OWNER_ACCOUNT_DENIED/)).toBeVisible();
+      await expect.element(page.getByText(/saved Full Access connection/)).toBeVisible();
       expect(page.getByText("No devices paired yet", { exact: true }).elements()).toHaveLength(0);
     }
   } finally {

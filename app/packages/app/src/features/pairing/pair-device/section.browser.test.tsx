@@ -200,7 +200,7 @@ test.each([390, 1100])("remote host management stays unavailable at %ipx", async
   try {
     await act(async () => root.render(<PairDeviceAccessSection serverId="remote-host" />));
     expect(container.textContent).toContain("Open Pair Device on the selected host computer");
-    expect(container.textContent).toContain("PAIR_DEVICE_HOST_REQUIRED");
+    expect(container.textContent).not.toContain("PAIR_DEVICE_HOST_REQUIRED");
     expect(container.textContent).not.toContain("Add a device");
     await expect
       .element(page.getByRole("button", { name: "Refresh devices and apps" }))

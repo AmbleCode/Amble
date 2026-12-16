@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 interface PairingFacts {
   self?: boolean;
   pairedBy?: string;
@@ -22,9 +23,10 @@ export interface UserTarget {
 export const entryKey = (entry: PairedEntry) => `${entry.kind}:${entry.id}`;
 export const targetKey = (target: UserTarget) => `${target.workspaceId}:${target.scriptName}`;
 
-export function pairedLabel(entry: PairedEntry) {
-  if (entry.kind === "owner") return `${entry.label} · Full Access`;
-  return `${entry.label} · Viewer · ${entry.app}`;
+export function pairedLabel(entry: PairedEntry, t: TFunction) {
+  if (entry.kind === "user")
+    return `${entry.label} · ${t("deviceList.sheet.viewer")} · ${entry.app}`;
+  return `${entry.label} · ${t(entry.toggles ? "deviceList.limited" : "deviceList.sheet.fullAccess")}`;
 }
 
 export type AccessReplacement = { kind: "owner" } | { kind: "user"; targets: UserTarget[] };
@@ -43,6 +45,7 @@ export async function applyAccessBatch({
   invite,
   isCurrent,
   publish,
+  ownerTitle = "Full Access",
 }: {
   entries: PairedEntry[];
   replacement: AccessReplacement | null;
@@ -50,6 +53,8 @@ export async function applyAccessBatch({
   invite?: (entry: PairedEntry, target?: UserTarget) => Promise<string>;
   isCurrent: () => boolean;
   publish: (results: AccessResult[]) => void;
+  /** What a Full Access invitation is called in the results. */
+  ownerTitle?: string;
 }) {
   if (replacement && !invite) return;
   const results: AccessResult[] = [];
@@ -78,7 +83,7 @@ export async function applyAccessBatch({
       if (!isCurrent()) return;
       try {
         const link = await invite(result.entry, target);
-        result.invitations.push({ title: target?.title ?? "Full Access", link });
+        result.invitations.push({ title: target?.title ?? ownerTitle, link });
       } catch {
         result.failedInvitations++;
       }

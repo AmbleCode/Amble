@@ -1,6 +1,7 @@
 import { Check, Square } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
@@ -50,6 +51,7 @@ export function TeamDrawer({
   onUnban,
   onDelete,
 }: TeamDrawerProps) {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   useEffect(() => {
@@ -63,46 +65,56 @@ export function TeamDrawer({
   }, []);
   const header = useMemo(
     () => ({
-      title: team?.label ?? "Team",
+      title: team?.label ?? t("deviceList.teamDrawer.title"),
       subtitle: team ? (
         <Text style={styles.hint}>{formatTeamInviteExpiry(team.expiresAt)}</Text>
       ) : undefined,
     }),
-    [team],
+    [team, t],
   );
   const kickSelected = useCallback(async () => {
     if (!team || !selected.length || busy) return;
     const confirmed = await confirmDialog({
-      title: `Kick ${selected.length} ${selected.length === 1 ? "device" : "devices"}?`,
-      message:
-        "They lose access to this team's apps immediately. They can re-join with the team link while it stays valid.",
-      confirmLabel: "Kick",
+      title: t(
+        selected.length === 1
+          ? "deviceList.teamDrawer.kickTitleOne"
+          : "deviceList.teamDrawer.kickTitleMany",
+        { count: selected.length },
+      ),
+      message: t("deviceList.teamDrawer.kickMessage"),
+      confirmLabel: t("deviceList.teamDrawer.kickConfirm"),
     });
     if (!confirmed) return;
     try {
       await onKick(team.id, selected);
       setSelected([]);
-    } catch {
-      setMessage("Kick failed. Refresh and try again. (PAIR_DEVICE_FAILED)");
+    } catch (error) {
+      console.warn("[pair-device] PAIR_DEVICE_FAILED: kick team member", error);
+      setMessage(t("deviceList.teamDrawer.kickFailed"));
     }
-  }, [team, selected, busy, onKick]);
+  }, [team, selected, busy, onKick, t]);
   const banSelected = useCallback(async () => {
     if (!team || !selected.length || busy) return;
     const confirmed = await confirmDialog({
-      title: `Ban ${selected.length} ${selected.length === 1 ? "device" : "devices"}?`,
-      message:
-        "They lose access immediately and cannot re-join this team, even with the team link.",
-      confirmLabel: "Ban",
+      title: t(
+        selected.length === 1
+          ? "deviceList.teamDrawer.banTitleOne"
+          : "deviceList.teamDrawer.banTitleMany",
+        { count: selected.length },
+      ),
+      message: t("deviceList.teamDrawer.banMessage"),
+      confirmLabel: t("deviceList.teamDrawer.banConfirm"),
       destructive: true,
     });
     if (!confirmed) return;
     try {
       await onBan(team.id, selected);
       setSelected([]);
-    } catch {
-      setMessage("Ban failed. Refresh and try again. (PAIR_DEVICE_FAILED)");
+    } catch (error) {
+      console.warn("[pair-device] PAIR_DEVICE_FAILED: ban team member", error);
+      setMessage(t("deviceList.teamDrawer.banFailed"));
     }
-  }, [team, selected, busy, onBan]);
+  }, [team, selected, busy, onBan, t]);
   const pressKick = useCallback(() => {
     void kickSelected();
   }, [kickSelected]);
@@ -114,11 +126,12 @@ export function TeamDrawer({
       if (!team || busy) return;
       try {
         await onUnban(ban);
-      } catch {
-        setMessage("Unban failed. Refresh and try again. (PAIR_DEVICE_FAILED)");
+      } catch (error) {
+        console.warn("[pair-device] PAIR_DEVICE_FAILED: unban team member", error);
+        setMessage(t("deviceList.teamDrawer.unbanFailed"));
       }
     },
-    [team, busy, onUnban],
+    [team, busy, onUnban, t],
   );
   const unbanOne = useCallback(
     (ban: TeamDrawerBan) => {
@@ -129,19 +142,19 @@ export function TeamDrawer({
   const deleteCurrent = useCallback(async () => {
     if (!team || busy) return;
     const confirmed = await confirmDialog({
-      title: `Delete ${team.label}?`,
-      message:
-        "Every member device loses access immediately and the team link stops working. This cannot be undone.",
-      confirmLabel: "Delete team",
+      title: t("deviceList.teamDrawer.deleteTitle", { name: team.label }),
+      message: t("deviceList.teamDrawer.deleteMessage"),
+      confirmLabel: t("deviceList.teamDrawer.deleteConfirm"),
       destructive: true,
     });
     if (!confirmed) return;
     try {
       await onDelete(team.id);
-    } catch {
-      setMessage("Delete failed. Refresh and try again. (PAIR_DEVICE_FAILED)");
+    } catch (error) {
+      console.warn("[pair-device] PAIR_DEVICE_FAILED: delete team", error);
+      setMessage(t("deviceList.teamDrawer.deleteFailed"));
     }
-  }, [team, busy, onDelete]);
+  }, [team, busy, onDelete, t]);
   const pressDelete = useCallback(() => {
     void deleteCurrent();
   }, [deleteCurrent]);
@@ -154,7 +167,12 @@ export function TeamDrawer({
     >
       <ScrollView style={styles.scroll} contentContainerStyle={styles.stack}>
         <Text style={styles.text}>
-          {members.length} {members.length === 1 ? "member device" : "member devices"}
+          {t(
+            members.length === 1
+              ? "deviceList.teamDrawer.memberDeviceOne"
+              : "deviceList.teamDrawer.memberDeviceMany",
+            { count: members.length },
+          )}
         </Text>
         {members.map((member) => (
           <TeamMemberRow
@@ -166,7 +184,7 @@ export function TeamDrawer({
           />
         ))}
         {members.length === 0 ? (
-          <Text style={styles.hint}>No member devices have joined this team yet.</Text>
+          <Text style={styles.hint}>{t("deviceList.teamDrawer.noMembers")}</Text>
         ) : null}
         <View style={styles.actions}>
           <Button
@@ -176,7 +194,7 @@ export function TeamDrawer({
             disabled={busy || !selected.length}
             onPress={pressKick}
           >
-            Kick selected
+            {t("deviceList.teamDrawer.kickSelected")}
           </Button>
           <Button
             testID="pair-device-team-ban"
@@ -185,23 +203,18 @@ export function TeamDrawer({
             disabled={busy || !selected.length}
             onPress={pressBan}
           >
-            Ban selected
+            {t("deviceList.teamDrawer.banSelected")}
           </Button>
         </View>
         <View style={styles.group}>
           <Button testID="pair-device-team-promote-disabled" variant="outline" size="sm" disabled>
-            Promote
+            {t("deviceList.teamDrawer.promote")}
           </Button>
-          <Text style={styles.hint}>
-            Team members cannot be promoted. They keep User access to this team&apos;s apps only.
-          </Text>
+          <Text style={styles.hint}>{t("deviceList.teamDrawer.promoteHint")}</Text>
         </View>
         <View style={styles.group}>
-          <Text style={styles.text}>Banned identities</Text>
-          <Text style={styles.hint}>
-            A first ban blocks this team only. Banning the same identity again escalates to a
-            host-wide ban across every team on this host.
-          </Text>
+          <Text style={styles.text}>{t("deviceList.teamDrawer.bannedTitle")}</Text>
+          <Text style={styles.hint}>{t("deviceList.teamDrawer.bannedHint")}</Text>
           {bans.map((ban) => (
             <TeamBanRow
               key={`${ban.scope}:${ban.teamId ?? ""}:${ban.publicKey}`}
@@ -210,7 +223,9 @@ export function TeamDrawer({
               onUnban={unbanOne}
             />
           ))}
-          {bans.length === 0 ? <Text style={styles.hint}>No banned identities.</Text> : null}
+          {bans.length === 0 ? (
+            <Text style={styles.hint}>{t("deviceList.teamDrawer.noBans")}</Text>
+          ) : null}
         </View>
         {message ? (
           <Text style={styles.hint} accessibilityLiveRegion="polite">
@@ -218,7 +233,7 @@ export function TeamDrawer({
           </Text>
         ) : null}
         <Button variant="outline" disabled={busy} onPress={onClose}>
-          Done
+          {t("deviceList.done")}
         </Button>
         <Button
           testID="pair-device-team-delete"
@@ -227,7 +242,7 @@ export function TeamDrawer({
           disabled={busy}
           onPress={pressDelete}
         >
-          Delete team
+          {t("deviceList.teamDrawer.deleteConfirm")}
         </Button>
       </ScrollView>
     </AdaptiveModalSheet>
@@ -280,13 +295,18 @@ function TeamBanRow({
   busy: boolean;
   onUnban: (ban: TeamDrawerBan) => void;
 }) {
+  const { t } = useTranslation();
   const unban = useCallback(() => onUnban(ban), [onUnban, ban]);
   return (
     <View style={styles.banRow}>
       <View style={styles.memberLabel}>
         <Text style={styles.label}>{ban.label}</Text>
         <Text style={styles.hint}>
-          {ban.scope === "host" ? "Host-wide ban · every team" : "Team ban"}
+          {t(
+            ban.scope === "host"
+              ? "deviceList.teamDrawer.hostBan"
+              : "deviceList.teamDrawer.teamBan",
+          )}
         </Text>
       </View>
       <Button
@@ -296,7 +316,7 @@ function TeamBanRow({
         disabled={busy}
         onPress={unban}
       >
-        Unban
+        {t("deviceList.teamDrawer.unban")}
       </Button>
     </View>
   );

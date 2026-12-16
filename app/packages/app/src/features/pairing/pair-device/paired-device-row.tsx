@@ -79,7 +79,7 @@ function accessItems(entry: PairedEntry, t: TFunction): AccessItem[] {
   if (entry.kind === "user")
     return [{ label: `${t("deviceList.appOnly")} · ${entry.app}`, allowed: true }];
   return entry.toggles
-    ? toggleStates(entry.toggles)
+    ? toggleStates(entry.toggles, t)
     : [{ label: t("deviceList.fullAccess"), allowed: true }];
 }
 

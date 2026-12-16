@@ -42,6 +42,7 @@ import { localizeResources } from "../localize";
 import type { AmbleOverride, AmbleResources } from "./en";
 
 export const esDelta = {
+  errors: { unableToSave: "No se pudo guardar" },
   watchCompanion: watchCompanionResources["es"],
   voicePreview: voicePreviewResources.es,
   botsHeadings: botsHeadingsResources.es,

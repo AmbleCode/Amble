@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import * as Clipboard from "expo-clipboard";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { OwnerInvitationQr } from "@/features/remote-routes/remote-access/owner-invitation-qr";
 import { ownerInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
@@ -66,6 +68,7 @@ export function PairDeviceAccessSection({
 }) {
   const localServerId = useLocalDaemonServerId();
   const available = usePairDeviceAccessAvailable();
+  const { t } = useTranslation();
   const selectedServerId = serverId.trim() || localServerId;
   if (!available) return null;
   if (
@@ -88,8 +91,7 @@ export function PairDeviceAccessSection({
       <View style={sectionStyle}>
         <RefreshDevicesAndApps />
         <Text testID="pair-device-host-unavailable" style={styles.text}>
-          Open Pair Device on the selected host computer to manage its devices and access. This page
-          can manage only the built-in host on this desktop. (PAIR_DEVICE_HOST_REQUIRED)
+          {t("deviceList.error.hostRequired")}
         </Text>
       </View>
     );
@@ -116,15 +118,22 @@ function usePairDevicePorts() {
   };
 }
 
-function pairingFailure(error: unknown, remote: boolean): string {
-  if (error instanceof Error && error.message.includes("WEB_ACCESS_UNAVAILABLE"))
-    return "Web connections are disabled on this computer. Open its Permissions > Web Access and enable web connections, then create a new invitation. (WEB_ACCESS_UNAVAILABLE)";
-  if (!remote)
-    return "Couldn't reach the built-in host. Make sure the host shows Connected, then use Refresh devices and apps to try again. (PAIR_DEVICE_FAILED)";
+function pairingFailure(error: unknown, remote: boolean, t: TFunction): string {
+  if (error instanceof Error && error.message.includes("WEB_ACCESS_UNAVAILABLE")) {
+    console.warn("[pair-device] WEB_ACCESS_UNAVAILABLE");
+    return t("deviceList.error.webOff");
+  }
+  if (!remote) {
+    console.warn("[pair-device] PAIR_DEVICE_FAILED: built-in host");
+    return t("deviceList.error.builtInUnreachable");
+  }
   // OWNER_REPAIR_REQUIRED: this app holds no pairing for the computer, so nothing was sent.
-  if (error instanceof Error && /OWNER_ACCOUNT_DENIED|OWNER_REPAIR_REQUIRED/.test(error.message))
-    return "This connection can't create Full Access invitations or change device access. Use a Full Access connection. (OWNER_ACCOUNT_DENIED)";
-  return "The result could not be confirmed. Reconnect and refresh before trying again. (PAIR_DEVICE_FAILED)";
+  if (error instanceof Error && /OWNER_ACCOUNT_DENIED|OWNER_REPAIR_REQUIRED/.test(error.message)) {
+    console.warn("[pair-device] OWNER_ACCOUNT_DENIED");
+    return t("deviceList.error.needsFullAccess");
+  }
+  console.warn("[pair-device] PAIR_DEVICE_FAILED");
+  return t("deviceList.error.unconfirmed");
 }
 
 export function LocalPairDeviceAccessSection({
@@ -139,6 +148,7 @@ export function LocalPairDeviceAccessSection({
   onAddClosed?: () => void;
 }) {
   const { services, remoteOwner, clientPreview } = usePairDevicePorts();
+  const { t } = useTranslation();
   const visible = usePanelVisible();
   const generation = useRef(0);
   const refreshSequence = useRef(0);
@@ -182,7 +192,7 @@ export function LocalPairDeviceAccessSection({
       try {
         await action(publish, () => generation.current === current);
       } catch (error) {
-        publish(() => setStatus(pairingFailure(error, !!services)));
+        publish(() => setStatus(pairingFailure(error, !!services, t)));
       } finally {
         publish(() => {
           inFlight.current = false;
@@ -190,7 +200,7 @@ export function LocalPairDeviceAccessSection({
         });
       }
     },
-    [services],
+    [services, t],
   );
 
   const teamAccess = useTeamAccess({
@@ -300,15 +310,15 @@ export function LocalPairDeviceAccessSection({
         publish(() =>
           setStatus(
             warning
-              ? `Devices and apps refreshed. ${warning}`
-              : "Devices, apps and saved pairings refreshed.",
+              ? t("deviceList.add.refreshedWith", { warning })
+              : t("deviceList.add.refreshed"),
           ),
         );
       } finally {
         publish(() => setRefreshing(false));
       }
     });
-  }, [run, refresh]);
+  }, [run, refresh, t]);
 
   const approveOwner = useCallback(() => {
     const label = ownerLabel.trim();
@@ -324,18 +334,19 @@ export function LocalPairDeviceAccessSection({
       publish(() => {
         pairingBaseline.current = baseline;
         setIssued(JSON.stringify(offer));
-        const kind = addMode === "limited" ? "Limited" : "Full Access";
-        setStatus(`${kind} pairing ready. Scan the QR code or open the pairing link.`);
+        setStatus(
+          t(addMode === "limited" ? "deviceList.add.limitedReady" : "deviceList.add.fullReady"),
+        );
       });
     });
-  }, [run, remoteOwner, ownerPermissions, paired, ownerLabel, addMode, limitedToggles]);
+  }, [run, remoteOwner, ownerPermissions, paired, ownerLabel, addMode, limitedToggles, t]);
 
   const copyOwnerLink = useCallback(() => {
     void run(async (publish) => {
       await Clipboard.setStringAsync(shareableInvitationLink(ownerInvitationLink(issued)));
-      publish(() => setStatus("Pairing link copied."));
+      publish(() => setStatus(t("deviceList.add.linkCopied")));
     });
-  }, [run, issued]);
+  }, [run, issued, t]);
 
   const toggleTarget = useCallback(
     (key: string) =>
@@ -369,7 +380,7 @@ export function LocalPairDeviceAccessSection({
       }
       const baseline = new Set(paired.map((entry) => `${entry.kind}:${entry.id}`));
       publish(() => {
-        setStatus(`Invitations ready for ${label}. Share each link to let them join.`);
+        setStatus(t("deviceList.add.invitationsReady", { name: label }));
         if (userInvitations.length) {
           pairingBaseline.current = baseline;
           setIssued(userInvitations[userInvitations.length - 1]);
@@ -377,7 +388,7 @@ export function LocalPairDeviceAccessSection({
       });
       await refresh();
     });
-  }, [run, clientPreview, devLabel, selectedTargets, targets, refresh, paired]);
+  }, [run, clientPreview, devLabel, selectedTargets, targets, refresh, paired, t]);
 
   const createTeamLink = useCallback(() => teamAccess.approveTeam(refresh), [teamAccess, refresh]);
 
@@ -427,15 +438,13 @@ export function LocalPairDeviceAccessSection({
       if (generation.current !== current) return;
       setLoadState((previous) => (previous === "loaded" ? previous : "failed"));
       setStatus(
-        services
-          ? "This computer's paired devices could not be loaded. Reconnect and refresh."
-          : "The built-in host isn't reachable. Start the host so it shows Connected, then use Refresh devices and apps.",
+        t(services ? "deviceList.error.loadFailedRemote" : "deviceList.error.loadFailedLocal"),
       );
     });
     return () => {
       generation.current = current + 1;
     };
-  }, [refresh, serverId, services, visible]);
+  }, [refresh, serverId, services, visible, t]);
 
   useEffect(() => {
     if (!addOpen) return;
@@ -464,7 +473,7 @@ export function LocalPairDeviceAccessSection({
       if (Date.now() >= deadline) {
         pairingBaseline.current = null;
         setIssued("");
-        setStatus("That pairing link expired. Create a new pairing link to try again.");
+        setStatus(t("deviceList.add.expired"));
         return;
       }
       timer = setTimeout(() => void check(), 750);
@@ -474,18 +483,14 @@ export function LocalPairDeviceAccessSection({
       active = false;
       clearTimeout(timer);
     };
-  }, [addOpen, addMode, issued, onPairingComplete, refresh]);
+  }, [addOpen, addMode, issued, onPairingComplete, refresh, t]);
 
   const addHeader = useMemo<SheetHeader>(
     () => ({
-      title: "Add a device",
-      subtitle: (
-        <Text style={styles.hint}>
-          Choose what this device can access, then share an invitation.
-        </Text>
-      ),
+      title: t("deviceList.add.title"),
+      subtitle: <Text style={styles.hint}>{t("deviceList.add.subtitle")}</Text>,
     }),
-    [],
+    [t],
   );
 
   const hasDesktopHost = Boolean(remoteOwner && clientPreview);
@@ -521,10 +526,10 @@ export function LocalPairDeviceAccessSection({
     (link: string) => {
       void run(async (publish) => {
         await Clipboard.setStringAsync(link);
-        publish(() => setStatus("Pairing link copied."));
+        publish(() => setStatus(t("deviceList.add.linkCopied")));
       });
     },
-    [run],
+    [run, t],
   );
 
   const teamStream = useMemo(
@@ -541,7 +546,7 @@ export function LocalPairDeviceAccessSection({
       <View style={sectionStyle}>
         <RefreshDevicesAndApps />
         <Text testID="pair-device-access-section" style={styles.text}>
-          Device pairing requires the built-in desktop host to be connected.
+          {t("deviceList.error.hostDisconnected")}
         </Text>
       </View>
     );
@@ -578,14 +583,14 @@ export function LocalPairDeviceAccessSection({
         testID="pair-device-add-sheet"
       >
         <View style={hostStyle}>
-          <Text style={styles.heading}>1 · Choose access</Text>
+          <Text style={styles.heading}>{t("deviceList.add.stepAccess")}</Text>
           <AccessChoiceCard
             testID="pair-device-type-owner"
-            accessibilityLabel="Full Access"
-            title="Full Access"
-            description="Full access to this computer, every project and its settings."
-            can="Use every project and computer setting"
-            cannot="Be limited to selected projects"
+            accessibilityLabel={t("deviceList.sheet.fullAccess")}
+            title={t("deviceList.sheet.fullAccess")}
+            description={t("deviceList.add.ownerDescription")}
+            can={t("deviceList.add.ownerCan")}
+            cannot={t("deviceList.add.ownerCannot")}
             iconKind="owner"
             selected={addMode === "owner"}
             disabled={busy}
@@ -599,11 +604,11 @@ export function LocalPairDeviceAccessSection({
           />
           <AccessChoiceCard
             testID="pair-device-type-viewer"
-            accessibilityLabel="Viewer — shared apps only"
-            title="Viewer"
-            description="Shared apps only"
-            can="Open and interact with the apps you select"
-            cannot="Access agents, files, terminals or computer settings"
+            accessibilityLabel={t("deviceList.add.viewerLabel")}
+            title={t("deviceList.sheet.viewer")}
+            description={t("deviceList.add.viewerDescription")}
+            can={t("deviceList.add.viewerCan")}
+            cannot={t("deviceList.add.viewerCannot")}
             iconKind="viewer"
             selected={addMode === "viewer"}
             disabled={busy}
@@ -667,15 +672,9 @@ export function LocalPairDeviceAccessSection({
           />
           {addMode === "viewer" && viewerInvitations.length > 0 ? (
             <View style={styles.group}>
-              <Text style={styles.heading}>4 · Share with your user</Text>
-              <Text style={styles.hint}>
-                Paste each link into Add Host in Amble on the user’s device. Links are single-use
-                and expire five minutes after creation.
-              </Text>
-              <Text style={styles.hint}>
-                An invitation is pending until the device joins. Keep the host online so users can
-                open the apps.
-              </Text>
+              <Text style={styles.heading}>{t("deviceList.add.stepShareUser")}</Text>
+              <Text style={styles.hint}>{t("deviceList.add.shareUserHint")}</Text>
+              <Text style={styles.hint}>{t("deviceList.add.pendingHint")}</Text>
               {viewerInvitations.map(({ title, shareLink }) => (
                 <ViewerInvitation
                   key={shareLink}
@@ -690,7 +689,7 @@ export function LocalPairDeviceAccessSection({
           <TeamShareResult teamResult={teamResult} busy={busy} onCopy={copyTeamLink} />
           {showsOwnerLink(addMode, issued) ||
           (addMode === "viewer" && (viewerInvitations.length > 0 || !!teamResult)) ? (
-            <SelfHostedRemoteLink lead="Remote access without Amble's relay:" />
+            <SelfHostedRemoteLink lead={t("deviceList.add.selfHostedLead")} />
           ) : null}
           <PairingStatus message={status} />
         </View>
@@ -742,15 +741,16 @@ function LimitedChoice({
   busy: boolean;
   onSelect: () => void;
 }) {
+  const { t } = useTranslation();
   if (!visible) return null;
   return (
     <AccessChoiceCard
       testID="pair-device-type-limited"
-      accessibilityLabel="Choose what it can do"
-      title="Choose what it can do"
-      description="Switch on each thing this device may do."
-      can="Only what you switch on"
-      cannot="Add or change devices, or change computer settings"
+      accessibilityLabel={t("deviceList.add.limitedTitle")}
+      title={t("deviceList.add.limitedTitle")}
+      description={t("deviceList.add.limitedDescription")}
+      can={t("deviceList.add.limitedCan")}
+      cannot={t("deviceList.add.limitedCannot")}
       iconKind="owner"
       selected={selected}
       disabled={busy}
@@ -805,16 +805,17 @@ function DeviceInvitationResult({
   busy: boolean;
   onCopy: () => void;
 }) {
+  const { t } = useTranslation();
   if (!showsOwnerLink(addMode, issued)) return null;
   return (
     <View style={styles.group}>
       <View testID="pair-device-owner-qr" style={styles.qrWrap}>
         <OwnerInvitationQr invitation={issued} />
       </View>
-      <Text style={styles.heading}>Pairing link</Text>
-      <Text style={styles.hint}>Use this link once within five minutes.</Text>
+      <Text style={styles.heading}>{t("deviceList.add.linkTitle")}</Text>
+      <Text style={styles.hint}>{t("deviceList.add.linkOnce")}</Text>
       <TextInput
-        accessibilityLabel="Pairing link"
+        accessibilityLabel={t("deviceList.add.linkTitle")}
         testID="pair-device-owner-link"
         initialValue={shareableInvitationLink(ownerInvitationLink(issued))}
         editable={false}
@@ -825,7 +826,7 @@ function DeviceInvitationResult({
         style={styles.input}
       />
       <Button testID="pair-device-copy-invitation" disabled={busy} onPress={onCopy}>
-        Copy pairing link
+        {t("deviceList.add.copyLink")}
       </Button>
     </View>
   );
@@ -915,6 +916,25 @@ const styles = StyleSheet.create((theme) => ({
   },
 }));
 
+// Failures that read as errors. The wording regex covers messages from other modules.
+const ERROR_STATUS_KEYS = [
+  "accountDenied",
+  "localApproval",
+  "noAnswer",
+  "accountTimeout",
+  "managementFailed",
+  "webOff",
+  "builtInUnreachable",
+  "needsFullAccess",
+  "unconfirmed",
+  "loadFailedRemote",
+  "loadFailedLocal",
+  "hostRequired",
+  "hostDisconnected",
+  "lanMaybeDisconnected",
+  "lanFailed",
+];
+
 function PairingStatus({
   message,
   hidden,
@@ -924,10 +944,11 @@ function PairingStatus({
   hidden?: boolean;
   testID?: string;
 }) {
+  const { t } = useTranslation();
   if (!message || hidden) return null;
-  const isError = /OWNER_ACCOUNT_DENIED|PAIR_DEVICE_FAILED|failed|could not|unavailable/i.test(
-    message,
-  );
+  const isError =
+    ERROR_STATUS_KEYS.some((key) => message === t(`deviceList.error.${key}`)) ||
+    /failed|could not|unavailable/i.test(message);
   return (
     <Text
       testID={testID}
@@ -977,6 +998,7 @@ function AccessChoiceCard({
   disabled: boolean;
   onSelect: () => void;
 }) {
+  const { t } = useTranslation();
   const accessibilityState = useMemo(() => ({ selected, disabled }), [selected, disabled]);
   const cardStyle = useCallback(
     ({ hovered, pressed }: PressableStateCallbackType & { hovered?: boolean }) => [
@@ -1009,8 +1031,8 @@ function AccessChoiceCard({
       <View style={styles.choiceLabel}>
         <Text style={styles.choiceTitle}>{title}</Text>
         <Text style={styles.choiceHint}>{description}</Text>
-        <Text style={styles.choiceHint}>They can: {can}</Text>
-        <Text style={styles.choiceHint}>They can&apos;t: {cannot}</Text>
+        <Text style={styles.choiceHint}>{t("deviceList.add.can", { what: can })}</Text>
+        <Text style={styles.choiceHint}>{t("deviceList.add.cannot", { what: cannot })}</Text>
       </View>
       <View style={[styles.choiceCheck, selected && styles.choiceCheckSelected]}>
         {selected ? <ThemedChoiceCheck size={12} uniProps={checkIconMapping} /> : null}
@@ -1073,35 +1095,41 @@ function ViewerInviteBody({
     change(value: boolean): void;
   };
 }) {
+  const { t } = useTranslation();
   return (
     <View style={hostStyle}>
-      <Text style={styles.text}>
-        Users can open the apps you select. Your agent, files, terminal and host settings stay
-        private.
-      </Text>
+      <Text style={styles.text}>{t("deviceList.add.viewerIntro")}</Text>
       <SegmentedControl
         testID="pair-device-viewer-mode"
         size="sm"
         value={viewerMode}
         onValueChange={onViewerMode}
         options={[
-          { value: "single", label: "Invite one user", testID: "pair-device-viewer-single" },
-          { value: "team", label: "Invite a team", testID: "pair-device-viewer-team" },
+          {
+            value: "single",
+            label: t("deviceList.add.inviteOne"),
+            testID: "pair-device-viewer-single",
+          },
+          {
+            value: "team",
+            label: t("deviceList.add.inviteTeam"),
+            testID: "pair-device-viewer-team",
+          },
         ]}
       />
       {viewerMode === "single" ? (
         <View style={hostStyle}>
-          <Text style={styles.heading}>2 · Name the user’s device</Text>
+          <Text style={styles.heading}>{t("deviceList.add.stepUserName")}</Text>
           <TextInput
-            accessibilityLabel="Viewer device name"
+            accessibilityLabel={t("deviceList.add.viewerNameLabel")}
             maxLength={80}
             editable={!busy}
-            placeholder="e.g. Alex’s phone"
+            placeholder={t("deviceList.add.viewerPlaceholder")}
             initialValue={devLabel}
             onChangeText={onDevLabel}
             style={styles.input}
           />
-          <Text style={styles.heading}>3 · Choose apps to share</Text>
+          <Text style={styles.heading}>{t("deviceList.add.stepApps")}</Text>
           {targets.map((target) => (
             <ViewerTarget
               serverId={serverId}
@@ -1113,21 +1141,21 @@ function ViewerInviteBody({
             />
           ))}
           {targets.length === 0 ? (
-            <Text style={styles.hint}>
-              Prepare an app preview in a project first. It will appear here when it can be shared.
-            </Text>
+            <Text style={styles.hint}>{t("deviceList.add.noApps")}</Text>
           ) : null}
           <Button
             testID="pair-device-app-approve"
             disabled={!canApproveUser}
             onPress={onApproveUser}
           >
-            {viewerInvitations.length ? "Create new invitations" : "Create invitations"}
+            {t(
+              viewerInvitations.length
+                ? "deviceList.add.createNewInvites"
+                : "deviceList.add.createInvites",
+            )}
           </Button>
           <Text style={styles.hint}>
-            {selectedTargets.length}{" "}
-            {selectedTargets.length === 1 ? "app selected" : "apps selected"} · One invitation per
-            app
+            {appsSelected(selectedTargets.length, t)} · {t("deviceList.add.perApp")}
           </Text>
         </View>
       ) : (
@@ -1153,6 +1181,11 @@ function ViewerInviteBody({
     </View>
   );
 }
+function appsSelected(count: number, t: TFunction) {
+  if (count === 1) return t("deviceList.add.appSelectedOne");
+  return t("deviceList.add.appSelectedMany", { count });
+}
+
 function TeamShareResult({
   teamResult,
   busy,
@@ -1162,22 +1195,20 @@ function TeamShareResult({
   busy: boolean;
   onCopy: () => void;
 }) {
+  const { t } = useTranslation();
   if (!teamResult) return null;
   return (
     <View style={styles.group}>
-      <Text style={styles.heading}>4 · Share with your team</Text>
-      <Text style={styles.hint}>
-        Open the link in Amble on each member’s device. Every member joins as a user and cannot be
-        promoted.
-      </Text>
+      <Text style={styles.heading}>{t("deviceList.team.shareTitle")}</Text>
+      <Text style={styles.hint}>{t("deviceList.team.shareBody")}</Text>
       <PairingLinkQr
         link={teamResult.shareLink}
         testID="pair-device-team-qr"
-        accessibilityLabel={`Team invitation QR code for ${teamResult.name}`}
-        caption={`Scan this code in Amble to join ${teamResult.name}.`}
+        accessibilityLabel={t("deviceList.team.qrLabel", { name: teamResult.name })}
+        caption={t("deviceList.team.qrCaption", { name: teamResult.name })}
       />
       <TextInput
-        accessibilityLabel="Team invitation link"
+        accessibilityLabel={t("deviceList.team.linkLabel")}
         testID="pair-device-team-link"
         initialValue={teamResult.shareLink}
         editable={false}
@@ -1191,7 +1222,7 @@ function TeamShareResult({
         {formatTeamInviteExpiry(teamResult.expiresAt)}
       </Text>
       <Button testID="pair-device-team-copy" disabled={busy} onPress={onCopy}>
-        Copy team link
+        {t("deviceList.team.copyLink")}
       </Button>
     </View>
   );
@@ -1204,17 +1235,17 @@ interface TeamStreamControl {
   onChoice: (sourceId: string) => void;
 }
 
-const TEAM_STREAM_HEADING = "Let the team use it from a phone or browser";
-
 /**
  * Why no source can be chosen, per host answer. These are three different actions
  * for the owner, so they are three different sentences rather than one empty picker.
  */
-const TEAM_STREAM_BLOCKED: Record<Exclude<TeamStreamSourceState["status"], "ready">, string> = {
-  loading: "Loading live streams…",
-  unsupported: "Teams need an updated host. Update the host app, then try again.",
-  unavailable:
-    "Couldn't read this computer's live streams. Use Refresh devices and apps to try again.",
+const TEAM_STREAM_BLOCKED_KEYS: Record<
+  Exclude<TeamStreamSourceState["status"], "ready">,
+  string
+> = {
+  loading: "deviceList.team.streamLoading",
+  unsupported: "deviceList.team.streamUnsupported",
+  unavailable: "deviceList.team.streamUnavailable",
 };
 
 function TeamStreamSourceButton({
@@ -1262,12 +1293,14 @@ function TeamStreamPicker({
   busy: boolean;
   onChoice: (sourceId: string) => void;
 }) {
+  const { t } = useTranslation();
+  const heading = t("deviceList.team.streamHeading");
   if (state.status !== "ready") {
     return (
       <View style={styles.streamBlock} testID="pair-device-team-stream-blocked">
-        <Text style={styles.heading}>{TEAM_STREAM_HEADING}</Text>
+        <Text style={styles.heading}>{heading}</Text>
         <Text style={styles.hint} accessibilityLiveRegion="polite">
-          {TEAM_STREAM_BLOCKED[state.status]}
+          {t(TEAM_STREAM_BLOCKED_KEYS[state.status])}
         </Text>
       </View>
     );
@@ -1275,21 +1308,15 @@ function TeamStreamPicker({
   if (!state.sources.length) {
     return (
       <View style={styles.streamBlock} testID="pair-device-team-stream-none">
-        <Text style={styles.heading}>{TEAM_STREAM_HEADING}</Text>
-        <Text style={styles.hint}>
-          This computer has no live stream configured. Prepare a live stream in a project, then use
-          Refresh devices and apps. (PREVIEW_TARGET_DENIED)
-        </Text>
+        <Text style={styles.heading}>{heading}</Text>
+        <Text style={styles.hint}>{t("deviceList.team.streamNone")}</Text>
       </View>
     );
   }
   return (
     <View style={styles.streamBlock} testID="pair-device-team-stream-picker">
-      <Text style={styles.heading}>{TEAM_STREAM_HEADING}</Text>
-      <Text style={styles.hint}>
-        A team link opens in the Amble app. Choose one live stream for the whole team so members can
-        actually use the app on their own devices, anywhere.
-      </Text>
+      <Text style={styles.heading}>{heading}</Text>
+      <Text style={styles.hint}>{t("deviceList.team.streamHint")}</Text>
       <View style={styles.streamRow}>
         {state.sources.map((source) => (
           <TeamStreamSourceButton
@@ -1303,11 +1330,11 @@ function TeamStreamPicker({
       </View>
       {choice ? (
         <Text style={styles.hint} testID="pair-device-team-stream-hint">
-          The team link includes this live stream so members can interact with the app.
+          {t("deviceList.team.streamSelected")}
         </Text>
       ) : (
         <Text style={styles.hint} testID="pair-device-team-stream-required">
-          Choose a live stream to create the team link.
+          {t("deviceList.team.streamRequired")}
         </Text>
       )}
     </View>
@@ -1353,20 +1380,21 @@ function TeamInviteForm({
     change(value: boolean): void;
   };
 }) {
+  const { t } = useTranslation();
   return (
     <View style={hostStyle}>
-      <Text style={styles.heading}>2 · Name the team</Text>
+      <Text style={styles.heading}>{t("deviceList.team.stepName")}</Text>
       <TextInput
-        accessibilityLabel="Team name"
+        accessibilityLabel={t("deviceList.team.nameLabel")}
         testID="pair-device-team-name"
         maxLength={80}
         editable={!busy}
-        placeholder="e.g. Field crew"
+        placeholder={t("deviceList.team.namePlaceholder")}
         initialValue={teamName}
         onChangeText={onTeamName}
         style={styles.input}
       />
-      <Text style={styles.heading}>3 · Choose apps to share</Text>
+      <Text style={styles.heading}>{t("deviceList.add.stepApps")}</Text>
       {targets.map((target) => (
         <ViewerTarget
           serverId={serverId}
@@ -1377,13 +1405,9 @@ function TeamInviteForm({
           onToggle={onToggleTarget}
         />
       ))}
-      {targets.length === 0 ? (
-        <Text style={styles.hint}>
-          Prepare an app preview in a project first. It will appear here when it can be shared.
-        </Text>
-      ) : null}
+      {targets.length === 0 ? <Text style={styles.hint}>{t("deviceList.add.noApps")}</Text> : null}
       {buildOptions?.allPublished ? (
-        <Text style={styles.hint}>Members use these built apps without desktop stream access.</Text>
+        <Text style={styles.hint}>{t("deviceList.team.allPublished")}</Text>
       ) : (
         <TeamStreamPicker
           state={stream.state}
@@ -1394,53 +1418,63 @@ function TeamInviteForm({
       )}
       {buildOptions?.eligible ? (
         <View style={hostStyle}>
-          <Text style={styles.text}>Let members download build files</Text>
+          <Text style={styles.text}>{t("deviceList.team.buildDownloads")}</Text>
           <Switch
             value={buildOptions.enabled}
             onValueChange={buildOptions.change}
             disabled={busy}
-            accessibilityLabel="Let members download build files"
+            accessibilityLabel={t("deviceList.team.buildDownloads")}
             testID="team-build-downloads"
           />
-          <Text style={styles.hint}>
-            Packaged files only. Download access does not grant project-file access or install
-            anything.
-          </Text>
+          <Text style={styles.hint}>{t("deviceList.team.buildDownloadsHint")}</Text>
         </View>
       ) : null}
-      <Text style={styles.heading}>4 · Link expiry</Text>
+      <Text style={styles.heading}>{t("deviceList.team.stepExpiry")}</Text>
       <SegmentedControl
         testID="pair-device-team-expiry"
         size="sm"
         value={expiry}
         onValueChange={onExpiry}
         options={[
-          { value: "1h", label: "1 hour", testID: "pair-device-team-expiry-1h" },
-          { value: "24h", label: "24 hours", testID: "pair-device-team-expiry-24h" },
-          { value: "7d", label: "7 days", testID: "pair-device-team-expiry-7d" },
-          { value: "custom", label: "Custom", testID: "pair-device-team-expiry-custom" },
+          {
+            value: "1h",
+            label: t("deviceList.team.expiry1h"),
+            testID: "pair-device-team-expiry-1h",
+          },
+          {
+            value: "24h",
+            label: t("deviceList.team.expiry24h"),
+            testID: "pair-device-team-expiry-24h",
+          },
+          {
+            value: "7d",
+            label: t("deviceList.team.expiry7d"),
+            testID: "pair-device-team-expiry-7d",
+          },
+          {
+            value: "custom",
+            label: t("deviceList.team.expiryCustom"),
+            testID: "pair-device-team-expiry-custom",
+          },
         ]}
       />
       {expiry === "custom" ? (
         <TextInput
-          accessibilityLabel="Custom expiry in hours"
+          accessibilityLabel={t("deviceList.team.customExpiryLabel")}
           testID="pair-device-team-custom-hours"
           editable={!busy}
-          placeholder="Hours (up to 720)"
+          placeholder={t("deviceList.team.customExpiryPlaceholder")}
           initialValue={customHours}
           onChangeText={onCustomHours}
           style={styles.input}
         />
       ) : null}
-      <Text style={styles.hint}>
-        The link stops working after expiry. Members who already joined keep access.
-      </Text>
+      <Text style={styles.hint}>{t("deviceList.team.expiryHint")}</Text>
       <Button testID="pair-device-team-create" disabled={!canCreate} onPress={onCreate}>
-        {hasResult ? "Create new team link" : "Create team link"}
+        {t(hasResult ? "deviceList.team.createNewLink" : "deviceList.team.createLink")}
       </Button>
       <Text style={styles.hint}>
-        {selectedTargets.length} {selectedTargets.length === 1 ? "app selected" : "apps selected"} ·
-        One link for the whole team
+        {appsSelected(selectedTargets.length, t)} · {t("deviceList.add.perTeam")}
       </Text>
     </View>
   );
@@ -1484,6 +1518,7 @@ function ViewerInvitation({
   busy: boolean;
   onCopy: (link: string) => void;
 }) {
+  const { t } = useTranslation();
   const copy = useCallback(() => onCopy(shareLink), [onCopy, shareLink]);
   return (
     <View style={styles.group}>
@@ -1491,11 +1526,11 @@ function ViewerInvitation({
       <PairingLinkQr
         link={shareLink}
         testID={`pair-device-viewer-qr-${title}`}
-        accessibilityLabel={`App invitation QR code for ${title}`}
-        caption={`Scan this code in Amble within five minutes. It opens ${title}.`}
+        accessibilityLabel={t("deviceList.add.appQrLabel", { title })}
+        caption={t("deviceList.add.appQrCaption", { title })}
       />
       <TextInput
-        accessibilityLabel={`App invitation link for ${title}`}
+        accessibilityLabel={t("deviceList.add.appLinkLabel", { title })}
         initialValue={shareLink}
         editable={false}
         style={styles.input}
@@ -1504,9 +1539,9 @@ function ViewerInvitation({
         variant="outline"
         disabled={busy}
         onPress={copy}
-        accessibilityLabel={`Copy invitation for ${title}`}
+        accessibilityLabel={t("deviceList.add.copyFor", { title })}
       >
-        Copy app invitation link
+        {t("deviceList.add.copyAppLink")}
       </Button>
     </View>
   );

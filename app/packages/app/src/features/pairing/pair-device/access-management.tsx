@@ -2,6 +2,7 @@ import { ChevronRight, RefreshCw } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import * as Clipboard from "expo-clipboard";
@@ -87,6 +88,7 @@ function useAccessManagement({
   invite,
   setToggles,
 }: AccessManagementProps) {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<string[]>([]);
   const [editing, setEditing] = useState<LimitedEntry | null>(null);
   const closeEditing = useCallback(() => setEditing(null), []);
@@ -184,9 +186,8 @@ function useAccessManagement({
         (entry) => !entries.some((item) => !item.self && entryKey(item) === entryKey(entry)),
       )
     ) {
-      setMessage(
-        "The access list changed. Close this review and select the current grants. (PAIR_DEVICE_FAILED)",
-      );
+      console.warn("[pair-device] PAIR_DEVICE_FAILED: access list changed");
+      setMessage(t("deviceList.sheet.listChanged"));
       return;
     }
     if (
@@ -209,32 +210,34 @@ function useAccessManagement({
         invite,
         isCurrent,
         publish: (next) => publish(() => setResults(next)),
+        ownerTitle: t("deviceList.sheet.fullAccess"),
       });
       if (!isCurrent()) return;
       publish(() => setSelected([]));
       try {
         await refresh();
       } catch {
-        publish(() =>
-          setMessage(
-            "The list could not refresh. Results below reflect the completed requests. (PAIR_DEVICE_FAILED)",
-          ),
-        );
+        console.warn("[pair-device] PAIR_DEVICE_FAILED: list did not refresh");
+        publish(() => setMessage(t("deviceList.sheet.refreshFailed")));
       }
     });
-  }, [review, results, replacement, entries, targets, run, revoke, invite, refresh]);
+  }, [review, results, replacement, entries, targets, run, revoke, invite, refresh, t]);
   const copy = useCallback(
     (link: string) => {
       void run(async (publish) => {
         await Clipboard.setStringAsync(link);
-        publish(() => setMessage("Invitation link copied."));
+        publish(() => setMessage(t("deviceList.sheet.linkCopied")));
       });
     },
-    [run],
+    [run, t],
   );
   const header = useMemo(
-    () => ({ title: review?.kind === "change" ? "Change permissions" : "Revoke access" }),
-    [review?.kind],
+    () => ({
+      title: t(
+        review?.kind === "change" ? "deviceList.changePermissions" : "deviceList.sheet.revokeTitle",
+      ),
+    }),
+    [review?.kind, t],
   );
   const invitations =
     (review?.entries.length ?? 0) * (replacement?.kind === "user" ? replacement.targets.length : 1);
@@ -453,6 +456,7 @@ function useTeamDrawer(props: AccessManagementProps) {
 
 export function AccessManagement(props: AccessManagementProps) {
   const model = useAccessManagement(props);
+  const { t } = useTranslation();
   const { busy, createTeamLink } = props;
   const { editing, closeEditing, saveToggles } = model;
   const teams = useMemo(() => props.teams ?? [], [props.teams]);
@@ -486,11 +490,15 @@ export function AccessManagement(props: AccessManagementProps) {
       {teams.length > 0 ? (
         <View testID="pair-device-teams-list" style={styles.group}>
           <Text accessibilityRole="header" style={styles.heading}>
-            Teams
+            {t("deviceList.team.listTitle")}
           </Text>
           <Text style={styles.hint}>
-            {teams.length} {teams.length === 1 ? "team" : "teams"} · members join with the team link
-            and cannot be promoted
+            {t(
+              teams.length === 1
+                ? "deviceList.team.listSummaryOne"
+                : "deviceList.team.listSummaryMany",
+              { count: teams.length },
+            )}
           </Text>
           {teams.map((team) => (
             <TeamRow
@@ -695,6 +703,7 @@ function TeamRow({
   onOpen: (teamId: string) => void;
   onCopyLink: (team: TeamListEntry) => void;
 }) {
+  const { t } = useTranslation();
   const open = useCallback(() => onOpen(team.id), [onOpen, team.id]);
   const copy = useCallback(() => onCopyLink(team), [onCopyLink, team]);
   const apps = team.targets
@@ -706,12 +715,19 @@ function TeamRow({
         )?.title ?? target.scriptName,
     )
     .join(", ");
+  const members = `${team.memberCount} ${t(
+    team.memberCount === 1 ? "deviceList.team.memberOne" : "deviceList.team.memberMany",
+  )}`;
   return (
     <View style={styles.teamRow}>
       <PressHighlight
         testID={`pair-device-team-row-${team.id}`}
         accessibilityRole="button"
-        accessibilityLabel={`${team.label} team · ${team.memberCount} members · ${apps}`}
+        accessibilityLabel={t("deviceList.team.rowLabel", {
+          name: team.label,
+          members,
+          apps,
+        })}
         disabled={busy}
         onPress={open}
         style={styles.teamOpen}
@@ -720,12 +736,12 @@ function TeamRow({
         <View style={styles.teamLabel}>
           <Text style={styles.label}>{team.label}</Text>
           <Text style={styles.hint}>
-            {team.memberCount} {team.memberCount === 1 ? "member" : "members"} · {apps}
+            {members} · {apps}
           </Text>
           <Text style={styles.hint}>
             {team.invitationActive
               ? formatTeamInviteExpiry(team.expiresAt)
-              : "No active link · create one to invite"}
+              : t("deviceList.team.noActiveLink")}
           </Text>
         </View>
         <ChevronRight size={14} color={styles.hint.color} />
@@ -736,11 +752,16 @@ function TeamRow({
         size="sm"
         disabled={busy}
         onPress={copy}
-        accessibilityLabel={`${team.invitationActive ? "Copy" : "Create"} team link for ${
-          team.label
-        }`}
+        accessibilityLabel={t(
+          team.invitationActive ? "deviceList.team.copyLinkFor" : "deviceList.team.createLinkFor",
+          { name: team.label },
+        )}
       >
-        {team.invitationActive ? "Copy link" : "Create link"}
+        {t(
+          team.invitationActive
+            ? "deviceList.team.copyLinkShort"
+            : "deviceList.team.createLinkShort",
+        )}
       </Button>
     </View>
   );
@@ -757,6 +778,7 @@ function AccessReview({
 }) {
   const { review, results, message, close, apply, copy, header, canApply } = model;
   const compact = useIsCompactFormFactor();
+  const { t } = useTranslation();
   const count = review?.entries.length ?? 0;
   const footer = useMemo(
     () => (
@@ -767,7 +789,7 @@ function AccessReview({
           onPress={close}
           style={compact && styles.reviewButtonCompact}
         >
-          {results ? "Done" : "Cancel"}
+          {t(results ? "deviceList.done" : "deviceList.sheet.cancel")}
         </Button>
         {!results ? (
           <Button
@@ -776,14 +798,12 @@ function AccessReview({
             onPress={apply}
             style={compact && styles.reviewButtonCompact}
           >
-            {review?.kind === "change"
-              ? "Revoke and create invitations"
-              : `Revoke ${count} ${count === 1 ? "grant" : "grants"}`}
+            {revokeActionLabel(review?.kind, count, t)}
           </Button>
         ) : null}
       </View>
     ),
-    [compact, results, busy, close, canApply, apply, review?.kind, count],
+    [compact, results, busy, close, canApply, apply, review?.kind, count, t],
   );
   return (
     <AdaptiveModalSheet
@@ -798,8 +818,8 @@ function AccessReview({
         {!results && review?.kind === "revoke" ? (
           <Alert
             variant="warning"
-            title="Selected access will end"
-            description="The selected grants will no longer be able to reconnect. Other grants on the same device stay unchanged."
+            title={t("deviceList.sheet.endTitle")}
+            description={t("deviceList.sheet.endBody")}
           />
         ) : null}
         {!results && review ? <AccessReviewGrants entries={review.entries} /> : null}
@@ -809,16 +829,15 @@ function AccessReview({
         {results ? (
           <>
             <Text style={styles.text} accessibilityLiveRegion="polite">
-              {busy ? "Updating access…" : "Requests finished."}{" "}
-              {results.filter((result) => result.revoked).length} of {review?.entries.length} grants
-              revoked.
+              {t(busy ? "deviceList.sheet.updating" : "deviceList.sheet.finished")}{" "}
+              {t("deviceList.sheet.revokedCount", {
+                revoked: results.filter((result) => result.revoked).length,
+                total: review?.entries.length,
+              })}
             </Text>
             <AccessResults results={results} busy={busy} copy={copy} />
             {review?.kind === "change" ? (
-              <Text style={styles.hint}>
-                Share each new invitation with its intended device. New access starts only after the
-                device joins.
-              </Text>
+              <Text style={styles.hint}>{t("deviceList.sheet.shareNew")}</Text>
             ) : null}
           </>
         ) : null}
@@ -832,6 +851,12 @@ function AccessReview({
   );
 }
 
+function revokeActionLabel(kind: "revoke" | "change" | undefined, count: number, t: TFunction) {
+  if (kind === "change") return t("deviceList.sheet.revokeAndInvite");
+  if (count === 1) return t("deviceList.sheet.revokeOne");
+  return t("deviceList.sheet.revokeMany", { count });
+}
+
 function ReplacementChoices({
   model,
   targets,
@@ -841,34 +866,29 @@ function ReplacementChoices({
   targets: UserTarget[];
   busy: boolean;
 }) {
+  const { t } = useTranslation();
   const { replacement, selectOwner, selectUser, toggleTarget, invitations } = model;
   return (
     <>
-      <Text style={styles.text}>Replace the selected grants with:</Text>
+      <Text style={styles.text}>{t("deviceList.sheet.replaceWith")}</Text>
       <AccessCheckbox
-        label="Full Access"
+        label={t("deviceList.sheet.fullAccess")}
         checked={replacement?.kind === "owner"}
         disabled={busy}
         onToggle={selectOwner}
       />
       <AccessCheckbox
-        label="Viewer"
+        label={t("deviceList.sheet.viewer")}
         checked={replacement?.kind === "user"}
         disabled={busy}
         onToggle={selectUser}
       />
       {replacement?.kind === "owner" ? (
-        <Text style={styles.hint}>
-          These devices will be able to use every project, agent, file, terminal and host setting on
-          this computer.
-        </Text>
+        <Text style={styles.hint}>{t("deviceList.sheet.ownerHint")}</Text>
       ) : null}
       {replacement?.kind === "user" ? (
         <>
-          <Text style={styles.hint}>
-            Choose the apps each selected grant will allow. Agents, source files, terminals and host
-            settings stay private.
-          </Text>
+          <Text style={styles.hint}>{t("deviceList.sheet.userHint")}</Text>
           {targets.map((target) => (
             <AccessCheckbox
               key={targetKey(target)}
@@ -879,21 +899,11 @@ function ReplacementChoices({
               onToggle={toggleTarget}
             />
           ))}
-          {!targets.length ? (
-            <Text style={styles.hint}>Prepare an app preview first so it can be shared.</Text>
-          ) : null}
+          {!targets.length ? <Text style={styles.hint}>{t("deviceList.sheet.noApps")}</Text> : null}
         </>
       ) : null}
-      <Text style={styles.hint}>
-        Old access will be revoked first. Each device must accept a new invitation to regain access.
-        Links are single-use and expire after five minutes. Other grants on the same device remain
-        unchanged.
-      </Text>
-      {invitations > 32 ? (
-        <Text style={styles.hint}>
-          Choose fewer grants or apps (up to 32 invitations at a time).
-        </Text>
-      ) : null}
+      <Text style={styles.hint}>{t("deviceList.sheet.revokedFirst")}</Text>
+      {invitations > 32 ? <Text style={styles.hint}>{t("deviceList.sheet.tooMany")}</Text> : null}
     </>
   );
 }
@@ -907,20 +917,18 @@ function AccessResults({
   busy: boolean;
   copy: (link: string) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <>
       {results.map((result) => (
         <View key={entryKey(result.entry)} style={styles.group}>
-          <Text style={styles.text}>{pairedLabel(result.entry)}</Text>
+          <Text style={styles.text}>{pairedLabel(result.entry, t)}</Text>
           <Text style={styles.hint}>
-            {result.revoked
-              ? "Old access revoked."
-              : "Revocation was not confirmed. Refresh the list before retrying. (PAIR_DEVICE_FAILED)"}
+            {t(result.revoked ? "deviceList.sheet.oldRevoked" : "deviceList.sheet.notConfirmed")}
           </Text>
           {result.failedInvitations > 0 ? (
             <Text style={styles.hint}>
-              {result.failedInvitations} invitations could not be prepared. Old access stays
-              revoked. Use Add a device to create new invitations. (PAIR_DEVICE_FAILED)
+              {t("deviceList.sheet.invitesFailed", { count: result.failedInvitations })}
             </Text>
           ) : null}
           {result.invitations.map((invitation) => (
@@ -949,10 +957,11 @@ function InvitationLink({
   busy: boolean;
   copy: (link: string) => void;
 }) {
+  const { t } = useTranslation();
   const onCopy = useCallback(() => copy(link), [copy, link]);
   return (
     <Button variant="outline" disabled={busy} onPress={onCopy}>
-      Copy invitation · {title}
+      {t("deviceList.sheet.copyInvitation", { title })}
     </Button>
   );
 }

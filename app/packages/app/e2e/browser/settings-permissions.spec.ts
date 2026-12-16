@@ -163,7 +163,11 @@ for (const width of [1280, 390]) {
     await expect(ownerName).toBeVisible();
     await ownerName.fill("Browser Owner invitation");
     await page.getByTestId("pair-device-owner-create").click();
-    await expect(page.getByRole("alert").filter({ hasText: "OWNER_ACCOUNT_DENIED" })).toBeVisible();
+    await expect(
+      page
+        .getByRole("alert")
+        .filter({ hasText: "This connection can't create Full Access invitations" }),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: "Copy pairing link" })).toHaveCount(0);
     await page.screenshot({
       path: testInfo.outputPath(`owner-sign-in-required-${width}.png`),

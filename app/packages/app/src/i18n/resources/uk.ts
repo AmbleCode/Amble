@@ -7979,4 +7979,6 @@ const ukMerged = mergeResources(
 );
 
 // Merged (not spread) so the archived-view `settings` branch is kept beside the other `settings` keys.
-export const uk = mergeResources(ukMerged, archivedViewResources.uk);
+export const uk = mergeResources(mergeResources(ukMerged, archivedViewResources.uk), {
+  errors: { unableToSave: "Не вдалося зберегти" },
+});

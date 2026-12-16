@@ -42,6 +42,7 @@ import { localizeResources } from "../localize";
 import type { AmbleOverride, AmbleResources } from "./en";
 
 export const frDelta = {
+  errors: { unableToSave: "Impossible d’enregistrer" },
   watchCompanion: watchCompanionResources["fr"],
   voicePreview: voicePreviewResources.fr,
   botsHeadings: botsHeadingsResources.fr,

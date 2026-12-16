@@ -1355,11 +1355,8 @@ b23b6fa7f800f2101093bcea05a3f90cb85c2abebbed6517aca05d1e7da32f1c  app/packages/a
 d42fadacc042b9829352de8a74f77efc5995c9499f790a0b5ccef53b8c52251e  app/packages/app/src/desktop/updates/update-callout-source.tsx
 884b1e0f6a5e5f64e2510644f8325f84c325a96cb50b7e20b9a759e62f948d3a  app/packages/app/src/desktop/window-chrome-presentation.ts
 01ada66f944e9afa4773388e145bd04fab8097c36a68fcd421df328337b84448  app/packages/app/src/devices/index.tsx
-1d0f433862f931fe89814c0a9caf44e37664079a76c4f79a25cf990be1cd49b0  app/packages/app/src/devices/scope-summary.test.ts
-72fcd564b5a80d799e18b5784b2efdb7c48ad559ebaa917bb210871bc2d2b2f6  app/packages/app/src/devices/scope-summary.ts
 97b3782d912256eeb0e4fd15dde5dc8ed75dd611e1c7f4ee8d21685f6a13c882  app/packages/app/src/devices/tailscale-hint.test.ts
 0fe79665e30b2d8a5c0884c695ced4f3893830d99f29337c8f341d999c83c062  app/packages/app/src/devices/tailscale-hint.ts
-ef0cc0723d449668074c4097cf01f1b09728a9f9146f6c069a5d8f8f184a041a  app/packages/app/src/devices/tailscale-row.tsx
 26ebc96c8c4ed0f5613d99a4c1cf5e0f8fb8a97ead6f7b0d2e1d81ce6020d59e  app/packages/app/src/devices/tailscale-state.test.ts
 a1cb924c3730b24a29abbcc38cfaf80b61c8cc352abc581a6daa4f16a23834aa  app/packages/app/src/devices/tailscale-state.ts
 4c6f5a1d3e7bd8e9c45527afdde3991a325c74fbce32310420167d2d1184e39d  app/packages/app/src/diagnostics/desktop-diagnostic-report.test.ts
