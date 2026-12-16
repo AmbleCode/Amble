@@ -15,6 +15,7 @@ import {
 } from "@/features/connections/service-connections";
 import { ComparisonExperimentsSection } from "@/features/agent-session/compare-implementations";
 import { ExtensionsSection } from "@/features/plugin-inventory/extensions";
+import { SandboxToolsSettingsSection } from "@/features/safety/sandbox-tools";
 import { HarnessExperimentsSection } from "@/features/providers/harness-experiments";
 import { AutoRestartSection } from "@/features/routing/auto-restart";
 import { TemporaryContainersPage } from "@/features/cloud/temporary-containers";
@@ -87,6 +88,7 @@ export function HostToolsAndPromptsPage({ serverId }: { serverId: string }) {
       <View style={settingsStyles.section}>
         <McpToolsSection serverId={serverId} />
         <HostAmbleToolsSection serverId={serverId} />
+        <SandboxToolsSettingsSection serverId={serverId} />
         <AutoRestartSection serverId={serverId} />
       </View>
     </>

@@ -13,6 +13,7 @@ import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
 import { agentMemoryResources } from "@/i18n/resources/agent-memory";
+import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
@@ -68,6 +69,7 @@ export const frDelta = {
   shareIn: shareInResources["fr"],
   sharedChat: sharedChatResources["fr"],
   dangerousCommands: dangerousCommandsResources["fr"],
+  sandboxTools: sandboxToolsResources["fr"],
   agentProtections: agentProtectionsResources["fr"],
   agentMemory: agentMemoryResources["fr"],
   credentialPool: credentialPoolResources["fr"],

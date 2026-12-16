@@ -194,6 +194,7 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "settings.host.agents.idleRuntimeCleanup.title",
     "settings.host.daemon.restart.title",
     "dangerousCommands.title",
+    "sandboxTools.title",
     "agentProtections.title",
     "settings.hostSections.webAccess.label",
     "browserAgentAccess.label",

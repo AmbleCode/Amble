@@ -7,6 +7,7 @@ import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
 import { agentMemoryResources } from "@/i18n/resources/agent-memory";
+import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { prRepairEnglish } from "@/i18n/resources/pr-repair";
 import { contextControlsResources } from "@/i18n/resources/context-controls";
@@ -106,6 +107,7 @@ export const enDelta = {
   shareIn: shareInResources["en"],
   sharedChat: sharedChatResources["en"],
   dangerousCommands: dangerousCommandsResources["en"],
+  sandboxTools: sandboxToolsResources["en"],
   agentProtections: agentProtectionsResources["en"],
   agentMemory: agentMemoryResources["en"],
   prRepair: prRepairEnglish,

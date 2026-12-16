@@ -170,6 +170,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsKnowledge",
   "credentialPool",
   "dangerousCommands",
+  "sandboxTools",
   "agentProtections",
   "botsHandoffCard",
   "botsReviewDelegate",
