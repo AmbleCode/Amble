@@ -25,6 +25,7 @@ import {
 import {
   BotsSkillGrantsSchema,
   emptySkillGrants,
+  skillContentDigest,
   skillGrantKey,
   storedGrantKey,
   type BotsSkillGrants,
@@ -944,19 +945,41 @@ ${row.content}`) === key,
     if (!this.ports.skills) fail("BOT_KNOWLEDGE_SKILLS_UNAVAILABLE");
     const installed = await this.ports.skills.list(access, request.agentId);
     const grants = await this.loadSkillGrants(access);
-    await currentScope();
-    const on = new Set(
-      grants.grants.filter((row) => row.dotId === pageBinding.dotId).map(storedGrantKey),
+    const byKey = new Map(
+      grants.grants
+        .filter((row) => row.dotId === pageBinding.dotId)
+        .map((row) => [storedGrantKey(row), row]),
     );
-    return {
-      type: "skill-grants",
-      skills: installed.map(({ id, projectId, name }) =>
+    const skills: Array<{
+      id: string;
+      projectId?: string;
+      name: string;
+      enabled: boolean;
+      needsReview?: boolean;
+    }> = [];
+    for (const { id, projectId, name } of installed) {
+      const grant = byKey.get(skillGrantKey({ id, projectId }));
+      let needsReview = false;
+      if (grant) {
+        if (!grant.approvedDigest) needsReview = true;
+        else {
+          const detail = await this.ports.skills
+            .read(access, request.agentId, id, projectId)
+            .catch(() => null);
+          needsReview =
+            !detail?.editable || skillContentDigest(detail.content) !== grant.approvedDigest;
+        }
+      }
+      skills.push(
         Object.assign(
-          { id, name, enabled: on.has(skillGrantKey({ id, projectId })) },
+          { id, name, enabled: Boolean(grant) },
           projectId ? { projectId } : {},
+          needsReview ? { needsReview: true } : {},
         ),
-      ),
-    };
+      );
+    }
+    await currentScope();
+    return { type: "skill-grants", skills };
   }
 
   /**
@@ -982,10 +1005,15 @@ ${row.content}`) === key,
       if (!installed.some((row) => skillGrantKey(row) === target)) fail("BOT_KNOWLEDGE_NOT_FOUND");
       if (others.filter((row) => row.dotId === pageBinding.dotId).length >= SKILL_GRANT_CAP)
         fail("BOT_KNOWLEDGE_LIMIT");
+      const detail = await this.ports.skills
+        .read(access, request.agentId, request.skillId, request.projectId)
+        .catch(() => null);
+      if (!detail?.editable) fail("BOT_KNOWLEDGE_NOT_FOUND");
       others.push({
         dotId: pageBinding.dotId,
         skillId: request.skillId,
         projectId: request.projectId ?? null,
+        approvedDigest: skillContentDigest(detail.content),
       });
     }
     await currentScope();
@@ -1001,9 +1029,9 @@ ${row.content}`) === key,
 
   /**
    * The installed skills the Owner switched on for this Bot, with their text, for the host to put
-   * in front of its next turn. Read from the catalog every time, so an edit or a removal takes
-   * effect at once, and bounded so a long catalog cannot flood a turn. A skill that cannot be read
-   * is left out; nothing that was not switched on is ever returned.
+   * in front of its next turn. A skill is used only while its text still matches the version the
+   * Owner approved; an edit, removal or unreadable skill is left out until the Owner switches it on
+   * again. Bounded so a long catalog cannot flood a turn; nothing ungranted is ever returned.
    */
   async readGrantedSkills(
     access: BotsKnowledgeAccess,
@@ -1020,10 +1048,12 @@ ${row.content}`) === key,
     let bytes = 0;
     for (const grant of mine) {
       if (found.length >= SKILL_DELIVERY_MAX_SKILLS) break;
+      if (!grant.approvedDigest) continue;
       const skill = await this.ports.skills
         .read(current, agentId, grant.skillId, grant.projectId ?? undefined)
         .catch(() => null);
       if (!skill?.editable) continue;
+      if (skillContentDigest(skill.content) !== grant.approvedDigest) continue;
       bytes += Buffer.byteLength(skill.content);
       if (bytes > SKILL_DELIVERY_MAX_BYTES) break;
       found.push({ id: skill.id, name: skill.name, content: skill.content });

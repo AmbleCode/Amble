@@ -67,7 +67,9 @@ async function skillAgentOf(botId: string, host: SeamHost): Promise<string | nul
 
 const skillRef = (skill: Pick<BotKnowledgeSkillGrant, "id" | "projectId">) => skillKey(skill);
 
-function skillGrantOf(skill: BotKnowledgeSkillGrant): BotGrant {
+type SkillGrant = BotGrant & { needsReview?: boolean };
+
+function skillGrantOf(skill: BotKnowledgeSkillGrant): SkillGrant {
   const slug = skillRef(skill);
   return {
     id: `skill:${slug}`,
@@ -75,6 +77,7 @@ function skillGrantOf(skill: BotKnowledgeSkillGrant): BotGrant {
     ref: slug,
     action: null,
     skill: { slug, title: skill.name || skill.id, summary: "" },
+    ...(skill.needsReview ? { needsReview: true } : {}),
   };
 }
 

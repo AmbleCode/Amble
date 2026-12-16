@@ -904,6 +904,46 @@ describe("Bot skill switches", () => {
     expect(result(await list(f), "skill-grants").skills.every((row) => !row.enabled)).toBe(true);
   });
 
+  it("stops using a skill after its text changes until the owner switches it on again", async () => {
+    const f = withSkills();
+    await f.run({ action: "set_skill_grant", agentId: "agent", skillId: "writing", enabled: true });
+    expect(await f.service.readGrantedSkills(f.owner, "agent")).toHaveLength(1);
+    f.read.mockResolvedValue({
+      ...catalog[0]!,
+      content: "# Writing text changed",
+      editable: true,
+    });
+    expect(await f.service.readGrantedSkills(f.owner, "agent")).toEqual([]);
+    expect(
+      result(await list(f), "skill-grants").skills.find((row) => row.id === "writing"),
+    ).toMatchObject({ enabled: true, needsReview: true });
+    const approved = result(
+      await f.run({
+        action: "set_skill_grant",
+        agentId: "agent",
+        skillId: "writing",
+        enabled: true,
+      }),
+      "skill-grants",
+    );
+    expect(approved.skills.find((row) => row.id === "writing")?.needsReview).toBeUndefined();
+    expect(await f.service.readGrantedSkills(f.owner, "agent")).toEqual([
+      { id: "writing", name: "Writing", content: "# Writing text changed" },
+    ]);
+  });
+
+  it("requires review for a grant saved without an approved version", async () => {
+    const f = withSkills();
+    f.grantStore.set("owner", {
+      version: 1,
+      grants: [{ dotId: "dot", skillId: "writing", projectId: null }],
+    });
+    expect(await f.service.readGrantedSkills(f.owner, "agent")).toEqual([]);
+    expect(
+      result(await list(f), "skill-grants").skills.find((row) => row.id === "writing"),
+    ).toMatchObject({ enabled: true, needsReview: true });
+  });
+
   it("switching off removes the grant, and a project skill is told apart from a global one", async () => {
     const f = withSkills();
     await f.run({
