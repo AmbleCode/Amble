@@ -6,6 +6,7 @@ import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { emptyDotsData, type DotChat, type DotsData } from "./model";
 import { DelegateControl } from "./mentions/delegate-control";
+import { openDelegatePicker } from "./mentions/delegate-store";
 import { clearDelegateTarget } from "./mentions/delegate-store";
 import { BotsProposalCard } from "./timeline/proposal-card";
 
@@ -222,7 +223,7 @@ test("the card and the hand-off target, desktop", async () => {
     await frame(1440);
     await act(async () => page.getByTestId("bot-proposal-toggle").click());
     await page.screenshot({ path: `${OUT}/proposal-card-desktop-1440-${mode}.png` });
-    await act(async () => page.getByTestId("composer-delegate").click());
+    await act(async () => void openDelegatePicker({ serverId: "host", agentId: "draft-writer" }));
     await page.screenshot({ path: `${OUT}/delegate-picker-desktop-1440-${mode}.png` });
     await act(async () => root!.unmount());
     root = null;
@@ -237,7 +238,7 @@ test("the card and the hand-off target, 390 px", async () => {
     await frame(390);
     await act(async () => page.getByTestId("bot-proposal-toggle").click());
     await page.screenshot({ path: `${OUT}/proposal-card-390-${mode}.png` });
-    await act(async () => page.getByTestId("composer-delegate").click());
+    await act(async () => void openDelegatePicker({ serverId: "host", agentId: "draft-writer" }));
     await page.screenshot({ path: `${OUT}/delegate-picker-390-${mode}.png` });
     await act(async () => root!.unmount());
     root = null;

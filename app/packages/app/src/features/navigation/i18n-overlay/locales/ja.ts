@@ -75,6 +75,7 @@ export const jaDelta = {
     clientCommands: {
       togglePet: "フローティングペットを表示または非表示にする",
       skillLibrary: "すぐ使えるスキルを探してエージェントに追加",
+      delegate: "このチャットを別のBotに任せる",
       hatchPet: "説明から新しいペットを孵化させる",
     },
   },

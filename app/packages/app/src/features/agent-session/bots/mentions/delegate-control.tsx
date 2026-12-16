@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -9,7 +9,15 @@ import { dotsRepository } from "../device-store";
 import { DotMascot } from "../mascot";
 import { tx } from "../review-delegate";
 import { delegateTargets, handoffNoteOf } from "./delegate";
-import { chooseDelegateTarget, clearDelegateTarget, useDelegateTarget } from "./delegate-store";
+import {
+  chooseDelegateTarget,
+  clearDelegateTarget,
+  closeDelegatePicker,
+  offerDelegatePicker,
+  openDelegatePicker,
+  useDelegatePickerOpen,
+  useDelegateTarget,
+} from "./delegate-store";
 import { botOfSource, type TagSource } from "./targets";
 import { useTagTargets } from "./composer-tags";
 
@@ -37,7 +45,7 @@ function useHandoffNotes(): ReadonlyMap<string, string | null> {
 }
 
 /**
- * "Delegate to…" in a Bot's message box: choose another Bot, see what it is good to hand it, and
+ * `/delegate` in a Bot's message box: choose another Bot, see what it is good to hand it, and
  * send this chat's message there as the person's own. It is the same delivery as `@Name` and
  * grants nothing; choosing one Bot's chat never offers that Bot itself.
  */
@@ -56,24 +64,26 @@ export function DelegateControl({ serverId, agentId, enabled }: TagSource & { en
   const targets = delegateTargets(list);
   const chosen = useDelegateTarget(source);
   const notes = useHandoffNotes();
-  const [open, setOpen] = useState(false);
-  const show = useCallback(() => setOpen(true), []);
-  const hide = useCallback(() => setOpen(false), []);
+  const open = useDelegatePickerOpen(source);
+  const show = useCallback(() => void openDelegatePicker(source), [source]);
+  const available = enabled && Boolean(own) && targets.length > 0;
+  useEffect(() => (available ? offerDelegatePicker(source) : undefined), [available, source]);
   const choose = useCallback(
     (botId: string) => {
       const target = targets.find((entry) => entry.botId === botId);
       if (!target) return;
       chooseDelegateTarget(source, target);
-      setOpen(false);
+      closeDelegatePicker();
     },
     [source, targets],
   );
   const clear = useCallback(() => clearDelegateTarget(source), [source]);
-  // A calm resting chat shows nothing; the target pill takes its place once one is chosen.
-  if (!enabled || !own || !targets.length) return null;
+  if (!available) return null;
   const header = { title: tx(t, "delegateTitle"), subtitle: tx(t, "delegateHint") };
   return (
-    <View style={styles.row}>
+    <View style={chosen ? styles.row : null}>
+      {/* The picker opens from `/delegate`; the pill appears only once a Bot is chosen. */}
+      {chosen ? (
       <PressHighlight
         accessibilityRole="button"
         accessibilityLabel={tx(t, "delegateTo")}
@@ -84,9 +94,10 @@ export function DelegateControl({ serverId, agentId, enabled }: TagSource & { en
       >
         <HandoffIcon />
         <Text style={styles.pillText} numberOfLines={1}>
-          {chosen ? tx(t, "delegateCurrent", { name: chosen.name }) : tx(t, "delegateTo")}
+          {tx(t, "delegateCurrent", { name: chosen.name })}
         </Text>
       </PressHighlight>
+      ) : null}
       {chosen ? (
         <PressHighlight
           accessibilityRole="button"
@@ -99,7 +110,7 @@ export function DelegateControl({ serverId, agentId, enabled }: TagSource & { en
           <ClearIcon />
         </PressHighlight>
       ) : null}
-      <AdaptiveModalSheet visible={open} onClose={hide} header={header}>
+      <AdaptiveModalSheet visible={open} onClose={closeDelegatePicker} header={header}>
         <View accessibilityRole="list" accessibilityLabel={tx(t, "delegateTitle")}>
           {targets.map((target) => {
             const note = notes.get(target.botId) ?? null;

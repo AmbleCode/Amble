@@ -76,6 +76,7 @@ export const frDelta = {
     clientCommands: {
       togglePet: "Afficher ou masquer l'animal flottant",
       skillLibrary: "Parcourez les compétences prêtes et ajoutez-les à vos agents",
+      delegate: "Confier ce chat à un autre Bot",
       hatchPet: "Faire éclore un nouvel animal à partir d'une description",
     },
   },

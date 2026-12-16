@@ -11,7 +11,8 @@ export type ClientSlashCommandKind =
   | "toggle-pet"
   | "hatch-pet"
   | "send-later"
-  | "open-skill-library";
+  | "open-skill-library"
+  | "delegate";
 export type ClientSlashCommandExecution = "immediate" | "insert";
 
 export interface ClientSlashCommand {
@@ -26,7 +27,8 @@ export interface ClientSlashCommand {
     | "composer.clientCommands.togglePet"
     | "composer.clientCommands.hatchPet"
     | "composer.clientCommands.sendLater"
-    | "composer.clientCommands.skillLibrary";
+    | "composer.clientCommands.skillLibrary"
+    | "composer.clientCommands.delegate";
   argumentHint: string;
   kind: ClientSlashCommandKind;
   execution: ClientSlashCommandExecution;
@@ -99,6 +101,16 @@ export const CLIENT_SLASH_COMMANDS: readonly ClientSlashCommand[] = [
     descriptionKey: "composer.clientCommands.skillLibrary",
     argumentHint: "",
     kind: "open-skill-library",
+    execution: "immediate",
+    allowsAttachments: true,
+  },
+  {
+    name: "delegate",
+    aliases: [],
+    description: "Hand this chat to another Bot",
+    descriptionKey: "composer.clientCommands.delegate",
+    argumentHint: "",
+    kind: "delegate",
     execution: "immediate",
     allowsAttachments: true,
   },

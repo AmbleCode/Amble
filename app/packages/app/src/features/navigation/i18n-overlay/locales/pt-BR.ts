@@ -75,6 +75,7 @@ export const ptBRDelta = {
     clientCommands: {
       togglePet: "Mostrar ou ocultar o pet flutuante",
       skillLibrary: "Explore habilidades prontas e adicione aos seus agentes",
+      delegate: "Passe este chat para outro Bot",
       hatchPet: "Chocar um novo pet a partir de uma descrição",
     },
   },
