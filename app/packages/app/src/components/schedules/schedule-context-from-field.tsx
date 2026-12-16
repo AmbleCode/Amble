@@ -9,6 +9,7 @@ import { useSchedules } from "@/hooks/use-schedules";
 import { useSessionStore } from "@/stores/session-store";
 
 const NONE = "none";
+const NO_SCHEDULES: never[] = [];
 
 /** Picks the schedule whose last result is added to this one's prompt at each run. */
 export function ScheduleContextFromField({
@@ -29,7 +30,8 @@ export function ScheduleContextFromField({
       serverId !== null &&
       state.sessions[serverId]?.serverInfo?.features?.scheduleContextFrom === true,
   );
-  const { schedules } = useSchedules();
+  const { loadState } = useSchedules();
+  const schedules = loadState.status === "loaded" ? loadState.data : NO_SCHEDULES;
   const options = useMemo<SelectFieldOption<string>[]>(
     () => [
       { id: NONE, value: NONE, label: "Nothing" },
