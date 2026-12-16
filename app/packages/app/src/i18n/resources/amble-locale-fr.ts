@@ -10,6 +10,7 @@ import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
+import { chatExportResources } from "./chat-export";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
@@ -52,6 +53,7 @@ export const frLocalePorted = {
   botsPersonMemory: botsPersonMemoryResources["fr"],
   botsCheckIns: botsCheckInsResources["fr"],
   botsReviewDelegate: botsReviewDelegateResources["fr"],
+  chatExport: chatExportResources["fr"],
   activityAnswer: activityAnswerResources["fr"],
   botsAppMemory: botsAppMemoryResources["fr"],
   botsAskLog: botsAskLogResources["fr"],
