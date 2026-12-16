@@ -3740,6 +3740,7 @@ export class VoiceAssistantWebSocketServer {
           nativePreview: this.nativePreview,
         }),
         usageResets: true,
+        promptHistory: true,
         localModelSetup: true,
         localModelCatalog: true,
         localModelManaged: true,

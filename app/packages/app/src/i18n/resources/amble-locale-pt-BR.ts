@@ -1230,6 +1230,13 @@ export const ptBRLocalePorted = {
       empty: "Nenhum prompt carregado nesta conversa",
       noMatch: "Nenhum prompt correspondente",
       hint: "Adiciona o texto ao rascunho. Os anexos não são incluídos.",
+      star: "Favoritar prompt",
+      unstar: "Remover favorito",
+      starDraft: "Favoritar rascunho",
+      scopeThread: "Conversa",
+      scopeProject: "Projeto",
+      scopeAll: "Tudo",
+      loading: "Carregando prompts anteriores…",
     },
   },
   agentControls: {

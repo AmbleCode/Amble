@@ -1297,6 +1297,13 @@ export const frLocalePorted = {
       empty: "Aucune instruction chargée dans cette conversation",
       noMatch: "Aucune instruction correspondante",
       hint: "Ajoute le texte à votre brouillon, sans les pièces jointes.",
+      star: "Ajouter aux favoris",
+      unstar: "Retirer des favoris",
+      starDraft: "Mettre le brouillon en favori",
+      scopeThread: "Discussion",
+      scopeProject: "Projet",
+      scopeAll: "Tout",
+      loading: "Chargement des instructions plus anciennes…",
     },
   },
   agentControls: {

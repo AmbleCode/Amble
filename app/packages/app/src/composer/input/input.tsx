@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useKeyboardFocusSurface } from "@/keyboard";
+import { acquireCtrlRReservation } from "@/desktop/ctrl-r-reservation";
 import type { SendShortcut } from "@/hooks/use-settings";
 import {
   useComposerEditingSession,
@@ -159,6 +160,10 @@ export interface ComposerKeyPressEvent {
   key: string;
   /** Shift, Alt, Ctrl, or Meta was held. */
   hasModifier: boolean;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
   preventDefault: () => void;
   input: ComposerInputSnapshot;
 }
@@ -504,6 +509,10 @@ function handleDesktopKeyPressImpl(
     const handled = ctx.onKeyPressCallback({
       key: event.nativeEvent.key,
       hasModifier: Boolean(shiftKey || metaKey || ctrlKey || altKey),
+      ctrlKey: Boolean(ctrlKey),
+      metaKey: Boolean(metaKey),
+      altKey: Boolean(altKey),
+      shiftKey: Boolean(shiftKey),
       preventDefault: () => event.preventDefault(),
       input: ctx.input,
     });
@@ -1446,6 +1455,10 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     const focusInputKeys = useShortcutKeys("focus-message-input");
     const [isInputFocused, setIsInputFocused] = useState(false);
     useKeyboardFocusSurface("message-input", isInputFocused && isPaneFocused);
+    useEffect(() => {
+      if (!supportsConfigurableComposerSendKeys || !isInputFocused || readOnly || disabled) return;
+      return acquireCtrlRReservation();
+    }, [disabled, isInputFocused, readOnly]);
     // Web text is DOM-owned between deferred draft publications. The action button only needs
     // this boundary, so publish empty/non-empty transitions without rerendering for every key.
     const initialHasLiveText = value.trim().length > 0;

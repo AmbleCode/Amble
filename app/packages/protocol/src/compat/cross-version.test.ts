@@ -244,6 +244,8 @@ describe("current -> previous release", () => {
     // Sent only when the host advertises features.agentProtections.
     "agent.protections.get.request",
     "agent.protections.set.request",
+    // COMPAT(promptHistory): sent only when the host advertises features.promptHistory.
+    "agent.prompts.history.request",
     "agent.provider.switch.request",
     // Sent only to a host that advertises features.queuedMessageDetails (host-queue/images.tsx).
     "agent.queue.image.request",
@@ -283,6 +285,7 @@ describe("current -> previous release", () => {
     "agent.artifacts.list.response",
     "agent.protections.get.response",
     "agent.protections.set.response",
+    "agent.prompts.history.response",
     "agent.provider.switch.response",
     "agent.queue.image.response",
     "agent.queue.move.response",

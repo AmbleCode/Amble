@@ -1202,6 +1202,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/sync/sync.test.tsx`
 - `packages/app/src/terminal/native-renderer/font.native.ts`
 - `packages/app/src/terminal/runtime/terminal-connection-status.ts`
+- `packages/app/src/terminal/runtime/terminal-emulator-runtime.ts`
 - `packages/app/src/terminal/runtime/terminal-font.ts`
 - `packages/app/src/terminal/runtime/terminal-resize-repro.browser.test.ts`
 - `packages/app/src/test/agent-queue-daemon.ts`

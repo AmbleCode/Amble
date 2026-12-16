@@ -27,6 +27,7 @@ const agentReads = new Set([
   "fetch_agent_request",
   "fetch_agent_timeline_request",
   "agent.timeline.list_prompts.request",
+  "agent.prompts.history.request",
   "clear_agent_attention",
 ]);
 const outbound = new Set([
@@ -41,6 +42,7 @@ const outbound = new Set([
   "fetch_agent_response",
   "fetch_agent_timeline_response",
   "agent.timeline.list_prompts.response",
+  "agent.prompts.history.response",
   "agent.timeline.set_subscription.response",
   "session.events.set_subscription.response",
   "subscription.release.response",

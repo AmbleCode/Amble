@@ -1237,6 +1237,13 @@ export const esLocalePorted = {
       empty: "No hay instrucciones cargadas en esta conversación",
       noMatch: "No hay instrucciones que coincidan",
       hint: "Añade texto a tu borrador. No incluye los archivos adjuntos.",
+      star: "Destacar instrucción",
+      unstar: "Quitar de destacadas",
+      starDraft: "Destacar borrador",
+      scopeThread: "Chat",
+      scopeProject: "Proyecto",
+      scopeAll: "Todas",
+      loading: "Cargando instrucciones anteriores…",
     },
   },
   agentControls: {

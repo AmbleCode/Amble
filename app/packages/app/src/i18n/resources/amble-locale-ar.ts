@@ -1333,6 +1333,13 @@ export const arLocalePorted = {
       empty: "لم يتم تحميل طلبات في هذه المحادثة",
       noMatch: "لا توجد طلبات مطابقة",
       hint: "يضيف النص إلى مسودتك. لا يشمل المرفقات.",
+      star: "تمييز الطلب بنجمة",
+      unstar: "إزالة النجمة",
+      starDraft: "تمييز المسودة",
+      scopeThread: "المحادثة",
+      scopeProject: "المشروع",
+      scopeAll: "الكل",
+      loading: "جارٍ تحميل الطلبات الأقدم…",
     },
   },
   agentControls: {
