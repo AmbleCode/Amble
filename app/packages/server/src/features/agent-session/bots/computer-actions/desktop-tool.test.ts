@@ -37,11 +37,26 @@ describe("bot desktop tool", () => {
   });
 
   it.each([
-    [{ action: "open", url: "https://example.com" }, { type: "launch", url: "https://example.com" }],
-    [{ action: "click", x: 3, y: 4 }, { type: "click", x: 3, y: 4, button: "left" }],
-    [{ action: "type", text: "hello" }, { type: "text", text: "hello" }],
-    [{ action: "key", key: "ctrl+l" }, { type: "key", key: "ctrl+l" }],
-    [{ action: "scroll", deltaY: 300 }, { type: "scroll", x: 640, y: 400, deltaY: 300 }],
+    [
+      { action: "open", url: "https://example.com" },
+      { type: "launch", url: "https://example.com" },
+    ],
+    [
+      { action: "click", x: 3, y: 4 },
+      { type: "click", x: 3, y: 4, button: "left" },
+    ],
+    [
+      { action: "type", text: "hello" },
+      { type: "text", text: "hello" },
+    ],
+    [
+      { action: "key", key: "ctrl+l" },
+      { type: "key", key: "ctrl+l" },
+    ],
+    [
+      { action: "scroll", deltaY: 300 },
+      { type: "scroll", x: 640, y: 400, deltaY: 300 },
+    ],
   ])("sends %j", async (args, input) => {
     const { call, inputs } = setup();
     expect((await call(args)).isError).toBeFalsy();
@@ -59,12 +74,15 @@ describe("bot desktop tool", () => {
     expect(inputs).toEqual([]);
   });
 
-  it.each(["start", "screenshot", "stop", "click"])("%s is refused without the grant", async (action) => {
-    const { call, desktop, inputs } = setup(null);
-    expect((await call({ action, x: 1, y: 1 })).isError).toBe(true);
-    expect(desktop.calls).toEqual([]);
-    expect(inputs).toEqual([]);
-  });
+  it.each(["start", "screenshot", "stop", "click"])(
+    "%s is refused without the grant",
+    async (action) => {
+      const { call, desktop, inputs } = setup(null);
+      expect((await call({ action, x: 1, y: 1 })).isError).toBe(true);
+      expect(desktop.calls).toEqual([]);
+      expect(inputs).toEqual([]);
+    },
+  );
 
   it("reports why a desktop could not start", async () => {
     const { call, desktop } = setup();

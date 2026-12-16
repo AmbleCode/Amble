@@ -1,9 +1,6 @@
 import { z } from "zod";
 import { BotDesktopInputSchema, type BotDesktopInput } from "@getpaseo/protocol/bot-desktop";
-import type {
-  PaseoToolDefinition,
-  PaseoToolResult,
-} from "../../../../server/agent/tools/types.js";
+import type { PaseoToolDefinition, PaseoToolResult } from "../../../../server/agent/tools/types.js";
 import type { BotDesktopSessionPort } from "../bot-isolation/index.js";
 
 export interface BotsDesktopToolPort {
@@ -63,8 +60,7 @@ const START_POLL_MS = 2000;
 async function start(port: BotsDesktopToolPort, botId: string, signal?: AbortSignal) {
   const wait = port.wait ?? ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
   const result = await port.session.ensure(botId);
-  if (!result.ok)
-    return text(`${result.reason}${result.detail ? `: ${result.detail}` : ""}`, true);
+  if (!result.ok) return text(`${result.reason}${result.detail ? `: ${result.detail}` : ""}`, true);
   let status: { state: string } = result.status;
   for (let poll = 0; poll < START_POLLS && status.state !== "running"; poll += 1) {
     if (signal?.aborted) break;
