@@ -32,6 +32,17 @@ EXCLUDED = {
     "mlops/obliteratus": (
         "Owner's decision. Its purpose is removing refusal behaviour from open-weight models."
     ),
+    "autonomous-ai-agents/hermes-agent": (
+        "A guide to running Hermes Agent. Amble ships its own guide as the `amble` and "
+        "`amble-help` skills."
+    ),
+    "mcp/mcp-oauth-remote-gateway": (
+        "Writes sign-in tokens into Hermes Agent's own files. Amble signs in to MCP apps from "
+        "Settings > Connections."
+    ),
+    "productivity/teams-meeting-pipeline": (
+        "A front end for a Hermes Agent plugin. Nothing in it runs without Hermes."
+    ),
 }
 
 # Lines in included skills that send the agent to an excluded one. Each must match exactly once,
@@ -43,16 +54,17 @@ FIXUPS = {
         "`claude-design`. This skill is for the *formal spec file* itself.",
         "instead. This skill is for the *formal spec file* itself.",
     )],
-    "kanban-video-orchestrator/references/examples.md": [
-        ("style frames (loads `claude-design` for UI mockups)", "style frames for UI mockups"),
-        ("- `claude-design` skill for UI mockups maps directly to the product video idiom\n", ""),
+    "dynamic-workflow/SKILL.md": [(
+        "for serial chains. For a refactor or fix campaign on hermes-agent itself, load\n"
+        "`hermes-agent` (the dev workflow) alongside; this skill owns the fan-out shape.",
+        "for serial chains.",
+    )],
+    "meeting-action-items/SKILL.md": [
+        (" `teams-meeting-pipeline` can retrieve Teams artifacts; this skill begins", " This skill begins"),
+        ("(use `teams-meeting-pipeline` or the relevant connector first)", "(use the relevant connector first)"),
     ],
-    "kanban-video-orchestrator/references/role-archetypes.md": [
-        ("`claude-design` (UI/web), `sketch`", "`sketch`"),
-    ],
-    "kanban-video-orchestrator/references/tool-matrix.md": [
-        ("| `claude-design` | Design one-off HTML artifacts (landing, deck, prototype) | Concept artist for product video style frames; storyboarder for UI-heavy content |\n", ""),
-        ("    # - claude-design       (UI / web product video)\n", ""),
+    "openhands/SKILL.md": [
+        (", `hermes-agent` (Amble subagents via `delegate_task`).", "."),
     ],
     "popular-web-designs/SKILL.md": [(
         "- **`claude-design`** — use for the design *process and taste* (scoping a brief,\n"
@@ -82,16 +94,15 @@ DROPPED_FILES = {
     ),
 }
 
-# These are about operating Hermes Agent itself. Their text is left naming Hermes.
-NEEDS_HERMES = {
-    "hermes-agent",
-    "hermes-agent-skill-authoring",
-    "hermes-s6-container-supervision",
-    "inspecting-hermes-desktop-dom",
-    "kanban-video-orchestrator",
-    "mcp-oauth-remote-gateway",
-    "teams-meeting-pipeline",
+# Hermes-only upstream, rewritten for Amble. The replacement folder in amble/<name>/ is shipped
+# as is, instead of the upstream files.
+REWRITTEN = {
+    "creative/kanban-video-orchestrator": "video-production-team",
+    "devops/hermes-s6-container-supervision": "amble-docker",
+    "software-development/hermes-agent-skill-authoring": "amble-skill-authoring",
+    "software-development/inspecting-hermes-desktop-dom": "inspecting-amble-desktop",
 }
+REPLACEMENTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "amble")
 
 TOOLS = {
     "terminal": "your shell or command tool",
@@ -203,6 +214,12 @@ def main(source, commit, output):
     included = [f for f in found if f[2] not in EXCLUDED]
     if len(found) - len(included) != len(EXCLUDED):
         sys.exit("an EXCLUDED path no longer exists upstream; review before continuing")
+    if set(REWRITTEN) - {f[2] for f in included}:
+        sys.exit("a REWRITTEN path no longer exists upstream; review before continuing")
+    included = [
+        (top, group, rel, os.path.join(REPLACEMENTS, REWRITTEN[rel]) if rel in REWRITTEN else folder)
+        for top, group, rel, folder in included
+    ]
 
     meta = {}
     for _, _, rel, folder in included:
@@ -226,7 +243,7 @@ def main(source, commit, output):
         with open(os.path.join(folder, "SKILL.md"), encoding="utf-8") as handle:
             frontmatter = FRONTMATTER.match(handle.read()).group(1)
         name = scalar(frontmatter, "name")
-        hermes_only = name in NEEDS_HERMES
+        rewritten = rel in REWRITTEN
         has_scripts = False
         for current, dirs, files in os.walk(folder):
             dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
@@ -248,7 +265,9 @@ def main(source, commit, output):
                     text = data.decode("utf-8")
                 except UnicodeDecodeError:
                     text = None
-                if text is not None and not is_licence:
+                if text is not None and rewritten:
+                    data = text.replace("\r\n", "\n").encode("utf-8")
+                elif text is not None and not is_licence:
                     text = text.replace("\r\n", "\n")
                     body_start = 0
                     header = ""
@@ -260,15 +279,14 @@ def main(source, commit, output):
                             if not line:
                                 continue
                             value = line.group(0)
-                            if key == "description" and not hermes_only:
+                            if key == "description":
                                 value = adapt_prose(value)
                             kept.append(value)
                         header = "---\n" + "\n".join(kept) + "\n---\n\n"
                     body = text[body_start:]
-                    if not hermes_only:
-                        body = adapt_paths(body, names)
-                        if filename.lower().endswith(".md"):
-                            body = adapt_prose(body)
+                    body = adapt_paths(body, names)
+                    if filename.lower().endswith(".md"):
+                        body = adapt_prose(body)
                     for old, new in FIXUPS.get(f"{name}/{inner}", ()):
                         if body.count(old) != 1:
                             sys.exit(f"{name}/{inner}: fixup no longer matches: {old[:80]!r}")
@@ -283,12 +301,11 @@ def main(source, commit, output):
         index.append(
             {
                 "name": name,
-                "description": (description if hermes_only else adapt_prose(description))[:240],
+                "description": (description if rewritten else adapt_prose(description))[:240],
                 "group": group,
                 "category": rel.split("/")[0],
                 "license": scalar(frontmatter, "license"),
                 "hasScripts": has_scripts,
-                **({"needsHermes": True} if hermes_only else {}),
             }
         )
 
@@ -324,6 +341,8 @@ def main(source, commit, output):
         "",
     ]
     notice += [f"- `{path}`: {reason}" for path, reason in EXCLUDED.items()]
+    notice += ["", "## Rewritten for Amble", ""]
+    notice += [f"- `{path}` is shipped as `{name}`, with new text." for path, name in REWRITTEN.items()]
     notice += ["", "## Included without some files", ""]
     notice += [f"- `{name}`: {reason}" for name, (_, reason) in DROPPED_FILES.items()]
     notice += ["", "## Authors and licences, as each skill declares them", ""]

@@ -67,6 +67,22 @@
       "hasScripts": true
     },
     {
+      "name": "amble-docker",
+      "description": "Run Amble on a server in Docker, or fix an Amble container that won't work.",
+      "group": "optional",
+      "category": "devops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "amble-skill-authoring",
+      "description": "Write a new skill for Amble, or fix one that agents don't pick up.",
+      "group": "optional",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
       "name": "anatomy",
       "description": "Explain an idea as an interactive isometric machine figure.",
       "group": "optional",
@@ -611,33 +627,6 @@
       "hasScripts": true
     },
     {
-      "name": "hermes-agent",
-      "description": "Use, configure, theme, extend, and orchestrate Hermes Agent.",
-      "group": "built-in",
-      "category": "autonomous-ai-agents",
-      "license": "MIT",
-      "hasScripts": true,
-      "needsHermes": true
-    },
-    {
-      "name": "hermes-agent-skill-authoring",
-      "description": "Author in-repo SKILL.md files: frontmatter and structure.",
-      "group": "optional",
-      "category": "software-development",
-      "license": "MIT",
-      "hasScripts": false,
-      "needsHermes": true
-    },
-    {
-      "name": "hermes-s6-container-supervision",
-      "description": "Modify or debug s6 services in the Hermes Docker image.",
-      "group": "optional",
-      "category": "devops",
-      "license": "MIT",
-      "hasScripts": false,
-      "needsHermes": true
-    },
-    {
       "name": "himalaya",
       "description": "Himalaya CLI: IMAP/SMTP email from terminal.",
       "group": "built-in",
@@ -694,13 +683,12 @@
       "hasScripts": false
     },
     {
-      "name": "inspecting-hermes-desktop-dom",
-      "description": "Read the live Hermes desktop DOM/CSS over CDP.",
+      "name": "inspecting-amble-desktop",
+      "description": "Read the live DOM and CSS of the Amble desktop app while developing it.",
       "group": "optional",
       "category": "software-development",
       "license": "MIT",
-      "hasScripts": false,
-      "needsHermes": true
+      "hasScripts": true
     },
     {
       "name": "ip-as-logo",
@@ -717,15 +705,6 @@
       "category": "data-science",
       "license": "MIT",
       "hasScripts": false
-    },
-    {
-      "name": "kanban-video-orchestrator",
-      "description": "Plan and run multi-agent video production pipelines.",
-      "group": "optional",
-      "category": "creative",
-      "license": "MIT",
-      "hasScripts": true,
-      "needsHermes": true
     },
     {
       "name": "lambda-labs",
@@ -782,15 +761,6 @@
       "category": "productivity",
       "license": "MIT",
       "hasScripts": true
-    },
-    {
-      "name": "mcp-oauth-remote-gateway",
-      "description": "Manual OAuth for remote MCP servers on headless gateways.",
-      "group": "optional",
-      "category": "mcp",
-      "license": "MIT",
-      "hasScripts": true,
-      "needsHermes": true
     },
     {
       "name": "mcporter",
@@ -1353,15 +1323,6 @@
       "hasScripts": false
     },
     {
-      "name": "teams-meeting-pipeline",
-      "description": "Teams meeting summaries, job replay, Graph subscriptions.",
-      "group": "built-in",
-      "category": "productivity",
-      "license": "MIT",
-      "hasScripts": false,
-      "needsHermes": true
-    },
-    {
       "name": "telephony",
       "description": "Provision Twilio numbers, SMS/MMS, and AI outbound calls.",
       "group": "optional",
@@ -1414,6 +1375,14 @@
       "description": "Unsloth: 2-5x faster LoRA/QLoRA fine-tuning, less VRAM.",
       "group": "optional",
       "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "video-production-team",
+      "description": "Plan a video and split the work across Amble agents: scenes, rendering, audio, final cut.",
+      "group": "optional",
+      "category": "creative",
       "license": "MIT",
       "hasScripts": false
     },
