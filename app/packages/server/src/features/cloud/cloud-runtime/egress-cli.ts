@@ -5,12 +5,14 @@ import {
   parseEgressEnvironment,
   renderDnsmasqConfig,
   renderNftRuleset,
+  renderOpenDnsmasqConfig,
+  renderOpenNftRuleset,
   resolveEgress,
 } from "./egress-policy.js";
 
 /**
  * Applies `LYRE_CLOUD_EGRESS` for the image entrypoint, as root, before the daemon starts.
- * With no policy, or `full`, it changes nothing. With `none` or `limited` any failed step exits
+ * With no policy, or `full`, it changes nothing. With `none`, `limited` or `open` any failed step exits
  * non-zero so the computer never runs with a policy it did not enforce.
  */
 
@@ -40,17 +42,24 @@ export function applyEgress(env: NodeJS.ProcessEnv): "none-configured" | "full" 
   if (!config) return "none-configured";
   if (config.level === "full") return "full";
   if (process.getuid?.() !== 0) throw new Error("Egress enforcement needs root");
-  const policy = resolveEgress(config, {
-    controlUrl: env.LYRE_CLOUD_RUNTIME_URL ?? "",
-    relayEndpoint: env.LYRE_RELAY_ENDPOINT,
-  });
   const upstream = upstreamResolver();
-  writeFileSync(DNSMASQ_CONFIG, renderDnsmasqConfig({ domains: policy.domains, upstream }), {
-    mode: 0o644,
-  });
+  let dnsmasq: string;
+  let ruleset: string;
+  if (config.level === "open") {
+    dnsmasq = renderOpenDnsmasqConfig({ upstream });
+    ruleset = renderOpenNftRuleset({ uid: COMPUTER_UID });
+  } else {
+    const policy = resolveEgress(config, {
+      controlUrl: env.LYRE_CLOUD_RUNTIME_URL ?? "",
+      relayEndpoint: env.LYRE_RELAY_ENDPOINT,
+    });
+    dnsmasq = renderDnsmasqConfig({ domains: policy.domains, upstream });
+    ruleset = renderNftRuleset({ uid: COMPUTER_UID, addresses: policy.addresses });
+  }
+  writeFileSync(DNSMASQ_CONFIG, dnsmasq, { mode: 0o644 });
   // Remove any earlier table so a restart cannot stack rules, then load the new one.
   spawnSync("nft", ["delete", "table", "inet", "egress"], { encoding: "utf8" });
-  run("nft", ["-f", "-"], renderNftRuleset({ uid: COMPUTER_UID, addresses: policy.addresses }));
+  run("nft", ["-f", "-"], ruleset);
   // The resolver drops to `nobody` and keeps only CAP_NET_ADMIN, which it needs to fill the set.
   // The computer user sends it DNS packets, so it must not run as root.
   run("dnsmasq", [`--conf-file=${DNSMASQ_CONFIG}`, "--user=nobody"]);
