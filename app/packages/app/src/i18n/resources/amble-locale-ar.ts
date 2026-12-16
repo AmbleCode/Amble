@@ -3724,6 +3724,20 @@ export const arLocalePorted = {
       sound: {
         title: "الصوت والاختبار",
       },
+      tone: {
+        section: "الصوت",
+        label: "صوت الإشعار",
+        systemHint: "الصوت المعتاد لجهازك.",
+        toneHint: "يشغّله Amble حتى في وضع عدم الإزعاج.",
+        mutedHint: "فعّل «تشغيل صوت» لسماعه.",
+        system: "صوت النظام",
+        chime: "رنين",
+        ding: "دينغ",
+        bell: "جرس",
+        marimba: "ماريمبا",
+        bubble: "فقاعة",
+        soft: "هادئ",
+      },
       delivery: {
         title: "حالة التسليم",
         disconnected: "أعد توصيل هذا الكمبيوتر لتطبيق تغييرات الإشعارات.",

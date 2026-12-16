@@ -2617,6 +2617,20 @@ export const ptBRLocalePorted = {
       sound: {
         title: "Som e teste",
       },
+      tone: {
+        section: "Som",
+        label: "Som de notificação",
+        systemHint: "O som habitual do seu dispositivo.",
+        toneHint: "O Amble toca este som, mesmo em Não perturbe.",
+        mutedHint: "Ative Reproduzir som para ouvir.",
+        system: "Som do sistema",
+        chime: "Carrilhão",
+        ding: "Ding",
+        bell: "Sino",
+        marimba: "Marimba",
+        bubble: "Bolha",
+        soft: "Suave",
+      },
       delivery: {
         title: "Status de entrega",
         disconnected: "Reconecte este computador para aplicar as alterações de notificação.",

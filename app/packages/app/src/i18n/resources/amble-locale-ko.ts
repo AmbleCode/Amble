@@ -3730,6 +3730,20 @@ export const koLocalePorted = {
       sound: {
         title: "소리 및 테스트",
       },
+      tone: {
+        section: "소리",
+        label: "알림음",
+        systemHint: "기기의 기본 소리입니다.",
+        toneHint: "방해 금지 모드에서도 Amble이 재생합니다.",
+        mutedHint: "들으려면 소리 재생을 켜세요.",
+        system: "시스템 소리",
+        chime: "차임",
+        ding: "딩",
+        bell: "종",
+        marimba: "마림바",
+        bubble: "버블",
+        soft: "부드러움",
+      },
       delivery: {
         title: "전달 상태",
         disconnected: "알림 변경을 적용하려면 이 컴퓨터를 다시 연결하세요.",

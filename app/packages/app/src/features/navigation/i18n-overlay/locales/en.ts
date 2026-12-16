@@ -546,6 +546,20 @@ export const enDelta = {
       sound: {
         title: "Sound & test",
       },
+      tone: {
+        section: "Sound",
+        label: "Notification sound",
+        systemHint: "Your device's usual sound.",
+        toneHint: "Amble plays this, even in Do Not Disturb.",
+        mutedHint: "Turn on Play sound to hear it.",
+        system: "System sound",
+        chime: "Chime",
+        ding: "Ding",
+        bell: "Bell",
+        marimba: "Marimba",
+        bubble: "Bubble",
+        soft: "Soft",
+      },
       delivery: {
         title: "Delivery status",
         disconnected: "Reconnect this computer to apply notification changes.",

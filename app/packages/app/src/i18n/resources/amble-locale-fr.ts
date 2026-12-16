@@ -3134,6 +3134,20 @@ export const frLocalePorted = {
       sound: {
         title: "Son et test",
       },
+      tone: {
+        section: "Son",
+        label: "Son des notifications",
+        systemHint: "Le son habituel de votre appareil.",
+        toneHint: "Amble le joue, même en mode Ne pas déranger.",
+        mutedHint: "Activez Émettre un son pour l’entendre.",
+        system: "Son du système",
+        chime: "Carillon",
+        ding: "Ding",
+        bell: "Cloche",
+        marimba: "Marimba",
+        bubble: "Bulle",
+        soft: "Doux",
+      },
       delivery: {
         title: "État de livraison",
         disconnected: "Reconnectez cet ordinateur pour appliquer les changements de notification.",

@@ -25,6 +25,7 @@ import { useHostRuntimeConnectionStatuses, useHosts } from "@/runtime/host-runti
 import { useHostFeatureMap } from "@/runtime/host-features";
 import { hostDisplayName } from "@/types/host-connection";
 import { AppBadgeSettings } from "@/features/navigation/app-badge";
+import { DesktopNotificationSoundPicker, WebNotificationSoundSection } from "./sound/picker";
 
 interface ModeOption {
   value: NotificationMode;
@@ -238,8 +239,11 @@ export function NotificationSettings({ heading = true }: { heading?: boolean }) 
             testNotificationState={testNotificationState}
             onSendTestNotification={handleSendTestNotification}
           />
+          <DesktopNotificationSoundPicker />
         </SettingsSection>
-      ) : null}
+      ) : (
+        <WebNotificationSoundSection />
+      )}
       {deliveryRows.length > 0 ? (
         <SettingsSection
           title={t("settings.notifications.delivery.title")}

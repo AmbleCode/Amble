@@ -3597,6 +3597,20 @@ export const zhCNLocalePorted = {
       sound: {
         title: "声音与测试",
       },
+      tone: {
+        section: "声音",
+        label: "通知声音",
+        systemHint: "你的设备的默认声音。",
+        toneHint: "由 Amble 播放，勿扰模式下也会响。",
+        mutedHint: "开启“播放声音”后可听到。",
+        system: "系统声音",
+        chime: "风铃",
+        ding: "叮",
+        bell: "钟声",
+        marimba: "马林巴",
+        bubble: "气泡",
+        soft: "轻柔",
+      },
       delivery: {
         title: "投递状态",
         disconnected: "重新连接此电脑以应用通知更改。",

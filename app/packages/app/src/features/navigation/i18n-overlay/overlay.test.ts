@@ -291,6 +291,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   // The memory page no longer carries its long info line; its removal changes every pin, so the
   // hashes were re-pinned on 2026-12-15 with the groups above excluded.
   "agentMemory.info",
+  // Added with the notification sound picker, present in all ten locales.
+  "settings.notifications.tone",
 ];
 
 interface Node {
