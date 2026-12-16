@@ -44,9 +44,7 @@ export const enWiringPorted = {
       title: "Amble Tools",
       description: "Built-in tools, instructions and skills for agents on this computer.",
       browserAccess: "Browser tools",
-      relatedSettings: "Related tooling",
       externalTools: "External tools (MCP)",
-      open: "Open",
     },
     aiAgents: {
       openToolsAndPrompts: "Open Tools & prompts",
@@ -297,9 +295,7 @@ export const arWiringPorted = {
       title: "أدوات Amble",
       description: "أدوات مدمجة وتعليمات ومهارات للوكلاء على هذا الكمبيوتر.",
       browserAccess: "أدوات المتصفح",
-      relatedSettings: "أدوات ذات صلة",
       externalTools: "أدوات خارجية (MCP)",
-      open: "فتح",
     },
     aiAgents: {
       openToolsAndPrompts: "فتح الأدوات والمطالبات",
@@ -551,9 +547,7 @@ export const esWiringPorted = {
       description:
         "Herramientas integradas, instrucciones y habilidades para los agentes de este equipo.",
       browserAccess: "Herramientas del navegador",
-      relatedSettings: "Herramientas relacionadas",
       externalTools: "Herramientas externas (MCP)",
-      open: "Abrir",
     },
     aiAgents: {
       openToolsAndPrompts: "Abrir Herramientas e indicaciones",
@@ -805,9 +799,7 @@ export const frWiringPorted = {
       title: "Outils Amble",
       description: "Outils intégrés, instructions et compétences des agents sur cet ordinateur.",
       browserAccess: "Outils du navigateur",
-      relatedSettings: "Outils associés",
       externalTools: "Outils externes (MCP)",
-      open: "Ouvrir",
     },
     aiAgents: {
       openToolsAndPrompts: "Ouvrir Outils et invites",
@@ -1061,9 +1053,7 @@ export const jaWiringPorted = {
       title: "Amble ツール",
       description: "このコンピューターのエージェント用の組み込みツール、指示、スキル。",
       browserAccess: "ブラウザーツール",
-      relatedSettings: "関連ツール",
       externalTools: "外部ツール (MCP)",
-      open: "開く",
     },
     aiAgents: {
       openToolsAndPrompts: "「ツールとプロンプト」を開く",
@@ -1313,9 +1303,7 @@ export const koWiringPorted = {
       title: "Amble 도구",
       description: "이 컴퓨터의 에이전트를 위한 기본 도구, 지침 및 스킬입니다.",
       browserAccess: "브라우저 도구",
-      relatedSettings: "관련 도구",
       externalTools: "외부 도구 (MCP)",
-      open: "열기",
     },
     aiAgents: {
       openToolsAndPrompts: "도구 및 프롬프트 열기",
@@ -1566,9 +1554,7 @@ export const ptBRWiringPorted = {
       title: "Ferramentas do Amble",
       description: "Ferramentas integradas, instruções e habilidades dos agentes neste computador.",
       browserAccess: "Ferramentas do navegador",
-      relatedSettings: "Ferramentas relacionadas",
       externalTools: "Ferramentas externas (MCP)",
-      open: "Abrir",
     },
     aiAgents: {
       openToolsAndPrompts: "Abrir Ferramentas e prompts",
@@ -1821,9 +1807,7 @@ export const ruWiringPorted = {
       title: "Инструменты Amble",
       description: "Встроенные инструменты, инструкции и навыки агентов на этом компьютере.",
       browserAccess: "Инструменты браузера",
-      relatedSettings: "Связанные инструменты",
       externalTools: "Внешние инструменты (MCP)",
-      open: "Открыть",
     },
     aiAgents: {
       openToolsAndPrompts: "Открыть «Инструменты и промпты»",
@@ -2073,9 +2057,7 @@ export const zhCNWiringPorted = {
       title: "Amble 工具",
       description: "此计算机上代理使用的内置工具、指令和技能。",
       browserAccess: "浏览器工具",
-      relatedSettings: "相关工具",
       externalTools: "外部工具 (MCP)",
-      open: "打开",
     },
     aiAgents: {
       openToolsAndPrompts: "打开“工具与提示词”",

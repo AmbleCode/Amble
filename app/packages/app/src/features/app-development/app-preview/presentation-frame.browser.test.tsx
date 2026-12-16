@@ -560,6 +560,20 @@ test("Browser tools opens the recorder outside the dropdown lifetime and forward
   expect(recorded.inputs.at(-1)?.active).toBe(false);
 });
 
+test("Open DevTools is a row in the browser tab's Browser tools menu, not a toolbar button", async () => {
+  await act(async () =>
+    root.render(
+      <QueryClientProvider client={queryClient}>
+        <UrlBarChrome />
+      </QueryClientProvider>,
+    ),
+  );
+  const label = "workspace.browser.controls.openDevTools";
+  expect(container.querySelector(`[aria-label="${label}"]`)).toBeNull();
+  await page.getByTestId("studio-browser-tools").click();
+  await expect.element(page.getByTestId("browser-tools-open-devtools")).toBeVisible();
+});
+
 test("unavailable recording explains its prerequisite without launching a recorder", async () => {
   await act(async () =>
     root.render(

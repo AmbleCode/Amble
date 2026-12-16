@@ -505,19 +505,22 @@ test.each([390, 1200])("tool icons show where the frame gives them (%ipx)", asyn
   const { container } = await mount(width, makeData(2), { tools });
   await page.getByRole("button", { name: "Scheduled & activity" }).click();
   await page.getByRole("button", { name: "Memories & research" }).click();
-  await page.getByRole("button", { name: "Bots settings" }).click();
   expect(tools.schedules).toHaveBeenCalledOnce();
   expect(tools.knowledge).toHaveBeenCalledOnce();
-  expect(tools.settings).toHaveBeenCalledOnce();
   // Icons with a name for the tooltip and the screen reader, not a column of labelled rows.
   const footer = container.querySelector('[data-testid="bot-navigation-footer"]')!;
   expect(footer.textContent?.trim()).toBe("");
-  for (const id of ["schedules", "knowledge", "settings"]) {
+  for (const id of ["schedules", "knowledge", "more"]) {
     const icon = container.querySelector(`[data-testid="bot-footer-${id}"]`)!;
     expect(icon.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   }
   noOverflow(container);
   await shot(`home-tools-${width}`, width);
+  // Settings is not an icon of its own: it is listed under More.
+  expect(container.querySelector('[data-testid="bot-footer-settings"]')).toBeNull();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByTestId("bot-footer-settings").click();
+  await expect.poll(() => tools.settings.mock.calls.length).toBe(1);
 });
 
 test("the look chooser reads the saved look, writes only on choice, and keeps an unknown id", async () => {

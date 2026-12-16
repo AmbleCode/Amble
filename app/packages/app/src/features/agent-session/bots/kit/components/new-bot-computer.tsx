@@ -1,5 +1,5 @@
-// New Bot's computer choice, on Amble's own host picker. With one computer there is nothing to
-// pick, so it is named; with none saved yet, nothing is shown.
+// New Bot's computer choice, on Amble's own host picker. It is a selector even with one computer;
+// with none saved yet, nothing is shown. Computers that can take a Bot are listed first.
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { HostPicker } from "@/components/hosts/host-picker";
@@ -18,7 +18,6 @@ import { Description } from "../compat/heroui/description";
 import { Label } from "../compat/heroui/label";
 import { TextField } from "../compat/heroui/text-field";
 import { useBotsStrings } from "../strings";
-import { Text } from "./text";
 
 export interface NewBotComputer {
   /** The computer the new Bot goes on; undefined when this device has none saved. */
@@ -54,11 +53,13 @@ export function useNewBotComputer(): NewBotComputer {
   );
   const options = useMemo(
     () =>
-      computers.map(({ serverId, label, standing }) => ({
-        serverId,
-        label,
-        ...(standing === "ready" ? {} : { unavailableReason: t(COMPUTER_PROBLEMS[standing]) }),
-      })),
+      [...computers]
+        .sort((a, b) => Number(b.standing === "ready") - Number(a.standing === "ready"))
+        .map(({ serverId, label, standing }) => ({
+          serverId,
+          label,
+          ...(standing === "ready" ? {} : { unavailableReason: t(COMPUTER_PROBLEMS[standing]) }),
+        })),
     [computers, t],
   );
   const chosen = chooseNewBotComputer(computers, picked, currentSeamHost()?.serverId ?? null);
@@ -69,30 +70,26 @@ export function useNewBotComputer(): NewBotComputer {
   const field = shown ? (
     <TextField>
       <Label>Computer</Label>
-      {options.length === 1 ? (
-        <Text testID="bots-new-bot-computer-only">{shown.label}</Text>
-      ) : (
-        <HostPicker
-          hosts={options}
-          value={shown.serverId}
-          onSelect={setPicked}
-          open={open}
-          onOpenChange={setOpen}
-          anchorRef={anchorRef}
-          title={t("Computer")}
-        >
-          <View ref={anchorRef} collapsable={false}>
-            <PressHighlight
-              onPress={openPicker}
-              accessibilityRole="button"
-              accessibilityLabel={`${t("Computer")}: ${shown.label}`}
-              testID="bots-new-bot-computer"
-            >
-              <SelectFieldTrigger display={display} placeholder={t("Computer")} />
-            </PressHighlight>
-          </View>
-        </HostPicker>
-      )}
+      <HostPicker
+        hosts={options}
+        value={shown.serverId}
+        onSelect={setPicked}
+        open={open}
+        onOpenChange={setOpen}
+        anchorRef={anchorRef}
+        title={t("Computer")}
+      >
+        <View ref={anchorRef} collapsable={false}>
+          <PressHighlight
+            onPress={openPicker}
+            accessibilityRole="button"
+            accessibilityLabel={`${t("Computer")}: ${shown.label}`}
+            testID="bots-new-bot-computer"
+          >
+            <SelectFieldTrigger display={display} placeholder={t("Computer")} />
+          </PressHighlight>
+        </View>
+      </HostPicker>
       {problem ? (
         <Description className="text-danger">{problem}</Description>
       ) : (

@@ -21,6 +21,7 @@ import { useBotsStrings } from "../kit/strings";
 import { useQueryClient } from "@tanstack/react-query";
 import { useWindowDimensions, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { WindowControlsStrip } from "@/components/desktop/window-controls-strip";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { WindowChromeRegion } from "@/utils/desktop-window";
@@ -148,7 +149,7 @@ interface ColumnProps {
   /** Opens the Chats list beside the selector; on a phone Chats is a tab. */
   openChats?: () => void;
   /** What Amble's tools need; absent where Bots settings cannot open. */
-  tools?: Omit<ComponentProps<typeof AmbleTools>, "trigger">;
+  tools?: Omit<ComponentProps<typeof AmbleTools>, "trigger"> & { showBotsSettings(): void };
 }
 
 /** The Bot selector, its foot opening Amble's own tools one by one. */
@@ -162,11 +163,15 @@ function BotsColumn({ openHome, openChats, tools, ...rest }: ColumnProps) {
         schedules: open?.activity,
         knowledge: open?.memories,
         spaces: open?.spaces,
-        backups: open?.backups,
+        settings: open ? tools?.showBotsSettings : undefined,
       }}
     />
   );
   return tools ? <AmbleTools {...tools} trigger={selector} /> : selector();
+}
+
+function openChatsTab() {
+  sharedNavigation.reset({ view: "conversations", params: NO_PARAMS });
 }
 
 /** A phone's Bots tab: the Home page, its foot opening Amble's own tools. */
@@ -181,10 +186,10 @@ function PhoneHome({
       tools={
         open
           ? {
+              chats: openChatsTab,
               schedules: open.activity,
               knowledge: open.memories,
               spaces: open.spaces,
-              backups: open.backups,
               settings: tools?.showBotsSettings,
             }
           : undefined
@@ -412,6 +417,18 @@ function setBotMascot(dotId: string, mascot: string | undefined) {
     ...current,
     dots: current.dots.map((item) => (item.id === dotId ? { ...item, mascot } : item)),
   }));
+}
+
+const PLACE_STRIP = "bots-next-place-window-strip";
+
+/** A place with no header of its own that keeps clear of the window buttons, unlike a chat. */
+function underWindowControls(place: ReactNode) {
+  return (
+    <View style={styles.place}>
+      <WindowControlsStrip testID={PLACE_STRIP} />
+      {place}
+    </View>
+  );
 }
 
 /** What the frame has to say, above its places. */
@@ -967,6 +984,7 @@ function FrameBody({
       else if (upkeepOpen) place = upkeepPlace;
       return (
         <View style={styles.root} testID={`bots-next-frame-${size}`}>
+          <WindowControlsStrip testID={PLACE_STRIP} />
           {noticeRow}
           <View style={styles.fill}>{place}</View>
         </View>
@@ -983,6 +1001,7 @@ function FrameBody({
     }
     return (
       <View style={styles.root} testID={`bots-next-frame-${size}`}>
+        <WindowControlsStrip testID={PLACE_STRIP} />
         {noticeRow}
         <View style={styles.fill}>
           <TabBody tab={tab} params={stack[0]?.params} hostId={hostId} loading={loading}>
@@ -995,18 +1014,18 @@ function FrameBody({
   };
   // Beside the column: the routines place, Home, or the Bot's chat takes the chat's place.
   const mainPlace = () => {
-    if (newChatOpen) return <View style={styles.place}>{newChatPlace}</View>;
-    if (chatsOpen) return <View style={styles.place}>{chatsPlace}</View>;
-    if (upkeepOpen) return <View style={styles.place}>{upkeepPlace}</View>;
-    if (routinesOpen) return <View style={styles.place}>{routinesPlace}</View>;
+    if (newChatOpen) return underWindowControls(newChatPlace);
+    if (chatsOpen) return underWindowControls(chatsPlace);
+    if (upkeepOpen) return underWindowControls(upkeepPlace);
+    if (routinesOpen) return underWindowControls(routinesPlace);
     if (home || !dot) {
-      return (
+      return underWindowControls(
         <BotsHome
           {...homePage}
           onClose={dot ? closeHome : undefined}
           needsYou={home?.needsYou ? homeNeedsYou : undefined}
           closeNeedsYou={closeNeedsYou}
-        />
+        />,
       );
     }
     return <View style={styles.place}>{chatWithPanel(dot)}</View>;

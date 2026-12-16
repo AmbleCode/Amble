@@ -405,6 +405,7 @@ export const es: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "Revisar lo que aprendió este Bot",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Un Bot aprende una habilidad proponiéndola, y a ti te toca aprobarla o rechazarla. Las propuestas se revisan junto con lo que aprendió el Bot.",
+  More: "Más",
   Spaces: "Espacios",
   "Close Spaces": "Cerrar Espacios",
   Space: "Espacio",
@@ -418,7 +419,6 @@ export const es: Readonly<Record<Source, string>> = {
   "Start puts this in your message. It is not sent until you send it.":
     "Empezar lo pone en tu mensaje. No se envía hasta que lo envíes tú.",
   "More choices": "Más opciones",
-  "Backups, connections and advanced": "Copias, conexiones y opciones avanzadas",
   "Clear Bots chat links?": "¿Borrar los vínculos de chat de Bots?",
   "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.":
     "Esto quita de Bots todos los vínculos de conversación guardados. Las conversaciones de Amble y los borradores sin enviar permanecen en el Historial y en sus espacios de trabajo.",

@@ -7,8 +7,7 @@ import {
 import { SidebarViewSlot } from "@/plugins/sidebar-view";
 import { SharedSidebarSection } from "@/features/conversations/workspace-share/shared-sidebar-section";
 import { useAddHost } from "@/hosts/add-host";
-import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
-import { Archive, GitBranch, type LucideIcon } from "lucide-react-native";
+import { GitBranch } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import {
   memo,
@@ -58,9 +57,7 @@ import {
   SIDEBAR_RESIZE_FAIL_OFFSET,
 } from "@/components/sidebar-resize-handle-layout";
 import { SidebarAddProjectButton } from "@/components/sidebar/add-project-button";
-import { SidebarFooterIconHighlight } from "@/components/sidebar/sidebar-footer-icon-highlight";
-import { DensityIcon } from "@/components/ui/density-icon";
-import { density } from "@/styles/density";
+import { SidebarArchivedButton } from "@/components/sidebar/archived-button";
 import { useLibraryView } from "@/components/sidebar/library-view";
 import { SidebarDisplayPreferencesMenu } from "@/components/sidebar/display-preferences/menu";
 import { SidebarSeparator } from "@/components/sidebar/sidebar-separator";
@@ -302,79 +299,6 @@ export const LeftSidebar = memo(function LeftSidebar({
   );
 });
 
-function FooterIconButton({
-  buttonRef,
-  onPress,
-  testID,
-  label,
-  icon,
-  iconSizeAdjustment = 0,
-  shortcutKeys,
-}: {
-  onPress: () => void;
-  testID: string;
-  label: string;
-  icon: LucideIcon;
-  /** Only for a glyph that reads larger than the others at the same size. */
-  iconSizeAdjustment?: number;
-  shortcutKeys?: ReturnType<typeof useShortcutKeys>;
-  buttonRef?: RefObject<View | null>;
-}) {
-  return (
-    <Tooltip delayDuration={300}>
-      <TooltipTrigger asChild>
-        <Pressable
-          ref={buttonRef}
-          style={styles.footerIconButton}
-          testID={testID}
-          nativeID={testID}
-          collapsable={false}
-          accessible
-          accessibilityLabel={label}
-          accessibilityRole="button"
-          onPress={onPress}
-        >
-          {({ hovered, pressed }) => (
-            <>
-              <SidebarFooterIconHighlight visible={pressed} />
-              <DensityIcon
-                icon={icon}
-                size="md"
-                sizeAdjustment={iconSizeAdjustment}
-                color={hovered ? "foreground" : "foregroundMuted"}
-              />
-            </>
-          )}
-        </Pressable>
-      </TooltipTrigger>
-      <TooltipContent side="top" align="center" offset={8} testID={`${testID}-tooltip`}>
-        <IconTooltipContent label={label} shortcutKeys={shortcutKeys} />
-      </TooltipContent>
-    </Tooltip>
-  );
-}
-
-function useOpenArchived(onBeforeNavigate?: () => void) {
-  return useCallback(() => {
-    onBeforeNavigate?.();
-    useKeyboardShortcutsStore.getState().setCommandCenterOpen(true, "archived");
-  }, [onBeforeNavigate]);
-}
-
-function SidebarArchivedIcon({ onPress }: { onPress: () => void }) {
-  const { t } = useTranslation();
-  const shortcutKeys = useShortcutKeys("show-archived");
-  return (
-    <FooterIconButton
-      onPress={onPress}
-      testID="sidebar-archived"
-      label={t("sidebar.archived.title")}
-      icon={Archive}
-      shortcutKeys={shortcutKeys}
-    />
-  );
-}
-
 function IconTooltipContent({
   label,
   shortcutKeys,
@@ -391,19 +315,15 @@ function IconTooltipContent({
 }
 
 /**
- * The wide sidebar's footer: the Usage summary and plugin rows when there are any, then the
- * Archived button. Computers, Usage, Settings and Help live in the Quick Access Bar and account menu.
+ * The wide sidebar's footer: the Usage summary and plugin rows when there are any. Archived is in
+ * the Projects header; Computers, Usage, Settings and Help live in the Quick Access Bar and
+ * account menu.
  */
 function DesktopSidebarFooter({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
-  const openArchived = useOpenArchived(onBeforeNavigate);
   return (
     <UsageSidebarRoot>
-      <View testID="sidebar-footer">
+      <View testID="sidebar-footer" style={styles.footer}>
         <SidebarFooterRows onBeforeNavigate={onBeforeNavigate} />
-        <SidebarSeparator testID="sidebar-footer-separator" />
-        <View style={styles.footerArchived}>
-          <SidebarArchivedIcon onPress={openArchived} />
-        </View>
       </View>
     </UsageSidebarRoot>
   );
@@ -422,21 +342,24 @@ function SidebarFooterRows({ onBeforeNavigate }: { onBeforeNavigate?: () => void
   );
   if (visibleItems.length === 0) return null;
   return (
-    <View ref={rowsRef} collapsable={false} style={styles.footerRows}>
-      {visibleItems.map((item) =>
-        item.kind === "plugin" ? (
-          <PluginSidebarItem
-            key={item.key}
-            group={item.group}
-            section="footer"
-            fallbackAnchorRef={rowsRef}
-            onBeforeNavigate={onBeforeNavigate}
-          />
-        ) : (
-          <UsageSidebarItem key={item.key} sources={usageSummary} />
-        ),
-      )}
-    </View>
+    <>
+      <SidebarSeparator testID="sidebar-footer-separator" />
+      <View ref={rowsRef} collapsable={false} style={styles.footerRows}>
+        {visibleItems.map((item) =>
+          item.kind === "plugin" ? (
+            <PluginSidebarItem
+              key={item.key}
+              group={item.group}
+              section="footer"
+              fallbackAnchorRef={rowsRef}
+              onBeforeNavigate={onBeforeNavigate}
+            />
+          ) : (
+            <UsageSidebarItem key={item.key} sources={usageSummary} />
+          ),
+        )}
+      </View>
+    </>
   );
 }
 
@@ -826,9 +749,10 @@ function DesktopSidebar({
   );
 }
 
-function SectionHeaderActions() {
+function SectionHeaderActions({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
   return (
     <View style={styles.workspacesSectionActions}>
+      <SidebarArchivedButton onBeforeNavigate={onBeforeNavigate} />
       <Tooltip delayDuration={300}>
         <TooltipTrigger asChild>
           <View>
@@ -846,6 +770,7 @@ function SectionHeaderActions() {
 
 function WorkspacesSectionHeader({ mobile = false }: { mobile?: boolean }) {
   const { t } = useTranslation();
+  const closeSidebar = usePanelStore((state) => state.showMobileAgent);
   const view = useLibraryView((state) => state.view);
   const setView = useLibraryView((state) => state.setView);
   const openLibrary = useCallback(() => setView("library"), [setView]);
@@ -868,7 +793,7 @@ function WorkspacesSectionHeader({ mobile = false }: { mobile?: boolean }) {
           </Text>
         </Pressable>
       </View>
-      {mobile ? null : <SectionHeaderActions />}
+      {mobile ? null : <SectionHeaderActions onBeforeNavigate={closeSidebar} />}
     </View>
   );
 }
@@ -880,7 +805,7 @@ function ProjectsSectionHeader() {
       <View style={styles.grow}>
         <ProjectsLink onBeforeNavigate={closeSidebar} />
       </View>
-      <SectionHeaderActions />
+      <SectionHeaderActions onBeforeNavigate={closeSidebar} />
     </View>
   );
 }
@@ -1002,26 +927,13 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
     fontWeight: theme.fontWeight.medium,
   },
-  // The Archived button closes the footer, at the end of its line.
-  footerArchived: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    paddingHorizontal: theme.spacing[3],
-    paddingVertical: theme.spacing[2],
-  },
+  // With no Usage or plugin rows the footer is only the sidebar's bottom inset.
+  footer: { minHeight: theme.spacing[2] },
   // Usage and plugin rows, spaced like the header nav rows.
   footerRows: {
     paddingHorizontal: theme.spacing[2],
     paddingVertical: theme.spacing[1.5],
     gap: 2,
-  },
-  footerIconButton: {
-    width: density.iconButton,
-    height: density.iconButton,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: theme.spacing[1],
-    paddingHorizontal: theme.spacing[1],
   },
   tooltipRow: {
     flexDirection: "row",

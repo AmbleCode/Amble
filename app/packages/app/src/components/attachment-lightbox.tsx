@@ -17,7 +17,7 @@ import { isNative } from "@/constants/platform";
 import { copyImageToClipboard } from "@/attachments/copy-image";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { SPACING } from "@/styles/theme";
-import { WindowChromeRootRegion } from "@/utils/desktop-window";
+import { WindowChromeRootRegion, WindowChromeSafeArea } from "@/utils/desktop-window";
 import { ZoomableImage } from "@/components/zoomable-viewport/image";
 import type { ViewportSize } from "@/components/zoomable-viewport/geometry";
 import { useGlobalOverlayLayer } from "@/lib/overlay-root";
@@ -239,6 +239,8 @@ function LightboxImageArea({ children }: { children: ReactNode }) {
   );
   return (
     <View pointerEvents="box-none" style={style}>
+      {/* Close and the zoom buttons sit in the top-right corner: start below the window buttons. */}
+      <WindowChromeSafeArea placement="below" pointerEvents="none" />
       <View pointerEvents="box-none" style={styles.imageArea}>
         {children}
       </View>

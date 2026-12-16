@@ -17,6 +17,8 @@ import { useHostFeatureMap } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
+import { PasswordManagers } from "@/features/connections/service-connections/password-managers";
+import { SavedSignIns } from "@/features/connections/service-connections/saved-sign-ins";
 import { BotLookChooser } from "../bot-look-chooser";
 import { dotsRepository } from "../device-store";
 import { BotsPolicyControls, type BotsPolicyActions } from "../capability-controls";
@@ -24,6 +26,7 @@ import { selectBotsLocation } from "../model";
 import { HostBotLookProvider } from "../pets/look-store";
 import { RunAuditSection } from "../run-audit";
 import { BotsRuntimeSettings } from "../runtime-settings";
+import { BotsAdvancedSection } from "./advanced";
 import { BotOverridesSheet } from "./bot-sheet";
 import { BotConnectionsSection } from "./connections";
 import { botSettingsRows, type BotSettingsRow } from "./model";
@@ -88,7 +91,15 @@ function BotRow({
   );
 }
 
-function ComputerBotsSettings({ serverId, hostName }: { serverId: string; hostName: string }) {
+function ComputerBotsSettings({
+  serverId,
+  hostName,
+  admin,
+}: {
+  serverId: string;
+  hostName: string;
+  admin: boolean;
+}) {
   const { t } = useTranslation();
   const snapshot = useSyncExternalStore(
     dotsRepository.subscribe,
@@ -101,6 +112,10 @@ function ComputerBotsSettings({ serverId, hostName }: { serverId: string; hostNa
   const { availability, state, model } = useBotAccess(serverId);
   const connected = useHostRuntimeIsConnected(serverId);
   const hostIds = useMemo(() => [serverId], [serverId]);
+  const importHosts = useMemo(
+    () => [{ serverId, label: hostName, available: connected }],
+    [serverId, hostName, connected],
+  );
   const runtimeSupported = useHostFeatureMap(hostIds, "botRuntime").get(serverId) === true;
   const runtimeHosts = useMemo(
     () => [{ hostId: serverId, name: hostName, online: connected, supported: runtimeSupported }],
@@ -133,25 +148,29 @@ function ComputerBotsSettings({ serverId, hostName }: { serverId: string; hostNa
       <View style={settingsStyles.section}>
         <Text style={settingsStyles.rowHint}>{t("botsSettings.scope", { host: hostName })}</Text>
       </View>
-      <SettingsSection title={t("botsSettings.activity")} testID="bots-settings-runtime">
-        <SettingsCard>
-          <View style={styles.block}>
-            <BotsRuntimeSettings data={data} hosts={runtimeHosts} />
-          </View>
-        </SettingsCard>
-      </SettingsSection>
-      <BotConnectionsSection
-        availability={availability}
-        state={state}
-        model={model}
-        onManage={manage}
-      />
-      <SettingsSection title={t("botsSettings.computer")} testID="bots-settings-computer">
-        <SettingsCard>
-          <BotIsolationSetting serverId={serverId} />
-          <BrowserRow serverId={serverId} />
-        </SettingsCard>
-      </SettingsSection>
+      {admin ? (
+        <>
+          <SettingsSection title={t("botsSettings.activity")} testID="bots-settings-runtime">
+            <SettingsCard>
+              <View style={styles.block}>
+                <BotsRuntimeSettings data={data} hosts={runtimeHosts} />
+              </View>
+            </SettingsCard>
+          </SettingsSection>
+          <BotConnectionsSection
+            availability={availability}
+            state={state}
+            model={model}
+            onManage={manage}
+          />
+          <SettingsSection title={t("botsSettings.computer")} testID="bots-settings-computer">
+            <SettingsCard>
+              <BotIsolationSetting serverId={serverId} />
+              <BrowserRow serverId={serverId} />
+            </SettingsCard>
+          </SettingsSection>
+        </>
+      ) : null}
       <SettingsSection title={t("botsSettings.eachBot")} testID="bots-settings-list">
         <SettingsCard>
           {rows.map((row) => (
@@ -159,7 +178,7 @@ function ComputerBotsSettings({ serverId, hostName }: { serverId: string; hostNa
               key={row.dotId}
               row={row}
               title={titleOf(row)}
-              showSummary={access !== null}
+              showSummary={admin && access !== null}
               onOpen={setOpenDot}
             />
           ))}
@@ -173,7 +192,7 @@ function ComputerBotsSettings({ serverId, hostName }: { serverId: string; hostNa
           {!ready ? <SettingsRow label={t("botsSettings.loading")} /> : null}
         </SettingsCard>
       </SettingsSection>
-      {ready ? (
+      {ready && admin ? (
         <SettingsSection title={t("botsSettings.defaults")} testID="bots-settings-defaults">
           <SettingsCard>
             <View style={styles.block}>
@@ -187,13 +206,23 @@ function ComputerBotsSettings({ serverId, hostName }: { serverId: string; hostNa
           </SettingsCard>
         </SettingsSection>
       ) : null}
-      <RunAuditSection serverId={serverId} />
+      {admin ? <RunAuditSection serverId={serverId} /> : null}
+      {/* An administrator has these in Settings > Connections. */}
+      {admin ? null : (
+        <>
+          <PasswordManagers serverId={serverId} />
+          <SavedSignIns serverId={serverId} />
+        </>
+      )}
+      {ready ? <BotsAdvancedSection data={data} hosts={importHosts} /> : null}
       {opened ? (
         <BotOverridesSheet
           row={opened}
           title={titleOf(opened)}
           data={data}
           dot={data.dots.find((dot) => dot.id === opened.dotId)}
+          serverId={serverId}
+          admin={admin}
           policy={policyActions}
           availability={availability}
           state={state}
@@ -206,8 +235,17 @@ function ComputerBotsSettings({ serverId, hostName }: { serverId: string; hostNa
   );
 }
 
-/** Settings > Bots for one computer. The route is Owner only (`hostAdministration`). */
-export function BotsSettingsPage({ serverId }: { serverId: string }) {
+/**
+ * Settings > Bots for one computer. Open to every grant; the computer's own Bot settings show only
+ * to a viewer who administers it (`admin`).
+ */
+export function BotsSettingsPage({
+  serverId,
+  admin = true,
+}: {
+  serverId: string;
+  admin?: boolean;
+}) {
   const { t } = useTranslation();
   const host = useHosts().find((candidate) => candidate.serverId === serverId);
   if (!host)
@@ -219,7 +257,12 @@ export function BotsSettingsPage({ serverId }: { serverId: string }) {
       </View>
     );
   return (
-    <ComputerBotsSettings key={serverId} serverId={serverId} hostName={hostDisplayName(host)} />
+    <ComputerBotsSettings
+      key={serverId}
+      serverId={serverId}
+      hostName={hostDisplayName(host)}
+      admin={admin}
+    />
   );
 }
 

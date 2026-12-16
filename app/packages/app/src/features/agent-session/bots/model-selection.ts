@@ -1,4 +1,19 @@
-import { BotsModelBindingSchema, type DotsData, type BotsModelBinding } from "./model";
+import { BotsModelBindingSchema, type Dot, type DotsData, type BotsModelBinding } from "./model";
+import { coordinatedProject } from "./project-board/model";
+
+/**
+ * Whether this Bot keeps the Model and Amble profile defaults in its settings. An ordinary Bot's
+ * model and profile are chosen in its composer, from the chat's computer, so a saved default is
+ * left on disk and not applied. A project's Coordinator has no model picker in its composer, and a
+ * connected (AG-UI) Bot is that connection, so both keep theirs.
+ */
+export function keepsBotModelSetting(
+  data: Pick<DotsData, "projects">,
+  dot: Pick<Dot, "id" | "modelBinding">,
+): boolean {
+  if (dot.modelBinding?.provider.startsWith("ag-ui-")) return true;
+  return coordinatedProject(data as DotsData, dot.id) !== null;
+}
 
 export function selectBotsModel(
   data: DotsData,

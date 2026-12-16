@@ -90,17 +90,33 @@ import { mergeResources } from "./merge";
 // Hashes unchanged on the second 0.2.6 integration branch: the new attachment reader messages and the
 // two new messages (a remote account needing host management, a parent agent on another computer) are
 // added feature strings present in all ten locales, so they are excluded below.
+// Re-pinned 2026-12-15 for all ten locales after the late Devices, Remote Desktop and memory merges,
+// compared key by key with the previous pins (which the earlier head reproduced). Outside the
+// excluded groups: the Previews label was added to the workspace header actions and the old
+// workspaceChrome.chrome.managePreviews label was removed, the five Agent notes switch hints now say
+// they cover regular chats only, and uk gained errors.unableToSave. Nothing else changed.
+// Re-pinned 2026-12-15 for all ten locales on the merged tree (the second 0.2.6 integration branch plus
+// the failure-responsibility removal, the Bot model following the computer and the simplified Bots
+// footer), compared key by key with the previous pins (which the earlier head, 14b354a64, reproduced).
+// Outside the excluded groups the only change is the removal of workspaceChrome.chrome.failureResponsibility
+// and workspaceChrome.chrome.failureResponsibilityFor in every locale. No key was added or reworded: the
+// Bot model and Bots footer changes touch only the Bots kit catalogs, which are not part of this bundle.
+// Re-pinned 2026-12-15 for all ten locales after the Related tooling Open rows were removed from
+// Tools & prompts, compared key by key with the previous pins (which the parent tree, 0a706094f,
+// reproduced). Outside the excluded groups the only change is the removal of settings.ambleTools.open
+// and settings.ambleTools.relatedSettings in every locale and settings.hostSections.skills in every
+// locale. No key was added or reworded.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "dca729b53d6e4c3c9b6d3468677843bf95c846509d10b67d8887f23f36659061",
-  en: "1a032ba766c78ea719d8e76f94b014866e825811917ec1e3c2bf4b48946aa98d",
-  es: "b94de9249730f936ba982e8c930789df774c1925c8063d74eb21ace25dd62322",
-  fr: "b6c57812524baeddc90da13926b9601404c34fe3861e03b750091a9d20046173",
-  ja: "3cf85f453f7a74678c1b192de438bd081dbfe2615b60b6e0fbdcbe24e32c4b87",
-  ko: "1d2d577bc227d3ba2d065ee93a18e77c2efc6b7a9740df065bc85020d195e8e3",
-  "pt-BR": "18dfd1b3b052fcd65ffc8f8d8c43b92a129bf2032232904857cba8e26b1df4f6",
-  ru: "71dff90c70d1709a269df1a48dffa8a08cc7d7a461acfcf2383dd57defd71bc4",
-  "zh-CN": "c760c452f4595faa0140f618a447424ca9eedf2195638b9875da40a7ea4cea95",
-  uk: "ff984efb59efd7be8c50f82e9e563b1f140c5cd8f88bd647186dcdca0a4a0feb",
+  ar: "c4fd81aa68b59ef5aa24c2d22ca9ce91374de93676df431493e389945d583e4f",
+  en: "beff356407570605aedb05bc31ed4bb7900b16838d409f39f9a9479f934bb1d9",
+  es: "82c604b3cc24d44211129f9ac06b5eda75fb5cb0f24cfea96f170cd5b2c40926",
+  fr: "822ea2b6be39dd636b6fa5225307bc44d90caef97ed50402b40a11081cb05ff9",
+  ja: "7e29a101e55438a23af022a07587138eb46d0f7af29464ca179da2d482e2b48e",
+  ko: "91e3ee78cc5c2d22d2107b43632366c994551552d13f017fd8bc7712e790736e",
+  "pt-BR": "ab341e31326e560056fd080189ea00b2de4a70a7475f6290558403e22b6bb1d2",
+  ru: "16dd77dff2758e089b553fae0c76c776096f5c344eafdc6056f27fdc318a2c9d",
+  "zh-CN": "aac535a967467c1406a456bde1bdbafb9fbcf71c0d2041294362db99558b640f",
+  uk: "64ac1e4e30894536df811a2148af333b619ea0db8f4ed5fd1cee91fd1968a38f",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

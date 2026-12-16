@@ -405,6 +405,7 @@ export const ja: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "この Bot が学んだことを確認",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Bot はスキルを提案することで学び、承認するか辞退するかはあなたが決めます。提案は、Bot が学んだことと一緒に確認します。",
+  More: "その他",
   Spaces: "スペース",
   "Close Spaces": "スペースを閉じる",
   Space: "スペース",
@@ -418,7 +419,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Start puts this in your message. It is not sent until you send it.":
     "「開始」すると、これがあなたのメッセージに入ります。あなたが送信するまで送られません。",
   "More choices": "その他の選択肢",
-  "Backups, connections and advanced": "バックアップ、接続、詳細設定",
   "Clear Bots chat links?": "Botsのチャットリンクを消去しますか？",
   "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.":
     "Botsに保存されているすべての会話リンクを削除します。Ambleの会話と未送信の下書きは、履歴と既存のワークスペースに残ります。",

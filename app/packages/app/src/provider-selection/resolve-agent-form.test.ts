@@ -1631,3 +1631,68 @@ it("preserves saved thinking when a legacy default-model fork resolves", () => {
   expect(resolved.model).toBe("gpt-5.3-codex");
   expect(resolved.thinkingOptionId).toBe("low");
 });
+
+describe("changing the computer of an unsent chat", () => {
+  const CLAUDE_MODELS: AgentModelDefinition[] = [
+    { provider: "claude", id: "new-computer-model", label: "New", isDefault: true },
+  ];
+  const inputs = {
+    type: "INPUTS_CHANGED" as const,
+    serverId: "old-computer",
+    isVisible: true,
+    isCreateFlow: true,
+    isPreferencesLoading: false,
+    hasSnapshot: true,
+    initialValues: undefined,
+    preferences: { provider: "codex", providerPreferences: { codex: { model: "gpt-5.3-codex" } } },
+    allowedProviderMap: codexProviderMap,
+    providerModelsByProvider: makeProviderModelsByProvider([["codex", CODEX_MODELS]]),
+  };
+  const onOld = () => resolveAgentForm(makeState(), inputs);
+
+  it("resets to a provider and model of the new computer when it lacks the old provider", () => {
+    expect(onOld().form).toMatchObject({ provider: "codex", model: "gpt-5.3-codex" });
+    const moved = resolveAgentForm(onOld(), {
+      ...inputs,
+      serverId: "new-computer",
+      allowedProviderMap: claudeProviderMap,
+      providerModelsByProvider: makeProviderModelsByProvider([["claude", CLAUDE_MODELS]]),
+    });
+    expect(moved.form).toMatchObject({ provider: "claude", model: "new-computer-model" });
+    expect(moved.resolution.status).toBe("completed");
+  });
+
+  it("resets a carried-over starting model the new computer does not list", () => {
+    const initialValues = { provider: "codex", model: "only-on-the-old-computer" };
+    const moved = resolveAgentForm(onOld(), {
+      ...inputs,
+      initialValues,
+      serverId: "new-computer",
+    });
+    expect(moved.form).toMatchObject({ provider: "codex", model: "gpt-5.3-codex" });
+  });
+
+  it("waits for the new computer's list, then resets", () => {
+    const loading = resolveAgentForm(onOld(), {
+      ...inputs,
+      serverId: "new-computer",
+      hasSnapshot: false,
+    });
+    const moved = resolveAgentForm(loading, {
+      ...inputs,
+      serverId: "new-computer",
+      allowedProviderMap: claudeProviderMap,
+      providerModelsByProvider: makeProviderModelsByProvider([["claude", CLAUDE_MODELS]]),
+    });
+    expect(moved.form).toMatchObject({ provider: "claude", model: "new-computer-model" });
+  });
+
+  it("leaves a saved provider alone when the computer did not change", () => {
+    const state = resolveAgentForm(makeState(), {
+      ...inputs,
+      allowedProviderMap: claudeProviderMap,
+      providerModelsByProvider: makeProviderModelsByProvider([["claude", CLAUDE_MODELS]]),
+    });
+    expect(state.form.provider).toBe("codex");
+  });
+});

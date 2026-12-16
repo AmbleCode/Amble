@@ -10,23 +10,19 @@ import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useFetchQuery } from "@/data/query";
-import { TitlebarDragRegion } from "@/components/desktop/titlebar-drag-region";
+import { WindowControlsStrip } from "@/components/desktop/window-controls-strip";
 import { Button } from "@/components/ui/button";
-import {
-  useCustomDesktopWindowControls,
-  useOwnsWindowChromeCorner,
-  WindowChromeRegion,
-  WindowChromeSafeArea,
-} from "@/utils/desktop-window";
 import {
   getHostRuntimeStore,
   isHostRuntimeConnected,
   useHostRuntimeConnectionStatuses,
 } from "@/runtime/host-runtime";
 import {
+  clearAgentProfileDraftIntent,
   saveAgentModelDraftIntent,
   saveAgentProfileDraftIntent,
 } from "@/agent-profiles/draft-intent";
+import { keepsBotModelSetting } from "../model-selection";
 import { buildNewWorkspaceDraftKey } from "@/stores/draft-keys";
 import { flushDraftPersistStorage, useDraftStore } from "@/stores/draft-store";
 import type { NewWorkspaceConversationDestination } from "@/screens/new-workspace-screen";
@@ -69,24 +65,6 @@ import { coordinatedProject } from "../project-board/model";
 const BACK = buttonGlyph(ArrowLeft);
 const WatchIcon = buttonGlyph(MonitorPlay);
 const SettingsIcon = buttonGlyph(PanelRight);
-
-/**
- * Where this chat reaches the window's top-right corner and Amble draws the window buttons there
- * (Windows and Linux), their strip stays empty and the header starts below it.
- */
-function WindowControlsStrip() {
-  const { visible } = useCustomDesktopWindowControls();
-  const ownsCorner = useOwnsWindowChromeCorner("top-right");
-  if (!visible || !ownsCorner) return null;
-  return (
-    <View testID="bots-next-chat-window-strip">
-      <TitlebarDragRegion />
-      <WindowChromeRegion corners="top-right">
-        <WindowChromeSafeArea placement="below" />
-      </WindowChromeRegion>
-    </View>
-  );
-}
 
 /** The Bot's face in the header, with the agent chats' status icon on it. */
 function ChatFace({ dot, status }: { dot: Dot; status: BotStatus }) {
@@ -224,6 +202,17 @@ function selectionOfChat(chat: DotChat | undefined): BotsConversationSelection |
   };
 }
 
+/** Only a saved profile that is still applied has to wait for its computer. */
+function composerAvailable(
+  data: DotsData,
+  dot: Dot,
+  connections: ReadonlyMap<string, string>,
+): boolean {
+  const profile = dot.profileBinding;
+  if (!profile || dot.modelBinding || !keepsBotModelSetting(data, dot)) return true;
+  return connections.get(profile.serverId) === "online";
+}
+
 /** The computer a Bot's next chat starts on, . */
 function startServerId(dot: Dot, hostId: string | null): string {
   return (
@@ -252,9 +241,11 @@ export function frameDraftSteps(dot: Dot): FrameDraftSteps {
       if (intent) await saveBotsDraftPolicy(intent);
     },
     prepareModel: async (id, binding) => {
+      if (!keepsBotModelSetting(repository.getSnapshot().data, dot)) return;
       await saveAgentModelDraftIntent({ draftId: id, ...binding });
     },
     prepareProfile: async (id, binding) => {
+      if (!keepsBotModelSetting(repository.getSnapshot().data, dot)) return;
       const runtime = getHostRuntimeStore();
       const client = runtime.getClient(binding.serverId);
       if (!client || !isHostRuntimeConnected(runtime.getSnapshot(binding.serverId)))
@@ -293,6 +284,9 @@ export async function prepareFrameChat(
   page: Page | null = null,
 ): Promise<void> {
   if (dot.composerDraftId === draftId) {
+    // A draft held from before this Bot's model came from the composer may carry the old default.
+    if (!keepsBotModelSetting(repository.getSnapshot().data, dot))
+      await clearAgentProfileDraftIntent(draftId);
     await repository.flush();
     return;
   }
@@ -477,10 +471,7 @@ export function BotsChat({
     resolveDotComputerServerId(dot, data.chats, data.runsOn) ?? "",
   ]);
   const offline = botIsOffline(data, dot, connections);
-  const available =
-    !dot.profileBinding ||
-    !!dot.modelBinding ||
-    connections.get(dot.profileBinding.serverId) === "online";
+  const available = composerAvailable(data, dot, connections);
   const status = useMemo(() => {
     return botStatusOf({
       botId: dot.id,
@@ -584,7 +575,7 @@ export function BotsChat({
   );
   return (
     <View style={styles.root} testID="bots-next-chat">
-      <WindowControlsStrip />
+      <WindowControlsStrip testID="bots-next-chat-window-strip" />
       <View style={styles.header} testID="bots-next-chat-header">
         {onBack ? (
           <Button

@@ -308,9 +308,9 @@ export async function expectFooterItemHidden(page: Page, key: string): Promise<v
 // Browser layout boxes include floating-point rounding, even for whole-pixel styles.
 const FOOTER_GEOMETRY_TOLERANCE = 0.01;
 
-// A wide window keeps the footer rows and the Archived button in the sidebar footer; the computer
-// switcher, Usage and the account menu are in the Quick Access Bar. A phone has no footer. Add
-// project is in the Projects header on both.
+// A wide window keeps only the footer rows in the sidebar footer; Archived shares the Projects
+// header with display preferences and Add project. The computer switcher, Usage and the account
+// menu are in the Quick Access Bar. A phone has no footer.
 /** The bar mirrors the fresh-install header rows under Home. */
 export const BAR_UPPER_CONTROLS = [
   "quick-access-home",
@@ -341,10 +341,16 @@ function visibleSelector(testIDs: string[], scope = ""): string {
 
 /** The docked footer's exact controls, their order and geometry. */
 export async function expectFooter(page: Page): Promise<void> {
-  const stackIDs = ["sidebar-footer-separator", "sidebar-archived"];
-  const stack = await footerBoxes(page, visibleSelector(stackIDs));
-  expect(stack.map((box) => box.testID)).toEqual(stackIDs);
-  expect(stack[0]!.y).toBeLessThan(stack[1]!.y);
+  const headerIDs = ["sidebar-archived", "sidebar-display-preferences-menu", "sidebar-add-project"];
+  const header = await footerBoxes(page, visibleSelector(headerIDs));
+  expect(header.map((box) => box.testID)).toEqual(headerIDs);
+  for (const box of header) {
+    expect(Math.abs(box.y - header[0]!.y)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
+    expect(Math.abs(box.height - header[0]!.height)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
+  }
+  await expect(
+    page.locator('[data-testid="sidebar-footer"] [data-testid="sidebar-archived"]'),
+  ).toHaveCount(0);
   await expect(page.locator('[data-testid="sidebar-add-project"]:visible')).toHaveCount(1);
   await expect(
     page.locator('[data-testid="sidebar-footer"] [data-testid="sidebar-add-project"]'),
@@ -363,7 +369,7 @@ export async function expectFooter(page: Page): Promise<void> {
   }
 }
 
-/** A docked footer draws one separator above the Archived button. */
+/** A docked footer draws one separator above its rows, and none without rows. */
 export async function expectFooterSeparator(page: Page, shown: boolean): Promise<void> {
   const separator = page.locator('[data-testid="sidebar-footer-separator"]:visible');
   await expect(separator).toHaveCount(shown ? 1 : 0);

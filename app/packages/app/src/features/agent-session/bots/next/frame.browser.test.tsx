@@ -6,6 +6,7 @@ import React, { act } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
@@ -19,6 +20,8 @@ import { botsColor } from "../kit/tokens";
 import { emptyDotsData, type DotsData } from "../model";
 import { BotsFrame } from "./frame";
 import { BotsSafeArea } from "./safe-area";
+
+vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
 
@@ -222,9 +225,11 @@ async function mount(
           <ReducedMotionConfig mode={ReduceMotion.Always} />
           <SharedScreenTheme>
             <SafeAreaInsetsContext.Provider value={insets}>
-              <BotsSafeArea>
-                <BotsFrame data={saved()} hostId={null} linkedBotId={null} {...props} />
-              </BotsSafeArea>
+              <BottomSheetModalProvider>
+                <BotsSafeArea>
+                  <BotsFrame data={saved()} hostId={null} linkedBotId={null} {...props} />
+                </BotsSafeArea>
+              </BottomSheetModalProvider>
             </SafeAreaInsetsContext.Provider>
           </SharedScreenTheme>
         </QueryClientProvider>
@@ -311,38 +316,66 @@ describe("the new Bots layout", () => {
   }
 
   for (const width of [1440, 390]) {
-    it(`${width}px: the column's foot holds each of Amble's tools, and no Amble tools menu`, async () => {
-      const showBotsSettings = vi.fn();
-      await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings }, width);
+    const phone = width < 600;
+    it(`${width}px: the foot holds Chats, Scheduled & activity, Memories & research and More`, async () => {
+      // A Bot is open beside a wide column: the foot is the same three icons and More.
+      await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings: vi.fn() }, width);
       const foot = testId("bot-navigation-footer")!;
-      const entries = [...foot.querySelectorAll<HTMLElement>("button")];
-      // A phone has Chats as a tab, and its Home's foot also holds the Bots settings gear.
-      const wide = width < 600 ? [] : ["chats"];
-      const gear = width < 600 ? ["settings"] : [];
+      const entries = [...foot.querySelectorAll<HTMLElement>("button, [role='button']")];
       expect(entries.map((node) => node.dataset.testid)).toEqual(
-        [...wide, "schedules", "knowledge", "spaces", "backups", ...gear].map(
-          (name) => `bot-footer-${name}`,
-        ),
+        ["chats", "schedules", "knowledge", "more"].map((name) => `bot-footer-${name}`),
       );
       expect(entries.map((node) => node.getAttribute("aria-label"))).toEqual([
-        ...(width < 600 ? [] : ["Chats"]),
+        "Chats",
         "Scheduled & activity",
         "Memories & research",
-        "Spaces",
-        "Backups, connections and advanced",
-        ...(width < 600 ? ["Bots settings"] : []),
+        "More",
       ]);
       expect(testId("bot-footer-call")).toBeNull();
-      expect(foot.contains(testId("bots-next-open-amble-tools"))).toBe(false);
-      if (width < 600) {
-        await page.getByTestId("bot-footer-settings").click();
-        expect(showBotsSettings).toHaveBeenCalledTimes(1);
-        return;
-      }
-      expect(testId("bot-footer-settings")).toBeNull();
-      await page.getByTestId("bot-board-add").click();
       expect(testId("bots-next-open-amble-tools")).toBeNull();
+      for (const name of ["spaces", "settings"]) {
+        expect(testId(`bot-footer-${name}`)).toBeNull();
+      }
+      await page.getByTestId("bot-footer-more").click();
+      await expect.element(page.getByTestId("bot-footer-spaces")).toBeVisible();
+      await expect.element(page.getByTestId("bot-footer-settings")).toBeVisible();
+      expect(testId("bot-footer-spaces")!.textContent).toContain("Spaces");
+      expect(testId("bot-footer-settings")!.textContent).toContain("Bots settings");
+      expect(testId("bot-footer-backups")).toBeNull();
+      // A phone's More is a sheet, under its own title; desktop's is a menu with no title.
+      expect(page.getByText("More", { exact: true }).query() !== null).toBe(phone);
     });
+
+    it(`${width}px: More opens Spaces`, async () => {
+      await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings: vi.fn() }, width);
+      await page.getByTestId("bot-footer-more").click();
+      await page.getByTestId("bot-footer-spaces").click();
+      await expect
+        .poll(() => document.querySelector('[data-testid^="bots-next-amble-spaces"]'), {
+          timeout: 8000,
+        })
+        .not.toBeNull();
+      expect(testId("bot-footer-spaces")).toBeNull();
+    });
+
+    it(`${width}px: More opens Bots settings`, async () => {
+      const showBotsSettings = vi.fn();
+      await mount({ showBotsSettings }, width);
+      await page.getByTestId("bot-footer-more").click();
+      await page.getByTestId("bot-footer-settings").click();
+      await expect.poll(() => showBotsSettings.mock.calls.length).toBe(1);
+    });
+
+    if (phone) {
+      it(`${width}px: the foot's Chats opens the Chats tab`, async () => {
+        await mount({ showBotsSettings: vi.fn() }, width);
+        await page.getByTestId("bot-footer-chats").click();
+        await expect.element(page.getByPlaceholder("Search chats")).toBeVisible();
+        await expect
+          .element(page.getByRole("tab", { name: "Chats" }))
+          .toHaveAttribute("aria-selected", "true");
+      });
+    }
   }
 
   const rightEdge = (id: string) => testId(id)!.getBoundingClientRect().right;

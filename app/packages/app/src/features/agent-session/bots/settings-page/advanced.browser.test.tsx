@@ -1,15 +1,13 @@
-// Backups, connections and advanced in the new Bots layout: the same blocks Bots settings holds in
-// the current layout, over the same owners. Backup & restore keeps its review before anything is
-// changed, Clear chat links asks first and only a yes clears them, the computer Spaces import goes
-// to Amble's own import for the computer chosen, and the connections buttons go to the computer's
-// Connections page and Bots settings.
+// Backup & restore, Clear chat links and the computer Spaces import in Settings > Bots. Backup &
+// restore keeps its review before anything is changed, Clear chat links asks first and only a yes
+// clears them, and the import goes to Amble's own import for the computer chosen.
 import React, { act, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { emptyDotsData, type DotChat, type DotsData } from "../model";
-import { BackupsPlace } from "./backups-place";
+import { BotsAdvancedSection } from "./advanced";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
 const store = vi.hoisted(() => ({
@@ -89,7 +87,7 @@ vi.mock("react-i18next", () => ({
 
 vi.mock("expo-router", () => ({ router: { push: owners.push } }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: owners.confirm }));
-vi.mock("./bot-removal", () => ({
+vi.mock("../next/bot-removal", () => ({
   framePageActions: () => ({ importHostSpaces: owners.importHostSpaces }),
 }));
 vi.mock("../device-store", () => ({
@@ -149,7 +147,7 @@ const HOSTS = [
   { serverId: "off", label: "Old PC", available: false },
 ];
 
-function Place(props: { notify(message: string): void; showBotsSettings(): void; close(): void }) {
+function Place() {
   const snapshot = useSyncExternalStore(
     (listener) => {
       store.listeners.add(listener);
@@ -158,7 +156,7 @@ function Place(props: { notify(message: string): void; showBotsSettings(): void;
     () =>
       (store.snapshot ??= { data: store.data, status: "saved", ready: true }) as { data: DotsData },
   );
-  return <BackupsPlace data={snapshot.data} hosts={HOSTS} {...props} />;
+  return <BotsAdvancedSection data={snapshot.data} hosts={HOSTS} />;
 }
 
 async function mount(width = 1200, withChat = true) {
@@ -166,7 +164,6 @@ async function mount(width = 1200, withChat = true) {
   await page.viewport(width, 900);
   store.data = device(withChat);
   store.snapshot = null;
-  const calls = { notify: vi.fn(), showBotsSettings: vi.fn(), close: vi.fn() };
   const container = document.createElement("div");
   Object.assign(container.style, {
     height: "900px",
@@ -179,7 +176,7 @@ async function mount(width = 1200, withChat = true) {
     root.render(
       <>
         <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <Place {...calls} />
+        <Place />
       </>,
     ),
   );
@@ -187,17 +184,15 @@ async function mount(width = 1200, withChat = true) {
     await act(async () => root.unmount());
     container.remove();
   };
-  return calls;
 }
 
 const chats = () => (store.data as DotsData).chats.length;
 
-describe("Backups, connections and advanced in the new layout", () => {
+describe("Advanced in Settings > Bots", () => {
   for (const width of [1200, 390]) {
-    it(`${width}px: shows the connections note, Backup & restore, Clear chat links and the Spaces import`, async () => {
+    it(`${width}px: shows Backup & restore, Clear chat links and the Spaces import`, async () => {
       await mount(width);
-      await expect.element(page.getByTestId("bots-next-backups")).toBeVisible();
-      await expect.element(page.getByText("Connections", { exact: true })).toBeVisible();
+      await expect.element(page.getByTestId("bots-settings-advanced")).toBeVisible();
       await expect.element(page.getByText("Backup & restore")).toBeVisible();
       await expect.element(page.getByTestId("bot-settings-clear-links")).toBeVisible();
       await expect.element(page.getByText("Import computer Spaces")).toBeVisible();
@@ -226,7 +221,7 @@ describe("Backups, connections and advanced in the new layout", () => {
 
   it("offers Clear chat links only while there are links", async () => {
     await mount(1200, false);
-    await expect.element(page.getByTestId("bots-next-backups")).toBeVisible();
+    await expect.element(page.getByTestId("bots-settings-advanced")).toBeVisible();
     expect(document.querySelector('[data-testid="bot-settings-clear-links"]')).toBeNull();
   });
 
@@ -243,16 +238,5 @@ describe("Backups, connections and advanced in the new layout", () => {
     await button.click();
     await expect.poll(() => owners.importHostSpaces.mock.calls.length).toBe(1);
     expect((owners.importHostSpaces.mock.calls as unknown[][])[0]).toEqual(["host"]);
-  });
-
-  it("Manage connections goes to the computer's Connections page, Choose what Bots can use to Bots settings", async () => {
-    const calls = await mount();
-    await page.getByRole("button", { name: "Manage connections" }).click();
-    expect(owners.push).toHaveBeenCalledTimes(1);
-    expect(String(JSON.stringify(owners.push.mock.calls[0]![0]))).toContain("host");
-    expect(calls.close).toHaveBeenCalledTimes(1);
-    await page.getByRole("button", { name: "Choose what Bots can use" }).click();
-    expect(calls.showBotsSettings).toHaveBeenCalledTimes(1);
-    expect(calls.close).toHaveBeenCalledTimes(2);
   });
 });
