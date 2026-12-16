@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import treeKill from "tree-kill";
 import { killWindowsProcessTree } from "../utils/windows-tree-kill.js";
 import { writtenDuringThisBoot } from "../server/pid-lock.js";
 import { connectTerminalWorker } from "./terminal-worker-client.js";
