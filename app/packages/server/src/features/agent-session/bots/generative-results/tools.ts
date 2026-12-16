@@ -1,6 +1,7 @@
 import {
   GENERATIVE_RESULT_SCHEMAS,
   GENERATIVE_RESULT_SHOWN,
+  type ChoicesArgs,
   type GenerativeResultEnvelope,
   type GenerativeResultTool,
 } from "@getpaseo/protocol/bot-generative-results";
@@ -87,7 +88,7 @@ export const GENERATIVE_RESULT_TOOL_TEXT: Record<GenerativeResultTool, ToolText>
   show_choices: {
     title: "Ask the person to choose",
     description:
-      "Offer two to eight options as buttons in this conversation. Use only when the options lead to materially different work and nothing you can read settles it. This does not wait: the person's pick arrives as their next message, so end your turn after showing it. It approves nothing; permissions are still asked as usual.",
+      "Offer two to eight options as buttons in this conversation. Set multiple when several can be right, and other when the person may need to type their own answer. Use only when the options lead to materially different work and nothing you can read settles it. This does not wait: the person's pick arrives as their next message, so end your turn after showing it. It approves nothing; permissions are still asked as usual.",
     shown:
       "The choices are on screen. The person's answer arrives as their next message; end your turn now.",
   },
@@ -136,11 +137,18 @@ export function showGenerativeResult(
   const parsed = GENERATIVE_RESULT_SCHEMAS[component].safeParse(raw);
   if (!parsed.success)
     throw new Error(`${GENERATIVE_RESULT_INVALID}: ${describeProblems(parsed.error.issues)}`);
-  return {
+  const shown = {
     type: GENERATIVE_RESULT_SHOWN,
     component,
-    value: parsed.data,
     note: GENERATIVE_RESULT_TOOL_TEXT[component].shown,
+  } as const;
+  if (component !== "show_choices") return { ...shown, value: parsed.data };
+  const { multiple, other, ...value } = parsed.data as ChoicesArgs;
+  if (!multiple && !other) return { ...shown, value };
+  return {
+    ...shown,
+    value,
+    choice: { ...(multiple ? { multiple } : {}), ...(other ? { other } : {}) },
   };
 }
 
