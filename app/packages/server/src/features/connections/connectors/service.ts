@@ -435,23 +435,16 @@ export class ConnectorsService {
     const serverUrl = definition.endpoint.url;
     // A typed client wins; `reuseClient` asks for the one the OAuth service kept.
     const reuse = !input.clientId && input.reuseClient === true;
-    const device = input.deviceSignIn ? this.deviceSignIn(definition.id) : null;
-    const startDevice = oauth.startDevice?.bind(oauth);
-    if (input.deviceSignIn && (!device || !startDevice))
-      throw new ConnectorsError(codes.OAUTH_UNAVAILABLE);
-    if (definition.requiresOwnOAuthClient && !input.clientId && !device) {
-      const kept = reuse && (await oauth.hasClient?.(name, serverUrl));
-      if (!kept) throw new ConnectorsError(codes.OAUTH_CLIENT_REQUIRED);
-    }
+    const startDevice = input.deviceSignIn ? this.deviceStart(definition, name, serverUrl) : null;
+    if (!startDevice) await this.assertOauthClient(definition, input, name, serverUrl);
     const previous = await this.deps.accounts.get(definition.id);
     const clientId = input.clientId ?? (reuse ? previous?.clientId : undefined);
     this.ensureManagedServer(definition, name);
     let status: McpOauthStatus;
     try {
-      status =
-        device && startDevice
-          ? await startDevice({ name, serverUrl, client: device.client })
-          : await oauth.start(oauthStartInput(name, serverUrl, definition.scopes, input, reuse));
+      status = await (startDevice
+        ? startDevice()
+        : oauth.start(oauthStartInput(name, serverUrl, definition.scopes, input, reuse)));
     } catch (error) {
       if (!previous?.managedServerName) this.deps.registry.write({ removeServers: [name] });
       throw error;
@@ -472,6 +465,31 @@ export class ConnectorsService {
       ok: status.state !== "failed",
       ...(status.state === "failed" ? { diagnostic: this.oauthDiagnostic(status) } : {}),
     };
+  }
+
+  private async assertOauthClient(
+    definition: ConnectorDefinition,
+    input: ConnectorConnectInput,
+    name: string,
+    serverUrl: string,
+  ): Promise<void> {
+    if (!definition.requiresOwnOAuthClient || input.clientId) return;
+    const kept =
+      input.reuseClient === true && (await this.deps.oauth?.hasClient?.(name, serverUrl));
+    if (!kept) throw new ConnectorsError(codes.OAUTH_CLIENT_REQUIRED);
+  }
+
+  /** A short-code sign-in for this app, or a refusal when the host has no registration for it. */
+  private deviceStart(
+    definition: ConnectorDefinition,
+    name: string,
+    serverUrl: string,
+  ): () => Promise<McpOauthStatus> {
+    const oauth = this.deps.oauth;
+    const device = this.deviceSignIn(definition.id);
+    if (!device || !oauth?.startDevice) throw new ConnectorsError(codes.OAUTH_UNAVAILABLE);
+    const start = oauth.startDevice.bind(oauth);
+    return () => start({ name, serverUrl, client: device.client });
   }
 
   private async connectWithKey(

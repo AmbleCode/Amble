@@ -354,7 +354,7 @@ describe("sign-in options and catalogue links", () => {
 });
 
 describe("short-code sign-in", () => {
-  const definition = {
+  const github = {
     id: "github",
     name: "GitHub",
     category: "Code",
@@ -374,7 +374,7 @@ describe("short-code sign-in", () => {
     },
     kindHints: ["read"],
   } satisfies Parameters<typeof connectorAuthModes>[0];
-  const account = {
+  const idle = {
     connectorId: "github",
     state: "not-connected",
     verified: false,
@@ -383,17 +383,14 @@ describe("short-code sign-in", () => {
   } as const;
 
   it("is hidden until the host offers it", () => {
-    expect(connectorAuthModes(definition, account)).toEqual(["oauth2", "key"]);
-    expect(connectorAuthModes(definition, { ...account, deviceSignIn: {} })).toEqual([
-      "device",
-      "key",
-    ]);
+    expect(connectorAuthModes(github, idle)).toEqual(["oauth2", "key"]);
+    expect(connectorAuthModes(github, { ...idle, deviceSignIn: {} })).toEqual(["device", "key"]);
   });
 
   it("is one step and needs nothing typed", () => {
-    expect(connectorSetupSteps(definition, "device")).toEqual([{ id: "device" }]);
+    expect(connectorSetupSteps(github, "device")).toEqual([{ id: "device" }]);
     expect(
-      connectorConnectRequest(definition, {
+      connectorConnectRequest(github, {
         mode: "device",
         key: "",
         clientId: "",
