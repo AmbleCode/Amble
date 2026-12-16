@@ -259,6 +259,9 @@ describe("current -> previous release", () => {
     "computer.control.preview.request",
     "daemon.clients.list.request",
     "plugin.trust.request",
+    // Sent only when the host advertises features.sandboxTools.
+    "sandbox.tools.get.request",
+    "sandbox.tools.set.request",
     // Sent only when the host advertises features.screenAsk.
     "screen_ask.ask.request",
     "screen_ask.targets.list.request",
@@ -296,6 +299,8 @@ describe("current -> previous release", () => {
     "daemon.clients.changed",
     "daemon.clients.list.response",
     "plugin.trust.response",
+    "sandbox.tools.get.response",
+    "sandbox.tools.set.response",
     "screen_ask.ask.response",
     "screen_ask.targets.list.response",
     "workspace.script.tunnel.close.response",

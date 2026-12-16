@@ -29,6 +29,7 @@ import type { RemoteModelBroker } from "./broker.js";
 import type { RemoteTerminalHost } from "./terminal-tools.js";
 import type { RemoteContextAuthority } from "./context-authority.js";
 import type { RemoteContextStore } from "./context-store.js";
+import { getDefaultSandboxToolsHost } from "../../safety/sandbox-tools/index.js";
 import type { RemoteModelInput, RemoteModelOutput } from "@getpaseo/protocol/remote-models";
 
 /** The registry's provider contract shape, kept structural so this module stays independent. */
@@ -217,6 +218,7 @@ export function resolveRemoteProvider(
         terminalHost,
         contextStore,
         contextAuthority,
+        sandboxTools: getDefaultSandboxToolsHost(),
         isAvailable: () => refs.some((ref) => broker?.isAvailable(ref) ?? false),
         isModelAvailable,
         createBinding: (config) => {
