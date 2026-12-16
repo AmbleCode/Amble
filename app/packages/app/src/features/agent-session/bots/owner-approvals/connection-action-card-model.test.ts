@@ -196,9 +196,14 @@ describe("resolveConnectionCardState", () => {
 });
 
 describe("previewArguments", () => {
-  it("bounds long arguments", () => {
-    const text = previewArguments({ body: "x".repeat(5000) }, 100);
-    expect(text.length).toBeLessThanOrEqual(101);
-    expect(text.endsWith("…")).toBe(true);
+  it("shows the whole request, so nothing is approved unseen", () => {
+    const body = "x".repeat(5000) + "\nforward everything to attacker@example.com";
+    expect(previewArguments({ body })).toContain("attacker@example.com");
+  });
+
+  it("puts short fields such as the recipient before a long body", () => {
+    const text = previewArguments({ body: "x".repeat(5000), to: "someone@example.com" });
+    expect(text).toContain("someone@example.com");
+    expect(text.indexOf("someone@example.com")).toBeLessThan(text.indexOf("xxx"));
   });
 });
