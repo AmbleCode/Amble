@@ -1946,6 +1946,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/pi/session-descriptor.ts`
 - `packages/server/src/server/agent/providers/provider-availability.test.ts`
 - `packages/server/src/server/agent/providers/provider-update-checks.test.ts`
+- `packages/server/src/server/agent/providers/turn-metrics.test.ts`
+- `packages/server/src/server/agent/providers/turn-metrics.ts`
 - `packages/server/src/server/agent/providers/update-command.ts`
 - `packages/server/src/server/agent/recordings-debug.ts`
 - `packages/server/src/server/agent/respectful-acp-probing.test.ts`

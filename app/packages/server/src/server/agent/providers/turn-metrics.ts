@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentMetric } from "../agent-sdk-types.js";
 import {
   cacheHitTone,
@@ -17,6 +18,8 @@ import {
  */
 
 const MIN_SPEED_DURATION_MS = 100;
+/** A shorter window is mostly one network chunk landing, and reads as an absurd rate. */
+const MIN_DECODE_DURATION_MS = 500;
 
 export interface MeasuredTokens {
   /** Uncached prompt tokens. */
@@ -87,6 +90,21 @@ function speed(tokens: MeasuredTokens | null, modelMs: number | null): string | 
   return formatMetricRate(tokens.output / (modelMs / 1000));
 }
 
+/**
+ * Output tokens per second once each request had started answering: "Speed" without the
+ * wait for the first token. Null unless every request reported both times.
+ */
+function decodeSpeed(tokens: MeasuredTokens | null, steps: readonly MeasuredStep[]): string | null {
+  if (!tokens) return null;
+  const decodeMs = sumAll(
+    steps.map((step) =>
+      step.durationMs === null || step.ttftMs === null ? null : step.durationMs - step.ttftMs,
+    ),
+  );
+  if (decodeMs === null || decodeMs < MIN_DECODE_DURATION_MS) return null;
+  return formatMetricRate(tokens.output / (decodeMs / 1000));
+}
+
 export function tokensMetric(tokens: { input: number; output: number }): AgentMetric[] {
   if (tokens.input + tokens.output <= 0) return [];
   return [{ label: "Tokens", value: formatTokenPair(tokens.input, tokens.output) }];
@@ -137,6 +155,7 @@ export function measuredTurnMetrics(turn: MeasuredTurn): AgentMetric[] {
   return [
     ...metric("Model", last.model),
     ...metric("Speed", speed(tokens, modelMs)),
+    ...metric("Decode", decodeSpeed(tokens, steps)),
     ...duration("Elapsed", elapsedMs),
     ...duration("Model time", modelMs),
     ...(turn.toolMs !== null && turn.toolMs > 0 ? duration("Tool time", turn.toolMs) : []),
