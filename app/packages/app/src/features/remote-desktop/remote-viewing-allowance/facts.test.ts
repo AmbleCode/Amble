@@ -82,10 +82,7 @@ describe("detectRemoteViewingDenial", () => {
         },
       }));
     await expect(
-      detectRemoteViewingDenial(
-        request,
-        sources({ hostTier: () => "free", readUsage: meter(0) }),
-      ),
+      detectRemoteViewingDenial(request, sources({ hostTier: () => "free", readUsage: meter(0) })),
     ).resolves.toMatchObject({ kind: "hoursUsed", resetAt: "2026-12-01T00:00:00Z" });
     await expect(
       detectRemoteViewingDenial(
