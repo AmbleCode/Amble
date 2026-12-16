@@ -86,7 +86,7 @@ export interface ServiceConnectionsCopy {
   >;
   categories: Record<"email" | "calendar" | "files" | "messaging" | "projects", string>;
   status: Record<"connected" | "needsReauth" | "notConnected" | "unavailable" | "waiting", string>;
-  actions: Record<"connect" | "reconnect" | "disconnect" | "openSignIn", string>;
+  actions: Record<"connect" | "reconnect" | "disconnect" | "openSignIn" | "switchAccount", string>;
   hints: Record<"account" | "needsReauth", string>;
   /** Shown when this app cannot receive the provider's redirect. */
   remoteSignIn: Record<"title" | "relay" | "network" | "onComputer", string>;
