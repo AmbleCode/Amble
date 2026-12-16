@@ -314,6 +314,28 @@ export const BotPersonMemoryRequestSchema = z.discriminatedUnion("action", [
     expectedRevision: z.string().min(1).max(200),
   }),
 ]);
+/** An event-conditioned reminder ("when X comes up, remind me of Y"). Owner list only. */
+export const BotStandingIntentSchema = z.strictObject({
+  id,
+  description: z.string().min(1).max(500),
+  triggerKeywords: z.array(z.string().min(1).max(120)).max(24),
+  /** The chat it applies to: one conversation, one connection, or every chat of its Bot. */
+  scope: z.enum(["conversation", "channel", "anywhere"]),
+  senderScope: z.enum(["sender", "anyone"]),
+  status: z.enum(["pending", "armed", "fired", "done", "cancelled", "expired"]),
+  expiresAt: z.number().int(),
+  maxFires: z.number().int().positive(),
+  fireCount: z.number().int().nonnegative(),
+  cooldownSeconds: z.number().int().nonnegative(),
+  lastFiredAt: z.number().int().nullable(),
+  createdAt: z.number().int(),
+  /** The Bot it belongs to, or null for a chat connection that no Bot answers. */
+  botId: z.string().min(1).max(300).nullable(),
+});
+export const BotStandingIntentRequestSchema = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("intent_list") }),
+  z.strictObject({ action: z.literal("intent_cancel"), intentId: id }),
+]);
 export const BotKnowledgeSkillSchema = z.strictObject({
   id: z.string().min(1).max(150),
   projectId: id.optional(),
@@ -380,11 +402,16 @@ export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
     facts: z.array(BotPersonFactSchema).max(40),
     limit: z.number().int().positive().max(40),
   }),
+  z.strictObject({
+    type: z.literal("standing-intents"),
+    intents: z.array(BotStandingIntentSchema).max(1024),
+  }),
 ]);
 /** Everything `bot.knowledge.request` accepts: Bot-scoped knowledge and person-level facts. */
 export const BotKnowledgeAnyRequestSchema = z.discriminatedUnion("action", [
   ...BotKnowledgeRequestSchema.options,
   ...BotPersonMemoryRequestSchema.options,
+  ...BotStandingIntentRequestSchema.options,
 ]);
 export const BotKnowledgeSessionRequestSchema = z.strictObject({
   type: z.literal("bot.knowledge.request"),
@@ -410,6 +437,8 @@ export type BotLearningProposal = z.infer<typeof BotLearningProposalSchema>;
 export type BotKnowledgeSnapshot = z.infer<typeof BotKnowledgeSnapshotSchema>;
 export type BotKnowledgeRequest = z.infer<typeof BotKnowledgeRequestSchema>;
 export type BotPersonFact = z.infer<typeof BotPersonFactSchema>;
+export type BotStandingIntent = z.infer<typeof BotStandingIntentSchema>;
+export type BotStandingIntentRequest = z.infer<typeof BotStandingIntentRequestSchema>;
 export type BotPersonMemoryRequest = z.infer<typeof BotPersonMemoryRequestSchema>;
 export type BotKnowledgeAnyRequest = z.infer<typeof BotKnowledgeAnyRequestSchema>;
 export type BotKnowledgeResult = z.infer<typeof BotKnowledgeResultSchema>;

@@ -15,6 +15,7 @@ import { useHosts } from "@/runtime/host-runtime";
 import { hostDisplayName } from "@/hosts/host-display-name";
 import { AgentMemoryControls } from "@/features/knowledge-and-memory/agent-memory";
 import { BotsPersonFacts, type BotsPersonFactsPort } from "../person-memory/panel";
+import { BotsStandingIntents } from "../standing-intents/panel";
 
 /** Reads one conversation's saved memories; null when its computer cannot answer. */
 export type BotsMemoryLoader = (
@@ -290,17 +291,28 @@ export function BotsMemoriesPage({
     const host = hosts.find((entry) => entry.serverId === serverId);
     return host ? hostDisplayName(host) : serverId;
   };
+  const botNames = useMemo(
+    () => new Map(data.dots.map((dot) => [dot.id, dot.name.trim() || t("Unnamed bot")])),
+    [data.dots, t],
+  );
   return (
     <View testID="bot-memories-page">
       {personFacts
         ? serverIds.map((serverId) => (
-            <BotsPersonFacts
-              key={serverId}
-              serverId={serverId}
-              computerName={serverIds.length > 1 ? computerNameOf(serverId) : null}
-              port={personFacts}
-              active={active}
-            />
+            <View key={serverId}>
+              <BotsPersonFacts
+                serverId={serverId}
+                computerName={serverIds.length > 1 ? computerNameOf(serverId) : null}
+                port={personFacts}
+                active={active}
+              />
+              <BotsStandingIntents
+                serverId={serverId}
+                port={personFacts}
+                active={active}
+                botNames={botNames}
+              />
+            </View>
           ))
         : null}
       {memoryServerIds.map((serverId) => (

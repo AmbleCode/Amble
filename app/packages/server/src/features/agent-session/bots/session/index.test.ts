@@ -745,6 +745,59 @@ test("person-level facts: a service failure is reported with its diagnostic code
   });
 });
 
+test("standing intents: a non-Owner session is denied before the service, an Owner is served, a failure carries its code", async () => {
+  let allowed = false;
+  const execute = vi.fn(async (_access: unknown, intentRequest: { action: string }) => {
+    if (intentRequest.action === "intent_cancel") throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
+    return { type: "standing-intents", intents: [] };
+  });
+  const knowledge = vi.fn();
+  const personMemory = vi.fn();
+  const emit = vi.fn();
+  const handler = createBotsSessionHandler({
+    services: {
+      standingIntents: { execute },
+      personMemory: { execute: personMemory },
+      knowledge: { execute: knowledge },
+    } as unknown as BotsSessionServices,
+    ownerAllowed: () => allowed,
+    callerId: () => "device",
+    authorizeAgent: async () => true,
+    signal: () => new AbortController().signal,
+    emit,
+  });
+  const list = {
+    type: "bot.knowledge.request",
+    requestId: "intents",
+    request: { action: "intent_list" },
+  } as const;
+  expect(handler.allows("standingIntents")).toBe(false);
+  await expect(handler.dispatch(list)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
+  expect(execute).not.toHaveBeenCalled();
+  allowed = true;
+  await handler.dispatch(list);
+  expect(emit).toHaveBeenCalledWith({
+    type: "bot.knowledge.response",
+    payload: {
+      requestId: "intents",
+      result: { type: "standing-intents", intents: [] },
+      error: null,
+    },
+  });
+  await handler.dispatch({
+    type: "bot.knowledge.request",
+    requestId: "cancel",
+    request: { action: "intent_cancel", intentId: "i1" },
+  });
+  expect(emit).toHaveBeenLastCalledWith({
+    type: "bot.knowledge.response",
+    payload: { requestId: "cancel", result: null, error: "BOT_KNOWLEDGE_UNAVAILABLE" },
+  });
+  // Neither person facts nor Bot-scoped knowledge ever sees an intent request.
+  expect(personMemory).not.toHaveBeenCalled();
+  expect(knowledge).not.toHaveBeenCalled();
+});
+
 // COMPAT(botTracking, ADR-0179): Trackings are Owner only; a Viewer session never reaches the service.
 test("Tracking is owner only: a Viewer is denied before the service, an Owner is served, a revoked reply is dropped", async () => {
   let allowed = false;

@@ -302,7 +302,7 @@
     },
     {
       "id": "bot-knowledge",
-      "intent": "Read/record actual research, recall enabled memories or propose learning for review.",
+      "intent": "Read/record actual research, recall enabled memories, propose learning for review or keep a standing intent (a reminder for when a topic comes up in a chat).",
       "availability": "Current canonical binding and grants; records are reported evidence, proposals do not publish/install knowledge or skills.",
       "tools": [
         "propose_bot_learning",
@@ -310,7 +310,8 @@
         "read_bot_learning_evidence",
         "read_bot_research",
         "recall_bot_memories",
-        "record_bot_research"
+        "record_bot_research",
+        "standing_intent"
       ]
     },
     {

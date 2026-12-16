@@ -7,6 +7,7 @@
  * passed as a getter and a setter. Nothing here starts or stops on its own: `disposeBotsParity` is
  * returned and bootstrap registers it in its shutdown sequence where it always was.
  */
+import type { StandingIntentsOwnerService } from "../../../chat-agents/standing-intents/index.js";
 import { withReactionNotes, type MessageReactionsService } from "../../message-reactions/index.js";
 import { BOT_CALL_REQUEST_LABEL } from "../call-request/index.js";
 import { botFolderPlaces } from "../folder-move/other-places/index.js";
@@ -189,6 +190,8 @@ import {
 } from "../../../chat-agents/bot-target/index.js";
 
 export interface BotsCompositionInput {
+  /** The owner's view of standing intents (list and cancel), when the host keeps the store. */
+  standingIntents?: StandingIntentsOwnerService;
   config: PaseoDaemonConfig;
   logger: Logger;
   daemonConfigStore: DaemonConfigStore;
@@ -1917,6 +1920,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     botImport: createBotsImportRpc(botsImport),
     ownerApprovals: createBotsOwnerApprovalsRpc(chordsOwnerApprovals),
     personMemory: botsPersonMemory,
+    standingIntents: input.standingIntents,
     memorySource: botsMemorySource,
     ...(chordsMemory && chordsMemoryReview
       ? {

@@ -280,6 +280,18 @@ export function createChannelAgentService(rawDeps: {
       next: ChannelAgentConnectionConfig | null,
     ): Promise<void>;
   };
+  /**
+   * Standing intents: the bounded reminder block for an admitted person's message, placed before
+   * the reply, and the turn's identity for the agent tool until `end`. Never blocks a reply.
+   */
+  standingIntents?: {
+    beginTurn(input: {
+      agentId: string;
+      connection: ChannelAgentConnectionConfig;
+      message: ChannelInboundMessage;
+      botSender: boolean;
+    }): Promise<{ context: string | undefined; end(): void }>;
+  };
 }) {
   // A diagnostic is a fixed code by design; the shared redactor is the backstop so a future
   // caller that passes text cannot leak a credential into the host log.
@@ -679,17 +691,24 @@ export function createChannelAgentService(rawDeps: {
           })
         : undefined;
     const agentId = conversation.agentId;
+    // Standing intents match only an admitted, still-allowed person's message, before the reply.
+    const intents = await deps.standingIntents
+      ?.beginTurn({ agentId, connection, message, botSender: turn.botSender })
+      .catch(() => undefined);
     try {
+      const withIntents = intents?.context
+        ? { ...message, text: `${intents.context}\n\n${message.text}` }
+        : message;
       return await deps.execution.run(
         connection,
         resumeNote
           ? {
-              ...message,
+              ...withIntents,
               text: `${RESUME_RECOVERY_NOTE}
 
-${message.text}`,
+${withIntents.text}`,
             }
-          : message,
+          : withIntents,
         conversation,
         controller.signal,
         () => assertLive(connection, revision, message, controller.signal),
@@ -702,6 +721,7 @@ ${message.text}`,
       );
     } finally {
       endPrompts?.();
+      intents?.end();
     }
   }
   async function performTurn(

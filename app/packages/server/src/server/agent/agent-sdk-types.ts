@@ -319,6 +319,11 @@ export interface AgentRunOptions {
    * turn and is never saved, so automatic, agent-sent and remote turns never carry it.
    */
   localOwnerRequest?: true;
+  /**
+   * Host-owned: this turn answers a person's own message that waited in a queue. It carries none
+   * of `personRequest`'s publishing authority.
+   */
+  personMessage?: boolean;
   /** Host-owned context successor activation; durable intent is paused until acceptance. */
   goalHandoffStart?: { goalId: string; revision: number };
   /** The existing handoff owner requests a summary, without goal execution guidance. */

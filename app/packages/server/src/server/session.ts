@@ -5422,6 +5422,7 @@ export class Session {
         clearPendingPermissions: true,
         runOptions: {
           ...remoteRunOptions,
+          personMessage: this.allowsAppAction("publish"),
           initializationAdmission: this.remoteProviderInitializationAdmission(),
           assertCanRun: managerTurn.assertCanRun,
           resolveHarnessExperiment: () => this.resolveHarnessExperiment(entry.agentId),
@@ -15893,6 +15894,7 @@ export class Session {
       ...this.localOwnerRequest(true),
       initializationAdmission: this.remoteProviderInitializationAdmission(),
       goalUserRequest: true,
+      personMessage: this.allowsAppAction("publish"),
       ...(reasoningSummary ? { reasoningSummary } : {}),
     };
     // The rest only a still-connected session can vouch for; the message is delivered either way.

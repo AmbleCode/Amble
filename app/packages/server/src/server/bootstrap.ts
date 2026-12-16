@@ -49,6 +49,11 @@ import {
   type SkillAuthoringService,
 } from "../features/agent-learning/skill-authoring/index.js";
 import { createSenderScheduleGuard } from "../features/chat-agents/sender-schedules/index.js";
+import {
+  createStandingIntentHost,
+  createStandingIntentStore,
+  createStandingIntentsOwnerService,
+} from "../features/chat-agents/standing-intents/index.js";
 import { createChannelAgentWebhookRoutes } from "../features/chat-agents/channel-agent-http/index.js";
 import {
   createA2ARoutes,
@@ -2797,8 +2802,18 @@ async function assemblePaseoDaemon({
     agents: agentStorage,
     onDiagnostic: (code) => logger.warn({ code }, "Chat sender schedules"),
   });
+  // Standing intents: local storage and keyword matching only, in the chat-agent directory.
+  const standingIntentStore = createStandingIntentStore({
+    directory: path.join(config.paseoHome, "channel-agent"),
+  });
+  const standingIntentHost = createStandingIntentHost({
+    store: standingIntentStore,
+    onDiagnostic: (code) => logger.warn({ code }, "Standing intents"),
+  });
+  agentManager.setStandingIntents(standingIntentHost);
   channelAgentService = createChannelAgentService({
     senderSchedules,
+    standingIntents: standingIntentHost,
     prompts: channelPromptBroker,
     directory: path.join(config.paseoHome, "channel-agent"),
     execution: channelExecution,
@@ -3168,6 +3183,7 @@ async function assemblePaseoDaemon({
     botsCapabilities,
     disposeBotsParity,
   } = await createBotsComposition({
+    standingIntents: createStandingIntentsOwnerService(standingIntentStore),
     messageReactions,
     channelBotTarget: channelBotTarget.binding,
     config,
@@ -4021,6 +4037,7 @@ async function assemblePaseoDaemon({
     },
     botPages: botsPagesHost.tools,
     botKnowledge: botsKnowledgeHost.tools,
+    standingIntents: standingIntentHost,
     botResearch: {
       ...botsResearchTools,
       topicSearch: {

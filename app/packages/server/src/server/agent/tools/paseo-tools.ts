@@ -177,6 +177,10 @@ import {
   type BotsKnowledgeToolPort,
 } from "../../../features/agent-session/bots/knowledge/index.js";
 import {
+  registerStandingIntentTools,
+  type StandingIntentHost,
+} from "../../../features/chat-agents/standing-intents/index.js";
+import {
   registerBotsResearchToolsInScope,
   type BotsResearchToolPort,
 } from "../../../features/agent-session/bots/research/index.js";
@@ -442,6 +446,8 @@ export interface PaseoToolHostDependencies {
   semanticSearch?: SemanticSearchToolPort;
   botPages?: BotsPageToolPort;
   botKnowledge?: BotsKnowledgeToolPort;
+  /** Standing intents (create, list, cancel) for the chat person a turn belongs to. */
+  standingIntents?: StandingIntentHost;
   botResearch?: BotsResearchToolPort;
   botConnections?: BotsConnectionToolPort;
   botResponsibilities?: BotsResponsibilityToolPort;
@@ -5428,6 +5434,11 @@ function createToolCatalog(
   registerBotsKnowledgeToolsInScope(
     { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
     options.botKnowledge,
+    registerTool,
+  );
+  registerStandingIntentTools(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.standingIntents,
     registerTool,
   );
   registerBotsResearchToolsInScope(

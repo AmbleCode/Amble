@@ -7,6 +7,7 @@ import {
 } from "../../features/connections/device-access/index.js";
 import { createHostMetadataWriteGuard } from "../file-explorer/host-metadata-policy.js";
 import { providerRunOptions } from "../../features/agent-session/agent-run-options/index.js";
+import type { StandingIntentHost } from "../../features/chat-agents/standing-intents/index.js";
 import type { McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
 import {
   declareExternalMcpServers,
@@ -1746,6 +1747,7 @@ export class AgentManager {
   >();
   private runEvidenceAdmission: RunEvidenceAdmissionPort | null = null;
   private botTurnAdmission: BotsTurnAdmission | null = null;
+  private standingIntents: Pick<StandingIntentHost, "beginAppTurn"> | null = null;
   private agentMessageAuthority?: AgentMessageAuthority;
   private readonly nativeReviewClaims = new NativeReviewClaims();
   private readonly subscribers = new Set<SubscriptionRecord>();
@@ -3057,6 +3059,11 @@ export class AgentManager {
   /** Host composition owns Bot membership, durable pause and prompt preparation. */
   setBotTurnAdmission(admission: BotsTurnAdmission): void {
     this.botTurnAdmission = admission;
+  }
+
+  /** Host composition owns the store; only a person's own message to a Bot reaches it. */
+  setStandingIntents(host: Pick<StandingIntentHost, "beginAppTurn">): void {
+    this.standingIntents = host;
   }
 
   setRunEvidenceAdmission(admission: RunEvidenceAdmissionPort): void {
@@ -8020,7 +8027,28 @@ export class AgentManager {
     if (!isCurrent()) throw new Error("BOT_RUNTIME_CANCELLED");
     this.assertAcceptingAgentRegistrations();
     options?.assertCanRun?.();
-    return prepared;
+    return this.withStandingIntents(params, prepared);
+  }
+
+  private async withStandingIntents(
+    params: Parameters<AgentManager["startPendingForegroundTurn"]>[0],
+    prepared: AgentPromptInput,
+  ): Promise<AgentPromptInput> {
+    const { agent, agentId, pendingRun, options } = params;
+    if (!this.standingIntents || !(options?.personRequest || options?.personMessage))
+      return prepared;
+    const bot = readBotAgentDescriptor(agent.labels);
+    if (!bot) return prepared;
+    const context = await this.standingIntents.beginAppTurn({
+      agentId,
+      dotId: bot.dotId,
+      text: submittedPromptText(params.prompt),
+      settled: pendingRun.settledPromise,
+    });
+    if (!context) return prepared;
+    return typeof prepared === "string"
+      ? `${prepared}\n\n${context}`
+      : [...prepared, { type: "text", text: context }];
   }
 
   /**
