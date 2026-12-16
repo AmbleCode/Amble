@@ -2162,6 +2162,20 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     });
   }
 
+  /** Reads (room omitted), removes (null) or replaces the Bots of one chat channel. */
+  async channelRoom(input: {
+    surface: "slack" | "chat";
+    connectionId: string;
+    channelId: string;
+    room?: import("@getpaseo/protocol/channel-rooms").ChannelRoom | null;
+  }): Promise<CorrelatedResponsePayload<"channel.agent.rooms.response">> {
+    if (this.lastServerInfoMessage?.features?.channelRooms !== true)
+      throw new Error("CHANNEL_HOST_UPDATE_REQUIRED");
+    return this.sendNamespacedCorrelatedSessionRequest<"channel.agent.rooms.response">({
+      message: { type: "channel.agent.rooms.request", ...input },
+    });
+  }
+
   async listChannelPairing(
     connectionId: string,
   ): Promise<CorrelatedResponsePayload<"channel.agent.pairing.list.response">> {
