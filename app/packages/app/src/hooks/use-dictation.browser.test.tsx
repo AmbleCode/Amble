@@ -34,7 +34,7 @@ vi.mock("@/hooks/use-dictation-audio-source", () => ({
 }));
 vi.mock("@/features/safety/third-party-ai-consent", () => ({
   isThirdPartyAiAllowed: () => true,
-  THIRD_PARTY_AI_DISABLED_MESSAGE: "Consent required",
+  DICTATION_THIRD_PARTY_AI_MESSAGE: "Consent required",
   useThirdPartyAiConsent: { subscribe: () => () => {} },
 }));
 vi.mock("react-i18next", () => ({

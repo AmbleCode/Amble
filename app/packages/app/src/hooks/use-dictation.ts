@@ -8,7 +8,7 @@ import {
   managedVoiceMessage,
 } from "@/features/voice/managed-voice";
 import {
-  THIRD_PARTY_AI_DISABLED_MESSAGE,
+  DICTATION_THIRD_PARTY_AI_MESSAGE,
   isThirdPartyAiAllowed,
   useThirdPartyAiConsent,
 } from "@/features/safety/third-party-ai-consent";
@@ -26,6 +26,19 @@ import {
   type UseDictationOptions,
   type UseDictationResult,
 } from "./use-dictation.shared";
+
+function hostVoiceTier(serverId: string | null | undefined) {
+  const info = serverId ? useSessionStore.getState().sessions[serverId]?.serverInfo : null;
+  return managedVoiceUsage(info)?.tier ?? null;
+}
+
+/**
+ * Only account voice sends dictation audio to Groq. A `guest` allowance is the computer's own
+ * speech model, so it needs no third-party AI permission.
+ */
+function consentAllows(serverId: string | null | undefined): boolean {
+  return isThirdPartyAiAllowed("managed-voice") || hostVoiceTier(serverId) === "guest";
+}
 
 /**
  * Why a press on a connected computer cannot record. Null while a dropped connection or a stopping
@@ -53,7 +66,11 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
   const reconnectPendingRef = useRef(false);
   const connectionRevisionRef = useRef(0);
   const deliveryListenersRef = useRef(new Set<() => void>());
-  const audioOwnerRef = useRef<Pick<UseDictationOptions, "client" | "serverId"> | null>(null);
+  // `local` remembers a recording started for the computer's own speech model, so it can keep
+  // buffering through an outage. Delivery still needs a fresh status.
+  const audioOwnerRef = useRef<
+    (Pick<UseDictationOptions, "client" | "serverId"> & { local: boolean }) | null
+  >(null);
   optionsRef.current = options;
   const captureAllowed = useCallback(() => {
     const current = optionsRef.current;
@@ -64,7 +81,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       current.client?.isConnected === true &&
       !reconnectPendingRef.current &&
       // Re-read per segment so withdrawing the opt-in stops audio egress at once.
-      isThirdPartyAiAllowed("managed-voice") &&
+      consentAllows(current.serverId) &&
       managedVoiceAllowed(useSessionStore.getState().sessions[current.serverId]?.serverInfo) &&
       (current.canStart?.() ?? true)
     );
@@ -76,7 +93,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       !!current.serverId &&
       current.client?.isConnected === true &&
       !reconnectPendingRef.current &&
-      isThirdPartyAiAllowed("managed-voice") &&
+      consentAllows(current.serverId) &&
       !!managedVoiceUsage(useSessionStore.getState().sessions[current.serverId]?.serverInfo) &&
       (current.canConfirm?.() ?? true)
     );
@@ -96,8 +113,9 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       !!owner &&
       owner.client === current.client &&
       owner.serverId === current.serverId &&
-      isThirdPartyAiAllowed("managed-voice") &&
-      (!current.client?.isConnected || reconnectPendingRef.current || captureAllowed())
+      (!current.client?.isConnected || reconnectPendingRef.current
+        ? isThirdPartyAiAllowed("managed-voice") || owner.local
+        : captureAllowed())
     );
   }, [captureAllowed]);
 
@@ -365,9 +383,10 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     }
     // Guideline 5.1.2(i): explicit permission before audio reaches Groq. The composer's
     // microphone stays enabled without it, so the press has to say what to turn on.
-    if (!isThirdPartyAiAllowed("managed-voice")) {
+    const tier = hostVoiceTier(optionsRef.current.serverId);
+    if (!isThirdPartyAiAllowed("managed-voice") && (tier === "free" || tier === "pro")) {
       reportError(
-        new Error(THIRD_PARTY_AI_DISABLED_MESSAGE),
+        new Error(DICTATION_THIRD_PARTY_AI_MESSAGE),
         "Dictation blocked by third-party AI consent",
       );
       return;
@@ -387,7 +406,11 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     setStatus("recording");
     clearStreamingState();
     const attempt = attemptGuardRef.current.next();
-    audioOwnerRef.current = { client, serverId: optionsRef.current.serverId };
+    audioOwnerRef.current = {
+      client,
+      serverId: optionsRef.current.serverId,
+      local: tier === "guest",
+    };
 
     let captureStarted = false;
     try {
@@ -620,10 +643,11 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     };
     const reconcile = () => {
       if (timer) clearTimeout(timer);
-      if (!isThirdPartyAiAllowed("managed-voice")) {
-        cancelIfActive();
-        return;
-      }
+      const offline = !client?.isConnected || reconnectPendingRef.current;
+      const permitted = offline
+        ? isThirdPartyAiAllowed("managed-voice") || audioOwnerRef.current?.local === true
+        : consentAllows(serverId);
+      if (!permitted) cancelIfActive();
       const info = serverId ? useSessionStore.getState().sessions[serverId]?.serverInfo : null;
       // Cached or expired status during an outage is not a revocation. Wait for
       // this host's new status before replaying, including after a long outage.
@@ -639,6 +663,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
         if (holdsAudio && info === disconnectedInfo) return;
         reconnectPendingRef.current = false;
         wakeDelivery();
+        if (!consentAllows(serverId)) cancelIfActive();
       }
       const usage = serverId ? managedVoiceUsage(info) : null;
       if (!usage) {
