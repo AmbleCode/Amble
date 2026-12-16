@@ -112,7 +112,7 @@ export function BotToolsAndSkills({
       </SettingsCard>
       {open === "tools" ? (
         <View style={styles.body}>
-          <ToolReview data={data} bot={dot} close={close} notify={setNotice} />
+          <ToolReview data={data} bot={dot} serverId={serverId} close={close} notify={setNotice} />
           {notice ? (
             <Text accessibilityLiveRegion="polite" style={settingsStyles.rowHint}>
               {notice}
