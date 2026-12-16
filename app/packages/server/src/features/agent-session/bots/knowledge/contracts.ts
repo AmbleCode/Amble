@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { BotsMemoryMarksPersistence } from "./memory-marks.js";
 import type { BotsSkillGrantsPersistence } from "./skill-grants.js";
+import type { BotsPlaybooksPersistence } from "./playbooks.js";
 import {
   BotKnowledgeBindingSchema,
   BotResearchCaptureSchema,
@@ -79,6 +80,8 @@ export interface BotsKnowledgePorts {
   skills?: BotsKnowledgeSkills;
   /** Which installed skills each Bot may use. Without it no skill can be granted or delivered. */
   skillGrants?: BotsSkillGrantsPersistence;
+  /** Per-Bot playbook guides, loaded by trigger words on the first message. */
+  playbooks?: BotsPlaybooksPersistence;
   /** Which memories are pinned or archived. Without it neither can be done. */
   memoryMarks?: BotsMemoryMarksPersistence;
   /** Canonical host learning configuration plus current source-page grant. No model can self-enroll. */
