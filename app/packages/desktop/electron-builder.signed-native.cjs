@@ -21,7 +21,7 @@ assert(
 );
 module.exports = createConfig({
   stage,
-  expectedApp: path.join(__dirname, "release/mac-arm64/Lyre Foundation.app"),
+  expectedApp: path.join(__dirname, "release/mac-arm64/Amble.app"),
   receiptFile,
   receiptSha256,
   evidence,

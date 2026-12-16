@@ -453,7 +453,7 @@ describe("desktop packaging", () => {
 
     const root = mkdtempSync(join(tmpdir(), "paseo-darwin-smoke-test-"));
     try {
-      const appPath = join(root, "Lyre Foundation.app");
+      const appPath = join(root, "Amble.app");
       const pluginHelperExe = join(
         appPath,
         "Contents",
@@ -636,7 +636,7 @@ describe("desktop packaging", () => {
           log: () => {},
           spawnSync: createFakeSpawn({ entitlementsOverride: badEntitlements }),
         }),
-      ).toThrow(/Unexpected macOS entitlements on Lyre Foundation\.app/);
+      ).toThrow(/Unexpected macOS entitlements on Amble\.app/);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
