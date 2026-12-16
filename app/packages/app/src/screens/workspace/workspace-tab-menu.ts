@@ -2,6 +2,7 @@
 import type { BrowserTabAudioControl } from "@/desktop/browser/audio";
 import type { WorkspaceTabDescriptor } from "@/screens/workspace/workspace-tabs-types";
 import { i18n } from "@/i18n/i18next";
+import { chatExportMenuEntry } from "@/features/conversations/chat-export/menu-entry";
 import { encodeFilePathForPathSegment, encodeWorkspaceIdForPathSegment } from "@/utils/host-routes";
 import { buildDeterministicWorkspaceTabId } from "@/workspace-tabs/identity";
 
@@ -283,6 +284,7 @@ export function buildWorkspaceTabMenuEntries(
         void onCopyAgentId(agentId);
       },
     });
+    entries.push(chatExportMenuEntry(agentId, menuTestIDBase));
   }
 
   if (tab.target.kind === "terminal") {
