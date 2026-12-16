@@ -350,6 +350,17 @@ test('Azure Artifact Signing maps onto electron-builder azureSignOptions', () =>
     },
   });
   const incomplete = azureEnvironment();
+  const { AMBLE_AZURE_CLIENT_SECRET: _secret, ...withoutSecret } = incomplete;
+  assert.throws(() => resolveWindowsSigning(withoutSecret), /AMBLE_AZURE_CLIENT_SECRET/);
+  assert.equal(resolveWindowsSigning({ ...withoutSecret, AMBLE_AZURE_AUTH: 'oidc' }).oidc, true);
+  assert.throws(
+    () => resolveWindowsSigning({ ...incomplete, AMBLE_AZURE_AUTH: 'oidc' }),
+    /does not use AMBLE_AZURE_CLIENT_SECRET/,
+  );
+  assert.throws(
+    () => resolveWindowsSigning({ ...withoutSecret, AMBLE_AZURE_AUTH: 'other' }),
+    /must be "oidc"/,
+  );
   delete incomplete.AMBLE_AZURE_SIGNING_PROFILE;
   assert.throws(() => resolveWindowsSigning(incomplete), /AMBLE_AZURE_SIGNING_PROFILE/);
 });
