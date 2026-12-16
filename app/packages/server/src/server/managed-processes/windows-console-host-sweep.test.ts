@@ -148,7 +148,8 @@ describe("windows-console-host-sweep", () => {
         parentPid: 9997,
         name: "conhost.exe",
         creationTimeMs: oldTime,
-        sessionId: 1,
+        // Its own session: an unqueryable process blocks every newer-or-equal host in its session.
+        sessionId: 2,
         consoleHostPid: null,
       },
       // Orphaned conhost.exe > 1h old, dead parent, proven empty -> SELECT
