@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import { Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { ShieldCheck } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -262,9 +262,11 @@ export function ConnectionActionCard({
         {preview ? (
           <View style={styles.details}>
             <Text style={styles.muted}>{t("botsApprovalCard.details")}</Text>
-            <Text selectable style={styles.code} numberOfLines={8}>
-              {preview}
-            </Text>
+            <ScrollView style={styles.codeScroll} nestedScrollEnabled>
+              <Text selectable style={styles.code}>
+                {preview}
+              </Text>
+            </ScrollView>
           </View>
         ) : null}
         <Text
@@ -324,6 +326,7 @@ const styles = StyleSheet.create((theme) => ({
   kind: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
   muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   details: { gap: theme.spacing[1], paddingVertical: theme.spacing[1] },
+  codeScroll: { maxHeight: 180 },
   code: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.sm,
