@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createScheduleKeepAwake,
   shouldKeepAwake,
+  shouldKeepAwakeForAgents,
   type KeepAwakeSchedule,
   type ScheduleKeepAwakePorts,
 } from "./keep-awake.js";
@@ -53,6 +54,14 @@ describe("shouldKeepAwake", () => {
     expect(
       shouldKeepAwake([{ status: "active", cadenceType: "every", nextRunAt: null }], NOW),
     ).toBe(true);
+  });
+
+  it("is true only for a positive count while the switch is on", () => {
+    expect(shouldKeepAwakeForAgents(false, 3)).toBe(false);
+    expect(shouldKeepAwakeForAgents(true, 0)).toBe(false);
+    expect(shouldKeepAwakeForAgents(true, -1)).toBe(false);
+    expect(shouldKeepAwakeForAgents(true, Number.NaN)).toBe(false);
+    expect(shouldKeepAwakeForAgents(true, 1)).toBe(true);
   });
 
   it("holds for a one-shot due within 24 hours but not beyond", () => {
@@ -131,6 +140,74 @@ describe("createScheduleKeepAwake", () => {
     await keepAwake.refresh();
     expect(f.started).toEqual([1]);
     expect(f.ports.listSchedules).toHaveBeenCalledTimes(1);
+  });
+
+  it("releases when agents stop or the agent switch is off", async () => {
+    let agents = 2;
+    let enabled = true;
+    let schedules: KeepAwakeSchedule[] = [];
+    const f = setup(schedules);
+    const countRunningAgents = vi.fn(async () => agents);
+    const ports: ScheduleKeepAwakePorts = {
+      ...f.ports,
+      isAgentsKeepAwakeEnabled: async () => enabled,
+      countRunningAgents,
+    };
+    const keepAwake = createScheduleKeepAwake(ports);
+    keepAwake.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(f.started).toEqual([1]);
+
+    agents = 0;
+    await keepAwake.refresh();
+    expect(f.stopped).toEqual([1]);
+
+    agents = 1;
+    await keepAwake.refresh();
+    expect(f.started).toEqual([1, 2]);
+
+    enabled = false;
+    await keepAwake.refresh();
+    expect(f.stopped).toEqual([1, 2]);
+    expect(countRunningAgents).toHaveBeenCalledTimes(3);
+    schedules = [recurring];
+    f.set(schedules);
+    await keepAwake.refresh();
+    expect(f.started).toEqual([1, 2, 3]);
+  });
+
+  it("keeps the agent holder when reading the agent count fails", async () => {
+    const f = setup([]);
+    const countRunningAgents = vi
+      .fn<() => Promise<number>>()
+      .mockResolvedValueOnce(1)
+      .mockRejectedValueOnce(new Error("status"));
+    const keepAwake = createScheduleKeepAwake({
+      ...f.ports,
+      isAgentsKeepAwakeEnabled: async () => true,
+      countRunningAgents,
+    });
+    keepAwake.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(f.started).toEqual([1]);
+    await keepAwake.refresh();
+    expect(f.stopped).toEqual([]);
+    expect(f.ports.onError).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the schedule holder when the agent switch is off", async () => {
+    const f = setup([recurring]);
+    const keepAwake = createScheduleKeepAwake({
+      ...f.ports,
+      isAgentsKeepAwakeEnabled: async () => false,
+      countRunningAgents: async () => 3,
+    });
+    keepAwake.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(f.started).toEqual([1]);
+    f.set([]);
+    await keepAwake.refresh();
+    expect(f.stopped).toEqual([1]);
   });
 
   it("keeps the current state when reading schedules fails", async () => {

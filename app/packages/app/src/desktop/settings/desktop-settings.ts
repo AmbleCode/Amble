@@ -38,6 +38,7 @@ export interface DesktopSettings {
   background: {
     keepRunningWhenClosed: boolean;
     quickAskShortcut: string | null;
+    keepAwakeWhileAgents: boolean;
   };
   screenAsk: {
     enabled: boolean;
@@ -77,6 +78,7 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   background: {
     keepRunningWhenClosed: true,
     quickAskShortcut: null,
+    keepAwakeWhileAgents: false,
   },
   screenAsk: {
     enabled: false,
@@ -214,6 +216,10 @@ function parseBackground(raw: unknown): DesktopSettings["background"] {
       typeof background.quickAskShortcut === "string"
         ? background.quickAskShortcut
         : DEFAULT_DESKTOP_SETTINGS.background.quickAskShortcut,
+    keepAwakeWhileAgents:
+      typeof background.keepAwakeWhileAgents === "boolean"
+        ? background.keepAwakeWhileAgents
+        : DEFAULT_DESKTOP_SETTINGS.background.keepAwakeWhileAgents,
   };
 }
 

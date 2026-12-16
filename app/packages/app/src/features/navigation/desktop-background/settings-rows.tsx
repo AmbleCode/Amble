@@ -27,6 +27,7 @@ export function DesktopBackgroundRows({
     isLocal && getQuickAskBridge() ? (
       <>
         <KeepRunningRow />
+        <KeepAwakeWhileAgentsRow />
         <ShortcutRow />
       </>
     ) : null;
@@ -56,6 +57,34 @@ function KeepRunningRow() {
         disabled={isLoading || isSaving}
         accessibilityLabel={t("desktopBackground.keepRunning.label")}
         testID="keep-running-toggle"
+      />
+    </SettingsRow>
+  );
+}
+
+function KeepAwakeWhileAgentsRow() {
+  const { t } = useTranslation();
+  const { settings, isLoading, isSaving, updateSettings } = useDesktopSettings();
+  const change = useCallback(
+    (keepAwakeWhileAgents: boolean) => {
+      void updateSettings({ background: { keepAwakeWhileAgents } }).catch(() => {
+        // useDesktopSettings owns the user-visible IPC error.
+      });
+    },
+    [updateSettings],
+  );
+  return (
+    <SettingsRow
+      label={t("desktopBackground.keepAwakeWhileAgents.label")}
+      hint={t("desktopBackground.keepAwakeWhileAgents.hint")}
+      testID="keep-awake-while-agents-setting"
+    >
+      <Switch
+        value={isLoading ? null : settings.background.keepAwakeWhileAgents}
+        onValueChange={change}
+        disabled={isLoading || isSaving}
+        accessibilityLabel={t("desktopBackground.keepAwakeWhileAgents.label")}
+        testID="keep-awake-while-agents-toggle"
       />
     </SettingsRow>
   );

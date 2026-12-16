@@ -1963,6 +1963,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/bootstrap-auth.test.ts`
 - `packages/server/src/server/bootstrap-managed-processes.test.ts`
 - `packages/server/src/server/bootstrap-provider-availability.test.ts`
+- `packages/server/src/server/bootstrap-web-ui.test.ts`
 - `packages/server/src/server/bootstrap.smoke.test.ts`
 - `packages/server/src/server/bootstrap.ts`
 - `packages/server/src/server/browser-tools/broker.test.ts`

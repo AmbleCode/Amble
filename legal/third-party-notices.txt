@@ -34,6 +34,38 @@ rendering and copy handling by derrickzhde (derrickzhde/paseo) are included unde
 Apache-2.0 and were changed by Amble. The Paseo copyright and Apache license
 reproduced below apply. No additional NOTICE file was identified for these paths.
 
+GET-BB/BB — MIT License
+Source: https://github.com/get-bb/bb
+Revision: feac1ee3f2bd688486932c96b30e91faefe5bd5f
+Copyright (c) 2026 Michael Yong
+Keeping the computer awake while agents work
+(app/packages/desktop/src/features/events-and-schedules/schedule-keep-awake/)
+and the host running-agent count are adapted from plugins/keep-awake and changed
+for Amble. Each adapted file names what it took and changed. The MIT notice is
+reproduced in legal/licenses/get-bb-bb-feac1ee-MIT.txt and below.
+
+MIT License
+
+Copyright (c) 2026 Michael Yong
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
 KEEFEERE/PASEO-APP — Apache License, Version 2.0
 Ukrainian locale strings and console-transcript highlighting by Chechulin Serhii
 (keefeere/paseo-app) are included under Apache-2.0 and were changed by Amble, in
