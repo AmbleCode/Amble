@@ -190,10 +190,10 @@ test("the iOS build does not request the audio background mode (App Review 2.5.4
   assert.equal(audio[1].enableBackgroundPlayback, false);
 });
 
-test("watch live calls are a build flag, off by default, with no iOS background mode", () => {
+test("watch live calls are a build flag, on by default, with no iOS background mode", () => {
   const { exp } = getConfig(__dirname, { skipSDKVersionRequirement: true });
-  assert.equal(exp.extra.ambleWatchLiveCallsEnabled, process.env.LYRE_WATCH_LIVE_CALLS === "1");
-  if (!process.env.LYRE_WATCH_LIVE_CALLS) assert.equal(exp.extra.ambleWatchLiveCallsEnabled, false);
+  assert.equal(exp.extra.ambleWatchLiveCallsEnabled, process.env.LYRE_WATCH_LIVE_CALLS !== "0");
+  if (!process.env.LYRE_WATCH_LIVE_CALLS) assert.equal(exp.extra.ambleWatchLiveCallsEnabled, true);
   assert.equal(exp.ios.infoPlist.UIBackgroundModes, undefined);
   assert.doesNotMatch(JSON.stringify(exp.ios), /voip|aps-environment|callkit/i);
 });
