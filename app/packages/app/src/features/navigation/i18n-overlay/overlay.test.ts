@@ -110,6 +110,9 @@ import { mergeResources } from "./merge";
 // Shared Content, compared key by key with the previous pins (which the parent tree, c60606127,
 // reproduced). The only change is the value of sidebar.sections.sharedApps in every locale. No key
 // was added or removed.
+// Re-pinned 2026-12-15 for uk only: the stray top-level errors.unableToSave was removed (English and the
+// other locales dropped it; the password sheet uses common.errors.unableToSave). The parent tree
+// reproduced the previous uk pin, and the removed key is the only difference.
 const PRE_OVERLAY_HASH: Record<string, string> = {
   ar: "53be79fa4314b0772b0e362f2a9030acee423419b9bad9320f4dc07ca8ddeec6",
   en: "d220d24272e76cabb04a8d9338e00a0f6b9bb82844cd0aba39665bbe767fee21",
@@ -120,7 +123,7 @@ const PRE_OVERLAY_HASH: Record<string, string> = {
   "pt-BR": "a540f34774f80811f034134cf0529c308b358a7b8277d9ed11550f8128b03639",
   ru: "535d5732259d5382286f9e8dd6759e0d31dfcc5f9c8405ab4beebc45be1837ec",
   "zh-CN": "d617e45b7db38525b45c45f5cc28209ffe14348c476c839ec7b83c591cb968bf",
-  uk: "97df6a19ac9f8f777ccbdf94f1594806584e3db33a9664c72392cec609820c02",
+  uk: "2d2a2057fd2ba882dc1729ad6476eb9d2a8ea34dcc7fd4f7d0a96a2e76bd8107",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

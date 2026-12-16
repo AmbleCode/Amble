@@ -9,6 +9,7 @@ import { RemotePairDeviceAccessSection } from "./remote-management";
 
 const fixture = vi.hoisted(() => ({
   manage: vi.fn(),
+  openExternalUrl: vi.fn(async () => {}),
   sessions: [] as object[],
   serverInfo: {
     permissions: ["access.manage", "daemon.manage"],
@@ -28,6 +29,7 @@ vi.mock("@/features/account-billing/account/session/index", () => ({
   getAccountSessionGeneration: () => 0,
   subscribeAccountSession: () => () => {},
 }));
+vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: fixture.openExternalUrl }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("@/features/remote-routes/remote-access/owner-invitation-qr", () => ({
   OwnerInvitationQr: () => null,
@@ -205,7 +207,10 @@ it("points device update guidance to Amble's update page", async () => {
     const view = renderPage();
     expect(await view.findByText("Update this host to view connected devices")).toBeTruthy();
     const link = view.getByRole("link", { name: "How to update" });
-    expect(link.getAttribute("href")).toBe("https://www.amblecode.com/docs/updates.html");
+    fireEvent.click(link);
+    expect(fixture.openExternalUrl).toHaveBeenCalledWith(
+      "https://www.amblecode.com/docs/updates.html",
+    );
   } finally {
     fixture.serverInfo.features = previous;
   }
