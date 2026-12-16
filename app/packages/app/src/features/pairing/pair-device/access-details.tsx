@@ -27,6 +27,9 @@ const DeniedIcon = withUnistyles(Minus, (theme: Theme) => ({
 /** Below this a second column would squeeze the words, so the grid is one column. */
 const TWO_COLUMN_MIN_WIDTH = 300;
 
+/** `connected.accounts` is a cell id, not a name the computer uses. */
+const showsRaw = (item: AccessItem) => !!item.raw && item.raw !== "connected.accounts";
+
 interface CellEditing {
   disabled: boolean;
   onToggle: (raw: string) => void;
@@ -68,7 +71,7 @@ function AccessCell({
         {item.allowed ? <CheckedIcon size={20} /> : <UncheckedIcon size={20} />}
         <View style={styles.cellText}>
           <Text style={styles.value}>{item.label}</Text>
-          {item.raw ? <Text style={styles.raw}>{item.raw}</Text> : null}
+          {showsRaw(item) ? <Text style={styles.raw}>{item.raw}</Text> : null}
         </View>
       </PressHighlight>
     );
@@ -84,7 +87,7 @@ function AccessCell({
       {item.allowed ? <AllowedIcon size={16} /> : <DeniedIcon size={16} />}
       <View style={styles.cellText}>
         <Text style={item.allowed ? styles.value : styles.label}>{item.label}</Text>
-        {item.raw ? <Text style={styles.raw}>{item.raw}</Text> : null}
+        {showsRaw(item) ? <Text style={styles.raw}>{item.raw}</Text> : null}
       </View>
     </View>
   );
@@ -97,13 +100,7 @@ const UncheckedIcon = withUnistyles(Square, (theme: Theme) => ({
   color: theme.colors.foregroundMuted,
 }));
 
-function AccessGrid({
-  items,
-  editing,
-}: {
-  items: readonly AccessItem[];
-  editing?: CellEditing;
-}) {
+function AccessGrid({ items, editing }: { items: readonly AccessItem[]; editing?: CellEditing }) {
   const [measured, setMeasured] = useState(0);
   const onLayout = useCallback(
     (event: LayoutChangeEvent) => setMeasured(event.nativeEvent.layout.width),

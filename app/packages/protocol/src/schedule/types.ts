@@ -114,12 +114,18 @@ export const StoredScheduleSchema = z.object({
   expiresAt: z.string().nullable(),
   maxRuns: z.number().int().positive().nullable(),
   runs: z.array(ScheduleRunSchema),
+  /**
+   * Paired devices that wrote this schedule's work, directly or through their agents. Host-set.
+   * A run takes the most limited of them as its owner. Absent means only this computer wrote it.
+   */
+  deviceOwners: z.array(z.string().max(128)).max(64).optional(),
 });
 export type StoredSchedule = z.infer<typeof StoredScheduleSchema>;
 
 export const ScheduleSummarySchema = StoredScheduleSchema.omit({
   runs: true,
   routingEntryBlocked: true,
+  deviceOwners: true,
 }).extend({
   /**
    * COMPAT(scheduleAtReset): derived, never stored. True when the last run was claimed but the
@@ -131,6 +137,8 @@ export type ScheduleSummary = z.infer<typeof ScheduleSummarySchema>;
 
 export interface CreateScheduleInput {
   routingEntryBlocked?: boolean | undefined;
+  /** Host-supplied: the paired device this schedule is being written for. */
+  deviceOwner?: string | undefined;
   name?: string | null;
   prompt: string;
   taskMode?: PromptTaskMode;
@@ -160,6 +168,8 @@ export interface UpdateScheduleNewAgentConfig {
 
 export interface UpdateScheduleInput {
   id: string;
+  /** Host-supplied: the paired device making this edit. */
+  deviceOwner?: string | undefined;
   name?: string | null;
   prompt?: string;
   taskMode?: PromptTaskMode;

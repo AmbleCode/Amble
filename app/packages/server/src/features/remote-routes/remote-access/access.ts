@@ -205,7 +205,7 @@ export class RemoteAccess {
    * Change what a paired Owner device may do. Limited devices have their toggles; Viewer and
    * project-scoped records are refused.
    */
-  setPermissions(principalId: string, requested: readonly string[]) {
+  setPermissions(principalId: string, requested: readonly string[], connectedAccounts?: boolean) {
     const owned: readonly string[] = OWNER_PERMISSIONS;
     const chosen = OWNER_PERMISSIONS.filter((permission) => requested.includes(permission));
     if (!chosen.length || requested.some((permission) => !owned.includes(permission)))
@@ -226,11 +226,30 @@ export class RemoteAccess {
     const permissions = [...chosen, ...before.permissions.filter((p) => !owned.includes(p))];
     this.store.transaction((state) => {
       const principal = state.owners.find(editable);
-      if (principal) principal.permissions = permissions;
+      if (!principal) return;
+      principal.permissions = permissions;
+      if (connectedAccounts !== undefined) principal.connectedAccounts = connectedAccounts;
+      // A device that becomes limited loses the accounts unless the owner says otherwise.
+      else if (chosen.length < OWNER_PERMISSIONS.length) principal.connectedAccounts ??= false;
     });
     const granted = permissions.filter(isDaemonPermission);
     this.permissionsChanged?.(principalId, granted, removed);
     return granted;
+  }
+  /**
+   * Whether agents acting for this device may use the owner's connected accounts. An id that was
+   * never a pairing on this computer (a chat channel's own stamp) is not decided here.
+   */
+  allowsConnectedAccounts(principalId: string): boolean {
+    try {
+      const stored = this.principals.find((item) => item.id === principalId);
+      if (!stored) return true;
+      const current = stored.revoked ? this.rotatedSuccessor(principalId) : stored;
+      if (!current) return false;
+      return current.connectedAccounts ?? (!current.viewer && !current.projectIds);
+    } catch {
+      return false;
+    }
   }
   private issue(
     label: string | undefined,

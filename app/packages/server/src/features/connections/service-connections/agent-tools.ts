@@ -23,6 +23,8 @@ export interface ServiceConnectionAgentDependencies {
   getAgent(id: string): AgentIdentity | null | undefined;
   isRemoteProvider(provider: string): boolean;
   requirePrincipal(id: string): { permissions: readonly string[]; developer?: unknown };
+  /** The owner's per-device "Use my connected accounts" choice. */
+  allowsConnectedAccounts?(principalId: string): boolean;
   captureWorkspace(
     id: string,
   ): Promise<Placement<{ cwd: string; projectId: string; archivedAt?: string | null }> | null>;
@@ -75,11 +77,15 @@ export function createServiceConnectionToolPort(
           // This is the host-stamped local origin, never an unbound catalog default.
           if (!initial.owner && principalId === "local-owner") return;
           const principal = deps.requirePrincipal(principalId);
+          const choice = deps.allowsConnectedAccounts?.(principalId);
+          // A device the owner gave the accounts to needs no computer-management access for them.
+          const required = choice
+            ? ["workspace.read", "workspace.write"]
+            : ["daemon.manage", "workspace.read", "workspace.write", "hub.execute"];
           if (
+            choice === false ||
             principal.developer ||
-            !["daemon.manage", "workspace.read", "workspace.write", "hub.execute"].every(
-              (permission) => principal.permissions.includes(permission),
-            )
+            !required.every((permission) => principal.permissions.includes(permission))
           )
             deny();
         };

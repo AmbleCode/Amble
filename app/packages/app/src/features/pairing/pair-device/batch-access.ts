@@ -16,6 +16,8 @@ export type PairedEntry = PairingFacts &
         toggles?: string[];
         /** What the computer says this device holds, when it says. */
         permissions?: readonly string[];
+        /** Whether its agents may use the owner's connected accounts, when the computer says. */
+        connectedAccounts?: boolean;
       }
     | { kind: "user"; id: string; label: string; app: string }
   );

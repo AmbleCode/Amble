@@ -217,6 +217,7 @@ export function registerRemoteOwnerIpc(
             includePairingFacts: z.literal(true).optional(),
             includeToggles: z.literal(true).optional(),
             includePermissions: z.literal(true).optional(),
+            includeConnectedAccounts: z.literal(true).optional(),
           })
           .strict(),
         z
@@ -225,6 +226,7 @@ export function registerRemoteOwnerIpc(
             action: z.literal("set-permissions"),
             principalId: z.string().min(1).max(128),
             permissions: DevicePermissionsSchema,
+            connectedAccounts: z.boolean().optional(),
           })
           .strict(),
         z
@@ -363,7 +365,11 @@ export function registerRemoteOwnerIpc(
       "remote-access",
       "/permissions",
       z
-        .object({ principalId: z.string().min(1).max(128), permissions: DevicePermissionsSchema })
+        .object({
+          principalId: z.string().min(1).max(128),
+          permissions: DevicePermissionsSchema,
+          connectedAccounts: z.boolean().optional(),
+        })
         .strict()
         .parse(input),
     ),

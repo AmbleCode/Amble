@@ -26,6 +26,8 @@ export interface ScheduleSessionOptions {
   supportsAt?: () => boolean;
   supportsAtReset?: () => boolean;
   routingEntryBlocked?: () => boolean;
+  /** The paired device on this connection, if it is one. */
+  deviceOwner?: () => string | undefined;
   captureRunCancellation?: () => CapturedScheduleCancellationAuthority;
   host: ScheduleSessionHost;
   scheduleService: ScheduleService;
@@ -38,6 +40,7 @@ export class ScheduleSession {
   private readonly logger: pino.Logger;
   private readonly captureRunCancellation: ScheduleSessionOptions["captureRunCancellation"];
   private readonly routingEntryBlocked: () => boolean;
+  private readonly deviceOwner: () => string | undefined;
   private readonly supportsAt: () => boolean;
   private readonly supportsAtReset: () => boolean;
   private readonly promptAuthority: () => SchedulePromptAuthority | null;
@@ -48,6 +51,7 @@ export class ScheduleSession {
     this.logger = options.logger;
     this.captureRunCancellation = options.captureRunCancellation;
     this.routingEntryBlocked = options.routingEntryBlocked ?? (() => true);
+    this.deviceOwner = options.deviceOwner ?? (() => undefined);
     this.supportsAt = options.supportsAt ?? (() => false);
     this.supportsAtReset = options.supportsAtReset ?? (() => options.supportsAt?.() === true);
     this.promptAuthority = options.promptAuthority ?? (() => null);
@@ -141,6 +145,7 @@ export class ScheduleSession {
       await this.assertMayPrompt(null, { target });
       const schedule = await this.scheduleService.create({
         routingEntryBlocked: this.routingEntryBlocked(),
+        deviceOwner: this.deviceOwner(),
         prompt: request.prompt,
         ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),
         name: request.name,
@@ -356,6 +361,7 @@ export class ScheduleSession {
       const schedule = await this.scheduleService.update(
         {
           id: request.scheduleId,
+          deviceOwner: this.deviceOwner(),
           ...(request.name !== undefined ? { name: request.name } : {}),
           ...(request.prompt !== undefined ? { prompt: request.prompt } : {}),
           ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),

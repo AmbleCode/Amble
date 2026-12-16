@@ -105,6 +105,9 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
       // COMPAT(devicePermissions): added in v0.2.7, keep optional until 2027-06-30. Sent only to
       // a host that advertises `devicePermissions`, because an older one refuses the field.
       includePermissions: z.boolean().optional(),
+      // COMPAT(deviceConnectedAccounts): added in v0.2.7, keep optional until 2027-06-30. Sent only
+      // to a host that advertises `deviceConnectedAccounts`.
+      includeConnectedAccounts: z.boolean().optional(),
     })
     .strict(),
   z
@@ -136,6 +139,9 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
       accessToken: OwnerManagementAccessTokenSchema.optional(),
       principalId: z.string().min(1).max(128),
       permissions: DevicePermissionsSchema,
+      // Whether agents this device starts may use the owner's connected accounts. It is not a
+      // member of the permission enum: released clients parse that enum strictly.
+      connectedAccounts: z.boolean().optional(),
     })
     .strict(),
   z
@@ -175,6 +181,7 @@ export const OwnerManagementResponseSchema = z.discriminatedUnion("action", [
               self: z.boolean().optional(),
               toggles: z.array(z.string().max(40)).max(32).optional(),
               permissions: z.array(z.string().max(80)).max(32).optional(),
+              connectedAccounts: z.boolean().optional(),
               pairedBy: z.string().max(80).optional(),
               pairedAt: z.number().int().nonnegative().optional(),
               lastSeenAt: z.number().int().nonnegative().optional(),
