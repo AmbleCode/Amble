@@ -418,6 +418,7 @@ export function WatchCompanionHost() {
       publishable: () =>
         runtime.getHosts().some((host) => runtime.hasCurrentAgentSnapshot(host.serverId)),
       voice: {
+        allowed: () => isThirdPartyAiAllowed("managed-voice"),
         async start(target, voiceId) {
           // The same explicit consent the phone's own dictation requires.
           if (!isThirdPartyAiAllowed("managed-voice"))

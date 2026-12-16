@@ -84,6 +84,8 @@ export interface WatchPorts {
   capabilities?(): WatchCapabilities;
   /** Phone-relayed dictation to the target's computer. Audio is never stored. */
   voice?: {
+    /** Rechecked before every chunk and the finish. Absent means allowed. */
+    allowed?(): boolean;
     start(target: WatchTarget, voiceId: string): Promise<void>;
     chunk(voiceId: string, seq: number, audio: string): void;
     finish(voiceId: string, finalSeq: number): Promise<string>;
@@ -236,6 +238,10 @@ export function createWatchController(ports: WatchPorts) {
     if (disposed || !voiceLive()) {
       endVoice();
       return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+    }
+    if (port.allowed?.() === false) {
+      endVoice();
+      return { ok: false, code: "WATCH_CONSENT_REQUIRED" };
     }
     if (request.action === "voiceChunk") {
       if (request.seq !== voice.nextSeq) {
