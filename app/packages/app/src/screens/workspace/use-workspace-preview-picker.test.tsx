@@ -16,24 +16,27 @@ const input = {
   serverId: "host",
   workspaceId: "workspace",
   active: true,
-  compact: false,
   scriptCount: 1,
   onServiceStarted: () => {},
 };
 
-test.each([
-  ["on a phone", { compact: true }],
-  ["without scripts", { scriptCount: 0 }],
-])("offers no Previews action %s", (_name, change) => {
-  const { result } = renderHook(() => useWorkspacePreviewPicker({ ...input, ...change }));
+test("offers no Previews action without scripts", () => {
+  const { result } = renderHook(() => useWorkspacePreviewPicker({ ...input, scriptCount: 0 }));
   expect(result.current.open).toBeUndefined();
   expect(result.current.sheet).toBeNull();
 });
 
-test("the desktop action opens the workspace's Previews sheet", () => {
+test("the menu action opens the workspace's Previews sheet", () => {
   const { result } = renderHook(() => useWorkspacePreviewPicker(input));
   expect(result.current.sheet).toBeNull();
   act(() => result.current.open?.());
   const sheet = result.current.sheet as ReactElement<{ visible: boolean; workspaceId: string }>;
   expect(sheet.props).toMatchObject({ visible: true, workspaceId: "workspace" });
+});
+
+test("keeps the sheet hidden while another route is on screen", () => {
+  const { result } = renderHook(() => useWorkspacePreviewPicker({ ...input, active: false }));
+  act(() => result.current.open?.());
+  const sheet = result.current.sheet as ReactElement<{ visible: boolean }>;
+  expect(sheet.props.visible).toBe(false);
 });

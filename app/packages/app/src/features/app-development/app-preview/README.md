@@ -104,9 +104,10 @@ invitation is created during detection. Other-workspace and late responses
 cannot supply the current project's app state.
 
 `WorkspacePreviewPicker` is a controlled sheet with no trigger of its own. The
-desktop workspace keeps this owner mounted and opens it from the Previews row of
-the header's workspace menu when the workspace has scripts. Its existing source, local build model, choices,
-validation and launch owners remain intact. Hidden workspaces hide the sheet.
+workspace keeps this owner mounted and opens it from the Previews row of the
+header's workspace menu, on wide and compact headers alike, when the workspace
+has scripts. Its existing source, local build model, choices, validation and
+launch owners remain intact. Hidden workspaces hide the sheet.
 See the [header record](../../../../../../docs/implementation/contextual-header-20261016.md).
 
 ## Device-size catalog and custom templates (2026-10-11)
@@ -522,7 +523,7 @@ separate provenance audit reports 45 unreconciled files in the shared worktree, 
 the already-modified workspace screen; this is not release-source acceptance. Evidence:
 root `output/header-command-20260914-r0dwmT`. Installed clients were not rebuilt or replaced.
 
-The workspace header's preview-set button opens the Run and switch previews picker; the
+The workspace header's Previews menu row opens the Run and switch previews picker; the
 Studio preview rail does not carry its own, so one place owns selection.
 Mobile includes the picker in Previews and tools. Each named entry chooses either a browser
 app service with a responsive/fixed screen size, or an existing desktop app command.
@@ -946,8 +947,9 @@ dismissing the picker preserves both owners' state and never runs a build.
 
 ## Guided review controls (v0.1.6 source)
 
-Both Full and Simplified retain the same chooser through an icon-only wrench,
-without the Try app or selected-source/status toolbar labels.
+Both Full and Simplified retain the same chooser through the Previews row in
+the workspace header menu, without the Try app or selected-source/status toolbar
+labels.
 Screenshot, help, stop and expansion
 retain their existing owners. Tests and Start commands share Development tools in
 Guided; the toolbar owns the test action's pending request guard outside the

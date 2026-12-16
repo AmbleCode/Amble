@@ -2,7 +2,7 @@
 import React, { type ReactNode } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { WorkspaceHeaderMenuDesktop } from "./workspace-header-menu";
+import { WorkspaceHeaderMenuDesktop, WorkspaceHeaderMenuMobile } from "./workspace-header-menu";
 
 const Passthrough = vi.hoisted(
   () =>
@@ -51,12 +51,14 @@ vi.mock("@/components/ui/icon-button-chrome", () => ({
 }));
 vi.mock("@/components/terminal-profile-icon", () => ({ TerminalProfileIcon: () => null }));
 vi.mock("@/hooks/use-active-workspace-archive", () => ({
-  useActiveWorkspaceArchive: () => null,
+  useActiveWorkspaceArchive: () => ({ canArchive: false, archive: () => {} }),
 }));
 vi.mock("@/hooks/use-daemon-config", () => ({ useDaemonConfig: () => ({ config: null }) }));
 vi.mock("@/utils/host-routes", () => ({ buildSettingsHostSectionRoute: () => "/settings" }));
-vi.mock("@/screens/workspace/scripts", () => ({ useWorkspaceScriptsMenuPages: () => null }));
-vi.mock("@/plugins", () => ({ usePluginWorkspaceMenu: () => null }));
+vi.mock("@/screens/workspace/scripts", () => ({
+  useWorkspaceScriptsMenuPages: () => ({ pages: [], needsAttention: false, trigger: null }),
+}));
+vi.mock("@/plugins", () => ({ usePluginWorkspaceMenu: () => ({ pages: [], rows: [] }) }));
 vi.mock("@/git/workspace-actions", () => ({ WorkspaceGitMenuItems: () => null }));
 // A workspace whose computer offers every workspace tool, so only the switch hides the entry.
 vi.mock("@/stores/session-store", () => ({
@@ -111,6 +113,32 @@ it("offers Previews only when the workspace hands it an opener", () => {
   const view = render(<WorkspaceHeaderMenuDesktop {...props} />);
   expect(screen.queryByTestId("workspace-header-previews")).toBeNull();
   view.rerender(<WorkspaceHeaderMenuDesktop {...props} onOpenPreviews={onOpenPreviews} />);
+  fireEvent.click(screen.getByTestId("workspace-header-previews"));
+  expect(onOpenPreviews).toHaveBeenCalledOnce();
+});
+
+it("offers Previews in the phone header menu when the workspace has scripts", () => {
+  const onOpenPreviews = vi.fn();
+  const props = {
+    normalizedServerId: "host",
+    normalizedWorkspaceId: "workspace",
+    workspaceDirectory: null,
+    scripts: {},
+    showCreateBrowserTab: false,
+    createTerminalDisabled: false,
+    onCreateTerminalWithProfile: () => {},
+    onCreateBrowser: () => {},
+    currentBranchName: null,
+    showWorkspaceSetup: false,
+    importAgentDisabled: false,
+    copyPathDisabled: false,
+    onOpenImportSheet: () => {},
+    onOpenCopyWorkspacePath: () => {},
+    onOpenCopyBranchName: () => {},
+    onOpenSetupTab: () => {},
+    onOpenPreviews,
+  } as unknown as React.ComponentProps<typeof WorkspaceHeaderMenuMobile>;
+  render(<WorkspaceHeaderMenuMobile {...props} />);
   fireEvent.click(screen.getByTestId("workspace-header-previews"));
   expect(onOpenPreviews).toHaveBeenCalledOnce();
 });

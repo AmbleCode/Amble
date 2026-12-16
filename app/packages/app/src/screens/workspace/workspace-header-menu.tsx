@@ -109,7 +109,7 @@ export interface WorkspaceHeaderWorkspaceActions {
   onOpenReviewPacket?: () => void;
   /** Present only when this computer can list dependency alerts for the project. */
   onOpenDependencyAlerts?: () => void;
-  /** Present only in the wide header's menu, for a workspace with scripts. */
+  /** Present for a workspace with scripts; both header menus open the Previews sheet. */
   onOpenPreviews?: () => void;
   /** Present only where the header has no Share app button and the app can be shared. */
   onOpenShareApp?: () => void;

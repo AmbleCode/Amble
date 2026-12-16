@@ -71,8 +71,9 @@ Remote/browser connections without that authority omit it. Apps retain Share
 app, including saved built apps. Publish is an Explorer tab (2026-11-07), with no
 toolbar button and no More entry (2026-12-10): the header's sidebar toggle reaches
 it at every width, and a closed tab returns through the Explorer's New tab menu.
-Manage app previews retains its setup owner in More. Edit scripts is available
-through Commands and Project settings, with no duplicate entry in More.
+Previews opens the app previews sheet from More in wide and compact headers when
+the workspace has scripts. Edit scripts is available through Commands and Project
+settings, with no duplicate entry in More.
 The chooser stays mounted across toolbar changes, hides with an inactive route,
 and keeps existing drafts. Compact headers retain their existing native play
 owner and More placement.
