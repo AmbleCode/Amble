@@ -10,14 +10,8 @@ import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useFetchQuery } from "@/data/query";
-import { TitlebarDragRegion } from "@/components/desktop/titlebar-drag-region";
+import { WindowControlsStrip } from "@/components/desktop/window-controls-strip";
 import { Button } from "@/components/ui/button";
-import {
-  useCustomDesktopWindowControls,
-  useOwnsWindowChromeCorner,
-  WindowChromeRegion,
-  WindowChromeSafeArea,
-} from "@/utils/desktop-window";
 import {
   getHostRuntimeStore,
   isHostRuntimeConnected,
@@ -69,24 +63,6 @@ import { coordinatedProject } from "../project-board/model";
 const BACK = buttonGlyph(ArrowLeft);
 const WatchIcon = buttonGlyph(MonitorPlay);
 const SettingsIcon = buttonGlyph(PanelRight);
-
-/**
- * Where this chat reaches the window's top-right corner and Amble draws the window buttons there
- * (Windows and Linux), their strip stays empty and the header starts below it.
- */
-function WindowControlsStrip() {
-  const { visible } = useCustomDesktopWindowControls();
-  const ownsCorner = useOwnsWindowChromeCorner("top-right");
-  if (!visible || !ownsCorner) return null;
-  return (
-    <View testID="bots-next-chat-window-strip">
-      <TitlebarDragRegion />
-      <WindowChromeRegion corners="top-right">
-        <WindowChromeSafeArea placement="below" />
-      </WindowChromeRegion>
-    </View>
-  );
-}
 
 /** The Bot's face in the header, with the agent chats' status icon on it. */
 function ChatFace({ dot, status }: { dot: Dot; status: BotStatus }) {
@@ -584,7 +560,7 @@ export function BotsChat({
   );
   return (
     <View style={styles.root} testID="bots-next-chat">
-      <WindowControlsStrip />
+      <WindowControlsStrip testID="bots-next-chat-window-strip" />
       <View style={styles.header} testID="bots-next-chat-header">
         {onBack ? (
           <Button

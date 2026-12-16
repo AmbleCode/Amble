@@ -1,9 +1,13 @@
 import { useMemo } from "react";
+import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import { WindowControlsStrip } from "@/components/desktop/window-controls-strip";
 import {
   DesktopSurfaceEntry,
   type AutoOpenTarget,
 } from "@/features/remote-desktop/whole-desktop/surface";
+const FILL = { flex: 1, minHeight: 0 } as const;
+
 export default function RemoteDesktopRoute() {
   const { serverId, open, sourceId, screenId, watch } = useLocalSearchParams<{
     serverId?: string;
@@ -21,11 +25,14 @@ export default function RemoteDesktopRoute() {
   }, [open, sourceId, screenId]);
   // Computer screens and saved apps do not require a project workspace.
   return (
-    <DesktopSurfaceEntry
-      key={`${serverId ?? ""}:${open ?? ""}:${sourceId ?? ""}:${screenId ?? ""}:${watch ?? ""}`}
-      serverId={typeof serverId === "string" ? serverId : ""}
-      autoOpen={autoOpen}
-      watchAgentId={typeof watch === "string" ? watch : undefined}
-    />
+    <View style={FILL}>
+      <WindowControlsStrip testID="remote-desktop-window-strip" />
+      <DesktopSurfaceEntry
+        key={`${serverId ?? ""}:${open ?? ""}:${sourceId ?? ""}:${screenId ?? ""}:${watch ?? ""}`}
+        serverId={typeof serverId === "string" ? serverId : ""}
+        autoOpen={autoOpen}
+        watchAgentId={typeof watch === "string" ? watch : undefined}
+      />
+    </View>
   );
 }

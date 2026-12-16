@@ -87,6 +87,7 @@ vi.mock("@/window-layout", () => ({
 }));
 vi.mock("@/utils/desktop-window", () => ({
   WindowChromeRootRegion: ({ children }: { children: React.ReactNode }) => children,
+  WindowChromeSafeArea: () => null,
 }));
 vi.mock("@/features/preview-lifecycle/preview-idle", () => ({
   IdlePreview: ({ children }: { children: React.ReactNode }) => children,
