@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
+import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 
 interface FeatureStub {
   connectedBuild?: unknown;
@@ -17,6 +18,7 @@ interface FeatureStub {
   omniRouteRuntime?: unknown;
   pluginRuntime?: { routeLegacyMessage: (type: string) => { kind: string } };
   daemonConfigStore?: { get: () => unknown };
+  passwordStore?: DaemonPasswordStore;
   sharedQueueStaging: { available: boolean; imagesAvailable: boolean };
   providerSnapshotManager: { supportsConfigRequiredProvider: (provider: string) => boolean };
   buildServerInfoStatusPayload(session: unknown): {
@@ -52,6 +54,7 @@ interface FeatureStub {
 function featureServer() {
   const server = Object.create(VoiceAssistantWebSocketServer.prototype) as FeatureStub;
   server.daemonConfigStore = { get: () => ({}) };
+  server.passwordStore = new DaemonPasswordStore();
   server.sharedQueueStaging = { available: false, imagesAvailable: false };
   server.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   return server;
@@ -100,6 +103,7 @@ function features(rendered: object | undefined, relay = false) {
     ...(rendered ? { rendered } : {}),
   };
   server.daemonConfigStore = { get: () => ({}) };
+  server.passwordStore = new DaemonPasswordStore();
   server.sharedQueueStaging = { available: false, imagesAvailable: false };
   server.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   return server.buildServerInfoStatusPayload(session).features;
@@ -232,6 +236,7 @@ test.each([false, true])("retains persisted peer coordination opt-in: %s", (enab
   vi.stubEnv("PASEO_PEER_COORDINATION", "0");
   const server = featureServer();
   server.daemonConfigStore = { get: () => ({ features: { peerCoordination: enabled } }) };
+  server.passwordStore = new DaemonPasswordStore();
   expect(server.buildServerInfoStatusPayload(session).features.peerCoordination).toBe(
     enabled ? true : undefined,
   );

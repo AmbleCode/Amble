@@ -2,11 +2,13 @@ import { expect, test } from "vitest";
 import { createMockStreamEngine } from "@getpaseo/protocol/remote-desktop.mock";
 import { StreamControlPlane, StreamGrants } from "../features/remote-desktop/stream-relay/index.js";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
+import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { createServerInfoSessionStub } from "./test-utils/server-info-session.js";
 
 interface FeatureStub {
   streamControlPlane?: unknown;
   daemonConfigStore?: { get: () => unknown };
+  passwordStore?: DaemonPasswordStore;
   sharedQueueStaging: { available: boolean; imagesAvailable: boolean };
   providerSnapshotManager: { supportsConfigRequiredProvider: (provider: string) => boolean };
   buildServerInfoStatusPayload(session: unknown): {
@@ -21,6 +23,7 @@ function payloadFor(streamControlPlane: unknown): {
   const server = Object.create(VoiceAssistantWebSocketServer.prototype) as FeatureStub;
   server.streamControlPlane = streamControlPlane;
   server.daemonConfigStore = { get: () => ({}) };
+  server.passwordStore = new DaemonPasswordStore();
   // The constructor assigns this; the prototype stub supplies the flags the
   // payload reads so the feature gate can be tested in isolation.
   server.sharedQueueStaging = { available: false, imagesAvailable: false };

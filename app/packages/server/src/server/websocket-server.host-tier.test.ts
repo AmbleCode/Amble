@@ -1,17 +1,20 @@
 import { expect, test } from "vitest";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
+import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { createServerInfoSessionStub } from "./test-utils/server-info-session.js";
 
 function payloadFor(getHostTier: (() => string | null) | undefined): { hostTier?: string } {
   const server = Object.create(VoiceAssistantWebSocketServer.prototype) as {
     getHostTier?: () => string | null;
     daemonConfigStore: { get: () => unknown };
+    passwordStore: DaemonPasswordStore;
     sharedQueueStaging: { available: boolean; imagesAvailable: boolean };
     providerSnapshotManager: { supportsConfigRequiredProvider: (provider: string) => boolean };
     buildServerInfoStatusPayload(session: unknown): { hostTier?: string };
   };
   server.getHostTier = getHostTier;
   server.daemonConfigStore = { get: () => ({}) };
+  server.passwordStore = new DaemonPasswordStore();
   server.sharedQueueStaging = { available: false, imagesAvailable: false };
   server.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   return server.buildServerInfoStatusPayload(
