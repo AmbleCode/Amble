@@ -42,7 +42,10 @@ import {
 } from "../schedule-guard/index.js";
 import { classifyProviderAccountFailure } from "../../../../server/agent/providers/account-switching/index.js";
 import { FileBotsWorkflowsPersistence, BotsWorkflowsService } from "../workflows/index.js";
-import { FileBotsSkillGrantsPersistence } from "../knowledge/index.js";
+import {
+  FileBotsMemoryHistoryPersistence,
+  FileBotsSkillGrantsPersistence,
+} from "../knowledge/index.js";
 import { createBotsKnowledgeHost, createBotsThreadStampReader } from "../knowledge-host/index.js";
 import { createBotsSlackToolsHost } from "../slack-tools/index.js";
 import {
@@ -628,6 +631,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     skills: orchestrationSkills,
     skillGrants: new FileBotsSkillGrantsPersistence(
       path.join(config.paseoHome, "bot", "skill-grants"),
+    ),
+    memoryHistory: new FileBotsMemoryHistoryPersistence(
+      path.join(config.paseoHome, "bot", "memory-history"),
     ),
     readThreadStamp: createBotsThreadStampReader({ agents: agentManager }),
     resolveAgentProject: async (agentId) => {
