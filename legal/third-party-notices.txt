@@ -1,5 +1,5 @@
 AMBLE — THIRD-PARTY LICENSES AND ACKNOWLEDGMENTS
-Notice revision: 2026-12-13
+Notice revision: 2026-12-15
 
 The Amble code is licensed under the Apache License, Version 2.0 (see LICENSE
 and NOTICE in the source repository). The licenses below apply only to the
@@ -319,6 +319,17 @@ OpenBot's mobile app screens and logic at revision
 app/packages/app/src/features/agent-session/bots/upstream/base/ with the OpenBot MIT
 notice beside them. The three MIT notices are reproduced below. No upstream name, logo
 or brand asset is used as Amble branding.
+
+OPENCLAW STANDING INTENTS — MIT License
+Source: https://github.com/openclaw/openclaw (tag v2026.12.11)
+Copyright (c) 2026 OpenClaw Foundation
+Amble's standing intents (reminders a Bot brings up when a topic appears in a chat) are
+adapted from this project's design and code (the standing-intents documentation and the
+memory-core standing-intents model, kernel, tool and search files), changed for Amble: a
+private JSON file instead of SQLite, Amble's chat connections and Bots for scope, and no
+scheduler. The files in app/packages/server/src/features/chat-agents/standing-intents/
+carry the notice and say what changed. The MIT notice is reproduced below. No upstream
+name, logo or brand asset is used as Amble branding.
 
 HERMES CONDUIT ADAPTATIONS — MIT License
 Source: https://github.com/kaishi00/hermes-conduit
