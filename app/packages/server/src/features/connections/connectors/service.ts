@@ -434,12 +434,23 @@ export class ConnectorsService {
     }
     const previous = await this.deps.accounts.get(definition.id);
     const clientId = input.clientId ?? (reuse ? previous?.clientId : undefined);
-    this.ensureManagedServer(definition, name);
+    // A saved key header would win over the sign-in token at launch, so it goes with the key.
+    const replacedKey =
+      previous?.authKind === "api-key" || previous?.authKind === "bearer-token" ? previous : null;
+    this.ensureManagedServer(
+      definition,
+      name,
+      undefined,
+      undefined,
+      replacedKey ? keyHeaderName(definition) : undefined,
+    );
     let status: McpOauthStatus;
     try {
       status = await oauth.start(oauthStartInput(name, serverUrl, definition.scopes, input, reuse));
     } catch (error) {
       if (!previous?.managedServerName) this.deps.registry.write({ removeServers: [name] });
+      else if (replacedKey?.key)
+        this.ensureManagedServer(definition, name, replacedKey.key, replacedKey.authKind);
       throw error;
     }
     const record: ConnectorAccountRecord = {
@@ -500,6 +511,7 @@ export class ConnectorsService {
     name: string,
     key?: string,
     authKind?: ConnectorAuthKind,
+    dropHeader?: string,
   ): void {
     if (definition.endpoint.kind !== "mcp") throw new ConnectorsError(codes.UNAVAILABLE);
     const registry = this.deps.registry.read();
@@ -514,6 +526,12 @@ export class ConnectorsService {
       resolvedHeaders = { [keyHeaderName(definition)]: headerValue(definition, key) };
     } else if (existing && (existing.type === "http" || existing.type === "sse")) {
       resolvedHeaders = existing.headers;
+      if (resolvedHeaders && dropHeader) {
+        const kept = Object.entries(resolvedHeaders).filter(
+          ([header]) => header.toLowerCase() !== dropHeader.toLowerCase(),
+        );
+        resolvedHeaders = kept.length > 0 ? Object.fromEntries(kept) : undefined;
+      }
     }
     const result = this.deps.registry.write({
       servers: {

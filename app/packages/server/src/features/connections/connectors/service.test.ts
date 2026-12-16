@@ -21,6 +21,7 @@ async function fixture(options: { fetchOk?: boolean } = {}) {
   const starts: { name: string; serverUrl: string; scope?: string; clientId?: string }[] = [];
   const disconnected: string[] = [];
   let state: McpOauthStatus = { state: "pending" };
+  let startError: Error | null = null;
   let refreshed = 0;
   const oauth = {
     async start(input: {
@@ -29,6 +30,7 @@ async function fixture(options: { fetchOk?: boolean } = {}) {
       scope?: string;
       client?: { clientId: string; clientSecret?: string };
     }) {
+      if (startError) throw startError;
       starts.push({
         name: input.name,
         serverUrl: input.serverUrl,
@@ -85,6 +87,9 @@ async function fixture(options: { fetchOk?: boolean } = {}) {
       state = next;
     },
     refreshedCount: () => refreshed,
+    failOauthStart: (error: Error) => {
+      startError = error;
+    },
   };
 }
 
@@ -233,6 +238,29 @@ describe("API-key onboarding keeps the key write-only on the host", () => {
     expect(onDisk).toContain("ghp_secret_value");
     const rows = await f.service.catalog();
     expect(JSON.stringify(rows)).not.toContain("ghp_secret_value");
+  });
+
+  test("switching from a key to sign-in stops sending the old key", async () => {
+    const f = await fixture();
+    await f.service.connect({ connectorId: "github", key: "ghp_secret_value" });
+    const result = await f.service.connect({ connectorId: "github", clientId: "own-client" });
+    expect(result.account.state).toBe("pending");
+    expect(f.registry[managedServerName("github")]).toMatchObject({
+      url: "https://api.githubcopilot.com/mcp/",
+    });
+    expect(JSON.stringify(f.registry)).not.toContain("ghp_secret_value");
+  });
+
+  test("a sign-in that cannot start leaves the saved key working", async () => {
+    const f = await fixture();
+    await f.service.connect({ connectorId: "github", key: "ghp_secret_value" });
+    f.failOauthStart(new Error("sign-in unavailable"));
+    await expect(
+      f.service.connect({ connectorId: "github", clientId: "own-client" }),
+    ).rejects.toThrow("sign-in unavailable");
+    expect(f.registry[managedServerName("github")]).toMatchObject({
+      headers: { Authorization: "Bearer ghp_secret_value" },
+    });
   });
 
   test("test uses the documented endpoint and the key only as a header", async () => {
