@@ -806,17 +806,21 @@ describe("voice runtime", () => {
     const speak = (runtime: ReturnType<typeof setup>["runtime"]) =>
       runtime.handleCapturePcm(new Uint8Array(3200));
 
-    it.each(["free", "pro"] as const)(
-      "does not start on %s account voice with the switch off",
-      async (tier) => {
-        const { adapter, runtime, engine } = setup(tier, false);
-        await expect(runtime.startVoice("server-1", "agent-1")).rejects.toThrow(/Groq/);
-        expect(adapter.setVoiceMode).not.toHaveBeenCalled();
-        expect(engine.startCapture).not.toHaveBeenCalled();
-        speak(runtime);
-        expect(adapter.sendVoiceAudioChunk).not.toHaveBeenCalled();
-      },
-    );
+    // Hosted voice is gone: an older computer still on account voice gets no audio at all,
+    // whether or not the person ever allowed third-party AI.
+    it.each([
+      ["free", false],
+      ["free", true],
+      ["pro", false],
+      ["pro", true],
+    ] as const)("sends nothing to %s account voice (switch %s)", async (tier, allowed) => {
+      const { adapter, runtime, engine } = setup(tier, allowed);
+      await expect(runtime.startVoice("server-1", "agent-1")).rejects.toThrow(/no longer offers/);
+      expect(adapter.setVoiceMode).not.toHaveBeenCalled();
+      expect(engine.startCapture).not.toHaveBeenCalled();
+      speak(runtime);
+      expect(adapter.sendVoiceAudioChunk).not.toHaveBeenCalled();
+    });
 
     it("runs on the computer's own speech model with the switch off", async () => {
       const { adapter, runtime } = setup("guest", false);
@@ -825,21 +829,12 @@ describe("voice runtime", () => {
       expect(adapter.sendVoiceAudioChunk).toHaveBeenCalledTimes(1);
     });
 
-    it("runs on account voice with the switch on", async () => {
-      const { adapter, runtime } = setup("free", true);
-      await runtime.startVoice("server-1", "agent-1");
-      speak(runtime);
-      expect(adapter.sendVoiceAudioChunk).toHaveBeenCalledTimes(1);
-    });
-
-    it("ends the call before the next chunk when the switch is turned off", async () => {
-      const { state, adapter, runtime } = setup("free", true);
+    it("keeps a call on the computer's own model when the switch is turned off", async () => {
+      const { state, adapter, runtime } = setup("guest", true);
       await runtime.startVoice("server-1", "agent-1");
       state.allowed = false;
       speak(runtime);
-      expect(adapter.sendVoiceAudioChunk).not.toHaveBeenCalled();
-      await vi.advanceTimersByTimeAsync(0);
-      expect(runtime.getSnapshot().phase).toBe("disabled");
+      expect(adapter.sendVoiceAudioChunk).toHaveBeenCalledTimes(1);
     });
 
     it("ends a local call when the computer changes to account voice", async () => {
@@ -853,15 +848,18 @@ describe("voice runtime", () => {
       expect(runtime.getSnapshot().phase).toBe("disabled");
     });
 
-    it("does not turn voice mode back on after a reconnect with the switch off", async () => {
-      const { state, adapter, runtime } = setup("free", true);
+    it("sends no audio after reconnecting to a computer now on account voice", async () => {
+      const { state, adapter, runtime, engine } = setup("guest", true);
       await runtime.startVoice("server-1", "agent-1");
       runtime.updateSessionConnection("server-1", false);
-      state.allowed = false;
+      state.info = info("free");
       runtime.updateSessionConnection("server-1", true);
       await vi.advanceTimersByTimeAsync(0);
-      expect(adapter.setVoiceMode).not.toHaveBeenLastCalledWith(true, "agent-1");
-      expect(runtime.getSnapshot().phase).toBe("disabled");
+      speak(runtime);
+      expect(adapter.sendVoiceAudioChunk).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(engine.stopCapture).toHaveBeenCalled();
+      expect(runtime.getSnapshot().isMuted).toBe(true);
     });
   });
 });

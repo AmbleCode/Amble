@@ -445,10 +445,11 @@ test("the full limits stay reachable on demand", async () => {
       "25 devices connected to each computer at once",
       "100 saved device pairings per computer",
       "100 GB of app relay data a month per account",
-      "Time for speaking your messages resets at 00:00 UTC",
     ]) {
       expect(limits()?.textContent).toContain(line);
     }
+    // Voice runs on the person's own computer and has no daily allowance to quote.
+    expect(limits()?.textContent).not.toContain("speaking your messages");
   } finally {
     await view.close();
   }

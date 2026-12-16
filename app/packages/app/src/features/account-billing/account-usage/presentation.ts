@@ -6,7 +6,7 @@ export const usageLabels: Record<AccountUsageMeter["id"], string> = {
   video: "Video fallback",
   voice: "Voice",
   ai: "Hosted AI (retired)", // protocol id only; older hosts still send it, it is never displayed
-  "remote-viewing": "Remote viewing", // a paid plan's monthly hours; Free's retired pool is never displayed
+  "remote-viewing": "Remote viewing", // the monthly allowance from `remoteViewingMonthly`
 };
 export function formatUsage(id: AccountUsageMeter["id"], value: number): string {
   if (id === "relay-requests") return Math.ceil(value).toLocaleString();
@@ -74,8 +74,8 @@ export function usageHeadline(meter: AccountUsageMeter, timeRemaining = false): 
 
 /**
  * Hosted AI and hosted voice are retired: the account service or an older host can still report
- * their meters, which are parsed but never shown. Free accounts have no other meter.
- * A paid account also sees its monthly remote viewing hours (`remoteViewingMonthly`, reported by
+ * their meters, which are parsed but never shown.
+ * An account also sees its monthly remote viewing time (`remoteViewingMonthly`, reported by
  * hosts and account services from 2026-11-18; absent from older ones), after the data meters.
  */
 export function visibleUsageMeters(report: AccountUsage): AccountUsageMeter[] {

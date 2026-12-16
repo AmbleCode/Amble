@@ -4,6 +4,7 @@ import React from "react";
 import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
+import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import { ownerInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import { PairDeviceAccessSection } from "./section";
 vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
@@ -205,13 +206,20 @@ it("names each grant's access on its row without wake switches", async () => {
   fixture.owner.hostState.mockResolvedValue({
     principals: [
       { id: "owner-1", label: "Pixel 10", permissions: [], wakeOnLan: false },
-      { id: "owner-2", label: "Tablet", permissions: [], wakeOnLan: true },
+      {
+        id: "owner-2",
+        label: "Tablet",
+        permissions: [...FULL_ACCESS_PERMISSIONS],
+        wakeOnLan: true,
+      },
     ],
     permissions: [],
   });
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await view.findByTestId("access-row-owner:owner-1");
-  expect(view.getAllByText("Full access", { exact: true })).toHaveLength(2);
+  // The badge follows what each grant holds: a narrower one is not called Full access.
+  expect(view.getAllByText("Full access", { exact: true })).toHaveLength(1);
+  expect(view.getAllByText("Limited", { exact: true })).toHaveLength(1);
   expect(view.queryByText("Allow wake from this device")).toBeNull();
   expect(view.queryByRole("switch", { name: /Allow wake/ })).toBeNull();
   openRow(view, "owner:owner-2");

@@ -10,7 +10,6 @@ test("Free shows relay and monthly preview meters with remaining preview time, p
     "Relay requests",
     "Video fallback",
     "Remote viewing",
-    "Voice",
   ]);
   expect(
     meters.filter((m) => m.state !== "not-included").map((meter) => usageHeadline(meter, true)),
@@ -20,17 +19,17 @@ test("Free shows relay and monthly preview meters with remaining preview time, p
     "1,200 / 6,000",
     "15 min / 1 hr",
   ]);
-  expect(meters.filter((m) => m.state === "not-included").map((m) => m.id)).toEqual([
-    "video",
-    "voice",
-  ]);
+  expect(meters.filter((m) => m.state === "not-included").map((m) => m.id)).toEqual(["video"]);
 });
 
 test("paid usage retains its meters and percentage headline", () => {
   const report = usageFixture();
-  // The retired hosted-AI meter is still parsed (older hosts send it) but never displayed.
+  // The retired hosted AI and hosted voice meters are still parsed but never displayed.
   expect(report.meters.some((meter) => meter.id === "ai")).toBe(true);
-  expect(visibleUsageMeters(report)).toEqual(report.meters.filter((meter) => meter.id !== "ai"));
+  expect(report.meters.some((meter) => meter.id === "voice")).toBe(true);
+  expect(visibleUsageMeters(report)).toEqual(
+    report.meters.filter((meter) => meter.id !== "ai" && meter.id !== "voice"),
+  );
   expect(usageHeadline(report.meters.find((meter) => meter.id === "voice")!)).toBe("25% used");
 });
 
@@ -43,7 +42,7 @@ test("Free unavailable and exhausted time stays truthful", () => {
   ).toBe("Unavailable");
 });
 
-test("both Free and paid plans insert monthly remote viewing hours before Voice when reported", () => {
+test("both Free and paid plans add monthly remote viewing hours after the data meters when reported", () => {
   const hours = {
     id: "remote-viewing" as const,
     state: "available" as const,
@@ -62,7 +61,6 @@ test("both Free and paid plans insert monthly remote viewing hours before Voice 
     "Relay requests",
     "Video fallback",
     "Remote viewing",
-    "Voice",
   ]);
   expect(usageAmounts(hours)).toBe("3 hr 30 min / 20 hr");
   expect(usageHeadline(hours)).toBe("18% used");
