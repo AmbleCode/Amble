@@ -1,11 +1,9 @@
 import { useHostOutdatedFor } from "@/features/host-presence/update-notices";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { useRouter } from "expo-router";
 import type { StreamDesktopAvailability } from "@getpaseo/protocol/whole-desktop";
-import { Button } from "@/components/ui/button";
 import { SettingsInfoTip } from "@/components/settings/headings/settings-info-tip";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useHostFeature } from "@/runtime/host-features";
@@ -14,7 +12,7 @@ import { settingsStyles } from "@/styles/settings";
 const nativeDesktopMessages = {
   checking: "Checking screen availability\u2026",
   connect: "Connect to this computer to check its screen.",
-  failed: "Could not check this screen. Open Remote Desktop to try again.",
+  failed: "Could not check this screen.",
   busy: "Another connection is viewing this screen. Try again when they finish.",
   ready: "Ready. View and control this computer's screen.",
   permission:
@@ -26,7 +24,7 @@ const nativeDesktopMessages = {
   denied:
     "This connection cannot view this screen. Ask someone with Full Access for desktop access.",
   offline: "This computer is offline.",
-  unavailable: "This screen is unavailable. Open Remote Desktop to see what needs attention.",
+  unavailable: "This screen is unavailable.",
 } as const;
 type NativeDesktopStatus = keyof typeof nativeDesktopMessages;
 function nativeDesktopStatus(availability: StreamDesktopAvailability): NativeDesktopStatus {
@@ -66,7 +64,6 @@ function DesktopSettingsForHost({
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const router = useRouter();
   const client = useHostRuntimeClient(serverId);
   const connected = useHostRuntimeIsConnected(serverId);
   const supported = useHostFeature(serverId, "streamWholeDesktop");
@@ -93,10 +90,6 @@ function DesktopSettingsForHost({
       disposed = true;
     };
   }, [client, connected, supported]);
-  const openDesktop = useCallback(
-    () => router.push({ pathname: "/remote-desktop", params: { serverId } }),
-    [router, serverId],
-  );
   return (
     <View style={settingsStyles.section} testID="remote-desktop-task-section">
       {showSummary ? (
@@ -133,18 +126,9 @@ function DesktopSettingsForHost({
             accessibilityLiveRegion="polite"
           >
             {outdated
-              ? "This computer uses an older version. Update it to open Remote Desktop."
+              ? "This computer uses an older version. Update it to use Remote Desktop."
               : nativeDesktopMessages[nativeStatus]}
           </Text>
-          <Button
-            size="sm"
-            variant="default"
-            onPress={openDesktop}
-            disabled={!supported}
-            testID="remote-desktop-open"
-          >
-            Open Remote Desktop
-          </Button>
         </View>
         {children}
       </View>

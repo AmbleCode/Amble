@@ -8,7 +8,6 @@ const fixture = vi.hoisted(() => ({
   client: {
     getDesktopStatus: vi.fn(),
   },
-  push: vi.fn(),
   connected: true,
   supported: true,
 }));
@@ -27,7 +26,6 @@ vi.mock("@/features/host-presence/update-notices/standing", async (importOrigina
   // A computer that answered without the feature is outdated; one that is offline is not.
   useHostOutdatedFor: () => fixture.connected && !fixture.supported,
 }));
-vi.mock("expo-router", () => ({ useRouter: () => ({ push: fixture.push }) }));
 
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
@@ -55,11 +53,9 @@ test("native screen leads and no external gateway setup is offered", async () =>
     .element(page.getByText("Ready. View and control this computer's screen."))
     .toBeVisible();
   await expect.element(page.getByText("External RDP/VNC gateway")).not.toBeInTheDocument();
-  await page.getByRole("button", { name: "Open Remote Desktop" }).click();
-  expect(fixture.push).toHaveBeenCalledWith({
-    pathname: "/remote-desktop",
-    params: { serverId: "host-1" },
-  });
+  await expect
+    .element(page.getByRole("button", { name: "Open Remote Desktop" }))
+    .not.toBeInTheDocument();
 });
 
 test("readiness covers permission, missing source, offline, and older host states", async () => {
@@ -111,7 +107,6 @@ test("readiness covers permission, missing source, offline, and older host state
   await expect
     .element(page.getByText("This computer uses an older version", { exact: false }))
     .toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Open Remote Desktop" })).toBeDisabled();
   fixture.supported = true;
   fixture.connected = false;
   await act(async () => root!.render(<DesktopSettings key="offline" serverId="host-1" />));

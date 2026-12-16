@@ -260,7 +260,7 @@ for (const scheme of ["light", "dark"] as const) {
           .toBeVisible();
         await expect
           .element(page.getByRole("button", { name: "Open Remote Desktop" }))
-          .toBeVisible();
+          .not.toBeInTheDocument();
         await expect.element(page.getByTestId("remote-desktop-app-add-button")).toBeVisible();
         await expect.element(page.getByTestId("remote-desktop-app-edit-github")).toBeVisible();
         // Amble's per-capability role selectors (Who can view/control: Full Access, Developer,
