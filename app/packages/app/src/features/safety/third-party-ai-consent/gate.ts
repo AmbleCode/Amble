@@ -23,6 +23,10 @@ export const requiresThirdPartyAiConsent = platformRequiresThirdPartyAiConsent(
 export const THIRD_PARTY_AI_DISABLED_MESSAGE =
   "Turn on third-party AI in Settings > AI & Agents > Connections.";
 
+/** Shown only when the connected computer would send dictation audio to the hosted provider. */
+export const DICTATION_THIRD_PARTY_AI_MESSAGE =
+  "Dictation sends audio to Groq. Turn on Groq in Settings > AI & Agents > Connections.";
+
 /**
  * Whether a provider may receive user data. Call this at send time: permission is a
  * switch the user controls, so it can be withdrawn between two shares.

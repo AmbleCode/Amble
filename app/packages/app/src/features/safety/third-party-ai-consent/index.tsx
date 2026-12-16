@@ -22,6 +22,7 @@ export {
 export { useThirdPartyAiConsent } from "./store";
 export {
   assertThirdPartyAiAllowed,
+  DICTATION_THIRD_PARTY_AI_MESSAGE,
   isThirdPartyAiAllowed,
   requiresThirdPartyAiConsent,
   THIRD_PARTY_AI_DISABLED_MESSAGE,

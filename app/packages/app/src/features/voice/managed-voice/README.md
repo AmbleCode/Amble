@@ -128,3 +128,10 @@ A press that cannot record says why: third-party AI is off on this device, or th
 allowed voice. After a reconnect, only a recording that still holds audio waits for the computer to
 send a new voice status. An idle microphone works from the stored status, because an unchanged
 status is never stored again. `hooks/use-dictation.managed.test.tsx` covers these cases.
+
+## Which dictation needs third-party AI (2026-12-15)
+
+Only account voice (`free` or `pro` usage) sends dictation audio to Groq and needs the third-party
+AI switch. A `guest` allowance is transcribed by the computer's own speech model and records with
+the switch off. If the computer changes to account voice during a recording, the recording is
+cancelled unless the switch is on.

@@ -51,7 +51,7 @@ vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => k
 vi.mock("@/i18n/i18next", () => ({ i18n: { t: (key: string) => key } }));
 vi.mock("@/features/safety/third-party-ai-consent", () => ({
   isThirdPartyAiAllowed: () => fixture.consentAllowed,
-  THIRD_PARTY_AI_DISABLED_MESSAGE: "Consent required",
+  DICTATION_THIRD_PARTY_AI_MESSAGE: "Consent required",
   useThirdPartyAiConsent: {
     subscribe: (listener: () => void) => {
       fixture.consentListeners.add(listener);
@@ -60,14 +60,14 @@ vi.mock("@/features/safety/third-party-ai-consent", () => ({
   },
 }));
 
-function access(remainingMs = 300000) {
+function access(remainingMs = 300000, tier: "free" | "guest" = "free") {
   return {
     capabilities: {
       ambleVoice: {
         version: 1,
         code: remainingMs > 0 ? "ready" : "VOICE_QUOTA_EXHAUSTED",
         usage: {
-          tier: "free",
+          tier,
           remainingMs,
           allowed: remainingMs > 0,
           maxAudioMs: 120000,
@@ -482,6 +482,67 @@ describe("dictation start that cannot record", () => {
     expect(fixture.audio.start).not.toHaveBeenCalled();
     expect(errors).toHaveBeenCalledWith(expect.objectContaining({ message: "Consent required" }));
   });
+
+  // The reported bug: an iPhone with the Groq switch off, paired with a computer that transcribes
+  // on its own speech model (a `guest` allowance). No audio leaves for a third party.
+  it("records on the computer's own speech model with third-party AI off", async () => {
+    fixture.consentAllowed = false;
+    await change(access(300000, "guest"));
+    await press();
+    expect(errors).not.toHaveBeenCalled();
+    expect(fixture.audio.start).toHaveBeenCalledTimes(1);
+    act(() => fixture.callbacks.onPcmSegment("local speech"));
+    expect(fixture.sender.enqueueSegment).toHaveBeenCalledWith("local speech");
+    await act(async () => api.confirmDictation());
+    expect(transcript).toHaveBeenCalledWith("accepted words", expect.anything());
+  });
+
+  it("names the voice problem, not third-party AI, when the computer has no voice", async () => {
+    fixture.consentAllowed = false;
+    await change({ capabilities: {} });
+    await press();
+    expect(errors).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringContaining("Voice is unavailable") }),
+    );
+  });
+
+  it("stops a local recording when the computer switches to Groq and the switch is off", async () => {
+    fixture.consentAllowed = false;
+    await change(access(300000, "guest"));
+    await press();
+    fixture.sender.clearAll.mockClear();
+    await change(access());
+    act(() => fixture.callbacks.onPcmSegment("after the switch"));
+    expect(fixture.sender.enqueueSegment).not.toHaveBeenCalled();
+    expect(fixture.audio.stop).toHaveBeenCalled();
+    expect(fixture.sender.clearAll).toHaveBeenCalled();
+    expect(fixture.sender.finish).not.toHaveBeenCalled();
+  });
+
+  it.each(["guest", "free"] as const)(
+    "after an outage, resumes a local recording only if the computer still reports %s",
+    async (tier) => {
+      fixture.consentAllowed = false;
+      await change(access(300000, "guest"));
+      await press();
+      fixture.sender.hasSegments.mockReturnValue(true);
+      await act(async () => client.setConnected(false));
+      await change({});
+      act(() => fixture.callbacks.onPcmSegment("during outage"));
+      expect(api.isRecording).toBe(true);
+      expect(fixture.sender.enqueueSegment).toHaveBeenLastCalledWith("during outage");
+      await act(async () => client.setConnected(true));
+      await change(access(300000, tier));
+      if (tier === "guest") {
+        await act(async () => api.confirmDictation());
+        expect(transcript).toHaveBeenCalledTimes(1);
+      } else {
+        expect(api.isRecording).toBe(false);
+        expect(fixture.sender.finish).not.toHaveBeenCalled();
+        expect(transcript).not.toHaveBeenCalled();
+      }
+    },
+  );
 
   it("explains a computer that has not allowed voice", async () => {
     await change({ capabilities: {} });
