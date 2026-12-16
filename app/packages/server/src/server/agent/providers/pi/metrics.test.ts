@@ -210,6 +210,8 @@ describe("Pi metrics through the session", () => {
       { label: "Model", value: "claude-sonnet-4-6 (high)" },
       // 1,200 output tokens over 4s of requests.
       { label: "Speed", value: "~300 tok/s" },
+      // The same tokens over the 3.1s left after both first-token waits.
+      { label: "Decode", value: "~387 tok/s" },
       { label: "Elapsed", value: "7.0s" },
       { label: "Model time", value: "4.0s" },
       // Tools ran from 101.5s to 104s.
