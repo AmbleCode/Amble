@@ -1127,3 +1127,28 @@ test("the iOS payload audit accepts an extension's own profile and nothing deepe
   assert.ok(!pattern.test("Frameworks/x.framework/embedded.mobileprovision"));
   assert.ok(!pattern.test("PlugIns/AmbleWidgets.appex/stray.mobileprovision"));
 });
+
+test("mobile release jobs supply the Google sign-in client ID, which is not committed", () => {
+  const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+  assert.doesNotMatch(read("app/packages/app/eas.json"), /googleusercontent/);
+  assert.doesNotMatch(read("scripts/package-foundation-android.mjs"), /eas\.json'\), 'utf8'/);
+  const build = read(".github/workflows/foundation-android-build.yml");
+  assert.match(build, /environment: mobile-clients/);
+  assert.match(
+    build,
+    /EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: \$\{\{ secrets\.AMBLE_GOOGLE_WEB_CLIENT_ID \}\}\s+run: node scripts\/foundation-non-apple-release\.mjs android-build/,
+  );
+  const workflow = read(".github/workflows/mobile-release.yml");
+  for (const step of [
+    "Generate the iOS project with locked pods",
+    "Archive and export App Store IPA without uploading",
+    "Verify the exact exported app and stage only the IPA",
+  ]) {
+    const start = workflow.indexOf(`- name: ${step}`);
+    assert.match(
+      workflow.slice(start, workflow.indexOf("- name:", start + 1)),
+      /secrets\.AMBLE_GOOGLE_WEB_CLIENT_ID/,
+      step,
+    );
+  }
+});

@@ -415,7 +415,10 @@ Cancellation, sign-out and another sign-in method retire the attempt and abort
 an in-flight exchange, preventing late results from replacing the current account.
 
 Build configuration includes only public `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and,
-for iOS, `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`. Missing IDs, older binaries without
+for iOS, `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`. Amble's IDs are not committed: official
+builds get them from Actions environment secrets (`AMBLE_GOOGLE_WEB_CLIENT_ID`,
+`AMBLE_GOOGLE_IOS_CLIENT_ID`), and a local or EAS build sets the variables itself.
+Missing IDs, older binaries without
 the SDK, F-Droid and unavailable Play Services retain Google PKCE browser login.
 User cancellation and rejected native tokens do not start browser login. GitHub
 continues to open Supabase in the system browser with PKCE and a per-attempt state
