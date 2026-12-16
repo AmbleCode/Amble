@@ -1,8 +1,9 @@
-import { Check, Minus } from "lucide-react-native";
-import { useCallback, useMemo, useState } from "react";
+import { Check, Minus, Square, SquareCheck } from "lucide-react-native";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Text, View, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import type { Theme } from "@/styles/theme";
 
 /** The opened device row: what it may do, then facts about it, as one block. */
@@ -26,9 +27,51 @@ const DeniedIcon = withUnistyles(Minus, (theme: Theme) => ({
 /** Below this a second column would squeeze the words, so the grid is one column. */
 const TWO_COLUMN_MIN_WIDTH = 300;
 
-function AccessCell({ item, width }: { item: AccessItem; width: "50%" | "100%" }) {
+interface CellEditing {
+  disabled: boolean;
+  onToggle: (raw: string) => void;
+}
+
+function AccessCell({
+  item,
+  width,
+  editing,
+}: {
+  item: AccessItem;
+  width: "50%" | "100%";
+  editing?: CellEditing;
+}) {
   const { t } = useTranslation();
-  const style = useMemo(() => [styles.cell, { width }], [width]);
+  const style = useMemo(
+    () => [styles.cell, editing && styles.editableCell, { width }],
+    [width, editing],
+  );
+  const onToggle = editing?.onToggle;
+  const toggle = useCallback(() => {
+    if (item.raw) onToggle?.(item.raw);
+  }, [onToggle, item.raw]);
+  const disabled = editing?.disabled ?? false;
+  const state = useMemo(() => ({ checked: item.allowed, disabled }), [item.allowed, disabled]);
+  if (editing)
+    return (
+      <PressHighlight
+        style={style}
+        highlightStyle={styles.cellPressed}
+        accessibilityRole="checkbox"
+        accessibilityLabel={item.label}
+        accessibilityState={state}
+        aria-checked={item.allowed}
+        disabled={disabled}
+        onPress={toggle}
+        testID={`access-cell-${item.raw}`}
+      >
+        {item.allowed ? <CheckedIcon size={20} /> : <UncheckedIcon size={20} />}
+        <View style={styles.cellText}>
+          <Text style={styles.value}>{item.label}</Text>
+          {item.raw ? <Text style={styles.raw}>{item.raw}</Text> : null}
+        </View>
+      </PressHighlight>
+    );
   return (
     <View
       style={style}
@@ -47,7 +90,20 @@ function AccessCell({ item, width }: { item: AccessItem; width: "50%" | "100%" }
   );
 }
 
-function AccessGrid({ items }: { items: readonly AccessItem[] }) {
+const CheckedIcon = withUnistyles(SquareCheck, (theme: Theme) => ({
+  color: theme.colors.foreground,
+}));
+const UncheckedIcon = withUnistyles(Square, (theme: Theme) => ({
+  color: theme.colors.foregroundMuted,
+}));
+
+function AccessGrid({
+  items,
+  editing,
+}: {
+  items: readonly AccessItem[];
+  editing?: CellEditing;
+}) {
   const [measured, setMeasured] = useState(0);
   const onLayout = useCallback(
     (event: LayoutChangeEvent) => setMeasured(event.nativeEvent.layout.width),
@@ -57,7 +113,12 @@ function AccessGrid({ items }: { items: readonly AccessItem[] }) {
   return (
     <View style={styles.grid} onLayout={onLayout} testID="access-grid">
       {items.map((item) => (
-        <AccessCell key={item.raw ?? item.label} item={item} width={single ? "100%" : "50%"} />
+        <AccessCell
+          key={item.raw ?? item.label}
+          item={item}
+          width={single ? "100%" : "50%"}
+          editing={editing}
+        />
       ))}
     </View>
   );
@@ -66,8 +127,14 @@ function AccessGrid({ items }: { items: readonly AccessItem[] }) {
 export function AccessDetails({
   access,
   facts,
+  editing,
+  actions,
 }: {
   access?: readonly AccessItem[];
+  /** Present while the cells can be ticked and unticked. */
+  editing?: CellEditing;
+  /** Buttons drawn under the grid. */
+  actions?: ReactNode;
   facts: readonly DeviceFact[];
 }) {
   const { t } = useTranslation();
@@ -76,7 +143,8 @@ export function AccessDetails({
       {access ? (
         <View style={styles.section}>
           <Text style={styles.heading}>{t("deviceList.access")}</Text>
-          <AccessGrid items={access} />
+          <AccessGrid items={access} editing={editing} />
+          {actions}
         </View>
       ) : null}
       {facts.length ? (
@@ -112,6 +180,11 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
     paddingRight: theme.spacing[2],
     minWidth: 0,
+  },
+  editableCell: { minHeight: 44, alignItems: "center" },
+  cellPressed: {
+    backgroundColor: theme.colors.surface2,
+    borderRadius: theme.borderRadius.md,
   },
   cellText: { flex: 1, minWidth: 0 },
   raw: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.xs },

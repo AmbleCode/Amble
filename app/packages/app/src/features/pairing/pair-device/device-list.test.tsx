@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import React from "react";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 import { ConnectedDevicesView } from "@/devices";
@@ -209,4 +209,97 @@ it("points device update guidance to Amble's update page", async () => {
   } finally {
     fixture.serverInfo.features = previous;
   }
+});
+
+describe("editing a paired device's access", () => {
+  const held = ["daemon.read", "workspace.read", "workspace.write"];
+  const previous = fixture.serverInfo.features;
+  beforeEach(() => {
+    fixture.serverInfo.features = { ...previous, devicePermissions: true } as typeof previous;
+    fixture.manage.mockImplementation(async ({ action }: { action: string }) =>
+      action === "list"
+        ? {
+            action: "list",
+            serverId: "pc",
+            principals: [{ id: "ipad", label: "Test iPad", permissions: held }],
+            users: [],
+          }
+        : { action, ok: true },
+    );
+  });
+  afterEach(() => {
+    fixture.serverInfo.features = previous;
+  });
+
+  async function open() {
+    const view = renderPage();
+    await view.findByTestId("access-row-owner:ipad");
+    fireEvent.click(
+      within(view.getByTestId("access-row-owner:ipad-toggle")).getAllByRole("button")[0]!,
+    );
+    return view;
+  }
+  const writes = () =>
+    fixture.manage.mock.calls.filter(([input]) => input.action === "set-permissions");
+
+  it("is read-only until Edit access is pressed", async () => {
+    const view = await open();
+    expect(view.getByLabelText("Change files: allowed")).toBeTruthy();
+    expect(view.queryByRole("checkbox", { name: "Change files" })).toBeNull();
+    expect(view.getByText("Limited")).toBeTruthy();
+  });
+
+  it("saves the ticked permissions for that device", async () => {
+    const view = await open();
+    fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));
+    fireEvent.click(view.getByRole("checkbox", { name: "Change files" }));
+    fireEvent.click(view.getByRole("checkbox", { name: "Publish apps" }));
+    expect(writes()).toHaveLength(0);
+    fireEvent.click(view.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(fixture.manage).toHaveBeenCalledWith({
+        serverId: "pc",
+        action: "set-permissions",
+        principalId: "ipad",
+        permissions: ["daemon.read", "workspace.read", "publish.manage"],
+      }),
+    );
+    await view.findByRole("button", { name: "Edit access: Test iPad" });
+  });
+
+  it("changes nothing on Cancel", async () => {
+    const view = await open();
+    fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));
+    fireEvent.click(view.getByRole("checkbox", { name: "Change files" }));
+    fireEvent.click(view.getByRole("button", { name: "Cancel" }));
+    expect(writes()).toHaveLength(0);
+    expect(view.getByLabelText("Change files: allowed")).toBeTruthy();
+  });
+
+  it("keeps the edits on screen when the computer refuses them", async () => {
+    const view = await open();
+    fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));
+    fireEvent.click(view.getByRole("checkbox", { name: "Change files" }));
+    fixture.manage.mockRejectedValue(new Error("OWNER_ACCOUNT_DENIED"));
+    fireEvent.click(view.getByRole("button", { name: "Save changes" }));
+    await view.findByRole("alert");
+    expect(view.getByRole("button", { name: "Save changes" })).toBeTruthy();
+  });
+
+  it("is not offered on this device itself", async () => {
+    fixture.manage.mockImplementation(async () => ({
+      action: "list",
+      serverId: "pc",
+      principals: [{ id: "ipad", label: "Test iPad", permissions: held, self: true }],
+      users: [],
+    }));
+    const view = await open();
+    expect(view.queryByRole("button", { name: "Edit access: Test iPad" })).toBeNull();
+  });
+
+  it("is not offered by a computer that cannot do it", async () => {
+    fixture.serverInfo.features = previous;
+    const view = await open();
+    expect(view.queryByRole("button", { name: "Edit access: Test iPad" })).toBeNull();
+  });
 });

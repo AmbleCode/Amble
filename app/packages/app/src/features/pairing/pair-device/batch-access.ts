@@ -8,7 +8,15 @@ interface PairingFacts {
 export type PairedEntry = PairingFacts &
   // `toggles` marks a limited device (ADR-0426); without it an owner entry has Full Access.
   (
-    | { kind: "owner"; id: string; label: string; wakeOnLan?: boolean; toggles?: string[] }
+    | {
+        kind: "owner";
+        id: string;
+        label: string;
+        wakeOnLan?: boolean;
+        toggles?: string[];
+        /** What the computer says this device holds, when it says. */
+        permissions?: readonly string[];
+      }
     | { kind: "user"; id: string; label: string; app: string }
   );
 

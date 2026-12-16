@@ -8,6 +8,7 @@ import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
 import type { OwnerOverlayOffer } from "@getpaseo/protocol/remote-access";
 import {
   OwnerAccountEnrollRequestSchema,
+  DevicePermissionsSchema,
   DeviceTogglesSchema,
   OwnerLimitedApprovalSchema,
   OwnerManagementRequestSchema,
@@ -418,13 +419,15 @@ export class RemoteOwnerAdmission {
             serverId: this.hostId,
             principals: this.access
               .list()
-              .map(({ id, label, projectIds, toggles, pairedBy, pairedAt, lastSeenAt }) => {
+              .map(({ id, label, permissions, ...principal }) => {
+                const { projectIds, toggles, pairedBy, pairedAt, lastSeenAt } = principal;
                 const item: {
                   id: string;
                   label: string;
                   projectIds?: string[];
                   self?: boolean;
                   toggles?: string[];
+                  permissions?: string[];
                   pairedBy?: string;
                   pairedAt?: number;
                   lastSeenAt?: number;
@@ -434,6 +437,7 @@ export class RemoteOwnerAdmission {
                 if (projectIds) item.projectIds = projectIds;
                 if (id === manager.principalId) item.self = true;
                 if (input.includeToggles && toggles) item.toggles = toggles;
+                if (input.includePermissions && !principal.viewer) item.permissions = permissions;
                 if (input.includePairingFacts) {
                   item.pairedBy = pairedBy;
                   item.pairedAt = pairedAt;
@@ -481,6 +485,18 @@ export class RemoteOwnerAdmission {
         this.access.setToggles(input.principalId, input.toggles);
         await socket.send(
           JSON.stringify({ type: "lyre.owner.managed", action: "set-toggles", ok: true }),
+        );
+      } else if (input.action === "set-permissions") {
+        // A device cannot take device management away from itself: nobody could give it back
+        // from there.
+        if (
+          input.principalId === manager.principalId &&
+          !input.permissions.includes("access.manage")
+        )
+          throw new Error("OWNER_ACCOUNT_DENIED");
+        this.access.setPermissions(input.principalId, input.permissions);
+        await socket.send(
+          JSON.stringify({ type: "lyre.owner.managed", action: "set-permissions", ok: true }),
         );
       } else if (input.action === "approve") {
         if (!this.invitationOffer) throw new Error("OWNER_ACCOUNT_DENIED");
@@ -923,6 +939,19 @@ export function createRemoteOwnerRoutes(
         .strict()
         .parse(req.body);
       access.setToggles(input.principalId, input.toggles);
+      res.json({ ok: true });
+    } catch {
+      res.status(403).json({ code: "OWNER_APPROVAL_DENIED" });
+    }
+  });
+  // Same host-local trust as /revoke: change what one paired Owner device may do.
+  router.post("/permissions", (req, res) => {
+    try {
+      const input = z
+        .object({ principalId: z.string().max(128), permissions: DevicePermissionsSchema })
+        .strict()
+        .parse(req.body);
+      access.setPermissions(input.principalId, input.permissions);
       res.json({ ok: true });
     } catch {
       res.status(403).json({ code: "OWNER_APPROVAL_DENIED" });

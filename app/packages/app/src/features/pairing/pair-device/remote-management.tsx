@@ -42,6 +42,7 @@ function listedEntries(
           kind: "owner" as const,
           self: item.self,
           toggles: item.toggles,
+          permissions: item.permissions,
           pairedBy: item.pairedBy,
           pairedAt: item.pairedAt,
           lastSeenAt: item.lastSeenAt,
@@ -141,6 +142,9 @@ function RemotePairDeviceAccessForHost({
   const togglesSupported = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.deviceToggles === true,
   );
+  const permissionsSupported = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.devicePermissions === true,
+  );
   const [message, setMessage] = useState("");
   const [messageIsError, setMessageIsError] = useState(false);
 
@@ -152,13 +156,21 @@ function RemotePairDeviceAccessForHost({
       action: "list",
       includePairingFacts: true,
       ...(togglesSupported ? { includeToggles: true as const } : {}),
+      ...(permissionsSupported ? { includePermissions: true as const } : {}),
     });
     if (generation.current !== current || refreshSequence.current !== sequence) return;
     if (result.action !== "list" || result.serverId !== serverId)
       throw new Error("CONNECTION_FAILED");
     setEntries(listedEntries(result).filter((entry) => includeUsers || entry.kind !== "user"));
     setLoadState("loaded");
-  }, [includeUsers, manage, serverId, togglesSupported]);
+  }, [includeUsers, manage, permissionsSupported, serverId, togglesSupported]);
+
+  const setDevicePermissions = useCallback(
+    async (principalId: string, permissions: string[]) => {
+      await manage({ serverId, action: "set-permissions", principalId, permissions });
+    },
+    [manage, serverId],
+  );
 
   const setDeviceToggles = useCallback(
     async (principalId: string, toggles: DeviceToggle[]) => {
@@ -340,6 +352,7 @@ function RemotePairDeviceAccessForHost({
         refresh={refresh}
         revoke={revoke}
         setToggles={togglesSupported ? setDeviceToggles : undefined}
+        setPermissions={permissionsSupported ? setDevicePermissions : undefined}
         loadState={loadState}
         refreshing={refreshing}
         onRefresh={refreshPressed}

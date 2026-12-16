@@ -202,6 +202,8 @@ const desktopBridge = {
     manageHost: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:manageHost", input),
     approve: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:approve", input),
     setToggles: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:setToggles", input),
+    setPermissions: (input: unknown) =>
+      ipcRenderer.invoke("lyre:remote-owner:setPermissions", input),
     revoke: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:revoke", input),
     enroll: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:enroll", input),
     setWake: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:setWake", input),

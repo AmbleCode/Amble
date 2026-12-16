@@ -39,6 +39,7 @@ import {
 } from "./use-team-access";
 import type { PairedEntry, UserTarget } from "./batch-access";
 import { DeviceTogglePicker, useDeviceToggleSupport } from "./device-toggles";
+import { useDevicePermissionSupport } from "./access-editor";
 import type { DeviceToggle } from "@getpaseo/protocol/remote-access";
 import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
 import { RefreshDevicesAndApps, updateSavedPairings } from "@/features/pairing/client-identity/ui";
@@ -170,6 +171,7 @@ export function LocalPairDeviceAccessSection({
   const [viewerMode, setViewerMode] = useState<ViewerMode>("single");
   const [limitedToggles, setLimitedToggles] = useState<DeviceToggle[]>([]);
   const deviceToggles = useDeviceToggleSupport(serverId, remoteOwner ?? null);
+  const setDevicePermissions = useDevicePermissionSupport(serverId, remoteOwner ?? null);
   const [ownerPermissions, setOwnerPermissions] = useState<DaemonPermission[]>([]);
   const negotiatedBuilds = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.localPublish === true,
@@ -259,6 +261,7 @@ export function LocalPairDeviceAccessSection({
         self: principal.id === services?.selfId,
         wakeOnLan: principal.wakeOnLan === true,
         toggles: principal.toggles,
+        permissions: principal.permissions,
         pairedBy: principal.pairedBy,
         pairedAt: principal.pairedAt,
         lastSeenAt: principal.lastSeenAt,
@@ -709,6 +712,7 @@ export function LocalPairDeviceAccessSection({
         revoke={revoke}
         invite={inviteReplacement}
         setToggles={deviceToggles.save}
+        setPermissions={setDevicePermissions}
         teams={teams}
         loadTeamMembers={loadTeamMembers}
         loadTeamBans={loadTeamBans}

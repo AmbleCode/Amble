@@ -903,7 +903,14 @@ export interface DesktopHostBridge {
   remoteOwner?: {
     manageHost?(
       input:
-        | { serverId: string; action: "list"; includePairingFacts?: true; includeToggles?: true }
+        | {
+            serverId: string;
+            action: "list";
+            includePairingFacts?: true;
+            includeToggles?: true;
+            includePermissions?: true;
+          }
+        | { serverId: string; action: "set-permissions"; principalId: string; permissions: string[] }
         | { serverId: string; action: "approve"; label: string; toggles?: string[] }
         | { serverId: string; action: "set-toggles"; principalId: string; toggles: string[] }
         | { serverId: string; action: "desktop-access"; principalId: string; enabled: boolean }
@@ -949,6 +956,7 @@ export interface DesktopHostBridge {
     ): Promise<OwnerInvitation>;
     /** Absent on a bridge that predates limited devices. */
     setToggles?(input: { principalId: string; toggles: string[] }): Promise<unknown>;
+    setPermissions?(input: { principalId: string; permissions: string[] }): Promise<unknown>;
     revoke(input: { principalId: string }): Promise<unknown>;
     /** Owner-authorized per-device wake opt-in; host-local route only. */
     setWake?(input: { principalId: string; enabled: boolean }): Promise<{ ok: boolean }>;
