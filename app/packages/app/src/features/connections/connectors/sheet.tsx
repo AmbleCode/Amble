@@ -41,6 +41,38 @@ const tx = (t: Translate, key: string, values?: Record<string, unknown>) =>
 /** While a sign-in is open in the host's browser the sheet re-reads the app this often. */
 export const SIGN_IN_POLL_MS = 3000;
 
+function ConnectorStatusNotices({
+  feedback,
+  hint,
+  stage,
+  formOpen,
+  deviceSignIn,
+}: {
+  feedback: ConnectorFeedback | null;
+  hint: string | null;
+  stage: ReturnType<typeof connectorStage>;
+  formOpen: boolean;
+  deviceSignIn: ConnectorRow["account"]["deviceSignIn"];
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {feedback && !feedback.ok && feedback.code ? (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {connectorErrorText(t, feedback.code)}
+        </Text>
+      ) : null}
+      {hint ? <Text style={styles.muted}>{hint}</Text> : null}
+      {stage === "waiting" && !formOpen && deviceSignIn?.prompt ? (
+        <ConnectorDeviceCode prompt={deviceSignIn.prompt} />
+      ) : null}
+      {stage === "connected" && !formOpen && deviceSignIn?.installUrl ? (
+        <ConnectorRepositoryAccess url={deviceSignIn.installUrl} />
+      ) : null}
+    </>
+  );
+}
+
 /**
  * One app, one next step. The footer carries the single main action for the app's state
  * (Connect, Check sign-in, Sign in again, Test connection) and a menu for everything else.
@@ -254,18 +286,13 @@ export function ConnectorSheet({
             <Text style={styles.body}>{definition.description}</Text>
           </View>
         </View>
-        {feedback && !feedback.ok && feedback.code ? (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {connectorErrorText(t, feedback.code)}
-          </Text>
-        ) : null}
-        {hint ? <Text style={styles.muted}>{hint}</Text> : null}
-        {stage === "waiting" && !formOpen && account.deviceSignIn?.prompt ? (
-          <ConnectorDeviceCode prompt={account.deviceSignIn.prompt} />
-        ) : null}
-        {stage === "connected" && !formOpen && account.deviceSignIn?.installUrl ? (
-          <ConnectorRepositoryAccess url={account.deviceSignIn.installUrl} />
-        ) : null}
+        <ConnectorStatusNotices
+          feedback={feedback}
+          hint={hint}
+          stage={stage}
+          formOpen={formOpen}
+          deviceSignIn={account.deviceSignIn}
+        />
         {formOpen ? (
           <ConnectorSetup
             definition={definition}
