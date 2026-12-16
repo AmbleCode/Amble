@@ -170,11 +170,10 @@ export function createAddonCapture(input: {
   const fromRecorder = (contents: WebContents | null, url: string | undefined, main: boolean) =>
     !main && !!contents && isApp(contents.getURL()) && recorderOrigin(url) !== null;
 
-  async function choose(contents: WebContents, name: string, audio: boolean) {
-    const sound = audio && deps.platform === "win32";
+  async function choose(contents: WebContents, name: string) {
     const kindAnswer = await deps.ask(contents, {
       message: `${name} wants to record your screen`,
-      detail: `Choose what to record.${sound ? " This computer's sound is recorded too." : ""}`,
+      detail: `Choose what to record.${deps.platform === "win32" ? " If it asks for sound, this computer's sound is recorded too." : ""}`,
       buttons: ["Don't allow", "Choose a screen", "Choose a window"],
     });
     if (kindAnswer !== 1 && kindAnswer !== 2) return null;
@@ -208,29 +207,61 @@ export function createAddonCapture(input: {
           ...(more ? ["More…"] : []),
         ],
       });
-      if (answer >= 1 && answer <= page.length) return { video: page[answer - 1]!, sound };
+      if (answer >= 1 && answer <= page.length) return page[answer - 1]!;
       if (!more || answer !== page.length + 1) return null;
     }
   }
 
+  /**
+   * Electron 44 asks about a screen in two steps: a permission request that names no device
+   * (the same shape as the old desktop-capture call), then the display-media handler. The person
+   * chooses at the first step, and the second step only carries out that one choice.
+   */
+  interface Approval {
+    contents: WebContents;
+    url: string;
+    video: CaptureSource;
+    at: number;
+  }
+  const APPROVAL_MS = 60_000;
+  let approval: Approval | null = null;
   let choosing = false;
+
+  function askForScreen(contents: WebContents, url: string, callback: (allowed: boolean) => void) {
+    const origin = recorderOrigin(url);
+    if (!origin || choosing) {
+      callback(false);
+      return;
+    }
+    choosing = true;
+    approval = null;
+    void (async () => {
+      try {
+        const video = await choose(contents, nameOf(origin));
+        const frame = contents.mainFrame.framesInSubtree.find(
+          (candidate) => !candidate.detached && recorderOrigin(candidate.url) === origin,
+        );
+        if (!video || !frame || contents.isDestroyed()) return callback(false);
+        approval = { contents, url: frame.url, video, at: Date.now() };
+        callback(true);
+      } catch (error) {
+        deps.warn(`[addon-capture] ${ADDON_CAPTURE_UNAVAILABLE}: ${String(error)}`);
+        callback(false);
+      } finally {
+        choosing = false;
+      }
+    })();
+  }
+
   return {
     request(contents, permission, callback, details) {
       const url = details.requestingUrl;
-      if (permission === "display-capture") {
-        deps.warn(`[addon-capture] screen permission asked by ${String(url)}`);
-      }
-      if (!fromRecorder(contents, url, details.isMainFrame)) {
-        if (permission === "display-capture") {
-          deps.warn(
-            `[addon-capture] ${ADDON_CAPTURE_UNAVAILABLE}: screen permission asked by ${String(url)} (main frame: ${String(details.isMainFrame)}) is not a recorder`,
-          );
-        }
-        return false;
-      }
-      // Chromium's screen request: the chooser in displayMedia is the consent.
-      if (permission === "display-capture") {
-        callback(true);
+      if (!fromRecorder(contents, url, details.isMainFrame)) return false;
+      const mediaTypes = (details as { mediaTypes?: unknown }).mediaTypes;
+      const noDevice = Array.isArray(mediaTypes) && mediaTypes.length === 0;
+      // A screen request: the person chooses what to record now, before anything is allowed.
+      if (permission === "display-capture" || (permission === "media" && noDevice)) {
+        askForScreen(contents, url!, callback);
         return true;
       }
       if (permission !== "media") return false;
@@ -239,28 +270,19 @@ export function createAddonCapture(input: {
     },
     check(contents, permission, requestingOrigin, details) {
       const url = details.securityOrigin ?? requestingOrigin;
-      if (!fromRecorder(contents, url, details.isMainFrame)) {
-        if (permission === "display-capture") {
-          deps.warn(
-            `[addon-capture] ${ADDON_CAPTURE_UNAVAILABLE}: screen check for ${String(url)} (main frame: ${String(details.isMainFrame)}) is not a recorder`,
-          );
-        }
-        return null;
-      }
-      // The chooser in displayMedia is the consent for the screen; this only lets it be shown.
+      if (!fromRecorder(contents, url, details.isMainFrame)) return null;
+      // The choice is made in request; this only lets Chromium go on to ask.
       if (permission === "display-capture") return true;
       if (permission !== "media") return null;
       return documents.check(contents, permission, requestingOrigin, details);
     },
     displayMedia(request, callback) {
-      deps.warn(`[addon-capture] screen chooser asked by ${String(request.frame?.url)}`);
       const refuse = (reason: string) => {
         deps.warn(
           `[addon-capture] ${ADDON_CAPTURE_UNAVAILABLE}: screen request refused: ${reason}`,
         );
         callback({});
       };
-      const deny = () => callback({});
       const frame = request.frame;
       const origin = recorderOrigin(frame?.url);
       const top = frame?.top;
@@ -272,30 +294,22 @@ export function createAddonCapture(input: {
       if (!top || same(top, frame) || !isApp(top.url)) return refuse("not framed by the app");
       if (!request.userGesture) return refuse("no click behind it");
       if (!request.videoRequested) return refuse("no video requested");
-      if (choosing) return refuse("a screen is already being chosen");
+      const chosen = approval;
+      approval = null;
+      if (!chosen || Date.now() - chosen.at > APPROVAL_MS) return refuse("no screen was chosen");
       const contents = BrowserWindow.getAllWindows()
         .map((window) => window.webContents)
         .find((candidate) => same(candidate.mainFrame, top));
-      if (!contents) return refuse("the app window was not found");
-      choosing = true;
-      const url = frame.url;
-      const answer = async () => {
-        try {
-          const chosen = await choose(contents, nameOf(origin), request.audioRequested);
-          const current = !contents.isDestroyed() && !frame.detached && frame.url === url;
-          if (!chosen || !current) return deny();
-          callback({
-            video: chosen.video,
-            ...(chosen.sound ? { audio: "loopback" as const } : {}),
-          });
-        } catch (error) {
-          deps.warn(`[addon-capture] ${ADDON_CAPTURE_UNAVAILABLE}: ${String(error)}`);
-          deny();
-        } finally {
-          choosing = false;
-        }
-      };
-      void answer();
+      if (!contents || contents !== chosen.contents || contents.isDestroyed()) {
+        return refuse("the app window changed");
+      }
+      if (frame.detached || frame.url !== chosen.url) return refuse("the page changed");
+      callback({
+        video: chosen.video,
+        ...(request.audioRequested && deps.platform === "win32"
+          ? { audio: "loopback" as const }
+          : {}),
+      });
     },
   };
 }

@@ -108,33 +108,63 @@ test("only the add-on frame inside the app window is answered", () => {
   expect(f.ask).not.toHaveBeenCalled();
 });
 
-test("legacy desktop capture, which names no device, is refused without a prompt", () => {
-  const f = fixture({ answers: [1] });
-  const { handled, reply } = f.media([]);
-  expect(handled).toBe(true);
-  expect(reply).toHaveBeenCalledWith(false);
-  expect(f.ask).not.toHaveBeenCalled();
+test("a screen request is answered by the person's choice, then carried out once", async () => {
+  const f = fixture({ answers: [1, 2] });
+  const asked = f.media([]);
+  expect(asked.handled).toBe(true);
+  await vi.waitFor(() => expect(asked.reply).toHaveBeenCalledWith(true));
+  expect(f.ask.mock.calls[0]![1].buttons).toEqual([
+    "Don't allow",
+    "Choose a screen",
+    "Choose a window",
+  ]);
+  const reply = f.screen({ audioRequested: false });
+  expect(reply).toHaveBeenCalledWith({ video: { id: "screen:1", name: "screen 1" } });
+  // The choice is used up; a second request has to ask again.
+  expect(f.screen()).toHaveBeenCalledWith({});
 });
 
 test("the person picks the screen or window; nothing is picked for them", async () => {
   const f = fixture({ answers: [2, 7, 2], platform: "win32" });
+  const asked = f.media([]);
+  await vi.waitFor(() => expect(asked.reply).toHaveBeenCalledWith(true));
   const reply = f.screen();
-  await vi.waitFor(() => expect(reply).toHaveBeenCalled());
   expect(reply.mock.calls[0]![0]).toEqual({
     video: { id: "window:7", name: "window 7" },
     audio: "loopback",
   });
 });
 
-test("screen recording is denied on cancel, without a click, or from another page", async () => {
-  const cancelled = fixture({ answers: [1, 0] });
-  const reply = cancelled.screen();
-  await vi.waitFor(() => expect(reply).toHaveBeenCalledWith({}));
+test("a screen request that is cancelled, or comes without a choice, gets nothing", async () => {
+  const cancelled = fixture({ answers: [0] });
+  const first = cancelled.media([]);
+  await vi.waitFor(() => expect(first.reply).toHaveBeenCalledWith(false));
+  expect(cancelled.screen()).toHaveBeenCalledWith({});
 
   const f = fixture({ answers: [1, 1] });
+  expect(f.screen()).toHaveBeenCalledWith({});
+  expect(f.ask).not.toHaveBeenCalled();
+});
+
+test("a chosen screen is not handed over without a click or to another page", async () => {
+  const f = fixture({ answers: [1, 1] });
+  const asked = f.media([]);
+  await vi.waitFor(() => expect(asked.reply).toHaveBeenCalledWith(true));
   expect(f.screen({ userGesture: false })).toHaveBeenCalledWith({});
   expect(f.screen({ frame: f.main })).toHaveBeenCalledWith({});
-  expect(f.ask).not.toHaveBeenCalled();
+  expect(f.screen()).toHaveBeenCalledWith({ video: { id: "screen:0", name: "screen 0" } });
+});
+
+test("Chromium's own screen permission asks the same question", async () => {
+  const f = fixture({ answers: [1, 1] });
+  const reply = vi.fn();
+  const handled = f.capture.request(f.contents, "display-capture" as never, reply, {
+    requestingUrl: EDITOR,
+    isMainFrame: false,
+  } as never);
+  expect(handled).toBe(true);
+  await vi.waitFor(() => expect(reply).toHaveBeenCalledWith(true));
+  expect(f.ask.mock.calls[0]![1].message).toBe("Video editor wants to record your screen");
 });
 
 test("Chromium's screen-capture check is let through for the recorder frame only", () => {
