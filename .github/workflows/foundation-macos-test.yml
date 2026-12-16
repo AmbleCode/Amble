@@ -257,12 +257,20 @@ jobs:
           # worker count; the Linux desktop build uses these same two limits.
           NODE_OPTIONS: '--max-old-space-size=8192'
           LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'
+          # Amble's own OAuth client IDs, from a tag-gated environment. Never in pull request jobs.
+          AMBLE_GITHUB_APP_CLIENT_ID: ${{ secrets.AMBLE_GITHUB_APP_CLIENT_ID }}
+          AMBLE_GITHUB_APP_SLUG: ${{ secrets.AMBLE_GITHUB_APP_SLUG }}
+          AMBLE_GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_GOOGLE_OAUTH_CLIENT_ID }}
+          AMBLE_MICROSOFT_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_MICROSOFT_OAUTH_CLIENT_ID }}
         run: |
           set -euo pipefail
           test -n "$CSC_NAME" && test -f "$CSC_KEYCHAIN"
           # Notarization follows signing with the qualified rcodesign uploader.
           # Keep forceCodeSigning and all later signature/stapling gates enabled.
           npm run build:desktop:mac:updates -- --mac dmg zip --"$EXPECTED_ARCH" -c.mac.notarize=false 2>&1 | tee "$EVIDENCE/build.log"
+          app_directory=mac
+          if [[ "$EXPECTED_ARCH" == arm64 ]]; then app_directory=mac-arm64; fi
+          node packages/server/scripts/check-build-clients.mjs "packages/desktop/release/$app_directory/Lyre Foundation.app/Contents/Resources"
           git diff --exit-code
 
       - name: Notarize, staple and verify the deliverables, then rebuild blockmaps

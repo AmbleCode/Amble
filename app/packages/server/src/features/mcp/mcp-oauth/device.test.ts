@@ -88,7 +88,10 @@ function setup(answers: Answer[]) {
 
 describe("device sign-in", () => {
   it("is offered only for GitHub and only once a client ID is set", () => {
-    expect(deviceSignInFromEnv({})("github")).toBeNull();
+    expect(deviceSignInFromEnv({}, {})("github")).toBeNull();
+    expect(deviceSignInFromEnv({}, { githubAppClientId: "Iv23liBuild" })("github")?.client).toEqual(
+      expect.objectContaining({ clientId: "Iv23liBuild" }),
+    );
     const configured = deviceSignInFromEnv({
       LYRE_GITHUB_APP_CLIENT_ID: "Iv23liTest",
       LYRE_GITHUB_APP_SLUG: "amble-test",

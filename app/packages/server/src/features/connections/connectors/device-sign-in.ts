@@ -1,14 +1,13 @@
 /**
- * Apps that can sign in with a short code against an app registration Amble owns. A client ID is
- * a public identifier and is all the device flow needs, so it is safe to ship; there is no secret.
+ * Apps that can sign in with a short code against an app registration Amble owns. The device flow
+ * needs only the client ID; there is no secret.
  *
- * While `clientId` is empty the option is not offered anywhere. After registering the GitHub App,
- * paste its Client ID and URL slug here. `LYRE_GITHUB_APP_CLIENT_ID` and `LYRE_GITHUB_APP_SLUG`
- * override both on one computer, for trying a registration before it ships.
+ * Official builds carry the GitHub App's client ID and URL slug (see `../build-clients.ts`); a build
+ * from source has neither and does not offer the option. `LYRE_GITHUB_APP_CLIENT_ID` and
+ * `LYRE_GITHUB_APP_SLUG` set or override them on one computer. Never commit either value.
  */
 import type { DeviceClient } from "../../mcp/mcp-oauth/index.js";
-
-const GITHUB_APP = { clientId: "", slug: "" };
+import { readBuildClients, type BuildClients } from "../build-clients.js";
 
 export interface DeviceSignIn {
   client: DeviceClient;
@@ -18,9 +17,12 @@ export interface DeviceSignIn {
 
 export type DeviceSignInLookup = (connectorId: string) => DeviceSignIn | null;
 
-export function deviceSignInFromEnv(env: NodeJS.ProcessEnv): DeviceSignInLookup {
-  const clientId = env.LYRE_GITHUB_APP_CLIENT_ID?.trim() || GITHUB_APP.clientId;
-  const slug = env.LYRE_GITHUB_APP_SLUG?.trim() || GITHUB_APP.slug;
+export function deviceSignInFromEnv(
+  env: NodeJS.ProcessEnv,
+  build: BuildClients = readBuildClients(),
+): DeviceSignInLookup {
+  const clientId = env.LYRE_GITHUB_APP_CLIENT_ID?.trim() || build.githubAppClientId || "";
+  const slug = env.LYRE_GITHUB_APP_SLUG?.trim() || build.githubAppSlug || "";
   if (!/^[A-Za-z0-9._-]{1,100}$/.test(clientId)) return () => null;
   const github: DeviceSignIn = {
     client: {
