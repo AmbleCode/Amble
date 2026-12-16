@@ -2792,6 +2792,7 @@ async function assemblePaseoDaemon({
     store: standingIntentStore,
     onDiagnostic: (code) => logger.warn({ code }, "Standing intents"),
   });
+  agentManager.setStandingIntents(standingIntentHost);
   channelAgentService = createChannelAgentService({
     senderSchedules,
     standingIntents: standingIntentHost,

@@ -27,6 +27,11 @@ export const ownerKeyFor = (connection: StandingIntentConnection): string =>
 
 const MAX_ACTIVE_TURNS = 2048;
 
+/** The chat identity of a person writing in Amble itself: one sender, one "connection". */
+const APP_CONNECTION_ID = "app";
+const APP_PLATFORM = "amble";
+const APP_SENDER_ID = "owner";
+
 /**
  * Joins the store to the chat turn. Matching happens for an admitted person's message, before the
  * agent replies; the same turn's identity is what the agent tool may create intents for. Nothing
@@ -37,7 +42,7 @@ export function createStandingIntentHost(deps: {
   onDiagnostic?: (code: string) => void;
 }) {
   const callers = new Map<string, StandingIntentCaller>();
-  return {
+  const host = {
     store: deps.store,
     /** The chat turn an agent is answering right now, or undefined (an in-app prompt, a schedule). */
     callerFor: (agentId: string | undefined): StandingIntentCaller | undefined =>
@@ -81,6 +86,33 @@ export function createStandingIntentHost(deps: {
         deps.onDiagnostic?.("STANDING_INTENT_MATCH_FAILED");
         return { context: undefined, end };
       }
+    },
+  };
+  return {
+    ...host,
+    /**
+     * Start of a person's turn in an in-app Bot chat. The identity is held until `settled`.
+     * Resolves to the reminder to place with the message, or undefined.
+     */
+    async beginAppTurn(input: {
+      agentId: string;
+      dotId: string;
+      text: string;
+      settled: Promise<unknown>;
+    }): Promise<string | undefined> {
+      const turn = await host.beginTurn({
+        agentId: input.agentId,
+        connection: { connectionId: APP_CONNECTION_ID, bot: { dotId: input.dotId } },
+        message: {
+          platform: APP_PLATFORM,
+          channelId: input.agentId,
+          userId: APP_SENDER_ID,
+          text: input.text,
+        },
+        botSender: false,
+      });
+      void input.settled.then(turn.end, turn.end);
+      return turn.context;
     },
   };
 }

@@ -51,8 +51,8 @@ const refuse = (code: string, message: string) => text({ code, message }, true);
 /**
  * `standing_intent`: create, list or cancel an event-conditioned reminder. It acts only for the
  * person whose chat message the agent is answering right now, in that Bot's (or connection's)
- * own store. It runs under the same permission the other Amble tools carry; an in-app prompt, a
- * schedule or another bot has no chat identity and is refused. It never reaches another person's
+ * own store: a message in a connected chat, or their own message in an in-app Bot chat. It runs
+ * under the same permission the other Amble tools carry; an ordinary chat, a schedule or another bot has no chat identity and is refused. It never reaches another person's
  * intents.
  */
 export function registerStandingIntentTools(

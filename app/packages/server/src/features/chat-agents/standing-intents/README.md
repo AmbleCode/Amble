@@ -1,6 +1,6 @@
 # Standing intents
 
-A person tells an Amble agent in a chat: "when the launch checklist comes up, remind me to confirm
+A person tells an Amble agent in a chat, or a Bot in Amble itself: "when the launch checklist comes up, remind me to confirm
 the rollback owner." The host keeps that as a standing intent. When a later message from that
 person matches its words, scope and limits, a short reminder is placed before the agent's reply.
 
@@ -35,14 +35,17 @@ hosted service is involved.
   from the host, never from the model. An intent applies only inside its owner key.
 - Scope: the creator's person, and this connection by default. The creator may narrow it to one chat
   or widen it to every chat of that Bot, and to anyone. Creating needs an admitted chat turn with a
-  known sender; an in-app prompt, a schedule or another bot has none and is refused.
+  known sender. In Amble itself that is a person's own message to a Bot (sent now or from the
+  queue), from a client with Publish authority: the sender is the owner, the connection is `app` and
+  the conversation is that chat. An ordinary chat, a schedule or another agent has none and is
+  refused.
 - The agent tool lists and cancels only the calling person's own intents.
 - A damaged `standing-intents.json` is kept and never replaced. Matching then does nothing and
   creating reports `STANDING_INTENT_UNREADABLE`.
 
 ## Not covered
 
-- Creating one from an in-app Bot conversation.
+- A message steered into a turn that is already running is not matched.
 - Matching by meaning; it is words only.
 - Running against a live chat platform.
 
