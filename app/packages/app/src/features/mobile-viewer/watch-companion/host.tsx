@@ -52,6 +52,7 @@ import type { WatchTarget } from "./controller";
 import { pendingRequestsFor, readPhoneWatchTargets } from "./phone-source";
 import { watchCapabilities } from "./capabilities";
 import { createWatchLiveCallController } from "./live-call";
+import { useWatchLiveCallsSetting } from "./live-calls-setting";
 import { clearWatchRingSource, setWatchRingSource, type WatchRingTarget } from "./ring";
 
 /** Composition only; hosts retain all RPC, project and provider authority. */
@@ -159,7 +160,9 @@ export function WatchCompanionHost() {
         speechReady,
         // False only when this iPhone may not act right now.
         phoneActive: presence.permitted(),
-        liveCallsEnabled: Constants.expoConfig?.extra?.ambleWatchLiveCallsEnabled === true,
+        liveCallsEnabled:
+          Constants.expoConfig?.extra?.ambleWatchLiveCallsEnabled === true &&
+          useWatchLiveCallsSetting.getState().enabled,
         // The optional host runtime serves streamed audio; the default turn-taking call uses the
         // person's existing speech provider and does not require it.
         liveRuntimeReady: true,
@@ -520,7 +523,12 @@ export function WatchCompanionHost() {
           }
           if (contentChanged) listener(false);
         });
-        const stopRuntime = runtime.subscribeAll(() => listener(true));
+        const stopRuntimeOnly = runtime.subscribeAll(() => listener(true));
+        const stopLiveCallsSetting = useWatchLiveCallsSetting.subscribe(() => listener(true));
+        const stopRuntime = () => {
+          stopRuntimeOnly();
+          stopLiveCallsSetting();
+        };
         // Leaving the front sends the last state at once; returning rechecks and sends again.
         const appState = AppState.addEventListener("change", (state) => {
           if (state === "active") presence.reset();
