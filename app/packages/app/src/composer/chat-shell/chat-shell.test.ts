@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import type { MessagePayload } from "../types";
+import { offerShellCommand, readShellOffer, takeShellOffer } from "./offer";
 import { parseShellCommandText } from "./parse";
 import { dismissShellRun, readShellRun, startShellRun } from "./store";
 
@@ -79,5 +81,36 @@ describe("startShellRun", () => {
     finish(result("late"));
     await pending;
     expect(readShellRun(chat.serverId, chat.agentId)).toBeNull();
+  });
+});
+
+describe("confirmation", () => {
+  const payload = { text: "!important fix this" } as MessagePayload;
+
+  it("holds a ! message instead of running it", () => {
+    expect(offerShellCommand("host", "held", payload, false)).toBe(true);
+    expect(readShellRun("host", "held")).toBeNull();
+    expect(readShellOffer("host", "held")).toMatchObject({ command: "important fix this" });
+  });
+
+  it("does not hold an ordinary message", () => {
+    expect(offerShellCommand("host", "plain", { ...payload, text: "fix this" }, false)).toBe(false);
+    expect(readShellOffer("host", "plain")).toBeNull();
+  });
+
+  it("gives the held text to one choice only", () => {
+    offerShellCommand("host", "once", payload, true);
+    expect(takeShellOffer("host", "once", payload.text)).toEqual({
+      command: "important fix this",
+      payload,
+      queue: true,
+    });
+    expect(takeShellOffer("host", "once", payload.text)).toBeNull();
+  });
+
+  it("gives nothing once the draft was edited", () => {
+    offerShellCommand("host", "edited", payload, false);
+    expect(takeShellOffer("host", "edited", "!rm -rf build")).toBeNull();
+    expect(readShellOffer("host", "edited")).toBeNull();
   });
 });

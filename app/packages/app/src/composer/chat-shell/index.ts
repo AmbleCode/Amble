@@ -1,3 +1,3 @@
 export { ShellRunCard } from "./card";
-export { parseShellCommandText } from "./parse";
-export { startShellRun, useShellRun } from "./store";
+export { useShellRun } from "./store";
+export { useShellCommandGate } from "./use-gate";
