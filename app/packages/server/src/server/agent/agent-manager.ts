@@ -3036,6 +3036,12 @@ export class AgentManager {
     return pending?.personRequest === true && !pending.settled;
   }
 
+  /** The running turn, if this computer's owner started it (AgentRunOptions.localOwnerRequest). */
+  getLocalOwnerTurn(agentId: string): object | null {
+    const pending = this.runs.getPendingRun(agentId);
+    return pending?.localOwnerRequest === true && !pending.settled ? pending : null;
+  }
+
   /** Opaque identity of the running turn; only for same-turn comparisons. */
   getTurnMarker(agentId: string): object | null {
     return this.runs.getPendingRun(agentId) ?? null;
@@ -8185,6 +8191,7 @@ export class AgentManager {
       : [];
     pendingRun.suppressRoutineCompletion = options?.suppressRoutineCompletion === true;
     pendingRun.personRequest = options?.personRequest === true;
+    pendingRun.localOwnerRequest = options?.localOwnerRequest === true;
     pendingRun.deferSystemNotifications = options?.deferSystemNotifications === true;
     return pendingRun;
   }
@@ -8550,6 +8557,7 @@ export class AgentManager {
         prompt = validated;
         const running = this.runs.getPendingRun(agentId);
         if (running && options?.personRequest !== true) running.personRequest = false;
+        if (running && options?.localOwnerRequest !== true) running.localOwnerRequest = false;
         const deliver = async (providerOptions: AgentRunOptions | undefined) => {
           await this.admitSteerDelivery(agent, expectedTurnId, options);
           tracker.delivering = true;
@@ -8714,6 +8722,8 @@ export class AgentManager {
             if (hasPromptImages(prompt)) this.assertImageSteerCurrent(agent, expectedTurnId);
             options?.assertCanRun?.();
             prompt = validated;
+            const running = this.runs.getPendingRun(agentId);
+            if (running && options?.localOwnerRequest !== true) running.localOwnerRequest = false;
             const deliver = async (providerOptions: AgentRunOptions | undefined) => {
               await this.admitSteerDelivery(agent, expectedTurnId, options);
               tracker.delivering = true;

@@ -3619,6 +3619,7 @@ async function assemblePaseoDaemon({
           }
         : null;
     },
+    getLocalOwnerTurn: (id) => agentManager.getLocalOwnerTurn(id),
     isRemoteProvider: (provider) => agentManager.isRemoteModelProvider(provider as AgentProvider),
     requirePrincipal: (id) => remoteOwner.access.requirePrincipal(id),
     allowsConnectedAccounts: (id) => remoteOwner.access.allowsConnectedAccounts(id),
