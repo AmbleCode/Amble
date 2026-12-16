@@ -67,14 +67,14 @@ function describe(source: StoredSchedule | null): string {
 export async function withChainedResult(
   schedule: StoredSchedule,
   lookup: Lookup,
-  ownerApproved: boolean,
+  approval: { ownerApproved?: boolean } | undefined,
 ): Promise<{ schedule: StoredSchedule; outsideContent: boolean }> {
   if (!schedule.contextFrom) return { schedule, outsideContent: false };
   const source = await lookup(schedule.contextFrom);
   // One read decides both what is checked and what is quoted.
   const found = source ? lastResult(source) : null;
   const outsideContent = found !== null && found.run.outsideContent !== false;
-  if (outsideContent && !ownerApproved) throw new Error(APPROVAL_NEEDED);
+  if (outsideContent && approval?.ownerApproved !== true) throw new Error(APPROVAL_NEEDED);
   return {
     schedule: { ...schedule, prompt: `${schedule.prompt}\n\n${describe(source)}` },
     outsideContent,

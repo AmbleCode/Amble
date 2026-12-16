@@ -1743,7 +1743,7 @@ ${options.eventContext}`,
                 }
               : scheduleWithRun,
             this.lookupSchedule,
-            options?.ownerApproved === true,
+            options,
           );
           const executing = chained.schedule;
           const result = this.runner
