@@ -1,6 +1,5 @@
-import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { readFile } from "node:fs/promises";
+import { writePrivateFileAtomicSync } from "../../../server/private-files.js";
 
 /** What the host keeps per registry server name. Never leaves the host or enters a prompt. */
 export interface McpOauthRecord {
@@ -26,7 +25,7 @@ export class McpOauthStoreError extends Error {
   }
 }
 
-/** Host-private JSON file, mode 0600, atomic replace. Malformed bytes are never reset. */
+/** Host-private JSON file, readable only by its owner, atomic replace. Malformed bytes are never reset. */
 export class McpOauthStore {
   private tail: Promise<unknown> = Promise.resolve();
   constructor(private readonly file: string) {}
@@ -83,13 +82,10 @@ export class McpOauthStore {
   }
 
   private async write(all: Record<string, McpOauthRecord>): Promise<void> {
-    const temp = `${this.file}.${randomUUID()}.tmp`;
     try {
-      await mkdir(path.dirname(this.file), { recursive: true, mode: 0o700 });
-      await writeFile(temp, JSON.stringify(all), { mode: 0o600 });
-      await rename(temp, this.file);
+      // Owner-only on Windows too, where the file mode alone does nothing.
+      writePrivateFileAtomicSync(this.file, JSON.stringify(all), { ownerOnlyAcl: true });
     } catch {
-      await rm(temp, { force: true }).catch(() => undefined);
       throw new McpOauthStoreError();
     }
   }
