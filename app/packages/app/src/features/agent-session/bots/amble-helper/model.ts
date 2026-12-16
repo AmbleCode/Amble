@@ -143,7 +143,7 @@ export function buildAmbleHelperInstructions(t: TFunction): string {
     "",
     ...phoneSection(t),
   ];
-  return fitReference(header, helpCenterSections(t), t);
+  return fitReference(header, helpCenterSections(t));
 }
 
 export interface EnsureAmbleHelperInput {

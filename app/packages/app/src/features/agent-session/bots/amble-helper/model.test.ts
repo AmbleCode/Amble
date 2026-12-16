@@ -115,18 +115,20 @@ describe("Amble Helper creation", () => {
     expect(repository.getSnapshot().data.dots.map((dot) => dot.name)).toEqual([AMBLE_HELPER_NAME]);
   });
 
+  const filler = (_: unknown, index: number) => ({
+    id: `bot-${index}`,
+    name: `Bot ${index}`,
+    instructions: "",
+    spaceId: null,
+  });
+
   it("refuses to create past the device Bot limit", async () => {
     const repository = createDotsRepository(memoryStorage());
     await repository.load();
     repository.change(() =>
       readDotsData({
         ...emptyDotsData(),
-        dots: Array.from({ length: 64 }, (_, index) => ({
-          id: `bot-${index}`,
-          name: `Bot ${index}`,
-          instructions: "",
-          spaceId: null,
-        })),
+        dots: Array.from({ length: 64 }, filler),
       }),
     );
     await expect(ensureAmbleHelper({ repository, translate: en() })).rejects.toMatchObject({
