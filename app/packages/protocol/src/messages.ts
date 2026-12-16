@@ -891,8 +891,13 @@ export const MutableDaemonConfigSchema = z
     autoContextHandoff: z.boolean().optional(),
     // Optional presence advertises host-owned chat cleanup/performance preferences.
     autoArchiveFinishedSubagents: z.boolean().optional(),
+<<<<<<< HEAD
     // COMPAT(codeSafetyWarnings): added in 0.2.7. Absent hosts neither show nor receive the setting.
     codeSafetyWarnings: z.boolean().optional(),
+=======
+    // Absent on older hosts; presence advertises the scratch-file cleanup switch. Absent means off.
+    cleanUpAgentScratchFiles: z.boolean().optional(),
+>>>>>>> 1bde33b48287b9a77cfb4d3e18aa6ec344224c8f
     // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
     // it and apps neither show nor send it. Declared after ActiveTurnBehavior schemas, hence lazy.
     agentReplyDelivery: z.lazy(() => AgentActiveTurnBehaviorSchema).optional(),
@@ -972,7 +977,12 @@ export const MutableDaemonConfigPatchSchema = z
     autoUpdateProviderClis: z.boolean().optional(),
     autoContextHandoff: z.boolean().optional(),
     autoArchiveFinishedSubagents: z.boolean().optional(),
+<<<<<<< HEAD
     codeSafetyWarnings: z.boolean().optional(),
+=======
+    // Absent on older hosts; presence advertises the scratch-file cleanup switch. Absent means off.
+    cleanUpAgentScratchFiles: z.boolean().optional(),
+>>>>>>> 1bde33b48287b9a77cfb4d3e18aa6ec344224c8f
     // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
     // it and apps neither show nor send it. Declared after ActiveTurnBehavior schemas, hence lazy.
     agentReplyDelivery: z.lazy(() => AgentActiveTurnBehaviorSchema).optional(),
