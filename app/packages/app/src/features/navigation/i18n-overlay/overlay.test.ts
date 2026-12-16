@@ -91,16 +91,16 @@ import { mergeResources } from "./merge";
 // two new messages (a remote account needing host management, a parent agent on another computer) are
 // added feature strings present in all ten locales, so they are excluded below.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "07abc705345de2503ac5b5272b3799b9f3cee1da7f5661a956df2ec21a4583db",
-  en: "c2983fb0f9958388b478a7f204dc93898ce89085d84bac90bd96178a4595b701",
-  es: "7b34cffe102d5ce27179ee385307ca9d2f1bdde0f05cee826aa62388f78d8977",
-  fr: "f0b96fb2ebe6c488ab200d9b00e9e94c5824541cb8910ef65694a5aea30c08af",
-  ja: "dbb712c170013386ce46aafe8bca8aa55d1a64c86f7ba05a3f7aef4821d47897",
-  ko: "13d3a888fa21bfad32fb03af95d9a349f07d2eefc503d39e71a789a121a047e4",
-  "pt-BR": "15fb47aadfd7e6111d24c284e097bab2f8b3edac3e4eaa2a961d6666e2586d82",
-  ru: "332722c53e4f5bc02d4180abc67a5213aa386c71974965fb2b1812fd030df6b6",
-  "zh-CN": "b85b8762f500fba50774d8eb8aacc652506793ebe98412caf2c33550c050ac13",
-  uk: "23eae6ebf555daca1d2edc2593fe8dac92116e53bb546d9211fd3a6e3775f92a",
+  ar: "dca729b53d6e4c3c9b6d3468677843bf95c846509d10b67d8887f23f36659061",
+  en: "1a032ba766c78ea719d8e76f94b014866e825811917ec1e3c2bf4b48946aa98d",
+  es: "b94de9249730f936ba982e8c930789df774c1925c8063d74eb21ace25dd62322",
+  fr: "b6c57812524baeddc90da13926b9601404c34fe3861e03b750091a9d20046173",
+  ja: "3cf85f453f7a74678c1b192de438bd081dbfe2615b60b6e0fbdcbe24e32c4b87",
+  ko: "1d2d577bc227d3ba2d065ee93a18e77c2efc6b7a9740df065bc85020d195e8e3",
+  "pt-BR": "18dfd1b3b052fcd65ffc8f8d8c43b92a129bf2032232904857cba8e26b1df4f6",
+  ru: "71dff90c70d1709a269df1a48dffa8a08cc7d7a461acfcf2383dd57defd71bc4",
+  "zh-CN": "c760c452f4595faa0140f618a447424ca9eedf2195638b9875da40a7ea4cea95",
+  uk: "ff984efb59efd7be8c50f82e9e563b1f140c5cd8f88bd647186dcdca0a4a0feb",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -253,6 +253,21 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "attachmentReader",
   "composer.errors.remoteAccountNeedsManagement",
   "subagents.parent.parentOnComputer",
+  // Added with the Devices access, password and details screens, the password-protected pairing
+  // line, and the reworded phone share messages. Devices > connected was reworded from "clients".
+  "devices.access",
+  "devices.password",
+  "devices.auth",
+  "devices.details",
+  "devices.kind.host",
+  "devices.connected",
+  "pairing.device.passwordProtected",
+  "phoneAudit.share.appsUnreachable",
+  "phoneAudit.share.projectUnavailable",
+  "phoneAudit.share.projectsUnreachable",
+  // The memory page no longer carries its long info line; its removal changes every pin, so the
+  // hashes were re-pinned on 2026-12-15 with the groups above excluded.
+  "agentMemory.info",
 ];
 
 interface Node {
