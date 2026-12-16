@@ -264,6 +264,7 @@ import { PluginResourceAttachmentPill, usePluginAttachmentPicker } from "@/plugi
 import { generateMessageId } from "@/types/stream";
 import { captureAcceptedComposerDraft } from "./draft/accepted-submission";
 import { SideAnswerCard } from "./side-answer-card";
+import { parseShellCommandText, ShellRunCard, startShellRun, useShellRun } from "./chat-shell";
 import {
   DelegateControl,
   TagReceipts,
@@ -1568,6 +1569,7 @@ function ComposerContentImpl({
   const isFullscreen = useComposerFullscreen(editingSession);
   const [sendError, setSendError] = useState<string | null>(null);
   const sideAnswer = useSideAnswer(serverId, agentId);
+  const shellRun = useShellRun(serverId, agentId);
   const canTag = resolveComposerInputMode(inputMode).showAutocomplete;
   const tags = useComposerTags({ serverId, agentId, enabled: canTag });
   const [isMessageInputFocused, setIsMessageInputFocused] = useState(false);
@@ -2271,6 +2273,43 @@ function ComposerContentImpl({
     [agentId, clearDraft, replaceUserInput, serverId, setSelectedAttachments, textSource],
   );
 
+  const chatShellSupported = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.chatShell === true,
+  );
+  // `!command` runs on the chat's computer under its terminal permission and never reaches the
+  // agent, so it is taken before anything that would send or queue the text.
+  const runTypedShellCommand = useCallback(
+    (text: string, outgoingAttachments: ComposerAttachment[]): boolean => {
+      const command = parseShellCommandText(text);
+      if (command === null || !chatShellSupported || !hasAgent || !client) return false;
+      if (outgoingAttachments.length > 0) {
+        setSendError("!command takes text only. Remove the attachments.");
+        return true;
+      }
+      clearDraft("sent");
+      replaceUserInput("");
+      resetSuppression();
+      setSendError(null);
+      void startShellRun({
+        serverId,
+        agentId,
+        command,
+        run: (targetAgentId, typed) => client.runChatShellCommand(targetAgentId, typed),
+      });
+      return true;
+    },
+    [
+      agentId,
+      chatShellSupported,
+      clearDraft,
+      client,
+      hasAgent,
+      replaceUserInput,
+      resetSuppression,
+      serverId,
+    ],
+  );
+
   // `@Name` goes to that Bot or worker instead of this chat. Only the person's Send and Queue
   // pass through here, never text an agent produced.
   const sendToTagged = useCallback(
@@ -2289,6 +2328,7 @@ function ComposerContentImpl({
     (payload: MessagePayload) => {
       if (isSubmitDisabledByOwner) return;
       const outgoingAttachments = buildOutgoingAttachments(attachments);
+      if (runTypedShellCommand(payload.text, outgoingAttachments)) return;
       // `/later <2h|9:30 pm|reset> <message>` queues this draft instead of sending it. A bare
       // `/later` says how to use it rather than reaching the agent as text.
       const later = parseLaterCommand(payload.text, Date.now());
@@ -2360,6 +2400,7 @@ function ComposerContentImpl({
       isSubmitDisabledByOwner,
       appCommands,
       sendToTagged,
+      runTypedShellCommand,
       attachments,
       blurOnSubmit,
       buildOutgoingAttachments,
@@ -2682,6 +2723,7 @@ function ComposerContentImpl({
     (payload: MessagePayload) => {
       if (isSubmitDisabledByOwner) return;
       const outgoingAttachments = buildOutgoingAttachments(attachments);
+      if (runTypedShellCommand(payload.text, outgoingAttachments)) return;
       const clientSlashCommand = resolveClientSlashCommand({
         text: payload.text,
         hasAttachments: outgoingAttachments.length > 0,
@@ -2718,6 +2760,7 @@ function ComposerContentImpl({
       serverId,
       runClientSlashCommand,
       runPluginClientSlashCommand,
+      runTypedShellCommand,
       sendToTagged,
     ],
   );
@@ -3456,6 +3499,9 @@ function ComposerContentImpl({
               </View>
             ) : null}
             <ComposerQuotePreview compact={isCompactLayout} />
+            {!isFullscreen && shellRun.value ? (
+              <ShellRunCard value={shellRun.value} onDismiss={shellRun.dismiss} />
+            ) : null}
             {!isFullscreen && sideAnswer.value ? (
               <SideAnswerCard value={sideAnswer.value} onDismiss={sideAnswer.dismiss} />
             ) : null}
