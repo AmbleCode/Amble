@@ -63,6 +63,7 @@ import { useLiveDictationDraft } from "@/composer/input/use-live-dictation-draft
 import { hasFinePointer } from "@/hooks/pointer-capabilities";
 import { DictationOverlay } from "@/components/dictation-controls";
 import { RealtimeVoiceOverlay } from "@/components/realtime-voice-overlay";
+import { useRetainedPanelActive } from "@/components/retained-panel";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { useSessionStore } from "@/stores/session-store";
 import { useVoiceOptional } from "@/contexts/voice-context";
@@ -1795,6 +1796,15 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       }
       sendAfterTranscriptRef.current = false;
     }, [dictationStatus, isDictating, isDictationProcessing]);
+
+    // A chat that is switched away from stays mounted, so its microphone would keep recording
+    // unseen. Finish there instead: the words stay in that chat's draft, unsent.
+    const isPanelActive = useRetainedPanelActive();
+    useEffect(() => {
+      if (isPanelActive || !isDictating) return;
+      sendAfterTranscriptRef.current = false;
+      void confirmDictation();
+    }, [isPanelActive, isDictating, confirmDictation]);
 
     useEffect(() => {
       if (showRealtimeOverlay) {
