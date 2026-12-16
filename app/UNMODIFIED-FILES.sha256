@@ -568,7 +568,6 @@ d39028d3dfc54b9cf0d7b8abee210700150816b43f473d20b0a12309bca4cbd2  app/packages/a
 8f376d09f624a067d3f81b6a5f265834037aade766b3af55f863778e1d28e243  app/packages/app/src/agent-skills/legacy-migration.test.ts
 aec3245726fd3e6832916e9f97974cf16f2448af84e704dc6b198dc302d42c53  app/packages/app/src/agent-skills/legacy-migration.tsx
 2b46094096b121844f3e9b5ef982448a2f029937cf4e93a79051699b244abbe3  app/packages/app/src/agent-skills/selection-sheet.tsx
-4fe74bb4fc3f48d3fc86f63912baa45fe324649a610fc8f26dcb3af85ba12ce2  app/packages/app/src/agent-skills/use-agent-skills.test.tsx
 e1f9a8233f75fc385ae50664de08f824295aaf74279837c53a471748a501c75d  app/packages/app/src/agent-skills/use-agent-skills.ts
 4d31f3c761e0d765a8289ad5d363a2a68ef1383240074c9135425a98d7eec8cd  app/packages/app/src/agent-stream/bottom-anchor-controller.test.ts
 b72fefbf6ec5dc020a6d1bca9ccf37d81db7608f512c9a6ac10579b3919856b4  app/packages/app/src/agent-stream/bottom-anchor-controller.ts

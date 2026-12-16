@@ -72,9 +72,12 @@ vi.mock("@/components/settings/headings/settings-section", () => ({
   SettingsSection: ({ children }: { children?: React.ReactNode }) =>
     React.createElement("div", null, children),
 }));
-vi.mock("@/contexts/toast-context", () => ({
-  useToast: () => ({ show: fixture.toastShow, error: vi.fn(), copied: vi.fn() }),
-}));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = {
+    useToast: () => ({ show: fixture.toastShow, error: vi.fn(), copied: vi.fn() }),
+  };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/runtime/host-runtime", () => ({
   useHostMutations: () => ({
     renameHost: fixture.renameHost,

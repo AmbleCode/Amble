@@ -46,7 +46,10 @@ vi.mock("@/features/app-development/app-preview/native/index", () => ({
 vi.mock("@/stores/panel-store", () => ({
   usePanelStore: { getState: () => ({ showMobileAgent: vi.fn() }) },
 }));
-vi.mock("@/contexts/toast-context", () => ({ useToast: () => ({ error: fixture.error }) }));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = { useToast: () => ({ error: fixture.error }) };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("./tools-state", () => ({
   useMobileToolsState: { getState: () => ({ open: fixture.tools }) },
 }));
