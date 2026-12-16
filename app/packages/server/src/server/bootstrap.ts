@@ -3827,6 +3827,7 @@ async function assemblePaseoDaemon({
         scriptRuntimeStore,
         privatePreview,
         flushStorage: () => agentStorage.flush(),
+        schedules: { list: () => scheduleService.list() },
         connectionOffer: () => ({
           ...buildRemoteOffer(),
           hostname: resolveDaemonHostDisplayName(undefined, daemonConfigStore.get().displayName),

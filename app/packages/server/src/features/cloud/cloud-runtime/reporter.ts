@@ -138,6 +138,7 @@ function buildHeartbeat(input: {
   observedAt: string;
   commandResults: CloudRuntimeCommandResult[];
   acceptImport: boolean;
+  acceptScheduledWake: boolean;
 }): CloudRuntimeHeartbeat {
   const payload: Record<string, unknown> = {
     ...input.snapshot,
@@ -150,6 +151,8 @@ function buildHeartbeat(input: {
     delete payload.importedRevision;
     delete payload.importedAt;
   }
+  // COMPAT(cloudScheduledWake): an older control parses heartbeats strictly.
+  if (!input.acceptScheduledWake) delete payload.nextWakeAt;
   return CloudRuntimeHeartbeatSchema.parse(payload);
 }
 
@@ -213,6 +216,7 @@ export async function createCloudRuntimeReporter(deps: {
   // Feature support belongs to this connection, never to a persisted journal.
   let controlAcceptsOutcome = false;
   let controlAcceptsCheckpointImport = false;
+  let controlAcceptsScheduledWake = false;
   let timer: ReturnType<typeof setInterval> | null = null;
 
   async function replay(
@@ -316,6 +320,7 @@ export async function createCloudRuntimeReporter(deps: {
       observedAt: new Date(now()).toISOString(),
       commandResults: results,
       acceptImport: controlAcceptsCheckpointImport,
+      acceptScheduledWake: controlAcceptsScheduledWake,
     });
     const response = await fetcher(config.endpoint, {
       method: "POST",
@@ -347,6 +352,7 @@ export async function createCloudRuntimeReporter(deps: {
     );
     controlAcceptsOutcome = controlFeatures.has("command-outcome");
     controlAcceptsCheckpointImport = controlFeatures.has("checkpoint-import");
+    controlAcceptsScheduledWake = controlFeatures.has("scheduled-wake");
     if (lifetime.signal.aborted) return;
     lastSuccessfulReport = now();
     // A successful response acknowledges the submitted results. Keep unfinished
