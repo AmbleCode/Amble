@@ -242,6 +242,14 @@ function listenPorts(listen: string | undefined): number[] {
   return match ? [Number(match[1])] : [];
 }
 
+function logFlyUnavailable(
+  logger: BotsCompositionInput["logger"],
+  result: { ok: true } | { ok: false; reason: unknown; detail?: unknown },
+  message: string,
+): void {
+  if (!result.ok) logger.info({ code: result.reason, detail: result.detail }, message);
+}
+
 export async function createBotsComposition(input: BotsCompositionInput) {
   const {
     config,
@@ -704,8 +712,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         : null;
     },
     setAgentTitle: (agentId, title) => agentManager.setTitle(agentId, title),
-    retitleChat: (input) =>
-      botsBotsService.retitleChatForAgent({ actor: "owner", current: () => true }, input),
+    retitleChat: (change) =>
+      botsBotsService.retitleChatForAgent({ actor: "owner", current: () => true }, change),
     logger,
   });
   // Turn admission leases a Bot operation before its prompt runs and releases it after a
@@ -787,20 +795,17 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   };
   // Fly bot compute. Absent config means bots stay on the host.
   const flyBots = createFlyChordsRuntimeFromEnv({ env: process.env });
-  if (!flyBots.ok) {
-    logger.info({ code: flyBots.reason, detail: flyBots.detail }, "Fly bot compute unavailable");
-  }
+  logFlyUnavailable(logger, flyBots, "Fly bot compute unavailable");
   // COMPAT(botCloudDesktop): a host with its own desktop image and Fly credentials runs the desktop
   // directly (self-hosting). Every other host uses the Amble Cloud control service (ADR-0169), which
   // holds the provider credential and applies the Pro entitlement and allowance. The host reads its
   // own verified tier, late bound; unknown means no entitlement.
   const flyDesktopConfig = readFlyDesktopConfig(process.env);
-  if (!flyDesktopConfig.ok) {
-    logger.info(
-      { code: flyDesktopConfig.reason, detail: flyDesktopConfig.detail },
-      "No direct bot desktop configuration; Amble Cloud runs the desktop when signed in",
-    );
-  }
+  logFlyUnavailable(
+    logger,
+    flyDesktopConfig,
+    "No direct bot desktop configuration; Amble Cloud runs the desktop when signed in",
+  );
   // The add-on is read on the host owner account's own bearer, held in the in-process
   // hostAccountAuthorization created with the owner routes. Installers: the desktop main
   // process over /api/host-account (local IPC owner only) or the operator-configured headless

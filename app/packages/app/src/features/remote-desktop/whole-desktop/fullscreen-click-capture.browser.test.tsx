@@ -6,7 +6,6 @@ import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
 import { DesktopViewer } from "./viewer.web";
 import type { RemotePeer } from "@/features/remote-desktop/remote-app";
-import type { RemotePeerConnectionState } from "@/features/remote-desktop/remote-app/signals";
 
 type ConnectionStateHandler = Parameters<NonNullable<RemotePeer["setConnectionStateHandler"]>>[0];
 

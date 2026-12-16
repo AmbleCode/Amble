@@ -1165,7 +1165,7 @@ describe("Bot skill switches", () => {
         agentId: "agent",
         historyId: entries[0]!.id,
       });
-      expect((await f.snapshot()).memories.find((row) => row.id === "memory")).toMatchObject({
+      expect((await f.snapshot()).memories.find(isTheMemory)).toMatchObject({
         title: "First title",
         text: "First text",
         revision: 3,
@@ -1209,7 +1209,7 @@ describe("Bot skill switches", () => {
         agentId: "agent",
         historyId: entries[0]!.id,
       });
-      expect((await f.snapshot()).memories.find((row) => row.id === "memory")).toMatchObject({
+      expect((await f.snapshot()).memories.find(isTheMemory)).toMatchObject({
         title: "Keep me",
         deleted: false,
         enabled: true,
@@ -1242,3 +1242,7 @@ describe("Bot skill switches", () => {
     });
   });
 });
+
+function isTheMemory(row: { id: string }): boolean {
+  return row.id === "memory";
+}

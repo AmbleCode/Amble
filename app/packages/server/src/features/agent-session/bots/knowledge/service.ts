@@ -505,14 +505,7 @@ export class BotsKnowledgeService {
     if ((request.generation ?? 0) !== state.generation) fail("BOT_KNOWLEDGE_RETIRED");
     const previous = state.memories.find((row) => row.id === request.memoryId);
     if (previous) own(previous);
-    if (
-      previous &&
-      !previous.deleted &&
-      previous.revision === request.expectedRevision + 1 &&
-      previous.title === request.title &&
-      previous.text === request.text &&
-      previous.enabled === request.enabled
-    )
+    if (previous && isReplayedMemorySave(previous, request))
       return { type: "memory", memory: previous };
     if ((previous?.revision ?? 0) !== request.expectedRevision || previous?.deleted)
       fail("BOT_KNOWLEDGE_CONFLICT");
@@ -798,7 +791,7 @@ export class BotsKnowledgeService {
     const nextHistory: BotsMemoryHistoryState = {
       version: 1,
       entries: history.entries.map((row) =>
-        row.id === entry.id ? { ...row, undoneAt: this.now() } : row,
+        row.id === entry.id ? Object.assign({}, row, { undoneAt: this.now() }) : row,
       ),
     };
     await currentScope();
@@ -1557,6 +1550,28 @@ ${row.content}`) === key,
         return this.operationListSkillGrants(context, request);
       case "set_skill_grant":
         return this.operationSetSkillGrant(context, request);
+      default:
+        return this.applyRest(context, request);
+    }
+  }
+
+  private async applyRest(
+    context: KnowledgeOperationContext,
+    request: Extract<
+      BotKnowledgeRequest,
+      {
+        action:
+          | "list_playbooks"
+          | "save_playbook"
+          | "delete_playbook"
+          | "apply_skill"
+          | "recall_memories"
+          | "preview_cleanup"
+          | "cleanup_closed_records";
+      }
+    >,
+  ): Promise<BotKnowledgeResult> {
+    switch (request.action) {
       case "list_playbooks":
         return this.operationListPlaybooks(context, request);
       case "save_playbook":
@@ -1573,4 +1588,18 @@ ${row.content}`) === key,
         return this.operationCleanupClosedRecords(context, request);
     }
   }
+}
+
+/** The same save arriving twice: it is already stored, one revision on. */
+function isReplayedMemorySave(
+  previous: { deleted: boolean; revision: number; title: string; text: string; enabled: boolean },
+  request: { expectedRevision: number; title: string; text: string; enabled: boolean },
+): boolean {
+  return (
+    !previous.deleted &&
+    previous.revision === request.expectedRevision + 1 &&
+    previous.title === request.title &&
+    previous.text === request.text &&
+    previous.enabled === request.enabled
+  );
 }

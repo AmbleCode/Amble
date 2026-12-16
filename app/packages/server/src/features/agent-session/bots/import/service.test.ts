@@ -49,14 +49,11 @@ describe("ADR-0319 Bot import preview", () => {
     expect(result.draft.skills).toEqual([{ name: "summarize", status: "pending_review" }]);
     expect(result.draft.memory).toEqual([{ title: "Style", text: "Keep answers short." }]);
     expect(result.draft.toolSettings?.policy?.research).toBe(true);
-    expect(() =>
-      service.preview(
-        JSON.stringify({
-          ...full,
-          memory: Array.from({ length: 129 }, () => ({ title: "x", text: "y" })),
-        }),
-      ),
-    ).toThrowError("BOT_IMPORT_INVALID");
+    const tooManyMemories = JSON.stringify({
+      ...full,
+      memory: Array.from({ length: 129 }, () => ({ title: "x", text: "y" })),
+    });
+    expect(() => service.preview(tooManyMemories)).toThrowError("BOT_IMPORT_INVALID");
     expect(() =>
       service.preview(JSON.stringify({ ...full, toolSettings: { env: { KEY: "secret" } } })),
     ).toThrowError("BOT_IMPORT_INVALID");

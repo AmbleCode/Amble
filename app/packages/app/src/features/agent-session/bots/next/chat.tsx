@@ -572,8 +572,13 @@ export function BotsChat({
   const openWorkspace = useCallback((destination: NewWorkspaceConversationDestination) => {
     void repository.flush().then(() => navigateToWorkspace(destination));
   }, []);
-  const { linkedChat, chatExport, coordinator, coordinated, openSupportingWorkspace, move } =
-    useChatExtras({ data, dot, selection, showBotPanel, setSelection });
+  const { linkedChat, chatExport, coordinated, openSupportingWorkspace, move } = useChatExtras({
+    data,
+    dot,
+    selection,
+    showBotPanel,
+    setSelection,
+  });
   const shownSelection = move.conversationOf(selection);
   const header = useMemo(
     () => (

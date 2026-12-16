@@ -9,7 +9,12 @@ import type { BotPlaybook } from "@getpaseo/protocol/bot-knowledge";
 import { requestBotsKnowledge, supportsBotsKnowledge } from "../host-capabilities";
 import type { Dot, DotsData } from "../model";
 
-type Draft = { id?: string; name: string; triggers: string; instructions: string };
+interface Draft {
+  id?: string;
+  name: string;
+  triggers: string;
+  instructions: string;
+}
 
 /** Owner-only playbooks for one Bot, kept on the computer where its chat runs. */
 export function BotPlaybooksSection({
@@ -44,10 +49,11 @@ export function BotPlaybooksSection({
     let cancelled = false;
     void requestBotsKnowledge(serverId, { action: "list_playbooks", agentId })
       .then((result) => {
-        if (cancelled) return;
+        if (cancelled) return undefined;
         if (result.type === "playbooks") setPlaybooks(result.playbooks);
         else setUnavailable(true);
         setLoaded(true);
+        return undefined;
       })
       .catch(() => {
         if (cancelled) return;

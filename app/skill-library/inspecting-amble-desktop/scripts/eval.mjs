@@ -26,19 +26,20 @@ const timer = setTimeout(() => {
   console.error("Timed out after 15s.");
   process.exit(1);
 }, 15_000);
-socket.onerror = () => {
+socket.addEventListener("error", () => {
   console.error("Could not attach to the page.");
   process.exit(1);
-};
-socket.onopen = () =>
+});
+socket.addEventListener("open", () =>
   socket.send(
     JSON.stringify({
       id: 1,
       method: "Runtime.evaluate",
       params: { expression, returnByValue: true, awaitPromise: true },
     }),
-  );
-socket.onmessage = (event) => {
+  ),
+);
+socket.addEventListener("message", (event) => {
   const message = JSON.parse(event.data);
   if (message.id !== 1) return;
   clearTimeout(timer);
@@ -50,4 +51,4 @@ socket.onmessage = (event) => {
     return;
   }
   console.log(JSON.stringify(message.result.result.value ?? null, null, 2));
-};
+});

@@ -113,11 +113,11 @@ export class BotsService {
           ),
         });
         if (!nextDocument.success) throw new BotsError("BOTS_INVALID");
-        const next = { generation: state.data.generation + 1, document: nextDocument.data };
-        if (Buffer.byteLength(JSON.stringify(next)) > BOTS_MAX_BYTES)
+        const updated = { generation: state.data.generation + 1, document: nextDocument.data };
+        if (Buffer.byteLength(JSON.stringify(updated)) > BOTS_MAX_BYTES)
           throw new BotsError("BOTS_LIMIT");
         assertCurrent();
-        await this.persistence.save(next, assertCurrent);
+        await this.persistence.save(updated, assertCurrent);
         assertCurrent();
         return "updated";
       } catch (error) {
@@ -127,6 +127,45 @@ export class BotsService {
     });
     this.tail = run.catch(() => {});
     return run;
+  }
+
+  private async removeBot(
+    current: BotsState,
+    request: { expectedGeneration: number; botId: string },
+    assertCurrent: () => void,
+    onChanged: (change: { previous: BotsState; next: BotsState }) => void,
+  ): Promise<BotsDocumentResult> {
+    if (request.expectedGeneration !== current.generation)
+      return { type: "conflict", generation: current.generation };
+    if (current.generation === Number.MAX_SAFE_INTEGER) throw new BotsError("BOTS_LIMIT");
+    let document = current.document;
+    try {
+      // A missing row is not a removal: nothing is deleted, including old schedules.
+      document = removeChordsBotFromDocument(current.document, request.botId);
+    } catch (error) {
+      if (error instanceof ChordsBotAssignmentError && error.code === "CHORDS_BOT_NOT_SYNCED")
+        throw new BotsError("BOTS_NOT_SYNCED");
+      throw new BotsError("BOTS_INVALID");
+    }
+    let deletedSchedules = 0;
+    try {
+      deletedSchedules = (await this.schedules?.deleteForDot(request.botId))?.deleted ?? 0;
+    } catch {
+      // Keep the Bot row so the removal can be retried; no success is reported.
+      throw new BotsError("BOTS_REMOVAL_FAILED");
+    }
+    assertCurrent();
+    const state = { generation: current.generation + 1, document };
+    if (Buffer.byteLength(JSON.stringify(state)) > BOTS_MAX_BYTES)
+      throw new BotsError("BOTS_LIMIT");
+    await this.persistence.save(state, assertCurrent);
+    onChanged({ previous: current, next: state });
+    assertCurrent();
+    return BotsResultSchema.parse({
+      type: "removed",
+      ...state,
+      deletedSchedules,
+    }) as BotsDocumentResult;
   }
 
   execute(
@@ -187,38 +226,9 @@ export class BotsService {
           changed = { previous, next: state };
           assertCurrent();
         } else if (request.action === "remove") {
-          if (request.expectedGeneration !== state.generation)
-            return { type: "conflict", generation: state.generation };
-          if (state.generation === Number.MAX_SAFE_INTEGER) throw new BotsError("BOTS_LIMIT");
-          let document = state.document;
-          try {
-            // A missing row is not a removal: nothing is deleted, including old schedules.
-            document = removeChordsBotFromDocument(state.document, request.botId);
-          } catch (error) {
-            if (error instanceof ChordsBotAssignmentError && error.code === "CHORDS_BOT_NOT_SYNCED")
-              throw new BotsError("BOTS_NOT_SYNCED");
-            throw new BotsError("BOTS_INVALID");
-          }
-          let deletedSchedules = 0;
-          try {
-            deletedSchedules = (await this.schedules?.deleteForDot(request.botId))?.deleted ?? 0;
-          } catch {
-            // Keep the Bot row so the removal can be retried; no success is reported.
-            throw new BotsError("BOTS_REMOVAL_FAILED");
-          }
-          assertCurrent();
-          const previous = state;
-          state = { generation: state.generation + 1, document };
-          if (Buffer.byteLength(JSON.stringify(state)) > BOTS_MAX_BYTES)
-            throw new BotsError("BOTS_LIMIT");
-          await this.persistence.save(state, assertCurrent);
-          changed = { previous, next: state };
-          assertCurrent();
-          return BotsResultSchema.parse({
-            type: "removed",
-            ...state,
-            deletedSchedules,
-          }) as BotsDocumentResult;
+          return await this.removeBot(state, request, assertCurrent, (change) => {
+            changed = change;
+          });
         }
         // Strict projection prevents extra persisted keys (credentials or runtime state) escaping.
         return BotsResultSchema.parse({

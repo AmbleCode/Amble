@@ -41,6 +41,26 @@ export function looksLikeCredentialFile(name: string): boolean {
   );
 }
 
+type BotImportPackage = ReturnType<typeof BotImportPackageSchema.parse>;
+
+function draftConnections(pkg: BotImportPackage) {
+  const rows =
+    pkg.schema === "amble.bot-package/2" ? pkg.toolSettings?.connections : pkg.connections;
+  return (rows ?? []).map((connection) => ({
+    provider: connection.provider,
+    name: connection.name ?? null,
+  }));
+}
+
+function draftShareFields(pkg: BotImportPackage) {
+  if (pkg.schema !== "amble.bot-package/2") return {};
+  return {
+    ...(pkg.team ? { team: pkg.team } : {}),
+    ...(pkg.memory ? { memory: pkg.memory } : {}),
+    ...(pkg.toolSettings ? { toolSettings: pkg.toolSettings } : {}),
+  };
+}
+
 /**
  * ADR-0319 preview. Parses bounded JSON text into a draft that is paused, with every schedule
  * disabled, every skill pending review and credential-looking filenames excluded. It creates no
@@ -60,7 +80,6 @@ export class BotsImportService {
     if (!parsed.success) throw new BotImportError("BOT_IMPORT_INVALID");
     const pkg = parsed.data;
     const v1 = pkg.schema === "amble.bot-package/1" ? pkg : null;
-    const v2 = pkg.schema === "amble.bot-package/2" ? pkg : null;
     const draft: BotImportDraft = {
       name: pkg.bot.name,
       instructions: pkg.bot.instructions ?? "",
@@ -73,17 +92,10 @@ export class BotsImportService {
       skills: (pkg.skills ?? [])
         .filter((skill) => !looksLikeCredentialFile(skill.name))
         .map((skill) => ({ name: skill.name, status: "pending_review" })),
-      connections: (v2 ? (v2.toolSettings?.connections ?? []) : (v1?.connections ?? [])).map(
-        (connection) => ({
-          provider: connection.provider,
-          name: connection.name ?? null,
-        }),
-      ),
+      connections: draftConnections(pkg),
       files: [],
       excluded: [],
-      ...(v2?.team ? { team: v2.team } : {}),
-      ...(v2?.memory ? { memory: v2.memory } : {}),
-      ...(v2?.toolSettings ? { toolSettings: v2.toolSettings } : {}),
+      ...draftShareFields(pkg),
     };
     for (const skill of pkg.skills ?? [])
       if (looksLikeCredentialFile(skill.name))

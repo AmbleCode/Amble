@@ -111,6 +111,19 @@ export function createBotsTurnAdmission<Prompt>(ports: {
     await turn!.lease.assertCurrent();
     if (disposed || active.get(agentId) !== turn || !turn!.isCurrent()) denied();
   };
+  const joinContext = (context: string | null, more: string | null | undefined) => {
+    if (!more) return context;
+    return context ? `${context}\n\n${more}` : more;
+  };
+  const noteFirstMessage = (agentId: string, prompt: Prompt) => {
+    if (!ports.firstMessage || firstTurnSeen.has(agentId)) return;
+    firstTurnSeen.add(agentId);
+    try {
+      ports.firstMessage(agentId, promptTextOf(prompt, ports.promptText));
+    } catch {
+      // Naming a chat never fails or blocks its turn.
+    }
+  };
   const admission: BotsTurnAdmission<Prompt> = {
     assertRunning: (agentId) => ports.runtime.assertAgentAllowed(agentId),
     async prepare(agentId, token, prompt, settled, isCurrent) {
@@ -157,27 +170,20 @@ export function createBotsTurnAdmission<Prompt>(ports: {
           // Fail closed: a skill that cannot be read is simply not offered; the turn still runs.
           const granted = await ports.grantedSkills(agentId).catch(() => []);
           const skillContext = botsGrantedSkillContext(granted);
-          if (skillContext) context = context ? `${context}\n\n${skillContext}` : skillContext;
+          context = joinContext(context, skillContext);
         }
         if (ports.playbooks && !playbookSeen.has(agentId)) {
           // Fail open for the turn: unreadable playbooks simply add nothing. Match only once.
           const available = await ports.playbooks(agentId).catch(() => []);
           const selected = matchPlaybooks(available, promptTextOf(prompt, ports.promptText));
           const guides = playbookContext(selected);
-          if (guides) context = context ? `${context}\n\n${guides}` : guides;
+          context = joinContext(context, guides);
         }
         await lease.assertCurrent();
         if (disposed || !isCurrent() || active.get(agentId) !== turn)
           throw new Error("BOT_RUNTIME_CANCELLED");
         if (ports.playbooks) playbookSeen.add(agentId);
-        if (ports.firstMessage && !firstTurnSeen.has(agentId)) {
-          firstTurnSeen.add(agentId);
-          try {
-            ports.firstMessage(agentId, promptTextOf(prompt, ports.promptText));
-          } catch {
-            // Naming a chat never fails or blocks its turn.
-          }
-        }
+        noteFirstMessage(agentId, prompt);
         return context ? ports.appendContext(prompt, context) : prompt;
       } catch (error) {
         turn.retire();

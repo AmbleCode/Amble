@@ -72,10 +72,33 @@ export interface BotShareContents {
 }
 
 function cleanSkills(contents?: BotShareContents) {
-  return (contents?.skills ?? []).slice(0, 32).map((skill) => ({
-    name: redactSecrets(skill.name).slice(0, 100),
-    ...(skill.content ? { content: redactSecrets(skill.content).slice(0, 64 * 1024) } : {}),
-  }));
+  return (contents?.skills ?? []).slice(0, 32).map((skill) => {
+    const clean: { name: string; content?: string } = {
+      name: redactSecrets(skill.name).slice(0, 100),
+    };
+    if (skill.content) clean.content = redactSecrets(skill.content).slice(0, 64 * 1024);
+    return clean;
+  });
+}
+
+/** Drops the least important part of an oversized package. False when nothing is left to drop. */
+function dropOnePart(pkg: {
+  memory?: unknown[];
+  skills?: Array<{ content?: string }>;
+  team?: unknown[];
+}): boolean {
+  if (pkg.memory?.length) return pkg.memory.pop() !== undefined;
+  const skills = pkg.skills ?? [];
+  for (let index = skills.length - 1; index >= 0; index--) {
+    const skill = skills[index];
+    if (skill?.content) {
+      delete skill.content;
+      return true;
+    }
+  }
+  if (skills.length) return skills.pop() !== undefined;
+  if (pkg.team?.length) return pkg.team.pop() !== undefined;
+  return false;
 }
 
 /**
@@ -121,24 +144,7 @@ export function botSharePackage(
   };
   const fit = () => new TextEncoder().encode(JSON.stringify(pkg, null, 2)).length;
   while (fit() > BOT_SHARE_EXPORT_MAX_BYTES) {
-    if (pkg.memory?.length) {
-      pkg.memory.pop();
-      continue;
-    }
-    const withContent = [...(pkg.skills ?? [])].reverse().find((skill) => skill.content);
-    if (withContent) {
-      delete withContent.content;
-      continue;
-    }
-    if (pkg.skills?.length) {
-      pkg.skills.pop();
-      continue;
-    }
-    if (pkg.team?.length) {
-      pkg.team.pop();
-      continue;
-    }
-    break;
+    if (!dropOnePart(pkg)) break;
   }
   return JSON.stringify(pkg, null, 2);
 }
