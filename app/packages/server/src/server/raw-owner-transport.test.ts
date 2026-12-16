@@ -18,6 +18,7 @@ test("an owner bearer on raw loopback TCP cannot fall through into local owner a
 
 test("raw loopback retains explicit local development and configured password admission", async () => {
   const server = Object.create(VoiceAssistantWebSocketServer.prototype);
+  server.passwordStore = new DaemonPasswordStore();
   const order: string[] = [];
   server.attachSocket = vi.fn(() => {
     order.push("attached");
@@ -47,6 +48,7 @@ test("raw loopback retains explicit local development and configured password ad
 
 test("raw loopback stays paused until asynchronous attachment completes", async () => {
   const server = Object.create(VoiceAssistantWebSocketServer.prototype);
+  server.passwordStore = new DaemonPasswordStore();
   let finishAttachment!: () => void;
   const attached = new Promise<void>((resolve) => {
     finishAttachment = resolve;
