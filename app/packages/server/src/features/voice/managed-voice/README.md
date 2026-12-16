@@ -1,5 +1,10 @@
 # Managed voice input
 
+> **Hosted voice removed in 0.2.7.** Only the guest runtime (the computer's own speech model)
+> and `input-runtime.ts` remain. The cloud lease runtime, its Supabase client, the owner routes
+> and headless sync are gone. Sections below that describe them are history. The protocol
+> schemas keep the `free` and `pro` tiers for older apps.
+
 ## Idle cloud status cost: 2026-10-13
 
 An installed lease retains local readiness and exact expiry while idle, with no

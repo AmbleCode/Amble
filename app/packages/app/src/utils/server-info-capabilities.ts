@@ -2,8 +2,8 @@
 import type { ServerCapabilityState } from "@getpaseo/protocol/messages";
 import type { DaemonServerInfo } from "@/stores/session-store";
 import {
+  hostUsesAccountVoice,
   managedVoiceAllowed,
-  managedVoiceDaily,
   managedVoiceMessage,
   managedVoiceUsage,
 } from "@/features/voice/managed-voice";
@@ -41,7 +41,7 @@ export function resolveVoiceUnavailableMessage(params: {
 }): string | null {
   // A host that advertises a managed allowance names the reason it is unavailable.
   const advertisesAllowance =
-    managedVoiceUsage(params.serverInfo) !== null || managedVoiceDaily(params.serverInfo) !== null;
+    hostUsesAccountVoice(params.serverInfo) || managedVoiceUsage(params.serverInfo) !== null;
   if (advertisesAllowance && !managedVoiceAllowed(params.serverInfo)) {
     return managedVoiceMessage(params.serverInfo);
   }

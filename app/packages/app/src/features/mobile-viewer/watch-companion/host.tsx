@@ -21,10 +21,6 @@ import {
 } from "@/features/account-billing/age-assurance";
 import { DictationStreamSender } from "@/dictation/dictation-stream-sender";
 import { PCM_DICTATION_FORMAT } from "@/hooks/use-dictation.shared";
-import {
-  THIRD_PARTY_AI_DISABLED_MESSAGE,
-  isThirdPartyAiAllowed,
-} from "@/features/safety/third-party-ai-consent";
 import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
 import { dotsRepository } from "@/features/agent-session/bots/device-store";
 import { useCustomPetsStore } from "@/features/agent-session/bots/pets/custom-pets-store";
@@ -158,7 +154,6 @@ export function WatchCompanionHost() {
       return watchCapabilities({
         connected: writable.length > 0,
         canWrite: writable.length > 0,
-        thirdPartyAiAllowed: isThirdPartyAiAllowed("managed-voice"),
         // The computer says whether it can transcribe. An older computer says nothing, and a
         // failed start still reports WATCH_VOICE_UNAVAILABLE.
         speechReady,
@@ -420,9 +415,10 @@ export function WatchCompanionHost() {
       voice: {
         allowed: () => isThirdPartyAiAllowed("managed-voice"),
         async start(target, voiceId) {
-          // The same explicit consent the phone's own dictation requires.
-          if (!isThirdPartyAiAllowed("managed-voice"))
-            throw new Error(THIRD_PARTY_AI_DISABLED_MESSAGE);
+          // The same check as the phone's own dictation: a computer on cloud voice gets no audio.
+          const serverInfo = useSessionStore.getState().sessions[target.serverId]?.serverInfo;
+          if (resolveVoiceUnavailableMessage({ serverInfo, mode: "dictation" }) !== null)
+            throw new Error("WATCH_VOICE_UNAVAILABLE");
           const client = runtime.getClient(target.serverId);
           if (!client?.isConnected) throw new Error("WATCH_TARGET_UNAVAILABLE");
           const sender = new DictationStreamSender({ client, format: PCM_DICTATION_FORMAT });

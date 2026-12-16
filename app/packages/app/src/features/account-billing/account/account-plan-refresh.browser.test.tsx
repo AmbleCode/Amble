@@ -104,9 +104,8 @@ vi.mock("@/components/settings/headings/settings-section", () => ({
 function makeBridge(
   request: AccountBridge["request"],
   signInWithPassword?: AccountSignInBridge["signInWithPassword"],
-  verificationRequired?: AccountSignInBridge["verificationRequired"],
 ): AccountSignInBridge {
-  return { request, signInWithPassword, verificationRequired };
+  return { request, signInWithPassword };
 }
 
 function renderAccountPlan(account: AccountStatus) {

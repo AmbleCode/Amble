@@ -5,8 +5,6 @@ import { tmpdir } from "node:os";
 import type { Logger } from "pino";
 import { GuestVoiceLedger } from "./guest-ledger.js";
 import { createGuestVoiceRuntime, type GuestVoiceInput } from "./guest-runtime.js";
-import { createVoiceInputRuntime } from "./input-runtime.js";
-import { createManagedVoiceRuntime } from "./runtime.js";
 import {
   ManagedVoiceCapabilitySchema,
   ManagedVoiceInstallSchema,
@@ -182,49 +180,6 @@ test("tiny requests share a host-wide burst limit without charging rejected work
   );
   expect(input.transcribe).toHaveBeenCalledTimes(20);
   expect(runtime.status().usage?.remainingMs).toBe(299_980);
-});
-test("signed-in exhausted Free stays exhausted; sign-out returns only the existing guest balance", async () => {
-  const now = Date.now(),
-    directory = home();
-  const usage = {
-    tier: "free" as const,
-    remainingMs: 0,
-    allowed: false,
-    maxAudioMs: 120_000 as const,
-    resetAt: new Date(Math.floor(now / 86_400_000) * 86_400_000 + 86_400_000).toISOString(),
-    expiresAt: new Date(now + 90_000).toISOString(),
-  };
-  const cloud = { status: vi.fn(async () => ({ usage, daily: null })), transcribe: vi.fn() };
-  const local = { available: () => true, transcribe: vi.fn(async () => "local") };
-  const runtime = createVoiceInputRuntime({
-    home: directory,
-    local,
-    managed: createManagedVoiceRuntime({ service: cloud }),
-  });
-  cleanup.push(() => runtime.close());
-  const result = await runtime.transcribe(wav(), {}, new AbortController().signal);
-  result.publishUsage();
-  const leaseId = "30000000-0000-4000-8000-000000000001";
-  await runtime.install(
-    {
-      ownerId: "20000000-0000-4000-8000-000000000001",
-      lease: {
-        ...usage,
-        leaseId,
-        hostId: "10000000-0000-4000-8000-000000000001",
-        token: `lv1_${"a".repeat(64)}`,
-      },
-    },
-    new AbortController().signal,
-  );
-  expect(runtime.allowed()).toBe(false);
-  await expect(runtime.transcribe(wav(), {}, new AbortController().signal)).rejects.toThrow(
-    "VOICE_QUOTA_EXHAUSTED",
-  );
-  expect(local.transcribe).toHaveBeenCalledOnce();
-  runtime.clear(leaseId);
-  expect(runtime.status().usage?.tier).toBe("guest");
-  expect(runtime.status().usage?.remainingMs).toBe(299_000);
 });
 test("a host whose guest ledger cannot open logs a typed reason and stays unavailable", () => {
   const occupied = join(home(), "not-a-directory");

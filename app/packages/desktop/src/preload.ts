@@ -81,7 +81,6 @@ const desktopBridge = {
     cloudWorkspaces: (input: unknown) => ipcRenderer.invoke("lyre:account:cloudWorkspaces", input),
     listSync: (input: unknown) => ipcRenderer.invoke("lyre:account:listSync", input),
     usage: () => ipcRenderer.invoke("lyre:account:usage"),
-    verificationRequired: () => ipcRenderer.invoke("lyre:account:verificationRequired"),
     teamsPeople: (input: unknown) => ipcRenderer.invoke("lyre:account:teamsPeople", input),
     organizations: (input: unknown) => ipcRenderer.invoke("lyre:account:organizations", input),
     teamProof: (input: unknown) => ipcRenderer.invoke("lyre:account:team-proof", input),

@@ -202,7 +202,6 @@ import {
   type PluginPageSubject,
 } from "@/plugins/gallery";
 import { HostVoicePage } from "@/screens/settings/voice/voice-page";
-import { HostedVoiceSection } from "@/screens/settings/voice/hosted-voice-section";
 import ProjectsScreen from "@/screens/projects-screen";
 import ProjectSettingsScreen from "@/screens/project-settings-screen";
 import { ProviderDetailPage } from "@/provider-settings";
@@ -374,12 +373,7 @@ function renderHostSettingsContent(view: Extract<SettingsView, { kind: "host" }>
     case "workspaces":
       return <ProjectsScreen serverId={view.serverId} canManageHost revealWorkspaces />;
     case "voice":
-      return (
-        <>
-          <HostVoicePage serverId={view.serverId} />
-          <HostedVoiceSection serverId={view.serverId} />
-        </>
-      );
+      return <HostVoicePage serverId={view.serverId} />;
     case "usage":
       return <HostUsagePage serverId={view.serverId} />;
     case "terminals":

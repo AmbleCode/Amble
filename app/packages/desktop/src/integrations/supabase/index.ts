@@ -14,7 +14,6 @@ export type {
   AuthSession,
   SupabaseAuthClient,
 } from "./auth-client.js";
-export { createManagedVoiceTransport } from "./managed-voice.js";
 export { createBillingTransport, publicBillingStatus, BillingError } from "./billing.js";
 export type {
   BillingAction,
@@ -30,7 +29,6 @@ export type {
 
 export { createAccountListSyncTransport, ACCOUNT_SYNC_LIMIT } from "./account-list-sync.js";
 export { createAccountUsageTransport } from "./account-usage.js";
-export { createAccountVerificationTransport } from "./account-verification.js";
 export { createPeopleTransport, type PeopleAuthorization } from "./teams-people.js";
 export { createOrganizationTransport, type OrganizationAuthorization } from "./organizations.js";
 export { createTeamProofIssuer } from "./team-proof.js";

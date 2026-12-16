@@ -22,7 +22,6 @@ import { clearAccountPairings } from "./pairing-lifecycle";
 import { notifyAccountSession } from "./session-events";
 import { passwordAuthFailure } from "./auth-failures";
 import { publicAccountConfig } from "./public-config";
-import { createVerificationStatusReader } from "./verification-status";
 import {
   OAUTH_FLOW_TIMEOUT_MS,
   NATIVE_OAUTH_REDIRECT_BASE,
@@ -845,10 +844,3 @@ const deletion = createDeletionClient({
   },
 });
 export const getAccountBridge = () => bridge;
-bridge.verificationRequired = createVerificationStatusReader({
-  config: accountServiceConfiguration,
-  identity: () => (session ? { userId: session.user.id, generation: epoch } : null),
-  token: getAccountAccessToken,
-  current: isAccountSessionCurrent,
-  fetcher: nativeFetch as typeof fetch,
-});

@@ -800,8 +800,6 @@ export interface AccountBridge {
   conversationShares?(
     input: import("@getpaseo/protocol/conversation-shares").ConversationShareCommand,
   ): Promise<import("@getpaseo/protocol/conversation-shares").ConversationShareResult>;
-  /** Read-only bot-check requirement; credentials stay with the platform account owner. */
-  verificationRequired?(): Promise<boolean>;
   /** Account-owned read; credentials remain in the platform account authority. */
   usage?(): Promise<import("@getpaseo/protocol/account-usage").AccountUsage>;
   listSync?(

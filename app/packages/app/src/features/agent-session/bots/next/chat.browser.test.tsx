@@ -99,10 +99,6 @@ vi.mock("@/contexts/toast-context", () => ({
   useOptionalToast: () => ({ show: (text: string) => voice.toasts.push(text), error: vi.fn() }),
   useToast: () => ({ show: vi.fn(), error: vi.fn() }),
 }));
-vi.mock("@/features/safety/third-party-ai-consent", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/safety/third-party-ai-consent")>()),
-  useThirdPartyAiAllowed: () => true,
-}));
 vi.mock("../start-composer", () => ({
   BotsStartComposer: (props: {
     dot: Dot;

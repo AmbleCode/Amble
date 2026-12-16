@@ -121,9 +121,8 @@ vi.mock("@/components/settings/headings/settings-section", () => ({
 function makeBridge(
   request: AccountBridge["request"],
   signInWithPassword?: AccountSignInBridge["signInWithPassword"],
-  verificationRequired?: AccountSignInBridge["verificationRequired"],
 ): AccountSignInBridge {
-  return { request, signInWithPassword, verificationRequired };
+  return { request, signInWithPassword };
 }
 
 function renderAccountPlan(account: AccountStatus) {
@@ -165,10 +164,7 @@ test.each([
       await act(async () =>
         root.render(
           <QueryClientProvider client={client}>
-            <AccountSection
-              bridge={makeBridge(request, undefined, async () => true)}
-              renderIdentityDetail={renderAccountPlan}
-            />
+            <AccountSection bridge={makeBridge(request)} renderIdentityDetail={renderAccountPlan} />
           </QueryClientProvider>,
         ),
       );
@@ -229,7 +225,7 @@ test.each(["browser", "desktop"])(
       message: "Connected",
     };
     const request = vi.fn<AccountBridge["request"]>(async () => status);
-    const bridge = makeBridge(request, undefined, async () => true);
+    const bridge = makeBridge(request);
     const container = document.createElement("div");
     document.body.append(container);
     const root = createRoot(container);
@@ -266,101 +262,6 @@ test.each(["browser", "desktop"])(
     }
   },
 );
-
-test("account verification is reachable with themed controls at compact and desktop widths", async () => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  const open = vi.fn(async (_url: string) => {});
-  desktop.opener = { openUrl: open };
-  const status: AccountStatus = {
-    phase: "connected",
-    userId: "fixture-user",
-    email: "private@example.test",
-    provider: "email",
-    code: null,
-    message: "Connected",
-  };
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  try {
-    for (const width of [320, 1280]) {
-      await page.viewport(width, 1000);
-      container.style.width = `${width}px`;
-      await act(async () =>
-        root.render(
-          <AccountSection
-            bridge={makeBridge(
-              async () => status,
-              undefined,
-              async () => true,
-            )}
-          />,
-        ),
-      );
-      const button = page.getByRole("button", { name: "Verify account", exact: true });
-      await expect.element(button).toBeVisible();
-      await button.click();
-      expect(open).toHaveBeenLastCalledWith("https://www.amblecode.com/account/verify");
-      await expect
-        .element(page.getByText("Complete verification in your browser, then return to Amble."))
-        .toBeVisible();
-      expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
-      await page.screenshot({
-        path: `../../../../.vitest-screenshots/account-verification-${width}.png`,
-      });
-    }
-  } finally {
-    await act(async () => root.unmount());
-    container.remove();
-    desktop.opener = null;
-    vi.unstubAllGlobals();
-  }
-});
-
-test("ordinary accounts hide verification without changing sign-out or account context", async () => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  const status: AccountStatus = {
-    phase: "connected",
-    userId: "ordinary-user",
-    email: null,
-    provider: "google",
-    code: null,
-    message: "Connected",
-  };
-  try {
-    for (const width of [320, 1280]) {
-      await page.viewport(width, 1000);
-      container.style.width = `${width}px`;
-      await act(async () =>
-        root.render(
-          <AccountSection
-            bridge={makeBridge(
-              async () => status,
-              undefined,
-              async () => false,
-            )}
-          />,
-        ),
-      );
-      await expect.element(page.getByText("Signed in with Google")).toBeVisible();
-      await expect
-        .element(page.getByRole("button", { name: "Sign out", exact: true }))
-        .toBeVisible();
-      expect(container.textContent).not.toContain("Verify account");
-      expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
-      await page.screenshot({
-        path: `../../../../.vitest-screenshots/account-no-verification-${width}.png`,
-      });
-    }
-  } finally {
-    await act(async () => root.unmount());
-    container.remove();
-    vi.unstubAllGlobals();
-  }
-});
 
 test("Google pending state supports cancellation and preserves the email draft at phone and desktop widths", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);

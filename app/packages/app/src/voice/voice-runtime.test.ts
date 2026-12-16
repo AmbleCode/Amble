@@ -701,7 +701,7 @@ describe("voice runtime", () => {
             version: 1,
             code: allowed ? "ready" : "VOICE_QUOTA_EXHAUSTED",
             usage: {
-              tier: "free",
+              tier: "guest",
               remainingMs: allowed ? 300000 : 0,
               allowed,
               expiresAt: new Date(Date.now() + 90000).toISOString(),
@@ -729,6 +729,35 @@ describe("voice runtime", () => {
       runtime.handleCapturePcm(new Uint8Array(3200));
       expect(adapter.sendVoiceAudioChunk).not.toHaveBeenCalled();
     });
+
+    it.each(["free", "pro"] as const)(
+      "sends nothing to a host on %s account voice",
+      async (tier) => {
+        let info = managedInfo(true);
+        const adapter = createSessionAdapter();
+        const { runtime } = createRuntime({ getServerInfo: () => info });
+        runtime.registerSession(adapter);
+        await runtime.startVoice("server-1", "agent-1");
+
+        const usage = {
+          tier,
+          remainingMs: tier === "pro" ? null : 300000,
+          allowed: true,
+          expiresAt: new Date(Date.now() + 90000).toISOString(),
+          resetAt: new Date(Date.now() + 3600000).toISOString(),
+          maxAudioMs: 120000 as const,
+        };
+        info = {
+          ...info,
+          capabilities: { ...info.capabilities, ambleVoice: { version: 1, code: "ready", usage } },
+        };
+        runtime.handleCapturePcm(new Uint8Array(3200));
+        expect(adapter.sendVoiceAudioChunk).not.toHaveBeenCalled();
+
+        await runtime.stopVoice();
+        await expect(runtime.startVoice("server-1", "agent-1")).rejects.toThrow(/no longer offers/);
+      },
+    );
 
     it("leaves a host that advertises no managed allowance alone", async () => {
       const adapter = createSessionAdapter();

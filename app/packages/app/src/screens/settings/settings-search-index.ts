@@ -258,10 +258,5 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
   ],
   addons: ["settings.hostSections.addons"],
   "remote-desktop": ["settings.hostSections.remoteDesktop"],
-  voice: [
-    "settings.voice.modeLabel",
-    "settings.voice.dictation.title",
-    "settings.voice.hostedSection",
-    "settings.voice.testAudio",
-  ],
+  voice: ["settings.voice.modeLabel", "settings.voice.dictation.title", "settings.voice.testAudio"],
 };

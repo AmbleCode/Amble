@@ -268,62 +268,16 @@ test("metering explanations and diagnostic codes remain available through the in
     .element(page.getByText(/Relay requests count connections plus one unit per 20 messages/))
     .toBeVisible();
   expect(document.body.textContent).toContain("Claude and Codex bill separately");
-  expect(document.body.textContent).toContain("at least 10 seconds");
   expect(document.body.textContent).toContain("ACCOUNT_REQUEST_FAILED");
 });
 
-test.each([
-  { width: 1100, mode: "light", textScale: 1 },
-  { width: 390, mode: "dark", textScale: 1.3 },
-  { width: 320, mode: "light", textScale: 1.3 },
-])("Free shows only hosted voice at $width px", async ({ width, mode, textScale }) => {
-  Object.assign(fixture, { mode, textScale });
-  await page.viewport(width, 1000);
-  setup();
-  const { darkTheme, lightTheme } = await import("@/styles/theme");
-  document.body.style.background = (mode === "dark" ? darkTheme : lightTheme).colors.background;
-  const report = freeUsageFixture();
-  const onProviderUsage = vi.fn();
-  await render({ accountIdentity: report.userId, reader: async () => report, onProviderUsage });
-  expect(container.textContent).not.toMatch(/Remote viewing|per month|23 min left/);
-  await expect.element(page.getByText("Voice", { exact: true })).toBeVisible();
-  await expect.element(page.getByText("4 min 30 sec left", { exact: true })).toBeVisible();
-  expect(container.textContent).not.toContain("% used");
-  expect(container.textContent).toContain("30 sec / 5 min");
-  expect(container.textContent).not.toMatch(
-    /GB|Relay data|Relay requests|Video fallback|Amble AI|Not included/,
-  );
-  expect(container.querySelectorAll('[role="progressbar"]')).toHaveLength(1);
-  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
-  await page.getByRole("button", { name: "Provider usage", exact: true }).click();
-  expect(onProviderUsage).toHaveBeenCalledOnce();
-  await page.screenshot({
-    element: container,
-    path: `../../../../../../../output/free-account-usage-20261022/free-${width}.png`,
-  });
-});
-
-test("Free refresh shows exhaustion, retains dated balances on failure and hides them after denial", async () => {
+test("Free shows no hosted voice meter, even when the account service still reports one", async () => {
   setup();
   const report = freeUsageFixture();
-  const reader = vi.fn(async () => report);
-  await render({ accountIdentity: report.userId, reader });
-  await expect.element(page.getByText("4 min 30 sec left", { exact: true })).toBeVisible();
-  reader.mockResolvedValue({
-    ...report,
-    meters: report.meters.map((meter) =>
-      meter.id === "voice" ? Object.assign({}, meter, { used: 300, remaining: 0 }) : meter,
-    ),
-  });
-  await page.getByRole("button", { name: "Refresh account usage", exact: true }).click();
-  await expect.element(page.getByText("0 sec left", { exact: true })).toBeVisible();
-  expect(barGeometry("voice").progress.getAttribute("aria-valuenow")).toBe("100");
-  reader.mockRejectedValue(new Error("ACCOUNT_REQUEST_FAILED"));
-  await page.getByRole("button", { name: "Refresh account usage", exact: true }).click();
-  await expect.element(page.getByText(/Refresh failed/)).toBeVisible();
-  expect(container.textContent).toContain("0 sec left");
-  reader.mockRejectedValue(new Error("ACCOUNT_AUTH_REQUIRED"));
-  await page.getByRole("button", { name: "Refresh account usage", exact: true }).click();
-  await expect.element(page.getByText(/Sign in again/)).toBeVisible();
-  expect(container.textContent).not.toContain("0 sec left");
+  await render({ accountIdentity: report.userId, reader: async () => report });
+  await expect
+    .element(page.getByRole("button", { name: "Provider usage", exact: true }))
+    .toBeVisible();
+  expect(container.textContent).not.toMatch(/Voice|4 min 30 sec left/);
+  expect(container.querySelectorAll('[role="progressbar"]')).toHaveLength(0);
 });

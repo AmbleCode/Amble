@@ -22,6 +22,11 @@ import {
 const routerMock = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("expo-router", () => ({ useRouter: () => routerMock }));
 
+vi.mock("@/features/host-presence/host-distribution", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/host-presence/host-distribution")>()),
+  isMacAppStoreDesktop: () => true,
+}));
+
 // The consent switches have their own suite; this suite checks their destination.
 vi.mock("@/features/safety/third-party-ai-consent", () => ({
   ThirdPartyAiConsentSection: () => <div data-testid="consent-owner" />,

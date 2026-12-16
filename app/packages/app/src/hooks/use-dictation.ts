@@ -7,11 +7,6 @@ import {
   managedVoiceAllowed,
   managedVoiceMessage,
 } from "@/features/voice/managed-voice";
-import {
-  DICTATION_THIRD_PARTY_AI_MESSAGE,
-  isThirdPartyAiAllowed,
-  useThirdPartyAiConsent,
-} from "@/features/safety/third-party-ai-consent";
 
 import { AudioCaptureStartError, type AudioCaptureStartFailure } from "@/audio";
 import { DictationStreamSender } from "@/dictation/dictation-stream-sender";
@@ -26,23 +21,6 @@ import {
   type UseDictationOptions,
   type UseDictationResult,
 } from "./use-dictation.shared";
-
-function hostVoiceTier(serverId: string | null | undefined) {
-  const info = serverId ? useSessionStore.getState().sessions[serverId]?.serverInfo : null;
-  return managedVoiceUsage(info)?.tier ?? null;
-}
-
-/**
- * Only account voice sends dictation audio to Groq. A `guest` allowance is the computer's own
- * speech model, so it needs no third-party AI permission.
- */
-function consentAllows(serverId: string | null | undefined): boolean {
-  return isThirdPartyAiAllowed("managed-voice") || hostVoiceTier(serverId) === "guest";
-}
-
-function needsConsent(tier: ReturnType<typeof hostVoiceTier>): boolean {
-  return (tier === "free" || tier === "pro") && !isThirdPartyAiAllowed("managed-voice");
-}
 
 /**
  * Why a press on a connected computer cannot record. Null while a dropped connection or a stopping
@@ -70,11 +48,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
   const reconnectPendingRef = useRef(false);
   const connectionRevisionRef = useRef(0);
   const deliveryListenersRef = useRef(new Set<() => void>());
-  // `local` remembers a recording started for the computer's own speech model, so it can keep
-  // buffering through an outage. Delivery still needs a fresh status.
-  const audioOwnerRef = useRef<
-    (Pick<UseDictationOptions, "client" | "serverId"> & { local: boolean }) | null
-  >(null);
+  const audioOwnerRef = useRef<Pick<UseDictationOptions, "client" | "serverId"> | null>(null);
   optionsRef.current = options;
   const captureAllowed = useCallback(() => {
     const current = optionsRef.current;
@@ -84,8 +58,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       !!current.serverId &&
       current.client?.isConnected === true &&
       !reconnectPendingRef.current &&
-      // Re-read per segment so withdrawing the opt-in stops audio egress at once.
-      consentAllows(current.serverId) &&
+      // Re-read per segment: a computer that changes to account voice stops getting audio.
       managedVoiceAllowed(useSessionStore.getState().sessions[current.serverId]?.serverInfo) &&
       (current.canStart?.() ?? true)
     );
@@ -97,7 +70,6 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       !!current.serverId &&
       current.client?.isConnected === true &&
       !reconnectPendingRef.current &&
-      consentAllows(current.serverId) &&
       !!managedVoiceUsage(useSessionStore.getState().sessions[current.serverId]?.serverInfo) &&
       (current.canConfirm?.() ?? true)
     );
@@ -117,9 +89,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       !!owner &&
       owner.client === current.client &&
       owner.serverId === current.serverId &&
-      (!current.client?.isConnected || reconnectPendingRef.current
-        ? isThirdPartyAiAllowed("managed-voice") || owner.local
-        : captureAllowed())
+      (!current.client?.isConnected || reconnectPendingRef.current || captureAllowed())
     );
   }, [captureAllowed]);
 
@@ -385,16 +355,6 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     if (isRecordingRef.current || isProcessingRef.current) {
       return;
     }
-    // Guideline 5.1.2(i): explicit permission before audio reaches Groq. The composer's
-    // microphone stays enabled without it, so the press has to say what to turn on.
-    const tier = hostVoiceTier(optionsRef.current.serverId);
-    if (needsConsent(tier)) {
-      reportError(
-        new Error(DICTATION_THIRD_PARTY_AI_MESSAGE),
-        "Dictation blocked by third-party AI consent",
-      );
-      return;
-    }
     if (!captureAllowed()) {
       const refusal = voiceAccessRefusal(optionsRef.current);
       if (refusal) reportError(new Error(refusal), "Dictation blocked by voice access");
@@ -410,11 +370,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     setStatus("recording");
     clearStreamingState();
     const attempt = attemptGuardRef.current.next();
-    audioOwnerRef.current = {
-      client,
-      serverId: optionsRef.current.serverId,
-      local: tier === "guest",
-    };
+    audioOwnerRef.current = { client, serverId: optionsRef.current.serverId };
 
     let captureStarted = false;
     try {
@@ -645,16 +601,8 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
         });
       }
     };
-    const cancelIfNotPermitted = () => {
-      const offline = !client?.isConnected || reconnectPendingRef.current;
-      const permitted = offline
-        ? isThirdPartyAiAllowed("managed-voice") || audioOwnerRef.current?.local === true
-        : consentAllows(serverId);
-      if (!permitted) cancelIfActive();
-    };
     const reconcile = () => {
       if (timer) clearTimeout(timer);
-      cancelIfNotPermitted();
       const info = serverId ? useSessionStore.getState().sessions[serverId]?.serverInfo : null;
       // Cached or expired status during an outage is not a revocation. Wait for
       // this host's new status before replaying, including after a long outage.
@@ -670,7 +618,6 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
         if (holdsAudio && info === disconnectedInfo) return;
         reconnectPendingRef.current = false;
         wakeDelivery();
-        cancelIfNotPermitted();
       }
       const usage = serverId ? managedVoiceUsage(info) : null;
       if (!usage) {
@@ -685,7 +632,6 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
         timer = setTimeout(reconcile, Math.max(1, Date.parse(usage.expiresAt) - Date.now()));
     };
     const unsubscribe = useSessionStore.subscribe(reconcile);
-    const unsubscribeConsent = useThirdPartyAiConsent.subscribe(reconcile);
     const disconnect = client?.subscribeConnectionStatus((next) => {
       if (next.status !== "connected") {
         if (!reconnectPendingRef.current)
@@ -708,7 +654,6 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     reconcile();
     return () => {
       unsubscribe();
-      unsubscribeConsent();
       disconnect?.();
       if (timer) clearTimeout(timer);
       attemptGuard.cancel();

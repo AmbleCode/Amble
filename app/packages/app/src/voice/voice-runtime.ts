@@ -3,8 +3,8 @@ import { Buffer } from "buffer";
 import type { AgentStreamEventPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import type { BotLiveVoice } from "@getpaseo/protocol/bot-live-voice";
 import {
+  hostUsesAccountVoice,
   managedVoiceAllowed,
-  managedVoiceDaily,
   managedVoiceUsage,
 } from "@/features/voice/managed-voice";
 import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
@@ -669,7 +669,7 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
   // (local speech) is never blocked here.
   function managedInputBlocked(serverId: string): boolean {
     const info = deps.getServerInfo(serverId);
-    const advertised = managedVoiceUsage(info) !== null || managedVoiceDaily(info) !== null;
+    const advertised = hostUsesAccountVoice(info) || managedVoiceUsage(info) !== null;
     return advertised && !managedVoiceAllowed(info);
   }
 

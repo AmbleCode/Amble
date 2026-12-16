@@ -20,7 +20,6 @@ import { notifyAccountSession } from "./session-events";
 import { clearAccountPairings } from "./pairing-lifecycle";
 import { passwordAuthFailure } from "./auth-failures";
 import { publicAccountConfig } from "./public-config";
-import { createVerificationStatusReader } from "./verification-status";
 import { buildAuthorizeUrl, type OAuthProvider } from "./oauth-redirect";
 import { getWebAccountOAuthPort } from "./oauth-port";
 import {
@@ -758,12 +757,6 @@ async function finishAccountSignOut(token: string | undefined): Promise<void> {
 }
 
 const webBridge: AccountSignInBridge = {
-  verificationRequired: createVerificationStatusReader({
-    config: accountServiceConfiguration,
-    identity: () => (session ? { userId: session.user.id, generation: epoch } : null),
-    token: getAccountAccessToken,
-    current: isAccountSessionCurrent,
-  }),
   directory: readAccountDirectory,
   billing: browserBilling,
   deletion,

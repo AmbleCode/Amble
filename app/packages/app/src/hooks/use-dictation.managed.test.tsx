@@ -12,8 +12,6 @@ interface VoiceFixture {
   sender: Record<string, Mock>;
   audio: { start: Mock; stop: Mock; volume: number };
   callbacks: { onPcmSegment: (pcm: string) => void };
-  consentAllowed: boolean;
-  consentListeners: Set<() => void>;
 }
 
 const fixture = vi.hoisted(
@@ -23,8 +21,6 @@ const fixture = vi.hoisted(
     sender: {},
     audio: { start: vi.fn(), stop: vi.fn(), volume: 0 },
     callbacks: { onPcmSegment: () => {} },
-    consentAllowed: true,
-    consentListeners: new Set(),
   }),
 );
 vi.mock("@/stores/session-store", () => ({
@@ -49,25 +45,15 @@ vi.mock("@/hooks/use-dictation-audio-source", () => ({
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("@/i18n/i18next", () => ({ i18n: { t: (key: string) => key } }));
-vi.mock("@/features/safety/third-party-ai-consent", () => ({
-  isThirdPartyAiAllowed: () => fixture.consentAllowed,
-  DICTATION_THIRD_PARTY_AI_MESSAGE: "Consent required",
-  useThirdPartyAiConsent: {
-    subscribe: (listener: () => void) => {
-      fixture.consentListeners.add(listener);
-      return () => fixture.consentListeners.delete(listener);
-    },
-  },
-}));
 
-function access(remainingMs = 300000, tier: "free" | "guest" = "free") {
+function access(remainingMs = 300000) {
   return {
     capabilities: {
       ambleVoice: {
         version: 1,
         code: remainingMs > 0 ? "ready" : "VOICE_QUOTA_EXHAUSTED",
         usage: {
-          tier,
+          tier: "guest" as string,
           remainingMs,
           allowed: remainingMs > 0,
           maxAudioMs: 120000,
@@ -118,8 +104,6 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   fixture.state = { sessions: { host: { serverInfo: access() } } };
   fixture.listeners.clear();
-  fixture.consentAllowed = true;
-  fixture.consentListeners.clear();
   fixture.sender = {
     setClient: vi.fn(),
     clearAll: vi.fn(),
@@ -175,21 +159,6 @@ async function change(value: unknown) {
   });
 }
 describe("dictation managed access", () => {
-  it("retains a verification-rejected recording for explicit retry after the human check", async () => {
-    fixture.sender.hasSegments.mockReturnValue(true);
-    fixture.sender.finish.mockRejectedValueOnce(new Error("VOICE_VERIFICATION_REQUIRED"));
-    await act(async () => api.startDictation());
-    const clearedBeforeFailure = fixture.sender.clearAll.mock.calls.length;
-    act(() => fixture.callbacks.onPcmSegment("retained verification pcm"));
-    await act(async () => api.confirmDictation());
-    expect(api.status).toBe("failed");
-    expect(api.error).toContain("Settings > Account");
-    expect(api.error).toContain("allowance is unchanged");
-    expect(fixture.sender.clearAll).toHaveBeenCalledTimes(clearedBeforeFailure);
-    fixture.sender.finish.mockResolvedValueOnce({ text: "verified recording" });
-    await act(async () => api.retryFailedDictation());
-    expect(transcript).toHaveBeenCalledWith("verified recording", expect.anything());
-  });
   it("drops the previous host's draining PCM and blocks restart until stop completes", async () => {
     await act(async () => api.startDictation());
     let stopped!: () => void;
@@ -409,23 +378,19 @@ describe("dictation reconnect preservation", () => {
     },
   );
 
-  it.each(["access", "consent"])(
-    "never uploads retained audio after %s is revoked",
-    async (kind) => {
-      await start();
-      await connect(false);
-      const { pending } = confirm();
-      await act(async () => {});
-      if (kind === "consent") fixture.consentAllowed = false;
-      await connect(true);
-      await change(kind === "access" ? {} : access());
-      await act(async () => pending);
-      expect(fixture.sender.finish).not.toHaveBeenCalled();
-      expect(fixture.sender.cancel).toHaveBeenCalled();
-      expect(fixture.sender.clearAll).toHaveBeenCalled();
-      expect(transcript).not.toHaveBeenCalled();
-    },
-  );
+  it.each(["access"])("never uploads retained audio after %s is revoked", async () => {
+    await start();
+    await connect(false);
+    const { pending } = confirm();
+    await act(async () => {});
+    await connect(true);
+    await change({});
+    await act(async () => pending);
+    expect(fixture.sender.finish).not.toHaveBeenCalled();
+    expect(fixture.sender.cancel).toHaveBeenCalled();
+    expect(fixture.sender.clearAll).toHaveBeenCalled();
+    expect(transcript).not.toHaveBeenCalled();
+  });
 
   it("keeps explicit Retry for an actual host rejection", async () => {
     await start();
@@ -442,21 +407,6 @@ describe("dictation reconnect preservation", () => {
     await connect(false);
     await act(async () => api.startDictation());
     expect(fixture.audio.start).not.toHaveBeenCalled();
-  });
-
-  it("cancels retained audio immediately when consent is withdrawn while offline", async () => {
-    await start();
-    await connect(false);
-    const { pending } = confirm();
-    await act(async () => {});
-    await act(async () => {
-      fixture.consentAllowed = false;
-      for (const listener of fixture.consentListeners) listener();
-      await pending;
-    });
-    expect(api.status).toBe("idle");
-    expect(fixture.sender.clearAll).toHaveBeenCalled();
-    expect(fixture.sender.finish).not.toHaveBeenCalled();
   });
 
   it("reports a microphone failure even when the connection also drops", async () => {
@@ -476,73 +426,16 @@ describe("dictation start that cannot record", () => {
     await act(async () => api.startDictation());
   }
 
-  it("says to turn on third-party AI instead of ignoring the microphone", async () => {
-    fixture.consentAllowed = false;
+  it("sends nothing to a computer that still uses account voice", async () => {
+    const info = access();
+    info.capabilities.ambleVoice.usage.tier = "free";
+    await change(info);
     await press();
     expect(fixture.audio.start).not.toHaveBeenCalled();
-    expect(errors).toHaveBeenCalledWith(expect.objectContaining({ message: "Consent required" }));
-  });
-
-  // The reported bug: an iPhone with the Groq switch off, paired with a computer that transcribes
-  // on its own speech model (a `guest` allowance). No audio leaves for a third party.
-  it("records on the computer's own speech model with third-party AI off", async () => {
-    fixture.consentAllowed = false;
-    await change(access(300000, "guest"));
-    await press();
-    expect(errors).not.toHaveBeenCalled();
-    expect(fixture.audio.start).toHaveBeenCalledTimes(1);
-    act(() => fixture.callbacks.onPcmSegment("local speech"));
-    expect(fixture.sender.enqueueSegment).toHaveBeenCalledWith("local speech");
-    await act(async () => api.confirmDictation());
-    expect(transcript).toHaveBeenCalledWith("accepted words", expect.anything());
-  });
-
-  it("names the voice problem, not third-party AI, when the computer has no voice", async () => {
-    fixture.consentAllowed = false;
-    await change({ capabilities: {} });
-    await press();
     expect(errors).toHaveBeenCalledWith(
-      expect.objectContaining({ message: expect.stringContaining("Voice is unavailable") }),
+      expect.objectContaining({ message: expect.stringContaining("no longer offers") }),
     );
   });
-
-  it("stops a local recording when the computer switches to Groq and the switch is off", async () => {
-    fixture.consentAllowed = false;
-    await change(access(300000, "guest"));
-    await press();
-    fixture.sender.clearAll.mockClear();
-    await change(access());
-    act(() => fixture.callbacks.onPcmSegment("after the switch"));
-    expect(fixture.sender.enqueueSegment).not.toHaveBeenCalled();
-    expect(fixture.audio.stop).toHaveBeenCalled();
-    expect(fixture.sender.clearAll).toHaveBeenCalled();
-    expect(fixture.sender.finish).not.toHaveBeenCalled();
-  });
-
-  it.each(["guest", "free"] as const)(
-    "after an outage, resumes a local recording only if the computer still reports %s",
-    async (tier) => {
-      fixture.consentAllowed = false;
-      await change(access(300000, "guest"));
-      await press();
-      fixture.sender.hasSegments.mockReturnValue(true);
-      await act(async () => client.setConnected(false));
-      await change({});
-      act(() => fixture.callbacks.onPcmSegment("during outage"));
-      expect(api.isRecording).toBe(true);
-      expect(fixture.sender.enqueueSegment).toHaveBeenLastCalledWith("during outage");
-      await act(async () => client.setConnected(true));
-      await change(access(300000, tier));
-      if (tier === "guest") {
-        await act(async () => api.confirmDictation());
-        expect(transcript).toHaveBeenCalledTimes(1);
-      } else {
-        expect(api.isRecording).toBe(false);
-        expect(fixture.sender.finish).not.toHaveBeenCalled();
-        expect(transcript).not.toHaveBeenCalled();
-      }
-    },
-  );
 
   it("explains a computer that has not allowed voice", async () => {
     await change({ capabilities: {} });

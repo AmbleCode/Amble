@@ -1,12 +1,11 @@
 // One Bot's voice call, shared by both Bots layouts: the existing realtime voice runtime on the
-// Bot's own chat, with its consent and readiness checks. It starts no second voice stack and grants
+// Bot's own chat, with its readiness checks. It starts no second voice stack and grants
 // nothing; the call runs with that chat's instructions, history and permissions.
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useOptionalToast } from "@/contexts/toast-api-context";
 import { useVoiceOptional } from "@/contexts/voice-context";
 import { liveCallVoiceFor } from "@/features/voice/reply-speech";
-import { useThirdPartyAiAllowed } from "@/features/safety/third-party-ai-consent";
 import { useSessionStore } from "@/stores/session-store";
 import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
 
@@ -14,14 +13,12 @@ import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities
 export function callUnavailableReason(input: {
   hasVoice: boolean;
   agentId: string | null;
-  consent: boolean;
   otherCall: boolean;
   readiness: string | null;
 }): string | null {
   if (!input.hasVoice) return "Voice is unavailable on this device.";
   if (!input.agentId) return "Send a message first, then call this bot.";
   if (input.otherCall) return "End the active call before calling this bot.";
-  if (!input.consent) return "Allow managed voice in Settings before starting a call.";
   return input.readiness;
 }
 
@@ -41,7 +38,6 @@ export function useBotCall({
   const { t } = useTranslation();
   const toast = useOptionalToast();
   const voice = useVoiceOptional();
-  const consent = useThirdPartyAiAllowed("managed-voice");
   const serverInfo = useSessionStore((state) => state.sessions[serverId]?.serverInfo);
   const inCall =
     !!voice &&
@@ -52,7 +48,6 @@ export function useBotCall({
   const reason = callUnavailableReason({
     hasVoice: !!voice,
     agentId,
-    consent,
     otherCall,
     readiness: resolveVoiceUnavailableMessage({ serverInfo, mode: "voice" }),
   });
