@@ -8,6 +8,7 @@ export { AppMarkTile } from "./icons";
 export { connectorAgentAppsQueryKey } from "./query-keys";
 export { useAppSlashCommands, type AppSlashCommands } from "./use-app-commands";
 export { ConnectorSheet } from "./sheet";
+export { SignInCard, useContinueWithLabel } from "./sign-in-card";
 export { ConnectorTools } from "./tools-section";
 export { filterConnectorTools, readableToolName, type ConnectorToolsState } from "./tool-list";
 export { useConnectorTools } from "./use-connector-tools";

@@ -119,6 +119,8 @@ export interface ConnectorSetupProps {
   onKey(value: string): void;
   /** Enter in a field submits the same action as the main button. */
   onSubmit(): void;
+  /** The sign-in card above already is the sign-in; only the other way of connecting is left. */
+  choiceOnly?: boolean;
 }
 
 function PortField({
@@ -432,6 +434,7 @@ export function ConnectorSetup(props: ConnectorSetupProps) {
   const choice = (
     <ModeChoice definition={definition} mode={mode} modes={modes} onMode={onMode} busy={busy} />
   );
+  if (props.choiceOnly) return choice;
   return (
     <View style={styles.setup} testID="connector-setup">
       {oneClick ? null : choice}

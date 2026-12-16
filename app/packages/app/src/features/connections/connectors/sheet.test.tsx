@@ -618,7 +618,9 @@ describe("a stuck account always has a way forward", () => {
     );
     fireEvent.click(await screen.findByText("Open GitHub"));
     expect(screen.getByText(/Your sign-in to GitHub ended or failed/)).toBeTruthy();
-    expect(screen.getByTestId("connector-primary").textContent).toBe("Sign in again");
+    expect(screen.getByTestId("connector-primary").textContent).toBe(
+      "serviceConnections.actions.continueWith",
+    );
     fireEvent.click(screen.getByTestId("connector-primary"));
     await waitFor(() =>
       expect(manage).toHaveBeenCalledWith({ connectorId: "github", action: "connect" }),
@@ -691,7 +693,9 @@ describe("a stuck account always has a way forward", () => {
     );
     fireEvent.click(await screen.findByText("Open GitHub"));
     fireEvent.click(screen.getByTestId("connector-menu-start-over"));
-    expect(screen.getByTestId("connector-primary").textContent).toBe("Sign in again");
+    expect(screen.getByTestId("connector-primary").textContent).toBe(
+      "serviceConnections.actions.continueWith",
+    );
     fireEvent.click(screen.getByTestId("connector-primary"));
     await waitFor(() =>
       expect(manage).toHaveBeenCalledWith({ connectorId: "github", action: "connect" }),

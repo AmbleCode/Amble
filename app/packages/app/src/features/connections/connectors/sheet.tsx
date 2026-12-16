@@ -15,6 +15,7 @@ import {
   connectorInitialMode,
   connectorMenuActions,
   connectorPrimaryAction,
+  connectorSignInIsOneClick,
   connectorStage,
   connectorStatus,
   connectorText,
@@ -26,6 +27,7 @@ import {
   ConnectorDetails,
   ConnectorFooter,
   ConnectorPermissions,
+  ConnectorSignInCard,
   connectorHint,
 } from "./sheet-sections";
 import { ConnectorSetup } from "./setup-steps";
@@ -101,6 +103,11 @@ export function ConnectorSheet({
   const formOpen = stage === "setup" || stage === "reconnect" || reconnecting;
   const primary = connectorPrimaryAction(account, mode, reconnecting);
   const menuActions = useMemo(() => connectorMenuActions(account), [account]);
+  // A key connection keeps the plain sheet; so does anything that needs typing first.
+  const signInCard =
+    connectorSignInIsOneClick(definition) &&
+    mode === "oauth2" &&
+    (stage === "setup" || account.authKind === "oauth2" || !account.authKind);
 
   const request = useMemo(
     () =>
@@ -200,9 +207,9 @@ export function ConnectorSheet({
     primary.kind === "none" ? "" : tx(t, primary.labelKey, { name: definition.name });
   const footer = useMemo(
     () =>
-      primary.kind === "none" && menuActions.length === 0 ? undefined : (
+      (primary.kind === "none" || signInCard) && menuActions.length === 0 ? undefined : (
         <ConnectorFooter
-          primaryKind={primary.kind}
+          primaryKind={signInCard ? "none" : primary.kind}
           primaryLabel={primaryLabel}
           primaryDisabled={primaryDisabled}
           loading={pending}
@@ -225,8 +232,10 @@ export function ConnectorSheet({
       primaryLabel,
       runPrimary,
       selectMenu,
+      signInCard,
     ],
   );
+  const disconnect = useCallback(() => void confirmAndManage("disconnect"), [confirmAndManage]);
 
   const hint = connectorHint(t, {
     stage,
@@ -235,6 +244,9 @@ export function ConnectorSheet({
     name: definition.name,
     computer: computerName,
   });
+
+  const error =
+    feedback && !feedback.ok && feedback.code ? connectorErrorText(t, feedback.code) : null;
 
   return (
     <AdaptiveModalSheet
@@ -246,19 +258,38 @@ export function ConnectorSheet({
       testID={`connector-sheet-${definition.id}`}
     >
       <View style={styles.sheet} accessibilityLiveRegion="polite">
-        <View style={styles.identity}>
-          <AppMarkTile id={definition.id} name={definition.name} size="sheet" />
-          <View style={styles.identityText}>
-            <StatusBadge label={tx(t, status.key)} variant={status.tone} />
-            <Text style={styles.body}>{definition.description}</Text>
-          </View>
-        </View>
-        {feedback && !feedback.ok && feedback.code ? (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {connectorErrorText(t, feedback.code)}
-          </Text>
-        ) : null}
-        {hint ? <Text style={styles.muted}>{hint}</Text> : null}
+        {signInCard ? (
+          <ConnectorSignInCard
+            definition={definition}
+            stage={stage}
+            primary={primary.kind}
+            badge={{ label: tx(t, status.key), variant: status.tone }}
+            message={stage === "setup" ? tx(t, "oauthOn", { computer: computerName }) : hint}
+            error={error}
+            primaryLabel={primaryLabel}
+            primaryDisabled={primaryDisabled}
+            loading={pending}
+            onPrimary={runPrimary}
+            onDisconnect={disconnect}
+            disabled={busy}
+          />
+        ) : (
+          <>
+            <View style={styles.identity}>
+              <AppMarkTile id={definition.id} name={definition.name} size="sheet" />
+              <View style={styles.identityText}>
+                <StatusBadge label={tx(t, status.key)} variant={status.tone} />
+                <Text style={styles.body}>{definition.description}</Text>
+              </View>
+            </View>
+            {error ? (
+              <Text accessibilityRole="alert" style={styles.error}>
+                {error}
+              </Text>
+            ) : null}
+            {hint ? <Text style={styles.muted}>{hint}</Text> : null}
+          </>
+        )}
         {formOpen ? (
           <ConnectorSetup
             definition={definition}
@@ -279,6 +310,7 @@ export function ConnectorSheet({
             onClientSecret={setClientSecret}
             onKey={setKey}
             onSubmit={submit}
+            choiceOnly={signInCard}
           />
         ) : null}
         <ConnectorPermissions definition={definition} />
