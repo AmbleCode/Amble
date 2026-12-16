@@ -105,6 +105,10 @@ describe("current -> previous release", () => {
   // Differences from 0.2.3 that exist in the schema but are kept off the wire for that peer.
   // Every entry names its gate; adding one without a gate is a compatibility defect.
   const GATED_INBOUND = {
+    // COMPAT(botDesktopAct): no app sends the `act` action. The host forwards a Bot's desktop
+    // input to the Amble Cloud desktop broker with it.
+    "bot.bot-desktop.request":
+      "COMPAT(botDesktopAct): server bot-isolation/desktop-broker-client.ts is the only sender",
     // COMPAT(scheduleAtReset): the "atReset" cadence is new. The client refuses to send it to a
     // host that does not advertise the feature.
     "schedule/create":
@@ -151,6 +155,13 @@ describe("current -> previous release", () => {
       "COMPAT(nativePreviewHostDevices): app native-host-targets.ts gates devices on features.nativePreviewHostDevices",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(botDesktopAct): the `act` result answers only the `act` action, which no app sends.
+    "bot.bot-desktop.response":
+      "COMPAT(botDesktopAct): the act result answers only an act request, which 0.2.3 clients never send",
+    // COMPAT(botPackageV2): team, memory and tool settings appear in a draft only for an
+    // amble.bot-package/2 file, a format that did not exist in 0.2.3.
+    "bot.bot-import.response":
+      "COMPAT(botPackageV2): the new draft fields appear only when previewing an amble.bot-package/2 file",
     // COMPAT(artifactPageData): the data result kinds answer only the data.* ops, which a 0.2.3
     // client never sends.
     "artifacts.response":
@@ -225,6 +236,13 @@ describe("current -> previous release", () => {
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
   const NEW_INBOUND = [
+    // Sent only when the host advertises features.agentFormDrafts.
+    "agent.form_draft.get.request",
+    "agent.form_draft.set.request",
+    // Sent only when the host advertises features.chatShell.
+    "agent.shell.run.request",
+    // Sent only for a skill library entry, which only a current host lists.
+    "agent.skills.catalog.install.request",
     // COMPAT(sidebarStatsAndGitHistory): sent only to a host that advertises the feature.
     "checkout.history.read.request",
     "checkout.history.write.request",
@@ -283,6 +301,11 @@ describe("current -> previous release", () => {
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
+    // Answers to the form draft, chat shell and skill library requests, which 0.2.3 cannot send.
+    "agent.form_draft.get.response",
+    "agent.form_draft.set.response",
+    "agent.shell.run.response",
+    "agent.skills.catalog.install.response",
     // COMPAT(sidebarStatsAndGitHistory): answers to requests an older client never sends.
     "checkout.history.read.response",
     "checkout.history.write.response",

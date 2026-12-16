@@ -29,6 +29,11 @@ const ALLOWED_LINES = new Map([
     path.join("protocol", "src", "connection-offer-wire.ts"),
     " * Parse a pairing-offer URL of the form `https://app.paseo.sh/#offer=<base64url>`.",
   ],
+  // The check that stops an older install's saved registry address from ever being contacted.
+  [
+    path.join("server", "src", "server", "plugins", "managed-source", "registry.ts"),
+    '    return host === "paseo.sh" || host.endsWith(".paseo.sh");',
+  ],
 ]);
 
 function* sourceFiles(dir: string): Generator<string> {

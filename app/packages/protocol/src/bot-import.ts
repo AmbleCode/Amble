@@ -170,14 +170,23 @@ export const BotImportDraftSchema = z.strictObject({
   files: z.array(z.string().min(1).max(1024)).max(200),
   excluded: z.array(BotImportExcludedSchema).max(200),
   team: z
-    .array(z.strictObject({ project: Name, bots: z.array(Name).max(64) }))
+    .array(z.object({ project: Name, bots: z.array(Name).max(64) }))
     .max(32)
     .optional(),
   memory: z
-    .array(z.strictObject({ title: Name, text: z.string().max(4000) }))
+    .array(z.object({ title: Name, text: z.string().max(4000) }))
     .max(128)
     .optional(),
-  toolSettings: BotImportToolSettingsSchema.optional(),
+  // The package format above is strict; what the host sends back must accept newer keys.
+  toolSettings: z
+    .object({
+      policy: z.object(BotImportToolSettingsSchema.shape.policy.unwrap().shape).optional(),
+      connections: z
+        .array(z.object({ provider: Provider, name: z.string().min(1).max(160).optional() }))
+        .max(32)
+        .optional(),
+    })
+    .optional(),
 });
 
 export const BotImportRequestSchema = z.discriminatedUnion("action", [

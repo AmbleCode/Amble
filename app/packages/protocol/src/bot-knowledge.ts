@@ -91,13 +91,13 @@ export const BotSpecialistMemorySchema = z.strictObject({
   origin: BotKnowledgeOriginSchema,
   updatedAt: revision,
 });
-export const BotMemorySnapshotSchema = z.strictObject({
+export const BotMemorySnapshotSchema = z.object({
   title: z.string().max(160),
   text: z.string().max(4000),
   enabled: z.boolean(),
   deleted: z.boolean(),
 });
-export const BotMemoryHistoryEntrySchema = z.strictObject({
+export const BotMemoryHistoryEntrySchema = z.object({
   id: z.string().min(1).max(120),
   memoryId: z.string().min(1).max(200),
   actor: z.enum(["owner", "bot"]),
@@ -189,8 +189,8 @@ export const BotKnowledgeRequestSchema = z.discriminatedUnion("action", [
     expectedRevision: revision,
   }),
   /** Owner-only: recent memory changes, newest first, with before/after snapshots. */
-  z.strictObject({ action: z.literal("list_memory_history"), agentId: id }),
-  z.strictObject({
+  z.object({ action: z.literal("list_memory_history"), agentId: id }),
+  z.object({
     action: z.literal("undo_memory_change"),
     agentId: id,
     historyId: id,
@@ -236,8 +236,8 @@ export const BotKnowledgeRequestSchema = z.discriminatedUnion("action", [
    * rejects both actions.
    */
   /** Owner-only playbooks: short how-to guides loaded only when the first message matches a trigger. */
-  z.strictObject({ action: z.literal("list_playbooks"), agentId: id }),
-  z.strictObject({
+  z.object({ action: z.literal("list_playbooks"), agentId: id }),
+  z.object({
     action: z.literal("save_playbook"),
     agentId: id,
     playbookId: id.optional(),
@@ -245,7 +245,7 @@ export const BotKnowledgeRequestSchema = z.discriminatedUnion("action", [
     triggers: z.array(z.string().trim().min(2).max(80)).min(1).max(20),
     instructions: z.string().trim().min(1).max(8000),
   }),
-  z.strictObject({
+  z.object({
     action: z.literal("delete_playbook"),
     agentId: id,
     playbookId: id,
@@ -352,7 +352,7 @@ export const BotKnowledgeSkillGrantSchema = BotKnowledgeSkillSchema.omit({
   })
   .strip();
 /** Carried beside the memories, never on them: an earlier app refuses a memory with extra fields. */
-export const BotPlaybookSchema = z.strictObject({
+export const BotPlaybookSchema = z.object({
   id: z.string().min(1).max(120),
   name: z.string().min(1).max(100),
   triggers: z.array(z.string().min(1).max(80)).min(1).max(20),
@@ -369,7 +369,7 @@ export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("binding"), binding: BotKnowledgeBindingSchema }),
   z.strictObject({ type: z.literal("capture"), capture: BotResearchCaptureSchema }),
   z.strictObject({ type: z.literal("memory"), memory: BotSpecialistMemorySchema }),
-  z.strictObject({
+  z.object({
     type: z.literal("memory-history"),
     entries: z.array(BotMemoryHistoryEntrySchema).max(200),
   }),
@@ -380,7 +380,7 @@ export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
     type: z.literal("skill-grants"),
     skills: z.array(BotKnowledgeSkillGrantSchema).max(256),
   }),
-  z.strictObject({
+  z.object({
     type: z.literal("playbooks"),
     playbooks: z.array(BotPlaybookSchema).max(32),
   }),
