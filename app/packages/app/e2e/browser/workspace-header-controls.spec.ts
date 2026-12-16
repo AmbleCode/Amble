@@ -84,6 +84,7 @@ test("projects without an app keep setup in More", async ({ page, withWorkspace 
   await page.getByTestId("workspace-header-menu-trigger").click();
   await expect(page.getByTestId("workspace-header-menu")).toBeVisible();
   await expect(page.getByTestId("workspace-header-menu")).not.toContainText("Edit scripts");
+  await expect(page.getByTestId("workspace-header-previews")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.screenshot({ path: testInfo.outputPath("desktop-share-header.png") });
   await page.setViewportSize({ width: 360, height: 800 });
@@ -98,7 +99,7 @@ test("projects without an app keep setup in More", async ({ page, withWorkspace 
   // Shared content also lists builds and videos, so it is offered without an app.
   await expect(menuShare).toHaveText("Shared Content");
   await expect(menu).not.toContainText("Edit scripts");
-  await expect(page.getByTestId("workspace-header-manage-previews")).toHaveCount(0);
+  await expect(page.getByTestId("workspace-header-previews")).toHaveCount(0);
   await expect(page.getByTestId("workspace-header-copy-path")).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath("mobile-share-menu.png"),

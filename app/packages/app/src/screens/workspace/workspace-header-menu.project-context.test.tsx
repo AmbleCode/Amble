@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import React, { type ReactNode } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { WorkspaceHeaderMenuDesktop } from "./workspace-header-menu";
 
@@ -15,7 +15,9 @@ vi.mock("@/components/ui/dropdown-menu", () => ({
   DropdownMenuTrigger: () => null,
   DropdownMenuLabel: Passthrough,
   DropdownMenuSeparator: () => null,
-  DropdownMenuItem: ({ testID }: { testID?: string }) => <div data-testid={testID} />,
+  DropdownMenuItem: ({ testID, onSelect }: { testID?: string; onSelect?: () => void }) => (
+    <button type="button" data-testid={testID} onClick={onSelect} />
+  ),
 }));
 // Release build: the entry switches are read without loading the Expo runtime.
 vi.mock("@/constants/build-profile", () => ({ isDevelopmentBuild: false }));
@@ -31,6 +33,7 @@ vi.mock("lucide-react-native", () => ({
   Globe: () => null,
   Hammer: () => null,
   Import: () => null,
+  MonitorPlay: () => null,
   PackageSearch: () => null,
   Settings: () => null,
 }));
@@ -97,4 +100,17 @@ it("offers Review result and no Project context, Workspace tools or Publish entr
   expect(screen.queryByTestId("workspace-header-project-context")).toBeNull();
   expect(screen.queryByTestId("workspace-header-workspace-tools")).toBeNull();
   expect(screen.queryByTestId("workspace-header-publish")).toBeNull();
+});
+
+it("offers Previews only when the workspace hands it an opener", () => {
+  const onOpenPreviews = vi.fn();
+  const props = {
+    normalizedServerId: "host",
+    normalizedWorkspaceId: "workspace",
+  } as unknown as React.ComponentProps<typeof WorkspaceHeaderMenuDesktop>;
+  const view = render(<WorkspaceHeaderMenuDesktop {...props} />);
+  expect(screen.queryByTestId("workspace-header-previews")).toBeNull();
+  view.rerender(<WorkspaceHeaderMenuDesktop {...props} onOpenPreviews={onOpenPreviews} />);
+  fireEvent.click(screen.getByTestId("workspace-header-previews"));
+  expect(onOpenPreviews).toHaveBeenCalledOnce();
 });

@@ -103,9 +103,9 @@ negotiated feature support, connection and route visibility. No app starts or
 invitation is created during detection. Other-workspace and late responses
 cannot supply the current project's app state.
 
-`WorkspacePreviewPicker` accepts optional controlled visibility and `showTrigger`.
-The workspace keeps this owner mounted and opens it through More when a preview
-wrench would be irrelevant. Its existing source, local build model, choices,
+`WorkspacePreviewPicker` is a controlled sheet with no trigger of its own. The
+desktop workspace keeps this owner mounted and opens it from the Previews row of
+the header's workspace menu when the workspace has scripts. Its existing source, local build model, choices,
 validation and launch owners remain intact. Hidden workspaces hide the sheet.
 See the [header record](../../../../../../docs/implementation/contextual-header-20261016.md).
 

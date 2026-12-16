@@ -52,7 +52,13 @@ test("header selects a command without running it, then runs it through the main
     const main = page.getByTestId("workspace-run-command");
     const arrow = page.getByRole("button", { name: "Choose app command" });
     await expect(main).toHaveAccessibleName("Open app: preview");
-    await expect(page.getByTestId("workspace-preview-picker")).toBeVisible();
+    await expect(page.getByTestId("workspace-preview-picker")).toHaveCount(0);
+    await page.getByTestId("workspace-header-menu-trigger").click();
+    await page.getByTestId("workspace-header-previews").click();
+    const previews = page.getByTestId("workspace-preview-picker-sheet");
+    await expect(previews).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(previews).not.toBeVisible();
     await arrow.click();
     await expect(page.getByTestId("workspace-command-choice-preview")).toHaveAttribute(
       "aria-checked",
