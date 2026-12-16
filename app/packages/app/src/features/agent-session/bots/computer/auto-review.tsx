@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
+import { SelectField } from "@/components/ui/select-field";
 import { styles } from "../styles";
 import {
   AUTOREVIEW_ACK,
@@ -30,8 +31,6 @@ const WOULD_KEYS = {
   deny: "botsStanding.autoReview.replayWouldDeny",
   escalate: "botsStanding.autoReview.replayWouldAsk",
 } as const;
-const SELECTED_STATE = { selected: true } as const;
-const UNSELECTED_STATE = { selected: false } as const;
 
 /**
  * "Auto-review" (ADR-0160 Part B), for the Owner only. Manual until the Owner turns it on.
@@ -158,6 +157,7 @@ export function BotAutoReview({ port, active }: Props) {
   const canEnable = !!provider && !!model && (!guidance.trim() || (checkedText && checked?.ok));
   const unique = new Map<string, { provider: string; model: string; label: string }>();
   for (const row of status.models) unique.set(`${row.provider}/${row.model}`, row);
+  const selectedModel = unique.get(`${provider}/${model}`);
 
   return (
     <View
@@ -208,28 +208,27 @@ export function BotAutoReview({ port, active }: Props) {
           <Text style={styles.warning} testID="auto-review-warning-smart">
             {t("botsStanding.autoReview.warningSmart")}
           </Text>
-          <Text style={styles.muted}>{t("botsStanding.autoReview.modelHint")}</Text>
           {status.models.length === 0 && (
             <Text style={styles.error} testID="auto-review-no-models">
               {t("botsStanding.autoReview.noModels")}
             </Text>
           )}
-          <View style={styles.row}>
-            {[...unique.values()].slice(0, 40).map((row) => {
-              const selected = row.provider === provider && row.model === model;
-              return (
-                <Button
-                  key={`${row.provider}/${row.model}`}
-                  variant={selected ? "default" : "outline"}
-                  accessibilityState={selected ? SELECTED_STATE : UNSELECTED_STATE}
-                  disabled={busy}
-                  onPress={() => choose(row.provider, row.model)}
-                >
-                  {row.label}
-                </Button>
-              );
-            })}
-          </View>
+          <SelectField
+            label={t("Model")}
+            hint={t("botsStanding.autoReview.modelHint")}
+            value={model ? `${provider}/${model}` : null}
+            selectedDisplay={selectedModel ? { label: selectedModel.label } : null}
+            options={[...unique].map(([id, row]) => ({ id, value: id, label: row.label }))}
+            placeholder={t("Model")}
+            emptyText={t("botsStanding.autoReview.noModels")}
+            searchable
+            disabled={busy}
+            onChange={(id) => {
+              const row = unique.get(id);
+              if (row) choose(row.provider, row.model);
+            }}
+            triggerTestID="auto-review-model"
+          />
           <Field label={t("botsStanding.autoReview.guidanceLabel")}>
             <FormTextInput
               accessibilityLabel={t("botsStanding.autoReview.guidanceLabel")}
