@@ -257,6 +257,7 @@ import {
   AgentRunCancellationError,
 } from "./agent/agent-manager.js";
 import { buildTimelinePromptIndex } from "./agent/timeline-prompt-index.js";
+import { collectPersonPromptsFromRows } from "../features/conversations/prompt-search/history.js";
 import { ProviderSnapshotManager } from "./agent/provider-snapshot-manager.js";
 import type {
   AgentInitializationAdmission,
@@ -7629,6 +7630,8 @@ export class Session {
         return this.handleAgentTimelineSearchRequest(msg, source);
       case "agent.timeline.list_prompts.request":
         return this.handleAgentTimelineListPromptsRequest(msg, source);
+      case "agent.prompts.history.request":
+        return this.handleAgentPromptHistoryRequest(msg, source);
       case "agent.provider_subagents.list.request":
         return this.handleProviderSubagentListRequest(msg);
       case "agent.background_processes.request":
@@ -14817,6 +14820,135 @@ export class Session {
             requestId: msg.requestId,
             agentId: msg.agentId,
             epoch: "",
+            prompts: [],
+            error: error instanceof Error ? error.message : String(error),
+          },
+        },
+        source,
+      );
+    }
+  }
+
+  private async handleAgentPromptHistoryRequest(
+    msg: Extract<SessionInboundMessage, { type: "agent.prompts.history.request" }>,
+    source?: object,
+  ): Promise<void> {
+    try {
+      const scope = msg.scope ?? (msg.agentId ? "thread" : msg.workspaceId ? "project" : "all");
+      const limit = Math.min(msg.limit ?? 200, 500);
+      const collected: ReturnType<typeof collectPersonPromptsFromRows> = [];
+      const seenTexts = new Set<string>();
+      const placementCache = new Map<string, Promise<ProjectPlacementPayload | null>>();
+      const getPlacement = (workspaceId: string | undefined) => {
+        if (!workspaceId) return Promise.resolve(null);
+        const existing = placementCache.get(workspaceId);
+        if (existing) return existing;
+        const promise = this.buildProjectPlacementForWorkspaceId(workspaceId);
+        placementCache.set(workspaceId, promise);
+        return promise;
+      };
+
+      const appendForAgent = async (agentId: string, workspaceId?: string): Promise<void> => {
+        await ensureAgentLoaded(agentId, {
+          agentManager: this.agentManager,
+          agentStorage: this.agentStorage,
+          logger: this.sessionLogger,
+          purpose: "history",
+        });
+        const rows = await this.agentManager.getTimelineRows(agentId);
+        const placement = await getPlacement(workspaceId);
+        collected.push(
+          ...collectPersonPromptsFromRows({
+            agentId,
+            workspaceId,
+            projectId: placement?.projectKey ?? undefined,
+            rows,
+          }),
+        );
+      };
+
+      if (scope === "thread") {
+        if (!msg.agentId) {
+          this.emitForSource(
+            {
+              type: "agent.prompts.history.response",
+              payload: { requestId: msg.requestId, prompts: [], error: null },
+            },
+            source,
+          );
+          return;
+        }
+        const live = this.agentManager.getAgent(msg.agentId);
+        const stored = live ? null : await this.agentStorage.get(msg.agentId);
+        const workspaceId = live?.workspaceId ?? stored?.workspaceId ?? msg.workspaceId;
+        await appendForAgent(msg.agentId, workspaceId);
+      } else {
+        const listed = await this.listAgentPayloads({
+          ...(scope === "project" && msg.workspaceId ? { workspaceIds: [msg.workspaceId] } : {}),
+          includeBackground: false,
+          includeArchived: true,
+          includeUnavailablePersisted: true,
+        });
+        const candidates = [...listed]
+          .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
+          .slice(0, 40);
+        if (msg.agentId && !candidates.some((entry) => entry.id === msg.agentId)) {
+          const live = this.agentManager.getAgent(msg.agentId);
+          const stored = live ? null : await this.agentStorage.get(msg.agentId);
+          const workspaceId = live?.workspaceId ?? stored?.workspaceId;
+          if (
+            (live || stored) &&
+            (scope !== "project" || !msg.workspaceId || workspaceId === msg.workspaceId)
+          ) {
+            try {
+              await appendForAgent(msg.agentId, workspaceId ?? undefined);
+            } catch {
+              // Skip unavailable thread history.
+            }
+          }
+        }
+        for (const agent of candidates) {
+          if (scope === "project" && msg.workspaceId && agent.workspaceId !== msg.workspaceId) {
+            continue;
+          }
+          try {
+            await appendForAgent(agent.id, agent.workspaceId ?? undefined);
+          } catch {
+            // Skip archived or unavailable agent histories without failing the full search.
+          }
+        }
+      }
+
+      collected.sort((a, b) => b.createdAt - a.createdAt);
+      const prompts: typeof collected = [];
+      for (const entry of collected) {
+        if (seenTexts.has(entry.text)) continue;
+        seenTexts.add(entry.text);
+        prompts.push(entry);
+        if (prompts.length >= limit) break;
+      }
+
+      this.emitForSource(
+        {
+          type: "agent.prompts.history.response",
+          payload: {
+            requestId: msg.requestId,
+            prompts,
+            error: null,
+          },
+        },
+        source,
+      );
+    } catch (error) {
+      this.sessionLogger.error(
+        { err: error, agentId: msg.agentId },
+        "Failed to handle agent.prompts.history.request",
+      );
+      this.emitForSource(
+        {
+          type: "agent.prompts.history.response",
+          payload: {
+            requestId: msg.requestId,
             prompts: [],
             error: error instanceof Error ? error.message : String(error),
           },

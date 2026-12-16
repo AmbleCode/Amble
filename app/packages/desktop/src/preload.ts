@@ -435,6 +435,8 @@ const desktopBridge = {
       ipcRenderer.invoke("paseo:menu:showContextMenu", input),
     setCapturingShortcut: (capturing: boolean) =>
       ipcRenderer.invoke("paseo:menu:set-capturing-shortcut", capturing),
+    setReserveCtrlR: (reserved: boolean) =>
+      ipcRenderer.invoke("paseo:menu:set-reserve-ctrl-r", reserved),
   },
   browser: {
     profiles: {
