@@ -160,6 +160,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "documentTools",
   "botsHeadings",
   "replySpeed",
+  "secureKeys",
   "connectionUsage",
   "modelCatalogue",
   "reactions",

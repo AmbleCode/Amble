@@ -254,6 +254,8 @@ export function createChannelAgentExecutionAdapter(
       ): Promise<"handled" | "needs_input" | "canceled"> {
         if (!interaction || connection.mode !== "project") return "needs_input";
         if (request.name.startsWith("site_login")) return "needs_input";
+        // Keys are typed into Amble's own card; a chat app never gets an Allow button for it.
+        if (request.name === "secure_key_entry") return "needs_input";
         const requestId = request.id;
         const card = approvalCard(request, agent.config.cwd);
         const status = await interaction.requestApproval({
