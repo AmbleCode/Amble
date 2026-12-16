@@ -85,27 +85,31 @@ export function EditableAccess({
     () => (draft ? { disabled: busy, onToggle } : undefined),
     [draft, busy, onToggle],
   );
-  const actions = draft ? (
-    <View style={styles.actions}>
-      <Button size="sm" disabled={busy || !draft.length} onPress={submit}>
-        {t("deviceList.toggle.save")}
-      </Button>
-      <Button variant="ghost" size="sm" disabled={busy} onPress={cancel}>
-        {t("deviceList.sheet.cancel")}
-      </Button>
-    </View>
-  ) : (
-    <View style={styles.actions}>
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={busy}
-        onPress={start}
-        accessibilityLabel={`${t("deviceList.editAccess")}: ${name}`}
-      >
-        {t("deviceList.editAccess")}
-      </Button>
-    </View>
+  const actions = useMemo(
+    () =>
+      draft ? (
+        <View style={styles.actions}>
+          <Button size="sm" disabled={busy || !draft.length} onPress={submit}>
+            {t("deviceList.toggle.save")}
+          </Button>
+          <Button variant="ghost" size="sm" disabled={busy} onPress={cancel}>
+            {t("deviceList.sheet.cancel")}
+          </Button>
+        </View>
+      ) : (
+        <View style={styles.actions}>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            onPress={start}
+            accessibilityLabel={`${t("deviceList.editAccess")}: ${name}`}
+          >
+            {t("deviceList.editAccess")}
+          </Button>
+        </View>
+      ),
+    [draft, busy, name, t, start, cancel, submit],
   );
   return <AccessDetails access={access} facts={facts} editing={editing} actions={actions} />;
 }
