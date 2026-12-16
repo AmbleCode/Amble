@@ -3974,7 +3974,7 @@ export const en = {
         newScript: "New script",
         editScript: "Edit {{name}}",
         runAsService: "Run as a service",
-        serviceHint: "Amble supervises the process and assigns a port via $PASEO_PORT",
+        serviceHint: "Amble supervises the process and assigns a port via $AMBLE_PORT",
         actions: {
           add: "Add script",
           edit: "Edit",

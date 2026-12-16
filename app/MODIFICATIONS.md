@@ -17,6 +17,7 @@ Paths are relative to `app/`. Keep this list current with
 - `docker/Dockerfile.agents.example`
 - `docker/README.md`
 - `docker/base/Dockerfile`
+- `docker/base/rootfs/usr/local/bin/paseo-docker-entrypoint`
 - `docker/docker-compose.example.yml`
 - `docs/ad-hoc-daemon-testing.md`
 - `docs/agent-lifecycle.md`

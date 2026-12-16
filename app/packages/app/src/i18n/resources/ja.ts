@@ -3856,7 +3856,7 @@ export const ja: TranslationResources = {
         newScript: "新しいスクリプト",
         editScript: "{{name}}を編集",
         runAsService: "サービスとして実行",
-        serviceHint: "Ambleがプロセスを監督し、$PASEO_PORTを通じてポートを割り当てます",
+        serviceHint: "Ambleがプロセスを監督し、$AMBLE_PORTを通じてポートを割り当てます",
         actions: {
           add: "スクリプトを追加",
           edit: "編集",

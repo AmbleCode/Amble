@@ -99,7 +99,7 @@ export function PairDeviceSection({ serverId, onClose, onOpenPassword }: PairDev
           throw new Error(
             t("pairing.device.relayLockedByLaunch", {
               defaultValue:
-                "This computer was started with relay forced on or off (PASEO_RELAY_ENABLED or a relay flag). Remove it, restart the host, then try again. Local-network pairing still works.",
+                "This computer was started with relay forced on or off (AMBLE_RELAY_ENABLED or a relay flag). Remove it, restart the host, then try again. Local-network pairing still works.",
             }),
             { cause: error },
           );

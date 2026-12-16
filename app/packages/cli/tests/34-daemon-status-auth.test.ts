@@ -89,7 +89,7 @@ try {
         args: [],
         code: "AUTH_FAILED",
         message: /: Incorrect password$/,
-        remedy: "The daemon rejected the password. Check PASEO_PASSWORD and retry.",
+        remedy: "The daemon rejected the password. Check AMBLE_PASSWORD and retry.",
       },
       {
         args: ["--host", endpoint],

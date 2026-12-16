@@ -12,7 +12,7 @@ the `app/` directory of a Git checkout:
 docker build -f docker/base/Dockerfile -t amble-daemon:local .
 docker run -d --name amble \
   -p 6767:6767 \
-  -e PASEO_PASSWORD=change-me \
+  -e AMBLE_PASSWORD=change-me \
   -v "$PWD/amble-home:/home/paseo" \
   -v "$PWD:/workspace" \
   amble-daemon:local
