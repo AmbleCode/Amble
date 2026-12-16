@@ -1839,6 +1839,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/agent.voice-history-regression.test.ts`
 - `packages/server/src/server/agent/providers/claude/hooks.test.ts`
 - `packages/server/src/server/agent/providers/claude/hooks.ts`
+- `packages/server/src/server/agent/providers/claude/metrics.test.ts`
+- `packages/server/src/server/agent/providers/claude/metrics.ts`
 - `packages/server/src/server/agent/providers/claude/model-manifest.ts`
 - `packages/server/src/server/agent/providers/claude/query.ts`
 - `packages/server/src/server/agent/providers/claude/rewind.ts`

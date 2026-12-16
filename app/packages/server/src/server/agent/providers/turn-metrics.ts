@@ -91,6 +91,24 @@ function speed(tokens: MeasuredTokens | null, modelMs: number | null): string | 
 }
 
 /**
+ * Output tokens per second over a measured decode window (the time after the first token).
+ * Null unless there are tokens and the window is long enough to be a rate.
+ */
+export function decodeRate(outputTokens: number | null, decodeMs: number | null): string | null {
+  if (
+    outputTokens === null ||
+    !Number.isFinite(outputTokens) ||
+    outputTokens <= 0 ||
+    decodeMs === null ||
+    !Number.isFinite(decodeMs) ||
+    decodeMs < MIN_DECODE_DURATION_MS
+  ) {
+    return null;
+  }
+  return formatMetricRate(outputTokens / (decodeMs / 1000));
+}
+
+/**
  * Output tokens per second once each request had started answering: "Speed" without the
  * wait for the first token. Null unless every request reported both times.
  */
@@ -101,8 +119,7 @@ function decodeSpeed(tokens: MeasuredTokens | null, steps: readonly MeasuredStep
       step.durationMs === null || step.ttftMs === null ? null : step.durationMs - step.ttftMs,
     ),
   );
-  if (decodeMs === null || decodeMs < MIN_DECODE_DURATION_MS) return null;
-  return formatMetricRate(tokens.output / (decodeMs / 1000));
+  return decodeRate(tokens.output, decodeMs);
 }
 
 export function tokensMetric(tokens: { input: number; output: number }): AgentMetric[] {
