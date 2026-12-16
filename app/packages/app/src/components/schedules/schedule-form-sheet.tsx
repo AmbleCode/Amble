@@ -641,6 +641,7 @@ function OpenScheduleFormSheet({
         cadenceError={cadenceError}
         onTimeErrorChange={setTimeError}
         mutationServerId={mutationServerId}
+        scheduleId={schedule?.id ?? null}
         allowBotRunOn={allowBotRunOn === true}
       />
     </AdaptiveModalSheet>
@@ -657,6 +658,7 @@ interface ScheduleFormFieldsProps {
   onTimeErrorChange: (error: string | null) => void;
   mutationServerId: string;
   allowBotRunOn: boolean;
+  scheduleId: string | null;
 }
 
 function ScheduleFormFields(props: ScheduleFormFieldsProps): ReactElement {
@@ -716,6 +718,7 @@ function NewAgentFormFields({
   onTimeErrorChange,
   mutationServerId,
   allowBotRunOn,
+  scheduleId,
 }: ScheduleFormFieldsProps): ReactElement {
   // Both optional groups start collapsed; the fields keep their model state and testIDs, so
   // validation still surfaces when the person submits.
@@ -861,7 +864,7 @@ function NewAgentFormFields({
 
         <ScheduleContextFromField
           serverId={state.selectedServerId}
-          scheduleId={schedule?.id ?? null}
+          scheduleId={scheduleId}
           value={state.contextFrom}
           onChange={model.setContextFrom}
           size={controlSize}
