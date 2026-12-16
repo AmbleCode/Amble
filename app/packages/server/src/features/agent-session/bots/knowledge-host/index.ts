@@ -25,6 +25,8 @@ export interface BotsKnowledgeHostPorts {
   skills?: Pick<OrchestrationSkills, "listCatalog" | "readCatalog" | "saveCatalog">;
   /** Where the Owner's per-Bot skill switches are kept. Without it no skill can be switched on. */
   skillGrants?: BotsKnowledgeHostGrantStore;
+  playbooks?: BotsKnowledgePorts["playbooks"];
+  memoryHistory?: BotsKnowledgePorts["memoryHistory"];
   resolveAgentProject(agentId: string): Promise<SkillCatalogProject | undefined>;
   /** Explicit independent learner configuration owner; checked without recursing into knowledge. */
   canDistill?(
@@ -143,6 +145,8 @@ export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
     memoryMarks: new FileBotsMemoryMarksPersistence(path.join(ports.directory, "memory-marks")),
     skills,
     skillGrants: skills ? ports.skillGrants : undefined,
+    playbooks: ports.playbooks,
+    memoryHistory: ports.memoryHistory,
     canDistill: ports.canDistill
       ? async (access, learningAgentId, dotId, sourceAgentId, expectedRevision) => {
           await check(access, learningAgentId);

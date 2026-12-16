@@ -45,6 +45,7 @@ import {
   BotsPlaybooksStateSchema,
   cleanPlaybookInput,
   emptyPlaybooks,
+  type BotsPlaybooksState,
 } from "./playbooks.js";
 import { scanSkillText } from "../../../agent-learning/skill-authoring/skill-guard.js";
 import {
