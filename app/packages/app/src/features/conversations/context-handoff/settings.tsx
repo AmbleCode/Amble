@@ -25,7 +25,7 @@ const settings = {
   },
   cleanUpAgentScratchFiles: {
     label: "Delete agents' scratch files",
-    hint: "When a chat is archived, deletes the tmp and scratch files its agent created.",
+    hint: "When a chat is archived, deletes the .tmp files its agent created.",
     code: "SCRATCH_CLEANUP_SETTING_FAILED",
   },
   loadOnlyVisibleChats: {
