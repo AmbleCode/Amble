@@ -17,15 +17,16 @@ export function playTone(id: ToneId): void {
   try {
     playing?.remove();
     playing = null;
-    void setAudioModeAsync({ playsInSilentMode: true })
-      .then(() => {
+    void (async () => {
+      try {
+        await setAudioModeAsync({ playsInSilentMode: true });
         const player = createAudioPlayer(SOURCES[id]);
         playing = player;
         player.play();
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         console.warn("[notification-sound] Could not play the tone", error);
-      });
+      }
+    })();
   } catch (error) {
     console.warn("[notification-sound] Could not play the tone", error);
   }

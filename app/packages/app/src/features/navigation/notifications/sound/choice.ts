@@ -23,16 +23,16 @@ function notify() {
 
 function hydrateNative(): Promise<void> {
   if (!isReactNative) return Promise.resolve();
-  nativeLoad ??= import("@react-native-async-storage/async-storage")
-    .then(async ({ default: storage }) => {
+  nativeLoad ??= (async () => {
+    try {
+      const { default: storage } = await import("@react-native-async-storage/async-storage");
       const saved = await storage.getItem(STORAGE_KEY);
       if (!nativeTouched) nativeValue = isToneId(saved) ? saved : "system";
-      notify();
-    })
-    .catch(() => {
+    } catch {
       if (!nativeTouched) nativeValue = "system";
-      notify();
-    });
+    }
+    notify();
+  })();
   return nativeLoad;
 }
 
