@@ -19,3 +19,9 @@ after the atomic-write admission point suppresses data delivery; an already admi
 rename can finish. Errors expose fixed codes only. Old hosts omit `sidebarSync`;
 updated SDKs send no exchange without the marker. Existing directory sync retains
 its own methods, preferences, grants and lifecycle.
+
+Pin and order entries are narrower than the rest: the document is shared by everyone with
+`daemon.manage`, so they are accepted and returned only when the request sets `lists` and the
+session is on this computer or was admitted as the account this host is signed in to
+(`allowsSidebarSyncLists`, advertised as `sidebarSyncLists`). Clients that do not ask, including
+older ones, never receive them.

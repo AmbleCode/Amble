@@ -4964,6 +4964,10 @@ async function assemblePaseoDaemon({
             wsServer.setRevalidatePrincipal((principalId) =>
               remoteOwner.access.requirePrincipal(principalId),
             );
+            wsServer.setHostAccountPrincipalCheck((principalId) => {
+              const owner = accountAccessStore?.ownerAccountId();
+              return !!owner && remoteOwner.access.allowsAccountOwner(principalId, owner);
+            });
             pluginRuntime.bindPaseoSessionHost(wsServer);
             connectAgentMessageLifecycle(wsServer.agentMessages, wsServer.agentQueue, (agentId) =>
               wsServer?.evictAgentNotificationState(agentId),

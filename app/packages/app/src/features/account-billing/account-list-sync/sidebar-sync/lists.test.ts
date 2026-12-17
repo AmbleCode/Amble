@@ -1,3 +1,5 @@
+import { isOwnComputer } from "./own-computers";
+import { isSidebarListKey } from "@getpaseo/protocol/sidebar-sync";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { SidebarSyncEntries } from "@getpaseo/protocol/sidebar-sync";
 const f = vi.hoisted(() => ({
@@ -28,7 +30,6 @@ import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { mergeSidebarEntries, startSidebarSync, type SidebarSyncHost } from "./engine";
 import {
   applyListPreferences,
-  isListKey,
   isLocalListGrowth,
   preferencesFromAccountLists,
   readListPreferences,
@@ -183,11 +184,12 @@ function sharedHost() {
       isConnected: true,
       exchangeSidebarSync: async (changes: SidebarSyncEntries, seed?: SidebarSyncEntries) => {
         stored = mergeSidebarEntries(stored ?? seed ?? {}, changes);
-        return { entries: structuredClone(stored) };
+        return { entries: structuredClone(stored), lists: true };
       },
     },
     clientGeneration: 1,
     supported: true,
+    lists: true,
     read: () => stored ?? {},
   };
 }
@@ -205,7 +207,8 @@ function connect(host: SidebarSyncHost, sourceId: string, saved: SidebarSyncEntr
     subscribe: subscribeListPreferences,
     subscribeHosts: () => () => {},
     status: () => {},
-    keepLocal: (key, before, after) => isListKey(key) && isLocalListGrowth(key, before, after),
+    keepLocal: (key, before, after) =>
+      isSidebarListKey(key) && isLocalListGrowth(key, before, after),
   });
   return { engine, saved: () => durable };
 }
@@ -260,4 +263,47 @@ test("a pin and its later unpin reach the host as separate entries", async () =>
   await vi.advanceTimersByTimeAsync(5000);
   expect(host.read()[k("pin", "project", "a")]?.value).toBeNull();
   device.engine.close();
+});
+
+test("another person's computer is neither given pins and order nor believed about them", async () => {
+  vi.useFakeTimers();
+  const mine = sharedHost();
+  // A computer someone gave Full Access to, holding their own pin. It hands over everything it has.
+  const theirs = { ...sharedHost(), lists: false };
+  const theirPin = k("pin", "project", "theirs");
+  await theirs.client.exchangeSidebarSync({ [theirPin]: entry(true, 9, "them") });
+  const saved = [
+    { serverId: "mine", accountPaired: true },
+    { serverId: "theirs", accountPaired: false },
+  ];
+  expect(saved.map((host) => isOwnComputer(host.serverId, null, saved))).toEqual([true, false]);
+  expect(isOwnComputer("this-computer", "this-computer", saved)).toBe(true);
+  useSidebarOrderStore.getState().setProjectOrder(["a", "b"]);
+  useSidebarOrderStore.getState().toggleProjectPinned("a");
+  let durable: SidebarSyncEntries = {};
+  const phases: string[] = [];
+  const engine = startSidebarSync({
+    sourceId: "laptop",
+    read: readListPreferences,
+    apply: applyListPreferences,
+    entries: () => durable,
+    save: (entries) => {
+      durable = entries;
+    },
+    hosts: () => ({ mine, theirs }),
+    subscribe: subscribeListPreferences,
+    subscribeHosts: () => () => {},
+    status: (phase) => phases.push(phase),
+  });
+  // The first-run upload, a later edit and every read in between.
+  engine.offer(readListPreferences());
+  await vi.advanceTimersByTimeAsync(5000);
+  useSidebarOrderStore.getState().toggleProjectPinned("b");
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(mine.read()[k("pin", "project", "b")]?.value).toBe(true);
+  expect(Object.keys(theirs.read())).toEqual([theirPin]);
+  expect(durable[theirPin]).toBeUndefined();
+  expect(useSidebarOrderStore.getState().pinnedProjectKeys).toEqual(["a", "b"]);
+  expect(phases.at(-1)).toBe("synced");
+  engine.close();
 });

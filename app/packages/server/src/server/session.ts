@@ -1131,6 +1131,8 @@ export interface SessionOptions {
   /** True for paired/external sockets. Local IPC and loopback owner traffic stay false. */
   isRemote?: boolean;
   /** Live lookup of the paired principal; a revoked or unknown principal throws or returns undefined. */
+  /** Whether a paired device was admitted as the account this host is signed in to. */
+  isHostAccountPrincipal?: (principalId: string) => boolean;
   revalidatePrincipal?: (
     principalId: string,
   ) => { permissions: readonly DaemonPermission[] } | undefined;
@@ -2198,6 +2200,7 @@ export class Session {
   private readonly principalId: string | undefined;
   private readonly isRemote: boolean;
   private readonly revalidatePrincipal: SessionOptions["revalidatePrincipal"];
+  private readonly isHostAccountPrincipal: SessionOptions["isHostAccountPrincipal"];
   private readonly hostWake: HostWake | undefined;
   private readonly lockedHost: LockedHostService | undefined;
   private readonly pairedDeviceSession: PairedDeviceSession;
@@ -2619,6 +2622,7 @@ export class Session {
     this.principalId = options.principalId;
     this.isRemote = options.isRemote === true;
     this.revalidatePrincipal = options.revalidatePrincipal;
+    this.isHostAccountPrincipal = options.isHostAccountPrincipal;
     this.hostWake = options.hostWake;
     this.lockedHost = options.lockedHost;
     this.pairedDeviceSession = new PairedDeviceSession({
@@ -6422,6 +6426,23 @@ export class Session {
   }
 
   /**
+   * Pins and list order belong to one person, and the host keeps one document for everyone. Only
+   * this computer and devices signed in to the host's account take part; anything else, including
+   * a device paired by invitation with Full Access, is not known to be the same person.
+   */
+  public allowsSidebarSyncLists(): boolean {
+    if (!this.allowsSidebarSync()) return false;
+    const principalId = this.principalId;
+    if (!this.isRemote && (!principalId || isLocalOwnerPrincipalId(principalId))) return true;
+    if (!principalId) return false;
+    try {
+      return this.isHostAccountPrincipal?.(principalId) === true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
    * Registry placement guard: the record must stay at the identity (cwd/root, project, archive
    * state) it had when authority was captured. The registries expose mutation events, so the
    * check is synchronous and cheap.
@@ -6930,6 +6951,7 @@ export class Session {
       this.sidebarSync,
       () => this.allowsSidebarSync(),
       (message) => this.emit(message),
+      () => this.allowsSidebarSyncLists(),
     );
   }
 

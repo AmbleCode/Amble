@@ -92,6 +92,7 @@ const sessionMock = vi.hoisted(() => {
     allowsOwnerAccountTransfer = vi.fn(() => false);
     allowsAmbleRouting = vi.fn(() => false);
     allowsSidebarSync = vi.fn(() => false);
+    allowsSidebarSyncLists = vi.fn(() => false);
     allowsAppAction = vi.fn(() => false);
     allowsCloudCheckpoints = vi.fn(() => false);
     allowsCloudCheckpointSafeReturn = vi.fn(() => false);

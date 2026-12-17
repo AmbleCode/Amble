@@ -488,11 +488,17 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async exchangeSidebarSync(
     changes: SidebarSyncEntries,
     seed?: SidebarSyncEntries,
+    lists?: boolean,
   ): Promise<CorrelatedResponsePayload<"sidebar.sync.exchange.response">> {
     if (this.getLastServerInfoMessage()?.features?.sidebarSync !== true)
       throw new Error("SIDEBAR_SYNC_UNAVAILABLE");
     return this.sendNamespacedCorrelatedSessionRequest<"sidebar.sync.exchange.response">({
-      message: { type: "sidebar.sync.exchange.request", changes, ...(seed ? { seed } : {}) },
+      message: {
+        type: "sidebar.sync.exchange.request",
+        changes,
+        ...(seed ? { seed } : {}),
+        ...(lists ? { lists: true as const } : {}),
+      },
     });
   }
 

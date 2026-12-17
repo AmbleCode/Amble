@@ -68,7 +68,16 @@ Rules that keep this from losing anything:
 - A synced chat pin waits until the chat appears in an authorized host session.
 - A detached window neither reads nor applies pins and order.
 
-A device that shares no updated host with another keeps its pins and order to itself.
+Pins and order name projects, so unlike the rest of the document they stay with one person:
+
+- The app sends and accepts them only for its own computer, or one that admitted it through
+  the signed-in account (`sidebar-sync/own-computers.ts`), and only when that host
+  advertises `sidebarSyncLists`.
+- The host accepts and returns them only for requests with `lists`, from a session on the
+  computer itself or a device signed in to the host's account. A device paired by
+  invitation, including with Full Access, does not take part.
+
+A device that shares no such host with another keeps its pins and order to itself.
 Drafts, panes, terminals, app previews, files and the active route stay device-local.
 
 ## Host chat visibility
