@@ -275,24 +275,33 @@ test.describe("provider page from its URL", () => {
   });
 });
 
-test("restart recovery defaults off and persists opt-in and custom prompt", async ({ page }) => {
-  const serverId = getServerId();
-  await gotoAppShell(page);
-  await openSettings(page);
-  await openSettingsHost(page, serverId);
-  await openHostSection(page, serverId, "daemon");
-  await expectRestartRecoveryEnabled(page, false);
-  await setRestartRecoveryEnabled(page, true);
-  await page.reload();
-  await expectRestartRecoveryEnabled(page, true);
-  await expectRestartRecoveryPrompt(page, "Resume working.");
-  await editRestartRecoveryPrompt(page, "Continue the interrupted work.");
-  await setRestartRecoveryEnabled(page, false);
-  await page.reload();
-  await expectRestartRecoveryEnabled(page, false);
-  await setRestartRecoveryEnabled(page, true);
-  await expectRestartRecoveryPrompt(page, "Continue the interrupted work.");
-  await editRestartRecoveryPrompt(page, "Resume working.");
+test("restart recovery defaults on and persists opt-out and custom prompt", async ({ page }) => {
+  const daemon = await startIsolatedHostDaemon("srv_e2e_restart_recovery");
+  try {
+    await seedSavedSettingsHosts(page, [
+      {
+        serverId: daemon.serverId,
+        label: "Restart recovery host",
+        endpoint: `127.0.0.1:${daemon.port}`,
+      },
+    ]);
+    await page.reload();
+    await openSettings(page);
+    await openHostSection(page, daemon.serverId, "daemon");
+
+    await expectRestartRecoveryEnabled(page, true);
+    await expectRestartRecoveryPrompt(page, "Resume working.");
+    await editRestartRecoveryPrompt(page, "Continue the interrupted work.");
+    await setRestartRecoveryEnabled(page, false);
+    await page.reload();
+    await expectRestartRecoveryEnabled(page, false);
+    await setRestartRecoveryEnabled(page, true);
+    await page.reload();
+    await expectRestartRecoveryEnabled(page, true);
+    await expectRestartRecoveryPrompt(page, "Continue the interrupted work.");
+  } finally {
+    await daemon.close();
+  }
 });
 
 test("sidebar Add host preserves its caller and stays closed after theme changes", async ({

@@ -193,6 +193,8 @@ test.describe("Settings toggle tab regression", () => {
       });
       await openWorkspaceWithAgents(page, [firstAgent, secondAgent]);
       await waitForTabBar(page);
+      // The deep link can reveal the pinned tab before its deferred focus is applied.
+      await expectAgentTabActive(page, secondAgent.id);
 
       await openComposerTab(page, firstAgent.id);
       await openComposerTab(page, secondAgent.id);
