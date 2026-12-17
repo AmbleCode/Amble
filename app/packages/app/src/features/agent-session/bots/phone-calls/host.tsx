@@ -8,12 +8,21 @@ import {
   useAgeAssuranceBlocked,
 } from "@/features/account-billing/age-assurance";
 import { liveCallVoiceFor } from "@/features/voice/reply-speech";
+import {
+  callPlatformCapabilities,
+  isCarPlayConnected,
+  isSystemCallRinging,
+  startCallAudio,
+  stopCallAudio,
+  subscribeCallPlatform,
+} from "@/native/call-platform";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
 import { dotsRepository } from "../device-store";
 import { createBotCallChannel } from "./channel";
 import type { BotCallChannel } from "./channel.types";
+import { mayActOnCallRequest } from "./call-platform-gate";
 import { callableBots, decideBotCall, parseBotCallRequest } from "./model";
 import { IncomingBotCalls } from "./incoming-host";
 
@@ -29,8 +38,35 @@ export function BotCallRequestHost() {
     <>
       {channel ? <BotCallRequests channel={channel} /> : null}
       <IncomingBotCalls />
+      <CallAudioKeepalive />
     </>
   );
+}
+
+/**
+ * Holds the call's audio session for as long as voice is up, so a locked screen does not suspend
+ * the call. Only a build with the background-audio flag has the native piece; every other build
+ * gets a no-op.
+ */
+function CallAudioKeepalive() {
+  const voice = useVoiceOptional();
+  const live = !!voice && voice.phase !== "disabled";
+  useEffect(() => {
+    if (!callPlatformCapabilities().backgroundAudio) return undefined;
+    if (live) startCallAudio();
+    return () => {
+      if (live) stopCallAudio();
+    };
+  }, [live]);
+  // A system call ending from the phone or the car hangs up the voice call too.
+  const stopVoice = voice?.stopVoice;
+  useEffect(() => {
+    if (!live || !stopVoice) return undefined;
+    return subscribeCallPlatform((event) => {
+      if (event.type === "callEnded") void stopVoice().catch(() => {});
+    });
+  }, [live, stopVoice]);
+  return null;
 }
 
 function BotCallRequests({ channel }: { channel: BotCallChannel }) {
@@ -64,7 +100,15 @@ function BotCallRequests({ channel }: { channel: BotCallChannel }) {
   }, [channel, admitted, blocked, bots]);
 
   useEffect(() => {
-    if (AppState.currentState !== "active") return undefined;
+    if (
+      !mayActOnCallRequest({
+        appActive: AppState.currentState === "active",
+        carPlayConnected: isCarPlayConnected(),
+        backgroundAudio: callPlatformCapabilities().backgroundAudio,
+        systemCallActive: isSystemCallRinging(),
+      })
+    )
+      return undefined;
     const raw = channel.request();
     if (!raw) return undefined;
     const request = parseBotCallRequest(raw);

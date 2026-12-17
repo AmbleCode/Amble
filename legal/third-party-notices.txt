@@ -428,8 +428,10 @@ so. The MIT notice is reproduced below.
 
 HERMES CONDUIT ADAPTATIONS — MIT License
 Source: https://github.com/kaishi00/hermes-conduit
+Revision: 83d70cc
 Copyright (c) 2026 kaishi00
-The Apple Watch audio route, the call intent and CallKit code, and the Bot pictures on
+The Apple Watch audio route, the call intent and CallKit code, the incoming call push
+and CarPlay lists, and the Bot pictures on
 notifications (the iOS notification service extension, the Android code and the shared
 naming and lookup) are adapted from this project. So are quoting a message and copying
 a picture on phones, the app lock's unlock policy, and the phone's home screen widget
