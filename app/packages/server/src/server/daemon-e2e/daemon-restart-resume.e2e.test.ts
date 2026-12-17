@@ -307,7 +307,8 @@ test.each([undefined, false, true])(
           .split("\n")
           .map((line) => JSON.parse(line))
           .filter((entry) => entry.prompt === settings.resumePrompt);
-      await expect.poll(resumePrompts).toHaveLength(enabled ? 1 : 0);
+      // No saved setting resumes the cut-off chat, as an explicit on does.
+      await expect.poll(resumePrompts).toHaveLength(enabled === false ? 0 : 1);
       expect((await client.fetchAgent(idle.id))?.agent.status).toBe("closed");
       const restored = await storage.get(working.id);
       expect(restored?.persistence?.sessionId).toBe(original?.persistence?.sessionId);

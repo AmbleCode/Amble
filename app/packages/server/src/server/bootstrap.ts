@@ -1025,7 +1025,7 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
     autoArchiveAfterMerge: config.autoArchiveAfterMerge ?? false,
     enableTerminalAgentHooks: config.enableTerminalAgentHooks ?? false,
     idleRuntimeCleanup: config.idleRuntimeCleanup !== false,
-    resumeOnStartup: config.resumeOnStartup === true,
+    resumeOnStartup: config.resumeOnStartup !== false,
     resumePrompt: config.resumePrompt ?? DEFAULT_RESUME_PROMPT,
     appendSystemPrompt: config.appendSystemPrompt ?? "",
     pluginsEnabled: config.pluginsEnabled ?? false,
@@ -2275,7 +2275,7 @@ async function assemblePaseoDaemon({
   const restartRecovery = createRestartRecovery({
     storage: agentStorage,
     settings: () => ({
-      enabled: daemonConfigStore.get().resumeOnStartup === true,
+      enabled: daemonConfigStore.get().resumeOnStartup !== false,
       prompt: daemonConfigStore.get().resumePrompt ?? DEFAULT_RESUME_PROMPT,
     }),
     // COMPAT(amble): Amble's AgentRestartRecovery owns unfinished turns it can resume.
@@ -4458,7 +4458,7 @@ async function assemblePaseoDaemon({
 
   // COMPAT(amble): Amble's unfinished-turn recovery runs after host services are ready.
   const agentRestartRecovery = new AgentRestartRecovery({
-    enabled: () => daemonConfigStore.get().resumeOnStartup === true,
+    enabled: () => daemonConfigStore.get().resumeOnStartup !== false,
     claim: (id) => agentStorage.claimRestartRecovery(id),
     abandon: (id) => agentStorage.dropRestartRecovery(id),
     list: async () =>

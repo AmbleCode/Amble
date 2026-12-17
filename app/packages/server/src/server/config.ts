@@ -978,7 +978,8 @@ function resolveSpeechOverrideControlledPaths(
 
 function resolveRestartRecoveryConfig(agents: PersistedConfig["agents"]) {
   return {
-    resumeOnStartup: agents?.resumeOnStartup ?? false,
+    // On unless a person turned it off: cut-off chats carried on after a restart in 0.2.5.
+    resumeOnStartup: agents?.resumeOnStartup ?? true,
     resumePrompt: agents?.resumePrompt ?? DEFAULT_RESUME_PROMPT,
   };
 }
