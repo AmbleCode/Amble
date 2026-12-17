@@ -561,6 +561,7 @@ pub mod model_options {
 
 pub mod detect {
     use super::Detected;
+    use serde::{Deserialize, Serialize};
     use std::path::PathBuf;
     #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
     #[serde(tag = "kind", rename_all = "snake_case")]
@@ -622,6 +623,7 @@ pub mod cli_agents {
     use serde::{Deserialize, Serialize};
     pub mod models {
         use super::Effort;
+        use serde::{Deserialize, Serialize};
         #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
         pub struct AgentModel {
             pub id: String,
