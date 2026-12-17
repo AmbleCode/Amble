@@ -11,6 +11,7 @@ import { botsCheckInsResources } from "./bots-check-ins";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
+import { promptCacheResources } from "./prompt-cache";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
@@ -54,6 +55,7 @@ export const frLocalePorted = {
   botsCheckIns: botsCheckInsResources["fr"],
   botsReviewDelegate: botsReviewDelegateResources["fr"],
   chatExport: chatExportResources["fr"],
+  promptCache: promptCacheResources["fr"],
   activityAnswer: activityAnswerResources["fr"],
   botsAppMemory: botsAppMemoryResources["fr"],
   botsAskLog: botsAskLogResources["fr"],

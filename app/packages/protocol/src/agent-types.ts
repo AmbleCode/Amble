@@ -292,6 +292,11 @@ export interface AgentUsage {
   totalCostUsd?: number;
   contextWindowMaxTokens?: number;
   contextWindowUsedTokens?: number;
+  /**
+   * Epoch seconds until which the provider's prompt cache holds this chat's prompt
+   * (0 when known cold). Absent while the host has not reported a deadline.
+   */
+  promptCacheWarmUntil?: number;
 }
 
 export type AgentMetricTone = "default" | "ok" | "warning" | "danger";

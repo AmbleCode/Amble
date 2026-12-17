@@ -4997,6 +4997,7 @@ describe("ClaudeAgentSession context window usage", () => {
           usage: {
             contextWindowMaxTokens: 200_000,
             contextWindowUsedTokens: 704,
+            promptCacheWarmUntil: 0,
           },
         }),
       );
@@ -5098,6 +5099,7 @@ describe("ClaudeAgentSession context window usage", () => {
           provider: "claude",
           usage: {
             contextWindowUsedTokens: 704,
+            promptCacheWarmUntil: 0,
           },
         }),
       );

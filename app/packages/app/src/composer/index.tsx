@@ -7,6 +7,7 @@ import {
 import { FileFreshnessPanel } from "@/features/file-previews/file-freshness";
 import type { ComposerTextSource } from "./text-source";
 import { ComposerQuotePreview } from "./quote-preview";
+import { PromptCacheChip } from "@/features/prompt-cache";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { useStore } from "zustand";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
@@ -400,6 +401,7 @@ const EMPTY_AGENT_STATE = {
   totalCostUsd: null,
   sessionMetrics: EMPTY_METRICS,
   model: null,
+  promptCacheWarmUntil: null as number | null | undefined,
 };
 
 function buildAgentStateSelector(serverId: string, agentId: string) {
@@ -418,6 +420,7 @@ function buildAgentStateSelector(serverId: string, agentId: string) {
       totalCostUsd: usage?.totalCostUsd ?? null,
       sessionMetrics: agent.sessionMetrics ?? EMPTY_METRICS,
       model: agent.model ?? null,
+      promptCacheWarmUntil: usage?.promptCacheWarmUntil ?? null,
     };
   };
 }
@@ -2915,6 +2918,9 @@ function ComposerContentImpl({
               disabled={isSubmitLoading}
             />
           ) : null}
+          {appSettings.promptCacheMark && agentState.promptCacheWarmUntil != null ? (
+            <PromptCacheChip warmUntil={agentState.promptCacheWarmUntil} />
+          ) : null}
           <View style={styles.contextWindowMeterRing}>
             <UsageComposerPill serverId={serverId} agentId={agentId} context={usageContext} />
           </View>
@@ -2933,6 +2939,8 @@ function ComposerContentImpl({
       activeSendBehavior,
       handleSendBehaviorChange,
       isSubmitLoading,
+      appSettings.promptCacheMark,
+      agentState.promptCacheWarmUntil,
       t,
     ],
   );
