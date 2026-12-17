@@ -202,6 +202,7 @@ import {
   type PluginPageSubject,
 } from "@/plugins/gallery";
 import { HostVoicePage } from "@/screens/settings/voice/voice-page";
+import { CarPlaySettingsSection } from "@/features/carplay";
 import ProjectsScreen from "@/screens/projects-screen";
 import ProjectSettingsScreen from "@/screens/project-settings-screen";
 import { ProviderDetailPage } from "@/provider-settings";
@@ -512,6 +513,7 @@ function GeneralSection({ settings, handleLanguageChange }: GeneralSectionProps)
           <AccountListSyncSetting />
         </View>
       </SettingsSection>
+      <CarPlaySettingsSection />
     </>
   );
 }

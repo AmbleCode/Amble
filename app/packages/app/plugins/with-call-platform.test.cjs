@@ -74,17 +74,31 @@ test("running the plugin twice keeps one CarPlay scene", () => {
   );
 });
 
-test("every flag defaults off and a normal build is unchanged", () => {
+test("production wires CarPlay by default now the entitlement is granted; other flags stay off", () => {
   const { applyAmbleIdentity } = require("../amble-product.cjs");
   const withCallPlatform = require("./with-call-platform");
   const input = () => ({
     expo: { name: "Amble", plugins: ["expo-router"], ios: {}, android: {}, extra: {} },
   });
   const plain = applyAmbleIdentity(input(), {}).expo;
-  assert.deepEqual(plain.plugins, ["expo-router"]);
+  assert.deepEqual(plain.plugins, [
+    "expo-router",
+    [withCallPlatform, { backgroundAudio: false, voipPush: false, carplay: true }],
+  ]);
   assert.equal(plain.extra.ambleCallBackgroundAudio, false);
   assert.equal(plain.extra.ambleBotCallPush, false);
-  assert.equal(plain.extra.ambleCarPlay, false);
+  assert.equal(plain.extra.ambleCarPlay, true);
+  // A production build can still turn CarPlay off explicitly.
+  const off = applyAmbleIdentity(input(), { LYRE_CARPLAY: "0" }).expo;
+  assert.deepEqual(off.plugins, ["expo-router"]);
+  assert.equal(off.extra.ambleCarPlay, false);
+  // The debug App ID is separate until its own capability is enabled.
+  const debug = applyAmbleIdentity(
+    { expo: { name: "Amble Debug", plugins: ["expo-router"], ios: {}, android: {}, extra: {} } },
+    {},
+  ).expo;
+  assert.deepEqual(debug.plugins, ["expo-router"]);
+  assert.equal(debug.extra.ambleCarPlay, false);
 
   const all = applyAmbleIdentity(input(), {
     LYRE_CALL_BACKGROUND_AUDIO: "1",
@@ -98,4 +112,73 @@ test("every flag defaults off and a normal build is unchanged", () => {
   assert.equal(all.extra.ambleCallBackgroundAudio, true);
   assert.equal(all.extra.ambleBotCallPush, true);
   assert.equal(all.extra.ambleCarPlay, true);
+});
+
+test("the CarPlay Swift sources keep MIT attribution and the template rules", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const ios = path.resolve(__dirname, "../modules/amble-call-platform/ios");
+  for (const file of [
+    "AmbleCarPlay.swift",
+    "CarPlayBrowseTemplates.swift",
+    "CarPlayEarcons.swift",
+    "CarPlaySynthesizedTone.swift",
+    "CarPlayVoiceArtwork.swift",
+    "CarPlayVoiceStateMapping.swift",
+    "CarPlayVoiceTemplateFactory.swift",
+  ]) {
+    const source = fs.readFileSync(path.join(ios, file), "utf8");
+    assert.match(source, /Copyright \(c\) 2026 kaishi00 \(MIT\)/, file);
+  }
+  const coordinator = fs.readFileSync(path.join(ios, "AmbleCarPlay.swift"), "utf8");
+  assert.match(coordinator, /@objc\(AmbleCarPlaySceneDelegate\)/);
+  assert.match(coordinator, /CPVoiceControlTemplate/);
+  assert.match(coordinator, /didDisconnectInterfaceController/);
+  assert.match(coordinator, /carPlay\.connect\(interfaceController\)/);
+  const factory = fs.readFileSync(path.join(ios, "CarPlayVoiceTemplateFactory.swift"), "utf8");
+  assert.match(factory, /#available\(iOS 26\.4, \*\)/);
+  assert.match(factory, /case \.ready, \.error:[\s\S]*?\[\.listen, \.home\]/);
+  assert.match(factory, /return \[\.stop, \.end\]/);
+  assert.match(factory, /return \[\.mute, \.end\]/);
+  const snapshot = fs.readFileSync(path.join(ios, "AmbleCarPlaySnapshot.swift"), "utf8");
+  assert.match(snapshot, /prefix\(12\)/);
+  assert.match(snapshot, /prefix\(11\)/);
+  const module = fs.readFileSync(path.join(ios, "AmbleCallPlatformModule.swift"), "utf8");
+  assert.match(module, /"onCarPlayAction"/);
+  assert.match(module, /setCarPlaySnapshot/);
+  assert.match(module, /carPlayPreferences/);
+  // The production app config names the granted entitlement for its real App ID.
+  const config = fs.readFileSync(path.resolve(__dirname, "../app.config.js"), "utf8");
+  assert.match(config, /com\.apple\.developer\.carplay-voice-based-conversation/);
+});
+
+test("a production build with CarPlay applies the entitlement and scene to its plist", () => {
+  const { applyAmbleIdentity } = require("../amble-product.cjs");
+  const withCallPlatform = require("./with-call-platform");
+  const configured = applyAmbleIdentity(
+    {
+      expo: {
+        name: "Amble",
+        plugins: ["expo-router"],
+        ios: { bundleIdentifier: "net.lyrestudio.lyre" },
+        android: {},
+        extra: {},
+      },
+    },
+    {},
+  ).expo;
+  const entry = configured.plugins.find(
+    (plugin) => Array.isArray(plugin) && plugin[0] === withCallPlatform,
+  );
+  assert.equal(configured.ios.bundleIdentifier, "net.lyrestudio.lyre");
+  assert.ok(entry, "production includes the call-platform plugin by default");
+  const entitlements = applyCallPlatformEntitlements({}, entry[1]);
+  assert.equal(entitlements[CARPLAY_ENTITLEMENT], true);
+  const plist = applyCallPlatformInfo({}, entry[1]);
+  assert.equal(plist.AmbleCallPlatform.carplay, true);
+  assert.equal(
+    plist.UIApplicationSceneManifest.UISceneConfigurations
+      .CPTemplateApplicationSceneSessionRoleApplication[0].UISceneDelegateClassName,
+    CARPLAY_DELEGATE,
+  );
 });

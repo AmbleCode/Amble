@@ -1,155 +1,591 @@
+// Amble in the car: the full CarPlay voice and browse surfaces, adapted from Hermes Conduit
+// (Conduit/CarPlay/CarPlayVoiceCoordinator.swift, CarPlayVoiceSceneDelegate.swift and
+// CarPlayBrowseTemplates.swift). Portions Copyright (c) 2026 kaishi00 (MIT).
+// See legal/third-party-notices.txt.
+//
+// Built only into a build that declares the CarPlay voice-conversation entitlement. The car
+// screen is a state/control surface over Amble's own voice runtime: the phone publishes rows
+// and voice state in a snapshot and applies every tap through the same access, consent, host
+// and voice checks as the phone. No approval or destructive action is offered from the car.
+
 import CarPlay
-import Foundation
 import UIKit
 
-/// Amble in the car: the list of Bots the phone can call, and an end-call row. Built only into a
-/// `LYRE_CARPLAY=1` build, which also carries Apple's CarPlay voice-conversation entitlement.
-///
-/// The car does not start anything by itself. A tap writes the same call request the Siri intent
-/// writes, and Amble's existing call path applies its access, consent and voice checks first.
-///
-/// Main queue only: CarPlay scene delegates run there.
-/// Portions Copyright (c) 2026 kaishi00 (MIT). See legal/third-party-notices.txt.
+enum AmblePhoneScenePresence {
+  @MainActor
+  static var isInForeground: Bool {
+    UIApplication.shared.connectedScenes.contains { scene in
+      guard scene.session.role == .windowApplication else { return false }
+      switch scene.activationState {
+      case .foregroundActive, .foregroundInactive: return true
+      case .background, .unattached: return false
+      @unknown default: return false
+      }
+    }
+  }
+}
+
 final class AmbleCarPlay {
-  private enum Keys {
-    static let bots = "amble.botCall.bots"
-    static let request = "amble.botCall.request"
-    static let started = "amble.botCall.voiceStarted"
-    static let appEnded = "amble.botCall.voiceEnded"
-    static let systemEnded = "amble.botCall.callEnded"
+  private struct PresentedTemplate {
+    let template: CPVoiceControlTemplate
+    let controls: CarPlayVoiceControls
+    let shownState: CarPlayVoiceState
   }
 
-  /// CarPlay's driving list limit.
-  private static let maxRows = 12
-
   private let enabled: Bool
+  private let preferences: AmbleCarPlayPreferences
   private var interfaceController: CPInterfaceController?
+  private var snapshot: AmbleCarPlaySnapshot = .empty
+  private var home: CarPlayHome?
+  private var template: CPVoiceControlTemplate?
+  private var controls = CarPlayVoiceControls.initial
+  private var templateControls = CarPlayVoiceControls.initial
+  private var lastActivatedState: CarPlayVoiceState?
+  private var pendingPresentationState: CarPlayVoiceState?
+  private var isTemplatePresented = false
+  private var isBrowsing = false
+  private var selectedTab: CarPlayHomeTab?
+  private var pendingTabReselect: CarPlayHomeTab?
+  private var tabBarObserver: CarPlayTabBarObserver?
+  private var connectionGeneration: UInt64 = 0
+  private var didTemplateInstallFail = false
+  private var reselectTask: Task<Void, Never>?
+  private let earcons = CarPlayEarconPlayer()
+
   var onEvent: ((String, [String: Any]) -> Void)?
   /// Ends the system call in CallKit too, when the car asks.
   var onEndCall: (() -> Void)?
   var onConnectedChanged: ((Bool) -> Void)?
 
-  private struct CarBot {
-    let id: String
-    let name: String
-  }
-
-  init(enabled: Bool) {
+  init(enabled: Bool, preferences: AmbleCarPlayPreferences = .shared) {
     self.enabled = enabled
+    self.preferences = preferences
   }
 
   var isConnected: Bool { interfaceController != nil }
 
+  // MARK: - Lifecycle
+
+  @MainActor
   func connect(_ controller: CPInterfaceController) {
     guard enabled else { return }
+    connectionGeneration &+= 1
     interfaceController = controller
+    CarPlayBrowseTemplateFactory.carStyle = controller.carTraitCollection.userInterfaceStyle
+    lastActivatedState = nil
+    pendingPresentationState = nil
+    isTemplatePresented = false
+    isBrowsing = false
+    selectedTab = nil
+    pendingTabReselect = nil
+    didTemplateInstallFail = false
+    template = nil
+    home = nil
+    controls = controlsFromSnapshot()
+    templateControls = controls
+    installHome()
+    refreshHomeLists()
+    installVoiceTemplate(presenting: stateFromSnapshot(), replacing: nil)
     onConnectedChanged?(true)
-    refresh()
+    onEvent?("onCarPlayState", ["connected": true])
   }
 
+  @MainActor
   func disconnect() {
+    guard enabled else { return }
+    connectionGeneration &+= 1
+    reselectTask?.cancel()
+    reselectTask = nil
     interfaceController = nil
+    template = nil
+    home = nil
+    selectedTab = nil
+    pendingTabReselect = nil
+    tabBarObserver = nil
+    lastActivatedState = nil
+    pendingPresentationState = nil
+    isTemplatePresented = false
+    isBrowsing = false
+    didTemplateInstallFail = false
+    CarPlayVoiceArtwork.clearCache()
     onConnectedChanged?(false)
+    onEvent?(
+      "onCarPlayState",
+      ["connected": false, "phoneInForeground": AmblePhoneScenePresence.isInForeground])
   }
 
-  /// Rebuilds the list from the Bot names the phone last published for Siri and Shortcuts.
-  func refresh() {
-    guard let controller = interfaceController else { return }
-    let bots = readBots()
-    var items: [CPListItem] = bots.map { bot in
-      let item = CPListItem(text: bot.name, detailText: "Call")
-      item.handler = { [weak self] _, completion in
-        self?.startCall(bot)
-        completion()
+  @MainActor
+  func handleSceneWillEnterForeground() {
+    guard enabled, isConnected else { return }
+    syncFromSnapshot()
+  }
+
+  /// Applies the rows and voice state published by the phone.
+  @MainActor
+  func update(snapshotJson: String) {
+    guard enabled else { return }
+    guard let decoded = AmbleCarPlaySnapshot.decode(snapshotJson) else { return }
+    snapshot = decoded
+    guard isConnected else { return }
+    syncFromSnapshot()
+  }
+
+  @MainActor
+  func preferencesDidChange() {
+    guard enabled, isConnected, let home else { return }
+    home.tabBar.updateTemplates(home.templates(chatsFirst: preferences.choosesChatFirst))
+  }
+
+  // MARK: - Snapshot to templates
+
+  private func stateFromSnapshot() -> CarPlayVoiceState {
+    CarPlayVoiceState(rawValue: snapshot.voice.state) ?? .ready
+  }
+
+  private func controlsFromSnapshot() -> CarPlayVoiceControls {
+    CarPlayVoiceControls(
+      isMicrophoneMuted: snapshot.voice.muted,
+      canStopReply: snapshot.voice.canStopReply,
+      chatTitle: snapshot.voice.chatTitle,
+      errorTitleVariants: snapshot.voice.errorTitleVariants ?? []
+    )
+  }
+
+  @MainActor
+  private func syncFromSnapshot() {
+    guard isConnected else { return }
+    controls = controlsFromSnapshot()
+    refreshHomeLists()
+    let target = stateFromSnapshot()
+    if isBrowsing, target == .listening || target == .responding {
+      returnToVoiceScreen(presenting: target)
+      return
+    }
+    if template != nil, isTemplatePresented, !isBrowsing, templateControls != controls {
+      reinstallVoiceTemplate()
+    }
+    forward(target)
+  }
+
+  @MainActor
+  private func refreshHomeLists() {
+    guard let home else { return }
+    let handlers = makeBrowseHandlers()
+    let chat = activeChat()
+    home.talk.updateSections(
+      CarPlayBrowseTemplateFactory.talkSections(continuing: chat, handlers: handlers))
+    home.chats.updateSections(
+      CarPlayBrowseTemplateFactory.chatSections(
+        chats: snapshot,
+        placeholder: snapshot.placeholder,
+        attachedChatID: snapshot.activeChatId,
+        handlers: handlers
+      ))
+    home.voice.updateSections(
+      CarPlayBrowseTemplateFactory.voiceSections(
+        hosts: snapshot.hosts,
+        bots: snapshot.bots,
+        selectedHostId: snapshot.selectedHostId,
+        selectedBotId: snapshot.selectedBotId,
+        handlers: handlers
+      ))
+  }
+
+  private func activeChat() -> AmbleCarPlaySnapshot.Chat? {
+    guard let id = snapshot.activeChatId else { return nil }
+    return (snapshot.pinnedChats + snapshot.recentChats).first { $0.id == id }
+  }
+
+  @MainActor
+  private func installHome() {
+    guard interfaceController != nil else { return }
+    let home = CarPlayBrowseTemplateFactory.homeTemplate(chatsFirst: preferences.choosesChatFirst)
+    self.home = home
+    selectedTab = nil
+    let observer = CarPlayTabBarObserver { [weak self] selected in
+      self?.driverSelected(selected)
+    }
+    tabBarObserver = observer
+    home.tabBar.delegate = observer
+  }
+
+  private var firstHomeTab: CarPlayHomeTab {
+    preferences.choosesChatFirst ? .chats : .talk
+  }
+
+  private func driverSelected(_ selected: CPTemplate) {
+    guard let home,
+      let tab = CarPlayHomeTab.allCases.first(where: { home.list(for: $0) === selected })
+    else { return }
+    if pendingTabReselect != nil, tab == firstHomeTab { return }
+    pendingTabReselect = nil
+    selectedTab = tab
+  }
+
+  // MARK: - Voice template
+
+  @MainActor
+  private func installVoiceTemplate(
+    presenting initialState: CarPlayVoiceState,
+    replacing previous: PresentedTemplate?
+  ) {
+    guard let interfaceController else { return }
+    let generation = connectionGeneration
+    let builtControls = controls
+    let newTemplate = CarPlayVoiceTemplateFactory.makeTemplate(
+      controls: builtControls,
+      presenting: initialState,
+      scale: interfaceController.carTraitCollection.displayScale,
+      handlers: makeVoiceHandlers()
+    )
+    template = newTemplate
+    templateControls = builtControls
+    isTemplatePresented = false
+    didTemplateInstallFail = false
+    interfaceController.setRootTemplate(newTemplate, animated: false) { [weak self] success, error in
+      Task { @MainActor [weak self] in
+        self?.voiceTemplatePresented(
+          newTemplate,
+          success: success,
+          error: error,
+          controller: interfaceController,
+          generation: generation,
+          builtControls: builtControls,
+          initialState: initialState,
+          previous: previous
+        )
       }
-      return item
     }
-    if items.isEmpty {
-      let empty = CPListItem(text: "No Bots yet", detailText: "Add a Bot in Amble first")
-      empty.isEnabled = false
-      items.append(empty)
-    }
-    if let liveCall = liveSystemCall() {
-      let end = CPListItem(text: "End call", detailText: "Hang up")
-      end.handler = { [weak self] _, completion in
-        self?.endCall(liveCall)
-        completion()
+  }
+
+  @MainActor
+  private func voiceTemplatePresented(
+    _ newTemplate: CPVoiceControlTemplate,
+    success: Bool,
+    error: (any Error)?,
+    controller: CPInterfaceController,
+    generation: UInt64,
+    builtControls: CarPlayVoiceControls,
+    initialState: CarPlayVoiceState,
+    previous: PresentedTemplate?
+  ) {
+    let isReplacement = previous != nil
+    guard isCurrent(generation), interfaceController === controller,
+      template === newTemplate
+    else { return }
+    guard success, error == nil else {
+      if let previous {
+        restore(previous)
+        return
       }
-      items.insert(end, at: 0)
+      didTemplateInstallFail = true
+      showHomeInsteadOfVoiceScreen()
+      return
     }
-    let section = CPListSection(items: items, header: nil, sectionIndexTitle: nil)
-    controller.setRootTemplate(
-      CPListTemplate(title: "Amble", sections: [section]), animated: false, completion: nil)
+    isTemplatePresented = true
+    let pending = pendingPresentationState ?? initialState
+    pendingPresentationState = nil
+    lastActivatedState = pending
+    if isBrowsing {
+      putVoiceScreenAway()
+      return
+    }
+    if controls != builtControls {
+      reinstallVoiceTemplate()
+      return
+    }
+    if pending != initialState || isReplacement {
+      newTemplate.activateVoiceControlState(withIdentifier: pending.identifier)
+    }
   }
 
-  private func startCall(_ bot: CarBot) {
-    UserDefaults.standard.set(
-      ["botId": bot.id, "requestedAt": Date().timeIntervalSince1970 * 1000], forKey: Keys.request)
-    onEvent?("onCallAnswered", ["botId": bot.id, "carPlay": true])
-    // The row shows what the phone is about to do; the phone's check may still refuse.
-    guard let controller = interfaceController else { return }
-    let status = CPListItem(text: "Calling \(bot.name)", detailText: "Opening on your phone")
-    status.isEnabled = false
-    controller.pushTemplate(
-      CPListTemplate(
-        title: bot.name,
-        sections: [CPListSection(items: [status], header: nil, sectionIndexTitle: nil)]),
-      animated: true, completion: nil)
+  @MainActor
+  private func reinstallVoiceTemplate() {
+    let shown = shownState ?? stateFromSnapshot()
+    let previous = template.map {
+      PresentedTemplate(template: $0, controls: templateControls, shownState: shown)
+    }
+    pendingPresentationState = shown
+    lastActivatedState = nil
+    installVoiceTemplate(presenting: shown, replacing: previous)
   }
 
-  private func endCall(_ callId: String) {
-    UserDefaults.standard.set(callId, forKey: Keys.systemEnded)
+  @MainActor
+  private func restore(_ previous: PresentedTemplate) {
+    template = previous.template
+    templateControls = previous.controls
+    isTemplatePresented = true
+    lastActivatedState = previous.shownState
+    pendingPresentationState = nil
+    interfaceController?.setRootTemplate(previous.template, animated: false, completion: nil)
+    if isBrowsing { putVoiceScreenAway() }
+  }
+
+  @MainActor
+  private func showHomeInsteadOfVoiceScreen() {
+    guard let home, let interfaceController, !isBrowsing else { return }
+    isBrowsing = true
+    selectedTab = firstHomeTab
+    let generation = connectionGeneration
+    interfaceController.setRootTemplate(home.tabBar, animated: false) { [weak self] success, error in
+      if !success || error != nil { return }
+      Task { @MainActor [weak self] in
+        self?.homeShown(generation: generation, success: true, error: nil)
+      }
+    }
+  }
+
+  private var shownState: CarPlayVoiceState? {
+    isTemplatePresented ? lastActivatedState : pendingPresentationState
+  }
+
+  @MainActor
+  private func forward(_ target: CarPlayVoiceState, playsEarcon: Bool = true) {
+    guard isConnected, template != nil else { return }
+    if !isTemplatePresented {
+      let retained = pendingPresentationState
+      pendingPresentationState = target
+      if isBrowsing {
+        if playsEarcon, retained != target { playEarcon(from: retained, to: target) }
+        if target == .listening || target == .responding { returnToVoiceScreen(presenting: target) }
+      }
+      return
+    }
+    if isBrowsing {
+      if playsEarcon { playEarcon(from: shownState, to: target) }
+      pendingPresentationState = target
+      if target == .listening || target == .responding { returnToVoiceScreen(presenting: target) }
+      return
+    }
+    guard let activated = CarPlayVoiceStateActivation.activationTarget(
+      lastActivated: lastActivatedState, newState: target
+    ) else { return }
+    let previous = lastActivatedState
+    lastActivatedState = activated
+    template?.activateVoiceControlState(withIdentifier: activated.identifier)
+    if playsEarcon { playEarcon(from: previous, to: activated) }
+  }
+
+  @MainActor
+  private func playEarcon(from previous: CarPlayVoiceState?, to state: CarPlayVoiceState) {
+    guard preferences.playsSounds,
+      let earcon = CarPlayEarcon.forTransition(from: previous, to: state)
+    else { return }
+    earcons.play(earcon)
+  }
+
+  // MARK: - Handlers
+
+  private func makeVoiceHandlers() -> CarPlayVoiceActionHandlers {
+    let generation = connectionGeneration
+    func fenced(_ action: @escaping (AmbleCarPlay) -> Void) -> () -> Void {
+      { [weak self] in
+        guard let self, self.isCurrent(generation) else { return }
+        action(self)
+      }
+    }
+    return CarPlayVoiceActionHandlers(
+      startListening: fenced { $0.listenTapped() },
+      showHome: fenced { $0.showHome() },
+      toggleMicrophone: fenced { $0.sendAction(["type": "toggleMicrophone"]) },
+      endConversation: fenced { $0.endTapped() },
+      stopReply: fenced { $0.sendAction(["type": "stopReply"]) }
+    )
+  }
+
+  private func makeBrowseHandlers() -> CarPlayBrowseHandlers {
+    let generation = connectionGeneration
+    return CarPlayBrowseHandlers(
+      openChat: { [weak self] chat in
+        guard let self, self.isCurrent(generation) else { return }
+        self.openChat(chat)
+      },
+      newCall: { [weak self] in
+        guard let self, self.isCurrent(generation) else { return }
+        self.newCall()
+      },
+      selectBot: { [weak self] botId in
+        guard let self, self.isCurrent(generation) else { return }
+        self.sendAction(["type": "selectBot", "botId": botId])
+      },
+      selectHost: { [weak self] hostId in
+        guard let self, self.isCurrent(generation) else { return }
+        self.sendAction(["type": "selectHost", "hostId": hostId])
+      }
+    )
+  }
+
+  @MainActor
+  private func listenTapped() {
+    guard isConnected else { return }
+    pendingPresentationState = .processing
+    forward(.processing)
+    sendAction(["type": "listen"])
+  }
+
+  @MainActor
+  private func newCall() {
+    guard isConnected else { return }
+    returnToVoiceScreen(presenting: .processing)
+    pendingPresentationState = .processing
+    forward(.processing)
+    sendAction(["type": "newCall"])
+  }
+
+  @MainActor
+  private func openChat(_ chat: AmbleCarPlaySnapshot.Chat) {
+    guard isConnected else { return }
+    returnToVoiceScreen(presenting: .processing)
+    pendingPresentationState = .processing
+    forward(.processing)
+    sendAction(["type": "openChat", "chatId": chat.id])
+  }
+
+  @MainActor
+  private func endTapped() {
+    guard isConnected else { return }
     onEndCall?()
-    refresh()
+    sendAction(["type": "end"])
+    forward(.ready)
+    showHome(tab: preferences.choosesChatFirst ? .chats : nil)
   }
 
-  /// A system call whose voice call has not ended, as the phone recorded it.
-  private func liveSystemCall() -> String? {
-    guard let started = UserDefaults.standard.string(forKey: Keys.started), !started.isEmpty
-    else { return nil }
-    return UserDefaults.standard.string(forKey: Keys.appEnded) == started ? nil : started
+  private func sendAction(_ payload: [String: Any]) {
+    onEvent?("onCarPlayAction", payload)
   }
 
-  private func readBots() -> [CarBot] {
-    guard let raw = UserDefaults.standard.string(forKey: Keys.bots),
-          let data = raw.data(using: .utf8),
-          let rows = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]
-    else { return [] }
-    var seen = Set<String>()
-    var bots: [CarBot] = []
-    for row in rows {
-      guard let id = row["id"] as? String, !id.isEmpty, id.count <= 200,
-            let name = row["name"] as? String
-      else { continue }
-      let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-      guard !trimmed.isEmpty, trimmed.count <= 80, !seen.contains(id) else { continue }
-      seen.insert(id)
-      bots.append(CarBot(id: id, name: trimmed))
-      if bots.count == Self.maxRows { break }
+  // MARK: - Home
+
+  @MainActor
+  func showHome(tab: CarPlayHomeTab? = nil) {
+    guard isConnected, let home else { return }
+    if isBrowsing {
+      if let tab {
+        selectedTab = tab
+        home.tabBar.select(home.list(for: tab))
+      }
+      return
     }
-    return bots
+    if let shown = shownState, shown != .ready, shown != .error { return }
+    selectedTab = tab ?? firstHomeTab
+    isBrowsing = true
+    putVoiceScreenAway()
+  }
+
+  @MainActor
+  private func putVoiceScreenAway() {
+    guard isTemplatePresented, let home, let interfaceController else { return }
+    pendingPresentationState = lastActivatedState
+    lastActivatedState = nil
+    isTemplatePresented = false
+    let generation = connectionGeneration
+    interfaceController.setRootTemplate(home.tabBar, animated: false) { [weak self] success, error in
+      Task { @MainActor [weak self] in
+        self?.homeShown(generation: generation, success: success, error: error)
+      }
+    }
+  }
+
+  @MainActor
+  private func homeShown(
+    generation: UInt64, success: Bool, error: (any Error)?
+  ) {
+    guard isCurrent(generation), isBrowsing, let home else { return }
+    guard success, error == nil else {
+      returnToVoiceScreen(presenting: pendingPresentationState ?? stateFromSnapshot())
+      return
+    }
+    guard let tab = selectedTab, tab != firstHomeTab else { return }
+    pendingTabReselect = tab
+    reselectTask?.cancel()
+    reselectTask = Task { @MainActor [weak self] in
+      try? await Task.sleep(nanoseconds: 600_000_000)
+      guard let self, !Task.isCancelled, self.isCurrent(generation),
+        self.pendingTabReselect == tab
+      else { return }
+      self.pendingTabReselect = nil
+      guard self.isBrowsing, self.selectedTab == tab, self.home?.tabBar === home.tabBar else {
+        return
+      }
+      home.tabBar.select(home.list(for: tab))
+    }
+  }
+
+  @MainActor
+  private func returnToVoiceScreen(presenting: CarPlayVoiceState? = nil) {
+    isBrowsing = false
+    pendingTabReselect = nil
+    reselectTask?.cancel()
+    reselectTask = nil
+    guard isConnected, home != nil else { return }
+    controls = controlsFromSnapshot()
+    let state = presenting ?? pendingPresentationState ?? stateFromSnapshot()
+    pendingPresentationState = nil
+    installVoiceTemplate(presenting: state, replacing: nil)
+  }
+
+  @MainActor
+  func handleTemplateDidAppear(_ appeared: CPTemplate) {
+    guard let template, appeared === template, isTemplatePresented else { return }
+    refreshHomeLists()
+  }
+
+  @MainActor
+  func handleTemplateDidDisappear(_ disappeared: CPTemplate) {
+    guard isConnected, !isBrowsing, let template, disappeared === template else { return }
+    guard !(interfaceController?.templates.contains { $0 === template } ?? false) else { return }
+    isTemplatePresented = false
+    isBrowsing = true
+    lastActivatedState = nil
+    pendingPresentationState = nil
+    sendAction(["type": "end"])
+  }
+
+  private func isCurrent(_ generation: UInt64) -> Bool {
+    generation == connectionGeneration
   }
 }
 
 /// Declared in Info.plist as `AmbleCarPlaySceneDelegate`, only in a CarPlay build. The explicit
 /// Objective-C name keeps the lookup independent of the pod's module name.
 @objc(AmbleCarPlaySceneDelegate)
-public final class AmbleCarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
+public final class AmbleCarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate,
+  CPInterfaceControllerDelegate
+{
   public func templateApplicationScene(
     _ templateApplicationScene: CPTemplateApplicationScene,
     didConnect interfaceController: CPInterfaceController
   ) {
-    AmbleCallPlatform.shared.carPlay.connect(interfaceController)
+    MainActor.assumeIsolated {
+      interfaceController.delegate = self
+      AmbleCallPlatform.shared.carPlay.connect(interfaceController)
+    }
   }
 
   public func templateApplicationScene(
     _ templateApplicationScene: CPTemplateApplicationScene,
     didDisconnectInterfaceController interfaceController: CPInterfaceController
   ) {
-    AmbleCallPlatform.shared.carPlay.disconnect()
+    MainActor.assumeIsolated {
+      AmbleCallPlatform.shared.carPlay.disconnect()
+    }
   }
 
   public func sceneWillEnterForeground(_ scene: UIScene) {
-    AmbleCallPlatform.shared.carPlay.refresh()
+    MainActor.assumeIsolated {
+      AmbleCallPlatform.shared.carPlay.handleSceneWillEnterForeground()
+    }
+  }
+
+  public func templateDidAppear(_ aTemplate: CPTemplate, animated: Bool) {
+    MainActor.assumeIsolated {
+      AmbleCallPlatform.shared.carPlay.handleTemplateDidAppear(aTemplate)
+    }
+  }
+
+  public func templateDidDisappear(_ aTemplate: CPTemplate, animated: Bool) {
+    MainActor.assumeIsolated {
+      AmbleCallPlatform.shared.carPlay.handleTemplateDidDisappear(aTemplate)
+    }
   }
 }

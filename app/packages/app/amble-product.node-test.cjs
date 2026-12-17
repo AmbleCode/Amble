@@ -130,7 +130,15 @@ for (const development of [false, true]) {
     assert.deepEqual(result.extra.eas, AMBLE_EAS);
     assert.equal(result.ios.googleServicesFile, undefined);
     assert.equal(result.android.googleServicesFile, undefined);
-    assert.equal(result.plugins, plugins);
+    if (development) {
+      assert.equal(result.plugins, plugins);
+    } else {
+      const { withCallPlatform } = { withCallPlatform: require("./plugins/with-call-platform") };
+      assert.deepEqual(result.plugins, [
+        ...plugins,
+        [withCallPlatform, { backgroundAudio: false, voipPush: false, carplay: true }],
+      ]);
+    }
     assert.equal(result.android.permissions, permissions);
     assert.deepEqual(result.scheme, ["amble", "amble-foundation", "lyre", "lyre-foundation"]);
     assert.equal(result.ios.supportsTablet, true);
@@ -152,7 +160,7 @@ test("the build carries only an Amble Expo project ID, never an inherited one", 
     ambleBotCallsEnabled: false,
     ambleCallBackgroundAudio: false,
     ambleBotCallPush: false,
-    ambleCarPlay: false,
+    ambleCarPlay: true,
     eas: AMBLE_EAS,
   });
   const { exp } = getConfig(__dirname, { skipSDKVersionRequirement: true });

@@ -16,8 +16,7 @@ const settingsFor = (options = {}) => ({
   voipPush: options.voipPush === true,
   carplay: options.carplay === true,
 });
-const anyEnabled = (settings) =>
-  settings.backgroundAudio || settings.voipPush || settings.carplay;
+const anyEnabled = (settings) => settings.backgroundAudio || settings.voipPush || settings.carplay;
 
 function addBackgroundModes(plist, modes) {
   plist.UIBackgroundModes = [...new Set([...(plist.UIBackgroundModes ?? []), ...modes])];
@@ -27,9 +26,7 @@ function addBackgroundModes(plist, modes) {
 function addCarPlayScene(plist) {
   const manifest = plist.UIApplicationSceneManifest ?? {};
   const configurations = manifest.UISceneConfigurations ?? {};
-  const existing = Array.isArray(configurations[CARPLAY_ROLE])
-    ? configurations[CARPLAY_ROLE]
-    : [];
+  const existing = Array.isArray(configurations[CARPLAY_ROLE]) ? configurations[CARPLAY_ROLE] : [];
   const entry = {
     UISceneClassName: "CPTemplateApplicationScene",
     UISceneConfigurationName: "AmbleCarPlay",
@@ -60,7 +57,8 @@ function applyCallPlatformInfo(plist, options) {
   return plist;
 }
 
-/** The CarPlay voice-conversation entitlement is requested from Apple per app; only that build asks. */
+/** Apple granted CarPlay voice-based conversation for net.lyrestudio.lyre; the production
+ * app.config.js declares the entitlement too, and this keeps opt-in debug builds aligned. */
 function applyCallPlatformEntitlements(entitlements, options) {
   const settings = settingsFor(options);
   if (settings.carplay) entitlements[CARPLAY_ENTITLEMENT] = true;

@@ -1,3 +1,4 @@
+import AVFAudio
 import ExpoModulesCore
 import UIKit
 
@@ -37,6 +38,7 @@ public final class AmbleCallPlatform {
   private var ringing = false
   private var carPlayConnected = false
   private var eventSink: ((String, [String: Any]) -> Void)?
+  private var interruptionObserver: NSObjectProtocol?
 
   init(config: AmbleCallPlatformConfig) {
     self.config = config
@@ -48,6 +50,33 @@ public final class AmbleCallPlatform {
     carPlay.onEvent = { [weak self] name, payload in self?.send(name, payload) }
     carPlay.onEndCall = { [weak self] in self?.voip.endCallFromApp() }
     carPlay.onConnectedChanged = { [weak self] connected in self?.setCarPlay(connected) }
+    if config.carplay {
+      interruptionObserver = NotificationCenter.default.addObserver(
+        forName: AVAudioSession.interruptionNotification,
+        object: AVAudioSession.sharedInstance(),
+        queue: .main
+      ) { [weak self] note in
+        guard
+          let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+          let type = AVAudioSession.InterruptionType(rawValue: raw)
+        else { return }
+        switch type {
+        case .began:
+          self?.send("onAudioInterruption", ["phase": "began"])
+        case .ended:
+          let rawOptions = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+          let options = AVAudioSession.InterruptionOptions(rawValue: rawOptions)
+          self?.send(
+            "onAudioInterruption", ["phase": options.contains(.shouldResume) ? "ended" : "blocked"])
+        @unknown default:
+          break
+        }
+      }
+    }
+  }
+
+  deinit {
+    if let interruptionObserver { NotificationCenter.default.removeObserver(interruptionObserver) }
   }
 
   func setEventSink(_ sink: ((String, [String: Any]) -> Void)?) {
@@ -72,9 +101,7 @@ public final class AmbleCallPlatform {
   private func setCarPlay(_ value: Bool) {
     stateLock.lock()
     carPlayConnected = value
-    // The car list is only read while a CarPlay scene is up; refresh on the way in.
     stateLock.unlock()
-    if value { carPlay.refresh() }
   }
 
   /// Called from the app delegate at launch so a VoIP push can ring before React Native loads.
@@ -101,6 +128,32 @@ public final class AmbleCallPlatform {
     stateLock.lock()
     defer { stateLock.unlock() }
     return carPlayConnected
+  }
+
+  public var microphonePermission: String {
+    switch AVAudioSession.sharedInstance().recordPermission {
+    case .granted: return "granted"
+    case .denied: return "denied"
+    @unknown default: return "undetermined"
+    }
+  }
+
+  public var carPlayPreferences: [String: Bool] {
+    AmbleCarPlayPreferences.shared.asDictionary
+  }
+
+  /// Main queue only (the module calls it there).
+  public func setCarPlaySnapshot(_ snapshotJson: String) {
+    carPlay.update(snapshotJson: snapshotJson)
+  }
+
+  public func setCarPlayChooseChatFirst(_ enabled: Bool) {
+    AmbleCarPlayPreferences.shared.setChoosesChatFirst(enabled)
+    carPlay.preferencesDidChange()
+  }
+
+  public func setCarPlayPlaysSounds(_ enabled: Bool) {
+    AmbleCarPlayPreferences.shared.setPlaysSounds(enabled)
   }
 
   public func startCallAudio() {
@@ -131,7 +184,9 @@ public class AmbleCallAppDelegateSubscriber: ExpoAppDelegateSubscriber {
 public final class AmbleCallPlatformModule: Module {
   public func definition() -> ModuleDefinition {
     Name("AmbleCallPlatform")
-    Events("onVoIPToken", "onCallAnswered", "onCallEnded")
+    Events(
+      "onVoIPToken", "onCallAnswered", "onCallEnded",
+      "onCarPlayState", "onCarPlayAction", "onAudioInterruption")
 
     OnCreate {
       let platform = AmbleCallPlatform.shared
@@ -148,6 +203,8 @@ public final class AmbleCallPlatformModule: Module {
     Function("isRinging") { AmbleCallPlatform.shared.isRinging }
     Function("isCarPlayConnected") { AmbleCallPlatform.shared.isCarPlayConnected }
     Function("voipToken") { AmbleCallPlatform.shared.voipToken }
+    Function("microphonePermission") { AmbleCallPlatform.shared.microphonePermission }
+    Function("carPlayPreferences") { AmbleCallPlatform.shared.carPlayPreferences }
     AsyncFunction("startCallAudio") {
       AmbleCallPlatform.shared.startCallAudio()
     }.runOnQueue(.main)
@@ -156,6 +213,15 @@ public final class AmbleCallPlatformModule: Module {
     }.runOnQueue(.main)
     AsyncFunction("endSystemCall") {
       AmbleCallPlatform.shared.endSystemCall()
+    }.runOnQueue(.main)
+    AsyncFunction("setCarPlaySnapshot") { (snapshotJson: String) in
+      AmbleCallPlatform.shared.setCarPlaySnapshot(snapshotJson)
+    }.runOnQueue(.main)
+    AsyncFunction("setCarPlayChooseChatFirst") { (enabled: Bool) in
+      AmbleCallPlatform.shared.setCarPlayChooseChatFirst(enabled)
+    }.runOnQueue(.main)
+    AsyncFunction("setCarPlayPlaysSounds") { (enabled: Bool) in
+      AmbleCallPlatform.shared.setCarPlayPlaysSounds(enabled)
     }.runOnQueue(.main)
   }
 }
