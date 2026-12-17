@@ -646,7 +646,7 @@
     "category": "plugin",
     "license": "Apache-2.0",
     "status": "source",
-    "demoUnavailable": "Full-app panel demo capture is pending a native build and installed-host run in GitHub Actions.",
+    "demoUnavailable": "No demo available yet",
     "id": "craft-anything",
     "name": "Amble Craft Anything",
     "version": "0.2.7",

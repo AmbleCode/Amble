@@ -232,7 +232,13 @@ fn apply_input(harness: &mut Harness<'static, CraftApp>, event: &Value, scale: f
             let dx = event.get("dx").and_then(Value::as_f64).unwrap_or(0.0) as f32;
             let dy = event.get("dy").and_then(Value::as_f64).unwrap_or(0.0) as f32;
             harness.input_mut().events.push(egui::Event::PointerMoved(pos));
-            harness.input_mut().events.push(egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: egui::vec2(dx, dy), modifiers });
+            harness.input_mut().events.push(egui::Event::MouseWheel {
+                unit: egui::MouseWheelUnit::Point,
+                delta: egui::vec2(dx, dy),
+                phase: egui::TouchPhase::Move,
+                source: egui::MouseWheelSource::Unknown,
+                modifiers,
+            });
             true
         }
         "keyDown" | "keyUp" => {

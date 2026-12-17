@@ -22,8 +22,7 @@ async function workspaceDirectory(
   workspaceId: string,
 ): Promise<string> {
   const workspace = paseo.workspaces.ref(workspaceId);
-  const directory =
-    workspace.directory ?? (await workspace.refresh())?.workspaceDirectory ?? null;
+  const directory = workspace.directory ?? (await workspace.refresh())?.workspaceDirectory ?? null;
   if (!directory) throw new Error("This workspace has no folder on this computer.");
   return directory;
 }
@@ -47,14 +46,7 @@ export default function contribute(server: PluginServerContext) {
     const { execFile } = await import("node:child_process");
     const { promisify } = await import("node:util");
     const run = promisify(execFile);
-    const args = [
-      "--call-tool",
-      tool,
-      "--project",
-      project,
-      "--params",
-      JSON.stringify(params),
-    ];
+    const args = ["--call-tool", tool, "--project", project, "--params", JSON.stringify(params)];
     if (mode !== "project") args.push("--mode", mode);
     const { stdout } = await run(cli.path, args, {
       timeout: timeoutMs,

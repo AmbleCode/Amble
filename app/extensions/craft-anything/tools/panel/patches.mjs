@@ -11,7 +11,8 @@ export function applyPatches(root) {
     const full = path.join(root, file);
     const before = readFileSync(full, "utf8");
     const after = before.includes(from) ? before.replace(from, to) : before;
-    if (after === before) throw new Error(`${file}: patch anchor not found: ${String(from).slice(0, 80)}`);
+    if (after === before)
+      throw new Error(`${file}: patch anchor not found: ${String(from).slice(0, 80)}`);
     writeFileSync(full, after, "utf8");
   };
   const ui = (name) => path.join("crates", "ui-egui", "src", name);
@@ -39,11 +40,23 @@ export function applyPatches(root) {
     `        if self.beginner() || self.state.screen != Screen::Workbench {`,
     `        if false {`,
   );
-  replace(ui("state.rs"), `            screen: Screen::Home,`, `            screen: Screen::Workbench,`);
-  replace(ui("state.rs"), `            bottom: BottomTab::Agent,`, `            bottom: BottomTab::Jobs,`);
+  replace(
+    ui("state.rs"),
+    `            screen: Screen::Home,`,
+    `            screen: Screen::Workbench,`,
+  );
+  replace(
+    ui("state.rs"),
+    `            bottom: BottomTab::Agent,`,
+    `            bottom: BottomTab::Jobs,`,
+  );
 
   // Settings: hide AI and Builds (provider/model/key and builder settings are not part of this build).
-  replace(ui("settings_ui.rs"), `        (SettingsTab::Ai, "bot", "AI"),\n        (SettingsTab::Builds, "hammer", "Builds"),\n`, "");
+  replace(
+    ui("settings_ui.rs"),
+    `        (SettingsTab::Ai, "bot", "AI"),\n        (SettingsTab::Builds, "hammer", "Builds"),\n`,
+    "",
+  );
 
   // Workbench console: jobs and log only; agent chat and raw model streams are not shown.
   replace(
@@ -69,6 +82,14 @@ export function applyPatches(root) {
     `        let (home_rect, home) = ui.allocate_exact_size(Vec2::splat(22.0 * s), egui::Sense::click());
         icons::paint(ui, home_rect, "hammer", 22.0 * s, t.accent);`,
   );
-  replace(ui("titlebar.rs"), `ui.label(theme::label_text("Craft Anything", theme::LABEL * s).color(t.text).strong());`, `ui.label(theme::label_text("Amble Craft Anything", theme::LABEL * s).color(t.text).strong());`);
-  replace(ui("titlebar.rs"), `crate::usage::explain(u, "Since Craft Anything opened.")`, `crate::usage::explain(u, "Since Amble Craft Anything opened.")`);
+  replace(
+    ui("titlebar.rs"),
+    `ui.label(theme::label_text("Craft Anything", theme::LABEL * s).color(t.text).strong());`,
+    `ui.label(theme::label_text("Amble Craft Anything", theme::LABEL * s).color(t.text).strong());`,
+  );
+  replace(
+    ui("titlebar.rs"),
+    `crate::usage::explain(u, "Since Craft Anything opened.")`,
+    `crate::usage::explain(u, "Since Amble Craft Anything opened.")`,
+  );
 }

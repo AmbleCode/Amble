@@ -126,7 +126,13 @@ export const getCraftAnythingProject = defineRpc({
 /** Open a local path (file, folder, app or website address) as an inspection target. */
 export const openCraftAnythingTarget = defineRpc({
   name: "open_craft_anything_target",
-  input: z.object({ ...craftScope, path: z.string().min(1).max(4096), mode: z.enum(["clean-room", "deep"]).default("clean-room") }).strict(),
+  input: z
+    .object({
+      ...craftScope,
+      path: z.string().min(1).max(4096),
+      mode: z.enum(["clean-room", "deep"]).default("clean-room"),
+    })
+    .strict(),
   output: z.object({ result: z.unknown() }).strict(),
   agent: {
     title: "Open a Craft Anything target",

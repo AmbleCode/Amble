@@ -10,7 +10,16 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +30,10 @@ const target = path.join(root, "upstream");
 const check = process.argv.includes("--check");
 
 function git(cwd, args) {
-  return execFileSync("git", ["-C", cwd, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  return execFileSync("git", ["-C", cwd, ...args], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  }).trim();
 }
 
 /** Hash of every file path and its bytes, ignoring .git. */
@@ -49,7 +61,11 @@ function treeDigest(directory) {
 if (check) {
   assert.ok(existsSync(target), "upstream/ is missing; run node scripts/sync-upstream.mjs");
   const digest = treeDigest(target);
-  assert.equal(digest, pin.treeDigest, "upstream/ differs from the pinned baseline; the baseline is not edited in place");
+  assert.equal(
+    digest,
+    pin.treeDigest,
+    "upstream/ differs from the pinned baseline; the baseline is not edited in place",
+  );
   console.log(`upstream ${pin.commit.slice(0, 12)} clean (${digest.slice(0, 16)})`);
 } else {
   let source = process.env.UPSTREAM_SOURCE;
@@ -57,15 +73,39 @@ if (check) {
   if (!source) {
     temporary = mkdtempSync(path.join(tmpdir(), "craft-upstream-"));
     source = path.join(temporary, "repo");
-    execFileSync("git", ["clone", "--quiet", "--no-checkout", "--depth", "1", "--filter=blob:none", `https://github.com/${pin.repository}.git`, source], { stdio: "inherit" });
-    execFileSync("git", ["-C", source, "fetch", "--quiet", "--depth", "1", "origin", pin.commit], { stdio: "inherit" });
-    execFileSync("git", ["-C", source, "checkout", "--quiet", "--detach", "FETCH_HEAD"], { stdio: "inherit" });
+    execFileSync(
+      "git",
+      [
+        "clone",
+        "--quiet",
+        "--no-checkout",
+        "--depth",
+        "1",
+        "--filter=blob:none",
+        `https://github.com/${pin.repository}.git`,
+        source,
+      ],
+      { stdio: "inherit" },
+    );
+    execFileSync("git", ["-C", source, "fetch", "--quiet", "--depth", "1", "origin", pin.commit], {
+      stdio: "inherit",
+    });
+    execFileSync("git", ["-C", source, "checkout", "--quiet", "--detach", "FETCH_HEAD"], {
+      stdio: "inherit",
+    });
   }
   try {
-    assert.equal(git(source, ["rev-parse", "HEAD"]).slice(0, 40), pin.commit, "source checkout is not the pinned commit");
+    assert.equal(
+      git(source, ["rev-parse", "HEAD"]).slice(0, 40),
+      pin.commit,
+      "source checkout is not the pinned commit",
+    );
     const replacement = `${target}.new`;
     rmSync(replacement, { recursive: true, force: true });
-    cpSync(source, replacement, { recursive: true, filter: (from) => path.basename(from) !== ".git" });
+    cpSync(source, replacement, {
+      recursive: true,
+      filter: (from) => path.basename(from) !== ".git",
+    });
     rmSync(target, { recursive: true, force: true });
     cpSync(replacement, target, { recursive: true });
     rmSync(replacement, { recursive: true, force: true });
@@ -74,7 +114,9 @@ if (check) {
     const record = JSON.parse(readFileSync(recordFile, "utf8"));
     record.treeDigest = digest;
     writeFileSync(recordFile, `${JSON.stringify(record, null, 2)}\n`, "utf8");
-    console.log(`upstream ${pin.commit.slice(0, 12)} copied into ${path.relative(process.cwd(), target)} (${digest.slice(0, 16)})`);
+    console.log(
+      `upstream ${pin.commit.slice(0, 12)} copied into ${path.relative(process.cwd(), target)} (${digest.slice(0, 16)})`,
+    );
     console.log("Review the upstream diff, then commit upstream/ and UPSTREAM.json together.");
   } finally {
     if (temporary) rmSync(temporary, { recursive: true, force: true });

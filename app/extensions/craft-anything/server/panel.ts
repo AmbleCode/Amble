@@ -24,11 +24,15 @@ export class PanelManager {
     const binary = await resolveCli(this.root);
     if (!binary) throw new Error("Install the Craft Anything panel first.");
     const project = path.join(directory, "craft-anything.cany");
-    const child = spawn(binary.path, ["--project", project, "--width", "1280", "--height", "820", "--scale", "1"], {
-      env: { ...process.env, CRAFT_ANYTHING_CONFIG_DIR: path.join(this.root, "config") },
-      stdio: ["pipe", "pipe", "pipe"],
-      windowsHide: true,
-    });
+    const child = spawn(
+      binary.path,
+      ["--project", project, "--width", "1280", "--height", "820", "--scale", "1"],
+      {
+        env: { ...process.env, CRAFT_ANYTHING_CONFIG_DIR: path.join(this.root, "config") },
+        stdio: ["pipe", "pipe", "pipe"],
+        windowsHide: true,
+      },
+    );
     const session: Session = {
       process: child,
       listeners: new Set(),
@@ -96,7 +100,12 @@ export class PanelManager {
     session.process.stdin.write(`${JSON.stringify(line)}\n`);
   }
 
-  async stream(workspaceId: string, directory: string, send: (frame: Frame) => void, signal: AbortSignal): Promise<void> {
+  async stream(
+    workspaceId: string,
+    directory: string,
+    send: (frame: Frame) => void,
+    signal: AbortSignal,
+  ): Promise<void> {
     const session = await this.live(workspaceId, directory);
     if (session.lastFrame) send(session.lastFrame);
     await new Promise<void>((resolve) => {

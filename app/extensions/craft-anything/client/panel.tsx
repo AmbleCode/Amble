@@ -8,11 +8,7 @@ import {
   type ReactElement,
 } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import {
-  useRpc,
-  useSubscription,
-  type PluginWorkspacePanelProps,
-} from "@getpaseo/plugin/client";
+import { useRpc, useSubscription, type PluginWorkspacePanelProps } from "@getpaseo/plugin/client";
 import type { PluginTheme } from "@getpaseo/plugin";
 import {
   ScrollView,
@@ -259,7 +255,11 @@ function Surface({
       return { x: (event.clientX - rect.left) * scale, y: (event.clientY - rect.top) * scale };
     };
     const buttonName = (button: number) =>
-      button === 2 ? ("secondary" as const) : button === 1 ? ("middle" as const) : ("primary" as const);
+      button === 2
+        ? ("secondary" as const)
+        : button === 1
+          ? ("middle" as const)
+          : ("primary" as const);
     const onPointerDown = (event: PointerLike) => {
       event.preventDefault();
       element.focus();
@@ -336,7 +336,8 @@ function Surface({
       if (!canvasElement || !decode || !BlobType) return;
       const binary = decode(frame.png);
       const bytes = new Uint8Array(binary.length);
-      for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+      for (let index = 0; index < binary.length; index += 1)
+        bytes[index] = binary.charCodeAt(index);
       const blob = new BlobType([bytes], { type: "image/png" });
       const context = canvasElement.getContext("2d");
       if (!context) return;
@@ -398,12 +399,20 @@ function Surface({
         },
       })}
       {message ? (
-        <View pointerEvents="none" style={[styles.overlay, { backgroundColor: theme.colors.surface2 }]}>
-          <Text style={[styles.overlayText, { color: theme.colors.foregroundMuted }]}>{message}</Text>
+        <View
+          pointerEvents="none"
+          style={[styles.overlay, { backgroundColor: theme.colors.surface2 }]}
+        >
+          <Text style={[styles.overlayText, { color: theme.colors.foregroundMuted }]}>
+            {message}
+          </Text>
         </View>
       ) : null}
       {!focused && !message ? (
-        <View pointerEvents="none" style={[styles.overlay, { backgroundColor: theme.colors.surface2 }]}>
+        <View
+          pointerEvents="none"
+          style={[styles.overlay, { backgroundColor: theme.colors.surface2 }]}
+        >
           <Text style={[styles.overlayText, { color: theme.colors.foregroundMuted }]}>
             Click the workbench to type or use shortcuts.
           </Text>
