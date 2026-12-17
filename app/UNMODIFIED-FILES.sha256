@@ -92,7 +92,6 @@ b64325ce704ae02cbe1b07712ceb14d1402184c65f93750a1ea1f5953373a912  app/packages/a
 e5ff9310f6d10313f9a75a53098bf758e03753f27ef4af12e92008f56c4ff487  app/packages/app/e2e/browser/hoplite-model-discovery.real.spec.ts
 7adea4c73995e5319c4319f4a8b6c2693ce3ab458d7d5f7a585b81918e1a8573  app/packages/app/e2e/browser/icon-button-focus-ring.spec.ts
 7db21b39059dca4fe9caa9ec45d6cf693046ea3f396bece8426171d1f542e59b  app/packages/app/e2e/browser/import-session.opencode.real.spec.ts
-51730274657cf4096f7caa294636bab75cdfbcd2421b8692b86b3c87109cb9fe  app/packages/app/e2e/browser/keyboard-shortcut-sequence.spec.ts
 13837ab2b4f0fa090e6f97daf8b4a554979de657bb855ac6fbc8afc93f9b4da4  app/packages/app/e2e/browser/markdown-relative-links.spec.ts
 332a80637f14c35be20a7600ae0182d037c5c986b8ee1f2d71709c751d553f92  app/packages/app/e2e/browser/mermaid-fullscreen.spec.ts
 77ddfa7ba2da495adc0f64a3c55ad7f87e33aafeb42f9c91f5117cdc216c0f36  app/packages/app/e2e/browser/mermaid-streaming.spec.ts

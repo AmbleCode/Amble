@@ -5,7 +5,7 @@ import {
   gotoWorkspace,
   assertNewTabMenuTriggerVisible,
   openNewTabMenuWithShortcut,
-  clickNewChat,
+  openNewAgentMenuItem,
   openNewTerminalMenuItem,
   countTabsOfKind,
   waitForTabBar,
@@ -196,10 +196,12 @@ test.describe("Tab creation", () => {
     page,
   }) => {
     await gotoWorkspace(page, workspace.workspaceId);
+    // Time the app's response to the choice, not the test's own trip through the menu.
+    const agentItem = await openNewAgentMenuItem(page);
 
     const elapsed = await measureTileTransition(
       page,
-      () => clickNewChat(page),
+      () => agentItem.click(),
       composerLocator(page),
       10_000,
     );

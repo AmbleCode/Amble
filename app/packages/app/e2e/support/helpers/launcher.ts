@@ -99,6 +99,16 @@ export async function clickNewChat(page: Page): Promise<void> {
   await createAgentTabFromMenu(page);
 }
 
+/** Open the New tab menu and return its Agent item, for callers that time the click. */
+export async function openNewAgentMenuItem(page: Page): Promise<Locator> {
+  const trigger = page.getByTestId("workspace-new-tab-button").filter({ visible: true }).first();
+  await expect(trigger).toBeVisible({ timeout: 10_000 });
+  await trigger.click();
+  const item = page.getByTestId("workspace-new-tab-menu-agent").filter({ visible: true }).first();
+  await expect(item).toBeVisible({ timeout: 10_000 });
+  return item;
+}
+
 /** Choose Terminal from the pane-local `+` menu. */
 export async function clickNewTerminal(page: Page): Promise<void> {
   const item = await openNewTerminalMenuItem(page);

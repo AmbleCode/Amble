@@ -144,6 +144,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/host-version-after-daemon-restart.spec.ts`
 - `packages/app/e2e/browser/import-session-flow.spec.ts`
 - `packages/app/e2e/browser/keyboard-chord-modifier-step.spec.ts`
+- `packages/app/e2e/browser/keyboard-shortcut-sequence.spec.ts`
 - `packages/app/e2e/browser/launcher-tab.spec.ts`
 - `packages/app/e2e/browser/metadata-generation-settings.spec.ts`
 - `packages/app/e2e/browser/model-search-across-providers.spec.ts`
