@@ -66,8 +66,8 @@
   "inputs": [
     {
       "source": "legal/third-party-notices.txt",
-      "sha256": "eb795be5cc0ac605f7b123926f5645b7250dc92a449516b9fc619a54b67a2d1e",
-      "bytes": 258564
+      "sha256": "256a3730303bace776c76aa8c91a93d1cb67083f663e9bbba45c287c42fc1080",
+      "bytes": 258563
     },
     {
       "source": "legal/licenses/paseo-relay.txt",
