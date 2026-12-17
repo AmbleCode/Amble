@@ -248,4 +248,40 @@ describe("work-on-this-computer service", () => {
       message: "disk full",
     });
   });
+
+  it("revoking a class or forgetting an unpaired host aborts active work and clears grants", async () => {
+    let started = () => {};
+    const { service } = await setup({
+      response: 2,
+      run: (_operation, options) =>
+        new Promise<unknown>((_resolve, reject) => {
+          started();
+          options.signal?.addEventListener("abort", () => reject(new OperationAbortedError()), {
+            once: true,
+          });
+        }),
+    });
+    service.setEnabled("host-a", "Mac mini", true);
+    service.setClass("host-a", "read", true);
+    service.setClass("host-a", "change", true);
+    const firstStarted = new Promise<void>((resolve) => {
+      started = resolve;
+    });
+    const activeRead = service.execute(request("host-a", op()));
+    await firstStarted;
+    service.setClass("host-a", "read", false);
+    expect((await activeRead).status).toBe("outcome_unknown");
+    expect(service.status("host-a").classes).toEqual({
+      read: false,
+      change: true,
+      command: false,
+    });
+    service.forget("host-a");
+    expect(service.status("host-a").enabled).toBe(false);
+    expect(service.status("host-a").classes).toEqual({
+      read: false,
+      change: false,
+      command: false,
+    });
+  });
 });

@@ -1771,6 +1771,9 @@ async function bootstrap(): Promise<void> {
     virtualDisplaysAllowed: !isMacStoreHost,
   });
   closePreviewRtc = registerPreviewRtcIpc({ isTrustedRequest: isTrustedAppRequest });
+  const workOnThisComputer = registerDesktopWorkOnThisComputer({ requireAppRequest });
+  app.once("will-quit", () => workOnThisComputer.close());
+  const forgetWorkOnThisComputer = (serverId: string) => workOnThisComputer.forget(serverId);
   // Also mounts the safety-reporting IPC (see features/account-billing/account/mount.ts).
   const accountIpc = registerAccountIpc(isTrustedAppWindow, {
     onProviderSignedIn: () => focusAmbleCode(),
@@ -1778,6 +1781,7 @@ async function bootstrap(): Promise<void> {
       forgetAccountOwnerHosts(
         closeRemotePreviewViewers,
         accountIpc.accountAuthorization()?.accessToken,
+        forgetWorkOnThisComputer,
       ),
   });
   registerRemoteOwnerIpc(
@@ -1785,6 +1789,7 @@ async function bootstrap(): Promise<void> {
     closeRemotePreviewViewers,
     accountIpc.accountAuthorization,
     accountIpc.authorizeHostAdmission,
+    forgetWorkOnThisComputer,
   );
   configureOwnerRelayTransport(createOwnerRelaySocket);
   registerWindowManager({
@@ -1894,8 +1899,6 @@ async function bootstrap(): Promise<void> {
     requireAppRequest,
     isQuitting: () => desktopRecovery.isQuitting(),
   });
-  const workOnThisComputer = registerDesktopWorkOnThisComputer({ requireAppRequest });
-  app.once("will-quit", () => workOnThisComputer.close());
 
   // The first window of the session restores and persists saved geometry.
   const initialInternalNavigation = pendingInternalNavigation;
