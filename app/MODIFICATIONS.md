@@ -449,6 +449,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/provider-icons.test.ts`
 - `packages/app/src/components/provider-icons.ts`
 - `packages/app/src/components/provider-installation.tsx`
+- `packages/app/src/components/question-form-card.browser.test.tsx`
 - `packages/app/src/components/question-form-card.tsx`
 - `packages/app/src/components/rename-modal.tsx`
 - `packages/app/src/components/resize-handle-drag.ts`

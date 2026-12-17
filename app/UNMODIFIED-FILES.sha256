@@ -153,6 +153,7 @@ caa84f7465efd65b87a7f473c3e836c499e103d0008ce62a5c16168ed817b089  app/packages/a
 9d67f011308fa22530b74962cffac9241ac51592b7e52d6637cec51894f66f01  app/packages/app/e2e/browser/provider-settings-refresh.spec.ts
 5b5c9fee43fa6c045c59c4a849dd1965f601174265e98d924e78fb799c09fab3  app/packages/app/e2e/browser/provider-subagents.real.spec.ts
 3c665b42371d5fc2bf2782f36d68d710ff9eceab2b898a75d988f9fdc3106f5f  app/packages/app/e2e/browser/provider-task-list.real.spec.ts
+377a80fd82154695a76764993e076d34b07566dd9ac23256d1859cf2fd5a98ae  app/packages/app/e2e/browser/question-card-viewport.spec.ts
 9798139c9fe08e5f90585c5ef64873481dddecabb47d7308ff7099609629e072  app/packages/app/e2e/browser/question-prompt-pagination.spec.ts
 e6cda7bb1a85b123a14e0fbc09cadcb6c31618a79f9b2fb5fadb969e39d151bc  app/packages/app/e2e/browser/relay-deployment-reconnect.real.spec.ts
 384a991f0cf431ea57d8598d7015d4936690b434bae2f3273dffa499473cae8a  app/packages/app/e2e/browser/rewind-flow.claude.real.spec.ts
@@ -1041,7 +1042,6 @@ b374aacf80982323afa28c6885d612a7b2ba189bb493b7f95fd7927bc44bf66b  app/packages/a
 1753c75933ea63e436a437c0bf469d50c183fd9edbf3c10681b2a371ab43094c  app/packages/app/src/components/provider-update-progress.ts
 29267802d63a383d774d9b0e14f2b6e6e597dcd94e99ee63ebc01490cd7d2a71  app/packages/app/src/components/question-form-card-core.test.ts
 7c9b151d17d62b297904cf9e2a35bb4c9ee51b991f9798d472438c8dd5d36425  app/packages/app/src/components/question-form-card-core.ts
-1866bdb8d4f632a425ed5d542350b80e61d17327e5842d9c8bf36f7fe1471704  app/packages/app/src/components/question-form-card.browser.test.tsx
 443e24aa4c2b99ad78d13dd5de7fdc4dc956c843feee4d76ec3591cf392bdc90  app/packages/app/src/components/quitting-overlay.tsx
 aeb9faa995673a57ec378c5c76212feb873190bec92604491772c178b2caee8d  app/packages/app/src/components/realtime-voice-overlay.tsx
 c22780c8e18e4c9325b24d40b5c80e556eb86e77c2f2c605cd868be7a6561564  app/packages/app/src/components/rename-modal.test.tsx

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { within } from "@testing-library/dom";
@@ -175,6 +176,23 @@ describe("QuestionFormCard explicit navigation", () => {
     expect(card.onRespond).not.toHaveBeenCalled();
     card.submit();
     expect(card.submittedAnswers()).toEqual({ Provider: "Codex", Fruits: "Apple" });
+  });
+
+  it("opens the next question at the top after scrolling down the previous one", () => {
+    const tall = (question: string) => ({
+      question,
+      header: question,
+      options: Array.from({ length: 40 }, (_, i) => ({ label: `${question} option ${i}` })),
+      multiSelect: false,
+    });
+    const card = mountCard(tall("First tall"), [tall("Second tall")]);
+    const body = () => card.view.getByTestId("question-form-body");
+    card.check("First tall option 0");
+    act(() => {
+      body().scrollTop = 500;
+    });
+    act(() => card.view.getByRole("button", { name: "Next" }).click());
+    expect(body().scrollTop).toBe(0);
   });
 
   it("selects an option when its description is clicked without submitting", () => {
