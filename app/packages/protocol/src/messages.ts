@@ -12,7 +12,6 @@ import {
   SidebarSyncExchangeRequestSchema,
   SidebarSyncExchangeResponseSchema,
 } from "./sidebar-sync.js";
-import { AgentMessageSchema } from "./agent-message.js";
 import {
   AgentQueueCollection,
   ArchivedAgentHead,
@@ -2085,7 +2084,7 @@ const ToolCallDetailPayloadSchema: z.ZodType<ToolCallDetail, unknown> = z.discri
   ],
 );
 const ToolCallBasePayloadSchema = z.object({
-  agentMessage: AgentMessageSchema.optional(),
+  agentMessage: z.lazy(() => AgentMessageSchema).optional(),
   type: z.literal("tool_call"),
   callId: z.string(),
   name: z.string(),
@@ -2785,6 +2784,32 @@ export const AgentAttachmentSchema = z.discriminatedUnion("type", [
   ...StructuredAttachmentSchemas,
   TextAttachmentSchema,
 ]);
+
+/** Timeline images a received agent message carried. */
+const AgentMessageImageSchema = z.object({
+  data: z.string(),
+  mimeType: z.string(),
+  id: z.string().optional(),
+  fileName: z.string().optional(),
+  size: z.number().int().nonnegative().optional(),
+  path: z.string().optional(),
+});
+
+/** Semantic provenance, independent of provider envelopes and timeline presentation. */
+export const AgentMessageSchema = z.object({
+  event: z.enum(["message", "finished", "errored", "permission-required", "closed"]),
+  sender: z.object({
+    id: z.string().min(1),
+    serverId: z.string().min(1).optional(),
+    title: z.string().min(1).optional(),
+  }),
+  text: z.string(),
+  // COMPAT(agentMessageAttachments): additive; older peers ignore fields they do not know.
+  images: z.array(AgentMessageImageSchema).optional(),
+  attachments: z.array(AgentAttachmentSchema).optional(),
+});
+
+export type AgentMessage = z.infer<typeof AgentMessageSchema>;
 
 function normalizeAgentAttachments(input: unknown): AgentAttachment[] {
   if (!Array.isArray(input)) {

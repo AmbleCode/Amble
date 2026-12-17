@@ -342,6 +342,8 @@ export interface AgentRunOptions {
   assertRemoteExecutionAuthority?: () => Promise<void>;
   /** Host-stamped current caller for execution-host terminal authorization; never a wire field. */
   remoteExecutionActor?: { kind: "owner" };
+  /** Host-only run metadata: file attachments a peer message carried; never forwarded to providers. */
+  submittedAttachments?: readonly AgentAttachment[];
   /** Cancels pending image validation, not an independently running provider turn. */
   imageValidationSignal?: AbortSignal;
   /** Session/revocation lifetime for admitted image files, independent of socket attachment. */
