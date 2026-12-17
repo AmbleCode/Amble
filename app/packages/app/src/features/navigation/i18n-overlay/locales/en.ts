@@ -43,6 +43,7 @@ import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
@@ -72,6 +73,7 @@ export const enDelta = {
   failedReply: failedReplyResources.en,
   builtInTools: builtInToolsResources.en,
   agentLimit: agentLimitResources.en,
+  worktreeDirectory: worktreeDirectoryResources.en,
   secureKeys: secureKeysResources.en,
   agentReplyDelivery: agentReplyDeliveryResources.en,
   connectionUsage: connectionUsageResources.en,

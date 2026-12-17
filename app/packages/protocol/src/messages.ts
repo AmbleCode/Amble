@@ -917,6 +917,9 @@ export const MutableDaemonConfigSchema = z
     // COMPAT(agentLimit): added in 0.2.7. Presence advertises the setting; 0 is off. Older hosts
     // omit it and apps neither show nor send it.
     maxRunningAgents: z.number().int().min(0).max(1000).optional(),
+    // COMPAT(worktreeDirectory): added in 0.2.7. Where new worktrees go, with placeholders;
+    // absent on older hosts, which create them under the default root.
+    worktreeDirectory: z.string().max(1024).optional(),
     // COMPAT(whenUsageRunsOut): optional; presence advertises "When a limit is hit". Absent hosts only
     // continue chats with a switching list, after it is spent.
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
@@ -999,6 +1002,7 @@ export const MutableDaemonConfigPatchSchema = z
     autoRestart: z.boolean().optional(),
     notifyActiveClientFirst: z.boolean().optional(),
     maxRunningAgents: z.number().int().min(0).max(1000).optional(),
+    worktreeDirectory: z.string().max(1024).optional(),
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
     idleRuntimeCleanup: z.boolean().optional(),
     resumeOnStartup: z.boolean().optional(),
