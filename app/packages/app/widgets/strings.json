@@ -3,7 +3,13 @@
     "newChat": "New chat",
     "open": "Open",
     "bots": "Bots",
-    "description": "Start a new chat, open Amble or go to your Bots."
+    "description": "Start a new chat, open Amble or go to your Bots.",
+    "planLimits": "Plan limits",
+    "planLimitsDescription": "See how much of your plan's limits you've used, and when they reset.",
+    "planLimitsEmpty": "Open Amble and Usage to refresh your plan limits.",
+    "planLimitsOpen": "Open Amble and Usage to see your plan limits.",
+    "planLimitsUsed": "%d%% used",
+    "planLimitsResetsIn": "Resets in"
   },
   "ar": {
     "newChat": "محادثة جديدة",
