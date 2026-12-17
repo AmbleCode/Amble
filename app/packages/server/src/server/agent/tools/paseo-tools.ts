@@ -1692,7 +1692,7 @@ function createToolCatalog(
   ): Promise<void> {
     if (!callerAgentId) return;
     const caller = resolveCallerAgent();
-    if (!caller) return;
+    if (!caller) throw new PaseoToolInputError(`Parent agent ${callerAgentId} not found`);
     assertCallerTerminalPermission(
       caller,
       action === "read" ? "workspace.read" : "workspace.write",

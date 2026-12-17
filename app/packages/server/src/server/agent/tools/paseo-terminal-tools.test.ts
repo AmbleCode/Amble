@@ -182,6 +182,18 @@ describe("agent terminal tools authority", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it("refuses a calling agent that is no longer known", async () => {
+    const { catalog, terminalId, send, callerAgent } = createFixture();
+    callerAgent.id = "gone";
+    await expect(
+      catalog.executeTool("send_terminal_keys", { terminalId, keys: "x" }),
+    ).rejects.toThrow("not found");
+    await expect(catalog.executeTool("capture_terminal", { terminalId })).rejects.toThrow(
+      "not found",
+    );
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("enforces the caller's read-only permission mode", async () => {
     const planning = createFixture({ modeId: "plan" });
     await expect(
