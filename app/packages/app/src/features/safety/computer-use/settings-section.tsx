@@ -14,6 +14,7 @@ import type { EditingTextInputHandle } from "@/components/ui/text-input/types";
 import { parseAllowlist, toggleAllowlistApp } from "./allowlist";
 import { ComputerUseAppPicker } from "./app-picker";
 import { OwnerComputerUseBots } from "./bot-list";
+import { TalkControlSetting } from "./talk-control";
 
 export interface ComputerUseState {
   enabled: boolean;
@@ -46,14 +47,21 @@ export function ComputerUseSettingsSection({ serverId }: { serverId: string }) {
   const owner = getElectronHost()?.remoteOwner;
   const request = owner?.computerUse;
   return request ? (
-    <LocalSettings key={serverId} request={request} loadInstalledApps={owner?.computerUseApps} />
+    <LocalSettings
+      key={serverId}
+      serverId={serverId}
+      request={request}
+      loadInstalledApps={owner?.computerUseApps}
+    />
   ) : null;
 }
 
 function LocalSettings({
+  serverId,
   request,
   loadInstalledApps,
 }: {
+  serverId: string;
   request: OwnerRequest;
   /** Absent on a desktop build older than the browse picker; typing names still works. */
   loadInstalledApps?: () => Promise<{ apps: string[] }>;
@@ -224,6 +232,11 @@ function LocalSettings({
         </View>
       ) : null}
       <OwnerComputerUseBots state={state} request={request} />
+      <TalkControlSetting
+        serverId={serverId}
+        enabled={state?.enabled === true}
+        supported={state?.supported !== false}
+      />
       {loadInstalledApps ? (
         <ComputerUseAppPicker
           visible={browsing}

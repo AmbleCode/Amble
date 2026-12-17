@@ -1,5 +1,6 @@
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
+import { talkControlResources } from "./talk-control";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -43,6 +44,7 @@ import { publicLinkResources } from "./public-links";
 export const zhCNLocalePorted = {
   botsComputerPane: botsComputerPaneResources["zh-CN"],
   computerUseBots: computerUseBotsResources["zh-CN"],
+  talkControl: talkControlResources["zh-CN"],
   botsApprovalCard: botsApprovalCardResources["zh-CN"],
   botsHandoffCard: botsHandoffCardResources["zh-CN"],
   botsStanding: botsStandingResources["zh-CN"],

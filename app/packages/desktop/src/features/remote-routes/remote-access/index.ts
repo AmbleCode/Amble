@@ -475,6 +475,42 @@ export function registerRemoteOwnerIpc(
       .parse(await requestLocalOwner("computer-use", "/apps"));
     return result;
   });
+  handle("computerUseTalk", (input) => {
+    const request = z
+      .object({
+        action: z.literal("request"),
+        command: z.string().max(2100),
+        app: z.string().max(120),
+        mode: z.enum(["dry-run", "live"]),
+      })
+      .strict()
+      .safeParse(input);
+    if (request.success)
+      return requestLocalOwner("computer-use", "/talk", {
+        command: request.data.command,
+        app: request.data.app,
+        mode: request.data.mode,
+      });
+    const confirm = z
+      .object({
+        action: z.literal("confirm"),
+        token: z.string().min(1).max(120),
+        approve: z.boolean(),
+      })
+      .strict()
+      .safeParse(input);
+    if (confirm.success)
+      return requestLocalOwner("computer-use", "/talk/confirm", {
+        token: confirm.data.token,
+        approve: confirm.data.approve,
+      });
+    const stop = z
+      .object({ action: z.literal("stop") })
+      .strict()
+      .safeParse(input);
+    if (stop.success) return requestLocalOwner("computer-use", "/talk/stop", {});
+    throw new Error("COMPUTER_USE_REQUEST_INVALID");
+  });
   handle("publicLinks", (input) => {
     if (input === undefined) return requestLocalOwner("public-links", "/");
     const requested = z

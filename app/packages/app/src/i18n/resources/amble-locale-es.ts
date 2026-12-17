@@ -1,5 +1,6 @@
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
+import { talkControlResources } from "./talk-control";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -43,6 +44,7 @@ import { publicLinkResources } from "./public-links";
 export const esLocalePorted = {
   botsComputerPane: botsComputerPaneResources["es"],
   computerUseBots: computerUseBotsResources["es"],
+  talkControl: talkControlResources["es"],
   botsApprovalCard: botsApprovalCardResources["es"],
   botsHandoffCard: botsHandoffCardResources["es"],
   botsStanding: botsStandingResources["es"],

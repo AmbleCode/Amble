@@ -99,6 +99,8 @@ export interface ComputerUseServiceDependencies {
 
 export const COMPUTER_USE_IDLE_MS = 5 * 60_000;
 export const COMPUTER_USE_MAX_SESSIONS = 8;
+/** The fixed caller id used by the local owner's Talk, it clicks panel. */
+export const OWNER_TALK_CALLER = "owner-talk";
 /** How far up a chain of subagents a Stop is looked for. */
 const MAX_AGENT_ANCESTORS = 32;
 
@@ -190,6 +192,19 @@ export class ComputerUseService {
    * person's Stop revoked the host grant.
    */
   async call(callerAgentId: string, name: string, input: unknown): Promise<ComputerUseResult> {
+    return this.executeCall(callerAgentId, name, input, true);
+  }
+
+  /**
+   * Talk, it clicks: the local owner's own request. Same switch, allowlist, protected-app,
+   * platform and Stop checks as an agent call, but no agent admission or agent prompt.
+   */
+  async callAsOwner(name: string, input: unknown): Promise<ComputerUseResult> {
+    return this.executeCall(OWNER_TALK_CALLER, name, input, false);
+  }
+
+  /** Validates an app target for Talk (allowlisted, not Amble, switch and platform on). */
+  checkOwnerApp(app: string): void {
     this.assertUsable();
     const support = this.support();
     if (!support.supported) {
@@ -198,7 +213,31 @@ export class ComputerUseService {
         `Computer use needs macOS ${support.minimumMacosVersion ?? COMPUTER_USE_MINIMUM_MACOS} or later on this computer.`,
       );
     }
-    await this.assertAgentAllowed(callerAgentId);
+    const decision = decideComputerUseCall(
+      this.dependencies.readSettings(),
+      "desktop_get_app_state",
+      {
+        app,
+      },
+    );
+    if (decision.app) this.assertNotOwned(decision.app);
+  }
+
+  private async executeCall(
+    callerAgentId: string,
+    name: string,
+    input: unknown,
+    admitAgent: boolean,
+  ): Promise<ComputerUseResult> {
+    this.assertUsable();
+    const support = this.support();
+    if (!support.supported) {
+      throw new ComputerUseError(
+        "COMPUTER_USE_UNSUPPORTED_OS",
+        `Computer use needs macOS ${support.minimumMacosVersion ?? COMPUTER_USE_MINIMUM_MACOS} or later on this computer.`,
+      );
+    }
+    if (admitAgent) await this.assertAgentAllowed(callerAgentId);
     let settings = this.dependencies.readSettings();
     let decision = decideComputerUseCall(settings, name, input);
     let callInput = input;
@@ -210,15 +249,20 @@ export class ComputerUseService {
       this.assertNotOwned(decision.app);
       await this.trackAncestors(callerAgentId);
       if (this.control.isStopped(callerAgentId, decision.app)) {
-        await this.askToContinue(callerAgentId, decision.app);
-        // The answer can take minutes, so the switch and the allowlist are read again.
-        this.assertUsable();
-        settings = this.dependencies.readSettings();
-        decision = decideComputerUseCall(settings, name, input);
-        if (decision.app) this.assertNotOwned(decision.app);
-        // A newer Stop than the one just answered still holds.
-        if (decision.app && this.control.isStopped(callerAgentId, decision.app))
-          throw new ComputerUseError("COMPUTER_USE_STOPPED", STOPPED_MESSAGE);
+        if (admitAgent) {
+          await this.askToContinue(callerAgentId, decision.app);
+          // The answer can take minutes, so the switch and the allowlist are read again.
+          this.assertUsable();
+          settings = this.dependencies.readSettings();
+          decision = decideComputerUseCall(settings, name, input);
+          if (decision.app) this.assertNotOwned(decision.app);
+          // A newer Stop than the one just answered still holds.
+          if (decision.app && this.control.isStopped(callerAgentId, decision.app))
+            throw new ComputerUseError("COMPUTER_USE_STOPPED", STOPPED_MESSAGE);
+        } else {
+          // The owner pressed Run themselves in Settings; their new request resumes past Stop.
+          this.control.resume(callerAgentId, decision.app, this.control.stopLevel(callerAgentId));
+        }
       }
       // Resolve the approved name to a process on Windows, and only ever send that identity to
       // the helper. A name the helper would match against a window title never reaches it.
