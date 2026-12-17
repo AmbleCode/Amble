@@ -92,6 +92,13 @@ export const GENERATIVE_RESULT_TOOL_TEXT: Record<GenerativeResultTool, ToolText>
     shown:
       "The choices are on screen. The person's answer arrives as their next message; end your turn now.",
   },
+  show_review: {
+    title: "Ask the person to review options",
+    description:
+      "Show one to eight options for the person to review, such as logo ideas or layouts. The person marks each Approve, Change or Skip, can add a note under each, and sends the whole review once as their next message. This does not wait and approves nothing: end your turn after showing it and wait for their review.",
+    shown:
+      "The review card is on screen. The person's review arrives as their next message; end your turn now.",
+  },
   show_form: {
     title: "Ask the person to fill in a form",
     description:
