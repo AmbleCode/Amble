@@ -1,5 +1,6 @@
 // Hex <-> HSV. Adapted from react-colorful (MIT), github.com/omgovich/react-colorful,
 // src/utils/convert.ts. Copyright (c) 2020 Vlad Shilov
+// Moved from features/navigation/app-background so the Bot gradient ball picker can share it.
 
 /** h in degrees, 0 to 360; s and v from 0 to 1. */
 export interface Hsv {

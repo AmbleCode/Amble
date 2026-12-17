@@ -6,7 +6,7 @@ const [MascotChoiceValue, useChoices] = createPortalContext<ReadonlyMap<string, 
 
 /**
  * Supplies each bot's saved icon to every mascot beneath it, so the sidebar, headers, pages and
- * settings all show the same character without each call site passing the bot.
+ * settings all show the same look without each call site passing the bot.
  */
 export function MascotChoiceProvider({
   dots,

@@ -46,7 +46,7 @@ import {
   type Level,
   type Mode,
 } from "./contrast";
-import { ColorPicker } from "./color-picker";
+import { ColorPicker } from "@/components/ui/color-picker";
 import { BackgroundFill } from "./layer";
 import { pickBackgroundPicture } from "./pick-picture";
 import { useBackgroundStore } from "./store";
@@ -129,7 +129,7 @@ function ColorField(props: {
         </Pressable>
         <HexField {...props} />
       </View>
-      {open ? <ColorPicker {...props} /> : null}
+      {open ? <ColorPicker {...props} testID={`app-background-${props.id}`} /> : null}
     </View>
   );
 }

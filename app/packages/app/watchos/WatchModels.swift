@@ -155,7 +155,9 @@ struct WatchBotLook: Codable, Equatable {
   let kind: String
   var id: String? = nil
   var color: Int? = nil
-  /// A pet picture, the character shown until it arrives, and who drew it.
+  /// A custom gradient ball's two or three hex stops.
+  var colors: [String]? = nil
+  /// A pet picture and who drew it.
   var rev: String? = nil
   var fallback: String? = nil
   var credit: String? = nil
