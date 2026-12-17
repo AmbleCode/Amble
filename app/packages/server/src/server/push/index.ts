@@ -223,6 +223,12 @@ export function createPushNotifications(
       return;
     }
     const identities = new Map(subscribers.map((subscriber) => [subscriber.token, subscriber]));
+    const sounds = new Map(
+      subscribers.map((subscriber) => [
+        subscriber.token,
+        subscriber.notificationSound ?? ("system" as const),
+      ]),
+    );
     await service.sendPush(
       tokens,
       payload,
@@ -240,6 +246,7 @@ export function createPushNotifications(
             .map(({ token }) => token),
         ),
       badges,
+      sounds,
     );
   };
 

@@ -80,7 +80,21 @@ const buildProfile = isFdroidBuild
       fdroidPlugins: [],
       purchasePlugins: [["expo-iap", { android: { store: "play" } }]],
       notificationPlugins: [
-        ["expo-notifications", { icon: "./assets/images/notification-icon.png", color: "#20744A" }],
+        [
+          "expo-notifications",
+          {
+            icon: "./assets/images/notification-icon.png",
+            color: "#20744A",
+            sounds: [
+              "./assets/notifications/notification_chime.wav",
+              "./assets/notifications/notification_ding.wav",
+              "./assets/notifications/notification_bell.wav",
+              "./assets/notifications/notification_marimba.wav",
+              "./assets/notifications/notification_bubble.wav",
+              "./assets/notifications/notification_soft.wav",
+            ],
+          },
+        ],
       ],
     };
 
