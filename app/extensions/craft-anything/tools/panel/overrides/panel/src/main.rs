@@ -130,6 +130,7 @@ fn run_panel(project: Option<PathBuf>, width: f32, height: f32, scale: f32) -> R
     });
     loop {
         // Commands are polled without blocking the render loop.
+        let mut changed = false;
         while let Ok(line) = rx.try_recv() {
             let Ok(command) = serde_json::from_str::<Value>(&line) else { continue };
             match command.get("type").and_then(Value::as_str).unwrap_or_default() {
@@ -140,22 +141,28 @@ fn run_panel(project: Option<PathBuf>, width: f32, height: f32, scale: f32) -> R
                     size.scale = command.get("scale").and_then(Value::as_f64).unwrap_or(size.scale as f64).clamp(0.5, 3.0) as f32;
                     harness.set_pixels_per_point(size.scale);
                     harness.set_size(egui::vec2(size.width / size.scale, size.height / size.scale));
-                    dirty = true;
+                    changed = true;
                 }
                 "open" => {
                     if let Some(path) = command.get("path").and_then(Value::as_str) {
                         harness.state_mut().open_path(PathBuf::from(path));
-                        dirty = true;
+                        changed = true;
                     }
                 }
                 "input" => {
                     if let Some(event) = command.get("event") {
                         apply_input(&mut harness, event, size.scale);
-                        dirty = true;
+                        changed = true;
                     }
                 }
                 _ => {}
             }
+        }
+        // Apply queued input/resize before the next frame is rendered.
+        if changed {
+            harness.step();
+            dirty = true;
+            last_poll = Instant::now();
         }
         // Background engine work finishes on threads; step at a small cadence while it may run.
         if last_poll.elapsed() >= Duration::from_millis(40) {

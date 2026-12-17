@@ -35,9 +35,12 @@ jobs:
           - name: windows-arm64
             os: windows-11-arm
             asset: craft-anything-panel-0.2.7-windows-arm64.zip
-          - name: macos-universal
+          - name: macos-x64
             os: macos-15
-            asset: craft-anything-panel-0.2.7-macos-universal.zip
+            target: x86_64-apple-darwin
+          - name: macos-arm64
+            os: macos-15
+            target: aarch64-apple-darwin
           - name: linux-x64
             os: ubuntu-24.04
             asset: craft-anything-panel-0.2.7-linux-x64.tar.gz
@@ -62,18 +65,24 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal
           rustup default stable
+          if [[ "${{ matrix.target }}" != "" ]]; then rustup target add "${{ matrix.target }}"; fi
           rustc --version
-      - name: Build macOS universal panel
-        if: matrix.name == 'macos-universal'
+      - name: Build macOS binary
+        if: startsWith(matrix.name, 'macos-')
         shell: bash
         run: |
-          rustup target add x86_64-apple-darwin aarch64-apple-darwin
-          node app/extensions/craft-anything/tools/panel/build.mjs --work "$RUNNER_TEMP/panel-x64" --target x86_64-apple-darwin --out "$RUNNER_TEMP/out/x64/craft-anything-panel"
-          node app/extensions/craft-anything/tools/panel/build.mjs --work "$RUNNER_TEMP/panel-arm64" --target aarch64-apple-darwin --out "$RUNNER_TEMP/out/arm64/craft-anything-panel"
-          mkdir -p "$RUNNER_TEMP/pkg"
-          lipo -create -output "$RUNNER_TEMP/pkg/craft-anything-panel" "$RUNNER_TEMP/out/x64/craft-anything-panel" "$RUNNER_TEMP/out/arm64/craft-anything-panel"
-          chmod +x "$RUNNER_TEMP/pkg/craft-anything-panel"
-          ditto -c -k --keepParent "$RUNNER_TEMP/pkg/craft-anything-panel" "$RUNNER_TEMP/${{ matrix.asset }}"
+          node app/extensions/craft-anything/tools/panel/build.mjs \
+            --work "$RUNNER_TEMP/panel-${{ matrix.name }}" \
+            --target "${{ matrix.target }}" \
+            --out "$RUNNER_TEMP/bin/craft-anything-panel"
+          chmod +x "$RUNNER_TEMP/bin/craft-anything-panel"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: startsWith(matrix.name, 'macos-')
+        with:
+          name: macbin-${{ matrix.name }}
+          path: ${{ runner.temp }}/bin/craft-anything-panel
+          if-no-files-found: error
+          retention-days: 7
       - name: Build Windows panel
         if: startsWith(matrix.name, 'windows-')
         shell: pwsh
@@ -88,6 +97,7 @@ jobs:
           chmod +x "$RUNNER_TEMP/pkg/craft-anything-panel"
           tar -C "$RUNNER_TEMP/pkg" -czf "$RUNNER_TEMP/${{ matrix.asset }}" craft-anything-panel
       - name: Record checksum
+        if: ${{ !startsWith(matrix.name, 'macos-') }}
         shell: bash
         run: |
           cd "$RUNNER_TEMP"
@@ -98,6 +108,7 @@ jobs:
           fi
           cat "${{ matrix.asset }}.sha256"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !startsWith(matrix.name, 'macos-') }}
         with:
           name: panel-${{ matrix.name }}
           path: |
@@ -106,8 +117,41 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  checksums:
+  macos-universal:
     needs: build
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macbin-macos-x64
+          path: bin/x64
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macbin-macos-arm64
+          path: bin/arm64
+      - name: Create universal binary and archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p pkg
+          lipo -create -output pkg/craft-anything-panel bin/x64/craft-anything-panel bin/arm64/craft-anything-panel
+          chmod +x pkg/craft-anything-panel
+          ASSET="craft-anything-panel-${VERSION}-macos-universal.zip"
+          ditto -c -k --keepParent pkg/craft-anything-panel "$ASSET"
+          shasum -a 256 "$ASSET" > "$ASSET.sha256"
+          cat "$ASSET.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: panel-macos-universal
+          path: |
+            craft-anything-panel-0.2.7-macos-universal.zip
+            craft-anything-panel-0.2.7-macos-universal.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  checksums:
+    needs: [build, macos-universal]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
