@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { ExternalBotsRequestSchema, ExternalBotsResponseMessageSchema } from "./external-bots.js";
 import { SessionInboundMessageSchema } from "./messages.js";
 
-test("external Bot management messages stay owner-scoped and strict", () => {
+test("external Bot management messages require HTTPS wake URLs and tolerate newer keys", () => {
   const request = {
     type: "external-bots.request" as const,
     requestId: "r1",
