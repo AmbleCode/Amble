@@ -33,7 +33,13 @@ describe("Plan limits widget snapshot", () => {
       now: 1765965600000,
       reports: [
         report("claude:work", "Claude", [
-          { id: "session", label: "5-hour session", shortLabel: "5h", usedPct: 24, resetsAt: "2026-12-17T15:00:00Z" },
+          {
+            id: "session",
+            label: "5-hour session",
+            shortLabel: "5h",
+            usedPct: 24,
+            resetsAt: "2026-12-17T15:00:00Z",
+          },
           { id: "weekly", label: "Weekly", usedPct: null, remainingPct: 40, resetsAt: null },
           { id: "model", label: "Sonnet", usedPct: 130 },
           { id: "extra", label: "Extra", usedPct: 10 },

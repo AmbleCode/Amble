@@ -14,9 +14,7 @@ function sharedRoot(): Directory | null {
   const containers = Paths.appleSharedContainers ?? {};
   const group = Object.keys(containers).find(
     (id) =>
-      id.startsWith("group.") &&
-      !id.endsWith(".watchkitapp") &&
-      !id.endsWith(".notifications"),
+      id.startsWith("group.") && !id.endsWith(".watchkitapp") && !id.endsWith(".notifications"),
   );
   return group ? containers[group] : null;
 }
