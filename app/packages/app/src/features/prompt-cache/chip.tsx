@@ -55,7 +55,7 @@ const styles = StyleSheet.create((theme) => ({
   dotCold: { backgroundColor: theme.colors.foregroundMuted },
   label: {
     color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.xs,
+    fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.medium,
   },
 }));
