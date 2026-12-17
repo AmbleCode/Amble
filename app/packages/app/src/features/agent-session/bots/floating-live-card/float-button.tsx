@@ -2,15 +2,22 @@
 // from Hermes Conduit (MIT, Copyright (c) 2026 Hermes Conduit):
 // ios/Conduit/Cards/FloatingLiveCardOverlay.swift (RichCardFloatButton).
 import { useCallback } from "react";
-import { Pressable } from "react-native";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { PictureInPicture2 } from "lucide-react-native";
 import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import { canFloatLiveCards } from "./bridge";
 import { floatingLiveCardController, type FloatingLiveCardSource } from "./controller";
 import { isFloatEligible } from "./model";
 import { useFloatingLiveCardSnapshot } from "./use-controller";
 import { useGenerativeText } from "../generative-results/frame";
+
+const ActiveFloatIcon = withUnistyles(PictureInPicture2, (theme) => ({
+  color: theme.colors.accent,
+}));
+const MutedFloatIcon = withUnistyles(PictureInPicture2, (theme) => ({
+  color: theme.colors.foregroundMuted,
+}));
 
 export function FloatCardButton({
   result,
@@ -20,7 +27,6 @@ export function FloatCardButton({
   source: FloatingLiveCardSource;
 }) {
   const tx = useGenerativeText();
-  const { theme } = useUnistyles();
   useFloatingLiveCardSnapshot();
   const input = { result, source };
   const floating = floatingLiveCardController.isFloating(input);
@@ -30,20 +36,17 @@ export function FloatCardButton({
   if (!isFloatEligible(result) || !canFloatLiveCards()) return null;
   const label = floating ? tx("stopFloating") : tx("floatCard");
   return (
-    <Pressable
+    <PressHighlight
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: floating }}
       hitSlop={6}
       onPress={press}
-      style={[styles.button, floating && { borderColor: theme.colors.borderAccent }]}
+      style={[styles.button, floating && styles.buttonFloating]}
       testID="bot-generative-float"
     >
-      <PictureInPicture2
-        size={14}
-        color={floating ? theme.colors.accent : theme.colors.foregroundMuted}
-      />
-    </Pressable>
+      {floating ? <ActiveFloatIcon size={14} /> : <MutedFloatIcon size={14} />}
+    </PressHighlight>
   );
 }
 
@@ -60,5 +63,8 @@ const styles = StyleSheet.create((theme) => ({
     borderWidth: 1,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface2,
+  },
+  buttonFloating: {
+    borderColor: theme.colors.borderAccent,
   },
 }));

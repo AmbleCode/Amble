@@ -2,10 +2,11 @@
 // the card state and this window draws it and sends controls back. Adapted from Hermes
 // Conduit (MIT, Copyright (c) 2026 Hermes Conduit): ios/Conduit/Cards/FloatingLiveCardOverlay.swift.
 import { useEffect, useState, type CSSProperties, type ReactElement } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { ScrollView, Text, View } from "react-native";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Maximize2, Minimize2, Pause, Play, RotateCcw, X } from "lucide-react-native";
 import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import { getFloatingLiveCardBridge } from "./bridge";
 import { liveCardDisplayTitle, liveCardPhase } from "./model";
 import { readFloatingLiveCardOverlayState, type FloatingLiveCardOverlayState } from "./protocol";
@@ -22,6 +23,19 @@ import {
   RecordCard,
   TableCard,
 } from "../generative-results/cards";
+
+const MutedPlayIcon = withUnistyles(Play, (theme) => ({ color: theme.colors.foregroundMuted }));
+const MutedPauseIcon = withUnistyles(Pause, (theme) => ({ color: theme.colors.foregroundMuted }));
+const MutedMinimizeIcon = withUnistyles(Minimize2, (theme) => ({
+  color: theme.colors.foregroundMuted,
+}));
+const MutedMaximizeIcon = withUnistyles(Maximize2, (theme) => ({
+  color: theme.colors.foregroundMuted,
+}));
+const MutedRestoreIcon = withUnistyles(RotateCcw, (theme) => ({
+  color: theme.colors.foregroundMuted,
+}));
+const MutedCloseIcon = withUnistyles(X, (theme) => ({ color: theme.colors.foregroundMuted }));
 
 function FloatingCardBody({ card }: { card: GenerativeResult }) {
   switch (card.component) {
@@ -64,7 +78,6 @@ const NO_DRAG_STYLE = { WebkitAppRegion: "no-drag" } as unknown as CSSProperties
 
 export function FloatingLiveCardOverlayRoot(): ReactElement | null {
   const bridge = getFloatingLiveCardBridge();
-  const { theme } = useUnistyles();
   const tx = useGenerativeText();
   const [state, setState] = useState<FloatingLiveCardOverlayState | null>(null);
 
@@ -86,18 +99,18 @@ export function FloatingLiveCardOverlayRoot(): ReactElement | null {
     bridge?.sendControl(control);
   };
   const phase = liveCardPhase(state.card);
-  const dotColor = state.paused
-    ? theme.colors.foregroundMuted
+  const dotStyle = state.paused
+    ? styles.dotMuted
     : phase === "problem"
-      ? theme.colors.statusDanger
-      : theme.colors.statusSuccess;
+      ? styles.dotDanger
+      : styles.dotSuccess;
   const title = liveCardDisplayTitle(state.card);
 
   return (
     <View style={styles.root} testID="floating-live-card">
       <View style={styles.header}>
         <div style={DRAG_STYLE}>
-          <View style={[styles.dot, { backgroundColor: dotColor }]} />
+          <View style={[styles.dot, dotStyle]} />
           <Text numberOfLines={1} style={styles.title}>
             {title}
           </Text>
@@ -105,7 +118,7 @@ export function FloatingLiveCardOverlayRoot(): ReactElement | null {
         </div>
         <View style={styles.actions}>
           <div style={NO_DRAG_STYLE}>
-            <Pressable
+            <PressHighlight
               accessibilityRole="button"
               accessibilityLabel={state.paused ? tx("floatResume") : tx("floatPause")}
               hitSlop={6}
@@ -113,15 +126,11 @@ export function FloatingLiveCardOverlayRoot(): ReactElement | null {
               style={styles.iconButton}
               testID="floating-live-card-pause"
             >
-              {state.paused ? (
-                <Play size={14} color={theme.colors.foregroundMuted} />
-              ) : (
-                <Pause size={14} color={theme.colors.foregroundMuted} />
-              )}
-            </Pressable>
+              {state.paused ? <MutedPlayIcon size={14} /> : <MutedPauseIcon size={14} />}
+            </PressHighlight>
           </div>
           <div style={NO_DRAG_STYLE}>
-            <Pressable
+            <PressHighlight
               accessibilityRole="button"
               accessibilityLabel={state.expanded ? tx("floatCollapse") : tx("floatExpand")}
               hitSlop={6}
@@ -129,15 +138,11 @@ export function FloatingLiveCardOverlayRoot(): ReactElement | null {
               style={styles.iconButton}
               testID="floating-live-card-expand"
             >
-              {state.expanded ? (
-                <Minimize2 size={14} color={theme.colors.foregroundMuted} />
-              ) : (
-                <Maximize2 size={14} color={theme.colors.foregroundMuted} />
-              )}
-            </Pressable>
+              {state.expanded ? <MutedMinimizeIcon size={14} /> : <MutedMaximizeIcon size={14} />}
+            </PressHighlight>
           </div>
           <div style={NO_DRAG_STYLE}>
-            <Pressable
+            <PressHighlight
               accessibilityRole="button"
               accessibilityLabel={tx("floatRestore")}
               hitSlop={6}
@@ -145,11 +150,11 @@ export function FloatingLiveCardOverlayRoot(): ReactElement | null {
               style={styles.iconButton}
               testID="floating-live-card-restore"
             >
-              <RotateCcw size={13} color={theme.colors.foregroundMuted} />
-            </Pressable>
+              <MutedRestoreIcon size={13} />
+            </PressHighlight>
           </div>
           <div style={NO_DRAG_STYLE}>
-            <Pressable
+            <PressHighlight
               accessibilityRole="button"
               accessibilityLabel={tx("floatClose")}
               hitSlop={6}
@@ -157,8 +162,8 @@ export function FloatingLiveCardOverlayRoot(): ReactElement | null {
               style={styles.iconButton}
               testID="floating-live-card-close"
             >
-              <X size={15} color={theme.colors.foregroundMuted} />
-            </Pressable>
+              <MutedCloseIcon size={15} />
+            </PressHighlight>
           </div>
         </View>
       </View>
@@ -197,6 +202,15 @@ const styles = StyleSheet.create((theme) => ({
     height: 7,
     borderRadius: theme.borderRadius.full,
     marginRight: theme.spacing[2],
+  },
+  dotMuted: {
+    backgroundColor: theme.colors.foregroundMuted,
+  },
+  dotDanger: {
+    backgroundColor: theme.colors.statusDanger,
+  },
+  dotSuccess: {
+    backgroundColor: theme.colors.statusSuccess,
   },
   title: {
     color: theme.colors.foreground,

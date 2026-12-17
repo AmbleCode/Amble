@@ -86,7 +86,7 @@ export class FloatingLiveCardController {
   private changed(render: boolean): void {
     if (render) this.revision += 1;
     this.snapshot = null;
-    for (const listener of [...this.listeners]) listener();
+    for (const listener of Array.from(this.listeners)) listener();
   }
 
   float(input: FloatingLiveCardInput, now: number = this.now()): boolean {

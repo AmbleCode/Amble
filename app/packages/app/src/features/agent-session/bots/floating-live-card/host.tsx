@@ -67,16 +67,16 @@ export function FloatingLiveCardHost(): null {
     if (overlay) {
       if (!opened.current) {
         opened.current = true;
-        void bridge
-          .open(overlay)
-          .then(() => {
+        void (async () => {
+          try {
+            await bridge.open(overlay);
             if (!opened.current) return;
             const current = buildFloatingOverlayState(floatingLiveCardController.getSnapshot());
             if (current) bridge.sendState(current);
-          })
-          .catch(() => {
+          } catch {
             opened.current = false;
-          });
+          }
+        })();
       } else {
         bridge.sendState(overlay);
       }
