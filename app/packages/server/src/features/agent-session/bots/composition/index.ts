@@ -1990,7 +1990,6 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     }),
     botLook: botsBotLookService,
     botRunSchedules: botsRunSchedules,
-<<<<<<< HEAD
     costHistory: {
       read: async (access, request) => {
         if (!access.ownerAllowed()) throw new Error("BOT_COST_HISTORY_DENIED");
@@ -2000,9 +1999,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         });
       },
     },
-=======
     botHandoffRules: botsHandoffRules,
->>>>>>> origin/feat/bot-handoff-rules-027
     roomTranscript: botsRoomTranscript,
     tracking: botsTracking.service,
     pets: botsPetsService,
