@@ -7,7 +7,8 @@ const en = {
   title: "Send to Amble",
   intro:
     "Choose a project to start a chat with these {{count}} shared items. Nothing is sent until you send them.",
-  intro_one: "Choose a project to start a chat with this shared item. Nothing is sent until you send it.",
+  intro_one:
+    "Choose a project to start a chat with this shared item. Nothing is sent until you send it.",
   intro_other:
     "Choose a project to start a chat with these {{count}} shared items. Nothing is sent until you send them.",
   skipped: "{{count}} shared items could not be read and were left out.",
@@ -15,7 +16,8 @@ const en = {
   skipped_other: "{{count}} shared items could not be read and were left out.",
   noProjects:
     "No projects are available. Open Amble, connect a computer and add a project, then share again.",
-  failed: "Could not prepare the shared items. Nothing was sent. Try again or cancel. (SHARE_IN_FAILED)",
+  failed:
+    "Could not prepare the shared items. Nothing was sent. Try again or cancel. (SHARE_IN_FAILED)",
   cancel: "Cancel",
   linkTitle: "New chat from a link",
   linkIntro: "Choose a project to start a chat with this text. Nothing is sent until you send it.",

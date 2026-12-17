@@ -46,7 +46,8 @@ export interface SharedSelection {
 /** Text and links shared into Amble, without losing a URL that rides beside a title. */
 function sharedText(intent: Pick<ShareIntent, "text" | "webUrl">): string | null {
   const text = typeof intent.text === "string" && intent.text.trim() ? intent.text.trim() : null;
-  const url = typeof intent.webUrl === "string" && intent.webUrl.trim() ? intent.webUrl.trim() : null;
+  const url =
+    typeof intent.webUrl === "string" && intent.webUrl.trim() ? intent.webUrl.trim() : null;
   if (!url) return text;
   if (!text) return url;
   if (text.includes(url)) return text;

@@ -61,11 +61,14 @@ describe("isShareInHandoffUrl", () => {
   });
 });
 
-
 describe("extractSharedContent", () => {
   it("keeps images, documents, text and a link from one share", () => {
     const result = extractSharedContent({
-      files: [file("image/png"), file("application/pdf", "file:///tmp/a.pdf"), file("text/plain", "file:///tmp/n.txt")],
+      files: [
+        file("image/png"),
+        file("application/pdf", "file:///tmp/a.pdf"),
+        file("text/plain", "file:///tmp/n.txt"),
+      ],
       text: "Notes",
       webUrl: "https://example.com",
     });
@@ -79,14 +82,24 @@ describe("extractSharedContent", () => {
   });
 
   it("uses the shared link when there is no separate text, without repeating it", () => {
-    expect(extractSharedContent({ files: null, text: null, webUrl: "https://a.b" }).text).toBe("https://a.b");
-    expect(extractSharedContent({ files: null, text: "https://a.b", webUrl: "https://a.b" }).text).toBe("https://a.b");
+    expect(extractSharedContent({ files: null, text: null, webUrl: "https://a.b" }).text).toBe(
+      "https://a.b",
+    );
+    expect(
+      extractSharedContent({ files: null, text: "https://a.b", webUrl: "https://a.b" }).text,
+    ).toBe("https://a.b");
     expect(extractSharedContent({ files: null, text: "  ", webUrl: null }).text).toBeNull();
   });
 
   it("bounds documents and counts unreadable files as skipped", () => {
-    const many = Array.from({ length: 13 }, (_, index) => file("application/pdf", `file:///tmp/${index}.pdf`));
-    const result = extractSharedContent({ files: [...many, file("image/png", "")], text: "hello", webUrl: null });
+    const many = Array.from({ length: 13 }, (_, index) =>
+      file("application/pdf", `file:///tmp/${index}.pdf`),
+    );
+    const result = extractSharedContent({
+      files: [...many, file("image/png", "")],
+      text: "hello",
+      webUrl: null,
+    });
     expect(result.documents).toHaveLength(10);
     expect(result.skippedCount).toBe(4);
     expect(result.text).toBe("hello");

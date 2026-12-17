@@ -89,6 +89,7 @@ saved base64 as the GitHub secret `IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64`
 `scripts/apple-signing.py`, and `config/apple/configure-ios.rb` signs the target with it.
 
 Owner steps at Apple (not done from the repo):
+
 1. Confirm App ID `net.lyrestudio.lyre.share-extension` exists and has the **App Groups**
    capability with `group.net.lyrestudio.lyre`.
 2. Confirm the phone App ID `net.lyrestudio.lyre` also has that App Group, and regenerate both
