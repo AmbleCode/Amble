@@ -3,6 +3,7 @@ const path = require("node:path");
 const {
   withAndroidManifest,
   withDangerousMod,
+  withEntitlementsPlist,
   withInfoPlist,
   withXcodeProject,
 } = require("expo/config-plugins");
@@ -10,12 +11,16 @@ const {
 const TARGET = "AmbleWidgets";
 const IOS_DEPLOYMENT_TARGET = "17.0";
 const ANDROID_RECEIVER = "org.amble.widgets.AmbleHomeWidget";
+const APP_GROUPS = "com.apple.security.application-groups";
 const SWIFT_SOURCES = [
   "AmbleWidgets.swift",
   "ReplyLiveActivity.swift",
+  "PlanLimitsWidget.swift",
   "AmbleReplyAttributes.swift",
   "WidgetStrings.swift",
 ];
+// The App Group already registered for the share extension and Watch (Apple Developer, 2026-12-03).
+const appGroupFor = (bundleIdentifier) => `group.${bundleIdentifier}`;
 const ANDROID_LOCALE_FOLDERS = { "pt-BR": "pt-rBR", "zh-CN": "zh-rCN" };
 const unquote = (value) => String(value ?? "").replace(/^"|"$/g, "");
 const extensionBundleFor = (bundleIdentifier) => `${bundleIdentifier}.widgets`;
@@ -35,7 +40,7 @@ function swiftStrings(strings) {
   const tables = Object.entries(strings)
     .map(
       ([locale, table]) =>
-        `    ${literal(locale)}: [${keys.map((key) => `${literal(key)}: ${literal(table[key])}`).join(", ")}],`,
+        `    ${literal(locale)}: [${keys.map((key) => `${literal(key)}: ${literal(table[key] ?? strings.en[key])}`).join(", ")}],`,
     )
     .join("\n");
   const accessors = keys
@@ -84,10 +89,24 @@ function extensionInfoPlist() {
 `;
 }
 
-function writeExtensionSources(iosRoot, appRoot) {
+function extensionEntitlements(bundleIdentifier) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+\t<key>${APP_GROUPS}</key>
+\t<array>
+\t\t<string>${appGroupFor(bundleIdentifier)}</string>
+\t</array>
+</dict>
+</plist>
+`;
+}
+
+function writeExtensionSources(iosRoot, appRoot, bundleIdentifier) {
   const destination = path.join(iosRoot, TARGET);
   fs.mkdirSync(destination, { recursive: true });
-  for (const file of ["AmbleWidgets.swift", "ReplyLiveActivity.swift"])
+  for (const file of ["AmbleWidgets.swift", "ReplyLiveActivity.swift", "PlanLimitsWidget.swift"])
     fs.copyFileSync(path.join(appRoot, "widgets", "ios", file), path.join(destination, file));
   fs.copyFileSync(
     path.join(appRoot, "modules", "amble-live-reply", "ios", "AmbleReplyAttributes.swift"),
@@ -98,6 +117,11 @@ function writeExtensionSources(iosRoot, appRoot) {
     swiftStrings(readStrings(appRoot)),
   );
   fs.writeFileSync(path.join(destination, "Info.plist"), extensionInfoPlist());
+  if (bundleIdentifier)
+    fs.writeFileSync(
+      path.join(destination, `${TARGET}.entitlements`),
+      extensionEntitlements(bundleIdentifier),
+    );
 }
 
 function configsOf(project, nativeTarget) {
@@ -143,6 +167,7 @@ function configureExtensionTarget(project, { bundleIdentifier, version, buildNum
     for (const source of SWIFT_SOURCES)
       project.addSourceFile(source, { target: created.uuid }, group.uuid);
     project.addFile("Info.plist", group.uuid);
+    project.addFile(`${TARGET}.entitlements`, group.uuid);
   }
   const parent = configsOf(project, project.getFirstTarget().firstTarget);
   for (const { comment, settings } of configsOf(project, target[1])) {
@@ -154,6 +179,7 @@ function configureExtensionTarget(project, { bundleIdentifier, version, buildNum
       PRODUCT_NAME: `"${TARGET}"`,
       PRODUCT_MODULE_NAME: TARGET,
       INFOPLIST_FILE: `"${TARGET}/Info.plist"`,
+      CODE_SIGN_ENTITLEMENTS: `"${TARGET}/${TARGET}.entitlements"`,
       CODE_SIGN_STYLE: "Automatic",
       IPHONEOS_DEPLOYMENT_TARGET: IOS_DEPLOYMENT_TARGET,
       TARGETED_DEVICE_FAMILY: '"1,2"',
@@ -185,6 +211,9 @@ function withEasAppExtension(config) {
   appExtensions.push({
     targetName: TARGET,
     bundleIdentifier: extensionBundleFor(bundleIdentifier),
+    entitlements: {
+      [APP_GROUPS]: [appGroupFor(bundleIdentifier)],
+    },
   });
   return {
     ...config,
@@ -363,8 +392,19 @@ function withIosWidgets(config) {
     mod.modResults.NSSupportsLiveActivities = true;
     return mod;
   });
+  next = withEntitlementsPlist(next, (mod) => {
+    const bundleIdentifier = mod.ios?.bundleIdentifier;
+    if (!bundleIdentifier) return mod;
+    const groups = Array.isArray(mod.modResults[APP_GROUPS]) ? mod.modResults[APP_GROUPS] : [];
+    mod.modResults[APP_GROUPS] = [...new Set([...groups, appGroupFor(bundleIdentifier)])];
+    return mod;
+  });
   return withXcodeProject(next, (mod) => {
-    writeExtensionSources(mod.modRequest.platformProjectRoot, mod.modRequest.projectRoot);
+    writeExtensionSources(
+      mod.modRequest.platformProjectRoot,
+      mod.modRequest.projectRoot,
+      mod.ios?.bundleIdentifier,
+    );
     configureExtensionTarget(mod.modResults, {
       bundleIdentifier: mod.ios?.bundleIdentifier,
       version: mod.version ?? "1.0.0",

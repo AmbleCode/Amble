@@ -27,6 +27,12 @@ import {
   appBadgeDelivery,
   subscribeAppBadgeDelivery,
 } from "@/features/navigation/app-badge/registration/index";
+import { ensureAndroidNotificationChannels } from "@/features/navigation/notifications/sound/android-channels";
+import {
+  readNotificationSound,
+  subscribeNotificationSound,
+  waitForNotificationSound,
+} from "@/features/navigation/notifications/sound/choice";
 
 const STORAGE_PREFIX = "@paseo:expo-push-token:";
 const ExpoPushTokenSchema = z.string().trim().min(1);
@@ -85,10 +91,7 @@ async function resolveToken(
   }
 
   if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("default", {
-      name: "default",
-      importance: Notifications.AndroidImportance.DEFAULT,
-    });
+    await ensureAndroidNotificationChannels();
   }
 
   const projectId = getExpoProjectId();
@@ -166,6 +169,9 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
           input.serverId,
           input.client.getLastServerInfoMessage()?.features?.pushAppBadge === true,
         ),
+        ...(input.client.getLastServerInfoMessage()?.features?.pushNotificationSound === true
+          ? { notificationSound: readNotificationSound() }
+          : {}),
       });
     }
   };
@@ -229,7 +235,7 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
     token = resolved.token;
   };
   const synchronize = async (): Promise<boolean> => {
-    await waitForNotificationPreferences();
+    await Promise.all([waitForNotificationPreferences(), waitForNotificationSound()]);
     // A failed settings read must not block registration; defaults apply.
     if (input.client.getLastServerInfoMessage()?.features?.pushNotificationPreferences === true) {
       preferences ??= await loadInitialPreferences(input.settingsDeps).catch(() => null);
@@ -338,6 +344,14 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
       console.warn("[PushNotifications] Failed to update the app icon number");
     }
   });
+  const unsubscribeSound = subscribeNotificationSound(() => {
+    if (input.client.getLastServerInfoMessage()?.features?.pushNotificationSound !== true) return;
+    try {
+      updateDeliveryPreference();
+    } catch {
+      console.warn("[PushNotifications] Failed to update the notification sound");
+    }
+  });
   const stopSubscription = () => {
     if (stopped) return;
     stopped = true;
@@ -349,6 +363,7 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
     unwatch();
     unsubscribeQueryCache();
     unsubscribeAppBadge();
+    unsubscribeSound();
   };
   const releaseOwnership = trackSubscription(input.serverId, stopSubscription);
   void refresh();

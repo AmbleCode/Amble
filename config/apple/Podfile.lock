@@ -3,6 +3,10 @@ PODS:
     - ExpoModulesCore
   - AmbleClientPreview (0.1.0):
     - ExpoModulesCore
+  - AmbleLiveReply (0.1.0):
+    - ExpoModulesCore
+  - AmbleUsageWidget (0.1.0):
+    - ExpoModulesCore
   - AmbleWake (0.1.0):
     - ExpoModulesCore
   - AmbleWatchCompanion (0.1.0):
@@ -2869,6 +2873,8 @@ PODS:
 DEPENDENCIES:
   - AmbleAgeAssurance (from `../modules/amble-age-assurance/ios`)
   - AmbleClientPreview (from `../modules/amble-client-preview/ios`)
+  - AmbleLiveReply (from `../modules/amble-live-reply/ios`)
+  - AmbleUsageWidget (from `../modules/amble-usage-widget/ios`)
   - AmbleWake (from `../modules/amble-wake/ios`)
   - AmbleWatchCompanion (from `../modules/amble-watch-companion/ios`)
   - AppCheckCore
@@ -3040,6 +3046,10 @@ EXTERNAL SOURCES:
     :path: "../modules/amble-age-assurance/ios"
   AmbleClientPreview:
     :path: "../modules/amble-client-preview/ios"
+  AmbleLiveReply:
+    :path: "../modules/amble-live-reply/ios"
+  AmbleUsageWidget:
+    :path: "../modules/amble-usage-widget/ios"
   AmbleWake:
     :path: "../modules/amble-wake/ios"
   AmbleWatchCompanion:
@@ -3341,10 +3351,12 @@ EXTERNAL SOURCES:
     :path: "../../../node_modules/react-native/ReactCommon/yoga"
 
 SPEC CHECKSUMS:
-  AmbleAgeAssurance: 928ec6dc464a9b473110b34db540f9cafe4ec846
-  AmbleClientPreview: 12737904aaa7d4fa8242ab81fc5311a5488bec93
-  AmbleWake: f1bf63032ef3071826e8fa16000e2bdf38f18026
-  AmbleWatchCompanion: e34f8a568eebdfc8258917a78e994814a8fa6e49
+  AmbleAgeAssurance: 9854d962bfcdda9dbae52b045ed1ceb0d7078880
+  AmbleClientPreview: 336e9e57fbc01f30e0598b7dbd7ef80719d15a40
+  AmbleLiveReply: d4d873065cd49eff3f2914e58a84b3c7aa40f44f
+  AmbleUsageWidget: ab6f9642063f2cca18bbdb5c2ab60f6d3f8a5453
+  AmbleWake: 79b75c7ef44f2bccf79cbe3cee09294a58daae19
+  AmbleWatchCompanion: 2b1862c807ddf0f7e78f7915ef659366bfa646bc
   AppAuth: 3a08d0739dfbebc98104f5baa69d23201122bfd9
   AppCheckCore: be8fce5469f68d7f6a29aa94b25f097409ff7fdc
   EXApplication: a727f05eb8592f0bc764f6ab8d51eacc158652ec
@@ -3404,11 +3416,11 @@ SPEC CHECKSUMS:
   hermes-engine: 8930e5f68b09f76e00ab617da3f7587e7262efd0
   NitroGoogleSignin: ed48f196113c614fa156e588313e76bb072066d7
   NitroModules: 8146b7b58cd5a478a21485fc2a0d542076f9f1ba
-  PaseoHardwareKeyboard: 2a39854a6a30bd468dd8c3f75bdb8038782e6a4d
-  PaseoPressFeedback: 7c66666a23df507751c1fdb1664f428db0e76d33
-  PaseoScroll: 77d50a760eb6ab2d54cbe96d0425b347d1211c89
-  PaseoTerminal: 99c054a1c4aa721c5107d1340b0dcda67cf3a1c7
-  PaseoWindowLayout: a9e9f38cbeeccd63b78ef9db3c693781dc8139c8
+  PaseoHardwareKeyboard: f298cb8118eed171543cd3c2cb40da38db9786b1
+  PaseoPressFeedback: 2fba33d6dc57f112b7985c8262f4d7ac9312ec70
+  PaseoScroll: 42a5aea2cdd820a07d8a6608bcf3e736e83fea13
+  PaseoTerminal: f8c454d24217a624d3c12b8a550bc77c8a718de4
+  PaseoWindowLayout: 53e83ad6495bca6cbf0ad40e7bab9428bfe3341b
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
   PromisesSwift: 217dea0fd5d2ad65222a109c48698add13cc1c5b
   RCTDeprecation: 96f68ebf33f8762466b01d57d6e873c4f30efb07

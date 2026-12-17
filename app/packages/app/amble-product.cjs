@@ -28,8 +28,9 @@ function withoutBackgroundAudio(plugins) {
   );
 }
 
-// Siri "Call a Bot" (docs/implementation/bot-calls-v023.md). Off by default. LYRE_BOT_CALLKIT adds
-// the system call screen and the voip and audio background modes, which App Review may refuse.
+// Siri "Call a Bot" (docs/implementation/bot-calls-v023.md). Normal mobile releases set
+// LYRE_BOT_CALLS=1. LYRE_BOT_CALLKIT stays off: it adds the system call screen and the voip and
+// audio background modes, which App Review may refuse, and CallKit is not offered in China.
 function withBotCallsWhenEnabled(plugins, env) {
   if (env.LYRE_BOT_CALLS !== "1") return plugins;
   const withBotCalls = require("./plugins/with-bot-calls");
