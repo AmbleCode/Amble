@@ -236,6 +236,7 @@ export class ConnectorsService {
    * sign-in is used as the agent would use it and never returned.
    */
   async tools(connectorId: string): Promise<{ tools: ConnectorToolSummary[]; partial: boolean }> {
+    this.assertPlan();
     const definition = this.definition(connectorId);
     const record = await this.requireRecord(connectorId);
     const name = record.managedServerName;
@@ -249,17 +250,20 @@ export class ConnectorsService {
     // The reviewed reader speaks streamable HTTP only.
     if (entry.type !== "http") throw new ConnectorToolsError(codes.TOOLS_UNSUPPORTED);
     const headers: Record<string, string> = { ...entry.headers };
+    this.assertPlan();
     if (record.authKind === "oauth2") {
       const header = await this.deps.oauth?.authorizationHeader(name, undefined, entry.url);
       if (!header) throw new ConnectorToolsError(codes.TOOLS_AUTHENTICATION);
       headers.Authorization = header;
     }
+    this.assertPlan();
     if (this.toolListings >= 2) throw new ConnectorToolsError(codes.TOOLS_LIMIT);
     this.toolListings += 1;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10_000);
     try {
       const result = await this.listTools({ url: entry.url, headers }, controller.signal);
+      this.assertPlan();
       return summarizeConnectorTools({ ...result, secrets: Object.values(headers) });
     } finally {
       clearTimeout(timer);
@@ -268,9 +272,13 @@ export class ConnectorsService {
     }
   }
 
+  private assertPlan(): void {
+    if (this.deps.planAllows?.() === false) throw new ConnectorsError(codes.PLAN_REQUIRED);
+  }
+
   async connect(input: ConnectorConnectInput): Promise<ConnectorActionResult> {
     const definition = this.definition(input.connectorId);
-    if (this.deps.planAllows?.() === false) throw new ConnectorsError(codes.PLAN_REQUIRED);
+    this.assertPlan();
     // A hidden app takes no new connection; a saved one can still sign in or replace its key.
     if (
       !isConnectorListed(definition.id) &&
@@ -284,8 +292,10 @@ export class ConnectorsService {
   }
 
   async test(connectorId: string): Promise<ConnectorActionResult> {
+    this.assertPlan();
     const definition = this.definition(connectorId);
     const record = await this.requireRecord(connectorId);
+    this.assertPlan();
     if (record.authKind === "oauth2") {
       const status = await this.oauthStatus(definition, record);
       const verified = status.state === "connected";
@@ -343,8 +353,10 @@ export class ConnectorsService {
 
   /** Force an OAuth refresh now. Key-auth accounts have nothing to refresh. */
   async refresh(connectorId: string): Promise<ConnectorActionResult> {
+    this.assertPlan();
     const definition = this.definition(connectorId);
     const record = await this.requireRecord(connectorId);
+    this.assertPlan();
     if (record.authKind !== "oauth2") {
       const next = { ...record, lastTestedAt: this.now() };
       await this.deps.accounts.set(next);

@@ -10,6 +10,7 @@ import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { findConnector } from "../connectors/catalog.js";
 import { ConnectorAccountStore } from "../connectors/store.js";
 import { ConnectorsService } from "../connectors/service.js";
+import { Session } from "../../../server/session.js";
 import { HostSettingsSession } from "../../../server/session/host-settings-session.js";
 import { createServiceConnectionToolPort } from "../service-connections/agent-tools.js";
 import { connectionFixture } from "../service-connections/test-fixtures.js";
@@ -135,6 +136,54 @@ describe("the linked-context tools", () => {
   });
 });
 
+it("blocks linked-context RPCs as soon as the plan drops", async () => {
+  let included = true;
+  const resolve = vi.fn(async () => ({ status: "unavailable", code: "not_found" }));
+  const emit = vi.fn();
+  const session = {
+    delivery: { requestSignal: new AbortController().signal },
+    agentManager: {
+      connectionsIncluded: () => included,
+      mayUseConnectedAccounts: () => true,
+    },
+    pairedDeviceStamp: () => undefined,
+    integrationContext: { resolve },
+    emit,
+  };
+  const dispatch = Reflect.get(Session.prototype, "dispatchIntegrationContextMessage") as (
+    message: unknown,
+  ) => Promise<void>;
+  const read = () =>
+    dispatch.call(session, {
+      type: "integrations.context.read.request",
+      requestId: "request",
+      url: "https://github.com/a/b/issues/1",
+    });
+
+  await read();
+  expect(resolve).toHaveBeenCalledTimes(1);
+  const refused = {
+    type: "integrations.context.read.response",
+    payload: {
+      requestId: "request",
+      result: { status: "unavailable", code: "forbidden", message: CONNECTIONS_PLAN_REQUIRED },
+    },
+  };
+  included = false;
+  await read();
+  expect(emit).toHaveBeenLastCalledWith(refused);
+  expect(resolve).toHaveBeenCalledTimes(1);
+
+  included = true;
+  resolve.mockImplementationOnce(async () => {
+    included = false;
+    return { status: "unavailable", code: "not_found" };
+  });
+  await read();
+  expect(emit).toHaveBeenLastCalledWith(refused);
+  expect(resolve).toHaveBeenCalledTimes(2);
+});
+
 describe("MCP app views", () => {
   it.each([true, false])("reach a connector app only when included: %s", (included) => {
     expect(planAllowedServer("amble-connector-github", connector, included)).toBe(
@@ -226,6 +275,34 @@ describe("connecting from the computer", () => {
     expect(service.list().length).toBeGreaterThan(0);
     expect(service.disconnect("gmail").providerId).toBe("gmail");
   });
+
+  it.each(["tools", "test", "refresh"] as const)(
+    "blocks connector %s once the plan drops",
+    async (operation) => {
+      const dir = await mkdtemp(path.join(tmpdir(), "amble-connections-plan-"));
+      dirs.push(dir);
+      const registry: Record<string, McpServerConfig> = {};
+      let included = true;
+      const service = new ConnectorsService({
+        accounts: new ConnectorAccountStore(path.join(dir, "accounts.json")),
+        planAllows: () => included,
+        listTools: async () => ({ tools: [], partial: false }),
+        registry: {
+          read: () => registry,
+          write: (write) => {
+            Object.assign(registry, write.servers);
+            return { ok: true } as never;
+          },
+        },
+      });
+      await service.connect({ connectorId: "linear", key: "synthetic-key" });
+      await expect(service[operation]("linear")).resolves.toBeDefined();
+      included = false;
+      await expect(service[operation]("linear")).rejects.toMatchObject({
+        code: "CONNECTOR_PLAN_REQUIRED",
+      });
+    },
+  );
 
   it("refuses a new app on Free and keeps what is saved removable", async () => {
     const dir = await mkdtemp(path.join(tmpdir(), "amble-connections-plan-"));
@@ -349,15 +426,16 @@ describe("what the computer remembers about the plan", () => {
     expect(next.launched()).toBe(false);
   });
 
-  it("allows a computer that never learned a plan, until it learns Free", async () => {
+  it("blocks a signed-out or headless computer until it learns a paid plan", async () => {
     const dir = await home();
     const clock = { now: start };
     const host = await boot(dir, clock);
-    expect(host.launched()).toBe(true);
-    host.withdraw();
-    expect(host.launched()).toBe(true);
-    host.free();
     expect(host.launched()).toBe(false);
+    host.withdraw();
+    expect(host.launched()).toBe(false);
+    host.paid();
+    expect(host.launched()).toBe(true);
+    await host.stop();
   });
 
   it.each(["not json", '{"plan":"paid","paidUntil":"tomorrow"}', "{}"])(
@@ -365,7 +443,7 @@ describe("what the computer remembers about the plan", () => {
     async (text) => {
       const dir = await home();
       await writeFile(path.join(dir, "connections-plan.json"), text);
-      expect((await boot(dir, { now: start })).launched()).toBe(true);
+      expect((await boot(dir, { now: start })).launched()).toBe(false);
     },
   );
 });
