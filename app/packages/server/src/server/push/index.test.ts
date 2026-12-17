@@ -155,6 +155,36 @@ describe("push notifications", () => {
     after.dispose();
   });
 
+  test("a push carries each phone's chosen notification sound, remembered across a restart", async () => {
+    const home = mkdtempSync(path.join(tmpdir(), "amble-push-sound-"));
+    homes.push(home);
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json({ data: [{ status: "ok" }, { status: "ok" }] }));
+    vi.stubGlobal("fetch", request);
+    const filePath = path.join(home, "tokens.json");
+    const before = createPushNotifications({ logger: createLogger(), filePath });
+    before.renew("tone", undefined, {
+      principalId: "owner",
+      clientId: "phone-a",
+      notificationSound: "bell",
+    });
+    before.renew("silent-default", undefined, { principalId: "owner", clientId: "phone-b" });
+    before.dispose();
+    const after = createPushNotifications({ logger: createLogger(), filePath });
+    await after.send({ title: "Finished", body: "Done" });
+    const sent = JSON.parse(request.mock.calls[0][1]!.body as string) as Array<{
+      to: string;
+      sound?: string;
+      channelId?: string;
+    }>;
+    expect(sent.map(({ to, sound, channelId }) => [to, sound, channelId])).toEqual([
+      ["tone", "notification_bell.wav", "amble-notification-bell"],
+      ["silent-default", "default", undefined],
+    ]);
+    after.dispose();
+  });
+
   test("disposed notification owner does not start a delivery", async () => {
     const home = mkdtempSync(path.join(tmpdir(), "amble-push-disposed-"));
     homes.push(home);

@@ -2,6 +2,10 @@
 import type pino from "pino";
 import { z } from "zod";
 import { notificationSenderPushFields } from "../../features/navigation/notification-avatars/index.js";
+import {
+  pushSoundFor,
+  type NotificationSoundId,
+} from "@getpaseo/protocol/notification-sound";
 
 export interface PushPayload {
   title: string;
@@ -15,7 +19,7 @@ interface ExpoPushMessage {
   title: string;
   body: string;
   data?: Record<string, unknown>;
-  sound?: "default";
+  sound?: string;
   /** iOS shows this on the app icon; Android ignores it. */
   badge?: number;
   categoryId?: string;
@@ -77,6 +81,7 @@ export class PushService {
     payload: PushPayload,
     getEligibleTokens: () => ReadonlySet<string> = () => new Set(tokens),
     badges?: ReadonlyMap<string, number>,
+    sounds?: ReadonlyMap<string, NotificationSoundId>,
   ): Promise<void> {
     if (tokens.length === 0 || this.lifetime.signal.aborted) {
       return;
@@ -87,19 +92,19 @@ export class PushService {
     // defaults to "high".
     const senderFields = notificationSenderPushFields(payload.data);
     const messages = [...new Set(tokens)].map((token) => {
+      const sound = pushSoundFor(sounds?.get(token));
       const message: ExpoPushMessage = {
         to: token,
         title: payload.title,
         body: payload.body,
         data: payload.data,
-        sound: "default",
+        sound: sound.sound,
         priority: "high",
       };
       if (senderFields.mutableContent) message.mutableContent = true;
-      if (payload.categoryId) {
-        message.categoryId = payload.categoryId;
-        message.channelId = "default";
-      }
+      if (payload.categoryId) message.categoryId = payload.categoryId;
+      const channelId = sound.channelId ?? (payload.categoryId ? "default" : undefined);
+      if (channelId) message.channelId = channelId;
       const badge = badges?.get(token);
       if (badge !== undefined) message.badge = badge;
       return message;

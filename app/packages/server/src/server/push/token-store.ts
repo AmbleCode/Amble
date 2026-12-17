@@ -16,9 +16,14 @@ import {
   type WorkspaceNotificationMutes,
 } from "@getpaseo/protocol/workspace-notifications";
 import { PushAppBadgeSchema, type PushAppBadge } from "@getpaseo/protocol/app-badge";
+import {
+  NotificationSoundSchema,
+  type NotificationSoundId,
+} from "@getpaseo/protocol/notification-sound";
 
 export interface PushSubscriberIdentity {
   appBadge?: PushAppBadge;
+  notificationSound?: NotificationSoundId;
   workspaceNotificationMutes?: WorkspaceNotificationMutes;
   clientId?: string;
   principalId?: string;
@@ -36,6 +41,7 @@ const StoredSubscriberIdentitySchema = z.object({
   principalId: z.string().optional(),
   mode: z.enum(["mine", "all", "off"]).optional(),
   appBadge: PushAppBadgeSchema.optional(),
+  notificationSound: NotificationSoundSchema.optional(),
 });
 
 export interface PushTokenSubscription extends PushSubscriber {
@@ -147,6 +153,7 @@ export class PushTokenStore {
       current.principalId === details.principalId &&
       current.mode === details.mode &&
       JSON.stringify(current.appBadge) === JSON.stringify(details.appBadge) &&
+      current.notificationSound === details.notificationSound &&
       JSON.stringify(current.workspaceNotificationMutes) ===
         JSON.stringify(details.workspaceNotificationMutes)
     ) {
@@ -158,6 +165,7 @@ export class PushTokenStore {
       principalId: details.principalId,
       mode: details.mode,
       appBadge: details.appBadge,
+      notificationSound: details.notificationSound,
       workspaceNotificationMutes: details.workspaceNotificationMutes,
       expiresAt: now + this.leaseMs,
       ...(nextPreferences !== undefined ? { preferences: nextPreferences } : {}),
