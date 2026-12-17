@@ -305,10 +305,8 @@ export const ExternalConnectorStateSchema = z
       invalid("Orphan external question");
     if (state.subscriptions.some((subscription) => !botIds.has(subscription.botId)))
       invalid("Orphan external event subscription");
-    if (state.oauthGrants.some((grant) => !botIds.has(grant.botId)))
-      invalid("Orphan OAuth grant");
-    if (state.oauthCodes.some((code) => !botIds.has(code.botId)))
-      invalid("Orphan OAuth code");
+    if (state.oauthGrants.some((grant) => !botIds.has(grant.botId))) invalid("Orphan OAuth grant");
+    if (state.oauthCodes.some((code) => !botIds.has(code.botId))) invalid("Orphan OAuth code");
     if (state.oauthPending.some((pending) => !botIds.has(pending.botId)))
       invalid("Orphan OAuth authorization request");
     if (state.deliveries.some((delivery) => !botIds.has(delivery.botId)))

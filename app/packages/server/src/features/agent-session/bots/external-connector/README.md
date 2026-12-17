@@ -44,7 +44,7 @@ to wake the vendors that support it.
     scheduled check-in (the Bot calls `check_in`; owner sees next check-in/last contact). No
     scraping, browser cookies, private endpoints or undocumented wake tricks are used.
 - Secrets at rest: one AES-256-GCM encrypted private state file (`store.key` + `state.enc`,
-    owner-only ACL where supported). Static tokens and consent keys are stored only as salted
+  owner-only ACL where supported). Static tokens and consent keys are stored only as salted
   SHA-256 hashes; wake tokens, OAuth pending/code/refresh material and webhook secrets live only
   inside the encrypted envelope. Callback URLs require HTTPS on port 443, resolve to public addresses
   only and are DNS-pinned with redirects/proxies disabled.
@@ -59,14 +59,14 @@ future relay-hosted connector front door would need relay hosting capacity and p
 
 **Vendor capability matrix (from official docs/report):**
 
-| Vendor | Add custom MCP connector | Wake in this PR | Login/plan |
-| --- | --- | --- | --- |
-| Grok Bot | Remote HTTPS MCP or command connector | Grok routine Webhook (instant) | Grok Bot on X Premium+/Super/Ultra or legacy Grok plans |
-| ChatGPT dots | Plugins → custom MCP server (OAuth/DCR/bearer) | MCP Events (instant) | ChatGPT plan/workspace with custom MCP enabled (verify on real account) |
-| Gemini | Settings → Connected Apps → custom app (DCR/OAuth) | Check-in schedule only (no documented custom wake) | Personal Google account, 18+, supported region |
-| Meta Muse | Ask Muse to create a custom connector / Settings connectors | Check-in schedule only | Meta Muse account |
-| Claude Duet | Claude connector settings (OAuth) | Check-in routine only | Claude plan; Duet cadence/limits apply |
-| Claude Code routines | claude.ai connector + routine | Routine `/fire` API trigger | Claude Pro/Max/Ultra/Team/Enterprise |
+| Vendor               | Add custom MCP connector                                    | Wake in this PR                                    | Login/plan                                                              |
+| -------------------- | ----------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------- |
+| Grok Bot             | Remote HTTPS MCP or command connector                       | Grok routine Webhook (instant)                     | Grok Bot on X Premium+/Super/Ultra or legacy Grok plans                 |
+| ChatGPT dots         | Plugins → custom MCP server (OAuth/DCR/bearer)              | MCP Events (instant)                               | ChatGPT plan/workspace with custom MCP enabled (verify on real account) |
+| Gemini               | Settings → Connected Apps → custom app (DCR/OAuth)          | Check-in schedule only (no documented custom wake) | Personal Google account, 18+, supported region                          |
+| Meta Muse            | Ask Muse to create a custom connector / Settings connectors | Check-in schedule only                             | Meta Muse account                                                       |
+| Claude Duet          | Claude connector settings (OAuth)                           | Check-in routine only                              | Claude plan; Duet cadence/limits apply                                  |
+| Claude Code routines | claude.ai connector + routine                               | Routine `/fire` API trigger                        | Claude Pro/Max/Ultra/Team/Enterprise                                    |
 
 **Not verified live here.** No paid vendor account or live hosted-agent connector was run in this
 work, and no tunnel or paid relay ingress was deployed. The MCP tools, OAuth/DCR/PKCE flow, callback

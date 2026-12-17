@@ -94,7 +94,9 @@ export function ExternalBotsSection({ serverId }: { serverId: string | null }) {
         return parsedStatus.bots[0]?.id ?? "";
       });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not load the external Bot connector.");
+      setError(
+        cause instanceof Error ? cause.message : "Could not load the external Bot connector.",
+      );
     } finally {
       setBusy(false);
     }
@@ -147,7 +149,11 @@ export function ExternalBotsSection({ serverId }: { serverId: string | null }) {
         vendor: vendor as never,
         ...(instructions.trim() ? { instructions: instructions.trim() } : {}),
       });
-      const result = created.result as { bot: ExternalBotSummary; token: string; consentKey: string };
+      const result = created.result as {
+        bot: ExternalBotSummary;
+        token: string;
+        consentKey: string;
+      };
       setCredentials({
         botName: result.bot.name,
         token: result.token,

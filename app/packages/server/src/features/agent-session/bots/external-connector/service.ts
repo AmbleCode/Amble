@@ -80,7 +80,12 @@ export interface ExternalConnectorServiceOptions {
   };
   autoProcessDeliveries?: boolean;
   deliveryIntervalMs?: number;
-  onQuestion?: (question: { id: string; botId: string; botName: string; taskId: string | null }) => void;
+  onQuestion?: (question: {
+    id: string;
+    botId: string;
+    botName: string;
+    taskId: string | null;
+  }) => void;
 }
 
 export interface ExternalBotAuth {
@@ -401,7 +406,10 @@ export class ExternalConnectorService {
 
   private requireConnectorUrl(state: ExternalConnectorState): string {
     if (!state.settings.publicBaseUrl) {
-      throw new ExternalConnectorError("EXTERNAL_BOTS_INVALID", "Set a public HTTPS address first.");
+      throw new ExternalConnectorError(
+        "EXTERNAL_BOTS_INVALID",
+        "Set a public HTTPS address first.",
+      );
     }
     return `${state.settings.publicBaseUrl}${EXTERNAL_CONNECTOR_ROUTE}`;
   }
@@ -433,7 +441,11 @@ export class ExternalConnectorService {
   }
 
   private wakeMethod(bot: ExternalBotRecord, state: ExternalConnectorState): string {
-    if (state.subscriptions.some((entry) => entry.botId === bot.id && entry.eventName === "task.created"))
+    if (
+      state.subscriptions.some(
+        (entry) => entry.botId === bot.id && entry.eventName === "task.created",
+      )
+    )
       return "chatgpt-mcp-events";
     if (bot.wake?.kind === "grok-routine-webhook") return "grok-routine-webhook";
     if (bot.wake?.kind === "claude-code-routine") return "claude-code-routine";
@@ -446,7 +458,11 @@ export class ExternalConnectorService {
 
   async configure(input: { enabled: boolean; publicBaseUrl?: string | null }) {
     const publicBaseUrl =
-      input.publicBaseUrl === undefined ? undefined : input.publicBaseUrl ? PublicBaseUrlSchema.parse(input.publicBaseUrl) : null;
+      input.publicBaseUrl === undefined
+        ? undefined
+        : input.publicBaseUrl
+          ? PublicBaseUrlSchema.parse(input.publicBaseUrl)
+          : null;
     return await this.transact((state) => {
       if (input.enabled && !(publicBaseUrl ?? state.settings.publicBaseUrl)) {
         throw new ExternalConnectorError("EXTERNAL_BOTS_INVALID", "Public HTTPS address required");
@@ -468,11 +484,7 @@ export class ExternalConnectorService {
     );
   }
 
-  async createBot(input: {
-    name: string;
-    vendor: ExternalBotVendor;
-    instructions?: string;
-  }) {
+  async createBot(input: { name: string; vendor: ExternalBotVendor; instructions?: string }) {
     const name = NameSchema.parse(input.name);
     const vendor = VendorSchema.parse(input.vendor);
     const instructions = input.instructions?.trim().slice(0, 16000) || undefined;
@@ -484,9 +496,7 @@ export class ExternalConnectorService {
       if (state.bots.length >= MAX_BOTS) {
         throw new ExternalConnectorError("EXTERNAL_BOTS_LIMIT", "Too many external bots");
       }
-      if (
-        state.bots.some((bot) => bot.name.toLowerCase() === name.toLowerCase())
-      ) {
+      if (state.bots.some((bot) => bot.name.toLowerCase() === name.toLowerCase())) {
         throw new ExternalConnectorError("EXTERNAL_BOTS_CONFLICT", "Bot name already exists");
       }
       const bot: ExternalBotRecord = {
@@ -503,7 +513,11 @@ export class ExternalConnectorService {
         currentTaskId: null,
       };
       state.bots.push(bot);
-      return { bot: { ...publicBot(bot), wakeMethod: this.wakeMethod(bot, state) }, token, consentKey };
+      return {
+        bot: { ...publicBot(bot), wakeMethod: this.wakeMethod(bot, state) },
+        token,
+        consentKey,
+      };
     });
   }
 
@@ -525,7 +539,11 @@ export class ExternalConnectorService {
       state.retiredRefresh = state.retiredRefresh.filter(
         (entry) => !removedGrants.has(entry.grantId),
       );
-      return { bot: { ...publicBot(bot), wakeMethod: this.wakeMethod(bot, state) }, token, consentKey };
+      return {
+        bot: { ...publicBot(bot), wakeMethod: this.wakeMethod(bot, state) },
+        token,
+        consentKey,
+      };
     });
   }
 
@@ -538,7 +556,9 @@ export class ExternalConnectorService {
       state.bots = state.bots.filter((entry) => entry.id !== botId);
       state.tasks = state.tasks.filter((task) => task.botId !== botId);
       state.questions = state.questions.filter((question) => question.botId !== botId);
-      state.subscriptions = state.subscriptions.filter((subscription) => subscription.botId !== botId);
+      state.subscriptions = state.subscriptions.filter(
+        (subscription) => subscription.botId !== botId,
+      );
       state.oauthGrants = state.oauthGrants.filter((grant) => grant.botId !== botId);
       state.oauthCodes = state.oauthCodes.filter((code) => code.botId !== botId);
       state.oauthPending = state.oauthPending.filter((pending) => pending.botId !== botId);
@@ -557,9 +577,7 @@ export class ExternalConnectorService {
           bot.updatedAt = at;
         }
         if (!paused) {
-          state.deliveries = state.deliveries.filter(
-            (delivery) => delivery.status !== "queued",
-          );
+          state.deliveries = state.deliveries.filter((delivery) => delivery.status !== "queued");
           for (const bot of state.bots) {
             for (const task of state.tasks.filter(
               (entry) => entry.botId === bot.id && entry.status === "queued",
@@ -662,8 +680,7 @@ export class ExternalConnectorService {
         .map((question) => ({
           ...publicQuestion(question),
           botName: state.bots.find((bot) => bot.id === question.botId)?.name ?? "External Bot",
-          taskTitle:
-            state.tasks.find((task) => task.id === question.taskId)?.title ?? null,
+          taskTitle: state.tasks.find((task) => task.id === question.taskId)?.title ?? null,
         })),
     );
   }
@@ -679,7 +696,8 @@ export class ExternalConnectorService {
     const at = this.now();
     return await this.transact((state) => {
       const question = state.questions.find((entry) => entry.id === questionId);
-      if (!question) throw new ExternalConnectorError("EXTERNAL_BOTS_NOT_FOUND", "Question not found");
+      if (!question)
+        throw new ExternalConnectorError("EXTERNAL_BOTS_NOT_FOUND", "Question not found");
       if (question.status !== "open")
         throw new ExternalConnectorError("EXTERNAL_BOTS_CONFLICT", "Question is not open");
       question.status = "answered";
@@ -698,7 +716,8 @@ export class ExternalConnectorService {
   async cancelQuestion(questionId: string) {
     return await this.transact((state) => {
       const question = state.questions.find((entry) => entry.id === questionId);
-      if (!question) throw new ExternalConnectorError("EXTERNAL_BOTS_NOT_FOUND", "Question not found");
+      if (!question)
+        throw new ExternalConnectorError("EXTERNAL_BOTS_NOT_FOUND", "Question not found");
       if (question.status === "open") question.status = "canceled";
       return publicQuestion(question);
     });
@@ -777,7 +796,9 @@ export class ExternalConnectorService {
       const currentTask = bot.currentTaskId
         ? state.tasks.find(
             (task) =>
-              task.id === bot.currentTaskId && task.botId === bot.id && task.status === "in_progress",
+              task.id === bot.currentTaskId &&
+              task.botId === bot.id &&
+              task.status === "in_progress",
           )
         : state.tasks.find((task) => task.botId === bot.id && task.status === "in_progress");
       if (currentTask && currentTask.status === "in_progress") {
@@ -817,7 +838,8 @@ export class ExternalConnectorService {
       return {
         bot: { id: bot.id, name: bot.name, vendor: bot.vendor, paused: false },
         paused: false,
-        message: tasks.length || currentTask ? "Work is available." : "Nothing new. Check in again later.",
+        message:
+          tasks.length || currentTask ? "Work is available." : "Nothing new. Check in again later.",
         tasks,
         currentTask: currentTask
           ? {
@@ -863,11 +885,14 @@ export class ExternalConnectorService {
   async reportProgress(botId: string, raw: unknown) {
     const input = ProgressSchema.parse(raw);
     const text = boundedSanitized(input.text, 8000);
-    if (!text) throw new ExternalConnectorError("EXTERNAL_BOTS_INVALID", "Progress text is required");
+    if (!text)
+      throw new ExternalConnectorError("EXTERNAL_BOTS_INVALID", "Progress text is required");
     const at = this.now();
     return await this.transact((state) => {
       const bot = this.assertUsableBot(state, botId, false);
-      const task = state.tasks.find((entry) => entry.id === input.task_id && entry.botId === bot.id);
+      const task = state.tasks.find(
+        (entry) => entry.id === input.task_id && entry.botId === bot.id,
+      );
       if (!task) throw new ExternalConnectorError("EXTERNAL_BOTS_NOT_FOUND", "Task not found");
       if (task.status !== "in_progress")
         throw new ExternalConnectorError("EXTERNAL_BOTS_CONFLICT", "Task is not in progress");
@@ -892,14 +917,12 @@ export class ExternalConnectorService {
     const at = this.now();
     return await this.transact((state) => {
       const bot = this.assertUsableBot(state, botId, false);
-      const task = state.tasks.find((entry) => entry.id === input.task_id && entry.botId === bot.id);
+      const task = state.tasks.find(
+        (entry) => entry.id === input.task_id && entry.botId === bot.id,
+      );
       if (!task) throw new ExternalConnectorError("EXTERNAL_BOTS_NOT_FOUND", "Task not found");
       if (task.status === "completed" || task.status === "failed") {
-        if (
-          task.result &&
-          task.result.text === text &&
-          task.result.outcome === input.outcome
-        ) {
+        if (task.result && task.result.text === text && task.result.outcome === input.outcome) {
           return {
             accepted: true,
             taskId: task.id,
@@ -933,9 +956,7 @@ export class ExternalConnectorService {
     if (!questionText)
       throw new ExternalConnectorError("EXTERNAL_BOTS_INVALID", "Question is required");
     const context = parsed.context ? boundedSanitized(parsed.context, 4000) : undefined;
-    const choices = parsed.choices
-      ?.map((choice) => boundedSanitized(choice, 200))
-      .filter(Boolean);
+    const choices = parsed.choices?.map((choice) => boundedSanitized(choice, 200)).filter(Boolean);
     const id = `question_${randomBytes(12).toString("hex")}`;
     const at = this.now();
     const created = await this.transact((state) => {
@@ -1009,7 +1030,11 @@ export class ExternalConnectorService {
       validateCallbackUrl(delivery.url);
       if (requireSecret) validateSigningSecret(delivery.secret);
     } catch {
-      throw new ExternalRpcError(-32602, "invalid_callback", "Invalid callback URL or signing secret.");
+      throw new ExternalRpcError(
+        -32602,
+        "invalid_callback",
+        "Invalid callback URL or signing secret.",
+      );
     }
     return parsed.data;
   }
@@ -1025,7 +1050,11 @@ export class ExternalConnectorService {
     const defaultTtl = SUBSCRIPTION_DEFAULT_TTL_MS;
     const ttl = parsed.ttlMs === undefined || parsed.ttlMs === null ? defaultTtl : parsed.ttlMs;
     if (!Number.isInteger(ttl) || ttl <= 0)
-      throw new ExternalRpcError(-32602, "invalid_ttl", "ttlMs must be a positive integer or null.");
+      throw new ExternalRpcError(
+        -32602,
+        "invalid_ttl",
+        "ttlMs must be a positive integer or null.",
+      );
     const at = this.now();
     const id = this.subscriptionId(botId, name, url);
     const existing = await this.readState((state) => {
@@ -1033,16 +1062,11 @@ export class ExternalConnectorService {
       return state.subscriptions.find((entry) => entry.id === id) ?? null;
     });
     const needsVerification =
-      !existing ||
-      existing.secret !== secret ||
-      existing.verifiedAt <= at - VERIFICATION_REUSE_MS;
+      !existing || existing.secret !== secret || existing.verifiedAt <= at - VERIFICATION_REUSE_MS;
     if (needsVerification) {
       const challenge = randomToken("", 32);
       const eventId = `evt_verify_${randomBytes(12).toString("hex")}`;
-      const body = Buffer.from(
-        JSON.stringify({ type: "verification", challenge }),
-        "utf8",
-      );
+      const body = Buffer.from(JSON.stringify({ type: "verification", challenge }), "utf8");
       const headers = signWebhook(secret, eventId, new Date(at), body);
       let response: ExternalWebhookResponse;
       try {
@@ -1127,7 +1151,10 @@ export class ExternalConnectorService {
 
   private queueDelivery(
     state: ExternalConnectorState,
-    input: Omit<ExternalDelivery, "id" | "status" | "attempts" | "nextAttemptAt" | "createdAt" | "updatedAt">,
+    input: Omit<
+      ExternalDelivery,
+      "id" | "status" | "attempts" | "nextAttemptAt" | "createdAt" | "updatedAt"
+    >,
     at: number,
   ): void {
     if (state.deliveries.length >= MAX_DELIVERIES) {
@@ -1475,7 +1502,9 @@ export class ExternalConnectorService {
       throw new ExternalOAuthError("invalid_client_metadata", 400);
     if (
       parsed.grant_types &&
-      parsed.grant_types.some((value) => value !== "authorization_code" && value !== "refresh_token")
+      parsed.grant_types.some(
+        (value) => value !== "authorization_code" && value !== "refresh_token",
+      )
     )
       throw new ExternalOAuthError("invalid_client_metadata", 400);
     if (parsed.response_types && parsed.response_types.some((value) => value !== "code"))
@@ -1525,7 +1554,9 @@ export class ExternalConnectorService {
     this.requireEnabled();
     const parsed = AuthorizeQuerySchema.parse(raw);
     const scopes = parseScopes(
-      typeof raw.scope === "string" || raw.scope === undefined ? (raw.scope as string | undefined) : "",
+      typeof raw.scope === "string" || raw.scope === undefined
+        ? (raw.scope as string | undefined)
+        : "",
     );
     const state = this.current();
     const client = state.oauthClients.find((entry) => entry.clientId === parsed.client_id);
@@ -1543,7 +1574,8 @@ export class ExternalConnectorService {
     const bots = await this.transact((draft) => {
       const enabledBots = draft.bots.filter((bot) => bot.enabled);
       if (enabledBots.length === 0) throw new ExternalOAuthError("access_denied", 400);
-      if (draft.oauthPending.length >= 128) throw new ExternalOAuthError("temporarily_unavailable", 503);
+      if (draft.oauthPending.length >= 128)
+        throw new ExternalOAuthError("temporarily_unavailable", 503);
       // The Bot is selected on the local-owner consent form, never inferred from the request.
       draft.oauthPending.push({
         idHash,
@@ -1578,7 +1610,9 @@ export class ExternalConnectorService {
         .map((bot) => ({ id: bot.id, name: bot.name, vendor: bot.vendor }));
       return {
         csrf,
-        clientName: draft.oauthClients.find((client) => client.clientId === pending.clientId)?.clientName ?? "MCP client",
+        clientName:
+          draft.oauthClients.find((client) => client.clientId === pending.clientId)?.clientName ??
+          "MCP client",
         scopes: pending.scopes,
         redirectUri: pending.redirectUri,
         bots,
@@ -1599,17 +1633,15 @@ export class ExternalConnectorService {
     return await this.transact((draft) => {
       const pending = draft.oauthPending.find((entry) => entry.idHash === idHash);
       if (!pending || pending.expiresAt <= at) throw new ExternalOAuthError("invalid_request", 400);
-      if (
-        !pending.csrfHash ||
-        !tokenHashEquals(pending.csrfHash, input.csrf, "csrf")
-      ) {
+      if (!pending.csrfHash || !tokenHashEquals(pending.csrfHash, input.csrf, "csrf")) {
         throw new ExternalOAuthError("invalid_request", 400);
       }
       const bot = draft.bots.find((entry) => entry.id === input.botId && entry.enabled);
       if (!bot) throw new ExternalOAuthError("access_denied", 403);
       if (!tokenHashEquals(bot.consentKeyHash, input.consentKey, `${bot.id}:consent`))
         throw new ExternalOAuthError("access_denied", 403);
-      if (draft.oauthCodes.length >= 128) throw new ExternalOAuthError("temporarily_unavailable", 503);
+      if (draft.oauthCodes.length >= 128)
+        throw new ExternalOAuthError("temporarily_unavailable", 503);
       draft.oauthCodes.push({
         codeHash: digest(code).toString("hex"),
         clientId: pending.clientId,
@@ -1726,9 +1758,7 @@ export class ExternalConnectorService {
         draft.retiredRefresh.push({ tokenHash: refreshHash, grantId: grant.grantId });
         if (draft.retiredRefresh.length > 256)
           draft.retiredRefresh = draft.retiredRefresh.slice(-256);
-        draft.oauthGrants = draft.oauthGrants.filter(
-          (entry) => entry.grantId !== grant.grantId,
-        );
+        draft.oauthGrants = draft.oauthGrants.filter((entry) => entry.grantId !== grant.grantId);
         return this.issueTokens(
           draft,
           { clientId: grant.clientId, botId: grant.botId, scopes: requested },
@@ -1752,9 +1782,7 @@ export class ExternalConnectorService {
           (!raw.client_id || entry.clientId === raw.client_id),
       );
       if (grant) {
-        draft.oauthGrants = draft.oauthGrants.filter(
-          (entry) => entry.grantId !== grant.grantId,
-        );
+        draft.oauthGrants = draft.oauthGrants.filter((entry) => entry.grantId !== grant.grantId);
         draft.retiredRefresh = draft.retiredRefresh.filter(
           (entry) => entry.grantId !== grant.grantId,
         );

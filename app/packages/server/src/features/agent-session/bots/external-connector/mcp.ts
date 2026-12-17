@@ -7,7 +7,11 @@ import { McpServer } from "@modelcontextprotocol/server";
 import type { CallToolResult, StandardSchemaWithJSON } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { ExternalConnectorError } from "./contracts.js";
-import { ExternalRpcError, type ExternalBotAuth, type ExternalConnectorService } from "./service.js";
+import {
+  ExternalRpcError,
+  type ExternalBotAuth,
+  type ExternalConnectorService,
+} from "./service.js";
 
 const INSTRUCTIONS = [
   "This is the Amble connector for one external Bot.",
@@ -152,34 +156,42 @@ export function createExternalBotMcpServer(
     subscribe: async (params: unknown) => await service.subscribeEvent(botId, params),
     unsubscribe: async (params: unknown) => await service.unsubscribeEvent(botId, params),
   };
-  (mcp.server as unknown as {
-    setRequestHandler(
-      method: string,
-      schemas: { params: z.ZodType },
-      handler: (params: unknown) => Promise<unknown>,
-    ): void;
-  }).setRequestHandler("events/list", { params: LooseParams }, async () => await events.list());
-  (mcp.server as unknown as {
-    setRequestHandler(
-      method: string,
-      schemas: { params: z.ZodType },
-      handler: (params: unknown) => Promise<unknown>,
-    ): void;
-  }).setRequestHandler("events/subscribe", { params: LooseParams }, async (params) => {
+  (
+    mcp.server as unknown as {
+      setRequestHandler(
+        method: string,
+        schemas: { params: z.ZodType },
+        handler: (params: unknown) => Promise<unknown>,
+      ): void;
+    }
+  ).setRequestHandler("events/list", { params: LooseParams }, async () => await events.list());
+  (
+    mcp.server as unknown as {
+      setRequestHandler(
+        method: string,
+        schemas: { params: z.ZodType },
+        handler: (params: unknown) => Promise<unknown>,
+      ): void;
+    }
+  ).setRequestHandler("events/subscribe", { params: LooseParams }, async (params) => {
     return await events.subscribe(params);
   });
-  (mcp.server as unknown as {
-    setRequestHandler(
-      method: string,
-      schemas: { params: z.ZodType },
-      handler: (params: unknown) => Promise<unknown>,
-    ): void;
-  }).setRequestHandler("events/unsubscribe", { params: LooseParams }, async (params) => {
+  (
+    mcp.server as unknown as {
+      setRequestHandler(
+        method: string,
+        schemas: { params: z.ZodType },
+        handler: (params: unknown) => Promise<unknown>,
+      ): void;
+    }
+  ).setRequestHandler("events/unsubscribe", { params: LooseParams }, async (params) => {
     return await events.unsubscribe(params);
   });
-  (mcp.server as unknown as {
-    registerCapabilities(capabilities: Record<string, unknown>): void;
-  }).registerCapabilities({ events: {} });
+  (
+    mcp.server as unknown as {
+      registerCapabilities(capabilities: Record<string, unknown>): void;
+    }
+  ).registerCapabilities({ events: {} });
 
   return mcp;
 }

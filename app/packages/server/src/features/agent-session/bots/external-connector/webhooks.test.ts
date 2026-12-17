@@ -1,10 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
-import {
-  isPublicIpAddress,
-  validateCallbackUrl,
-  validateSigningSecret,
-} from "./webhooks.js";
+import { isPublicIpAddress, validateCallbackUrl, validateSigningSecret } from "./webhooks.js";
 
 test.each([
   "127.0.0.1",

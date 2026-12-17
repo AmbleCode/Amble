@@ -1,9 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
-import {
-  ExternalBotsRequestSchema,
-  ExternalBotsResponseMessageSchema,
-} from "./external-bots.js";
+import { ExternalBotsRequestSchema, ExternalBotsResponseMessageSchema } from "./external-bots.js";
 import { SessionInboundMessageSchema } from "./messages.js";
 
 test("external Bot management messages stay owner-scoped and strict", () => {
@@ -17,14 +14,22 @@ test("external Bot management messages stay owner-scoped and strict", () => {
     ExternalBotsRequestSchema.safeParse({
       action: "set_wake",
       botId: "ebot_1",
-      wake: { kind: "grok-routine-webhook", url: "https://hooks.example/routine", token: "secret-token" },
+      wake: {
+        kind: "grok-routine-webhook",
+        url: "https://hooks.example/routine",
+        token: "secret-token",
+      },
     }).success,
   ).toBe(true);
   expect(
     ExternalBotsRequestSchema.safeParse({
       action: "set_wake",
       botId: "ebot_1",
-      wake: { kind: "grok-routine-webhook", url: "http://hooks.example/routine", token: "secret-token" },
+      wake: {
+        kind: "grok-routine-webhook",
+        url: "http://hooks.example/routine",
+        token: "secret-token",
+      },
     }).success,
   ).toBe(false);
   expect(

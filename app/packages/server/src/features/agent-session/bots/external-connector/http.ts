@@ -16,10 +16,7 @@ import {
   isLoopbackHttpUrl,
 } from "./contracts.js";
 import { createExternalBotMcpServer } from "./mcp.js";
-import {
-  ExternalOAuthError,
-  type ExternalConnectorService,
-} from "./service.js";
+import { ExternalOAuthError, type ExternalConnectorService } from "./service.js";
 
 const MAX_BODY_BYTES = 64 * 1024;
 const BODY_TIMEOUT_MS = 15_000;
@@ -77,17 +74,18 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
     return value;
   };
 
-  const metadata = async (
-    response: Response,
-    work: () => Promise<object>,
-  ): Promise<void> => {
+  const metadata = async (response: Response, work: () => Promise<object>): Promise<void> => {
     try {
       const value = current();
-      if (!(await value.status()).enabled) throw new ExternalConnectorError("EXTERNAL_BOTS_UNAVAILABLE");
+      if (!(await value.status()).enabled)
+        throw new ExternalConnectorError("EXTERNAL_BOTS_UNAVAILABLE");
       const result = await work();
       response.type("application/json").send(JSON.stringify(result));
     } catch {
-      response.status(404).type("application/json").send(JSON.stringify({ error: "Not found" }));
+      response
+        .status(404)
+        .type("application/json")
+        .send(JSON.stringify({ error: "Not found" }));
     }
   };
 
@@ -118,7 +116,10 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
       } catch (error) {
         const status = error instanceof ExternalOAuthError ? error.status : 400;
         const code = error instanceof ExternalOAuthError ? error.error : "invalid_client_metadata";
-        response.status(status).type("application/json").send(JSON.stringify({ error: code }));
+        response
+          .status(status)
+          .type("application/json")
+          .send(JSON.stringify({ error: code }));
       }
     })();
   });
@@ -167,7 +168,10 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
       } catch (error) {
         const status = error instanceof ExternalOAuthError ? error.status : 400;
         const code = error instanceof ExternalOAuthError ? error.error : "invalid_request";
-        response.status(status).type("application/json").send(JSON.stringify({ error: code }));
+        response
+          .status(status)
+          .type("application/json")
+          .send(JSON.stringify({ error: code }));
       }
     })();
   });
@@ -181,7 +185,10 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
           return;
         }
         if (!(await allowOrigin(request, value))) {
-          response.status(403).type("application/json").send(JSON.stringify({ error: "invalid_request" }));
+          response
+            .status(403)
+            .type("application/json")
+            .send(JSON.stringify({ error: "invalid_request" }));
           return;
         }
         const cookie = request.headers.cookie ?? "";
@@ -191,7 +198,8 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
         const requestId = form.request_id;
         const botId = form.bot_id;
         const consentKey = form.consent_key;
-        if (!requestId || !botId || !consentKey) throw new ExternalOAuthError("invalid_request", 400);
+        if (!requestId || !botId || !consentKey)
+          throw new ExternalOAuthError("invalid_request", 400);
         const result = await current().approveAuthorization({
           requestId,
           csrf: decodeURIComponent(csrf),
@@ -205,7 +213,10 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
       } catch (error) {
         const status = error instanceof ExternalOAuthError ? error.status : 400;
         const code = error instanceof ExternalOAuthError ? error.error : "invalid_request";
-        response.status(status).type("application/json").send(JSON.stringify({ error: code }));
+        response
+          .status(status)
+          .type("application/json")
+          .send(JSON.stringify({ error: code }));
       }
     })();
   });
@@ -229,7 +240,10 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
       } catch (error) {
         const status = error instanceof ExternalOAuthError ? error.status : 400;
         const code = error instanceof ExternalOAuthError ? error.error : "invalid_request";
-        response.status(status).type("application/json").send(JSON.stringify({ error: code }));
+        response
+          .status(status)
+          .type("application/json")
+          .send(JSON.stringify({ error: code }));
       }
     })();
   });
@@ -297,7 +311,13 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
               `Bearer${resourceMetadata ? ` resource_metadata="${resourceMetadata}"` : ""}`,
             )
             .type("application/json")
-            .send(JSON.stringify({ jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized" }, id: null }));
+            .send(
+              JSON.stringify({
+                jsonrpc: "2.0",
+                error: { code: -32001, message: "Unauthorized" },
+                id: null,
+              }),
+            );
           return;
         }
         const rawBody = await readBody(request);
@@ -352,7 +372,9 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
 }
 
 /** Root well-known aliases for RFC 9728/8414 clients that probe before reading WWW-Authenticate. */
-export function createExternalConnectorWellKnownRoutes(service: () => ExternalConnectorService | undefined) {
+export function createExternalConnectorWellKnownRoutes(
+  service: () => ExternalConnectorService | undefined,
+) {
   const router = Router();
   const send = (response: Response, work: () => Promise<object>) => {
     void (async () => {
@@ -369,9 +391,12 @@ export function createExternalConnectorWellKnownRoutes(service: () => ExternalCo
       }
     })();
   };
-  router.get("/.well-known/oauth-protected-resource/api/external-bots/connector", (_request, response) => {
-    send(response, async () => await service()!.oauthProtectedResourceMetadata());
-  });
+  router.get(
+    "/.well-known/oauth-protected-resource/api/external-bots/connector",
+    (_request, response) => {
+      send(response, async () => await service()!.oauthProtectedResourceMetadata());
+    },
+  );
   router.get("/.well-known/oauth-authorization-server/api/external-bots", (_request, response) => {
     send(response, async () => await service()!.oauthAuthorizationServerMetadata());
   });

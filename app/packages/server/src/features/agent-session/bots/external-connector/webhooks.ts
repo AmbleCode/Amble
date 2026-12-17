@@ -135,7 +135,12 @@ export function isPublicIpAddress(address: string): boolean {
     if (lower.startsWith("2001:db8:")) return false;
     if (lower.startsWith("2001:10:") || lower.startsWith("2001:20:")) return false;
     if (lower.startsWith("fc") || lower.startsWith("fd")) return false;
-    if (lower.startsWith("fe8") || lower.startsWith("fe9") || lower.startsWith("fea") || lower.startsWith("feb"))
+    if (
+      lower.startsWith("fe8") ||
+      lower.startsWith("fe9") ||
+      lower.startsWith("fea") ||
+      lower.startsWith("feb")
+    )
       return false;
     if (lower.startsWith("ff")) return false;
     return true;

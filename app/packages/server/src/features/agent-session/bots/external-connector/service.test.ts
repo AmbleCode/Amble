@@ -14,10 +14,12 @@ afterEach(async () => {
   while (cleanups.length) await cleanups.pop()!();
 });
 
-async function fixture(options: {
-  now?: () => number;
-  postWebhook?: ExternalWebhookPost;
-} = {}) {
+async function fixture(
+  options: {
+    now?: () => number;
+    postWebhook?: ExternalWebhookPost;
+  } = {},
+) {
   const directory = await mkdtemp(path.join(tmpdir(), "amble-external-bots-"));
   cleanups.push(() => rm(directory, { recursive: true, force: true }));
   const service = new ExternalConnectorService({
@@ -49,7 +51,10 @@ function recordingWebhook(
   return { requests, postWebhook };
 }
 
-async function enabledBot(service: ExternalConnectorService, vendor: "grok-bot" | "claude-code-routine" | "chatgpt" = "grok-bot") {
+async function enabledBot(
+  service: ExternalConnectorService,
+  vendor: "grok-bot" | "claude-code-routine" | "chatgpt" = "grok-bot",
+) {
   await service.configure({ enabled: true, publicBaseUrl: "https://amble.example" });
   return await service.createBot({ name: "Researcher", vendor });
 }
@@ -226,7 +231,9 @@ test("ask_person goes only to the owner Needs you list and answers return once",
   const answered = await service.answerQuestion(needs[0]!.id, "Plan A");
   expect(answered).toMatchObject({ status: "answered", answer: "Plan A" });
   expect(await service.needsYou()).toHaveLength(0);
-  expect((await service.needsYou()).some((question: { status: string }) => question.status === "open")).toBe(false);
+  expect(
+    (await service.needsYou()).some((question: { status: string }) => question.status === "open"),
+  ).toBe(false);
   const delivered = await service.checkIn(bot.id);
   expect(delivered.answeredQuestions).toMatchObject([
     { id: needs[0]!.id, question: "Which plan?", answer: "Plan A", untrusted: true },
@@ -286,11 +293,16 @@ test("vendor wake senders post only when enabled and refer to check_in, never le
   expect(JSON.stringify(await service.status())).not.toContain("grok-secret-key");
   expect(JSON.stringify(await service.status())).not.toContain("sk-ant-oat01-secret-token");
   await expect(
-    service.setWake(grok.bot.id, null).then(() => service.assignTask({
-      botId: grok.bot.id,
-      title: "No wake",
-      instructions: "Queued only.",
-    })).then(() => service.processDeliveries()),
+    service
+      .setWake(grok.bot.id, null)
+      .then(() =>
+        service.assignTask({
+          botId: grok.bot.id,
+          title: "No wake",
+          instructions: "Queued only.",
+        }),
+      )
+      .then(() => service.processDeliveries()),
   ).resolves.toBe(0);
 });
 
@@ -322,7 +334,10 @@ test("MCP event subscriptions verify callbacks, sign task events, stop on unsubs
     service.subscribeEvent(bot.id, { ...subscribeParams, cursor: "opaque" }),
   ).rejects.toMatchObject({ reason: "replay_unsupported" });
   await expect(
-    service.subscribeEvent(bot.id, { ...subscribeParams, delivery: { mode: "webhook", url: "http://127.0.0.1/hook", secret } }),
+    service.subscribeEvent(bot.id, {
+      ...subscribeParams,
+      delivery: { mode: "webhook", url: "http://127.0.0.1/hook", secret },
+    }),
   ).rejects.toMatchObject({ reason: "invalid_callback" });
 
   const task = await service.assignTask({
