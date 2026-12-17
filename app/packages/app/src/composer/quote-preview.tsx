@@ -93,7 +93,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   numberText: {
     color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.xs,
+    fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.semibold,
   },
   copy: { flex: 1, minWidth: 0 },

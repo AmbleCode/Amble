@@ -59,7 +59,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   numberText: {
     color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.xs,
+    fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.semibold,
   },
   quote: { flex: 1, color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
