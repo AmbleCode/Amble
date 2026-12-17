@@ -382,6 +382,8 @@ export interface AgentUsage {
   totalCostUsd?: number;
   contextWindowMaxTokens?: number;
   contextWindowUsedTokens?: number;
+  /** Epoch seconds until which the prompt cache holds the chat's prompt (0: cold). */
+  promptCacheWarmUntil?: number;
 }
 
 export const TOOL_CALL_ICON_NAMES = [

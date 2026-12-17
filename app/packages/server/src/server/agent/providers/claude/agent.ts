@@ -2710,7 +2710,10 @@ class ClaudeContextUsageState {
     return {
       type: "usage_updated",
       provider: "claude",
-      usage,
+      usage: {
+        ...usage,
+        promptCacheWarmUntil: 0,
+      },
     };
   }
 }

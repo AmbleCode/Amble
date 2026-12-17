@@ -701,6 +701,7 @@ function sanitizeUsage(value: unknown): AgentUsage | undefined {
     "totalCostUsd",
     "contextWindowMaxTokens",
     "contextWindowUsedTokens",
+    "promptCacheWarmUntil",
   ];
   for (const field of fields) {
     if (!assignFiniteNumber(sanitized, result, field)) {
