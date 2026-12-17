@@ -2067,9 +2067,7 @@ export function resolveWorktreeDirectoryTemplate(input: {
     }
     return value;
   });
-  const resolved = isAbsolute(expanded)
-    ? resolve(expanded)
-    : resolve(input.repoRoot, expanded);
+  const resolved = isAbsolute(expanded) ? resolve(expanded) : resolve(input.repoRoot, expanded);
   return hasWorktreeDirectoryBranchPlaceholder(template)
     ? resolved
     : join(resolved, input.worktreeSlug);

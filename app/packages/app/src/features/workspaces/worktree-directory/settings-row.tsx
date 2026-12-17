@@ -57,10 +57,7 @@ export function WorktreeDirectoryRow({ serverId }: { serverId: string }) {
     }
   }, [draft, owner, patchConfig, saving, t]);
 
-  const header = useMemo<SheetHeader>(
-    () => ({ title: t("worktreeDirectory.sheetTitle") }),
-    [t],
-  );
+  const header = useMemo<SheetHeader>(() => ({ title: t("worktreeDirectory.sheetTitle") }), [t]);
 
   if (!isConnected || !config || typeof saved !== "string") return null;
   const shown = saved.trim() || t("worktreeDirectory.valueDefault");
@@ -75,11 +72,7 @@ export function WorktreeDirectoryRow({ serverId }: { serverId: string }) {
         testID="host-page-worktree-directory"
       >
         <View style={styles.trailing}>
-          <Text
-            style={styles.value}
-            numberOfLines={1}
-            testID="host-page-worktree-directory-value"
-          >
+          <Text style={styles.value} numberOfLines={1} testID="host-page-worktree-directory-value">
             {shown}
           </Text>
           <Button
