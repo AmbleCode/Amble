@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
 import { pendingDraftHash } from "@/features/navigation/pending-input/drafts/persistence";
@@ -23,6 +25,8 @@ import { PageCard } from "./page";
 import { PlacesCard } from "./places/card";
 import { ChoicesCard, FormCard, type AnswerPort } from "./questions";
 import { ActivityReportCard, type ActivityReportPort } from "./report-card";
+import { FloatCardButton } from "../floating-live-card/float-button";
+import { isFloatEligible } from "../floating-live-card/model";
 
 export interface GenerativeRowProps {
   result: GenerativeResult;
@@ -156,6 +160,18 @@ function Report({
  * answered only in the live conversation, and the report is read with the person's own authority.
  */
 export function GenerativeResultCard(props: GenerativeRowProps) {
+  const { result, serverId, agentId } = props;
+  const card = renderCard(props);
+  if (!isFloatEligible(result) || !serverId) return card;
+  return (
+    <View style={styles.floatable}>
+      {card}
+      <FloatCardButton result={result} source={{ serverId, agentId }} />
+    </View>
+  );
+}
+
+function renderCard(props: GenerativeRowProps) {
   const { result } = props;
   switch (result.component) {
     case "show_bar_chart":
@@ -189,3 +205,7 @@ export function GenerativeResultCard(props: GenerativeRowProps) {
       return <Report value={result.value} serverId={props.serverId} readOnly={props.readOnly} />;
   }
 }
+
+const styles = StyleSheet.create(() => ({
+  floatable: { position: "relative" },
+}));
