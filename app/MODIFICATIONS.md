@@ -1662,6 +1662,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/host-connection-schema.ts`
 - `packages/protocol/src/host-target.test.ts`
 - `packages/protocol/src/mcp-registry.ts`
+- `packages/protocol/src/messages.agent-queue.test.ts`
 - `packages/protocol/src/messages.agent-skills.test.ts`
 - `packages/protocol/src/messages.attachments.test.ts`
 - `packages/protocol/src/messages.file-editing.test.ts`

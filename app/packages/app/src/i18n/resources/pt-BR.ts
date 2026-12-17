@@ -184,6 +184,10 @@ export const ptBR: TranslationResources = {
       interruptBeforeVoice: "Interrompa o agente antes de iniciar o modo de voz",
     },
     queue: {
+      retryAt: "Tentando novamente às {{time}}",
+      retryExhausted: "Precisa de você: não foi possível enviar após 3 tentativas",
+      retryUnclear: "Precisa de você: não foi possível confirmar se foi enviada",
+      retryApproval: "Precisa de você: retire e envie novamente",
       title: "Mensagens na fila",
       edit: "Editar mensagem na fila",
       sendNow: "Enviar agora a mensagem na fila",

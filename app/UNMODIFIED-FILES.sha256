@@ -3015,7 +3015,6 @@ bef0fb3807e53e58b847e903ae300e516bf8d4c70090647537e4b5ea01ba0549  app/packages/p
 9932a08975793c639bf5d713e869832fe18e4a94a36045b21d1c666f4ed76f42  app/packages/protocol/src/literal-union.ts
 4c6af50ed1c66f30cbcf672b1add6fd7e6d593544ab6eb8063eef074e8d412f3  app/packages/protocol/src/loop/rpc-schemas.ts
 aa3ec233c1b43cda7bec7b90cdccfe3a4fa2a6d6219568adc6de43d3cff7a287  app/packages/protocol/src/messages.active-turn-behavior.test.ts
-859833009ecdf9ac96550e4b9db1d2c6a6a9be6ded464f11d31dc5d97786086c  app/packages/protocol/src/messages.agent-queue.test.ts
 21f4d5b46195941a56fac9a214d8244a28c257de090980dcfe653bd143e4c2fa  app/packages/protocol/src/messages.background-work.test.ts
 af3767caff2d94c181e80d12f2d3e54741c247ddcbcc6aecadab5bcafd9237d5  app/packages/protocol/src/messages.browser-automation.test.ts
 a655f85209a265a6aa866b6c82ae4003d840ebf33ef2dbf06da6c56459399688  app/packages/protocol/src/messages.checkout-commit-file-diff.test.ts

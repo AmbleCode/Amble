@@ -183,6 +183,10 @@ export const ar: TranslationResources = {
       interruptBeforeVoice: "قم بمقاطعة الوكيل قبل بدء الوضع الصوتي",
     },
     queue: {
+      retryAt: "ستُعاد المحاولة في {{time}}",
+      retryExhausted: "يحتاج إليك: تعذّر الإرسال بعد 3 محاولات",
+      retryUnclear: "يحتاج إليك: تعذّر التأكد من الإرسال",
+      retryApproval: "يحتاج إليك: اسحبه وأعد إرساله",
       title: "الرسائل المنتظرة",
       edit: "تعديل الرسالة في قائمة الانتظار",
       sendNow: "إرسال الرسالة المنتظرة الآن",

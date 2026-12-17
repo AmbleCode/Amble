@@ -3748,6 +3748,15 @@ export const QueuedMessageSenderSchema = z.discriminatedUnion("kind", [
 
 export type QueuedMessageSender = z.infer<typeof QueuedMessageSenderSchema>;
 
+// COMPAT(queuedMessageRetry): added in Amble 0.2.7, remove gate after 2027-12-01.
+// The host keeps a held message's automatic retry wait across a restart.
+export const QueuedAgentMessageRetrySchema = z.object({
+  attempt: z.number().int().nonnegative(),
+  /** When the host will try the message again; absent once it waits for the person. */
+  nextAt: z.string().optional(),
+  needsReview: z.enum(["attempts_exhausted", "acceptance_unclear", "approval_needed"]).optional(),
+});
+
 export const QueuedAgentMessagePayloadSchema = z.object({
   id: z.string(),
   seq: z.number().int().positive(),
@@ -3764,6 +3773,8 @@ export const QueuedAgentMessagePayloadSchema = z.object({
   editedBy: z.string().optional(),
   /** When the host received the edit. */
   editedAt: z.string().optional(),
+  // COMPAT(queuedMessageRetry): added in Amble 0.2.7, remove gate after 2027-12-01.
+  retry: QueuedAgentMessageRetrySchema.optional(),
 });
 
 export type QueuedAgentMessagePayload = z.infer<typeof QueuedAgentMessagePayloadSchema>;
