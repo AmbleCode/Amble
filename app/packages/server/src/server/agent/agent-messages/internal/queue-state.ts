@@ -6,6 +6,7 @@ import {
   type MoveStoreResult,
   type PersistedQueuedMessage,
   type PromoteStoreResult,
+  type QueuedMessageRetry,
   type QueuedMessageUrgency,
   type WithdrawStoreResult,
 } from "../store.js";
@@ -62,6 +63,9 @@ export function cloneQueuedMessage(record: PersistedQueuedMessage): PersistedQue
   }
   if (record.fingerprint !== undefined) {
     cloned.fingerprint = record.fingerprint;
+  }
+  if (record.retry !== undefined) {
+    cloned.retry = { ...record.retry };
   }
   return cloned;
 }
@@ -341,6 +345,11 @@ export function clearHeldInQueue(current: RecipientQueueState): TransitionOutcom
       copy.held = false;
       changed = true;
     }
+    // A new prompt reopens the queue; an older automatic retry schedule no longer applies.
+    if (copy.retry !== undefined) {
+      delete copy.retry;
+      changed = true;
+    }
     return copy;
   });
 
@@ -348,6 +357,40 @@ export function clearHeldInQueue(current: RecipientQueueState): TransitionOutcom
     return { nextState: current, changed: false, result: undefined };
   }
 
+  return {
+    nextState: { nextSeq: current.nextSeq, items: nextItems },
+    changed: true,
+    result: undefined,
+  };
+}
+
+export function setRetryInQueue(
+  current: RecipientQueueState,
+  ids: readonly string[],
+  retry: QueuedMessageRetry | null,
+): TransitionOutcome<void> {
+  if (ids.length === 0 || current.items.length === 0) {
+    return { nextState: current, changed: false, result: undefined };
+  }
+  const targetIds = new Set(ids);
+  let changed = false;
+  const nextItems = current.items.map((item) => {
+    const copy = cloneQueuedMessage(item);
+    if (!targetIds.has(copy.id) || copy.state !== "queued") return copy;
+    if (retry === null) {
+      if (copy.retry !== undefined) {
+        delete copy.retry;
+        changed = true;
+      }
+      return copy;
+    }
+    copy.retry = { ...retry };
+    changed = true;
+    return copy;
+  });
+  if (!changed) {
+    return { nextState: current, changed: false, result: undefined };
+  }
   return {
     nextState: { nextSeq: current.nextSeq, items: nextItems },
     changed: true,
@@ -376,9 +419,11 @@ export function promoteInQueue(
     // Prefix 0..targetIndex advances in FIFO admission order; items already
     // dispatching stay in flight untouched while queued items are released.
     if (index <= targetIndex && copy.state === "queued") {
-      if (copy.held || copy.urgency !== urgency) {
+      if (copy.held || copy.urgency !== urgency || copy.retry !== undefined) {
         copy.held = false;
         copy.urgency = urgency;
+        // Releasing the message now replaces any automatic retry still waiting for it.
+        delete copy.retry;
         changed = true;
       }
       promoted.push(cloneQueuedMessage(copy));

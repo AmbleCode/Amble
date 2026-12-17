@@ -4,3 +4,10 @@ export { createScheduleWebhookStore } from "./store.js";
 export { ScheduleWebhookError } from "./contracts.js";
 export { needsSenders } from "./vendor-events.js";
 export type { ScheduleWebhookPorts } from "./contracts.js";
+export {
+  buildDeliveryTimelineItems,
+  type DeliveryTimelineEventItem,
+  type DeliveryTimelineItem,
+  type DeliveryTimelineLineItem,
+  type ReceiptTimelineInput,
+} from "./timeline.js";

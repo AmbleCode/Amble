@@ -184,6 +184,10 @@ export const ja: TranslationResources = {
       interruptBeforeVoice: "音声モードを開始する前にエージェントを中断してください",
     },
     queue: {
+      retryAt: "{{time}}に再試行します",
+      retryExhausted: "対応が必要です: 3回試しても送信できませんでした",
+      retryUnclear: "対応が必要です: 送信されたか確認できませんでした",
+      retryApproval: "対応が必要です: 取り下げて再送してください",
       title: "キュー内のメッセージ",
       edit: "キュー内のメッセージを編集",
       sendNow: "キュー内のメッセージを今すぐ送信",

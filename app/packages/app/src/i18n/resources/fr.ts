@@ -185,6 +185,10 @@ export const fr: TranslationResources = {
       interruptBeforeVoice: "Interrompez l’agent avant de démarrer le mode vocal",
     },
     queue: {
+      retryAt: "Nouvel essai à {{time}}",
+      retryExhausted: "À vous : impossible d’envoyer après 3 essais",
+      retryUnclear: "À vous : impossible de confirmer l’envoi",
+      retryApproval: "À vous : retirez-le et renvoyez-le",
       title: "Messages en attente",
       edit: "Modifier le message en attente",
       sendNow: "Envoyer maintenant le message en attente",

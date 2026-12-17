@@ -99,6 +99,10 @@ non-success receipts carry a bounded `code`, never an error message.
 The private store is bounded and refuses corrupt data without resetting receipts.
 One canonical daemon owns it; it is not a distributed lock. Owner-selected binding
 IDs are not accepted, so deleting a binding cannot recycle its URL or identities.
+Receipts also save when the host received and settled a delivery (optional, so older
+receipts still load). `timeline.ts` turns that metadata into the same received,
+routing and outcome stages a delivery view shows, without storing payloads or
+replaying a run.
 
 ## Verification
 
