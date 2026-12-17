@@ -31,6 +31,9 @@ import {
   OmpBranchMessagesResultSchema,
   OmpBranchResultSchema,
   OmpCommandsResultSchema,
+  OmpEventFilterResultSchema,
+  type OmpEventFilter,
+  type OmpEventFilterResult,
   type OmpExtensionUiResponse,
   OmpHostToolsResultSchema,
   OmpMessagesResultSchema,
@@ -282,6 +285,12 @@ class OmpCliRuntimeSession implements OmpRuntimeSession {
 
   async setSubagentSubscription(level: OmpSubagentSubscriptionLevel): Promise<void> {
     await this.request({ type: "set_subagent_subscription", level });
+  }
+
+  async setEventFilter(filter: OmpEventFilter): Promise<OmpEventFilterResult> {
+    return OmpEventFilterResultSchema.parse(
+      (await this.request({ type: "set_event_filter", ...filter })) ?? {},
+    );
   }
 
   async setHostTools(tools: OmpRpcHostToolDefinition[]): Promise<string[]> {

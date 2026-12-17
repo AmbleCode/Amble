@@ -1668,6 +1668,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/kiro-acp-agent.ts`
 - `packages/server/src/server/agent/providers/message-content-stream.ts`
 - `packages/server/src/server/agent/providers/mock-load-test-agent.ts`
+- `packages/server/src/server/agent/providers/omp/agent.test.ts`
 - `packages/server/src/server/agent/providers/omp/agent.ts`
 - `packages/server/src/server/agent/providers/omp/cli-runtime.ts`
 - `packages/server/src/server/agent/providers/omp/form-question.ts`
