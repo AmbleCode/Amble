@@ -151,6 +151,7 @@ import {
   useSettingsRouteEntry,
   useSettingsSidebarPresentation,
 } from "@/navigation/settings-presentation";
+import { preloadSettingsRoute } from "@/features/navigation/settings-entry-route/preload";
 import { ThemedStack } from "@/navigation/themed-stack";
 import { shouldUseDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
 import { AgentNavigationListener } from "@/desktop/agent-navigation";
@@ -1287,6 +1288,9 @@ export default function RootLayout() {
 
 function NormalRootLayout() {
   useEffect(() => installWebScrollbarStyles(), []);
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") preloadSettingsRoute();
+  }, []);
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (nextState) => {
       if (nextState !== "active") {
