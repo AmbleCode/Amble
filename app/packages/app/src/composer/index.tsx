@@ -7,6 +7,7 @@ import {
 import { FileFreshnessPanel } from "@/features/file-previews/file-freshness";
 import type { ComposerTextSource } from "./text-source";
 import { ComposerQuotePreview } from "./quote-preview";
+import { DraftGuessesRow, useDraftGuesses } from "@/features/draft-guesses";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { useStore } from "zustand";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
@@ -2253,6 +2254,22 @@ function ComposerContentImpl({
     ],
   );
 
+  const draftGuessesBlocked =
+    isFullscreen ||
+    isComposerLocked ||
+    readOnly ||
+    selectedAttachments.length > 0 ||
+    isAgentRunning;
+  const draftGuesses = useDraftGuesses({
+    serverId,
+    agentId,
+    enabled: appSettings.draftGuessesEnabled,
+    delayMs: appSettings.draftGuessesDelayMs,
+    blocked: draftGuessesBlocked,
+    textSource,
+    client,
+  });
+
   // Mode 1 is not a second submission route: it reuses this path with the multitask framing
   // and, when the run chose different helper models, the framing that carries them.
   submitOrchestrationRef.current = (run: OrchestrateLocalRun) => {
@@ -3593,6 +3610,28 @@ function ComposerContentImpl({
                   />
                 </AttachmentFrame>
               </View>
+            ) : null}
+            {!draftGuessesBlocked &&
+            (draftGuesses.next.length > 0 || draftGuesses.replies.length > 0) ? (
+              <DraftGuessesRow
+                next={draftGuesses.next}
+                replies={draftGuesses.replies}
+                onAppend={(words) => {
+                  const nextText = `${draftGuesses.draft}${words}`;
+                  replaceUserInput(nextText, { start: nextText.length, end: nextText.length });
+                  focusInput();
+                  draftGuesses.dismiss();
+                }}
+                onSend={(reply) => {
+                  draftGuesses.dismiss();
+                  void sendMessageWithContent(reply, [], false);
+                }}
+                onEdit={(reply) => {
+                  replaceUserInput(reply, { start: reply.length, end: reply.length });
+                  focusInput();
+                  draftGuesses.dismiss();
+                }}
+              />
             ) : null}
             <ComposerQuotePreview compact={isCompactLayout} />
             {shellConfirmCard}
