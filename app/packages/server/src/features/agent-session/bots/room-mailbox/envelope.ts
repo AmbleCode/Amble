@@ -212,8 +212,8 @@ export function sealEnvelope(
   const key = deriveBodyKey(shared, epkPub, input.recipientSeal);
   const nonceRaw = randomBytes(NONCE_BYTES);
   const cipher = createCipheriv("chacha20-poly1305", key, nonceRaw, { authTagLength: TAG_BYTES });
-  cipher.setAAD(aadFor(header, epk));
   const plaintext = Buffer.from(JSON.stringify(input.body), "utf8");
+  cipher.setAAD(aadFor(header, epk), { plaintextLength: plaintext.length });
   const encrypted = Buffer.concat([cipher.update(plaintext), cipher.final(), cipher.getAuthTag()]);
   const nonce = b64u(nonceRaw);
   const ciphertext = b64u(encrypted);
@@ -267,7 +267,7 @@ function decryptBody(
     const decipher = createDecipheriv("chacha20-poly1305", key, nonceRaw, {
       authTagLength: TAG_BYTES,
     });
-    decipher.setAAD(aadFor(header, fields.epk));
+    decipher.setAAD(aadFor(header, fields.epk), { plaintextLength: ct.length });
     decipher.setAuthTag(tag);
     const plaintext = Buffer.concat([decipher.update(ct), decipher.final()]).toString("utf8");
     const parsed = JSON.parse(plaintext) as unknown;
@@ -302,7 +302,9 @@ export function openEnvelope(
     }
   }
   const body = decryptBody(identity, header, fields);
-  let resolvedSign = expectedSenderSign ? Buffer.from(expectedSenderSign) : undefined;
+  let resolvedSign: Buffer | undefined = expectedSenderSign
+    ? Buffer.from(expectedSenderSign)
+    : undefined;
   if (!resolvedSign) {
     const inner = body.sign;
     if (typeof inner !== "string" || !PUBLIC_KEY.test(inner)) {

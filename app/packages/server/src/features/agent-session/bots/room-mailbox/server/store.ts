@@ -447,15 +447,15 @@ export class MailboxStore {
     return stmt;
   }
 
-  private get(sql: string, ...params: Array<string | number | Uint8Array>) {
+  private get(sql: string, ...params: Array<string | number | Uint8Array | null>) {
     return this.statement(sql).get(...params);
   }
 
-  private all(sql: string, ...params: Array<string | number | Uint8Array>) {
+  private all(sql: string, ...params: Array<string | number | Uint8Array | null>) {
     return this.statement(sql).all(...params);
   }
 
-  private run(sql: string, ...params: Array<string | number | Uint8Array>) {
+  private run(sql: string, ...params: Array<string | number | Uint8Array | null>) {
     return this.statement(sql).run(...params);
   }
 

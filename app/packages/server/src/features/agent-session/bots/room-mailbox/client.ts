@@ -152,10 +152,16 @@ async function readCapped(response: Response): Promise<string> {
   const chunks: Uint8Array[] = [];
   let total = 0;
   try {
-    for await (const chunk of response.body ?? []) {
-      total += chunk.length;
-      if (total > RESPONSE_MAX_BYTES) break;
-      chunks.push(chunk);
+    const reader = response.body?.getReader();
+    let chunk = await reader?.read();
+    while (chunk && !chunk.done) {
+      total += chunk.value.length;
+      if (total > RESPONSE_MAX_BYTES) {
+        await reader?.cancel();
+        break;
+      }
+      chunks.push(chunk.value);
+      chunk = await reader?.read();
     }
   } catch {
     throw new MailboxClientError("unreachable", "The rooms mailbox connection dropped");
