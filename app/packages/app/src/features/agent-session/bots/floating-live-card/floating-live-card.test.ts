@@ -12,7 +12,11 @@ import {
 import { readFloatingLiveCardControl, readFloatingLiveCardOverlayState } from "./protocol";
 import { latestMatchingGenerativeCardForAgent } from "./stream";
 
-const progress = (title: string, value: number, target = 3): GenerativeResult => ({
+const progress = (
+  title: string,
+  value: number,
+  target = 3,
+): Extract<GenerativeResult, { component: "show_progress" }> => ({
   component: "show_progress",
   value: { title, basis: "given", points: [{ label: "Steps", value, target }] },
 });
