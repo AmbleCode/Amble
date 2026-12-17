@@ -1,0 +1,415 @@
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { router, type Href } from "expo-router";
+import { useToast } from "@/contexts/toast-context";
+import { useVoiceOptional } from "@/contexts/voice-context";
+import {
+  useAgeAssuranceAccess,
+  useAgeAssuranceBlocked,
+} from "@/features/account-billing/age-assurance";
+import { useAccountServiceState } from "@/features/account-billing/account/session/signed-in";
+import { liveCallVoiceFor } from "@/features/voice/reply-speech";
+import {
+  useHostRegistryLoaded,
+  useHostRuntimeConnectionStatuses,
+  useHosts,
+} from "@/runtime/host-runtime";
+import { useSessionStore } from "@/stores/session-store";
+import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
+import { hostDisplayName } from "@/types/host-connection";
+import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
+import {
+  callPlatformCapabilities,
+  isCarPlayConnected,
+  microphoneDenied,
+  setCarPlaySnapshot,
+  subscribeCallPlatform,
+  type CarPlayAction,
+} from "@/native/call-platform";
+import { dotsRepository } from "../agent-session/bots/device-store";
+import type { DotChat, DotsData } from "../agent-session/bots/model";
+import { botCallTarget } from "../agent-session/bots/phone-calls/model";
+import {
+  buildCarPlaySnapshot,
+  decideCarPlayStart,
+  type CarPlayBotInput,
+  type CarPlayChatInput,
+  type CarPlaySetupIssue,
+  type CarPlayStartTarget,
+} from "./model";
+
+/**
+ * App-wide composition for CarPlay: turns Amble's own computers, Bots, chats and voice
+ * runtime into the snapshot the car draws, and runs the taps the car sends back through
+ * the same access, consent, computer and voice checks as the phone's call button.
+ */
+export function CarPlayBridge() {
+  const capabilities = callPlatformCapabilities();
+  if (!capabilities.carplay) return null;
+  return <ActiveCarPlayBridge />;
+}
+
+function carPlayBots(data: DotsData, hostNames: ReadonlyMap<string, string>): CarPlayBotInput[] {
+  return data.dots.flatMap((dot) => {
+    const name = dot.name.trim();
+    if (!name) return [];
+    const target = botCallTarget(data, dot.id);
+    if (!target) return [];
+    return [
+      {
+        id: dot.id,
+        name,
+        serverId: target.serverId,
+        agentId: target.agentId,
+        hostName: hostNames.get(target.serverId) ?? "Computer",
+      },
+    ];
+  });
+}
+
+function carPlayChats(data: DotsData): (CarPlayChatInput & { workspaceId: string | null })[] {
+  const names = new Map(data.dots.map((dot) => [dot.id, dot.name.trim()]));
+  return data.chats.flatMap((chat: DotChat) => {
+    if (!chat.serverId || !chat.agentId) return [];
+    return [
+      {
+        id: chat.draftId,
+        title: chat.title.trim(),
+        botId: chat.dotId,
+        botName: names.get(chat.dotId) ?? "",
+        serverId: chat.serverId,
+        agentId: chat.agentId,
+        updatedAt: chat.createdAt,
+        archived: Boolean(chat.archivedAt),
+        workspaceId: chat.workspaceId,
+      },
+    ];
+  });
+}
+
+function ActiveCarPlayBridge() {
+  const voice = useVoiceOptional();
+  const admitted = useAgeAssuranceAccess();
+  const blocked = useAgeAssuranceBlocked();
+  const accountState = useAccountServiceState();
+  const dots = useSyncExternalStore(dotsRepository.subscribe, dotsRepository.getSnapshot);
+  const hosts = useHosts();
+  const hostsLoaded = useHostRegistryLoaded();
+  const hostIds = useMemo(() => hosts.map((host) => host.serverId), [hosts]);
+  const statuses = useHostRuntimeConnectionStatuses(hostIds);
+  const hostNames = useMemo(
+    () => new Map(hosts.map((host) => [host.serverId, hostDisplayName(host)])),
+    [hosts],
+  );
+  const pinnedByWorkspace = useWorkspaceLayoutStore((state) => state.pinnedAgentIdsByWorkspace);
+  const toast = useToast();
+
+  const [selectedHostId, setSelectedHostId] = useState<string | null>(null);
+  const [selectedBotId, setSelectedBotId] = useState<string | null>(null);
+  const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  const [voiceError, setVoiceError] = useState<{
+    issue: CarPlaySetupIssue;
+    message?: string;
+  } | null>(null);
+  const [interrupted, setInterrupted] = useState(false);
+  const [connected, setConnected] = useState(() => isCarPlayConnected());
+  const carPlayStartedCall = useRef(false);
+
+  const bots = useMemo(
+    () => (dots.ready ? carPlayBots(dots.data, hostNames) : []),
+    [dots.data, dots.ready, hostNames],
+  );
+  const chats = useMemo(() => (dots.ready ? carPlayChats(dots.data) : []), [dots.data, dots.ready]);
+  const pinnedChatIds = useMemo(
+    () =>
+      chats
+        .filter((chat) => {
+          if (!chat.workspaceId) return false;
+          const key = `${chat.serverId}:${chat.workspaceId}`;
+          return pinnedByWorkspace[key]?.has(chat.agentId) === true;
+        })
+        .map((chat) => chat.id),
+    [chats, pinnedByWorkspace],
+  );
+
+  const voiceActive = !!voice && voice.phase !== "disabled";
+  const voiceChat = useMemo(
+    () =>
+      voiceActive && voice?.activeServerId && voice.activeAgentId
+        ? chats.find(
+            (chat) =>
+              chat.serverId === voice.activeServerId && chat.agentId === voice.activeAgentId,
+          )
+        : undefined,
+    [chats, voice, voiceActive],
+  );
+  const effectiveActiveChatId = useMemo(() => {
+    if (activeChatId && chats.some((chat) => chat.id === activeChatId)) return activeChatId;
+    return voiceChat?.id ?? null;
+  }, [activeChatId, chats, voiceChat]);
+  const activeChat = useMemo(
+    () => chats.find((chat) => chat.id === effectiveActiveChatId),
+    [chats, effectiveActiveChatId],
+  );
+  const activeBotId = useMemo(() => {
+    if (!voiceActive) return null;
+    if (voiceChat) return voiceChat.botId;
+    return (
+      bots.find(
+        (bot) => bot.serverId === voice?.activeServerId && bot.agentId === voice?.activeAgentId,
+      )?.id ?? null
+    );
+  }, [bots, voice?.activeAgentId, voice?.activeServerId, voiceActive, voiceChat]);
+
+  const snapshot = useMemo(
+    () =>
+      buildCarPlaySnapshot({
+        signedIn:
+          accountState === "signed-in" ? true : accountState === "signed-out" ? false : "unknown",
+        accessBlocked: blocked,
+        admitted,
+        hostsLoaded,
+        hosts: hosts.map((host) => ({
+          id: host.serverId,
+          name: hostNames.get(host.serverId) ?? hostDisplayName(host),
+          online: statuses.get(host.serverId) === "online",
+        })),
+        bots,
+        chats,
+        chatsLoading: !dots.ready,
+        pinnedChatIds,
+        selectedHostId,
+        selectedBotId,
+        activeChatId: effectiveActiveChatId,
+        voiceAvailable: !!voice,
+        microphoneDenied: microphoneDenied(),
+        voice: {
+          phase: voice?.phase ?? "disabled",
+          active: voiceActive,
+          muted: voice?.isMuted ?? false,
+          activeBotId,
+          chatTitle: activeChat?.title ?? null,
+          error: voiceError,
+          interrupted,
+        },
+      }),
+    [
+      accountState,
+      activeBotId,
+      activeChat?.title,
+      admitted,
+      blocked,
+      bots,
+      chats,
+      dots.ready,
+      effectiveActiveChatId,
+      hostNames,
+      hosts,
+      hostsLoaded,
+      interrupted,
+      pinnedChatIds,
+      selectedBotId,
+      selectedHostId,
+      statuses,
+      voice,
+      voiceActive,
+      voiceError,
+    ],
+  );
+  const snapshotJson = useMemo(() => JSON.stringify(snapshot), [snapshot]);
+  const snapshotJsonRef = useRef(snapshotJson);
+  snapshotJsonRef.current = snapshotJson;
+
+  useEffect(() => {
+    setCarPlaySnapshot(snapshotJson);
+  }, [snapshotJson]);
+
+  // A conversation that starts (from the phone, Siri or the car's Listen) clears the older
+  // car error. Only the transition into an active call clears it: a refusal while a call is
+  // already live still needs to reach the car's Error state.
+  const wasVoiceActive = useRef(false);
+  useEffect(() => {
+    if (voiceActive && !wasVoiceActive.current && voiceError) setVoiceError(null);
+    wasVoiceActive.current = voiceActive;
+  }, [voiceActive, voiceError]);
+
+  const resolveTarget = useCallback(
+    (kind: "listen" | "newCall" | "openChat", chatId?: string): CarPlayStartTarget | null => {
+      if (kind === "openChat") {
+        const chat = chats.find((row) => row.id === chatId);
+        if (!chat) return null;
+        return {
+          botId: chat.botId,
+          serverId: chat.serverId,
+          agentId: chat.agentId,
+          chatId: chat.id,
+        };
+      }
+      const chat = kind === "listen" && activeChat ? activeChat : undefined;
+      if (chat) {
+        return {
+          botId: chat.botId,
+          serverId: chat.serverId,
+          agentId: chat.agentId,
+          chatId: chat.id,
+        };
+      }
+      const wanted = selectedBotId ?? snapshot.selectedBotId;
+      const bot = bots.find((row) => row.id === wanted) ?? bots[0];
+      if (!bot) return null;
+      return { botId: bot.id, serverId: bot.serverId, agentId: bot.agentId };
+    },
+    [activeChat, bots, chats, selectedBotId, snapshot.selectedBotId],
+  );
+
+  const startTarget = useCallback(
+    async (target: CarPlayStartTarget | null) => {
+      if (!voice) return;
+      const decision = decideCarPlayStart({
+        target,
+        admitted,
+        accessBlocked: blocked,
+        botsReady: dots.ready,
+        voiceAvailable: true,
+        activeCall: voiceActive,
+        activeServerId: voice.activeServerId,
+        activeAgentId: voice.activeAgentId,
+        hostOnline: target ? statuses.get(target.serverId) === "online" : false,
+        voiceReadiness: target
+          ? resolveVoiceUnavailableMessage({
+              serverInfo: useSessionStore.getState().sessions[target.serverId]?.serverInfo,
+              mode: "voice",
+            })
+          : null,
+        microphoneDenied: microphoneDenied(),
+      });
+      if (decision.kind === "wait") {
+        toast.show(decision.message);
+        return;
+      }
+      if (decision.kind === "refuse") {
+        setVoiceError({ issue: decision.issue, message: decision.message });
+        toast.error(decision.message);
+        return;
+      }
+      const { serverId, agentId, botId } = decision.target;
+      setVoiceError(null);
+      setInterrupted(false);
+      if (decision.target.chatId) setActiveChatId(decision.target.chatId);
+      else if (decision.target.botId) setActiveChatId(null);
+      if (target?.chatId) {
+        router.push({
+          pathname: "/h/[serverId]/agent/[agentId]",
+          params: { serverId, agentId },
+        } as Href);
+      } else {
+        router.push({ pathname: "/dots", params: { specialist: botId } });
+      }
+      const dot = dots.data.dots.find((row) => row.id === botId);
+      const saved = liveCallVoiceFor(dot?.voice);
+      carPlayStartedCall.current = true;
+      try {
+        if (saved.voice) await voice.startVoice(serverId, agentId, { voice: saved.voice });
+        else await voice.startVoice(serverId, agentId);
+        setVoiceError(null);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Could not start the call.";
+        const issue = /microphone|permission|allow microphone/i.test(message)
+          ? "microphoneDenied"
+          : "voiceUnavailable";
+        setVoiceError({ issue, message });
+        toast.error(message);
+        carPlayStartedCall.current = false;
+      }
+    },
+    [admitted, blocked, dots.data.dots, dots.ready, statuses, toast, voice, voiceActive],
+  );
+
+  const performAction = useCallback(
+    async (action: CarPlayAction) => {
+      switch (action.type) {
+        case "listen":
+          await startTarget(resolveTarget("listen"));
+          return;
+        case "newCall":
+          await startTarget(resolveTarget("newCall"));
+          return;
+        case "openChat": {
+          const target = resolveTarget("openChat", action.chatId);
+          if (target) setActiveChatId(action.chatId);
+          await startTarget(target);
+          return;
+        }
+        case "selectBot": {
+          const bot = bots.find((row) => row.id === action.botId);
+          if (!bot) return;
+          setSelectedBotId(bot.id);
+          setSelectedHostId(bot.serverId);
+          setVoiceError(null);
+          return;
+        }
+        case "selectHost": {
+          const host = hosts.find((row) => row.serverId === action.hostId);
+          if (!host) return;
+          setSelectedHostId(host.serverId);
+          const chosen = selectedBotId ? bots.find((row) => row.id === selectedBotId) : undefined;
+          if (!chosen || chosen.serverId !== host.serverId) {
+            const first = bots.find((row) => row.serverId === host.serverId);
+            setSelectedBotId(first?.id ?? null);
+          }
+          setVoiceError(null);
+          return;
+        }
+        case "toggleMicrophone":
+          voice?.toggleMute();
+          return;
+        case "stopReply":
+          voice?.stopReply();
+          return;
+        case "end":
+          setVoiceError(null);
+          setInterrupted(false);
+          carPlayStartedCall.current = false;
+          await voice?.stopVoice().catch(() => undefined);
+          return;
+      }
+    },
+    [bots, hosts, resolveTarget, selectedBotId, startTarget, voice],
+  );
+  const performActionRef = useRef(performAction);
+  performActionRef.current = performAction;
+
+  useEffect(() => {
+    return subscribeCallPlatform((event) => {
+      switch (event.type) {
+        case "carPlayState":
+          setConnected(event.connected);
+          if (event.connected) {
+            setCarPlaySnapshot(snapshotJsonRef.current);
+          } else if (!event.phoneInForeground && carPlayStartedCall.current) {
+            carPlayStartedCall.current = false;
+            void voice?.stopVoice().catch(() => undefined);
+          }
+          return;
+        case "carPlayAction":
+          void performActionRef.current(event.action);
+          return;
+        case "audioInterruption":
+          if (event.phase === "began") {
+            if (voiceActive) setInterrupted(true);
+          } else {
+            setInterrupted(false);
+          }
+          return;
+        default:
+          return;
+      }
+    });
+  }, [voice, voiceActive]);
+
+  // Keep `connected` fresh when a build reads it before the subscription callback.
+  useEffect(() => {
+    if (connected) setCarPlaySnapshot(snapshotJsonRef.current);
+  }, [connected]);
+
+  return null;
+}

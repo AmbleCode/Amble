@@ -5120,6 +5120,8 @@ export const RegisterPushTokenMessageSchema = z.object({
   workspaceNotificationMutes: WorkspaceNotificationMutesSchema.optional(),
   preferences: NotificationPreferencesSchema.optional(),
   appBadge: PushAppBadgeSchema.optional(),
+  // COMPAT(voipPush): optional and ignored by hosts that do not ring closed phones.
+  voipToken: z.string().trim().min(32).max(400).optional(),
 });
 export const PushUnregisterRequestSchema = z.object({
   type: z.literal("push.unregister.request"),

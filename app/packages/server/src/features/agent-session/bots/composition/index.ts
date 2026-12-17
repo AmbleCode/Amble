@@ -235,6 +235,15 @@ export interface BotsCompositionInput {
   skillAuthoring?: () => SkillAuthoringService | undefined;
   /** ADR-0350: chat execution is built first; this composition supplies its Bot checks. */
   channelBotTarget?: ChannelBotTargetBinding;
+  /** Pushed to a closed phone for `request_call`; absent: only an open app rings. */
+  ringPhone?(input: {
+    requestId: string;
+    expiresAt: number;
+    conversationId: string;
+    agentId: string;
+    botId: string;
+    name: string;
+  }): Promise<void>;
 }
 
 /** The daemon's own TCP port, kept closed to Bots under the BASIC computer policy (ADR-0250). */
@@ -955,6 +964,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     writeCallRequestLabel: async (conversationId, value) => {
       await agentManager.updateLabels(conversationId, () => ({ [BOT_CALL_REQUEST_LABEL]: value }));
     },
+    // The same request rings a closed phone, when one registered a PushKit token.
+    ...(input.ringPhone ? { ringPhone: input.ringPhone } : {}),
     // The asking bot gets the target's result through the existing finish-subscription owner.
     // Peer mode keeps the notice informational and never tells the asker to approve the
     // target's permission request.

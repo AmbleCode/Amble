@@ -435,9 +435,20 @@ so. The MIT notice is reproduced below.
 HERMES CONDUIT ADAPTATIONS — MIT License
 Source: https://github.com/kaishi00/hermes-conduit
 Copyright (c) 2026 kaishi00
-The Apple Watch audio route, the call intent and CallKit code, and the Bot pictures on
+The Apple Watch audio route, the call intent and CallKit code, the incoming call push,
+CarPlay, and the Bot pictures on
 notifications (the iOS notification service extension, the Android code and the shared
-naming and lookup) are adapted from this project. So are quoting a message and copying
+naming and lookup) are adapted from this project. CarPlay is adapted from
+Conduit/CarPlay/CarPlayBrowseTemplates.swift, CarPlayEarcons.swift,
+CarPlayVoiceArtwork.swift, CarPlayVoiceStateMapping.swift,
+CarPlayVoiceTemplateFactory.swift, CarPlayVoiceCoordinator.swift,
+CarPlayVoiceSceneDelegate.swift and Conduit/Voice/SynthesizedTone.swift at revision
+83d70cc; the adapted copies are
+app/packages/app/modules/amble-call-platform/ios/CarPlayBrowseTemplates.swift,
+CarPlayEarcons.swift, CarPlaySynthesizedTone.swift, CarPlayVoiceArtwork.swift,
+CarPlayVoiceStateMapping.swift, CarPlayVoiceTemplateFactory.swift, AmbleCarPlay.swift
+and AmbleCarPlaySnapshot.swift, and the CarPlay model and bridge under
+app/packages/app/src/features/carplay/. So are quoting a message and copying
 a picture on phones, the app lock's unlock policy, and the phone's home screen widget
 and Live Activity (revision d5fb400cdcf6852d751c7ebe36990ca68271b9a8). Each file names
 what it took and changed. The composer quote preview adapts replyReferenceChip from
