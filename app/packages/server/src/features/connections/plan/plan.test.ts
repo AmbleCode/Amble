@@ -16,8 +16,7 @@ import { connectionFixture } from "../service-connections/test-fixtures.js";
 import {
   CONNECTIONS_PLAN_REQUIRED,
   connectionsIncluded,
-  createRestartGrace,
-  RESTART_GRACE_MS,
+  createPlanRecord,
   guardConnectionsPlanTools,
   isConnectorServer,
   planAllowedServer,
@@ -257,100 +256,116 @@ describe("connecting from the computer", () => {
   });
 });
 
-describe("after a restart, before the first lease", () => {
+describe("what the computer remembers about the plan", () => {
   const start = Date.parse("2026-12-16T12:00:00.000Z");
   const day = 24 * 60 * 60_000;
 
   /** One daemon process: what bootstrap wires together, on a settable clock. */
   async function boot(paseoHome: string, clock: { now: number }) {
-    const grace = await createRestartGrace({ paseoHome, now: () => clock.now });
+    const record = await createPlanRecord({ paseoHome, now: () => clock.now });
     const entitlement = new PreviewEntitlement(
       () => {},
       () => clock.now,
     );
-    entitlement.onLeaseUpdate(() => grace.observe(entitlement.currentLease()));
+    entitlement.onLeaseUpdate((saidFree) => record.observe(entitlement.currentLease(), saidFree));
+    const agents = new AgentManager({
+      logger: createTestLogger(),
+      connectionsPlanCheck: () => record.included(),
+    });
+    agents.setHostMcpServers(hostServers);
+    /** The servers a run started now (a schedule's included) would carry. */
+    const launched = () => {
+      const resolve = Reflect.get(agents, "resolveProviderLaunchConfig") as (
+        ...args: unknown[]
+      ) => { mcpServers?: Record<string, McpServerConfig> };
+      const config = resolve.call(agents, { provider: "claude", cwd: "/tmp" }, {}, undefined);
+      return Object.keys(config.mcpServers ?? {}).includes("amble-connector-github");
+    };
     const paid = (membershipMs = 30 * day) =>
       entitlement.update({
         tier: "premium",
         expiresAt: new Date(clock.now + 5 * 60_000).toISOString(),
         membershipExpiresAt: new Date(clock.now + membershipMs).toISOString(),
       });
-    /** What the desktop sends for Free, and when it quits. */
-    const free = () => entitlement.update({});
-    const included = () => grace.active() || connectionsIncluded(entitlement.tier());
+    /** The account service says Free, or the person signed out. */
+    const free = () => entitlement.update({ plan: "free" });
+    /** A desktop quit or a lapsed lease. */
+    const withdraw = () => entitlement.update({});
     const stop = async () => {
       entitlement.close();
-      await grace.saved();
+      await record.saved();
     };
-    return { paid, free, included, stop };
+    return { launched, paid, free, withdraw, stop };
   }
 
   async function home() {
-    const dir = await mkdtemp(path.join(tmpdir(), "amble-connections-grace-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "amble-connections-record-"));
     dirs.push(dir);
     return dir;
   }
 
-  it("keeps Connections for a host that was paid, for at most ten minutes", async () => {
+  it("keeps the connector after the desktop quits, and across restarts", async () => {
     const dir = await home();
     const clock = { now: start };
     const first = await boot(dir, clock);
     first.paid();
-    // Quitting the desktop withdraws the lease; the record must survive it.
-    first.free();
-    expect(first.included()).toBe(false);
+    first.withdraw();
+    expect(first.launched()).toBe(true);
     await first.stop();
+    clock.now += 7 * day;
     const next = await boot(dir, clock);
-    expect(next.included()).toBe(true);
-    clock.now += RESTART_GRACE_MS - 1;
-    expect(next.included()).toBe(true);
-    clock.now += 1;
-    expect(next.included()).toBe(false);
+    expect(next.launched()).toBe(true);
+    next.withdraw();
+    expect(next.launched()).toBe(true);
   });
 
-  it("is Free for a host that was Free", async () => {
+  it("blocks once the account is Free or signed out, also after a restart", async () => {
     const dir = await home();
     const clock = { now: start };
     const first = await boot(dir, clock);
-    expect(first.included()).toBe(false);
+    first.paid();
     first.free();
+    expect(first.launched()).toBe(false);
+    first.withdraw();
+    expect(first.launched()).toBe(false);
     await first.stop();
-    expect((await boot(dir, clock)).included()).toBe(false);
+    const next = await boot(dir, clock);
+    expect(next.launched()).toBe(false);
+    next.paid();
+    expect(next.launched()).toBe(true);
+    await next.stop();
   });
 
-  it("never lasts past the paid term", async () => {
+  it("blocks when the paid term ends", async () => {
     const dir = await home();
     const clock = { now: start };
     const first = await boot(dir, clock);
     first.paid(day);
     await first.stop();
-    clock.now = start + day - 60_000;
-    const late = await boot(dir, clock);
-    expect(late.included()).toBe(true);
+    clock.now = start + day - 1;
+    const next = await boot(dir, clock);
+    expect(next.launched()).toBe(true);
     clock.now = start + day;
-    expect(late.included()).toBe(false);
-    expect((await boot(dir, clock)).included()).toBe(false);
+    expect(next.launched()).toBe(false);
   });
 
-  it("ends when the first lease says Free, and is forgotten", async () => {
+  it("allows a computer that never learned a plan, until it learns Free", async () => {
     const dir = await home();
     const clock = { now: start };
-    const first = await boot(dir, clock);
-    first.paid();
-    await first.stop();
-    const next = await boot(dir, clock);
-    next.free();
-    expect(next.included()).toBe(false);
-    await next.stop();
-    expect((await boot(dir, clock)).included()).toBe(false);
+    const host = await boot(dir, clock);
+    expect(host.launched()).toBe(true);
+    host.withdraw();
+    expect(host.launched()).toBe(true);
+    host.free();
+    expect(host.launched()).toBe(false);
   });
 
-  it.each(["not json", '{"paidUntil":"tomorrow"}', "{}"])(
-    "reads a damaged record as Free: %s",
+  it.each(["not json", '{"plan":"paid","paidUntil":"tomorrow"}', "{}"])(
+    "treats a damaged record as never learned: %s",
     async (text) => {
       const dir = await home();
       await writeFile(path.join(dir, "connections-plan.json"), text);
-      expect((await boot(dir, { now: start })).included()).toBe(false);
+      expect((await boot(dir, { now: start })).launched()).toBe(true);
     },
   );
 });

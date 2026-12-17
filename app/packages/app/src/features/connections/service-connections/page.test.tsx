@@ -975,6 +975,19 @@ describe("one app list", () => {
     expect(view.queryByTestId("service-connection-slack")).toBeNull();
     expect(view.queryByTestId("service-connections-popular")).toBeNull();
   });
+
+  test.each([
+    ["a computer that never learned a plan", true, false],
+    ["a computer that knows the account is Free", false, true],
+  ])("follows the host over its tier: %s", (_name, connectionsIncluded, gated) => {
+    useSessionStore.setState({
+      sessions: {
+        host: { serverInfo: { hostTier: "free", features: { connectionsIncluded } } },
+      },
+    } as never);
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.queryByTestId("service-connections-paid-required") !== null).toBe(gated);
+  });
 });
 
 const toolSetup = <div data-testid="tool-setup" />;

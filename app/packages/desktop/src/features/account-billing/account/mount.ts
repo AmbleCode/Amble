@@ -55,6 +55,7 @@ import { registerSafetyReportingIpc } from "../../safety/safety-reporting/index.
 import { createHostAccountBindingSync } from "./host-binding.js";
 import { createAccountDeviceRemovalWatch } from "./device-removal.js";
 import { createPendingSignOutStore } from "./pending-sign-out.js";
+import { createPlanDelivery } from "./plan-delivery.js";
 import { createHostDirectorySync } from "./directory-sync.js";
 import { createHostDirectoryReader } from "./directory-reader.js";
 import { createHostDirectoryHandler } from "./directory-handler.js";
@@ -253,6 +254,7 @@ export function registerAccountIpc(
     isTrustedRequest,
     () => {
       // Capture the current lease and credential before sign-out retires them.
+      deliverPlan.free();
       void directory?.withdrawCurrent();
       void hostBinding?.signOut();
       void managedAi.retire();
@@ -297,6 +299,7 @@ export function registerAccountIpc(
         authorize: () => controller.deletionAuthorization(),
         clear: (identity) => {
           if (controller.isBindingAuthorizationCurrent(identity)) {
+            deliverPlan.free();
             void directory?.withdrawCurrent();
             void hostBinding?.signOut();
           }
@@ -316,15 +319,20 @@ export function registerAccountIpc(
   // Track whether the daemon has acknowledged the account's entitlement (a paid lease or
   // the signed-in Free state). Only an unacknowledged delivery is worth forcing.
   let entitlementDelivered = false;
+  const deliverPlan = createPlanDelivery({
+    pendingFree: createPendingSignOutStore(app.getPath("userData"), "account-plan-free-pending"),
+    signedIn: () => controller.hostAuthorization() !== null,
+    post: (body) =>
+      deliverWithRetry(() => requestLocalOwner("client-preview", "/entitlement", body)),
+  });
   const previewEntitlement = createPreviewEntitlementSync({
     client,
     reconcileAppleSubscription: bindAppleSubscriptionReconciliation(client),
     authorization: () => controller.hostAuthorization(),
+    onFree: () => deliverPlan.free(),
     deliver: async (lease) => {
       try {
-        await deliverWithRetry(() =>
-          requestLocalOwner("client-preview", "/entitlement", lease ?? {}),
-        );
+        await deliverPlan.deliver(lease);
         entitlementDelivered = true;
       } catch {
         entitlementDelivered = false;

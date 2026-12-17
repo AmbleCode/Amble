@@ -93,8 +93,7 @@ import { createHarnessExperimentService } from "../features/providers/harness-ex
 import { createIntegrationContextService } from "../features/connections/integration-context/index.js";
 import { createServiceConnectionToolPort } from "../features/connections/service-connections/index.js";
 import {
-  connectionsIncluded,
-  createRestartGrace,
+  createPlanRecord,
   planGatedIntegrationContext,
 } from "../features/connections/plan/index.js";
 import { countRunningAgents } from "../features/events-and-schedules/keep-awake-agents/index.js";
@@ -2157,9 +2156,11 @@ async function assemblePaseoDaemon({
   const imageInput = await createHostImageInputStaging(config.paseoHome, logger);
   // Assigned once the preview entitlement exists; unassigned reads as Free.
   let connectionHostTier: (() => string | null) | null = null;
-  const restartGrace = await createRestartGrace({ paseoHome: config.paseoHome });
-  const planIncludesConnections = () =>
-    restartGrace.active() || connectionsIncluded(connectionHostTier?.());
+  const planRecord = await createPlanRecord({
+    paseoHome: config.paseoHome,
+    onChange: () => wsServer?.refreshServerInfo(),
+  });
+  const planIncludesConnections = () => planRecord.included();
   const agentManager: AgentManager = new AgentManager({
     connectionsPlanCheck: planIncludesConnections,
     imageInputStaging: imageInput.owner,
@@ -3899,8 +3900,8 @@ async function assemblePaseoDaemon({
     });
   }
   connectionHostTier = () => privatePreview.entitlement.tier();
-  privatePreview.entitlement.onLeaseUpdate(() =>
-    restartGrace.observe(privatePreview.entitlement.currentLease()),
+  privatePreview.entitlement.onLeaseUpdate((saidFree) =>
+    planRecord.observe(privatePreview.entitlement.currentLease(), saidFree),
   );
   pairedDeviceLimit = () => privatePreview.entitlement.limits().pairedDevices;
   // Headless host account (LYRE_HOST_ACCOUNT_EMAIL/PASSWORD; off by default): supplies the
@@ -3910,6 +3911,7 @@ async function assemblePaseoDaemon({
     paseoHome: config.paseoHome,
     accountAccess: config.accountAccess,
     applyLease: (lease) => privatePreview.entitlement.update(lease),
+    applyFree: () => privatePreview.entitlement.update({ plan: "free" }),
     tokens: hostAccountAuthorization,
     logger,
   });

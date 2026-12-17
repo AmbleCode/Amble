@@ -4308,6 +4308,8 @@ export class VoiceAssistantWebSocketServer {
         connectorOauthOptions: Boolean(this.connectors), // COMPAT(connectorOauthOptions)
         mcpAppsReadOnly: true,
         serviceConnections: true,
+        // COMPAT(connectionsIncluded): added in 0.2.6, remove the gate fallback after 2027-12-16.
+        connectionsIncluded: this.agentManager.connectionsIncluded?.() !== false,
         cliToolDiscovery: Boolean(this.connectedCliAgents),
         workspaceSpreadsheetEditing: true,
         workspaceFileCheckpoints: true,

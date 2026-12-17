@@ -91,15 +91,30 @@ vi.mock("./storage.js", async (original) => ({
   }),
 }));
 vi.mock("./pending-sign-out.js", () => ({
-  createPendingSignOutStore: () => ({
-    pending: () => f.signOutPending,
-    set: () => {
-      f.signOutPending = true;
-    },
-    clear: () => {
-      f.signOutPending = false;
-    },
-  }),
+  // A named store is the plan's own file; only the unnamed one holds the binding sign-out.
+  createPendingSignOutStore: (_directory: string, name?: string) => {
+    let free = false;
+    const plan = {
+      pending: () => free,
+      set: () => {
+        free = true;
+      },
+      clear: () => {
+        free = false;
+      },
+    };
+    return name
+      ? plan
+      : {
+          pending: () => f.signOutPending,
+          set: () => {
+            f.signOutPending = true;
+          },
+          clear: () => {
+            f.signOutPending = false;
+          },
+        };
+  },
 }));
 vi.mock("./browser-flow.js", () => ({ createAccountBrowserFlow: () => undefined }));
 vi.mock("./host-identities.js", async (original) => ({
@@ -383,7 +398,7 @@ test("a signed-in Free host renews its connection lease while explicit retry and
   await request("refresh");
   expect(f.claimHost).toHaveBeenCalledTimes(3);
   await request("signOut");
-  expect(f.deliver).toHaveBeenLastCalledWith("client-preview", "/entitlement", {});
+  expect(f.deliver).toHaveBeenLastCalledWith("client-preview", "/entitlement", { plan: "free" });
 });
 
 function directoryFixture() {
@@ -763,7 +778,11 @@ test("existing account background composes Apple recovery without a renderer sta
   );
   f.reconcileAppleSubscription.mockImplementation(async (token: string) => {
     expect(token).toBe("fixture-access");
-    expect(lastClientPreviewDelivery()).toEqual(["client-preview", "/entitlement", {}]);
+    expect(lastClientPreviewDelivery()).toEqual([
+      "client-preview",
+      "/entitlement",
+      { plan: "free" },
+    ]);
     reconciled = true;
     return { scope: "account", status: "active", verified: true, expiresAt: expiry + 300_000 };
   });

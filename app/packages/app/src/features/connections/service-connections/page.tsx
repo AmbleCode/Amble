@@ -1203,11 +1203,14 @@ export function ServiceConnectionsPage({
   /** Setup sections composed by Settings; listed under All connections only. */
   setup?: ReactNode;
 }) {
-  const hostTier = useSessionStore(
-    (state) => state.sessions[serverId]?.serverInfo?.hostTier ?? null,
-  );
+  // The host decides; its tier also reads "free" on a computer that never learned a plan.
+  const blocked = useSessionStore((state) => {
+    const info = state.sessions[serverId]?.serverInfo;
+    const included = info?.features?.connectionsIncluded;
+    return included === undefined ? info?.hostTier === "free" : !included;
+  });
   const [view, setView] = useState<ConnectionView>("all");
-  const Content = hostTier === "free" ? ServiceConnectionsGate : ServiceConnectionsContent;
+  const Content = blocked ? ServiceConnectionsGate : ServiceConnectionsContent;
   return <Content serverId={serverId} view={view} onView={setView} setup={setup} />;
 }
 

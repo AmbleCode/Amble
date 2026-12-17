@@ -34,6 +34,8 @@ interface Dependencies {
   reconcileAppleSubscription?: SupabaseAuthClient["reconcileAppleSubscription"];
   authorization(): Authorization | null;
   deliver(lease: unknown): Promise<unknown>;
+  /** The account service answered Free. An empty delivery alone does not mean that. */
+  onFree?(): void;
   now?: () => number;
   random?: () => number;
 }
@@ -281,6 +283,9 @@ export function createPreviewEntitlementSync(deps: Dependencies) {
     retainedLease = lease;
     return lease;
   }
+  function reportFree(auth: Authorization, raw: unknown) {
+    if (freeResult(raw) && sameAuthorization(auth, deps.authorization())) deps.onFree?.();
+  }
   async function request(auth: Authorization | null) {
     const current = ++generation;
     abort.abort();
@@ -296,6 +301,7 @@ export function createPreviewEntitlementSync(deps: Dependencies) {
         const raw = await deps.client.claimHost(auth.hostId, auth.accessToken, signal);
         lease = paidLease(raw, now());
         healthy = lease !== null || freeResult(raw);
+        reportFree(auth, raw);
         freeExpiresAt = freeExpiry(raw, now());
       }
     } catch (error) {

@@ -18,6 +18,9 @@ export const PreviewEntitlementSchema = z
   })
   .strict();
 
+/** The account is Free or signed out. A plain withdrawal (`{}`) says neither. */
+const PlanFreeSchema = z.strictObject({ plan: z.literal("free") });
+
 /**
  * Structurally matches the managed provider's `ManagedAiLeaseSnapshot`. The
  * managed AI entitlement reads this verified lease, so the value is declared
@@ -34,7 +37,7 @@ export class PreviewEntitlement {
   private verifiedTier: string | null = null;
   private membershipUntil = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
-  private leaseListener: (() => void) | undefined;
+  private leaseListener: ((saidFree: boolean) => void) | undefined;
   constructor(
     private readonly revoke: () => void,
     private readonly now = Date.now,
@@ -70,13 +73,13 @@ export class PreviewEntitlement {
   }
 
   /** Hears every update, including one that leaves the host on Free. */
-  onLeaseUpdate(listener: () => void): void {
+  onLeaseUpdate(listener: (saidFree: boolean) => void): void {
     this.leaseListener = listener;
   }
 
   update(input: unknown): void {
     this.apply(input);
-    this.leaseListener?.();
+    this.leaseListener?.(PlanFreeSchema.safeParse(input).success);
   }
 
   private apply(input: unknown): void {

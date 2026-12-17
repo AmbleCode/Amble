@@ -6597,6 +6597,10 @@ export const ServerInfoStatusPayloadSchema = z
         // reuse flag only when this is set, so an older host never silently ignores them.
         // Remove after 2027-12-05.
         connectorOauthOptions: z.boolean().optional(),
+        // COMPAT(connectionsIncluded): added in 0.2.6. Whether the computer's plan lets agents use
+        // Connections. Absent on older hosts, where clients read `hostTier`. Remove the fallback
+        // after 2027-12-16.
+        connectionsIncluded: z.boolean().optional(),
         // COMPAT(scheduleRunCancellation): explicit captured-run cancellation only.
         // Absent/false peers receive no new RPC. Keep omission through 2027-10-18
         // and while the supported previous-host floor still requires it.

@@ -945,3 +945,28 @@ test("a refused claim after a same-account token refresh still clears the paid l
   expect(f.deliver).toHaveBeenLastCalledWith(null);
   await f.sync.close();
 });
+
+test("only the account service's Free answer is reported as Free", async () => {
+  const run = async (fetcher: typeof fetch) => {
+    const onFree = vi.fn();
+    const client = createSupabaseAuthClient(
+      { projectUrl: url, publishableKey: "sb_publishable_fixture_public_key_1234" },
+      { fetch: fetcher },
+    );
+    const sync = createPreviewEntitlementSync({
+      client,
+      authorization: () => auth,
+      deliver: vi.fn(async () => {}),
+      onFree,
+    });
+    await sync.sync(true);
+    await sync.close();
+    return onFree;
+  };
+  expect(await run(async () => Response.json({ tier: "free", serverLimit: 1 }))).toHaveBeenCalled();
+  expect(await run(async () => Response.json(paid()))).not.toHaveBeenCalled();
+  const offline = await run(async () => {
+    throw new TypeError("network down");
+  });
+  expect(offline).not.toHaveBeenCalled();
+});
