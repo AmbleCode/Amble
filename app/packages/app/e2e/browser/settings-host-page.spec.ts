@@ -279,31 +279,28 @@ test("restart recovery defaults on and persists opt-out and custom prompt", asyn
   const daemon = await startIsolatedHostDaemon("srv_e2e_restart_recovery");
   try {
     const openDaemonSettings = async () => {
-      await gotoAppShell(page);
+      await seedSavedSettingsHosts(page, [
+        {
+          serverId: daemon.serverId,
+          label: "Restart recovery host",
+          endpoint: `127.0.0.1:${daemon.port}`,
+        },
+      ]);
+      await page.reload();
       await openSettings(page);
       await selectSettingsHost(page, daemon.serverId);
       await openHostSection(page, daemon.serverId, "daemon");
     };
 
-    await seedSavedSettingsHosts(page, [
-      {
-        serverId: daemon.serverId,
-        label: "Restart recovery host",
-        endpoint: `127.0.0.1:${daemon.port}`,
-      },
-    ]);
-    await page.reload();
     await openDaemonSettings();
 
     await expectRestartRecoveryEnabled(page, true);
     await expectRestartRecoveryPrompt(page, "Resume working.");
     await editRestartRecoveryPrompt(page, "Continue the interrupted work.");
     await setRestartRecoveryEnabled(page, false);
-    await page.reload();
     await openDaemonSettings();
     await expectRestartRecoveryEnabled(page, false);
     await setRestartRecoveryEnabled(page, true);
-    await page.reload();
     await openDaemonSettings();
     await expectRestartRecoveryEnabled(page, true);
     await expectRestartRecoveryPrompt(page, "Continue the interrupted work.");
