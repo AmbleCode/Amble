@@ -1114,6 +1114,24 @@ test("Siri Call a Bot ships in iOS releases while CallKit stays off", () => {
   assert.ok(product.includes('env.LYRE_BOT_CALLKIT === "1"'));
 });
 
+test("the share sheet ships in normal releases with its profile and all shared content types", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/mobile-release.yml", import.meta.url), "utf8");
+  assert.ok(workflow.includes("      LYRE_SHARE_IN: '1'\n"));
+  assert.ok(
+    workflow.includes(
+      "          IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64: ${{ env.LYRE_SHARE_IN == '1' && secrets.IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64 || '' }}\n",
+    ),
+  );
+  const config = readFileSync(new URL("../app/packages/app/app.config.js", import.meta.url), "utf8");
+  assert.match(config, /NSExtensionActivationSupportsText: true/);
+  assert.match(config, /NSExtensionActivationSupportsWebURLWithMaxCount: 1/);
+  assert.match(config, /NSExtensionActivationSupportsFileWithMaxCount: 10/);
+  assert.ok(config.includes('androidIntentFilters: ["*/*"]'));
+  const signer = readFileSync(new URL("./apple-signing.py", import.meta.url), "utf8");
+  assert.match(signer, /SHARE_EXTENSION_PROFILE_SECRET = "IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64"/);
+  assert.match(signer, /def install_share_extension_profile/);
+});
+
 test("the iOS payload audit expects the app's own permission wording", async () => {
   const { iosUsageDescriptions } = await import("./audit-foundation-ios-payload.mjs");
   const config = readFileSync(

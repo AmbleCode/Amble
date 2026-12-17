@@ -249,5 +249,57 @@ class WidgetsVerifyTests(unittest.TestCase):
                     self.verify()
 
 
+class ShareProfileTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.home = Path(temporary.name) / "home"
+        self.directory = Path(temporary.name) / "signing"
+        self.directory.mkdir()
+        self.state = {"keychains": [], "profiles": []}
+
+    def profile(self, **changes):
+        value = widgets_profile(signing.SHARE_EXTENSION_ID, number=9)
+        value["Entitlements"]["com.apple.security.application-groups"] = [signing.APP_GROUP]
+        value.update(changes)
+        return value
+
+    def load(self, value, distribution="app-store"):
+        secret = base64.b64encode(plistlib.dumps(value)).decode()
+        with mock.patch.dict(os.environ, {signing.SHARE_EXTENSION_PROFILE_SECRET: secret}), \
+                mock.patch.object(Path, "home", return_value=self.home), \
+                mock.patch.object(signing, "command", read_file):
+            return signing.install_share_extension_profile(self.directory, TEAM, CERTIFICATE, distribution, self.state)
+
+    def test_uses_its_own_secret_and_app_id(self):
+        self.assertEqual(signing.SHARE_EXTENSION_ID, "net.lyrestudio.lyre.share-extension")
+        self.assertEqual(signing.SHARE_EXTENSION_PROFILE_SECRET, "IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64")
+
+    def test_installs_profile_and_adds_it_to_export(self):
+        installed = self.load(self.profile())
+        self.assertEqual(installed, {signing.SHARE_EXTENSION_ID: self.profile()["UUID"]})
+        options = signing.export_options(TEAM, widgets_profile(signing.BUNDLE_ID, 3)["UUID"], CERTIFICATE,
+                                         "app-store", share_extension_profiles=installed)
+        self.assertEqual(options["provisioningProfiles"][signing.SHARE_EXTENSION_ID], installed[signing.SHARE_EXTENSION_ID])
+
+    def test_rejects_missing_app_group_and_wrong_app_id(self):
+        missing_group = self.profile()
+        missing_group["Entitlements"].pop("com.apple.security.application-groups")
+        wrong_app_id = self.profile()
+        wrong_app_id["Entitlements"]["application-identifier"] = f"{TEAM}.{signing.BUNDLE_ID}"
+        for expected, value in [
+            ("lacks App Group", missing_group),
+            ("not for App ID", wrong_app_id),
+            ("not an App Store profile", self.profile(ProvisionedDevices=["device"])),
+        ]:
+            with self.subTest(expected), self.assertRaisesRegex(ValueError, expected):
+                self.load(value)
+
+    def test_install_reads_profile_only_behind_share_flag(self):
+        source = Path(signing.__file__).read_text(encoding="utf-8")
+        self.assertEqual(source.count("install_share_extension_profile("), 2)
+        self.assertIn('if os.environ.get("LYRE_SHARE_IN") == "1":\n        metadata["shareExtension"] = install_share_extension_profile(', source)
+
+
 if __name__ == "__main__":
     unittest.main()

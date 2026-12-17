@@ -220,16 +220,23 @@ export default applyAmbleIdentity({
       withPasteInput,
       withIosPodDeploymentTarget,
       ...(process.env.LYRE_WATCH_COMPANION === "1" ? [withWatchCompanion] : []),
-      // Incoming screenshots from the system share sheet. Off by default: the iOS extension
-      // needs its own App ID and App Group in the Apple account
+      // Incoming text, links, images and files from the system share sheet. The iOS extension
+      // needs its own App ID, App Group and App Store profile
       // (app/packages/app/src/features/mobile-viewer/share-in/README.md).
       ...(process.env.LYRE_SHARE_IN === "1"
         ? [
             [
               "expo-share-intent",
               {
-                androidIntentFilters: ["image/*"],
-                iosActivationRules: { NSExtensionActivationSupportsImageWithMaxCount: 10 },
+                androidIntentFilters: ["*/*"],
+                androidMultiIntentFilters: ["image/*", "*/*"],
+                iosActivationRules: {
+                  NSExtensionActivationSupportsText: true,
+                  NSExtensionActivationSupportsWebURLWithMaxCount: 1,
+                  NSExtensionActivationSupportsWebPageWithMaxCount: 1,
+                  NSExtensionActivationSupportsImageWithMaxCount: 10,
+                  NSExtensionActivationSupportsFileWithMaxCount: 10,
+                },
               },
             ],
           ]
