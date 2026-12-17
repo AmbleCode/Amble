@@ -49,6 +49,7 @@ import {
   FileBotsSkillGrantsPersistence,
 } from "../knowledge/index.js";
 import { createBotsKnowledgeHost, createBotsThreadStampReader } from "../knowledge-host/index.js";
+import { FileBotsConnectorEventsStore } from "../connector-events/service.js";
 import { createBotsSlackToolsHost } from "../slack-tools/index.js";
 import {
   createSlackAgentExecutionAdapter,
@@ -662,6 +663,32 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       };
     },
   });
+  const botsConnectorEvents = new FileBotsConnectorEventsStore(
+    path.join(config.paseoHome, "bot", "connector-events"),
+    {
+      notice: async (agentId, text) => {
+        await agentManager.appendTimelineItem(agentId, {
+          type: "notification",
+          level: "info",
+          message: text,
+        });
+      },
+      wake: async (agentId, text) => {
+        // The event's words stay framed outside content; the Bot keeps its own tools,
+        // permission mode and budgets. This never grants anything.
+        const result = await startAgentRun(agentManager, agentId, text, logger, {
+          replaceRunning: false,
+          runOptions: {
+            goalUserRequest: false,
+            clientMessageId: `connector-event-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          },
+        });
+        if (result.disposition !== "turn_started")
+          throw new Error("BOT_CONNECTOR_EVENT_TURN_NOT_STARTED");
+      },
+    },
+  );
+  botsKnowledgeHost.tools.connectorEvents = botsConnectorEvents;
   const botsLearning = new BotsLearningService({
     persistence: new FileBotsLearningPersistence(path.join(config.paseoHome, "bot", "learning")),
     knowledge: botsKnowledgeHost.tools,
@@ -1926,6 +1953,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     ownerApprovals: createBotsOwnerApprovalsRpc(chordsOwnerApprovals),
     personMemory: botsPersonMemory,
     standingIntents: input.standingIntents,
+    connectorEvents: botsConnectorEvents,
     memorySource: botsMemorySource,
     ...(chordsMemory && chordsMemoryReview
       ? {
