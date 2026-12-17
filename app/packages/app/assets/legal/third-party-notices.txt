@@ -34,6 +34,14 @@ undici-types 7.18.2 (MIT License) are listed by npm with them and are not used a
 Likewise listed, and left out of the app package: electron@44.11.6, @electron/get@5.1.0 and
 env-paths@3.0.0 (MIT License), @electron-internal/extract-zip@1.0.5 (BSD-2-Clause).
 
+CENTAUR — Apache-2.0 OR MIT
+Source: https://github.com/paradigmxyz/centaur
+Revision: bb3bf2c4cfb7f64a6fedd4c42c2efb48eb0e1b2e
+Stop-command recognition in app/packages/server/src/features/chat-agents/slack-agent/
+slack-control.ts is adapted from services/slackbotv2/src/stop-command.ts and changed for Amble.
+The upstream licence statement and MIT text are reproduced in
+legal/licenses/centaur-bb3bf2c-Apache-2.0-OR-MIT.txt.
+
 CONTRIBUTIONS FROM APACHE-2.0 FORKS
 Notification reliability by MMMohebi (MrMohebi/paseo) and math parsing, SVG
 rendering and copy handling by derrickzhde (derrickzhde/paseo) are included under

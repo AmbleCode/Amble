@@ -4,6 +4,8 @@ import path from "node:path";
 import os from "node:os";
 import {
   SLACK_INTERRUPTED_TEXT,
+  SLACK_STEER_PENDING_PERMISSION_TEXT,
+  SLACK_STEERED_TEXT,
   createSlackAgentService,
   safeSlackText,
   slackPollDelayMs,
@@ -77,6 +79,7 @@ describe("Slack host authorization and durable lifecycle", () => {
       create: vi.fn(async (_c, _j, key) => ({ agentId: key, workspaceId: "workspace-1" })),
       run: vi.fn(async () => ({ status: "completed", text: "Finished" })),
       cancel: vi.fn(async () => {}),
+      steer: vi.fn(async () => "steered" as const),
     };
     service = createSlackAgentService({ directory, endpoint, transport, execution });
     await service.configure(config);
@@ -88,6 +91,9 @@ describe("Slack host authorization and durable lifecycle", () => {
     expect(path.basename(target).startsWith("amble-slack-fixture-")).toBe(true);
     await rm(target, { recursive: true, force: true });
   });
+  function resultJobIds() {
+    return vi.mocked(transport.result).mock.calls.map((call) => call[1].jobId);
+  }
   async function deliver(...jobs: SlackInboundJob[]) {
     vi.mocked(transport.poll).mockResolvedValueOnce(jobs);
     await service.pollOnce();
@@ -569,6 +575,131 @@ describe("Slack host authorization and durable lifecycle", () => {
     posted.resolve({ delivery: "sent" });
     await service.drain();
     expect(vi.mocked(execution.run).mock.calls.map((call) => call[1].id)).toEqual(["queued-B"]);
+  });
+  it("stops the active turn when its authorized sender says stop, without starting a turn", async () => {
+    const entered = deferred<void>(),
+      completed = deferred<{ status: "canceled"; text: string }>();
+    vi.mocked(execution.run).mockImplementationOnce(async (_c, _j, _conv, _s, _a, onSubmitted) => {
+      onSubmitted?.();
+      entered.resolve();
+      return completed.promise;
+    });
+    vi.mocked(transport.poll).mockResolvedValueOnce([job()]);
+    await service.pollOnce();
+    await entered.promise;
+    vi.mocked(execution.cancel).mockImplementationOnce(async () => {
+      completed.resolve({ status: "canceled", text: "Stopped" });
+    });
+    await deliver(
+      job({ id: "stop-text", operation: "message", messageTs: "123.457", text: "please stop" }),
+    );
+    expect(execution.cancel).toHaveBeenCalledWith(expect.anything(), "job-1");
+    expect(execution.run).toHaveBeenCalledTimes(1);
+    expect(
+      vi
+        .mocked(transport.result)
+        .mock.calls.some((call) => call[1].jobId === "stop-text" && call[1].status === "canceled"),
+    ).toBe(true);
+  });
+  it("steers the active turn from a follow-up message without starting another turn", async () => {
+    const entered = deferred<void>(),
+      completed = deferred<{ status: "completed"; text: string }>();
+    vi.mocked(execution.run).mockImplementationOnce(async (_c, _j, _conv, _s, _a, onSubmitted) => {
+      onSubmitted?.();
+      entered.resolve();
+      return completed.promise;
+    });
+    vi.mocked(transport.poll).mockResolvedValueOnce([job()]);
+    await service.pollOnce();
+    await entered.promise;
+    vi.mocked(execution.steer).mockResolvedValueOnce("steered");
+    vi.mocked(transport.poll).mockResolvedValueOnce([
+      job({ id: "steer-1", messageTs: "123.457", text: "Please do the tests first." }),
+    ]);
+    await service.pollOnce();
+    await vi.waitFor(() => expect(resultJobIds()).toContain("steer-1"));
+    expect(execution.steer).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ id: "steer-1", text: "Please do the tests first." }),
+      expect.anything(),
+      "job-1",
+      expect.any(AbortSignal),
+      expect.any(Function),
+    );
+    expect(execution.run).toHaveBeenCalledTimes(1);
+    const ack = vi
+      .mocked(transport.result)
+      .mock.calls.find((call) => call[1].jobId === "steer-1")![1];
+    expect(ack).toMatchObject({ status: "completed", text: SLACK_STEERED_TEXT });
+    completed.resolve({ status: "completed", text: "done" });
+    await service.drain();
+  });
+  it("reports a pending permission on steer without approving it", async () => {
+    const entered = deferred<void>(),
+      completed = deferred<{ status: "completed"; text: string }>();
+    vi.mocked(execution.run).mockImplementationOnce(async (_c, _j, _conv, _s, _a, onSubmitted) => {
+      onSubmitted?.();
+      entered.resolve();
+      return completed.promise;
+    });
+    vi.mocked(transport.poll).mockResolvedValueOnce([job()]);
+    await service.pollOnce();
+    await entered.promise;
+    vi.mocked(execution.steer).mockResolvedValueOnce("pending_permission");
+    vi.mocked(transport.poll).mockResolvedValueOnce([
+      job({ id: "steer-1", operation: "steer", messageTs: "123.457", text: "go ahead" }),
+    ]);
+    await service.pollOnce();
+    await vi.waitFor(() => expect(resultJobIds()).toContain("steer-1"));
+    expect(
+      vi.mocked(transport.result).mock.calls.find((call) => call[1].jobId === "steer-1")![1],
+    ).toMatchObject({
+      status: "needs_input",
+      text: SLACK_STEER_PENDING_PERMISSION_TEXT,
+    });
+    completed.resolve({ status: "completed", text: "done" });
+    await service.drain();
+  });
+  it.each([
+    { id: "other-user", userId: "UOTHER" },
+    { id: "reaction", source: "reaction" as const },
+    { id: "edit", source: "edit" as const },
+    { id: "bot", actorKind: "bot" as const },
+    { id: "other-stop", userId: "UOTHER", operation: "stop" as const, text: "job-1" },
+    { id: "other-steer", userId: "UOTHER", operation: "steer" as const, text: "redirect" },
+  ])(
+    "ignores a stop, steer or message that is not from the allowed person %j",
+    async (overrides) => {
+      await deliver(job(overrides));
+      expect(execution.create).not.toHaveBeenCalled();
+      expect(execution.run).not.toHaveBeenCalled();
+      expect(execution.cancel).not.toHaveBeenCalled();
+      expect(execution.steer).not.toHaveBeenCalled();
+      expect(transport.result).not.toHaveBeenCalled();
+    },
+  );
+  it("refuses a stop or steer after live authorization is revoked", async () => {
+    const entered = deferred<void>(),
+      completed = deferred<{ status: "completed"; text: string }>();
+    vi.mocked(execution.run).mockImplementationOnce(async (_c, _j, _conv, _s, _a, onSubmitted) => {
+      onSubmitted?.();
+      entered.resolve();
+      return completed.promise;
+    });
+    vi.mocked(transport.poll).mockResolvedValueOnce([job()]);
+    await service.pollOnce();
+    await entered.promise;
+    vi.mocked(execution.authorize).mockResolvedValue(false);
+    vi.mocked(transport.poll).mockResolvedValueOnce([
+      job({ id: "stop-late", operation: "stop", text: "job-1" }),
+      job({ id: "steer-late", operation: "steer", messageTs: "123.457", text: "redirect" }),
+    ]);
+    await service.pollOnce();
+    await vi.waitFor(() => expect(service.activeWork().turns).toBe(1));
+    expect(execution.cancel).not.toHaveBeenCalled();
+    expect(execution.steer).not.toHaveBeenCalled();
+    completed.resolve({ status: "completed", text: "done" });
+    await service.drain();
   });
   describe("host stop drain", () => {
     const quiet = { info: vi.fn(), warn: vi.fn() };

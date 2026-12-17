@@ -248,6 +248,7 @@ function fixture(runtime?: BotsWorkflowsPorts["runtime"], rooms?: BotsWorkflowsP
     create: vi.fn(async () => ({ agentId: "agent", workspaceId: "workspace" })),
     run: vi.fn(async () => ({ status: "completed", text: "answer" })),
     cancel: vi.fn(async () => {}),
+    steer: vi.fn(async () => "steered"),
   };
   return { service, persistence, listSlackConnections, base, disk: () => disk };
 }
@@ -451,6 +452,23 @@ test("an added Bot answers when named, says so, and a tools review keeps one Bot
   const unnamed = await execution.run(connection, job, conversation, signal, () => {});
   expect(unnamed.text).toBe(`${bind.specialist.name}: answer`);
   expect(vi.mocked(f.base.run).mock.calls[1]?.[1].text).toContain("Be concise.");
+});
+
+test("steering an unmapped Slack turn retains the base check and mapped steering requires the live association", async () => {
+  const signal = new AbortController().signal;
+  const steerJob = { ...job, id: "steer-1", operation: "steer" as const, text: "redirect" };
+  const f = fixture();
+  const unmapped = f.service.wrapSlackExecution(f.base);
+  const plainConversation = await unmapped.create(connection, job, "creation", signal);
+  await expect(
+    unmapped.steer!(connection, steerJob, plainConversation, job.id, signal, () => {}),
+  ).resolves.toBe("steered");
+  await f.service.execute(owner, bind);
+  const execution = f.service.wrapSlackExecution(f.base);
+  const conversation = await execution.create(connection, job, "creation", signal);
+  await expect(
+    execution.steer!(connection, steerJob, conversation, job.id, signal, () => {}),
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_THREAD_CHANGED");
 });
 
 test("association cannot attach an existing web or pre-association Slack conversation", async () => {

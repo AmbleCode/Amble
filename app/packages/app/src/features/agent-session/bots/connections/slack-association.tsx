@@ -397,23 +397,13 @@ function SlackAssociationDetails({ state }: { state: SlackAssociationState }) {
         </Text>
       )}
       {selectedRecovery && (
-        <View style={styles.section}>
-          <Text style={styles.error}>
-            {selectedRecovery.reason === "uncertain_change"
-              ? "Execution stays blocked until you explicitly save a paused state. Refreshing does not restore the old grant."
-              : "A previous creation is uncertain and still reserves capacity. Inspect its original Slack receipt before retiring associations."}
-          </Text>
-          {selectedRecovery.reason === "uncertain_change" && (
-            <Button
-              size={size}
-              variant="outline"
-              disabled={busy || uncertain}
-              onPress={recoverSelected}
-            >
-              Save paused state
-            </Button>
-          )}
-        </View>
+        <SlackSelectedRecovery
+          recovery={selectedRecovery}
+          size={size}
+          busy={busy}
+          uncertain={uncertain}
+          onRecover={recoverSelected}
+        />
       )}
       {loaded.capacity && (
         <Text style={styles.muted}>
@@ -462,6 +452,35 @@ function SlackAssociationDetails({ state }: { state: SlackAssociationState }) {
       )}
       <SlackAssociations state={state} />
     </>
+  );
+}
+
+function SlackSelectedRecovery({
+  recovery,
+  size,
+  busy,
+  uncertain,
+  onRecover,
+}: {
+  recovery: NonNullable<BotWorkflowsResult["recovery"]>[number];
+  size: "sm" | "md";
+  busy: boolean;
+  uncertain: boolean;
+  onRecover: () => void;
+}) {
+  return (
+    <View style={styles.section}>
+      <Text style={styles.error}>
+        {recovery.reason === "uncertain_change"
+          ? "Execution stays blocked until you explicitly save a paused state. Refreshing does not restore the old grant."
+          : "A previous creation is uncertain and still reserves capacity. Inspect its original Slack receipt before retiring associations."}
+      </Text>
+      {recovery.reason === "uncertain_change" && (
+        <Button size={size} variant="outline" disabled={busy || uncertain} onPress={onRecover}>
+          Save paused state
+        </Button>
+      )}
+    </View>
   );
 }
 
