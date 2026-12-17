@@ -982,10 +982,10 @@ describe("one app list", () => {
   ])("follows the host over its tier: %s", (_name, connectionsIncluded, gated) => {
     useSessionStore.setState({
       sessions: {
-        host: { serverInfo: { hostTier: "free", features: { connectionsIncluded } } },
+        "plan-host": { serverInfo: { hostTier: "free", features: { connectionsIncluded } } },
       },
     } as never);
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = render(<ServiceConnectionsPage serverId="plan-host" />);
     expect(view.queryByTestId("service-connections-paid-required") !== null).toBe(gated);
   });
 });

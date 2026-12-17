@@ -290,6 +290,7 @@ function createVoiceAssistantWebSocketServer(params: {
   const { httpServer, broker } = params;
   const agentManager = {
     setAgentAttentionCallback() {},
+    connectionsIncluded: () => true,
     subscribe: () => () => {},
     onStop: () => () => {},
     getMetricsSnapshot: () => ({

@@ -295,6 +295,7 @@ function createServer(options?: {
       subscribe: vi.fn(() => () => {}),
       onStop: () => () => {},
       setAgentAttentionCallback: vi.fn(),
+      connectionsIncluded: () => true,
       getAgent: vi.fn(() => null),
       getMetricsSnapshot: vi.fn(() => ({
         totalAgents: 0,
