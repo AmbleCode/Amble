@@ -2,7 +2,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
   chmodSync,
-  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -13,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
-import { access, readdir, rm } from "node:fs/promises";
+import { access, copyFile, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
@@ -33,6 +32,8 @@ export const TERMINAL_WORKER_BUNDLE_NAME = "terminal-worker.mjs";
 // Written last into a finished copy; a directory without it is an interrupted copy.
 const RUNTIME_MARKER = "paseo-terminal-worker-runtime.json";
 const TEMP_PREFIX = ".tmp-";
+// Copies this process is still writing, which pruning must leave alone.
+const copiesInProgress = new Set<string>();
 // An Electron executable does not start on its own: it loads ICU data and V8 snapshots from its
 // own directory, so they are copied with it. Its DLLs are delay-loaded and unused run as node.
 const EXECUTABLE_COMPANIONS = ["icudtl.dat", "snapshot_blob.bin", "v8_context_snapshot.bin"];
@@ -75,10 +76,10 @@ function sourceExecArgv(): string[] {
  * The entry a daemon launches its worker from: the source file in dev, otherwise a copy of the
  * built bundle in this home, prepared on demand.
  */
-export function resolveTerminalWorkerEntry(input: {
+export async function resolveTerminalWorkerEntry(input: {
   paseoHome: string;
   paseoVersion: string;
-}): TerminalWorkerEntry {
+}): Promise<TerminalWorkerEntry> {
   if (import.meta.url.endsWith(".ts")) {
     return {
       scriptPath: fileURLToPath(new URL("./terminal-worker-process.ts", import.meta.url)),
@@ -178,7 +179,7 @@ function isCompleteRuntime(directory: string, files: [string, string][] = []): b
  * Copies the worker bundle, its shell integration and node-pty into this home, unless a finished
  * copy of the same content is already there. Returns the entry to launch from the copy.
  */
-export function prepareTerminalWorkerRuntime(input: {
+export async function prepareTerminalWorkerRuntime(input: {
   paseoHome: string;
   paseoVersion: string;
   bundleDirectory: string;
@@ -187,7 +188,7 @@ export function prepareTerminalWorkerRuntime(input: {
   executableSource?: string;
   /** Name inside the copy; defaults to the source file's name. */
   executableName?: string;
-}): TerminalWorkerEntry {
+}): Promise<TerminalWorkerEntry> {
   const root = terminalWorkerDirectory(input.paseoHome);
   ensurePrivateDirectory(root);
   const name = runtimeName(input);
@@ -207,6 +208,7 @@ export function prepareTerminalWorkerRuntime(input: {
   // An interrupted copy left behind: no worker can be running from it.
   rmSync(directory, { recursive: true, force: true });
   const temporary = path.join(root, `${TEMP_PREFIX}${name}-${randomUUID()}`);
+  copiesInProgress.add(path.basename(temporary));
   try {
     mkdirSync(temporary, { recursive: true });
     copyTree(
@@ -219,7 +221,8 @@ export function prepareTerminalWorkerRuntime(input: {
     );
     copyNodePty(input.nodePtyDirectory, path.join(temporary, "node_modules", "node-pty"));
     for (const [source, fileName] of files) {
-      copyFileSync(source, path.join(temporary, fileName));
+      // Asynchronous: the executable is large enough to stall the daemon.
+      await copyFile(source, path.join(temporary, fileName));
     }
     writeFileSync(
       path.join(temporary, RUNTIME_MARKER),
@@ -233,6 +236,8 @@ export function prepareTerminalWorkerRuntime(input: {
       `Cannot copy the terminal worker into ${directory}: ${error instanceof Error ? error.message : String(error)}`,
       { cause: error },
     );
+  } finally {
+    copiesInProgress.delete(path.basename(temporary));
   }
   return entry;
 }
@@ -294,7 +299,7 @@ export async function pruneTerminalWorkerRuntimes(
     throw error;
   }
   for (const name of names) {
-    if (inUse.has(name)) continue;
+    if (inUse.has(name) || copiesInProgress.has(name)) continue;
     const directory = path.join(root, name);
     if (
       !name.startsWith(TEMP_PREFIX) &&

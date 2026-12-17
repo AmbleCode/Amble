@@ -34,7 +34,7 @@ export async function launchTerminalWorker(input: {
 }): Promise<{ record: TerminalWorkerRecord; recordPath: string }> {
   const recordId = randomUUID();
   ensurePrivateDirectory(terminalWorkerDirectory(input.paseoHome));
-  const entry = input.entry ?? resolveTerminalWorkerEntry(input);
+  const entry = input.entry ?? (await resolveTerminalWorkerEntry(input));
   const launch = buildSelfNodeCommand([
     ...entry.execArgv,
     entry.scriptPath,
