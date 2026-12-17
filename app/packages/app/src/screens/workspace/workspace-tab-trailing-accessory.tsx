@@ -27,7 +27,8 @@ import type { FilePanelOpenWithMenu } from "@/file-panels";
 import type { WorkspaceTabMenuEntry } from "@/screens/workspace/workspace-tab-menu";
 import {
   useWorkspaceAgentMenu,
-  WorkspaceAgentMenuItems,
+  withAgentMenuItems,
+  withAgentMenuPages,
 } from "@/screens/workspace/workspace-agent-menu";
 import type { Theme } from "@/styles/theme";
 
@@ -139,7 +140,7 @@ export function MobileTabTrailingAccessory({
         align="end"
         width={220}
         sheetTitle={presentationLabel}
-        pages={[...(openWith?.pages ?? []), ...(agentMenu?.pages ?? [])]}
+        pages={withAgentMenuPages(openWith?.pages, agentMenu)}
         testID={menuTestIDBase}
       >
         {menuEntries.map((entry) => {
@@ -150,15 +151,8 @@ export function MobileTabTrailingAccessory({
           if (entry.kind === "file-panel-open-with") {
             return <Fragment key={entry.key}>{openWith?.trigger}</Fragment>;
           }
-          if (entry.kind === "item" && entry.key === "export-chat" && agentMenu) {
-            return (
-              <Fragment key={entry.key}>
-                <MobileTabDropdownMenuItem entry={entry} />
-                <WorkspaceAgentMenuItems menu={agentMenu} testIDBase={menuTestIDBase} />
-              </Fragment>
-            );
-          }
-          return <MobileTabDropdownMenuItem key={entry.key} entry={entry} />;
+          const row = <MobileTabDropdownMenuItem key={entry.key} entry={entry} />;
+          return withAgentMenuItems(agentMenu, entry, row, menuTestIDBase);
         })}
       </DropdownMenuContent>
     </DropdownMenu>

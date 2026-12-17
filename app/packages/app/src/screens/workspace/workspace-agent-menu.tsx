@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { Fragment, useCallback, useMemo, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Circle } from "lucide-react-native";
 import { withUnistyles } from "react-native-unistyles";
@@ -66,7 +66,31 @@ export function useWorkspaceAgentMenu(
   );
 }
 
-export function WorkspaceAgentMenuItems({
+/** The menu's own sub-pages beside the ones the other rows bring. */
+export function withAgentMenuPages<Page>(
+  pages: readonly Page[] | undefined,
+  menu: WorkspaceAgentMenuController | null,
+) {
+  return [...(pages ?? []), ...(menu?.pages ?? [])];
+}
+
+/** An agent tab's rows follow Export chat. */
+export function withAgentMenuItems(
+  menu: WorkspaceAgentMenuController | null,
+  entry: { key: string },
+  row: ReactElement,
+  testIDBase: string,
+): ReactElement {
+  if (!menu || entry.key !== "export-chat") return row;
+  return (
+    <Fragment key={entry.key}>
+      {row}
+      <WorkspaceAgentMenuItems menu={menu} testIDBase={testIDBase} />
+    </Fragment>
+  );
+}
+
+function WorkspaceAgentMenuItems({
   menu,
   testIDBase,
 }: {

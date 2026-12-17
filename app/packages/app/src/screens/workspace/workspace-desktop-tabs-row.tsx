@@ -14,7 +14,11 @@ import React, {
   type SetStateAction,
 } from "react";
 import { TabContextMenuItem } from "./workspace-tab-context-menu-item";
-import { useWorkspaceAgentMenu, WorkspaceAgentMenuItems } from "./workspace-agent-menu";
+import {
+  useWorkspaceAgentMenu,
+  withAgentMenuItems,
+  withAgentMenuPages,
+} from "./workspace-agent-menu";
 import { usePostRestoreRevealHold } from "./post-restore-reveal-holds";
 import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import { useFilePanelOpenWithMenu } from "@/file-panels";
@@ -690,6 +694,10 @@ function TabHandleContent({
   );
 }
 
+function agentTabId(tab: WorkspaceTabDescriptor): string | undefined {
+  return tab.target.kind === "agent" ? tab.target.agentId : undefined;
+}
+
 function TabChip({
   serverId,
   workspaceId,
@@ -746,10 +754,7 @@ function TabChip({
     tab,
     testIDBase: contextMenuTestId,
   });
-  const agentMenu = useWorkspaceAgentMenu(
-    serverId,
-    tab.target.kind === "agent" ? tab.target.agentId : undefined,
-  );
+  const agentMenu = useWorkspaceAgentMenu(serverId, agentTabId(tab));
   const middleClickRef = useMiddleClickClose(
     useCallback(() => void onCloseTab(tab.tabId), [onCloseTab, tab.tabId]),
   );
@@ -959,7 +964,7 @@ function TabChip({
         <ContextMenuContent
           align="start"
           minWidth={DROPDOWN_WIDTH}
-          pages={[...(openWith.pages ?? []), ...(agentMenu?.pages ?? [])]}
+          pages={withAgentMenuPages(openWith.pages, agentMenu)}
           testID={contextMenuTestId}
         >
           {tabMenuEntries.map((entry) => {
@@ -970,15 +975,8 @@ function TabChip({
             if (entry.kind === "file-panel-open-with") {
               return <Fragment key={entry.key}>{openWith.trigger}</Fragment>;
             }
-            if (entry.kind === "item" && entry.key === "export-chat" && agentMenu) {
-              return (
-                <Fragment key={entry.key}>
-                  <TabContextMenuItem entry={entry} />
-                  <WorkspaceAgentMenuItems menu={agentMenu} testIDBase={contextMenuTestId} />
-                </Fragment>
-              );
-            }
-            return <TabContextMenuItem key={entry.key} entry={entry} />;
+            const row = <TabContextMenuItem key={entry.key} entry={entry} />;
+            return withAgentMenuItems(agentMenu, entry, row, contextMenuTestId);
           })}
         </ContextMenuContent>
       </ContextMenu>

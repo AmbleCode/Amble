@@ -185,6 +185,8 @@ function AgentNotificationPage({ serverId, agentId }: AgentTarget) {
   );
 }
 
+const soundIcon = <ThemedVolume2 size={16} uniProps={mutedMapping} />;
+
 function soundLabel(t: TFunction, choice: NotificationSoundChoice) {
   return t(`settings.notifications.tone.${choice}`);
 }
@@ -196,7 +198,7 @@ function AgentSoundSubTrigger({ serverId, agentId, testID }: AgentTarget & { tes
     <MenuSubTrigger
       id={AGENT_SOUND_PAGE_ID}
       testID={testID ?? "agent-notifications-sound"}
-      leading={<ThemedVolume2 size={16} uniProps={mutedMapping} />}
+      leading={soundIcon}
       value={
         override === undefined ? t("agentNotifications.soundDefault") : soundLabel(t, override)
       }

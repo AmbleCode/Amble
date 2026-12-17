@@ -739,7 +739,7 @@ test("push renewal sends only this host's latest workspace mutes, including reco
 });
 
 test("agent mute changes re-register the push subscription and resume clears them", async () => {
-  const { client, wire } = host();
+  const { wire } = host();
   await vi.waitFor(() => expect(wire).toHaveBeenCalled());
   wire.mockClear();
   useNotificationPreferences.getState().muteAgent("host", "agent-1", null);
