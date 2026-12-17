@@ -140,6 +140,8 @@ interface DispatchRequest {
   messageIds: readonly string[];
   prompt: AgentPromptInput;
   uploadedImages: readonly UploadedImage[];
+  /** File attachments of agent-authored messages, kept for the recipient's timeline. */
+  submittedAttachments?: readonly AgentAttachment[];
   activeTurnBehavior: "steer" | "interrupt";
   idleOnly: boolean;
   /** True when this batch may interrupt/replace an active turn if steering is unavailable. */
@@ -661,6 +663,12 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     const resolvedBehavior =
       activeTurnBehavior ??
       (messages.some((message) => message.urgency === "interrupt") ? "interrupt" : "steer");
+    const submittedAttachments = messages
+      .filter((message) => message.source)
+      .flatMap((message) => message.attachments)
+      .filter(
+        (attachment) => !(attachment.type === "uploaded_file" && attachment.role === "image"),
+      );
     return {
       recipientId,
       idleOnly,
@@ -675,6 +683,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         : {}),
       prompt: formatBatch(batch),
       uploadedImages: uploadedImagesOf(batch),
+      ...(submittedAttachments.length > 0 ? { submittedAttachments } : {}),
       // A batch that waited for the turn to end is dispatched idle-only, so it never steers.
       activeTurnBehavior: resolvedBehavior,
       replaceRunning: !idleOnly && (resolvedBehavior === "interrupt" || allowReplace),

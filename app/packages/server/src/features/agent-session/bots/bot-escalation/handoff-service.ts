@@ -1,7 +1,9 @@
 import {
   BotHandoffError,
   BotHandoffRequestSchema,
+  decodeBotHandoffAttachments,
   evaluateBotHandoff,
+  type BotHandoffAttachment,
   type BotHandoffPolicy,
   type BotHandoffRefusalCode,
   type BotHandoffRequest,
@@ -34,6 +36,8 @@ export interface BotHandoffEnvelope {
   task: string;
   constraints?: string;
   expectedAnswerShape?: string;
+  /** Files the sender supplied inline; the host stores them in the target conversation. */
+  attachments?: readonly BotHandoffAttachment[];
 }
 
 export interface BotHandoffDelivery {
@@ -130,6 +134,17 @@ export class BotHandoffService {
       throw new BotHandoffError(decision.code);
     }
 
+    let attachments: BotHandoffAttachment[];
+    try {
+      attachments = decodeBotHandoffAttachments(request.attachments);
+    } catch (error) {
+      await this.announceSafely(
+        context.originConversationId,
+        "Handoff refused: attachments must be up to 8 supported files, 8 MB each and 16 MB total. Nothing was sent.",
+      );
+      throw error;
+    }
+
     const rootAgentId = context.rootAgentId ?? callerAgentId;
     const admission = this.ports.chain?.admit(rootAgentId, request.targetAgentId, request.task);
     if (admission?.type === "refuse") {
@@ -150,6 +165,7 @@ export class BotHandoffService {
         task: request.task,
         constraints: request.constraints,
         expectedAnswerShape: request.expectedAnswerShape,
+        ...(attachments.length > 0 ? { attachments } : {}),
       };
       const existing = await this.ports.findAssignment(callerAgentId, request.targetAgentId);
       const delivered = await this.ports.deliver(request.targetAgentId, envelope, existing);

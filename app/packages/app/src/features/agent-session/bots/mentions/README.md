@@ -13,8 +13,10 @@ wrote never passes through here.
 - `delegate-store.ts` keeps the chosen hand-off target per composer for this app session only.
   Sending clears it; a failed send keeps it, so the person's retry goes to the same Bot.
 - `composer-tags.ts` is the one owner of Send and Queue for this area. It delivers tagged and
-  handed-off messages, keeps the receipts, and refuses attachments, an empty message and a message
-  that also names someone else with `@`.
+  handed-off messages with the composer's attachments, keeps the receipts, and refuses an empty
+  message and a message that also names someone else with `@`. Attachments travel in the same
+  host message request under the person's own authority; a target on another computer is refused
+  them because the file stays on this computer's host.
 - `delegate-control.tsx` is the pill and picker above the message box: each Bot with its one-line
   hand-off note (`Dot.handoffNote`), or that it has none yet. A Bot with no chat yet is still
   offered; choosing it opens its composer with the message ready, exactly as a single `@Name` does.

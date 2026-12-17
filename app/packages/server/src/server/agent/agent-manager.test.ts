@@ -1401,6 +1401,61 @@ test("notification batches share the run they start or join", async () => {
   }
 });
 
+test("a peer message's supplied files are kept as attachments on the submitted user message", async () => {
+  const session = new SteeringTestSession({ provider: "codex", cwd: process.cwd() });
+  const workdir = mkdtempSync(join(tmpdir(), "agent-submitted-attachments-"));
+  const manager = new AgentManager({
+    clients: {
+      codex: new (class extends TestAgentClient {
+        override async createSession(): Promise<AgentSession> {
+          return session;
+        }
+      })(),
+    },
+    logger,
+  });
+  const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+  const attachment = {
+    type: "uploaded_file" as const,
+    id: "upload_handoff",
+    fileName: "report.md",
+    mimeType: "text/markdown",
+    size: 12,
+    path: join(workdir, "report.md"),
+  };
+  const prompt = prepareAgentMessage(
+    [{ type: "text", text: "Handoff task" }, attachment],
+    { kind: "agent-message", agentId: "bot-a" },
+    "handoff-message",
+  ).prompt;
+  try {
+    const run = drainAsyncGenerator(
+      manager.streamAgent(agent.id, prompt, {
+        clientMessageId: "handoff-message",
+        submittedAttachments: [attachment],
+      }),
+    );
+    await manager.waitForAgentRunStart(agent.id);
+    session.pushEvent({ type: "turn_completed", provider: "codex", turnId: "active-turn-1" });
+    await run;
+    const rows = (await manager.fetchTimeline(agent.id, { limit: 0 })).rows;
+    expect(
+      rows.find((row) => row.item.type === "tool_call" && row.item.name === "agent_message")?.item,
+    ).toMatchObject({
+      type: "tool_call",
+      agentMessage: {
+        event: "message",
+        attachments: [attachment],
+      },
+    });
+  } finally {
+    await manager.closeAgent(agent.id);
+    rmSync(workdir, { recursive: true, force: true });
+  }
+});
+
 test("unavailable steer interrupts once and starts one replacement turn", async () => {
   const session = new SteeringTestSession({ provider: "codex", cwd: process.cwd() });
   session.steerResult = "unavailable";

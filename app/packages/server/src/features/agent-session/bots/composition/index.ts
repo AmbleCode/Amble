@@ -170,6 +170,7 @@ import { WebAccessService } from "../../../browser-access/web-access/index.js";
 import { AccountAccessStore } from "../../../pairing/account-access/index.js";
 import { createHostAccountAuthorization } from "../../../host-presence/host-account/index.js";
 import { sendPromptToAgent, startAgentRun } from "../../../../server/agent/agent-prompt.js";
+import { resolveAgentPrompt } from "../../../../server/agent/prompt-attachments.js";
 import type { AgentMessageDelivery } from "../../../../server/agent/agent-messages/index.js";
 import { createHash } from "node:crypto";
 import path from "node:path";
@@ -921,13 +922,36 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       });
     },
     currentRunId: (agentId) => agentManager.getAgent(agentId)?.activeForegroundTurnId ?? null,
-    sendPrompt: async ({ askerAgentId, targetAgentId, prompt }) => {
+    sendPrompt: async ({ askerAgentId, targetAgentId, prompt, attachments }) => {
+      const files = attachments ?? [];
+      const resolved =
+        files.length > 0
+          ? await resolveAgentPrompt({
+              paseoHome: config.paseoHome,
+              text: prompt,
+              attachments: [...files],
+              logger,
+            })
+          : null;
+      const displayAttachments = files.filter((file) => file.role !== "image");
       await sendPromptToAgent({
         agentMessages: agentMessages(),
         agentManager,
         agentStorage,
         agentId: targetAgentId,
-        prompt,
+        prompt: resolved ? resolved.prompt : prompt,
+        ...(files.length > 0
+          ? {
+              text: prompt,
+              attachments: files,
+              ...(resolved?.uploadedImages.length
+                ? { uploadedImages: resolved.uploadedImages }
+                : {}),
+              ...(displayAttachments.length > 0
+                ? { runOptions: { submittedAttachments: displayAttachments } }
+                : {}),
+            }
+          : {}),
         source: { kind: "agent-message", agentId: askerAgentId },
         activeTurnBehavior: "steer",
         taskMode: "multitask",

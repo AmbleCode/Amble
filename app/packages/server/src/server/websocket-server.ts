@@ -1315,6 +1315,9 @@ export class VoiceAssistantWebSocketServer {
               runOptions: {
                 clientMessageId: batch.messageIds[0],
                 ...queuedRunOptions(batch.prompt),
+                ...(batch.submittedAttachments?.length
+                  ? { submittedAttachments: batch.submittedAttachments }
+                  : {}),
                 ...senderOptions,
                 routingEntryBlocked: batch.routingEntryBlocked,
               },

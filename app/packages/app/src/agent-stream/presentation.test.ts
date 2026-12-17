@@ -772,10 +772,20 @@ it("presents received agent messages as attributed bubbles with the original tur
   const call = toolCall("received", "agent_message");
   if (call.payload.source !== "agent") throw new Error("Expected agent tool");
   call.turnId = "turn";
+  const attachment = {
+    type: "uploaded_file" as const,
+    id: "upload_1",
+    fileName: "report.md",
+    mimeType: "text/markdown",
+    size: 12,
+    path: "/uploads/upload_1/report.md",
+  };
   call.payload.data.agentMessage = {
     event: "message",
     sender: { id: "sender", title: "Reviewer" },
     text: "Ready",
+    images: [{ id: "upload_2", data: "aGk=", mimeType: "image/png" }],
+    attachments: [attachment],
   };
   const result = createStreamPresentation()({
     ...presentationOptions,
@@ -789,6 +799,8 @@ it("presents received agent messages as attributed bubbles with the original tur
     turnId: "turn",
     text: "Ready",
     sender: { id: "sender", title: "Reviewer" },
+    inlineImages: [{ id: "upload_2", data: "aGk=", mimeType: "image/png" }],
+    attachments: [attachment],
   });
 });
 

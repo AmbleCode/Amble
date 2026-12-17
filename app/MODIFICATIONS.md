@@ -1643,6 +1643,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/agent-labels.test.ts`
 - `packages/protocol/src/agent-labels.ts`
 - `packages/protocol/src/agent-message-display.ts`
+- `packages/protocol/src/agent-message.ts`
 - `packages/protocol/src/agent-state-bucket.test.ts`
 - `packages/protocol/src/agent-types.ts`
 - `packages/protocol/src/binary-frames/diff.test.ts`
