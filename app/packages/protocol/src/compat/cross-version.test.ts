@@ -296,6 +296,8 @@ describe("current -> previous release", () => {
     "screen_ask.targets.list.request",
     "workspace.script.tunnel.close.request",
     "workspace.script.tunnel.open.request",
+    // COMPAT(botCostHistory): sent only when the host advertises features.botCostHistory.
+    "bot.cost-history.request",
   ];
   // Replies and pushes follow a request 0.2.3 cannot send, or a queue/tunnel event only a current
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
@@ -346,6 +348,8 @@ describe("current -> previous release", () => {
     "screen_ask.targets.list.response",
     "workspace.script.tunnel.close.response",
     "workspace.script.tunnel.open.response",
+    // COMPAT(botCostHistory): answers only the request gated on features.botCostHistory.
+    "bot.cost-history.response",
   ];
 
   test("the browser messages differ from the previous release only by device emulation and the press probe", () => {

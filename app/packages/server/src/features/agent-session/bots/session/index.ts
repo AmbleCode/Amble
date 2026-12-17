@@ -77,6 +77,13 @@ export interface BotsSessionServices {
       signal?: AbortSignal,
     ): Promise<import("@getpaseo/protocol/bots").BotsResult>;
   };
+  /** COMPAT(botCostHistory): owner-only per-Bot daily cost totals. */
+  costHistory?: {
+    read(
+      access: { ownerAllowed(): boolean },
+      request: import("@getpaseo/protocol/bot-cost-history").BotCostHistoryRequest,
+    ): Promise<import("@getpaseo/protocol/bot-cost-history").BotCostHistory>;
+  };
   /** COMPAT(botPetLibrary): the owner's library of imported Bot sprite sheets. */
   pets?: import("../pet-library/index.js").BotsPetsService;
   /** COMPAT(botTracking, ADR-0179): the Owner's page Trackings; present only when mounted; drives the flag. */
@@ -763,6 +770,27 @@ export function createBotsSessionHandler(ports: {
                   | "BOT_IMPORT_INVALID"
                   | "BOT_IMPORT_LIMIT"
                   | "BOT_IMPORT_UNAVAILABLE"
+                  | null,
+              },
+            }),
+        );
+      if (message.type === "bot.cost-history.request")
+        return guarded(
+          "costHistory",
+          "BOT_COST_HISTORY",
+          () =>
+            ports.services!.costHistory!.read(
+              { ownerAllowed: () => access().current() },
+              message.request,
+            ),
+          (result, error) =>
+            ports.emit({
+              type: "bot.cost-history.response",
+              payload: {
+                requestId: message.requestId,
+                result,
+                error: error as
+                  | import("@getpaseo/protocol/bot-cost-history").BotCostHistoryError
                   | null,
               },
             }),
