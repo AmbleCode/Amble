@@ -24,7 +24,7 @@ export function SuggestedRepliesRow({
     <View
       style={styles.row}
       testID="suggested-replies"
-      accessibilityRole="group"
+      accessibilityRole="toolbar"
       accessibilityLabel={t("suggestedReplies.title")}
     >
       {replies.map((reply) => (
