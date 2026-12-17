@@ -841,6 +841,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hooks/image-attachment-picker.native.ts`
 - `packages/app/src/hooks/image-attachment-picker.ts`
 - `packages/app/src/hooks/sidebar-workspaces-view-model.ts`
+- `packages/app/src/hooks/use-acp-provider-catalog.test.ts`
 - `packages/app/src/hooks/use-agent-autocomplete.ts`
 - `packages/app/src/hooks/use-agent-commands-query.ts`
 - `packages/app/src/hooks/use-agent-form-state.ts`
