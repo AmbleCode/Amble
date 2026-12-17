@@ -29,11 +29,6 @@ function decode(encoded: string): string[] | null {
   }
 }
 
-export function isListKey(encoded: string): boolean {
-  const kind = decode(encoded)?.[0];
-  return kind === "order" || kind === "pin";
-}
-
 function addOrder(result: SidebarPreferences, encoded: string, keys: readonly string[]) {
   if (keys.length > 0 && keys.length <= MAX_ORDER_KEYS) result[encoded] = [...keys];
 }

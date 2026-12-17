@@ -3,6 +3,7 @@ import {
   SIDEBAR_SYNC_MAX_BYTES,
   SIDEBAR_SYNC_MAX_ENTRIES,
   SidebarSyncEntriesSchema,
+  withoutSidebarListEntries,
   type SidebarSyncEntries,
   type SidebarSyncValue,
 } from "@getpaseo/protocol/sidebar-sync";
@@ -28,10 +29,18 @@ export interface SidebarSyncHost {
     exchangeSidebarSync(
       changes: SidebarSyncEntries,
       seed?: SidebarSyncEntries,
-    ): Promise<{ entries: SidebarSyncEntries }>;
+      lists?: boolean,
+    ): Promise<{ entries: SidebarSyncEntries; lists?: boolean }>;
   } | null;
   clientGeneration: number;
   supported: boolean;
+  /** The computer is this person's own and keeps pins and order to its owner. */
+  lists: boolean;
+}
+/** A document as one computer may see it: pins and order only when every condition holds. */
+function listView(...conditions: Array<boolean | undefined>) {
+  const shared = conditions.every((condition) => condition === true);
+  return (entries: SidebarSyncEntries) => (shared ? entries : withoutSidebarListEntries(entries));
 }
 interface Dependencies {
   sourceId: string;
@@ -83,6 +92,7 @@ export function startSidebarSync(deps: Dependencies) {
       next?.supported &&
       next.client === host.client &&
       next.clientGeneration === host.clientGeneration &&
+      next.lists === host.lists &&
       next.client?.isConnected
     );
   };
@@ -110,13 +120,20 @@ export function startSidebarSync(deps: Dependencies) {
         available = true;
         if (initial) deps.status("syncing");
         try {
-          const response = await host.client.exchangeSidebarSync(deps.entries(), seed);
+          const outgoing = listView(host.lists);
+          const response = await host.client.exchangeSidebarSync(
+            outgoing(deps.entries()),
+            outgoing(seed),
+            host.lists,
+          );
           if (!current(id, host)) continue;
-          const remote = SidebarSyncEntriesSchema.parse(response.entries);
+          // Pins and order are taken only from a computer they were also offered to.
+          const accepted = listView(host.lists, response.lists);
+          const remote = accepted(SidebarSyncEntriesSchema.parse(response.entries));
           deps.onSynchronized?.();
           // The current snapshot may contain a gesture made while this request was pending.
           const merged = mergeSidebarEntries(remote, deps.entries());
-          if (!entriesEqual(merged, remote)) pending = true;
+          if (!entriesEqual(accepted(merged), remote)) pending = true;
           if (!entriesEqual(merged, deps.entries())) deps.save(merged);
           applyEntries(merged);
         } catch {

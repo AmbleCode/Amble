@@ -957,6 +957,7 @@ export class VoiceAssistantWebSocketServer {
   private hostWake: HostWake | null = null;
   private pairedDeviceManagement: SessionOptions["pairedDeviceManagement"];
   private revalidatePrincipal: SessionOptions["revalidatePrincipal"];
+  private isHostAccountPrincipal: SessionOptions["isHostAccountPrincipal"];
   private readonly lockedHost: LockedHostService | undefined;
   private readonly gitToolsQualification: WebSocketServerConfig["gitToolsQualification"];
   private readonly gitReplayRuntime: WebSocketServerConfig["gitReplayRuntime"];
@@ -1865,6 +1866,12 @@ export class VoiceAssistantWebSocketServer {
   /** Live lookup of a paired principal's current record (sessions re-check it per request). */
   public setRevalidatePrincipal(lookup: NonNullable<SessionOptions["revalidatePrincipal"]>): void {
     this.revalidatePrincipal = lookup;
+  }
+
+  public setHostAccountPrincipalCheck(
+    check: NonNullable<SessionOptions["isHostAccountPrincipal"]>,
+  ): void {
+    this.isHostAccountPrincipal = check;
   }
 
   public setNativePreview(service: NonNullable<SessionOptions["nativePreview"]>): void {
@@ -3274,6 +3281,7 @@ export class VoiceAssistantWebSocketServer {
       principalId: options.principalId,
       isRemote: options.isRemote === true,
       revalidatePrincipal: this.revalidatePrincipal,
+      isHostAccountPrincipal: this.isHostAccountPrincipal,
       pairedDeviceManagement: this.pairedDeviceManagement,
       ...(this.hostWake ? { hostWake: this.hostWake } : {}),
       ...(this.managedVoice ? { managedVoice: this.managedVoice } : {}),
@@ -3988,6 +3996,7 @@ export class VoiceAssistantWebSocketServer {
         lyreRouting: !!this.ambleRouting && session.allowsAmbleRouting(),
         // COMPAT(sidebarSync): old clients ignore this owner-only additive marker.
         ...(this.sidebarSync && session.allowsSidebarSync() ? { sidebarSync: true } : {}),
+        ...(this.sidebarSync && session.allowsSidebarSyncLists() ? { sidebarSyncLists: true } : {}),
         // COMPAT(temporaryContainers): the host can create and manage throwaway sandbox containers.
         temporaryContainers: true,
         // COMPAT(dangerousCommandPolicy): the owner can read and switch the dangerous-command

@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { isSidebarListKey } from "@getpaseo/protocol/sidebar-sync";
+import { observeLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
+import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { useSidebarViewStore } from "@/stores/sidebar-view-store";
 import { useSidebarCollapsedSectionsStore } from "@/stores/sidebar-collapsed-sections-store";
@@ -9,7 +12,8 @@ import { isDetachedPanelWindow } from "@/workspace-tabs/window-mode";
 import { useAccountListSyncStore } from "../store";
 import { startAccountListCopy } from "./account-copy";
 import { startSidebarSync } from "./engine";
-import { isListKey, isLocalListGrowth, readListPreferences } from "./lists";
+import { isLocalListGrowth, readListPreferences } from "./lists";
+import { isOwnComputer } from "./own-computers";
 import {
   applySidebarPreferences,
   readSidebarPreferences,
@@ -38,31 +42,42 @@ export function SidebarSyncWatch() {
   useEffect(() => {
     if (!enabled) useAccountListSyncStore.setState({ phase: "disabled" });
     if (!enabled || !hydrated) return;
+    const localDaemon = observeLocalDaemonServerId();
     const engine = startSidebarSync({
       sourceId: useSidebarSyncStore.getState().sourceId,
       read: readSidebarPreferences,
       apply: applySidebarPreferences,
       entries: () => useSidebarSyncStore.getState().entries,
       save: (entries) => useSidebarSyncStore.getState().save(entries),
-      keepLocal: (key, before, after) => isListKey(key) && isLocalListGrowth(key, before, after),
+      keepLocal: (key, before, after) =>
+        isSidebarListKey(key) && isLocalListGrowth(key, before, after),
       onSynchronized: () => {
         if (!useSidebarSyncStore.getState().hasSynced)
           useSidebarSyncStore.setState({ hasSynced: true });
       },
-      hosts: () =>
-        Object.fromEntries(
+      hosts: () => {
+        const local = localDaemon.get();
+        const localServerId = local.status === "resolved" ? local.serverId : null;
+        const saved = getHostRuntimeStore().getHosts();
+        return Object.fromEntries(
           Object.entries(useSessionStore.getState().sessions).map(([id, session]) => [
             id,
             {
               client: session.client,
               clientGeneration: session.clientGeneration,
               supported: session.serverInfo?.features?.sidebarSync === true,
+              lists:
+                session.serverInfo?.features?.sidebarSyncLists === true &&
+                isOwnComputer(id, localServerId, saved),
             },
           ]),
-        ),
+        );
+      },
       subscribe: subscribeSidebarPreferences,
-      subscribeHosts: (listener) =>
-        useSessionStore.subscribe((state, previous) => {
+      subscribeHosts: (listener) => {
+        const stopLocal = localDaemon.subscribe(listener);
+        const stopSaved = getHostRuntimeStore().subscribeHostList(listener);
+        const stopSessions = useSessionStore.subscribe((state, previous) => {
           const next = Object.entries(state.sessions);
           if (
             next.length !== Object.keys(previous.sessions).length ||
@@ -73,12 +88,20 @@ export function SidebarSyncWatch() {
                 session.client !== before.client ||
                 session.clientGeneration !== before.clientGeneration ||
                 session.serverInfo?.features?.sidebarSync !==
-                  before.serverInfo?.features?.sidebarSync
+                  before.serverInfo?.features?.sidebarSync ||
+                session.serverInfo?.features?.sidebarSyncLists !==
+                  before.serverInfo?.features?.sidebarSyncLists
               );
             })
           )
             listener();
-        }),
+        });
+        return () => {
+          stopLocal();
+          stopSaved();
+          stopSessions();
+        };
+      },
       status: (phase) => {
         useSidebarSyncStatus.setState({ phase });
         useAccountListSyncStore.setState({ phase });

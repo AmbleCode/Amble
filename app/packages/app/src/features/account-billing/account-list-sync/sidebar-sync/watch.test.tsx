@@ -48,9 +48,17 @@ vi.mock("@/stores/workspace-layout-store", () => ({
 }));
 vi.mock("@/workspace-tabs/window-mode", () => ({ isDetachedPanelWindow: () => false }));
 vi.mock("./lists", () => ({
-  isListKey: () => false,
   isLocalListGrowth: () => false,
   readListPreferences: () => ({}),
+}));
+vi.mock("@/runtime/host-runtime", () => ({
+  getHostRuntimeStore: () => ({ getHosts: () => [], subscribeHostList: () => () => {} }),
+}));
+vi.mock("@/hooks/use-is-local-daemon", () => ({
+  observeLocalDaemonServerId: () => ({
+    get: () => ({ status: "resolved", serverId: null }),
+    subscribe: () => () => {},
+  }),
 }));
 vi.mock("./account-copy", () => ({ startAccountListCopy: () => () => {} }));
 vi.mock("./model", () => ({

@@ -6994,6 +6994,8 @@ export const ServerInfoStatusPayloadSchema = z
         directorySync: z.boolean().optional(),
         // COMPAT(sidebarSync): retain absent-host local behavior through 2027-04-16 and supported peer floor.
         sidebarSync: z.boolean().optional(),
+        // COMPAT(sidebarSyncLists): added in v0.2.6. Absent, pins and list order are not sent.
+        sidebarSyncLists: z.boolean().optional(),
         // COMPAT(workspaceLabels): added in v0.5.0, remove after 2027-08-14.
         workspaceLabels: z.boolean().optional(),
         // COMPAT(archivedAgentsFilter): added in v0.21.0, remove gate after 2027-06-08.

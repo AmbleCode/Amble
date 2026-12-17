@@ -83,6 +83,7 @@ const session = {
   allowsPairedDeviceManagement: () => false,
   allowsProviderInstallation: () => false,
   allowsSidebarSync: () => false,
+  allowsSidebarSyncLists: () => false,
 };
 
 afterEach(() => vi.unstubAllEnvs());
