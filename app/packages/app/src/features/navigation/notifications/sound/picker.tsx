@@ -5,7 +5,7 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsCard, SettingsSection, SettingsSelect } from "@/components/settings";
-import { isWeb } from "@/constants/platform";
+import { isNative, isWeb } from "@/constants/platform";
 import { useDesktopSettings } from "@/desktop/settings/desktop-settings";
 import {
   saveNotificationSound,
@@ -52,10 +52,10 @@ export function DesktopNotificationSoundPicker() {
   return <NotificationSoundCard muted={!settings.notifications.playSound} />;
 }
 
-/** A browser has no Sound & test section, so the picker gets its own. Phones get theirs with push. */
+/** A browser has no Sound & test section, so the picker gets its own. Phones use it too. */
 export function WebNotificationSoundSection() {
   const { t } = useTranslation();
-  if (!isWeb) return null;
+  if (!isWeb && !isNative) return null;
   return (
     <SettingsSection title={t("settings.notifications.tone.section")} testID="notification-tone">
       <NotificationSoundCard muted={false} />

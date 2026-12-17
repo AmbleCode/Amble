@@ -7,6 +7,7 @@ import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { revokeSubscription, startSubscription } from "./subscriptions";
 import { useNotificationPreferences } from "@/features/navigation/notifications/state";
 import { useAppBadgeStore } from "@/features/navigation/app-badge/store";
+import { saveNotificationSound } from "@/features/navigation/notifications/sound/choice";
 
 const fixture = vi.hoisted(() => ({
   storage: new Map<string, string>(),
@@ -551,7 +552,12 @@ function host(
   connected = true,
   supported = true,
   serverId = "host",
-  options: { pushPreferences?: boolean; appBadge?: boolean; queryClient?: QueryClient } = {},
+  options: {
+    pushPreferences?: boolean;
+    appBadge?: boolean;
+    notificationSound?: boolean;
+    queryClient?: QueryClient;
+  } = {},
 ) {
   const wire = vi.fn();
   const callbacks = new Set<(state: { status: string }) => void>();
@@ -569,6 +575,7 @@ function host(
         notificationPreferences: client.supported,
         pushNotificationPreferences: options.pushPreferences === true,
         pushAppBadge: options.appBadge === true,
+        pushNotificationSound: options.notificationSound === true,
         pushTokenRevocation: client.revocation,
       },
     }),
@@ -828,4 +835,34 @@ test("a host without notification preferences receives only the device mode", as
       workspaceNotificationMutes: {},
     }),
   );
+});
+
+test("the phone's notification sound registers and updates when the pick changes", async () => {
+  const stored = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, value: string) => void stored.set(key, value),
+    removeItem: (key: string) => void stored.delete(key),
+  });
+  try {
+    const { wire } = host(true, true, "host", { notificationSound: true });
+    await vi.waitFor(() =>
+      expect(wire).toHaveBeenLastCalledWith(
+        "ExponentPushToken[phone]",
+        undefined,
+        expect.objectContaining({ notificationSound: "system" }),
+      ),
+    );
+    saveNotificationSound("chime");
+    await vi.waitFor(() =>
+      expect(wire).toHaveBeenLastCalledWith(
+        "ExponentPushToken[phone]",
+        undefined,
+        expect.objectContaining({ notificationSound: "chime" }),
+      ),
+    );
+    saveNotificationSound("system");
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

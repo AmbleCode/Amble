@@ -2345,6 +2345,40 @@ test("push token registration and heartbeats keep the device's notification mode
   ]);
 });
 
+test("a push registration carries the notification sound through heartbeats", async () => {
+  const renewed: unknown[] = [];
+  const session = createSessionForTest({
+    pushNotifications: asPushNotifications({
+      renew: (
+        _token: string,
+        _preferences: unknown,
+        subscriber?: { notificationSound?: unknown },
+      ) => renewed.push(subscriber?.notificationSound),
+    }),
+  });
+  const heartbeat = {
+    type: "client_heartbeat",
+    deviceType: "mobile",
+    focusedAgentId: null,
+    lastActivityAt: "2026-11-28T00:00:00.000Z",
+    appVisible: false,
+  } as const;
+
+  await session.handleMessage({
+    type: "register_push_token",
+    token: "ExponentPushToken[sound-device]",
+    notificationSound: "marimba",
+  });
+  await session.handleMessage(heartbeat);
+  await session.handleMessage({
+    type: "register_push_token",
+    token: "ExponentPushToken[sound-device]",
+  });
+  await session.handleMessage(heartbeat);
+
+  expect(renewed).toEqual(["marimba", "marimba", undefined, undefined]);
+});
+
 test("a push registration carries the app icon choice through heartbeats", async () => {
   const renewed: unknown[] = [];
   const session = createSessionForTest({
