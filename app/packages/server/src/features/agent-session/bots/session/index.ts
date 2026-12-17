@@ -84,6 +84,14 @@ export interface BotsSessionServices {
       request: import("@getpaseo/protocol/bot-cost-history").BotCostHistoryRequest,
     ): Promise<import("@getpaseo/protocol/bot-cost-history").BotCostHistory>;
   };
+  /** COMPAT(botHandoffRules): who each Bot may hand work to on this computer. */
+  botHandoffRules?: {
+    execute(
+      access: { actor: string; current(): boolean },
+      input: unknown,
+      signal?: AbortSignal,
+    ): Promise<import("@getpaseo/protocol/bots").BotsResult>;
+  };
   /** COMPAT(botPetLibrary): the owner's library of imported Bot sprite sheets. */
   pets?: import("../pet-library/index.js").BotsPetsService;
   /** COMPAT(botTracking, ADR-0179): the Owner's page Trackings; present only when mounted; drives the flag. */
@@ -290,7 +298,10 @@ const isPersonMemoryRequest = (
  * (COMPAT(botChatCreation)) ride the same request pair in their own stores. A host without one
  * refuses its actions; the client asks only after the matching feature flag.
  */
-function botsRequestOwner(action: string): "bots" | "botLook" | "botRunSchedules" {
+function botsRequestOwner(
+  action: string,
+): "bots" | "botLook" | "botRunSchedules" | "botHandoffRules" {
+  if (action === "handoff_rule" || action === "set_handoff_rule") return "botHandoffRules";
   if (action === "look" || action === "set_look") return "botLook";
   if (action === "run_schedule" || action === "set_run_schedule") return "botRunSchedules";
   return "bots";

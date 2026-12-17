@@ -3187,6 +3187,7 @@ async function assemblePaseoDaemon({
     botsRecordedChats,
     isBotChat,
     botsLiveBrowser,
+    assertBotHandoffRule,
     botsComputerPolicy,
     botsComputerHost,
     botsResearchConfiguration,
@@ -4090,6 +4091,7 @@ async function assemblePaseoDaemon({
     // Also the Bot terminal lock: a Bot's terminal input is refused while a person holds the computer.
     assertBotResponsibilityToolDispatch: async (agentId, name, input) => {
       await botsLiveBrowser.assertTerminalInput(agentId, name);
+      await assertBotHandoffRule(agentId, name, input);
       await assertBotsResponsibilityToolDispatch(botsResponsibilitiesReady, agentId, name, input);
     },
     botComputer: botsComputerHost.tools,

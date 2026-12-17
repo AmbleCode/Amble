@@ -101,6 +101,8 @@ export function botsSessionFeatureFlags(session: {
     // COMPAT(botChatCreation, ADR-0360): this host connects a new Bot chat before its first prompt
     // and creates its chosen run schedule. The same condition the creation step requires.
     botChatCreation: createsBotChats(session),
+    // COMPAT(botHandoffRules): the host keeps and enforces who each Bot may hand work to.
+    botHandoffRules: session.allowsBotCapability("botHandoffRules"),
     // COMPAT(botIsolation): the host honors the chordsBotsOnOwnComputer placement setting.
     // Describes this host build, not the caller, so restricted sessions are not told to update.
     botIsolation: true,

@@ -5,6 +5,7 @@ import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
 import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
+import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
@@ -46,6 +47,7 @@ export const esLocalePorted = {
   computerUseBots: computerUseBotsResources["es"],
   botsApprovalCard: botsApprovalCardResources["es"],
   botsHandoffCard: botsHandoffCardResources["es"],
+  botsHandoffRules: botsHandoffRulesResources["es"],
   botsStanding: botsStandingResources["es"],
   workspaceCleanup: workspaceCleanupResources["es"],
   botsPets: botsPetsResources["es"],

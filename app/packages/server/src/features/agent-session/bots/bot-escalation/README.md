@@ -30,6 +30,8 @@ the originating conversation. A hop counts toward the run cap only after deliver
 host narrows the allowlist from the saved Bots document; a Coordinator whose project cannot be
 read is refused every target. Other bots keep the ordinary allowlist.
 
+**The Owner's rule** (`../handoff-rules`) can narrow any Bot's allowlist further, never widen it.
+
 ### Exchange chain (`handoff-chain.ts`)
 
 The per-run cap and `maxDepth` bound one run. A completion notice starts a new run for the asker

@@ -141,6 +141,12 @@ import { createReplyHandoff, createRoomTranscript, watchReplies } from "../room/
 import { FileBotsPersistence, BotsService } from "../bot-sync/index.js";
 import { BotLookService, FileBotLookStore } from "../bot-look/index.js";
 import { BotRunScheduleService, FileBotRunScheduleStore } from "../bot-run-schedule/index.js";
+import {
+  BotHandoffRuleService,
+  FileBotHandoffRuleStore,
+  botHandoffGate,
+  createBotHandoffToolGuard,
+} from "../handoff-rules/index.js";
 import { FileBotsPetsStore, BotsPetsService } from "../pet-library/index.js";
 import { createIsolationPreferenceReader } from "../bot-isolation-setting/index.js";
 import {
@@ -876,7 +882,51 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     config.paseoHome,
     (code) => logger.warn({ code }, "Published Bot record needs attention"),
   );
+  // The Owner's "Can hand work to" rule per Bot, applied to hand-offs and to the tool catalog.
+  const botsHandoffRules = new BotHandoffRuleService(
+    new FileBotHandoffRuleStore(path.join(config.paseoHome, "bot", "bots")),
+  );
+  const handoffGate = (callerAgentId: string) => {
+    // One document read per decision, however long the lineage.
+    let documentRead: ReturnType<typeof chordsBotAssignmentStore.read> | undefined;
+    return botHandoffGate(
+      {
+        rules: () => botsHandoffRules.rules(),
+        agents: async () =>
+          (await agentStorage.listAll()).map((agent) => ({
+            agentId: agent.id,
+            labels: agent.labels,
+          })),
+        botIds: async (agent) => {
+          const { document } = await (documentRead ??= chordsBotAssignmentStore.read());
+          const ids = [
+            readBotAgentDescriptor(agent.labels as Record<string, string>)?.dotId,
+            ...document.chats
+              .filter((chat) => chat.agentId === agent.agentId)
+              .map((chat) => chat.dotId),
+            await botsRuntime.enrolledDotId(agent.agentId),
+            (await botsCoordinator.identify(agent.agentId))?.dotId,
+          ];
+          return [...new Set(ids.filter((id): id is string => !!id))];
+        },
+      },
+      callerAgentId,
+    );
+  };
+  const assertBotHandoffRule = createBotHandoffToolGuard({
+    serverId,
+    gate: handoffGate,
+    agentIds: async () => [
+      ...new Set([
+        ...(await agentStorage.listAll()).map((agent) => agent.id),
+        ...agentManager.listAgents().map((agent) => agent.id),
+      ]),
+    ],
+    scheduleTarget: async (scheduleId) =>
+      (await scheduleService.list()).find((schedule) => schedule.id === scheduleId)?.target ?? null,
+  });
   const chordsHardening = createChordsBotHardening({
+    handoffGate,
     cloudRuntime: flyBots.ok ? flyBots.runtime : undefined,
     paseoHome: config.paseoHome,
     readIsolationPreference: createIsolationPreferenceReader(daemonConfigStore),
@@ -1937,6 +1987,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     }),
     botLook: botsBotLookService,
     botRunSchedules: botsRunSchedules,
+<<<<<<< HEAD
     costHistory: {
       read: async (access, request) => {
         if (!access.ownerAllowed()) throw new Error("BOT_COST_HISTORY_DENIED");
@@ -1946,6 +1997,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         });
       },
     },
+=======
+    botHandoffRules: botsHandoffRules,
+>>>>>>> origin/feat/bot-handoff-rules-027
     roomTranscript: botsRoomTranscript,
     tracking: botsTracking.service,
     pets: botsPetsService,
@@ -2105,6 +2159,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     coordinator: (agentId) => botsCoordinator.identify(agentId),
   });
   return {
+    assertBotHandoffRule,
     isBotChat,
     botsPagesHost,
     botsRuntime,
