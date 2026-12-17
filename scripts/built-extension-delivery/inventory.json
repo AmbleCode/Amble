@@ -1180,6 +1180,7 @@
     "app/plugin-examples/agent-tools",
     "app/plugin-examples/buttons",
     "app/plugin-examples/catppuccin",
+    "app/plugin-examples/chat-footer-items",
     "app/plugin-examples/chords-quick-actions",
     "app/plugin-examples/composer-controls",
     "app/plugin-examples/deepseek-harness",

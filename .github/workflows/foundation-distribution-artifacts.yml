@@ -19,6 +19,14 @@ on:
         required: false
       VSCE_PAT:
         required: false
+      AMBLE_GITHUB_APP_CLIENT_ID:
+        required: false
+      AMBLE_GITHUB_APP_SLUG:
+        required: false
+      AMBLE_GOOGLE_OAUTH_CLIENT_ID:
+        required: false
+      AMBLE_MICROSOFT_OAUTH_CLIENT_ID:
+        required: false
 
 permissions:
   contents: read
