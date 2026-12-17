@@ -123,7 +123,7 @@ export const createIrcTransport: ExtraPlatformFactory = (options, deps) => {
   const connect = deps.irc?.connectTls ?? connectIrcTls;
   const wait = deps.sleep ?? defaultDelay;
   const now = deps.now ?? Date.now;
-  const life = createLifecycle(options, ircShowsWhole);
+  const life = createLifecycle(options, { shows: ircShowsWhole });
   const signal = life.signal;
   const startedAt = now();
   // Channel names compare without regard to case.

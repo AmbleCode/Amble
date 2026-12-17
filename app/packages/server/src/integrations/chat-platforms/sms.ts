@@ -64,7 +64,7 @@ export const createSmsTransport: ExtraPlatformFactory = (options, deps) => {
   const credentials: Extract<typeof rawCredentials, { platform: "sms" }> = rawCredentials;
   const fetchImpl = deps.fetch ?? fetch;
   const now = deps.now ?? Date.now;
-  const life = createLifecycle(options, survivesStripMarkdown);
+  const life = createLifecycle(options, { shows: survivesStripMarkdown });
   let started = false;
   const callbackUrl = () => config.publicWebhookUrl;
 

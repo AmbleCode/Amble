@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
+import { APPROVAL_TEXT, type ApprovalText } from "./approval-text.js";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
 import type {
   ChannelDelivery,
@@ -156,10 +157,11 @@ Reply with one of: ${choices.map((entry) => `"${entry}"`).join(", ")}.`;
 export function createTextApprovals(
   options: ExtraTransportOptions,
   signal: AbortSignal,
-  showsWhole?: (detail: string) => boolean,
+  rule?: ApprovalText,
 ) {
   const prompts = options.prompts;
   const platform = options.connection.platform as ChannelPromptPlatform;
+  const { shows, literal } = rule ?? APPROVAL_TEXT[options.connection.platform];
   const references = new Map<string, string>();
   return {
     /** Returns true when the message was an approval answer and must not reach the agent. */
@@ -195,9 +197,10 @@ export function createTextApprovals(
       const settlers = new Map<string, (text: string) => Promise<void>>();
       return {
         capabilities: { code: false, approval: true },
-        ...(showsWhole ? { showsWhole } : {}),
+        ...(shows ? { showsWhole: shows } : {}),
         async sendText(value) {
-          await delivery.reply(defuseMentions(value), signal);
+          const safe = defuseMentions(value);
+          await delivery.reply(literal ? literal(safe) : safe, signal);
         },
         async sendApprovalPrompt({ token, title, detail, scopes, denyOnly }) {
           const reference = token.slice(0, 8);
@@ -207,7 +210,7 @@ export function createTextApprovals(
             token,
             reference,
             title,
-            detail,
+            detail: detail && literal ? literal(detail) : detail,
             scopes,
             denyOnly: denyOnly === true,
           };
@@ -245,17 +248,14 @@ export function createTextApprovals(
 }
 
 /** Shared transport bookkeeping: state, abort lifetime, tracked background deliveries. */
-export function createLifecycle(
-  options: ExtraTransportOptions,
-  showsWhole?: (detail: string) => boolean,
-) {
+export function createLifecycle(options: ExtraTransportOptions, rule?: ApprovalText) {
   const lifetime = new AbortController();
   const signal = AbortSignal.any([options.signal, lifetime.signal]);
   let closed = false;
   let state: ReturnType<ChannelTransport["status"]>["state"] = "starting";
   let diagnosticCode: string | undefined;
   const background = new Set<Promise<unknown>>();
-  const approvals = createTextApprovals(options, signal, showsWhole);
+  const approvals = createTextApprovals(options, signal, rule);
   const api = {
     signal,
     get closed() {
