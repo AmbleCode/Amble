@@ -121,7 +121,140 @@ function quoted(s: string): string | null {
   return null;
 }
 
-const printable = (s: string) => !/[\u0000-\u001f\u007f]/.test(s);
+function printable(s: string): boolean {
+  for (let i = 0; i < s.length; i += 1) {
+    const code = s.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return false;
+  }
+  return true;
+}
+
+const DISALLOWED_OPEN_NAMES = new Set([
+  "tab",
+  "window",
+  "it",
+  "this",
+  "that",
+  "up",
+  "a new tab",
+  "new tab",
+]);
+
+function matchTypeIntent(rest: string): TalkIntent | null {
+  if (!rest) return null;
+  const q = quoted(rest);
+  const body = q ?? rest;
+  if (q === null && (ARTICLE.test(body) || TASKY.test(body))) return null;
+  if (!body || body.length > MAX_TYPE_CHARS || body.includes("\n") || !printable(body)) return null;
+  return { kind: "type", text: body };
+}
+
+function matchOpenIntent(rest: string): TalkIntent | null {
+  if (!rest) return null;
+  const name = rest
+    .replace(/^(the|my)\s+/i, "")
+    .replace(/\s+(app|application)$/i, "")
+    .replace(/\s+folder$/i, "")
+    .trim();
+  if (
+    !name ||
+    name.length > MAX_OPEN_CHARS ||
+    name.split(/\s+/).length > 4 ||
+    !OPEN_NAME.test(name) ||
+    ARTICLE.test(name) ||
+    TASKY.test(name) ||
+    DISALLOWED_OPEN_NAMES.has(name.toLowerCase())
+  )
+    return null;
+  return { kind: "open", name };
+}
+
+function resolveRecentScroll(options: {
+  lastScroll?: { at: number; notches: number } | null;
+  now?: number;
+}) {
+  const { lastScroll: last, now } = options;
+  if (!last || typeof now !== "number" || !last.notches) return null;
+  const elapsed = now - last.at;
+  return elapsed >= 0 && elapsed <= REPEAT_WINDOW_MS ? last : null;
+}
+
+function matchScrollIntent(
+  low: string,
+  recent: { at: number; notches: number } | null,
+): TalkIntent | null {
+  let m = SCROLL.exec(low);
+  if (m) {
+    const sign = m[1] === "down" ? 1 : -1;
+    let notches = DEFAULT_NOTCHES;
+    if (m[2]) {
+      notches = Number(m[2]);
+      if (notches < 1 || notches > MAX_NOTCHES) return null;
+    } else if (m[3]) {
+      notches = m[3].includes("lot") ? 8 : m[3] === "more" ? DEFAULT_NOTCHES : 1;
+    }
+    return { kind: "scroll", notches: sign * notches };
+  }
+  m = PAGE_SCROLL.exec(low);
+  if (m) {
+    const sign = m[1] === "down" ? 1 : -1;
+    if (m[2]) return { kind: "scroll", notches: 0, pages: sign * 0.5 };
+    const n = NUM[m[3]!] ?? Number(m[3]);
+    return n >= 1 && n <= MAX_PAGES ? { kind: "scroll", notches: 0, pages: sign * n } : null;
+  }
+  m = PAGE_KEY.exec(low);
+  if (m) return { kind: "scroll", notches: 0, pages: m[1] === "down" ? 1 : -1 };
+  if (ANOTHER_PAGE.test(low)) {
+    if (/\b(?:page|screen)\b/.test(low)) return { kind: "scroll", notches: 0, pages: 1 };
+    return recent ? { kind: "repeat", notches: recent.notches, scale: 1 } : null;
+  }
+  return null;
+}
+
+function matchPressIntent(
+  low: string,
+  verb: string,
+  rest: string,
+  platformOption?: string,
+): TalkIntent | null {
+  let m = TAB.exec(low);
+  if (m) {
+    return {
+      kind: "press",
+      keys: m[1] === "next" ? ["ctrl", "tab"] : ["ctrl", "shift", "tab"],
+    };
+  }
+  m = ZOOM.exec(low);
+  if (m) {
+    const platform =
+      platformOption ?? (typeof process !== "undefined" ? process.platform : "darwin");
+    const shortcut = platform === "darwin" ? "cmd" : "ctrl";
+    return { kind: "press", keys: [shortcut, m[1] === "in" ? "=" : "-"] };
+  }
+  if (verb === "press" && rest) {
+    const chord = rest.replace(/^the\s+/i, "").replace(/\s+keys?$/i, "");
+    const keys = parseChord(chord);
+    return keys ? { kind: "press", keys } : null;
+  }
+  return null;
+}
+
+function matchClickOrRepeatIntent(
+  low: string,
+  recent: { at: number; notches: number } | null,
+): TalkIntent | null {
+  const click = CLICK.exec(low);
+  if (click) {
+    const word = click[1]!.replace(/[\s-]/g, "");
+    if (word === "doubleclick") return { kind: "click", button: "left", count: 2 };
+    if (word === "rightclick") return { kind: "click", button: "right", count: 1 };
+    return { kind: "click", button: "left", count: 1 };
+  }
+  const repeat = REPEAT.exec(low);
+  if (repeat && recent)
+    return { kind: "repeat", notches: recent.notches, scale: repeat[2] ? 0.5 : 1 };
+  return null;
+}
 
 export function matchInstant(
   text: string,
@@ -140,111 +273,15 @@ export function matchInstant(
   const verb = (space < 0 ? s : s.slice(0, space)).toLowerCase();
   const rest = space < 0 ? "" : s.slice(space + 1).trim();
 
-  if (verb === "type" && rest) {
-    const q = quoted(rest);
-    const body = q ?? rest;
-    if (q === null && (ARTICLE.test(body) || TASKY.test(body))) return null;
-    if (!body || body.length > MAX_TYPE_CHARS || body.includes("\n") || !printable(body))
-      return null;
-    return { kind: "type", text: body };
-  }
+  if (verb === "type") return matchTypeIntent(rest);
+  if (verb === "open") return matchOpenIntent(rest);
 
-  if (verb === "open" && rest) {
-    const name = rest
-      .replace(/^(the|my)\s+/i, "")
-      .replace(/\s+(app|application)$/i, "")
-      .replace(/\s+folder$/i, "")
-      .trim();
-    if (
-      !name ||
-      name.length > MAX_OPEN_CHARS ||
-      name.split(/\s+/).length > 4 ||
-      !OPEN_NAME.test(name) ||
-      ARTICLE.test(name) ||
-      TASKY.test(name) ||
-      ["tab", "window", "it", "this", "that", "up", "a new tab", "new tab"].includes(
-        name.toLowerCase(),
-      )
-    )
-      return null;
-    return { kind: "open", name };
-  }
-
-  let m = SCROLL.exec(low);
-  if (m) {
-    const sign = m[1] === "down" ? 1 : -1;
-    let notches = DEFAULT_NOTCHES;
-    if (m[2]) {
-      notches = Number(m[2]);
-      if (notches < 1 || notches > MAX_NOTCHES) return null;
-    } else if (m[3]) notches = m[3].includes("lot") ? 8 : m[3] === "more" ? DEFAULT_NOTCHES : 1;
-    return { kind: "scroll", notches: sign * notches };
-  }
-
-  m = PAGE_SCROLL.exec(low);
-  if (m) {
-    const sign = m[1] === "down" ? 1 : -1;
-    if (m[2]) return { kind: "scroll", notches: 0, pages: sign * 0.5 };
-    const n = NUM[m[3]!] ?? Number(m[3]);
-    if (!(n >= 1 && n <= MAX_PAGES)) return null;
-    return { kind: "scroll", notches: 0, pages: sign * n };
-  }
-
-  m = PAGE_KEY.exec(low);
-  if (m) return { kind: "scroll", notches: 0, pages: m[1] === "down" ? 1 : -1 };
-
-  const recent = (() => {
-    const last = options.lastScroll;
-    const now = options.now;
-    return last &&
-      typeof now === "number" &&
-      now - last.at >= 0 &&
-      now - last.at <= REPEAT_WINDOW_MS &&
-      last.notches
-      ? last
-      : null;
-  })();
-
-  if (ANOTHER_PAGE.test(low)) {
-    if (/\b(?:page|screen)\b/.test(low)) return { kind: "scroll", notches: 0, pages: 1 };
-    if (recent) return { kind: "repeat", notches: recent.notches, scale: 1 };
-    return null;
-  }
-
-  m = TAB.exec(low);
-  if (m)
-    return {
-      kind: "press",
-      keys: m[1] === "next" ? ["ctrl", "tab"] : ["ctrl", "shift", "tab"],
-    };
-
-  m = ZOOM.exec(low);
-  if (m) {
-    const shortcut =
-      (options.platform ?? (typeof process !== "undefined" ? process.platform : "darwin")) ===
-      "darwin"
-        ? "cmd"
-        : "ctrl";
-    return { kind: "press", keys: [shortcut, m[1] === "in" ? "=" : "-"] };
-  }
-
-  if (verb === "press" && rest) {
-    const chord = rest.replace(/^the\s+/i, "").replace(/\s+keys?$/i, "");
-    const keys = parseChord(chord);
-    return keys ? { kind: "press", keys } : null;
-  }
-
-  m = CLICK.exec(low);
-  if (m) {
-    const word = m[1]!.replace(/[\s-]/g, "");
-    if (word === "doubleclick") return { kind: "click", button: "left", count: 2 };
-    if (word === "rightclick") return { kind: "click", button: "right", count: 1 };
-    return { kind: "click", button: "left", count: 1 };
-  }
-
-  m = REPEAT.exec(low);
-  if (m && recent) return { kind: "repeat", notches: recent.notches, scale: m[2] ? 0.5 : 1 };
-  return null;
+  const recent = resolveRecentScroll(options);
+  return (
+    matchScrollIntent(low, recent) ??
+    matchPressIntent(low, verb, rest, options.platform) ??
+    matchClickOrRepeatIntent(low, recent)
+  );
 }
 
 /** Instant, or a prompt for an Amble chat. */
@@ -319,7 +356,15 @@ const DENY_TEXT =
   /(rm\s+-[a-z]*r[a-z]*f|rm\s+-[a-z]*f[a-z]*r|\bsudo\b|\bmkfs\b|\bdd\s+if=|:\(\)\s*\{|curl[^|]*\|\s*(ba|z)?sh|wget[^|]*\|\s*(ba|z)?sh|\bdiskutil\s+erase|csrutil\s+disable)/i;
 const forDeny = (text: string) =>
   text.replace(/\$\{IFS\}|\$IFS/g, " ").replace(/\\(?=[A-Za-z0-9])/g, "");
-const LINE_BREAKS = /[\n\r\u0003\u000b\u000c\u001c\u001d\u001e\u0085\u2028\u2029]/;
+const LINE_BREAK_CODES = new Set([
+  0x0a, 0x0d, 0x03, 0x0b, 0x0c, 0x1c, 0x1d, 0x1e, 0x85, 0x2028, 0x2029,
+]);
+function hasLineBreak(text: string): boolean {
+  for (let i = 0; i < text.length; i += 1) {
+    if (LINE_BREAK_CODES.has(text.charCodeAt(i))) return true;
+  }
+  return false;
+}
 
 const MAC_DELETE = [
   ["cmd", "delete"],
@@ -364,37 +409,40 @@ export function gate(
   return v;
 }
 
-function rawGate(
-  action: TalkAction,
+function gateTextAction(args: Record<string, unknown>): Verdict | null {
+  const text = String(args.text ?? args.value ?? "");
+  if (DENY_TEXT.test(forDeny(text))) return { verdict: "deny", reason: "dangerous shell text" };
+  if (hasLineBreak(text))
+    return { verdict: "confirm", reason: "the text has a line break, which presses Return" };
+  return null;
+}
+
+function gateKeyAction(
+  args: Record<string, unknown>,
   target: { label?: string; dialog?: string } | undefined,
   platform: string,
-): Verdict {
-  const a = action.args ?? {};
-  if (action.action === "type" || action.action === "set_value") {
-    const text = String(a.text ?? a.value ?? "");
-    if (DENY_TEXT.test(forDeny(text))) return { verdict: "deny", reason: "dangerous shell text" };
-    if (LINE_BREAKS.test(text))
-      return { verdict: "confirm", reason: "the text has a line break, which presses Return" };
-  }
-  if (action.action === "key") {
-    const keys = new Set(
-      String(a.keys ?? "")
-        .toLowerCase()
-        .split("+")
-        .map((k) => KEY_NAMES[k.trim()] ?? k.trim())
-        .filter(Boolean),
-    );
-    const mac = platform === "darwin";
-    if ((mac ? MAC_DELETE : [...MAC_DELETE, ...PC_DELETE]).some((c) => includesAll(keys, c)))
-      return { verdict: "confirm", reason: `deletes: ${[...keys].join("+")}` };
-    if ((mac ? MAC_SEND : PC_SEND).some((c) => includesAll(keys, c)))
-      return { verdict: "confirm", reason: `sends: ${[...keys].join("+")}` };
-    if ([...keys].some((k) => FOCUS_KEYS.has(k)) && !target?.label)
-      return {
-        verdict: "confirm",
-        reason: "presses whatever has focus, and the focus is unknown",
-      };
-  }
+): Verdict | null {
+  const keys = new Set(
+    String(args.keys ?? "")
+      .toLowerCase()
+      .split("+")
+      .map((k) => KEY_NAMES[k.trim()] ?? k.trim())
+      .filter(Boolean),
+  );
+  const mac = platform === "darwin";
+  if ((mac ? MAC_DELETE : [...MAC_DELETE, ...PC_DELETE]).some((c) => includesAll(keys, c)))
+    return { verdict: "confirm", reason: `deletes: ${[...keys].join("+")}` };
+  if ((mac ? MAC_SEND : PC_SEND).some((c) => includesAll(keys, c)))
+    return { verdict: "confirm", reason: `sends: ${[...keys].join("+")}` };
+  if ([...keys].some((k) => FOCUS_KEYS.has(k)) && !target?.label)
+    return {
+      verdict: "confirm",
+      reason: "presses whatever has focus, and the focus is unknown",
+    };
+  return null;
+}
+
+function gateTarget(target: { label?: string; dialog?: string } | undefined): Verdict | null {
   if (target?.label && RISKY.test(target.label))
     return { verdict: "confirm", reason: `target is “${target.label.slice(0, 80)}”` };
   if (target?.dialog && RISKY.test(target.dialog) && !BACKS_OUT.test(target.label ?? ""))
@@ -402,7 +450,23 @@ function rawGate(
       verdict: "confirm",
       reason: `target is in a dialog “${target.dialog.slice(0, 80)}”`,
     };
-  return { verdict: "allow", reason: "" };
+  return null;
+}
+
+function rawGate(
+  action: TalkAction,
+  target: { label?: string; dialog?: string } | undefined,
+  platform: string,
+): Verdict {
+  const a = action.args ?? {};
+  if (action.action === "type" || action.action === "set_value") {
+    const verdict = gateTextAction(a);
+    if (verdict) return verdict;
+  } else if (action.action === "key") {
+    const verdict = gateKeyAction(a, target, platform);
+    if (verdict) return verdict;
+  }
+  return gateTarget(target) ?? { verdict: "allow", reason: "" };
 }
 
 /** One line a person reads: what the action does. */

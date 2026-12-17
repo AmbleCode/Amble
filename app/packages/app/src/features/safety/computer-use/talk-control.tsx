@@ -41,16 +41,31 @@ export function TalkControlSetting({
   return <TalkPanel bridge={bridge} serverId={serverId} enabled={enabled} supported={supported} />;
 }
 
-function TalkPanel({
-  bridge,
+function holdButtonLabel(
+  phase: "idle" | "opening" | "listening" | "transcribing",
+  t: (key: string) => string,
+) {
+  if (phase === "opening" || phase === "listening") return t("talkControl.releaseToTranscribe");
+  if (phase === "transcribing") return t("talkControl.transcribing");
+  return t("talkControl.holdToTalk");
+}
+
+function useTalkHold({
   serverId,
   enabled,
   supported,
+  busy,
+  onTranscript,
+  setResult,
+  clearBeforeHold,
 }: {
-  bridge: ComputerUseTalk;
   serverId: string;
   enabled: boolean;
   supported: boolean;
+  busy: boolean;
+  onTranscript: (text: string) => void;
+  setResult: (message: string) => void;
+  clearBeforeHold: () => void;
 }) {
   const { t } = useTranslation();
   const client = useHostRuntimeClient(serverId);
@@ -62,14 +77,6 @@ function TalkPanel({
     agentDirectoryStatus: directoryStatus,
   });
   const [phase, setPhase] = useState<"idle" | "opening" | "listening" | "transcribing">("idle");
-  const [app, setApp] = useState("");
-  const [command, setCommand] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState("");
-  const [preview, setPreview] = useState<{ command: string; app: string } | null>(null);
-  const appInput = useRef<EditingTextInputHandle | null>(null);
-  const commandInput = useRef<EditingTextInputHandle | null>(null);
-  const ticket = useRef<symbol | null>(null);
   const holdToken = useRef<symbol | null>(null);
   const releasedEarly = useRef<symbol | null>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -92,15 +99,13 @@ function TalkPanel({
           setResult(t("talkControl.noWords"));
           return;
         }
-        setCommand(next);
-        commandInput.current?.replaceText(next);
-        setPreview(null);
+        onTranscript(next);
       },
-      [t],
+      [onTranscript, setResult, t],
     ),
     onError: useCallback(() => {
       setResult(t("talkControl.voiceUnavailable"));
-    }, [t]),
+    }, [setResult, t]),
   });
 
   const cancelHold = useCallback(() => {
@@ -122,53 +127,45 @@ function TalkPanel({
     [dictation],
   );
 
-  useEffect(() => {
-    const onBlur = () => cancelHold();
-    if (typeof window !== "undefined") window.addEventListener("blur", onBlur);
-    return () => {
-      if (typeof window !== "undefined") window.removeEventListener("blur", onBlur);
-      ticket.current = null;
-      cancelHold();
-    };
-  }, [cancelHold]);
-
   const beginHold = useCallback(() => {
     if (!enabled || !supported || busy || phaseRef.current !== "idle") return;
     if (!dictationReady) {
       setResult(t("talkControl.voiceUnavailable"));
       return;
     }
-    setResult("");
-    setPreview(null);
-    setCommand("");
-    commandInput.current?.replaceText("");
+    clearBeforeHold();
     const token = Symbol("talk-hold");
     holdToken.current = token;
     releasedEarly.current = null;
     setPhase("opening");
     clearHoldTimer();
     holdTimer.current = setTimeout(cancelHold, HOLD_LIMIT_MS);
-    void dictation.startDictation().then(() => {
+    void (async () => {
+      await dictation.startDictation();
       if (holdToken.current !== token) {
         void dictation.cancelDictation();
         return;
       }
-      if (!dictation.isRecordingActive()) {
+      if (!dictation.isRecordingActive() || releasedEarly.current === token) {
         clearHoldTimer();
         holdToken.current = null;
-        setPhase("idle");
-        return;
-      }
-      if (releasedEarly.current === token) {
-        clearHoldTimer();
-        holdToken.current = null;
-        void dictation.cancelDictation();
+        if (releasedEarly.current === token) void dictation.cancelDictation();
         setPhase("idle");
         return;
       }
       setPhase("listening");
-    });
-  }, [busy, cancelHold, dictation, dictationReady, enabled, supported, t]);
+    })();
+  }, [
+    busy,
+    cancelHold,
+    clearBeforeHold,
+    dictation,
+    dictationReady,
+    enabled,
+    setResult,
+    supported,
+    t,
+  ]);
 
   const releaseHold = useCallback(() => {
     if (phaseRef.current === "opening") {
@@ -187,6 +184,122 @@ function TalkPanel({
       }
     });
   }, [dictation]);
+
+  return { phase, beginHold, releaseHold, cancelHold };
+}
+
+function TalkActionButtons({
+  usable,
+  hasInputs,
+  previewMatches,
+  busy,
+  idle,
+  holding,
+  onPreview,
+  onRun,
+  onStop,
+}: {
+  usable: boolean;
+  hasInputs: boolean;
+  previewMatches: boolean;
+  busy: boolean;
+  idle: boolean;
+  holding: boolean;
+  onPreview: () => void;
+  onRun: () => void;
+  onStop: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.row}>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={!usable || !hasInputs || busy || !idle}
+        onPress={onPreview}
+        accessibilityLabel={t("talkControl.preview")}
+        testID="talk-preview"
+      >
+        {t("talkControl.preview")}
+      </Button>
+      <Button
+        variant="default"
+        size="sm"
+        disabled={!usable || !previewMatches || busy || !idle}
+        onPress={onRun}
+        accessibilityLabel={t("talkControl.run")}
+        testID="talk-run"
+      >
+        {t("talkControl.run")}
+      </Button>
+      {busy || holding ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          onPress={onStop}
+          accessibilityLabel={t("talkControl.stop")}
+          testID="talk-stop"
+        >
+          {t("talkControl.stop")}
+        </Button>
+      ) : null}
+    </View>
+  );
+}
+
+function TalkPanel({
+  bridge,
+  serverId,
+  enabled,
+  supported,
+}: {
+  bridge: ComputerUseTalk;
+  serverId: string;
+  enabled: boolean;
+  supported: boolean;
+}) {
+  const { t } = useTranslation();
+  const [app, setApp] = useState("");
+  const [command, setCommand] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState("");
+  const [preview, setPreview] = useState<{ command: string; app: string } | null>(null);
+  const appInput = useRef<EditingTextInputHandle | null>(null);
+  const commandInput = useRef<EditingTextInputHandle | null>(null);
+  const ticket = useRef<symbol | null>(null);
+
+  const clearBeforeHold = useCallback(() => {
+    setResult("");
+    setPreview(null);
+    setCommand("");
+    commandInput.current?.replaceText("");
+  }, []);
+
+  const handleTranscript = useCallback((next: string) => {
+    setCommand(next);
+    commandInput.current?.replaceText(next);
+    setPreview(null);
+  }, []);
+
+  const { phase, beginHold, releaseHold, cancelHold } = useTalkHold({
+    serverId,
+    enabled,
+    supported,
+    busy,
+    onTranscript: handleTranscript,
+    setResult,
+    clearBeforeHold,
+  });
+
+  useEffect(() => {
+    const onBlur = () => cancelHold();
+    if (typeof window !== "undefined") window.addEventListener("blur", onBlur);
+    return () => {
+      if (typeof window !== "undefined") window.removeEventListener("blur", onBlur);
+      ticket.current = null;
+      cancelHold();
+    };
+  }, [cancelHold]);
 
   const invoke = useCallback(
     async (input: TalkBridgeInput, activeTicket: symbol) => {
@@ -219,7 +332,10 @@ function TalkPanel({
     [bridge, t],
   );
 
-  const inputValues = () => ({ command: command.trim(), app: app.trim() });
+  const inputValues = useCallback(
+    () => ({ command: command.trim(), app: app.trim() }),
+    [app, command],
+  );
 
   const runPreview = useCallback(async () => {
     const input = inputValues();
@@ -242,7 +358,7 @@ function TalkPanel({
         setBusy(false);
       }
     }
-  }, [app, busy, command, enabled, invoke, phase, supported]);
+  }, [busy, enabled, inputValues, invoke, phase, supported]);
 
   const runLive = useCallback(async () => {
     const input = inputValues();
@@ -262,7 +378,7 @@ function TalkPanel({
         setBusy(false);
       }
     }
-  }, [app, busy, command, enabled, invoke, phase, preview, supported]);
+  }, [busy, enabled, inputValues, invoke, phase, preview, supported]);
 
   const stop = useCallback(() => {
     ticket.current = null;
@@ -273,12 +389,14 @@ function TalkPanel({
     void bridge({ action: "stop" }).catch(() => undefined);
   }, [bridge, cancelHold, t]);
 
+  const trimmedApp = app.trim();
+  const trimmedCommand = command.trim();
   const previewMatches =
     preview !== null &&
-    preview.command === command.trim() &&
-    preview.app === app.trim() &&
-    app.trim().length > 0 &&
-    command.trim().length > 0;
+    preview.command === trimmedCommand &&
+    preview.app === trimmedApp &&
+    trimmedApp.length > 0 &&
+    trimmedCommand.length > 0;
   const usable = enabled && supported;
   const holding = phase === "opening" || phase === "listening";
 
@@ -313,11 +431,7 @@ function TalkPanel({
           onPressIn={beginHold}
           onPressOut={releaseHold}
         >
-          {phase === "opening" || phase === "listening"
-            ? t("talkControl.releaseToTranscribe")
-            : phase === "transcribing"
-              ? t("talkControl.transcribing")
-              : t("talkControl.holdToTalk")}
+          {holdButtonLabel(phase, t)}
         </Button>
         {phase !== "idle" ? (
           <Button
@@ -345,39 +459,17 @@ function TalkPanel({
           setPreview(null);
         }}
       />
-      <View style={styles.row}>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={!usable || !app.trim() || !command.trim() || busy || phase !== "idle"}
-          onPress={() => void runPreview()}
-          accessibilityLabel={t("talkControl.preview")}
-          testID="talk-preview"
-        >
-          {t("talkControl.preview")}
-        </Button>
-        <Button
-          variant="default"
-          size="sm"
-          disabled={!usable || !previewMatches || busy || phase !== "idle"}
-          onPress={() => void runLive()}
-          accessibilityLabel={t("talkControl.run")}
-          testID="talk-run"
-        >
-          {t("talkControl.run")}
-        </Button>
-        {busy || holding ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            onPress={stop}
-            accessibilityLabel={t("talkControl.stop")}
-            testID="talk-stop"
-          >
-            {t("talkControl.stop")}
-          </Button>
-        ) : null}
-      </View>
+      <TalkActionButtons
+        usable={usable}
+        hasInputs={trimmedApp.length > 0 && trimmedCommand.length > 0}
+        previewMatches={previewMatches}
+        busy={busy}
+        idle={phase === "idle"}
+        holding={holding}
+        onPreview={() => void runPreview()}
+        onRun={() => void runLive()}
+        onStop={stop}
+      />
       {result ? (
         <Text style={settingsStyles.rowHint} accessibilityRole="alert" testID="talk-result">
           {result}

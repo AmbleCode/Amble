@@ -54,7 +54,7 @@ export interface TalkComputerUse {
 
 export interface TalkServiceDependencies {
   service: TalkComputerUse;
-  platform?: string;
+  platform?: NodeJS.Platform;
   now?: () => number;
   launchApp?: (app: string) => Promise<void>;
   confirmationTtlMs?: number;
@@ -78,7 +78,10 @@ export function isInstantCommand(text: string) {
 }
 
 /** Opens an allowlisted application with the computer's normal launcher. */
-export function launchApplication(app: string, platform = process.platform): Promise<void> {
+export function launchApplication(
+  app: string,
+  platform: NodeJS.Platform = process.platform,
+): Promise<void> {
   return new Promise((resolve, reject) => {
     let command: string;
     let args: string[];
@@ -113,7 +116,7 @@ function resultMessage(result: ComputerUseResult): string | null {
 
 export class TalkService {
   private readonly service: TalkComputerUse;
-  private readonly platform: string;
+  private readonly platform: NodeJS.Platform;
   private readonly now: () => number;
   private readonly launchApp: (app: string) => Promise<void>;
   private readonly confirmationTtlMs: number;

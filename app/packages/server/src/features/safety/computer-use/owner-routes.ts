@@ -114,33 +114,54 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
       })
       .catch(() => res.status(500).json({ code: COMPUTER_USE_BOT_SAVE_FAILED }));
   });
-  router.post("/talk", async (req, res) => {
+  router.post("/talk", (req, res, next) => {
     const parsed = TalkRequestSchema.safeParse(req.body);
     if (!parsed.success || !dependencies.talk) {
       res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
       return;
     }
-    const result = await dependencies.talk.request({
-      command: parsed.data.command,
-      app: parsed.data.app,
-      mode: parsed.data.mode as TalkMode,
-    });
-    res.json(result);
+    const talk = dependencies.talk;
+    void (async () => {
+      try {
+        const result = await talk.request({
+          command: parsed.data.command,
+          app: parsed.data.app,
+          mode: parsed.data.mode as TalkMode,
+        });
+        res.json(result);
+      } catch (error) {
+        next(error);
+      }
+    })();
   });
-  router.post("/talk/confirm", async (req, res) => {
+  router.post("/talk/confirm", (req, res, next) => {
     const parsed = TalkConfirmSchema.safeParse(req.body);
     if (!parsed.success || !dependencies.talk) {
       res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
       return;
     }
-    res.json(await dependencies.talk.confirm(parsed.data.token, parsed.data.approve));
+    const talk = dependencies.talk;
+    void (async () => {
+      try {
+        res.json(await talk.confirm(parsed.data.token, parsed.data.approve));
+      } catch (error) {
+        next(error);
+      }
+    })();
   });
-  router.post("/talk/stop", async (_req, res) => {
+  router.post("/talk/stop", (_req, res, next) => {
     if (!dependencies.talk) {
       res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
       return;
     }
-    res.json(await dependencies.talk.stop());
+    const talk = dependencies.talk;
+    void (async () => {
+      try {
+        res.json(await talk.stop());
+      } catch (error) {
+        next(error);
+      }
+    })();
   });
   router.post("/", (req, res) => {
     const parsed = SetComputerUseSchema.safeParse(req.body);

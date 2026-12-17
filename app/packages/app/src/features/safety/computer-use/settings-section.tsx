@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { EditingTextInput } from "@/components/ui/text-input";
@@ -147,11 +147,7 @@ function LocalSettings({
   const closeBrowse = useCallback(() => setBrowsing(false), []);
 
   const unsupported = state !== null && !state.supported;
-  const status = unsupported
-    ? t("settings.ambleTools.computerUse.unsupportedOs", {
-        version: state.minimumMacosVersion ?? "14.0",
-      })
-    : statusLabel(state, t);
+  const status = localStatusText(state, unsupported, t);
 
   return (
     <View style={settingsStyles.card} testID="computer-use-settings">
@@ -176,7 +172,7 @@ function LocalSettings({
         />
       </View>
 
-      {state && state.supported && !state.helperInstalled ? (
+      {state?.supported && !state.helperInstalled ? (
         <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
           <Text style={settingsStyles.rowHint}>
             {t("settings.ambleTools.computerUse.helperMissing")}
@@ -185,51 +181,15 @@ function LocalSettings({
       ) : null}
 
       {state && !unsupported ? (
-        <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-          <View style={settingsStyles.rowContent}>
-            <Text style={settingsStyles.rowTitle}>
-              {t("settings.ambleTools.computerUse.allowlistLabel")}
-            </Text>
-            <Text style={settingsStyles.rowHint}>
-              {t("settings.ambleTools.computerUse.allowlistHint")}
-            </Text>
-            <AllowlistInput
-              ref={inputRef}
-              initialValue={draft}
-              onChangeText={setDraft}
-              multiline
-              editable={!pending}
-              placeholder={t(placeholderKey)}
-              accessibilityLabel={t("settings.ambleTools.computerUse.allowlistLabel")}
-              testID="computer-use-allowlist"
-              style={settingsStyles.allowlistInput}
-            />
-          </View>
-          <View style={styles.actions}>
-            {loadInstalledApps ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onPress={openBrowse}
-                disabled={pending}
-                accessibilityLabel={t("settings.ambleTools.computerUse.browse")}
-                testID="computer-use-browse-apps"
-              >
-                {t("settings.ambleTools.computerUse.browse")}
-              </Button>
-            ) : null}
-            <Button
-              variant="outline"
-              size="sm"
-              onPress={saveAllowlist}
-              disabled={pending}
-              accessibilityLabel={t("settings.ambleTools.computerUse.saveAllowlist")}
-              testID="computer-use-save-allowlist"
-            >
-              {t("settings.ambleTools.computerUse.saveAllowlist")}
-            </Button>
-          </View>
-        </View>
+        <AllowlistRow
+          inputRef={inputRef}
+          draft={draft}
+          onChangeDraft={setDraft}
+          pending={pending}
+          placeholder={t(placeholderKey)}
+          onBrowse={loadInstalledApps ? openBrowse : undefined}
+          onSave={saveAllowlist}
+        />
       ) : null}
       <OwnerComputerUseBots state={state} request={request} />
       <TalkControlSetting
@@ -246,6 +206,86 @@ function LocalSettings({
           loadInstalledApps={loadInstalledApps}
         />
       ) : null}
+    </View>
+  );
+}
+
+function localStatusText(
+  state: ComputerUseState | null,
+  unsupported: boolean,
+  t: (key: string, options?: Record<string, unknown>) => string,
+) {
+  if (unsupported && state) {
+    return t("settings.ambleTools.computerUse.unsupportedOs", {
+      version: state.minimumMacosVersion ?? "14.0",
+    });
+  }
+  return statusLabel(state, t);
+}
+
+function AllowlistRow({
+  inputRef,
+  draft,
+  onChangeDraft,
+  pending,
+  placeholder,
+  onBrowse,
+  onSave,
+}: {
+  inputRef: RefObject<EditingTextInputHandle | null>;
+  draft: string;
+  onChangeDraft: (text: string) => void;
+  pending: boolean;
+  placeholder: string;
+  onBrowse?: () => void;
+  onSave: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
+      <View style={settingsStyles.rowContent}>
+        <Text style={settingsStyles.rowTitle}>
+          {t("settings.ambleTools.computerUse.allowlistLabel")}
+        </Text>
+        <Text style={settingsStyles.rowHint}>
+          {t("settings.ambleTools.computerUse.allowlistHint")}
+        </Text>
+        <AllowlistInput
+          ref={inputRef}
+          initialValue={draft}
+          onChangeText={onChangeDraft}
+          multiline
+          editable={!pending}
+          placeholder={placeholder}
+          accessibilityLabel={t("settings.ambleTools.computerUse.allowlistLabel")}
+          testID="computer-use-allowlist"
+          style={settingsStyles.allowlistInput}
+        />
+      </View>
+      <View style={styles.actions}>
+        {onBrowse ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onPress={onBrowse}
+            disabled={pending}
+            accessibilityLabel={t("settings.ambleTools.computerUse.browse")}
+            testID="computer-use-browse-apps"
+          >
+            {t("settings.ambleTools.computerUse.browse")}
+          </Button>
+        ) : null}
+        <Button
+          variant="outline"
+          size="sm"
+          onPress={onSave}
+          disabled={pending}
+          accessibilityLabel={t("settings.ambleTools.computerUse.saveAllowlist")}
+          testID="computer-use-save-allowlist"
+        >
+          {t("settings.ambleTools.computerUse.saveAllowlist")}
+        </Button>
+      </View>
     </View>
   );
 }

@@ -33,7 +33,7 @@ export {
 } from "./policy.js";
 export type { ComputerUseDecision, ComputerUseToolName } from "./policy.js";
 export { ComputerUseService } from "./service.js";
-export { OWNER_TALK_CALLER, type ComputerUseResult } from "./service.js";
+export { OWNER_TALK_CALLER } from "./service.js";
 export { createComputerUseComposition } from "./composition.js";
 export { TalkService, launchApplication, isInstantCommand } from "./talk.js";
 export type { TalkComputerUse, TalkResponse, TalkServiceDependencies } from "./talk.js";
