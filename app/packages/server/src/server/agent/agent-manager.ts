@@ -12411,11 +12411,14 @@ export class AgentManager {
         // A Manager runs the strict delegation-only profile, whatever the saved config carries.
         config: botsLaunch.config,
         agentId,
-        mcpBaseUrl: generalEnabled || voiceActive ? this.mcpBaseUrl : null,
+        // Internal one-shot sessions never use orchestration tools.
+        mcpBaseUrl:
+          !storedConfig.internal && (generalEnabled || voiceActive) ? this.mcpBaseUrl : null,
         mcpAuthToken: this.mcpAuthToken,
-        mcpSocketPath: this.shouldInjectRuntimeMcp(remoteModel, paseoToolPolicy)
-          ? this.mcpSocketPath
-          : null,
+        mcpSocketPath:
+          !storedConfig.internal && this.shouldInjectRuntimeMcp(remoteModel, paseoToolPolicy)
+            ? this.mcpSocketPath
+            : null,
       }),
     );
     const mcpProjection = projectMcpServers(launchConfig.mcpServers);
