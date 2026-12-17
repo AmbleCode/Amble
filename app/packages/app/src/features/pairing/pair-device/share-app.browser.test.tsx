@@ -77,6 +77,10 @@ vi.mock("@/hooks/use-is-local-daemon", () => ({
   useIsLocalDaemon: () => false,
   useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: null }),
   useLocalDaemonServerId: () => "local",
+  observeLocalDaemonServerId: () => ({
+    get: () => ({ status: "resolved", serverId: null }),
+    subscribe: () => () => {},
+  }),
 }));
 vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),

@@ -412,7 +412,8 @@ export async function submitNewWorkspaceEmpty(page: Page): Promise<void> {
       );
     const outcome = await Promise.race([left, failed]);
     if (outcome !== "failed") return;
-    await expect(notConnected).toHaveCount(0, { timeout: 30_000 });
+    // The alert stays until the next press, so give the host a moment to return and press again.
+    await page.waitForTimeout(3_000);
     await expect(createButton).toBeVisible({ timeout: 30_000 });
     await createButton.click();
   }
