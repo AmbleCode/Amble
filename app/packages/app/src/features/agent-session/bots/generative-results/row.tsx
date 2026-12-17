@@ -22,6 +22,7 @@ import { answerAfter, repliedAfter } from "./model";
 import { PageCard } from "./page";
 import { PlacesCard } from "./places/card";
 import { ChoicesCard, FormCard, type AnswerPort } from "./questions";
+import { ReviewCard } from "./review-card";
 import { ActivityReportCard, type ActivityReportPort } from "./report-card";
 
 export interface GenerativeRowProps {
@@ -34,7 +35,10 @@ export interface GenerativeRowProps {
   detail: unknown;
 }
 
-type QuestionResult = Extract<GenerativeResult, { component: "show_choices" | "show_form" }>;
+type QuestionResult = Extract<
+  GenerativeResult,
+  { component: "show_choices" | "show_review" | "show_form" }
+>;
 
 const formDrafts = createFormDraftJournal(AsyncStorage);
 
@@ -104,11 +108,11 @@ function Question({ result, serverId, agentId, active, readOnly, detail }: Gener
     }),
     [readOnly, active, client, replied, answer, drafts, send],
   );
-  return question.component === "show_choices" ? (
-    <ChoicesCard value={question.value} port={port} />
-  ) : (
-    <FormCard value={question.value} port={port} />
-  );
+  if (question.component === "show_choices")
+    return <ChoicesCard value={question.value} port={port} />;
+  if (question.component === "show_review")
+    return <ReviewCard value={question.value} port={port} />;
+  return <FormCard value={question.value} port={port} />;
 }
 
 const now = () => Date.now();
@@ -179,6 +183,7 @@ export function GenerativeResultCard(props: GenerativeRowProps) {
     case "show_quote":
       return <QuoteCard value={result.value} />;
     case "show_choices":
+    case "show_review":
     case "show_form":
       return <Question {...props} />;
     case "show_places":

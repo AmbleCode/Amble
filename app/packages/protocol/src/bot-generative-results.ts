@@ -587,6 +587,39 @@ export const FormArgsSchema = z
     },
   );
 
+export const GENERATIVE_REVIEW_OPTIONS_MAX = 8;
+const ReviewImageSchema = z
+  .string()
+  .max(200_000)
+  .regex(
+    /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/,
+    "Use a small PNG, JPEG or WebP data address",
+  )
+  .describe("A small inline picture of this option, as a data address; never a remote address");
+export const ReviewOptionSchema = z.strictObject({
+  label: generativeLine(80).describe("The option's name, in the words shown and sent back"),
+  description: generativeLine(200).optional().describe("One line saying what this option is"),
+  image: ReviewImageSchema.optional(),
+});
+export type ReviewOption = z.infer<typeof ReviewOptionSchema>;
+export const ReviewArgsSchema = z
+  .strictObject({
+    title: generativeLine(200).describe("What is being reviewed"),
+    summary: generativeParagraph(600)
+      .optional()
+      .describe("Any context the person needs to review the options"),
+    options: z
+      .array(ReviewOptionSchema)
+      .min(1)
+      .max(GENERATIVE_REVIEW_OPTIONS_MAX)
+      .describe("The options to review, in the order they should appear"),
+  })
+  .refine((card) => safe(() => unique(card.options.map((option) => option.label))), {
+    message: "Option labels must be unique",
+    path: ["options"],
+    when: always,
+  });
+
 export const GENERATIVE_REPORT_DAYS_MAX = 90;
 export const ActivityReportArgsSchema = z.strictObject({
   title: generativeLine(GENERATIVE_TITLE_MAX).optional().describe("A heading, in a few words"),
@@ -610,6 +643,7 @@ export type ChecklistArgs = z.infer<typeof ChecklistArgsSchema>;
 export type NoticeArgs = z.infer<typeof NoticeArgsSchema>;
 export type QuoteArgs = z.infer<typeof QuoteArgsSchema>;
 export type ChoicesArgs = z.infer<typeof ChoicesArgsSchema>;
+export type ReviewArgs = z.infer<typeof ReviewArgsSchema>;
 export type FormArgs = z.infer<typeof FormArgsSchema>;
 export type PlacesArgs = z.infer<typeof PlacesArgsSchema>;
 export type PageArgs = z.infer<typeof PageArgsSchema>;
@@ -631,6 +665,7 @@ export const GENERATIVE_RESULT_SCHEMAS = {
   show_notice: NoticeArgsSchema,
   show_quote: QuoteArgsSchema,
   show_choices: ChoicesArgsSchema,
+  show_review: ReviewArgsSchema,
   show_form: FormArgsSchema,
   show_places: PlacesArgsSchema,
   show_page: PageArgsSchema,
@@ -652,6 +687,7 @@ export type GenerativeResult =
   | { component: "show_notice"; value: NoticeArgs }
   | { component: "show_quote"; value: QuoteArgs }
   | { component: "show_choices"; value: ChoicesArgs }
+  | { component: "show_review"; value: ReviewArgs }
   | { component: "show_form"; value: FormArgs }
   | { component: "show_places"; value: PlacesArgs }
   | { component: "show_page"; value: PageArgs }
