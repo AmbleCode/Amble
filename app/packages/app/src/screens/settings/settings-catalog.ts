@@ -1,0 +1,145 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { ComponentType } from "react";
+import {
+  Settings,
+  Palette,
+  Server,
+  Network,
+  Boxes,
+  Gauge,
+  Keyboard,
+  Info,
+  Bell,
+  FolderOpen,
+  FolderGit2,
+  SquareTerminal,
+  Smartphone,
+  Monitor,
+  Mic,
+  Blocks,
+  Cloud,
+  FlaskConical,
+  Container,
+  PanelLeft,
+  MessageSquare,
+  MessagesSquare,
+  Cpu,
+  UserRound,
+  Wrench,
+  CreditCard,
+  Layers,
+  Laptop,
+  Sparkles,
+  Watch,
+  BotMessageSquare,
+} from "lucide-react-native";
+import type { HostSectionSlug, SettingsSectionSlug } from "@/utils/host-routes";
+import { isWeb } from "@/constants/platform";
+import { isSectionListed } from "./section-availability";
+
+export interface SidebarSectionItem {
+  id: SettingsSectionSlug;
+  labelKey: string;
+  icon: ComponentType<{ size: number; color: string; strokeWidth?: number }>;
+  desktopOnly?: boolean;
+  webOnly?: boolean;
+  hardwareKeyboardOnly?: boolean;
+  /** Listed only where the optional Apple Watch companion module is present. */
+  requiresWatchCompanion?: boolean;
+}
+
+export const SIDEBAR_SECTION_ITEMS: SidebarSectionItem[] = [
+  {
+    id: "account",
+    labelKey: "settings.sections.account",
+    icon: UserRound,
+  },
+  {
+    id: "billing",
+    labelKey: "settings.sections.billing",
+    icon: CreditCard,
+  },
+  {
+    id: "amble-cloud",
+    labelKey: "ambleCloud.title",
+    icon: Cloud,
+  },
+  { id: "general", labelKey: "settings.sections.general", icon: Settings },
+  {
+    id: "watch",
+    labelKey: "settings.sections.watch",
+    icon: Watch,
+    requiresWatchCompanion: true,
+  },
+  { id: "hosts", labelKey: "settings.sections.hosts", icon: Laptop },
+  {
+    id: "appearance",
+    labelKey: "settings.sections.appearance",
+    icon: Palette,
+  },
+  {
+    id: "sidebar",
+    labelKey: "settings.sections.sidebar",
+    icon: PanelLeft,
+  },
+  { id: "chat", labelKey: "settings.sections.chatAndPanes", icon: MessageSquare },
+  {
+    id: "shared-chats",
+    labelKey: "sharedChat.sectionTitle",
+    icon: MessagesSquare,
+  },
+  {
+    id: "shortcuts",
+    labelKey: "settings.sections.shortcuts",
+    icon: Keyboard,
+    hardwareKeyboardOnly: true,
+  },
+  {
+    id: "notifications",
+    labelKey: "settings.sections.notifications",
+    icon: Bell,
+  },
+  { id: "about", labelKey: "settings.sections.about", icon: Info },
+];
+
+export function isSectionAvailable(
+  item: SidebarSectionItem,
+  isDesktopApp: boolean,
+  hardwareKeyboardPresent: boolean,
+  watchCompanionAvailable: boolean,
+): boolean {
+  return isSectionListed(item, {
+    isDesktopApp,
+    isWeb,
+    hardwareKeyboardPresent,
+    watchCompanionAvailable,
+  });
+}
+
+export interface HostSectionItem {
+  id: HostSectionSlug;
+  labelKey: string;
+  icon: ComponentType<{ size: number; color: string; strokeWidth?: number }>;
+}
+
+export const HOST_SECTION_ITEMS: HostSectionItem[] = [
+  { id: "ai", labelKey: "settings.aiAgents.title", icon: Cpu },
+  { id: "bots", labelKey: "botsSettings.title", icon: BotMessageSquare },
+  { id: "providers", labelKey: "settings.hostSections.providers", icon: Boxes },
+  { id: "agent-profiles", labelKey: "settings.hostSections.agentProfiles", icon: Layers },
+  { id: "tools", labelKey: "settings.hostSections.tools", icon: Sparkles },
+  { id: "projects", labelKey: "settings.projects", icon: FolderOpen },
+  { id: "workspaces", labelKey: "settings.hostSections.workspaces", icon: FolderGit2 },
+  { id: "voice", labelKey: "settings.hostSections.voice", icon: Mic },
+  { id: "usage", labelKey: "settings.hostSections.usage", icon: Gauge },
+  { id: "terminals", labelKey: "settings.hostSections.terminals", icon: SquareTerminal },
+  { id: "plugins", labelKey: "settings.hostSections.plugins", icon: Blocks },
+  { id: "amble-tools", labelKey: "settings.ambleTools.title", icon: Wrench },
+  { id: "containers", labelKey: "settings.hostSections.containers", icon: Container },
+  { id: "experiments", labelKey: "settings.aiAgents.tabs.experiments", icon: FlaskConical },
+  { id: "integrations", labelKey: "settings.hostSections.connections", icon: Network },
+  { id: "performance", labelKey: "settings.hostSections.performance", icon: Gauge },
+  { id: "remote-desktop", labelKey: "workspace.tabs.fallback.remoteDesktop", icon: Monitor },
+  { id: "devices", labelKey: "devices.title", icon: Smartphone },
+  { id: "daemon", labelKey: "settings.hostSections.daemon", icon: Server },
+];
