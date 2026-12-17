@@ -536,6 +536,18 @@ async function readBounded(response: Response): Promise<string> {
   return Buffer.concat(chunks).toString("utf8");
 }
 
+export function billingFoundingInvalid(
+  action: unknown,
+  interval: unknown,
+  tier: unknown,
+  founding: unknown,
+): boolean {
+  return (
+    founding !== undefined &&
+    (founding !== true || action !== "checkout" || interval !== "month" || tier !== "premium")
+  );
+}
+
 function validateInput(input: BillingRequest): void {
   if (!ATTEMPTS.has(input.action)) throw new BillingError("BILLING_REQUEST_INVALID");
   if (!HOST.test(input.hostId) || !TOKEN.test(input.accessToken))
@@ -572,7 +584,7 @@ function validateInput(input: BillingRequest): void {
     if (typeof input.code !== "string" || !REFERRAL_CODE.test(input.code))
       throw new BillingError("BILLING_REQUEST_INVALID");
   } else if (input.code !== undefined) throw new BillingError("BILLING_REQUEST_INVALID");
-  if (input.founding !== undefined && (input.action !== "checkout" || input.founding !== true))
+  if (billingFoundingInvalid(input.action, input.interval, input.tier, input.founding))
     throw new BillingError("BILLING_REQUEST_INVALID");
 }
 

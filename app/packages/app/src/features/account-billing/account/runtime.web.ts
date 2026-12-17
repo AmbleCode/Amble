@@ -166,7 +166,11 @@ function billingRequestInvalid(input: AccountBillingRequest): boolean {
     (input.action === "checkout" && input.tier === "business"
       ? !Number.isSafeInteger(input.seats) || (input.seats as number) < 1
       : input.seats !== undefined) ||
-    (input.founding !== undefined && (input.action !== "checkout" || input.founding !== true)) ||
+    (input.founding !== undefined &&
+      (input.founding !== true ||
+        input.action !== "checkout" ||
+        input.interval !== "month" ||
+        input.tier !== "premium")) ||
     (input.action === "redeem"
       ? !/^[A-Za-z0-9-]{4,40}$/.test(input.code ?? "")
       : input.code !== undefined)

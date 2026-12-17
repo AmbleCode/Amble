@@ -33,8 +33,7 @@ function planDetail(status: PublicBillingStatus | null, tier: Tier): string | un
     // What this account is charged can differ from the listed price.
     const founder = tier === "premium" && interval !== "year" ? foundingMemberCents(status) : null;
     const cents = founder ?? status?.heldPriceCents ?? price?.cents;
-    if (cents)
-      parts.push(`${formatUsdCents(cents)} / ${interval === "year" ? "year" : "month"}`);
+    if (cents) parts.push(`${formatUsdCents(cents)} / ${interval === "year" ? "year" : "month"}`);
   }
   if (interval === "year") parts.push("Billed yearly");
   if (interval === "month") parts.push("Billed monthly");
