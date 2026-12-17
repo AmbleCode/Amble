@@ -4879,3 +4879,39 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+HERMES CONDUIT ADAPTATIONS: SCHEDULE PUSH OUTCOME — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-notifier (revision e3a0af4,
+cron_push_outcomes.py and tests/test_cron_push_outcomes.py) and
+https://github.com/kaishi00/hermes-conduit-desktop (revision 9670763,
+src/renderer/src/state/cron.ts and src/renderer/src/components/ScheduledJobs.tsx)
+Copyright (c) 2026 Hermes Conduit
+In app/packages/server/src/server/push/, outcome.ts and outcome.test.ts adapt the
+delivery-outcome precedence and its test cases from the notifier; in
+app/packages/app/src/features/agent-session/bots/utility-pages/, push-outcome.ts and
+push-outcome.test.ts adapt the outcome wording and cases from the desktop app, and
+schedule-controls.tsx shows the outcome beside each saved run. All are changed. Amble
+keeps the outcome on its own schedule run record; the notifier's separate store, relay
+and dashboard route are not copied. The MIT notice is reproduced below.
+
+MIT License
+
+Copyright (c) 2026 Hermes Conduit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

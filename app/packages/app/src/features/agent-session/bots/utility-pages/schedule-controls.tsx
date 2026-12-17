@@ -15,6 +15,7 @@ import {
 } from "../amble-workflows/target";
 import type { DotsData } from "../model";
 import { timeLabel } from "./activity-model";
+import { pushOutcomeText } from "./push-outcome";
 import { uncertainSchedules } from "./schedule-uncertainty";
 
 type Action = "pause" | "resume" | "run" | "delete";
@@ -108,9 +109,16 @@ function SavedRuns({ runs }: { runs: readonly ScheduleRun[] }) {
         .slice(-5)
         .toReversed()
         .map((run) => (
-          <Text key={run.id} style={styles.muted}>
-            {[run.status, timeLabel(run.startedAt)].filter(Boolean).join(" · ")}
-          </Text>
+          <View key={run.id} style={styles.runRow} testID={`bot-run-${run.id}`}>
+            <Text style={styles.muted}>
+              {[run.status, timeLabel(run.startedAt)].filter(Boolean).join(" · ")}
+            </Text>
+            {run.pushOutcome ? (
+              <Text style={styles.muted} testID={`bot-run-push-${run.id}`}>
+                {pushOutcomeText(t, run.pushOutcome)}
+              </Text>
+            ) : null}
+          </View>
         ))}
     </View>
   );
@@ -271,6 +279,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   row: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   runs: { gap: theme.spacing[1] },
+  runRow: { gap: 2 },
   muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   error: { color: theme.colors.destructive, fontSize: theme.fontSize.sm },
 }));

@@ -2397,7 +2397,7 @@ export class VoiceAssistantWebSocketServer {
   public sendPushNotification(
     payload: Parameters<PushNotificationSender["send"]>[0],
   ): Promise<void> {
-    return this.pushNotificationSender.send(payload);
+    return this.pushNotificationSender.send(payload).then(() => undefined);
   }
 
   public refreshServerInfo(): void {
@@ -5540,13 +5540,32 @@ export class VoiceAssistantWebSocketServer {
     readonly kind: Parameters<PushNotificationSender["send"]>[1];
     readonly sources: Parameters<PushNotificationSender["send"]>[2];
     readonly agentId: string;
+    readonly scheduledRun?: { scheduleId: string; runId: string } | null;
   }): void {
     const recipientIndex = input.plan.inAppRecipientIndex;
     const presentKey =
       recipientIndex === null ? null : (input.recipientDeviceKeys[recipientIndex] ?? null);
     const notifyPresent =
       this.isActiveDeviceFirstEnabled() && !input.silent && recipientIndex !== null;
-    if (!input.plan.shouldPush && !notifyPresent) return;
+    const scheduledRun = input.scheduledRun ?? null;
+    const record = (outcome: Parameters<ScheduleService["recordScheduledPushOutcome"]>[1]) => {
+      if (!scheduledRun) return;
+      void this.scheduleService.recordScheduledPushOutcome(scheduledRun, outcome).catch((err) => {
+        this.logger.warn(
+          { err, agentId: input.agentId, ...scheduledRun },
+          "Failed to record scheduled push outcome",
+        );
+      });
+    };
+    if (!input.plan.shouldPush && !notifyPresent) {
+      if (scheduledRun && (input.silent || !input.plan.shouldPush)) {
+        record({
+          outcome: "muted",
+          reason: input.silent ? "nothing_to_report" : "on_screen",
+        });
+      }
+      return;
+    }
     const alreadyNotifiedDevices = notifyPresent && presentKey ? [presentKey] : undefined;
     void this.pushNotificationSender
       .send(
@@ -5555,8 +5574,17 @@ export class VoiceAssistantWebSocketServer {
         input.sources,
         alreadyNotifiedDevices ? { alreadyNotifiedDevices } : undefined,
       )
+      .then((outcome) => {
+        if (!outcome || !scheduledRun) return;
+        record(
+          outcome.reason
+            ? { outcome: outcome.outcome, reason: outcome.reason }
+            : { outcome: outcome.outcome },
+        );
+      })
       .catch((err) => {
         this.logger.warn({ err, agentId: input.agentId }, "Failed to send push notification");
+        record({ outcome: "failed", reason: "send_error" });
       });
   }
 
@@ -5573,6 +5601,8 @@ export class VoiceAssistantWebSocketServer {
     if (!agent?.workspaceId) {
       return;
     }
+    // Captured before the first await: the schedule run is active on this call stack.
+    const scheduledRun = this.scheduleService.scheduledPushTargetForAgent(params.agentId);
     const clientEntries: Array<{
       ws: WebSocketLike;
       state: ClientPresenceState;
@@ -5633,6 +5663,7 @@ export class VoiceAssistantWebSocketServer {
       kind: { kind: "agent", reason: params.reason },
       sources: params.sources,
       agentId: params.agentId,
+      scheduledRun,
     });
 
     for (const { ws } of clientEntries) {
