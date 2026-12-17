@@ -153,7 +153,11 @@ Reply with one of: ${choices.map((entry) => `"${entry}"`).join(", ")}.`;
  * approvers. A one-time code is never taken this way: typing it into the chat would put it in the
  * conversation, so these platforms offer approvals only (ADR-0195, ADR-0200, ADR-0201).
  */
-export function createTextApprovals(options: ExtraTransportOptions, signal: AbortSignal) {
+export function createTextApprovals(
+  options: ExtraTransportOptions,
+  signal: AbortSignal,
+  showsWhole?: (detail: string) => boolean,
+) {
   const prompts = options.prompts;
   const platform = options.connection.platform as ChannelPromptPlatform;
   const references = new Map<string, string>();
@@ -191,6 +195,7 @@ export function createTextApprovals(options: ExtraTransportOptions, signal: Abor
       const settlers = new Map<string, (text: string) => Promise<void>>();
       return {
         capabilities: { code: false, approval: true },
+        ...(showsWhole ? { showsWhole } : {}),
         async sendText(value) {
           await delivery.reply(defuseMentions(value), signal);
         },
@@ -240,14 +245,17 @@ export function createTextApprovals(options: ExtraTransportOptions, signal: Abor
 }
 
 /** Shared transport bookkeeping: state, abort lifetime, tracked background deliveries. */
-export function createLifecycle(options: ExtraTransportOptions) {
+export function createLifecycle(
+  options: ExtraTransportOptions,
+  showsWhole?: (detail: string) => boolean,
+) {
   const lifetime = new AbortController();
   const signal = AbortSignal.any([options.signal, lifetime.signal]);
   let closed = false;
   let state: ReturnType<ChannelTransport["status"]>["state"] = "starting";
   let diagnosticCode: string | undefined;
   const background = new Set<Promise<unknown>>();
-  const approvals = createTextApprovals(options, signal);
+  const approvals = createTextApprovals(options, signal, showsWhole);
   const api = {
     signal,
     get closed() {
@@ -371,3 +379,5 @@ export function stripMarkdown(value: string): string {
     .replaceAll(/\n{3,}/gu, "\n\n")
     .trim();
 }
+/** True when {@link stripMarkdown} would take no characters out of this text. */
+export const survivesStripMarkdown = (value: string) => stripMarkdown(value) === value.trim();

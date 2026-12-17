@@ -69,6 +69,11 @@ export interface ChannelPromptSurface {
    */
   sendText?(text: string): Promise<void>;
   /**
+   * False when the platform would drop part of this text on the way out, so the request can only be
+   * denied there. A platform that sends text as written omits it.
+   */
+  showsWhole?(detail: string): boolean;
+  /**
    * Best effort: settle the card. Prefer rewriting it into one resolved line without controls
    * (`settledCardText`); delete it only when it cannot be edited. Failures are swallowed by the broker.
    */

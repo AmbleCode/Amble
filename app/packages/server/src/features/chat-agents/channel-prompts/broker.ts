@@ -221,6 +221,7 @@ export class ChannelPromptBroker implements ChannelPromptInbox, ChannelPromptReq
     ];
     const display = approvalDetailParts(input.detail);
     const long = input.detail.length > APPROVAL_DETAIL_LIMIT;
+    const hidden = input.denyOnly === true || turn.surface.showsWhole?.(input.detail) === false;
     return this.open<ApprovalPromptStatus>(
       turn,
       "approval",
@@ -259,7 +260,7 @@ export class ChannelPromptBroker implements ChannelPromptInbox, ChannelPromptReq
       undefined,
       {
         scopes,
-        ...(input.denyOnly ? { denyOnly: true } : {}),
+        ...(hidden ? { denyOnly: true } : {}),
         ...(input.stillPending ? { stillPending: input.stillPending } : {}),
       },
     );

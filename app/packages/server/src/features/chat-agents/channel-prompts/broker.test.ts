@@ -459,6 +459,17 @@ describe("ChannelPromptBroker deny-only cards and settling", () => {
     expect(await status).toBe("denied");
   });
 
+  it.each([
+    [false, true],
+    [true, undefined],
+  ])("when the platform shows the whole text: %s, deny-only is %s", async (shows, denyOnly) => {
+    const h = harness({ showsWhole: () => shows });
+    h.broker.beginTurn({ agentId: "a1", ...author, surface: h.surface });
+    void h.broker.requestApproval({ agentId: "a1", title: "Run", detail: "ls" });
+    await Promise.resolve();
+    expect(h.approval[0]!.denyOnly).toBe(denyOnly);
+  });
+
   it("leaves a card that fits as a normal card", async () => {
     const h = harness();
     h.broker.beginTurn({ agentId: "a1", ...author, surface: h.surface });
