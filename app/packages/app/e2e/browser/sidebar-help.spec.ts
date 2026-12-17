@@ -150,11 +150,9 @@ test("opens expanded Help & support and returns to the current page", async ({ p
   await page.getByTestId("sidebar-help-center").click();
   const sheet = page.getByTestId("product-help-sheet");
   await expect(sheet).toBeVisible();
-  await expect(page.getByTestId("help-result-count")).toHaveText("Articles: 55");
-  await page.getByPlaceholder("Search Amble help").fill("host-key");
-  await expect(page.getByTestId("help-answer-environments")).toContainText(
-    "SSH authentication/host-key review",
-  );
+  await expect(page.getByTestId("help-result-count")).toHaveText("Articles: 64");
+  await page.getByPlaceholder("Search Amble help").fill("sleeping computer");
+  await expect(page.getByTestId("help-answer-remote-wake")).toContainText("Allow remote wake");
   await page.getByPlaceholder("Search Amble help").fill("no matching help answer");
   await expect(sheet.getByText("No results found", { exact: true })).toBeVisible();
   await expect(page.getByTestId("help-center-report-issue")).toBeVisible();
@@ -212,8 +210,8 @@ test.describe("compact sidebar help", () => {
     await openCompactHelpMenu(page);
     await page.getByTestId("sidebar-help-center").click();
     await expect(page.getByTestId("product-help-sheet")).toBeVisible();
-    await page.getByPlaceholder("Search Amble help").fill("BOTS heading");
-    await expect(page.getByTestId("help-answer-bot")).toContainText("creates a new specialist");
+    await page.getByPlaceholder("Search Amble help").fill("always-on agents");
+    await expect(page.getByTestId("help-answer-bot")).toContainText("Choose New bot");
     await page.getByTestId("help-center-diagnostics").click();
     await expectDiagnosticReport(page);
   });

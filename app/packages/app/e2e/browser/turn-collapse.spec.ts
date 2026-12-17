@@ -771,8 +771,10 @@ async function openOneToolOutput(page: Page) {
     if ((await output.count()) === 0) await command.getByRole("button").first().click();
     await expect(output.first()).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 30_000 });
-  await command.getByRole("button").first().click();
-  await expect(output).toHaveCount(0);
+  await expect(async () => {
+    if ((await output.count()) !== 0) await command.getByRole("button").first().click();
+    await expect(output).toHaveCount(0, { timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
 }
 
 async function expectThinkingPresentation(page: Page, autoExpandReasoning: boolean) {

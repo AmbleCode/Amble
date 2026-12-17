@@ -120,17 +120,19 @@ import { mergeResources } from "./merge";
 // settings.project.scripts.serviceHint, which now names $AMBLE_PORT.
 // Re-pinned 2026-12-16 for all ten locales: the Browser row was removed from Bot settings (owner
 // request), which deleted its four strings in every locale. No other string changed.
+// Re-pinned 2026-12-17 for all ten locales: the Help & support guides were rewritten for 0.2.6. Only
+// helpCenter strings changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "2a37e87d5c739f4df892c860d3d2ba79f765ab13c5e9866a6bb6a265597cb200",
-  en: "ed735f2c9f10212eaeedafe4564d3aaba4907c58d40a969af32eac967d98763d",
-  es: "58e1477f3c484a2900d9b5103a669fb234a7aad425ba649dfb81674df7f9893e",
-  fr: "686e12b4063c9202b1afb67f62c31297647bfa24a2171e7025d818b3b3b325c1",
-  ja: "a00d9faafa464c3fc5d7c91113dfcfc8900ffe54fbc15eac1858e36c61096b39",
-  ko: "a7512590f675fa5e7000ca57ebd7c95937e9ee4ac5acb3f4541f6c0d77f33eb0",
-  "pt-BR": "9d526afcafd4a32f5be2ce213115f02a2aad85f10390eb9d0569d82fe6d07b28",
-  ru: "343ecdd5ca0f3e9d3c8887fb3d665c0848df84689cb5d7ab741ac914decc8c33",
-  "zh-CN": "62088fdbf45a35e76969df39abf88015572c4ef5168b795e630cd9ad08fdf73e",
-  uk: "6e65d3a11f4d8de4c52bc21f9549d0e6e7861eb55374bca55c78eb1c65c59e9e",
+  ar: "b5186d931232d856bbe3c7a38c6887c173b281e18204f982d3822080d3d867c3",
+  en: "264929e7a22f96259c285146fd0dc759e15bdd4ee9fdbd53cc648a0f8e776a5c",
+  es: "7fd70e9e8e756f332b80f8406159ffb283e449968fde8f49bb97615fc2a954f4",
+  fr: "05997a4dcdc8d1b4aad7d9cf7e0af0febcc52e221858950c54dd47ece383d174",
+  ja: "7b143b14c4a92687ff9beb4c4a9cd873f6695ad723be12f461cb7251024b77c7",
+  ko: "76bfcb03e07eaea2ebd0a10504d8d2e695e561843dae5934d2083817f83cfba6",
+  "pt-BR": "9b8690f5ff84e62864ee216040e55c31d75da591a2a24c0f4e36bca5b00469b4",
+  ru: "19d0cc70434bd935ac15096c1feb59eab98ea43ce888328a1b74d3c0dbfb99d9",
+  "zh-CN": "b08b3da233659367507b249f463452dcf6fdf8ac383e5b710b0191aa04bb6a79",
+  uk: "55919cea4dae75f579feb7df3954d77827c24bc5cd80f4e2f71684cdc0c1cb49",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
