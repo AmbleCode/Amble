@@ -10,7 +10,12 @@ const problems = [];
 const wanted = new Map();
 for (const [variable, key] of Object.entries(BUILD_CLIENT_VARIABLES)) {
   const value = process.env[variable]?.trim();
-  if (value) wanted.set(variable, Buffer.from(`"${key}":${JSON.stringify(value)}`));
+  // Release source protection minifies the module, which drops the quotes around the key.
+  if (value)
+    wanted.set(
+      variable,
+      [`"${key}":`, `${key}:`].map((prefix) => Buffer.from(prefix + JSON.stringify(value))),
+    );
   else problems.push(`${variable} is not set in this job`);
 }
 
@@ -27,7 +32,7 @@ for (const root of ["app.asar", "app.asar.unpacked"]) {
     if (missing.size === 0) break;
     const bytes = readFileSync(file);
     for (const variable of missing)
-      if (bytes.includes(wanted.get(variable))) missing.delete(variable);
+      if (wanted.get(variable).some((form) => bytes.includes(form))) missing.delete(variable);
   }
 }
 for (const variable of missing) problems.push(`${variable} is not in the packaged app`);
