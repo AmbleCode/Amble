@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { QueryClient } from "@tanstack/react-query";
 import { useCallback, useSyncExternalStore } from "react";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
@@ -79,6 +80,10 @@ export interface InstallRequest extends HostContext {
   source: string;
   /** Where the run shows: the listing ID, or the source for an install from source. */
   subject: string;
+  /** A Git commit to pin. */
+  ref?: string;
+  /** `false` installs the plugin turned off. */
+  enabled?: boolean;
   /** Plugins are off on the host; the confirmation said installing turns them on. */
   enablePlugins: boolean;
   onInstalled(plugin: PluginListItem): void;
@@ -93,7 +98,11 @@ export async function installPlugin(request: InstallRequest): Promise<void> {
       const result = await client.patchDaemonConfig({ pluginsEnabled: true });
       queryClient.setQueryData(daemonConfigQueryKey(serverId), result.config);
     }
-    const plugin = await client.installPluginSource({ source: request.source });
+    const plugin = await client.installPluginSource({
+      source: request.source,
+      ref: request.ref,
+      enabled: request.enabled,
+    });
     // Write the result before clearing the run, so the row goes straight to Installed.
     upsertPlugin(queryClient, serverId, plugin);
     setOperation(serverId, subject, null);

@@ -7880,6 +7880,7 @@ export class DaemonClientCore extends AmbleClientHost {
     source: string;
     id?: string;
     ref?: string;
+    enabled?: boolean;
   }): Promise<PluginListItem> {
     const requestId = this.createRequestId();
     // COMPAT(pluginSourceInstallation): added in v0.8.0; remove after 2027-03-16 once daemon floor supports source identifiers.
@@ -7894,6 +7895,7 @@ export class DaemonClientCore extends AmbleClientHost {
         source: input.source,
         ...(input.id ? { id: input.id } : {}),
         ...(input.ref ? { ref: input.ref } : {}),
+        ...(input.enabled === false ? { enabled: false } : {}),
       },
       responseType: "plugin.source.install.response",
       timeout: 5 * 60 * 1000,

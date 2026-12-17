@@ -14,6 +14,8 @@ import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useInstalledPlugins } from "@/plugins/registry";
 import { useSectionContentReport } from "@/features/navigation/settings-timing";
 import { BrowseTab } from "./browse-tab";
+import { CommunityTab } from "./community/community-tab";
+import type { CommunityPlugin } from "./community/discovery";
 import { InstallPluginSheet, type InstallTarget } from "./install-sheet";
 import { InstalledTab } from "./installed-tab";
 import { installedByListing } from "./listing";
@@ -22,7 +24,7 @@ import { useLivePluginList, usePluginDirectory } from "./queries";
 import { PluginRowsSkeleton } from "./skeletons";
 import { pluginErrorText } from "./error-text";
 
-type GalleryTab = "installed" | "browse";
+type GalleryTab = "installed" | "browse" | "community";
 
 function pluginListState(plugins: { isLoading: boolean; isError: boolean }) {
   if (plugins.isLoading) return "loading";
@@ -61,6 +63,11 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
         testID: "plugin-tab-browse",
       },
       {
+        value: "community" as const,
+        label: t("settings.plugins.gallery.tabs.community"),
+        testID: "plugin-tab-community",
+      },
+      {
         value: "installed" as const,
         label: plugins.data
           ? t("settings.plugins.gallery.tabs.installedCount", { count: plugins.data.length })
@@ -73,6 +80,10 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
   const browse = useCallback(() => setTab("browse"), []);
   const install = useCallback(
     (listing: PluginListing) => setInstallTarget({ kind: "listing", listing }),
+    [],
+  );
+  const installCommunity = useCallback(
+    (plugin: CommunityPlugin) => setInstallTarget({ kind: "community", plugin }),
     [],
   );
   const closeInstall = useCallback(() => setInstallTarget(null), []);
@@ -105,8 +116,11 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
       </Alert>
     );
   } else if (plugins.data) {
-    content =
-      tab === "installed" ? (
+    content = (
+      <BrowseTab serverId={serverId} installed={byListing} query={query} onInstall={install} />
+    );
+    if (tab === "installed")
+      content = (
         <InstalledTab
           serverId={serverId}
           plugins={installed}
@@ -114,8 +128,15 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
           query={query}
           onBrowse={browse}
         />
-      ) : (
-        <BrowseTab serverId={serverId} installed={byListing} query={query} onInstall={install} />
+      );
+    if (tab === "community")
+      content = (
+        <CommunityTab
+          serverId={serverId}
+          plugins={installed}
+          query={query}
+          onInstall={installCommunity}
+        />
       );
   }
 

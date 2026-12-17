@@ -212,6 +212,17 @@ Append `:relative/path` for a plugin below the repository root. `--ref` chooses 
 branch, tag, or commit once. Updates of explicit Git sources resolve the remote's default HEAD
 and ask for approval. `ls` reports the installed commit without contacting the remote.
 
+## Community plugins
+
+Settings → Plugins → Community lists public GitHub repositories that carry the topic
+`amble-plugin` and have an `amble-plugin.json` at the root of the default branch. Forks,
+archived repositories and licences other than MIT or Apache-2.0 are left out. Each row shows
+the trust label, licence, repository and commit. Listings are not reviewed unless AmbleCode
+publishes them.
+
+Nothing installs by itself. Installing goes through the usual confirmation, pins the listed
+commit and leaves the plugin turned off. The host must advertise `pluginInstallDisabled`.
+
 ## Managed source ownership
 
 The public source reference owns identifier
