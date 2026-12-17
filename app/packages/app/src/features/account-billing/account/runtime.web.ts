@@ -149,6 +149,21 @@ async function boundedJson(response: Response, limit: number): Promise<unknown> 
   return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
 }
 
+function foundingRequestInvalid(input: AccountBillingRequest): boolean {
+  if (input.founding === undefined) return false;
+  return (
+    input.founding !== true ||
+    input.action !== "checkout" ||
+    input.interval !== "month" ||
+    input.tier !== "premium"
+  );
+}
+
+function redeemCodeInvalid(input: AccountBillingRequest): boolean {
+  if (input.action !== "redeem") return input.code !== undefined;
+  return !/^[A-Za-z0-9-]{4,40}$/.test(input.code ?? "");
+}
+
 function billingRequestInvalid(input: AccountBillingRequest): boolean {
   return (
     !BILLING_ACTIONS.has(input.action) ||
@@ -166,14 +181,8 @@ function billingRequestInvalid(input: AccountBillingRequest): boolean {
     (input.action === "checkout" && input.tier === "business"
       ? !Number.isSafeInteger(input.seats) || (input.seats as number) < 1
       : input.seats !== undefined) ||
-    (input.founding !== undefined &&
-      (input.founding !== true ||
-        input.action !== "checkout" ||
-        input.interval !== "month" ||
-        input.tier !== "premium")) ||
-    (input.action === "redeem"
-      ? !/^[A-Za-z0-9-]{4,40}$/.test(input.code ?? "")
-      : input.code !== undefined)
+    foundingRequestInvalid(input) ||
+    redeemCodeInvalid(input)
   );
 }
 
