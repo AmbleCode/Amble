@@ -1101,6 +1101,17 @@ test("the iPhone widgets are signed only when a release asks for them", () => {
     assert.ok(block.includes(setting), setting);
 });
 
+test("Siri Call a Bot ships in iOS releases while CallKit stays off", () => {
+  const text = readFileSync(
+    new URL("../.github/workflows/mobile-release.yml", import.meta.url),
+    "utf8",
+  );
+  assert.ok(text.includes("      LYRE_BOT_CALLS: '1'\n"));
+  assert.equal(text.includes("LYRE_BOT_CALLKIT"), false);
+  const product = readFileSync(new URL("../app/packages/app/amble-product.cjs", import.meta.url), "utf8");
+  assert.ok(product.includes('env.LYRE_BOT_CALLKIT === "1"'));
+});
+
 test("the iOS payload audit expects the app's own permission wording", async () => {
   const { iosUsageDescriptions } = await import("./audit-foundation-ios-payload.mjs");
   const config = readFileSync(
