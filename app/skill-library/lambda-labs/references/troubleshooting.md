@@ -249,7 +249,7 @@ df -h | grep lambda
 # /home/ubuntu has fast NVMe storage
 
 # Copy frequently accessed data to local storage
-cp -r /lambda/nfs/storage/dataset /home/ubuntu/dataset
+cp -r /lambda/nfs/storage/dataset ~/dataset
 
 # Use filesystem for checkpoints and final outputs only
 
@@ -270,7 +270,7 @@ iperf3 -c <filesystem_server>
 /lambda/nfs/<filesystem_name>/
 
 # Sync important local files before terminating
-rsync -av /home/ubuntu/outputs/ /lambda/nfs/storage/outputs/
+rsync -av ~/outputs/ /lambda/nfs/storage/outputs/
 ```
 
 ### Filesystem full

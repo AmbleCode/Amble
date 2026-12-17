@@ -114,8 +114,11 @@ async function transformJavascript(source, { name, platform = "node", obfuscate 
     value.mappings = ";" + value.mappings;
     return JSON.stringify(value);
   };
+  // A hashbang is only valid on the first line, so the attribution line goes below it. The map
+  // shift above stays exact because a hashbang line carries no mappings.
+  const hashbang = /^#!.*\n/.exec(code)?.[0] ?? "";
   return {
-    code: `${policy.BANNER}\n${code}`,
+    code: `${hashbang}${policy.BANNER}\n${code.slice(hashbang.length)}`,
     map: obfuscate ? result.map : shift(result.map),
     obfuscationMap: obfuscationMap && shift(obfuscationMap),
   };

@@ -294,9 +294,9 @@ mcp_servers:
   <key>KeepAlive</key>
   <true/>
   <key>StandardOutPath</key>
-  <string>/Users/YOU/.hermes/cache/scratch/qmd-daemon.log</string>
+  <string>/Users/me/.hermes/cache/scratch/qmd-daemon.log</string>
   <key>StandardErrorPath</key>
-  <string>/Users/YOU/.hermes/cache/scratch/qmd-daemon.log</string>
+  <string>/Users/me/.hermes/cache/scratch/qmd-daemon.log</string>
 </dict>
 </plist>
 ```

@@ -48,6 +48,15 @@ EXCLUDED = {
 # Lines in included skills that send the agent to an excluded one. Each must match exactly once,
 # after adaptation, so an upstream change to any of them is noticed.
 FIXUPS = {
+    # Placeholder home paths that the release audit would read as a developer's own.
+    "lambda-labs/references/troubleshooting.md": [
+        ("/nfs/storage/dataset /home/ubuntu/dataset", "/nfs/storage/dataset ~/dataset"),
+        ("rsync -av /home/ubuntu/outputs/", "rsync -av ~/outputs/"),
+    ],
+    "qmd/SKILL.md": [
+        ("<key>StandardOutPath</key>\n  <string>/Users/YOU/", "<key>StandardOutPath</key>\n  <string>/Users/me/"),
+        ("<key>StandardErrorPath</key>\n  <string>/Users/YOU/", "<key>StandardErrorPath</key>\n  <string>/Users/me/"),
+    ],
     "design-md/SKILL.md": [(
         "instead. For *process and taste* when designing a one-off HTML artifact\n"
         "from scratch (prototype, deck, landing page, component lab), use\n"
