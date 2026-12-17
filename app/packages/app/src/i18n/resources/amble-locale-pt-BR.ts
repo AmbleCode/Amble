@@ -11,6 +11,7 @@ import { botsCheckInsResources } from "./bots-check-ins";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
+import { suggestedRepliesResources } from "./suggested-replies";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
@@ -54,6 +55,7 @@ export const ptBRLocalePorted = {
   botsCheckIns: botsCheckInsResources["pt-BR"],
   botsReviewDelegate: botsReviewDelegateResources["pt-BR"],
   chatExport: chatExportResources["pt-BR"],
+  suggestedReplies: suggestedRepliesResources["pt-BR"],
   activityAnswer: activityAnswerResources["pt-BR"],
   botsAppMemory: botsAppMemoryResources["pt-BR"],
   botsAskLog: botsAskLogResources["pt-BR"],
