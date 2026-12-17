@@ -24,3 +24,8 @@ last part and on the card that part is not shown and must be read in Amble.
 What a card says comes from `approval-card.ts`, shared by the Slack and channel execution adapters. It is an allowlist:
 the tool's name, plus a redacted shell command (cut at 1,500 characters) or a file path. The provider's title, description
 and tool input are never posted. Anything else reads "Open Amble to see the full request."
+
+A command can be approved from chat only when the card shows all of it (owner request, 2026-12-16). A heredoc or length cut, a
+redaction, a local path replaced by the chat text filter, or an invisible or direction-changing character sets `denyOnly`: the
+card offers Deny and points to Amble. A request that carries a command outside a shell detail is deny-only too. File edits and
+other tools show no contents by design and keep their buttons.

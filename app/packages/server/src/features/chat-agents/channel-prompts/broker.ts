@@ -107,6 +107,12 @@ export function approvalDetailParts(detail: string): {
 /** Explicit warning sent after the bounded parts; the same wording appears on the card. */
 export const APPROVAL_DETAIL_OMITTED_WARNING =
   "Part of this request is not shown here. Read the full request in Amble before approving.";
+/** Ends the card of a request that can only be denied from chat. */
+export const APPROVAL_IN_AMBLE_NOTE = "This can't be approved from here. Open Amble to approve it.";
+function denyOnlyDetail(detail: string): string {
+  const note = `\n\n${APPROVAL_IN_AMBLE_NOTE}`;
+  return `${detail.slice(0, APPROVAL_DETAIL_LIMIT - note.length)}${note}`;
+}
 export function cardDetailFor(detail: string, omitted: number): string {
   if (omitted <= 0) return detail.slice(0, APPROVAL_DETAIL_LIMIT);
   const warning = `\n\n${APPROVAL_DETAIL_OMITTED_WARNING}`;
@@ -201,6 +207,7 @@ export class ChannelPromptBroker implements ChannelPromptInbox, ChannelPromptReq
     signal?: AbortSignal;
     scopes?: readonly ApprovalScope[];
     stillPending?: () => boolean;
+    denyOnly?: boolean;
   }): Promise<ApprovalPromptStatus> {
     const turn = this.turns.get(input.agentId);
     if (!turn || !turn.surface.capabilities.approval || !turn.surface.sendApprovalPrompt) {
@@ -241,7 +248,9 @@ export class ChannelPromptBroker implements ChannelPromptInbox, ChannelPromptReq
         await send({
           token,
           title: input.title.slice(0, 200),
-          detail: cardDetailFor(input.detail, display.omitted),
+          detail: denyOnly
+            ? denyOnlyDetail(input.detail)
+            : cardDetailFor(input.detail, display.omitted),
           expiresInMs: this.ttlMs,
           scopes: denyOnly ? ["once"] : scopes,
           ...(denyOnly ? { denyOnly } : {}),
@@ -250,6 +259,7 @@ export class ChannelPromptBroker implements ChannelPromptInbox, ChannelPromptReq
       undefined,
       {
         scopes,
+        ...(input.denyOnly ? { denyOnly: true } : {}),
         ...(input.stillPending ? { stillPending: input.stillPending } : {}),
       },
     );

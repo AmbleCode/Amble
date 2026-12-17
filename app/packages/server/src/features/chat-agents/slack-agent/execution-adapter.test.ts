@@ -348,12 +348,12 @@ describe("existing manager Slack execution adapter", () => {
           input: { command: "deploy --token hunter2" },
           detail: { type: "shell", command: "deploy --token hunter2" },
         },
-        { title: "CodexBash", detail: "deploy --token [redacted]" },
+        { title: "CodexBash", detail: `deploy --token [redacted]\n\n${open}`, denyOnly: true },
       ],
       [
         "a heredoc without its body",
         shell("cat > .env <<EOF\nDB=hunter2\nEOF"),
-        { title: "Bash", detail: `cat > .env\n\n${open}` },
+        { title: "Bash", detail: `cat > .env\n\n${open}`, denyOnly: true },
       ],
       [
         "a Write as its path only",

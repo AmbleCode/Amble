@@ -167,6 +167,8 @@ export interface ChannelPromptRequester {
     agentId: string;
     title: string;
     detail: string;
+    /** The detail leaves something out, so this request can only be denied from chat. */
+    denyOnly?: boolean;
     signal?: AbortSignal;
     /** Scopes the provider supports for this request. `once` is always offered unless the card is deny-only. */
     scopes?: readonly ApprovalScope[];

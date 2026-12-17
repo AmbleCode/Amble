@@ -187,6 +187,28 @@ describe("SlackSocketPrompts", () => {
     expect(posts[2]!.body.blocks).toBeDefined();
   });
 
+  it("posts the command as literal text, not Slack markup", async () => {
+    const t = setup();
+    const surface = t.slack.createSurface({ channelId: "C1" });
+    await surface.sendText!("sort <in.txt | head >out.txt && echo ok");
+    await surface.sendApprovalPrompt!({
+      token: "tok",
+      title: "Run",
+      detail: "rm *.log *.tmp <http://a|b>",
+      expiresInMs: 1000,
+      scopes: ["once"],
+    });
+    const [part, card] = t.calls.filter((call) => call.method === "chat.postMessage");
+    expect(part!.body).toMatchObject({
+      text: "sort &lt;in.txt | head &gt;out.txt &amp;&amp; echo ok",
+      mrkdwn: false,
+    });
+    expect(card!.body.blocks).toContainEqual({
+      type: "section",
+      text: { type: "plain_text", text: "rm *.log *.tmp <http://a|b>", emoji: false },
+    });
+  });
+
   it("retries one rate-limited call after Retry-After, capped, and no more", async () => {
     const t = setup();
     const waits: number[] = [];

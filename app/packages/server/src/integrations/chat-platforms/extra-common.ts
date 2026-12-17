@@ -131,7 +131,7 @@ export function typedApprovalText(card: ApprovalCard): string {
   if (card.denyOnly)
     return `${card.title}
 ${card.detail || "The agent is asking to continue."}
-This request is too long to show in full, so it can only be denied here. Open Amble to review it. To deny, reply "deny ${card.reference}".`;
+This request can only be denied here. Open Amble to review it. To deny, reply "deny ${card.reference}".`;
   const choices = [
     `approve ${card.reference}`,
     ...(card.scopes.includes("session") ? [`approve session ${card.reference}`] : []),
