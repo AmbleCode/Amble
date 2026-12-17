@@ -4,7 +4,10 @@ import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.j
 import { BotsKnowledgeError, type BotsKnowledgeAccess } from "./contracts.js";
 import { SPACE_ACCESS_NEEDED } from "../pages/access-hint.js";
 import type { BotsKnowledgeService } from "./service.js";
-import type { FileBotsConnectorEventsStore } from "../connector-events/service.js";
+import {
+  ConnectorEventsError,
+  type FileBotsConnectorEventsStore,
+} from "../connector-events/service.js";
 
 export interface BotsKnowledgeToolPort {
   service: BotsKnowledgeService;
@@ -169,7 +172,9 @@ export function registerBotsKnowledgeToolsInScope(
         return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
       } catch (error) {
         const code =
-          error instanceof BotsKnowledgeError ? error.code : "BOT_CONNECTOR_EVENTS_UNAVAILABLE";
+          error instanceof BotsKnowledgeError || error instanceof ConnectorEventsError
+            ? error.code
+            : "BOT_CONNECTOR_EVENTS_UNAVAILABLE";
         return { content: [{ type: "text", text: String(code) }], structuredContent: { code }, isError: true };
       }
     },

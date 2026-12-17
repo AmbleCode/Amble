@@ -22,9 +22,10 @@ interface Draft {
   senders: string;
   words: string;
   delivery: "notice" | "wake";
+  enabled: boolean;
 }
 
-const NEW_DRAFT: Draft = { source: "email", senders: "", words: "", delivery: "notice" };
+const NEW_DRAFT: Draft = { source: "email", senders: "", words: "", delivery: "notice", enabled: true };
 
 export function BotConnectorEvents({
   serverId,
@@ -79,6 +80,7 @@ export function BotConnectorEvents({
         senders: split(draft.senders),
         words: split(draft.words),
         delivery: draft.delivery,
+        enabled: draft.enabled,
       });
       if (result.type === "connector-rule")
         setRules((current) =>
@@ -87,6 +89,7 @@ export function BotConnectorEvents({
             : [...current, result.rule],
         );
       setDraft(null);
+      void load();
     } catch {
       setError(t("That event rule could not be saved."));
     } finally {
@@ -100,6 +103,7 @@ export function BotConnectorEvents({
       try {
         await requestBotsKnowledge(serverId, { action: "connector_remove", agentId, ruleId });
         setRules((current) => current.filter((rule) => rule.id !== ruleId));
+        void load();
       } catch {
         setError(t("That event rule could not be removed."));
       }
@@ -114,6 +118,7 @@ export function BotConnectorEvents({
       senders: rule.senders.join(", "),
       words: rule.words.join(", "),
       delivery: rule.delivery,
+      enabled: rule.enabled,
     });
   }, []);
 
@@ -214,6 +219,14 @@ export function BotConnectorEvents({
                 {delivery === "wake" ? t("Turn") : t("Notice")}
               </Button>
             ))}
+            <Button
+              size="sm"
+              variant={draft.enabled ? "default" : "outline"}
+              onPress={() => setDraft({ ...draft, enabled: !draft.enabled })}
+              testID="bot-event-enabled"
+            >
+              {draft.enabled ? t("On") : t("Off")}
+            </Button>
             <Button size="sm" disabled={busy} onPress={() => void save()} testID="bot-event-save">
               {t("Save")}
             </Button>

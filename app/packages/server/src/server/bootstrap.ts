@@ -2818,6 +2818,16 @@ async function assemblePaseoDaemon({
     onDiagnostic: (code) => logger.warn({ code }, "Standing intents"),
   });
   agentManager.setStandingIntents(standingIntentHost);
+  let ingestConnectorEvent:
+    | ((event: {
+        platform: string;
+        messageId?: string;
+        senderId?: string;
+        chatId?: string;
+        threadId?: string;
+        text: string;
+      }) => Promise<unknown>)
+    | undefined;
   channelAgentService = createChannelAgentService({
     senderSchedules,
     standingIntents: standingIntentHost,
@@ -2826,6 +2836,16 @@ async function assemblePaseoDaemon({
     execution: channelExecution,
     transportFactory: createChatPlatformTransportFactory(),
     onDiagnostic: (code) => logger.warn({ code }, "Channel integration requires attention"),
+    onAdmittedMessage: (message) => {
+      void ingestConnectorEvent?.({
+        platform: message.platform,
+        messageId: message.eventId,
+        senderId: message.userId,
+        chatId: message.channelId,
+        threadId: message.threadId,
+        text: message.text,
+      }).catch(() => undefined);
+    },
     requestRestart: lifecycleRestartRequester(config.onLifecycleIntent, randomUUID, logger),
   });
   a2aService = createA2AService({
@@ -3174,6 +3194,7 @@ async function assemblePaseoDaemon({
     botsCoordinator,
     botsRecordedChats,
     isBotChat,
+    ingestConnectorEvent: assignConnectorEventIngest,
     botsLiveBrowser,
     botsComputerPolicy,
     botsComputerHost,
@@ -3236,6 +3257,7 @@ async function assemblePaseoDaemon({
     // ADR-0319: assigned after the reviewed skill authoring host is created below.
     skillAuthoring: () => skillAuthoringService,
   });
+  ingestConnectorEvent = assignConnectorEventIngest;
   shareBotChats.bind(isBotChat);
   // Composition has installed Bot admission, the wake observer and the Chords schedule guard.
   await scheduleService.start();

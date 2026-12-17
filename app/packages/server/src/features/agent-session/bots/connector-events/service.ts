@@ -71,7 +71,34 @@ const NOT_SOURCES = new Set([
 const SOURCE = /^[a-z][a-z0-9_-]{0,39}$/;
 const CONTROL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]+/g;
 const CONTROL_LINES = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]+/g;
-const SOURCE_NAMES: Record<string, string> = { email: "Email", slack: "Slack", telegram: "Telegram", discord: "Discord", whatsapp: "WhatsApp", signal: "Signal", sms: "SMS", matrix: "Matrix", teams: "Teams" };
+const SOURCE_NAMES: Record<string, string> = {
+  email: "Email",
+  slack: "Slack",
+  telegram: "Telegram",
+  discord: "Discord",
+  whatsapp: "WhatsApp",
+  "whatsapp-cloud": "WhatsApp",
+  signal: "Signal",
+  sms: "SMS",
+  matrix: "Matrix",
+  mattermost: "Mattermost",
+  teams: "Teams",
+  "google-chat": "Google Chat",
+  google_chat: "Google Chat",
+  "nextcloud-talk": "Nextcloud Talk",
+  "synology-chat": "Synology Chat",
+  rocketchat: "Rocket.Chat",
+  feishu: "Feishu",
+  dingtalk: "DingTalk",
+  irc: "IRC",
+  line: "LINE",
+  zulip: "Zulip",
+  webex: "Webex",
+};
+function normalizePlatform(raw: string): string {
+  const value = raw.trim().toLowerCase();
+  return value === "whatsapp-cloud" ? "whatsapp" : value;
+}
 const clean = (value: string, limit: number, lines = false): string =>
   (lines ? value.replace(CONTROL_LINES, "").replace(/\r\n?/g, "\n") : value.replace(CONTROL, " ").replace(/[ \t]+/g, " "))
     .trim()
@@ -95,7 +122,7 @@ function validList(value: unknown): string[] {
 }
 function ruleSource(source: unknown): string {
   if (typeof source !== "string") throw new ConnectorEventsError("BOT_CONNECTOR_EVENTS_INVALID");
-  const value = source.trim().toLowerCase();
+  const value = normalizePlatform(source);
   if (!SOURCE.test(value) || NOT_SOURCES.has(value))
     throw new ConnectorEventsError("BOT_CONNECTOR_EVENTS_INVALID");
   return value;
@@ -279,7 +306,7 @@ export class FileBotsConnectorEventsStore {
     return this.serial(async () => {
       const state = await this.load();
       const now = this.now();
-      const platform = typeof event.platform === "string" ? event.platform.trim().toLowerCase() : "";
+      const platform = typeof event.platform === "string" ? normalizePlatform(event.platform) : "";
       if (!SOURCE.test(platform) || NOT_SOURCES.has(platform)) return [];
       const text = clean(event.text ?? "", 16000, true);
       const sender = clean(event.senderName || event.senderId || "", 160);

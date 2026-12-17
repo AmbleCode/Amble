@@ -118,4 +118,26 @@ describe("connector event rules", () => {
     const [entry] = await store.ingest(EMAIL);
     expect(entry?.outcome).toBe("failed");
   });
+
+  test("whatsapp-cloud normalizes to whatsapp and disabled rules do not fire", async () => {
+    const { store, noticed } = make();
+    const rule = await store.saveRule("bot-a", { source: "whatsapp", delivery: "notice" });
+    const first = await store.ingest({
+      platform: "whatsapp-cloud",
+      messageId: "w1",
+      senderId: "+15551234567",
+      text: "hello from whatsapp",
+    });
+    expect(first.map((entry) => entry.outcome)).toEqual(["delivered"]);
+    expect(noticed).toHaveLength(1);
+    await store.saveRule("bot-a", { ruleId: rule.id, source: "whatsapp", enabled: false });
+    const second = await store.ingest({
+      platform: "whatsapp-cloud",
+      messageId: "w2",
+      senderId: "+15551234567",
+      text: "hello again",
+    });
+    expect(second).toEqual([]);
+    expect(noticed).toHaveLength(1);
+  });
 });
