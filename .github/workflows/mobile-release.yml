@@ -196,6 +196,9 @@ jobs:
       # Read by prebuild, signing, configure and both iOS checks. On for a version bump, because
       # the App Store app ships the widgets and Live Activity; a run by hand can turn them off.
       LYRE_WIDGETS: ${{ (github.event_name == 'push' || inputs.home_widgets) && '1' || '' }}
+      # Siri "Call a Bot" intent (plain app voice call). CallKit and the voip/audio background modes
+      # stay off: App Review may refuse them under 2.5.4, and CallKit is unavailable in China's store.
+      LYRE_BOT_CALLS: '1'
       # Xcode 27.2 is pinned; the repository variable can select another installed compiler.
       # The iPhoneOS SDK gates below are mandatory either way.
       AMBLE_IOS_DEVELOPER_DIR: ${{ vars.AMBLE_IOS_DEVELOPER_DIR || '/Applications/Xcode_27.2.app/Contents/Developer' }}
