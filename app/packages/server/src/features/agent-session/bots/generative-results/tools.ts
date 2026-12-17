@@ -182,7 +182,7 @@ export async function showImageResult(
         : error instanceof Error
           ? `path: ${error.message}`
           : "path: invalid image";
-    throw new Error(`${GENERATIVE_RESULT_INVALID}: ${described}`);
+    throw new Error(`${GENERATIVE_RESULT_INVALID}: ${described}`, { cause: error });
   }
 }
 
