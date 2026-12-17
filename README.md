@@ -8,10 +8,31 @@
   </a>
 </p>
 
-<p align="center">
-  <b>The open-source ADE (agentic development environment) you can make your own.</b><br>
-  Use your agents and projects no matter where you are.
-</p>
+# Your agent says it's done. See if it is.
+
+Amble puts the app Claude Code or Codex is building on your phone, live, so you can try it before you merge it.
+
+You ask for a fix. The agent says checkout works. You read the diff and it looks right. Then a customer taps Pay and nothing happens, because nobody ever tapped Pay.
+
+| What you get | Why it matters |
+|:-|:-|
+| A live preview on your phone | You test the button instead of reading the code for it |
+| The chat next to the app | You see what's broken and send it back right there |
+| Your own computer | Your project stays in the folder it's already in |
+| Your own agents | Keep Claude Code or Codex and the plan you already pay for |
+| A link to just the app | Send it to a client without giving them your code |
+
+**Good for you if**
+- **You build solo:** check the fix from the couch
+- **You freelance:** let the client try it before you invoice
+- **You design:** see how it feels on a real phone without asking a developer
+
+**Before you try it**
+- Your computer has to stay on
+- It's free on your home Wi-Fi. Away from home is $15/month, or bring your own Tailscale
+- It's best for web apps today. Native app preview is experimental
+
+Free and open source. **[amblecode.com](https://amblecode.com)**
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-3B3B3B?labelColor=1A1A1A" alt="License: Apache 2.0"></a>
@@ -25,7 +46,6 @@
   <a href="#-features">Features</a> ·
   <a href="#-how-it-works">How it works</a> ·
   <a href="#-getting-started">Build from source</a> ·
-  <a href="FAQ.md">FAQ</a> ·
   <a href="#-community-and-support">Community</a>
 </p>
 
@@ -33,46 +53,6 @@
   <img src=".github/assets/workspace-agent-preview.webp" alt="An Amble workspace: an agent changes a demo restaurant site and runs its tests, with the live app preview beside the conversation" width="100%">
 </p>
 
-## 🧭 Why Amble
-
-### Your workstation and your workspace don't have to be the same machine
-
-Run your agents on a dedicated computer and reach them from whatever you have with you. The
-workstation does the heavy work. Your phone, tablet or laptop is a lightweight window into it.
-
-<table>
-  <tr>
-    <th width="50%">🖥️ Your workstation</th>
-    <th width="50%">📱 Wherever you are</th>
-  </tr>
-  <tr>
-    <td valign="top">
-      Runs the agents, builds, terminals and your app.<br>
-      Holds your code, files and credentials.<br>
-      Keeps working when you walk away or close your laptop.
-    </td>
-    <td valign="top">
-      Start and follow tasks.<br>
-      Answer questions and approve actions.<br>
-      Review changes and try the running app.
-    </td>
-  </tr>
-</table>
-
-Amble is an open-source, maintained and fully customizable ADE, built to give you the flexibility to
-use your agents and projects wherever you are:
-
-- **Your computer, your projects.** Code, files and terminals stay on a machine you own.
-- **Your agents.** Claude Code, Codex, GitHub Copilot, OpenCode and more, signed in with your own
-  accounts and keys.
-- **Your setup.** Add plugins and extensions, bring custom providers, or fork it and change anything.
-- **Any device.** Desktop, phone, tablet, web and command line.
-
-Your agent says it's done? Open the running app and check, from your desk or your phone.
-
-The workstation needs to stay on. Away from your own network, you connect through a relay or a
-network you set up; the hosted relay may need a paid plan.
-- **Extensions and plugins.** Design and Video Editor are optional add-ons you install from Settings > Plugins (or the first-run Plugins step); they are not part of the installer. Other add-ons install the same way.
 ## ✨ Features
 
 <table>
@@ -130,38 +110,14 @@ network you set up; the hosted relay may need a paid plan.
 
 ### 🧩 And more
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <b>🖥️ Remote Desktop</b><br>
-      View and control a paired computer's desktop.
-    </td>
-    <td width="50%" valign="top">
-      <b>🔑 Several accounts and keys</b><br>
-      Ordered fallback and automatic switching for each provider.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <b>⏰ Schedules</b><br>
-      Start an agent on a schedule, with exact time zones.
-    </td>
-    <td width="50%" valign="top">
-      <b>🔗 Share an app</b><br>
-      Invite a person to use one app of yours, without access to your agents, source or terminals.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <b>🧰 Extensions and plugins</b><br>
-      Design, Video Editor and the other add-ons install on demand, and update between app releases. See <a href="app/docs/plugins.md">plugins</a>.
-    </td>
-    <td width="50%" valign="top">
-      <b>🛡️ Permissions</b><br>
-      Owner and Viewer access, checked on the host. See <a href="app/docs/permissions.md">permissions</a>.
-    </td>
-  </tr>
-</table>
+| | |
+| --- | --- |
+| 🖥️ **Remote Desktop** | View and control a paired computer's desktop. |
+| 🔑 **Several accounts and keys** | Ordered fallback and automatic switching for each provider. |
+| ⏰ **Schedules** | Start an agent on a schedule, with exact time zones. |
+| 🔗 **Share an app** | Invite a person to use one app of yours, without access to your agents, source or terminals. |
+| 🧰 **Extensions and plugins** | Design, Video Editor and the other add-ons install on demand, and update between app releases. See [plugins](app/docs/plugins.md). |
+| 🛡️ **Permissions** | Owner and Viewer access, checked on the host. See [permissions](app/docs/permissions.md). |
 
 Features differ between platforms. Some need extra tools, accounts or a hosted service. You install
 each agent and sign in to it yourself; Amble includes no model access. See
@@ -205,15 +161,16 @@ daemon reports and send it requests. A relay only forwards encrypted traffic. Mo
 
 - The relay service. The client and encryption library that the apps use to talk through a relay
   is included in `app/packages/relay`.
-- Amble Cloud (hosted computers) and the services behind accounts, subscriptions and billing.
+- Amble Cloud (hosted computers) and the services behind accounts, subscriptions, billing and
+  hosted voice.
 
 Building from source grants no access to a hosted service and no paid plan. Hosted services have
 their own terms.
 
 Some defaults in the source point at services run for Amble, including the relay
-(`relay.amblecode.com`) and the web app (`app.amblecode.com`). Amble's plugin list is its own and
-ships with the app; no third-party plugin registry is contacted unless you configure one with
-`AMBLE_PLUGIN_REGISTRY`. To run a daemon without a relay, turn off Amble's relay setting
+(`relay.amblecode.com`) and the web app (`app.amblecode.com`). Until Amble has its own plugin
+suite, the default plugin registry is one run by a third party (`plugins.paseo.sh`); you can
+configure another. To run a daemon without a relay, turn off Amble's relay setting
 (the environment variable `PASEO_RELAY_ENABLED=false`), or set `daemon.relay.enabled` to `false` in the daemon's
 `config.json`. Some environment variables, package names and file names keep earlier names so that
 existing installations keep working.
@@ -256,7 +213,6 @@ prerequisites.
   [protocol compatibility](app/docs/protocol-compatibility.md) and the rest of [`app/docs`](app/docs).
 - [Providers](app/docs/providers.md), [plugins](app/docs/plugins.md),
   [permissions](app/docs/permissions.md).
-- [FAQ](FAQ.md): accounts, costs, privacy and what is open source.
 - [Security policy](SECURITY.md).
 
 Some documents in `app/docs` still use an earlier name for the project.
