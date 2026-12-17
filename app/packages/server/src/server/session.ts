@@ -420,7 +420,10 @@ import {
   type CrossHostToolAccess,
 } from "../features/cross-host/cross-host-tools/index.js";
 import { readIntegrationContext } from "../features/connections/integration-context/index.js";
-import { planAllowedServer } from "../features/connections/plan/index.js";
+import {
+  CONNECTIONS_PLAN_REQUIRED,
+  planAllowedServer,
+} from "../features/connections/plan/index.js";
 import { createConfigurationPreflightSession } from "../features/safety/configuration-preflight-session/index.js";
 import { createConfigurationPreflightSources } from "../features/safety/configuration-preflight-sources/index.js";
 import {
@@ -6131,13 +6134,21 @@ export class Session {
       this.agentManager.mayUseConnectedAccounts?.(this.pairedDeviceStamp()) === false
         ? undefined
         : this.integrationContext;
-    return readIntegrationContext(integrationContext, msg.url, signal).then((result) => {
+    const planAllows = () => this.agentManager.connectionsIncluded?.() !== false;
+    const upgradeRequired = {
+      status: "unavailable",
+      code: "forbidden",
+      message: CONNECTIONS_PLAN_REQUIRED,
+    } as const;
+    const read = planAllows()
+      ? readIntegrationContext(integrationContext, msg.url, signal)
+      : Promise.resolve(upgradeRequired);
+    return read.then((result) => {
       if (!signal.aborted && !this.isCleanedUp)
         this.emit({
           type: "integrations.context.read.response",
-          payload: { requestId: msg.requestId, result },
+          payload: { requestId: msg.requestId, result: planAllows() ? result : upgradeRequired },
         });
-      return undefined;
     });
   }
 

@@ -9,7 +9,7 @@ The host keeps what it last learned in `connections-plan.json` in the Amble home
 
 | Record                   | Connections                           |
 | ------------------------ | ------------------------------------- |
-| None, or damaged         | Allowed, as before plans were checked |
+| None, or damaged         | Blocked until the host verifies Paid  |
 | Paid until the term ends | Allowed until that date               |
 | Free                     | Blocked                               |
 

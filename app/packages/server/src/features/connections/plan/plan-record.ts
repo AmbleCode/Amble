@@ -42,10 +42,9 @@ export async function createPlanRecord(options: {
   }
 
   return {
-    /** Allowed until the computer learns otherwise, as before plans were checked. */
+    /** Previously verified paid terms keep working offline through their recorded end. */
     included(): boolean {
-      if (!record) return true;
-      return record.plan === "paid" && now() < record.paidUntil;
+      return record?.plan === "paid" && now() < record.paidUntil;
     },
     /**
      * Every lease update: the lease it left in force, and whether it positively said Free or

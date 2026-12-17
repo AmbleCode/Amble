@@ -681,8 +681,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       .digest("hex");
     return { config, revision };
   }
-  private assertPlan(serverName: string): void {
-    const config = this.ports.registrySnapshot().servers[serverName];
+  private assertPlan(serverName: string, registry = this.ports.registrySnapshot()): void {
+    const config = registry.servers[serverName];
     if (config && this.ports.planRefuses?.(serverName, config))
       throw new BotsConnectionsPlanError();
   }
@@ -902,6 +902,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       if (registry.revision !== registryRevision) fail("BOT_CONNECTIONS_CHANGED");
       for (const source of sourceLimits) {
         if (source.expiresAt <= this.now()) fail("BOT_CONNECTIONS_EXPIRED");
+        this.assertPlan(source.serverName, registry);
         if (this.config(configKey, source.serverName, registry).revision !== source.configRevision)
           fail("BOT_CONNECTIONS_CHANGED");
       }
@@ -1022,6 +1023,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         })),
       };
       await this.check(access);
+      const registry = this.ports.registrySnapshot();
+      for (const source of context.sources) this.assertPlan(source.serverName, registry);
       return result;
     });
   }
@@ -1925,6 +1928,10 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     const registry = this.ports.registrySnapshot();
     const policy = await this.accessPolicy(access.ownerId);
     const servers = this.registryNames(registry)
+      .filter((name) => {
+        const config = registry.servers[name];
+        return access.actor === "owner" || !config || !this.ports.planRefuses?.(name, config);
+      })
       .map((name) => {
         const current = this.config(state, name);
         const catalog = state.catalogs.find(
@@ -2049,6 +2056,14 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           result.action.code === "BOT_CONNECTIONS_CHANGED";
         if (!staleReview && result.action.pageBindingRevision !== page.revision)
           fail("BOT_CONNECTIONS_CHANGED");
+      }
+      if (access.actor === "agent") {
+        const registry = this.ports.registrySnapshot();
+        if (result.type === "snapshot") {
+          for (const server of result.snapshot.servers) this.assertPlan(server.name, registry);
+        } else if ((result.type === "catalog" || result.type === "tool") && "serverName" in request) {
+          this.assertPlan(request.serverName, registry);
+        }
       }
       if (guard) guard();
       return guard;
@@ -3025,6 +3040,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         (row) => row.dotId === request.target.dotId && row.serverName === request.serverName,
       );
       if ((previous?.revision ?? 0) !== request.expectedRevision) fail("BOT_CONNECTIONS_CONFLICT");
+      this.assertPlan(request.serverName);
       return this.config(state, request.serverName);
     });
     if (initial.config.type !== "http") fail("BOT_CONNECTIONS_UNSUPPORTED");
@@ -3039,6 +3055,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     ]);
     const check = () => {
       if (this.disposed || combined.aborted) fail("BOT_CONNECTIONS_DENIED");
+      this.assertPlan(request.serverName);
     };
     let finished = false;
     let monitoring = false;
@@ -3047,6 +3064,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         if (finished) fail("BOT_CONNECTIONS_DENIED");
         const state = await this.load(access.ownerId);
         await this.usable(access, state, request.target, combined);
+        check();
         if (this.config(state, request.serverName).revision !== initial.revision)
           fail("BOT_CONNECTIONS_CHANGED");
       });
@@ -3057,6 +3075,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         if (finished) return;
         const state = await this.load(access.ownerId);
         await this.usable(access, state, request.target, combined);
+        check();
         if (this.config(state, request.serverName).revision !== initial.revision)
           fail("BOT_CONNECTIONS_CHANGED");
       })
@@ -3068,6 +3087,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         });
     }, 100);
     try {
+      check();
       const discovered = await abortable(
         (this.ports.discover ?? discoverBotsHttpSources)(initial.config, check, combined, current),
         combined,

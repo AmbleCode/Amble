@@ -1288,6 +1288,57 @@ it("rechecks active wake authority at dispatch and after provider completion", a
   expect(g.getState().actions[0]).toMatchObject({ status: "unknown", result: null });
 });
 
+it("blocks monitor receipts when a reviewed connector loses plan access", async () => {
+  const f = await fixture();
+  await f.enableRead();
+  const source = await f.capture();
+  f.context([source]);
+  expect(await f.service.monitorEffectState(f.agent)).toEqual({ nextSequence: 1, receipts: [] });
+  f.ports.planRefuses = (name) => name === "mail";
+  await expect(f.service.monitorEffectState(f.agent)).rejects.toThrow("BOT_CONNECTIONS_DENIED");
+});
+
+it("hides connector catalog entries from Bots when the plan drops", async () => {
+  const f = await fixture();
+  await f.enableRead();
+  const read = () => f.run({ action: "snapshot" }, f.agent);
+  await expect(read()).resolves.toMatchObject({ snapshot: { servers: [{ name: "mail" }] } });
+  f.ports.planRefuses = (name) => name === "mail";
+  await expect(read()).resolves.toMatchObject({ snapshot: { servers: [] } });
+  await expect(
+    f.run({ action: "read_catalog", serverName: "mail" }, f.agent),
+  ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
+});
+
+it("blocks Bot catalog refresh before discovering tools after a downgrade", async () => {
+  const f = await fixture();
+  const discover = vi.fn(f.ports.discover!);
+  f.ports.discover = discover;
+  f.ports.planRefuses = (name) => name === "mail";
+  await expect(
+    f.run({
+      action: "refresh_catalog",
+      serverName: "mail",
+      expectedRevision: f.catalog().revision,
+    }),
+  ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
+  expect(discover).not.toHaveBeenCalled();
+});
+
+it("rechecks the paid plan on retained prelaunch source guards", async () => {
+  const f = await fixture();
+  await f.enableRead();
+  const source = await f.capture();
+  f.ports.prelaunchMcpQualified = async () => true;
+  const guard = await f.service.validatePrelaunchMonitorSources(f.owner, [source]);
+  expect(guard).not.toThrow();
+  f.ports.planRefuses = (name) => name === "mail";
+  await expect(f.service.validatePrelaunchMonitorSources(f.owner, [source])).rejects.toThrow(
+    "BOT_CONNECTIONS_DENIED",
+  );
+  expect(guard).toThrow("BOT_CONNECTIONS_DENIED");
+});
+
 it("never falls back to ordinary grants when the host recognizes a stale wake", async () => {
   const f = await fixture();
   await f.enableRead();
