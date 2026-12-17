@@ -25,6 +25,7 @@ import { useBotRowFacts } from "./use-row-facts";
 import { NeedsYou, type PendingApprovals } from "./needs-you";
 import { HomeStart } from "./home-start";
 import { BotsNavigationFooter, type BotsNavigationTools } from "../navigation";
+import { BotDirectory } from "../bot-directory";
 
 const ThemedPlus = withUnistyles(Plus);
 const foregroundMapping = (theme: Theme) => ({ color: theme.colors.foreground });
@@ -235,6 +236,7 @@ export function BotsOverview({
         </View>
       )}
       {openProject && <TeamChats teams={teams} open={openProject} />}
+      <BotDirectory data={data} />
       {footer}
       {tools && <BotsNavigationFooter tools={tools} />}
     </View>
