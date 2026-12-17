@@ -85,6 +85,11 @@ const COVERAGE: Record<string, Coverage> = {
     reason:
       "The room transcript merges a project's Bots' own conversations for the Owner; no Bot has a path to it, because a Bot reading another Bot's conversation would widen its access (ADR-0186).",
   },
+  "bot.handoff-recovery.request": {
+    status: "owner-only",
+    reason:
+      "Retrying, pausing or giving a stuck handoff to another Bot is the Owner's own recovery action; retry/reassign go through the existing handoff limits, and no agent tool reaches this request.",
+  },
   "bot.bot-desktop.request": {
     status: "owner-only",
     reason:

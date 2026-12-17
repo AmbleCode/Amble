@@ -9,6 +9,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { assignProjectBot } from "../actions";
 import { BotsOverview } from "../bots-overview";
+import { HandoffRecoveryBoard } from "../handoff-recovery";
 import { dotsRepository as repository } from "../device-store";
 import { Notice } from "../kit/components";
 import { buttonGlyph } from "../kit/components/icon";
@@ -95,6 +96,10 @@ export function BotsHomePage({
     () => (alone ? <HiddenBots enabled={Boolean(hostId)} notify={notify} /> : null),
     [alone, hostId, notify],
   );
+  const handoffs = useMemo(
+    () => <HandoffRecoveryBoard serverId={hostId} active={known} />,
+    [hostId, known],
+  );
   return (
     <ScrollView
       style={styles.fill}
@@ -124,6 +129,7 @@ export function BotsHomePage({
           hidden={hidden}
           known={known}
           approvals={approvals}
+          handoffs={handoffs}
           tools={tools}
           footer={footer}
         />

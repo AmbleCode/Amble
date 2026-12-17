@@ -375,6 +375,10 @@ import {
   BotRoomTranscriptSessionResponseSchema,
 } from "./bot-room-transcript.js";
 import {
+  BotHandoffRecoverySessionRequestSchema,
+  BotHandoffRecoverySessionResponseSchema,
+} from "./bot-handoff-recovery.js";
+import {
   EventTriggersSessionRequestSchema,
   EventTriggersSessionResponseSchema,
 } from "./event-triggers.js";
@@ -5710,6 +5714,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   BotTrackingSessionRequestSchema,
   AgUiProvidersSessionRequestSchema,
   BotRoomTranscriptSessionRequestSchema,
+  BotHandoffRecoverySessionRequestSchema,
   EventTriggersSessionRequestSchema,
   BotRunAuditSessionRequestSchema,
   BotCheckpointsSessionRequestSchema, // COMPAT(botCheckpoints, ADR-0319)
@@ -6622,6 +6627,8 @@ export const ServerInfoStatusPayloadSchema = z
         agUiProviders: z.boolean().optional(),
         // COMPAT(botRoomTranscript, ADR-0186): Owner-only attributed Project room transcript. Absent hosts show none.
         botRoomTranscript: z.boolean().optional(),
+        // COMPAT(botHandoffRecovery): Owner-only view and recovery of Bot-to-Bot handoffs, added in v0.2.7.
+        botHandoffRecovery: z.boolean().optional(),
         // COMPAT(eventTriggers, ADR-0184): Owner-only event triggers. Absent hosts keep the Tasks hand-off.
         eventTriggers: z.boolean().optional(),
         // COMPAT(eventTriggerSenders): added in 0.2.6. The host limits who may start a trigger.
@@ -11536,6 +11543,7 @@ type SessionOutboundMessageOptions = [
   typeof BotTrackingSessionResponseSchema,
   typeof AgUiProvidersSessionResponseSchema,
   typeof BotRoomTranscriptSessionResponseSchema,
+  typeof BotHandoffRecoverySessionResponseSchema,
   typeof EventTriggersSessionResponseSchema,
   typeof BotRunAuditSessionResponseSchema,
   typeof BotCheckpointsSessionResponseSchema,
@@ -12209,6 +12217,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   BotTrackingSessionResponseSchema,
   AgUiProvidersSessionResponseSchema,
   BotRoomTranscriptSessionResponseSchema,
+  BotHandoffRecoverySessionResponseSchema,
   EventTriggersSessionResponseSchema,
   BotRunAuditSessionResponseSchema,
   BotCheckpointsSessionResponseSchema, // COMPAT(botCheckpoints, ADR-0319)

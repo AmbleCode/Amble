@@ -16,6 +16,7 @@ import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
+import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -59,6 +60,7 @@ export const koLocalePorted = {
   botsAskLog: botsAskLogResources["ko"],
   botsGenerative: botsGenerativeResources["ko"],
   botsRoomTranscript: botsRoomTranscriptResources["ko"],
+  botsHandoffRecovery: botsHandoffRecoveryResources["ko"],
   botsLiveVoice: botsLiveVoiceResources["ko"],
   botsTracking: botsTrackingResources["ko"],
   botCheckpoints: botsHermesResources["ko"].checkpoints,

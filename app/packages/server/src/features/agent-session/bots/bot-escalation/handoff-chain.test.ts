@@ -40,6 +40,20 @@ describe("BotHandoffChain", () => {
     });
   });
 
+  it("an Owner recovery retry may repeat the same ask but still counts against the cap", () => {
+    const { c } = chain(2);
+    expect(c.admit("root", "b", "Summarize").type).toBe("allow");
+    expect(c.admit("root", "b", "Summarize")).toEqual({
+      type: "refuse",
+      code: "BOT_HANDOFF_DUPLICATE",
+    });
+    expect(c.admit("root", "b", "Summarize", { allowDuplicate: true }).type).toBe("allow");
+    expect(c.admit("root", "b", "Summarize", { allowDuplicate: true })).toEqual({
+      type: "refuse",
+      code: "BOT_HANDOFF_CHAIN_EXCEEDED",
+    });
+  });
+
   it("allows the same text to a different bot, and different text to the same bot", () => {
     const { c } = chain(5);
     expect(c.admit("root", "b", "Summarize").type).toBe("allow");

@@ -136,6 +136,12 @@ import { createPersonMemory } from "../person-memory/index.js";
 import { createChordsRunRecall, createRunRecallBotAuthority } from "../run-recall/index.js";
 import { BotsMemorySourceService, FileMemorySourcePersistence } from "../memory-source/index.js";
 import { createReplyHandoff, createRoomTranscript, watchReplies } from "../room/index.js";
+import {
+  BotHandoffRecoveryService,
+  FileBotHandoffLedgerStore,
+  watchHandoffTargets,
+  type HandoffRecoveryLive,
+} from "../handoff-recovery/index.js";
 import { FileBotsPersistence, BotsService } from "../bot-sync/index.js";
 import { BotLookService, FileBotLookStore } from "../bot-look/index.js";
 import { BotRunScheduleService, FileBotRunScheduleStore } from "../bot-run-schedule/index.js";
@@ -873,6 +879,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     config.paseoHome,
     (code) => logger.warn({ code }, "Published Bot record needs attention"),
   );
+  let botsHandoffRecovery: BotHandoffRecoveryService | undefined;
   const chordsHardening = createChordsBotHardening({
     cloudRuntime: flyBots.ok ? flyBots.runtime : undefined,
     paseoHome: config.paseoHome,
@@ -888,6 +895,15 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     isWebAccessOn: () => webAccess.state().enabled,
     onHandoffDelivered: (handoff) =>
       botsCoordinator.tracker?.recordHandoff(handoff) ?? Promise.resolve(),
+    handoffLedger: {
+      delivered: async (event) => {
+        const runToken = agentManager.getBotRunIdentity(event.targetAgentId)?.runToken ?? null;
+        await botsHandoffRecovery?.recordDelivered({ ...event, runToken });
+      },
+      failed: async (event) => {
+        await botsHandoffRecovery?.recordDeliveryFailed(event);
+      },
+    },
     coordinatorDotId: async (agentId) =>
       (await botsCoordinator.identify(agentId).catch(() => null))?.dotId ?? null,
     enrolledDotId: (agentId) => botsRuntime.enrolledDotId(agentId),
@@ -961,6 +977,90 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       finishSubscriptions.register({ callerAgentId, childAgentId, peer: true }, true),
     log: (entry, message) => logger.info(entry, message),
   });
+  // COMPAT(botHandoffRecovery): Owner view and recovery of Bot-to-Bot handoffs. The ledger is
+  // host-owned; retry/reassign goes back through chordsHardening.recoverHandoff, never around it.
+  const handoffRecoveryLedger = new FileBotHandoffLedgerStore(
+    path.join(config.paseoHome, "bot", "handoff-recovery"),
+  );
+  const describeHandoffAgents = async (agentIds: readonly string[]) => {
+    const { document } = await chordsBotAssignmentStore.read();
+    const found = new Map<
+      string,
+      { agentId: string; botId: string | null; name: string; projectIds: readonly string[] }
+    >();
+    const projectsOf = (botId: string | null) =>
+      botId
+        ? document.projects
+            .filter(
+              (project) => project.dotIds.includes(botId) || `coordinator-${project.id}` === botId,
+            )
+            .map((project) => project.id)
+        : [];
+    for (const agentId of agentIds) {
+      const stored = await agentStorage.get(agentId).catch(() => null);
+      const live = agentManager.getAgent(agentId);
+      const labels = (live?.labels ?? stored?.labels ?? {}) as Record<string, string>;
+      const linked = document.chats.find((chat) => chat.agentId === agentId)?.dotId ?? null;
+      const coordinator = await botsCoordinator.identify(agentId).catch(() => null);
+      const botId = readBotAgentDescriptor(labels)?.dotId ?? linked ?? coordinator?.dotId ?? null;
+      const storedName = botId ? document.bots.find((bot) => bot.id === botId)?.name.trim() : "";
+      found.set(agentId, {
+        agentId,
+        botId,
+        name: storedName || live?.config.title || stored?.title || "Bot",
+        projectIds: projectsOf(botId),
+      });
+    }
+    return found;
+  };
+  const handoffTargetState = async (agentId: string): Promise<HandoffRecoveryLive> => {
+    const live = agentManager.getAgent(agentId);
+    if (!live) {
+      const stored = await agentStorage.get(agentId).catch(() => null);
+      if (!stored) return { state: "unknown" };
+      return { state: stored.lastStatus === "error" ? "failed" : "idle" };
+    }
+    if (live.pendingPermissions.size > 0) return { state: "waiting_for_you" };
+    if (
+      live.lifecycle === "running" ||
+      live.lifecycle === "initializing" ||
+      agentManager.hasInFlightRun(agentId)
+    )
+      return { state: "working" };
+    if (live.lifecycle === "error" || live.lastError) return { state: "failed" };
+    return { state: "idle" };
+  };
+  const handoffRecoveryService = new BotHandoffRecoveryService({
+    store: handoffRecoveryLedger,
+    describe: describeHandoffAgents,
+    live: handoffTargetState,
+    targets: (askerAgentId, targetAgentId) =>
+      chordsHardening.handoffTargets(askerAgentId, targetAgentId),
+    deliver: async (delivery) => {
+      await chordsHardening.recoverHandoff(delivery);
+      return { runToken: agentManager.getBotRunIdentity(delivery.targetAgentId)?.runToken ?? null };
+    },
+    stopRun: (targetAgentId, runToken) =>
+      agentManager.cancelBotRunIfCurrent(targetAgentId, runToken).then((result) => result.status),
+    log: (entry, message) => logger.info(entry, message),
+  });
+  botsHandoffRecovery = handoffRecoveryService;
+  const stopHandoffTargetWatch = watchHandoffTargets(
+    (callback, options) => agentManager.subscribe(callback, options),
+    (result) => {
+      void handoffRecoveryService
+        .recordTargetFinished(result.agentId, {
+          outcome: result.outcome,
+          progress: result.progress,
+        })
+        .catch((error) =>
+          logger.warn(
+            { code: "BOT_HANDOFF_RECOVERY_WATCH_FAILED", error: String(error) },
+            "A handoff target finish was not recorded",
+          ),
+        );
+    },
+  );
   const stopChordsIsolationSweeper = chordsHardening.startIsolationSweeper();
   const isChordsBusy = (agentId: string) => {
     const agent = agentManager.getAgent(agentId);
@@ -1901,6 +2001,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     botLook: botsBotLookService,
     botRunSchedules: botsRunSchedules,
     roomTranscript: botsRoomTranscript,
+    handoffRecovery: handoffRecoveryService,
     tracking: botsTracking.service,
     pets: botsPetsService,
     runAudit: createBotsRunAuditRpc(
@@ -2033,6 +2134,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     stopLiveBrowserSweep();
     stopChordsBusyTracking();
     stopReplyHandoff();
+    stopHandoffTargetWatch();
     stopChordsIsolationSweeper();
     chordsMemoryLifetime.abort();
     chordsMemory?.dispose();

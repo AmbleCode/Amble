@@ -16,6 +16,7 @@ import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
+import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -59,6 +60,7 @@ export const zhCNLocalePorted = {
   botsAskLog: botsAskLogResources["zh-CN"],
   botsGenerative: botsGenerativeResources["zh-CN"],
   botsRoomTranscript: botsRoomTranscriptResources["zh-CN"],
+  botsHandoffRecovery: botsHandoffRecoveryResources["zh-CN"],
   botsLiveVoice: botsLiveVoiceResources["zh-CN"],
   botsTracking: botsTrackingResources["zh-CN"],
   botCheckpoints: botsHermesResources["zh-CN"].checkpoints,
