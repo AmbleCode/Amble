@@ -337,3 +337,42 @@ test("shares one Chats header across computers and remembers each computer's old
     createProjectViewKey({ kind: "placement", serverId: "host-b", projectId: "prj_b" }),
   ]);
 });
+
+test("orders Chats from every computer together by last prompt instead of by computer", () => {
+  const chats = (id: string, root: string): ProjectDescriptor => ({
+    ...project({ id, key: null, root, name: "Chats" }),
+    projectKind: "non_git",
+  });
+  const chat = (id: string, projectId: string, root: string, at: string): WorkspaceDescriptor => ({
+    ...workspace(id, projectId, root),
+    createdAt: new Date(at),
+    lastUserMessageAt: new Date(at),
+  });
+  const result = buildWorkspaceStructureProjects({
+    workspaceSort: "lastPrompt",
+    sessions: [
+      {
+        serverId: "host-a",
+        projects: [chats("prj_a", "C:\\home\\chat-workspaces\\Chats")],
+        workspaces: [
+          chat("older", "prj_a", "C:/home/chat-workspaces/Chats/older", "2026-12-15T10:00:00Z"),
+          chat("newest", "prj_a", "C:/home/chat-workspaces/Chats/newest", "2026-12-17T10:00:00Z"),
+        ],
+      },
+      {
+        serverId: "host-b",
+        projects: [chats("prj_b", "/home/b/chat-workspaces/Chats")],
+        workspaces: [
+          chat("middle", "prj_b", "/home/b/chat-workspaces/Chats/middle", "2026-12-16T10:00:00Z"),
+        ],
+      },
+    ],
+  });
+
+  expect(result).toHaveLength(1);
+  expect(result[0]?.workspaceKeys).toEqual([
+    "host-a:newest",
+    "host-b:middle",
+    "host-a:older",
+  ]);
+});

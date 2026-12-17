@@ -341,6 +341,10 @@ export const enPorted = {
         menu: "Group actions for {{name}}",
       },
     },
+    chatHostFilter: {
+      label: "Computers",
+      all: "All computers",
+    },
     project: {
       attentionCount_one: "{{count}} workspace needs attention",
       attentionCount_other: "{{count}} workspaces need attention",
