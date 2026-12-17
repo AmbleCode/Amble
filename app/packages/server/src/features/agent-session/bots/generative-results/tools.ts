@@ -6,6 +6,7 @@ import {
   type GenerativeResultTool,
 } from "@getpaseo/protocol/bot-generative-results";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { checkedImageCard } from "./image-card.js";
 
 /**
  * Charts, tables, cards, questions and forms a Bot draws in its own conversation (ADR-0347),
@@ -118,6 +119,13 @@ export const GENERATIVE_RESULT_TOOL_TEXT: Record<GenerativeResultTool, ToolText>
     shown:
       "The page is on screen in the conversation. It runs sandboxed and cannot reach the network or the app.",
   },
+  show_image: {
+    title: "Show an image in the conversation",
+    description:
+      "Show a local image file from this computer in this conversation as a picture card, such as a screenshot you took or an image in the images, screenshots, cache, paseo-attachments, desktop-attachments or uploads folder. Give an absolute path or a ~/ path. Supported types: png, jpg, jpeg, gif, webp, bmp, ico, up to 16 MB. The host checks the file is inside those folders before the card is shown. Do not use for ordinary replies, web links or images outside those folders.",
+    shown:
+      "The image is on screen in the conversation. Put anything else the person needs in your reply.",
+  },
 };
 
 /** Every problem with the arguments, in words the Bot can act on, so one retry can fix them all. */
@@ -142,6 +150,8 @@ export function showGenerativeResult(
     component,
     note: GENERATIVE_RESULT_TOOL_TEXT[component].shown,
   } as const;
+  if (component === "show_image")
+    throw new Error("show_image needs the host file check; use showImageResult");
   if (component !== "show_choices") return { ...shown, value: parsed.data };
   const { multiple, other, ...value } = parsed.data as ChoicesArgs;
   if (!multiple && !other) return { ...shown, value };
@@ -150,6 +160,30 @@ export function showGenerativeResult(
     value,
     choice: { ...(multiple ? { multiple } : {}), ...(other ? { other } : {}) },
   };
+}
+
+/** Checks a show_image argument against the host filesystem before showing it. */
+export async function showImageResult(
+  raw: unknown,
+  options: { paseoHome?: string } = {},
+): Promise<GenerativeResultEnvelope> {
+  try {
+    const value = await checkedImageCard(raw, options);
+    return {
+      type: GENERATIVE_RESULT_SHOWN,
+      component: "show_image",
+      value,
+      note: GENERATIVE_RESULT_TOOL_TEXT.show_image.shown,
+    };
+  } catch (error) {
+    const described =
+      error instanceof Error && "issues" in error
+        ? describeProblems((error as { issues: { path: PropertyKey[]; message: string }[] }).issues)
+        : error instanceof Error
+          ? `path: ${error.message}`
+          : "path: invalid image";
+    throw new Error(`${GENERATIVE_RESULT_INVALID}: ${described}`);
+  }
 }
 
 /**
@@ -171,7 +205,13 @@ export function registerGenerativeResultTools(
       },
       async (raw) => {
         await requireBotCaller();
-        return { content: [], structuredContent: showGenerativeResult(component, raw) };
+        return {
+          content: [],
+          structuredContent:
+            component === "show_image"
+              ? await showImageResult(raw)
+              : showGenerativeResult(component, raw),
+        };
       },
     );
   }

@@ -62,6 +62,35 @@ describe("reading a drawing call", () => {
     ).toBeNull();
   });
 
+  it("draws an image card only with a host-checked local image path", () => {
+    const value = {
+      path: "/home/user/.amble/images/shot.png",
+      title: "Preview",
+      mtime: 1700000000000,
+    };
+    expect(
+      parseGenerativeCard(
+        "mcp__amble__show_image",
+        "completed",
+        done(envelope("show_image", value)),
+      ),
+    ).toEqual({ component: "show_image", value });
+    expect(
+      parseGenerativeCard(
+        "show_image",
+        "completed",
+        done(envelope("show_image", { ...value, path: "  " })),
+      ),
+    ).toBeNull();
+    expect(
+      parseGenerativeCard(
+        "show_image",
+        "completed",
+        done(envelope("show_image", { ...value, mtime: -1 })),
+      ),
+    ).toBeNull();
+  });
+
   it("refuses to draw a form that asks for a secret", () => {
     const form = { title: "Sign in", fields: [{ id: "a", label: "Password", type: "text" }] };
     expect(

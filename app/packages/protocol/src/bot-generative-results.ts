@@ -456,6 +456,48 @@ export const PageArgsSchema = z.strictObject({
     .describe("One line above the page saying what the reader should do with it"),
 });
 
+/** Images a local card may show, checked by extension and again by the host. */
+export const GENERATIVE_IMAGE_EXTENSIONS = [
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".gif",
+  ".webp",
+  ".bmp",
+  ".ico",
+] as const;
+export const GENERATIVE_IMAGE_PATH_MAX = 1000;
+export const GENERATIVE_IMAGE_MAX_BYTES = 16 * 1024 * 1024;
+
+/**
+ * A local image from the host's images, screenshots, cache or attachments folders, such as a
+ * screenshot path from a tool result. The host checks the file is an allowed image inside those
+ * folders before returning this card, stamps its modification time so the app can refresh a
+ * changed file, and the app loads the bytes through its own host session.
+ */
+export const ImageArgsSchema = z.strictObject({
+  path: z
+    .string()
+    .trim()
+    .min(1)
+    .max(GENERATIVE_IMAGE_PATH_MAX)
+    .describe(
+      "Path to a local image file (absolute or ~/) in this computer's images, screenshots, cache, paseo-attachments, desktop-attachments or uploads folder. Supported: png, jpg, jpeg, gif, webp, bmp, ico, up to 16 MB.",
+    ),
+  title: generativeLine(GENERATIVE_TITLE_MAX).optional().describe("A short title for the image"),
+  caption: generativeParagraph(GENERATIVE_CAPTION_MAX)
+    .optional()
+    .describe("One line under the image saying what the reader should see"),
+  mtime: z
+    .number()
+    .int()
+    .min(0)
+    .optional()
+    .describe(
+      "When the file last changed, in milliseconds since 1970. Set by the host; leave it out.",
+    ),
+});
+
 export const GENERATIVE_CHOICES_MAX = 8;
 export const ChoicesArgsSchema = z
   .strictObject({
@@ -613,6 +655,7 @@ export type ChoicesArgs = z.infer<typeof ChoicesArgsSchema>;
 export type FormArgs = z.infer<typeof FormArgsSchema>;
 export type PlacesArgs = z.infer<typeof PlacesArgsSchema>;
 export type PageArgs = z.infer<typeof PageArgsSchema>;
+export type ImageArgs = z.infer<typeof ImageArgsSchema>;
 export type ActivityReportArgs = z.infer<typeof ActivityReportArgsSchema>;
 
 /**
@@ -634,6 +677,7 @@ export const GENERATIVE_RESULT_SCHEMAS = {
   show_form: FormArgsSchema,
   show_places: PlacesArgsSchema,
   show_page: PageArgsSchema,
+  show_image: ImageArgsSchema,
   show_activity_report: ActivityReportArgsSchema,
 } as const;
 export type GenerativeResultTool = keyof typeof GENERATIVE_RESULT_SCHEMAS;
@@ -655,6 +699,7 @@ export type GenerativeResult =
   | { component: "show_form"; value: FormArgs }
   | { component: "show_places"; value: PlacesArgs }
   | { component: "show_page"; value: PageArgs }
+  | { component: "show_image"; value: ImageArgs }
   | { component: "show_activity_report"; value: ActivityReportArgs };
 
 /** What a drawing tool returns: the checked arguments, and a line for the Bot. */
