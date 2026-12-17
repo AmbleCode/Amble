@@ -33,7 +33,7 @@ const ids = (result: typeof sections) =>
 
 test("every bundled guide has one reachable topic, actionable steps and recovery without a connection", () => {
   expect(sections).toHaveLength(10);
-  expect(ids(sections)).toHaveLength(55);
+  expect(ids(sections)).toHaveLength(64);
   expect(new Set(ids(sections)).size).toBe(ids(sections).length);
   expect([...ids(sections)].sort()).toEqual(Object.keys(helpCenterEnglish.articles).sort());
   const articles = sections.flatMap((section) => section.articles);
@@ -51,7 +51,7 @@ test("every bundled guide has one reachable topic, actionable steps and recovery
 test("search matches every term in titles or answers, ignoring case, accents and extra spaces", () => {
   expect(ids(filterHelpSections(sections, "   QR   INVITATION  "))).toContain("sharing");
   expect(ids(filterHelpSections(sections, "provider sign-in"))).toContain("account");
-  expect(ids(filterHelpSections(sections, "host-key"))).toEqual(["environments"]);
+  expect(ids(filterHelpSections(sections, "sleeping computer"))).toEqual(["remote-wake"]);
   expect(ids(filterHelpSections(sections, "monitoring"))).toEqual(["bot-research"]);
   const french = helpCenterSections(i18n.getFixedT("fr"));
   expect(ids(filterHelpSections(french, "apercu"))).toContain("preview");
@@ -79,9 +79,9 @@ test.each(["en", "ar", "es", "fr", "ja", "ko", "pt-BR", "ru", "uk", "zh-CN"])(
 test("new navigation and English fallback are explicit in every locale", () => {
   for (const locale of ["en", "ar", "es", "fr", "ja", "ko", "pt-BR", "ru", "uk", "zh-CN"]) {
     const t = i18n.getFixedT(locale);
-    expect(t("helpCenter.results", { count: 55 })).toContain("55");
+    expect(t("helpCenter.results", { count: 64 })).toContain("64");
     expect(t("helpCenter.articleCount", { count: 1 })).toContain("1");
-    expect(t("helpCenter.articleCount", { count: 55 })).toContain("55");
+    expect(t("helpCenter.articleCount", { count: 64 })).toContain("64");
     expect(i18n.getResource(locale, "translation", "helpCenter.articles")).toBeTypeOf("object");
     for (const key of ["browseTopics", "allTopics", "expandAll", "collapseAll", "englishDetails"]) {
       expect(i18n.exists(`helpCenter.${key}`, { lng: locale, fallbackLng: false })).toBe(true);
