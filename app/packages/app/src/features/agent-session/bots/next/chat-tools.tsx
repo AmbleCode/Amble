@@ -2,7 +2,7 @@
 // chat, and a Coordinator's room transcript. Each is Amble's own control or panel over its existing
 // owner and host checks; this file only places them in the chat's header.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { router } from "expo-router";
 import { BookOpen, ScrollText } from "lucide-react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -29,7 +29,10 @@ import type { Dot, DotChat, DotsData } from "../model";
 import { flushBotsPageBeforeLeaving } from "../page-sync";
 import { coordinatedProject } from "../project-board/model";
 import { BotsRoomTranscriptPanel } from "../project-room/room-transcript";
-import { useRoomTranscriptAvailable } from "../project-room/transcript-access";
+import {
+  useRoomSharedAvailable,
+  useRoomTranscriptAvailable,
+} from "../project-room/transcript-access";
 import { roomServerId } from "../project-room/transcript-model";
 import { tx as roomText } from "../project-room/transcript-access";
 import { framePageActions } from "./bot-removal";
@@ -262,8 +265,10 @@ function RoomTranscriptButton({ data, dot }: Pick<ChatToolsProps, "data" | "dot"
   const project = coordinatedProject(data, dot.id);
   const serverId = project ? roomServerId(data, project) : null;
   const available = useRoomTranscriptAvailable(serverId);
-  const header = useMemo(() => ({ title: roomText(t, "viewTranscript") }), [t]);
-  if (!project || !serverId || !available) return null;
+  const shared = useRoomSharedAvailable(serverId);
+  const label = shared ? roomText(t, "viewShared") : roomText(t, "viewTranscript");
+  const header = useMemo(() => ({ title: label }), [label]);
+  if (!project || !serverId || (!available && !shared)) return null;
   return (
     <>
       <Button
@@ -271,7 +276,7 @@ function RoomTranscriptButton({ data, dot }: Pick<ChatToolsProps, "data" | "dot"
         variant="ghost"
         leftIcon={TranscriptIcon}
         onPress={show}
-        accessibilityLabel={roomText(t, "viewTranscript")}
+        accessibilityLabel={label}
         testID="bot-header-transcript"
       />
       {open ? (
@@ -284,9 +289,7 @@ function RoomTranscriptButton({ data, dot }: Pick<ChatToolsProps, "data" | "dot"
           snapPoints={SNAP_POINTS}
           testID="bot-panel-transcript"
         >
-          <ScrollView>
-            <BotsRoomTranscriptPanel data={data} dotId={dot.id} active />
-          </ScrollView>
+          <BotsRoomTranscriptPanel data={data} dotId={dot.id} active />
         </AdaptiveModalSheet>
       ) : null}
     </>
