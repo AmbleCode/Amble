@@ -1197,14 +1197,20 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
         }
       }
 
-      // WebSocket upgrades accept canonical loopback aliases and exact same-origin requests.
-      // HTTP CORS headers go only to an exactly listed origin.
+      await expect(
+        probeWebSocketConnection(wsUrl, {
+          host: `evil.localhost:${port}`,
+          origin: `http://evil.localhost:${port}`,
+        }),
+      ).resolves.toEqual({ status: "rejected", statusCode: 403 });
+
+      // WebSocket upgrades accept canonical loopback aliases and exact same-origin requests,
+      // except at a .localhost subdomain. HTTP CORS headers go only to an exactly listed origin.
       const listedOrigins = new Set([`http://127.0.0.1:${port}`, `http://localhost:${port}`]);
       const allowedCases = [
         { host: `localhost:${port}`, origin: `http://127.0.0.1:${port}` },
         { host: `127.0.0.1:${port}`, origin: `http://localhost:${port}` },
         { host: `localhost:${port}`, origin: `http://[::1]:${port}` },
-        { host: `evil.localhost:${port}`, origin: `http://evil.localhost:${port}` },
         { host: `127.0.0.2:${port}`, origin: `http://127.0.0.2:${port}` },
       ];
       for (const { host, origin } of allowedCases) {

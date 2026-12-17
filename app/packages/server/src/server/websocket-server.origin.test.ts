@@ -32,6 +32,16 @@ describe("isWebSocketSameOrigin", () => {
     expect(isWebSocketSameOrigin(origin, host)).toBe(true);
   });
 
+  test.each([
+    ["ftp://localhost:6767", "localhost:6767"],
+    ["custom://localhost:6767", "localhost:6767"],
+    ["custom://127.0.0.1:6767", "localhost:6767"],
+    ["ws://localhost:6767", "localhost:6767"],
+    ["wss://[::1]:6767", "[::1]:6767"],
+  ])("compares non-web scheme %s via %s as different", (origin, host) => {
+    expect(isWebSocketSameOrigin(origin, host)).toBe(false);
+  });
+
   test("accepts canonical loopback aliases on the same port", () => {
     expect(isWebSocketSameOrigin("http://127.0.0.1:32775", "localhost:32775")).toBe(true);
     expect(isWebSocketSameOrigin("http://localhost:32775", "127.0.0.1:32775")).toBe(true);

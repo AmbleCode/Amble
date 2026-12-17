@@ -5523,6 +5523,9 @@ export function isWebSocketSameOrigin(
   } catch {
     return false;
   }
+  if (originUrl.protocol !== "http:" && originUrl.protocol !== "https:") {
+    return false;
+  }
   // Hostname rules apply before the exact-match shortcut.
   if (originUrl.hostname.replace(/\.+$/, "").endsWith(".localhost")) {
     return false;

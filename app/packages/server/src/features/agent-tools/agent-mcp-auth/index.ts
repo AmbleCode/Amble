@@ -1,4 +1,5 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
+import { requireNativeAgentMcpRequest } from "../../../server/agent-mcp-browser-guard.js";
 import { isAgentMcpRequestAuthorized } from "../../../server/auth.js";
 import { deriveAgentMcpCapability } from "../../../server/agent/runtime-mcp-config.js";
 import type { HttpResourceBudget } from "../../../server/http-resource-budget.js";
@@ -73,13 +74,15 @@ export function createAgentMcpAuthMiddleware(deps: AgentMcpAuthDeps): RequestHan
       res.status(404).json({ error: "Agent MCP endpoint disabled" });
       return;
     }
-    void (async () => {
-      try {
-        if (await authorize(req, res)) next();
-      } catch (err) {
-        deps.onError(err);
-        if (!res.headersSent) res.status(500).json({ error: "Internal MCP server error" });
-      }
-    })();
+    requireNativeAgentMcpRequest(req, res, () => {
+      void (async () => {
+        try {
+          if (await authorize(req, res)) next();
+        } catch (err) {
+          deps.onError(err);
+          if (!res.headersSent) res.status(500).json({ error: "Internal MCP server error" });
+        }
+      })();
+    });
   };
 }
