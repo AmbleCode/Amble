@@ -3,7 +3,9 @@
 // Copyright (c) 2026 Hermes Conduit
 // Changes for Amble: React Native controls, Amble's words and locales, a glow colour of its own,
 // no per-bot backgrounds, no file limits.
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { dotsRepository } from "@/features/agent-session/bots/device-store";
+import type { Dot } from "@/features/agent-session/bots/model";
 import { Image, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -24,6 +26,8 @@ import {
   applySaferShade,
   backgroundReadability,
   saferPick,
+  glowForBot,
+  setBotGlow,
   setGlow,
   setGradient,
   setKind,
@@ -364,7 +368,19 @@ interface EditProps {
   words: Words;
 }
 
+function selectGlowBots(): readonly Dot[] {
+  const snapshot = dotsRepository.getSnapshot();
+  return snapshot.ready ? snapshot.data.dots : NO_GLOW_BOTS;
+}
+
+const NO_GLOW_BOTS: readonly Dot[] = [];
+
+function useGlowBots(): readonly Dot[] {
+  return useSyncExternalStore(dotsRepository.subscribe, selectGlowBots, () => NO_GLOW_BOTS);
+}
+
 function GlowControls({ background, update, words }: EditProps) {
+  const bots = useGlowBots();
   const change = useCallback(
     (value: string) => update(setGlow(background, value)),
     [background, update],
@@ -372,6 +388,43 @@ function GlowControls({ background, update, words }: EditProps) {
   return (
     <View style={styles.controls}>
       <ColorField id="glow" label={words("glowColor")} value={background.glow} onChange={change} />
+      {bots.map((bot) => (
+        <BotGlowField key={bot.id} bot={bot} background={background} update={update} words={words} />
+      ))}
+    </View>
+  );
+}
+
+function BotGlowField({
+  bot,
+  background,
+  update,
+  words,
+}: EditProps & { bot: Dot }) {
+  const change = useCallback(
+    (value: string) => update(setBotGlow(background, bot.id, value)),
+    [background, bot.id, update],
+  );
+  const reset = useCallback(
+    () => update(setBotGlow(background, bot.id, null)),
+    [background, bot.id, update],
+  );
+  const picked = Object.hasOwn(background.botGlows, bot.id);
+  return (
+    <View style={styles.field}>
+      <ColorField
+        id={`glow-${bot.id}`}
+        label={bot.name}
+        value={glowForBot(background, bot)}
+        onChange={change}
+      />
+      {picked ? (
+        <View style={styles.inline}>
+          <Button testID={`app-background-glow-reset-${bot.id}`} size="sm" variant="ghost" onPress={reset}>
+            {words("remove")}
+          </Button>
+        </View>
+      ) : null}
     </View>
   );
 }
