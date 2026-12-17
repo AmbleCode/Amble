@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -51,6 +52,7 @@ describe("terminal agent hook provider registry", () => {
       env: {
         CLAUDE_CONFIG_DIR: badClaudeConfigDir,
         CODEX_HOME: codexHome,
+        GROK_HOME: join(root, "grok"),
         OPENCODE_CONFIG_DIR: opencodeConfigDir,
       },
       homeDir: join(root, "home"),
@@ -59,9 +61,11 @@ describe("terminal agent hook provider registry", () => {
 
     expect(results.map((result) => result.configPath)).toEqual([
       join(codexHome, "hooks.json"),
+      join(root, "grok", "hooks", "paseo-terminal-activity.json"),
       join(opencodeConfigDir, "plugins", "paseo-terminal-activity.js"),
     ]);
     expect(existsSync(join(codexHome, "hooks.json"))).toBe(true);
+    expect(existsSync(join(root, "grok", "hooks", "paseo-terminal-activity.json"))).toBe(true);
     expect(existsSync(join(opencodeConfigDir, "plugins", "paseo-terminal-activity.js"))).toBe(true);
     expect(logger.entries).toEqual([
       {

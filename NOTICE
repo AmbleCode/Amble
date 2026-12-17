@@ -8,6 +8,14 @@ Copyright (c) 2025-present Mohamed Boudra,
 licensed under the Apache License, Version 2.0 (see app/LICENSE).
 Modified files are listed in app/MODIFICATIONS.md.
 
+Herdr
+Copyright the Herdr contributors
+
+This product includes agent-detection manifests, rule logic and hook layout adapted from
+Herdr v0.9.5 (https://github.com/herdrdev/herdr), licensed under the Apache License,
+Version 2.0. Adapted and copied files are listed in
+app/packages/server/src/terminal/agent-detection/herdr/NOTICE.md.
+
 Sim Studio
 Copyright 2026 Sim Studio
 
