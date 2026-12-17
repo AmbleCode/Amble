@@ -24,7 +24,7 @@ on:
         type: string
         default: ''
       sign:
-        description: Sign with Microsoft Artifact Signing (windows-signing environment, desktop-v* tags only)
+        description: Sign with Microsoft Artifact Signing (connection-clients environment, desktop-v* tags only)
         type: boolean
         default: false
 
@@ -73,9 +73,6 @@ jobs:
     runs-on: windows-2025
     environment: ${{ startsWith(github.ref, 'refs/tags/desktop-v') && 'connection-clients' || '' }}
     timeout-minutes: 70
-    # Only an opted-in build enters the environment that holds the signing
-    # configuration and that Azure's federated credential trusts.
-    environment: ${{ inputs.sign && 'windows-signing' || '' }}
     permissions:
       contents: read
       id-token: write
@@ -109,16 +106,16 @@ jobs:
       - name: Resolve Windows signing configuration
         id: signing
         env:
-          AMBLE_WINDOWS_PUBLISHER: ${{ vars.AMBLE_WINDOWS_PUBLISHER }}
-          AMBLE_WINDOWS_SIGNER_SUBJECT: ${{ vars.AMBLE_WINDOWS_SIGNER_SUBJECT }}
+          AMBLE_WINDOWS_PUBLISHER: ${{ inputs.sign && vars.AMBLE_WINDOWS_PUBLISHER || '' }}
+          AMBLE_WINDOWS_SIGNER_SUBJECT: ${{ inputs.sign && vars.AMBLE_WINDOWS_SIGNER_SUBJECT || '' }}
           AMBLE_WINDOWS_CERT_SHA1: ${{ vars.AMBLE_WINDOWS_CERT_SHA1 }}
           AMBLE_WINDOWS_CERT_SUBJECT_NAME: ${{ vars.AMBLE_WINDOWS_CERT_SUBJECT_NAME }}
-          AMBLE_AZURE_SIGNING_ENDPOINT: ${{ vars.AMBLE_AZURE_SIGNING_ENDPOINT }}
-          AMBLE_AZURE_SIGNING_ACCOUNT: ${{ vars.AMBLE_AZURE_SIGNING_ACCOUNT }}
-          AMBLE_AZURE_SIGNING_PROFILE: ${{ vars.AMBLE_AZURE_SIGNING_PROFILE }}
+          AMBLE_AZURE_SIGNING_ENDPOINT: ${{ inputs.sign && vars.AMBLE_AZURE_SIGNING_ENDPOINT || '' }}
+          AMBLE_AZURE_SIGNING_ACCOUNT: ${{ inputs.sign && vars.AMBLE_AZURE_SIGNING_ACCOUNT || '' }}
+          AMBLE_AZURE_SIGNING_PROFILE: ${{ inputs.sign && vars.AMBLE_AZURE_SIGNING_PROFILE || '' }}
           AMBLE_AZURE_AUTH: ${{ inputs.sign && 'oidc' || '' }}
-          AMBLE_AZURE_TENANT_ID: ${{ secrets.AMBLE_AZURE_TENANT_ID || vars.AMBLE_AZURE_TENANT_ID }}
-          AMBLE_AZURE_CLIENT_ID: ${{ secrets.AMBLE_AZURE_CLIENT_ID || vars.AMBLE_AZURE_CLIENT_ID }}
+          AMBLE_AZURE_TENANT_ID: ${{ inputs.sign && secrets.AMBLE_AZURE_TENANT_ID || '' }}
+          AMBLE_AZURE_CLIENT_ID: ${{ inputs.sign && secrets.AMBLE_AZURE_CLIENT_ID || '' }}
           AMBLE_AZURE_CLIENT_SECRET: ${{ secrets.AMBLE_AZURE_CLIENT_SECRET }}
           WIN_CSC_LINK: ${{ secrets.AMBLE_WINDOWS_PFX_BASE64 }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.AMBLE_WINDOWS_PFX_PASSWORD }}
@@ -133,7 +130,7 @@ jobs:
           '@
           if ($LASTEXITCODE -ne 0) { throw 'Windows signing configuration is invalid.' }
           $resolved = $plan | ConvertFrom-Json
-          if ($env:SIGNING_REQUESTED -eq 'true' -and $resolved.mode -ne 'azure') { throw 'Signing was requested but the windows-signing environment has no Azure signing configuration.' }
+          if ($env:SIGNING_REQUESTED -eq 'true' -and $resolved.mode -ne 'azure') { throw 'Signing was requested but the connection-clients environment has no Azure signing configuration.' }
           "mode=$($resolved.mode)" >> $env:GITHUB_OUTPUT
           "signed=$($resolved.native.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
           if ($resolved.mode -eq 'azure' -and -not $resolved.oidc) {
@@ -353,16 +350,16 @@ jobs:
           AMBLE_GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_GOOGLE_OAUTH_CLIENT_ID }}
           AMBLE_GOOGLE_OAUTH_CLIENT_SECRET: ${{ startsWith(github.ref, 'refs/tags/desktop-v') && secrets.AMBLE_GOOGLE_OAUTH_CLIENT_SECRET || '' }}
           AMBLE_MICROSOFT_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_MICROSOFT_OAUTH_CLIENT_ID }}
-          AMBLE_WINDOWS_PUBLISHER: ${{ vars.AMBLE_WINDOWS_PUBLISHER }}
-          AMBLE_WINDOWS_SIGNER_SUBJECT: ${{ vars.AMBLE_WINDOWS_SIGNER_SUBJECT }}
+          AMBLE_WINDOWS_PUBLISHER: ${{ inputs.sign && vars.AMBLE_WINDOWS_PUBLISHER || '' }}
+          AMBLE_WINDOWS_SIGNER_SUBJECT: ${{ inputs.sign && vars.AMBLE_WINDOWS_SIGNER_SUBJECT || '' }}
           AMBLE_WINDOWS_CERT_SHA1: ${{ vars.AMBLE_WINDOWS_CERT_SHA1 }}
           AMBLE_WINDOWS_CERT_SUBJECT_NAME: ${{ vars.AMBLE_WINDOWS_CERT_SUBJECT_NAME }}
-          AMBLE_AZURE_SIGNING_ENDPOINT: ${{ vars.AMBLE_AZURE_SIGNING_ENDPOINT }}
-          AMBLE_AZURE_SIGNING_ACCOUNT: ${{ vars.AMBLE_AZURE_SIGNING_ACCOUNT }}
-          AMBLE_AZURE_SIGNING_PROFILE: ${{ vars.AMBLE_AZURE_SIGNING_PROFILE }}
+          AMBLE_AZURE_SIGNING_ENDPOINT: ${{ inputs.sign && vars.AMBLE_AZURE_SIGNING_ENDPOINT || '' }}
+          AMBLE_AZURE_SIGNING_ACCOUNT: ${{ inputs.sign && vars.AMBLE_AZURE_SIGNING_ACCOUNT || '' }}
+          AMBLE_AZURE_SIGNING_PROFILE: ${{ inputs.sign && vars.AMBLE_AZURE_SIGNING_PROFILE || '' }}
           AMBLE_AZURE_AUTH: ${{ inputs.sign && 'oidc' || '' }}
-          AMBLE_AZURE_TENANT_ID: ${{ secrets.AMBLE_AZURE_TENANT_ID || vars.AMBLE_AZURE_TENANT_ID }}
-          AMBLE_AZURE_CLIENT_ID: ${{ secrets.AMBLE_AZURE_CLIENT_ID || vars.AMBLE_AZURE_CLIENT_ID }}
+          AMBLE_AZURE_TENANT_ID: ${{ inputs.sign && secrets.AMBLE_AZURE_TENANT_ID || '' }}
+          AMBLE_AZURE_CLIENT_ID: ${{ inputs.sign && secrets.AMBLE_AZURE_CLIENT_ID || '' }}
           AMBLE_AZURE_CLIENT_SECRET: ${{ secrets.AMBLE_AZURE_CLIENT_SECRET }}
           WIN_CSC_LINK: ${{ secrets.AMBLE_WINDOWS_PFX_BASE64 }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.AMBLE_WINDOWS_PFX_PASSWORD }}
