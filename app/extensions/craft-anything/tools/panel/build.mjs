@@ -6,7 +6,7 @@
 // The upstream baseline in ../../upstream is never modified. It is copied to --work, the reviewed
 // overrides and patches are applied there, and cargo builds `craft-anything-panel` from that tree.
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyPatches } from "./patches.mjs";

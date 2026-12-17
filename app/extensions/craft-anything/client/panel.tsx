@@ -99,7 +99,10 @@ interface DomGlobals {
   Blob?: new (parts: unknown[], options?: { type?: string }) => unknown;
   URL?: { createObjectURL(blob: unknown): string; revokeObjectURL(url: string): void };
   createImageBitmap?: (blob: unknown) => Promise<{ close(): void }>;
-  Image?: new () => { onload: (() => void) | null; src: string };
+  Image?: new () => {
+    addEventListener(type: "load", listener: () => void): void;
+    src: string;
+  };
   ResizeObserver?: new (callback: () => void) => ResizeObserverLike;
   window?: { devicePixelRatio?: number };
 }
@@ -343,17 +346,20 @@ function Surface({
       if (!context) return;
       if (canvasElement.width !== frame.width) canvasElement.width = frame.width;
       if (canvasElement.height !== frame.height) canvasElement.height = frame.height;
-      if (domGlobals.createImageBitmap) {
-        const bitmap = await domGlobals.createImageBitmap(blob);
+      const createBitmap = domGlobals.createImageBitmap;
+      const Url = domGlobals.URL;
+      const ImageCtor = domGlobals.Image;
+      if (createBitmap) {
+        const bitmap = await createBitmap(blob);
         context.drawImage(bitmap, 0, 0);
         bitmap.close();
-      } else if (domGlobals.URL && domGlobals.Image) {
-        const url = domGlobals.URL.createObjectURL(blob);
-        const image = new domGlobals.Image();
-        image.onload = () => {
+      } else if (Url && ImageCtor) {
+        const url = Url.createObjectURL(blob);
+        const image = new ImageCtor();
+        image.addEventListener("load", () => {
           context.drawImage(image, 0, 0);
-          domGlobals.URL?.revokeObjectURL(url);
-        };
+          Url.revokeObjectURL(url);
+        });
         image.src = url;
       }
       setMessage(null);
