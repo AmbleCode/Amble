@@ -25,6 +25,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { FilePanelOpenWithMenu } from "@/file-panels";
 import type { WorkspaceTabMenuEntry } from "@/screens/workspace/workspace-tab-menu";
+import {
+  useWorkspaceAgentMenu,
+  WorkspaceAgentMenuItems,
+} from "@/screens/workspace/workspace-agent-menu";
 import type { Theme } from "@/styles/theme";
 
 const ThemedEllipsis = withUnistyles(Ellipsis);
@@ -104,6 +108,8 @@ export function MobileTabTrailingAccessory({
   menuEntries,
   openWith,
   fileMenu,
+  serverId,
+  agentId,
 }: {
   menuTestIDBase: string;
   presentationLabel: string;
@@ -112,8 +118,11 @@ export function MobileTabTrailingAccessory({
   openWith?: FilePanelOpenWithMenu;
   /** A file tab's reveal, open, download and copy rows. */
   fileMenu?: ReactElement | null;
+  serverId?: string;
+  agentId?: string;
 }): ReactElement {
   const { t } = useTranslation();
+  const agentMenu = useWorkspaceAgentMenu(serverId, agentId);
   return (
     <DropdownMenu compactMode="sheet">
       <DropdownMenuTrigger
@@ -130,7 +139,7 @@ export function MobileTabTrailingAccessory({
         align="end"
         width={220}
         sheetTitle={presentationLabel}
-        pages={openWith?.pages}
+        pages={[...(openWith?.pages ?? []), ...(agentMenu?.pages ?? [])]}
         testID={menuTestIDBase}
       >
         {menuEntries.map((entry) => {
@@ -140,6 +149,14 @@ export function MobileTabTrailingAccessory({
           }
           if (entry.kind === "file-panel-open-with") {
             return <Fragment key={entry.key}>{openWith?.trigger}</Fragment>;
+          }
+          if (entry.kind === "item" && entry.key === "export-chat" && agentMenu) {
+            return (
+              <Fragment key={entry.key}>
+                <MobileTabDropdownMenuItem entry={entry} />
+                <WorkspaceAgentMenuItems menu={agentMenu} testIDBase={menuTestIDBase} />
+              </Fragment>
+            );
           }
           return <MobileTabDropdownMenuItem key={entry.key} entry={entry} />;
         })}

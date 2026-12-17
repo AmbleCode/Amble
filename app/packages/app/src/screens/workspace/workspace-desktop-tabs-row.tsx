@@ -14,6 +14,7 @@ import React, {
   type SetStateAction,
 } from "react";
 import { TabContextMenuItem } from "./workspace-tab-context-menu-item";
+import { useWorkspaceAgentMenu, WorkspaceAgentMenuItems } from "./workspace-agent-menu";
 import { usePostRestoreRevealHold } from "./post-restore-reveal-holds";
 import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import { useFilePanelOpenWithMenu } from "@/file-panels";
@@ -745,6 +746,10 @@ function TabChip({
     tab,
     testIDBase: contextMenuTestId,
   });
+  const agentMenu = useWorkspaceAgentMenu(
+    serverId,
+    tab.target.kind === "agent" ? tab.target.agentId : undefined,
+  );
   const middleClickRef = useMiddleClickClose(
     useCallback(() => void onCloseTab(tab.tabId), [onCloseTab, tab.tabId]),
   );
@@ -954,7 +959,7 @@ function TabChip({
         <ContextMenuContent
           align="start"
           minWidth={DROPDOWN_WIDTH}
-          pages={openWith.pages}
+          pages={[...(openWith.pages ?? []), ...(agentMenu?.pages ?? [])]}
           testID={contextMenuTestId}
         >
           {tabMenuEntries.map((entry) => {
@@ -964,6 +969,14 @@ function TabChip({
             }
             if (entry.kind === "file-panel-open-with") {
               return <Fragment key={entry.key}>{openWith.trigger}</Fragment>;
+            }
+            if (entry.kind === "item" && entry.key === "export-chat" && agentMenu) {
+              return (
+                <Fragment key={entry.key}>
+                  <TabContextMenuItem entry={entry} />
+                  <WorkspaceAgentMenuItems menu={agentMenu} testIDBase={contextMenuTestId} />
+                </Fragment>
+              );
             }
             return <TabContextMenuItem key={entry.key} entry={entry} />;
           })}

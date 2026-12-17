@@ -4032,6 +4032,8 @@ export class VoiceAssistantWebSocketServer {
         localFileImport: true,
         // COMPAT(workspaceNotificationPreferences): the host filters push by per-workspace mutes.
         workspaceNotificationPreferences: true,
+        // COMPAT(agentNotificationPreferences): the host filters push by per-agent mutes.
+        agentNotificationPreferences: true,
         // COMPAT(mediaRelay): advertised only when a Cloudflare Calls gateway is reachable.
         ...(this.mediaRelay?.isConfigured() ? { mediaRelay: true } : {}),
         // COMPAT(connectedBuild): the host can sync a connected build into a workspace.
@@ -4348,6 +4350,8 @@ export class VoiceAssistantWebSocketServer {
         workspacePinning: true,
         // COMPAT(workspaceMarkUnread): added in v0.5.0, remove after 2027-08-20.
         workspaceMarkUnread: true,
+        // COMPAT(agentMarkUnread): added in 0.2.7, remove after 2027-12-17.
+        agentMarkUnread: true,
         // COMPAT(hubRelationship): added in v0.1.X, drop the gate when floor >= v0.1.X.
         hubRelationship: true,
         // COMPAT(projectGithubClone): added in v0.1.108, remove gate after 2027-01-15.

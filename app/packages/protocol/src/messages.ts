@@ -7,6 +7,7 @@ import {
   ConnectedBuildWatchEventSchema,
 } from "./connected-build.js";
 import { WorkspaceNotificationMutesSchema } from "./workspace-notifications.js";
+import { AgentNotificationMutesSchema } from "./agent-notifications.js";
 import { PushAppBadgeSchema } from "./app-badge.js";
 import {
   SidebarSyncExchangeRequestSchema,
@@ -5056,6 +5057,12 @@ export const ClearAgentAttentionMessageSchema = z.object({
   requestId: z.string().optional(),
 });
 
+export const AgentMarkUnreadRequestSchema = z.object({
+  type: z.literal("agent.mark_unread.request"),
+  agentId: z.string(),
+  requestId: z.string(),
+});
+
 export const ClientHeartbeatMessageSchema = z.object({
   type: z.literal("client_heartbeat"),
   deviceType: z.enum(["web", "mobile"]),
@@ -5069,6 +5076,7 @@ export const ClientHeartbeatMessageSchema = z.object({
   appVisibilityChangedAt: z.string().optional(),
   notificationMode: z.enum(["mine", "all", "off"]).optional(),
   workspaceNotificationMutes: WorkspaceNotificationMutesSchema.optional(),
+  agentNotificationMutes: AgentNotificationMutesSchema.optional(),
 });
 export const WorkspaceScriptKeepRunningRequestSchema = z.object({
   type: z.literal("workspace.script.keep-running.request"),
@@ -5118,6 +5126,7 @@ export const RegisterPushTokenMessageSchema = z.object({
   token: z.string(),
   notificationMode: z.enum(["mine", "all", "off"]).optional(),
   workspaceNotificationMutes: WorkspaceNotificationMutesSchema.optional(),
+  agentNotificationMutes: AgentNotificationMutesSchema.optional(),
   preferences: NotificationPreferencesSchema.optional(),
   appBadge: PushAppBadgeSchema.optional(),
 });
@@ -5961,6 +5970,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   CreationSubscribeRequestSchema,
   WorkspaceClearAttentionRequestSchema,
   WorkspaceMarkUnreadRequestSchema,
+  AgentMarkUnreadRequestSchema,
   FileExplorerRequestSchema,
   FileSubscribeRequestSchema,
   FileUnsubscribeRequestSchema,
@@ -7086,6 +7096,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(lyreWireNames): v0.1.11 spelling of `ambleRouting`; hosts send both, remove after 2027-05-16.
         lyreRouting: z.boolean().optional(),
         workspaceNotificationPreferences: z.boolean().optional(),
+        // COMPAT(agentNotificationPreferences): added in 0.2.7, remove gate after 2027-12-17.
+        // The host filters push by per-agent mutes.
+        agentNotificationPreferences: z.boolean().optional(),
         // COMPAT(pushNotificationPreferences): added in v0.18.0, remove gate after 2027-06-01.
         pushNotificationPreferences: z.boolean().optional(),
         // COMPAT(pushAppBadge): added in v0.2.3, remove gate after 2027-05-28.
@@ -7331,6 +7344,8 @@ export const ServerInfoStatusPayloadSchema = z
         workspacePinning: z.boolean().optional(),
         // COMPAT(workspaceMarkUnread): added in v0.5.0, remove after 2027-08-20.
         workspaceMarkUnread: z.boolean().optional(),
+        // COMPAT(agentMarkUnread): added in 0.2.7, remove gate after 2027-12-17.
+        agentMarkUnread: z.boolean().optional(),
         // COMPAT(hubRelationship): added in v0.1.X, drop the gate when floor >= v0.1.X.
         hubRelationship: z.boolean().optional(),
         // COMPAT(relayProtectedSecurity): added in v0.13.0. A capable daemon always advertises
@@ -8959,6 +8974,16 @@ export const WorkspaceMarkUnreadResponseSchema = z.object({
     requestId: z.string(),
     workspaceId: z.string(),
     markedAgentId: z.string().nullable(),
+    success: z.boolean(),
+    error: z.string().nullable(),
+  }),
+});
+
+export const AgentMarkUnreadResponseSchema = z.object({
+  type: z.literal("agent.mark_unread.response"),
+  payload: z.object({
+    requestId: z.string(),
+    agentId: z.string(),
     success: z.boolean(),
     error: z.string().nullable(),
   }),
@@ -11709,6 +11734,7 @@ type SessionOutboundMessageOptions = [
   typeof CreationSubscribeResponseSchema,
   typeof WorkspaceClearAttentionResponseSchema,
   typeof WorkspaceMarkUnreadResponseSchema,
+  typeof AgentMarkUnreadResponseSchema,
   typeof SendAgentMessageResponseMessageSchema,
   typeof AgentProviderSwitchResponseMessageSchema,
   typeof SetVoiceModeResponseMessageSchema,
@@ -12383,6 +12409,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   CreationSubscribeResponseSchema,
   WorkspaceClearAttentionResponseSchema,
   WorkspaceMarkUnreadResponseSchema,
+  AgentMarkUnreadResponseSchema,
   SendAgentMessageResponseMessageSchema,
   AgentProviderSwitchResponseMessageSchema,
   SetVoiceModeResponseMessageSchema,
@@ -13197,6 +13224,7 @@ export type ProjectGithubCloneProtocol = z.infer<typeof ProjectGithubCloneProtoc
 export type ArchiveWorkspaceRequest = z.infer<typeof ArchiveWorkspaceRequestSchema>;
 export type WorkspaceClearAttentionRequest = z.infer<typeof WorkspaceClearAttentionRequestSchema>;
 export type WorkspaceMarkUnreadRequest = z.infer<typeof WorkspaceMarkUnreadRequestSchema>;
+export type AgentMarkUnreadRequest = z.infer<typeof AgentMarkUnreadRequestSchema>;
 export type FileExplorerRequest = z.infer<typeof FileExplorerRequestSchema>;
 export type FileExplorerResponse = z.infer<typeof FileExplorerResponseSchema>;
 export type FileVersion = z.infer<typeof FileVersionSchema>;

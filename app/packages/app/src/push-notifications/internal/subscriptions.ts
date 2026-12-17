@@ -152,6 +152,7 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
           input.client.registerPushToken(previous, undefined, {
             notificationMode: "off",
             workspaceNotificationMutes: {},
+            agentNotificationMutes: {},
           });
       }
     }
@@ -162,6 +163,8 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
         notificationMode: useNotificationPreferences.getState().mode,
         workspaceNotificationMutes:
           useNotificationPreferences.getState().workspaceMutes?.[input.serverId] ?? {},
+        agentNotificationMutes:
+          useNotificationPreferences.getState().agentMutes?.[input.serverId] ?? {},
         ...appBadgeDelivery(
           input.serverId,
           input.client.getLastServerInfoMessage()?.features?.pushAppBadge === true,
@@ -310,7 +313,11 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
     }
   });
   const unwatch = useNotificationPreferences.subscribe((state, previous) => {
-    if (state.mode !== previous.mode || state.workspaceMutes !== previous.workspaceMutes) {
+    if (
+      state.mode !== previous.mode ||
+      state.workspaceMutes !== previous.workspaceMutes ||
+      state.agentMutes !== previous.agentMutes
+    ) {
       if (refreshing) {
         try {
           updateDeliveryPreference();

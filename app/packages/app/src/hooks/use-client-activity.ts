@@ -42,6 +42,7 @@ export function useClientActivity({
 }: ClientActivityOptions): void {
   const notificationMode = useNotificationPreferences((state) => state.mode);
   const workspaceMutes = useNotificationPreferences((state) => state.workspaceMutes);
+  const agentMutes = useNotificationPreferences((state) => state.agentMutes);
   const notificationsReady = useNotificationPreferencesReady();
   const onAppResumedRef = useRef(onAppResumed);
   onAppResumedRef.current = onAppResumed;
@@ -57,6 +58,8 @@ export function useClientActivity({
       now: () => Date.now(),
       getWorkspaceNotificationMutes: () =>
         useNotificationPreferences.getState().workspaceMutes[serverId] ?? {},
+      getAgentNotificationMutes: () =>
+        useNotificationPreferences.getState().agentMutes[serverId] ?? {},
       getNotificationMode: () =>
         useNotificationPreferences.persist.hasHydrated()
           ? useNotificationPreferences.getState().mode
@@ -68,7 +71,7 @@ export function useClientActivity({
   const tracker = trackerRef.current;
   useEffect(
     () => tracker.sendHeartbeat(),
-    [notificationMode, workspaceMutes, notificationsReady, tracker],
+    [notificationMode, workspaceMutes, agentMutes, notificationsReady, tracker],
   );
 
   // Track app visibility via AppState (native).

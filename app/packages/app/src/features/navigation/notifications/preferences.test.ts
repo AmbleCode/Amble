@@ -86,6 +86,30 @@ test("workspace snoozes survive restart and stay isolated by host, workspace and
   expect(restarted.getState().mode).toBe("mine");
 });
 
+test("agent snoozes survive restart and stay isolated by host, agent and device", async () => {
+  const storage = memory();
+  const store = createNotificationPreferences(storage);
+  await vi.waitFor(() => expect(store.persist.hasHydrated()).toBe(true));
+  store.getState().muteAgent("host-a", "agent", 123456);
+  store.getState().muteAgent("host-b", "agent", null);
+  store.getState().muteAgent("host-a", "other", null);
+  const restarted = createNotificationPreferences(storage);
+  const otherDevice = createNotificationPreferences(memory());
+  await vi.waitFor(() =>
+    expect(restarted.persist.hasHydrated() && otherDevice.persist.hasHydrated()).toBe(true),
+  );
+  expect(restarted.getState().agentMutes).toEqual({
+    "host-a": { agent: 123456, other: null },
+    "host-b": { agent: null },
+  });
+  expect(otherDevice.getState().agentMutes).toEqual({});
+  restarted.getState().resumeAgent("host-a", "agent");
+  expect(restarted.getState().agentMutes).toEqual({
+    "host-a": { other: null },
+    "host-b": { agent: null },
+  });
+});
+
 test("legacy device mode is retained when workspace settings have never been saved", async () => {
   const storage = memory();
   storage.data.set(
