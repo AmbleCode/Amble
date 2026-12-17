@@ -132,13 +132,11 @@ test.each(["new", "loaded", "resumed"] as const)(
             }),
       },
     );
-    const spawnProcess = vi.fn(
-      async (): Promise<SpawnedACPProcess> => ({
-        child,
-        connection,
-        initialize: await connection.initialize({ protocolVersion: PROTOCOL_VERSION }),
-      }),
-    );
+    const spawnProcess = vi.fn(async (): Promise<SpawnedACPProcess> => ({
+      child,
+      connection,
+      initialize: await connection.initialize({ protocolVersion: PROTOCOL_VERSION }),
+    }));
     Object.defineProperty(session, "spawnProcess", { value: spawnProcess });
     let completed = 0;
     session.subscribe((event) => {
@@ -274,7 +272,9 @@ test("generic ACP sessions without a qualified channel still omit _meta", async 
     await session.initializeNewSession();
     expect(requests[0]?.params).toEqual({
       cwd: "/qualification/no-project-files",
-      mcpServers: [{ type: "http", name: "amble", url: "http://127.0.0.1:6767/mcp/agents", headers: [] }],
+      mcpServers: [
+        { type: "http", name: "amble", url: "http://127.0.0.1:6767/mcp/agents", headers: [] },
+      ],
     });
     expect(JSON.stringify(requests[0]?.params)).not.toContain(BOT_SYSTEM_PROMPT);
   } finally {

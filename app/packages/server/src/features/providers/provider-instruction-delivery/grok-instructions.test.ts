@@ -39,19 +39,20 @@ test("a refreshed session prepares fresh rules independently", async () => {
   await second.dispose();
 });
 
-test.each([
-  { commandIsNative: false, diagnostic: "PROVIDER_INSTRUCTIONS_COMMAND_UNQUALIFIED" },
-])("wrapper or non-native command stays unsupported: $diagnostic", async ({ diagnostic, commandIsNative }) => {
-  const prepared = await prepareGrokInstructions({ commandIsNative })({
-    systemPrompt: "PROJECT_POLICY",
-    daemonAppendSystemPrompt: "HOST_POLICY",
-    env: {},
-  });
-  expect(prepared.env).toEqual({});
-  expect(prepared.sessionMeta).toBeUndefined();
-  expect(prepared.report).toMatchObject({ channel: "unsupported", diagnostic });
-  await prepared.dispose();
-});
+test.each([{ commandIsNative: false, diagnostic: "PROVIDER_INSTRUCTIONS_COMMAND_UNQUALIFIED" }])(
+  "wrapper or non-native command stays unsupported: $diagnostic",
+  async ({ diagnostic, commandIsNative }) => {
+    const prepared = await prepareGrokInstructions({ commandIsNative })({
+      systemPrompt: "PROJECT_POLICY",
+      daemonAppendSystemPrompt: "HOST_POLICY",
+      env: {},
+    });
+    expect(prepared.env).toEqual({});
+    expect(prepared.sessionMeta).toBeUndefined();
+    expect(prepared.report).toMatchObject({ channel: "unsupported", diagnostic });
+    await prepared.dispose();
+  },
+);
 
 test("empty guidance produces no rules and reports unsupported", async () => {
   const prepared = await prepareGrokInstructions({ commandIsNative: true })({
