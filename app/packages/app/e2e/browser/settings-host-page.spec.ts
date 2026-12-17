@@ -279,8 +279,6 @@ test("restart recovery defaults on and persists opt-out and custom prompt", asyn
   const daemon = await startIsolatedHostDaemon("srv_e2e_restart_recovery");
   try {
     const openDaemonSettings = async () => {
-      await openSettings(page);
-      await selectSettingsHost(page, daemon.serverId);
       await openHostSection(page, daemon.serverId, "daemon");
     };
 
