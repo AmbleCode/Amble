@@ -46,8 +46,6 @@ export const SOURCES = [
 
   // New Bot
   "New Bot",
-  "Ask Amble",
-  "Make a Bot that answers questions about Amble.",
   "Name",
   "Give this Bot a name before sending a message.",
   "Research",

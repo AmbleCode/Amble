@@ -38,7 +38,6 @@ import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { ambleHelperResources } from "./amble-helper";
 import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ar catalog, kept apart from the base resource
@@ -70,7 +69,6 @@ export const arLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["ar"],
   setupWalkthrough: setupWalkthroughResources["ar"],
   botsActions: botsActionsResources["ar"],
-  ambleHelper: ambleHelperResources["ar"],
   dependencyAlerts: dependencyAlertsResources["ar"],
   publicLinks: publicLinkResources["ar"],
   agUiSettings: agUiSettingsResources["ar"],

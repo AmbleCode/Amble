@@ -36,9 +36,6 @@ export const ru: Readonly<Record<Source, string>> = {
   "Talk to {0}": "Поговорить с {0}",
   "Start group with {0} Bots": "Создать группу из {0} ботов",
 
-  "Ask Amble": "Спросить Amble",
-  "Make a Bot that answers questions about Amble.":
-    "Создайте бота, который отвечает на вопросы об Amble.",
   "New Bot": "Новый бот",
   Name: "Имя",
   "Give this Bot a name before sending a message.":

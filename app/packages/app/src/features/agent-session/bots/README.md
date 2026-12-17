@@ -292,17 +292,6 @@ computer, so the list is read from a sent one (`taskListChat`); a Bot with no se
 Tasks button. The phone sheet brings its own scroll view when opened this way; that path has not
 been seen on a device.
 
-## Amble Helper
-
-**Ask Amble** in Help & support and as the starter row at the top of New Bot calls
-`amble-helper/` once the person clicks it. It finds or creates the device Bot named
-**Amble Helper** with ordinary New Bot fields and no Space, computer binding,
-schedule or capability grant, then opens `/dots?specialist=<id>`. Its instructions are
-built from the shipped help catalog and phone-pairing copy, fit the 16,000-character
-limit, and tell it to say when the help reference does not answer a question. Deleting
-the Bot is ordinary deletion; the next click makes a new one. Opening New Bot or Help
-creates nothing.
-
 ## Settings > Bots
 
 `settings-page/` is the Owner's computer page for Bot controls (ADR-0360). It composes the owners
