@@ -16,6 +16,7 @@ import {
   type NativePreviewOwnerGrantScope,
 } from "@getpaseo/protocol/native-preview";
 import type { PreviewLanSettings } from "./lan-settings.js";
+import { isLocalIpcSocket } from "../../password-connections/local-socket.js";
 
 function teamErrorCode(error: unknown, fallback: string): string {
   if (
@@ -32,7 +33,7 @@ function previewOfferUnavailable(error: unknown): boolean {
   return error instanceof Error && error.message === "PREVIEW_ACCESS_UNAVAILABLE";
 }
 export const requirePreviewLocalOwner: RequestHandler = (req, res, next) => {
-  if (req.socket.remoteAddress !== undefined) {
+  if (!isLocalIpcSocket(req.socket)) {
     res.status(403).json({ code: "PREVIEW_LOCAL_OWNER_REQUIRED" });
     return;
   }

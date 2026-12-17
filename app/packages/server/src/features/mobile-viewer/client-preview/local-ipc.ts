@@ -1,3 +1,4 @@
+import { isLocalIpcSocket } from "../../password-connections/local-socket.js";
 import type { Server } from "node:http";
 import { WebSocketServer } from "ws";
 import type { PrivatePreviewHost } from "./host.js";
@@ -26,7 +27,7 @@ export function mountLocalPreview(
   ) => {
     if (req.url !== LOCAL_PREVIEW_PATH) return;
     if (
-      req.socket.remoteAddress !== undefined ||
+      !isLocalIpcSocket(req.socket) ||
       req.headers.origin !== undefined ||
       readEitherHeader(req.headers, "x-amble-server-id") !== identity.serverId ||
       readEitherHeader(req.headers, "x-amble-host-key") !== identity.daemonPublicKeyB64

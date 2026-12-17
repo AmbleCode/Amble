@@ -1,3 +1,4 @@
+import { isLocalIpcSocket } from "../../password-connections/local-socket.js";
 import { TEAM_MEMBER_FRAME_PREFIX } from "@getpaseo/protocol/team-member";
 import { OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
 import { Router } from "express";
@@ -815,7 +816,7 @@ export function createRemoteOwnerRoutes(
   router.use(
     ["/lan", "/lan-pin", "/nearby-code", "/nearby-state", "/overlay"],
     (req, res, next) => {
-      if (req.socket.remoteAddress !== undefined) {
+      if (!isLocalIpcSocket(req.socket)) {
         res.status(403).json({ code: "OWNER_LOCAL_APPROVAL_REQUIRED" });
         return;
       }
@@ -881,7 +882,7 @@ export function createRemoteOwnerRoutes(
   // Notice-only drain: code issuance remains a separate trusted /nearby-code operation.
   router.post("/direct-notices", (req, res) => {
     res.setHeader("Cache-Control", "no-store");
-    if (req.socket.remoteAddress !== undefined) {
+    if (!isLocalIpcSocket(req.socket)) {
       res.status(403).json({ code: "PREVIEW_LOCAL_OWNER_REQUIRED" });
       return;
     }
@@ -893,7 +894,7 @@ export function createRemoteOwnerRoutes(
   });
   router.post("/direct-requests", (req, res) => {
     res.setHeader("Cache-Control", "no-store");
-    if (req.socket.remoteAddress !== undefined) {
+    if (!isLocalIpcSocket(req.socket)) {
       res.status(403).json({ code: "PREVIEW_LOCAL_OWNER_REQUIRED" });
       return;
     }

@@ -1767,7 +1767,7 @@ export class VoiceAssistantWebSocketServer {
   private async attachAuthenticatedSocket(ws: WebSocket, request: IncomingMessage): Promise<void> {
     if (
       refusesDirectSocket({
-        remoteAddress: request.socket.remoteAddress,
+        socket: request.socket,
         passwordConfigured: Boolean(this.passwordStore.getPasswordHash()),
         hasBearerProtocol: Boolean(
           extractWsBearerToken(extractWsBearerProtocol(request.headers["sec-websocket-protocol"])),

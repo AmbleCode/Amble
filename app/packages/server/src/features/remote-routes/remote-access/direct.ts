@@ -1,3 +1,4 @@
+import { isLocalIpcSocket } from "../../password-connections/local-socket.js";
 import { Router, json, type RequestHandler } from "express";
 import type { RemoteAccess } from "./access.js";
 import type { DirectPairingRequests } from "./direct-requests.js";
@@ -69,7 +70,7 @@ export function createDirectPairingRoutes(
     json({ limit: "2kb" }),
     (req, res) => {
       res.setHeader("Cache-Control", "no-store");
-      if (req.socket.remoteAddress !== undefined) {
+      if (!isLocalIpcSocket(req.socket)) {
         res.status(403).json({ code: "OWNER_REPAIR_REQUIRED" });
         return;
       }
@@ -82,7 +83,7 @@ export function createDirectPairingRoutes(
 
 export function requireDirectOwner(access: () => RemoteAccess): RequestHandler {
   return (req, res, next) => {
-    if (req.socket.remoteAddress !== undefined) {
+    if (!isLocalIpcSocket(req.socket)) {
       res.status(403).json({ code: "OWNER_REPAIR_REQUIRED" });
       return;
     }

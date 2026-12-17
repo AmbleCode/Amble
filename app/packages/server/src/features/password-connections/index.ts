@@ -3,6 +3,9 @@
  * Paired devices prove themselves with their pairing and never depend on the password.
  */
 import type { RequestHandler } from "express";
+import { isLocalIpcSocket } from "./local-socket.js";
+
+export { isLocalIpcSocket };
 
 export function isLoopbackSocketAddress(address: string): boolean {
   const normalized = address.toLowerCase();
@@ -11,9 +14,16 @@ export function isLoopbackSocketAddress(address: string): boolean {
   return ipv4.startsWith("127.");
 }
 
-/** No address means a local socket or pipe. */
+/** For an address recorded at admission, where no address meant a local socket or pipe. */
 function isNetworkPeer(address: string | undefined): boolean {
   return address !== undefined && !isLoopbackSocketAddress(address);
+}
+
+function isThisComputer(socket: object): boolean {
+  const { remoteAddress } = socket as { remoteAddress?: string };
+  return remoteAddress === undefined
+    ? isLocalIpcSocket(socket)
+    : isLoopbackSocketAddress(remoteAddress);
 }
 
 /**
@@ -21,12 +31,12 @@ function isNetworkPeer(address: string | undefined): boolean {
  * accepted by a host that has nothing to check it against.
  */
 export function refusesDirectSocket(input: {
-  remoteAddress: string | undefined;
+  socket: object;
   passwordConfigured: boolean;
   hasBearerProtocol: boolean;
 }): boolean {
   if (input.passwordConfigured) return false;
-  return input.hasBearerProtocol || isNetworkPeer(input.remoteAddress);
+  return input.hasBearerProtocol || !isThisComputer(input.socket);
 }
 
 /**
@@ -39,7 +49,7 @@ export function requirePasswordForNetworkHttp(
   return (req, res, next) => {
     if (
       getPasswordHash() ||
-      !isNetworkPeer(req.socket.remoteAddress) ||
+      isThisComputer(req.socket) ||
       req.path === "/api/health" ||
       // A one-time capability issued to an already admitted session.
       req.path === "/api/files/download"

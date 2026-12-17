@@ -1,3 +1,4 @@
+import { isLocalIpcSocket } from "../../password-connections/local-socket.js";
 import type { Server, IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import { WebSocketServer, WebSocket } from "ws";
@@ -124,7 +125,7 @@ export function mountStudioLocalPreview(
   function authenticated(req: IncomingMessage) {
     if (
       disposed ||
-      req.socket.remoteAddress !== undefined ||
+      !isLocalIpcSocket(req.socket) ||
       req.headers.origin !== undefined ||
       header(req, "x-amble-server-id") !== identity.serverId ||
       header(req, "x-amble-host-key") !== identity.daemonPublicKeyB64

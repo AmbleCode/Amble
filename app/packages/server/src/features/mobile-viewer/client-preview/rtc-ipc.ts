@@ -1,3 +1,4 @@
+import { isLocalIpcSocket } from "../../password-connections/local-socket.js";
 import type { Server } from "node:http";
 import { WebSocketServer, type WebSocket } from "ws";
 import type { PrivatePreviewHost } from "./host.js";
@@ -32,7 +33,7 @@ export function mountRtcPreview(
     const sessionId = readEitherHeader(req.headers, "x-amble-rtc-session");
     const secret = readEitherHeader(req.headers, "x-amble-rtc-secret");
     if (
-      req.socket.remoteAddress !== undefined ||
+      !isLocalIpcSocket(req.socket) ||
       req.headers.origin !== undefined ||
       readEitherHeader(req.headers, "x-amble-server-id") !== identity.serverId ||
       readEitherHeader(req.headers, "x-amble-host-key") !== identity.daemonPublicKeyB64 ||

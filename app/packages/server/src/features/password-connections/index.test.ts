@@ -5,8 +5,17 @@ import {
   survivesPasswordChange,
 } from "./index.js";
 
+const pipeHandle = { constructor: { name: "Pipe" } };
+/** A peer with an address, or a pipe connection when there is none. */
+const peer = (remoteAddress: string | undefined) =>
+  remoteAddress === undefined ? { _handle: pipeHandle } : { remoteAddress };
+
 const socket = (remoteAddress: string | undefined, passwordConfigured: boolean, bearer = false) =>
-  refusesDirectSocket({ remoteAddress, passwordConfigured, hasBearerProtocol: bearer });
+  refusesDirectSocket({
+    socket: peer(remoteAddress),
+    passwordConfigured,
+    hasBearerProtocol: bearer,
+  });
 
 function http(remoteAddress: string, path: string, hash?: string) {
   const next = vi.fn();
