@@ -1161,9 +1161,7 @@
         "UPSTREAM.md",
         "assets/ICONS-LICENSE.txt",
         "assets/icon.png",
-        "client/inspector.tsx",
         "client/panel.tsx",
-        "client/parts.tsx",
         "index.client.tsx",
         "index.server.ts",
         "package.json",
@@ -1174,9 +1172,7 @@
         "server/panel.ts",
         "server/paths.ts",
         "shared/actions.ts",
-        "shared/prompt.ts",
-        "shared/release.ts",
-        "shared/settings.ts"
+        "shared/release.ts"
       ],
       "inspectionOnly": [],
       "blockers": [],

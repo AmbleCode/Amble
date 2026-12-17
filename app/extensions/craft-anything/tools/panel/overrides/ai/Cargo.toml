@@ -10,6 +10,7 @@ workspace = true
 
 [dependencies]
 craft-anything-engine = { workspace = true }
+craft-anything-engines = { workspace = true }
 craft-anything-evidence = { workspace = true }
 craft-anything-platform = { workspace = true }
 serde = { workspace = true }

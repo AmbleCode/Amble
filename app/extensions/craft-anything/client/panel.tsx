@@ -10,7 +10,6 @@ import {
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import {
   useRpc,
-  useSettings,
   useSubscription,
   type PluginWorkspacePanelProps,
 } from "@getpaseo/plugin/client";
@@ -20,7 +19,6 @@ import {
   SettingsAction,
   SettingsCard,
   SettingsSection,
-  SettingsSwitch,
 } from "@getpaseo/plugin/client/ui";
 import {
   craftInstall,
@@ -31,7 +29,6 @@ import {
   type CraftStatus,
   type PanelInputEvent,
 } from "../shared/actions";
-import { craftSettings } from "../shared/settings";
 
 const styles = StyleSheet.create({
   fill: { flex: 1, minHeight: 0, minWidth: 0 },
@@ -191,25 +188,6 @@ function Install({
           onPress={doRemove}
         />
       ) : null}
-    </SettingsCard>
-  );
-}
-
-function Options() {
-  const settings = useSettings(craftSettings);
-  if (settings.status !== "ready") return null;
-  const { values, revision } = settings;
-  const save = (patch: Partial<typeof values>) =>
-    void settings.save({ ...values, ...patch }, revision);
-  return (
-    <SettingsCard>
-      <SettingsSwitch
-        label="Offer tools to every agent on this computer"
-        hint="Otherwise workspace agents can still call the add-on's declared tools when enabled."
-        value={values.allAgents}
-        disabled={settings.saving}
-        onValueChange={(allAgents) => save({ allAgents })}
-      />
     </SettingsCard>
   );
 }
@@ -463,9 +441,6 @@ export function CraftPanel({ workspaceId, theme, layout }: PluginWorkspacePanelP
           <SettingsSection title="Panel">
             <Install status={status} onChange={setStatus} theme={theme} />
           </SettingsSection>
-          <SettingsSection title="Options">
-            <Options />
-          </SettingsSection>
         </View>
       </ScrollView>
     );
@@ -489,9 +464,6 @@ export function CraftPanel({ workspaceId, theme, layout }: PluginWorkspacePanelP
           <View style={styles.stack}>
             <SettingsSection title="Craft Anything panel">
               <Install status={status} onChange={setStatus} theme={theme} />
-            </SettingsSection>
-            <SettingsSection title="Options">
-              <Options />
             </SettingsSection>
           </View>
         </ScrollView>

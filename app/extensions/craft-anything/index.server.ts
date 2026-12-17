@@ -11,7 +11,6 @@ import {
   openCraftAnythingTarget,
   runCraftAnythingTool,
 } from "./shared/actions";
-import { craftSettings } from "./shared/settings";
 import { readStatus, resolveCli } from "./server/cli";
 import { inspectProject } from "./server/inspect";
 import { installCraftAnything, removeCraftAnything } from "./server/install";
@@ -32,7 +31,6 @@ async function workspaceDirectory(
 export default function contribute(server: PluginServerContext) {
   const root = dataDirectory();
   const panels = new PanelManager(root);
-  server.registerSettings(craftSettings);
 
   async function runTool(
     paseo: PluginHandlerContext["paseo"],

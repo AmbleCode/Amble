@@ -101,10 +101,13 @@ fn run_panel(project: Option<PathBuf>, width: f32, height: f32, scale: f32) -> R
     let mut fonts_ready = false;
     let mut harness = Harness::builder()
         .with_size(egui::vec2(width / scale, height / scale))
+        .with_pixels_per_point(scale)
         .with_max_steps(4)
         .with_accessibility_check(false)
-        .build_eframe(move |cc| {
-            CraftApp::setup_context(&cc.egui_ctx);
+        .with_render_cursor(false)
+        .with_context_setup(CraftApp::setup_context)
+        .wgpu()
+        .build_eframe(move |_cc| {
             let mut app = CraftApp::new(engine, hub);
             app.persist = false;
             app.headless = false;

@@ -167,6 +167,18 @@ pub enum CliReasoningEffort {
     High,
     Xhigh,
 }
+impl CliReasoningEffort {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            CliReasoningEffort::None => "none",
+            CliReasoningEffort::Minimal => "minimal",
+            CliReasoningEffort::Low => "low",
+            CliReasoningEffort::Medium => "medium",
+            CliReasoningEffort::High => "high",
+            CliReasoningEffort::Xhigh => "xhigh",
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -583,6 +595,11 @@ pub mod detect {
         OpenCodeSearch,
         LocalServer { label: String, base: String },
     }
+    impl Part {
+        pub fn finds_agents(&self) -> bool {
+            matches!(self, Part::AgentSearch | Part::OpenCodeSearch)
+        }
+    }
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub enum Why {
         TimedOut,
@@ -645,6 +662,17 @@ pub mod cli_agents {
             ByItself(&'static str),
             NotByUs,
         }
+        impl ShellLimit {
+            pub fn by_us(self) -> bool {
+                matches!(self, ShellLimit::RunByUs | ShellLimit::SetByUs(_))
+            }
+        }
+        pub fn shell_limit(_config: &crate::BackendConfig) -> ShellLimit {
+            ShellLimit::RunByUs
+        }
+        pub fn has_tool_server(_config: &crate::BackendConfig) -> bool {
+            false
+        }
     }
     #[derive(Clone, Copy, Debug)]
     pub struct Adapter;
@@ -659,6 +687,9 @@ pub mod cli_agents {
             false
         }
         pub fn supports_model_tuning(&self) -> bool {
+            false
+        }
+        pub fn model_catalog_depends_on_selection(&self) -> bool {
             false
         }
     }
@@ -936,7 +967,7 @@ pub mod rebuild {
 
     pub mod kinds {
         pub mod website {
-            pub const MAX_ROUTES: u32 = 40;
+            pub const MAX_ROUTES: usize = 12;
         }
         pub use super::GameKind;
         use craft_anything_engine::workspace::{TargetRef, Workspace};
@@ -999,9 +1030,7 @@ pub mod rebuild {
         pub const ID: &'static str = "game";
     }
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-    pub enum AppKind {
-        App,
-    }
+    pub struct AppKind;
     impl AppKind {
         pub const ID: &'static str = "app";
         pub fn words(self) -> KindWords {
@@ -1023,13 +1052,13 @@ pub mod rebuild {
     }
 
     pub mod project {
-        use crate::rebuild::NewProjectFields;
+        pub use crate::rebuild::NewProjectFields;
         use craft_anything_engine::workspace::Workspace;
         pub fn has_project(_path: &std::path::Path) -> bool {
             false
         }
-        pub fn attached_request(_attached: bool, request: &str) -> String {
-            request.to_string()
+        pub fn attached_request(attached: bool, request: &str) -> Option<String> {
+            attached.then(|| request.to_string())
         }
     }
 
@@ -1037,12 +1066,21 @@ pub mod rebuild {
     pub struct NewProjectFields<'a> {
         pub stack: Option<&'a str>,
         pub budget: f64,
-        pub build_budget: f64,
+        pub build_budget: Option<f64>,
         pub generate_assets: bool,
         pub builder: Option<&'a str>,
     }
-    impl<'a> NewProjectFields<'a> {
-        pub fn fill(&self, _m: &mut craft_anything_engine::workspace::Manifest) {}
+    impl NewProjectFields<'_> {
+        pub fn fill(&self, m: &mut craft_anything_engine::workspace::Manifest) {
+            if let Some(name) = self.stack {
+                m.stack = name.to_string();
+            }
+            m.asset_budget_usd = self.budget;
+            m.build_budget_usd = self.build_budget;
+            m.generate_assets = self.generate_assets;
+            m.builder = self.builder.map(str::to_string);
+            m.limits_to_tell = Some(craft_anything_engine::workspace::LimitsToTell::New);
+        }
     }
 
     pub mod limits {
@@ -1136,7 +1174,10 @@ pub mod rebuild {
     pub enum RunEvent {
         Step { step: Step, text: String },
         Agent(AgentEvent),
+        TurnUsage { attempt: Option<u64> },
+        UsageSaved { attempt: Option<u64> },
         Note { shown: String, pictures: Vec<PathBuf> },
+        Ask(craft_anything_engine::inbox::Request),
         Checked(CheckResult),
         Preview(String),
         Finished { ok: bool, message: String, paused: bool },
@@ -1192,6 +1233,12 @@ pub mod rebuild {
         }
         pub fn started(&self) -> Instant {
             self.started
+        }
+        pub fn quiet_for(&self) -> Duration {
+            Instant::now().saturating_duration_since(self.started)
+        }
+        pub fn unsend(&self, _id: u64) -> Option<Note> {
+            None
         }
         pub fn activity_now(&self) -> activity::ActivityNow {
             activity::ActivityNow::default()
@@ -1416,7 +1463,7 @@ impl AiHub {
     pub fn remove_backend_key(&self, _name: &str) -> Result<(), ToolError> {
         Err(no_ai())
     }
-    pub fn has_asset_key(&self, _providers: &[&str], _id: &str) -> bool {
+    pub fn has_asset_key(&self, _providers: &craft_anything_engines::assets::AssetProviders, _provider: &str) -> bool {
         false
     }
     pub fn set_asset_key(&self, _provider: &str, _key: &str) -> Result<(), ToolError> {
