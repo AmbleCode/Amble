@@ -6954,6 +6954,8 @@ export const ServerInfoStatusPayloadSchema = z
         agentReasoningSummary: z.boolean().optional(),
         // COMPAT(sideQuestions): added 2026-11-12; /btw replies ride send_agent_message_response.sideAnswer. Remove gate after 2027-11-12.
         sideQuestions: z.boolean().optional(),
+        // COMPAT(suggestedReplies): added 2026-12-17; /suggest-replies answers out of band. Remove gate after 2027-12-17.
+        suggestedReplies: z.boolean().optional(),
         // COMPAT(screenAsk): added 2026-12-13; remove gate after 2027-12-13.
         screenAsk: z.boolean().optional(),
         temporaryContainers: z.boolean().optional(),

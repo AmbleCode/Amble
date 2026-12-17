@@ -2,6 +2,7 @@
 import { handleSidebarAndHistoryRequest } from "./session/sidebar-and-history.js";
 import { HostMemorySession } from "../features/agent-tools/host-memory/index.js";
 import { parseSideQuestion } from "../features/queueing/side-questions/index.js";
+import { isSuggestedRepliesRequest } from "../features/queueing/suggested-replies/index.js";
 import { ChatShellSession } from "../features/agent-session/chat-shell/index.js";
 import type { QueuedMessageDetailsStore } from "../features/queueing/host-queue/details.js";
 import type { QueuedTurnOptions } from "../features/queueing/host-queue/turn-options.js";
@@ -16088,7 +16089,11 @@ export class Session {
       };
       const send = async (beforeDispatch: () => Promise<void>): Promise<"queued" | void> => {
         // A side question must not load or retitle the target conversation.
-        if (!msg.sourceAgentId && parseSideQuestion(msg.text) === undefined) {
+        if (
+          !msg.sourceAgentId &&
+          parseSideQuestion(msg.text) === undefined &&
+          !isSuggestedRepliesRequest(msg.text)
+        ) {
           await this.prepareAgentMessage(agentId, msg.text);
         }
         let result: Awaited<ReturnType<typeof sendPromptToAgent>>;
@@ -16176,6 +16181,7 @@ export class Session {
         !msg.sourceAgentId &&
         requested !== "queue" &&
         parseSideQuestion(msg.text) === undefined &&
+        !isSuggestedRepliesRequest(msg.text) &&
         this.agentMessages.mustWaitForSlot(agentId, msg.text);
       if (msg.sourceAgentId || requested === "queue" || waitsForSlot) {
         // The queue owns the message until it is delivered, so a retry is answered at once.

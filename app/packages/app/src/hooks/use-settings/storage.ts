@@ -148,6 +148,8 @@ export interface AppSettings {
   gitHistory: boolean;
   chatDisplay: ChatDisplay;
   chatOutlineEnabled: boolean;
+  /** Device-local: show suggested replies after a settled answer (one small model call per answer). */
+  suggestedRepliesEnabled: boolean;
   vimKeybindings: boolean;
   /** Retained and ignored since 2026-11-15: Manager task mode no longer exists. */
   managerTaskModeEnabled: boolean;
@@ -228,6 +230,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   gitHistory: true,
   chatDisplay: "collapseTurns",
   chatOutlineEnabled: true,
+  suggestedRepliesEnabled: true,
   vimKeybindings: false,
   managerTaskModeEnabled: false,
   managerViewEnabled: false,
@@ -364,6 +367,7 @@ const StoredAppSettingsSchema = z
     // COMPAT(compactToolCalls): migrated in v0.1.105, remove after 2027-01-12.
     compactToolCalls: z.boolean().optional().catch(undefined),
     chatOutlineEnabled: z.boolean().catch(true),
+    suggestedRepliesEnabled: z.boolean().catch(true),
     vimKeybindings: z.boolean().catch(false),
     managerTaskModeEnabled: z.boolean().catch(false),
     managerViewEnabled: z.boolean().catch(false),
