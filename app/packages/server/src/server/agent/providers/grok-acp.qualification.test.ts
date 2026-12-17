@@ -132,11 +132,13 @@ test.each(["new", "loaded", "resumed"] as const)(
             }),
       },
     );
-    const spawnProcess = vi.fn(async (): Promise<SpawnedACPProcess> => ({
-      child,
-      connection,
-      initialize: await connection.initialize({ protocolVersion: PROTOCOL_VERSION }),
-    }));
+    const spawnProcess = vi.fn(
+      async (): Promise<SpawnedACPProcess> => ({
+        child,
+        connection,
+        initialize: await connection.initialize({ protocolVersion: PROTOCOL_VERSION }),
+      }),
+    );
     Object.defineProperty(session, "spawnProcess", { value: spawnProcess });
     let completed = 0;
     session.subscribe((event) => {
