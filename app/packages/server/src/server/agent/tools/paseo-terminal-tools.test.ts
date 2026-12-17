@@ -173,6 +173,15 @@ describe("agent terminal tools authority", () => {
     ).resolves.toMatchObject({ structuredContent: { lines: ["line"] } });
   });
 
+  it("never types while the screen still shows a prompt, even once attention is cleared", async () => {
+    const { catalog, terminalId, send, explain } = createFixture({ activity: null });
+    explain.detection!.state = "blocked";
+    await expect(
+      catalog.executeTool("send_terminal_keys", { terminalId, keys: "y" }),
+    ).rejects.toThrow("TERMINAL_WAITING_FOR_APPROVAL");
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("enforces the caller's read-only permission mode", async () => {
     const planning = createFixture({ modeId: "plan" });
     await expect(

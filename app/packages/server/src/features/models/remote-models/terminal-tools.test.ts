@@ -193,6 +193,21 @@ test("typing into a terminal waiting on human approval is refused", async () => 
     tools.executeTool("send_terminal_keys", { terminalId: "waiting", keys: "y" }),
   ).rejects.toThrow("TERMINAL_WAITING_FOR_APPROVAL");
   expect(send).not.toHaveBeenCalled();
+  // Focusing a terminal clears the flag while the prompt is still on screen.
+  sessions.set("prompt-on-screen", {
+    id: "prompt-on-screen",
+    cwd,
+    workspaceId: "workspace-1",
+    name: "Approval prompt",
+    send,
+    getReplayPreamble: () => "",
+    getActivity: () => ({ state: "idle", attentionReason: null, changedAt: 1 }),
+    explainActivity: () => ({ detection: { state: "blocked" } }),
+  } as unknown as TerminalSession);
+  await expect(
+    tools.executeTool("send_terminal_keys", { terminalId: "prompt-on-screen", keys: "y" }),
+  ).rejects.toThrow("TERMINAL_WAITING_FOR_APPROVAL");
+  expect(send).not.toHaveBeenCalled();
   expect(
     JSON.parse((await tools.executeTool("capture_terminal", { terminalId: "waiting" })).content)
       .lines,

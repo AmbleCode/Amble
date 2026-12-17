@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
 import { isSameOrDescendantPath } from "../server/path-utils.js";
+import type { TerminalActivityExplain } from "./terminal-activity-explain.js";
 
 export const TERMINAL_WORKSPACE_DENIED = "TERMINAL_WORKSPACE_DENIED";
 export const TERMINAL_WAITING_FOR_APPROVAL = "TERMINAL_WAITING_FOR_APPROVAL";
@@ -51,8 +52,15 @@ export function terminalIsWaitingForHumanApproval(
   return activity.attentionReason === "needs_input" || activity.state === "attention";
 }
 
-export function assertTerminalNotWaitingForHumanApproval(terminal: TerminalAuthorityTarget): void {
-  if (!terminalIsWaitingForHumanApproval(terminal)) return;
+/**
+ * `live` is the screen as it reads now. The activity flag alone is not enough: focusing a terminal
+ * clears it while the prompt is still on screen, and the detector only reports changes.
+ */
+export function assertTerminalNotWaitingForHumanApproval(
+  terminal: TerminalAuthorityTarget,
+  live?: TerminalActivityExplain | null,
+): void {
+  if (!terminalIsWaitingForHumanApproval(terminal) && live?.detection?.state !== "blocked") return;
   throw new Error(
     `${TERMINAL_WAITING_FOR_APPROVAL}: Terminal ${terminal.id} is waiting on a human approval or input; it will not be typed into until that is answered.`,
   );

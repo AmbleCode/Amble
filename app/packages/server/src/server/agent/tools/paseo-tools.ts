@@ -4484,7 +4484,10 @@ function createToolCatalog(
         throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
       }
       await assertTerminalAccessForCaller(terminal, "write");
-      assertTerminalNotWaitingForHumanApproval(terminal);
+      const live =
+        (await terminalManager.explainTerminalActivity?.(terminalId)) ??
+        terminal.explainActivity?.();
+      assertTerminalNotWaitingForHumanApproval(terminal, live);
 
       terminal.send({
         type: "input",

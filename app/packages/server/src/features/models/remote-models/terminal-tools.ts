@@ -382,7 +382,11 @@ export function createRemoteTerminalTools(input: {
       throw new Error("REMOTE_TOOL_INVALID_INPUT");
     await authorize(assertTurnActive, actor);
     const terminal = workspaceTerminal(terminalId);
-    assertTerminalNotWaitingForHumanApproval(terminal);
+    const live =
+      (await input.host.manager.explainTerminalActivity?.(terminalId)) ??
+      terminal.explainActivity?.();
+    assertLive(assertTurnActive);
+    assertTerminalNotWaitingForHumanApproval(terminal, live);
     terminal.send({
       type: "input",
       data: resolveTerminalKeyToken(keys, toolInput.literal === true, terminal.getReplayPreamble()),

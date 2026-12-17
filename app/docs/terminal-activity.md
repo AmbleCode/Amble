@@ -132,8 +132,12 @@ Agents use the same workspace terminal manager through the orchestration tools:
   `TERMINAL_READ_ONLY_MODE` on input and terminal management while reads stay
   available.
 - Typing is refused while the terminal is waiting on a human approval or
-  input (`attentionReason: "needs_input"` or legacy `state: "attention"`), with
-  `TERMINAL_WAITING_FOR_APPROVAL`. Reading and explaining remain allowed so an
+  input (`attentionReason: "needs_input"` or legacy `state: "attention"`), or
+  while the live screen matches a blocked rule, with
+  `TERMINAL_WAITING_FOR_APPROVAL`. The screen check is needed because focusing a
+  terminal clears the flag while the prompt is still shown. A prompt reported
+  only by a hook, or one no manifest recognises, is not covered after that or at
+  all. Reading and explaining remain allowed so an
   agent can see why it is blocked without answering the approval for the
   person.
 - An agent cannot read, type into, kill or explain a terminal outside its own
