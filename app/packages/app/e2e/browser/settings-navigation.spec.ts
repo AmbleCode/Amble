@@ -200,6 +200,9 @@ test.describe("Settings sidebar scroll position", () => {
 
     await test.step("scrolls the sidebar and detail pane independently", async () => {
       // The position holds within one scope, so take it on a computer page.
+      // Load the AI page once first, so anything its first visit adds is there before measuring.
+      await openSettingsHostSection(page, getServerId(), "ai");
+      await expect(page.getByTestId("host-page-providers-card")).toBeVisible();
       await openSettingsHostSection(page, getServerId(), "terminals");
       const sidebarOffset = await scrollSettingsSidebarToEnd(page);
       await openSettingsHostSection(page, getServerId(), "ai");

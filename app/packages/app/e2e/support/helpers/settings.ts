@@ -207,12 +207,14 @@ export async function scrollSettingsSidebarToEnd(page: Page): Promise<number> {
     })
     .toBe(true);
   await scrollBody.hover();
-  await page.mouse.wheel(0, 2000);
-  await expect
-    .poll(() =>
-      scrollBody.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop),
-    )
-    .toBe(0);
+  // A row can still join after the list looked settled, so scroll again until the end holds.
+  await expect(async () => {
+    await page.mouse.wheel(0, 2000);
+    await page.waitForTimeout(250);
+    expect(
+      await scrollBody.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop),
+    ).toBe(0);
+  }).toPass();
   const offset = await scrollBody.evaluate((node) => node.scrollTop);
   expect(offset).toBeGreaterThan(0);
   return offset;

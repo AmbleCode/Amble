@@ -109,6 +109,7 @@ vi.mock("../bot-look-picker", () => ({
 
 // A Bot with no chat opens Amble's New chat screen, which this list does not need.
 vi.mock("../conversation-panel", () => ({ BotsConversationPanel: () => null }));
+vi.mock("@/screens/new-workspace-screen", () => ({ NewWorkspaceScreen: () => null }));
 
 let saved: Record<string, string> = {};
 let hostBots: { id: string; name: string; instructions: string; spaceId: null }[] = [];
