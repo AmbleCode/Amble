@@ -582,6 +582,8 @@ export const PersistedConfigSchema = z
         // Absent means off: send finished and error pushes to every device at once.
         notifyActiveClientFirst: z.boolean().optional(),
         maxRunningAgents: z.number().int().min(0).max(1000).optional(),
+        // Absent means the default Amble worktrees root.
+        worktreeDirectory: z.string().max(1024).optional(),
         // Absent means no choice: only chats with a switching list wait, after it is spent.
         whenUsageRunsOut: HostLimitPolicySchema.optional(),
         auth: DaemonAuthSchema.optional(),

@@ -3,6 +3,7 @@ import { promisify } from "util";
 import { constants as fsConstants, type Dirent, existsSync, realpath } from "fs";
 import { copyFile, mkdir, readdir, rm, rmdir, stat } from "fs/promises";
 import { join, basename, dirname, isAbsolute, resolve, sep } from "path";
+import { homedir } from "node:os";
 import net from "node:net";
 import { createHash } from "node:crypto";
 import stripAnsi from "strip-ansi";
@@ -355,6 +356,12 @@ export interface CreateWorktreeOptions {
   preparedBranchOff?: PreparedWorktreeBranchOff;
   paseoHome?: string;
   worktreesRoot?: string;
+  /**
+   * Where this worktree's checkout goes. Supports `{repo}`, `{parent}`, `{branch}` and `{home}`;
+   * a relative path resolves against the repository root. Without `{branch}`, the branch slug is
+   * appended to the resolved directory.
+   */
+  worktreeDirectory?: string;
   worktreePath?: string;
   runSetup?: boolean;
   signal?: AbortSignal;
@@ -2026,17 +2033,69 @@ async function readLocalBranchTip(cwd: string, branchName: string): Promise<stri
   }
 }
 
+const WORKTREE_DIRECTORY_PLACEHOLDER = /\{([a-z][a-z0-9_-]*)\}/gi;
+const hasWorktreeDirectoryBranchPlaceholder = (template: string) => /\{branch\}/i.test(template);
+
+/**
+ * Expand a configured new-worktree directory template. A sibling folder is written relative to
+ * the repository, for example `../{repo}-worktrees/{branch}`. Without `{branch}`, the branch slug
+ * is appended so the setting stays a parent folder.
+ */
+export function resolveWorktreeDirectoryTemplate(input: {
+  template: string;
+  repoRoot: string;
+  worktreeSlug: string;
+  homeDir?: string;
+}): string {
+  const template = input.template.trim();
+  if (!template) throw new Error("Worktree directory template is empty");
+  const home = input.homeDir ?? homedir();
+  let expanded = template;
+  if (expanded === "~" || expanded.startsWith("~/") || expanded.startsWith("~\\")) {
+    expanded = join(home, expanded.slice(1).replace(/^[/\\]/, ""));
+  }
+  const values: Record<string, string> = {
+    repo: basename(input.repoRoot),
+    parent: dirname(input.repoRoot),
+    branch: input.worktreeSlug,
+    home,
+  };
+  expanded = expanded.replace(WORKTREE_DIRECTORY_PLACEHOLDER, (match, raw: string) => {
+    const value = values[raw.toLowerCase()];
+    if (value === undefined) {
+      throw new Error(`Unknown worktree directory placeholder: ${match}`);
+    }
+    return value;
+  });
+  const resolved = isAbsolute(expanded)
+    ? resolve(expanded)
+    : resolve(input.repoRoot, expanded);
+  return hasWorktreeDirectoryBranchPlaceholder(template)
+    ? resolved
+    : join(resolved, input.worktreeSlug);
+}
+
 /** Resolve the default placement once, before presenting it to creation hooks. */
 export async function resolveDefaultWorktreePath(
-  options: Pick<CreateWorktreeOptions, "cwd" | "paseoHome" | "worktreesRoot" | "worktreeSlug">,
+  options: Pick<
+    CreateWorktreeOptions,
+    "cwd" | "paseoHome" | "worktreesRoot" | "worktreeSlug" | "worktreeDirectory"
+  >,
 ): Promise<string> {
-  const original = join(
-    await getPaseoWorktreesRoot(options.cwd, options.paseoHome, options.worktreesRoot),
-    options.worktreeSlug,
-  );
-  let candidate = original;
+  const template = options.worktreeDirectory?.trim();
+  const resolvedOriginal = template
+    ? resolveWorktreeDirectoryTemplate({
+        template,
+        repoRoot: options.cwd,
+        worktreeSlug: options.worktreeSlug,
+      })
+    : join(
+        await getPaseoWorktreesRoot(options.cwd, options.paseoHome, options.worktreesRoot),
+        options.worktreeSlug,
+      );
+  let candidate = resolvedOriginal;
   let suffix = 1;
-  while (await pathExists(candidate)) candidate = `${original}-${suffix++}`;
+  while (await pathExists(candidate)) candidate = `${resolvedOriginal}-${suffix++}`;
   return candidate;
 }
 
@@ -2072,6 +2131,7 @@ async function createWorktreeWithAdmission(
     runSetup,
     paseoHome,
     worktreesRoot,
+    worktreeDirectory,
     worktreePath: explicitWorktreePath,
     signal,
   }: CreateWorktreeOptions,
@@ -2099,7 +2159,13 @@ async function createWorktreeWithAdmission(
   try {
     let worktreePath =
       explicitWorktreePath ??
-      (await resolveDefaultWorktreePath({ cwd, paseoHome, worktreesRoot, worktreeSlug }));
+      (await resolveDefaultWorktreePath({
+        cwd,
+        paseoHome,
+        worktreesRoot,
+        worktreeSlug,
+        worktreeDirectory,
+      }));
     assertCurrent();
     await mkdir(dirname(worktreePath), { recursive: true });
 

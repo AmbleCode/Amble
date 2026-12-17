@@ -78,6 +78,7 @@ import { RestartRecoveryRow } from "./restart-recovery-card";
 import { IdleRuntimeCleanupRow } from "./idle-runtime-cleanup-card";
 import { CodeSafetyWarningsRow } from "./code-safety-warnings-row";
 import { RepairConnectionCard } from "@/features/host-presence/hosts";
+import { WorktreeDirectoryRow } from "@/features/workspaces/worktree-directory/settings-row";
 import { restartDaemonFromSettings, updateDaemonFromSettings } from "./daemon-lifecycle";
 
 const ThemedRestart = withUnistyles(RotateCw);
@@ -469,10 +470,17 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
 
   const supportsCodeSafety = config?.codeWarnings !== undefined;
   const supportsAgentLimit = typeof config?.maxRunningAgents === "number";
+  const supportsWorktreeDirectory = typeof config?.worktreeDirectory === "string";
   if (
     !isConnected ||
     !config ||
-    !(supportsResume || supportsIdleCleanup || supportsCodeSafety || supportsAgentLimit)
+    !(
+      supportsResume ||
+      supportsIdleCleanup ||
+      supportsCodeSafety ||
+      supportsAgentLimit ||
+      supportsWorktreeDirectory
+    )
   ) {
     return null;
   }
@@ -484,6 +492,7 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
         <AgentLimitRow serverId={serverId} />
         {supportsIdleCleanup ? <IdleRuntimeCleanupRow serverId={serverId} /> : null}
         {supportsCodeSafety ? <CodeSafetyWarningsRow serverId={serverId} /> : null}
+        {supportsWorktreeDirectory ? <WorktreeDirectoryRow serverId={serverId} /> : null}
       </SettingsCard>
     </SettingsSection>
   );

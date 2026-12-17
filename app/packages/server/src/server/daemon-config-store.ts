@@ -79,6 +79,7 @@ const HOST_PREFERENCE_DEFAULTS = {
   codeWarnings: true,
   notifyActiveClientFirst: false,
   maxRunningAgents: 0,
+  worktreeDirectory: "",
   // "When a limit is hit": no default and no workspace choice until the owner makes one.
   whenUsageRunsOut: {},
 } as const;
@@ -444,6 +445,7 @@ const RELOADABLE_PATHS = [
   "daemon.codeWarnings",
   "daemon.notifyActiveClientFirst",
   "daemon.maxRunningAgents",
+  "daemon.worktreeDirectory",
   "daemon.whenUsageRunsOut",
   "daemon.chordsBotsOnOwnComputer",
   "daemon.appendSystemPrompt",
@@ -498,6 +500,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.codeWarnings", "codeWarnings"],
   ["daemon.notifyActiveClientFirst", "notifyActiveClientFirst"],
   ["daemon.maxRunningAgents", "maxRunningAgents"],
+  ["daemon.worktreeDirectory", "worktreeDirectory"],
   ["daemon.whenUsageRunsOut", "whenUsageRunsOut"],
   ["daemon.chordsBotsOnOwnComputer", "chordsBotsOnOwnComputer"],
   ["daemon.appendSystemPrompt", "appendSystemPrompt"],
