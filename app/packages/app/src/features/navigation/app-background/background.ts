@@ -215,7 +215,11 @@ export function setGlow(background: Background, value: string): Background {
 }
 
 /** Picks a glow for one Bot, or clears it with null to go back to automatic. */
-export function setBotGlow(background: Background, botId: string, value: string | null): Background {
+export function setBotGlow(
+  background: Background,
+  botId: string,
+  value: string | null,
+): Background {
   if (!botId || botId.length > 120) return background;
   if (value === null) {
     if (!Object.hasOwn(background.botGlows, botId)) return background;

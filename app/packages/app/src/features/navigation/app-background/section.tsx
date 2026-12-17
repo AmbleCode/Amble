@@ -3,7 +3,15 @@
 // Copyright (c) 2026 Hermes Conduit
 // Changes for Amble: React Native controls, Amble's words and locales, a glow colour of its own,
 // no per-bot backgrounds, no file limits.
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { dotsRepository } from "@/features/agent-session/bots/device-store";
 import type { Dot } from "@/features/agent-session/bots/model";
 import { Image, View } from "react-native";
@@ -389,18 +397,19 @@ function GlowControls({ background, update, words }: EditProps) {
     <View style={styles.controls}>
       <ColorField id="glow" label={words("glowColor")} value={background.glow} onChange={change} />
       {bots.map((bot) => (
-        <BotGlowField key={bot.id} bot={bot} background={background} update={update} words={words} />
+        <BotGlowField
+          key={bot.id}
+          bot={bot}
+          background={background}
+          update={update}
+          words={words}
+        />
       ))}
     </View>
   );
 }
 
-function BotGlowField({
-  bot,
-  background,
-  update,
-  words,
-}: EditProps & { bot: Dot }) {
+function BotGlowField({ bot, background, update, words }: EditProps & { bot: Dot }) {
   const change = useCallback(
     (value: string) => update(setBotGlow(background, bot.id, value)),
     [background, bot.id, update],
@@ -420,7 +429,12 @@ function BotGlowField({
       />
       {picked ? (
         <View style={styles.inline}>
-          <Button testID={`app-background-glow-reset-${bot.id}`} size="sm" variant="ghost" onPress={reset}>
+          <Button
+            testID={`app-background-glow-reset-${bot.id}`}
+            size="sm"
+            variant="ghost"
+            onPress={reset}
+          >
             {words("remove")}
           </Button>
         </View>

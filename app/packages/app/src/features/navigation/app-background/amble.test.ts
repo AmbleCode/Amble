@@ -48,8 +48,9 @@ describe("Amble's background setting", () => {
     expect(glowForBot(picked, bot)).toBe("#FF6B6B");
     expect(setBotGlow(picked, "writer", null).botGlows).toEqual({});
     expect(setBotGlow(picked, "writer", "red")).toBe(picked);
-    expect(normalizeBackground({ botGlows: { writer: "#ff6b6b", bad: "nope", "": "#fff" } }).botGlows)
-      .toEqual({ writer: "#FF6B6B" });
+    expect(
+      normalizeBackground({ botGlows: { writer: "#ff6b6b", bad: "nope", "": "#fff" } }).botGlows,
+    ).toEqual({ writer: "#FF6B6B" });
   });
 
   it("drops a stored picture that is not a copy on this device", () => {
