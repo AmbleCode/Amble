@@ -156,5 +156,5 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: 17,
   },
   disabled: { opacity: 0.45 },
-  error: { color: theme.colors.statusDanger, fontSize: theme.fontSize.xs },
+  error: { color: theme.colors.statusDanger, fontSize: theme.fontSize.sm },
 }));
