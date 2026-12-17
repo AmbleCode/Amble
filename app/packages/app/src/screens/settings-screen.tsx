@@ -120,7 +120,7 @@ function hostDestinationSlug(section: HostSectionSlug): HostSectionSlug {
 function SettingsBodyLoading() {
   const { t } = useTranslation();
   return (
-    <View style={styles.loadingContainer}>
+    <View style={styles.loadingContainer} testID="settings-body-loading">
       <Text style={styles.loadingText}>{t("settings.loading")}</Text>
     </View>
   );
@@ -1118,6 +1118,11 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
       if (cancelled) return;
       const node = detailPaneRef.current as unknown;
       const scope = node instanceof HTMLElement ? node : null;
+      // The body loads separately; the frames allowed for finding the row start once it is in.
+      if (scope?.querySelector('[data-testid="settings-body-loading"]')) {
+        frame = requestAnimationFrame(run);
+        return;
+      }
       if (!scope) {
         if (attempts++ < 60) frame = requestAnimationFrame(run);
         else clearSettingsReveal(intent.id);
