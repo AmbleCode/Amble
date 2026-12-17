@@ -567,6 +567,53 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
       deps.onDiagnostic?.("SLACK_RESULT_RETRY_PENDING");
     }
   }
+  function jobStartsTurn(job: SlackInboundJob): boolean {
+    return job.operation === "message" && !isSlackStopCommand(job.text);
+  }
+  async function handleJobControl(
+    connection: SlackAgentConnectionConfig,
+    revision: string,
+    job: SlackInboundJob,
+    identity: string,
+    threadKey: string,
+    run: Active,
+    conversation: SlackConversation | undefined,
+  ): Promise<boolean> {
+    if (job.operation === "stop" || (job.operation === "message" && isSlackStopCommand(job.text))) {
+      const targetJobId =
+        job.operation === "stop"
+          ? job.text
+          : activeThreadRun(connection.connectionId, revision, threadKey, job.userId, false, job.id)
+              ?.jobId;
+      await stopRequest(
+        connection,
+        revision,
+        job,
+        identity,
+        threadKey,
+        run,
+        conversation,
+        targetJobId,
+      );
+      return true;
+    }
+    if (job.operation === "steer" || job.operation === "message") {
+      const targetRun = activeThreadRun(
+        connection.connectionId,
+        revision,
+        threadKey,
+        job.userId,
+        true,
+        job.id,
+      );
+      if (job.operation === "steer" || targetRun) {
+        run.targetable = false;
+        await steerRequest(connection, revision, job, identity, run, targetRun, conversation);
+        return true;
+      }
+    }
+    return false;
+  }
   async function process(
     connection: SlackAgentConnectionConfig,
     revision: string,
@@ -574,15 +621,13 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
     key: string,
     threadKey: string,
   ) {
-    const naturalStop = job.operation === "message" && isSlackStopCommand(job.text);
-    const control = job.operation === "stop" || job.operation === "steer" || naturalStop;
     const run: Active = {
       connectionId: connection.connectionId,
       revision,
       jobId: job.id,
       threadKey,
       userId: job.userId,
-      targetable: !control,
+      targetable: jobStartsTurn(job),
       controller: new AbortController(),
       phase: "preparing",
     };
@@ -618,45 +663,8 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
         };
       });
       let conversation = (await store.load()).conversations[threadKey];
-      if (job.operation === "stop" || naturalStop) {
-        const targetJobId =
-          job.operation === "stop"
-            ? job.text
-            : activeThreadRun(
-                connection.connectionId,
-                revision,
-                threadKey,
-                job.userId,
-                false,
-                job.id,
-              )?.jobId;
-        await stopRequest(
-          connection,
-          revision,
-          job,
-          identity,
-          threadKey,
-          run,
-          conversation,
-          targetJobId,
-        );
+      if (await handleJobControl(connection, revision, job, identity, threadKey, run, conversation))
         return;
-      }
-      if (job.operation === "steer" || job.operation === "message") {
-        const targetRun = activeThreadRun(
-          connection.connectionId,
-          revision,
-          threadKey,
-          job.userId,
-          true,
-          job.id,
-        );
-        if (job.operation === "steer" || targetRun) {
-          run.targetable = false;
-          await steerRequest(connection, revision, job, identity, run, targetRun, conversation);
-          return;
-        }
-      }
       if (!conversation) {
         if (Object.keys((await store.load()).conversations).length >= MAX_SLACK_CONVERSATIONS)
           throw new SlackHostError("SLACK_CONVERSATION_LIMIT");
@@ -839,6 +847,11 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
       });
     return task;
   }
+  function isStopJob(job: SlackInboundJob): boolean {
+    return (
+      job.operation === "stop" || (job.operation === "message" && isSlackStopCommand(job.text))
+    );
+  }
   async function refuseDuringDrain(connection: SlackAgentConnectionConfig, job: SlackInboundJob) {
     deps.onDiagnostic?.("SLACK_DRAIN_LEASED_MESSAGE");
     await deps.transport
@@ -853,6 +866,21 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
         lifetime.signal,
       )
       .catch(() => deps.onDiagnostic?.("SLACK_RESULT_FAILED"));
+  }
+  function admitPolledJob(
+    connection: SlackAgentConnectionConfig,
+    revision: string,
+    job: SlackInboundJob,
+  ) {
+    if (!slackJobIsAdmissible(job)) return;
+    if (draining && !isStopJob(job)) {
+      // The broker leased a message anyway. It cannot be given back, so say it was not run.
+      void refuseDuringDrain(connection, job);
+      return;
+    }
+    void accept(connection, revision, job).catch(() => {
+      deps.onDiagnostic?.("SLACK_JOB_INVALID");
+    });
   }
   async function pollOnce() {
     if (disposed) return;
@@ -869,20 +897,7 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
           ? await deps.transport.pollStops!(grant.connection, lifetime.signal)
           : await deps.transport.poll(grant.connection, lifetime.signal);
         if (jobs.length > 10) throw new SlackHostError("SLACK_POLL_BOUNDS");
-        for (const job of jobs) {
-          if (!slackJobIsAdmissible(job)) continue;
-          const stopLike =
-            job.operation === "stop" ||
-            (job.operation === "message" && isSlackStopCommand(job.text));
-          if (draining && !stopLike) {
-            // The broker leased a message anyway. It cannot be given back, so say it was not run.
-            void refuseDuringDrain(grant.connection, job);
-            continue;
-          }
-          void accept(grant.connection, grant.revision, job).catch(() => {
-            deps.onDiagnostic?.("SLACK_JOB_INVALID");
-          });
-        }
+        for (const job of jobs) admitPolledJob(grant.connection, grant.revision, job);
       } catch (error) {
         if (error instanceof SlackHostError && error.code === "SLACK_BROKER_AUTH_DENIED") {
           deps.onDiagnostic?.("SLACK_BROKER_AUTH_DENIED");

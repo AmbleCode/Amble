@@ -844,7 +844,7 @@ ${withIntents.text}`,
     const fallback = room.bots.find(({ name }) => name === room.defaultBot);
     return { bot: namedBot(message.text, room.bots) ?? fallback, shared: room.shared };
   }
-  async function room(
+  async function setRoom(
     surface: ChannelRoomSurface,
     connectionId: string,
     channelId: string,
@@ -1458,7 +1458,7 @@ ${item.text}`
   };
   const api = {
     /** Owner-only: reads (value absent), removes (null) or replaces a channel's Bots. */
-    room,
+    room: setRoom,
     list,
     configure(input: ChannelAgentConnectionConfig, admission: ChannelManagementAdmission) {
       admission.assertCurrent();

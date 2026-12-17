@@ -91,6 +91,9 @@ describe("Slack host authorization and durable lifecycle", () => {
     expect(path.basename(target).startsWith("amble-slack-fixture-")).toBe(true);
     await rm(target, { recursive: true, force: true });
   });
+  function resultJobIds() {
+    return vi.mocked(transport.result).mock.calls.map((call) => call[1].jobId);
+  }
   async function deliver(...jobs: SlackInboundJob[]) {
     vi.mocked(transport.poll).mockResolvedValueOnce(jobs);
     await service.pollOnce();
@@ -614,11 +617,7 @@ describe("Slack host authorization and durable lifecycle", () => {
       job({ id: "steer-1", messageTs: "123.457", text: "Please do the tests first." }),
     ]);
     await service.pollOnce();
-    await vi.waitFor(() =>
-      expect(vi.mocked(transport.result).mock.calls.map((call) => call[1].jobId)).toContain(
-        "steer-1",
-      ),
-    );
+    await vi.waitFor(() => expect(resultJobIds()).toContain("steer-1"));
     expect(execution.steer).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ id: "steer-1", text: "Please do the tests first." }),
@@ -651,11 +650,7 @@ describe("Slack host authorization and durable lifecycle", () => {
       job({ id: "steer-1", operation: "steer", messageTs: "123.457", text: "go ahead" }),
     ]);
     await service.pollOnce();
-    await vi.waitFor(() =>
-      expect(vi.mocked(transport.result).mock.calls.map((call) => call[1].jobId)).toContain(
-        "steer-1",
-      ),
-    );
+    await vi.waitFor(() => expect(resultJobIds()).toContain("steer-1"));
     expect(
       vi.mocked(transport.result).mock.calls.find((call) => call[1].jobId === "steer-1")![1],
     ).toMatchObject({
