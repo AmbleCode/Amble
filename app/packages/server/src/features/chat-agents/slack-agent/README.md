@@ -25,6 +25,21 @@ or reaction event subscription). A relay would have to send an authenticated `so
 job with the actor; this host deliberately ignores those until a separately reviewed design
 authorizes them.
 
+## When to speak
+
+Per-channel `whenToSpeak` in `channel-rooms` is off by default. The hosted Slack relay contract
+must deliver an unmentioned channel message as a job with `mentioned: false` (and mark Bot/app
+authors with `actorKind` and reactions/edits with `source`). Without that relay field an
+unmentioned message never arrives, and this host does not subscribe to Slack message events
+itself. For an authorised unmentioned message in a channel with `mode: "when-needed"`,
+`BotsWorkflowsService.wrapSlackExecution` calls a separate tool-free classifier
+(`reply-classifier.ts`, `tools: []`, bounded JSON text as untrusted data, no connection
+credentials or conversation history). Any classifier error, missing model, malformed answer or
+tool request fails closed with no reply. Unauthorised senders, Bot/app authors, reactions and
+edited history never reach the classifier or start a run. The prompt app's Socket Mode socket
+handles interactive payloads only; receiving unmentioned Slack events would need its manifest to
+subscribe to message events (and the host to route them), so it is not used as a workaround.
+
 Focused tests use `vitest.config.ts` to avoid repository dotenv setup and live providers. Run from the repository root:
 
 ```powershell

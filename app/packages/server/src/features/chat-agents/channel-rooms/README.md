@@ -16,3 +16,6 @@ behaves as before.
   relay only carries the Owner's messages, so there is no group conversation. A channel with a
   tools review keeps its one Bot.
 - Messages from accounts listed as other bots are ignored in a configured channel.
+- Slack `whenToSpeak` is optional and off (`mode: "off"`) by default; `mode: "when-needed"` uses
+  a per-channel tool-free classifier only for authorised unmentioned messages delivered by the
+  relay with `mentioned: false`. Errors fail closed with no reply. See the Slack host README.

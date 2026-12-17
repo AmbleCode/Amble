@@ -1,6 +1,10 @@
 import type { ChannelRoom, ChannelRoomBot } from "@getpaseo/protocol/channel-rooms";
 
-export const emptyChannelRoom = (): ChannelRoom => ({ bots: [], defaultBot: null, shared: false });
+export const emptyChannelRoom = (): ChannelRoom => ({
+  bots: [],
+  defaultBot: null,
+  shared: false,
+});
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
