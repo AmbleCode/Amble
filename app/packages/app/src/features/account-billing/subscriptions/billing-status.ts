@@ -2,6 +2,7 @@ import type {
   BillingCloud,
   BillingCloudState,
   BillingCode,
+  BillingFounding,
   BillingReferral,
   BillingReferralRedemption,
   BillingStatus,
@@ -22,6 +23,7 @@ const CODES = new Set<BillingCode>([
   "BILLING_ALREADY_SUBSCRIBED",
   "BILLING_DOWNGRADE_NOT_ALLOWED",
   "BILLING_CLOUD_INCLUDED",
+  "BILLING_FOUNDING_UNAVAILABLE",
   "REFERRAL_INVALID",
   "REFERRAL_SELF",
   "REFERRAL_ALREADY_REDEEMED",
@@ -450,6 +452,32 @@ export function currentTierFromBilling(status: BillingTierView | null): HeldTier
   // COMPAT(billingTier): a bridge/server that predates per-tier prices reports
   // only `aiTier` for its single offer. Remove once the bridge always sends `tier`.
   return status.aiTier ? "ai" : "premium";
+}
+
+/** The server's founding block, or nothing: a malformed reply must never quote a price. */
+export function publicFounding(value: unknown): BillingFounding | null {
+  const input = (value || {}) as Partial<BillingFounding>;
+  const { priceCents, limit, remaining, member } = input;
+  if (!Number.isSafeInteger(priceCents) || !(priceCents! > 0)) return null;
+  if (!Number.isSafeInteger(limit) || !(limit! > 0)) return null;
+  if (member === true)
+    return { priceCents: priceCents!, limit: limit!, member: true, remaining: null };
+  if (!Number.isSafeInteger(remaining) || !(remaining! > 0) || remaining! > limit!) return null;
+  return { priceCents: priceCents!, limit: limit!, member: false, remaining: remaining! };
+}
+
+function reportedFounding(input: {
+  readonly founding?: unknown;
+  readonly heldPriceCents?: unknown;
+}): Pick<BillingStatus, "founding" | "heldPriceCents"> {
+  const founding = publicFounding(input.founding);
+  const held = input.heldPriceCents;
+  return {
+    ...(founding ? { founding } : {}),
+    ...(typeof held === "number" && Number.isSafeInteger(held) && held > 0
+      ? { heldPriceCents: held }
+      : {}),
+  };
 }
 
 /**

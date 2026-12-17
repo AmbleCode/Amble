@@ -31,6 +31,7 @@ export type BillingCode =
   | "BILLING_ALREADY_SUBSCRIBED"
   | "BILLING_DOWNGRADE_NOT_ALLOWED"
   | "BILLING_CLOUD_INCLUDED"
+  | "BILLING_FOUNDING_UNAVAILABLE"
   | "REFERRAL_INVALID"
   | "REFERRAL_SELF"
   | "REFERRAL_ALREADY_REDEEMED"
@@ -57,6 +58,13 @@ export interface BillingUpgrade {
   readonly remainingDays: number;
   readonly periodDays: number;
   readonly leftoverPolicy: "forfeited";
+}
+
+export interface BillingFounding {
+  readonly priceCents: number;
+  readonly limit: number;
+  readonly member: boolean;
+  readonly remaining: number | null;
 }
 
 export interface BillingReferralRedemption {
@@ -97,6 +105,8 @@ export interface BillingCloud {
 }
 
 export interface BillingStatus {
+  readonly founding?: BillingFounding;
+  readonly heldPriceCents?: number;
   readonly enabled: boolean;
   readonly status: string;
   readonly interval: BillingInterval | null;
@@ -152,6 +162,8 @@ export interface BillingRequest {
   readonly seats?: number;
   /** The friend's code, only for a redemption. SQL owns normalization. */
   readonly code?: string;
+  /** Checkout only: the app showed the founding price, so the server must honour or refuse it. */
+  readonly founding?: true;
 }
 
 export interface BillingTransport {
@@ -169,6 +181,7 @@ const CODES = new Set<string>([
   "BILLING_ALREADY_SUBSCRIBED",
   "BILLING_DOWNGRADE_NOT_ALLOWED",
   "BILLING_CLOUD_INCLUDED",
+  "BILLING_FOUNDING_UNAVAILABLE",
   "REFERRAL_INVALID",
   "REFERRAL_SELF",
   "REFERRAL_ALREADY_REDEEMED",
@@ -416,6 +429,26 @@ export function publicReferral(value: unknown): BillingReferral | null {
   });
 }
 
+/** The founding block and a retired held price, only when the reply states a sound one. */
+function reportedFounding(input: {
+  readonly founding?: unknown;
+  readonly heldPriceCents?: unknown;
+}): Pick<BillingStatus, "founding" | "heldPriceCents"> {
+  const value = (input.founding || {}) as Partial<BillingFounding>;
+  const priceCents = boundedAmount(value.priceCents);
+  const limit = boundedAmount(value.limit);
+  const remaining = value.member === true ? null : boundedAmount(value.remaining);
+  const held = boundedAmount(input.heldPriceCents);
+  const founding =
+    priceCents !== null && limit !== null && (value.member === true || remaining !== null)
+      ? Object.freeze({ priceCents, limit, member: value.member === true, remaining })
+      : null;
+  return {
+    ...(founding ? { founding } : {}),
+    ...(held !== null ? { heldPriceCents: held } : {}),
+  };
+}
+
 /** `store` only when the reply states it; an omitted or unrecognised value stays absent. */
 function reportedStore(value: unknown): Pick<BillingStatus, "store"> {
   return value === null || value === "apple" || value === "google" ? { store: value } : {};
@@ -458,6 +491,7 @@ export function publicBillingStatus(value: unknown): BillingStatus {
     aiTier: input.aiTier === true,
     hasCustomer: input.hasCustomer === true,
     ...reportedStore(input.store),
+    ...reportedFounding(input),
     paidUntil: boundedPaidUntil(input.paidUntil),
     cancelAtPeriodEnd: input.cancelAtPeriodEnd === true,
     upgrade: publicUpgrade(input.upgrade),
@@ -538,6 +572,8 @@ function validateInput(input: BillingRequest): void {
     if (typeof input.code !== "string" || !REFERRAL_CODE.test(input.code))
       throw new BillingError("BILLING_REQUEST_INVALID");
   } else if (input.code !== undefined) throw new BillingError("BILLING_REQUEST_INVALID");
+  if (input.founding !== undefined && (input.action !== "checkout" || input.founding !== true))
+    throw new BillingError("BILLING_REQUEST_INVALID");
 }
 
 /** Only a Stripe-hosted URL may leave main, and only for its matching action. */
@@ -621,6 +657,7 @@ export function createBillingTransport(
                   interval: input.interval,
                   ...(input.tier ? { tier: input.tier } : {}),
                   ...(input.tier === "business" ? { seats: input.seats } : {}),
+                  ...(input.founding ? { founding: true } : {}),
                 }
               : {}),
             ...(input.action === "upgrade" ? { tier: input.tier } : {}),

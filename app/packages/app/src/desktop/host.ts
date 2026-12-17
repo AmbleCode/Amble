@@ -654,6 +654,7 @@ export type BillingCode =
   | "BILLING_ALREADY_SUBSCRIBED"
   | "BILLING_DOWNGRADE_NOT_ALLOWED"
   | "BILLING_CLOUD_INCLUDED"
+  | "BILLING_FOUNDING_UNAVAILABLE"
   | "REFERRAL_INVALID"
   | "REFERRAL_SELF"
   | "REFERRAL_ALREADY_REDEEMED"
@@ -680,6 +681,14 @@ export interface BillingUpgrade {
   readonly remainingDays: number;
   readonly periodDays: number;
   readonly leftoverPolicy: "forfeited";
+}
+
+/** The founding price. `remaining` is null for someone who already holds it. */
+export interface BillingFounding {
+  readonly priceCents: number;
+  readonly limit: number;
+  readonly member: boolean;
+  readonly remaining: number | null;
 }
 
 export interface BillingReferralRedemption {
@@ -733,6 +742,10 @@ export interface BillingCloud {
  * older bridge that does not send them still parses.
  */
 export interface BillingStatus {
+  /** The founding offer or membership; absent when the server reports neither. */
+  readonly founding?: BillingFounding | null;
+  /** What this account pays when that differs from the listed price (a retired yearly price). */
+  readonly heldPriceCents?: number | null;
   readonly enabled: boolean;
   readonly status: string;
   readonly interval: BillingInterval | null;
