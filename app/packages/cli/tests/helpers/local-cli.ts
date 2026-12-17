@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { $, ProcessPromise } from "zx";
 import { join } from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -18,7 +19,7 @@ export function runLocalPaseo(
     cwd,
     env: {
       ...Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+        Object.entries(process.env).filter(([key]) => !/^(?:AMBLE|LYRE|PASEO)_/.test(key)),
       ),
       ...env,
       HOME: cliHome,

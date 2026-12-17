@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, it } from "vitest";
 import {
   chmodSync,
@@ -103,6 +104,32 @@ describe("terminal worker runtime copy", () => {
       const helper = path.join(nodePty, "prebuilds", `${process.platform}-${process.arch}`);
       expect(statSync(path.join(helper, "spawn-helper")).mode & 0o111).toBe(0o111);
     }
+  });
+
+  it("copies the worker executable into the runtime copy when one is given", () => {
+    const home = makeDir("tw-runtime-home-");
+    const executableSource = path.join(makeDir("tw-executable-"), "Amble.exe");
+    writeFileSync(executableSource, "the installed executable");
+    const entry = prepareTerminalWorkerRuntime({
+      paseoHome: home,
+      paseoVersion: "1.0.0",
+      ...makeSources(),
+      executableSource,
+    });
+
+    const directory = path.join(terminalWorkerDirectory(home), entry.runtime!);
+    expect(entry.executablePath).toBe(path.join(directory, "Amble.exe"));
+    expect(readFileSync(entry.executablePath!, "utf8")).toBe("the installed executable");
+    // A copy from before the executable was included is completed rather than reused.
+    rmSync(entry.executablePath!);
+    const repaired = prepareTerminalWorkerRuntime({
+      paseoHome: home,
+      paseoVersion: "1.0.0",
+      ...makeSources(),
+      executableSource,
+    });
+    expect(repaired.executablePath).toBe(entry.executablePath);
+    expect(readFileSync(repaired.executablePath!, "utf8")).toBe("the installed executable");
   });
 
   it("reuses a finished copy of the same content and makes a new one for a different build", () => {

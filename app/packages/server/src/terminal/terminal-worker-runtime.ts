@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash, randomUUID } from "node:crypto";
 import {
   chmodSync,
@@ -45,6 +46,11 @@ export interface TerminalWorkerEntry {
   execArgv: string[];
   /** The copy's directory name under terminal-worker/, or null when run from source. */
   runtime: string | null;
+  /**
+   * The executable in the copy to run the worker with. Set on Windows desktop builds so the
+   * worker does not hold open the installed Electron executable an update replaces.
+   */
+  executablePath?: string;
 }
 
 function sourceExecArgv(): string[] {
@@ -89,6 +95,14 @@ export function resolveTerminalWorkerEntry(input: {
     paseoVersion: input.paseoVersion,
     bundleDirectory,
     nodePtyDirectory,
+    // Windows locks a running .exe, and an NSIS update replaces everything under the install
+    // directory. A desktop worker therefore runs from a copy of the Electron executable in its
+    // own home runtime directory; macOS and Linux can unlink the running binary and keep using
+    // the installed one. Only Electron needs this: a standalone daemon's node.exe is not part
+    // of the package an npm update replaces.
+    ...(process.platform === "win32" && process.versions.electron
+      ? { executableSource: process.execPath }
+      : {}),
   });
 }
 
@@ -139,8 +153,11 @@ function copyNodePty(source: string, destination: string): void {
   }
 }
 
-function isCompleteRuntime(directory: string): boolean {
-  return existsSync(path.join(directory, RUNTIME_MARKER));
+function isCompleteRuntime(directory: string, executableName: string | null = null): boolean {
+  return (
+    existsSync(path.join(directory, RUNTIME_MARKER)) &&
+    (executableName === null || existsSync(path.join(directory, executableName)))
+  );
 }
 
 /**
@@ -152,17 +169,25 @@ export function prepareTerminalWorkerRuntime(input: {
   paseoVersion: string;
   bundleDirectory: string;
   nodePtyDirectory: string;
+  /** An executable to copy into the runtime copy (Windows desktop, see resolveTerminalWorkerEntry). */
+  executableSource?: string;
+  /** Name inside the copy; defaults to the source file's name. */
+  executableName?: string;
 }): TerminalWorkerEntry {
   const root = terminalWorkerDirectory(input.paseoHome);
   ensurePrivateDirectory(root);
   const name = runtimeName(input);
   const directory = path.join(root, name);
-  const entry = {
+  const executableName = input.executableSource
+    ? (input.executableName ?? path.basename(input.executableSource))
+    : null;
+  const entry: TerminalWorkerEntry = {
     scriptPath: path.join(directory, TERMINAL_WORKER_BUNDLE_NAME),
     execArgv: [],
     runtime: name,
+    ...(executableName ? { executablePath: path.join(directory, executableName) } : {}),
   };
-  if (isCompleteRuntime(directory)) return entry;
+  if (isCompleteRuntime(directory, executableName)) return entry;
 
   // An interrupted copy left behind: no worker can be running from it.
   rmSync(directory, { recursive: true, force: true });
@@ -178,6 +203,9 @@ export function prepareTerminalWorkerRuntime(input: {
       path.join(temporary, "shell-integration"),
     );
     copyNodePty(input.nodePtyDirectory, path.join(temporary, "node_modules", "node-pty"));
+    if (input.executableSource && executableName) {
+      copyTree(input.executableSource, path.join(temporary, executableName));
+    }
     writeFileSync(
       path.join(temporary, RUNTIME_MARKER),
       `${JSON.stringify({ paseoVersion: input.paseoVersion, copiedAt: new Date().toISOString() })}\n`,
@@ -185,7 +213,7 @@ export function prepareTerminalWorkerRuntime(input: {
     renameSync(temporary, directory);
   } catch (error) {
     rmSync(temporary, { recursive: true, force: true });
-    if (isCompleteRuntime(directory)) return entry;
+    if (isCompleteRuntime(directory, executableName)) return entry;
     throw new TerminalWorkerRuntimeError(
       `Cannot copy the terminal worker into ${directory}: ${error instanceof Error ? error.message : String(error)}`,
       { cause: error },

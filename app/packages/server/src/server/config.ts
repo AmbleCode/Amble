@@ -596,6 +596,18 @@ function resolveUsageEnabled(persisted: ReturnType<typeof loadPersistedConfig>):
   return persisted.daemon?.usage?.enabled !== false;
 }
 
+// Terminals survive a host restart or update in the detached worker unless switched off. An
+// explicit environment value wins over config.json; absence, true and anything unreadable (config
+// validation already rejected that) keep the default on.
+function resolveTerminalSurvival(
+  env: NodeJS.ProcessEnv,
+  persisted: ReturnType<typeof loadPersistedConfig>,
+): boolean {
+  const fromEnv = parseBooleanEnv(readAmbleEnv(env, "TERMINAL_SURVIVAL"));
+  if (fromEnv !== undefined) return fromEnv;
+  return persisted.daemon?.terminalSurvival !== false;
+}
+
 function resolveToolsEnabledFromCli(cli: CliConfigOverrides | undefined): boolean | undefined {
   if (cli?.toolsEnabled !== undefined) return cli.toolsEnabled;
   // COMPAT(legacyMcpCliFlags): added in v0.18.2, remove after 2027-06-01.
@@ -694,6 +706,7 @@ export type ResolvedDaemonSettings = Pick<
   | "git"
   | "autoArchiveAfterMerge"
   | "enableTerminalAgentHooks"
+  | "terminalSurvival"
   | "appendSystemPrompt"
   | "terminalProfiles"
   | "agentProfiles"
@@ -793,6 +806,7 @@ export function resolveReloadableConfig(
     corsAllowedOrigins: resolveCorsAllowedOrigins(env, persisted),
     git: resolveGitProcessConfig(env, persisted),
     enableTerminalAgentHooks: persisted.daemon?.enableTerminalAgentHooks ?? false,
+    terminalSurvival: resolveTerminalSurvival(env, persisted),
     skillSelection: persisted.agents?.skills?.selection,
     orchestration: persisted.agents?.orchestration,
     pluginsEnabled: persisted.pluginsEnabled ?? false,
@@ -891,6 +905,7 @@ function resolveCoreDaemonOverridePaths(
     paths.push("daemon.git.maxProcessConcurrency");
   }
   if (env.PASEO_APP_BASE_URL !== undefined) paths.push("app.baseUrl");
+  if (readAmbleEnv(env, "TERMINAL_SURVIVAL") !== undefined) paths.push("daemon.terminalSurvival");
   if (env.PASEO_PASSWORD?.trim()) paths.push("daemon.auth.password");
   return paths;
 }

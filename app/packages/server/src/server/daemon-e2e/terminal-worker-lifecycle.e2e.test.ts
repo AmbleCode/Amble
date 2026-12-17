@@ -103,14 +103,21 @@ async function getAvailablePort(): Promise<number> {
 }
 
 async function startSupervisor(
-  options: { home?: string; port?: number; pathPrefix?: string } = {},
+  options: {
+    home?: string;
+    port?: number;
+    pathPrefix?: string;
+    env?: Record<string, string>;
+  } = {},
 ): Promise<Harness> {
   const home = options.home ?? mkdtempSync(path.join(tmpdir(), "tw-life-"));
   const workDir = path.join(home, "work");
   mkdirSync(workDir, { recursive: true });
   const port = options.port ?? (await getAvailablePort());
   const env: NodeJS.ProcessEnv = {
-    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_"))),
+    ...Object.fromEntries(
+      Object.entries(process.env).filter(([key]) => !/^(?:AMBLE|LYRE|PASEO)_/.test(key)),
+    ),
     HOME: home,
     USERPROFILE: home,
     PASEO_HOME: home,
@@ -121,6 +128,7 @@ async function startSupervisor(
     PASEO_DICTATION_ENABLED: "0",
     PASEO_VOICE_MODE_ENABLED: "0",
     CI: "true",
+    ...options.env,
   };
   if (options.pathPrefix) {
     env.PATH = `${options.pathPrefix}${path.delimiter}${env.PATH ?? ""}`;
@@ -401,6 +409,80 @@ describe("terminals across daemon restarts", { timeout: 240_000 }, () => {
     expect((await liveRecords(harness.home)).every((record) => record.pid !== workerPid)).toBe(
       true,
     );
+    await client.close();
+  });
+
+  test("a long-running command survives a daemon restart and reattaches to the same process", async () => {
+    const harness = await startSupervisor();
+    let client = await connect(harness);
+    const workspaceId = await createWorkspace(client, harness);
+    const pidFile = path.join(harness.workDir, "long-running.pid");
+    const script = `
+      require("node:fs").writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));
+      console.log("LONG-RUNNING-STARTED");
+      let tick = 0;
+      setInterval(() => console.log("TICK-" + (++tick)), 100);
+    `;
+    const created = await client.createTerminal(harness.workDir, "long-running", undefined, {
+      workspaceId,
+      command: process.execPath,
+      args: ["-e", script],
+    });
+    if (!created.terminal) throw new Error(created.error ?? "terminal creation failed");
+    const terminalId = created.terminal.id;
+    const programPid = await waitFor(
+      () => (existsSync(pidFile) ? Number(readFileSync(pidFile, "utf8")) : null),
+      "long-running command did not write its pid",
+      10_000,
+    );
+    extraPids.add(programPid);
+    await waitForScreen(client, terminalId, "LONG-RUNNING-STARTED");
+    const ticksBefore = (screenText: string) =>
+      Math.max(0, ...[...screenText.matchAll(/TICK-(\d+)/g)].map((match) => Number(match[1])));
+    const before = await waitFor(
+      async () => {
+        const last = ticksBefore(await screen(client, terminalId));
+        return last > 0 ? last : null;
+      },
+      "long-running command did not print a tick",
+      10_000,
+    );
+    const workerPid = (await currentWorkerRecord(harness.home)).pid;
+    const daemonPid = await daemonWorkerPid(client);
+
+    await client.restartServer("settings_update");
+    await client.close();
+    client = await waitForReplacement(harness, daemonPid);
+
+    expect(isAlive(programPid)).toBe(true);
+    expect((await currentWorkerRecord(harness.home)).pid).toBe(workerPid);
+    expect(
+      (await client.listTerminals(undefined, undefined, {})).terminals.map((t) => t.id),
+    ).toContain(terminalId);
+    await waitFor(
+      async () => ticksBefore(await screen(client, terminalId)) > before,
+      "long-running command did not keep printing after the restart",
+      15_000,
+    );
+    expect(isAlive(programPid)).toBe(true);
+    await client.close();
+  });
+
+  test("switching terminal survival off keeps terminals in the daemon and closes them on restart", async () => {
+    const harness = await startSupervisor({ env: { PASEO_TERMINAL_SURVIVAL: "0" } });
+    let client = await connect(harness);
+    const workspaceId = await createWorkspace(client, harness);
+    const terminal = await createMarkedTerminal(client, harness, workspaceId, "MARKER-OFF");
+    expect(await liveRecords(harness.home)).toEqual([]);
+    const daemonPid = await daemonWorkerPid(client);
+
+    await client.restartServer("settings_update");
+    await client.close();
+    client = await waitForReplacement(harness, daemonPid);
+
+    await waitUntilGone(terminal.programPid, "terminal program with survival off");
+    expect((await client.listTerminals(undefined, undefined, {})).terminals).toEqual([]);
+    expect(await liveRecords(harness.home)).toEqual([]);
     await client.close();
   });
 
