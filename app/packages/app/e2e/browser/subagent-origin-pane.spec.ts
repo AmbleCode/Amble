@@ -198,6 +198,8 @@ test("a preferred chat file link still opens beside its right-pane agent", async
 test("MCP delegates to self and B and opens both qualified children in ordinary conversations", async ({
   page,
 }) => {
+  // Starts two computers and three agents, then closes them all.
+  test.slow();
   const fleet = await delegateFleetThroughMcp();
   let appSockets = 0;
   let routeOpens = 0;

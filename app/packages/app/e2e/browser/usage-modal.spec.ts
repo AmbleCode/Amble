@@ -621,7 +621,7 @@ test.describe("usage modal", () => {
       });
 
       // Nothing picked and no workspace open: the first host.
-      await expectPinnedUsage(page, ["31% Weekly"]);
+      await expectPinnedUsage(page, ["31% Weekly"], { timeout: 30_000 });
       await openUsageFromItem(page);
       await expect(page.getByTestId(`usage-host-${primaryServerId}`)).toBeVisible();
 

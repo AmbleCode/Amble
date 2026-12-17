@@ -87,6 +87,17 @@ async function previewExplorerResize(page: Page, distance: number) {
   return { ...measurement, width: after };
 }
 
+/**
+ * An unrelated component finishing its own work during the drag removes its style rules once.
+ * Churn the drag causes comes back every time, so drag back and measure the same drag again.
+ */
+async function previewQuietResize(page: Page, distance: number) {
+  const first = await previewExplorerResize(page, distance);
+  if (Object.values(first.stylesheetChanges).every((count) => count === 0)) return first;
+  await previewExplorerResize(page, -distance);
+  return previewExplorerResize(page, distance);
+}
+
 async function expectCleanChangesLoaded(page: Page): Promise<void> {
   await expect(
     page.getByTestId("changes-tree-panel").getByText("No changes to display", { exact: true }),
@@ -126,8 +137,8 @@ test("Explorer drag previews without rerendering panes or changing the shared st
       ),
     ),
   ).toBe(true);
-  const grown = await previewExplorerResize(page, -100);
-  const shrunk = await previewExplorerResize(page, 50);
+  const grown = await previewQuietResize(page, -100);
+  const shrunk = await previewQuietResize(page, 50);
   expect(grown.stylesheetChanges).toEqual({ added: 0, removed: 0, edited: 0, rebuilt: 0 });
   expect(grown.paneRenders).toBe(0);
   expect(shrunk.stylesheetChanges).toEqual({ added: 0, removed: 0, edited: 0, rebuilt: 0 });

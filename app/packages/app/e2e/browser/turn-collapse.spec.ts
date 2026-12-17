@@ -708,6 +708,8 @@ test("loads complete long turns and preserves expansion while revealing older hi
 });
 
 test("reasoning follows Expand thinking when opening its turn", async ({ page }) => {
+  // Two settings, each with its own reloads.
+  test.slow();
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.addInitScript(() => {
     const initialSettings = { autoExpandReasoning: false, chatDisplay: "collapseToolCalls" };

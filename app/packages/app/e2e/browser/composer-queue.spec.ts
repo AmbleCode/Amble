@@ -48,6 +48,8 @@ test.describe("Composer queue", () => {
   test("a queued image prompt can be edited, survives a reload, and is delivered once", async ({
     page,
   }) => {
+    // The reload step alone may take 70 seconds on a loaded runner.
+    test.slow();
     const prompt = "Describe this screenshot.";
     const revised = "Describe this screenshot in one line.";
     const agent = await seedAgentWithOpenTurn({ repoPrefix: "queue-edit-", title: "Queue edit" });

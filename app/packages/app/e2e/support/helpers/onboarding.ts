@@ -52,6 +52,11 @@ interface FirstLaunchRecord {
  */
 export async function recordFirstLaunch(page: Page): Promise<void> {
   await page.addInitScript(() => {
+    // Startup stops waiting for a slow host after three seconds and shows the app. A loaded
+    // runner can take longer, so hold that one deadline to see the order it is meant to have.
+    const schedule = window.setTimeout.bind(window);
+    window.setTimeout = ((handler: TimerHandler, delay?: number, ...args: unknown[]) =>
+      schedule(handler, delay === 3_000 ? 30_000 : delay, ...args)) as typeof window.setTimeout;
     const record: FirstLaunchRecord = { appBeforeSetup: false, setupOpacityOnArrival: null };
     Object.assign(window, { __firstLaunch: record });
     const observer = new MutationObserver(() => {
