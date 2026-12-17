@@ -1,4 +1,4 @@
-AMBLE — THIRD-PARTY LICENSES AND ACKNOWLEDGMENTS
+AMBLE â€” THIRD-PARTY LICENSES AND ACKNOWLEDGMENTS
 Notice revision: 2026-12-13
 
 The Amble code is licensed under the Apache License, Version 2.0 (see LICENSE
@@ -34,7 +34,7 @@ rendering and copy handling by derrickzhde (derrickzhde/paseo) are included unde
 Apache-2.0 and were changed by Amble. The Paseo copyright and Apache license
 reproduced below apply. No additional NOTICE file was identified for these paths.
 
-GET-BB/BB — MIT License
+GET-BB/BB â€” MIT License
 Source: https://github.com/get-bb/bb
 Revision: feac1ee3f2bd688486932c96b30e91faefe5bd5f
 Copyright (c) 2026 Michael Yong
@@ -66,88 +66,88 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-KEEFEERE/PASEO-APP — Apache License, Version 2.0
+KEEFEERE/PASEO-APP â€” Apache License, Version 2.0
 Ukrainian locale strings and console-transcript highlighting by Chechulin Serhii
 (keefeere/paseo-app) are included under Apache-2.0 and were changed by Amble, in
 app/packages/app/src/i18n/resources/uk.ts and app/packages/highlight/src/parsers.ts.
 That license text is identical to the Paseo Apache-2.0 text reproduced below
 (Copyright (c) 2025-present Mohamed Boudra).
 
-PLUGIN ADAPTATIONS — MIT License
+PLUGIN ADAPTATIONS â€” MIT License
 app/plugins/worktree-include: Copyright (c) 2026 Carlos Precioso.
 app/plugins/openrouter-host-usage-source: Copyright (c) 2026 Sian Lerk Lau.
 Each plugin folder keeps its MIT LICENSE, reproduced below.
 
-CODE SYNTAX GRAMMARS — MIT License
+CODE SYNTAX GRAMMARS â€” MIT License
 Generated Lezer grammars, reduced to pure parser primitives, in
 app/packages/highlight/src:
-  nix/ — @replit/codemirror-lang-nix 6.0.1, Copyright (c) 2021 Replit
-  csharp/ — @replit/codemirror-lang-csharp 6.2.0, Copyright (c) 2021 Replit
-  svelte/ — @replit/codemirror-lang-svelte 6.0.0, Copyright (c) 2021 Replit
-  hcl/ — codemirror-lang-hcl 0.2.0, Copyright (C) 2021 Marijn Haverbeke and others
+  nix/ â€” @replit/codemirror-lang-nix 6.0.1, Copyright (c) 2021 Replit
+  csharp/ â€” @replit/codemirror-lang-csharp 6.2.0, Copyright (c) 2021 Replit
+  svelte/ â€” @replit/codemirror-lang-svelte 6.0.0, Copyright (c) 2021 Replit
+  hcl/ â€” codemirror-lang-hcl 0.2.0, Copyright (C) 2021 Marijn Haverbeke and others
 The HCL grammar's LICENSE is kept beside it. The MIT texts are reproduced below.
 The Astro grammar keeps its own notice (Astro highlighting component).
 
-MUSE CODE SDK — MIT License
+MUSE CODE SDK â€” MIT License
 Source: https://github.com/meta-models/muse-code-sdk
 Copyright (c) Meta Platforms, Inc. and affiliates
 app/plugins/muse-provider/server/msp.d.ts holds the SDK's protocol type
 declarations. The MIT text is reproduced below.
 
-BB SIDE CHAT — MIT License
+BB SIDE CHAT â€” MIT License
 Source: https://github.com/get-bb/bb (commit feac1ee3f2bd688486932c96b30e91faefe5bd5f)
 Copyright (c) 2026 Michael Yong
 Files in app/packages/app/src/features/conversations/side-chat/ adapt behavior and UI
 from plugins/side-chat. The MIT text is reproduced below.
 
-PASEO — application source, Apache License, Version 2.0
+PASEO â€” application source, Apache License, Version 2.0
 Source: https://github.com/getpaseo/paseo
 Copyright (c) 2025-present Mohamed Boudra
 Amble includes and modifies this application source. The complete license,
 including its copyright and third-party exception preamble, is reproduced below.
 Its incorporated third-party components keep their own licenses and notices.
 
-I18NEXT — MIT License
+I18NEXT â€” MIT License
 Source: https://github.com/i18next/i18next
 The license follows below.
 
-DESKPAD CGIRTUALDISPLAY DECLARATIONS — MIT License
+DESKPAD CGIRTUALDISPLAY DECLARATIONS â€” MIT License
 Source: https://github.com/Stengo/DeskPad
 Declarations and a virtual-display creation pattern adapted for the macOS helper.
 The license follows below.
 
-SOURCE SANS 3 — SIL Open Font License 1.1
+SOURCE SANS 3 â€” SIL Open Font License 1.1
 The unmodified Adobe Source Sans 3 upright and italic fonts are bundled under
 SIL OFL-1.1. Source: https://github.com/adobe-fonts/source-sans
 The complete font license follows below.
 
-QUERY-STRING AND DECODE-URI-COMPONENT — MIT License
+QUERY-STRING AND DECODE-URI-COMPONENT â€” MIT License
 query-string@7.1.3: https://github.com/sindresorhus/query-string
 decode-uri-component@0.5.0: https://github.com/SamVerschueren/decode-uri-component
 query-string is modified for decoder interoperability and plus normalization; the
 source patch marks the changes. Both MIT licenses are reproduced below.
 
-PLATFORM, LINEAR, NOTION AND TELEGRAM BRAND MARKS — CC0 1.0 Universal
+PLATFORM, LINEAR, NOTION AND TELEGRAM BRAND MARKS â€” CC0 1.0 Universal
 Path data from Simple Icons (https://github.com/simple-icons/simple-icons).
 License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
 Android, Apple, Google Play, Windows, Linux/Tux, Linear, Notion and Telegram are
 trademarks of their respective owners; CC0 grants no trademark rights and this use
 implies no affiliation or endorsement.
 
-CONNECTED APPLICATION MARKS — CC0 1.0 Universal
+CONNECTED APPLICATION MARKS â€” CC0 1.0 Universal
 Path data from Simple Icons (https://github.com/simple-icons/simple-icons).
 License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
 Dropbox, Zoom, HubSpot, Stripe, Shopify and X are trademarks of their owners; CC0
 grants no trademark rights and this use implies no affiliation or endorsement.
 
-CONNECTED APP LOGOS — MIT, Apache-2.0 and CC0 1.0 Universal
+CONNECTED APP LOGOS â€” MIT, Apache-2.0 and CC0 1.0 Universal
 Logo files that identify connected apps
 (app/packages/app/src/features/connections/connectors/icons; manifest.json records
 the source of each file). Brand logos are trademarks of their owners, shown only to
 identify the app named beside them. No logo implies affiliation or endorsement.
 Devicon 2.18.0, MIT, Copyright (c) 2015 konpa
 LobeHub Icons 1.106.0, MIT, Copyright (c) 2023 LobeHub
-SuperTinyIcons, MIT, SuperTiny Icons Copyright ⓒ 2017 Terence Eden
+SuperTinyIcons, MIT, SuperTiny Icons Copyright â“’ 2017 Terence Eden
 Developer Icons v7.1.0, MIT, Copyright (c) 2024 Sandesh Katwal aka xandemon
 Sim, Apache-2.0, Copyright 2026 Sim Studio
 Source: https://github.com/simstudioai/sim
@@ -158,7 +158,7 @@ licence below.
 Simple Icons 16.38.1, CC0 1.0 Universal.
 The licence texts are reproduced below.
 
-VSCODIUM MARK — MIT License
+VSCODIUM MARK â€” MIT License
 Source: https://github.com/VSCodium/vscodium
 Copyright (c) 2018-present The VSCodium contributors
 Copyright (c) 2018-present Peter Squicciarini
@@ -166,14 +166,14 @@ Copyright (c) 2015-present Microsoft Corporation
 The MIT notice is reproduced below. VSCodium and Visual Studio Code names and marks
 remain their owners' trademarks; the license grants no trademark rights.
 
-PICTOGRAMMERS MATERIAL DESIGN ICONS — Apache License, Version 2.0
+PICTOGRAMMERS MATERIAL DESIGN ICONS â€” Apache License, Version 2.0
 Source: https://github.com/Templarian/MaterialDesign-SVG (@mdi/svg 7.4.47)
 Copyright (c) Pictogrammers. The "slack" and "microsoft-teams" path data are used
 as provider marks. Slack and Microsoft Teams are trademarks of their owners; the
 icon license grants no trademark rights. The Apache-2.0 text included elsewhere in
 this notice set applies to these icon paths.
 
-BUNDLED FASTLANE TOOLCHAIN (RUBY, FASTLANE, GEMS) — MIT / Ruby / Apache-2.0
+BUNDLED FASTLANE TOOLCHAIN (RUBY, FASTLANE, GEMS) â€” MIT / Ruby / Apache-2.0
 Lyre ships a portable Ruby runtime and a pinned fastlane installation so store
 submission works on a computer with no system Ruby. fastlane is MIT (Copyright (c)
 2015-2022 The Fastlane Authors, https://github.com/fastlane/fastlane). The Ruby runtime
@@ -188,7 +188,7 @@ including uuid@11.1.1 (https://github.com/uuidjs/uuid/tree/v11.1.1), used by Exp
 Xcode project tooling through xcode@3.0.1. The unchanged upstream MIT license is
 reproduced below. This scoped dependency override does not modify upstream source.
 
-SHARP AND LIBVIPS — Apache-2.0 wrapper with an LGPL shared library
+SHARP AND LIBVIPS â€” Apache-2.0 wrapper with an LGPL shared library
 The desktop application bundles the prebuilt image library sharp
 (@img/sharp-win32-x64 0.35.5 on Windows and @img/sharp-linux-x64 0.35.5 on
 Linux x64) and its shared library libvips 8.18.7 (libvips-42.dll and
@@ -210,12 +210,12 @@ request to support@lyrestudio.net, the corresponding source code for the bundled
 libvips version and the build configuration used to produce the shipped shared
 library, for at least three years from distribution.
 
-NODE-PTY 1.2.0-beta.15 — MIT License
+NODE-PTY 1.2.0-beta.15 â€” MIT License
 Source: https://github.com/microsoft/node-pty
 The MIT notices (Christopher Jeffrey, Daniel Imms and Microsoft Corporation) are
 reproduced below.
 
-SUPERFASTHASH — BSD-3-Clause
+SUPERFASTHASH â€” BSD-3-Clause
 Copyright (c) 2010, Paul Hsieh
 Source: Chromium base/third_party/superfasthash/LICENSE and superfasthash.c
 Lyre's Windows virtual-display helper adapts this hashing algorithm. It retains
@@ -224,7 +224,7 @@ project-wide license is not a substitute for this component notice. Including
 the notice does not establish that the source-only Windows driver is qualified
 or shipped in a particular release.
 
-VIRTUAL DISPLAY DRIVER 25.7.23 — MIT License
+VIRTUAL DISPLAY DRIVER 25.7.23 â€” MIT License
 Source: https://github.com/VirtualDrivers/Virtual-Display-Driver
 Copyright (c) 2024 Virtual Display
 Amble's Windows Virtual Screens install this reviewed driver package
@@ -234,26 +234,26 @@ and shipped signed and unmodified. The MIT notice travels with the package and
 is reproduced below. Virtual Screens remain an optional, separately installed
 Windows feature.
 
-RUSTDESK IDD DRIVER — Microsoft Public License (MS-PL), source tree only
+RUSTDESK IDD DRIVER â€” Microsoft Public License (MS-PL), source tree only
 Source: https://github.com/rustdesk-org/RustDeskIddDriver
 Copyright (c) 2015 Microsoft
 The driver source in windows-driver-source is a modified, source-only fork of this
 sample driver. The MS-PL text retained in the tree is reproduced below.
 
-MICROSOFT VISUAL STUDIO CODE SOURCE — MIT License
+MICROSOFT VISUAL STUDIO CODE SOURCE â€” MIT License
 Copyright (c) Microsoft Corporation
 The terminal local-link parsing and provider code, and the static drag region and
 top-edge resizer in
 app/packages/app/src/components/desktop/titlebar-drag-region.tsx, come from VS
 Code. The MIT text below covers both.
 
-PLAYWRIGHT-DERIVED ARIA SNAPSHOTS — Apache License, Version 2.0
+PLAYWRIGHT-DERIVED ARIA SNAPSHOTS â€” Apache License, Version 2.0
 Copyright (c) Microsoft Corporation
 Amble adapts Playwright's injected ARIA snapshot model and retains Playwright's
 NOTICE, including its Puppeteer provenance. The complete Apache-2.0 license is
 included in this notice set.
 
-SILERO VAD v4 MODEL — MIT
+SILERO VAD v4 MODEL â€” MIT
 Copyright (c) 2020-present Silero Team
 Source: https://github.com/snakers4/silero-vad/tree/v4.0
 Lyre's bundled silero_vad.onnx identifies Silero VAD v4, exported by k2-fsa
@@ -262,7 +262,7 @@ with only its 16 kHz branch retained. The model's SHA-256 is
 Its upstream MIT license is reproduced below. Sherpa and downloaded speech
 models retain their own separate licensing and provenance requirements.
 
-eSpeak NG — GPL-3.0-or-later (historical Sherpa component attribution)
+eSpeak NG â€” GPL-3.0-or-later (historical Sherpa component attribution)
 Source: https://github.com/csukuangfj/espeak-ng/tree/f6fed6c58b5e0998b8e68c6610125e2d07d595a7
 Historical Sherpa distributions incorporated eSpeak NG through Piper
 phonemization. The selected Windows Sherpa1.12.28 no-TTS build excludes
@@ -275,14 +275,14 @@ inventory. Sherpa's Apache license does not replace these component terms.
 Historical runtime distributions retain these component terms and their
 applicable corresponding-source obligations.
 
-PIPER PHONEMIZATION WRAPPER — MIT License
+PIPER PHONEMIZATION WRAPPER â€” MIT License
 Copyright (c) 2023 Michael Hansen
 Source: https://github.com/csukuangfj/piper-phonemize/tree/78a788e0b719013401572d70fef372e77bff8e43
 Piper's historical MIT text is reproduced below. Its wrapper links eSpeak NG;
 the selected Windows no-TTS distribution excludes both components.
 the wrapper license does not replace eSpeak NG's GPL-3.0-or-later terms.
 
-FASTLANE — MIT License
+FASTLANE â€” MIT License
 Source: https://github.com/fastlane/fastlane
 Lyre's store-submission flow declares and invokes fastlane (the `deliver` and
 `supply` actions) to upload a user's own signed build to App Store Connect and
@@ -294,7 +294,7 @@ The upstream MIT notice (Copyright (c) 2015-2022 The Fastlane Authors) is
 reproduced in legal/licenses/fastlane-MIT.txt and in the generated dependency
 attribution. Lyre is not affiliated with or endorsed by fastlane.
 
-BB — MIT License
+BB â€” MIT License
 Source: https://github.com/get-bb/bb
 Revision: feac1ee3f2bd688486932c96b30e91faefe5bd5f
 Copyright (c) 2026 Michael Yong
@@ -319,13 +319,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-HERMES AGENT — MIT License
+HERMES AGENT â€” MIT License
 Source: https://github.com/NousResearch/hermes-agent
 Copyright (c) 2025 Nous Research
 Amble includes code adapted from this project and changed. Its pet packing is itself
 derived from OpenAI's Apache-2.0 hatch-pet skill. The MIT notice is reproduced below.
 
-HERMES AGENT SKILLS — MIT License, with Apache-2.0 files
+HERMES AGENT SKILLS â€” MIT License, with Apache-2.0 files
 Source: https://github.com/NousResearch/hermes-agent
 Revision: e4fb6d8e082eca5f5dfd1d6d98914583e5b9fd9f
 Copyright (c) 2025 Nous Research
@@ -337,7 +337,7 @@ adapted from Anthropic's work, hyperframes by HeyGen and the impeccable entry by
 Bakaus) are provided under LICENSES/Apache-2.0.txt. The MIT notice is reproduced in
 legal/licenses/hermes-agent-e4fb6d8-MIT.txt and app/skill-library/LICENSE.
 
-HERMES OFFICIAL PLUGINS (agent-importers) — MIT License
+HERMES OFFICIAL PLUGINS (agent-importers) â€” MIT License
 Source: https://github.com/NousResearch/hermes-official-plugins
 Revision: 2fadff8773c28cc499e3688fe43e54bec8bbfc87
 Copyright (c) 2025 Nous Research
@@ -345,12 +345,12 @@ The reading of another agent's text-only skills and the credential-looking text
 check are adapted from the agent-importers plugin and changed by Amble. The MIT notice is
 reproduced in legal/licenses/hermes-official-plugins-2fadff8-MIT.txt and below.
 
-HERMES CONDUIT — MIT License
+HERMES CONDUIT â€” MIT License
 Source: https://github.com/kaishi00/hermes-conduit
 Copyright (c) 2026 kaishi00
 The MIT notice is reproduced below.
 
-HERMES CONDUIT DESKTOP — MIT License
+HERMES CONDUIT DESKTOP â€” MIT License
 Source: https://github.com/kaishi00/hermes-conduit-desktop
 Revision: cc86cae
 Copyright (c) 2026 Eric
@@ -382,7 +382,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-OPENBOT, OPENDOTS AND OPENFUSE — MIT License
+OPENBOT, OPENDOTS AND OPENFUSE â€” MIT License
 Sources: https://github.com/CopilotKit/OpenBot,
 https://github.com/CopilotKit/OpenDots and https://github.com/CopilotKit/openfuse
 Copyright (c) 2026 CopilotKit (OpenBot); Copyright (c) Atai Barkai (OpenDots);
@@ -394,7 +394,7 @@ app/packages/app/src/features/agent-session/bots/upstream/base/ with the OpenBot
 notice beside them. The three MIT notices are reproduced below. No upstream name, logo
 or brand asset is used as Amble branding.
 
-OPENCLAW — MIT License
+OPENCLAW â€” MIT License
 Source: https://github.com/openclaw/openclaw, tag v2026.12.11
 Copyright (c) 2026 OpenClaw Foundation
 Amble's sandboxed agent tools (app/packages/server/src/features/safety/sandbox-tools and
@@ -426,7 +426,7 @@ so. The MIT notice is reproduced below.
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
 
-HERMES CONDUIT ADAPTATIONS — MIT License
+HERMES CONDUIT ADAPTATIONS â€” MIT License
 Source: https://github.com/kaishi00/hermes-conduit
 Copyright (c) 2026 kaishi00
 The Apple Watch audio route, the call intent and CallKit code, and the Bot pictures on
@@ -437,7 +437,7 @@ and Live Activity (revision d5fb400cdcf6852d751c7ebe36990ca68271b9a8). Each file
 what it took and changed. The composer quote preview adapts replyReferenceChip from
 Conduit/Views/Components/ComposerBar.swift. The MIT notice is reproduced below.
 
-HERMES CONDUIT DESKTOP ADAPTATIONS — MIT License
+HERMES CONDUIT DESKTOP ADAPTATIONS â€” MIT License
 Source: https://github.com/kaishi00/hermes-conduit-desktop
 Revision: cc86cae54b124c5a0247ee65d67c8853e690e04e
 Copyright (c) 2026 Eric
@@ -468,7 +468,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-HERMES CONDUIT DESKTOP ADAPTATIONS — MIT License
+HERMES CONDUIT DESKTOP ADAPTATIONS â€” MIT License
 Source: https://github.com/kaishi00/hermes-conduit-desktop
 Revision: cc86cae54b124c5a0247ee65d67c8853e690e04e
 Copyright (c) 2026 Eric
@@ -499,7 +499,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-HERMES CONDUIT ADAPTATIONS (FAILED REPLY CARD) — MIT License
+HERMES CONDUIT ADAPTATIONS (FAILED REPLY CARD) â€” MIT License
 Sources: https://github.com/kaishi00/hermes-conduit at ac64adba,
 Conduit/Models/TurnFailure.swift, Conduit/Views/TurnFailureCard.swift and
 ConduitTests/TurnFailureTests.swift; https://github.com/kaishi00/hermes-conduit-desktop
@@ -535,7 +535,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-APPLE WATCH BOTS SCREENS — MIT and Apache-2.0 sources
+APPLE WATCH BOTS SCREENS â€” MIT and Apache-2.0 sources
 Source: https://github.com/deadlydiamond/Tapapprove
 Copyright (c) 2026 Omer Saleem
 The watch request screen's rule that Allow opens only after the request has been shown
@@ -549,9 +549,9 @@ Copyright (c) 2026 kaishi00), https://github.com/wxtsky/CodeIsland (MIT, Copyrig
 Contributors),
 https://github.com/JohnTenno/claude-watchOS (MIT, Copyright (c) 2026 John Tenno),
 https://github.com/sozercan/ayna (MIT, Copyright (c) 2025 ayna),
-https://github.com/lkuczborski/WatchPet (MIT, Copyright (c) 2026 Łukasz Kuczborski) and https://github.com/home-assistant/iOS (Apache-2.0).
+https://github.com/lkuczborski/WatchPet (MIT, Copyright (c) 2026 Åukasz Kuczborski) and https://github.com/home-assistant/iOS (Apache-2.0).
 
-BB PROMPT SEARCH — MIT License
+BB PROMPT SEARCH â€” MIT License
 Source: https://github.com/get-bb/bb
 Revision: feac1ee3f2bd688486932c96b30e91faefe5bd5f
 Copyright (c) 2026 Michael Yong
@@ -581,7 +581,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-PASEO-COLLAB — MIT License
+PASEO-COLLAB â€” MIT License
 Source: https://github.com/bendavid/paseo-collab
 Revision: bc58ca1bdde63676dee8d8fc78435b8695c54053
 Copyright (c) 2026 Josh Bendavid
@@ -594,19 +594,19 @@ relay endpoint and bundled dependencies are not included, and no paseo.sh servic
 The upstream MIT notice is reproduced below. Amble is not affiliated with or endorsed by
 its author.
 
-ORCA WORKFLOW ADAPTATIONS — MIT License
+ORCA WORKFLOW ADAPTATIONS â€” MIT License
 Source: https://github.com/stablyai/orca
 Copyright (c) 2026 Lovecast Inc.
 Amble includes behavior adapted from this project. The MIT notice is reproduced
 below.
 
-OPEN CODESIGN — MIT License (Amble Design add-on, downloaded on demand)
+OPEN CODESIGN â€” MIT License (Amble Design add-on, downloaded on demand)
 Source: https://github.com/OpenCoworkAI/open-codesign
 Copyright (c) 2026 OpenCoworkAI Contributors
 The add-on includes adapted code and design guidance and bundles text scaffolds
 and device frames. The MIT notice is reproduced below.
 
-OPENDESIGN — Apache License, Version 2.0 (Amble Design add-on, downloaded on demand)
+OPENDESIGN â€” Apache License, Version 2.0 (Amble Design add-on, downloaded on demand)
 Source: https://github.com/nexu-io/open-design
 The add-on bundles design systems, craft rulebooks, templates and skills as
 presets. Some keep their own MIT licence files, and many design systems originate
@@ -615,13 +615,13 @@ Tom-Opencart/tom-modern-html-style-rule and cloudflare/kumo (MIT). Which system
 came from which source is not recorded, so the notices for all of them are
 reproduced below for the whole library. No upstream NOTICE file was shipped.
 
-OPENREEL UI PORT — MIT License (Video Editor add-on, downloaded on demand)
+OPENREEL UI PORT â€” MIT License (Video Editor add-on, downloaded on demand)
 Source: https://github.com/Augani/openreel-video
 Copyright (c) 2024-2026 Augustus Otu and Contributors
 The add-on's layout, spacing metrics and surface vocabulary are adapted from
 this project. The MIT notice is reproduced below.
 
-TRANSFORMERS.JS AND ONNX RUNTIME WEB — Apache-2.0 and MIT (Video Editor add-on, downloaded on demand)
+TRANSFORMERS.JS AND ONNX RUNTIME WEB â€” Apache-2.0 and MIT (Video Editor add-on, downloaded on demand)
 Sources: https://github.com/huggingface/transformers.js (4.3.2) and
 https://github.com/microsoft/onnxruntime (onnxruntime-web 1.31.1)
 The Video Editor add-on vendors built browser files for local auto-captions, with their
@@ -633,16 +633,16 @@ licensed under MPL-2.0 (file-level copyleft); Eigen's source is public. The mode
 demand and is not bundled. The transformers.js Apache-2.0 text is reproduced below and the
 onnxruntime MIT text appears in this notice set with the desktop ONNX Runtime entry.
 
-TERMINAL APPEARANCE — adapted from SilentHacks/paseo-plus, Apache-2.0 (optional extension)
+TERMINAL APPEARANCE â€” adapted from SilentHacks/paseo-plus, Apache-2.0 (optional extension)
 Source: https://github.com/SilentHacks/paseo-plus
 The extension adapts the Ghostty import and preview code, with changes by Amble to
 validation, persistence and rendering. The Apache-2.0 text is reproduced below.
 
-ANTHROPIC CLAUDE AGENT SDK — Anthropic's own terms, not an open-source licence
+ANTHROPIC CLAUDE AGENT SDK â€” Anthropic's own terms, not an open-source licence
 The desktop application bundles @anthropic-ai/claude-agent-sdk (and, where present,
 its platform binary package), version 0.3.326 at the time of writing. The package
 declares its licence as "SEE LICENSE IN README.md". Its LICENSE.md reads in full:
-"© Anthropic PBC. All rights reserved. Use is subject to the Legal Agreements
+"Â© Anthropic PBC. All rights reserved. Use is subject to the Legal Agreements
 outlined here: https://code.claude.com/docs/en/legal-and-compliance." Its README
 refers to Anthropic's Commercial Terms of Service
 (https://www.anthropic.com/legal/commercial-terms) and Privacy Policy
@@ -650,7 +650,7 @@ refers to Anthropic's Commercial Terms of Service
 licence. The file text is reproduced in legal/third-party-notices.generated.txt.
 Amble is not affiliated with or endorsed by Anthropic.
 
-COMPLETE DEPENDENCY ATTRIBUTION — generated
+COMPLETE DEPENDENCY ATTRIBUTION â€” generated
 The file legal/third-party-notices.generated.txt (delivered alongside this
 notice as third-party-notices.generated.txt, and reproduced in the Lyre
 application's bundled legal assets) lists every package resolved for production
@@ -677,7 +677,7 @@ Their inclusion does not constitute complete distribution clearance.
 
 ---
 
-HTML-PARSE-STRINGIFY — retained 3.0.1 source, MIT
+HTML-PARSE-STRINGIFY â€” retained 3.0.1 source, MIT
 
 Source: https://github.com/henrikjoreteg/html-parse-stringify
 Publisher notice: commit a2659e6eac3603ba8b46958e0bd35b337108261f/LICENSE
@@ -711,7 +711,7 @@ SOFTWARE.
 
 ---
 
-REACT-NATIVE-UNISTYLES — preserved v3 publisher notice, MIT
+REACT-NATIVE-UNISTYLES â€” preserved v3 publisher notice, MIT
 
 Source: https://github.com/jpudysz/react-native-unistyles
 Publisher notice: official npm 3.0.23 archive LICENSE; the same text exists
@@ -747,7 +747,7 @@ SOFTWARE.
 
 ---
 
-TINYCON — preserved fork-origin notice, MIT
+TINYCON â€” preserved fork-origin notice, MIT
 
 Source: https://github.com/tommoor/tinycon
 Publisher notice: tag 0.6.5, commit ea8e815cb7bc0cb12b1944e865ebd8323b3523dc/LICENSE
@@ -781,7 +781,7 @@ THE SOFTWARE.
 
 ---
 
-BADGIN — complete publisher notice for retained 1.2.3 source, MIT
+BADGIN â€” complete publisher notice for retained 1.2.3 source, MIT
 
 Source: https://github.com/jaulz/badgin
 Publisher notice: commit 5cc9e8b1331a4a9205487f8a66c5fdad21123e96/LICENSE
@@ -1030,7 +1030,7 @@ Complete Harness2 Apache-2.0 license:
    limitations under the License.
 
 ==============================================================================
-OpenCode (parts of the session migration code) — MIT
+OpenCode (parts of the session migration code) â€” MIT
 https://github.com/anomalyco/opencode
 
 MIT License
@@ -1056,7 +1056,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-OpenMausBot (parts of agent mode confirmation and MCP sign-in) — Apache-2.0
+OpenMausBot (parts of agent mode confirmation and MCP sign-in) â€” Apache-2.0
 Copyright 2026 Milind Soni and OpenMausBot contributors
 Copyright 2026 Supamaus Software Private Limited
 The licence text is in legal/licenses/openmausbot-Apache-2.0.txt and is the Apache License, Version 2.0.
@@ -2312,7 +2312,7 @@ JEST-PNP-RESOLVER, MIT
 Packages: jest-pnp-resolver 1.2.3
 Source: https://github.com/arcanis/jest-pnp-resolver
 
-Copyright © 2016 Maël Nison
+Copyright Â© 2016 MaÃ«l Nison
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -3481,7 +3481,7 @@ are met:
       disclaimer in the documentation and/or other materials
       provided with the distribution.
 
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER “AS IS” AND ANY
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER â€œAS ISâ€ AND ANY
 EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
 IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
 PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE
@@ -3501,7 +3501,7 @@ Source: https://github.com/tj/node-cookie-signature
 
 (The MIT License)
 
-Copyright (c) 2012–2024 LearnBoost <tj@learnboost.com> and other contributors;
+Copyright (c) 2012â€“2024 LearnBoost <tj@learnboost.com> and other contributors;
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the
@@ -3809,9 +3809,9 @@ DirectML is Microsoft proprietary software, not open source. Its terms and notic
 MICROSOFT SOFTWARE LICENSE TERMS
 MICROSOFT DIRECTX MACHINE LEARNING (DIRECTML)
 
-IF YOU LIVE IN (OR ARE A BUSINESS WITH A PRINCIPAL PLACE OF BUSINESS IN) THE UNITED STATES, PLEASE READ THE “BINDING ARBITRATION AND CLASS ACTION WAIVER” SECTION BELOW. IT AFFECTS HOW DISPUTES ARE RESOLVED.
+IF YOU LIVE IN (OR ARE A BUSINESS WITH A PRINCIPAL PLACE OF BUSINESS IN) THE UNITED STATES, PLEASE READ THE â€œBINDING ARBITRATION AND CLASS ACTION WAIVERâ€ SECTION BELOW. IT AFFECTS HOW DISPUTES ARE RESOLVED.
 
-These license terms are an agreement between you and Microsoft Corporation (or one of its affiliates). They apply to the software named above and any Microsoft services or software updates (except to the extent such services or updates are accompanied by new or additional terms, in which case those different terms apply prospectively and do not alter your or Microsoft’s rights relating to pre-updated software or services). IF YOU COMPLY WITH THESE LICENSE TERMS, YOU HAVE THE RIGHTS BELOW. BY USING THE SOFTWARE, YOU ACCEPT THESE TERMS.
+These license terms are an agreement between you and Microsoft Corporation (or one of its affiliates). They apply to the software named above and any Microsoft services or software updates (except to the extent such services or updates are accompanied by new or additional terms, in which case those different terms apply prospectively and do not alter your or Microsoftâ€™s rights relating to pre-updated software or services). IF YOU COMPLY WITH THESE LICENSE TERMS, YOU HAVE THE RIGHTS BELOW. BY USING THE SOFTWARE, YOU ACCEPT THESE TERMS.
 
 1. INSTALLATION AND USE RIGHTS.
 	a) General. Subject to the terms of this agreement, you may install and use any number of copies of the software, and solely for use on Windows and Xbox. You may copy and distribute the software (i.e. make available for third parties) in applications and services you develop in the build with Machine Learning tools and frameworks, and/or games that run on Windows and Xbox.
@@ -3831,11 +3831,11 @@ These license terms are an agreement between you and Microsoft Corporation (or o
 
 4. EXPORT RESTRICTIONS. You must comply with all domestic and international export laws and regulations that apply to the software, which include restrictions on destinations, end users, and end use. For further information on export restrictions, visit https://aka.ms/exporting.
 
-5. SUPPORT SERVICES. Microsoft is not obligated under this agreement to provide any support services for the software. Any support provided is “as is”, “with all faults”, and without warranty of any kind.
+5. SUPPORT SERVICES. Microsoft is not obligated under this agreement to provide any support services for the software. Any support provided is â€œas isâ€, â€œwith all faultsâ€, and without warranty of any kind.
 
 6. UPDATES. The software may periodically check for updates, and download and install them for you. You may obtain updates only from Microsoft or authorized sources. Microsoft may need to update your system to provide you with updates. You agree to receive these automatic updates without any additional notice. Updates may not include or support all existing software features, services, or peripheral devices.
 
-7. BINDING ARBITRATION AND CLASS ACTION WAIVER. This Section applies if you live in (or, if a business, your principal place of business is in) the United States.  If you and Microsoft have a dispute, you and Microsoft agree to try for 60 days to resolve it informally. If you and Microsoft can’t, you and Microsoft agree to binding individual arbitration before the American Arbitration Association under the Federal Arbitration Act (“FAA”), and not to sue in court in front of a judge or jury. Instead, a neutral arbitrator will decide. Class action lawsuits, class-wide arbitrations, private attorney-general actions, and any other proceeding where someone acts in a representative capacity are not allowed; nor is combining individual proceedings without the consent of all parties. The complete Arbitration Agreement contains more terms and is at https://aka.ms/arb-agreement-4. You and Microsoft agree to these terms.
+7. BINDING ARBITRATION AND CLASS ACTION WAIVER. This Section applies if you live in (or, if a business, your principal place of business is in) the United States.  If you and Microsoft have a dispute, you and Microsoft agree to try for 60 days to resolve it informally. If you and Microsoft canâ€™t, you and Microsoft agree to binding individual arbitration before the American Arbitration Association under the Federal Arbitration Act (â€œFAAâ€), and not to sue in court in front of a judge or jury. Instead, a neutral arbitrator will decide. Class action lawsuits, class-wide arbitrations, private attorney-general actions, and any other proceeding where someone acts in a representative capacity are not allowed; nor is combining individual proceedings without the consent of all parties. The complete Arbitration Agreement contains more terms and is at https://aka.ms/arb-agreement-4. You and Microsoft agree to these terms.
 
 8. ENTIRE AGREEMENT. This agreement, and any other terms Microsoft may provide for supplements, updates, or third-party applications, is the entire agreement for the software.
 
@@ -3849,7 +3849,7 @@ These license terms are an agreement between you and Microsoft Corporation (or o
 		ii. Limitation of Liability. In case of intentional conduct, gross negligence, claims based on the Product Liability Act, as well as, in case of death or personal or physical injury, Microsoft is liable according to the statutory law.
 		Subject to the foregoing clause ii., Microsoft will only be liable for slight negligence if Microsoft is in breach of such material contractual obligations, the fulfillment of which facilitate the due performance of this agreement, the breach of which would endanger the purpose of this agreement and the compliance with which a party may constantly trust in (so-called "cardinal obligations"). In other cases of slight negligence, Microsoft will not be liable for slight negligence.
 
-11. DISCLAIMER OF WARRANTY. THE SOFTWARE IS LICENSED “AS IS.” YOU BEAR THE RISK OF USING IT. MICROSOFT GIVES NO EXPRESS WARRANTIES, GUARANTEES, OR CONDITIONS. TO THE EXTENT PERMITTED UNDER APPLICABLE LAWS, MICROSOFT EXCLUDES ALL IMPLIED WARRANTIES, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+11. DISCLAIMER OF WARRANTY. THE SOFTWARE IS LICENSED â€œAS IS.â€ YOU BEAR THE RISK OF USING IT. MICROSOFT GIVES NO EXPRESS WARRANTIES, GUARANTEES, OR CONDITIONS. TO THE EXTENT PERMITTED UNDER APPLICABLE LAWS, MICROSOFT EXCLUDES ALL IMPLIED WARRANTIES, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
 
 12. LIMITATION ON AND EXCLUSION OF DAMAGES. IF YOU HAVE ANY BASIS FOR RECOVERING DAMAGES DESPITE THE PRECEDING DISCLAIMER OF WARRANTY, YOU CAN RECOVER FROM MICROSOFT AND ITS SUPPLIERS ONLY DIRECT DAMAGES UP TO U.S. $5.00. YOU CANNOT RECOVER ANY OTHER DAMAGES, INCLUDING CONSEQUENTIAL, LOST PROFITS, SPECIAL, INDIRECT OR INCIDENTAL DAMAGES.
 This limitation applies to (a) anything related to the software, services, content (including code) on third party Internet sites, or third party applications; and (b) claims for breach of contract, warranty, guarantee, or condition; strict liability, negligence, or other tort; or any other claim; in each case to the extent permitted by applicable law.
@@ -4743,11 +4743,11 @@ Source: https://github.com/sapphiredev/utilities
 
 # The MIT License (MIT)
 
-Copyright © `2020` `The Sapphire Community and its contributors`
+Copyright Â© `2020` `The Sapphire Community and its contributors`
 
 Permission is hereby granted, free of charge, to any person
 obtaining a copy of this software and associated documentation
-files (the “Software”), to deal in the Software without
+files (the â€œSoftwareâ€), to deal in the Software without
 restriction, including without limitation the rights to use,
 copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the
@@ -4757,7 +4757,7 @@ conditions:
 The above copyright notice and this permission notice shall be
 included in all copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND,
+THE SOFTWARE IS PROVIDED â€œAS ISâ€, WITHOUT WARRANTY OF ANY KIND,
 EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
 OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
 NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
@@ -4861,6 +4861,39 @@ Adapted from paseo-git-tree (https://github.com/ZFhuang/paseo-git-tree, commit 8
 MIT License, Copyright (c) 2025 Zifeng Huang.
 
 The MIT-licensed material above is provided under these terms:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+HERMES CONDUIT ADAPTATIONS: UNREAD DOTS ON BOTS AND ROOMS — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-desktop (revision 9670763,
+src/renderer/src/state/botsUnread.ts, src/renderer/src/components/BotsHome.tsx,
+RoomView.tsx, App.tsx and test/botsUnread.test.ts)
+Copyright (c) 2026 Hermes Conduit
+In app/packages/app/src/features/agent-session/bots/, unread.ts and unread.test.ts
+adapt the device-local read marks and test cases from the desktop app, and
+unread-dot.tsx, use-bots-unread.ts and the Bots home faces show the dots and count
+them in the app badge. All are changed for Amble's Bot and project room ids. The MIT
+notice is reproduced below.
+
+MIT License
+
+Copyright (c) 2026 Hermes Conduit
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

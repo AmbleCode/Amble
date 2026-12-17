@@ -4,6 +4,7 @@ import { useBotsStrings } from "../kit/strings";
 import { StatusIcon } from "@/components/status-icon";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { DotMascot } from "../mascot";
+import { UnreadDot } from "../unread-dot";
 import { botChatLabel } from "../project-board/model";
 import { useChordsStyles } from "../styles";
 import { hubStyles } from "./hub-styles";
@@ -13,7 +14,15 @@ import { chatDateLabel, type TeamChat } from "./team-chats-model";
 
 const SHOWN_MEMBERS = 7;
 
-function TeamChatCard({ team, open }: { team: TeamChat; open(projectId: string): void }) {
+function TeamChatCard({
+  team,
+  open,
+  unread,
+}: {
+  team: TeamChat;
+  open(projectId: string): void;
+  unread?: boolean;
+}) {
   const { t } = useBotsStrings();
   const styles = useChordsStyles();
   const { project, coordinator, members, draft, chat } = team;
@@ -48,17 +57,20 @@ function TeamChatCard({ team, open }: { team: TeamChat; open(projectId: string):
       style={style}
       testID={`bot-overview-project-${project.id}`}
     >
-      <StatusIcon
-        statusBucket={item ? hubStatusBucket(item.reason) : null}
-        size={48}
-        backdrop="surface1"
-      >
-        {face ? (
-          <DotMascot identity={face.id} size={48} />
-        ) : (
-          <View style={rosterStyles.teamNoFace} />
-        )}
-      </StatusIcon>
+      <View style={rosterStyles.faceWrap}>
+        <StatusIcon
+          statusBucket={item ? hubStatusBucket(item.reason) : null}
+          size={48}
+          backdrop="surface1"
+        >
+          {face ? (
+            <DotMascot identity={face.id} size={48} />
+          ) : (
+            <View style={rosterStyles.teamNoFace} />
+          )}
+        </StatusIcon>
+        {unread ? <UnreadDot testID={`bot-room-unread-${project.id}`} /> : null}
+      </View>
       <View style={rosterStyles.teamBody}>
         <Text style={rosterStyles.cardName} numberOfLines={2} ellipsizeMode="tail">
           {name}
@@ -87,9 +99,11 @@ function TeamChatCard({ team, open }: { team: TeamChat; open(projectId: string):
 export function TeamChats({
   teams,
   open,
+  unreadRoomIds,
 }: {
   teams: readonly TeamChat[];
   open(projectId: string): void;
+  unreadRoomIds?: ReadonlySet<string>;
 }) {
   const { t } = useBotsStrings();
   if (!teams.length) return null;
@@ -103,7 +117,12 @@ export function TeamChats({
       </View>
       <View style={rosterStyles.grid}>
         {teams.map((team) => (
-          <TeamChatCard key={team.project.id} team={team} open={open} />
+          <TeamChatCard
+            key={team.project.id}
+            team={team}
+            open={open}
+            unread={unreadRoomIds?.has(team.project.id) ?? false}
+          />
         ))}
       </View>
     </View>
