@@ -100,6 +100,7 @@ struct LauncherWidget: Widget {
 struct AmbleWidgets: WidgetBundle {
   var body: some Widget {
     LauncherWidget()
+    PlanLimitsWidget()
     ReplyLiveActivity()
   }
 }
