@@ -27,6 +27,7 @@ import {
   sendDraftToQueue,
   startRunningMockAgent,
   submitMessage,
+  submitMessageWithButton,
 } from "../support/helpers/composer";
 import { queuedRow } from "../support/helpers/composer-queue";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
@@ -988,7 +989,8 @@ test.describe("Agent message submission", () => {
         "emit 1 coalesced agent stream updates for the second turn.",
         "emit 1 coalesced agent stream updates for the third turn.",
       ].entries()) {
-        await submitMessage(page, nextPrompt);
+        // Clicking Send waits for the reloaded composer to hold the text; Enter does not.
+        await submitMessageWithButton(page, nextPrompt);
         await expect(page.getByText(nextPrompt, { exact: true })).toBeVisible();
         await expectVisibleAgentSurfacesIdle(page);
         await expectComposerEditable(page);

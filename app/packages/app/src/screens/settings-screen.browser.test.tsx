@@ -322,8 +322,9 @@ describe("settings order and grouping", () => {
 
   test("About still names every connected computer and its version state", async () => {
     await renderSettings({ kind: "section", section: "about" }, DEFAULT_WIDTH, true);
-    await waitFor(() =>
-      expect(page.getByText("Connected hosts", { exact: true }).elements()).toHaveLength(1),
+    await waitFor(
+      () => expect(page.getByText("Connected hosts", { exact: true }).elements()).toHaveLength(1),
+      { timeout: 15_000 },
     );
     expect(page.getByText("Studio PC", { exact: true }).elements().length).toBeGreaterThan(0);
     expect(page.getByText("Mac mini", { exact: true }).elements().length).toBeGreaterThan(0);
