@@ -291,7 +291,6 @@ jobs:
           AMBLE_GITHUB_APP_CLIENT_ID: ${{ secrets.AMBLE_GITHUB_APP_CLIENT_ID }}
           AMBLE_GITHUB_APP_SLUG: ${{ secrets.AMBLE_GITHUB_APP_SLUG }}
           AMBLE_GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_GOOGLE_OAUTH_CLIENT_ID }}
-          AMBLE_GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.AMBLE_GOOGLE_OAUTH_CLIENT_SECRET }}
           AMBLE_MICROSOFT_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_MICROSOFT_OAUTH_CLIENT_ID }}
         run: |
           set -euo pipefail

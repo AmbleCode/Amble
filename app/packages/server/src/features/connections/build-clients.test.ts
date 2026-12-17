@@ -65,7 +65,6 @@ describe("connection client IDs of a build", () => {
       githubAppClientId: "example-client",
       githubAppSlug: "example-slug",
       googleClientId: "example-google",
-      googleClientSecret: "example-google-secret",
       microsoftClientId: "example-microsoft",
     });
   });
