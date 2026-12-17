@@ -337,6 +337,12 @@ def install_watch_profiles(directory, team, certificate, distribution, state):
     return installed
 
 
+def require_profile_app_group(profile, secret, bundle_id):
+    groups = profile.get("Entitlements", {}).get("com.apple.security.application-groups")
+    require(isinstance(groups, list) and APP_GROUP in groups,
+            f"{secret}: the profile for {bundle_id} lacks App Group {APP_GROUP}.")
+
+
 def install_widgets_profile(directory, team, certificate, distribution, state):
     require(distribution == "app-store", "The widgets extension is signed for App Store distribution only.")
     source = directory / "widgets.mobileprovision"
@@ -346,6 +352,8 @@ def install_widgets_profile(directory, team, certificate, distribution, state):
     except Exception:
         raise ValueError(f"{WIDGETS_PROFILE_SECRET}: not a readable provisioning profile for {WIDGETS_BUNDLE_ID}.") from None
     uuid = validate_watch_profile(profile, WIDGETS_BUNDLE_ID, team, certificate)
+    # The Plan limits widget reads the snapshot from the shared App Group.
+    require_profile_app_group(profile, WIDGETS_PROFILE_SECRET, WIDGETS_BUNDLE_ID)
     install_profile(source, uuid, directory, state)
     return {WIDGETS_BUNDLE_ID: uuid}
 
@@ -359,9 +367,7 @@ def install_share_extension_profile(directory, team, certificate, distribution, 
     except Exception:
         raise ValueError(f"{SHARE_EXTENSION_PROFILE_SECRET}: not a readable provisioning profile for {SHARE_EXTENSION_ID}.") from None
     uuid = validate_watch_profile(profile, SHARE_EXTENSION_ID, team, certificate)
-    groups = profile.get("Entitlements", {}).get("com.apple.security.application-groups")
-    require(isinstance(groups, list) and APP_GROUP in groups,
-            f"{SHARE_EXTENSION_PROFILE_SECRET}: the profile for {SHARE_EXTENSION_ID} lacks App Group {APP_GROUP}.")
+    require_profile_app_group(profile, SHARE_EXTENSION_PROFILE_SECRET, SHARE_EXTENSION_ID)
     install_profile(source, uuid, directory, state)
     return {SHARE_EXTENSION_ID: uuid}
 
@@ -458,6 +464,9 @@ def verify_widgets_extension(app, metadata):
     require(entitlements.get("application-identifier") == f"{metadata['team']}.{WIDGETS_BUNDLE_ID}",
             "Signed widgets extension app ID mismatch.")
     require(entitlements.get("get-task-allow") is False, "Widgets extension allows development debugging.")
+    groups = entitlements.get("com.apple.security.application-groups")
+    require(isinstance(groups, list) and APP_GROUP in groups,
+            "Signed widgets extension is missing the App Group.")
     return True
 
 
@@ -490,6 +499,10 @@ def verify_app(app, directory, version):
     verify_share_extension_group(app, entitlements, metadata)
     watch_counts = verify_watch_group(app)
     widgets = verify_widgets_extension(app, metadata)
+    if widgets:
+        groups = entitlements.get("com.apple.security.application-groups")
+        require(isinstance(groups, list) and APP_GROUP in groups,
+                "Signed app is missing the widgets App Group.")
     profile = plistlib.loads(command("security", "cms", "-D", "-i", str(app / "embedded.mobileprovision")))
     embedded = validate_profile(profile, metadata["team"], distribution=metadata["distribution"])
     require(embedded["uuid"] == metadata["uuid"], "Export substituted a different profile.")

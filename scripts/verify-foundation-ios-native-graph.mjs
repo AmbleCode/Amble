@@ -19,7 +19,10 @@ function read(path) {
 }
 
 /** Check the generated target graph that Xcode will actually archive. */
-export function verifyIosNativeGraph(iosDirectory, { watch = false, share = false } = {}) {
+export function verifyIosNativeGraph(
+  iosDirectory,
+  { watch = false, share = false, widgets = false } = {},
+) {
   const ios = resolve(iosDirectory);
   const lock = read(join(ios, 'Podfile.lock'));
   const manifest = read(join(ios, 'Pods', 'Manifest.lock'));
@@ -120,11 +123,48 @@ export function verifyIosNativeGraph(iosDirectory, { watch = false, share = fals
     }
   }
 
+  if (widgets) {
+    // The widgets extension reads the Plan limits snapshot from the App Group, so the
+    // target, its embedded .appex and both entitlement files must be present.
+    const appProjects = readdirSync(ios).filter((entry) => entry.endsWith('.xcodeproj'));
+    if (appProjects.length !== 1) {
+      throw new Error('Native iOS graph is incomplete: expected one generated app project.');
+    }
+    const app = read(join(ios, appProjects[0], 'project.pbxproj'));
+    if (!/name = "?AmbleWidgets"?;/.test(app) || !app.includes('.appex')) {
+      throw new Error('Native iOS widgets target is missing; rerun prebuild with LYRE_WIDGETS=1.');
+    }
+    if (!/productType = "com\.apple\.product-type\.app-extension";/.test(app)) {
+      throw new Error('Native iOS widgets target has the wrong product type.');
+    }
+    if (!/dstSubfolderSpec = 13;/.test(app)) {
+      throw new Error('Native iOS archive does not embed the widgets extension .appex.');
+    }
+    const group = (read(join(ios, 'AmbleWidgets', 'AmbleWidgets.entitlements')).match(
+      /<string>(group\.[^<]+)<\/string>/,
+    ) ?? [])[1];
+    if (group !== 'group.net.lyrestudio.lyre') {
+      throw new Error('Native iOS widgets extension is missing App Group group.net.lyrestudio.lyre.');
+    }
+    const appEntitlements = readdirSync(
+      join(ios, appProjects[0].replace(/\.xcodeproj$/, '')),
+    ).filter((entry) => entry.endsWith('.entitlements'));
+    const appGroups = appEntitlements
+      .map((entry) => read(join(ios, appProjects[0].replace(/\.xcodeproj$/, ''), entry)))
+      .join('\n');
+    if (!appGroups.includes(`<string>${group}</string>`)) {
+      throw new Error(
+        `Native iOS app target does not carry the widgets extension App Group ${group}.`,
+      );
+    }
+  }
+
   return {
     ios,
     requiredPods: requiredPods.map(({ name }) => name),
     ...(watch ? { watchTargets: ['AmbleWatch', 'AmbleWatchWidgets'] } : {}),
     ...(share ? { shareExtensionTarget: 'ShareExtension' } : {}),
+    ...(widgets ? { widgetsExtensionTarget: 'AmbleWidgets' } : {}),
     verified: true,
   };
 }
@@ -143,6 +183,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
           verifyIosNativeGraph(iosDirectory, {
             watch: process.env.LYRE_WATCH_COMPANION === '1',
             share: process.env.LYRE_SHARE_IN === '1',
+            widgets: process.env.LYRE_WIDGETS === '1',
           }),
         ),
       );

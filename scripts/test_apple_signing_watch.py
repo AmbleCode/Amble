@@ -107,7 +107,8 @@ WIDGETS_SECRET = signing.WIDGETS_PROFILE_SECRET
 def widgets_profile(bundle_id=None, number=1, **changes):
     bundle_id = bundle_id or PHONE_WIDGETS
     entitlements = {"application-identifier": f"{TEAM}.{bundle_id}",
-                    "com.apple.developer.team-identifier": TEAM, "get-task-allow": False}
+                    "com.apple.developer.team-identifier": TEAM, "get-task-allow": False,
+                    "com.apple.security.application-groups": [signing.APP_GROUP]}
     return {"TeamIdentifier": [TEAM], "UUID": f"00000000-0000-0000-0000-{number:012d}",
             "ExpirationDate": datetime.datetime(2999, 1, 1), "Entitlements": entitlements,
             "DeveloperCertificates": [CERTIFICATE_BYTES], **changes}
@@ -155,12 +156,15 @@ class WidgetsProfileTests(unittest.TestCase):
     def test_rejects_wrong_profiles_naming_only_the_secret_and_app_id(self):
         development = widgets_profile()
         development["Entitlements"]["get-task-allow"] = True
+        missing_group = widgets_profile()
+        missing_group["Entitlements"].pop("com.apple.security.application-groups")
         cases = {
             "not for App ID": widgets_profile(signing.BUNDLE_ID),
             "distribution certificate": widgets_profile(DeveloperCertificates=[b"another certificate"]),
             "has expired": widgets_profile(ExpirationDate=datetime.datetime(2000, 1, 1)),
             "not an App Store profile": development,
             "belongs to another team": widgets_profile(TeamIdentifier=["OTHER12345"]),
+            "lacks App Group": missing_group,
         }
         for expected, value in cases.items():
             with self.subTest(expected), self.assertRaises(ValueError) as caught:
@@ -192,7 +196,7 @@ class WidgetsProfileTests(unittest.TestCase):
     def test_install_reads_the_widgets_secret_only_behind_the_switch(self):
         source = Path(signing.__file__).read_text(encoding="utf-8")
         self.assertEqual(source.count("install_widgets_profile("), 2)
-        self.assertEqual(source.count("WIDGETS_PROFILE_SECRET"), 4)
+        self.assertEqual(source.count("WIDGETS_PROFILE_SECRET"), 5)
         self.assertIn('if os.environ.get("LYRE_WIDGETS") == "1":\n        metadata["widgets"] = install_widgets_profile(',
                       source)
 
@@ -207,7 +211,11 @@ class WidgetsVerifyTests(unittest.TestCase):
         self.metadata = {"team": TEAM, "certificate": CERTIFICATE, "buildNumber": "18000060",
                          "widgets": {PHONE_WIDGETS: widgets_profile(number=5)["UUID"]}}
         self.write(info={"CFBundleIdentifier": PHONE_WIDGETS, "CFBundleVersion": "18000060"}, embedded=widgets_profile(number=5))
-        self.entitlements = {"application-identifier": f"{TEAM}.{PHONE_WIDGETS}", "get-task-allow": False}
+        self.entitlements = {
+            "application-identifier": f"{TEAM}.{PHONE_WIDGETS}",
+            "get-task-allow": False,
+            "com.apple.security.application-groups": [signing.APP_GROUP],
+        }
 
     def write(self, info=None, embedded=None):
         if info is not None:
@@ -240,6 +248,8 @@ class WidgetsVerifyTests(unittest.TestCase):
             ("Signed widgets extension app ID mismatch", lambda: self.entitlements.update(
                 {"application-identifier": f"{TEAM}.{signing.BUNDLE_ID}"})),
             ("development debugging", lambda: self.entitlements.update({"get-task-allow": True})),
+            ("Signed widgets extension is missing the App Group",
+             lambda: self.entitlements.pop("com.apple.security.application-groups")),
         ]
         for expected, change in cases:
             with self.subTest(expected):
