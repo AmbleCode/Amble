@@ -142,7 +142,9 @@ import {
   assertActorMayChangeMode,
   assertActorMayCreateWith,
   ceilingForNewSchedule,
+  modeStateOfAgent,
 } from "../../../features/agent-session/agent-mode-guard/index.js";
+import { modeRestrictiveness } from "../../../features/routing/amble-routing/index.js";
 import type { ChangeRequestWatches } from "../change-request-watches/index.js";
 import { changeRequestStatusSchema } from "../../../services/change-request-source.js";
 import { registerPluginTools } from "./plugin-tools.js";
@@ -252,6 +254,14 @@ import type { FirstAgentContext } from "../../messages.js";
 import { everyMsToFiveFieldCron } from "@getpaseo/protocol/schedule/cadence";
 import { expandUserPath, isSameOrDescendantPath, resolvePathFromBase } from "../../path-utils.js";
 import type { TerminalManager } from "../../../terminal/terminal-manager.js";
+import {
+  TERMINAL_READ_ONLY_MODE,
+  TERMINAL_VIEWER_READ_ONLY,
+  TERMINAL_WORKSPACE_DENIED,
+  assertTerminalNotWaitingForHumanApproval,
+  assertTerminalWithinAgentWorkspace,
+  type TerminalAuthorityTarget,
+} from "../../../terminal/terminal-authority.js";
 import { encodeTerminalKeyInput } from "@getpaseo/protocol/terminal-key-input";
 import { TerminalInputModeTracker } from "@getpaseo/protocol/terminal-input-mode";
 import type { CreatePaseoWorktreeWorkflowFn } from "../../worktree-session.js";
@@ -479,6 +489,8 @@ export interface PaseoToolHostDependencies {
   agentStorage: AgentStorage;
   terminalManager?: TerminalManager | null;
   agentTerminals?: AgentTerminalTracker;
+  /** Live principal permissions for an agent-scoped caller's stored device owner. */
+  callerPrincipalPermissions?: (principalId: string) => readonly string[];
   getDaemonTcpPort?: () => number | null;
   scheduleService?: ScheduleService | null;
   /**
@@ -1618,6 +1630,79 @@ function createToolCatalog(
     }
 
     return options.ensureWorkspaceForCreate(resolvedCwd);
+  }
+
+  function assertCallerTerminalPermission(
+    caller: NonNullable<ReturnType<typeof resolveCallerAgent>>,
+    permission: "workspace.read" | "workspace.write",
+  ): void {
+    const owner = caller.owner;
+    if (owner?.kind !== "device" || !owner.principalId || !options.callerPrincipalPermissions) {
+      return;
+    }
+    let permissions: readonly string[];
+    try {
+      permissions = options.callerPrincipalPermissions(owner.principalId);
+    } catch {
+      throw new PaseoToolInputError(
+        `${TERMINAL_WORKSPACE_DENIED}: This agent's owner credential is no longer live.`,
+      );
+    }
+    if (!permissions.includes("workspace.read")) {
+      throw new PaseoToolInputError(
+        `${TERMINAL_WORKSPACE_DENIED}: This agent's owner has no terminal workspace authority.`,
+      );
+    }
+    if (permission === "workspace.write" && !permissions.includes("workspace.write")) {
+      throw new PaseoToolInputError(
+        `${TERMINAL_VIEWER_READ_ONLY}: A Viewer may read terminals but cannot type into or manage them.`,
+      );
+    }
+  }
+
+  function assertCallerTerminalWriteMode(
+    caller: NonNullable<ReturnType<typeof resolveCallerAgent>>,
+  ): void {
+    const state = modeStateOfAgent(caller);
+    const modeId = state.currentModeId;
+    if (!modeId) return;
+    const mode = state.modes?.find((entry) => entry.id === modeId);
+    const planning =
+      mode?.permissionTier === "planning" ||
+      modeRestrictiveness({ id: modeId, colorTier: mode?.colorTier }) === 4 ||
+      ["readonly", "planning"].includes(modeId.toLowerCase());
+    if (planning) {
+      throw new PaseoToolInputError(
+        `${TERMINAL_READ_ONLY_MODE}: The caller's permission mode (${modeId}) is read-only; terminal input is not allowed.`,
+      );
+    }
+  }
+
+  async function resolveCallerWorkspaceCwd(caller: {
+    workspaceId?: string | null;
+  }): Promise<string | null> {
+    if (!caller.workspaceId || !options.workspaceRegistry) return null;
+    const workspace = await options.workspaceRegistry.get(caller.workspaceId);
+    return workspace?.cwd ?? null;
+  }
+
+  async function assertTerminalAccessForCaller(
+    terminal: TerminalAuthorityTarget,
+    action: "read" | "write",
+  ): Promise<void> {
+    if (!callerAgentId) return;
+    const caller = resolveCallerAgent();
+    if (!caller) throw new PaseoToolInputError(`Parent agent ${callerAgentId} not found`);
+    assertCallerTerminalPermission(
+      caller,
+      action === "read" ? "workspace.read" : "workspace.write",
+    );
+    if (action === "write") assertCallerTerminalWriteMode(caller);
+    assertTerminalWithinAgentWorkspace({
+      terminal,
+      agent: caller,
+      workspaceCwd: await resolveCallerWorkspaceCwd(caller),
+    });
   }
 
   function resolveWorkspaceIdForRename(requestedWorkspaceId?: string): string {
@@ -4180,6 +4265,41 @@ function createToolCatalog(
         throw new Error("Terminal manager is not configured");
       }
 
+      if (callerAgentId) {
+        const caller = resolveCallerAgent();
+        if (!caller) throw new PaseoToolInputError(`Parent agent ${callerAgentId} not found`);
+        assertCallerTerminalPermission(caller, "workspace.read");
+        if (all) {
+          throw new PaseoToolInputError(
+            "all is only available to the owner session; agent-scoped calls list their workspace terminals",
+          );
+        }
+        const resolvedCwd = resolveScopedCwd(cwd, { required: true });
+        const workspaceCwd = await resolveCallerWorkspaceCwd(caller);
+        const sessions = await terminalManager.getTerminals(
+          resolvedCwd,
+          caller.workspaceId ? { workspaceId: caller.workspaceId } : undefined,
+        );
+        const terminals = sessions
+          .filter((terminal) => {
+            try {
+              assertTerminalWithinAgentWorkspace({ terminal, agent: caller, workspaceCwd });
+              return true;
+            } catch {
+              return false;
+            }
+          })
+          .map((terminal) => ({
+            id: terminal.id,
+            name: terminal.name,
+            cwd: terminal.cwd,
+          }));
+        return {
+          content: [],
+          structuredContent: ensureValidJson({ terminals }),
+        };
+      }
+
       const terminals = all
         ? (
             await Promise.all(
@@ -4226,6 +4346,12 @@ function createToolCatalog(
         throw new Error("Terminal manager is not configured");
       }
 
+      if (callerAgentId) {
+        const caller = resolveCallerAgent();
+        if (!caller) throw new PaseoToolInputError(`Parent agent ${callerAgentId} not found`);
+        assertCallerTerminalPermission(caller, "workspace.write");
+        assertCallerTerminalWriteMode(caller);
+      }
       const resolvedCwd = resolveScopedCwd(cwd, { required: true });
       const workspaceId = await resolveTerminalWorkspaceId(resolvedCwd);
 
@@ -4271,6 +4397,7 @@ function createToolCatalog(
       if (!terminal) {
         throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
       }
+      await assertTerminalAccessForCaller(terminal, "write");
 
       agentTerminals?.untrack(terminalId);
       if (typeof terminalManager.killTerminalAndWait === "function") {
@@ -4309,9 +4436,11 @@ function createToolCatalog(
         throw new Error("Terminal manager is not configured");
       }
 
-      if (!terminalManager.getTerminal(terminalId)) {
+      const terminal = terminalManager.getTerminal(terminalId);
+      if (!terminal) {
         throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
       }
+      await assertTerminalAccessForCaller(terminal, "read");
 
       const capture = await terminalManager.captureTerminal(terminalId, {
         start: scrollback ? 0 : start,
@@ -4354,6 +4483,11 @@ function createToolCatalog(
       if (!terminal) {
         throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
       }
+      await assertTerminalAccessForCaller(terminal, "write");
+      const live =
+        (await terminalManager.explainTerminalActivity?.(terminalId)) ??
+        terminal.explainActivity?.();
+      assertTerminalNotWaitingForHumanApproval(terminal, live);
 
       terminal.send({
         type: "input",
@@ -4367,6 +4501,41 @@ function createToolCatalog(
       return {
         content: [],
         structuredContent: ensureValidJson({ success: true }),
+      };
+    },
+  );
+
+  registerTool(
+    "explain_terminal_activity",
+    {
+      title: "Explain terminal activity",
+      description:
+        "Explain how a workspace terminal's activity status was detected: current activity and source, detected agent CLI, foreground process, matched screen-manifest rule, manifest version, evaluated rules and screen region evidence. Use when a terminal shows an unexpected working, blocked or idle status.",
+      inputSchema: {
+        terminalId: z.string(),
+      },
+    },
+    async ({ terminalId }) => {
+      if (!terminalManager) {
+        throw new Error("Terminal manager is not configured");
+      }
+      const terminal = terminalManager.getTerminal(terminalId);
+      if (!terminal) {
+        throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
+      }
+      await assertTerminalAccessForCaller(terminal, "read");
+      const explain =
+        (await terminalManager.explainTerminalActivity?.(terminalId)) ??
+        terminal.explainActivity?.() ??
+        null;
+      if (!explain) {
+        throw new PaseoToolInputError(
+          `Terminal ${terminalId} activity explanation is unavailable from this terminal host`,
+        );
+      }
+      return {
+        content: [],
+        structuredContent: ensureValidJson(explain),
       };
     },
   );

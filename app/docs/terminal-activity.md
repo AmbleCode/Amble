@@ -117,6 +117,40 @@ their bundle. The same manifests accept an `explain` diagnostic (matched rule,
 manifest version, visibility flags, evaluated rules and region evidence) for
 debugging why a terminal shows a status.
 
+## Agent terminal access and explain
+
+Agents use the same workspace terminal manager through the orchestration tools:
+
+- `list_terminals`, `capture_terminal` and `explain_terminal_activity` require
+  workspace read authority. Agent-scoped calls see only terminals owned by the
+  caller's workspace (with a working directory inside that workspace); owner
+  sessions keep their existing scope.
+- `create_terminal`, `kill_terminal` and `send_terminal_keys` require workspace
+  write authority. A device-owned agent rechecks its live principal: a Viewer
+  may read terminals but gets `TERMINAL_VIEWER_READ_ONLY` on input or terminal
+  management. An agent in a planning/read-only mode gets
+  `TERMINAL_READ_ONLY_MODE` on input and terminal management while reads stay
+  available.
+- Typing is refused while the terminal is waiting on a human approval or
+  input (`attentionReason: "needs_input"` or legacy `state: "attention"`), or
+  while the live screen matches a blocked rule, with
+  `TERMINAL_WAITING_FOR_APPROVAL`. The screen check is needed because focusing a
+  terminal clears the flag while the prompt is still shown. A prompt reported
+  only by a hook, or one no manifest recognises, is not covered after that or at
+  all. Reading and explaining remain allowed so an
+  agent can see why it is blocked without answering the approval for the
+  person.
+- An agent cannot read, type into, kill or explain a terminal outside its own
+  workspace authority (`TERMINAL_WORKSPACE_DENIED`). Remote-model terminal
+  tools apply the same workspace and approval fence, and only their own
+  session-created terminals are cleaned up on interrupt or close.
+
+`explain_terminal_activity` (and the local `TerminalSession.explainActivity()`)
+returns the current activity and source (`hook`, `screen` or `none`), the
+detected agent and foreground process, and the full manifest `explain` object
+(matched rule, version, visibility flags, evaluated rules and region
+evidence).
+
 ## Focus clearing
 
 Client heartbeats include the focused terminal id. When a visible client focuses a terminal with an `attentionReason`, the daemon clears the attention and leaves the terminal idle. Plain idle terminal activity does not contribute to workspace status, so a workspace whose only attention source was that terminal rolls up from `needs_input` or `attention` back to `done`.

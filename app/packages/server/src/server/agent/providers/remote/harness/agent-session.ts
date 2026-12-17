@@ -391,7 +391,8 @@ export class HarnessAgentSession implements AgentSession {
         READ_ONLY_TOOLS.has(tool.name) ||
         this.options.additionalReadOnlyTools?.includes(tool.name) ||
         tool.name === "list_terminals" ||
-        tool.name === "capture_terminal",
+        tool.name === "capture_terminal" ||
+        tool.name === "explain_terminal_activity",
     );
   }
 

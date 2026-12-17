@@ -49,6 +49,7 @@ import {
   type ScreenActivityEvent,
 } from "./agent-detection/terminal-agent-detector.js";
 import type { TerminalAgentDetectionExplain } from "./agent-detection/terminal-agent-detector.js";
+import type { TerminalActivityExplain } from "./terminal-activity-explain.js";
 import type { TerminalActivity, TerminalActivityState } from "@getpaseo/protocol/terminal-activity";
 import {
   formatColorSchemeModeReport,
@@ -125,6 +126,7 @@ export interface TerminalSession {
   getActivity(): TerminalActivity | null;
   setActivity(state: TerminalActivityState): void;
   explainAgentDetection?(): TerminalAgentDetectionExplain;
+  explainActivity?(): TerminalActivityExplain;
   clearActivityAttention(): boolean;
   setTitle(title: string): void;
   getExitInfo(): TerminalExitInfo | null;
@@ -1374,6 +1376,36 @@ export async function createTerminal(
     );
   }
 
+  function explainActivity(): TerminalActivityExplain {
+    const live = explainAgentDetection();
+    const activity = toTerminalActivity(activityTracker.getSnapshot());
+    const activitySource = screenActivitySource
+      ? "screen"
+      : hookActivityAuthority
+        ? "hook"
+        : "none";
+    const foreground = live.foregroundProcess
+      ? {
+          pid: live.foregroundProcess.pid,
+          name: live.foregroundProcess.name,
+          commandLine: live.foregroundProcess.commandLine,
+        }
+      : null;
+    return {
+      terminalId: id,
+      name,
+      cwd,
+      workspaceId,
+      activity,
+      activitySource,
+      hookActivityAuthority,
+      screenActivitySource,
+      detectedAgent: live.agent,
+      foregroundProcess: foreground,
+      detection: live.detection,
+    };
+  }
+
   function clearActivityAttention(): boolean {
     return activityTracker.clearAttention();
   }
@@ -1510,6 +1542,7 @@ export async function createTerminal(
     getActivity,
     setActivity,
     explainAgentDetection,
+    explainActivity,
     clearActivityAttention,
     setTitle,
     getExitInfo,
