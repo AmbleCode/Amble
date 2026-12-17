@@ -653,15 +653,7 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
         );
         if (job.operation === "steer" || targetRun) {
           run.targetable = false;
-          await steerRequest(
-            connection,
-            revision,
-            job,
-            identity,
-            run,
-            targetRun,
-            conversation,
-          );
+          await steerRequest(connection, revision, job, identity, run, targetRun, conversation);
           return;
         }
       }

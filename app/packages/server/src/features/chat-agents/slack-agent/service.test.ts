@@ -576,13 +576,11 @@ describe("Slack host authorization and durable lifecycle", () => {
   it("stops the active turn when its authorized sender says stop, without starting a turn", async () => {
     const entered = deferred<void>(),
       completed = deferred<{ status: "canceled"; text: string }>();
-    vi.mocked(execution.run).mockImplementationOnce(
-      async (_c, _j, _conv, _s, _a, onSubmitted) => {
-        onSubmitted?.();
-        entered.resolve();
-        return completed.promise;
-      },
-    );
+    vi.mocked(execution.run).mockImplementationOnce(async (_c, _j, _conv, _s, _a, onSubmitted) => {
+      onSubmitted?.();
+      entered.resolve();
+      return completed.promise;
+    });
     vi.mocked(transport.poll).mockResolvedValueOnce([job()]);
     await service.pollOnce();
     await entered.promise;
@@ -603,13 +601,11 @@ describe("Slack host authorization and durable lifecycle", () => {
   it("steers the active turn from a follow-up message without starting another turn", async () => {
     const entered = deferred<void>(),
       completed = deferred<{ status: "completed"; text: string }>();
-    vi.mocked(execution.run).mockImplementationOnce(
-      async (_c, _j, _conv, _s, _a, onSubmitted) => {
-        onSubmitted?.();
-        entered.resolve();
-        return completed.promise;
-      },
-    );
+    vi.mocked(execution.run).mockImplementationOnce(async (_c, _j, _conv, _s, _a, onSubmitted) => {
+      onSubmitted?.();
+      entered.resolve();
+      return completed.promise;
+    });
     vi.mocked(transport.poll).mockResolvedValueOnce([job()]);
     await service.pollOnce();
     await entered.promise;
@@ -642,13 +638,11 @@ describe("Slack host authorization and durable lifecycle", () => {
   it("reports a pending permission on steer without approving it", async () => {
     const entered = deferred<void>(),
       completed = deferred<{ status: "completed"; text: string }>();
-    vi.mocked(execution.run).mockImplementationOnce(
-      async (_c, _j, _conv, _s, _a, onSubmitted) => {
-        onSubmitted?.();
-        entered.resolve();
-        return completed.promise;
-      },
-    );
+    vi.mocked(execution.run).mockImplementationOnce(async (_c, _j, _conv, _s, _a, onSubmitted) => {
+      onSubmitted?.();
+      entered.resolve();
+      return completed.promise;
+    });
     vi.mocked(transport.poll).mockResolvedValueOnce([job()]);
     await service.pollOnce();
     await entered.promise;
@@ -678,24 +672,25 @@ describe("Slack host authorization and durable lifecycle", () => {
     { id: "bot", actorKind: "bot" as const },
     { id: "other-stop", userId: "UOTHER", operation: "stop" as const, text: "job-1" },
     { id: "other-steer", userId: "UOTHER", operation: "steer" as const, text: "redirect" },
-  ])("ignores a stop, steer or message that is not from the allowed person %j", async (overrides) => {
-    await deliver(job(overrides));
-    expect(execution.create).not.toHaveBeenCalled();
-    expect(execution.run).not.toHaveBeenCalled();
-    expect(execution.cancel).not.toHaveBeenCalled();
-    expect(execution.steer).not.toHaveBeenCalled();
-    expect(transport.result).not.toHaveBeenCalled();
-  });
+  ])(
+    "ignores a stop, steer or message that is not from the allowed person %j",
+    async (overrides) => {
+      await deliver(job(overrides));
+      expect(execution.create).not.toHaveBeenCalled();
+      expect(execution.run).not.toHaveBeenCalled();
+      expect(execution.cancel).not.toHaveBeenCalled();
+      expect(execution.steer).not.toHaveBeenCalled();
+      expect(transport.result).not.toHaveBeenCalled();
+    },
+  );
   it("refuses a stop or steer after live authorization is revoked", async () => {
     const entered = deferred<void>(),
       completed = deferred<{ status: "completed"; text: string }>();
-    vi.mocked(execution.run).mockImplementationOnce(
-      async (_c, _j, _conv, _s, _a, onSubmitted) => {
-        onSubmitted?.();
-        entered.resolve();
-        return completed.promise;
-      },
-    );
+    vi.mocked(execution.run).mockImplementationOnce(async (_c, _j, _conv, _s, _a, onSubmitted) => {
+      onSubmitted?.();
+      entered.resolve();
+      return completed.promise;
+    });
     vi.mocked(transport.poll).mockResolvedValueOnce([job()]);
     await service.pollOnce();
     await entered.promise;

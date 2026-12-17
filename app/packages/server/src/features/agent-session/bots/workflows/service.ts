@@ -1019,14 +1019,7 @@ export class BotsWorkflowsService {
               if (!binding) {
                 if (this.state.enrollments.some((entry) => entry.agentId === conversation.agentId))
                   throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
-                return base.steer!(
-                  connection,
-                  job,
-                  conversation,
-                  targetJobId,
-                  signal,
-                  assertLive,
-                );
+                return base.steer!(connection, job, conversation, targetJobId, signal, assertLive);
               }
               if (!this.live(connection, job, binding, conversation))
                 throw new SlackHostError("BOT_WORKFLOWS_SLACK_THREAD_CHANGED");

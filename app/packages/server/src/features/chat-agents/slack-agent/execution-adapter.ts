@@ -35,11 +35,8 @@ export interface SlackAgentAdapterDependencies {
   > & {
     loadStoredAgentHistory(agentId: string): Promise<unknown>;
   } & Partial<
-    Pick<
-      AgentManager,
-      "getTimeline" | "cancelAgentRunIfCurrent" | "getCurrentForegroundRun"
-    >
-  >;
+      Pick<AgentManager, "getTimeline" | "cancelAgentRunIfCurrent" | "getCurrentForegroundRun">
+    >;
   chatTools?: SlackChatToolAdmission;
   projects: Pick<ProjectRegistry, "get">;
   workspaces: Pick<WorkspaceRegistry, "get" | "listAll">;
