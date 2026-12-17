@@ -2,6 +2,9 @@ export { createRoomTranscript, RoomTranscriptError, ROOM_TRANSCRIPT_WINDOW } fro
 export type { RoomTranscript, RoomTranscriptPorts, TranscriptRow } from "./transcript.js";
 export { createReplyHandoff } from "./reply-handoff.js";
 export type { ReplyHandoff, ReplyHandoffDeps, ReplyHandoffOutcome } from "./reply-handoff.js";
+export { createRoomShared, RoomError } from "./shared.js";
+export type { RoomShared, RoomSharedPorts } from "./shared.js";
+export { formatRoomPrompt, isPassReply, roomPromptText } from "./prompt.js";
 export { parseReplyMentions } from "./mentions.js";
 export { resolveRoom, roomsOfBot } from "./roster.js";
 export { watchReplies, type WatchedReply } from "./reply-watch.js";

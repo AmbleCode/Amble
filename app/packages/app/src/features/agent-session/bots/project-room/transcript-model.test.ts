@@ -4,8 +4,12 @@ import { emptyDotsData, type DotsData } from "../model";
 import {
   appendOlder,
   chronological,
+  classifyRoomError,
   classifyTranscriptError,
+  dedupeRoomEntries,
+  latestRoomTurn,
   roomServerId,
+  statusFor,
   unreadableNames,
 } from "./transcript-model";
 
@@ -75,5 +79,51 @@ describe("room transcript model", () => {
         { botId: "b", name: "B", role: "member", readable: false },
       ]),
     ).toEqual(["B"]);
+  });
+
+  it("maps the host's shared-room codes to what the Owner can do", () => {
+    expect(classifyRoomError(new Error("BOT_ROOM_LIMIT"))).toBe("limit");
+    expect(classifyRoomError(new Error("BOT_ROOM_DENIED"))).toBe("denied");
+    expect(classifyRoomError(new Error("BOT_ROOM_NOT_FOUND"))).toBe("notFound");
+    expect(classifyRoomError(new Error("BOT_ROOM_UNAVAILABLE"))).toBe("unavailable");
+    expect(classifyRoomError("x")).toBe("error");
+  });
+
+  it("collapses duplicate Owner entries from one room send and picks the latest turn", () => {
+    const owner = (id: string, botId: string, at: string): RoomTranscriptEntry => ({
+      id,
+      kind: "owner",
+      botId,
+      botName: botId,
+      toBotId: null,
+      toBotName: null,
+      text: "Brief",
+      truncated: false,
+      at,
+    });
+    const reply = (id: string, botId: string, text: string, at: string): RoomTranscriptEntry => ({
+      id,
+      kind: "reply",
+      botId,
+      botName: botId,
+      toBotId: null,
+      toBotName: null,
+      text,
+      truncated: false,
+      at,
+    });
+    const entries = [
+      reply("r2", "b", "Writer answer", "2026-11-23T12:00:03.000Z"),
+      reply("r1", "a", "Research answer", "2026-11-23T12:00:02.000Z"),
+      owner("o2", "b", "2026-11-23T12:00:01.000Z"),
+      owner("o1", "a", "2026-11-23T12:00:01.000Z"),
+    ];
+    expect(dedupeRoomEntries(entries).map((item) => item.id)).toEqual(["o1", "r1", "r2"]);
+    const turn = latestRoomTurn(entries);
+    expect(turn?.text).toBe("Brief");
+    expect(turn?.replies.get("a")?.text).toBe("Research answer");
+    expect(turn?.replies.get("b")?.text).toBe("Writer answer");
+    expect(statusFor([{ botId: "a", status: "passed" }], "a")).toBe("passed");
+    expect(statusFor([], "a")).toBe("idle");
   });
 });

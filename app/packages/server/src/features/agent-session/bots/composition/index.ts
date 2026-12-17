@@ -135,7 +135,12 @@ import { FileUserMemoryStorage } from "../../../agent-tools/agent-memory/index.j
 import { createPersonMemory } from "../person-memory/index.js";
 import { createChordsRunRecall, createRunRecallBotAuthority } from "../run-recall/index.js";
 import { BotsMemorySourceService, FileMemorySourcePersistence } from "../memory-source/index.js";
-import { createReplyHandoff, createRoomTranscript, watchReplies } from "../room/index.js";
+import {
+  createReplyHandoff,
+  createRoomShared,
+  createRoomTranscript,
+  watchReplies,
+} from "../room/index.js";
 import { FileBotsPersistence, BotsService } from "../bot-sync/index.js";
 import { BotLookService, FileBotLookStore } from "../bot-look/index.js";
 import { BotRunScheduleService, FileBotRunScheduleStore } from "../bot-run-schedule/index.js";
@@ -1829,45 +1834,79 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       labels: agent.labels,
       archived: !!agent.archivedAt,
     }));
+  // Never launches or resumes a provider. A loaded agent answers from memory. An unloaded one is
+  // read from the host's disposable history snapshot (the same one chat search reads, bound to the
+  // agent's current identity), then from the canonical store. With neither, the answer is
+  // "unavailable", never an empty conversation.
+  const readRoomTail = async (agentId: string, limit: number) => {
+    const live = agentManager.getAgent(agentId)
+      ? await agentManager.fetchTimeline(agentId, { direction: "tail", limit })
+      : null;
+    let page = live;
+    let unavailable = false;
+    if (!page) {
+      const cached = await readCachedAgentHistoryPage({
+        agentId,
+        cache: agentHistoryCache,
+        readRecord: (id) => agentStorage.get(id),
+        resolveProjectId: async (id) =>
+          id ? ((await workspaceRegistry?.get(id))?.projectId ?? null) : null,
+        isActive: () => true,
+      }).catch(() => null);
+      if (cached?.isCurrent()) page = cached.snapshot;
+    }
+    if (!page) {
+      page = await agentManager.fetchTimeline(agentId, { direction: "tail", limit });
+      unavailable = page.rows.length === 0;
+    }
+    const rows = page.rows.slice(-limit);
+    return {
+      rows: rows.map((row) => ({
+        seq: row.seqEnd,
+        timestamp: row.timestamp,
+        item: row.item,
+      })),
+      hasOlder: page.hasOlder || page.rows.length > rows.length,
+      ...(unavailable ? { unavailable: true } : {}),
+    };
+  };
   const botsRoomTranscript = createRoomTranscript({
     readDocument: async () => (await chordsBotAssignmentStore.read()).document,
     agents: roomAgentRecords,
     authorizeAgent: (agentId) => authorizeBotsAgentSetup(agentId),
-    // Never launches or resumes a provider. A loaded agent answers from memory. An unloaded one is
-    // read from the host's disposable history snapshot (the same one chat search reads, bound to the
-    // agent's current identity), then from the canonical store. With neither, the answer is
-    // "unavailable", never an empty conversation.
-    readTail: async (agentId, limit) => {
-      const live = agentManager.getAgent(agentId)
-        ? await agentManager.fetchTimeline(agentId, { direction: "tail", limit })
-        : null;
-      let page = live;
-      let unavailable = false;
-      if (!page) {
-        const cached = await readCachedAgentHistoryPage({
-          agentId,
-          cache: agentHistoryCache,
-          readRecord: (id) => agentStorage.get(id),
-          resolveProjectId: async (id) =>
-            id ? ((await workspaceRegistry?.get(id))?.projectId ?? null) : null,
-          isActive: () => true,
-        }).catch(() => null);
-        if (cached?.isCurrent()) page = cached.snapshot;
-      }
-      if (!page) {
-        page = await agentManager.fetchTimeline(agentId, { direction: "tail", limit });
-        unavailable = page.rows.length === 0;
-      }
-      const rows = page.rows.slice(-limit);
-      return {
-        rows: rows.map((row) => ({
-          seq: row.seqEnd,
-          timestamp: row.timestamp,
-          item: row.item,
-        })),
-        hasOlder: page.hasOlder || page.rows.length > rows.length,
-        ...(unavailable ? { unavailable: true } : {}),
-      };
+    readTail: readRoomTail,
+  });
+  // COMPAT(botRoom): the shared Project room. One Owner message is delivered to each member Bot's
+  // own conversation through the existing send path. Each target is authorized again, receives
+  // only the Owner's text and a fixed room frame, and keeps its own permissions, memory, connected
+  // accounts and budget. Bot replies never trigger another room send.
+  const botsRoom = createRoomShared({
+    readDocument: async () => (await chordsBotAssignmentStore.read()).document,
+    agents: roomAgentRecords,
+    authorizeAgent: (agentId) => authorizeBotsAgentSetup(agentId),
+    readTail: readRoomTail,
+    isWorking: (agentId) => {
+      const agent = agentManager.getAgent(agentId);
+      return (
+        agentManager.hasInFlightRun(agentId) ||
+        agent?.lifecycle === "initializing" ||
+        agent?.lifecycle === "running" ||
+        !!agent?.pendingPermissions.size
+      );
+    },
+    sendToAgent: async ({ agentId, prompt, messageId }) => {
+      await sendPromptToAgent({
+        agentMessages: agentMessages(),
+        agentManager,
+        agentStorage,
+        agentId,
+        prompt,
+        messageId,
+        activeTurnBehavior: "steer",
+        clearPendingPermissions: false,
+        unarchive: false,
+        logger,
+      });
     },
   });
   // ADR-0186: `@Name, ...` in a Bot's finished reply is the existing hand-off to that Bot of the same
@@ -1901,6 +1940,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     botLook: botsBotLookService,
     botRunSchedules: botsRunSchedules,
     roomTranscript: botsRoomTranscript,
+    room: botsRoom,
     tracking: botsTracking.service,
     pets: botsPetsService,
     runAudit: createBotsRunAuditRpc(

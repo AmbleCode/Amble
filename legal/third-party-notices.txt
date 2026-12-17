@@ -4860,6 +4860,15 @@ GIT HISTORY, built into Amble
 Adapted from paseo-git-tree (https://github.com/ZFhuang/paseo-git-tree, commit 8c99642),
 MIT License, Copyright (c) 2025 Zifeng Huang.
 
+SHARED PROJECT ROOM, built into Amble
+The room's side-by-side answers and status strip (answered, passed, working), its PASS marker
+and its room-wide send limit are adapted from the room designs in paseo-agent-room
+(https://github.com/NcityX/paseo-agent-room, commit e6f0d08), MIT License, Copyright (c) 2026
+NcityX; paseo-rooms (https://github.com/dmeledon/paseo-rooms, commit 26744fe), MIT License,
+Copyright (c) 2026 Damon Meledones; and Hermes Conduit
+(https://github.com/kaishi00/hermes-conduit, commit 7a6de43), MIT License, Copyright (c) 2026
+kaishi00. Amble's host room, per-Bot isolation and @Name caps are its own.
+
 The MIT-licensed material above is provided under these terms:
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
