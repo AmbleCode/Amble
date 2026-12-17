@@ -112,10 +112,7 @@ describe("Slack when-to-speak classifier", () => {
       providers,
       store,
       resolveModel: () => ({ provider: "claude", model: "sonnet" }),
-      complete: vi.fn(async () => {
-        expect(() => {}).not.toThrow();
-        return { text: '{"reply":true}' };
-      }) as never,
+      complete: vi.fn(async () => ({ text: '{"reply":true}' })) as never,
     });
     await expect(
       revoked.shouldReply(

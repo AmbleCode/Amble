@@ -584,10 +584,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const slackReplyClassifier = createSlackReplyClassifier({
     providers: providerSnapshotManager,
     store: daemonConfigStore,
-    resolveModel: (agentId, input) => {
+    resolveModel: (agentId, request) => {
       const agent = agentManager.getAgent(agentId);
-      const model = agent?.config.model ?? agent?.runtimeInfo?.model ?? input.modelHint;
-      const provider = agent?.provider ?? input.providerHint;
+      const model = agent?.config.model ?? agent?.runtimeInfo?.model ?? request.modelHint;
+      const provider = agent?.provider ?? request.providerHint;
       return provider && model ? { provider, model } : null;
     },
   });
@@ -597,7 +597,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     listSlackConnections: () => botsSlackConnections(),
     // Read-only here; the chat service that answers the Owner's RPC writes this file.
     rooms: createChannelRoomStore(path.join(config.paseoHome, "channel-agent")),
-    classifyReply: (input) => slackReplyClassifier.shouldReply(input),
+    classifyReply: (request) => slackReplyClassifier.shouldReply(request),
   });
   const slackEndpoint =
     config.accountAccess &&

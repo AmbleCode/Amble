@@ -3,7 +3,7 @@ import {
   completeSourceInference,
   createConfiguredSourceWorker,
   type SourceWorkerDependencies,
-} from "../../../models/remote-models/index.js";
+} from "../../models/remote-models/index.js";
 import type { ProviderSnapshotManager } from "../../../server/agent/provider-snapshot-manager.js";
 import type { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 
