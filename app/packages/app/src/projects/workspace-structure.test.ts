@@ -370,9 +370,5 @@ test("orders Chats from every computer together by last prompt instead of by com
   });
 
   expect(result).toHaveLength(1);
-  expect(result[0]?.workspaceKeys).toEqual([
-    "host-a:newest",
-    "host-b:middle",
-    "host-a:older",
-  ]);
+  expect(result[0]?.workspaceKeys).toEqual(["host-a:newest", "host-b:middle", "host-a:older"]);
 });

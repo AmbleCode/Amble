@@ -39,7 +39,11 @@ vi.mock("@/components/hosts/host-menu-item", async () => {
       serverId: string;
       testID?: string;
     }) => (
-      <Pressable testID={testID} accessibilityState={{ selected }} onPress={() => onSelect(serverId)}>
+      <Pressable
+        testID={testID}
+        accessibilityState={{ selected }}
+        onPress={() => onSelect(serverId)}
+      >
         <Text>{label}</Text>
       </Pressable>
     ),
