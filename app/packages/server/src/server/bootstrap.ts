@@ -62,6 +62,14 @@ import {
   createA2AService,
   DEFAULT_A2A_PROVIDER,
 } from "../features/chat-agents/a2a-channel/index.js";
+import {
+  createExternalConnectorRoutes,
+  createExternalConnectorWellKnownRoutes,
+} from "../features/agent-session/bots/external-connector/http.js";
+import {
+  ExternalConnectorService,
+  type ExternalConnectorService as ExternalConnectorServiceType,
+} from "../features/agent-session/bots/external-connector/service.js";
 import { ChannelPromptBroker } from "../features/chat-agents/channel-prompts/index.js";
 import { createChatPlatformTransportFactory } from "../integrations/chat-platforms/index.js";
 import {
@@ -1541,6 +1549,9 @@ async function assemblePaseoDaemon({
   // Local, harmless, and token-gated; deliberately skips daemon auth.
   app.post("/api/terminal-activity", express.json(), handleTerminalActivityRequest);
 
+  let externalBotsService: ExternalConnectorServiceType | undefined;
+  app.use(createExternalConnectorWellKnownRoutes(() => externalBotsService));
+
   // Serve the bundled browser web UI when enabled. Mounted after host/CORS
   // handling, but before daemon bearer auth, so static app files load without
   // the daemon password while API/WebSocket calls remain protected.
@@ -1746,6 +1757,12 @@ async function assemblePaseoDaemon({
   app.use(
     "/api/a2a",
     createA2ARoutes(() => a2aService),
+  );
+  // External hosted-agent connector. Off by default; every route self-authenticates with a
+  // per-Bot connector token or OAuth token, and no daemon owner credential is accepted here.
+  app.use(
+    "/api/external-bots",
+    createExternalConnectorRoutes(() => externalBotsService),
   );
   // Holds the owner account's bearer for the Cloud entitlement gate (Cloud is a Pro feature). It
   // used to double as the removed Amble AI lease holder; only the Cloud gate reads it now.
@@ -2834,6 +2851,15 @@ async function assemblePaseoDaemon({
     defaultProvider: DEFAULT_A2A_PROVIDER,
     routePath: "/api/a2a",
     onDiagnostic: (code) => logger.warn({ code }, "A2A requires attention"),
+  });
+  externalBotsService = new ExternalConnectorService({
+    directory: path.join(config.paseoHome, "external-bots"),
+    logger,
+    onQuestion: (question) =>
+      logger.info(
+        { questionId: question.id, botId: question.botId },
+        "External Bot question needs the person",
+      ),
   });
   // Started after the Bots composition installs schedule admission and the Chords guard, so the
   // first sweep already uses the intended policy. Nothing before that point dispatches a due run.
@@ -4797,9 +4823,11 @@ async function assemblePaseoDaemon({
             wsServer.setSkillProposals(skillAuthoring.service);
             wsServer.setChannelAgent(channelAgentService);
             wsServer.setA2A(a2aService);
+            wsServer.setExternalBots(externalBotsService);
             await channelAgentService?.start();
             void senderSchedules.resume();
             await a2aService?.start();
+            await externalBotsService?.start();
             await slackAgentService?.start();
             wsServer.setBotPages(botsPagesHost);
             wsServer.setBotCapabilities(
@@ -5405,6 +5433,7 @@ async function assemblePaseoDaemon({
       scheduleWebhooks?.close();
       await channelAgentService?.dispose();
       await a2aService?.dispose();
+      await externalBotsService?.dispose();
       await slackAgentService?.dispose();
       await workspaceManagement?.dispose();
       await harnessExperiments.dispose();

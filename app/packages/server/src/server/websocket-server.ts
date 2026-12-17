@@ -938,6 +938,7 @@ export class VoiceAssistantWebSocketServer {
   private skillProposals: SessionOptions["skillProposals"];
   private channelAgent: SessionOptions["channelAgent"];
   private a2a: SessionOptions["a2a"];
+  private externalBots: SessionOptions["externalBots"];
   private workspaceManagement: SessionOptions["workspaceManagement"];
   private speechSettings: SessionOptions["speechSettings"];
   private mcpOauth: SessionOptions["mcpOauth"];
@@ -2275,6 +2276,10 @@ export class VoiceAssistantWebSocketServer {
     this.a2a = service;
   }
 
+  public setExternalBots(service: SessionOptions["externalBots"]): void {
+    this.externalBots = service;
+  }
+
   public setBotCapabilities(services: BotsSessionServices): void {
     this.botCapabilities = services;
   }
@@ -3214,6 +3219,7 @@ export class VoiceAssistantWebSocketServer {
       skillProposals: this.skillProposals,
       channelAgent: this.channelAgent,
       a2a: this.a2a,
+      externalBots: this.externalBots,
       workspaceManagement: this.workspaceManagement,
       speechSettings: this.speechSettings,
       mcpOauth: this.mcpOauth,
@@ -3895,6 +3901,7 @@ export class VoiceAssistantWebSocketServer {
           Boolean(this.channelAgent) && session.allowsPermission("daemon.manage"),
         // COMPAT(a2aChannel): ADR-0136 owner-created A2A peers; retain through 2027-11-25.
         a2aChannel: Boolean(this.a2a) && session.allowsPermission("daemon.manage"),
+        externalBots: Boolean(this.externalBots) && session.allowsPermission("daemon.manage"),
         ...this.pairedDeviceFeatures(session),
         // COMPAT(hostWakeGrant): added 2026-09-19. The host can issue a Wake-on-LAN
         // grant to a paired device. Remove the gate after 2027-03-19.

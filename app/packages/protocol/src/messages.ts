@@ -1183,6 +1183,10 @@ import {
   A2APeerCreateResponseSchema,
   A2APeerRemoveResponseSchema,
 } from "./a2a-channel.js";
+import {
+  ExternalBotsRequestMessageSchema,
+  ExternalBotsResponseMessageSchema,
+} from "./external-bots.js";
 import { HostAddonsSchema } from "./host-addons.js";
 import {
   UsageResetReadRequestSchema,
@@ -6101,6 +6105,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   A2APeersListRequestSchema,
   A2APeerCreateRequestSchema,
   A2APeerRemoveRequestSchema,
+  ExternalBotsRequestMessageSchema,
   AgentOrchestrateRequestSchema,
   McpRegistryListRequestSchema,
   McpRegistrySetRequestSchema,
@@ -7137,6 +7142,8 @@ export const ServerInfoStatusPayloadSchema = z
         channelAgentTelegramTopics: z.boolean().optional(),
         // COMPAT(a2aChannel): ADR-0136 owner-created A2A peers; retain through 2027-11-25.
         a2aChannel: z.boolean().optional(),
+        // COMPAT(externalBots): Amble 0.2.7 opt-in connector for hosted agents as external Bots.
+        externalBots: z.boolean().optional(),
         gitTools: z.boolean().optional(),
         gitToolsLineSelection: z.boolean().optional(),
         gitToolsDiscard: z.boolean().optional(),
@@ -11952,6 +11959,7 @@ type SessionOutboundMessageOptions = [
   typeof A2APeersListResponseSchema,
   typeof A2APeerCreateResponseSchema,
   typeof A2APeerRemoveResponseSchema,
+  typeof ExternalBotsResponseMessageSchema,
   typeof AgentUnloadResponseMessageSchema,
   typeof AgentProviderContinueResponseMessageSchema,
   typeof SubscribeFileGitStatusResponseSchema,
@@ -12626,6 +12634,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   A2APeersListResponseSchema,
   A2APeerCreateResponseSchema,
   A2APeerRemoveResponseSchema,
+  ExternalBotsResponseMessageSchema,
   AgentUnloadResponseMessageSchema,
   AgentProviderContinueResponseMessageSchema,
   SubscribeFileGitStatusResponseSchema,

@@ -2250,6 +2250,25 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     if (!this.supportsA2A()) throw new Error("CHANNEL_HOST_UPDATE_REQUIRED");
   }
 
+  supportsExternalBots(): boolean {
+    return this.lastServerInfoMessage?.features?.externalBots === true;
+  }
+
+  protected assertExternalBotsSupported(): void {
+    if (!this.supportsExternalBots()) throw new Error("EXTERNAL_BOTS_UNAVAILABLE");
+  }
+
+  async requestExternalBots(
+    request: import("@getpaseo/protocol/external-bots").ExternalBotsRequest,
+  ): Promise<CorrelatedResponsePayload<"external-bots.response">> {
+    this.assertExternalBotsSupported();
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"external-bots.response">({
+      message: { type: "external-bots.request", request },
+    });
+    if (response.error) throw new Error(response.error);
+    return response;
+  }
+
   async getA2AStatus(): Promise<CorrelatedResponsePayload<"a2a.status.response">> {
     this.assertA2ASupported();
     return this.sendNamespacedCorrelatedSessionRequest<"a2a.status.response">({
