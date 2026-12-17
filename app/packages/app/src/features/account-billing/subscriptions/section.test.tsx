@@ -1472,3 +1472,62 @@ test("a portal that cannot open says why on the overview", async () => {
     await view.close();
   }
 });
+
+const FOUNDING_STATUS = {
+  ...YEARLY_STATUS,
+  founding: { priceCents: 800, limit: 100, member: false, remaining: 37 },
+};
+
+test("the founding price shows on monthly Premium and checkout asks for it", async () => {
+  state.phase = "connected";
+  const calls: Array<Record<string, unknown>> = [];
+  state.billing = async (input) => {
+    calls.push(input);
+    return input.action === "checkout"
+      ? { enabled: true, status: "free", code: null }
+      : FOUNDING_STATUS;
+  };
+  const view = await render();
+  try {
+    expect(pick(view.container, "account-upgrade-plan-premium-price").textContent).toContain("$8");
+    expect(pick(view.container, "account-upgrade-plan-premium-founding").textContent).toContain(
+      "normally $15. 37 of 100 left.",
+    );
+    expect(pick(view.container, "account-upgrade-plan-ai-founding")).toBeNull();
+    const button = buttons(view.container).find(
+      (b) => b.textContent === "Upgrade to Amble Premium",
+    )!;
+    await act(async () => button.click());
+    expect(calls).toContainEqual({
+      action: "checkout",
+      interval: "month",
+      tier: "premium",
+      founding: true,
+    });
+  } finally {
+    await view.close();
+  }
+});
+
+test("the founding price is not quoted for yearly Premium", async () => {
+  state.phase = "connected";
+  const calls: Array<Record<string, unknown>> = [];
+  state.billing = async (input) => {
+    calls.push(input);
+    return input.action === "checkout"
+      ? { enabled: true, status: "free", code: null }
+      : FOUNDING_STATUS;
+  };
+  const view = await render();
+  try {
+    await act(async () => pick(view.container, "account-upgrade-term-year").click());
+    expect(pick(view.container, "account-upgrade-plan-premium-founding")).toBeNull();
+    const button = buttons(view.container).find(
+      (b) => b.textContent === "Upgrade to Amble Premium",
+    )!;
+    await act(async () => button.click());
+    expect(calls).toContainEqual({ action: "checkout", interval: "year", tier: "premium" });
+  } finally {
+    await view.close();
+  }
+});

@@ -2,12 +2,12 @@ import facts from "./plan-facts.json";
 
 /*
  * Lineup of 2026-11-17 (owner numbers, docs/plan/amble-pricing-market-20261117.md): Free, Premium
- * ($15/month, $165/year), Pro (from $50/month, $500/year, includes Amble Cloud: 100 running
+ * ($15/month, $150/year), Pro (from $50/month, $500/year, includes Amble Cloud: 100 running
  * hours + 10 GiB), Business and Enterprise. The app sells Premium and Pro only: Business and
  * Enterprise are advertised on the website and bought through support (owner, 2026-11-29), so
  * here they only name and rank a held plan. Every number the app quotes lives in
  * `plan-facts.json`; this file only derives copy from it. Premium launches at 50 GB relay /
- * 10 GB hosted video fallback and is planned to rise to 100 GB / 20 GB:
+ * 45 GB hosted video fallback (relay data is planned to rise to 100 GB):
  * that is an edit to the Premium limits in `plan-facts.json` (and the same edit in the server
  * table), nothing else.
  * Premium/Pro prices shown on cards still come from the billing status when it is available.

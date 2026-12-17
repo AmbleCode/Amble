@@ -3,7 +3,7 @@
   "prices": {
     "premium": {
       "monthlyCents": 1500,
-      "annualCents": 16500,
+      "annualCents": 15000,
       "startsAt": false
     },
     "ai": {
@@ -35,7 +35,7 @@
     {
       "tier": "premium",
       "name": "Amble Premium",
-      "estimatedTurnMonthlyBytes": 10000000000,
+      "estimatedTurnMonthlyBytes": 45000000000,
       "limits": {
         "activeClients": 25,
         "localClients": null,
@@ -57,7 +57,7 @@
     {
       "tier": "ai",
       "name": "Amble Pro",
-      "estimatedTurnMonthlyBytes": 20000000000,
+      "estimatedTurnMonthlyBytes": 45000000000,
       "limits": {
         "activeClients": 40,
         "localClients": null,

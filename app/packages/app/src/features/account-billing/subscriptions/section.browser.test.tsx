@@ -199,8 +199,8 @@ test.each([
     "Up to 45 hours a month of remote viewing",
     "50 GB of app relay data a month per account",
     "100 GB of app relay data a month per account",
-    "10 GB a month of backup video",
-    "20 GB a month of backup video",
+    "45 GB a month of backup video",
+    "45 GB a month of backup video",
     "Direct video does not use the backup video allowance",
     "Heavy relay traffic may reach a separate request limit before the GB figure",
   ]) {
