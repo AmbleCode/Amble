@@ -25,6 +25,7 @@ interface E2EDaemonClientConfig {
   clientType: "cli";
   appVersion?: string;
   webSocketFactory?: NodeWebSocketFactory;
+  localCredential?: () => string;
   capabilities?: Record<string, unknown>;
   connectionTimeoutMs?: number;
 }
@@ -37,6 +38,8 @@ export interface ConnectDaemonClientOptions {
   clientIdPrefix: string;
   appVersion?: string;
   port?: number;
+  /** Signs in as this computer, for requests a password-less session may not make. */
+  localCredential?: () => string;
   capabilities?: Record<string, unknown>;
   connectionTimeoutMs?: number;
 }
@@ -56,6 +59,7 @@ export async function connectDaemonClient<ClientInstance extends { connect(): Pr
     clientType: "cli",
     appVersion: options.appVersion ?? loadAppVersion(),
     webSocketFactory: createNodeWebSocketFactory(),
+    localCredential: options.localCredential,
     capabilities: options.capabilities,
     connectionTimeoutMs: options.connectionTimeoutMs,
   });

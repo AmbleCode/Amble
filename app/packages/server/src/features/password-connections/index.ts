@@ -92,3 +92,43 @@ export function survivesPasswordChange(authMethod: string | undefined): boolean 
     authMethod !== "password" && authMethod !== "header_bearer" && authMethod !== "unprotected"
   );
 }
+
+/**
+ * A lasting owner device is approved by someone who proved who they are: this computer's
+ * credential, the daemon password or a paired device. Runs the request unless it is refused.
+ */
+export async function unlessUnprotectedOwnerApproval<S>(
+  connection: {
+    authMethod?: string;
+    session: {
+      delivery: {
+        protocolFailure(
+          socket: S,
+          failure: {
+            requestId: string;
+            requestType: string;
+            error: string;
+            code: "invalid_message";
+          },
+        ): void;
+      };
+    };
+  },
+  socket: S,
+  message: { type: string; requestId?: unknown; approval?: unknown },
+  run: () => Promise<void>,
+): Promise<void> {
+  if (
+    connection.authMethod !== "unprotected" ||
+    message.type !== "daemon.get_pairing_offer.request" ||
+    message.approval === undefined
+  )
+    return run();
+  connection.session.delivery.protocolFailure(socket, {
+    requestId: String(message.requestId),
+    requestType: message.type,
+    code: "invalid_message",
+    error:
+      "OWNER_APPROVAL_DENIED: Approve a device from the Amble app on the host computer, with amble daemon pair run there, or after signing in with the daemon password.",
+  });
+}

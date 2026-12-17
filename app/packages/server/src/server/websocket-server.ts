@@ -245,6 +245,7 @@ import {
   isLoopbackSocketAddress as isLoopbackAddress,
   refusesDirectSocket,
   survivesPasswordChange,
+  unlessUnprotectedOwnerApproval,
   endsOnPasswordRemoval,
   pendingSurvivesPasswordRemoval,
 } from "../features/password-connections/index.js";
@@ -5287,7 +5288,9 @@ export class VoiceAssistantWebSocketServer {
       : undefined;
     const endActivity = this.mainThreadActivity.begin(message.message.type);
     try {
-      await session.handleMessage(message.message, ws, timings);
+      await unlessUnprotectedOwnerApproval(activeConnection, ws, message.message, () =>
+        session.handleMessage(message.message, ws, timings),
+      );
     } finally {
       endActivity();
       this.activeInflightTrackers.delete(tracker);

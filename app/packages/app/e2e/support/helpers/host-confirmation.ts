@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { startRelay } from "../../../../server/src/features/remote-routes/remote-access/relay-testing";
 import { OWNER_PERMISSIONS } from "../../../../server/src/server/authorization/owner-permissions";
@@ -44,6 +46,8 @@ export async function startPairableHost(): Promise<PairableHost> {
     const client = await connectDaemonClient<PairingOfferClient>({
       clientIdPrefix: "pairing-link",
       port: daemon.port,
+      localCredential: () =>
+        readFileSync(path.join(daemon.paseoHome, "local-credential"), "utf8").trim(),
     });
     cleanups.push(() => client.close());
 
