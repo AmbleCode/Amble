@@ -232,8 +232,8 @@ const desktopBridge = {
         ipcRenderer.removeListener("lyre:remote-owner:discoveryUpdate", listener);
       };
     },
-    sendWake: (mac: string, broadcast: string) =>
-      ipcRenderer.invoke("lyre:remote-owner:sendWake", { mac, broadcast }),
+    sendWake: (mac: string, destinations: readonly string[]) =>
+      ipcRenderer.invoke("lyre:remote-owner:sendWake", { mac, destinations }),
   },
   // Channel names mirror features/remote-desktop/stream-relay/host-ipc.ts. This file may only
   // load "electron" at runtime, so the literals are inlined on purpose.

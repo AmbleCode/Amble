@@ -9,11 +9,20 @@
  * locally. Kept hand-validated to avoid a protocol change.
  */
 
-/** UDP port the magic packet is broadcast to. Wake-on-LAN ignores other ports by convention. */
+/** Primary Wake-on-LAN UDP port. Kept for older callers; senders use WAKE_PORTS. */
 export const WAKE_BROADCAST_PORT = 9;
+
+/** Fixed small set of standard Wake-on-LAN UDP ports. */
+export const WAKE_PORTS = [9, 7] as const;
 
 /** Hard cap on how many cached adapters one wake may touch. */
 export const MAX_WAKE_TARGETS = 8;
+
+/** Limited broadcast destination, valid on every IPv4 LAN. */
+export const GLOBAL_WAKE_BROADCAST = "255.255.255.255";
+
+/** Link-local IPv6 all-nodes multicast, sent once per sending interface. */
+export const IPV6_ALL_NODES_MULTICAST = "ff02::1";
 
 /**
  * Typed denials shared by the trigger. `ACCOUNT_AUTH_REQUIRED` is the existing
@@ -29,6 +38,8 @@ export type HostWakeDenialCode =
 export interface WakeTarget {
   readonly mac: string;
   readonly broadcast: string;
+  /** Host-reported LAN address for this adapter; optional for older hosts and cached grants. */
+  readonly address?: string;
 }
 
 /** A grant is only issued while both the host and the client are signed in. */
@@ -62,7 +73,7 @@ export function isValidWakeMac(value: string): boolean {
   return (Number.parseInt(value.slice(0, 2), 16) & 1) === 0;
 }
 
-/** Only private/link-local IPv4 broadcast addresses are accepted. */
+/** Only private/link-local IPv4 addresses and broadcasts are accepted. */
 export function isLocalWakeAddress(value: string): boolean {
   const parts = value.split(".");
   if (parts.length !== 4) return false;
@@ -78,8 +89,21 @@ export function isLocalWakeAddress(value: string): boolean {
   );
 }
 
+/** Fixed allowed destinations: private/link-local IPv4, limited broadcast, or ff02::1. */
+export function isAllowedWakeDestination(value: string): boolean {
+  if (value === GLOBAL_WAKE_BROADCAST) return true;
+  if (value.toLowerCase() === IPV6_ALL_NODES_MULTICAST) return true;
+  return isLocalWakeAddress(value);
+}
+
 function isValidWakeTarget(target: WakeTarget): boolean {
-  return isValidWakeMac(target.mac) && isLocalWakeAddress(target.broadcast);
+  if (!isValidWakeMac(target.mac) || !isLocalWakeAddress(target.broadcast)) return false;
+  if (target.address === undefined) return true;
+  return (
+    typeof target.address === "string" &&
+    isLocalWakeAddress(target.address) &&
+    target.address !== target.broadcast
+  );
 }
 
 /**
@@ -102,10 +126,35 @@ export function validWakeTargets(targets: readonly WakeTarget[] | undefined): Wa
   const valid: WakeTarget[] = [];
   for (const target of targets ?? []) {
     if (!target || !isValidWakeTarget(target)) continue;
-    if (valid.some((item) => item.mac === target.mac && item.broadcast === target.broadcast))
+    const normalized: WakeTarget =
+      target.address === undefined
+        ? { mac: target.mac, broadcast: target.broadcast }
+        : { mac: target.mac, broadcast: target.broadcast, address: target.address };
+    if (
+      valid.some(
+        (item) =>
+          item.mac === normalized.mac &&
+          item.broadcast === normalized.broadcast &&
+          item.address === normalized.address,
+      )
+    )
       continue;
-    valid.push({ mac: target.mac, broadcast: target.broadcast });
+    valid.push(normalized);
     if (valid.length >= MAX_WAKE_TARGETS) break;
   }
   return valid;
+}
+
+/** Host-derived destinations for one target, plus the limited broadcast. */
+export function wakeTargetDestinations(target: WakeTarget): string[] {
+  const destinations: string[] = [];
+  const add = (value: string) => {
+    if (!isAllowedWakeDestination(value)) return;
+    if (destinations.some((item) => item.toLowerCase() === value.toLowerCase())) return;
+    destinations.push(value);
+  };
+  add(target.broadcast);
+  if (target.address !== undefined) add(target.address);
+  add(GLOBAL_WAKE_BROADCAST);
+  return destinations;
 }

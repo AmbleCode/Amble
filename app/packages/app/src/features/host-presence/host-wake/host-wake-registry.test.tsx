@@ -27,6 +27,8 @@ function composition(signedIn = true) {
     sender: { send: async () => 1 },
     readAccount: async () => ({ userId: "account-1", generation: 1 }),
     sessionCurrent: () => signedIn,
+    retryDelaysMs: [0],
+    reconnectWaitMs: 0,
   });
 }
 

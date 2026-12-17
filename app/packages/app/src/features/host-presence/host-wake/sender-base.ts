@@ -1,4 +1,7 @@
-import { HostWakeError, validWakeTargets, type WakeTarget } from "./contract";
+import { HostWakeError, type WakeTarget } from "./contract";
+
+export { GLOBAL_WAKE_BROADCAST, validWakeTargets, wakeTargetDestinations } from "./contract";
+export type { WakeTarget } from "./contract";
 
 /**
  * Narrow send port. The trigger owns authorization and bounds; a sender only
@@ -9,13 +12,6 @@ import { HostWakeError, validWakeTargets, type WakeTarget } from "./contract";
 export interface WakeSender {
   send(targets: readonly WakeTarget[], signal: AbortSignal): Promise<number>;
 }
-
-/**
- * The subnet-independent global broadcast address. The native module only
- * accepts private/link-local destinations, so only the Electron desktop bridge
- * path may add this; it is never sent through `AmbleWake`.
- */
-export const GLOBAL_WAKE_BROADCAST = "255.255.255.255";
 
 export function unavailable(): HostWakeError {
   return new HostWakeError("WAKE_UNAVAILABLE", "Local wake is unavailable on this client.");
@@ -38,5 +34,3 @@ export function sendFailed(): HostWakeError {
 export function throwIfAborted(signal: AbortSignal): void {
   if (signal.aborted) throw sendFailed();
 }
-
-export { validWakeTargets };

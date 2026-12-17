@@ -549,13 +549,26 @@ export class RemoteAccess {
     return found;
   }
   /**
-   * Wake-on-LAN is each device's own opt-in. A saved host wake rule is retained for older
-   * peers but no longer widens or narrows it (`COMPAT(hostRulesRetired)`).
+   * Wake-on-LAN permission. An explicit host wake rule is the Overview switch: disabled denies
+   * every role; enabled admits live Owners (legacy Developer thresholds are read as Owner-only
+   * because Developer records are converted to Viewers). Without a rule, the legacy per-device
+   * opt-in remains the gate so older clients and saved flags keep working.
    */
-  wakeAllowed(principalId: string, _policy?: HostRemoteAccess): boolean {
+  wakeAllowed(principalId: string, policy?: HostRemoteAccess): boolean {
     const principal = this.principals.find((p) => p.id === principalId && !p.revoked);
-    // A Viewer (or a Developer record not yet converted) never wakes the host.
-    return principal?.wakeOnLan === true && !principal.viewer && !isDeveloperRecord(principal);
+    if (
+      !principal ||
+      principal.viewer ||
+      principal.projectIds?.length ||
+      isDeveloperRecord(principal) ||
+      isReviewerPrincipal(principal.id)
+    )
+      return false;
+    const rule = policy?.wake;
+    if (rule) {
+      return rule.enabled && (rule.minimumRole === "owner" || rule.minimumRole === "developer");
+    }
+    return principal.wakeOnLan === true;
   }
   revoke(id: string) {
     try {

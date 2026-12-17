@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
 import { mountHostWakeSync } from "./host-wake-registry";
-import { HOST_WAKE_MESSAGES, type HostWakeStatus } from "./trigger";
+import { HOST_WAKE_MESSAGES, HOST_WAKE_NO_RESPONSE_MESSAGE, type HostWakeStatus } from "./trigger";
 import { createHostWake } from "./wake";
 import { HostWakeCard } from "./wake-card";
 import { HostConnectionStatus } from "@/screens/settings/host-connection-status";
@@ -91,6 +91,8 @@ function composition(options: { signedIn: boolean; target: boolean }) {
     sender: { send: async () => 1 },
     readAccount: async () => ({ userId: "account-1", generation: 1 }),
     sessionCurrent: () => options.signedIn,
+    retryDelaysMs: [0],
+    reconnectWaitMs: 0,
   });
 }
 
@@ -188,8 +190,8 @@ test("sends the wake packet from the cached composition while the host is offlin
     await act(async () => {
       button!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
-    await vi.waitFor(() => expect(view.status().status).toBe("sent"));
-    expect(view.container.textContent).toContain("Wake request sent");
+    await vi.waitFor(() => expect(view.status().status).toBe("no-response"));
+    expect(view.container.textContent).toContain(HOST_WAKE_NO_RESPONSE_MESSAGE);
   } finally {
     view.unmount();
   }

@@ -12,7 +12,11 @@ export interface HostWakeGrantClient {
     readonly code: string | null;
     readonly grant: {
       readonly allowed: boolean;
-      readonly targets: readonly { readonly mac: string; readonly broadcast: string }[];
+      readonly targets: readonly {
+        readonly mac: string;
+        readonly broadcast: string;
+        readonly address?: string;
+      }[];
     } | null;
   }>;
 }

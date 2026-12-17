@@ -682,7 +682,10 @@ export function registerRemoteOwnerIpc(
   handle("sendWake", (input) =>
     sendWakePacket(
       z
-        .object({ mac: z.string().min(1).max(64), broadcast: z.string().min(1).max(64) })
+        .object({
+          mac: z.string().min(1).max(64),
+          destinations: z.array(z.string().min(1).max(64)).min(1).max(32),
+        })
         .strict()
         .parse(input),
     ),
