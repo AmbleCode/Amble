@@ -301,7 +301,7 @@ export default applyAmbleIdentity({
     experiments: { typedRoutes: true, reactCompiler: true, autolinkingModuleResolution: true },
     extra: {
       ambleWatchCompanionEnabled: process.env.LYRE_WATCH_COMPANION === "1",
-      // iOS widgets and the Live Activity; off until the widget App ID and profile exist.
+      // iOS widgets and the Live Activity; normal release builds include them.
       ambleWidgetsEnabled: process.env.LYRE_WIDGETS === "1",
       // Live calls are off by default. No background mode, VoIP push or CallKit is enabled.
       ambleWatchLiveCallsEnabled: process.env.LYRE_WATCH_LIVE_CALLS !== "0",
