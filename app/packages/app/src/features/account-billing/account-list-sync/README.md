@@ -1,15 +1,10 @@
-# Account list sync
+# Chat and workspace list sync
 
 General Settings exposes **Sync chat and workspace lists**, scoped to this device.
-It is enabled by default. Chat visibility syncs through the connected host;
-pins and list order use the Amble account service when signed in.
+It is enabled by default. Everything it syncs travels through the person's own
+connected hosts: chat visibility through host agent metadata, and pins, list order
+and sidebar preferences through the host's sidebar document. No sign-in is needed.
 The setting is local; turning it off never changes another device's preference.
-The General row uses one sentence for ordinary signed-out, checking and up-to-date
-states, distinguishing connected-host chat sync from signed-in account pins/order.
-Off, syncing, account errors and local-save warnings retain their existing feedback;
-the switch and all sync/data owners are unchanged. The setting browser suite checks
-the single explanation, accessible description, toggle and warning precedence at
-320/390/1280px in both themes.
 
 Updated Hosts also synchronize sidebar expansion, grouping and filters through
 `sidebar-sync/index.ts`. The existing sidebar-view, collapsed-section and named
@@ -51,26 +46,30 @@ finished chat except Bot chats. Closing a Bot chat's tab only dismisses the view
 and survive reload; new chats continue to appear. Same-workspace subagents retain their
 existing track and manual-open behavior.
 
-## Scope and retention
+## Pins and list order
 
-| Existing capability                                         | Owner and synced presentation                                                               | Verification                                |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Open/close agent tabs                                       | Workspace layout gestures → host metadata persistence → authorized directory broadcasts     | host sync/intent/metadata and browser tests |
-| Pinned chats                                                | Existing workspace pin sets, per host/workspace                                             | lists tests                                 |
-| Project/workspace lists                                     | Sidebar order store: project order, pinned projects/workspaces, per-project workspace order | schema and list adapter tests               |
-| Drafts, panes, terminals, app previews, files, active route | Remain with their existing device-local owners; no content or pane structure is serialized  | draft/terminal retention tests              |
-| Archive, Close finished chats, Stop                         | Existing host lifecycle and confirmation owners; still global host operations               | unchanged; see agent-lifecycle.md           |
-| Settings search                                             | General row key and explicit reveal anchor                                                  | settings-search-index tests                 |
+`sidebar-sync/lists.ts` maps the existing stores onto entries of the sidebar document.
 
-Disabling sync keeps the currently displayed lists as the device's independent copy.
-Signing out or switching accounts restores independent pins and order captured
-before that account became active. Pending edits and the last confirmed account
-snapshot are persisted separately per account, per the durable storage rules below. They
-cannot apply to a different account. Re-enabling consumes the account's current lists;
-edits while disabled do not upload. The first connected device seeds a new empty account
-record. Host chat matching remains available while signed out or the account
-service is unavailable. Older clients retain the legacy account wire fields and
-their existing behavior; updated clients consume only pins from those entries.
+| Presentation                          | Entry                                                  |
+| ------------------------------------- | ------------------------------------------------------ |
+| Pinned chat                           | `["pin","chat",workspaceKey,agentId]`                  |
+| Pinned project                        | `["pin","project",projectKey]`                         |
+| Project order, pinned workspace order | `["order","projects"]`, `["order","pinnedWorkspaces"]` |
+| Workspace order within a project      | `["order","workspaces",projectKey]`                    |
+
+Rules that keep this from losing anything:
+
+- A missing entry never clears a pin or an order. Unpinning writes a null entry.
+- Keys only this device knows about are kept when a synced order is applied.
+- The sidebar appends newly discovered projects and workspaces to its lists by itself.
+  That is not stamped, so a fresh install cannot replace a saved order with its default.
+- Values a device held before upgrading are offered once, at clock 0, and only for keys
+  with no entry.
+- A synced chat pin waits until the chat appears in an authorized host session.
+- A detached window neither reads nor applies pins and order.
+
+A device that shares no updated host with another keeps its pins and order to itself.
+Drafts, panes, terminals, app previews, files and the active route stay device-local.
 
 ## Host chat visibility
 
@@ -105,182 +104,19 @@ while disabled. Drafts, focus, pane structure and non-agent tabs stay local.
 
 ## Ownership and authority
 
-`index.ts` is the UI entry point. `watch.tsx` owns hydration, account checks,
-subscriptions and disposal. `engine.ts` owns one in-flight exchange, debounce,
-backoff and per-entry pending edits. `lists.ts` composes existing store actions;
-remote pins wait for the exact agent/workspace to appear in an authorized host
-session. Incoming state never pairs, navigates, archives, stops or grants access.
-Last-known account pins/order replay after authentication and reconnect; unavailable
-host entries stay deferred. Chat visibility comes exclusively from the host.
+`index.ts` is the UI entry point. `watch.tsx` composes the host chat watcher and
+`sidebar-sync/watch.tsx`; the sidebar engine owns exchange, retry and disposal.
+Incoming state never pairs, navigates, archives, stops or grants access.
 
-`transport.ts` uses the native/browser account runtime or optional Electron Main
-bridge. Main authenticates its trusted main-frame sender before dispatch, binds
-the expected user to its current session, and fences the response after account
-switch/revocation. The bearer remains in Main. Older preloads without this optional
-bridge report unavailable and retain ordinary local use.
+## The older account copy
 
-The additive protocol contract is `account-list-sync.ts` at `0.9.7-beta.68`.
-`supabase/account-list-sync.sql` defines a bounded authenticated RPC; it infers the
-account exclusively from `auth.uid()`, locks its row and atomically merges absolute
-per-entry patches. Unrelated concurrent edits survive. Conflicts on one entry use
-server arrival order, including offline retry. Client bodies contain identifiers,
-list ordering and visibility only, including the existing opaque sidebar keys;
-there are no messages, drafts, credentials or project files. Bounds are 2,048
-entries / 256 KiB per account and 1,024 identifiers per ordered list.
+Before 0.2.6, pins and list order were saved with the signed-in account through
+`exchange_account_list_state`. `sidebar-sync/account-copy.ts` reads that copy once per
+device and account and offers it to the sidebar document. That read is the only
+remaining use of the service: `transport.ts` refuses a request carrying changes or a
+seed. Edits an older version had queued but not sent are included, and a backup left
+by an older version is dropped without being restored.
 
-Both sides measure that 256 KiB the same way: canonical **compact** JSON, counted in
-UTF-8 bytes. `supabase/account-list-sync.sql` computes it with
-`public.jsonb_compact_length`, which recurses on `jsonb_typeof` and reuses the server's
-own scalar rendering, rather than counting `jsonb::text`. The old `jsonb::text` measure
-added whitespace after `:` and `,`, so it was always larger than what the client sent; a
-1,529-entry payload measuring 242,421 client bytes was refused at 262,297 server bytes
-even though it was under budget. Capacity went **up** when the measures were aligned. The
-entry-count bound is independent and still binds first for short identifiers.
-
-## Local persistence is not the network budget
-
-`storage.ts` owns the envelope. Local write budgets are separate from the network's:
-
-| Bound                               | Limit    | Applies to                                 |
-| ----------------------------------- | -------- | ------------------------------------------ |
-| `ACCOUNT_LIST_SYNC_MAX_BYTES`       | 262,144  | what may be **exchanged** with the service |
-| `ACCOUNT_LIST_SYNC_LOCAL_MAX_BYTES` | 16× that | what this device **retains** on disk       |
-
-Pending edits, the cached account snapshot and `localBackup` are the only presentation
-state that survives a restart, so an account that outgrows the network budget is exactly
-the account that still needs its local copy. Persistence therefore stops reusing the
-wire-bounded schema.
-
-| Bound                                     | Limit  | Applies to                                |
-| ----------------------------------------- | ------ | ----------------------------------------- |
-| `ACCOUNT_LIST_SYNC_LOCAL_MAX_BYTES`       | 4 MiB  | any single stored map, backup included    |
-| `ACCOUNT_LIST_SYNC_LOCAL_MAX_TOTAL_BYTES` | 32 MiB | the whole envelope, all accounts together |
-
-Both are **write-only**. They are evaluated against the _proposed_ state. Writes resume
-when ordinary successful exchanges or other state reductions bring the proposal under
-all applicable limits; an earlier refusal does not latch storage into a failed state.
-
-The write rule is blunt: a proposal that is not storable — structurally invalid, or past
-the practical local budget — leaves the stored envelope **byte-for-byte unchanged** and
-leaves the caller's in-memory state alone. No account is isolated out of a write, no valid
-snapshot is replaced with empty maps, `removeItem` is never reached to make a write fit,
-and there is no `setItem` attempt at all, so the previous bytes stay readable.
-
-**Read does not prune, and that is load-bearing.** Hydration is followed by a normal
-write, so anything `getItem` dropped would be persisted over intact bytes — permanently
-destroying pending edits because a budget had changed or the device had accumulated more
-accounts than some earlier cap allowed. Any structurally valid envelope therefore
-hydrates intact regardless of the current budget or account count. New writes check both
-the per-map and whole-envelope budgets without pruning. A refusal preserves the last good
-bytes and reports a local-save warning; reads never apply the write budgets.
-
-The only read-time isolation is `salvageEnvelope`, which runs solely when the stored
-envelope itself cannot be parsed. It then rebuilds per account, so one malformed account
-costs only itself and its neighbours keep their recovery data. If nothing is recoverable,
-the unparseable bytes are removed — the one case with no alternative.
-
-## A refused write must be visible
-
-A refusal used to be silent while the row promised changes were kept. Each completed write
-is now reported through `onWriteResult` as `stored`, `rejected` (`invalid`, `per-map` or
-`aggregate`) or `failed` (`backing`). Only the category travels: no account id, byte count or
-timestamp, since the row needs to know _that_ it could not save, not the shape of what it did.
-
-The report goes to `storage-status.ts`, a **separate store with no `persist`**. That is not a
-style choice: the callback fires from inside `setItem`, which zustand calls during
-`persist`, so reporting into the persisted store would re-enter the write and recurse.
-Notifications are additionally suppressed while one is in flight, which can only ever
-suppress a _notification_ — a concurrent state write is still queued, serialized and stored.
-
-`setting.tsx` shows the warning whenever this device cannot save, whatever the sync state is,
-including while sync is off or signed out. It **replaces** the status line rather than
-appearing beside it: the `capacity` and `unavailable` copy both say changes are kept, which
-would directly contradict a warning that they are not.
-
-## Capacity is a distinct, permanent condition
-
-`ACCOUNT_SYNC_LIMIT` is not a transient fault: it means the account's accumulated
-presentation history no longer fits the service's budget, and reconnecting cannot shrink
-history. It therefore travels as its own code through the transport, Main and the engine
-instead of collapsing into the generic unavailable refusal, and the engine stops retrying
-(`schedule` refuses to arm a timer at capacity) while keeping every pending edit and
-continuing to accept new local work. `engine.retryAfterCapacity()` performs one deliberate
-fresh exchange.
-
-Only that one code is forwarded, and only as a code: no service body text reaches the
-renderer, and the raw body is never attached as error metadata either. A missing or older
-service answers 404/426 and stays `unavailable`, so it is never misreported as capacity.
-The `capacity` phase has **no recovery action yet** — a control that cannot work is worse
-than none — so the copy states the condition and that local work is kept.
-
-## Authorization outranks capacity
-
-Main's identity binding is checked first and again after the exchange, and
-`ACCOUNT_AUTH_REQUIRED` takes precedence over every other code. A capacity refusal that
-arrives after an account switch, sign-out or revocation is reported as the authorization
-denial it is: telling the renderer its lists are merely full would send it looking for a
-storage problem it does not have, and would keep retrying a session that is gone. A
-response for another account, or any response after authority lapsed, is likewise an auth
-denial. A service body claiming `ACCOUNT_AUTH_REQUIRED` cannot spoof the code, because the
-transport only ever maps body text to capacity or to the generic refusal.
-
-## Oversized local state is classified, not chunked
-
-Durable pending may legitimately exceed the wire budget. Both transports therefore classify
-a request **before** dispatch: structurally valid but too large (more than 2,048 entries, or
-more than 256 KiB as compact JSON) is reported as `ACCOUNT_SYNC_LIMIT`, the same permanent
-condition the service reports. Without this the shared request schema would throw a ZodError
-indistinguishable from a malformed payload, and the engine would back off and retry a request
-that can never be accepted.
-
-Classification derives from the contract rather than restating it. The entry maps are checked
-against the wire entry schema with only the aggregate bounds relaxed, and the **top level is
-decided by `AccountListSyncRequestSchema` itself** with empty maps substituted — so the exact
-UUID rule the schema accepts is used, unknown keys are rejected, and neither can drift.
-An earlier local regex was narrower than the schema and ignored unknown keys, which
-misclassified a supported UUID as invalid and an unknown key plus oversize as capacity. A
-genuinely malformed request still fails as invalid; nothing is batched, truncated or weakened.
-Both packages keep a copy (`wire-budget.ts` and the Main transport) because app cannot import
-desktop across the workspace boundary, so each carries the same drift-guard tests.
-
-## Known gap
-
-Nothing removes an accumulated chat entry, so a very old account can eventually exhaust
-the service budget. This slice makes the condition visible, permanent and locally durable;
-it does **not** recover it. Recovery needs a finite state fence that still permits an
-intentional fresh reopen at a newer epoch, which requires new protocol fields, a version
-bump, and an opt-in migration for clients that predate it.
-
-## UI evidence and limits
-
-Claude Code Opus 5.5 reviewed source copy, device scope, transient state and
-accessibility through the Amble advisor workflow. The final row has a persistent
-explanation, an explicit off status, neutral initial checking state,
-a one-second delay before showing transient syncing, accessible description and
-polite announcements for actionable states. General remains the single setting
-entry point under This device. Other locales currently reuse the English copy.
-
-Source/unit and Chromium checks are separate from installed acceptance. Required
-live-service checks: apply migration, verify unauthenticated/other-account denial,
-two same-account devices closing/reopening and pin/order changes, offline edits,
-account switch/sign-out, revocation, and per-device disable/re-enable. Installed
-Windows/macOS/iOS/Android and mixed-release acceptance remain unverified.
-
-### Deployment follow-up
-
-On 2026-09-30 local (2026-10-01 UTC), the owner authorized applying the account-list
-migration to the configured Supabase project. Its 22 isolated PostgreSQL assertions
-and 10 live schema/function comparisons pass. Live catalog checks confirm RLS,
-minimal authenticated-only RPC grants and Auth-deletion cascade; an anonymous
-Data API request returns 401. See the
-[implementation receipt](../../../../../../docs/implementation/account-list-sync-20260930.md)
-for the exact migration hash and local evidence paths. Real-device and live
-authenticated cross-account/cross-device acceptance remain deferred.
-
-## What fills the account's budget
-
-The service merges each exchange into one record and never removes an entry. The app therefore
-sends a chat only while it is pinned, and once more when it is unpinned (`accountEntries` in
-`engine.ts`). Before 2026-12-10 every chat ever opened or closed was sent and kept, which filled the
-256 KB / 2,048-entry budget after roughly 900 chats. A record that is already full still cannot take
-new entries until the service drops unpinned chat entries itself.
+The account protocol, the Main bridge and the local storage envelope in `storage.ts`
+remain so the read works and older envelopes still parse. They can be removed once
+the service no longer holds any saved lists.
