@@ -1749,6 +1749,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/runtime-mcp-config.ts`
 - `packages/server/src/server/agent/stt-manager.ts`
 - `packages/server/src/server/agent/timeline-projection.ts`
+- `packages/server/src/server/agent/timeline/agent-timeline.test.ts`
 - `packages/server/src/server/agent/timeline/internal/agent-timeline.ts`
 - `packages/server/src/server/agent/timeline/internal/backend.ts`
 - `packages/server/src/server/agent/timeline/internal/provider-history.ts`

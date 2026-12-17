@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
@@ -219,6 +220,7 @@ describe.each(
       firstMessageId: "m1",
       lastMessageId: "m1",
       expected: "First half and second half",
+      merges: true,
     },
     {
       scenario: "different message IDs",
@@ -226,6 +228,7 @@ describe.each(
       firstMessageId: "m0",
       lastMessageId: "m1",
       expected: " and second half",
+      merges: false,
     },
     {
       scenario: "different turns",
@@ -233,6 +236,7 @@ describe.each(
       firstMessageId: "m1",
       lastMessageId: "m1",
       expected: " and second half",
+      merges: false,
     },
     {
       scenario: "missing message IDs",
@@ -240,10 +244,11 @@ describe.each(
       firstMessageId: undefined,
       lastMessageId: undefined,
       expected: " and second half",
+      merges: false,
     },
   ])(
     "reads the newest assistant message across notifications for $scenario",
-    async ({ firstTurnId, firstMessageId, lastMessageId, expected }) => {
+    async ({ firstTurnId, firstMessageId, lastMessageId, expected, merges }) => {
       const timeline = createTimeline();
       const scope = root("a");
       await timeline.create(scope);
@@ -263,10 +268,76 @@ describe.each(
 
       expect(await timeline.lastAssistantMessage(scope)).toBe(expected);
       expect((await timeline.readRows(scope)).map(({ item }) => item)).toEqual(
-        entries.map(({ item }) => item),
+        merges
+          ? [
+              {
+                type: "assistant_message",
+                text: "First half and second half",
+                messageId: "m1",
+              },
+              ...entries.slice(1, 3).map(({ item }) => item),
+            ]
+          : entries.map(({ item }) => item),
       );
+      if (merges) {
+        const page = await timeline.fetch(scope, { direction: "tail", limit: 1 });
+        expect(
+          page.rows
+            .filter(({ item }) => item.type === "assistant_message")
+            .map(({ item }) => (item.type === "assistant_message" ? item.text : "")),
+        ).toEqual(["First half and second half"]);
+      }
     },
   );
+
+  it("keeps an assistant message whole across a plugin row between chunks", async () => {
+    const timeline = createTimeline();
+    const scope = root("a");
+    await timeline.create(scope);
+    await timeline.append(scope, [
+      { turnId: "turn", item: { type: "assistant_message", text: "First", messageId: "m1" } },
+      {
+        item: {
+          type: "plugin",
+          id: "notice",
+          pluginId: "demo",
+          kind: "notice",
+          version: 1,
+          data: { text: "working" },
+        },
+      },
+      { turnId: "turn", item: { type: "assistant_message", text: " second", messageId: "m1" } },
+    ]);
+
+    expect((await timeline.readRows(scope)).map(({ item }) => item)).toEqual([
+      { type: "assistant_message", text: "First second", messageId: "m1" },
+      {
+        type: "plugin",
+        id: "notice",
+        pluginId: "demo",
+        kind: "notice",
+        version: 1,
+        data: { text: "working" },
+      },
+    ]);
+  });
+
+  it("does not join assistant chunks across a reasoning row", async () => {
+    const timeline = createTimeline();
+    const scope = root("a");
+    await timeline.create(scope);
+    await timeline.append(scope, [
+      { turnId: "turn", item: { type: "assistant_message", text: "A", messageId: "m1" } },
+      { turnId: "turn", item: { type: "reasoning", text: "thinking" } },
+      { turnId: "turn", item: { type: "assistant_message", text: "B", messageId: "m1" } },
+    ]);
+
+    expect((await timeline.readRows(scope)).map(({ item }) => item)).toEqual([
+      { type: "assistant_message", text: "A", messageId: "m1" },
+      { type: "reasoning", text: "thinking" },
+      { type: "assistant_message", text: "B", messageId: "m1" },
+    ]);
+  });
 
   it("keeps provider child history apart from its parent's", async () => {
     const timeline = createTimeline();
