@@ -3,8 +3,13 @@ import { useSessionStore } from "@/stores/session-store";
 import { useSidebarViewStore } from "@/stores/sidebar-view-store";
 import { useSidebarCollapsedSectionsStore } from "@/stores/sidebar-collapsed-sections-store";
 import { useProjectGroups } from "@/stores/project-groups-store";
+import { useSidebarOrderStore } from "@/stores/sidebar-order-store";
+import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
+import { isDetachedPanelWindow } from "@/workspace-tabs/window-mode";
 import { useAccountListSyncStore } from "../store";
+import { startAccountListCopy } from "./account-copy";
 import { startSidebarSync } from "./engine";
+import { isListKey, isLocalListGrowth, readListPreferences } from "./lists";
 import {
   applySidebarPreferences,
   readSidebarPreferences,
@@ -21,6 +26,8 @@ export function SidebarSyncWatch() {
       useSidebarViewStore,
       useSidebarCollapsedSectionsStore,
       useProjectGroups,
+      useSidebarOrderStore,
+      useWorkspaceLayoutStore,
       useSidebarSyncStore,
     ];
     const check = () => setHydrated(stores.every((store) => store.persist.hasHydrated()));
@@ -29,6 +36,7 @@ export function SidebarSyncWatch() {
     return () => stops.forEach((stop) => stop());
   }, []);
   useEffect(() => {
+    if (!enabled) useAccountListSyncStore.setState({ phase: "disabled" });
     if (!enabled || !hydrated) return;
     const engine = startSidebarSync({
       sourceId: useSidebarSyncStore.getState().sourceId,
@@ -36,6 +44,7 @@ export function SidebarSyncWatch() {
       apply: applySidebarPreferences,
       entries: () => useSidebarSyncStore.getState().entries,
       save: (entries) => useSidebarSyncStore.getState().save(entries),
+      keepLocal: (key, before, after) => isListKey(key) && isLocalListGrowth(key, before, after),
       onSynchronized: () => {
         if (!useSidebarSyncStore.getState().hasSynced)
           useSidebarSyncStore.setState({ hasSynced: true });
@@ -70,9 +79,34 @@ export function SidebarSyncWatch() {
           )
             listener();
         }),
-      status: (phase) => useSidebarSyncStatus.setState({ phase }),
+      status: (phase) => {
+        useSidebarSyncStatus.setState({ phase });
+        useAccountListSyncStore.setState({ phase });
+      },
     });
-    return () => engine.close();
+    let stopCopy = () => {};
+    let stopChats = () => {};
+    if (!isDetachedPanelWindow()) {
+      if (!useSidebarSyncStore.getState().listsOffered) {
+        engine.offer(readListPreferences());
+        useSidebarSyncStore.setState({ listsOffered: true });
+      }
+      stopCopy = startAccountListCopy((values) => engine.offer(values));
+      // A synced pin waits until its chat appears in a host's list. Only directory changes matter.
+      stopChats = useSessionStore.subscribe((state, previous) => {
+        const next = Object.entries(state.sessions);
+        if (
+          next.length !== Object.keys(previous.sessions).length ||
+          next.some(([id, session]) => previous.sessions[id]?.agents !== session.agents)
+        )
+          engine.reapply();
+      });
+    }
+    return () => {
+      stopCopy();
+      stopChats();
+      engine.close();
+    };
   }, [enabled, hydrated]);
   return null;
 }

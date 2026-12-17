@@ -7,6 +7,7 @@ import {
   ProjectGroupsSchema,
   useProjectGroups,
 } from "@/stores/project-groups-store";
+import { applyListPreferences, readListPreferences, subscribeListPreferences } from "./lists";
 
 export type SidebarPreferences = Record<string, SidebarSyncValue>;
 const key = (...parts: string[]) => JSON.stringify(parts);
@@ -44,6 +45,7 @@ export function readSidebarPreferences(): SidebarPreferences {
     [key("groups")]: useProjectGroups.getState().groups,
     [key("labels")]: view.labelFilter.labels,
     [key("section", "pinned")]: collapsed.collapsedPinned,
+    ...readListPreferences(),
   };
   for (const field of Object.keys(fields) as Array<keyof typeof fields>)
     result[key("view", field)] = view[field];
@@ -98,6 +100,7 @@ export function applySidebarPreferences(entries: SidebarSyncEntries): void {
     collapsedWorkspaceGroupKeys,
     collapsedPinned,
   });
+  applyListPreferences(entries);
 }
 
 export function subscribeSidebarPreferences(listener: () => void): () => void {
@@ -105,6 +108,7 @@ export function subscribeSidebarPreferences(listener: () => void): () => void {
     useSidebarViewStore.subscribe(listener),
     useSidebarCollapsedSectionsStore.subscribe(listener),
     useProjectGroups.subscribe(listener),
+    subscribeListPreferences(listener),
   ];
   return () => stops.forEach((stop) => stop());
 }

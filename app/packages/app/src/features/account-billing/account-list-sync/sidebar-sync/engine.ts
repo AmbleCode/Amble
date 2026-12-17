@@ -1,7 +1,10 @@
 import {
   compareSidebarSyncEntries,
+  SIDEBAR_SYNC_MAX_BYTES,
+  SIDEBAR_SYNC_MAX_ENTRIES,
   SidebarSyncEntriesSchema,
   type SidebarSyncEntries,
+  type SidebarSyncValue,
 } from "@getpaseo/protocol/sidebar-sync";
 import type { SidebarPreferences } from "./model";
 
@@ -42,6 +45,15 @@ interface Dependencies {
   status(phase: "checking" | "syncing" | "synced" | "unavailable"): void;
   onSynchronized?(): void;
   now?(): number;
+  /** True for a local change that must stay on this device rather than be stamped. */
+  keepLocal?(key: string, before: SidebarSyncValue, after: SidebarSyncValue): boolean;
+}
+
+function fits(entries: SidebarSyncEntries): boolean {
+  return (
+    Object.keys(entries).length <= SIDEBAR_SYNC_MAX_ENTRIES &&
+    new TextEncoder().encode(JSON.stringify(entries)).byteLength <= SIDEBAR_SYNC_MAX_BYTES
+  );
 }
 
 /** One device owner; forwards existing stamps between Hosts without creating echo edits. */
@@ -138,7 +150,8 @@ export function startSidebarSync(deps: Dependencies) {
     let changed = false;
     for (const key of new Set([...Object.keys(baseline), ...Object.keys(next)])) {
       const value = next[key] ?? null;
-      if (!equal(baseline[key] ?? null, value)) {
+      const before = baseline[key] ?? null;
+      if (!equal(before, value) && !deps.keepLocal?.(key, before, value)) {
         entries[key] = { value, clock: ++clock, sourceId: deps.sourceId };
         changed = true;
       }
@@ -154,6 +167,34 @@ export function startSidebarSync(deps: Dependencies) {
   void flush();
   return {
     flush,
+    /**
+     * Offers values that predate their entry, at the lowest clock: any real change, from any
+     * device, beats them. Keys that already have an entry are left alone, and nothing is added
+     * that would push the shared document over the host's budget.
+     */
+    offer(values: SidebarPreferences) {
+      if (closed) return;
+      const entries = { ...deps.entries() };
+      let changed = false;
+      for (const [key, value] of Object.entries(values)) {
+        if (Object.hasOwn(entries, key)) continue;
+        const candidate = { ...entries, [key]: { value, clock: 0, sourceId: deps.sourceId } };
+        if (!fits(candidate)) continue;
+        entries[key] = candidate[key];
+        changed = true;
+      }
+      if (!changed) return;
+      deps.save(entries);
+      applied = undefined;
+      applyEntries(entries);
+      schedule(0);
+    },
+    /** Applies the same entries again, for values that were waiting on a host's chat list. */
+    reapply() {
+      if (closed) return;
+      applied = undefined;
+      applyEntries(deps.entries());
+    },
     close() {
       closed = true;
       clearTimeout(timer);
