@@ -153,6 +153,19 @@ describe("channel conversations", () => {
     );
   });
 
+  it("keeps a per-channel when-to-speak setting on Slack even with no extra Bots", async () => {
+    const room = {
+      bots: [],
+      defaultBot: null,
+      shared: false,
+      whenToSpeak: { mode: "when-needed" as const, guidance: "Answer release questions." },
+    };
+    expect(() => checkChannelRoom("slack", room)).not.toThrow();
+    expect(await service.room("slack", "room", "-1001", room)).toEqual(room);
+    expect(await service.room("slack", "room", "-1001", undefined)).toEqual(room);
+    expect(await service.room("slack", "room", "-1001", null)).toBeNull();
+  });
+
   it("treats a damaged room file as no room", async () => {
     writeFileSync(path.join(directory, "rooms.json"), "{");
     const address = { surface: "chat" as const, connectionId: "room", channelId: "-1001" };

@@ -91,7 +91,9 @@ export function ChannelRoomEditor({
       </Text>
       {surface === "chat" ? (
         <RoomChatSettings room={room} size={size} disabled={locked} onSave={save} />
-      ) : null}
+      ) : (
+        <RoomSlackSettings room={room} disabled={locked} onSave={save} />
+      )}
       {failed ? <Text style={settingsStyles.rowHint}>Couldn&apos;t save. Try again.</Text> : null}
     </View>
   );
@@ -119,6 +121,42 @@ function RoomBotRow({
         onValueChange={toggle}
         disabled={disabled}
         accessibilityLabel={`${bot.name} answers in this channel`}
+      />
+    </SettingsRow>
+  );
+}
+
+function RoomSlackSettings({
+  room,
+  disabled,
+  onSave,
+}: {
+  room: ChannelRoom;
+  disabled: boolean;
+  onSave: (room: ChannelRoom) => void;
+}) {
+  const change = useCallback(
+    (whenNeeded: boolean) =>
+      onSave({
+        ...room,
+        whenToSpeak: {
+          mode: whenNeeded ? "when-needed" : "off",
+          guidance: room.whenToSpeak?.guidance ?? "",
+        },
+      }),
+    [onSave, room],
+  );
+  return (
+    <SettingsRow
+      label="Reply when a message needs it"
+      hint="For unmentioned channel messages, a separate tool-free classifier decides whether a Bot should reply. Off by default; no reply when the classifier is unavailable or fails."
+      stackOnCompact
+    >
+      <Switch
+        value={room.whenToSpeak?.mode === "when-needed"}
+        onValueChange={change}
+        disabled={disabled}
+        accessibilityLabel="Reply when a message needs it"
       />
     </SettingsRow>
   );

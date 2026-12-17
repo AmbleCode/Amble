@@ -670,14 +670,46 @@ describe("Slack host authorization and durable lifecycle", () => {
   ])(
     "ignores a stop, steer or message that is not from the allowed person %j",
     async (overrides) => {
-      await deliver(job(overrides));
+      execution.shouldReply = vi.fn(async () => true);
+      await deliver(job({ mentioned: false, ...overrides }));
       expect(execution.create).not.toHaveBeenCalled();
       expect(execution.run).not.toHaveBeenCalled();
       expect(execution.cancel).not.toHaveBeenCalled();
       expect(execution.steer).not.toHaveBeenCalled();
+      expect(execution.shouldReply).not.toHaveBeenCalled();
       expect(transport.result).not.toHaveBeenCalled();
     },
   );
+  it("does not start a run when the reply decision declines or fails closed", async () => {
+    execution.shouldReply = vi.fn(async () => false);
+    await deliver(job({ id: "unmentioned-1", mentioned: false, messageTs: "123.500" }));
+    expect(execution.run).not.toHaveBeenCalled();
+    expect(transport.result).toHaveBeenCalledWith(
+      config,
+      expect.objectContaining({ jobId: "unmentioned-1", status: "denied", text: "" }),
+      expect.any(AbortSignal),
+    );
+    execution.shouldReply = vi.fn(async () => {
+      throw new Error("classifier unavailable");
+    });
+    await deliver(job({ id: "unmentioned-2", mentioned: false, messageTs: "123.501" }));
+    expect(execution.run).not.toHaveBeenCalled();
+    expect(
+      vi
+        .mocked(transport.result)
+        .mock.calls.some(
+          (call) => call[1].jobId === "unmentioned-2" && call[1].status === "denied",
+        ),
+    ).toBe(true);
+  });
+  it("never calls the reply decision for an unauthorised unmentioned message", async () => {
+    const decide = vi.fn(async () => true);
+    execution.shouldReply = decide;
+    await deliver(job({ id: "unmentioned-other", mentioned: false, userId: "UOTHER" }));
+    expect(decide).not.toHaveBeenCalled();
+    expect(execution.run).not.toHaveBeenCalled();
+    expect(transport.result).not.toHaveBeenCalled();
+  });
   it("refuses a stop or steer after live authorization is revoked", async () => {
     const entered = deferred<void>(),
       completed = deferred<{ status: "completed"; text: string }>();

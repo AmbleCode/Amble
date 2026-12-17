@@ -81,7 +81,12 @@ export function createChannelRoomStore(
       const next = tail.then(async () => {
         const state = structuredClone(await load());
         const key = keyOf(address);
-        if (room === null || (!room.bots.length && !room.shared)) delete state.rooms[key];
+        const keepsRoom = (value: ChannelRoom) =>
+          value.bots.length > 0 ||
+          value.shared ||
+          value.whenToSpeak?.mode === "when-needed" ||
+          Boolean(value.whenToSpeak?.guidance.trim());
+        if (room === null || !keepsRoom(room)) delete state.rooms[key];
         else state.rooms[key] = room;
         if (Object.keys(state.rooms).length > MAX_ROOMS)
           throw new ChannelRoomError("CHANNEL_ROOM_LIMIT");
