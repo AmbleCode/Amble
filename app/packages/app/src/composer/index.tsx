@@ -7,6 +7,7 @@ import {
 import { FileFreshnessPanel } from "@/features/file-previews/file-freshness";
 import type { ComposerTextSource } from "./text-source";
 import { ComposerQuotePreview } from "./quote-preview";
+import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { useStore } from "zustand";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
@@ -1403,6 +1404,7 @@ function ComposerContentImpl({
   const mode = resolveComposerInputMode(inputMode);
   const { t } = useTranslation();
   const client = useHostRuntimeClient(serverId);
+  const quoteComposer = useRewindComposerRestore();
   const isConnected = useHostRuntimeIsConnected(serverId);
   const agentDirectoryStatus = useHostRuntimeAgentDirectoryStatus(serverId);
   const toast = useToast();
@@ -2419,7 +2421,13 @@ function ComposerContentImpl({
         void sendMessageWithContent(payload.text, outgoingAttachments, true);
         return;
       }
-      void sendMessageWithContent(payload.text, outgoingAttachments, payload.forceSend);
+      const canQuote = !payload.text.trimStart().startsWith("/");
+      const outgoingText =
+        canQuote && quoteComposer?.wrapWithQuotes
+          ? quoteComposer.wrapWithQuotes(payload.text)
+          : payload.text;
+      void sendMessageWithContent(outgoingText, outgoingAttachments, payload.forceSend);
+      if (canQuote && quoteComposer?.quotes.length) quoteComposer.clearQuotes();
     },
     [
       isSubmitDisabledByOwner,
@@ -2437,6 +2445,7 @@ function ComposerContentImpl({
       offerSendLater,
       sendLater,
       sendMessageWithContent,
+      quoteComposer,
     ],
   );
 
@@ -3633,7 +3642,9 @@ function ComposerContentImpl({
                   value={textSource.getSnapshot()}
                   onChangeText={setUserInput}
                   onSubmit={handleSubmit}
-                  hasExternalContent={hasExternalContent}
+                  hasExternalContent={
+                    hasExternalContent || Boolean(quoteComposer && quoteComposer.quotes.length > 0)
+                  }
                   allowEmptySubmit={allowEmptySubmit}
                   submitButtonAccessibilityLabel={submitButtonAccessibilityLabel}
                   submitButtonTestID={submitButtonTestID}

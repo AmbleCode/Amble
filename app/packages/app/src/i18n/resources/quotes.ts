@@ -1,0 +1,73 @@
+// Quoted replies with notes, adapted from Hermes Conduit (MIT, Copyright (c) 2026 Hermes Conduit).
+export const quotesResources = {
+  en: {
+    label: "Quoted",
+    notePlaceholder: "Add a note (optional)",
+    noteLabel: "Note for quote {{number}}",
+    removeNumber: "Remove quote {{number}}",
+    replyingToParts: "Quoting {{count}} parts",
+  },
+  ar: {
+    label: "مقتبس",
+    notePlaceholder: "أضف ملاحظة (اختياري)",
+    noteLabel: "ملاحظة للاقتباس {{number}}",
+    removeNumber: "إزالة الاقتباس {{number}}",
+    replyingToParts: "اقتباس {{count}} أجزاء",
+  },
+  es: {
+    label: "Citado",
+    notePlaceholder: "Añade una nota (opcional)",
+    noteLabel: "Nota para la cita {{number}}",
+    removeNumber: "Quitar cita {{number}}",
+    replyingToParts: "Citando {{count}} partes",
+  },
+  fr: {
+    label: "Cité",
+    notePlaceholder: "Ajouter une note (facultatif)",
+    noteLabel: "Note pour la citation {{number}}",
+    removeNumber: "Retirer la citation {{number}}",
+    replyingToParts: "Citation de {{count}} parties",
+  },
+  ja: {
+    label: "引用",
+    notePlaceholder: "メモを追加（任意）",
+    noteLabel: "引用 {{number}} へのメモ",
+    removeNumber: "引用 {{number}} を削除",
+    replyingToParts: "{{count}} 件の引用",
+  },
+  ko: {
+    label: "인용",
+    notePlaceholder: "메모 추가(선택 사항)",
+    noteLabel: "인용 {{number}}에 대한 메모",
+    removeNumber: "인용 {{number}} 삭제",
+    replyingToParts: "{{count}}개 인용 중",
+  },
+  "pt-BR": {
+    label: "Citado",
+    notePlaceholder: "Adicione uma nota (opcional)",
+    noteLabel: "Nota para a citação {{number}}",
+    removeNumber: "Remover citação {{number}}",
+    replyingToParts: "Citando {{count}} partes",
+  },
+  ru: {
+    label: "Цитата",
+    notePlaceholder: "Добавьте заметку (необязательно)",
+    noteLabel: "Заметка к цитате {{number}}",
+    removeNumber: "Удалить цитату {{number}}",
+    replyingToParts: "Цитат: {{count}}",
+  },
+  uk: {
+    label: "Цитата",
+    notePlaceholder: "Додайте нотатку (необов’язково)",
+    noteLabel: "Нотатка до цитати {{number}}",
+    removeNumber: "Видалити цитату {{number}}",
+    replyingToParts: "Цитат: {{count}}",
+  },
+  "zh-CN": {
+    label: "引用",
+    notePlaceholder: "添加备注（可选）",
+    noteLabel: "引用 {{number}} 的备注",
+    removeNumber: "移除引用 {{number}}",
+    replyingToParts: "引用了 {{count}} 处内容",
+  },
+} as const;

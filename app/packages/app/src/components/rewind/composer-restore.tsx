@@ -1,21 +1,20 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ComposerTextSource } from "@/composer/text-source";
-import { blockquote, quoteIntoDraft } from "@/composer/quote";
+import { addingQuote, quotedMessage, type ReplyReference } from "@/composer/quote";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-
-interface QuotePreview {
-  prefix: string;
-  inserted: string;
-  excerpt: string;
-}
 
 interface RewindComposerRestoreContextValue {
   completeRewind: (text: string) => void;
-  /** Puts a message into the composer as a quote; null where nothing can be typed. */
+  /** Adds a message to the composer's waiting quotes; null where nothing can be typed. */
   quoteMessage: ((text: string) => void) | null;
-  quotePreview: QuotePreview | null;
+  /** Quotes waiting to travel with the next message. */
+  quotes: ReplyReference[];
+  removeQuote: (index: number) => void;
+  setQuoteComment: (index: number, comment: string) => void;
+  clearQuotes: () => void;
+  /** The message with its waiting quotes (and notes) wrapped around it. */
+  wrapWithQuotes: ((text: string) => string) | null;
   textSource: ComposerTextSource;
-  removeQuote: () => void;
 }
 
 interface RewindComposerRestoreProviderProps {
@@ -45,6 +44,8 @@ export function RewindComposerRestoreProvider({
   canQuote = false,
   children,
 }: RewindComposerRestoreProviderProps) {
+  const [quotes, setQuotes] = useState<ReplyReference[]>([]);
+
   const completeRewind = useCallback(
     (rewoundText: string) => {
       const currentText = textSource.getSnapshot();
@@ -55,51 +56,54 @@ export function RewindComposerRestoreProvider({
       const restoredComposerText = nextText !== currentText;
       if (restoredComposerText) {
         setText(nextText);
+        setQuotes([]);
       }
       onRewindComplete(restoredComposerText);
     },
     [onRewindComplete, setText, textSource],
   );
 
-  const [quotePreview, setQuotePreview] = useState<QuotePreview | null>(null);
-  const quoteMessage = useCallback(
-    (text: string) => {
-      const quote = blockquote(text);
-      if (!quote) return;
-      const draft = textSource.getSnapshot();
-      const prefix = draft.trimEnd();
-      const next = quoteIntoDraft(text, draft);
-      setQuotePreview({
-        prefix,
-        inserted: next.slice(prefix.length),
-        excerpt: text.trim().replace(/\s+/g, " ").slice(0, 200),
-      });
-      setText(next);
-    },
-    [setText, textSource],
-  );
+  const quoteMessage = useCallback((text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setQuotes((current) => addingQuote(current, { text: trimmed }));
+  }, []);
 
-  const removeQuote = useCallback(() => {
-    if (!quotePreview) return;
-    const insertedAt = quotePreview.prefix + quotePreview.inserted;
-    const draft = textSource.getSnapshot();
-    if (draft.startsWith(insertedAt)) {
-      const reply = draft.slice(insertedAt.length);
-      const separator = quotePreview.prefix && reply ? "\n\n" : "";
-      setText(quotePreview.prefix + separator + reply);
-    }
-    setQuotePreview(null);
-  }, [quotePreview, setText, textSource]);
+  const removeQuote = useCallback((index: number) => {
+    setQuotes((current) => current.filter((_, i) => i !== index));
+  }, []);
+
+  const setQuoteComment = useCallback((index: number, comment: string) => {
+    setQuotes((current) =>
+      current.map((quote, i) => (i === index ? { ...quote, comment } : quote)),
+    );
+  }, []);
+
+  const clearQuotes = useCallback(() => setQuotes([]), []);
+  const wrapWithQuotes = useCallback((text: string) => quotedMessage(quotes, text), [quotes]);
 
   const value = useMemo(
     () => ({
       completeRewind,
       quoteMessage: canQuote ? quoteMessage : null,
-      quotePreview: canQuote ? quotePreview : null,
+      quotes: canQuote ? quotes : [],
       removeQuote,
+      setQuoteComment,
+      clearQuotes,
+      wrapWithQuotes: canQuote ? wrapWithQuotes : null,
       textSource,
     }),
-    [canQuote, completeRewind, quoteMessage, quotePreview, removeQuote, textSource],
+    [
+      canQuote,
+      clearQuotes,
+      completeRewind,
+      quoteMessage,
+      quotes,
+      removeQuote,
+      setQuoteComment,
+      textSource,
+      wrapWithQuotes,
+    ],
   );
 
   return (
