@@ -27,6 +27,7 @@ import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { agentNotificationsResources } from "@/i18n/resources/agent-notifications";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
@@ -56,6 +57,7 @@ export const zhCNDelta = {
   failedReply: failedReplyResources["zh-CN"],
   builtInTools: builtInToolsResources["zh-CN"],
   agentLimit: agentLimitResources["zh-CN"],
+  agentNotifications: agentNotificationsResources["zh-CN"],
   secureKeys: secureKeysResources["zh-CN"],
   agentReplyDelivery: agentReplyDeliveryResources["zh-CN"],
   connectionUsage: connectionUsageResources["zh-CN"],

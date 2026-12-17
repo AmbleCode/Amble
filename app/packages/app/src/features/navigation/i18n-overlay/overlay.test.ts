@@ -304,6 +304,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "agentMemory.info",
   // Added with the notification sound picker, present in all ten locales.
   "settings.notifications.tone",
+  // Added with per-agent notification controls, present in all ten locales.
+  "agentNotifications",
 ];
 
 interface Node {

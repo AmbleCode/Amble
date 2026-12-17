@@ -11,7 +11,7 @@ vi.mock("@/desktop/settings/desktop-settings", () => ({
 const playTone = vi.hoisted(() => vi.fn());
 vi.mock("./player", () => ({ playTone }));
 
-import { saveNotificationSound } from "./choice";
+import { saveAgentNotificationSound, saveNotificationSound } from "./choice";
 import { withChosenNotificationSound } from "./delivery";
 
 const payload = { title: "Agent finished" };
@@ -89,6 +89,27 @@ describe("withChosenNotificationSound", () => {
     await withChosenNotificationSound(payload, send);
     expect(send).toHaveBeenCalledWith(payload);
     expect(playTone).not.toHaveBeenCalled();
+  });
+
+  it("uses an agent override and falls back to the device pick for other agents", async () => {
+    saveNotificationSound("bell");
+    saveAgentNotificationSound("host", "agent-a", "marimba");
+    saveAgentNotificationSound("host", "agent-b", "system");
+    const agentPayload = (agentId: string) => ({
+      title: "Agent finished",
+      data: { serverId: "host", agentId },
+    });
+    await withChosenNotificationSound(agentPayload("agent-a"), send);
+    expect(send).toHaveBeenLastCalledWith({ ...agentPayload("agent-a"), silent: true });
+    expect(playTone).toHaveBeenLastCalledWith("marimba");
+
+    await withChosenNotificationSound(agentPayload("agent-b"), send);
+    expect(send).toHaveBeenLastCalledWith(agentPayload("agent-b"));
+    expect(playTone).toHaveBeenCalledTimes(1);
+
+    await withChosenNotificationSound(agentPayload("agent-c"), send);
+    expect(send).toHaveBeenLastCalledWith({ ...agentPayload("agent-c"), silent: true });
+    expect(playTone).toHaveBeenLastCalledWith("bell");
   });
 
   it("leaves the sound to the browser until the page has been used", async () => {

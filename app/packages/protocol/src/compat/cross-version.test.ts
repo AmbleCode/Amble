@@ -236,6 +236,8 @@ describe("current -> previous release", () => {
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
   const NEW_INBOUND = [
+    // Sent only when the host advertises features.agentMarkUnread.
+    "agent.mark_unread.request",
     // Sent only when the host advertises features.agentFormDrafts.
     "agent.form_draft.get.request",
     "agent.form_draft.set.request",
@@ -301,6 +303,8 @@ describe("current -> previous release", () => {
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
+    // Sent only when the host advertises features.agentMarkUnread.
+    "agent.mark_unread.response",
     // Answers to the form draft, chat shell and skill library requests, which 0.2.3 cannot send.
     "agent.form_draft.get.response",
     "agent.form_draft.set.response",

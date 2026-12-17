@@ -2227,6 +2227,54 @@ test("workspace mark unread rejects workspaces without a read root agent", async
   });
 });
 
+test("agent mark unread targets the exact agent and reports failures", async () => {
+  const emitted: SessionOutboundMessage[] = [];
+  const markedAgentIds: string[] = [];
+  const session = createSessionForWorkspaceTests({
+    onMessage: (message) => emitted.push(message),
+    agentManager: {
+      markAgentUnread: async (agentId: string) => {
+        markedAgentIds.push(agentId);
+      },
+    },
+  });
+  session.agentStorage.get = async (agentId: string) =>
+    agentId === "agent-1"
+      ? makeStoredAgent({ id: agentId, cwd: REPO_CWD, workspaceId: "workspace-1" })
+      : null;
+
+  await session.handleMessage({
+    type: "agent.mark_unread.request",
+    agentId: "agent-1",
+    requestId: "req-agent-mark-unread",
+  });
+  expect(markedAgentIds).toEqual(["agent-1"]);
+
+  await session.handleMessage({
+    type: "agent.mark_unread.request",
+    agentId: "missing-agent",
+    requestId: "req-missing-agent",
+  });
+  expect(
+    emitted
+      .filter((message) => message.type === "agent.mark_unread.response")
+      .map((message) => message.payload),
+  ).toEqual([
+    {
+      requestId: "req-agent-mark-unread",
+      agentId: "agent-1",
+      success: true,
+      error: null,
+    },
+    {
+      requestId: "req-missing-agent",
+      agentId: "missing-agent",
+      success: false,
+      error: "Agent not found: missing-agent",
+    },
+  ]);
+});
+
 test("close_items_request archives agents and kills terminals in one batch", async () => {
   const emitted: SessionOutboundMessage[] = [];
   const archivedAt = "2026-04-01T00:00:00.000Z";

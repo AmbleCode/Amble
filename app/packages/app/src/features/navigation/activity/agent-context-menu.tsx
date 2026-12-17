@@ -1,5 +1,5 @@
 import { useCallback, useMemo, type ComponentProps, type KeyboardEvent } from "react";
-import { Archive, Copy, ExternalLink, Pencil, RotateCw } from "lucide-react-native";
+import { Archive, Circle, Copy, ExternalLink, Pencil, RotateCw } from "lucide-react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import {
@@ -13,6 +13,11 @@ import {
 } from "@/components/ui/context-menu";
 import type { Theme } from "@/styles/theme";
 import { isWeb } from "@/constants/platform";
+import {
+  AgentNotificationMenuTrigger,
+  useAgentNotificationMenuPages,
+} from "@/features/navigation/notifications";
+import { useHostFeature } from "@/runtime/host-features";
 import type { ActivityItem } from "./model";
 import type { ActivityAgentAction } from "./agent-actions";
 
@@ -21,12 +26,14 @@ const ThemedPencil = withUnistyles(Pencil);
 const ThemedRotateCw = withUnistyles(RotateCw);
 const ThemedArchive = withUnistyles(Archive);
 const ThemedExternalLink = withUnistyles(ExternalLink);
+const ThemedCircle = withUnistyles(Circle);
 const iconColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 const copyIcon = <ThemedCopy size={16} uniProps={iconColor} />;
 const renameIcon = <ThemedPencil size={16} uniProps={iconColor} />;
 const reloadIcon = <ThemedRotateCw size={16} uniProps={iconColor} />;
 const archiveIcon = <ThemedArchive size={16} uniProps={iconColor} />;
 const exportIcon = <ThemedExternalLink size={16} uniProps={iconColor} />;
+const markUnreadIcon = <ThemedCircle size={16} uniProps={iconColor} />;
 
 type TriggerProps = ComponentProps<typeof ContextMenuTrigger>;
 type Props = TriggerProps & {
@@ -36,6 +43,11 @@ type Props = TriggerProps & {
 
 export function ActivityAgentContextMenu({ item, onAction, ...triggerProps }: Props) {
   const { t } = useTranslation();
+  const supportsMarkUnread = useHostFeature(item.serverId, "agentMarkUnread");
+  const notificationPages = useAgentNotificationMenuPages({
+    serverId: item.serverId,
+    agentId: item.agentId,
+  });
   const agentIdHint = useMemo(
     () => <ContextMenuHint>{item.agentId.slice(0, 7)}</ContextMenuHint>,
     [item.agentId],
@@ -46,12 +58,14 @@ export function ActivityAgentContextMenu({ item, onAction, ...triggerProps }: Pr
   const exportRow = useCallback(() => onAction(item, "export-chat"), [item, onAction]);
   const reload = useCallback(() => onAction(item, "reload"), [item, onAction]);
   const archive = useCallback(() => onAction(item, "archive"), [item, onAction]);
+  const markUnread = useCallback(() => onAction(item, "mark-unread"), [item, onAction]);
   return (
     <ContextMenu compactMode={isWeb ? "popover" : "sheet"}>
       <AgentRowTrigger {...triggerProps} />
       <ContextMenuContent
         testID="activity-agent-menu"
         sheetTitle={item.title ?? t("agentList.fallbackTitle")}
+        pages={notificationPages}
       >
         <ContextMenuItem onSelect={copyResume} leading={copyIcon}>
           {t("workspace.tabs.menu.copyResumeCommand")}
@@ -65,6 +79,17 @@ export function ActivityAgentContextMenu({ item, onAction, ...triggerProps }: Pr
         <ContextMenuItem onSelect={exportRow} leading={exportIcon}>
           {t("chatExport.action")}
         </ContextMenuItem>
+        {supportsMarkUnread ? (
+          <ContextMenuItem onSelect={markUnread} leading={markUnreadIcon}>
+            {t("sidebar.workspace.actions.markAsUnread")}
+          </ContextMenuItem>
+        ) : null}
+        <ContextMenuSeparator />
+        <AgentNotificationMenuTrigger
+          serverId={item.serverId}
+          agentId={item.agentId}
+          testID="activity-agent-notifications"
+        />
         <ContextMenuSeparator />
         <ContextMenuItem onSelect={reload} leading={reloadIcon}>
           {t("workspace.tabs.menu.reloadAgent")}

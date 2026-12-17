@@ -25,6 +25,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { FilePanelOpenWithMenu } from "@/file-panels";
 import type { WorkspaceTabMenuEntry } from "@/screens/workspace/workspace-tab-menu";
+import {
+  useWorkspaceAgentMenu,
+  withAgentMenuItems,
+  withAgentMenuPages,
+} from "@/screens/workspace/workspace-agent-menu";
 import type { Theme } from "@/styles/theme";
 
 const ThemedEllipsis = withUnistyles(Ellipsis);
@@ -104,6 +109,8 @@ export function MobileTabTrailingAccessory({
   menuEntries,
   openWith,
   fileMenu,
+  serverId,
+  agentId,
 }: {
   menuTestIDBase: string;
   presentationLabel: string;
@@ -112,8 +119,11 @@ export function MobileTabTrailingAccessory({
   openWith?: FilePanelOpenWithMenu;
   /** A file tab's reveal, open, download and copy rows. */
   fileMenu?: ReactElement | null;
+  serverId?: string;
+  agentId?: string;
 }): ReactElement {
   const { t } = useTranslation();
+  const agentMenu = useWorkspaceAgentMenu(serverId, agentId);
   return (
     <DropdownMenu compactMode="sheet">
       <DropdownMenuTrigger
@@ -130,7 +140,7 @@ export function MobileTabTrailingAccessory({
         align="end"
         width={220}
         sheetTitle={presentationLabel}
-        pages={openWith?.pages}
+        pages={withAgentMenuPages(openWith?.pages, agentMenu)}
         testID={menuTestIDBase}
       >
         {menuEntries.map((entry) => {
@@ -141,7 +151,8 @@ export function MobileTabTrailingAccessory({
           if (entry.kind === "file-panel-open-with") {
             return <Fragment key={entry.key}>{openWith?.trigger}</Fragment>;
           }
-          return <MobileTabDropdownMenuItem key={entry.key} entry={entry} />;
+          const row = <MobileTabDropdownMenuItem key={entry.key} entry={entry} />;
+          return withAgentMenuItems(agentMenu, entry, row, menuTestIDBase);
         })}
       </DropdownMenuContent>
     </DropdownMenu>

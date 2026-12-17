@@ -3,7 +3,7 @@
 // Copyright (c) 2026 Hermes Conduit
 // Changes for Amble: wraps Amble's one notification sender and follows its Play sound switch.
 import { getDesktopHost } from "@/desktop/host";
-import { readNotificationSound } from "./choice";
+import { readAgentNotificationSound, readNotificationSound } from "./choice";
 import { playTone } from "./player";
 
 async function canPlayTone(): Promise<boolean> {
@@ -30,7 +30,14 @@ export async function withChosenNotificationSound<P extends object>(
   payload: P,
   send: (payload: P & { silent?: boolean }) => Promise<boolean>,
 ): Promise<boolean> {
-  const choice = readNotificationSound();
+  const data = (payload as { data?: Record<string, unknown> }).data;
+  const serverId = data?.serverId;
+  const agentId = data?.agentId;
+  const agentChoice =
+    typeof serverId === "string" && typeof agentId === "string"
+      ? readAgentNotificationSound(serverId, agentId)
+      : undefined;
+  const choice = agentChoice ?? readNotificationSound();
   // The pick changes which sound plays, never whether: a silent notification stays silent.
   const silent = (payload as { silent?: boolean }).silent === true;
   if (choice === "system" || silent || !(await canPlayTone())) return send(payload);

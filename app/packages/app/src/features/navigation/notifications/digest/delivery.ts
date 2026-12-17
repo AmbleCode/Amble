@@ -8,6 +8,7 @@ import type {
   AgentAttentionReason,
 } from "@getpaseo/protocol/agent-attention-notification";
 import { isWorkspaceNotificationMuted } from "@getpaseo/protocol/workspace-notifications";
+import { isAgentNotificationMuted } from "@getpaseo/protocol/agent-notifications";
 import type { NotificationSender } from "@/features/navigation/notification-avatars";
 
 import { useNotificationPreferences } from "../preferences";
@@ -77,9 +78,21 @@ function isFocusedHere(entry: QueuedCompletionNotification): boolean {
   return useSessionStore.getState().sessions[entry.serverId]?.focusedAgentId === agentId;
 }
 
+function isAgentMutedNow(serverId: string, data: Record<string, unknown> | undefined): boolean {
+  const agentId = readStringField(data, "agentId");
+  if (!agentId) return false;
+  return isAgentNotificationMuted(
+    useNotificationPreferences.getState().agentMutes[serverId],
+    agentId,
+  );
+}
+
 function isMutedNow(entry: QueuedCompletionNotification): boolean {
   const mutes = useNotificationPreferences.getState().workspaceMutes[entry.serverId];
-  return isWorkspaceNotificationMuted(mutes, entry.workspaceId);
+  return (
+    isWorkspaceNotificationMuted(mutes, entry.workspaceId) ||
+    isAgentMutedNow(entry.serverId, entry.payload.data)
+  );
 }
 
 /**
@@ -119,6 +132,7 @@ function queueCompletion(payload: AgentAttentionNotificationPayload): boolean {
   const workspaceId = readStringField(payload.data, "workspaceId");
   if (!serverId || !workspaceId) return false;
   if (isWorkspaceNotificationMuted(state.workspaceMutes[serverId], workspaceId)) return false;
+  if (isAgentMutedNow(serverId, payload.data)) return false;
 
   queue.add({
     payload: { title: payload.title, body: payload.body, data: payload.data },
@@ -177,6 +191,8 @@ export function deliverAttentionNotification(input: {
   send?: (payload: Parameters<typeof sendOsNotification>[0]) => Promise<boolean>;
 }): void {
   if (useNotificationPreferences.getState().mode === "off") return;
+  const serverId = readStringField(input.payload.data, "serverId");
+  if (serverId && isAgentMutedNow(serverId, input.payload.data)) return;
   if (input.reason === "finished" && queueCompletion(input.payload)) return;
   const { title, body, data, sender } = input.payload;
   const send = input.send ?? sendOsNotification;

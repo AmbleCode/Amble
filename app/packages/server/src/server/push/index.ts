@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isWorkspaceNotificationMuted } from "@getpaseo/protocol/workspace-notifications";
+import { isAgentNotificationMuted } from "@getpaseo/protocol/agent-notifications";
 import type pino from "pino";
 import {
   normalizeNotificationPreferences,
@@ -127,7 +128,8 @@ function subscriptionAllowed(
       subscriber.workspaceNotificationMutes,
       payload.data?.workspaceId,
       nowMs,
-    )
+    ) &&
+    !isAgentNotificationMuted(subscriber.agentNotificationMutes, payload.data?.agentId, nowMs)
   );
 }
 

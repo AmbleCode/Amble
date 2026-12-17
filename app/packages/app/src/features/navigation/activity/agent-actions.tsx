@@ -17,7 +17,8 @@ export type ActivityAgentAction =
   | "rename"
   | "export-chat"
   | "reload"
-  | "archive";
+  | "archive"
+  | "mark-unread";
 type Target = Pick<ActivityItem, "serverId" | "agentId">;
 type RenameTarget = Target & { title: string };
 
@@ -114,6 +115,18 @@ export function useActivityAgentActions() {
     [requireClient, t, toast],
   );
 
+  const markUnread = useCallback(
+    async (target: Target) => {
+      try {
+        const client = requireClient(target);
+        await client.markAgentUnread(target.agentId);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Failed to mark agent as unread");
+      }
+    },
+    [requireClient, toast],
+  );
+
   const onAction = useCallback(
     (item: ActivityItem, action: ActivityAgentAction) => {
       // Capture the exact computer and agent; later selection changes cannot retarget an action.
@@ -126,11 +139,13 @@ export function useActivityAgentActions() {
         void reload(target);
       } else if (action === "rename") {
         setRenaming({ ...target, title: readAgent(target)?.title ?? item.title ?? "" });
+      } else if (action === "mark-unread") {
+        void markUnread(target);
       } else {
         void confirmArchive(target);
       }
     },
-    [confirmArchive, copy, reload],
+    [confirmArchive, copy, markUnread, reload],
   );
 
   const closeRename = useCallback(() => setRenaming(null), []);
