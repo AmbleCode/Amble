@@ -93,11 +93,65 @@ export default function contribute(server: PluginServerContext) {
   });
 
   server.handle(getCraftAnythingProject, async ({ workspaceId }, { paseo }) => {
-    const result = await runTool(paseo, workspaceId, "core_overview_show", {}, "project", 30_000);
-    return { project: "craft-anything.cany", result };
+    // Clean-room-safe read tools over the shared .cany project record; none look inside a target.
+    // Run one at a time: every call also appends an entry to the project journal.
+    const session = await runTool(
+      paseo,
+      workspaceId,
+      "core_session_show",
+      {},
+      "clean-room",
+      30_000,
+    );
+    const evidence = await runTool(
+      paseo,
+      workspaceId,
+      "core_evidence_show",
+      { detail: "summary" },
+      "clean-room",
+      30_000,
+    );
+    const unknowns = await runTool(
+      paseo,
+      workspaceId,
+      "core_unknowns_show",
+      {},
+      "clean-room",
+      30_000,
+    );
+    const investigation = await runTool(
+      paseo,
+      workspaceId,
+      "core_investigation_show",
+      {},
+      "clean-room",
+      30_000,
+    );
+    return {
+      project: "craft-anything.cany",
+      result: { session, evidence, unknowns, investigation },
+    };
   });
 
   server.handle(openCraftAnythingTarget, async ({ workspaceId, path: target, mode }, { paseo }) => {
+    const isWeb = /^https?:\/\//iu.test(target);
+    if (isWeb) {
+      // Websites open as a visitor in Clean room; Deep mode adds reading the page's source.
+      const result = await runTool(
+        paseo,
+        workspaceId,
+        "web_site_open",
+        { url: target },
+        mode,
+        120_000,
+      );
+      return { result };
+    }
+    if (mode !== "deep") {
+      throw new Error(
+        'Opening a local file, folder or app reads the original, so Clean room does not allow it. Pass mode "deep" only for software the person owns or may examine.',
+      );
+    }
     const result = await runTool(
       paseo,
       workspaceId,

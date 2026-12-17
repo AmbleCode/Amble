@@ -48,9 +48,13 @@ workbench runs in the workspace panel.
 
 ## Verification
 
-`tests/craft.test.ts` covers the release pins, checksum refusal, host allow-list, panel tool
-arguments, the shared project folder and prompt quoting; `tests/inspect.test.ts` covers the
-read-only project inspector without creating missing projects. The native bridge compile and
-rendering require GitHub Actions (see the `Craft Anything panel build` workflow). The end-to-end
-agent flow in a running Amble host has not been exercised yet; see `UPSTREAM.md` and the release
-acceptance records for the exact state.
+`tests/craft.test.ts` covers the release pins, checksum refusal, download host allow-list and install
+layout; `tests/inspect.test.ts` covers the read-only project inspector without creating missing
+projects. The stripped native bridge compiles in GitHub Actions (`Craft Anything panel build`), and
+the release asset workflow builds the five platform archives and their SHA-256 sums.
+
+Not yet exercised: starting the panel binary inside an installed Amble host, rendering its egui
+frames in the panel canvas, and an end-to-end workspace agent call through
+`get_craft_anything_project`, `open_craft_anything_target` and `run_craft_anything_tool`. The
+release acceptance records under `release/extension-acceptance/craft-anything/` are therefore not
+updated for 0.2.7 until those installed-host checks run. See `UPSTREAM.md` too.

@@ -119,7 +119,7 @@ export const getCraftAnythingProject = defineRpc({
   agent: {
     title: "Inspect the Craft Anything project",
     description:
-      "Read the workspace's shared Craft Anything project: targets, evidence, unknowns and saved findings. The open panel shows the same project.",
+      "Read the workspace's shared Craft Anything project record: session status, evidence, open unknowns and saved investigation memory. The open panel shows the same project.",
   },
 });
 
@@ -137,7 +137,7 @@ export const openCraftAnythingTarget = defineRpc({
   agent: {
     title: "Open a Craft Anything target",
     description:
-      "Open a local file, folder, installed app or web address in the shared Craft Anything project. Clean room is the default; pass deep only for software the person owns or may examine.",
+      "Open a web address (http or https) as a visitor in Clean room, or with mode deep (only for software the person owns or may examine) open a local file, folder or installed app to inspect it. Clean room is the default.",
   },
 });
 
@@ -156,6 +156,6 @@ export const runCraftAnythingTool = defineRpc({
   agent: {
     title: "Run a Craft Anything inspection tool",
     description:
-      "Call one inspection engine tool against the workspace's shared Craft Anything project (for example core_investigation_show, core_evidence_show, core_targets_list or native_functions_list). params is the tool's JSON input. The result is saved to the same project the panel displays.",
+      "Call one inspection engine tool against the workspace's shared Craft Anything project. params is the tool's JSON input. The default mode follows the project (Clean room, where tools that look inside a target are refused); pass mode deep only for software the person owns or may examine. The result is saved to the same project the panel displays.",
   },
 });

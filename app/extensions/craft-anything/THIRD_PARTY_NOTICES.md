@@ -16,5 +16,5 @@ licences and per-file attribution list stay with the source in `upstream/NOTICE`
 
 Upstream's `crates/ai` agent layer is not built: it is replaced by Amble's type-only compatibility
 shim. The Rust dependencies of the remaining engine, interface and panel bridge are fetched from
-crates.io and git under their own licences at build time; the release build's licence bundle
-records those packages.
+crates.io and git under their own licences at build time; exact versions are pinned by
+`upstream/Cargo.lock` and each crate ships its own licence text.

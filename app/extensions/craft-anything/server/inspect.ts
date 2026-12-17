@@ -8,7 +8,7 @@ const run = promisify(execFile);
 
 /** Fixed, read-only engine tools for each panel view. */
 const VIEWS: Record<InspectView, { tool: string; params: Record<string, unknown> }> = {
-  overview: { tool: "core_overview_show", params: {} },
+  overview: { tool: "core_session_show", params: {} },
   evidence: { tool: "core_evidence_show", params: { detail: "summary" } },
   unknowns: { tool: "core_unknowns_show", params: {} },
   investigation: { tool: "core_investigation_show", params: {} },
