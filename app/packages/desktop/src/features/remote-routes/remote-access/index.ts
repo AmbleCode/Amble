@@ -104,15 +104,17 @@ function accountRelayMatchesIdentity(offer: RemoteOffer, relayOffer?: RemoteOffe
 export function forgetAccountOwnerHosts(
   retirePreviews: (serverId: string) => void,
   accessToken?: string,
+  onForgetHost?: (serverId: string) => void,
 ): Promise<void> {
   accountOwnerCleanup = accountOwnerCleanup
     .catch(() => {})
-    .then(() => removeAccountOwnerHosts(retirePreviews, accessToken));
+    .then(() => removeAccountOwnerHosts(retirePreviews, accessToken, onForgetHost));
   return accountOwnerCleanup;
 }
 async function removeAccountOwnerHosts(
   retirePreviews: (serverId: string) => void,
   accessToken?: string,
+  onForgetHost?: (serverId: string) => void,
 ): Promise<void> {
   const records = ownerConnections();
   const accountRecords = [];
@@ -150,7 +152,10 @@ async function removeAccountOwnerHosts(
     }
   }
   const removals = accountRecords.map((record) => {
-    if (forgetOwner(record.offer.serverId, record)) retirePreviews(record.offer.serverId);
+    if (forgetOwner(record.offer.serverId, record)) {
+      retirePreviews(record.offer.serverId);
+      onForgetHost?.(record.offer.serverId);
+    }
     return ownerRequest(
       record.offer,
       { type: "lyre.owner.revoke", credential: record.credential },
@@ -187,6 +192,7 @@ export function registerRemoteOwnerIpc(
    */
   accountAuthorization: () => { accessToken: string } | null = () => null,
   authorizeHostAdmission?: (offer: RemoteOffer) => Promise<AccountHostAdmission>,
+  onForgetHost?: (serverId: string) => void,
 ) {
   startDirectPairingNotifications();
   const discoveryUnsubscribes = new Map<number, () => void>();
@@ -657,6 +663,7 @@ export function registerRemoteOwnerIpc(
       }
     }
     forgetOwner(serverId);
+    onForgetHost?.(serverId);
     return { removed: true };
   });
   handle("discoverHosts", () => discoverNearbyHosts());

@@ -317,6 +317,7 @@ import {
   createPaseoWorktreeCommand,
 } from "../../worktree/commands.js";
 import { registerBrowserTools } from "../../browser-tools/tools.js";
+import { registerWorkOnThisComputerTools } from "../../../features/cross-host/work-on-this-computer/index.js";
 import { registerAppBuildToolsInScope } from "../../../features/app-development/app-build/index.js";
 import {
   registerAgentPreviewTools,
@@ -529,6 +530,9 @@ export interface PaseoToolHostDependencies {
   // COMPAT(legacyBrowserToolsOption): added in v0.18.2, prefer toolsConfig.groups.browser.
   browserToolsEnabled?: boolean;
   browserToolsBroker?: BrowserToolsBroker | null;
+  workOnThisComputerBroker?:
+    | import("../../../features/cross-host/work-on-this-computer/index.js").CrossHostComputerBroker
+    | null;
   paseoToolPolicy?: ProviderPaseoToolsPolicy;
   paseoHome?: string;
   worktreesRoot?: string;
@@ -2193,6 +2197,12 @@ function createToolCatalog(
     options.skillAuthoring,
     registerTool,
   );
+  if (options.workOnThisComputerBroker) {
+    registerWorkOnThisComputerTools(registerTool, {
+      broker: options.workOnThisComputerBroker,
+      ...(callerAgentId ? { callerAgentId } : {}),
+    });
+  }
   if (options.browserToolsEnabled && options.browserToolsBroker) {
     registerBrowserTools({
       registerTool,

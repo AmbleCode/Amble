@@ -303,6 +303,29 @@ const desktopBridge = {
       });
     },
   },
+  // Work on this computer (#16): main owns the switch, grants, approval and runner.
+  workOnThisComputer: {
+    status: (serverId: string) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:status", { serverId }),
+    setEnabled: (input: unknown) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:set-enabled", input),
+    setClass: (input: unknown) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:set-class", input),
+    stop: (serverId: string) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:stop", { serverId }),
+    cancelHost: (serverId: string) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:cancel-host", { serverId }),
+    cancelOperation: (operationId: string) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:cancel-operation", { operationId }),
+    forget: (serverId: string) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:forget", { serverId }),
+    execute: (input: unknown) => ipcRenderer.invoke("amble:work-on-this-computer:execute", input),
+    onStatus: (handler: EventHandler): (() => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, payload: unknown) => handler(payload);
+      ipcRenderer.on("amble:work-on-this-computer:changed", listener);
+      return () => ipcRenderer.removeListener("amble:work-on-this-computer:changed", listener);
+    },
+  },
   // The pop-out pet window. Main validates every message and who sent it.
   petOverlay: {
     isOverlayWindow: process.argv.includes(PET_OVERLAY_ARGUMENT),
