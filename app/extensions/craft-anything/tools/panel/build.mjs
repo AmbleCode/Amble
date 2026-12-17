@@ -20,6 +20,7 @@ const value = (name) => {
 };
 const work = value("--work") ? path.resolve(value("--work")) : path.join(addon, ".panel-build");
 const out = value("--out") ? path.resolve(value("--out")) : null;
+const target = value("--target");
 const checkOnly = process.argv.includes("--check-only");
 
 if (!existsSync(path.join(upstream, "Cargo.toml"))) throw new Error("upstream baseline is missing; run node scripts/sync-upstream.mjs");
@@ -35,6 +36,7 @@ cpSync(path.join(here, "overrides", "panel"), path.join(work, "apps", "craft-any
 applyPatches(work);
 
 const args = ["build", "-p", "craft-anything-panel", "--release"];
+if (target) args.push("--target", target);
 if (checkOnly) args[0] = "check";
 const start = Date.now();
 console.log(`cargo ${args.join(" ")}`);
@@ -42,7 +44,8 @@ execFileSync("cargo", args, { cwd: work, stdio: "inherit", env: { ...process.env
 console.log(`cargo finished in ${((Date.now() - start) / 1000).toFixed(1)}s`);
 if (checkOnly) process.exit(0);
 const name = process.platform === "win32" ? "craft-anything-panel.exe" : "craft-anything-panel";
-const built = path.join(work, "target", "release", name);
+const targetDir = path.join(work, "target");
+const built = target ? path.join(targetDir, target, "release", name) : path.join(targetDir, "release", name);
 if (!out) throw new Error("Pass --out <file>");
 mkdirSync(path.dirname(out), { recursive: true });
 cpSync(built, out);

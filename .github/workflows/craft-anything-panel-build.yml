@@ -1,0 +1,123 @@
+name: Craft Anything panel release assets
+
+# Builds the stripped Craft Anything panel from the pinned upstream source for every supported
+# platform and uploads the archives and checksums as workflow artifacts. Nothing is published or
+# tagged by this workflow; the owner's release step attaches the archives to the immutable
+# craft-anything-v0.2.7 release and fills their SHA-256 values into shared/release.ts.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["plugins/craft-anything-v*"]
+
+permissions:
+  contents: read
+
+env:
+  VERSION: 0.2.7
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-2022
+            asset: craft-anything-panel-0.2.7-windows-x64.zip
+          - name: windows-arm64
+            os: windows-11-arm
+            asset: craft-anything-panel-0.2.7-windows-arm64.zip
+          - name: macos-universal
+            os: macos-15
+            asset: craft-anything-panel-0.2.7-macos-universal.zip
+          - name: linux-x64
+            os: ubuntu-24.04
+            asset: craft-anything-panel-0.2.7-linux-x64.tar.gz
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+            asset: craft-anything-panel-0.2.7-linux-arm64.tar.gz
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Linux UI system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev \
+            libgl1-mesa-dev libgtk-3-dev mesa-vulkan-drivers libvulkan1
+      - name: Install stable Rust
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+      - name: Build macOS universal panel
+        if: matrix.name == 'macos-universal'
+        shell: bash
+        run: |
+          rustup target add x86_64-apple-darwin aarch64-apple-darwin
+          node app/extensions/craft-anything/tools/panel/build.mjs --work "$RUNNER_TEMP/panel-x64" --target x86_64-apple-darwin --out "$RUNNER_TEMP/out/x64/craft-anything-panel"
+          node app/extensions/craft-anything/tools/panel/build.mjs --work "$RUNNER_TEMP/panel-arm64" --target aarch64-apple-darwin --out "$RUNNER_TEMP/out/arm64/craft-anything-panel"
+          mkdir -p "$RUNNER_TEMP/pkg"
+          lipo -create -output "$RUNNER_TEMP/pkg/craft-anything-panel" "$RUNNER_TEMP/out/x64/craft-anything-panel" "$RUNNER_TEMP/out/arm64/craft-anything-panel"
+          chmod +x "$RUNNER_TEMP/pkg/craft-anything-panel"
+          ditto -c -k --keepParent "$RUNNER_TEMP/pkg/craft-anything-panel" "$RUNNER_TEMP/${{ matrix.asset }}"
+      - name: Build Windows panel
+        if: startsWith(matrix.name, 'windows-')
+        shell: pwsh
+        run: |
+          node app/extensions/craft-anything/tools/panel/build.mjs --work "$env:RUNNER_TEMP\panel" --out "$env:RUNNER_TEMP\pkg\craft-anything-panel.exe"
+          Compress-Archive -Path "$env:RUNNER_TEMP\pkg\craft-anything-panel.exe" -DestinationPath "$env:RUNNER_TEMP\${{ matrix.asset }}"
+      - name: Build Linux panel
+        if: startsWith(matrix.name, 'linux-')
+        shell: bash
+        run: |
+          node app/extensions/craft-anything/tools/panel/build.mjs --work "$RUNNER_TEMP/panel" --out "$RUNNER_TEMP/pkg/craft-anything-panel"
+          chmod +x "$RUNNER_TEMP/pkg/craft-anything-panel"
+          tar -C "$RUNNER_TEMP/pkg" -czf "$RUNNER_TEMP/${{ matrix.asset }}" craft-anything-panel
+      - name: Record checksum
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
+          else
+            shasum -a 256 "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
+          fi
+          cat "${{ matrix.asset }}.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: panel-${{ matrix.name }}
+          path: |
+            ${{ runner.temp }}/${{ matrix.asset }}
+            ${{ runner.temp }}/${{ matrix.asset }}.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  checksums:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: panel-*
+          merge-multiple: true
+          path: dist
+      - name: Collect release checksum file
+        run: |
+          set -euo pipefail
+          cd dist
+          cat *.sha256 | sort -k2 > SHA256SUMS-craft-anything-panel-${{ env.VERSION }}.txt
+          cat SHA256SUMS-craft-anything-panel-${{ env.VERSION }}.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: panel-checksums
+          path: dist/SHA256SUMS-craft-anything-panel-${{ env.VERSION }}.txt
+          if-no-files-found: error
+          retention-days: 7
