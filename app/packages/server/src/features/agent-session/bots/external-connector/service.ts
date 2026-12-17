@@ -226,12 +226,18 @@ function validateRedirectUri(value: string): boolean {
   }
 }
 
+function stripControlCharacters(value: string): string {
+  let result = "";
+  for (const character of value) {
+    const code = character.codePointAt(0)!;
+    if (code === 9 || code === 10 || (code >= 32 && code !== 127)) result += character;
+  }
+  return result;
+}
+
 /** Strips control characters and credential-shaped strings from untrusted Bot output. */
 export function sanitizeExternalBotText(value: string): string {
-  return value
-    .replace(/\u0000/gu, "")
-    .replace(/\r\n?/gu, "\n")
-    .replace(/[\u0001-\u0008\u000b\u000c\u000e-\u001f\u007f]/gu, "")
+  return stripControlCharacters(value.replace(/\r\n?/gu, "\n"))
     .replace(/\b(?:sk|pk|ghp|gho|ghs|ghu|xox[baprs])[-_][A-Za-z0-9_-]{16,}\b/gu, "[redacted]")
     .replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/gu, "[redacted]")
     .replace(/\bBearer\s+[A-Za-z0-9._~+/-]{16,}=*/gu, "Bearer [redacted]")
@@ -323,6 +329,25 @@ function publicQuestion(question: ExternalQuestionRecord) {
     untrusted: true as const,
   };
 }
+
+function publicQuestionWithContext(
+  question: ExternalQuestionRecord,
+  state: ExternalConnectorState,
+) {
+  return {
+    ...publicQuestion(question),
+    botName: state.bots.find((bot) => bot.id === question.botId)?.name ?? "External Bot",
+    taskTitle: state.tasks.find((task) => task.id === question.taskId)?.title ?? null,
+  };
+}
+
+function cloneEvent(event: (typeof EXTERNAL_EVENT_CATALOG)[number]) {
+  return { ...event };
+}
+
+type DeliveryRequestResult =
+  | { ok: true; url: string; body: Buffer; headers: Record<string, string> }
+  | { ok: false; code: string; permanent: boolean; removeSubscription?: boolean };
 
 export class ExternalConnectorService {
   private readonly store: ExternalConnectorStore;
@@ -677,11 +702,7 @@ export class ExternalConnectorService {
     return await this.readState((state) =>
       state.questions
         .filter((question) => botId === undefined || question.botId === botId)
-        .map((question) => ({
-          ...publicQuestion(question),
-          botName: state.bots.find((bot) => bot.id === question.botId)?.name ?? "External Bot",
-          taskTitle: state.tasks.find((task) => task.id === question.taskId)?.title ?? null,
-        })),
+        .map((question) => publicQuestionWithContext(question, state)),
     );
   }
 
@@ -1004,7 +1025,7 @@ export class ExternalConnectorService {
   async listEvents(botId: string) {
     return await this.readState((state) => {
       this.assertUsableBot(state, botId, false);
-      return EXTERNAL_EVENT_CATALOG.map((event) => ({ ...event }));
+      return EXTERNAL_EVENT_CATALOG.map(cloneEvent);
     });
   }
 
@@ -1277,71 +1298,67 @@ export class ExternalConnectorService {
     }
   }
 
-  private buildDeliveryRequest(
+  private buildGrokWakeRequest(
+    delivery: ExternalDelivery,
+    bot: ExternalBotRecord,
+    task: ExternalTaskRecord | null,
+    question: ExternalQuestionRecord | null,
+  ): DeliveryRequestResult {
+    const wake = bot.wake;
+    if (!wake || wake.kind !== "grok-routine-webhook")
+      return { ok: false, code: "WAKE_UNAVAILABLE", permanent: true };
+    const payload = {
+      taskId: task?.id ?? null,
+      questionId: question?.id ?? null,
+      title: task?.title ?? null,
+      message:
+        delivery.eventName === "question.answered"
+          ? "The person answered your question in Amble. Call the Amble connector check_in tool."
+          : "A task was assigned in Amble. Call the Amble connector check_in tool and claim_task.",
+    };
+    return {
+      ok: true,
+      url: wake.url,
+      body: Buffer.from(JSON.stringify(payload), "utf8"),
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${wake.token}`,
+      },
+    };
+  }
+
+  private buildClaudeWakeRequest(
+    delivery: ExternalDelivery,
+    bot: ExternalBotRecord,
+    task: ExternalTaskRecord | null,
+  ): DeliveryRequestResult {
+    const wake = bot.wake;
+    if (!wake || wake.kind !== "claude-code-routine")
+      return { ok: false, code: "WAKE_UNAVAILABLE", permanent: true };
+    const text =
+      delivery.eventName === "question.answered"
+        ? "The person answered your question in Amble. Call the Amble connector check_in tool to read it."
+        : `A task was assigned in Amble${task ? ` (${task.id}: ${task.title})` : ""}. Call the Amble connector check_in tool and claim_task.`;
+    return {
+      ok: true,
+      url: wake.fireUrl,
+      body: Buffer.from(JSON.stringify({ text }), "utf8"),
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${wake.token}`,
+        "anthropic-version": "2023-06-01",
+      },
+    };
+  }
+
+  private buildMcpEventRequest(
     state: ExternalConnectorState,
     delivery: ExternalDelivery,
+    bot: ExternalBotRecord,
+    task: ExternalTaskRecord | null,
+    question: ExternalQuestionRecord | null,
     at: number,
-  ):
-    | { ok: true; url: string; body: Buffer; headers: Record<string, string> }
-    | { ok: false; code: string; permanent: boolean; removeSubscription?: boolean } {
-    const bot = state.bots.find((entry) => entry.id === delivery.botId);
-    if (!bot || !bot.enabled || bot.paused) {
-      return { ok: false, code: "BOT_UNAVAILABLE", permanent: true };
-    }
-    const task = delivery.taskId
-      ? state.tasks.find((entry) => entry.id === delivery.taskId && entry.botId === bot.id)
-      : null;
-    const question = delivery.questionId
-      ? state.questions.find((entry) => entry.id === delivery.questionId && entry.botId === bot.id)
-      : null;
-    if (delivery.taskId && !task) return { ok: false, code: "TASK_UNAVAILABLE", permanent: true };
-    if (delivery.questionId && !question)
-      return { ok: false, code: "QUESTION_UNAVAILABLE", permanent: true };
-
-    if (delivery.kind === "grok-routine-webhook") {
-      const wake = bot.wake;
-      if (!wake || wake.kind !== "grok-routine-webhook")
-        return { ok: false, code: "WAKE_UNAVAILABLE", permanent: true };
-      const payload = {
-        taskId: task?.id ?? null,
-        questionId: question?.id ?? null,
-        title: task?.title ?? null,
-        message:
-          delivery.eventName === "question.answered"
-            ? "The person answered your question in Amble. Call the Amble connector check_in tool."
-            : "A task was assigned in Amble. Call the Amble connector check_in tool and claim_task.",
-      };
-      return {
-        ok: true,
-        url: wake.url,
-        body: Buffer.from(JSON.stringify(payload), "utf8"),
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${wake.token}`,
-        },
-      };
-    }
-
-    if (delivery.kind === "claude-code-routine") {
-      const wake = bot.wake;
-      if (!wake || wake.kind !== "claude-code-routine")
-        return { ok: false, code: "WAKE_UNAVAILABLE", permanent: true };
-      const text =
-        delivery.eventName === "question.answered"
-          ? "The person answered your question in Amble. Call the Amble connector check_in tool to read it."
-          : `A task was assigned in Amble${task ? ` (${task.id}: ${task.title})` : ""}. Call the Amble connector check_in tool and claim_task.`;
-      return {
-        ok: true,
-        url: wake.fireUrl,
-        body: Buffer.from(JSON.stringify({ text }), "utf8"),
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${wake.token}`,
-          "anthropic-version": "2023-06-01",
-        },
-      };
-    }
-
+  ): DeliveryRequestResult {
     const subscription = state.subscriptions.find(
       (entry) => entry.id === delivery.subscriptionId && entry.botId === bot.id,
     );
@@ -1369,6 +1386,34 @@ export class ExternalConnectorService {
     const body = Buffer.from(JSON.stringify(event), "utf8");
     const headers = signWebhook(subscription.secret, delivery.eventId, new Date(at), body);
     return { ok: true, url: subscription.url, body, headers };
+  }
+
+  private buildDeliveryRequest(
+    state: ExternalConnectorState,
+    delivery: ExternalDelivery,
+    at: number,
+  ): DeliveryRequestResult {
+    const bot = state.bots.find((entry) => entry.id === delivery.botId);
+    if (!bot || !bot.enabled || bot.paused) {
+      return { ok: false, code: "BOT_UNAVAILABLE", permanent: true };
+    }
+    const task = delivery.taskId
+      ? (state.tasks.find((entry) => entry.id === delivery.taskId && entry.botId === bot.id) ??
+        null)
+      : null;
+    const question = delivery.questionId
+      ? (state.questions.find(
+          (entry) => entry.id === delivery.questionId && entry.botId === bot.id,
+        ) ?? null)
+      : null;
+    if (delivery.taskId && !task) return { ok: false, code: "TASK_UNAVAILABLE", permanent: true };
+    if (delivery.questionId && !question)
+      return { ok: false, code: "QUESTION_UNAVAILABLE", permanent: true };
+    if (delivery.kind === "grok-routine-webhook")
+      return this.buildGrokWakeRequest(delivery, bot, task, question);
+    if (delivery.kind === "claude-code-routine")
+      return this.buildClaudeWakeRequest(delivery, bot, task);
+    return this.buildMcpEventRequest(state, delivery, bot, task, question, at);
   }
 
   async processDeliveries(): Promise<number> {

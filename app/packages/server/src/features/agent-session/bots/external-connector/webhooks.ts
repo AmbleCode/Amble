@@ -29,11 +29,24 @@ export type ExternalWebhookPost = (
   request: ExternalWebhookRequest,
 ) => Promise<ExternalWebhookResponse>;
 
+function hasControlCharacters(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code < 32 || code === 127) return true;
+  }
+  return false;
+}
+
 /** Public HTTPS callback URL: HTTPS on the default port, no credentials or fragment. */
 export function validateCallbackUrl(value: unknown): URL {
   if (typeof value !== "string" || !value || value.length > 2048)
     throw new Error("Callback must be an HTTPS URL.");
-  if (/[\s\\\u0000-\u001f]/u.test(value) || value.includes("#"))
+  if (
+    /\s/u.test(value) ||
+    value.includes("\\") ||
+    hasControlCharacters(value) ||
+    value.includes("#")
+  )
     throw new Error("Callback must be an HTTPS URL.");
   if (!isHttpsUrl(value, { allowPath: true })) throw new Error("Callback must be HTTPS.");
   const parsed = new URL(value);
@@ -95,57 +108,52 @@ function ipv4Parts(address: string): number[] | null {
 }
 
 /** Reject loopback, private, link-local, CGNAT, multicast and documentation ranges. */
+const IPV4_BLOCKED_RULES: Array<(a: number, b: number, c: number) => boolean> = [
+  (a) => a === 0 || a === 10 || a === 127 || a >= 224,
+  (a, b) => a === 100 && b >= 64 && b <= 127,
+  (a, b) => a === 169 && b === 254,
+  (a, b) => a === 172 && b >= 16 && b <= 31,
+  (a, b) => a === 192 && b === 168,
+  (a, b, c) => a === 192 && b === 0 && c === 0,
+  (a, b) => a === 198 && (b === 18 || b === 19),
+  (a, b, c) => a === 198 && b === 51 && c === 100,
+  (a, b, c) => a === 203 && b === 0 && c === 113,
+];
+
+function isPublicIpv4(parts: [number, number, number, number]): boolean {
+  const [a, b, c] = parts;
+  return !IPV4_BLOCKED_RULES.some((rule) => rule(a, b, c));
+}
+
+function mappedIpv4Address(mapped: string): string | null {
+  if (isIP(mapped) === 4) return mapped;
+  const hex = mapped.split(":");
+  if (hex.length !== 2) return null;
+  const high = parseInt(hex[0]!, 16);
+  const low = parseInt(hex[1]!, 16);
+  if (!Number.isFinite(high) || !Number.isFinite(low)) return null;
+  return [high >> 8, high & 0xff, low >> 8, low & 0xff].join(".");
+}
+
+function isPublicIpv6(lower: string): boolean {
+  if (lower === "::" || lower === "::1") return false;
+  const mapped = /^::ffff:(.+)$/u.exec(lower)?.[1];
+  if (mapped) {
+    const v4 = mappedIpv4Address(mapped);
+    return v4 ? isPublicIpAddress(v4) : false;
+  }
+  const blockedPrefixes = ["64:ff9b:", "2001:db8:", "2001:10:", "2001:20:", "fc", "fd", "ff"];
+  if (blockedPrefixes.some((prefix) => lower.startsWith(prefix))) return false;
+  return !/^fe[89ab]/u.test(lower);
+}
+
 export function isPublicIpAddress(address: string): boolean {
   const version = isIP(address);
   if (version === 4) {
     const parts = ipv4Parts(address);
-    if (!parts) return false;
-    const [a, b] = parts as [number, number, number, number];
-    if (a === 0 || a === 10 || a === 127) return false;
-    if (a === 100 && b >= 64 && b <= 127) return false;
-    if (a === 169 && b === 254) return false;
-    if (a === 172 && b >= 16 && b <= 31) return false;
-    if (a === 192 && b === 168) return false;
-    if (a === 192 && b === 0 && parts[2] === 0) return false;
-    if (a === 198 && (b === 18 || b === 19)) return false;
-    if (a === 198 && b === 51 && parts[2] === 100) return false;
-    if (a === 203 && b === 0 && parts[2] === 113) return false;
-    if (a >= 224) return false;
-    return true;
+    return parts ? isPublicIpv4(parts as [number, number, number, number]) : false;
   }
-  if (version === 6) {
-    const lower = address.toLowerCase();
-    if (lower === "::" || lower === "::1") return false;
-    // IPv4-mapped addresses are represented as ::ffff:a.b.c.d or ::ffff:xxxx.
-    const mapped = /^::ffff:(.+)$/u.exec(lower)?.[1];
-    if (mapped) {
-      if (isIP(mapped) === 4) return isPublicIpAddress(mapped);
-      const hex = mapped.split(":");
-      if (hex.length === 2) {
-        const high = parseInt(hex[0]!, 16);
-        const low = parseInt(hex[1]!, 16);
-        if (Number.isFinite(high) && Number.isFinite(low)) {
-          const v4 = [high >> 8, high & 0xff, low >> 8, low & 0xff].join(".");
-          return isPublicIpAddress(v4);
-        }
-      }
-      return false;
-    }
-    if (lower.startsWith("64:ff9b:")) return false;
-    if (lower.startsWith("2001:db8:")) return false;
-    if (lower.startsWith("2001:10:") || lower.startsWith("2001:20:")) return false;
-    if (lower.startsWith("fc") || lower.startsWith("fd")) return false;
-    if (
-      lower.startsWith("fe8") ||
-      lower.startsWith("fe9") ||
-      lower.startsWith("fea") ||
-      lower.startsWith("feb")
-    )
-      return false;
-    if (lower.startsWith("ff")) return false;
-    return true;
-  }
-  return false;
+  return version === 6 ? isPublicIpv6(address.toLowerCase()) : false;
 }
 
 /**
