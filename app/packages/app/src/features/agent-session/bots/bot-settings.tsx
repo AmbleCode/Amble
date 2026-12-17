@@ -18,14 +18,12 @@ export function BotsSettingsContent({
   actions,
   active,
   onOpenConnections,
-  onManageConnections,
   onClearChatLinks,
 }: {
   data: DotsData;
   actions: DotsWorkspaceActions;
   active: boolean;
   onOpenConnections?(): void;
-  onManageConnections?(): void;
   onClearChatLinks?(): void;
 }) {
   const styles = useChordsStyles();
@@ -56,7 +54,7 @@ export function BotsSettingsContent({
       {hermesServerId ? (
         <BotsHermesSection serverId={hermesServerId} bots={checkpointBots} />
       ) : null}
-      <BotsConnectionsBlock onManage={onManageConnections} onChoose={onOpenConnections} />
+      <BotsConnectionsBlock onChoose={onOpenConnections} />
       <ChordsExtensionSlot {...scope} visible={scope.visible && active} slot="settings" />
       {showAdvanced && (
         <SettingsDisclosureRow
