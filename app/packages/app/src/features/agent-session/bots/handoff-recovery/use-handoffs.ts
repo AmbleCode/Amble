@@ -20,7 +20,7 @@ export type HandoffRecoveryPhase = "loading" | "ready" | HandoffRecoveryFailure;
 export type HandoffRecoveryAction =
   | { action: "retry"; item: BotHandoffRecoveryItem; acknowledgeRan?: boolean }
   | { action: "pause"; item: BotHandoffRecoveryItem }
-  | { action: "resume"; item: BotHandoffRecoveryItem }
+  | { action: "resume"; item: BotHandoffRecoveryItem; acknowledgeRan?: boolean }
   | {
       action: "reassign";
       item: BotHandoffRecoveryItem;
@@ -127,10 +127,16 @@ export function useHandoffs(input: {
                   targetAgentId: request.targetAgentId,
                   ...(request.acknowledgeRan ? { acknowledgeRan: true } : {}),
                 }
-              : {
-                  ...common,
-                  action: request.action,
-                },
+              : request.action === "resume"
+                ? {
+                    ...common,
+                    action: "resume",
+                    ...(request.acknowledgeRan ? { acknowledgeRan: true } : {}),
+                  }
+                : {
+                    ...common,
+                    action: request.action,
+                  },
         );
         if (mine !== generation.current) return;
         setItems(result.items);
@@ -142,6 +148,7 @@ export function useHandoffs(input: {
         if (
           message === "BOT_HANDOFF_RECOVERY_STALE" ||
           message === "BOT_HANDOFF_RECOVERY_FAILED" ||
+          message === "BOT_HANDOFF_RECOVERY_STOP_FAILED" ||
           message === "BOT_HANDOFF_RECOVERY_DONE"
         )
           load();

@@ -21,6 +21,8 @@ function fixture() {
   let now = 1000;
   const delivered: HandoffRecoveryDeliveryRequest[] = [];
   let deliverFailure: Error | null = null;
+  let nextRunToken: string | null = "run-after-delivery";
+  const stopRun = vi.fn(async () => "settled" as const);
   const targets = vi.fn(async () => [{ agentId: "agent-c", botId: "c", name: "Editor" }]);
   const store = {
     load: async () => records.map((record) => structuredClone(record)),
@@ -37,15 +39,21 @@ function fixture() {
     deliver: async (input) => {
       delivered.push(input);
       if (deliverFailure) throw deliverFailure;
+      return { runToken: nextRunToken };
     },
+    stopRun,
     now: () => ++now,
   });
   return {
     service,
     delivered,
     targets,
+    stopRun,
     setLive: (next: HandoffRecoveryLive["state"]) => {
       live = next;
+    },
+    setNextRunToken: (next: string | null) => {
+      nextRunToken = next;
     },
     failDelivery: (error: Error | null) => {
       deliverFailure = error;
@@ -67,11 +75,12 @@ const envelope = (overrides: Partial<BotHandoffEnvelope> = {}): BotHandoffEnvelo
 
 const owner = { ownerAllowed: () => true };
 
-async function seeded() {
+async function seeded(runToken: string | null = null) {
   const f = fixture();
   await f.service.recordDelivered({
     assignmentId: "handoff-1",
     targetAgentId: "agent-b",
+    runToken,
     envelope: envelope(),
     reused: false,
   });
@@ -221,8 +230,9 @@ describe("handoff recovery service", () => {
     expect(f.records()[0]!.attempts).toHaveLength(2);
   });
 
-  it("pauses and continues without sending anything", async () => {
-    const f = await seeded();
+  it("pauses the target's exact running invocation and continues under the same limits", async () => {
+    const f = await seeded("run-1");
+    f.setLive("working");
     const paused = await f.service.execute(owner, {
       action: "pause",
       handoffId: "handoff-1",
@@ -230,7 +240,73 @@ describe("handoff recovery service", () => {
       actionId: "pause",
     });
     expect(paused.outcome).toBe("paused");
+    expect(f.stopRun).toHaveBeenCalledWith("agent-b", "run-1");
+    expect(paused.items[0]).toMatchObject({
+      status: "paused",
+      reason: "paused",
+      ran: true,
+      revision: 2,
+    });
+
+    await expect(
+      f.service.execute(owner, {
+        action: "resume",
+        handoffId: "handoff-1",
+        expectedRevision: 2,
+        actionId: "resume-no-ack",
+      }),
+    ).rejects.toThrow("BOT_HANDOFF_RECOVERY_ACKNOWLEDGE_REQUIRED");
+    expect(f.delivered).toEqual([]);
+
+    f.setLive("idle");
+    f.setNextRunToken("run-2");
+    const resumed = await f.service.execute(owner, {
+      action: "resume",
+      handoffId: "handoff-1",
+      expectedRevision: 2,
+      actionId: "resume",
+      acknowledgeRan: true,
+    });
+    expect(resumed.outcome).toBe("resumed");
+    expect(resumed.items[0]).toMatchObject({ status: "waiting", revision: 3, attempts: 2 });
+    expect(f.delivered).toEqual([
+      expect.objectContaining({
+        action: "resume",
+        handoffId: "handoff-1",
+        targetAgentId: "agent-b",
+        task: "Draft the launch note",
+        depth: 1,
+      }),
+    ]);
+    expect(f.stopRun).toHaveBeenCalledOnce();
+    expect(f.records()[0]!.paused).toBe(false);
+  });
+
+  it("refuses to mark paused when the target run could not be stopped", async () => {
+    const f = await seeded("run-1");
+    f.stopRun.mockResolvedValueOnce("refused");
+    await expect(
+      f.service.execute(owner, {
+        action: "pause",
+        handoffId: "handoff-1",
+        expectedRevision: 1,
+        actionId: "pause-refused",
+      }),
+    ).rejects.toThrow("BOT_HANDOFF_RECOVERY_STOP_FAILED");
+    expect(f.records()[0]!.paused).toBe(false);
+    expect(f.records()[0]!.revision).toBe(1);
+  });
+
+  it("pauses from a stopped delivery and continues by re-sending it", async () => {
+    const f = await seeded();
+    const paused = await f.service.execute(owner, {
+      action: "pause",
+      handoffId: "handoff-1",
+      expectedRevision: 1,
+      actionId: "pause",
+    });
     expect(paused.items[0]).toMatchObject({ status: "paused", reason: "paused", revision: 2 });
+    expect(f.stopRun).not.toHaveBeenCalled();
     const resumed = await f.service.execute(owner, {
       action: "resume",
       handoffId: "handoff-1",
@@ -239,7 +315,7 @@ describe("handoff recovery service", () => {
     });
     expect(resumed.outcome).toBe("resumed");
     expect(resumed.items[0]).toMatchObject({ status: "waiting", revision: 3 });
-    expect(f.delivered).toEqual([]);
+    expect(f.delivered).toHaveLength(1);
   });
 
   it("gives the work to another allowed Bot and ignores the old Bot finishing", async () => {
@@ -368,6 +444,7 @@ describe("handoff recovery service", () => {
       live: async () => ({ state: "unknown" }),
       targets: async () => [],
       deliver: async () => {},
+      stopRun: async () => "settled",
     });
     await expect(service.execute(owner, { action: "list" })).rejects.toThrow(
       "BOT_HANDOFF_RECOVERY_UNAVAILABLE",

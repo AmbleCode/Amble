@@ -87,6 +87,7 @@ const resumeObject = z.object({
   handoffId: idText,
   expectedRevision: revision,
   actionId,
+  acknowledgeRan: z.boolean().optional(),
   ...projectIdShape,
 });
 const reassignObject = z.object({

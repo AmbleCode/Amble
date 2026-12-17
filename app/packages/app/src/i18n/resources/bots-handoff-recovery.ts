@@ -46,6 +46,7 @@ export const botsHandoffRecoveryResources = {
     errLimit: "The handoff limit was reached.",
     errDone: "This handoff is already finished.",
     errFailed: "Couldn't reach that Bot. Nothing was started.",
+    errStopFailed: "Couldn't stop that Bot's run. Nothing changed.",
     errGeneric: "Couldn't change this handoff.",
   },
   ar: {
@@ -90,6 +91,7 @@ export const botsHandoffRecoveryResources = {
     errLimit: "تم بلوغ حد التسليم.",
     errDone: "هذا التسليم منتهٍ بالفعل.",
     errFailed: "تعذّر الوصول إلى هذا Bot. لم يبدأ شيء.",
+    errStopFailed: "تعذّر إيقاف تشغيل هذا Bot. لم يتغيّر شيء.",
     errGeneric: "تعذّر تغيير هذا التسليم.",
   },
   es: {
@@ -134,6 +136,7 @@ export const botsHandoffRecoveryResources = {
     errLimit: "Se alcanzó el límite de traspasos.",
     errDone: "Este traspaso ya terminó.",
     errFailed: "No se pudo contactar con ese Bot. No se inició nada.",
+    errStopFailed: "No se pudo detener la ejecución de ese Bot. Nada cambió.",
     errGeneric: "No se pudo cambiar este traspaso.",
   },
   fr: {
@@ -178,6 +181,7 @@ export const botsHandoffRecoveryResources = {
     errLimit: "La limite de transfert est atteinte.",
     errDone: "Ce transfert est déjà terminé.",
     errFailed: "Impossible de joindre ce Bot. Rien n'a été lancé.",
+    errStopFailed: "Impossible d'arrêter l'exécution de ce Bot. Rien n'a changé.",
     errGeneric: "Impossible de modifier ce transfert.",
   },
   ja: {
@@ -222,6 +226,7 @@ export const botsHandoffRecoveryResources = {
     errLimit: "受け渡しの上限に達しました。",
     errDone: "この受け渡しはすでに完了しています。",
     errFailed: "その Bot に届きませんでした。何も開始していません。",
+    errStopFailed: "その Bot の実行を止められませんでした。変更はありません。",
     errGeneric: "受け渡しを変更できませんでした。",
   },
   ko: {
@@ -266,6 +271,7 @@ export const botsHandoffRecoveryResources = {
     errLimit: "인계 한도에 도달했습니다.",
     errDone: "이 인계는 이미 끝났습니다.",
     errFailed: "그 Bot에 연락하지 못했습니다. 아무것도 시작되지 않았습니다.",
+    errStopFailed: "그 Bot의 실행을 멈추지 못했습니다. 변경된 내용이 없습니다.",
     errGeneric: "인계를 변경하지 못했습니다.",
   },
   "pt-BR": {
@@ -310,6 +316,7 @@ export const botsHandoffRecoveryResources = {
     errLimit: "O limite de repasses foi atingido.",
     errDone: "Este repasse já terminou.",
     errFailed: "Não foi possível alcançar esse Bot. Nada foi iniciado.",
+    errStopFailed: "Não foi possível parar a execução desse Bot. Nada mudou.",
     errGeneric: "Não foi possível alterar este repasse.",
   },
   ru: {
@@ -354,6 +361,7 @@ export const botsHandoffRecoveryResources = {
     errLimit: "Достигнут лимит передач.",
     errDone: "Эта передача уже завершена.",
     errFailed: "Не удалось связаться с этим Bot. Ничего не запущено.",
+    errStopFailed: "Не удалось остановить запуск этого Bot. Ничего не изменилось.",
     errGeneric: "Не удалось изменить эту передачу.",
   },
   uk: {
@@ -398,6 +406,7 @@ export const botsHandoffRecoveryResources = {
     errLimit: "Досягнуто ліміту передач.",
     errDone: "Ця передача вже завершена.",
     errFailed: "Не вдалося зв’язатися з цим Bot. Нічого не запущено.",
+    errStopFailed: "Не вдалося зупинити запуск цього Bot. Нічого не змінилося.",
     errGeneric: "Не вдалося змінити цю передачу.",
   },
   "zh-CN": {
@@ -442,6 +451,7 @@ export const botsHandoffRecoveryResources = {
     errLimit: "已达到交接上限。",
     errDone: "此交接已经完成。",
     errFailed: "无法联系该 Bot。没有启动任何内容。",
+    errStopFailed: "无法停止该 Bot 的运行。没有任何更改。",
     errGeneric: "无法更改此交接。",
   },
 } as const;

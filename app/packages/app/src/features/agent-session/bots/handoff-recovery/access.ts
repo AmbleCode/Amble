@@ -45,6 +45,7 @@ export function handoffRecoveryErrorKey(error: unknown): HandoffRecoveryKey {
   if (message === "BOT_HANDOFF_RECOVERY_NOT_ALLOWED") return "errNotAllowed";
   if (message === "BOT_HANDOFF_RECOVERY_LIMIT") return "errLimit";
   if (message === "BOT_HANDOFF_RECOVERY_DONE") return "errDone";
+  if (message === "BOT_HANDOFF_RECOVERY_STOP_FAILED") return "errStopFailed";
   if (message === "BOT_HANDOFF_RECOVERY_FAILED") return "errFailed";
   return "errGeneric";
 }

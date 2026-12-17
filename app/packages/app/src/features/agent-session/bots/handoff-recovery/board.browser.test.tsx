@@ -144,11 +144,17 @@ test("pauses and continues with the revision the Owner saw", async () => {
   let current = item({ ran: false });
   reset(async (request) => {
     if (request.action === "pause") {
-      current = item({ status: "paused", reason: "paused", revision: 2 });
+      current = item({
+        status: "paused",
+        reason: "paused",
+        revision: 2,
+        ran: true,
+        lastProgress: "interrupted",
+      });
       return result([current], { outcome: "paused", handoffId: current.id });
     }
     if (request.action === "resume") {
-      current = item({ revision: 3 });
+      current = item({ revision: 3, ran: false, lastProgress: null });
       return result([current], { outcome: "resumed", handoffId: current.id });
     }
     return result([current]);
@@ -167,16 +173,20 @@ test("pauses and continues with the revision the Owner saw", async () => {
     expectedRevision: 1,
   });
   expect(typeof (host.calls[1] as { actionId?: string }).actionId).toBe("string");
-  expect(container.textContent).toContain("Pause");
-  await press(container, "bot-handoff-resume-handoff-1");
-  await vi.waitFor(() =>
-    expect(container.querySelector('[data-testid="bot-handoff-pause-handoff-1"]')).not.toBeNull(),
-  );
+  expect(container.textContent).toContain("Already ran: interrupted");
+  await page.getByTestId("bot-handoff-resume-handoff-1").click();
+  await vi.waitFor(() => expect(host.confirm).toHaveLength(1));
+  expect(host.confirm[0]!.message).toContain("interrupted");
+  await vi.waitFor(() => expect(host.calls).toHaveLength(3));
   expect(host.calls[2]).toMatchObject({
     action: "resume",
     handoffId: "handoff-1",
     expectedRevision: 2,
+    acknowledgeRan: true,
   });
+  await vi.waitFor(() =>
+    expect(container.querySelector('[data-testid="bot-handoff-pause-handoff-1"]')).not.toBeNull(),
+  );
 });
 
 test("shows what already ran before retrying and sends with acknowledgement", async () => {

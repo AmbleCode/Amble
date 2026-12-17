@@ -20,6 +20,7 @@ export type BotHandoffRecoveryErrorCode =
   | "NOT_ALLOWED"
   | "LIMIT"
   | "DONE"
+  | "STOP_FAILED"
   | "FAILED"
   | "UNAVAILABLE";
 
@@ -42,7 +43,7 @@ export interface HandoffRecoveryLive {
 }
 
 export interface HandoffRecoveryDeliveryRequest {
-  action: "retry" | "reassign";
+  action: "retry" | "reassign" | "resume";
   handoffId: string;
   askerAgentId: string;
   askerName: string | null;
@@ -71,7 +72,12 @@ export interface BotHandoffRecoveryPorts {
     targetAgentId: string,
   ): Promise<readonly BotHandoffRecoveryTarget[]>;
   /** Host-checked delivery through `ChordsBotHardening.recoverHandoff`. */
-  deliver(input: HandoffRecoveryDeliveryRequest): Promise<void>;
+  deliver(input: HandoffRecoveryDeliveryRequest): Promise<{ runToken?: string | null } | void>;
+  /** Stop the exact observed target run, or report it already left. */
+  stopRun(
+    targetAgentId: string,
+    runToken: string,
+  ): Promise<"settled" | "not_running" | "not_current" | "refused">;
   now?(): number;
   log?(entry: Record<string, unknown>, message: string): void;
 }
@@ -297,6 +303,7 @@ export class BotHandoffRecoveryService {
   recordDelivered(input: {
     assignmentId: string;
     targetAgentId: string;
+    runToken?: string | null;
     envelope: BotHandoffEnvelope;
     reused: boolean;
   }): Promise<void> {
@@ -317,6 +324,7 @@ export class BotHandoffRecoveryService {
         existing.askerName = envelope.askerName;
         existing.targetAgentId = targetAgentId;
         existing.targetName = null;
+        existing.targetRunToken = input.runToken ?? null;
         existing.rootAgentId = envelope.rootAgentId;
         existing.depth = envelope.depth;
         existing.task = envelope.task;
@@ -343,6 +351,7 @@ export class BotHandoffRecoveryService {
         askerName: envelope.askerName,
         targetAgentId,
         targetName: null,
+        targetRunToken: input.runToken ?? null,
         rootAgentId: envelope.rootAgentId,
         depth: envelope.depth,
         task: envelope.task,
@@ -398,6 +407,7 @@ export class BotHandoffRecoveryService {
         askerName: envelope.askerName,
         targetAgentId,
         targetName: null,
+        targetRunToken: null,
         rootAgentId: envelope.rootAgentId,
         depth: envelope.depth,
         task: envelope.task,
@@ -431,6 +441,7 @@ export class BotHandoffRecoveryService {
       const at = this.now();
       const progress = result.progress.trim().slice(0, 1000) || null;
       record.hasRun = true;
+      record.targetRunToken = null;
       record.lastProgress = progress;
       record.outcome = result.outcome === "completed" ? "answered" : "failed";
       record.deliveryFailed = false;
@@ -501,8 +512,8 @@ export class BotHandoffRecoveryService {
     const outcome =
       request.action === "pause"
         ? await this.pauseRecord(records, record, at)
-        : request.action === "resume"
-          ? await this.resumeRecord(records, record, at)
+        : request.action === "resume" && !record.paused
+          ? null
           : await this.deliverRecord(records, record, request, at);
     this.rememberAction(request.actionId, {
       action: request.action,
@@ -523,32 +534,34 @@ export class BotHandoffRecoveryService {
     at: number,
   ): Promise<BotHandoffRecoveryOutcome> {
     if (record.outcome === "answered") throw new BotHandoffRecoveryError("DONE");
-    if (!record.paused) {
-      record.paused = true;
-      record.revision += 1;
-      record.updatedAt = at;
-      await this.save(records);
+    if (record.paused) return "paused";
+    const runToken = record.targetRunToken;
+    if (runToken) {
+      let result: Awaited<ReturnType<BotHandoffRecoveryPorts["stopRun"]>>;
+      try {
+        result = await this.ports.stopRun(record.targetAgentId, runToken);
+      } catch (error) {
+        this.ports.log?.(
+          { code: "BOT_HANDOFF_RECOVERY_STOP_FAILED", error: String(error) },
+          "A handoff target run could not be stopped",
+        );
+        throw new BotHandoffRecoveryError("STOP_FAILED");
+      }
+      if (result === "refused") throw new BotHandoffRecoveryError("STOP_FAILED");
+      record.targetRunToken = null;
+      record.hasRun = true;
     }
-    return "paused";
-  }
-
-  private async resumeRecord(
-    records: HandoffLedgerRecord[],
-    record: HandoffLedgerRecord,
-    at: number,
-  ): Promise<BotHandoffRecoveryOutcome | null> {
-    if (!record.paused) return null;
-    record.paused = false;
+    record.paused = true;
     record.revision += 1;
     record.updatedAt = at;
     await this.save(records);
-    return "resumed";
+    return "paused";
   }
 
   private async deliverRecord(
     records: HandoffLedgerRecord[],
     record: HandoffLedgerRecord,
-    request: Extract<BotHandoffRecoveryRequest, { action: "retry" | "reassign" }>,
+    request: Extract<BotHandoffRecoveryRequest, { action: "retry" | "reassign" | "resume" }>,
     at: number,
   ): Promise<BotHandoffRecoveryOutcome> {
     if (record.outcome === "answered") throw new BotHandoffRecoveryError("DONE");
@@ -576,8 +589,10 @@ export class BotHandoffRecoveryService {
         ? { expectedAnswerShape: record.expectedAnswerShape }
         : {}),
     };
+    let runToken: string | null = null;
     try {
-      await this.ports.deliver(delivery);
+      const delivered = await this.ports.deliver(delivery);
+      runToken = delivered && typeof delivered === "object" ? (delivered.runToken ?? null) : null;
     } catch (error) {
       if (deliveryFailed(error))
         await this.markDeliveryFailed(records, record, request, targetAgentId, at);
@@ -585,6 +600,7 @@ export class BotHandoffRecoveryService {
     }
     record.targetAgentId = targetAgentId;
     record.targetName = null;
+    record.targetRunToken = runToken;
     record.outcome = "open";
     record.paused = false;
     record.deliveryFailed = false;
@@ -601,18 +617,20 @@ export class BotHandoffRecoveryService {
     record.revision += 1;
     record.updatedAt = at;
     await this.save(records);
-    return request.action === "retry" ? "retried" : "reassigned";
+    if (request.action === "retry") return "retried";
+    return request.action === "reassign" ? "reassigned" : "resumed";
   }
 
   private async markDeliveryFailed(
     records: HandoffLedgerRecord[],
     record: HandoffLedgerRecord,
-    request: Extract<BotHandoffRecoveryRequest, { action: "retry" | "reassign" }>,
+    request: Extract<BotHandoffRecoveryRequest, { action: "retry" | "reassign" | "resume" }>,
     targetAgentId: string,
     at: number,
   ): Promise<void> {
     record.outcome = "failed";
     record.deliveryFailed = true;
+    record.targetRunToken = null;
     record.hasRun = false;
     record.lastProgress = null;
     record.paused = false;

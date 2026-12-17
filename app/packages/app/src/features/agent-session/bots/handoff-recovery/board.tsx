@@ -169,7 +169,7 @@ function Connected({
   const model = useHandoffs({ client, projectId, active });
   const confirmAndAct = useCallback(
     async (
-      action: "retry" | "reassign",
+      action: "retry" | "reassign" | "resume",
       item: BotHandoffRecoveryItem,
       target?: BotHandoffRecoveryTarget,
     ) => {
@@ -204,9 +204,9 @@ function Connected({
         });
         return;
       }
-      if (action === "retry") {
+      if (action === "retry" || action === "resume") {
         await model.act({
-          action: "retry",
+          action,
           item,
           ...(item.ran ? { acknowledgeRan: true } : {}),
         });
@@ -216,11 +216,11 @@ function Connected({
   );
   const onAct = useCallback(
     (action: "retry" | "pause" | "resume", item: BotHandoffRecoveryItem) => {
-      if (action === "retry") {
-        void confirmAndAct("retry", item);
+      if (action === "pause") {
+        void model.act({ action: "pause", item });
         return;
       }
-      void model.act({ action, item });
+      void confirmAndAct(action, item);
     },
     [confirmAndAct, model],
   );

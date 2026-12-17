@@ -897,7 +897,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       botsCoordinator.tracker?.recordHandoff(handoff) ?? Promise.resolve(),
     handoffLedger: {
       delivered: async (event) => {
-        await botsHandoffRecovery?.recordDelivered(event);
+        const runToken = agentManager.getBotRunIdentity(event.targetAgentId)?.runToken ?? null;
+        await botsHandoffRecovery?.recordDelivered({ ...event, runToken });
       },
       failed: async (event) => {
         await botsHandoffRecovery?.recordDeliveryFailed(event);
@@ -1037,7 +1038,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       chordsHardening.handoffTargets(askerAgentId, targetAgentId),
     deliver: async (delivery) => {
       await chordsHardening.recoverHandoff(delivery);
+      return { runToken: agentManager.getBotRunIdentity(delivery.targetAgentId)?.runToken ?? null };
     },
+    stopRun: (targetAgentId, runToken) =>
+      agentManager.cancelBotRunIfCurrent(targetAgentId, runToken).then((result) => result.status),
     log: (entry, message) => logger.info(entry, message),
   });
   botsHandoffRecovery = handoffRecoveryService;

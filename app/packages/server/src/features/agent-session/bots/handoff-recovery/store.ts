@@ -11,7 +11,7 @@ const MAX_BYTES = 1024 * 1024;
 const idText = z.string().min(1).max(200);
 const isoNumber = z.number().int().safe().nonnegative();
 
-export const HandoffAttemptKindSchema = z.enum(["handoff", "retry", "reassign"]);
+export const HandoffAttemptKindSchema = z.enum(["handoff", "retry", "reassign", "resume"]);
 export const HandoffAttemptSchema = z.strictObject({
   at: isoNumber,
   kind: HandoffAttemptKindSchema,
@@ -28,6 +28,8 @@ export const HandoffLedgerRecordSchema = z.strictObject({
   askerName: z.string().max(160).nullable(),
   targetAgentId: idText,
   targetName: z.string().max(160).nullable(),
+  /** The canonical run handling the current attempt, so Pause stops only that run. */
+  targetRunToken: z.string().min(1).max(200).nullable(),
   rootAgentId: idText,
   depth: z.number().int().min(0).max(32),
   task: z.string().min(1).max(4000),
