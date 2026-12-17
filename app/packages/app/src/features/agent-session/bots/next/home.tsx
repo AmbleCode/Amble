@@ -112,6 +112,7 @@ export function BotsHomePage({
       <BotMentionProvider router={router}>
         <BotsOverview
           data={data}
+          hostId={hostId}
           selectDot={showBot}
           editDot={editBot}
           viewWorkspace={viewWorkspace}
