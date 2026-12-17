@@ -21,7 +21,13 @@ vi.mock("react-native-unistyles", async () => {
         typeof factory === "function"
           ? new Proxy(
               {},
-              { get: (_t, key) => (factory as (t: unknown, rt: object) => any)(theme(), {})[key] },
+              {
+                get: (_t, key) =>
+                  (factory as (t: unknown, rt: object) => Record<string | symbol, unknown>)(
+                    theme(),
+                    {},
+                  )[key],
+              },
             )
           : factory,
       hairlineWidth: 1,

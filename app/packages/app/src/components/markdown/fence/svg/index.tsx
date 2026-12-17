@@ -1,7 +1,8 @@
 // Follows the Mermaid fence beside it. The behaviour (an svg fence drawn as a picture, with its
 // code one press away) is from Hermes Conduit (MIT); see picture-source.ts.
 import { useCallback, useMemo, useReducer } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { markdownCopyDataSet } from "@/assistant-selection-copy/markup";

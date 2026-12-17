@@ -184,7 +184,16 @@ const ELEMENTS = new Set(
 );
 const ANIMATIONS = new Set(["animate", "animateTransform", "animateMotion", "set"]);
 
-const LOCAL_REFERENCE = /^#[^\u0000- %"'()\\]+$/;
+const LOCAL_REFERENCE_MARKERS = new Set(['"', "'", "(", ")", "\\", "%"]);
+
+function isLocalReference(value: string): boolean {
+  if (!value.startsWith("#") || value.length < 2) return false;
+  for (let index = 1; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= 0x20 || LOCAL_REFERENCE_MARKERS.has(value[index]!)) return false;
+  }
+  return true;
+}
 const EMBEDDED_BITMAP = /^data:image\/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=\s]*$/i;
 
 /**
@@ -202,7 +211,7 @@ function sanitizeCss(css: string): string | null {
 
 function sanitizeAttribute(element: string, name: string, value: string): string | null {
   if (name === "href" || name === "xlink:href") {
-    if (LOCAL_REFERENCE.test(value)) return value;
+    if (isLocalReference(value)) return value;
     const bitmapHolder = element === "image" || element === "feImage";
     return bitmapHolder && EMBEDDED_BITMAP.test(value) ? value : null;
   }
@@ -291,7 +300,7 @@ function countUseInstances(root: Element): number {
     if (isUse(element)) {
       const targets = [element.attributes.get("href"), element.attributes.get("xlink:href")]
         .filter((value): value is string => value !== undefined)
-        .map((value) => (LOCAL_REFERENCE.test(value) ? byId.get(value.slice(1)) : undefined));
+        .map((value) => (isLocalReference(value) ? byId.get(value.slice(1)) : undefined));
       if (targets.includes(undefined)) weight = Infinity;
       // `href` wins over `xlink:href`; the target is drawn once.
       else if (targets[0]) {

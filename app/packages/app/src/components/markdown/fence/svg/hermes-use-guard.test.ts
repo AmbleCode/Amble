@@ -53,12 +53,12 @@ describe("the nested <use> guard", () => {
     ["a percent-encoded first letter", (id) => `#%75${id.slice(1)}`],
   ];
 
-  describe.each(["href", "xlink:href"])("in %s", (attribute) => {
-    it.each(spellings)("refuses the layered sample with %s", (_name, spell) => {
+  for (const attribute of ["href", "xlink:href"]) {
+    it.each(spellings)("refuses the layered sample with %s in %s", (_name, spell) => {
       const svg = layered(6).replace(/href="#([^"]+)"/g, (_m, id: string) => `href="${spell(id)}"`);
       expect(svgPicture(attribute === "href" ? svg : asXlink(svg))).toBeNull();
     });
-  });
+  }
 
   const using = (reference: string, id = "u3") =>
     doc(`<rect id="${id}"/><use href="${reference}"/>`);
