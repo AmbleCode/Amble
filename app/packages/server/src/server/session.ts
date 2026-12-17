@@ -232,7 +232,10 @@ import { SharedConfigurationService } from "../features/knowledge-and-memory/sha
 import { releaseWorkspaceServicePortPlan } from "./workspace-service-port-registry.js";
 import { getErrorMessage, getErrorMessageOr } from "@getpaseo/protocol/error-utils";
 import { getAgentStatusPriority } from "@getpaseo/protocol/agent-state-bucket";
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
+import {
+  getParentAgentIdFromLabels,
+  PARENT_SERVER_ID_LABEL,
+} from "@getpaseo/protocol/agent-labels";
 import { applyRecordPatch } from "./record-patch.js";
 import type { WorkspaceGitRuntimeSnapshot, WorkspaceGitService } from "./workspace-git-service.js";
 import type { ProjectUpdate } from "./workspace-reconciliation-service.js";
@@ -3207,7 +3210,7 @@ export class Session {
       logger: this.sessionLogger,
       getPermissions: () => this.getPermissions(),
       hubRelationships: options.hubRelationships,
-      reloadConfig: () => daemonConfigStore.reload(),
+      reloadConfig: () => daemonConfigStore.reload(() => this.canSetWorkerPermissionLevel()),
     });
     this.hubExecutionController = options.hubExecutionAgents
       ? new HubExecutionController({
@@ -8015,6 +8018,10 @@ export class Session {
     }
   }
 
+  private canSetWorkerPermissionLevel(): boolean {
+    return this.isOwnerClient() && !this.principalId?.startsWith("hub:");
+  }
+
   private dispatchConfigMessage(
     msg: SessionInboundMessage,
     source?: object,
@@ -8042,6 +8049,11 @@ export class Session {
         });
         return undefined;
       case "set_daemon_config_request":
+        if (
+          msg.config.orchestration?.workerPermissionLevel !== undefined &&
+          !this.canSetWorkerPermissionLevel()
+        )
+          throw new Error("Only the computer owner can set orchestration permissions.");
         // The reviewed profile import carries its revision; the response gains the new revision
         // when the outbound projection decorates it for an owner.
         return (
@@ -8050,7 +8062,14 @@ export class Session {
                 msg.config,
                 this.authorization.allowsPermission("daemon.manage"),
               )
-            : patchDaemonConfigFromSettings(this.daemonConfigStore, msg.config)
+            : patchDaemonConfigFromSettings(
+                {
+                  get: () => this.daemonConfigStore.get(),
+                  patch: (patch) =>
+                    this.daemonConfigStore.patch(patch, () => this.canSetWorkerPermissionLevel()),
+                },
+                msg.config,
+              )
         ).then((config) => {
           return this.emit({
             type: "set_daemon_config_response",
@@ -10093,9 +10112,14 @@ export class Session {
           paseoHome: this.paseoHome,
           worktreesRoot: this.worktreesRoot,
           providerSnapshotManager: this.providerSnapshotManager,
+          workerPermissionLevel:
+            this.daemonConfigStore.get().orchestration?.workerPermissionLevel ?? undefined,
         },
         {
           kind: "session",
+          crossHostOrchestration: Boolean(
+            msg.crossHostOrchestration || (this.isRemote && msg.labels?.[PARENT_SERVER_ID_LABEL]),
+          ),
           routingEntryOwner: msg.callerAgentId ? undefined : routingEntryOwner,
           routingEntryBlocked: !routingEntryOwner,
           unattended,

@@ -119,6 +119,18 @@ describe("what each toggle lets through", () => {
     }
   });
 
+  test("a limited paired device cannot enable worker permission overrides", () => {
+    const all = effectiveToggles(DEVICE_TOGGLES);
+    const session = new SessionAuthorization(OWNER_PERMISSIONS, false, undefined, () => all);
+    expect(
+      session.allowsInbound({
+        type: "set_daemon_config_request",
+        requestId: "orchestration",
+        config: { orchestration: { workerPermissionLevel: "full" } },
+      }),
+    ).toBe(false);
+  });
+
   test("opens nothing once every toggle is gone", () => {
     const none = new Set<DeviceToggle>();
     const session = new SessionAuthorization(OWNER_PERMISSIONS, false, undefined, () => none);

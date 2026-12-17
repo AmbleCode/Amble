@@ -13,6 +13,9 @@ import {
   callerCeiling,
   modeStateOfAgent,
   requestedTier,
+  selectOrchestrationMode,
+  assertOrchestrationMode,
+  type WorkerPermissionLevel,
   type ModeChangeActor,
 } from "../../../features/agent-session/agent-mode-guard/index.js";
 import { buildSerializableConfig } from "../agent-projections.js";
@@ -63,6 +66,18 @@ interface McpWorkspaceIntent {
 }
 
 export interface CreateAgentCommandDependencies {
+  workerPermissionLevel?: WorkerPermissionLevel;
+  assertWorkerFreedom?: (
+    input: {
+      provider: string;
+      cwd: string;
+      modeId?: string;
+      providerOptions?: ProviderOptions;
+      availableModes?: readonly AgentMode[];
+    },
+    ownerSelectedMode?: string,
+  ) => Promise<void>;
+  ownerWorkerTurn?: object;
   finishSubscriptions?: FinishSubscriptions;
   agentManager: AgentManager;
   agentStorage: AgentStorage;
@@ -72,7 +87,14 @@ export interface CreateAgentCommandDependencies {
   terminalManager?: TerminalManager | null;
   providerSnapshotManager: Pick<ProviderSnapshotManager, "resolveCreateConfig"> &
     Partial<
-      Pick<ProviderSnapshotManager, "listModes" | "getSnapshot" | "validateAgentConfiguration">
+      Pick<
+        ProviderSnapshotManager,
+        | "listModes"
+        | "getSnapshot"
+        | "validateAgentConfiguration"
+        | "classifyMode"
+        | "supportsUnattendedCommandFloor"
+      >
     >;
   createPaseoWorktree?: CreatePaseoWorktreeWorkflowFn;
   // Mints a fresh directory workspace for a cwd and returns its id.
@@ -86,6 +108,7 @@ export type EnsureWorkspaceForCreate = (
 ) => Promise<string>;
 
 export interface CreateAgentFromSessionInput {
+  crossHostOrchestration?: boolean;
   routingEntryOwner?: boolean | undefined;
   routingEntryBlocked?: boolean | undefined;
   /** Host-only: the chat starts routed. Never taken from a client request. */
@@ -590,7 +613,33 @@ async function resolveSessionCreateAgent(
   );
   const creatorMode = creator ? modeStateOfAgent(creator) : null;
   const ceiling = routing?.modeCeiling;
+  const remoteWorkerPermission = input.crossHostOrchestration
+    ? dependencies.workerPermissionLevel
+    : undefined;
   let selectedModes: readonly AgentMode[] | undefined;
+  let selectedRemoteMode: string | undefined;
+  const selectRemoteWorkerMode = (modes: readonly AgentMode[]) => {
+    selectedModes = modes;
+    const approved = builtSessionConfig.modeId;
+    // The source checked the caller's actual authority. Only narrow the exact
+    // mode it forwarded. A missing or unclassified mode cannot prove that bound.
+    if (!approved || !modes.some((mode) => mode.id === approved) || !requestedTier(approved, modes))
+      throw new Error(
+        "Cross-computer orchestration requires an explicit, recognized permission mode.",
+      );
+    selectedRemoteMode = selectOrchestrationMode({
+      provider: builtSessionConfig.provider,
+      level: remoteWorkerPermission!,
+      modes,
+      minimum: Math.max(ceiling ?? 1, requestedTier(approved, modes)),
+      allowed: (id) =>
+        requestedTier(id, modes) > 1 ||
+        dependencies.providerSnapshotManager.supportsUnattendedCommandFloor?.(
+          builtSessionConfig.provider,
+        ) === true,
+    });
+    return selectedRemoteMode;
+  };
   const savedModeId =
     input.routing &&
     (input.source?.kind === "agent-message" ? creator : input.routingEntryOwner) &&
@@ -604,34 +653,36 @@ async function resolveSessionCreateAgent(
       input.routing && input.source?.kind === "agent-message"
         ? undefined
         : builtSessionConfig.modeId,
-    ...(ceiling !== undefined || (creatorMode && creatorId && savedModeId)
-      ? {
-          selectMode: (modes) => {
-            selectedModes = modes;
-            return selectRoutingCreationMode(
-              savedModeId,
-              modes,
-              ceiling ?? (creatorMode ? callerCeiling(creatorMode) : 3),
-              creator && creatorId
-                ? (modeId) =>
-                    creatorMayUseRoutingMode(
-                      dependencies.agentManager,
-                      { kind: "agent", callerAgentId: creatorId },
-                      builtSessionConfig.provider,
-                      modeId,
-                      modes,
-                    )
-                : undefined,
-              true,
-              ceiling !== undefined,
-            );
-          },
-        }
-      : savedModeId
+    ...(remoteWorkerPermission
+      ? { selectMode: selectRemoteWorkerMode }
+      : ceiling !== undefined || (creatorMode && creatorId && savedModeId)
         ? {
-            selectMode: (modes) => selectRoutingCreationMode(savedModeId, modes),
+            selectMode: (modes) => {
+              selectedModes = modes;
+              return selectRoutingCreationMode(
+                savedModeId,
+                modes,
+                ceiling ?? (creatorMode ? callerCeiling(creatorMode) : 3),
+                creator && creatorId
+                  ? (modeId) =>
+                      creatorMayUseRoutingMode(
+                        dependencies.agentManager,
+                        { kind: "agent", callerAgentId: creatorId },
+                        builtSessionConfig.provider,
+                        modeId,
+                        modes,
+                      )
+                  : undefined,
+                true,
+                ceiling !== undefined,
+              );
+            },
           }
-        : {}),
+        : savedModeId
+          ? {
+              selectMode: (modes) => selectRoutingCreationMode(savedModeId, modes),
+            }
+          : {}),
     providerOptions: builtSessionConfig.providerOptions,
     parent: null,
     unattended: input.unattended ?? false,
@@ -642,6 +693,17 @@ async function resolveSessionCreateAgent(
       requestedTier(resolvedCreateConfig.modeId, selectedModes) < ceiling)
   )
     throw new AgentModeEscalationError(resolvedCreateConfig.modeId ?? "provider default");
+  if (remoteWorkerPermission) {
+    assertResolvedWorkerPermissions(dependencies, {
+      provider: builtSessionConfig.provider,
+      cwd: builtSessionConfig.cwd,
+      level: remoteWorkerPermission,
+      modeId: resolvedCreateConfig.modeId,
+      selectedModeId: selectedRemoteMode,
+      modes: selectedModes,
+      providerOptions: resolvedCreateConfig.providerOptions,
+    });
+  }
   const sessionConfig: AgentSessionConfig = {
     ...builtSessionConfig,
     modeId: resolvedCreateConfig.modeId,
@@ -858,7 +920,10 @@ async function resolveMcpProviderCreateConfig(
   params: McpProviderCreateInput,
 ): Promise<{ modeId?: string; providerOptions?: ProviderOptions }> {
   const passthroughConfig = params.input.config;
-  const explicitMode = params.input.mode ?? passthroughConfig?.modeId;
+  const { workerPermissionLevel, assertWorkerFreedom } = params.dependencies;
+  const explicitMode = workerPermissionLevel
+    ? undefined
+    : (params.input.mode ?? passthroughConfig?.modeId);
   const parent = params.parentAgent ? modeStateOfAgent(params.parentAgent) : null;
   const planning = isPlanningCreator(parent);
   const modeActor =
@@ -869,6 +934,16 @@ async function resolveMcpProviderCreateConfig(
   const agentCreator = parent && modeActor?.kind === "agent" ? modeActor : undefined;
   const ceiling = params.input.routing?.modeCeiling;
   const requiredCeiling = planning ? 4 : ceiling;
+  // Only the owner-selected startup mode may exceed a local caller's current
+  // mode. Routed agents keep their existing ceilings and failover constraints.
+  const ownerTurn = params.dependencies.ownerWorkerTurn;
+  const ownerSelectsLocalMode = Boolean(
+    workerPermissionLevel &&
+    !params.input.routing &&
+    agentCreator &&
+    ownerTurn &&
+    params.dependencies.agentManager.getLocalOwnerTurn(agentCreator.callerAgentId) === ownerTurn,
+  );
   const minimum = requiredCeiling ?? (agentCreator && parent ? callerCeiling(parent) : 3);
   const useSaved =
     params.input.routing &&
@@ -876,10 +951,31 @@ async function resolveMcpProviderCreateConfig(
     !params.input.routingEntryBlocked &&
     (params.input.routingEntryOwner || agentCreator || ceiling !== undefined);
   let selection: { modeId: string | undefined; modes: readonly AgentMode[] } | undefined;
-  const selectMode =
-    params.input.routing &&
-    (requiredCeiling !== undefined || (useSaved && params.savedModeId)) &&
-    (explicitMode === undefined || planning || ceiling !== undefined)
+  const selectMode = workerPermissionLevel
+    ? (modes: readonly AgentMode[]) => {
+        const modeId = selectOrchestrationMode({
+          provider: params.provider,
+          level: workerPermissionLevel,
+          modes,
+          minimum: Math.max(
+            requiredCeiling ?? 1,
+            !ownerSelectsLocalMode && agentCreator && parent ? callerCeiling(parent) : 1,
+            params.input.config?.managerCoordinator === false && params.input.mode
+              ? requestedTier(params.input.mode, modes) || 5
+              : 1,
+          ),
+          allowed: (id) =>
+            requestedTier(id, modes) > 1 ||
+            params.dependencies.providerSnapshotManager.supportsUnattendedCommandFloor?.(
+              params.provider,
+            ) === true,
+        });
+        selection = { modeId, modes };
+        return modeId;
+      }
+    : params.input.routing &&
+        (requiredCeiling !== undefined || (useSaved && params.savedModeId)) &&
+        (explicitMode === undefined || planning || ceiling !== undefined)
       ? (modes: readonly AgentMode[]) => {
           const modeId =
             explicitMode ??
@@ -914,8 +1010,42 @@ async function resolveMcpProviderCreateConfig(
     parent: params.parentAgent,
     unattended: params.input.unattended ?? false,
   });
-  const requestedMode = selection?.modeId ?? explicitMode;
-  if (modeActor) await assertMcpCreatorMode(params, modeActor, requestedMode, selection?.modes);
+  if (workerPermissionLevel) {
+    const target = {
+      provider: params.provider,
+      cwd: params.resolvedCwd,
+      modeId: resolved.modeId,
+      providerOptions: params.dependencies.agentManager.effectiveOptionsFor(
+        params.provider,
+        resolved.providerOptions,
+      ),
+      availableModes: selection?.modes,
+    };
+    assertResolvedWorkerPermissions(params.dependencies, {
+      ...target,
+      level: workerPermissionLevel,
+      selectedModeId: selection?.modeId,
+      modes: selection?.modes,
+      providerOptions: resolved.providerOptions,
+    });
+    await assertWorkerFreedom?.(target, ownerSelectsLocalMode ? selection?.modeId : undefined);
+    if (
+      ownerSelectsLocalMode &&
+      agentCreator &&
+      params.dependencies.agentManager.getLocalOwnerTurn(agentCreator.callerAgentId) !== ownerTurn
+    )
+      throw new Error("The owner turn ended before the worker could be created.");
+  }
+  const requestedMode = workerPermissionLevel
+    ? resolved.modeId
+    : (selection?.modeId ?? explicitMode);
+  if (modeActor)
+    await assertMcpCreatorMode(
+      params,
+      modeActor,
+      ownerSelectsLocalMode ? undefined : requestedMode,
+      selection?.modes,
+    );
   if (
     params.input.routing &&
     requiredCeiling !== undefined &&
@@ -924,6 +1054,39 @@ async function resolveMcpProviderCreateConfig(
   )
     throw new AgentModeEscalationError(resolved.modeId ?? "provider default");
   return resolved;
+}
+
+function assertResolvedWorkerPermissions(
+  dependencies: CreateAgentCommandDependencies,
+  input: {
+    provider: string;
+    cwd: string;
+    level: WorkerPermissionLevel;
+    modeId?: string;
+    selectedModeId?: string;
+    modes?: readonly AgentMode[];
+    providerOptions?: ProviderOptions;
+  },
+): void {
+  const { agentManager, providerSnapshotManager } = dependencies;
+  const unattended =
+    providerSnapshotManager.classifyMode?.({
+      provider: input.provider,
+      cwd: input.cwd,
+      modeId: input.modeId ?? null,
+      providerOptions: agentManager.effectiveOptionsFor(input.provider, input.providerOptions),
+      availableModes: input.modes,
+    }).isUnattended ?? false;
+  // An unattended option may bypass prompts independently of the selected mode.
+  const selectedTier = input.selectedModeId ? requestedTier(input.selectedModeId, input.modes) : 0;
+  assertOrchestrationMode({
+    ...input,
+    modeId:
+      input.modeId === input.selectedModeId && (!unattended || selectedTier === 1)
+        ? input.modeId
+        : undefined,
+    unattended,
+  });
 }
 
 async function assertMcpCreatorMode(
