@@ -12285,6 +12285,7 @@ export class AgentManager {
         !this.hostMcpServers.lyre &&
         !this.hostMcpServers.amble &&
         !config.remoteInference &&
+        !config.internal &&
         !!(this.mcpBaseUrl || (this.mcpSocketPath && this.mcpAuthToken)) &&
         this.shouldInjectRuntimeMcp(
           this.isRemoteModelProvider(config.provider),
