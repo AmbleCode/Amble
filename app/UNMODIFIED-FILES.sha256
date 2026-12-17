@@ -737,7 +737,7 @@ d2b1e05706ac2168d1754c29e39bb3b4cd5dbdce0cf9fddcb65548c64bffd472  app/packages/a
 f41e5db08655eb2d4d7c16f4bce9703ba0598f68a140ea71c73e3c756c9da380  app/packages/app/src/archived-workspaces/internal/group.test.ts
 008dc359e31895ec1b59c5139227e2f2028cbcc0953a11504639d9623729e5ce  app/packages/app/src/archived-workspaces/internal/group.ts
 91d44eea2fce8c02467d14bdc7b3d6ea6bd14ea0443c4c3a2a455403be5b5dfc  app/packages/app/src/archived-workspaces/internal/use-archived-workspace-search.ts
-6987594907c67e6b00e326c0a7fb791759d1f47967e13433304b6a0e01a25957  app/packages/app/src/assets/acp-provider-icons.ts
+f28fa4355c9024f99c59037f1b7f6e1a3e3d4fead2b9f10fc87704fd1b1ce00a  app/packages/app/src/assets/acp-provider-icons.ts
 a185cdd875bc41d6b288a639e019391b65f50df75e4d5a8ca07640786704d98b  app/packages/app/src/assets/acp-provider-icons/agoragentic-acp.svg
 8d89c414bec3aa422ea481996bbc7699b7dc2930a49bbd619643f2c4ad26aeb2  app/packages/app/src/assets/acp-provider-icons/amp-acp.svg
 66f6c787deecab872b78e68a413227db20a2be770732682bbd73e14fd2602345  app/packages/app/src/assets/acp-provider-icons/auggie.svg
@@ -1703,7 +1703,7 @@ c41c88fc84e16c95c199b0e57e2788b162ea07b090a29f92a46fd8f768260529  app/packages/a
 f835e4ea76e11ad90a54c3b2f3e9da7b003e6d329a88e4f310e8a5239c63fc0d  app/packages/app/src/hooks/sidebar-status-view-model.test.ts
 05e6a1c9db580c130fc82a7c60efb2847d9895893510995b9c13d58f7ad91aa8  app/packages/app/src/hooks/sidebar-status-view-model.ts
 9aad9352decb5f356079f097b992ac171b8958897bf2f165cd7aaea35764d50b  app/packages/app/src/hooks/sidebar-workspaces-view-model.test.ts
-dba6c47b647bbdba36e868accb30b8fa18c374aea5445fc34c6945c390f97b05  app/packages/app/src/hooks/use-acp-provider-catalog.test.ts
+8e0ccbdecf3d1f633a4f39bec1cf1b89c49f0acdc7c8282baae640e0a7a15c1a  app/packages/app/src/hooks/use-acp-provider-catalog.test.ts
 8dce19dfe523b65ad0bc9a2d617a176ea3792ac147095534c6a59818d8910bf6  app/packages/app/src/hooks/use-acp-provider-catalog.ts
 a4326eaf19cf89d5f489d620b6bf7b30841f37745f195b9e0823fc74f7bde188  app/packages/app/src/hooks/use-active-workspace-archive.ts
 2c6bab7ac238d4fc32b3b48d9afb801d20e026c7aa9353364cdc0ff4c707991d  app/packages/app/src/hooks/use-active-worktree-new-action.ts
@@ -3247,7 +3247,7 @@ cac5d5e438559ac6020e3c924f1852c9cb392460b636a9d0e777ad47a920a25a  app/packages/p
 90b09d5012815e5387d9737e6c5528dcc9da1c0f73010522be1b97b519d70145  app/packages/protocol/src/plugin-overview.ts
 cebb0a1b6006fda3646991f0fd76094f7ff3fc0a1fce35306c81fd3a240ea178  app/packages/protocol/src/plugin-registry.test.ts
 426e88b7421777c0c072a75078ea8e845d164dc569e395ab01052a991fdecdeb  app/packages/protocol/src/plugin-source-reference.ts
-4d049abe07e0c4a089c8e9eabe6db9155bc8076c0cce6172cfeef80d304283d8  app/packages/protocol/src/provider-icon-names.ts
+69c5fe685dc51927bfa58d94aca6dbbcb59eca32eb9c988cce68a9ed49fd79ba  app/packages/protocol/src/provider-icon-names.ts
 c4820898cfd3646a33aa9a4cc8d5ebe45a95f8455539bcc684ef6c2d6034abbd  app/packages/protocol/src/provider-line-reader.test.ts
 10ad817feaab02baa5ccb5afe8f3bdea16ee39845b4d15bdd8bafa95ed29029c  app/packages/protocol/src/provider-line-reader.ts
 4eae985a6709a8892d3b3a9fe5509b718ec3258b2a3813b9f80525796cc26608  app/packages/protocol/src/provider-snapshot-codec.test.ts
