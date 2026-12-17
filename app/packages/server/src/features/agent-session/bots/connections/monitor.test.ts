@@ -1305,9 +1305,9 @@ it("hides connector catalog entries from Bots when the plan drops", async () => 
   await expect(read()).resolves.toMatchObject({ snapshot: { servers: [{ name: "mail" }] } });
   f.ports.planRefuses = (name) => name === "mail";
   await expect(read()).resolves.toMatchObject({ snapshot: { servers: [] } });
-  await expect(
-    f.run({ action: "read_catalog", serverName: "mail" }, f.agent),
-  ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
+  await expect(f.run({ action: "read_catalog", serverName: "mail" }, f.agent)).rejects.toThrow(
+    "BOT_CONNECTIONS_DENIED",
+  );
 });
 
 it("blocks Bot catalog refresh before discovering tools after a downgrade", async () => {

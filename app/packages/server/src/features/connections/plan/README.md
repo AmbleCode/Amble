@@ -7,11 +7,11 @@ uses the rules below; relay, preview and other paid features still need a live v
 
 The host keeps what it last learned in `connections-plan.json` in the Amble home:
 
-| Record                   | Connections                           |
-| ------------------------ | ------------------------------------- |
-| None, or damaged         | Blocked until the host verifies Paid  |
-| Paid until the term ends | Allowed until that date               |
-| Free                     | Blocked                               |
+| Record                   | Connections                          |
+| ------------------------ | ------------------------------------ |
+| None, or damaged         | Blocked until the host verifies Paid |
+| Paid until the term ends | Allowed until that date              |
+| Free                     | Blocked                              |
 
 A verified paid lease writes "paid until `membershipExpiresAt`". Only a positive signal writes
 "free": `{ "plan": "free" }` from the desktop (the account service answered Free, or the person

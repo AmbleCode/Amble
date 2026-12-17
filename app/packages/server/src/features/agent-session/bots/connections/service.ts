@@ -2061,7 +2061,10 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         const registry = this.ports.registrySnapshot();
         if (result.type === "snapshot") {
           for (const server of result.snapshot.servers) this.assertPlan(server.name, registry);
-        } else if ((result.type === "catalog" || result.type === "tool") && "serverName" in request) {
+        } else if (
+          (result.type === "catalog" || result.type === "tool") &&
+          "serverName" in request
+        ) {
           this.assertPlan(request.serverName, registry);
         }
       }
