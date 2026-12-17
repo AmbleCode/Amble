@@ -9,6 +9,9 @@ on:
       qualification_selection:
         type: string
         default: ''
+      sign:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       operation:
@@ -20,6 +23,10 @@ on:
         description: Root-reviewed JSON selection; required for qualify-installed
         type: string
         default: ''
+      sign:
+        description: Sign with Microsoft Artifact Signing (windows-signing environment, desktop-v* tags only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -66,6 +73,12 @@ jobs:
     runs-on: windows-2025
     environment: ${{ startsWith(github.ref, 'refs/tags/desktop-v') && 'connection-clients' || '' }}
     timeout-minutes: 70
+    # Only an opted-in build enters the environment that holds the signing
+    # configuration and that Azure's federated credential trusts.
+    environment: ${{ inputs.sign && 'windows-signing' || '' }}
+    permissions:
+      contents: read
+      id-token: write
     defaults:
       run:
         shell: pwsh
@@ -103,13 +116,15 @@ jobs:
           AMBLE_AZURE_SIGNING_ENDPOINT: ${{ vars.AMBLE_AZURE_SIGNING_ENDPOINT }}
           AMBLE_AZURE_SIGNING_ACCOUNT: ${{ vars.AMBLE_AZURE_SIGNING_ACCOUNT }}
           AMBLE_AZURE_SIGNING_PROFILE: ${{ vars.AMBLE_AZURE_SIGNING_PROFILE }}
-          AMBLE_AZURE_TENANT_ID: ${{ vars.AMBLE_AZURE_TENANT_ID }}
-          AMBLE_AZURE_CLIENT_ID: ${{ vars.AMBLE_AZURE_CLIENT_ID }}
+          AMBLE_AZURE_AUTH: ${{ inputs.sign && 'oidc' || '' }}
+          AMBLE_AZURE_TENANT_ID: ${{ secrets.AMBLE_AZURE_TENANT_ID || vars.AMBLE_AZURE_TENANT_ID }}
+          AMBLE_AZURE_CLIENT_ID: ${{ secrets.AMBLE_AZURE_CLIENT_ID || vars.AMBLE_AZURE_CLIENT_ID }}
           AMBLE_AZURE_CLIENT_SECRET: ${{ secrets.AMBLE_AZURE_CLIENT_SECRET }}
           WIN_CSC_LINK: ${{ secrets.AMBLE_WINDOWS_PFX_BASE64 }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.AMBLE_WINDOWS_PFX_PASSWORD }}
           SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
           SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNING_REQUESTED: ${{ inputs.sign }}
         run: |
           $ErrorActionPreference = 'Stop'
           $plan = node --input-type=module -e @'
@@ -118,9 +133,10 @@ jobs:
           '@
           if ($LASTEXITCODE -ne 0) { throw 'Windows signing configuration is invalid.' }
           $resolved = $plan | ConvertFrom-Json
+          if ($env:SIGNING_REQUESTED -eq 'true' -and $resolved.mode -ne 'azure') { throw 'Signing was requested but the windows-signing environment has no Azure signing configuration.' }
           "mode=$($resolved.mode)" >> $env:GITHUB_OUTPUT
           "signed=$($resolved.native.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
-          if ($resolved.mode -eq 'azure') {
+          if ($resolved.mode -eq 'azure' -and -not $resolved.oidc) {
             # electron-builder's Trusted Signing path reads the standard
             # Azure.Identity environment names.
             "AZURE_TENANT_ID=$env:AMBLE_AZURE_TENANT_ID" >> $env:GITHUB_ENV
@@ -312,6 +328,23 @@ jobs:
           npm --prefix "$env:STAGE\app" exec --workspace=@getpaseo/desktop -- vitest run src/daemon/desktop-packaging.test.ts --maxWorkers=1 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\desktop-packaging-tests.log"
           if ($LASTEXITCODE -ne 0) { throw 'Desktop packaging tests failed.' }
 
+      # As late as possible: the build below signs with this session.
+      - name: Sign in to Azure for Artifact Signing
+        if: inputs.sign
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AMBLE_AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AMBLE_AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      # The GitHub token behind the login expires within minutes and signing
+      # starts later in the build, so take the signing token now; az caches it.
+      - name: Acquire the Artifact Signing token
+        if: inputs.sign
+        run: |
+          az account get-access-token --scope https://codesigning.azure.net/.default --output none
+          if ($LASTEXITCODE -ne 0) { throw 'Could not acquire an Artifact Signing token.' }
+
       - name: Build and audit the exact candidate
         env:
           # Amble's own OAuth client IDs, from a tag-gated environment. Never in pull request jobs.
@@ -327,8 +360,9 @@ jobs:
           AMBLE_AZURE_SIGNING_ENDPOINT: ${{ vars.AMBLE_AZURE_SIGNING_ENDPOINT }}
           AMBLE_AZURE_SIGNING_ACCOUNT: ${{ vars.AMBLE_AZURE_SIGNING_ACCOUNT }}
           AMBLE_AZURE_SIGNING_PROFILE: ${{ vars.AMBLE_AZURE_SIGNING_PROFILE }}
-          AMBLE_AZURE_TENANT_ID: ${{ vars.AMBLE_AZURE_TENANT_ID }}
-          AMBLE_AZURE_CLIENT_ID: ${{ vars.AMBLE_AZURE_CLIENT_ID }}
+          AMBLE_AZURE_AUTH: ${{ inputs.sign && 'oidc' || '' }}
+          AMBLE_AZURE_TENANT_ID: ${{ secrets.AMBLE_AZURE_TENANT_ID || vars.AMBLE_AZURE_TENANT_ID }}
+          AMBLE_AZURE_CLIENT_ID: ${{ secrets.AMBLE_AZURE_CLIENT_ID || vars.AMBLE_AZURE_CLIENT_ID }}
           AMBLE_AZURE_CLIENT_SECRET: ${{ secrets.AMBLE_AZURE_CLIENT_SECRET }}
           WIN_CSC_LINK: ${{ secrets.AMBLE_WINDOWS_PFX_BASE64 }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.AMBLE_WINDOWS_PFX_PASSWORD }}

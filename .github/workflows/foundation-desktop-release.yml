@@ -47,6 +47,10 @@ on:
         description: Re-attach the unchanged add-on downloads of this earlier version (for example 0.2.4) instead of newly accepted ones
         type: string
         default: ''
+      sign_windows:
+        description: Sign the Windows build with Microsoft Artifact Signing; off keeps the unsigned Windows build
+        type: boolean
+        default: false
       require_windows_signed:
         description: Fail unless the Windows artifact carries a valid Authenticode signature (needs the Windows signing configuration); off keeps unsigned Windows releases working
         type: boolean
@@ -198,9 +202,12 @@ jobs:
     if: inputs.build_windows
     needs: [verify, release-checks, extensions]
     uses: ./.github/workflows/foundation-windows-test.yml
+    with:
+      sign: ${{ inputs.sign_windows }}
     permissions:
       actions: read
       contents: read
+      id-token: write
     secrets: inherit
 
   macos:
