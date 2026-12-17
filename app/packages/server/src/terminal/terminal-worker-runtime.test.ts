@@ -106,10 +106,14 @@ describe("terminal worker runtime copy", () => {
     }
   });
 
-  it("copies the worker executable into the runtime copy when one is given", () => {
+  it("copies the worker executable and the files it needs into the runtime copy", () => {
     const home = makeDir("tw-runtime-home-");
     const executableSource = path.join(makeDir("tw-executable-"), "Amble.exe");
     writeFileSync(executableSource, "the installed executable");
+    const companions = ["icudtl.dat", "snapshot_blob.bin", "v8_context_snapshot.bin"];
+    for (const name of companions) {
+      writeFileSync(path.join(path.dirname(executableSource), name), name);
+    }
     const entry = prepareTerminalWorkerRuntime({
       paseoHome: home,
       paseoVersion: "1.0.0",
@@ -120,8 +124,11 @@ describe("terminal worker runtime copy", () => {
     const directory = path.join(terminalWorkerDirectory(home), entry.runtime!);
     expect(entry.executablePath).toBe(path.join(directory, "Amble.exe"));
     expect(readFileSync(entry.executablePath!, "utf8")).toBe("the installed executable");
-    // A copy from before the executable was included is completed rather than reused.
-    rmSync(entry.executablePath!);
+    for (const name of companions) {
+      expect(readFileSync(path.join(directory, name), "utf8")).toBe(name);
+    }
+    // A copy missing one of those files is completed rather than reused.
+    rmSync(path.join(directory, "icudtl.dat"));
     const repaired = prepareTerminalWorkerRuntime({
       paseoHome: home,
       paseoVersion: "1.0.0",
@@ -129,7 +136,7 @@ describe("terminal worker runtime copy", () => {
       executableSource,
     });
     expect(repaired.executablePath).toBe(entry.executablePath);
-    expect(readFileSync(repaired.executablePath!, "utf8")).toBe("the installed executable");
+    expect(readFileSync(path.join(directory, "icudtl.dat"), "utf8")).toBe("icudtl.dat");
   });
 
   it("reuses a finished copy of the same content and makes a new one for a different build", () => {

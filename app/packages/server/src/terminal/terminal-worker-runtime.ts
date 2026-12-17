@@ -2,6 +2,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -32,6 +33,9 @@ export const TERMINAL_WORKER_BUNDLE_NAME = "terminal-worker.mjs";
 // Written last into a finished copy; a directory without it is an interrupted copy.
 const RUNTIME_MARKER = "paseo-terminal-worker-runtime.json";
 const TEMP_PREFIX = ".tmp-";
+// An Electron executable does not start on its own: it loads ICU data and V8 snapshots from its
+// own directory, so they are copied with it. Its DLLs are delay-loaded and unused run as node.
+const EXECUTABLE_COMPANIONS = ["icudtl.dat", "snapshot_blob.bin", "v8_context_snapshot.bin"];
 
 export class TerminalWorkerRuntimeError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
@@ -153,10 +157,20 @@ function copyNodePty(source: string, destination: string): void {
   }
 }
 
-function isCompleteRuntime(directory: string, executableName: string | null = null): boolean {
+/** The files a copy needs to run the executable, as [source, name inside the copy]. */
+function executableFiles(source: string | undefined, name: string | null): [string, string][] {
+  if (!source || !name) return [];
+  const companions = EXECUTABLE_COMPANIONS.map((companion): [string, string] => [
+    path.join(path.dirname(source), companion),
+    companion,
+  ]).filter(([companion]) => existsSync(companion));
+  return [[source, name], ...companions];
+}
+
+function isCompleteRuntime(directory: string, files: [string, string][] = []): boolean {
   return (
     existsSync(path.join(directory, RUNTIME_MARKER)) &&
-    (executableName === null || existsSync(path.join(directory, executableName)))
+    files.every(([, name]) => existsSync(path.join(directory, name)))
   );
 }
 
@@ -187,7 +201,8 @@ export function prepareTerminalWorkerRuntime(input: {
     runtime: name,
     ...(executableName ? { executablePath: path.join(directory, executableName) } : {}),
   };
-  if (isCompleteRuntime(directory, executableName)) return entry;
+  const files = executableFiles(input.executableSource, executableName);
+  if (isCompleteRuntime(directory, files)) return entry;
 
   // An interrupted copy left behind: no worker can be running from it.
   rmSync(directory, { recursive: true, force: true });
@@ -203,8 +218,8 @@ export function prepareTerminalWorkerRuntime(input: {
       path.join(temporary, "shell-integration"),
     );
     copyNodePty(input.nodePtyDirectory, path.join(temporary, "node_modules", "node-pty"));
-    if (input.executableSource && executableName) {
-      copyTree(input.executableSource, path.join(temporary, executableName));
+    for (const [source, fileName] of files) {
+      copyFileSync(source, path.join(temporary, fileName));
     }
     writeFileSync(
       path.join(temporary, RUNTIME_MARKER),
@@ -213,7 +228,7 @@ export function prepareTerminalWorkerRuntime(input: {
     renameSync(temporary, directory);
   } catch (error) {
     rmSync(temporary, { recursive: true, force: true });
-    if (isCompleteRuntime(directory, executableName)) return entry;
+    if (isCompleteRuntime(directory, files)) return entry;
     throw new TerminalWorkerRuntimeError(
       `Cannot copy the terminal worker into ${directory}: ${error instanceof Error ? error.message : String(error)}`,
       { cause: error },

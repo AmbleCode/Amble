@@ -79,7 +79,7 @@ Each create carries the controlling daemon's environment and Amble CLI path (`ba
 
 Desktop app updates and version-mismatch restarts stop the daemon with "keep terminals" on macOS, Linux and Windows, through `daemon stop --keep-terminals` (the shutdown RPC; SIGTERM always means "stop and close"). A daemon that predates the feature cannot keep terminals: the CLI refuses before sending anything, and desktop logs that and stops it with its terminals closed.
 
-In the desktop app the worker runs as `Amble.exe` with `ELECTRON_RUN_AS_NODE`. On Windows a running executable locks the install folder the NSIS update replaces, so the worker runs from a copy of the executable beside its bundle and node-pty in the home's runtime directory; the copy is pruned with the rest of the runtime once no worker record names it. macOS and Linux can replace the installed app under a running worker. Restarts, crashes and npm self-updates keep terminals on every platform.
+In the desktop app the worker runs as `Amble.exe` with `ELECTRON_RUN_AS_NODE`. On Windows a running executable locks the install folder the NSIS update replaces, so the worker runs from a copy of the executable beside its bundle and node-pty in the home's runtime directory, with the ICU data and V8 snapshot files it cannot start without (about 230 MB per copy); the copy is pruned with the rest of the runtime once no worker record names it. macOS and Linux can replace the installed app under a running worker. Restarts, crashes and npm self-updates keep terminals on every platform.
 
 ## Turning survival off
 
