@@ -4817,6 +4817,7 @@ test/background.test.ts -> src/features/navigation/app-background/background.her
 test/backgroundContrast.test.ts -> src/features/navigation/app-background/contrast.hermes.test.ts
 test/backgroundRules.test.ts -> src/features/navigation/app-background/rules.hermes.test.ts
 ios ConduitUITests/WindowBackgroundPictureUITests.swift -> e2e/browser/appearance-background-taps.spec.ts
+src/renderer/src/state/predictive.ts, usePredictions.ts, components/Composer.tsx, components/PredictiveSettings.tsx -> src/features/draft-guesses/*, app/packages/server/src/features/queueing/draft-guesses/*, and src/i18n/resources/draft-guesses.ts
 
 MIT License
 

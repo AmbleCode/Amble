@@ -1,6 +1,7 @@
 import { parseManagedGoalCommand } from "../../agent-session/agent-goals/index.js";
 import { BusyBehaviorSchema } from "./preferences.js";
 import { parseSideQuestion } from "./commands.js";
+import { parseDraftGuessesRequest } from "../draft-guesses/index.js";
 import {
   prepareAgentMessage,
   type AgentPromptSource,
@@ -23,7 +24,10 @@ export interface AssistDispatchResult {
   started?: Promise<void>;
 }
 export function shouldDispatchAgentAssist(params: SendPromptToAgentParams): boolean {
-  if (typeof params.prompt === "string" && /^\s*\/(?:btw|busy)(?:\s|$)/u.test(params.prompt))
+  if (
+    typeof params.prompt === "string" &&
+    /^\s*\/(?:btw|busy|guess-draft)(?:\s|$)/u.test(params.prompt)
+  )
     return true;
   const run = params.runOptions;
   return Boolean(
@@ -57,6 +61,26 @@ export async function dispatchAgentAssist(
   };
   // Read-only questions and preference commands do not load/unarchive the target,
   // change its mode, prepare canonical messages or touch its active turn.
+  const draft = parseDraftGuessesRequest(params.prompt);
+  if (draft !== undefined) {
+    await assertAuthority();
+    const result = await params.agentManager.agentAssists.guessDraft(
+      params.agentId,
+      draft,
+      params.runOptions,
+      promptSourceAgentId(params.source),
+      params.signal,
+    );
+    params.onDispatch?.("out_of_band");
+    return {
+      handled: true,
+      result: {
+        disposition: "out_of_band",
+        answer: result.answer,
+        assertOutputCurrent: result.assertCurrent,
+      },
+    };
+  }
   const question = parseSideQuestion(params.prompt);
   if (question !== undefined) {
     await assertAuthority();
