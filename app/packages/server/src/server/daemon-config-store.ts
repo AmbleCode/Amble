@@ -812,6 +812,10 @@ export class DaemonConfigStore {
     this.speechOwner = options.speech;
     this.startupPersisted = options.startupPersisted ?? loadPersistedConfig(paseoHome, this.logger);
     this.lastKnownPersisted = this.startupPersisted;
+    // An Off agent limit saved as 0 is removed on start: saving leaves it out.
+    if (this.startupPersisted.daemon?.maxRunningAgents === 0) {
+      savePersistedConfig(paseoHome, loadPersistedConfig(paseoHome, this.logger), this.logger);
+    }
     this.current = MutableDaemonConfigSchema.parse({
       ...foldConfigProfiles({ config: initial, providers: initial.providers, source: "stored" }),
       relay: initial.relay ?? { enabled: true },

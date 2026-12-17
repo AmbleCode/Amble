@@ -1045,6 +1045,9 @@ function serializePersistedConfig(config: PersistedConfig): string {
     throw new Error(`[Config] Invalid config to save:\n${issues}`);
   }
 
+  // Off is the default, so it is left out: earlier releases refuse to start on this key.
+  if (result.data.daemon?.maxRunningAgents === 0) delete result.data.daemon.maxRunningAgents;
+
   return JSON.stringify(result.data, null, 2) + "\n";
 }
 
