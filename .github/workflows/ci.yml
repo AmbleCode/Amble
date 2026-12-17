@@ -80,6 +80,8 @@ jobs:
           npm run build:app-deps
       - name: Format check
         run: npm run format:check
+      - name: Packaged import check tests
+        run: node --test ../scripts/lib/packaged-import-check.test.mjs
       # The tree carries a lint backlog that `npm run lint` reports in full. The gate is the
       # ratchet: no file and rule may have more oxlint errors than app/oxlint-baseline.json allows.
       - name: Lint ratchet tests
