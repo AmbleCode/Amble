@@ -9,14 +9,12 @@ export const ChannelRoomBotSchema = z.object({
   name: z.string().trim().min(1).max(40),
   instructions: z.string().max(8_000),
 });
-export const ChannelRoomWhenToSpeakSchema = z
-  .object({
-    /** Off keeps the channel's existing behavior and ignores unmentioned messages. */
-    mode: z.enum(["off", "when-needed"]).default("off"),
-    /** Optional Owner guidance for the tool-free classifier on this channel only. */
-    guidance: z.string().max(2_000).default(""),
-  })
-  .strict();
+export const ChannelRoomWhenToSpeakSchema = z.object({
+  /** Off keeps the channel's existing behavior and ignores unmentioned messages. */
+  mode: z.enum(["off", "when-needed"]).default("off"),
+  /** Optional Owner guidance for the tool-free classifier on this channel only. */
+  guidance: z.string().max(2_000).default(""),
+});
 export const ChannelRoomSchema = z.object({
   bots: z.array(ChannelRoomBotSchema).max(8),
   /** Answers a message that names no Bot. Null keeps the channel's ordinary answer. */
