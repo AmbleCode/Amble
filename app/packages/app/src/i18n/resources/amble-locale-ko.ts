@@ -14,6 +14,7 @@ import { chatExportResources } from "./chat-export";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
+import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsTrackingResources } from "./bots-tracking";
@@ -58,6 +59,7 @@ export const koLocalePorted = {
   botsAppMemory: botsAppMemoryResources["ko"],
   botsAskLog: botsAskLogResources["ko"],
   botsGenerative: botsGenerativeResources["ko"],
+  workOnThisComputer: workOnThisComputerResources["ko"],
   botsRoomTranscript: botsRoomTranscriptResources["ko"],
   botsLiveVoice: botsLiveVoiceResources["ko"],
   botsTracking: botsTrackingResources["ko"],

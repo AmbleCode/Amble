@@ -1057,6 +1057,7 @@ export class VoiceAssistantWebSocketServer {
   private unsubscribePasswordChange: (() => void) | null = null;
   private unsubscribeTerminalActivity: (() => void) | null = null;
   private readonly browserToolsBroker: BrowserToolsBroker | null;
+  private readonly workOnThisComputerBroker: import("../features/cross-host/work-on-this-computer/index.js").CrossHostComputerBroker | null;
   private readonly hubRelationships: HubRelationshipManagement | null;
   private connectionLifecycle: "starting" | "accepting" | "stopping" = "accepting";
   private readonly advertiseDaemonStatusRpc: boolean;
@@ -1137,6 +1138,7 @@ export class VoiceAssistantWebSocketServer {
     pushNotifications?: PushNotifications,
     tunnelManager?: TunnelManager | null,
     agentMessageQueueStore?: AgentMessageQueueStore,
+    workOnThisComputerBroker?: import("../features/cross-host/work-on-this-computer/index.js").CrossHostComputerBroker | null,
   ) {
     this.logger = logger.child({ module: "websocket-server" });
     // Amble: a tunnel never connects back to this daemon's own listener.
@@ -1173,6 +1175,7 @@ export class VoiceAssistantWebSocketServer {
     this.credentialSource = auth;
     this.daemonRuntimeConfig = daemonRuntimeConfig;
     this.browserToolsBroker = browserToolsBroker ?? null;
+    this.workOnThisComputerBroker = workOnThisComputerBroker ?? null;
     this.hubRelationships = hubRelationships ?? null;
     this.pluginRuntime = pluginRuntime;
     this.tunnelManager = tunnelManager ?? null;
@@ -3156,6 +3159,7 @@ export class VoiceAssistantWebSocketServer {
       sourceId: options.sourceId,
       computerCode: options.computerCode,
       browserToolsBroker: this.browserToolsBroker,
+      workOnThisComputerBroker: this.workOnThisComputerBroker,
       computerUse: this.computerUse,
       messageReactions: this.messageReactions,
       hostMemory: this.hostMemory,
@@ -3872,6 +3876,7 @@ export class VoiceAssistantWebSocketServer {
         projectSkillCatalog: true,
         skillLibrary: true,
         crossHostAgentSafeSend: true,
+        crossHostComputer: Boolean(this.workOnThisComputerBroker),
         multitaskUnlimitedConcurrency: true,
         notificationPreferences: true,
         // Host setting: push timing follows the device used in the last two minutes.

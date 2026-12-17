@@ -94,6 +94,8 @@ const INBOUND_PERMISSION = {
   audio_played: "workspace.write",
   branch_suggestions_request: "workspace.read",
   "browser.automation.execute.response": "workspace.write",
+  "cross.host.computer.register.request": "daemon.manage",
+  "cross.host.computer.reply": "workspace.read",
   cancel_agent_request: ["workspace.write", "hub.execute"],
   capture_terminal_request: "workspace.read",
   "chat/create": "workspace.write",

@@ -14,6 +14,7 @@ import { chatExportResources } from "./chat-export";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
+import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsTrackingResources } from "./bots-tracking";
@@ -58,6 +59,7 @@ export const arLocalePorted = {
   botsAppMemory: botsAppMemoryResources["ar"],
   botsAskLog: botsAskLogResources["ar"],
   botsGenerative: botsGenerativeResources["ar"],
+  workOnThisComputer: workOnThisComputerResources["ar"],
   botsRoomTranscript: botsRoomTranscriptResources["ar"],
   botsLiveVoice: botsLiveVoiceResources["ar"],
   botsTracking: botsTrackingResources["ar"],

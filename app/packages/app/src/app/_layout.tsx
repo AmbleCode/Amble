@@ -5,6 +5,7 @@ import { useHardwareKeyboardPresent } from "@/keyboard";
 import { isHostLinkCancelled } from "@/runtime/host-confirmation";
 import { startConnectionRecovery } from "@/features/host-presence/connection-recovery";
 import { PetOverlayRoot, isPetOverlayWindow } from "@/features/agent-session/bots/shell/index";
+import { WorkOnThisComputerIndicator } from "@/features/work-on-this-computer";
 import {
   isQuickAskWindow,
   QuickAskListener,
@@ -1148,6 +1149,7 @@ function AppShell() {
           </>
         ) : null}
         <ReattachedPanelsListener />
+        <WorkOnThisComputerIndicator />
         <AppWithSidebar>
           <WorkspaceRouteNavigationBridge />
           <WorkspacePreviewIdleHost>

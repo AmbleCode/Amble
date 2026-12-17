@@ -161,6 +161,7 @@ import {
 import { createPoppedOutWindowStore } from "./features/navigation/background/popped-out-windows.js";
 import { registerScreenAsk } from "./features/screen-ask/index.js";
 import { registerDesktopPetOverlay } from "./features/agent-session/pet-overlay/index.js";
+import { registerDesktopWorkOnThisComputer } from "./features/work-on-this-computer/desktop.js";
 import { installWebsitePermissions } from "./features/browser-access/website-permissions/index.js";
 import {
   parseInvitationDeepLink,
@@ -1893,6 +1894,8 @@ async function bootstrap(): Promise<void> {
     requireAppRequest,
     isQuitting: () => desktopRecovery.isQuitting(),
   });
+  const workOnThisComputer = registerDesktopWorkOnThisComputer({ requireAppRequest });
+  app.once("will-quit", () => workOnThisComputer.close());
 
   // The first window of the session restores and persists saved geometry.
   const initialInternalNavigation = pendingInternalNavigation;

@@ -13,6 +13,7 @@ import { chatExportResources } from "./chat-export";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
+import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsTrackingResources } from "./bots-tracking";
@@ -52,6 +53,7 @@ export const enPorted = {
   botsAppMemory: botsAppMemoryResources["en"],
   botsAskLog: botsAskLogResources["en"],
   botsGenerative: botsGenerativeResources["en"],
+  workOnThisComputer: workOnThisComputerResources["en"],
   botsRoomTranscript: botsRoomTranscriptResources["en"],
   botsLiveVoice: botsLiveVoiceResources["en"],
   botsTracking: botsTrackingResources["en"],
