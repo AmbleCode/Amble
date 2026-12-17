@@ -26,7 +26,7 @@ export function readOverlayState(value: unknown): OverlayState | null {
   }
   if (typeof state !== "string" || !PET_STATES.has(state)) return null;
   if (typeof size !== "number" || !Number.isFinite(size) || size < 20 || size > 800) return null;
-  if (line !== null && typeof line !== "string") return null;
+  if (line !== null && (typeof line !== "string" || line.length > 200)) return null;
   if (typeof burst !== "number" || !Number.isInteger(burst) || burst < 0) return null;
   return { spritesheetUrl, state: state as PetState, size, line, burst };
 }
@@ -40,6 +40,7 @@ export interface ScreenBounds {
 
 export type OverlayControl =
   | { type: "ready" }
+  | { type: "ask" }
   | { type: "bounds"; bounds: ScreenBounds }
   | { type: "scale"; direction: -1 | 1 }
   | { type: "closed" };
@@ -56,7 +57,8 @@ export function readScreenBounds(value: unknown): ScreenBounds | null {
 export function readOverlayControl(value: unknown): OverlayControl | null {
   if (typeof value !== "object" || value === null) return null;
   const record = value as Record<string, unknown>;
-  if (record.type === "ready" || record.type === "closed") return { type: record.type };
+  if (record.type === "ready" || record.type === "closed" || record.type === "ask")
+    return { type: record.type };
   if (record.type === "scale") {
     return record.direction === 1 || record.direction === -1
       ? { type: "scale", direction: record.direction }
@@ -71,13 +73,13 @@ export function readOverlayControl(value: unknown): OverlayControl | null {
 
 /** Room around the pet for its speech bubble and a few pixels of slack on each side. */
 export const OVERLAY_PAD = 12;
-export const OVERLAY_BUBBLE_ROOM = 32;
+export const OVERLAY_BUBBLE_ROOM = 72;
 
 /** The window that holds a pet of this height: pet, bubble above it, padding around. */
 export function overlayWindowSize(petHeight: number): { width: number; height: number } {
   const petWidth = Math.round(petHeight * (192 / 208));
   return {
-    width: Math.max(160, petWidth + OVERLAY_PAD * 2),
+    width: Math.max(220, petWidth + OVERLAY_PAD * 2),
     height: petHeight + OVERLAY_BUBBLE_ROOM + OVERLAY_PAD,
   };
 }
