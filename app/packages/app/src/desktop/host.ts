@@ -893,11 +893,12 @@ export interface DesktopHostBridge {
     onDiscoveryUpdate?: (handler: (hosts: unknown) => void) => () => void;
     stopDiscovery: () => Promise<void>;
     /**
-     * Optional Wake-on-LAN broadcast from the Electron main process, which owns
-     * the Node UDP socket. A bridge that predates it leaves host wake unavailable
-     * on the desktop; native clients use the `AmbleWake` module instead.
+     * Optional Wake-on-LAN send from the Electron main process, which owns the
+     * Node UDP sockets and expands the destinations. A bridge that predates it
+     * leaves host wake unavailable on the desktop; native clients use the
+     * `AmbleWake` module instead.
      */
-    sendWake?: (mac: string, broadcast: string) => Promise<void>;
+    sendWake?: (mac: string, destinations: readonly string[]) => Promise<void>;
   };
   remoteOwner?: {
     manageHost?(

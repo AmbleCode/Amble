@@ -13,7 +13,9 @@ broadcasts from its own LAN, then retries the connection.
 
 `index.ts` is the public entry. The feature owns:
 
-- `targets.ts` — discovery of the host's local wake adapters (MAC + subnet broadcast).
+- `targets.ts` — discovery of the host's local wake adapters (MAC + subnet broadcast +
+  host address), dropping obvious virtual/overlay adapters and APIPA autoconfiguration and
+  ranking physical adapters first.
 - `policy.ts` — the per-device `HostWakePolicy`, default off and isolated per device.
 - `contract.ts` — the wake target/grant shapes, the denial codes (including the
   reused `ACCOUNT_AUTH_REQUIRED`), the `HostWakeHostAccount` port and the 102-byte

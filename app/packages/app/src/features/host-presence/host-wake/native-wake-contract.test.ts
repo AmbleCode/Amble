@@ -5,27 +5,40 @@ const moduleFile = (path: string) =>
   readFileSync(new URL(`../../../../modules/amble-wake/${path}`, import.meta.url), "utf8");
 
 describe("AmbleWake native module contract", () => {
-  it("sends three fixed 102-byte magic packets to UDP port 9 with broadcast on", () => {
+  it("validates bounded destinations and sends the fixed packet on the fixed ports", () => {
     const android = moduleFile("android/src/main/java/org/amble/wake/AmbleWakeModule.kt");
     expect(android).toContain('Name("AmbleWake")');
     expect(android).toContain('Regex("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$")');
-    expect(android).toContain("octets[0] == 10");
-    expect(android).toContain("octets[0] == 172 && octets[1] in 16..31");
-    expect(android).toContain("octets[0] == 192 && octets[1] == 168");
-    expect(android).toContain("octets[0] == 169 && octets[1] == 254");
+    expect(android).toContain("a == 10");
+    expect(android).toContain("a == 172 && b in 16..31");
+    expect(android).toContain("a == 192 && b == 168");
+    expect(android).toContain("a == 169 && b == 254");
+    expect(android).toContain('value == "255.255.255.255"');
+    expect(android).toContain('value.equals("ff02::1", ignoreCase = true)');
     expect(android).toContain("(bytes[0].toInt() and 1) == 0");
+    expect(android).toContain("destinations.size <= 32");
     expect(android).toContain("ByteArray(102)");
     expect(android).toContain("0xff.toByte()");
+    expect(android).toContain("intArrayOf(9, 7)");
     expect(android).toContain("socket.broadcast = true");
-    expect(android).toMatch(/repeat\(3\).*9\)/s);
+    expect(android).toContain("interfaceAddress.broadcast");
+    expect(android).toContain('InetAddress.getByName("ff02::1")');
+    expect(android).toContain("MulticastSocket()");
+    expect(android).toContain("require(anySent)");
 
     const ios = moduleFile("ios/AmbleWakeModule.swift");
     expect(ios).toContain('Name("AmbleWake")');
     expect(ios).toContain("SO_BROADCAST");
-    expect(ios).toContain("UInt16(9).bigEndian");
+    expect(ios).toContain("ports: [UInt16] = [9, 7]");
+    expect(ios).toContain('value == "255.255.255.255"');
+    expect(ios).toContain('value.lowercased() == "ff02::1"');
+    expect(ios).toContain("destinations.count <= 32");
     expect(ios).toContain("repeating: 255, count: 6");
     expect(ios).toContain("repeating: bytes, count: 16");
-    expect(ios).toContain("0..<3");
+    expect(ios).toContain("getifaddrs");
+    expect(ios).toContain("IPV6_MULTICAST_IF");
+    expect(ios).toContain('inet_pton(AF_INET6, "ff02::1"');
+    expect(ios).toContain("sentIPv4 || sentIPv6");
   });
 
   it("does not carry the retired host-discovery capability", () => {

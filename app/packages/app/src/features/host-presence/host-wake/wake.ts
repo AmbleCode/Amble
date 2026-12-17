@@ -30,6 +30,8 @@ export function createHostWake(
     readonly now?: () => number;
     readonly cooldownMs?: number;
     readonly timeoutMs?: number;
+    readonly retryDelaysMs?: readonly number[];
+    readonly reconnectWaitMs?: number;
     readonly prepare?: (signal: AbortSignal) => Promise<void>;
   } = {},
 ): HostWakeComposition {
@@ -46,6 +48,8 @@ export function createHostWake(
     ...(options.now ? { now: options.now } : {}),
     ...(options.cooldownMs === undefined ? {} : { cooldownMs: options.cooldownMs }),
     ...(options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs }),
+    ...(options.retryDelaysMs === undefined ? {} : { retryDelaysMs: options.retryDelaysMs }),
+    ...(options.reconnectWaitMs === undefined ? {} : { reconnectWaitMs: options.reconnectWaitMs }),
   });
   return { trigger, account, grants };
 }
