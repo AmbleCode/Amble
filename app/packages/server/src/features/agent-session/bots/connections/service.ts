@@ -2057,20 +2057,23 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         if (!staleReview && result.action.pageBindingRevision !== page.revision)
           fail("BOT_CONNECTIONS_CHANGED");
       }
-      if (access.actor === "agent") {
-        const registry = this.ports.registrySnapshot();
-        if (result.type === "snapshot") {
-          for (const server of result.snapshot.servers) this.assertPlan(server.name, registry);
-        } else if (
-          (result.type === "catalog" || result.type === "tool") &&
-          "serverName" in request
-        ) {
-          this.assertPlan(request.serverName, registry);
-        }
-      }
+      this.assertAgentResultPlan(access, request, result);
       if (guard) guard();
       return guard;
     });
+  }
+  private assertAgentResultPlan(
+    access: BotsConnectionsAccess,
+    request: BotConnectionsRequest,
+    result: BotConnectionsResult,
+  ): void {
+    if (access.actor !== "agent") return;
+    const registry = this.ports.registrySnapshot();
+    if (result.type === "snapshot") {
+      for (const server of result.snapshot.servers) this.assertPlan(server.name, registry);
+    } else if ((result.type === "catalog" || result.type === "tool") && "serverName" in request) {
+      this.assertPlan(request.serverName, registry);
+    }
   }
   private async assertCleanupDelivery(
     access: BotsConnectionsAccess,

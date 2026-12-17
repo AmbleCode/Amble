@@ -6149,6 +6149,7 @@ export class Session {
           type: "integrations.context.read.response",
           payload: { requestId: msg.requestId, result: planAllows() ? result : upgradeRequired },
         });
+      return undefined;
     });
   }
 
