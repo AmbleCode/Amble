@@ -14,6 +14,7 @@ import {
 } from "../computer/resolve-computer";
 import { DotSettings, type SpecialistSettingsGroup } from "../dot-home";
 import { BotsCheckpointsSection, BotsImportSection } from "../hermes";
+import { BotConnectorEvents } from "../connector-events-panel";
 import { checkpointBotsOf } from "../hermes/checkpoint-bots";
 import { Icon, type KitIcon } from "../kit/components/icon";
 import { botsColor } from "../kit/tokens";
@@ -170,15 +171,28 @@ export function BotPanel({
       ),
     [data.chats, data.dots, dot.id, upkeepServerId],
   );
+  const eventAgentId = useMemo(
+    () =>
+      data.chats
+        .toReversed()
+        .find(
+          (chat) =>
+            chat.dotId === dot.id &&
+            (!upkeepServerId || chat.serverId === upkeepServerId) &&
+            chat.agentId,
+        )?.agentId ?? null,
+    [data.chats, dot.id, upkeepServerId],
+  );
   const trail = useMemo(
     () =>
       upkeepServerId ? (
         <>
+          <BotConnectorEvents serverId={upkeepServerId} agentId={eventAgentId} />
           <BotsCheckpointsSection serverId={upkeepServerId} bots={checkpointBots} />
           <BotsImportSection serverId={upkeepServerId} />
         </>
       ) : null,
-    [checkpointBots, upkeepServerId],
+    [checkpointBots, eventAgentId, upkeepServerId],
   );
   return (
     <View style={styles.root} testID="bots-next-bot-panel">

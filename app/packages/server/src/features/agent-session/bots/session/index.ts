@@ -196,6 +196,8 @@ export interface BotsSessionServices {
   personMemory?: PersonMemory;
   /** Owner-only list and cancel of standing intents; rides `bot.knowledge.request` intent_* actions. */
   standingIntents?: StandingIntentsOwnerService;
+  /** Connector event rules and recent events; rides `bot.knowledge.request` connector_* actions. */
+  connectorEvents?: import("../connector-events/service.js").FileBotsConnectorEventsStore;
   workflows?: BotsWorkflowsService;
   connections?: BotsConnectionsService;
   runtime?: BotsRuntimeService;
@@ -273,6 +275,16 @@ const isPersonMemoryRequest = (
   request: BotKnowledgeAnyRequest,
 ): request is BotPersonMemoryRequest =>
   PERSON_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
+const CONNECTOR_ACTIONS = new Set([
+  "connector_list",
+  "connector_save",
+  "connector_remove",
+  "connector_recent",
+]);
+const isConnectorEventRequest = (
+  request: BotKnowledgeAnyRequest,
+): request is import("@getpaseo/protocol/bot-knowledge").ConnectorEventRequest =>
+  CONNECTOR_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
 
 /**
  * COMPAT(botHostBrowser, botPetLibrary, botHandoffNote): older clients cannot parse a host-browser
@@ -998,6 +1010,34 @@ export function createBotsSessionHandler(ports: {
                   requestId: message.requestId,
                   result: null,
                   error: failure(error, "BOT_KNOWLEDGE"),
+                },
+              });
+            return undefined;
+          },
+        );
+      }
+      if (message.type === "bot.knowledge.request" && isConnectorEventRequest(message.request)) {
+        // Owner session only; agents manage rules through the connector_event_rules tool.
+        const request = message.request;
+        if (!allows("connectorEvents"))
+          return Promise.reject(new Error("BOT_CONNECTOR_EVENTS_DENIED"));
+        return ports.services!.connectorEvents!.execute(request).then(
+          (result) => {
+            if (!signal.aborted && allows("connectorEvents"))
+              ports.emit({
+                type: "bot.knowledge.response",
+                payload: { requestId: message.requestId, result, error: null },
+              });
+            return undefined;
+          },
+          (error: unknown) => {
+            if (!signal.aborted)
+              ports.emit({
+                type: "bot.knowledge.response",
+                payload: {
+                  requestId: message.requestId,
+                  result: null,
+                  error: failure(error, "BOT_CONNECTOR_EVENTS"),
                 },
               });
             return undefined;

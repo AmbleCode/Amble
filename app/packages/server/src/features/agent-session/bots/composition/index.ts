@@ -49,6 +49,10 @@ import {
   FileBotsSkillGrantsPersistence,
 } from "../knowledge/index.js";
 import { createBotsKnowledgeHost, createBotsThreadStampReader } from "../knowledge-host/index.js";
+import {
+  FileBotsConnectorEventsStore,
+  type ConnectorEventInput,
+} from "../connector-events/service.js";
 import { createBotsSlackToolsHost } from "../slack-tools/index.js";
 import {
   createSlackAgentExecutionAdapter,
@@ -628,6 +632,18 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           }),
         ),
         onDiagnostic: (code) => logger.warn({ code }, "Slack integration requires attention"),
+        onAdmittedMessage: (job) => {
+          void botsConnectorEvents
+            .ingest({
+              platform: "slack",
+              messageId: job.messageTs || job.id,
+              senderId: job.userId,
+              chatId: job.channelId,
+              threadId: job.threadTs,
+              text: job.text,
+            })
+            .catch(() => undefined);
+        },
       })
     : undefined;
   botsSlackConnections = async () => (await slackAgentService?.list()) ?? [];
@@ -662,6 +678,34 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       };
     },
   });
+  const botsConnectorEvents = new FileBotsConnectorEventsStore(
+    path.join(config.paseoHome, "bot", "connector-events"),
+    {
+      notice: async (agentId, text) => {
+        await agentManager.appendTimelineItem(agentId, {
+          type: "notification",
+          level: "info",
+          message: text,
+        });
+      },
+      wake: async (agentId, text) => {
+        // The event's words stay framed outside content; the Bot keeps its own tools,
+        // permission mode and budgets. This never grants anything.
+        const result = await startAgentRun(agentManager, agentId, text, logger, {
+          replaceRunning: false,
+          runOptions: {
+            goalUserRequest: false,
+            personRequest: false,
+            personMessage: false,
+            clientMessageId: `connector-event-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          },
+        });
+        if (result.disposition !== "turn_started" && result.disposition !== "steered")
+          throw new Error("BOT_CONNECTOR_EVENT_TURN_NOT_STARTED");
+      },
+    },
+  );
+  botsKnowledgeHost.tools.connectorEvents = botsConnectorEvents;
   const botsLearning = new BotsLearningService({
     persistence: new FileBotsLearningPersistence(path.join(config.paseoHome, "bot", "learning")),
     knowledge: botsKnowledgeHost.tools,
@@ -1926,6 +1970,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     ownerApprovals: createBotsOwnerApprovalsRpc(chordsOwnerApprovals),
     personMemory: botsPersonMemory,
     standingIntents: input.standingIntents,
+    connectorEvents: botsConnectorEvents,
     memorySource: botsMemorySource,
     ...(chordsMemory && chordsMemoryReview
       ? {
@@ -2059,6 +2104,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   });
   return {
     isBotChat,
+    ingestConnectorEvent: (event: ConnectorEventInput) => botsConnectorEvents.ingest(event),
     botsPagesHost,
     botsRuntime,
     botsRunSchedules,

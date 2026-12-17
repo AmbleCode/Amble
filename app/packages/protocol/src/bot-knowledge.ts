@@ -364,7 +364,67 @@ export const BotMemoryMarkSchema = z.object({
   pinned: z.boolean(),
   archived: z.boolean(),
 });
+// CONNECTOR EVENTS IN A BOT CHAT (Amble 0.2.7; adapted from Hermes Conduit
+// event_routes_store.py, MIT). A rule brings a matching connected-service message
+// (email, Slack, ...) into the Bot's chat as a notice or a wake turn. The event
+// content is outside content: it can never grant actions or permissions.
+export const ConnectorEventRuleSchema = z.object({
+  id: z.string().min(1).max(40),
+  agentId: z.string().min(1).max(200),
+  source: z.string().min(1).max(40),
+  senders: z.array(z.string().max(200)).max(20),
+  words: z.array(z.string().max(200)).max(20),
+  delivery: z.enum(["notice", "wake"]),
+  content: z.enum(["excerpt", "full"]),
+  enabled: z.boolean(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+export const ConnectorEventLogSchema = z.object({
+  id: z.string().min(1).max(80),
+  ruleId: z.string().min(1).max(40),
+  agentId: z.string().min(1).max(200),
+  source: z.string().max(40),
+  headline: z.string().max(160),
+  sender: z.string().max(160),
+  outcome: z.enum(["delivered", "held", "duplicate", "failed"]),
+  at: z.number(),
+});
+export type ConnectorEventRule = z.infer<typeof ConnectorEventRuleSchema>;
+export type ConnectorEventLog = z.infer<typeof ConnectorEventLogSchema>;
+export const ConnectorEventRequestSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("connector_list"), agentId: z.string().min(1).max(200) }),
+  z.object({
+    action: z.literal("connector_save"),
+    agentId: z.string().min(1).max(200),
+    ruleId: z.string().min(1).max(40).optional(),
+    source: z.string().trim().min(1).max(40),
+    senders: z.array(z.string().max(200)).max(20).optional(),
+    words: z.array(z.string().max(200)).max(20).optional(),
+    delivery: z.enum(["notice", "wake"]).optional(),
+    content: z.enum(["excerpt", "full"]).optional(),
+    enabled: z.boolean().optional(),
+  }),
+  z.object({
+    action: z.literal("connector_remove"),
+    agentId: z.string().min(1).max(200),
+    ruleId: z.string().min(1).max(40),
+  }),
+  z.object({ action: z.literal("connector_recent"), agentId: z.string().min(1).max(200) }),
+]);
+export type ConnectorEventRequest = z.infer<typeof ConnectorEventRequestSchema>;
+
 export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("connector-rules"),
+    rules: z.array(ConnectorEventRuleSchema).max(50),
+  }),
+  z.object({ type: z.literal("connector-rule"), rule: ConnectorEventRuleSchema }),
+  z.object({
+    type: z.literal("connector-events"),
+    events: z.array(ConnectorEventLogSchema).max(50),
+  }),
+  z.object({ type: z.literal("connector-removed"), removed: z.literal(true) }),
   z.strictObject({ type: z.literal("snapshot"), snapshot: BotKnowledgeSnapshotSchema }),
   z.strictObject({ type: z.literal("binding"), binding: BotKnowledgeBindingSchema }),
   z.strictObject({ type: z.literal("capture"), capture: BotResearchCaptureSchema }),
@@ -412,6 +472,7 @@ export const BotKnowledgeAnyRequestSchema = z.discriminatedUnion("action", [
   ...BotKnowledgeRequestSchema.options,
   ...BotPersonMemoryRequestSchema.options,
   ...BotStandingIntentRequestSchema.options,
+  ...ConnectorEventRequestSchema.options,
 ]);
 export const BotKnowledgeSessionRequestSchema = z.strictObject({
   type: z.literal("bot.knowledge.request"),
