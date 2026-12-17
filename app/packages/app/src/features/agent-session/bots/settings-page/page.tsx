@@ -125,10 +125,6 @@ function ComputerBotsSettings({
   const params = useLocalSearchParams<{ bot?: string }>();
   const [openDot, setOpenDot] = useState(typeof params.bot === "string" ? params.bot : null);
   const close = useCallback(() => setOpenDot(null), []);
-  const manage = useCallback(
-    () => router.push(buildSettingsHostSectionRoute(serverId, "integrations")),
-    [serverId],
-  );
   const openBots = useCallback(() => router.push("/dots"), []);
   const openBot = useCallback((dotId: string) => {
     setOpenDot(null);
@@ -157,12 +153,7 @@ function ComputerBotsSettings({
               </View>
             </SettingsCard>
           </SettingsSection>
-          <BotConnectionsSection
-            availability={availability}
-            state={state}
-            model={model}
-            onManage={manage}
-          />
+          <BotConnectionsSection availability={availability} state={state} model={model} />
           <SettingsSection title={t("botsSettings.computer")} testID="bots-settings-computer">
             <SettingsCard>
               <BotIsolationSetting serverId={serverId} />

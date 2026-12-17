@@ -12,13 +12,7 @@ import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure
 import { useChordsStyles } from "./styles";
 
 /** Where Bots' connections are managed: on the computer a Bot runs on. */
-export function BotsConnectionsBlock({
-  onManage,
-  onChoose,
-}: {
-  onManage?(): void;
-  onChoose?(): void;
-}) {
+export function BotsConnectionsBlock({ onChoose }: { onChoose?(): void }) {
   const styles = useChordsStyles();
   const { t } = useTranslation();
   return (
@@ -32,11 +26,6 @@ export function BotsConnectionsBlock({
             "Bots use the connections set up on the computer they run on. Manage them there, then choose what Bots may use.",
           )}
         </Text>
-        {onManage && (
-          <Button variant="outline" onPress={onManage}>
-            {t("Manage connections")}
-          </Button>
-        )}
         {onChoose && (
           <Button variant="outline" onPress={onChoose}>
             {t("Choose what Bots can use")}
