@@ -477,16 +477,11 @@ test("when-to-speak is off by default, fails closed, and never classifies other 
   const offExecution = off.service.wrapSlackExecution(off.base);
   const offConversation = await offExecution.create(connection, job, "creation", signal);
   await expect(
-    offExecution.shouldReply!(
-      connection,
-      { ...job, mentioned: false },
-      offConversation,
-      signal,
-    ),
+    offExecution.shouldReply!(connection, { ...job, mentioned: false }, offConversation, signal),
   ).resolves.toBe(false);
-  await expect(
-    offExecution.shouldReply!(connection, job, offConversation, signal),
-  ).resolves.toBe(true);
+  await expect(offExecution.shouldReply!(connection, job, offConversation, signal)).resolves.toBe(
+    true,
+  );
   expect(classify).not.toHaveBeenCalled();
 
   const on = fixture(undefined, { get: async () => room }, classify);
@@ -512,20 +507,10 @@ test("when-to-speak is off by default, fails closed, and never classifies other 
 
   // Unauthorised senders, Bot authors and classifier errors all produce no reply.
   await expect(
-    execution.shouldReply!(
-      connection,
-      { ...unmentioned, userId: "UOTHER" },
-      conversation,
-      signal,
-    ),
+    execution.shouldReply!(connection, { ...unmentioned, userId: "UOTHER" }, conversation, signal),
   ).resolves.toBe(false);
   await expect(
-    execution.shouldReply!(
-      connection,
-      { ...unmentioned, actorKind: "bot" },
-      conversation,
-      signal,
-    ),
+    execution.shouldReply!(connection, { ...unmentioned, actorKind: "bot" }, conversation, signal),
   ).resolves.toBe(false);
   expect(classify).toHaveBeenCalledTimes(1);
   classify.mockRejectedValueOnce(new Error("model offline"));

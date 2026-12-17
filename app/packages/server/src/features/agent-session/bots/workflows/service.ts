@@ -1029,11 +1029,12 @@ export class BotsWorkflowsService {
           return false;
         let room: ChannelRoom | null = null;
         try {
-          room = (await this.ports.rooms?.get({
-            surface: "slack",
-            connectionId: connection.connectionId,
-            channelId: job.channelId,
-          })) ?? null;
+          room =
+            (await this.ports.rooms?.get({
+              surface: "slack",
+              connectionId: connection.connectionId,
+              channelId: job.channelId,
+            })) ?? null;
         } catch {
           return false;
         }

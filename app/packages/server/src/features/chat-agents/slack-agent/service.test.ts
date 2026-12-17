@@ -695,9 +695,11 @@ describe("Slack host authorization and durable lifecycle", () => {
     await deliver(job({ id: "unmentioned-2", mentioned: false, messageTs: "123.501" }));
     expect(execution.run).not.toHaveBeenCalled();
     expect(
-      vi.mocked(transport.result).mock.calls.some(
-        (call) => call[1].jobId === "unmentioned-2" && call[1].status === "denied",
-      ),
+      vi
+        .mocked(transport.result)
+        .mock.calls.some(
+          (call) => call[1].jobId === "unmentioned-2" && call[1].status === "denied",
+        ),
     ).toBe(true);
   });
   it("never calls the reply decision for an unauthorised unmentioned message", async () => {
