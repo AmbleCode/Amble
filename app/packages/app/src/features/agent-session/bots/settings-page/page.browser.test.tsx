@@ -119,7 +119,7 @@ vi.mock("@/stores/session-store", async (importOriginal) => {
 });
 vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({
-    config: { chordsBotsOnOwnComputer: true, browserTools: { enabled: true } },
+    config: { chordsBotsOnOwnComputer: true },
     patchConfig: async () => undefined,
   }),
 }));

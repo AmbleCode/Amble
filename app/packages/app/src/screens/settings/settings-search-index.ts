@@ -216,7 +216,6 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "botsSettings.activity",
     "botsSettings.botConnections",
     "botsSettings.computer",
-    "botsSettings.browser",
     "botsSettings.eachBot",
     "botsSettings.defaults",
   ],

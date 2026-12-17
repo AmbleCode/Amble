@@ -11,12 +11,10 @@ import {
 } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { BotIsolationSetting } from "@/features/conversations/context-handoff";
-import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { hostDisplayName } from "@/hosts/host-display-name";
 import { useHostFeatureMap } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
-import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { PasswordManagers } from "@/features/connections/service-connections/password-managers";
 import { SavedSignIns } from "@/features/connections/service-connections/saved-sign-ins";
 import { BotLookChooser } from "../bot-look-chooser";
@@ -39,27 +37,6 @@ const MODE_LABELS = {
 } as const;
 
 const policyActions: BotsPolicyActions = { change: dotsRepository.change, policyReady: true };
-
-function BrowserRow({ serverId }: { serverId: string }) {
-  const { t } = useTranslation();
-  const { config } = useDaemonConfig(serverId);
-  const open = useCallback(
-    () => router.push(buildSettingsHostSectionRoute(serverId, "amble-tools")),
-    [serverId],
-  );
-  const enabled = config?.browserTools?.enabled;
-  if (typeof enabled !== "boolean") return null;
-  return (
-    <SettingsRow
-      label={t("botsSettings.browser")}
-      hint={t(enabled ? "botsSettings.browserOn" : "botsSettings.browserOff")}
-    >
-      <Button variant="outline" onPress={open} testID="bots-open-browser">
-        {t("botsSettings.open")}
-      </Button>
-    </SettingsRow>
-  );
-}
 
 function BotRow({
   row,
@@ -157,7 +134,6 @@ function ComputerBotsSettings({
           <SettingsSection title={t("botsSettings.computer")} testID="bots-settings-computer">
             <SettingsCard>
               <BotIsolationSetting serverId={serverId} />
-              <BrowserRow serverId={serverId} />
             </SettingsCard>
           </SettingsSection>
         </>
