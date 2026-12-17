@@ -47,10 +47,7 @@ it("ships the same six tones as bundled WAV files for APNs and Android channels"
   const path = await import("node:path");
   const dir = path.resolve(__dirname, "../../../../../assets/notifications");
   for (const tone of TONE_IDS) {
-    const expected = Buffer.from(
-      toneDataUrl(tone).replace("data:audio/wav;base64,", ""),
-      "base64",
-    );
+    const expected = Buffer.from(toneDataUrl(tone).replace("data:audio/wav;base64,", ""), "base64");
     expect(fs.readFileSync(path.join(dir, `notification_${tone}.wav`))).toEqual(expected);
   }
 });

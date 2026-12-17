@@ -11,7 +11,15 @@ import { RegisterPushTokenMessageSchema } from "./messages.js";
 
 describe("notification sound protocol", () => {
   it("keeps the six tones and the system choice, no other value", () => {
-    expect(NOTIFICATION_SOUND_IDS).toEqual(["system", "chime", "ding", "bell", "marimba", "bubble", "soft"]);
+    expect(NOTIFICATION_SOUND_IDS).toEqual([
+      "system",
+      "chime",
+      "ding",
+      "bell",
+      "marimba",
+      "bubble",
+      "soft",
+    ]);
     expect(isNotificationSoundId("marimba")).toBe(true);
     expect(isNotificationSoundId("airhorn")).toBe(false);
     expect(NotificationSoundSchema.safeParse("soft").success).toBe(true);
@@ -31,8 +39,9 @@ describe("notification sound protocol", () => {
   });
 
   it("is optional in push registration so older apps and computers stay compatible", () => {
-    expect(RegisterPushTokenMessageSchema.parse({ type: "register_push_token", token: "t" }))
-      .toEqual({ type: "register_push_token", token: "t" });
+    expect(
+      RegisterPushTokenMessageSchema.parse({ type: "register_push_token", token: "t" }),
+    ).toEqual({ type: "register_push_token", token: "t" });
     expect(
       RegisterPushTokenMessageSchema.parse({
         type: "register_push_token",

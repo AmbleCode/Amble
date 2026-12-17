@@ -2349,8 +2349,11 @@ test("a push registration carries the notification sound through heartbeats", as
   const renewed: unknown[] = [];
   const session = createSessionForTest({
     pushNotifications: asPushNotifications({
-      renew: (_token: string, _preferences: unknown, subscriber?: { notificationSound?: unknown }) =>
-        renewed.push(subscriber?.notificationSound),
+      renew: (
+        _token: string,
+        _preferences: unknown,
+        subscriber?: { notificationSound?: unknown },
+      ) => renewed.push(subscriber?.notificationSound),
     }),
   });
   const heartbeat = {

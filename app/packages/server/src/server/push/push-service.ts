@@ -2,10 +2,7 @@
 import type pino from "pino";
 import { z } from "zod";
 import { notificationSenderPushFields } from "../../features/navigation/notification-avatars/index.js";
-import {
-  pushSoundFor,
-  type NotificationSoundId,
-} from "@getpaseo/protocol/notification-sound";
+import { pushSoundFor, type NotificationSoundId } from "@getpaseo/protocol/notification-sound";
 
 export interface PushPayload {
   title: string;

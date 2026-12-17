@@ -55,9 +55,7 @@ export function saveNotificationSound(choice: NotificationSoundChoice): void {
     nativeValue = value;
     void import("@react-native-async-storage/async-storage")
       .then(({ default: storage }) =>
-        value === "system"
-          ? storage.removeItem(STORAGE_KEY)
-          : storage.setItem(STORAGE_KEY, value),
+        value === "system" ? storage.removeItem(STORAGE_KEY) : storage.setItem(STORAGE_KEY, value),
       )
       .catch(() => {
         // Storage is unavailable; the pick lasts this run and the system sound plays later.
