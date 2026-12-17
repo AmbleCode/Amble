@@ -2001,6 +2001,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/websocket-server.browser-tools.test.ts`
 - `packages/server/src/server/websocket-server.network-tunnel.e2e.test.ts`
 - `packages/server/src/server/websocket-server.notifications.test.ts`
+- `packages/server/src/server/websocket-server.origin.test.ts`
 - `packages/server/src/server/websocket-server.relay-reconnect.test.ts`
 - `packages/server/src/server/websocket-server.terminal-notifications.test.ts`
 - `packages/server/src/server/websocket-server.ts`

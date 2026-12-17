@@ -5517,16 +5517,21 @@ export function isWebSocketSameOrigin(
     return false;
   }
 
-  if (origin === `http://${requestHost}` || origin === `https://${requestHost}`) {
-    return true;
-  }
-
   let originUrl: URL;
   try {
     originUrl = new URL(origin);
   } catch {
     return false;
   }
+  // Hostname rules apply before the exact-match shortcut.
+  if (originUrl.hostname.replace(/\.+$/, "").endsWith(".localhost")) {
+    return false;
+  }
+
+  if (origin === `http://${requestHost}` || origin === `https://${requestHost}`) {
+    return true;
+  }
+
   const originPort = originUrl.port || defaultPortForOriginProtocol(originUrl.protocol);
   if (!originPort) {
     return false;
