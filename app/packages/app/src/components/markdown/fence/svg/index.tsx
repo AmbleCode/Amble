@@ -77,5 +77,5 @@ export function SvgFence({ code }: { code: string }) {
 const styles = StyleSheet.create((theme) => ({
   row: { flexDirection: "row" },
   toggle: { paddingTop: theme.spacing[1] },
-  toggleText: { fontSize: theme.fontSize.xs, color: theme.colors.foregroundMuted },
+  toggleText: { fontSize: theme.fontSize.sm, color: theme.colors.foregroundMuted },
 }));
