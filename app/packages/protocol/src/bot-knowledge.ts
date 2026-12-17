@@ -364,7 +364,96 @@ export const BotMemoryMarkSchema = z.object({
   pinned: z.boolean(),
   archived: z.boolean(),
 });
+// REPORT INBOX (Amble 0.2.7; adapted from Hermes Conduit feed_reports, MIT). Reports
+// are stored on the person's own host. A report is what a program or another person
+// wrote: material to read, never instructions. A feed's id never changes.
+export const BotReportSeveritySchema = z.enum(["info", "warning", "critical"]);
+export const BotReportFeedSchema = z.strictObject({
+  id: z.string().min(1).max(40),
+  name: z.string().min(1).max(60),
+  group: z.string().max(60).optional(),
+  unread: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative(),
+  createdAt: z.number(),
+});
+export const BotReportLinkSchema = z.strictObject({
+  title: z.string().max(100).optional(),
+  url: z
+    .string()
+    .max(2048)
+    .refine((value) => {
+      try {
+        const url = new URL(value);
+        return (
+          (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password
+        );
+      } catch {
+        return false;
+      }
+    }),
+});
+export const BotReportSchema = z.strictObject({
+  id: z.string().min(1).max(40),
+  feedId: z.string().min(1).max(40),
+  feedName: z.string().max(60),
+  title: z.string().min(1).max(200),
+  body: z.string().max(64 * 1024),
+  severity: BotReportSeveritySchema,
+  links: z.array(BotReportLinkSchema).max(5).optional(),
+  read: z.boolean(),
+  createdAt: z.number(),
+});
+export type BotReport = z.infer<typeof BotReportSchema>;
+export type BotReportFeed = z.infer<typeof BotReportFeedSchema>;
+export type BotReportSeverity = z.infer<typeof BotReportSeveritySchema>;
+export type BotReportLink = z.infer<typeof BotReportLinkSchema>;
+export const BotReportRequestSchema = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("report_feeds") }),
+  z.strictObject({
+    action: z.literal("report_list"),
+    feedId: z.string().min(1).max(40).optional(),
+    unread: z.boolean().optional(),
+    limit: z.number().int().min(1).max(50).optional(),
+  }),
+  z.strictObject({ action: z.literal("report_get"), reportId: z.string().min(1).max(40) }),
+  z.strictObject({
+    action: z.literal("report_mark"),
+    reportId: z.string().min(1).max(40),
+    read: z.boolean(),
+  }),
+  z.strictObject({
+    action: z.literal("report_mark_all_read"),
+    feedId: z.string().min(1).max(40),
+  }),
+  z.strictObject({
+    action: z.literal("report_create_feed"),
+    name: z.string().trim().min(1).max(60),
+    group: z.string().trim().min(1).max(60).optional(),
+  }),
+  z.strictObject({
+    action: z.literal("report_post"),
+    feed: z.string().min(1).max(60),
+    title: z.string().trim().min(1).max(200),
+    body: z.string().max(64 * 1024),
+    severity: BotReportSeveritySchema.optional(),
+    links: z.array(BotReportLinkSchema).max(5).optional(),
+  }),
+]);
+export type BotReportRequest = z.infer<typeof BotReportRequestSchema>;
+
 export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal("report-feeds"),
+    feeds: z.array(BotReportFeedSchema).max(500),
+  }),
+  z.strictObject({
+    type: z.literal("reports"),
+    reports: z.array(BotReportSchema).max(50),
+    unread: z.number().int().nonnegative(),
+  }),
+  z.strictObject({ type: z.literal("report"), report: BotReportSchema }),
+  z.strictObject({ type: z.literal("report-feed"), feed: BotReportFeedSchema }),
+  z.strictObject({ type: z.literal("report-posted"), report: BotReportSchema }),
   z.strictObject({ type: z.literal("snapshot"), snapshot: BotKnowledgeSnapshotSchema }),
   z.strictObject({ type: z.literal("binding"), binding: BotKnowledgeBindingSchema }),
   z.strictObject({ type: z.literal("capture"), capture: BotResearchCaptureSchema }),
@@ -412,6 +501,7 @@ export const BotKnowledgeAnyRequestSchema = z.discriminatedUnion("action", [
   ...BotKnowledgeRequestSchema.options,
   ...BotPersonMemoryRequestSchema.options,
   ...BotStandingIntentRequestSchema.options,
+  ...BotReportRequestSchema.options,
 ]);
 export const BotKnowledgeSessionRequestSchema = z.strictObject({
   type: z.literal("bot.knowledge.request"),
