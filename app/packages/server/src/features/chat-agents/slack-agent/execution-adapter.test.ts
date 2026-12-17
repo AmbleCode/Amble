@@ -91,6 +91,10 @@ describe("existing manager Slack execution adapter", () => {
         cancelAgentRun: vi.fn(async () => ({ status: "settled" as const })),
         respondToPermission: vi.fn(async () => {}),
         cancelAgentRunIfCurrent: vi.fn(async () => ({ status: "settled" as const })),
+        steerOrReplaceActiveTurn: vi.fn(async () => ({ status: "steered" as const })),
+        getCurrentForegroundRun: vi.fn(
+          () => null as Readonly<{ clientMessageId: string; turnId: string | null }> | null,
+        ),
       },
       projects: {
         get: vi.fn(async (id) =>
@@ -539,6 +543,7 @@ describe("existing manager Slack execution adapter", () => {
     await adapter.cancel(conversation, job.id);
     expect(deps.agentManager.cancelAgentRunIfCurrent).toHaveBeenCalledWith(conversation.agentId, {
       clientMessageId: `slack-${job.id}`,
+      includeAmended: true,
     });
     vi.mocked(deps.agentManager.cancelAgentRun).mockResolvedValueOnce({ status: "refused" });
     await expect(adapter.cancel(conversation)).rejects.toThrow("SLACK_CANCEL_NOT_ACKNOWLEDGED");
@@ -563,7 +568,88 @@ describe("existing manager Slack execution adapter", () => {
     await adapter.run(connection, job, conversation, controller.signal, () => {});
     expect(deps.agentManager.cancelAgentRunIfCurrent).toHaveBeenCalledWith(conversation.agentId, {
       clientMessageId: `slack-${job.id}`,
+      includeAmended: true,
     });
+  });
+  it("steers only the exact active Slack turn and never approves a pending permission", async () => {
+    const conversation = await create();
+    const agent = agents.get(conversation.agentId)!;
+    const steerJob = {
+      ...job,
+      id: "steer-1",
+      operation: "steer" as const,
+      text: "focus on tests first",
+    };
+    vi.mocked(deps.agentManager.getCurrentForegroundRun!).mockReturnValueOnce(null);
+    expect(
+      await adapter.steer!(
+        connection,
+        steerJob,
+        conversation,
+        job.id,
+        new AbortController().signal,
+        () => {},
+      ),
+    ).toBe("inactive");
+    expect(deps.agentManager.steerOrReplaceActiveTurn).not.toHaveBeenCalled();
+
+    vi.mocked(deps.agentManager.getCurrentForegroundRun!).mockReturnValue({
+      clientMessageId: `slack-${job.id}`,
+      turnId: "turn-1",
+    });
+    agent.pendingPermissions.set("approval", {} as never);
+    expect(
+      await adapter.steer!(
+        connection,
+        steerJob,
+        conversation,
+        job.id,
+        new AbortController().signal,
+        () => {},
+      ),
+    ).toBe("pending_permission");
+    expect(deps.agentManager.steerOrReplaceActiveTurn).not.toHaveBeenCalled();
+    expect(deps.agentManager.respondToPermission).not.toHaveBeenCalled();
+
+    agent.pendingPermissions.clear();
+    expect(
+      await adapter.steer!(
+        connection,
+        steerJob,
+        conversation,
+        job.id,
+        new AbortController().signal,
+        () => {},
+      ),
+    ).toBe("steered");
+    expect(deps.agentManager.steerOrReplaceActiveTurn).toHaveBeenCalledWith(
+      conversation.agentId,
+      "focus on tests first",
+      expect.objectContaining({
+        allowReplace: false,
+        clearPendingPermissions: false,
+        clientMessageId: "slack-steer-1",
+      }),
+    );
+    expect(deps.agentManager.respondToPermission).not.toHaveBeenCalled();
+  });
+  it("refuses steering when the sender is no longer authorised", async () => {
+    const conversation = await create();
+    vi.mocked(deps.agentManager.getCurrentForegroundRun!).mockReturnValue({
+      clientMessageId: `slack-${job.id}`,
+      turnId: "turn-1",
+    });
+    await expect(
+      adapter.steer!(
+        { ...connection, enabled: false },
+        { ...job, id: "steer-1", operation: "steer", text: "redirect" },
+        conversation,
+        job.id,
+        new AbortController().signal,
+        () => {},
+      ),
+    ).rejects.toThrow("SLACK_CONVERSATION_DENIED");
+    expect(deps.agentManager.steerOrReplaceActiveTurn).not.toHaveBeenCalled();
   });
   it.each([
     ["a bare native provider with no saved provenance", undefined],

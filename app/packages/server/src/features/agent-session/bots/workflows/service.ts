@@ -997,6 +997,62 @@ export class BotsWorkflowsService {
           runtime?.release();
         }
       },
+      ...(base.steer
+        ? {
+            steer: async (
+              connection: SlackAgentConnectionConfig,
+              job: SlackInboundJob,
+              conversation: SlackConversation,
+              targetJobId: string,
+              signal: AbortSignal,
+              assertLive: () => void,
+            ) => {
+              const binding = await this.serial(async () => {
+                await this.load();
+                return this.binding(connection, job);
+              });
+              if (
+                this.blocked(connection.connectionId, job.channelId) ||
+                (await this.ports.persistence.loadRetirement("agent", conversation.agentId))
+              )
+                throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
+              if (!binding) {
+                if (this.state.enrollments.some((entry) => entry.agentId === conversation.agentId))
+                  throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
+                return base.steer!(
+                  connection,
+                  job,
+                  conversation,
+                  targetJobId,
+                  signal,
+                  assertLive,
+                );
+              }
+              if (!this.live(connection, job, binding, conversation))
+                throw new SlackHostError("BOT_WORKFLOWS_SLACK_THREAD_CHANGED");
+              const active = this.active.get(key(connection.connectionId, targetJobId));
+              if (!active || active.agentId !== conversation.agentId)
+                throw new SlackHostError("BOT_WORKFLOWS_SLACK_THREAD_CHANGED");
+              await this.assertRuntime(binding);
+              const outcome = await base.steer!(
+                connection,
+                job,
+                conversation,
+                targetJobId,
+                signal,
+                () => {
+                  assertLive();
+                  if (!this.live(connection, job, binding, conversation))
+                    throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
+                },
+              );
+              await this.assertRuntime(binding);
+              if (!this.live(connection, job, binding, conversation))
+                throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
+              return outcome;
+            },
+          }
+        : {}),
       cancel: (conversation, expectedJobId) => {
         if (
           !expectedJobId ||

@@ -26,10 +26,20 @@ import {
 export interface SlackAgentAdapterDependencies {
   agentManager: Pick<
     AgentManager,
-    "getAgent" | "createAgent" | "streamAgent" | "cancelAgentRun" | "respondToPermission"
+    | "getAgent"
+    | "createAgent"
+    | "streamAgent"
+    | "cancelAgentRun"
+    | "respondToPermission"
+    | "steerOrReplaceActiveTurn"
   > & {
     loadStoredAgentHistory(agentId: string): Promise<unknown>;
-  } & Partial<Pick<AgentManager, "getTimeline" | "cancelAgentRunIfCurrent">>;
+  } & Partial<
+    Pick<
+      AgentManager,
+      "getTimeline" | "cancelAgentRunIfCurrent" | "getCurrentForegroundRun"
+    >
+  >;
   chatTools?: SlackChatToolAdmission;
   projects: Pick<ProjectRegistry, "get">;
   workspaces: Pick<WorkspaceRegistry, "get" | "listAll">;
@@ -346,20 +356,76 @@ export function createSlackAgentExecutionAdapter(
         signal.removeEventListener("abort", abort);
       }
     },
+    async steer(connection, job, conversation, targetJobId, signal, assertLive) {
+      assertLive();
+      if (signal.aborted) throw new SlackHostError("SLACK_GRANT_REVOKED");
+      if (!(await this.authorize(connection, job, conversation)))
+        throw new SlackHostError("SLACK_CONVERSATION_DENIED");
+      assertLive();
+      const agent = deps.agentManager.getAgent(conversation.agentId);
+      if (!agent || !own(connection, conversation, job.mode))
+        throw new SlackHostError("SLACK_CONVERSATION_DENIED");
+      // Only the exact Slack turn that this thread started may be steered, never an unrelated
+      // Owner run in the same private conversation.
+      const current = deps.agentManager.getCurrentForegroundRun?.(conversation.agentId);
+      if (!current || current.clientMessageId !== `slack-${targetJobId}`) return "inactive";
+      // A pending permission is answered only by its explicit owner, never by steering.
+      if (agent.pendingPermissions.size > 0) return "pending_permission";
+      try {
+        const result = await deps.agentManager.steerOrReplaceActiveTurn(
+          conversation.agentId,
+          job.text,
+          {
+            allowReplace: false,
+            clearPendingPermissions: false,
+            clientMessageId: `slack-${job.id}`,
+            remoteExecutionActor: { kind: "owner" },
+            assertCanRun: () => {
+              assertLive();
+              if (!own(connection, conversation, job.mode))
+                throw new SlackHostError("SLACK_CONVERSATION_DENIED");
+              const live = deps.agentManager.getAgent(conversation.agentId);
+              if (!live) throw new SlackHostError("SLACK_CONVERSATION_DENIED");
+              if (live.pendingPermissions.size > 0)
+                throw new SlackHostError("SLACK_STEER_PENDING_PERMISSION");
+            },
+            assertAdmissionCurrent: async () => {
+              assertLive();
+              if (!(await this.authorize(connection, job, conversation)))
+                throw new SlackHostError("SLACK_RESOURCE_DENIED");
+            },
+          },
+        );
+        if (result.status === "steered") return "steered";
+        return result.status === "inactive" ? "inactive" : "busy";
+      } catch (error) {
+        if (error instanceof SlackHostError && error.code === "SLACK_STEER_PENDING_PERMISSION")
+          return "pending_permission";
+        throw error;
+      }
+    },
     async cancel(conversation, expectedJobId) {
       if (expectedJobId) {
-        const timeline = await deps.agentManager.getTimeline?.(conversation.agentId);
-        const latest = timeline?.findLast((item) => item.type === "user_message");
-        if (
-          !latest ||
-          latest.type !== "user_message" ||
-          (latest.clientMessageId ?? latest.messageId) !== `slack-${expectedJobId}`
-        )
-          throw new SlackHostError("SLACK_STOP_REQUEST_CHANGED");
+        const current = deps.agentManager.getCurrentForegroundRun?.(conversation.agentId);
+        if (current) {
+          if (current.clientMessageId !== `slack-${expectedJobId}`)
+            throw new SlackHostError("SLACK_STOP_REQUEST_CHANGED");
+        } else {
+          const timeline = await deps.agentManager.getTimeline?.(conversation.agentId);
+          const latest = timeline?.findLast((item) => item.type === "user_message");
+          if (
+            !latest ||
+            latest.type !== "user_message" ||
+            (latest.clientMessageId ?? latest.messageId) !== `slack-${expectedJobId}`
+          )
+            throw new SlackHostError("SLACK_STOP_REQUEST_CHANGED");
+        }
       }
       const result = expectedJobId
         ? await deps.agentManager.cancelAgentRunIfCurrent?.(conversation.agentId, {
             clientMessageId: `slack-${expectedJobId}`,
+            // A Slack steer amended this same turn; Stop still names its original job.
+            includeAmended: true,
           })
         : await deps.agentManager.cancelAgentRun(conversation.agentId);
       if (!result) throw new SlackHostError("SLACK_CANCEL_NOT_ACKNOWLEDGED");
