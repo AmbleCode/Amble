@@ -118,17 +118,19 @@ import { mergeResources } from "./merge";
 // in every locale (appearance background, built-in tools, failed reply, side chat, recent prompts,
 // agent limit, chat export and watch connection), all translated. The only changed string is
 // settings.project.scripts.serviceHint, which now names $AMBLE_PORT.
+// Re-pinned 2026-12-16 for all ten locales: the Browser row was removed from Bot settings (owner
+// request), which deleted its four strings in every locale. No other string changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "2ca6ce38f6f3e1ccec0b254049a35d7fde20d5dc8dcf8e5f8a430174f0d5354f",
-  en: "f0b8b789cf8f1a0b93354372f3a7f9aa3bc556c790484f6fd13fdd920deaf0e7",
-  es: "6806475d75a2cd8a558a831d2674f2598403bd3ba172d7fa3f49c0181d787f42",
-  fr: "3dd5a57eed620ccbce2b6ef39dc5a1b2b5eb4382aebfc8e7b76110273244ba5e",
-  ja: "72ce5746d32ddfffb0ae9b58fb15a15582f3e2889349e96dee39b305bc9f9d28",
-  ko: "8ab2b4c12a3fadcf44a141ddc00a6c4a8ab3f31bc561a962a63f5b3bfab2f663",
-  "pt-BR": "4d868d71f78283cc6f951ed75cf1345c0394e3e22cded8d00ab2a02c5e0601e6",
-  ru: "05a5bdf1e19d1b458fff64bd1df539cb0984dc257b37af15a320ac1f5250e201",
-  "zh-CN": "5836e5f7fbd94df62af629da22b704c7b7e392babd434a17347c5892c9aaf29e",
-  uk: "651997cd11c8d7c09ccef23b2d4f83cb908f284494a5d5630b21a772fcc5051f",
+  ar: "2a37e87d5c739f4df892c860d3d2ba79f765ab13c5e9866a6bb6a265597cb200",
+  en: "ed735f2c9f10212eaeedafe4564d3aaba4907c58d40a969af32eac967d98763d",
+  es: "58e1477f3c484a2900d9b5103a669fb234a7aad425ba649dfb81674df7f9893e",
+  fr: "686e12b4063c9202b1afb67f62c31297647bfa24a2171e7025d818b3b3b325c1",
+  ja: "a00d9faafa464c3fc5d7c91113dfcfc8900ffe54fbc15eac1858e36c61096b39",
+  ko: "a7512590f675fa5e7000ca57ebd7c95937e9ee4ac5acb3f4541f6c0d77f33eb0",
+  "pt-BR": "9d526afcafd4a32f5be2ce213115f02a2aad85f10390eb9d0569d82fe6d07b28",
+  ru: "343ecdd5ca0f3e9d3c8887fb3d665c0848df84689cb5d7ab741ac914decc8c33",
+  "zh-CN": "62088fdbf45a35e76969df39abf88015572c4ef5168b795e630cd9ad08fdf73e",
+  uk: "6e65d3a11f4d8de4c52bc21f9549d0e6e7861eb55374bca55c78eb1c65c59e9e",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
