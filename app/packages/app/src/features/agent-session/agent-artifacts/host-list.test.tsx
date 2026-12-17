@@ -110,11 +110,11 @@ describe("host artifact list", () => {
     });
     render(<AgentArtifactsView serverId={SERVER_ID} agentId="agent" />);
 
-    await screen.findByText("report");
-    expect(screen.getByText("gone")).toBeTruthy();
+    await screen.findByText("report.pdf");
+    expect(screen.getByText("gone.pdf")).toBeTruthy();
 
     fireEvent.click(screen.getByLabelText("Delete report.pdf from artifacts"));
-    await waitFor(() => expect(screen.queryByText("report")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("report.pdf")).toBeNull());
     expect(confirm).toHaveBeenCalledTimes(1);
     expect(client.deleteChatArtifacts).toHaveBeenCalledWith("agent", "report.pdf");
   });
