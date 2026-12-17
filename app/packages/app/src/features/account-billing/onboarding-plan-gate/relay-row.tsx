@@ -11,7 +11,8 @@ const ThemedWaypoints = withUnistyles(Waypoints);
 const RELAY_ICON = <ThemedWaypoints size={ICON_SIZE.md} uniProps={mutedIconColorMapping} />;
 
 /**
- * The first-time setup's Relay row. Both signed-in Free and paid hosts may enable relay setup.
+ * The first-time setup's Relay row. On a Free computer the relay is refused by the server, so the
+ * row is disabled and says why instead of leading to a pairing code that cannot connect.
  */
 export function RelaySetupRow({
   serverId,

@@ -231,18 +231,6 @@ describe("relay-transport control lifecycle", () => {
     vi.advanceTimersByTime(3_000);
     expect(relay.sockets.length).toBe(4);
 
-    // HTTP 402 (unmapped / signed-out host) uses the same exponential backoff instead of hammering.
-    (relay.sockets[3] as unknown as { emit(e: string, ...a: unknown[]): void }).emit(
-      "error",
-      new Error("Unexpected server response: 402"),
-    );
-    relay.sockets[3].close(1006, "");
-    // Third rejection since the last ready, so the streak is at 240s.
-    vi.advanceTimersByTime(239_000);
-    expect(relay.sockets.length).toBe(4);
-    vi.advanceTimersByTime(1_000);
-    expect(relay.sockets.length).toBe(5);
-
     vi.restoreAllMocks();
   });
 

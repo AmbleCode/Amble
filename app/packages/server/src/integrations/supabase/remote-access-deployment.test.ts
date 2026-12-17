@@ -75,26 +75,6 @@ test.each([
     },
     "ready",
   ],
-  [
-    200,
-    {
-      version: 3,
-      freeMonthlySeconds: 0,
-      freePreviewMonthlySeconds: 3600,
-      monthlySeconds: { premium: 72000, ai: 162000, business: 162000 },
-    },
-    "ready",
-  ],
-  [
-    200,
-    {
-      version: 3,
-      freeMonthlySeconds: 0,
-      freePreviewMonthlySeconds: 0,
-      monthlySeconds: { premium: 72000, ai: 162000, business: 162000 },
-    },
-    "legacy",
-  ],
   [200, { version: 3, freeMonthlySeconds: 0 }, "legacy"],
   [
     200,

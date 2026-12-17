@@ -28,11 +28,11 @@ test("known tiers expose the documented capacity and capabilities", () => {
     localClients: 10,
     previewClients: 1,
     pairedDevices: 20,
-    relayMessaging: true,
-    relayLivePreview: true,
-    relayMonthlyBytes: 3_000_000_000,
-    relayMonthlyRequests: 6_000,
-    remoteMonthlySeconds: 3_600,
+    relayMessaging: false,
+    relayLivePreview: false,
+    relayMonthlyBytes: 10_000_000_000,
+    relayMonthlyRequests: 20_000,
+    remoteMonthlySeconds: 0,
     voiceDailySeconds: 0,
     voiceMaxAudioSeconds: 120,
     connections: false,
@@ -82,10 +82,9 @@ test.each(["free", "premium", "ai", "business", "unknown", null, undefined])(
   },
 );
 
-test("Free has a metered preview allowance and every paid tier has a finite monthly cap", () => {
-  expect(TIER_LIMITS.free.relayMessaging).toBe(true);
-  expect(TIER_LIMITS.free.relayLivePreview).toBe(true);
-  expect(TIER_LIMITS.free.remoteMonthlySeconds).toBe(3_600);
+test("Free has no remote viewing time and every paid tier has a finite monthly cap", () => {
+  expect(TIER_LIMITS.free.relayLivePreview).toBe(false);
+  expect(TIER_LIMITS.free.remoteMonthlySeconds).toBe(0);
   for (const tier of ["premium", "ai", "business"] as const) {
     expect(TIER_LIMITS[tier].relayLivePreview).toBe(true);
     expect(Number.isSafeInteger(TIER_LIMITS[tier].remoteMonthlySeconds)).toBe(true);
@@ -98,18 +97,6 @@ test("Free has a metered preview allowance and every paid tier has a finite mont
   const freeSql = supabaseFixture("free-local-only-20261115.sql");
   expect(freeSql).toContain("'freeMonthlySeconds',0");
   expect(freeSql).toContain("'denied','plan'");
-  const freePreviewSql = supabaseFixture("free-relay-preview-20261215.sql");
-  expect(freePreviewSql).toContain(`relay_bytes = ${TIER_LIMITS.free.relayMonthlyBytes}`);
-  expect(freePreviewSql).toContain(`relay_requests = ${TIER_LIMITS.free.relayMonthlyRequests}`);
-  expect(freePreviewSql).toContain(
-    `remote_monthly_seconds = ${TIER_LIMITS.free.remoteMonthlySeconds}`,
-  );
-  expect(freePreviewSql).toContain("'freeMonthlySeconds',0");
-  expect(freePreviewSql).toContain(
-    `'freePreviewMonthlySeconds',${TIER_LIMITS.free.remoteMonthlySeconds}`,
-  );
-  expect(freePreviewSql).toContain("if p_surface is distinct from 'preview' then");
-  expect(freePreviewSql).toContain("'denied','plan'");
 });
 
 test("the account service enforces the same hours the table advertises", () => {
@@ -129,14 +116,18 @@ test("the account service enforces the same hours the table advertises", () => {
   expect(sql).not.toContain("'remainingMs',null");
 });
 
-test("signed-in relay messaging and live app preview are on Free; unknown tiers fall back to Free", () => {
-  for (const tier of ["free", "premium", "business", "ai"] as const) {
+test("remote messaging/screenshots and remote live preview are separate capabilities", () => {
+  // The relay is paid-only (2026-11-16): Free has neither remote messaging nor live preview.
+  expect(TIER_LIMITS.free.relayMessaging).toBe(false);
+  for (const tier of ["premium", "business", "ai"] as const)
     expect(TIER_LIMITS[tier].relayMessaging).toBe(true);
+  for (const tier of ["premium", "business", "ai"] as const) {
     expect(TIER_LIMITS[tier].relayLivePreview).toBe(true);
     expect(() => assertTierFeature(tier, "relayLivePreview")).not.toThrow();
   }
-  expect(limitsForTier("gold").relayMessaging).toBe(true);
-  expect(limitsForTier("gold").relayLivePreview).toBe(true);
+  expect(() => assertTierFeature("free", "relayLivePreview")).toThrow(TierLimitError);
+  expect(limitsForTier("gold").relayMessaging).toBe(false);
+  expect(limitsForTier("gold").relayLivePreview).toBe(false);
   expect(limitsForTier("gold")).toBe(TIER_LIMITS.free);
 });
 
@@ -219,9 +210,10 @@ test("host count is not limited by plan", () => {
 test("the deployed plans rows quote the tier table's relay allowance", () => {
   // The SQL cannot import this table. The allowance is the cost-control ceiling, so
   // a drift between the deployed mirror and the authoritative table fails here.
-  // Historical schema/2026-10-06 values before the 2026-12-15 Free metered preview update.
   const sql = supabaseFixture("schema.sql");
-  expect(sql).toContain("('free',10,1,10,10000000000,20000,0,0,1000000,20)");
+  expect(sql).toContain(
+    `('free',10,1,10,${TIER_LIMITS.free.relayMonthlyBytes},${TIER_LIMITS.free.relayMonthlyRequests},0,0,1000000,20)`,
+  );
   expect(sql).toContain(
     `('premium',null,25,25,${TIER_LIMITS.premium.relayMonthlyBytes},${TIER_LIMITS.premium.relayMonthlyRequests},1500,14400,1000000,30)`,
   );
@@ -235,9 +227,11 @@ test("the deployed plans rows quote the tier table's relay allowance", () => {
   // Pin each case block separately: a request value is a numeric prefix of its
   // byte value (10000 vs 10000000000), so a whole-file substring check would pass
   // even if the request case were missing.
-  // The 2026-10-06 migration lowered only Free's bytes (later updated in 2026-12-15).
+  // The 2026-10-06 migration lowered only Free's bytes; it is the owner of that value.
   const freeRelay = supabaseFixture("hosted-allowances-free-relay-20261006.sql");
-  expect(freeRelay).toContain("relay_bytes=10000000000 where tier='free'");
+  expect(freeRelay).toContain(
+    `relay_bytes=${TIER_LIMITS.free.relayMonthlyBytes} where tier='free'`,
+  );
   const bytesBlock = /relay_bytes\s*=\s*case tier([\s\S]*?)end/.exec(allowance)?.[1] ?? "";
   const requestsBlock = /relay_requests\s*=\s*case tier([\s\S]*?)end/.exec(allowance)?.[1] ?? "";
   // Pro and Amble AI were lowered by the 2026-10-28 option C migration, which is the
@@ -253,9 +247,9 @@ test("the deployed plans rows quote the tier table's relay allowance", () => {
       );
     }
     expect(owner ? optionCRequests : requestsBlock).toContain(
-      // Historical values: the 2026-11-23 migration owns Premium/Pro 1,000,000 and 2026-12-15
-      // owns Free 6,000.
-      `when '${tier}' then ${tier === "ai" ? 75_000 : tier === "premium" ? 25_000 : tier === "free" ? 20_000 : TIER_LIMITS[tier].relayMonthlyRequests}`,
+      // Historical values: the 2026-11-23 migration (amble-relay-requests-20261123.sql) now owns the
+      // current Premium and Pro request cap, 1,000,000, which TIER_LIMITS carries.
+      `when '${tier}' then ${tier === "ai" ? 75_000 : tier === "premium" ? 25_000 : TIER_LIMITS[tier].relayMonthlyRequests}`,
     );
   }
   // Free and the reserved business tier are not touched by option C.
@@ -307,11 +301,11 @@ test("Pro raises capacity over Premium and keeps the same abuse-guard units", ()
   expect("ambleAi" in premium || "ambleAi" in pro).toBe(false);
 });
 
-test("Free keeps hosted voice off while allowing metered relay preview", () => {
+test("Free costs nothing: hosted voice is zero and relay features are off", () => {
   expect(TIER_LIMITS.free.voiceDailySeconds).toBe(0);
-  expect(TIER_LIMITS.free.relayMessaging).toBe(true);
-  expect(TIER_LIMITS.free.relayLivePreview).toBe(true);
-  expect(TIER_LIMITS.free.remoteMonthlySeconds).toBe(3_600);
+  expect(TIER_LIMITS.free.relayMessaging).toBe(false);
+  expect(TIER_LIMITS.free.relayLivePreview).toBe(false);
+  expect(TIER_LIMITS.free.remoteMonthlySeconds).toBe(0);
   // Every unknown or hostile tier resolves to the same zero-voice Free row.
   for (const value of [null, undefined, "gold", "PRO", 7] as const)
     expect(limitsForTier(value as never).voiceDailySeconds).toBe(0);
@@ -389,12 +383,12 @@ test("a device-limit refusal maps to the existing pairing denial code", () => {
 });
 
 test("a gated feature fails closed below its tier", () => {
-  expect(() => assertTierFeature("free", "connections")).toThrow(TierLimitError);
-  expect(() => assertTierFeature("business", "connections")).not.toThrow();
-  expect(() => assertTierFeature("ai", "connections")).not.toThrow();
+  expect(() => assertTierFeature("free", "relayLivePreview")).toThrow(TierLimitError);
+  expect(() => assertTierFeature("business", "relayLivePreview")).not.toThrow();
+  expect(() => assertTierFeature("ai", "relayLivePreview")).not.toThrow();
   const error = (() => {
     try {
-      assertTierFeature("free", "connections");
+      assertTierFeature("free", "relayLivePreview");
     } catch (thrown) {
       return thrown as TierLimitError;
     }
@@ -402,7 +396,7 @@ test("a gated feature fails closed below its tier", () => {
   })();
   expect(error.code).toBe("TIER_FEATURE_UNAVAILABLE");
   expect(error.wireCode).toBe("PREVIEW_PAID_REQUIRED");
-  expect(error.userMessage()).toContain("third-party connections");
+  expect(error.userMessage()).toContain("remote live app preview");
 });
 
 test("third-party Connections require Pro or above", () => {

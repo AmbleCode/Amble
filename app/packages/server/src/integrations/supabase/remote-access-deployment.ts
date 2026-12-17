@@ -16,11 +16,6 @@ function classifyPolicy(response: Response, value: unknown): RemoteTimeDeploymen
   const result = value as Record<string, unknown>;
   if (result.version === 1) return result.freeMonthlySeconds === 1800 ? "ready" : "legacy";
   if (result.version !== 3 || result.freeMonthlySeconds !== 0) return "legacy";
-  if (
-    result.freePreviewMonthlySeconds !== undefined &&
-    !positiveSeconds(result.freePreviewMonthlySeconds)
-  )
-    return "legacy";
   const plans = result.monthlySeconds as Record<string, unknown> | null | undefined;
   if (!plans || typeof plans !== "object" || Array.isArray(plans)) return "legacy";
   return PAID_TIERS.every((tier) => positiveSeconds(plans[tier])) ? "ready" : "legacy";

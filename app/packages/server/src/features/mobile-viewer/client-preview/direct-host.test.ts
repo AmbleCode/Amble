@@ -53,8 +53,8 @@ test("direct app-viewer leases survive billing expiry but cannot cross IPC/relay
     };
     host.entitlement.update(null);
     expect(await request("direct", status)).toEqual({ active: true });
-    // Free may relay a preview, but never with another transport's lease.
-    expect((await request("relay", status)).code).toBe("PREVIEW_ACCESS_DENIED");
+    // A Free host refuses the relay for its plan before it looks at the direct lease.
+    expect((await request("relay", status)).code).toBe("PREVIEW_PAID_REQUIRED");
     expect((await request("local", status)).code).toBe("PREVIEW_ACCESS_DENIED");
     host.entitlement.update({
       tier: "premium",

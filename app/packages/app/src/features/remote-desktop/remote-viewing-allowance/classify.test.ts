@@ -112,15 +112,8 @@ describe("isFreeOffNetworkDenial", () => {
     viaRelay: true,
   };
 
-  it("recognizes a Free host refusing relayed desktop while allowing metered relayed preview", () => {
-    expect(isFreeOffNetworkDenial(preview)).toBe(false);
-    expect(
-      isFreeOffNetworkDenial({
-        ...preview,
-        surface: "desktop",
-        code: "STREAM_ACCESS_DENIED",
-      }),
-    ).toBe(true);
+  it("recognizes a Free host refusing a relayed preview", () => {
+    expect(isFreeOffNetworkDenial(preview)).toBe(true);
   });
 
   it("never claims it for paid or unknown hosts, local viewing or unrelated codes", () => {
@@ -153,53 +146,21 @@ describe("isFreeDesktopOffNetworkDenial", () => {
 describe("resolveRemoteViewingDenial", () => {
   const unknown = { relation: "unknown" as const, readUsage: vi.fn() };
 
-  it("reports local-network-only for Free relayed desktop without reading any usage meter", async () => {
+  it("reports local-network-only for a Free host without reading any usage meter", async () => {
     const readUsage = vi.fn();
-    const input = {
-      ...base,
-      surface: "desktop" as const,
-      code: "STREAM_ACCESS_DENIED",
-      hostTier: "free" as const,
-    };
-    await expect(
-      resolveRemoteViewingDenial(input, { relation: "same", readUsage }),
-    ).resolves.toEqual({ kind: "localOnly", relation: "same", code: input.code, resetAt: null });
+    for (const input of [
+      { ...base, hostTier: "free" as const },
+      {
+        ...base,
+        surface: "desktop" as const,
+        code: "STREAM_ACCESS_DENIED",
+        hostTier: "free" as const,
+      },
+    ])
+      await expect(
+        resolveRemoteViewingDenial(input, { relation: "same", readUsage }),
+      ).resolves.toEqual({ kind: "localOnly", relation: "same", code: input.code, resetAt: null });
     expect(readUsage).not.toHaveBeenCalled();
-  });
-
-  it("reports hoursUsed for Free relayed preview only when the owner's monthly meter is exhausted", async () => {
-    const previewInput = { ...base, hostTier: "free" as const };
-    const meter = {
-      id: "remote-viewing" as const,
-      state: "available" as const,
-      used: 3600,
-      limit: 3600,
-      remaining: 0,
-      held: 0,
-      period: "utc-month" as const,
-      resetAt: "2026-12-01T00:00:00Z",
-      estimated: false,
-    };
-    await expect(
-      resolveRemoteViewingDenial(previewInput, {
-        relation: "same",
-        readUsage: async () => ({ ...usage(0), remoteViewingMonthly: meter }),
-      }),
-    ).resolves.toEqual({
-      kind: "hoursUsed",
-      relation: "same",
-      code: "PREVIEW_PAID_REQUIRED",
-      resetAt: "2026-12-01T00:00:00Z",
-    });
-    await expect(
-      resolveRemoteViewingDenial(previewInput, {
-        relation: "same",
-        readUsage: async () => ({
-          ...usage(600),
-          remoteViewingMonthly: { ...meter, used: 600, remaining: 3000 },
-        }),
-      }),
-    ).resolves.toBeNull();
   });
 
   it("does not report local-network-only for a paid host or local viewing", async () => {
@@ -313,7 +274,7 @@ describe("a paid plan's monthly remote viewing hours", () => {
       ...overrides,
     }) as AccountUsage;
 
-  it("is only a candidate on a relayed host with a refusal code (including Free app preview, not Free desktop)", () => {
+  it("is only a candidate on a relayed paid host with a refusal code", () => {
     expect(isPaidHoursCandidate(paid)).toBe(true);
     expect(isPaidHoursCandidate({ ...paid, code: "PREVIEW_DISCONNECTED" })).toBe(true);
     expect(
@@ -323,15 +284,7 @@ describe("a paid plan's monthly remote viewing hours", () => {
     expect(isPaidHoursCandidate({ ...paid, code: "PREVIEW_ACCESS_REVOKED" })).toBe(false);
     expect(isPaidHoursCandidate({ ...paid, surface: "desktop" })).toBe(false);
     expect(isPaidHoursCandidate({ ...base, hostTier: null })).toBe(false);
-    expect(isPaidHoursCandidate({ ...base, hostTier: "free" })).toBe(true);
-    expect(
-      isPaidHoursCandidate({
-        ...base,
-        surface: "desktop",
-        code: "STREAM_ACCESS_DENIED",
-        hostTier: "free",
-      }),
-    ).toBe(false);
+    expect(isPaidHoursCandidate({ ...base, hostTier: "free" })).toBe(false);
   });
 
   it("says the hours are used up only when the owner's own meter shows it", async () => {

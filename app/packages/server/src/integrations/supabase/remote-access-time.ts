@@ -15,7 +15,7 @@ export function createRemoteAccessTimeClient(dependencies: {
   fetch?: typeof fetch;
 }): RemoteTimeClient {
   return {
-    async request(streamId, action, sequence, surface) {
+    async request(streamId, action, sequence) {
       const account = dependencies.account;
       const authorization = dependencies.authorization();
       if (!account || !authorization?.hostId) throw new Error("PREVIEW_PAID_REQUIRED");
@@ -40,8 +40,6 @@ export function createRemoteAccessTimeClient(dependencies: {
               p_stream_id: streamId,
               p_action: action,
               p_sequence: sequence,
-              // Named only by a host without a paid plan; every other request is unchanged.
-              ...(surface ? { p_surface: surface } : {}),
             }),
           },
         ).catch(() => {

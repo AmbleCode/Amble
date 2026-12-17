@@ -212,7 +212,7 @@ async function fixture(
 const open = { type: "lyre.preview.open", credential: "remote-credential", remote: target };
 const denial = { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
 
-test("Free relayed viewing is metered as a preview and refused without budget; local and bound LAN viewing bypass it", async () => {
+test("Free relayed viewing is refused before any account budget is read; local and bound LAN viewing bypass it", async () => {
   const meter = {
     open: vi.fn(async () => {
       throw new Error("PREVIEW_PAID_REQUIRED");
@@ -229,14 +229,7 @@ test("Free relayed viewing is metered as a preview and refused without budget; l
     (await f.request(open, false, { principalId: "principal", target, attestedRoute: "lan" }))
       .token,
   ).toBeTypeOf("string");
-  // Only the relayed request asked the account for time, and it named the preview surface.
-  expect(meter.open).toHaveBeenCalledOnce();
-  expect(meter.open).toHaveBeenCalledWith(
-    expect.any(AbortSignal),
-    expect.any(Function),
-    expect.any(Function),
-    "preview",
-  );
+  expect(meter.open).not.toHaveBeenCalled();
   expect(f.launch).not.toHaveBeenCalled();
 });
 
@@ -292,8 +285,11 @@ test("Free local IPC preview preserves authority, survives downgrade, and cannot
   expect(await f.request(status, true)).toEqual({ active: true });
   f.host.entitlement.update(null);
   expect(await f.request(status, true)).toEqual({ active: true });
-  // A Free host may relay previews, but the relay still cannot read the local lease.
-  expect(await f.request(status)).toEqual(denial);
+  // On a Free host the relay is refused for its plan; it still cannot read the local lease.
+  expect(await f.request(status)).toEqual({
+    type: "lyre.preview.denied",
+    code: "PREVIEW_PAID_REQUIRED",
+  });
   f.host.entitlement.update({
     tier: "premium",
     expiresAt: new Date(Date.now() + 90000).toISOString(),
@@ -566,7 +562,7 @@ test("authenticated diagnostic logging is rate limited per paired principal", as
   expect(f.recordDiagnostic).toHaveBeenCalledTimes(128);
 });
 
-test("paid tiers open an authorized remote live preview and unmetered Free does not", async () => {
+test("paid tiers open an authorized remote live preview and Free does not", async () => {
   const f = await fixture();
   for (const tier of ["premium", "business", "ai"] as const) {
     f.host.entitlement.update({
@@ -583,7 +579,7 @@ test("paid tiers open an authorized remote live preview and unmetered Free does 
   });
 });
 
-test("an unverifiable tier gets the Free baseline without gaining paid access or project authority", async () => {
+test("an unverifiable tier gets the Free local-only baseline without gaining paid access or project authority", async () => {
   const f = await fixture();
   f.host.entitlement.update({
     tier: "gold",
@@ -593,8 +589,7 @@ test("an unverifiable tier gets the Free baseline without gaining paid access or
   expect(f.host.entitlement.tier()).toBe("free");
   expect(f.host.entitlement.allows()).toBe(false);
   expect(f.host.entitlement.currentLease()).toBeNull();
-  expect(f.host.entitlement.limits().relayLivePreview).toBe(true);
-  // Without an active remote-access-time meter (signed-out/legacy), Free remote preview fails closed.
+  expect(f.host.entitlement.limits().relayLivePreview).toBe(false);
   expect(await f.request(open)).toEqual({
     type: "lyre.preview.denied",
     code: "PREVIEW_PAID_REQUIRED",

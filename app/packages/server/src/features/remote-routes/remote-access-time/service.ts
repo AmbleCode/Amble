@@ -1,20 +1,7 @@
 import { randomUUID } from "node:crypto";
 
-/**
- * What a stream shows. Only a host without a paid plan names one: a Free host may spend its
- * small monthly allowance on `preview` and nothing else. Paid hosts send no surface, so their
- * request is the one every backend already understands. Whole desktop and app streams never
- * name a surface, so the account service refuses them for Free.
- */
-export type RemoteTimeSurface = "preview";
-
 export interface RemoteTimeClient {
-  request(
-    streamId: string,
-    action: "reserve" | "close",
-    sequence: number,
-    surface?: RemoteTimeSurface,
-  ): Promise<unknown>;
+  request(streamId: string, action: "reserve" | "close", sequence: number): Promise<unknown>;
 }
 export interface RemoteTimeReservation {
   allowed(): boolean;
@@ -85,7 +72,6 @@ export class RemoteAccessTime {
     signal: AbortSignal,
     expired: () => void,
     viewing: () => boolean = () => true,
-    surface?: RemoteTimeSurface,
   ): Promise<RemoteTimeReservation> {
     const now = this.dependencies.now ?? performance.now.bind(performance);
     const identity = this.dependencies.identity();
@@ -106,7 +92,7 @@ export class RemoteAccessTime {
       this.releases.delete(release);
       // A late reserve cannot reopen the closed server-side stream.
       if (reserved)
-        void this.dependencies.client.request(streamId, "close", sequence, surface).catch(() => {});
+        void this.dependencies.client.request(streamId, "close", sequence).catch(() => {});
     };
     const end = () => {
       if (!active) return;
@@ -120,7 +106,7 @@ export class RemoteAccessTime {
       const wasLive = initial || allowed();
       if (!wasLive) throw new Error("PREVIEW_PAID_REQUIRED");
       reserved = true;
-      const raw = await this.dependencies.client.request(streamId, "reserve", sequence, surface);
+      const raw = await this.dependencies.client.request(streamId, "reserve", sequence);
       if (
         !active ||
         !wasLive ||

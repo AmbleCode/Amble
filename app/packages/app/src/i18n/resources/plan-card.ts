@@ -31,7 +31,7 @@ export const planCardResources = {
     sharedMessaging: "End-to-end encrypted relay messaging",
     sharedTeam: "Team features under User access",
     finePrint:
-      "Viewing on your local network has no time limit. Away from it, signed-in Free accounts include encrypted relay messaging and a limited monthly app preview allowance; remote desktop and higher allowances need Amble Premium or above, signed in on the computer. Allowances are shared across your account. Relay data and backup video reset on the first of each month at 00:00 UTC. Heavy relay traffic may reach a separate request limit before the GB figure; Settings shows your usage. Direct video does not use the backup video allowance. Backup video use is estimated; active connections and delayed reports can exceed the allowance.",
+      "Viewing on your local network has no time limit. Away from it, remote app previews and desktop need Amble Premium or above; sign in on the computer to use them. Allowances are shared across your account. Relay data and backup video reset on the first of each month at 00:00 UTC. Heavy relay traffic may reach a separate request limit before the GB figure; Settings shows your usage. Direct video does not use the backup video allowance. Backup video use is estimated; active connections and delayed reports can exceed the allowance.",
     headline: { premium: "Work from anywhere", ai: "Adds a cloud computer" },
     short: {
       viewing: "Your apps and desktop away from home, up to {{hours}} hours a month",
@@ -86,7 +86,7 @@ export const planCardResources = {
     sharedMessaging: "مراسلة عبر الترحيل مشفّرة من طرف إلى طرف",
     sharedTeam: "ميزات الفريق ضمن وصول المستخدمين",
     finePrint:
-      "المشاهدة على شبكتك المحلية بلا حد زمني. أما خارجها فتشمل الحسابات المجانية المسجّلة الدخول مراسلة مشفّرة عبر الترحيل وحصة شهرية محدودة لمعاينة التطبيقات؛ ويتطلب سطح المكتب عن بُعد والحصص الأكبر خطة Amble Premium أو أعلى، مع تسجيل الدخول على الكمبيوتر. الحصص مشتركة على مستوى حسابك. تتجدد بيانات الترحيل والفيديو الاحتياطي في أول كل شهر عند 00:00 UTC. قد تبلغ حركة الترحيل الكثيفة حدًا منفصلًا للطلبات قبل بلوغ رقم الجيجابايت؛ وتعرض الإعدادات استخدامك. لا يستهلك الفيديو المباشر حصة الفيديو الاحتياطي. استخدام الفيديو الاحتياطي تقديري؛ وقد تتجاوز الاتصالات النشطة والتقارير المتأخرة الحصة.",
+      "المشاهدة على شبكتك المحلية بلا حد زمني. أما خارجها فتتطلب معاينات التطبيقات وسطح المكتب عن بُعد خطة Amble Premium أو أعلى؛ سجّل الدخول على الكمبيوتر لاستخدامها. الحصص مشتركة على مستوى حسابك. تتجدد بيانات الترحيل والفيديو الاحتياطي في أول كل شهر عند 00:00 UTC. قد تبلغ حركة الترحيل الكثيفة حدًا منفصلًا للطلبات قبل بلوغ رقم الجيجابايت؛ وتعرض الإعدادات استخدامك. لا يستهلك الفيديو المباشر حصة الفيديو الاحتياطي. استخدام الفيديو الاحتياطي تقديري؛ وقد تتجاوز الاتصالات النشطة والتقارير المتأخرة الحصة.",
     headline: { premium: "اعمل من أي مكان", ai: "يضيف كمبيوتر سحابيًا" },
     short: {
       viewing: "تطبيقاتك وسطح مكتبك خارج المنزل، حتى {{hours}} ساعة شهريًا",
@@ -140,7 +140,7 @@ export const planCardResources = {
     sharedMessaging: "Mensajería por relé cifrada de extremo a extremo",
     sharedTeam: "Funciones de equipo en Acceso de usuarios",
     finePrint:
-      "En tu red local, la visualización no tiene límite de tiempo. Fuera de ella, las cuentas Free con sesión iniciada incluyen mensajería por relé cifrada y una cuota mensual limitada de vistas previas de apps; el escritorio remoto y las cuotas mayores requieren Amble Premium o superior, con la sesión iniciada en el ordenador. Las cuotas se comparten en toda tu cuenta. Los datos de relé y el vídeo de respaldo se reinician el día 1 de cada mes a las 00:00 UTC. Un tráfico de relé intenso puede alcanzar un límite de solicitudes aparte antes de la cifra en GB; Ajustes muestra tu consumo. El vídeo directo no gasta la cuota de vídeo de respaldo. El consumo de vídeo de respaldo es estimado; las conexiones activas y los informes con retraso pueden superar la cuota.",
+      "En tu red local, la visualización no tiene límite de tiempo. Fuera de ella, las vistas previas remotas de apps y el escritorio requieren Amble Premium o superior; inicia sesión en el ordenador para usarlos. Las cuotas se comparten en toda tu cuenta. Los datos de relé y el vídeo de respaldo se reinician el día 1 de cada mes a las 00:00 UTC. Un tráfico de relé intenso puede alcanzar un límite de solicitudes aparte antes de la cifra en GB; Ajustes muestra tu consumo. El vídeo directo no gasta la cuota de vídeo de respaldo. El consumo de vídeo de respaldo es estimado; las conexiones activas y los informes con retraso pueden superar la cuota.",
     headline: { premium: "Trabaja desde cualquier lugar", ai: "Añade un ordenador en la nube" },
     short: {
       viewing: "Tus apps y escritorio fuera de casa, hasta {{hours}} horas al mes",
@@ -194,7 +194,7 @@ export const planCardResources = {
     sharedMessaging: "Messagerie par relais chiffrée de bout en bout",
     sharedTeam: "Fonctions d’équipe dans Accès utilisateurs",
     finePrint:
-      "L’affichage sur votre réseau local n’a pas de limite de temps. En dehors, les comptes Free connectés disposent de la messagerie chiffrée par relais et d’un quota mensuel limité d’aperçus d’apps ; le bureau à distance et les quotas plus élevés nécessitent Amble Premium ou plus, avec la connexion au compte sur l’ordinateur. Les quotas sont partagés sur tout le compte. Les données de relais et la vidéo de secours sont réinitialisées le 1er de chaque mois à 00:00 UTC. Un trafic de relais intense peut atteindre une limite de requêtes distincte avant le chiffre en Go ; les Réglages indiquent votre consommation. La vidéo directe ne consomme pas le quota de vidéo de secours. La consommation de vidéo de secours est estimée ; les connexions actives et les rapports tardifs peuvent dépasser le quota.",
+      "L’affichage sur votre réseau local n’a pas de limite de temps. En dehors, les aperçus d’apps et le bureau à distance nécessitent Amble Premium ou plus ; connectez-vous sur l’ordinateur pour les utiliser. Les quotas sont partagés sur tout le compte. Les données de relais et la vidéo de secours sont réinitialisées le 1er de chaque mois à 00:00 UTC. Un trafic de relais intense peut atteindre une limite de requêtes distincte avant le chiffre en Go ; les Réglages indiquent votre consommation. La vidéo directe ne consomme pas le quota de vidéo de secours. La consommation de vidéo de secours est estimée ; les connexions actives et les rapports tardifs peuvent dépasser le quota.",
     headline: { premium: "Travaillez de partout", ai: "Ajoute un ordinateur dans le cloud" },
     short: {
       viewing: "Vos apps et votre bureau hors de chez vous, jusqu’à {{hours}} heures par mois",
@@ -248,7 +248,7 @@ export const planCardResources = {
     sharedMessaging: "エンドツーエンド暗号化されたリレーメッセージ",
     sharedTeam: "ユーザーアクセスのチーム機能",
     finePrint:
-      "ローカルネットワーク内の閲覧に時間制限はありません。外出先では、サインインした Free アカウントで、暗号化されたリレーメッセージと、月ごとに上限のあるアプリプレビュー枠を利用できます。リモートデスクトップとより大きな利用枠には Amble Premium 以上が必要で、コンピューター側でのサインインが必要です。利用枠はアカウント全体で共有されます。リレーデータと予備の映像回線は毎月 1 日の 00:00 UTC にリセットされます。通信が非常に多い場合は、GB の上限より先にリクエスト数の上限に達することがあります。使用状況は設定で確認できます。直接接続の映像は予備の映像回線の枠を消費しません。予備の映像回線の使用量は推定値で、接続中の通信や報告の遅れにより上限を超えることがあります。",
+      "ローカルネットワーク内の閲覧に時間制限はありません。外出先でアプリのリモートプレビューとデスクトップを使うには Amble Premium 以上が必要です。コンピューター側でサインインしてください。利用枠はアカウント全体で共有されます。リレーデータと予備の映像回線は毎月 1 日の 00:00 UTC にリセットされます。通信が非常に多い場合は、GB の上限より先にリクエスト数の上限に達することがあります。使用状況は設定で確認できます。直接接続の映像は予備の映像回線の枠を消費しません。予備の映像回線の使用量は推定値で、接続中の通信や報告の遅れにより上限を超えることがあります。",
     headline: { premium: "どこからでも仕事", ai: "クラウドコンピューターを追加" },
     short: {
       viewing: "外出先からアプリとデスクトップを利用（月 {{hours}} 時間まで）",
@@ -302,7 +302,7 @@ export const planCardResources = {
     sharedMessaging: "종단 간 암호화된 릴레이 메시지",
     sharedTeam: "사용자 액세스의 팀 기능",
     finePrint:
-      "로컬 네트워크에서는 시간 제한 없이 볼 수 있습니다. 외부에서는 로그인한 Free 계정에 암호화된 릴레이 메시지와 월별 한도가 있는 앱 미리보기 제공량이 포함됩니다. 원격 데스크톱과 더 많은 제공량을 사용하려면 Amble Premium 이상이 필요하며, 컴퓨터에서 로그인해야 합니다. 제공량은 계정 전체에서 공유됩니다. 릴레이 데이터와 예비 영상은 매월 1일 00:00 UTC에 초기화됩니다. 릴레이 트래픽이 많으면 GB 한도 전에 별도의 요청 한도에 도달할 수 있으며, 사용량은 설정에 표시됩니다. 직접 연결 영상은 예비 영상 제공량을 사용하지 않습니다. 예비 영상 사용량은 추정치이며, 진행 중인 연결과 지연된 보고로 제공량을 초과할 수 있습니다.",
+      "로컬 네트워크에서는 시간 제한 없이 볼 수 있습니다. 외부에서 앱 원격 미리보기와 데스크톱을 사용하려면 Amble Premium 이상이 필요하며, 컴퓨터에서 로그인해야 합니다. 제공량은 계정 전체에서 공유됩니다. 릴레이 데이터와 예비 영상은 매월 1일 00:00 UTC에 초기화됩니다. 릴레이 트래픽이 많으면 GB 한도 전에 별도의 요청 한도에 도달할 수 있으며, 사용량은 설정에 표시됩니다. 직접 연결 영상은 예비 영상 제공량을 사용하지 않습니다. 예비 영상 사용량은 추정치이며, 진행 중인 연결과 지연된 보고로 제공량을 초과할 수 있습니다.",
     headline: { premium: "어디서든 작업", ai: "클라우드 컴퓨터 추가" },
     short: {
       viewing: "외부에서 앱과 데스크톱 사용, 월 {{hours}}시간까지",
@@ -356,7 +356,7 @@ export const planCardResources = {
     sharedMessaging: "Mensagens pelo relay com criptografia de ponta a ponta",
     sharedTeam: "Recursos de equipe em Acesso de usuários",
     finePrint:
-      "Na sua rede local, a visualização não tem limite de tempo. Fora dela, contas Free conectadas incluem mensagens criptografadas pelo relay e uma franquia mensal limitada de prévias de apps; a área de trabalho remota e franquias maiores exigem o Amble Premium ou superior, com a conta conectada no computador. As franquias são compartilhadas em toda a sua conta. Os dados de relay e o vídeo reserva são renovados no dia 1º de cada mês às 00:00 UTC. Tráfego intenso no relay pode atingir um limite separado de solicitações antes do valor em GB; os Ajustes mostram seu uso. O vídeo direto não consome a franquia de vídeo reserva. O uso de vídeo reserva é estimado; conexões ativas e relatórios atrasados podem ultrapassar a franquia.",
+      "Na sua rede local, a visualização não tem limite de tempo. Fora dela, as prévias remotas de apps e a área de trabalho exigem o Amble Premium ou superior; entre na conta no computador para usá-las. As franquias são compartilhadas em toda a sua conta. Os dados de relay e o vídeo reserva são renovados no dia 1º de cada mês às 00:00 UTC. Tráfego intenso no relay pode atingir um limite separado de solicitações antes do valor em GB; os Ajustes mostram seu uso. O vídeo direto não consome a franquia de vídeo reserva. O uso de vídeo reserva é estimado; conexões ativas e relatórios atrasados podem ultrapassar a franquia.",
     headline: { premium: "Trabalhe de qualquer lugar", ai: "Inclui um computador na nuvem" },
     short: {
       viewing: "Seus apps e área de trabalho fora de casa, até {{hours}} horas por mês",
@@ -411,7 +411,7 @@ export const planCardResources = {
     sharedMessaging: "Сообщения через ретранслятор со сквозным шифрованием",
     sharedTeam: "Командные функции в разделе доступа пользователей",
     finePrint:
-      "В локальной сети просмотр не ограничен по времени. Вне её в бесплатных аккаунтах с выполненным входом доступны зашифрованные сообщения через ретранслятор и ограниченный месячный лимит предпросмотра приложений; удалённый рабочий стол и повышенные лимиты требуют Amble Premium или выше и входа в аккаунт на компьютере. Лимиты общие для всего аккаунта. Данные ретранслятора и резервное видео обновляются первого числа каждого месяца в 00:00 UTC. При интенсивном трафике отдельный лимит запросов может закончиться раньше объёма в ГБ; расход виден в настройках. Прямое видео не расходует лимит резервного видео. Расход резервного видео оценочный; активные соединения и запоздалые отчёты могут превысить лимит.",
+      "В локальной сети просмотр не ограничен по времени. Вне её удалённый предпросмотр приложений и рабочий стол требуют Amble Premium или выше; войдите в аккаунт на компьютере. Лимиты общие для всего аккаунта. Данные ретранслятора и резервное видео обновляются первого числа каждого месяца в 00:00 UTC. При интенсивном трафике отдельный лимит запросов может закончиться раньше объёма в ГБ; расход виден в настройках. Прямое видео не расходует лимит резервного видео. Расход резервного видео оценочный; активные соединения и запоздалые отчёты могут превысить лимит.",
     headline: { premium: "Работайте откуда угодно", ai: "Добавляет облачный компьютер" },
     short: {
       viewing: "Приложения и рабочий стол вне дома: до {{hours}} ч в месяц",
@@ -466,7 +466,7 @@ export const planCardResources = {
     sharedMessaging: "Повідомлення через ретранслятор із наскрізним шифруванням",
     sharedTeam: "Командні функції в розділі доступу користувачів",
     finePrint:
-      "У локальній мережі перегляд не обмежений за часом. Поза нею безкоштовні облікові записи з виконаним входом мають зашифровані повідомлення через ретранслятор і обмежений місячний ліміт перегляду застосунків; віддалений робочий стіл і більші ліміти потребують Amble Premium або вище та входу в обліковий запис на комп’ютері. Ліміти спільні для всього облікового запису. Дані ретранслятора та резервне відео оновлюються першого числа кожного місяця о 00:00 UTC. За інтенсивного трафіку окремий ліміт запитів може закінчитися раніше за обсяг у ГБ; витрати видно в налаштуваннях. Пряме відео не витрачає ліміт резервного відео. Витрати резервного відео оцінні; активні з’єднання та запізнілі звіти можуть перевищити ліміт.",
+      "У локальній мережі перегляд не обмежений за часом. Поза нею віддалений перегляд застосунків і робочий стіл потребують Amble Premium або вище; увійдіть в обліковий запис на комп’ютері. Ліміти спільні для всього облікового запису. Дані ретранслятора та резервне відео оновлюються першого числа кожного місяця о 00:00 UTC. За інтенсивного трафіку окремий ліміт запитів може закінчитися раніше за обсяг у ГБ; витрати видно в налаштуваннях. Пряме відео не витрачає ліміт резервного відео. Витрати резервного відео оцінні; активні з’єднання та запізнілі звіти можуть перевищити ліміт.",
     headline: { premium: "Працюйте звідки завгодно", ai: "Додає хмарний комп’ютер" },
     short: {
       viewing: "Застосунки й робочий стіл поза домом: до {{hours}} год на місяць",
@@ -520,7 +520,7 @@ export const planCardResources = {
     sharedMessaging: "端到端加密的中继消息",
     sharedTeam: "用户访问中的团队功能",
     finePrint:
-      "在本地网络内观看没有时间限制。离开本地网络后，已登录的免费账户包含加密中继消息和每月有限的应用预览额度；远程桌面和更高额度需要 Amble Premium 或更高套餐，并在电脑上登录。额度由整个账户共享。中继数据和备用视频在每月 1 日 00:00 UTC 重置。中继流量很大时，可能在达到 GB 数之前先触及单独的请求次数限制；设置中会显示用量。直连视频不消耗备用视频额度。备用视频用量为估算值；进行中的连接和延迟上报可能使用量超出额度。",
+      "在本地网络内观看没有时间限制。离开本地网络后，远程应用预览和桌面需要 Amble Premium 或更高套餐；请在电脑上登录后使用。额度由整个账户共享。中继数据和备用视频在每月 1 日 00:00 UTC 重置。中继流量很大时，可能在达到 GB 数之前先触及单独的请求次数限制；设置中会显示用量。直连视频不消耗备用视频额度。备用视频用量为估算值；进行中的连接和延迟上报可能使用量超出额度。",
     headline: { premium: "随处办公", ai: "增加一台云端电脑" },
     short: {
       viewing: "在外使用您的应用和桌面，每月最多 {{hours}} 小时",

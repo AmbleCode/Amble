@@ -64,9 +64,7 @@ const RELAY_RATE_LIMIT_MAX_BACKOFF_MS = 15 * 60_000;
 
 function isRelayRateLimited(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error ?? "");
-  return /unexpected server response:\s*(?:402|429)\b|too many requests|payment required/i.test(
-    message,
-  );
+  return /unexpected server response:\s*429\b|too many requests/i.test(message);
 }
 
 // The relay runs on an on-demand machine. While it cold-starts its edge proxy answers new
@@ -183,10 +181,9 @@ export function startRelayTransport({
   const wantedDataConnections = new Set<string>();
   const dataRetryTimers = new Set<ReturnType<typeof setTimeout>>();
 
-  // The relay answers 429 for per-source admission (Retry-After: 60) or exhausted
-  // allowances, and 402 when a host is not yet mapped for relay admission (e.g., signed out).
-  // The ws "error" event does not expose response headers, so back off exponentially
-  // from the 60s window, capped, with jitter.
+  // The relay answers 429 for per-source admission (Retry-After: 60) and for exhausted
+  // allowances. The ws "error" event does not expose response headers, so back off
+  // exponentially from the 60s admission window, capped, with jitter.
   const noteRateLimited = (error: unknown, connectionId: number): void => {
     if (!isRelayRateLimited(error)) return;
     rateLimitStreak += 1;

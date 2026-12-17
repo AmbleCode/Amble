@@ -75,7 +75,7 @@ test("reserves before admission, uses distinct server streams, and releases on a
   f.controller.abort();
   expect(one.allowed()).toBe(false);
   expect(two.allowed()).toBe(true);
-  expect(f.request).toHaveBeenCalledWith(f.request.mock.calls[0]![0], "close", 1, undefined);
+  expect(f.request).toHaveBeenCalledWith(f.request.mock.calls[0]![0], "close", 1);
   f.service.close();
   expect(two.allowed()).toBe(false);
   expect(vi.getTimerCount()).toBe(0);
@@ -150,8 +150,7 @@ test("a disconnected web viewer cannot spend the budget through unattended renew
 test("every relayed view reserves against the account's monthly hours, then ends when they run out", async () => {
   const f = fixture();
   const lease = await f.service.open(f.controller.signal, f.expired);
-  // A paid host names no surface.
-  expect(f.request.mock.calls[0]?.slice(1)).toEqual(["reserve", 0, undefined]);
+  expect(f.request.mock.calls[0]?.slice(1)).toEqual(["reserve", 0]);
   await vi.advanceTimersByTimeAsync(8000);
   expect(f.request.mock.calls.filter((call) => call[1] === "reserve").map((c) => c[2])).toEqual([
     0, 1,

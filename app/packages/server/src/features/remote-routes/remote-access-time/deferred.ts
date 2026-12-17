@@ -16,9 +16,8 @@ const UNMETERED: RemoteTimeReservation = { allowed: () => true, release: () => {
  *
  * The deployment is probed once, when this is created, and never re-selected for the life of
  * the process (a host started against an unmigrated backend keeps its earlier policy until
- * its next restart). `legacy` returns an always-allowed reservation for a paid host, so existing
- * previews and streams are not interrupted by a missing or older backend (a Free host that names
- * a surface is refused instead: its allowance exists only where it is metered); `unavailable`
+ * its next restart). `legacy` returns an always-allowed reservation, so existing
+ * previews and streams are not interrupted by a missing or older backend; `unavailable`
  * (explicit 401/403) refuses every view; `ready` reserves ten-second windows per stream.
  */
 export function createDeferredRemoteAccessTime(input: {
@@ -37,16 +36,10 @@ export function createDeferredRemoteAccessTime(input: {
       return service;
     });
   return {
-    async open(signal, expired, viewing, surface) {
+    async open(signal, expired, viewing) {
       const meter = await ready;
-      if (!meter) {
-        // A host without a paid plan names its surface. It is allowed only because the account
-        // service meters it, so an unmigrated or unreachable backend refuses it, never waves it
-        // through. Paid hosts keep the earlier policy.
-        if (surface) throw new Error("PREVIEW_PAID_REQUIRED");
-        return UNMETERED;
-      }
-      return meter.open(signal, expired, viewing, surface);
+      if (!meter) return UNMETERED;
+      return meter.open(signal, expired, viewing);
     },
     close() {
       closed = true;

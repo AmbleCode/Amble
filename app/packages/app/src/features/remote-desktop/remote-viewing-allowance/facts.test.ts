@@ -42,54 +42,20 @@ describe("detectRemoteViewingDenial", () => {
     }
   });
 
-  it("reports local-network-only for a Free host's desktop and reads no usage", async () => {
+  it("reports local-network-only for a Free host and reads no account or usage", async () => {
     const readUsage = vi.fn();
-    await expect(
-      detectRemoteViewingDenial(
-        { surface: "desktop", code: "STREAM_ACCESS_DENIED", serverId: "host" },
-        sources({ hostTier: () => "free", readUsage }),
-      ),
-    ).resolves.toMatchObject({
-      kind: "localOnly",
-      relation: "same",
-      code: "STREAM_ACCESS_DENIED",
-    });
+    const pairedAccount = vi.fn(async () => ({ userId: "user" }));
+    for (const request of [
+      { surface: "preview" as const, code: "PREVIEW_PAID_REQUIRED", serverId: "host" },
+      { surface: "desktop" as const, code: "STREAM_ACCESS_DENIED", serverId: "host" },
+    ])
+      await expect(
+        detectRemoteViewingDenial(
+          request,
+          sources({ hostTier: () => "free", readUsage, pairedAccount }),
+        ),
+      ).resolves.toMatchObject({ kind: "localOnly", relation: "same", code: request.code });
     expect(readUsage).not.toHaveBeenCalled();
-  });
-
-  it("claims a Free preview allowance is used up only when the account's meter says so", async () => {
-    const request = {
-      surface: "preview" as const,
-      code: "PREVIEW_PAID_REQUIRED",
-      serverId: "host",
-    };
-    const meter = (remaining: number) =>
-      vi.fn(async () => ({
-        userId: "user",
-        tier: "free" as const,
-        fetchedAt: "2026-11-01T00:00:00Z",
-        meters: [],
-        remoteViewingMonthly: {
-          id: "remote-viewing" as const,
-          state: "available" as const,
-          used: 3600 - remaining,
-          limit: 3600,
-          remaining,
-          held: 0,
-          period: "utc-month" as const,
-          resetAt: "2026-12-01T00:00:00Z",
-          estimated: false,
-        },
-      }));
-    await expect(
-      detectRemoteViewingDenial(request, sources({ hostTier: () => "free", readUsage: meter(0) })),
-    ).resolves.toMatchObject({ kind: "hoursUsed", resetAt: "2026-12-01T00:00:00Z" });
-    await expect(
-      detectRemoteViewingDenial(
-        request,
-        sources({ hostTier: () => "free", readUsage: meter(600) }),
-      ),
-    ).resolves.toBeNull();
   });
 
   it("does not report local-network-only for a Free host on the local network", async () => {
