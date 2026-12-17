@@ -112,7 +112,7 @@ export function preflight({ source, distribution }, read = readFileSync) {
     'Review the production release signing guard.',
   );
   assert.ok(
-    fdroid.includes('"expo-iap"') && fdroid.includes('exclude: EXCLUDED_ANDROID_MODULES'),
+    fdroid.includes('"expo-iap"') && fdroid.includes('exclude: mergeUniqueStrings(android.exclude, EXCLUDED_ANDROID_MODULES)'),
     'F-Droid must retain its separate native IAP exclusion.',
   );
   assert.ok(

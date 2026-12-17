@@ -309,6 +309,10 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/amble-ios-derived" \
             -archivePath "$RUNNER_TEMP/Amble.xcarchive" -jobs 4 \
             ENTRY_FILE="$app_root/index.ts" archive > "$EVIDENCE/archive.log" 2>&1
+          # Expo FileSystem resolves shared containers from the entitlement baked into this provider.
+          grep -qE '"appGroups":[[:space:]]*\[[^]]*"group\.net\.lyrestudio\.lyre"' \
+            "$app_root/ios/Pods/Target Support Files/Pods-Amble/ExpoModulesProvider.swift" ||
+            { echo "The archived app's Expo modules provider is missing the Amble App Group."; exit 1; }
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Amble.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/amble-apple-signing/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/amble-ios-export" > "$EVIDENCE/export.log" 2>&1

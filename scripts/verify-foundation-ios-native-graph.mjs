@@ -6,6 +6,8 @@ const requiredPods = [
   { name: 'ExpoClipboard', linkerFlag: '-l"ExpoClipboard"' },
   { name: 'react-native-keyboard-controller', linkerFlag: '-l"react-native-keyboard-controller"' },
   { name: 'AmbleAgeAssurance', linkerFlag: '-l"AmbleAgeAssurance"' },
+  { name: 'AmbleLiveReply', linkerFlag: '-l"AmbleLiveReply"' },
+  { name: 'AmbleUsageWidget', linkerFlag: '-l"AmbleUsageWidget"' },
 ];
 
 function read(path) {
@@ -33,7 +35,14 @@ export function verifyIosNativeGraph(iosDirectory, { watch = false, share = fals
   if (aggregates.length !== 1) {
     throw new Error(`Native iOS graph is incomplete: expected one Pods-* aggregate target.`);
   }
-  const releaseConfig = read(join(supportRoot, aggregates[0], `${aggregates[0]}.release.xcconfig`));
+  const support = join(supportRoot, aggregates[0]);
+  const releaseConfig = read(join(support, `${aggregates[0]}.release.xcconfig`));
+  const modulesProvider = read(join(support, 'ExpoModulesProvider.swift'));
+  for (const moduleName of ['AmbleLiveReplyModule', 'AmbleUsageWidgetModule']) {
+    if (!modulesProvider.includes(`${moduleName}.self`)) {
+      throw new Error(`Expo's iOS modules provider does not register ${moduleName}.`);
+    }
+  }
   const linkerFlags = releaseConfig.match(/^OTHER_LDFLAGS\s*=.*$/m)?.[0] ?? '';
 
   for (const { name, linkerFlag } of requiredPods) {
@@ -95,8 +104,8 @@ export function verifyIosNativeGraph(iosDirectory, { watch = false, share = fals
     const group = (read(join(ios, 'ShareExtension', 'ShareExtension.entitlements')).match(
       /<string>(group\.[^<]+)<\/string>/,
     ) ?? [])[1];
-    if (!group) {
-      throw new Error('Native iOS share extension has no App Group entitlement.');
+    if (group !== 'group.net.lyrestudio.lyre') {
+      throw new Error('Native iOS share extension is missing App Group group.net.lyrestudio.lyre.');
     }
     const appEntitlements = readdirSync(
       join(ios, appProjects[0].replace(/\.xcodeproj$/, '')),

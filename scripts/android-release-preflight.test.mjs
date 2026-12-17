@@ -91,7 +91,7 @@ test("Android build resolves staged dependencies and signing probes run before c
   );
   assert.match(
     build,
-    /NODE_PATH: \$\{\{ env\.STAGE \}\}\/app\/node_modules\s+run: node scripts\/foundation-non-apple-release\.mjs android-build/,
+    /NODE_PATH: \$\{\{ env\.STAGE \}\}\/app\/node_modules\n(?:          [A-Z_]+: .+\n)*        run: node scripts\/foundation-non-apple-release\.mjs android-build/,
   );
   // The frozen-source check fails without the locked source-map tooling the other lanes prepare.
   const tooling = build.indexOf(
@@ -1157,6 +1157,30 @@ test("the iOS payload audit accepts an extension's own profile and nothing deepe
   assert.ok(!pattern.test("PlugIns/AmbleWidgets.appex/nested/embedded.mobileprovision"));
   assert.ok(!pattern.test("Frameworks/x.framework/embedded.mobileprovision"));
   assert.ok(!pattern.test("PlugIns/AmbleWidgets.appex/stray.mobileprovision"));
+});
+
+test("the reusable Android release enables share-in through the sanitized Play build environment", async () => {
+  const workflow = readFileSync(
+    new URL("../.github/workflows/foundation-android-build.yml", import.meta.url),
+    "utf8",
+  );
+  assert.match(workflow, /^      LYRE_SHARE_IN: '1'$/m);
+  const { engineeringEnvironment } = await import("./package-foundation-android.mjs");
+  const options = { evidence: "candidate", distribution: "play" };
+  const ambient = {
+    LYRE_SHARE_IN: "1",
+    EXPO_PUBLIC_SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co",
+    EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_" + "a".repeat(32),
+  };
+  assert.equal(engineeringEnvironment(options, ambient).LYRE_SHARE_IN, "1");
+  assert.equal(
+    engineeringEnvironment(options, { ...ambient, LYRE_SHARE_IN: "0" }).LYRE_SHARE_IN,
+    undefined,
+  );
+  assert.equal(
+    engineeringEnvironment({ ...options, distribution: "fdroid" }, ambient).LYRE_SHARE_IN,
+    undefined,
+  );
 });
 
 test("mobile release jobs supply the Google sign-in client ID, which is not committed", () => {
