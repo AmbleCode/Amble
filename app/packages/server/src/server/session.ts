@@ -1022,6 +1022,7 @@ export interface SessionOptions {
       path: string;
     }): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
     installSource(input: {
+      enabled?: boolean;
       source: string;
       id?: string;
       ref?: string;
@@ -7547,6 +7548,7 @@ export class Session {
           source: formatPluginSourceReference(msg.source, msg.pluginPath),
           ...(msg.id ? { id: msg.id } : {}),
           ...(msg.ref ? { ref: msg.ref } : {}),
+          ...(msg.enabled === false ? { enabled: false } : {}),
         })
         .then((plugin) => {
           this.emit({
