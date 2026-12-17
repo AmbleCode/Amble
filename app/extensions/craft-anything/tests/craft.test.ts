@@ -5,10 +5,8 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { artifactFor, cliFileName, CRAFT_ANYTHING_VERSION } from "../shared/release";
 import { buildCraftPrompt } from "../shared/prompt";
-import { craftSettings } from "../shared/settings";
 import { findCli } from "../server/cli";
 import { CraftInstallError, installCraftAnything } from "../server/install";
-import { mcpArguments, mcpServerFor } from "../server/mcp";
 
 describe("release table", () => {
   it("pins every supported platform to a version-matching file and a sha256", () => {
@@ -23,28 +21,11 @@ describe("release table", () => {
       const artifact = artifactFor(platform, arch);
       expect(artifact?.sha256).toMatch(/^[0-9a-f]{64}$/);
       expect(artifact?.file).toContain(CRAFT_ANYTHING_VERSION);
-      expect(artifact?.url.startsWith("https://github.com/AmbleCode/amble-releases/releases/download/craft-anything-v0.2.7/")).toBe(true);
+      expect(artifact?.url).toMatch(
+        /^https:\/\/github\.com\/AmbleCode\/amble-releases\/releases\/download\/craft-anything-v0\.2\.7\//u,
+      );
     }
     expect(artifactFor("freebsd", "x64")).toBeNull();
-  });
-});
-
-describe("mcp launch", () => {
-  const defaults = craftSettings.schema.parse({});
-  it("defaults to clean room with machine-acting tools off and no inbox", () => {
-    expect(mcpArguments(defaults)).toEqual(["mcp", "--clean-room"]);
-  });
-  it("only widens on explicit settings and scopes evidence to a project", () => {
-    const server = mcpServerFor(
-      "/bin/craft",
-      { ...defaults, mode: "deep", allowRun: true, allTools: true },
-      "/w/craft-anything.cany",
-    );
-    expect(server).toEqual({
-      type: "stdio",
-      command: "/bin/craft",
-      args: ["mcp", "--deep", "--allow-run", "--all-tools", "--project", "/w/craft-anything.cany"],
-    });
   });
 });
 

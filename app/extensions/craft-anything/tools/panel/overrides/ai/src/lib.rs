@@ -457,6 +457,7 @@ pub mod anthropic {
 }
 
 pub mod openai {
+    use serde::{Deserialize, Serialize};
     pub const OPENAI_BASE: &str = "https://api.openai.com/v1";
     pub const OPENROUTER_BASE: &str = "https://openrouter.ai/api/v1";
     pub const GEMINI_BASE: &str = "https://generativelanguage.googleapis.com/v1beta/openai";

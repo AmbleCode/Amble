@@ -107,12 +107,10 @@ fn run_panel(project: Option<PathBuf>, width: f32, height: f32, scale: f32) -> R
             CraftApp::setup_context(&cc.egui_ctx);
             let mut app = CraftApp::new(engine, hub);
             app.persist = false;
-            app.headless = true;
+            app.headless = false;
             app
         });
     harness.set_pixels_per_point(scale);
-    fonts_ready = true;
-    let _ = fonts_ready;
     let mut out = std::io::stdout();
     let mut seq: u64 = 0;
     let mut last_frame = Instant::now() - Duration::from_secs(1);
@@ -160,7 +158,17 @@ fn run_panel(project: Option<PathBuf>, width: f32, height: f32, scale: f32) -> R
         if last_poll.elapsed() >= Duration::from_millis(40) {
             last_poll = Instant::now();
             harness.step();
-            dirty = true;
+            // Repaint immediately only while the egui app asks for near-term frames or after an
+            // input/resize. This keeps an idle workbench from streaming frames continuously.
+            let delay = harness
+                .output()
+                .viewport_output
+                .get(&egui::ViewportId::ROOT)
+                .map(|viewport| viewport.repaint_delay)
+                .unwrap_or(Duration::from_secs(3600));
+            if delay <= Duration::from_millis(120) {
+                dirty = true;
+            }
         }
         if dirty && last_frame.elapsed() >= Duration::from_millis(55) {
             let image = harness.render().map_err(|e| e.to_string())?;

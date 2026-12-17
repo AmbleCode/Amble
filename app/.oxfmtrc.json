@@ -21,6 +21,8 @@
     "packages/app/src/features/file-previews/archive-preview/native-runtime.generated.ts",
     "packages/server/src/server/speech/providers/local/kokoro/vendor/**",
     "extensions/*/vendor/**",
+    "extensions/*/upstream/**",
+    "extensions/*/tools/panel/overrides/**",
     "**/*.icon/**",
     "packages/app/src/features/agent-session/bots/upstream/base/{app,mobile,shared}/**",
     "packages/react-native-enriched-markdown/**"
