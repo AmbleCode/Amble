@@ -36,6 +36,8 @@ export const ko: Readonly<Record<Source, string>> = {
   "Talk to {0}": "{0}와(과) 대화",
   "Start group with {0} Bots": "Bot {0}개로 그룹 시작",
 
+  "Ask Amble": "Amble에 묻기",
+  "Make a Bot that answers questions about Amble.": "Amble에 관한 질문에 답하는 Bot을 만듭니다.",
   "New Bot": "새 Bot",
   Name: "이름",
   "Give this Bot a name before sending a message.":

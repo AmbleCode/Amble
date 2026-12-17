@@ -36,6 +36,8 @@ export const ja: Readonly<Record<Source, string>> = {
   "Talk to {0}": "{0} と話す",
   "Start group with {0} Bots": "{0} 個の Bot でグループを開始",
 
+  "Ask Amble": "Amble に聞く",
+  "Make a Bot that answers questions about Amble.": "Amble についての質問に答える Bot を作ります。",
   "New Bot": "新しい Bot",
   Name: "名前",
   "Give this Bot a name before sending a message.":

@@ -24,16 +24,21 @@ export function HelpCenterSheet({
   onOpenGuide,
   onDiagnostics,
   onReportIssue,
+  onAskAmble,
 }: {
   onClose: () => void;
   onOpenGuide: () => void;
   onDiagnostics: () => void;
   onReportIssue?: () => void;
+  /** Makes or opens Amble Helper; called only on an explicit press. */
+  onAskAmble?: () => Promise<void> | void;
 }) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState<HelpTopicId | "all">("all");
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set(["overview"]));
+  const [asking, setAsking] = useState(false);
+  const [askFailed, setAskFailed] = useState(false);
   const allSections = useMemo(() => helpCenterSections(t), [t]);
   const matches = filterHelpSections(allSections, query);
   const sections = topic === "all" ? matches : matches.filter((section) => section.id === topic);
@@ -98,6 +103,18 @@ export function HelpCenterSheet({
     getFirstLoadWalkthroughOffer().dismiss();
     onOpenGuide();
   }, [onOpenGuide]);
+  const askAmble = useCallback(async () => {
+    if (!onAskAmble || asking) return;
+    setAsking(true);
+    setAskFailed(false);
+    try {
+      await onAskAmble();
+    } catch {
+      setAskFailed(true);
+    } finally {
+      setAsking(false);
+    }
+  }, [asking, onAskAmble]);
   const header = useMemo<SheetHeader>(
     () => ({
       title: t("productHelp.title"),
@@ -112,6 +129,18 @@ export function HelpCenterSheet({
   const footer = useMemo(
     () => (
       <View style={styles.actions}>
+        {onAskAmble ? (
+          <Button
+            variant="default"
+            onPress={() => void askAmble()}
+            disabled={asking}
+            style={styles.utility}
+            textStyle={styles.utilityText}
+            testID="help-center-ask-amble"
+          >
+            {t("ambleHelper.askAmble")}
+          </Button>
+        ) : null}
         <Button
           variant="outline"
           onPress={openGuide}
@@ -143,7 +172,7 @@ export function HelpCenterSheet({
         ) : null}
       </View>
     ),
-    [t, openGuide, onDiagnostics, onReportIssue],
+    [t, openGuide, onDiagnostics, onReportIssue, onAskAmble, askAmble, asking],
   );
 
   return (
@@ -158,6 +187,11 @@ export function HelpCenterSheet({
       footer={footer}
     >
       <View style={styles.content}>
+        {askFailed ? (
+          <Text style={styles.askError} accessibilityRole="alert" testID="help-center-ask-error">
+            {t("ambleHelper.failed")}
+          </Text>
+        ) : null}
         <SelectField<HelpTopicId | "all">
           label={t("helpCenter.browseTopics")}
           value={topic}
@@ -287,6 +321,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
   },
   empty: { gap: theme.spacing[2] },
+  askError: { color: theme.colors.statusDanger, fontSize: theme.fontSize.base },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   utility: { maxWidth: "100%" },
   utilityText: { flexShrink: 1, textAlign: "center" },

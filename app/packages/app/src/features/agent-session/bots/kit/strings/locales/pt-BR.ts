@@ -36,6 +36,9 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Talk to {0}": "Falar com {0}",
   "Start group with {0} Bots": "Criar grupo com {0} Bots",
 
+  "Ask Amble": "Perguntar ao Amble",
+  "Make a Bot that answers questions about Amble.":
+    "Crie um Bot que responde a perguntas sobre o Amble.",
   "New Bot": "Novo Bot",
   Name: "Nome",
   "Give this Bot a name before sending a message.":
