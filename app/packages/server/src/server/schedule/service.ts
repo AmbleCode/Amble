@@ -93,6 +93,7 @@ import type {
   CreateScheduleInput,
   ScheduleExecutionResult,
   ScheduleRun,
+  ScheduleRunPushOutcome,
   ScheduleRunOn,
   ScheduleTarget,
   StoredSchedule,
@@ -566,6 +567,41 @@ export class ScheduleService {
   }
 
   /**
+   * The scheduled run the agent is currently executing, if any. The push sender
+   * asks before sending an agent's finish notification so the run can record
+   * what its notification came to.
+   */
+  scheduledPushTargetForAgent(agentId: string): { scheduleId: string; runId: string } | null {
+    return this.scheduledPushTargets.get(agentId) ?? null;
+  }
+
+  /** Records what a scheduled run's push notification came to on the run itself. */
+  async recordScheduledPushOutcome(
+    target: { scheduleId: string; runId: string },
+    outcome: ScheduleRunPushOutcome,
+  ): Promise<void> {
+    const reason = outcome.reason?.trim().slice(0, 128) || undefined;
+    await this.store.update(target.scheduleId, (schedule) => {
+      if (!schedule.runs.some((run) => run.id === target.runId)) return schedule;
+      return {
+        ...schedule,
+        runs: schedule.runs.map((run) =>
+          run.id === target.runId
+            ? {
+                ...run,
+                pushOutcome: {
+                  outcome: outcome.outcome,
+                  ...(reason ? { reason } : {}),
+                  at: this.now().toISOString(),
+                },
+              }
+            : run,
+        ),
+      };
+    });
+  }
+
+  /**
    * A due occurrence waits for an existing-agent conversation to finish rather
    * than interrupting it or recording a failed run. The cursor stays overdue
    * so one occurrence runs once the conversation is free.
@@ -631,6 +667,8 @@ export class ScheduleService {
   private readonly resolveReset: ScheduleServiceOptions["resolveReset"];
   private readonly runTarget: BotRunTargetService | undefined;
   private readonly heartbeatStops = new Map<string, () => Promise<void>>();
+  /** The scheduled run an agent is currently executing, for pushing its outcome. */
+  private readonly scheduledPushTargets = new Map<string, { scheduleId: string; runId: string }>();
   private recovering = false;
   private tickTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -2132,6 +2170,8 @@ ${options.eventContext}`,
     );
     if (cancellationActivity !== this.cancellationActivity) attempt.close();
     else this.liveRunAttempts.set(runId, attempt);
+    const pushTarget = { scheduleId: schedule.id, runId };
+    this.scheduledPushTargets.set(agent.id, pushTarget);
     try {
       const options = await this.existingAgentRunAdmission(schedule, agent, attempt, lease);
       const continuation = await this.continuationAttachment?.(schedule, savedRun.scheduledFor);
@@ -2147,6 +2187,8 @@ ${options.eventContext}`,
     } finally {
       attempt.close();
       if (this.liveRunAttempts.get(runId) === attempt) this.liveRunAttempts.delete(runId);
+      if (this.scheduledPushTargets.get(agent.id)?.runId === runId)
+        this.scheduledPushTargets.delete(agent.id);
     }
   }
 
@@ -2311,6 +2353,7 @@ ${options.eventContext}`,
       });
       const agent = created.snapshot;
       agentId = agent.id;
+      this.scheduledPushTargets.set(agent.id, { scheduleId: schedule.id, runId });
       await this.recordRunWorkspace({
         scheduleId: schedule.id,
         runId,
@@ -2368,6 +2411,8 @@ ${options.eventContext}`,
         }),
       };
     } finally {
+      if (agentId && this.scheduledPushTargets.get(agentId)?.runId === runId)
+        this.scheduledPushTargets.delete(agentId);
       await this.archiveFinishedRunArtifacts({
         scheduleId: schedule.id,
         runId,
