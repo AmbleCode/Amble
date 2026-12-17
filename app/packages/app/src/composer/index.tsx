@@ -367,6 +367,20 @@ function resolveGithubSearchEnabled(
   return isGithubPickerOpen && isConnected && cwd.trim().length > 0;
 }
 
+function prepareOutgoingMessage(
+  text: string,
+  composer: ReturnType<typeof useRewindComposerRestore>,
+): { text: string; afterSend: () => void } {
+  if (!composer?.wrapWithQuotes || text.trimStart().startsWith("/")) {
+    return { text, afterSend: () => {} };
+  }
+  const wrapped = composer.wrapWithQuotes(text);
+  return {
+    text: wrapped,
+    afterSend: composer.quotes.length > 0 ? composer.clearQuotes : () => {},
+  };
+}
+
 function resolveCheckoutRemoteUrl(
   checkoutStatus: ReturnType<typeof useCheckoutStatusQuery>["status"],
 ): string | null {
@@ -2421,13 +2435,9 @@ function ComposerContentImpl({
         void sendMessageWithContent(payload.text, outgoingAttachments, true);
         return;
       }
-      const canQuote = !payload.text.trimStart().startsWith("/");
-      const outgoingText =
-        canQuote && quoteComposer?.wrapWithQuotes
-          ? quoteComposer.wrapWithQuotes(payload.text)
-          : payload.text;
-      void sendMessageWithContent(outgoingText, outgoingAttachments, payload.forceSend);
-      if (canQuote && quoteComposer?.quotes.length) quoteComposer.clearQuotes();
+      const outgoing = prepareOutgoingMessage(payload.text, quoteComposer);
+      void sendMessageWithContent(outgoing.text, outgoingAttachments, payload.forceSend);
+      outgoing.afterSend();
     },
     [
       isSubmitDisabledByOwner,

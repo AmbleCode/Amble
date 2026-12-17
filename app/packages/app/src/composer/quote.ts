@@ -93,38 +93,66 @@ const unquoted = (line: string) => {
   return rest.startsWith(" ") ? rest.slice(1) : rest;
 };
 
+function readQuoteItem(
+  lines: readonly string[],
+  start: number,
+  head: string,
+  pad: string,
+): { quote: string; next: number } | null {
+  if (!lines[start]?.startsWith(`${head}>`)) return null;
+  const quote = [unquoted(lines[start]!.slice(head.length))];
+  let i = start + 1;
+  while (i < lines.length && lines[i]!.startsWith(`${pad}>`)) {
+    quote.push(unquoted(lines[i++]!.slice(pad.length)));
+  }
+  return { quote: quote.join("\n"), next: i };
+}
+
+function readCommentItem(
+  lines: readonly string[],
+  start: number,
+  pad: string,
+): { comment: string; next: number } | null {
+  const comment: string[] = [];
+  let i = start;
+  while (i < lines.length && lines[i] === "") {
+    let next = i;
+    while (next < lines.length && lines[next] === "") next++;
+    if (next >= lines.length || !lines[next]!.startsWith(pad) || !lines[next]!.trim()) break;
+    if (comment.length) for (let blank = i; blank < next; blank++) comment.push("");
+    i = next;
+    while (i < lines.length && lines[i]!.startsWith(pad) && lines[i]!.trim()) {
+      comment.push(lines[i++]!.slice(pad.length));
+    }
+  }
+  return comment.length ? { comment: comment.join("\n"), next: i } : null;
+}
+
+function readQuotedParts(lines: readonly string[]): { parts: QuotedPart[]; index: number } {
+  const parts: QuotedPart[] = [];
+  let i = 0;
+  for (;;) {
+    const head = `${parts.length + 1}. `;
+    const pad = " ".repeat(head.length);
+    if (parts.length && lines[i] === "" && lines[i + 1]?.startsWith(`${head}>`)) i++;
+    const item = readQuoteItem(lines, i, head, pad);
+    if (!item) break;
+    const comment = readCommentItem(lines, item.next, pad);
+    parts.push({ quote: item.quote, comment: comment?.comment ?? "" });
+    i = comment?.next ?? item.next;
+  }
+  return { parts, index: i };
+}
+
 /** A sent message's numbered quotes, their comments and the person's own words; null when it isn't one. */
 export function parsePartsEnvelope(
   content: string,
 ): { parts: QuotedPart[]; message: string } | null {
   if (!content.startsWith(`${PARTS_MARKER}\n`)) return null;
   const lines = content.slice(PARTS_MARKER.length + 1).split("\n");
-  const parts: QuotedPart[] = [];
-  let i = 0;
-  for (;;) {
-    const head = `${parts.length + 1}. `;
-    if (parts.length && lines[i] === "" && lines[i + 1]?.startsWith(`${head}>`)) i++;
-    if (i >= lines.length || !lines[i]!.startsWith(`${head}>`)) break;
-    const pad = " ".repeat(head.length);
-    const quote = [unquoted(lines[i]!.slice(head.length))];
-    i++;
-    while (i < lines.length && lines[i]!.startsWith(`${pad}>`)) {
-      quote.push(unquoted(lines[i++]!.slice(pad.length)));
-    }
-    const comment: string[] = [];
-    while (i < lines.length && lines[i] === "") {
-      let next = i;
-      while (next < lines.length && lines[next] === "") next++;
-      if (next >= lines.length || !lines[next]!.startsWith(pad) || !lines[next]!.trim()) break;
-      if (comment.length) for (let blank = i; blank < next; blank++) comment.push("");
-      i = next;
-      while (i < lines.length && lines[i]!.startsWith(pad) && lines[i]!.trim()) {
-        comment.push(lines[i++]!.slice(pad.length));
-      }
-    }
-    parts.push({ quote: quote.join("\n"), comment: comment.join("\n") });
-  }
+  const { parts, index } = readQuotedParts(lines);
   if (!parts.length) return null;
+  let i = index;
   if (i < lines.length) {
     if (lines[i] !== "") return null;
     i++;

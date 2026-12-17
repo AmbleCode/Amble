@@ -3,12 +3,13 @@
 // replyReferenceChip in Conduit/Views/Components/ComposerBar.swift.
 // Modified by Amble: React Native and a note field under each quote.
 import { useTranslation } from "react-i18next";
-import { TextInput, View } from "react-native";
+import { View } from "react-native";
 import { TextQuote, X } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
 import { AppearanceText as Text } from "@/appearance/text";
 import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
+import { EditingTextInput } from "@/components/ui/text-input";
 import { quoteExcerpt } from "./quote";
 import { Button } from "@/components/ui/button";
 
@@ -26,7 +27,7 @@ export function ComposerQuotePreview({ compact }: { compact: boolean }) {
   return (
     <View style={styles.list} testID="composer-quote-preview">
       {composer.quotes.map((quote, index) => (
-        <View key={`${index}:${quote.text.slice(0, 40)}`} style={styles.card}>
+        <View key={quote.text} style={styles.card}>
           <View style={styles.row}>
             <View style={styles.number}>
               <Text style={styles.numberText}>{index + 1}</Text>
@@ -49,8 +50,8 @@ export function ComposerQuotePreview({ compact }: { compact: boolean }) {
               style={styles.remove}
             />
           </View>
-          <TextInput
-            value={quote.comment ?? ""}
+          <EditingTextInput
+            initialValue={quote.comment ?? ""}
             onChangeText={(comment) => composer.setQuoteComment(index, comment)}
             placeholder={t("quotes.notePlaceholder")}
             placeholderTextColor="#8a8a93"

@@ -18,7 +18,7 @@ export function QuotedParts({ parts }: { parts: readonly QuotedPart[] }) {
       accessibilityLabel={t("quotes.replyingToParts", { count: parts.length })}
     >
       {parts.map((part, index) => (
-        <View key={index} style={styles.part} testID="quoted-part">
+        <View key={part.quote} style={styles.part} testID="quoted-part">
           <View style={styles.quoteRow}>
             <View style={styles.number}>
               <Text style={styles.numberText}>{index + 1}</Text>
