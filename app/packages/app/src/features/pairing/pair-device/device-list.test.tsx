@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 import { ConnectedDevicesView } from "@/devices";
+import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import { RemotePairDeviceAccessSection } from "./remote-management";
 
 const fixture = vi.hoisted(() => ({
@@ -311,7 +312,11 @@ describe("editing a paired device's access", () => {
 
 describe("Use my connected accounts", () => {
   const previous = fixture.serverInfo.features;
-  function host(connectedAccounts: boolean | undefined, supported = true) {
+  function host(
+    connectedAccounts: boolean | undefined,
+    supported = true,
+    permissions: readonly string[] = ["daemon.read"],
+  ) {
     fixture.serverInfo.features = {
       ...previous,
       devicePermissions: true,
@@ -326,7 +331,7 @@ describe("Use my connected accounts", () => {
               {
                 id: "ipad",
                 label: "Test iPad",
-                permissions: ["daemon.read"],
+                permissions,
                 ...(connectedAccounts === undefined ? {} : { connectedAccounts }),
               },
             ],
@@ -366,6 +371,36 @@ describe("Use my connected accounts", () => {
         principalId: "ipad",
         permissions: ["daemon.read"],
         connectedAccounts: after,
+      }),
+    );
+  });
+
+  it.each([
+    { choice: "keeps connected accounts off", optIn: false },
+    { choice: "saves an explicit opt-in", optIn: true },
+  ])("$choice after reducing Full Access", async ({ optIn }) => {
+    const permissions = FULL_ACCESS_PERMISSIONS.filter((item) => item !== "workspace.write");
+    host(true, true, FULL_ACCESS_PERMISSIONS);
+    const view = await open();
+    fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));
+    const accounts = view.getByRole("checkbox", { name: "Use my connected accounts" });
+    expect(accounts.getAttribute("aria-checked")).toBe("true");
+
+    fireEvent.click(view.getByRole("checkbox", { name: "Change files" }));
+    expect(accounts.getAttribute("aria-checked")).toBe("false");
+    if (optIn) {
+      fireEvent.click(accounts);
+      expect(accounts.getAttribute("aria-checked")).toBe("true");
+    }
+    fireEvent.click(view.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() =>
+      expect(fixture.manage).toHaveBeenCalledWith({
+        serverId: "pc",
+        action: "set-permissions",
+        principalId: "ipad",
+        permissions,
+        connectedAccounts: optIn,
       }),
     );
   });

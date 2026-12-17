@@ -43,43 +43,50 @@ export function EditableAccess({
   facts: readonly DeviceFact[];
 }) {
   const { t } = useTranslation();
-  /** The ticks being edited; null while the grid is only being read. */
-  const [draft, setDraft] = useState<readonly string[] | null>(null);
-  const [accounts, setAccounts] = useState(connectedAccounts);
+  const [draft, setDraft] = useState<{
+    permissions: string[];
+    accounts: boolean | undefined;
+  } | null>(null);
   const start = useCallback(() => {
-    setAccounts(connectedAccounts);
-    setDraft(FULL_ACCESS_PERMISSIONS.filter((item) => held.includes(item)));
+    setDraft({
+      permissions: FULL_ACCESS_PERMISSIONS.filter((item) => held.includes(item)),
+      accounts: connectedAccounts,
+    });
   }, [held, connectedAccounts]);
   const cancel = useCallback(() => setDraft(null), []);
   const onToggle = useCallback((raw: string) => {
-    if (raw === CONNECTED_ACCOUNTS) {
-      setAccounts((current) => !current);
-      return;
-    }
-    setDraft(
-      (current) =>
-        current &&
-        FULL_ACCESS_PERMISSIONS.filter((item) =>
-          item === raw ? !current.includes(item) : current.includes(item),
-        ),
-    );
+    setDraft((current) => {
+      if (!current) return current;
+      if (raw === CONNECTED_ACCOUNTS) return { ...current, accounts: !current.accounts };
+
+      const permissions = FULL_ACCESS_PERMISSIONS.filter((item) =>
+        item === raw ? !current.permissions.includes(item) : current.permissions.includes(item),
+      );
+      const becomesLimited =
+        current.permissions.length === FULL_ACCESS_PERMISSIONS.length &&
+        permissions.length < FULL_ACCESS_PERMISSIONS.length;
+      return {
+        permissions,
+        accounts: becomesLimited && current.accounts === true ? false : current.accounts,
+      };
+    });
   }, []);
   const submit = useCallback(() => {
-    if (!draft?.length) return;
-    void save(id, [...draft], accounts).then((saved) => {
+    if (!draft?.permissions.length) return;
+    void save(id, [...draft.permissions], draft.accounts).then((saved) => {
       if (saved) setDraft(null);
       return saved;
     });
-  }, [draft, accounts, save, id]);
+  }, [draft, save, id]);
   const access = useMemo(
     () =>
       draft
         ? [
-            ...permissionItems(draft, t).filter((item) => item.raw !== "app.share"),
-            ...connectedAccountsItems(accounts, t),
+            ...permissionItems(draft.permissions, t).filter((item) => item.raw !== "app.share"),
+            ...connectedAccountsItems(draft.accounts, t),
           ]
         : [...permissionItems(held, t), ...connectedAccountsItems(connectedAccounts, t)],
-    [draft, accounts, connectedAccounts, held, t],
+    [draft, connectedAccounts, held, t],
   );
   const editing = useMemo(
     () => (draft ? { disabled: busy, onToggle } : undefined),
@@ -89,7 +96,7 @@ export function EditableAccess({
     () =>
       draft ? (
         <View style={styles.actions}>
-          <Button size="sm" disabled={busy || !draft.length} onPress={submit}>
+          <Button size="sm" disabled={busy || !draft.permissions.length} onPress={submit}>
             {t("deviceList.toggle.save")}
           </Button>
           <Button variant="ghost" size="sm" disabled={busy} onPress={cancel}>
