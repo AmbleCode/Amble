@@ -29,26 +29,26 @@ export const CROSS_HOST_COMPUTER_MAX_BYTES = 2 * 1024 * 1024;
 
 export const CrossHostComputerOperationSchema = z
   .discriminatedUnion("kind", [
-    z.strictObject({ kind: z.literal("read_file"), path: pathValue }),
-    z.strictObject({
+    z.object({ kind: z.literal("read_file"), path: pathValue }),
+    z.object({
       kind: z.literal("write_file"),
       path: pathValue,
       content: z.string().max(1_000_000),
     }),
-    z.strictObject({
+    z.object({
       kind: z.literal("edit_file"),
       path: pathValue,
       oldText: z.string().min(1).max(500_000),
       newText: z.string().max(1_000_000),
     }),
-    z.strictObject({ kind: z.literal("list_files"), path: pathValue }),
-    z.strictObject({
+    z.object({ kind: z.literal("list_files"), path: pathValue }),
+    z.object({
       kind: z.literal("search_files"),
       path: pathValue,
       query: z.string().min(1).max(500),
       caseSensitive: z.boolean().optional(),
     }),
-    z.strictObject({
+    z.object({
       kind: z.literal("run_command"),
       command: z.string().min(1).max(100_000),
       cwd: pathValue.optional(),
@@ -90,11 +90,10 @@ export const CrossHostComputerResultSchema = z
     output: z.unknown().optional(),
     message: z.string().max(4000).optional(),
   })
-  .strict()
   .refine((value) => withinJsonBound(value, CROSS_HOST_COMPUTER_MAX_BYTES), "Result too large");
 export type CrossHostComputerResult = z.infer<typeof CrossHostComputerResultSchema>;
 
-export const CrossHostComputerRegisterRequestSchema = z.strictObject({
+export const CrossHostComputerRegisterRequestSchema = z.object({
   type: z.literal("cross.host.computer.register.request"),
   requestId: id,
   computerId,

@@ -11,10 +11,7 @@ import {
 } from "@getpaseo/protocol/cross-host-computer";
 import { workApprovalPrompt, type WorkApprovalPrompt } from "./approval.js";
 import { OperationAbortedError, runWorkOperation } from "./runner.js";
-import type {
-  WorkComputerClassGrants,
-  WorkOnThisComputerStore,
-} from "./store.js";
+import type { WorkComputerClassGrants, WorkOnThisComputerStore } from "./store.js";
 
 export const WORK_APPROVAL_TIMEOUT_MS = 9 * 60 * 1000;
 const COMPLETED_RESULT_TTL_MS = 10 * 60 * 1000;
@@ -148,11 +145,7 @@ export class WorkOnThisComputerService {
     return this.status(serverId);
   }
 
-  setClass(
-    serverId: string,
-    klass: CrossHostComputerClass,
-    enabled: boolean,
-  ): WorkComputerStatus {
+  setClass(serverId: string, klass: CrossHostComputerClass, enabled: boolean): WorkComputerStatus {
     this.store.setClass(serverId, klass, enabled);
     if (!enabled) {
       this.abortWhere((entry) => entry.serverId === serverId && entry.class === klass);
@@ -303,6 +296,70 @@ export class WorkOnThisComputerService {
     return await entry.promise;
   }
 
+  private async authorize(
+    entry: OperationEntry,
+    operation: CrossHostComputerOperation,
+    input: {
+      serverId: string;
+      agentId?: string;
+      parentWindow?: BrowserWindow | null;
+      computerLabel: string;
+    },
+  ): Promise<CrossHostComputerResult | null> {
+    const { serverId, agentId, computerLabel } = input;
+    const klass = entry.class;
+    const prompt = workApprovalPrompt({
+      computerLabel,
+      ...(agentId ? { agentId } : {}),
+      operation,
+      class: klass,
+    });
+    const dialogController = new AbortController();
+    let timedOut = false;
+    const onStop = () => dialogController.abort();
+    entry.controller.signal.addEventListener("abort", onStop, { once: true });
+    const timer = setTimeout(() => {
+      timedOut = true;
+      dialogController.abort();
+    }, this.approvalTimeoutMs);
+    let response: number | null = null;
+    try {
+      response = await this.showApproval({
+        prompt,
+        signal: dialogController.signal,
+        parentWindow: input.parentWindow ?? null,
+      });
+    } catch {
+      response = null;
+    } finally {
+      clearTimeout(timer);
+      entry.controller.signal.removeEventListener("abort", onStop);
+    }
+    if (entry.controller.signal.aborted) {
+      return {
+        status: "outcome_unknown",
+        message: "Stopped before this request ran; it did not start.",
+      };
+    }
+    if (timedOut) {
+      return {
+        status: "denied",
+        message: "No answer was given in time, so this request was denied.",
+      };
+    }
+    if (response === 0) return null;
+    if (response === 1) {
+      this.addSessionGrant(serverId, agentId, klass);
+      return null;
+    }
+    if (response === 2) {
+      this.store.setClass(serverId, klass, true);
+      this.emit(serverId);
+      return null;
+    }
+    return { status: "denied", message: "The owner denied this request." };
+  }
+
   private async perform(
     entry: OperationEntry,
     operation: CrossHostComputerOperation,
@@ -322,58 +379,15 @@ export class WorkOnThisComputerService {
         message: "This computer is not switched on to let agents on that computer work here.",
       };
     }
-    const granted =
-      record.classes[klass] || this.hasSessionGrant(serverId, agentId, klass);
+    const granted = record.classes[klass] || this.hasSessionGrant(serverId, agentId, klass);
     if (!granted) {
-      const prompt = workApprovalPrompt({
-        computerLabel: record.label ?? serverId,
+      const denied = await this.authorize(entry, operation, {
+        serverId,
         ...(agentId ? { agentId } : {}),
-        operation,
-        class: klass,
+        ...(input.parentWindow !== undefined ? { parentWindow: input.parentWindow } : {}),
+        computerLabel: record.label ?? serverId,
       });
-      const dialogController = new AbortController();
-      let timedOut = false;
-      const onStop = () => dialogController.abort();
-      entry.controller.signal.addEventListener("abort", onStop, { once: true });
-      const timer = setTimeout(() => {
-        timedOut = true;
-        dialogController.abort();
-      }, this.approvalTimeoutMs);
-      let response: number | null = null;
-      try {
-        response = await this.showApproval({
-          prompt,
-          signal: dialogController.signal,
-          parentWindow: input.parentWindow ?? null,
-        });
-      } catch {
-        response = null;
-      } finally {
-        clearTimeout(timer);
-        entry.controller.signal.removeEventListener("abort", onStop);
-      }
-      if (entry.controller.signal.aborted) {
-        return {
-          status: "outcome_unknown",
-          message: "Stopped before this request ran; it did not start.",
-        };
-      }
-      if (timedOut) {
-        return {
-          status: "denied",
-          message: "No answer was given in time, so this request was denied.",
-        };
-      }
-      if (response === 0) {
-        // Allow once: this entry alone, tied to the exact operation built above.
-      } else if (response === 1) {
-        this.addSessionGrant(serverId, agentId, klass);
-      } else if (response === 2) {
-        this.store.setClass(serverId, klass, true);
-        this.emit(serverId);
-      } else {
-        return { status: "denied", message: "The owner denied this request." };
-      }
+      if (denied) return denied;
     }
     if (entry.controller.signal.aborted) {
       return {

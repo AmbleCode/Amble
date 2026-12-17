@@ -4,10 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { CrossHostComputerOperation } from "@getpaseo/protocol/cross-host-computer";
 import { workApprovalPrompt, WORK_APPROVAL_BUTTONS } from "./approval";
-import {
-  WorkOnThisComputerService,
-  type WorkApprovalPresenterInput,
-} from "./index";
+import { WorkOnThisComputerService, type WorkApprovalPresenterInput } from "./index";
 import { OperationAbortedError } from "./runner";
 import { WorkOnThisComputerStore } from "./store";
 
@@ -16,11 +13,16 @@ afterEach(async () => {
   for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
 });
 
-async function setup(options: {
-  response?: number | null | ((input: WorkApprovalPresenterInput) => Promise<number | null>);
-  run?: (operation: CrossHostComputerOperation, options: { signal?: AbortSignal }) => Promise<unknown>;
-  approvalTimeoutMs?: number;
-} = {}) {
+async function setup(
+  options: {
+    response?: number | null | ((input: WorkApprovalPresenterInput) => Promise<number | null>);
+    run?: (
+      operation: CrossHostComputerOperation,
+      options: { signal?: AbortSignal },
+    ) => Promise<unknown>;
+    approvalTimeoutMs?: number;
+  } = {},
+) {
   const root = await mkdtemp(path.join(tmpdir(), "amble-work-service-"));
   roots.push(root);
   const store = new WorkOnThisComputerStore(path.join(root, "work.json"));
@@ -143,7 +145,11 @@ describe("work-on-this-computer service", () => {
     expect(prompts).toHaveLength(3);
     // Turning the switch off clears saved classes.
     service.setEnabled("host-a", "Mac mini", false);
-    expect(service.status("host-a").classes).toEqual({ read: false, change: false, command: false });
+    expect(service.status("host-a").classes).toEqual({
+      read: false,
+      change: false,
+      command: false,
+    });
   });
 
   it("Deny and a timeout deny without running", async () => {
@@ -167,7 +173,7 @@ describe("work-on-this-computer service", () => {
   });
 
   it("Stop during approval cancels before anything runs", async () => {
-    const { service, store, prompts } = await setup({
+    const { service, store } = await setup({
       response: (input) =>
         new Promise((resolve) => {
           promptsSeen();
@@ -196,11 +202,9 @@ describe("work-on-this-computer service", () => {
       if (operation.kind === "list_files") return Promise.resolve({ entries: [] });
       return new Promise<unknown>((_resolve, reject) => {
         started();
-        options.signal?.addEventListener(
-          "abort",
-          () => reject(new OperationAbortedError()),
-          { once: true },
-        );
+        options.signal?.addEventListener("abort", () => reject(new OperationAbortedError()), {
+          once: true,
+        });
       });
     };
     const { service, store, prompts } = await setup({

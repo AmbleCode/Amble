@@ -127,9 +127,7 @@ export function WorkOnThisComputerSettingsSection({ serverId }: { serverId: stri
             {enabled && status && status.active.length > 0 ? (
               <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
                 <View style={settingsStyles.rowContent}>
-                  <Text style={settingsStyles.rowTitle}>
-                    {t("workOnThisComputer.activeTitle")}
-                  </Text>
+                  <Text style={settingsStyles.rowTitle}>{t("workOnThisComputer.activeTitle")}</Text>
                   {status.active.map((operation) => (
                     <Text key={operation.operationId} style={settingsStyles.rowHint}>
                       {t("workOnThisComputer.activeBy", {
@@ -143,9 +141,7 @@ export function WorkOnThisComputerSettingsSection({ serverId }: { serverId: stri
                 <Button
                   variant="outline"
                   size="sm"
-                  onPress={() =>
-                    void run(host.serverId, () => bridge.stop(host.serverId))
-                  }
+                  onPress={() => void run(host.serverId, () => bridge.stop(host.serverId))}
                   accessibilityLabel={t("workOnThisComputer.stop")}
                   testID={`work-on-this-computer-stop-${host.serverId}`}
                 >
@@ -189,9 +185,7 @@ function WorkClassRow({
       <View style={settingsStyles.rowContent}>
         <Text style={settingsStyles.rowTitle}>{label}</Text>
         {klass === "command" ? (
-          <Text style={settingsStyles.rowHint}>
-            {t("workOnThisComputer.classCommandHint")}
-          </Text>
+          <Text style={settingsStyles.rowHint}>{t("workOnThisComputer.classCommandHint")}</Text>
         ) : null}
       </View>
       <Switch

@@ -11,11 +11,7 @@ import {
   type CrossHostComputerResult,
 } from "@getpaseo/protocol/cross-host-computer";
 
-export type CrossHostComputerErrorCode =
-  | "unavailable"
-  | "outcome_unknown"
-  | "busy"
-  | "timeout";
+export type CrossHostComputerErrorCode = "unavailable" | "outcome_unknown" | "busy" | "timeout";
 
 export class CrossHostComputerError extends Error {
   constructor(
@@ -184,7 +180,10 @@ export class CrossHostComputerBroker {
       );
     }
     if (options.signal?.aborted) {
-      throw new CrossHostComputerError("unavailable", "The request was canceled before it was sent.");
+      throw new CrossHostComputerError(
+        "unavailable",
+        "The request was canceled before it was sent.",
+      );
     }
     if (registration.pending.size >= this.maxPendingPerComputer) {
       throw new CrossHostComputerError(
@@ -231,7 +230,10 @@ export class CrossHostComputerBroker {
           // The connection is already gone.
         }
         pending.reject(
-          new CrossHostComputerError("outcome_unknown", "Stopped waiting for that computer; the outcome is unknown."),
+          new CrossHostComputerError(
+            "outcome_unknown",
+            "Stopped waiting for that computer; the outcome is unknown.",
+          ),
         );
       };
       registration.pending.set(operationId, pending);
@@ -258,7 +260,7 @@ export class CrossHostComputerBroker {
   }
 
   close(): void {
-    for (const registration of [...this.registrations.values()]) {
+    for (const registration of Array.from(this.registrations.values())) {
       this.disposeRegistration(registration);
     }
   }

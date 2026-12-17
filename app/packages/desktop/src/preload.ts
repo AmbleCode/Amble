@@ -319,8 +319,7 @@ const desktopBridge = {
       ipcRenderer.invoke("amble:work-on-this-computer:cancel-operation", { operationId }),
     forget: (serverId: string) =>
       ipcRenderer.invoke("amble:work-on-this-computer:forget", { serverId }),
-    execute: (input: unknown) =>
-      ipcRenderer.invoke("amble:work-on-this-computer:execute", input),
+    execute: (input: unknown) => ipcRenderer.invoke("amble:work-on-this-computer:execute", input),
     onStatus: (handler: EventHandler): (() => void) => {
       const listener = (_event: Electron.IpcRendererEvent, payload: unknown) => handler(payload);
       ipcRenderer.on("amble:work-on-this-computer:changed", listener);

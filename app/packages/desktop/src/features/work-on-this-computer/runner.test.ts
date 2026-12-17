@@ -21,7 +21,11 @@ describe("work runner file operations", () => {
   it("reads, writes, edits, lists and searches", async () => {
     const root = await tempDir();
     const file = path.join(root, "notes with space-ä.txt");
-    const written = await runWorkOperation({ kind: "write_file", path: file, content: "hello world" });
+    const written = await runWorkOperation({
+      kind: "write_file",
+      path: file,
+      content: "hello world",
+    });
     expect(written).toMatchObject({ path: file, bytesWritten: 11 });
     expect(await readFile(file, "utf8")).toBe("hello world");
     expect(await runWorkOperation({ kind: "read_file", path: file })).toMatchObject({
@@ -88,7 +92,11 @@ describe("work runner shell command", () => {
 
   it.skipIf(process.platform === "win32")("runs sh commands on macOS and Linux", async () => {
     const root = await tempDir();
-    const result = await runWorkOperation({ kind: "run_command", command: "printf hello", cwd: root });
+    const result = await runWorkOperation({
+      kind: "run_command",
+      command: "printf hello",
+      cwd: root,
+    });
     expect(result).toMatchObject({ exitCode: 0, timedOut: false, stdout: "hello" });
   });
 

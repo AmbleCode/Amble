@@ -27,7 +27,7 @@ function checkSignal(signal: AbortSignal | undefined): void {
 export function expandWorkPath(raw: string): string {
   const value = raw.trim();
   if (!value) throw new Error("Path is required");
-  if (/\0/.test(value)) throw new Error("Path is invalid");
+  if (value.includes("\0")) throw new Error("Path is invalid");
   if (value === "~") return homedir();
   if (value.startsWith("~/") || value.startsWith("~\\")) {
     return path.join(homedir(), value.slice(2));
@@ -55,6 +55,37 @@ async function readFileBounded(
   } finally {
     await handle.close();
   }
+}
+
+async function searchTextFile(
+  full: string,
+  needle: string,
+  caseSensitive: boolean,
+  matches: Array<{ path: string; line: number; text: string }>,
+): Promise<boolean> {
+  let text: string;
+  try {
+    const info = await stat(full);
+    if (info.size === 0 || info.size > 1024 * 1024) return false;
+    const bytes = await readFile(full);
+    if (bytes.includes(0)) return false;
+    text = bytes.toString("utf8");
+  } catch {
+    return false;
+  }
+  const lines = text.split(/\r?\n/);
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] ?? "";
+    const haystack = caseSensitive ? line : line.toLowerCase();
+    if (!haystack.includes(needle)) continue;
+    matches.push({
+      path: full,
+      line: index + 1,
+      text: line.length > 300 ? `${line.slice(0, 300)}…` : line,
+    });
+    if (matches.length >= MAX_SEARCH_MATCHES) return true;
+  }
+  return false;
 }
 
 async function searchFiles(
@@ -92,32 +123,10 @@ async function searchFiles(
         truncated = true;
         break;
       }
-      let text: string;
-      try {
-        const info = await stat(full);
-        if (info.size === 0 || info.size > 1024 * 1024) continue;
-        const bytes = await readFile(full);
-        if (bytes.includes(0)) continue;
-        text = bytes.toString("utf8");
-      } catch {
-        continue;
+      if (await searchTextFile(full, needle, caseSensitive, matches)) {
+        truncated = true;
+        break;
       }
-      const lines = text.split(/\r?\n/);
-      for (let index = 0; index < lines.length; index += 1) {
-        const line = lines[index] ?? "";
-        const haystack = caseSensitive ? line : line.toLowerCase();
-        if (!haystack.includes(needle)) continue;
-        matches.push({
-          path: full,
-          line: index + 1,
-          text: line.length > 300 ? `${line.slice(0, 300)}…` : line,
-        });
-        if (matches.length >= MAX_SEARCH_MATCHES) {
-          truncated = true;
-          break;
-        }
-      }
-      if (truncated) break;
     }
   }
   return { matches, truncated };
@@ -240,6 +249,60 @@ export async function runShellCommand(input: {
   });
 }
 
+async function editFileOperation(
+  rawPath: string,
+  oldText: string,
+  newText: string,
+): Promise<{ path: string; replacements: number }> {
+  const file = expandWorkPath(rawPath);
+  const info = await stat(file);
+  if (!info.isFile()) throw new Error("Not a regular file");
+  if (info.size > 2 * 1024 * 1024) throw new Error("File is too large to edit");
+  const content = await readFile(file, "utf8");
+  const first = content.indexOf(oldText);
+  if (first < 0) throw new Error("oldText was not found");
+  if (content.indexOf(oldText, first + 1) >= 0) {
+    throw new Error("oldText occurs more than once");
+  }
+  const next = content.slice(0, first) + newText + content.slice(first + oldText.length);
+  await writeFile(file, next, "utf8");
+  return { path: file, replacements: 1 };
+}
+
+async function listFilesOperation(
+  rawPath: string,
+  signal: AbortSignal | undefined,
+): Promise<{
+  path: string;
+  entries: Array<{ name: string; kind: string; size?: number }>;
+  truncated: boolean;
+}> {
+  const dir = expandWorkPath(rawPath);
+  const info = await stat(dir);
+  if (!info.isDirectory()) throw new Error("Not a directory");
+  const entries = await readdir(dir, { withFileTypes: true });
+  entries.sort((a, b) => a.name.localeCompare(b.name));
+  const listed = [];
+  for (const entry of entries.slice(0, MAX_LIST_ENTRIES)) {
+    checkSignal(signal);
+    const full = path.join(dir, entry.name);
+    let size: number | undefined;
+    if (entry.isFile()) {
+      try {
+        size = (await stat(full)).size;
+      } catch {
+        size = undefined;
+      }
+    }
+    listed.push({
+      name: entry.name,
+      kind: entry.isDirectory() ? "directory" : entry.isFile() ? "file" : "other",
+      ...(size !== undefined ? { size } : {}),
+    });
+  }
+  return { path: dir, entries: listed, truncated: entries.length > MAX_LIST_ENTRIES };
+}
+
 /** Runs one typed request locally and returns its JSON-serializable output. */
 export async function runWorkOperation(
   operation: CrossHostComputerOperation,
@@ -258,47 +321,10 @@ export async function runWorkOperation(
       await writeFile(file, operation.content, "utf8");
       return { path: file, bytesWritten: Buffer.byteLength(operation.content, "utf8") };
     }
-    case "edit_file": {
-      const file = expandWorkPath(operation.path);
-      const info = await stat(file);
-      if (!info.isFile()) throw new Error("Not a regular file");
-      if (info.size > 2 * 1024 * 1024) throw new Error("File is too large to edit");
-      const content = await readFile(file, "utf8");
-      const first = content.indexOf(operation.oldText);
-      if (first < 0) throw new Error("oldText was not found");
-      if (content.indexOf(operation.oldText, first + 1) >= 0) {
-        throw new Error("oldText occurs more than once");
-      }
-      const next = content.slice(0, first) + operation.newText + content.slice(first + operation.oldText.length);
-      await writeFile(file, next, "utf8");
-      return { path: file, replacements: 1 };
-    }
-    case "list_files": {
-      const dir = expandWorkPath(operation.path);
-      const info = await stat(dir);
-      if (!info.isDirectory()) throw new Error("Not a directory");
-      const entries = await readdir(dir, { withFileTypes: true });
-      entries.sort((a, b) => a.name.localeCompare(b.name));
-      const listed = [];
-      for (const entry of entries.slice(0, MAX_LIST_ENTRIES)) {
-        if (options.signal?.aborted) throw new OperationAbortedError();
-        const full = path.join(dir, entry.name);
-        let size: number | undefined;
-        if (entry.isFile()) {
-          try {
-            size = (await stat(full)).size;
-          } catch {
-            size = undefined;
-          }
-        }
-        listed.push({
-          name: entry.name,
-          kind: entry.isDirectory() ? "directory" : entry.isFile() ? "file" : "other",
-          ...(size !== undefined ? { size } : {}),
-        });
-      }
-      return { path: dir, entries: listed, truncated: entries.length > MAX_LIST_ENTRIES };
-    }
+    case "edit_file":
+      return editFileOperation(operation.path, operation.oldText, operation.newText);
+    case "list_files":
+      return listFilesOperation(operation.path, options.signal);
     case "search_files": {
       const dir = expandWorkPath(operation.path);
       const info = await stat(dir);
@@ -313,14 +339,13 @@ export async function runWorkOperation(
     }
     case "run_command": {
       const cwd = expandWorkPath(operation.cwd ?? "~");
-      const result = await runShellCommand({
+      return runShellCommand({
         command: operation.command,
         cwd,
         timeoutMs: operation.timeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS,
         ...(options.signal ? { signal: options.signal } : {}),
         ...(options.platform ? { platform: options.platform } : {}),
       });
-      return result;
     }
   }
 }

@@ -6,11 +6,11 @@ import {
   type CrossHostComputerOperation,
   type CrossHostComputerResult,
 } from "@getpaseo/protocol/cross-host-computer";
-import type { PaseoToolExecutionContext, PaseoToolResult } from "../../../server/agent/tools/types.js";
-import {
-  CrossHostComputerError,
-  type CrossHostComputerBroker,
-} from "./broker.js";
+import type {
+  PaseoToolExecutionContext,
+  PaseoToolResult,
+} from "../../../server/agent/tools/types.js";
+import { CrossHostComputerError, type CrossHostComputerBroker } from "./broker.js";
 
 type Register = (
   name: string,
@@ -28,11 +28,7 @@ const computerField = z
   .min(1)
   .max(128)
   .describe("The computer id from list_work_computers");
-const pathField = z
-  .string()
-  .min(1)
-  .max(4096)
-  .describe("Absolute path or ~/ path on that computer");
+const pathField = z.string().min(1).max(4096).describe("Absolute path or ~/ path on that computer");
 
 export function registerWorkOnThisComputerTools(
   register: Register,
@@ -97,8 +93,7 @@ export function registerWorkOnThisComputerTools(
         "Read a text file on a computer offering to work (from list_work_computers). The owner of that computer is asked before read files is allowed there unless they already allowed it for this chat/computer. Paths are absolute or ~/ on that computer. Large files are truncated and say so.",
       inputSchema: z.strictObject({ computer: computerField, path: pathField }),
     },
-    async ({ computer, path }, context) =>
-      run({ kind: "read_file", path }, computer, context),
+    async ({ computer, path }, context) => run({ kind: "read_file", path }, computer, context),
   );
 
   register(
@@ -193,6 +188,50 @@ export function registerWorkOnThisComputerTools(
   );
 }
 
+function describeListFiles(
+  prefix: string,
+  pathValue: string,
+  output: Record<string, unknown>,
+): string {
+  const entries = Array.isArray(output.entries) ? output.entries : [];
+  const lines = entries.map((entry) => {
+    const item = entry as { name?: string; kind?: string; size?: number };
+    const size = typeof item.size === "number" ? ` (${item.size} bytes)` : "";
+    return `${item.kind === "directory" ? "[dir]" : "     "} ${item.name ?? ""}${size}`;
+  });
+  return `${prefix}listed ${pathValue}\n${lines.join("\n")}`;
+}
+
+function describeSearchFiles(
+  prefix: string,
+  pathValue: string,
+  query: string,
+  output: Record<string, unknown>,
+): string {
+  const matches = Array.isArray(output.matches) ? output.matches : [];
+  const lines = matches.map((match) => {
+    const item = match as { path?: string; line?: number; text?: string };
+    return `${item.path ?? ""}:${item.line ?? 0}: ${item.text ?? ""}`;
+  });
+  const suffix = output.truncated ? " (truncated)" : "";
+  return `${prefix}searched ${pathValue} for "${query}"${suffix}\n${lines.join("\n")}`;
+}
+
+function describeRunCommand(
+  prefix: string,
+  command: string,
+  output: Record<string, unknown>,
+): string {
+  const stdout = typeof output.stdout === "string" ? output.stdout : "";
+  const stderr = typeof output.stderr === "string" ? output.stderr : "";
+  const parts = [`${prefix}ran \`${command}\` (exit ${String(output.exitCode ?? "?")})`];
+  if (output.timedOut) parts.push("timed out and was stopped");
+  if (output.truncated) parts.push("output was cut to the tail");
+  if (stdout) parts.push(stdout);
+  if (stderr) parts.push(`stderr:\n${stderr}`);
+  return parts.join("\n");
+}
+
 export function describeResult(
   label: string,
   operation: CrossHostComputerOperation,
@@ -214,39 +253,13 @@ export function describeResult(
       return `${prefix}wrote ${operation.path} (${String(output.bytesWritten ?? 0)} bytes)`;
     case "edit_file":
       return `${prefix}edited ${operation.path}`;
-    case "list_files": {
-      const entries = Array.isArray(output.entries) ? output.entries : [];
-      const lines = entries.map((entry) => {
-        const item = entry as { name?: string; kind?: string; size?: number };
-        return `${item.kind === "directory" ? "[dir]" : "     "} ${item.name ?? ""}${
-          typeof item.size === "number" ? ` (${item.size} bytes)` : ""
-        }`;
-      });
-      return `${prefix}listed ${operation.path}\n${lines.join("\n")}`;
-    }
-    case "search_files": {
-      const matches = Array.isArray(output.matches) ? output.matches : [];
-      const lines = matches.map((match) => {
-        const item = match as { path?: string; line?: number; text?: string };
-        return `${item.path ?? ""}:${item.line ?? 0}: ${item.text ?? ""}`;
-      });
-      return `${prefix}searched ${operation.path} for "${operation.query}"${
-        output.truncated ? " (truncated)" : ""
-      }\n${lines.join("\n")}`;
-    }
-    case "run_command": {
-      const stdout = typeof output.stdout === "string" ? output.stdout : "";
-      const stderr = typeof output.stderr === "string" ? output.stderr : "";
-      const parts = [`${prefix}ran \`${operation.command}\` (exit ${String(output.exitCode ?? "?")})`];
-      if (output.timedOut) parts.push("timed out and was stopped");
-      if (output.truncated) parts.push("output was cut to the tail");
-      if (stdout) parts.push(stdout);
-      if (stderr) parts.push(`stderr:\n${stderr}`);
-      return parts.join("\n");
-    }
+    case "list_files":
+      return describeListFiles(prefix, operation.path, output);
+    case "search_files":
+      return describeSearchFiles(prefix, operation.path, operation.query, output);
+    case "run_command":
+      return describeRunCommand(prefix, operation.command, output);
   }
 }
 
-export {
-  CrossHostComputerOperationSchema,
-};
+export { CrossHostComputerOperationSchema };

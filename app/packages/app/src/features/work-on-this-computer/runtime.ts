@@ -34,8 +34,7 @@ export function mountWorkOnThisComputerBridge(
   };
 
   const supported = () =>
-    useSessionStore.getState().sessions[serverId]?.serverInfo?.features?.crossHostComputer ===
-    true;
+    useSessionStore.getState().sessions[serverId]?.serverInfo?.features?.crossHostComputer === true;
 
   const attach = (status: DesktopWorkComputerStatus) => {
     if (disposed || observation || starting) return;
@@ -64,7 +63,7 @@ export function mountWorkOnThisComputerBridge(
                 ...(payload.agentId ? { agentId: payload.agentId } : {}),
               })
               .then((result) => {
-                if (disposed) return;
+                if (disposed) return undefined;
                 void client.crossHostComputer
                   .reply({
                     subscriptionId: payload.subscriptionId,
@@ -72,6 +71,7 @@ export function mountWorkOnThisComputerBridge(
                     result,
                   })
                   .catch(() => {});
+                return undefined;
               })
               .catch(() => {
                 if (disposed) return;
@@ -99,6 +99,7 @@ export function mountWorkOnThisComputerBridge(
       void registration.ready.then(
         () => {
           starting = false;
+          return undefined;
         },
         () => {
           starting = false;

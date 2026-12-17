@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { PaseoToolResult } from "../../../server/agent/tools/types.js";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import type { SessionDelivery } from "../../../server/session/owned-subscriptions/index.js";
 import {
@@ -45,7 +46,11 @@ describe("cross-host computer broker", () => {
     expect(broker.listComputers()).toEqual([
       { computerId: "laptop-1", label: "Laptop", classes: ["read", "change", "command"] },
     ]);
-    const running = broker.execute("laptop-1", { kind: "read_file", path: "/tmp/a" }, { agentId: "agent-9" });
+    const running = broker.execute(
+      "laptop-1",
+      { kind: "read_file", path: "/tmp/a" },
+      { agentId: "agent-9" },
+    );
     expect(fake.sent).toHaveLength(1);
     expect(fake.sent[0]).toMatchObject({
       class: "read",
@@ -56,7 +61,9 @@ describe("cross-host computer broker", () => {
     // A reply through another subscription or for another operation is refused.
     expect(broker.receiveReply("other-sub", operationId, { status: "ok" })).toBe(false);
     expect(broker.receiveReply("sub-1", "other-op", { status: "ok" })).toBe(false);
-    expect(broker.receiveReply("sub-1", operationId, { status: "ok", output: { content: "hi" } })).toBe(true);
+    expect(
+      broker.receiveReply("sub-1", operationId, { status: "ok", output: { content: "hi" } }),
+    ).toBe(true);
     expect(await running).toEqual({
       result: { status: "ok", output: { content: "hi" } },
       label: "Laptop",
@@ -66,7 +73,9 @@ describe("cross-host computer broker", () => {
 
   it("returns unavailable without a computer and outcome unknown when the connection drops", async () => {
     const broker = new CrossHostComputerBroker({ timeoutMs: 1000 });
-    await expect(broker.execute("missing", { kind: "list_files", path: "/" }, {})).rejects.toMatchObject({
+    await expect(
+      broker.execute("missing", { kind: "list_files", path: "/" }, {}),
+    ).rejects.toMatchObject({
       code: "unavailable",
     });
     const controller = new AbortController();
@@ -87,7 +96,11 @@ describe("cross-host computer broker", () => {
     const fake = fakeTransport();
     broker.register(fake.transport, new AbortController().signal);
     const caller = new AbortController();
-    const running = broker.execute("laptop-1", { kind: "run_command", command: "sleep 10" }, { signal: caller.signal });
+    const running = broker.execute(
+      "laptop-1",
+      { kind: "run_command", command: "sleep 10" },
+      { signal: caller.signal },
+    );
     const operationId = fake.sent[0]!.operationId;
     caller.abort();
     await expect(running).rejects.toMatchObject({ code: "outcome_unknown" });
@@ -114,11 +127,14 @@ describe("cross-host computer broker", () => {
 
 describe("work-on-this-computer tools", () => {
   function tools(broker: CrossHostComputerBroker) {
-    const map = new Map<string, (input: unknown, context?: { signal?: AbortSignal }) => Promise<any>>();
-    registerWorkOnThisComputerTools(
-      (name, _config, handler) => map.set(name, handler),
-      { broker, callerAgentId: "agent-3" },
-    );
+    const map = new Map<
+      string,
+      (input: unknown, context?: { signal?: AbortSignal }) => Promise<PaseoToolResult>
+    >();
+    registerWorkOnThisComputerTools((name, _config, handler) => map.set(name, handler), {
+      broker,
+      callerAgentId: "agent-3",
+    });
     return map;
   }
 
@@ -220,7 +236,10 @@ describe("work-on-this-computer session", () => {
       },
     ]);
     const running = broker.execute("laptop-1", { kind: "run_command", command: "echo hi" }, {});
-    const execute = ownerEmits[0] as Extract<SessionOutboundMessage, { type: "cross.host.computer.execute" }>;
+    const execute = ownerEmits[0] as Extract<
+      SessionOutboundMessage,
+      { type: "cross.host.computer.execute" }
+    >;
     expect(execute.type).toBe("cross.host.computer.execute");
     expect(execute.payload).toMatchObject({
       subscriptionId: "sub-1",
@@ -243,7 +262,10 @@ describe("work-on-this-computer session", () => {
         type: "cross.host.computer.reply",
         subscriptionId: "sub-1",
         operationId: execute.payload.operationId,
-        result: { status: "ok", output: { exitCode: 0, stdout: "hi", stderr: "", timedOut: false, truncated: false } },
+        result: {
+          status: "ok",
+          output: { exitCode: 0, stdout: "hi", stderr: "", timedOut: false, truncated: false },
+        },
       },
       source,
     );

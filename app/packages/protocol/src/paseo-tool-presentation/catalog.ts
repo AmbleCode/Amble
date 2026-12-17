@@ -10,7 +10,11 @@
 type ToolInput = Readonly<Record<string, unknown>>;
 
 /** `targetAgent` is the target agent's title when known, else its ID. */
-export type PaseoToolContext = (input: ToolInput, targetAgent: string | undefined) => unknown;
+export type PaseoToolContext = (
+  input: ToolInput,
+  targetAgent: string | undefined,
+  output?: unknown,
+) => unknown;
 
 export interface PaseoToolDetailSpec {
   promptField?: string;
@@ -114,6 +118,33 @@ function viewportContext(): PaseoToolContext {
     typeof input.width === "number" && typeof input.height === "number"
       ? `${input.width}×${input.height}`
       : undefined;
+}
+
+function readOnComputer(output: unknown, input: ToolInput): string | undefined {
+  if (typeof output === "object" && output !== null && !Array.isArray(output)) {
+    const record = output as Record<string, unknown>;
+    const structured = record.structuredContent;
+    if (typeof structured === "object" && structured !== null && !Array.isArray(structured)) {
+      const onComputer = (structured as Record<string, unknown>).onComputer;
+      if (typeof onComputer === "string" && onComputer.trim().length > 0) return onComputer.trim();
+    }
+    if (typeof record.onComputer === "string" && record.onComputer.trim().length > 0) {
+      return record.onComputer.trim();
+    }
+  }
+  return typeof input.computer === "string" && input.computer.trim().length > 0
+    ? input.computer.trim()
+    : undefined;
+}
+
+function workComputerContext(targetKey: string): PaseoToolContext {
+  return (input, _agent, output) => {
+    const computer = readOnComputer(output, input);
+    const target = isPresent(input[targetKey]) ? String(input[targetKey]) : undefined;
+    const prefix = computer ? `On ${computer}` : undefined;
+    if (prefix && target) return `${prefix} · ${target}`;
+    return prefix ?? target;
+  };
 }
 
 function isPresent(value: unknown): boolean {
@@ -516,6 +547,48 @@ export const PASEO_TOOL_CATALOG = {
   preview_press_button: browser("Press device button", "Pressed device button", field("button")),
   preview_rotate: browser("Rotate app preview", "Rotated app preview", field("orientation")),
   preview_logs: browser("Read app preview logs", "Read app preview logs"),
+
+  // Work on this computer (#16)
+  list_work_computers: {
+    label: "List computers",
+    completedLabel: "Listed computers",
+  },
+  work_computer_read_file: {
+    label: "Read file",
+    completedLabel: "Read file",
+    context: workComputerContext("path"),
+    detail: { inputOrder: ["computer", "path"] },
+  },
+  work_computer_write_file: {
+    label: "Write file",
+    completedLabel: "Wrote file",
+    context: workComputerContext("path"),
+    detail: { inputOrder: ["computer", "path"] },
+  },
+  work_computer_edit_file: {
+    label: "Edit file",
+    completedLabel: "Edited file",
+    context: workComputerContext("path"),
+    detail: { inputOrder: ["computer", "path"] },
+  },
+  work_computer_list_files: {
+    label: "List folder",
+    completedLabel: "Listed folder",
+    context: workComputerContext("path"),
+    detail: { inputOrder: ["computer", "path"] },
+  },
+  work_computer_search_files: {
+    label: "Search files",
+    completedLabel: "Searched files",
+    context: workComputerContext("query"),
+    detail: { inputOrder: ["computer", "path", "query", "caseSensitive"] },
+  },
+  work_computer_run_command: {
+    label: "Run command",
+    completedLabel: "Ran command",
+    context: workComputerContext("command"),
+    detail: { inputOrder: ["computer", "command", "cwd", "timeoutMs"] },
+  },
 } satisfies Record<string, PaseoToolEntry>;
 
 export type PaseoToolName = keyof typeof PASEO_TOOL_CATALOG;

@@ -29,6 +29,7 @@ export function WorkOnThisComputerIndicator() {
         .status(host.serverId)
         .then((status) => {
           if (status.active.length > 0 || status.enabled) apply(status);
+          return undefined;
         })
         .catch(() => {});
     }

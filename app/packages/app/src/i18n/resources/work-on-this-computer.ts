@@ -26,7 +26,8 @@ export const workOnThisComputerResources = {
     noHosts: "Empareja otro ordenador para que sus agentes trabajen en este.",
     hostSwitch: "Permitir que los agentes de {{computer}} trabajen en este ordenador",
     hostOff: "Desactivado. Ese ordenador no aprende nada sobre este.",
-    hostOn: "Activado. Cada solicitud pregunta antes de leer, cambiar archivos o ejecutar comandos.",
+    hostOn:
+      "Activado. Cada solicitud pregunta antes de leer, cambiar archivos o ejecutar comandos.",
     terminalWarning: "Puede hacer cualquier cosa que tú puedas hacer en una terminal aquí.",
     classRead: "Leer archivos",
     classChange: "Cambiar archivos",
@@ -43,7 +44,8 @@ export const workOnThisComputerResources = {
     noHosts: "Appairez un autre ordinateur pour que ses agents travaillent sur celui-ci.",
     hostSwitch: "Autoriser les agents de {{computer}} à travailler sur cet ordinateur",
     hostOff: "Désactivé. Cet ordinateur n'apprend rien sur celui-ci.",
-    hostOn: "Activé. Chaque demande pose la question avant de lire, modifier des fichiers ou lancer des commandes.",
+    hostOn:
+      "Activé. Chaque demande pose la question avant de lire, modifier des fichiers ou lancer des commandes.",
     terminalWarning: "Il peut faire tout ce que vous pouvez faire dans un terminal ici.",
     classRead: "Lire des fichiers",
     classChange: "Modifier des fichiers",
@@ -77,7 +79,8 @@ export const workOnThisComputerResources = {
     noHosts: "Свяжите другой компьютер, чтобы его агенты могли работать на этом.",
     hostSwitch: "Разрешить агентам {{computer}} работать на этом компьютере",
     hostOff: "Выключено. Тот компьютер ничего не узнаёт об этом.",
-    hostOn: "Включено. Перед чтением, изменением файлов или запуском команд запрашивается разрешение.",
+    hostOn:
+      "Включено. Перед чтением, изменением файлов или запуском команд запрашивается разрешение.",
     terminalWarning: "Он может делать всё, что вы можете делать в терминале здесь.",
     classRead: "Чтение файлов",
     classChange: "Изменение файлов",
@@ -125,7 +128,8 @@ export const workOnThisComputerResources = {
   ja: {
     title: "このコンピューターで作業",
     hint: "ペアリング済みのどのコンピューターのエージェントにこのコンピューターでの作業を許すか選びます。コンピューターごとに個別のスイッチがあります。",
-    noHosts: "別のコンピューターをペアリングすると、そのエージェントがこのコンピューターで作業できます。",
+    noHosts:
+      "別のコンピューターをペアリングすると、そのエージェントがこのコンピューターで作業できます。",
     hostSwitch: "{{computer}} のエージェントにこのコンピューターでの作業を許可",
     hostOff: "オフ。そのコンピューターにはこのコンピューターの情報が伝わりません。",
     hostOn: "オン。ファイルの読み取り、変更、コマンドの実行の前に確認します。",

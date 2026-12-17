@@ -100,11 +100,7 @@ export function registerDesktopWorkOnThisComputer(
   handle(WORK_ON_THIS_COMPUTER_CHANNELS.setEnabled, (_event, input) => {
     const data = record(input);
     const label = typeof data.label === "string" ? data.label.slice(0, 120) : undefined;
-    return service.setEnabled(
-      readServerId(data.serverId),
-      label,
-      data.enabled === true,
-    );
+    return service.setEnabled(readServerId(data.serverId), label, data.enabled === true);
   });
   handle(WORK_ON_THIS_COMPUTER_CHANNELS.setClass, (_event, input) => {
     const data = record(input);

@@ -530,7 +530,9 @@ export interface PaseoToolHostDependencies {
   // COMPAT(legacyBrowserToolsOption): added in v0.18.2, prefer toolsConfig.groups.browser.
   browserToolsEnabled?: boolean;
   browserToolsBroker?: BrowserToolsBroker | null;
-  workOnThisComputerBroker?: import("../../../features/cross-host/work-on-this-computer/index.js").CrossHostComputerBroker | null;
+  workOnThisComputerBroker?:
+    | import("../../../features/cross-host/work-on-this-computer/index.js").CrossHostComputerBroker
+    | null;
   paseoToolPolicy?: ProviderPaseoToolsPolicy;
   paseoHome?: string;
   worktreesRoot?: string;

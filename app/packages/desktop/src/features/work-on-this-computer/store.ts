@@ -55,7 +55,9 @@ export class WorkOnThisComputerStore {
     if (this.loaded) return;
     this.loaded = true;
     try {
-      const raw = JSON.parse(fs.readFileSync(this.filePath, "utf8")) as Partial<WorkComputerStoreState>;
+      const raw = JSON.parse(
+        fs.readFileSync(this.filePath, "utf8"),
+      ) as Partial<WorkComputerStoreState>;
       const hosts: Record<string, WorkComputerHostRecord> = {};
       if (raw && typeof raw === "object" && raw.hosts && typeof raw.hosts === "object") {
         for (const [serverId, value] of Object.entries(raw.hosts)) {
@@ -106,12 +108,20 @@ export class WorkOnThisComputerStore {
     return { serverId, enabled: false, classes: emptyClasses(), updatedAt: 0 };
   }
 
-  setEnabled(serverId: string, label: string | undefined, enabled: boolean): WorkComputerHostRecord {
+  setEnabled(
+    serverId: string,
+    label: string | undefined,
+    enabled: boolean,
+  ): WorkComputerHostRecord {
     this.load();
     const current = this.get(serverId);
     const next: WorkComputerHostRecord = {
       serverId,
-      ...(label?.trim() ? { label: label.trim().slice(0, 120) } : current.label ? { label: current.label } : {}),
+      ...(label?.trim()
+        ? { label: label.trim().slice(0, 120) }
+        : current.label
+          ? { label: current.label }
+          : {}),
       enabled,
       classes: enabled ? { ...current.classes } : emptyClasses(),
       updatedAt: Date.now(),
@@ -121,7 +131,11 @@ export class WorkOnThisComputerStore {
     return { ...next, classes: { ...next.classes } };
   }
 
-  setClass(serverId: string, klass: CrossHostComputerClass, enabled: boolean): WorkComputerHostRecord {
+  setClass(
+    serverId: string,
+    klass: CrossHostComputerClass,
+    enabled: boolean,
+  ): WorkComputerHostRecord {
     this.load();
     if (!(CROSS_HOST_COMPUTER_CLASSES as readonly string[]).includes(klass)) {
       throw new Error("Invalid class");

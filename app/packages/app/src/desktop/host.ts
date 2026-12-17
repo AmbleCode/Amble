@@ -165,7 +165,11 @@ export interface DesktopWorkComputerStatus {
 
 export interface DesktopWorkOnThisComputerBridge {
   status: (serverId: string) => Promise<DesktopWorkComputerStatus>;
-  setEnabled: (input: { serverId: string; label?: string; enabled: boolean }) => Promise<DesktopWorkComputerStatus>;
+  setEnabled: (input: {
+    serverId: string;
+    label?: string;
+    enabled: boolean;
+  }) => Promise<DesktopWorkComputerStatus>;
   setClass: (input: {
     serverId: string;
     class: "read" | "change" | "command";

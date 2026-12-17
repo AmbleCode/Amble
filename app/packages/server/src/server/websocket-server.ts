@@ -1057,7 +1057,9 @@ export class VoiceAssistantWebSocketServer {
   private unsubscribePasswordChange: (() => void) | null = null;
   private unsubscribeTerminalActivity: (() => void) | null = null;
   private readonly browserToolsBroker: BrowserToolsBroker | null;
-  private readonly workOnThisComputerBroker: import("../features/cross-host/work-on-this-computer/index.js").CrossHostComputerBroker | null;
+  private readonly workOnThisComputerBroker:
+    | import("../features/cross-host/work-on-this-computer/index.js").CrossHostComputerBroker
+    | null;
   private readonly hubRelationships: HubRelationshipManagement | null;
   private connectionLifecycle: "starting" | "accepting" | "stopping" = "accepting";
   private readonly advertiseDaemonStatusRpc: boolean;
@@ -1138,7 +1140,9 @@ export class VoiceAssistantWebSocketServer {
     pushNotifications?: PushNotifications,
     tunnelManager?: TunnelManager | null,
     agentMessageQueueStore?: AgentMessageQueueStore,
-    workOnThisComputerBroker?: import("../features/cross-host/work-on-this-computer/index.js").CrossHostComputerBroker | null,
+    workOnThisComputerBroker?:
+      | import("../features/cross-host/work-on-this-computer/index.js").CrossHostComputerBroker
+      | null,
   ) {
     this.logger = logger.child({ module: "websocket-server" });
     // Amble: a tunnel never connects back to this daemon's own listener.
