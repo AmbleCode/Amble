@@ -4143,6 +4143,8 @@ async function assemblePaseoDaemon({
     manager: managerHost?.tools,
     terminalManager,
     agentTerminals,
+    callerPrincipalPermissions: (principalId) =>
+      remoteOwner.access.requirePrincipal(principalId).permissions,
     getDaemonTcpPort: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
     scheduleService: senderSchedules.recording(scheduleService, runtime.callerAgentId),
     // `get_usage_status` answers from what the usage registry already holds; it never fetches.

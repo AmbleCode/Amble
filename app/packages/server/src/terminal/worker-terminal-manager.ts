@@ -10,6 +10,7 @@ import { writtenDuringThisBoot } from "../server/pid-lock.js";
 import type { WorkerTerminalState } from "./terminal-worker-protocol.js";
 import type { TerminalActivity, TerminalActivityState } from "@getpaseo/protocol/terminal-activity";
 import { deriveTerminalActivityStatusBucket } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalActivityExplain } from "./terminal-activity-explain.js";
 import type {
   ClientMessage,
   ServerMessage,
@@ -919,6 +920,15 @@ export function createWorkerTerminalManager(
       }
       await sendRequest({ type: "setActivity", terminalId: id, state });
       return true;
+    },
+
+    async explainTerminalActivity(id: string): Promise<TerminalActivityExplain | null> {
+      if (!recordsById.has(id)) return null;
+      if ((worker.protocolVersion ?? TERMINAL_WORKER_PROTOCOL_VERSION) < 8) return null;
+      return (await sendRequest({
+        type: "explainActivity",
+        terminalId: id,
+      })) as TerminalActivityExplain | null;
     },
 
     async clearTerminalAttention(id: string): Promise<boolean> {

@@ -34,6 +34,7 @@ const AGENT_TOOL_NAMES = [
   "create_workspace",
   "delete_heartbeat",
   "delete_schedule",
+  "explain_terminal_activity",
   "get_agent_activity",
   "get_agent_status",
   "get_capabilities",

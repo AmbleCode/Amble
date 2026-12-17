@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalReplayOptions } from "./terminal-replay.js";
 import type { TerminalRestoreOptions } from "./terminal-restore.js";
 import type { TerminalReplayMetadata } from "./terminal-replay.js";
@@ -365,7 +366,7 @@ describe("terminal-session-controller legacy terminal creation", () => {
 describe("terminal-session-controller with terminals held by a newer Paseo", () => {
   const incompatible = new TerminalWorkerIncompatibleError({
     paseoVersion: "9.9.9",
-    protocolVersion: 7,
+    protocolVersion: 8,
   });
 
   function incompatibleManager(): TerminalManager {

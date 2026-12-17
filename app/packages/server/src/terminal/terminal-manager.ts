@@ -18,6 +18,7 @@ import { assertAbsolutePath, isSameOrDescendantPath } from "../server/path-utils
 import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
 import type { TerminalActivity, TerminalActivityState } from "@getpaseo/protocol/terminal-activity";
 import { deriveTerminalActivityStatusBucket } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalActivityExplain } from "./terminal-activity-explain.js";
 
 export interface TerminalListItem {
   id: string;
@@ -104,6 +105,7 @@ export interface TerminalManager {
   ): Promise<TerminalReplayMetadata | null>;
   setTerminalTitle(id: string, title: string): boolean;
   setTerminalActivity(id: string, state: TerminalActivityState): Promise<boolean>;
+  explainTerminalActivity?(id: string): Promise<TerminalActivityExplain | null>;
   clearTerminalAttention(id: string): Promise<boolean>;
   killTerminal(id: string): void;
   killTerminalAndWait(
@@ -478,6 +480,10 @@ export function createTerminalManager(
 
       session.setActivity(state);
       return true;
+    },
+
+    async explainTerminalActivity(id: string): Promise<TerminalActivityExplain | null> {
+      return terminalsById.get(id)?.explainActivity?.() ?? null;
     },
 
     async clearTerminalAttention(id: string): Promise<boolean> {

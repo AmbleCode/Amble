@@ -7,6 +7,10 @@ import {
   type UntrustedWorkspaceSource,
 } from "../../../server/workspace-automation-gate.js";
 import type { HarnessToolDefinition } from "../../../server/agent/providers/remote/harness/vendor-client.js";
+import {
+  assertTerminalNotWaitingForHumanApproval,
+  assertTerminalWithinAgentWorkspace,
+} from "../../../terminal/terminal-authority.js";
 import type { HarnessWorkspaceToolResult } from "../../../server/agent/providers/remote/harness/workspace-tools.js";
 
 /** The execution daemon owns this service. The lending daemon never receives it. */
@@ -17,13 +21,19 @@ export interface RemoteTerminalRunActor {
 export interface RemoteTerminalHost {
   manager: Pick<
     TerminalManager,
-    "createTerminal" | "getTerminal" | "getTerminals" | "captureTerminal" | "killTerminalAndWait"
+    | "createTerminal"
+    | "getTerminal"
+    | "getTerminals"
+    | "captureTerminal"
+    | "killTerminalAndWait"
+    | "explainTerminalActivity"
   >;
   authorize(input: {
     agentId: string;
     workspaceId: string;
     cwd: string;
     actor?: RemoteTerminalRunActor;
+    permission?: "workspace.read" | "workspace.write";
   }): Promise<void>;
   registerAgentSession(agentId: string, close: () => Promise<void>): () => void;
   revokeAgent(agentId: string): Promise<void>;
@@ -77,7 +87,8 @@ export function createRemoteTerminalHost(authority: RemoteTerminalAuthority): Re
       if (outcomes.some((outcome) => outcome.status === "rejected"))
         throw new Error("REMOTE_TERMINAL_CLEANUP_FAILED");
     },
-    async authorize({ agentId, workspaceId, cwd, actor }) {
+    async authorize({ agentId, workspaceId, cwd, actor, permission }) {
+      const requiredPermission = permission ?? "workspace.write";
       const agent = authority.getAgent(agentId);
       if (!agent || agent.workspaceId !== workspaceId || resolve(agent.cwd) !== resolve(cwd))
         throw new Error("REMOTE_TERMINAL_DENIED");
@@ -95,8 +106,11 @@ export function createRemoteTerminalHost(authority: RemoteTerminalAuthority): Re
       const principalId = principalForTerminalRun(agent.owner, actor);
       if (principalId) {
         const principal = authority.requirePrincipal(principalId);
-        if (!principal.permissions.includes("workspace.write"))
-          throw new Error("REMOTE_TERMINAL_DENIED");
+        const hasPermission =
+          principal.permissions.includes("workspace.write") ||
+          (requiredPermission === "workspace.read" &&
+            principal.permissions.includes("workspace.read"));
+        if (!hasPermission) throw new Error("REMOTE_TERMINAL_DENIED");
         if (principal.developer && !principal.developer.projectIds.includes(workspace.projectId))
           throw new Error("REMOTE_TERMINAL_DENIED");
       }
@@ -119,7 +133,7 @@ export interface RemoteTerminalTools {
 const TERMINAL_TOOLS: HarnessToolDefinition[] = [
   {
     name: "list_terminals",
-    description: "List terminal sessions created by this agent in its current workspace.",
+    description: "List terminal sessions in this workspace.",
     parameters: { type: "object", properties: {}, additionalProperties: false },
   },
   {
@@ -133,7 +147,7 @@ const TERMINAL_TOOLS: HarnessToolDefinition[] = [
   },
   {
     name: "capture_terminal",
-    description: "Read recent plain-text output from a terminal created by this agent.",
+    description: "Read recent plain-text output from a terminal in this workspace.",
     parameters: {
       type: "object",
       properties: { terminalId: { type: "string" } },
@@ -143,7 +157,8 @@ const TERMINAL_TOOLS: HarnessToolDefinition[] = [
   },
   {
     name: "send_terminal_keys",
-    description: "Send text or a special key to a terminal created by this agent.",
+    description:
+      "Send text or a special key to a workspace terminal, never one waiting for human approval.",
     parameters: {
       type: "object",
       properties: {
@@ -158,6 +173,17 @@ const TERMINAL_TOOLS: HarnessToolDefinition[] = [
   {
     name: "kill_terminal",
     description: "Stop a terminal created by this agent and wait for it to exit.",
+    parameters: {
+      type: "object",
+      properties: { terminalId: { type: "string" } },
+      required: ["terminalId"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "explain_terminal_activity",
+    description:
+      "Explain how a workspace terminal's activity status was detected (hook, screen manifest, foreground process and rules).",
     parameters: {
       type: "object",
       properties: { terminalId: { type: "string" } },
@@ -200,13 +226,18 @@ export function createRemoteTerminalTools(input: {
     input.assertActive();
     assertTurnActive?.();
   };
-  const authorize = async (assertTurnActive?: () => void, actor?: RemoteTerminalRunActor) => {
+  const authorize = async (
+    assertTurnActive?: () => void,
+    actor?: RemoteTerminalRunActor,
+    permission: "workspace.read" | "workspace.write" = "workspace.write",
+  ) => {
     assertLive(assertTurnActive);
     await input.host.authorize({
       agentId: input.agentId,
       workspaceId: input.workspaceId,
       cwd: input.cwd,
       actor,
+      permission,
     });
     assertLive(assertTurnActive);
   };
@@ -214,6 +245,21 @@ export function createRemoteTerminalTools(input: {
     const terminal = input.host.manager.getTerminal(terminalId);
     if (!owned.has(terminalId) || !terminal || terminal.workspaceId !== input.workspaceId)
       throw new Error("REMOTE_TERMINAL_DENIED");
+    return terminal;
+  };
+  const workspaceTerminal = (terminalId: string) => {
+    const terminal = input.host.manager.getTerminal(terminalId);
+    if (!terminal || terminal.workspaceId !== input.workspaceId)
+      throw new Error("REMOTE_TERMINAL_DENIED");
+    try {
+      assertTerminalWithinAgentWorkspace({
+        terminal,
+        agent: { workspaceId: input.workspaceId, cwd: input.cwd },
+        workspaceCwd: input.cwd,
+      });
+    } catch {
+      throw new Error("REMOTE_TERMINAL_DENIED");
+    }
     return terminal;
   };
   const stopOwned = (): Promise<void> => {
@@ -241,100 +287,153 @@ export function createRemoteTerminalTools(input: {
     return cleanup;
   };
 
+  const READ_ONLY_REMOTE_TERMINAL_TOOLS = new Set([
+    "list_terminals",
+    "capture_terminal",
+    "explain_terminal_activity",
+  ]);
+
+  const listTerminals = async (assertTurnActive?: () => void, actor?: RemoteTerminalRunActor) => {
+    const sessions = await input.host.manager.getTerminals(input.cwd, {
+      workspaceId: input.workspaceId,
+    });
+    await authorize(assertTurnActive, actor, "workspace.read");
+    return result({
+      terminals: sessions.map((session) => ({
+        id: session.id,
+        name: session.name,
+        cwd: session.cwd,
+      })),
+    });
+  };
+
+  const createNewTerminal = async (
+    toolInput: Record<string, unknown>,
+    assertTurnActive?: () => void,
+    actor?: RemoteTerminalRunActor,
+  ) => {
+    const nameValue = toolInput.name;
+    if (nameValue !== undefined && (typeof nameValue !== "string" || nameValue.length > 120))
+      throw new Error("REMOTE_TOOL_INVALID_INPUT");
+    const startGeneration = generation;
+    const create = (async () => {
+      const terminal = await input.host.manager.createTerminal({
+        cwd: input.cwd,
+        workspaceId: input.workspaceId,
+        ...(typeof nameValue === "string" && nameValue.trim() ? { name: nameValue.trim() } : {}),
+      });
+      owned.add(terminal.id);
+      try {
+        if (startGeneration !== generation) throw new Error("REMOTE_TOOL_CANCELED");
+        await authorize(assertTurnActive, actor);
+      } catch (error) {
+        await input.host.manager.killTerminalAndWait(terminal.id);
+        owned.delete(terminal.id);
+        throw error;
+      }
+      return result({ id: terminal.id, name: terminal.name, cwd: terminal.cwd });
+    })();
+    const settled = create.then(
+      () => undefined,
+      () => undefined,
+    );
+    pendingCreations.add(settled);
+    try {
+      return await create;
+    } finally {
+      pendingCreations.delete(settled);
+    }
+  };
+
+  const captureWorkspaceTerminal = async (
+    terminalId: string,
+    assertTurnActive?: () => void,
+    actor?: RemoteTerminalRunActor,
+  ) => {
+    await authorize(assertTurnActive, actor, "workspace.read");
+    workspaceTerminal(terminalId);
+    const count = await input.host.manager.captureTerminal(terminalId, { start: 0, end: 0 });
+    const capture = await input.host.manager.captureTerminal(terminalId, {
+      start: Math.max(0, count.totalLines - 100),
+      end: count.totalLines,
+      stripAnsi: true,
+    });
+    await authorize(assertTurnActive, actor, "workspace.read");
+    workspaceTerminal(terminalId);
+    const lines: string[] = [];
+    let remaining = 16 * 1024;
+    for (const line of capture.lines) {
+      if (remaining <= 0) break;
+      const bounded = line.slice(0, remaining);
+      lines.push(bounded);
+      remaining -= bounded.length;
+    }
+    return result({ terminalId, lines, totalLines: capture.totalLines });
+  };
+
+  const sendKeysToWorkspaceTerminal = async (
+    terminalId: string,
+    toolInput: Record<string, unknown>,
+    assertTurnActive?: () => void,
+    actor?: RemoteTerminalRunActor,
+  ) => {
+    const keys = requiredString(toolInput, "keys", 4096);
+    if (toolInput.literal !== undefined && typeof toolInput.literal !== "boolean")
+      throw new Error("REMOTE_TOOL_INVALID_INPUT");
+    await authorize(assertTurnActive, actor);
+    const terminal = workspaceTerminal(terminalId);
+    assertTerminalNotWaitingForHumanApproval(terminal);
+    terminal.send({
+      type: "input",
+      data: resolveTerminalKeyToken(keys, toolInput.literal === true, terminal.getReplayPreamble()),
+    });
+    return result({ success: true });
+  };
+
+  const explainWorkspaceTerminal = async (
+    terminalId: string,
+    assertTurnActive?: () => void,
+    actor?: RemoteTerminalRunActor,
+  ) => {
+    await authorize(assertTurnActive, actor, "workspace.read");
+    const terminal = workspaceTerminal(terminalId);
+    const explain =
+      (await input.host.manager.explainTerminalActivity?.(terminalId)) ??
+      terminal.explainActivity?.() ??
+      null;
+    if (!explain) throw new Error("REMOTE_TERMINAL_EXPLAIN_UNAVAILABLE");
+    return result(explain);
+  };
+
+  const killOwnedTerminal = async (
+    terminalId: string,
+    assertTurnActive?: () => void,
+    actor?: RemoteTerminalRunActor,
+  ) => {
+    await authorize(assertTurnActive, actor);
+    ownedTerminal(terminalId);
+    await input.host.manager.killTerminalAndWait(terminalId);
+    owned.delete(terminalId);
+    return result({ success: true });
+  };
+
   const tools: RemoteTerminalTools = {
     toolDefinitions: () => TERMINAL_TOOLS.map((tool) => Object.assign({}, tool)),
     async executeTool(name, toolInput, assertTurnActive, actor) {
-      await authorize(assertTurnActive, actor);
-      if (name === "list_terminals") {
-        const sessions = await input.host.manager.getTerminals(input.cwd, {
-          workspaceId: input.workspaceId,
-        });
-        await authorize(assertTurnActive, actor);
-        return result({
-          terminals: sessions
-            .filter((session) => owned.has(session.id))
-            .map((session) => ({ id: session.id, name: session.name, cwd: session.cwd })),
-        });
-      }
-      if (name === "create_terminal") {
-        const nameValue = toolInput.name;
-        if (nameValue !== undefined && (typeof nameValue !== "string" || nameValue.length > 120))
-          throw new Error("REMOTE_TOOL_INVALID_INPUT");
-        const startGeneration = generation;
-        const create = (async () => {
-          const terminal = await input.host.manager.createTerminal({
-            cwd: input.cwd,
-            workspaceId: input.workspaceId,
-            ...(typeof nameValue === "string" && nameValue.trim()
-              ? { name: nameValue.trim() }
-              : {}),
-          });
-          owned.add(terminal.id);
-          try {
-            if (startGeneration !== generation) throw new Error("REMOTE_TOOL_CANCELED");
-            await authorize(assertTurnActive, actor);
-          } catch (error) {
-            await input.host.manager.killTerminalAndWait(terminal.id);
-            owned.delete(terminal.id);
-            throw error;
-          }
-          return result({ id: terminal.id, name: terminal.name, cwd: terminal.cwd });
-        })();
-        const settled = create.then(
-          () => undefined,
-          () => undefined,
-        );
-        pendingCreations.add(settled);
-        try {
-          return await create;
-        } finally {
-          pendingCreations.delete(settled);
-        }
-      }
+      const requiredPermission = READ_ONLY_REMOTE_TERMINAL_TOOLS.has(name)
+        ? "workspace.read"
+        : "workspace.write";
+      await authorize(assertTurnActive, actor, requiredPermission);
+      if (name === "list_terminals") return listTerminals(assertTurnActive, actor);
+      if (name === "create_terminal") return createNewTerminal(toolInput, assertTurnActive, actor);
       const terminalId = requiredString(toolInput, "terminalId", 128);
-      const terminal = ownedTerminal(terminalId);
-      if (name === "capture_terminal") {
-        const count = await input.host.manager.captureTerminal(terminalId, { start: 0, end: 0 });
-        const capture = await input.host.manager.captureTerminal(terminalId, {
-          start: Math.max(0, count.totalLines - 100),
-          end: count.totalLines,
-          stripAnsi: true,
-        });
-        await authorize(assertTurnActive, actor);
-        ownedTerminal(terminalId);
-        const lines: string[] = [];
-        let remaining = 16 * 1024;
-        for (const line of capture.lines) {
-          if (remaining <= 0) break;
-          const bounded = line.slice(0, remaining);
-          lines.push(bounded);
-          remaining -= bounded.length;
-        }
-        return result({ terminalId, lines, totalLines: capture.totalLines });
-      }
-      if (name === "send_terminal_keys") {
-        const keys = requiredString(toolInput, "keys", 4096);
-        if (toolInput.literal !== undefined && typeof toolInput.literal !== "boolean")
-          throw new Error("REMOTE_TOOL_INVALID_INPUT");
-        await authorize(assertTurnActive, actor);
-        ownedTerminal(terminalId);
-        terminal.send({
-          type: "input",
-          data: resolveTerminalKeyToken(
-            keys,
-            toolInput.literal === true,
-            terminal.getReplayPreamble(),
-          ),
-        });
-        return result({ success: true });
-      }
-      if (name === "kill_terminal") {
-        await authorize(assertTurnActive, actor);
-        ownedTerminal(terminalId);
-        await input.host.manager.killTerminalAndWait(terminalId);
-        owned.delete(terminalId);
-        return result({ success: true });
-      }
+      if (name === "capture_terminal")
+        return captureWorkspaceTerminal(terminalId, assertTurnActive, actor);
+      if (name === "send_terminal_keys")
+        return sendKeysToWorkspaceTerminal(terminalId, toolInput, assertTurnActive, actor);
+      if (name === "explain_terminal_activity")
+        return explainWorkspaceTerminal(terminalId, assertTurnActive, actor);
+      if (name === "kill_terminal") return killOwnedTerminal(terminalId, assertTurnActive, actor);
       throw new Error("REMOTE_TOOL_UNSUPPORTED");
     },
     async interrupt() {

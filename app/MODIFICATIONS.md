@@ -2335,6 +2335,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/terminal/paseo-cli-path.ts`
 - `packages/server/src/terminal/terminal-manager-factory.ts`
 - `packages/server/src/terminal/terminal-manager.ts`
+- `packages/server/src/terminal/terminal-session-controller.test.ts`
 - `packages/server/src/terminal/terminal-session-controller.ts`
 - `packages/server/src/terminal/terminal-worker-ownership.test.ts`
 - `packages/server/src/terminal/terminal-worker-ownership.ts`

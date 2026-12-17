@@ -131,14 +131,16 @@ test("current Owner can control the same agent's terminal after its device creat
   await tools.close();
 });
 
-test("foreign terminal IDs are denied and cleanup leaves shared terminals intact", async () => {
-  const { cwd, manager, sessions, tools } = await fixture();
+test("foreign terminal IDs are denied while same-workspace terminals can be read and typed", async () => {
+  const { cwd, manager, sessions, send, tools } = await fixture();
   sessions.set("shared", {
     id: "shared",
     cwd,
     workspaceId: "workspace-1",
     name: "Human terminal",
-  } as TerminalSession);
+    send,
+    getReplayPreamble: () => "",
+  } as unknown as TerminalSession);
   sessions.set("foreign", {
     id: "foreign",
     cwd,
@@ -146,18 +148,56 @@ test("foreign terminal IDs are denied and cleanup leaves shared terminals intact
     name: "Other project",
   } as TerminalSession);
   const created = JSON.parse((await tools.executeTool("create_terminal", {})).content);
-  for (const terminalId of ["shared", "foreign"]) {
+  expect(
+    JSON.parse((await tools.executeTool("capture_terminal", { terminalId: "shared" })).content)
+      .lines,
+  ).toEqual(["terminal output"]);
+  await tools.executeTool("send_terminal_keys", { terminalId: "shared", keys: "Enter" });
+  expect(send).toHaveBeenCalledWith({ type: "input", data: "\r" });
+  for (const terminalId of ["foreign"]) {
     await expect(tools.executeTool("capture_terminal", { terminalId })).rejects.toThrow(
       "REMOTE_TERMINAL_DENIED",
     );
+    await expect(
+      tools.executeTool("send_terminal_keys", { terminalId, keys: "x" }),
+    ).rejects.toThrow("REMOTE_TERMINAL_DENIED");
+  }
+  for (const terminalId of ["shared", "foreign"]) {
     await expect(tools.executeTool("kill_terminal", { terminalId })).rejects.toThrow(
       "REMOTE_TERMINAL_DENIED",
     );
   }
+  expect(
+    JSON.parse((await tools.executeTool("list_terminals", {})).content).terminals.map(
+      (terminal: { id: string }) => terminal.id,
+    ),
+  ).toEqual(expect.arrayContaining(["shared", created.id]));
   await tools.interrupt();
   expect(manager.killTerminalAndWait).toHaveBeenCalledWith(created.id);
   expect(sessions.has("shared")).toBe(true);
   expect(sessions.has("foreign")).toBe(true);
+});
+
+test("typing into a terminal waiting on human approval is refused", async () => {
+  const { cwd, sessions, send, tools } = await fixture();
+  sessions.set("waiting", {
+    id: "waiting",
+    cwd,
+    workspaceId: "workspace-1",
+    name: "Approval prompt",
+    send,
+    getReplayPreamble: () => "",
+    getActivity: () => ({ state: "attention", attentionReason: "needs_input", changedAt: 1 }),
+  } as unknown as TerminalSession);
+  await expect(
+    tools.executeTool("send_terminal_keys", { terminalId: "waiting", keys: "y" }),
+  ).rejects.toThrow("TERMINAL_WAITING_FOR_APPROVAL");
+  expect(send).not.toHaveBeenCalled();
+  expect(
+    JSON.parse((await tools.executeTool("capture_terminal", { terminalId: "waiting" })).content)
+      .lines,
+  ).toEqual(["terminal output"]);
+  await tools.close();
 });
 
 test("principal revocation stops an idle owned terminal without touching a shared terminal", async () => {
@@ -285,4 +325,74 @@ test("terminal keys use the owned program input mode and literal text stays lite
   expect(h.send).toHaveBeenLastCalledWith({ type: "input", data: "\u001bOA" });
   await h.tools.executeTool("send_terminal_keys", { terminalId, keys: "Up", literal: true });
   expect(h.send).toHaveBeenLastCalledWith({ type: "input", data: "Up" });
+});
+
+test("Viewer principals can read and explain workspace terminals but cannot type or create", async () => {
+  const cwd = await realpath(await mkdtemp(join(tmpdir(), "amble-remote-viewer-")));
+  roots.push(cwd);
+  const explain = {
+    terminalId: "viewer-term",
+    name: "Shell",
+    cwd,
+    workspaceId: "workspace-1",
+    activity: null,
+    activitySource: "none" as const,
+    hookActivityAuthority: false,
+    screenActivitySource: false,
+    detectedAgent: null,
+    foregroundProcess: null,
+    detection: null,
+  };
+  const send = vi.fn();
+  const session = {
+    id: "viewer-term",
+    cwd,
+    workspaceId: "workspace-1",
+    name: "Shell",
+    send,
+    getReplayPreamble: () => "",
+    explainActivity: () => explain,
+  } as unknown as TerminalSession;
+  const host = createRemoteTerminalHost({
+    manager: {
+      createTerminal: vi.fn(),
+      getTerminal: vi.fn((id: string) => (id === "viewer-term" ? session : undefined)),
+      getTerminals: vi.fn(async () => [session]),
+      captureTerminal: vi.fn(async () => ({ lines: ["hello"], totalLines: 1 })),
+      killTerminalAndWait: vi.fn(),
+    } as unknown as TerminalManager,
+    getAgent: () => ({
+      cwd,
+      workspaceId: "workspace-1",
+      owner: { kind: "device" as const, principalId: "viewer-1" },
+    }),
+    getWorkspace: async () => ({ cwd, projectId: "project-1", archivedAt: null }),
+    getProject: async () => ({ archivedAt: null }),
+    requirePrincipal: () => ({ permissions: ["workspace.read"] }),
+  });
+  const tools = createRemoteTerminalTools({
+    host,
+    agentId: "agent-1",
+    workspaceId: "workspace-1",
+    cwd,
+    assertActive: () => {},
+  });
+  expect(JSON.parse((await tools.executeTool("list_terminals", {})).content).terminals).toEqual([
+    { id: "viewer-term", name: "Shell", cwd },
+  ]);
+  expect(
+    JSON.parse((await tools.executeTool("capture_terminal", { terminalId: "viewer-term" })).content)
+      .lines,
+  ).toEqual(["hello"]);
+  expect(
+    JSON.parse(
+      (await tools.executeTool("explain_terminal_activity", { terminalId: "viewer-term" })).content,
+    ),
+  ).toEqual(explain);
+  await expect(
+    tools.executeTool("send_terminal_keys", { terminalId: "viewer-term", keys: "x" }),
+  ).rejects.toThrow("REMOTE_TERMINAL_DENIED");
+  await expect(tools.executeTool("create_terminal", {})).rejects.toThrow("REMOTE_TERMINAL_DENIED");
+  expect(send).not.toHaveBeenCalled();
+  await tools.close();
 });
