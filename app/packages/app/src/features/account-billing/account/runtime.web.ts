@@ -166,6 +166,7 @@ function billingRequestInvalid(input: AccountBillingRequest): boolean {
     (input.action === "checkout" && input.tier === "business"
       ? !Number.isSafeInteger(input.seats) || (input.seats as number) < 1
       : input.seats !== undefined) ||
+    (input.founding !== undefined && (input.action !== "checkout" || input.founding !== true)) ||
     (input.action === "redeem"
       ? !/^[A-Za-z0-9-]{4,40}$/.test(input.code ?? "")
       : input.code !== undefined)
@@ -247,6 +248,7 @@ async function browserBilling(input: AccountBillingRequest): Promise<BillingStat
                 interval: input.interval,
                 ...(input.tier ? { tier: input.tier } : {}),
                 ...(input.tier === "business" ? { seats: input.seats } : {}),
+                ...(input.founding ? { founding: true } : {}),
               }
             : {}),
           ...(action === "upgrade" ? { tier: input.tier } : {}),

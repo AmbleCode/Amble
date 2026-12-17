@@ -1,3 +1,4 @@
+import type { BillingFounding } from "@/desktop/host";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -21,6 +22,8 @@ import {
   referralAmountForTier,
   type PublicReferral,
   type PublicUpgrade,
+  foundingMemberCents,
+  foundingCancelWarning,
 } from "./billing-status";
 import {
   UPGRADE_PLANS,
@@ -139,9 +142,11 @@ function AccountUpgrade({
   const chosenTerm: BillingTerm = yearlyOffered ? term : "month";
   const heldYearly = status?.interval === "year";
   const startCheckout = useCallback(
-    (tier: PaidTierId, interval: BillingTerm) => void checkout(tier, { interval }),
+    (tier: PaidTierId, interval: BillingTerm, founding: boolean) =>
+      void checkout(tier, founding ? { interval, founding: true } : { interval }),
     [checkout],
   );
+  const founding = status?.enabled ? (status.founding ?? null) : null;
 
   return (
     <SettingsSection
@@ -172,6 +177,15 @@ function AccountUpgrade({
               key={plan.tier}
               plan={plan}
               price={yearlyPrice ?? planMonthlyPrice(status, plan.tier)}
+              founding={
+                plan.tier === "premium" &&
+                cardTerm === "month" &&
+                action === "new" &&
+                founding &&
+                !founding.member
+                  ? founding
+                  : null
+              }
               monthlyEquivalentCents={yearlyPrice ? Math.round(yearlyPrice.cents / 12) : null}
               term={cardTerm}
               action={action}
@@ -309,6 +323,7 @@ function SubscriptionCancellation({ upgrade }: { upgrade: UpgradeController }) {
   const { cancelAtPeriodEnd, paidUntil, managing, cancel } = upgrade;
   const busyLabel = "Opening the billing portal...";
   const endsOn = formatBillingDate(paidUntil);
+  const founderCents = foundingMemberCents(upgrade.status);
   const keep = useCallback(() => setConfirming(false), []);
   const start = useCallback(() => setConfirming(true), []);
   const confirm = useCallback(() => {
@@ -331,6 +346,11 @@ function SubscriptionCancellation({ upgrade }: { upgrade: UpgradeController }) {
     <View style={styles.cancellation} testID="account-subscription-cancel">
       {confirming ? (
         <>
+          {founderCents !== null ? (
+            <Text style={styles.error} accessibilityRole="alert" testID="account-cancel-founding">
+              {foundingCancelWarning(founderCents)}
+            </Text>
+          ) : null}
           <Text style={styles.note}>{CANCEL_NO_REFUND_COPY}</Text>
           <View style={styles.cancelActions}>
             <Button variant="secondary" disabled={managing} onPress={keep}>
@@ -535,6 +555,7 @@ function planButtonKey(action: PlanAction, portalUpgrade: boolean, busy: boolean
 function PlanCard({
   plan,
   price,
+  founding,
   monthlyEquivalentCents,
   term,
   action,
@@ -549,6 +570,8 @@ function PlanCard({
 }: {
   plan: UpgradePlan;
   price: ReturnType<typeof planMonthlyPrice>;
+  /** Set only when this card's checkout is charged the founding price. */
+  founding: BillingFounding | null;
   /** Yearly cards show the monthly equivalent as secondary text. */
   monthlyEquivalentCents: number | null;
   term: BillingTerm;
@@ -560,18 +583,20 @@ function PlanCard({
   proratedUpgrade: boolean;
   /** An annual Premium term moves to Pro in the billing portal, not in place. */
   portalUpgrade: boolean;
-  onCheckout(tier: PaidTierId, interval: BillingTerm): void;
+  onCheckout(tier: PaidTierId, interval: BillingTerm, founding: boolean): void;
   onUpgrade(tier: PaidTierId): void;
   onPortal(): Promise<unknown>;
 }) {
   const press = useCallback(() => {
     if (portalUpgrade) void onPortal();
     else if (proratedUpgrade) onUpgrade(plan.tier);
-    else onCheckout(plan.tier, term);
-  }, [onCheckout, onPortal, onUpgrade, plan.tier, portalUpgrade, proratedUpgrade, term]);
+    else onCheckout(plan.tier, term, founding !== null);
+  }, [founding, onCheckout, onPortal, onUpgrade, plan.tier, portalUpgrade, proratedUpgrade, term]);
   const { t } = useTranslation();
   const current = action === "current";
-  const parts = price ? monthlyPriceParts(price) : null;
+  const parts = price
+    ? monthlyPriceParts(founding ? { cents: founding.priceCents, interval: "month" } : price)
+    : null;
   const amount =
     parts && plan.priceStartsAt ? t("planCard.fromPrice", { amount: parts.amount }) : parts?.amount;
   const interval = t(term === "year" ? "planCard.perYear" : "planCard.perMonth");
@@ -600,6 +625,11 @@ function PlanCard({
         >
           {amount}
           <Text style={styles.priceInterval}>{` ${interval}`}</Text>
+        </Text>
+      ) : null}
+      {founding && price ? (
+        <Text style={styles.note} testID={`account-upgrade-plan-${plan.tier}-founding`}>
+          {`Founding price, normally ${formatUsdCents(price.cents)}. ${founding.remaining} of ${founding.limit} left. Yours while you stay subscribed.`}
         </Text>
       ) : null}
       {monthlyEquivalentCents !== null ? (

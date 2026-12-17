@@ -803,6 +803,8 @@ export interface AccountBillingRequest {
   readonly seats?: number;
   /** The friend's code, only for a redemption. */
   readonly code?: string;
+  /** Checkout only: the card showed the founding price. */
+  readonly founding?: true;
 }
 
 export interface AccountBridge {

@@ -1,3 +1,4 @@
+import { formatUsdCents } from "./plans";
 import type {
   BillingCloud,
   BillingCloudState,
@@ -395,6 +396,7 @@ export function publicBillingStatus(value: unknown): PublicBillingStatus {
       premium: boundedAmount(amounts.premium),
       ai: boundedAmount(amounts.ai ?? amounts.pro),
     }),
+    ...reportedFounding(input),
     annualAmounts: Object.freeze({
       premium: boundedAmount(input.annualAmounts?.premium),
       ai: boundedAmount(input.annualAmounts?.ai ?? input.annualAmounts?.pro),
@@ -580,4 +582,15 @@ export function formatBillingDate(value: string | null): string | null {
   if (!Number.isFinite(time)) return null;
   const date = new Date(time);
   return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
+/** The founding price this account holds, or null when it is not a founding member. */
+export function foundingMemberCents(
+  status: { readonly founding?: BillingFounding | null } | null,
+): number | null {
+  return status?.founding?.member === true ? status.founding.priceCents : null;
+}
+
+export function foundingCancelWarning(cents: number): string {
+  return `You will lose your founding price of ${formatUsdCents(cents)} a month. If you subscribe again later, you pay the normal price.`;
 }

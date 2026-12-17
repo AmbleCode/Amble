@@ -10,6 +10,8 @@ import {
   billingPortalAvailable,
   cancelsInPortal,
   formatBillingDate,
+  foundingCancelWarning,
+  foundingMemberCents,
   planAnnualPrice,
   planMonthlyPrice,
   type BillingStore,
@@ -28,8 +30,11 @@ function planDetail(status: PublicBillingStatus | null, tier: Tier): string | un
   if (tier === "premium" || tier === "ai") {
     const price =
       interval === "year" ? planAnnualPrice(status, tier) : planMonthlyPrice(status, tier);
-    if (price)
-      parts.push(`${formatUsdCents(price.cents)} / ${interval === "year" ? "year" : "month"}`);
+    // What this account is charged can differ from the listed price.
+    const founder = tier === "premium" && interval !== "year" ? foundingMemberCents(status) : null;
+    const cents = founder ?? status?.heldPriceCents ?? price?.cents;
+    if (cents)
+      parts.push(`${formatUsdCents(cents)} / ${interval === "year" ? "year" : "month"}`);
   }
   if (interval === "year") parts.push("Billed yearly");
   if (interval === "month") parts.push("Billed monthly");
@@ -69,10 +74,12 @@ function StoreRow({ store }: { store: BillingStore }) {
 
 function PortalRow({
   cancels,
+  founderCents,
   managing,
   onOpen,
 }: {
   cancels: boolean;
+  founderCents: number | null;
   managing: boolean;
   onOpen(): void;
 }) {
@@ -81,7 +88,7 @@ function PortalRow({
       label="Payment method and invoices"
       hint={
         cancels
-          ? "Manage or cancel your subscription, update your card and download invoices in the Stripe billing portal."
+          ? `Manage or cancel your subscription, update your card and download invoices in the Stripe billing portal.${founderCents !== null ? ` ${foundingCancelWarning(founderCents)}` : ""}`
           : "Update your card and download invoices in the Stripe billing portal."
       }
       testID="billing-portal"
@@ -114,6 +121,7 @@ function ManageRows({
       {portal && upgrade.available ? (
         <PortalRow
           cancels={cancelsInPortal(upgrade.status)}
+          founderCents={foundingMemberCents(upgrade.status)}
           managing={upgrade.managing}
           onOpen={onOpen}
         />

@@ -60,8 +60,8 @@ test("Pro quotes the owner relay and video fallback allowances and adds Amble Cl
   const pro = PLAN_FACTS.find((plan) => plan.tier === "ai")!;
   expect(premium.limits.relayMonthlyBytes).toBe(50_000_000_000);
   expect(pro.limits.relayMonthlyBytes).toBe(100_000_000_000);
-  expect(premium.estimatedTurnMonthlyBytes).toBe(10_000_000_000);
-  expect(pro.estimatedTurnMonthlyBytes).toBe(20_000_000_000);
+  expect(premium.estimatedTurnMonthlyBytes).toBe(45_000_000_000);
+  expect(pro.estimatedTurnMonthlyBytes).toBe(45_000_000_000);
   expect(pro.limits.relayMonthlyRequests).toBe(premium.limits.relayMonthlyRequests);
 });
 
@@ -85,10 +85,10 @@ test("the top tier quotes strictly more implemented capacity and includes Amble 
   expect(copy.premium).toContain("50 GB of app relay data a month per account");
   expect(copy.ai).toContain("100 GB of app relay data a month per account");
   expect(copy.premium).toContain(
-    "10 GB a month of backup video, when a direct connection fails (estimated)",
+    "45 GB a month of backup video, when a direct connection fails (estimated)",
   );
   expect(copy.ai).toContain(
-    "20 GB a month of backup video, when a direct connection fails (estimated)",
+    "45 GB a month of backup video, when a direct connection fails (estimated)",
   );
 });
 
