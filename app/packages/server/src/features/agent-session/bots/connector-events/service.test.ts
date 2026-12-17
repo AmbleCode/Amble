@@ -4,7 +4,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import { FileBotsConnectorEventsStore, frameConnectorEvent } from "./service.js";
 
 const dirs: string[] = [];
@@ -38,8 +38,17 @@ const EMAIL = {
 describe("connector event rules", () => {
   test("a new rule shows as a notice by default and keeps only its Bot's chat", async () => {
     const { store } = make();
-    const rule = await store.saveRule("bot-a", { source: "email", senders: ["alice@acme.com"] });
-    expect(rule).toMatchObject({ delivery: "notice", content: "excerpt", enabled: true, senders: ["alice@acme.com"], words: [] });
+    const rule = await store.saveRule("bot-a", {
+      source: "email",
+      senders: ["alice@acme.com"],
+    });
+    expect(rule).toMatchObject({
+      delivery: "notice",
+      content: "excerpt",
+      enabled: true,
+      senders: ["alice@acme.com"],
+      words: [],
+    });
     expect(await store.list("bot-a")).toEqual([rule]);
     expect(await store.list("bot-b")).toEqual([]);
   });
@@ -47,7 +56,9 @@ describe("connector event rules", () => {
   test("bad platforms, delivery and content are refused and nothing is created", async () => {
     const { store } = make();
     for (const source of ["tui", "bot-chat", "webhook", "Not a platform"]) {
-      await expect(store.saveRule("bot-a", { source })).rejects.toMatchObject({ code: "BOT_CONNECTOR_EVENTS_INVALID" });
+      await expect(store.saveRule("bot-a", { source })).rejects.toMatchObject({
+        code: "BOT_CONNECTOR_EVENTS_INVALID",
+      });
     }
     await expect(
       store.saveRule("bot-a", { source: "email", delivery: "loud" as never }),
@@ -57,10 +68,24 @@ describe("connector event rules", () => {
 
   test("an update changes only what it names and removing a rule takes its log", async () => {
     const { store } = make();
-    const rule = await store.saveRule("bot-a", { source: "slack", words: ["launch", "bug"] });
-    const changed = await store.saveRule("bot-a", { ruleId: rule.id, source: "slack", delivery: "wake" });
-    expect(changed).toMatchObject({ delivery: "wake", words: ["launch", "bug"] });
-    await store.ingest({ platform: "slack", messageId: "s1", text: "launch bug" });
+    const rule = await store.saveRule("bot-a", {
+      source: "slack",
+      words: ["launch", "bug"],
+    });
+    const changed = await store.saveRule("bot-a", {
+      ruleId: rule.id,
+      source: "slack",
+      delivery: "wake",
+    });
+    expect(changed).toMatchObject({
+      delivery: "wake",
+      words: ["launch", "bug"],
+    });
+    await store.ingest({
+      platform: "slack",
+      messageId: "s1",
+      text: "launch bug",
+    });
     expect(await store.recent("bot-a")).toHaveLength(1);
     await store.removeRule("bot-a", rule.id);
     expect(await store.list("bot-a")).toEqual([]);
@@ -69,9 +94,15 @@ describe("connector event rules", () => {
 
   test("matching events reach the Bot's chat once: notice as a note, wake as a turn", async () => {
     const { store, noticed, woken } = make();
-    await store.saveRule("bot-a", { source: "email", senders: ["alice@acme.com"] });
-    await store.saveRule("bot-b", { source: "email", source2: undefined } as never).catch(() => undefined);
-    await store.saveRule("bot-b", { source: "email", words: ["contract"], delivery: "wake" });
+    await store.saveRule("bot-a", {
+      source: "email",
+      senders: ["alice@acme.com"],
+    });
+    await store.saveRule("bot-b", {
+      source: "email",
+      words: ["contract"],
+      delivery: "wake",
+    });
     const first = await store.ingest(EMAIL);
     expect(first.map((entry) => entry.outcome)).toEqual(["delivered", "delivered"]);
     expect(noticed).toHaveLength(1);
@@ -121,7 +152,10 @@ describe("connector event rules", () => {
 
   test("whatsapp-cloud normalizes to whatsapp and disabled rules do not fire", async () => {
     const { store, noticed } = make();
-    const rule = await store.saveRule("bot-a", { source: "whatsapp", delivery: "notice" });
+    const rule = await store.saveRule("bot-a", {
+      source: "whatsapp",
+      delivery: "notice",
+    });
     const first = await store.ingest({
       platform: "whatsapp-cloud",
       messageId: "w1",
@@ -130,7 +164,11 @@ describe("connector event rules", () => {
     });
     expect(first.map((entry) => entry.outcome)).toEqual(["delivered"]);
     expect(noticed).toHaveLength(1);
-    await store.saveRule("bot-a", { ruleId: rule.id, source: "whatsapp", enabled: false });
+    await store.saveRule("bot-a", {
+      ruleId: rule.id,
+      source: "whatsapp",
+      enabled: false,
+    });
     const second = await store.ingest({
       platform: "whatsapp-cloud",
       messageId: "w2",

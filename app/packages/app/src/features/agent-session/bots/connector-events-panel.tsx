@@ -25,7 +25,13 @@ interface Draft {
   enabled: boolean;
 }
 
-const NEW_DRAFT: Draft = { source: "email", senders: "", words: "", delivery: "notice", enabled: true };
+const NEW_DRAFT: Draft = {
+  source: "email",
+  senders: "",
+  words: "",
+  delivery: "notice",
+  enabled: true,
+};
 
 export function BotConnectorEvents({
   serverId,
@@ -47,9 +53,15 @@ export function BotConnectorEvents({
     setBusy(true);
     setError("");
     try {
-      const list = await requestBotsKnowledge(serverId, { action: "connector_list", agentId });
+      const list = await requestBotsKnowledge(serverId, {
+        action: "connector_list",
+        agentId,
+      });
       if (list.type === "connector-rules") setRules(list.rules);
-      const recent = await requestBotsKnowledge(serverId, { action: "connector_recent", agentId });
+      const recent = await requestBotsKnowledge(serverId, {
+        action: "connector_recent",
+        agentId,
+      });
       if (recent.type === "connector-events") setEvents(recent.events);
     } catch {
       setError(t("Couldn't read this Bot's events."));
@@ -95,20 +107,24 @@ export function BotConnectorEvents({
     } finally {
       setBusy(false);
     }
-  }, [agentId, draft, serverId, t]);
+  }, [agentId, draft, load, serverId, t]);
 
   const remove = useCallback(
     async (ruleId: string) => {
       if (!serverId || !agentId) return;
       try {
-        await requestBotsKnowledge(serverId, { action: "connector_remove", agentId, ruleId });
+        await requestBotsKnowledge(serverId, {
+          action: "connector_remove",
+          agentId,
+          ruleId,
+        });
         setRules((current) => current.filter((rule) => rule.id !== ruleId));
         void load();
       } catch {
         setError(t("That event rule could not be removed."));
       }
     },
-    [agentId, serverId, t],
+    [agentId, load, serverId, t],
   );
 
   const edit = useCallback((rule: ConnectorEventRule) => {
@@ -237,7 +253,12 @@ export function BotConnectorEvents({
         </View>
       ) : (
         <View style={styles.row}>
-          <Button size="sm" variant="outline" onPress={() => setDraft(NEW_DRAFT)} testID="bot-event-new">
+          <Button
+            size="sm"
+            variant="outline"
+            onPress={() => setDraft(NEW_DRAFT)}
+            testID="bot-event-new"
+          >
             {t("New rule")}
           </Button>
         </View>
@@ -261,12 +282,33 @@ export function BotConnectorEvents({
 
 const styles = StyleSheet.create((theme) => ({
   section: { gap: theme.spacing[2], padding: theme.spacing[3] },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  title: { color: theme.colors.foreground, fontSize: theme.fontSize.base, fontWeight: theme.fontWeight.medium },
-  subtitle: { color: theme.colors.foreground, fontSize: theme.fontSize.sm, fontWeight: theme.fontWeight.medium },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  title: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.medium,
+  },
+  subtitle: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+  },
   hint: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
-  ruleName: { flex: 1, color: theme.colors.foreground, fontSize: theme.fontSize.sm },
+  row: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing[2],
+  },
+  ruleName: {
+    flex: 1,
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.sm,
+  },
   editor: { gap: theme.spacing[2] },
   recent: { gap: theme.spacing[1] },
   error: { color: theme.colors.destructive, fontSize: theme.fontSize.sm },

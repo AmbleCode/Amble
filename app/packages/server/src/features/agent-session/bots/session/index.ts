@@ -1019,7 +1019,8 @@ export function createBotsSessionHandler(ports: {
       if (message.type === "bot.knowledge.request" && isConnectorEventRequest(message.request)) {
         // Owner session only; agents manage rules through the connector_event_rules tool.
         const request = message.request;
-        if (!allows("connectorEvents")) return Promise.reject(new Error("BOT_CONNECTOR_EVENTS_DENIED"));
+        if (!allows("connectorEvents"))
+          return Promise.reject(new Error("BOT_CONNECTOR_EVENTS_DENIED"));
         return ports.services!.connectorEvents!.execute(request).then(
           (result) => {
             if (!signal.aborted && allows("connectorEvents"))

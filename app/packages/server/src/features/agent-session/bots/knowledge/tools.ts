@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { BotResearchDraftSchema } from "@getpaseo/protocol/bot-knowledge";
+import {
+  BotResearchDraftSchema,
+  type ConnectorEventRequest,
+} from "@getpaseo/protocol/bot-knowledge";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsKnowledgeError, type BotsKnowledgeAccess } from "./contracts.js";
 import { SPACE_ACCESS_NEEDED } from "../pages/access-hint.js";
@@ -19,9 +22,50 @@ type Register = (
   config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
   handler: PaseoToolDefinition["handler"],
 ) => void;
-/** Canonical Amble agent tools. No tool can approve proposals, grant policy or write installed skills. */
+function buildSaveRequest(agentId: string, args: Record<string, unknown>): ConnectorEventRequest {
+  const delivery: "wake" | "notice" | undefined =
+    args.delivery === "wake" || args.delivery === "notice" ? args.delivery : undefined;
+  const content: "excerpt" | "full" | undefined =
+    args.content === "excerpt" || args.content === "full" ? args.content : undefined;
+  return {
+    action: "connector_save",
+    agentId,
+    ...(typeof args.ruleId === "string" ? { ruleId: args.ruleId } : {}),
+    source: String(args.source ?? ""),
+    ...(Array.isArray(args.senders) ? { senders: args.senders as string[] } : {}),
+    ...(Array.isArray(args.words) ? { words: args.words as string[] } : {}),
+    ...(delivery ? { delivery } : {}),
+    ...(content ? { content } : {}),
+    ...(typeof args.enabled === "boolean" ? { enabled: args.enabled } : {}),
+  };
+}
+async function runConnectorEventTool(
+  store: FileBotsConnectorEventsStore,
+  agentId: string,
+  args: Record<string, unknown>,
+) {
+  switch (args.action) {
+    case "list":
+      return store.execute({ action: "connector_list", agentId });
+    case "recent":
+      return store.execute({ action: "connector_recent", agentId });
+    case "remove":
+      return store.execute({
+        action: "connector_remove",
+        agentId,
+        ruleId: String(args.ruleId ?? ""),
+      });
+    default:
+      return store.execute(buildSaveRequest(agentId, args));
+  }
+}
+
 export function registerBotsKnowledgeToolsInScope(
-  scope: { callerAgentId?: string; agentSchemas?: boolean; voiceOnly?: boolean },
+  scope: {
+    callerAgentId?: string;
+    agentSchemas?: boolean;
+    voiceOnly?: boolean;
+  },
   port: BotsKnowledgeToolPort | undefined,
   register: Register,
 ) {
@@ -41,7 +85,11 @@ export function registerBotsKnowledgeToolsInScope(
     {
       name: "record_bot_research",
       action: "record_research",
-      schema: z.strictObject({ generation, requestId: id, draft: BotResearchDraftSchema }),
+      schema: z.strictObject({
+        generation,
+        requestId: id,
+        draft: BotResearchDraftSchema,
+      }),
       description:
         "Save research actually performed using your available permitted tools. Supply the real query, brief, sources with title/URL/excerpt, limitations and complete/partial/failed/cancelled outcome. This tool only records your reported evidence; it does not search, fetch pages or verify claims. Reuse requestId unchanged after an uncertain result. Never invent citations.",
     },
@@ -139,43 +187,33 @@ export function registerBotsKnowledgeToolsInScope(
     async (raw) => {
       try {
         const access = agentId ? await port.resolveAccess(agentId) : null;
-        if (!agentId || !port.connectorEvents || !access || access.actor !== "agent" || access.agentId !== agentId)
+        if (
+          !agentId ||
+          !port.connectorEvents ||
+          !access ||
+          access.actor !== "agent" ||
+          access.agentId !== agentId
+        )
           throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
-        const args = raw as Record<string, unknown>;
-        const action = args.action;
-        const result =
-          action === "list"
-            ? await port.connectorEvents.execute({ action: "connector_list", agentId })
-            : action === "recent"
-              ? await port.connectorEvents.execute({ action: "connector_recent", agentId })
-              : action === "remove"
-                ? await port.connectorEvents.execute({
-                    action: "connector_remove",
-                    agentId,
-                    ruleId: String(args.ruleId ?? ""),
-                  })
-                : await port.connectorEvents.execute({
-                    action: "connector_save",
-                    agentId,
-                    ...(typeof args.ruleId === "string" ? { ruleId: args.ruleId } : {}),
-                    source: String(args.source ?? ""),
-                    ...(Array.isArray(args.senders) ? { senders: args.senders as string[] } : {}),
-                    ...(Array.isArray(args.words) ? { words: args.words as string[] } : {}),
-                    ...(args.delivery === "wake" || args.delivery === "notice"
-                      ? { delivery: args.delivery }
-                      : {}),
-                    ...(args.content === "excerpt" || args.content === "full"
-                      ? { content: args.content }
-                      : {}),
-                    ...(typeof args.enabled === "boolean" ? { enabled: args.enabled } : {}),
-                  });
-        return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
+        const result = await runConnectorEventTool(
+          port.connectorEvents,
+          agentId,
+          raw as Record<string, unknown>,
+        );
+        return {
+          content: [{ type: "text", text: JSON.stringify(result) }],
+          structuredContent: result,
+        };
       } catch (error) {
         const code =
           error instanceof BotsKnowledgeError || error instanceof ConnectorEventsError
             ? error.code
             : "BOT_CONNECTOR_EVENTS_UNAVAILABLE";
-        return { content: [{ type: "text", text: String(code) }], structuredContent: { code }, isError: true };
+        return {
+          content: [{ type: "text", text: String(code) }],
+          structuredContent: { code },
+          isError: true,
+        };
       }
     },
   );
