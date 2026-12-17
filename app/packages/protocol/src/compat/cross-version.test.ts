@@ -279,6 +279,8 @@ describe("current -> previous release", () => {
     "agent.queue.sync.request",
     "agent.queue.withdraw.request",
     "api_keys.manage.request",
+    // Sent only when the host advertises features.channelRooms.
+    "channel.agent.rooms.request",
     // COMPAT(computerDesktopPreview): sent only to a host that advertises
     // features.computerDesktopPreview (app agent-desktop-preview).
     "computer.control.preview.request",
@@ -336,6 +338,7 @@ describe("current -> previous release", () => {
     "agent.queue.update",
     "agent.queue.withdraw.response",
     "api_keys.manage.response",
+    "channel.agent.rooms.response",
     "agent.timeline.rewind",
     "computer.control.preview.response",
     "daemon.auth.password.set.response",

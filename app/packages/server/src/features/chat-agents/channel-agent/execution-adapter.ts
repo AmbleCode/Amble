@@ -53,7 +53,8 @@ export function channelPrivatePrincipal(
   connection: ChannelConnection,
   message: ChannelInboundMessage,
 ) {
-  return `channel:${digest([connection.connectionId, connection.platform, message.workspaceId, message.channelId, message.userId])}`;
+  const who = message.sharedRoom ? "shared-room" : message.userId;
+  return `channel:${digest([connection.connectionId, connection.platform, message.workspaceId, message.channelId, who])}`;
 }
 function stableAgentId(key: string) {
   const hex = digest(key);

@@ -1176,6 +1176,7 @@ import {
   ChannelTopicsEnsureResponseSchema,
   ChannelTopicsRenameResponseSchema,
 } from "./channel-agent.js";
+import { ChannelRoomsRequestSchema, ChannelRoomsResponseSchema } from "./channel-rooms.js";
 import {
   A2AStatusRequestSchema,
   A2AConfigureRequestSchema,
@@ -6096,6 +6097,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ChannelAgentListRequestSchema,
   ChannelAgentConfigureRequestSchema,
   ChannelAgentRemoveRequestSchema,
+  ChannelRoomsRequestSchema,
   ChannelPairingListRequestSchema,
   ChannelPairingApproveRequestSchema,
   ChannelPairingClearRequestSchema,
@@ -7143,6 +7145,8 @@ export const ServerInfoStatusPayloadSchema = z
         slackPromptApp: z.boolean().optional(),
         // COMPAT(channelAgents): additive bot management; retain through 2027-04-19.
         channelAgents: z.boolean().optional(),
+        // COMPAT(channelRooms): per-channel Bots and group conversation; retain through 2027-06-16.
+        channelRooms: z.boolean().optional(),
         // COMPAT(channelAgentWebhookChannels): Nextcloud Talk and Synology Chat on the existing
         // channel.agent pair; retain through 2027-11-25. Older clients receive neither connection.
         channelAgentWebhookChannels: z.boolean().optional(),
@@ -11957,6 +11961,7 @@ type SessionOutboundMessageOptions = [
   typeof ChannelAgentListResponseSchema,
   typeof ChannelAgentConfigureResponseSchema,
   typeof ChannelAgentRemoveResponseSchema,
+  typeof ChannelRoomsResponseSchema,
   typeof ChannelPairingListResponseSchema,
   typeof ChannelPairingApproveResponseSchema,
   typeof ChannelPairingClearResponseSchema,
@@ -12632,6 +12637,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ChannelAgentListResponseSchema,
   ChannelAgentConfigureResponseSchema,
   ChannelAgentRemoveResponseSchema,
+  ChannelRoomsResponseSchema,
   ChannelPairingListResponseSchema,
   ChannelPairingApproveResponseSchema,
   ChannelPairingClearResponseSchema,

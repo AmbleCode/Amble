@@ -3886,6 +3886,7 @@ export class VoiceAssistantWebSocketServer {
         slackPromptApp:
           Boolean(this.slackAgent?.setPromptApp) && session.allowsPermission("daemon.manage"),
         channelAgents: Boolean(this.channelAgent) && session.allowsPermission("daemon.manage"),
+        channelRooms: Boolean(this.channelAgent) && session.allowsPermission("daemon.manage"),
         channelAgentAccessPolicy:
           Boolean(this.channelAgent) && session.allowsPermission("daemon.manage"),
         channelAgentTelegramTopics:
