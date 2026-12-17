@@ -133,6 +133,7 @@ test.each([false, true])(
       botTracking: false,
       agUiProviders: false,
       botRoomTranscript: false,
+      botHandoffRecovery: false,
       eventTriggers: false,
       eventTriggerSenders: false,
       botSpecialists: false,

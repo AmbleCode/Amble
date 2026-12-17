@@ -107,6 +107,16 @@ export interface BotsSessionServices {
     ): Promise<import("@getpaseo/protocol/bot-room-transcript").BotRoomTranscriptResult>;
   };
   /**
+   * COMPAT(botHandoffRecovery): the Owner's view and recovery of Bot-to-Bot handoffs; present
+   * only when mounted; drives the flag. Owner-only: the session refuses anyone else first.
+   */
+  handoffRecovery?: {
+    execute(
+      access: { ownerAllowed(): boolean },
+      request: import("@getpaseo/protocol/bot-handoff-recovery").BotHandoffRecoveryRequest,
+    ): Promise<import("@getpaseo/protocol/bot-handoff-recovery").BotHandoffRecoveryResult>;
+  };
+  /**
    * COMPAT(eventTriggers, ADR-0184): the Owner's event triggers; present only when mounted; drives the
    * flag. The actor is always the Owner here: the session handler refuses anyone else.
    */
@@ -520,6 +530,24 @@ export function createBotsSessionHandler(ports: {
       (result, error) =>
         ports.emit({
           type: "bot.room-transcript.response",
+          payload: { requestId: message.requestId, result, error },
+        }),
+    );
+  }
+  /** COMPAT(botHandoffRecovery): the Owner's handoff recovery; a Viewer never reaches the service. */
+  function dispatchHandoffRecovery(message: SessionInboundMessage): Promise<void> | undefined {
+    if (message.type !== "bot.handoff-recovery.request") return undefined;
+    return guarded(
+      "handoffRecovery",
+      "BOT_HANDOFF_RECOVERY",
+      () =>
+        ports.services!.handoffRecovery!.execute(
+          { ownerAllowed: () => access().current() },
+          message.request,
+        ),
+      (result, error) =>
+        ports.emit({
+          type: "bot.handoff-recovery.response",
           payload: { requestId: message.requestId, result, error },
         }),
     );
@@ -1077,6 +1105,7 @@ export function createBotsSessionHandler(ports: {
     dispatch: (message: SessionInboundMessage) =>
       dispatchAgUi(message) ??
       dispatchRoomTranscript(message) ??
+      dispatchHandoffRecovery(message) ??
       dispatchEventTriggers(message) ??
       botHandler.dispatch(message),
   };

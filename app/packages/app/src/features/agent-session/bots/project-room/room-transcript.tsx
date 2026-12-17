@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { RoomTranscriptEntry } from "@getpaseo/protocol/bot-room-transcript";
 import { Button } from "@/components/ui/button";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
+import { HandoffRecoveryBoard } from "../handoff-recovery";
 import type { BotsProject, DotsData } from "../model";
 import { coordinatedProject } from "../project-board/model";
 import { chronological, roomServerId, unreadableNames } from "./transcript-model";
@@ -216,12 +217,15 @@ export function RoomTranscriptView({
 }) {
   const client = useHostRuntimeClient(serverId);
   return (
-    <Connected
-      key={`${serverId}:${project.id}`}
-      client={client}
-      projectId={project.id}
-      active={active}
-    />
+    <View style={styles.view}>
+      <HandoffRecoveryBoard serverId={serverId} projectId={project.id} active={active} inset />
+      <Connected
+        key={`${serverId}:${project.id}`}
+        client={client}
+        projectId={project.id}
+        active={active}
+      />
+    </View>
   );
 }
 
@@ -247,6 +251,7 @@ export function BotsRoomTranscriptPanel({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  view: { gap: theme.spacing[4], minWidth: 0 },
   root: {
     gap: theme.spacing[3],
     minWidth: 0,

@@ -57,6 +57,8 @@ export interface BotsOverviewProps {
   known?: boolean;
   /** Approvals and questions waiting on the Needs you screen, and how to get to it. */
   approvals?: PendingApprovals;
+  /** Bot-to-Bot handoffs waiting on the Owner's recovery, when the computer offers it. */
+  handoffs?: ReactNode;
   /**
    * Scheduled & activity, Memories & research and Bots settings, drawn at the bottom where no Bot
    * selector carries them.
@@ -93,6 +95,7 @@ export function BotsOverview({
   hidden = NOBODY,
   known = true,
   approvals,
+  handoffs,
   tools,
   footer,
 }: BotsOverviewProps) {
@@ -212,6 +215,7 @@ export function BotsOverview({
         selectDot={selectDot}
         openProject={openProject}
       />
+      {handoffs}
       {bots.length ? (
         <PetsRoster
           data={rosterData}

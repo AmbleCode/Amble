@@ -27,6 +27,8 @@ export function botsSessionFeatureFlags(session: {
     agUiProviders: session.allowsBotCapability("agUi"),
     // COMPAT(botRoomTranscript, ADR-0186): the host reads one attributed transcript for a Project room.
     botRoomTranscript: session.allowsBotCapability("roomTranscript"),
+    // COMPAT(botHandoffRecovery): the host keeps the handoff ledger and Owner recovery actions.
+    botHandoffRecovery: session.allowsBotCapability("handoffRecovery"),
     // COMPAT(eventTriggers, ADR-0184): the host manages the Owner's event triggers.
     eventTriggers: session.allowsBotCapability("eventTriggers"),
     // COMPAT(eventTriggerSenders): added in 0.2.6. The same service holds and enforces the list.

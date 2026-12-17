@@ -19,7 +19,7 @@ import {
 } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { useQueryClient } from "@tanstack/react-query";
-import { useWindowDimensions, View } from "react-native";
+import { ScrollView, useWindowDimensions, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { WindowControlsStrip } from "@/components/desktop/window-controls-strip";
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,7 @@ import { selectProjectCoordinator } from "../project-room/coordinator";
 import { FrameRoom, RoomPane, useFrameRoom } from "./room";
 import { readKindsAgain } from "../seams/live";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
+import { HandoffRecoveryBoard } from "../handoff-recovery";
 import { useLinkedChat, type LinkedChat } from "./linked-chat";
 import { AmbleTools, type AmbleToolOpeners, type AmbleToolRequest } from "./amble-tools";
 import { BotGroups } from "./bot-groups";
@@ -236,14 +237,20 @@ function NeedsYouScreen({
       />
     );
   }
-  return <HostNeedsYou params={params}>{empty}</HostNeedsYou>;
+  return (
+    <HostNeedsYou hostId={hostId} params={params}>
+      {empty}
+    </HostNeedsYou>
+  );
 }
 
 /** Needs you on a host; `children` is what the shared screen shows when it cannot read. */
 function HostNeedsYou({
+  hostId,
   params,
   children,
 }: {
+  hostId: string | null;
   params?: Readonly<Record<string, string>>;
   children: ReactNode;
 }) {
@@ -251,6 +258,14 @@ function HostNeedsYou({
   return (
     <View style={styles.fill}>
       <AnswerInChat enabled />
+      {hostId ? (
+        <ScrollView
+          style={styles.needsHandoffs}
+          contentContainerStyle={styles.needsHandoffsContent}
+        >
+          <HandoffRecoveryBoard serverId={hostId} active />
+        </ScrollView>
+      ) : null}
       {shared.only ? null : (
         <View style={styles.fill}>
           <Place view="notifications" params={params}>
@@ -1132,6 +1147,8 @@ const styles = StyleSheet.create((theme) => ({
   row: { flex: 1, minHeight: 0, flexDirection: "row" },
   fill: { flex: 1, minHeight: 0 },
   notice: { paddingHorizontal: theme.spacing[3], paddingTop: theme.spacing[3] },
+  needsHandoffs: { flexGrow: 0, maxHeight: 360 },
+  needsHandoffsContent: { paddingHorizontal: theme.spacing[4], paddingTop: theme.spacing[4] },
   place: { flex: 1, minWidth: 0, minHeight: 0 },
   hidden: { display: "none" },
   back: {
