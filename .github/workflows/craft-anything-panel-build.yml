@@ -8,6 +8,12 @@ name: Craft Anything panel release assets
 on:
   workflow_dispatch:
   push:
+    branches: [feat/craft-anything-full-app-027]
+    paths:
+      - ".github/workflows/craft-anything-panel-build.yml"
+      - "app/extensions/craft-anything/tools/panel/**"
+      - "app/extensions/craft-anything/upstream/**"
+      - "app/extensions/craft-anything/UPSTREAM.json"
     tags: ["plugins/craft-anything-v*"]
 
 permissions:
