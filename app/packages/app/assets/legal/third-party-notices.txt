@@ -821,6 +821,20 @@ SOFTWARE.
 
 ---
 
+TRIGGER.DEV -- Apache License, Version 2.0 (schedule time and webhook delivery helpers)
+
+Source: https://github.com/triggerdotdev/trigger.dev (commit 33ff850594f2)
+Copyright Trigger.dev contributors
+Adapted source: apps/webapp/app/components/schedules/scheduleTime.ts,
+apps/webapp/app/v3/scheduleUpcoming.server.ts and
+apps/webapp/app/components/webhookDeliveries/v1/buildDeliveryTimelineItems.ts.
+Amble changed the adapted material: app/packages/app/src/features/events-and-schedules/
+schedules-ux/clock-change.ts and app/packages/server/src/features/events-and-schedules/
+schedule-webhooks/timeline.ts use Amble's schedule rules and receipt fields. The complete,
+unchanged license is in legal/licenses/trigger-dev-33ff850-Apache-2.0.txt. No upstream
+NOTICE file was present. Trigger.dev contributors do not endorse this integration.
+---
+
 HARNESS2 (Harness squared) -- Apache License, Version 2.0
 
 Source: https://github.com/google-research/harness2
