@@ -4,7 +4,8 @@
  * patch series, and every artifact is checked against this pinned SHA-256 before use.
  *
  * Version 0.2.7 is prepared for the 0.2.7 host release and does not touch 0.2.6 releases.
- * The checksums are filled from the immutable release assets when the owner publishes.
+ * The checksums below are for the archives built by the Craft Anything panel release assets
+ * workflow; the owner still attaches them to the craft-anything-v0.2.7 release when approving.
  */
 export const CRAFT_ANYTHING_VERSION = "0.2.7";
 export const CRAFT_ANYTHING_REPOSITORY = "AmbleCode/amble-releases";
@@ -18,37 +19,36 @@ export interface ReleaseArtifact {
 }
 
 const base = `https://github.com/${CRAFT_ANYTHING_REPOSITORY}/releases/download/${CRAFT_ANYTHING_TAG}/`;
-const PENDING = "0000000000000000000000000000000000000000000000000000000000000000";
 
 const ARTIFACTS: Record<string, ReleaseArtifact> = {
   "win32-x64": {
     file: `craft-anything-panel-${CRAFT_ANYTHING_VERSION}-windows-x64.zip`,
-    sha256: PENDING,
+    sha256: "cd5d88cbd5c6dc8957d68f7b1b4126b1aaea2d12e6691da8aa453c7e4cb6e9ef",
     kind: "zip",
   },
   "win32-arm64": {
     file: `craft-anything-panel-${CRAFT_ANYTHING_VERSION}-windows-arm64.zip`,
-    sha256: PENDING,
+    sha256: "ee2bdbfd694578e72d3c19123ec8176da64f8b1119de3325625bf5209a4624b6",
     kind: "zip",
   },
   "linux-x64": {
     file: `craft-anything-panel-${CRAFT_ANYTHING_VERSION}-linux-x64.tar.gz`,
-    sha256: PENDING,
+    sha256: "4ba2ebc6b2738ceb21d5ff2fd325559c653447caaa68e833667b1e48c6be9645",
     kind: "tar.gz",
   },
   "linux-arm64": {
     file: `craft-anything-panel-${CRAFT_ANYTHING_VERSION}-linux-arm64.tar.gz`,
-    sha256: PENDING,
+    sha256: "8e8f2c03430f5c36e5d1b917828feb1b9ccfdeff1448a98e0449c33d2f3343f6",
     kind: "tar.gz",
   },
   "darwin-x64": {
     file: `craft-anything-panel-${CRAFT_ANYTHING_VERSION}-macos-universal.zip`,
-    sha256: PENDING,
+    sha256: "3d7c496b4910b573140807d6cc297b5a61a6ed3b6dc8630803faad68ddf9dd05",
     kind: "zip",
   },
   "darwin-arm64": {
     file: `craft-anything-panel-${CRAFT_ANYTHING_VERSION}-macos-universal.zip`,
-    sha256: PENDING,
+    sha256: "3d7c496b4910b573140807d6cc297b5a61a6ed3b6dc8630803faad68ddf9dd05",
     kind: "zip",
   },
 };
