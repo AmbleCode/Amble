@@ -24,8 +24,17 @@ struct Size {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let value = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned();
+    if args.iter().any(|a| a == "--version" || a == "-V") {
+        println!("craft-anything-panel {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
     if let Some(tool) = value("--call-tool") {
-        let code = call_tool(&tool, value("--project").map(PathBuf::from), value("--params"));
+        let code = call_tool(
+            &tool,
+            value("--project").map(PathBuf::from),
+            value("--params"),
+            value("--mode"),
+        );
         std::process::exit(code);
     }
     let project = value("--project").map(PathBuf::from);
@@ -38,11 +47,15 @@ fn main() {
     }
 }
 
-fn session(project: Option<PathBuf>, config_dir: PathBuf) -> Result<Session, String> {
+fn session(project: Option<PathBuf>, config_dir: PathBuf, mode: Option<&str>) -> Result<Session, String> {
     let mut settings = Settings::default();
     settings.mode = Mode::Experienced;
     settings.first_run_done = true;
+    if let Some(mode) = mode {
+        settings.deep_mode = mode == "deep";
+    }
     let mut session = Session::new(settings);
+    session.deep_for_run = mode.map(|m| m == "deep");
     session.cargo_env = Some(Default::default());
     if let Some(root) = project {
         let opened = if root.exists() { Project::open(&root) } else { Project::create(&root, "Craft Anything", Purpose::default()) };
@@ -53,9 +66,9 @@ fn session(project: Option<PathBuf>, config_dir: PathBuf) -> Result<Session, Str
     Ok(session)
 }
 
-fn call_tool(tool: &str, project: Option<PathBuf>, params: Option<String>) -> i32 {
+fn call_tool(tool: &str, project: Option<PathBuf>, params: Option<String>, mode: Option<String>) -> i32 {
     let config_dir = std::env::var_os("CRAFT_ANYTHING_CONFIG_DIR").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    let session = match session(project, config_dir) {
+    let session = match session(project, config_dir, mode.as_deref()) {
         Ok(s) => s,
         Err(e) => {
             println!("{}", json!({"error": e}));
@@ -81,7 +94,7 @@ fn run_panel(project: Option<PathBuf>, width: f32, height: f32, scale: f32) -> R
     let config_dir = std::env::var_os("CRAFT_ANYTHING_CONFIG_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| std::env::temp_dir().join("craft-anything-panel"));
-    let session = session(project, config_dir)?;
+    let session = session(project, config_dir, None)?;
     let engine = Engine::shared(session, Vec::new());
     let hub = Arc::new(AiHub::new(engine.clone()));
     let mut size = Size { width, height, scale };

@@ -22,11 +22,7 @@ fn no_ai() -> ToolError {
         .with_remediation("Ask your Amble agent to inspect the target or run a Craft Anything tool.")
 }
 
-pub use anthropic::*;
-pub use billing_of as billing_fn;
 pub use cli_agents::models::{AgentModel, ModelContext};
-pub use config::{AiConfig, BackendEntry, BackendOptions, Price, ToolList};
-pub use detect::first_chat_model;
 
 pub mod config {
     pub use super::{
@@ -851,7 +847,7 @@ pub mod rebuild {
     use super::{AgentEvent, AiHub, BackendEntry, Effort, Role};
     use craft_anything_engine::CancelToken;
     use craft_anything_evidence::ToolError;
-    use craft_anything_engine::workspace::{CheckResult, Step, TargetRef, Workspace};
+    use craft_anything_engine::workspace::{CheckResult, TargetRef, Workspace};
     use serde::{Deserialize, Serialize};
     use serde_json::Value;
     use std::collections::{BTreeMap, VecDeque};
@@ -939,7 +935,7 @@ pub mod rebuild {
         pub mod website {
             pub const MAX_ROUTES: u32 = 40;
         }
-        pub use super::super::GameKind;
+        pub use super::GameKind;
         use craft_anything_engine::workspace::{TargetRef, Workspace};
         use craft_anything_evidence::ToolError;
         use std::sync::Arc;
@@ -1063,7 +1059,7 @@ pub mod rebuild {
         }
     }
     pub mod question {
-        use super::BackendConfig;
+        use crate::BackendConfig;
         #[derive(Debug, Clone)]
         pub struct CannotAnswer {
             pub name: String,
