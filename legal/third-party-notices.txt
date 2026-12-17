@@ -4860,6 +4860,17 @@ GIT HISTORY, built into Amble
 Adapted from paseo-git-tree (https://github.com/ZFhuang/paseo-git-tree, commit 8c99642),
 MIT License, Copyright (c) 2025 Zifeng Huang.
 
+EXTERNAL BOT CONNECTOR, built into Amble
+Adapted in part from uezo/dots-bridge (https://github.com/uezo/dots-bridge), MIT License,
+Copyright (c) 2026 uezo (MCP Events subscription/challenge state machine, Standard Webhooks
+delivery and DNS-pinned public HTTPS callback validation); KI7MT/agent-inbox
+(https://github.com/KI7MT/agent-inbox), MIT License, Copyright (c) 2026 Greg Beam (inbox and
+human-approval boundary); and robinAKL/agent-room (https://github.com/robinAKL/agent-room), MIT
+License, Copyright (c) 2026 Agent Room contributors (task board, handoff and result/evidence
+protocol). Amble rewrote and adapted these pieces for its TypeScript daemon and security model.
+See legal/licenses/dots-bridge-MIT.txt, legal/licenses/agent-inbox-MIT.txt and
+legal/licenses/agent-room-MIT.txt.
+
 The MIT-licensed material above is provided under these terms:
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

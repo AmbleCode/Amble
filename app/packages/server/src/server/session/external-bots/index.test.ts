@@ -1,0 +1,145 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, expect, test } from "vitest";
+import type { SessionOutboundMessage } from "../../messages.js";
+import { ExternalConnectorService } from "../../../features/agent-session/bots/external-connector/service.js";
+import { createExternalBotsSessionHandler } from "./index.js";
+
+const cleanups: Array<() => Promise<void>> = [];
+afterEach(async () => {
+  while (cleanups.length) await cleanups.pop()!();
+});
+
+async function handler(options: { withService?: boolean; current?: () => boolean } = {}) {
+  let service: ExternalConnectorService | undefined;
+  if (options.withService !== false) {
+    const directory = await mkdtemp(path.join(tmpdir(), "amble-external-session-"));
+    cleanups.push(() => rm(directory, { recursive: true, force: true }));
+    service = new ExternalConnectorService({ directory, autoProcessDeliveries: false });
+    await service.start();
+    cleanups.push(() => service!.dispose());
+  }
+  const emitted: SessionOutboundMessage[] = [];
+  let current = options.current ?? (() => true);
+  const dispatch = createExternalBotsSessionHandler({
+    ...(service ? { service } : {}),
+    emit: (message) => emitted.push(message),
+    active: () => true,
+    captureManagement: () => ({
+      assertCurrent() {
+        if (!current()) throw new Error("stale");
+      },
+    }),
+  });
+  return {
+    service,
+    emitted,
+    dispatch,
+    setCurrent: (value: boolean) => {
+      current = () => value;
+    },
+  };
+}
+
+test("owner management messages configure, create, assign and answer through the handler", async () => {
+  const { emitted, dispatch } = await handler();
+  await dispatch({
+    type: "external-bots.request",
+    requestId: "r1",
+    request: {
+      action: "configure",
+      enabled: true,
+      publicBaseUrl: "https://amble.example",
+    },
+  });
+  expect(emitted.at(-1)).toMatchObject({
+    type: "external-bots.response",
+    payload: { requestId: "r1", error: null, result: { enabled: true } },
+  });
+  await dispatch({
+    type: "external-bots.request",
+    requestId: "r2",
+    request: { action: "create_bot", name: "Researcher", vendor: "grok-bot" },
+  });
+  const created = emitted.at(-1) as Extract<
+    SessionOutboundMessage,
+    { type: "external-bots.response" }
+  >;
+  expect(created.payload.error).toBeNull();
+  const result = created.payload.result as { bot: { id: string }; token: string };
+  expect(result.token).toMatch(/^amble_eb_/u);
+  await dispatch({
+    type: "external-bots.request",
+    requestId: "r3",
+    request: {
+      action: "assign_task",
+      botId: result.bot.id,
+      title: "Check report",
+      instructions: "Summarise the report.",
+    },
+  });
+  expect(emitted.at(-1)).toMatchObject({
+    type: "external-bots.response",
+    payload: { requestId: "r3", error: null },
+  });
+  await dispatch({
+    type: "external-bots.request",
+    requestId: "r4",
+    request: { action: "status" },
+  });
+  expect(emitted.at(-1)).toMatchObject({
+    type: "external-bots.response",
+    payload: {
+      result: {
+        enabled: true,
+        publicBaseUrl: "https://amble.example",
+        bots: [{ name: "Researcher", wakeMethod: "check-in" }],
+      },
+    },
+  });
+});
+
+test("handler returns stable errors, drops stale management emits, and ignores other messages", async () => {
+  const missing = await handler({ withService: false });
+  const request = missing.dispatch({
+    type: "external-bots.request",
+    requestId: "r1",
+    request: { action: "status" },
+  });
+  expect(request).toBeInstanceOf(Promise);
+  await request;
+  expect(missing.emitted.at(-1)).toMatchObject({
+    type: "external-bots.response",
+    payload: { requestId: "r1", result: null, error: "EXTERNAL_BOTS_UNAVAILABLE" },
+  });
+  expect(
+    missing.dispatch({
+      type: "a2a.status.request",
+      requestId: "other",
+    } as never),
+  ).toBeUndefined();
+
+  const { emitted, dispatch, setCurrent } = await handler();
+  setCurrent(false);
+  const promise = dispatch({
+    type: "external-bots.request",
+    requestId: "r2",
+    request: { action: "status" },
+  });
+  expect(promise).toBeInstanceOf(Promise);
+  await expect(promise).rejects.toThrow("stale");
+  expect(emitted).toHaveLength(0);
+
+  setCurrent(true);
+  await dispatch({
+    type: "external-bots.request",
+    requestId: "r3",
+    request: { action: "remove_bot", botId: "ebot_missing" },
+  });
+  expect(emitted.at(-1)).toMatchObject({
+    type: "external-bots.response",
+    payload: { requestId: "r3", result: null, error: "EXTERNAL_BOTS_NOT_FOUND" },
+  });
+});

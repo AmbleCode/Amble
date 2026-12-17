@@ -487,6 +487,8 @@ import {
 } from "./session/channel-agent/index.js";
 import { createA2ASessionHandler } from "./session/a2a-channel/index.js";
 import type { A2AService } from "../features/chat-agents/a2a-channel/index.js";
+import { createExternalBotsSessionHandler } from "./session/external-bots/index.js";
+import type { ExternalConnectorService } from "../features/agent-session/bots/external-connector/service.js";
 import {
   createWorkspaceShareSessionHandler,
   type WorkspaceShareRequest,
@@ -1112,6 +1114,7 @@ export interface SessionOptions {
   skillProposals?: SkillProposalsSessionService;
   channelAgent?: ChannelAgentSessionService;
   a2a?: A2AService;
+  externalBots?: ExternalConnectorService;
   cloudCheckpoints?: CloudCheckpointHostPort;
   /** Set only on an Amble Cloud computer; refuses new work while the runtime drains for a stop. */
   cloudRuntimeAdmission?: Pick<
@@ -2206,6 +2209,7 @@ export class Session {
   private readonly skillProposalsSession: ReturnType<typeof createSkillProposalsSessionHandler>;
   private readonly channelAgentSession: ReturnType<typeof createChannelAgentSessionHandler>;
   private readonly a2aSession: ReturnType<typeof createA2ASessionHandler>;
+  private readonly externalBotsSession: ReturnType<typeof createExternalBotsSessionHandler>;
   private readonly agentAssistance: ReturnType<typeof createAgentAssistanceSession>;
   private readonly accountTransferTransport?: SessionOptions["accountTransferTransport"];
   private readonly ownerAccountTransferSessions = new Map<object, OwnerAccountTransferSession>();
@@ -2652,6 +2656,12 @@ export class Session {
     });
     this.a2aSession = createA2ASessionHandler({
       service: options.a2a,
+      emit: (message) => this.emit(message),
+      active: () => !this.isCleanedUp,
+      captureManagement: () => this.captureChannelManagement(),
+    });
+    this.externalBotsSession = createExternalBotsSessionHandler({
+      service: options.externalBots,
       emit: (message) => this.emit(message),
       active: () => !this.isCleanedUp,
       captureManagement: () => this.captureChannelManagement(),
@@ -7079,7 +7089,8 @@ export class Session {
       this.slackAgentSession(msg) ??
       this.skillProposalsSession(msg) ??
       this.channelAgentSession(msg) ??
-      this.a2aSession(msg)
+      this.a2aSession(msg) ??
+      this.externalBotsSession(msg)
     );
   }
 
