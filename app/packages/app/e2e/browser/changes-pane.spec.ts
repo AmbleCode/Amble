@@ -1593,8 +1593,12 @@ test("a pinned file header hides the review affordance of the line it covers", a
   const x = headerBounds.x + headerBounds.width - 32;
   const affordance = page.getByRole("button", { name: "Add review comment" });
 
-  await page.mouse.move(x, headerBounds.y + headerBounds.height + 20);
-  await expect(affordance).toBeVisible();
+  // A move made before the scrolled rows are drawn finds no line, so move again until one is there.
+  await expect(async () => {
+    await page.mouse.move(x, headerBounds.y + headerBounds.height + 40);
+    await page.mouse.move(x, headerBounds.y + headerBounds.height + 20);
+    await expect(affordance).toBeVisible({ timeout: 1_000 });
+  }).toPass();
   await page.mouse.move(x, headerBounds.y + headerBounds.height / 2);
   await expect(affordance).toHaveCount(0);
   await page.mouse.move(x, headerBounds.y + headerBounds.height + 20);
