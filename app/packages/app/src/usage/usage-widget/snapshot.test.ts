@@ -79,7 +79,10 @@ describe("Plan limits widget snapshot", () => {
     const snapshot = buildUsageWidgetSnapshot({
       serverId: "host",
       reports: [
-        { ...report("offline", "Offline", []), report: { status: "unavailable", windows: [] } },
+        {
+          ...report("offline", "Offline", []),
+          report: { status: "unavailable", windows: [] } as unknown as UsageReportEntry["report"],
+        },
         report("empty", "Empty", [{ id: "w", label: "Weekly" }]),
         report("no-account", "Ready", [], {
           account: { label: "" },
