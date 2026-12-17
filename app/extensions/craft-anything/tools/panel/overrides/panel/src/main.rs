@@ -205,7 +205,7 @@ fn apply_input(harness: &mut Harness<'static, CraftApp>, event: &Value, scale: f
     let x = event.get("x").and_then(Value::as_f64).unwrap_or(0.0) as f32 / scale;
     let y = event.get("y").and_then(Value::as_f64).unwrap_or(0.0) as f32 / scale;
     let pos = egui::pos2(x, y);
-    let modifiers = egui::Modifiers::default();
+    let mut modifiers = egui::Modifiers::default();
     let flag = |name: &str| event.get(name).and_then(Value::as_bool).unwrap_or(false);
     modifiers.ctrl = flag("ctrl");
     modifiers.alt = flag("alt");

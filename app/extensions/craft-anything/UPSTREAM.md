@@ -35,11 +35,11 @@ replaces `crates/ai` with `tools/panel/overrides/ai/`, adds `apps/craft-anything
 `tools/panel/overrides/panel/`, applies the reviewed string replacements in
 `tools/panel/patches.mjs` (each asserts its exact anchor), and builds `craft-anything-panel`.
 
-| Change | What it does |
-| --- | --- |
-| `tools/panel/overrides/ai/` | Replaces upstream's `crates/ai` agent/builder/chat/model-key layer with a type-only `craft-anything-ai` compatibility crate: no network, API keys, keychain, provider detection, agent loop, conversations or rebuild runner. Starting an agent or storing a key returns "AI layer removed in Amble". |
-| `tools/panel/overrides/panel/` | Adds the `craft-anything-panel` bridge binary: runs the real upstream `CraftApp` in an offscreen `egui_kittest` harness, accepts JSON input/resize/open commands and emits PNG frames, and exposes `--call-tool <id>` for the workspace agent tools. |
-| `tools/panel/patches.mjs` | Forces experienced mode with no first-run AI setup, opens the inspection workbench, hides the AI and Builds settings tabs and the agent/raw console tabs, keeps Jobs/Log, uses "Amble Craft Anything" wording and the Amble mark instead of the upstream app icon. |
+| Change                         | What it does                                                                                                                                                                                                                                                                                          |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tools/panel/overrides/ai/`    | Replaces upstream's `crates/ai` agent/builder/chat/model-key layer with a type-only `craft-anything-ai` compatibility crate: no network, API keys, keychain, provider detection, agent loop, conversations or rebuild runner. Starting an agent or storing a key returns "AI layer removed in Amble". |
+| `tools/panel/overrides/panel/` | Adds the `craft-anything-panel` bridge binary: runs the real upstream `CraftApp` in an offscreen `egui_kittest` harness, accepts JSON input/resize/open commands and emits PNG frames, and exposes `--call-tool <id>` for the workspace agent tools.                                                  |
+| `tools/panel/patches.mjs`      | Forces experienced mode with no first-run AI setup, opens the inspection workbench, hides the AI and Builds settings tabs and the agent/raw console tabs, keeps Jobs/Log, uses "Amble Craft Anything" wording and the Amble mark instead of the upstream app icon.                                    |
 
 The exact override files and replacement strings are the source of truth for changes; update this
 table when adding, removing or reordering them.
