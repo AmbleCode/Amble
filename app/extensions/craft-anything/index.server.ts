@@ -1,67 +1,139 @@
 import path from "node:path";
 import type { PluginServerContext } from "@getpaseo/plugin/server";
 import {
-  CRAFT_LABEL,
   craftInspect,
   craftInstall,
+  craftPanelCommand,
+  craftPanelEvents,
   craftRemove,
   craftStatus,
+  getCraftAnythingProject,
+  openCraftAnythingTarget,
+  runCraftAnythingTool,
 } from "./shared/actions";
 import { craftSettings, type CraftSettings } from "./shared/settings";
 import { readStatus, resolveCli } from "./server/cli";
 import { inspectProject } from "./server/inspect";
 import { installCraftAnything, removeCraftAnything } from "./server/install";
-import { mcpServerFor } from "./server/mcp";
+import { PanelManager } from "./server/panel";
 import { dataDirectory } from "./server/paths";
-
-const SERVER_NAME = "craft_anything";
 
 export default function contribute(server: PluginServerContext) {
   const root = dataDirectory();
+  const panels = new PanelManager(root);
   const settings = server.registerSettings(craftSettings);
   const current = async (): Promise<CraftSettings> => {
     const state = await settings.read();
     return state.status === "ready" ? state.values : craftSettings.schema.parse({});
   };
 
+  async function workspaceDirectory(workspaceId: string): Promise<string> {
+    const workspace = server.paseo.workspaces.ref(workspaceId);
+    const directory =
+      workspace.directory ?? (await workspace.refresh())?.workspaceDirectory ?? null;
+    if (!directory) throw new Error("This workspace has no folder on this computer.");
+    return directory;
+  }
+
+  async function runTool(
+    workspaceId: string,
+    tool: string,
+    params: Record<string, unknown>,
+    mode: "clean-room" | "deep" | "project",
+    timeoutMs: number,
+  ): Promise<unknown> {
+    const directory = await workspaceDirectory(workspaceId);
+    const project = path.join(directory, "craft-anything.cany");
+    const cli = await resolveCli(root);
+    if (!cli) throw new Error("Install the Craft Anything panel first.");
+    const { execFile } = await import("node:child_process");
+    const { promisify } = await import("node:util");
+    const run = promisify(execFile);
+    const args = [
+      "--call-tool",
+      tool,
+      "--project",
+      project,
+      "--params",
+      JSON.stringify(params),
+    ];
+    if (mode !== "project") args.push("--mode", mode);
+    const { stdout } = await run(cli.path, args, {
+      timeout: timeoutMs,
+      windowsHide: true,
+      maxBuffer: 16 * 1024 * 1024,
+      env: { ...process.env, CRAFT_ANYTHING_CONFIG_DIR: path.join(root, "config") },
+    });
+    const parsed: unknown = JSON.parse(stdout);
+    if (parsed && typeof parsed === "object" && "error" in parsed) {
+      throw new Error(String((parsed as { error: unknown }).error));
+    }
+    return parsed;
+  }
+
   server.handle(craftStatus, () => readStatus(root));
   server.handle(craftInstall, async () => {
     await installCraftAnything({ root });
+    panels.dispose();
     return readStatus(root);
   });
   server.handle(craftRemove, async () => {
+    panels.dispose();
     await removeCraftAnything(root);
     return readStatus(root);
   });
 
-  server.handle(craftInspect, async ({ workspaceId, view }, { paseo }) => {
+  server.handle(craftInspect, async ({ workspaceId, view }) => {
     // The directory comes from the host's own record of the workspace, never from the caller.
-    const workspace = paseo.workspaces.ref(workspaceId);
-    const directory =
-      workspace.directory ?? (await workspace.refresh())?.workspaceDirectory ?? null;
-    if (!directory) throw new Error("This workspace has no folder on this computer.");
+    const directory = await workspaceDirectory(workspaceId);
     const cli = await resolveCli(root);
     if (!cli) throw new Error("Install the Craft Anything tools first.");
     return inspectProject({ cli: cli.path, workspaceDirectory: directory, view });
   });
 
-  // Every agent open re-derives the server, so a provider the person already connected in Amble
-  // runs the tools under its own permissions. Nothing is attached unless the CLI is installed and
-  // the agent was started here (label) or the owner offered the tools to every agent.
-  const removeHook = server.addHook("agent.open.before", async ({ request }) => {
-    if (request.purpose === "history") return;
-    const values = await current();
-    if (request.labels[CRAFT_LABEL] !== "true" && !values.allAgents) return;
-    const cli = await resolveCli(root);
-    if (!cli) return;
-    // Evidence stays with the workspace so a resumed agent finds its earlier findings.
-    const project = path.join(request.cwd, "craft-anything.cany");
-    return {
-      ...request,
-      mcpServers: { ...request.mcpServers, [SERVER_NAME]: mcpServerFor(cli.path, values, project) },
-    };
+  server.handle(craftPanelEvents, async ({ workspaceId }, context) => {
+    const directory = await workspaceDirectory(workspaceId);
+    await panels.stream(workspaceId, directory, (frame) => void context.push(frame), context.signal);
   });
+
+  server.handle(craftPanelCommand, async ({ workspaceId, event }) => {
+    const directory = await workspaceDirectory(workspaceId);
+    await panels.command(workspaceId, directory, event);
+    return { ok: true as const };
+  });
+
+  server.handle(getCraftAnythingProject, async ({ workspaceId }) => {
+    const result = await runTool(workspaceId, "core_overview_show", {}, "project", 30_000);
+    return { project: "craft-anything.cany", result };
+  });
+
+  server.handle(openCraftAnythingTarget, async ({ workspaceId, path: target, mode }) => {
+    const result = await runTool(
+      workspaceId,
+      "core_target_open",
+      { path: target },
+      mode,
+      120_000,
+    );
+    return { result };
+  });
+
+  server.handle(runCraftAnythingTool, async ({ workspaceId, tool, params, mode }) => {
+    const result = await runTool(workspaceId, tool, params, mode, 120_000);
+    return { result };
+  });
+
+  const removeIdle = server.registerIdleTask?.({
+    name: "craft-anything-panel-cleanup",
+    intervalHours: 1,
+    run() {
+      panels.dispose();
+    },
+  });
+
+  void current;
   return () => {
-    removeHook();
+    panels.dispose();
+    removeIdle?.();
   };
 }

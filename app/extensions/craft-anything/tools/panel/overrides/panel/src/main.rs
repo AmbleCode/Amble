@@ -195,6 +195,12 @@ fn apply_input(harness: &mut Harness<'static, CraftApp>, event: &Value, scale: f
     let y = event.get("y").and_then(Value::as_f64).unwrap_or(0.0) as f32 / scale;
     let pos = egui::pos2(x, y);
     let modifiers = egui::Modifiers::default();
+    let flag = |name: &str| event.get(name).and_then(Value::as_bool).unwrap_or(false);
+    modifiers.ctrl = flag("ctrl");
+    modifiers.alt = flag("alt");
+    modifiers.shift = flag("shift");
+    modifiers.mac_cmd = flag("meta");
+    modifiers.command = modifiers.ctrl || modifiers.mac_cmd;
     let pointer = match kind {
         "pointerDown" | "pointerUp" => {
             let pressed = kind == "pointerDown";
@@ -221,7 +227,11 @@ fn apply_input(harness: &mut Harness<'static, CraftApp>, event: &Value, scale: f
         "keyDown" | "keyUp" => {
             let pressed = kind == "keyDown";
             let key_name = event.get("key").and_then(Value::as_str).unwrap_or_default();
-            if let Some(key) = map_key(key_name) {
+            if key_name.chars().count() == 1 && !modifiers.ctrl && !modifiers.alt && !modifiers.mac_cmd {
+                if pressed {
+                    harness.input_mut().events.push(egui::Event::Text(key_name.to_string()));
+                }
+            } else if let Some(key) = map_key(key_name) {
                 harness.input_mut().events.push(egui::Event::Key {
                     key,
                     physical_key: None,

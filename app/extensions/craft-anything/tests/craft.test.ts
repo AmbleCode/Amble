@@ -23,7 +23,7 @@ describe("release table", () => {
       const artifact = artifactFor(platform, arch);
       expect(artifact?.sha256).toMatch(/^[0-9a-f]{64}$/);
       expect(artifact?.file).toContain(CRAFT_ANYTHING_VERSION);
-      expect(artifact?.url.startsWith("https://github.com/storytold/craft-anything/")).toBe(true);
+      expect(artifact?.url.startsWith("https://github.com/AmbleCode/amble-releases/releases/download/craft-anything-v0.2.7/")).toBe(true);
     }
     expect(artifactFor("freebsd", "x64")).toBeNull();
   });
