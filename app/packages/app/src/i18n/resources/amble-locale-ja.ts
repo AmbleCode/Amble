@@ -13,6 +13,7 @@ import { botsCheckInsResources } from "./bots-check-ins";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
+import { quotesResources } from "./quotes";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
@@ -59,6 +60,7 @@ export const jaLocalePorted = {
   botsCheckIns: botsCheckInsResources["ja"],
   botsReviewDelegate: botsReviewDelegateResources["ja"],
   chatExport: chatExportResources["ja"],
+  quotes: quotesResources["ja"],
   activityAnswer: activityAnswerResources["ja"],
   botsAppMemory: botsAppMemoryResources["ja"],
   botsAskLog: botsAskLogResources["ja"],

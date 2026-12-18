@@ -413,6 +413,14 @@ Drawing an agent's svg code block as a picture
 (app/packages/app/src/components/markdown/fence/svg/) is adapted from these files and
 changed by Amble. picture-source.ts says what it took and changed.
 
+HERMES CONDUIT, QUOTED PARTS WITH NOTES â€” MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-desktop at 400e2399,
+src/renderer/src/state/quote.ts and src/renderer/src/components/Transcript.tsx;
+https://github.com/kaishi00/hermes-conduit at ac64adba, Conduit/Views/Components/ChatQuote.swift
+Copyright (c) 2026 Hermes Conduit
+Quoting several messages with a note under each is adapted from these files and
+changed by Amble. Each adapted file says what it took and changed.
+
 MIT License
 
 Copyright (c) 2026 Hermes Conduit
@@ -436,6 +444,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 OPENBOT, OPENDOTS AND OPENFUSE - MIT License
+
+OPENBOT, OPENDOTS AND OPENFUSE — MIT License
 Sources: https://github.com/CopilotKit/OpenBot,
 https://github.com/CopilotKit/OpenDots and https://github.com/CopilotKit/openfuse
 Copyright (c) 2026 CopilotKit (OpenBot); Copyright (c) Atai Barkai (OpenDots);

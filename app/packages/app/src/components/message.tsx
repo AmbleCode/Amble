@@ -52,6 +52,8 @@ import { formatDuration, formatMessageTimestamp } from "@/utils/time";
 import { useReplySpeechOptional } from "@/features/voice/reply-speech";
 import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
 import { useAttachmentPreviewUrl } from "@/attachments/use-attachment-preview-url";
+import { parseQuotedMessage } from "@/composer/quote";
+import { QuotedParts } from "@/composer/quote-parts";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -687,11 +689,15 @@ export const UserMessage = memo(function UserMessage({
   // Strip exact generated guidance from saved history; no mode indicator is shown.
   // COMPAT(taskMode): older messages carry task-mode guidance until 2027-03-25.
   const taskPrompt = useMemo(() => parseTaskModePrompt(message), [message]);
+  const quoted = useMemo(() => parseQuotedMessage(taskPrompt.text), [taskPrompt.text]);
+  const bodyText = quoted ? quoted.message : taskPrompt.text;
   const hasText = taskPrompt.text.trim().length > 0;
+  const hasQuoted = Boolean(quoted && quoted.parts.length > 0);
   // Chats switched before the host stopped storing the handoff still carry it on a message.
   const attachments = storedAttachments.filter((entry) => !isProviderSwitchHandoff(entry));
   const hasAttachments = attachments.length > 0;
-  const showTrailingRow = !isPending && hasText && (revealsWithoutHover || isHovered);
+  const showTrailingRow =
+    !isPending && (hasText || hasQuoted) && (revealsWithoutHover || isHovered);
   // Zero means the time is not known, as in another computer's shared chat.
   const formattedTimestamp = useMemo(
     () => (timestamp > 0 ? formatMessageTimestamp(new Date(timestamp)) : ""),
@@ -777,9 +783,10 @@ export const UserMessage = memo(function UserMessage({
               onOpenChatHistory={onOpenChatHistory}
               onOpenWorkspaceFile={onOpenWorkspaceFile}
             />
-            {hasText ? (
+            {hasQuoted && quoted ? <QuotedParts parts={quoted.parts} /> : null}
+            {hasText && bodyText.trim().length > 0 ? (
               <AppearanceText selectable style={userMessageStylesheet.text} dataSet={textDataSet}>
-                {taskPrompt.text}
+                {bodyText}
               </AppearanceText>
             ) : null}
           </MessagePreview>

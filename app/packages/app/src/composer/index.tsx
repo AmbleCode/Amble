@@ -7,6 +7,7 @@ import {
 import { FileFreshnessPanel } from "@/features/file-previews/file-freshness";
 import type { ComposerTextSource } from "./text-source";
 import { ComposerQuotePreview } from "./quote-preview";
+import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { useStore } from "zustand";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
@@ -364,6 +365,20 @@ function resolveGithubSearchEnabled(
   cwd: string,
 ): boolean {
   return isGithubPickerOpen && isConnected && cwd.trim().length > 0;
+}
+
+function prepareOutgoingMessage(
+  text: string,
+  composer: ReturnType<typeof useRewindComposerRestore>,
+): { text: string; afterSend: () => void } {
+  if (!composer?.wrapWithQuotes || text.trimStart().startsWith("/")) {
+    return { text, afterSend: () => {} };
+  }
+  const wrapped = composer.wrapWithQuotes(text);
+  return {
+    text: wrapped,
+    afterSend: composer.quotes.length > 0 ? composer.clearQuotes : () => {},
+  };
 }
 
 function resolveCheckoutRemoteUrl(
@@ -1403,6 +1418,7 @@ function ComposerContentImpl({
   const mode = resolveComposerInputMode(inputMode);
   const { t } = useTranslation();
   const client = useHostRuntimeClient(serverId);
+  const quoteComposer = useRewindComposerRestore();
   const isConnected = useHostRuntimeIsConnected(serverId);
   const agentDirectoryStatus = useHostRuntimeAgentDirectoryStatus(serverId);
   const toast = useToast();
@@ -2419,7 +2435,9 @@ function ComposerContentImpl({
         void sendMessageWithContent(payload.text, outgoingAttachments, true);
         return;
       }
-      void sendMessageWithContent(payload.text, outgoingAttachments, payload.forceSend);
+      const outgoing = prepareOutgoingMessage(payload.text, quoteComposer);
+      void sendMessageWithContent(outgoing.text, outgoingAttachments, payload.forceSend);
+      outgoing.afterSend();
     },
     [
       isSubmitDisabledByOwner,
@@ -2437,6 +2455,7 @@ function ComposerContentImpl({
       offerSendLater,
       sendLater,
       sendMessageWithContent,
+      quoteComposer,
     ],
   );
 
@@ -3633,7 +3652,9 @@ function ComposerContentImpl({
                   value={textSource.getSnapshot()}
                   onChangeText={setUserInput}
                   onSubmit={handleSubmit}
-                  hasExternalContent={hasExternalContent}
+                  hasExternalContent={
+                    hasExternalContent || Boolean(quoteComposer && quoteComposer.quotes.length > 0)
+                  }
                   allowEmptySubmit={allowEmptySubmit}
                   submitButtonAccessibilityLabel={submitButtonAccessibilityLabel}
                   submitButtonTestID={submitButtonTestID}
