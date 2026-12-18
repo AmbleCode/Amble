@@ -251,6 +251,14 @@ test.each([380, 1024])(
       .toHaveAttribute("aria-selected", "true");
     await expect.element(page.getByText("Recommended", { exact: true })).toBeVisible();
     await expect.element(page.getByText("16:9 · 60 Hz").first()).toBeVisible();
+    // A tile's copy stacks below its screen shape and stays inside the card border.
+    const tile = radio("1280 by 720 at 60 hertz").element().getBoundingClientRect();
+    const detail = [...radio("1280 by 720 at 60 hertz").element().querySelectorAll("*")]
+      .find((node) => node.textContent === "16:9 \u00b7 60 Hz")
+      ?.getBoundingClientRect();
+    expect(detail).toBeDefined();
+    expect(detail!.top).toBeGreaterThanOrEqual(tile.top);
+    expect(detail!.bottom).toBeLessThanOrEqual(tile.bottom);
     await radio("1280 by 720 at 60 hertz").click();
     await expect.element(radio("1280 by 720 at 60 hertz")).toHaveAttribute("aria-selected", "true");
     await expect
