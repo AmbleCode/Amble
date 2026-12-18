@@ -870,10 +870,14 @@ export interface DesktopQuickAskBridge {
     accelerator: string | null,
   ) => Promise<DesktopShortcutStatus & { accepted: boolean }>;
   captureShortcut: (capturing: boolean) => Promise<void>;
+  /** Opens Quick Ask aimed at one Bot's existing chat (pet ask). */
+  askBot?: (botId: string, botTitle?: string) => Promise<void>;
   submit: (text: string) => Promise<void>;
   hide: () => Promise<void>;
   take: () => Promise<string | null>;
-  onShown: (handler: () => void) => () => void;
+  /** Takes a pet-asked question aimed at a Bot, instead of a new chat. */
+  takeBotAsk?: () => Promise<{ text: string; botId: string; botTitle?: string } | null>;
+  onShown: (handler: (payload?: { botTitle?: string }) => void) => () => void;
 }
 
 export interface DesktopHostBridge {
