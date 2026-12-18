@@ -34,7 +34,6 @@ import type {
   QueuedMessageUrgency,
   WithdrawStoreResult,
 } from "./store.js";
-import { queuedTaskMode } from "../../../features/queueing/host-queue/task-mode.js";
 
 /** A message's quiet window closes this long after the latest arrival. */
 const QUIET_MS = 2000;
@@ -433,7 +432,11 @@ interface DispatchBoundary {
 
 function travelsAlone(entry: DispatchBoundary): boolean {
   if (entry.providerSwitch) return true;
-  return !entry.source && (isCommand(entry.prompt) || queuedTaskMode(entry.prompt) !== undefined);
+  // A person's queued message is its own turn: it must not wait less, or carry another
+  // message's text or attachments into the provider prompt. Agent messages and notifications
+  // still coalesce when their mode allows it.
+  if (!entry.source) return true;
+  return false;
 }
 
 function hasConflictingSessionMode(input: {
@@ -446,8 +449,8 @@ function hasConflictingSessionMode(input: {
 }
 
 /**
- * Provider switches, explicitly conflicting session modes and non-agent commands require
- * separate, ordered dispatches.
+ * Provider switches, explicitly conflicting session modes, a person's queued messages and
+ * non-agent commands require separate, ordered dispatches.
  */
 function dispatchGroups<Entry>(input: {
   entries: readonly Entry[];
