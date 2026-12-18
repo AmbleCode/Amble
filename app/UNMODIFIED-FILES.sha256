@@ -24,7 +24,7 @@ a7c15fd4d81c7609b2d0cbbd20c124da028e32276fe91aafd8d2c06abc3777bf  app/docs/refac
 48081d9c1211daedc743ea1d266244ace9bee5e0196d150645e1fa2073948dfb  app/docs/rpc-namespacing.md
 cc809a5e28f1717cabc04014d62d845cb64575843766085cfd29159339a73034  app/docs/running-indicators.md
 8c672f61488ee75bcd5480d6624b0cffed0abedaa88ccd4d4f7bd0f81364be78  app/docs/terminal-performance.md
-5411f2099dd64062cb4064675377d7cf9ec5f7beb580fcc0efdcc4be255a5c65  app/docs/testing.md
+04b2749261a40ac31c15c4dd18845d8e2f622ba4fa3cc2ed6eb8a0071ae11f47  app/docs/testing.md
 51afcaa58bd53b1929bd383415346a8c156ec93d6336b0fa5dcf71a0b04a77d4  app/flake.lock
 1230598e4b5a8b39856b4e76663ce21ad629ff3e96de815b4d1386bb243f633e  app/lefthook.yml
 531b0932440b2484b5283d1ac31e9412ccd5d42d3a271461e1bc01d998cdbd24  app/nix/npm-deps.hash
@@ -4775,7 +4775,8 @@ c9fb852fdba927aecfa799b1a14f1e47113457be56c3524e3f452ecccc17de2a  app/packages/s
 2849b3dafb72fabb4a80e3ed29c808fa9b25d1fdba77e05bef0df7aef4c0581a  app/packages/server/src/server/daemon-e2e/pi.real.e2e.test.ts
 ed8177e8e65becf37c606491c31f9897823efa08f23eea42c5ec691e53b96793  app/packages/server/src/server/daemon-e2e/project-becomes-git.e2e.test.ts
 6016b3570f25d2e56c7a1c26ff698258760b786ffc936cc692e67673f3d8ecfb  app/packages/server/src/server/daemon-e2e/project-path-spaces.e2e.test.ts
-784d2cfb7253bbdf0068c867bb7446d2a26f9fb9dc7a33973ee3cbccea41b1ea  app/packages/server/src/server/daemon-e2e/real-provider-test-config.ts
+265c49b4ac7ff4b5276ff65af68c4635b559f5f33b75354386452df6d3de0b31  app/packages/server/src/server/daemon-e2e/real-provider-test-config.test.ts
+4f06f0aca7d9c3384e217f052874e69844180896e55f48cf4fec144f07942731  app/packages/server/src/server/daemon-e2e/real-provider-test-config.ts
 8743a1ae2c96aceccef46dea3c90c007621926722d2c379f1e080658c67417ae  app/packages/server/src/server/daemon-e2e/rewind-user-message-dedupe-claude.real.e2e.test.ts
 6328b69c2a8d7ff6d6c57e82dea482f3451e6f401925669a483d296c2f0c9712  app/packages/server/src/server/daemon-e2e/send-during-tool-call-claude.real.e2e.test.ts
 84afff2becf4fbcbaada6f0b2722d2bcbdf921b83f65dc012d006c4552dd8dfe  app/packages/server/src/server/daemon-e2e/send-during-tool-call-codex.real.e2e.test.ts
@@ -5004,13 +5005,11 @@ afab69e8293c7ae5ab3473db9f083875c783def075375774b1c339e2d9905f49  app/packages/s
 9a038f2e5a5fb6cc80423152763ad592885079a97db9f77bca7896729db37114  app/packages/server/src/server/test-fixtures/reconciliation-registries.ts
 e6061c244bd75c40219f8a2e2937959e8aec58f87f3e7b4fc6f3ff9f89f6e8b2  app/packages/server/src/server/test-fixtures/reconciliation-responsiveness.ts
 32c17877062db7960d38a42cdb4dad78d570d608151ce0f830c37ae91902fb60  app/packages/server/src/server/test-utils/class-mocks.ts
-b820b8b6f9ede42856e119d39dc6a5a902cd3c7b45f69ea86ca6420886035edc  app/packages/server/src/server/test-utils/claude-auth.ts
-c92d08ec5d11e92873364c86b2f49ed103798d49ae83a88b02c5680d545514ae  app/packages/server/src/server/test-utils/claude-config.ts
 7b8dc5a535547f4b204a5010fc367b0c5179737ca3ac9c9eeb22fe9cbc1c7bac  app/packages/server/src/server/test-utils/daemon-client.ts
 679cdbef987e4da5febe3b038cf88e6e14b098089216d325ae0278fd0a316deb  app/packages/server/src/server/test-utils/daemon-test-context.ts
 efee586e90b042ba68d2d04ee138bfd5092c94dbdf5d03ae336858ffe37793cb  app/packages/server/src/server/test-utils/dictation-e2e.ts
 9f896ab262b0f2441dc1eec51954a688a32c1f7823f74e361d0191fe36d0d416  app/packages/server/src/server/test-utils/finish-subscription-daemon.ts
-146bc2fe69852026598ba9eab52b760f198c6e3392232f533944065f1bad64c6  app/packages/server/src/server/test-utils/index.ts
+a58b38b4bc90f545e4529511083439ee545353bd23fdbc5cfda14de67d89f4ab  app/packages/server/src/server/test-utils/index.ts
 8b8e25581f44c856e790a845dc8107f802f5c5e8eefaeebf1810313112989332  app/packages/server/src/server/test-utils/message-collector.ts
 52056d68172ea89ed56499c100f699db4a5b1dea58ce7ce73bebe7eda047cb8b  app/packages/server/src/server/test-utils/outdated-daemon-process.ts
 f0a814257ee8a4d6f9147554656cc1ea93d4f086663e17c56e1780757fd85383  app/packages/server/src/server/test-utils/paseo-daemon.test.ts
