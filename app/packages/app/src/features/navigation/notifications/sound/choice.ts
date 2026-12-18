@@ -44,10 +44,6 @@ function isSoundChoice(value: unknown): value is NotificationSoundChoice {
   return value === "system" || isToneId(value);
 }
 
-function notify(): void {
-  for (const listener of listeners) listener();
-}
-
 function readAgentSoundMap(): Record<string, NotificationSoundChoice> {
   try {
     const raw = globalThis.localStorage?.getItem(AGENT_STORAGE_KEY);
