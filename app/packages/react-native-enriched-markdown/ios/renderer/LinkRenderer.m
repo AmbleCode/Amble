@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 #import "LinkRenderer.h"
 #import "CodeBackground.h"
 #import "ENRMLinkPillAttachment.h"
@@ -96,6 +97,7 @@ static NSRange ENRMCollapseLinkIntoPill(NSMutableAttributedString *output, NSRan
                              options:NSAttributedStringEnumerationLongestEffectiveRangeNotRequired
                           usingBlock:^(NSDictionary<NSAttributedStringKey, id> *attrs, NSRange subrange, BOOL *stop) {
                             NSMutableDictionary *newAttributes = [NSMutableDictionary dictionary];
+                            BOOL isInlineCode = attrs[CodeAttributeName] != nil;
                             newAttributes[@"linkSourceType"] =
                                 recognizedLink ? (attrs[CodeAttributeName] ? @"inline-code" : @"text") : @"markdown";
                             if (recognizedLink) {
@@ -104,8 +106,10 @@ static NSRange ENRMCollapseLinkIntoPill(NSMutableAttributedString *output, NSRan
                                   attrs[NSUnderlineStyleAttributeName] ?: @0;
                             }
 
+                            // Inline code keeps its code colour even while its link stays tappable.
                             // Only apply link color if the subrange isn't already colored by the link style
-                            if (linkColor && ![attrs[NSForegroundColorAttributeName] isEqual:linkColor]) {
+                            if (linkColor && !isInlineCode &&
+                                ![attrs[NSForegroundColorAttributeName] isEqual:linkColor]) {
                               newAttributes[NSForegroundColorAttributeName] = linkColor;
                               newAttributes[NSUnderlineColorAttributeName] = linkColor;
                             }
