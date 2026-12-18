@@ -5,9 +5,11 @@ import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { lightTheme } from "@/styles/theme";
+import { AccessibilityInfo, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { Bot, Search } from "lucide-react-native";
+import { RetainedPanelActivity } from "@/components/retained-panel";
 import {
   MobileSidebarDock,
   MobileSidebarNavigation,
@@ -50,6 +52,7 @@ const mocks = vi.hoisted(() => {
     pathname: "/",
     // Overwritten per test; the real hook reads the saved app-only list from the bridge.
     sharedApps: { count: 0, available: false },
+    glassAvailable: false,
     StubIcon,
     total: 2,
     items: [
@@ -131,8 +134,8 @@ vi.mock("@/features/navigation/activity/hooks", () => ({
 vi.mock("expo-blur", () => ({ BlurView: () => null }));
 vi.mock("expo-glass-effect", () => ({
   GlassView: () => null,
-  isGlassEffectAPIAvailable: () => false,
-  isLiquidGlassAvailable: () => false,
+  isGlassEffectAPIAvailable: () => mocks.glassAvailable,
+  isLiquidGlassAvailable: () => mocks.glassAvailable,
 }));
 vi.mock("./display-preferences/menu", () => ({
   SidebarDisplayPreferencesMenu: () => null,
@@ -474,5 +477,66 @@ test("mobile navigation opens More and launches New from the dock", async () => 
     mocks.actions.dots.icon = botsIcon;
     container.style.cssText = "background:#141618; width:280px;";
     document.body.style.margin = "";
+  }
+});
+
+test("the phone dock paints the accent pill while its hidden retained sidebar waits to show", async () => {
+  await page.viewport(390, 844);
+  type AccessibilityInfoWithTransparency = typeof AccessibilityInfo & {
+    isReduceTransparencyEnabled?: () => Promise<boolean>;
+  };
+  const transparencyInfo = AccessibilityInfo as AccessibilityInfoWithTransparency;
+  const initialItems = mocks.items;
+  const originalOS = Platform.OS;
+  const originalAddEventListener = AccessibilityInfo.addEventListener;
+  const originalReduceMotion = AccessibilityInfo.isReduceMotionEnabled;
+  const originalReduceTransparency = transparencyInfo.isReduceTransparencyEnabled;
+  try {
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "ios" });
+    AccessibilityInfo.addEventListener = vi.fn(() => ({
+      remove: () => {},
+    })) as unknown as typeof AccessibilityInfo.addEventListener;
+    AccessibilityInfo.isReduceMotionEnabled = vi.fn(async () => true);
+    transparencyInfo.isReduceTransparencyEnabled = vi.fn(async () => false);
+    mocks.glassAvailable = true;
+    flushSync(() =>
+      root.render(
+        <QueryClientProvider client={new QueryClient()}>
+          <SafeAreaProvider initialMetrics={mobileMetrics}>
+            <RetainedPanelActivity active={false}>
+              <div style={mobileFixtureStyle}>
+                <MobileSidebarDock
+                  theme={lightTheme}
+                  closeSidebar={closeMobileSidebar}
+                  handleSettings={noOp}
+                  settingsLabel="Settings"
+                  target={mobileBlurTarget}
+                />
+              </div>
+            </RetainedPanelActivity>
+          </SafeAreaProvider>
+        </QueryClientProvider>,
+      ),
+    );
+    await expect
+      .poll(() =>
+        Array.from(
+          container.querySelectorAll("*"),
+          (node) => getComputedStyle(node).backgroundColor,
+        ),
+      )
+      .toContain("rgba(50, 107, 158, 0.96)");
+  } finally {
+    flushSync(() => root.render(null));
+    mocks.glassAvailable = false;
+    mocks.items = initialItems;
+    AccessibilityInfo.addEventListener = originalAddEventListener;
+    AccessibilityInfo.isReduceMotionEnabled = originalReduceMotion;
+    if (originalReduceTransparency) {
+      transparencyInfo.isReduceTransparencyEnabled = originalReduceTransparency;
+    } else {
+      Reflect.deleteProperty(transparencyInfo, "isReduceTransparencyEnabled");
+    }
+    Object.defineProperty(Platform, "OS", { configurable: true, value: originalOS });
   }
 });
