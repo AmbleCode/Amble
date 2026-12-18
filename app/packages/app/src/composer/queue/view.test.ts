@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PaseoAgentQueueItem } from "@getpaseo/client";
 import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
@@ -64,6 +65,7 @@ describe("presentQueue", () => {
         switchLabel: null,
         canEdit: true,
         disabled: false,
+        movable: true,
       },
     ]);
   });
@@ -138,6 +140,12 @@ describe("presentQueue", () => {
     ]);
   });
 
+  it("lets a busy row move, but not one that is dispatching", () => {
+    const rows = present([item("a", { state: "dispatching" }), item("b")], { busy: ["b"] }).rows;
+
+    expect(rows.map((row) => row.movable)).toEqual([false, true]);
+  });
+
   it("disables a row that is dispatching or already running a command", () => {
     const rows = present([item("a", { state: "dispatching" }), item("b"), item("c")], {
       busy: ["b"],
@@ -152,5 +160,36 @@ describe("presentQueue", () => {
     );
     expect(present([item("a")]).notice).toBeNull();
     expect(present([], { held: true }).notice).toBeNull();
+  });
+});
+
+describe("presentQueue under the agent limit", () => {
+  const view = (patch: { waiting?: boolean; held?: boolean }) =>
+    presentQueue(
+      {
+        status: "ready",
+        held: patch.held ?? false,
+        waiting: patch.waiting,
+        items: [item("a"), item("b")],
+        busy: new Set<string>(),
+      },
+      { t: i18n.t, agentTitle: () => null, providerLabel: (provider) => provider },
+    );
+
+  it("says it is waiting and offers to run the next message", () => {
+    expect(view({ waiting: true })).toMatchObject({
+      notice: "Waiting for other agents",
+      runNowId: "a",
+    });
+  });
+
+  it("offers nothing when the host is not holding the queue back", () => {
+    expect(view({})).toMatchObject({ notice: null, runNowId: null });
+  });
+
+  it("shows a stopped queue as paused, not waiting", () => {
+    const paused = view({ waiting: true, held: true });
+    expect(paused.runNowId).toBeNull();
+    expect(paused.notice).not.toBe("Waiting for other agents");
   });
 });

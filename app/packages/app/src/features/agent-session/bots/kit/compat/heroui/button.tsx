@@ -31,6 +31,12 @@ function expandedState(expanded: boolean | undefined) {
   return expanded ? OPEN : CLOSED;
 }
 
+const CHOSEN = { selected: true };
+const NOT_CHOSEN = { selected: false };
+function chosenState(selected: boolean) {
+  return selected ? CHOSEN : NOT_CHOSEN;
+}
+
 /** A button's words, when a button holds more than words. */
 function Label({ children }: { children: ReactNode; className?: string }) {
   return children;
@@ -62,6 +68,7 @@ function ButtonRoot({
   children,
   accessibilityLabel,
   expanded,
+  selected,
   testID,
 }: {
   variant?: Variant;
@@ -74,6 +81,8 @@ function ButtonRoot({
   accessibilityLabel?: string;
   /** For a button that opens or closes something: whether it is open now. */
   expanded?: boolean;
+  /** For one choice out of several: whether it is the chosen one. */
+  selected?: boolean;
   testID?: string;
 }) {
   const locale = useBotsLocale();
@@ -87,7 +96,7 @@ function ButtonRoot({
       leftIcon={leading}
       accessibilityLabel={translateLabel(accessibilityLabel, locale)}
       style={classStyleOf(className)}
-      accessibilityState={expandedState(expanded)}
+      accessibilityState={selected === undefined ? expandedState(expanded) : chosenState(selected)}
       testID={testID}
     >
       {translateChildren(label, locale)}

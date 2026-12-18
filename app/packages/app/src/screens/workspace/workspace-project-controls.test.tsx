@@ -54,11 +54,11 @@ test("no desktop action appears without its authorized callback", () => {
 test("task-only projects retain command launch without preview chrome", () => {
   const view = render(<WorkspaceProjectControls {...common} scripts={tasks} />);
   expect(view.getByText("Run command")).toBeTruthy();
-  expect(view.queryByText("Manage app previews")).toBeNull();
+  expect(view.queryByText("Previews")).toBeNull();
 });
 
 test("compact layouts leave command launch with the workspace owner", () => {
   const view = render(<WorkspaceProjectControls {...common} scripts={tasks} mobile />);
-  expect(view.queryByText("Manage app previews")).toBeNull();
+  expect(view.queryByText("Previews")).toBeNull();
   expect(view.queryByText("Run command")).toBeNull();
 });

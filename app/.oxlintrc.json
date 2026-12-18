@@ -5,6 +5,8 @@
   },
   "ignorePatterns": [
     ".dev/**",
+    // Third-party skill files, reproduced by scripts/skill-library/import_hermes.py
+    "skill-library/**",
     "packages/app/public/archive-preview/decoder.js",
     "packages/app/src/features/file-previews/archive-preview/native-runtime.generated.ts",
     "**/*.gen.ts",

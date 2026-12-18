@@ -13,7 +13,9 @@ import { statSync } from "node:fs";
 import {
   getConfigPath,
   loadPersistedConfig,
+  loadPersistedConfigAsync,
   savePersistedConfig,
+  savePersistedConfigAsync,
   type PersistedConfig,
 } from "./persisted-config.js";
 import { ProviderOverrideSchema } from "./agent/provider-launch-config.js";
@@ -62,6 +64,10 @@ const HOST_PREFERENCE_DEFAULTS = {
   // Owner decision: provider CLIs update automatically (checked every 5 hours) unless turned off.
   autoUpdateProviderClis: true,
   autoArchiveFinishedSubagents: false,
+  cleanUpAgentScratchFiles: false,
+  autoContextHandoff: false,
+  // Owner decision (2026-12-14): child replies steer the parent's running turn unless changed.
+  agentReplyDelivery: "steer",
   chatArtifactRetentionDays: CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS,
   loadOnlyVisibleChats: false,
   autoUnloadHiddenChats: true,
@@ -69,6 +75,10 @@ const HOST_PREFERENCE_DEFAULTS = {
   unloadChatsUnderMemoryPressure: false,
   idleChatUnloadAfterMinutes: 2,
   autoRestart: false,
+  // Owner decision (2026-12-16): built in and on unless turned off.
+  codeWarnings: true,
+  notifyActiveClientFirst: false,
+  maxRunningAgents: 0,
   // "When a limit is hit": no default and no workspace choice until the owner makes one.
   whenUsageRunsOut: {},
 } as const;
@@ -421,6 +431,9 @@ const RELOADABLE_PATHS = [
   "daemon.enableTerminalAgentHooks",
   "daemon.autoUpdateProviderClis",
   "daemon.autoArchiveFinishedSubagents",
+  "daemon.cleanUpAgentScratchFiles",
+  "daemon.autoContextHandoff",
+  "daemon.agentReplyDelivery",
   "daemon.chatArtifactRetentionDays",
   "daemon.loadOnlyVisibleChats",
   "daemon.autoUnloadHiddenChats",
@@ -428,6 +441,9 @@ const RELOADABLE_PATHS = [
   "daemon.unloadChatsUnderMemoryPressure",
   "daemon.idleChatUnloadAfterMinutes",
   "daemon.autoRestart",
+  "daemon.codeWarnings",
+  "daemon.notifyActiveClientFirst",
+  "daemon.maxRunningAgents",
   "daemon.whenUsageRunsOut",
   "daemon.chordsBotsOnOwnComputer",
   "daemon.appendSystemPrompt",
@@ -469,6 +485,9 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.enableTerminalAgentHooks", "enableTerminalAgentHooks"],
   ["daemon.autoUpdateProviderClis", "autoUpdateProviderClis"],
   ["daemon.autoArchiveFinishedSubagents", "autoArchiveFinishedSubagents"],
+  ["daemon.cleanUpAgentScratchFiles", "cleanUpAgentScratchFiles"],
+  ["daemon.autoContextHandoff", "autoContextHandoff"],
+  ["daemon.agentReplyDelivery", "agentReplyDelivery"],
   ["daemon.chatArtifactRetentionDays", "chatArtifactRetentionDays"],
   ["daemon.loadOnlyVisibleChats", "loadOnlyVisibleChats"],
   ["daemon.autoUnloadHiddenChats", "autoUnloadHiddenChats"],
@@ -476,6 +495,9 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.unloadChatsUnderMemoryPressure", "unloadChatsUnderMemoryPressure"],
   ["daemon.idleChatUnloadAfterMinutes", "idleChatUnloadAfterMinutes"],
   ["daemon.autoRestart", "autoRestart"],
+  ["daemon.codeWarnings", "codeWarnings"],
+  ["daemon.notifyActiveClientFirst", "notifyActiveClientFirst"],
+  ["daemon.maxRunningAgents", "maxRunningAgents"],
   ["daemon.whenUsageRunsOut", "whenUsageRunsOut"],
   ["daemon.chordsBotsOnOwnComputer", "chordsBotsOnOwnComputer"],
   ["daemon.appendSystemPrompt", "appendSystemPrompt"],
@@ -751,6 +773,10 @@ function withNormalizedProvidersShownModels(
   );
 }
 
+export interface DaemonPasswordReloadOwner {
+  reloadFromPersisted(persistedHash: string | undefined): { changed: boolean };
+}
+
 export class DaemonConfigStore {
   private mutations: Promise<unknown> = Promise.resolve();
   private current: MutableDaemonConfig;
@@ -763,6 +789,7 @@ export class DaemonConfigStore {
   private readonly reloadSource: DaemonConfigReloadSource | undefined;
   private readonly startupPersisted: PersistedConfig;
   private readonly speechOwner: SpeechSettingsOwner | undefined;
+  private passwordOwner?: DaemonPasswordReloadOwner;
   private listeners?: ReturnType<typeof createDaemonListeners>;
   private lastKnownPersisted: PersistedConfig;
   private persistedRead: { signature: string | null; config: PersistedConfig } | undefined;
@@ -785,6 +812,10 @@ export class DaemonConfigStore {
     this.speechOwner = options.speech;
     this.startupPersisted = options.startupPersisted ?? loadPersistedConfig(paseoHome, this.logger);
     this.lastKnownPersisted = this.startupPersisted;
+    // An Off agent limit saved as 0 is removed on start: saving leaves it out.
+    if (this.startupPersisted.daemon?.maxRunningAgents === 0) {
+      savePersistedConfig(paseoHome, loadPersistedConfig(paseoHome, this.logger), this.logger);
+    }
     this.current = MutableDaemonConfigSchema.parse({
       ...foldConfigProfiles({ config: initial, providers: initial.providers, source: "stored" }),
       relay: initial.relay ?? { enabled: true },
@@ -1255,6 +1286,20 @@ export class DaemonConfigStore {
     this.listeners = listeners;
   }
 
+  public attachPasswordOwner(owner: DaemonPasswordReloadOwner): void {
+    this.passwordOwner = owner;
+  }
+
+  public persistAuthPasswordHash(hash: string | null): Promise<void> {
+    return this.enqueue(async () => {
+      const persisted = await loadPersistedConfigAsync(this.paseoHome, this.logger);
+      const nextPersisted = applyAuthPasswordHashToPersisted(persisted, hash);
+      const knownNext = applyAuthPasswordHashToPersisted(this.lastKnownPersisted, hash);
+      await savePersistedConfigAsync(this.paseoHome, nextPersisted, this.logger);
+      this.lastKnownPersisted = knownNext;
+    });
+  }
+
   public setTailscaleEnabled(
     enabled: boolean,
     localEndpoint: string | undefined,
@@ -1329,9 +1374,18 @@ export class DaemonConfigStore {
       );
     });
     if (listenChange?.applied) appliedPaths.push("daemon.listen");
+    const passwordOverrideControlled = resolved.overrideControlledPaths.some((owner) =>
+      pathBelongsTo("daemon.auth.password", owner),
+    );
+    const passwordChange =
+      this.passwordOwner && !passwordOverrideControlled
+        ? this.passwordOwner.reloadFromPersisted(persisted.daemon?.auth?.password)
+        : null;
+    if (passwordChange?.changed) appliedPaths.push("daemon.auth.password");
     const restartRequiredPaths = compactOwnedPaths(
       diffPaths(this.startupPersisted, persisted).filter((path) => {
         if (path === "daemon.listen" && listenChange) return false;
+        if (this.passwordOwner && pathBelongsTo(path, "daemon.auth.password")) return false;
         if (path === "$schema" || path === "version") return false;
         // A persisted migration marker consumed during startup, not a runtime policy.
         if (pathBelongsTo(path, "agents.initialProviderChecksPending")) return false;
@@ -1535,6 +1589,27 @@ interface PreparedPatch {
   removedProviders: string[];
   next: MutableDaemonConfig;
   configChanged: boolean;
+}
+
+function applyAuthPasswordHashToPersisted(
+  persisted: PersistedConfig,
+  hash: string | null,
+): PersistedConfig {
+  const nextDaemon: NonNullable<PersistedConfig["daemon"]> = { ...persisted.daemon };
+  if (hash !== null) {
+    nextDaemon.auth = { ...nextDaemon.auth, password: hash };
+  } else if (nextDaemon.auth) {
+    const { password: _removed, ...restAuth } = nextDaemon.auth;
+    if (Object.keys(restAuth).length > 0) {
+      nextDaemon.auth = restAuth;
+    } else {
+      delete nextDaemon.auth;
+    }
+  }
+  const { daemon: _prevDaemon, ...restPersisted } = persisted;
+  return Object.keys(nextDaemon).length > 0
+    ? { ...restPersisted, daemon: nextDaemon }
+    : restPersisted;
 }
 
 function mergeMutablePatchIntoPersistedConfig(params: {

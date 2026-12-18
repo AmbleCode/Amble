@@ -140,6 +140,19 @@ async function expectMarkdownEditor(page: Page, text: string) {
   await expect(editor).toBeInViewport({ ratio: 1 });
 }
 
+/**
+ * Amble has its own PDF panel, so a plugin that claims .pdf is chosen in the picker. Remembering
+ * it keeps the choice when the pane remounts for the compact layout.
+ */
+async function choosePluginPdfPanel(page: Page, option: string) {
+  const picker = page.getByText("Open .pdf files with", { exact: true });
+  await expect(picker).toBeVisible();
+  await page.getByRole("radio", { name: option, exact: true }).click();
+  await page.getByRole("checkbox", { name: "Don't ask me again", exact: true }).click();
+  await page.getByRole("button", { name: "Use", exact: true }).click();
+  await expect(picker).toBeHidden();
+}
+
 test("directory examples mount the PDF frame and write Markdown through the file handle", async ({
   page,
 }, testInfo) => {
@@ -149,7 +162,7 @@ test("directory examples mount the PDF frame and write Markdown through the file
   execFileSync(
     process.platform === "win32" ? "npm.cmd" : "npm",
     ["install", "--ignore-scripts", "--no-audit", "--no-fund"],
-    { cwd: markdown.directory, stdio: "pipe" },
+    { cwd: markdown.directory, stdio: "pipe", shell: process.platform === "win32" },
   );
   const workspace = await seedWorkspace({
     repoPrefix: "file-panel-examples-",
@@ -177,6 +190,7 @@ test("directory examples mount the PDF frame and write Markdown through the file
     await approveClientPluginsInUi(page, ["pdf-panel", "markdown-panel"]);
     await openFileExplorer(page);
     await openFile(page, "report.pdf");
+    await choosePluginPdfPanel(page, "PDF — pdf-panel");
     await expect(page.getByTitle("Document preview", { exact: true })).toHaveAttribute(
       "src",
       /^blob:/,

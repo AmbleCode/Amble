@@ -30,7 +30,9 @@ const BLOCKED_V4: readonly (readonly [number, number, number])[] = [
 ];
 
 function v4Blocked(parts: number[]): boolean {
-  const [a = 0, b = 0, c = 0] = parts;
+  const [a = 0, b = 0, c = 0, d = 0] = parts;
+  // Azure's platform and agent address.
+  if (a === 168 && b === 63 && c === 129 && d === 16) return true;
   if (a >= 224 || (a === 192 && b === 0 && c === 0)) return true;
   return BLOCKED_V4.some(([first, low, high]) => a === first && b >= low && b <= high);
 }

@@ -235,11 +235,12 @@ function editsOf(fields: Partial<BotFields>): Partial<HostBot> {
 
 /**
  * A new Bot with the name, title line, instructions and look given; it has no access to anything. When
- * the frame started the Bot as New Bot opened, that Bot is named instead and no second one is made.
+ * the frame started the Bot as New Bot opened, that Bot is named instead and no second one is made,
+ * and only that way can the computer picked in New Bot be saved on it.
  */
 export async function createBot(
   _organizationId: string,
-  request: CreateBotRequest & { mascot?: string },
+  request: CreateBotRequest & { mascot?: string; runsOn?: string },
 ): Promise<BotResponse> {
   if (request.harness) throw notAvailable("A Bot built on another framework");
   const { identity, ...edits } = editsOf(
@@ -257,6 +258,7 @@ export async function createBot(
       title: identity ?? "",
       instructions: edits.instructions ?? "",
       ...(request.mascot ? { mascot: request.mascot } : {}),
+      ...(request.runsOn ? { runsOn: request.runsOn } : {}),
     });
   }
   const bot: HostBot = {

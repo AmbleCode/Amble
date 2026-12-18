@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { GitActionsSplitButton } from "@/git/actions-split-button";
+import { GitActionMenuItems, GitActionsSplitButton } from "@/git/actions-split-button";
 import { GIT_ACTION_ICONS } from "@/git/action-icons";
 import { useGitActions, useGitActionRunner } from "@/git/use-actions";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Shortcut } from "@/components/ui/shortcut";
 import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
 import { useCallback, useMemo } from "react";
@@ -22,6 +22,19 @@ export function WorkspaceActions({ serverId, workspaceId, cwd }: WorkspaceAction
   });
 
   return <GitActionsSplitButton gitActions={gitActions} />;
+}
+
+/** A compact header has no split button, so its menu lists the Git actions. */
+export function WorkspaceGitMenuItems({ serverId, workspaceId, cwd }: WorkspaceActionsProps) {
+  const { gitActions } = useGitActions({
+    serverId,
+    workspaceId,
+    cwd,
+    icons: GIT_ACTION_ICONS,
+  });
+  const footer = useMemo(() => <DropdownMenuSeparator />, []);
+
+  return <GitActionMenuItems gitActions={gitActions} footer={footer} />;
 }
 
 /** The workspace action stays on its existing Git owner and keyboard shortcut. */

@@ -19,6 +19,7 @@ function agent(input: {
   updatedAt?: Date;
   lastActivityAt?: Date;
   lastUserMessageAt?: Date | null;
+  backgroundWork?: Agent["backgroundWork"];
 }): Agent {
   return {
     serverId: "host-a",
@@ -67,6 +68,7 @@ function agent(input: {
     archivedAt: input.archivedAt ? new Date(input.archivedAt) : null,
     parentAgentId: input.parentAgentId ?? null,
     labels: {},
+    backgroundWork: input.backgroundWork,
   };
 }
 
@@ -339,5 +341,34 @@ describe("runCloseFinishedChats", () => {
     );
     expect(archiveAgent.mock.calls).toEqual([["first"], ["last"]]);
     expect(outcome).toEqual({ closedAgentIds: ["first", "last"], failures: [] });
+  });
+});
+
+describe("finished chats with background work", () => {
+  const select = (agents: Agent[]) =>
+    selectFinishedWorkspaceChatIds({ agents: agentsMap(agents), workspaceId: "ws" });
+
+  it("keeps a chat open while it has background work, running or waiting", () => {
+    expect(
+      select([
+        agent({ id: "running", workspaceId: "ws", backgroundWork: { count: 1 } }),
+        agent({ id: "waiting", workspaceId: "ws", backgroundWork: { count: 1, runningCount: 0 } }),
+        agent({ id: "done", workspaceId: "ws", backgroundWork: { count: 0 } }),
+      ]),
+    ).toEqual(["done"]);
+  });
+
+  it("keeps a parent open while a child has background work", () => {
+    expect(
+      select([
+        agent({ id: "parent", workspaceId: "ws" }),
+        agent({
+          id: "child",
+          workspaceId: "ws",
+          parentAgentId: "parent",
+          backgroundWork: { count: 1 },
+        }),
+      ]),
+    ).toEqual([]);
   });
 });

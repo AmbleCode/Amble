@@ -7,7 +7,6 @@ import {
   useAgeAssuranceAccess,
   useAgeAssuranceBlocked,
 } from "@/features/account-billing/age-assurance";
-import { useThirdPartyAiAllowed } from "@/features/safety/third-party-ai-consent";
 import { liveCallVoiceFor } from "@/features/voice/reply-speech";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
@@ -37,7 +36,6 @@ export function BotCallRequestHost() {
 function BotCallRequests({ channel }: { channel: BotCallChannel }) {
   const admitted = useAgeAssuranceAccess();
   const blocked = useAgeAssuranceBlocked();
-  const consent = useThirdPartyAiAllowed("managed-voice");
   const voice = useVoiceOptional();
   const toast = useToast();
   const bots = useSyncExternalStore(dotsRepository.subscribe, dotsRepository.getSnapshot);
@@ -79,7 +77,6 @@ function BotCallRequests({ channel }: { channel: BotCallChannel }) {
       now: Date.now(),
       admitted,
       data: bots.ready ? bots.data : null,
-      consent,
       voice: { available: !!voice, activeCall: !!voice && voice.phase !== "disabled" },
       computerConnected: (serverId) =>
         getHostRuntimeStore().getSnapshot(serverId)?.connectionStatus === "online",
@@ -122,7 +119,7 @@ function BotCallRequests({ channel }: { channel: BotCallChannel }) {
       },
     );
     return undefined;
-  }, [tick, channel, admitted, consent, bots, voice, toast]);
+  }, [tick, channel, admitted, bots, voice, toast]);
 
   // A system call and its voice call end together, whichever side ends first.
   useEffect(() => {

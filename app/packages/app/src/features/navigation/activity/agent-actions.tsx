@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
 import { AdaptiveRenameModal } from "@/components/rename-modal";
+import { exportChat } from "@/features/conversations/chat-export/export-chat";
 import { useToast } from "@/contexts/toast-context";
 import { useConfirmedAgentArchive } from "@/features/agent-session/agent-archive";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
@@ -14,6 +15,7 @@ export type ActivityAgentAction =
   | "copy-resume-command"
   | "copy-agent-id"
   | "rename"
+  | "export-chat"
   | "reload"
   | "archive";
 type Target = Pick<ActivityItem, "serverId" | "agentId">;
@@ -118,6 +120,8 @@ export function useActivityAgentActions() {
       const target = { serverId: item.serverId, agentId: item.agentId };
       if (action === "copy-agent-id" || action === "copy-resume-command") {
         void copy(target, action === "copy-resume-command");
+      } else if (action === "export-chat") {
+        void exportChat(target.agentId, target.serverId);
       } else if (action === "reload") {
         void reload(target);
       } else if (action === "rename") {

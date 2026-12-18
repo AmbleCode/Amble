@@ -4,7 +4,7 @@
  * it. A chat history the person attaches themselves does not start this way.
  */
 export const PROVIDER_SWITCH_HANDOFF_OPENING =
-  "<chat-history-summary>\nChat history from this Paseo conversation before switching from ";
+  "<chat-history-summary>\nChat history from this Amble conversation before switching from ";
 
 export function isProviderSwitchHandoff(attachment: object): boolean {
   return (

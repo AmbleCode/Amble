@@ -71,7 +71,7 @@ test("host matches closes, reopens and new chats across signed-out devices", asy
     await page.screenshot({ path: testInfo.outputPath("host-matched-desktop.png") });
     await remote.setViewportSize({ width: 390, height: 844 });
     await remote.getByTestId("workspace-tab-switcher-trigger").click();
-    const pickerTitle = remote.getByText("Switch tab", { exact: true });
+    const pickerTitle = remote.getByText("Workspace tabs", { exact: true });
     await expect(pickerTitle).toBeVisible();
     await expect(remote.getByText("Keep this conversation open", { exact: true })).toBeVisible();
     await expect(

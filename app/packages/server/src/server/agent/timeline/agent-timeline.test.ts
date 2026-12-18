@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
@@ -1124,7 +1125,7 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)(
       });
       expect(await timeline.judgeRewind(scope, intent.id, ["a", "x"])).toMatchObject({
         kind: "unknown",
-        reason: "The provider history differs from Paseo's",
+        reason: "The provider history differs from Amble's",
       });
       expect(await timeline.judgeRewind(scope, intent.id, [])).toMatchObject({
         kind: "unknown",
@@ -1458,7 +1459,7 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)("provider history over a $name backend
     {
       case: "the provider dropped a turn Paseo shows",
       provider: [prompt("a"), reply("A")],
-      reason: "The provider history is missing turns Paseo shows",
+      reason: "The provider history is missing turns Amble shows",
     },
   ])("keeps the owned history when $case", async (example) => {
     const { backend, timeline } = await owned([prompt("a"), reply("A"), prompt("b"), reply("B")]);
@@ -1541,6 +1542,44 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)("provider history over a $name backend
     ]);
 
     expect(result).toEqual({ kind: "unchanged" });
+  });
+
+  it("reconciles split bundled user rows sharing one providerMessageId and appends new turns", async () => {
+    const bundledRow = (id: string, text: string): TimelineEntry => ({
+      providerMessageId: "provider-bundle-1",
+      providerPromptText: text,
+      item: { type: "user_message", text, messageId: id, clientMessageId: id },
+    });
+    const { timeline } = await owned([
+      bundledRow("u-1", "ping"),
+      bundledRow("u-2", "ping"),
+      reply("Bundled reply"),
+    ]);
+
+    expect(
+      await timeline.reconcileProviderHistory(scope, [
+        bundledRow("u-1", "ping"),
+        bundledRow("u-2", "ping"),
+        reply("Bundled reply"),
+      ]),
+    ).toEqual({ kind: "unchanged" });
+
+    const appended = await timeline.reconcileProviderHistory(scope, [
+      bundledRow("u-1", "ping"),
+      bundledRow("u-2", "ping"),
+      reply("Bundled reply"),
+      prompt("p-2"),
+      reply("Next reply"),
+    ]);
+
+    expect(appended).toMatchObject({ kind: "appended" });
+    expect(texts(await timeline.readRows(scope))).toEqual([
+      "ping",
+      "ping",
+      "Bundled reply",
+      "p-2",
+      "Next reply",
+    ]);
   });
 
   it("keeps the owned history when the provider repeats a prompt id with other text", async () => {

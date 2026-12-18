@@ -1,9 +1,10 @@
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { StyleSheet } from "react-native-unistyles";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
+import { SettingsSection } from "@/components/settings";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
@@ -25,7 +26,7 @@ function ProjectRow({
   member: boolean;
   change(projectId: string, assigned: boolean): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const name = project.name.trim() || t("Untitled project");
   const toggle = useCallback((value: boolean) => change(project.id, value), [change, project.id]);
   return (
@@ -43,7 +44,7 @@ function ProjectRow({
 }
 
 function NewProject({ full, create }: { full: boolean; create(name: string): boolean }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const [name, setName] = useState("");
   // The input keeps its own text; a new key empties it after the project is added.
   const [round, setRound] = useState(0);
@@ -91,13 +92,15 @@ export function EditBotProjects({
   data,
   change,
   createId,
+  inline = false,
 }: {
   dotId: string;
   data: DotsData;
   change(update: (data: DotsData) => DotsData): boolean;
   createId(): string;
+  inline?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const visible = usePanelVisible();
   const projects = data.projects ?? [];
   const assign = useCallback(
@@ -115,6 +118,27 @@ export function EditBotProjects({
   );
   // A project's Coordinator belongs to that project already and is never one of its members.
   if (coordinatedProject(data, dotId)) return null;
+  const fields = (
+    <View style={styles.body}>
+      {projects.map((project) => (
+        <ProjectRow
+          key={project.id}
+          project={project}
+          member={project.dotIds.includes(dotId)}
+          change={assign}
+        />
+      ))}
+      <NewProject full={projects.length >= PROJECT_LIMIT} create={create} />
+      <Text style={styles.muted}>{t("botsHeadings.hint")}</Text>
+    </View>
+  );
+  if (inline) {
+    return (
+      <SettingsSection title={t("Projects")} testID="bot-settings-projects">
+        {fields}
+      </SettingsSection>
+    );
+  }
   const joined = projects
     .filter((project) => project.dotIds.includes(dotId))
     .map((project) => project.name.trim() || t("Untitled project"));
@@ -124,20 +148,7 @@ export function EditBotProjects({
       description={joined.length ? joined.join(", ") : t("botsHeadings.none")}
       testID="bot-settings-projects"
     >
-      <RetainedPanelActivity active={visible}>
-        <View style={styles.body}>
-          {projects.map((project) => (
-            <ProjectRow
-              key={project.id}
-              project={project}
-              member={project.dotIds.includes(dotId)}
-              change={assign}
-            />
-          ))}
-          <NewProject full={projects.length >= PROJECT_LIMIT} create={create} />
-          <Text style={styles.muted}>{t("botsHeadings.hint")}</Text>
-        </View>
-      </RetainedPanelActivity>
+      <RetainedPanelActivity active={visible}>{fields}</RetainedPanelActivity>
     </SettingsDisclosureRow>
   );
 }

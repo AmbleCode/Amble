@@ -68,9 +68,16 @@ disclosure; inactive or differently scoped screens do not consume the request.
   session), `WAKE_PERMISSION_DENIED` (the cached grant is absent or not allowed),
   `WAKE_UNAVAILABLE` (no cached target, a repeat inside the cooldown, or no
   platform sender) and `WAKE_SEND_FAILED` (the LAN send failed or timed out).
+- A wake attempt repeats a bounded burst over a few seconds (fixed ports `9`
+  and `7`; limited broadcast, the sending device's current interface broadcasts,
+  `ff02::1` per interface, and the host-reported address from the grant). It
+  stops once the observed host reconnects.
 - A success reports `{ status: "sent", count }` — the number of targets that
-  accepted the packet. It is never reported as "computer awake"; connection
-  retry remains the readiness check.
+  accepted the packet. When a host connection observer is supplied and the host
+  has not reconnected after the bounded retries, the trigger reports
+  `{ status: "no-response" }` with a short check message instead of claiming
+  success. It is never reported as "computer awake"; connection retry remains
+  the readiness check.
 - Messages carry no host names, paths, MACs or credentials.
 - An explicit host denial clears the cached grant. A transport failure retains
   the last grant so a host dropping offline does not erase its wake target.

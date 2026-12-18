@@ -61,6 +61,8 @@ export interface AgentFormReducerState {
     serverId: string | null;
     initialValues: FormInitialValues | undefined;
     active: boolean;
+    /** The draft moved to another computer and has not resolved against that computer yet. */
+    changedComputer?: boolean;
   };
 }
 
@@ -704,6 +706,59 @@ function applyProfile(state: AgentFormReducerState, action: ApplyProfileAction) 
   };
 }
 
+function fitsComputer(state: AgentFormReducerState, action: AgentFormInputs): boolean {
+  if (state.userModified.provider || state.userModified.model) return true;
+  if (action.allowedProviderMap.size === 0) return true;
+  const { provider, model } = state.form;
+  if (provider === null || !action.allowedProviderMap.has(provider)) return false;
+  const offered = action.providerModelsByProvider.get(provider);
+  return !offered?.length || !model || findModelByReference(offered, model) !== null;
+}
+
+/**
+ * A provider or model carried over from another computer is kept only if the new one offers it.
+ * A choice made after the move is the person's and stays.
+ */
+function fitToNewComputer(
+  state: AgentFormReducerState,
+  action: AgentFormInputs,
+): AgentFormReducerState {
+  const { provider } = state.form;
+  const allowed = action.allowedProviderMap;
+  if (fitsComputer(state, action)) return state;
+  const providerFits = provider !== null && allowed.has(provider);
+  const nextProvider = providerFits
+    ? provider
+    : (resolvePreferredDefaultProvider(allowed) ?? allowed.keys().next().value ?? null);
+  const models = nextProvider ? (action.providerModelsByProvider.get(nextProvider) ?? null) : null;
+  const providerPrefs = nextProvider
+    ? action.preferences?.providerPreferences?.[nextProvider]
+    : undefined;
+  const nextModel =
+    resolveCanonicalModelId(models, providerPrefs?.model ?? "") || resolveDefaultModelId(models);
+  return {
+    ...state,
+    resolution:
+      nextProvider && action.providerModelsByProvider.get(nextProvider) === null
+        ? PENDING_AGENT_FORM_RESOLUTION
+        : { status: "completed" },
+    form: {
+      ...state.form,
+      provider: nextProvider,
+      model: nextModel,
+      modeId: pickNextModeForProvider({
+        providerDef: nextProvider ? allowed.get(nextProvider) : undefined,
+        providerPrefs,
+      }),
+      thinkingOptionId: pickNextThinkingOptionForProvider({
+        providerModels: models,
+        providerPrefs,
+        modelId: nextModel,
+      }),
+    },
+  };
+}
+
 function sameInitialValues(left: FormInitialValues = {}, right: FormInitialValues = {}): boolean {
   return (
     left.provider === right.provider &&
@@ -729,12 +784,20 @@ function receiveInputs(
   if (changed) {
     next = {
       ...resolveAgentForm(state, { type: action.isVisible ? "REQUEST_RESOLUTION" : "RESET" }),
-      inputs: { serverId: action.serverId, initialValues: initial, active },
+      inputs: {
+        serverId: action.serverId,
+        initialValues: initial,
+        active,
+        changedComputer:
+          previous?.serverId === action.serverId ? previous.changedComputer : !!previous?.serverId,
+      },
     };
   }
   if (!active || action.isPreferencesLoading || !action.serverId || !action.hasSnapshot)
     return next;
+  const resolving = next.resolution.status !== "completed";
   next = completeResolution(next, { ...action, type: "COMPLETE_RESOLUTION" });
+  if (resolving && next.inputs?.changedComputer) next = fitToNewComputer(next, action);
   const provider = resolveAutomaticDraftProvider(next.form.provider, action.automaticSelection);
   return provider === next.form.provider ? next : { ...next, form: { ...next.form, provider } };
 }

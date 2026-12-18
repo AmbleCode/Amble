@@ -43,7 +43,6 @@
     "dev": "npm run dev:server",
     "dev:win": "powershell ./scripts/dev.ps1",
     "dev:seed": "node ./scripts/seed-test-env.mjs",
-    "bots:parity": "node ./scripts/bots-parity-report.mjs",
     "dev:server": "cross-env PASEO_LISTEN=127.0.0.1:6768 ./scripts/dev-daemon.sh",
     "dev:server:watch": "npm run dev --workspace=@getpaseo/server -- --watch-dependencies",
     "dev:server:raw": "npm run dev --workspace=@getpaseo/server",
@@ -213,6 +212,10 @@
     "react-native-worklets": "0.10.4",
     "sharp": "0.35.5",
     "shell-quote": "1.12.0",
+    "speech-rule-engine": {
+      ".": "4.1.4",
+      "@xmldom/xmldom": "0.9.12"
+    },
     "tar": "8.0.2",
     "terser": "5.51.4",
     "tiny-async-pool": {

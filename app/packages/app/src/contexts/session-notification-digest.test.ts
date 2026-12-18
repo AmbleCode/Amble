@@ -9,7 +9,10 @@ import {
 import { deliverAgentAttentionOsNotification } from "./session-notifications";
 
 vi.mock("@/utils/os-notifications", () => ({ sendOsNotification: vi.fn(async () => true) }));
-vi.mock("@/utils/app-visibility", () => ({ getIsAppActivelyVisible: () => false }));
+vi.mock("@/utils/app-visibility", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/utils/app-visibility")>()),
+  getIsAppActivelyVisible: () => false,
+}));
 vi.mock("@/runtime/host-runtime", () => ({
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
   isHostRuntimeConnected: () => true,

@@ -7,6 +7,7 @@ import { buildDownloadUrl, resolveDaemonDownloadTarget } from "@/stores/download
 import type { HostProfile } from "@/types/host-connection";
 import {
   classifyUploadPreview,
+  isArtifactUnavailableError,
   uploadPreviewNeedsBytes,
   uploadPreviewRpcMaxBytes,
   type UploadPreviewKind,
@@ -31,6 +32,7 @@ export type UploadPreviewState =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "ready"; source: UploadPreviewSource }
+  | { status: "unavailable" }
   | { status: "error"; message: string };
 
 interface PreviewLoadInput {
@@ -231,10 +233,14 @@ export function useUploadPreview(input: {
         }
       } catch (error) {
         if (!cancelled) {
-          setState({
-            status: "error",
-            message: error instanceof Error ? error.message : "Could not load this file.",
-          });
+          if (isArtifactUnavailableError(error)) {
+            setState({ status: "unavailable" });
+          } else {
+            setState({
+              status: "error",
+              message: error instanceof Error ? error.message : "Could not load this file.",
+            });
+          }
         }
       }
     })();

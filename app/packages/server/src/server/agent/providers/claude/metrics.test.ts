@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
 import { describe, expect, test } from "vitest";
 import type { AgentStreamEvent } from "../../agent-sdk-types.js";
@@ -58,6 +59,68 @@ describe("Claude result metrics", () => {
         { label: "Cost", value: "$0.050" },
       ],
     });
+  });
+
+  test("a single-request turn reports decode speed after its first token", () => {
+    const meter = new ClaudeResultMeter();
+    meter.queryStarted();
+    const turn = meter.observe(
+      result({
+        num_turns: 1,
+        duration_api_ms: 2_600,
+        ttft_ms: 600,
+        usage: {
+          input_tokens: 1_000,
+          output_tokens: 1_000,
+          cache_read_input_tokens: 3_000,
+          cache_creation_input_tokens: 0,
+        },
+      }),
+      "claude-sonnet-4-6",
+    ).turn;
+    expect(turn).toEqual([
+      { label: "Model", value: "claude-sonnet-4-6" },
+      // 1,000 output tokens over the 2s left after the first token.
+      { label: "Decode", value: "~500 tok/s" },
+      { label: "Elapsed", value: "9.0s" },
+      { label: "Model time", value: "2.6s" },
+      { label: "TTFT", value: "0.6s" },
+      { label: "Tokens", value: "1.0K ↑ · 1.0K ↓" },
+      { label: "Cache", value: "75%", tone: "ok" },
+    ]);
+  });
+
+  const hiddenDecodeCases: Array<[string, Record<string, unknown>]> = [
+    ["the turn made several model requests", { num_turns: 2 }],
+    ["the request count is missing", { num_turns: undefined }],
+    ["no first-token time was reported", { num_turns: 1, ttft_ms: undefined }],
+    [
+      "the first token came after the API time ended",
+      { num_turns: 1, duration_api_ms: 600, ttft_ms: 700 },
+    ],
+    ["answering took under 500ms", { num_turns: 1, duration_api_ms: 1_000, ttft_ms: 600 }],
+    [
+      "output tokens are missing",
+      { num_turns: 1, usage: { input_tokens: 1_000, output_tokens: undefined } },
+    ],
+    [
+      "output tokens are zero",
+      {
+        num_turns: 1,
+        usage: {
+          input_tokens: 1_000,
+          output_tokens: 0,
+          cache_read_input_tokens: 0,
+          cache_creation_input_tokens: 0,
+        },
+      },
+    ],
+  ];
+
+  test.each(hiddenDecodeCases)("no decode speed when %s", (_name, fields) => {
+    const meter = new ClaudeResultMeter();
+    const turn = meter.observe(result(fields), "claude-sonnet-4-6").turn;
+    expect(turn.find((metric) => metric.label === "Decode")).toBeUndefined();
   });
 
   test("a turn's cost is the change in the query's running total", () => {

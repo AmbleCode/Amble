@@ -22,7 +22,7 @@ RESOURCES_DIR=$(CDPATH= cd -- "${SCRIPT_DIR}/.." && pwd)
 
 MACOS_DIR="${RESOURCES_DIR}/../MacOS"
 # electron-builder names helpers from productName (Amble), while executableName keeps the
-# independent "Lyre Foundation" main executable and bundle filename. Builds before the rename
+# independent "Amble" main executable and bundle filename (Lyre Foundation before 0.2.7). Builds before the rename
 # named them "Lyre Helper" and "Lyre Studio Helper"; accept all three, newest first.
 MACOS_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Amble Helper (Plugin).app/Contents/MacOS/Amble Helper (Plugin)"
 MACOS_LEGACY_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Lyre Helper (Plugin).app/Contents/MacOS/Lyre Helper (Plugin)"

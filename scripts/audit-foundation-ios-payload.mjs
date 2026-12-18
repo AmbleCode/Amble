@@ -34,13 +34,13 @@ export function verifyIosDistribution(app, { settingsDirectory, version }) {
   return JSON.parse(result);
 }
 
-const iosUsageDescriptions = {
+export const iosUsageDescriptions = {
   // Xcode expands PRODUCT_NAME while compiling Info.plist. Audit the production
   // app's final permission text, rather than its unexpanded Expo template.
   NSCameraUsageDescription:
-    'Allow Amble to use your camera for pairing QR codes and app previews you explicitly approve.',
+    'Allow Amble to use your camera for pairing QR codes, photos and videos you take to send, and app previews you explicitly approve.',
   NSMicrophoneUsageDescription:
-    'Allow Amble to use your microphone for voice input and app previews you explicitly approve.',
+    'Allow Amble to use your microphone for voice input, videos you record to send, and app previews you explicitly approve.',
   NSLocalNetworkUsageDescription:
     'Amble uses your local network to connect to your computer and, when you allow it, to wake that computer.',
 };
@@ -272,8 +272,11 @@ export function auditIosPayload(
           /^Watch\/[^/]+\.app\/(?:PlugIns\/[^/]+\.appex\/)?embedded\.mobileprovision$/.test(
             relative,
           );
+        // So does an app extension embedded in the phone app (Share-in, home screen widgets).
+        // verifyIosDistribution checks the widgets profile when that lane is on.
+        const extensionProfile = /^PlugIns\/[^/]+\.appex\/embedded\.mobileprovision$/.test(relative);
         if (
-          (!verifiedProfile && !watchProfile && forbiddenPackagePath(relative)) ||
+          (!verifiedProfile && !watchProfile && !extensionProfile && forbiddenPackagePath(relative)) ||
           /\.(?:tsx?|mts|cts)$/.test(relative)
         ) {
           findings.push({ path: relative, category: 'excluded source or artifact' });

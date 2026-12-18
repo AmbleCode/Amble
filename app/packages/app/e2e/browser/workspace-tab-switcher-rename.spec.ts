@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Page, TestInfo } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { test, expect } from "../support/fixtures";
@@ -139,9 +140,21 @@ test("switcher footer creates tabs and returns to the existing chat", async ({
 
     await openTabSwitcher(page);
     await expect(page.getByText("Existing chat", { exact: true })).toBeVisible();
+    // The sheet slides up from the bottom, and its handle covers the backdrop wherever the sheet
+    // has reached. Click the backdrop above the handle once the sheet has stopped moving.
+    const handle = page.getByRole("slider", { name: "Bottom sheet handle" });
+    let restingTop = -1;
+    await expect
+      .poll(async () => {
+        const top = (await handle.boundingBox())?.y ?? -2;
+        const settled = top === restingTop;
+        restingTop = top;
+        return settled && top > 8;
+      })
+      .toBe(true);
     await page
       .getByRole("button", { name: "Bottom sheet backdrop" })
-      .click({ position: { x: 10, y: 10 } });
+      .click({ position: { x: 10, y: Math.max(1, Math.floor(restingTop / 2)) } });
     await expect(page.getByRole("button", { name: "Bottom sheet backdrop" })).toHaveCount(0);
     await captureScreen(page, testInfo, "returned-chat-header");
   } finally {

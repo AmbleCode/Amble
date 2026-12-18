@@ -487,7 +487,7 @@ test("provider installation reaches the client: version unchanged, Install link 
       provider: "muse",
       error: null,
       installation: {
-        installUrl: "https://paseo.sh/docs/muse-code",
+        installUrl: "https://www.amblecode.com/docs/providers.html",
         inspection: { status: "not_installed" },
       },
     });

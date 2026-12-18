@@ -133,6 +133,7 @@ interface StatusWorkspaceListProps {
   onToggleWorkspacePin: ToggleSidebarWorkspacePin;
   onPinnedWorkspaceReorder: (workspaces: SidebarWorkspaceEntry[]) => void;
   listHeaderComponent?: ReactNode;
+  listFooterComponent?: ReactNode;
   /** Swaps the group list for the label filter's empty state. Never the header above it. */
   sidebarFilterEmpty?: boolean;
   parentGestureRef?: MutableRefObject<GestureType | undefined>;
@@ -151,6 +152,7 @@ export function SidebarStatusWorkspaceList({
   onToggleWorkspacePin,
   onPinnedWorkspaceReorder,
   listHeaderComponent,
+  listFooterComponent,
   sidebarFilterEmpty = false,
   parentGestureRef,
   dragGestureHostActive,
@@ -346,6 +348,7 @@ export function SidebarStatusWorkspaceList({
           onToggleWorkspacePin={onToggleWorkspacePin}
         />
       )}
+      {listFooterComponent}
       <SidebarToastClearance />
     </>
   );
@@ -974,7 +977,12 @@ function StatusWorkspaceRowInnerContent({
   const startDragPress = dragInteraction?.handlePressIn;
   const moveDragPress = dragInteraction?.handleTouchMove;
   const endDragPress = dragInteraction?.handlePressOut;
-  const { onPress: handleNavigatePress, feedback } = useWorkspaceRowPress({
+  const {
+    onPress: handleNavigatePress,
+    onPressIn: handleNavigatePressIn,
+    delayPressIn,
+    feedback,
+  } = useWorkspaceRowPress({
     didLongPressRef,
     onPress,
     selected,
@@ -983,6 +991,7 @@ function StatusWorkspaceRowInnerContent({
   const { onPress: handleRowPress, onPressIn: handleRowPressIn } = useWorkspaceSelectionPress({
     workspaceKey: workspace.workspaceKey,
     onNavigate: handleNavigatePress,
+    onNavigatePressIn: handleNavigatePressIn,
     onPressIn: startDragPress,
   });
 
@@ -1069,6 +1078,7 @@ function StatusWorkspaceRowInnerContent({
               style={workspaceRowStyle}
               highlightStyle={isEditingTitle ? undefined : styles.workspaceRowPressed}
               onHighlightChange={setIsHighlighted}
+              delayPressIn={delayPressIn}
               onPressIn={isEditingTitle ? undefined : handleRowPressIn}
               onTouchMove={disableDrag ? undefined : moveDragPress}
               onPressOut={disableDrag ? undefined : endDragPress}

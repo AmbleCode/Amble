@@ -52,6 +52,7 @@ function ChoiceButton({
 export function ApprovalAnswerGroup({
   choices,
   busy,
+  held = false,
   onAnswer,
   testIdPrefix,
   hints,
@@ -60,6 +61,8 @@ export function ApprovalAnswerGroup({
   /** The allows the host offers, in the host's order. */
   choices: readonly ApprovalChoice[];
   busy: boolean;
+  /** Holds the answers, not More choices, just after the card appears. */
+  held?: boolean;
   onAnswer: (choice: ApprovalAnswer) => void;
   testIdPrefix: string;
   /** Say what each standing answer does under its button. */
@@ -83,7 +86,7 @@ export function ApprovalAnswerGroup({
             <View key={choice} style={styles.choice}>
               <ChoiceButton
                 choice={choice}
-                busy={busy}
+                busy={busy || held}
                 variant={VARIANT[choice]}
                 testIdPrefix={testIdPrefix}
                 onAnswer={onAnswer}
@@ -94,7 +97,7 @@ export function ApprovalAnswerGroup({
           <View style={styles.choice}>
             <ChoiceButton
               choice="deny"
-              busy={busy}
+              busy={busy || held}
               variant={denyVariant}
               testIdPrefix={testIdPrefix}
               onAnswer={onAnswer}
@@ -111,7 +114,7 @@ export function ApprovalAnswerGroup({
           <ChoiceButton
             key={choice}
             choice={choice}
-            busy={busy}
+            busy={busy || held}
             variant={VARIANT[choice]}
             testIdPrefix={testIdPrefix}
             onAnswer={onAnswer}
@@ -119,7 +122,7 @@ export function ApprovalAnswerGroup({
         ))}
         <ChoiceButton
           choice="deny"
-          busy={busy}
+          busy={busy || held}
           variant={denyVariant}
           testIdPrefix={testIdPrefix}
           onAnswer={onAnswer}
@@ -143,7 +146,7 @@ export function ApprovalAnswerGroup({
             <View key={choice} style={styles.choice}>
               <ChoiceButton
                 choice={choice}
-                busy={busy}
+                busy={busy || held}
                 variant={VARIANT[choice]}
                 testIdPrefix={testIdPrefix}
                 onAnswer={onAnswer}

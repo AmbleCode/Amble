@@ -194,3 +194,55 @@ test("a computer that cannot be reached offers to try again", async () => {
   await page.getByRole("button", { name: "Try again", exact: true }).click();
   await expect.element(page.getByText("final numbers")).toBeVisible();
 });
+
+const pageHtml = (label: string) => `<style>body{font:16px system-ui;padding:16px}</style>
+<h2>Habit tracker ${label}</h2><p id="n">Loading</p>
+<script>amble.storage.get("days").then(function (days) {
+  document.getElementById("n").textContent = "Days kept: " + days;
+  return amble.storage.set("opened", "${label}");
+}).catch(function (error) { document.getElementById("n").textContent = error.message; });</script>`;
+
+test("a page runs with its saved data, and an older version cannot change it", async () => {
+  const seen: ArtifactsAction[] = [];
+  const base = ports([]);
+  const htmlArtifact = { ...artifact, kind: "html" as const, title: "Habit tracker" };
+  const htmlVersions = [
+    { ...versions[0]!, content: pageHtml("v1") },
+    { ...versions[1]!, content: pageHtml("v2") },
+  ];
+  await mount({
+    ...base,
+    supportsPageData: () => true,
+    async request(request): Promise<ArtifactsResult> {
+      const { action } = request;
+      seen.push(action);
+      if (action.op === "get") {
+        const version = htmlVersions.find((item) => item.id === action.versionId);
+        return {
+          kind: "artifact",
+          artifact: htmlArtifact,
+          version: version ?? htmlVersions[1]!,
+          versions: htmlVersions,
+        };
+      }
+      if (action.op === "data.get")
+        return { kind: "data", artifactId: artifact.id, entries: [{ key: "days", value: "12" }] };
+      return { kind: "data_changed", artifactId: artifact.id };
+    },
+  });
+  const writes = () => seen.flatMap((action) => (action.op === "data.set" ? [action.value] : []));
+  await expect.poll(writes, { timeout: 5000 }).toEqual(['"v2"']);
+
+  await act(async () => {
+    await page.getByRole("button", { name: "Show version 1", exact: true }).click();
+  });
+  await expect.element(page.getByText("Read-only", { exact: false })).toBeVisible();
+
+  await act(async () => {
+    await page.getByRole("button", { name: "Reload", exact: true }).click();
+  });
+  await expect
+    .poll(() => seen.filter((action) => action.op === "data.get").length, { timeout: 5000 })
+    .toBeGreaterThanOrEqual(3);
+  expect(writes()).toEqual(['"v2"']);
+});

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_DESKTOP_SETTINGS, type DesktopSettingsStore } from "./desktop-settings";
@@ -5,6 +6,7 @@ import { createDesktopSettingsCommandHandlers } from "./desktop-settings-command
 
 function createStoreMock(): DesktopSettingsStore {
   return {
+    subscribe: vi.fn(() => () => {}),
     get: vi.fn(async () => DEFAULT_DESKTOP_SETTINGS),
     patch: vi.fn(async () => ({
       ...DEFAULT_DESKTOP_SETTINGS,

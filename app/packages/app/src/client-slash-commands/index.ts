@@ -10,7 +10,9 @@ export type ClientSlashCommandKind =
   | "side-question"
   | "toggle-pet"
   | "hatch-pet"
-  | "send-later";
+  | "send-later"
+  | "open-skill-library"
+  | "delegate";
 export type ClientSlashCommandExecution = "immediate" | "insert";
 
 export interface ClientSlashCommand {
@@ -24,7 +26,9 @@ export interface ClientSlashCommand {
     | "composer.clientCommands.sideQuestion"
     | "composer.clientCommands.togglePet"
     | "composer.clientCommands.hatchPet"
-    | "composer.clientCommands.sendLater";
+    | "composer.clientCommands.sendLater"
+    | "composer.clientCommands.skillLibrary"
+    | "composer.clientCommands.delegate";
   argumentHint: string;
   kind: ClientSlashCommandKind;
   execution: ClientSlashCommandExecution;
@@ -88,6 +92,26 @@ export const CLIENT_SLASH_COMMANDS: readonly ClientSlashCommand[] = [
     argumentHint: "<2h|9:30 pm|reset> <message>",
     kind: "send-later",
     execution: "insert",
+    allowsAttachments: true,
+  },
+  {
+    name: "skills",
+    aliases: [],
+    description: "Browse ready-made skills and add them to your agents",
+    descriptionKey: "composer.clientCommands.skillLibrary",
+    argumentHint: "",
+    kind: "open-skill-library",
+    execution: "immediate",
+    allowsAttachments: true,
+  },
+  {
+    name: "delegate",
+    aliases: [],
+    description: "Hand this chat to another Bot",
+    descriptionKey: "composer.clientCommands.delegate",
+    argumentHint: "",
+    kind: "delegate",
+    execution: "immediate",
     allowsAttachments: true,
   },
   {

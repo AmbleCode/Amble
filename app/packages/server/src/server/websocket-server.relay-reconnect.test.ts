@@ -92,6 +92,7 @@ const sessionMock = vi.hoisted(() => {
     allowsOwnerAccountTransfer = vi.fn(() => false);
     allowsAmbleRouting = vi.fn(() => false);
     allowsSidebarSync = vi.fn(() => false);
+    allowsSidebarSyncLists = vi.fn(() => false);
     allowsAppAction = vi.fn(() => false);
     allowsCloudCheckpoints = vi.fn(() => false);
     allowsCloudCheckpointSafeReturn = vi.fn(() => false);
@@ -295,6 +296,7 @@ function createServer(options?: {
       subscribe: vi.fn(() => () => {}),
       onStop: () => () => {},
       setAgentAttentionCallback: vi.fn(),
+      connectionsIncluded: () => true,
       getAgent: vi.fn(() => null),
       getMetricsSnapshot: vi.fn(() => ({
         totalAgents: 0,
@@ -304,7 +306,7 @@ function createServer(options?: {
         erroredAgents: 0,
       })),
     }),
-    createStub<AgentStorage>({}),
+    createStub<AgentStorage>({ onRecordChange: () => () => {} }),
     createStub<DownloadTokenStore>({}),
     "/tmp/paseo-test",
     createStub<DaemonConfigStore>(daemonConfigStore),

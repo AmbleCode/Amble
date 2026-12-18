@@ -13,14 +13,16 @@ vi.mock("@/constants/layout", async (importOriginal) => ({
   isCompactBreakpoint: (breakpoint?: string) => breakpoint === "xs" || breakpoint === "sm",
   useIsCompactFormFactor: () => window.innerWidth < 720,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => ({ getHosts: () => [] }),
   useHosts: () => [],
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => false,
   useHostRuntimeSnapshot: () => null,
 }));
-vi.mock("@/contexts/toast-context", () => ({
+vi.mock("@/contexts/toast-context", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => ({ copied: vi.fn(), error: vi.fn(), show: vi.fn() }),
 }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn(async () => {}) }));

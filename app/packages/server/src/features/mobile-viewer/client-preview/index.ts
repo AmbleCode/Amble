@@ -1,4 +1,11 @@
 export { PrivatePreviewHost } from "./host.js";
+export {
+  SHARED_CONTENT_LIST_METHOD,
+  SharedContentItems,
+  createSharedContentPreviewAdapters,
+  type SharedContentAddons,
+} from "./shared-content.js";
+export { isSharedItemTarget } from "./shared-item-target.js";
 export { approvePreviewTeam } from "./team-management.js";
 export { previewAppIcon } from "./app-icon.js";
 export {

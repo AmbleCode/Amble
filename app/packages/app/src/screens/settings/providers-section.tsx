@@ -21,6 +21,8 @@ import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { selectHostFeature, useHostFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
+import { useProviderInstallation } from "@/components/provider-installation";
+import { readRowSummary, type ProviderSheetFrame } from "@/provider-settings";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { buildProviderDefinitions } from "@/utils/provider-definitions";
 import {
@@ -29,7 +31,7 @@ import {
   type AcpProviderCatalogItem,
 } from "@/hooks/use-acp-provider-catalog";
 import { ProviderCatalogList } from "@/components/provider-catalog-list";
-import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
+import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { useProviderIcon } from "@/components/provider-icons";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -42,12 +44,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useSettingsCardStyle } from "@/components/settings/card-style";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import {
   THIRD_PARTY_AI_INTRO,
   ThirdPartyAiConsentSection,
   requiresThirdPartyAiConsent,
 } from "@/features/safety/third-party-ai-consent";
+import { isMacAppStoreDesktop } from "@/features/host-presence/host-distribution";
 import { DirectProviderConnections } from "@/features/connections/direct-provider-connections";
 import { LocalModelHelp, ProviderSetupSheet } from "@/features/providers/provider-setup";
 import { keepsMissingAgentRow } from "@/features/providers/credential-pool/missing-agent";
@@ -241,9 +245,10 @@ const SKELETON_ROW_KEYS = [0, 1, 2, 3].map((index) => `provider-skeleton-row-${i
 function ProviderRowsSkeleton() {
   const { t } = useTranslation();
   const pulse = useSkeletonPulse();
+  const cardStyle = useSettingsCardStyle();
   return (
     <View
-      style={settingsStyles.card}
+      style={cardStyle}
       accessibilityLabel={t("settings.providers.loading")}
       testID="providers-skeleton"
     >
@@ -276,6 +281,28 @@ function providerRowStyle(isFirst: boolean, hovered: boolean, pressed: boolean) 
   ];
 }
 
+/**
+ * What the row says is wrong. A failed update leaves the provider's snapshot healthy, so the row
+ * reads that one from the installation.
+ */
+function useProviderRowError(
+  serverId: string,
+  provider: string,
+  entry: Parameters<typeof readRowSummary>[0],
+): { rowError: string | null; updateFailed: boolean } {
+  const { t } = useTranslation();
+  const installation = useProviderInstallation({ serverId, provider, visible: true });
+  const summary = readRowSummary(entry, installation);
+  if (entry.status === "error" && typeof entry.error === "string" && entry.error.trim()) {
+    return { rowError: entry.error.trim(), updateFailed: false };
+  }
+  if (summary.kind !== "failing") return { rowError: null, updateFailed: false };
+  return {
+    rowError: summary.message ?? t("settings.providers.diagnostic.unknownError"),
+    updateFailed: true,
+  };
+}
+
 function ProviderRow({
   serverId,
   def,
@@ -296,10 +323,6 @@ function ProviderRow({
   const isCompact = useIsCompactFormFactor();
   const ProviderIcon = useProviderIcon(isCodexKey ? "codex" : def.id, serverId);
   const label = isCodexKey ? `Codex - Key: ${def.label}` : def.label;
-  const providerError =
-    entry.status === "error" && typeof entry.error === "string" && entry.error.trim().length > 0
-      ? entry.error.trim()
-      : null;
   const modelCount = filterSelectableModels(entry.models ?? null)?.length ?? 0;
   // Amble Routing is a routing list over other connections; it has no enabled state of its own.
   const isRoutingProvider = def.id === LYRE_ROUTING_PROVIDER_ID;
@@ -310,6 +333,8 @@ function ProviderRow({
     t,
     entry.notInstalled,
   );
+
+  const { rowError, updateFailed } = useProviderRowError(serverId, def.id, entry);
 
   const handlePress = useCallback(() => {
     onPress(def.id);
@@ -373,10 +398,13 @@ function ProviderRow({
               ) : null}
               {!isCompact ? <Text style={styles.separator}>·</Text> : null}
               <StatusIndicator status={providerStatus} />
+              {updateFailed ? (
+                <View style={styles.errorDot} testID="settings-row-error-dot" />
+              ) : null}
             </View>
-            {providerError && !isCompact ? (
+            {rowError && !isCompact ? (
               <Text style={styles.errorText} numberOfLines={3}>
-                {providerError}
+                {rowError}
               </Text>
             ) : null}
           </View>
@@ -589,7 +617,7 @@ export function ProviderConnectionsSection({ serverId }: ProvidersSectionProps) 
       {/* Guideline 5.1.2(i) and Google Play's User Data policy: name each third-party
           AI provider and let the user turn sharing on and off. Off by default; send
           paths re-check at share time. Renders only where a store requires it. */}
-      {requiresThirdPartyAiConsent ? (
+      {requiresThirdPartyAiConsent && isMacAppStoreDesktop() ? (
         <SettingsSection
           title="Third-party AI"
           info={THIRD_PARTY_AI_INTRO}
@@ -605,6 +633,26 @@ export function ProviderConnectionsSection({ serverId }: ProvidersSectionProps) 
 interface AgentSoftwareSectionProps extends ProvidersSectionProps {
   /** A row that shares the card with the Local models row, above it. */
   children?: ReactNode;
+  /** The size the detail and catalog sheets take, from a surface they should cover. */
+  sheetFrame?: ProviderSheetFrame;
+}
+
+/** The catalog sheet's header and size: its own, or those of the surface it should cover. */
+function useCatalogSheetProps(frame: ProviderSheetFrame | undefined, onClose: () => void) {
+  const { t } = useTranslation();
+  return useMemo(() => {
+    const back = frame?.returns
+      ? { onPress: onClose, accessibilityLabel: t("settings.providers.detail.backToProviders") }
+      : undefined;
+    const header: SheetHeader = { title: t("providerCatalog.title"), back };
+    return {
+      header,
+      showCloseButton: !back,
+      snapPoints: frame?.snapPoints,
+      desktopMaxWidth: frame?.desktopMaxWidth ?? 700,
+      desktopHeight: frame?.desktopHeight,
+    };
+  }, [frame, onClose, t]);
 }
 
 /**
@@ -612,19 +660,23 @@ interface AgentSoftwareSectionProps extends ProvidersSectionProps {
  * readiness and actions and keeps the install catalog behind Browse so the default page stays
  * short. It owns no credential or model state; Set up opens the existing provider-setup owner.
  */
-export function AgentSoftwareSection({ serverId, children }: AgentSoftwareSectionProps) {
+export function AgentSoftwareSection({
+  serverId,
+  children,
+  sheetFrame,
+}: AgentSoftwareSectionProps) {
   return (
-    <HostAgentSoftwareSection key={serverId} serverId={serverId}>
+    <HostAgentSoftwareSection key={serverId} serverId={serverId} sheetFrame={sheetFrame}>
       {children}
     </HostAgentSoftwareSection>
   );
 }
 
 /** Each selected computer owns a separate installation and setup generation. */
-function HostAgentSoftwareSection({ serverId, children }: AgentSoftwareSectionProps) {
+function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftwareSectionProps) {
   const { t } = useTranslation();
-  const catalogHeader = useMemo(() => ({ title: t("providerCatalog.title") }), [t]);
   const toast = useToast();
+  const cardStyle = useSettingsCardStyle();
   const isConnected = useHostRuntimeIsConnected(serverId);
   const supportsProviderRemoval = useHostFeature(serverId, "providerRemoval");
   const { entries: snapshotEntries, isLoading, refresh } = useProvidersSnapshot(serverId);
@@ -760,9 +812,9 @@ function HostAgentSoftwareSection({ serverId, children }: AgentSoftwareSectionPr
         router.push(buildSettingsHostSectionRoute(serverId, "omniroute"));
         return;
       }
-      openProviderSettings({ serverId, provider: providerId });
+      openProviderSettings({ serverId, provider: providerId, frame: sheetFrame });
     },
-    [closeCatalog, openProviderSettings, router, serverId],
+    [closeCatalog, openProviderSettings, router, serverId, sheetFrame],
   );
 
   const handleOpenProviderSetup = useCallback(
@@ -892,6 +944,7 @@ function HostAgentSoftwareSection({ serverId, children }: AgentSoftwareSectionPr
   );
 
   const closeSetup = useCallback(() => setSetupProvider(null), []);
+  const catalogSheet = useCatalogSheetProps(sheetFrame, closeCatalog);
   const catalogAvailable = hasServer && isConnected;
   const browseTrailing = useMemo(
     () =>
@@ -926,13 +979,13 @@ function HostAgentSoftwareSection({ serverId, children }: AgentSoftwareSectionPr
         trailing={browseTrailing}
       >
         {!hasServer || !isConnected ? (
-          <View style={[settingsStyles.card, styles.emptyCard]}>
+          <View style={[cardStyle, styles.emptyCard]}>
             <Text style={styles.emptyText}>{t("settings.providers.unavailable")}</Text>
           </View>
         ) : null}
         {hasServer && isConnected && isLoading ? <ProviderRowsSkeleton /> : null}
         {hasServer && isConnected && !isLoading && providerDefinitions.length > 0 ? (
-          <View style={settingsStyles.card}>
+          <View style={cardStyle}>
             {softwareGroups.map((group, index) => {
               const { def, entry } = group.entries[0]!;
               if (group.entries.length > 1) {
@@ -990,8 +1043,7 @@ function HostAgentSoftwareSection({ serverId, children }: AgentSoftwareSectionPr
           webOverlay
           visible
           onClose={closeCatalog}
-          header={catalogHeader}
-          desktopMaxWidth={700}
+          {...catalogSheet}
           testID="host-page-add-provider-card"
         >
           {installError ? (
@@ -1153,6 +1205,12 @@ const styles = StyleSheet.create((theme) => ({
     width: 8,
     height: 8,
     borderRadius: 4,
+  },
+  errorDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: theme.colors.statusDanger,
   },
   statusLabel: {
     color: theme.colors.foregroundMuted,

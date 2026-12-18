@@ -48,8 +48,8 @@ exported. These HTTP results do not establish project-test or browser-error succ
 
 The [October 8 test-evidence slice](../../../../../../docs/implementation/review-evidence-20261008.md)
 adds separately labeled Node/npm process outcomes and structured counts for exactly
-declared `vitest run`. Run the existing Tests action in Development tools, then open
-Review result. Counts for other scripts remain unknown. Tested revision/content
+declared `vitest run`. Run the existing Tests action (native app preview toolbar,
+desktop-sized screens), then open Review result. Counts for other scripts remain unknown. Tested revision/content
 hashes are bounded and timestamped; observed dirty-file edits invalidate evidence.
 Check tested content runs a fresh authorized read-only scan. Only selected failure
 metadata is appended to an unsent composer draft; source/failure messages are omitted.

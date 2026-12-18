@@ -65,6 +65,26 @@ describe("computerScreenModel", () => {
     });
   });
 
+  it("offers no control without a browser grant, and watches only when there is a picture", () => {
+    expect(computerScreenModel(input({ noGrant: true }))).toMatchObject({
+      kind: "no_grant",
+      action: null,
+      surface: "none",
+      offerSettings: true,
+    });
+    expect(computerScreenModel(input({ noGrant: true, watched: "frame" }))).toMatchObject({
+      kind: "no_grant",
+      action: null,
+      surface: "frame",
+      detail: K.detail.watching,
+    });
+    // A recovery still needs its own button: confirming a page needs no grant.
+    expect(
+      computerScreenModel(input({ noGrant: true, result: result({ recoveryRequired: true }) }))
+        .action,
+    ).toBe("check");
+  });
+
   it("says the Bot has control and offers Take control", () => {
     expect(computerScreenModel(input())).toMatchObject({
       kind: "bot_has_control",

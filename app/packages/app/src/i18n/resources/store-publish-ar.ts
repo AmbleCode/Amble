@@ -1,5 +1,6 @@
 /** Arabic translation for the mobile (Google Play / App Store) Publish workflow. */
 export const storePublishAr = {
+  loadingLocal: "جارٍ تحميل خيارات البناء المحلي…",
   title: "النشر",
   unavailable: "النشر غير متاح لهذا الاتصال. اطلب من مالك الكمبيوتر السماح بالنشر.",
   trigger: { label: "انشر هذا المشروع", text: "نشر" },

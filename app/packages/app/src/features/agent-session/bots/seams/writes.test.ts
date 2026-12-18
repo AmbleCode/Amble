@@ -1736,6 +1736,7 @@ describe("declined writes", () => {
       "scopeMemoriesTo",
       "memoryScope",
       "skillKey",
+      "isoOrNull",
     ]);
     const untyped: string[] = [];
     for (const bound of [false, true]) {

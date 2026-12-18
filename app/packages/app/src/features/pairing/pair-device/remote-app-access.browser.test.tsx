@@ -50,11 +50,13 @@ const fixture = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => true,
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: {

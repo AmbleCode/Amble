@@ -532,7 +532,7 @@ async function runRepair(
     // A lock is under a kilobyte. This is not read into memory, and not replaced.
     result.code = "BLOCKED_UNSUPPORTED_FILE";
     result.sizeBytes = inspection.size;
-    result.error = "LYRE_STARTUP_FILE_OVERSIZED";
+    result.error = "LYRE_STARTUP_FILE_OVERSIZED: The file is too large to check.";
     return result;
   }
   if (inspection.kind === "unreadable") {

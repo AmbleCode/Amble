@@ -93,6 +93,7 @@ const vendorCreate = {
     secret: vendorSecret,
     events: ["pull_request.opened"],
     filters: { repo: "acme/app" },
+    senders: { users: ["*"] },
   },
 } as const;
 
@@ -186,6 +187,7 @@ it("a vendor trigger keeps its secret on the host, verifies the vendor signature
     provider: "github",
     events: ["pull_request.opened"],
     filters: { repo: "acme/app" },
+    senders: { users: ["*"] },
     hasSecret: true,
   });
   await f.owner({ action: "set_enabled", id: scheduleId, enabled: true });
@@ -357,4 +359,37 @@ it("an unattended trigger has no path to approve: no approval or mode port, mode
   // The source states the boundary: the service is given only webhook and schedule ports.
   const source = await readFile(new URL("./service.ts", import.meta.url), "utf8");
   expect(source).not.toMatch(/permission|approve|respond|modeId|modeCeiling|setMode/iu);
+});
+
+it("a vendor trigger nobody was chosen for waits in review until the Owner chooses", async () => {
+  const f = await setup();
+  // What an app without the sender list sends, and what an earlier version stored.
+  const { senders: _senders, ...source } = vendorCreate.source;
+  const created = await f.owner({ ...vendorCreate, source });
+  const scheduleId = created.triggers[0]!.id;
+  expect(created.triggers[0]!.state).toBe("review");
+  await expect(f.owner({ action: "set_enabled", id: scheduleId, enabled: true })).rejects.toThrow(
+    "EVENT_TRIGGER_REVIEW_REQUIRED",
+  );
+  // "Review and keep" alone chooses nobody.
+  const kept = await f.owner({ action: "update", id: scheduleId });
+  expect(kept.triggers[0]!.state).toBe("review");
+  await expect(
+    f.owner({ action: "update", id: scheduleId, senders: { users: [] } }),
+  ).resolves.toMatchObject({ triggers: [{ state: "review" }] });
+  const chosen = await f.owner({
+    action: "update",
+    id: scheduleId,
+    senders: { associations: ["OWNER", "MEMBER", "COLLABORATOR"] },
+  });
+  expect(chosen.triggers[0]).toMatchObject({
+    state: "paused",
+    source: { senders: { associations: ["OWNER", "MEMBER", "COLLABORATOR"] } },
+  });
+  const on = await f.owner({ action: "set_enabled", id: scheduleId, enabled: true });
+  expect(on.triggers[0]!.state).toBe("on");
+  // A push names no author, so members could never be admitted for it.
+  await expect(f.owner({ action: "update", id: scheduleId, events: ["push"] })).rejects.toThrow(
+    "EVENT_TRIGGER_INVALID",
+  );
 });

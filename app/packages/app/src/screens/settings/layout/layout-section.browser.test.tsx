@@ -11,7 +11,8 @@ const fixture = vi.hoisted(() => ({
   updateSettings: vi.fn(),
   settings: {} as Record<string, unknown>,
 }));
-vi.mock("@/hooks/use-settings", () => ({
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useAppSettings: () => ({ settings: fixture.settings, updateSettings: fixture.updateSettings }),
 }));
 

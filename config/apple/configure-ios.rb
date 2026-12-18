@@ -141,6 +141,35 @@ if ENV['LYRE_SHARE_IN'] == '1'
   end
 end
 
+# The home screen widgets and reply Live Activity ship as one extension inside the phone app
+# only when the lane is built with LYRE_WIDGETS=1. Like the share extension it is its own App
+# ID and App Store profile, and Apple requires its build and marketing version to match the app.
+widgets_targets = project.targets.select { |item| item.name == 'AmbleWidgets' }
+if ENV['LYRE_WIDGETS'] == '1'
+  raise 'Expected one AmbleWidgets target; rerun prebuild with LYRE_WIDGETS=1' unless widgets_targets.length == 1
+
+  widgets_target = widgets_targets.first
+  widgets_bundle_id = unquote.call(
+    widgets_target.build_configurations.first.build_settings['PRODUCT_BUNDLE_IDENTIFIER']
+  )
+  widgets_profile = (settings['widgets'] || {})[widgets_bundle_id]
+  raise 'Add the AmbleWidgets App Store profile UUID under "widgets" in settings.json before archiving the widgets lane' unless widgets_profile
+
+  widgets_target.build_configurations.each do |configuration|
+    configuration.build_settings.merge!(
+      'CODE_SIGN_STYLE' => 'Manual',
+      'CODE_SIGN_IDENTITY' => settings.fetch('certificate'),
+      'PROVISIONING_PROFILE_SPECIFIER' => widgets_profile,
+      'CURRENT_PROJECT_VERSION' => settings.fetch('buildNumber'),
+      'MARKETING_VERSION' => display_version,
+      'DEVELOPMENT_TEAM' => settings.fetch('team'),
+      'SKIP_INSTALL' => 'YES'
+    )
+  end
+elsif !widgets_targets.empty?
+  raise 'Found an AmbleWidgets target without LYRE_WIDGETS=1; rerun prebuild with --clean'
+end
+
 # The development client adds a local-network entry that its own build phase removes from Release
 # builds. With the watch app embedded, Xcode ran that phase before writing Info.plist, so the entry
 # survived. Declaring the built Info.plist as its input orders it afterwards. The phase also moves to

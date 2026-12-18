@@ -83,6 +83,8 @@ describe("resolveClientSlashCommand", () => {
       ["orchestration", ["orchestrate"], "immediate"],
       ["btw", [], "insert"],
       ["later", [], "insert"],
+      ["skills", [], "immediate"],
+      ["delegate", [], "immediate"],
       ["pet", [], "immediate"],
       ["hatch", [], "insert"],
     ]);

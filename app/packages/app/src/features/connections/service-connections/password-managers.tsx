@@ -25,6 +25,7 @@ interface ManagerEntry {
   unlocked: boolean;
   version?: string;
   notAnswering?: boolean;
+  signedOut?: boolean;
 }
 
 interface ManagerAction {
@@ -86,8 +87,15 @@ function ManagerRows({ manager, busy, onAction }: ManagerRowsProps) {
         "Not detected. Install the {{label}} command-line tool and sign in to it; Amble picks it up automatically.",
       label,
     });
+  } else if (manager.signedOut) {
+    hint = t("passwordManagers.signedOut", {
+      defaultValue: "Signed out. Run `{{command}} login` on this computer, then unlock it here.",
+      command,
+    });
   } else if (manager.unlocked) {
-    hint = t("passwordManagers.unlocked", { defaultValue: "Unlocked for this session." });
+    hint = t("passwordManagers.unlockedAsks", {
+      defaultValue: "Unlocked. Amble asks you before each saved login is used.",
+    });
   } else if (manager.notAnswering) {
     hint = t("passwordManagers.notAnswering", {
       defaultValue:
@@ -95,8 +103,8 @@ function ManagerRows({ manager, busy, onAction }: ManagerRowsProps) {
       label,
     });
   } else {
-    hint = t("passwordManagers.locked", {
-      defaultValue: "Locked. Agents ask you to unlock it the first time they need a login.",
+    hint = t("passwordManagers.lockedUseCard", {
+      defaultValue: "Locked. Unlock it here, or sign in on the private card when an agent asks.",
     });
   }
 
@@ -110,7 +118,7 @@ function ManagerRows({ manager, busy, onAction }: ManagerRowsProps) {
         onValueChange={handleEnabled}
         testID={`password-manager-${manager.id}`}
       />
-      {manager.detected && manager.enabled && !manager.unlocked ? (
+      {manager.detected && manager.enabled && !manager.unlocked && !manager.signedOut ? (
         <>
           <SettingsInput
             ref={input}
@@ -156,30 +164,40 @@ function ManagerRows({ manager, busy, onAction }: ManagerRowsProps) {
   );
 }
 
+/** The computer's password managers as it reports them. Shared with the Connected list. */
+export function usePasswordManagerStatus(serverId: string, refetchInterval?: number) {
+  const { t } = useTranslation();
+  const visible = usePanelVisible();
+  const client = useHostRuntimeClient(serverId);
+  const isConnected = useHostRuntimeIsConnected(serverId);
+  const supported = useHostFeature(serverId, "passwordManagers");
+  const query = useFetchQuery({
+    queryKey: managersQueryKey(serverId),
+    enabled: Boolean(visible && client && isConnected && supported),
+    dataShape: "value",
+    staleTimeMs: 5_000,
+    refetchInterval,
+    queryFn: async () => {
+      if (!client) throw new Error(t("workspace.terminal.hostDisconnected"));
+      const result = await client.managePasswordManagers({ action: "status" });
+      // A refused or failed read is not the same as having no password manager.
+      if (result.error && result.managers.length === 0) throw new Error(result.error.message);
+      return result.managers;
+    },
+  });
+  return { client, supported, query };
+}
+
 /**
  * Settings > Passwords & Logins > Password managers. Detected managers are on by default. The
  * master password goes to the host once and is not stored; the agent never sees a login.
  */
 export function PasswordManagers({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
-  const visible = usePanelVisible();
-  const client = useHostRuntimeClient(serverId);
-  const isConnected = useHostRuntimeIsConnected(serverId);
-  const supported = useHostFeature(serverId, "passwordManagers");
+  const { client, supported, query } = usePasswordManagerStatus(serverId);
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const query = useFetchQuery({
-    queryKey: managersQueryKey(serverId),
-    enabled: Boolean(visible && client && isConnected && supported),
-    dataShape: "value",
-    staleTimeMs: 5_000,
-    queryFn: async () => {
-      if (!client) throw new Error(t("workspace.terminal.hostDisconnected"));
-      return (await client.managePasswordManagers({ action: "status" })).managers;
-    },
-  });
 
   const run = useCallback(
     async (action: ManagerAction): Promise<boolean> => {
@@ -218,9 +236,9 @@ export function PasswordManagers({ serverId }: { serverId: string }) {
     >
       <SettingsCard>
         <SettingsRow
-          label={t("passwordManagers.intro", {
+          label={t("passwordManagers.introAsks", {
             defaultValue:
-              "Installed password managers are picked up automatically. The agent asks you to unlock one the first time it needs a login from it (once per session); only a session token stays in memory, and the agent never sees your master password or any login.",
+              "Installed password managers are picked up automatically. Unlock one here to let agents sign in with its saved logins. Amble asks you before each use; only a session token stays in memory, and the agent never sees your master password or any login.",
           })}
         />
         {managers.map((manager) => (

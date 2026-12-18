@@ -152,6 +152,12 @@ async function fixture(historyPromotion = false) {
     }
   });
   const recovery = new AgentRestartRecovery({
+    enabled: () => true,
+    claim: async () => {
+      record.restartRecovery = { ...record.restartRecovery, resumed: true };
+      return record;
+    },
+    abandon: async () => {},
     list: async () => [record],
     get: async () => {
       if (restoring && initializationStorageHold) {

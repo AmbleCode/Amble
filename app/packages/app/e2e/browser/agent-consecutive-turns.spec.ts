@@ -788,10 +788,8 @@ async function recordDelayedRunningTransition(
   let responseReleased = false;
   try {
     await expect(page.getByTestId("user-message").filter({ hasText: prompt })).toBeVisible();
-    // The text stays in the box until the host accepts the send.
-    await expect(page.getByRole("textbox", { name: "Message agent..." }).first()).toHaveValue(
-      prompt,
-    );
+    // The box clears as soon as the message is sent, before the host accepts it.
+    await expect(page.getByRole("textbox", { name: "Message agent..." }).first()).toHaveValue("");
     await gate.waitForAgentStreamItem("user_message");
     await waitForActivityOracleArmed(page);
     const elapsedBeforeAuthoritative = await page.getByTestId("turn-working-elapsed").count();

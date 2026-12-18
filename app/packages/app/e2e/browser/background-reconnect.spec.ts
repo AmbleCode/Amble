@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test as base } from "../support/fixtures";
-import type { Page, TestInfo, WebSocketRoute } from "@playwright/test";
+import type { Locator, Page, TestInfo, WebSocketRoute } from "@playwright/test";
 import {
   startIsolatedHostDaemon,
   type IsolatedHostDaemon,
@@ -39,7 +39,9 @@ async function refocusConnectedTab(page: Page): Promise<void> {
   await expect(page.getByText("Online", { exact: true })).toBeVisible();
 }
 
-async function openHostOverview(page: Page, daemon: IsolatedHostDaemon): Promise<void> {
+// The default host is only held back for the one page load after seeding, so each opener below
+// seeds and then loads its page once.
+async function seedReconnectHost(page: Page, daemon: IsolatedHostDaemon): Promise<void> {
   await page.goto("/");
   await seedSavedSettingsHosts(page, [
     {
@@ -48,8 +50,24 @@ async function openHostOverview(page: Page, daemon: IsolatedHostDaemon): Promise
       endpoint: `127.0.0.1:${daemon.port}`,
     },
   ]);
+}
+
+async function openHostOverview(page: Page, daemon: IsolatedHostDaemon): Promise<void> {
+  await seedReconnectHost(page, daemon);
   await page.goto(`/settings/hosts/${daemon.serverId}/daemon`);
   await expect(page.getByText("Online", { exact: true })).toBeVisible();
+}
+
+// A computer's name is edited on its page under Computers. The route marked active there is the
+// same "online" connection state the daemon page shows as "Online".
+async function openClientHost(page: Page, daemon: IsolatedHostDaemon): Promise<Locator> {
+  await seedReconnectHost(page, daemon);
+  await page.goto(`/settings/device-hosts/${daemon.serverId}`);
+  const activeRoute = page
+    .getByTestId("host-page-connections-card")
+    .getByText("Active", { exact: true });
+  await expect(activeRoute).toBeVisible();
+  return activeRoute;
 }
 
 async function restartHostWhileHidden(page: Page, daemon: IsolatedHostDaemon): Promise<void> {
@@ -95,7 +113,7 @@ test("compact wake-up recovers a silent connection without a bottom strip or los
       if (!suspended.has(browser)) browser.send(message);
     });
   });
-  await openHostOverview(page, reconnectHost);
+  const activeRoute = await openClientHost(page, reconnectHost);
   await expect(page.getByTestId("mobile-connection-notice")).toBeHidden();
   const originalSocketCount = sockets.size;
   await setTabVisibility(page, "hidden");
@@ -113,8 +131,10 @@ test("compact wake-up recovers a silent connection without a bottom strip or los
   const draft = page.getByTestId("host-page-rename-modal-input");
   await expect(editor).toBeVisible();
   await draft.fill("Unsaved phone draft");
-  await expect.poll(() => sockets.size).toBeGreaterThan(originalSocketCount);
-  await expect(page.getByText("Online", { exact: true })).toBeVisible({ timeout: 15_000 });
+  // Foreground verification allows two 5s silent windows before it drops the socket and
+  // reconnects, so the replacement socket needs more than the default 10s.
+  await expect.poll(() => sockets.size, { timeout: 40_000 }).toBeGreaterThan(originalSocketCount);
+  await expect(activeRoute).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("mobile-connection-notice")).toBeHidden({ timeout: 15_000 });
   await expect(draft).toHaveValue("Unsaved phone draft");
   await captureHost({ page, testInfo, name: "compact-reconnected-draft-retained" });

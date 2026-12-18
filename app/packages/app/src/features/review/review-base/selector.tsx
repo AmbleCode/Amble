@@ -138,9 +138,11 @@ export function ReviewBaseSelector(props: ReviewBaseSelectorProps) {
     },
     [onSelect, readable, query.isFetching, query.isError, rows],
   );
-  const label = props.selected
-    ? reviewBaseLabel(props.selected)
-    : (props.defaultBaseRef ?? copy("workspace"));
+  // The host can report the workspace base as a full ref; the toolbar names the branch.
+  const defaultLabel = props.defaultBaseRef
+    ? reviewBaseLabel(props.defaultBaseRef)
+    : copy("workspace");
+  const label = props.selected ? reviewBaseLabel(props.selected) : defaultLabel;
   const unavailable = !connected
     ? "offline"
     : !supported
@@ -208,7 +210,7 @@ export function ReviewBaseSelector(props: ReviewBaseSelectorProps) {
         <ToolbarLabelSelectTrigger
           label={copy("trigger", { base: label })}
           accessibilityLabel={copy("trigger", {
-            base: props.selected ?? props.defaultBaseRef ?? copy("workspace"),
+            base: props.selected ?? defaultLabel,
           })}
           accessibilityRole="button"
           testID="review-base-trigger"

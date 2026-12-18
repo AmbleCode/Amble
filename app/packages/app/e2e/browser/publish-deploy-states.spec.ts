@@ -223,7 +223,8 @@ test.describe("Publish settled states (real theme)", () => {
     await expect(page.getByText("Command-line tool", { exact: true })).toBeVisible();
     await expect(page.getByText("Provider account", { exact: true })).toBeVisible();
     await expect(page.getByText("Destination project", { exact: true })).toBeVisible();
-    await expect(page.getByText("The project is ready to deploy.")).toBeVisible();
+    // A deployable provider is only waiting for the notice to be confirmed.
+    await expect(page.getByText("Confirm the notice above to enable Deploy.")).toBeVisible();
 
     const run = page.getByTestId("store-publish-web-run");
     await expect(run).toBeDisabled();

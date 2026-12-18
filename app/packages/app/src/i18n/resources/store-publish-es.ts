@@ -1,5 +1,6 @@
 /** Spanish translation of the mobile (Google Play / App Store) Publish workflow. */
 export const storePublishEs = {
+  loadingLocal: "Cargando opciones de compilación local…",
   title: "Publicar",
   unavailable:
     "Publicar no está disponible para esta conexión. Pide al propietario del equipo que permita Publicar.",

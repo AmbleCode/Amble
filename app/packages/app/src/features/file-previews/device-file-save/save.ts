@@ -27,12 +27,17 @@ export async function saveFileToDevice(
     isActive(): boolean;
     mimeType?: string;
     maximumBytes?: number;
+    /** No size ceiling, for text the app composed itself, such as an exported chat. */
+    unbounded?: boolean;
     fallbackName?: string;
   },
 ): Promise<"browser" | "shared" | null> {
   if (!options.isActive()) return null;
   const maximum = Math.min(DEVICE_FILE_MAX_BYTES, options.maximumBytes ?? DEVICE_FILE_MAX_BYTES);
-  if (!Number.isFinite(maximum) || maximum < 0 || bytes.byteLength > maximum)
+  if (
+    !options.unbounded &&
+    (!Number.isFinite(maximum) || maximum < 0 || bytes.byteLength > maximum)
+  )
     throw new DeviceFileSaveError("DEVICE_FILE_TOO_LARGE");
   const name = deviceFileName(filename, options.fallbackName);
   const mimeType = options.mimeType ?? "application/octet-stream";

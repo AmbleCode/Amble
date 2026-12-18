@@ -24,16 +24,21 @@ export function useAgentRunning(serverId: string, agentId: string): boolean {
 
 /**
  * The browser this agent is driving now, or null. Asks only while the answer can be seen: the agent
- * is running, this panel and the app are on screen, and the computer offers it (ADR-0362).
+ * is running, this panel and the app are on screen, the computer offers it and the caller wants it
+ * (ADR-0362).
  */
-export function useAgentBrowserView(serverId: string, agentId: string): AgentBrowserView | null {
+export function useAgentBrowserView(
+  serverId: string,
+  agentId: string,
+  wanted = true,
+): AgentBrowserView | null {
   const running = useAgentRunning(serverId, agentId);
   // COMPAT(agentBrowserPreview): added 2026-11-28, remove the gate no earlier than 2027-11-28.
   const supported = useHostFeature(serverId, "agentBrowserPreview");
   const online = useHostRuntimeConnectionStatus(serverId) === "online";
   const appVisible = useAppVisible();
   const panelActive = useRetainedPanelActive();
-  const enabled = running && supported && online && appVisible && panelActive;
+  const enabled = wanted && running && supported && online && appVisible && panelActive;
   const key = `${serverId}\n${agentId}`;
   const [answer, setAnswer] = useState<{ key: string; view: AgentBrowserView | null } | null>(null);
 

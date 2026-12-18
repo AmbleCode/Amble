@@ -7,7 +7,10 @@ import {
   type AuthSession,
   type SupabaseAuthClient,
 } from "../../../integrations/supabase/index.js";
-import { publicBillingStatus } from "../../../integrations/supabase/billing.js";
+import {
+  billingFoundingInvalid,
+  publicBillingStatus,
+} from "../../../integrations/supabase/billing.js";
 import type {
   BillingAction,
   BillingStatus,
@@ -198,6 +201,7 @@ export class AccountController {
     tier?: unknown,
     code?: unknown,
     seats?: unknown,
+    founding?: unknown,
   ): Promise<BillingStatus> {
     if (!this.client) return publicBillingStatus({ code: "BILLING_SETUP_REQUIRED" });
     if (!BILLING_ACTIONS.has(action))
@@ -214,7 +218,10 @@ export class AccountController {
     if (billingSeatsInvalid(action, tier, seats))
       return publicBillingStatus({ code: "BILLING_REQUEST_INVALID" });
     // A friend's code may only accompany a redemption; its meaning is server-side.
-    if (billingCodeInvalid(action, code))
+    if (
+      billingCodeInvalid(action, code) ||
+      billingFoundingInvalid(action, interval, tier, founding)
+    )
       return publicBillingStatus({ code: "BILLING_REQUEST_INVALID" });
     const authorization = this.hostAuthorization();
     if (!authorization) return publicBillingStatus({ code: "ACCOUNT_AUTH_REQUIRED" });
@@ -225,6 +232,7 @@ export class AccountController {
       accessToken: authorization.accessToken,
       ...(action === "checkout" ? { interval: interval as "month" | "year" } : {}),
       ...(action === "checkout" && tier === "business" ? { seats: seats as number } : {}),
+      ...(founding === true ? { founding } : {}),
       ...((action === "checkout" || action === "upgrade") && tier
         ? { tier: tier as BillingCheckoutTier }
         : {}),

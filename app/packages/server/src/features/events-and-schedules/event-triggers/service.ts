@@ -8,7 +8,7 @@ import {
   type EventTriggersResult,
 } from "@getpaseo/protocol/event-triggers";
 import type { ScheduleWebhookService } from "../schedule-webhooks/index.js";
-import { scheduleWebhookReviewHash } from "../schedule-webhooks/index.js";
+import { needsSenders, scheduleWebhookReviewHash } from "../schedule-webhooks/index.js";
 
 /** The backing task of every trigger made here carries this name prefix; other tasks are not managed here. */
 export const EVENT_TRIGGER_NAME_PREFIX = "Event trigger: ";
@@ -95,7 +95,11 @@ export function createEventTriggerService(ports: EventTriggerPorts) {
     const last = receipts[receipts.length - 1];
     let state: EventTriggerViewWire["state"] = binding.enabled ? "on" : "paused";
     if (!schedule || schedule.status !== "active") state = "gone";
-    else if (binding.reviewHash !== scheduleWebhookReviewHash(schedule)) state = "review";
+    else if (
+      binding.reviewHash !== scheduleWebhookReviewHash(schedule) ||
+      (binding.vendor && needsSenders(binding.vendor))
+    )
+      state = "review";
     else if (Date.parse(binding.expiresAt) <= now()) state = "expired";
     return {
       id: binding.scheduleId,
@@ -109,6 +113,7 @@ export function createEventTriggerService(ports: EventTriggerPorts) {
             provider: binding.vendor.provider,
             events: binding.vendor.events,
             filters: binding.vendor.filters,
+            ...(binding.vendor.senders ? { senders: binding.vendor.senders } : {}),
             hasSecret: true,
           }
         : { kind: "webhook" },
@@ -149,6 +154,7 @@ export function createEventTriggerService(ports: EventTriggerPorts) {
               secret: request.source.secret,
               events: request.source.events,
               filters: request.source.filters,
+              ...(request.source.senders ? { senders: request.source.senders } : {}),
             }
           : undefined,
       );
@@ -168,7 +174,10 @@ export function createEventTriggerService(ports: EventTriggerPorts) {
   async function update(request: Extract<EventTriggersRequest, { action: "update" }>) {
     const { binding, schedule } = await find(request.id);
     if (!schedule || schedule.status !== "active") return fail("NOT_FOUND");
-    const vendorChange = request.events !== undefined || request.filters !== undefined;
+    const vendorChange =
+      request.events !== undefined ||
+      request.filters !== undefined ||
+      request.senders !== undefined;
     if (vendorChange && !binding.vendor) return fail("INVALID");
     if (request.name !== undefined || request.instruction !== undefined) {
       await ports.schedules.update({
@@ -186,6 +195,7 @@ export function createEventTriggerService(ports: EventTriggerPorts) {
             vendor: {
               events: request.events ?? binding.vendor.events,
               filters: request.filters ?? binding.vendor.filters,
+              ...(request.senders ? { senders: request.senders } : {}),
             },
           }
         : {}),

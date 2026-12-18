@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentMetric, AgentTimelineItem } from "@getpaseo/protocol/agent-types";
 import type { AgentStreamEventPayload } from "@getpaseo/protocol/messages";
 import { selectAgentTimelineState, useSessionStore } from "@/stores/session-store";
@@ -208,6 +209,8 @@ interface TimelineResponseEntry {
 
 export interface ProcessTimelineResponseInput {
   payload: {
+    /** A saved snapshot the host sent ahead of the current history. */
+    cached?: boolean;
     agentId: string;
     direction: TimelineDirection;
     projection: "projected" | "canonical";
@@ -1390,6 +1393,31 @@ function advanceLiveActiveSegmentCursor(input: {
   return { cursor: nextCursor, cursorChanged };
 }
 
+/** Shows a host snapshot in an empty chat and leaves everything else as it was. */
+function processCachedTimelineResponse(
+  input: ProcessTimelineResponseInput,
+  cachedItems: StreamItem[],
+): ProcessTimelineResponseOutput {
+  const { payload, currentCursor, currentTail, currentHead } = input;
+  // Anything already on screen wins over a late snapshot.
+  const discard =
+    Boolean(currentCursor || currentTail.length || currentHead.length) ||
+    payload.direction !== "tail";
+  return {
+    commit: discard ? "discard" : "apply",
+    tail: discard ? currentTail : cachedItems,
+    head: currentHead,
+    cursor: currentCursor,
+    cursorChanged: false,
+    older: "unchanged",
+    initResolution: null,
+    clearInitializing: false,
+    error: null,
+    sideEffects: [],
+    acknowledgedClientMessageIds: [],
+  };
+}
+
 export function processTimelineResponse(
   input: ProcessTimelineResponseInput,
 ): ProcessTimelineResponseOutput {
@@ -1460,6 +1488,14 @@ export function processTimelineResponse(
       timestamp,
       timelineCursor: { epoch: payload.epoch, seq: seqEnd, anchorSeq: seq },
     }));
+
+  // A host snapshot is readable text, never canonical coverage or an init result.
+  if (payload.cached) {
+    return processCachedTimelineResponse(
+      input,
+      hydrateStreamState(toHydratedEvents(timelineUnits)),
+    );
+  }
 
   // ------------------------------------------------------------------
   // Derive bootstrap policy (replace vs incremental)

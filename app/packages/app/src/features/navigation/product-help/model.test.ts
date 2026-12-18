@@ -63,7 +63,7 @@ test("sharing distinguishes unavailable, cancellation and completion without imp
   p.share = async () => {
     throw new Error("secret native detail");
   };
-  expect(await shareProduct(p)).toContain("LYRE_PRODUCT_SHARE_FAILED");
+  expect(await shareProduct(p)).toContain("Could not share");
   expect(await shareProduct(p)).not.toContain("secret");
   expect(p.copy).not.toHaveBeenCalled();
 });

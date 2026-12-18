@@ -38,7 +38,14 @@ export const HostWakeGrantResponseSchema = z.object({
     grant: z
       .object({
         allowed: z.boolean(),
-        targets: z.array(z.object({ mac: z.string(), broadcast: z.string() })),
+        // COMPAT(hostWakeAddresses): additive optional host LAN address; old clients strip it.
+        targets: z.array(
+          z.object({
+            mac: z.string(),
+            broadcast: z.string(),
+            address: z.string().optional(),
+          }),
+        ),
       })
       .nullable(),
   }),

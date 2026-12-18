@@ -25,6 +25,8 @@ interface GitCommandTraceSettlement {
   exitCode?: number | null;
   signal?: NodeJS.Signals | null;
   truncated?: boolean;
+  spannedSuspend?: boolean;
+  suspendGapMs?: number;
 }
 
 let nextTraceId = 1;

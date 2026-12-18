@@ -549,6 +549,8 @@ describe("BrowserProxyManager", () => {
     const workSession = sessionsByPartition.get(workPartition)!;
     expect(manager.isAllowedHostPartition(workPartition)).toBe(true);
     expect(manager.isProxiedSession(workSession)).toBe(true);
+    expect(manager.isProxiedSessionForServer(workSession, "remote-release")).toBe(true);
+    expect(manager.isProxiedSessionForServer(workSession, "another-host")).toBe(false);
     expect(manager.listKnownPartitions()).toContain(workPartition);
     expect(setProxyCallsForWork).toBe(1);
     expect(resolveProxyCallsForWork).toBe(2);

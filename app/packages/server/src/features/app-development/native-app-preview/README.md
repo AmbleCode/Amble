@@ -41,7 +41,10 @@ Gradle wrapper, Java and its compiler, SDK component inventory, ADB, the emulato
 emulator/AVD target. Component presence does not validate the selected project's
 Gradle/JDK/SDK/system-image compatibility. iOS fails closed outside macOS and checks Xcode,
 first-launch setup, `simctl`, and an explicitly available iPhone Simulator.
-Physical devices deliberately do not satisfy simulator readiness. Setup actions distinguish
+Physical devices deliberately do not satisfy simulator readiness. The bounded `devices`
+native-preview action reports only installed iOS Simulator destinations on macOS and
+Android AVDs/running emulators on any host, so the app can list connected computers'
+targets without adding a port, token or physical-device path. Setup actions distinguish
 vendor/OS decisions, such as accepting the Android SDK license or installing Xcode, from
 Amble-managed installation work that has verified release pins.
 

@@ -212,7 +212,7 @@ describe("Google read-only content adapter", () => {
   });
 
   it("lists task lists and tasks", async () => {
-    const { fetchImpl } = fakeFetch((url) => {
+    const { fetchImpl, requests } = fakeFetch((url) => {
       if (url.startsWith("https://tasks.googleapis.com/tasks/v1/users/@me/lists?")) {
         return Response.json({ items: [{ id: "list-1", title: "Chores" }] });
       }
@@ -241,6 +241,10 @@ describe("Google read-only content adapter", () => {
     expect(text).toContain("[ ] Water plants");
     expect(text).toContain("due: 2026-11-02T00:00:00Z");
     expect(text).toContain("[x] Pay bill");
+    expect(requests.map((request) => request.url)).toEqual([
+      `https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=${CONTENT_MAX_ITEMS}`,
+      `https://tasks.googleapis.com/tasks/v1/lists/list-1/tasks?maxResults=${CONTENT_MAX_ITEMS}&showCompleted=true`,
+    ]);
   });
 
   it("searches contacts and reads one contact", async () => {

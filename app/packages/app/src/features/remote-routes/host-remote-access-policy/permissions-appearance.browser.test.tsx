@@ -27,13 +27,21 @@ const fixture = vi.hoisted(() => ({
     },
   ),
 }));
-vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeIsConnected: () => true }));
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => true }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
+  useHostRuntimeIsConnected: () => true,
+}));
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useHostFeature: () => true,
+}));
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({ sessions: { host: { serverInfo: { permissions: ["daemon.manage"] } } } }),
 }));
-vi.mock("@/hooks/use-daemon-config", () => ({
+vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDaemonConfig: () => ({ config: fixture.config, isLoading: false, patchConfig: fixture.patch }),
 }));
 vi.mock("./viewer-grants", () => ({ ViewerDesktopGrants: () => null }));

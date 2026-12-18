@@ -38,3 +38,18 @@ it("cannot expand the hard device cap or accept an invalid caller bound", async 
     ).rejects.toThrow("DEVICE_FILE_TOO_LARGE");
   }
 });
+it("saves past the cap when the caller composed the file itself", async () => {
+  const link = { click: vi.fn(), remove: vi.fn(), href: "", download: "" };
+  vi.stubGlobal("document", { createElement: () => link, body: { appendChild: vi.fn() } });
+  try {
+    expect(
+      await saveFileToDevice(new Uint8Array(DEVICE_FILE_MAX_BYTES + 1), "chat.md", {
+        isActive: () => true,
+        unbounded: true,
+      }),
+    ).toBe("browser");
+    expect(link.click).toHaveBeenCalledOnce();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

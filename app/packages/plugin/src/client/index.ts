@@ -41,6 +41,8 @@ export type {
   PluginScreenContribution,
   PluginScreenTitle,
   PluginSidebarContribution,
+  PluginChatFooterItemProps,
+  PluginChatFooterItemContribution,
   PluginTimelineTransformerContribution,
   PluginTimelineItemProps,
   PluginTimelineRendererContribution,
@@ -153,7 +155,13 @@ export interface PluginHostSummary {
 export declare function useHosts(): readonly PluginHostSummary[];
 /** Borrow an online host's API under this installation's lifetime. */
 export declare function getPaseoClient(serverId: string): import("@getpaseo/client").PaseoApi;
-/** Open an absolute HTTP(S) URL using the client platform’s external opener. */
+/**
+ * Open a URL using Amble's link policy:
+ * - HTTP(S) URLs open in the system browser
+ * - custom app schemes (such as `vscode://` or `mailto:`) go through platform consent
+ * - navigable `lyre://` links route inside Amble
+ * - blocked or malformed URLs are ignored
+ */
 export declare function openExternalUrl(url: string): Promise<void>;
 
 export type {
@@ -165,9 +173,17 @@ export type {
 } from "@getpaseo/protocol/account-teams";
 
 /** Account tasks only. No token, host grant, agent execution or filesystem access. */
+export type PluginPeopleUnavailableReason =
+  | "unsupported-device"
+  | "client-outdated"
+  | "not-configured"
+  | "signing-in"
+  | "unreachable";
 export interface PluginPeopleAccount {
   readonly active: boolean;
   readonly phase: "loading" | "signed-out" | "unavailable" | "ready";
+  /** Why the phase is "unavailable". Absent on older clients. */
+  readonly reason?: PluginPeopleUnavailableReason;
   readonly userId: string | null;
   /** Changes on account retirement. Key private drafts/data by this entire value. */
   readonly scope: string | null;

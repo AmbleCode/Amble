@@ -1,7 +1,15 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { ComputerStatsSidebarRow } from "@/features/diagnostics/computer-stats/sidebar-row";
+import { ReplyCostsSidebarRow } from "@/features/work-tracking/reply-costs/sidebar-row";
+import {
+  MobileSidebarDock,
+  MobileSidebarNavigation,
+  MOBILE_SIDEBAR_DOCK_CLEARANCE,
+} from "@/components/sidebar/mobile-sidebar-chrome";
 import { SidebarViewSlot } from "@/plugins/sidebar-view";
+import { SharedSidebarSection } from "@/features/conversations/workspace-share/shared-sidebar-section";
 import { useAddHost } from "@/hosts/add-host";
-import { CircleGauge, FolderPlus, GitBranch, Settings, type LucideIcon } from "lucide-react-native";
+import { GitBranch } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import {
   memo,
@@ -20,7 +28,6 @@ import {
   Text,
   useWindowDimensions,
   View,
-  type LayoutChangeEvent,
 } from "react-native";
 import {
   Gesture,
@@ -29,13 +36,13 @@ import {
 } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
+import { BlurTargetView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import {
   TitlebarDragRegion,
   WINDOW_CONTENT_DATASET,
 } from "@/components/desktop/titlebar-drag-region";
-import { SidebarCloseButton } from "@/components/headers/sidebar-close-button";
 import {
   resolveDesktopSidebarInsetLeft,
   resolveDesktopSidebarInsetTop,
@@ -51,32 +58,15 @@ import {
   SIDEBAR_RESIZE_ACTIVATION_OFFSET,
   SIDEBAR_RESIZE_FAIL_OFFSET,
 } from "@/components/sidebar-resize-handle-layout";
-import { HostPicker } from "@/components/hosts/host-picker";
-import { SidebarHostCard } from "@/features/host-presence/hosts";
-import { SidebarAddProject, SidebarMoreMenu } from "@/components/sidebar/sidebar-footer-actions";
+import { SidebarAddProjectButton } from "@/components/sidebar/add-project-button";
+import { SidebarArchivedButton } from "@/components/sidebar/archived-button";
 import { useLibraryView } from "@/components/sidebar/library-view";
 import { SidebarDisplayPreferencesMenu } from "@/components/sidebar/display-preferences/menu";
 import { SidebarSeparator } from "@/components/sidebar/sidebar-separator";
 import { SidebarToastRegion } from "@/components/sidebar/sidebar-toast-region";
 import { useDesktopSidebarCloseButton } from "@/features/navigation/sidebar-collapse";
 import { SidebarSelectionHost } from "@/sidebar-selection";
-import { SidebarNavRows } from "@/components/sidebar/sidebar-nav-rows";
-import { SidebarNavToggleButton } from "@/components/headers/sidebar-nav-toggle-button";
-import { SidebarFooterIconHighlight } from "@/components/sidebar/sidebar-footer-icon-highlight";
-import { SidebarHelpMenu } from "@/components/sidebar/sidebar-help-menu";
-import { SidebarFooterOverflowMenu } from "@/components/sidebar/sidebar-footer-overflow-menu";
-import { type SidebarFooterAction } from "@/components/sidebar-footer-layout";
-import {
-  resolveCompactSidebarFooterLayout,
-  SIDEBAR_FOOTER_HOST_MIN_WIDTH,
-} from "@/features/navigation/product-navigation";
-import {
-  controlSizingForLayout,
-  mapLayout,
-  TOOLBAR_CONTROL_SIZES,
-} from "@/components/ui/control-geometry";
 import { SidebarResizeHandle } from "@/components/sidebar-resize-handle";
-import { DensityIcon } from "@/components/ui/density-icon";
 import { Shortcut } from "@/components/ui/shortcut";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { HEADER_INNER_HEIGHT, useIsCompactFormFactor } from "@/constants/layout";
@@ -88,15 +78,12 @@ import {
   type SidebarProjectEntry,
   type SidebarWorkspaceEntry,
 } from "@/hooks/use-sidebar-workspaces-list";
-import { density } from "@/styles/density";
-import { SPACING } from "@/styles/theme";
 import { useSidebarModel } from "@/components/sidebar/sidebar-model";
 import type { PinnedSidebarGroups } from "@/hooks/use-sidebar-pins";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import type { SidebarWorkspaceGroup } from "@/components/sidebar/sidebar-labels";
 import type { SidebarProjectIconTarget } from "@/utils/sidebar-project-row-model";
 import { type SidebarGroupMode, useSidebarViewStore } from "@/stores/sidebar-view-store";
-import { useHosts } from "@/runtime/host-runtime";
 import { useActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
 import { PluginSidebarItem } from "@/plugins/sidebar-items";
 import { builtinSidebarNavLabelKey } from "@/sidebar-nav/model";
@@ -108,7 +95,7 @@ import { useLeftPanelWidth } from "@/mobile-panels/provider";
 import { MobilePanelOverlay } from "@/mobile-panels/presentation";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { openSettingsFromSidebar } from "@/navigation/settings-navigation";
-import { UsageSidebarItem, UsageSidebarRoot, useUsageSummary, useOpenSidebarUsage } from "@/usage";
+import { UsageSidebarItem, UsageSidebarRoot, useUsageSummary } from "@/usage";
 import { SidebarAgentListSkeleton } from "./sidebar-agent-list-skeleton";
 import { SidebarCliUpdateNotice } from "@/features/providers/cli-update-notice";
 import { SidebarCalloutSlot } from "./sidebar-callout-slot";
@@ -123,9 +110,6 @@ import {
 
 type SidebarTheme = ReturnType<typeof useUnistyles>["theme"];
 
-/** The footer icon line's inset; the overflow layout counts it as space the buttons can't use. */
-const FOOTER_ROW_PADDING = SPACING[2];
-
 const DEV_BUILD_LABEL = process.env.EXPO_PUBLIC_PASEO_DEV_BUILD_LABEL?.trim() || null;
 
 interface SidebarSharedProps {
@@ -135,7 +119,6 @@ interface SidebarSharedProps {
   pinnedGroups: PinnedSidebarGroups;
   projects: SidebarProjectEntry[];
   hasProjectsBeforeFilter: boolean;
-  hasActiveProjectFilter: boolean;
   workspaceEntriesByKey: ReadonlyMap<string, SidebarWorkspaceEntry>;
   isInitialLoad: boolean;
   isRevalidating: boolean;
@@ -193,7 +176,6 @@ export const LeftSidebar = memo(function LeftSidebar({
   const {
     projects,
     hasProjectsBeforeFilter,
-    resolvedProjectFilters,
     workspaceEntriesByKey,
     isInitialLoad,
     isRevalidating,
@@ -265,7 +247,6 @@ export const LeftSidebar = memo(function LeftSidebar({
     pinnedGroups,
     projects,
     hasProjectsBeforeFilter,
-    hasActiveProjectFilter: resolvedProjectFilters.length > 0,
     workspaceEntriesByKey,
     isInitialLoad,
     isRevalidating,
@@ -290,14 +271,17 @@ export const LeftSidebar = memo(function LeftSidebar({
     <>
       <RetainedPanelActivity active={active}>
         {isCompactLayout ? (
-          <MobileSidebar
-            {...sharedProps}
-            {...handlers}
-            active={active}
-            insetsTop={insets.top}
-            insetsBottom={insets.bottom}
-            closeSidebar={showMobileAgent}
-          />
+          // The phone navigation opens Usage, as the desktop footer does under its own root.
+          <UsageSidebarRoot>
+            <MobileSidebar
+              {...sharedProps}
+              {...handlers}
+              active={active}
+              insetsTop={insets.top}
+              insetsBottom={insets.bottom}
+              closeSidebar={showMobileAgent}
+            />
+          </UsageSidebarRoot>
         ) : (
           <DesktopSidebar
             {...sharedProps}
@@ -317,116 +301,6 @@ export const LeftSidebar = memo(function LeftSidebar({
   );
 });
 
-function sidebarHostOptionTestID(serverId: string): string {
-  return `sidebar-host-row-${serverId}`;
-}
-
-function FooterIconButton({
-  buttonRef,
-  onPress,
-  testID,
-  label,
-  icon,
-  iconSizeAdjustment = 0,
-  shortcutKeys,
-}: {
-  onPress: () => void;
-  testID: string;
-  label: string;
-  icon: LucideIcon;
-  /** Only for a glyph that reads larger than the others at the same size. */
-  iconSizeAdjustment?: number;
-  shortcutKeys?: ReturnType<typeof useShortcutKeys>;
-  buttonRef?: RefObject<View | null>;
-}) {
-  return (
-    <Tooltip delayDuration={300}>
-      <TooltipTrigger asChild>
-        <Pressable
-          ref={buttonRef}
-          style={styles.footerIconButton}
-          testID={testID}
-          nativeID={testID}
-          collapsable={false}
-          accessible
-          accessibilityLabel={label}
-          accessibilityRole="button"
-          onPress={onPress}
-        >
-          {({ hovered, pressed }) => (
-            <>
-              <SidebarFooterIconHighlight visible={pressed} />
-              <DensityIcon
-                icon={icon}
-                size="md"
-                sizeAdjustment={iconSizeAdjustment}
-                color={hovered ? "foreground" : "foregroundMuted"}
-              />
-            </>
-          )}
-        </Pressable>
-      </TooltipTrigger>
-      <TooltipContent side="top" align="center" offset={8} testID={`${testID}-tooltip`}>
-        <IconTooltipContent label={label} shortcutKeys={shortcutKeys} />
-      </TooltipContent>
-    </Tooltip>
-  );
-}
-
-function SidebarHostPicker({
-  label,
-  onAddHost,
-  onOpenHostSettings,
-  compact = false,
-}: {
-  label: string;
-  onAddHost: () => void;
-  onOpenHostSettings: (serverId: string) => void;
-  /** Shares the footer's line with the icon actions, so the card is as tall as they are. */
-  compact?: boolean;
-}) {
-  const hosts = useHosts();
-  const triggerRef = useRef<View | null>(null);
-  const [isOpen, setIsOpen] = useState(false);
-
-  const handleSelect = useCallback(
-    (id: string) => {
-      onOpenHostSettings(id);
-    },
-    [onOpenHostSettings],
-  );
-
-  const handleOpen = useCallback(() => setIsOpen(true), []);
-
-  return (
-    <HostPicker
-      hosts={hosts}
-      value=""
-      onSelect={handleSelect}
-      open={isOpen}
-      onOpenChange={setIsOpen}
-      anchorRef={triggerRef}
-      includeAddHost
-      onAddHost={onAddHost}
-      showActiveConnection
-      searchable
-      title={label}
-      desktopPlacement="top-start"
-      desktopMinWidth={328}
-      addHostTestID="sidebar-host-add"
-      hostOptionTestID={sidebarHostOptionTestID}
-    >
-      <SidebarHostCard
-        triggerRef={triggerRef}
-        label={label}
-        isOpen={isOpen}
-        compact={compact}
-        onPress={handleOpen}
-      />
-    </HostPicker>
-  );
-}
-
 function IconTooltipContent({
   label,
   shortcutKeys,
@@ -442,155 +316,20 @@ function IconTooltipContent({
   );
 }
 
-/** The actions on the footer's icon line. Add project and the computer card are full rows above it. */
-const FOOTER_LINE_ACTIONS: readonly SidebarFooterAction[] = ["usage", "help", "settings"];
-
-function SidebarFooter({
-  handleOpenProject,
-  handleImportSession,
-  handleSettings,
-  labels,
-  handleAddHost,
-  handleOpenHostSettings,
-  onBeforeNavigate,
-}: {
-  handleOpenProject: () => void;
-  handleImportSession: () => void;
-  handleSettings: () => void;
-  labels: {
-    addProject: string;
-    hosts: string;
-    settings: string;
-    searchHosts: string;
-    usage: string;
-  };
-  handleAddHost: () => void;
-  handleOpenHostSettings: (serverId: string) => void;
-  onBeforeNavigate?: () => void;
-}) {
-  const settingsKeys = useShortcutKeys("toggle-settings");
-  const [rowWidth, setRowWidth] = useState(0);
-  const handleRowLayout = useCallback((event: LayoutChangeEvent) => {
-    setRowWidth(event.nativeEvent.layout.width);
-  }, []);
-  const controlSize = TOOLBAR_CONTROL_SIZES[controlSizingForLayout(true)];
-  // The More menu always takes one slot of the line, Add project a second, and the computer card
-  // shares the line instead of sitting on a row of its own.
-  const { inline, overflow } = useMemo(
-    () =>
-      resolveCompactSidebarFooterLayout({
-        rowWidth,
-        controlSize,
-        rowPadding: FOOTER_ROW_PADDING,
-        actions: FOOTER_LINE_ACTIONS,
-        fixedSlots: 2,
-      }),
-    [rowWidth, controlSize],
-  );
-  const isInline = (action: SidebarFooterAction) => inline.includes(action);
-  // A phone's line is shared with the computer card, so Settings stays an icon.
-  const settingsControl: ReactNode = isInline("settings") ? (
-    <FooterIconButton
-      onPress={handleSettings}
-      testID="sidebar-settings"
-      label={labels.settings}
-      icon={Settings}
-      shortcutKeys={settingsKeys}
-    />
-  ) : null;
-  const trailingControls = (
-    <>
-      <SidebarMoreMenu onImport={handleImportSession} onBeforeNavigate={onBeforeNavigate} />
-      {isInline("usage") ? <SidebarUsageIcon label={labels.usage} /> : null}
-      {isInline("help") ? <SidebarHelpMenu /> : null}
-      {overflow.length > 0 ? (
-        <SidebarFooterOverflowMenu
-          actions={overflow}
-          labels={labels}
-          onAddProject={handleOpenProject}
-          onSettings={handleSettings}
-          onAddHost={handleAddHost}
-          onOpenHostSettings={handleOpenHostSettings}
-        />
-      ) : null}
-    </>
-  );
-  const addProjectControl = (
-    <FooterIconButton
-      onPress={handleOpenProject}
-      testID="sidebar-add-project"
-      label={labels.addProject}
-      icon={FolderPlus}
-    />
-  );
-
-  // The phone footer: the Usage and plugin rows, then one line where the computer card takes the
-  // width the icons leave, with Usage and Help behind the caret when the width needs it.
-  return (
-    <UsageSidebarRoot>
-      <View testID="sidebar-footer">
-        <SidebarFooterRows onBeforeNavigate={onBeforeNavigate} />
-        <View style={styles.sidebarFooter}>
-          <View
-            style={styles.footerCompactRow}
-            onLayout={handleRowLayout}
-            testID="sidebar-footer-bottom-line"
-          >
-            {overflow.includes("hosts") ? (
-              <View style={styles.footerSpacer} />
-            ) : (
-              <View style={styles.footerHostSlot}>
-                <SidebarHostPicker
-                  label={labels.hosts}
-                  onAddHost={handleAddHost}
-                  onOpenHostSettings={handleOpenHostSettings}
-                  compact
-                />
-              </View>
-            )}
-            {settingsControl}
-            {addProjectControl}
-            {trailingControls}
-          </View>
-        </View>
-      </View>
-    </UsageSidebarRoot>
-  );
-}
-
 /**
- * The wide sidebar's footer: the Usage summary and plugin rows when there are any, then Add
- * project. Computers, Usage, Settings and Help live in the Quick Access Bar and account menu.
+ * The wide sidebar's footer: the Usage summary and plugin rows when there are any. Archived is in
+ * the Projects header; Computers, Usage, Settings and Help live in the Quick Access Bar and
+ * account menu.
  */
-function DesktopSidebarFooter({
-  handleOpenProject,
-  onBeforeNavigate,
-}: {
-  handleOpenProject: () => void;
-  onBeforeNavigate: () => void;
-}) {
+function DesktopSidebarFooter({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
   return (
     <UsageSidebarRoot>
-      <View testID="sidebar-footer">
+      <View testID="sidebar-footer" style={styles.footer}>
+        <ComputerStatsSidebarRow />
+        <ReplyCostsSidebarRow />
         <SidebarFooterRows onBeforeNavigate={onBeforeNavigate} />
-        <SidebarSeparator testID="sidebar-footer-separator" />
-        <View style={styles.footerAddProject}>
-          <SidebarAddProject onPress={handleOpenProject} />
-        </View>
       </View>
     </UsageSidebarRoot>
-  );
-}
-
-function SidebarUsageIcon({ label }: { label: string }) {
-  const openUsage = useOpenSidebarUsage();
-  return (
-    <FooterIconButton
-      onPress={openUsage}
-      testID="sidebar-usage-icon"
-      label={label}
-      icon={CircleGauge}
-    />
   );
 }
 
@@ -607,21 +346,24 @@ function SidebarFooterRows({ onBeforeNavigate }: { onBeforeNavigate?: () => void
   );
   if (visibleItems.length === 0) return null;
   return (
-    <View ref={rowsRef} collapsable={false} style={styles.footerRows}>
-      {visibleItems.map((item) =>
-        item.kind === "plugin" ? (
-          <PluginSidebarItem
-            key={item.key}
-            group={item.group}
-            section="footer"
-            fallbackAnchorRef={rowsRef}
-            onBeforeNavigate={onBeforeNavigate}
-          />
-        ) : (
-          <UsageSidebarItem key={item.key} sources={usageSummary} />
-        ),
-      )}
-    </View>
+    <>
+      <SidebarSeparator testID="sidebar-footer-separator" />
+      <View ref={rowsRef} collapsable={false} style={styles.footerRows}>
+        {visibleItems.map((item) =>
+          item.kind === "plugin" ? (
+            <PluginSidebarItem
+              key={item.key}
+              group={item.group}
+              section="footer"
+              fallbackAnchorRef={rowsRef}
+              onBeforeNavigate={onBeforeNavigate}
+            />
+          ) : (
+            <UsageSidebarItem key={item.key} sources={usageSummary} />
+          ),
+        )}
+      </View>
+    </>
   );
 }
 
@@ -633,7 +375,6 @@ function MobileSidebar({
   pinnedGroups,
   projects,
   hasProjectsBeforeFilter,
-  hasActiveProjectFilter,
   workspaceEntriesByKey,
   isInitialLoad,
   isRevalidating,
@@ -654,6 +395,11 @@ function MobileSidebar({
   closeSidebar,
 }: MobileSidebarProps) {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const blurTarget = useRef<View>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const openMore = useCallback(() => setMoreOpen(true), []);
+  const gutter = width <= 360 ? 16 : 20;
   const hasActiveHostFilter = useSidebarViewStore((state) => state.hostFilters.length > 0);
   const { gesture: closeGesture, gestureRef: closeGestureRef } = useCloseAgentListGesture();
 
@@ -661,46 +407,13 @@ function MobileSidebar({
     closeSidebar();
   }, [closeSidebar]);
 
-  const closeButton = useMemo(
-    () => (
-      <SidebarCloseButton
-        label={labels.closeSidebar}
-        onPress={closeSidebar}
-        testID="sidebar-close"
-        nativeID="sidebar-close"
-        style={styles.mobileCloseButton(insets.right)}
-      />
-    ),
-    [labels.closeSidebar, closeSidebar, insets.right],
-  );
-
   const mobileSidebarInsetStyle = useMemo(
     () => ({
       paddingTop: insetsTop,
       paddingBottom: insetsBottom,
-      backgroundColor: theme.colors.surfaceSidebar,
+      backgroundColor: theme.colors.surface0,
     }),
-    [insetsTop, insetsBottom, theme.colors.surfaceSidebar],
-  );
-
-  const [navExpanded, setNavExpanded] = useState(true);
-  const toggleNav = useCallback(() => setNavExpanded((value) => !value), []);
-  const navRows = (
-    <SidebarNavRows
-      style={styles.mobileNavRowsGroup}
-      onBeforeNavigate={closeSidebar}
-      collapsed={!navExpanded}
-      firstRowTrailing={
-        <>
-          <SidebarNavToggleButton
-            expanded={navExpanded}
-            label={navExpanded ? "Hide menu" : "Show menu"}
-            onPress={toggleNav}
-          />
-          {closeButton}
-        </>
-      }
-    />
+    [insetsTop, insetsBottom, theme.colors.surface0],
   );
 
   return (
@@ -709,54 +422,75 @@ function MobileSidebar({
       closeGesture={closeGesture}
       panelStyle={mobileSidebarInsetStyle}
     >
-      <View style={styles.sidebarContent} pointerEvents="auto">
+      <View
+        style={[
+          styles.mobileCanvas,
+          { width: Math.max(0, width - gutter * 2 - insets.left - insets.right) },
+        ]}
+        pointerEvents="auto"
+      >
         <WindowChromeSafeArea placement="below" />
-        <SidebarNavScroll closeGestureRef={closeGestureRef}>{navRows}</SidebarNavScroll>
-
-        <SidebarViewSlot dismiss={handleWorkspacePress}>
-          <SidebarToastRegion active={active}>
-            {isInitialLoad && !hasActiveHostFilter ? (
-              <SidebarAgentListSkeleton />
-            ) : (
-              <SidebarWorkspaceList
-                collapsedProjectKeys={collapsedProjectKeys}
-                onToggleProjectCollapsed={toggleProjectCollapsed}
-                shortcutIndexByWorkspaceKey={shortcutIndexByWorkspaceKey}
-                groupMode={groupMode}
-                workspaceGroups={workspaceGroups}
-                projectIconTargets={projectIconTargets}
-                pinnedGroups={pinnedGroups}
-                projects={projects}
-                hasProjectsBeforeFilter={hasProjectsBeforeFilter}
-                hasActiveProjectFilter={hasActiveProjectFilter}
-                workspaceEntriesByKey={workspaceEntriesByKey}
-                isRefreshing={isManualRefresh && isRevalidating}
-                onRefresh={handleRefresh}
-                onWorkspacePress={handleWorkspacePress}
-                onAddProject={handleOpenProject}
-                onImportSession={handleImportSession}
-                parentGestureRef={closeGestureRef}
-                dragGestureHostActive={active}
-                listHeaderComponent={workspacesSectionHeaderElement}
-              />
-            )}
-            <SidebarSelectionHost active={active} workspaceEntriesByKey={workspaceEntriesByKey} />
-          </SidebarToastRegion>
-        </SidebarViewSlot>
-
-        <SidebarFooter
+        <MobileSidebarNavigation
+          theme={theme}
+          closeSidebar={closeSidebar}
+          target={blurTarget}
           handleOpenProject={handleOpenProject}
           handleImportSession={handleImportSession}
-          handleSettings={handleSettings}
-          labels={labels}
           handleAddHost={handleAddHost}
           handleOpenHostSettings={handleOpenHostSettings}
-          onBeforeNavigate={closeSidebar}
+          hostsLabel={labels.hosts}
+          moreOpen={moreOpen}
+          onMoreOpenChange={setMoreOpen}
+        />
+        <BlurTargetView ref={blurTarget} style={SIDEBAR_CONTENT_STYLE}>
+          <SidebarViewSlot dismiss={handleWorkspacePress}>
+            <SidebarToastRegion active={active}>
+              <SharedSidebarSection />
+              {isInitialLoad && !hasActiveHostFilter ? (
+                <SidebarAgentListSkeleton />
+              ) : (
+                <SidebarWorkspaceList
+                  collapsedProjectKeys={collapsedProjectKeys}
+                  onToggleProjectCollapsed={toggleProjectCollapsed}
+                  shortcutIndexByWorkspaceKey={shortcutIndexByWorkspaceKey}
+                  groupMode={groupMode}
+                  workspaceGroups={workspaceGroups}
+                  projectIconTargets={projectIconTargets}
+                  pinnedGroups={pinnedGroups}
+                  projects={projects}
+                  hasProjectsBeforeFilter={hasProjectsBeforeFilter}
+                  workspaceEntriesByKey={workspaceEntriesByKey}
+                  isRefreshing={isManualRefresh && isRevalidating}
+                  onRefresh={handleRefresh}
+                  onWorkspacePress={handleWorkspacePress}
+                  onAddProject={handleOpenProject}
+                  onImportSession={handleImportSession}
+                  parentGestureRef={closeGestureRef}
+                  dragGestureHostActive={active}
+                  listHeaderComponent={mobileWorkspacesSectionHeaderElement}
+                  listFooterComponent={mobileDockClearanceElement}
+                />
+              )}
+              <SidebarSelectionHost active={active} workspaceEntriesByKey={workspaceEntriesByKey} />
+            </SidebarToastRegion>
+          </SidebarViewSlot>
+        </BlurTargetView>
+        <MobileSidebarDock
+          theme={theme}
+          closeSidebar={closeSidebar}
+          handleSettings={handleSettings}
+          settingsLabel={labels.settings}
+          target={blurTarget}
+          onOpenMore={openMore}
         />
       </View>
     </MobilePanelOverlay>
   );
 }
+
+// A plain object: BlurTargetView is expo-blur's own View, which drops Unistyles styles on web,
+// and without these the project list grows to its content and cannot scroll.
+const SIDEBAR_CONTENT_STYLE = { flex: 1, minHeight: 0 } as const;
 
 interface SidebarNavScrollProps {
   closeGestureRef: RefObject<GestureType | undefined>;
@@ -806,7 +540,6 @@ function DesktopSidebar({
   pinnedGroups,
   projects,
   hasProjectsBeforeFilter,
-  hasActiveProjectFilter,
   workspaceEntriesByKey,
   isInitialLoad,
   isRevalidating,
@@ -972,6 +705,7 @@ function DesktopSidebar({
           <View style={styles.workspaceRoom}>
             <SidebarViewSlot dismiss={closeSidebar}>
               <SidebarToastRegion active={active}>
+                <SharedSidebarSection />
                 {isInitialLoad && !hasActiveHostFilter ? (
                   <SidebarAgentListSkeleton />
                 ) : (
@@ -985,7 +719,6 @@ function DesktopSidebar({
                     pinnedGroups={pinnedGroups}
                     projects={projects}
                     hasProjectsBeforeFilter={hasProjectsBeforeFilter}
-                    hasActiveProjectFilter={hasActiveProjectFilter}
                     workspaceEntriesByKey={workspaceEntriesByKey}
                     isRefreshing={isManualRefresh && isRevalidating}
                     onRefresh={handleRefresh}
@@ -1008,10 +741,7 @@ function DesktopSidebar({
           <SidebarCliUpdateNotice />
           <SidebarCalloutSlot />
 
-          <DesktopSidebarFooter
-            handleOpenProject={handleOpenProject}
-            onBeforeNavigate={closeSidebar}
-          />
+          <DesktopSidebarFooter onBeforeNavigate={closeSidebar} />
 
           {!overlay && divisionLayout === null ? (
             <SidebarResizeHandle
@@ -1027,9 +757,10 @@ function DesktopSidebar({
   );
 }
 
-function SectionHeaderActions() {
+function SectionHeaderActions({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
   return (
     <View style={styles.workspacesSectionActions}>
+      <SidebarArchivedButton onBeforeNavigate={onBeforeNavigate} />
       <Tooltip delayDuration={300}>
         <TooltipTrigger asChild>
           <View>
@@ -1040,15 +771,19 @@ function SectionHeaderActions() {
           <IconTooltipContent label="Display preferences" />
         </TooltipContent>
       </Tooltip>
+      <SidebarAddProjectButton />
     </View>
   );
 }
 
-function WorkspacesSectionHeader() {
+function WorkspacesSectionHeader({ mobile = false }: { mobile?: boolean }) {
   const { t } = useTranslation();
+  const closeSidebar = usePanelStore((state) => state.showMobileAgent);
   const view = useLibraryView((state) => state.view);
   const setView = useLibraryView((state) => state.setView);
   const openLibrary = useCallback(() => setView("library"), [setView]);
+  // The phone lists the projects under one plain Projects label.
+  const workingLabel = mobile ? t("library.projectsHeading") : t("sidebar.sections.backToProjects");
   const accessibilityState = useMemo(() => ({ selected: view === "library" }), [view]);
   return (
     <View style={styles.workspacesSectionHeader}>
@@ -1061,14 +796,12 @@ function WorkspacesSectionHeader() {
           onPress={openLibrary}
           style={styles.libraryView}
         >
-          <Text style={styles.libraryViewText}>
-            {view === "working"
-              ? t("sidebar.sections.backToProjects")
-              : t("library.projectsHeading")}
+          <Text style={mobile ? styles.libraryViewTextMobile : styles.libraryViewText}>
+            {view === "working" ? workingLabel : t("library.projectsHeading")}
           </Text>
         </Pressable>
       </View>
-      <SectionHeaderActions />
+      {mobile ? null : <SectionHeaderActions onBeforeNavigate={closeSidebar} />}
     </View>
   );
 }
@@ -1080,15 +813,15 @@ function ProjectsSectionHeader() {
       <View style={styles.grow}>
         <ProjectsLink onBeforeNavigate={closeSidebar} />
       </View>
-      <SectionHeaderActions />
+      <SectionHeaderActions onBeforeNavigate={closeSidebar} />
     </View>
   );
 }
 
 // Stable elements so the sidebar list's listHeaderComponent prop keeps identity across
 // renders (neither header takes props).
-const workspacesSectionHeaderElement = <WorkspacesSectionHeader />;
 const projectsSectionHeaderElement = <ProjectsSectionHeader />;
+const mobileWorkspacesSectionHeaderElement = <WorkspacesSectionHeader mobile />;
 
 // Static styles for Animated.Views — must NOT use Unistyles dynamic theme to
 // avoid the "Unable to find node on an unmounted component" crash when Unistyles
@@ -1127,20 +860,13 @@ const styles = StyleSheet.create((theme) => ({
     flexBasis: 136,
     minHeight: 0,
   },
-  mobileNavRowsGroup: {
-    // A definite width lets the first row give up room to the close controls beside it.
-    width: "100%",
-    paddingTop: theme.spacing[2],
-    gap: 2,
-    paddingBottom: theme.spacing[1.5],
-  },
-  sidebarContent: {
+  mobileCanvas: {
     flex: 1,
     minHeight: 0,
+    alignSelf: "center",
+    maxWidth: 620,
   },
-  mobileCloseButton: (rightInset: number) => ({
-    marginRight: theme.spacing[2] + rightInset,
-  }),
+  mobileDockClearance: { height: MOBILE_SIDEBAR_DOCK_CLEARANCE },
   desktopSidebarBorder: (hasDivision: boolean) => ({
     borderRightWidth: hasDivision ? 0 : 1,
     borderRightColor: theme.colors.border,
@@ -1199,59 +925,19 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.medium,
   },
-  footerSettingsGrow: { flexShrink: 0 },
-  // Add project leads the footer. It sits a step inside the rows' rail so the outline does not
-  // crowd the sidebar edges.
-  footerAddProject: {
-    paddingHorizontal: theme.spacing[3],
-    paddingTop: theme.spacing[2],
-    paddingBottom: theme.spacing[2],
+  // The phone's section label shares the row type size.
+  libraryViewTextMobile: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.medium,
   },
-  // The computer card and the icon line stack with the sidebar's row rhythm.
-  sidebarFooter: {
-    flexDirection: "column",
-    alignItems: "stretch",
-    gap: theme.spacing[1],
-    paddingHorizontal: theme.spacing[2],
-    paddingTop: theme.spacing[2],
-    paddingBottom: theme.spacing[1],
-  },
-  // The phone footer's one line: the computer card, then the icon buttons edge to edge.
-  footerCompactRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    minHeight: density.iconButton,
-  },
-  // The card takes what the buttons leave but never less than its minimum width.
-  footerHostSlot: {
-    flex: 1,
-    minWidth: SIDEBAR_FOOTER_HOST_MIN_WIDTH,
-  },
-  // Buttons sit edge to edge; their own inset spaces the glyphs. As tall as its buttons from the
-  // first frame, which places none until the row has measured.
-  footerIconRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    minHeight: mapLayout(density.iconButton, (height) => height + theme.spacing[1.5]),
-  },
-  // Pushes Help and Settings to the end of the icon line.
-  footerSpacer: {
-    flex: 1,
-  },
-  // Usage and plugin rows sit between Add project and the computer card, spaced like the header
-  // nav rows.
+  // With no Usage or plugin rows the footer is only the sidebar's bottom inset.
+  footer: { minHeight: theme.spacing[2] },
+  // Usage and plugin rows, spaced like the header nav rows.
   footerRows: {
     paddingHorizontal: theme.spacing[2],
     paddingVertical: theme.spacing[1.5],
     gap: 2,
-  },
-  footerIconButton: {
-    width: density.iconButton,
-    height: density.iconButton,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: theme.spacing[1],
-    paddingHorizontal: theme.spacing[1],
   },
   tooltipRow: {
     flexDirection: "row",
@@ -1263,3 +949,9 @@ const styles = StyleSheet.create((theme) => ({
     color: theme.colors.popoverForeground,
   },
 }));
+
+// A component, so the style is read at render rather than when the module loads.
+function MobileDockClearance() {
+  return <View style={styles.mobileDockClearance} />;
+}
+const mobileDockClearanceElement = <MobileDockClearance />;

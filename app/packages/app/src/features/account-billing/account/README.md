@@ -108,27 +108,6 @@ may derive the same reference locally in its approved context and retain only th
 equality result. Physical acceptance requires a new reviewed source/artifact and
 its own bounded device scope; previous artifacts do not acquire this capability.
 
-## Human-check recovery: 2026-10-07
-
-Signed-in Settings Account offers **Verify account** only when the authenticated
-`lyre_voice_verification_status` RPC reports `required: true` for suspected bot
-activity. `verificationRequired()` is an optional account bridge capability;
-older bridges, ordinary accounts and unavailable/invalid reads hide the action.
-The status read creates no challenge. Visible panels refresh every five seconds
-and on browser focus; account changes fence stale replies and hidden panels stop
-their reads. Successful verification removes the action on the next read.
-
-The button uses the platform's external browser opener to open the fixed public
-`https://lyrestudio.net/account/verify` page. It carries no account bearer, email,
-audio or transcript. The browser signs into the same account and completes its
-server-bound check. An opening failure supplies the URL and a bounded diagnostic.
-Embedded account sign-in, discovery, pairing, billing, rewards and deletion keep
-their existing owners. This link never starts provider setup or changes quota.
-See root `docs/implementation/account-verification-20261007.md` for source
-checks and deployment/installed acceptance limits. The button correction and
-its local regression evidence are in
-`docs/implementation/account-verification-button-20261007.md`.
-
 ## Hosted usage: 2026-10-05
 
 Settings Account orders the Account card, membership/rewards, hosted usage, then
@@ -436,7 +415,10 @@ Cancellation, sign-out and another sign-in method retire the attempt and abort
 an in-flight exchange, preventing late results from replacing the current account.
 
 Build configuration includes only public `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and,
-for iOS, `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`. Missing IDs, older binaries without
+for iOS, `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`. Amble's IDs are not committed: official
+builds get them from Actions environment secrets (`AMBLE_GOOGLE_WEB_CLIENT_ID`,
+`AMBLE_GOOGLE_IOS_CLIENT_ID`), and a local or EAS build sets the variables itself.
+Missing IDs, older binaries without
 the SDK, F-Droid and unavailable Play Services retain Google PKCE browser login.
 User cancellation and rejected native tokens do not start browser login. GitHub
 continues to open Supabase in the system browser with PKCE and a per-attempt state

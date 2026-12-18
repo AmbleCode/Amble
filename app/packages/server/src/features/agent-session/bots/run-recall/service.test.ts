@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { createChordsRunRecall, ChordsRunRecallError } from "./index.js";
+import {
+  createChordsRunRecall,
+  createRunRecallBotAuthority,
+  ChordsRunRecallError,
+} from "./index.js";
 import type { AgentTimelineFetchResult } from "../../../../server/agent/agent-timeline-store-types.js";
 import type { AgentTimelineItem } from "../../../../server/agent/agent-sdk-types.js";
 
@@ -237,4 +241,35 @@ describe("Chords run recall", () => {
     expect(result.matches[0].excerpt).not.toContain("hidden thought");
     expect(Buffer.byteLength(result.matches[0].excerpt, "utf8")).toBeLessThanOrEqual(520);
   });
+});
+
+it("lets a Bot or a project Coordinator search, and no other agent", async () => {
+  const bot = {
+    "lyre.song.agent.v1": JSON.stringify({
+      version: 1,
+      dotId: "dot",
+      name: "Bot",
+      instructions: "Work",
+      createdAt: 1,
+    }),
+  };
+  const agents: Record<string, { labels: Record<string, string>; archivedAt?: string }> = {
+    bot: { labels: bot },
+    coordinator: { labels: {} },
+    ordinary: { labels: {} },
+    archived: { labels: bot, archivedAt: "2026-01-01T00:00:00.000Z" },
+  };
+  let granted = true;
+  const authority = createRunRecallBotAuthority({
+    readAgent: async (id) => agents[id] ?? null,
+    isHostBot: async (id) => id === "coordinator",
+    authorize: async () => granted,
+  });
+  expect(await authority("bot")).toBe(true);
+  expect(await authority("coordinator")).toBe(true);
+  expect(await authority("ordinary")).toBe(false);
+  expect(await authority("archived")).toBe(false);
+  expect(await authority("missing")).toBe(false);
+  granted = false;
+  expect(await authority("coordinator")).toBe(false);
 });

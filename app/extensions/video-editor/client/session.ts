@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo } from "react";
 import type { PluginWorkspacePanelProps } from "@amble/plugin/client";
 import type { EditorOperation, EditorSnapshot } from "../shared/editor";
+import { useAnalysisRunner } from "./analysis/use-analysis-runner";
 import { setWaveformSource } from "./audio/waveform";
 import { browserWindow } from "./dom";
 import { useExportRunner } from "./export/use-export-runner";
@@ -162,6 +163,14 @@ export function useEditorSession(input: {
     store,
     exporting: ui.exporting,
     refetch,
+  });
+
+  useAnalysisRunner({
+    browser,
+    assetUrls,
+    visible,
+    scope: videoProjectId ? scope : null,
+    store,
   });
 
   const api: EditorApi | null = useMemo(() => {

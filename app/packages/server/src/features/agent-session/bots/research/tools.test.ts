@@ -1,4 +1,5 @@
 import { expect, it, vi } from "vitest";
+import { BotsKnowledgeError } from "../knowledge/contracts.js";
 import { registerBotsResearchToolsInScope, type BotsResearchToolPort } from "./index.js";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 
@@ -128,4 +129,16 @@ it("reports bounded per-source failures honestly without provider/error content"
     failures: [{ sourceIndex: 0, code: "BOT_RESEARCH_UNAVAILABLE" }],
   });
   expect(JSON.stringify(result)).not.toContain("credentials");
+});
+
+it("reports a missing knowledge binding as a refusal, not an outage", async () => {
+  const fixture = setup();
+  fixture.execute.mockRejectedValue(new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED"));
+  const result = await fixture.run({ urls: ["https://example.org/"] });
+  expect(result).toMatchObject({
+    isError: true,
+    structuredContent: { code: "BOT_RESEARCH_DENIED" },
+  });
+  expect(JSON.stringify(result)).toContain("Link Space");
+  expect(fixture.readPage).not.toHaveBeenCalled();
 });

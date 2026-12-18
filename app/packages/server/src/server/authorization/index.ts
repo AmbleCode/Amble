@@ -18,6 +18,7 @@ export {
   TOGGLE_RULES,
   checkedToggles,
   effectiveToggles,
+  folderRequestAllowed,
   type DeviceToggle,
 } from "./device-toggles.js";
 export { DAEMON_PERMISSIONS, type DaemonPermission };
@@ -58,6 +59,28 @@ const VIEWER_DESKTOP_OUTBOUND: ReadonlySet<SessionOutboundMessage["type"]> = new
   "stream.desktop.stop.response",
   "rpc_error",
 ]);
+
+export class PermissionCeilingError extends Error {
+  readonly missingPermissions: readonly DaemonPermission[];
+
+  constructor(missingPermissions: readonly DaemonPermission[], message?: string) {
+    super(message ?? `Caller lacks permission to grant: ${missingPermissions.join(", ")}`);
+    this.name = "PermissionCeilingError";
+    this.missingPermissions = missingPermissions;
+  }
+}
+
+/** Reject any requested permission that falls outside the caller's effective permission ceiling. */
+export function assertPermissionsWithinCeiling(
+  requested: readonly DaemonPermission[],
+  ceiling: readonly DaemonPermission[],
+): void {
+  const held = new Set(ceiling);
+  const missing = [...new Set(requested.filter((permission) => !held.has(permission)))];
+  if (missing.length > 0) {
+    throw new PermissionCeilingError(missing);
+  }
+}
 
 export class SessionAuthorization {
   private permissions: ReadonlySet<DaemonPermission>;
@@ -139,7 +162,12 @@ export class SessionAuthorization {
     // of crashing the handler with a TypeError that surfaces as an invalid message.
     if (requirement === undefined) return false;
     if (typeof requirement === "string") return this.allowsPermission(requirement);
-    return requirement.some((permission) => this.allowsPermission(permission));
+    if (Array.isArray(requirement)) {
+      return requirement.some((permission) => this.allowsPermission(permission));
+    }
+    return (requirement as { readonly all: readonly DaemonPermission[] }).all.every((permission) =>
+      this.allowsPermission(permission),
+    );
   }
 }
 

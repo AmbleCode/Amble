@@ -26,6 +26,10 @@ import type { ProviderCatalogRefreshMode } from "@getpaseo/plugin/server/provide
 import { resolveDaemonVersion } from "../../daemon-version.js";
 import { terminateWithTreeKill } from "../../../utils/tree-kill.js";
 import type { ProcessTerminator } from "../../../utils/tree-kill.js";
+import {
+  recordChildExitTimestamp,
+  recordChildSpawnTimestamp,
+} from "../../../utils/windows-tree-kill.js";
 import type {
   ReadableStream as NodeReadableStream,
   WritableStream as NodeWritableStream,
@@ -81,6 +85,7 @@ import { z } from "zod";
 
 import {
   getAgentStreamEventTurnId,
+  turnStoppedEarly,
   type AgentCapabilityFlags,
   type AgentClient,
   type AgentCreateConfigUnattendedInput,
@@ -1745,6 +1750,9 @@ export class ACPAgentClient implements AgentClient {
       stdio: ["pipe", "pipe", "pipe"],
     });
     assertChildWithPipes(child);
+    // Amble: track child lifespan for Windows orphan-descendant cleanup.
+    recordChildSpawnTimestamp(child);
+    child.once("exit", () => recordChildExitTimestamp(child));
 
     const stderrChunks: string[] = [];
     child.stderr.on("data", (chunk: Buffer | string) => {
@@ -3591,6 +3599,9 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       stdio: ["pipe", "pipe", "pipe"],
     });
     assertChildWithPipes(child);
+    // Amble: track child lifespan for Windows orphan-descendant cleanup.
+    recordChildSpawnTimestamp(child);
+    child.once("exit", () => recordChildExitTimestamp(child));
     const processClosed = this.instructions.observeProcessClose(child);
 
     const stderrChunks: string[] = [];
@@ -4155,18 +4166,20 @@ export class ACPAgentSession implements AgentSession, ACPClient {
           turnId,
         });
         break;
-      case "end_turn":
-      case "max_tokens":
-      case "max_turn_requests":
-      case "refusal":
-      default:
+      default: {
+        const stoppedEarly =
+          response.stopReason === "max_tokens" ||
+          response.stopReason === "max_turn_requests" ||
+          response.stopReason === "refusal";
         this.finishTurn({
           type: "turn_completed",
           provider: this.provider,
           usage: this.currentTurnUsage,
           turnId,
+          ...(stoppedEarly ? { [turnStoppedEarly]: true } : {}),
         });
         break;
+      }
     }
   }
 

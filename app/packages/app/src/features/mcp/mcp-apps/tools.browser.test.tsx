@@ -15,11 +15,13 @@ const fixture = vi.hoisted(() => ({
   connected: true,
   mode: "light" as "light" | "dark",
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => fixture.connected,
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: {
@@ -39,10 +41,15 @@ vi.mock("@/hooks/use-providers-snapshot", () => ({
 vi.mock("../mcp-servers/server-sheet", () => ({ McpServerSheet: () => null }));
 vi.mock("../mcp-servers/paste-sheet", () => ({ McpPasteSheet: () => null }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: async () => false }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("react-i18next", async () => {
   const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
   return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
     useTranslation: () => ({
       t: (key: string, values: Record<string, string> = {}) => {
         let value: unknown = en;

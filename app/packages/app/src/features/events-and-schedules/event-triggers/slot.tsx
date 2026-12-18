@@ -44,6 +44,8 @@ export function useEventTriggerSlot(input: {
   const latest = useRef({ chat, dot });
   latest.current = { chat, dot };
   const supported = useHostFeature(serverId, "eventTriggers");
+  // COMPAT(eventTriggerSenders): added in 0.2.6. An older computer cannot limit senders.
+  const limitsSenders = useHostFeature(serverId, "eventTriggerSenders");
   const client = useHostRuntimeClient(serverId);
   // The exact Bot conversation is enrolled first, as a check-in does, and nothing is sent if the
   // conversation changed or the host refuses.
@@ -61,7 +63,12 @@ export function useEventTriggerSlot(input: {
     await prepareBotsSchedule(target, { validate: async () => validated });
     if (!isCurrent()) throw new Error("BOT_WORKFLOW_TARGET_CHANGED");
   }, [agentId, chat, dot]);
-  const model = useEventTriggers(supported && active ? client : null, agentId, prepare);
+  const model = useEventTriggers(
+    supported && active ? client : null,
+    agentId,
+    prepare,
+    limitsSenders,
+  );
   const form = useCallback(
     (done: () => void) => (
       <EventTriggerForm model={model} agentId={agentId} onDone={done} onCancel={done} />

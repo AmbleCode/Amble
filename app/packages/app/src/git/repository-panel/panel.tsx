@@ -350,7 +350,8 @@ function RepositorySections({
   const narrow = isCompactRepositoryLayout(width);
   return (
     <View style={styles.navigation} testID="repository-main-navigation">
-      {width < 300 ? (
+      {/* Width is 0 until the first layout; only a measured narrow panel gets the picker. */}
+      {width > 0 && width < 300 ? (
         <SelectField
           field={false}
           label={t("workspaceChrome.panels.repository.section")}

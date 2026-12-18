@@ -27,10 +27,26 @@ export function noteOwnerServerInfo(serverId: string, data: unknown): void {
   else overlayPreviewHosts.delete(serverId);
 }
 
+/**
+ * The host's verdict on the saved credential, such as after the device was removed there.
+ * Transient refusals carry their own codes and are not a reason to pair again.
+ */
+function isRefusedPairing(response: unknown): boolean {
+  const frame = response as { type?: unknown; code?: unknown } | null | undefined;
+  return frame?.type === "lyre.identity.denied" && frame.code === "OWNER_ADMISSION_DENIED";
+}
+
 /** Main-only credential lookup for the existing authenticated preview transport. */
 export async function remotePreviewConnection(serverId: string) {
   const connection = ownerConnections().find((entry) => entry.offer.serverId === serverId);
   if (!connection) return undefined;
+  // Mirrors the host's preview rule so a Viewer pairing is named as one. It only refuses:
+  // the host still decides who may preview.
+  if (
+    !connection.permissions.includes("workspace.read") ||
+    !connection.permissions.includes("workspace.write")
+  )
+    throw new Error("PREVIEW_FULL_ACCESS_REQUIRED");
   const isCurrent = () => {
     const current = ownerConnections().find((entry) => entry.offer.serverId === serverId);
     return (
@@ -41,19 +57,18 @@ export async function remotePreviewConnection(serverId: string) {
   // Ask the host for its current offer on every open so a relay-paired device
   // learns the host's LAN and overlay endpoints and can prefer direct preview,
   // falling back to relay when neither is reachable.
-  const offer = pinnedOwnerPreviewOffer(
-    await ownerRequest(
-      connection.offer,
-      {
-        type: "lyre.owner.preview-offer",
-        credential: connection.credential,
-        ...(overlayPreviewHosts.has(serverId) ? { overlayDirect: true as const } : {}),
-      },
-      undefined,
-      { maxResponseChars: 4096, routes: connection },
-    ),
+  const response = await ownerRequest(
     connection.offer,
+    {
+      type: "lyre.owner.preview-offer",
+      credential: connection.credential,
+      ...(overlayPreviewHosts.has(serverId) ? { overlayDirect: true as const } : {}),
+    },
+    undefined,
+    { maxResponseChars: 4096, routes: connection },
   );
+  if (isRefusedPairing(response)) throw new Error("PREVIEW_PAIRING_REFUSED");
+  const offer = pinnedOwnerPreviewOffer(response, connection.offer);
   if (!isCurrent()) throw new Error("PREVIEW_REMOTE_AUTHORITY_REPLACED");
   return { ...connection, offer, isCurrent };
 }

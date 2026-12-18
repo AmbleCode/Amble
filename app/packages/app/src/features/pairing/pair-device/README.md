@@ -1,5 +1,15 @@
 # Nearby host discovery
 
+## One device list (2026-12-13)
+
+The Devices page draws a single list. `ConnectedDevicesView` owns the live sessions and hands them
+down through `device-list-context.ts`; `AccessManagement` draws them with the paired records. A
+session joins a record only when the host admitted it as that record's principal and it is not
+routed through another computer. An offline record always keeps its row, so it can still be changed
+or revoked. When records cannot be managed or loaded, the page lists the sessions alone and says
+nothing about who is paired. Rows open for access, pairing facts and actions; batch actions sit
+behind **Select**. The group headings of the earlier list are now a badge on each row.
+
 ## Paired-device rows (2026-10-31)
 
 Device rows omit the repeated access badges and per-device wake switches at the

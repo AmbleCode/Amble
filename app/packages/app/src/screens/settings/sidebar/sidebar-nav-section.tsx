@@ -24,6 +24,7 @@ import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { Shortcut } from "@/components/ui/shortcut";
 import { Switch } from "@/components/ui/switch";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import {
@@ -166,9 +167,21 @@ const SECTION_COPY = {
   },
 } as const satisfies Record<SidebarSection, { title: string; info: string }>;
 
+/** Wide windows always draw New in the project sidebar, so only phones have a row to switch. */
+function isListedOnWideWindows(item: SidebarNavItem): boolean {
+  return item.key !== "new-workspace";
+}
+
 function SidebarItemsCard({ section }: { section: SidebarSection }): ReactElement {
   const { t } = useTranslation();
   const { items, setVisible, move } = useSidebarNavItems(section);
+  const isCompact = useIsCompactFormFactor();
+  const isListed = isCompact ? undefined : isListedOnWideWindows;
+  const listed = isListed ? items.filter(isListed) : items;
+  const handleMove = useCallback(
+    (key: string, direction: "up" | "down") => move(key, direction, isListed),
+    [isListed, move],
+  );
 
   return (
     <SettingsSection
@@ -177,13 +190,13 @@ function SidebarItemsCard({ section }: { section: SidebarSection }): ReactElemen
       testID={`sidebar-nav-section-${section}`}
     >
       <View style={settingsStyles.card}>
-        {items.map((item, index) => (
+        {listed.map((item, index) => (
           <SidebarNavRow
             key={item.key}
             item={item}
             isFirst={index === 0}
-            isLast={index === items.length - 1}
-            onMove={move}
+            isLast={index === listed.length - 1}
+            onMove={handleMove}
             onSetVisible={setVisible}
           />
         ))}

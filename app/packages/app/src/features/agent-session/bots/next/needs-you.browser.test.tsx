@@ -1,4 +1,4 @@
-// Needs you in the new layout: the shared screen of what the person's Bots asked, answered in
+// Needs you in Bots: the shared screen of what the person's Bots asked, answered in
 // place. Each answer is sent only by the person's own press, once, and only as an answer the host
 // offered; a question is answered only when the host still lists it as a question, so a tool's
 // permission can never be allowed from here.
@@ -297,8 +297,6 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const NOTHING = () => undefined;
-
 function device(): DotsData {
   return {
     ...emptyDotsData(),
@@ -352,13 +350,7 @@ async function mountAtNeedsYou(
             <ReducedMotionConfig mode={ReduceMotion.Always} />
             <BottomSheetModalProvider>
               <SharedScreenTheme>
-                <BotsFrame
-                  data={data}
-                  hostId="host"
-                  loading={loading}
-                  linkedBotId={null}
-                  openInCurrent={NOTHING}
-                />
+                <BotsFrame data={data} hostId="host" loading={loading} linkedBotId={null} />
               </SharedScreenTheme>
             </BottomSheetModalProvider>
           </QueryClientProvider>
@@ -469,18 +461,17 @@ describe("Needs you in the new layout", () => {
     expect(ringed()[0]).toContain("Use the browser on example.com");
     expect(ringed()[0]).not.toContain("Read the Launch Space");
     expect(focusInNeedsYou()).toBe(false);
-    // A waiting Bot opens beside its chat; Home at the column's foot comes back to Needs you.
-    await page.getByTestId("bots-next-home-waiting-writer").click();
+    // A Bot opens beside its chat; Home's row for what waits comes back to Needs you.
+    await page.getByTestId("bot-board-bot-writer").click();
     await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
     expect(document.querySelector('[data-testid="bots-next-home"]')).toBeNull();
     await page.getByTestId("bot-board-overview").click();
+    await page.getByTestId("bot-hub-approvals-open").click();
     await expect.element(page.getByText("Use the browser on example.com")).toBeVisible();
-    await page.getByRole("button", { name: "Back to chat" }).click();
-    await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
     expect(answered()).toEqual([]);
   });
 
-  it("Home lists the Bots that wait, most first, from what Needs you reads, answering nothing", async () => {
+  it("Home says how many wait and opens Needs you, answering nothing", async () => {
     approvals.push({
       id: "a2",
       kind: "grant_space",
@@ -499,13 +490,12 @@ describe("Needs you in the new layout", () => {
       },
     ];
     await mountAtNeedsYou(1440);
-    await expect.element(page.getByTestId("bots-next-home-waiting")).toBeVisible();
     await expect.element(page.getByText("Which store?")).toBeVisible();
-    const waiting = [
-      ...document.querySelectorAll<HTMLElement>('[data-testid^="bots-next-home-waiting-"]'),
-    ];
-    expect(waiting.map((node) => node.textContent?.trim())).toEqual(["Scout · 2", "Writer · 1"]);
-    expect(waiting[0]!.getAttribute("aria-label")).toBe("Open Scout, 2 waiting for you");
+    await page.getByTestId("bots-next-home").getByRole("button", { name: "Bots" }).click();
+    await expect
+      .element(page.getByTestId("bot-hub-approvals"))
+      .toHaveTextContent("3 waiting on you");
+    expect(page.getByTestId("bot-hub-clear").query()).toBeNull();
     // The heading's count is the Needs you tab's badge count.
     await expect.element(page.getByTestId("bot-board-overview")).toHaveTextContent("3 need you");
     // Home's message box answers nothing either: it opens a chat, it does not send.
@@ -659,10 +649,6 @@ describe("Needs you in the new layout", () => {
     expect(page.getByRole("textbox", { name: "Your answer" }).query()).toBeNull();
     expect(buttonsNamed("Send answer")).toHaveLength(0);
     await expect.element(page.getByTestId("bot-board-overview")).toHaveTextContent("2 need you");
-    const waiting = [
-      ...document.querySelectorAll<HTMLElement>('[data-testid^="bots-next-home-waiting-"]'),
-    ];
-    expect(waiting.map((node) => node.textContent?.trim())).toEqual(["Writer · 1", "Scout · 1"]);
     // Its row opens the Bot whose chat asked.
     await page.getByRole("button", { name: "Open Scout", exact: true }).click();
     await expect.element(page.getByRole("heading", { name: "Scout" })).toBeVisible();
@@ -736,18 +722,14 @@ describe("Needs you in the new layout", () => {
     await expect.element(page.getByText("Loosen computer rules for this Bot")).toBeVisible();
     await expect.element(page.getByText(/^Scout wants to /)).toBeVisible();
     expect(page.getByText(/^Your Bot wants to /).query()).toBeNull();
-    // The row draws Scout's face, Home lists Scout as waiting and Scout's tile waits too.
+    // The row draws Scout's face and Scout's tile waits too.
     expect(Object.keys(petsIn("bots-next-needs-you"))).toEqual(["scout"]);
-    const waiting = [
-      ...document.querySelectorAll<HTMLElement>('[data-testid^="bots-next-home-waiting-"]'),
-    ];
-    expect(waiting.map((node) => node.textContent?.trim())).toEqual(["Scout · 1"]);
     await expect.element(page.getByTestId("bot-board-dot-scout")).toBeVisible();
     expect(page.getByTestId("bot-board-dot-writer").query()).toBeNull();
     expect(answered()).toEqual([]);
   });
 
-  it("draws each Bot's chosen pet in its tile, its Home chip and its approval row", async () => {
+  it("draws each Bot's chosen pet in its tile, and its approval row", async () => {
     approvals.push({
       id: "a2",
       kind: "grant_space",
@@ -758,12 +740,10 @@ describe("Needs you in the new layout", () => {
     });
     await mountAtNeedsYou(1440);
     await expect.element(page.getByText("Read the Launch Space")).toBeVisible();
-    await expect.element(page.getByTestId("bots-next-home-waiting-scout")).toBeVisible();
     // Scout chose the penguin; Writer chose nothing, so it keeps the automatic pick.
     await expect
       .poll(() => petsIn("bots-next-column"))
       .toEqual({ writer: "automatic", scout: "creature-penguin" });
-    expect(petsIn("bots-next-home-waiting-scout")).toEqual({ scout: "creature-penguin" });
     expect(petsIn("bots-next-needs-you")).toEqual({
       writer: "automatic",
       scout: "creature-penguin",
@@ -795,7 +775,6 @@ describe("Needs you in the new layout", () => {
         await expect
           .element(page.getByTestId("bot-board-overview"))
           .not.toHaveTextContent("need you");
-        expect(page.getByTestId("bots-next-home-waiting").query()).toBeNull();
         // No Bot reads as ready, working or waiting yet.
         await expect.element(page.getByText("Loading…").first()).toBeVisible();
         expect(document.querySelector('[data-testid^="bot-board-dot-"]')).toBeNull();
@@ -912,45 +891,22 @@ describe("Home: team chats", () => {
     } as DotsData;
   }
 
-  it("lists each team under Needs you with its Coordinator, counting what its members wait on", async () => {
-    approvals.push({
-      id: "a2",
-      kind: "grant_space",
-      targetBotId: "scout",
-      summary: "Read the Launch Space",
-      createdAt: 6_000,
-      expiresAt: 9_000_000_000_000,
-      answers: ["once"],
-    });
-    await mountAtNeedsYou(1440, undefined, { data: withTeam(true) });
-    await expect.element(page.getByTestId("bots-next-home-teams")).toBeVisible();
-    const team = page.getByTestId("bots-next-home-team-launch");
-    await expect.element(team).toHaveTextContent("Launch · Coordinator: Lead · 2");
-    expect(team.element().getAttribute("aria-label")).toBe(
-      "Open team chat Launch, 2 waiting for you",
-    );
-  });
+  async function mountAtHome(data: DotsData) {
+    await mountAtNeedsYou(1440, undefined, { data });
+    await page.getByTestId("bots-next-home").getByRole("button", { name: "Bots" }).click();
+  }
 
-  it("says there is no Coordinator yet, and counts nothing while nothing waits", async () => {
-    approvals = [];
-    await mountAtNeedsYou(1440, undefined, { data: withTeam(false) });
-    const team = page.getByTestId("bots-next-home-team-launch");
-    await expect.element(team).toHaveTextContent("Launch · No Coordinator yet");
-    expect(team.element().textContent).not.toMatch(/·s*d+$/);
-    expect(team.element().getAttribute("aria-label")).toBe("Open team chat Launch");
-  });
-
-  it("opens the team chat from its row, and sends and answers nothing", async () => {
-    await mountAtNeedsYou(1440, undefined, { data: withTeam(true) });
-    await page.getByTestId("bots-next-home-team-launch").click();
-    await expect.element(page.getByTestId("bots-next-conversations-place")).toBeVisible();
+  it("opens the team chat from its card, and sends and answers nothing", async () => {
+    await mountAtHome(withTeam(true));
+    await page.getByTestId("bot-overview-project-launch").click();
+    await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
     expect(answered()).toEqual([]);
   });
 
-  it("draws no Team chats card with no project", async () => {
-    await mountAtNeedsYou(1440);
-    await expect.element(page.getByText("Use the browser on example.com")).toBeVisible();
-    expect(document.querySelector('[data-testid="bots-next-home-teams"]')).toBeNull();
+  it("draws no Team chats with no project", async () => {
+    await mountAtHome(device());
+    await expect.element(page.getByTestId("bot-home-start")).toBeVisible();
+    expect(document.querySelector('[data-testid="bot-overview-projects"]')).toBeNull();
   });
 });
 

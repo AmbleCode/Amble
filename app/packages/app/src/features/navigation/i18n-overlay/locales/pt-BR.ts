@@ -12,24 +12,37 @@ import { ptBR as paseoPtBR } from "@/i18n/resources/pt-BR";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentMemoryResources } from "@/i18n/resources/agent-memory";
+import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
 import { documentToolsResources } from "@/i18n/resources/document-tools";
+import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { failedReplyResources } from "@/i18n/resources/failed-reply";
+import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { secureKeysResources } from "@/i18n/resources/secure-keys";
+import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { deviceListResources } from "@/i18n/resources/device-list";
 import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
 import { quickAccessResources } from "@/i18n/resources/quick-access";
 import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
+import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -40,22 +53,34 @@ export const ptBRDelta = {
   voicePreview: voicePreviewResources["pt-BR"],
   botsHeadings: botsHeadingsResources["pt-BR"],
   replySpeed: replySpeedResources["pt-BR"],
+  failedReply: failedReplyResources["pt-BR"],
+  builtInTools: builtInToolsResources["pt-BR"],
+  agentLimit: agentLimitResources["pt-BR"],
+  secureKeys: secureKeysResources["pt-BR"],
+  agentReplyDelivery: agentReplyDeliveryResources["pt-BR"],
   connectionUsage: connectionUsageResources["pt-BR"],
+  deviceList: deviceListResources["pt-BR"],
   quickAccess: quickAccessResources["pt-BR"],
   cloudUsage: cloudUsageResources["pt-BR"],
   modelCatalogue: modelCatalogueResources["pt-BR"],
   reactions: messageReactionsResources["pt-BR"],
   computerControl: computerControlResources["pt-BR"],
+  phone: phoneActionsResources["pt-BR"],
   appBadge: appBadgeResources["pt-BR"],
+  desktopBackground: desktopBackgroundResources["pt-BR"],
   desktopKeyBar: desktopKeyBarResources["pt-BR"],
+  appBackground: appBackgroundResources["pt-BR"],
   recoveredDatabase: recoveredDatabaseResources["pt-BR"],
   shareIn: shareInResources["pt-BR"],
   sharedChat: sharedChatResources["pt-BR"],
   dangerousCommands: dangerousCommandsResources["pt-BR"],
+  sandboxTools: sandboxToolsResources["pt-BR"],
   agentProtections: agentProtectionsResources["pt-BR"],
+  agentMemory: agentMemoryResources["pt-BR"],
   credentialPool: credentialPoolResources["pt-BR"],
   heartbeatTiming: heartbeatTimingResources["pt-BR"],
   documentTools: documentToolsResources["pt-BR"],
+  sideChat: sideChatResources["pt-BR"],
   projectRemovalSchedules: projectRemovalSchedulesResources["pt-BR"],
   devices: {
     relayPaidHint: "Premium e acima. O Free conecta pela sua rede local ou Tailscale.",
@@ -63,6 +88,8 @@ export const ptBRDelta = {
   composer: {
     clientCommands: {
       togglePet: "Mostrar ou ocultar o pet flutuante",
+      skillLibrary: "Explore habilidades prontas e adicione aos seus agentes",
+      delegate: "Passe este chat para outro Bot",
       hatchPet: "Chocar um novo pet a partir de uma descrição",
     },
   },
@@ -127,6 +154,27 @@ export const ptBRDelta = {
       skills: {
         uninstallMessage:
           "Remove todas as skills de orquestração do Amble de ~/.agents, ~/.claude e ~/.codex.",
+        library: {
+          title: "Biblioteca de habilidades",
+          intro: "Habilidades prontas para seus agentes. Nenhuma fica ativa até você adicionar.",
+          builtIn: "Incluídas",
+          optional: "Opcionais",
+          add: "Adicionar",
+          view: "Ver",
+          hide: "Ocultar",
+          needsHermes: "Requer o Hermes Agent instalado.",
+          confirmTitle: "Adicionar {{name}}?",
+          confirmMessage:
+            "Seus agentes em {{computer}} poderão usar esta habilidade. Até ela ser usada, só o nome e a descrição são carregados.",
+          confirmScripts: "Inclui scripts que seus agentes podem executar.",
+          conflict: "Você já tem uma habilidade chamada {{name}}. Nada foi alterado.",
+          addedToast: "{{name}} adicionada. Inicie um novo chat e digite /{{name}}.",
+          addFailed: "Não foi possível adicionar {{name}}.",
+          removeMessage:
+            "Seus agentes deixarão de ver esta habilidade. Os arquivos que você editou são mantidos.",
+          removeFailed: "Não foi possível remover {{name}}.",
+          loadFailed: "Não foi possível carregar a biblioteca de habilidades.",
+        },
         catalog: {
           title: "Skills",
           scope:
@@ -205,21 +253,24 @@ const ptBRBase = mergeResources(paseoPtBR, ptBRDelta);
 export const ptBR: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(ptBRBase, ptBRLocalePorted), ptBRPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      ptBRNavPorted,
       mergeResources(
-        ptBRWiringPorted,
+        mergeResources(mergeResources(ptBRBase, ptBRLocalePorted), ptBRPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        ptBRNavPorted,
         mergeResources(
-          mergeResources(ptBRRestored, {
-            settings: { host: { orchestration: ptBROrchestrationPorted } },
-          }),
-          ptBRRepositoryPorted,
+          ptBRWiringPorted,
+          mergeResources(
+            mergeResources(ptBRRestored, {
+              settings: { host: { orchestration: ptBROrchestrationPorted } },
+            }),
+            ptBRRepositoryPorted,
+          ),
         ),
       ),
     ),
+    archivedViewResources["pt-BR"],
   ),
 );
 

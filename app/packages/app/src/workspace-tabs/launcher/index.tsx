@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { useGitHistoryAvailable } from "@/features/workspaces/git-history";
 import {
   createContext,
   useCallback,
@@ -7,9 +8,10 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
+import { Platform } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Globe, SquarePen, SquareTerminal } from "lucide-react-native";
+import { Globe, MonitorPlay, SquarePen, SquareTerminal } from "lucide-react-native";
 import invariant from "tiny-invariant";
 import { ensurePanelsRegistered } from "@/panels/register-panels";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -93,9 +95,11 @@ const BUILT_IN_SELECTIONS = {
   files: { kind: "target", target: { kind: "files" } },
   vscodium: { kind: "target", target: { kind: "vscodium" } },
   browser: { kind: "browser" },
+  preview: { kind: "preview" },
   pullRequest: { kind: "target", target: { kind: "pull_request" } },
   repository: { kind: "target", target: { kind: "repository" } },
   publish: { kind: "target", target: { kind: "publish" } },
+  gitHistory: { kind: "target", target: { kind: "git_history" } },
   remoteDesktop: { kind: "target", target: { kind: "remote_desktop" } },
 } satisfies Record<Exclude<BuiltInLaunchItemId, "nativePreview">, NewTabSelection>;
 
@@ -132,6 +136,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
   const vscodiumInstalled = useVscodiumSurfaceAvailable(serverId);
   const githubPluginAvailable = useGithubPanelAvailability(serverId).kind === "available";
   const publishOffered = useStorePublishOffered(serverId);
+  const gitHistoryAvailable = useGitHistoryAvailable(serverId);
   ensurePanelsRegistered();
 
   const launchSelection = useCallback(
@@ -152,6 +157,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
     const pullRequestPresentation = getLaunchPresentation("pull_request");
     const repositoryPresentation = getLaunchPresentation("repository");
     const publishPresentation = getLaunchPresentation("publish");
+    const gitHistoryPresentation = getLaunchPresentation("git_history");
     const nativePreviewPresentation = getLaunchPresentation("native_preview");
     const remoteDesktopPresentation = getLaunchPresentation("remote_desktop");
     const builtIns: Record<BuiltInLaunchItemId, WorkspaceTabLaunchItem & { hidden?: boolean }> = {
@@ -221,6 +227,16 @@ export function useWorkspaceTabLaunchCatalog(input: {
         hidden: !launcher.showBrowser,
         launch: launchSelection(BUILT_IN_SELECTIONS.browser),
       },
+      preview: {
+        id: "preview",
+        label: t("workspace.tabs.fallback.preview"),
+        Icon: MonitorPlay,
+        disabled: false,
+        panelKind: "browser",
+        // The chooser lives in the preview tab, which the native apps do not have.
+        hidden: Platform.OS !== "web",
+        launch: launchSelection(BUILT_IN_SELECTIONS.preview),
+      },
       nativePreview: {
         id: "native-preview",
         label: nativePreviewPresentation.label(t),
@@ -262,6 +278,15 @@ export function useWorkspaceTabLaunchCatalog(input: {
         // never seeded can be opened again; other surfaces do not list it.
         hidden: host !== "explorer" || !publishOffered,
         launch: launchSelection(BUILT_IN_SELECTIONS.publish),
+      },
+      gitHistory: {
+        id: "git-history",
+        label: gitHistoryPresentation.label(t),
+        Icon: gitHistoryPresentation.icon,
+        disabled: false,
+        panelKind: "git_history",
+        hidden: !launcher.showChanges || !gitHistoryAvailable,
+        launch: launchSelection(BUILT_IN_SELECTIONS.gitHistory),
       },
       pullRequest: {
         id: "pull-request",
@@ -322,6 +347,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
     vscodiumInstalled,
     githubPluginAvailable,
     publishOffered,
+    gitHistoryAvailable,
     launchSelection,
     launcher,
     plugins,

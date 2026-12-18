@@ -1,9 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hostname } from "node:os";
 import {
   createLeanRpcHostClient,
   parseHostTarget,
   type DaemonClient,
 } from "@getpaseo/client/node/lean";
+import type { HelloClientInfo, HelloClientPlatform } from "@getpaseo/protocol/daemon-clients";
 import {
   waitForDaemonReady,
   resolvePaseoHome,
@@ -24,6 +26,7 @@ export interface ConnectOptions {
   target: DaemonTarget;
   timeout?: number;
   instance?: DaemonInstance;
+  preferLocalCredential?: boolean;
 }
 export function resolveClientPaseoHome(
   target: DaemonTarget,
@@ -67,9 +70,9 @@ export function buildDaemonConnectionCommandError(options: ConnectOptions & { er
 
 function describeConnectionRemedy(code: string, target: DaemonTarget, message: string): string {
   if (code === "AUTH_REQUIRED")
-    return "The daemon requires a password. Set PASEO_PASSWORD and retry.";
+    return "The daemon requires a password. Set AMBLE_PASSWORD and retry.";
   if (code === "AUTH_FAILED")
-    return "The daemon rejected the password. Check PASEO_PASSWORD and retry.";
+    return "The daemon rejected the password. Check AMBLE_PASSWORD and retry.";
   if (target.kind === "instance")
     return `Start with: amble daemon start --home ${JSON.stringify(target.home)}`;
   const tlsUrl =
@@ -200,11 +203,46 @@ export function resolveDaemonPassword(host: string): string | undefined {
 export function resolveDaemonCredential(
   host: string,
   home: string,
+  options?: { preferLocalCredential?: boolean },
 ): { kind: "password"; password: string } | { kind: "localCredential"; token: string } | null {
+  if (options?.preferLocalCredential) {
+    const token = readLocalCredentialForTarget(home, host);
+    if (token) return { kind: "localCredential", token };
+    const password = resolveDaemonPassword(host);
+    return password ? { kind: "password", password } : null;
+  }
   const password = resolveDaemonPassword(host);
   if (password) return { kind: "password", password };
   const token = readLocalCredentialForTarget(home, host);
   return token ? { kind: "localCredential", token } : null;
+}
+
+function mapNodePlatform(platform: NodeJS.Platform): HelloClientPlatform {
+  if (platform === "darwin") return "macos";
+  if (platform === "linux") return "linux";
+  if (platform === "win32") return "windows";
+  return "unknown";
+}
+
+function mapNodeOsName(platform: NodeJS.Platform): string | undefined {
+  if (platform === "darwin") return "macOS";
+  if (platform === "linux") return "Linux";
+  if (platform === "win32") return "Windows";
+  return undefined;
+}
+
+function resolveCliClientInfo(): HelloClientInfo {
+  const name = hostname()
+    .replace(/\.local$/i, "")
+    .trim()
+    .slice(0, 128);
+  const osName = mapNodeOsName(process.platform);
+  return {
+    appKind: "cli",
+    platform: mapNodePlatform(process.platform),
+    ...(name ? { name } : {}),
+    ...(osName ? { osName } : {}),
+  };
 }
 
 async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonClient> {
@@ -219,10 +257,13 @@ async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonCli
           })
         ).listen;
   const home = resolveClientPaseoHome(options.target);
-  const credential = resolveDaemonCredential(host, home);
+  const credential = resolveDaemonCredential(host, home, {
+    preferLocalCredential: options.preferLocalCredential,
+  });
   const client = await createLeanRpcHostClient(host, {
     clientId: await getOrCreateCliClientId(home),
     clientType: "cli",
+    clientInfo: resolveCliClientInfo(),
     appVersion: resolveCliVersion(),
     ...(credential?.kind === "password" ? { password: credential.password } : {}),
     ...(credential?.kind === "localCredential"

@@ -4,7 +4,9 @@ vi.mock("./store.js", () => ({ ownerConnections: fixture.records }));
 vi.mock("./owner-channel.js", () => ({ ownerRequest: fixture.request }));
 import { noteOwnerServerInfo, remotePreviewConnection } from "./preview-connection.js";
 const identity = { serverId: "host", daemonPublicKeyB64: "key" };
+const permissions = ["daemon.manage", "workspace.read", "workspace.write"];
 const record = {
+  permissions,
   credential: "credential",
   offer: {
     kind: "amble-owner-lan-v1",
@@ -57,6 +59,7 @@ test("asks for the overlay preview address only while the host advertises it", a
 });
 test("a relay-paired host refreshes to the current LAN-preferred offer", async () => {
   const relayRecord = {
+    permissions,
     credential: "credential",
     offer: { ...identity, relayEndpoint: "relay.example:443", relayUseTls: true },
   };
@@ -87,6 +90,30 @@ test.each(["serverId", "daemonPublicKeyB64"])("metadata cannot replace saved %s"
   fixture.request.mockResolvedValue({
     type: "lyre.owner.preview-offer",
     offer: { ...offer, [key]: "substituted" },
+  });
+  await expect(remotePreviewConnection("host")).rejects.toThrow("OWNER_IDENTITY_DENIED");
+});
+test("a computer without a saved pairing has no preview connection", async () => {
+  fixture.records.mockReturnValue([]);
+  await expect(remotePreviewConnection("host")).resolves.toBeUndefined();
+  expect(fixture.request).not.toHaveBeenCalled();
+});
+test("a Viewer pairing is named without asking the host for preview details", async () => {
+  fixture.records.mockReturnValue([{ ...record, permissions: ["daemon.read"] }]);
+  await expect(remotePreviewConnection("host")).rejects.toThrow("PREVIEW_FULL_ACCESS_REQUIRED");
+  expect(fixture.request).not.toHaveBeenCalled();
+});
+test("a host that refuses the saved credential asks for a new pairing", async () => {
+  fixture.request.mockResolvedValue({
+    type: "lyre.identity.denied",
+    code: "OWNER_ADMISSION_DENIED",
+  });
+  await expect(remotePreviewConnection("host")).rejects.toThrow("PREVIEW_PAIRING_REFUSED");
+});
+test("a transient host refusal does not ask for a new pairing", async () => {
+  fixture.request.mockResolvedValue({
+    type: "lyre.identity.denied",
+    code: "OWNER_ADMISSION_UNAVAILABLE",
   });
   await expect(remotePreviewConnection("host")).rejects.toThrow("OWNER_IDENTITY_DENIED");
 });

@@ -111,7 +111,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeSnapshot: () => ({}),
   useHostRuntimeConnectionStatus: () => "online",
-  useHostRuntimeConnectionStatuses: () => ({}),
+  useHostRuntimeConnectionStatuses: () => new Map(),
   useHostRuntimeLastError: () => null,
   useHostRuntimeConnectionWarnings: () => [],
   useHostRuntimeIsInitialConnectionPending: () => false,
@@ -150,7 +150,6 @@ const CHATS = [
 
 let sent: Array<[string, unknown]> = [];
 let cleanup: (() => Promise<void>) | null = null;
-const openInCurrent = vi.fn();
 
 /** Everything sent to the computer that changes or answers something. */
 function writes(): string[] {
@@ -162,6 +161,12 @@ function dot(id: string, name: string) {
 }
 
 /** Writer and Scout are the project's Bots; its Coordinator exists unless `withCoordinator` is off. */
+/** Captures only when a run asks for them (VITE_AMBLE_PANE_SHOTS names the folder). */
+async function shot(name: string) {
+  const dir = import.meta.env.VITE_AMBLE_PANE_SHOTS as string | undefined;
+  if (dir) await page.screenshot({ path: `${dir}/chats-${name}.png` });
+}
+
 function device(withCoordinator = true): DotsData {
   return {
     ...emptyDotsData(),
@@ -236,7 +241,6 @@ function bind(data: () => DotsData, frame: Partial<SeamHost> = {}) {
 
 beforeEach(() => {
   sent = [];
-  openInCurrent.mockReset();
   setKeyStoreForTests({ getItem: async () => null, setItem: async () => undefined });
   bind(() => device());
 });
@@ -276,7 +280,6 @@ async function mount(
         data={useSyncExternalStore(dotsRepository.subscribe, snapshot, snapshot)}
         hostId="host"
         linkedBotId={null}
-        openInCurrent={openInCurrent}
       />
     );
   }
@@ -520,7 +523,7 @@ describe("a project's room", () => {
     await openTeamRoom();
     await expect.element(page.getByTestId("bot-project-room-header")).toHaveTextContent("Launch");
     await expect.element(page.getByTestId("bots-next-room-pane")).toBeVisible();
-    await expect.element(page.getByTestId("bot-project-pages-row")).toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-project-space-row")).toBeInTheDocument();
     await expect.element(page.getByText("Reply to Dana")).toBeInTheDocument();
     await expect.element(page.getByTestId("fake-conversation")).toBeVisible();
     // The pane closes fully and the header's button brings it back.
@@ -550,7 +553,7 @@ describe("a project's room", () => {
   });
 
   for (const width of [1440, 390]) {
-    it(`${width}px: Open project Space opens the Space over the room, and closing returns`, async () => {
+    it(`${width}px: the Space row opens the Space over the room, and closing returns`, async () => {
       const data: DotsData = {
         ...device(),
         spaces: [{ id: "notes", name: "Marketing Team", description: "" }],
@@ -560,14 +563,44 @@ describe("a project's room", () => {
       if (width > 600) await page.getByTestId("bot-footer-chats").click();
       await openTeamRoom(width < 600);
       if (width < 600) await page.getByTestId("bot-project-settings-toggle").click();
-      await page.getByRole("button", { name: "Open project Space" }).click();
+      expect(document.body.textContent).not.toContain("Open project Space");
+      await page.getByTestId("bot-project-space-row").click();
       await expect.element(page.getByTestId("bots-next-room-space")).toBeVisible();
       await expect.element(page.getByTestId("bots-next-spaces")).toBeVisible();
       await page.getByTestId("bots-next-spaces-close").click();
       await expect.element(page.getByTestId("bots-next-room-space")).not.toBeInTheDocument();
       await expect.element(page.getByTestId("bots-next-room-pane")).toBeVisible();
+      // The Space row carries the Space's page count and opens the same modal.
+      const row = page.getByTestId("bot-project-space-row");
+      await expect.element(row).toHaveTextContent("Space0 pages");
+      await row.click();
+      await expect.element(page.getByTestId("bots-next-room-space")).toBeVisible();
+      await shot(`space-modal-${width}`);
+      await page.getByTestId("bots-next-spaces-close").click();
+      await expect.element(page.getByTestId("bots-next-room-space")).not.toBeInTheDocument();
+      await shot(`space-row-${width}`);
     });
   }
+
+  it("a project without a Space picks or creates one from the Space row", async () => {
+    // A live frame draws what the repository holds, so put the project there first.
+    await dotsRepository.load();
+    dotsRepository.change(() => device());
+    await mount(1440, dotsRepository.getSnapshot().data, "conversations", true);
+    await page.getByTestId("bot-footer-chats").click();
+    await openTeamRoom();
+    const row = page.getByTestId("bot-project-space-row");
+    await expect.element(row).toHaveTextContent("SpaceChoose a Space");
+    await row.click();
+    // The picker draws in the overlay layer; another "New Space" label sits under it in the page.
+    await page
+      .elementLocator(document.getElementById("overlay-root")!)
+      .getByText("New Space", { exact: true })
+      .click();
+    await expect.element(row).toHaveTextContent("Space0 pages");
+    const project = dotsRepository.getSnapshot().data.projects?.[0];
+    expect(project?.spaceId).toBeTruthy();
+  });
 
   it("an ordinary Bot's chat is not a room", async () => {
     await mount();

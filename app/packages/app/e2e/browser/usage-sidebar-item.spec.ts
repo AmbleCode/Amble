@@ -12,7 +12,6 @@ import { getServerId } from "../support/helpers/server-id";
 import { openCompactSettings, openSettingsHostSection } from "../support/helpers/settings";
 import {
   expectFooterItemSetting,
-  expectFooterSeparator,
   leaveSettings,
   openSidebarNavSettings,
   setFooterItemVisible,
@@ -31,7 +30,6 @@ import {
   openUsageAccounts,
   openUsageFromIcon,
   openUsageFromItem,
-  openUsageFromItemWithPressFeedback,
   pinRow,
   scrollUsageToWindow,
   setSummaryInSidebar,
@@ -144,15 +142,18 @@ test.describe("Usage item", () => {
     await page.clock.fastForward(5 * 60_000);
     expect(usage.listRequests()).toEqual(requestsBeforeHiding);
 
+    // The phone sidebar has no summary, so opening it starts no polling.
     await openCompactSidebar(page);
-    await expectPinnedUsage(page, ["47% 5h"]);
     await expect(page.getByTestId("agent-list-backdrop")).toBeVisible();
-    usedPct = 53;
+    await expect(usageItem(page)).toHaveCount(0);
     await page.clock.fastForward(5 * 60_000);
-    await expectPinnedUsage(page, ["53% 5h"]);
+    expect(usage.listRequests()).toEqual(requestsBeforeHiding);
     await expect(usageModal(page)).toHaveCount(0);
 
     await page.setViewportSize(WIDE);
+    // The phone sidebar has its own Settings button; wait until it has been replaced.
+    await expect(page.getByTestId("agent-list-backdrop")).toBeHidden();
+    await expect(page.getByRole("navigation", { name: "Quick Access Bar" })).toBeVisible();
     await openSidebarNavSettings(page);
     await setFooterItemVisible(page, "usage", false);
     await leaveSettings(page);
@@ -182,7 +183,7 @@ test.describe("Usage item", () => {
     await expect(page.getByTestId("usage-card").getByText("31% used")).toBeVisible();
   });
 
-  test("both compact footer entry points open Usage as a sheet", async ({ page }) => {
+  test("the phone's More sheet opens Usage as a sheet", async ({ page }) => {
     await page.setViewportSize(COMPACT);
     await installUsageReportsFixture(page, { lists: [() => claudeAndCodexReports()] });
     await seedSidebarFooterPreferences(page, [{ key: "usage", visible: false }]);
@@ -191,23 +192,11 @@ test.describe("Usage item", () => {
     const startingUrl = page.url();
     await expectNoUsageItem(page);
 
-    await test.step("the icon opens a sheet without leaving the current screen", async () => {
-      await openUsageFromIcon(page);
-      await expect(usageModal(page).getByText("Claude", { exact: true })).toBeVisible();
-      await expect(page).toHaveURL(startingUrl);
-      await qaScreenshot(page, "compact-usage-icon-sheet");
-      await setSummaryInSidebar(page, true);
-      await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
-      await closeUsageFromBackdrop(page);
-    });
-
-    await test.step("the summary opens the same sheet", async () => {
-      await openUsageFromItemWithPressFeedback(page);
-      await expect(usageModal(page).getByText("Codex", { exact: true })).toBeVisible();
-      await expect(page).toHaveURL(startingUrl);
-      await qaScreenshot(page, "compact-usage-summary-sheet");
-      await closeUsageFromBackdrop(page);
-    });
+    await openUsageFromIcon(page);
+    await expect(usageModal(page).getByText("Claude", { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(startingUrl);
+    await qaScreenshot(page, "compact-usage-icon-sheet");
+    await closeUsageFromBackdrop(page);
   });
 
   test("on desktop Usage opens as a dialog over the workspace and closes back to it", async ({
@@ -253,10 +242,10 @@ test.describe("Usage item", () => {
   });
 
   const layouts = {
-    desktop: { viewport: WIDE, showSidebar: async (_page: Page) => {} },
-    compact: { viewport: COMPACT, showSidebar: openCompactSidebar },
+    desktop: { viewport: WIDE, showSidebar: async (_page: Page) => {}, open: openUsageFromItem },
+    compact: { viewport: COMPACT, showSidebar: openCompactSidebar, open: openUsageFromIcon },
   };
-  for (const [size, { viewport, showSidebar }] of Object.entries(layouts)) {
+  for (const [size, { viewport, showSidebar, open }] of Object.entries(layouts)) {
     test(`long usage reports scroll between their first and last windows on ${size}`, async ({
       page,
     }) => {
@@ -267,8 +256,7 @@ test.describe("Usage item", () => {
         await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
         await gotoAppShell(page);
         await showSidebar(page);
-        await expect(usageItem(page)).toBeInViewport();
-        await openUsageFromItem(page);
+        await open(page);
         const content = usageModal(page);
         await openUsageAccounts(content);
         await expect(content.getByText("Window 20", { exact: true })).toHaveCount(1);
@@ -307,8 +295,7 @@ test.describe("Usage item", () => {
       await qaScreenshot(page, "compact-settings-sidebar-footer");
       await gotoAppShell(page);
       await openCompactSidebar(page);
-      await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
-      await qaScreenshot(page, "compact-footer-defaults");
+      await expect(usageItem(page)).toHaveCount(0);
       await page.setViewportSize(WIDE);
       await gotoAppShell(page);
       await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
@@ -360,14 +347,12 @@ test.describe("Usage item", () => {
       ).toBeVisible();
     });
 
-    await test.step("on a phone the Usage item opens a bottom sheet", async () => {
+    await test.step("on a phone Usage opens as a bottom sheet", async () => {
       await closeUsage(page);
       await page.setViewportSize(COMPACT);
       await openCompactSidebar(page);
-      await expect(usageItem(page)).toBeInViewport();
-      await expectPinnedUsage(page, ["69% 5h", "88% wk"]);
-      await qaScreenshot(page, "compact-footer");
-      await openUsageFromItem(page);
+      await expect(usageItem(page)).toHaveCount(0);
+      await openUsageFromIcon(page);
       const sheet = usageModal(page);
       await openUsageAccounts(sheet);
       // A drawer is named by its account.
@@ -488,13 +473,10 @@ test("without summary data the footer drops the Usage item and keeps the Usage i
   await expectNoUsageItem(page);
   await openUsageFromIcon(page);
 
-  // Only the phone sidebar has a footer: with no row above its icon line, it draws no separator.
   await page.setViewportSize(COMPACT);
   await page.reload();
   await openCompactSidebar(page);
   await expectNoUsageItem(page);
-  await expectFooterSeparator(page, false);
-  await qaScreenshot(page, "compact-footer-no-summary", { kind: "footer" });
 });
 
 test("the Usage Settings switch turns the sidebar summary and pins off and back on", async ({
@@ -852,10 +834,10 @@ test("hiding and showing the sidebar preserves the five-minute poll schedule and
   // Hide and reopen the sidebar within the stale window: no extra fetch starts on remount,
   // and the original 5-minute poll slot fires on time rather than restarting from zero.
   await page.clock.fastForward(20_000);
-  await page.setViewportSize(COMPACT);
+  await page.keyboard.press("ControlOrMeta+b");
   await expect(usageItem(page)).toHaveCount(0);
   await page.clock.fastForward(15_000);
-  await openCompactSidebar(page);
+  await page.keyboard.press("ControlOrMeta+b");
   await expectPinnedUsage(page, ["31% 5h"]);
   expect(usage.listRequests()).toEqual(initialRequests);
 

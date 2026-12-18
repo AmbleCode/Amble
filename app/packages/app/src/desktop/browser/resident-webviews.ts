@@ -29,6 +29,8 @@ const profileRegistrationRecovery = new Map<
   string,
   { candidate: HTMLElement; restore(): Promise<void> }
 >();
+const presentedSurfaces = new WeakSet<HTMLElement>();
+const pointerSuspensions = new Set<symbol>();
 
 interface BrowserWebviewElement extends HTMLElement {
   src: string;
@@ -37,6 +39,7 @@ interface BrowserWebviewElement extends HTMLElement {
 
 interface BrowserWebviewIdentity {
   browserId: string;
+  serverId: string;
   workspaceId: string;
 }
 
@@ -45,6 +48,7 @@ export interface BrowserWebviewProfileHost {
   registerAttachedBrowser(input: DesktopAttachedBrowserRegistration): Promise<void>;
   switchProfileGuest?(input: BrowserProfileGuestSwitchRequest): Promise<void>;
   setWorkspaceActiveBrowser?(input: {
+    serverId: string;
     workspaceId: string;
     browserId: string | null;
   }): Promise<void>;
@@ -84,6 +88,7 @@ function registerBrowserWhenAttached(
     void browser
       .registerAttachedBrowser({
         browserId: identity.browserId,
+        serverId: identity.serverId,
         workspaceId: identity.workspaceId,
         webContentsId,
       })
@@ -124,6 +129,31 @@ function applyResidentHostParkingStyle(host: HTMLElement): void {
   host.style.transform = "";
 }
 
+function applySurfacePointerEvents(surface: HTMLElement): void {
+  surface.style.pointerEvents =
+    presentedSurfaces.has(surface) && pointerSuspensions.size === 0 ? "auto" : "none";
+}
+
+function applyAllSurfacePointerEvents(): void {
+  for (const surface of residentSurfacesByBrowserId.values()) {
+    applySurfacePointerEvents(surface);
+  }
+}
+
+/**
+ * A browser page runs out of process and takes the pointer events over it. An app drag that
+ * crosses browser surfaces holds them off until it calls the returned release.
+ */
+export function suspendBrowserSurfacePointerEvents(): () => void {
+  const suspension = Symbol();
+  pointerSuspensions.add(suspension);
+  applyAllSurfacePointerEvents();
+  return () => {
+    pointerSuspensions.delete(suspension);
+    applyAllSurfacePointerEvents();
+  };
+}
+
 function applyParkedBrowserSurfaceStyle(surface: HTMLElement): void {
   surface.setAttribute("aria-hidden", "true");
   surface.setAttribute("inert", "");
@@ -136,7 +166,8 @@ function applyParkedBrowserSurfaceStyle(surface: HTMLElement): void {
   surface.style.height = "1px";
   surface.style.overflow = "hidden";
   surface.style.opacity = "1";
-  surface.style.pointerEvents = "none";
+  presentedSurfaces.delete(surface);
+  applySurfacePointerEvents(surface);
   surface.style.display = "block";
   surface.style.visibility = "visible";
   surface.style.transform = "";
@@ -325,7 +356,12 @@ export function presentBrowserWebview(
   surface.style.height = `${Math.max(0, surfaceBottom - surfaceTop)}px`;
   surface.style.overflow = "hidden";
   surface.style.opacity = "1";
-  surface.style.pointerEvents = hasVisibleArea ? "auto" : "none";
+  if (hasVisibleArea) {
+    presentedSurfaces.add(surface);
+  } else {
+    presentedSurfaces.delete(surface);
+  }
+  applySurfacePointerEvents(surface);
   surface.style.display = "flex";
   surface.style.visibility = "visible";
   const deviceFrame = fitToClip && viewport.mode === "fixed";
@@ -349,6 +385,7 @@ export function prepareBrowserWebview(
   webview: HTMLElement,
   input: {
     browserId: string;
+    serverId: string;
     workspaceId: string;
     initialUrl?: string | null;
     profilePartition?: string;
@@ -371,6 +408,12 @@ export function prepareBrowserWebview(
   webview.setAttribute("spellcheck", "false");
   webview.setAttribute("autosize", "on");
   webview.setAttribute("webpreferences", "transparent=no");
+  // Electron appends app-identifying tokens that some sites reject. Set this before
+  // navigation; internal webviews (such as login) do not use this browser helper.
+  webview.setAttribute(
+    "useragent",
+    navigator.userAgent.replace(/\s+(?:Amble|Lyre|Paseo|Electron)\/[\d.]+/g, ""),
+  );
   if (input.initialUrl) {
     (webview as BrowserWebviewElement).src = input.initialUrl;
   }
@@ -383,6 +426,7 @@ export function getResidentBrowserWebviewPartition(webview: HTMLElement): string
 
 export function ensureResidentBrowserWebview(input: {
   browserId: string;
+  serverId: string;
   workspaceId: string;
   url: string;
   partition?: string;
@@ -434,6 +478,7 @@ export function ensureResidentBrowserWebview(input: {
           return null;
         prepareBrowserWebview(webview, {
           browserId,
+          serverId: input.serverId,
           workspaceId: input.workspaceId,
           initialUrl: input.url,
           profilePartition: profile.partition,
@@ -451,6 +496,7 @@ export function ensureResidentBrowserWebview(input: {
   }
   prepareBrowserWebview(webview, {
     browserId,
+    serverId: input.serverId,
     workspaceId: input.workspaceId,
     initialUrl: input.url,
     partition: desiredPartition,
@@ -463,6 +509,7 @@ export function ensureResidentBrowserWebview(input: {
 /** Stage a guest beside the current guest; publish only after trusted registration. */
 export async function replaceResidentBrowserProfile(input: {
   browserId: string;
+  serverId: string;
   workspaceId: string;
   url: string;
   profile: BrowserIdentity;
@@ -529,6 +576,7 @@ export async function replaceResidentBrowserProfile(input: {
   };
   prepareBrowserWebview(candidate, {
     browserId: input.browserId,
+    serverId: input.serverId,
     workspaceId: input.workspaceId,
     initialUrl: input.url,
     profilePartition: input.profile.partition,

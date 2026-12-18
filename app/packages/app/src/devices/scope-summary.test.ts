@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
 import { formatConnectedDuration, summarizePermissions } from "./scope-summary";
@@ -14,6 +15,21 @@ describe("summarizePermissions", () => {
       count: 2,
     });
     expect(summarizePermissions([])).toEqual({ kind: "count", count: 0 });
+  });
+});
+
+describe("summarizePermissions on what a host really grants", () => {
+  // The owner set from the server: every permission except app.share.
+  const owner = DAEMON_PERMISSIONS.filter((permission) => permission !== "app.share");
+
+  it("calls the owner set Full Access", () => {
+    expect(summarizePermissions(owner)).toEqual({ kind: "full" });
+  });
+
+  it.each(owner)("is not Full Access without %s", (missing) => {
+    expect(
+      summarizePermissions(owner.filter((permission) => permission !== missing)).kind,
+    ).not.toBe("full");
   });
 });
 

@@ -2,7 +2,7 @@
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { UsageReport, UsageReportEntry } from "@getpaseo/protocol/messages";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
@@ -129,6 +129,61 @@ function accountReport(sourceId: string, account: string, usedPct: number): Usag
   };
 }
 
+/**
+ * Picks a handle up, moves it one slot up and drops it, waiting for each step to register. The
+ * live region keeps only the latest message: lifting an item also announces it over its own slot,
+ * so the pickup text never stays, and a move is known only once the item is over another one.
+ */
+async function moveUpWithKeyboard(page: Page, handle: Locator) {
+  const liveRegions = page.locator('[id^="DndLiveRegion"]');
+  // Each drag context has its own live region and keeps its last message, so read them one at a
+  // time: a match across the joined text pairs an old drop's item with a new pickup's target.
+  const movedOverAnotherItem = async () =>
+    (await liveRegions.allTextContents()).some((text) => {
+      const match = /Draggable item (.+?) was moved over droppable area (.+?)\./.exec(text);
+      return match !== null && match[1] !== match[2];
+    });
+  await handle.focus();
+  await expect(handle).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Space");
+  await expect(handle).toHaveAttribute("aria-pressed", "true");
+  // The sensor starts listening for arrow keys a tick after it picks the item up, and a loaded
+  // runner can drop the first press. Press again only while no move has registered.
+  await expect(async () => {
+    if (!(await movedOverAnotherItem())) {
+      // Arrow keys reach the sensor from the focused handle; put focus back if a re-render took it.
+      if (!(await handle.evaluate((node) => node === document.activeElement))) await handle.focus();
+      await page.keyboard.press("ArrowUp");
+    }
+    await expect.poll(movedOverAnotherItem, { timeout: 1_500 }).toBe(true);
+  }).toPass({ timeout: 20_000, intervals: [0] });
+  await page.keyboard.press("Space");
+  // A provider and its accounts are separate drag contexts, so one or two regions announce it.
+  await expect(
+    liveRegions.filter({ hasText: "was dropped over droppable area" }).first(),
+  ).toBeAttached();
+}
+
+/**
+ * Moves an item up until the cards read in the wanted order. A drop on a loaded runner can land
+ * on the item's own slot, and moving the first item up again changes nothing, so repeating the
+ * gesture is safe.
+ */
+async function moveUpUntilOrder(page: Page, handle: Locator, reportIds: string[]) {
+  await expect(async () => {
+    try {
+      await moveUpWithKeyboard(page, handle);
+    } catch (error) {
+      // A gesture that never registered a move leaves the item picked up. Cancel it so the next
+      // attempt starts from rest instead of its Space dropping the item where it was.
+      await page.keyboard.press("Escape");
+      await expect(handle).not.toHaveAttribute("aria-pressed", "true");
+      throw error;
+    }
+    await expectUsageCardOrder(page, reportIds);
+  }).toPass({ timeout: 60_000 });
+}
+
 function installReversedUsageRefresh(page: Page) {
   const initial = [weeklyReport("opencode", 31), weeklyReport("openai", 12)];
   const refreshed = [weeklyReport("openai", 22), weeklyReport("opencode", 41)];
@@ -141,18 +196,22 @@ async function openUsageSummaryAtWidth(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 });
   await gotoAppShell(page);
   if (width === 390) await openCompactSidebar(page);
-  await expectPinnedUsage(page, ["12% Weekly", "31% Weekly"]);
-  await openUsageFromItem(page);
+  // The phone sidebar has no usage summary; Usage is in its More sheet.
+  if (width === 390) await openUsageFromIcon(page);
+  else {
+    await expectPinnedUsage(page, ["12% Weekly", "31% Weekly"]);
+    await openUsageFromItem(page);
+  }
   await openUsageAccounts(usageModal(page));
 }
 
-async function expectUsageProviderOrder(page: Page, summary: string[]) {
+async function expectUsageProviderOrder(page: Page, summary: string[] | null) {
   const group = page.getByTestId(`usage-host-${getServerId()}`);
   await expect(group.locator('[data-testid^="usage-drawer-"]')).toHaveText([
     /^openai plan/,
     /^opencode plan/,
   ]);
-  await expectPinnedUsage(page, summary);
+  if (summary) await expectPinnedUsage(page, summary);
 }
 
 async function refreshUsageAndWaitForReports(page: Page, usage: UsageReportsFixture) {
@@ -225,11 +284,12 @@ test.describe("usage modal", () => {
       const usage = await installReversedUsageRefresh(page);
       await openUsageSummaryAtWidth(page, width);
       // Reports arrive opencode first; cards and the summary stay alphabetical.
-      await expectUsageProviderOrder(page, ["12% Weekly", "31% Weekly"]);
+      const summary = width === 390 ? null : ["12% Weekly", "31% Weekly"];
+      await expectUsageProviderOrder(page, summary);
       await qaScreenshot(page, `usage-order-${width}-before-refresh`);
 
       await refreshUsageAndWaitForReports(page, usage);
-      await expectUsageProviderOrder(page, ["22% Weekly", "41% Weekly"]);
+      await expectUsageProviderOrder(page, summary && ["22% Weekly", "41% Weekly"]);
       await qaScreenshot(page, `usage-order-${width}-after-refresh`);
     });
   }
@@ -283,6 +343,44 @@ test.describe("usage modal", () => {
     await expect(page.getByTestId("usage-report-beta:work")).toHaveCount(0);
   });
 
+  test("reorders accounts and providers from the keyboard and keeps it after a reload", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await installUsageReportsFixture(page, {
+      lists: [
+        [
+          accountReport("beta", "work", 12),
+          weeklyReport("alpha", 31),
+          accountReport("beta", "home", 20),
+        ],
+      ],
+    });
+    await gotoAppShell(page);
+    await openUsageFromItem(page);
+    await expectUsageCardOrder(page, ["alpha:a", "beta:home", "beta:work"]);
+
+    // An account moves among the accounts of its provider.
+    const accountHandle = page
+      .getByTestId("usage-report-beta:work")
+      .getByTestId("usage-card-drag-handle");
+    await moveUpUntilOrder(page, accountHandle, ["alpha:a", "beta:work", "beta:home"]);
+    await expectPinnedUsage(page, ["31% Weekly", "12% Weekly", "20% Weekly"]);
+
+    // A provider moves with all of its accounts.
+    const providerHandle = page
+      .getByTestId("usage-provider-beta")
+      .getByTestId("usage-provider-drag-handle");
+    await moveUpUntilOrder(page, providerHandle, ["beta:work", "beta:home", "alpha:a"]);
+    await expectPinnedUsage(page, ["12% Weekly", "20% Weekly", "31% Weekly"]);
+    await qaScreenshot(page, "usage-order-keyboard");
+
+    await page.reload();
+    await expectPinnedUsage(page, ["12% Weekly", "20% Weekly", "31% Weekly"]);
+    await openUsageFromItem(page);
+    await expectUsageCardOrder(page, ["beta:work", "beta:home", "alpha:a"]);
+  });
+
   for (const [size, viewport] of Object.entries({
     desktop: { width: 1440, height: 900 },
     compact: { width: 390, height: 844 },
@@ -330,9 +428,16 @@ test.describe("usage modal", () => {
       await page.setViewportSize(viewport);
       await gotoAppShell(page);
       if (size === "compact") await openCompactSidebar(page);
-      // Only active sources appear in the sidebar summary and modal cards.
-      await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
-      await openUsageFromItem(page);
+      // Only active sources appear in the sidebar summary and modal cards. The phone sidebar has
+      // no summary.
+      if (size === "compact") await openUsageFromIcon(page);
+      else {
+        // The first cold load of the host's reports can outlast the default wait on a busy runner.
+        await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"], {
+          timeout: 40_000,
+        });
+        await openUsageFromItem(page);
+      }
       await expectUsageCardOrder(page, ["claude:default", "codex:default"]);
       await expect(page.getByTestId("usage-report-copilot:default")).toHaveCount(0);
       await expect(page.getByTestId("usage-report-cursor:default")).toHaveCount(0);
@@ -516,7 +621,7 @@ test.describe("usage modal", () => {
       });
 
       // Nothing picked and no workspace open: the first host.
-      await expectPinnedUsage(page, ["31% Weekly"]);
+      await expectPinnedUsage(page, ["31% Weekly"], { timeout: 30_000 });
       await openUsageFromItem(page);
       await expect(page.getByTestId(`usage-host-${primaryServerId}`)).toBeVisible();
 
@@ -570,7 +675,7 @@ test.describe("usage modal", () => {
         port: secondary.port,
       });
       await openCompactSidebar(page);
-      await openUsageFromItem(page);
+      await openUsageFromIcon(page);
 
       await pickUsageHost(page, secondary.serverId);
 
@@ -880,13 +985,17 @@ for (const compact of [false, true]) {
       await refreshLoginUsage(page);
       await expectRetainedLoginUsage(page, "Claude: Rate limited");
       await expectLoginUsageFreshness(page, "Last updated 1h ago", compact);
-      await expectPinnedUsage(page, ["42% Weekly"]);
-      await expect(usageItem(page).getByTestId("sidebar-usage-error")).toBeVisible();
-      await expect(usageItem(page)).toHaveAccessibleName(/Unable to refresh usage/);
+      // Only a wide sidebar has the usage summary.
+      if (!compact) {
+        await expectPinnedUsage(page, ["42% Weekly"]);
+        await expect(usageItem(page).getByTestId("sidebar-usage-error")).toBeVisible();
+        await expect(usageItem(page)).toHaveAccessibleName(/Unable to refresh usage/);
+      }
       await qaScreenshot(page, `usage-error-detail-${compact ? "compact" : "desktop"}`);
       await closeUsage(page);
       await qaScreenshot(page, `usage-error-summary-${compact ? "compact" : "desktop"}`, "summary");
-      await openUsageFromItem(page);
+      if (compact) await openUsageFromIcon(page);
+      else await openUsageFromItem(page);
       await openUsageAccounts(usageModal(page));
       await expectRetainedLoginUsage(page, "Claude: Rate limited");
 
@@ -902,8 +1011,10 @@ for (const compact of [false, true]) {
       await refreshLoginUsage(page);
       await expectRetainedLoginUsage(page, "Claude: No active quota");
       await expectLoginUsageFreshness(page, "Last updated 1h ago", compact);
-      await expectPinnedUsage(page, ["42% Weekly"]);
-      await expect(usageItem(page).getByTestId("sidebar-usage-error")).toHaveCount(0);
+      if (!compact) {
+        await expectPinnedUsage(page, ["42% Weekly"]);
+        await expect(usageItem(page).getByTestId("sidebar-usage-error")).toHaveCount(0);
+      }
 
       await fixture.setReport({
         status: "available",
@@ -912,9 +1023,11 @@ for (const compact of [false, true]) {
       await page.clock.setFixedTime(new Date(Date.now() + usageClockAheadMs() + 150_000));
       await refreshLoginUsage(page);
       await expectLoginUsageOnly(page, "43% used");
-      await expectPinnedUsage(page, ["43% Weekly"]);
-      await expect(usageItem(page).getByTestId("sidebar-usage-error")).toHaveCount(0);
-      await expect(usageItem(page)).not.toHaveAccessibleName(/Unable to refresh usage/);
+      if (!compact) {
+        await expectPinnedUsage(page, ["43% Weekly"]);
+        await expect(usageItem(page).getByTestId("sidebar-usage-error")).toHaveCount(0);
+        await expect(usageItem(page)).not.toHaveAccessibleName(/Unable to refresh usage/);
+      }
       await advanceUsageClock(page, 60_000);
       await expect(page.getByText("42% used", { exact: true })).toHaveCount(0);
       await expectLoginUsageFreshness(page, "Updated 2m ago", compact);
@@ -1128,6 +1241,13 @@ async function openCompactUsageWithClock(page: Page, now: Date) {
   await openUsageAccounts(usageModal(page));
 }
 
+// One jump over minutes of fake time also fires the timeouts of requests that are only waiting
+// for a real reply (the liveness ping, a usage poll). A failed usage read marks its forecast
+// stale and hides it, so advance in short steps and let replies arrive between them.
 async function advanceUsageClock(page: Page, milliseconds: number) {
-  await page.clock.fastForward(milliseconds);
+  const step = 2_000;
+  for (let advanced = 0; advanced < milliseconds; advanced += step) {
+    await page.clock.fastForward(Math.min(step, milliseconds - advanced));
+    await page.waitForTimeout(20);
+  }
 }

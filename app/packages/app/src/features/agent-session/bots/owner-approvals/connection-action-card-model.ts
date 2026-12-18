@@ -173,12 +173,14 @@ export const CONNECTION_ASK_AGAIN_MESSAGE =
   "The approval request you prepared expired before I could answer. Please prepare the same action again so I can decide.";
 
 /** A bounded preview of the exact arguments the Owner is allowing. Never the whole payload. */
-export function previewArguments(args: Record<string, unknown>, maxChars = 480): string {
-  let rendered: string;
+export function previewArguments(args: Record<string, unknown>): string {
   try {
-    rendered = JSON.stringify(args, null, 2) ?? "{}";
+    // Never shortened: the owner approves all of it. Short fields (a recipient, a path) go first
+    // so a long body does not push them out of the first screen.
+    const size = (value: unknown) => JSON.stringify(value)?.length ?? 0;
+    const ordered = Object.entries(args).sort(([, a], [, b]) => size(a) - size(b));
+    return JSON.stringify(Object.fromEntries(ordered), null, 2);
   } catch {
-    rendered = "{}";
+    return "{}";
   }
-  return rendered.length > maxChars ? `${rendered.slice(0, maxChars)}…` : rendered;
 }

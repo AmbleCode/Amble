@@ -197,6 +197,7 @@ vi.mock("expo-router", async () => ({
   Redirect: () => null,
 }));
 vi.mock("@/hooks/use-image-attachment-picker", () => ({
+  CameraAccessDeniedError: class CameraAccessDeniedError extends Error {},
   useImageAttachmentPicker: () => ({ pickImages: async () => [], pickMedia: async () => null }),
 }));
 vi.mock("@/hooks/use-file-picker", () => ({

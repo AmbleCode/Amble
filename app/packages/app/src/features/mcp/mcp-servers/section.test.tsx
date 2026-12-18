@@ -76,7 +76,8 @@ vi.mock("@/stores/session-store", () => {
   );
   return { useSessionStore };
 });
-vi.mock("@/constants/layout", () => ({
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => false,
   DESKTOP_WINDOW_CONTROLS_HEIGHT: 48,
   WORKSPACE_SECONDARY_HEADER_HEIGHT: 48,

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-// Modified by Amble: shorter readiness grace and poll interval so a launched service
-// reports healthy sooner.
+// Modified by Amble: shorter poll interval so a change in a service's health is reported sooner.
+// The 5 s readiness grace is unchanged.
 import { connectToLocalService } from "./local-service-connection.js";
 import type {
   RunningServiceRuntimeEntry,
@@ -46,7 +46,7 @@ export class ScriptHealthMonitor {
     onChange,
     pollIntervalMs = 2_000,
     probeTimeoutMs = 500,
-    graceMs = 2_000,
+    graceMs = 5_000,
     failuresBeforeStopped = 2,
   }: {
     runtimeStore: WorkspaceScriptRuntimeStore;

@@ -577,6 +577,59 @@ test.describe("Sidebar workspace list", () => {
     }
   });
 
+  test("workspace hover card closes while dragging a pinned row and reopens on hover after drop", async ({
+    page,
+  }) => {
+    const first = await seedWorkspace({ repoPrefix: "sidebar-hover-drag-1-", title: "Drag row 1" });
+    try {
+      const second = await seedWorkspace({
+        repoPrefix: "sidebar-hover-drag-2-",
+        title: "Drag row 2",
+      });
+      try {
+        await first.client.setWorkspacePinned(first.workspaceId, true);
+        await second.client.setWorkspacePinned(second.workspaceId, true);
+        await gotoAppShell(page);
+        const firstRow = await waitForSidebarWorkspace(page, first.workspaceId);
+        const secondRow = await waitForSidebarWorkspace(page, second.workspaceId);
+
+        await firstRow.hover();
+        await expectOnlyWorkspaceHoverCardFor(page, first.workspaceName);
+
+        // On wide web layouts the row body is the open-beside drag and the reorder drag starts
+        // from the grip over the row's leading edge, which appears while the row is hovered.
+        const grip = firstRow.locator(
+          'xpath=ancestor::*[.//*[@data-testid="sidebar-workspace-reorder-handle"]][1]//*[@data-testid="sidebar-workspace-reorder-handle"]',
+        );
+        await expect(grip).toBeVisible();
+        const gripBox = await grip.boundingBox();
+        const secondBox = await secondRow.boundingBox();
+        if (!gripBox || !secondBox) throw new Error("Expected visible pinned workspace rows");
+        const gripPoint = { x: gripBox.x + gripBox.width / 2, y: gripBox.y + gripBox.height / 2 };
+
+        await page.mouse.move(gripPoint.x, gripPoint.y);
+        await page.mouse.down();
+        await page.mouse.move(gripPoint.x, gripPoint.y + 7);
+        await page.mouse.move(
+          secondBox.x + secondBox.width / 2,
+          secondBox.y + secondBox.height / 2,
+          { steps: 6 },
+        );
+        await expectWorkspaceHoverCardClosed(page);
+        await page.mouse.up();
+
+        await movePointerAwayFromWorkspaceHoverCard(page);
+        await expectWorkspaceHoverCardClosed(page);
+        await firstRow.hover();
+        await expectOnlyWorkspaceHoverCardFor(page, first.workspaceName);
+      } finally {
+        await second.cleanup();
+      }
+    } finally {
+      await first.cleanup();
+    }
+  });
+
   test("marks a finished workspace unread until it is opened again", async ({ page }) => {
     const workspace = await seedMockAgentWorkspace({
       repoPrefix: "sidebar-mark-unread-",
@@ -626,15 +679,15 @@ test.describe("Mobile sidebar panelState transition", () => {
     await expectMobileAgentSidebarHidden(page);
   });
 
-  test("places the close button beside the first nav row instead of over it", async ({ page }) => {
+  test("places the Home row above the More row instead of over it", async ({ page }) => {
     await gotoAppShell(page);
     await openMobileAgentSidebar(page);
     await expectMobileAgentSidebarVisible(page);
 
-    const firstRow = await page.getByTestId("sidebar-global-new-workspace").boundingBox();
-    const closeButton = await page.getByTestId("sidebar-close").boundingBox();
-    if (!firstRow || !closeButton) throw new Error("first nav row and close button must render");
-    expect(closeButton.x).toBeGreaterThanOrEqual(firstRow.x + firstRow.width);
+    const moreRow = await page.getByTestId("sidebar-more").boundingBox();
+    const homeRow = await page.getByTestId("sidebar-home").boundingBox();
+    if (!moreRow || !homeRow) throw new Error("More row and Home row must render");
+    expect(homeRow.y + homeRow.height).toBeLessThanOrEqual(moreRow.y);
   });
 
   test("keeps a pinned workspace rendered while the retained sidebar is closed", async ({
@@ -725,14 +778,14 @@ test.describe("Half-screen desktop layout", () => {
   test("keeps the left toggle center-owned without left window controls", async ({ page }) => {
     await gotoAppShell(page);
 
-    const openToggle = page.getByTestId("menu-button");
-    const openIcon = openToggle.locator("svg").first();
-    await expect(openIcon).toBeVisible();
-    const openBounds = await openIcon.boundingBox();
-    expect(openBounds).not.toBeNull();
-    expect(openBounds?.x).toBeGreaterThan(12);
+    // An open sidebar owns its close control; the center toggle appears once it is closed.
+    const closeControl = page.getByTestId("sidebar-close");
+    await expect(closeControl).toBeVisible();
+    await expect(page.getByTestId("menu-button")).toHaveCount(0);
+    const closeBounds = await closeControl.boundingBox();
+    expect(closeBounds).not.toBeNull();
 
-    await openToggle.click();
+    await closeControl.click();
     await expect(page.getByTestId("sidebar-global-new-workspace")).not.toBeVisible();
 
     const closedToggle = page.getByTestId("menu-button");
@@ -740,8 +793,14 @@ test.describe("Half-screen desktop layout", () => {
     await expect(closedIcon).toBeVisible();
     const closedBounds = await closedIcon.boundingBox();
     expect(closedBounds).not.toBeNull();
-    expect(closedBounds?.x).toBeCloseTo(9, 0);
-    expect(closedBounds?.y).toBe(openBounds?.y);
+    // The Quick Access Bar stays at the window's left edge; the toggle sits just right of it.
+    const barBounds = await page.getByTestId("quick-access-bar").boundingBox();
+    expect(barBounds?.x).toBe(0);
+    expect(closedBounds!.x - (barBounds!.x + barBounds!.width)).toBeCloseTo(9, 0);
+    // Each control is centred on its own row: the close control on the sidebar's first row, the
+    // toggle on the window's shorter header row.
+    expect(closeBounds!.y + closeBounds!.height / 2).toBeCloseTo(22, 0);
+    expect(closedBounds!.y + closedBounds!.height / 2).toBeCloseTo(17.5, 0);
   });
 
   test("yields app navigation to the settings split", async ({ page }) => {

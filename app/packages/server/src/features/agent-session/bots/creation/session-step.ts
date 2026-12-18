@@ -32,6 +32,8 @@ export interface BotsCreationStepPorts {
   workspaceReady(workspaceId: string): Promise<boolean>;
   /** Archives the agent just made for a Bot chat that could not be connected. */
   discard(agentId: string): Promise<void>;
+  /** Told before the chat exists, so it is treated as this Bot's from its first instructions. */
+  planned?(agentId: string, dotId: string): void;
   /** The computer's log: where a chat that could not be archived is recorded. */
   logger: { error(detail: object, message: string): void };
 }
@@ -123,6 +125,7 @@ export function createBotsCreationStep(ports: BotsCreationStepPorts) {
         workspaceId,
         dotId: intent.dotId,
       };
+      ports.planned?.(target.agentId, intent.dotId);
       return {
         agentId: target.agentId,
         reserve: async () => {

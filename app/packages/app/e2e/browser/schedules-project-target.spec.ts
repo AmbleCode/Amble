@@ -11,7 +11,6 @@ import { expectNoTruncation } from "../support/helpers/no-truncation";
 import { expectSettled, expectStableHeight } from "../support/helpers/settled";
 import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
 import { buildSchedulesRoute } from "../../src/utils/host-routes";
-import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 
 const MOBILE_SHEET_VIEWPORT = { width: 390, height: 844 };
 
@@ -69,10 +68,10 @@ async function expectScheduleCreatedForProject(input: {
   const client = input.workspace.client as unknown as ScheduleSeedClient;
   const list = await client.scheduleList();
   const schedule = list.schedules.find((candidate) => candidate.name === input.name);
+  expect(schedule?.taskMode).toBeUndefined();
   expect(schedule).toEqual(
     expect.objectContaining({
       name: input.name,
-      taskMode: "debug",
       cadence: expect.objectContaining({
         type: "cron",
         expression: input.cadenceExpression,
@@ -119,7 +118,11 @@ async function openNewScheduleSheet(page: Page): Promise<void> {
     .click();
   const formSheet = page.getByTestId("schedule-form-sheet");
   await expect(formSheet).toBeVisible({ timeout: 10_000 });
-  await expectStableHeight(formSheet);
+  // A phone sheet can still be settling into its snap point on a loaded runner; retry until one
+  // full sampling window holds the same height.
+  await expect(async () => {
+    await expectStableHeight(formSheet);
+  }).toPass({ timeout: 30_000 });
 }
 
 function bottomSheetBackdrop(page: Page) {
@@ -134,8 +137,8 @@ async function dismissScheduleSheetWithBackdrop(page: Page): Promise<void> {
     if (box) {
       await page.mouse.click(box.x + box.width / 2, box.y + 24);
     }
-    await expect(backdrop).not.toBeVisible({ timeout: 1_000 });
-  }).toPass({ timeout: 15_000 });
+    await expect(backdrop).not.toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
 }
 
 async function expectScheduleSheetClosedAndStable(page: Page): Promise<void> {
@@ -206,9 +209,11 @@ async function openSchedulesWithConnectingHost(
 }
 
 async function expectPartialEmptySchedules(page: Page): Promise<void> {
-  await expect(page.getByText("No active schedules", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("No tasks available from connected computers", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("Connecting host: Still connecting", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "New schedule", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "New task", exact: true })).toBeVisible();
 }
 
 async function expectScheduleCreationAvailable(page: Page): Promise<void> {
@@ -256,6 +261,8 @@ test.describe("Schedules project target", () => {
   test("creates a schedule from a project picker instead of a raw CWD selector", async ({
     page,
   }, testInfo) => {
+    // A long multi-viewport walk through the form, plus a second host on a loaded runner.
+    test.slow();
     const workspace = await seedWorkspace({ repoPrefix: "schedule-project-target-", git: false });
     cleanupTasks.push(() => workspace.cleanup());
     const scheduleName = `Project schedule ${Date.now()}`;
@@ -277,6 +284,8 @@ test.describe("Schedules project target", () => {
     await expect(page.getByTestId("schedule-project-trigger")).toBeVisible();
     for (const viewport of [{ width: 1280, height: 900 }, MOBILE_SHEET_VIEWPORT]) {
       await page.setViewportSize(viewport);
+      // Crossing to the phone layout remounts the form in a bottom sheet; measure after it.
+      if (viewport === MOBILE_SHEET_VIEWPORT) await expect(bottomSheetBackdrop(page)).toBeVisible();
       await expectStableHeight(formSheet);
       await expect(page.getByTestId("schedule-host-trigger")).toHaveCount(0);
       const projectBox = await page.getByTestId("schedule-project-trigger").boundingBox();
@@ -302,15 +311,10 @@ test.describe("Schedules project target", () => {
     await page.getByTestId("schedule-agent-workspace-toggle").click();
     await expect(formSheet.getByText("Agent model", { exact: true })).toBeVisible();
     await expect(formSheet.getByText("Conversation", { exact: true })).toBeVisible();
-    await expect(formSheet.getByText("Task mode", { exact: true })).toBeVisible();
+    // Task modes were removed: the form offers no picker for one.
+    await expect(formSheet.getByText("Task mode", { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId("schedule-task-mode-trigger")).toHaveCount(0);
     await expect(formSheet.getByText("Provider mode", { exact: true })).toBeVisible();
-    await expect(page.getByTestId("schedule-task-mode-trigger")).toContainText("Agent");
-    await page.getByTestId("schedule-task-mode-trigger").click();
-    for (const mode of ["agent", "plan", "debug", "multitask", "ask"]) {
-      await expect(page.getByTestId(`schedule-task-mode-${mode}`)).toBeVisible();
-    }
-    await expect(page.getByText("Orchestrate", { exact: true })).toHaveCount(0);
-    await page.getByTestId("schedule-task-mode-debug").click();
     await expect(page.getByTestId("schedule-agent-trigger")).toContainText(
       "New conversation each run",
     );
@@ -348,7 +352,6 @@ test.describe("Schedules project target", () => {
     await expect(modelTrigger).toHaveCount(0);
     await page.getByTestId("schedule-agent-workspace-toggle").click();
     await expect(modelTrigger).toContainText("Ten second stream");
-    await expect(page.getByTestId("schedule-task-mode-trigger")).toContainText("Debug");
     await expect(page.getByLabel("Prompt")).toHaveValue("Summarize the project status.");
     const agentWorkspace = page.getByTestId("schedule-agent-workspace-toggle").locator("..");
     await expectNoTruncation(agentWorkspace);
@@ -357,6 +360,10 @@ test.describe("Schedules project target", () => {
     await page.screenshot({ path: testInfo.outputPath("agent-model-desktop.png") });
     await page.setViewportSize(MOBILE_SHEET_VIEWPORT);
     await expectStableHeight(formSheet);
+    // The phone sheet mounts the form anew: the choices are kept, the disclosure starts closed.
+    await expect(page.getByTestId("schedule-agent-trigger")).toHaveCount(0);
+    await page.getByTestId("schedule-agent-workspace-toggle").click();
+    await expect(modelTrigger).toContainText("Ten second stream");
     await expectNoTruncation(agentWorkspace);
     await page.getByTestId("schedule-agent-trigger").scrollIntoViewIfNeeded();
     await page.screenshot({ path: testInfo.outputPath("agent-model-compact.png") });
@@ -386,24 +393,17 @@ test.describe("Schedules project target", () => {
     const saved = (await client.scheduleList()).schedules.find(
       (item) => item.name === scheduleName,
     )!;
-    expect(parseTaskModePrompt(saved.prompt)).toEqual({
-      text: "Summarize the project status.",
-      mode: "debug",
-    });
+    expect(saved.prompt).toBe("Summarize the project status.");
     await page.getByTestId(`schedule-row-${saved.id}`).click();
     await expectStableHeight(page.getByTestId("schedule-form-sheet"));
     await expect(page.getByLabel("Prompt")).toHaveValue("Summarize the project status.");
     await page.getByTestId("schedule-agent-workspace-toggle").click();
-    await expect(page.getByTestId("schedule-task-mode-trigger")).toContainText("Debug");
     await expect(page.getByTestId("schedule-mode-trigger")).not.toContainText("Default mode");
-    await page.getByTestId("schedule-task-mode-trigger").click();
-    await page.getByTestId("schedule-task-mode-agent").click();
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByTestId("schedule-form-sheet")).toHaveCount(0, { timeout: 30_000 });
     expect(
       (await client.scheduleList()).schedules.find((item) => item.id === saved.id),
     ).toMatchObject({
-      taskMode: "agent",
       prompt: "Summarize the project status.",
       target: { config: { modeId: "load-test" } },
     });
@@ -432,6 +432,7 @@ test.describe("Schedules project target", () => {
   test("clears the selected project and model when the host changes", async ({
     page,
   }, testInfo) => {
+    test.slow();
     const workspace = await seedWorkspace({ repoPrefix: "schedule-project-host-model-" });
     cleanupTasks.push(() => workspace.cleanup());
     const serverId = getServerId();
@@ -468,6 +469,8 @@ test.describe("Schedules project target", () => {
     await expect(projectTrigger).toBeVisible();
     for (const viewport of [{ width: 1280, height: 900 }, MOBILE_SHEET_VIEWPORT]) {
       await page.setViewportSize(viewport);
+      // Crossing to the phone layout remounts the form in a bottom sheet; measure after it.
+      if (viewport === MOBILE_SHEET_VIEWPORT) await expect(bottomSheetBackdrop(page)).toBeVisible();
       await expectStableHeight(formSheet);
       const hostBox = await hostTrigger.boundingBox();
       const projectBox = await projectTrigger.boundingBox();
@@ -479,6 +482,7 @@ test.describe("Schedules project target", () => {
       });
     }
     await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(bottomSheetBackdrop(page)).toHaveCount(0);
     await expect(modelTrigger).toHaveCount(0);
     await expect(thinkingTrigger).toHaveCount(0);
     await expect(modeTrigger).toHaveCount(0);
@@ -504,7 +508,8 @@ test.describe("Schedules project target", () => {
     await page.getByTestId(`schedule-host-option-${secondary.serverId}`).click();
     await expect(hostTrigger).toContainText(secondary.label);
     await expect(projectTrigger).toContainText(/select project/i);
-    await expect(modelTrigger).toContainText(/select model/i);
+    // The new host's provider list loads first; the trigger reads Loading... until it arrives.
+    await expect(modelTrigger).toContainText(/select model/i, { timeout: 30_000 });
     await expect(page.getByRole("button", { name: /select model/i })).toBeDisabled();
     await expect(thinkingTrigger).toHaveCount(0);
     await expect(modeTrigger).toBeVisible();
@@ -512,13 +517,19 @@ test.describe("Schedules project target", () => {
     await expectSettled(hostTrigger);
     await expectSettled(projectTrigger);
 
-    await projectTrigger.click();
-    await page
-      .getByTestId(`schedule-project-option-${projectEquivalenceViewKey(secondary.projectKey)}`)
-      .click();
+    // The project list reloads for the new host and can close an open picker, so reopen it until
+    // the host's project is offered.
+    const secondaryOption = page.getByTestId(
+      `schedule-project-option-${projectEquivalenceViewKey(secondary.projectKey)}`,
+    );
+    await expect(async () => {
+      if (!(await secondaryOption.isVisible())) await projectTrigger.click();
+      await expect(secondaryOption).toBeVisible({ timeout: 3_000 });
+    }).toPass({ timeout: 30_000 });
+    await secondaryOption.click();
     await expect(projectTrigger).toContainText(secondary.projectDisplayName);
     await expectSettled(projectTrigger);
-    await expect(modelTrigger).toContainText(/select model/i);
+    await expect(modelTrigger).toContainText(/select model/i, { timeout: 30_000 });
     await expectSettled(modelTrigger);
     await expect(thinkingTrigger).toHaveCount(0);
     await expect(modeTrigger).toBeVisible();

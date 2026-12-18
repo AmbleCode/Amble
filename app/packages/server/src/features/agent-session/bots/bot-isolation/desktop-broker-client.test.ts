@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  chooseBotDesktopSession,
   createBrokerBotDesktopSession,
   resolveBotDesktopBrokerOrigin,
 } from "./desktop-broker-client.js";
@@ -145,5 +146,36 @@ describe("broker bot desktop client: hostile replies", () => {
       state: "unavailable",
       reason: "BACKEND_ERROR",
     });
+  });
+});
+
+describe("a bot desktop on an Amble Cloud computer", () => {
+  const token = "t".repeat(48);
+  const env = {
+    LYRE_CLOUD_COMPUTER_ID: "computer-1",
+    LYRE_CLOUD_RUNTIME_URL: "https://control.test/v1/cloud-runtime/computer-1/heartbeat",
+    LYRE_CLOUD_RUNTIME_TOKEN: token,
+  };
+
+  it("asks the computer's own control route with its runtime token", async () => {
+    const calls: Array<[string, RequestInit]> = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      calls.push([String(url), init]);
+      return Response.json({ kind: "act", ok: true });
+    }) as typeof fetch;
+    try {
+      const session = chooseBotDesktopSession({
+        direct: undefined,
+        env,
+        accessToken: () => "account-token-must-not-be-used",
+      });
+      expect(await session?.act?.("bot-a", { type: "text", text: "hi" })).toBe(true);
+    } finally {
+      globalThis.fetch = original;
+    }
+    expect(calls).toHaveLength(1);
+    expect(calls[0]![0]).toBe("https://control.test/v1/cloud-runtime/computer-1/bot-desktops");
+    expect(new Headers(calls[0]![1].headers).get("authorization")).toBe(`Bearer ${token}`);
   });
 });

@@ -31,6 +31,7 @@ import { mutedIconColorMapping } from "./icon-color";
 import { LoadingSpinner } from "./loading-spinner";
 import { useRevealActiveFlatListRow } from "./scroll-reveal";
 import { StatusBadge } from "./status-badge";
+import { DotMascot } from "@/features/agent-session/bots/mascot";
 
 export type AutocompleteOptionIcon =
   | "command"
@@ -52,6 +53,8 @@ export interface AutocompleteOption {
   description?: string;
   /** Where the option comes from, when that is not the provider itself: `Skill`, `Paseo`, a plugin. */
   tag?: string;
+  /** A Bot's id: the row shows that Bot's own look instead of the generic icon. */
+  botId?: string;
 }
 
 /** What the list shows in place of options. */
@@ -82,6 +85,7 @@ const ErrorIcon = withUnistyles(CircleAlert, mutedIconColorMapping);
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner, mutedIconColorMapping);
 
 const ROW_ICON_SIZE = 14;
+const BOT_ICON_SIZE = 20;
 const ROW_MIN_HEIGHT = 36;
 const DEFAULT_MAX_HEIGHT = 220;
 
@@ -131,7 +135,11 @@ const AutocompleteRow = memo(function AutocompleteRow({
       accessibilityLabel={description ? `${label}, ${description}` : label}
     >
       <View style={styles.itemIcon}>
-        <Icon size={ROW_ICON_SIZE} />
+        {option.botId ? (
+          <DotMascot identity={option.botId} size={BOT_ICON_SIZE} still />
+        ) : (
+          <Icon size={ROW_ICON_SIZE} />
+        )}
       </View>
       <HighlightedText
         text={label}
@@ -403,7 +411,7 @@ const styles = StyleSheet.create((theme: Theme) => ({
     backgroundColor: theme.colors.surface2,
   },
   itemIcon: {
-    width: 16,
+    width: 20,
     alignItems: "center",
     justifyContent: "center",
   },

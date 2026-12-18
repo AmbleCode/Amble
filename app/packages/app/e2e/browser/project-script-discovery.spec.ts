@@ -98,6 +98,7 @@ for (const width of [1280, 390]) {
       // Catalog selection is a draft until the existing project Save succeeds.
       const configPath = path.join(workspace.repoPath, "paseo.json");
       expect(JSON.parse(await readFile(configPath, "utf8")).scripts).toEqual(savedScripts);
+      const catalogBeforeSave = await page.getByTestId("script-catalog").elementHandle();
       await clickSaveProjectSettings(page);
       await expect
         .poll(async () => JSON.parse(await readFile(configPath, "utf8")))
@@ -113,6 +114,8 @@ for (const width of [1280, 390]) {
       expect(Object.keys(JSON.parse(await readFile(configPath, "utf8")).scripts)).toHaveLength(
         Object.keys(savedScripts).length + 2,
       );
+      // The screen reloads its form from the saved file, replacing the catalog.
+      await catalogBeforeSave?.waitForElementState("hidden");
       await page.getByTestId("script-catalog").scrollIntoViewIfNeeded();
       await page.screenshot({ path: test.info().outputPath(`script-catalog-${width}.png`) });
     } finally {

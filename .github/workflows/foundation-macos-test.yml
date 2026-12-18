@@ -257,12 +257,20 @@ jobs:
           # worker count; the Linux desktop build uses these same two limits.
           NODE_OPTIONS: '--max-old-space-size=8192'
           LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'
+          # Amble's own OAuth client IDs, from a tag-gated environment. Never in pull request jobs.
+          AMBLE_GITHUB_APP_CLIENT_ID: ${{ secrets.AMBLE_GITHUB_APP_CLIENT_ID }}
+          AMBLE_GITHUB_APP_SLUG: ${{ secrets.AMBLE_GITHUB_APP_SLUG }}
+          AMBLE_GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_GOOGLE_OAUTH_CLIENT_ID }}
+          AMBLE_MICROSOFT_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_MICROSOFT_OAUTH_CLIENT_ID }}
         run: |
           set -euo pipefail
           test -n "$CSC_NAME" && test -f "$CSC_KEYCHAIN"
           # Notarization follows signing with the qualified rcodesign uploader.
           # Keep forceCodeSigning and all later signature/stapling gates enabled.
           npm run build:desktop:mac:updates -- --mac dmg zip --"$EXPECTED_ARCH" -c.mac.notarize=false 2>&1 | tee "$EVIDENCE/build.log"
+          app_directory=mac
+          if [[ "$EXPECTED_ARCH" == arm64 ]]; then app_directory=mac-arm64; fi
+          node packages/server/scripts/check-build-clients.mjs "packages/desktop/release/$app_directory/Lyre Foundation.app/Contents/Resources"
           git diff --exit-code
 
       - name: Notarize, staple and verify the deliverables, then rebuild blockmaps
@@ -277,7 +285,7 @@ jobs:
           export AMBLE_ASC_KEY_ID="$APPLE_API_KEY_ID"
           export AMBLE_ASC_ISSUER_ID="$APPLE_API_ISSUER"
           node scripts/notarize-macos-artifacts.mjs \
-            --app "$release/$app_directory/Lyre Foundation.app" \
+            --app "$release/$app_directory/Amble.app" \
             --zip "$release/Amble-$version-$EXPECTED_ARCH.zip" \
             --dmg "$release/Amble-$version-$EXPECTED_ARCH.dmg" \
             --defer-distribution-check \
@@ -310,7 +318,7 @@ jobs:
           set -euo pipefail
           app_directory=mac
           if [[ "$EXPECTED_ARCH" == arm64 ]]; then app_directory=mac-arm64; fi
-          app="app/packages/desktop/release/$app_directory/Lyre Foundation.app"
+          app="app/packages/desktop/release/$app_directory/Amble.app"
           node scripts/audit-foundation-macos-payload.mjs "$app" "$EXPECTED_ARCH" > "$EVIDENCE/payload-audit.json"
           export TEST_APP="$app"
           node --input-type=module <<'NODE'
@@ -332,8 +340,8 @@ jobs:
             # Inspect the deliverable ZIP, including its stapled app, after packaging.
             version="$(node -p "require('./app/packages/desktop/package.json').version")"
             ditto -x -k "app/packages/desktop/release/Amble-$version-$EXPECTED_ARCH.zip" "$RUNNER_TEMP/amble-mac-zip-inspect"
-            codesign --verify --deep --strict "$RUNNER_TEMP/amble-mac-zip-inspect/Lyre Foundation.app"
-            xcrun stapler validate "$RUNNER_TEMP/amble-mac-zip-inspect/Lyre Foundation.app"
+            codesign --verify --deep --strict "$RUNNER_TEMP/amble-mac-zip-inspect/Amble.app"
+            xcrun stapler validate "$RUNNER_TEMP/amble-mac-zip-inspect/Amble.app"
           else
             # ARM executables may have ad-hoc signatures, without a publisher identity.
             if ! codesign -dv --verbose=4 "$app" > "$EVIDENCE/signature.txt" 2>&1; then
@@ -351,7 +359,7 @@ jobs:
           set -euo pipefail
           app_directory=mac
           if [[ "$EXPECTED_ARCH" == arm64 ]]; then app_directory=mac-arm64; fi
-          node packages/desktop/e2e/packaged-app-smoke.js --app "packages/desktop/release/$app_directory/Lyre Foundation.app" 2>&1 | tee "$EVIDENCE/packaged-smoke.log"
+          node packages/desktop/e2e/packaged-app-smoke.js --app "packages/desktop/release/$app_directory/Amble.app" 2>&1 | tee "$EVIDENCE/packaged-smoke.log"
           grep -q 'Packaged desktop smoke passed:' "$EVIDENCE/packaged-smoke.log"
 
       - name: Verify final source and stage only audited test assets

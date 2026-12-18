@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
+import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import type { ServerInfoStatusPayload } from "./websocket-server.js";
 import { createServerInfoSessionStub } from "./test-utils/server-info-session.js";
 
@@ -12,14 +13,15 @@ function serverInfo(session: unknown): ServerInfoStatusPayload {
   stub.serverId = "server-test";
   stub.daemonVersion = "0.0.0-test";
   stub.daemonConfigStore = { get: () => ({}) };
+  stub.passwordStore = new DaemonPasswordStore();
   stub.serverCapabilities = {};
   stub.sharedQueueStaging = { available: false, imagesAvailable: false };
   stub.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   return (
     VoiceAssistantWebSocketServer.prototype as unknown as {
-      buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
+      buildServerInfoStatusPayload(connection: unknown): ServerInfoStatusPayload;
     }
-  ).buildServerInfoStatusPayload.call(stub, session);
+  ).buildServerInfoStatusPayload.call(stub, { session });
 }
 
 test("server_info advertises bounded, opt-in model-server discovery", () => {

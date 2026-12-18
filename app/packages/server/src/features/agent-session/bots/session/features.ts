@@ -15,6 +15,12 @@ export function botsSessionFeatureFlags(session: {
     botLook: session.allowsBotCapability("bots"),
     // COMPAT(botPetLibrary): the host stores imported Bot sprite sheets and syncs the Bot icon.
     botPetLibrary: session.allowsBotCapability("pets"),
+    // COMPAT(botHandoffNote): the host stores the Bot's one-line hand-off note with its document.
+    // Older clients strict-parse `features`, so the flag is advertised only to a client that
+    // understands the note; everyone else gets a document without it.
+    botHandoffNote:
+      session.allowsBotCapability("bots") &&
+      session.supports?.(CLIENT_CAPS.botHandoffNote) === true,
     // COMPAT(botTracking, ADR-0179): the host keeps the Owner's page Trackings.
     botTracking: session.allowsBotCapability("tracking"),
     // COMPAT(agUiProviders, ADR-0183): the host manages the Owner's AG-UI agent endpoints.
@@ -23,9 +29,13 @@ export function botsSessionFeatureFlags(session: {
     botRoomTranscript: session.allowsBotCapability("roomTranscript"),
     // COMPAT(eventTriggers, ADR-0184): the host manages the Owner's event triggers.
     eventTriggers: session.allowsBotCapability("eventTriggers"),
+    // COMPAT(eventTriggerSenders): added in 0.2.6. The same service holds and enforces the list.
+    eventTriggerSenders: session.allowsBotCapability("eventTriggers"),
     botSpecialists: session.allowsBotCapability("specialists"),
     botAccountSpecialists: session.allowsBotCapability("accountSpecialists"),
     botKnowledge: session.allowsBotCapability("knowledge"),
+    // COMPAT(botMemoryCuration): the host keeps which memories are pinned and archived.
+    botMemoryCuration: session.allowsBotCapability("knowledge"),
     botRuntime: session.allowsBotCapability("runtime"),
     botLearning: session.allowsBotCapability("learning"),
     botComputerActions: session.allowsBotCapability("computer"),

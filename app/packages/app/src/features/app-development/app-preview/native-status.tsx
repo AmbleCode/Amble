@@ -210,7 +210,20 @@ const EMPTY_COPY = {
   empty: {
     title: "No native app found",
     description:
-      "The host found no iOS or Android target in this workspace. Add a native project, then refresh.",
+      "This workspace has no iOS or Android project. Add a native project, then refresh.",
+  },
+} as const;
+const EMPTY_REASON_COPY = {
+  "no-project": EMPTY_COPY.empty,
+  "no-mac": {
+    title: "Connect a Mac for iOS",
+    description:
+      "This workspace has an iOS project. Connect a Mac with Xcode and a simulator to build it, then refresh.",
+  },
+  "no-device": {
+    title: "No simulator or emulator available",
+    description:
+      "Amble found no iOS Simulator or Android emulator on the connected computers. Install or start one, then refresh.",
   },
 } as const;
 
@@ -220,13 +233,15 @@ const EMPTY_COPY = {
  */
 export function NativeEmptyState({
   kind,
+  reason = "no-project",
   onRefresh,
 }: {
   kind: keyof typeof EMPTY_COPY;
+  reason?: keyof typeof EMPTY_REASON_COPY;
   /** Inspects the host again; offered only where a new inspection can change the result. */
   onRefresh?: () => void;
 }) {
-  const copy = EMPTY_COPY[kind];
+  const copy = kind === "empty" ? EMPTY_REASON_COPY[reason] : EMPTY_COPY[kind];
   return (
     <View style={styles.empty} testID={`native-preview-${kind}`}>
       <View style={styles.deviceTile} accessible={false}>

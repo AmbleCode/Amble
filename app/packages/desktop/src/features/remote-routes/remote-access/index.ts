@@ -12,6 +12,7 @@ import {
   OwnerAccountEnrollmentSchema,
   OwnerApprovalSchema,
   OwnerLimitedApprovalSchema,
+  DevicePermissionsSchema,
   DeviceTogglesSchema,
   OwnerManagementResponseSchema,
 } from "@getpaseo/protocol/remote-access";
@@ -215,6 +216,17 @@ export function registerRemoteOwnerIpc(
             action: z.literal("list"),
             includePairingFacts: z.literal(true).optional(),
             includeToggles: z.literal(true).optional(),
+            includePermissions: z.literal(true).optional(),
+            includeConnectedAccounts: z.literal(true).optional(),
+          })
+          .strict(),
+        z
+          .object({
+            serverId: z.string().min(1).max(200),
+            action: z.literal("set-permissions"),
+            principalId: z.string().min(1).max(128),
+            permissions: DevicePermissionsSchema,
+            connectedAccounts: z.boolean().optional(),
           })
           .strict(),
         z
@@ -348,6 +360,20 @@ export function registerRemoteOwnerIpc(
         .parse(input),
     ),
   );
+  handle("setPermissions", (input) =>
+    requestLocalOwner(
+      "remote-access",
+      "/permissions",
+      z
+        .object({
+          principalId: z.string().min(1).max(128),
+          permissions: DevicePermissionsSchema,
+          connectedAccounts: z.boolean().optional(),
+        })
+        .strict()
+        .parse(input),
+    ),
+  );
   handle("revoke", (input) =>
     requestLocalOwner(
       "remote-access",
@@ -402,6 +428,26 @@ export function registerRemoteOwnerIpc(
       .safeParse(input);
     if (!requested.success) throw new Error("BROWSER_ACCESS_REQUEST_INVALID");
     return requestLocalOwner("browser-access", "/", requested.data);
+  });
+  handle("browserPressGuard", (input) => {
+    if (input === undefined) return requestLocalOwner("browser-press-guard", "/");
+    const requested = z
+      .union([
+        z.object({ level: z.enum(["ask", "every", "never"]) }).strict(),
+        z
+          .object({
+            forget: z
+              .object({
+                site: z.string().min(1).max(253),
+                kind: z.enum(["spend", "send", "delete", "script", "press"]),
+              })
+              .strict(),
+          })
+          .strict(),
+      ])
+      .safeParse(input);
+    if (!requested.success) throw new Error("BROWSER_PRESS_GUARD_REQUEST_INVALID");
+    return requestLocalOwner("browser-press-guard", "/", requested.data);
   });
   handle("computerUse", (input) => {
     if (input === undefined) return requestLocalOwner("computer-use", "/");
@@ -636,7 +682,10 @@ export function registerRemoteOwnerIpc(
   handle("sendWake", (input) =>
     sendWakePacket(
       z
-        .object({ mac: z.string().min(1).max(64), broadcast: z.string().min(1).max(64) })
+        .object({
+          mac: z.string().min(1).max(64),
+          destinations: z.array(z.string().min(1).max(64)).min(1).max(32),
+        })
         .strict()
         .parse(input),
     ),

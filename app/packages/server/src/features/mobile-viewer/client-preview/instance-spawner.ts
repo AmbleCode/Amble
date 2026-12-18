@@ -6,6 +6,7 @@ import { workspaceScriptInput } from "../../../server/session/workspace-scripts/
 import { normalizeServiceEnvName } from "../../../server/workspace-service-env.js";
 import { findFreePort } from "../../../server/service-proxy.js";
 import { waitForTerminalBootstrapReadiness } from "../../../server/worktree-bootstrap.js";
+import { ambleEnvPair, assignAmbleEnv } from "../../../utils/amble-env.js";
 import type { PreviewInstanceAdapters } from "./instances.js";
 
 /** Backend companion names the shared preview launch already recognizes. */
@@ -132,12 +133,12 @@ function buildInstanceEnv(input: {
 }): Record<string, string> {
   const env: Record<string, string> = {
     HOST: "127.0.0.1",
-    PASEO_PORT: String(input.port),
+    ...ambleEnvPair("PORT", String(input.port)),
   };
   for (const peer of input.peers) {
     const name = normalizeServiceEnvName(peer.scriptName);
-    env[`PASEO_SERVICE_${name}_PORT`] = String(peer.port);
-    env[`PASEO_SERVICE_${name}_URL`] = `http://127.0.0.1:${peer.port}`;
+    assignAmbleEnv(env, `SERVICE_${name}_PORT`, String(peer.port));
+    assignAmbleEnv(env, `SERVICE_${name}_URL`, `http://127.0.0.1:${peer.port}`);
   }
   return env;
 }

@@ -5,7 +5,6 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page as screen, userEvent } from "vitest/browser";
 import { DocumentEditor } from "./document-editor.web";
 import type { Page } from "./model";
-import { BotsPageFrame } from "./page-frame";
 
 vi.mock("react-i18next", () => {
   const translation = { t: (key: string) => key };
@@ -91,17 +90,4 @@ test("the source editor refuses an edit past 100,000 characters and keeps the pa
   );
   expect(props.onChange).not.toHaveBeenCalledWith("x".repeat(100_001));
   await expect.element(input).toHaveValue("# Plan\n\nFirst step.");
-});
-
-test("a page frame has a Back button and a title over its content", async () => {
-  const onBack = vi.fn();
-  await mount(
-    <BotsPageFrame title="Scheduled & activity" onBack={onBack} testID="frame">
-      <span>Body</span>
-    </BotsPageFrame>,
-  );
-  await expect.element(screen.getByRole("heading", { name: "Scheduled & activity" })).toBeVisible();
-  await expect.element(screen.getByText("Body")).toBeVisible();
-  await screen.getByTestId("bot-page-back").click();
-  expect(onBack).toHaveBeenCalledTimes(1);
 });

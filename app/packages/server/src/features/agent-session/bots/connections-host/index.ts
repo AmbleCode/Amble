@@ -13,6 +13,7 @@ import type { BotsAgentScope } from "../pages-host/index.js";
 export interface BotsConnectionsHostPorts {
   prelaunchMcpQualified?: BotsConnectionsPorts["prelaunchMcpQualified"];
   monitorContext?: BotsConnectionsPorts["monitorContext"];
+  planRefuses?: BotsConnectionsPorts["planRefuses"];
   agentCeiling?: BotsConnectionsPorts["agentCeiling"];
   directory: string;
   pages: Pick<BotsPagesService, "execute">;
@@ -63,6 +64,7 @@ export function createBotsConnectionsHost(ports: BotsConnectionsHostPorts) {
   const service = new BotsConnectionsService({
     prelaunchMcpQualified: ports.prelaunchMcpQualified,
     monitorContext: ports.monitorContext,
+    planRefuses: ports.planRefuses,
     agentCeiling: ports.agentCeiling,
     persistence: new FileBotsConnectionsPersistence(ports.directory),
     // A sibling directory: a previous-release host ignores it and still reads its own state.

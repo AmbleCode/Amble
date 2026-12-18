@@ -70,6 +70,7 @@ export class CrossHostAgentBridge {
       callerAgentId: string,
       result: CrossHostAgentResult,
     ) => Promise<void>,
+    private readonly sourceServerId?: string,
   ) {
     this.logger = logger;
   }
@@ -138,14 +139,26 @@ export class CrossHostAgentBridge {
   }
 
   requestOwner(input: unknown): Promise<CrossHostAgentResult> {
-    return this.request(CrossHostAgentRequestSchema.parse(input), undefined, "owner");
+    const request = CrossHostAgentRequestSchema.parse(input);
+    // An owner request has no creating agent to link to.
+    if (request.operation !== "discover") delete request.parent;
+    return this.request(request, undefined, "owner");
   }
 
   async requestAgent(
     input: unknown,
     caller: { agentId: string; workspaceId: string },
   ): Promise<CrossHostAgentResult> {
-    const request = CrossHostAgentRequestSchema.parse(input);
+    const parsed = CrossHostAgentRequestSchema.parse(input);
+    // The link is this daemon's own fact; a tool-supplied parent is never trusted.
+    let request: CrossHostAgentRequest = parsed;
+    if (parsed.operation !== "discover") {
+      const { parent: _ignored, ...rest } = parsed;
+      request =
+        parsed.operation === "create" && this.sourceServerId
+          ? { ...rest, parent: { serverId: this.sourceServerId, agentId: caller.agentId } }
+          : rest;
+    }
     const callerRole = await this.allowed(caller, request);
     if (!callerRole)
       return Promise.resolve(this.failure(request, "denied", "CROSS_HOST_GRANT_DENIED"));

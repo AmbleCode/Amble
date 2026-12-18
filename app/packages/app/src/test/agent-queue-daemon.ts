@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   AgentQueueCollection,
   type PaseoAgentQueueItem,
@@ -43,7 +44,7 @@ interface CommandRequest {
 
 /** Answers one command type, optionally waiting on a gate so tests can observe in-flight state. */
 function commandRoute(
-  type: "withdraw" | "promote",
+  type: "withdraw" | "promote" | "move",
   answer: (request: CommandRequest) => Promise<object> | object,
 ): SyncTestRoute<undefined> {
   return {
@@ -70,6 +71,7 @@ export async function startAgentQueueDaemon(options: { features?: Record<string,
   let syncFailure: string | null = null;
   let withdrawRefusal: "not_found" | "already_dispatching" | null = null;
   let promoteRefusal: "not_found" | "already_dispatching" | null = null;
+  let moveRefusal: "not_found" | "already_dispatching" | null = null;
   let commandGate: Promise<void> | null = null;
   let releaseCommandGate: (() => void) | null = null;
 
@@ -117,6 +119,25 @@ export async function startAgentQueueDaemon(options: { features?: Record<string,
         }
         return { withdrawn: reason === null, item: reason === null ? item : null, reason };
       }),
+      commandRoute("move", async (command) => {
+        await waitCommandGate();
+        const { agentId, messageId } = command;
+        const { beforeMessageId } = command as typeof command & { beforeMessageId: string | null };
+        const current = queues.get(agentId);
+        const moved = current?.items.find((entry) => entry.id === messageId);
+        const reason = moveRefusal ?? (moved ? null : "not_found");
+        if (reason === null && current && moved) {
+          const items = current.items.filter((entry) => entry !== moved);
+          const at = items.findIndex((entry) => entry.id === beforeMessageId);
+          items.splice(beforeMessageId === null ? items.length : at, 0, moved);
+          queues.set(agentId, {
+            ...current,
+            items: items.map((entry, index) => Object.assign({}, entry, { seq: index + 1 })),
+          });
+          void backend.notifyChanged({ agentId });
+        }
+        return { moved: reason === null, reason };
+      }),
       commandRoute("promote", async ({ agentId, messageId }) => {
         await waitCommandGate();
         const current = queues.get(agentId);
@@ -138,7 +159,11 @@ export async function startAgentQueueDaemon(options: { features?: Record<string,
     ],
   });
   const client = await connectDaemonClient(host, undefined);
-  const commandTypes = new Set(["agent.queue.withdraw.request", "agent.queue.promote.request"]);
+  const commandTypes = new Set([
+    "agent.queue.withdraw.request",
+    "agent.queue.promote.request",
+    "agent.queue.move.request",
+  ]);
   const received = () => host.connections.flatMap((connection) => connection.received);
 
   return {
@@ -179,6 +204,9 @@ export async function startAgentQueueDaemon(options: { features?: Record<string,
     },
     refusePromotions(reason: "not_found" | "already_dispatching") {
       promoteRefusal = reason;
+    },
+    refuseMoves(reason: "not_found" | "already_dispatching") {
+      moveRefusal = reason;
     },
     /** Holds command replies until `releaseCommands()` is called, to inspect optimistic UI. */
     holdCommands() {

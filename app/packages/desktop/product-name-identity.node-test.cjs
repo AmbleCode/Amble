@@ -61,9 +61,9 @@ test("renaming the product to Amble leaves install identity unchanged on every p
   assert.equal(windows.productFilename, "Amble");
   assert.equal(windows.installDirectory, "Amble");
   assert.equal(windows.uninstaller, "Uninstall Amble.exe");
-  // macOS keeps the Lyre Foundation bundle and Linux keeps the lyre executable until an Amble
-  // build is verified on those systems.
-  assert.equal(identity(config.productName, "mac").productFilename, "Lyre Foundation");
+  // macOS is the Amble.app bundle (it was Lyre Foundation.app through 0.2.6, same appId); Linux
+  // keeps the lyre executable until an Amble build is verified there.
+  assert.equal(identity(config.productName, "mac").productFilename, "Amble");
   assert.equal(identity(config.productName, "linux").productFilename, "lyre");
 });
 

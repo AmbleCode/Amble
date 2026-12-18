@@ -1,10 +1,22 @@
 import { createHash, randomUUID } from "node:crypto";
-import { copyFile, mkdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  realpath,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { PRIVATE_DIRECTORY_MODE, PRIVATE_FILE_MODE } from "../../../server/private-files.js";
 
 export const MAX_COPY_BYTES = 20 * 1024 * 1024;
+
+const WORKSPACE_FOLDERS = ["chat-workspaces", "worktrees"];
 
 // Credentials stay with their owner: such files are listed but never copied.
 const SECRET_NAME =
@@ -12,6 +24,9 @@ const SECRET_NAME =
 
 export const sha256 = (value: string | Buffer): string =>
   createHash("sha256").update(value).digest("hex");
+
+/** The readable per-chat directory name under `uploads/chat-artifacts`. */
+export const agentDirectoryKey = (agentId: string): string => sha256(agentId).slice(0, 32);
 
 export async function fileSize(filePath: string): Promise<number | null> {
   try {
@@ -75,8 +90,13 @@ export class ArtifactCopies {
     const roots = await Promise.all([canonical(cwd), canonical(this.temporary)]);
     const inUploads = uploads !== null && isInside(uploads, real);
     // The host's own state is never an artifact, even when a workspace or temp folder holds it.
+    // Chats without a project and worktrees are workspaces that happen to live in that folder.
     if (!inUploads) {
-      if (home !== null && isInside(home, real)) return null;
+      const hostState =
+        home !== null &&
+        isInside(home, real) &&
+        !WORKSPACE_FOLDERS.some((folder) => isInside(path.join(home, folder), real));
+      if (hostState) return null;
       if (!roots.some((root) => root !== null && isInside(root, real))) return null;
     }
     let bytes: Buffer;
@@ -113,7 +133,6 @@ export class ArtifactCopies {
     hash: string;
   }): Promise<string | null> {
     const blob = path.join(this.blobs, input.hash);
-    if ((await fileSize(blob)) === null) return null;
     const name = input.label.replace(/[<>:"/\\|?*\p{Cc}]/gu, "_").slice(-120) || "artifact";
     const directory = path.join(
       this.agentDirectory(input.agentId),
@@ -121,22 +140,68 @@ export class ArtifactCopies {
     );
     const target = path.join(directory, name.startsWith(".") ? `_${name}` : name);
     if ((await fileSize(target)) !== null) return target;
-    await mkdir(directory, { recursive: true, mode: PRIVATE_DIRECTORY_MODE });
-    // A separate file: a hard link would let a write to this name change the stored content.
-    await copyFile(blob, target);
-    return target;
+    if ((await fileSize(blob)) === null) return null;
+    try {
+      await mkdir(directory, { recursive: true, mode: PRIVATE_DIRECTORY_MODE });
+      // A separate file: a hard link would let a write to this name change the stored content.
+      await copyFile(blob, target);
+      return target;
+    } catch {
+      // The blob or directory disappeared while publishing: the caller shows it as unavailable.
+      return null;
+    }
   }
 
   /** Removes a chat's readable names; the content goes through `release`. */
   async withdraw(agentId: string): Promise<void> {
-    await rm(this.agentDirectory(agentId), { recursive: true, force: true });
+    await rm(this.agentDirectory(agentId), { recursive: true, force: true }).catch(() => undefined);
   }
 
   async release(hash: string): Promise<void> {
-    await rm(path.join(this.blobs, hash), { force: true });
+    await rm(path.join(this.blobs, hash), { force: true }).catch(() => undefined);
+  }
+
+  /** Readable directory keys left from earlier runs. */
+  async readableKeys(): Promise<string[]> {
+    try {
+      return (await readdir(this.readable, { withFileTypes: true }))
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name);
+    } catch {
+      return [];
+    }
+  }
+
+  /** Removes readable chat copies that no live chat owns. */
+  async pruneReadable(keep: ReadonlySet<string>): Promise<void> {
+    for (const key of await this.readableKeys()) {
+      if (!keep.has(key)) {
+        await rm(path.join(this.readable, key), { recursive: true, force: true }).catch(
+          () => undefined,
+        );
+      }
+    }
+  }
+
+  /** Stored content blobs left from earlier runs. */
+  async blobNames(): Promise<string[]> {
+    try {
+      return (await readdir(this.blobs, { withFileTypes: true }))
+        .filter((entry) => entry.isFile())
+        .map((entry) => entry.name);
+    } catch {
+      return [];
+    }
+  }
+
+  /** Releases content blobs no chat record refers to any more. */
+  async pruneBlobs(used: ReadonlySet<string>): Promise<void> {
+    for (const hash of await this.blobNames()) {
+      if (!used.has(hash)) await this.release(hash);
+    }
   }
 
   private agentDirectory(agentId: string): string {
-    return path.join(this.readable, sha256(agentId).slice(0, 32));
+    return path.join(this.readable, agentDirectoryKey(agentId));
   }
 }

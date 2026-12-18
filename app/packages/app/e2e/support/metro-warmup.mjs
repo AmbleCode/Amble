@@ -5,6 +5,10 @@
 // cold, so without this the first test's host reads Offline until the chunk lands.
 const CONNECTION_CHUNKS = ["packages/protocol/dist/validation/ws-outbound"];
 
+// Settings loads its body as a further async chunk, about 8,000 modules that take longer to
+// compile cold than a test waits for the page.
+const SETTINGS_BODY_CHUNK = "packages/app/src/screens/settings/settings-body";
+
 /**
  * Split-bundle URLs a dev bundle names for its async imports (`/dir/module.bundle?...`). Metro
  * joins them with the host's path separator, so Windows hosts write backslashes.
@@ -63,5 +67,17 @@ export async function warmMetro(port) {
       throw new Error(`Metro warmup found no async chunk for ${name} in the app bundle`);
     }
     await compile(new URL(chunk, origin), timeoutMs);
+  }
+  // Each Settings chunk names the next one, so follow them as they are compiled. A Set visits
+  // entries added while it is being walked, and each only once.
+  let settingsBody = false;
+  for (const chunk of chunks) {
+    if (!decodeURIComponent(chunk).includes("settings")) continue;
+    const text = await compile(new URL(chunk, origin), timeoutMs);
+    for (const next of asyncChunkUrls(text)) chunks.add(next);
+    if (chunk.startsWith(`/${SETTINGS_BODY_CHUNK}.bundle?`)) settingsBody = true;
+  }
+  if (!settingsBody) {
+    throw new Error(`Metro warmup found no async chunk for ${SETTINGS_BODY_CHUNK}`);
   }
 }

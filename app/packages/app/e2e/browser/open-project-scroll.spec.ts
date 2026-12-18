@@ -7,9 +7,17 @@ async function openProjectHome(page: Page) {
   await expect(page.getByText("Add a project", { exact: true })).toBeVisible();
 }
 
+// The home screen keeps growing after first paint (shared apps, setup shortcuts, the chat
+// composer), so a single wheel can land before the footer exists. Scroll again until the
+// footer is where a person would reach it, instead of trusting one early scroll.
 async function scrollToHomeFooter(page: Page) {
-  await page.mouse.move(160, 350);
-  await page.mouse.wheel(0, 1500);
+  const community = page.getByTestId("community-links-discord");
+  await expect(community).toBeAttached();
+  await expect(async () => {
+    await page.getByTestId("library-scroll").hover({ position: { x: 160, y: 40 } });
+    await page.mouse.wheel(0, 1500);
+    await expect(community).toBeInViewport({ ratio: 1, timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 async function expectHomeActionsReachable(page: Page) {

@@ -1,14 +1,15 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo } from "react";
 import { useAppSettings } from "@/hooks/use-settings";
 import {
-  arrangeUsageCards,
+  arrangeUsageCardGroup,
   arrangeUsageReports,
   isUsageCardOn,
   isUsagePinned,
   setUsageCardOn,
   setUsageDisplayAs,
   toggleUsagePin,
-  type UsageCardDrop,
+  type UsageCardsDrop,
   type UsageDisplayAs,
   type UsagePin,
   type UsagePreferences,
@@ -24,7 +25,7 @@ export interface UsageDisplay {
   /** Reports in the order their cards show. */
   arrange: (reports: readonly UsageReportEntry[]) => UsageReportEntry[];
   /** Saves the order of the shown cards after the user drops one. */
-  arrangeCards: (drop: UsageCardDrop) => void;
+  arrangeCards: (drop: UsageCardsDrop) => void;
   isCardOn: (entry: Pick<UsageReportEntry, "id" | "defaultEnabled">) => boolean;
   setCardOn: (reportId: string, on: boolean) => void;
 }
@@ -53,8 +54,8 @@ export function useUsageDisplay(reports: readonly UsageReportEntry[]): UsagePref
     [updateSettings, reports],
   );
   const arrangeCards = useCallback(
-    (drop: UsageCardDrop) => {
-      void updateSettings((current) => ({ usage: arrangeUsageCards(current.usage, drop) }));
+    (drop: UsageCardsDrop) => {
+      void updateSettings((current) => ({ usage: arrangeUsageCardGroup(current.usage, drop) }));
     },
     [updateSettings],
   );

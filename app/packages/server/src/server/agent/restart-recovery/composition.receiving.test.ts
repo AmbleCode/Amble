@@ -122,6 +122,9 @@ test.each(["unchanged", "retarget", "workspace-archive", "project-archive"])(
       },
     });
     recovery = new AgentRestartRecovery({
+      enabled: () => true,
+      claim: (id) => storage.claimRestartRecovery(id),
+      abandon: (id) => storage.dropRestartRecovery(id),
       list: () => storage.listAll(),
       get: (id) => storage.get(id),
       isRunning: (id) => manager.hasInFlightRun(id),

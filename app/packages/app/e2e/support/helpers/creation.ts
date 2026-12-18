@@ -13,6 +13,7 @@ import {
   loadSessionMessageReaders,
 } from "./new-workspace";
 import { seedWorkspace } from "./seed-client";
+import { expectFailedReply } from "./failed-reply";
 import {
   waitForSidebarHydration,
   switchWorkspaceViaSidebar,
@@ -195,11 +196,10 @@ export async function createCreationScenario(page: Page) {
     },
     async expectCreatedAgentError() {
       await requests.settled();
-      await expect(
-        page
-          .getByTestId("assistant-message")
-          .filter({ hasText: "[System Error] Requested mock prompt rejection", visible: true }),
-      ).toBeVisible();
+      await expectFailedReply(
+        page.getByTestId("failed-reply-card").filter({ visible: true }),
+        "Requested mock prompt rejection",
+      );
       await expect(
         page
           .locator('[data-testid^="workspace-tab-agent_"][aria-selected="true"]')
@@ -214,11 +214,11 @@ export async function createCreationScenario(page: Page) {
     async expectPromptBeforeError(prompt: string) {
       const messages = page
         .getByTestId("user-message")
-        .or(page.getByTestId("assistant-message"))
+        .or(page.getByTestId("failed-reply-card"))
         .filter({ visible: true });
       await expect(messages).toHaveCount(2);
       await expect(messages.nth(0)).toContainText(prompt);
-      await expect(messages.nth(1)).toContainText("[System Error]");
+      await expect(messages.nth(1)).toHaveAttribute("data-testid", "failed-reply-card");
       await expect(messages.nth(1)).toBeInViewport();
     },
     async reloadAgent() {

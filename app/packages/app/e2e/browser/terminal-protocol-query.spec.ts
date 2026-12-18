@@ -98,9 +98,9 @@ const TERMINAL_PALETTE_SCENARIOS = {
     colorFgBg: "15;0",
     schemeCode: "1",
     colors: {
-      10: "rgb:fafa/fafa/fafa",
-      11: "rgb:1818/1b1b/1a1a",
-      12: "rgb:fafa/fafa/fafa",
+      10: "rgb:f2f2/f2f2/f0f0",
+      11: "rgb:1414/1616/1818",
+      12: "rgb:f2f2/f2f2/f0f0",
     },
   },
 } as const;

@@ -53,6 +53,7 @@ export async function setBadgeCountAsync() {
 export async function getPresentedNotificationsAsync() {
   return [];
 }
+export async function dismissNotificationAsync() {}
 export function addNotificationReceivedListener() {
   return { remove() {} };
 }

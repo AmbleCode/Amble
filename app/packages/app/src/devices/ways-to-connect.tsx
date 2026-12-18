@@ -1,23 +1,32 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useState } from "react";
+import { UserPlus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { SettingsCard, SettingsSection } from "@/components/settings";
+import { withUnistyles } from "react-native-unistyles";
+import { SettingsCard, SettingsDetailRow, SettingsSection } from "@/components/settings";
+import { mutedIconColorMapping } from "@/components/ui/icon-color";
 import { RelaySetupRow } from "@/features/account-billing/onboarding-plan-gate";
 import { useConnectMethodRows } from "@/features/pairing/connect-methods";
+import { ICON_SIZE } from "@/styles/theme";
 import { PairDeviceModal } from "./pair-device-modal";
 import { CONNECTIVITY_DOCS_URL } from "./pair-device-section";
+
+const ThemedUserPlus = withUnistyles(UserPlus);
+const ADD_DEVICE_ICON = <ThemedUserPlus size={ICON_SIZE.md} uniProps={mutedIconColorMapping} />;
 
 export interface WaysToConnectProps {
   serverId: string;
   /** When provided, tapping Relay delegates to the caller (e.g., to advance inside an existing sheet) instead of opening a stacked modal. */
   onOpenRelay?: () => void;
+  /** Offered where the computer's access section is on screen to open its Add a device sheet. */
+  onAddDevice?: () => void;
 }
 
 /**
  * The ways to connect: Relay, which pairs through a sheet, and Amble's Add connection methods.
  * The Tailscale switch is left out: it opens a raw TCP listener, which Amble does not allow.
  */
-export function WaysToConnect({ serverId, onOpenRelay }: WaysToConnectProps) {
+export function WaysToConnect({ serverId, onOpenRelay, onAddDevice }: WaysToConnectProps) {
   const { t } = useTranslation();
   const [pairing, setPairing] = useState(false);
   const methodRows = useConnectMethodRows();
@@ -41,6 +50,17 @@ export function WaysToConnect({ serverId, onOpenRelay }: WaysToConnectProps) {
   return (
     <SettingsSection title={t("devices.waysToConnect")} link={docsLink}>
       <SettingsCard>
+        {onAddDevice ? (
+          <SettingsDetailRow
+            leading={ADD_DEVICE_ICON}
+            label={t("devices.addDevice.title", { defaultValue: "Add a device" })}
+            hint={t("devices.addDevice.hint", {
+              defaultValue: "Choose Full Access or shared apps only, then send an invitation.",
+            })}
+            onPress={onAddDevice}
+            testID="pair-device-add"
+          />
+        ) : null}
         {/* Amble: the relay is part of a paid plan, so the row states that. */}
         <RelaySetupRow serverId={serverId} onPress={openPairing} testID="devices-relay" />
         {methodRows}

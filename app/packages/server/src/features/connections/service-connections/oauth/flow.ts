@@ -6,6 +6,7 @@ import type {
 } from "@getpaseo/protocol/messages";
 import type { OAuthServiceDefinition } from "../catalog.js";
 import { OAUTH_ENDPOINTS, type OAuthClients } from "./clients.js";
+import { OAuthClientRejectedError } from "../errors.js";
 import { exchangeOAuthToken } from "./exchange.js";
 import {
   CALLBACK_MAX_CODE_LENGTH,
@@ -16,6 +17,11 @@ import {
 import type { OAuthCredential, OAuthCredentialStore } from "./storage.js";
 
 const ATTEMPT_TTL_MS = 5 * 60 * 1000;
+/** OpenID scopes that put the account's address in the ID token, so Amble can show it. */
+const IDENTITY_SCOPES = {
+  google: ["openid", "email"],
+  microsoft: ["openid", "profile", "email", "offline_access"],
+} as const;
 interface Attempt {
   id: string;
   providerId: string;
@@ -26,6 +32,7 @@ interface Attempt {
   timer?: ReturnType<typeof setTimeout>;
   consumed: boolean;
   binding: boolean;
+  clientRejected?: boolean;
 }
 
 export function createOAuthFlow(options: {
@@ -95,12 +102,19 @@ export function createOAuthFlow(options: {
           code: "oauth_not_configured",
           message: "OAuth is not configured on this computer.",
         };
-      if (
-        attempts.size >= 32 ||
-        [...attempts.values()].some(
-          (attempt) => attempt.providerId === service.providerId && attempt.status === "pending",
-        )
-      )
+      const pending = [...attempts.values()].filter(
+        (attempt) => attempt.providerId === service.providerId && attempt.status === "pending",
+      );
+      // A code already being exchanged may still store a credential, and a listener that is
+      // still binding belongs to a start that has not answered yet. Anything else is a sign-in
+      // page nobody came back from, so the new start replaces it.
+      const busy = pending.some((attempt) => attempt.consumed || attempt.binding);
+      if (!busy)
+        for (const abandoned of pending) {
+          finish(abandoned, "expired");
+          attempts.delete(abandoned.id);
+        }
+      if (busy || attempts.size >= 32)
         return {
           status: "error",
           code: "already_pending",
@@ -173,7 +187,8 @@ export function createOAuthFlow(options: {
                 current(attempt, revision);
                 options.store.write(service.providerId, credential);
                 finish(attempt, "connected");
-              } catch {
+              } catch (error) {
+                attempt.clientRejected = error instanceof OAuthClientRejectedError;
                 if (attempt.status === "pending")
                   finish(attempt, options.now() >= attempt.expiresAt ? "expired" : "failed");
               }
@@ -218,15 +233,14 @@ export function createOAuthFlow(options: {
           state,
           code_challenge: createHash("sha256").update(verifier).digest("base64url"),
           code_challenge_method: "S256",
-          scope: [
-            ...service.scopes,
-            ...(service.family === "microsoft" ? ["offline_access"] : []),
-          ].join(" "),
+          scope: [...service.scopes, ...IDENTITY_SCOPES[service.family]].join(" "),
+          // Always offer the account chooser; otherwise the browser's current account is used.
+          // Google also needs `consent` to issue a refresh token on a repeat sign-in.
+          prompt: service.family === "google" ? "select_account consent" : "select_account",
         }))
           url.searchParams.set(name, value);
         if (service.family === "google") {
           url.searchParams.set("access_type", "offline");
-          url.searchParams.set("prompt", "consent");
         }
         return {
           status: "started",
@@ -248,12 +262,17 @@ export function createOAuthFlow(options: {
     status(attemptId: string): {
       attemptStatus: ServiceConnectionOAuthAttemptStatus;
       providerId?: string;
+      clientRejected?: boolean;
     } {
       expire();
       if (!options.isAuthorized()) return { attemptStatus: "failed" };
       const attempt = attempts.get(attemptId);
       return attempt
-        ? { attemptStatus: attempt.status, providerId: attempt.providerId }
+        ? {
+            attemptStatus: attempt.status,
+            providerId: attempt.providerId,
+            ...(attempt.clientRejected ? { clientRejected: true } : {}),
+          }
         : { attemptStatus: "expired" };
     },
     cancel(providerId?: string) {

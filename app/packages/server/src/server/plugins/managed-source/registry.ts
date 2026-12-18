@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
-  DEFAULT_PLUGIN_REGISTRY_URL,
   PluginRegistryArtifactSchema,
   PluginRegistryIdSchema,
   PluginRegistryIndexSchema,
@@ -16,7 +15,6 @@ import { z } from "zod";
 import { isListableLicense } from "./license.js";
 import {
   curatedPluginListings,
-  getCuratedArtifact,
   getCuratedPlugin,
 } from "../../../features/plugin-inventory/curated-plugins/index.js";
 
@@ -46,13 +44,18 @@ function registryHeaders(url: string, options: RegistryOptions): Record<string, 
   return authorization ? { Authorization: authorization } : {};
 }
 
-function defaultRegistryUrl(options: RegistryOptions): string {
-  return (options.defaultUrl ?? DEFAULT_PLUGIN_REGISTRY_URL).replace(/\/+$/, "");
+/** Amble ships no hosted registry: the list is its own, unless the person configures a registry. */
+function defaultRegistryUrl(options: RegistryOptions): string | null {
+  const configured = options.defaultUrl?.trim();
+  return configured ? configured.replace(/\/+$/, "") : null;
 }
+
+const AMBLE_PLUGINS_HOME = "https://github.com/AmbleCode/amble-releases";
 
 /** Reads a display document from the default registry; never used to choose what installs. */
 async function readRegistryDocument(options: RegistryOptions, path: string): Promise<unknown> {
   const base = defaultRegistryUrl(options);
+  if (!base) throw new Error("No plugin registry is configured");
   const url = `${base}/${path}`;
   // Built before the request, so a registry setup error reaches the user instead of "Retry later".
   const headers = registryHeaders(base, options);
@@ -76,22 +79,25 @@ const RegistryIndexDocumentSchema = PluginRegistryIndexSchema.extend({
 });
 
 /**
- * The default registry's plugin directory, for browsing, without listings this host cannot read or
- * may not redistribute, plus Amble's curated plugins. An unreachable registry leaves the curated
- * list browsable.
+ * Amble's plugin list for browsing. A registry the person configured adds its listings (without
+ * ones this host cannot read or may not redistribute); with none configured nothing is fetched.
+ * An unreachable registry leaves Amble's list browsable.
  */
 export async function listRegistryPlugins(options: RegistryOptions): Promise<PluginListingIndex> {
-  // A registry setup error must reach the user; it is not the same as an unreachable directory.
-  registryHeaders(defaultRegistryUrl(options), options);
+  const configuredUrl = defaultRegistryUrl(options);
   let remote: z.infer<typeof RegistryIndexDocumentSchema> | null = null;
   let failure: unknown;
-  try {
-    remote = RegistryIndexDocumentSchema.parse(await readRegistryDocument(options, "index.json"));
-  } catch (error) {
-    failure = error;
+  if (configuredUrl) {
+    // A registry setup error must reach the user; it is not the same as an unreachable directory.
+    registryHeaders(configuredUrl, options);
+    try {
+      remote = RegistryIndexDocumentSchema.parse(await readRegistryDocument(options, "index.json"));
+    } catch (error) {
+      failure = error;
+    }
   }
   const curated = curatedPluginListings();
-  if (!remote && curated.length === 0) throw failure;
+  if (!remote && curated.length === 0) throw failure ?? new Error("No plugins are listed");
   const published = (remote?.plugins ?? []).flatMap((listing) => {
     const parsed = PublishedPluginSchema.safeParse(listing);
     return parsed.success && isListableLicense(parsed.data.license) ? [parsed.data] : [];
@@ -110,7 +116,7 @@ export async function listRegistryPlugins(options: RegistryOptions): Promise<Plu
   }
   return {
     schemaVersion: 1,
-    registry: remote?.registry ?? { name: "Amble", url: defaultRegistryUrl(options) },
+    registry: remote?.registry ?? { name: "Amble", url: configuredUrl ?? AMBLE_PLUGINS_HOME },
     categories,
     plugins,
     featured: (remote?.featured ?? []).filter((id) => listed.has(id)),
@@ -126,6 +132,7 @@ export async function getRegistryPlugin(
   const pluginId = PluginRegistryIdSchema.parse(id);
   const curated = getCuratedPlugin(pluginId);
   if (curated) return curated;
+  if (!defaultRegistryUrl(options)) throw new Error(`Plugin ${pluginId} is not listed`);
   const plugin = PublishedPluginDetailSchema.parse(
     await readRegistryDocument(options, `plugins/${pluginId}.json`),
   );
@@ -141,16 +148,29 @@ function assertPermissiveLicense(plugin: { id: string; license?: string }): void
     );
 }
 
+/** A registry address saved by an older install that pointed at Paseo's hosted registry. */
+function isPaseoHostedRegistry(url: string, options: RegistryOptions): boolean {
+  const normalize = (value: string) => value.trim().replace(/\/+$/, "");
+  const configured = options.defaultUrl ? normalize(options.defaultUrl) : null;
+  if (configured && configured === normalize(url)) return false; // the person's own choice
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host === "paseo.sh" || host.endsWith(".paseo.sh");
+  } catch {
+    return false;
+  }
+}
+
 export async function resolveRegistryPlugin(
   identity: PluginRegistryIdentity,
   options: RegistryOptions,
   install: boolean,
 ) {
-  const curatedArtifact =
-    identity.url.replace(/\/+$/, "") === defaultRegistryUrl(options)
-      ? getCuratedArtifact(identity.id)
-      : null;
-  if (curatedArtifact) return resolvedFromArtifact(identity.id, curatedArtifact);
+  // Installed plugins keep running but never contact Paseo's registry, even via a saved address.
+  if (isPaseoHostedRegistry(identity.url, options))
+    throw new Error(
+      `${identity.id} was installed from a registry Amble no longer contacts, so it is not checked for updates.`,
+    );
   const base = new URL(identity.url);
   const headers = registryHeaders(identity.url, options);
   if (install) headers["X-Paseo-Install"] = "1";

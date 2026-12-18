@@ -190,12 +190,21 @@ export function shellCommandOf(request: AgentPermissionRequest): string | null {
   if (request.detail?.type === "shell" && request.detail.command) return request.detail.command;
   if (!SHELL_TOOL_NAMES.test(request.name)) return null;
   const input = request.input;
+  const patterns = openCodePatternsOf(request);
+  if (patterns) return patterns;
   const raw = input?.command ?? input?.cmd;
   if (typeof raw === "string") return raw;
   if (Array.isArray(raw) && raw.every((part) => typeof part === "string")) {
     return (raw as string[]).join(" ");
   }
   return null;
+}
+
+/** OpenCode names a shell command only in `patterns`, one entry per chained command. */
+function openCodePatternsOf(request: AgentPermissionRequest): string | null {
+  const patterns = request.provider === "opencode" ? request.input?.patterns : undefined;
+  if (!Array.isArray(patterns) || patterns.length === 0) return null;
+  return patterns.every((part) => typeof part === "string") ? patterns.join("\n") : null;
 }
 
 const PERSISTENT_ACTION = /always|session|remember|persist|forever|project|user/i;

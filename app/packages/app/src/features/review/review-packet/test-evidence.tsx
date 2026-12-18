@@ -56,17 +56,22 @@ function evidenceClient(client: ReviewClient | null): TestEvidenceClient | null 
     : null;
 }
 
-async function withTerminalOutcome(
-  gateway: TestEvidenceClient,
+export async function withTerminalOutcome(
+  gateway: Pick<TestEvidenceClient, "listTerminals">,
   cwd: string,
   workspaceId: ReviewScope["workspaceId"],
   terminalId: string,
   result: TestEvidence | null,
+  readAgain: () => Promise<TestEvidence | null>,
 ): Promise<TestEvidence | null> {
   if (result?.status !== "running" || typeof gateway.listTerminals !== "function") return result;
   try {
     const terminals = await gateway.listTerminals(cwd, undefined, { workspaceId });
     if (terminals.terminals.some((terminal) => terminal.id === terminalId)) return result;
+    // The run can finish between the receipt read and the terminal list. The receipt is written
+    // before the terminal closes, so read it again before calling the outcome unknown.
+    const settled = await readAgain();
+    if (settled?.status !== "running") return settled;
     // Missing terminal is an unknown UI outcome, never an invented success or saved finish.
     return { ...result, status: "unknown", finishedAt: new Date().toISOString() };
   } catch {
@@ -127,6 +132,7 @@ export function useReviewTestEvidence(
           workspaceId,
           run.terminalId,
           receiptResult,
+          () => readTestEvidence(gateway, cwd, run),
         );
         if (stopped || active.current !== generation) return;
         if (result) {
@@ -337,7 +343,10 @@ export function ReviewTestEvidence({
   return (
     <View style={styles.section} testID="review-test-evidence">
       {showHeading ? <Text style={styles.heading}>Project tests</Text> : null}
-      <Text style={styles.body}>Run Tests from Development tools.</Text>
+      <Text style={styles.body}>
+        Runs started from Tests in the app preview toolbar appear here. That button is on desktop
+        and tablet screens while a native app preview is open.
+      </Text>
       {!evidence ? (
         <Text style={styles.body}>
           {state.started

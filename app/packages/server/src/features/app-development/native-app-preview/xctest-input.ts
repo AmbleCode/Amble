@@ -1,6 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
 import path from "node:path";
-import type { NativeInteractionSession, NativeInteractionInput } from "./interaction.js";
+import {
+  NativeInputRefused,
+  type NativeInteractionSession,
+  type NativeInteractionInput,
+} from "./interaction.js";
 
 const MAX_BYTES = 16 * 1024;
 const MAX_TEXT = 4096;
@@ -35,6 +39,7 @@ interface ResponseFile {
   sequence: number;
   ok: boolean;
   code?: string;
+  noField?: boolean;
   width?: number;
   height?: number;
 }
@@ -105,6 +110,11 @@ function readEnvelope(raw: unknown): { sequence: number; input: NativeInteractio
   )
     throw invalid();
   return { sequence, input: row.input as NativeInteractionInput };
+}
+
+/** The helper answers ok with `noField` when it typed nothing. Only text requests set it. */
+function assertTyped(response: ResponseFile): void {
+  if (response.noField === true) throw new NativeInputRefused("text-no-field");
 }
 
 export async function createXCTestInputBridge(
@@ -295,6 +305,7 @@ export async function createXCTestInputBridge(
       const response = await waitForResponse(sequence, operationSignal);
       if (!(await options.verifyTarget(operationSignal))) throw denied();
       session.assertAuthorized("input");
+      assertTyped(response);
       if (input.kind === "orientation") {
         if (!validViewport({ width: response.width, height: response.height })) throw invalid();
         if ((input.value === "portrait") !== viewport.height >= viewport.width)

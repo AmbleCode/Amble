@@ -9,7 +9,7 @@ import type { HostProfile } from "@/types/host-connection";
  * Renaming a connected host also publishes the name the host advertises on the network;
  * an offline host keeps the local-only rename.
  */
-export function useHostRename(host: HostProfile): {
+export function useHostRename(host: Pick<HostProfile, "serverId" | "label">): {
   handleSubmit: (value: string) => Promise<void>;
   allowUnchangedSubmit: boolean;
 } {
@@ -45,7 +45,7 @@ export function useHostRename(host: HostProfile): {
         return;
       }
       const saved = await patchConfig({ displayName: nextLabel });
-      if (!saved) throw new Error(t("errors.unableToSave"));
+      if (!saved) throw new Error(t("common.errors.unableToSave"));
       // A host whose Amble predates the setting accepts the patch but drops the
       // field; report that instead of claiming the network name changed.
       if (saved.displayName !== nextLabel)

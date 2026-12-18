@@ -48,6 +48,29 @@ const CMD_METACHARACTERS = /([()\][%!^"`<>&|;, *?])/g;
 // A batch script also splits its arguments at `=` and tab.
 const NEEDS_ESCAPE = /[()\][%!^"`<>&|;, *?=\t]/u;
 
+function quoteWindowsArgument(argument: string): string {
+  let quoted = '"';
+  let backslashes = 0;
+  for (let index = 0; index < argument.length; index += 1) {
+    const character = argument[index];
+    if (character === "\\") {
+      backslashes += 1;
+      continue;
+    }
+    if (character === '"') {
+      quoted += `${"\\".repeat(backslashes * 2 + 1)}"`;
+      backslashes = 0;
+      continue;
+    }
+    if (backslashes > 0) {
+      quoted += "\\".repeat(backslashes);
+      backslashes = 0;
+    }
+    quoted += character;
+  }
+  return `${quoted}${"\\".repeat(backslashes * 2)}"`;
+}
+
 /**
  * Escape one argument for a `cmd.exe /c` line by the qntm algorithm (https://qntm.org/cmd), the
  * one cross-spawn's `lib/util/escape.js` implements: quote it for the program's own argv parser,
@@ -56,7 +79,7 @@ const NEEDS_ESCAPE = /[()\][%!^"`<>&|;, *?=\t]/u;
  * `twice` escapes again for a batch script that reads the argument a second time.
  */
 function escapeCmdArgument(argument: string, twice: boolean): string {
-  const quoted = `"${argument.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\*)$/, "$1$1")}"`;
+  const quoted = quoteWindowsArgument(argument);
   const escaped = quoted.replace(CMD_METACHARACTERS, "^$1");
   return twice ? escaped.replace(CMD_METACHARACTERS, "^$1") : escaped;
 }

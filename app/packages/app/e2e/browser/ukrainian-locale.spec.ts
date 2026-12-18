@@ -193,6 +193,8 @@ test("system uk-UA selects Ukrainian while explicit English remains authoritativ
   await expect(system).toBeVisible({ timeout: 45_000 });
   await system.click();
   await page.getByRole("menuitem", { name: "English - Англійська", exact: true }).click();
+  // The choice is saved asynchronously; navigating before it lands reloads in Ukrainian.
+  await expect(page.getByRole("button", { name: "English", exact: true })).toBeVisible();
   await page.goto("/settings/chat");
   await expect(page.getByText("Default send", { exact: true }).first()).toBeVisible();
   await page.goto("/settings/general");

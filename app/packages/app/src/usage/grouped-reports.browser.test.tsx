@@ -23,6 +23,7 @@ vi.mock("react-native-unistyles", async () => {
       create: (factory: (theme: typeof darkTheme) => Record<string, unknown>) =>
         new Proxy({}, { get: (_target, key) => factory(darkTheme)[String(key)] }),
     },
+    useUnistyles: () => ({ theme: darkTheme, rt: {}, breakpoint: undefined }),
     withUnistyles: (Component: React.ElementType) =>
       function Themed({ uniProps, ...props }: { uniProps?: (theme: typeof darkTheme) => object }) {
         return React.createElement(Component, { ...props, ...uniProps?.(darkTheme) });

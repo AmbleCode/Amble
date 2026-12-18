@@ -194,6 +194,8 @@ describe("push notifications", () => {
       const identity = { principalId: "owner", clientId: "phone", mode: "all" as const };
       notifications.renew("phone", undefined, identity);
       const sent = notifications.send({ title: "Finished", body: "Done" });
+      // The old ticket must already be in flight when the lease changes.
+      await vi.waitFor(() => expect(request).toHaveBeenCalled());
       if (change === "rebound") {
         notifications.revoke("phone");
         notifications.renew("phone", undefined, {

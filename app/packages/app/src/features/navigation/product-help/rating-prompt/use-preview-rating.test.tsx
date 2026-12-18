@@ -3,7 +3,7 @@ import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const record = vi.hoisted(() => ({ success: vi.fn(), failure: vi.fn() }));
-vi.mock("./index", () => ({
+vi.mock("./record", () => ({
   recordPreviewSuccessForRating: record.success,
   recordPreviewFailureForRating: record.failure,
 }));

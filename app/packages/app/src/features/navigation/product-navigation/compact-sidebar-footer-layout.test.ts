@@ -8,10 +8,10 @@ const TOUCH = 44;
 const ROW_PADDING = 8;
 
 // The phone footer's one line: the computer card plus Add project and More (two fixed slots), then
-// Usage, Help and Settings in what is left. The sidebar fills the phone, minus the footer's 8pt inset
+// Usage, Archived, Help and Settings in what is left. The sidebar fills the phone, minus the footer's 8pt inset
 // on each side.
 describe("compact sidebar footer layout", () => {
-  const LINE_ACTIONS = ["usage", "help", "settings"] as const;
+  const LINE_ACTIONS = ["usage", "archived", "help", "settings"] as const;
   const FIXED_SLOTS = 2;
   const compact = (phoneWidth: number) =>
     resolveCompactSidebarFooterLayout({
@@ -22,16 +22,25 @@ describe("compact sidebar footer layout", () => {
       fixedSlots: FIXED_SLOTS,
     });
 
-  it("keeps Usage, Help and Settings inline on a wide phone", () => {
-    expect(compact(430)).toEqual({ inline: ["usage", "help", "settings"], overflow: [] });
+  it("keeps Usage and Settings inline on a wide phone", () => {
+    expect(compact(430)).toEqual({
+      inline: ["usage", "settings"],
+      overflow: ["archived", "help"],
+    });
   });
 
-  it("keeps Settings inline and moves Usage and Help behind the caret on a standard phone", () => {
-    expect(compact(390)).toEqual({ inline: ["settings"], overflow: ["usage", "help"] });
+  it("keeps Settings inline and moves the rest behind the caret on a standard phone", () => {
+    expect(compact(390)).toEqual({
+      inline: ["settings"],
+      overflow: ["usage", "archived", "help"],
+    });
   });
 
   it("puts every line action behind the caret on a narrow phone, so the card keeps its width", () => {
-    expect(compact(320)).toEqual({ inline: [], overflow: ["usage", "help", "settings"] });
+    expect(compact(320)).toEqual({
+      inline: [],
+      overflow: ["usage", "archived", "help", "settings"],
+    });
   });
 
   it("never gives the computer card less than its minimum width", () => {
@@ -45,8 +54,14 @@ describe("compact sidebar footer layout", () => {
   });
 
   it("sends the computer card behind the caret when the line cannot hold it", () => {
-    expect(compact(220)).toEqual({ inline: ["settings"], overflow: ["usage", "hosts", "help"] });
-    expect(compact(180)).toEqual({ inline: [], overflow: ["usage", "hosts", "help", "settings"] });
+    expect(compact(220)).toEqual({
+      inline: ["settings"],
+      overflow: ["usage", "hosts", "archived", "help"],
+    });
+    expect(compact(180)).toEqual({
+      inline: [],
+      overflow: ["usage", "hosts", "archived", "help", "settings"],
+    });
   });
 
   it("places nothing before the row has been measured", () => {

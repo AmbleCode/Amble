@@ -164,9 +164,12 @@ vi.mock("react-i18next", async () => {
     if (typeof message !== "string") return key;
     return message.replace(/\{\{(\w+)\}\}/gu, (_, name: string) => values?.[name] ?? "");
   };
-  return { useTranslation: () => ({ t }) };
+  return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
+    useTranslation: () => ({ t }),
+  };
 });
-vi.mock("@/runtime/host-runtime", () => {
+vi.mock("@/runtime/host-runtime", async () => {
   const client = {
     listAgentSkillCatalog: async () => state.rows,
     readAgentSkillCatalogEntry: state.read,
@@ -174,6 +177,7 @@ vi.mock("@/runtime/host-runtime", () => {
     removeAgentSkillCatalogEntry: state.remove,
   };
   return {
+    ...(await import("../../test-stubs/host-runtime")),
     useHostRuntimeClient: () => {
       if (!state.connected) return null;
       return state.clientEpoch > 0 ? { ...client } : client;
@@ -186,13 +190,15 @@ vi.mock("@/runtime/host-features", async (importOriginal) => ({
   useHostFeature: (_serverId: string, feature: string) =>
     feature === "projectSkillCatalog" ? state.projectSupported : state.supported,
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (select: (value: unknown) => unknown) =>
     select({
       sessions: { host: { serverInfo: { permissions: state.canManage ? ["daemon.manage"] : [] } } },
     }),
 }));
-vi.mock("@/data/query", () => ({
+vi.mock("@/data/query", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useFetchQuery: () => ({
     data: state.rows,
     isLoading: false,

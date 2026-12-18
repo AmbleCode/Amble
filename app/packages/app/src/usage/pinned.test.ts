@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { DEFAULT_USAGE_PREFERENCES, type UsagePreferences } from "./preferences";
 import {
@@ -75,6 +76,13 @@ describe("choosePinnedUsageLayout", () => {
   it("skips compact mode when no window has a compact label", () => {
     const noPeriod = { labelsWidth: 220, compactWidth: 120, percentsWidth: 120, windowCount: 2 };
     expect(choosePinnedUsageLayout({ ...noPeriod, available: 180 })).toBe("percents");
+  });
+
+  it("wraps onto further lines once even the percents overflow", () => {
+    expect(choosePinnedUsageLayout({ ...widths, available: 120 })).toBe("percents");
+    expect(choosePinnedUsageLayout({ ...widths, available: 119 })).toBe("wrapped");
+    const unlabelled = { labelsWidth: 120, compactWidth: 120, percentsWidth: 120, windowCount: 2 };
+    expect(choosePinnedUsageLayout({ ...unlabelled, available: 119 })).toBe("wrapped");
   });
 
   it("shows labels until the widths are measured", () => {

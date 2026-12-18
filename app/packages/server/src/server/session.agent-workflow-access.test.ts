@@ -36,7 +36,7 @@ function fixture() {
     isRemote: true,
     authorization: new SessionAuthorization(ownerPermissions),
     developerPolicy: undefined,
-    agentManager: { getAgent: () => agent },
+    agentManager: { getAgent: () => agent, getLocalWorkflowOrigin: () => undefined },
     revalidatePrincipal: vi.fn((id: string) => (id === "origin" ? principal : undefined)),
     workspaceRegistry: { get: async () => workspace, listAll: async () => [workspace] },
     projectRegistry: { get: async () => ({}), list: projectList },

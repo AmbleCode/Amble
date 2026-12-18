@@ -1,5 +1,5 @@
 // Work a Bot does for the person, as a list. Amble shows running work as each Bot's activity
-// (`getBotActivity`); the task list arrives with Activity in the new layout and is empty until then.
+// (`getBotActivity`); the task list arrives with Activity in Bots and is empty until then.
 import type { ListTasksParams, TaskPage } from "../../upstream/base/mobile/src/api/generated/model";
 import { declined } from "../errors";
 

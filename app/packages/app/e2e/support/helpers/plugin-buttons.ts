@@ -229,6 +229,21 @@ async function expectWorkspaceMenuRows(page: Page, titles: readonly string[]) {
   }
 }
 
+/** The root phone menu lists the workspace's Git actions between its first row and the rest. */
+async function expectRootWorkspaceMenuRows(page: Page, titles: readonly string[]) {
+  const menu = compactWorkspaceMenu(page);
+  const rows = menu.getByRole("menuitem");
+  const gitRows = menu.locator('[role="menuitem"][data-testid^="changes-menu-"]');
+  await expect(gitRows.first()).toBeVisible();
+  const gitCount = await gitRows.count();
+  for (let index = 1; index <= gitCount; index += 1) {
+    await expect(rows.nth(index)).toHaveAttribute("data-testid", /^changes-menu-/);
+  }
+  for (const [index, title] of titles.entries()) {
+    await expect(rows.nth(index === 0 ? 0 : index + gitCount)).toHaveAccessibleName(title);
+  }
+}
+
 async function chooseInWorkspaceMenu(page: Page, title: string) {
   await workspaceMenuRow(page, title).click();
 }
@@ -614,7 +629,7 @@ export async function withButtonShowcase(
       useCompactWorkspaceMenu: () =>
         test.step("compact workspace menu carries header buttons with their actions, menus, and content", async () => {
           await openCompactWorkspaceMenu(page);
-          await expectWorkspaceMenuRows(page, [
+          await expectRootWorkspaceMenuRows(page, [
             "Open app or desktop",
             "Deploy application",
             "Header checks",

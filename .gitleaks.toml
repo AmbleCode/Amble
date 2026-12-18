@@ -4,6 +4,13 @@
 useDefault = true
 
 [[allowlists]]
+description = "Reviewed: a voice provider's public id for a stock voice, in an imported skill script"
+targetRules = ["generic-api-key"]
+paths = [
+  '''^app/skill-library/telephony/scripts/telephony\.py$''',
+]
+
+[[allowlists]]
 description = "Reviewed: storage key names, content digests and a public OAuth client identifier"
 targetRules = ["generic-api-key"]
 paths = [

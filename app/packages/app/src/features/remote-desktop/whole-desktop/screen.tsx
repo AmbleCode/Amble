@@ -29,11 +29,13 @@ export function RemoteDesktopScreen({
   embedded = false,
   autoOpen,
   panelInstanceId,
+  watchAgentId,
 }: {
   serverId: string;
   embedded?: boolean;
   autoOpen?: AutoOpenTarget;
   panelInstanceId?: string;
+  watchAgentId?: string;
 }) {
   const [activeTarget, setActiveTarget] = useState<
     | { serverId: string; kind: "desktop"; source: DesktopSource | null }
@@ -67,6 +69,19 @@ export function RemoteDesktopScreen({
     if (panelInstanceId) setRemoteDesktopHandoff(serverId, panelInstanceId, null);
     setActiveTarget(null);
   }, [panelInstanceId, serverId]);
+  const watch = useMemo(
+    () =>
+      watchAgentId
+        ? {
+            agentId: watchAgentId,
+            onBack: () => {
+              stop();
+              goBack();
+            },
+          }
+        : undefined,
+    [goBack, stop, watchAgentId],
+  );
   const start = useCallback(
     (next: DesktopSource) => {
       if (panelInstanceId)
@@ -224,6 +239,7 @@ export function RemoteDesktopScreen({
             onScreenChange={onScreenChange}
             onRouteChange={onRouteChange}
             onStop={stop}
+            watch={watch}
           />
         )}
         {activeForHost?.kind === "app" && (

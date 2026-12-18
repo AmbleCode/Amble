@@ -30,7 +30,7 @@ vi.mock("@/stores/session-store", () => ({
 }));
 vi.mock("@/contexts/toast-context", () => {
   const toast = { error: fixture.error };
-  return { useToast: () => toast };
+  return { useToast: () => toast, useOptionalToast: () => toast };
 });
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));
 const mounted: Array<() => void> = [];

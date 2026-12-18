@@ -69,7 +69,12 @@ function createCopyTransformer(original, state) {
         await handle.close();
       }
     }
-    const cleaned = policy.strip(input, file);
+    let cleaned;
+    try {
+      cleaned = policy.strip(input, file);
+    } catch (error) {
+      throw new Error(`${error.message}: ${file}`, { cause: error });
+    }
     await unchanged(file, before);
     if (!cleaned.removed.length) return prior;
     const output = Buffer.isBuffer(input) ? Buffer.from(cleaned.code) : cleaned.code;

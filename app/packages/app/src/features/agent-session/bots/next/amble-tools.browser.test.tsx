@@ -1,12 +1,12 @@
-// Amble's own tools in the new layout: Scheduled & activity, Memories & research, a live call and
-// the way to Bots settings, opened from one button. Each page is the one the current layout shows,
-// so only where they open from, what they are given and that nothing else is sent is proved here.
+// Amble's own tools in Bots: Scheduled & activity, Memories & research and Spaces,
+// each with its own opener (the foot draws Spaces under More). Each page is the existing one, so only what opens them, what
+// they are given and that nothing else is sent is proved here.
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { emptyDotsData, type DotsData } from "../model";
-import { AmbleTools, ambleToolRows, type AmbleToolRequest } from "./amble-tools";
+import { AmbleTools, type AmbleToolOpeners, type AmbleToolRequest } from "./amble-tools";
 
 const seen = vi.hoisted(() => ({
   selected: null as null | { space?: string | null; page?: string | null },
@@ -34,9 +34,6 @@ vi.mock("react-i18next", () => {
 });
 vi.mock("./spaces-place", () => ({
   SpacesPlace: () => React.createElement("div", { "data-testid": "fake-spaces-place" }),
-}));
-vi.mock("./backups-place", () => ({
-  BackupsPlace: () => React.createElement("div", { "data-testid": "fake-backups-place" }),
 }));
 vi.mock("./projects-place", () => ({
   ProjectsPlace: () => React.createElement("div", { "data-testid": "fake-projects-place" }),
@@ -66,10 +63,6 @@ vi.mock("../utility-pages", () => ({
     seen.utility = props;
     return React.createElement("div", { "data-testid": `fake-utility-${props.kind}` });
   },
-}));
-vi.mock("../call-panel", () => ({
-  BotsCallPanel: (props: { dot: { name: string } | null }) =>
-    React.createElement("div", { "data-testid": "fake-call-panel" }, props.dot?.name ?? ""),
 }));
 vi.mock("../utility-pages/ports", () => ({
   loadBotsSchedules: async () => null,
@@ -112,7 +105,18 @@ function dataWith(): DotsData {
   };
 }
 
-async function mount(botId: string | null, request?: AmbleToolRequest) {
+/** A button for each opener the frame would draw at the selector's foot. */
+function openerButtons(openers: AmbleToolOpeners) {
+  return Object.entries(openers).map(([name, open]) =>
+    open ? (
+      <button key={name} type="button" data-testid={`open-${name}`} onClick={open}>
+        {name}
+      </button>
+    ) : null,
+  );
+}
+
+async function mount(request?: AmbleToolRequest) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const container = document.createElement("div");
   document.body.append(container);
@@ -120,8 +124,6 @@ async function mount(botId: string | null, request?: AmbleToolRequest) {
   const calls = {
     showBot: vi.fn(),
     showMemory: vi.fn(),
-    showBotsSettings: vi.fn(),
-    openInCurrent: vi.fn(),
     openRoom: vi.fn(),
     hosts: [],
     openChat: vi.fn(),
@@ -130,7 +132,9 @@ async function mount(botId: string | null, request?: AmbleToolRequest) {
     showRoutines: vi.fn(),
   };
   await act(async () =>
-    root.render(<AmbleTools data={dataWith()} botId={botId} request={request} {...calls} />),
+    root.render(
+      <AmbleTools data={dataWith()} request={request} trigger={openerButtons} {...calls} />,
+    ),
   );
   cleanup = async () => {
     await act(async () => root.unmount());
@@ -140,32 +144,9 @@ async function mount(botId: string | null, request?: AmbleToolRequest) {
 }
 
 describe("Amble's tools in the new layout", () => {
-  it("lists the call only while a Bot is in view", () => {
-    expect(ambleToolRows(true)).toEqual([
-      "activity",
-      "memories",
-      "projects",
-      "spaces",
-      "call",
-      "backups",
-      "settings",
-      "current",
-    ]);
-    expect(ambleToolRows(false)).toEqual([
-      "activity",
-      "memories",
-      "projects",
-      "spaces",
-      "backups",
-      "settings",
-      "current",
-    ]);
-  });
-
   it("opens Scheduled & activity and Memories & research on the shared reads", async () => {
-    const calls = await mount("writer");
-    await page.getByTestId("bots-next-open-amble-tools").click();
-    await page.getByTestId("bots-next-amble-tool-activity").click();
+    const calls = await mount();
+    await page.getByTestId("open-activity").click();
     await expect
       .poll(() => document.querySelector('[data-testid="fake-utility-activity"]'))
       .not.toBeNull();
@@ -175,8 +156,7 @@ describe("Amble's tools in the new layout", () => {
     expect(calls.showBot).toHaveBeenCalledWith("writer");
     expect(document.querySelector('[data-testid="fake-utility-activity"]')).toBeNull();
 
-    await page.getByTestId("bots-next-open-amble-tools").click();
-    await page.getByTestId("bots-next-amble-tool-memories").click();
+    await page.getByTestId("open-memories").click();
     await expect
       .poll(() => document.querySelector('[data-testid="fake-utility-memories"]'))
       .not.toBeNull();
@@ -184,71 +164,34 @@ describe("Amble's tools in the new layout", () => {
     expect(seen.utility?.personFacts).toBeTruthy();
     await act(async () => seen.utility?.openMemories("writer"));
     expect(calls.showMemory).toHaveBeenCalledWith("writer");
-    expect(calls.showBotsSettings).not.toHaveBeenCalled();
   });
 
-  it("calls the Bot in view, and offers no call without one", async () => {
-    await mount("writer");
-    await page.getByTestId("bots-next-open-amble-tools").click();
-    await page.getByTestId("bots-next-amble-tool-call").click();
-    await expect.element(page.getByTestId("fake-call-panel")).toBeVisible();
-    expect(document.querySelector('[data-testid="fake-call-panel"]')?.textContent).toBe("Writer");
-    await cleanup?.();
-    cleanup = null;
-    await mount(null);
-    await page.getByTestId("bots-next-open-amble-tools").click();
-    expect(document.querySelector('[data-testid="bots-next-amble-tool-call"]')).toBeNull();
+  it("offers no call here: a call starts from one Bot's chat", async () => {
+    await mount();
+    expect(document.querySelector('[data-testid="open-call"]')).toBeNull();
+    expect(document.querySelector('[data-testid="open-spaces"]')).not.toBeNull();
   });
 
-  it("opens Spaces in place, and not in the current layout", async () => {
-    const calls = await mount("writer");
-    await page.getByTestId("bots-next-open-amble-tools").click();
-    await page.getByTestId("bots-next-amble-tool-spaces").click();
+  it("opens Spaces in place", async () => {
+    await mount();
+    await page.getByTestId("open-spaces").click();
     await expect.element(page.getByTestId("fake-spaces-place")).toBeInTheDocument();
-    expect(calls.openInCurrent).not.toHaveBeenCalled();
   });
 
   it("opens a Space and page a link names in the Spaces place, selecting them first", async () => {
-    await mount("writer", { tool: "spaces", spaceId: "notes", pageId: "plan", key: 1 });
+    await mount({ tool: "spaces", spaceId: "notes", pageId: "plan", key: 1 });
     await expect.element(page.getByTestId("fake-spaces-place")).toBeInTheDocument();
     expect(seen.selected).toEqual({ space: "notes", page: "plan" });
   });
 
   it("opens no place for a Space link this device does not hold", async () => {
-    await mount("writer", { tool: "spaces", spaceId: "gone", key: 1 });
+    await mount({ tool: "spaces", spaceId: "gone", key: 1 });
     expect(document.querySelector('[data-testid="fake-spaces-place"]')).toBeNull();
     expect(seen.selected).toBeNull();
   });
 
   it("opens the project a heading names in the Projects place", async () => {
-    await mount("writer", { tool: "projects", projectId: "launch", key: 1 });
+    await mount({ tool: "projects", projectId: "launch", key: 1 });
     await expect.element(page.getByTestId("fake-projects-place")).toBeInTheDocument();
-  });
-
-  it("opens Backups, connections and advanced in place, and not in the current layout", async () => {
-    const calls = await mount("writer");
-    await page.getByTestId("bots-next-open-amble-tools").click();
-    await page.getByTestId("bots-next-amble-tool-backups").click();
-    await expect.element(page.getByTestId("fake-backups-place")).toBeInTheDocument();
-    expect(calls.openInCurrent).not.toHaveBeenCalled();
-  });
-
-  it("opens Projects in place, and not in the current layout", async () => {
-    const calls = await mount("writer");
-    await page.getByTestId("bots-next-open-amble-tools").click();
-    await page.getByTestId("bots-next-amble-tool-projects").click();
-    await expect.element(page.getByTestId("fake-projects-place")).toBeInTheDocument();
-    expect(calls.openInCurrent).not.toHaveBeenCalled();
-  });
-
-  it("sends Bots settings to the computer's Bots page and the rest to the current layout", async () => {
-    const calls = await mount("writer");
-    await page.getByTestId("bots-next-open-amble-tools").click();
-    await page.getByTestId("bots-next-amble-tool-settings").click();
-    expect(calls.showBotsSettings).toHaveBeenCalledTimes(1);
-    expect(document.querySelector('[data-testid="bots-next-amble-tools"]')).toBeNull();
-    await page.getByTestId("bots-next-open-amble-tools").click();
-    await page.getByTestId("bots-next-amble-tool-current").click();
-    expect(calls.openInCurrent).toHaveBeenCalledTimes(1);
   });
 });

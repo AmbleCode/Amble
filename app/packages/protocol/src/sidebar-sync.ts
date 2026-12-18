@@ -60,6 +60,22 @@ export const SidebarSyncEntriesSchema = z.preprocess(
 );
 export type SidebarSyncEntries = z.infer<typeof SidebarSyncEntriesSchema>;
 
+/** Pins and list order. They name projects and chats, so only their owner exchanges them. */
+export function isSidebarListKey(encoded: string): boolean {
+  try {
+    const parts: unknown = JSON.parse(encoded);
+    return Array.isArray(parts) && (parts[0] === "order" || parts[0] === "pin");
+  } catch {
+    return false;
+  }
+}
+
+export function withoutSidebarListEntries(entries: SidebarSyncEntries): SidebarSyncEntries {
+  return Object.fromEntries(
+    Object.entries(entries).filter(([encoded]) => !isSidebarListKey(encoded)),
+  );
+}
+
 /** A stable total order also lets clients bridge hosts without stamping an echo. */
 export function compareSidebarSyncEntries(left: SidebarSyncEntry, right: SidebarSyncEntry): number {
   if (left.clock !== right.clock) return left.clock < right.clock ? -1 : 1;
@@ -73,6 +89,8 @@ export const SidebarSyncExchangeRequestSchema = z.object({
   changes: SidebarSyncEntriesSchema,
   /** Only used before this host has stored presentation state. */
   seed: SidebarSyncEntriesSchema.optional(),
+  /** Pins and list order are exchanged only when asked for. Sent to `sidebarSyncLists` hosts. */
+  lists: z.literal(true).optional(),
 });
 export type SidebarSyncExchangeRequest = z.infer<typeof SidebarSyncExchangeRequestSchema>;
 export const SidebarSyncExchangeResponseSchema = z.object({
@@ -80,6 +98,8 @@ export const SidebarSyncExchangeResponseSchema = z.object({
   payload: z.object({
     requestId: z.string().min(1).max(200),
     entries: SidebarSyncEntriesSchema,
+    /** Present when the host accepted this session as its owner's and included pins and order. */
+    lists: z.literal(true).optional(),
   }),
 });
 export type SidebarSyncExchangeResponse = z.infer<typeof SidebarSyncExchangeResponseSchema>;

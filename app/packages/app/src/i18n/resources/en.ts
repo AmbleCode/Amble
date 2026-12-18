@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fileSearchResources } from "./file-search";
+import { heldQueueResources } from "./held-queue";
 import { pluginGallery } from "./plugin-gallery";
 import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
@@ -7,6 +8,7 @@ import { publicLinkResources } from "./public-links";
 export const en = {
   dependencyAlerts: dependencyAlertsResources.en,
   publicLinks: publicLinkResources.en,
+  heldQueue: heldQueueResources.en,
   pluginCombobox: {
     searching: "Searching…",
     empty: "No results",
@@ -51,6 +53,7 @@ export const en = {
       search: "Search",
       select: "Select",
       selectAll: "Select all",
+      restart: "Restart",
     },
     placeholders: {
       search: "Search...",
@@ -221,6 +224,8 @@ export const en = {
     errors: {
       removePluginCommandAttachments: "Remove attachments to run /{{command}}.",
       failedToSend: "Failed to send message",
+      remoteAccountNeedsManagement:
+        "This device needs host management to use that account on this computer. Grant it in Amble under Settings > Devices.",
       failedToCreateAgent: "Failed to create agent",
       noHostSelected: "No host selected",
       initialPromptRequired: "Initial prompt is required",
@@ -237,6 +242,7 @@ export const en = {
     clientCommands: {
       archiveAgent: "Archive the current agent",
       freshDraft: "Archive this agent and start a fresh draft",
+      sideQuestion: "Ask a side question without adding it to this conversation",
       sendLater: "Queue this message for a time or for when usage resets",
     },
     github: {
@@ -578,8 +584,10 @@ export const en = {
     linkActions: {
       openInPaseo: "Open in Amble",
       openInDefaultBrowser: "Open in default browser",
+      openInExternalApp: "Open in external app",
       copyLink: "Copy link",
       linkCopiedLabel: "Link",
+      openFailed: "Couldn't open link",
     },
     fileActions: {
       revealInFiles: "Reveal in Files",
@@ -1294,6 +1302,10 @@ export const en = {
         generic: "Set up {{brand}} on this host to use its features.",
       },
     },
+    status: {
+      serviceRunning: "Service {{name}} running",
+      serviceUnhealthy: "Service {{name}} unhealthy",
+    },
   },
   workspaceLabels: {
     title: "Labels",
@@ -1350,6 +1362,13 @@ export const en = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "Workspaces",
+      new: "New",
+      more: "More",
+      activity: "Work and activity",
+      manage: "Manage",
+    },
     view: {
       failed: "Sidebar view failed to load.",
       useDefault: "Use default view",
@@ -1428,6 +1447,7 @@ export const en = {
       searchPlaceholder: "Search hosts...",
     },
     actions: {
+      recentProjects: "Recent projects",
       addProject: "Add project",
       newWorkspace: "New workspace",
       hosts: "Hosts",
@@ -1484,6 +1504,8 @@ export const en = {
         updateHostToRemove: "Update the host to remove projects.",
       },
       empty: {
+        addProjectDescription: "Open a folder or repo",
+        importSessionDescription: "Continue a past agent session",
         title: "No projects yet",
         description: "Add a project to get started",
       },
@@ -1695,7 +1717,7 @@ export const en = {
       fullStatus: {
         title: "Full status",
         modalTitle: "Daemon status",
-        hint: "Runs `paseo daemon status` and shows the output",
+        hint: "Runs `amble daemon status` and shows the output",
         view: "View status",
         copied: "Status copied to clipboard.",
         fetchFailed: "Failed to fetch daemon status: {{message}}",
@@ -1806,7 +1828,7 @@ export const en = {
         microphone: "Microphone status has not been checked yet.",
       },
       testNotification: {
-        title: "Paseo notification test",
+        title: "Amble notification test",
         body: "If you can see this, desktop notifications work.",
         notDelivered: "Notification was not delivered. Check System Settings > Notifications.",
         failed: "Failed to send notification.",
@@ -1818,12 +1840,12 @@ export const en = {
         installFailed: "Unable to install the Amble CLI.",
         uninstallFailed: "Unable to uninstall the Amble CLI.",
         keptForeign:
-          "Kept a paseo command that Amble didn't install. Remove it yourself to uninstall it.",
+          "Kept a amble command that Amble didn't install. Remove it yourself to uninstall it.",
       },
     },
   },
   rootError: {
-    title: "Paseo ran into a problem.",
+    title: "Amble ran into a problem.",
     body: "Try again to reload the app. If this keeps happening, include the details below when you report it.",
     details: "Details",
   },
@@ -1934,7 +1956,7 @@ export const en = {
       steps: {
         appearance: {
           label: "Appearance",
-          title: "Welcome to Paseo",
+          title: "Welcome to Amble",
           description: "Let's start by picking a look",
         },
         providers: {
@@ -1960,7 +1982,7 @@ export const en = {
         },
         orchestration: {
           label: "Orchestration",
-          title: "Let agents use Paseo",
+          title: "Let agents use Amble",
           description: "Let your agents create workspaces and talk to other agents",
         },
         phone: {
@@ -1973,7 +1995,7 @@ export const en = {
         },
       },
     },
-    title: "Welcome to Paseo",
+    title: "Welcome to Amble",
     subtitle: "Connect your computer to get started",
     actions: {
       settings: "Settings",
@@ -2056,6 +2078,10 @@ export const en = {
   devices: {
     title: "Devices",
     waysToConnect: "Ways to connect",
+    addDevice: {
+      title: "Add a device",
+      hint: "Choose Full Access or shared apps only, then send an invitation.",
+    },
     docs: "Docs",
     docsAccessibility: "Open connectivity documentation",
     relay: { title: "Relay", hint: "No setup, end-to-end encrypted, scan a QR code" },
@@ -2080,17 +2106,68 @@ export const en = {
         "This device is connected through Tailscale and will lose its connection to the host.",
       confirmAction: "Turn off",
     },
+    access: {
+      title: "Access",
+      passwordLabel: "Password",
+      passwordNotSetSummary: "Not set",
+      passwordNotSetHint: "Anyone with a pairing link can connect",
+      passwordSetSummary: "Set",
+      passwordSetHint: "Required for remote connections",
+      passwordEnvSummary: "Set by environment",
+      passwordEnvHint: "Controlled by AMBLE_PASSWORD on this host",
+    },
+    password: {
+      setTitle: "Set password",
+      changeTitle: "Change password",
+      removeTitle: "Remove password",
+      setAction: "Set password",
+      setting: "Setting...",
+      saveAction: "Save password",
+      saving: "Saving...",
+      removeAction: "Remove password",
+      removing: "Removing...",
+      show: "Show password",
+      hide: "Hide password",
+      setInfo:
+        "Other remote devices disconnect immediately and will need this password. This device stays connected.",
+      changeInfo:
+        "Other remote devices disconnect immediately and will need the new password. This device stays connected.",
+      removeWarning:
+        "Devices that signed in with this password will be disconnected. Paired devices stay connected.",
+      fields: {
+        current: "Current password",
+        new: "New password",
+        confirm: "Confirm password",
+        confirmNew: "Confirm new password",
+      },
+      errors: {
+        currentRequired: "Enter the current password.",
+        currentIncorrect: "Current password is incorrect.",
+        tooShort: "Use at least 8 characters.",
+        tooLong: "Password must be 72 bytes or fewer.",
+        mismatch: "Passwords do not match.",
+      },
+      toast: {
+        set: "Password set.",
+        setDisconnectedOne: "Password set. Disconnected 1 other device.",
+        setDisconnectedOther: "Password set. Disconnected {{count}} other devices.",
+        updated: "Password updated.",
+        updatedDisconnectedOne: "Password updated. Disconnected 1 other device.",
+        updatedDisconnectedOther: "Password updated. Disconnected {{count}} other devices.",
+        removed: "Password removed.",
+      },
+    },
     connected: {
-      title: "Connected clients",
+      title: "Devices",
       thisDevice: "This device",
-      loading: "Loading connected clients...",
-      empty: "No connected clients",
-      unavailable: "Unable to load connected clients",
-      updateTitle: "Update this host to view connected clients",
-      updateHint: "This host does not report connected clients yet",
+      loading: "Loading devices...",
+      empty: "No connected devices",
+      unavailable: "Unable to load devices",
+      updateTitle: "Update this host to view connected devices",
+      updateHint: "This host does not report connected devices yet",
       permissionTitle: "Access management required",
-      permissionHint: "Your session does not have permission to view connected clients",
-      errorTitle: "Could not load connected clients",
+      permissionHint: "Your session does not have permission to view connected devices",
+      errorTitle: "Could not load devices",
     },
     hosts: {
       title: "Connected hosts",
@@ -2123,8 +2200,21 @@ export const en = {
       hub: "Hub",
       plugin: "Plugin",
       client: "Client",
+      host: "Host",
+    },
+    auth: {
+      localMachine: "Local machine",
+      password: "Password",
+      openAccess: "Open access",
+      hub: "Hub",
     },
     details: {
+      device: "Device",
+      app: "App",
+      connection: "Connection",
+      ipAddress: "IP address",
+      auth: "Auth",
+      access: "Access",
       permissions: "Permissions",
       connected: "Connected",
       lastSeen: "Last online",
@@ -2310,6 +2400,8 @@ export const en = {
       hint: "Scan this QR code with Amble on your phone, or copy the link below.",
       securityWarning:
         "Treat this pairing link like a password. Anyone with it can access this daemon.",
+      passwordProtected:
+        "Password required. Devices scanning this code will enter this host's password.",
       qrUnavailable: "QR code unavailable.",
       qrAccessibility: "Pairing QR code",
       retry: "Retry",
@@ -2364,6 +2456,7 @@ export const en = {
       backTo: "Back to {{label}}",
       parentAgent: "Parent agent",
       openParent: "Open parent",
+      parentOnComputer: "{{label}} on {{computer}}",
     },
     title: "Subagents",
     pillLabelOne: "1 subagent",
@@ -2379,6 +2472,10 @@ export const en = {
     archiveTooltip: "Archive subagent",
     archiveFinishedAction: "Archive finished subagents",
     archiveFinishedRetry: "Retry ({{failed}}/{{total}})",
+    crossHost: {
+      loading: "Loading agents on other computers…",
+      settingsFor: "Open settings for {{computer}}",
+    },
   },
   panels: {
     renderError: {
@@ -2404,6 +2501,7 @@ export const en = {
           html: "HTML",
           image: "Image",
           source: "Source",
+          video: "Video",
         },
       },
       directoryMissing: "Workspace directory not found.",
@@ -2413,7 +2511,7 @@ export const en = {
       tooLargeToDisplay: "This file is too large to display",
       documentUnsupported: "{{type}} files can't be shown on this device",
       failedToLoad: "Failed to load file",
-      notFound: "File not found",
+      notFound: "This file is no longer available.",
       failedToLoadPreview: "Failed to load file preview",
       editor: {
         preview: "Preview",
@@ -2974,13 +3072,6 @@ export const en = {
         description: "Walk through appearance, providers, projects and phone pairing again",
         action: "Show setup again",
       },
-      botsLayout: {
-        label: "Bots layout",
-        description:
-          "New is the redesigned Bots with boards, tiles, spaces and tools. Legacy is the previous layout. Applies right away on this device.",
-        new: "New",
-        legacy: "Legacy",
-      },
       pluginExecutionBypass: {
         label: "Run plugins without asking",
         description:
@@ -2989,6 +3080,15 @@ export const en = {
         confirmMessage:
           "Any connected host can run plugin code inside Amble and reach your other connected hosts. Only turn this on if you trust every host you connect to.",
         confirmAction: "Turn on",
+      },
+      externalAppLinks: {
+        label: "External app links",
+        empty: "Ask before opening custom app links",
+        allowed: "Always allowed: {{schemes}}",
+        reset: "Reset",
+        resetSuccess: "External app link approvals reset",
+        loadFailed: "Unable to load approved external app links",
+        resetFailed: "Unable to reset approved external app links",
       },
       browserData: {
         title: "Browser data",
@@ -3062,6 +3162,10 @@ export const en = {
         description: "Lines kept in the built-in terminal buffer",
         accessibilityLabel: "Terminal scrollback lines",
       },
+      sidebarHaptics: {
+        label: "Sidebar haptics",
+        description: "A light tap when the sidebar opens or closes.",
+      },
       autoExpandReasoning: {
         label: "Always expand reasoning",
         description: "Show agent thinking and chain-of-thought blocks fully expanded by default",
@@ -3089,6 +3193,7 @@ export const en = {
           ptBR: "Brazilian Portuguese",
           ru: "Russian",
           zhCN: "Simplified Chinese",
+          uk: "Ukrainian",
         },
       },
     },
@@ -3198,8 +3303,7 @@ export const en = {
         },
         footer: {
           title: "Footer",
-          description:
-            "Choose which rows appear at the bottom of the sidebar and in what order. Add project and the icon row always show",
+          description: "Choose which rows appear at the bottom of the sidebar and in what order.",
         },
         moveUp: "Move up",
         moveDown: "Move down",
@@ -3434,7 +3538,7 @@ export const en = {
       },
       skills: {
         sectionTitle: "Skills",
-        title: "Paseo skills",
+        title: "Amble skills",
         description: "Install bundled help, plugin, and orchestration skills",
         docs: "Skills",
         openDocs: "Open skills documentation",
@@ -3445,8 +3549,8 @@ export const en = {
         uninstallFailed: "Unable to uninstall orchestration skills.",
         saveSelectionFailed: "Unable to save the orchestration skills selection.",
         updateAvailable: "Update available",
-        updateTitle: "Update Paseo skills?",
-        uninstallTitle: "Uninstall Paseo skills?",
+        updateTitle: "Update Amble skills?",
+        uninstallTitle: "Uninstall Amble skills?",
         uninstallMessage:
           "Removes all Amble orchestration skills from ~/.agents, ~/.claude, ~/.codex, and ~/.gemini/config on this host.",
         choose: "Choose skills",
@@ -3702,6 +3806,7 @@ export const en = {
           localErrorMessage: "Unable to remove localhost connection",
         },
       },
+      peerConsent: { inviteExpiresLabel: "Expires {{time}}" },
     },
     providers: {
       title: "Providers",
@@ -3869,11 +3974,19 @@ export const en = {
         newScript: "New script",
         editScript: "Edit {{name}}",
         runAsService: "Run as a service",
-        serviceHint: "Amble supervises the process and assigns a port via $PASEO_PORT",
+        serviceHint: "Amble supervises the process and assigns a port via $AMBLE_PORT",
         actions: {
           add: "Add script",
           edit: "Edit",
           remove: "Remove",
+        },
+        discovery: {
+          title: "Scripts found in this project",
+          info: "Add a script from the project's files to run it from Amble.",
+          search: "Search scripts",
+          empty: "No scripts to add",
+          addNamed: "Add script {{name}}",
+          add: "Add",
         },
       },
       metadata: {
@@ -3901,6 +4014,7 @@ export const en = {
         cancel: "Cancel",
       },
     },
+    chatContinuity: { performance: "Performance" },
   },
   workspaceSwitcher: {
     title: "Recent workspaces",
@@ -3913,6 +4027,13 @@ export const en = {
       switch: "switch",
       cancel: "cancel",
     },
+  },
+  externalProtocolPrompt: {
+    title: "Open external link",
+    message: 'Open "{{protocol}}" link in another app?',
+    destinationLabel: "Link",
+    alwaysAllow: "Always allow {{protocol}} links",
+    open: "Open",
   },
 } as const;
 

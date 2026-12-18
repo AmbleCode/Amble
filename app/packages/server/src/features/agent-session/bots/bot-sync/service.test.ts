@@ -76,6 +76,46 @@ function removalFixture(deleteForDot: (dotId: string) => Promise<{ deleted: numb
   return { service, access: { actor: "owner", current: () => true }, saves };
 }
 
+test("retitling a Bot chat changes only its provisional title", async () => {
+  const f = fixture();
+  await f.service.execute(f.access, {
+    action: "save",
+    expectedGeneration: 0,
+    document: document(),
+  });
+  expect(
+    await f.service.retitleChatForAgent(f.access, {
+      agentId: "exact-agent",
+      previousTitle: "Research conversation",
+      title: "Generated title",
+    }),
+  ).toBe("updated");
+  expect(await f.service.execute(f.access, { action: "get" })).toMatchObject({
+    document: { chats: [{ title: "Generated title" }] },
+  });
+  expect(
+    await f.service.retitleChatForAgent(f.access, {
+      agentId: "exact-agent",
+      previousTitle: "Research conversation",
+      title: "Overwrite attempt",
+    }),
+  ).toBe("user-set");
+  expect(
+    await f.service.retitleChatForAgent(f.access, {
+      agentId: "missing-agent",
+      previousTitle: "x",
+      title: "Anything",
+    }),
+  ).toBe("missing");
+  await expect(
+    f.service.retitleChatForAgent(null, {
+      agentId: "exact-agent",
+      previousTitle: "Generated title",
+      title: "No access",
+    }),
+  ).rejects.toThrow("BOTS_DENIED");
+});
+
 test("remove deletes the Bot's schedules before saving the document without it", async () => {
   const deleteForDot = vi.fn(async () => ({ deleted: 3 }));
   const f = removalFixture(deleteForDot);

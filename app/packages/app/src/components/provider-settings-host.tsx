@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback } from "react";
 import { ProviderDetailSheet } from "@/provider-settings";
 import { OverlayLayerProvider } from "@/lib/overlay-root";
@@ -8,6 +9,7 @@ export function ProviderSettingsHost() {
   const provider = useProviderSettingsStore((state) => state.provider);
   const visible = useProviderSettingsStore((state) => state.visible);
   const overlayParentLayer = useProviderSettingsStore((state) => state.overlayParentLayer);
+  const frame = useProviderSettingsStore((state) => state.frame);
   const close = useProviderSettingsStore((state) => state.close);
 
   const handleClose = useCallback(() => {
@@ -26,6 +28,7 @@ export function ProviderSettingsHost() {
         serverId={serverId}
         visible={visible}
         onClose={handleClose}
+        frame={frame}
       />
     </OverlayLayerProvider>
   );

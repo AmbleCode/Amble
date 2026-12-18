@@ -32,7 +32,11 @@ function nodeEnvironment(): BrowserEnvironment {
     which: (name) => {
       try {
         const finder = process.platform === "win32" ? "where" : "which";
-        const out = execFileSync(finder, [name], { encoding: "utf8", timeout: 3000 });
+        const out = execFileSync(finder, [name], {
+          encoding: "utf8",
+          timeout: 3000,
+          windowsHide: true,
+        });
         return out.split(/\r?\n/)[0]?.trim() || null;
       } catch {
         return null;
@@ -79,7 +83,8 @@ export function createRealProfileCommandHandlers(
       return result;
     },
     real_profile_open_tab: async (args) => {
-      const workspaceId = typeof args?.workspaceId === "string" ? args.workspaceId : "";
+      const serverId = typeof args?.serverId === "string" ? args.serverId.trim() : "";
+      const workspaceId = typeof args?.workspaceId === "string" ? args.workspaceId.trim() : "";
       const url = typeof args?.url === "string" ? args.url : "";
       let parsed: URL;
       try {
@@ -91,14 +96,18 @@ export function createRealProfileCommandHandlers(
           message: "Enter a valid web address.",
         };
       }
-      if (!workspaceId || (parsed.protocol !== "https:" && parsed.protocol !== "http:")) {
+      if (
+        !serverId ||
+        !workspaceId ||
+        (parsed.protocol !== "https:" && parsed.protocol !== "http:")
+      ) {
         return {
           ok: false,
           code: "REAL_PROFILE_URL_INVALID",
           message: "Only http(s) pages can be opened.",
         };
       }
-      return getRealProfileRuntime().openTab({ workspaceId, url: parsed.href });
+      return getRealProfileRuntime().openTab({ serverId, workspaceId, url: parsed.href });
     },
     real_profile_enabled: () => getRealProfileRuntime().isEnabled(),
     real_profile_close_tab: (args) =>

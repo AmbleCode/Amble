@@ -1,5 +1,6 @@
 // Amble-owned chat RPCs: message reactions, chat artifacts and the desktop-control line with Stop.
 // DaemonClient extends this class through AmbleClientRpc.
+import type { AgentMemoryChange } from "@getpaseo/protocol/agent-memory";
 import { AmbleClientSettingsBotRpc } from "./rpc-settings-bot-tools.js";
 
 export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc {
@@ -22,6 +23,62 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
     this.requireMessageReactions();
     return this.sendNamespacedCorrelatedSessionRequest<"agent.reactions.set.response">({
       message: { type: "agent.reactions.set.request", agentId, messageId, emoji },
+    });
+  }
+
+  private requireAgentFormDrafts(): void {
+    if (this.lastServerInfoMessage?.features?.agentFormDrafts !== true) {
+      throw new Error("AGENT_FORM_DRAFT_UNAVAILABLE");
+    }
+  }
+
+  /** What was typed into one of this chat's forms and not sent yet, from any device. */
+  async getAgentFormDraft(agentId: string, key: string) {
+    this.requireAgentFormDrafts();
+    return this.sendNamespacedCorrelatedSessionRequest<"agent.form_draft.get.response">({
+      message: { type: "agent.form_draft.get.request", agentId, key },
+    });
+  }
+
+  /** Keeps unsent form input on the host for a day; null removes it. */
+  async setAgentFormDraft(agentId: string, key: string, values: Record<string, string> | null) {
+    this.requireAgentFormDrafts();
+    return this.sendNamespacedCorrelatedSessionRequest<"agent.form_draft.set.response">({
+      message: { type: "agent.form_draft.set.request", agentId, key, values },
+    });
+  }
+
+  /** Runs `command` in the chat's folder on the host. Needs the host's terminal permission. */
+  async runChatShellCommand(agentId: string, command: string) {
+    if (this.lastServerInfoMessage?.features?.chatShell !== true) {
+      throw new Error("CHAT_SHELL_UNAVAILABLE");
+    }
+    return this.sendNamespacedCorrelatedSessionRequest<"agent.shell.run.response">({
+      message: { type: "agent.shell.run.request", agentId, command },
+      // Above the host's own two-minute limit, so the host's answer arrives first.
+      timeout: 150_000,
+    });
+  }
+
+  private requireAgentMemory(): void {
+    if (this.lastServerInfoMessage?.features?.agentMemory !== true) {
+      throw new Error("AGENT_MEMORY_UNAVAILABLE");
+    }
+  }
+
+  /** What this computer remembers, with the owner's memory settings. */
+  async getAgentMemory() {
+    this.requireAgentMemory();
+    return this.sendNamespacedCorrelatedSessionRequest<"agent_memory.get_state.response">({
+      message: { type: "agent_memory.get_state.request" },
+    });
+  }
+
+  /** An owner edit, setting change or approval; returns the state after it. */
+  async applyAgentMemoryChange(change: AgentMemoryChange) {
+    this.requireAgentMemory();
+    return this.sendNamespacedCorrelatedSessionRequest<"agent_memory.apply_change.response">({
+      message: { type: "agent_memory.apply_change.request", change },
     });
   }
 
@@ -61,6 +118,15 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
     this.requireComputerControl();
     return this.sendNamespacedCorrelatedSessionRequest<"computer.control.get.response">({
       message: { type: "computer.control.get.request", agentId },
+    });
+  }
+
+  async getComputerDesktopPreview(agentId: string) {
+    if (this.lastServerInfoMessage?.features?.computerDesktopPreview !== true) {
+      throw new Error("COMPUTER_CONTROL_UNAVAILABLE");
+    }
+    return this.sendNamespacedCorrelatedSessionRequest<"computer.control.preview.response">({
+      message: { type: "computer.control.preview.request", agentId },
     });
   }
 

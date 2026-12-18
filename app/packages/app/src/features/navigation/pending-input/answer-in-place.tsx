@@ -60,12 +60,13 @@ export function PendingInputAnswerInPlace({
         </Button>
       </View>
       {open
-        ? permissions.map((permission) => (
+        ? permissions.map((permission, index) => (
             <PermissionRequestCard
               key={pendingInputIdentity(serverId, permission)}
               serverId={serverId}
               permission={permission}
               client={client}
+              place={{ list: `answer:${serverId}:${agentId}`, index, count: permissions.length }}
             />
           ))
         : null}

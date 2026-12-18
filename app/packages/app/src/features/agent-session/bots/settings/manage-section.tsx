@@ -93,11 +93,7 @@ export function BotManageSection({
       </SettingsRow>
       <SettingsRow
         label={t("Hidden")}
-        hint={
-          hidden
-            ? t("Under Hidden on your Bots list. Its chats stay readable.")
-            : t("Take it off your Bots list. Nothing is deleted.")
-        }
+        hint={hidden ? t("Under Hidden. Chats stay readable.") : t("Nothing is deleted.")}
         testID="bot-settings-hidden"
       >
         <Switch accessibilityLabel={t("Hidden")} value={hidden} onValueChange={setHidden} />
@@ -106,10 +102,10 @@ export function BotManageSection({
         label={t("Duplicate")}
         hint={
           duplicateResult
-            ? t("Created {{name}}. It starts with no grants, model or chats.", {
+            ? t("Created {{name}}. No grants, model or chats.", {
                 name: duplicateResult,
               })
-            : t("Make your own copy. Its grants and conversations are not copied.")
+            : t("Grants and chats aren't copied.")
         }
         testID="bot-settings-duplicate"
       >
@@ -120,7 +116,7 @@ export function BotManageSection({
       {reset ? (
         <SettingsRow
           label={t("Reset")}
-          hint={planText ?? t("Delete your conversations with it and its scheduled work.")}
+          hint={planText ?? t("Deletes your chats and its scheduled work.")}
           error={reset.failure ?? undefined}
           layout="stacked"
           testID="bot-settings-reset"

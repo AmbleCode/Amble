@@ -1,6 +1,6 @@
 // Showing a Bot's computer beside its own chat: whether the Bot has a browser to show, which
 // workspace browser a device Bot uses, how the pane opens and closes, and the lookups "open the
-// agent's browser" reads. One owner for the current and the new layout, so both open the same
+// agent's browser" reads. One owner for the chat and the Bot panel, so both open the same
 // Computer pane the same way.
 import { useCallback, useEffect, useState } from "react";
 import { setComputerBinding } from "../actions";

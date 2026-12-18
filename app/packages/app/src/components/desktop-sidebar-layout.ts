@@ -20,6 +20,8 @@ const HOSTLESS_APP_CHROME_PATHNAMES = new Set([
   "/artifacts",
   "/customize",
   "/dots",
+  // Shared chats sit in the sidebar, and a guest may have paired no computer.
+  "/shared-chat",
   // The chooser opens before a computer is chosen, so it cannot be a host route.
   "/remote-desktop",
 ]);

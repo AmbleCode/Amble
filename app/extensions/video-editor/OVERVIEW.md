@@ -3,6 +3,7 @@
 Edit imported footage in Amble's main workspace panel, and let the workspace's
 existing Amble agent make the same edits for you. You see every change live in
 the panel; manual edits and agent edits share one project and one undo history.
+With the panel open, the agent can also find captions, silences and beats in a clip.
 
 Import video, audio or images, arrange clips on a multitrack timeline, trim,
 split, reorder, add titles and export a WebM or browser-supported MP4. There is no

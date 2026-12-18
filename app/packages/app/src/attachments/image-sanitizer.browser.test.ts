@@ -85,7 +85,7 @@ describe("actual image metadata removal", () => {
       const result = await sanitizeImageForSend({ data, mimeType });
       expect(atob(result.data).length).toBeLessThanOrEqual(MAX_IMAGE_BYTES);
       const rendered = await pixels(result.data);
-      expect(rendered.width).toBeLessThanOrEqual(1536);
+      expect(rendered.width).toBeLessThanOrEqual(2000);
       expect(rendered.height).toBe(rendered.width);
     },
   );
@@ -113,6 +113,25 @@ describe("actual image metadata removal", () => {
       __setAttachmentStoreForTests(null);
       await store.delete({ attachment });
     }
+  });
+  it.each([
+    [2000, 1125],
+    [3840, 2160],
+  ])("keeps a %i x %i screenshot at up to 2000 px on its long side", async (width, height) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "white";
+    context.fillRect(0, 0, width, height);
+    context.fillStyle = "black";
+    context.font = "16px monospace";
+    for (let line = 0; line < height; line += 20)
+      context.fillText("const answer = await ask(question);".repeat(6), 8, line);
+    const data = canvas.toDataURL("image/png").split(",")[1];
+    const result = await sanitizeImageForSend({ data, mimeType: "image/png" });
+    expect(atob(result.data).length).toBeLessThanOrEqual(MAX_IMAGE_BYTES);
+    expect((await pixels(result.data)).width).toBe(2000);
   });
   it("rejects an invalid output budget before decoding", async () => {
     await expect(

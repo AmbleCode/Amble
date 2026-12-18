@@ -5,6 +5,8 @@ import {
   type BotsLearningService,
 } from "../learning/index.js";
 import type { BotsKnowledgeToolPort } from "../knowledge/index.js";
+import type { BotsPlaybook } from "../knowledge/playbooks.js";
+import { matchPlaybooks, playbookContext } from "../knowledge/playbooks.js";
 import type { BotsPagesService } from "../pages/index.js";
 
 /** Internal owner lookup reveals no content and does not expand the agent's tools. */
@@ -57,6 +59,19 @@ export interface BotsTurnAdmission<Prompt> {
   ): Promise<Prompt>;
   assertRunning(agentId: string): Promise<void>;
 }
+function promptTextOf<Prompt>(prompt: Prompt, read?: (prompt: Prompt) => string): string {
+  if (read) return read(prompt);
+  if (typeof prompt === "string") return prompt;
+  if (!Array.isArray(prompt)) return "";
+  return prompt
+    .flatMap((block) => {
+      if (!block || typeof block !== "object") return [];
+      const value = block as { type?: unknown; text?: unknown };
+      return value.type === "text" && typeof value.text === "string" ? [value.text] : [];
+    })
+    .join("\n");
+}
+
 interface ActiveTurn {
   token: string;
   lease: BotsRuntimeLease;
@@ -74,11 +89,18 @@ export function createBotsTurnAdmission<Prompt>(ports: {
   learning: Pick<BotsLearningService, "prepareTurn">;
   /** Installed skills the Owner switched on for this Bot. Read fresh each turn; failures add nothing. */
   grantedSkills?(agentId: string): Promise<{ id: string; name: string; content: string }[]>;
+  /** Playbooks kept for this Bot, matched once against its first message. Failures add nothing. */
+  playbooks?(agentId: string): Promise<BotsPlaybook[]>;
+  /** Called once, after a chat's first message is admitted. Must not block the turn. */
+  firstMessage?(agentId: string, text: string): void;
+  promptText?(prompt: Prompt): string;
   appendContext(prompt: Prompt, context: string): Prompt;
   stopIfCurrent(agentId: string, runToken: string): Promise<unknown>;
   diagnostic(code: string): void;
 }) {
   const active = new Map<string, ActiveTurn>();
+  const playbookSeen = new Set<string>();
+  const firstTurnSeen = new Set<string>();
   let disposed = false;
   const denied = () => {
     throw new BotsLearningError("BOT_LEARNING_STALE_SNAPSHOT");
@@ -88,6 +110,19 @@ export function createBotsTurnAdmission<Prompt>(ports: {
     if (disposed || !turn || turn.snapshotId !== snapshotId || !turn.isCurrent()) denied();
     await turn!.lease.assertCurrent();
     if (disposed || active.get(agentId) !== turn || !turn!.isCurrent()) denied();
+  };
+  const joinContext = (context: string | null, more: string | null | undefined) => {
+    if (!more) return context;
+    return context ? `${context}\n\n${more}` : more;
+  };
+  const noteFirstMessage = (agentId: string, prompt: Prompt) => {
+    if (!ports.firstMessage || firstTurnSeen.has(agentId)) return;
+    firstTurnSeen.add(agentId);
+    try {
+      ports.firstMessage(agentId, promptTextOf(prompt, ports.promptText));
+    } catch {
+      // Naming a chat never fails or blocks its turn.
+    }
   };
   const admission: BotsTurnAdmission<Prompt> = {
     assertRunning: (agentId) => ports.runtime.assertAgentAllowed(agentId),
@@ -135,11 +170,20 @@ export function createBotsTurnAdmission<Prompt>(ports: {
           // Fail closed: a skill that cannot be read is simply not offered; the turn still runs.
           const granted = await ports.grantedSkills(agentId).catch(() => []);
           const skillContext = botsGrantedSkillContext(granted);
-          if (skillContext) context = context ? `${context}\n\n${skillContext}` : skillContext;
+          context = joinContext(context, skillContext);
+        }
+        if (ports.playbooks && !playbookSeen.has(agentId)) {
+          // Fail open for the turn: unreadable playbooks simply add nothing. Match only once.
+          const available = await ports.playbooks(agentId).catch(() => []);
+          const selected = matchPlaybooks(available, promptTextOf(prompt, ports.promptText));
+          const guides = playbookContext(selected);
+          context = joinContext(context, guides);
         }
         await lease.assertCurrent();
         if (disposed || !isCurrent() || active.get(agentId) !== turn)
           throw new Error("BOT_RUNTIME_CANCELLED");
+        if (ports.playbooks) playbookSeen.add(agentId);
+        noteFirstMessage(agentId, prompt);
         return context ? ports.appendContext(prompt, context) : prompt;
       } catch (error) {
         turn.retire();
@@ -154,6 +198,8 @@ export function createBotsTurnAdmission<Prompt>(ports: {
       disposed = true;
       for (const turn of active.values()) turn.retire();
       active.clear();
+      playbookSeen.clear();
+      firstTurnSeen.clear();
     },
   };
 }

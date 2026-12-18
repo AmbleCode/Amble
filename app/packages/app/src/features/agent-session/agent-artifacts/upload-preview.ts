@@ -167,6 +167,14 @@ export function uploadPreviewRpcMaxBytes(kind: UploadPreviewKind): number | null
   return null;
 }
 
+/** True when a failed preview or token request means the artifact was removed or is gone. */
+export function isArtifactUnavailableError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  return /upload not found|file not found|no file found|no such file|\bENOENT\b|no longer (?:available|exists)|file could not be found/i.test(
+    message,
+  );
+}
+
 export function formatByteSize(byteSize: number | undefined): string | null {
   if (!byteSize || byteSize <= 0) return null;
   if (byteSize < 1024) return `${byteSize} B`;

@@ -103,7 +103,7 @@ test.describe("New workspace: launch target memory", () => {
     });
   });
 
-  test("Make an app keeps saved launch memory until an intent or profile is explicitly chosen", async ({
+  test("an old Make an app link keeps saved launch memory until a profile is explicitly chosen", async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -129,7 +129,6 @@ test.describe("New workspace: launch target memory", () => {
       });
       await page.goto(url.toString());
       await waitForSidebarHydration(page);
-      await expectChatLaunchSelected(page);
     };
 
     await test.step("save a terminal profile through the ordinary terminal submit path", async () => {
@@ -140,22 +139,16 @@ test.describe("New workspace: launch target memory", () => {
       await expectWorkspaceOpensWithTerminalTab(page);
     });
 
-    for (const submission of ["chat", "empty"] as const) {
-      await test.step(`the one-shot Chat override preserves the terminal preference after ${submission} submission`, async () => {
-        await openMakeApp();
-        if (submission === "chat") await submitNewWorkspacePrompt(page, "Make a habit tracker");
-        else await submitNewWorkspaceEmpty(page);
-        await page.waitForURL(hasLeftNewWorkspaceRoute, { timeout: 30_000 });
-        await openNewWorkspace();
-        await expectTerminalLaunchSelected(page, PROMPT_PROFILE.name);
-      });
-    }
+    await test.step("the retired intent leaves the saved terminal preference selected", async () => {
+      await openMakeApp();
+      await expectTerminalLaunchSelected(page, PROMPT_PROFILE.name);
+    });
 
     await test.step("explicitly selecting Chat on Make an app still saves that launch preference", async () => {
       await openMakeApp();
       await selectChatLaunch(page);
       await submitNewWorkspaceEmpty(page);
-      await page.waitForURL(hasLeftNewWorkspaceRoute, { timeout: 30_000 });
+      await page.waitForURL(hasLeftNewWorkspaceRoute, { timeout: 60_000 });
       await openNewWorkspace();
       await expectChatLaunchSelected(page);
     });

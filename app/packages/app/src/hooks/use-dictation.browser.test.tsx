@@ -32,11 +32,6 @@ vi.mock("@/hooks/use-dictation-audio-source", () => ({
     return fixture.audio;
   },
 }));
-vi.mock("@/features/safety/third-party-ai-consent", () => ({
-  isThirdPartyAiAllowed: () => true,
-  THIRD_PARTY_AI_DISABLED_MESSAGE: "Consent required",
-  useThirdPartyAiConsent: { subscribe: () => () => {} },
-}));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>
@@ -104,7 +99,7 @@ function freshAccess() {
         version: 1,
         code: "ready",
         usage: {
-          tier: "free",
+          tier: "guest",
           remainingMs: 300000,
           allowed: true,
           maxAudioMs: 120000,

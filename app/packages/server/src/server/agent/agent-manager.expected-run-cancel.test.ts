@@ -488,6 +488,12 @@ test("revocation while awaiting settlement blocks forced cancellation and permis
   await f.requestPermission();
   const originalTurn = f.turn();
   f.interrupt.mockImplementation(async () => {});
+  // The run never settles, so only the settlement timeout ends the wait. Advance it instead of
+  // sleeping through the real interrupt timeout (it is as long as the test's own time limit).
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
   const waiting = gate();
   let checks = 0;
   let allowed = true;
@@ -503,6 +509,7 @@ test("revocation while awaiting settlement blocks forced cancellation and permis
   const denied = expect(cancel).rejects.toThrow("CALLER_REVOKED");
   await waiting.promise;
   allowed = false;
+  await vi.advanceTimersByTimeAsync(120_000);
   await denied;
   expect(f.interrupt).toHaveBeenCalledOnce();
   expect(f.abortValidation).not.toHaveBeenCalled();

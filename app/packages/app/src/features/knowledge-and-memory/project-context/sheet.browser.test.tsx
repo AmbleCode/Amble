@@ -20,9 +20,14 @@ vi.mock("@/constants/layout", async (importOriginal) => ({
   useIsCompactFormFactor: () => fixture.width < 700,
 }));
 vi.mock("lucide-react-native", async () => {
-  const stub = await vi.importActual<Record<string, unknown>>("lucide-react-native");
-  const web = (await import("lucide-react")) as unknown as Record<string, unknown>;
-  return Object.fromEntries(Object.keys(stub).map((name) => [name, web[name] ?? stub[name]]));
+  try {
+    const stub = await vi.importActual<Record<string, unknown>>("lucide-react-native");
+    const web = (await import("lucide-react")) as unknown as Record<string, unknown>;
+    return Object.fromEntries(Object.keys(stub).map((name) => [name, web[name] ?? stub[name]]));
+  } catch (error) {
+    console.error("[mock-factory lucide-react-native]", (error as Error)?.stack ?? error);
+    throw error;
+  }
 });
 // Real sheet presentation and controls in a browser-hosted Electron viewport.
 // Host/storage adapters supply fixture data; they grant no real computer access.
@@ -47,6 +52,8 @@ vi.mock("@/stores/session-store", () => {
     },
   });
   return {
+    selectAgentTimelineState: () => undefined,
+    getSessionAgentBase: () => null,
     useSessionStore: Object.assign((select: (state: unknown) => unknown) => select(snapshot()), {
       getState: snapshot,
     }),
@@ -56,6 +63,8 @@ vi.mock("@/stores/session-store", () => {
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => false,
+  useHostRuntimeConnectionStatus: () => "offline",
+  useHosts: () => [],
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
 }));
 vi.mock("@/features/mcp/mcp-servers", () => ({
@@ -73,56 +82,62 @@ vi.mock("@/features/knowledge-and-memory/design-context", async (importOriginal)
 }));
 vi.mock("expo-router", () => ({
   usePathname: () => "/",
+  useLocalSearchParams: () => ({}),
   router: { push: vi.fn() },
   useRouter: () => ({ push: vi.fn() }),
 }));
 vi.mock("react-native-unistyles", async () => {
-  const { darkTheme, lightTheme } = await import("@/styles/theme");
-  const { StyleSheet: NativeStyleSheet } = await import("react-native");
-  const current = () => {
-    const theme = fixture.theme === "dark" ? darkTheme : lightTheme;
-    return {
-      ...theme,
-      fontSize: Object.fromEntries(
-        Object.entries(theme.fontSize).map(([key, value]) => [key, value * fixture.fontScale]),
-      ),
-    } as typeof theme;
-  };
-  return {
-    StyleSheet: {
-      ...NativeStyleSheet,
-      create: (
-        styles:
-          | Record<string, unknown>
-          | ((theme: ReturnType<typeof current>) => Record<string, unknown>),
-      ) =>
-        new Proxy(
-          {},
-          {
-            get: (_target, key: string) =>
-              (typeof styles === "function" ? styles(current()) : styles)[key],
-          },
+  try {
+    const { darkTheme, lightTheme } = await import("@/styles/theme");
+    const { StyleSheet: NativeStyleSheet } = await import("react-native");
+    const current = () => {
+      const theme = fixture.theme === "dark" ? darkTheme : lightTheme;
+      return {
+        ...theme,
+        fontSize: Object.fromEntries(
+          Object.entries(theme.fontSize).map(([key, value]) => [key, value * fixture.fontScale]),
         ),
-    },
-    withUnistyles: (
-      Component: ElementType,
-      mapping?: (theme: ReturnType<typeof current>) => object,
-    ) =>
-      function Themed({
-        uniProps,
-        ...props
-      }: {
-        uniProps?: (theme: ReturnType<typeof current>) => object;
-      }) {
-        return createElement(Component, {
-          ...props,
-          ...mapping?.(current()),
-          ...uniProps?.(current()),
-        });
+      } as typeof theme;
+    };
+    return {
+      StyleSheet: {
+        ...NativeStyleSheet,
+        create: (
+          styles:
+            | Record<string, unknown>
+            | ((theme: ReturnType<typeof current>) => Record<string, unknown>),
+        ) =>
+          new Proxy(
+            {},
+            {
+              get: (_target, key: string) =>
+                (typeof styles === "function" ? styles(current()) : styles)[key],
+            },
+          ),
       },
-    useUnistyles: () => ({ theme: current(), rt: {} }),
-    UnistylesRuntime: { themeName: "light", setTheme: () => undefined },
-  };
+      withUnistyles: (
+        Component: ElementType,
+        mapping?: (theme: ReturnType<typeof current>) => object,
+      ) =>
+        function Themed({
+          uniProps,
+          ...props
+        }: {
+          uniProps?: (theme: ReturnType<typeof current>) => object;
+        }) {
+          return createElement(Component, {
+            ...props,
+            ...mapping?.(current()),
+            ...uniProps?.(current()),
+          });
+        },
+      useUnistyles: () => ({ theme: current(), rt: {} }),
+      UnistylesRuntime: { themeName: "light", setTheme: () => undefined },
+    };
+  } catch (error) {
+    console.error("[mock-factory react-native-unistyles]", (error as Error)?.stack ?? error);
+    throw error;
+  }
 });
 
 const mounts: { container: HTMLDivElement; root: Root }[] = [];

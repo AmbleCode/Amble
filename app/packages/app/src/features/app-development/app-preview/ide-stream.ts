@@ -1,4 +1,6 @@
+import { getDesktopHost } from "@/desktop/host";
 import type { RemoteStudioBridge } from "./contracts";
+import { createDesktopIdeStreamBridge } from "./ide-stream-desktop";
 import { createHostedRenderedStudioBridge } from "./hosted-rendered-bridge";
 import { mayUseHostedRendered } from "./hosted-rtc-capability";
 
@@ -13,7 +15,10 @@ let bridge: RemoteStudioBridge | undefined;
  * A newer IDE view replaces the previous one's lease.
  */
 export function getIdeStreamBridge(): RemoteStudioBridge {
-  return (bridge ??= createHostedRenderedStudioBridge());
+  const desktop = getDesktopHost()?.extensions?.vscodiumRemote;
+  return (bridge ??= desktop
+    ? createDesktopIdeStreamBridge(desktop)
+    : createHostedRenderedStudioBridge());
 }
 
 /** The host advertises IDE streaming and rendered previews on this connection. */

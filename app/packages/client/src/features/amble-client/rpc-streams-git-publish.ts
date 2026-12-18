@@ -26,6 +26,7 @@ import {
   type PreviewAccessInvitation,
   type PreviewAccessRevocation,
   type PreviewAccessState,
+  type SharedContentItem,
 } from "@getpaseo/protocol/preview-access";
 import { type PreviewRtcEngineHostMessage } from "@getpaseo/protocol/preview-rtc";
 import { type RenderedPreviewEngineHostMessage } from "@getpaseo/protocol/rendered-preview";
@@ -221,6 +222,18 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
       message: { type: "preview.access.state.request" },
       responseType: "preview.access.state.response",
       selectPayload: (payload) => payload.state,
+    });
+  }
+
+  /** Items add-ons offer for watch-only sharing in one workspace. Creates nothing. */
+  async getPreviewSharedContent(workspaceId: string): Promise<SharedContentItem[]> {
+    this.requirePreviewAccessManagement();
+    // COMPAT(sharedContent): added in v0.2.6; remove after 2027-06-13.
+    if (this.lastServerInfoMessage?.features?.sharedContent !== true) return [];
+    return this.sendCorrelatedSessionRequest({
+      message: { type: "preview.access.content.request", workspaceId },
+      responseType: "preview.access.content.response",
+      selectPayload: (payload) => payload.items,
     });
   }
 

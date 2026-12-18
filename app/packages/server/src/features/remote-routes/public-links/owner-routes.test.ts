@@ -8,7 +8,7 @@ import pino from "pino";
 import { afterEach, expect, it } from "vitest";
 import { createServiceProxySubsystem } from "../../../server/service-proxy.js";
 import { requirePreviewLocalOwner } from "../../mobile-viewer/client-preview/index.js";
-import { createPublicLinkOwnerRoutes } from "./owner-routes.js";
+import { createPublicLinkOwnerRoutes, createPublicLinkUnavailableRoutes } from "./owner-routes.js";
 import { PublicLinkStore } from "./store.js";
 
 const homes: string[] = [];
@@ -163,5 +163,29 @@ it("refuses to enable a service with no route when its inventory entry never rea
   } finally {
     await new Promise<void>((resolve) => ipc.close(() => resolve()));
     before.dispose();
+  }
+});
+
+it("answers the owner on a computer with no public address instead of a 404", async () => {
+  const home = mkdtempSync(path.join(tmpdir(), "amble-public-unset-"));
+  homes.push(home);
+  const app = express();
+  app.use("/api/public-links", createPublicLinkUnavailableRoutes(null));
+  const socketPath =
+    process.platform === "win32"
+      ? `\\\\.\\pipe\\amble-public-unset-${randomUUID()}`
+      : path.join(home, "owner.sock");
+  const ipc = http.createServer(app);
+  await new Promise<void>((resolve) => ipc.listen(socketPath, resolve));
+  try {
+    const read = await request({ socketPath, path: "/api/public-links" });
+    expect(read.status).toBe(200);
+    expect(JSON.parse(read.body)).toEqual({
+      services: [],
+      previouslyPublic: [],
+      disabledReason: "public_address_not_set",
+    });
+  } finally {
+    await new Promise((resolve) => ipc.close(resolve));
   }
 });

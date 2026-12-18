@@ -1,3 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hideProductCodes } from "@getpaseo/protocol/visible-text";
 import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
 import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
 import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
@@ -82,7 +84,7 @@ export function projectAgentSnapshot(agent: Agent): AgentSnapshotPayload {
     ...(agent.usageScopeKey ? { usageScopeKey: agent.usageScopeKey } : {}),
     ...(agent.lastUsage ? { lastUsage: agent.lastUsage } : {}),
     ...(agent.sessionMetrics ? { sessionMetrics: agent.sessionMetrics } : {}),
-    ...(agent.lastError ? { lastError: agent.lastError } : {}),
+    ...(agent.lastError ? { lastError: hideProductCodes(agent.lastError) } : {}),
     title: agent.title,
     labels: agent.labels,
     ...(agent.metadata ? { metadata: agent.metadata } : {}),
@@ -131,7 +133,7 @@ export function normalizeAgentSnapshot(snapshot: AgentSnapshotPayload, serverId:
     usageScopeKey: snapshot.usageScopeKey,
     lastUsage: snapshot.lastUsage,
     sessionMetrics: snapshot.sessionMetrics,
-    lastError: snapshot.lastError ?? null,
+    lastError: snapshot.lastError ? hideProductCodes(snapshot.lastError) : null,
     title: snapshot.title ?? null,
     cwd: snapshot.cwd,
     workspaceId: snapshot.workspaceId,

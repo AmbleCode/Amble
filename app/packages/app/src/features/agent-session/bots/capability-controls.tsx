@@ -12,10 +12,9 @@ export interface BotsPolicyActions {
 }
 
 function capabilityHelp(ready: boolean | undefined, specialist: boolean): string {
-  if (!ready)
-    return "Capability defaults are unavailable until the durable chat handoff is ready. Saved choices are retained.";
+  if (!ready) return "Not available yet. Choices are kept.";
   return specialist
-    ? "Applies to this bot's new chats. Bots defaults also apply."
+    ? "New chats only. Bots defaults also apply."
     : "Defaults for new bots. Each bot can be stricter.";
 }
 const capabilityLabels = {

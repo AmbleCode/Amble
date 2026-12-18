@@ -4,7 +4,6 @@ import { JSDOM } from "jsdom";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { AccountBridge, AccountStatus } from "@/desktop/host";
 import { AccountSection, type AccountSignInBridge } from "./index";
-import { openExternalUrl } from "@/utils/open-external-url";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 
@@ -133,9 +132,8 @@ vi.mock("@/components/ui/button", () => ({
 function makeBridge(
   request: AccountBridge["request"],
   signInWithPassword?: AccountSignInBridge["signInWithPassword"],
-  verificationRequired?: AccountSignInBridge["verificationRequired"],
 ): AccountSignInBridge {
-  return { request, signInWithPassword, verificationRequired };
+  return { request, signInWithPassword };
 }
 
 function makeDirectoryBridge(
@@ -286,16 +284,12 @@ test.each([true, false])(
         status = { ...status, phase: "signed-out", userId: null, email: null };
       return status;
     });
-    const verification = vi.fn(async () => true);
     const button = (label: string) =>
       [...container.querySelectorAll("button")].find((node) => node.textContent === label);
     try {
-      await act(async () =>
-        root.render(<AccountSection bridge={makeBridge(request, undefined, verification)} />),
-      );
+      await act(async () => root.render(<AccountSection bridge={makeBridge(request)} />));
       expect(container.textContent).toContain("Signed in with Google");
       expect(button("Sign out")).toBeDefined();
-      expect(button("Verify account")).toBeDefined();
       expect(button("Compare account")).toBeUndefined();
       expect(button("Hide account reference")).toBeUndefined();
       expect(container.textContent).not.toContain("Account reference");
@@ -303,10 +297,8 @@ test.each([true, false])(
       expect(container.textContent).not.toContain(status.userId);
       expect(container.textContent).toContain(status.email);
       expect(request.mock.calls.map(([input]) => input.action)).toEqual(["status"]);
-      expect(verification).toHaveBeenCalledTimes(1);
       await act(async () => vi.advanceTimersByTimeAsync(5000));
       expect(request.mock.calls.map(([input]) => input.action)).toEqual(["status", "status"]);
-      expect(verification).toHaveBeenCalledTimes(2);
       expect(button("Compare account")).toBeUndefined();
       await act(async () => button("Sign out")!.click());
       expect(request.mock.calls.map(([input]) => input.action)).toEqual([
@@ -569,174 +561,7 @@ test.each(["account", "bridge", "hidden", "retained", "sign-out", "unmount"])(
   },
 );
 
-test("verification polling survives a native window and owns browser focus cleanup", async () => {
-  vi.useFakeTimers();
-  try {
-    for (const isWeb of [false, true]) {
-      accountPlatform.isWeb = isWeb;
-      const dom = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true });
-      vi.stubGlobal("window", dom.window);
-      vi.stubGlobal("document", dom.window.document);
-      vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-      const container = dom.window.document.getElementById("root")!;
-      const root = createRoot(container);
-      const add = vi.spyOn(dom.window, "addEventListener");
-      const remove = vi.spyOn(dom.window, "removeEventListener");
-      if (!isWeb) {
-        Object.defineProperty(dom.window, "addEventListener", { value: undefined });
-        Object.defineProperty(dom.window, "removeEventListener", { value: undefined });
-      }
-      const read = vi.fn(async () => true);
-      const bridge = makeBridge(
-        async () => ({
-          phase: "connected",
-          userId: "fixture-user",
-          email: null,
-          code: null,
-          message: "Connected",
-        }),
-        undefined,
-        read,
-      );
-      let unmounted = false;
-      try {
-        await act(async () => root.render(<AccountSection bridge={bridge} />));
-        expect(container.textContent).toContain("Verify account");
-        expect(read).toHaveBeenCalledTimes(1);
-        await act(async () => vi.advanceTimersByTimeAsync(4999));
-        expect(read).toHaveBeenCalledTimes(1);
-        await act(async () => vi.advanceTimersByTimeAsync(1));
-        expect(read).toHaveBeenCalledTimes(2);
-        const focus = add.mock.calls.find(([event]) => event === "focus");
-        if (isWeb) {
-          expect(focus).toBeDefined();
-          await act(async () => dom.window.dispatchEvent(new dom.window.Event("focus")));
-          expect(read).toHaveBeenCalledTimes(3);
-        } else {
-          expect(window).toBeDefined();
-          expect(window.addEventListener).toBeUndefined();
-          expect(window.removeEventListener).toBeUndefined();
-          expect(focus).toBeUndefined();
-        }
-        await act(async () => root.unmount());
-        unmounted = true;
-        if (isWeb) expect(remove).toHaveBeenCalledWith("focus", focus![1]);
-        else expect(remove.mock.calls.some(([event]) => event === "focus")).toBe(false);
-        const calls = read.mock.calls.length;
-        await act(async () => {
-          dom.window.dispatchEvent(new dom.window.Event("focus"));
-          await vi.advanceTimersByTimeAsync(10000);
-        });
-        expect(read).toHaveBeenCalledTimes(calls);
-      } finally {
-        if (!unmounted) await act(async () => root.unmount());
-        add.mockRestore();
-        remove.mockRestore();
-        dom.window.close();
-        vi.unstubAllGlobals();
-      }
-    }
-  } finally {
-    accountPlatform.isWeb = true;
-    vi.useRealTimers();
-  }
-});
-
-test("flagged Settings opens the fixed verification page and clears completed verification", async () => {
-  vi.useFakeTimers();
-  vi.stubGlobal("React", React);
-  const dom = new JSDOM('<div id="root"></div>');
-  vi.stubGlobal("window", dom.window);
-  vi.stubGlobal("document", dom.window.document);
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  const container = dom.window.document.getElementById("root")!,
-    root = createRoot(container);
-  let status: AccountStatus = {
-    phase: "connected",
-    userId: "fixture-user",
-    email: "private@example.test",
-    code: null,
-    message: "Connected",
-  };
-  let required = true;
-  const bridge = makeBridge(
-    async () => status,
-    undefined,
-    vi.fn(async () => required),
-  );
-  const open = vi.mocked(openExternalUrl);
-  open.mockRejectedValueOnce(new Error("private operating-system detail"));
-  try {
-    await act(async () => root.render(<AccountSection bridge={bridge} />));
-    const button = [...container.querySelectorAll("button")].find(
-      (node) => node.textContent === "Verify account",
-    )!;
-    await act(async () => button.click());
-    expect(open).toHaveBeenCalledWith("https://www.amblecode.com/account/verify");
-    expect(container.textContent).toContain("ACCOUNT_VERIFICATION_OPEN_FAILED");
-    expect(container.textContent).not.toContain("private operating-system detail");
-    await act(async () => button.click());
-    expect(container.textContent).toContain("Complete verification in your browser");
-    required = false;
-    await act(async () => vi.advanceTimersByTimeAsync(5000));
-    expect(container.textContent).not.toContain("Verify account");
-    required = true;
-    await act(async () => vi.advanceTimersByTimeAsync(5000));
-    expect(container.textContent).toContain("Verify account");
-    status = { ...status, phase: "signed-out", userId: null };
-    await act(async () => vi.advanceTimersByTimeAsync(5000));
-    expect(container.textContent).not.toContain("Verify account");
-    expect(container.textContent).not.toContain("ACCOUNT_VERIFICATION_OPEN_FAILED");
-  } finally {
-    await act(async () => root.unmount());
-    dom.window.close();
-    vi.unstubAllGlobals();
-    vi.useRealTimers();
-    open.mockReset().mockResolvedValue(undefined);
-  }
-});
-
-test.each(["ordinary", "unsupported", "unavailable", "malformed"])(
-  "%s account does not offer a bot check",
-  async (kind) => {
-    vi.useFakeTimers();
-    const dom = new JSDOM('<div id="root"></div>');
-    vi.stubGlobal("window", dom.window);
-    vi.stubGlobal("document", dom.window.document);
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    const container = dom.window.document.getElementById("root")!;
-    const root = createRoot(container);
-    const bridge = makeBridge(
-      async () => ({
-        phase: "connected",
-        userId: "fixture-user",
-        email: null,
-        code: null,
-        message: "Connected",
-      }),
-      undefined,
-      kind === "unsupported"
-        ? undefined
-        : async () => {
-            if (kind === "unavailable") throw new Error("private service detail");
-            return kind === "malformed" ? ("true" as unknown as boolean) : false;
-          },
-    );
-    try {
-      await act(async () => root.render(<AccountSection bridge={bridge} />));
-      expect(container.textContent).toContain("Sign out");
-      expect(container.textContent).not.toContain("Verify account");
-      expect(container.textContent).not.toContain("private service detail");
-    } finally {
-      await act(async () => root.unmount());
-      dom.window.close();
-      vi.unstubAllGlobals();
-      vi.useRealTimers();
-    }
-  },
-);
-
-test("late bot-check replies cannot cross accounts and hidden panels pause reads", async () => {
+test("a connected account does not offer a bot check", async () => {
   vi.useFakeTimers();
   const dom = new JSDOM('<div id="root"></div>');
   vi.stubGlobal("window", dom.window);
@@ -744,46 +569,17 @@ test("late bot-check replies cannot cross accounts and hidden panels pause reads
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const container = dom.window.document.getElementById("root")!;
   const root = createRoot(container);
-  let userId = "account-a";
-  let finish!: (required: boolean) => void;
-  const read = vi
-    .fn<NonNullable<AccountBridge["verificationRequired"]>>()
-    .mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          finish = resolve;
-        }),
-    )
-    .mockResolvedValue(false);
-  const bridge = makeBridge(
-    async () => ({
-      phase: "connected",
-      userId,
-      email: null,
-      code: null,
-      message: "Connected",
-    }),
-    undefined,
-    read,
-  );
-  const render = (visible: boolean) =>
-    root.render(
-      <PanelVisibilityProvider visible={visible}>
-        <AccountSection bridge={bridge} />
-      </PanelVisibilityProvider>,
-    );
+  const bridge = makeBridge(async () => ({
+    phase: "connected",
+    userId: "fixture-user",
+    email: null,
+    code: null,
+    message: "Connected",
+  }));
   try {
-    await act(async () => render(true));
-    userId = "account-b";
-    await act(async () => vi.advanceTimersByTimeAsync(5000));
-    await act(async () => finish(true));
+    await act(async () => root.render(<AccountSection bridge={bridge} />));
+    expect(container.textContent).toContain("Sign out");
     expect(container.textContent).not.toContain("Verify account");
-    await act(async () => render(false));
-    const calls = read.mock.calls.length;
-    await act(async () => vi.advanceTimersByTimeAsync(15000));
-    expect(read).toHaveBeenCalledTimes(calls);
-    await act(async () => render(true));
-    expect(read).toHaveBeenCalledTimes(calls + 1);
   } finally {
     await act(async () => root.unmount());
     dom.window.close();

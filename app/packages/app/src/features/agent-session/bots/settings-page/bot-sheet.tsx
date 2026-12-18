@@ -13,6 +13,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { BotsPolicyControls, type BotsPolicyActions } from "../capability-controls";
 import type { Dot, DotsData } from "../model";
+import { BotToolsAndSkills } from "./bot-tools";
 import { BotAccessNotice, ConnectionModeControl, saveError } from "./connections";
 import type { BotAccessModel, BotAccessState, BotSettingsRow } from "./model";
 import type { BotAccessAvailability } from "./use-bot-access";
@@ -132,6 +133,8 @@ export function BotOverridesSheet({
   title,
   data,
   dot,
+  serverId,
+  admin,
   policy,
   availability,
   state,
@@ -144,6 +147,9 @@ export function BotOverridesSheet({
   data: DotsData;
   /** Absent when this device does not know the Bot. */
   dot: Dot | undefined;
+  serverId: string;
+  /** The viewer administers this computer: its connection modes and Bot policy are theirs to set. */
+  admin: boolean;
   policy: BotsPolicyActions;
   availability: BotAccessAvailability;
   state: BotAccessState;
@@ -157,25 +163,28 @@ export function BotOverridesSheet({
   return (
     <AdaptiveModalSheet visible onClose={onClose} header={header} testID="bot-settings-sheet">
       <View>
-        <BotConnections row={row} availability={availability} state={state} model={model} />
-        {dot ? (
-          <>
-            <SettingsSection title={t("botsSettings.newChats")}>
-              <SettingsCard>
-                <View style={styles.block}>
-                  <BotsPolicyControls data={data} actions={policy} dot={dot} />
-                </View>
-              </SettingsCard>
-            </SettingsSection>
+        {admin ? (
+          <BotConnections row={row} availability={availability} state={state} model={model} />
+        ) : null}
+        {dot ? <BotToolsAndSkills data={data} dot={dot} serverId={serverId} /> : null}
+        {dot && admin ? (
+          <SettingsSection title={t("botsSettings.newChats")}>
             <SettingsCard>
-              <SettingsDetailRow
-                label={t("botsSettings.openBotSettings")}
-                hint={t("botsSettings.openBotSettingsHint")}
-                onPress={openBot}
-                testID="bot-sheet-open-bot"
-              />
+              <View style={styles.block}>
+                <BotsPolicyControls data={data} actions={policy} dot={dot} />
+              </View>
             </SettingsCard>
-          </>
+          </SettingsSection>
+        ) : null}
+        {dot ? (
+          <SettingsCard>
+            <SettingsDetailRow
+              label={t("botsSettings.openBotSettings")}
+              hint={t("botsSettings.openBotSettingsHint")}
+              onPress={openBot}
+              testID="bot-sheet-open-bot"
+            />
+          </SettingsCard>
         ) : null}
       </View>
     </AdaptiveModalSheet>

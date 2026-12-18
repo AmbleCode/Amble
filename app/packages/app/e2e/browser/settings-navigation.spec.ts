@@ -87,6 +87,7 @@ import { expectAppRoute } from "../support/helpers/route-assertions";
 import { clickNewChat, gotoWorkspace } from "../support/helpers/launcher";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { openAccountMenu } from "../support/helpers/quick-access";
+import { expectMobileAgentSidebarHidden, revealSidebarAction } from "../support/helpers/sidebar";
 
 async function openWorkspace(
   page: import("@playwright/test").Page,
@@ -184,8 +185,10 @@ test.describe("Settings sidebar scroll position", () => {
     await openSettings(page);
     await openSettingsSection(page, "appearance");
     await scrollSettingsSidebarToEnd(page);
-    const offset = await changeSettingsInterfaceFontSizeKeepingSidebarPosition(page, 20);
-    await openSettingsHostSection(page, getServerId(), "ai");
+    await changeSettingsInterfaceFontSizeKeepingSidebarPosition(page, 20);
+    // The position holds across sections of one scope; the other scope starts collapsed.
+    const offset = await revealSettingsSidebarSection(page, "about");
+    await openSettingsSection(page, "about");
     await expectSettingsSidebarScrollOffset(page, offset);
   });
 
@@ -196,6 +199,11 @@ test.describe("Settings sidebar scroll position", () => {
     await openSettings(page);
 
     await test.step("scrolls the sidebar and detail pane independently", async () => {
+      // The position holds within one scope, so take it on a computer page.
+      // Load the AI page once first, so anything its first visit adds is there before measuring.
+      await openSettingsHostSection(page, getServerId(), "ai");
+      await expect(page.getByTestId("host-page-providers-card")).toBeVisible();
+      await openSettingsHostSection(page, getServerId(), "terminals");
       const sidebarOffset = await scrollSettingsSidebarToEnd(page);
       await openSettingsHostSection(page, getServerId(), "ai");
       await expect(page.getByTestId("host-page-providers-card")).toBeVisible();
@@ -229,16 +237,23 @@ test.describe("Settings sidebar scroll position", () => {
       }
 
       const sidebar = page.getByTestId("settings-sidebar");
+      await openSettingsSection(page, "about");
+      await expect(page.getByTestId("settings-scope-computer")).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      );
       const appScrollTop = await revealSettingsSidebarSection(page, "about");
       await expect(sidebar.getByRole("button", { name: "About", exact: true })).toBeInViewport();
-
-      await openSettingsSection(page, "about");
       await expectAboutContent(page);
       await expectDiagnosticsContent(page);
       await expectSettingsSidebarScrollOffset(page, appScrollTop);
 
+      // Playwright scrolls a clipped button into view before clicking it, which would move the
+      // offset this step checks. Scroll up first so Shortcuts is fully visible.
+      await scrollSettingsSidebarUp(page, 60);
+      await expectSettingsSidebarScrollOffset(page, appScrollTop - 60);
       await openSettingsSection(page, "shortcuts");
-      await expectSettingsSidebarScrollOffset(page, appScrollTop);
+      await expectSettingsSidebarScrollOffset(page, appScrollTop - 60);
     });
   });
 });
@@ -635,7 +650,8 @@ test.describe("Settings — compact master-detail", () => {
     withWorkspace,
   }, testInfo) => {
     const workspace = await withWorkspace({ prefix: "settings-sidebar-continuity-" });
-    for (let i = 0; i < 12; i++) await withWorkspace({ prefix: "settings-sidebar-scroll-" });
+    // Enough rows to overflow the phone's workspace list, which the captured offset needs.
+    for (let i = 0; i < 18; i++) await withWorkspace({ prefix: "settings-sidebar-scroll-" });
     await openWorkspace(page, workspace);
     await openCompactSidebar(page);
     await expectCompactSidebarOpen(page);
@@ -705,7 +721,7 @@ test.describe("Settings — compact master-detail", () => {
     await goBackInSettings(page);
     await expectCompactSettingsList(page);
     await closeCompactSettings(page);
-    await expect(page.getByRole("button", { name: "Close sidebar", exact: true })).toBeHidden();
+    await expectMobileAgentSidebarHidden(page);
     await expect(
       page.getByRole("button", { name: "Open menu", exact: true }).first(),
     ).toBeInViewport();
@@ -789,7 +805,7 @@ test.describe("Settings — compact master-detail", () => {
 
     await openWorkspace(page, workspace);
     await page.getByRole("button", { name: "Open menu", exact: true }).click();
-    await page.getByTestId("sidebar-hosts-trigger").click();
+    await (await revealSidebarAction(page, "sidebar-hosts-trigger")).click();
     await sidebarHostRowButton(page).click();
 
     await expectAppRoute(page, buildSettingsHostSectionRoute(getServerId(), "daemon"));

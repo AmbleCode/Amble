@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import type { Logger } from "pino";
 import type {
@@ -30,6 +31,18 @@ const DEFAULT_UPDATE_CHECK_TIMEOUT_MS = 25_000;
 const DEFAULT_UPDATE_CHECK_CACHE_MS = 60 * 60_000;
 /** Characters of updater output kept per update; older output is dropped first. */
 export const DEFAULT_UPDATE_OUTPUT_LIMIT = 64 * 1024;
+
+/** The copies of provider CLIs that Amble installed itself, and how they move forward. */
+export interface ManagedProviderCopies {
+  /** Null when the provider's configured command is not Amble's own copy. */
+  find(provider: string): Promise<{
+    label: string;
+    installedVersion: string | null;
+    targetVersion: string;
+    updateAvailable: boolean;
+  } | null>;
+  update(provider: string, signal: AbortSignal): Promise<ProviderUpdateResult>;
+}
 
 export interface ProviderInstallationsOptions {
   logger: Logger;
@@ -100,6 +113,7 @@ export class ProviderInstallations {
   private readonly refreshProvider: ProviderInstallationsOptions["refreshProvider"];
   private readonly updateOutputLimit: number;
   private readonly now: () => number;
+  private managedCopies: ManagedProviderCopies | undefined;
   private readonly updates = new Map<AgentProvider, ProviderUpdateOperation>();
   private readonly updateListeners = new Map<AgentProvider, Set<ProviderUpdateListener>>();
   private readonly runningUpdates = new Set<AbortController>();
@@ -122,6 +136,11 @@ export class ProviderInstallations {
     this.refreshProvider = options.refreshProvider;
     this.updateOutputLimit = options.updateOutputLimit ?? DEFAULT_UPDATE_OUTPUT_LIMIT;
     this.now = options.now ?? Date.now;
+  }
+
+  /** Sends checks and updates of Amble's own copies to the host instead of the CLI's updater. */
+  useManagedCopies(copies: ManagedProviderCopies): void {
+    this.managedCopies = copies;
   }
 
   /** Links and installed state, or null when the provider declares no installation contract. */
@@ -170,7 +189,13 @@ export class ProviderInstallations {
         result.status === "current" || result.status === "available"
           ? this.updateCheckCacheMs
           : this.inspectCacheMs,
-      run: (context) => checkForUpdates.call(installation, { ...context, installedVersion }),
+      run: async (context) => {
+        const copy = await this.managedCopies?.find(provider);
+        if (!copy) return checkForUpdates.call(installation, { ...context, installedVersion });
+        return copy.updateAvailable
+          ? { status: "available", versions: [copy.targetVersion] }
+          : { status: "current" };
+      },
       failed: (message) => ({ status: "error" as const, message }),
     });
   }
@@ -199,8 +224,16 @@ export class ProviderInstallations {
         }),
     });
     this.updates.set(provider, operation);
-    void this.runUpdate(provider, client, operation, (context) =>
-      update.call(installation, context),
+    const copies = this.managedCopies;
+    const own = (context: AgentClientUpdateContext) => update.call(installation, context);
+    void this.runUpdate(
+      provider,
+      client,
+      operation,
+      copies
+        ? async (context) =>
+            (await copies.find(provider)) ? copies.update(provider, context.signal) : own(context)
+        : own,
     );
     return operation.snapshot();
   }

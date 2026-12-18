@@ -5,11 +5,11 @@ type LocalOwnerFeature =
   | "client-preview"
   | "remote-access"
   | "account-access"
-  | "managed-voice"
   | "managed-ai"
   | "locked-host"
   | "web-access"
   | "browser-access"
+  | "browser-press-guard"
   | "computer-use"
   | "public-links"
   | "manager-lifecycle"
@@ -18,7 +18,6 @@ type LocalOwnerFeature =
 function unavailableError(feature: LocalOwnerFeature): Error {
   return new Error(
     {
-      "managed-voice": "VOICE_UNAVAILABLE",
       "managed-ai": "MANAGED_AI_UNAVAILABLE",
       "account-access": "ACCOUNT_ACCESS_UNAVAILABLE",
       "client-preview": "PREVIEW_HOST_UNAVAILABLE",
@@ -26,6 +25,7 @@ function unavailableError(feature: LocalOwnerFeature): Error {
       "locked-host": "PREVIEW_HOST_UNAVAILABLE",
       "web-access": "PREVIEW_HOST_UNAVAILABLE",
       "browser-access": "PREVIEW_HOST_UNAVAILABLE",
+      "browser-press-guard": "PREVIEW_HOST_UNAVAILABLE",
       "computer-use": "PREVIEW_HOST_UNAVAILABLE",
       "public-links": "PUBLIC_LINK_UNAVAILABLE",
       "cross-host-agent": "CROSS_HOST_BRIDGE_UNAVAILABLE",

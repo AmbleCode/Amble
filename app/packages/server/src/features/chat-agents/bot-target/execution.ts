@@ -56,6 +56,8 @@ export interface ChannelBotTargetDependencies {
     /** Starting, running or between the two: anything a new turn would cut across. */
     hasInFlightRun(agentId: string): boolean;
     loadStoredAgentHistory(agentId: string): Promise<unknown>;
+    /** Somebody outside Amble is about to write into this chat. */
+    outsideMessage?(agentId: string): Promise<void>;
     streamAgent(
       agentId: string,
       prompt: AgentPromptInput,
@@ -274,6 +276,7 @@ export function createChannelBotTargetExecution(
     let text = "";
     let complete = false;
     try {
+      await deps.agents.outsideMessage?.(conversation.agentId);
       // No remote execution actor: a sender outside Amble never acts as the Owner.
       const events = deps.agents.streamAgent(conversation.agentId, renderOutsideMessage(message), {
         clientMessageId: `channel-${message.eventId}`,

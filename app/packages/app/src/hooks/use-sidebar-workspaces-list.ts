@@ -23,6 +23,7 @@ import {
 } from "./sidebar-workspaces-view-model";
 import { usePreserveSyncedSidebarFilters } from "@/features/account-billing/account-list-sync";
 import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
+import { useChatProjectPreferences } from "@/projects/use-chat-project-preferences";
 
 export {
   appendMissingOrderKeys,
@@ -156,6 +157,7 @@ export function useSidebarWorkspacesList(options?: {
       ? workspaceSort
       : undefined;
   const { projects: hostProjects } = useWorkspaceStructure(directoryServerIds, sort);
+  useChatProjectPreferences(hostProjects);
 
   const selectPlacements = useMemo(createSidebarWorkspacePlacementSelector, []);
   const sidebarModel = useMemo(

@@ -86,6 +86,10 @@ test("billing IPC only accepts a known action, the monthly interval and a known 
     { action: "checkout", interval: "year", tier: "business", seats: 2.5 },
     { action: "checkout", interval: "year", tier: "ai", seats: 3 },
     { action: "status", seats: 3 },
+    { action: "status", founding: true },
+    { action: "checkout", interval: "month", tier: "premium", founding: false },
+    { action: "checkout", interval: "year", tier: "premium", founding: true },
+    { action: "checkout", interval: "month", tier: "ai", founding: true },
     { action: "checkout", interval: "month", tier: "enterprise" },
     { action: "portal", tier: "ai" },
     // The Amble Cloud add-on is selectable at checkout only, never as a plan change or elsewhere.
@@ -116,21 +120,28 @@ test("billing IPC delegates validated actions to the private controller", async 
   await handler("trusted", { action: "checkout", interval: "month", tier: "ai" });
   await handler("trusted", { action: "checkout", interval: "month", tier: "cloud" });
   await handler("trusted", { action: "checkout", interval: "year", tier: "premium" });
+  await handler("trusted", {
+    action: "checkout",
+    interval: "month",
+    tier: "premium",
+    founding: true,
+  });
   await handler("trusted", { action: "checkout", interval: "year", tier: "business", seats: 4 });
   await handler("trusted", { action: "portal" });
   await handler("trusted", { action: "upgrade", tier: "ai" });
   await handler("trusted", { action: "referral" });
   await handler("trusted", { action: "redeem", code: "LYRE-7K2M9Q" });
   expect(billing.mock.calls).toEqual([
-    ["status", undefined, undefined, undefined, undefined],
-    ["checkout", "month", undefined, undefined, undefined],
-    ["checkout", "month", "ai", undefined, undefined],
-    ["checkout", "month", "cloud", undefined, undefined],
-    ["checkout", "year", "premium", undefined, undefined],
-    ["checkout", "year", "business", undefined, 4],
-    ["portal", undefined, undefined, undefined, undefined],
-    ["upgrade", undefined, "ai", undefined, undefined],
-    ["referral", undefined, undefined, undefined, undefined],
-    ["redeem", undefined, undefined, "LYRE-7K2M9Q", undefined],
+    ["status", undefined, undefined, undefined, undefined, undefined],
+    ["checkout", "month", undefined, undefined, undefined, undefined],
+    ["checkout", "month", "ai", undefined, undefined, undefined],
+    ["checkout", "month", "cloud", undefined, undefined, undefined],
+    ["checkout", "year", "premium", undefined, undefined, undefined],
+    ["checkout", "month", "premium", undefined, undefined, true],
+    ["checkout", "year", "business", undefined, 4, undefined],
+    ["portal", undefined, undefined, undefined, undefined, undefined],
+    ["upgrade", undefined, "ai", undefined, undefined, undefined],
+    ["referral", undefined, undefined, undefined, undefined, undefined],
+    ["redeem", undefined, undefined, "LYRE-7K2M9Q", undefined, undefined],
   ]);
 });

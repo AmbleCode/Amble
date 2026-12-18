@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -111,6 +112,42 @@ describe("selectSubagentsForParent", () => {
       );
     } finally {
       useSessionStore.getState().clearSession("server-2");
+    }
+  });
+
+  it("groups a cross-computer grandchild under the child that created it, not the root", () => {
+    const child = makeAgent({
+      id: "child",
+      serverId: "server-2",
+      labels: { "paseo.parent-agent-id": "root", "paseo.parent-server-id": SERVER_ID },
+    });
+    const grandchild = makeAgent({
+      id: "grandchild",
+      serverId: "server-3",
+      labels: { "paseo.parent-agent-id": "child", "paseo.parent-server-id": "server-2" },
+    });
+    setAgents([]);
+    for (const [id, agent] of [
+      ["server-2", child],
+      ["server-3", grandchild],
+    ] as const) {
+      useSessionStore.getState().initializeSession(id, null as unknown as DaemonClient);
+      useSessionStore.getState().setAgents(id, new Map([[agent.id, agent]]));
+    }
+    try {
+      const rowsFor = (serverId: string, parentAgentId: string) =>
+        selectSubagentsForParent(
+          useSessionStore.getState(),
+          { serverId, parentAgentId },
+          EMPTY_PENDING_ARCHIVE_IDS,
+        ).map((row) => (row.kind === "paseo" ? row.address : null));
+      expect(rowsFor(SERVER_ID, "root")).toEqual([{ serverId: "server-2", agentId: "child" }]);
+      expect(rowsFor("server-2", "child")).toEqual([
+        { serverId: "server-3", agentId: "grandchild" },
+      ]);
+    } finally {
+      useSessionStore.getState().clearSession("server-2");
+      useSessionStore.getState().clearSession("server-3");
     }
   });
 

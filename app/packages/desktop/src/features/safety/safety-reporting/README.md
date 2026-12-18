@@ -15,6 +15,9 @@ existing server guard and SQL are unchanged: zero retention is rejected, resolve
 marks reviewed, and expiry prune is manual. See the corrected privacy operations
 runbook for prerequisites; disabling does not erase historical rows or backups.
 
+Since 0.2.6 this bridge serves Shared-app About only; desktop chat replies have no
+report button.
+
 Retention map: About reporting section and response report button remain in their
 existing owners but render no entry while off; a directly mounted form is also
 hidden without creating a transport. Other Settings/response content, navigation,

@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
  * Phase 11: Wait Command Tests
@@ -194,7 +195,7 @@ try {
       assert.notStrictEqual(result.exitCode, 0, "wait should fail for an unknown ID");
       const { error } = JSON.parse(result.stderr);
       assert.strictEqual(error.code, "AGENT_NOT_FOUND", result.stderr);
-      assert.match(error.details, /paseo ls/);
+      assert.match(error.details, /amble ls/);
     } finally {
       await daemon.stop();
     }

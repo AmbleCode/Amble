@@ -62,6 +62,10 @@
       "types": "./dist/daemon-client-websocket-transport.d.ts",
       "default": "./dist/daemon-client-websocket-transport.js"
     },
+    "./internal/preview-transport": {
+      "types": "./dist/preview-transport.d.ts",
+      "default": "./dist/preview-transport.js"
+    },
     "./internal/liveness-policy": {
       "types": "./dist/liveness-policy.d.ts",
       "default": "./dist/liveness-policy.js"

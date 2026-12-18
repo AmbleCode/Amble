@@ -82,3 +82,42 @@ test("the person-facts result parses and is rejected with extra fields", () => {
     }).success,
   ).toBe(true);
 });
+
+test("standing intent list and cancel are strict, owner-session requests and a typed result", () => {
+  for (const request of [{ action: "intent_list" }, { action: "intent_cancel", intentId: "i1" }]) {
+    expect(BotKnowledgeAnyRequestSchema.safeParse(request).success).toBe(true);
+    expect(SessionInboundMessageSchema.safeParse(envelope(request)).success).toBe(true);
+    // Not a Bot-scoped request: an agent's knowledge tools can never name them.
+    expect(BotKnowledgeRequestSchema.safeParse(request).success).toBe(false);
+  }
+  expect(
+    BotKnowledgeAnyRequestSchema.safeParse({ action: "intent_list", agentId: "extra-authority" })
+      .success,
+  ).toBe(false);
+  expect(BotKnowledgeAnyRequestSchema.safeParse({ action: "intent_cancel" }).success).toBe(false);
+  const intent = {
+    id: "i1",
+    description: "Confirm the rollback owner",
+    triggerKeywords: ["launch checklist"],
+    scope: "channel",
+    senderScope: "sender",
+    status: "armed",
+    expiresAt: 2_000_000_000_000,
+    maxFires: 3,
+    fireCount: 0,
+    cooldownSeconds: 86_400,
+    lastFiredAt: null,
+    createdAt: 1_700_000_000_000,
+    botId: "b1",
+  };
+  expect(
+    BotKnowledgeResultSchema.safeParse({ type: "standing-intents", intents: [intent] }).success,
+  ).toBe(true);
+  // The list never carries an owner key or a chat identity.
+  expect(
+    BotKnowledgeResultSchema.safeParse({
+      type: "standing-intents",
+      intents: [{ ...intent, creatorSender: "telegram:alice" }],
+    }).success,
+  ).toBe(false);
+});

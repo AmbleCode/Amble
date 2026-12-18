@@ -1,3 +1,4 @@
+import { SPACE_ACCESS_NEEDED } from "../pages/access-hint.js";
 import { z } from "zod";
 import {
   BotResponsibilityCreateRequestSchema,
@@ -81,11 +82,13 @@ export function registerBotsResponsibilityToolsInScope(
       definition.name,
       { description: definition.description, inputSchema: definition.schema },
       async (raw, context) => {
+        let admitted = false;
         try {
           if (!caller || context.signal?.aborted)
             throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
           const access = await port.resolveAccess(caller);
           assertSelfCaller(access, caller);
+          admitted = true;
           let result;
           if (definition.kind === "check")
             result = await port.service.checkSourceRule(
@@ -142,7 +145,11 @@ export function registerBotsResponsibilityToolsInScope(
             content: [
               {
                 type: "text",
-                text: code,
+                // Only a call that was never admitted is about access; later ones are not.
+                text:
+                  code === "BOT_RESPONSIBILITY_DENIED" && !admitted
+                    ? `${code}: ${SPACE_ACCESS_NEEDED}`
+                    : code,
               },
             ],
           };

@@ -7,6 +7,7 @@ const prepare = {
   action: "prepare" as const,
   token,
   browserId: "browser",
+  serverId: "server",
   workspaceId: "workspace",
   webContentsId: 202,
   previousWebContentsId: 101,
@@ -14,9 +15,14 @@ const prepare = {
 function fixture() {
   const registry = new PaseoBrowserWebviewRegistry();
   registry.registerWebContents({ webContentsId: 101, browserId: "browser", hostWebContentsId: 1 });
-  registry.registerWorkspace({ browserId: "browser", workspaceId: "workspace" });
+  registry.registerWorkspace({
+    browserId: "browser",
+    serverId: "server",
+    workspaceId: "workspace",
+  });
   registry.setWorkspaceActiveBrowser({
     browserId: "browser",
+    serverId: "server",
     workspaceId: "workspace",
     hostWebContentsId: 1,
   });
@@ -58,7 +64,12 @@ it("retains canonical automation mapping until commit, and cancels back to the o
   expect(f.current()).toBe(202);
   f.switches.handle({ id: 1 }, { action: "cancel", token });
   expect(f.current()).toBe(101);
-  expect(f.registry.getActiveBrowserIdForWorkspaceInHostWindow(1, "workspace")).toBe("browser");
+  expect(
+    f.registry.getActiveBrowserIdForWorkspaceInHostWindow(1, {
+      serverId: "server",
+      workspaceId: "workspace",
+    }),
+  ).toBe("browser");
 });
 it("a timeout cancellation wins over delayed prepare/commit and cannot replace another host's guest", () => {
   const f = fixture();

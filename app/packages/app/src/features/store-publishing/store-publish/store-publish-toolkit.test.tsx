@@ -49,10 +49,12 @@ vi.mock("react-native-unistyles", () => ({
   withUnistyles: (Component: unknown) => Component,
   useUnistyles: () => ({ theme: {} }),
 }));
-vi.mock("lucide-react-native", () => {
+vi.mock("lucide-react-native", async (importOriginal) => {
   const Stub = () => null;
   const Check = () => React.createElement("span", { "data-testid": "icon-check" });
+  // Shared UI imports further icons; keep the real ones and stub only the icons this suite asserts on.
   return {
+    ...(await importOriginal<typeof import("lucide-react-native")>()),
     ArrowLeft: Stub,
     Check,
     ChevronRight: Stub,

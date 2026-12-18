@@ -23,6 +23,8 @@ export const GITHUB_PANEL_INSTALL_ENTRY: PluginDirectoryEntry = {
   verification: { status: "not-tested", foundationVersion: "0.11.2" },
 };
 
+export const GITHUB_PANEL_ENTRIES: readonly PluginDirectoryEntry[] = [GITHUB_PANEL_INSTALL_ENTRY];
+
 export type GithubPluginAction =
   | { kind: "install"; label: string; disabledReason: string | null }
   | { kind: "enable"; label: string; disabledReason: string | null }

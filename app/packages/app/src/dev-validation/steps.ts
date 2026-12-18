@@ -181,12 +181,12 @@ export function deriveValidationSteps(
     {
       id: "voice-off",
       status: gatedStatus(context.hostAConnected, attempts.voiceOff),
-      detail: "Consent OFF: dictation must refuse before audio reaches Groq.",
+      detail: "Speech off on the computer: dictation must refuse and say why.",
     },
     {
       id: "voice-on",
       status: deriveVoiceOnStatus(context, attempts),
-      detail: "Consent ON: the managed-voice gate must allow dictation.",
+      detail: "Speech on: dictation must use the computer's own speech model.",
     },
     {
       id: "sample-app",

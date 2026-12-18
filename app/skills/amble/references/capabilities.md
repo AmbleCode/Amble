@@ -124,7 +124,26 @@ than whole-desktop capture or a published release.
    with its exact `targetId`. An optional browser URL or fresh snapshot ref can
    navigate or scroll that view. New tabs open in the background.
 
-Native app/simulator previews, browser navigation options, screen sizing, built
+Native app previews (iOS Simulator, Android emulator) have their own tools, offered
+with the browser tools and under the same switch:
+
+- `preview_list` shows this workspace's native previews with their state and device
+  screen size, and its web previews with their URLs. `includeAvailable` also lists
+  the targets that can be started.
+- `preview_start` builds and launches a target and `preview_stop` stops one you
+  started. Follow a build with `preview_list` or `preview_logs`.
+- `preview_screenshot`, then `preview_tap`, `preview_swipe` and `preview_type` with
+  pixels of that screenshot; `preview_rotate`; `preview_press_button` for home,
+  action or the watch crown where the device has them.
+- `preview_logs` gives the failure code, failed build steps, compiler issues and
+  the app's runtime console summaries.
+
+Viewing needs the view grant of the person who started the agent, and control their
+control grant; that person must be connected. Do not restart or stop a preview a
+person or another agent started. Report a refusal with the reason the tool gives.
+A web preview is an ordinary browser tab: use the `browser_*` tools.
+
+Browser navigation options, screen sizing, built
 apps and file/artifact previews retain their app preview controls. Use only the
 targets and capabilities the current host advertises. Pairing and app access,
 authenticated delivery, reconnect/revocation and host support still apply to

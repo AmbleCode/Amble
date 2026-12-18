@@ -1,19 +1,20 @@
 import { useCallback, useMemo } from "react";
 import { Text, View, type PressableStateCallbackType } from "react-native";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
+import { StatusIcon } from "@/components/status-icon";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { DotMascot } from "../mascot";
 import { botChatLabel } from "../project-board/model";
 import { useChordsStyles } from "../styles";
 import { hubStyles } from "./hub-styles";
-import { ReasonLine, reasonText } from "./roster-parts";
+import { ReasonLine, hubStatusBucket, reasonText } from "./roster-parts";
 import { rosterStyles } from "./roster-styles";
-import type { TeamChat } from "./team-chats-model";
+import { chatDateLabel, type TeamChat } from "./team-chats-model";
 
 const SHOWN_MEMBERS = 7;
 
 function TeamChatCard({ team, open }: { team: TeamChat; open(projectId: string): void }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const styles = useChordsStyles();
   const { project, coordinator, members, draft, chat } = team;
   const name = project.name.trim() || t("Untitled project");
@@ -25,7 +26,7 @@ function TeamChatCard({ team, open }: { team: TeamChat; open(projectId: string):
   let secondary = members.length ? t("Start a conversation") : t("No bots yet");
   if (draft) secondary = t("Draft: {{text}}", { text: draft });
   else if (chat) secondary = botChatLabel(chat.title, coordinator?.name.trim() ?? "", t);
-  const time = team.bucket === "ready" && !draft && chat ? new Date(chat.createdAt) : null;
+  const time = team.bucket === "ready" && !draft && chat ? chatDateLabel(chat.createdAt) : null;
   const press = useCallback(() => open(project.id), [open, project.id]);
   const style = useCallback(
     ({ pressed }: PressableStateCallbackType) => [
@@ -47,7 +48,17 @@ function TeamChatCard({ team, open }: { team: TeamChat; open(projectId: string):
       style={style}
       testID={`bot-overview-project-${project.id}`}
     >
-      {face ? <DotMascot identity={face.id} size={48} /> : <View style={rosterStyles.teamNoFace} />}
+      <StatusIcon
+        statusBucket={item ? hubStatusBucket(item.reason) : null}
+        size={48}
+        backdrop="surface1"
+      >
+        {face ? (
+          <DotMascot identity={face.id} size={48} />
+        ) : (
+          <View style={rosterStyles.teamNoFace} />
+        )}
+      </StatusIcon>
       <View style={rosterStyles.teamBody}>
         <Text style={rosterStyles.cardName} numberOfLines={2} ellipsizeMode="tail">
           {name}
@@ -55,7 +66,7 @@ function TeamChatCard({ team, open }: { team: TeamChat; open(projectId: string):
         {item && reason ? <ReasonLine item={item} text={reason} /> : null}
         <Text style={styles.botRowSecondary} numberOfLines={2} ellipsizeMode="tail">
           {secondary}
-          {time ? ` · ${time.toLocaleDateString()}` : ""}
+          {time ? ` · ${time}` : ""}
         </Text>
         {members.length > 0 && (
           <View style={rosterStyles.teamMembers} testID={`bot-team-members-${project.id}`}>
@@ -80,7 +91,7 @@ export function TeamChats({
   teams: readonly TeamChat[];
   open(projectId: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   if (!teams.length) return null;
   return (
     <View style={hubStyles.section} testID="bot-overview-projects">

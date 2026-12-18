@@ -99,7 +99,7 @@ export function checkSource(stage, read = (path) => readFileSync(path, 'utf8')) 
   for (const line of [
     'appId: net.lyrestudio.lyre.desktop',
     'productName: Amble',
-    '  executableName: Lyre Foundation',
+    '  executableName: Amble',
     'publish: null',
     'afterPack: ./scripts/after-pack.js',
     'afterSign: ./scripts/after-sign.js',
@@ -135,7 +135,7 @@ export function buildInstructions({ stage, target, arch }) {
       '# After locked dependencies and reviewed native preparation are ready:',
       `APP_VARIANT=production CSC_IDENTITY_AUTO_DISCOVERY=false npm run build:desktop -- --mac dmg zip --${arch} --publish never -c.mac.identity=null -c.mac.notarize=false -c.forceCodeSigning=false`,
       '# Unsigned packaging does not run afterSign smoke; test the exact unpacked app explicitly:',
-      `node packages/desktop/e2e/packaged-app-smoke.js --app ${quote(`packages/desktop/release/${arch === 'arm64' ? 'mac-arm64' : 'mac'}/Lyre Foundation.app`)}`,
+      `node packages/desktop/e2e/packaged-app-smoke.js --app ${quote(`packages/desktop/release/${arch === 'arm64' ? 'mac-arm64' : 'mac'}/Amble.app`)}`,
       '# Inspect DMG/ZIP identity, legal payload and hashes before private testing; install/upgrade acceptance is separate.',
     ];
   }

@@ -23,6 +23,7 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { useMobileHostSelection } from "@/stores/mobile-host-selection-store";
 import {
   buildNewWorkspaceRoute,
+  buildOpenProjectRoute,
   buildProjectSettingsRoute,
   buildSettingsAddHostRoute,
   buildClientHostSettingsRoute,
@@ -284,6 +285,8 @@ export function LibraryScreen() {
         key={chatServerId}
         serverId={chatServerId}
         presentation="library-chat"
+        // Without its own route the composer counts every send as made after leaving it.
+        activePathname={buildOpenProjectRoute()}
         onComposerFullscreenChange={setChatComposerFullscreen}
         onSubmissionStart={handleChatSubmission}
         onConversationOpened={handleChatOpened}

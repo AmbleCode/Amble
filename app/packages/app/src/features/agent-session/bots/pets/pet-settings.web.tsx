@@ -36,9 +36,7 @@ export function PetSettings({ choice, botId }: { choice: string | undefined; bot
       <View style={styles.row}>
         <View style={styles.text}>
           <Text style={styles.title}>{t("Show pet beside the chat")}</Text>
-          <Text style={styles.hint}>
-            {t("It floats over Bots on this device and reacts to what this bot is doing.")}
-          </Text>
+          <Text style={styles.hint}>{t("Floats over Bots on this device.")}</Text>
         </View>
         <Switch
           accessibilityLabel={t("Show pet beside the chat")}
@@ -52,9 +50,7 @@ export function PetSettings({ choice, botId }: { choice: string | undefined; bot
           <View style={styles.text}>
             <Text style={styles.title}>{t("Show pet on the desktop")}</Text>
             <Text style={styles.hint}>
-              {t(
-                "It moves to its own window above your other apps. Double-click it to hide or show Amble.",
-              )}
+              {t("Stays above other apps. Double-click to hide or show Amble.")}
             </Text>
           </View>
           <Switch
@@ -67,10 +63,7 @@ export function PetSettings({ choice, botId }: { choice: string | undefined; bot
       ) : null}
       {canPopOutPet() && pinned && problem ? (
         <Text style={styles.problem} testID="bot-pet-desktop-problem" accessibilityRole="alert">
-          {t(
-            "This pet's picture could not be read, so it is not on the desktop and stays beside the chat. Turn the switch off and on to try again, or import the pet again.",
-          )}{" "}
-          ({problem})
+          {t("Pet picture unreadable. Toggle again or re-import it.")} ({problem})
         </Text>
       ) : null}
       {floating || pinned ? (
@@ -78,9 +71,7 @@ export function PetSettings({ choice, botId }: { choice: string | undefined; bot
           <View style={styles.row}>
             <View style={styles.text}>
               <Text style={styles.title}>{t("Let it wander")}</Text>
-              <Text style={styles.hint}>
-                {t("It walks along the bottom while the bot is idle.")}
-              </Text>
+              <Text style={styles.hint}>{t("Walks while idle.")}</Text>
             </View>
             <Switch
               accessibilityLabel={t("Let it wander")}
@@ -92,7 +83,7 @@ export function PetSettings({ choice, botId }: { choice: string | undefined; bot
           <View style={styles.row}>
             <View style={styles.text}>
               <Text style={styles.title}>{t("Size")}</Text>
-              <Text style={styles.hint}>{t("Hold Alt and scroll over the pet to resize it.")}</Text>
+              <Text style={styles.hint}>{t("Alt + scroll to resize.")}</Text>
             </View>
             <View style={styles.stepper}>
               <Button

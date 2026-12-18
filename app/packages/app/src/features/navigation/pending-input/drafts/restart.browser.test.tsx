@@ -276,7 +276,10 @@ test.each([
       expect.objectContaining({
         behavior: "allow",
         updatedInput: expect.objectContaining({
-          answers: { Approach: "Keep the existing workflow, My unsent phone answer 日本語" },
+          answers: {
+            Approach: "Keep the existing workflow, My unsent phone answer 日本語",
+            [prompt]: "Keep the existing workflow, My unsent phone answer 日本語",
+          },
         }),
       }),
       15000,
