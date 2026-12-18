@@ -80,7 +80,21 @@ const buildProfile = isFdroidBuild
       fdroidPlugins: [],
       purchasePlugins: [["expo-iap", { android: { store: "play" } }]],
       notificationPlugins: [
-        ["expo-notifications", { icon: "./assets/images/notification-icon.png", color: "#20744A" }],
+        [
+          "expo-notifications",
+          {
+            icon: "./assets/images/notification-icon.png",
+            color: "#20744A",
+            sounds: [
+              "./assets/notifications/notification_chime.wav",
+              "./assets/notifications/notification_ding.wav",
+              "./assets/notifications/notification_bell.wav",
+              "./assets/notifications/notification_marimba.wav",
+              "./assets/notifications/notification_bubble.wav",
+              "./assets/notifications/notification_soft.wav",
+            ],
+          },
+        ],
       ],
     };
 
@@ -220,16 +234,23 @@ export default applyAmbleIdentity({
       withPasteInput,
       withIosPodDeploymentTarget,
       ...(process.env.LYRE_WATCH_COMPANION === "1" ? [withWatchCompanion] : []),
-      // Incoming screenshots from the system share sheet. Off by default: the iOS extension
-      // needs its own App ID and App Group in the Apple account
+      // Incoming text, links, images and files from the system share sheet. The iOS extension
+      // needs its own App ID, App Group and App Store profile
       // (app/packages/app/src/features/mobile-viewer/share-in/README.md).
       ...(process.env.LYRE_SHARE_IN === "1"
         ? [
             [
               "expo-share-intent",
               {
-                androidIntentFilters: ["image/*"],
-                iosActivationRules: { NSExtensionActivationSupportsImageWithMaxCount: 10 },
+                androidIntentFilters: ["*/*"],
+                androidMultiIntentFilters: ["image/*", "*/*"],
+                iosActivationRules: {
+                  NSExtensionActivationSupportsText: true,
+                  NSExtensionActivationSupportsWebURLWithMaxCount: 1,
+                  NSExtensionActivationSupportsWebPageWithMaxCount: 1,
+                  NSExtensionActivationSupportsImageWithMaxCount: 10,
+                  NSExtensionActivationSupportsFileWithMaxCount: 10,
+                },
               },
             ],
           ]
@@ -301,7 +322,7 @@ export default applyAmbleIdentity({
     experiments: { typedRoutes: true, reactCompiler: true, autolinkingModuleResolution: true },
     extra: {
       ambleWatchCompanionEnabled: process.env.LYRE_WATCH_COMPANION === "1",
-      // iOS widgets and the Live Activity; off until the widget App ID and profile exist.
+      // iOS widgets and the Live Activity; normal release builds include them.
       ambleWidgetsEnabled: process.env.LYRE_WIDGETS === "1",
       // Live calls are off by default. No background mode, VoIP push or CallKit is enabled.
       ambleWatchLiveCallsEnabled: process.env.LYRE_WATCH_LIVE_CALLS !== "0",

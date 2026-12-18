@@ -91,7 +91,7 @@ test("Android build resolves staged dependencies and signing probes run before c
   );
   assert.match(
     build,
-    /NODE_PATH: \$\{\{ env\.STAGE \}\}\/app\/node_modules\s+run: node scripts\/foundation-non-apple-release\.mjs android-build/,
+    /NODE_PATH: \$\{\{ env\.STAGE \}\}\/app\/node_modules\n(?:          [A-Z_]+: .+\n)*        run: node scripts\/foundation-non-apple-release\.mjs android-build/,
   );
   // The frozen-source check fails without the locked source-map tooling the other lanes prepare.
   const tooling = build.indexOf(
@@ -1061,23 +1061,25 @@ test("a version bump keeps the Watch app and leaves App Review to an explicit op
   );
 });
 
-test("the iPhone widgets are signed only when a release asks for them", () => {
+test("iPhone widgets ship in normal release builds and a hand run can turn them off", () => {
   const text = readFileSync(
     new URL("../.github/workflows/mobile-release.yml", import.meta.url),
     "utf8",
   );
   assert.match(
     text,
-    /^      home_widgets:\n        description: [^\n]+\n        type: boolean\n        default: false$/m,
+    /^      home_widgets:\n        description: [^\n]+\n        type: boolean\n        default: true$/m,
   );
   assert.ok(
-    text.includes("      LYRE_WIDGETS: ${{ inputs.home_widgets && '1' || '' }}\n"),
+    text.includes(
+      "      LYRE_WIDGETS: ${{ (github.event_name == 'push' || inputs.home_widgets) && '1' || '' }}\n",
+    ),
   );
   const reads = text.match(/secrets\.IOS_WIDGETS_APP_STORE_PROFILE_BASE64/g) ?? [];
   assert.equal(reads.length, 1);
   assert.ok(
     text.includes(
-      "          IOS_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ inputs.home_widgets && secrets.IOS_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}\n",
+      "          IOS_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ (github.event_name == 'push' || inputs.home_widgets) && secrets.IOS_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}\n",
     ),
   );
   const install = text.indexOf("run: python3 scripts/apple-signing.py install");
@@ -1099,6 +1101,35 @@ test("the iPhone widgets are signed only when a release asks for them", () => {
     "'MARKETING_VERSION' => display_version",
   ])
     assert.ok(block.includes(setting), setting);
+});
+
+test("Siri Call a Bot ships in iOS releases while CallKit stays off", () => {
+  const text = readFileSync(
+    new URL("../.github/workflows/mobile-release.yml", import.meta.url),
+    "utf8",
+  );
+  assert.ok(text.includes("      LYRE_BOT_CALLS: '1'\n"));
+  assert.equal(text.includes("LYRE_BOT_CALLKIT"), false);
+  const product = readFileSync(new URL("../app/packages/app/amble-product.cjs", import.meta.url), "utf8");
+  assert.ok(product.includes('env.LYRE_BOT_CALLKIT === "1"'));
+});
+
+test("the share sheet ships in normal releases with its profile and all shared content types", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/mobile-release.yml", import.meta.url), "utf8");
+  assert.ok(workflow.includes("      LYRE_SHARE_IN: '1'\n"));
+  assert.ok(
+    workflow.includes(
+      "          IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64: ${{ env.LYRE_SHARE_IN == '1' && secrets.IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64 || '' }}\n",
+    ),
+  );
+  const config = readFileSync(new URL("../app/packages/app/app.config.js", import.meta.url), "utf8");
+  assert.match(config, /NSExtensionActivationSupportsText: true/);
+  assert.match(config, /NSExtensionActivationSupportsWebURLWithMaxCount: 1/);
+  assert.match(config, /NSExtensionActivationSupportsFileWithMaxCount: 10/);
+  assert.ok(config.includes('androidIntentFilters: ["*/*"]'));
+  const signer = readFileSync(new URL("./apple-signing.py", import.meta.url), "utf8");
+  assert.match(signer, /SHARE_EXTENSION_PROFILE_SECRET = "IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64"/);
+  assert.match(signer, /def install_share_extension_profile/);
 });
 
 test("the iOS payload audit expects the app's own permission wording", async () => {
@@ -1126,6 +1157,30 @@ test("the iOS payload audit accepts an extension's own profile and nothing deepe
   assert.ok(!pattern.test("PlugIns/AmbleWidgets.appex/nested/embedded.mobileprovision"));
   assert.ok(!pattern.test("Frameworks/x.framework/embedded.mobileprovision"));
   assert.ok(!pattern.test("PlugIns/AmbleWidgets.appex/stray.mobileprovision"));
+});
+
+test("the reusable Android release enables share-in through the sanitized Play build environment", async () => {
+  const workflow = readFileSync(
+    new URL("../.github/workflows/foundation-android-build.yml", import.meta.url),
+    "utf8",
+  );
+  assert.match(workflow, /^      LYRE_SHARE_IN: '1'$/m);
+  const { engineeringEnvironment } = await import("./package-foundation-android.mjs");
+  const options = { evidence: "candidate", distribution: "play" };
+  const ambient = {
+    LYRE_SHARE_IN: "1",
+    EXPO_PUBLIC_SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co",
+    EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_" + "a".repeat(32),
+  };
+  assert.equal(engineeringEnvironment(options, ambient).LYRE_SHARE_IN, "1");
+  assert.equal(
+    engineeringEnvironment(options, { ...ambient, LYRE_SHARE_IN: "0" }).LYRE_SHARE_IN,
+    undefined,
+  );
+  assert.equal(
+    engineeringEnvironment({ ...options, distribution: "fdroid" }, ambient).LYRE_SHARE_IN,
+    undefined,
+  );
 });
 
 test("mobile release jobs supply the Google sign-in client ID, which is not committed", () => {

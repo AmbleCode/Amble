@@ -4150,6 +4150,8 @@ export class VoiceAssistantWebSocketServer {
         pushNotificationPreferences: true,
         // COMPAT(pushAppBadge): added in v0.2.3, remove gate after 2027-05-28.
         pushAppBadge: true,
+        // Amble 0.2.7: a push can carry the phone's picked notification sound.
+        pushNotificationSound: true,
         // COMPAT(plugins): added in v0.3.0, remove gate after 2027-08-07.
         plugins: true,
         pluginManagement: true,
