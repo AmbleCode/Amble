@@ -6,16 +6,18 @@ import type { SupportedLocale } from "../locales";
 const en = {
   title: "Send to Amble",
   intro:
-    "Choose a project to start a chat with these {{count}} images. Nothing is sent until you send them.",
-  intro_one: "Choose a project to start a chat with this image. Nothing is sent until you send it.",
+    "Choose a project to start a chat with these {{count}} shared items. Nothing is sent until you send them.",
+  intro_one:
+    "Choose a project to start a chat with this shared item. Nothing is sent until you send it.",
   intro_other:
-    "Choose a project to start a chat with these {{count}} images. Nothing is sent until you send them.",
-  skipped: "{{count}} shared items were not images and were left out.",
-  skipped_one: "{{count}} shared item was not an image and was left out.",
-  skipped_other: "{{count}} shared items were not images and were left out.",
+    "Choose a project to start a chat with these {{count}} shared items. Nothing is sent until you send them.",
+  skipped: "{{count}} shared items could not be read and were left out.",
+  skipped_one: "{{count}} shared item could not be read and was left out.",
+  skipped_other: "{{count}} shared items could not be read and were left out.",
   noProjects:
     "No projects are available. Open Amble, connect a computer and add a project, then share again.",
-  failed: "Could not prepare the images. Nothing was sent. Try again or cancel. (SHARE_IN_FAILED)",
+  failed:
+    "Could not prepare the shared items. Nothing was sent. Try again or cancel. (SHARE_IN_FAILED)",
   cancel: "Cancel",
   linkTitle: "New chat from a link",
   linkIntro: "Choose a project to start a chat with this text. Nothing is sent until you send it.",

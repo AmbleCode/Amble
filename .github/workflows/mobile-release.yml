@@ -195,6 +195,8 @@ jobs:
       LYRE_WATCH_COMPANION: ${{ (github.event_name == 'push' || inputs.watch_companion) && '1' || '' }}
       # Read by prebuild, signing, configure and both iOS checks. Empty unless asked for by hand.
       LYRE_WIDGETS: ${{ inputs.home_widgets && '1' || '' }}
+      # Text, links, images and files shared into Amble from other apps.
+      LYRE_SHARE_IN: '1'
       # Xcode 27.2 is pinned; the repository variable can select another installed compiler.
       # The iPhoneOS SDK gates below are mandatory either way.
       AMBLE_IOS_DEVELOPER_DIR: ${{ vars.AMBLE_IOS_DEVELOPER_DIR || '/Applications/Xcode_27.2.app/Contents/Developer' }}
@@ -242,6 +244,7 @@ jobs:
           IOS_WATCH_APP_STORE_PROFILE_BASE64: ${{ env.LYRE_WATCH_COMPANION == '1' && secrets.IOS_WATCH_APP_STORE_PROFILE_BASE64 || '' }}
           IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ env.LYRE_WATCH_COMPANION == '1' && secrets.IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}
           IOS_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ inputs.home_widgets && secrets.IOS_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}
+          IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64: ${{ env.LYRE_SHARE_IN == '1' && secrets.IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64 || '' }}
         run: python3 scripts/apple-signing.py install
       - name: Install the locked CocoaPods toolchain outside source
         run: |
