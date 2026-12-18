@@ -1,22 +1,30 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fromMarkdown } from "mdast-util-from-markdown";
 import type { Definition, RootContent } from "mdast";
+import { svgPicture } from "../svg/picture-source";
 
 interface Segment {
-  kind: "markdown" | "mermaid";
+  kind: "markdown" | "mermaid" | "svg";
   id: string;
   source: string;
 }
 
 /** Native enriched-markdown has no fenced-block override. Only diagrams leave its engine. */
 export function splitMermaidFences(markdown: string): Segment[] {
-  if (!/mermaid/i.test(markdown)) return [{ kind: "markdown", id: "0", source: markdown }];
+  if (!/mermaid|svg/i.test(markdown)) return [{ kind: "markdown", id: "0", source: markdown }];
   const segments: Segment[] = [];
   const definitions = new Map<string, Definition>();
   let cursor = 0;
   function visit(node: RootContent): void {
     if (node.type === "definition" && !definitions.has(node.identifier))
       definitions.set(node.identifier, node);
-    if (node.type === "code" && node.lang?.toLowerCase() === "mermaid" && node.position) {
+    const lang = node.type === "code" ? node.lang?.toLowerCase() : null;
+    // An svg fence leaves the engine only once it can be drawn; until then it stays text.
+    const kind =
+      lang === "mermaid" || (lang === "svg" && node.type === "code" && svgPicture(node.value))
+        ? lang
+        : null;
+    if (node.type === "code" && kind && node.position) {
       const start = node.position.start.offset!;
       const end = node.position.end.offset!;
       if (start > cursor)
@@ -25,7 +33,7 @@ export function splitMermaidFences(markdown: string): Segment[] {
           id: String(segments.length),
           source: markdown.slice(cursor, start),
         });
-      segments.push({ kind: "mermaid", id: String(segments.length), source: node.value });
+      segments.push({ kind, id: String(segments.length), source: node.value });
       cursor = end;
     } else if ("children" in node) node.children.forEach(visit);
   }
@@ -39,7 +47,7 @@ export function splitMermaidFences(markdown: string): Segment[] {
     });
   // Prepend the document's first definitions after splitting, so fragment-local
   // duplicates cannot override them. Original source slices and fence offsets stay intact.
-  if (segments.some((segment) => segment.kind === "mermaid")) {
+  if (segments.some((segment) => segment.kind !== "markdown")) {
     const referenceSource = [...definitions.values()]
       .map((node) => {
         const label = node.identifier.replace(/[\\[\]]/g, "\\$&");

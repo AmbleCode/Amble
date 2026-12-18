@@ -491,6 +491,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/markdown/fence/mermaid/iframe-runtime.web.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/runtime/html.gen.ts`
 - `packages/app/src/components/markdown/fence/mermaid/runtime/runtime-html.test.ts`
+- `packages/app/src/components/markdown/fence/mermaid/segments.ts`
 - `packages/app/src/components/markdown/html-ish.test.ts`
 - `packages/app/src/components/markdown/html-ish.ts`
 - `packages/app/src/components/markdown/image-source.test.ts`
