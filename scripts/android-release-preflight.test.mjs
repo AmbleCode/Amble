@@ -91,7 +91,7 @@ test("Android build resolves staged dependencies and signing probes run before c
   );
   assert.match(
     build,
-    /NODE_PATH: \$\{\{ env\.STAGE \}\}\/app\/node_modules\s+run: node scripts\/foundation-non-apple-release\.mjs android-build/,
+    /NODE_PATH: \$\{\{ env\.STAGE \}\}\/app\/node_modules\n(?:          [A-Z_]+: .+\n)*        run: node scripts\/foundation-non-apple-release\.mjs android-build/,
   );
   // The frozen-source check fails without the locked source-map tooling the other lanes prepare.
   const tooling = build.indexOf(
