@@ -14,6 +14,7 @@ import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
+import { suggestedRepliesResources } from "./suggested-replies";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
@@ -61,6 +62,7 @@ export const esLocalePorted = {
   botsReviewDelegate: botsReviewDelegateResources["es"],
   chatExport: chatExportResources["es"],
   quotes: quotesResources["es"],
+  suggestedReplies: suggestedRepliesResources["es"],
   activityAnswer: activityAnswerResources["es"],
   botsAppMemory: botsAppMemoryResources["es"],
   botsAskLog: botsAskLogResources["es"],

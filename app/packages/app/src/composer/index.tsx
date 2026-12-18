@@ -9,6 +9,7 @@ import type { ComposerTextSource } from "./text-source";
 import { ComposerQuotePreview } from "./quote-preview";
 import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
 import { VoiceMessageBar, VoiceMessageButton, useVoiceMessage } from "@/features/voice-messages";
+import { SuggestedRepliesRow, useSuggestedReplies } from "@/features/suggested-replies";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { useStore } from "zustand";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
@@ -2281,6 +2282,12 @@ function ComposerContentImpl({
       if (draft.trim()) replaceUserInput(draft);
     },
   });
+  const suggestedReplies = useSuggestedReplies({
+    serverId,
+    agentId,
+    enabled: appSettings.suggestedRepliesEnabled,
+    client,
+  });
 
   // Mode 1 is not a second submission route: it reuses this path with the multitask framing
   // and, when the run chose different helper models, the framing that carries them.
@@ -3634,6 +3641,26 @@ function ComposerContentImpl({
               </View>
             ) : null}
             <VoiceMessageBar controller={voiceMessage} />
+            {!isFullscreen &&
+            !isComposerLocked &&
+            !readOnly &&
+            !hasText &&
+            selectedAttachments.length === 0 &&
+            !isAgentRunning &&
+            suggestedReplies.replies.length > 0 ? (
+              <SuggestedRepliesRow
+                replies={suggestedReplies.replies}
+                onSend={(reply) => {
+                  suggestedReplies.dismiss();
+                  void sendMessageWithContent(reply, [], false);
+                }}
+                onEdit={(reply) => {
+                  replaceUserInput(reply);
+                  focusInput();
+                  suggestedReplies.dismiss();
+                }}
+              />
+            ) : null}
             <ComposerQuotePreview compact={isCompactLayout} />
             {shellConfirmCard}
             {!isFullscreen && shellRun.value ? (

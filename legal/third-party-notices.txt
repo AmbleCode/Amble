@@ -429,6 +429,14 @@ Conduit/Voice/VoiceMessageRecorder.swift and Conduit/Voice/KeptVoiceMessageStore
 Copyright (c) 2026 Hermes Conduit
 Recording a voice message, its prompt text and naming are adapted from these files
 and changed by Amble.
+HERMES CONDUIT, SUGGESTED REPLIES â€” MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-desktop at 400e2399,
+src/renderer/src/state/predictive.ts, src/renderer/src/state/usePredictions.ts and
+src/renderer/src/components/Composer.tsx; https://github.com/kaishi00/hermes-conduit-notifier
+at 490d2c26, predict.py
+Copyright (c) 2026 Hermes Conduit
+Suggested replies shown above the composer are adapted from these files and
+changed by Amble.
 
 MIT License
 
