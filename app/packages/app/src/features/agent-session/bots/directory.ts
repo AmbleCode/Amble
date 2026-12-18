@@ -27,6 +27,8 @@ export interface BotDirectoryEntry {
 export function buildBotDirectory(
   data: Pick<DotsData, "dots" | "spaces" | "pages" | "chats">,
   snapshots: ReadonlyMap<string, BotKnowledgeSnapshot>,
+  /** The person's name for a computer; falls back to the id only when no resolver is supplied. */
+  hostLabel?: (serverId: string) => string | null | undefined,
 ): BotDirectoryEntry[] {
   const spaceNames = new Map(data.spaces.map((space) => [space.id, space.name.trim()]));
   return data.dots.map((dot) => {
@@ -42,6 +44,11 @@ export function buildBotDirectory(
     for (const id of dot.authorizedSpaceIds ?? []) pageSpaces.add(id);
     const pages = data.pages.filter((page) => pageSpaces.has(page.spaceId)).length;
     const binding = dot.computerBinding;
+    const computer = binding
+      ? hostLabel
+        ? (hostLabel(binding.serverId) ?? null)
+        : binding.serverId
+      : null;
     return {
       id: dot.id,
       name: dot.name.trim() || "Unnamed bot",
@@ -62,7 +69,7 @@ export function buildBotDirectory(
         spaces: [...spaces],
         pages,
         chats: data.chats.filter((chat) => chat.dotId === dot.id).length,
-        computer: binding ? binding.serverId : null,
+        computer,
         model: dot.modelBinding ? dot.modelBinding.model || dot.modelBinding.provider : null,
         connectedApps: Boolean(dot.policy?.connectedApps),
         hasPages: Boolean(snapshot?.binding),

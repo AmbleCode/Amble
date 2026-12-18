@@ -1,7 +1,8 @@
-// The new Bots layout (`DESIGN.md` §2): on a wide window the Bot selector and the chat, with the
-// right pane (the shown Bot's panel) beside them only while it has something to show; between 600 and
-// 1099 points the selector and the chat; on a phone the tabs Bots, Chats and Needs you, with a Bot's
-// chat pushed over them. The selector is v0.2.4's "Messages" list and icon foot (`selector.tsx`).
+// The new Bots layout (`DESIGN.md` §2): on a wide frame the Bot selector and the chat, with the
+// right pane (the shown Bot's panel) beside them only while it has something to show; on a medium
+// frame the selector and the chat; when the frame is too narrow for that (a phone, or a docked app
+// sidebar leaving too little room) the tabs Bots, Chats and Needs you, with a Bot's chat pushed over
+// them. The selector is v0.2.4's "Messages" list and icon foot (`selector.tsx`).
 // Shared screens fill the other places through `screens.ts`; the chat body itself stays Amble's
 // composer and agent panel. Beside the selector, Home (`home.tsx`) takes the chat's place while no
 // Bot is open, and opens from the "Messages" heading; a notification's link opens Needs you there.
@@ -513,8 +514,18 @@ function FrameBody({
 }: BotsFrameProps & { rosterNotice: string }) {
   const { t } = useBotsStrings();
   const compact = useIsCompactFormFactor();
-  const { width } = useWindowDimensions();
-  const size: FrameWidth = frameWidth(width, compact);
+  const { width: windowWidth } = useWindowDimensions();
+  // The app's own sidebar is not part of the frame's width. Measure the frame itself: a 800px
+  // window with the docked Projects sidebar only gives Bots about 420px, not 800.
+  const [frameWidthPx, setFrameWidthPx] = useState(windowWidth);
+  const onFrameLayout = useCallback(
+    (event: { nativeEvent: { layout: { width: number } } }) => {
+      const next = Math.round(event.nativeEvent.layout.width);
+      if (next > 0) setFrameWidthPx((current) => (Math.abs(current - next) > 0.5 ? next : current));
+    },
+    [],
+  );
+  const size: FrameWidth = frameWidth(frameWidthPx, compact);
   const { stack } = useSharedNavigation();
   const [botId, setBotId] = useState<string | null>(linkedBotId);
   const [chatPushed, setChatPushed] = useState(Boolean(linkedBotId));
@@ -1050,7 +1061,7 @@ function FrameBody({
       if (newChatOpen) place = newChatPlace;
       else if (upkeepOpen) place = upkeepPlace;
       return (
-        <View style={styles.root} testID={`bots-next-frame-${size}`}>
+        <View style={styles.root} testID={`bots-next-frame-${size}`} onLayout={onFrameLayout}>
           <WindowControlsStrip testID={PLACE_STRIP} />
           {noticeRow}
           <View style={styles.fill}>{place}</View>
@@ -1059,7 +1070,7 @@ function FrameBody({
     }
     if (chatPushed && dot) {
       return (
-        <View style={styles.root} testID={`bots-next-frame-${size}`}>
+        <View style={styles.root} testID={`bots-next-frame-${size}`} onLayout={onFrameLayout}>
           <BotSettingsSwipeSurface enabled={!panelFor(dot) && !room.shown} onOpen={swipeOpenPanel}>
             {chatWithPanel(dot, back)}
           </BotSettingsSwipeSurface>
@@ -1067,7 +1078,7 @@ function FrameBody({
       );
     }
     return (
-      <View style={styles.root} testID={`bots-next-frame-${size}`}>
+      <View style={styles.root} testID={`bots-next-frame-${size}`} onLayout={onFrameLayout}>
         <WindowControlsStrip testID={PLACE_STRIP} />
         {noticeRow}
         <View style={styles.fill}>
@@ -1101,7 +1112,7 @@ function FrameBody({
   const besideBody = () => {
     const beside = size === "wide" ? besideChat() : null;
     return (
-      <View style={styles.root} testID={`bots-next-frame-${size}`}>
+      <View style={styles.root} testID={`bots-next-frame-${size}`} onLayout={onFrameLayout}>
         {noticeRow}
         <View style={styles.row}>
           <BotsColumn {...column} />

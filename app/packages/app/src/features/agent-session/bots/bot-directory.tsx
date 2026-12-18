@@ -8,34 +8,51 @@ import { useTranslation } from "react-i18next";
 import { RefreshCw } from "lucide-react-native";
 import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
+import { hostDisplayName } from "@/hosts/host-display-name";
+import { useHosts } from "@/runtime/host-runtime";
 import type { DotsData } from "./model";
 import { buildBotDirectory, directoryLines } from "./directory";
 import { requestBotsKnowledge, supportsBotsKnowledge } from "./host-capabilities";
 
 function newestAgent(data: DotsData, botId: string): { serverId: string; agentId: string } | null {
-  const chat = data.chats
-    .toReversed()
-    .find((row) => row.dotId === botId && row.serverId && row.agentId);
-  return chat?.serverId && chat.agentId ? { serverId: chat.serverId, agentId: chat.agentId } : null;
+  let latest: DotsData["chats"][number] | undefined;
+  for (const row of data.chats) {
+    if (row.dotId !== botId || !row.serverId || !row.agentId) continue;
+    if (!latest || row.createdAt > latest.createdAt) latest = row;
+  }
+  return latest?.serverId && latest.agentId
+    ? { serverId: latest.serverId, agentId: latest.agentId }
+    : null;
 }
 
 export function BotDirectory({ data }: { data: DotsData }) {
   const { t } = useTranslation();
+  const hosts = useHosts();
+  const hostLabel = useCallback(
+    (serverId: string) => {
+      const host = hosts.find((entry) => entry.serverId === serverId);
+      return host ? hostDisplayName(host) : null;
+    },
+    [hosts],
+  );
+  const targets = useMemo(
+    () => data.dots.map((dot) => ({ dotId: dot.id, target: newestAgent(data, dot.id) })),
+    [data.dots, data.chats],
+  );
   const [snapshots, setSnapshots] = useState<ReadonlyMap<string, BotKnowledgeSnapshot>>(new Map());
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     setBusy(true);
     try {
       const found = new Map<string, BotKnowledgeSnapshot>();
-      for (const dot of data.dots) {
-        const target = newestAgent(data, dot.id);
+      for (const { dotId, target } of targets) {
         if (!target || !supportsBotsKnowledge(target.serverId)) continue;
         try {
           const result = await requestBotsKnowledge(target.serverId, {
             action: "snapshot",
             agentId: target.agentId,
           });
-          if (result.type === "snapshot") found.set(dot.id, result.snapshot);
+          if (result.type === "snapshot") found.set(dotId, result.snapshot);
         } catch {
           // A Bot without a readable binding keeps its device-known entries only.
         }
@@ -44,11 +61,14 @@ export function BotDirectory({ data }: { data: DotsData }) {
     } finally {
       setBusy(false);
     }
-  }, [data]);
+  }, [targets]);
   useEffect(() => {
     void load();
   }, [load]);
-  const entries = useMemo(() => buildBotDirectory(data, snapshots), [data, snapshots]);
+  const entries = useMemo(
+    () => buildBotDirectory(data, snapshots, hostLabel),
+    [data, snapshots, hostLabel],
+  );
   if (!entries.length) return null;
   return (
     <View style={styles.card} testID="bot-directory">

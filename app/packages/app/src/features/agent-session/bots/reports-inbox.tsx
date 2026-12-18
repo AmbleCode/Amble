@@ -151,6 +151,7 @@ export function ReportsInbox({ hostId }: { hostId: string | null }) {
           size="sm"
           variant={feedId === null ? "default" : "outline"}
           onPress={() => pickFeed(null)}
+          accessibilityState={{ selected: feedId === null }}
         >
           {t("All")}
         </Button>
@@ -160,6 +161,7 @@ export function ReportsInbox({ hostId }: { hostId: string | null }) {
             size="sm"
             variant={feedId === feed.id ? "default" : "outline"}
             onPress={() => pickFeed(feed.id)}
+            accessibilityState={{ selected: feedId === feed.id }}
             testID={`reports-feed-${feed.id}`}
           >
             {feed.unread > 0 ? `${feed.name} (${feed.unread})` : feed.name}
@@ -213,7 +215,15 @@ export function ReportsInbox({ hostId }: { hostId: string | null }) {
                 <Text style={styles.reportTitle} numberOfLines={2}>
                   {report.title}
                 </Text>
-                <Text style={styles.hint}>{report.severity}</Text>
+                <Text style={styles.hint}>
+                  {t(
+                    report.severity === "critical"
+                      ? "Critical"
+                      : report.severity === "warning"
+                        ? "Warning"
+                        : "Info",
+                  )}
+                </Text>
               </View>
               <Text style={styles.hint}>
                 {report.feedName} · {new Date(report.createdAt).toLocaleString()}
