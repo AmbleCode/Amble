@@ -510,6 +510,7 @@ c89fbbd1713d0f1383ece276c17d1fc33d4a75dbecbcc768a7f328c27090dc33  app/packages/a
 f60b28e237955eb6838ae99d062b9bb5aca1515f044c299936c6ccec3d67917b  app/packages/app/modules/paseo-scroll/app.plugin.test.ts
 b04b45343d1a370a5209c137033709f5cf06d18aa27fba67f47bfcc447245af3  app/packages/app/modules/paseo-scroll/expo-module.config.json
 6c6103570b8a69421ccd46886461b26767b1114c3f9adea36330a770d2a6c2ff  app/packages/app/modules/paseo-scroll/ios/PaseoScrollViewComponentView.mm
+096ffd78689c82f0a56d8be228935f88cceb7bda32a3225de99b61c2e1669d67  app/packages/app/modules/paseo-terminal/android/proguard-rules.pro
 f35c917a97588a17970ca9e91e1479094e9439a705dd3456e237d0c2618ca221  app/packages/app/modules/paseo-terminal/android/src/androidTest/java/sh/paseo/terminal/TerminalInputConnectionTest.kt
 c9a2958b87dae2c730e20faa73f117b017326e046b7444fd799c10c3866b37a9  app/packages/app/modules/paseo-terminal/android/src/androidTest/java/sh/paseo/terminal/TerminalRowLayoutTest.kt
 343d5be1ac17cdd45d1a2f2ddc616c509290e655869125a9422a96d88aa66066  app/packages/app/modules/paseo-terminal/android/src/main/AndroidManifest.xml

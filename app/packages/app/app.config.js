@@ -278,6 +278,8 @@ export default applyAmbleIdentity({
             buildReactNativeFromSource: appVariant === "production",
             ...(appVariant === "production" ? { extraProguardRules: expoRecordKeepRules } : {}),
             kotlinVersion: "2.1.20",
+            enableMinifyInReleaseBuilds: true,
+            enableShrinkResourcesInReleaseBuilds: true,
             // Allow HTTP connections for local network hosts in release builds
             usesCleartextTraffic: true,
           },
