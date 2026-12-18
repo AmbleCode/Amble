@@ -11,11 +11,12 @@ name: Plugin release
 # download anonymously, then adds the release to the public add-on feed that apps read
 # (AmbleCode/extensions) and opens a pull request on the plugin list (AmbleCode/amble-plugins).
 #
-# Amble Design and Video Editor are released from their own repositories, which are their only
-# source. For them step 1 is: run that repository's Release workflow, then here
+# Every Amble add-on is released from its own repository, which is its only source. Step 1 is:
+# run that repository's Release workflow, then here
 # `node scripts/plugin-release.mjs adopt <id> <version> --zip <zip> --commit <sha>`, review and merge.
-# Nothing is rebuilt: the workflow takes the exact pinned archive from that repository, verifies its
-# signed build provenance and contents, and publishes it the same way as any other plugin.
+# Nothing is rebuilt: this workflow verifies the pinned archive from that repository and its contents.
+# Publishing an add-on archive happens only in its own repository; this lane no longer copies an
+# external add-on archive to amble-releases or the legacy extension feed.
 #
 # `rehearse` runs the package job only, from any branch, and publishes nothing.
 # Runs only in the public repository, on free standard hosted runners; secrets live in the
@@ -196,7 +197,9 @@ jobs:
   publish:
     name: Publish and update the catalogues
     needs: package
-    if: ${{ !inputs.rehearse }}
+    # Add-ons released from their own repository publish there. Their reviewed registry pin updates
+    # through AmbleCode/amble-plugins; this job keeps the old in-repo lane for non-addon plugins.
+    if: ${{ !inputs.rehearse && needs.package.outputs.source_repository == '' }}
     runs-on: ubuntu-24.04
     environment: plugin-release
     timeout-minutes: 20

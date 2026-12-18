@@ -159,7 +159,7 @@ strictly newer, and the person confirms it. An add-on installed any other way is
 
 ## Install from a registry
 
-Amble's own plugins install by their listed ID, for example `amble plugin add amble/video-editor`; the list is under **Settings > Plugins**. Amble hosts no registry and fetches no third-party plugin list. A registry you or your organisation run (below) adds its listings next to Amble's.
+Amble's own add-ons install by their listed ID, for example `amble plugin add amble/video-editor`; the list is under **Settings > Plugins**. The default registry is Amble's reviewed plugin registry at `https://raw.githubusercontent.com/AmbleCode/amble-plugins/main` (a plugin repository's own release archive is the install artifact). A registry you or your organisation run (below) replaces that default when set, and its listings are read alongside the bundled fallback.
 Use `git:owner/repository` or a full Git URL for a Git source. Registry installs
 keep the registry URL and ID, so update checks use its approved pin. Explicit version/ref
 selection is unavailable for registry installs; install an explicit source to select your own.
@@ -186,7 +186,8 @@ this policy. Installed-plugin descriptions in the app remain plain text.
 
 Use `host/owner/slug` for a registry at `https://host`, or set
 `AMBLE_PLUGIN_REGISTRY` to choose a default registry base (including a path prefix). With none
-set, `owner/slug` resolves only to Amble's own plugins and no registry is contacted.
+set, `owner/slug` resolves against Amble's own plugin registry; an unreachable registry keeps the
+bundled catalogue readable.
 Private registry credentials live in daemon config under
 `pluginRegistries: { "host": { "authorization": "Bearer token" } }`.
 Restart your daemon after changing these startup settings. Credentials go only to the registry,

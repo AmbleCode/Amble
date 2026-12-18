@@ -11,83 +11,35 @@
     },
     "amble-teams": {
       "repository": "AmbleCode/amble-teams",
-      "keep": [
-        ".github/**",
-        ".gitignore",
-        "CONTRIBUTING.md",
-        "SECURITY.md",
-        "NOTICE"
-      ]
+      "releasesItself": true
     },
     "terminal-appearance": {
       "repository": "AmbleCode/amble-terminal-appearance",
-      "keep": [
-        ".github/**",
-        ".gitignore",
-        "CONTRIBUTING.md",
-        "SECURITY.md",
-        "NOTICE"
-      ]
+      "releasesItself": true
     },
     "github-panel": {
       "repository": "AmbleCode/amble-github-panel",
-      "keep": [
-        ".github/**",
-        ".gitignore",
-        "CONTRIBUTING.md",
-        "SECURITY.md",
-        "NOTICE"
-      ]
+      "releasesItself": true
     },
     "vscodium-ide": {
       "repository": "AmbleCode/amble-vscodium-ide",
-      "keep": [
-        ".github/**",
-        ".gitignore",
-        "CONTRIBUTING.md",
-        "SECURITY.md",
-        "NOTICE"
-      ]
+      "releasesItself": true
     },
     "amble-notebooks": {
       "repository": "AmbleCode/amble-notebooks",
-      "keep": [
-        ".github/**",
-        ".gitignore",
-        "CONTRIBUTING.md",
-        "SECURITY.md",
-        "NOTICE"
-      ]
+      "releasesItself": true
     },
     "craft-anything": {
       "repository": "AmbleCode/amble-craft-anything",
-      "keep": [
-        ".github/**",
-        ".gitignore",
-        "CONTRIBUTING.md",
-        "SECURITY.md",
-        "NOTICE"
-      ]
+      "releasesItself": true
     },
     "amble-organization": {
       "repository": "AmbleCode/amble-organization",
-      "keep": [
-        ".github/**",
-        ".gitignore",
-        "CONTRIBUTING.md",
-        "SECURITY.md",
-        "NOTICE"
-      ]
+      "releasesItself": true
     },
     "research-marimo": {
       "repository": "AmbleCode/amble-research-marimo",
-      "keep": [
-        ".github/**",
-        ".gitignore",
-        "CONTRIBUTING.md",
-        "SECURITY.md",
-        "NOTICE"
-      ]
+      "releasesItself": true
     }
   }
 }

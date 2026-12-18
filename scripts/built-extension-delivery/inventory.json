@@ -80,7 +80,13 @@
       ],
       "inspectionOnly": [],
       "blockers": [],
-      "expectedLicense": "Apache-2.0"
+      "expectedLicense": "Apache-2.0",
+      "publishedFrom": {
+        "tag": "terminal-appearance-v0.1.0-preview.3",
+        "sha256": "d55f587d3c6e87dedb82a1c7602fb25397cd39d4caac5bd1a18c80ca5a16c7b0",
+        "bytes": 62612,
+        "commit": "560cbc21389fc7330e7e288f243740097ca2324f"
+      }
     },
     {
       "id": "research-marimo",
@@ -120,7 +126,13 @@
       "noticeBindings": {
         "LICENSE-PASEO.txt": "app/LICENSE"
       },
-      "expectedLicense": "Apache-2.0"
+      "expectedLicense": "Apache-2.0",
+      "publishedFrom": {
+        "tag": "research-marimo-v0.1.2",
+        "sha256": "01e1b486b903bea7bf359da556feeacde380ea2ee8f165414c85756edbf3be38",
+        "bytes": 99809,
+        "commit": "ec9da72572910c70facbc045b0688971615732d0"
+      }
     },
     {
       "id": "video-editor",
@@ -182,7 +194,13 @@
       ],
       "inspectionOnly": [],
       "blockers": [],
-      "expectedLicense": "Apache-2.0"
+      "expectedLicense": "Apache-2.0",
+      "publishedFrom": {
+        "tag": "github-panel-v0.1.0-preview.2",
+        "sha256": "7e8de0321c5edffd89e03193e2d4afa7dcbdc8421209aa2116a60d015781cde0",
+        "bytes": 17563,
+        "commit": "f1c9c44eb200b9d46109aba89999eae6a7464b22"
+      }
     },
     {
       "id": "vscodium-ide",
@@ -206,7 +224,13 @@
       ],
       "inspectionOnly": [],
       "blockers": [],
-      "expectedLicense": "MIT"
+      "expectedLicense": "MIT",
+      "publishedFrom": {
+        "tag": "vscodium-ide-v0.1.0-preview.1",
+        "sha256": "3bd66df0e4a9fcb04122f8695dc0f891aad31733279a6ff087a7991338f5704d",
+        "bytes": 17082,
+        "commit": "2343858be11409e5344619ce30c0fa6013019e03"
+      }
     },
     {
       "id": "amble-design",
@@ -271,7 +295,13 @@
       ],
       "inspectionOnly": [],
       "blockers": [],
-      "expectedLicense": "Apache-2.0"
+      "expectedLicense": "Apache-2.0",
+      "publishedFrom": {
+        "tag": "amble-notebooks-v0.1.0-preview.2",
+        "sha256": "201fc65380b1f111ed15afbf4f56cd25e9604120c75b8bf80f23dc6555bdbb2a",
+        "bytes": 198241,
+        "commit": "9fc5f0946d2b8abc8e779074317497aa07d4dcb1"
+      }
     },
     {
       "id": "amble-organization",
@@ -301,7 +331,13 @@
       ],
       "inspectionOnly": [],
       "blockers": [],
-      "expectedLicense": "Apache-2.0"
+      "expectedLicense": "Apache-2.0",
+      "publishedFrom": {
+        "tag": "amble-organization-v0.1.0-preview.2",
+        "sha256": "4fb3301fdbfb1c33bef946c083b214b3a3e05f7d96030a80f37bac85cf581222",
+        "bytes": 80593,
+        "commit": "cbd4fa4d0fc0cbc9e83f59bd3e9a527602cacd71"
+      }
     },
     {
       "id": "craft-anything",
@@ -338,7 +374,13 @@
       ],
       "inspectionOnly": [],
       "blockers": [],
-      "expectedLicense": "Apache-2.0"
+      "expectedLicense": "Apache-2.0",
+      "publishedFrom": {
+        "tag": "craft-anything-v0.1.1",
+        "sha256": "4f0e0a01ef61a641107e1fae9e776c29d7566d84c0f2430ae6854794e60dace3",
+        "bytes": 72002,
+        "commit": "b54fcff6609eee4df55d5409427c6284bf5f98f3"
+      }
     }
   ],
   "authorRecipes": [

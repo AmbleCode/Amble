@@ -11,6 +11,21 @@ import {
 } from "../../agent-tools/tool-runtime/index.js";
 
 const RELEASE_BASE = "https://github.com/AmbleCode/amble-releases/releases/download/";
+// Amble's own plugins release from their own repository. A request may name one of these
+// repositories; the id-to-repository pairing is fixed here, never inferred from the URL or a
+// registry's free text.
+const ADDON_REPOSITORIES: Readonly<Record<string, string>> = {
+  "amble-design": "https://github.com/AmbleCode/amble-design",
+  "video-editor": "https://github.com/AmbleCode/amble-video-editor",
+  "amble-teams": "https://github.com/AmbleCode/amble-teams",
+  "terminal-appearance": "https://github.com/AmbleCode/amble-terminal-appearance",
+  "github-panel": "https://github.com/AmbleCode/amble-github-panel",
+  "vscodium-ide": "https://github.com/AmbleCode/amble-vscodium-ide",
+  "amble-notebooks": "https://github.com/AmbleCode/amble-notebooks",
+  "craft-anything": "https://github.com/AmbleCode/amble-craft-anything",
+  "amble-organization": "https://github.com/AmbleCode/amble-organization",
+  "research-marimo": "https://github.com/AmbleCode/amble-research-marimo",
+};
 const RELEASE_TAG = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/u;
 const PLUGIN_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u;
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]{1,40})?$/u;
@@ -28,6 +43,8 @@ export interface AddonDownloadRequest {
   url: string;
   checksumsUrl: string;
   sha256: string;
+  /** The reviewed add-on repository when the archive releases from there rather than amble-releases. */
+  repository?: string;
 }
 
 /** The part of the plugin service this feature needs. Installing a directory also enables it. */
@@ -87,10 +104,23 @@ export function validateAddonRequest(request: AddonDownloadRequest): void {
     !PLUGIN_ID.test(request.id) ||
     !VERSION.test(request.version) ||
     !SHA256.test(request.sha256) ||
-    !request.url.startsWith(RELEASE_BASE) ||
     !request.url.endsWith(`/${archive}`)
   )
     throw new AddonDownloadError("ADDON_DOWNLOAD_REQUEST");
+  if (request.repository !== undefined) {
+    const repository = ADDON_REPOSITORIES[request.id];
+    const base = repository ? `${repository}/releases/download/` : "";
+    const tag = `v${request.version}`;
+    if (
+      !base ||
+      request.repository !== repository ||
+      request.url !== `${base}${tag}/${archive}` ||
+      request.checksumsUrl !== `${base}${tag}/SHA256SUMS-${request.id}.txt`
+    )
+      throw new AddonDownloadError("ADDON_DOWNLOAD_REQUEST");
+    return;
+  }
+  if (!request.url.startsWith(RELEASE_BASE)) throw new AddonDownloadError("ADDON_DOWNLOAD_REQUEST");
   const tag = request.url.slice(RELEASE_BASE.length, -(archive.length + 1));
   const official = [`SHA256SUMS-extensions.txt`, `SHA256SUMS-${request.id}.txt`].map(
     (name) => `${RELEASE_BASE}${tag}/${name}`,
