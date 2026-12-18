@@ -68,6 +68,7 @@ import { OlderRelayDeviceCalloutSource } from "@/components/older-relay-device-c
 import { DownloadToast } from "@/components/download-toast";
 import { AccountListSyncWatch } from "@/features/account-billing/account-list-sync";
 import { DotsRuntime } from "@/features/agent-session/bots/lifecycle/index";
+import { BotsStyleScope } from "@/features/agent-session/bots/style-scope";
 import { CloudFailoverWatch } from "@/features/cloud/cloud-failover";
 import { WatchCompanionHost } from "@/features/mobile-viewer/watch-companion";
 import { ShareInHost } from "@/features/mobile-viewer/share-in";
@@ -1266,10 +1267,13 @@ const sharedSnapshotStackOptions = { headerShown: false };
 export default function RootLayout() {
   const pathname = usePathname();
   if (isFloatingLiveCardWindow()) {
-    // The floating card window draws one card: no host connection, providers or routes.
+    // The floating card window draws one card: no host connection, providers or routes. The
+    // card comes from Bots, so it keeps the Bots styling scope.
     return (
       <AppearanceProvider>
-        <FloatingLiveCardOverlayRoot />
+        <BotsStyleScope>
+          <FloatingLiveCardOverlayRoot />
+        </BotsStyleScope>
       </AppearanceProvider>
     );
   }
@@ -1283,7 +1287,11 @@ export default function RootLayout() {
   }
   if (isPetOverlayWindow()) {
     // The pop-out pet window draws only the pet: no host connection, providers or routes.
-    return <PetOverlayRoot />;
+    return (
+      <BotsStyleScope>
+        <PetOverlayRoot />
+      </BotsStyleScope>
+    );
   }
   if (pathname === "/share" || pathname.startsWith("/share/")) {
     // A shared snapshot never mounts host bootstrap, Studio, agent or pairing providers.

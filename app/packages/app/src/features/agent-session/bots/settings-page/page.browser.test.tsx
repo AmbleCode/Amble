@@ -80,6 +80,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostMutations: () => ({}),
   useHostRuntimeConnectionStatus: () => "online",
   useHostRuntimeConnectionStatuses: () => new Map(),
+  useHostRuntimeAgentDirectoryStatus: () => "ready",
   getHostRuntimeStore: () => ({
     getClient: () => null,
     getSnapshot: () => null,

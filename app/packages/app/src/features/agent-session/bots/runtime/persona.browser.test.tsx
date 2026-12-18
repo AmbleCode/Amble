@@ -56,6 +56,11 @@ vi.mock("react-native-unistyles", async () => {
         new Proxy({}, { get: (_target, key: string) => styles(theme())[key] }),
     },
     withUnistyles: <T,>(Component: T): T => Component,
+    UnistylesRuntime: {
+      getTheme: () => theme(),
+      setTheme: () => undefined,
+      themeName: "light",
+    },
     useUnistyles: () => ({ theme: theme(), rt: { breakpoint: "md" } }),
   };
 });

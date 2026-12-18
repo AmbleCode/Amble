@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { SettingsCard, SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
+import { BotsStyleScope } from "@/features/agent-session/bots/style-scope";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -475,97 +476,99 @@ export function ExternalBotsSection({ serverId }: { serverId: string | null }) {
   };
 
   return (
-    <SettingsCard>
-      <SettingsRow
-        label="External hosted Bots (Amble Connector)"
-        stackOnCompact
-        hint="Hosted agents on your own vendor accounts join as external Bots. Off by default. They see only tasks assigned to them, ask questions through Needs you, and can never approve actions or read chats, files or connected accounts. Point your own HTTPS tunnel at this computer's connector route; the daemon does not open itself to the internet."
-      >
-        <Button
-          variant="outline"
-          size={size}
-          disabled={!online || busy}
-          onPress={() => void save(!(status?.enabled ?? false))}
+    <BotsStyleScope serverId={serverId}>
+      <SettingsCard>
+        <SettingsRow
+          label="External hosted Bots (Amble Connector)"
+          stackOnCompact
+          hint="Hosted agents on your own vendor accounts join as external Bots. Off by default. They see only tasks assigned to them, ask questions through Needs you, and can never approve actions or read chats, files or connected accounts. Point your own HTTPS tunnel at this computer's connector route; the daemon does not open itself to the internet."
         >
-          {status?.enabled ? "Turn off connector" : "Turn on connector"}
-        </Button>
-      </SettingsRow>
-      {status ? (
-        <>
-          <SettingsRow
-            label="Connector public address"
-            stackOnCompact
-            hint="Your tunnel's public HTTPS origin. Hosted agents call the connector URL below."
+          <Button
+            variant="outline"
+            size={size}
+            disabled={!online || busy}
+            onPress={() => void save(!(status?.enabled ?? false))}
           >
-            <Field label="Public HTTPS origin">
-              <FormTextInput
-                size={size}
-                initialValue={url}
-                onChangeText={setUrl}
-                accessibilityLabel="Connector public HTTPS origin"
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
-            </Field>
-            <Button size={size} disabled={busy} onPress={() => void save(status.enabled)}>
-              Save address
-            </Button>
-            {status.connectorUrl ? (
-              <Text selectable style={settingsStyles.rowHint}>
-                Connector URL: {status.connectorUrl}
-              </Text>
-            ) : null}
-          </SettingsRow>
-          <BotRows
-            client={client}
-            bots={status.bots}
-            busy={busy}
-            run={run}
-            onCredentials={setCredentials}
-            size={size}
-          />
-          {credentials ? (
-            <SettingsRow
-              label={`Credentials for ${credentials.botName}`}
-              stackOnCompact
-              hint="Shown once. Store them in the hosted agent's connector settings; they cannot be read again."
-            >
-              <Text selectable style={settingsStyles.rowHint}>
-                Connector token: {credentials.token}
-              </Text>
-              <Text selectable style={settingsStyles.rowHint}>
-                Consent key (OAuth approval): {credentials.consentKey}
-              </Text>
-            </SettingsRow>
-          ) : null}
-          <CreateBotForm
-            client={client}
-            busy={busy}
-            run={run}
-            onCredentials={setCredentials}
-            size={size}
-          />
-          <AssignTaskForm client={client} bots={status.bots} busy={busy} run={run} size={size} />
-          <NeedsYouSection
-            client={client}
-            questions={questions}
-            busy={busy}
-            run={run}
-            size={size}
-          />
-        </>
-      ) : null}
-      {error ? (
-        <View style={styles.form}>
-          <Text accessibilityRole="alert" style={settingsStyles.rowError}>
-            {error}
-          </Text>
-          <Button size={size} variant="outline" disabled={busy} onPress={() => void refresh()}>
-            Retry
+            {status?.enabled ? "Turn off connector" : "Turn on connector"}
           </Button>
-        </View>
-      ) : null}
-    </SettingsCard>
+        </SettingsRow>
+        {status ? (
+          <>
+            <SettingsRow
+              label="Connector public address"
+              stackOnCompact
+              hint="Your tunnel's public HTTPS origin. Hosted agents call the connector URL below."
+            >
+              <Field label="Public HTTPS origin">
+                <FormTextInput
+                  size={size}
+                  initialValue={url}
+                  onChangeText={setUrl}
+                  accessibilityLabel="Connector public HTTPS origin"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </Field>
+              <Button size={size} disabled={busy} onPress={() => void save(status.enabled)}>
+                Save address
+              </Button>
+              {status.connectorUrl ? (
+                <Text selectable style={settingsStyles.rowHint}>
+                  Connector URL: {status.connectorUrl}
+                </Text>
+              ) : null}
+            </SettingsRow>
+            <BotRows
+              client={client}
+              bots={status.bots}
+              busy={busy}
+              run={run}
+              onCredentials={setCredentials}
+              size={size}
+            />
+            {credentials ? (
+              <SettingsRow
+                label={`Credentials for ${credentials.botName}`}
+                stackOnCompact
+                hint="Shown once. Store them in the hosted agent's connector settings; they cannot be read again."
+              >
+                <Text selectable style={settingsStyles.rowHint}>
+                  Connector token: {credentials.token}
+                </Text>
+                <Text selectable style={settingsStyles.rowHint}>
+                  Consent key (OAuth approval): {credentials.consentKey}
+                </Text>
+              </SettingsRow>
+            ) : null}
+            <CreateBotForm
+              client={client}
+              busy={busy}
+              run={run}
+              onCredentials={setCredentials}
+              size={size}
+            />
+            <AssignTaskForm client={client} bots={status.bots} busy={busy} run={run} size={size} />
+            <NeedsYouSection
+              client={client}
+              questions={questions}
+              busy={busy}
+              run={run}
+              size={size}
+            />
+          </>
+        ) : null}
+        {error ? (
+          <View style={styles.form}>
+            <Text accessibilityRole="alert" style={settingsStyles.rowError}>
+              {error}
+            </Text>
+            <Button size={size} variant="outline" disabled={busy} onPress={() => void refresh()}>
+              Retry
+            </Button>
+          </View>
+        ) : null}
+      </SettingsCard>
+    </BotsStyleScope>
   );
 }
 

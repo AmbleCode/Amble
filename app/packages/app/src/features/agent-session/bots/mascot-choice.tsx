@@ -1,4 +1,5 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { dotsRepository } from "./device-store";
 import type { Dot } from "./model";
 import { createPortalContext } from "./portal-context";
 
@@ -23,5 +24,13 @@ export function MascotChoiceProvider({
 }
 
 export function useMascotChoice(identity: string): string | undefined {
-  return useChoices().get(identity);
+  const choices = useChoices();
+  // Outside a provider (autocomplete, a workspace chat), read the Bot's saved icon from the
+  // device store so every imported mascot still draws the look the person chose.
+  const saved = useSyncExternalStore(
+    dotsRepository.subscribe,
+    () => dotsRepository.getSnapshot().data.dots.find((dot) => dot.id === identity)?.mascot,
+    () => undefined,
+  );
+  return choices.get(identity) ?? saved;
 }

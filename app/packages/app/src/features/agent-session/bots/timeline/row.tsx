@@ -38,6 +38,7 @@ import { useHostFeature } from "@/runtime/host-features";
 import type { Dot, DotChat } from "../model";
 import { BotsChatPageLinkNote, useBotsChatPageLink } from "../page-chat-link-hook";
 import { styles } from "../styles";
+import { BotsStyleScope } from "../style-scope";
 import {
   isBotsCheckInOfferTool,
   isBotsLearningProposalTool,
@@ -73,6 +74,15 @@ function pushBotsRoute(route: string) {
  * hidden transcript.
  */
 export function BotsTimelineToolRow(props: Props) {
+  // A transcript in a workspace chat is outside the Bots route: give the card the same Bots
+  // styling context it has inside the Bots workspace.
+  return (
+    <BotsStyleScope serverId={props.serverId}>
+      <BotsTimelineToolRowContent {...props} />
+    </BotsStyleScope>
+  );
+}
+function BotsTimelineToolRowContent(props: Props) {
   const card = parseGenerativeCard(props.toolName, props.status, props.detail);
   // A card the Bot drew (ADR-0347) sits under its ordinary tool row, in any transcript.
   if (card)

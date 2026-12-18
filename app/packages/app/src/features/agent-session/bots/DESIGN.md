@@ -127,7 +127,10 @@ for, and never contains a hex, `rgb()` or palette value.
   `SHARED_SOURCE_COLORS` in the same file. Two of them mean something else there: `accent` is the
   main action (`primary`) and `muted` is a text color (`muted-foreground`); the quiet fill is `fill`.
 - **Scoped add-on themes** (`bots/extensions/theme.tsx`) override theme keys the roles read; a role
-  never bypasses them.
+  never bypasses them. Any screen outside the Bots route that mounts Bots UI (Settings > Bots,
+  Connections, timeline cards, floating windows, a chat's Bot persona) wraps it in
+  `BotsStyleScope` (`bots/style-scope.tsx`), which supplies the add-on environment, scoped theme
+  and shared palette so an imported Bots view never falls back to an unscoped theme.
 
 ### Scales
 

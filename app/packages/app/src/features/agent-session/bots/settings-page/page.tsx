@@ -24,6 +24,7 @@ import { selectBotsLocation } from "../model";
 import { HostBotLookProvider } from "../pets/look-store";
 import { RunAuditSection } from "../run-audit";
 import { BotsRuntimeSettings } from "../runtime-settings";
+import { BotsStyleScope } from "../style-scope";
 import { BotsAdvancedSection } from "./advanced";
 import { BotOverridesSheet } from "./bot-sheet";
 import { BotConnectionsSection } from "./connections";
@@ -215,21 +216,23 @@ export function BotsSettingsPage({
 }) {
   const { t } = useTranslation();
   const host = useHosts().find((candidate) => candidate.serverId === serverId);
-  if (!host)
-    return (
-      <View style={settingsStyles.section}>
-        <SettingsCard>
-          <SettingsRow label={t("settings.host.notFound")} />
-        </SettingsCard>
-      </View>
-    );
   return (
-    <ComputerBotsSettings
-      key={serverId}
-      serverId={serverId}
-      hostName={hostDisplayName(host)}
-      admin={admin}
-    />
+    <BotsStyleScope serverId={serverId} visible>
+      {host ? (
+        <ComputerBotsSettings
+          key={serverId}
+          serverId={serverId}
+          hostName={hostDisplayName(host)}
+          admin={admin}
+        />
+      ) : (
+        <View style={settingsStyles.section}>
+          <SettingsCard>
+            <SettingsRow label={t("settings.host.notFound")} />
+          </SettingsCard>
+        </View>
+      )}
+    </BotsStyleScope>
   );
 }
 
