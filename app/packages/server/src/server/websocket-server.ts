@@ -341,7 +341,7 @@ export interface SessionAdmission {
   /** App-Only (viewer) admission: desktop viewing is limited to the viewer grant. */
   viewerDesktop?: true;
   /** Limited device (ADR-0426): read on every message, so the owner's changes apply live. */
-  deviceToggles?: () => ReadonlySet<DeviceToggle>;
+  deviceToggles?: () => ReadonlySet<DeviceToggle> | null;
   /** A virtual channel has no address of its own; it keeps its physical socket's peer. */
   inheritedPeer?: WebSocketConnectionIdentity["peer"];
 }
@@ -775,7 +775,7 @@ interface SocketSessionOptions {
   appVersion: string | null;
   clientCapabilities: Record<string, unknown> | null;
   permissions: readonly DaemonPermission[];
-  deviceToggles?: () => ReadonlySet<DeviceToggle>;
+  deviceToggles?: () => ReadonlySet<DeviceToggle> | null;
   connectionLogger: pino.Logger;
   onMessage: (message: SessionOutboundMessage) => void;
   onMessageToSource?: (source: object, message: SessionOutboundMessage) => void | Promise<void>;
@@ -2401,6 +2401,10 @@ export class VoiceAssistantWebSocketServer {
    * verified entitlement lease changes, so a lapsed tier revokes lent routes without reconnecting.
    */
   /** Host-originated push with no prompt source, such as a preview becoming ready. */
+  public quietHours() {
+    return this.pushNotifications.quietHours?.() ?? null;
+  }
+
   public sendPushNotification(
     payload: Parameters<PushNotificationSender["send"]>[0],
   ): Promise<void> {
@@ -4033,6 +4037,8 @@ export class VoiceAssistantWebSocketServer {
         nativeReview: true,
         // COMPAT(siteLogins): saved site sign-ins list/forget.
         siteLogins: session.allowsOwnerAccountTransfer(),
+        // COMPAT(checkoutVault): saved cards and delivery addresses list/forget.
+        checkoutVault: session.allowsOwnerAccountTransfer(),
         // COMPAT(passwordManagers): owner-only password manager control (ADR-0127).
         passwordManagers: session.allowsOwnerAccountTransfer(),
         // COMPAT(apiKeys): owner-only API key setup (ADR-0425).

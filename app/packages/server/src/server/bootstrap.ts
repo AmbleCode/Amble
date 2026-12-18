@@ -258,10 +258,19 @@ import {
   handleSitePromptResponse,
 } from "../features/browser-access/site-logins/index.js";
 import {
+  CheckoutVault,
+  createCheckoutPromptBridge,
+  createCheckoutVaultStore,
+  createClaimLedger,
+  handleCheckoutPromptResponse,
+} from "../features/browser-access/checkout-vault/index.js";
+import {
   PasswordManagers,
   PasswordManagerService,
   createNodeExec,
 } from "../features/browser-access/password-managers/index.js";
+import { HostRequestTrust } from "../features/safety/request-trust/index.js";
+import { ProactiveNudges } from "../features/work-tracking/proactive-nudges/index.js";
 import { createKeyBroker } from "../features/connections/api-keys/index.js";
 import {
   createShareStore,
@@ -1223,10 +1232,25 @@ async function assemblePaseoDaemon({
   // agent manager, which is built later; until then nothing can be asked and held presses are refused.
   let pressPrompts: PressPrompts | null = null;
   let isAgentRunning: (agentId: string) => boolean = () => false;
+  // Filled once the agent manager exists. Until then a held press always asks.
+  let requestTrust: HostRequestTrust | null = null;
   const browserPressGuard = new BrowserPressGuard({
     book: pressGuardBook,
     prompts: { ask: async (agentId, card) => pressPrompts?.ask(agentId, card) ?? null },
     isLive: (agentId) => isAgentRunning(agentId),
+    trust: {
+      check: async (input) => {
+        if (!requestTrust) return false;
+        const decision = await requestTrust.check(input.agentId, {
+          kind: input.kind,
+          site: input.probe.site,
+          label: input.probe.label,
+          url: input.probe.url,
+          ...(input.detail ? { detail: input.detail } : {}),
+        });
+        return decision.covered;
+      },
+    },
   });
   const browserToolsBroker = new BrowserToolsBroker({
     preferredHostKind: headlessBrowser.preferredHostKind,
@@ -2241,6 +2265,68 @@ async function assemblePaseoDaemon({
     },
     logger,
   });
+  requestTrust = new HostRequestTrust({
+    messages: async (agentId) => {
+      const page = await agentManager.fetchTimeline(agentId, { direction: "tail", limit: 200 });
+      return page.rows.flatMap((row) =>
+        row.item.type === "user_message" && !/^\s*<(paseo|amble|lyre)-/.test(row.item.text)
+          ? [{ text: row.item.text, at: row.timestamp }]
+          : [],
+      );
+    },
+    model: (agentId) => {
+      const agent = agentManager.getAgent(agentId);
+      const model = agent?.config.model ?? agent?.runtimeInfo?.model;
+      return agent && !agent.internal && model ? { provider: agent.provider, model } : null;
+    },
+    complete: async ({ provider, model, system, user, signal }) => {
+      const result = await completeSourceInference(
+        {
+          provider,
+          model,
+          signal,
+          input: {
+            tools: [],
+            messages: [
+              { role: "system", content: system },
+              { role: "user", content: user },
+            ],
+          },
+        },
+        createConfiguredSourceWorker({
+          providers: providerSnapshotManager,
+          store: daemonConfigStore,
+          owner: () => true,
+          assertAuthorized: () => assertCloudNewWork(),
+        }),
+      );
+      if (result.toolCalls?.length || !result.text) throw new Error("REQUEST_TRUST_NO_ANSWER");
+      return result.text;
+    },
+  });
+  const proactiveNudges = new ProactiveNudges({
+    home: config.paseoHome,
+    appendNotification: async (agentId, title, body) => {
+      await agentManager.appendTimelineItem(agentId, {
+        type: "notification",
+        level: "info",
+        message: `Nudge: ${title}\n${body}`,
+      });
+    },
+    quietHours: () => wsServer?.quietHours() ?? null,
+  });
+  agentManager.subscribe(
+    (event) => {
+      if (
+        event.type === "agent_stream" &&
+        event.event.type === "timeline" &&
+        event.event.item.type === "user_message" &&
+        !/^\s*<(paseo|amble|lyre)-/.test(event.event.item.text)
+      )
+        proactiveNudges.personSpoke(event.agentId, event.event.item.text);
+    },
+    { replayState: false },
+  );
   const finishedSubagentCleanup = new FinishedSubagentCleanup({
     manager: agentManager,
     enabled: () => daemonConfigStore.get().autoArchiveFinishedSubagents === true,
@@ -3467,6 +3553,14 @@ async function assemblePaseoDaemon({
     lock: (id) => passwordManagers.lock(id),
     setEnabled: (id, enabled) => passwordManagers.setEnabled(id, enabled),
   });
+  // Saved payment cards (CVV never stored) and delivery addresses for checkout forms. Values go
+  // only from the private card to the page's own fields; see features/browser-access/checkout-vault/.
+  const checkoutVault = new CheckoutVault({
+    broker: browserToolsBroker,
+    store: createCheckoutVaultStore(config.paseoHome),
+    claims: createClaimLedger(config.paseoHome),
+    emit: createCheckoutPromptBridge(agentManager),
+  });
   // Keys a person types into a chat card and the host writes to a dotenv file; see
   // features/safety/secure-key-entry/README.md.
   const secureKeys = createSecureKeyEntry({
@@ -3480,6 +3574,12 @@ async function assemblePaseoDaemon({
   agentManager.setSiteLoginAdmin({
     list: () => siteLogins.list(),
     forget: (origin) => siteLogins.forget(origin),
+  });
+  agentManager.setCheckoutVaultAdmin({
+    listCards: () => checkoutVault.listCards(),
+    listAddresses: () => checkoutVault.listAddresses(),
+    forgetCard: (id) => checkoutVault.forgetCard(id),
+    forgetAddress: (id) => checkoutVault.forgetAddress(id),
   });
   const browserPressPrompts = new PressPrompts(agentManager);
   pressPrompts = browserPressPrompts;
@@ -3495,6 +3595,7 @@ async function assemblePaseoDaemon({
       (await publishSetupApprovals.respond(agentId, requestId, response, responder)) ??
       browserPressPrompts.respond(agentId, requestId, response, responder) ??
       keyBroker.approvals.respond(agentId, requestId, response, responder) ??
+      handleCheckoutPromptResponse({ service: checkoutVault }, agentId, requestId, response) ??
       handleSitePromptResponse(
         { manager: agentManager, service: siteLogins },
         agentId,
@@ -4228,6 +4329,8 @@ async function assemblePaseoDaemon({
     serviceConnections: serviceConnectionTools,
     multitaskTaskQueue,
     siteLogins,
+    checkoutVault,
+    proactiveNudges,
     keyBroker: keyBroker.keys,
     secureKeys,
     agentExtensions: {

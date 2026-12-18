@@ -72,6 +72,14 @@ import {
   registerSiteLoginTool,
   type SiteLogins,
 } from "../../../features/browser-access/site-logins/index.js";
+import {
+  registerProactiveNudgeTool,
+  type ProactiveNudges,
+} from "../../../features/work-tracking/proactive-nudges/index.js";
+import {
+  registerCheckoutVaultTool,
+  type CheckoutVault,
+} from "../../../features/browser-access/checkout-vault/index.js";
 import { registerApiKeyTools, type ApiKeys } from "../../../features/connections/api-keys/index.js";
 import {
   registerArtifactsTools,
@@ -415,6 +423,10 @@ export interface PaseoToolHostDependencies {
   multitaskTaskQueue?: TaskQueueService;
   /** Private sign-in prompt for browser tasks; needs the same browser tools. */
   siteLogins?: Pick<SiteLogins, "request" | "requestCode"> | null;
+  /** Private checkout cards and delivery addresses for browser checkout forms. */
+  checkoutVault?: Pick<CheckoutVault, "request"> | null;
+  /** Prepared nudges shown only after the host's change, quiet-hours and dedupe checks. */
+  proactiveNudges?: Pick<ProactiveNudges, "consider"> | null;
   /** Keys a person types into a private card, written to a dotenv file the agent names. */
   secureKeys?: Pick<SecureKeyEntry, "request" | "startedByLimitedDevice"> | null;
   /** API keys the agent may use without seeing; every call is approved by the owner. */
@@ -2208,6 +2220,14 @@ function createToolCatalog(
         readTabUrl: createTabUrlReader(options.browserToolsBroker),
       });
     }
+    if (options.checkoutVault) {
+      registerCheckoutVaultTool({
+        registerTool,
+        service: options.checkoutVault,
+        resolveCallerAgent,
+        readTabUrl: createTabUrlReader(options.browserToolsBroker),
+      });
+    }
     registerAgentPreviewTools(
       {
         callerAgentId,
@@ -2221,6 +2241,13 @@ function createToolCatalog(
   }
 
   registerSecureKeyToolInScope(options, { registerTool, agents: agentManager, resolveCallerAgent });
+  if (options.proactiveNudges && !options.voiceOnly) {
+    registerProactiveNudgeTool({
+      registerTool,
+      service: options.proactiveNudges,
+      resolveCallerAgent,
+    });
+  }
 
   if (options.keyBroker && !options.voiceOnly) {
     registerApiKeyTools({

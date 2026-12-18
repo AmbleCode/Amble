@@ -141,9 +141,17 @@ export class RemoteAccess {
   list() {
     return this.principals
       .filter((p) => !p.revoked)
-      .map(({ hash: _hash, revoked: _revoked, permissions, accountId: _accountId, ...principal }) =>
-        Object.assign(principal, { permissions: permissions.filter(isDaemonPermission) }),
-      );
+      .map(({ hash: _hash, revoked: _revoked, permissions, accountId: _accountId, ...principal }) => {
+        // A Viewer holds no host authority; a limited device holds only what its toggles
+        // open. Report that effective set, never the storage marker, so a client editing
+        // the grant starts from what the device can actually do.
+        const effective = principal.viewer
+          ? principal.toggles
+            ? togglesPermissions(effectiveToggles(principal.toggles))
+            : []
+          : permissions.filter(isDaemonPermission);
+        return Object.assign(principal, { permissions: effective });
+      });
   }
   /** Upgrade barrier only. The encrypted handshake and owner admission still authorize the session. */
   allowsBrowserLanProof(proof: string, serverId: string, now = Date.now()): boolean {
@@ -202,8 +210,10 @@ export class RemoteAccess {
     return toggles;
   }
   /**
-   * Change what a paired Owner device may do. Limited devices have their toggles; Viewer and
-   * project-scoped records are refused.
+   * Change what a paired device may do. Limited devices and Viewer records (a converted
+   * Developer or an earlier restricted grant) become an Owner device holding exactly the
+   * chosen permissions; their Viewer marker and toggles are cleared so the live session
+   * switches to the new grant. Project-scoped records are refused.
    */
   setPermissions(principalId: string, requested: readonly string[], connectedAccounts?: boolean) {
     const owned: readonly string[] = OWNER_PERMISSIONS;
@@ -213,12 +223,14 @@ export class RemoteAccess {
     const editable = (item: Principal) =>
       item.id === principalId &&
       !item.revoked &&
-      !item.viewer &&
       !item.projectIds &&
       !isReviewerPrincipal(item.id);
     // Refused before the transaction: an error thrown inside one closes the whole pairing store.
     const before = this.principals.find(editable);
     if (!before) throw new Error("OWNER_ACCOUNT_DENIED");
+    // Capture the record's current shape before the transaction can mutate the same object.
+    const wasViewer = before.viewer === true;
+    const priorConnectedAccounts = before.connectedAccounts;
     const removed = before.permissions.some(
       (permission) => owned.includes(permission) && !requested.includes(permission),
     );
@@ -228,7 +240,14 @@ export class RemoteAccess {
       const principal = state.owners.find(editable);
       if (!principal) return;
       principal.permissions = permissions;
+      // An upgraded Viewer / limited device is now a Full Access Owner device. Keep the
+      // storage schema truthful: Viewer markers only belong to restricted records.
+      delete principal.viewer;
+      delete principal.toggles;
       if (connectedAccounts !== undefined) principal.connectedAccounts = connectedAccounts;
+      // A restricted device could not use the computer's accounts unless explicitly
+      // switched on; an upgrade without that answer keeps the old off default.
+      else if (wasViewer) principal.connectedAccounts = priorConnectedAccounts ?? false;
       // A device that becomes limited loses the accounts unless the owner says otherwise.
       else if (chosen.length < OWNER_PERMISSIONS.length) principal.connectedAccounts ??= false;
     });

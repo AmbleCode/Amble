@@ -581,6 +581,9 @@ export const PersistedConfigSchema = z
         codeWarnings: z.boolean().optional(),
         // Absent means off: send finished and error pushes to every device at once.
         notifyActiveClientFirst: z.boolean().optional(),
+        // Absent or null means no cap: stop new turns after this much provider-reported cost
+        // in the current calendar month. Unpriced replies do not count toward the cap.
+        monthlyApiLimitUsd: z.number().min(0).max(1_000_000).nullable().optional(),
         maxRunningAgents: z.number().int().min(0).max(1000).optional(),
         // Absent means no choice: only chats with a switching list wait, after it is spent.
         whenUsageRunsOut: HostLimitPolicySchema.optional(),

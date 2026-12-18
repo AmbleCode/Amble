@@ -227,6 +227,12 @@ import {
   createWorkspaceScriptsService,
   type WorkspaceScriptsService,
 } from "./session/workspace-scripts/workspace-scripts-service.js";
+import { readReplyCosts } from "../features/work-tracking/reply-costs/index.js";
+import {
+  evaluateMonthlyLimit,
+  localMonthBounds,
+  spendLimitMessage,
+} from "../features/work-tracking/reply-costs/spend-limit.js";
 import { toWireDaemonConfig, type DaemonConfigStore } from "./daemon-config-store.js";
 import { SharedConfigurationService } from "../features/knowledge-and-memory/shared-configuration/index.js";
 import { releaseWorkspaceServicePortPlan } from "./workspace-service-port-registry.js";
@@ -481,6 +487,10 @@ import {
   handleSiteLoginsRequest,
   type SiteLoginsSessionContext,
 } from "../features/browser-access/site-logins/index.js";
+import {
+  handleCheckoutVaultRequest,
+  type CheckoutVaultSessionContext,
+} from "../features/browser-access/checkout-vault/index.js";
 import {
   createSlackAgentSessionHandler,
   type SlackAgentSessionService,
@@ -949,7 +959,7 @@ export interface SessionOptions {
   /** App-Only (viewer) session: desktop viewing is limited to the viewer grant. */
   viewerDesktop?: true;
   /** Limited device (ADR-0426): what the owner currently lets it do. */
-  deviceToggles?: () => ReadonlySet<DeviceToggle>;
+  deviceToggles?: () => ReadonlySet<DeviceToggle> | null;
   getClientPreviewDiagnostics?: () => ClientPreviewDiagnosticRecord[];
   clientId: string;
   permissions: readonly DaemonPermission[];
@@ -4796,6 +4806,9 @@ export class Session {
           ),
         );
     }
+    // Provider visibility itself follows daemon.manage; push the newly visible or hidden
+    // account providers to a connected remote device without waiting for a reconnect.
+    if (this.providerCatalogSession) this.providerCatalogSession.refreshVisibility();
   }
 
   public getPermissions(): DaemonPermission[] {
@@ -8028,6 +8041,11 @@ export class Session {
     agentManager: () => this.agentManager,
     emit: (message) => this.emit(message),
   };
+  private readonly checkoutVaultContext: CheckoutVaultSessionContext = {
+    allowsOwner: () => this.allowsOwnerAccountTransfer(),
+    agentManager: () => this.agentManager,
+    emit: (message) => this.emit(message),
+  };
 
   /** Task budgets, site sign-ins and native review: owner operations backed by AgentManager. */
   private dispatchAgentOwnerMessage(msg: SessionInboundMessage): Promise<void> | undefined {
@@ -8044,6 +8062,9 @@ export class Session {
       case "site_logins.list.request":
       case "site_logins.forget.request":
         return handleSiteLoginsRequest(this.siteLoginsContext, msg);
+      case "checkout_vault.list.request":
+      case "checkout_vault.forget.request":
+        return handleCheckoutVaultRequest(this.checkoutVaultContext, msg);
       default:
         return undefined;
     }
@@ -15997,6 +16018,23 @@ export class Session {
     await this.agentManager.authorizeAgentMessage?.(sourceAgentId, agentId, actor);
   }
 
+  /** A blocker for a new turn once this calendar month's reported API cost reaches the cap. */
+  private async monthlySpendRefusal(): Promise<string | null> {
+    const limitUsd = this.daemonConfigStore.get().monthlyApiLimitUsd;
+    if (typeof limitUsd !== "number") return null;
+    const now = new Date();
+    try {
+      const { start } = localMonthBounds(now);
+      const summary = await readReplyCosts(this.paseoHome, start);
+      const state = evaluateMonthlyLimit({ limitUsd, summary, now });
+      return state.limited ? spendLimitMessage(state) : null;
+    } catch (error) {
+      // A broken cost ledger must not lock the person out of every chat.
+      this.sessionLogger.warn({ err: error }, "Could not read reply costs for the monthly limit");
+      return null;
+    }
+  }
+
   private async handleSendAgentMessageRequest(
     msg: Extract<SessionInboundMessage, { type: "send_agent_message_request" }>,
   ): Promise<void> {
@@ -16036,6 +16074,15 @@ export class Session {
         this.emit({
           type: "send_agent_message_response",
           payload: { requestId: msg.requestId, agentId, accepted: false, error: modeRefusal },
+        });
+        observeRequestPhase(this.delivery.requestTimings, "serialize");
+        return;
+      }
+      const spendRefusal = await this.monthlySpendRefusal();
+      if (spendRefusal) {
+        this.emit({
+          type: "send_agent_message_response",
+          payload: { requestId: msg.requestId, agentId, accepted: false, error: spendRefusal },
         });
         observeRequestPhase(this.delivery.requestTimings, "serialize");
         return;

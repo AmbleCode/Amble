@@ -478,7 +478,14 @@ export function AccessManagement(props: AccessManagementProps) {
   const model = useAccessManagement(props);
   const { t } = useTranslation();
   const { busy, createTeamLink } = props;
-  const { editing, closeEditing, saveToggles } = model;
+  const { editing, closeEditing, saveToggles, savePermissions } = model;
+  const saveEditingPermissions = useCallback(
+    async (id: string, permissions: string[], connectedAccounts?: boolean) => {
+      const saved = await savePermissions(id, permissions, connectedAccounts);
+      if (saved) closeEditing();
+    },
+    [closeEditing, savePermissions],
+  );
   const teams = useMemo(() => props.teams ?? [], [props.teams]);
   const {
     openTeamId,
@@ -540,6 +547,9 @@ export function AccessManagement(props: AccessManagementProps) {
           busy={busy}
           onClose={closeEditing}
           onSave={saveToggles}
+          heldPermissions={editing.permissions}
+          connectedAccounts={editing.connectedAccounts}
+          onSavePermissions={props.setPermissions ? saveEditingPermissions : undefined}
         />
       ) : null}
       <TeamDrawer

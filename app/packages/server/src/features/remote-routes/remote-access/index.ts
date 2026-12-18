@@ -436,7 +436,10 @@ export class RemoteOwnerAdmission {
               if (projectIds) item.projectIds = projectIds;
               if (id === manager.principalId) item.self = true;
               if (input.includeToggles && toggles) item.toggles = toggles;
-              if (input.includePermissions && !principal.viewer) item.permissions = permissions;
+              // The list reports effective permissions (none for a Viewer, the open toggles
+              // for a limited device) whenever an app asks, so it can edit every record
+              // truthfully instead of mistaking a restricted device for Full Access.
+              if (input.includePermissions) item.permissions = permissions;
               if (input.includeConnectedAccounts)
                 item.connectedAccounts = this.access.allowsConnectedAccounts(id);
               if (input.includePairingFacts) {
@@ -761,9 +764,15 @@ export class RemoteOwnerAdmission {
       isRemote: true,
       deviceToggles: () => {
         try {
-          return effectiveToggles(this.access.requirePrincipal(principalId).toggles ?? []);
+          const current = this.access.requirePrincipal(principalId);
+          // The owner may change this record while the device stays connected. A record
+          // that was upgraded to a full Owner grant returns null so the session falls
+          // back to the permission set updated by updatePrincipalPermissions(); a Viewer
+          // without toggles stays empty.
+          if (current.toggles) return effectiveToggles(current.toggles);
+          return current.viewer ? effectiveToggles([]) : null;
         } catch {
-          return new Set();
+          return effectiveToggles([]);
         }
       },
     };
