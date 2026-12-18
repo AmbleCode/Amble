@@ -24,6 +24,7 @@ import {
 } from "./types.js";
 import type { ChannelPromptBroker } from "../channel-prompts/index.js";
 import type { SlackPromptApps } from "./prompt-apps.js";
+import { isSlackStopCommand, slackJobIsAdmissible } from "./slack-control.js";
 export function slackPollDelayMs(
   failures: number,
   baselineMs: number,
@@ -63,13 +64,23 @@ export interface SlackAgentDependencies {
 interface Active {
   connectionId: string;
   revision: string;
+  jobId: string;
   threadKey: string;
+  userId: string;
+  /** True only for a message that starts a turn, never for a stop or steer control job. */
+  targetable: boolean;
   controller: AbortController;
   conversation?: SlackConversation;
   phase: "preparing" | "dispatching" | "submitted" | "settled";
   /** Set when a host stop cut this turn short; the thread gets INTERRUPTED_TEXT. */
   interrupted?: boolean;
 }
+export const SLACK_STEERED_TEXT = "Updated the running request.";
+export const SLACK_STEER_UNAVAILABLE_TEXT =
+  "Could not redirect the running request. Stop it first or send it again when it finishes.";
+export const SLACK_STEER_PENDING_PERMISSION_TEXT =
+  "This request is waiting for approval. Review it in Amble; a Slack message does not approve it.";
+export const SLACK_NO_RUNNING_REQUEST_TEXT = "There is no running request to redirect.";
 /** Sent when a host stop had to cut a turn short, so the sender knows to ask again. */
 export const SLACK_INTERRUPTED_TEXT =
   "Amble restarted before this finished, so the request was interrupted. Send it again.";
@@ -327,6 +338,32 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
     });
     await emit(connection, revision, job, result, old.conversation, run.controller.signal);
   }
+  /**
+   * The single active Slack job on this thread. Authorization happened before this lookup; the
+   * thread key already includes the connection owner and project, and the explicit userId check
+   * keeps a lane from ever being shared across senders.
+   */
+  function activeThreadRun(
+    connectionId: string,
+    revision: string,
+    threadKey: string,
+    userId: string,
+    submittedOnly: boolean,
+    excludeJobId?: string,
+  ): Active | undefined {
+    for (const run of active.values())
+      if (
+        run.connectionId === connectionId &&
+        run.revision === revision &&
+        run.threadKey === threadKey &&
+        run.userId === userId &&
+        run.targetable &&
+        run.jobId !== excludeJobId &&
+        (!submittedOnly || run.phase === "submitted")
+      )
+        return run;
+    return undefined;
+  }
   async function stopRequest(
     connection: SlackAgentConnectionConfig,
     revision: string,
@@ -335,26 +372,30 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
     threadKey: string,
     run: Active,
     conversation?: SlackConversation,
+    targetJobId?: string,
   ) {
-    const target = (await store.load()).receipts[receiptKey(connection.connectionId, job.text)];
+    const target = targetJobId
+      ? (await store.load()).receipts[receiptKey(connection.connectionId, targetJobId)]
+      : undefined;
     const matches =
+      !!targetJobId &&
       target &&
       target.revision === revision &&
       target.job.operation === "message" &&
       conversationKey(connection.connectionId, revision, target.job) === threadKey;
     const targetRun = matches
-      ? active.get(receiptKey(connection.connectionId, job.text))
+      ? active.get(receiptKey(connection.connectionId, targetJobId!))
       : undefined;
     const stillRunning =
       matches && (!target.result || ["needs_input", "working"].includes(target.result.status));
     if (stillRunning && targetRun && targetRun.phase !== "submitted") targetRun.controller.abort();
     if (
       stillRunning &&
-      target.conversation &&
+      target?.conversation &&
       (!targetRun || targetRun.phase === "submitted") &&
       (await allowed(connection, revision, job, target.conversation))
     ) {
-      await deps.execution.cancel(target.conversation, job.text);
+      await deps.execution.cancel(target.conversation, targetJobId);
       targetRun?.controller.abort();
     }
     const result: SlackHostResult = {
@@ -370,6 +411,89 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
       state.receipts[identity]!.result = result;
     });
     await emit(connection, revision, job, result, conversation, run.controller.signal);
+  }
+  async function steerRequest(
+    connection: SlackAgentConnectionConfig,
+    revision: string,
+    job: SlackInboundJob,
+    identity: string,
+    run: Active,
+    targetRun: Active | undefined,
+    conversation?: SlackConversation,
+  ) {
+    const settle = async (status: SlackHostResult["status"], text: string) => {
+      const result: SlackHostResult = {
+        connectionId: connection.connectionId,
+        jobId: job.id,
+        status,
+        text,
+        ...(targetRun?.conversation ?? conversation),
+      };
+      await store.update((state) => {
+        state.receipts[identity]!.phase = "settled";
+        state.receipts[identity]!.result = result;
+      });
+      await emit(
+        connection,
+        revision,
+        job,
+        result,
+        targetRun?.conversation ?? conversation,
+        run.controller.signal,
+      );
+    };
+    if (
+      !targetRun ||
+      !targetRun.conversation ||
+      targetRun.userId !== job.userId ||
+      targetRun.phase !== "submitted" ||
+      targetRun.controller.signal.aborted
+    ) {
+      await settle("needs_input", SLACK_NO_RUNNING_REQUEST_TEXT);
+      return;
+    }
+    // Same sender authorization as every message, including live project/workspace checks.
+    if (!(await allowed(connection, revision, job, targetRun.conversation))) {
+      deps.onDiagnostic?.("SLACK_JOB_DENIED");
+      return;
+    }
+    if (!deps.execution.steer) {
+      await settle("needs_input", SLACK_STEER_UNAVAILABLE_TEXT);
+      return;
+    }
+    const targetJobId = targetRun.jobId;
+    const signal = AbortSignal.any([run.controller.signal, targetRun.controller.signal]);
+    try {
+      const outcome = await deps.execution.steer(
+        connection,
+        job,
+        targetRun.conversation,
+        targetJobId,
+        signal,
+        () => {
+          assertActive(run);
+          assertActive(targetRun);
+        },
+      );
+      if (outcome === "steered") {
+        await settle("completed", SLACK_STEERED_TEXT);
+        return;
+      }
+      if (outcome === "pending_permission") {
+        await settle("needs_input", SLACK_STEER_PENDING_PERMISSION_TEXT);
+        return;
+      }
+      await settle(
+        "needs_input",
+        outcome === "inactive" ? SLACK_NO_RUNNING_REQUEST_TEXT : SLACK_STEER_UNAVAILABLE_TEXT,
+      );
+    } catch {
+      if (run.controller.signal.aborted || targetRun.controller.signal.aborted) {
+        deps.onDiagnostic?.("SLACK_GRANT_REVOKED");
+        return;
+      }
+      await settle("needs_input", SLACK_STEER_UNAVAILABLE_TEXT);
+    }
   }
   async function recoverInterrupted(
     connection: SlackAgentConnectionConfig,
@@ -443,6 +567,53 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
       deps.onDiagnostic?.("SLACK_RESULT_RETRY_PENDING");
     }
   }
+  function jobStartsTurn(job: SlackInboundJob): boolean {
+    return job.operation === "message" && !isSlackStopCommand(job.text);
+  }
+  async function handleJobControl(
+    connection: SlackAgentConnectionConfig,
+    revision: string,
+    job: SlackInboundJob,
+    identity: string,
+    threadKey: string,
+    run: Active,
+    conversation: SlackConversation | undefined,
+  ): Promise<boolean> {
+    if (job.operation === "stop" || (job.operation === "message" && isSlackStopCommand(job.text))) {
+      const targetJobId =
+        job.operation === "stop"
+          ? job.text
+          : activeThreadRun(connection.connectionId, revision, threadKey, job.userId, false, job.id)
+              ?.jobId;
+      await stopRequest(
+        connection,
+        revision,
+        job,
+        identity,
+        threadKey,
+        run,
+        conversation,
+        targetJobId,
+      );
+      return true;
+    }
+    if (job.operation === "steer" || job.operation === "message") {
+      const targetRun = activeThreadRun(
+        connection.connectionId,
+        revision,
+        threadKey,
+        job.userId,
+        true,
+        job.id,
+      );
+      if (job.operation === "steer" || targetRun) {
+        run.targetable = false;
+        await steerRequest(connection, revision, job, identity, run, targetRun, conversation);
+        return true;
+      }
+    }
+    return false;
+  }
   async function process(
     connection: SlackAgentConnectionConfig,
     revision: string,
@@ -453,7 +624,10 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
     const run: Active = {
       connectionId: connection.connectionId,
       revision,
+      jobId: job.id,
       threadKey,
+      userId: job.userId,
+      targetable: jobStartsTurn(job),
       controller: new AbortController(),
       phase: "preparing",
     };
@@ -489,10 +663,8 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
         };
       });
       let conversation = (await store.load()).conversations[threadKey];
-      if (job.operation === "stop") {
-        await stopRequest(connection, revision, job, identity, threadKey, run, conversation);
+      if (await handleJobControl(connection, revision, job, identity, threadKey, run, conversation))
         return;
-      }
       if (!conversation) {
         if (Object.keys((await store.load()).conversations).length >= MAX_SLACK_CONVERSATIONS)
           throw new SlackHostError("SLACK_CONVERSATION_LIMIT");
@@ -620,44 +792,65 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
     input: unknown,
   ): Promise<void> {
     const job = SlackInboundJobSchema.parse(input);
+    if (!slackJobIsAdmissible(job)) return Promise.resolve();
     const id = receiptKey(connection.connectionId, job.id);
-    if (runningIds.has(id) || disposed || (job.operation === "message" && pending.size >= 40))
+    const naturalStop = job.operation === "message" && isSlackStopCommand(job.text);
+    const stopLike = job.operation === "stop" || naturalStop;
+    const key = conversationKey(connection.connectionId, revision, job);
+    const steering =
+      job.operation === "steer" ||
+      (job.operation === "message" &&
+        !naturalStop &&
+        !!activeThreadRun(connection.connectionId, revision, key, job.userId, true, job.id));
+    const immediate = stopLike || steering;
+    const normalTurn = job.operation === "message" && !immediate;
+    if (
+      runningIds.has(id) ||
+      disposed ||
+      ((normalTurn || job.operation === "steer") && pending.size >= 40)
+    )
       return Promise.resolve();
     runningIds.add(id);
-    const key = conversationKey(connection.connectionId, revision, job);
-    const previous =
-      job.operation === "stop" ? Promise.resolve() : (turns.get(key) ?? Promise.resolve());
+    const previous = immediate ? Promise.resolve() : (turns.get(key) ?? Promise.resolve());
     const task = previous
       .catch(() => undefined)
       .then(async () => {
-        if (job.operation === "message") {
+        if (normalTurn) {
           await stopping.get(key);
           await acquire();
         }
         try {
           return await process(connection, revision, job, id, key);
         } finally {
-          if (job.operation === "message") release();
+          if (normalTurn) release();
         }
       });
-    const tail =
-      job.operation === "stop"
-        ? Promise.allSettled([turns.get(key) ?? Promise.resolve(), task]).then(() => undefined)
-        : task;
-    turns.set(key, tail);
-    if (job.operation === "stop") stopping.set(key, task);
+    let tail: Promise<void> | undefined;
+    if (stopLike) {
+      tail = Promise.allSettled([turns.get(key) ?? Promise.resolve(), task]).then(() => undefined);
+      turns.set(key, tail);
+      stopping.set(key, task);
+    } else if (!immediate) {
+      tail = task;
+      turns.set(key, tail);
+    }
     pending.add(task);
     void task
       .finally(() => {
         pending.delete(task);
         runningIds.delete(id);
         if (stopping.get(key) === task) stopping.delete(key);
-        if (turns.get(key) === tail) turns.delete(key);
+        if (tail && turns.get(key) === tail) turns.delete(key);
       })
       .catch(() => {
         deps.onDiagnostic?.("SLACK_JOB_FAILED");
       });
     return task;
+  }
+  function isStopJob(job: SlackInboundJob): boolean {
+    return (
+      job.operation === "stop" || (job.operation === "message" && isSlackStopCommand(job.text))
+    );
   }
   async function refuseDuringDrain(connection: SlackAgentConnectionConfig, job: SlackInboundJob) {
     deps.onDiagnostic?.("SLACK_DRAIN_LEASED_MESSAGE");
@@ -674,6 +867,21 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
       )
       .catch(() => deps.onDiagnostic?.("SLACK_RESULT_FAILED"));
   }
+  function admitPolledJob(
+    connection: SlackAgentConnectionConfig,
+    revision: string,
+    job: SlackInboundJob,
+  ) {
+    if (!slackJobIsAdmissible(job)) return;
+    if (draining && !isStopJob(job)) {
+      // The broker leased a message anyway. It cannot be given back, so say it was not run.
+      void refuseDuringDrain(connection, job);
+      return;
+    }
+    void accept(connection, revision, job).catch(() => {
+      deps.onDiagnostic?.("SLACK_JOB_INVALID");
+    });
+  }
   async function pollOnce() {
     if (disposed) return;
     // While draining, lease no new message: dropping a leased job would lose it, and unpolled
@@ -689,16 +897,7 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
           ? await deps.transport.pollStops!(grant.connection, lifetime.signal)
           : await deps.transport.poll(grant.connection, lifetime.signal);
         if (jobs.length > 10) throw new SlackHostError("SLACK_POLL_BOUNDS");
-        for (const job of jobs) {
-          if (draining && job.operation !== "stop") {
-            // The broker leased a message anyway. It cannot be given back, so say it was not run.
-            void refuseDuringDrain(grant.connection, job);
-            continue;
-          }
-          void accept(grant.connection, grant.revision, job).catch(() => {
-            deps.onDiagnostic?.("SLACK_JOB_INVALID");
-          });
-        }
+        for (const job of jobs) admitPolledJob(grant.connection, grant.revision, job);
       } catch (error) {
         if (error instanceof SlackHostError && error.code === "SLACK_BROKER_AUTH_DENIED") {
           deps.onDiagnostic?.("SLACK_BROKER_AUTH_DENIED");
