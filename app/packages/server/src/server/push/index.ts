@@ -4,10 +4,12 @@ import { isAgentNotificationMuted } from "@getpaseo/protocol/agent-notifications
 import type pino from "pino";
 import {
   normalizeNotificationPreferences,
+  normalizeQuietHours,
   shouldDeliverNotification,
   type NotificationKind,
   type NotificationPreferences,
   type NotificationPreferencesInput,
+  type QuietHours,
 } from "@getpaseo/protocol/notification-preferences";
 
 import { PushService, type PushPayload } from "./push-service.js";
@@ -83,6 +85,8 @@ export interface PushNotificationCoordination {
 
 export interface PushNotifications {
   dispose(): void;
+  /** The quiet-hours range an active device set, or null when none is configured. */
+  quietHours(): QuietHours | null;
   renew(
     token: string,
     preferences?: NotificationPreferencesInput,
@@ -115,12 +119,13 @@ function agentHoldKey(payload: PushPayload): string | null {
 function allowedByPreferences(
   stored: NotificationPreferences | undefined,
   kind: NotificationKind | undefined,
+  nowMs: number,
 ): boolean {
   const preferences =
     stored !== undefined
       ? normalizeNotificationPreferences(stored)
       : LEGACY_PUSH_NOTIFICATION_PREFERENCES;
-  return kind ? shouldDeliverNotification(preferences, kind) : preferences.enabled;
+  return kind ? shouldDeliverNotification(preferences, kind, new Date(nowMs)) : preferences.enabled;
 }
 
 function subscriptionAllowed(
@@ -131,7 +136,7 @@ function subscriptionAllowed(
   nowMs: number,
 ): boolean {
   return (
-    allowedByPreferences(subscriber.preferences, kind) &&
+    allowedByPreferences(subscriber.preferences, kind, nowMs) &&
     shouldDeliverForMode(
       subscriber.mode ?? "all",
       isOwnPrompt(sources, subscriber.principalId ?? "", subscriber.clientId ?? ""),
@@ -360,6 +365,13 @@ export function createPushNotifications(
       disposed = true;
       for (const entry of pendingDelays) cancelDelay(entry);
       service.dispose();
+    },
+    quietHours() {
+      for (const subscriber of store.getActiveSubscribers()) {
+        const range = normalizeQuietHours(subscriber.preferences?.quietHours);
+        if (range) return range;
+      }
+      return null;
     },
     renew(token, preferences, subscriber) {
       store.renewToken(token, preferences, subscriber);

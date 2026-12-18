@@ -425,7 +425,7 @@ describe("app update service", () => {
     });
   });
 
-  it("installs the newest admitted release when quitting with an older download", async () => {
+  it("installs and relaunches the newest admitted release when quitting with an older download", async () => {
     const { runtime, service } = createService({ bucket: async () => 0 });
     runtime.nextCheck({ isUpdateAvailable: true, updateInfo: rolledOutUpdate });
 
@@ -447,7 +447,7 @@ describe("app update service", () => {
     expect(installed).toBe(true);
     expect(runtime.installedVersions).toEqual(["1.2.6"]);
     expect(runtime.installModes).toEqual([
-      { targetVersion: "1.2.6", isSilent: true, isForceRunAfter: false },
+      { targetVersion: "1.2.6", isSilent: true, isForceRunAfter: true },
     ]);
   });
 

@@ -14,7 +14,9 @@ check; and installs are silent. These are in
 `automatic`: a found update downloads in the background, installs itself once ready, and
 the callout reports progress and the restart. Notify shows the ready update without
 installation and waits for the person to choose **Install & restart**; Off never checks
-automatically. An explicit saved mode is never overwritten.
+automatically. An explicit saved mode is never overwritten. An update installed as the app
+quits also relaunches the updated app, so an unattended host or headless system comes back
+without anyone to reopen it.
 
 The older `SidebarUpdateButton` files are not mounted by the sidebar; the callout is the visible
 update control. They are retained rather than removed in this change.

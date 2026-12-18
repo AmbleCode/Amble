@@ -282,6 +282,43 @@ describe("editing a paired device's access", () => {
     expect(view.getByLabelText("Change files: allowed")).toBeTruthy();
   });
 
+  it("grants host management to a limited device by switching it to Full Access permissions", async () => {
+    fixture.manage.mockImplementation(async ({ action }: { action: string }) =>
+      action === "list"
+        ? {
+            action: "list",
+            serverId: "pc",
+            principals: [
+              {
+                id: "pixel",
+                label: "Test Pixel",
+                permissions: ["workspace.read"],
+                toggles: ["chats.read"],
+              },
+            ],
+            users: [],
+          }
+        : { action, ok: true },
+    );
+    const view = renderPage();
+    await view.findByTestId("access-row-owner:pixel");
+    fireEvent.click(
+      within(view.getByTestId("access-row-owner:pixel-toggle")).getAllByRole("button")[0]!,
+    );
+    fireEvent.click(view.getByRole("button", { name: "Edit Test Pixel" }));
+    fireEvent.click(view.getByRole("button", { name: "Change permissions" }));
+    fireEvent.click(view.getByRole("checkbox", { name: "Change settings" }));
+    fireEvent.click(view.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(fixture.manage).toHaveBeenCalledWith({
+        serverId: "pc",
+        action: "set-permissions",
+        principalId: "pixel",
+        permissions: ["daemon.manage", "workspace.read"],
+      }),
+    );
+  });
+
   it("keeps the edits on screen when the computer refuses them", async () => {
     const view = await open();
     fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));

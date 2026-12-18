@@ -8,7 +8,12 @@ import { Button } from "@/components/ui/button";
 import { EditingTextInput } from "@/components/ui/text-input";
 import type { Theme } from "@/styles/theme";
 import type { AgentPermissionResponse } from "@getpaseo/protocol/agent-types";
-import { buildSiteLoginSubmit, type SiteLoginCredentialsPrompt } from "./site-login";
+import {
+  buildSiteLoginRemember,
+  buildSiteLoginSubmit,
+  type SiteLoginCredentialsPrompt,
+  type SiteLoginRememberPrompt,
+} from "./site-login";
 
 const ThemedXIcon = withUnistyles(X);
 const mutedIcon = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
@@ -113,6 +118,92 @@ export function SiteLoginCredentialsCard({
         </Button>
       ) : null}
       {prompt.notice ? <Text style={styles.notice}>{prompt.notice}</Text> : null}
+      {feedback ? (
+        <Text accessibilityRole="alert" style={styles.notice}>
+          {feedback}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+export interface SiteLoginRememberCardProps {
+  prompt: SiteLoginRememberPrompt;
+  disabled: boolean;
+  feedback: string | null;
+  onRespond: (response: AgentPermissionResponse) => void;
+}
+
+/**
+ * "Remember this sign-in?" with an optional authenticator setup key. The setup key travels once
+ * in the permission response and is encrypted on the host with the login; it never enters chat.
+ */
+export function SiteLoginRememberCard({
+  prompt,
+  disabled,
+  feedback,
+  onRespond,
+}: SiteLoginRememberCardProps) {
+  const { t } = useTranslation();
+  const [totpSecret, setTotpSecret] = useState("");
+  const remember = useCallback(() => {
+    if (disabled) return;
+    onRespond(buildSiteLoginRemember({ totpSecret }));
+  }, [disabled, onRespond, totpSecret]);
+  const notNow = useCallback(() => {
+    if (disabled) return;
+    onRespond({ behavior: "deny", selectedActionId: "not_now" });
+  }, [disabled, onRespond]);
+  return (
+    <View style={styles.container} testID="site-login-remember-card">
+      <View style={styles.header}>
+        <View style={styles.headerText}>
+          <Text style={styles.title}>
+            {t("siteLogin.rememberTitle", {
+              defaultValue: "Remember your sign-in for {{host}}?",
+              host: prompt.host,
+            })}
+          </Text>
+          <Text style={styles.subtitle}>
+            {t("siteLogin.rememberBody", {
+              defaultValue:
+                "Stored encrypted on this computer and used only for this site. Remove it any time in Settings.",
+            })}
+          </Text>
+        </View>
+      </View>
+      <EditingTextInput
+        accessibilityLabel={t("siteLogin.totpLabel", {
+          defaultValue: "Authenticator setup key (optional)",
+        })}
+        testID="site-login-totp-secret"
+        placeholder={t("siteLogin.totpPlaceholder", {
+          defaultValue: "Paste setup key or otpauth:// link (optional)",
+        })}
+        onChangeText={setTotpSecret}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        maxLength={512}
+        editable={!disabled}
+        style={styles.input}
+      />
+      {prompt.notice ? <Text style={styles.notice}>{prompt.notice}</Text> : null}
+      <Button
+        variant="default"
+        testID="site-login-remember-submit"
+        disabled={disabled}
+        onPress={remember}
+      >
+        {t("siteLogin.rememberConfirm", { defaultValue: "Remember" })}
+      </Button>
+      <Button
+        variant="ghost"
+        testID="site-login-remember-not-now"
+        disabled={disabled}
+        onPress={notNow}
+      >
+        {t("siteLogin.rememberNotNow", { defaultValue: "Not now" })}
+      </Button>
       {feedback ? (
         <Text accessibilityRole="alert" style={styles.notice}>
           {feedback}

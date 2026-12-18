@@ -42,6 +42,7 @@ import { ConnectedList } from "./connected-list";
 import { useConnectedItems, type ConnectedItems } from "./use-connected-items";
 import { connectedEmptyKey, useConnectedView } from "./use-connected-view";
 import { SavedSignIns } from "./saved-sign-ins";
+import { SavedCheckoutVault } from "./saved-checkout-vault";
 import { ApiKeys } from "./api-keys";
 import { PasswordManagers } from "./password-managers";
 import type { Theme } from "@/styles/theme";
@@ -1871,6 +1872,7 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
           <>
             <PasswordManagers serverId={serverId} />
             <SavedSignIns serverId={serverId} />
+            <SavedCheckoutVault serverId={serverId} />
             <ApiKeys serverId={serverId} />
           </>
         )}

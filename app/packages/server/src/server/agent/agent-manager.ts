@@ -9761,7 +9761,7 @@ export class AgentManager {
   }
 
   private siteLoginAdmin: {
-    list(): Array<{ origin: string; username: string; savedAt: string }>;
+    list(): Array<{ origin: string; username: string; savedAt: string; hasTotp?: boolean }>;
     forget(origin: string): void;
   } | null = null;
 
@@ -9770,12 +9770,63 @@ export class AgentManager {
   }
 
   /** Saved site sign-ins for Settings. Never includes passwords. */
-  listSiteLogins(): Array<{ origin: string; username: string; savedAt: string }> {
+  listSiteLogins(): Array<{ origin: string; username: string; savedAt: string; hasTotp?: boolean }> {
     return this.siteLoginAdmin?.list() ?? [];
   }
 
   forgetSiteLogin(origin: string): void {
     this.siteLoginAdmin?.forget(origin);
+  }
+
+  private checkoutVaultAdmin: {
+    listCards(): Array<{
+      id: string;
+      label: string;
+      brand: string;
+      holder: string;
+      last4: string;
+      expMonth: number;
+      expYear: number;
+      savedAt: string;
+    }>;
+    listAddresses(): Array<{
+      id: string;
+      label: string;
+      name: string;
+      line1: string;
+      line2?: string;
+      city: string;
+      region?: string;
+      postalCode: string;
+      country: string;
+      savedAt: string;
+    }>;
+    forgetCard(id: string): void;
+    forgetAddress(id: string): void;
+  } | null = null;
+
+  setCheckoutVaultAdmin(admin: AgentManager["checkoutVaultAdmin"]): void {
+    this.checkoutVaultAdmin = admin;
+  }
+
+  /** Saved cards (last 4 only) and delivery addresses for Settings. Never a full number or CVV. */
+  listCheckoutVault(): {
+    cards: NonNullable<AgentManager["checkoutVaultAdmin"]>["listCards"] extends () => infer R
+      ? R
+      : never;
+    addresses: NonNullable<AgentManager["checkoutVaultAdmin"]>["listAddresses"] extends () => infer R
+      ? R
+      : never;
+  } {
+    return {
+      cards: this.checkoutVaultAdmin?.listCards() ?? [],
+      addresses: this.checkoutVaultAdmin?.listAddresses() ?? [],
+    };
+  }
+
+  forgetCheckoutVaultItem(kind: "card" | "address", id: string): void {
+    if (kind === "card") this.checkoutVaultAdmin?.forgetCard(id);
+    else this.checkoutVaultAdmin?.forgetAddress(id);
   }
 
   private apiKeysAdmin: ApiKeys | null = null;

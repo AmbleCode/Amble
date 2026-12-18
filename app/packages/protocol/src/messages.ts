@@ -929,6 +929,9 @@ export const MutableDaemonConfigSchema = z
     // COMPAT(notifyActiveClientFirst): added in 0.2.7. Presence advertises the host setting;
     // absent hosts always notify every push device together.
     notifyActiveClientFirst: z.boolean().optional(),
+    // COMPAT(monthlyApiLimit): added in 0.3.x. Absent means no cap; null also clears it. The
+    // host stops new turns once the calendar month's provider-reported cost reaches this amount.
+    monthlyApiLimitUsd: z.number().min(0).max(1_000_000).nullable().optional(),
     // COMPAT(agentLimit): added in 0.2.7. Presence advertises the setting; 0 is off. Older hosts
     // omit it and apps neither show nor send it.
     maxRunningAgents: z.number().int().min(0).max(1000).optional(),
@@ -1016,6 +1019,8 @@ export const MutableDaemonConfigPatchSchema = z
     idleChatUnloadAfterMinutes: z.number().int().min(0).max(1440).optional(),
     autoRestart: z.boolean().optional(),
     notifyActiveClientFirst: z.boolean().optional(),
+    // COMPAT(monthlyApiLimit): added in 0.3.x; null clears the cap.
+    monthlyApiLimitUsd: z.number().min(0).max(1_000_000).nullable().optional(),
     maxRunningAgents: z.number().int().min(0).max(1000).optional(),
     worktreeDirectory: z.string().max(1024).optional(),
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
@@ -1613,6 +1618,19 @@ export {
   PasswordManagersManageResponseMessageSchema,
   SiteLoginsForgetResponseMessageSchema,
 } from "./site-logins.js";
+// Saved checkout cards and delivery addresses (Amble-owned).
+import {
+  CheckoutVaultListRequestMessageSchema,
+  CheckoutVaultForgetRequestMessageSchema,
+  CheckoutVaultListResponseMessageSchema,
+  CheckoutVaultForgetResponseMessageSchema,
+} from "./checkout-vault.js";
+export {
+  CheckoutVaultListRequestMessageSchema,
+  CheckoutVaultForgetRequestMessageSchema,
+  CheckoutVaultListResponseMessageSchema,
+  CheckoutVaultForgetResponseMessageSchema,
+} from "./checkout-vault.js";
 
 // Host orchestration and remote-access configuration (Amble-owned).
 import {
@@ -5777,6 +5795,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   PeerClaimCheckConflictsRequestSchema,
   SiteLoginsListRequestMessageSchema,
   SiteLoginsForgetRequestMessageSchema,
+  CheckoutVaultListRequestMessageSchema,
+  CheckoutVaultForgetRequestMessageSchema,
   PasswordManagersManageRequestMessageSchema,
   ApiKeysManageRequestMessageSchema,
   CloudCheckpointSessionRequestSchema,
@@ -7237,6 +7257,8 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(siteLogins): added in v0.1.11; saved site sign-ins list/forget. Hosts without it
         // never see the RPC; the earlier prompt works without it. Retain through 2027-10-31.
         siteLogins: z.boolean().optional(),
+        // COMPAT(checkoutVault): saved checkout cards and delivery addresses list/forget.
+        checkoutVault: z.boolean().optional(),
         // COMPAT(passwordManagers): added with ADR-0127; owner-only password manager control.
         passwordManagers: z.boolean().optional(),
         // COMPAT(apiKeys): added with ADR-0425; owner-only API key setup.
@@ -11656,6 +11678,8 @@ type SessionOutboundMessageOptions = [
   typeof SemanticSearchResponseSchema,
   typeof SiteLoginsListResponseMessageSchema,
   typeof SiteLoginsForgetResponseMessageSchema,
+  typeof CheckoutVaultListResponseMessageSchema,
+  typeof CheckoutVaultForgetResponseMessageSchema,
   typeof PasswordManagersManageResponseMessageSchema,
   typeof ApiKeysManageResponseMessageSchema,
   typeof CloudCheckpointSessionResponseSchema,
@@ -12339,6 +12363,8 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   SemanticSearchResponseSchema,
   SiteLoginsListResponseMessageSchema,
   SiteLoginsForgetResponseMessageSchema,
+  CheckoutVaultListResponseMessageSchema,
+  CheckoutVaultForgetResponseMessageSchema,
   PasswordManagersManageResponseMessageSchema,
   ApiKeysManageResponseMessageSchema,
   CloudCheckpointSessionResponseSchema,

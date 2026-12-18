@@ -12,6 +12,7 @@ import { Text, View, type PressableStateCallbackType } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useSidebarToolsHost } from "@/components/sidebar/sidebar-host";
 import { useAppSettings } from "@/hooks/use-settings";
+import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 
@@ -23,11 +24,24 @@ function startOfToday(now = new Date()): string {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
 }
 
+function startOfMonth(now = new Date()): string {
+  return new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+}
+
 /** Rolls over at local midnight. A minute poll also survives sleep and DST changes. */
 function useStartOfToday(): string {
   const [start, setStart] = useState(startOfToday);
   useEffect(() => {
     const timer = setInterval(() => setStart(startOfToday()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+  return start;
+}
+
+function useStartOfMonth(): string {
+  const [start, setStart] = useState(startOfMonth);
+  useEffect(() => {
+    const timer = setInterval(() => setStart(startOfMonth()), 60_000);
     return () => clearInterval(timer);
   }, []);
   return start;
@@ -59,11 +73,38 @@ function RecentReply({ reply }: { reply: Reply }) {
   );
 }
 
-function Details({ summary }: { summary: ReplyCostsSummary }) {
+function Details({
+  summary,
+  month,
+  limitUsd,
+}: {
+  summary: ReplyCostsSummary;
+  month?: ReplyCostsSummary;
+  limitUsd?: number | null;
+}) {
   const { t } = useTranslation();
   const partial = summary.priced > 0 && summary.priced < summary.replies;
+  const monthSpent = month?.costUsd ?? 0;
+  const overLimit = typeof limitUsd === "number" && monthSpent >= limitUsd;
   return (
     <View style={styles.details} testID="sidebar-reply-costs-details">
+      {month && (month.replies > 0 || typeof limitUsd === "number") ? (
+        <Text
+          style={[styles.muted, overLimit ? styles.warning : null]}
+          testID="sidebar-reply-costs-month"
+        >
+          {typeof limitUsd === "number"
+            ? t("builtInTools.replyCosts.monthWithLimit", {
+                defaultValue: "This month: {{spent}} of {{limit}} limit",
+                spent: formatTotal(monthSpent),
+                limit: formatTotal(limitUsd),
+              })
+            : t("builtInTools.replyCosts.month", {
+                defaultValue: "This month: {{spent}}",
+                spent: formatTotal(monthSpent),
+              })}
+        </Text>
+      ) : null}
       {partial ? (
         <Text style={styles.muted}>
           {t("builtInTools.replyCosts.partial", { priced: summary.priced, total: summary.replies })}
@@ -79,7 +120,11 @@ function Details({ summary }: { summary: ReplyCostsSummary }) {
 function Row({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const client = useHostRuntimeClient(serverId);
+  const { config } = useDaemonConfig(serverId);
+  const limitUsd =
+    typeof config?.monthlyApiLimitUsd === "number" ? config.monthlyApiLimitUsd : null;
   const since = useStartOfToday();
+  const monthStart = useStartOfMonth();
   const [open, setOpen] = useState(false);
   const toggle = useCallback(() => setOpen((value) => !value), []);
   const { data } = useFetchQuery({
@@ -87,6 +132,14 @@ function Row({ serverId }: { serverId: string }) {
     staleTimeMs: REFRESH_MS,
     queryKey: ["reply-costs", serverId, since],
     queryFn: () => client!.getReplyCosts(since),
+    enabled: client !== null,
+    refetchInterval: REFRESH_MS,
+  });
+  const { data: month } = useFetchQuery({
+    dataShape: "value",
+    staleTimeMs: REFRESH_MS,
+    queryKey: ["reply-costs-month", serverId, monthStart],
+    queryFn: () => client!.getReplyCosts(monthStart),
     enabled: client !== null,
     refetchInterval: REFRESH_MS,
   });
@@ -112,7 +165,7 @@ function Row({ serverId }: { serverId: string }) {
           {value}
         </Text>
       </PressHighlight>
-      {open ? <Details summary={data} /> : null}
+      {open ? <Details summary={data} month={month} limitUsd={limitUsd} /> : null}
     </View>
   );
 }
@@ -156,4 +209,5 @@ const styles = StyleSheet.create((theme) => ({
     fontVariant: ["tabular-nums"],
   },
   muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  warning: { color: theme.colors.destructive },
 }));

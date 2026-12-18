@@ -6,6 +6,7 @@ import type {
 import type { BrowserToolsBroker } from "../../../server/browser-tools/broker.js";
 import { SITE_LOGIN_REMEMBER_SUFFIX as REMEMBER_SUFFIX, SiteLogins } from "./service.js";
 import type { SiteLoginEvent } from "./service.js";
+import { normalizeTotpInput } from "./totp.js";
 
 /** Marker clients use to draw the sign-in card instead of a generic permission prompt. */
 export const SITE_LOGIN_METADATA_KEY = "ambleSiteLogin";
@@ -136,7 +137,15 @@ function rememberPrompt(
     kind: "other",
     title: "Remember this sign-in?",
     description: `Use it for ${host} on future runs. Stored encrypted on this computer; remove it any time in Settings.`,
-    metadata: { [SITE_LOGIN_METADATA_KEY]: { step: "remember", origin: event.origin, host } },
+    metadata: {
+      [SITE_LOGIN_METADATA_KEY]: {
+        step: "remember",
+        origin: event.origin,
+        host,
+        notice:
+          "Optional: paste the site's authenticator setup key so Amble can fill codes on future runs.",
+      },
+    },
     actions: [
       { id: "remember", label: "Remember", behavior: "allow", variant: "primary" },
       { id: "not_now", label: "Not now", behavior: "deny", variant: "secondary" },
@@ -203,6 +212,12 @@ function readCredentials(
   return { username, password };
 }
 
+function readTotpSecret(input: Record<string, unknown> | undefined): string | undefined {
+  const value = typeof input?.totpSecret === "string" ? input.totpSecret.trim() : "";
+  if (!value || value.length > 512) return undefined;
+  return value;
+}
+
 function readCode(input: Record<string, unknown> | undefined): string | null {
   const code = typeof input?.code === "string" ? input.code.trim() : "";
   return code && code.length <= MAX_CODE ? code : null;
@@ -225,7 +240,17 @@ async function routeSitePromptResponse(
   if (requestId.endsWith(REMEMBER_SUFFIX)) {
     const base = requestId.slice(0, -REMEMBER_SUFFIX.length);
     const save = response.behavior === "allow" && response.selectedActionId === "remember";
-    deps.service.decideRemember(agentId, base, save);
+    const input = response.behavior === "allow" ? response.updatedInput : undefined;
+    const totpSecret = readTotpSecret(input);
+    if (
+      save &&
+      input?.totpSecret !== undefined &&
+      (totpSecret === undefined || normalizeTotpInput(totpSecret) === null)
+    ) {
+      // A malformed setup key leaves the card up and saves nothing.
+      return;
+    }
+    deps.service.decideRemember(agentId, base, save, totpSecret ?? undefined);
     await deps.manager.resolveSitePrompt(agentId, requestId, safe);
     return;
   }

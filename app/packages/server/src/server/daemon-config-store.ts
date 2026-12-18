@@ -78,6 +78,8 @@ const HOST_PREFERENCE_DEFAULTS = {
   // Owner decision (2026-12-16): built in and on unless turned off.
   codeWarnings: true,
   notifyActiveClientFirst: false,
+  // Absent or null means no monthly API spending cap (Nod-derived spend control).
+  monthlyApiLimitUsd: null,
   maxRunningAgents: 0,
   worktreeDirectory: "",
   // "When a limit is hit": no default and no workspace choice until the owner makes one.
@@ -455,6 +457,7 @@ const RELOADABLE_PATHS = [
   "daemon.autoRestart",
   "daemon.codeWarnings",
   "daemon.notifyActiveClientFirst",
+  "daemon.monthlyApiLimitUsd",
   "daemon.maxRunningAgents",
   "daemon.worktreeDirectory",
   "daemon.whenUsageRunsOut",
@@ -510,6 +513,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.autoRestart", "autoRestart"],
   ["daemon.codeWarnings", "codeWarnings"],
   ["daemon.notifyActiveClientFirst", "notifyActiveClientFirst"],
+  ["daemon.monthlyApiLimitUsd", "monthlyApiLimitUsd"],
   ["daemon.maxRunningAgents", "maxRunningAgents"],
   ["daemon.worktreeDirectory", "worktreeDirectory"],
   ["daemon.whenUsageRunsOut", "whenUsageRunsOut"],
