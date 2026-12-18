@@ -22,6 +22,14 @@ the watch receives a bounded snapshot and sends reviewed actions through the pho
   under **Other agents**.
 - One Bot: latest reply, Talk, review before Send, quick asks written on the iPhone, routines
   with **Run now** (confirmed, and refused while one is running), and Call.
+- A call screen with two pages: controls (captions, state, a call timer, a waiting count for
+  the Bot, Talk, review note, Mute and End) and a scrollable transcript of what the person sent
+  and what the Bot answered during the call. A call ends with a summary that offers **Try
+  again** and **Done**. While a call is active, a pending approval shows as a sheet on the same
+  screen (Allow once with confirmation, Deny, or Later).
+- Call on open (off by default), **Voice** settings, and a **Call log** screen of this watch's
+  own metadata-only call events with Clear. Calls also start from Siri and the Shortcuts app
+  (**Talk to Amble**), a watchOS 26 control, and the Talk to Amble watch face complication.
 - A requests inbox. **Allow once** only for one tool request or a Bot action that offers it,
   shown in full and confirmed. Lasting access, and Bot actions the computer labels as paying,
   deleting or changing credentials, can only be denied from the watch. A shell command is judged
@@ -48,7 +56,8 @@ the watch receives a bounded snapshot and sends reviewed actions through the pho
   shared to the phone with Share and Clear.
 - Live calls when the build enables them; foreground only by default. No provider key reaches the
   watch, and the optional host voice runtime installs only after an Owner opt-in from a pinned
-  SHA-256.
+  SHA-256. Calls speak with the voice chosen in Amble on the iPhone; provider voice engines stay
+  on the iPhone and computer, so the watch has no engine picker of its own.
 
 ## With Amble in the background
 
@@ -91,6 +100,8 @@ unlocked once.
   is still sent.
 - The phone and watch add no background modes. No VoIP push or CallKit is enabled.
 - A closed watch app cannot sound or vibrate for a call.
+- The call transcript and call summary live only in memory; the call log is metadata-only event
+  text and times, cleared on the watch, and also reaches the iPhone with the problem log.
 - `Int` is 32 bits on arm64_32 watches. Keep millisecond times in `Int64` or `Double`, and convert
   durations with `watchMilliseconds` or `watchDurationText`; the plugin test scans for this.
 - Watch App Intent strings must not name Apple or a device (iPhone, iPad, Mac) (ITMS-90626); the

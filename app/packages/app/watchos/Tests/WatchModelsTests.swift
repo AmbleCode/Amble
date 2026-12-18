@@ -388,4 +388,36 @@ final class WatchModelsTests: XCTestCase {
     let new = #"{"id":"one","title":"Chat","state":"ringing","startedAt":1,"botKey":"scout"}"#
     XCTAssertEqual(try JSONDecoder().decode(WatchCallInfo.self, from: Data(new.utf8)).botKey, "scout")
   }
+
+  func testCallCaptionKeepsTheNewestWords() {
+    XCTAssertEqual(watchCallNewestWords("  one two three  ", limit: 40), "one two three")
+    XCTAssertEqual(watchCallNewestWords("one two three four", limit: 12), "...three four")
+    XCTAssertEqual(watchCallNewestWords("abcdefghij", limit: 4), "...ghij")
+    XCTAssertEqual(watchCallNewestWords("anything", limit: 0), "anything")
+  }
+
+  func testCallTranscriptTrimsRepeatsAndKeepsNewestTurns() {
+    var turns: [WatchCallTurn] = []
+    turns = watchCallTranscript(turns, appending: WatchCallTurn(person: "  hello  "))
+    XCTAssertEqual(turns, [WatchCallTurn(person: "hello")])
+    turns = watchCallTranscript(turns, appending: WatchCallTurn(person: "hello"))
+    XCTAssertEqual(turns.count, 1)
+    turns = watchCallTranscript(turns, appending: WatchCallTurn(person: "   "))
+    XCTAssertEqual(turns.count, 1)
+    turns = watchCallTranscript(turns, appending: WatchCallTurn(agent: "hi there"))
+    XCTAssertEqual(turns, [WatchCallTurn(person: "hello"), WatchCallTurn(agent: "hi there")])
+    turns = watchCallTranscript(turns, appending: WatchCallTurn(agent: "three"), limit: 2)
+    XCTAssertEqual(turns, [WatchCallTurn(agent: "hi there"), WatchCallTurn(agent: "three")])
+  }
+
+  func testCallLogOnlyDescribesCallEventsFromMetadata() {
+    let started = WatchProblemEvent(at: 1, kind: "call", code: "START")
+    XCTAssertEqual(watchCallLogText(started), "Call started")
+    let ended = WatchProblemEvent(at: 2, kind: "call", code: "ENDED", durationMs: 12_000)
+    XCTAssertEqual(watchCallLogText(ended), "Call ended after 12 seconds")
+    let other = WatchProblemEvent(at: 3, kind: "voice", code: "START")
+    XCTAssertNil(watchCallLogText(other))
+    let idle = WatchProblemEvent(at: 4, kind: "call", code: "ON_OPEN")
+    XCTAssertEqual(watchCallLogText(idle), "Call started when Amble opened")
+  }
 }

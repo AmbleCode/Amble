@@ -156,7 +156,7 @@ function configureWatchTarget(project, { bundleIdentifier, version, buildNumber,
       INFOPLIST_KEY_CFBundleDisplayName: '"Amble"',
       INFOPLIST_KEY_WKApplication: "YES",
       INFOPLIST_KEY_NSMicrophoneUsageDescription:
-        '"Record a voice note that your iPhone turns into text. Nothing is sent to an agent until you review it."',
+        '"Record voice notes and talk in calls. Your iPhone turns voice notes into text. Nothing is sent to an agent until you review it."',
       INFOPLIST_KEY_WKCompanionAppBundleIdentifier: `"${bundleIdentifier}"`,
       INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: "NO",
       MARKETING_VERSION: `"${version}"`,

@@ -475,6 +475,73 @@ struct WatchCallAttempt: Equatable {
   var reason: String? = nil
 }
 
+/// One line of the current call's transcript. Kept only in memory; no audio or notes are stored.
+struct WatchCallTurn: Equatable {
+  /// `person` or `agent`.
+  let speaker: String
+  let text: String
+
+  var isPerson: Bool { speaker == "person" }
+
+  init(speaker: String, text: String) {
+    self.speaker = speaker
+    self.text = text
+  }
+
+  init(person text: String) { self.init(speaker: "person", text: text) }
+  init(agent text: String) { self.init(speaker: "agent", text: text) }
+}
+
+/// The newest whole words of a caption, up to `limit` characters, or the whole line when it fits.
+/// Cutting from the front keeps the words being said now on a short watch screen.
+func watchCallNewestWords(_ text: String, limit: Int) -> String {
+  let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+  guard limit > 0, trimmed.count > limit else { return trimmed }
+  let tail = trimmed.suffix(limit)
+  guard let space = tail.firstIndex(of: " ") else { return "..." + String(tail) }
+  return "..." + String(tail[tail.index(after: space)...])
+}
+
+/// Appends one call turn: trims surrounding whitespace, ignores an empty line or an exact repeat of
+/// the newest line, and keeps the newest `limit` turns.
+func watchCallTranscript(_ turns: [WatchCallTurn], appending turn: WatchCallTurn,
+                         limit: Int = 100) -> [WatchCallTurn] {
+  let text = turn.text.trimmingCharacters(in: .whitespacesAndNewlines)
+  guard !text.isEmpty, limit > 0 else { return turns }
+  let line = WatchCallTurn(speaker: turn.speaker, text: text)
+  if turns.last == line { return turns }
+  var next = turns
+  next.append(line)
+  if next.count > limit { next.removeFirst(next.count - limit) }
+  return next
+}
+
+/// A sentence for one call event in the watch's metadata-only log, or nil for another kind.
+func watchCallLogText(_ event: WatchProblemEvent) -> String? {
+  guard event.kind == "call" else { return nil }
+  switch event.code {
+  case "START": return "Call started"
+  case "RING": return "Incoming call"
+  case "RING_LATE": return "Late ring ignored"
+  case "RING_EXPIRED": return "Missed call"
+  case "ANSWERED": return "Call answered"
+  case "DECLINED": return "Call declined"
+  case "CANCELLED": return "Call cancelled"
+  case "ENDED":
+    if let ms = event.durationMs, let text = watchDurationText(Double(ms) / 1000) {
+      return "Call ended after \(text)"
+    }
+    return "Call ended"
+  case "FAILED": return "Call could not connect"
+  case "ON_OPEN": return "Call started when Amble opened"
+  case "REQUESTED": return "Call requested"
+  case "REQUEST_UNAVAILABLE": return "Call unavailable"
+  case "REQUEST_EXPIRED": return "Call request expired"
+  case "NO_TARGET": return "No Bot chat to call"
+  default: return nil
+  }
+}
+
 struct WatchEndedCall: Equatable {
   var who = ""
   var botKey: String? = nil
