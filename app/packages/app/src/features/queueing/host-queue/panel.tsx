@@ -5,7 +5,10 @@ import { StyleSheet } from "react-native-unistyles";
 import { useAgentQueue } from "@/agent-queue";
 import { Button } from "@/components/ui/button";
 import type { RestoredQueuedMessage } from "@/composer/queue/actions";
+import { COMPOSER_PADDING_HORIZONTAL } from "@/composer/input/toolbar-rails";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { HostBadge } from "@/hosts/host-badge";
+import { useHostBadges } from "@/hosts/use-host-badges";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import {
   queueDisclosureScope,
@@ -44,6 +47,9 @@ export function QueuePanel({
   const count = queue.items.length + held.length + older.length;
   usePublishQueueCount(scope, count);
   const { closed, hosted } = useQueueDisclosure(scope);
+  // Name the computer that owns this queue, even when it is this one, so a queue seen from
+  // another device says where its messages are waiting.
+  const hostBadge = useHostBadges({ enabled: true, labelThisComputer: true }).get(serverId) ?? null;
   const handleToggle = useCallback(() => toggleQueueClosed(scope), [scope]);
   // An empty view still takes the composer's gap, which would shorten the transcript by it.
   const empty = count === 0 && queue.status !== "error";
@@ -69,6 +75,11 @@ export function QueuePanel({
         </View>
       ) : null}
       <View style={contentStyle}>
+        {count > 0 && hostBadge ? (
+          <View style={styles.hostHeader} testID="queue-host-header">
+            <HostBadge badge={hostBadge} />
+          </View>
+        ) : null}
         {children}
         <LegacyQueueTrack
           serverId={serverId}
@@ -87,5 +98,14 @@ const styles = StyleSheet.create((theme) => ({
   // Web views do not shrink unless told to. Without this the queue keeps its full height and
   // pushes the message input out of a short composer.
   content: { flexShrink: 1000, minHeight: 0, gap: theme.spacing[2] },
+  // Sit on the composer's text rail, with a faint rule separating the label from the rows.
+  hostHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: COMPOSER_PADDING_HORIZONTAL,
+    paddingBottom: theme.spacing[1],
+    borderBottomWidth: theme.borderWidth[1],
+    borderColor: theme.colors.border,
+  },
   hidden: { display: "none" },
 }));

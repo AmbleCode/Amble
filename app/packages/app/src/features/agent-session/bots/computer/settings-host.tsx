@@ -156,7 +156,11 @@ export function BotComputerSettingsHost({
     return (
       <>
         <BotComputerRules dotId={dotId} port={rulesPort(resolvedServerId)} active={active} />
-        <BotAutoReview port={autoReviewPort(resolvedServerId)} active={active} />
+        <BotAutoReview
+          serverId={resolvedServerId}
+          port={autoReviewPort(resolvedServerId)}
+          active={active}
+        />
       </>
     );
   }
