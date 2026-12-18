@@ -1526,6 +1526,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/tests/validation/evolvability.test.ts`
 - `packages/protocol/tests/validation/ws-outbound.test.ts`
 - `packages/protocol/tsconfig.json`
+- `packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/segments/SegmentViewCreators.kt`
 - `packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json`
 - `packages/react-native-enriched-markdown/cpp/md4c/md4c.c`
 - `packages/react-native-enriched-markdown/lib/module/web/renderers/BlockRenderers.js`
