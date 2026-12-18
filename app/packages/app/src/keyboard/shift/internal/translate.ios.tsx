@@ -67,9 +67,17 @@ export function KeyboardTranslateView({
     return Animated.add(lift, gap);
   }, [bottomClearance, height, insets.bottom, keyboardGap, progress]);
   const enabledValue = useAnimatedValue(enabled ? 1 : 0);
+  // Zero-weighted input used to make the native driver re-commit its current transform
+  // after a keyboard boundary changes the resting lift without resizing the view.
+  const repaintToken = useAnimatedValue(0);
+  const repaintInput = useMemo(() => Animated.multiply(repaintToken, 0), [repaintToken]);
+  const translateYWithRepaint = useMemo(
+    () => Animated.add(Animated.multiply(translateY, enabledValue), repaintInput),
+    [enabledValue, repaintInput, translateY],
+  );
   const keyboardStyle = useMemo(
-    () => ({ transform: [{ translateY: Animated.multiply(translateY, enabledValue) }] }),
-    [enabledValue, translateY],
+    () => ({ transform: [{ translateY: translateYWithRepaint }] }),
+    [translateYWithRepaint],
   );
 
   // A change of mode or clearance lands with the layout that carries it: the commit holds
@@ -83,16 +91,25 @@ export function KeyboardTranslateView({
     bottomClearance,
     keyboardGap,
   });
+  const repaintValueRef = useRef(0);
 
   // The driver catches up one frame later, when the commit has mounted. Its operations
   // are not ordered with a mount: sent from the commit, they could paint the new mode
   // over the old layout. After the mount they repaint what Fabric already painted. A
   // rebuilt graph (a new bottomClearance after rotation) needs the same push, or it
-  // keeps the old lift until the keyboard next moves.
+  // keeps the old lift until the keyboard next moves. A keyboard boundary can also land
+  // after a resize committed the previous resting lift (sending blurs and clears the
+  // composer in one interaction); its native values may already be at their destination,
+  // so toggle the zero-weighted input to commit the driver's current transform over the
+  // stale Fabric paint.
   useEffect(() => {
-    const frame = requestAnimationFrame(() => enabledValue.setValue(enabled ? 1 : 0));
+    const frame = requestAnimationFrame(() => {
+      enabledValue.setValue(enabled ? 1 : 0);
+      repaintValueRef.current = repaintValueRef.current === 0 ? 1 : 0;
+      repaintToken.setValue(repaintValueRef.current);
+    });
     return () => cancelAnimationFrame(frame);
-  }, [enabled, enabledValue, translateY]);
+  }, [enabled, enabledValue, repaintToken, restingLift, translateY]);
 
   const frameRef = useRef<View>(null);
   const translation = useMemo(
