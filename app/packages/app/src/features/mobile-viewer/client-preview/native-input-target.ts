@@ -1,11 +1,11 @@
 import {
   nativeFramePoint,
-  nativeGestureInputs,
   nativeKeyIntent,
   nativeTextRefusal,
   nativeWheelInput,
   type NativeFrameSize,
   type NativeInputPoint,
+  type NativeTextRefusal,
   type NativeViewportBox,
 } from "./native-input-dispatch";
 import type { NativePreviewInput } from "@getpaseo/protocol/native-preview";
@@ -20,7 +20,7 @@ import type { NativePreviewInput } from "@getpaseo/protocol/native-preview";
 
 export type NativeInputRefusal =
   | { reason: "key"; key: string }
-  | { reason: "text"; detail: "empty" | "too-long" };
+  | { reason: "text"; detail: NativeTextRefusal };
 
 export interface NativeInputTargetOptions {
   element: HTMLElement;
@@ -32,7 +32,8 @@ export interface NativeInputTargetOptions {
   canInteract(): boolean;
   /** The running target's pixel grid, or null until the channel reports one. */
   frameSize(): NativeFrameSize | null;
-  dispatch(inputs: NativePreviewInput[]): void;
+  /** `release` completes a touch Amble already pressed even if authority was lost. */
+  dispatch(inputs: NativePreviewInput[], options?: { release?: boolean }): void;
   refuse(refusal: NativeInputRefusal): void;
   /** Injected for deterministic gesture durations in tests. */
   now?(): number;
@@ -41,9 +42,13 @@ export interface NativeInputTargetOptions {
 interface ActiveGesture {
   pointerId: number;
   start: NativeInputPoint;
-  startedAt: number;
+  last: NativeInputPoint;
+  sent: NativeInputPoint;
+  lastMoveAt: number;
 }
 
+/** Pointer moves are streamed at about 30 Hz; the release carries the exact end point. */
+export const NATIVE_POINTER_MOVE_INTERVAL_MS = 33;
 const EDITABLE_SELECTOR = "input,textarea,select,[contenteditable]";
 
 function readBox(element: HTMLElement): NativeViewportBox {
@@ -63,6 +68,36 @@ export function attachNativeInputTarget(options: NativeInputTargetOptions): () =
     const size = options.frameSize();
     if (!size) return null;
     return nativeFramePoint(box(), size, clientX, clientY);
+  };
+  const clampedPointAt = (clientX: number, clientY: number): NativeInputPoint | null => {
+    const size = options.frameSize();
+    if (!size) return null;
+    const rect = box();
+    if (!Number.isFinite(rect.width) || !Number.isFinite(rect.height)) return null;
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return null;
+    const scale = Math.min(rect.width / size.width, rect.height / size.height);
+    const displayWidth = size.width * scale;
+    const displayHeight = size.height * scale;
+    const offsetX = (rect.left ?? 0) + (rect.width - displayWidth) / 2;
+    const offsetY = (rect.top ?? 0) + (rect.height - displayHeight) / 2;
+    return {
+      x: Math.max(0, Math.min(size.width - 1, Math.floor((clientX - offsetX) / scale))),
+      y: Math.max(0, Math.min(size.height - 1, Math.floor((clientY - offsetY) / scale))),
+    };
+  };
+  const touch = (action: "down" | "move" | "up", point: NativeInputPoint): NativePreviewInput => ({
+    kind: "touch",
+    action,
+    pointerId: 0,
+    ...point,
+  });
+  /** Complete an already-delivered press even when authority or visibility changed. */
+  const release = (active: ActiveGesture, point = active.last): void => {
+    const inputs: NativePreviewInput[] = [];
+    if (point.x !== active.sent.x || point.y !== active.sent.y) inputs.push(touch("move", point));
+    inputs.push(touch("up", point));
+    options.dispatch(inputs, { release: true });
   };
   /** A background or hidden window delivers nothing the person can see happen. */
   const visible = (): boolean => documentLike.visibilityState !== "hidden";
@@ -87,8 +122,29 @@ export function attachNativeInputTarget(options: NativeInputTargetOptions): () =
   const mayInteract = (event: Event, needsFocus: boolean): boolean =>
     options.canInteract() && visible() && frameOwns(event) && (!needsFocus || frameHasFocus());
 
-  const onPointerDown = (event: Event): void => {
+  const complete = (active: ActiveGesture, point: NativeInputPoint, cleanup: boolean): void => {
+    const inputs: NativePreviewInput[] = [];
+    if (point.x !== active.sent.x || point.y !== active.sent.y) inputs.push(touch("move", point));
+    inputs.push(touch("up", point));
+    if (cleanup) release(active, point);
+    else options.dispatch(inputs);
+  };
+  const releaseActive = (): void => {
+    const active = gesture;
     gesture = null;
+    if (active) release(active);
+  };
+  const releaseCapture = (pointerId: number): void => {
+    try {
+      if (element.hasPointerCapture?.(pointerId)) element.releasePointerCapture(pointerId);
+    } catch {
+      // A capture already released by the browser needs no cleanup.
+    }
+  };
+
+  const onPointerDown = (event: Event): void => {
+    // A previous press that never received its release must not remain held.
+    if (gesture) releaseActive();
     if (!mayInteract(event, false)) return;
     const pointer = event as PointerEvent;
     // The contract carries one pointer, and the host driver rejects the rest.
@@ -105,30 +161,68 @@ export function attachNativeInputTarget(options: NativeInputTargetOptions): () =
     }
     event.preventDefault();
     element.focus({ preventScroll: true });
-    gesture = { pointerId: pointer.pointerId, start: point, startedAt: now() };
+    const at = now();
+    gesture = {
+      pointerId: pointer.pointerId,
+      start: point,
+      last: point,
+      sent: point,
+      lastMoveAt: at,
+    };
+    options.dispatch([touch("down", point)]);
+  };
+
+  const onPointerMove = (event: Event): void => {
+    const active = gesture;
+    if (!active) return;
+    const pointer = event as PointerEvent;
+    if (pointer.pointerId !== active.pointerId) return;
+    const point = clampedPointAt(pointer.clientX, pointer.clientY);
+    if (!point) return;
+    active.last = point;
+    if (!mayInteract(event, false) || !visible()) {
+      releaseActive();
+      return;
+    }
+    event.preventDefault();
+    const at = now();
+    if (at - active.lastMoveAt < NATIVE_POINTER_MOVE_INTERVAL_MS) return;
+    active.lastMoveAt = at;
+    if (point.x === active.sent.x && point.y === active.sent.y) return;
+    active.sent = point;
+    options.dispatch([touch("move", point)]);
   };
 
   const onPointerUp = (event: Event): void => {
-    const pointer = event as PointerEvent;
     const active = gesture;
-    gesture = null;
     if (!active) return;
-    try {
-      if (element.hasPointerCapture?.(pointer.pointerId))
-        element.releasePointerCapture(pointer.pointerId);
-    } catch {
-      // A capture already released by the browser needs no cleanup.
-    }
-    if (!mayInteract(event, false)) return;
+    const pointer = event as PointerEvent;
     if (pointer.pointerId !== active.pointerId) return;
-    const point = pointAt(pointer.clientX, pointer.clientY);
-    if (!point) return;
-    event.preventDefault();
-    options.dispatch(nativeGestureInputs(active.start, point, now() - active.startedAt));
+    gesture = null;
+    releaseCapture(pointer.pointerId);
+    const point = clampedPointAt(pointer.clientX, pointer.clientY) ?? active.last;
+    const allowed = mayInteract(event, false) && visible();
+    if (allowed) event.preventDefault();
+    complete(active, point, !allowed);
   };
 
-  const onPointerCancel = (): void => {
+  const onPointerCancel = (event: Event): void => {
+    const active = gesture;
+    if (!active) return;
+    const pointer = event as PointerEvent;
+    if (pointer.pointerId !== undefined && pointer.pointerId !== active.pointerId) return;
     gesture = null;
+    if (pointer.pointerId !== undefined) releaseCapture(pointer.pointerId);
+    release(active);
+  };
+
+  const onLostPointerCapture = (event: Event): void => {
+    const active = gesture;
+    if (!active) return;
+    const pointer = event as PointerEvent;
+    if (pointer.pointerId !== undefined && pointer.pointerId !== active.pointerId) return;
+    gesture = null;
+    release(active);
   };
 
   const onWheel = (event: Event): void => {
@@ -177,7 +271,7 @@ export function attachNativeInputTarget(options: NativeInputTargetOptions): () =
   const onCompositionStart = (event: Event): void => {
     if (!mayInteract(event, true)) return;
     composing = true;
-    gesture = null;
+    if (gesture) releaseActive();
   };
 
   const onCompositionEnd = (event: Event): void => {
@@ -214,30 +308,43 @@ export function attachNativeInputTarget(options: NativeInputTargetOptions): () =
 
   const onVisibilityChange = (): void => {
     // A background window delivers no trustworthy gesture or key press.
-    if (!visible()) gesture = null;
+    if (!visible()) {
+      if (gesture) releaseActive();
+      gesture = null;
+    }
+  };
+  const onWindowBlur = (): void => {
+    if (gesture) releaseActive();
   };
 
+  const view = documentLike.defaultView;
   element.addEventListener("pointerdown", onPointerDown);
+  element.addEventListener("pointermove", onPointerMove);
   element.addEventListener("pointerup", onPointerUp);
   element.addEventListener("pointercancel", onPointerCancel);
+  element.addEventListener("lostpointercapture", onLostPointerCapture);
   element.addEventListener("wheel", onWheel, { passive: false });
   element.addEventListener("keydown", onKeyDown);
   element.addEventListener("compositionstart", onCompositionStart);
   element.addEventListener("compositionend", onCompositionEnd);
   element.addEventListener("paste", onPaste);
   documentLike.addEventListener("visibilitychange", onVisibilityChange);
+  view?.addEventListener("blur", onWindowBlur);
 
   return () => {
-    gesture = null;
+    releaseActive();
     composing = false;
     element.removeEventListener("pointerdown", onPointerDown);
+    element.removeEventListener("pointermove", onPointerMove);
     element.removeEventListener("pointerup", onPointerUp);
     element.removeEventListener("pointercancel", onPointerCancel);
+    element.removeEventListener("lostpointercapture", onLostPointerCapture);
     element.removeEventListener("wheel", onWheel);
     element.removeEventListener("keydown", onKeyDown);
     element.removeEventListener("compositionstart", onCompositionStart);
     element.removeEventListener("compositionend", onCompositionEnd);
     element.removeEventListener("paste", onPaste);
     documentLike.removeEventListener("visibilitychange", onVisibilityChange);
+    view?.removeEventListener("blur", onWindowBlur);
   };
 }

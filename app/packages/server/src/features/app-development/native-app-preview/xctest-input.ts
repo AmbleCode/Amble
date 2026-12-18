@@ -1,10 +1,12 @@
 import { timingSafeEqual } from "node:crypto";
 import path from "node:path";
+import { NATIVE_PREVIEW_MAX_TEXT_BYTES } from "@getpaseo/protocol/native-preview";
 import type { NativeInteractionSession, NativeInteractionInput } from "./interaction.js";
 
 const MAX_BYTES = 16 * 1024;
 const MAX_TEXT = 4096;
 const MAX_TIMEOUT_MS = 15_000;
+const LONG_PRESS_MS = 500;
 const POLL_MS = 25;
 const TOKEN = /^[0-9a-f]{64}$/u;
 const CODE = /^[A-Z0-9_]{1,64}$/u;
@@ -23,6 +25,7 @@ export interface XCTestInputOptions {
   currentViewport?(): { width: number; height: number };
   verifyTarget(signal: AbortSignal): Promise<boolean>;
   timeoutMs?: number;
+  now?(): number;
   /** Target-owned sequence survives viewer reconnects; client replay checks remain session-scoped. */
   nextSequence?(): number;
 }
@@ -43,6 +46,74 @@ interface ReadyFile {
   ready: boolean;
   width: number;
   height: number;
+}
+interface GestureState {
+  startX: number;
+  startY: number;
+  x: number;
+  y: number;
+  startedAt: number;
+}
+function inputPayload(
+  input: NativeInteractionInput,
+  gesture: GestureState | undefined,
+  viewport: { width: number; height: number },
+  nowMs: number,
+): { payload: Record<string, unknown>; clearsGesture: boolean } {
+  if (input.kind === "touch") {
+    if (!gesture) throw invalid();
+    const still = Math.hypot(input.x - gesture.startX, input.y - gesture.startY) < 8;
+    const elapsed = Math.min(30_000, Math.max(1, nowMs - gesture.startedAt));
+    if (still && elapsed < LONG_PRESS_MS)
+      return {
+        clearsGesture: true,
+        payload: {
+          kind: "tap",
+          x: input.x,
+          y: input.y,
+          width: viewport.width,
+          height: viewport.height,
+        },
+      };
+    // A zero-distance swipe is the helper's press-and-hold; a moved pointer is a drag.
+    return {
+      clearsGesture: true,
+      payload: {
+        kind: "swipe",
+        x1: gesture.startX,
+        y1: gesture.startY,
+        x2: still ? gesture.startX : input.x,
+        y2: still ? gesture.startY : input.y,
+        width: viewport.width,
+        height: viewport.height,
+        durationMs: elapsed,
+      },
+    };
+  }
+  if (input.kind === "swipe")
+    return {
+      clearsGesture: false,
+      payload: {
+        kind: "swipe",
+        x1: input.x1,
+        y1: input.y1,
+        x2: input.x2,
+        y2: input.y2,
+        width: viewport.width,
+        height: viewport.height,
+        durationMs: input.durationMs,
+      },
+    };
+  if (input.kind === "text") {
+    if (
+      input.text.length > MAX_TEXT ||
+      /\p{Cs}/u.test(input.text) ||
+      Buffer.byteLength(input.text, "utf8") > NATIVE_PREVIEW_MAX_TEXT_BYTES
+    )
+      throw invalid();
+    return { clearsGesture: false, payload: { kind: "text", text: input.text } };
+  }
+  return { clearsGesture: false, payload: input };
 }
 
 function invalid(): Error {
@@ -128,13 +199,12 @@ export async function createXCTestInputBridge(
   const responsePath = path.join(options.ipcDirectory, "response.json");
   const readyPath = path.join(options.ipcDirectory, "ready.json");
   const token = options.token;
+  const now = options.now ?? Date.now;
   const nextSequence = options.nextSequence;
   let viewport = Object.freeze({ ...options.viewport });
   let closed = false;
   let pending: Promise<void> | undefined;
-  let gesture:
-    | { startX: number; startY: number; x: number; y: number; startedAt: number }
-    | undefined;
+  let gesture: GestureState | undefined;
 
   session.assertAuthorized("input");
   if (!(await options.verifyTarget(session.signal))) throw denied();
@@ -232,7 +302,13 @@ export async function createXCTestInputBridge(
     )
       throw invalid();
     if (input.kind === "touch" && input.action === "down") {
-      gesture = { startX: input.x, startY: input.y, x: input.x, y: input.y, startedAt: Date.now() };
+      gesture = {
+        startX: input.x,
+        startY: input.y,
+        x: input.x,
+        y: input.y,
+        startedAt: now(),
+      };
       return;
     }
     if (input.kind === "touch" && input.action === "move") {
@@ -247,45 +323,9 @@ export async function createXCTestInputBridge(
       session.assertAuthorized("input");
       if (!(await options.verifyTarget(operationSignal))) throw denied();
       if (closed || operationSignal.aborted) throw new Error("IOS_XCTEST_INPUT_CANCELLED");
-      let payload: Record<string, unknown>;
-      if (input.kind === "touch") {
-        if (!gesture) throw invalid();
-        const start = gesture;
-        gesture = undefined;
-        payload =
-          Math.hypot(input.x - start.startX, input.y - start.startY) < 8
-            ? {
-                kind: "tap",
-                x: input.x,
-                y: input.y,
-                width: viewport.width,
-                height: viewport.height,
-              }
-            : {
-                kind: "swipe",
-                x1: start.startX,
-                y1: start.startY,
-                x2: input.x,
-                y2: input.y,
-                width: viewport.width,
-                height: viewport.height,
-                durationMs: Math.min(30_000, Math.max(1, Date.now() - start.startedAt)),
-              };
-      } else if (input.kind === "swipe")
-        payload = {
-          kind: "swipe",
-          x1: input.x1,
-          y1: input.y1,
-          x2: input.x2,
-          y2: input.y2,
-          width: viewport.width,
-          height: viewport.height,
-          durationMs: input.durationMs,
-        };
-      else if (input.kind === "text") {
-        if (input.text.length > MAX_TEXT) throw invalid();
-        payload = { kind: "text", text: input.text };
-      } else payload = input;
+      const built = inputPayload(input, gesture, viewport, now());
+      if (built.clearsGesture) gesture = undefined;
+      const payload = built.payload;
       const sequence = nextSequence ? nextSequence() : envelope.sequence;
       if (!Number.isSafeInteger(sequence) || sequence < 0) throw invalid();
       const request = boundedJson({ token, sequence, input: payload });
@@ -310,6 +350,7 @@ export async function createXCTestInputBridge(
   };
   const stop = async (): Promise<void> => {
     closed = true;
+    gesture = undefined;
     operationController?.abort();
     if (pending) await pending.catch(() => {});
     await Promise.all([remove(requestPath), remove(responsePath)]);
