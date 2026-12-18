@@ -208,6 +208,11 @@ and the driver follows a frame later. Change `enabled` on the translate view
 that the change resizes. Without a resize the old lift stays on screen until the
 driver catches up, and a mode sent to the driver from the commit can paint over
 the old layout: either way one frame draws the new layout at the old lift.
+After a keyboard boundary changes the resting lift, the translate view also
+pushes a zero-weighted input through the native driver one frame later. A send
+can resize the composer before the boundary reaches React while the keyboard's
+native values already sit at their destination; without that push Fabric's
+stale resting lift stays on screen.
 
 `ComposerDock` keeps the surface at full height and moves it with two
 `KeyboardTranslateView`s on the same translation: one holds the content, one
