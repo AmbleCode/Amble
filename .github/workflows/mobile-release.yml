@@ -28,6 +28,10 @@ on:
         description: Release Android only; no iOS build, TestFlight or store submission
         type: boolean
         default: false
+      skip_ios_review:
+        description: Keep iOS on TestFlight without submitting to App Review
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -490,10 +494,8 @@ jobs:
         run: |
           test "$NOTES" = true ||
             { echo "Add release/notes/$VERSION.md (first line '# Version $VERSION') and run this workflow again."; exit 1; }
-      # Set the repository variable IOS_APP_REVIEW to 'skip' to leave iOS on TestFlight and
-      # release only Android to production.
       - name: Submit the TestFlight build for App Review
-        if: vars.IOS_APP_REVIEW != 'skip'
+        if: inputs.skip_ios_review != true
         env:
           ASC_API_KEY_BASE64: ${{ secrets.ASC_API_KEY_BASE64 }}
           ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
