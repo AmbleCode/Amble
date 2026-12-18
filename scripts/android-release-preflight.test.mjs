@@ -1062,23 +1062,25 @@ test("a version bump keeps the Watch app and leaves App Review to an explicit op
   );
 });
 
-test("the iPhone widgets are signed only when a release asks for them", () => {
+test("iPhone widgets ship in normal release builds and a hand run can turn them off", () => {
   const text = readFileSync(
     new URL("../.github/workflows/mobile-release.yml", import.meta.url),
     "utf8",
   );
   assert.match(
     text,
-    /^      home_widgets:\n        description: [^\n]+\n        type: boolean\n        default: false$/m,
+    /^      home_widgets:\n        description: [^\n]+\n        type: boolean\n        default: true$/m,
   );
   assert.ok(
-    text.includes("      LYRE_WIDGETS: ${{ inputs.home_widgets && '1' || '' }}\n"),
+    text.includes(
+      "      LYRE_WIDGETS: ${{ (github.event_name == 'push' || inputs.home_widgets) && '1' || '' }}\n",
+    ),
   );
   const reads = text.match(/secrets\.IOS_WIDGETS_APP_STORE_PROFILE_BASE64/g) ?? [];
   assert.equal(reads.length, 1);
   assert.ok(
     text.includes(
-      "          IOS_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ inputs.home_widgets && secrets.IOS_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}\n",
+      "          IOS_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ (github.event_name == 'push' || inputs.home_widgets) && secrets.IOS_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}\n",
     ),
   );
   const install = text.indexOf("run: python3 scripts/apple-signing.py install");
