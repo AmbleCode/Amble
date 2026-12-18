@@ -1856,6 +1856,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/orchestration-skills/internal/selection-store.ts`
 - `packages/server/src/server/orchestration-skills/internal/sync.test.ts`
 - `packages/server/src/server/orchestration-skills/internal/transaction.ts`
+- `packages/server/src/server/owned-subscriptions.e2e.test.ts`
 - `packages/server/src/server/package-version.ts`
 - `packages/server/src/server/pairing-offer.ts`
 - `packages/server/src/server/pairing-qr.test.ts`
