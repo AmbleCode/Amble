@@ -114,10 +114,7 @@ test("a host advertising invitation permissions receives the chosen set", async 
     features: { deviceInvitationPermissions: true },
   } as never);
   manage.mockResolvedValueOnce({ action: "approve", invitation: { code: "123456" } });
-  const chosen = createRemotePairDeviceServices(
-    "chosen-host",
-    client as unknown as DaemonClient,
-  );
+  const chosen = createRemotePairDeviceServices("chosen-host", client as unknown as DaemonClient);
   await chosen.owner.approve({ label: "Laptop", permissions: ["daemon.read", "workspace.read"] });
   expect(manage).toHaveBeenCalledWith({
     serverId: "chosen-host",

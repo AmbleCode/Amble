@@ -63,9 +63,7 @@ describe("owner management permission choices", () => {
       permissions: ["daemon.read", "workspace.read"],
     };
     expect(OwnerManagementResponseSchema.parse(listed)).toEqual(listed);
-    expect(() =>
-      OwnerManagementResponseSchema.parse({ ...listed, permissions: [] }),
-    ).toThrow();
+    expect(() => OwnerManagementResponseSchema.parse({ ...listed, permissions: [] })).toThrow();
   });
 
   test("server info advertises chosen invitation permissions and stays parseable", () => {

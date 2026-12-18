@@ -521,7 +521,9 @@ it("lets the owner choose a new device's permissions, starting from all of them"
   for (const permission of offered)
     expect(view.getByTestId(`access-cell-${permission}`)).toBeTruthy();
   expect(
-    view.getByRole("checkbox", { name: "Something newer than this app" }).getAttribute("aria-checked"),
+    view
+      .getByRole("checkbox", { name: "Something newer than this app" })
+      .getAttribute("aria-checked"),
   ).toBe("true");
   fireEvent.click(view.getByRole("checkbox", { name: "Publish apps" }));
   fireEvent.change(view.getByLabelText("Full Access device name"), {

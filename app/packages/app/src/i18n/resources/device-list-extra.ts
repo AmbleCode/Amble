@@ -319,7 +319,8 @@ export const deviceListExtraResources = {
     pairingPermissions: {
       hint: "Este dispositivo recibe todos los permisos de aquí de forma predeterminada. Desmarca los que no quieras conceder.",
       none: "Elige al menos un permiso para crear un enlace de emparejamiento.",
-      custom: "Este dispositivo solo puede hacer lo que está marcado arriba. Puedes cambiarlo más tarde.",
+      custom:
+        "Este dispositivo solo puede hacer lo que está marcado arriba. Puedes cambiarlo más tarde.",
     },
   },
   fr: {
@@ -432,7 +433,8 @@ export const deviceListExtraResources = {
     pairingPermissions: {
       hint: "Cet appareil reçoit par défaut toutes les autorisations ci-dessous. Décochez celles que vous ne voulez pas accorder.",
       none: "Choisissez au moins une autorisation pour créer un lien d’appairage.",
-      custom: "Cet appareil ne peut faire que ce qui est coché ci-dessus. Vous pourrez le modifier plus tard.",
+      custom:
+        "Cet appareil ne peut faire que ce qui est coché ci-dessus. Vous pourrez le modifier plus tard.",
     },
   },
   ja: {
@@ -758,7 +760,8 @@ export const deviceListExtraResources = {
     pairingPermissions: {
       hint: "Este dispositivo recebe todas as permissões aqui por padrão. Desmarque as que você não quiser conceder.",
       none: "Escolha pelo menos uma permissão para criar um link de pareamento.",
-      custom: "Este dispositivo só pode fazer o que estiver marcado acima. Você pode mudar isso depois.",
+      custom:
+        "Este dispositivo só pode fazer o que estiver marcado acima. Você pode mudar isso depois.",
     },
   },
   ru: {

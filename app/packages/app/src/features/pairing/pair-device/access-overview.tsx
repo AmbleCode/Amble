@@ -30,7 +30,8 @@ export function OwnerDeviceInvitationForm({
   return (
     <View style={styles.stack}>
       <Text style={styles.text}>
-        {description ?? t(limited ? "deviceList.add.limitedFormText" : "deviceList.add.ownerFormText")}
+        {description ??
+          t(limited ? "deviceList.add.limitedFormText" : "deviceList.add.ownerFormText")}
       </Text>
       <Text style={styles.heading}>{t("deviceList.add.stepName")}</Text>
       <EditingTextInput
