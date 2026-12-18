@@ -48,6 +48,7 @@ import {
   MenuSurface,
   MenuTrigger,
 } from "@/components/ui/menu";
+import { useRetainedPanelActive } from "@/components/retained-panel";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import type { Theme } from "@/styles/theme";
 import { useActivityCounts } from "@/features/navigation/activity/hooks";
@@ -139,9 +140,11 @@ function GlassPill({
   target: RefObject<View | null>;
 }) {
   const dark = useColorScheme() === "dark";
+  const panelActive = useRetainedPanelActive();
   const solidColor = accent ? theme.colors.accent : theme.colors.surface2;
   const tint = hexColorWithAlpha(solidColor, accent ? 0.96 : 0.94);
   const material = resolvePillMaterial(reduceTransparency);
+  const usesGlassBackdrop = material === "glass" && panelActive;
   const tintStyle = useMemo(
     () => [
       NativeStyleSheet.absoluteFill,
@@ -151,7 +154,7 @@ function GlassPill({
     [material, solidColor, tint],
   );
   let backdrop: ReactNode = null;
-  if (material === "glass") {
+  if (usesGlassBackdrop) {
     backdrop = (
       <GlassView
         pointerEvents="none"
@@ -175,6 +178,9 @@ function GlassPill({
   return (
     <View style={styles.pillShadow}>
       <View style={[styles.pillClip, !accent && styles.pillOutline]}>
+        {/* Keep the pill's fill beneath a GlassView so it still paints while the retained
+            sidebar is hidden or sliding in, before the native effect can install. */}
+        {material === "glass" ? <View pointerEvents="none" style={tintStyle} /> : null}
         {backdrop}
         {material === "glass" ? null : <View pointerEvents="none" style={tintStyle} />}
         <View style={styles.pillContents}>{children}</View>
