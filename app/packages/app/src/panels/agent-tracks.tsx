@@ -6,18 +6,13 @@ import { StyleSheet } from "react-native-unistyles";
 import { BackgroundWorkTrack, createHostBackgroundWorkModel } from "@/background-work";
 import { WorkspaceDiffStatPill } from "@/composer/diff-stat-pill";
 import { AgentTaskList } from "@/composer/task-list";
-import { ComposerQueuePill } from "@/composer/queue-pill";
 import {
   AgentArtifactsPill,
   useAgentArtifactsAvailable,
 } from "@/features/agent-session/agent-artifacts";
 import { AutoRestartNotice } from "@/features/routing/auto-restart";
 import { ComputerControlPill } from "@/features/safety/computer-use";
-import {
-  queueDisclosureScope,
-  useHostQueueToggle,
-  useQueueDisclosure,
-} from "@/features/queueing/shared-queue";
+import { useQueuePill } from "@/features/queueing/host-queue/pill";
 import { ComposerTrackBar } from "@/composer/tracks";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { usePaneContext } from "@/panels/pane-context";
@@ -54,13 +49,18 @@ export const AgentTracks = memo(function AgentTracks({
   workspaceId,
   agentId,
   parentAgentId,
+  parentServerId,
   placement,
+  onHeightChange,
 }: {
   serverId: string;
   workspaceId: string;
   agentId: string;
   parentAgentId: string | null;
+  /** The parent's computer when it differs from this chat's. */
+  parentServerId?: string;
   placement: ComposerPillsPosition;
+  onHeightChange: (height: number) => void;
 }): ReactElement {
   const localSubagentRows = useSubagentsForParent({ serverId, parentAgentId: agentId });
   // Children this chat started on connected computers join the list; offline computers are hidden.
@@ -74,14 +74,8 @@ export const AgentTracks = memo(function AgentTracks({
     rows: subagentRows,
   });
   const { tabId, openFileInWorkspace } = usePaneContext();
-  const queueScope = queueDisclosureScope(serverId, agentId);
-  useHostQueueToggle(queueScope);
-  const queue = useQueueDisclosure(queueScope);
   const hasAgentArtifacts = useAgentArtifactsAvailable(serverId, agentId);
-  const queuePill = useMemo(
-    () => (queue.count > 0 ? <ComposerQueuePill scope={queueScope} /> : null),
-    [queue.count, queueScope],
-  );
+  const queuePill = useQueuePill(serverId, agentId);
   const backgroundWorkCount = useSessionStore((state) => {
     const session = state.sessions[serverId];
     const agent = session?.agents.get(agentId) ?? session?.agentDetails.get(agentId);
@@ -169,12 +163,23 @@ export const AgentTracks = memo(function AgentTracks({
   }, [isCompact, openInSidePane, workspaceKey]);
 
   return (
-    <ComposerTrackBar queue={pinnedPills} trackViewportRef={trackViewportRef} placement={placement}>
+    <ComposerTrackBar
+      queue={pinnedPills}
+      trackViewportRef={trackViewportRef}
+      placement={placement}
+      onHeightChange={onHeightChange}
+    >
       <ComputerControlPill serverId={serverId} agentId={agentId} />
       {backgroundWorkCount > 0 ? (
         <AutoRestartNotice model={backgroundModel} serverId={serverId} />
       ) : null}
-      {parentAgentId ? <ParentAgentPill serverId={serverId} parentAgentId={parentAgentId} /> : null}
+      {parentAgentId ? (
+        <ParentAgentPill
+          serverId={serverId}
+          parentAgentId={parentAgentId}
+          parentServerId={parentServerId}
+        />
+      ) : null}
       <AgentTaskList tasks={tasks} />
       <SubagentsTrack
         serverId={serverId}

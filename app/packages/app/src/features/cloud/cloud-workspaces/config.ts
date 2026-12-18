@@ -18,6 +18,18 @@ export function cloudControlEndpoint(value: string | undefined): string | null {
   }
 }
 
-export function configuredCloudControlEndpoint(): string | null {
-  return cloudControlEndpoint(process.env.EXPO_PUBLIC_LYRE_CLOUD_CONTROL_URL);
+/**
+ * Public Amble Cloud control service, the same default the desktop app uses. Location only; it
+ * carries no credential.
+ */
+export const DEFAULT_CLOUD_CONTROL_ORIGIN = "https://amble-cloud-control.fly.dev";
+
+/**
+ * Where phone and web builds reach Amble Cloud. A build may name another service, or set the
+ * variable to an empty value to leave Cloud out. An invalid value is unavailable, never the default.
+ */
+export function configuredCloudControlEndpoint(
+  value: string | undefined = process.env.EXPO_PUBLIC_LYRE_CLOUD_CONTROL_URL,
+): string | null {
+  return cloudControlEndpoint(value === undefined ? DEFAULT_CLOUD_CONTROL_ORIGIN : value);
 }

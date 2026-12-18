@@ -1,3 +1,4 @@
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import type { ProviderInstallationHost, ProviderInstallSnapshot } from "./types.js";
 import {
@@ -168,6 +169,14 @@ export class ProviderInstaller {
       throw new Error("PROVIDER_INSTALL_CONFIG_CHANGED");
   }
   /**
+   * The probe runs from the install folder, which does not exist before the first install, and a
+   * missing working directory stops every probe command from starting.
+   */
+  private async probeSystem(): Promise<SystemNodeProbe> {
+    await mkdir(this.options.destination, { recursive: true, mode: 0o700 });
+    return probeSystemNode({ cwd: this.options.destination });
+  }
+  /**
    * Uses a system Node.js and npm when one is usable. Otherwise asks the person and waits;
    * returns undefined (Amble's private copy) only after an explicit yes.
    */
@@ -178,9 +187,7 @@ export class ProviderInstaller {
   ): Promise<SystemNodeRuntime | undefined> {
     job.runtime = { source: "checking" };
     job.message = "Checking whether npm is installed…";
-    const probe = await (
-      this.options.probe ?? (() => probeSystemNode({ cwd: this.options.destination }))
-    )(signal);
+    const probe = await (this.options.probe ?? (() => this.probeSystem()))(signal);
     signal.throwIfAborted();
     if (probe.status === "usable") {
       job.runtime = {

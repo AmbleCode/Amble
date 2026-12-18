@@ -4,10 +4,22 @@ vi.mock("@/features/file-previews/device-file-save", () => ({ saveFileToDevice: 
 
 import {
   BOT_EXPORT_MAX_BYTES,
+  BOT_SHARE_EXPORT_MAX_BYTES,
   botExportFileName,
   botExportMarkdown,
+  botShareFileName,
+  botSharePackage,
   redactSecrets,
 } from "./export-bot";
+import type { Dot } from "../model";
+
+const dot: Dot = {
+  id: "researcher",
+  name: "Researcher",
+  instructions: "Find sources with token=supersecret123.",
+  spaceId: null,
+  policy: { research: true, memory: true, connectedApps: false, learning: true },
+};
 
 describe("bot export", () => {
   it("contains the name and instructions only", () => {
@@ -31,5 +43,47 @@ describe("bot export", () => {
   it("makes a safe file name", () => {
     expect(botExportFileName({ name: "../Re:search Bot?" })).toBe("Research-Bot.bot.md");
     expect(botExportFileName({ name: "" })).toBe("bot.bot.md");
+    expect(botShareFileName({ name: "../Re:search Bot?" })).toBe("Research-Bot.bot.json");
+  });
+
+  it("builds a fuller share file with team, skills, tool settings and memories, secrets blanked", () => {
+    const json = botSharePackage(
+      dot,
+      {
+        dots: [dot, { ...dot, id: "writer", name: "Writer" }],
+        projects: [{ id: "p", name: "Launch", spaceId: null, dotIds: ["researcher", "writer"] }],
+        chats: [],
+      },
+      {
+        skills: [{ name: "summarize", content: "Use password=hunter2 when asked." }],
+        memory: [{ title: "Style", text: "Api key: abcdef123456" }],
+      },
+    );
+    expect(json).not.toContain("supersecret123");
+    expect(json).not.toContain("hunter2");
+    expect(json).not.toContain("abcdef123456");
+    const pkg = JSON.parse(json) as {
+      schema: string;
+      team: unknown;
+      skills: unknown;
+      toolSettings: { policy: { research: boolean } };
+      memory: unknown;
+    };
+    expect(pkg.schema).toBe("amble.bot-package/2");
+    expect(pkg.team).toEqual([{ project: "Launch", bots: ["Writer"] }]);
+    expect(pkg.skills).toHaveLength(1);
+    expect(pkg.toolSettings.policy.research).toBe(true);
+    expect(pkg.memory).toEqual([{ title: "Style", text: "[redacted]" }]);
+  });
+
+  it("bounds the share file to the strict import limit", () => {
+    const json = botSharePackage(dot, undefined, {
+      memory: Array.from({ length: 128 }, (_v, index) => ({
+        title: `Memory ${index}`,
+        text: "é".repeat(4000),
+      })),
+    });
+    expect(new TextEncoder().encode(json).length).toBeLessThanOrEqual(BOT_SHARE_EXPORT_MAX_BYTES);
+    expect(JSON.parse(json).schema).toBe("amble.bot-package/2");
   });
 });

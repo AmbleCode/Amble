@@ -10,6 +10,7 @@ export {
 export { createNodeExec } from "./node-exec.js";
 export {
   PasswordManagers,
+  type LoginApproval,
   type LoginSource,
   type PasswordManagerEntry,
   type PasswordManagerFailure,

@@ -9,9 +9,13 @@ import {
 } from "./contracts.js";
 import {
   VendorConfigSchema,
+  admitsSender,
   deriveEventName,
   matchesTrigger,
+  needsSenders,
   publicVendor,
+  senderOf,
+  sendersFit,
   summarizeEvent,
   verifyVendorDelivery,
   type VendorHeaders,
@@ -90,11 +94,17 @@ export class ScheduleWebhookService {
     if (!binding) throw new ScheduleWebhookError(404, "SCHEDULE_WEBHOOK_NOT_FOUND");
     return { state, binding };
   }
-  private assertBinding(id: string, tokenHash: string, schedule: StoredSchedule) {
+  private assertBinding(
+    id: string,
+    tokenHash: string,
+    schedule: StoredSchedule,
+    admits?: (binding: WebhookBinding) => boolean,
+  ) {
     const { binding } = this.current(id);
     if (
       !binding.enabled ||
       binding.tokenHash !== tokenHash ||
+      admits?.(binding) === false ||
       Date.parse(binding.expiresAt) <= (this.ports.now?.() ?? Date.now())
     )
       throw new ScheduleWebhookError(403, "SCHEDULE_WEBHOOK_REVOKED");
@@ -153,12 +163,21 @@ export class ScheduleWebhookService {
     const eventName = deriveEventName(vendor.provider, headers, verified.payload);
     if (!eventName || !matchesTrigger(vendor, eventName, verified.payload))
       return { deliveryId: verified.deliveryId, state: "ignored" as const, duplicate: false };
+    // A matching delivery for a binding nobody has been chosen for is refused rather than
+    // ignored, so the sender's log shows it and it can be sent again once someone is.
+    if (needsSenders(vendor))
+      throw new ScheduleWebhookError(409, "SCHEDULE_WEBHOOK_REVIEW_REQUIRED");
+    const sender = senderOf(vendor.provider, eventName, verified.payload);
+    if (!admitsSender(vendor, sender))
+      return { deliveryId: verified.deliveryId, state: "ignored" as const, duplicate: false };
     return this.accept(
       id,
       binding.tokenHash,
       verified.deliveryId,
       verified.payload,
       summarizeEvent(vendor.provider, eventName, verified.payload),
+      // Checked again while a delivery waits, so a narrowed list stops it.
+      (latest) => !!latest.vendor && admitsSender(latest.vendor, sender),
     );
   }
   list() {
@@ -180,7 +199,7 @@ export class ScheduleWebhookService {
   async create(scheduleId: string, reviewHash: string, expiresAt: string, vendorInput?: unknown) {
     const vendor =
       vendorInput === undefined ? undefined : VendorConfigSchema.safeParse(vendorInput);
-    if (vendor && !vendor.success)
+    if (vendor && !(vendor.success && sendersFit(vendor.data)))
       throw new ScheduleWebhookError(400, "SCHEDULE_WEBHOOK_VENDOR_CONFIG_INVALID");
     if (this.closed) throw new ScheduleWebhookError(503, "SCHEDULE_WEBHOOK_UNAVAILABLE");
     const reviewed = await this.review(scheduleId);
@@ -222,6 +241,8 @@ export class ScheduleWebhookService {
     )
       throw new ScheduleWebhookError(409, "SCHEDULE_WEBHOOK_REVIEW_REQUIRED");
     const { state, binding: latest } = this.current(id);
+    if (enabled && latest.vendor && needsSenders(latest.vendor))
+      throw new ScheduleWebhookError(409, "SCHEDULE_WEBHOOK_REVIEW_REQUIRED");
     if (enabled && latest.tokenHash !== binding.tokenHash)
       throw new ScheduleWebhookError(409, "SCHEDULE_WEBHOOK_REVIEW_REQUIRED");
     const changed = { ...latest, enabled };
@@ -257,13 +278,16 @@ export class ScheduleWebhookService {
   }
   /**
    * Owner edit (ADR-0184): pin the binding to the task as it is now and optionally move its expiry or
-   * change a vendor binding's event names and filters. Credentials, the vendor secret and the enabled
+   * change a vendor binding's event names, filters and senders. Credentials, the vendor secret and the enabled
    * state are kept; admission still rechecks all of them on every delivery. The caller is the
    * Owner-only manage service, never an ingress or a tool.
    */
   async rebind(
     id: string,
-    change: { expiresAt?: string; vendor?: { events: string[]; filters: unknown } },
+    change: {
+      expiresAt?: string;
+      vendor?: { events: string[]; filters: unknown; senders?: unknown };
+    },
   ) {
     const { binding } = this.current(id);
     const now = this.ports.now?.() ?? Date.now();
@@ -279,7 +303,7 @@ export class ScheduleWebhookService {
       const next = binding.vendor
         ? VendorConfigSchema.safeParse({ ...binding.vendor, ...change.vendor })
         : undefined;
-      if (!next?.success)
+      if (!next?.success || !sendersFit(next.data))
         throw new ScheduleWebhookError(400, "SCHEDULE_WEBHOOK_VENDOR_CONFIG_INVALID");
       vendor = next.data;
     }
@@ -311,12 +335,13 @@ export class ScheduleWebhookService {
     deliveryId: string,
     payload: unknown,
     eventContext?: string,
+    admits?: (binding: WebhookBinding) => boolean,
   ) {
     if (!/^[A-Za-z0-9_.:-]{1,128}$/u.test(deliveryId))
       throw new ScheduleWebhookError(400, "SCHEDULE_WEBHOOK_DELIVERY_INVALID");
     const { binding } = this.current(id);
     const schedule = await this.ports.inspect(binding.scheduleId);
-    this.assertBinding(id, tokenHash, schedule);
+    this.assertBinding(id, tokenHash, schedule, admits);
     const { state } = this.current(id);
     const payloadHash = digest(JSON.stringify(canonical(payload)));
     const previous = state.receipts.find(
@@ -337,7 +362,7 @@ export class ScheduleWebhookService {
     this.ports.save({ ...state, receipts: [...state.receipts, receipt] });
     this.activeSchedules.add(binding.scheduleId);
     // The scheduler owns execution and shutdown. Receipt commits before any execution request.
-    const task = this.dispatch(id, tokenHash, deliveryId, binding.scheduleId, eventContext);
+    const task = this.dispatch(id, tokenHash, deliveryId, binding.scheduleId, eventContext, admits);
     this.pending.add(task);
     void task.finally(() => {
       this.pending.delete(task);
@@ -349,8 +374,8 @@ export class ScheduleWebhookService {
    * Runs the reviewed task once the target is free. A busy target defers this
    * already-durable delivery with bounded backoff; every attempt re-inspects the
    * binding and runs the scheduler's own authorization again, so revocation,
-   * rotation, expiry or an edited task while waiting stops it. Nothing from the
-   * payload is retained, so a deferred delivery carries no extra authority.
+   * rotation, expiry, an edited task or a narrowed sender list while waiting stops
+   * it. Only the sender's id and association are held, in memory.
    */
   private async dispatch(
     id: string,
@@ -358,6 +383,7 @@ export class ScheduleWebhookService {
     deliveryId: string,
     scheduleId: string,
     eventContext?: string,
+    admits?: (binding: WebhookBinding) => boolean,
   ) {
     let result: "settled" | "unknown" | "expired" = "unknown";
     let code: string | undefined;
@@ -365,11 +391,11 @@ export class ScheduleWebhookService {
     const deadline = now() + WEBHOOK_BUSY_WINDOW_MS;
     try {
       for (let attempt = 0; ; attempt++) {
-        this.assertBinding(id, tokenHash, await this.ports.inspect(scheduleId));
+        this.assertBinding(id, tokenHash, await this.ports.inspect(scheduleId), admits);
         try {
           await this.ports.run(
             scheduleId,
-            (schedule) => this.assertBinding(id, tokenHash, schedule),
+            (schedule) => this.assertBinding(id, tokenHash, schedule, admits),
             eventContext,
           );
           result = "settled";

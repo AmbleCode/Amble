@@ -55,7 +55,8 @@ const fixture = vi.hoisted(() => {
   return { state, activity, stop, client };
 });
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeClient: () => fixture.client,
 }));

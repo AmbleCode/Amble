@@ -1,1 +1,1 @@
-export { ChannelAgentSection } from "./settings-section";
+export { ChannelAgentSection, channelPlatformName } from "./settings-section";

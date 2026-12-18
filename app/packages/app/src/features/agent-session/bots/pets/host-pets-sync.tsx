@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { isHostRuntimeConnected, useHostRuntimeSnapshot, useHosts } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { useHostPetsStore } from "./host-pets";
@@ -35,6 +35,19 @@ function HostPetLibrary({ serverId }: { serverId: string }) {
   return null;
 }
 
+const claims: symbol[] = [];
+const listeners = new Set<() => void>();
+function publish() {
+  for (const listener of listeners) listener();
+}
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+const read = (): symbol | null => claims[0] ?? null;
+
 /**
  * Attaches every connected computer that keeps a pet library, so imported pets follow the person to
  * each device paired with that computer, and re-reads a library when its computer reports a change.
@@ -42,6 +55,20 @@ function HostPetLibrary({ serverId }: { serverId: string }) {
  */
 export function PetLibraryHosts() {
   const hosts = useHosts();
+  // Mounted by the Bots screen and by the watch link. Only the first runs the attach, so one
+  // leaving never detaches a library the other still shows.
+  const mine = useRef<symbol | null>(null);
+  if (!mine.current) mine.current = Symbol("pet-library");
+  const claim = mine.current;
+  useEffect(() => {
+    claims.push(claim);
+    publish();
+    return () => {
+      claims.splice(claims.indexOf(claim), 1);
+      publish();
+    };
+  }, [claim]);
+  if (useSyncExternalStore(subscribe, read, read) !== claim) return null;
   return (
     <>
       {hosts.map((host) => (

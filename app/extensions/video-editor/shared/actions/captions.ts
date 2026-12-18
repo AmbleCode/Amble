@@ -41,7 +41,7 @@ export const getCaptionStatus = defineRpc({
   agent: {
     title: "Check local auto-captions",
     description:
-      "Read whether the optional local speech model for auto-captions is downloaded (missing, downloading, ready, failed) and whether this host can run it. Recognition runs in the open editor panel (Captions tool > Auto-captions) after the person downloads the model and chooses a clip; it adds ordinary captions as one undo step. This tool cannot download the model or start recognition, and the model is never downloaded without the person's consent. To add captions yourself, use add_subtitle with your own transcript.",
+      "Read whether the optional local speech model for auto-captions is downloaded (missing, downloading, ready, failed) and whether this host can run it. Recognition runs in the open editor panel after the person downloads the model (Captions tool > Auto-captions): start it with start_video_analysis (kind captions) and add the result with apply_video_analysis. This tool cannot download the model, and it is never downloaded without the person's consent. To add captions from your own transcript, use add_subtitle.",
   },
 });
 

@@ -13,6 +13,7 @@ import type { ActiveWorkspaceSelection } from "@/stores/navigation-active-worksp
 import { shouldKeepWorkspaceDeckEntryMounted } from "./workspace-deck-retention";
 import { WorkspaceScreen } from "./workspace-screen";
 import { WorkspaceCloseBesideButton } from "./workspace-close-beside-button";
+import { SidebarMenuToggle } from "@/components/headers/sidebar-menu-toggle";
 import type { WorkspacePairSide } from "./workspace-pair-store";
 import { WindowChromeRegion, WindowChromeSafeArea } from "@/utils/desktop-window";
 import { getIsElectronRuntime } from "@/constants/layout";
@@ -93,6 +94,8 @@ export function WorkspacePairDeckEntry({
             ]}
           >
             <TitlebarDragRegion />
+            {/* Neither screen owns the window corner in a pair, so the left heading does. */}
+            <SidebarMenuToggle />
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={workspaceName}

@@ -62,10 +62,13 @@ vi.mock("react-i18next", async () => {
       ? message.replace(/\{\{(\w+)\}\}/gu, (_, name: string) => values?.[name] ?? "")
       : key;
   };
-  return { useTranslation: () => ({ t }) };
+  return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
+    useTranslation: () => ({ t }),
+  };
 });
 vi.mock("expo-router", () => ({ useRouter: () => ({ push: state.push }) }));
-vi.mock("@/runtime/host-runtime", () => {
+vi.mock("@/runtime/host-runtime", async () => {
   const client = {
     discoverCliAgents: state.discover,
     findCliTools: state.find,
@@ -75,16 +78,25 @@ vi.mock("@/runtime/host-runtime", () => {
     attachCliTerminal: state.attach,
     disconnectCliAgent: state.disconnect,
   };
-  return { useHostRuntimeClient: () => client, useHostRuntimeIsConnected: () => state.online };
+  return {
+    ...(await import("../../../../test-stubs/host-runtime")),
+    useHostRuntimeClient: () => client,
+    useHostRuntimeIsConnected: () => state.online,
+  };
 });
 vi.mock("@/runtime/host-features", () => ({
+  useHostFeatureMap: (serverIds: readonly string[]) =>
+    new Map(serverIds.map((serverId) => [serverId, state.feature])),
   useHostFeature: (_serverId: string, feature: string) => {
     if (feature === "providerInstallation") return state.providerInstallFeature;
     if (feature === "cliToolDiscovery") return state.lookupFeature;
     return state.feature;
   },
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => state.local }));
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useIsLocalDaemon: () => state.local,
+}));
 vi.mock("@/features/providers/provider-setup", () => ({
   ProviderSetupSheet: ({ provider, onClose }: { provider: string; onClose: () => void }) => (
     <button type="button" onClick={onClose}>
@@ -119,6 +131,8 @@ vi.mock("@/stores/session-store", () => {
     ],
   ]);
   return {
+    getSessionAgentBase: () => null,
+    selectAgentTimelineState: () => null,
     useSessionStore: (select: (value: unknown) => unknown) =>
       select({
         sessions: {

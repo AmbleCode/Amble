@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import treeKill from "tree-kill";
+import { killWindowsProcessTree } from "../utils/windows-tree-kill.js";
 import { writtenDuringThisBoot } from "../server/pid-lock.js";
 import { connectTerminalWorker } from "./terminal-worker-client.js";
 import { pruneTerminalWorkerRuntimes } from "./terminal-worker-runtime.js";
@@ -637,9 +637,8 @@ async function requestWorkerShutdown(
 
 function forceKillWorker(pid: number): Promise<void> {
   if (process.platform === "win32") {
-    return new Promise((resolve) => {
-      treeKill(pid, "SIGKILL", () => resolve());
-    });
+    // Amble: avoid tree-kill's un-hidden cmd.exe on Windows.
+    return killWindowsProcessTree(pid).catch(() => undefined);
   }
   signalIgnoringMissing(pid, "SIGKILL");
   return Promise.resolve();

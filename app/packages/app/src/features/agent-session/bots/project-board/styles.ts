@@ -9,6 +9,18 @@ export const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[4],
   },
   detail: { gap: theme.spacing[4] },
+  spaceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.spacing[2],
+    minHeight: 44,
+    paddingHorizontal: theme.spacing[2],
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border,
+  },
+  spaceRowLabel: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
+  spaceRowTrailing: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
   empty: { gap: theme.spacing[2], paddingVertical: theme.spacing[6] },
   row: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2], alignItems: "center" },
   between: {

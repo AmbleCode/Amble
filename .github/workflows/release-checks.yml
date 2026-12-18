@@ -34,7 +34,9 @@ jobs:
           echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
       - name: Check workflow syntax, expressions and reusable calls
-        run: '"$RUNNER_TEMP/actionlint" -shellcheck= -pyflakes='
+        # The one ignored message is for GitHub's xcode-27 runner label, newer than this actionlint.
+        run: |
+          "$RUNNER_TEMP/actionlint" -shellcheck= -pyflakes= -ignore 'label "xcode-27" is unknown'
 
   foundation-version:
     name: Foundation version alignment

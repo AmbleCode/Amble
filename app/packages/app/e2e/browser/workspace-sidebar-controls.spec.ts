@@ -2,6 +2,11 @@ import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { getServerId } from "../support/helpers/server-id";
+import {
+  closeMobileAgentSidebar,
+  expectMobileAgentSidebarHidden,
+  expectMobileAgentSidebarVisible,
+} from "../support/helpers/sidebar";
 import { buildWorkspaceTabPersistenceKey } from "../../src/workspace-tabs/model";
 import { WorkspaceLayoutPersistedStateSchema } from "../../src/stores/workspace-layout-storage";
 import type { SplitNode } from "../../src/stores/workspace-layout-store";
@@ -42,8 +47,10 @@ test("sidebar collapse has one owner and compact keeps both distinct openers", a
   await expect(explorerToggle).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: testInfo.outputPath("compact.png") });
   await menu.click();
-  await expect(page.getByTestId("sidebar-close").filter({ visible: true })).toBeVisible();
-  await page.getByTestId("sidebar-close").filter({ visible: true }).click();
+  // The phone sidebar has no close button; it closes with the sidebar shortcut.
+  await expectMobileAgentSidebarVisible(page);
+  await closeMobileAgentSidebar(page);
+  await expectMobileAgentSidebarHidden(page);
   await explorerToggle.click();
   const explorer = page.getByTestId("workspace-explorer-sidebar").filter({ visible: true });
   await expect(explorer.getByTestId("workspace-tab-files")).toBeVisible();
@@ -124,11 +131,12 @@ test("Files and Changes stay reachable with a saved replacement main pane", asyn
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await page.keyboard.press(`${modifier}+Shift+F`);
     await expect(page.getByRole("button", { name: "Exit focus mode" })).toBeVisible();
-    await expect(toggle).toHaveCount(1);
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    // Focus mode hides the Explorer toggle; leaving it brings the toggle and Files back.
+    await expect(toggle).toHaveCount(0);
     await page.getByRole("button", { name: "Exit focus mode" }).click();
     await expect(page.getByRole("button", { name: "Exit focus mode" })).toHaveCount(0);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(explorer).toBeVisible();
   } finally {
     await workspace.cleanup();

@@ -2,7 +2,7 @@ import { router, usePathname } from "expo-router";
 import { CircleGauge, House } from "lucide-react-native";
 import { useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { TitlebarDragRegion } from "@/components/desktop/titlebar-drag-region";
@@ -11,7 +11,6 @@ import {
   useSidebarNavActions,
   type SidebarNavAction,
 } from "@/components/sidebar/use-sidebar-nav-actions";
-import { useSharedAppsNavState } from "@/components/sidebar/use-shared-apps-nav";
 import { PluginSidebarItem } from "@/plugins/sidebar-items";
 import {
   builtinSidebarNavLabelKey,
@@ -27,10 +26,9 @@ import { QuickAccessComputers } from "./computers-button";
 import { QUICK_ACCESS_BAR_WIDTH, QUICK_ACCESS_PLUGIN_IDS } from "./layout";
 import { useNewChatRoute } from "./use-new-chat-route";
 
-// The project sidebar beside the bar has its own New chat button and Projects heading under these
-// destinations' usual ids, so the bar's copies take their own.
+// The project sidebar beside the bar has its own Projects heading under this destination's usual
+// id, so the bar's copy takes its own.
 const BAR_TEST_IDS: Partial<Record<SidebarNavAction["id"], string>> = {
-  "new-workspace": "quick-access-new-workspace",
   library: "quick-access-library",
 };
 
@@ -89,16 +87,18 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
   const newChatRoute = useNewChatRoute();
   // The bar is the desktop sidebar's top row list, so Settings > Sidebar decides what it shows.
   const navItems = useVisibleSidebarNavItems();
-  const sharedApps = useSharedAppsNavState();
   const destinations = useMemo(
     () =>
       navItems.filter(
         (item): item is BuiltinSidebarNavItem<"header"> =>
           item.kind === "builtin" &&
-          !(item.id === "shared-apps" && !sharedApps.available) &&
+          // Home already opens New Chat.
+          // Every other switched-on item gets an icon, including Shared Content before
+          // anything has been shared: its page has its own empty state.
+          item.id !== "new-workspace" &&
           Boolean(actions[item.id]),
       ),
-    [actions, navItems, sharedApps.available],
+    [actions, navItems],
   );
   // Plugin rows come from the same saved list, so the rail and the sidebar agree on what exists.
   const pluginItems = useMemo(
@@ -134,38 +134,40 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
           <TitlebarDragRegion />
           <WindowChromeSafeArea placement="below" />
         </View>
-        <View
-          ref={upperGroupRef}
-          collapsable={false}
-          style={styles.group}
-          testID="quick-access-upper"
-        >
-          <SidebarHeaderRow
-            icon={House}
-            label={t("quickAccess.home")}
-            onPress={openHome}
-            isActive={pathname === "/new"}
-            testID="quick-access-home"
-            variant="compact"
-          />
-          {destinations.map((item) => (
-            <DestinationButton
-              key={item.key}
-              action={actions[item.id]}
-              onBeforeNavigate={closeOverlay}
+        {/* The destinations get the whole column down to the computer button, and scroll past it. */}
+        <ScrollView style={styles.upper}>
+          <View
+            ref={upperGroupRef}
+            collapsable={false}
+            style={styles.group}
+            testID="quick-access-upper"
+          >
+            <SidebarHeaderRow
+              icon={House}
+              label={t("quickAccess.home")}
+              onPress={openHome}
+              isActive={pathname === "/new"}
+              testID="quick-access-home"
+              variant="compact"
             />
-          ))}
-          {pluginItems.map((item) => (
-            <PluginSidebarItem
-              key={item.key}
-              group={item.group}
-              section="header"
-              fallbackAnchorRef={upperGroupRef}
-              onBeforeNavigate={closeOverlay}
-            />
-          ))}
-        </View>
-        <View style={styles.spacer} />
+            {destinations.map((item) => (
+              <DestinationButton
+                key={item.key}
+                action={actions[item.id]}
+                onBeforeNavigate={closeOverlay}
+              />
+            ))}
+            {pluginItems.map((item) => (
+              <PluginSidebarItem
+                key={item.key}
+                group={item.group}
+                section="header"
+                fallbackAnchorRef={upperGroupRef}
+                onBeforeNavigate={closeOverlay}
+              />
+            ))}
+          </View>
+        </ScrollView>
         <View style={styles.group} testID="quick-access-lower">
           <QuickAccessComputers onBeforeNavigate={closeOverlay} />
           <UsageSidebarRoot>
@@ -188,6 +190,6 @@ const styles = StyleSheet.create((theme) => ({
     userSelect: "none",
   },
   dragArea: { position: "relative", alignSelf: "stretch", minHeight: theme.spacing[2] },
+  upper: { alignSelf: "stretch", flex: 1, minHeight: 0, marginBottom: theme.spacing[2] },
   group: { alignItems: "center", gap: theme.spacing[1], paddingBottom: theme.spacing[2] },
-  spacer: { flex: 1, minHeight: theme.spacing[2] },
 }));

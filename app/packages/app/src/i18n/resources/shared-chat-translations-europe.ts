@@ -144,6 +144,13 @@ export const es: SharedChatCopy = {
     "El Amble de este equipo es demasiado antiguo para crear enlaces de solo lectura, así que los enlaces de aquí pueden enviar mensajes. Actualízalo para tener solo lectura.",
   modeTagView: "Solo ver",
   modeTagSend: "Puede enviar",
+  sidebarGroup: "Compartidos",
+  leave: "Salir",
+  draftEnding: "Este chat termina {{time}}. Copia tu mensaje sin enviar si quieres conservarlo.",
+  draftKept: "«{{title}}» terminó antes de enviar este mensaje:",
+  copyDraft: "Copiar mensaje",
+  draftCopied: "Mensaje copiado",
+  endedToast: "«{{title}}» ya no se comparte.",
 };
 
 export const fr: SharedChatCopy = {
@@ -292,6 +299,13 @@ export const fr: SharedChatCopy = {
     "Amble sur cet ordinateur est trop ancien pour créer des liens en lecture seule : les liens créés ici peuvent envoyer des messages. Mettez-le à jour pour obtenir la lecture seule.",
   modeTagView: "Lecture seule",
   modeTagSend: "Peut envoyer",
+  sidebarGroup: "Partagés",
+  leave: "Quitter",
+  draftEnding: "Ce chat se termine {{time}}. Copiez votre message non envoyé pour le conserver.",
+  draftKept: "« {{title}} » s'est terminé avant l'envoi de ce message :",
+  copyDraft: "Copier le message",
+  draftCopied: "Message copié",
+  endedToast: "« {{title}} » n'est plus partagé.",
 };
 
 export const ptBR: SharedChatCopy = {
@@ -438,6 +452,13 @@ export const ptBR: SharedChatCopy = {
     "O Amble deste computador é antigo demais para criar links somente leitura, então os links daqui podem enviar mensagens. Atualize-o para ter somente leitura.",
   modeTagView: "Somente leitura",
   modeTagSend: "Pode enviar",
+  sidebarGroup: "Compartilhados",
+  leave: "Sair",
+  draftEnding: "Este chat termina {{time}}. Copie sua mensagem não enviada se quiser mantê-la.",
+  draftKept: "“{{title}}” terminou antes de esta mensagem ser enviada:",
+  copyDraft: "Copiar mensagem",
+  draftCopied: "Mensagem copiada",
+  endedToast: "“{{title}}” não está mais compartilhado.",
 };
 
 export const ru: SharedChatCopy = {
@@ -582,6 +603,14 @@ export const ru: SharedChatCopy = {
     "Amble на этом компьютере слишком старый для ссылок только для просмотра, поэтому ссылки здесь позволяют отправлять сообщения. Обновите его, чтобы получить режим только просмотра.",
   modeTagView: "Только просмотр",
   modeTagSend: "Может писать",
+  sidebarGroup: "Общие",
+  leave: "Выйти",
+  draftEnding:
+    "Этот чат закончится {{time}}. Скопируйте неотправленное сообщение, чтобы сохранить его.",
+  draftKept: "Чат «{{title}}» закончился до отправки этого сообщения:",
+  copyDraft: "Копировать сообщение",
+  draftCopied: "Сообщение скопировано",
+  endedToast: "Доступ к чату «{{title}}» закрыт.",
 };
 
 export const uk: SharedChatCopy = {
@@ -726,4 +755,12 @@ export const uk: SharedChatCopy = {
     "Amble на цьому комп'ютері надто старий для посилань лише для перегляду, тож посилання тут дозволяють надсилати повідомлення. Оновіть його, щоб отримати режим лише перегляду.",
   modeTagView: "Лише перегляд",
   modeTagSend: "Може писати",
+  sidebarGroup: "Спільні",
+  leave: "Вийти",
+  draftEnding:
+    "Цей чат завершиться {{time}}. Скопіюйте ненадіслане повідомлення, щоб зберегти його.",
+  draftKept: "Чат «{{title}}» завершився до надсилання цього повідомлення:",
+  copyDraft: "Скопіювати повідомлення",
+  draftCopied: "Повідомлення скопійовано",
+  endedToast: "Чат «{{title}}» більше не спільний.",
 };

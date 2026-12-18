@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { heldQueueResources } from "./held-queue";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
 import { dependencyAlertsResources } from "./dependency-alerts";
@@ -8,6 +9,7 @@ import { pluginSettings } from "./plugin-settings";
 export const ko: TranslationResources = {
   dependencyAlerts: dependencyAlertsResources["ko"],
   publicLinks: publicLinkResources["ko"],
+  heldQueue: heldQueueResources.ko,
   pluginCombobox: {
     searching: "검색 중…",
     empty: "결과 없음",
@@ -53,6 +55,7 @@ export const ko: TranslationResources = {
       search: "검색",
       select: "선택",
       selectAll: "모두 선택",
+      restart: "다시 시작",
     },
     placeholders: {
       search: "검색...",
@@ -223,6 +226,8 @@ export const ko: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "/{{command}} 명령을 실행하려면 첨부 파일을 제거하세요.",
       failedToSend: "메시지를 보내지 못했습니다",
+      remoteAccountNeedsManagement:
+        "이 컴퓨터에서 해당 계정을 사용하려면 이 기기에 호스트 관리 권한이 필요합니다. Amble의 설정 > 기기에서 허용해 주세요.",
       failedToCreateAgent: "에이전트를 생성하지 못했습니다",
       noHostSelected: "선택된 호스트가 없습니다",
       initialPromptRequired: "초기 프롬프트가 필요합니다",
@@ -239,6 +244,7 @@ export const ko: TranslationResources = {
     clientCommands: {
       archiveAgent: "현재 에이전트 보관",
       freshDraft: "이 에이전트를 보관하고 새 초안을 시작합니다",
+      sideQuestion: "이 대화에 추가하지 않고 곁가지 질문하기",
       sendLater: "이 메시지를 특정 시간이나 사용량 회복 시점에 보내기",
     },
     github: {
@@ -580,8 +586,10 @@ export const ko: TranslationResources = {
     linkActions: {
       openInPaseo: "Amble에서 열기",
       openInDefaultBrowser: "기본 브라우저에서 열기",
+      openInExternalApp: "외부 앱에서 열기",
       copyLink: "링크 복사",
       linkCopiedLabel: "링크",
+      openFailed: "링크를 열 수 없습니다",
     },
     fileActions: {
       revealInFiles: "파일에서 보기",
@@ -1290,6 +1298,10 @@ export const ko: TranslationResources = {
         generic: "해당 기능을 사용하려면 이 호스트에 {{brand}}를 설정하세요.",
       },
     },
+    status: {
+      serviceRunning: "서비스 {{name}} 실행 중",
+      serviceUnhealthy: "서비스 {{name}} 비정상",
+    },
   },
   workspaceLabels: {
     title: "레이블",
@@ -1346,6 +1358,13 @@ export const ko: TranslationResources = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "워크스페이스",
+      new: "새로 만들기",
+      more: "더보기",
+      activity: "작업 및 활동",
+      manage: "관리",
+    },
     view: {
       failed: "사이드바 보기를 불러오지 못했습니다.",
       useDefault: "기본 보기 사용",
@@ -1424,6 +1443,7 @@ export const ko: TranslationResources = {
       searchPlaceholder: "호스트 검색...",
     },
     actions: {
+      recentProjects: "최근 프로젝트",
       addProject: "프로젝트 추가",
       newWorkspace: "새 워크스페이스",
       hosts: "호스트",
@@ -1480,6 +1500,8 @@ export const ko: TranslationResources = {
         updateHostToRemove: "프로젝트를 제거하려면 호스트를 업데이트하세요.",
       },
       empty: {
+        addProjectDescription: "폴더 또는 저장소 열기",
+        importSessionDescription: "이전 에이전트 세션 계속하기",
         title: "아직 프로젝트가 없습니다",
         description: "시작하려면 프로젝트를 추가하세요",
       },
@@ -1690,7 +1712,7 @@ export const ko: TranslationResources = {
       fullStatus: {
         title: "전체 상태",
         modalTitle: "데몬 상태",
-        hint: "`paseo daemon status`를 실행하고 출력을 표시합니다",
+        hint: "`amble daemon status`를 실행하고 출력을 표시합니다",
         view: "상태 보기",
         copied: "상태가 클립보드에 복사되었습니다.",
         fetchFailed: "데몬 상태를 가져오지 못했습니다: {{message}}",
@@ -1814,7 +1836,7 @@ export const ko: TranslationResources = {
         installFailed: "Amble CLI를 설치할 수 없습니다.",
         uninstallFailed: "Amble CLI를 제거할 수 없습니다.",
         keptForeign:
-          "Amble가 설치하지 않은 paseo 명령은 그대로 두었습니다. 제거하려면 직접 삭제하세요.",
+          "Amble가 설치하지 않은 amble 명령은 그대로 두었습니다. 제거하려면 직접 삭제하세요.",
       },
     },
   },
@@ -2052,6 +2074,10 @@ export const ko: TranslationResources = {
   devices: {
     title: "기기",
     waysToConnect: "연결 방법",
+    addDevice: {
+      title: "기기 추가",
+      hint: "전체 액세스 또는 공유 앱만 선택한 다음 초대를 보내세요.",
+    },
     docs: "문서",
     docsAccessibility: "연결 문서 열기",
     relay: { title: "릴레이", hint: "설정 불필요, 엔드투엔드 암호화, QR 코드를 스캔하세요" },
@@ -2075,17 +2101,71 @@ export const ko: TranslationResources = {
       confirmMessage: "이 기기는 Tailscale로 연결되어 있어 호스트와의 연결이 끊깁니다.",
       confirmAction: "끄기",
     },
+    access: {
+      title: "접근",
+      passwordLabel: "비밀번호",
+      passwordNotSetSummary: "설정되지 않음",
+      passwordNotSetHint: "페어링 링크를 가진 누구나 연결할 수 있습니다",
+      passwordSetSummary: "설정됨",
+      passwordSetHint: "원격 연결에 필요",
+      passwordEnvSummary: "환경 변수로 설정됨",
+      passwordEnvHint: "이 호스트의 AMBLE_PASSWORD로 제어됩니다",
+    },
+    password: {
+      setTitle: "비밀번호 설정",
+      changeTitle: "비밀번호 변경",
+      removeTitle: "비밀번호 제거",
+      setAction: "비밀번호 설정",
+      setting: "설정 중...",
+      saveAction: "비밀번호 저장",
+      saving: "저장 중...",
+      removeAction: "비밀번호 제거",
+      removing: "제거 중...",
+      show: "비밀번호 표시",
+      hide: "비밀번호 숨기기",
+      setInfo:
+        "다른 원격 기기는 즉시 연결이 해제되며 이 비밀번호가 필요합니다. 이 기기는 연결이 유지됩니다.",
+      changeInfo:
+        "다른 원격 기기는 즉시 연결이 해제되며 새 비밀번호가 필요합니다. 이 기기는 연결이 유지됩니다.",
+      removeWarning:
+        "이 비밀번호로 로그인한 기기는 연결이 끊깁니다. 페어링된 기기는 연결이 유지됩니다.",
+      fields: {
+        current: "현재 비밀번호",
+        new: "새 비밀번호",
+        confirm: "비밀번호 확인",
+        confirmNew: "새 비밀번호 확인",
+      },
+      errors: {
+        currentRequired: "현재 비밀번호를 입력하세요.",
+        currentIncorrect: "현재 비밀번호가 올바르지 않습니다.",
+        tooShort: "8자 이상 입력하세요.",
+        tooLong: "비밀번호는 72바이트 이하여야 합니다.",
+        mismatch: "비밀번호가 일치하지 않습니다.",
+      },
+      toast: {
+        set: "비밀번호가 설정되었습니다.",
+        setDisconnectedOne: "비밀번호가 설정되었습니다. 다른 기기 1대의 연결을 해제했습니다.",
+        setDisconnectedOther:
+          "비밀번호가 설정되었습니다. 다른 기기 {{count}}대의 연결을 해제했습니다.",
+        updated: "비밀번호가 업데이트되었습니다.",
+        updatedDisconnectedOne:
+          "비밀번호가 업데이트되었습니다. 다른 기기 1대의 연결을 해제했습니다.",
+        updatedDisconnectedOther:
+          "비밀번호가 업데이트되었습니다. 다른 기기 {{count}}대의 연결을 해제했습니다.",
+        removed: "비밀번호가 제거되었습니다.",
+      },
+    },
     connected: {
-      title: "연결된 클라이언트",
+      title: "기기",
       thisDevice: "이 기기",
-      loading: "연결된 클라이언트를 불러오는 중...",
-      empty: "연결된 클라이언트가 없습니다",
-      unavailable: "연결된 클라이언트를 불러올 수 없습니다",
-      updateTitle: "연결된 클라이언트를 보려면 이 호스트를 업데이트하세요",
-      updateHint: "이 호스트는 아직 연결된 클라이언트 보고를 지원하지 않습니다",
+      loading: "기기를 불러오는 중...",
+      empty: "연결된 기기가 없습니다",
+      unavailable: "기기를 불러올 수 없습니다",
+      updateTitle: "연결된 기기를 보려면 이 호스트를 업데이트하세요",
+      updateHint: "이 호스트는 아직 연결된 기기 보고를 지원하지 않습니다",
       permissionTitle: "접근 관리 권한이 필요합니다",
-      permissionHint: "현재 세션에는 연결된 클라이언트를 볼 권한이 없습니다",
-      errorTitle: "연결된 클라이언트를 불러오지 못했습니다",
+      permissionHint: "현재 세션에는 연결된 기기를 볼 권한이 없습니다",
+      errorTitle: "기기를 불러오지 못했습니다",
     },
     hosts: {
       title: "연결된 호스트",
@@ -2118,8 +2198,21 @@ export const ko: TranslationResources = {
       hub: "Hub",
       plugin: "플러그인",
       client: "클라이언트",
+      host: "호스트",
+    },
+    auth: {
+      localMachine: "로컬 기기",
+      password: "비밀번호",
+      openAccess: "열린 접근",
+      hub: "Hub",
     },
     details: {
+      device: "기기",
+      app: "앱",
+      connection: "연결",
+      ipAddress: "IP 주소",
+      auth: "인증",
+      access: "접근",
       permissions: "권한",
       connected: "연결됨",
       lastSeen: "마지막 온라인",
@@ -2305,6 +2398,8 @@ export const ko: TranslationResources = {
       hint: "휴대폰의 Amble로 이 QR 코드를 스캔하거나 아래 링크를 복사하세요.",
       securityWarning:
         "이 페어링 링크는 비밀번호처럼 취급하세요. 링크를 가진 사람은 누구나 이 데몬에 접근할 수 있습니다.",
+      passwordProtected:
+        "비밀번호가 필요합니다. 이 코드를 스캔하는 기기는 이 호스트의 비밀번호를 입력해야 합니다.",
       qrUnavailable: "QR 코드를 사용할 수 없습니다.",
       qrAccessibility: "페어링 QR 코드",
       retry: "다시 시도",
@@ -2359,6 +2454,7 @@ export const ko: TranslationResources = {
       backTo: "{{label}}(으)로 돌아가기",
       parentAgent: "상위 에이전트",
       openParent: "상위 에이전트 열기",
+      parentOnComputer: "{{computer}}의 {{label}}",
     },
     title: "하위 에이전트",
     pillLabelOne: "하위 에이전트 1개",
@@ -2374,6 +2470,10 @@ export const ko: TranslationResources = {
     archiveTooltip: "서브에이전트 보관",
     archiveFinishedAction: "완료된 하위 에이전트 보관",
     archiveFinishedRetry: "다시 시도 ({{failed}}/{{total}})",
+    crossHost: {
+      loading: "다른 컴퓨터의 에이전트를 불러오는 중…",
+      settingsFor: "{{computer}} 설정 열기",
+    },
   },
   panels: {
     renderError: {
@@ -2399,6 +2499,7 @@ export const ko: TranslationResources = {
           html: "HTML",
           image: "이미지",
           source: "소스",
+          video: "동영상",
         },
       },
       directoryMissing: "워크스페이스 디렉터리를 찾을 수 없습니다.",
@@ -2894,13 +2995,6 @@ export const ko: TranslationResources = {
         description: "모양, 제공자, 프로젝트, 휴대폰 페어링을 다시 진행합니다",
         action: "설정 다시 보기",
       },
-      botsLayout: {
-        label: "Bot 레이아웃",
-        description:
-          "새 버전은 보드, 타일, 스페이스, 도구를 갖춘 새 디자인의 Bot입니다. 이전 버전은 기존 레이아웃입니다. 이 기기에 바로 적용됩니다.",
-        new: "새 버전",
-        legacy: "이전 버전",
-      },
       pluginExecutionBypass: {
         label: "확인 없이 플러그인 실행",
         description:
@@ -2909,6 +3003,15 @@ export const ko: TranslationResources = {
         confirmMessage:
           "연결된 모든 호스트가 Amble 내에서 플러그인 코드를 실행하고 연결된 다른 호스트에 접근할 수 있습니다. 연결하는 모든 호스트를 신뢰하는 경우에만 켜세요.",
         confirmAction: "켜기",
+      },
+      externalAppLinks: {
+        label: "외부 앱 링크",
+        empty: "사용자 지정 앱 링크를 열기 전에 확인",
+        allowed: "항상 허용됨: {{schemes}}",
+        reset: "재설정",
+        resetSuccess: "외부 앱 링크 승인이 재설정되었습니다",
+        loadFailed: "승인된 외부 앱 링크를 불러올 수 없습니다",
+        resetFailed: "승인된 외부 앱 링크를 재설정할 수 없습니다",
       },
       browserData: {
         title: "브라우저 데이터",
@@ -2984,6 +3087,10 @@ export const ko: TranslationResources = {
         description: "내장 터미널 버퍼에 보관되는 줄 수",
         accessibilityLabel: "터미널 스크롤백 줄 수",
       },
+      sidebarHaptics: {
+        label: "사이드바 햅틱",
+        description: "사이드바를 열거나 닫을 때 가볍게 진동합니다.",
+      },
       autoExpandReasoning: {
         label: "추론 항상 펼치기",
         description: "에이전트의 사고 및 추론 블록을 기본적으로 모두 펼쳐 표시합니다.",
@@ -3011,6 +3118,7 @@ export const ko: TranslationResources = {
           ptBR: "브라질 포르투갈어",
           ru: "Русский",
           zhCN: "简体中文",
+          uk: "Українська",
         },
       },
     },
@@ -3121,8 +3229,7 @@ export const ko: TranslationResources = {
         },
         footer: {
           title: "푸터",
-          description:
-            "사이드바 하단에 표시할 행과 순서를 선택하세요. 프로젝트 추가와 아이콘 행은 항상 표시됩니다",
+          description: "사이드바 하단에 표시할 행과 순서를 선택하세요.",
         },
         moveUp: "위로 이동",
         moveDown: "아래로 이동",
@@ -3627,6 +3734,7 @@ export const ko: TranslationResources = {
           localErrorMessage: "localhost 연결을 제거할 수 없습니다",
         },
       },
+      peerConsent: { inviteExpiresLabel: "만료: {{time}}" },
     },
     providers: {
       title: "프로바이더",
@@ -3793,11 +3901,19 @@ export const ko: TranslationResources = {
         newScript: "새 스크립트",
         editScript: "{{name}} 편집",
         runAsService: "서비스로 실행",
-        serviceHint: "Amble가 프로세스를 감독하고 $PASEO_PORT를 통해 포트를 할당합니다",
+        serviceHint: "Amble가 프로세스를 감독하고 $AMBLE_PORT를 통해 포트를 할당합니다",
         actions: {
           add: "스크립트 추가",
           edit: "편집",
           remove: "제거",
+        },
+        discovery: {
+          title: "이 프로젝트에서 찾은 스크립트",
+          info: "프로젝트 파일의 스크립트를 추가하면 Amble에서 실행할 수 있습니다.",
+          search: "스크립트 검색",
+          empty: "추가할 스크립트가 없습니다",
+          addNamed: "{{name}} 스크립트 추가",
+          add: "추가",
         },
       },
       metadata: {
@@ -3826,6 +3942,7 @@ export const ko: TranslationResources = {
         cancel: "취소",
       },
     },
+    chatContinuity: { performance: "성능" },
   },
   workspaceSwitcher: {
     title: "최근 워크스페이스",
@@ -3838,5 +3955,12 @@ export const ko: TranslationResources = {
       switch: "전환",
       cancel: "취소",
     },
+  },
+  externalProtocolPrompt: {
+    title: "외부 링크 열기",
+    message: '"{{protocol}}" 링크를 다른 앱에서 여시겠습니까?',
+    destinationLabel: "링크",
+    alwaysAllow: "{{protocol}} 링크 항상 허용",
+    open: "열기",
   },
 };

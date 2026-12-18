@@ -167,7 +167,7 @@ for (const { width, theme, uiBaseFontSize } of [
       (settings) => {
         localStorage.setItem(
           "@paseo:app-settings",
-          JSON.stringify({ ...settings, language: "en", experienceMode: "guided" }),
+          JSON.stringify({ ...settings, language: "en", experienceMode: "developer" }),
         );
       },
       { theme, uiBaseFontSize },

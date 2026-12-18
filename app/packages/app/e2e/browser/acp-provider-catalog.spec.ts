@@ -161,6 +161,12 @@ async function removeHoplite(page: import("@playwright/test").Page): Promise<voi
   await page.getByTestId("provider-remove").click();
 }
 
+// The host reports its own background command-line updates in the same document, whenever a check
+// finishes; everything else in it is what a write would change.
+function savedConfig<T extends object>(config: T) {
+  return { ...config, autoUpdateProviderClisStatus: undefined };
+}
+
 test("unsupported host asks for an update without writing Hoplite config", async ({
   page,
   outdatedDaemon,
@@ -184,7 +190,9 @@ test("unsupported host asks for an update without writing Hoplite config", async
     const errorToast = page.getByTestId("app-toast-message");
     await expect(errorToast).toHaveText("Update the host to add Hoplite.");
     await expect(errorToast).toBeInViewport();
-    expect((await client.getDaemonConfig()).config).toEqual(before.config);
+    expect(savedConfig((await client.getDaemonConfig()).config)).toEqual(
+      savedConfig(before.config),
+    );
     await expect(
       page.getByRole("button", { name: "Hoplite provider details", exact: true }),
     ).toHaveCount(0);

@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { useOptionalToast } from "@/contexts/toast-api-context";
 import type { DotsWorkspaceActions } from "../dot-home";
 import type { Dot, DotsData } from "../model";
@@ -26,7 +26,7 @@ export function useBotRosterActions({
   selectDot(id: string): void;
   editDot(id: string): void;
 }): BotRosterActions {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const toast = useOptionalToast();
   const removing = useRef(false);
   const latest = useRef({ data, owners, selectDot, editDot, t, toast });
@@ -52,7 +52,7 @@ export function useBotRosterActions({
       exportBot: (id) => {
         const dot = dotOf(id);
         if (!dot) return;
-        exportBotPackage(dot).catch(() => {
+        exportBotPackage(dot, latest.current.data).catch(() => {
           const { t: translate, toast: notify } = latest.current;
           notify?.error(translate("Could not export this bot. DOTS_BOT_EXPORT_FAILED"));
         });

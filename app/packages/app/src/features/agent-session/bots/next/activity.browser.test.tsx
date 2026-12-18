@@ -132,7 +132,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeSnapshot: () => ({}),
   useHostRuntimeConnectionStatus: () => "online",
-  useHostRuntimeConnectionStatuses: () => ({}),
+  useHostRuntimeConnectionStatuses: () => new Map(),
   useHostRuntimeLastError: () => null,
   useHostRuntimeConnectionWarnings: () => [],
   useHostRuntimeIsInitialConnectionPending: () => false,
@@ -188,7 +188,6 @@ const SCHEDULE = {
 
 let sent: Array<[string, unknown]> = [];
 let cleanup: (() => Promise<void>) | null = null;
-const openInCurrent = vi.fn();
 
 /** Everything sent to the computer that changes something. */
 function writes(): string[] {
@@ -197,7 +196,6 @@ function writes(): string[] {
 
 beforeEach(() => {
   sent = [];
-  openInCurrent.mockReset();
   setKeyStoreForTests({ getItem: async () => null, setItem: async () => undefined });
   const client = {
     getLastServerInfoMessage: () => ({
@@ -288,12 +286,7 @@ async function mount(width = 1440) {
           <ReducedMotionConfig mode={ReduceMotion.Always} />
           <BottomSheetModalProvider>
             <SharedScreenTheme>
-              <BotsFrame
-                data={data}
-                hostId="host"
-                linkedBotId={width < 600 ? "writer" : null}
-                openInCurrent={openInCurrent}
-              />
+              <BotsFrame data={data} hostId="host" linkedBotId={width < 600 ? "writer" : null} />
             </SharedScreenTheme>
           </BottomSheetModalProvider>
         </QueryClientProvider>
@@ -356,10 +349,8 @@ describe("the Activity place", () => {
     expect(writes()).toEqual([]);
   });
 
-  it("mounts the run audit for the Bot's computer and points to the rest of the activity", async () => {
+  it("mounts the run audit for the Bot's computer", async () => {
     await openActivity();
     await expect.element(page.getByTestId("fake-run-audit")).toHaveTextContent("host");
-    await page.getByTestId("bots-next-activity-all").click();
-    expect(openInCurrent).toHaveBeenCalledWith("writer");
   });
 });

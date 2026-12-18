@@ -38,6 +38,29 @@ vi.mock("@/stores/project-groups-store", () => ({
 vi.mock("@/stores/session-store", () => ({
   useSessionStore: { getState: () => ({ sessions: {} }), subscribe: () => () => {} },
 }));
+vi.mock("@/stores/sidebar-order-store", () => ({
+  useSidebarOrderStore: { persist: { hasHydrated: () => true, onFinishHydration: () => () => {} } },
+}));
+vi.mock("@/stores/workspace-layout-store", () => ({
+  useWorkspaceLayoutStore: {
+    persist: { hasHydrated: () => true, onFinishHydration: () => () => {} },
+  },
+}));
+vi.mock("@/workspace-tabs/window-mode", () => ({ isDetachedPanelWindow: () => false }));
+vi.mock("./lists", () => ({
+  isLocalListGrowth: () => false,
+  readListPreferences: () => ({}),
+}));
+vi.mock("@/runtime/host-runtime", () => ({
+  getHostRuntimeStore: () => ({ getHosts: () => [], subscribeHostList: () => () => {} }),
+}));
+vi.mock("@/hooks/use-is-local-daemon", () => ({
+  observeLocalDaemonServerId: () => ({
+    get: () => ({ status: "resolved", serverId: null }),
+    subscribe: () => () => {},
+  }),
+}));
+vi.mock("./account-copy", () => ({ startAccountListCopy: () => () => {} }));
 vi.mock("./model", () => ({
   readSidebarPreferences: () => ({}),
   applySidebarPreferences: () => {},
@@ -46,7 +69,7 @@ vi.mock("./model", () => ({
 vi.mock("./engine", () => ({
   startSidebarSync: (deps: unknown) => {
     f.start(deps);
-    return { close: f.close };
+    return { close: f.close, offer: () => {}, reapply: () => {} };
   },
 }));
 import { useAccountListSyncStore } from "../store";

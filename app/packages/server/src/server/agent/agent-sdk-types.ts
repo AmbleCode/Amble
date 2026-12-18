@@ -309,6 +309,21 @@ export interface AgentRunOptions {
   goalAuthorityForAgent?: (agentId: string) => AgentRunOptions;
   /** Host-owned request source; automatic deliveries never acknowledge a user turn. */
   goalUserRequest?: boolean;
+  /**
+   * Host-owned: this turn answers a message a person sent from a client with Publish authority.
+   * Absent for schedules, agents, notifications and every other automatic delivery.
+   */
+  personRequest?: boolean;
+  /**
+   * Host-owned: the owner of this computer sent this message from a local client. Lasts for one
+   * turn and is never saved, so automatic, agent-sent and remote turns never carry it.
+   */
+  localOwnerRequest?: true;
+  /**
+   * Host-owned: this turn answers a person's own message that waited in a queue. It carries none
+   * of `personRequest`'s publishing authority.
+   */
+  personMessage?: boolean;
   /** Host-owned context successor activation; durable intent is paused until acceptance. */
   goalHandoffStart?: { goalId: string; revision: number };
   /** The existing handoff owner requests a summary, without goal execution guidance. */
@@ -574,11 +589,15 @@ export type AgentTimelineItem =
   | PluginTimelineItem
   | ProviderSwitchTimelineItem;
 
+// The daemon uses this outcome for schedules. It stays out of serialized agent events.
+export const turnStoppedEarly = Symbol("turnStoppedEarly");
+
 export type AgentStreamEvent =
   | { type: "thread_started"; sessionId: string; provider: AgentProvider }
   | { type: "turn_started"; provider: AgentProvider; turnId?: string }
   | {
       type: "turn_completed";
+      [turnStoppedEarly]?: true;
       provider: AgentProvider;
       usage?: AgentUsage;
       turnId?: string;
@@ -730,6 +749,7 @@ export interface AgentRunResult {
   usage?: AgentUsage;
   timeline: AgentTimelineItem[];
   canceled?: boolean;
+  stoppedEarly?: true;
 }
 
 export interface AgentRuntimeInfo {
@@ -1082,6 +1102,8 @@ export interface AgentSession {
    * still uncertain.
    */
   interrupt(): Promise<void>;
+  /** Forcibly terminate an unresponsive runtime when a graceful interrupt does not settle. */
+  forceInterrupt?(): Promise<void>;
   /** Stop one currently owned background item and wait for provider confirmation. */
   stopBackgroundWork?(id: string): Promise<void>;
   /** True only when releasing this runtime loses no background work or pending replies.

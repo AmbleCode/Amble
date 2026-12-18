@@ -51,6 +51,8 @@ import {
 } from "@/features/navigation/pending-input";
 
 interface QuestionFormCardProps {
+  /** Holds Dismiss and Submit just after the card appears; choosing an option stays live. */
+  held?: boolean;
   serverId?: string;
   permission: PendingPermission;
   onRespond: (response: AgentPermissionResponse) => void;
@@ -300,7 +302,7 @@ function QuestionNav({
     >
       {questions.map((question, qIndex) => (
         <QuestionNavButton
-          key={question.header}
+          key={question.question}
           index={qIndex}
           total={questions.length}
           header={question.header}
@@ -398,6 +400,7 @@ function QuestionFormCardContent({
   permission,
   onRespond,
   isResponding,
+  held = false,
   draftModel,
   responseError = null,
 }: QuestionFormCardProps) {
@@ -501,7 +504,7 @@ function QuestionFormCardContent({
   const isLastQuestion = questions ? resolvedActiveQuestionIndex === questions.length - 1 : true;
 
   const handleSubmit = useCallback(() => {
-    if (!questions || !allAnswered || isResponding) return;
+    if (!questions || !allAnswered || isResponding || held) return;
     setRespondingAction("submit");
     onRespond({
       behavior: "allow",
@@ -514,6 +517,7 @@ function QuestionFormCardContent({
     questions,
     allAnswered,
     isResponding,
+    held,
     selections,
     otherTexts,
     onRespond,
@@ -521,7 +525,7 @@ function QuestionFormCardContent({
   ]);
 
   const handleDeny = useCallback(() => {
-    if (!questions || isResponding) return;
+    if (!questions || isResponding || held) return;
     setRespondingAction("dismiss");
     if (shouldSubmitEmptyOnDismiss(questions)) {
       onRespond({
@@ -537,7 +541,7 @@ function QuestionFormCardContent({
       behavior: "deny",
       message: "Dismissed by user",
     });
-  }, [questions, isResponding, onRespond, otherTexts, permission.request.input, selections]);
+  }, [questions, isResponding, held, onRespond, otherTexts, permission.request.input, selections]);
 
   const handleSelectQuestion = useCallback(
     (index: number) => {
@@ -581,7 +585,8 @@ function QuestionFormCardContent({
   );
 
   const pendingAction = isResponding ? respondingAction : null;
-  const primaryDisabled = isResponding || (isLastQuestion ? !allAnswered : !activeQuestionAnswered);
+  const primaryDisabled =
+    isResponding || held || (isLastQuestion ? !allAnswered : !activeQuestionAnswered);
   const primaryActionLabel = isLastQuestion
     ? t("message.question.submit")
     : t("message.question.next");
@@ -712,7 +717,7 @@ function QuestionFormCardContent({
         <Pressable
           style={dismissButtonStyle}
           onPress={handleDeny}
-          disabled={isResponding}
+          disabled={isResponding || held}
           accessibilityRole="button"
           accessibilityLabel={dismissLabel}
           testID="question-form-dismiss"
@@ -776,6 +781,8 @@ const styles = StyleSheet.create((theme) => ({
   },
   questionText: {
     flex: 1,
+    // The panel around the card is not selectable; the question itself is for copying.
+    ...(isWeb ? { userSelect: "text" as const } : {}),
   },
   optionsWrap: {
     gap: theme.spacing[1],

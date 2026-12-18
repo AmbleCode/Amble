@@ -565,6 +565,9 @@ export const PersistedConfigSchema = z
         autoUpdateProviderClis: z.boolean().optional(),
         autoContextHandoff: z.boolean().optional(),
         autoArchiveFinishedSubagents: z.boolean().optional(),
+        cleanUpAgentScratchFiles: z.boolean().optional(),
+        // Absent means steer. How child and agent replies reach a working agent.
+        agentReplyDelivery: z.enum(["steer", "interrupt", "queue"]).optional(),
         chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
         loadOnlyVisibleChats: z.boolean().optional(),
         // COMPAT(botsBotsOnOwnComputer): absent means on; unreadable also counts as on.
@@ -575,6 +578,10 @@ export const PersistedConfigSchema = z
         idleChatUnloadAfterMinutes: z.number().int().min(0).max(1440).optional(),
         // Absent means off: Auto Restart is opt-in (ADR-0372).
         autoRestart: z.boolean().optional(),
+        codeWarnings: z.boolean().optional(),
+        // Absent means off: send finished and error pushes to every device at once.
+        notifyActiveClientFirst: z.boolean().optional(),
+        maxRunningAgents: z.number().int().min(0).max(1000).optional(),
         // Absent means no choice: only chats with a switching list wait, after it is spent.
         whenUsageRunsOut: HostLimitPolicySchema.optional(),
         auth: DaemonAuthSchema.optional(),
@@ -1037,6 +1044,9 @@ function serializePersistedConfig(config: PersistedConfig): string {
       .join("\n");
     throw new Error(`[Config] Invalid config to save:\n${issues}`);
   }
+
+  // Off is the default, so it is left out: earlier releases refuse to start on this key.
+  if (result.data.daemon?.maxRunningAgents === 0) delete result.data.daemon.maxRunningAgents;
 
   return JSON.stringify(result.data, null, 2) + "\n";
 }

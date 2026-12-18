@@ -251,7 +251,13 @@ export const NativePreviewFrameSameSchema = z
   })
   .strict();
 export const NativePreviewInputAckSchema = z
-  .object({ type: z.literal("lyre.native.input.ack"), ...RequestBinding })
+  .object({
+    type: z.literal("lyre.native.input.ack"),
+    ...RequestBinding,
+    // The host kept the session but typed nothing. Older viewers reject the field and
+    // reconnect, which is what a refused input already did to them.
+    refused: z.enum(["text-unsupported", "text-too-long", "text-no-field"]).optional(),
+  })
   .strict();
 export const NativePreviewInputAckV4Schema = NativePreviewInputAckSchema.extend({
   idleDeadlineAt: z.number().int().nonnegative().optional(),

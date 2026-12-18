@@ -417,7 +417,6 @@ export const workspaceChromeResources = {
     chrome: {
       remoteDesktop: "سطح المكتب البعيد",
       workspaceTools: "أدوات مساحة العمل",
-      managePreviews: "إدارة معاينات التطبيق",
       reviewChanges: "مراجعة التغييرات",
       appControls: "عناصر تحكم التطبيق",
       runApp: "تشغيل التطبيق",
@@ -903,7 +902,6 @@ export const workspaceChromeResources = {
     chrome: {
       remoteDesktop: "Remote Desktop",
       workspaceTools: "Workspace tools",
-      managePreviews: "Manage app previews",
       reviewChanges: "Review changes",
       appControls: "App controls",
       runApp: "Run app",
@@ -1406,7 +1404,6 @@ export const workspaceChromeResources = {
     chrome: {
       remoteDesktop: "Escritorio remoto",
       workspaceTools: "Herramientas del espacio de trabajo",
-      managePreviews: "Administrar vistas previas de la app",
       reviewChanges: "Revisar cambios",
       appControls: "Controles de la app",
       runApp: "Ejecutar app",
@@ -1912,7 +1909,6 @@ export const workspaceChromeResources = {
     chrome: {
       remoteDesktop: "Bureau à distance",
       workspaceTools: "Outils de l'espace de travail",
-      managePreviews: "Gérer les aperçus de l'app",
       reviewChanges: "Examiner les modifications",
       appControls: "Commandes de l'app",
       runApp: "Lancer l'app",
@@ -2413,7 +2409,6 @@ export const workspaceChromeResources = {
     chrome: {
       remoteDesktop: "リモートデスクトップ",
       workspaceTools: "ワークスペースツール",
-      managePreviews: "アプリのプレビューを管理",
       reviewChanges: "変更をレビュー",
       appControls: "アプリのコントロール",
       runApp: "アプリを実行",
@@ -2905,7 +2900,6 @@ export const workspaceChromeResources = {
     chrome: {
       remoteDesktop: "원격 데스크톱",
       workspaceTools: "워크스페이스 도구",
-      managePreviews: "앱 미리보기 관리",
       reviewChanges: "변경 사항 검토",
       appControls: "앱 컨트롤",
       runApp: "앱 실행",
@@ -3407,7 +3401,6 @@ export const workspaceChromeResources = {
     chrome: {
       remoteDesktop: "Área de Trabalho Remota",
       workspaceTools: "Ferramentas do workspace",
-      managePreviews: "Gerenciar prévias do app",
       reviewChanges: "Revisar alterações",
       appControls: "Controles do app",
       runApp: "Executar app",
@@ -3910,7 +3903,6 @@ export const workspaceChromeResources = {
     chrome: {
       remoteDesktop: "Удалённый рабочий стол",
       workspaceTools: "Инструменты рабочей области",
-      managePreviews: "Управление предпросмотром приложения",
       reviewChanges: "Просмотреть изменения",
       appControls: "Управление приложением",
       runApp: "Запустить приложение",
@@ -4412,7 +4404,6 @@ export const workspaceChromeResources = {
     chrome: {
       remoteDesktop: "Віддалений робочий стіл",
       workspaceTools: "Інструменти робочої області",
-      managePreviews: "Керувати попереднім переглядом застосунків",
       reviewChanges: "Переглянути зміни",
       appControls: "Керування застосунком",
       runApp: "Запустити застосунок",
@@ -4887,7 +4878,6 @@ export const workspaceChromeResources = {
     chrome: {
       remoteDesktop: "远程桌面",
       workspaceTools: "工作区工具",
-      managePreviews: "管理应用预览",
       reviewChanges: "查看更改",
       appControls: "应用控制",
       runApp: "运行应用",

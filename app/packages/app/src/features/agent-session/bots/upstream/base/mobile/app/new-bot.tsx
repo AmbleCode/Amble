@@ -1,6 +1,5 @@
 import { router } from "@/features/agent-session/bots/kit/compat/expo-router";
 import { Button } from "@/features/agent-session/bots/kit/compat/heroui/button";
-import { Description } from "@/features/agent-session/bots/kit/compat/heroui/description";
 import { Input } from "@/features/agent-session/bots/kit/compat/heroui/input";
 import { Label } from "@/features/agent-session/bots/kit/compat/heroui/label";
 import { TextArea } from "@/features/agent-session/bots/kit/compat/heroui/text-area";
@@ -14,6 +13,7 @@ import {
   Screen,
   ScrollScreen,
   SheetTitle,
+  useNewBotComputer,
 } from "../src/components";
 
 /**
@@ -27,7 +27,8 @@ export default function NewBot() {
   const [mascot, setMascot] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const ready = name.trim() && !busy;
+  const computer = useNewBotComputer();
+  const ready = name.trim() && !busy && !computer.blocked;
   async function create() {
     setBusy(true);
     setError("");
@@ -39,6 +40,7 @@ export default function NewBot() {
         visibility: "private",
         ...(instructions.trim() ? { instructions: instructions.trim() } : {}),
         ...(mascot ? { mascot } : {}),
+        ...(computer.serverId ? { runsOn: computer.serverId } : {}),
       });
       router.dismiss();
       router.push({ pathname: "/bot", params: { botId: bot.id } });
@@ -79,12 +81,12 @@ export default function NewBot() {
         <TextField>
           <Label>Instructions</Label>
           <TextArea
-            placeholder="How it should work, what to check first, what to leave alone."
+            placeholder="How it should work."
             value={instructions}
             onChangeText={setInstructions}
           />
-          <Description>You can change these later.</Description>
         </TextField>
+        {computer.field}
         <Button isDisabled={!ready} onPress={() => void create()}>
           Create
         </Button>

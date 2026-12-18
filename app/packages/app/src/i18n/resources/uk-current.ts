@@ -208,19 +208,11 @@ export const ukCurrent = {
     hostSections: {
       voice: "Голос",
       mcp: "Інструменти",
-      skills: "Навички",
       integrations: "Підключення",
       performance: "Продуктивність",
       network: "Мережа",
     },
     general: {
-      botsLayout: {
-        label: "Макет ботів",
-        description:
-          "«Новий» — перероблені боти з дошками, плитками, просторами та інструментами. «Старий» — попередній макет. Застосовується одразу на цьому пристрої.",
-        new: "Новий",
-        legacy: "Старий",
-      },
       pluginExecutionBypass: {
         label: "Запускати плагіни без запиту",
         description:
@@ -430,6 +422,7 @@ export const ukCurrent = {
     header: {
       actions: {
         dependencyAlerts: "Сповіщення про залежності",
+        previews: "Попередній перегляд",
       },
     },
     git: {

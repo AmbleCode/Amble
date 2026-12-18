@@ -1,5 +1,6 @@
 /** Simplified Chinese strings for the mobile (Google Play / App Store) Publish workflow. */
 export const storePublishZhCn = {
+  loadingLocal: "正在加载本地构建选项…",
   title: "发布",
   unavailable: "此连接无法发布。请让这台电脑的所有者允许发布。",
   trigger: { label: "发布此项目", text: "发布" },

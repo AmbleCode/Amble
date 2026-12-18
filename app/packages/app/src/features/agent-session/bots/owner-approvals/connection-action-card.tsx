@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import { Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { ShieldCheck } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -10,6 +10,8 @@ import type {
 } from "@getpaseo/protocol/bot-connections";
 import { Button } from "@/components/ui/button";
 import { ApprovalAnswerGroup } from "./answer-group";
+import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
+import { approvalArrivalGuard, useApprovalArmed } from "@/features/safety/approval-arrival";
 import type { Theme } from "@/styles/theme";
 import { requestBotsConnections } from "../host-capabilities";
 import {
@@ -49,6 +51,13 @@ const defaultPorts: ConnectionCardPorts = {
   },
   now: Date.now,
 };
+
+/** A card that has just appeared under the finger does not take an answer yet. */
+function useCardArmed(pending: boolean, actionId: string, key: string): boolean {
+  return useApprovalArmed(pending ? `bot-action:${actionId}` : null, {
+    surface: `connection-card:${key}`,
+  });
+}
 
 function failureCode(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
@@ -141,6 +150,7 @@ export function ConnectionActionCard({
       // A late answer never lands on a different host or request.
       if (current.current !== asking) return;
       if (result.type !== "action") throw new Error("BOT_CONNECTIONS_UNKNOWN");
+      approvalArrivalGuard.noteKnown(`bot-action:${held.actionId}`);
       setAction(result.action);
       setReadError(null);
       setNow(ports.now());
@@ -157,6 +167,7 @@ export function ConnectionActionCard({
     now,
   });
   const polling = active && connectionCardNeedsPolling(state);
+  const armed = useCardArmed(state.kind === "pending", held.actionId, key);
 
   useEffect(() => {
     void refresh();
@@ -184,6 +195,7 @@ export function ConnectionActionCard({
         });
         if (current.current !== key) return;
         setDecided({ answer: choice, action: result.type === "action" ? result.action : null });
+        void dismissChatNotifications({ serverId, agentId });
       } catch (caught) {
         if (current.current !== key) return;
         setError(failureCode(caught, "BOT_CONNECTIONS_UNAVAILABLE"));
@@ -193,7 +205,7 @@ export function ConnectionActionCard({
         setBusy(false);
       }
     },
-    [state, ports, serverId, held.target, held.actionId, key, refresh],
+    [state, ports, serverId, agentId, held.target, held.actionId, key, refresh],
   );
 
   const answer = useCallback(
@@ -250,9 +262,11 @@ export function ConnectionActionCard({
         {preview ? (
           <View style={styles.details}>
             <Text style={styles.muted}>{t("botsApprovalCard.details")}</Text>
-            <Text selectable style={styles.code} numberOfLines={8}>
-              {preview}
-            </Text>
+            <ScrollView style={styles.codeScroll} nestedScrollEnabled>
+              <Text selectable style={styles.code}>
+                {preview}
+              </Text>
+            </ScrollView>
           </View>
         ) : null}
         <Text
@@ -266,6 +280,7 @@ export function ConnectionActionCard({
           <ApprovalAnswerGroup
             choices={state.answers}
             busy={busy}
+            held={!armed}
             onAnswer={answer}
             testIdPrefix="connection-action-answer"
             hints
@@ -311,6 +326,7 @@ const styles = StyleSheet.create((theme) => ({
   kind: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
   muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   details: { gap: theme.spacing[1], paddingVertical: theme.spacing[1] },
+  codeScroll: { maxHeight: 180 },
   code: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.sm,

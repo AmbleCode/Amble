@@ -29,15 +29,13 @@ upstream licence text is in `LICENSE-open-codesign` beside this file.
   restated for stored HTML artifacts.
 
 UI geometry adapted from Open CoDesign (same copyright and MIT licence): the
-radius, control-size and tab-text scales from `packages/ui/src/tokens.css`, the button and tab
-styling of `Button` and `CanvasTabBar`, and the 56px top-bar layout of `TopBar`, re-expressed in
-`client/ui/tokens.ts`, `client/ui/styles.ts`, `client/studio/tab-strip.tsx` and
-`client/studio/header.tsx`; also the hub tab arrangement (`HubView`, Recent / All / Examples /
-Resources) in `client/gallery/hub.tsx` and `client/gallery/gallery.tsx`, and the toast placement and
-4-second dismissal of `Toast` in `client/studio/toast.tsx`; the preview-toolbar control style (`PreviewToolbar`), hub card and dashed new-design
-tile (`client/gallery/design-card.tsx`, `new-design-tile.tsx`), tweak rows (`TweakPanel`), comment composer
-card (`InlineCommentComposer`) and file-tab strip (`CanvasTabBar`) in `client/ui/controls.tsx`,
-`client/tweaks/tweaks-panel.tsx`, `client/comments/comments-panel.tsx` and `client/source/source-editor.tsx`.
+radius, control-size and tab-text scales from `packages/ui/src/tokens.css`, the button styling of
+`Button` and the 56px top-bar layout of `TopBar`, re-expressed in `client/ui/tokens.ts`,
+`client/ui/styles.ts` and `client/studio/header.tsx`; the toast placement and 4-second dismissal of
+`Toast` in `client/studio/toast.tsx`; and the preview-toolbar control style (`PreviewToolbar`), tweak
+rows (`TweakPanel`), comment composer card (`InlineCommentComposer`) and file-tab strip
+(`CanvasTabBar`) in `client/ui/controls.tsx`, `client/tweaks/tweaks-panel.tsx`,
+`client/comments/comments-panel.tsx` and `client/source/source-editor.tsx`.
 No upstream component code, logo, wordmark, font or brand colour is
 included, and no upstream package was added as a dependency.
 
@@ -64,6 +62,17 @@ provenance file are original Amble work.
 | [Open CoDesign](https://github.com/OpenCoworkAI/open-codesign) (`OpenCoworkAI/open-codesign`), Copyright (c) 2026 OpenCoworkAI Contributors                                                                                                                                                                                      | `5daa34e6c07103f45a40201a4ffefb5c3855562b`                             | MIT, text in `LICENSE-open-codesign`                            | Scaffolds and device frames (`kind: scaffold`)                                        |
 | Authors named in individual `LICENSE` files                                                                                                                                                                                                                                                                                      | as pinned for OpenDesign                                               | MIT or Apache-2.0; each file is kept inside its preset          | Bundled skills and templates that ship their own licence                              |
 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md), [bergside/awesome-design-skills](https://github.com/bergside/awesome-design-skills), [Tom-Opencart/tom-modern-html-style-rule](https://github.com/Tom-Opencart/tom-modern-html-style-rule), [cloudflare/kumo](https://github.com/cloudflare/kumo) | not pinned by Amble                                                    | MIT; texts and copyright lines in `LICENSE-open-design-sources` | The design-system library, as described below                                         |
+
+Five more MIT projects are adapted directly into presets. Their copyright lines and
+the MIT text are in `LICENSE-open-design-sources`: `lewislulu/html-ppt-skill`
+(the `html-ppt-*` templates), `tw93/kami` (`kami`, `kami-deck`, `kami-landing`),
+`alchaincyf/huashu-design` (`critique`, `tweaks`), `referodesign/refero_skill`
+(four craft presets) and `garrytan/gstack` (`design-review`).
+
+`virattt/dexter` (the `dcf-valuation` and `x-research` templates) states MIT in its
+README but has no licence file or copyright line. Amble credits the project by name.
+Its licence status is unconfirmed, and a clarification request is open upstream
+(https://github.com/virattt/dexter/issues/224).
 
 OpenDesign's README says about 70 of its design systems derive from
 `VoltAgent/awesome-design-md` (MIT) and 57 come from
@@ -255,7 +264,8 @@ self-contained HTML document per artifact, so they have no source to edit.
 
 ## Runtime and dependencies
 
-The package has no runtime dependency. Preview, source editing and download use
+The package declares no runtime dependency; the built interface bundles the libraries listed in its
+`THIRD-PARTY-NOTICES.txt`. Preview, source editing and download use
 browser or Electron platform APIs supplied by the viewing Amble client.
 `@amble/plugin`, React and React Native are provided by the host and keep
 their own licenses. Development tools (TypeScript, Vitest, Zod types) are
@@ -333,10 +343,20 @@ file changed in the range falls in the declined application, package, plugin, te
 areas; `docs/architecture/upstreams/open-design/mapping.json` records the disposition and evidence
 for each area.
 
-## Preview of the Open CoDesign interface (local builds only)
+## The interface, from Open CoDesign
 
-`ui-src/`, `client/codesign/` and `tools/codesign-ui/` are Amble code that mounts Open CoDesign's own
-interface (v0.4.0, MIT, Copyright (c) 2026 OpenCoworkAI Contributors). Its source is not in this
-repository and no release contains it. `tools/codesign-ui/build.mjs` builds it from a separate
-checkout into `client/codesign/generated/`, and writes the licence texts of everything bundled there
-(MIT, ISC, Apache-2.0 and OFL-1.1 fonts) to `THIRD-PARTY-NOTICES.txt` beside it.
+`ui-src/`, `client/codesign/` and `tools/codesign-ui/` are Amble code that mounts the interface of
+Open CoDesign (v0.4.0, MIT, Copyright (c) 2026 OpenCoworkAI Contributors) in Amble's colours, type
+and control shapes. Upstream's name and logo are not shown, and its chat, model and settings screens
+are left out.
+
+Its source is not in this repository. The plugin release fetches the commit recorded in
+`tools/codesign-ui/upstream.json` and `tools/codesign-ui/build.mjs` builds it into
+`client/codesign/generated/ui.cjs`. That file ships in the released package with the licence texts of
+everything bundled in it (MIT, ISC and Apache-2.0) in `THIRD-PARTY-NOTICES.txt` beside it.
+
+The build changes upstream in these ways, all listed in `build.mjs`: the chat sidebar and agent
+stream are removed; requests and comments go to the Amble workspace chat box; settings, models,
+updates, permissions and reporting are Amble's; the preview toolbar collapses on narrow panes; the
+title bar opens Amble's design tools; upstream's product name is replaced by Amble Design; and design
+HTML runs in a sandbox without same-origin access.

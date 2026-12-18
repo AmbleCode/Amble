@@ -91,6 +91,8 @@ export const DotSchema = z.strictObject({
     })
     .optional(),
   identity: z.string().max(2000).optional(),
+  /** One line saying what to hand this Bot; shown wherever the person hands it work. */
+  handoffNote: z.string().trim().min(1).max(120).optional(),
   /** The icon the person picked in bot settings; absent means the automatic one. */
   mascot: z.string().min(1).max(200).optional(),
   composerDraftId: id.optional(),
@@ -145,6 +147,8 @@ export const DotChatSchema = z.strictObject({
   policy: BotsCapabilityPolicySchema.optional(),
   /** Device-local archive mirror. The host archive is authoritative; this keeps selection off it. */
   archivedAt: timestamp.optional(),
+  /** Device-local: the chat this one continues on another computer, until that computer created it. */
+  continues: id.optional(),
 });
 export const BOT_REMOVED_DOTS_LIMIT = 32;
 export const BOT_KEPT_DOTS_LIMIT = 64;
@@ -368,16 +372,72 @@ export function pageTree(pages: readonly Page[], spaceId: string, query: string)
   return rows;
 }
 
+function isHtmlTagNameBoundary(character: string | undefined): boolean {
+  return (
+    character === undefined ||
+    character === ">" ||
+    character === "/" ||
+    character === " " ||
+    character === "\t" ||
+    character === "\n" ||
+    character === "\r" ||
+    character === "\f"
+  );
+}
+
+function findScriptEnd(content: string, lower: string, searchFrom: number): number {
+  const closeName = "</script";
+  while (searchFrom < content.length) {
+    const closeStart = lower.indexOf(closeName, searchFrom);
+    if (closeStart === -1) return -1;
+    if (isHtmlTagNameBoundary(lower[closeStart + closeName.length])) {
+      const closeEnd = content.indexOf(">", closeStart + closeName.length);
+      if (closeEnd !== -1) return closeEnd;
+    }
+    searchFrom = closeStart + closeName.length;
+  }
+  return -1;
+}
+
+function stripHtmlForExcerpt(content: string): string {
+  const lower = content.toLowerCase();
+  let text = "";
+  let index = 0;
+  while (index < content.length) {
+    const tagStart = content.indexOf("<", index);
+    if (tagStart === -1) {
+      text += content.slice(index);
+      break;
+    }
+    text += content.slice(index, tagStart);
+    const tagEnd = content.indexOf(">", tagStart + 1);
+    if (tagEnd === -1) {
+      text += content.slice(tagStart);
+      break;
+    }
+    const scriptName = "<script";
+    const isScriptOpen =
+      lower.startsWith(scriptName, tagStart) &&
+      isHtmlTagNameBoundary(lower[tagStart + scriptName.length]);
+    if (isScriptOpen) {
+      const scriptEnd = findScriptEnd(content, lower, tagEnd + 1);
+      index = scriptEnd === -1 ? tagEnd + 1 : scriptEnd + 1;
+    } else {
+      index = tagEnd + 1;
+    }
+    text += " ";
+  }
+  return text;
+}
+
 /** Portions Copyright (c) Atai Barkai (MIT); see upstream/LICENSE. Plain text only. */
 export function pageExcerpt(content: string) {
-  return content
-    .replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, "")
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
-    .replace(/<[^>]+>/g, " ")
+  return stripHtmlForExcerpt(content.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, ""))
     .replace(/^\s*(?:[-+*]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/gm, "")
     .replace(/```[\s\S]*?```/g, "Code block")
     .replace(/!?\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/[#>*_`|~]/g, "")
+    .replace(/[<>]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 150);

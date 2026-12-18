@@ -1,3 +1,4 @@
+import type { BotDesktopInput } from "@getpaseo/protocol/bot-desktop";
 import type { PlacementFallbackReason } from "./types.js";
 
 /** Reasons a bot desktop session cannot be offered. Reuses the placement reason codes. */
@@ -32,6 +33,8 @@ export interface BotDesktopSessionPort {
   /** Newest desktop frame as a PNG, or null when none is available. Never throws for gates. */
   preview(botId: string): Promise<BotDesktopFrame | null>;
   stop(botId: string): Promise<void>;
+  /** Sends one input to the running desktop. False when it did not happen. */
+  act?(botId: string, input: BotDesktopInput): Promise<boolean>;
   /** Stops desktops whose Cloud authority ended or that sat idle. Run periodically by the host. */
   sweep?(): Promise<{ stopped: number }>;
 }

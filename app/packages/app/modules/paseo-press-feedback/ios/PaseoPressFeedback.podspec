@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.description    = 'Paints accepted press feedback independently of React commits'
   s.license        = 'Apache-2.0'
   s.author         = 'Paseo'
-  s.homepage       = 'https://paseo.sh'
+  s.homepage       = 'https://www.amblecode.com'
   s.platforms      = { :ios => '15.1' }
   s.swift_version  = '5.4'
   s.source         = { :path => '.' }

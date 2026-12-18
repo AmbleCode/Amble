@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { BotsOverview } from "./panel";
+import { BotTileDetails } from "../kit/components/bot-tile";
 import { emptyDotsData, readDotsData } from "../model";
 import type { DotsData } from "../model";
 import type { BotRowFacts } from "./row-facts-model";
@@ -17,6 +18,12 @@ import { BotLookChooser } from "../bot-look-chooser";
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 const live = vi.hoisted(() => ({ states: new Map<string, string>() }));
 // The answer control has its own test; this stand-in shows which conversation it was given.
+// The shared running ring reads the system's reduced motion setting once, when it loads; here it
+// follows the setting a test stubs.
+vi.mock("@/components/indicator-motion", () => ({
+  useIndicatorMotion: () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "resting" : "moving",
+}));
 vi.mock("@/features/navigation/pending-input", () => ({
   PendingInputAnswerInPlace: ({ agentId, heading }: { agentId: string; heading?: string }) => (
     <div data-testid={`answer-${agentId}`}>{heading}</div>
@@ -168,6 +175,7 @@ async function mount(
   data: DotsData,
   props: Partial<React.ComponentProps<typeof BotsOverview>> = {},
   look: string | null = null,
+  listed: React.ContextType<typeof BotTileDetails> = null,
 ) {
   appearance.mode = "light";
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -181,7 +189,9 @@ async function mount(
     root.render(
       <BotLookProvider value={look}>
         <LookPreferenceProvider preference={preference}>
-          <BotsOverview data={data} selectDot={noop} editDot={noop} newDot={noop} {...props} />
+          <BotTileDetails.Provider value={listed}>
+            <BotsOverview data={data} selectDot={noop} editDot={noop} newDot={noop} {...props} />
+          </BotTileDetails.Provider>
         </LookPreferenceProvider>
       </BotLookProvider>,
     ),
@@ -202,12 +212,15 @@ async function shot(name: string, width: number) {
 const noOverflow = (container: HTMLElement) =>
   expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
 const text = (container: HTMLElement) => container.textContent ?? "";
+/** What a screen reader is told a Bot's card is. */
+const spoken = (container: HTMLElement, id: string) =>
+  container.querySelector(`[data-testid="bot-${id}"] [role="button"]`)?.getAttribute("aria-label");
 
 test.each(WIDTHS)("empty roster keeps the create hint and New bot at %ipx", async (width) => {
   const { container } = await mount(width, makeData(0));
   await expect.element(page.getByTestId("bot-roster-empty")).toBeVisible();
   expect(text(container)).toContain("Your bots will appear here.");
-  expect(text(container)).toContain("Create a bot, name it, and choose the context it can use.");
+  expect(text(container)).toContain("Create a bot to start.");
   await expect.element(page.getByRole("button", { name: "New bot" })).toBeEnabled();
   expect(container.querySelector('[data-testid="bot-hub-needs"]')).toBeNull();
   expect(container.querySelector('[data-testid="bot-hub-clear"]')).toBeNull();
@@ -221,7 +234,9 @@ test.each(WIDTHS)("one Bot: one equal card at every width (%ipx)", async (width)
     makeData(1, { tasks: { b0: "compare the two reports" } }),
   );
   await expect.element(page.getByTestId("bot-b0")).toBeVisible();
-  expect(text(container.querySelector('[data-testid="bot-b0"]')!)).toContain("At rest");
+  // At rest is what the missing icon says: it is spoken, not written.
+  expect(spoken(container, "b0")).toContain("At rest");
+  expect(text(container)).not.toContain("At rest");
   // R9: an unsent draft is visible from the roster and is never changed by it.
   expect(text(container)).toContain("Draft: compare the two reports");
   // R5: nothing needs the person, so the caught-up strip shows in the Needs you place.
@@ -296,7 +311,7 @@ test.each(WIDTHS)(
     const { container } = await mount(width, data);
     expect(container.querySelector('[data-testid="bot-hub-needs"]')).toBeNull();
     for (const id of ["b0", "b1"]) {
-      expect(text(container.querySelector(`[data-testid="bot-${id}"]`)!)).toContain("At rest");
+      expect(spoken(container, id)).toContain("At rest");
     }
     expect(text(container)).toContain("Weekly report");
     expect(text(container)).not.toContain("Working on it");
@@ -341,7 +356,11 @@ test("Needs you names its action for the outcome and opens the Bot; a card opens
   await mount(1440, makeData(3), { selectDot });
   await expect
     .element(
-      page.getByRole("button", { name: "Open bot: Bot 2. Waiting for your approval" }).first(),
+      page
+        .getByRole("button", {
+          name: "Open bot: Bot 2. Waiting for your approval",
+        })
+        .first(),
     )
     .toBeVisible();
   await page.getByTestId("bot-needs-b1-open").click();
@@ -390,7 +409,7 @@ test("touch targets: cards and the per-Bot menu are at least 44px", async () => 
   expect(menu.height).toBeGreaterThanOrEqual(44);
 });
 
-test("status is text and shape as well as colour: needs and working show a label and a mark", async () => {
+test("status is shape as well as colour and is spoken; only needs are written out", async () => {
   live.states = new Map<string, PetState>([
     ["b0", "waiting"],
     ["b1", "failed"],
@@ -399,9 +418,24 @@ test("status is text and shape as well as colour: needs and working show a label
   const { container } = await mount(390, makeData(4));
   expect(text(container)).toContain("Waiting for your approval");
   expect(text(container)).toContain("Last run failed");
-  expect(text(container)).toContain("Working on it");
+  expect(text(container)).not.toContain("Working on it");
+  expect(spoken(container, "b2")).toContain("Working on it");
+  expect(container.querySelector('[data-testid="bot-status-b2-running"]')).not.toBeNull();
   expect(container.querySelectorAll("svg").length).toBeGreaterThanOrEqual(2);
   await shot("roster-status-390", 390);
+});
+
+test("a card shows the status its row in the Bots list has", async () => {
+  const listed = (id: string) =>
+    id === "b0"
+      ? { bucket: "needs_input" as const, status: "Ready to review · 1 approval" }
+      : { bucket: null, status: "Offline" };
+  const { container } = await mount(1024, makeData(2), {}, null, listed);
+  expect(container.querySelector('[data-testid="bot-status-b0-needs_input"]')).not.toBeNull();
+  expect(spoken(container, "b0")).toContain("Ready to review · 1 approval");
+  expect(container.querySelector('[data-testid="bot-needs-b0"]')).not.toBeNull();
+  expect(container.querySelector('[data-testid="bot-status-b1-done"]')).not.toBeNull();
+  expect(container.querySelector('[data-testid="bot-b1"]')?.textContent).toContain("Offline");
 });
 
 test("reduced motion: the roster itself runs no animation, and the orb is a still shape", async () => {
@@ -466,36 +500,31 @@ test("schedule pause still works from the card menu and a failure is announced (
     .toHaveTextContent("Could not change Bot 1's schedule. Nothing changed.");
 });
 
-test.each([
-  [390, true],
-  [700, true],
-  [1200, false],
-] as const)(
-  "tool icons show whenever the side list is hidden (%ipx shows: %s)",
-  async (width, shown) => {
-    const tools = { schedules: vi.fn(), knowledge: vi.fn(), settings: vi.fn() };
-    const { container } = await mount(width, makeData(2), { tools });
-    if (!shown) {
-      expect(container.querySelector('[data-testid="bot-navigation-footer"]')).toBeNull();
-      return;
-    }
-    await page.getByRole("button", { name: "Scheduled & activity" }).click();
-    await page.getByRole("button", { name: "Memories & research" }).click();
-    await page.getByRole("button", { name: "Bots settings" }).click();
-    expect(tools.schedules).toHaveBeenCalledOnce();
-    expect(tools.knowledge).toHaveBeenCalledOnce();
-    expect(tools.settings).toHaveBeenCalledOnce();
-    // Icons with a name for the tooltip and the screen reader, not a column of labelled rows.
-    const footer = container.querySelector('[data-testid="bot-navigation-footer"]')!;
-    expect(footer.textContent?.trim()).toBe("");
-    for (const id of ["schedules", "knowledge", "settings"]) {
-      const icon = container.querySelector(`[data-testid="bot-footer-${id}"]`)!;
-      expect(icon.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
-    }
-    noOverflow(container);
-    await shot(`home-tools-${width}`, width);
-  },
-);
+test.each([390, 1200])("tool icons show where the frame gives them (%ipx)", async (width) => {
+  const tools = { schedules: vi.fn(), knowledge: vi.fn(), settings: vi.fn() };
+  const { container } = await mount(width, makeData(2), { tools });
+  await page.getByRole("button", { name: "Scheduled & activity" }).click();
+  await page.getByRole("button", { name: "Memories & research" }).click();
+  expect(tools.schedules).toHaveBeenCalledOnce();
+  expect(tools.knowledge).toHaveBeenCalledOnce();
+  // Icons with a name for the tooltip and the screen reader, not a column of labelled rows.
+  const footer = container.querySelector('[data-testid="bot-navigation-footer"]')!;
+  expect(footer.textContent?.trim()).toBe("");
+  for (const id of ["schedules", "knowledge", "more"]) {
+    const icon = container.querySelector(`[data-testid="bot-footer-${id}"]`)!;
+    expect(icon.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  }
+  noOverflow(container);
+  await shot(`home-tools-${width}`, width);
+  // Settings is not an icon of its own: it is listed under More.
+  expect(container.querySelector('[data-testid="bot-footer-settings"]')).toBeNull();
+  // A phone's More is a bottom sheet, which this file does not mount; next/frame.browser.test.tsx
+  // opens it at 390px with the real sheet and presses Bots settings.
+  if (width < 720) return;
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByTestId("bot-footer-settings").click();
+  await expect.poll(() => tools.settings.mock.calls.length).toBe(1);
+});
 
 test("the look chooser reads the saved look, writes only on choice, and keeps an unknown id", async () => {
   appearance.mode = "light";

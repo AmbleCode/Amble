@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { WorkspaceLabelDefinition } from "@getpaseo/protocol/workspace-labels";
 import type { PrHint } from "@/git/pr-hint";
@@ -78,7 +79,7 @@ describe("selectMetaRowItems", () => {
     ]);
   });
 
-  it("carries every label as one item, so the line keeps one separator however many there are", () => {
+  it("carries every label as one item, however many there are", () => {
     const labels: WorkspaceLabelDefinition[] = [
       { name: "Urgent", color: "red" },
       { name: "Backend", color: "sky" },

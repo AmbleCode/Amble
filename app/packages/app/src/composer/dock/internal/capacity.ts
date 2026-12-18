@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 interface ComposerGeometry {
   height: number;
   bottomInset: number;
@@ -79,6 +80,10 @@ export function updateComposerCapacity(
   };
 }
 
+const COMPACT_CONVERSATION_SPACE = 128;
+/** A queued row, an attached image, the input and its toolbar. */
+const COMPACT_COMPOSER_FULL_HEIGHT = 320;
+
 /** Compact editing leaves conversation space above the complete composer. */
 export function resolveInlineComposerCapacity(
   capacity: number | undefined,
@@ -86,5 +91,12 @@ export function resolveInlineComposerCapacity(
 ): number | undefined {
   "worklet";
   if (capacity === undefined) return undefined;
-  return compact ? capacity * 0.6 : capacity;
+  if (!compact) return capacity;
+  // On a short surface 60% would squeeze the queued rows above the input to a sliver, so the
+  // composer may take more, as long as some of the conversation still shows.
+  const shortSurface = Math.min(
+    capacity - COMPACT_CONVERSATION_SPACE,
+    COMPACT_COMPOSER_FULL_HEIGHT,
+  );
+  return Math.max(capacity * 0.6, shortSurface);
 }

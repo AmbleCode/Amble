@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -55,14 +56,14 @@ describe("buildStringCommandShellInvocation", () => {
         command: "command -v paseo-shim >/dev/null && paseo-shim ok",
       });
       const env: NodeJS.ProcessEnv = {
-        ...process.env,
-        HOME: home,
-        PATH: `${binDir}${delimiter}${process.env.PATH ?? "/usr/bin:/bin"}`,
-        BASH_ENV: bashEnvPath,
+        HOME: ".",
+        PATH: `bin${delimiter}/usr/bin${delimiter}/bin`,
+        BASH_ENV: "bash-env",
       };
 
       const stdout = execFileSync(invocation.shell, invocation.args, {
         encoding: "utf8",
+        cwd: home,
         env: createStringCommandShellEnv(env),
       });
 

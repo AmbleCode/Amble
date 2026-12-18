@@ -63,7 +63,10 @@ vi.mock("@/runtime/host-features", () => ({
     new Map(serverIds.map((id) => [id, policy.supported])),
 }));
 
-vi.mock("@/contexts/toast-context", () => ({ useToast: () => toast }));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = { useToast: () => toast };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({ config: peerConfig, patchConfig }),
 }));

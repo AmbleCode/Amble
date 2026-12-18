@@ -7,7 +7,8 @@ the watch receives a bounded snapshot and sends reviewed actions through the pho
 ## Where it lives
 
 - Phone feature: `packages/app/src/features/mobile-viewer/watch-companion/`
-  (`controller.ts`, `phone-source.ts`, `host.tsx`, `capabilities.ts`, `log.ts`).
+  (`controller.ts`, `phone-source.ts`, `bots-source.ts`, `requests-source.ts`,
+  `routines-source.ts`, `bot-pictures.ts`, `host.tsx`, `capabilities.ts`, `log.ts`).
 - SwiftUI app: `packages/app/watchos/` (models, client, recorder, speaker, audio observer,
   problem log, intents).
 - Native WatchConnectivity module: `packages/app/modules/amble-watch-companion/`.
@@ -16,6 +17,18 @@ the watch receives a bounded snapshot and sends reviewed actions through the pho
 
 ## What it does
 
+- A home list of the person's Bots with their faces, what each is doing and which need them. An
+  older iPhone app sends no Bots, and the watch then shows the agent list, which is otherwise
+  under **Other agents**.
+- One Bot: latest reply, Talk, review before Send, quick asks written on the iPhone, routines
+  with **Run now** (confirmed, and refused while one is running), and Call.
+- A requests inbox. **Allow once** only for one tool request or a Bot action that offers it,
+  shown in full and confirmed. Lasting access, and Bot actions the computer labels as paying,
+  deleting or changing credentials, can only be denied from the watch. A shell command is judged
+  as a command, whatever it does.
+- Pet Bots show one still frame of their sheet, cached on the watch (40 files or 2 MB).
+- The watch face counts the Bots that need the person. Showing a Bot's name and picture there is
+  off by default.
 - Agent status, recent reply, and attention-first ordering. The watch keeps the last status
   read-only, with its age, for up to a day.
 - Status, Send, Allow once / Deny and voice notes also work while Amble is in the background on

@@ -9,9 +9,16 @@ import { cloudMeterFixture } from "./fixtures";
 import { CloudUsageSection, type CloudUsageSectionProps } from "./section";
 
 const fixture = vi.hoisted(() => ({ mode: "light" }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
-vi.mock("@/features/account-billing/account", () => ({ getAccountSessionGeneration: () => 1 }));
+vi.mock("@/features/account-billing/account", async () => ({
+  ...(await import("../../../../test-stubs/account")),
+  getAccountSessionGeneration: () => 1,
+}));
 vi.mock("./read", () => ({ readCloudUsage: vi.fn() }));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");

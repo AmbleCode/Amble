@@ -216,9 +216,9 @@ export function runMessageInputKeyboardAction(
     return true;
   }
   if (action === "voice-mute-toggle") {
-    if (actions.isRealtimeVoiceActive) {
-      actions.toggleRealtimeVoiceMute();
-    }
+    // Unhandled without a voice session, or Space would be swallowed on every focused control.
+    if (!actions.isRealtimeVoiceActive) return false;
+    actions.toggleRealtimeVoiceMute();
     return true;
   }
   if (action === "dictation-cancel") {

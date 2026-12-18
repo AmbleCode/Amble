@@ -22,7 +22,8 @@ const fixture = vi.hoisted(() => {
     host: { serverId: "source-host", label: "Source computer" },
   };
 });
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => [fixture.host],
   useHostRuntimeClient: () => fixture.sourceClient,
   useHostRuntimeIsConnected: () => fixture.connected,
@@ -105,7 +106,8 @@ vi.mock("expo-router", () => {
     Redirect: () => null,
   };
 });
-vi.mock("@getpaseo/highlight", () => ({
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},
   SYNTAX_THEME_IDS: [],

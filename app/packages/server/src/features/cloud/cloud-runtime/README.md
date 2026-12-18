@@ -103,3 +103,17 @@ checkpoint, authorization/Developer, filesystem, AgentManager, private preview
 and bootstrap suites, shared build, types and architecture checks are affected.
 Tests are source fixtures; live VM/image, backup, installed-peer and
 disconnected-PC acceptance remain separate validation.
+
+## Outbound policy `open`
+
+`LYRE_CLOUD_EGRESS={"level":"open"}` lets the computer user reach any public address, and rejects
+mail submission ports (25, 465, 587, 2465, 2525, 2587), private and carrier-grade NAT ranges,
+link-local addresses including cloud metadata, and the provider's private network. Provider-internal
+DNS zones answer NXDOMAIN. It is enforced like the other levels: nftables rules for uid 1000, loaded
+as root before the daemon starts, and a failed step stops the boot.
+
+Which account gets which level is the control service's decision. An image that predates this level
+refuses to start with it, so the image must be rolled out before the level is selected.
+
+`egress-kernel.test.ts` loads the rules into a real kernel and opens connections in both directions.
+It runs where Linux, `nft`, `ip` and passwordless sudo are available and is skipped elsewhere.

@@ -72,7 +72,13 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   initReactI18next: { type: "3rdParty", init: () => {} },
 }));
-vi.mock("lucide-react-native", () => ({ X: () => null, ExternalLink: () => null }));
+vi.mock("lucide-react-native", () => ({
+  X: () => null,
+  ExternalLink: () => null,
+  TriangleAlert: () => null,
+  Check: () => null,
+  Copy: () => null,
+}));
 vi.mock("@/attachments/use-attachment-preview-url", () => ({
   useAttachmentPreviewUrl: () => ({ status: "loading" }),
 }));
@@ -81,6 +87,7 @@ vi.mock("@/window-layout", () => ({
 }));
 vi.mock("@/utils/desktop-window", () => ({
   WindowChromeRootRegion: ({ children }: { children: React.ReactNode }) => children,
+  WindowChromeSafeArea: () => null,
 }));
 vi.mock("@/features/preview-lifecycle/preview-idle", () => ({
   IdlePreview: ({ children }: { children: React.ReactNode }) => children,

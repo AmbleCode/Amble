@@ -31,7 +31,6 @@ interface TestPaseoDaemonOptions {
   listenPort?: number;
   getTailscaleNetwork?: () => TailscaleNetwork;
   /** Tests that exercise the shared listener mechanics opt in; production stays main-only. */
-  allowExtraListeners?: boolean;
   logger?: Parameters<typeof createPaseoDaemon>[1];
   mcpEnabled?: boolean;
   mcpDebug?: boolean;
@@ -80,6 +79,8 @@ interface TestPaseoDaemonOptions {
 export interface TestPaseoDaemon {
   /** The Authorization header value that lets a test connect to /mcp/agents as `agentId`. */
   mcpAuthorization(agentId: string): string;
+  /** The Authorization header value for an unscoped /mcp/agents connection (no callerAgentId). */
+  ownerMcpAuthorization: string;
   config: PaseoDaemonConfig;
   daemon: Awaited<ReturnType<typeof createPaseoDaemon>>;
   port: number;
@@ -132,7 +133,6 @@ export async function createTestPaseoDaemon(
       agentMcpAuthToken,
       usageSourcesNow: options.usageSourcesNow,
       getTailscaleNetwork: options.getTailscaleNetwork,
-      allowExtraListeners: options.allowExtraListeners,
       builtinPlugins: options.builtinPlugins ?? new BuiltinPluginLoader(undefined, []),
       lazyTerminalWorker: options.lazyTerminalWorker ?? true,
       serverFeatureOverrides: {
@@ -159,6 +159,7 @@ export async function createTestPaseoDaemon(
       return {
         mcpAuthorization: (agentId: string) =>
           `Bearer ${deriveAgentMcpCapability(agentMcpAuthToken, agentId)}`,
+        ownerMcpAuthorization: `Bearer ${agentMcpAuthToken}`,
         config,
         daemon,
         port: listenTarget.port,

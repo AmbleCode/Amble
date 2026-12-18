@@ -1,7 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo } from "react";
+import { isNative } from "@/constants/platform";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { useAppSettings } from "@/hooks/use-settings";
 import type { AppSettings } from "@/hooks/use-settings/storage";
+import { pluginsOfferedInLayout } from "@/plugins/phone-layout";
 import { useInstalledPlugins } from "@/plugins/registry";
 import { groupPluginSidebarItems } from "@/plugins/sidebar-groups";
 import {
@@ -21,17 +24,25 @@ export interface UseSidebarNavItemsReturn<Section extends SidebarSection> {
   /** Every item in the section in display order, hidden ones included. */
   items: SidebarNavItem<Section>[];
   setVisible: (key: string, visible: boolean) => void;
-  move: (key: string, direction: "up" | "down") => void;
+  move: (
+    key: string,
+    direction: "up" | "down",
+    isListed?: (item: SidebarNavItem) => boolean,
+  ) => void;
 }
 
 export function useSidebarNavItems<Section extends SidebarSection>(
   section: Section,
 ): UseSidebarNavItemsReturn<Section> {
   const plugins = useInstalledPlugins();
+  const compact = useIsCompactFormFactor();
   const { settings, updateSettings } = useAppSettings();
   const field = PREFERENCE_FIELDS[section];
   const preferences = settings[field];
-  const pluginGroups = useMemo(() => groupPluginSidebarItems(plugins, section), [plugins, section]);
+  const pluginGroups = useMemo(
+    () => groupPluginSidebarItems(pluginsOfferedInLayout(plugins, isNative || compact), section),
+    [compact, plugins, section],
+  );
 
   const items = useMemo(
     () => resolveSidebarNavItems({ section, pluginGroups, preferences }),
@@ -56,7 +67,7 @@ export function useSidebarNavItems<Section extends SidebarSection>(
   );
 
   const move = useCallback(
-    (key: string, direction: "up" | "down") => {
+    (key: string, direction: "up" | "down", isListed?: (item: SidebarNavItem) => boolean) => {
       void updateSettings((current) => {
         const previous = current[field];
         const currentItems = resolveSidebarNavItems({
@@ -65,7 +76,13 @@ export function useSidebarNavItems<Section extends SidebarSection>(
           preferences: previous,
         });
         return {
-          [field]: moveSidebarNavItem({ items: currentItems, key, direction, previous }),
+          [field]: moveSidebarNavItem({
+            items: currentItems,
+            key,
+            direction,
+            previous,
+            isListed,
+          }),
         };
       });
     },

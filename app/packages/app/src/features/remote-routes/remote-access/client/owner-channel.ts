@@ -10,19 +10,29 @@ import {
   nativeRequest,
   exchange,
 } from "@/utils/native-encrypted-relay";
+import { createBrowserLanSocketFactory } from "@/utils/preview-lan-socket.web";
 import { discoverNearbyOwnerHosts } from "./native-discovery";
 
 /** The addresses saved for a computer beyond the one it was paired with. */
 export type SavedOwnerAddresses = Pick<SavedOwnerRoute, "lanOffer" | "overlayOffer" | "relayOffer">;
 
-export function openOwnerChannel(offer: OwnerConnectionOffer, signal?: AbortSignal) {
+/** `browserProof` is for a browser or desktop window, which cannot send the native headers. */
+export function openOwnerChannel(
+  offer: OwnerConnectionOffer,
+  signal?: AbortSignal,
+  browserProof?: string,
+) {
   if (!("kind" in offer))
     return signal ? openNativeChannel(offer, signal) : openNativeChannel(offer);
-  return openPinnedEncryptedChannel(
-    offer,
-    `ws://${offer.endpoint.address}:${offer.endpoint.port}${OWNER_LAN_PATH}`,
-    signal,
-  );
+  const url = `ws://${offer.endpoint.address}:${offer.endpoint.port}${OWNER_LAN_PATH}`;
+  return browserProof
+    ? openPinnedEncryptedChannel(
+        offer,
+        url,
+        signal,
+        createBrowserLanSocketFactory("owner-lan-v1", browserProof),
+      )
+    : openPinnedEncryptedChannel(offer, url, signal);
 }
 export async function ownerRequest(
   offer: OwnerConnectionOffer,

@@ -8,22 +8,13 @@
 // It follows loud hits (drums, claps, clicks). It does not find a tempo, a downbeat or the beat
 // of music without clear transients, and it is not a substitute for a human ear.
 
+import { BEAT_DEFAULTS, BEAT_RANGES, type BeatSettings } from "../../shared/analysis";
+import { beatOperations } from "../../shared/analysis-operations";
 import { MAX_MARKERS } from "../../shared/features/markers";
 import { sourceSpan } from "../../shared/features/speed";
 import { windowLevelsDb, WINDOW_SECONDS } from "../silence/detect";
 
-export const BEAT_RANGES = {
-  /** 0 finds only strong hits, 1 finds nearly every rise. */
-  sensitivity: [0, 1],
-  minGapSeconds: [0.15, 2],
-} as const;
-
-export const BEAT_DEFAULTS = { sensitivity: 0.5, minGapSeconds: 0.3 } as const;
-
-export interface BeatSettings {
-  sensitivity: number;
-  minGapSeconds: number;
-}
+export { BEAT_DEFAULTS, BEAT_RANGES, beatOperations, type BeatSettings };
 
 const round3 = (value: number) => Math.round(value * 1000) / 1000;
 const FLOOR_DB = -80;
@@ -101,26 +92,4 @@ export function detectClipBeats(
     if (time <= clip.start + clip.duration) times.push(time);
   }
   return times.slice(0, Math.max(0, limit));
-}
-
-/** Edits that drop a labelled marker on each beat: one batch per 20 beats, so more than 20 beats take several undo steps. */
-export function beatOperations(times: readonly number[]): Array<{
-  type: "batch";
-  operations: Array<{ type: "add_marker"; time: number; label: string }>;
-}> {
-  const chunks: Array<{
-    type: "batch";
-    operations: Array<{ type: "add_marker"; time: number; label: string }>;
-  }> = [];
-  for (let index = 0; index < times.length; index += 20) {
-    chunks.push({
-      type: "batch",
-      operations: times.slice(index, index + 20).map((time, offset) => ({
-        type: "add_marker" as const,
-        time,
-        label: `Beat ${index + offset + 1}`,
-      })),
-    });
-  }
-  return chunks;
 }

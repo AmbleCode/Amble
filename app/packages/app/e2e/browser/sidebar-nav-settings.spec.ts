@@ -20,7 +20,7 @@ import {
   FRESH_INSTALL_ROWS,
   expectFooter,
   expectFooterSeparator,
-  hoverFooterAddProject,
+  hoverAddProject,
   footerScreenshot,
   expectFooterItemHidden,
   expectFooterOrder,
@@ -28,7 +28,7 @@ import {
   expectSidebarItemHidden,
   expectSidebarNavSettingsOrder,
   expectSidebarNavSettingsRow,
-  expectSidebarOrder,
+  expectPhoneSidebarRows,
   expectStoredSidebarNav,
   leaveSettings,
   moveFooterItemUp,
@@ -60,6 +60,9 @@ const HIDDEN_ROWS_OFF = FRESH_INSTALL_HIDDEN_ROWS.map((key) => ({ key, visible: 
 
 const PHONE = { width: 390, height: 844 };
 
+/** A wide window's Settings leaves New out: the project sidebar always draws it there. */
+const WIDE_SETTINGS_ROWS = FRESH_INSTALL_ROWS.filter((key) => key !== "new-workspace");
+
 /**
  * Header rows are drawn by the phone sidebar; a wide window keeps those destinations in the Quick
  * Access Bar and account menu. Settings are changed wide, and the rows are read on a phone.
@@ -67,17 +70,17 @@ const PHONE = { width: 390, height: 844 };
 async function expectPhoneRows(
   page: Page,
   rows: SidebarNavKey[],
-  { hidden, separator }: { hidden?: SidebarNavKey; separator?: boolean } = {},
+  { hidden }: { hidden?: SidebarNavKey } = {},
 ): Promise<void> {
   const wide = page.viewportSize()!;
   await page.setViewportSize(PHONE);
   await openCompactSidebar(page);
   if (hidden) await expectSidebarItemHidden(page, hidden);
-  await expectSidebarOrder(page, rows);
-  if (separator) {
-    await expect(page.locator('[data-testid="sidebar-nav-separator"]:visible')).toHaveCount(1);
-  }
+  await expectPhoneSidebarRows(page, rows);
   await page.setViewportSize(wide);
+  // The phone drawer stays up until the app re-lays out, so wait for the wide window before the
+  // next step looks for a destination.
+  await expect(page.getByTestId("quick-access-bar")).toBeVisible();
 }
 
 test("developer toasts leave concurrent sidebar layout checks uninterrupted", async ({ page }) => {
@@ -85,7 +88,7 @@ test("developer toasts leave concurrent sidebar layout checks uninterrupted", as
   await gotoAppShell(page);
   await openCompactSidebar(page);
   await showDeveloperToast(page);
-  await expectSidebarOrder(page, FRESH_INSTALL_ROWS);
+  await expectPhoneSidebarRows(page, FRESH_INSTALL_ROWS);
   await expect(page.locator("#error-toast")).toBeHidden();
 });
 
@@ -99,11 +102,11 @@ test("the footer and the Quick Access Bar keep their fixed controls", async ({ p
   await page.setViewportSize({ width: 1440, height: 900 });
   await gotoAppShell(page);
   await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
-  await expectFooter(page, "docked");
+  await expectFooter(page);
   await expectFooterSeparator(page, true);
   await footerScreenshot(page, "footer-desktop-with-rows");
-  await hoverFooterAddProject(page);
-  await footerScreenshot(page, "footer-desktop-add-project-tooltip");
+  await hoverAddProject(page);
+  await footerScreenshot(page, "header-desktop-add-project-tooltip");
   await openAddProjectFlow(page);
   await page.keyboard.press("Escape");
   await expect(addProjectFlow(page)).toBeHidden();
@@ -112,32 +115,20 @@ test("the footer and the Quick Access Bar keep their fixed controls", async ({ p
   await setFooterItemVisible(page, "usage", false);
   await leaveSettings(page);
   await expectFooterItemHidden(page, "usage");
-  await expectFooterSeparator(page, true);
-  await expectFooter(page, "docked");
+  await expectFooterSeparator(page, false);
+  await expectFooter(page);
   await footerScreenshot(page, "footer-desktop-without-rows");
+  // The phone sidebar has no footer; Add project is in its More sheet.
   await page.setViewportSize({ width: 390, height: 844 });
   await openCompactSidebar(page);
-  await expectFooterItemHidden(page, "usage");
-  await expectFooterSeparator(page, false);
-  await expectFooter(page, "compact");
-  await footerScreenshot(page, "footer-compact-without-rows");
+  await expect(page.locator('[data-testid="sidebar-footer"]:visible')).toHaveCount(0);
   await page.locator('[data-testid="sidebar-add-project"]:visible').hover();
   await expect(page.getByTestId("sidebar-add-project-tooltip")).toHaveCount(0);
-  await footerScreenshot(page, "footer-compact-add-project-hover");
+  await footerScreenshot(page, "header-compact-add-project-hover");
   await openAddProjectFlow(page);
   await page.keyboard.press("Escape");
   await expect(addProjectFlow(page)).toBeHidden();
   await expectCompactSidebarOpen(page);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await openSidebarNavSettings(page);
-  await setFooterItemVisible(page, "usage", true);
-  await leaveSettings(page);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await openCompactSidebar(page);
-  await expectCompactSidebarOpen(page);
-  await expectFooterSeparator(page, false);
-  await expectFooter(page, "compact");
-  await footerScreenshot(page, "footer-compact-with-rows");
 });
 
 test.describe("Sidebar items in Appearance settings", () => {
@@ -145,17 +136,17 @@ test.describe("Sidebar items in Appearance settings", () => {
     await gotoAppShell(page);
 
     await test.step("the sidebar starts in the default order", async () => {
-      await expectPhoneRows(page, FRESH_INSTALL_ROWS, { separator: true });
+      await expectPhoneRows(page, FRESH_INSTALL_ROWS);
     });
 
-    await test.step("the Sidebar section lists every item in the same order", async () => {
+    await test.step("the Sidebar section lists the items in the same order, without New", async () => {
       await openSidebarNavSettings(page);
       // The section explains itself through the header's info tooltip, not a paragraph.
       await expect(page.getByTestId("sidebar-nav-section-header-info")).toHaveAccessibleName(
         "About Header",
       );
       await expectSidebarNavSettingsOrder(page, [
-        ...FRESH_INSTALL_ROWS,
+        ...WIDE_SETTINGS_ROWS,
         ...FRESH_INSTALL_HIDDEN_ROWS,
       ]);
       await expectSidebarNavSettingsRow(page, {
@@ -163,18 +154,27 @@ test.describe("Sidebar items in Appearance settings", () => {
         label: "History",
         visible: false,
       });
+    });
+
+    await test.step("a phone's Settings lists New too", async () => {
+      const wide = page.viewportSize()!;
+      await page.setViewportSize(PHONE);
+      await expectSidebarNavSettingsOrder(page, [
+        ...FRESH_INSTALL_ROWS,
+        ...FRESH_INSTALL_HIDDEN_ROWS,
+      ]);
       // Items with a keyboard shortcut badge it next to their name. Chords render
       // with Ctrl off macOS, which is what the browser project runs on.
       await expect(
         page.getByTestId("sidebar-nav-item-new-workspace").getByText("Ctrl+N", { exact: true }),
       ).toBeVisible();
+      await page.setViewportSize(wide);
     });
 
-    await test.step("moving Schedules up twice lifts it above New", async () => {
+    await test.step("moving Schedules up twice lifts it to the top, past the unlisted New", async () => {
       await moveSidebarNavItemUp(page, "schedules");
       await expectSidebarNavSettingsOrder(page, [
         "search",
-        "new-workspace",
         "schedules",
         "library",
         "dots",
@@ -182,24 +182,23 @@ test.describe("Sidebar items in Appearance settings", () => {
       ]);
       await moveSidebarNavItemUp(page, "schedules");
       await expectSidebarNavSettingsOrder(page, [
-        "search",
         "schedules",
-        "new-workspace",
+        "search",
         "library",
         "dots",
         ...FRESH_INSTALL_HIDDEN_ROWS,
       ]);
 
       await leaveSettings(page);
-      await expectPhoneRows(page, ["search", "schedules", "new-workspace", "library", "dots"]);
+      await expectPhoneRows(page, ["schedules", "search", "new-workspace", "library", "dots"]);
     });
 
     await test.step("turning Schedules off removes it from the sidebar", async () => {
       await openSidebarNavSettings(page);
       await setSidebarNavItemVisible(page, "schedules", false);
       await expectStoredSidebarNav(page, [
-        { key: "search", visible: true },
         { key: "schedules", visible: false },
+        { key: "search", visible: true },
         { key: "new-workspace", visible: true },
         { key: "library", visible: true },
         { key: "dots", visible: true },
@@ -236,7 +235,7 @@ test.describe("Sidebar items in Appearance settings", () => {
     await expect(page.locator('[data-testid="sidebar-settings"]:visible')).toBeVisible({
       timeout: 30_000,
     });
-    await expectSidebarOrder(page, []);
+    await expectPhoneSidebarRows(page, []);
 
     // Wide: New chat heads the project sidebar whatever the rows say, under the one strip that
     // drags the window. No empty divider is left behind.
@@ -286,7 +285,7 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
       await expectFooterSettingsKeys(page, ["usage", syncKey, brokenKey]);
       await leaveSettings(page);
       await expectFooterOrder(page, ["usage", syncKey]);
-      await expectFooter(page, "docked");
+      await expectFooter(page);
       await expectFooterSeparator(page, true);
     });
 
@@ -300,7 +299,7 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
       await expect(
         page.locator(`[data-testid="plugin-sidebar-footer-${SHOWCASE_PLUGIN_ID}-sync"]:visible`),
       ).toBeVisible();
-      await expectFooter(page, "docked");
+      await expectFooter(page);
       await expectFooterSeparator(page, true);
     });
 
@@ -310,7 +309,7 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
         page.locator(`[data-testid="plugin-sidebar-footer-${SHOWCASE_PLUGIN_ID}-sync"]:visible`),
       ).toBeVisible({ timeout: 30_000 });
       await expectFooterItemHidden(page, "usage");
-      await expectFooter(page, "docked");
+      await expectFooter(page);
       await expectFooterSeparator(page, true);
       await openSidebarNavSettings(page);
       await expectFooterSettingsKeys(page, [syncKey, "usage", brokenKey]);
@@ -322,5 +321,5 @@ test("a fresh install shows the short sidebar", async ({ page }) => {
   await page.setViewportSize(PHONE);
   await gotoAppShell(page);
   await openCompactSidebar(page);
-  await expectSidebarOrder(page, FRESH_INSTALL_ROWS);
+  await expectPhoneSidebarRows(page, FRESH_INSTALL_ROWS);
 });

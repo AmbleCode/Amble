@@ -30,12 +30,14 @@ const fixture = vi.hoisted(() => {
   };
 });
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => fixture.connected,
 }));
 
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useHostFeature: () => true,
 }));
 
@@ -148,6 +150,7 @@ vi.mock("react-i18next", async () => {
     return typeof value === "string" ? value : key;
   }
   return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
     useTranslation: () => ({
       t: (key: string, values: Record<string, string | number> = {}) =>
         resolveEnglish(key).replace(/\{\{(\w+)\}\}/gu, (_match, name: string) =>

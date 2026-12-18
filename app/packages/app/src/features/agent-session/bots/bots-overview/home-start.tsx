@@ -6,7 +6,7 @@ import {
   type TextInputKeyPressEventData,
 } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { Button } from "@/components/ui/button";
 import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
 import {
@@ -37,7 +37,7 @@ export function HomeStart({
   onNewBot?(): void;
 }) {
   const mentions = useBotMentions();
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const input = useRef<EditingTextInputHandle>(null);
   const [text, setText] = useState("");
   const [chosenId, setChosenId] = useState<string | null>(null);
@@ -79,7 +79,8 @@ export function HomeStart({
     if (!mentions) return;
     if (!target || !message) {
       const resolution = resolveMention(text, bots);
-      setProblem(mentionErrorMessage(resolution) ?? t("Choose a Bot, then write your message."));
+      const error = mentionErrorMessage(resolution);
+      setProblem(t(error ?? "Choose a Bot, then write your message."));
       return;
     }
     mentions.route(target.id, message);
@@ -135,8 +136,8 @@ export function HomeStart({
         </View>
         <Text style={styles.note} testID="bot-home-note">
           {targetName
-            ? t("Opens {{name}}'s chat with this ready. Nothing is sent yet.", { name: targetName })
-            : t("Choose a Bot, then write your message. Nothing is sent yet.")}
+            ? t("Opens {{name}}'s chat. Nothing is sent yet.", { name: targetName })
+            : t("Nothing is sent yet.")}
         </Text>
       </View>
       {suggestions.length > 0 ? (

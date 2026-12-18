@@ -5,6 +5,7 @@ import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { KeyRound } from "lucide-react-native";
 import type { PoolEntrySummary } from "@getpaseo/protocol/credential-pool";
 import { DIRECT_KEY_SOURCES } from "@getpaseo/protocol/direct-key-sources";
+import { NATIVE_ACCOUNT_LABELS } from "@getpaseo/protocol/native-cli-accounts";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { useProviderIcon } from "@/components/provider-icons";
 import { Button } from "@/components/ui/button";
@@ -14,10 +15,9 @@ import { SelectField, type SelectFieldOption } from "@/components/ui/select-fiel
 import type { Theme } from "@/styles/theme";
 import { AddedNotice, ClaudeLoginStep, CodexLoginStep } from "./login-steps";
 import { defaultLabel, providerTitle } from "./model";
+import { backStep, signInStep, type PoolCliAgent, type Step } from "./sign-in-method";
 import type { MissingAgent } from "./missing-agent";
 import type { PoolController } from "./pool-controller";
-
-type Step = "choose" | "claude" | "codex" | "key";
 
 /** The Connections screen's own flows, offered from the one Add account sheet. */
 export interface PoolAddFlows {
@@ -26,6 +26,8 @@ export interface PoolAddFlows {
   /** Agents whose own CLI can sign in on this computer. */
   cliAgents: ReadonlyArray<{ id: string; label: string }>;
   cliSignIn(agent: string): void;
+  /** Claude and Codex when the computer can also sign them in with their own CLI. */
+  signInCliAgents?: readonly PoolCliAgent[];
   /** The agent program a sign-in for this pool provider needs, when it is not installed. */
   missingAgent?(provider: "anthropic" | "openai-codex"): MissingAgent | undefined;
 }
@@ -199,7 +201,7 @@ function AddOption({
   onPress,
 }: {
   id: string;
-  /** The provider whose mark identifies the row; without one the row is the API key. */
+  /** The provider whose mark identifies the row; without one the row shows a key. */
   provider?: string;
   title: string;
   hint: string;
@@ -264,8 +266,16 @@ function ChooseStep({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const claude = useCallback(() => onChoose("claude"), [onChoose]);
-  const codex = useCallback(() => onChoose("codex"), [onChoose]);
+  const claude = useCallback(
+    () => onChoose(signInStep("claude", flows?.signInCliAgents)),
+    [flows, onChoose],
+  );
+  const codex = useCallback(
+    () => onChoose(signInStep("codex", flows?.signInCliAgents)),
+    [flows, onChoose],
+  );
+  const hint = (agent: PoolCliAgent, code: string) =>
+    flows?.signInCliAgents?.includes(agent) ? t("credentialPool.sheet.chooseMethodHint") : code;
   // The screen's flows open their own sheet, so this one closes first.
   const key = useCallback(() => {
     if (!flows) return onChoose("key");
@@ -291,19 +301,54 @@ function ChooseStep({
         id="claude"
         provider="claude"
         title={t("credentialPool.sheet.chooseClaude")}
-        hint={t("credentialPool.sheet.chooseClaudeHint")}
+        hint={hint("claude", t("credentialPool.sheet.chooseClaudeHint"))}
         onPress={claude}
       />
       <AddOption
         id="codex"
         provider="codex"
         title={t("credentialPool.sheet.chooseCodex")}
-        hint={t("credentialPool.sheet.chooseCodexHint")}
+        hint={hint("codex", t("credentialPool.sheet.chooseCodexHint"))}
         onPress={codex}
       />
       {flows?.cliAgents.map((agent) => (
         <CliChoice key={agent.id} agent={agent} onChoose={cli} />
       ))}
+    </View>
+  );
+}
+
+/** Claude or Codex: the agent's own CLI sign-in, or the code from the browser. */
+function MethodStep({
+  agent,
+  onCode,
+  onCli,
+}: {
+  agent: PoolCliAgent;
+  onCode: () => void;
+  onCli: () => void;
+}) {
+  const { t } = useTranslation();
+  const name = NATIVE_ACCOUNT_LABELS[agent];
+  return (
+    <View style={styles.options}>
+      <AddOption
+        id={`${agent}-method-cli`}
+        provider={agent}
+        title={t("credentialPool.sheet.methodCli", { agent: name })}
+        hint={t("credentialPool.sheet.methodCliHint", { agent: name })}
+        onPress={onCli}
+      />
+      <AddOption
+        id={`${agent}-method-code`}
+        title={t("credentialPool.sheet.methodCode")}
+        hint={t(
+          agent === "claude"
+            ? "credentialPool.sheet.chooseClaudeHint"
+            : "credentialPool.sheet.chooseCodexHint",
+        )}
+        onPress={onCode}
+      />
     </View>
   );
 }
@@ -315,7 +360,18 @@ function ChooseStep({
 export function AddAccountSheet({ controller, entries, flows, onClose }: AddAccountSheetProps) {
   const { t } = useTranslation();
   const [step, setStep] = useState<Step>("choose");
-  const back = useCallback(() => setStep("choose"), []);
+  const back = useCallback(
+    () => setStep((current) => backStep(current, flows?.signInCliAgents)),
+    [flows],
+  );
+  // The CLI flow opens its own sheet, so this one closes first.
+  const cli = useCallback(
+    (agent: PoolCliAgent) => {
+      onClose();
+      flows?.cliSignIn(agent);
+    },
+    [flows, onClose],
+  );
   const header = useMemo(
     () => ({
       title: t("credentialPool.sheet.title"),
@@ -335,6 +391,12 @@ export function AddAccountSheet({ controller, entries, flows, onClose }: AddAcco
     body = <ClaudeLoginStep controller={controller} entries={entries} onDone={onClose} />;
   } else if (step === "codex") {
     body = <CodexLoginStep controller={controller} entries={entries} onDone={onClose} />;
+  } else if (step === "claude-method") {
+    body = (
+      <MethodStep agent="claude" onCode={() => setStep("claude")} onCli={() => cli("claude")} />
+    );
+  } else if (step === "codex-method") {
+    body = <MethodStep agent="codex" onCode={() => setStep("codex")} onCli={() => cli("codex")} />;
   } else if (step === "key") {
     body = <KeyStep controller={controller} entries={entries} onDone={onClose} />;
   } else {

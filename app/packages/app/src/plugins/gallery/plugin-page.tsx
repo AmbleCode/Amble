@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { Download } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Image, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { PluginListItem, PluginUpdatePreview } from "@getpaseo/protocol/messages";
 import {
@@ -14,7 +14,6 @@ import {
   type PluginListing,
   type PluginListingDetail,
 } from "@getpaseo/protocol/plugin-registry";
-import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attachment-lightbox";
 import { useMarkdownParserReady } from "@/components/markdown/parser-ready";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { PAGE_LAYOUT_WIDE_MAX_WIDTH } from "@/components/page-layout";
@@ -22,7 +21,6 @@ import { SettingsBackLink, SettingsCard, SettingsSection } from "@/components/se
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { foregroundIconColorMapping } from "@/components/ui/icon-color";
-import { PressHighlight } from "@/components/ui/press-highlight";
 import { SegmentedControl, type SegmentedControlOption } from "@/components/ui/segmented-control";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Switch } from "@/components/ui/switch";
@@ -44,6 +42,7 @@ import { PluginSettingsContent } from "@/plugins/settings";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { SPACING } from "@/styles/theme";
+import { MediaStrip } from "./media-strip";
 import { usePluginActions, type PluginAction } from "./actions";
 import { pluginErrorText } from "./error-text";
 import { ListingInstallControl } from "./install-control";
@@ -265,45 +264,6 @@ function InstalledControls({
         />
       ) : null}
     </View>
-  );
-}
-
-function MediaImage({ url, onOpen }: { url: string; onOpen(url: string): void }) {
-  const { t } = useTranslation();
-  const source = useMemo(() => ({ uri: url }), [url]);
-  const open = useCallback(() => onOpen(url), [onOpen, url]);
-  return (
-    <PressHighlight
-      accessibilityRole="button"
-      accessibilityLabel={t("settings.plugins.gallery.details.openImage")}
-      onPress={open}
-      style={styles.media}
-    >
-      <Image source={source} style={styles.mediaImage} resizeMode="cover" />
-    </PressHighlight>
-  );
-}
-
-/** The listing's screenshots in a row; one opens full size in the lightbox. */
-function MediaStrip({ urls }: { urls: string[] }) {
-  const [image, setImage] = useState<ImageLightboxSource | null>(null);
-  const open = useCallback((uri: string) => setImage({ type: "uri", uri }), []);
-  const close = useCallback(() => setImage(null), []);
-  if (urls.length === 0) return null;
-  return (
-    <>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.mediaStrip}
-        contentContainerStyle={styles.mediaRow}
-      >
-        {urls.map((url) => (
-          <MediaImage key={url} url={url} onOpen={open} />
-        ))}
-      </ScrollView>
-      <AttachmentLightbox source={image} onClose={close} />
-    </>
   );
 }
 
@@ -1152,17 +1112,5 @@ const styles = StyleSheet.create((theme) => ({
   },
   block: { marginBottom: theme.spacing[4] },
   overview: { padding: theme.spacing[4] },
-  mediaStrip: { flexGrow: 0, marginBottom: theme.spacing[6] },
-  mediaRow: { gap: theme.spacing[3] },
-  media: {
-    height: 180,
-    aspectRatio: 16 / 10,
-    borderRadius: theme.borderRadius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface2,
-    overflow: "hidden",
-  },
-  mediaImage: { width: "100%", height: "100%" },
   detailsStack: { gap: theme.spacing[4] },
 }));

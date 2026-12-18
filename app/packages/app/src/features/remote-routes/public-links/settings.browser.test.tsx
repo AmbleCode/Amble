@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
-import { PublicLinkControls } from "./settings";
+import { PublicLinkControls, PublicLinkMigrationNotice } from "./settings";
 
 const fixture = vi.hoisted(() => ({
   request: vi.fn(),
@@ -14,9 +14,15 @@ const fixture = vi.hoisted(() => ({
 vi.mock("@/desktop/electron/host", () => ({
   getElectronHost: () => ({ remoteOwner: { publicLinks: fixture.request } }),
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => true }));
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useIsLocalDaemon: () => true,
+}));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));
-vi.mock("@/contexts/toast-context", () => ({ useToast: () => fixture.toast }));
+vi.mock("@/contexts/toast-context", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useToast: () => fixture.toast,
+}));
 vi.mock("expo-clipboard", () => ({ setStringAsync: fixture.copy }));
 
 vi.mock("react-native-unistyles", async () => {
@@ -283,6 +289,34 @@ test("a not-mounted host explains the real configuration reason", async () => {
       .toBeVisible();
     await expect.element(page.getByText(/serviceProxy\.listen/)).toBeVisible();
     await expect.element(page.getByText("PUBLIC_LINK_NOT_MOUNTED")).toBeVisible();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
+test("a computer with no public address set up shows nothing", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  fixture.request.mockReset().mockResolvedValue({
+    services: [],
+    previouslyPublic: [],
+    disabledReason: "public_address_not_set",
+  });
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <>
+          <PublicLinkMigrationNotice serverId="s1" />
+          <PublicLinkControls serverId="s1" workspaceId="w" scriptName="dev" />
+        </>,
+      ),
+    );
+    await vi.waitFor(() => expect(fixture.request).toHaveBeenCalledTimes(2));
+    await act(async () => undefined);
+    expect(container.textContent).toBe("");
   } finally {
     await act(async () => root.unmount());
     container.remove();

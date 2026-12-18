@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
   s.name           = 'AmbleWake'
   s.version        = '0.1.0'
-  s.summary        = 'Lyre local Wake-on-LAN sender'
+  s.summary        = 'Amble local Wake-on-LAN sender'
   s.description    = 'Sends fixed-format wake packets to local IPv4 broadcast addresses.'
   s.license        = 'Apache-2.0'
   s.author         = 'Amble Contributors'

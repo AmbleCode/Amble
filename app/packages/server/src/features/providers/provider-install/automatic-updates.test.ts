@@ -6,6 +6,7 @@ import { HostProviderInstallation } from "./service.js";
 import { PROVIDER_INSTALL_RECIPES } from "./recipes.js";
 import {
   AUTOMATIC_UPDATE_INTERVAL_MS,
+  AUTOMATIC_UPDATE_PINS,
   hasLiveSessionsForProvider,
   type SystemUpdatePath,
 } from "./automatic-updates.js";
@@ -355,7 +356,8 @@ test("resumes remaining interval or overdue check from state store after restart
   let currentTime = 10_000_000;
   let lastSaved: string | null = null;
   const mockStateStore: AutomaticUpdateStateStore = {
-    read: async () => (lastSaved ? { lastCheckedAt: lastSaved } : null),
+    read: async () =>
+      lastSaved ? { lastCheckedAt: lastSaved, pins: AUTOMATIC_UPDATE_PINS } : null,
     recordCheck: async (ts) => {
       lastSaved = ts;
     },
@@ -660,7 +662,11 @@ test("a restart shows the saved result and checks again when the interval has pa
   let now = Date.parse(saved.lastCheckedAt) + 60_000;
   const f = setup(true, {
     stateStore: {
-      read: async () => ({ lastCheckedAt: saved.lastCheckedAt, status: saved }),
+      read: async () => ({
+        lastCheckedAt: saved.lastCheckedAt,
+        status: saved,
+        pins: AUTOMATIC_UPDATE_PINS,
+      }),
       recordCheck,
     },
     clock: () => now,
@@ -673,15 +679,39 @@ test("a restart shows the saved result and checks again when the interval has pa
   expect(recordCheck).toHaveBeenCalledWith(
     new Date(now).toISOString(),
     expect.objectContaining({ result: "updated" }),
+    AUTOMATIC_UPDATE_PINS,
   );
 });
 
+test.each([
+  ["a release that saved no pins", undefined],
+  ["a release with other pins", "claude@0.0.1"],
+])("a restart checks at once after %s", async (_case, pins) => {
+  const lastCheckedAt = "2026-12-12T00:00:00.000Z";
+  const f = setup(true, {
+    stateStore: {
+      read: async () => ({ lastCheckedAt, ...(pins ? { pins } : {}) }),
+      recordCheck: async () => {},
+    },
+    clock: () => Date.parse(lastCheckedAt) + 60_000,
+  });
+  await vi.advanceTimersByTimeAsync(1);
+  expect(f.onInstalled.mock.calls).toEqual([["codex"], ["claude"]]);
+});
+
+test("a loaded chat does not hold a Claude copy that the host cannot start", async () => {
+  const f = setup(true, { hasRunningSessionsForProvider: (provider) => provider === "claude" });
+  await vi.advanceTimersByTimeAsync(1);
+  expect(f.onInstalled.mock.calls).toEqual([["codex"], ["claude"]]);
+});
+
 test("a CLI with a live session is not updated and is reported as skipped", async () => {
-  const paseo = fakePaseo(["codex"]);
+  const paseo = fakePaseo(["codex", "claude"]);
   const f = setup(true, {
     systemUpdates: paseo,
     hasRunningSessionsForProvider: (provider) => provider === "codex" || provider === "claude",
   });
+  f.versions.claude!.source = "system";
   await vi.advanceTimersByTimeAsync(1);
   expect(paseo.update).not.toHaveBeenCalled();
   expect(f.prepare).not.toHaveBeenCalled();

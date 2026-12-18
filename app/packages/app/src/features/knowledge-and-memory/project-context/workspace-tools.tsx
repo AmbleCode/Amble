@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { useSessionStore, type Agent } from "@/stores/session-store";
+import { useShallow } from "zustand/shallow";
 import { useDraftStore } from "@/stores/draft-store";
 import { buildDraftStoreKey } from "@/stores/draft-keys";
 import {
@@ -29,7 +30,6 @@ import { ProjectContextSheet } from "./sheet";
 import { collectReviewScreenshots } from "./media";
 
 type ConversationTarget = { kind: "agent"; agentId: string } | { kind: "draft"; draftId: string };
-type ContextSession = ReturnType<typeof useSessionStore.getState>["sessions"][string];
 export interface WorkspaceContextToolsInput {
   serverId: string;
   workspaceId: string;
@@ -67,20 +67,27 @@ function normalizeConversationTarget(
   return null;
 }
 
-function contextAgent(session: ContextSession | undefined, target: ConversationTarget | null) {
-  return target?.kind === "agent" ? session?.agents.get(target.agentId) : null;
-}
-
-function contextAgentStream(
-  session: ContextSession | undefined,
+// The workspace screen calls this hook, so it reads only what the tools show: the whole session
+// changes with every agent on the computer.
+function useContextSession(
+  serverId: string,
+  workspaceId: string,
   target: ConversationTarget | null,
-  matchesWorkspace: boolean,
-): StreamItem[] {
-  if (target?.kind !== "agent" || !matchesWorkspace || !session) return [];
-  return [
-    ...(session.agentStreamHead.get(target.agentId) ?? []),
-    ...(session.agentStreamTail.get(target.agentId) ?? []),
-  ];
+) {
+  const agentId = target?.kind === "agent" ? target.agentId : "";
+  return useSessionStore(
+    useShallow((state) => {
+      const session = state.sessions[serverId];
+      return {
+        serverInfo: session?.serverInfo,
+        clientGeneration: session?.clientGeneration,
+        workspace: session?.workspaces?.get(workspaceId),
+        agent: session?.agents.get(agentId),
+        streamHead: session?.agentStreamHead.get(agentId),
+        streamTail: session?.agentStreamTail.get(agentId),
+      };
+    }),
+  );
 }
 
 function useScopedVerificationAuthority(
@@ -103,7 +110,8 @@ export function useWorkspaceContextTools(input: WorkspaceContextToolsInput) {
   );
   const [contextVisible, setContextVisible] = useState(false);
   const [reviewVisible, setReviewVisible] = useState(false);
-  const session = useSessionStore((state) => state.sessions[serverId]);
+  const session = useContextSession(serverId, workspaceId, target);
+  const { agent, streamHead, streamTail } = session;
   const hostRuntime = getHostRuntimeStore();
   // Subscribe to reconnect/auth changes; the guard also reads their live state before callbacks.
   useHostRuntimeSnapshot(serverId);
@@ -152,26 +160,23 @@ export function useWorkspaceContextTools(input: WorkspaceContextToolsInput) {
     invalidate();
     return invalidate;
   }, [contextVisible, reviewVisible, invalidate]);
-  const computerName = session?.serverInfo?.hostname || serverId;
-  const agent = contextAgent(session, target);
+  const computerName = session.serverInfo?.hostname || serverId;
   const agentMatches = agentBelongsToWorkspace(agent, workspaceId, cwd);
+  const conversationItems = useMemo<StreamItem[]>(
+    () => (agentMatches ? [...(streamHead ?? []), ...(streamTail ?? [])] : []),
+    [agentMatches, streamHead, streamTail],
+  );
   const screenshots = useMemo(() => {
     const draft = draftRecord ? useDraftStore.getState().getDraftInput(draftKey) : null;
-    let streamItems: StreamItem[] = [];
-    if (target?.kind === "agent" && agentMatches && session)
-      streamItems = [
-        ...(session.agentStreamHead.get(target.agentId) ?? []),
-        ...(session.agentStreamTail.get(target.agentId) ?? []),
-      ];
     let draftAttachments = draft?.attachments ?? [];
     if (target?.kind === "agent" && !agentMatches) draftAttachments = [];
     return collectReviewScreenshots({
       draftAttachments,
-      streamItems,
+      streamItems: conversationItems,
       annotations: annotations ?? [],
       cwd,
     });
-  }, [draftRecord, draftKey, target, agentMatches, session, annotations, cwd]);
+  }, [draftRecord, draftKey, target, agentMatches, conversationItems, annotations, cwd]);
   const onUse = useCallback(
     async (selection: DesignContextSelection, expectedTarget?: ConversationTarget | null) => {
       if (!active || applyPending.current) throw new Error("PROJECT_CONTEXT_INACTIVE");
@@ -300,7 +305,7 @@ export function useWorkspaceContextTools(input: WorkspaceContextToolsInput) {
     () => ({ serverId, project: projectName, computer: computerName, cwd, workspaceId }),
     [serverId, projectName, computerName, cwd, workspaceId],
   );
-  const currentWorkspace = session?.workspaces?.get(workspaceId);
+  const currentWorkspace = session.workspace;
   const readVerificationAuthority = useCallback((): VerificationAuthorityState => {
     const liveSession = useSessionStore.getState().sessions[serverId];
     const liveRuntime = hostRuntime.getSnapshot(serverId);
@@ -322,7 +327,7 @@ export function useWorkspaceContextTools(input: WorkspaceContextToolsInput) {
   const verificationAuthority = useScopedVerificationAuthority(
     readVerificationAuthority,
     authorityRevision,
-    session?.serverInfo?.permissions,
+    session.serverInfo?.permissions,
   );
   useAgentWorkspaceActions({
     serverId,
@@ -343,7 +348,6 @@ export function useWorkspaceContextTools(input: WorkspaceContextToolsInput) {
   });
   const verificationContext = useMemo(() => {
     const actualProjectId = currentWorkspace?.projectId ?? input.projectId;
-    const stream = contextAgentStream(session, target, agentMatches);
     return {
       projectId: actualProjectId,
       authorityRevision: verificationAuthority.revision,
@@ -365,7 +369,7 @@ export function useWorkspaceContextTools(input: WorkspaceContextToolsInput) {
                 cwd,
                 archived: Boolean(agent?.archivedAt),
               },
-              stream.filter((item) => Boolean(item.timelineCursor)),
+              conversationItems.filter((item) => Boolean(item.timelineCursor)),
             ).filter((ref) => Boolean(ref.cursor))
           : [],
     };
@@ -374,7 +378,7 @@ export function useWorkspaceContextTools(input: WorkspaceContextToolsInput) {
     input.projectId,
     target,
     agentMatches,
-    session,
+    conversationItems,
     serverId,
     computerName,
     agent,
@@ -398,7 +402,7 @@ export function useWorkspaceContextTools(input: WorkspaceContextToolsInput) {
         onClose={closeContext}
         onUse={onUseContext}
         agent={agentMatches ? agent : null}
-        conversationItems={contextAgentStream(session, target, agentMatches)}
+        conversationItems={conversationItems}
         onOpenFile={onOpenFile}
       />
       <ReviewPacketSheet

@@ -1,5 +1,7 @@
 # Headless host entitlement
 
+> Hosted voice was removed in 0.2.7. Passages here about voice leases or the voice human check are history.
+
 Operator feature for a paid host that has no desktop UI. It is off unless the operator
 sets `LYRE_HOST_ACCOUNT_EMAIL` / `LYRE_HOST_ACCOUNT_PASSWORD`, and released images and
 defaults never set it. Use a **dedicated** account per shared host (see Constraints) and

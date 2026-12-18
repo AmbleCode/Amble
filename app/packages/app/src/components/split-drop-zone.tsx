@@ -1,9 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Lyre: share split feedback with native drop targets above preview guests.
-import { useMemo, type Ref } from "react";
+import { useCallback, useMemo, useState, type Ref } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { SplitDropPreviewLayer } from "./split-drop-preview-layer";
 
 export type SplitDropZonePosition = "center" | "left" | "right" | "top" | "bottom";
 
@@ -35,13 +36,23 @@ export function SplitDropZone({ paneId, active, preview }: SplitDropZoneProps) {
     },
   });
 
+  const [anchor, setAnchor] = useState<unknown>(null);
+  const anchorRef = useCallback(
+    (node: unknown) => {
+      setNodeRef(node as HTMLElement | null);
+      setAnchor(node);
+    },
+    [setNodeRef],
+  );
   if (!active) {
     return null;
   }
 
   return (
-    <View ref={setNodeRef as unknown as Ref<View>} style={styles.overlay} pointerEvents="none">
-      <SplitDropPreview paneId={paneId} preview={preview} />
+    <View ref={anchorRef as Ref<View>} style={styles.overlay} pointerEvents="none">
+      <SplitDropPreviewLayer anchor={anchor}>
+        <SplitDropPreview paneId={paneId} preview={preview} />
+      </SplitDropPreviewLayer>
     </View>
   );
 }
@@ -78,7 +89,7 @@ export function SplitDropPreview({ paneId, preview }: Omit<SplitDropZoneProps, "
 
   return (
     <>
-      <View pointerEvents="none" style={previewStyles.overlay} />
+      <View testID="split-drop-preview" pointerEvents="none" style={previewStyles.overlay} />
       <View pointerEvents="none" style={previewStyles.frame} />
     </>
   );

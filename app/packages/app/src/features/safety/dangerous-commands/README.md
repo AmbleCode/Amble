@@ -12,8 +12,10 @@ it could not read. `AMBLE_DANGEROUS_COMMAND_FLOOR=off` decides the mode instead,
 disabled and names the variable; an unreadable file keeps the check on and says so. Read failures
 show a diagnostic code from `packages/protocol/src/errors.ts` and a retry.
 
-Copy describes the real coverage and limits: commands with no way back, Claude asking before the
-command runs, other agents only when they ask permission, and that this is not a sandbox.
+The row has one description, matching the other rows. On, it states the real coverage and limits:
+irreversible commands, agents other than Claude only when they ask permission, and that this is not
+a sandbox. Off, it states what happens instead. Examples sit in the row's info tip. A second line
+appears only for the environment variable, an unreadable file or a failed request.
 
 `settings-section.browser.test.tsx` covers on/off, the confirmation, the environment and
 unreadable states, failure codes and retry. The wire contract lives in

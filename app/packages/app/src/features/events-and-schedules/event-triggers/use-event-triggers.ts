@@ -27,6 +27,8 @@ export interface EventTriggersModel {
   failure: { kind: Failure; code: string } | null;
   /** Held in memory only, until the Owner dismisses it or the editor goes away. */
   issued: IssuedCredentials | null;
+  /** False for a computer that cannot limit who starts a trigger; the form says so. */
+  limitsSenders: boolean;
   refresh(): void;
   dismissIssued(): void;
   create(request: Extract<EventTriggersRequest, { action: "create" }>): Promise<boolean>;
@@ -50,6 +52,7 @@ export function useEventTriggers(
    * check-in does first. If it fails, nothing is sent and its diagnostic code is shown.
    */
   prepare?: () => Promise<void>,
+  limitsSenders = true,
 ): EventTriggersModel {
   const [phase, setPhase] = useState<Phase>("loading");
   const [all, setAll] = useState<EventTriggerViewWire[]>([]);
@@ -130,6 +133,7 @@ export function useEventTriggers(
       pending,
       failure,
       issued,
+      limitsSenders,
       refresh,
       dismissIssued: () => setIssued(null),
       create: async (request) => {
@@ -149,6 +153,6 @@ export function useEventTriggers(
         (await run(id, { action: "set_secret", id, secret })) !== null,
       remove: async (id) => void (await run(id, { action: "delete", id })),
     }),
-    [phase, triggers, pending, failure, issued, refresh, run, reveal, prepare],
+    [phase, triggers, pending, failure, issued, limitsSenders, refresh, run, reveal, prepare],
   );
 }

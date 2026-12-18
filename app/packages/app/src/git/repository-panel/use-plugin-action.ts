@@ -7,6 +7,7 @@ import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-
 import { isNative } from "@/constants/platform";
 import { resolveGithubPanelAvailability } from "./plugin-gate";
 import {
+  GITHUB_PANEL_ENTRIES,
   GITHUB_PANEL_INSTALL_ENTRY,
   resolveGithubPluginAction,
   type GithubPluginAction,
@@ -40,6 +41,7 @@ export function useGithubPluginAction(serverId: string): {
     sourceSupported,
     config,
     plugins,
+    entries: GITHUB_PANEL_ENTRIES,
     busy: enabling,
     onStart: () => setError(null),
     onInstalled: async () => refresh(),

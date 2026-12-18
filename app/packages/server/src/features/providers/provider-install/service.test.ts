@@ -6,6 +6,9 @@ import { createProviderInstallationHost } from "./host.js";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { createTestLogger } from "../../../test-utils/test-logger.js";
+import { ProviderInstallations } from "../../../server/agent/provider-installation/provider-installations.js";
+import { PROVIDER_INSTALL_RECIPES } from "./recipes.js";
 
 test.each([
   ["1.18.29", "1.18.30", true],
@@ -385,5 +388,91 @@ test.each(["revoke", "cancel"] as const)(
     await expect(starting).rejects.toThrow("PROVIDER_INSTALL_REVOKED");
     expect(connect).not.toHaveBeenCalled();
     await service.close();
+  },
+);
+
+test.each([
+  ["is older than the pin", true],
+  ["lost its program to the CLI's own updater", false],
+])(
+  "Update reinstalls a desktop-installed Claude copy that %s, without the CLI's updater",
+  async (_case, programExists) => {
+    const base = await mkdtemp(path.join(tmpdir(), "claude-update-"));
+    const paseoHome = path.join(base, "home");
+    const desktop = path.join(base, "user-data", "provider-tools", "claude-abcdef");
+    const next = path.join(paseoHome, "provider-tools", "claude-ghijkl");
+    const pinned = PROVIDER_INSTALL_RECIPES.find((item) => item.id === "claude")!.version;
+    const receipt = async (root: string, version: string) => {
+      const command = [path.join(root, "claude.exe")];
+      await mkdir(root, { recursive: true });
+      await writeFile(command[0]!, "");
+      await writeFile(
+        path.join(root, "managed-provider.json"),
+        JSON.stringify({ providerId: "claude", version, command }),
+      );
+      return command;
+    };
+    const old = await receipt(desktop, "2.1.287");
+    if (!programExists) await rm(old[0]!);
+    let providers: Record<string, unknown> = { claude: { command: old } };
+    const config = {
+      get: () => ({ providers }),
+      patch: (patch: { providers: Record<string, unknown> }) => {
+        providers = { ...providers, ...patch.providers };
+      },
+      restoreProviderIf: vi.fn(() => false),
+    };
+    const host = () =>
+      createProviderInstallationHost(
+        config as never,
+        async (name) => name,
+        path.join(paseoHome, "provider-tools"),
+        async (executable) => ({
+          stdout: `${executable.includes("claude-ghijkl") ? pinned : "2.1.287"}\n`,
+          stderr: "",
+        }),
+      );
+    const installer = new ProviderInstaller({
+      destination: path.join(paseoHome, "provider-tools"),
+      connect: async () => host(),
+      prepare: async () => ({
+        command: await receipt(next, pinned),
+        runtimePath: next,
+        discard: async () => {},
+      }),
+    });
+    const service = new HostProviderInstallation({
+      paseoHome,
+      serverId: "host",
+      daemonConfigStore: config as never,
+      installer,
+      inspectHost: host,
+    });
+    const cliUpdate = vi.fn();
+    const client = { installation: { update: cliUpdate, checkForUpdates: vi.fn() } };
+    const installations = new ProviderInstallations({
+      logger: createTestLogger(),
+      resolveClient: () => client as never,
+    });
+    installations.useManagedCopies(service.managedCopies());
+    try {
+      expect(await installations.checkForUpdates("claude")).toEqual({
+        status: "available",
+        versions: [pinned],
+      });
+      installations.update("claude");
+      await vi.waitFor(() =>
+        expect(installations.getUpdate("claude")?.operation.status).toBe("succeeded"),
+      );
+      expect((providers.claude as { command: string[] }).command[0]).toContain("claude-ghijkl");
+      expect(await installations.checkForUpdates("claude", { refresh: true })).toEqual({
+        status: "current",
+      });
+      expect(cliUpdate).not.toHaveBeenCalled();
+      expect(client.installation.checkForUpdates).not.toHaveBeenCalled();
+    } finally {
+      await service.close();
+      await rm(base, { recursive: true, force: true });
+    }
   },
 );

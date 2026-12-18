@@ -2,13 +2,17 @@ import { useCallback, useMemo, type ReactElement } from "react";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import {
+  CalendarCheck,
   Clock,
   FlaskConical,
   GitPullRequest,
   ListTodo,
+  Mail,
   PackageSearch,
   FileText,
   Sun,
+  Sunrise,
+  Users,
 } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
@@ -20,9 +24,19 @@ import { formatCadence } from "@/utils/schedule-format";
 import { getDeviceTimeZone } from "@/utils/device-timezone";
 import type { Theme } from "@/styles/theme";
 
-const icons = [Sun, ListTodo, GitPullRequest, PackageSearch, FileText, FlaskConical].map((Icon) =>
-  withUnistyles(Icon),
-);
+// In the order of SCHEDULE_TEMPLATES.
+const icons = [
+  Sunrise,
+  Mail,
+  CalendarCheck,
+  Users,
+  Sun,
+  ListTodo,
+  GitPullRequest,
+  PackageSearch,
+  FileText,
+  FlaskConical,
+].map((Icon) => withUnistyles(Icon));
 const ThemedClock = withUnistyles(Clock);
 const mutedIcon = (theme: Theme) => ({
   color: theme.colors.foregroundMuted,

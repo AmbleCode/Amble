@@ -1,8 +1,8 @@
 import { ChordsBotBadges } from "../extensions/index";
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, type ReactNode } from "react";
 import { Text, View, type PressableStateCallbackType, type View as ViewType } from "react-native";
-import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
+import { useBotsStrings, type BotsT } from "../kit/strings";
+import { StatusIcon } from "@/components/status-icon";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { botsWorkspaceTarget, type DotsData } from "../model";
 import { DotMascot } from "../mascot";
@@ -19,11 +19,13 @@ import {
   BotMenu,
   FactsText,
   ReasonLine,
-  RestLine,
+  hubStatusBucket,
   reasonText,
   type AssignProject,
 } from "./roster-parts";
 import { rosterStyles } from "./roster-styles";
+import { chatDateLabel } from "./team-chats-model";
+import { FactsRevealed, useRowHighlight } from "./row-highlight";
 
 export interface RosterHandlers {
   selectDot(id: string): void;
@@ -95,15 +97,13 @@ function botName(dot: HubItem["dot"], unnamed: string): string {
   return dot.name.trim() || unnamed;
 }
 
-function summaryLines(t: TFunction, item: HubItem, name: string) {
+function summaryLines(t: BotsT, item: HubItem, name: string) {
   const chatTitle = item.chat ? botChatLabel(item.chat.title, name, t) : null;
   const secondary = item.draft
     ? t("Draft: {{text}}", { text: item.draft })
     : (chatTitle ?? t("Start a conversation"));
   const time =
-    item.bucket === "ready" && !item.draft && item.chat
-      ? new Date(item.chat.createdAt).toLocaleDateString()
-      : null;
+    item.bucket === "ready" && !item.draft && item.chat ? chatDateLabel(item.chat.createdAt) : null;
   return { secondary, time };
 }
 
@@ -129,20 +129,21 @@ function PetCard({
   onKeyDown: KeyFactory;
 }) {
   const styles = useChordsStyles();
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const { dot } = item;
-  const [keyboard, setKeyboard] = useState(false);
+  const highlight = useRowHighlight();
+  const keyboard = highlight.focused;
   const name = botName(dot, t("Unnamed bot"));
   const reason = reasonText(t, item);
   const { secondary, time } = summaryLines(t, item, name);
   const open = useCallback(() => handlers.selectDot(dot.id), [handlers, dot.id]);
+  const icon = item.status ? item.status.bucket : hubStatusBucket(item.reason);
   const setRef = useRefSetter(refs, slot);
-  const onFocus = useCallback(() => setKeyboard(true), []);
-  const onBlur = useCallback(() => setKeyboard(false), []);
   const keys = useMemo(() => ({ onKeyDown: onKeyDown(index) }), [onKeyDown, index]);
-  const label = reason
-    ? t("Open bot: {{name}}. {{status}}", { name, status: reason })
-    : t("Open bot: {{name}}", { name });
+  const label = t("Open bot: {{name}}. {{status}}", {
+    name,
+    status: reason ?? t("At rest"),
+  });
   const style = useCallback(
     ({ pressed }: PressableStateCallbackType) => [
       rosterStyles.card,
@@ -160,17 +161,23 @@ function PetCard({
         accessibilityLabel={label}
         accessibilityState={selected ? SELECTED : UNSELECTED}
         onPress={open}
-        onFocus={onFocus}
-        onBlur={onBlur}
+        onFocus={highlight.onFocus}
+        onBlur={highlight.onBlur}
+        onHoverIn={highlight.onHoverIn}
+        onHoverOut={highlight.onHoverOut}
         style={style}
         {...keys}
       >
-        <DotMascot identity={dot.id} size={48} />
+        <View testID={`bot-status-${dot.id}-${icon ?? "done"}`}>
+          <StatusIcon statusBucket={icon} size={48} backdrop="surface1">
+            <DotMascot identity={dot.id} size={48} />
+          </StatusIcon>
+        </View>
         <View style={rosterStyles.cardBody}>
           <Text style={rosterStyles.cardName} numberOfLines={2} ellipsizeMode="tail">
             {name}
           </Text>
-          {reason ? <ReasonLine item={item} text={reason} /> : <RestLine text={t("At rest")} />}
+          {reason ? <ReasonLine item={item} text={reason} /> : null}
           {selected ? (
             <Text style={styles.botRowSecondary}>
               {t("botsPets.roster.current", { defaultValue: "Current bot" })}
@@ -180,7 +187,9 @@ function PetCard({
             {secondary}
             {time ? ` · ${time}` : ""}
           </Text>
-          <FactsText dotId={dot.id} facts={facts} />
+          <FactsRevealed.Provider value={highlight.revealed}>
+            <FactsText dotId={dot.id} facts={facts} />
+          </FactsRevealed.Provider>
           <ChordsBotBadges dot={dot} chats={item.chat ? [item.chat] : []} location="overview" />
         </View>
       </PressHighlight>
@@ -324,7 +333,7 @@ export function PetsRoster({
   toggleSchedule,
   headingActions,
 }: RosterProps) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const workingEnd = hub.needs.length + hub.working.length;
   const headings = useMemo(
     () => projectHeadings(hub.ready, data.projects ?? []),

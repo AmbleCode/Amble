@@ -40,6 +40,12 @@ export class BotsConnectionsError extends Error {
     this.name = "BotConnectionsError";
   }
 }
+/** A connected app refused because the computer's plan does not include Connections. */
+export class BotsConnectionsPlanError extends BotsConnectionsError {
+  constructor() {
+    super("BOT_CONNECTIONS_DENIED");
+  }
+}
 export interface BotsConnectionsAccess {
   ownerId: string;
   /** Trusted stable device/principal identity; never copied from an RPC argument. */
@@ -181,6 +187,8 @@ export interface BotsConnectionsPorts {
    * the Owner's card; a failure is an ordinary ask.
    */
   reviewer?: BotsAutoReview;
+  /** True when the plan does not include this server; hand-added servers never are. */
+  planRefuses?(serverName: string, config: McpServerConfig): boolean;
   /** Actual host registry including host-only credentials. No caller-supplied config is accepted. */
   registrySnapshot(): { revision: string; servers: Record<string, McpServerConfig> };
   authorizeAgent(agentId: string): Promise<boolean>;

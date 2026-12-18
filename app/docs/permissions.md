@@ -51,6 +51,14 @@ The profile can discover hosts, workspaces, agents, providers, workspace scripts
 
 An app-only viewer is already narrower and never receives this profile. A client's local hiding of a tool is not enforcement; the host enforces the profile by not registering the tool for that session. See [ADR-0144](../../docs/adr/0144-external-control-profile.md) for the exact allowlist and its limits.
 
+## Daemon password and pairing
+
+A client on another computer reaches the daemon directly only when a daemon password is set, or through Amble pairing. With no password the daemon refuses every network WebSocket and every password-protected HTTP route. Pairing does not use the password, and changing or removing it leaves paired devices connected.
+
+A password session holds every daemon permission, as the single owner. Because it is not a paired device, the daemon also treats it as remote: it cannot manage paired devices or invitations, use saved password managers or site logins, define Publish scripts, or use personal code-plan accounts. These limits are not a sandbox. A session that can run terminals can change anything the daemon's operating-system user can.
+
+A password is sent to the daemon as typed. Over an untrusted network use TLS or a VPN such as Tailscale; pairing is encrypted end to end on its own. Passwords are stored as bcrypt hashes, limited to 72 bytes, and repeated failures are slowed for everyone.
+
 ## Resources
 
 Permissions are daemon-wide today. Future grants may select workspaces or agents, but operation classification remains inside the authorization module:

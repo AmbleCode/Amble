@@ -89,6 +89,7 @@ vi.mock("@/constants/layout", async (importOriginal) => {
 });
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: vi.fn(async () => true) }));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: vi.fn(async () => undefined) }));
+vi.mock("./access-overview", () => ({ AccessOverview: () => null }));
 vi.mock("@/features/connections/connectors/use-connectors", () => ({
   useConnectorsPort: () => ({}),
 }));
@@ -115,6 +116,7 @@ vi.mock("@/features/chat-agents/slack-agent", () => ({
   ),
 }));
 vi.mock("@/features/chat-agents/channel-agent", () => ({
+  channelPlatformName: (platform: string) => platform,
   ChannelAgentSection: () => (
     <div style={{ padding: 16, border: "1px solid #ddd", borderRadius: 12, marginTop: 12 }}>
       <strong>Amble in Teams, Discord and Telegram</strong>

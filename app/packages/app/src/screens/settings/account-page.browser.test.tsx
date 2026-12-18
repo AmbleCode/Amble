@@ -202,13 +202,13 @@ test.each([
       expect(container.querySelector('[data-testid="account-membership-panel"]')).toBeNull();
       expect(container.querySelector('[data-testid="account-subscription"]')).toBeNull();
       expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
-      // Free shows only Voice in Hosted usage; it has no remote viewing or relay meters.
-      await expect
-        .element(page.getByText(free ? "Voice" : "Relay data", { exact: true }))
-        .toBeVisible();
-      if (free) {
+      // Free has no hosted usage meters; hosted voice is gone on every plan.
+      if (!free) {
+        await expect.element(page.getByText("Relay data", { exact: true })).toBeVisible();
+      } else {
         expect(container.textContent).not.toMatch(/Remote viewing|Relay data|Relay requests/);
       }
+      expect(container.textContent).not.toContain("Voice");
       await page.screenshot({
         element: container,
         path:

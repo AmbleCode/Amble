@@ -29,14 +29,21 @@ export interface PasswordManagerFailure {
 }
 
 /** The part of a password manager a sign-in request may use. Never returns a credential. */
+export interface LoginApproval {
+  manager: PasswordManagerId;
+  itemName: string;
+}
+
 export interface LoginSource {
   /**
-   * Hands a saved login for `origin` to `fill`. Returns null when no enabled, unlocked manager
-   * has one, and never throws. `filled` is whatever `fill` reported.
+   * Asks `approve` about a saved login for `origin` and, on a yes, hands it to `fill`. Returns
+   * null when no enabled, unlocked manager has one, and never throws. `filled` is whatever
+   * `fill` reported; a declined login is not filled and no other manager is tried.
    */
   fillFor(
     origin: string,
     fill: (credentials: LoginCredentials) => Promise<boolean>,
+    approve: (request: LoginApproval) => Promise<boolean>,
   ): Promise<{ manager: PasswordManagerId; filled: boolean } | null>;
 }
 
@@ -72,8 +79,8 @@ export class PasswordManagers implements LoginSource {
     await this.options.service.unlock(id, masterPassword);
   }
 
-  lock(id?: PasswordManagerId): void {
-    this.options.service.lock(id);
+  async lock(id?: PasswordManagerId): Promise<void> {
+    await this.options.service.lock(id);
   }
 
   async setEnabled(id: PasswordManagerId, enabled: boolean): Promise<void> {
@@ -81,7 +88,7 @@ export class PasswordManagers implements LoginSource {
     if (enabled) disabled.delete(id);
     else {
       disabled.add(id);
-      this.options.service.lock(id);
+      await this.options.service.lock(id);
     }
     ensurePrivateDirectory(this.options.home);
     await writePrivateFileAtomic(
@@ -93,15 +100,21 @@ export class PasswordManagers implements LoginSource {
   async fillFor(
     origin: string,
     fill: (credentials: LoginCredentials) => Promise<boolean>,
+    approve: (request: LoginApproval) => Promise<boolean>,
   ): Promise<{ manager: PasswordManagerId; filled: boolean } | null> {
     const disabled = await this.disabledSet();
     for (const id of MANAGER_IDS) {
       if (disabled.has(id)) continue;
       let filled = false;
       try {
-        await this.options.service.fillLogin(id, origin, async (credentials) => {
-          filled = await fill(credentials);
-        });
+        await this.options.service.fillLogin(
+          id,
+          origin,
+          async (credentials) => {
+            filled = await fill(credentials);
+          },
+          (itemName) => approve({ manager: id, itemName }),
+        );
       } catch {
         // Locked, missing or unreachable managers fall through to the next source.
         continue;

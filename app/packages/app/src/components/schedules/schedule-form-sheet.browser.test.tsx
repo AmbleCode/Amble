@@ -68,6 +68,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => false,
   useHostRuntimeSnapshot: () => null,
   useHostRuntimeConnectionStatus: () => "offline",
+  useHostRuntimeConnectionStatuses: () => new Map(),
   useHostRuntimeLastError: () => null,
   getHostRuntimeStore: () => ({
     getSnapshot: () => null,

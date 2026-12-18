@@ -1,6 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { PairDeviceAccessSection } from "@/features/pairing/pair-device";
+import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
+import { PairDeviceAccessSection, useCanAddDevice } from "@/features/pairing/pair-device";
+import { PairDeviceSection } from "./pair-device-section";
 
 export interface PairDeviceModalProps {
   serverId: string;
@@ -10,13 +14,35 @@ export interface PairDeviceModalProps {
 }
 
 const hiddenStyle = { display: "none" as const };
+const RELAY_SNAP_POINTS: string[] = ["72%", "92%"];
 
 /**
  * "Pair a device" opens the same Add a device sheet as Settings. The access section owns the
  * sheet, so it mounts only while the sheet is wanted; its device list stays hidden.
+ *
+ * Only the host computer can add devices. A browser or phone gets the host's relay pairing code
+ * instead, as Settings > Devices offers it, so the press never does nothing.
  */
 export function PairDeviceModal({ serverId, visible, onClose, testID }: PairDeviceModalProps) {
+  const { t } = useTranslation();
+  const canAddDevice = useCanAddDevice(serverId);
+  const relayHeader = useMemo<SheetHeader>(() => ({ title: t("devices.relay.title") }), [t]);
   if (!visible) return null;
+  if (!canAddDevice) {
+    return (
+      <AdaptiveModalSheet
+        header={relayHeader}
+        visible
+        onClose={onClose}
+        snapPoints={RELAY_SNAP_POINTS}
+        desktopMaxWidth={480}
+        desktopHeight={520}
+        testID={testID}
+      >
+        <PairDeviceSection serverId={serverId} onClose={onClose} />
+      </AdaptiveModalSheet>
+    );
+  }
   return (
     <View style={hiddenStyle} testID={testID}>
       <PairDeviceAccessSection

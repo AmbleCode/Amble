@@ -4,7 +4,10 @@ import type { BotRunAuditEntry } from "@getpaseo/protocol/bot-run-audit";
 import { isGroupableToolCall } from "@/tool-calls/detail-level/grouping";
 import type { StreamItem } from "@/types/stream";
 import {
+  answerAfter,
   choiceAnswer,
+  readChoiceAnswer,
+  readFormAnswer,
   formAnswer,
   formProblems,
   lineRange,
@@ -141,6 +144,64 @@ describe("questions", () => {
         ]),
       ),
     ).toBe('My answers to "Room":\n- Who: a@b.co\n- Note: one\n  two');
+  });
+});
+
+describe("showing the answer", () => {
+  const options = [{ label: "Lint" }, { label: "Tests" }, { label: "Docs" }];
+  const one = { title: "Fix?", options };
+  const several = { title: "Fix?", options, multiple: true, other: true };
+
+  it("reads back a pick, several picks and a typed answer", () => {
+    expect(readChoiceAnswer(one, choiceAnswer(one, "Tests"))).toEqual(["Tests"]);
+    expect(readChoiceAnswer(several, choiceAnswer(several, ["Lint", "the changelog"]))).toEqual([
+      "Lint",
+      "the changelog",
+    ]);
+    const other = { ...one, other: true };
+    expect(readChoiceAnswer(other, choiceAnswer(other, "Ask Sam"))).toEqual(["Ask Sam"]);
+    expect(readChoiceAnswer(one, choiceAnswer(one, "Ask Sam"))).toBeNull();
+    expect(readChoiceAnswer(one, "unrelated")).toBeNull();
+  });
+
+  it("reads back a form's values, with lines and skipped fields", () => {
+    const form: FormArgs = {
+      title: "Trip",
+      fields: [
+        { id: "city", label: "City", type: "text" },
+        { id: "days", label: "Days", type: "number" },
+        { id: "note", label: "Note", type: "textarea" },
+      ],
+    };
+    const values = new Map([
+      ["city", "Vienna"],
+      ["note", "one\ntwo"],
+    ]);
+    expect(readFormAnswer(form, formAnswer(form, values))).toEqual(values);
+    expect(readFormAnswer(form, formAnswer(form, new Map()))).toEqual(new Map());
+    expect(readFormAnswer(form, 'My answers to "Trip":\n- Colour: red')).toBeNull();
+    expect(readFormAnswer(form, "never mind")).toBeNull();
+  });
+
+  it("finds the answer after the call, past unrelated messages", () => {
+    const detail = {};
+    const call = { kind: "tool_call", payload: { data: { detail } } };
+    const user = (text: string) => ({ kind: "user_message", text });
+    const question = { component: "show_choices", value: one } as const;
+    const answer = choiceAnswer(one, "Docs");
+    expect(answerAfter([call, user("hold on"), user(answer)], detail, question)).toBe(answer);
+    expect(answerAfter([user(answer), call], detail, question)).toBeNull();
+  });
+
+  it("merges pick-several and Other from beside the checked value", () => {
+    const output = { ...envelope("show_choices", one), choice: { multiple: true, other: true } };
+    expect(parseGenerativeCard("show_choices", "completed", done(output))).toEqual({
+      component: "show_choices",
+      value: several,
+    });
+    expect(
+      parseGenerativeCard("show_choices", "completed", done(envelope("show_choices", one))),
+    ).toEqual({ component: "show_choices", value: one });
   });
 });
 

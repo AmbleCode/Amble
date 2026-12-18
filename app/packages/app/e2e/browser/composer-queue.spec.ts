@@ -1,3 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { expectAgentIdle } from "../support/helpers/agent-stream";
 import {
@@ -13,12 +15,15 @@ import {
 } from "../support/helpers/composer";
 import {
   cancelQueuedMessage,
+  dragQueuedRow,
   editQueuedMessage,
   expectDeliveredImage,
   expectComposerOnScreen,
   expectDeliveredOnce,
+  expectQueueOrder,
   expectSenderIconUnsquashed,
   openSecondClient,
+  queueGrip,
   queuedRow,
   queuedRows,
   queueMessage,
@@ -28,13 +33,23 @@ import {
   scrollQueueFrom,
   seedAgentWithOpenTurn,
   sendQueuedMessageNow,
+  touchDragQueuedRow,
 } from "../support/helpers/composer-queue";
 import { openAgentRoute } from "../support/helpers/mock-agent";
+
+function reloadAndExpectQueuedRow(page: Page, text: string) {
+  return async () => {
+    await page.reload();
+    await expect(queuedRow(page, text)).toBeVisible({ timeout: 20_000 });
+  };
+}
 
 test.describe("Composer queue", () => {
   test("a queued image prompt can be edited, survives a reload, and is delivered once", async ({
     page,
   }) => {
+    // The reload step alone may take 70 seconds on a loaded runner.
+    test.slow();
     const prompt = "Describe this screenshot.";
     const revised = "Describe this screenshot in one line.";
     const agent = await seedAgentWithOpenTurn({ repoPrefix: "queue-edit-", title: "Queue edit" });
@@ -63,8 +78,12 @@ test.describe("Composer queue", () => {
       });
 
       await test.step("the row is still there after a reload", async () => {
-        await page.reload();
-        await expect(queuedRow(page, revised)).toBeVisible({ timeout: 30_000 });
+        // The queue lives on the host. A reload that races the reconnect can come back before the
+        // host has answered, so a second load must still find the row.
+        await expect(reloadAndExpectQueuedRow(page, revised)).toPass({
+          timeout: 70_000,
+          intervals: [0],
+        });
         await expect(queuedRows(page)).toHaveCount(1);
       });
 
@@ -77,6 +96,68 @@ test.describe("Composer queue", () => {
     } finally {
       await agent.cleanup();
     }
+  });
+
+  test("queued messages reorder by their grip and are sent in the new order", async ({ page }) => {
+    const texts = ["First queued.", "Second queued.", "Third queued."];
+    const [first, second, third] = texts as [string, string, string];
+    const agent = await seedAgentWithOpenTurn({ repoPrefix: "queue-order-", title: "Queue order" });
+    try {
+      await openAgentRoute(page, agent);
+      await expectComposerVisible(page);
+      await queueThroughHost(agent, texts);
+      await expectQueueOrder(page, texts);
+
+      await test.step("a mouse drag moves the third message to the top", async () => {
+        await dragQueuedRow(page, third, first);
+        await expectQueueOrder(page, [third, first, second]);
+      });
+
+      await test.step("the host keeps the order", async () => {
+        await page.reload();
+        await expectQueueOrder(page, [third, first, second]);
+      });
+
+      await test.step("the keyboard moves it back down a place", async () => {
+        await queueGrip(page, third).focus();
+        // Each key waits for the drag to take in the one before it, as its announcement says.
+        const announced = page.getByRole("status").filter({ hasText: /draggable item/i });
+        await page.keyboard.press("Space");
+        await expect(announced).toContainText("was moved over droppable area");
+        const pickedUp = await announced.innerText();
+        await page.keyboard.press("ArrowDown");
+        await expect(announced).not.toHaveText(pickedUp);
+        await page.keyboard.press("Space");
+        await expectQueueOrder(page, [first, third, second]);
+      });
+    } finally {
+      await agent.cleanup();
+    }
+  });
+
+  test.describe("on a touch screen", () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test("holding the grip drags a queued message", async ({ page }) => {
+      const texts = ["First queued.", "Second queued."];
+      const [first, second] = texts as [string, string];
+      const agent = await seedAgentWithOpenTurn({
+        repoPrefix: "queue-touch-",
+        title: "Queue touch",
+      });
+      try {
+        await openAgentRoute(page, agent);
+        await expectComposerVisible(page);
+        await queueThroughHost(agent, texts);
+        await expectQueueOrder(page, texts);
+        await expect(queueGrip(page, second)).toBeVisible();
+
+        await touchDragQueuedRow(page, second, first);
+        await expectQueueOrder(page, [second, first]);
+      } finally {
+        await agent.cleanup();
+      }
+    });
   });
 
   test("Stop pauses the queue until the user sends a row", async ({ page }) => {

@@ -1,4 +1,5 @@
-import { expect, type Page } from "@playwright/test";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { expect, type Locator, type Page } from "@playwright/test";
 import { getServerId } from "./server-id";
 import { projectEquivalenceViewKey } from "./project-view-key";
 
@@ -223,10 +224,21 @@ export async function expectWorkspaceListed(page: Page, name: string): Promise<v
 // The workspace row kebab and its menu items carry no web ARIA role, so the sidebar
 // suite addresses them by the stable test ids the app assigns per workspace — the same
 // convention the rename flow uses. The kebab only reveals on hover.
+/**
+ * After a reload the sidebar draws from the saved list before the computer answers. Archiving
+ * needs the connection; without it the press only raises a "Host disconnected" toast.
+ */
+export async function expectHostConnected(page: Page): Promise<void> {
+  const dot = page.getByTestId("sidebar-host-connection-status");
+  if ((await dot.count()) === 0) return;
+  await expect(dot.first()).toHaveAccessibleName("Connected", { timeout: 30_000 });
+}
+
 export async function clickArchiveWorkspaceMenuItem(
   page: Page,
   workspaceId: string,
 ): Promise<void> {
+  await expectHostConnected(page);
   const serverId = await openWorkspaceSidebarKebab(page, workspaceId);
   const archiveItem = page.getByTestId(`sidebar-workspace-menu-archive-${serverId}:${workspaceId}`);
   await expect(archiveItem).toBeVisible({ timeout: 10_000 });
@@ -294,20 +306,51 @@ export async function openMobileAgentSidebar(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Open menu" }).click();
 }
 
+// The phone sidebar has no close button: it closes by swiping, by choosing a destination, and with
+// the sidebar shortcut, which is the path a browser test can drive without touch input.
 export async function closeMobileAgentSidebar(page: Page): Promise<void> {
-  const closeButton = page.getByTestId("sidebar-close");
-  await expect(closeButton).toBeInViewport({ ratio: 1, timeout: 5_000 });
-  await closeButton.click();
+  await expectMobileAgentSidebarVisible(page);
+  await page.keyboard.press("ControlOrMeta+b");
 }
 
-// The mobile sidebar panel animates via translateX. Waiting for its header to be fully visible
-// prevents a close click from targeting a button while the panel is still moving.
+// The mobile sidebar panel animates via translateX. Waiting for its panel to be fully visible
+// prevents a later click from targeting a control while the panel is still moving.
 export async function expectMobileAgentSidebarVisible(page: Page): Promise<void> {
-  await expect(page.getByTestId("sidebar-sessions")).toBeInViewport({ ratio: 1, timeout: 5_000 });
+  await expect(page.getByTestId("agent-list-panel")).toBeInViewport({ ratio: 1, timeout: 5_000 });
+  await expect(page.getByTestId("sidebar-home")).toBeInViewport({ ratio: 1, timeout: 5_000 });
 }
 
 export async function expectMobileAgentSidebarHidden(page: Page): Promise<void> {
-  await expect(page.getByTestId("sidebar-sessions")).not.toBeInViewport({ timeout: 5_000 });
+  // The whole panel, not a control on it: a control leaves the screen before the close animation
+  // ends, and a gesture started while the panel still covers the page is ignored.
+  await expect(page.getByTestId("agent-list-panel")).not.toBeInViewport({ timeout: 5_000 });
+}
+
+/**
+ * Makes a sidebar action reachable. A wide window shows it in place; the phone sidebar keeps it in
+ * its More sheet, which this opens.
+ */
+export async function revealSidebarAction(page: Page, testID: string): Promise<Locator> {
+  const action = page.getByTestId(testID).filter({ visible: true }).first();
+  const more = page.getByTestId("sidebar-more").filter({ visible: true }).first();
+  const phone = await page.getByTestId("sidebar-home").isVisible();
+  const revealed = phone
+    ? page.getByTestId("sidebar-mobile-more-content").getByTestId(testID)
+    : action;
+  // The sidebar re-renders while projects load: the action can appear in place, or the More
+  // trigger can be replaced, between a check and a click. Decide from current state each pass.
+  let result = revealed;
+  await expect(async () => {
+    if (await revealed.isVisible()) return;
+    await expect(action.or(more).first()).toBeVisible({ timeout: 2_000 });
+    if (await action.isVisible()) {
+      result = action;
+      return;
+    }
+    await more.click({ timeout: 2_000 });
+    await expect(revealed).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  return result;
 }
 
 /** Opens navigation without moving focus to the header, including over a fullscreen editor. */

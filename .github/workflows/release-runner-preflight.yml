@@ -32,7 +32,7 @@ jobs:
           - runner: macos-15-intel
             os: macOS
             arch: X64
-          - runner: macos-26
+          - runner: xcode-27
             os: macOS
             arch: ARM64
     steps:

@@ -9,6 +9,7 @@ import type {
 } from "@getpaseo/protocol/bot-owner-approvals";
 import { botsApprovalCardResources } from "../../../../i18n/resources/bots-approval-card";
 import { OwnerApprovalCard } from "./approval-card";
+import { APPROVAL_ARRIVAL_GUARD_MS } from "@/features/safety/approval-arrival";
 
 const host = vi.hoisted(() => ({
   rows: [] as BotOwnerApprovalRow[],
@@ -118,6 +119,8 @@ async function mount(width: number, ready = "Allow once") {
     container.remove();
   });
   await vi.waitFor(() => expect(container.textContent).toContain(ready));
+  // A card that has just appeared ignores taps (the arrival guard).
+  await act(() => new Promise((resolve) => setTimeout(resolve, APPROVAL_ARRIVAL_GUARD_MS + 50)));
   return container;
 }
 

@@ -28,6 +28,9 @@ interface Service {
 }
 const code = "PUBLIC_LINK_UNAVAILABLE";
 
+/** Nobody asked this computer for public links, so there is nothing to explain or control. */
+const NOT_SET_UP = "public_address_not_set";
+
 export function PublicLinkControls(props: Parameters<typeof PublicLinkForm>[0]) {
   return (
     <PublicLinkForm
@@ -158,7 +161,7 @@ function PublicLinkForm({
   const stop = useCallback(() => {
     void act("stop");
   }, [act]);
-  if (!local || !request || unsupported) return null;
+  if (!local || !request || unsupported || notMounted === NOT_SET_UP) return null;
   if (notMounted)
     return (
       <View style={settingsStyles.card} testID="public-link-not-mounted">
@@ -312,8 +315,8 @@ export function PublicLinkMigrationNotice({ serverId }: { serverId: string }) {
       active = false;
     };
   }, [local, request]);
-  if (!local || !request || (!previous.length && !failed && !unsupported && !notMounted))
-    return null;
+  if (!local || !request || notMounted === NOT_SET_UP) return null;
+  if (!previous.length && !failed && !unsupported && !notMounted) return null;
   if (notMounted)
     return (
       <SettingsSection title={t("publicLinks.sectionTitle")}>

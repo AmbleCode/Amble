@@ -7,6 +7,7 @@
  * passed as a getter and a setter. Nothing here starts or stops on its own: `disposeBotsParity` is
  * returned and bootstrap registers it in its shutdown sequence where it always was.
  */
+import type { StandingIntentsOwnerService } from "../../../chat-agents/standing-intents/index.js";
 import { withReactionNotes, type MessageReactionsService } from "../../message-reactions/index.js";
 import { BOT_CALL_REQUEST_LABEL } from "../call-request/index.js";
 import { botFolderPlaces } from "../folder-move/other-places/index.js";
@@ -42,7 +43,11 @@ import {
 } from "../schedule-guard/index.js";
 import { classifyProviderAccountFailure } from "../../../../server/agent/providers/account-switching/index.js";
 import { FileBotsWorkflowsPersistence, BotsWorkflowsService } from "../workflows/index.js";
-import { FileBotsSkillGrantsPersistence } from "../knowledge/index.js";
+import {
+  FileBotsPlaybooksPersistence,
+  FileBotsMemoryHistoryPersistence,
+  FileBotsSkillGrantsPersistence,
+} from "../knowledge/index.js";
 import { createBotsKnowledgeHost, createBotsThreadStampReader } from "../knowledge-host/index.js";
 import { createBotsSlackToolsHost } from "../slack-tools/index.js";
 import {
@@ -64,6 +69,7 @@ import {
   createFileSpaceCreatorStore,
   createPageBindingSync,
   createSpaceAccessFollow,
+  readRecordedBots,
   watchTurnEnds,
   createResumeRuntimeApplier,
   applyChatRunSchedule,
@@ -127,7 +133,7 @@ import {
 import { createChordsMemoryMount, createChordsMemoryReviewRpc } from "../memory-mount/index.js";
 import { FileUserMemoryStorage } from "../../../agent-tools/agent-memory/index.js";
 import { createPersonMemory } from "../person-memory/index.js";
-import { createChordsRunRecall } from "../run-recall/index.js";
+import { createChordsRunRecall, createRunRecallBotAuthority } from "../run-recall/index.js";
 import { BotsMemorySourceService, FileMemorySourcePersistence } from "../memory-source/index.js";
 import { createReplyHandoff, createRoomTranscript, watchReplies } from "../room/index.js";
 import { FileBotsPersistence, BotsService } from "../bot-sync/index.js";
@@ -148,6 +154,7 @@ import { createBotsTrackingHost } from "../page-tracking/index.js";
 import { FileBotsResearchAdmissions, BotsResearchRunner } from "../research-runner/index.js";
 import { createBotsResearchConfiguration } from "../research-host/index.js";
 import { createBotsConnectionsHost } from "../connections-host/index.js";
+import { isConnectorServer } from "../../../connections/plan/index.js";
 import { BotsStandingAnswers, FileBotsStandingPersistence } from "../connections/index.js";
 import { createBotsResponsibilitiesHost } from "../responsibilities-host/index.js";
 import { createBotsResponsibilityDelivery } from "../responsibility-updates/index.js";
@@ -158,6 +165,7 @@ import {
 } from "../computer-actions-host/index.js";
 import { FileBotsLearningPersistence, BotsLearningService } from "../learning/index.js";
 import { createBotsDeliveryPolicy, createBotsTurnAdmission } from "../turn-admission/index.js";
+import { createBotChatTitler } from "../chat-title/index.js";
 import { RemoteOwnerAdmission } from "../../../remote-routes/remote-access/index.js";
 import { WebAccessService } from "../../../browser-access/web-access/index.js";
 import { AccountAccessStore } from "../../../pairing/account-access/index.js";
@@ -183,6 +191,8 @@ import {
 } from "../../../chat-agents/bot-target/index.js";
 
 export interface BotsCompositionInput {
+  /** The owner's view of standing intents (list and cancel), when the host keeps the store. */
+  standingIntents?: StandingIntentsOwnerService;
   config: PaseoDaemonConfig;
   logger: Logger;
   daemonConfigStore: DaemonConfigStore;
@@ -231,6 +241,14 @@ export interface BotsCompositionInput {
 function listenPorts(listen: string | undefined): number[] {
   const match = /:(\d{1,5})$/.exec(listen ?? "");
   return match ? [Number(match[1])] : [];
+}
+
+function logFlyUnavailable(
+  logger: BotsCompositionInput["logger"],
+  result: { ok: true } | { ok: false; reason: unknown; detail?: unknown },
+  message: string,
+): void {
+  if (!result.ok) logger.info({ code: result.reason, detail: result.detail }, message);
 }
 
 export async function createBotsComposition(input: BotsCompositionInput) {
@@ -628,6 +646,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     skillGrants: new FileBotsSkillGrantsPersistence(
       path.join(config.paseoHome, "bot", "skill-grants"),
     ),
+    playbooks: new FileBotsPlaybooksPersistence(path.join(config.paseoHome, "bot", "playbooks")),
+    memoryHistory: new FileBotsMemoryHistoryPersistence(
+      path.join(config.paseoHome, "bot", "memory-history"),
+    ),
     readThreadStamp: createBotsThreadStampReader({ agents: agentManager }),
     resolveAgentProject: async (agentId) => {
       const agent = await readMessageAgent(agentId);
@@ -674,6 +696,27 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
   });
   botsLearningService = botsLearning;
+  const botChatTitler = createBotChatTitler({
+    agentManager,
+    providerSnapshotManager,
+    readDaemonConfig: () => ({ metadataGeneration: daemonConfigStore.get().metadataGeneration }),
+    readAgent: (agentId) => {
+      const agent = agentManager.getAgent(agentId);
+      return agent
+        ? {
+            title: agent.config.title ?? null,
+            cwd: agent.cwd,
+            provider: agent.provider,
+            model: agent.config.model ?? null,
+            thinkingOptionId: agent.config.thinkingOptionId ?? null,
+          }
+        : null;
+    },
+    setAgentTitle: (agentId, title) => agentManager.setTitle(agentId, title),
+    retitleChat: (change) =>
+      botsBotsService.retitleChatForAgent({ actor: "owner", current: () => true }, change),
+    logger,
+  });
   // Turn admission leases a Bot operation before its prompt runs and releases it after a
   // bounded settle, so unload and pause checks observe the real turn.
   const botsTurnAdmission = createBotsTurnAdmission<AgentPromptInput>({
@@ -697,6 +740,19 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         agentId,
       );
     },
+    playbooks: async (agentId) => {
+      const authorize = () => botsPagesHost.authorizeAgent(agentId);
+      return botsKnowledgeHost.service.readPlaybooks(
+        {
+          ownerId: "owner",
+          actor: "owner",
+          authorize,
+          authorizeAgent: botsPagesHost.authorizeAgent,
+        },
+        agentId,
+      );
+    },
+    firstMessage: botChatTitler,
     appendContext: (prompt, context) =>
       typeof prompt === "string"
         ? `${prompt}\n\n${context}`
@@ -740,20 +796,17 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   };
   // Fly bot compute. Absent config means bots stay on the host.
   const flyBots = createFlyChordsRuntimeFromEnv({ env: process.env });
-  if (!flyBots.ok) {
-    logger.info({ code: flyBots.reason, detail: flyBots.detail }, "Fly bot compute unavailable");
-  }
+  logFlyUnavailable(logger, flyBots, "Fly bot compute unavailable");
   // COMPAT(botCloudDesktop): a host with its own desktop image and Fly credentials runs the desktop
   // directly (self-hosting). Every other host uses the Amble Cloud control service (ADR-0169), which
   // holds the provider credential and applies the Pro entitlement and allowance. The host reads its
   // own verified tier, late bound; unknown means no entitlement.
   const flyDesktopConfig = readFlyDesktopConfig(process.env);
-  if (!flyDesktopConfig.ok) {
-    logger.info(
-      { code: flyDesktopConfig.reason, detail: flyDesktopConfig.detail },
-      "No direct bot desktop configuration; Amble Cloud runs the desktop when signed in",
-    );
-  }
+  logFlyUnavailable(
+    logger,
+    flyDesktopConfig,
+    "No direct bot desktop configuration; Amble Cloud runs the desktop when signed in",
+  );
   // The add-on is read on the host owner account's own bearer, held in the in-process
   // hostAccountAuthorization created with the owner routes. Installers: the desktop main
   // process over /api/host-account (local IPC owner only) or the operator-configured headless
@@ -1196,6 +1249,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       return botsResponsibilitiesHost.monitorContext(agentId);
     },
     directory: path.join(config.paseoHome, "bot", "connections"),
+    planRefuses: (name, server) =>
+      !agentManager.connectionsIncluded() && isConnectorServer(name, server),
     pages: botsPagesHost.service,
     authorizeAgent: botsPagesHost.authorizeAgent,
     agentScope: botsAgentScope,
@@ -1445,6 +1500,19 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       });
     },
   };
+  if (botDesktopSession) {
+    // The desktop belongs to the Bot the app shows it under, and follows its computer grant.
+    const dotIdFor = createRecordedBotLookup({
+      serverId,
+      enrolledDotId: (agentId) => botsRuntime.enrolledDotId(agentId),
+      document: async () => (await chordsBotAssignmentStore.read()).document,
+    });
+    botsComputerHost.tools.desktop = {
+      session: botDesktopSession,
+      resolve: async (agentId) =>
+        (await chordsComputerControl.status(agentId)).granted ? dotIdFor(agentId) : null,
+    };
+  }
   const syncBotPages = createPageBindingSync({
     serverId,
     pages: botsPagesHost.service,
@@ -1467,6 +1535,12 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     diagnose: (code, detail) => logger.info({ code, ...detail }, "Bot Space page access"),
   });
+  const botsRecordedChats = () =>
+    readRecordedBots({
+      serverId,
+      document: async () => (await chordsBotAssignmentStore.read()).document,
+      enrollments: () => botsRuntime.enrollments(),
+    });
   const stopSpaceAccessWatch = watchTurnEnds(agentManager, (agentId) => {
     void botSpaceAccess.follow(agentId);
   });
@@ -1545,11 +1619,13 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       })
     : undefined;
   const chordsRunRecall = createChordsRunRecall({
-    authorizeBot: async (botId) => {
-      const agent = await agentStorage.get(botId);
-      if (!agent || agent.archivedAt || !readBotAgentDescriptor(agent.labels)) return false;
-      return authorizeBotsAgentSetup(botId);
-    },
+    authorizeBot: createRunRecallBotAuthority({
+      readAgent: (botId) => agentStorage.get(botId),
+      isHostBot: async (botId) =>
+        (await botsCoordinator.identify(botId).catch(() => null)) !== null ||
+        (await botsRecordedChats().catch(() => null))?.has(botId) === true,
+      authorize: authorizeBotsAgentSetup,
+    }),
     // Pause is a safety stop: recall fails closed while it holds.
     assertRuntimeRunning: () => botsRuntime.assertOwnerRunning("owner"),
     describeBot: async (botId) => {
@@ -1852,6 +1928,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     botImport: createBotsImportRpc(botsImport),
     ownerApprovals: createBotsOwnerApprovalsRpc(chordsOwnerApprovals),
     personMemory: botsPersonMemory,
+    standingIntents: input.standingIntents,
     memorySource: botsMemorySource,
     ...(chordsMemory && chordsMemoryReview
       ? {
@@ -1994,6 +2071,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     authorizeBotsAgentSetup,
     chordsHardening,
     botsCoordinator,
+    botsRecordedChats,
     botsLiveBrowser,
     botsComputerPolicy,
     botsComputerHost,

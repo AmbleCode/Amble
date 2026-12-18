@@ -29,11 +29,15 @@ function weight(queryToken: string, words: Set<string>): number {
   return 0;
 }
 
-/** Best match first. Score ties go to the most recently updated memory, then to the id. */
+/**
+ * Best match first. Score ties go to a pinned memory, then to the most recently updated one, then to
+ * the id.
+ */
 export function rankMemories<T extends RankableMemory>(
   memories: readonly T[],
   query: string,
   limit: number,
+  pinned: ReadonlySet<string> = new Set(),
 ): T[] {
   const queryTokens = tokenize(query);
   if (!queryTokens.length) return [];
@@ -50,6 +54,7 @@ export function rankMemories<T extends RankableMemory>(
     .sort(
       (a, b) =>
         b.score - a.score ||
+        Number(pinned.has(b.memory.id)) - Number(pinned.has(a.memory.id)) ||
         b.memory.updatedAt - a.memory.updatedAt ||
         a.memory.id.localeCompare(b.memory.id),
     )

@@ -629,6 +629,31 @@ second line'`,
       }),
     ).toThrow("Selected assistant message is no longer available.");
   });
+
+  it("builds fork context up to a user message by messageId or timeline cursor", () => {
+    const rows = [
+      row(1, { type: "user_message", text: "First prompt", messageId: "user-1" }),
+      row(2, { type: "assistant_message", text: "First reply.", messageId: "assistant-1" }),
+      row(3, { type: "user_message", text: "Second prompt", messageId: "user-2" }),
+      row(4, { type: "assistant_message", text: "Second reply.", messageId: "assistant-2" }),
+    ];
+
+    const byMessage = buildAgentForkContextAttachment({
+      boundaryMessageId: "user-1",
+      rows,
+    });
+    expect(byMessage.itemCount).toBe(1);
+    expect(byMessage.attachment.text).toContain("[User] First prompt");
+    expect(byMessage.attachment.text).not.toContain("First reply.");
+
+    const byCursor = buildAgentForkContextAttachment({
+      cursorBoundary: { timelineEpoch: "timeline-1", cursor: { epoch: "timeline-1", seq: 3 } },
+      rows,
+    });
+    expect(byCursor.itemCount).toBe(3);
+    expect(byCursor.attachment.text).toContain("[User] Second prompt");
+    expect(byCursor.attachment.text).not.toContain("Second reply.");
+  });
 });
 
 it("bounds fork history to 100,000 characters while preserving the newest messages", () => {

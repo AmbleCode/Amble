@@ -80,11 +80,9 @@ test("Needs you in the new layout lists a Bot's question, answers nothing by its
     "Connected",
     { timeout: 45_000 },
   );
-  await page
-    .getByRole("button", { name: /^Open bot:? Planner$/ })
-    .filter({ visible: true })
-    .first()
-    .click();
+  await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
+  await page.getByTestId("bots-next-column").getByText("Planner", { exact: true }).click();
+  await expect(page.getByTestId("bots-next-chat")).toBeVisible();
   await page
     .getByRole("textbox", { name: "Message agent...", exact: true })
     .filter({ visible: true })
@@ -117,12 +115,13 @@ test("Needs you in the new layout lists a Bot's question, answers nothing by its
   // The new layout, for this session.
   // Switched in place, as a link inside the app does, so the app keeps what it has loaded.
   await page.evaluate(() => {
-    window.history.pushState({}, "", "/dots?ui=next");
+    window.history.pushState({}, "", "/dots");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
-  // Home holds Needs you beside the column.
+  // Home's row for what waits opens Needs you beside the column.
   await page.getByTestId("bot-board-overview").click();
+  await page.getByTestId("bot-hub-approvals-open").click();
   const needsYou = page.getByTestId("bots-next-needs-you");
   await expect(needsYou.getByText("Which surface should this apply to?")).toBeVisible({
     timeout: 45_000,
@@ -146,6 +145,7 @@ test("Needs you in the new layout lists a Bot's question, answers nothing by its
     await page.reload();
     await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
     await page.getByTestId("bot-board-overview").click();
+    await page.getByTestId("bot-hub-approvals-open").click();
     await expect(
       needsYou.getByText("Which surface should this apply to?"),
       `listed after reload ${reload}`,
@@ -166,9 +166,10 @@ test("Home in the new layout opens the chosen Bot's chat with the message ready,
   await seedBots(page, getServerId());
   await page.setViewportSize({ width: 1440, height: 900 });
   // Nothing waits here, so the column's foot has no Home: a Needs you link opens it.
-  await page.goto("/dots?ui=next&view=approvals");
+  await page.goto("/dots?view=approvals");
   await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
   const home = page.getByTestId("bots-next-home");
+  await home.getByRole("button", { name: "Bots", exact: true }).click();
   await expect(home.getByTestId("bot-home-continue")).toBeDisabled();
   await home.getByTestId("bot-home-input").fill("@Planner Draft the launch note");
   await expect(home.getByTestId("bot-home-continue")).toBeEnabled();

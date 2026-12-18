@@ -50,11 +50,34 @@ const accountNotices = {
   unavailable: {
     title: "People is unavailable",
     description:
-      "Check Account settings and your connection. People requires a compatible client and the account service.",
+      "Check your connection and Account settings. Updating Amble shows the exact reason.",
   },
   ready: {
     title: "People is unavailable",
     description: "Your account determines which teams you can see.",
+  },
+};
+const unavailableNotices = {
+  "unsupported-device": {
+    title: "People is not available on this device",
+    description: "Open People tasks in Amble on your computer or in a web browser.",
+  },
+  "client-outdated": {
+    title: "Update Amble to use People",
+    description: "This version of Amble is too old for People tasks. Install the latest version.",
+  },
+  "not-configured": {
+    title: "This copy of Amble has no account service",
+    description: "Accounts are not set up in this build. Install an official Amble release.",
+  },
+  "signing-in": {
+    title: "Finish signing in",
+    description: "Complete sign-in in Account settings. People opens when you are signed in.",
+  },
+  unreachable: {
+    title: "Can't reach your Amble account",
+    description:
+      "Check your internet connection. Amble retries automatically. If this continues, sign out and sign in again in Account settings.",
   },
 };
 
@@ -80,17 +103,22 @@ export function PeopleView({
   useEffect(() => {
     if (account.scope || account.phase === "signed-out") retainPeopleAccount(account.scope);
   }, [account.scope, account.phase]);
-  if (account.phase !== "ready" || !account.scope)
+  if (account.phase !== "ready" || !account.scope) {
+    const notice =
+      account.phase === "unavailable" && account.reason
+        ? unavailableNotices[account.reason]
+        : accountNotices[account.phase];
     return (
       <View style={s.content}>
         <Text accessibilityRole="header" style={s.title}>
           People tasks
         </Text>
-        <Notice tone="neutral" title={accountNotices[account.phase].title}>
-          <Text style={s.small}>{accountNotices[account.phase].description}</Text>
+        <Notice tone="neutral" title={notice.title}>
+          <Text style={s.small}>{notice.description}</Text>
         </Notice>
       </View>
     );
+  }
   return (
     <AccountPeople
       key={account.scope}
@@ -208,7 +236,7 @@ function PeopleBoardView({
         <Button label="Create or join team" onPress={openTeamDialog} disabled={state.busy} />
         {teamId ? <Button label="All teams" onPress={allTeams} disabled={state.busy} /> : null}
       </View>
-      {!board && !state.loading ? (
+      {!board && state.data ? (
         <Notice
           tone="neutral"
           title={teams.length ? "Choose a team" : "Work together, across accounts"}

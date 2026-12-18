@@ -153,6 +153,7 @@ describe("buildWorkspaceTabMenuEntries", () => {
     expect(entries.filter((entry) => entry.kind === "item").map((entry) => entry.label)).toEqual([
       "Copy resume command",
       "Copy agent id",
+      "Export Chat…",
       "Rename",
       "Close to the left",
       "Close to the right",
@@ -183,6 +184,7 @@ describe("buildWorkspaceTabMenuEntries", () => {
     expect(entries.filter((entry) => entry.kind === "item").map((entry) => entry.label)).toEqual([
       "Copy resume command",
       "Copy agent id",
+      "Export Chat…",
       "Rename",
       "Close tabs above",
       "Close tabs below",

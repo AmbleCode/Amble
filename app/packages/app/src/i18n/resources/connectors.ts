@@ -21,6 +21,10 @@ export const connectorsResources = {
       "{{name}} requires an app you register with the vendor before sign-in can work.",
     keyAt: "Create a key at {{host}}.",
     oauthOn: "You finish signing in in a browser on {{computer}}.",
+    deviceStepBody: "You'll get a short code to enter on {{name}}.",
+    deviceEnterCode: "Enter this code on {{host}}",
+    deviceRepositories: "Choose repositories",
+    deviceRepositoriesHint: "Private repositories appear after you add them.",
     endpoint: "Server: {{host}}",
     "state_not-connected": "Not connected",
     state_pending: "Waiting for sign-in",
@@ -88,6 +92,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "Disconnect {{name}}?",
     disconnectConfirmBody:
       "This deletes the saved key or sign-in on this computer. Agents can't use {{name}} until you connect again.",
+    advanced: "Advanced",
+    oneClickUnavailable: "One-click sign-in isn’t available on this computer yet.",
     stepVendorTitle: "Check what the vendor requires",
     stepClientTitle: "Create an OAuth client",
     stepClientGoogle:
@@ -163,6 +169,10 @@ export const connectorsResources = {
       "{{name}} requiere una app que registres con el proveedor para que el inicio de sesión funcione.",
     keyAt: "Crea una clave en {{host}}.",
     oauthOn: "Terminas de iniciar sesión en un navegador en {{computer}}.",
+    deviceStepBody: "Recibirás un código corto para introducir en {{name}}.",
+    deviceEnterCode: "Introduce este código en {{host}}",
+    deviceRepositories: "Elegir repositorios",
+    deviceRepositoriesHint: "Los repositorios privados aparecen cuando los añades.",
     endpoint: "Servidor: {{host}}",
     "state_not-connected": "No conectada",
     state_pending: "Esperando inicio de sesión",
@@ -234,6 +244,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "¿Desconectar {{name}}?",
     disconnectConfirmBody:
       "Esto borra la clave o el inicio de sesión guardados en este ordenador. Los agentes no podrán usar {{name}} hasta que vuelvas a conectar.",
+    advanced: "Avanzado",
+    oneClickUnavailable: "El inicio de sesión con un clic aún no está disponible en este equipo.",
     stepVendorTitle: "Revisa lo que exige el proveedor",
     stepClientTitle: "Crea un cliente OAuth",
     stepClientGoogle:
@@ -311,6 +323,10 @@ export const connectorsResources = {
       "{{name}} exige une app que vous enregistrez chez le fournisseur pour que la connexion fonctionne.",
     keyAt: "Créez une clé sur {{host}}.",
     oauthOn: "Vous terminez la connexion dans un navigateur sur {{computer}}.",
+    deviceStepBody: "Vous recevrez un code court à saisir sur {{name}}.",
+    deviceEnterCode: "Saisissez ce code sur {{host}}",
+    deviceRepositories: "Choisir les dépôts",
+    deviceRepositoriesHint: "Les dépôts privés apparaissent une fois ajoutés.",
     endpoint: "Serveur : {{host}}",
     "state_not-connected": "Non connectée",
     state_pending: "En attente de connexion",
@@ -383,6 +399,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "Déconnecter {{name}} ?",
     disconnectConfirmBody:
       "Cela supprime la clé ou la connexion enregistrée sur cet ordinateur. Les agents ne pourront plus utiliser {{name}} avant une nouvelle connexion.",
+    advanced: "Avancé",
+    oneClickUnavailable: "La connexion en un clic n’est pas encore disponible sur cet ordinateur.",
     stepVendorTitle: "Vérifiez ce qu'exige l'éditeur",
     stepClientTitle: "Créez un client OAuth",
     stepClientGoogle:
@@ -458,6 +476,10 @@ export const connectorsResources = {
       "{{name}} exige um app que você registra no fornecedor para o login funcionar.",
     keyAt: "Crie uma chave em {{host}}.",
     oauthOn: "Você conclui o login em um navegador em {{computer}}.",
+    deviceStepBody: "Você receberá um código curto para digitar no {{name}}.",
+    deviceEnterCode: "Digite este código em {{host}}",
+    deviceRepositories: "Escolher repositórios",
+    deviceRepositoriesHint: "Repositórios privados aparecem depois que você os adiciona.",
     endpoint: "Servidor: {{host}}",
     "state_not-connected": "Não conectado",
     state_pending: "Aguardando login",
@@ -527,6 +549,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "Desconectar {{name}}?",
     disconnectConfirmBody:
       "Isso apaga a chave ou o login salvo neste computador. Os agentes não poderão usar {{name}} até você conectar de novo.",
+    advanced: "Avançado",
+    oneClickUnavailable: "O login com um clique ainda não está disponível neste computador.",
     stepVendorTitle: "Confira o que o fornecedor exige",
     stepClientTitle: "Crie um cliente OAuth",
     stepClientGoogle:
@@ -604,6 +628,10 @@ export const connectorsResources = {
       "Для {{name}} нужно приложение, зарегистрированное у поставщика, иначе вход не сработает.",
     keyAt: "Создайте ключ на {{host}}.",
     oauthOn: "Вход завершается в браузере на {{computer}}.",
+    deviceStepBody: "Вы получите короткий код для ввода в {{name}}.",
+    deviceEnterCode: "Введите этот код на {{host}}",
+    deviceRepositories: "Выбрать репозитории",
+    deviceRepositoriesHint: "Закрытые репозитории появятся после добавления.",
     endpoint: "Сервер: {{host}}",
     "state_not-connected": "Не подключено",
     state_pending: "Ожидание входа",
@@ -674,6 +702,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "Отключить {{name}}?",
     disconnectConfirmBody:
       "Сохранённый на этом компьютере ключ или вход будет удалён. Агенты не смогут использовать {{name}}, пока вы не подключитесь снова.",
+    advanced: "Дополнительно",
+    oneClickUnavailable: "Вход в один клик на этом компьютере пока недоступен.",
     stepVendorTitle: "Проверьте требования поставщика",
     stepClientTitle: "Создайте клиент OAuth",
     stepClientGoogle:
@@ -749,6 +779,10 @@ export const connectorsResources = {
       "Для {{name}} потрібен застосунок, зареєстрований у постачальника, інакше вхід не працюватиме.",
     keyAt: "Створіть ключ на {{host}}.",
     oauthOn: "Вхід завершується в браузері на {{computer}}.",
+    deviceStepBody: "Ви отримаєте короткий код для введення в {{name}}.",
+    deviceEnterCode: "Введіть цей код на {{host}}",
+    deviceRepositories: "Вибрати репозиторії",
+    deviceRepositoriesHint: "Приватні репозиторії з’являться після додавання.",
     endpoint: "Сервер: {{host}}",
     "state_not-connected": "Не підключено",
     state_pending: "Очікування входу",
@@ -819,6 +853,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "Від'єднати {{name}}?",
     disconnectConfirmBody:
       "Збережений на цьому комп'ютері ключ або вхід буде видалено. Агенти не зможуть користуватися {{name}}, доки ви не підключитеся знову.",
+    advanced: "Додатково",
+    oneClickUnavailable: "Вхід в один клік на цьому комп’ютері поки недоступний.",
     stepVendorTitle: "Перевірте вимоги постачальника",
     stepClientTitle: "Створіть клієнт OAuth",
     stepClientGoogle:
@@ -892,6 +928,10 @@ export const connectorsResources = {
     appRegistration: "يتطلب {{name}} تطبيقًا تسجّله لدى المزوّد حتى يعمل تسجيل الدخول.",
     keyAt: "أنشئ مفتاحًا على {{host}}.",
     oauthOn: "تُكمل تسجيل الدخول في متصفح على {{computer}}.",
+    deviceStepBody: "ستحصل على رمز قصير لإدخاله في {{name}}.",
+    deviceEnterCode: "أدخل هذا الرمز في {{host}}",
+    deviceRepositories: "اختيار المستودعات",
+    deviceRepositoriesHint: "تظهر المستودعات الخاصة بعد إضافتها.",
     endpoint: "الخادم: {{host}}",
     "state_not-connected": "غير متصل",
     state_pending: "بانتظار تسجيل الدخول",
@@ -958,6 +998,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "هل تريد فصل {{name}}؟",
     disconnectConfirmBody:
       "سيحذف هذا المفتاح أو تسجيل الدخول المحفوظ على هذا الكمبيوتر. لن يتمكن الوكلاء من استخدام {{name}} حتى تتصل مجددًا.",
+    advanced: "متقدم",
+    oneClickUnavailable: "تسجيل الدخول بنقرة واحدة غير متاح بعد على هذا الكمبيوتر.",
     stepVendorTitle: "راجع ما يشترطه المزوّد",
     stepClientTitle: "أنشئ عميل OAuth",
     stepClientGoogle:
@@ -1031,6 +1073,10 @@ export const connectorsResources = {
     appRegistration: "{{name}} は、提供元に登録したアプリがないとサインインできません。",
     keyAt: "{{host}} でキーを作成してください。",
     oauthOn: "{{computer}} のブラウザでサインインを完了します。",
+    deviceStepBody: "{{name}} で入力する短いコードが表示されます。",
+    deviceEnterCode: "このコードを {{host}} で入力してください",
+    deviceRepositories: "リポジトリを選ぶ",
+    deviceRepositoriesHint: "非公開リポジトリは追加すると表示されます。",
     endpoint: "サーバー: {{host}}",
     "state_not-connected": "未接続",
     state_pending: "サインイン待ち",
@@ -1103,6 +1149,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "{{name}} を切断しますか？",
     disconnectConfirmBody:
       "このコンピューターに保存されたキーまたはサインインを削除します。再接続するまで、エージェントは {{name}} を使えません。",
+    advanced: "詳細設定",
+    oneClickUnavailable: "このコンピュータでは、ワンクリックのサインインはまだ利用できません。",
     stepVendorTitle: "ベンダーの要件を確認",
     stepClientTitle: "OAuth クライアントを作成",
     stepClientGoogle:
@@ -1176,6 +1224,10 @@ export const connectorsResources = {
     appRegistration: "{{name}}은(는) 공급업체에 등록한 앱이 있어야 로그인이 작동합니다.",
     keyAt: "{{host}}에서 키를 만드세요.",
     oauthOn: "{{computer}}의 브라우저에서 로그인을 마칩니다.",
+    deviceStepBody: "{{name}}에 입력할 짧은 코드가 표시됩니다.",
+    deviceEnterCode: "{{host}}에 이 코드를 입력하세요",
+    deviceRepositories: "저장소 선택",
+    deviceRepositoriesHint: "비공개 저장소는 추가하면 표시됩니다.",
     endpoint: "서버: {{host}}",
     "state_not-connected": "연결 안 됨",
     state_pending: "로그인 대기 중",
@@ -1246,6 +1298,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "{{name}} 연결을 해제할까요?",
     disconnectConfirmBody:
       "이 컴퓨터에 저장된 키 또는 로그인을 삭제합니다. 다시 연결하기 전까지 에이전트는 {{name}}을(를) 사용할 수 없습니다.",
+    advanced: "고급",
+    oneClickUnavailable: "이 컴퓨터에서는 아직 원클릭 로그인을 사용할 수 없습니다.",
     stepVendorTitle: "공급업체 요구 사항 확인",
     stepClientTitle: "OAuth 클라이언트 만들기",
     stepClientGoogle:
@@ -1318,6 +1372,10 @@ export const connectorsResources = {
     appRegistration: "{{name}} 需要你在供应商处注册应用，登录才能工作。",
     keyAt: "在 {{host}} 创建密钥。",
     oauthOn: "你在 {{computer}} 的浏览器中完成登录。",
+    deviceStepBody: "你会得到一个短代码，在 {{name}} 上输入。",
+    deviceEnterCode: "在 {{host}} 上输入此代码",
+    deviceRepositories: "选择仓库",
+    deviceRepositoriesHint: "添加后才会显示私有仓库。",
     endpoint: "服务器：{{host}}",
     "state_not-connected": "未连接",
     state_pending: "等待登录",
@@ -1384,6 +1442,8 @@ export const connectorsResources = {
     disconnectConfirmTitle: "要断开 {{name}} 吗？",
     disconnectConfirmBody:
       "这会删除此电脑上保存的密钥或登录信息。重新连接之前，智能体无法使用 {{name}}。",
+    advanced: "高级",
+    oneClickUnavailable: "这台电脑暂不支持一键登录。",
     stepVendorTitle: "确认服务商的要求",
     stepClientTitle: "创建 OAuth 客户端",
     stepClientGoogle:

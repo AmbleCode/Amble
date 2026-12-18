@@ -21,6 +21,8 @@ export function isArtifactsClient(client: unknown): client is ArtifactsClient {
 export interface ArtifactsPorts {
   /** True only when the host advertises `features.artifacts`. */
   supports(): boolean;
+  /** True only when the host advertises `features.artifactPageData`. */
+  supportsPageData?(): boolean;
   request(request: ArtifactsRequestMessage): Promise<ArtifactsResult>;
   newRequestId(): string;
 }

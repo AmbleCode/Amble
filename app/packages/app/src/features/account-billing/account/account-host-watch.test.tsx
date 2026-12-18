@@ -14,7 +14,10 @@ const fixture = vi.hoisted(() => ({
   announce: vi.fn(),
   selectedByAccount: {} as Record<string, string[]>,
 }));
-vi.mock("@/contexts/toast-api-context", () => ({ useToast: () => ({ show: fixture.show }) }));
+vi.mock("@/contexts/toast-api-context", () => {
+  const toastMock = { useToast: () => ({ show: fixture.show }) };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/runtime/host-runtime", () => ({ useHosts: () => [] }));
 vi.mock("@/hooks/use-is-local-daemon", () => ({
   useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: null }),

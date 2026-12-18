@@ -210,7 +210,7 @@ export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate:
               : t("quickAccess.signedOut")}
           </DropdownMenuHint>
           <DropdownMenuItem testID="sidebar-account" onSelect={openAccount}>
-            {identity.signedIn ? t("quickAccess.accountSettings") : t("quickAccess.signIn")}
+            {identity.signedIn ? t("settings.sections.account") : t("quickAccess.signIn")}
           </DropdownMenuItem>
           <DropdownMenuItem
             testID="sidebar-settings"

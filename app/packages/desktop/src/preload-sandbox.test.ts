@@ -116,7 +116,6 @@ describe("preload bridge identity compatibility", () => {
     interface Bridge {
       invoke(command: string, args?: Record<string, unknown>): Promise<unknown>;
       clientPreview: { streamSources(): Promise<unknown> };
-      account: { verificationRequired(): Promise<boolean> };
     }
     const exposed = new Map<string, Bridge>();
     const calls: unknown[][] = [];
@@ -150,9 +149,6 @@ describe("preload bridge identity compatibility", () => {
     calls.length = 0;
     await exposed.get("ambleDesktop")!.clientPreview.streamSources();
     expect(calls).toEqual([["lyre:client-preview:streamSources"]]);
-    calls.length = 0;
-    await exposed.get("ambleDesktop")!.account.verificationRequired();
-    expect(calls).toEqual([["lyre:account:verificationRequired"]]);
   });
 });
 

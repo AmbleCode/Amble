@@ -3,6 +3,8 @@ import {
   type BotKnowledgeRequest,
   type BotKnowledgeResult,
   type BotKnowledgeSnapshot,
+  type BotMemoryHistoryEntry,
+  type BotMemoryMark,
   type BotResearchCapture,
   type BotSpecialistMemory,
 } from "@getpaseo/protocol/bot-knowledge";
@@ -18,9 +20,15 @@ export interface BotsKnowledgeTarget {
 export interface BotsKnowledgeClient {
   request(serverId: string, request: BotKnowledgeRequest): Promise<BotKnowledgeResult>;
   isCurrent(): boolean;
+  /** Whether that computer keeps which memories are pinned and archived. */
+  curates?(serverId: string): boolean;
 }
 export interface BotsKnowledgeModelState {
   snapshot: BotKnowledgeSnapshot | null;
+  /** Null while unknown, or on a computer that cannot pin or archive. */
+  marks: BotMemoryMark[] | null;
+  /** Null while unknown, or on a computer without memory history. */
+  history: BotMemoryHistoryEntry[] | null;
   busy: boolean;
   error: string | null;
   /** Uncertain writes retain their exact arguments for an explicit retry, never an automatic replay. */
@@ -42,7 +50,14 @@ function freezeCreationGeneration(request: BotKnowledgeRequest, generation: numb
   return request;
 }
 export function createBotsKnowledgeModel(target: BotsKnowledgeTarget, client: BotsKnowledgeClient) {
-  let state: BotsKnowledgeModelState = { snapshot: null, busy: false, error: null, pending: null };
+  let state: BotsKnowledgeModelState = {
+    snapshot: null,
+    marks: null,
+    history: null,
+    busy: false,
+    error: null,
+    pending: null,
+  };
   let generation = 0;
   let active = true;
   const listeners = new Set<() => void>();
@@ -64,6 +79,26 @@ export function createBotsKnowledgeModel(target: BotsKnowledgeTarget, client: Bo
     )
       throw new Error("BOT_KNOWLEDGE_DENIED");
     publish({ snapshot: result.snapshot });
+    await readMarks(stamp);
+    await readHistory(stamp);
+  };
+  // Pins and archive are extra: the records stay readable when they cannot be read.
+  const readMarks = async (stamp: number) => {
+    if (!client.curates?.(target.serverId)) return;
+    const marks = await client
+      .request(target.serverId, { action: "list_memory_marks", agentId: target.agentId })
+      .then((value) => BotKnowledgeResultSchema.parse(value))
+      .catch(() => null);
+    if (current(stamp)) publish({ marks: marks?.type === "memory-marks" ? marks.marks : null });
+  };
+  const readHistory = async (stamp: number) => {
+    if (!client.curates?.(target.serverId)) return;
+    const history = await client
+      .request(target.serverId, { action: "list_memory_history", agentId: target.agentId })
+      .then((value) => BotKnowledgeResultSchema.parse(value))
+      .catch(() => null);
+    if (current(stamp))
+      publish({ history: history?.type === "memory-history" ? history.entries : null });
   };
   const execute = async (request: BotKnowledgeRequest) => {
     if (!active || state.busy || !client.isCurrent() || request.agentId !== target.agentId)
@@ -75,6 +110,7 @@ export function createBotsKnowledgeModel(target: BotsKnowledgeTarget, client: Bo
       "list_skills",
       "read_skill",
       "read_capture",
+      "list_memory_history",
       "preview_cleanup",
     ].includes(request.action);
     // Freeze the host generation once. An uncertain exact request never acquires a fresh generation on retry.
@@ -93,6 +129,7 @@ export function createBotsKnowledgeModel(target: BotsKnowledgeTarget, client: Bo
           "list_skills",
           "read_skill",
           "read_capture",
+          "list_memory_history",
           "recall_memories",
           "preview_cleanup",
         ].includes(request.action)

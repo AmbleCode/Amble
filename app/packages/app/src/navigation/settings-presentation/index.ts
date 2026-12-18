@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { usePanelStore, type LeftSidebarPresentation } from "@/stores/panel-store";
 import { useCallback, useLayoutEffect, useRef } from "react";
@@ -73,8 +74,18 @@ export const selectSettingsHost = selection.selectHost;
 export function useSettingsSidebarScroll(enabled: boolean) {
   const ref = useRef<ScrollView>(null);
   const owner = useRef<ReturnType<typeof selection.attachSidebar> | null>(null);
+  // A content resize must not pull the list back while the reader is scrolling
+  // it: scrollTo cuts the scroll short. The next press hands control back.
+  const readerScrolling = useRef(false);
   const restore = useCallback(() => {
-    if (owner.current) ref.current?.scrollTo({ y: owner.current.offset, animated: false });
+    if (readerScrolling.current || !owner.current) return;
+    ref.current?.scrollTo({ y: owner.current.offset, animated: false });
+  }, []);
+  const holdRestore = useCallback(() => {
+    readerScrolling.current = true;
+  }, []);
+  const resumeRestore = useCallback(() => {
+    readerScrolling.current = false;
   }, []);
   useLayoutEffect(() => {
     if (!enabled) return;
@@ -89,5 +100,14 @@ export function useSettingsSidebarScroll(enabled: boolean) {
   const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     owner.current?.remember(event.nativeEvent.contentOffset.y);
   }, []);
-  return { ref, onScroll, onContentSizeChange: restore, scrollEventThrottle: 16 };
+  return {
+    ref,
+    onScroll,
+    onContentSizeChange: restore,
+    onWheel: holdRestore,
+    onTouchMove: holdRestore,
+    onScrollBeginDrag: holdRestore,
+    onPointerDown: resumeRestore,
+    scrollEventThrottle: 16,
+  };
 }

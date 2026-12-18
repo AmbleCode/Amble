@@ -1,3 +1,4 @@
+import { ApprovalArrival } from "@/features/agent-session/bots/kit/approval-arrival";
 import { Redirect, useLocalSearchParams } from "@/features/agent-session/bots/kit/compat/expo-router";
 import { Button } from "@/features/agent-session/bots/kit/compat/heroui/button";
 import { TextArea } from "@/features/agent-session/bots/kit/compat/heroui/text-area";
@@ -199,60 +200,69 @@ export default function ApprovalsScreen() {
         const standing = choices.filter(lasting);
         const name = botName(request.action.botId);
         return (
-          <Item
+          <ApprovalArrival
             key={request.id}
-            first={index === 0}
-            highlighted={request.id === requestId}
-            seed={botSeed(request.action.botId)}
-            name={name ?? "Bot"}
+            approvalId={request.id}
+            index={index}
+            count={pending.length}
           >
-            <Text variant="label">{approvalTitle(request.action, name)}</Text>
-            {approvalCaption(request.action) ? (
-              <Text tone="muted" className="text-sm leading-5">
-                {approvalCaption(request.action)}
-              </Text>
-            ) : null}
-            {change ? <ChangeRows change={change} /> : null}
-            {details.length > 0 ? (
-              <View className="mt-1 gap-1.5">
-                {details.map((line) => (
-                  <View key={line.label} className="flex-row gap-3">
-                    <Text tone="muted" className="w-20 text-sm leading-5">
-                      {line.label}
-                    </Text>
-                    <Text className="flex-1 text-sm leading-5">
-                      {line.value}
-                    </Text>
+            {(armed) => (
+              <Item
+                first={index === 0}
+                highlighted={request.id === requestId}
+                seed={botSeed(request.action.botId)}
+                name={name ?? "Bot"}
+              >
+                <Text variant="label">{approvalTitle(request.action, name)}</Text>
+                {approvalCaption(request.action) ? (
+                  <Text tone="muted" className="text-sm leading-5">
+                    {approvalCaption(request.action)}
+                  </Text>
+                ) : null}
+                {change ? <ChangeRows change={change} /> : null}
+                {details.length > 0 ? (
+                  <View className="mt-1 gap-1.5">
+                    {details.map((line) => (
+                      <View key={line.label} className="flex-row gap-3">
+                        <Text tone="muted" className="w-20 text-sm leading-5">
+                          {line.label}
+                        </Text>
+                        <Text className="flex-1 text-sm leading-5">
+                          {line.value}
+                        </Text>
+                      </View>
+                    ))}
                   </View>
-                ))}
-              </View>
-            ) : null}
-            {/* Only the answers the server takes: no "Always allow" where it always asks. */}
-            <View className="mt-2 flex-row gap-2">
-              {main.map((choice) => (
-                <Button
-                  key={choice}
-                  size="sm"
-                  className="flex-1"
-                  variant={choice === "deny" ? "secondary" : "primary"}
-                  isDisabled={Boolean(busy)}
-                  onPress={() => {
+                ) : null}
+                {/* Only the answers the server takes: no "Always allow" where it always asks. */}
+                <View className="mt-2 flex-row gap-2">
+                  {main.map((choice) => (
+                    <Button
+                      key={choice}
+                      size="sm"
+                      className="flex-1"
+                      variant={choice === "deny" ? "secondary" : "primary"}
+                      isDisabled={Boolean(busy) || !armed}
+                      onPress={() => {
+                        void decide(request.id, choice);
+                      }}
+                    >
+                      {decisionLabel(request.action, choice)}
+                    </Button>
+                  ))}
+                </View>
+                <StandingAnswers
+                  action={request.action}
+                  choices={standing}
+                  busy={Boolean(busy)}
+                  held={!armed}
+                  onAnswer={(choice) => {
                     void decide(request.id, choice);
                   }}
-                >
-                  {decisionLabel(request.action, choice)}
-                </Button>
-              ))}
-            </View>
-            <StandingAnswers
-              action={request.action}
-              choices={standing}
-              busy={Boolean(busy)}
-              onAnswer={(choice) => {
-                void decide(request.id, choice);
-              }}
-            />
-          </Item>
+                />
+              </Item>
+            )}
+          </ApprovalArrival>
         );
       })}
       {questions.map((question, index) => (
@@ -392,11 +402,13 @@ function StandingAnswers({
   action,
   choices,
   busy,
+  held,
   onAnswer,
 }: {
   action: ApprovalActionWords;
   choices: PhoneDecision[];
   busy: boolean;
+  held: boolean;
   onAnswer: (choice: PhoneDecision) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -419,7 +431,7 @@ function StandingAnswers({
               <Button
                 size="sm"
                 variant="secondary"
-                isDisabled={busy}
+                isDisabled={busy || held}
                 onPress={() => onAnswer(choice)}
               >
                 {decisionLabel(action, choice)}

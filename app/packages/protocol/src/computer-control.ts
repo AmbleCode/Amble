@@ -45,6 +45,45 @@ const stopPayload = z.object({
   error: z.string().nullable(),
 });
 
+// COMPAT(computerDesktopPreview): added in Amble 0.2.6. One still of the screen while this agent
+// controls an application, for the person watching its chat. A host without the flag receives no
+// request. Retain the gate until the supported host floor includes it.
+export const ComputerControlPreviewRequestSchema = z.object({
+  type: z.literal("computer.control.preview.request"),
+  requestId,
+  agentId,
+});
+
+const previewPayload = z.object({
+  requestId: z.string(),
+  agentId: z.string(),
+  /** The application the agent is controlling, or null when there is nothing to watch. */
+  app: z.string().nullable(),
+  /** The screen in the picture, so Remote Desktop opens the same one. */
+  screenId: z.string().nullable(),
+  frame: z
+    .object({
+      dataBase64: z.string(),
+      mimeType: z.string(),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+    })
+    .nullable(),
+  /** Why there is no picture: "locked" or "unavailable". A string so later reasons still parse. */
+  paused: z.string().nullable(),
+  error: z.string().nullable(),
+});
+
+export interface ComputerControlPreviewResponseSchemaType extends Message<
+  "computer.control.preview.response",
+  typeof previewPayload
+> {}
+export const ComputerControlPreviewResponseSchema: ComputerControlPreviewResponseSchemaType =
+  z.object({
+    type: z.literal("computer.control.preview.response"),
+    payload: previewPayload,
+  });
+
 export interface ComputerControlGetResponseSchemaType extends Message<
   "computer.control.get.response",
   typeof getPayload
@@ -65,4 +104,5 @@ export const ComputerControlStopResponseSchema: ComputerControlStopResponseSchem
 
 export type ComputerControlRequest =
   | z.infer<typeof ComputerControlGetRequestSchema>
-  | z.infer<typeof ComputerControlStopRequestSchema>;
+  | z.infer<typeof ComputerControlStopRequestSchema>
+  | z.infer<typeof ComputerControlPreviewRequestSchema>;

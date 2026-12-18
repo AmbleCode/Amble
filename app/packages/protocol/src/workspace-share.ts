@@ -260,6 +260,15 @@ export const WorkspaceShareRenewResponseMessageSchema: WorkspaceShareRenewRespon
 // Link
 // ---------------------------------------------------------------------------
 
+/**
+ * A browser cannot set request headers, so a guest in one offers this proof to get past the
+ * sharing computer's local-network upgrade check. It is HMAC-SHA256 of the message below, keyed by
+ * SHA-256 of the link's secret. It gates the upgrade only; joining still needs the secret.
+ */
+export function workspaceShareLanProofMessage(serverId: string): string {
+  return `amble.workspace-share.lan.v1\0${serverId}`;
+}
+
 /** What a link says: which share, its secret, when it ends and how to reach the computer. */
 export interface WorkspaceShareLink {
   shareId: string;

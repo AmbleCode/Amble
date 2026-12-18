@@ -259,7 +259,16 @@ export async function startIsolatedHostDaemon(
         paseoHome,
         "--force",
       ],
-      { timeout: 30_000 },
+      {
+        timeout: 30_000,
+        // A forced stop waits out the chat drain before it kills, which outlasts this cleanup
+        // deadline when the supervisor is frozen. These hosts have no chat turns to drain.
+        env: {
+          ...process.env,
+          AMBLE_CHAT_DRAIN_TIMEOUT_SECONDS: "0",
+          AMBLE_CHAT_DRAIN_GRACE_SECONDS: "0",
+        },
+      },
     );
     await killProcessTree(child);
   };

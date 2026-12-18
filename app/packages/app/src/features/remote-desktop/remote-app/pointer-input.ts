@@ -32,6 +32,24 @@ import { createWheelStepper } from "./wheel-steps";
 const POINTER_SPACE_MAX = 16384;
 /** Contact travel that promotes a tap candidate into a deliberate drag. */
 const DEFAULT_DRAG_THRESHOLD_PX = 10;
+/** Stationary touch duration before lift that becomes a right-click. */
+const TOUCH_LONG_PRESS_MS = 500;
+/** A second tap this soon and this close repeats the first tap's point, so the host sees a double click. */
+const DOUBLE_TAP_MS = 400;
+const DOUBLE_TAP_SLOP_PX = 24;
+
+function eventTime(event: { timeStamp?: number }): number {
+  return typeof event.timeStamp === "number" &&
+    Number.isFinite(event.timeStamp) &&
+    event.timeStamp > 0
+    ? event.timeStamp
+    : Date.now();
+}
+
+/** Back and forward side buttons have no wire button; they must not arrive as a left click. */
+function isSideButton(event: PointerEvent): boolean {
+  return event.pointerType !== "touch" && (event.button === 3 || event.button === 4);
+}
 
 export interface PointerSurfaceRect {
   left: number;
@@ -154,6 +172,8 @@ export interface PointerInputOptions {
    */
   dragThresholdPx?: number;
   acceptPointer?: (event: PointerEvent) => boolean;
+  /** Suppresses browser click/menu/autoscroll handling while full-screen capture is active. */
+  captureClicks?: () => boolean;
 }
 
 /** Whole-desktop opt-in. Keep saved-app and legacy callers on direct input. */
@@ -162,6 +182,7 @@ export function attachDesktopPointerInput(
   send: (event: StreamInputEvent) => void,
   getFit: () => "contain" | "cover" = () => "contain",
   canInput: () => boolean = () => true,
+  options?: Pick<PointerInputOptions, "captureClicks">,
 ) {
   let mode: DesktopPointerMode = "direct",
     revision = -1,
@@ -186,6 +207,7 @@ export function attachDesktopPointerInput(
   const bindDirect = () =>
     attachPointerInput(element, send, getFit, () => false, {
       acceptPointer: (event) => mode === "direct" || event.pointerType !== "touch",
+      captureClicks: () => allowed() && options?.captureClicks?.() === true,
     });
   const release = () => {
     trackpad.release();
@@ -258,6 +280,9 @@ export function attachDesktopPointerInput(
     "pointermove",
     "pointerup",
     "pointercancel",
+    "mousedown",
+    "auxclick",
+    "contextmenu",
     "wheel",
     "keydown",
     "keyup",
@@ -402,6 +427,7 @@ export function attachPointerInput(
 ): () => void {
   if (!element) return () => {};
   const dragThresholdPx = options.dragThresholdPx ?? DEFAULT_DRAG_THRESHOLD_PX;
+  const shouldCaptureClicks = () => options.captureClicks?.() === true;
   const { coalescer } = createPointerMoveCoalescer(send);
   let pressed = false;
   let activeButton: "left" | "middle" | "right" = "left";
@@ -411,13 +437,50 @@ export function attachPointerInput(
   /** A threshold-promoted touch contact currently holds its button. */
   let touchDragging = false;
   /** A touch contact that has not committed and may still become a tap. */
-  let tapOrigin: { clientX: number; clientY: number } | null = null;
+  let tapOrigin: { clientX: number; clientY: number; startedAt: number } | null = null;
+  let lastTap: {
+    clientX: number;
+    clientY: number;
+    at: number;
+    position: { x: number; y: number };
+  } | null = null;
 
   const cancelTapCandidate = () => {
     tapOrigin = null;
   };
+  const sendTap = (event: PointerEvent, origin: { startedAt: number }) => {
+    const previous = lastTap;
+    lastTap = null;
+    const at = eventTime(event);
+    if (at - origin.startedAt >= TOUCH_LONG_PRESS_MS) {
+      if (sendPointer(event, true, "right")) sendPointer(event, false, "right");
+      return;
+    }
+    if (
+      activeButton === "left" &&
+      previous &&
+      at - previous.at <= DOUBLE_TAP_MS &&
+      Math.hypot(event.clientX - previous.clientX, event.clientY - previous.clientY) <=
+        DOUBLE_TAP_SLOP_PX
+    ) {
+      lastPosition = previous.position;
+      for (const down of [true, false])
+        send({ kind: "pointer", ...previous.position, down, button: "left", space: "normalized" });
+      return;
+    }
+    if (!sendPointer(event, true, activeButton)) return;
+    sendPointer(event, false, activeButton);
+    if (activeButton === "left" && lastPosition)
+      lastTap = {
+        clientX: event.clientX,
+        clientY: event.clientY,
+        at,
+        position: lastPosition,
+      };
+  };
   const releaseButton = () => {
     cancelTapCandidate();
+    lastTap = null;
     coalescer.flush();
     if (!pressed && !touchDragging) return;
     pressed = false;
@@ -490,7 +553,7 @@ export function attachPointerInput(
   const down = (event: Event) => {
     const pointer = event as PointerEvent;
     if (options.acceptPointer && !options.acceptPointer(pointer)) return;
-    if (isSecondaryTouch(pointer)) return;
+    if (isSecondaryTouch(pointer) || isSideButton(pointer)) return;
     const button = pointerButton(pointer.button);
     if (pointer.pointerType === "touch") {
       // A touch contact may still become a pinch or pan. It commits nothing
@@ -499,7 +562,11 @@ export function attachPointerInput(
       // commit lands before a slow second finger and clicks a pinch.
       coalescer.flush();
       cancelTapCandidate();
-      tapOrigin = { clientX: pointer.clientX, clientY: pointer.clientY };
+      tapOrigin = {
+        clientX: pointer.clientX,
+        clientY: pointer.clientY,
+        startedAt: eventTime(pointer),
+      };
       activeButton = button;
       try {
         element.setPointerCapture?.(pointer.pointerId);
@@ -508,16 +575,18 @@ export function attachPointerInput(
       }
       return;
     }
+    if (shouldCaptureClicks()) event.preventDefault?.();
     coalescer.flush();
-    if (!sendPointer(pointer, true, button)) return;
+    lastTap = null;
     activeButton = button;
+    if (!sendPointer(pointer, true)) return;
+    pressed = true;
     element.focus?.();
     try {
       element.setPointerCapture?.(pointer.pointerId);
     } catch {
       /* Synthetic pointers have no capture target. */
     }
-    pressed = true;
   };
   /**
    * `cancelled` releases whatever is held and never commits a tap: a cancelled
@@ -527,18 +596,21 @@ export function attachPointerInput(
   const up = (event: Event, cancelled = false) => {
     const pointer = event as PointerEvent;
     if (options.acceptPointer && !options.acceptPointer(pointer)) return;
+    if (!cancelled && isSideButton(pointer)) return;
     if (pointer.pointerType === "touch") {
       if (touchGesture) {
         cancelTapCandidate();
+        lastTap = null;
         releaseCapture(pointer);
         return;
       }
       if (tapOrigin !== null) {
         // An uncommitted contact: a normal lift inside the travel threshold is
-        // one balanced click; a cancellation discards it.
+        // one balanced click; a stationary long-press becomes a right-click.
+        const origin = tapOrigin;
         cancelTapCandidate();
-        if (!cancelled && sendPointer(pointer, true, activeButton))
-          sendPointer(pointer, false, activeButton);
+        if (!cancelled) sendTap(pointer, origin);
+        else lastTap = null;
         releaseCapture(pointer);
         return;
       }
@@ -585,6 +657,7 @@ export function attachPointerInput(
       if (travel <= dragThresholdPx) return;
       // Deliberate travel: commit the drag instead of waiting for a tap.
       cancelTapCandidate();
+      lastTap = null;
       touchDragging = sendPointer(pointer, true, activeButton);
       return;
     }
@@ -596,6 +669,7 @@ export function attachPointerInput(
     // established drag, and refuse the remaining contacts until all lift.
     touchGesture = true;
     cancelTapCandidate();
+    lastTap = null;
     if (touchDragging || pressed) {
       pressed = false;
       touchDragging = false;
@@ -615,8 +689,17 @@ export function attachPointerInput(
     // resume sending from the same gesture.
     if ((event as TouchEvent).touches.length === 0) touchGesture = false;
   };
+  const mouseDown = (event: Event) => {
+    const button = (event as MouseEvent).button;
+    if (shouldCaptureClicks() && (button === 1 || button === 3 || button === 4))
+      event.preventDefault?.();
+  };
+  const suppressCapturedClick = (event: Event) => {
+    if (shouldCaptureClicks()) event.preventDefault?.();
+  };
   const wheelStepper = createWheelStepper();
   const wheel = (event: Event) => {
+    if (shouldCaptureClicks()) event.preventDefault?.();
     coalescer.flush();
     const { deltaY, deltaX = 0, deltaMode = 0 } = event as WheelEvent;
     const input = toWheelInput(deltaY, deltaX, deltaMode, wheelStepper);
@@ -633,11 +716,14 @@ export function attachPointerInput(
   element.addEventListener("pointercancel", cancel);
   element.addEventListener("lostpointercapture", cancel);
   element.addEventListener("pointermove", move);
+  element.addEventListener("mousedown", mouseDown);
+  element.addEventListener("auxclick", suppressCapturedClick);
+  element.addEventListener("contextmenu", suppressCapturedClick);
   element.addEventListener("touchstart", multiTouch);
   element.addEventListener("touchend", endTouch);
   element.addEventListener("touchcancel", endTouch);
   element.addEventListener("blur", releaseButton);
-  element.addEventListener("wheel", wheel, { passive: true });
+  element.addEventListener("wheel", wheel, { passive: false });
   element.addEventListener("keydown", keyBarrier);
   element.addEventListener("keyup", keyBarrier);
   return () => {
@@ -646,6 +732,9 @@ export function attachPointerInput(
     element.removeEventListener("pointercancel", cancel);
     element.removeEventListener("lostpointercapture", cancel);
     element.removeEventListener("pointermove", move);
+    element.removeEventListener("mousedown", mouseDown);
+    element.removeEventListener("auxclick", suppressCapturedClick);
+    element.removeEventListener("contextmenu", suppressCapturedClick);
     element.removeEventListener("touchstart", multiTouch);
     element.removeEventListener("touchend", endTouch);
     element.removeEventListener("touchcancel", endTouch);

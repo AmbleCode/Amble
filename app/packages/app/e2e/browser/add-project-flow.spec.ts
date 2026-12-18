@@ -35,6 +35,7 @@ import {
 import { expectOpenedProject } from "../support/helpers/project-picker-ui";
 import { connectSeedClient } from "../support/helpers/seed-client";
 import { getServerId } from "../support/helpers/server-id";
+import { expectMobileAgentSidebarVisible, revealSidebarAction } from "../support/helpers/sidebar";
 
 const MOD = process.platform === "darwin" ? "Meta" : "Control";
 
@@ -78,7 +79,7 @@ test.describe("Add project sheet", () => {
   test("Add host replaces the project sheet when no hosts are connected", async ({ page }) => {
     await gotoAppShell(page);
     await disconnectAllHostsAndReload(page);
-    await page.locator('[data-testid="sidebar-add-project"]:visible').click();
+    await (await revealSidebarAction(page, "sidebar-add-project")).click();
     await expect(addProjectFlow(page)).toContainText("No connected hosts");
     const originalUrl = page.url();
     await chooseAddHostFromProjectFlow(page);
@@ -471,10 +472,7 @@ test.describe("Compact Add project context", () => {
     await openAddProjectFlow(page);
     await page.keyboard.press("Escape");
     await expect(addProjectFlow(page)).not.toBeVisible();
-    await expect(page.getByRole("button", { name: "Close menu", exact: true })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
+    await expectMobileAgentSidebarVisible(page);
     await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible();
   });
   test("successful Add project reveals the new workspace page", async ({

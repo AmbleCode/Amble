@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { ClipboardAddon } from "@xterm/addon-clipboard";
 import { FitAddon } from "@xterm/addon-fit";
 import { ImageAddon } from "@xterm/addon-image";
@@ -34,6 +35,7 @@ import { isFindShortcut, type FindShortcutPlatform } from "@/pane-find/find-shor
 import { isMacUserAgent } from "@/utils/mac-user-agent";
 import { resolveTerminalFontFamily, resolveTerminalFontSize } from "./terminal-font";
 import { imageExtension, readTerminalFile, type TerminalFile } from "../file-paste";
+import { acquireCtrlRReservation } from "@/desktop/ctrl-r-reservation";
 
 export type TerminalOutputData = Uint8Array;
 
@@ -768,6 +770,22 @@ export class TerminalEmulatorRuntime {
     for (const type of USER_INPUT_EVENT_TYPES) {
       input.host.addEventListener(type, recordUserInputEvent, true);
     }
+    let releaseCtrlRReservation: (() => void) | null = null;
+    const handleHostFocusIn = () => {
+      if (!releaseCtrlRReservation) {
+        releaseCtrlRReservation = acquireCtrlRReservation();
+      }
+    };
+    const handleHostFocusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget;
+      if (typeof Node !== "undefined" && next instanceof Node && input.host.contains(next)) {
+        return;
+      }
+      releaseCtrlRReservation?.();
+      releaseCtrlRReservation = null;
+    };
+    input.host.addEventListener("focusin", handleHostFocusIn, true);
+    input.host.addEventListener("focusout", handleHostFocusOut, true);
     const inputDisposable = terminal.onData((data) => {
       if (this.suppressInput && !this.isDispatchingUserInput()) {
         return;
@@ -901,6 +919,10 @@ export class TerminalEmulatorRuntime {
         for (const type of USER_INPUT_EVENT_TYPES) {
           input.host.removeEventListener(type, recordUserInputEvent, true);
         }
+        input.host.removeEventListener("focusin", handleHostFocusIn, true);
+        input.host.removeEventListener("focusout", handleHostFocusOut, true);
+        releaseCtrlRReservation?.();
+        releaseCtrlRReservation = null;
         this.userInputEvent = null;
       },
       restoreDocumentStyles,

@@ -2,7 +2,10 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
+import { i18n } from "@/i18n/i18next";
 import { ConnectionSettingsPanel } from "./connection-settings";
+
+void i18n;
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import { switchGeometryForLayout } from "@/components/ui/control-geometry";
 
@@ -19,7 +22,10 @@ vi.mock("@/desktop/host", async () => ({
   getDesktopHost: () => ({ remoteOwner: fixture.owner, clientPreview: fixture.preview }),
   isElectronRuntime: () => false,
 }));
-vi.mock("@/desktop/daemon/desktop-daemon", () => ({ restartDesktopDaemon: fixture.restart }));
+vi.mock("@/desktop/daemon/desktop-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  restartDesktopDaemon: fixture.restart,
+}));
 vi.mock("expo-clipboard", () => ({ setStringAsync: fixture.copy }));
 // Vitest does not apply the production Worklets Babel transform, so Reanimated
 // cannot track `value` across the fixture's asynchronous host-state update.
@@ -34,12 +40,18 @@ vi.mock("@/components/ui/switch", async () => {
     },
   };
 });
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
-vi.mock("react-native-svg", () =>
-  vi.importActual<typeof import("react-native-svg")>(
-    "react-native-svg/lib/module/ReactNativeSVG.web.js",
-  ),
-);
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
+vi.mock("react-native-svg", async () => ({
+  ...(await import("../../../../test-stubs/react-native-svg-elements")),
+  ...(await import(
+    // @ts-expect-error The web-only package entry has no declaration file.
+    "react-native-svg/lib/module/elements.web.js"
+  )),
+}));
 // Use the shipped controls, QR renderer and product palettes. Native theme
 // updates and installed-device behavior remain separate acceptance gates.
 vi.mock("react-native-unistyles", async () => {

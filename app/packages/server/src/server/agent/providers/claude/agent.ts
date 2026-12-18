@@ -91,6 +91,7 @@ import {
 import { expandTilde } from "../../../../utils/path.js";
 import { parsePartialJsonObject } from "./partial-json.js";
 import { withClaudeReplayHistory, type ClaudeReplayHistory } from "./transcript-history.js";
+import { ClaudeApiRetryLine } from "./api-retry.js";
 import { ClaudeSidechainTracker } from "./sidechain-tracker.js";
 import { readClaudeSubagentHandback } from "./subagent-handback.js";
 import { ClaudeTaskState } from "./task-state.js";
@@ -141,6 +142,7 @@ import {
 } from "./rewind.js";
 import { normalizeProviderReplayTimestamp } from "../../provider-history-timestamps.js";
 import { claudeConfigDir, claudeProjectDirSync, claudeTranscriptPath } from "./project-dir.js";
+import { removeScratchTranscriptDir, scratchTranscriptDir } from "./scratch-transcript.js";
 import {
   classifyProviderAccountFailure,
   readClaudeRateLimitSignal,
@@ -224,6 +226,12 @@ import {
 } from "../../provider-launch-config.js";
 import { withTimeout } from "../../../../utils/promise-timeout.js";
 import { terminateWithTreeKill } from "../../../../utils/tree-kill.js";
+import {
+  readChildLifespan,
+  reapWindowsOrphanedDescendants,
+  recordChildExitTimestamp,
+  recordChildSpawnTimestamp,
+} from "../../../../utils/windows-tree-kill.js";
 import { execCommand } from "../../../../utils/spawn.js";
 import { composeSystemPromptParts } from "../../system-prompt.js";
 
@@ -239,7 +247,7 @@ const CLAUDE_SDK_MCP_INITIALIZE_VERSION_ERROR_RE =
 
 function formatClaudeMcpVersionUpdateMessage(version?: string): string {
   const foundSuffix = version ? ` (found ${version})` : "";
-  return `Update Claude Code to ${CLAUDE_MCP_SERVERS_VIA_INITIALIZE_MIN_VERSION} or later to use MCP servers with Amble${foundSuffix}.`;
+  return `Update Claude Code to ${CLAUDE_MCP_SERVERS_VIA_INITIALIZE_MIN_VERSION} or later to use MCP servers with Amble${foundSuffix}. On the computer that runs this agent, open Settings > Providers > Claude and choose Update, or run \`claude update\`.`;
 }
 
 function normalizeClaudeSdkErrorMessage(message: string): string {
@@ -1748,8 +1756,13 @@ function isSyntheticUserEntry(entry: unknown): boolean {
   if (!candidate) {
     return false;
   }
+  // Claude Code writes a `/model` command row with `noCommandRan` when the SDK switches the
+  // model (`query.setModel`). No one sent that command, so it is not a prompt.
   return (
-    candidate.isSynthetic === true || candidate.isMeta === true || Boolean(candidate.toolUseResult)
+    candidate.isSynthetic === true ||
+    candidate.isMeta === true ||
+    candidate.noCommandRan === true ||
+    Boolean(candidate.toolUseResult)
   );
 }
 
@@ -2820,6 +2833,7 @@ class ClaudeAgentSession implements AgentSession {
   private rejectedRateLimit: ProviderLimitSignal | null = null;
   private readonly subscribers = new Set<(event: AgentStreamEvent) => void>();
   private readonly timelineAssembler = new TimelineAssembler();
+  private readonly apiRetryLine = new ClaudeApiRetryLine();
   private readonly taskState = new ClaudeTaskState();
   private readonly taskProtocolSource = new ClaudeTaskProtocolSource({
     getToolInput: (toolUseId) => this.toolUseCache.get(toolUseId)?.input ?? null,
@@ -3506,17 +3520,24 @@ class ClaudeAgentSession implements AgentSession {
     this.persistedHistory = [];
     this.persistedProviderSubagentEvents = [];
     this.historyPending = false;
-    let replayed = 0;
-    for (const entry of history) {
-      if (++replayed % 32 === 0) await setImmediate();
-      yield {
-        type: "timeline",
-        item: entry.item,
-        provider: "claude",
-        timestamp: entry.timestamp,
-      };
+    try {
+      let replayed = 0;
+      for (const entry of history) {
+        if (++replayed % 32 === 0) await setImmediate();
+        yield {
+          type: "timeline",
+          item: entry.item,
+          provider: "claude",
+          timestamp: entry.timestamp,
+        };
+      }
+      yield* providerSubagentEvents;
+    } finally {
+      // The transcript on disk is the provider's history, not a one-shot queue. Reload agent
+      // reconciles right after re-importing that same history, so a later read must replay it
+      // again instead of looking like the provider dropped every turn.
+      this.historyReady = null;
     }
-    yield* providerSubagentEvents;
   }
 
   async getAvailableModes(): Promise<AgentMode[]> {
@@ -3969,6 +3990,26 @@ class ClaudeAgentSession implements AgentSession {
   }
 
   async close(): Promise<void> {
+    // Resolved before anything can remove the one-time folder.
+    const scratch =
+      this.persistSession === false && this.config.remoteInference
+        ? scratchTranscriptDir(this.config.cwd, claudeConfigDir(this.harnessEnvironment))
+        : null;
+    try {
+      await this.closeRuntime();
+    } finally {
+      if (scratch) {
+        await removeScratchTranscriptDir(scratch).catch((error: unknown) => {
+          this.logger.warn(
+            { err: error, path: scratch },
+            "Failed to delete one-time Claude transcript",
+          );
+        });
+      }
+    }
+  }
+
+  private async closeRuntime(): Promise<void> {
     this.logger.trace(
       {
         agentId: this.agentId,
@@ -4000,28 +4041,25 @@ class ClaudeAgentSession implements AgentSession {
     this.sidechainTracker.clear();
     this.settledSubagentToolCalls.clear();
     this.taskProtocolSource.reset();
+    const childToTerminate = this.childProcess;
+    this.childProcess = null;
     this.input?.end();
-    this.query?.close?.();
-    // close() already terminates the SDK query. Its control plane is no longer
-    // available; waiting for interrupt/return here delays our process-tree cleanup
-    // beyond the daemon's close deadline when the provider stops answering.
-    this.detachQuery();
-    // Terminate the entire process tree (claude + MCP children) to prevent
-    // orphan accumulation. The SDK's internal cleanup may only kill the
-    // direct child process.
-    if (this.childProcess) {
-      const result = await terminateWithTreeKill(this.childProcess, {
+    // Amble: terminate the entire process tree before query.close() aborts the direct
+    // Claude process, so Windows taskkill /T can still walk live bash/cmd/python/git children.
+    if (childToTerminate) {
+      const result = await terminateWithTreeKill(childToTerminate, {
         gracefulTimeoutMs: 2_000,
         forceTimeoutMs: 2_000,
       });
       if (result === "kill-timeout") {
         this.logger.warn(
-          { pid: this.childProcess.pid, agentId: this.agentId },
+          { pid: childToTerminate.pid, agentId: this.agentId },
           "Claude process tree did not report exit after SIGKILL",
         );
       }
-      this.childProcess = null;
     }
+    this.query?.close?.();
+    this.detachQuery();
     if (this.persistSession === false && this.claudeSessionId) {
       // Claude Code currently ignores --no-session-persistence outside --print mode
       // (see `claude --help`), so the SDK's persistSession=false is silently dropped
@@ -4669,7 +4707,11 @@ class ClaudeAgentSession implements AgentSession {
             queryFactory: this.queryFactory,
             onChildProcess: (child) => {
               this.childProcess = child;
-              child.once("exit", (code, signal) => this.handleRuntimeExit(child, code, signal));
+              recordChildSpawnTimestamp(child);
+              child.once("exit", (code, signal) => {
+                recordChildExitTimestamp(child);
+                this.handleRuntimeExit(child, code, signal);
+              });
             },
           },
         ),
@@ -5412,6 +5454,13 @@ class ClaudeAgentSession implements AgentSession {
     code: number | null,
     signal: NodeJS.Signals | null,
   ): void {
+    // Amble: if claude.exe exits or crashes with Windows children still alive, reap them.
+    if (process.platform === "win32" && child.pid !== undefined && child.pid > 4) {
+      const lifespan = readChildLifespan(child);
+      if (lifespan) {
+        void reapWindowsOrphanedDescendants(child.pid, lifespan).catch(() => undefined);
+      }
+    }
     if (this.closed || this.childProcess !== child) {
       return;
     }
@@ -5678,6 +5727,9 @@ class ClaudeAgentSession implements AgentSession {
 
   private async routeSdkMessageFromPump(message: SDKMessage): Promise<void> {
     this.observeRateLimitUsage(message);
+    const turnRunning = Boolean(this.activeForegroundTurnId || this.autonomousTurn);
+    for (const event of this.apiRetryLine.observe(message, turnRunning))
+      this.notifySubscribers(event);
     await this.routeSdkMessage(message);
   }
 
@@ -6929,6 +6981,7 @@ class ClaudeAgentSession implements AgentSession {
   };
 
   private notifySubscribers(event: AgentStreamEvent): void {
+    for (const settled of this.apiRetryLine.settleFor(event)) this.notifySubscribers(settled);
     const turnId =
       getAgentStreamEventTurnId(event) ?? this.activeForegroundTurnId ?? this.autonomousTurn?.id;
     if (turnId && this.isTerminalTurnEvent(event)) {
@@ -8337,10 +8390,30 @@ function readSteeredPromptHistoryItem(entry: ClaudeHistoryEntry): AgentTimelineI
   if (entry.type !== "attachment") return null;
   const attachment = toObjectRecord(entry.attachment);
   if (attachment?.type !== "queued_command" || attachment.commandMode !== "prompt") return null;
-  const text = extractUserMessageText(attachment.prompt);
-  if (!text) return null;
   const messageId = readTrimmedString(attachment.source_uuid);
-  return { type: "user_message", text, ...(messageId ? { messageId } : {}) };
+  return buildClaudeHistoryUserMessage(attachment.prompt, messageId ?? null);
+}
+
+/** A person's message from the transcript, with its pictures. It may be pictures alone. */
+function buildClaudeHistoryUserMessage(
+  content: unknown,
+  messageId: string | null,
+): AgentTimelineItem | null {
+  const text = extractUserMessageText(content) ?? "";
+  const images = (Array.isArray(content) ? content : []).flatMap((block) => {
+    const record = toObjectRecord(block);
+    const source = record?.type === "image" ? toObjectRecord(record.source) : null;
+    const data = readTrimmedString(source?.data);
+    const mimeType = readTrimmedString(source?.media_type);
+    return source?.type === "base64" && data && mimeType ? [{ data, mimeType }] : [];
+  });
+  if (!text && images.length === 0) return null;
+  return {
+    type: "user_message",
+    text,
+    ...(messageId ? { messageId } : {}),
+    ...(images.length ? { images } : {}),
+  };
 }
 
 export async function convertClaudeHistoryEntry(
@@ -8376,14 +8449,8 @@ export async function convertClaudeHistoryEntry(
   const timeline: AgentTimelineItem[] = [];
 
   if (entry.type === "user") {
-    const text = extractUserMessageText(content);
-    if (text) {
-      timeline.push({
-        type: "user_message",
-        text,
-        ...(userMessageId ? { messageId: userMessageId } : {}),
-      });
-    }
+    const userMessage = buildClaudeHistoryUserMessage(content, userMessageId);
+    if (userMessage) timeline.push(userMessage);
   }
 
   if (hasToolBlock && normalizedBlocks) {
@@ -8567,8 +8634,17 @@ async function collectRecentClaudeSessions(
   return candidates.sort((a, b) => b.mtime.getTime() - a.mtime.getTime()).slice(0, limit);
 }
 
+const CLAUDE_SESSION_UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function resolveClaudeSessionIdFromFilePath(filePath: string): string | null {
+  const stem = path.basename(filePath, ".jsonl");
+  return CLAUDE_SESSION_UUID_PATTERN.test(stem) ? stem : null;
+}
+
 interface ClaudeSessionDescriptorAccumulator {
   sessionId: string | null;
+  hasFileSessionId: boolean;
   cwd: string | null;
   customTitle: string | null;
   aiTitle: string | null;
@@ -8587,7 +8663,7 @@ function shouldParseClaudeSessionDescriptorLine(
 ): boolean {
   return (
     CLAUDE_IMPORT_DESCRIPTOR_RECORD_PATTERN.test(line) ||
-    (!acc.sessionId && CLAUDE_SESSION_ID_KEY_PATTERN.test(line)) ||
+    (!acc.hasFileSessionId && CLAUDE_SESSION_ID_KEY_PATTERN.test(line)) ||
     (!acc.cwd && CLAUDE_CWD_KEY_PATTERN.test(line))
   );
 }
@@ -8606,7 +8682,10 @@ function applyClaudeSessionEntryToAccumulator(
   if (entry.type === "user" && isSyntheticUserEntry(entry)) {
     return;
   }
-  if (!acc.sessionId && typeof entry.sessionId === "string") {
+  // Claude Code identifies transcripts by `<sessionId>.jsonl`. Forked transcripts start with
+  // copied parent lines carrying the parent's `sessionId`, so a UUID filename stem is
+  // authoritative; non-UUID filenames fall back to the latest non-empty entry `sessionId`.
+  if (!acc.hasFileSessionId && typeof entry.sessionId === "string" && entry.sessionId.trim()) {
     acc.sessionId = entry.sessionId;
   }
   if (!acc.cwd && typeof entry.cwd === "string") {
@@ -8638,8 +8717,10 @@ async function parseClaudeSessionDescriptor(
   mtime: Date,
   signal: AbortSignal,
 ): Promise<ImportableProviderSession | null> {
+  const fileSessionId = resolveClaudeSessionIdFromFilePath(filePath);
   const acc: ClaudeSessionDescriptorAccumulator = {
-    sessionId: null,
+    sessionId: fileSessionId,
+    hasFileSessionId: fileSessionId !== null,
     cwd: null,
     customTitle: null,
     aiTitle: null,

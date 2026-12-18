@@ -21,7 +21,11 @@ vi.mock("expo-router", () => ({
   Redirect: () => null,
   Stack: Object.assign(() => null, { Screen: () => null, Protected: () => null }),
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 const fixture = vi.hoisted(() => ({
   dark: false,
   install: vi.fn(),
@@ -40,6 +44,7 @@ vi.mock("./use-addon-manage", () => ({
   }),
 }));
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
   useTranslation: () => ({
     t: (key: string, values: Record<string, unknown> = {}) => {
       const value = key.startsWith("extensionDemo.")

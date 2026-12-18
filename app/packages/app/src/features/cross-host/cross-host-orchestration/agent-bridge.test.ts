@@ -1257,6 +1257,22 @@ describe("cross-host create resolves its root from the authorized target workspa
     });
   });
 
+  it("labels the new chat with its creator, and with nothing when no creator is named", async () => {
+    const target = client();
+    await execute(
+      { ...createInput(), parent: { serverId: "srv_source", agentId: "parent-agent" } },
+      () => target as unknown as DaemonClient,
+    );
+    expect(target.createAgent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        labels: { "paseo.parent-agent-id": "parent-agent", "paseo.parent-server-id": "srv_source" },
+      }),
+    );
+    const bare = client();
+    await execute(createInput(), () => bare as unknown as DaemonClient);
+    expect(bare.createAgent.mock.calls[0][0]).not.toHaveProperty("labels");
+  });
+
   it("takes the root from the matching page when the workspace is not on the first page", async () => {
     const target = client();
     target.fetchWorkspaces

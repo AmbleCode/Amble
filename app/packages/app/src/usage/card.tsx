@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { GripVertical, RotateCw } from "lucide-react-native";
+import { RotateCw } from "lucide-react-native";
 import { UsageResetControl } from "./reset-control";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,6 @@ import {
   iconButtonChromeGlyphSize,
   smallIconButtonChromeFrameSize,
 } from "@/components/ui/icon-button-chrome";
-import { DraggableListHandle } from "@/components/draggable-list";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { ToolbarButton, paneContentToolbarIconSize } from "@/components/ui/pane-content-toolbar";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -21,6 +20,7 @@ import { UsageBalanceBar } from "./balance-bar";
 import { isWindowTracked, type ComposerUsageTracking } from "./composer-tracking";
 import { usageCopy } from "./copy";
 import type { UsageDisplay } from "./display";
+import { UsageDragHandle } from "./drag-handle";
 import { formatAgo, formatProviderUsageLabel, formatUsageAccountName } from "./format";
 import { resolveUsageReport, type UsageRefresh } from "./model";
 import { useReportRefresh } from "./queries";
@@ -37,7 +37,6 @@ function statusText(report: UsageReport, t: TFunction): string | null {
 }
 
 const ThemedRotateCw = withUnistyles(RotateCw);
-const ThemedGripVertical = withUnistyles(GripVertical);
 
 /** A card in the user's arrangement: dragged by its handle. */
 export interface UsageCardArrangement {
@@ -104,9 +103,10 @@ export function UsageCard({
     <View style={containerStyle} testID={`usage-report-${entry.id}`}>
       <View style={arrangement ? styles.headerWithHandle : styles.header}>
         {arrangement ? (
-          <UsageCardDragHandle
+          <UsageDragHandle
             name={formatUsageAccountName(entry)}
             visible={arrangement.handleVisible}
+            testID="usage-card-drag-handle"
           />
         ) : null}
         {showProvider ? <UsageSourceIcon svg={entry.icon ?? null} size={14} /> : null}
@@ -259,23 +259,6 @@ function UsageCardBody({
   );
 }
 
-/**
- * Drags the card. It hangs in the card's left padding, so the logo, name and body share one rail
- * and revealing it on hover moves nothing.
- */
-function UsageCardDragHandle({ name, visible }: { name: string; visible: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <DraggableListHandle
-      accessibilityLabel={t("providerUsage.reorderCard", { source: name })}
-      style={visible ? styles.dragHandle : styles.dragHandleHidden}
-      testID="usage-card-drag-handle"
-    >
-      <ThemedGripVertical size={DRAG_GRIP_SIZE} uniProps={extraMutedIconColorMapping} />
-    </DraggableListHandle>
-  );
-}
-
 function CardWindowBar({
   entry,
   window,
@@ -408,21 +391,6 @@ function UsageFreshness({
   );
 }
 
-const DRAG_GRIP_SIZE = 14;
-
-// The handle fills the card's left padding beside the header.
-function dragHandleSlot(spacing: { 4: number }) {
-  return {
-    position: "absolute",
-    left: 0,
-    width: spacing[4],
-    top: 0,
-    bottom: 0,
-    alignItems: "center",
-    justifyContent: "center",
-  } as const;
-}
-
 // The Refresh glyph lands on the card's right rail and the header keeps its text height;
 // the button's larger hitbox overhangs both instead of pushing them.
 function iconHitboxOverhang(compact: boolean) {
@@ -540,8 +508,6 @@ const styles = StyleSheet.create((theme) => ({
     color: theme.colors.popoverForeground,
     fontSize: theme.fontSize.sm,
   },
-  dragHandle: dragHandleSlot(theme.spacing),
-  dragHandleHidden: { ...dragHandleSlot(theme.spacing), opacity: 0 },
   refreshButton: iconHitboxOverhang(false),
   refreshButtonCompact: iconHitboxOverhang(true),
 }));

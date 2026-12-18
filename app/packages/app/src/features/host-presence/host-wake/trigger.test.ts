@@ -37,6 +37,8 @@ function setup(overrides: Partial<HostWakeTriggerDependencies> = {}) {
     now: () => clock,
     cooldownMs: 2000,
     timeoutMs: 5000,
+    retryDelaysMs: [0],
+    reconnectWaitMs: 0,
     ...overrides,
   };
   const trigger = createHostWakeTrigger(deps);
@@ -180,6 +182,87 @@ describe("host wake trigger", () => {
     preparation.resolve();
     await vi.advanceTimersByTimeAsync(1);
     expect(sender.send).not.toHaveBeenCalled();
+  });
+
+  it("retries on a bounded schedule and stops as soon as the host reconnects", async () => {
+    vi.useFakeTimers();
+    let connected = false;
+    const send = vi.fn(async () => 1);
+    const { trigger } = setup({
+      sender: { send },
+      isConnected: () => connected,
+      retryDelaysMs: [0, 1000, 2000, 3000],
+      reconnectWaitMs: 1000,
+      timeoutMs: 8000,
+    });
+    const pending = trigger.wake();
+    await vi.advanceTimersByTimeAsync(999);
+    expect(send).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(send).toHaveBeenCalledTimes(2);
+    connected = true;
+    await vi.advanceTimersByTimeAsync(100);
+    await expect(pending).resolves.toEqual({ status: "sent", count: 1 });
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports no response after the bounded retry window when the host stays offline", async () => {
+    vi.useFakeTimers();
+    const send = vi.fn(async () => 1);
+    const { trigger } = setup({
+      sender: { send },
+      isConnected: () => false,
+      retryDelaysMs: [0, 500, 1000],
+      reconnectWaitMs: 500,
+      timeoutMs: 5000,
+    });
+    const pending = trigger.wake();
+    await vi.advanceTimersByTimeAsync(2000);
+    await expect(pending).resolves.toEqual({ status: "no-response" });
+    expect(send).toHaveBeenCalledTimes(3);
+    expect(trigger.get()).toEqual({ status: "no-response" });
+  });
+
+  it("keeps a successful round when a later retry fails instead of denying the attempt", async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    const send = vi.fn(async () => {
+      calls += 1;
+      if (calls === 2) throw new HostWakeError("WAKE_SEND_FAILED", "");
+      return 1;
+    });
+    const { trigger } = setup({
+      sender: { send },
+      isConnected: () => false,
+      retryDelaysMs: [0, 250],
+      reconnectWaitMs: 0,
+      timeoutMs: 2000,
+    });
+    const pending = trigger.wake();
+    await vi.advanceTimersByTimeAsync(300);
+    await expect(pending).resolves.toEqual({ status: "no-response" });
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it("fails only when every bounded retry fails", async () => {
+    vi.useFakeTimers();
+    const send = vi.fn(async () => {
+      throw new HostWakeError("WAKE_SEND_FAILED", "");
+    });
+    const { trigger } = setup({
+      sender: { send },
+      isConnected: () => false,
+      retryDelaysMs: [0, 250],
+      reconnectWaitMs: 0,
+      timeoutMs: 2000,
+    });
+    const pending = trigger.wake();
+    await vi.advanceTimersByTimeAsync(300);
+    await expect(pending).resolves.toMatchObject({
+      status: "denied",
+      code: "WAKE_SEND_FAILED",
+    });
+    expect(send).toHaveBeenCalledTimes(2);
   });
 
   it("aborts and ignores a result after disposal", async () => {

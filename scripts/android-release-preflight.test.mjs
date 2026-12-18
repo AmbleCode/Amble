@@ -91,7 +91,7 @@ test("Android build resolves staged dependencies and signing probes run before c
   );
   assert.match(
     build,
-    /NODE_PATH: \$\{\{ env\.STAGE \}\}\/app\/node_modules\s+run: node scripts\/foundation-non-apple-release\.mjs android-build/,
+    /NODE_PATH: \$\{\{ env\.STAGE \}\}\/app\/node_modules\n(?:          [A-Z_]+: .+\n)*        run: node scripts\/foundation-non-apple-release\.mjs android-build/,
   );
   // The frozen-source check fails without the locked source-map tooling the other lanes prepare.
   const tooling = build.indexOf(
@@ -415,6 +415,7 @@ test("post-build verification admits exactly the reviewed native module output f
     "paseo-hardware-keyboard/build",
     "paseo-native-trace/build",
     "paseo-press-feedback/build",
+    "paseo-saved-state/build",
     "paseo-scroll/build",
     "paseo-terminal/build",
     "react-native-enriched-markdown/build",
@@ -1028,4 +1029,127 @@ test("an Android-only mobile release skips every iOS job and the store submissio
       !condition(job).includes("android_only"),
       `${job} still runs for android_only`,
     );
+});
+
+test("a version bump keeps the Watch app and leaves App Review to an explicit opt-in", () => {
+  const text = readFileSync(
+    new URL("../.github/workflows/mobile-release.yml", import.meta.url),
+    "utf8",
+  ).replace(/\r\n/g, "\n");
+  assert.match(
+    text,
+    /^      watch_companion:\n        description: [^\n]+\n        type: boolean\n        default: true$/m,
+  );
+  assert.ok(
+    text.includes(
+      "      LYRE_WATCH_COMPANION: ${{ (github.event_name == 'push' || inputs.watch_companion) && '1' || '' }}\n",
+    ),
+  );
+  for (const secret of [
+    "IOS_WATCH_APP_STORE_PROFILE_BASE64",
+    "IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64",
+  ])
+    assert.ok(
+      text.includes(
+        `          ${secret}: \${{ env.LYRE_WATCH_COMPANION == '1' && secrets.${secret} || '' }}\n`,
+      ),
+      secret,
+    );
+  assert.ok(
+    text.includes(
+      "      - name: Submit the TestFlight build for App Review\n        if: vars.IOS_APP_REVIEW == 'submit'\n",
+    ),
+  );
+});
+
+test("the iPhone widgets are signed only when a release asks for them", () => {
+  const text = readFileSync(
+    new URL("../.github/workflows/mobile-release.yml", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    text,
+    /^      home_widgets:\n        description: [^\n]+\n        type: boolean\n        default: false$/m,
+  );
+  assert.ok(
+    text.includes("      LYRE_WIDGETS: ${{ inputs.home_widgets && '1' || '' }}\n"),
+  );
+  const reads = text.match(/secrets\.IOS_WIDGETS_APP_STORE_PROFILE_BASE64/g) ?? [];
+  assert.equal(reads.length, 1);
+  assert.ok(
+    text.includes(
+      "          IOS_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ inputs.home_widgets && secrets.IOS_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}\n",
+    ),
+  );
+  const install = text.indexOf("run: python3 scripts/apple-signing.py install");
+  const step = text.lastIndexOf("- name: Import the App Store distribution signer", install);
+  assert.ok(step >= 0 && text.indexOf("IOS_WIDGETS_APP_STORE_PROFILE_BASE64", step) < install);
+
+  const configure = readFileSync(
+    new URL("../config/apple/configure-ios.rb", import.meta.url),
+    "utf8",
+  );
+  const block = configure.slice(configure.indexOf("widgets_targets = "));
+  assert.ok(block.startsWith("widgets_targets = project.targets.select { |item| item.name == 'AmbleWidgets' }"));
+  assert.ok(block.includes("if ENV['LYRE_WIDGETS'] == '1'"));
+  assert.ok(block.includes("widgets_profile = (settings['widgets'] || {})[widgets_bundle_id]"));
+  for (const setting of [
+    "'CODE_SIGN_STYLE' => 'Manual'",
+    "'PROVISIONING_PROFILE_SPECIFIER' => widgets_profile",
+    "'CURRENT_PROJECT_VERSION' => settings.fetch('buildNumber')",
+    "'MARKETING_VERSION' => display_version",
+  ])
+    assert.ok(block.includes(setting), setting);
+});
+
+test("the iOS payload audit expects the app's own permission wording", async () => {
+  const { iosUsageDescriptions } = await import("./audit-foundation-ios-payload.mjs");
+  const config = readFileSync(
+    new URL("../app/packages/app/app.config.js", import.meta.url),
+    "utf8",
+  );
+  const purpose = (name) =>
+    new RegExp(`const ${name} =\\s*"([^"]+)";`).exec(config)?.[1]?.replaceAll("$(PRODUCT_NAME)", "Amble");
+  assert.equal(iosUsageDescriptions.NSCameraUsageDescription, purpose("cameraPurpose"));
+  assert.equal(iosUsageDescriptions.NSMicrophoneUsageDescription, purpose("microphonePurpose"));
+});
+
+test("the iOS payload audit accepts an extension's own profile and nothing deeper", () => {
+  const audit = readFileSync(
+    new URL("./audit-foundation-ios-payload.mjs", import.meta.url),
+    "utf8",
+  );
+  const source = /const extensionProfile = \/(.+)\/\.test\(relative\);/.exec(audit)?.[1];
+  assert.ok(source);
+  const pattern = new RegExp(source);
+  assert.ok(pattern.test("PlugIns/AmbleWidgets.appex/embedded.mobileprovision"));
+  assert.ok(pattern.test("PlugIns/ShareExtension.appex/embedded.mobileprovision"));
+  assert.ok(!pattern.test("PlugIns/AmbleWidgets.appex/nested/embedded.mobileprovision"));
+  assert.ok(!pattern.test("Frameworks/x.framework/embedded.mobileprovision"));
+  assert.ok(!pattern.test("PlugIns/AmbleWidgets.appex/stray.mobileprovision"));
+});
+
+test("mobile release jobs supply the Google sign-in client ID, which is not committed", () => {
+  const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+  assert.doesNotMatch(read("app/packages/app/eas.json"), /googleusercontent/);
+  assert.doesNotMatch(read("scripts/package-foundation-android.mjs"), /eas\.json'\), 'utf8'/);
+  const build = read(".github/workflows/foundation-android-build.yml");
+  assert.match(build, /environment: mobile-clients/);
+  assert.match(
+    build,
+    /EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: \$\{\{ secrets\.AMBLE_GOOGLE_WEB_CLIENT_ID \}\}\s+run: node scripts\/foundation-non-apple-release\.mjs android-build/,
+  );
+  const workflow = read(".github/workflows/mobile-release.yml");
+  for (const step of [
+    "Generate the iOS project with locked pods",
+    "Archive and export App Store IPA without uploading",
+    "Verify the exact exported app and stage only the IPA",
+  ]) {
+    const start = workflow.indexOf(`- name: ${step}`);
+    assert.match(
+      workflow.slice(start, workflow.indexOf("- name:", start + 1)),
+      /secrets\.AMBLE_GOOGLE_WEB_CLIENT_ID/,
+      step,
+    );
+  }
 });

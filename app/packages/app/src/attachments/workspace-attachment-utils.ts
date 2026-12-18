@@ -6,6 +6,7 @@ import type {
   WorkspaceComposerAttachment,
 } from "@/attachments/types";
 import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import { browserPageHost, formatBrowserPageAttachment } from "./browser-page";
 
 export function isPullRequestContextAttachment(
   attachment: ComposerAttachment | undefined,
@@ -26,6 +27,7 @@ export function isWorkspaceAttachment(
   return (
     attachment?.kind === "review" ||
     attachment?.kind === "browser_element" ||
+    attachment?.kind === "browser_page" ||
     attachment?.kind === "chat_history" ||
     isPullRequestContextAttachment(attachment)
   );
@@ -38,6 +40,7 @@ export function userAttachmentsOnly(
     (attachment): attachment is UserComposerAttachment =>
       attachment.kind !== "review" &&
       attachment.kind !== "browser_element" &&
+      attachment.kind !== "browser_page" &&
       attachment.kind !== "chat_history" &&
       !isPullRequestContextAttachment(attachment),
   );
@@ -52,6 +55,14 @@ export function workspaceAttachmentToSubmitAttachment(
       mimeType: "text/plain",
       title: `Browser element · ${attachment.attachment.tag}`,
       text: attachment.attachment.formatted,
+    };
+  }
+  if (attachment.kind === "browser_page") {
+    return {
+      type: "text",
+      mimeType: "text/plain",
+      title: `Browser page \u00b7 ${browserPageHost(attachment.attachment.url)}`,
+      text: formatBrowserPageAttachment(attachment.attachment),
     };
   }
   if (isPullRequestContextAttachment(attachment)) {

@@ -10,8 +10,10 @@ This folder keeps only the gaps those do not cover, as thin layers over them.
 account (the v0.1.11 layout). A drawer shows the account and its weekly or monthly remaining and
 mounts the full `UsageCard` on first open. Search (`filterUsageReports`) is view state only;
 there are no filter chips.
-Card drag-reordering and the per-card on/off switch (`list.tsx`) are no longer reachable from
-this page; the Refresh and settings controls stay in the section header.
+Providers drag into the user's order, and so do the accounts inside one provider
+(`drag-handle.tsx`). A provider with one open account is dragged by that card's handle, otherwise by
+the handle in its header. Each source's on/off switch is in Usage Settings; the Refresh and settings
+controls stay in the section header.
 
 ## What Amble adds
 
@@ -30,6 +32,8 @@ this page; the Refresh and settings controls stay in the section header.
   host owns identity, credentials and write authorization. Amble-only RPCs and flags
   (`getAgentUsageReport`, `consumeUsageReset`, `readUsageReset`, `usageAgentScope`,
   `COMPAT(usageAgentScope)`) stay for compatibility with older hosts.
+- **Sidebar summary wrapping.** When the accounts' percents no longer fit on one line, the summary
+  wraps onto as many lines as it needs, in equal columns; an icon stays with its percent.
 - **Composer indicator.** `composer-pill.tsx` wraps the context circle. The device's
   **Appearance > Composer indicator > Tracks** preference selects Context & usage (default),
   Context or Usage. `usage.composerWindows` saves a window ID per source; weekly is the default.

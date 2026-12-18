@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useKeyboardFocusSurface } from "@/keyboard";
+import { acquireCtrlRReservation } from "@/desktop/ctrl-r-reservation";
 import type { SendShortcut } from "@/hooks/use-settings";
 import {
   useComposerEditingSession,
@@ -63,6 +64,7 @@ import { useLiveDictationDraft } from "@/composer/input/use-live-dictation-draft
 import { hasFinePointer } from "@/hooks/pointer-capabilities";
 import { DictationOverlay } from "@/components/dictation-controls";
 import { RealtimeVoiceOverlay } from "@/components/realtime-voice-overlay";
+import { useRetainedPanelActive } from "@/components/retained-panel";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { useSessionStore } from "@/stores/session-store";
 import { useVoiceOptional } from "@/contexts/voice-context";
@@ -96,6 +98,7 @@ import { composerMinInputHeight } from "@/constants/presentation";
 import { supportsTouchHaptics } from "@/constants/touch-timing";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useComposerKeyboardScope } from "@/composer/keyboard-scope";
+import { ToolbarWithNotes } from "@/composer/agent-controls/toolbar-notes";
 import { RenderProfile } from "@/utils/render-profiler";
 import { useComposerHeight } from "./height";
 import { ComposerInputPresentation } from "./presentation";
@@ -158,6 +161,10 @@ export interface ComposerKeyPressEvent {
   key: string;
   /** Shift, Alt, Ctrl, or Meta was held. */
   hasModifier: boolean;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
   preventDefault: () => void;
   input: ComposerInputSnapshot;
 }
@@ -503,6 +510,10 @@ function handleDesktopKeyPressImpl(
     const handled = ctx.onKeyPressCallback({
       key: event.nativeEvent.key,
       hasModifier: Boolean(shiftKey || metaKey || ctrlKey || altKey),
+      ctrlKey: Boolean(ctrlKey),
+      metaKey: Boolean(metaKey),
+      altKey: Boolean(altKey),
+      shiftKey: Boolean(shiftKey),
       preventDefault: () => event.preventDefault(),
       input: ctx.input,
     });
@@ -620,7 +631,14 @@ function useAutoFocusOnWebEffect(
   useEffect(() => {
     if (!isWeb || !autoFocus) return;
     return focusWithRetries({
-      focus: () => textInputRef.current?.focus(),
+      focus: () => {
+        // A composer that mounts behind an open sheet leaves the keyboard with the sheet. Taking it
+        // trips the sheet's focus trap, which then parks focus on its Close button.
+        const element = getTextInputNativeElement(textInputRef.current);
+        const modal = document.activeElement?.closest('[aria-modal="true"]');
+        if (modal && !modal.contains(element)) return;
+        textInputRef.current?.focus();
+      },
       isFocused: () => {
         const element = getTextInputNativeElement(textInputRef.current);
         const active = typeof document !== "undefined" ? document.activeElement : null;
@@ -1438,6 +1456,10 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     const focusInputKeys = useShortcutKeys("focus-message-input");
     const [isInputFocused, setIsInputFocused] = useState(false);
     useKeyboardFocusSurface("message-input", isInputFocused && isPaneFocused);
+    useEffect(() => {
+      if (!supportsConfigurableComposerSendKeys || !isInputFocused || readOnly || disabled) return;
+      return acquireCtrlRReservation();
+    }, [disabled, isInputFocused, readOnly]);
     // Web text is DOM-owned between deferred draft publications. The action button only needs
     // this boundary, so publish empty/non-empty transitions without rerendering for every key.
     const initialHasLiveText = value.trim().length > 0;
@@ -1787,6 +1809,15 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       }
       sendAfterTranscriptRef.current = false;
     }, [dictationStatus, isDictating, isDictationProcessing]);
+
+    // A chat that is switched away from stays mounted, so its microphone would keep recording
+    // unseen. Finish there instead: the words stay in that chat's draft, unsent.
+    const isPanelActive = useRetainedPanelActive();
+    useEffect(() => {
+      if (isPanelActive || !isDictating) return;
+      sendAfterTranscriptRef.current = false;
+      void confirmDictation();
+    }, [isPanelActive, isDictating, confirmDictation]);
 
     useEffect(() => {
       if (showRealtimeOverlay) {
@@ -2411,54 +2442,57 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
               {t(`message.dictation.${dictationStartError}`)}
             </Text>
           ) : null}
-          <View
-            style={isFullscreen ? styles.hiddenToolbar : buttonRowStyle}
-            onLayout={handleRowLayout}
-          >
-            {/* Toolbar left: attachment button + agent controls */}
-            <View style={styles.leftButtonGroup}>
-              {!isFullscreen && (
-                <AttachmentDropdown
-                  visible={mode.showAttachments}
-                  isConnected={isConnected}
-                  disabled={disabled}
-                  attachButtonStyle={attachButtonStyle}
-                  renderAttachButtonIcon={renderAttachButtonIcon}
-                  attachmentMenuItems={attachmentMenuItems}
-                  addAttachmentLabel={t("composer.input.addAttachment")}
-                />
-              )}
-              {leftContent}
-            </View>
-
-            {/* Right: dictation, then the trailing action (voice mode, send or stop) */}
-            {!isFullscreen && (
-              <View style={styles.rightButtonGroup}>
-                {beforeVoiceContent}
-                <FittingVoiceControls
-                  condensed={condenseVoiceControls}
-                  label={voiceMenuLabel}
-                  icon={voiceMenuIcon}
-                  style={voiceButtonStyle}
-                >
-                  <VoiceButtonTooltip
-                    visible={mode.showVoice}
-                    onVoicePress={handleVoicePress}
-                    isDictationStartEnabled={isDictationStartEnabled}
-                    voiceButtonAccessibilityLabel={voiceButtonAccessibilityLabel}
-                    voiceButtonStyle={voiceButtonStyle}
-                    renderVoiceButtonIcon={renderVoiceButtonIcon}
-                    voiceTooltipText={voiceTooltipText}
-                    isRealtimeVoiceForCurrentAgent={isRealtimeVoiceForCurrentAgent}
-                    voiceMuteToggleKeys={voiceMuteToggleKeys}
-                    dictationToggleKeys={dictationToggleKeys}
+          <ToolbarWithNotes style={isFullscreen ? styles.hiddenToolbar : undefined}>
+            <View
+              testID="message-input-controls-bar"
+              style={buttonRowStyle}
+              onLayout={handleRowLayout}
+            >
+              {/* Toolbar left: attachment button + agent controls */}
+              <View style={styles.leftButtonGroup}>
+                {!isFullscreen && (
+                  <AttachmentDropdown
+                    visible={mode.showAttachments}
+                    isConnected={isConnected}
+                    disabled={disabled}
+                    attachButtonStyle={attachButtonStyle}
+                    renderAttachButtonIcon={renderAttachButtonIcon}
+                    attachmentMenuItems={attachmentMenuItems}
+                    addAttachmentLabel={t("composer.input.addAttachment")}
                   />
-                  {inlineVoiceModeContent}
-                </FittingVoiceControls>
-                <View style={styles.trailingDisc}>{sendButton}</View>
+                )}
+                {leftContent}
               </View>
-            )}
-          </View>
+
+              {/* Right: dictation, then the trailing action (voice mode, send or stop) */}
+              {!isFullscreen && (
+                <View style={styles.rightButtonGroup}>
+                  {beforeVoiceContent}
+                  <FittingVoiceControls
+                    condensed={condenseVoiceControls}
+                    label={voiceMenuLabel}
+                    icon={voiceMenuIcon}
+                    style={voiceButtonStyle}
+                  >
+                    <VoiceButtonTooltip
+                      visible={mode.showVoice}
+                      onVoicePress={handleVoicePress}
+                      isDictationStartEnabled={isDictationStartEnabled}
+                      voiceButtonAccessibilityLabel={voiceButtonAccessibilityLabel}
+                      voiceButtonStyle={voiceButtonStyle}
+                      renderVoiceButtonIcon={renderVoiceButtonIcon}
+                      voiceTooltipText={voiceTooltipText}
+                      isRealtimeVoiceForCurrentAgent={isRealtimeVoiceForCurrentAgent}
+                      voiceMuteToggleKeys={voiceMuteToggleKeys}
+                      dictationToggleKeys={dictationToggleKeys}
+                    />
+                    {inlineVoiceModeContent}
+                  </FittingVoiceControls>
+                  <View style={styles.trailingDisc}>{sendButton}</View>
+                </View>
+              )}
+            </View>
+          </ToolbarWithNotes>
         </>
       ),
       [

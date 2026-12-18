@@ -20,6 +20,30 @@ export const EventTriggerFiltersSchema = z.strictObject({
   project: FilterValue.optional(),
   conclusion: FilterValue.optional(),
 });
+
+// COMPAT(eventTriggerSenders): added in 0.2.6. Who may start a GitHub or Linear trigger. A host
+// without `features.eventTriggerSenders` cannot hold this and is never sent it; a trigger on such a
+// host admits any sender. A host with it admits nobody until the Owner has said who.
+export const EVENT_TRIGGER_SENDERS_MAX = 50;
+/** GitHub's own names for how an author relates to a repository. */
+export const EVENT_TRIGGER_ASSOCIATIONS = [
+  "OWNER",
+  "MEMBER",
+  "COLLABORATOR",
+  "CONTRIBUTOR",
+  "FIRST_TIME_CONTRIBUTOR",
+  "FIRST_TIMER",
+  "MANNEQUIN",
+  "NONE",
+] as const;
+export const EventTriggerSendersSchema = z.strictObject({
+  /** GitHub logins or Linear user ids. `*` is everyone. An empty list admits nobody. */
+  users: z.array(z.string().trim().min(1).max(100)).max(EVENT_TRIGGER_SENDERS_MAX).optional(),
+  /** GitHub only. Narrows together with `users` when both are present. */
+  associations: z.array(z.enum(EVENT_TRIGGER_ASSOCIATIONS)).min(1).max(8).optional(),
+});
+export type EventTriggerSenders = z.infer<typeof EventTriggerSendersSchema>;
+
 const Name = z.string().trim().min(1).max(EVENT_TRIGGER_NAME_MAX);
 const Instruction = z.string().trim().min(1).max(EVENT_TRIGGER_INSTRUCTION_MAX);
 const Days = z.number().int().min(1).max(EVENT_TRIGGER_MAX_DAYS);
@@ -36,6 +60,7 @@ export const EventTriggerSourceInputSchema = z.discriminatedUnion("kind", [
     secret: z.string().min(8).max(256),
     events: z.array(EventName).min(1).max(16),
     filters: EventTriggerFiltersSchema,
+    senders: EventTriggerSendersSchema.optional(),
   }),
 ]);
 
@@ -60,6 +85,7 @@ export const EventTriggersRequestSchema = z.discriminatedUnion("action", [
     /** Vendor triggers only. The Act / Only tell me choice is fixed at creation. */
     events: z.array(EventName).min(1).max(16).optional(),
     filters: EventTriggerFiltersSchema.optional(),
+    senders: EventTriggerSendersSchema.optional(),
     expiresInDays: Days.optional(),
   }),
   z.strictObject({ action: z.literal("set_enabled"), id: TriggerId, enabled: z.boolean() }),
@@ -88,11 +114,14 @@ export const EventTriggerViewSchema = z.object({
       provider: z.enum(EVENT_TRIGGER_VENDORS),
       events: z.array(z.string().max(81)).max(16),
       filters: EventTriggerFiltersSchema,
+      /** Absent on a GitHub or Linear trigger until the Owner says who may start it. */
+      senders: z.object(EventTriggerSendersSchema.shape).optional(),
       hasSecret: z.literal(true),
     }),
   ]),
   /** on: admits deliveries. paused: Owner turned it off. expired: past its expiry. review: the task
-   * changed outside this editor and needs the Owner's review. gone: the task is no longer active. */
+   * changed outside this editor, or nobody has said who may start it, and it needs the Owner's review.
+   * gone: the task is no longer active. */
   state: z.enum(["on", "paused", "expired", "review", "gone"]),
   expiresAt: z.string().max(40),
   deliveries: z.number().int().min(0),

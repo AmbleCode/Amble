@@ -133,6 +133,26 @@ const ownerRequire = createRequire(process.argv[1]);
   );
 }
 
+// Release signing appends a certificate table to an x64 PE and rewrites its checksum and security
+// directory entry. Everything else must still be the built helper, byte for byte.
+function matchesBuiltHelper(packaged, built) {
+  if (packaged.equals(built)) return true;
+  const optional = packaged.readUInt32LE(0x3c) + 24;
+  const checksum = optional + 64;
+  const directory = optional + 144;
+  const table = packaged.readUInt32LE(directory);
+  const size = packaged.readUInt32LE(directory + 4);
+  if (!size || table < built.length || table - built.length > 7) return false;
+  if (table + size !== packaged.length || built.readUInt32LE(directory + 4)) return false;
+  const unsigned = Buffer.from(packaged.subarray(0, table));
+  const expected = Buffer.concat([built, Buffer.alloc(table - built.length)]);
+  for (const bytes of [unsigned, expected]) {
+    bytes.fill(0, checksum, checksum + 4);
+    bytes.fill(0, directory, directory + 8);
+  }
+  return unsigned.equals(expected);
+}
+
 function requireImageSource(bytes, name, sourceFeaturePath, protectedHashes) {
   if (protectedHashes) {
     if (hash(bytes) !== protectedHashes.get(name)) fail();
@@ -185,7 +205,11 @@ function auditPackagedImageArtifacts({
         if (asar.statFile(archive, path.normalize(archiveName), false).unpacked !== true) fail();
         const bytes = regularFile(resources, `app.asar.unpacked/${archiveName}`);
         requireX64Pe(bytes);
-        if (sourceFeaturePath && !bytes.equals(regularFile(sourceFeaturePath, relative))) fail();
+        if (
+          sourceFeaturePath &&
+          !matchesBuiltHelper(bytes, regularFile(sourceFeaturePath, relative))
+        )
+          fail();
         artifacts.push({ name: archiveName, bytes: bytes.length, sha256: hash(bytes) });
       }
     }

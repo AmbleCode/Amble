@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { FormTextInput } from "@/components/ui/form-field";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { SettingsGroup } from "@/components/settings/headings/settings-group";
+import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { RetainedPanelActivity, useRetainedPanelActive } from "@/components/retained-panel";
 import { useAppActivelyVisible } from "@/hooks/use-app-visible";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -121,75 +122,77 @@ function ScopedDocuments({
       trailing={refreshAction}
       testID="project-ai-documents"
     >
-      <FormTextInput
-        initialValue={search}
-        onChangeText={setSearch}
-        size={size}
-        accessibilityLabel={copy("search", "Find an AI document")}
-        placeholder={copy("search", "Find an AI document")}
-        testID="ai-documents-search"
-      />
-      {inventory.isFetching ? (
-        <Text style={styles.hint} accessibilityLiveRegion="polite">
-          {copy("loading", "Finding AI documents…")}
-        </Text>
-      ) : null}
-      {unavailable ? (
-        <Text style={styles.hint} accessibilityRole="alert">
-          {copy(
-            "unavailable",
-            "Some locations could not be checked. Reconnect to this computer and refresh. (AI_DOCUMENT_DISCOVERY_UNAVAILABLE)",
-          )}
-        </Text>
-      ) : null}
-      {inventory.data?.limited ? (
+      <SettingsSection title={copy("title", "AI documents")} heading={false} flush>
+        <FormTextInput
+          initialValue={search}
+          onChangeText={setSearch}
+          size={size}
+          accessibilityLabel={copy("search", "Find an AI document")}
+          placeholder={copy("search", "Find an AI document")}
+          testID="ai-documents-search"
+        />
+        {inventory.isFetching ? (
+          <Text style={styles.hint} accessibilityLiveRegion="polite">
+            {copy("loading", "Finding AI documents…")}
+          </Text>
+        ) : null}
+        {unavailable ? (
+          <Text style={styles.hint} accessibilityRole="alert">
+            {copy(
+              "unavailable",
+              "Some locations could not be checked. Reconnect to this computer and refresh. (AI_DOCUMENT_DISCOVERY_UNAVAILABLE)",
+            )}
+          </Text>
+        ) : null}
+        {inventory.data?.limited ? (
+          <Text style={styles.hint}>
+            {copy(
+              "limited",
+              "The search reached a limit or skipped files. Use Files to browse further.",
+            )}
+          </Text>
+        ) : null}
+        <View style={settingsStyles.card}>
+          <ScrollView
+            style={styles.list}
+            nestedScrollEnabled
+            keyboardShouldPersistTaps="handled"
+            testID="ai-documents-list"
+          >
+            {rows.map(({ path, open }, index) => (
+              <View key={path} style={[settingsStyles.row, index > 0 && settingsStyles.rowBorder]}>
+                <View style={styles.details}>
+                  <Text style={settingsStyles.rowTitle}>{path.split("/").at(-1)}</Text>
+                  <Text style={styles.path} selectable>
+                    {path}
+                  </Text>
+                </View>
+                <Button
+                  variant="outline"
+                  size={size}
+                  onPress={open}
+                  disabled={!active}
+                  accessibilityLabel={t("projectAiDocuments.editNamed", {
+                    defaultValue: "Edit {{path}}",
+                    path,
+                  })}
+                >
+                  {copy("edit", "Edit")}
+                </Button>
+              </View>
+            ))}
+            {paths.length === 0 && !inventory.isFetching ? (
+              <Text style={styles.empty}>{emptyLabel}</Text>
+            ) : null}
+          </ScrollView>
+        </View>
         <Text style={styles.hint}>
           {copy(
-            "limited",
-            "The search reached a limit or skipped files. Use Files to browse further.",
+            "scope",
+            "Searches this project, including nested instruction files and common agent folders. Nested search uses the same exclusions as Files.",
           )}
         </Text>
-      ) : null}
-      <View style={settingsStyles.card}>
-        <ScrollView
-          style={styles.list}
-          nestedScrollEnabled
-          keyboardShouldPersistTaps="handled"
-          testID="ai-documents-list"
-        >
-          {rows.map(({ path, open }, index) => (
-            <View key={path} style={[settingsStyles.row, index > 0 && settingsStyles.rowBorder]}>
-              <View style={styles.details}>
-                <Text style={settingsStyles.rowTitle}>{path.split("/").at(-1)}</Text>
-                <Text style={styles.path} selectable>
-                  {path}
-                </Text>
-              </View>
-              <Button
-                variant="outline"
-                size={size}
-                onPress={open}
-                disabled={!active}
-                accessibilityLabel={t("projectAiDocuments.editNamed", {
-                  defaultValue: "Edit {{path}}",
-                  path,
-                })}
-              >
-                {copy("edit", "Edit")}
-              </Button>
-            </View>
-          ))}
-          {paths.length === 0 && !inventory.isFetching ? (
-            <Text style={styles.empty}>{emptyLabel}</Text>
-          ) : null}
-        </ScrollView>
-      </View>
-      <Text style={styles.hint}>
-        {copy(
-          "scope",
-          "Searches this project, including nested instruction files and common agent folders. Nested search uses the same exclusions as Files.",
-        )}
-      </Text>
+      </SettingsSection>
       {selected && panelActive && online ? (
         <RetainedPanelActivity active={active}>
           <DocumentEditorSheet
@@ -211,11 +214,7 @@ const styles = StyleSheet.create((theme) => ({
   list: { maxHeight: 320, flexGrow: 0 },
   details: { flex: 1, minWidth: 0, marginRight: theme.spacing[3] },
   path: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm, flexShrink: 1 },
-  hint: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.sm,
-    marginTop: theme.spacing[2],
-  },
+  hint: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   empty: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,

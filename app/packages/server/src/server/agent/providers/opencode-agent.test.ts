@@ -6134,6 +6134,40 @@ describe("OpenCode provider subagent contract", () => {
     await parent.close();
   });
 
+  test("leaves a command with no way back to a person, even with auto accept on", async () => {
+    const runtime = new TestOpenCodeHarness();
+    const openCodeClient = new TestOpenCodeClient();
+    openCodeClient.sessionCreateResponse = { data: { id: "ses_floor" } };
+    runtime.enqueueClient(openCodeClient);
+    const client = new OpenCodeAgentClient(createTestLogger(), undefined, {
+      serverManager: runtime,
+      createClient: runtime.createClient,
+    });
+    const session = await client.createSession({
+      provider: "opencode",
+      cwd: "/workspace/repo",
+      providerOptions: { auto_accept: true },
+    });
+    session.subscribe(() => undefined);
+
+    openCodeClient.emitEvent({
+      type: "permission.asked",
+      properties: {
+        id: "perm_floor",
+        sessionID: "ses_floor",
+        permission: "bash",
+        patterns: ["shutdown /s /t 3600"],
+        metadata: {},
+      },
+    });
+
+    await vi.waitFor(() =>
+      expect(session.getPendingPermissions().map((request) => request.id)).toEqual(["perm_floor"]),
+    );
+    expect(openCodeClient.calls.permissionReply).toEqual([]);
+    await session.close();
+  });
+
   test("forwards provider child questions through the parent session", async () => {
     const runtime = new TestOpenCodeHarness();
     const parentClient = new TestOpenCodeClient();

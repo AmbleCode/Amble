@@ -1,4 +1,15 @@
 import { createHash, randomUUID } from "node:crypto";
+import { BotsMemoryMarksSchema, planMemoryMark, type BotsMemoryMarks } from "./memory-marks.js";
+import {
+  BOT_MEMORY_HISTORY_CAP,
+  BotsMemoryHistoryStateSchema,
+  emptyMemoryHistory,
+  memorySnapshotOf,
+  sameMemorySnapshot,
+  type BotsMemoryHistoryEntry,
+  type BotsMemoryHistoryState,
+  type BotsMemorySnapshot,
+} from "./memory-history.js";
 import { rankMemories } from "./recall-rank.js";
 import {
   LEARNING_PENDING_CAP,
@@ -24,10 +35,19 @@ import {
 import {
   BotsSkillGrantsSchema,
   emptySkillGrants,
+  skillContentDigest,
   skillGrantKey,
   storedGrantKey,
   type BotsSkillGrants,
 } from "./skill-grants.js";
+import {
+  BOT_PLAYBOOKS_PER_BOT_CAP,
+  BotsPlaybooksStateSchema,
+  cleanPlaybookInput,
+  emptyPlaybooks,
+  type BotsPlaybooksState,
+} from "./playbooks.js";
+import { scanSkillText } from "../../../agent-learning/skill-authoring/skill-guard.js";
 import {
   BotsKnowledgeError,
   BotsKnowledgeStateSchema,
@@ -78,6 +98,11 @@ interface KnowledgeOperationContext {
 }
 
 /** Host metadata only. Research execution, canonical chat and skills retain their Amble owners. */
+/** Pinned memories sort first; the rest keep their order. */
+function pinnedFirst<T extends { id: string }>(rows: T[], pinned: ReadonlySet<string>): T[] {
+  return rows.toSorted((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
+}
+
 export class BotsKnowledgeService {
   private tail: Promise<unknown> = Promise.resolve();
   private readonly now: () => number;
@@ -383,11 +408,14 @@ export class BotsKnowledgeService {
         binding: binding ?? null,
         latestCapture: captures.findLast((row) => row.origin.agentId === request.agentId) ?? null,
         archive: captures.filter((row) => row.archived),
-        memories: state.memories.filter(
-          (row) =>
-            row.origin.dotId === pageBinding.dotId &&
-            !row.deleted &&
-            (access.actor === "owner" || (binding?.policy.memory && row.enabled)),
+        memories: pinnedFirst(
+          state.memories.filter(
+            (row) =>
+              row.origin.dotId === pageBinding.dotId &&
+              !row.deleted &&
+              (access.actor === "owner" || (binding?.policy.memory && row.enabled)),
+          ),
+          await this.pinnedIds(access),
         ),
         proposals: state.proposals.filter(
           (row) =>
@@ -477,14 +505,7 @@ export class BotsKnowledgeService {
     if ((request.generation ?? 0) !== state.generation) fail("BOT_KNOWLEDGE_RETIRED");
     const previous = state.memories.find((row) => row.id === request.memoryId);
     if (previous) own(previous);
-    if (
-      previous &&
-      !previous.deleted &&
-      previous.revision === request.expectedRevision + 1 &&
-      previous.title === request.title &&
-      previous.text === request.text &&
-      previous.enabled === request.enabled
-    )
+    if (previous && isReplayedMemorySave(previous, request))
       return { type: "memory", memory: previous };
     if ((previous?.revision ?? 0) !== request.expectedRevision || previous?.deleted)
       fail("BOT_KNOWLEDGE_CONFLICT");
@@ -498,9 +519,19 @@ export class BotsKnowledgeService {
       updatedAt: this.now(),
       origin: previous?.origin ?? this.origin(access, approved),
     };
+    const before = previous && !previous.deleted ? memorySnapshotOf(previous) : null;
+    await this.unarchive(access, memory);
     this.invalidateDotBindings(state, memory.origin.dotId);
     if (previous) state.memories[state.memories.indexOf(previous)] = memory;
     else state.memories.push(memory);
+    await this.recordMemoryChange(access, {
+      dotId: memory.origin.dotId,
+      memoryId: memory.id,
+      actor: "owner",
+      action: before ? "edit" : "create",
+      before,
+      after: memorySnapshotOf(memory),
+    });
     return commit({ type: "memory", memory });
   }
 
@@ -534,6 +565,160 @@ export class BotsKnowledgeService {
       this.ports.invalidateAgent?.(agentId);
   }
 
+  private async loadMarks(access: BotsKnowledgeAccess): Promise<BotsMemoryMarks> {
+    const store = this.ports.memoryMarks;
+    if (!store) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const parsed = BotsMemoryMarksSchema.safeParse(
+      (await store.load(access.ownerId)) ?? { version: 1, marks: [] },
+    );
+    if (!parsed.success) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    return parsed.data;
+  }
+
+  private async loadMemoryHistory(access: BotsKnowledgeAccess): Promise<BotsMemoryHistoryState> {
+    const store = this.ports.memoryHistory;
+    if (!store) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const parsed = BotsMemoryHistoryStateSchema.safeParse(
+      (await store.load(access.ownerId)) ?? emptyMemoryHistory(),
+    );
+    if (!parsed.success) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    return parsed.data;
+  }
+
+  private async recordMemoryChange(
+    access: BotsKnowledgeAccess,
+    input: {
+      dotId: string;
+      memoryId: string;
+      actor: "owner" | "bot";
+      action: "create" | "edit" | "delete" | "approve";
+      before: BotsMemorySnapshot | null;
+      after: BotsMemorySnapshot | null;
+    },
+  ): Promise<void> {
+    const store = this.ports.memoryHistory;
+    if (!store) return;
+    const state = await this.loadMemoryHistory(access);
+    const entry = {
+      id: randomUUID(),
+      ...input,
+      at: this.now(),
+      undoneAt: null,
+    };
+    const entries = [...state.entries, entry].slice(-BOT_MEMORY_HISTORY_CAP);
+    const next = BotsMemoryHistoryStateSchema.safeParse({ version: 1, entries });
+    if (!next.success) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    await store.save(access.ownerId, next.data);
+  }
+
+  private historyResult(
+    dotId: string,
+    entries: readonly BotsMemoryHistoryEntry[],
+  ): BotKnowledgeResult {
+    return {
+      type: "memory-history",
+      entries: entries
+        .filter((entry) => entry.dotId === dotId)
+        .map(({ dotId: _dotId, ...entry }) => entry)
+        .toReversed(),
+    };
+  }
+
+  /**
+   * Pins only order what is read, so marks that cannot be read cost the order and nothing else.
+   * Archiving never depends on them: an archived memory is switched off.
+   */
+  private async pinnedIds(access: BotsKnowledgeAccess): Promise<ReadonlySet<string>> {
+    if (!this.ports.memoryMarks) return new Set();
+    const marks = await this.loadMarks(access).catch(() => null);
+    return new Set(marks?.marks.filter((row) => row.pinned).map((row) => row.memoryId));
+  }
+
+  /** Switching an archived memory on takes it back into use. */
+  private async unarchive(
+    access: BotsKnowledgeAccess,
+    memory: { id: string; enabled: boolean },
+  ): Promise<void> {
+    if (!memory.enabled || !this.ports.memoryMarks) return;
+    const marks = await this.loadMarks(access).catch(() => null);
+    const mark = marks?.marks.find((row) => row.memoryId === memory.id);
+    if (!marks || !mark?.archived) return;
+    mark.archived = null;
+    await this.ports.memoryMarks.save(access.ownerId, marks);
+  }
+
+  private markList(
+    state: BotsKnowledgeState,
+    dotId: string,
+    marks: BotsMemoryMarks,
+  ): BotKnowledgeResult {
+    return {
+      type: "memory-marks",
+      marks: state.memories
+        .filter((row) => row.origin.dotId === dotId && !row.deleted)
+        .map((row) => {
+          const mark = marks.marks.find((entry) => entry.memoryId === row.id);
+          return {
+            memoryId: row.id,
+            pinned: mark?.pinned ?? false,
+            archived: !!mark?.archived && !row.enabled,
+          };
+        })
+        .filter((row) => row.pinned || row.archived),
+    };
+  }
+
+  private async operationListMemoryMarks(
+    context: KnowledgeOperationContext,
+  ): Promise<BotKnowledgeResult> {
+    const { state, access, pageBinding } = context;
+    this.owner(access);
+    return this.markList(state, pageBinding.dotId, await this.loadMarks(access));
+  }
+
+  private async operationSetMemoryMark(
+    context: KnowledgeOperationContext,
+    request: Extract<BotKnowledgeRequest, { action: "set_memory_mark" }>,
+  ): Promise<BotKnowledgeResult> {
+    const { state, access, commit, currentScope, own, bound, pageBinding } = context;
+    this.owner(access);
+    this.requirePolicy(bound(), "memory");
+    const memory = own(state.memories.find((row) => row.id === request.memoryId));
+    if (memory.deleted) fail("BOT_KNOWLEDGE_NOT_FOUND");
+    const marks = await this.loadMarks(access);
+    const { mark, enabled, settled } = planMemoryMark(
+      marks.marks.find((row) => row.memoryId === memory.id),
+      memory,
+      request,
+    );
+    // An exact retry of a change that already landed returns it instead of conflicting.
+    if (settled && memory.revision === request.expectedRevision + 1)
+      return this.markList(state, pageBinding.dotId, marks);
+    if (memory.revision !== request.expectedRevision) fail("BOT_KNOWLEDGE_CONFLICT");
+    if (mark.pinned && mark.archived) fail("BOT_KNOWLEDGE_INVALID");
+    if (settled) return this.markList(state, pageBinding.dotId, marks);
+    const live = new Set(state.memories.filter((row) => !row.deleted).map((row) => row.id));
+    const next: BotsMemoryMarks = {
+      version: 1,
+      marks: [
+        ...marks.marks.filter((row) => row.memoryId !== memory.id && live.has(row.memoryId)),
+        mark,
+      ].filter((row) => row.pinned || row.archived),
+    };
+    await currentScope();
+    // Marks first: if the second write fails, a memory still on never counts as archived.
+    await this.ports.memoryMarks!.save(access.ownerId, next);
+    if (enabled !== memory.enabled) {
+      this.invalidateDotBindings(state, memory.origin.dotId);
+      memory.enabled = enabled;
+      memory.revision++;
+      memory.updatedAt = this.now();
+    }
+    const result = this.markList(state, pageBinding.dotId, next);
+    // Only a change to whether it is used touches the knowledge file.
+    return memory.revision === request.expectedRevision ? result : commit(result);
+  }
+
   private async operationDeleteMemory(
     context: KnowledgeOperationContext,
     request: Extract<BotKnowledgeRequest, { action: "delete_memory" }>,
@@ -544,12 +729,75 @@ export class BotsKnowledgeService {
     if (memory.deleted && memory.revision === request.expectedRevision + 1)
       return { type: "memory", memory };
     if (memory.revision !== request.expectedRevision) fail("BOT_KNOWLEDGE_CONFLICT");
+    const before = memorySnapshotOf(memory);
     this.invalidateDotBindings(state, memory.origin.dotId);
     memory.deleted = true;
     memory.enabled = false;
     memory.revision++;
     memory.updatedAt = this.now();
+    await this.recordMemoryChange(access, {
+      dotId: memory.origin.dotId,
+      memoryId: memory.id,
+      actor: "owner",
+      action: "delete",
+      before,
+      after: memorySnapshotOf(memory),
+    });
     return commit({ type: "memory", memory });
+  }
+
+  private async operationListMemoryHistory(
+    context: KnowledgeOperationContext,
+  ): Promise<BotKnowledgeResult> {
+    const { access, currentScope, pageBinding } = context;
+    this.owner(access);
+    if (!this.ports.memoryHistory) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const history = await this.loadMemoryHistory(access);
+    await currentScope();
+    return this.historyResult(pageBinding.dotId, history.entries);
+  }
+
+  private async operationUndoMemoryChange(
+    context: KnowledgeOperationContext,
+    request: Extract<BotKnowledgeRequest, { action: "undo_memory_change" }>,
+  ): Promise<BotKnowledgeResult> {
+    const { state, access, currentScope, commit, own, pageBinding } = context;
+    this.owner(access);
+    const store = this.ports.memoryHistory;
+    if (!store) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const history = await this.loadMemoryHistory(access);
+    const entry = history.entries.find(
+      (row) => row.id === request.historyId && row.dotId === pageBinding.dotId,
+    );
+    if (!entry) fail("BOT_KNOWLEDGE_NOT_FOUND");
+    if (entry.undoneAt !== null) fail("BOT_KNOWLEDGE_CONFLICT");
+    const memory = own(state.memories.find((row) => row.id === entry.memoryId));
+    if (!entry.after || !sameMemorySnapshot(memorySnapshotOf(memory), entry.after))
+      fail("BOT_KNOWLEDGE_CONFLICT");
+    const target = entry.before;
+    this.invalidateDotBindings(state, memory.origin.dotId);
+    if (!target) {
+      memory.deleted = true;
+      memory.enabled = false;
+    } else {
+      memory.title = target.title;
+      memory.text = target.text;
+      memory.enabled = target.enabled && !target.deleted;
+      memory.deleted = target.deleted;
+    }
+    memory.revision++;
+    memory.updatedAt = this.now();
+    if (!memory.deleted && memory.enabled) await this.unarchive(access, memory);
+    const nextHistory: BotsMemoryHistoryState = {
+      version: 1,
+      entries: history.entries.map((row) =>
+        row.id === entry.id ? Object.assign({}, row, { undoneAt: this.now() }) : row,
+      ),
+    };
+    await currentScope();
+    await store.save(access.ownerId, nextHistory);
+    await currentScope();
+    return commit(this.historyResult(pageBinding.dotId, nextHistory.entries));
   }
 
   private async operationProposeLearning(
@@ -777,7 +1025,7 @@ ${row.content}`) === key,
       if (proposal.kind === "memory") {
         this.requirePolicy(bound(), "memory");
         const memoryId = this.newId();
-        state.memories.push({
+        const memory = {
           id: memoryId,
           title: proposal.title,
           text: proposal.content,
@@ -786,10 +1034,19 @@ ${row.content}`) === key,
           deleted: false,
           origin: proposal.origin,
           updatedAt: this.now(),
-        });
+        };
+        state.memories.push(memory);
         proposal.memoryId = memoryId;
         // A saved memory changes what live conversations may recall, like an explicit save.
         this.invalidateDotBindings(state, proposal.origin.dotId);
+        await this.recordMemoryChange(access, {
+          dotId: memory.origin.dotId,
+          memoryId,
+          actor: "bot",
+          action: "approve",
+          before: null,
+          after: memorySnapshotOf(memory),
+        });
       }
     }
     proposal.decision = decision;
@@ -829,19 +1086,41 @@ ${row.content}`) === key,
     if (!this.ports.skills) fail("BOT_KNOWLEDGE_SKILLS_UNAVAILABLE");
     const installed = await this.ports.skills.list(access, request.agentId);
     const grants = await this.loadSkillGrants(access);
-    await currentScope();
-    const on = new Set(
-      grants.grants.filter((row) => row.dotId === pageBinding.dotId).map(storedGrantKey),
+    const byKey = new Map(
+      grants.grants
+        .filter((row) => row.dotId === pageBinding.dotId)
+        .map((row) => [storedGrantKey(row), row]),
     );
-    return {
-      type: "skill-grants",
-      skills: installed.map(({ id, projectId, name }) =>
+    const skills: Array<{
+      id: string;
+      projectId?: string;
+      name: string;
+      enabled: boolean;
+      needsReview?: boolean;
+    }> = [];
+    for (const { id, projectId, name } of installed) {
+      const grant = byKey.get(skillGrantKey({ id, projectId }));
+      let needsReview = false;
+      if (grant) {
+        if (!grant.approvedDigest) needsReview = true;
+        else {
+          const detail = await this.ports.skills
+            .read(access, request.agentId, id, projectId)
+            .catch(() => null);
+          needsReview =
+            !detail?.editable || skillContentDigest(detail.content) !== grant.approvedDigest;
+        }
+      }
+      skills.push(
         Object.assign(
-          { id, name, enabled: on.has(skillGrantKey({ id, projectId })) },
+          { id, name, enabled: Boolean(grant) },
           projectId ? { projectId } : {},
+          needsReview ? { needsReview: true } : {},
         ),
-      ),
-    };
+      );
+    }
+    await currentScope();
+    return { type: "skill-grants", skills };
   }
 
   /**
@@ -867,10 +1146,15 @@ ${row.content}`) === key,
       if (!installed.some((row) => skillGrantKey(row) === target)) fail("BOT_KNOWLEDGE_NOT_FOUND");
       if (others.filter((row) => row.dotId === pageBinding.dotId).length >= SKILL_GRANT_CAP)
         fail("BOT_KNOWLEDGE_LIMIT");
+      const detail = await this.ports.skills
+        .read(access, request.agentId, request.skillId, request.projectId)
+        .catch(() => null);
+      if (!detail?.editable) fail("BOT_KNOWLEDGE_NOT_FOUND");
       others.push({
         dotId: pageBinding.dotId,
         skillId: request.skillId,
         projectId: request.projectId ?? null,
+        approvedDigest: skillContentDigest(detail.content),
       });
     }
     await currentScope();
@@ -886,9 +1170,9 @@ ${row.content}`) === key,
 
   /**
    * The installed skills the Owner switched on for this Bot, with their text, for the host to put
-   * in front of its next turn. Read from the catalog every time, so an edit or a removal takes
-   * effect at once, and bounded so a long catalog cannot flood a turn. A skill that cannot be read
-   * is left out; nothing that was not switched on is ever returned.
+   * in front of its next turn. A skill is used only while its text still matches the version the
+   * Owner approved; an edit, removal or unreadable skill is left out until the Owner switches it on
+   * again. Bounded so a long catalog cannot flood a turn; nothing ungranted is ever returned.
    */
   async readGrantedSkills(
     access: BotsKnowledgeAccess,
@@ -905,10 +1189,12 @@ ${row.content}`) === key,
     let bytes = 0;
     for (const grant of mine) {
       if (found.length >= SKILL_DELIVERY_MAX_SKILLS) break;
+      if (!grant.approvedDigest) continue;
       const skill = await this.ports.skills
         .read(current, agentId, grant.skillId, grant.projectId ?? undefined)
         .catch(() => null);
       if (!skill?.editable) continue;
+      if (skillContentDigest(skill.content) !== grant.approvedDigest) continue;
       bytes += Buffer.byteLength(skill.content);
       if (bytes > SKILL_DELIVERY_MAX_BYTES) break;
       found.push({ id: skill.id, name: skill.name, content: skill.content });
@@ -917,6 +1203,110 @@ ${row.content}`) === key,
     if (fresh.dotId !== page.dotId || fresh.revision !== page.revision)
       fail("BOT_KNOWLEDGE_DENIED");
     return found;
+  }
+
+  private async loadPlaybooks(access: BotsKnowledgeAccess) {
+    const store = this.ports.playbooks;
+    if (!store) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const parsed = BotsPlaybooksStateSchema.safeParse(
+      (await store.load(access.ownerId)) ?? emptyPlaybooks(),
+    );
+    if (!parsed.success) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    return parsed.data;
+  }
+
+  private playbooksResult(dotId: string, playbooks: BotsPlaybooksState["playbooks"]) {
+    return {
+      type: "playbooks" as const,
+      playbooks: playbooks
+        .filter((playbook) => playbook.dotId === dotId)
+        .map(({ dotId: _dotId, ...playbook }) => playbook),
+    };
+  }
+
+  private async operationListPlaybooks(
+    context: KnowledgeOperationContext,
+    _request: Extract<BotKnowledgeRequest, { action: "list_playbooks" }>,
+  ): Promise<BotKnowledgeResult> {
+    const { access, currentScope, pageBinding } = context;
+    this.owner(access);
+    if (!this.ports.playbooks) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const state = await this.loadPlaybooks(access);
+    await currentScope();
+    return this.playbooksResult(pageBinding.dotId, state.playbooks);
+  }
+
+  private async operationSavePlaybook(
+    context: KnowledgeOperationContext,
+    request: Extract<BotKnowledgeRequest, { action: "save_playbook" }>,
+  ): Promise<BotKnowledgeResult> {
+    const { access, currentScope, pageBinding } = context;
+    this.owner(access);
+    const store = this.ports.playbooks;
+    if (!store) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const input = cleanPlaybookInput(request);
+    if (scanSkillText(`${input.name}\n${input.instructions}`).severity !== "none")
+      fail("BOT_KNOWLEDGE_INVALID");
+    const state = await this.loadPlaybooks(access);
+    const mine = state.playbooks.filter((row) => row.dotId === pageBinding.dotId);
+    const existing = request.playbookId
+      ? mine.find((row) => row.id === request.playbookId)
+      : undefined;
+    if (request.playbookId && !existing) fail("BOT_KNOWLEDGE_NOT_FOUND");
+    if (!existing && mine.length >= BOT_PLAYBOOKS_PER_BOT_CAP) fail("BOT_KNOWLEDGE_LIMIT");
+    const saved = {
+      id: existing?.id ?? this.ports.newId?.() ?? randomUUID(),
+      dotId: pageBinding.dotId,
+      ...input,
+    };
+    const playbooks = existing
+      ? state.playbooks.map((row) =>
+          row.dotId === pageBinding.dotId && row.id === existing.id ? saved : row,
+        )
+      : [...state.playbooks, saved];
+    const next = BotsPlaybooksStateSchema.safeParse({ version: 1, playbooks });
+    if (!next.success) fail("BOT_KNOWLEDGE_INVALID");
+    await currentScope();
+    await store.save(access.ownerId, next.data);
+    await currentScope();
+    return this.playbooksResult(pageBinding.dotId, next.data.playbooks);
+  }
+
+  private async operationDeletePlaybook(
+    context: KnowledgeOperationContext,
+    request: Extract<BotKnowledgeRequest, { action: "delete_playbook" }>,
+  ): Promise<BotKnowledgeResult> {
+    const { access, currentScope, pageBinding } = context;
+    this.owner(access);
+    const store = this.ports.playbooks;
+    if (!store) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const state = await this.loadPlaybooks(access);
+    const mine = state.playbooks.filter((row) => row.dotId === pageBinding.dotId);
+    if (!mine.some((row) => row.id === request.playbookId)) fail("BOT_KNOWLEDGE_NOT_FOUND");
+    const next = BotsPlaybooksStateSchema.safeParse({
+      version: 1,
+      playbooks: state.playbooks.filter(
+        (row) => !(row.dotId === pageBinding.dotId && row.id === request.playbookId),
+      ),
+    });
+    if (!next.success) fail("BOT_KNOWLEDGE_INVALID");
+    await currentScope();
+    await store.save(access.ownerId, next.data);
+    await currentScope();
+    return this.playbooksResult(pageBinding.dotId, next.data.playbooks);
+  }
+
+  /** Playbooks kept for this Bot's page binding, read at turn start to match the first message. */
+  async readPlaybooks(access: BotsKnowledgeAccess, agentId: string, signal?: AbortSignal) {
+    const current = await this.check(access, signal);
+    const page = await this.scope(current, agentId, signal);
+    if (!this.ports.playbooks) return [];
+    const state = await this.loadPlaybooks(current);
+    const mine = state.playbooks.filter((row) => row.dotId === page.dotId);
+    const fresh = await this.scope(current, agentId, signal);
+    if (fresh.dotId !== page.dotId || fresh.revision !== page.revision)
+      fail("BOT_KNOWLEDGE_DENIED");
+    return mine;
   }
 
   private async operationReadSkill(
@@ -1016,6 +1406,7 @@ ${row.content}`) === key,
           ),
           request.query!,
           request.limit ?? DEFAULT_RECALL_LIMIT,
+          await this.pinnedIds(context.access),
         )
       : request.memoryIds!.map((id) => own(state.memories.find((row) => row.id === id)));
     if (selected.some((row) => row.deleted || !row.enabled)) fail("BOT_KNOWLEDGE_DENIED");
@@ -1139,6 +1530,14 @@ ${row.content}`) === key,
         return this.operationSaveMemory(context, request);
       case "delete_memory":
         return this.operationDeleteMemory(context, request);
+      case "list_memory_history":
+        return this.operationListMemoryHistory(context);
+      case "undo_memory_change":
+        return this.operationUndoMemoryChange(context, request);
+      case "list_memory_marks":
+        return this.operationListMemoryMarks(context);
+      case "set_memory_mark":
+        return this.operationSetMemoryMark(context, request);
       case "propose_learning":
         return this.operationProposeLearning(context, request);
       case "decide_proposal":
@@ -1151,6 +1550,34 @@ ${row.content}`) === key,
         return this.operationListSkillGrants(context, request);
       case "set_skill_grant":
         return this.operationSetSkillGrant(context, request);
+      default:
+        return this.applyRest(context, request);
+    }
+  }
+
+  private async applyRest(
+    context: KnowledgeOperationContext,
+    request: Extract<
+      BotKnowledgeRequest,
+      {
+        action:
+          | "list_playbooks"
+          | "save_playbook"
+          | "delete_playbook"
+          | "apply_skill"
+          | "recall_memories"
+          | "preview_cleanup"
+          | "cleanup_closed_records";
+      }
+    >,
+  ): Promise<BotKnowledgeResult> {
+    switch (request.action) {
+      case "list_playbooks":
+        return this.operationListPlaybooks(context, request);
+      case "save_playbook":
+        return this.operationSavePlaybook(context, request);
+      case "delete_playbook":
+        return this.operationDeletePlaybook(context, request);
       case "apply_skill":
         return this.operationApplySkill(context, request);
       case "recall_memories":
@@ -1161,4 +1588,18 @@ ${row.content}`) === key,
         return this.operationCleanupClosedRecords(context, request);
     }
   }
+}
+
+/** The same save arriving twice: it is already stored, one revision on. */
+function isReplayedMemorySave(
+  previous: { deleted: boolean; revision: number; title: string; text: string; enabled: boolean },
+  request: { expectedRevision: number; title: string; text: string; enabled: boolean },
+): boolean {
+  return (
+    !previous.deleted &&
+    previous.revision === request.expectedRevision + 1 &&
+    previous.title === request.title &&
+    previous.text === request.text &&
+    previous.enabled === request.enabled
+  );
 }

@@ -7,9 +7,16 @@ import { i18n } from "@/i18n/i18next";
 import { SubscriptionSection } from "./section";
 
 const fixture = vi.hoisted(() => ({ connected: true }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
-vi.mock("@/features/account-billing/account", () => ({ getAccountBridge: () => undefined }));
+vi.mock("@/features/account-billing/account", async () => ({
+  ...(await import("../../../../test-stubs/account")),
+  getAccountBridge: () => undefined,
+}));
 vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => window.innerWidth < 600,
@@ -65,6 +72,7 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 vi.mock("@/components/adaptive-modal-sheet", async () => ({
+  ...(await import("../../../../test-stubs/adaptive-modal-sheet")),
   AdaptiveTextInput: (await import("@/components/adaptive-text-input")).AdaptiveTextInput,
 }));
 

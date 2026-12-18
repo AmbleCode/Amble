@@ -78,8 +78,6 @@ export interface BotCallFacts {
   admitted: boolean;
   /** Saved Bots, or null while they load. */
   data: DotsData | null;
-  /** Third-party AI consent for managed voice, as the call button requires. */
-  consent: boolean;
   voice: { available: boolean; activeCall: boolean };
   computerConnected(serverId: string): boolean;
   /** The computer's reason voice cannot start, or null when it can. */
@@ -113,8 +111,6 @@ export function decideBotCall(facts: BotCallFacts): BotCallDecision {
       "BOT_CALL_UNKNOWN_BOT",
       "This Bot has no chat on a computer yet. Open it and send a message first.",
     );
-  if (!facts.consent)
-    return refuse("BOT_CALL_CONSENT", "Allow managed voice in Settings before calling a Bot.");
   if (!facts.voice.available)
     return refuse("BOT_CALL_VOICE_UNAVAILABLE", "Voice is unavailable on this device.");
   if (facts.voice.activeCall)

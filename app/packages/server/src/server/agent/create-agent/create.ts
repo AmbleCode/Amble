@@ -105,6 +105,10 @@ export interface CreateAgentFromSessionInput {
   assertAdmissionCurrent?: () => Promise<void>;
   /** Host-only: workflow-created agents run unattended; never taken from a client request. */
   unattended?: boolean;
+  /** Host-only: a person with Publish authority wrote the first message. */
+  personRequest?: boolean;
+  /** Host-only: this computer's owner wrote the first message from a local client. */
+  localOwnerRequest?: true;
   /**
    * Host-only late configuration (e.g. a worktree built for this creation). The returned config
    * is used for provider resolution; a created workspace id replaces the requested workspace.
@@ -698,6 +702,8 @@ function buildSessionInitialRunOptions(
       ? { routingEntryBlocked: input.routingEntryBlocked }
       : {}),
     ...(input.taskMode ? { taskMode: input.taskMode } : {}),
+    ...(input.personRequest ? { personRequest: true } : {}),
+    ...(input.localOwnerRequest ? { localOwnerRequest: true as const } : {}),
     ...(input.outputSchema ? { outputSchema: input.outputSchema } : {}),
     ...(input.reasoningSummary !== undefined ? { reasoningSummary: input.reasoningSummary } : {}),
     ...(clientMessageId ? { clientMessageId } : {}),
@@ -1084,6 +1090,15 @@ async function sendInitialPrompt(
     if (prompt === undefined) {
       return { started: false, liveSnapshot: snapshot };
     }
+    // COMPAT(agentLimit): past the agent limit, the first prompt waits in the new chat's queue.
+    const held = await dependencies.agentManager.holdInitialPrompt?.({
+      agentId: snapshot.id,
+      prompt,
+      uploadedImages: resolved.uploadedImages,
+      source: resolved.source,
+      runOptions: resolved.runOptions,
+    });
+    if (held) return { started: true, liveSnapshot: snapshot };
     const liveSnapshot = await startCreatedAgentInitialPrompt({
       agentStorage: dependencies.agentStorage,
       agentManager: dependencies.agentManager,

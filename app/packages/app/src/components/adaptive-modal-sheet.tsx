@@ -36,6 +36,7 @@ import { getIsElectron, isWeb } from "@/constants/platform";
 import { BottomSafeAreaInset } from "@/components/ui/bottom-safe-area-inset";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { AdaptiveTextInput } from "@/components/adaptive-text-input";
+import { FlatCardsContext } from "@/components/settings/flat-cards";
 import { useDismissibleOverlay } from "@/components/ui/overlay-dismissal";
 import { DismissBackdrop } from "@/components/ui/dismiss-backdrop";
 import {
@@ -86,6 +87,11 @@ export interface SheetHeader {
   leading?: ReactNode;
   actions?: ReactNode;
   search?: SheetHeaderSearch;
+  /**
+   * Controls that stay put under the title, on the content rail. They end the header with a
+   * rule inset to that rail, in place of the full-width border.
+   */
+  below?: ReactNode;
 }
 
 const SCROLL_CONTENT_GROW = { flexGrow: 1 };
@@ -124,6 +130,16 @@ const styles = StyleSheet.create((theme) => ({
   headerContainer: {
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.surface2,
+  },
+  headerContainerBelow: {
+    borderBottomWidth: 0,
+  },
+  headerBelow: {
+    paddingHorizontal: theme.spacing[SHEET_HORIZONTAL_PADDING_SCALE],
+  },
+  headerBelowRule: {
+    height: 1,
+    backgroundColor: theme.colors.surface2,
   },
   // One height for every sheet header whatever its buttons; a hung 44pt touch frame fits inside it.
   headerRow: {
@@ -236,6 +252,18 @@ const styles = StyleSheet.create((theme) => ({
   contentGrow: {
     flexGrow: 1,
   },
+  // A wash of the accent over the sheet's surface, for a sheet that reads as a place of its own.
+  ambientTint: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: theme.colors.accentTint,
+  },
+  // The same wash on the compact sheet's surface, inside its rounded top.
+  ambientSheetTint: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: theme.colors.accentTint,
+    borderTopLeftRadius: theme.borderRadius["2xl"],
+    borderTopRightRadius: theme.borderRadius["2xl"],
+  },
   compactStaticContent: {
     flex: 1,
     minHeight: 0,
@@ -285,7 +313,10 @@ const WEB_ENTER_STYLE = {
 } as unknown as ViewStyle;
 
 /** The compact sheet's surface: Gorhom's `backgroundComponent` for every bottom sheet. */
-export function SheetBackground({ style }: BottomSheetBackgroundProps) {
+export function SheetBackground({
+  style,
+  children,
+}: BottomSheetBackgroundProps & { children?: ReactNode }) {
   const { theme } = useUnistyles();
   const combinedStyle = useMemo(
     () => [
@@ -298,7 +329,28 @@ export function SheetBackground({ style }: BottomSheetBackgroundProps) {
     ],
     [style, theme.colors.surface0, theme.borderRadius],
   );
-  return <Animated.View pointerEvents="none" style={combinedStyle} />;
+  return (
+    <Animated.View pointerEvents="none" style={combinedStyle}>
+      {children}
+    </Animated.View>
+  );
+}
+
+function AmbientSheetBackground(props: BottomSheetBackgroundProps) {
+  return (
+    <SheetBackground {...props}>
+      <View style={styles.ambientSheetTint} />
+    </SheetBackground>
+  );
+}
+
+function sheetBackgroundFor(ambientTint: boolean | undefined) {
+  return ambientTint ? AmbientSheetBackground : SheetBackground;
+}
+
+/** The desktop card's wash; the compact sheet paints its own inside its background. */
+function AmbientTint({ shown }: { shown: boolean | undefined }) {
+  return shown ? <View style={styles.ambientTint} pointerEvents="none" /> : null;
 }
 
 const ThemedBottomSheetHandle = withUnistyles(BottomSheetHandle, (theme) => ({
@@ -489,7 +541,10 @@ export function SheetHeaderView({
   );
 
   return (
-    <View style={styles.headerContainer} testID={testID}>
+    <View
+      style={[styles.headerContainer, header.below ? styles.headerContainerBelow : null]}
+      testID={testID}
+    >
       <IconButtonChromeProvider value="header-island">
         <View style={styles.headerRow}>
           {header.back ? <SheetHeaderBackButton back={header.back} /> : null}
@@ -530,6 +585,12 @@ export function SheetHeaderView({
             autoFocus={search.autoFocus}
             testID={search.testID}
           />
+        </View>
+      ) : null}
+      {header.below ? (
+        <View style={styles.headerBelow}>
+          {header.below}
+          <View style={styles.headerBelowRule} />
         </View>
       ) : null}
     </View>
@@ -641,6 +702,8 @@ export interface AdaptiveModalSheetProps {
    * from `onKeyDown` to claim the key. Escape closes the sheet unless the body lists it and claims it.
    */
   keyboard?: SheetKeyboard;
+  /** Tint the whole sheet, edge to edge, with a soft wash of the accent. */
+  ambientTint?: boolean;
 }
 
 export interface SheetKeyboard {
@@ -769,6 +832,7 @@ function AdaptiveModalSheetPresentation({
   bodyStyle,
   contextBridge = null,
   keyboard,
+  ambientTint,
 }: AdaptiveModalSheetProps) {
   const { t } = useTranslation();
   const compact = useIsCompactFormFactor();
@@ -880,10 +944,15 @@ function AdaptiveModalSheetPresentation({
     if (!keepMounted || !retainedDismissed.current) onDismiss?.();
     retainedDismissed.current = true;
   }, [handleSheetDismiss, onDismiss, keepMounted]);
-  const retainedChildren = keepMounted ? (
-    <RetainedPanelActivity active={retainedActive}>{children}</RetainedPanelActivity>
-  ) : (
-    children
+  // A sheet opened from a flat list, such as a setup step, starts over with cards.
+  const retainedChildren = (
+    <FlatCardsContext.Provider value={false}>
+      {keepMounted ? (
+        <RetainedPanelActivity active={retainedActive}>{children}</RetainedPanelActivity>
+      ) : (
+        children
+      )}
+    </FlatCardsContext.Provider>
   );
 
   const desktopCardStyle = useMemo(
@@ -969,7 +1038,7 @@ function AdaptiveModalSheetPresentation({
         onDismiss={handleDismiss}
         backdropOpacity={retainedHidden ? undefined : 0.45}
         enablePanDownToClose
-        backgroundComponent={SheetBackground}
+        backgroundComponent={sheetBackgroundFor(ambientTint)}
         handleComponent={SheetHandle}
         keyboardBehavior="extend"
         keyboardBlurBehavior="restore"
@@ -998,6 +1067,7 @@ function AdaptiveModalSheetPresentation({
     desktopHeight == null ? styles.desktopStaticContent : styles.compactStaticContent;
   const cardInner = (
     <OverlayLayerProvider layer={modalLayer}>
+      <AmbientTint shown={ambientTint} />
       {header ? (
         <SheetHeaderView header={header} onClose={onClose} showCloseButton={showCloseButton} />
       ) : null}

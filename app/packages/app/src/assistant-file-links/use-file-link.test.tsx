@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * @vitest-environment jsdom
  */
@@ -180,8 +181,8 @@ describe("useFileLink", () => {
       result.current.onPress();
     });
     await waitFor(() => {
-      expect(toast.show).toHaveBeenCalledWith("No file found for dumm.md", {
-        variant: "error",
+      expect(toast.show).toHaveBeenCalledWith("This artifact is no longer available.", {
+        variant: "info",
         testID: "assistant-file-link-not-found-toast",
       });
     });
@@ -417,8 +418,8 @@ describe("inspecting a link before acting on it", () => {
     expect(toast.show).not.toHaveBeenCalled();
 
     missing.reportNotFound();
-    expect(toast.show).toHaveBeenCalledWith(expect.stringContaining("gone.md"), {
-      variant: "error",
+    expect(toast.show).toHaveBeenCalledWith("This artifact is no longer available.", {
+      variant: "info",
       testID: "assistant-file-link-not-found-toast",
     });
   });

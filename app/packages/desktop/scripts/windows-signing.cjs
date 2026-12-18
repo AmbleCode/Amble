@@ -19,6 +19,19 @@ const AZURE_KEYS = [
   "AMBLE_AZURE_CLIENT_SECRET",
 ];
 
+// GitHub Actions signs with its OIDC federated identity (azure/login) and holds
+// no client secret. That path is selected explicitly, never inferred from a
+// missing secret.
+function azureUsesOidc(env) {
+  const auth = present(env, "AMBLE_AZURE_AUTH");
+  if (auth === undefined) return false;
+  if (auth !== "oidc") throw new Error('AMBLE_AZURE_AUTH must be "oidc" or unset.');
+  if (present(env, "AMBLE_AZURE_CLIENT_SECRET") !== undefined) {
+    throw new Error("Azure OIDC signing does not use AMBLE_AZURE_CLIENT_SECRET; remove it.");
+  }
+  return true;
+}
+
 function present(env, name) {
   const value = env?.[name];
   return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
@@ -84,9 +97,15 @@ function resolveWindowsSigning(env = process.env) {
   }
 
   if (mode === "azure") {
-    requireAll(env, AZURE_KEYS, mode);
+    const oidc = azureUsesOidc(env);
+    requireAll(
+      env,
+      oidc ? AZURE_KEYS.filter((name) => name !== "AMBLE_AZURE_CLIENT_SECRET") : AZURE_KEYS,
+      mode,
+    );
     return {
       mode,
+      oidc,
       native: true,
       publisher,
       subject,

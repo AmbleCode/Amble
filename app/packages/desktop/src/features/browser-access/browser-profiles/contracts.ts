@@ -50,6 +50,7 @@ export type BrowserProfileGuestSwitchRequest =
       action: "prepare";
       token: string;
       browserId: string;
+      serverId: string;
       workspaceId: string;
       webContentsId: number;
       previousWebContentsId: number | null;

@@ -10,6 +10,7 @@ import type {
 } from "@getpaseo/protocol/bot-owner-approvals";
 import { Button } from "@/components/ui/button";
 import { ApprovalAnswerGroup, type ApprovalAnswer } from "./answer-group";
+import { approvalArrivalGuard, useApprovalArmed } from "@/features/safety/approval-arrival";
 
 export interface OwnerApprovalHost {
   hostId: string;
@@ -31,11 +32,16 @@ interface HostRows {
 function ApprovalRow({
   hostId,
   row,
+  index,
+  count,
   disabled,
   onDecide,
 }: {
   hostId: string;
   row: BotOwnerApprovalRow;
+  /** Its position among every waiting row, for the arrival guard. */
+  index: number;
+  count: number;
   disabled: boolean;
   onDecide(
     hostId: string,
@@ -45,6 +51,11 @@ function ApprovalRow({
   ): Promise<void>;
 }) {
   const { t } = useTranslation();
+  const armed = useApprovalArmed(`bot-approval:${row.id}`, {
+    list: "owner-panel",
+    index,
+    count,
+  });
   const approve = useCallback(
     () => void onDecide(hostId, row.id, "approve", "once"),
     [hostId, onDecide, row.id],
@@ -79,6 +90,7 @@ function ApprovalRow({
           <ApprovalAnswerGroup
             choices={offered}
             busy={disabled}
+            held={!armed}
             onAnswer={pick}
             testIdPrefix="owner-approval-answer"
             hints={false}
@@ -86,10 +98,10 @@ function ApprovalRow({
           />
         ) : (
           <>
-            <Button size="sm" disabled={disabled} onPress={approve}>
+            <Button size="sm" disabled={disabled || !armed} onPress={approve}>
               {t("botsActions.approve")}
             </Button>
-            <Button size="sm" variant="secondary" disabled={disabled} onPress={decline}>
+            <Button size="sm" variant="secondary" disabled={disabled || !armed} onPress={decline}>
               {t("botsActions.decline")}
             </Button>
           </>
@@ -123,6 +135,8 @@ export function OwnerApprovalsPanel({
     for (const host of eligible) {
       try {
         const result = await ports.request(host.hostId, { action: "list" });
+        for (const row of result.approvals)
+          approvalArrivalGuard.noteKnown(`bot-approval:${row.id}`);
         next.push({ hostId: host.hostId, name: host.name, rows: result.approvals, error: null });
       } catch (error) {
         next.push({
@@ -189,6 +203,7 @@ export function OwnerApprovalsPanel({
 
   const visible = state.filter((entry) => entry.rows.length || entry.error);
   if (!visible.length) return null;
+  const ids = visible.flatMap((entry) => entry.rows.map((row) => row.id));
   return (
     <View style={styles.root} testID="owner-approvals">
       <Text style={styles.title}>{t("Waiting for your approval")}</Text>
@@ -200,6 +215,8 @@ export function OwnerApprovalsPanel({
               key={row.id}
               hostId={entry.hostId}
               row={row}
+              index={ids.indexOf(row.id)}
+              count={ids.length}
               disabled={busyId !== null}
               onDecide={decide}
             />

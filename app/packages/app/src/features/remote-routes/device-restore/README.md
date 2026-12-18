@@ -81,3 +81,12 @@ Automatic restoration does not wake a powered-off host, and it does not create a
 the account never bound. Server-side discovery, host-bound account proof and deployed
 cross-device verification remain separate evidence owned by
 `plans/account-reconnection/`.
+
+## A computer saved without a pairing
+
+A computer can already be saved without this device holding a pairing for it, for
+example one reached only over SSH or a direct connection. Automatic restoration
+leaves it alone. App preview and the account computer picker can pair it on an explicit
+press (`saved-computer-pairing.ts`) through the same account admission, which the host
+decides. The saved connections stay, an existing pairing is never replaced, and a pinned
+relay key must match (`saved-computer-key.ts`).

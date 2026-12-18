@@ -39,6 +39,12 @@ const renderingPanels = [
     files: { extensions: ["pages", "key", "keynote"] },
   },
   {
+    // The player reads the bytes itself. Keep in step with `isVideoFilePath`.
+    id: "builtin:video",
+    builtin: true,
+    files: { extensions: ["mp4", "m4v", "mov", "webm", "ogv"] },
+  },
+  {
     id: "builtin:spreadsheet",
     builtin: true,
     files: {

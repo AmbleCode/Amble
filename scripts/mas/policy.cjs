@@ -140,11 +140,11 @@ function forbiddenPath(name) {
   const value = normalized(name);
   if (value === 'Contents/embedded.provisionprofile') return false;
   return (
-    /(?:^|\/)(?:native-virtual-display|native-desktop-input|native-desktop-audio|native-vdd|development-tools(?:-[^/]+)?)(?:\/|$)/i.test(
+    /(?:^|\/)(?:native-virtual-display|native-screen-guard|native-desktop-input|native-desktop-audio|native-vdd|development-tools(?:-[^/]+)?)(?:\/|$)/i.test(
       value,
     ) ||
     /^(?:Contents\/Resources\/)?(?:fastlane|vscodium|omniroute)(?:\/|$)/i.test(value) ||
-    /(?:^|\/)(?:amble-virtual-display|amble-input|amble-audio|omniroute-runtime-source\.json|app-update\.yml|dev-app-update\.yml)(?:$|\/)/i.test(
+    /(?:^|\/)(?:amble-virtual-display|amble-screen-guard|amble-input|amble-audio|omniroute-runtime-source\.json|app-update\.yml|dev-app-update\.yml)(?:$|\/)/i.test(
       value,
     ) ||
     /(?:^|\/)features\/provider-install\/assets\//i.test(value) ||

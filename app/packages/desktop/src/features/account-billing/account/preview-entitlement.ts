@@ -8,11 +8,34 @@ interface Authorization {
 function sameAuthorization(left: Authorization | null, right: Authorization | null): boolean {
   return left?.hostId === right?.hostId && left?.accessToken === right?.accessToken;
 }
+/**
+ * Both tokens belong to one signed-in account on one host. The hourly session refresh replaces
+ * the token; that alone must not withdraw a paid lease. A token whose subject cannot be read is
+ * treated as another account.
+ */
+function sameAccount(left: Authorization | null, right: Authorization | null): boolean {
+  if (!left || !right || left.hostId !== right.hostId) return false;
+  const subject = tokenSubject(left.accessToken);
+  return subject !== null && subject === tokenSubject(right.accessToken);
+}
+function tokenSubject(token: string): string | null {
+  try {
+    const payload = token.split(".")[1] ?? "";
+    const { sub } = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      sub?: unknown;
+    };
+    return typeof sub === "string" && sub.length > 0 ? sub : null;
+  } catch {
+    return null;
+  }
+}
 interface Dependencies {
   client: Pick<SupabaseAuthClient, "claimHost"> | null;
   reconcileAppleSubscription?: SupabaseAuthClient["reconcileAppleSubscription"];
   authorization(): Authorization | null;
   deliver(lease: unknown): Promise<unknown>;
+  /** The account service answered Free. An empty delivery alone does not mean that. */
+  onFree?(): void;
   now?: () => number;
   random?: () => number;
 }
@@ -245,8 +268,12 @@ export function createPreviewEntitlementSync(deps: Dependencies) {
     unavailable: boolean,
     freeExpiresAt: number | null,
   ): Lease | null {
-    if (!sameAuthorization(auth, deps.authorization())) {
-      lease = null;
+    const latest = deps.authorization();
+    if (!sameAuthorization(auth, latest)) {
+      lease =
+        sameAccount(auth, latest) && retainedLease && leaseExpiry(retainedLease) > now()
+          ? retainedLease
+          : null;
       nextCheckAt = 0;
       retireRecovery();
     } else {
@@ -255,6 +282,9 @@ export function createPreviewEntitlementSync(deps: Dependencies) {
     }
     retainedLease = lease;
     return lease;
+  }
+  function reportFree(auth: Authorization, raw: unknown) {
+    if (freeResult(raw) && sameAuthorization(auth, deps.authorization())) deps.onFree?.();
   }
   async function request(auth: Authorization | null) {
     const current = ++generation;
@@ -271,6 +301,7 @@ export function createPreviewEntitlementSync(deps: Dependencies) {
         const raw = await deps.client.claimHost(auth.hostId, auth.accessToken, signal);
         lease = paidLease(raw, now());
         healthy = lease !== null || freeResult(raw);
+        reportFree(auth, raw);
         freeExpiresAt = freeExpiry(raw, now());
       }
     } catch (error) {
@@ -304,8 +335,10 @@ export function createPreviewEntitlementSync(deps: Dependencies) {
     if (same && !force && now() < nextCheckAt) return Promise.resolve();
     if (!same) {
       failures = 0;
-      if (retainedLease) void deliver(null).catch(() => {});
-      retainedLease = null;
+      if (!sameAccount(auth, previous)) {
+        if (retainedLease) void deliver(null).catch(() => {});
+        retainedLease = null;
+      }
       retireRecovery();
     }
     previous = auth;

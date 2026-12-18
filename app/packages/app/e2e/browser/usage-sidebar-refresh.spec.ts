@@ -5,8 +5,12 @@ import { seedSidebarFooterPreferences } from "../support/helpers/sidebar-nav-set
 import { installUsageReportsFixture } from "../support/helpers/usage-reports";
 import {
   claudeAndCodexReports,
+  closeUsage,
   openCompactSidebar,
+  openUsageAccounts,
+  openUsageFromIcon,
   usageItem,
+  usageModal,
 } from "../support/helpers/usage-sidebar-item";
 
 for (const compact of [false, true]) {
@@ -32,11 +36,26 @@ for (const compact of [false, true]) {
     });
     await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
     await gotoAppShell(page);
-    if (compact) await openCompactSidebar(page);
-    const summary = usageItem(page);
-    const cells = summary.getByTestId("sidebar-usage-pinned-window");
-    await expect(cells).toHaveCount(4);
-    await expect(cells.first()).toContainText("20%");
+    // The phone sidebar has no usage summary to poll, so its reading is in Usage, under More. That
+    // modal loads when it opens: five minutes on, reopening it reads the host again.
+    let reading = usageItem(page).getByTestId("sidebar-usage-pinned-window").first();
+    const readUsageOnPhone = async () => {
+      if (!(await page.getByTestId("sidebar-more").filter({ visible: true }).count())) {
+        await openCompactSidebar(page);
+      }
+      await openUsageFromIcon(page);
+      await openUsageAccounts(usageModal(page));
+      return usageModal(page)
+        .getByText(/^\d+% used/)
+        .first();
+    };
+    if (compact) {
+      reading = await readUsageOnPhone();
+    } else {
+      await expect(usageItem(page).getByTestId("sidebar-usage-pinned-window")).toHaveCount(4);
+    }
+    await expect(reading).toContainText("20%");
+    if (compact) await closeUsage(page);
     // Pause after startup so the five-minute boundary has a fixed origin.
     await page.clock.pauseAt(new Date(Date.now() + 1000));
     const initialReads = fixture.listRequests().length;
@@ -44,7 +63,8 @@ for (const compact of [false, true]) {
     await page.clock.fastForward(5 * 60_000);
     // Deliver query notifications scheduled after the asynchronous WebSocket response.
     await page.clock.resume();
-    await expect(cells.first()).toContainText("65%");
+    if (compact) reading = await readUsageOnPhone();
+    await expect(reading).toContainText("65%");
     expect(fixture.listRequests().length).toBeGreaterThan(initialReads);
     expect(fixture.listRequests().every((request) => !request.forceRefresh)).toBe(true);
     const directory = process.env.PASEO_QA_SCREENSHOT_DIR;

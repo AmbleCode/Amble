@@ -26,9 +26,16 @@ const fixture = vi.hoisted(() => ({
       : { action: "desktop-access", ok: true },
   ),
 }));
-vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeIsConnected: () => fixture.connected }));
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.supported }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
+  useHostRuntimeIsConnected: () => fixture.connected,
+}));
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useHostFeature: () => fixture.supported,
+}));
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: { host: { serverInfo: { permissions: fixture.owner ? ["daemon.manage"] : [] } } },

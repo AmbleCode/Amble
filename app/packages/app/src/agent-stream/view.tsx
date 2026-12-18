@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hideProductCodes } from "@getpaseo/protocol/visible-text";
 import { ChatFind, ChatFindExpansion } from "@/agent-stream/chat-find";
 import { ConversationMcpToolRow } from "@/features/mcp/conversation-mcp-apps";
 import {
@@ -18,6 +19,11 @@ import React, {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  FailedReplyCard,
+  readFailedReply,
+  retryLineDetail,
+} from "@/features/agent-session/failed-reply";
 import { chatHistoryMessageKey, type ChatHistoryOpenRequest } from "@/chat-history/model";
 import { View, Text, Pressable, Platform, type StyleProp, type ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -84,7 +90,10 @@ import {
   TurnFooter,
   TURN_FOOTER_BOTTOM_SPACING,
   type AssistantTurnForkHandler,
+  type AssistantTurnSideChatHandler,
   type InFlightTurnForkHandler,
+  type InFlightTurnSideChatHandler,
+  type SendToMainChatHandler,
   type TurnContentStrategy,
 } from "./turn-footer";
 import { resolveBottomOverlayTailInset } from "./bottom-overlay-inset";
@@ -112,8 +121,14 @@ import {
 } from "@/workspace/file-open";
 import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { useStableEvent } from "@/hooks/use-stable-event";
-import { useForkAgent } from "@/hooks/use-fork-agent";
+import { useForkAgent, type ForkAgentBoundary } from "@/hooks/use-fork-agent";
 import { useForkAllowed } from "@/hooks/fork-chat-destination";
+import {
+  readSideChatSourceAgentId,
+  SideChatSelectionSurface,
+  useOpenSideChat,
+  useSendToMainChat,
+} from "@/features/conversations/side-chat";
 import { getIsElectron, isWeb } from "@/constants/platform";
 import { openUrlInBrowserTab } from "@/desktop/browser/open-url-in-browser-tab";
 import { useLocalWebPreviewLinks } from "@/features/app-development/app-preview/links";
@@ -121,6 +136,8 @@ import { recordRenderProfileReasons } from "@/utils/render-profiler";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useStreamHistoryWindow } from "./use-stream-history-window";
 import { PluginTimelineItemView, useInstalledTimelineTransform } from "@/plugins/timeline";
+import { PluginChatFooterItems, useInsidePluginChatFooter } from "@/plugins/chat-footer-items";
+import { useInstalledPlugins } from "@/plugins/registry";
 
 function renderLiveAuxiliaryNode(input: {
   pendingPermissions: ReactNode;
@@ -160,12 +177,17 @@ function renderPendingPermissionsNode(input: {
   }
   return (
     <View style={stylesheet.permissionsContainer}>
-      {input.pendingPermissions.map((permission) => (
+      {input.pendingPermissions.map((permission, index) => (
         <PermissionRequestCard
           key={permission.key}
           serverId={input.serverId}
           permission={permission}
           client={input.client}
+          place={{
+            list: `chat:${input.serverId}:${permission.agentId}`,
+            index,
+            count: input.pendingPermissions.length,
+          }}
         />
       ))}
     </View>
@@ -185,6 +207,8 @@ function renderStreamItemWithTurnFooter(input: {
   strategy: TurnContentStrategy;
   supportsTimelineCursor: boolean;
   onForkAssistantTurn?: AssistantTurnForkHandler;
+  onSideChatAssistantTurn?: AssistantTurnSideChatHandler;
+  onSendToMainChat?: SendToMainChatHandler;
 }): ReactNode {
   if (!input.content) {
     return null;
@@ -200,6 +224,8 @@ function renderStreamItemWithTurnFooter(input: {
       turnMetrics={footerHost.turnMetrics}
       supportsTimelineCursor={input.supportsTimelineCursor}
       onForkAssistantTurn={input.onForkAssistantTurn}
+      onSideChatAssistantTurn={input.onSideChatAssistantTurn}
+      onSendToMainChat={input.onSendToMainChat}
     />
   ) : null;
   const content = (
@@ -422,6 +448,17 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
     const forkAgent = useForkAgent({ serverId: resolvedServerId, toast, readOnly });
     // Read-only panes and one-chat surfaces (a Bot's chat) never offer Fork.
     const forkAllowed = useForkAllowed(readOnly);
+    const sideChatSourceAgentId = useSessionStore((state) => {
+      const session = state.sessions[resolvedServerId];
+      const agent = session?.agents?.get(agentId) ?? session?.agentDetails?.get(agentId);
+      return readSideChatSourceAgentId(agent?.labels);
+    });
+    const openSideChat = useOpenSideChat({ serverId: resolvedServerId, toast, readOnly });
+    const sendToMainChat = useSendToMainChat({
+      serverId: resolvedServerId,
+      sourceAgentId: sideChatSourceAgentId,
+      toast,
+    });
     const supportsAgentForkContextCursor = useSessionStore(
       (state) =>
         state.sessions[resolvedServerId]?.serverInfo?.features?.agentForkContextCursor === true,
@@ -562,6 +599,40 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
         agent: context,
         workspaceId: context.workspaceId,
         target,
+      });
+    });
+
+    const resolveMessageForkBoundary = useStableEvent(
+      (
+        item: Pick<StreamItem, "timelineCursor"> & { messageId?: string },
+      ): ForkAgentBoundary | undefined => {
+        if (supportsAgentForkContextCursor && item.timelineCursor) {
+          return {
+            boundaryCursor: { epoch: item.timelineCursor.epoch, seq: item.timelineCursor.seq },
+            ...(item.messageId ? { boundaryMessageId: item.messageId } : {}),
+          };
+        }
+        return item.messageId ? { boundaryMessageId: item.messageId } : undefined;
+      },
+    );
+
+    const handleSideChatAssistantTurn: AssistantTurnSideChatHandler = useStableEvent(
+      async ({ boundary, anchorText }) => {
+        await openSideChat({
+          agentId,
+          agent: context,
+          workspaceId: context.workspaceId,
+          boundary,
+          anchorText,
+        });
+      },
+    );
+
+    const handleSideChatInFlightTurn: InFlightTurnSideChatHandler = useStableEvent(async () => {
+      await openSideChat({
+        agentId,
+        agent: context,
+        workspaceId: context.workspaceId,
       });
     });
 
@@ -799,6 +870,21 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
           >
             <UserMessage
               onRewindAlternative={forkAllowed ? handleForkInFlightTurn : undefined}
+              onAskInSideChat={
+                forkAllowed
+                  ? () => {
+                      void openSideChat({
+                        agentId,
+                        agent: context,
+                        workspaceId: context.workspaceId,
+                        boundary: resolveMessageForkBoundary(item),
+                        anchorText: item.text,
+                      });
+                    }
+                  : undefined
+              }
+              onSendToMainChat={sendToMainChat}
+              sideChatKey={forkAllowed ? item.id : undefined}
               itemId={item.id}
               serverId={resolvedServerId}
               agentId={agentId}
@@ -806,6 +892,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
               message={item.text}
               sender={item.sender}
               images={item.images}
+              inlineImages={item.inlineImages}
               attachments={item.attachments}
               onOpenWorkspaceFile={onOpenWorkspaceFile}
               chatHistoryMessageKey={chatHistoryMessageKey(item)}
@@ -826,10 +913,13 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
       },
       [
         activeSegmentStartSeq,
-        context.capabilities,
         onOpenWorkspaceFile,
+        context,
         forkAllowed,
         handleForkInFlightTurn,
+        openSideChat,
+        resolveMessageForkBoundary,
+        sendToMainChat,
         agentId,
         client,
         pendingClientMessageIds,
@@ -842,6 +932,17 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
 
     const renderAssistantMessageItem = useCallback(
       (layoutItem: StreamLayoutItem, item: Extract<StreamItem, { kind: "assistant_message" }>) => {
+        const failure = readFailedReply(item.messageId, item.text);
+        if (failure)
+          return (
+            <FailedReplyCard
+              failure={failure}
+              serverId={resolvedServerId}
+              agentId={agentId}
+              itemId={item.id}
+              readOnly={readOnly}
+            />
+          );
         return (
           <AssistantFileLinkResolverProvider
             client={client}
@@ -858,6 +959,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
                 <AssistantMessage
                   renderFullContent={renderFullContent}
                   occurrenceKey={createAssistantImageOccurrenceKey({ agentId, itemId: item.id })}
+                  sideChatKey={forkAllowed ? item.id : undefined}
                   message={item.text}
                   timestamp={item.timestamp.getTime()}
                   workspaceRoot={workspaceRoot}
@@ -875,9 +977,11 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
         agentId,
         client,
         context.workspaceId,
+        forkAllowed,
         handleInlinePathPress,
         openUrlInApp,
         onOpenWebUrl,
+        readOnly,
         resolvedServerId,
         toast,
         workspaceRoot,
@@ -955,7 +1059,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
                     toolName={data.name}
                     error={data.error}
                     status={data.status}
-                    detail={data.detail}
+                    detail={retryLineDetail(data)}
                     cwd={context.cwd}
                     serverId={resolvedServerId}
                     metadata={data.metadata}
@@ -1080,7 +1184,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
             return <TurnSummaryLine item={item} onExpandedChange={setTurnExpanded} />;
 
           case "notification":
-            return <Notification level={item.level} message={item.message} />;
+            return <Notification level={item.level} message={hideProductCodes(item.message)} />;
 
           case "todo_list":
             return <TodoListCard items={item.items} activity={item.activity} />;
@@ -1137,13 +1241,17 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
           strategy: streamRenderStrategy,
           supportsTimelineCursor: supportsAgentForkContextCursor,
           onForkAssistantTurn: forkAllowed ? handleForkAssistantTurn : undefined,
+          onSideChatAssistantTurn: forkAllowed ? handleSideChatAssistantTurn : undefined,
+          onSendToMainChat: sendToMainChat,
         });
       },
       [
         getTurnIndent,
         handleForkAssistantTurn,
+        handleSideChatAssistantTurn,
         forkAllowed,
         renderStreamItemContent,
+        sendToMainChat,
         streamRenderStrategy,
         supportsAgentForkContextCursor,
       ],
@@ -1174,15 +1282,21 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
             supportsTimelineCursor={supportsAgentForkContextCursor}
             onForkAssistantTurn={forkAllowed ? handleForkAssistantTurn : undefined}
             onForkInFlightTurn={forkAllowed ? handleForkInFlightTurn : undefined}
+            onSideChatAssistantTurn={forkAllowed ? handleSideChatAssistantTurn : undefined}
+            onSideChatInFlightTurn={forkAllowed ? handleSideChatInFlightTurn : undefined}
+            onSendToMainChat={sendToMainChat}
           />
         ) : null,
       [
         handleForkAssistantTurn,
         handleForkInFlightTurn,
+        handleSideChatAssistantTurn,
+        handleSideChatInFlightTurn,
         forkAllowed,
         isTurnActive,
         baseRenderModel.turnTiming.runningStartedAt,
         bottomTurnFooterHost,
+        sendToMainChat,
         streamRenderStrategy,
         supportsAgentForkContextCursor,
       ],
@@ -1267,6 +1381,17 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
           viewportRef,
         }),
     );
+    const insideChatFooter = useInsidePluginChatFooter();
+    const hasChatFooterItems = useInstalledPlugins().some(
+      (plugin) => plugin.serverId === resolvedServerId && plugin.chatFooterItems.length > 0,
+    );
+    const pluginFooters = useMemo(
+      () =>
+        !readOnly && !insideChatFooter && hasChatFooterItems ? (
+          <PluginChatFooterItems agentId={agentId} serverId={resolvedServerId} />
+        ) : null,
+      [readOnly, insideChatFooter, hasChatFooterItems, agentId, resolvedServerId],
+    );
     const renderLiveAuxiliary = useCallback<StreamSegmentRenderers["renderLiveAuxiliary"]>(() => {
       const existingTailSpacing =
         auxiliary.turnFooter && !auxiliary.pendingPermissions ? TURN_FOOTER_BOTTOM_SPACING : 0;
@@ -1327,6 +1452,62 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
       () => [...effectiveStreamItems, ...(effectiveStreamHead ?? [])],
       [effectiveStreamItems, effectiveStreamHead],
     );
+    const resolveSideChatSelectionTarget = useStableEvent((key: string) => {
+      if (!forkAllowed) return undefined;
+      const item = findItems.find(
+        (entry): entry is Extract<StreamItem, { kind: "user_message" | "assistant_message" }> =>
+          entry.id === key && (entry.kind === "user_message" || entry.kind === "assistant_message"),
+      );
+      if (!item) return undefined;
+      return {
+        key,
+        onSelect: (selectedText: string) => {
+          void openSideChat({
+            agentId,
+            agent: context,
+            workspaceId: context.workspaceId,
+            boundary: resolveMessageForkBoundary(item),
+            anchorText: selectedText,
+          });
+        },
+      };
+    });
+    const streamListNode = (
+      <SideChatSelectionSurface
+        enabled={forkAllowed}
+        resolveTarget={resolveSideChatSelectionTarget}
+      >
+        {streamRenderStrategy.render({
+          readingRowReplacements: presentation.readingRowReplacements,
+          agentId,
+          segments: renderModel.segments,
+          historyRowRevision,
+          liveHeadRowRevision: expandedToolCallGroups,
+          boundary,
+          renderers,
+          listEmptyComponent,
+          pluginFooters,
+          viewportRef,
+          routeBottomAnchorRequest,
+          isAuthoritativeHistoryReady,
+          isInitialHistoryLoading,
+          revealInitialHistory,
+          onInitialHistoryVisibilityChange,
+          onNearBottomChange: nearBottom.set,
+          onReadingPositionChange: handleReadingPositionChange,
+          onNearHistoryStart: loadOlder,
+          isLoadingOlderHistory: isLoadingOlder,
+          hasOlderHistory: hasOlder,
+          olderHistoryProgressKey: progressKey,
+          scrollEnabled: streamScrollEnabled,
+          listStyle: stylesheet.list,
+          baseListContentContainerStyle: stylesheet.listContentContainer,
+          forwardListContentContainerStyle: stylesheet.forwardListContentContainer,
+          contentMaxWidth,
+          outlineInset,
+        })}
+      </SideChatSelectionSurface>
+    );
     return (
       <ChatFind
         agentId={agentId}
@@ -1355,34 +1536,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
               <MessageOuterSpacingProvider disableOuterSpacing>
                 <ToolCallExpansionContext.Provider value={toolCallExpansion}>
                   <UserMessageExpansionContext.Provider value={userMessageExpansion}>
-                    {streamRenderStrategy.render({
-                      readingRowReplacements: presentation.readingRowReplacements,
-                      agentId,
-                      segments: renderModel.segments,
-                      historyRowRevision,
-                      liveHeadRowRevision: expandedToolCallGroups,
-                      boundary,
-                      renderers,
-                      listEmptyComponent,
-                      viewportRef,
-                      routeBottomAnchorRequest,
-                      isAuthoritativeHistoryReady,
-                      isInitialHistoryLoading,
-                      revealInitialHistory,
-                      onInitialHistoryVisibilityChange,
-                      onNearBottomChange: nearBottom.set,
-                      onReadingPositionChange: handleReadingPositionChange,
-                      onNearHistoryStart: loadOlder,
-                      isLoadingOlderHistory: isLoadingOlder,
-                      hasOlderHistory: hasOlder,
-                      olderHistoryProgressKey: progressKey,
-                      scrollEnabled: streamScrollEnabled,
-                      listStyle: stylesheet.list,
-                      baseListContentContainerStyle: stylesheet.listContentContainer,
-                      forwardListContentContainerStyle: stylesheet.forwardListContentContainer,
-                      contentMaxWidth,
-                      outlineInset,
-                    })}
+                    {streamListNode}
                   </UserMessageExpansionContext.Provider>
                 </ToolCallExpansionContext.Provider>
               </MessageOuterSpacingProvider>

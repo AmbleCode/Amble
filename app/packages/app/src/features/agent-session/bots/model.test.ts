@@ -296,3 +296,9 @@ test("readAloud is an optional device-local flag that older bot records omit", a
   expect(DotSchema.safeParse({ ...(base as object), readAloud: true }).success).toBe(true);
   expect(DotSchema.safeParse({ ...(base as object), readAloud: "yes" }).success).toBe(false);
 });
+
+test("page excerpts strip browser-style script end tags without leaving markup", () => {
+  expect(pageExcerpt('Start <SCRIPT type="x">bad()</script > End <b>Bold</b>')).toBe(
+    "Start End Bold",
+  );
+});

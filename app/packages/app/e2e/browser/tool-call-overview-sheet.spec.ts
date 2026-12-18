@@ -1,6 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { scrollChatAwayFromBottom } from "../support/helpers/agent-bottom-anchor";
+import { waitForTimelineGeometryToSettle } from "../support/helpers/timeline-pagination";
 import { gateSecondToolCall } from "../support/helpers/tool-call-gate";
 import { expectComposerVisible } from "../support/helpers/composer";
 import { daemonWsRoutePattern } from "../support/helpers/daemon-port";
@@ -444,7 +446,13 @@ async function provideLongToolDetails(page: Page, transformItem = provideLongRea
 }
 
 async function toggleAndMeasureTool(badge: Locator) {
-  await badge.scrollIntoViewIfNeeded();
+  // The group can remount while the reloaded transcript settles, which detaches the node
+  // mid-scroll. Playwright re-resolves the locator on each try, so retry until a scroll lands.
+  await expect(async () => {
+    await badge.scrollIntoViewIfNeeded({ timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
+  await waitForTimelineGeometryToSettle(badge.page());
+  await expect(badge).toBeVisible();
   await badge.evaluate((node) => {
     // Inline groups own a bounded viewport; opened turns use the chat viewport.
     const container =
@@ -453,7 +461,7 @@ async function toggleAndMeasureTool(badge: Locator) {
     if (!container) throw new Error("Expected a tool inside a group or chat viewport");
     const frames: { top: number; height: number; containerHeight: number }[] = [];
     (node as HTMLElement & { disclosureFrames: typeof frames }).disclosureFrames = frames;
-    node.querySelector("button")!.addEventListener(
+    node.addEventListener(
       "click",
       () => {
         const measure = () => {
@@ -467,10 +475,12 @@ async function toggleAndMeasureTool(badge: Locator) {
         };
         requestAnimationFrame(measure);
       },
-      { once: true },
+      { once: true, capture: true },
     );
   });
-  await openToolDetails(badge);
+  // Send the press straight to the header. The floating "scroll to bottom" button can cover it,
+  // and Playwright would then scroll the chat to reach it, moving the header this measures.
+  await badge.getByRole("button").first().dispatchEvent("click");
   await expect
     .poll(() =>
       badge.evaluate(
@@ -518,7 +528,15 @@ for (const display of ["collapseToolCalls", "collapseTurns"] as const) {
       }
       const scope = display === "collapseTurns" ? page : group;
       const badge = scope.getByTestId("tool-call-badge").filter({ hasText: "Read" }).first();
-      await expect(badge).toBeVisible();
+      // A reloaded transcript can remount its group once more, which closes the disclosure just
+      // opened. Open it again until the tool headers stay on screen.
+      const opener = display === "collapseTurns" ? page.getByTestId("turn-summary").first() : group;
+      await expect(async () => {
+        if ((await scope.getByTestId("tool-call-badge").count()) === 0) {
+          await openToolDetails(opener);
+        }
+        await expect(badge).toBeVisible({ timeout: 3_000 });
+      }).toPass({ timeout: 30_000 });
       const expandedFrames = await toggleAndMeasureTool(badge);
       for (const frame of expandedFrames)
         expect(frame.height).toBeLessThanOrEqual(frame.containerHeight);

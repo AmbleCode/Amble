@@ -145,9 +145,22 @@ export function AttachmentThumbnail({
   size?: number;
   onError?: () => void;
 }) {
-  const dimensions = useMemo(() => (size ? { width: size, height: size } : null), [size]);
   const preview = useAttachmentPreviewUrl(metadata);
   const uri = preview.status === "ready" ? preview.url : null;
+  return <AttachmentImageThumbnail uri={uri} size={size} onError={onError} />;
+}
+
+/** The same square preview for an image already addressable by URI. */
+export function AttachmentImageThumbnail({
+  uri,
+  size,
+  onError,
+}: {
+  uri: string | null;
+  size?: number;
+  onError?: () => void;
+}) {
+  const dimensions = useMemo(() => (size ? { width: size, height: size } : null), [size]);
   const source = useMemo(() => (uri ? { uri } : null), [uri]);
   if (!source) {
     return <View style={[styles.thumbnailPlaceholder, dimensions]} />;
@@ -155,6 +168,7 @@ export function AttachmentThumbnail({
   return <Image source={source} style={[styles.thumbnail, dimensions]} onError={onError} />;
 }
 
+/** The same preview for an image that arrived with its bytes, such as a host's copy. */
 const ThemedX = withUnistyles(X);
 const iconForegroundMutedMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 

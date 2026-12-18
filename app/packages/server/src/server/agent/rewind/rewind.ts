@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   RewindNotAppliedError,
   type AgentSession,
@@ -45,7 +46,7 @@ export async function invokeRewindCapability(
 export class RewindOutcomeUnknownError extends Error {
   constructor(options?: { cause?: unknown }) {
     super(
-      "Paseo could not confirm whether the conversation was rewound. Reload the agent to check, or fork the chat from an earlier message.",
+      "Amble could not confirm whether the conversation was rewound. Reload the agent to check, or fork the chat from an earlier message.",
       options,
     );
     this.name = "RewindOutcomeUnknownError";

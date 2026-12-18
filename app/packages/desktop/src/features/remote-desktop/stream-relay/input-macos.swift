@@ -16,6 +16,10 @@ struct ScreenRect { let x: Double; let y: Double; let width: Double; let height:
 var heldKeys: [Int: Set<String>] = [:]
 var heldButtons: [String: Set<String>] = [:]
 var lastPoints: [String: CGPoint] = [:]
+// Quartz does not count clicks for posted events. Without a click state on each
+// event, two quick presses reach macOS apps as two single clicks.
+var clickCounts: [String: Int64] = [:]
+var lastPress: (button: String, point: CGPoint, at: TimeInterval)?
 var screens: [String: ScreenRect] = [:]
 let source = CGEventSource(stateID: .hidSystemState)
 
@@ -93,6 +97,22 @@ func postKey(_ code: CGKeyCode, down: Bool) {
   event.post(tap: .cghidEventTap)
 }
 
+/** 1 for a single click, 2 for the second press of a double click, and so on. */
+func clickState(_ button: String, _ point: CGPoint, down: Bool) -> Int64 {
+  guard down else { return clickCounts[button] ?? 1 }
+  let now = ProcessInfo.processInfo.systemUptime
+  let interval =
+    UserDefaults.standard.object(forKey: "com.apple.mouse.doubleClickThreshold") as? Double ?? 0.5
+  var count: Int64 = 1
+  if let last = lastPress, last.button == button, now - last.at <= interval,
+    abs(last.point.x - point.x) <= 5, abs(last.point.y - point.y) <= 5 {
+    count = (clickCounts[button] ?? 1) + 1
+  }
+  lastPress = (button: button, point: point, at: now)
+  clickCounts[button] = count
+  return count
+}
+
 func postMouse(button: String, down: Bool) {
   let cgButton: CGMouseButton = button == "right" ? .right : button == "middle" ? .center : .left
   let type: CGEventType
@@ -102,7 +122,9 @@ func postMouse(button: String, down: Bool) {
   // A release uses the last known point, so the remote button lifts where the
   // pointer actually is rather than at the screen origin.
   let point = lastPoints[button] ?? CGPoint(x: 0, y: 0)
-  CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: cgButton)?.post(tap: .cghidEventTap)
+  guard let event = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: cgButton) else { return }
+  event.setIntegerValueField(.mouseEventClickState, value: clickState(button, point, down: down))
+  event.post(tap: .cghidEventTap)
 }
 
 /**
@@ -250,7 +272,9 @@ func mouse(_ value: [String: Any]) {
     rect.width > 0, rect.height > 0 else { return }
   let point = CGPoint(x: rect.x + x * (rect.width - 1) / 16384,
                       y: rect.y + y * (rect.height - 1) / 16384)
-  let button = string(value["button"]) ?? "left"
+  // A move names no button, so it belongs to whichever button this session holds.
+  let held = ["left", "right", "middle"].first { (heldButtons[$0] ?? []).contains(id) }
+  let button = string(value["button"]) ?? held ?? "left"
   let action = string(value["action"]) ?? "move"
   let cgButton: CGMouseButton = button == "right" ? .right : button == "middle" ? .center : .left
   let down = action == "down"
@@ -273,7 +297,11 @@ func mouse(_ value: [String: Any]) {
   } else {
     type = down ? .leftMouseDown : up ? .leftMouseUp : dragging ? .leftMouseDragged : .mouseMoved
   }
-  CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: cgButton)?.post(tap: .cghidEventTap)
+  guard let event = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: cgButton) else { return }
+  if down || up || dragging {
+    event.setIntegerValueField(.mouseEventClickState, value: clickState(button, point, down: down))
+  }
+  event.post(tap: .cghidEventTap)
 }
 
 /** Text belongs to a bound session too; an unbound one inserts nothing. */

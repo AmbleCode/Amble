@@ -12,12 +12,12 @@ import type { SeamAgent, SeamQuestion, SeamRequest, SeamRoom } from "../seams/ho
 export interface FrameHostCandidate {
   serverId: string;
   online: boolean;
-  /** The host keeps a Bots document (`botSync`), which the new layout reads. */
+  /** The host keeps a Bots document (`botSync`), which Bots reads. */
   botsDocument: boolean;
 }
 
 /**
- * The host the new layout reads from: the selected Bot's computer when it is reachable, else the
+ * the host Bots reads from: the selected Bot's computer when it is reachable, else the
  * computer Bots settings would use, else the first reachable one that keeps a Bots document.
  * Null when none is reachable.
  */

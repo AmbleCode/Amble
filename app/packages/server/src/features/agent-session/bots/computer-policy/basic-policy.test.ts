@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { basicComputerPolicy, classifyHost, basicRefusesTarget } from "./basic-policy.js";
+import {
+  basicComputerPolicy,
+  classifyHost,
+  basicRefusesTarget,
+  isMetadataHost,
+} from "./basic-policy.js";
 import { evaluateComputerAction, wideningComputerPolicy } from "./evaluator.js";
 import { changeComputerPolicy } from "./change.js";
 import type { ComputerPolicy } from "./evaluator.js";
@@ -30,6 +35,7 @@ describe("classifyHost", () => {
     ["[::ffff:a00:1]", "private"],
     ["[::ffff:7f00:1]", "loopback"],
     ["[64:ff9b::a00:1]", "private"],
+    ["[64:ff9b:1::a9fe:a9fe]", "private"],
     ["printer.local", "private"],
     ["db.internal", "private"],
     ["nas", "private"],
@@ -96,3 +102,10 @@ describe("first policy over BASIC", () => {
     expect(prepared).toHaveLength(1);
   });
 });
+
+it.each(["168.63.129.16", "[::ffff:a83f:8110]", "[64:ff9b:1::a9fe:a9fe]"])(
+  "treats %s as a metadata host",
+  (host) => {
+    expect(isMetadataHost(host)).toBe(true);
+  },
+);

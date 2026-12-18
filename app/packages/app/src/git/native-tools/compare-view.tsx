@@ -78,6 +78,9 @@ function CompareFileRow({
     </View>
   );
 }
+/** The query keeps the full ref; people read the branch name. */
+const branchName = (ref: string) => ref.replace(/^refs\/(heads|remotes|tags)\//u, "");
+
 export function GitComparison({
   serverId,
   workspaceId,
@@ -131,11 +134,11 @@ export function GitComparison({
         <Button variant="ghost" size="sm" style={styles.readBack} onPress={onBack}>
           {copy("‹ Branches")}
         </Button>
-        <Text style={styles.name}>{`${base}…${head}`}</Text>
+        <Text style={styles.name}>{`${branchName(base)}…${branchName(head)}`}</Text>
         {page ? (
           <Text style={styles.muted}>
             {copy("Changes on {{head}} since the merge base {{base}}", {
-              head,
+              head: branchName(head),
               base: page.mergeBaseOid.slice(0, 7),
             })}
           </Text>

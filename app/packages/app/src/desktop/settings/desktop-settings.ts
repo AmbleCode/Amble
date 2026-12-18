@@ -14,6 +14,12 @@ const DESKTOP_SETTINGS_QUERY_KEY = ["desktop-settings"] as const;
 
 export type DesktopUpdateMode = "automatic" | "notify" | "off";
 
+/** The choices desktop main accepts (features/screen-ask/settings.ts). */
+export type ScreenAskShortcut =
+  | "CommandOrControl+Shift+Space"
+  | "CommandOrControl+Shift+1"
+  | "Alt+Shift+Space";
+
 export interface DesktopSettings {
   releaseChannel: ReleaseChannel;
   updates: {
@@ -29,6 +35,16 @@ export interface DesktopSettings {
   browser: {
     useRealProfile: boolean;
   };
+  background: {
+    keepRunningWhenClosed: boolean;
+    quickAskShortcut: string | null;
+    keepAwakeWhileAgents: boolean;
+  };
+  screenAsk: {
+    enabled: boolean;
+    shortcut: ScreenAskShortcut;
+    excludedApps: string[];
+  };
   interfaceZoom: number;
 }
 
@@ -38,6 +54,8 @@ export interface DesktopSettingsPatch {
   notifications?: Partial<DesktopSettings["notifications"]>;
   daemon?: Partial<DesktopSettings["daemon"]>;
   browser?: Partial<DesktopSettings["browser"]>;
+  background?: Partial<DesktopSettings["background"]>;
+  screenAsk?: Partial<DesktopSettings["screenAsk"]>;
   interfaceZoom?: number;
 }
 
@@ -56,6 +74,16 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   },
   browser: {
     useRealProfile: false,
+  },
+  background: {
+    keepRunningWhenClosed: true,
+    quickAskShortcut: null,
+    keepAwakeWhileAgents: false,
+  },
+  screenAsk: {
+    enabled: false,
+    shortcut: "CommandOrControl+Shift+Space",
+    excludedApps: [],
   },
   interfaceZoom: 100,
 };
@@ -177,12 +205,32 @@ function parseUpdateMode(value: unknown): DesktopUpdateMode {
   return DEFAULT_DESKTOP_SETTINGS.updates.mode;
 }
 
+function parseBackground(raw: unknown): DesktopSettings["background"] {
+  const background = isRecord(raw) ? raw : {};
+  return {
+    keepRunningWhenClosed:
+      typeof background.keepRunningWhenClosed === "boolean"
+        ? background.keepRunningWhenClosed
+        : DEFAULT_DESKTOP_SETTINGS.background.keepRunningWhenClosed,
+    quickAskShortcut:
+      typeof background.quickAskShortcut === "string"
+        ? background.quickAskShortcut
+        : DEFAULT_DESKTOP_SETTINGS.background.quickAskShortcut,
+    keepAwakeWhileAgents:
+      typeof background.keepAwakeWhileAgents === "boolean"
+        ? background.keepAwakeWhileAgents
+        : DEFAULT_DESKTOP_SETTINGS.background.keepAwakeWhileAgents,
+  };
+}
+
 function parseDesktopSettings(raw: unknown): DesktopSettings {
   const record = isRecord(raw) ? raw : {};
   const updates = isRecord(record.updates) ? record.updates : {};
   const notifications = isRecord(record.notifications) ? record.notifications : {};
   const daemon = isRecord(record.daemon) ? record.daemon : {};
   const browser = isRecord(record.browser) ? record.browser : {};
+  const background = parseBackground(record.background);
+  const screenAsk = isRecord(record.screenAsk) ? record.screenAsk : {};
 
   return {
     releaseChannel: record.releaseChannel === "beta" ? "beta" : "stable",
@@ -211,10 +259,27 @@ function parseDesktopSettings(raw: unknown): DesktopSettings {
           ? browser.useRealProfile
           : DEFAULT_DESKTOP_SETTINGS.browser.useRealProfile,
     },
+    background,
+    screenAsk: parseScreenAsk(screenAsk),
     interfaceZoom:
       typeof record.interfaceZoom === "number"
         ? record.interfaceZoom
         : DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
+  };
+}
+
+function parseScreenAsk(raw: Record<string, unknown>): DesktopSettings["screenAsk"] {
+  const fallback = DEFAULT_DESKTOP_SETTINGS.screenAsk;
+  const shortcut =
+    raw.shortcut === "CommandOrControl+Shift+1" || raw.shortcut === "Alt+Shift+Space"
+      ? raw.shortcut
+      : fallback.shortcut;
+  return {
+    enabled: raw.enabled === true,
+    shortcut,
+    excludedApps: Array.isArray(raw.excludedApps)
+      ? raw.excludedApps.filter((name): name is string => typeof name === "string")
+      : fallback.excludedApps,
   };
 }
 
@@ -240,6 +305,14 @@ export function mergeDesktopSettings(
       ...current.browser,
       ...updates.browser,
     },
+    background: {
+      ...current.background,
+      ...updates.background,
+    },
+    screenAsk: {
+      ...current.screenAsk,
+      ...updates.screenAsk,
+    },
     interfaceZoom: updates.interfaceZoom ?? current.interfaceZoom,
   };
 }
@@ -251,6 +324,8 @@ function normalizePatch(updates: DesktopSettingsPatch): Record<string, unknown> 
     ...(updates.notifications ? { notifications: updates.notifications } : {}),
     ...(updates.daemon ? { daemon: updates.daemon } : {}),
     ...(updates.browser ? { browser: updates.browser } : {}),
+    ...(updates.background ? { background: updates.background } : {}),
+    ...(updates.screenAsk ? { screenAsk: updates.screenAsk } : {}),
     ...(updates.interfaceZoom !== undefined ? { interfaceZoom: updates.interfaceZoom } : {}),
   };
 }

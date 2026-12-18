@@ -35,7 +35,11 @@ export class RealProfileRuntime {
     return Boolean(await this.options.isEnabled());
   }
 
-  async openTab(input: { workspaceId: string; url: string }): Promise<OpenRealTabResult> {
+  async openTab(input: {
+    serverId: string;
+    workspaceId: string;
+    url: string;
+  }): Promise<OpenRealTabResult> {
     const started: RealProfileResult = await this.service.ensure();
     if (!started.ok) return started;
     try {

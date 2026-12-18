@@ -91,6 +91,9 @@ export const ScheduleRunSchema = z.object({
   workspaceId: z.string().nullable().optional(),
   output: z.string().nullable(),
   error: z.string().nullable(),
+  // COMPAT(scheduleContextFrom): false only when the run is known to have read nothing from
+  // outside this computer's files. Absent is treated as outside content.
+  outsideContent: z.boolean().optional(),
 });
 export type ScheduleRun = z.infer<typeof ScheduleRunSchema>;
 
@@ -105,6 +108,9 @@ export const StoredScheduleSchema = z.object({
   target: ScheduleTargetSchema,
   /** COMPAT(botRunTarget): optional; absent is this computer. */
   runOn: ScheduleRunOnSchema.optional(),
+  // COMPAT(scheduleContextFrom): added in Amble 0.2.7, remove gate once the host floor includes
+  // it. The id of the schedule whose last result is added to this one's prompt at each run.
+  contextFrom: z.string().optional(),
   status: ScheduleStatusSchema,
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -114,12 +120,18 @@ export const StoredScheduleSchema = z.object({
   expiresAt: z.string().nullable(),
   maxRuns: z.number().int().positive().nullable(),
   runs: z.array(ScheduleRunSchema),
+  /**
+   * Paired devices that wrote this schedule's work, directly or through their agents. Host-set.
+   * A run takes the most limited of them as its owner. Absent means only this computer wrote it.
+   */
+  deviceOwners: z.array(z.string().max(128)).max(64).optional(),
 });
 export type StoredSchedule = z.infer<typeof StoredScheduleSchema>;
 
 export const ScheduleSummarySchema = StoredScheduleSchema.omit({
   runs: true,
   routingEntryBlocked: true,
+  deviceOwners: true,
 }).extend({
   /**
    * COMPAT(scheduleAtReset): derived, never stored. True when the last run was claimed but the
@@ -131,6 +143,8 @@ export type ScheduleSummary = z.infer<typeof ScheduleSummarySchema>;
 
 export interface CreateScheduleInput {
   routingEntryBlocked?: boolean | undefined;
+  /** Host-supplied: the paired device this schedule is being written for. */
+  deviceOwner?: string | undefined;
   name?: string | null;
   prompt: string;
   taskMode?: PromptTaskMode;
@@ -138,6 +152,7 @@ export interface CreateScheduleInput {
   target: ScheduleTarget;
   /** COMPAT(botRunTarget): optional; absent is this computer. */
   runOn?: ScheduleRunOn;
+  contextFrom?: string;
   maxRuns?: number | null;
   expiresAt?: string | null;
   runOnCreate?: boolean | null;
@@ -160,6 +175,8 @@ export interface UpdateScheduleNewAgentConfig {
 
 export interface UpdateScheduleInput {
   id: string;
+  /** Host-supplied: the paired device making this edit. */
+  deviceOwner?: string | undefined;
   name?: string | null;
   prompt?: string;
   taskMode?: PromptTaskMode;
@@ -167,6 +184,8 @@ export interface UpdateScheduleInput {
   newAgentConfig?: UpdateScheduleNewAgentConfig;
   /** COMPAT(botRunTarget): optional; `{type:"local"}` clears a Cloud target. */
   runOn?: ScheduleRunOn;
+  /** Null stops reading another schedule's result. */
+  contextFrom?: string | null;
   maxRuns?: number | null;
   expiresAt?: string | null;
 }
@@ -174,4 +193,6 @@ export interface UpdateScheduleInput {
 export interface ScheduleExecutionResult {
   agentId: string | null;
   output: string | null;
+  /** False only when the run is known to have read nothing from outside. */
+  outsideContent?: boolean;
 }

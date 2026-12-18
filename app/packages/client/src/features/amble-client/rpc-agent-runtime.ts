@@ -17,6 +17,7 @@ import type { BotLiveVoice } from "@getpaseo/protocol/bot-live-voice";
 import type { UsageResetAvailability, UsageResetOutcome } from "@getpaseo/protocol/usage-resets";
 import type {
   AgentSkillCatalogDetail,
+  AgentSkillCatalogItem,
   AgentSkillSelection,
   PluginListItem,
 } from "@getpaseo/protocol/messages";
@@ -260,6 +261,25 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
         ...(projectId ? { projectId } : {}),
       },
       responseType: "agent.skills.catalog.save.response",
+    });
+  }
+
+  async listAgentSkillLibrary(): Promise<AgentSkillCatalogItem[]> {
+    const requestId = this.createRequestId();
+    const response = await this.sendCorrelatedSessionRequest({
+      message: { type: "agent.skills.catalog.list.request", requestId, includeLibrary: true },
+      responseType: "agent.skills.catalog.list.response",
+    });
+    return response.items;
+  }
+
+  async installAgentSkillLibraryEntry(
+    id: string,
+  ): Promise<{ status: "installed" | "conflict"; detail: AgentSkillCatalogDetail | null }> {
+    const requestId = this.createRequestId();
+    return this.sendCorrelatedSessionRequest({
+      message: { type: "agent.skills.catalog.install.request", requestId, id },
+      responseType: "agent.skills.catalog.install.response",
     });
   }
 

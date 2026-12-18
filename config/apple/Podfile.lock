@@ -3,6 +3,8 @@ PODS:
     - ExpoModulesCore
   - AmbleClientPreview (0.1.0):
     - ExpoModulesCore
+  - AmbleLiveReply (0.1.0):
+    - ExpoModulesCore
   - AmbleWake (0.1.0):
     - ExpoModulesCore
   - AmbleWatchCompanion (0.1.0):
@@ -206,6 +208,8 @@ PODS:
     - ExpoModulesCore
   - ExpoAudio (57.0.5):
     - ExpoModulesCore
+  - ExpoBlur (57.0.3):
+    - ExpoModulesCore
   - ExpoCamera (57.0.6):
     - ExpoModulesCore
   - ExpoCameraBarcodeScanning (57.0.6):
@@ -237,6 +241,8 @@ PODS:
   - ExpoKeepAwake (57.0.2):
     - ExpoModulesCore
   - ExpoLinking (57.0.13):
+    - ExpoModulesCore
+  - ExpoLocalAuthentication (57.0.3):
     - ExpoModulesCore
   - ExpoLocalization (57.0.2):
     - ExpoModulesCore
@@ -2869,6 +2875,7 @@ PODS:
 DEPENDENCIES:
   - AmbleAgeAssurance (from `../modules/amble-age-assurance/ios`)
   - AmbleClientPreview (from `../modules/amble-client-preview/ios`)
+  - AmbleLiveReply (from `../modules/amble-live-reply/ios`)
   - AmbleWake (from `../modules/amble-wake/ios`)
   - AmbleWatchCompanion (from `../modules/amble-watch-companion/ios`)
   - AppCheckCore
@@ -2884,6 +2891,7 @@ DEPENDENCIES:
   - ExpoAppleAuthentication (from `../../../node_modules/expo-apple-authentication/ios`)
   - ExpoAsset (from `../../../node_modules/expo-asset/ios`)
   - ExpoAudio (from `../node_modules/expo-audio/ios`)
+  - ExpoBlur (from `../../../node_modules/expo-blur/ios`)
   - ExpoCamera (from `../node_modules/expo-camera/ios/ExpoCamera.podspec`)
   - ExpoCameraBarcodeScanning (from `../node_modules/expo-camera/ios/ExpoCameraBarcodeScanning.podspec`)
   - ExpoClipboard (from `../../../node_modules/expo-clipboard/ios`)
@@ -2900,6 +2908,7 @@ DEPENDENCIES:
   - ExpoImagePicker (from `../node_modules/expo-image-picker/ios`)
   - ExpoKeepAwake (from `../../../node_modules/expo-keep-awake/ios`)
   - ExpoLinking (from `../../../node_modules/expo-linking/ios`)
+  - ExpoLocalAuthentication (from `../../../node_modules/expo-local-authentication/ios`)
   - ExpoLocalization (from `../node_modules/expo-localization/ios`)
   - "ExpoLogBox (from `../../../node_modules/@expo/log-box`)"
   - ExpoModulesCore (from `../../../node_modules/expo-modules-core/ExpoModulesCore.podspec`)
@@ -3040,6 +3049,8 @@ EXTERNAL SOURCES:
     :path: "../modules/amble-age-assurance/ios"
   AmbleClientPreview:
     :path: "../modules/amble-client-preview/ios"
+  AmbleLiveReply:
+    :path: "../modules/amble-live-reply/ios"
   AmbleWake:
     :path: "../modules/amble-wake/ios"
   AmbleWatchCompanion:
@@ -3068,6 +3079,8 @@ EXTERNAL SOURCES:
     :path: "../../../node_modules/expo-asset/ios"
   ExpoAudio:
     :path: "../node_modules/expo-audio/ios"
+  ExpoBlur:
+    :path: "../../../node_modules/expo-blur/ios"
   ExpoCamera:
     :podspec: "../node_modules/expo-camera/ios/ExpoCamera.podspec"
   ExpoCameraBarcodeScanning:
@@ -3100,6 +3113,8 @@ EXTERNAL SOURCES:
     :path: "../../../node_modules/expo-keep-awake/ios"
   ExpoLinking:
     :path: "../../../node_modules/expo-linking/ios"
+  ExpoLocalAuthentication:
+    :path: "../../../node_modules/expo-local-authentication/ios"
   ExpoLocalization:
     :path: "../node_modules/expo-localization/ios"
   ExpoLogBox:
@@ -3341,10 +3356,11 @@ EXTERNAL SOURCES:
     :path: "../../../node_modules/react-native/ReactCommon/yoga"
 
 SPEC CHECKSUMS:
-  AmbleAgeAssurance: 928ec6dc464a9b473110b34db540f9cafe4ec846
-  AmbleClientPreview: 12737904aaa7d4fa8242ab81fc5311a5488bec93
-  AmbleWake: f1bf63032ef3071826e8fa16000e2bdf38f18026
-  AmbleWatchCompanion: e34f8a568eebdfc8258917a78e994814a8fa6e49
+  AmbleAgeAssurance: 9854d962bfcdda9dbae52b045ed1ceb0d7078880
+  AmbleClientPreview: 336e9e57fbc01f30e0598b7dbd7ef80719d15a40
+  AmbleLiveReply: d4d873065cd49eff3f2914e58a84b3c7aa40f44f
+  AmbleWake: 79b75c7ef44f2bccf79cbe3cee09294a58daae19
+  AmbleWatchCompanion: 2b1862c807ddf0f7e78f7915ef659366bfa646bc
   AppAuth: 3a08d0739dfbebc98104f5baa69d23201122bfd9
   AppCheckCore: be8fce5469f68d7f6a29aa94b25f097409ff7fdc
   EXApplication: a727f05eb8592f0bc764f6ab8d51eacc158652ec
@@ -3359,6 +3375,7 @@ SPEC CHECKSUMS:
   ExpoAppleAuthentication: 16c2955d33ec7315e5a99d17fb5d62ed33cdb5b9
   ExpoAsset: 2581425f9b581b4fce3c83ffc9f28528d1c4ee68
   ExpoAudio: edc9230b788be6f65238a53907d5c176b57a7ce0
+  ExpoBlur: 975b78b65b3c8f475c44bd8f8b53948146b1ff9b
   ExpoCamera: d3d3c6c6ddca5088d4eed2df010c0f33e78bebd1
   ExpoCameraBarcodeScanning: e20737140da28cfd614abccd86ef50b47f0f94b5
   ExpoClipboard: 15b8cc88075d7c50af165ed8fca0a76915903bba
@@ -3375,6 +3392,7 @@ SPEC CHECKSUMS:
   ExpoImagePicker: 661e13a7616fbcea630cfb9409b7483094978e02
   ExpoKeepAwake: 72af0b3be3615e59bc819d26061ff4e06b155ee0
   ExpoLinking: b2f2952392549ef78f9c4b37fad836e4180de4e4
+  ExpoLocalAuthentication: 1e4aef156a3a1f953f8278b8d8309f6118919640
   ExpoLocalization: f204d4ca963bfcea932068a978247878f664f5a4
   ExpoLogBox: 1e498d9b63edb2895cacad690bd1848c0546cf01
   ExpoModulesCore: 74e17582738ac9800be82d5f49756824627a01cb
@@ -3404,11 +3422,11 @@ SPEC CHECKSUMS:
   hermes-engine: 8930e5f68b09f76e00ab617da3f7587e7262efd0
   NitroGoogleSignin: ed48f196113c614fa156e588313e76bb072066d7
   NitroModules: 8146b7b58cd5a478a21485fc2a0d542076f9f1ba
-  PaseoHardwareKeyboard: 2a39854a6a30bd468dd8c3f75bdb8038782e6a4d
-  PaseoPressFeedback: 7c66666a23df507751c1fdb1664f428db0e76d33
-  PaseoScroll: 77d50a760eb6ab2d54cbe96d0425b347d1211c89
-  PaseoTerminal: 99c054a1c4aa721c5107d1340b0dcda67cf3a1c7
-  PaseoWindowLayout: a9e9f38cbeeccd63b78ef9db3c693781dc8139c8
+  PaseoHardwareKeyboard: f298cb8118eed171543cd3c2cb40da38db9786b1
+  PaseoPressFeedback: 2fba33d6dc57f112b7985c8262f4d7ac9312ec70
+  PaseoScroll: 42a5aea2cdd820a07d8a6608bcf3e736e83fea13
+  PaseoTerminal: f8c454d24217a624d3c12b8a550bc77c8a718de4
+  PaseoWindowLayout: 53e83ad6495bca6cbf0ad40e7bab9428bfe3341b
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
   PromisesSwift: 217dea0fd5d2ad65222a109c48698add13cc1c5b
   RCTDeprecation: 96f68ebf33f8762466b01d57d6e873c4f30efb07

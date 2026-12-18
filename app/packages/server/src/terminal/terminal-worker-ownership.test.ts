@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawn } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import type {

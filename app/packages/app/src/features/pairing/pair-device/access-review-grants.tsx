@@ -1,5 +1,7 @@
 import { MonitorSmartphone } from "lucide-react-native";
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { SettingsCard } from "@/components/settings";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -20,21 +22,28 @@ const DEVICE_ICONS = {
   windows: WindowsMarkIcon,
 };
 
-function accessScope(entry: PairedEntry) {
-  if (entry.kind === "owner")
-    return entry.toggles ? `Limited · ${toggleSummary(entry.toggles)}` : "Full Access";
-  return `App only · ${entry.app}`;
+function accessScope(entry: PairedEntry, t: TFunction) {
+  if (entry.kind === "user") return `${t("deviceList.appOnly")} · ${entry.app}`;
+  if (!entry.toggles) return t("deviceList.sheet.fullAccess");
+  return `${t("deviceList.limited")} · ${toggleSummary(entry.toggles, t)}`;
 }
 
 /** Display the review snapshot without merging distinct grants with the same device name. */
 export function AccessReviewGrants({ entries }: { entries: PairedEntry[] }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.section}>
       <View style={styles.heading}>
         <Text accessibilityRole="header" style={styles.title}>
-          Selected access
+          {t("deviceList.sheet.selectedAccess")}
         </Text>
-        <StatusBadge label={`${entries.length} ${entries.length === 1 ? "grant" : "grants"}`} />
+        <StatusBadge
+          label={
+            entries.length === 1
+              ? t("deviceList.sheet.grantOne")
+              : t("deviceList.sheet.grantMany", { count: entries.length })
+          }
+        />
       </View>
       <SettingsCard testID="access-review-grants">
         {entries.map((entry) => {
@@ -52,7 +61,7 @@ export function AccessReviewGrants({ entries }: { entries: PairedEntry[] }) {
               <View style={styles.identity}>
                 <Text style={styles.name}>{entry.label}</Text>
                 <View style={styles.metadata}>
-                  <Text style={styles.scope}>{accessScope(entry)}</Text>
+                  <Text style={styles.scope}>{accessScope(entry, t)}</Text>
                   <Text style={styles.scope}>ID {entry.id.slice(0, 8)}</Text>
                 </View>
               </View>

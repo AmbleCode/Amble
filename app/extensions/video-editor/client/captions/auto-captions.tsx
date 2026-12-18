@@ -9,10 +9,9 @@ import {
   startCaptionModelDownload,
   type CaptionStatus,
 } from "../../shared/actions";
-import { CAPTION_MAX_CLIP_SECONDS, CAPTION_SAMPLE_RATE } from "../../shared/captions";
+import { CAPTION_MAX_CLIP_SECONDS } from "../../shared/captions";
 import { sourceSpan } from "../../shared/features/speed";
 import { MAX_SUBTITLE_CUES } from "../../shared/features/subtitles";
-import { decodeUrl } from "../audio/decode";
 import { getWaveformSource } from "../audio/waveform";
 import { browserWindow } from "../dom";
 import { errorCode, friendlyError, seconds } from "../format";
@@ -20,14 +19,9 @@ import { silenceBlocker } from "../silence/analyze";
 import type { EditorApi } from "../state";
 import { useEditorTheme, useStyles } from "../theme";
 import { Action } from "../ui";
-import {
-  captionOperation,
-  captionRoom,
-  chunksToCues,
-  clipAudioSlice,
-  type CaptionCue,
-} from "./cues";
+import { captionOperation, captionRoom, type CaptionCue } from "./cues";
 import { captionSupport, createCaptionEngine, type CaptionEngine } from "./engine";
+import { recogniseClip } from "./recognise";
 
 type Run =
   | { kind: "idle" }
@@ -151,22 +145,22 @@ export function AutoCaptions({ api }: { api: EditorApi }) {
         if (live()) setRun({ kind: "loading", ...progress });
       }, controller.signal);
       if (!live()) return;
-      setRun({ kind: "decoding" });
-      const buffer = await decodeUrl(browser, await source.resolve(asset), CAPTION_SAMPLE_RATE);
-      const channels = Array.from({ length: buffer.numberOfChannels }, (_, index) =>
-        buffer.getChannelData(index),
-      );
-      const audio = clipAudioSlice(channels, buffer.sampleRate, clip);
-      if (!live()) return;
-      setRun({ kind: "recognising", fraction: 0 });
-      const chunks = await engine.transcribe(audio, {
+      const cues = await recogniseClip({
+        engine,
+        browser,
+        source,
+        asset,
+        clip,
         signal: controller.signal,
+        onDecoding: () => {
+          if (live()) setRun({ kind: "decoding" });
+        },
         onProgress: (fraction) => {
           if (live()) setRun({ kind: "recognising", fraction });
         },
       });
       if (!live()) return;
-      setRun({ kind: "done", cues: chunksToCues(chunks, clip), clipKey });
+      setRun({ kind: "done", cues, clipKey });
     } catch (failure) {
       if (!live()) return;
       const code = errorCode(failure);

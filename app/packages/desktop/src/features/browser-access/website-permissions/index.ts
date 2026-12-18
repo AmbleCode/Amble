@@ -70,6 +70,12 @@ async function askPermission(input: WebsitePermissionPrompt): Promise<boolean> {
   return result.response === 1;
 }
 
+export interface DocumentPermissionHandlers {
+  check: NonNullable<Parameters<Session["setPermissionCheckHandler"]>[0]>;
+  request: NonNullable<Parameters<Session["setPermissionRequestHandler"]>[0]>;
+  dispose(): void;
+}
+
 interface PageState {
   epoch: number;
   granted: Set<string>;
@@ -96,13 +102,16 @@ function requestedCapabilities(permission: string, mediaTypes: string[] | undefi
   ];
 }
 
-/** Website sessions never inherit the trusted Amble UI's device permissions. */
-export function installWebsitePermissions(
+/**
+ * Document-scoped consent for one session: deny by default, one prompt at a time, bound to the
+ * exact frame and origin, and forgotten on navigation or close. `originOfUrl` names the pages that
+ * may ask; websites use the default, an add-on interface passes its own.
+ */
+export function createDocumentPermissionHandlers(
   profile: Session,
-  prompt: (input: WebsitePermissionPrompt) => Promise<boolean> = askPermission,
-): () => void {
-  const existing = installed.get(profile);
-  if (existing) return existing;
+  prompt: (input: WebsitePermissionPrompt) => Promise<boolean>,
+  originOfUrl: (url: string | undefined) => string | null = originOf,
+): DocumentPermissionHandlers {
   const pages = new Map<WebContents, PageState>();
   let closed = false;
   const stateFor = (contents: WebContents): PageState => {
@@ -148,15 +157,15 @@ export function installWebsitePermissions(
     main: boolean,
   ) => {
     if (closed || !contents || contents.isDestroyed() || contents.session !== profile) return null;
-    const origin = originOf(requestingUrl);
-    const embeddingOrigin = originOf(contents.getURL());
+    const origin = originOfUrl(requestingUrl);
+    const embeddingOrigin = originOfUrl(contents.getURL());
     if (!origin || !embeddingOrigin) return null;
     // Electron's permission API supplies a URL, not a frame ID. Require a
     // unique live frame, then bind the decision to that exact frame/document.
     const frames = main
       ? [contents.mainFrame]
       : contents.mainFrame.framesInSubtree.filter((frame) => frame !== contents.mainFrame);
-    const matches = frames.filter((frame) => !frame.detached && originOf(frame.url) === origin);
+    const matches = frames.filter((frame) => !frame.detached && originOfUrl(frame.url) === origin);
     if (matches.length !== 1) return null;
     const frame = matches[0]!;
     const state = stateFor(contents);
@@ -164,7 +173,12 @@ export function installWebsitePermissions(
       JSON.stringify([embeddingOrigin, origin, frame.processId, frame.routingId, capability]);
     return { contents, origin, embeddingOrigin, frame, state, key };
   };
-  profile.setPermissionCheckHandler((contents, permission, requestingOrigin, details) => {
+  const check: DocumentPermissionHandlers["check"] = (
+    contents,
+    permission,
+    requestingOrigin,
+    details,
+  ) => {
     const context = contextFor(
       contents,
       details.securityOrigin ?? requestingOrigin,
@@ -179,8 +193,13 @@ export function installWebsitePermissions(
       details.mediaType ? [details.mediaType] : undefined,
     );
     return capability !== undefined && context.state.granted.has(context.key(capability));
-  });
-  profile.setPermissionRequestHandler((contents, permission, callback, details) => {
+  };
+  const request: DocumentPermissionHandlers["request"] = (
+    contents,
+    permission,
+    callback,
+    details,
+  ) => {
     const context = contextFor(contents, details.requestingUrl, details.isMainFrame);
     if (permission === "clipboard-sanitized-write") {
       callback(context !== null);
@@ -237,14 +256,27 @@ export function installWebsitePermissions(
         for (const reply of callbacks) reply(granted);
         return null;
       });
-  });
+  };
   const dispose = () => {
     if (closed) return;
     closed = true;
     for (const state of pages.values()) state.dispose();
     pages.clear();
-    // Keep the fail-closed handlers: null would restore Electron's defaults.
   };
-  installed.set(profile, dispose);
-  return dispose;
+  return { check, request, dispose };
+}
+
+/** Website sessions never inherit the trusted Amble UI's device permissions. */
+export function installWebsitePermissions(
+  profile: Session,
+  prompt: (input: WebsitePermissionPrompt) => Promise<boolean> = askPermission,
+): () => void {
+  const existing = installed.get(profile);
+  if (existing) return existing;
+  const handlers = createDocumentPermissionHandlers(profile, prompt);
+  profile.setPermissionCheckHandler(handlers.check);
+  profile.setPermissionRequestHandler(handlers.request);
+  // Disposing keeps the fail-closed handlers: null would restore Electron's defaults.
+  installed.set(profile, handlers.dispose);
+  return handlers.dispose;
 }

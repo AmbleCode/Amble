@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, test } from "vitest";
 import type { ConnectorRow } from "@getpaseo/protocol/connectors";
 import type { ServiceConnectionSummary } from "@getpaseo/protocol/messages";
 import {
   POPULAR_APP_LIMIT,
+  groupConnectionEntries,
   mergeConnectionEntries,
+  needsAttention,
   popularAppIds,
   popularEntries,
   type ConnectionEntry,
@@ -165,5 +167,88 @@ describe("suggested apps from the host catalogue's ranks", () => {
     // separate listed check, so a missing entry is how an unlisted app stays out of the row.
     expect(popularAppIds([ranked("gmail", 1)])).toContain("slack");
     expect(ids(popularEntries([ranked("gmail", 1)]))).toEqual(["gmail"]);
+  });
+});
+
+function connection(
+  patch: Partial<ServiceConnectionSummary> & Pick<ServiceConnectionSummary, "providerId">,
+): ServiceConnectionSummary {
+  return {
+    displayName: patch.providerId,
+    category: "files",
+    authKind: "oauth",
+    status: "not_connected",
+    ...patch,
+  };
+}
+
+function connectionEntry(summary: ServiceConnectionSummary): ConnectionEntry {
+  return {
+    id: summary.providerId,
+    name: summary.displayName,
+    connection: summary,
+    agentApp: null,
+  };
+}
+
+describe("needsAttention", () => {
+  test("is true only when the saved authorisation lapsed", () => {
+    expect(
+      needsAttention(connectionEntry(connection({ providerId: "slack", status: "needs_reauth" }))),
+    ).toBe(true);
+    expect(
+      needsAttention(connectionEntry(connection({ providerId: "slack", status: "connected" }))),
+    ).toBe(false);
+    expect(
+      needsAttention(connectionEntry(connection({ providerId: "slack", status: "not_connected" }))),
+    ).toBe(false);
+  });
+});
+
+describe("groupConnectionEntries", () => {
+  test("leads with the category holding a connection that needs re-authorising", () => {
+    const groups = groupConnectionEntries([
+      connectionEntry(
+        connection({
+          providerId: "google-drive",
+          displayName: "Google Drive",
+          category: "files",
+          status: "connected",
+        }),
+      ),
+      connectionEntry(
+        connection({
+          providerId: "gmail",
+          displayName: "Gmail",
+          category: "email",
+          status: "needs_reauth",
+        }),
+      ),
+    ]);
+
+    expect(groups.map((group) => group.category)).toEqual(["email", "files"]);
+  });
+
+  test("puts the broken account above a working one in the same category", () => {
+    const groups = groupConnectionEntries([
+      connectionEntry(
+        connection({
+          providerId: "google-drive",
+          displayName: "Google Drive",
+          category: "files",
+          status: "connected",
+        }),
+      ),
+      connectionEntry(
+        connection({
+          providerId: "notion",
+          displayName: "Notion",
+          category: "files",
+          status: "needs_reauth",
+        }),
+      ),
+    ]);
+
+    expect(groups[0]?.entries.map((item) => item.id)).toEqual(["notion", "google-drive"]);
   });
 });

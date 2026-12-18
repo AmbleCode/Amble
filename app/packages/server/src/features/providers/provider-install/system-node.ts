@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { killWindowsProcessTree } from "../../../utils/windows-tree-kill.js";
 import { projectToolDirectory } from "../../../utils/project-tool-directory.js";
 import { access, realpath, stat } from "node:fs/promises";
 import { constants } from "node:fs";
@@ -172,7 +173,11 @@ export const runProbeCommand: ProbeRunner = (executable, args, { cwd, env, timeo
     });
     const timer = setTimeout(() => {
       timedOut = true;
-      child.kill("SIGKILL");
+      if (process.platform === "win32" && child.pid) {
+        void killWindowsProcessTree(child.pid).catch(() => child.kill("SIGKILL"));
+      } else {
+        child.kill("SIGKILL");
+      }
       finish(null);
     }, timeoutMs);
     child.stdout.on("data", (chunk: Buffer) => {

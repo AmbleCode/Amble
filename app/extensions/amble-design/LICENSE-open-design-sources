@@ -14,6 +14,12 @@ here for every system. Two systems name their own third-party origin in their
 manifest and are labelled MIT in the preset index: tom-modern and
 cloudflare-kumo.
 
+Five further MIT projects are adapted directly into presets: lewislulu/html-ppt-skill,
+tw93/kami, alchaincyf/huashu-design, referodesign/refero_skill and
+garrytan/gstack. Their copyright lines are listed with the others and each is
+named under "Used by". One more, virattt/dexter, says MIT in its README but has no
+licence file; see the last section.
+
 The licence text is the same for every holder below. Only the copyright line
 differs. Each line matches the LICENSE file in that project's repository, checked
 November 29, 2026; see NOTICE.md ("Legal questions that remain open") for the
@@ -33,6 +39,29 @@ Used by: design system tom-modern
 Copyright (c) 2026 Cloudflare, Inc.
 Source: https://github.com/cloudflare/kumo (the @cloudflare/kumo package, MIT)
 Used by: design system cloudflare-kumo
+
+Copyright (c) 2026 lewis <sudolewis@gmail.com>
+Source: https://github.com/lewislulu/html-ppt-skill
+Used by: the thirteen html-ppt-* templates (course-module, graphify-dark-graph,
+hermes-cyber-terminal, knowledge-arch-blueprint, obsidian-claude-gradient,
+pitch-deck, presenter-mode-reveal, product-launch, tech-sharing,
+testing-safety-alert, weekly-report, xhs-pastel-card, xhs-white-editorial)
+
+Copyright (c) 2026 Tw93
+Source: https://github.com/tw93/kami
+Used by: the kami system and the kami-deck and kami-landing templates
+
+Copyright (c) 2026 alchaincyf (花叔 · 花生)
+Source: https://github.com/alchaincyf/huashu-design
+Used by: the critique and tweaks templates
+
+Copyright (c) 2026 Refero
+Source: https://github.com/referodesign/refero_skill
+Used by: the anti-ai-slop, color, readme and typography craft presets
+
+Copyright (c) 2026 Garry Tan
+Source: https://github.com/garrytan/gstack
+Used by: the design-review skill preset
 --------------------------------------------------------------------------------
 
 MIT License
@@ -53,3 +82,14 @@ FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+virattt/dexter (https://github.com/virattt/dexter)
+
+The dcf-valuation and x-research templates adapt workflows from Dexter. Dexter's
+README states "This project is licensed under the MIT License." Its repository
+holds no LICENSE file, no copyright line and no licence field in package.json,
+so no copyright notice from the author can be reproduced here. Amble credits the
+project and its author, virattt, by name, and the two templates say they are
+adapted from it. A licence clarification request is open upstream
+(https://github.com/virattt/dexter/issues/224). The licence status is unconfirmed.

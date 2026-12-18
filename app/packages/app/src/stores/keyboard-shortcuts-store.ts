@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { create } from "zustand";
 import type { CommandCenterTab } from "@/command-center/tabs";
 import type { SidebarShortcutWorkspaceTarget } from "@/utils/sidebar-shortcuts";
@@ -8,6 +9,8 @@ interface KeyboardShortcutsState {
   commandCenterOpen: boolean;
   /** The tab the open command center shows. Every opening starts on the tab it asks for. */
   commandCenterTab: CommandCenterTab;
+  /** Archived lists every archived agent, not only the latest few. Cleared on close. */
+  commandCenterArchivedAgentsExpanded: boolean;
   shortcutsDialogOpen: boolean;
   capturingShortcut: boolean;
   altDown: boolean;
@@ -18,6 +21,9 @@ interface KeyboardShortcutsState {
 
   setCommandCenterOpen: (open: boolean, tab?: CommandCenterTab) => void;
   setCommandCenterTab: (tab: CommandCenterTab) => void;
+  /** Opens Command Center on `tab`, or switches the open one to it. */
+  showCommandCenterTab: (tab: CommandCenterTab) => void;
+  expandCommandCenterArchivedAgents: () => void;
   setShortcutsDialogOpen: (open: boolean) => void;
   setCapturingShortcut: (capturing: boolean) => void;
   setAltDown: (down: boolean) => void;
@@ -52,6 +58,7 @@ function updateBadgeTimer(
 export const useKeyboardShortcutsStore = create<KeyboardShortcutsState>((set, get) => ({
   commandCenterOpen: false,
   commandCenterTab: "all",
+  commandCenterArchivedAgentsExpanded: false,
   shortcutsDialogOpen: false,
   capturingShortcut: false,
   altDown: false,
@@ -60,8 +67,20 @@ export const useKeyboardShortcutsStore = create<KeyboardShortcutsState>((set, ge
   sidebarShortcutWorkspaceTargets: [],
 
   setCommandCenterOpen: (open, tab = "all") =>
-    set({ commandCenterOpen: open, commandCenterTab: open ? tab : "all" }),
+    set({
+      commandCenterOpen: open,
+      commandCenterTab: open ? tab : "all",
+      commandCenterArchivedAgentsExpanded: false,
+    }),
   setCommandCenterTab: (tab) => set({ commandCenterTab: tab }),
+  showCommandCenterTab: (tab) => {
+    if (!get().commandCenterOpen) {
+      get().setCommandCenterOpen(true, tab);
+      return;
+    }
+    set({ commandCenterTab: tab });
+  },
+  expandCommandCenterArchivedAgents: () => set({ commandCenterArchivedAgentsExpanded: true }),
   setShortcutsDialogOpen: (open) => set({ shortcutsDialogOpen: open }),
   setCapturingShortcut: (capturing) => set({ capturingShortcut: capturing }),
   setAltDown: (down) => {

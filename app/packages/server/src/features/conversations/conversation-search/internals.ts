@@ -10,6 +10,7 @@ import {
 } from "../../agent-tools/agent-history-cache/index.js";
 import {
   matchesAgentHistoryQuery,
+  type AgentHistorySearchScope,
   type AgentHistorySearchCandidate,
 } from "../../../server/agent-history-search.js";
 
@@ -31,6 +32,8 @@ export interface ConversationSearchCoverage {
 type RecordWithVisibility = AgentHistoryCacheRecord & { internal?: boolean };
 export interface ConversationSearchOptions<R extends RecordWithVisibility> {
   query: string;
+  /** What a title match may look at; one workspace's list searches titles only. */
+  scope?: AgentHistorySearchScope;
   cache?: Pick<AgentHistoryCache, "read" | "capture">;
   readRecord(agentId: string): Promise<R | null>;
   resolveProjectId(workspaceId: string | null): Promise<string | null>;
@@ -189,7 +192,7 @@ export function createConversationSearch<R extends RecordWithVisibility>(
     abortIfNeeded();
     if (!active()) return null;
     const agentId = candidate.agent.id;
-    const metadata = matchesAgentHistoryQuery(input.query, candidate);
+    const metadata = matchesAgentHistoryQuery(input.query, candidate, input.scope);
     let contentMatch: ConversationContentMatch | undefined;
     let valid: (() => boolean) | undefined;
     let validate: (() => Promise<boolean>) | undefined;
@@ -264,7 +267,7 @@ export function createConversationSearch<R extends RecordWithVisibility>(
           readable = true;
           const scanCachedRows = () => {
             const unmatched = new Set(
-              tokens.filter((token) => !matchesAgentHistoryQuery(token, candidate)),
+              tokens.filter((token) => !matchesAgentHistoryQuery(token, candidate, input.scope)),
             );
             for (const row of cached.snapshot.rows) {
               if (

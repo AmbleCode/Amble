@@ -45,9 +45,11 @@ async function fixture() {
   let bootId = "11111111-1111-4111-8111-111111111111";
   let commands: CloudRuntimeCommand[] = [];
   let controlFeatures: string | null = "command-outcome";
+  let extra: { nextWakeAt?: string } = {};
   const submitted: CloudRuntimeHeartbeat[] = [];
   const host: CloudRuntimeHost = {
     snapshot: async () => ({
+      ...extra,
       hostId: "host",
       healthy: true,
       importedRevision: "b".repeat(64),
@@ -103,6 +105,9 @@ async function fixture() {
     host,
     submitted,
     create,
+    snapshotExtra: (value: typeof extra) => {
+      extra = value;
+    },
     controlFeatures: (value: string | null) => {
       controlFeatures = value;
     },
@@ -455,5 +460,27 @@ describe("reporter startup state redaction", () => {
     } finally {
       restore.mockRestore();
     }
+  });
+});
+
+describe("scheduled wake reporting", () => {
+  const nextWakeAt = "2027-01-02T09:00:00.000Z";
+
+  it("sends the next due time only after the control service asks for it", async () => {
+    const f = await fixture();
+    f.snapshotExtra({ nextWakeAt });
+    f.controlFeatures("command-outcome, checkpoint-import");
+    const reporter = await f.create();
+    await reporter.tick();
+    await reporter.tick();
+    expect(f.submitted.at(-1)).not.toHaveProperty("nextWakeAt");
+    f.controlFeatures("command-outcome, checkpoint-import, scheduled-wake");
+    await reporter.tick();
+    await reporter.tick();
+    expect(f.submitted.at(-1)).toMatchObject({ nextWakeAt });
+    f.controlFeatures("command-outcome");
+    await reporter.tick();
+    await reporter.tick();
+    expect(f.submitted.at(-1)).not.toHaveProperty("nextWakeAt");
   });
 });

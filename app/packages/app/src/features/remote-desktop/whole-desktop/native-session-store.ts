@@ -10,6 +10,8 @@ export interface NativeDesktopSession {
   generation: number;
   visible: boolean;
   returnTarget: DesktopAgentReturnTarget | null;
+  /** Set when opened from a chat: a watching session is never reused as an ordinary one. */
+  watchAgentId?: string;
 }
 
 interface NativeDesktopSessionState {
@@ -20,6 +22,7 @@ interface NativeDesktopSessionState {
     title: string,
     source: DesktopSource | null,
     returnTarget?: DesktopAgentReturnTarget | null,
+    watchAgentId?: string,
   ): void;
   attach(serverId: string, generation: number, sessionId: string): void;
   show(serverId: string): void;
@@ -31,7 +34,7 @@ interface NativeDesktopSessionState {
 export const useNativeDesktopSessions = create<NativeDesktopSessionState>((set, get) => ({
   byHost: {},
   nextGeneration: 0,
-  start: (serverId, title, source, returnTarget = null) =>
+  start: (serverId, title, source, returnTarget = null, watchAgentId = undefined) =>
     set((state) => {
       const byHost = Object.fromEntries(
         Object.entries(state.byHost).map(([id, session]) => [
@@ -40,7 +43,12 @@ export const useNativeDesktopSessions = create<NativeDesktopSessionState>((set, 
         ]),
       );
       const current = state.byHost[serverId];
-      if (current && current.source?.kind === source?.kind && current.source?.id === source?.id) {
+      if (
+        current &&
+        current.watchAgentId === watchAgentId &&
+        current.source?.kind === source?.kind &&
+        current.source?.id === source?.id
+      ) {
         return { byHost: { ...byHost, [serverId]: { ...current, title, visible: true } } };
       }
       return {
@@ -55,6 +63,7 @@ export const useNativeDesktopSessions = create<NativeDesktopSessionState>((set, 
             generation: state.nextGeneration + 1,
             visible: true,
             returnTarget: returnTarget?.serverId === serverId ? { ...returnTarget } : null,
+            ...(watchAgentId ? { watchAgentId } : {}),
           },
         },
       };

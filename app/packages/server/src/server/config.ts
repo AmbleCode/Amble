@@ -305,15 +305,45 @@ interface ResolvedServiceProxy {
   standaloneListen: string | null;
 }
 
-function resolveTlsFromEnv(
-  envValue: string | undefined,
-  persistedValue: boolean | undefined,
-  fallback: boolean,
-): boolean {
-  if (envValue !== undefined) {
-    return parseBooleanEnv(envValue) ?? false;
+type EnvConfigErrorReason = "invalid_boolean" | "whitespace_only";
+
+class EnvConfigError extends Error {
+  constructor(
+    readonly variable: string,
+    readonly reason: EnvConfigErrorReason,
+    message: string,
+  ) {
+    super(message);
+    this.name = "EnvConfigError";
   }
-  return persistedValue ?? fallback;
+}
+
+function resolveTlsFromEnv(input: {
+  name: string;
+  envValue: string | undefined;
+  persistedValue: boolean | undefined;
+  fallback: boolean;
+}): boolean {
+  const envTls = parseTlsEnv({ name: input.name, value: input.envValue });
+  return envTls ?? input.persistedValue ?? input.fallback;
+}
+
+// Blank means unset. An unrecognized value throws: reading it as "false" would silently
+// downgrade a TLS connection that the persisted config asked for.
+function parseTlsEnv(input: { name: string; value: string | undefined }): boolean | undefined {
+  const { name, value } = input;
+  if (value === undefined || value.trim() === "") {
+    return undefined;
+  }
+  const parsed = parseBooleanEnv(value);
+  if (parsed === undefined) {
+    throw new EnvConfigError(
+      name,
+      "invalid_boolean",
+      `Invalid ${name} value ${JSON.stringify(value)}. Use true, false, 1, 0, yes, no, on, or off.`,
+    );
+  }
+  return parsed;
 }
 
 function resolveRelayEndpoints(input: ResolveRelayInput): {
@@ -343,16 +373,18 @@ function resolveRelayConfig(input: ResolveRelayInput): ResolvedRelay {
   const { endpoint, publicEndpoint } = resolveRelayEndpoints(input);
   const useTls =
     input.cliRelayUseTls ??
-    resolveTlsFromEnv(
-      input.env.PASEO_RELAY_USE_TLS,
-      input.persisted.daemon?.relay?.useTls,
-      endpoint === DEFAULT_RELAY_ENDPOINT,
-    );
-  const publicUseTls = resolveTlsFromEnv(
-    input.env.PASEO_RELAY_PUBLIC_USE_TLS,
-    input.persisted.daemon?.relay?.publicUseTls,
-    useTls,
-  );
+    resolveTlsFromEnv({
+      name: "PASEO_RELAY_USE_TLS",
+      envValue: input.env.PASEO_RELAY_USE_TLS,
+      persistedValue: input.persisted.daemon?.relay?.useTls,
+      fallback: endpoint === DEFAULT_RELAY_ENDPOINT,
+    });
+  const publicUseTls = resolveTlsFromEnv({
+    name: "PASEO_RELAY_PUBLIC_USE_TLS",
+    envValue: input.env.PASEO_RELAY_PUBLIC_USE_TLS,
+    persistedValue: input.persisted.daemon?.relay?.publicUseTls,
+    fallback: useTls,
+  });
   return {
     enabled,
     enabledMutable: input.cliRelayEnabled === undefined && environmentEnabled === undefined,
@@ -511,16 +543,33 @@ export function resolveListenAddress(
   );
 }
 
+// An empty value means no password is configured. A whitespace-only value is rejected so a
+// typo cannot leave the daemon running without authentication.
+function parsePasswordEnv(value: string | undefined): string | undefined {
+  if (value === undefined || value === "") {
+    return undefined;
+  }
+  const password = value.trim();
+  if (password === "") {
+    throw new EnvConfigError(
+      "PASEO_PASSWORD",
+      "whitespace_only",
+      "AMBLE_PASSWORD contains only whitespace. Set a password, or unset AMBLE_PASSWORD to run without one.",
+    );
+  }
+  return password;
+}
+
 function resolveAuthConfig(
   env: NodeJS.ProcessEnv,
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): PaseoDaemonConfig["auth"] {
-  const envPassword = env.PASEO_PASSWORD?.trim();
+  const envPassword = parsePasswordEnv(env.PASEO_PASSWORD);
   if (envPassword) {
-    return { password: hashDaemonPassword(envPassword) };
+    return { password: hashDaemonPassword(envPassword), managedByEnv: true };
   }
   return persisted.daemon?.auth?.password
-    ? { password: persisted.daemon.auth.password }
+    ? { password: persisted.daemon.auth.password, managedByEnv: false }
     : undefined;
 }
 
@@ -708,7 +757,6 @@ export function resolveConfigFromPersisted(
     serviceProxy: resolveServiceProxyConfig(env, persisted),
     webUi: resolveWebUiConfig(paseoHome, env, cli, persisted),
     auth: resolveAuthConfig(env, persisted),
-    deprecatedConfigWarnings: resolveDeprecatedServiceProxyWarnings(env, persisted),
     openai,
     speech,
     voiceLlmProvider: voiceLlm.provider,
@@ -724,28 +772,6 @@ export function resolveConfigFromPersisted(
       startupPersisted: persisted,
     },
   };
-}
-
-/** Warnings for settings the daemon still parses but no longer honours. */
-function resolveDeprecatedServiceProxyWarnings(
-  env: NodeJS.ProcessEnv,
-  persisted: PersistedConfig,
-): string[] {
-  const warnings: string[] = [];
-  if (persisted.daemon?.serviceProxy !== undefined)
-    warnings.push(
-      "`daemon.serviceProxy` was removed in favor of tunnel providers and is now ignored.",
-    );
-  const envKeys = [
-    "PASEO_SERVICE_PROXY_ENABLED",
-    "PASEO_SERVICE_PROXY_LISTEN",
-    "PASEO_SERVICE_PROXY_PUBLIC_BASE_URL",
-  ].filter((key) => env[key] !== undefined);
-  if (envKeys.length > 0)
-    warnings.push(
-      `${envKeys.join(", ")} were removed in favor of tunnel providers and are now ignored.`,
-    );
-  return warnings;
 }
 
 export function resolveReloadableConfig(
@@ -881,10 +907,16 @@ function resolveRelayOverridePaths(
   if (env.PASEO_RELAY_PUBLIC_ENDPOINT !== undefined) {
     paths.push("daemon.relay.publicEndpoint");
   }
-  if (cli?.relayUseTls !== undefined || env.PASEO_RELAY_USE_TLS !== undefined) {
+  if (
+    cli?.relayUseTls !== undefined ||
+    parseTlsEnv({ name: "PASEO_RELAY_USE_TLS", value: env.PASEO_RELAY_USE_TLS }) !== undefined
+  ) {
     paths.push("daemon.relay.useTls");
   }
-  if (env.PASEO_RELAY_PUBLIC_USE_TLS !== undefined) {
+  if (
+    parseTlsEnv({ name: "PASEO_RELAY_PUBLIC_USE_TLS", value: env.PASEO_RELAY_PUBLIC_USE_TLS }) !==
+    undefined
+  ) {
     paths.push("daemon.relay.publicUseTls");
   }
   return paths;
@@ -946,7 +978,8 @@ function resolveSpeechOverrideControlledPaths(
 
 function resolveRestartRecoveryConfig(agents: PersistedConfig["agents"]) {
   return {
-    resumeOnStartup: agents?.resumeOnStartup ?? false,
+    // On unless a person turned it off: cut-off chats carried on after a restart in 0.2.5.
+    resumeOnStartup: agents?.resumeOnStartup ?? true,
     resumePrompt: agents?.resumePrompt ?? DEFAULT_RESUME_PROMPT,
   };
 }

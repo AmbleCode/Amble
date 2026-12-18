@@ -33,6 +33,27 @@ export function useAppDiagnosis({
       generation.current++;
     };
   }, [key, client]);
+  // Puts the request in a new chat's message box; the user picks a model and sends it.
+  const openDraft = useCallback(
+    (prompt: string) => {
+      if (!key) return;
+      const store = useWorkspaceLayoutStore.getState();
+      const draftId = generateDraftId();
+      useDraftStore.getState().saveDraftInput({
+        draftKey: buildDraftStoreKey({ serverId, agentId: "", draftId }),
+        draft: { text: prompt, attachments: [] },
+      });
+      const paneId = compact ? null : store.ensureSidePane(key);
+      store.openTab({
+        workspaceKey: key,
+        target: { kind: "draft", draftId },
+        intent: "new",
+        ...(paneId ? { placement: { mode: "pane", paneId } as const } : {}),
+      });
+      toast.show("Choose a model and send the app diagnosis request.");
+    },
+    [key, compact, serverId, toast],
+  );
   const send = useCallback(
     async (text: string) => {
       if (!key || !client || pending) return;
@@ -63,24 +84,32 @@ export function useAppDiagnosis({
         }
         return;
       }
-      const draftId = generateDraftId();
-      useDraftStore.getState().saveDraftInput({
-        draftKey: buildDraftStoreKey({ serverId, agentId: "", draftId }),
-        draft: { text: prompt, attachments: [] },
-      });
-      const paneId = compact ? null : store.ensureSidePane(key);
-      store.openTab({
-        workspaceKey: key,
-        target: { kind: "draft", draftId },
-        intent: "new",
-        ...(paneId ? { placement: { mode: "pane", paneId } as const } : {}),
-      });
-      toast.show("Choose a model and send the app diagnosis request.");
+      openDraft(prompt);
     },
-    [key, client, pending, compact, serverId, toast],
+    [key, client, pending, openDraft, toast],
   );
+  // The toolbar button never sends: the request waits in a message box for review.
   const askAgent = useCallback(() => {
-    void send(APP_DIAGNOSIS_PROMPT);
-  }, [send]);
+    if (!key || !client || pending) return;
+    const store = useWorkspaceLayoutStore.getState();
+    const layout = store.layoutByWorkspace[key];
+    const agents = layout
+      ? collectAllTabs(layout.root).filter((tab) => tab.target.kind === "agent")
+      : [];
+    if (agents.length === 1 && agents[0]?.target.kind === "agent") {
+      const draftKey = buildDraftStoreKey({ serverId, agentId: agents[0].target.agentId });
+      const drafts = useDraftStore.getState();
+      drafts.flushDraftText(draftKey);
+      const unsent = useDraftStore.getState().getDraftInput(draftKey);
+      // Never overwrite something already typed or attached.
+      if (!unsent?.text.trim() && !unsent?.attachments?.length) {
+        drafts.replaceDraftText({ draftKey, text: APP_DIAGNOSIS_PROMPT });
+        store.focusTab(key, agents[0].tabId);
+        toast.show("Review the app diagnosis request, then send it.");
+        return;
+      }
+    }
+    openDraft(APP_DIAGNOSIS_PROMPT);
+  }, [key, client, pending, serverId, openDraft, toast]);
   return { askAgent, send, pending };
 }

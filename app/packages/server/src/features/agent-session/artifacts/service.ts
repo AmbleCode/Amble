@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
 import {
+  ARTIFACT_PAGE_DATA_MAX_BYTES,
+  ARTIFACT_PAGE_DATA_MAX_KEYS,
+  ARTIFACT_PAGE_VALUE_MAX_BYTES,
   ArtifactsRequestSchema,
   ArtifactsResultSchema,
   type Artifact,
@@ -21,7 +24,7 @@ const MAX_MESSAGE_LENGTH = 1_024;
 const MESSAGES = {
   denied: "This session does not have access to agent artifacts.",
   invalid: "Check the artifact kind, title and content, then try again.",
-  notFound: "That artifact no longer exists. Refresh the gallery.",
+  notFound: "This artifact is no longer available.",
   conflict: "This artifact changed. Refresh it before publishing again.",
   archived: "Archived artifacts cannot receive new versions. Restore the artifact first.",
   unavailable: "Artifacts could not be loaded on this computer.",
@@ -29,6 +32,10 @@ const MESSAGES = {
   artifactLimit:
     "This computer has reached its artifact limit. Delete unused artifacts before publishing.",
   contentLimit: "This artifact version is too large to publish.",
+  notPage: "Only HTML pages keep saved data.",
+  archivedData: "Archived pages are read-only. Restore the page first.",
+  valueNotJson: "A page can only save JSON values.",
+  dataLimit: "This page has saved as much data as it can.",
 } as const;
 
 /**
@@ -245,11 +252,64 @@ export function createArtifactsService(options: ArtifactsServiceOptions): Artifa
     return { kind: "archived", artifact: metadataOf(next) };
   }
 
-  function remove(action: Extract<ArtifactsAction, { op: "delete" }>): ArtifactsResult {
+  async function remove(
+    action: Extract<ArtifactsAction, { op: "delete" }>,
+  ): Promise<ArtifactsResult> {
     if (!requireStore().remove(action.artifactId)) {
       throw new ArtifactsFailure("ARTIFACTS_NOT_FOUND", MESSAGES.notFound);
     }
+    await requireStore().removePageData(action.artifactId);
     return { kind: "deleted", artifactId: action.artifactId };
+  }
+
+  function requirePage(artifactId: string): StoredArtifact {
+    const artifact = requireStore().get(artifactId);
+    if (!artifact) throw new ArtifactsFailure("ARTIFACTS_NOT_FOUND", MESSAGES.notFound);
+    if (artifact.kind !== "html") {
+      throw new ArtifactsFailure("ARTIFACTS_INVALID", MESSAGES.notPage);
+    }
+    return artifact;
+  }
+
+  function readData(artifactId: string): ArtifactsResult {
+    requirePage(artifactId);
+    const data = requireStore().readPageData(artifactId);
+    return {
+      kind: "data",
+      artifactId,
+      entries: [...data].map(([key, value]) => ({ key, value })),
+    };
+  }
+
+  function changeData(
+    action: Extract<ArtifactsAction, { op: "data.set" | "data.remove" }>,
+  ): ArtifactsResult {
+    const { artifactId, key } = action;
+    if (requirePage(artifactId).archivedAt) {
+      throw new ArtifactsFailure("ARTIFACTS_INVALID", MESSAGES.archivedData);
+    }
+    const data = requireStore().readPageData(artifactId);
+    if (action.op === "data.remove") {
+      if (data.delete(key)) requireStore().writePageData(artifactId, data);
+      return { kind: "data_changed", artifactId };
+    }
+    if (!isJson(action.value)) {
+      throw new ArtifactsFailure("ARTIFACTS_INVALID", MESSAGES.valueNotJson);
+    }
+    data.set(key, action.value);
+    let total = 0;
+    for (const [name, value] of data) {
+      total += Buffer.byteLength(name, "utf8") + Buffer.byteLength(value, "utf8");
+    }
+    if (
+      Buffer.byteLength(action.value, "utf8") > ARTIFACT_PAGE_VALUE_MAX_BYTES ||
+      data.size > ARTIFACT_PAGE_DATA_MAX_KEYS ||
+      total > ARTIFACT_PAGE_DATA_MAX_BYTES
+    ) {
+      throw new ArtifactsFailure("ARTIFACTS_LIMIT", MESSAGES.dataLimit);
+    }
+    requireStore().writePageData(artifactId, data);
+    return { kind: "data_changed", artifactId };
   }
 
   async function execute(
@@ -272,6 +332,13 @@ export function createArtifactsService(options: ArtifactsServiceOptions): Artifa
       case "delete": {
         await fence(authority, action.artifactId);
         return remove(action);
+      }
+      case "data.get":
+        return readData(action.artifactId);
+      case "data.set":
+      case "data.remove": {
+        await fence(authority, action.artifactId);
+        return changeData(action);
       }
     }
   }
@@ -317,6 +384,15 @@ function failure(error: unknown): ArtifactsResult {
     };
   }
   return { kind: "error", code: "ARTIFACTS_UNAVAILABLE", message: MESSAGES.unavailable };
+}
+
+function isJson(value: string): boolean {
+  try {
+    JSON.parse(value);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function sha256(value: string): string {

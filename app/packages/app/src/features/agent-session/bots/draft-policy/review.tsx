@@ -6,7 +6,12 @@ import { Field } from "@/components/ui/form-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
 import type { BotCreationIntent, BotRunSchedule } from "@getpaseo/protocol/bot-creation";
-import { botsCreationForHost, isIdentityOnlyBotsDraft, type BotsDraftPolicy } from "./model";
+import {
+  botsCreationForHost,
+  botsSpacesElsewhere,
+  isIdentityOnlyBotsDraft,
+  type BotsDraftPolicy,
+} from "./model";
 import { createBotsSendReviews, type BotsSendReview } from "./review-repository";
 
 const reviews = createBotsSendReviews(AsyncStorage);
@@ -142,7 +147,10 @@ export function useBotsCreationReview(
   /** The run schedule shown for this chat; absent when the host cannot create one. */
   runSchedule?: BotRunSchedule,
 ) {
-  const identityOnly = !!originalSnapshot && isIdentityOnlyBotsDraft(originalSnapshot);
+  const spacesElsewhere = !!originalSnapshot && botsSpacesElsewhere(originalSnapshot, serverId);
+  // Nothing is granted in either case, so there is nothing to review.
+  const identityOnly =
+    spacesElsewhere || (!!originalSnapshot && isIdentityOnlyBotsDraft(originalSnapshot));
   // Previous hosts keep ordinary Bot chat without receiving a new unsupported RPC.
   const snapshot = identityOnly && !available ? null : originalSnapshot;
   const snapshotText = JSON.stringify(snapshot);
@@ -297,6 +305,7 @@ export function useBotsCreationReview(
         <CreationReviewPresentation
           snapshot={snapshot}
           identityOnly={identityOnly}
+          spacesElsewhere={spacesElsewhere}
           computerName={computerName}
           serverId={serverId}
           disabled={disabled}
@@ -325,6 +334,7 @@ export function useBotsCreationReview(
 interface CreationReviewPresentationProps {
   snapshot: BotsDraftPolicy | null;
   identityOnly: boolean;
+  spacesElsewhere: boolean;
   computerName: string;
   serverId: string;
   disabled: boolean;
@@ -410,6 +420,7 @@ function ReviewPersistenceRecovery({
 function CreationReviewPresentation({
   snapshot,
   identityOnly,
+  spacesElsewhere,
   computerName,
   serverId,
   disabled,
@@ -433,15 +444,23 @@ function CreationReviewPresentation({
   if (!snapshot) return null;
   if (identityOnly)
     return (
-      <IdentityReviewRecovery
-        localError={localError}
-        error={error}
-        providerChanged={providerChanged}
-        disabled={disabled}
-        pending={pending}
-        retryLoad={retryLoad}
-        retrySave={retrySave}
-      />
+      <>
+        {spacesElsewhere && (
+          <Text testID="bots-spaces-elsewhere">
+            This Bot&apos;s Spaces are on another computer, so chats on {computerName} start without
+            Space pages, research, memory, learning or reviewed connections.
+          </Text>
+        )}
+        <IdentityReviewRecovery
+          localError={localError}
+          error={error}
+          providerChanged={providerChanged}
+          disabled={disabled}
+          pending={pending}
+          retryLoad={retryLoad}
+          retrySave={retrySave}
+        />
+      </>
     );
   const editingDisabled = disabled || editingUnavailable;
   return (

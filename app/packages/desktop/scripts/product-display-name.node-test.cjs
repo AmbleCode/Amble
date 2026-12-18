@@ -16,17 +16,17 @@ test("the shipped configuration packages every platform as Amble with its own ex
   for (const [key, platform] of Object.entries(PLATFORMS)) {
     assertProductDisplayName(new AppInfo({ config, metadata }, undefined, config[key]), platform);
   }
-  // ADR-0092 and the 2026-11-06 Amble rename: Windows moved to Amble.exe, Linux and macOS
-  // keep their executables until an Amble build is verified on them.
+  // ADR-0092 and the 2026-11-06 Amble rename: Windows moved to Amble.exe and macOS to
+  // Amble.app; Linux keeps its executable until an Amble build is verified there.
   assert.deepEqual(EXECUTABLE_IDENTITY, {
     win32: "Amble",
     linux: "lyre",
-    darwin: "Lyre Foundation",
+    darwin: "Amble",
   });
   assert.equal(config.executableName, undefined);
   assert.equal(config.win.executableName, "Amble");
   assert.equal(config.linux.executableName, "lyre");
-  assert.equal(config.mac.executableName, "Lyre Foundation");
+  assert.equal(config.mac.executableName, "Amble");
   assert.equal(metadata.description, "Amble desktop app");
 });
 

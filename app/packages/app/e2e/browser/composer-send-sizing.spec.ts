@@ -7,7 +7,7 @@ import {
 } from "../support/helpers/composer";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import path from "node:path";
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 
 for (const theme of ["dark", "light"] as const) {
   test(`send modes recover after submission and retain the draft (${theme})`, async ({ page }) => {
@@ -123,7 +123,7 @@ for (const theme of ["dark", "light"] as const) {
       });
 
       await page.setViewportSize({ width: 390, height: 850 });
-      await expect(root.getByTestId("composer-send-behavior-overflow")).toBeVisible();
+      await expect(group).toBeVisible();
       await expect(input).toHaveValue(draft);
       await page.screenshot({
         path: path.resolve("../../../output/composer-send-sizing-20261010", `${theme}-compact.png`),
@@ -136,6 +136,7 @@ for (const theme of ["dark", "light"] as const) {
         const results = [];
         for (const node of nodes) {
           const toolbar = node.querySelector('[data-testid="message-input-controls-bar"]')!;
+          if (!toolbar) continue;
           const left = toolbar.children[0];
           const right = toolbar.children[1];
           const occupied = Math.max(
@@ -163,6 +164,10 @@ for (const theme of ["dark", "light"] as const) {
           });
         }
         return results;
+      });
+      // Without the folder the diagnostic write fails and hides the real error.
+      await mkdir(path.resolve("../../../output/composer-send-sizing-20261010"), {
+        recursive: true,
       });
       await writeFile(
         path.resolve("../../../output/composer-send-sizing-20261010", `${theme}-diagnostic.json`),

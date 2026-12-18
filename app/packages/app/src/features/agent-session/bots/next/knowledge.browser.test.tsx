@@ -1,7 +1,7 @@
 // Memories and research in the new Bots layout: one Bot's memories, research, what it learned from
 // its chats and the proposals waiting on the person, through Amble's own knowledge panel and the
 // host's knowledge requests. Nothing here is a second mechanism, and no part of it goes to the
-// current layout.
+// Amble's own.
 import React, { act } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
@@ -143,7 +143,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeSnapshot: () => ({}),
   useHostRuntimeConnectionStatus: () => "online",
-  useHostRuntimeConnectionStatuses: () => ({}),
+  useHostRuntimeConnectionStatuses: () => new Map(),
   useHostRuntimeLastError: () => null,
   useHostRuntimeConnectionWarnings: () => [],
   useHostRuntimeIsInitialConnectionPending: () => false,
@@ -183,7 +183,6 @@ const CHATS = [
 let sent: Array<[string, Record<string, unknown>]> = [];
 let cleanup: (() => Promise<void>) | null = null;
 let features: Record<string, boolean> = {};
-const openInCurrent = vi.fn();
 
 function knowledgeRequests(action?: string): Array<Record<string, unknown>> {
   return sent
@@ -196,7 +195,6 @@ function knowledgeRequests(action?: string): Array<Record<string, unknown>> {
 beforeEach(() => {
   sent = [];
   features = { botKnowledge: true };
-  openInCurrent.mockReset();
   setKeyStoreForTests({ getItem: async () => null, setItem: async () => undefined });
   const client = {
     getLastServerInfoMessage: () => ({
@@ -279,12 +277,7 @@ async function mount(width = 1440) {
           <ReducedMotionConfig mode={ReduceMotion.Always} />
           <BottomSheetModalProvider>
             <SharedScreenTheme>
-              <BotsFrame
-                data={data}
-                hostId="host"
-                linkedBotId={width < 600 ? "writer" : null}
-                openInCurrent={openInCurrent}
-              />
+              <BotsFrame data={data} hostId="host" linkedBotId={width < 600 ? "writer" : null} />
             </SharedScreenTheme>
           </BottomSheetModalProvider>
         </QueryClientProvider>
@@ -305,21 +298,17 @@ async function openPlace(row: "memory" | "skills", width = 1440) {
   await expect.element(page.getByTestId("bots-next-upkeep-place")).toBeVisible();
 }
 
-function testId(id: string): HTMLElement | null {
-  return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
-}
-
 describe("Memories and research", () => {
   for (const width of [1440, 390]) {
-    it(`${width}px: opens in place from Memory for the Bot's newest chat, and not in the current layout`, async () => {
+    it(`${width}px: opens in place from Memory for the Bot's newest chat`, async () => {
       await openPlace("memory", width);
       await page.getByTestId("bots-next-memory-research").click();
+      // A modal over the place (a bottom sheet on a phone), which keeps its own heading.
+      await expect.element(page.getByText(/^Writer · /)).toBeVisible();
       await expect
         .element(page.getByTestId("bots-next-upkeep-heading"))
-        .toHaveTextContent("Writer's memories and research");
-      await expect.element(page.getByTestId("bots-next-knowledge")).toBeVisible();
-      await expect.element(page.getByText("Computer: host")).toBeVisible();
-      expect(openInCurrent).not.toHaveBeenCalled();
+        .toHaveTextContent("Writer's memory");
+      await expect.element(page.getByText(/^Computer: /)).toBeVisible();
       // The host is asked for the newest chat's agent, never the older one.
       await expect.poll(() => knowledgeRequests().length).toBeGreaterThan(0);
       const agents = new Set(knowledgeRequests().map((request) => request.agentId));
@@ -330,18 +319,15 @@ describe("Memories and research", () => {
   it("opens what the Bot learned from Skills, in place", async () => {
     await openPlace("skills");
     await page.getByTestId("bots-next-skills-review").click();
-    await expect
-      .element(page.getByTestId("bots-next-upkeep-heading"))
-      .toHaveTextContent("Writer's memories and research");
-    expect(openInCurrent).not.toHaveBeenCalled();
+    await expect.element(page.getByRole("dialog")).toBeVisible();
   });
 
   it("goes back to Memory when closed", async () => {
     await openPlace("memory");
     await page.getByTestId("bots-next-memory-review").click();
-    await expect.element(page.getByTestId("bots-next-knowledge")).toBeVisible();
-    await page.getByRole("button", { name: "Close", exact: true }).click();
-    expect(testId("bots-next-knowledge")).toBeNull();
+    await expect.element(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button", { name: "common.actions.close" }).click();
+    await expect.poll(() => document.querySelector('[role="dialog"]')).toBeNull();
     await expect
       .element(page.getByTestId("bots-next-upkeep-heading"))
       .toHaveTextContent("Writer's memory");

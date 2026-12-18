@@ -1,5 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
+import { revealSidebarAction } from "./sidebar";
 
 export type AddProjectTab = "existing" | "clone" | "new-folder";
 
@@ -32,7 +34,7 @@ export async function expectAddProjectTab(page: Page, tab: AddProjectTab): Promi
 
 /** Opens Add project from the sidebar; it starts on Existing with the search focused. */
 export async function openAddProjectFlow(page: Page): Promise<void> {
-  await page.locator('[data-testid="sidebar-add-project"]:visible').click();
+  await (await revealSidebarAction(page, "sidebar-add-project")).click();
   await expect(addProjectFlow(page)).toBeVisible({ timeout: 30_000 });
   await expectAddProjectTab(page, "existing");
   await expect(addProjectFlowInput(page)).toBeFocused();

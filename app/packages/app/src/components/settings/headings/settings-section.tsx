@@ -107,6 +107,9 @@ export function SettingsSection({
 
 const styles = StyleSheet.create((theme) => ({
   header: {
+    // A trailing action adds no height, so its hit area reaches into the card below. Paint the
+    // header above the card so a wrapped action stays clickable at narrow widths.
+    zIndex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",

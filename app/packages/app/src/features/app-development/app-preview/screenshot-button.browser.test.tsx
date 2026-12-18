@@ -34,9 +34,12 @@ vi.mock("@/constants/platform", async (original) => ({
   ...(await original<object>()),
   getIsElectron: () => true,
 }));
-vi.mock("@/contexts/toast-context", () => ({
-  useToast: () => ({ show: fixture.show, error: fixture.error }),
-}));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = {
+    useToast: () => ({ show: fixture.show, error: fixture.error }),
+  };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("./screenshot", () => ({ attachViewportScreenshot: fixture.attach }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("react-native-unistyles", async () => {

@@ -16,8 +16,12 @@ const fixture = vi.hoisted(() => ({
 vi.mock("@/desktop/electron/host", () => ({
   getElectronHost: () => ({ remoteOwner: { webAccess: fixture.read } }),
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => fixture.local }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useIsLocalDaemon: () => fixture.local,
+}));
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: { host: { serverInfo: { features: { webAccess: { enabled: fixture.enabled } } } } },

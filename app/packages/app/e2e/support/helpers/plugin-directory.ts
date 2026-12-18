@@ -257,8 +257,8 @@ async function startRegistry(listing: Record<string, unknown>) {
       status: "passed",
       score: 4,
       reviewedAt: date,
-      reviewUrl: "https://github.com/getpaseo/plugins/pull/2410",
-      policyUrl: "https://github.com/getpaseo/plugins/blob/main/REVIEW.md",
+      reviewUrl: "https://registry.example/pull/2410",
+      policyUrl: "https://registry.example/blob/main/REVIEW.md",
       platforms: ["desktop", "web", "ios", "android"],
       notes: [],
       passed: [
@@ -292,7 +292,7 @@ async function startRegistry(listing: Record<string, unknown>) {
         tag: "v1.2.0",
         publishedAt: date,
         url: "https://github.com/acme/directory-example/releases/tag/v1.2.0",
-        reviewUrl: "https://github.com/getpaseo/plugins/pull/2410",
+        reviewUrl: "https://registry.example/pull/2410",
       },
       {
         label: "v1.1.0",
@@ -301,7 +301,7 @@ async function startRegistry(listing: Record<string, unknown>) {
         tag: "v1.1.0",
         publishedAt: "2026-09-20T00:00:00.000Z",
         url: "https://github.com/acme/directory-example/releases/tag/v1.1.0",
-        reviewUrl: "https://github.com/getpaseo/plugins/pull/2180",
+        reviewUrl: "https://registry.example/pull/2180",
       },
       {
         label: "c81a4f2",

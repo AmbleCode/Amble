@@ -79,7 +79,7 @@ describe("daemon E2E", () => {
       const worktree = path.join(home, "worktrees", "proj", "feature");
       mkdirSync(worktree, { recursive: true });
       writeFileSync(path.join(worktree, "README.md"), "worktree file");
-      const denied = "Access to Paseo daemon state is not allowed";
+      const denied = "Access to Amble daemon state is not allowed";
 
       // Blanket-banned secrets are refused even for an owner client
       await expect(ctx.client.readFile(home, "local-credential")).rejects.toThrow(denied);

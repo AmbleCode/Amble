@@ -29,9 +29,13 @@ async function openBots(page: Page, width: number) {
   await expect(frame(page, width)).toBeVisible({ timeout: 45_000 });
 }
 
-/** Opens a Bot from the Bots list: beside the chat on a wide window, the Bots tab on a phone. */
-async function showBot(page: Page, name: string) {
-  await page.getByTestId("bots-next-column").getByText(name, { exact: true }).click();
+/** Opens a Bot: its row in the selector on a wide window, its card on a phone's Home. */
+/** Where the Bots are listed. */
+const botList = (page: Page, width: number) =>
+  page.getByTestId(width < 900 ? "bots-next-home-page" : "bots-next-column");
+
+async function showBot(page: Page, width: number, name: string) {
+  await botList(page, width).getByText(name, { exact: true }).click();
   await expect(page.getByTestId("bots-next-chat")).toBeVisible();
 }
 
@@ -55,7 +59,6 @@ for (const [width, theme] of SIZES) {
     test.setTimeout(240_000);
     const serverId = getServerId();
     await seedBots(page, {
-      layout: "next",
       theme,
       dots: [
         {
@@ -69,13 +72,18 @@ for (const [width, theme] of SIZES) {
     });
     await page.goto("/dots");
     await openBots(page, width);
-    await page.getByTestId("bot-board-add").click();
-    await page.getByTestId("bot-board-new-bot").click();
+    if (width < 900) {
+      await page.getByRole("button", { name: "New bot" }).click();
+    } else {
+      await page.getByTestId("bot-board-add").click();
+      await page.getByTestId("bot-board-new-bot").click();
+    }
     const place = page.getByTestId("bots-next-new-bot");
-    const create = place.getByRole("button", { name: "Create", exact: true });
+    // A phone's sheet puts the test id on its header only, so the form is found on the page.
+    const create = page.getByRole("button", { name: "Create", exact: true });
     await expect(create).toBeDisabled({ timeout: 30_000 });
-    await place.getByPlaceholder("Research", { exact: true }).fill("Researcher");
-    await place.getByPlaceholder("Finds and sums up what's out there").fill("Researches");
+    await page.getByPlaceholder("Research", { exact: true }).fill("Researcher");
+    await page.getByPlaceholder("Finds and sums up what's out there").fill("Researches");
     await expect(create).toBeEnabled();
     await create.click();
     await expect(place).toHaveCount(0);
@@ -93,9 +101,9 @@ for (const [width, theme] of SIZES) {
     // that, since a reload before the send keeps a new Bot on this device only. A phone's chat
     // covers the list, so go back to it first.
     if (width < 900) await page.getByTestId("bots-next-chat-back").click();
-    await expect(
-      page.getByTestId("bots-next-column").getByText("Researcher", { exact: true }),
-    ).toBeVisible({ timeout: 45_000 });
+    await expect(botList(page, width).getByText("Researcher", { exact: true })).toBeVisible({
+      timeout: 45_000,
+    });
 
     // Bind it to the mock model the way the composer's model picker saves it, then send.
     await page.evaluate(
@@ -111,7 +119,7 @@ for (const [width, theme] of SIZES) {
     );
     await page.reload();
     await openBots(page, width);
-    await showBot(page, "Researcher");
+    await showBot(page, width, "Researcher");
     await send(page, "First request for the new Bot");
     const agentId = await savedAgentId(page);
     await expect
@@ -143,7 +151,6 @@ for (const [width, theme] of SIZES) {
     const client = e2eWorkerClient as unknown as BotsJourneyClient;
     const serverId = getServerId();
     await seedBots(page, {
-      layout: "next",
       theme,
       dots: [
         {
@@ -158,7 +165,7 @@ for (const [width, theme] of SIZES) {
     });
     await page.goto("/dots");
     await openBots(page, width);
-    await showBot(page, "Planner");
+    await showBot(page, width, "Planner");
     await send(page, "Emit a synthetic plan approval");
     const agentId = await savedAgentId(page);
     const implement = page
@@ -168,12 +175,13 @@ for (const [width, theme] of SIZES) {
     const pending = async () =>
       (await client.fetchAgent({ agentId }))?.agent.pendingPermissions ?? [];
 
-    // Needs you: the phone's tab, or Home beside the column.
+    // Needs you: the phone's tab, or from Home beside the column.
     if (width < 900) {
       await page.getByTestId("bots-next-chat-back").click();
       await page.getByRole("tab", { name: /Needs you/ }).click();
     } else {
       await page.getByTestId("bot-board-overview").click();
+      await page.getByTestId("bot-hub-approvals-open").click();
     }
     const open = page.getByRole("button", { name: "Open Planner", exact: true });
     await expect(open).toBeVisible({ timeout: 45_000 });
@@ -193,7 +201,6 @@ for (const [width, theme] of SIZES) {
     const client = e2eWorkerClient as unknown as BotsJourneyClient;
     const serverId = getServerId();
     await seedBots(page, {
-      layout: "next",
       theme,
       dots: [
         {
@@ -208,7 +215,7 @@ for (const [width, theme] of SIZES) {
     });
     await page.goto("/dots");
     await openBots(page, width);
-    await showBot(page, "Digest");
+    await showBot(page, width, "Digest");
     await send(page, "Start the digest");
     const agentId = await savedAgentId(page);
     expect((await e2eWorkerClient.waitForFinish(agentId, 60_000)).status).toBe("idle");
@@ -223,8 +230,7 @@ for (const [width, theme] of SIZES) {
     const scheduleId = created.schedule.id;
     try {
       if (width < 900) await page.getByTestId("bots-next-chat-back").click();
-      await page.getByTestId("bots-next-open-amble-tools").click();
-      await page.getByTestId("bots-next-amble-tool-activity").click();
+      await page.getByRole("button", { name: "Scheduled & activity", exact: true }).click();
       const controls = page.getByTestId(`bot-activity-schedule-controls-${scheduleId}`);
       await expect(controls).toBeVisible({ timeout: 45_000 });
       await controls.getByRole("button", { name: "Pause", exact: true }).click();
@@ -258,7 +264,6 @@ test("new layout: on a phone, a swipe from the right edge opens the open Bot's s
 }) => {
   test.setTimeout(120_000);
   await seedBots(page, {
-    layout: "next",
     theme: "light",
     dots: [
       {
@@ -273,7 +278,7 @@ test("new layout: on a phone, a swipe from the right edge opens the open Bot's s
   });
   await page.goto("/dots");
   await openBots(page, 390);
-  await showBot(page, "Writer");
+  await showBot(page, 390, "Writer");
   await expect(composer(page)).toBeVisible({ timeout: 45_000 });
   await expect(page.getByTestId("bots-next-bot-panel")).toHaveCount(0);
   await swipeOpenMobileExplorer(page);

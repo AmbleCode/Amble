@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFile } from "node:fs/promises";
 import { execCommand } from "../utils/spawn.js";
 import {

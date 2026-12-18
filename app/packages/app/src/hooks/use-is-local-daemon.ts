@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useQuery } from "@tanstack/react-query";
+import { QueryObserver, queryOptions, useQuery } from "@tanstack/react-query";
 import { getDesktopDaemonStatus, shouldUseDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
 import { queryClient } from "@/data/query-client";
 
@@ -17,10 +17,10 @@ async function loadDesktopDaemonServerId(): Promise<DesktopDaemonServerIdResult>
   };
 }
 
-function useLocalDaemonServerIdQuery() {
+function localDaemonServerIdQueryOptions() {
   const isDesktopApp = shouldUseDesktopDaemon();
 
-  return useQuery({
+  return queryOptions({
     queryKey: DESKTOP_DAEMON_SERVER_ID_QUERY_KEY,
     queryFn: loadDesktopDaemonServerId,
     enabled: isDesktopApp,
@@ -32,6 +32,18 @@ function useLocalDaemonServerIdQuery() {
     refetchOnWindowFocus: false,
     retry: false,
   });
+}
+
+function useLocalDaemonServerIdQuery() {
+  return useQuery(localDaemonServerIdQueryOptions());
+}
+
+export function observeLocalDaemonServerId() {
+  const observer = new QueryObserver(queryClient, localDaemonServerIdQueryOptions());
+  return {
+    get: () => localDaemonServerIdState(observer.getCurrentResult()),
+    subscribe: (listener: () => void) => observer.subscribe(listener),
+  };
 }
 
 export function useLocalDaemonServerId(): string | null {
@@ -61,10 +73,13 @@ export type LocalDaemonServerIdState =
   | { status: "resolved"; serverId: string | null };
 
 export function useLocalDaemonServerIdState(): LocalDaemonServerIdState {
-  const isDesktopApp = shouldUseDesktopDaemon();
-  const query = useLocalDaemonServerIdQuery();
+  return localDaemonServerIdState(useLocalDaemonServerIdQuery());
+}
 
-  if (!isDesktopApp) {
+function localDaemonServerIdState(
+  query: ReturnType<typeof useLocalDaemonServerIdQuery>,
+): LocalDaemonServerIdState {
+  if (!shouldUseDesktopDaemon()) {
     return { status: "resolved", serverId: null };
   }
   if (query.isError) {

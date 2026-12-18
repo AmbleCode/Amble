@@ -2,6 +2,8 @@ import type { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import type { ProviderInstaller } from "./installer.js";
 import type { ProviderInstallSnapshot } from "./types.js";
 import { usesLegacyOpenCodeUpdate } from "./update-policy.js";
+import { PROVIDER_INSTALL_RECIPES } from "./recipes.js";
+import { supportsClaudeMcpServersViaInitialize } from "../../../server/agent/providers/claude/model-manifest.js";
 import type { AutomaticUpdateStateStore } from "./automatic-update-state.js";
 import type { AutomaticProviderUpdateStatus } from "@getpaseo/protocol/messages";
 
@@ -9,6 +11,10 @@ import type { AutomaticProviderUpdateStatus } from "@getpaseo/protocol/messages"
 export const AUTOMATIC_UPDATE_OWNER = -1;
 export const AUTOMATIC_UPDATE_INTERVAL_MS = 5 * 60 * 60 * 1000;
 const BUSY_RETRY_MS = 60 * 1000;
+/** The versions this build installs; a saved check against other pins is out of date. */
+export const AUTOMATIC_UPDATE_PINS = PROVIDER_INSTALL_RECIPES.map(
+  (recipe) => `${recipe.id}@${recipe.version}`,
+).join(",");
 
 export interface AutomaticUpdateOptions {
   config: Pick<DaemonConfigStore, "get" | "onChange">;
@@ -58,6 +64,18 @@ export function hasLiveSessionsForProvider(
     (agent) =>
       agent.lifecycle !== "closed" &&
       (agent.provider === cliProvider || baseOf(agent.provider) === cliProvider),
+  );
+}
+
+/**
+ * Amble's own copy that the host refuses to start. No chat can be working on it, so a loaded one
+ * does not hold its update; the new copy installs beside the old.
+ */
+function cannotStart(recipe: Recipe): boolean {
+  return (
+    recipe.id === "claude" &&
+    recipe.source === "managed" &&
+    !supportsClaudeMcpServersViaInitialize(recipe.installedVersion ?? undefined)
   );
 }
 
@@ -112,7 +130,10 @@ export class AutomaticProviderUpdates {
       .then((saved) => {
         if (this.closed || !this.enabled || generation !== this.generation) return;
         if (saved?.status) this.restoreStatus(saved.status);
-        const lastTime = saved ? new Date(saved.lastCheckedAt).getTime() : Number.NaN;
+        const lastTime =
+          saved?.pins === AUTOMATIC_UPDATE_PINS
+            ? new Date(saved.lastCheckedAt).getTime()
+            : Number.NaN;
         const elapsed = this.now() - lastTime;
         this.schedule(
           Number.isFinite(lastTime) && elapsed >= 0 && elapsed < AUTOMATIC_UPDATE_INTERVAL_MS
@@ -211,7 +232,7 @@ export class AutomaticProviderUpdates {
   /** A managed or legacy CLI, through the pinned recipe. */
   private async runPinnedUpdate(recipe: Recipe): Promise<UpdateOutcome> {
     if (!recipe.updateAvailable) return null;
-    const hold = this.sessionHold(recipe);
+    const hold = cannotStart(recipe) ? null : this.sessionHold(recipe);
     if (hold) return { skipped: hold };
     if (this.busy()) {
       this.schedule(BUSY_RETRY_MS);
@@ -263,7 +284,7 @@ export class AutomaticProviderUpdates {
       ...(skipped.length > 0 ? { skipped: skipped.slice(0, 10) } : {}),
     };
     await this.options.stateStore
-      ?.recordCheck(checkTimestamp, status)
+      ?.recordCheck(checkTimestamp, status, AUTOMATIC_UPDATE_PINS)
       .catch(() => this.options.onError("PROVIDER_AUTO_UPDATE_STATE_FAILED"));
     this.options.reportStatus?.(status);
   }

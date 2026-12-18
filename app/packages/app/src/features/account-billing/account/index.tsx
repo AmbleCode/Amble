@@ -8,10 +8,7 @@ import type { Theme } from "@/styles/theme";
 import { Button } from "@/components/ui/button";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { settingsStyles } from "@/styles/settings";
-import { openExternalUrl } from "@/utils/open-external-url";
-import { usePanelVisible } from "@/components/settings/panel-visibility";
-import { useRetainedPanelActive } from "@/components/retained-panel";
-import { isDev, isWeb } from "@/constants/platform";
+import { isDev } from "@/constants/platform";
 import { type AccountBridge, type AccountRequest, type AccountStatus } from "@/desktop/host";
 import { appleIcon, githubIcon, googleIcon, emailIcon } from "./provider-icons";
 import { getAccountBridge, supportsAccountProviders, supportsAppleSignIn } from "./runtime";
@@ -340,9 +337,6 @@ export function AccountSection({
         embedded={embedded}
         renderIdentityDetail={renderIdentityDetail}
       />
-      {accountUserId && !embedded ? (
-        <AccountVerificationLink key={accountUserId} bridge={bridge} />
-      ) : null}
       <AccountDiscoverySection
         bridge={bridge}
         accountIdentity={accountUserId}
@@ -380,82 +374,6 @@ const providerSignInInstructions = {
   google: "Complete sign-in with Google.",
   apple: "Complete sign-in with Apple, then return to Amble.",
 };
-
-function AccountVerificationLink({ bridge }: { bridge?: AccountSignInBridge }) {
-  const visible = usePanelVisible();
-  const active = useRetainedPanelActive();
-  const [required, setRequired] = useState(false);
-  const [error, setError] = useState(false);
-  const [opened, setOpened] = useState(false);
-  const opening = useRef(false);
-  const lifetime = useRef(0);
-  useEffect(() => {
-    const current = ++lifetime.current;
-    setRequired(false);
-    if (!visible || !active || !bridge?.verificationRequired) return;
-    let reading = false;
-    const read = async () => {
-      if (reading || (typeof document !== "undefined" && document.visibilityState === "hidden"))
-        return;
-      reading = true;
-      try {
-        const next = await bridge.verificationRequired!();
-        if (lifetime.current === current) setRequired(next === true);
-      } catch {
-        // Unknown/unavailable status is not evidence of suspected bot activity.
-        if (lifetime.current === current) setRequired(false);
-      } finally {
-        reading = false;
-      }
-    };
-    void read();
-    const timer = setInterval(() => void read(), 5000);
-    const wake = () => void read();
-    if (isWeb) window.addEventListener("focus", wake);
-    return () => {
-      lifetime.current = current + 1;
-      clearInterval(timer);
-      if (isWeb) window.removeEventListener("focus", wake);
-    };
-  }, [bridge, visible, active]);
-  const open = useCallback(() => {
-    if (opening.current) return;
-    opening.current = true;
-    const current = lifetime.current;
-    setError(false);
-    setOpened(false);
-    void openExternalUrl("https://www.amblecode.com/account/verify")
-      .then(() => {
-        if (lifetime.current === current) setOpened(true);
-        return undefined;
-      })
-      .catch(() => {
-        if (lifetime.current === current) setError(true);
-      })
-      .finally(() => {
-        opening.current = false;
-      });
-  }, []);
-  if (!required) return null;
-  return (
-    <View style={styles.embedded}>
-      <Button variant="outline" onPress={open}>
-        Verify account
-      </Button>
-      <Text style={styles.description} accessibilityLiveRegion="polite">
-        {opened
-          ? "Complete verification in your browser, then return to Amble."
-          : "An account security check is required. Verify your account to continue using hosted voice."}
-      </Text>
-      {error ? (
-        <Text accessibilityRole="alert" style={styles.description}>
-          Open amblecode.com/account/verify in your browser, then retry your recording.{" "}
-          (ACCOUNT_VERIFICATION_OPEN_FAILED)
-        </Text>
-      ) : null}
-    </View>
-  );
-}
 
 function AccountSignInControls({
   account,

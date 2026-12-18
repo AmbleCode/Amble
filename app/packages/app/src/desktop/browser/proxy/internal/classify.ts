@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { parseHostPort } from "@getpaseo/protocol/daemon-endpoints";
 import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
 import type {
@@ -216,9 +217,9 @@ export function classifyHostBrowserRouting(
     if (originServerId) {
       return classifyRoutedHost(host, originServerId, origin);
     }
-  } else if (connections.length === 0 || connections.some(isLocalHostConnection)) {
-    // No active connection yet (connecting/offline). Distinguish local hosts from remote
-    // hosts using saved connection definitions so remote tabs fail closed during startup.
+  } else if (connections.some(isLocalHostConnection)) {
+    // No active connection yet (connecting/offline). Classify as local only when saved
+    // connections positively identify a local host; unhydrated or unknown hosts fail closed.
     return { kind: "local" };
   }
 

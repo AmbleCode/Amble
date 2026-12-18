@@ -240,7 +240,7 @@ buildNpmPackage {
   desktopItems = lib.optionals stdenv.hostPlatform.isLinux [
     (makeDesktopItem {
       name = "paseo-desktop";
-      desktopName = "Paseo";
+      desktopName = "Amble";
       genericName = "AI Coding Agents";
       comment = "Self-hosted daemon for AI coding agents";
       exec = "paseo-desktop";
@@ -255,7 +255,7 @@ buildNpmPackage {
     # the icon resolves either way without a duplicate launcher item.
     (makeDesktopItem {
       name = "Paseo";
-      desktopName = "Paseo";
+      desktopName = "Amble";
       genericName = "AI Coding Agents";
       comment = "Self-hosted daemon for AI coding agents";
       exec = "paseo-desktop";

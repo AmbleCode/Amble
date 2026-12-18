@@ -2,7 +2,7 @@
 # Minimal Amble daemon + web UI deployment.
 #
 # Open http://localhost:6767 after `docker compose up -d`.
-# For any network-reachable deployment, change PASEO_PASSWORD first.
+# For any network-reachable deployment, change AMBLE_PASSWORD first.
 services:
   paseo:
     # Build it first: docker build -f docker/base/Dockerfile -t amble-daemon:local .
@@ -12,7 +12,7 @@ services:
     ports:
       - "6767:6767"
     environment:
-      PASEO_PASSWORD: "change-me"
+      AMBLE_PASSWORD: "change-me"
       # Add DNS names you use to reach this container. IPs and localhost are
       # already allowed by default.
       # PASEO_HOSTNAMES: "paseo.example.com,.lan"

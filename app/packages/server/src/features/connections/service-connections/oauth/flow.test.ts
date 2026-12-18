@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import { request } from "node:http";
 import { Server as NetServer } from "node:net";
+import { htmlToText } from "./content.js";
 import { createOAuthCredentialStore } from "./storage.js";
 import { connectionFixture, callbackFrom, tokenResponse } from "../test-fixtures.js";
 
@@ -76,8 +77,9 @@ describe("OAuth loopback connection", () => {
     expect(authorization.origin).toBe("https://accounts.google.com");
     expect(authorization.searchParams.get("code_challenge_method")).toBe("S256");
     expect(authorization.searchParams.get("scope")).toBe(
-      "https://www.googleapis.com/auth/gmail.readonly",
+      "https://www.googleapis.com/auth/gmail.readonly openid email",
     );
+    expect(authorization.searchParams.get("prompt")).toBe("select_account consent");
     const callback = callbackFrom(result.authorizationUrl);
     expect(callback.hostname).toBe("127.0.0.1");
     const badState = new URL(callback);
@@ -89,10 +91,6 @@ describe("OAuth loopback connection", () => {
     const malformedStatus = await malformedCallbackStatus(callback);
     expect(malformedStatus).toBe(400);
     expect(fetchImpl).not.toHaveBeenCalled();
-    expect(await service.start("gmail")).toMatchObject({
-      status: "error",
-      code: "already_pending",
-    });
     const text = await (await fetch(callback)).text();
     expect(text).not.toContain("synthetic-code");
     await vi.waitFor(() =>
@@ -129,6 +127,53 @@ describe("OAuth loopback connection", () => {
     release(tokenResponse());
     await vi.waitFor(() => expect(service.status(start.attemptId).attemptStatus).toBe("connected"));
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+  it("replaces an abandoned attempt when the same service is started again", async () => {
+    const { service, fetchImpl } = setup();
+    const abandoned = await service.start("gmail");
+    if (abandoned.status !== "started") throw new Error();
+    const retried = await service.start("gmail");
+    if (retried.status !== "started") throw new Error("retry was locked out");
+    expect(retried.attemptId).not.toBe(abandoned.attemptId);
+    expect(service.status(abandoned.attemptId).attemptStatus).toBe("expired");
+    expect(service.status(retried.attemptId).attemptStatus).toBe("pending");
+    // The old tab's state is no longer accepted, whether or not its port was reused.
+    const stale = await fetch(callbackFrom(abandoned.authorizationUrl)).then(
+      (response) => response.status,
+      () => "closed",
+    );
+    expect([400, "closed"]).toContain(stale);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    await fetch(callbackFrom(retried.authorizationUrl));
+    await vi.waitFor(() =>
+      expect(service.status(retried.attemptId).attemptStatus).toBe("connected"),
+    );
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+  it("does not use up the attempt limit on abandoned retries", async () => {
+    const { service } = setup();
+    for (let index = 0; index < 40; index += 1)
+      expect((await service.start("gmail")).status).toBe("started");
+  });
+  it("refuses a new start while the code is being exchanged", async () => {
+    let release!: (response: Response) => void;
+    const fetchImpl = vi.fn<typeof fetch>(
+      () =>
+        new Promise<Response>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const { service } = setup(fetchImpl);
+    const start = await service.start("gmail");
+    if (start.status !== "started") throw new Error();
+    await fetch(callbackFrom(start.authorizationUrl));
+    expect(await service.start("gmail")).toMatchObject({
+      status: "error",
+      code: "already_pending",
+    });
+    expect(service.status(start.attemptId).attemptStatus).toBe("pending");
+    release(tokenResponse());
+    await vi.waitFor(() => expect(service.status(start.attemptId).attemptStatus).toBe("connected"));
   });
   it("handles user denial and expiry without contacting the token endpoint", async () => {
     const { service, fetchImpl, expire } = setup();
@@ -177,6 +222,24 @@ describe("OAuth loopback connection", () => {
     await vi.waitFor(() => expect(service.status(start.attemptId).attemptStatus).toBe("failed"));
     expect(JSON.stringify(service.status(start.attemptId))).not.toContain("secret");
   });
+  it("says when the provider refused the client, so the app does not suggest trying again", async () => {
+    const { service } = setup(
+      vi.fn(async () =>
+        Response.json(
+          { error: "invalid_request", error_description: "client_secret is missing." },
+          { status: 400 },
+        ),
+      ),
+    );
+    const start = await service.start("gmail");
+    if (start.status !== "started") throw new Error();
+    await fetch(callbackFrom(start.authorizationUrl));
+    await vi.waitFor(() => expect(service.status(start.attemptId).attemptStatus).toBe("failed"));
+    expect(service.status(start.attemptId).connection).toMatchObject({
+      status: "not_connected",
+      unavailableReason: "oauth_not_configured",
+    });
+  });
   it("uses Microsoft's dynamic-port localhost redirect and accepts canonical short Graph scope names", async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => tokenResponse("Mail.Read offline_access"));
     const service = fixture.service({
@@ -189,7 +252,10 @@ describe("OAuth loopback connection", () => {
     if (start.status !== "started") throw new Error();
     const authorization = new URL(start.authorizationUrl);
     expect(authorization.origin).toBe("https://login.microsoftonline.com");
-    expect(authorization.searchParams.get("scope")).toContain("offline_access");
+    expect(authorization.searchParams.get("scope")).toBe(
+      "https://graph.microsoft.com/Mail.Read openid profile email offline_access",
+    );
+    expect(authorization.searchParams.get("prompt")).toBe("select_account");
     const callback = callbackFrom(start.authorizationUrl);
     expect(callback.hostname).toBe("localhost");
     await fetch(callback);
@@ -241,5 +307,11 @@ describe("OAuth loopback connection", () => {
     } finally {
       binding.mockRestore();
     }
+  });
+});
+
+describe("htmlToText", () => {
+  it("decodes each HTML entity once", () => {
+    expect(htmlToText("<p>A &amp;lt; B &amp; C</p>")).toBe("A &lt; B & C");
   });
 });

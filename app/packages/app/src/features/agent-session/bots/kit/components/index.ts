@@ -26,6 +26,7 @@ export { IconButton } from "./icon-button";
 export { ListHeading, ListRow, Monogram, RowGlyph, SettingRow } from "./list-row";
 export { LoadMore } from "./load-more";
 export { type MenuChoice, type MenuGroup, MenuRow } from "./menu-row";
+export { type NewBotComputer, useNewBotComputer } from "./new-bot-computer";
 export { Notice } from "./notice";
 export { initialsOf, PersonAvatar } from "./person-avatar";
 export { PressRow } from "./press-row";

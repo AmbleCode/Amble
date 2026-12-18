@@ -20,12 +20,12 @@ The package ships the existing TypeScript entry and client sources. Amble compil
 its directory plugin loader; no package build or preparation command is required. React,
 React Native, and `@getpaseo/plugin` are peer contracts supplied by the host. npm is needed for
 installation, not loading or reloading. You can also install this directory while developing.
-See the [source reference](https://paseo.sh/docs/plugins/reference#plugin-sources)
+See the [source reference](https://www.amblecode.com/docs/plugins.html)
 for supported identifiers and preparation rules.
 
 The examples demonstrate default and custom padding, a full-width body, author-owned ScrollView and
 FlatList scrolling, horizontal tabs, and clipboard actions with a keyboard-aware input. See the
-[host UI reference](https://paseo.sh/docs/plugins/reference#host-ui) for the API contract.
+[host UI reference](https://www.amblecode.com/docs/plugins.html) for the API contract.
 
 The browser regression installs this exact example in an isolated daemon:
 
@@ -38,9 +38,9 @@ On Android, open each example and drag up on its content to expand the sheet, th
 In FlatList, expand before using **Jump to last row**; row 100 should be visible. At the top of either
 list, drag down on a row to dismiss the sheet. In Form,
 press **Copy text**, long-press the input, and choose **Paste**. The input should contain
-“Copied from Paseo”. With the system keyboard enabled, focusing the input should keep it visible.
+“Copied from Amble”. With the system keyboard enabled, focusing the input should keep it visible.
 
-Run the [native sheet regression](https://github.com/getpaseo/paseo/blob/main/packages/app/e2e/mobile/modal-sheet/README.md) to check body
+Run the [native sheet regression](https://github.com/AmbleCode/Amble/blob/main/app/packages/app/e2e/mobile/modal-sheet/README.md) to check body
 dismissal, list scrolling and horizontal tabs together.
 
 These captures show Android copy/paste and custom padding on browser and wide native layouts.

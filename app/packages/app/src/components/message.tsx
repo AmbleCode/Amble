@@ -2,11 +2,10 @@
 import { useDisclosureHold } from "@/agent-stream/disclosure";
 import { MessagePreview, MessageSender } from "@/components/user-message";
 import { useStableEvent } from "@/hooks/use-stable-event";
-import { getAgentAttachmentPillContent } from "@/attachments/attachment-pill-content";
+import { SentAttachmentReader } from "@/features/conversations/attachment-reader/sent-attachment-reader";
 import type { ChatHistoryOpenRequest } from "@/chat-history/model";
 import { isProviderSwitchHandoff } from "@getpaseo/protocol/provider-switch-handoff";
 import { renderSentChatHistoryPill } from "@/features/conversations/chat-history-source";
-import type { AttachmentMetadata } from "@/attachments/types";
 import { renderSentFileAttachment } from "@/features/agent-session/agent-artifacts";
 import type { WorkspaceFileOpenRequest } from "@/workspace/file-open";
 import { AssistantForkMenu, type AssistantForkTarget } from "@/components/assistant-fork-menu";
@@ -14,7 +13,7 @@ import { TurnMetricsButton } from "@/components/turn-metrics";
 import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attachment-lightbox";
 import {
   AttachmentFrame,
-  AttachmentLabel,
+  AttachmentImageThumbnail,
   AttachmentThumbnail,
 } from "@/components/attachment-pill";
 import { AppearanceText } from "@/appearance/text";
@@ -39,13 +38,28 @@ import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { inlineUnistylesStyle } from "@/styles/unistyles-inline-style";
 import { LabelShimmer, useLabelMeasurements } from "@/components/label-shimmer";
 import { buildToolCallPresentation } from "@/tool-calls/presentation";
-import type { TaskActivity, TodoEntry, UserMessageImageAttachment } from "@/types/stream";
+import type {
+  TaskActivity,
+  TodoEntry,
+  UserMessageImageAttachment,
+  UserMessageInlineImageAttachment,
+} from "@/types/stream";
 import { setAssistantMessageHeight } from "@/utils/assistant-message-height-estimate";
 import { isRenderProfileEnabled } from "@/utils/render-profiler";
 import { writeMarkdownToRichClipboard } from "@/utils/rich-clipboard";
 import { getDefaultMarkdownClipboardEnvironment } from "@/utils/rich-clipboard-default-environment";
 import { formatDuration, formatMessageTimestamp } from "@/utils/time";
 import { useReplySpeechOptional } from "@/features/voice/reply-speech";
+import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
+import { useAttachmentPreviewUrl } from "@/attachments/use-attachment-preview-url";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
+import { copyImageToClipboard } from "@/attachments/copy-image";
+import { useOptionalToast } from "@/contexts/toast-api-context";
 import { resolveToolCallIcon } from "@/utils/tool-call-icon";
 import { useToolCallExpanded } from "@/tool-calls/expansion-context";
 import { useTargetAgentTitle } from "@/tool-calls/use-target-agent-title";
@@ -68,8 +82,10 @@ import {
   ChevronRight,
   CircleDot,
   Copy,
+  CornerUpLeft,
   FileSymlink,
   Info,
+  MessageSquarePlus,
   MicVocal,
   Plus,
   Square,
@@ -77,6 +93,7 @@ import {
   Scissors,
   TriangleAlertIcon,
   XCircle,
+  TextQuote,
 } from "lucide-react-native";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 import * as React from "react";
@@ -92,6 +109,8 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  AccessibilityInfo,
+  Alert,
   Pressable,
   StyleProp,
   Text,
@@ -120,6 +139,8 @@ interface UserMessageProps {
   messageId?: string;
   message: string;
   images?: UserMessageImageAttachment[];
+  /** The host's copy of images this device did not attach itself. */
+  inlineImages?: UserMessageInlineImageAttachment[];
   attachments?: AgentAttachment[];
   onOpenWorkspaceFile?: (request: WorkspaceFileOpenRequest) => void;
   /** Identity the chat history pill reports for this message. */
@@ -127,6 +148,9 @@ interface UserMessageProps {
   onOpenChatHistory?: (request: ChatHistoryOpenRequest) => void;
   timestamp: number;
   onRewindAlternative?: (target: AssistantForkTarget) => Promise<void> | void;
+  onAskInSideChat?: () => void;
+  onSendToMainChat?: (text: string) => Promise<void> | void;
+  sideChatKey?: string;
   capabilities?: AgentCapabilityFlags;
   client?: DaemonClient | null;
   isFirstInGroup?: boolean;
@@ -174,6 +198,8 @@ const mutedForegroundColorMapping = (theme: Theme) => ({
 const destructiveColorMapping = (theme: Theme) => ({ color: theme.colors.destructive });
 const infoColorMapping = (theme: Theme) => ({ color: theme.colors.palette.blue[300] });
 const warningColorMapping = (theme: Theme) => ({ color: theme.colors.palette.amber[500] });
+const ThemedCopy = withUnistyles(Copy);
+const copyImageLeading = <ThemedCopy size={ICON_SIZE.sm} uniProps={foregroundMutedColorMapping} />;
 const SCROLL_EDGE_EPSILON = 0.5;
 
 // Font size for stream metadata (timestamps, durations, live elapsed timer).
@@ -360,24 +386,272 @@ const userMessageStylesheet = StyleSheet.create((theme) => ({
   },
 }));
 
+interface CopyableImageProps {
+  image: UserMessageImageAttachment;
+  onPress: () => void;
+  accessibilityLabel: string;
+}
+
 interface UserMessageImagePillProps {
   image: UserMessageImageAttachment;
-  onOpen: (image: AttachmentMetadata) => void;
+  onOpen: (source: ImageLightboxSource) => void;
   accessibilityLabel: string;
 }
 
 function UserMessageImagePill({ image, onOpen, accessibilityLabel }: UserMessageImagePillProps) {
   const handlePress = useCallback(() => {
-    onOpen(image);
+    onOpen({ type: "attachment", metadata: image });
   }, [onOpen, image]);
-  return (
+  const frame = (
     <AttachmentFrame onPress={handlePress} accessibilityLabel={accessibilityLabel}>
       <AttachmentThumbnail metadata={image} />
     </AttachmentFrame>
   );
+  // Browsers already offer Copy image on right-click.
+  if (!isNative) return frame;
+  return (
+    <CopyableImage image={image} onPress={handlePress} accessibilityLabel={accessibilityLabel} />
+  );
+}
+
+/** A sent picture on a phone: tap opens it, long-press offers Copy. */
+function CopyableImage({ image, onPress, accessibilityLabel }: CopyableImageProps) {
+  const { t } = useTranslation();
+  const preview = useAttachmentPreviewUrl(image);
+  const url = preview.status === "ready" ? preview.url : null;
+  const toast = useOptionalToast();
+  const handleCopy = useCallback(async () => {
+    if (!url) return;
+    try {
+      if (await copyImageToClipboard(url)) {
+        const label = t("phone.imageCopied");
+        if (toast) toast.copied(label);
+        else AccessibilityInfo.announceForAccessibility(label);
+      }
+    } catch {
+      const label = t("phone.copyImageFailed");
+      if (toast) toast.error(label);
+      else Alert.alert(label);
+    }
+  }, [t, toast, url]);
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger
+        enabled={Boolean(url)}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+      >
+        <AttachmentFrame>
+          <AttachmentThumbnail metadata={image} />
+        </AttachmentFrame>
+      </ContextMenuTrigger>
+      <ContextMenuContent align="end" width={200}>
+        {url ? (
+          <ContextMenuItem
+            onSelect={handleCopy}
+            leading={copyImageLeading}
+            testID="message-image-copy"
+          >
+            {t("phone.copyImage")}
+          </ContextMenuItem>
+        ) : null}
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}
+
+function UserMessageInlineImagePill({
+  image,
+  onOpen,
+  accessibilityLabel,
+}: {
+  image: UserMessageInlineImageAttachment;
+  onOpen: (source: ImageLightboxSource) => void;
+  accessibilityLabel: string;
+}) {
+  const uri = useMemo(
+    () => `data:${image.mimeType};base64,${image.data}`,
+    [image.mimeType, image.data],
+  );
+  const handlePress = useCallback(() => {
+    onOpen({ type: "uri", uri });
+  }, [onOpen, uri]);
+  return (
+    <AttachmentFrame onPress={handlePress} accessibilityLabel={accessibilityLabel}>
+      <AttachmentImageThumbnail uri={uri} />
+    </AttachmentFrame>
+  );
+}
+
+const NO_INLINE_IMAGES: UserMessageInlineImageAttachment[] = [];
+
+/** Previews of the files this device attached, or else of the host's copy of them. */
+function UserMessageImages({
+  images,
+  inlineImages,
+  style,
+  onOpen,
+}: {
+  images: UserMessageImageAttachment[];
+  inlineImages: UserMessageInlineImageAttachment[];
+  style: StyleProp<ViewStyle>;
+  onOpen: (source: ImageLightboxSource) => void;
+}) {
+  const { t } = useTranslation();
+  if (images.length === 0 && inlineImages.length === 0) return null;
+  const label = t("composer.attachments.openImage");
+  return (
+    <View style={style}>
+      {images.map((image) => (
+        <UserMessageImagePill
+          key={image.id}
+          image={image}
+          onOpen={onOpen}
+          accessibilityLabel={label}
+        />
+      ))}
+      {inlineImages.map((image) => (
+        <UserMessageInlineImagePill
+          key={image.id}
+          image={image}
+          onOpen={onOpen}
+          accessibilityLabel={label}
+        />
+      ))}
+    </View>
+  );
 }
 
 const MESSAGE_TEXT_DATASET = { messageText: "true" };
+
+function UserMessageAttachments({
+  attachments,
+  style,
+  serverId,
+  chatHistoryMessageKey,
+  onOpenChatHistory,
+  onOpenWorkspaceFile,
+}: Pick<
+  UserMessageProps,
+  "serverId" | "chatHistoryMessageKey" | "onOpenChatHistory" | "onOpenWorkspaceFile"
+> & {
+  attachments: NonNullable<UserMessageProps["attachments"]>;
+  style: StyleProp<ViewStyle>;
+}) {
+  if (attachments.length === 0) return null;
+  return (
+    <View style={style}>
+      {attachments.map((attachment, index) => {
+        const chatHistoryPill = renderSentChatHistoryPill({
+          attachment,
+          index,
+          messageKey: chatHistoryMessageKey,
+          onOpen: onOpenChatHistory,
+        });
+        if (chatHistoryPill) return chatHistoryPill;
+        const filePill = { attachment, serverId, onOpenWorkspaceFile };
+        const sentFile = renderSentFileAttachment(filePill);
+        if (sentFile) return sentFile;
+        return (
+          <SentAttachmentReader
+            key={`${attachment.type}:${"number" in attachment ? attachment.number : index}`}
+            attachment={attachment}
+          />
+        );
+      })}
+    </View>
+  );
+}
+
+function UserMessageTrailingRow({
+  trailingRowStyle,
+  showTrailingRow,
+  formattedTimestamp,
+  capabilities,
+  messageId,
+  message,
+  serverId,
+  agentId,
+  rewoundText,
+  rewindMutation,
+  onRewind,
+  onRewindAlternative,
+  getQuoteContent,
+  getMessageContent,
+  onAskInSideChat,
+  onSendToMainChat,
+  copyAccessibilityLabel,
+}: {
+  trailingRowStyle: StyleProp<ViewStyle>;
+  showTrailingRow: boolean;
+  formattedTimestamp: string;
+  capabilities?: AgentCapabilityFlags;
+  messageId?: string;
+  message: string;
+  serverId?: string;
+  agentId?: string;
+  rewoundText: string;
+  rewindMutation: ReturnType<typeof useRewindAgentMutation>;
+  onRewind: (input: {
+    mode: RewindMode;
+    rewoundText: string;
+    reviewToken?: string;
+  }) => Promise<void>;
+  onRewindAlternative?: (target: AssistantForkTarget) => Promise<void> | void;
+  getQuoteContent: () => string;
+  getMessageContent: () => string;
+  onAskInSideChat?: () => void;
+  onSendToMainChat?: (text: string) => Promise<void> | void;
+  copyAccessibilityLabel: string;
+}) {
+  return (
+    <View
+      style={trailingRowStyle}
+      pointerEvents={showTrailingRow ? "auto" : "none"}
+      testID="user-message-trailing-row"
+    >
+      <Text style={userMessageStylesheet.timestampText} testID="user-message-timestamp">
+        {formattedTimestamp}
+      </Text>
+      {capabilities && isRewindableMessage(messageId, message) ? (
+        <RewindMenu
+          capabilities={capabilities}
+          workflowIdentity={
+            serverId && agentId && messageId ? { serverId, agentId, messageId } : undefined
+          }
+          isPending={rewindMutation.isPending}
+          rewoundText={rewoundText}
+          onRewind={onRewind}
+          targetKey={JSON.stringify([serverId, agentId, messageId])}
+          onPreview={rewindMutation.previewRewind}
+          onAlternative={onRewindAlternative}
+        />
+      ) : null}
+      <QuoteButton getContent={getQuoteContent} containerStyle={userMessageStylesheet.copyButton} />
+      {onAskInSideChat ? (
+        <SideChatButton
+          onPress={onAskInSideChat}
+          containerStyle={userMessageStylesheet.copyButton}
+          testID="user-message-side-chat"
+        />
+      ) : null}
+      {onSendToMainChat ? (
+        <SendToMainChatButton
+          getContent={getQuoteContent}
+          onSend={onSendToMainChat}
+          containerStyle={userMessageStylesheet.copyButton}
+          testID="user-message-send-to-main"
+        />
+      ) : null}
+      <TurnCopyButton
+        getContent={getMessageContent}
+        containerStyle={userMessageStylesheet.copyButton}
+        accessibilityLabel={copyAccessibilityLabel}
+      />
+    </View>
+  );
+}
 
 export const UserMessage = memo(function UserMessage({
   itemId,
@@ -387,6 +661,7 @@ export const UserMessage = memo(function UserMessage({
   messageId,
   message,
   images = [],
+  inlineImages = [],
   attachments: storedAttachments = [],
   onOpenWorkspaceFile,
   chatHistoryMessageKey,
@@ -394,6 +669,9 @@ export const UserMessage = memo(function UserMessage({
   timestamp,
   capabilities,
   onRewindAlternative,
+  onAskInSideChat,
+  onSendToMainChat,
+  sideChatKey,
   client,
   isFirstInGroup = true,
   isLastInGroup = true,
@@ -403,24 +681,20 @@ export const UserMessage = memo(function UserMessage({
   const revealsWithoutHover = useRevealsWithoutHover();
   const { t } = useTranslation();
   const [isHovered, setIsHovered] = useState(false);
-  const [lightboxMetadata, setLightboxMetadata] = useState<AttachmentMetadata | null>(null);
-  const handleLightboxClose = useCallback(() => setLightboxMetadata(null), []);
-  const lightboxSource = useMemo<ImageLightboxSource | null>(
-    () => (lightboxMetadata ? { type: "attachment", metadata: lightboxMetadata } : null),
-    [lightboxMetadata],
-  );
+  const [lightboxSource, setLightboxSource] = useState<ImageLightboxSource | null>(null);
+  const handleLightboxClose = useCallback(() => setLightboxSource(null), []);
   const resolvedDisableOuterSpacing = useDisableOuterSpacing(disableOuterSpacing);
   // Strip exact generated guidance from saved history; no mode indicator is shown.
   // COMPAT(taskMode): older messages carry task-mode guidance until 2027-03-25.
   const taskPrompt = useMemo(() => parseTaskModePrompt(message), [message]);
   const hasText = taskPrompt.text.trim().length > 0;
-  const hasImages = images.length > 0;
   // Chats switched before the host stopped storing the handoff still carry it on a message.
   const attachments = storedAttachments.filter((entry) => !isProviderSwitchHandoff(entry));
   const hasAttachments = attachments.length > 0;
   const showTrailingRow = !isPending && hasText && (revealsWithoutHover || isHovered);
+  // Zero means the time is not known, as in another computer's shared chat.
   const formattedTimestamp = useMemo(
-    () => formatMessageTimestamp(new Date(timestamp)),
+    () => (timestamp > 0 ? formatMessageTimestamp(new Date(timestamp)) : ""),
     [timestamp],
   );
   const rewindMutation = useRewindAgentMutation({ serverId, agentId, client, messageId });
@@ -428,11 +702,16 @@ export const UserMessage = memo(function UserMessage({
   const handlePointerEnter = useCallback(() => setIsHovered(true), []);
   const handlePointerLeave = useCallback(() => setIsHovered(false), []);
   const getMessageContent = useCallback(() => message, [message]);
+  const getQuoteContent = useCallback(() => taskPrompt.text, [taskPrompt]);
   const handleRewind = useCallback(
     (input: { mode: RewindMode; rewoundText: string; reviewToken?: string }) => {
       return rewindMutation.rewindAgent(input);
     },
     [rewindMutation],
+  );
+  const textDataSet = useMemo(
+    () => (sideChatKey ? { ...MESSAGE_TEXT_DATASET, sideChatKey } : MESSAGE_TEXT_DATASET),
+    [sideChatKey],
   );
 
   const containerStyle = useMemo(
@@ -484,86 +763,47 @@ export const UserMessage = memo(function UserMessage({
         {sender ? <MessageSender sender={sender} serverId={serverId} /> : null}
         <View style={userMessageStylesheet.bubble}>
           <MessagePreview itemId={itemId}>
-            {hasImages ? (
-              <View style={imagePreviewContainerStyle}>
-                {images.map((image) => (
-                  <UserMessageImagePill
-                    key={image.id}
-                    image={image}
-                    onOpen={setLightboxMetadata}
-                    accessibilityLabel={t("composer.attachments.openImage")}
-                  />
-                ))}
-              </View>
-            ) : null}
-            {hasAttachments ? (
-              <View style={attachmentPreviewContainerStyle}>
-                {attachments.map((attachment, index) => {
-                  const chatHistoryPill = renderSentChatHistoryPill({
-                    attachment,
-                    index,
-                    messageKey: chatHistoryMessageKey,
-                    onOpen: onOpenChatHistory,
-                  });
-                  if (chatHistoryPill) return chatHistoryPill;
-                  const filePill = { attachment, serverId, onOpenWorkspaceFile };
-                  const sentFile = renderSentFileAttachment(filePill);
-                  if (sentFile) return sentFile;
-                  const content = getAgentAttachmentPillContent(attachment, t);
-                  return (
-                    <AttachmentFrame
-                      key={`${attachment.type}:${"number" in attachment ? attachment.number : index}`}
-                    >
-                      <AttachmentLabel
-                        icon={content.icon}
-                        title={content.title}
-                        subtitle={content.subtitle}
-                      />
-                    </AttachmentFrame>
-                  );
-                })}
-              </View>
-            ) : null}
+            <UserMessageImages
+              images={images}
+              inlineImages={images.length > 0 ? NO_INLINE_IMAGES : inlineImages}
+              style={imagePreviewContainerStyle}
+              onOpen={setLightboxSource}
+            />
+            <UserMessageAttachments
+              attachments={attachments}
+              style={attachmentPreviewContainerStyle}
+              serverId={serverId}
+              chatHistoryMessageKey={chatHistoryMessageKey}
+              onOpenChatHistory={onOpenChatHistory}
+              onOpenWorkspaceFile={onOpenWorkspaceFile}
+            />
             {hasText ? (
-              <AppearanceText
-                selectable
-                style={userMessageStylesheet.text}
-                dataSet={MESSAGE_TEXT_DATASET}
-              >
+              <AppearanceText selectable style={userMessageStylesheet.text} dataSet={textDataSet}>
                 {taskPrompt.text}
               </AppearanceText>
             ) : null}
           </MessagePreview>
         </View>
         {hasText ? (
-          <View
-            style={trailingRowStyle}
-            pointerEvents={showTrailingRow ? "auto" : "none"}
-            testID="user-message-trailing-row"
-          >
-            <Text style={userMessageStylesheet.timestampText} testID="user-message-timestamp">
-              {formattedTimestamp}
-            </Text>
-            {capabilities && isRewindableMessage(messageId, message) ? (
-              <RewindMenu
-                capabilities={capabilities}
-                workflowIdentity={
-                  serverId && agentId && messageId ? { serverId, agentId, messageId } : undefined
-                }
-                isPending={rewindMutation.isPending}
-                rewoundText={taskPrompt.text}
-                onRewind={handleRewind}
-                targetKey={JSON.stringify([serverId, agentId, messageId])}
-                onPreview={rewindMutation.previewRewind}
-                onAlternative={onRewindAlternative}
-              />
-            ) : null}
-            <TurnCopyButton
-              getContent={getMessageContent}
-              containerStyle={userMessageStylesheet.copyButton}
-              accessibilityLabel={t("message.actions.copyMessage")}
-            />
-          </View>
+          <UserMessageTrailingRow
+            trailingRowStyle={trailingRowStyle}
+            showTrailingRow={showTrailingRow}
+            formattedTimestamp={formattedTimestamp}
+            capabilities={capabilities}
+            messageId={messageId}
+            message={message}
+            serverId={serverId}
+            agentId={agentId}
+            rewoundText={taskPrompt.text}
+            rewindMutation={rewindMutation}
+            onRewind={handleRewind}
+            onRewindAlternative={onRewindAlternative}
+            getQuoteContent={getQuoteContent}
+            getMessageContent={getMessageContent}
+            onAskInSideChat={onAskInSideChat}
+            onSendToMainChat={onSendToMainChat}
+            copyAccessibilityLabel={t("message.actions.copyMessage")}
+          />
         ) : null}
       </View>
       <AttachmentLightbox source={lightboxSource} onClose={handleLightboxClose} />
@@ -578,6 +818,8 @@ interface AssistantTurnFooterProps {
   completedAt?: Date;
   durationMs?: number | null;
   onFork?: (target: AssistantForkTarget) => Promise<void> | void;
+  onSideChat?: () => Promise<void> | void;
+  onSendToMainChat?: (text: string) => Promise<void> | void;
   /** What the provider reported about the turn. Without any, the footer has no stats button. */
   metrics?: AgentMetric[];
 }
@@ -589,6 +831,8 @@ const assistantTurnFooterStylesheet = StyleSheet.create((theme) => ({
     minHeight: 24,
     flexDirection: "row",
     alignItems: "flex-start",
+    // In a narrow column the timing label takes its own line under the actions.
+    flexWrap: "wrap",
     gap: theme.spacing[2],
   },
   actions: {
@@ -609,7 +853,8 @@ const assistantTurnFooterStylesheet = StyleSheet.create((theme) => ({
     minHeight: 24,
     flexDirection: "row",
     alignItems: "center",
-    minWidth: 0,
+    // Below this the actions have squeezed the label away.
+    minWidth: 64,
   },
   label: {
     width: "100%",
@@ -629,6 +874,73 @@ const assistantTurnFooterStylesheet = StyleSheet.create((theme) => ({
 
 const TIMESTAMP_REVEAL_MS = 3000;
 
+function AssistantTurnFooterActions({
+  getContent,
+  speechId,
+  speakContent,
+  replySpeech,
+  onFork,
+  onSideChat,
+  onSendToMainChat,
+  metrics,
+}: {
+  getContent?: () => string;
+  speechId?: string;
+  speakContent?: () => string;
+  replySpeech: ReturnType<typeof useReplySpeechOptional>;
+  onFork?: (target: AssistantForkTarget) => Promise<void> | void;
+  onSideChat?: () => Promise<void> | void;
+  onSendToMainChat?: (text: string) => Promise<void> | void;
+  metrics?: AgentMetric[];
+}) {
+  const hasMetrics = metrics !== undefined && metrics.length > 0;
+  if (!getContent && !onFork && !onSideChat && !(getContent && onSendToMainChat) && !hasMetrics) {
+    return null;
+  }
+  return (
+    <View style={assistantTurnFooterStylesheet.actions}>
+      {getContent ? (
+        <TurnCopyButton
+          getContent={getContent}
+          containerStyle={assistantTurnFooterStylesheet.copyButton}
+        />
+      ) : null}
+      {getContent ? (
+        <QuoteButton
+          getContent={getContent}
+          containerStyle={assistantTurnFooterStylesheet.copyButton}
+        />
+      ) : null}
+      {speechId && speakContent && replySpeech ? (
+        <ReplySpeakerButton
+          speaking={replySpeech.speakingId === speechId}
+          id={speechId}
+          getText={speakContent}
+          toggle={replySpeech.toggle}
+          containerStyle={assistantTurnFooterStylesheet.copyButton}
+        />
+      ) : null}
+      {onFork ? <AssistantForkMenu onFork={onFork} /> : null}
+      {onSideChat ? (
+        <SideChatButton
+          onPress={onSideChat}
+          containerStyle={assistantTurnFooterStylesheet.copyButton}
+          testID="assistant-turn-side-chat"
+        />
+      ) : null}
+      {getContent && onSendToMainChat ? (
+        <SendToMainChatButton
+          getContent={getContent}
+          onSend={onSendToMainChat}
+          containerStyle={assistantTurnFooterStylesheet.copyButton}
+          testID="assistant-turn-send-to-main"
+        />
+      ) : null}
+      {hasMetrics ? <TurnMetricsButton metrics={metrics} /> : null}
+    </View>
+  );
+}
+
 /**
  * Footer rendered next to the copy button at the end of an assistant turn.
  * Shows the turn duration and swaps to the end timestamp when both are known.
@@ -640,6 +952,8 @@ export const AssistantTurnFooter = memo(function AssistantTurnFooter({
   completedAt,
   durationMs,
   onFork,
+  onSideChat,
+  onSendToMainChat,
   metrics,
 }: AssistantTurnFooterProps) {
   const { t } = useTranslation();
@@ -690,37 +1004,24 @@ export const AssistantTurnFooter = memo(function AssistantTurnFooter({
     },
     [onFork],
   );
-  const canFork = Boolean(onFork);
   const replySpeech = useReplySpeechOptional();
   const speakContent = useMemo(
     () => (speechId && getContent && replySpeech ? getContent : undefined),
     [speechId, getContent, replySpeech],
   );
-  const hasMetrics = metrics !== undefined && metrics.length > 0;
 
   return (
     <View style={assistantTurnFooterStylesheet.container}>
-      {getContent || canFork || hasMetrics ? (
-        <View style={assistantTurnFooterStylesheet.actions}>
-          {getContent ? (
-            <TurnCopyButton
-              getContent={getContent}
-              containerStyle={assistantTurnFooterStylesheet.copyButton}
-            />
-          ) : null}
-          {speechId && speakContent && replySpeech ? (
-            <ReplySpeakerButton
-              speaking={replySpeech.speakingId === speechId}
-              id={speechId}
-              getText={speakContent}
-              toggle={replySpeech.toggle}
-              containerStyle={assistantTurnFooterStylesheet.copyButton}
-            />
-          ) : null}
-          {canFork ? <AssistantForkMenu onFork={handleFork} /> : null}
-          {hasMetrics ? <TurnMetricsButton metrics={metrics} /> : null}
-        </View>
-      ) : null}
+      <AssistantTurnFooterActions
+        getContent={getContent}
+        speechId={speechId}
+        speakContent={speakContent}
+        replySpeech={replySpeech}
+        onFork={onFork ? handleFork : undefined}
+        onSideChat={onSideChat}
+        onSendToMainChat={onSendToMainChat}
+        metrics={metrics}
+      />
       {primaryLabel ? (
         <Pressable
           style={assistantTurnFooterStylesheet.labelButton}
@@ -801,8 +1102,11 @@ export const LiveElapsed = memo(function LiveElapsed({
 });
 
 interface AssistantMessageProps {
+  /** Text from another computer's chat: web links only, and no image loads by itself. */
+  untrusted?: boolean;
   renderFullContent?: boolean;
   occurrenceKey: string;
+  sideChatKey?: string;
   message: string;
   timestamp: number;
   workspaceRoot?: string;
@@ -901,6 +1205,110 @@ function TurnActionTooltip({ label, children }: { label: string; children: React
         <Text style={turnCopyButtonStylesheet.tooltipText}>{label}</Text>
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+export const SideChatButton = memo(function SideChatButton({
+  onPress,
+  containerStyle,
+  testID = "message-side-chat",
+}: {
+  onPress: () => Promise<void> | void;
+  containerStyle?: StyleProp<ViewStyle>;
+  testID?: string;
+}) {
+  const { t } = useTranslation();
+  const pressableStyle = useMemo(
+    () => [turnCopyButtonStylesheet.container, containerStyle],
+    [containerStyle],
+  );
+  const label = t("sideChat.askAction");
+  const handlePress = useCallback(() => {
+    void onPress();
+  }, [onPress]);
+  return (
+    <TurnActionTooltip label={label}>
+      <Pressable
+        testID={testID}
+        hitSlop={8}
+        onPress={handlePress}
+        style={pressableStyle}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+      >
+        <MessageSquarePlus size={ICON_SIZE.sm} color={turnCopyButtonStylesheet.iconColor.color} />
+      </Pressable>
+    </TurnActionTooltip>
+  );
+});
+
+export const SendToMainChatButton = memo(function SendToMainChatButton({
+  getContent,
+  onSend,
+  containerStyle,
+  testID = "message-send-to-main",
+}: {
+  getContent: () => string;
+  onSend: (text: string) => Promise<void> | void;
+  containerStyle?: StyleProp<ViewStyle>;
+  testID?: string;
+}) {
+  const { t } = useTranslation();
+  const pressableStyle = useMemo(
+    () => [turnCopyButtonStylesheet.container, containerStyle],
+    [containerStyle],
+  );
+  const label = t("sideChat.sendToMain");
+  const handlePress = useCallback(() => {
+    const content = getContent().trim();
+    if (content.length === 0) return;
+    void onSend(content);
+  }, [getContent, onSend]);
+  return (
+    <TurnActionTooltip label={label}>
+      <Pressable
+        testID={testID}
+        hitSlop={8}
+        onPress={handlePress}
+        style={pressableStyle}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+      >
+        <CornerUpLeft size={ICON_SIZE.sm} color={turnCopyButtonStylesheet.iconColor.color} />
+      </Pressable>
+    </TurnActionTooltip>
+  );
+});
+
+function QuoteButton({
+  getContent,
+  containerStyle,
+}: {
+  getContent(): string;
+  containerStyle?: StyleProp<ViewStyle>;
+}) {
+  const { t } = useTranslation();
+  const quoteMessage = useRewindComposerRestore()?.quoteMessage;
+  const onPress = useCallback(() => quoteMessage?.(getContent()), [quoteMessage, getContent]);
+  const pressableStyle = useMemo(
+    () => [turnCopyButtonStylesheet.container, containerStyle],
+    [containerStyle],
+  );
+  if (!quoteMessage) return null;
+  const label = t("phone.quote");
+  return (
+    <TurnActionTooltip label={label}>
+      <Pressable
+        testID="message-quote"
+        hitSlop={8}
+        onPress={onPress}
+        style={pressableStyle}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+      >
+        <TextQuote size={ICON_SIZE.sm} color={turnCopyButtonStylesheet.iconColor.color} />
+      </Pressable>
+    </TurnActionTooltip>
   );
 }
 
@@ -1141,8 +1549,10 @@ export const AssistantMessage = memo(function AssistantMessage({
   workspaceRoot,
   serverId,
   client,
+  untrusted = false,
   spacing = "default",
   phase,
+  sideChatKey,
 }: AssistantMessageProps) {
   const { t } = useTranslation();
   const renderedMessage = useMemo(
@@ -1167,17 +1577,16 @@ export const AssistantMessage = memo(function AssistantMessage({
     ],
     [spacing],
   );
-  const revealDataSet = useMemo(
-    () =>
-      isRenderProfileEnabled()
-        ? {
-            ...MESSAGE_TEXT_DATASET,
-            revealKey: occurrenceKey,
-            revealLength: String(revealedMessage.length),
-          }
-        : MESSAGE_TEXT_DATASET,
-    [occurrenceKey, revealedMessage.length],
-  );
+  const revealDataSet = useMemo(() => {
+    const base = sideChatKey ? { ...MESSAGE_TEXT_DATASET, sideChatKey } : MESSAGE_TEXT_DATASET;
+    return isRenderProfileEnabled()
+      ? {
+          ...base,
+          revealKey: occurrenceKey,
+          revealLength: String(revealedMessage.length),
+        }
+      : base;
+  }, [occurrenceKey, revealedMessage.length, sideChatKey]);
 
   const measureMessage = useStableEvent((event: import("react-native").LayoutChangeEvent) => {
     setAssistantMessageHeight({ markdown: revealedMessage, ...event.nativeEvent.layout });
@@ -1204,7 +1613,9 @@ export const AssistantMessage = memo(function AssistantMessage({
     >
       <MarkdownRenderer
         text={revealedMessage}
-        agentCommands
+        agentCommands={!untrusted}
+        destinations={untrusted ? "https" : undefined}
+        remoteImages={untrusted ? "block" : undefined}
         streaming={phase !== "complete" || revealedMessage.length < renderedMessage.text.length}
         client={client}
         workspaceRoot={workspaceRoot}

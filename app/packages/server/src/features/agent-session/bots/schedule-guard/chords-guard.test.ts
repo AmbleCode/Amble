@@ -60,6 +60,23 @@ test("ten consecutive scheduled failures pause once; manual runs never count", a
   expect(notices).toHaveLength(2);
 });
 
+test("an owner-stopped scheduled run does not change the failure streak", async () => {
+  notices.length = 0;
+  const g = guard();
+  const settle = (runId: string, error: string) =>
+    g.afterRun(schedule(), runId, { manual: false, outcome: "failed", error });
+  expect(await settle("cancel-first", "SCHEDULE_RUN_CANCELED")).toEqual({ pause: false });
+  expect(notices).toHaveLength(0);
+
+  for (let i = 0; i < 9; i += 1) {
+    expect(await settle(`r${i}`, "failure")).toEqual({ pause: false });
+  }
+  expect(await settle("cancel-at-threshold", "SCHEDULE_RUN_CANCELED")).toEqual({ pause: false });
+  expect(notices).toHaveLength(1);
+  expect(await settle("r9", "failure")).toEqual({ pause: true });
+  expect(notices).toHaveLength(2);
+});
+
 test("a busy or paused deferral is never a missed window, and a one-shot always runs late", async () => {
   const g = guard();
   const late = new Date("2026-11-02T12:00:00Z");

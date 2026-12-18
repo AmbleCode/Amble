@@ -394,9 +394,9 @@ Verify these distinct outcomes:
   exercises denied focus during lifecycle resume, beyond an ordinary media takeover.
 
 ```bash
-# Start voice mode in an existing composer, then background Paseo.
+# Start voice mode in an existing composer, then background Amble.
 adb emu gsm call 5551234
-# Foreground Paseo while the call is still ringing, then end the simulated call.
+# Foreground Amble while the call is still ringing, then end the simulated call.
 adb emu gsm cancel 5551234
 ```
 

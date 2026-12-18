@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -17,8 +18,9 @@ import { Dimensions, View, type Role, type StyleProp, type ViewStyle } from "rea
 import { FadeIn, FadeOut } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import { createPortal } from "react-dom";
-import { Portal } from "@gorhom/portal";
+import { Portal, usePortal } from "@gorhom/portal";
 import { getOverlayRoot, OverlayLayerProvider, useOverlayLayer } from "@/lib/overlay-root";
+import { useRetainedPanelActive } from "@/components/retained-panel";
 import { FloatingSurface } from "@/components/ui/floating";
 import {
   DEFAULT_FLOATING_PANEL_PORTAL_HOST,
@@ -30,6 +32,9 @@ import { useHoverSafeZone } from "@/hooks/use-hover-safe-zone";
 import { computePosition, type Alignment, type Placement, type Rect } from "./anchor";
 
 const CLOSE_GRACE_MS = 100;
+const FADE_MS = 80;
+const FADE_IN = FadeIn.duration(FADE_MS);
+const FADE_OUT = FadeOut.duration(FADE_MS);
 
 // One card per layer: moving onto a sibling trigger replaces the open card instead of stacking
 // a second one beside it for the grace period. Nested cards open on a higher layer.
@@ -41,6 +46,8 @@ interface HoverCardContextValue {
   setTriggerRef: (node: View | null) => void;
   triggerRef: RefObject<View | null>;
   contentRef: RefObject<View | null>;
+  closing: boolean;
+  finishClose: () => void;
   openNow: () => void;
   scheduleClose: () => void;
 }
@@ -80,9 +87,14 @@ function WebHoverCard({
   children: ReactNode;
 }): ReactElement {
   const layer = useOverlayLayer("floating");
+  const panelActive = useRetainedPanelActive();
+  const enabled = !disabled && panelActive;
   const triggerRef = useRef<View>(null);
   const contentRef = useRef<View>(null);
-  const [open, setOpen] = useState(false);
+  const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
+  // Remove the portal in the inactive commit before the retained tab freezes.
+  const isOpen = enabled && phase === "open";
+  const isClosing = isWeb && enabled && phase === "closing";
   const graceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Read when focus arrives: by focusout the element losing focus no longer matches :focus-visible.
   const keyboardFocusedRef = useRef(false);
@@ -108,49 +120,64 @@ function WebHoverCard({
     return focusInside() && document.activeElement?.matches(":focus-visible") === true;
   }, [focusInside]);
 
+  const closeWithFade = useCallback(() => {
+    clearGraceTimer();
+    if (!isWeb) {
+      setPhase("closed");
+      return;
+    }
+    setPhase((current) => (current === "open" ? "closing" : current));
+  }, [clearGraceTimer]);
+
+  const finishClose = useCallback(() => {
+    setPhase((current) => (current === "closing" ? "closed" : current));
+  }, []);
+
   const scheduleClose = useCallback(() => {
-    if (keyboardFocusInside()) return;
-    if (graceTimerRef.current) return;
+    if (keyboardFocusInside() || graceTimerRef.current) return;
     graceTimerRef.current = setTimeout(() => {
       graceTimerRef.current = null;
-      if (keyboardFocusInside()) return;
-      setOpen(false);
+      if (!keyboardFocusInside()) closeWithFade();
     }, CLOSE_GRACE_MS);
-  }, [keyboardFocusInside]);
+  }, [closeWithFade, keyboardFocusInside]);
 
   const closeNow = useCallback(() => {
     clearGraceTimer();
-    setOpen(false);
+    setPhase("closed");
   }, [clearGraceTimer]);
+
+  const releaseLayer = useCallback(() => {
+    if (openCardCloseByLayer.get(layer) === closeWithFade) {
+      openCardCloseByLayer.delete(layer);
+    }
+  }, [closeWithFade, layer]);
 
   const openNow = useCallback(() => {
     clearGraceTimer();
-    if (disabled) return;
+    if (!enabled) return;
     const openSibling = openCardCloseByLayer.get(layer);
-    if (openSibling && openSibling !== closeNow) openSibling();
-    openCardCloseByLayer.set(layer, closeNow);
-    setOpen(true);
-  }, [clearGraceTimer, closeNow, disabled, layer]);
+    if (openSibling && openSibling !== closeWithFade) openSibling();
+    openCardCloseByLayer.set(layer, closeWithFade);
+    setPhase("open");
+  }, [clearGraceTimer, closeWithFade, enabled, layer]);
 
   useEffect(() => {
-    if (!open) return;
-    return () => {
-      if (openCardCloseByLayer.get(layer) === closeNow) openCardCloseByLayer.delete(layer);
-    };
-  }, [closeNow, layer, open]);
+    if (!isOpen) return;
+    return releaseLayer;
+  }, [isOpen, releaseLayer]);
 
   const keyPressed = useCallback(
     (event: KeyboardInputEvent): boolean => {
+      if (event.key === "Escape" && isOpen) {
+        event.preventDefault();
+        if (focusInside()) (triggerRef.current as unknown as HTMLElement | null)?.focus();
+        closeWithFade();
+        return true;
+      }
       if (!isWeb) return false;
       const trigger = triggerRef.current as unknown as HTMLElement | null;
       if (!trigger) return false;
-      if (event.key === "Escape" && open) {
-        event.preventDefault();
-        if (focusInside()) trigger.focus();
-        clearGraceTimer();
-        setOpen(false);
-        return true;
-      } else if (
+      if (
         focusInside() &&
         document.activeElement === trigger &&
         ["ArrowDown", "Enter", " "].includes(event.key)
@@ -168,12 +195,12 @@ function WebHoverCard({
       }
       return false;
     },
-    [clearGraceTimer, focusInside, open, openNow],
+    [closeWithFade, focusInside, isOpen, openNow],
   );
 
   const setOverlayScope = useOverlayRegistration({
     keys: ["Escape"],
-    active: !disabled && open,
+    active: isOpen,
     layer,
     onKeyDown: keyPressed,
     manageFocus: false,
@@ -187,13 +214,9 @@ function WebHoverCard({
   );
 
   useEffect(() => {
-    if (!isWeb) return;
+    if (!isWeb || !enabled) return;
     const trigger = triggerRef.current as unknown as HTMLElement | null;
     if (!trigger) return;
-    const close = () => {
-      clearGraceTimer();
-      setOpen(false);
-    };
     const focusEntered = (event: FocusEvent) => {
       const target = event.target as Element;
       keyboardFocusedRef.current = target.matches(":focus-visible");
@@ -206,18 +229,18 @@ function WebHoverCard({
     // Only keyboard focus keeps the card open, so only losing keyboard focus closes it. A button
     // that disables itself on press drops pointer focus while the pointer is still on the card.
     const focusLeft = (event: FocusEvent) => {
+      const target = event.target as Node | null;
       const next = event.relatedTarget as Node | null;
-      if (
-        keyboardFocusedRef.current &&
-        !trigger.contains(next) &&
-        !(contentRef.current as unknown as HTMLElement | null)?.contains(next)
-      ) {
+      const content = contentRef.current as unknown as HTMLElement | null;
+      const leftCard = trigger.contains(target) || Boolean(content?.contains(target));
+      const stayedInside = trigger.contains(next) || Boolean(content?.contains(next));
+      if (keyboardFocusedRef.current && leftCard && !stayedInside) {
         scheduleClose();
       }
     };
     const activateClosedTrigger = (event: KeyboardEvent) => {
       if (
-        !open &&
+        !isOpen &&
         !event.defaultPrevented &&
         !event.isComposing &&
         ["ArrowDown", "Enter", " "].includes(event.key)
@@ -226,45 +249,66 @@ function WebHoverCard({
     };
     // Only a scroll that moves the trigger detaches the card. A streaming chat beside it does not.
     const scrolled = (event: Event) => {
-      if ((event.target as Node).contains(trigger)) close();
+      if ((event.target as Node).contains(trigger)) closeWithFade();
     };
     document.addEventListener("focusin", focusEntered);
     document.addEventListener("focusout", focusLeft);
     trigger.addEventListener("keydown", activateClosedTrigger);
     document.addEventListener("scroll", scrolled, true);
-    window.addEventListener("resize", close);
+    window.addEventListener("resize", closeWithFade);
     return () => {
       document.removeEventListener("focusin", focusEntered);
       document.removeEventListener("focusout", focusLeft);
       trigger.removeEventListener("keydown", activateClosedTrigger);
       document.removeEventListener("scroll", scrolled, true);
-      window.removeEventListener("resize", close);
+      window.removeEventListener("resize", closeWithFade);
     };
-  }, [clearGraceTimer, keyPressed, open, openNow, scheduleClose]);
+  }, [clearGraceTimer, closeWithFade, enabled, isOpen, keyPressed, openNow, scheduleClose]);
 
   // While open, the safe zone covers trigger + content + the bridge between
   // them. Close only fires when the pointer leaves the safe zone; re-entering
   // it (including the bridge) cancels the pending close.
   useHoverSafeZone({
-    enabled: open,
+    enabled: isOpen,
     triggerRef,
     contentRef,
     onEnterSafeZone: clearGraceTimer,
     onLeaveSafeZone: scheduleClose,
   });
 
+  // Reset open and stale keyboard-focus tracking while listeners are detached so revealing the
+  // panel later neither reopens the card nor lets external focusout events dismiss a new hover.
   useEffect(() => {
-    if (disabled) {
-      clearGraceTimer();
-      setOpen(false);
+    if (!enabled) {
+      keyboardFocusedRef.current = false;
+      closeNow();
+      releaseLayer();
     }
-  }, [clearGraceTimer, disabled]);
+  }, [closeNow, enabled, releaseLayer]);
 
-  useEffect(() => clearGraceTimer, [clearGraceTimer]);
+  const releaseLayerRef = useRef(releaseLayer);
+  releaseLayerRef.current = releaseLayer;
+  useEffect(
+    () => () => {
+      clearGraceTimer();
+      releaseLayerRef.current();
+    },
+    [clearGraceTimer],
+  );
 
   const value = useMemo<HoverCardContextValue>(
-    () => ({ open, layer, setTriggerRef, triggerRef, contentRef, openNow, scheduleClose }),
-    [open, layer, setTriggerRef, openNow, scheduleClose],
+    () => ({
+      open: isOpen,
+      layer,
+      setTriggerRef,
+      triggerRef,
+      contentRef,
+      closing: isClosing,
+      finishClose,
+      openNow,
+      scheduleClose,
+    }),
+    [isOpen, isClosing, layer, setTriggerRef, finishClose, openNow, scheduleClose],
   );
 
   return (
@@ -314,28 +358,64 @@ interface HoverCardContentProps {
   role?: Role;
   accessibilityLabel?: string;
   testID?: string;
-  /** Mounted only while the card is open, so whatever it fetches runs only then. */
+  /** Mounted while the card is open or playing its dismissal fade. */
   children: ReactNode;
 }
 
 export function HoverCardContent(props: HoverCardContentProps): ReactElement | null {
   const ctx = useContext(HoverCardContext);
   const portalHostName = useFloatingPanelPortalHostName();
-  if (!ctx?.open) return null;
+  const openHostRef = useRef(portalHostName);
+  const open = ctx?.open;
+  const closing = ctx?.closing;
+  const finishClose = ctx?.finishClose;
+  const closingHere = closing && openHostRef.current === portalHostName;
+
+  useLayoutEffect(() => {
+    if (open) openHostRef.current = portalHostName;
+    if (closing && !closingHere) finishClose?.();
+  }, [closing, closingHere, finishClose, open, portalHostName]);
+
+  if (!ctx || (!open && !closingHere)) return null;
   const surface = (
     <HoverCardSurface
       {...props}
       layer={ctx.layer}
       triggerRef={ctx.triggerRef}
       contentRef={ctx.contentRef}
+      closing={ctx.closing}
+      finishClose={ctx.finishClose}
     />
   );
-  // The default host lives inside the app content, which the resident app preview paints over.
-  // Cards that are not scoped to a panel host go to the shared overlay root instead.
   if (isWeb && portalHostName === DEFAULT_FLOATING_PANEL_PORTAL_HOST) {
     return createPortal(surface, getOverlayRoot());
   }
-  return <Portal hostName={portalHostName}>{surface}</Portal>;
+  return (
+    <HoverCardPortal key={portalHostName} hostName={portalHostName}>
+      {surface}
+    </HoverCardPortal>
+  );
+}
+
+function HoverCardPortal({
+  hostName,
+  children,
+}: {
+  hostName: string;
+  children: ReactNode;
+}): ReactElement {
+  const portalName = useId();
+  const { removePortal } = usePortal(hostName);
+
+  // When a non-discrete commit (such as an RPC-driven tab change) crosses a frame boundary, the
+  // browser paints before @gorhom/portal's queued passive unmount effect runs.
+  useLayoutEffect(() => () => removePortal(portalName), [portalName, removePortal]);
+
+  return (
+    <Portal name={portalName} hostName={hostName}>
+      {children}
+    </Portal>
+  );
 }
 
 // A card above its trigger holds its bottom edge, so content that loads while it is open grows it
@@ -362,6 +442,8 @@ function HoverCardSurface({
   layer,
   triggerRef,
   contentRef,
+  closing,
+  finishClose,
   placement,
   alignment = "center",
   offset = 4,
@@ -374,9 +456,27 @@ function HoverCardSurface({
   layer: number;
   triggerRef: RefObject<View | null>;
   contentRef: RefObject<View | null>;
+  closing: boolean;
+  finishClose: () => void;
 }): ReactElement {
   const overlayRef = useRef<View>(null);
   const [position, setPosition] = useState<CardPosition | null>(null);
+
+  useLayoutEffect(() => {
+    if (!isWeb || !closing) return;
+    const surface = contentRef.current as unknown as HTMLElement;
+    if (!surface) return;
+    surface.inert = true;
+    const animation = surface.animate(
+      [{ opacity: getComputedStyle(surface).opacity }, { opacity: 0 }],
+      { duration: FADE_MS, easing: "ease", fill: "forwards" },
+    );
+    animation.onfinish = finishClose;
+    return () => {
+      animation.cancel();
+      surface.inert = false;
+    };
+  }, [closing, contentRef, finishClose]);
 
   const place = useCallback(() => {
     const triggerRect = readDomRect(triggerRef.current);
@@ -417,8 +517,8 @@ function HoverCardSurface({
     >
       <FloatingSurface
         ref={contentRef}
-        entering={FadeIn.duration(80)}
-        exiting={FadeOut.duration(80)}
+        entering={FADE_IN}
+        exiting={isWeb ? undefined : FADE_OUT}
         collapsable={false}
         onLayout={place}
         role={role}

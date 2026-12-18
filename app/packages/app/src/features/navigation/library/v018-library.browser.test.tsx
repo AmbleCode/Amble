@@ -77,11 +77,13 @@ vi.mock("@/runtime/host-runtime", async () => ({
   getHostRuntimeStore: () => ({ getClient: () => null }),
 }));
 
-vi.mock("@/contexts/toast-context", () => ({
+vi.mock("@/contexts/toast-context", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => ({ show: vi.fn(), error: vi.fn(), success: vi.fn() }),
 }));
 
-vi.mock("@/hooks/use-is-local-daemon", () => ({
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useLocalDaemonServerId: () => "host-local",
   useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: "host-local" }),
   useIsLocalDaemon: (serverId: string) => serverId === "host-local",

@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
@@ -102,6 +103,36 @@ describe("desktop packaging", () => {
     expect(order.every((index) => index > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
+
+  it("ships the `amble` name beside the bundled command on every platform", () => {
+    const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
+
+    expect(config.match(/- from: bin\/amble\r?\n {6}to: bin\/amble\r?\n/g)).toHaveLength(2);
+    expect(config).toMatch(/- from: bin\/amble\.cmd\r?\n {6}to: bin\/amble\.cmd\r?\n/);
+    expect(readFileSync(join(packageRoot, "bin", "amble.cmd"), "utf8")).toContain(
+      '"%~dp0paseo.cmd" %*',
+    );
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "forwards `amble` to the bundled command through a symlink",
+    () => {
+      const root = mkdtempSync(join(tmpdir(), "amble-cli-name-test-"));
+      try {
+        copyFileSync(join(packageRoot, "bin", "amble"), join(root, "amble"));
+        chmodSync(join(root, "amble"), 0o755);
+        writeExecutable(join(root, "paseo"), '#!/bin/sh\nprintf "[%s]" "$@"\nexit 7\n');
+        symlinkSync(join(root, "amble"), join(root, "linked"));
+
+        const result = spawnSync(join(root, "linked"), ["ls", "two words"], { encoding: "utf8" });
+
+        expect(result.stdout).toBe("[ls][two words]");
+        expect(result.status).toBe(7);
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    },
+  );
 
   it("uses an Electron runtime whose Squirrel handoff explicitly wakes ShipIt", () => {
     const pkg = JSON.parse(readFileSync(join(packageRoot, "package.json"), "utf8")) as {
@@ -276,6 +307,7 @@ describe("desktop packaging", () => {
       "com.apple.security.cs.allow-jit",
       "com.apple.security.cs.allow-unsigned-executable-memory",
       "com.apple.security.device.audio-input",
+      "com.apple.security.device.camera",
     ];
     expect(appEntitlements).toEqual(baseEntitlements);
     expect(inheritEntitlements).toEqual(baseEntitlements);
@@ -422,7 +454,7 @@ describe("desktop packaging", () => {
 
     const root = mkdtempSync(join(tmpdir(), "paseo-darwin-smoke-test-"));
     try {
-      const appPath = join(root, "Lyre Foundation.app");
+      const appPath = join(root, "Amble.app");
       const pluginHelperExe = join(
         appPath,
         "Contents",
@@ -605,7 +637,7 @@ describe("desktop packaging", () => {
           log: () => {},
           spawnSync: createFakeSpawn({ entitlementsOverride: badEntitlements }),
         }),
-      ).toThrow(/Unexpected macOS entitlements on Lyre Foundation\.app/);
+      ).toThrow(/Unexpected macOS entitlements on Amble\.app/);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

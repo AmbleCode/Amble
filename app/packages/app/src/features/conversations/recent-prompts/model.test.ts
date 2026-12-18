@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createUserMessage, type StreamItem, type UserMessageInput } from "@/types/stream";
-import { appendPromptToDraft, collectRecentPrompts, RECENT_PROMPTS_LIMIT } from "./model";
+import {
+  appendPromptToDraft,
+  buildPromptSearchItems,
+  collectRecentPrompts,
+  isPromptSearchShortcut,
+  RECENT_PROMPTS_LIMIT,
+} from "./model";
 import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 
 const AT = new Date("2024-01-01T00:00:00.000Z");
@@ -118,5 +124,144 @@ describe("appendPromptToDraft", () => {
     expect(appendPromptToDraft("keep my trailing  \n", "reuse this")).toBe(
       "keep my trailing  \n\n\nreuse this",
     );
+  });
+});
+
+describe("person-only filtering and prompt search ranking", () => {
+  it("excludes agent-sent, system, and guest messages while keeping person prompts", () => {
+    const agentBody = "Sent by another agent";
+    const personBody = "Person's own message";
+    const agentEnvelope = `${agentBody}\n\n<paseo-message id="a-1" source="{&quot;kind&quot;:&quot;agent-message&quot;,&quot;agentId&quot;:&quot;bot-1&quot;}" length="${agentBody.length}"/>`;
+    const personEnvelope = `${personBody}\n\n<paseo-message id="u-1" length="${personBody.length}"/>`;
+
+    const items: StreamItem[] = [
+      userMessage({ id: "peer", text: "From worker agent", sender: { id: "worker-1" } }),
+      userMessage({ id: "env-agent", text: agentEnvelope }),
+      userMessage({ id: "sys", text: "<paseo-system>daemon notice</paseo-system>" }),
+      userMessage({ id: "spoken", text: "<spoken-input>  Run unit tests  </spoken-input>" }),
+      userMessage({ id: "env-person", text: personEnvelope }),
+    ];
+
+    expect(collectRecentPrompts(items).map((prompt) => prompt.text)).toEqual([
+      personBody,
+      "Run unit tests",
+    ]);
+  });
+
+  it("pins starred prompts above recent prompts and ranks exact titles first", () => {
+    const items = buildPromptSearchItems({
+      query: "review",
+      scope: "all",
+      agentId: "agt-1",
+      workspaceId: "ws-1",
+      starred: [
+        {
+          id: "star-1",
+          text: "Inspect every changed file carefully",
+          title: "Review",
+          createdAt: 100,
+          lastUsedAt: null,
+        },
+        {
+          id: "star-2",
+          text: "Review the authentication diffs",
+          title: null,
+          createdAt: 200,
+          lastUsedAt: null,
+        },
+      ],
+      localPrompts: [
+        {
+          id: "rec-1",
+          text: "Review database migrations",
+          excerpt: "Review database migrations",
+          createdAt: 5000,
+          agentId: "agt-1",
+          workspaceId: "ws-1",
+        },
+        {
+          id: "dup",
+          text: "Review the authentication diffs",
+          excerpt: "Review the authentication diffs",
+          createdAt: 6000,
+          agentId: "agt-1",
+          workspaceId: "ws-1",
+        },
+      ],
+      remotePrompts: [],
+      now: 10_000,
+    });
+
+    expect(items.map((entry) => entry.id)).toEqual(["star-1", "star-2", "rec-1"]);
+    expect(items[0]?.starredId).toBe("star-1");
+    expect(items[2]?.starredId).toBeNull();
+  });
+
+  it("filters recent prompts by scope while keeping starred prompts pinned", () => {
+    const base = {
+      query: "",
+      agentId: "agt-1",
+      workspaceId: "ws-1",
+      projectId: "prj-1",
+      starred: [
+        { id: "star-1", text: "Pinned prompt", title: null, createdAt: 10, lastUsedAt: null },
+      ],
+      localPrompts: [
+        {
+          id: "t1",
+          text: "Current thread prompt",
+          excerpt: "Current thread prompt",
+          createdAt: 30,
+          agentId: "agt-1",
+          workspaceId: "ws-1",
+          projectId: "prj-1",
+        },
+        {
+          id: "p1",
+          text: "Sibling thread prompt",
+          excerpt: "Sibling thread prompt",
+          createdAt: 25,
+          agentId: "agt-2",
+          workspaceId: "ws-1",
+          projectId: "prj-1",
+        },
+      ],
+      remotePrompts: [
+        {
+          id: "g1",
+          text: "Other workspace prompt",
+          excerpt: "Other workspace prompt",
+          createdAt: 20,
+          agentId: "agt-3",
+          workspaceId: "ws-2",
+          projectId: "prj-2",
+        },
+      ],
+    };
+
+    expect(buildPromptSearchItems({ ...base, scope: "thread" }).map((item) => item.id)).toEqual([
+      "star-1",
+      "t1",
+    ]);
+    expect(buildPromptSearchItems({ ...base, scope: "project" }).map((item) => item.id)).toEqual([
+      "star-1",
+      "t1",
+      "p1",
+    ]);
+    expect(buildPromptSearchItems({ ...base, scope: "all" }).map((item) => item.id)).toEqual([
+      "star-1",
+      "t1",
+      "p1",
+      "g1",
+    ]);
+  });
+
+  it("recognizes plain Ctrl+R without breaking Ctrl+Shift+R or Cmd+R", () => {
+    expect(isPromptSearchShortcut({ key: "r", ctrlKey: true })).toBe(true);
+    expect(isPromptSearchShortcut({ key: "R", ctrlKey: true })).toBe(true);
+    expect(isPromptSearchShortcut({ key: "r", ctrlKey: true, shiftKey: true })).toBe(false);
+    expect(isPromptSearchShortcut({ key: "r", ctrlKey: true, altKey: true })).toBe(false);
+    expect(isPromptSearchShortcut({ key: "r", metaKey: true })).toBe(false);
+    expect(isPromptSearchShortcut({ key: "r" })).toBe(false);
   });
 });

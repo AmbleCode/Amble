@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
+import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { createServerInfoSessionStub } from "./test-utils/server-info-session.js";
 
 interface Published {
@@ -25,6 +26,7 @@ function server(entries: { session: unknown; sockets: Set<unknown> }[]) {
   host.serverId = "server-test";
   host.daemonVersion = "0.0.0-test";
   host.daemonConfigStore = { get: () => ({}) };
+  host.passwordStore = new DaemonPasswordStore();
   host.serverCapabilities = {};
   host.sharedQueueStaging = { available: false, imagesAvailable: false };
   host.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
@@ -75,14 +77,14 @@ test("a second socket's hello does not swallow the broadcast the first socket st
   const probe = {};
   const host = server([owner.entry]) as unknown as {
     broadcastCapabilitiesUpdate(): void;
-    createServerInfoMessage(session: unknown, ws: unknown): unknown;
+    createServerInfoMessage(connection: unknown, ws: unknown): unknown;
     sessions: Map<unknown, unknown>;
   };
   host.broadcastCapabilitiesUpdate();
   registered = true;
   owner.entry.sockets.add(probe);
   host.sessions.set(probe, owner.entry);
-  host.createServerInfoMessage(owner.entry.session, probe);
+  host.createServerInfoMessage(owner.entry, probe);
   host.broadcastCapabilitiesUpdate();
   expect(owner.published.at(-1)?.payload.features?.botLiveBrowser).toBe(true);
 });

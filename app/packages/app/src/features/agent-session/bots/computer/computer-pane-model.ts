@@ -51,6 +51,13 @@ export interface ComputerScreenInput {
   paused: boolean;
   /** The Bot's tab is the real workspace Browser tab on this computer. */
   localWebview: boolean;
+  /**
+   * The host refused a screenshot because there is no browser grant. Reading who has control needs
+   * no grant, so this is the only sign that Take control would be refused too.
+   */
+  noGrant?: boolean;
+  /** The agent's own browser while it drives it (ADR-0362), watched when there is no grant. */
+  watched?: "frame" | "paused" | null;
 }
 
 export interface ComputerScreenModel {
@@ -113,6 +120,13 @@ function errorModel(code: string | null): ComputerScreenModel {
   return stateless("failed", "problem", K.status.failed, K.detail.failed, { offerRetry: true });
 }
 
+/** No browser grant: say so, and show the watch-only picture when the agent is browsing. */
+function noGrantModel(watched: "frame" | "paused" | null): ComputerScreenModel {
+  const model = errorModel("BOT_LIVE_REVOKED");
+  if (!watched) return model;
+  return { ...model, detail: K.detail.watching, surface: watched };
+}
+
 /** States that exist before the host has answered. */
 function beforeResult(input: ComputerScreenInput): ComputerScreenModel | null {
   if (!input.hasChat) return stateless("no_chat", "neutral", K.status.noChat, K.detail.noChat);
@@ -138,6 +152,14 @@ function beforeResult(input: ComputerScreenInput): ComputerScreenModel | null {
 
 /** Maps the host's control state and the view's own pending state to one truthful screen model. */
 export function computerScreenModel(input: ComputerScreenInput): ComputerScreenModel {
+  const model = controlModel(input);
+  // Only the states that would offer Take control: a hold or a recovery still needs its own button.
+  if (input.noGrant && model.action === "take") return noGrantModel(input.watched ?? null);
+  return model;
+}
+
+/** The screen as the control state alone describes it, before the browser grant is considered. */
+function controlModel(input: ComputerScreenInput): ComputerScreenModel {
   const early = beforeResult(input);
   if (early || !input.result) return early ?? errorModel(null);
   const { result } = input;

@@ -1,12 +1,27 @@
-// Starting a page's chat in the new Bots layout. It prepares the same draft the current layout
-// does for a page chat: the page staged in the Bot's instructions, the Bot's reviewed request, its
+// Starting a page's chat in the new Bots layout. It prepares a draft for a page chat: the page staged in the Bot's instructions, the Bot's reviewed request, its
 // model or profile intent, and a chat row that remembers the page. Nothing is sent; the chat opens
 // in its Bot's place with the task in the message box, and the person sends it there.
+import { saveAgentModelDraftIntent } from "@/agent-profiles/draft-intent";
+import { fetchProvidersSnapshot } from "@/hooks/use-providers-snapshot";
+import {
+  buildSelectableProviderSelectorProviders,
+  getAllProviderModelRows,
+} from "@/provider-selection/provider-selection";
+import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
 import { generateDraftId } from "@/stores/draft-keys";
 import { dotsRepository as repository } from "../device-store";
 import { prepareDotChat } from "../handoff";
 import { stageIntoUnsentMessage } from "../connections/host-ports";
-import { buildDotPrompt, effectiveBotsPolicy, type Dot, type DotChat, type Page } from "../model";
+import {
+  buildDotPrompt,
+  effectiveBotsPolicy,
+  type BotsModelBinding,
+  type Dot,
+  type DotChat,
+  type Page,
+} from "../model";
+import { waitForBotsModelCatalog } from "../model-readiness";
+import { keepsBotModelSetting } from "../model-selection";
 import { frameDraftSteps } from "./chat";
 
 /** As many chats as one device keeps links for. */
@@ -25,9 +40,36 @@ export function pageChatFailure(error: unknown): PageChatFailure {
   const code = error instanceof Error ? error.message : "";
   if (code === "BOT_CREATION_HOST_LINK_REQUIRED") return "host-link";
   if (code === "DOTS_SOURCE_INVALID") return "source";
-  if (code === "DOTS_MODEL_UNAVAILABLE") return "model-unavailable";
+  if (code === "DOTS_MODEL_UNAVAILABLE" || code === "DOTS_MODEL_LOADING")
+    return "model-unavailable";
   if (code === "DOTS_PROFILE_UNAVAILABLE") return "profile-unavailable";
   return "failed";
+}
+
+/**
+ * A page chat opens ready to send, so its saved model is checked now: wait for a cold model list,
+ * then refuse a model that computer no longer offers.
+ */
+async function prepareModel(draftId: string, binding: BotsModelBinding): Promise<void> {
+  const runtime = getHostRuntimeStore();
+  const client = runtime.getClient(binding.serverId);
+  const connected = () =>
+    runtime.getClient(binding.serverId) === client &&
+    isHostRuntimeConnected(runtime.getSnapshot(binding.serverId));
+  if (!client || !connected()) throw new Error("DOTS_MODEL_UNAVAILABLE");
+  const catalog = await waitForBotsModelCatalog({
+    provider: binding.provider,
+    current: connected,
+    read: () => fetchProvidersSnapshot({ client, serverId: binding.serverId, cwd: null }),
+  });
+  const rows = getAllProviderModelRows(
+    buildSelectableProviderSelectorProviders(catalog.entries, {
+      selectedProvider: binding.provider,
+    }),
+  );
+  if (!rows.some((row) => row.provider === binding.provider && row.modelId === binding.model))
+    throw new Error("DOTS_MODEL_UNAVAILABLE");
+  await saveAgentModelDraftIntent({ draftId, ...binding });
 }
 
 /**
@@ -48,6 +90,10 @@ export async function preparePageChat(
       createId: generateDraftId,
       saveBot: () => repository.flush(),
       ...frameDraftSteps(dot),
+      prepareModel: async (draftId, binding) => {
+        if (keepsBotModelSetting(repository.getSnapshot().data, dot))
+          await prepareModel(draftId, binding);
+      },
       recordDraft: async (draftId) => {
         const chat: DotChat = {
           draftId,

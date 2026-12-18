@@ -130,9 +130,10 @@ function layoutWidth(event: LayoutChangeEvent): number {
 }
 
 /**
- * One line: each account's icon, then per window a meter and "31% 5h". Off-screen copies measure
+ * One line while it fits: each account's icon, then per window a meter and "31% 5h". Off-screen copies measure
  * the line with full labels, bare period shorthands, and percents alone; the richest layout that
- * fits is shown, and what it leaves out takes no space at all.
+ * fits is shown, and what it leaves out takes no space at all. When none fits, the accounts wrap
+ * onto further lines in equal columns, each showing its percents.
  */
 function PinnedUsageTrigger({
   label,
@@ -149,6 +150,7 @@ function PinnedUsageTrigger({
   const [labelsWidth, setLabelsWidth] = useState<number | null>(null);
   const [compactWidth, setCompactWidth] = useState<number | null>(null);
   const [percentsWidth, setPercentsWidth] = useState<number | null>(null);
+  const [cellWidth, setCellWidth] = useState<number | null>(null);
   const handleAvailableLayout = useCallback((event: LayoutChangeEvent) => {
     setAvailable(layoutWidth(event));
   }, []);
@@ -160,6 +162,9 @@ function PinnedUsageTrigger({
   }, []);
   const handlePercentsLayout = useCallback((event: LayoutChangeEvent) => {
     setPercentsWidth(layoutWidth(event));
+  }, []);
+  const handleCellLayout = useCallback((event: LayoutChangeEvent) => {
+    setCellWidth(Math.ceil(layoutWidth(event)));
   }, []);
   const layout = choosePinnedUsageLayout({
     available,
@@ -177,8 +182,15 @@ function PinnedUsageTrigger({
       highlightStyle={styles.triggerPressed}
       testID="sidebar-usage"
     >
-      <View style={styles.line} onLayout={handleAvailableLayout}>
-        <PinnedUsageLine sources={sources} layout={layout} />
+      <View
+        style={[styles.line, layout === "wrapped" ? styles.wrappedLines : null]}
+        onLayout={handleAvailableLayout}
+      >
+        {layout === "wrapped" ? (
+          <PinnedUsageCells sources={sources} width={cellWidth} />
+        ) : (
+          <PinnedUsageLine sources={sources} layout={layout} />
+        )}
       </View>
       <View
         style={styles.measure}
@@ -196,6 +208,10 @@ function PinnedUsageTrigger({
         <View style={styles.measured} onLayout={handlePercentsLayout}>
           <PinnedUsageLine sources={sources} layout="percents" measuring />
         </View>
+        {/* As wide as its widest account, which is the column width of the wrapped lines. */}
+        <View style={styles.measuredColumn} onLayout={handleCellLayout}>
+          <PinnedUsageCells sources={sources} width={null} measuring />
+        </View>
       </View>
     </PressHighlight>
   );
@@ -205,6 +221,64 @@ function windowSuffix(window: PinnedUsageWindow, layout: PinnedUsageLayout): str
   if (layout === "percents") return "";
   if (layout === "compact") return window.compactLabel;
   return window.shortLabel;
+}
+
+function SourceMark({ source, measuring }: { source: PinnedUsageSource; measuring: boolean }) {
+  return (
+    <>
+      <UsageSourceIcon svg={source.icon} size={14} />
+      {source.hasError ? (
+        <ThemedTriangleAlert
+          size={12}
+          uniProps={errorIconColor}
+          testID={measuring ? undefined : "sidebar-usage-error"}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** One block per account, so an icon never wraps away from its percent. */
+function PinnedUsageCells({
+  sources,
+  width,
+  measuring = false,
+}: {
+  sources: readonly PinnedUsageSource[];
+  width: number | null;
+  measuring?: boolean;
+}) {
+  return sources.map((source) => (
+    <View
+      key={source.key}
+      style={[
+        styles.cell,
+        measuring ? null : styles.cellBounded,
+        width === null ? null : { width },
+      ]}
+      testID={measuring ? undefined : "sidebar-usage-source"}
+    >
+      {source.windows.map((window, windowIndex) => {
+        const percent = (
+          <Text
+            key={window.key}
+            style={[styles.percent, windowIndex === 0 ? null : styles.windowGap]}
+            numberOfLines={1}
+            testID={measuring ? undefined : "sidebar-usage-pinned-window"}
+          >
+            {window.percentText}
+          </Text>
+        );
+        if (windowIndex > 0) return percent;
+        return (
+          <View key={window.key} style={styles.source}>
+            <SourceMark source={source} measuring={measuring} />
+            {percent}
+          </View>
+        );
+      })}
+    </View>
+  ));
 }
 
 /**
@@ -226,14 +300,7 @@ function PinnedUsageLine({
         style={[styles.source, sourceIndex === 0 ? null : styles.sourceGap]}
         testID={measuring ? undefined : "sidebar-usage-source"}
       >
-        <UsageSourceIcon svg={source.icon} size={14} />
-        {source.hasError ? (
-          <ThemedTriangleAlert
-            size={12}
-            uniProps={errorIconColor}
-            testID={measuring ? undefined : "sidebar-usage-error"}
-          />
-        ) : null}
+        <SourceMark source={source} measuring={measuring} />
       </View>
       {source.windows.map((window, windowIndex) => {
         const leadStyle = windowIndex === 0 ? styles.iconGap : styles.windowGap;
@@ -284,6 +351,23 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     overflow: "hidden",
+  },
+  wrappedLines: {
+    flexWrap: "wrap",
+    columnGap: theme.spacing[3],
+    rowGap: theme.spacing[1],
+  },
+  cell: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+  },
+  cellBounded: {
+    maxWidth: "100%",
+  },
+  measuredColumn: {
+    alignSelf: "flex-start",
+    alignItems: "flex-start",
   },
   // Wide enough that nothing inside wraps or shrinks; each child reports its natural width.
   measure: {

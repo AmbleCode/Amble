@@ -1,6 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentMessageQueueStore, PersistedQueuedMessage } from "../store.js";
 import {
   assertValidRecipientId,
+  clearHeldInQueue,
   clearQueue,
   clearUrgencyInQueue,
   cloneQueuedMessage,
@@ -9,6 +11,7 @@ import {
   enqueueIntoQueue,
   markDispatchingInQueue,
   markHeldInQueue,
+  moveInQueue,
   promoteInQueue,
   removeFromQueue,
   revertDispatchingInQueue,
@@ -62,11 +65,14 @@ export function createMemoryAgentMessageQueueStore(): AgentMessageQueueStore {
     revertDispatching: (recipientId, ids) =>
       mutate(recipientId, (current) => revertDispatchingInQueue(current, ids)),
     markHeld: (recipientId) => mutate(recipientId, (current) => markHeldInQueue(current)),
+    clearHeld: (recipientId) => mutate(recipientId, (current) => clearHeldInQueue(current)),
     clearUrgency: (recipientId, ids) =>
       mutate(recipientId, (current) => clearUrgencyInQueue(current, ids)),
     promote: (recipientId, targetId, urgency) =>
       mutate(recipientId, (current) => promoteInQueue(current, targetId, urgency)),
     withdraw: (recipientId, id) => mutate(recipientId, (current) => withdrawFromQueue(current, id)),
+    move: (recipientId, id, beforeId) =>
+      mutate(recipientId, (current) => moveInQueue(current, id, beforeId)),
     remove: (recipientId, ids) => mutate(recipientId, (current) => removeFromQueue(current, ids)),
     clearRecipient: (recipientId) => mutate(recipientId, (current) => clearQueue(current)),
   };

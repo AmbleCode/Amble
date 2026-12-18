@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Browser, type Locator, type Page } from "@playwright/test";
 import { hideDeveloperToasts } from "../developer-ui.mjs";
 import {
@@ -138,4 +139,51 @@ export async function openSecondClient(
   await hideDeveloperToasts(second);
   await openAgentRoute(second, agent);
   return { page: second, close: () => context.close() };
+}
+
+export function queueGrip(page: Page, text: string): Locator {
+  return queuedRow(page, text).getByTestId("queue-reorder-handle");
+}
+
+/** Waits for the rows to read in this order, top to bottom. */
+export async function expectQueueOrder(page: Page, texts: string[]): Promise<void> {
+  await expect(queuedRows(page)).toContainText(texts);
+}
+
+async function centre(locator: Locator): Promise<{ x: number; y: number }> {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("The element to drag is not on screen");
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/** Drags one row by its grip onto another with the mouse. */
+export async function dragQueuedRow(page: Page, text: string, onto: string): Promise<void> {
+  await queuedRow(page, text).hover();
+  const from = await centre(queueGrip(page, text));
+  const to = await centre(queuedRow(page, onto));
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x, from.y - 12, { steps: 4 });
+  await page.mouse.move(from.x, to.y - 4, { steps: 12 });
+  await page.mouse.up();
+}
+
+/** The same drag with a finger: hold the grip, then move. */
+export async function touchDragQueuedRow(page: Page, text: string, onto: string): Promise<void> {
+  const from = await centre(queueGrip(page, text));
+  const to = await centre(queuedRow(page, onto));
+  const session = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", y: number) =>
+    session.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x: from.x, y }],
+    });
+  await touch("touchStart", from.y);
+  // Past the hold that tells a drag from a scroll.
+  await page.waitForTimeout(300);
+  for (let step = 1; step <= 12; step += 1) {
+    await touch("touchMove", from.y + ((to.y - 4 - from.y) * step) / 12);
+  }
+  await touch("touchEnd", to.y);
+  await session.detach();
 }

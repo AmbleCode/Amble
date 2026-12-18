@@ -113,3 +113,20 @@ Current results and outstanding gates are in
 ## Vendor event triggers
 
 A binding may carry an optional `vendor` config (GitHub, Linear, Sentry) that replaces bearer/Standard Webhooks auth with the vendor signature, event filters and a redacted run-prompt summary. See `docs/implementation/bot-event-triggers-20261119.md`.
+
+### Who may start a trigger
+
+A GitHub or Linear binding carries `senders`: `users` (GitHub logins, matched without case, or Linear
+user ids; `*` is everyone) and, for GitHub, `associations` (`OWNER`, `MEMBER`, `COLLABORATOR`, ...).
+Each rule present narrows the audience. A binding with neither, or with an empty `users` list, admits
+nobody: a matching delivery is answered `409 SCHEDULE_WEBHOOK_REVIEW_REQUIRED` and the binding cannot
+be enabled. A delivery from someone outside the list is `ignored`. GitHub reports an association only
+for the author of the issue, pull request, comment or review in the payload, so `associations` is
+refused for bindings that include `push`, `workflow_run` or other events without one, and admits
+nobody when someone else acts on that object. Sentry names no person, so its signing secret alone
+decides, as for a generic webhook. The list is checked again while a delivery waits for a busy task.
+
+Bindings stored before this existed have no list. They stay enabled but admit nobody until the Owner
+chooses (in the event trigger editor, or by creating the binding again with `senders`). An earlier
+version of Amble cannot read a binding that has a list and reports the webhook store as unavailable
+rather than running it without one.

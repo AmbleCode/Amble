@@ -1,11 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
-import {
-  clickNewTerminal,
-  gotoWorkspace,
-  openNewTabMenuWithShortcut,
-} from "../support/helpers/launcher";
+import { clickNewTerminal, gotoWorkspace, pressNewTabShortcut } from "../support/helpers/launcher";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { waitForWorkspaceTabsVisible } from "../support/helpers/workspace-tabs";
 
@@ -40,8 +36,17 @@ test("web switches to the previous and next tab with Alt+Shift+[ and ]", async (
 async function openBlankTabAfterTerminal(page: Page) {
   await clickNewTerminal(page);
   // By id, not title: the shell renames the tab as soon as it prints its first prompt.
-  await page.locator('[data-testid^="workspace-tab-terminal_"]').filter({ visible: true }).focus();
-  await openNewTabMenuWithShortcut(page);
+  const terminalTab = page
+    .locator('[data-testid^="workspace-tab-terminal_"]')
+    .filter({ visible: true });
+  // A terminal that finishes starting takes the keyboard focus, and Control+T then goes to the
+  // shell. Put focus back on the tab and press again until the new tab menu answers.
+  const panel = page.getByTestId("workspace-new-tab-panel").filter({ visible: true });
+  await expect(async () => {
+    await terminalTab.focus();
+    await pressNewTabShortcut(page);
+    await expect(panel).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
   return page
     .getByRole("button", { name: "New tab", exact: true })
     .and(page.locator('[aria-selected="true"]'));

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawn } from "node:child_process";
 import { platform } from "node:os";
 import type { CliAuthorizationPoll, HubHttpClient } from "./hub-client/index.js";
@@ -99,7 +100,13 @@ function approvedCredential(outcome: CliAuthorizationPoll): string | null {
 
 async function launchDetached(command: string, args: string[]): Promise<void> {
   await new Promise<void>((resolve, reject) => {
-    const child = spawn(command, args, { detached: true, shell: false, stdio: "ignore" });
+    const child = spawn(command, args, {
+      detached: true,
+      shell: false,
+      stdio: "ignore",
+      // Amble: avoid allocating a console window on Windows.
+      windowsHide: true,
+    });
     child.once("spawn", () => {
       child.unref();
       resolve();

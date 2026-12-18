@@ -8,8 +8,8 @@ import {
   clipboard,
   ipcMain,
   nativeTheme,
-  shell,
 } from "electron";
+import { classifyLink } from "@getpaseo/protocol/link-classification";
 
 import type { WindowState, WindowStateStore } from "../settings/window-state.js";
 import type { DesktopWindowChromeMode } from "./chrome.js";
@@ -333,10 +333,28 @@ export function setupWindowStatePersistence(win: BrowserWindow, store: WindowSta
   });
 }
 
+export interface StandardContextMenuOptions {
+  /** Link actions built by the caller, used instead of the ones below. */
+  linkItems?: MenuItemConstructorOptions[];
+  onOpenLink?: (url: string) => void;
+  /** Restrict context-menu link actions to HTTP(S) only (used for untrusted browser webviews). */
+  httpOnlyLinks?: boolean;
+}
+
+function getContextMenuOpenLinkLabel(kind: "web" | "external-protocol" | "internal"): string {
+  if (kind === "internal") {
+    return "Open Link in Amble";
+  }
+  if (kind === "external-protocol") {
+    return "Open Link in External App";
+  }
+  return "Open Link in Browser";
+}
+
 export function buildStandardContextMenuItems(
   contents: WebContents,
   params: Electron.ContextMenuParams,
-  linkItems?: MenuItemConstructorOptions[],
+  options: StandardContextMenuOptions = {},
 ): MenuItemConstructorOptions[] {
   const items: MenuItemConstructorOptions[] = [];
 
@@ -359,20 +377,32 @@ export function buildStandardContextMenuItems(
     items.push({ type: "separator" });
   }
 
-  if (linkItems) {
-    items.push(...linkItems);
-  } else if (params.linkURL && /^https?:/i.test(params.linkURL)) {
-    items.push({
-      label: "Open Link in Browser",
-      click: () => {
-        void shell.openExternal(params.linkURL);
-      },
-    });
-    items.push({
-      label: "Copy Link Address",
-      click: () => clipboard.writeText(params.linkURL),
-    });
-    items.push({ type: "separator" });
+  if (options.linkItems) {
+    items.push(...options.linkItems);
+  } else if (params.linkURL) {
+    const classified = classifyLink(params.linkURL);
+    const allowedLink =
+      classified.kind === "web" ||
+      (!options.httpOnlyLinks &&
+        (classified.kind === "external-protocol" || classified.kind === "internal"));
+    if (allowedLink) {
+      const openLabel = getContextMenuOpenLinkLabel(classified.kind);
+      if (options.onOpenLink) {
+        const targetUrl = classified.url;
+        const onOpenLink = options.onOpenLink;
+        items.push({
+          label: openLabel,
+          click: () => {
+            onOpenLink(targetUrl);
+          },
+        });
+      }
+      items.push({
+        label: "Copy Link Address",
+        click: () => clipboard.writeText(classified.url),
+      });
+      items.push({ type: "separator" });
+    }
   }
 
   if (params.hasImageContents && params.srcURL) {
@@ -403,9 +433,14 @@ export function buildStandardContextMenuItems(
   return items;
 }
 
-export function setupDefaultContextMenu(win: BrowserWindow): void {
+export function setupDefaultContextMenu(
+  win: BrowserWindow,
+  options: StandardContextMenuOptions = {},
+): void {
   win.webContents.on("context-menu", (_event, params) => {
-    const menu = Menu.buildFromTemplate(buildStandardContextMenuItems(win.webContents, params));
+    const menu = Menu.buildFromTemplate(
+      buildStandardContextMenuItems(win.webContents, params, options),
+    );
     menu.popup({ window: win });
   });
 }
@@ -413,16 +448,28 @@ export function setupDefaultContextMenu(win: BrowserWindow): void {
 /**
  * Prevent Electron from navigating to files dragged onto the window.
  * The renderer handles drag-drop via standard HTML5 APIs instead.
+ *
+ * A blocked app link or custom app link is still handed to `openAppLink`, so a page that
+ * sets `window.location` reaches the same consent prompt as any other link.
  */
-export function setupDragDropPrevention(win: BrowserWindow, expectedUrl: string): void {
+export function setupDragDropPrevention(
+  win: BrowserWindow,
+  expectedUrl: string,
+  openAppLink?: (url: string) => void,
+): void {
   const denyForeignNavigation = (event: Electron.Event, url: string) => {
     if (!isAllowedMainWindowNavigation(url, expectedUrl)) {
       event.preventDefault();
       console.warn("[window-manager] PREVIEW_IPC_DENIED: blocked main-window navigation");
+      const { kind } = classifyLink(url);
+      if (kind === "internal" || kind === "external-protocol") openAppLink?.(url);
     }
   };
   win.webContents.on("will-navigate", denyForeignNavigation);
-  win.webContents.on("will-redirect", denyForeignNavigation);
+  // A redirect is the server's choice rather than a link, so it is only refused.
+  win.webContents.on("will-redirect", (event, url) => {
+    if (!isAllowedMainWindowNavigation(url, expectedUrl)) event.preventDefault();
+  });
 }
 
 export function isAllowedMainWindowNavigation(url: string, expectedUrl: string): boolean {

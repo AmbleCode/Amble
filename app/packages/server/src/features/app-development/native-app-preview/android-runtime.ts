@@ -1,5 +1,8 @@
 import path from "node:path";
-import { NativePreviewViewportSchema } from "@getpaseo/protocol/native-preview";
+import {
+  NativePreviewViewportSchema,
+  NATIVE_PREVIEW_MAX_FRAME_BYTES,
+} from "@getpaseo/protocol/native-preview";
 import { createAndroidPreviewAdapter } from "./android-adapter.js";
 import { createAndroidTargetLease } from "./android-target.js";
 import { createAndroidInteractionAdapter } from "./android-interaction.js";
@@ -199,7 +202,7 @@ export async function launchSystemAndroidPreview(input: SystemAndroidPreviewSele
               signal: AbortSignal.any([command.signal, controller.signal]),
               cwd: options.projectRoot,
               env,
-              maxOutputBytes: 4 * 1024 * 1024,
+              maxOutputBytes: NATIVE_PREVIEW_MAX_FRAME_BYTES,
             });
             return { exitCode: result.exitCode, bytes: result.stdout };
           },
@@ -303,7 +306,7 @@ export async function launchSystemAndroidPreview(input: SystemAndroidPreviewSele
         env,
         signal: controller.signal,
         timeoutMs: 15_000,
-        maxOutputBytes: 4 * 1024 * 1024,
+        maxOutputBytes: NATIVE_PREVIEW_MAX_FRAME_BYTES,
       },
     );
     const viewport = androidViewport(result);

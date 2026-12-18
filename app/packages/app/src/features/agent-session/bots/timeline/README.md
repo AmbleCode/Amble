@@ -18,3 +18,14 @@ bounded parent chain through `host-pages`, imports with the existing
 `importHostPages` conflict owner, flushes the device save, then opens the exact
 page. Deleted, cross-target, changed-host, unavailable and conflicting device
 drafts refuse navigation. Opening performs no host write or provider call.
+
+A learning proposal card draws under the Bot's own `propose_bot_learning` result
+(`botsLearningProposal`). It shows the proposed title, whether it is still waiting,
+approved or declined, and — under "View changes" — a bounded line diff of the
+proposal against the record it would change (`proposal-diff.ts`): a new memory or
+skill is all additions, a memory proposal with an existing record of the same title
+shows the lines it replaces. Expanded, it re-reads the same host snapshot the
+knowledge panel uses, so a decision made since the call is drawn as decided; the
+card itself has no approve, apply, publish or install path. "Review" is a link to
+that Bot's existing Memory and skills place. A host without Bots knowledge, a
+read-only transcript and another conversation's proposal draw nothing.

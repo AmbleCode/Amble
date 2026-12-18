@@ -24,12 +24,14 @@ vi.mock("@/constants/platform", async (original) => ({
   ...(await original<typeof import("@/constants/platform")>()),
   getIsElectron: () => true,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture,
   useHostRuntimeIsConnected: () => fixture.connected,
   useHosts: () => [],
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (selector: (state: unknown) => unknown) =>
     selector({
       sessions: {

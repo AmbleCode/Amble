@@ -33,9 +33,12 @@ vi.mock("lucide-react-native", () => {
   return { ChevronDown: icon, ChevronRight: icon, Eye: icon, MessageSquare: icon };
 });
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.viewOnly }));
-vi.mock("@/contexts/toast-context", () => ({
-  useToast: () => ({ copied: vi.fn(), error: vi.fn() }),
-}));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = {
+    useToast: () => ({ copied: vi.fn(), error: vi.fn() }),
+  };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/styles/settings", () => ({ settingsStyles: { card: {} } }));
 vi.mock("./styles", () => ({ sharedChatStyles: new Proxy({}, { get: () => ({}) }) }));
 vi.mock("@/components/adaptive-modal-sheet", () => ({

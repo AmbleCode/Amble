@@ -168,6 +168,7 @@ export interface UserMessageItem {
 
 export interface UserMessageInput {
   id?: string;
+  sender?: AgentMessage["sender"];
   clientMessageId?: string;
   messageId?: string;
   turnId?: string;
@@ -193,6 +194,7 @@ export function createUserMessage(input: UserMessageInput): UserMessageItem {
   return {
     kind: "user_message",
     id,
+    ...(input.sender !== undefined ? { sender: input.sender } : {}),
     ...(input.clientMessageId ? { clientMessageId: input.clientMessageId } : {}),
     ...(input.messageId ? { messageId: input.messageId } : {}),
     ...(input.turnId ? { turnId: input.turnId } : {}),

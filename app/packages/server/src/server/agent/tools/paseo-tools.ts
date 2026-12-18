@@ -1,4 +1,18 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { pairedDeviceOwner } from "../agent-owner.js";
+import { guardConnectedAccountTools } from "../../../features/connections/device-access/index.js";
+import { guardConnectionsPlanTools } from "../../../features/connections/plan/index.js";
+import {
+  hiddenMemoryToolNames,
+  registerHostMemoryTool,
+  registerSessionSearchTool,
+  type HostMemory,
+} from "../../../features/agent-tools/host-memory/index.js";
+import type { AgentTerminalTracker } from "../../../features/agent-tools/agent-terminal-cleanup.js";
+import {
+  registerSecureKeyToolInScope,
+  type SecureKeyEntry,
+} from "../../../features/safety/secure-key-entry/index.js";
 import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { reportFailedAgentMessage } from "../../../features/agent-session/agent-message-failure/index.js";
@@ -47,6 +61,7 @@ import {
 import {
   describeSetupFailure,
   registerBotsAgentToolsInScope,
+  listBotsElsewhere,
   botsAssistantSystemPrompt,
   type BotsAgentSetupService,
   type BotsAgentToolsPort,
@@ -57,6 +72,7 @@ import {
   registerSiteLoginTool,
   type SiteLogins,
 } from "../../../features/browser-access/site-logins/index.js";
+import { registerApiKeyTools, type ApiKeys } from "../../../features/connections/api-keys/index.js";
 import {
   registerArtifactsTools,
   type ArtifactsToolPort,
@@ -71,6 +87,10 @@ import {
   registerAgentPublishToolsInScope,
   type AgentPublishToolPort,
 } from "../../../features/store-publishing/agent-publish/index.js";
+import {
+  registerPublishSetupToolsInScope,
+  type PublishSetupToolPort,
+} from "../../../features/store-publishing/publish-setup/index.js";
 import {
   registerNativeBuildStatusTool,
   type NativeBuildStatusToolPort,
@@ -127,7 +147,7 @@ import type { ChangeRequestWatches } from "../change-request-watches/index.js";
 import { changeRequestStatusSchema } from "../../../services/change-request-source.js";
 import { registerPluginTools } from "./plugin-tools.js";
 import type { FinishSubscriptions, FinishRegistration } from "../finish-subscriptions/index.js";
-import type { AgentMessageDelivery } from "../agent-messages/index.js";
+import { defaultAgentReplyBehavior, type AgentMessageDelivery } from "../agent-messages/index.js";
 import type { AgentMessageReceipt } from "../agent-messages/delivery.js";
 import {
   createHostResolver,
@@ -153,6 +173,7 @@ import {
 } from "../../../features/agent-session/bots/learning/index.js";
 import {
   registerBotsComputerToolsInScope,
+  callableToolNames,
   type BotsComputerToolPort,
 } from "../../../features/agent-session/bots/computer-actions/index.js";
 import type { BotsRuntimeService } from "../../../features/agent-session/bots/runtime/index.js";
@@ -160,6 +181,10 @@ import {
   registerBotsKnowledgeToolsInScope,
   type BotsKnowledgeToolPort,
 } from "../../../features/agent-session/bots/knowledge/index.js";
+import {
+  registerStandingIntentTools,
+  type StandingIntentHost,
+} from "../../../features/chat-agents/standing-intents/index.js";
 import {
   registerBotsResearchToolsInScope,
   type BotsResearchToolPort,
@@ -294,6 +319,10 @@ import {
 import { registerBrowserTools } from "../../browser-tools/tools.js";
 import { registerAppBuildToolsInScope } from "../../../features/app-development/app-build/index.js";
 import {
+  registerAgentPreviewTools,
+  type AgentPreviewService,
+} from "../../../features/app-development/agent-preview-tools/index.js";
+import {
   registerCodeIntelligenceToolsInScope,
   type CodeIntelligenceService,
   type CodeIntelligenceAccess,
@@ -362,6 +391,8 @@ export interface PaseoToolHostDependencies {
     /** Chords bot safe exit and handoff; registered with the bot tools so exclusions apply. */
     /** Project Coordinators: Bot-caller identity, the roster tool and the schedule scope. */
     coordinator?: BotsAgentToolsPort["coordinator"];
+    /** Bot chats the host records that carry no descriptor label (app-made Bots). */
+    recordedBots?: BotsAgentToolsPort["recordedBots"];
     escalation?: BotsAgentToolsPort["escalation"];
     callRequest?: BotsAgentToolsPort["callRequest"];
     handoff?: BotsAgentToolsPort["handoff"];
@@ -375,6 +406,8 @@ export interface PaseoToolHostDependencies {
     memory?: BotsAgentToolsPort["memory"];
   };
   chatUnloading?: UnloadAgentToolPort;
+  /** This computer's memory, offered to the owner's own chats. */
+  hostMemory?: HostMemory;
   /** Set only by the authenticated top-level MCP request composition, never a native manifest. */
   unloadOwnerEndpoint?: boolean;
   manager?: ManagerToolPorts;
@@ -382,10 +415,17 @@ export interface PaseoToolHostDependencies {
   multitaskTaskQueue?: TaskQueueService;
   /** Private sign-in prompt for browser tasks; needs the same browser tools. */
   siteLogins?: Pick<SiteLogins, "request" | "requestCode"> | null;
+  /** Keys a person types into a private card, written to a dotenv file the agent names. */
+  secureKeys?: Pick<SecureKeyEntry, "request" | "startedByLimitedDevice"> | null;
+  /** API keys the agent may use without seeing; every call is approved by the owner. */
+  keyBroker?: Pick<ApiKeys, "available" | "call"> | null;
   agentPublish?: AgentPublishToolPort;
+  publishSetup?: PublishSetupToolPort;
   /** Proposal-only skill tools (ADR-0198); the owner reviews every proposal. */
   skillAuthoring?: SkillAuthoringToolPort;
   nativeBuildStatus?: NativeBuildStatusToolPort;
+  /** App preview tools; offered only while the browser tools are. */
+  agentPreview?: AgentPreviewService;
   agentExtensions?: AgentExtensionToolPort;
   /**
    * The `amble-routing` entry the snapshot appends; it is not registered with the manager. It
@@ -413,6 +453,8 @@ export interface PaseoToolHostDependencies {
   semanticSearch?: SemanticSearchToolPort;
   botPages?: BotsPageToolPort;
   botKnowledge?: BotsKnowledgeToolPort;
+  /** Standing intents (create, list, cancel) for the chat person a turn belongs to. */
+  standingIntents?: StandingIntentHost;
   botResearch?: BotsResearchToolPort;
   botConnections?: BotsConnectionToolPort;
   botResponsibilities?: BotsResponsibilityToolPort;
@@ -436,6 +478,7 @@ export interface PaseoToolHostDependencies {
   agentManager: AgentManager;
   agentStorage: AgentStorage;
   terminalManager?: TerminalManager | null;
+  agentTerminals?: AgentTerminalTracker;
   getDaemonTcpPort?: () => number | null;
   scheduleService?: ScheduleService | null;
   /**
@@ -525,7 +568,7 @@ const FULL_AGENT_UUID_PATTERN = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 const AGENT_ID_INPUT_SCHEMA = z
   .string()
   .describe(
-    "Full agent UUID or a unique ID prefix (for example, shortId from list_agents or paseo ls).",
+    "Full agent UUID or a unique ID prefix (for example, shortId from list_agents or amble ls).",
   );
 
 function formatAmbiguousAgentMatches(ids: readonly string[]): string {
@@ -1069,6 +1112,7 @@ function createToolCatalog(
     agentManager,
     agentStorage,
     terminalManager,
+    agentTerminals,
     workspaceScripts,
     scheduleService,
     providerSnapshotManager,
@@ -2016,7 +2060,7 @@ function createToolCatalog(
   const agentToAgentSendAgentPromptInputSchema = {
     ...commonSendAgentPromptInputSchema,
     activeTurnBehavior: AgentActiveTurnBehaviorSchema.optional().describe(
-      'Leave this out unless the message cannot wait. Default "queue": the message waits until the agent\'s running turn ends. "steer": the message joins the running turn; a provider that cannot steer interrupts the turn instead. "interrupt": the running turn stops and a new turn starts with the message. A steer or interrupt carries the messages you queued before it, in order.',
+      'Default: this computer\'s "Subagent replies" setting, "steer" unless the owner changed it. "steer": the message joins the running turn, or waits until the turn ends if the provider cannot steer. "queue": the message waits until the running turn ends. "interrupt": the running turn stops and a new turn starts with the message. A steer or interrupt carries earlier agent-queued messages ahead of it (never human-queued items), in order.',
     ),
     notifyOnFinish: z
       .boolean()
@@ -2108,7 +2152,19 @@ function createToolCatalog(
     broker: options.browserToolsEnabled ? (options.browserToolsBroker ?? undefined) : undefined,
     callerAgentId,
     resolveCallerAgent,
-    getSessionToolNames: () => [...tools.keys()],
+    getSessionToolNames: async () => {
+      const names = await callableToolNames([...tools.keys()], options.botComputer, callerAgentId);
+      // Match the session catalog: hide memory/search tools when turned off for this caller.
+      if (
+        !callerAgentId ||
+        !options.hostMemory ||
+        typeof agentManager.memoryForAgent !== "function"
+      ) {
+        return names;
+      }
+      const hidden = await hiddenMemoryToolNames(() => agentManager.memoryForAgent(callerAgentId));
+      return hidden.size === 0 ? names : names.filter((name) => !hidden.has(name));
+    },
   });
   registerAgentPublishToolsInScope(
     {
@@ -2117,6 +2173,15 @@ function createToolCatalog(
       voiceOnly: options.voiceOnly,
     },
     options.agentPublish,
+    registerTool,
+  );
+  registerPublishSetupToolsInScope(
+    {
+      callerAgentId,
+      agentSchemas: Boolean(callerAgentId) || scope === "agent",
+      voiceOnly: options.voiceOnly,
+    },
+    options.publishSetup,
     registerTool,
   );
   registerSkillAuthoringToolsInScope(
@@ -2143,6 +2208,26 @@ function createToolCatalog(
         readTabUrl: createTabUrlReader(options.browserToolsBroker),
       });
     }
+    registerAgentPreviewTools(
+      {
+        callerAgentId,
+        agentSchemas: Boolean(callerAgentId) || scope === "agent",
+        voiceOnly: options.voiceOnly,
+      },
+      options.agentPreview,
+      registerTool,
+      resolveCallerAgent,
+    );
+  }
+
+  registerSecureKeyToolInScope(options, { registerTool, agents: agentManager, resolveCallerAgent });
+
+  if (options.keyBroker && !options.voiceOnly) {
+    registerApiKeyTools({
+      registerTool: guardConnectedAccountTools(registerTool, callerAgentId, agentManager),
+      service: options.keyBroker,
+      resolveCallerAgent,
+    });
   }
 
   registerTool(
@@ -2164,7 +2249,13 @@ function createToolCatalog(
     callerAgentId && agentManager.isManagerCoordinator?.(callerAgentId),
   );
   if (options.integrationContext && !options.voiceOnly && !managerCoordinator) {
-    registerIntegrationContextTools({ registerTool, service: options.integrationContext });
+    registerIntegrationContextTools({
+      registerTool: guardConnectionsPlanTools(
+        guardConnectedAccountTools(registerTool, callerAgentId, agentManager),
+        () => agentManager.connectionsIncluded?.() !== false,
+      ),
+      service: options.integrationContext,
+    });
   }
   if (!options.voiceOnly && !managerCoordinator)
     registerArtifactsTools({ registerTool, port: options.artifacts, callerAgentId });
@@ -2655,6 +2746,27 @@ function createToolCatalog(
     registerTool,
   );
 
+  /** Other computers' Bots, asked for as the calling agent through the cross-computer bridge. */
+  function botsElsewherePort() {
+    const bridge = options.crossHostAgentBridge;
+    const ownServerId = options.serverId;
+    // Where the cross-computer tool is turned off, the listing stays on this computer.
+    if (!bridge || !ownServerId) return {};
+    if (!isPaseoToolEnabled(options.paseoToolPolicy, "cross_host_agent")) return {};
+    return {
+      botsElsewhere: async (agentId: string) => {
+        const caller = resolveCallerAgent();
+        if (caller?.id !== agentId || !caller.workspaceId)
+          return { computers: [], unavailable: "CROSS_HOST_CALLER_WORKSPACE_REQUIRED" };
+        const source = { agentId, workspaceId: caller.workspaceId };
+        return listBotsElsewhere({
+          ownServerId,
+          discover: (request) => bridge.requestAgent(request, source),
+        });
+      },
+    };
+  }
+
   registerBotsAgentTools();
   function registerBotsAgentTools() {
     const port = options.botAgentSetups;
@@ -2765,6 +2877,7 @@ function createToolCatalog(
                   },
                 }
               : {}),
+            ...botsElsewherePort(),
             candidates: async () => ({
               workspaceId: resolveCallerAgent()?.workspaceId,
               agents: (await agentStorage.listAll()).map((agent) => {
@@ -3331,7 +3444,7 @@ function createToolCatalog(
       title: "Send agent prompt",
       description:
         scope === "agent"
-          ? "Send a message to another agent. The response returns at once. Its guidance says whether the message waits for the running turn to end, joins it, or interrupts it, and how to deliver a waiting message now. Leave activeTurnBehavior out unless the message cannot wait. The recipient reads your messages in the order you sent them. A steer the recipient has not read is lost if its turn stops or is interrupted, along with the messages it carried. Completion reports include the target’s last response by default. Amble supplies caller identity."
+          ? 'Send a message to another agent. The response returns at once. Its guidance says whether the message steers the running turn, waits for it to end, or interrupts it, and how to deliver a waiting message now. Without activeTurnBehavior the computer\'s "Subagent replies" setting applies: steer unless the owner changed it (a provider that cannot steer queues), or queue while the recipient waits on a permission request and the setting is interrupt. Pass queue to wait for turn end. The recipient reads your messages in the order you sent them. A steer the recipient has not read is lost if its turn stops or is interrupted, along with the agent-queued messages it carried. Completion reports include the target’s last response by default. Amble supplies caller identity.'
           : "Send a prompt to an agent. A running turn is interrupted unless activeTurnBehavior is steer.",
       inputSchema: sendAgentPromptInputSchema,
       outputSchema: {
@@ -3382,7 +3495,8 @@ function createToolCatalog(
         retain: (result, assertCurrent) => context?.retainOutputGuard?.(result, assertCurrent),
       });
       if (assist.response) return assist.response;
-      // An agent sender that names no behavior queues; a person's prompt interrupts by default.
+      // An agent sender that names no behavior gets the host's setting; a person's prompt
+      // interrupts by default.
       const activeTurnBehavior = assist.activeTurnBehavior ?? requestedBehavior;
       const notifying = Boolean(callerAgentId && notifyOnFinish);
       // Named before it is queued, so the subscription can follow this message across restarts.
@@ -3411,9 +3525,7 @@ function createToolCatalog(
           );
       }
       function formatQueuedResponse(receipt: AgentMessageReceipt) {
-        void receipt.dispatched.catch(() => {
-          rejectNotification();
-        });
+        notification?.followDispatch(receipt.dispatched);
         return {
           content: [],
           structuredContent: {
@@ -3446,7 +3558,12 @@ function createToolCatalog(
               },
               sessionMode,
               modeActor,
-              activeTurnBehavior,
+              activeTurnBehavior:
+                activeTurnBehavior ??
+                defaultAgentReplyBehavior(
+                  daemonConfigStore?.get().agentReplyDelivery,
+                  Boolean(agentManager.getAgent(agentId)?.pendingPermissions?.size),
+                ),
               onDispatch: confirmDispatch,
             }),
           )
@@ -3818,6 +3935,23 @@ function createToolCatalog(
     usageForProvider: (providerId) => options.routingUsageForProvider?.(providerId),
   });
 
+  const hostMemory = options.hostMemory;
+  if (
+    hostMemory &&
+    !options.voiceOnly &&
+    !managerCoordinator &&
+    (callerAgentId || scope === "agent")
+  ) {
+    registerHostMemoryTool(registerTool, async () =>
+      callerAgentId ? agentManager.memoryForAgent(callerAgentId) : null,
+    );
+    registerSessionSearchTool(registerTool, callerAgentId, {
+      memoryFor: (id, facts) => agentManager.memoryForAgent(id, facts),
+      chats: () => agentManager.listPastChats(),
+      messages: (id) => agentManager.readPastChat(id),
+    });
+  }
+
   registerTool(
     "rename_workspace",
     {
@@ -4101,6 +4235,9 @@ function createToolCatalog(
         workspaceId,
         ...(name?.trim() ? { name: name.trim() } : {}),
       });
+      if (callerAgentId) {
+        agentTerminals?.track(callerAgentId, terminal);
+      }
 
       return {
         content: [],
@@ -4135,7 +4272,12 @@ function createToolCatalog(
         throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
       }
 
-      terminal.kill();
+      agentTerminals?.untrack(terminalId);
+      if (typeof terminalManager.killTerminalAndWait === "function") {
+        await terminalManager.killTerminalAndWait(terminalId);
+      } else {
+        terminal.kill();
+      }
 
       return {
         content: [],
@@ -4303,6 +4445,7 @@ function createToolCatalog(
       });
       const schedule = await scheduleService.createOrReplace({
         ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
+        deviceOwner: pairedDeviceOwner(resolveCallerAgent()?.owner)?.principalId,
         prompt: prompt.trim(),
         cadence: buildCronScheduleCadence({
           cron,
@@ -4846,7 +4989,10 @@ function createToolCatalog(
           : existing.target,
       );
       const schedule = await scheduleService.update(
-        updateInput,
+        {
+          ...updateInput,
+          deviceOwner: pairedDeviceOwner(resolveCallerAgent()?.owner)?.principalId,
+        },
         scope === "top-level" && !options.routingEntryOwner,
       );
 
@@ -4896,7 +5042,9 @@ function createToolCatalog(
         throw new Error("Schedule service is not configured");
       }
       await protect.assertMayRunSchedule((await requireManagedSchedule(id)).target);
-      const schedule = await runScheduleAction(() => scheduleService.runOnce(id));
+      const schedule = await runScheduleAction(() =>
+        scheduleService.runOnce(id, undefined, "agent"),
+      );
       return {
         content: [],
         structuredContent: ensureValidJson(schedule),
@@ -5240,6 +5388,8 @@ function createToolCatalog(
     async ({ agentId: requestedAgentId, requestId, response }) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
       await protect.assertMayRespond(agentId, requestId, response);
+      if (callerAgentId && response.behavior !== "deny")
+        await agentManager.assertMaySpeakInto?.([resolveCallerAgent()?.owner], agentId);
       await respondToAgentPermission({
         agentManager,
         agentId,
@@ -5296,6 +5446,11 @@ function createToolCatalog(
   registerBotsKnowledgeToolsInScope(
     { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
     options.botKnowledge,
+    registerTool,
+  );
+  registerStandingIntentTools(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.standingIntents,
     registerTool,
   );
   registerBotsResearchToolsInScope(

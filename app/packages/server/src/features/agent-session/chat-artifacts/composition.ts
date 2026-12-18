@@ -8,7 +8,6 @@ import type { DaemonDatabase } from "../../../server/database/index.js";
 import { ChatArtifactsService, type ArtifactChat } from "./service.js";
 import { ChatArtifactStore } from "./store.js";
 
-const FIRST_SWEEP_MS = 5 * 60 * 1000;
 const SWEEP_MS = 60 * 60 * 1000;
 
 function toChat(record: StoredAgentRecord): ArtifactChat {
@@ -17,6 +16,7 @@ function toChat(record: StoredAgentRecord): ArtifactChat {
     cwd: record.cwd,
     archivedAt: record.archivedAt ?? null,
     internal: record.internal === true,
+    labels: record.labels ?? {},
   };
 }
 
@@ -40,10 +40,30 @@ export function createHostChatArtifacts(input: {
       // A chat that has not been written to storage yet.
       const live = input.agentManager.getAgent(agentId);
       return live
-        ? { id: agentId, cwd: live.cwd, archivedAt: null, internal: live.internal === true }
+        ? {
+            id: agentId,
+            cwd: live.cwd,
+            archivedAt: null,
+            internal: live.internal === true,
+            labels: live.labels ?? {},
+          }
         : null;
     },
-    listChats: async () => (await input.agentStorage.listAll()).map(toChat),
+    listChats: async () => {
+      const chats = new Map<string, ArtifactChat>();
+      for (const record of await input.agentStorage.listAll()) chats.set(record.id, toChat(record));
+      for (const agent of input.agentManager.listAgents({ includeInternal: true })) {
+        if (chats.has(agent.id)) continue;
+        chats.set(agent.id, {
+          id: agent.id,
+          cwd: agent.cwd,
+          archivedAt: null,
+          internal: agent.internal === true,
+          labels: agent.labels ?? {},
+        });
+      }
+      return [...chats.values()];
+    },
     loadHistory: async (agentId) => {
       if (input.agentManager.getAgent(agentId)) return;
       await ensureAgentLoaded(agentId, {
@@ -59,23 +79,30 @@ export function createHostChatArtifacts(input: {
   const unsubscribe = input.agentManager.subscribe((event) => service.observe(event), {
     replayState: false,
   });
-  input.agentManager.setAgentStateDeletedListener((agentId) => service.purge(agentId));
+  // The agent manager owns chat close, archive, unarchive and delete; this is the one hook.
+  const unsubscribeLifecycle = input.agentManager.subscribeAgentLifecycle((event) =>
+    service.handleLifecycle(event),
+  );
+  const report = (error: unknown) =>
+    logger.warn({ err: error }, "Chat artifact lifecycle work will retry");
+  // Reconcile on start: missing/deleted chats, past-retention archives, closed tabs and
+  // orphan copies are settled before the first request can rely on them.
+  void service.reconcile().catch(report);
   const sweep = () => {
     void service
       .sweep()
       .catch((error) => logger.warn({ err: error }, "Chat artifact cleanup will retry"));
   };
-  const first = setTimeout(sweep, FIRST_SWEEP_MS);
+  // Kept as a fallback for retention setting changes; lifecycle events drive the usual path.
   const repeat = setInterval(sweep, SWEEP_MS);
-  first.unref?.();
   repeat.unref?.();
   return {
     service,
     dispose: async () => {
-      clearTimeout(first);
       clearInterval(repeat);
       unsubscribe();
-      await service.settled();
+      unsubscribeLifecycle();
+      await service.dispose();
     },
   };
 }

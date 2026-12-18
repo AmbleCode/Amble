@@ -14,7 +14,7 @@ import { BrowserAccountComputers } from "@/features/pairing/pair-device";
 import { createAddHostFlow, type AddHostOptions, type AddHostSession } from "./internal/model";
 import { useOpenJoinedChat } from "@/features/conversations/workspace-share/links/index";
 import { JoinSharedChatModal } from "@/features/conversations/workspace-share/add-computer/index";
-import type { SavedSharedChat } from "@/features/conversations/workspace-share/saved-chats";
+import type { SavedSharedChat } from "@/features/conversations/workspace-share/links/index";
 import { useSavedSharedChats } from "@/features/conversations/workspace-share/use-saved-chats";
 import { useHosts } from "@/runtime/host-runtime";
 

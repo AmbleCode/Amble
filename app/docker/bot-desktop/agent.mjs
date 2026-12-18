@@ -4,7 +4,7 @@
 // Endpoints (all HTTPS is terminated by the Fly proxy; this listens on plain HTTP inside the VM):
 //   GET  /healthz         unauthenticated; 200 only when the X display answers
 //   GET  /v1/screenshot   Bearer <LYRE_DESKTOP_TOKEN> or takeover token; PNG of the display
-//   POST /v1/input        takeover token only; mouse/key/text/wheel via xdotool (no shell)
+//   POST /v1/input        Bearer or takeover token; mouse/key/text/wheel via xdotool (no shell)
 //   POST /v1/launch       Bearer or takeover token; starts Chromium (optionally at a URL)
 //   GET  /                takeover page; requires a valid ?t= takeover token
 //
@@ -314,7 +314,7 @@ export function startAgent(env = process.env, deps = {}) {
         return send(200, await screenshot(), "image/png");
       },
       "POST /v1/input": async () => {
-        if (authorized(request, url, false) !== "takeover") return send(401, "unauthorized");
+        if (!authorized(request, url, true)) return send(401, "unauthorized");
         const parsed = await readJson(request);
         if (parsed.status)
           return send(parsed.status, parsed.status === 413 ? "too large" : "invalid");

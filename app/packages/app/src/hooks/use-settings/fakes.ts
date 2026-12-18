@@ -46,6 +46,12 @@ const DEFAULT_DESKTOP: DesktopSettings = {
   browser: {
     useRealProfile: false,
   },
+  background: { keepRunningWhenClosed: true, quickAskShortcut: null, keepAwakeWhileAgents: false },
+  screenAsk: {
+    enabled: false,
+    shortcut: "CommandOrControl+Shift+Space",
+    excludedApps: [],
+  },
   interfaceZoom: 100,
 };
 

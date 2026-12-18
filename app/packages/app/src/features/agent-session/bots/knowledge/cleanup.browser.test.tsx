@@ -107,9 +107,12 @@ function harness(result: BotKnowledgeCleanupPreview, answer: boolean) {
 test("cleanup previews the exact records first and removes only after a confirmation", async () => {
   const declined = harness(preview([memory({ deleted: true })]), false);
   await mount(<BotsKnowledgeCleanup {...declined.props} />);
+  await page.getByTestId("bot-record-storage-toggle").click();
   await page.getByText("Review closed-record cleanup").click();
   expect(declined.execute).toHaveBeenCalledWith({ action: "preview_cleanup", agentId: "agent" });
-  await expect.element(page.getByText(/Tone · m1 · writer/)).toBeVisible();
+  // Told apart by kind, title and date, never by ids.
+  await expect.element(page.getByText(/(Deleted memory|cleanupMemory) · Tone/)).toBeVisible();
+  expect(document.body.textContent).not.toContain("m1");
   await page.getByText("Remove reviewed closed records").click();
   await vi.waitFor(() => expect(declined.confirm).toHaveBeenCalledTimes(1));
   // Declined: no removal request is sent.
@@ -118,6 +121,7 @@ test("cleanup previews the exact records first and removes only after a confirma
 
   const accepted = harness(preview([memory({ deleted: true })]), true);
   await mount(<BotsKnowledgeCleanup {...accepted.props} />);
+  await page.getByTestId("bot-record-storage-toggle").click();
   await page.getByText("Review closed-record cleanup").click();
   await page.getByText("Remove reviewed closed records").click();
   await vi.waitFor(() =>
@@ -136,6 +140,7 @@ test("cleanup previews the exact records first and removes only after a confirma
 test("cleanup with nothing removable says so and offers no removal", async () => {
   const empty = harness(preview([]), true);
   await mount(<BotsKnowledgeCleanup {...empty.props} />);
+  await page.getByTestId("bot-record-storage-toggle").click();
   await page.getByText("Review closed-record cleanup").click();
   await expect.element(page.getByText(/No closed records can be removed/)).toBeVisible();
   await expect

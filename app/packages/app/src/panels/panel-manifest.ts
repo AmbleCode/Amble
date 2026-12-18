@@ -255,6 +255,16 @@ const manifests = {
     resourceKey: () => "repository",
     public: null,
   },
+  git_history: {
+    kind: "git_history",
+    supportedHosts: ["main", "explorer"],
+    showCloseButton: true,
+    singleton: true,
+    oneTabPerInstance: true,
+    compactSheet: null,
+    resourceKey: () => "git_history",
+    public: null,
+  },
   workspace_attention: {
     kind: "workspace_attention",
     supportedHosts: ["explorer"],

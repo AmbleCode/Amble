@@ -34,6 +34,23 @@ export type SiteLoginEvent =
       kind?: "login" | "code";
     }
   | {
+      /** A password manager has a login; nothing is filled until the person says yes. */
+      type: "approval_requested";
+      requestId: string;
+      agentId: string;
+      origin: string;
+      manager: "1password" | "bitwarden";
+      itemName: string;
+      reason?: string;
+    }
+  | {
+      type: "approval_resolved";
+      requestId: string;
+      agentId: string;
+      origin: string;
+      state: ApprovalAnswer;
+    }
+  | {
       type: "resolved";
       requestId: string;
       agentId: string;
@@ -43,6 +60,8 @@ export type SiteLoginEvent =
       /** Offer "remember for future runs". Only set after a successful sign-in. */
       canRemember?: boolean;
     };
+
+type ApprovalAnswer = "approved" | "declined" | "expired" | "cancelled";
 
 export type SiteLoginResult =
   | {
@@ -71,6 +90,10 @@ export interface SiteLoginPorts {
     fillFor(
       origin: string,
       fill: (credentials: { username: string; password: string }) => Promise<boolean>,
+      approve: (request: {
+        manager: "1password" | "bitwarden";
+        itemName: string;
+      }) => Promise<boolean>,
     ): Promise<{ filled: boolean } | null>;
   };
   /** Author-bound chat turns that can take a one-time code privately. Optional. */
@@ -87,6 +110,13 @@ interface Pending {
   resolve(result: SiteLoginResult): void;
   timer: ReturnType<typeof setTimeout>;
 }
+interface PendingApproval {
+  agentId: string;
+  origin: string;
+  resolve(answer: ApprovalAnswer): void;
+  timer: ReturnType<typeof setTimeout>;
+}
+
 interface RememberOffer {
   agentId: string;
   origin: string;
@@ -98,6 +128,7 @@ interface RememberOffer {
 export class SiteLogins {
   private readonly pending = new Map<string, Pending>();
   private readonly offers = new Map<string, RememberOffer>();
+  private readonly approvals = new Map<string, PendingApproval>();
   private readonly issued = new Map<string, { agentId: string; expiresAt: number }>();
   constructor(private readonly ports: SiteLoginPorts) {}
 
@@ -122,30 +153,12 @@ export class SiteLogins {
         };
       // A saved login that no longer fits falls through to asking the person again.
     }
-    if (!input.ignoreSaved) {
-      let managerIdentifierFilled: boolean | undefined;
-      const fromManager = await this.ports.loginSource?.fillFor(origin, async (credentials) => {
-        const outcome = await this.fill(
-          input.context,
-          origin,
-          credentials.username,
-          credentials.password,
-        );
-        if (outcome.ok) managerIdentifierFilled = outcome.identifierFilled;
-        return outcome.ok;
-      });
-      if (fromManager?.filled)
-        return {
-          status: "signed_in",
-          origin,
-          source: "password_manager",
-          ...(managerIdentifierFilled === undefined
-            ? {}
-            : { identifierFilled: managerIdentifierFilled }),
-        };
-    }
     if (this.ports.hasPromptSurface && !this.ports.hasPromptSurface(agentId))
       return { status: "failed", origin, reason: "browser_unavailable" };
+    if (!input.ignoreSaved && this.ports.loginSource) {
+      const fromManager = await this.fillFromManager(input.context, origin, input.reason);
+      if (fromManager) return fromManager;
+    }
     const requestId = randomUUID();
     this.rememberIssued(agentId, requestId);
     const setTimer = this.ports.setTimer ?? setTimeout;
@@ -177,6 +190,98 @@ export class SiteLogins {
         ...(input.reason ? { reason: input.reason.slice(0, 200) } : {}),
       });
     });
+  }
+
+  /**
+   * Offers a password manager's login to the person and fills it if they agree. Returns null
+   * when there is none, they decline, or it does not fit the page, so the card is shown.
+   */
+  private async fillFromManager(
+    context: FillContext,
+    origin: string,
+    reason: string | undefined,
+  ): Promise<SiteLoginResult | null> {
+    let answer: ApprovalAnswer | undefined;
+    let identifierFilled: boolean | undefined;
+    const fromManager = await this.ports.loginSource?.fillFor(
+      origin,
+      async (credentials) => {
+        const outcome = await this.fill(
+          context,
+          origin,
+          credentials.username,
+          credentials.password,
+        );
+        if (outcome.ok) identifierFilled = outcome.identifierFilled;
+        return outcome.ok;
+      },
+      async ({ manager, itemName }) => {
+        answer = await this.askApproval({
+          agentId: context.agentId,
+          origin,
+          manager,
+          itemName,
+          reason,
+        });
+        return answer === "approved";
+      },
+    );
+    // Silence or a closed agent ends the request instead of raising a second card.
+    if (answer === "expired" || answer === "cancelled") return { status: answer, origin };
+    if (!fromManager?.filled) return null;
+    return {
+      status: "signed_in",
+      origin,
+      source: "password_manager",
+      ...(identifierFilled === undefined ? {} : { identifierFilled }),
+    };
+  }
+
+  private askApproval(input: {
+    agentId: string;
+    origin: string;
+    manager: "1password" | "bitwarden";
+    itemName: string;
+    reason: string | undefined;
+  }): Promise<ApprovalAnswer> {
+    const { agentId, origin, manager } = input;
+    const requestId = randomUUID();
+    this.rememberIssued(agentId, requestId);
+    const setTimer = this.ports.setTimer ?? setTimeout;
+    const answered = new Promise<ApprovalAnswer>((resolve) => {
+      const timer = setTimer(() => this.settleApproval(requestId, "expired"), REQUEST_TTL_MS);
+      this.approvals.set(requestId, { agentId, origin, resolve, timer });
+    });
+    this.ports.emit(agentId, {
+      type: "approval_requested",
+      requestId,
+      agentId,
+      origin,
+      manager,
+      itemName: input.itemName.slice(0, 120),
+      ...(input.reason ? { reason: input.reason.slice(0, 200) } : {}),
+    });
+    return answered;
+  }
+
+  private settleApproval(requestId: string, state: ApprovalAnswer): void {
+    const entry = this.approvals.get(requestId);
+    if (!entry) return;
+    this.approvals.delete(requestId);
+    clearTimeout(entry.timer);
+    const { agentId, origin } = entry;
+    this.ports.emit(agentId, { type: "approval_resolved", requestId, agentId, origin, state });
+    entry.resolve(state);
+  }
+
+  /** True when this agent has a live "use this saved login?" question with this id. */
+  isApprovalRequest(agentId: string, requestId: string): boolean {
+    return this.approvals.get(requestId)?.agentId === agentId;
+  }
+
+  decideApproval(agentId: string, requestId: string, allow: boolean): void {
+    if (!this.isApprovalRequest(agentId, requestId)) return;
+    this.settleApproval(requestId, allow ? "approved" : "declined");
   }
 
   /** Fills from the card. Ignored unless `agentId` matches the agent the request was raised for. */
@@ -322,6 +427,10 @@ export class SiteLogins {
   }
 
   cancel(agentId: string, requestId: string): void {
+    if (this.isApprovalRequest(agentId, requestId)) {
+      this.settleApproval(requestId, "cancelled");
+      return;
+    }
     this.end(agentId, requestId, "cancelled", { status: "cancelled" });
   }
 
@@ -370,6 +479,8 @@ export class SiteLogins {
 
   /** Drops everything in flight for an agent (archive, close, revoked access). */
   dispose(agentId: string): void {
+    for (const [id, entry] of this.approvals)
+      if (entry.agentId === agentId) this.settleApproval(id, "cancelled");
     for (const [id, entry] of this.pending) {
       if (entry.agentId !== agentId) continue;
       this.take(id);

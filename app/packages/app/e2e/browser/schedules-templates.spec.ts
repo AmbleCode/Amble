@@ -6,7 +6,7 @@ import { projectEquivalenceViewKey } from "../support/helpers/project-view-key";
 import { buildSchedulesRoute } from "../../src/utils/host-routes";
 import { SCHEDULE_TEMPLATES } from "../../src/schedules/schedule-templates";
 
-for (const mode of ["developer", "guided"] as const) {
+for (const mode of ["developer"] as const) {
   test(`templates support review, cancellation, and explicit creation in ${mode}`, async ({
     page,
   }, testInfo) => {

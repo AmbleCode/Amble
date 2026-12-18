@@ -3,16 +3,19 @@ import {
   PreviewAccessInvitationSchema,
   PreviewAccessRevocationSchema,
   PreviewAccessStateSchema,
+  SharedContentItemSchema,
   type PreviewAccessApproval,
   type PreviewAccessInvitation,
   type PreviewAccessRevocation,
   type PreviewAccessState,
+  type SharedContentItem,
 } from "@getpaseo/protocol/preview-access";
 import {
   approvePreviewInvitation,
   type PreviewOwnerApprovalDependencies,
 } from "./owner-approval.js";
 import type { PreviewTarget } from "./sessions.js";
+import { isSharedItemTarget } from "./shared-item-target.js";
 import { isLocalPublishTarget } from "../../store-publishing/local-publish/index.js";
 
 export interface PreviewAccessManagement {
@@ -22,10 +25,14 @@ export interface PreviewAccessManagement {
     assertAuthorized: () => void,
   ): Promise<PreviewAccessInvitation>;
   revoke(input: PreviewAccessRevocation, assertAuthorized: () => void): { ok: true };
+  content(workspaceId: string, assertAuthorized: () => void): Promise<SharedContentItem[]>;
 }
 
 export function createPreviewAccessManagement(
-  deps: Omit<PreviewOwnerApprovalDependencies, "targets" | "nativeTargets"> & {
+  deps: Omit<PreviewOwnerApprovalDependencies, "targets" | "nativeTargets" | "sharedContent"> & {
+    sharedContent?: PreviewOwnerApprovalDependencies["sharedContent"] & {
+      offered(workspaceId: string): Promise<SharedContentItem[]>;
+    };
     targets(
       includeBuildVersions?: boolean,
     ): Promise<Array<Omit<PreviewAccessState["targets"][number], "available">>>;
@@ -98,10 +105,18 @@ export function createPreviewAccessManagement(
         { ...deps, offer: () => PreviewAccessInvitationSchema.shape.offer.parse(deps.offer()) },
         parsed,
         assertAuthorized,
-        deps.available,
+        // A shared item is checked against its add-on's own list instead.
+        isSharedItemTarget(parsed) ? undefined : deps.available,
       );
       assertAuthorized();
       return PreviewAccessInvitationSchema.parse(result);
+    },
+    async content(workspaceId, assertAuthorized) {
+      assertAuthorized();
+      const items = deps.sharedContent ? await deps.sharedContent.offered(workspaceId) : [];
+      assertAuthorized();
+      // Host file names never leave this computer.
+      return items.map((item) => SharedContentItemSchema.parse(item));
     },
     revoke(input, assertAuthorized) {
       assertAuthorized();

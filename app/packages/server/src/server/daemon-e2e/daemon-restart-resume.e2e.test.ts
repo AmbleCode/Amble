@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AgentStorage } from "../agent/agent-storage.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -154,6 +155,11 @@ test.each([false, true])(
       await mcp.connect(
         new StreamableHTTPClientTransport(
           new URL(`http://127.0.0.1:${first.port}/mcp/agents?callerAgentId=${parent.id}`),
+          {
+            requestInit: {
+              headers: { Authorization: first.mcpAuthorization(parent.id) },
+            },
+          },
         ),
       );
       const result = await mcp.callTool({
@@ -301,7 +307,8 @@ test.each([undefined, false, true])(
           .split("\n")
           .map((line) => JSON.parse(line))
           .filter((entry) => entry.prompt === settings.resumePrompt);
-      await expect.poll(resumePrompts).toHaveLength(enabled ? 1 : 0);
+      // No saved setting resumes the cut-off chat, as an explicit on does.
+      await expect.poll(resumePrompts).toHaveLength(enabled === false ? 0 : 1);
       expect((await client.fetchAgent(idle.id))?.agent.status).toBe("closed");
       const restored = await storage.get(working.id);
       expect(restored?.persistence?.sessionId).toBe(original?.persistence?.sessionId);
@@ -459,6 +466,11 @@ test.each([false, true])(
       await mcp.connect(
         new StreamableHTTPClientTransport(
           new URL(`http://127.0.0.1:${first.port}/mcp/agents?callerAgentId=${parent.id}`),
+          {
+            requestInit: {
+              headers: { Authorization: first.mcpAuthorization(parent.id) },
+            },
+          },
         ),
       );
       const sent = await mcp.callTool({
@@ -504,6 +516,11 @@ test("Stop holds the queue and its finish notice across a restart until the next
     await mcp.connect(
       new StreamableHTTPClientTransport(
         new URL(`http://127.0.0.1:${first.port}/mcp/agents?callerAgentId=${parent.id}`),
+        {
+          requestInit: {
+            headers: { Authorization: first.mcpAuthorization(parent.id) },
+          },
+        },
       ),
     );
     await mcp.callTool({

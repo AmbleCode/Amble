@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import {
   getRelativePathInsideRoot,
@@ -7,7 +8,7 @@ import {
 import { resolvePaseoWorktreesBaseRoot } from "../utils/worktree.js";
 import { expandUserPath, resolvePathFromBase } from "./path-utils.js";
 
-export const DAEMON_STATE_ACCESS_MESSAGE = "Access to Paseo daemon state is not allowed";
+export const DAEMON_STATE_ACCESS_MESSAGE = "Access to Amble daemon state is not allowed";
 
 /**
  * Directories under `$PASEO_HOME` that hold user content clients read back:
@@ -52,7 +53,7 @@ function isBlanketBannedSecret(relativeToHome: string): boolean {
 export interface DaemonStateGuardOptions {
   paseoHome: string;
   /** The configured worktrees root, absolute or relative to `paseoHome`. */
-  worktreesRoot?: string;
+  worktreesRoot?: string | undefined;
   /**
    * Whether the caller has owner-level daemon authority (`daemon.manage` and
    * `access.manage`). Evaluated per check so live permission updates apply

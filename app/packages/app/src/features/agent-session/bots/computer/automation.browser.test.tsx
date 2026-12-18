@@ -11,7 +11,10 @@ import type {
 import { BotsComputerAutomationPanel } from "./automation-panel";
 import { BotsComputerActionCard, botsComputerCardModel } from "./timeline-card";
 
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (text: string) => text }) }));
+vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
+  useTranslation: () => ({ t: (text: string) => text }),
+}));
 vi.mock("react-native-unistyles", async () => {
   const { lightTheme } = await import("@/styles/theme");
   return {
@@ -98,10 +101,9 @@ test.each([1440, 390])(
           </>,
         ),
       );
-      expect(request).not.toHaveBeenCalled();
-      await page
-        .getByRole("button", { name: "Refresh browser permission and activity", exact: true })
-        .click();
+      // Reading the status grants nothing, so it happens by itself.
+      await expect.poll(() => request.mock.calls.length).toBe(1);
+      expect(request).toHaveBeenLastCalledWith("host", { ...target, action: "status" });
       await expect
         .element(page.getByText("Browser automation not permitted", { exact: true }))
         .toBeVisible();
@@ -119,6 +121,7 @@ test.each([1440, 390])(
           page.getByText("Browser automation permitted for this conversation", { exact: true }),
         )
         .toBeVisible();
+      await page.getByRole("button", { name: /Computer activity/ }).click();
       const journal = container.querySelector('[data-testid="bot-computer-journal"]')!;
       expect(journal.scrollHeight).toBeGreaterThan(journal.clientHeight);
       journal.scrollTop = journal.scrollHeight;
@@ -164,9 +167,6 @@ test("hidden retained permission reads cannot grant a reopened target", async ()
     );
   try {
     await render(true);
-    await page
-      .getByRole("button", { name: "Refresh browser permission and activity", exact: true })
-      .click();
     await render(false);
     await render(true);
     await act(async () => {
@@ -176,9 +176,6 @@ test("hidden retained permission reads cannot grant a reopened target", async ()
     expect(container.textContent).not.toContain(
       "Browser automation permitted for this conversation",
     );
-    await page
-      .getByRole("button", { name: "Refresh browser permission and activity", exact: true })
-      .click();
     await expect
       .element(page.getByText("Browser automation not permitted", { exact: true }))
       .toBeVisible();
@@ -225,9 +222,6 @@ test("host-browser source grants through grant_host_browser, revokes by exact re
         />,
       ),
     );
-    await page
-      .getByRole("button", { name: "Refresh browser permission and activity", exact: true })
-      .click();
     const allow = page.getByRole("button", {
       name: "bots.hostBrowserAllow",
       exact: true,

@@ -2,6 +2,7 @@ export {
   CONNECTORS,
   CONNECTORS_NOT_INCLUDED,
   findConnector,
+  isConnectorAddress,
   isConnectorListed,
   isSafeConnectorUrl,
 } from "./catalog.js";

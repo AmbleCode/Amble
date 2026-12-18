@@ -230,3 +230,15 @@ test("bounds response bodies and does not expose private backend failure text", 
     "ACCOUNT_SYNC_UNAVAILABLE",
   );
 });
+
+test("refuses to upload pins or list order, before any bridge or network call", async () => {
+  const changes = {
+    '["order","projects",""]': { kind: "order", scope: "projects", keys: ["a"] },
+  } as const;
+  await expect(exchangeAccountLists({ userId, changes: changes as never })).rejects.toThrow(
+    "ACCOUNT_SYNC_READ_ONLY",
+  );
+  await expect(exchangeAccountLists({ userId, changes: {}, seed: {} })).rejects.toThrow(
+    "ACCOUNT_SYNC_READ_ONLY",
+  );
+});

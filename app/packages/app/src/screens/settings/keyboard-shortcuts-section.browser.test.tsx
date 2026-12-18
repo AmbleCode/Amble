@@ -14,7 +14,11 @@ vi.mock("@/utils/shortcut-platform", () => ({
   getShortcutOs: () => (shortcutOsFixture.isMac ? "mac" : "non-mac"),
 }));
 
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 
 // The shared icon stub returns null. Screenshots and the clear X need real geometry, so this
 // test owns visible SVG doubles for the icons the section actually renders while keeping every
@@ -100,6 +104,7 @@ vi.mock("react-i18next", async () => {
     return typeof value === "string" ? value : key;
   }
   return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
     useTranslation: () => ({
       t: (key: string, values: Record<string, string | number> = {}) =>
         resolveEnglish(key).replace(/\{\{(\w+)\}\}/gu, (_match, name: string) =>

@@ -152,7 +152,7 @@ test(
     const { applyMacPermissionDescriptions } = require("./scripts/mac-permissions.cjs");
     const temp = mkdtempSync(path.join(tmpdir(), "amble-mac-brand-"));
     try {
-      const contents = path.join(temp, "Lyre Foundation.app", "Contents");
+      const contents = path.join(temp, "Amble.app", "Contents");
       const helper = path.join(contents, "Frameworks", "Amble Helper.app", "Contents");
       mkdirSync(helper, { recursive: true });
       const config = load(readFileSync(path.join(__dirname, "electron-builder.yml"), "utf8"));
@@ -192,7 +192,7 @@ test("Mac bundle and helper references match the actual builder identity resolve
   const config = load(readFileSync(path.join(__dirname, "electron-builder.yml"), "utf8"));
   const metadata = JSON.parse(readFileSync(path.join(__dirname, "package.json"), "utf8"));
   const appInfo = new AppInfo({ config, metadata }, undefined, config.mac);
-  assert.equal(appInfo.productFilename, "Lyre Foundation");
+  assert.equal(appInfo.productFilename, "Amble");
   assert.equal(appInfo.sanitizedProductName, "Amble");
   assert.match(config.mac.extendInfo.NSLocalNetworkUsageDescription, /^Amble /);
   assert.doesNotMatch(config.mac.extendInfo.NSLocalNetworkUsageDescription, /paseo/i);

@@ -36,8 +36,8 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
   general: [
     "settings.general.language.label",
     "settings.general.setup.label",
-    "settings.general.botsLayout.label",
-    "settings.general.botsLayout.description",
+    "settings.general.sidebarHaptics.label",
+    "settings.general.sidebarHaptics.description",
     "settings.general.syncSection",
   ],
   watch: [
@@ -192,8 +192,10 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
   daemon: [
     "settings.host.agents.resumeOnStartup.title",
     "settings.host.agents.idleRuntimeCleanup.title",
+    "agentLimit.title",
     "settings.host.daemon.restart.title",
     "dangerousCommands.title",
+    "sandboxTools.title",
     "agentProtections.title",
     "settings.hostSections.webAccess.label",
     "browserAgentAccess.label",
@@ -214,13 +216,19 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "botsSettings.activity",
     "botsSettings.botConnections",
     "botsSettings.computer",
-    "botsSettings.browser",
     "botsSettings.eachBot",
     "botsSettings.defaults",
   ],
   skills: ["settings.host.skills.sectionTitle"],
-  // Tools & prompts: the base rows, the saved MCP tools, then Amble Tools.
+  // Tools & prompts, in page order: the agent configuration rows, the saved MCP tools, then
+  // Amble Tools. Usage limits (Auto Restart) is a hardcoded row with no indexed copy, so it is
+  // not findable from search; add it here once its copy moves into i18n.
   tools: [
+    // Instructions, Agent tools and Orchestration skills.
+    "settings.host.tools.instructionsTitle",
+    "settings.host.tools.toolsTitle",
+    "settings.host.skills.sectionTitle",
+    // The saved MCP tools.
     "settings.aiAgents.tools.title",
     "settings.aiAgents.tools.add",
     "settings.aiAgents.tools.pasteAConfig",
@@ -251,10 +259,5 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
   ],
   addons: ["settings.hostSections.addons"],
   "remote-desktop": ["settings.hostSections.remoteDesktop"],
-  voice: [
-    "settings.voice.modeLabel",
-    "settings.voice.dictation.title",
-    "settings.voice.hostedSection",
-    "settings.voice.testAudio",
-  ],
+  voice: ["settings.voice.modeLabel", "settings.voice.dictation.title", "settings.voice.testAudio"],
 };

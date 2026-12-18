@@ -6,6 +6,8 @@ export interface ProviderInstallationHost {
     source: "managed" | "system" | "custom" | "missing";
     /** Private host-only receipt metadata; never included in the public snapshot. */
     installedRevision?: number | null;
+    /** Amble's own copy whose program file is gone; reinstalling repairs it. Host-only. */
+    missing?: boolean;
   }>;
   configuration(provider: string): Promise<string>;
   activate(

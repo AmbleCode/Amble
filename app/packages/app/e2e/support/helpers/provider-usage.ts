@@ -111,8 +111,16 @@ export async function installProviderUsageFixture(
       payloads.flatMap((payload) => payload.providers.map((provider) => provider.providerId)),
     ),
   ].map((provider) => ({ provider, enabled: true, status: "ready" })),
+  options: {
+    /**
+     * Serve the next host payload only to an explicit refresh. The page may read host usage
+     * more than once on its own, and those reads must not use up the scripted refresh answer.
+     */
+    advanceHostPayloadOnRefresh?: boolean;
+  } = {},
 ): Promise<ProviderUsageFixture> {
   let requests = 0;
+  let hostRefreshes = 0;
   let hostRequests = 0;
   let agentRequests = 0;
   const switchedOff = new Set<string>(
@@ -183,12 +191,19 @@ export async function installProviderUsageFixture(
           notifyAgentWaiters();
         } else {
           hostRequests += 1;
+          if (sessionMessage.forceRefresh === true) hostRefreshes += 1;
         }
         const requestId = sessionMessage.requestId;
         if (typeof requestId !== "string") {
           throw new Error("usage.list_reports.request missing requestId");
         }
-        const payload = payloadForRequest(agentScoped ? agentRequests : hostRequests);
+        const payload = payloadForRequest(
+          agentScoped
+            ? agentRequests
+            : options.advanceHostPayloadOnRefresh
+              ? hostRefreshes + 1
+              : hostRequests,
+        );
         notifyWaiters();
         ws.send(
           JSON.stringify({

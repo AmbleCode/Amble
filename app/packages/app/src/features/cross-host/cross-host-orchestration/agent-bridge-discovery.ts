@@ -11,10 +11,13 @@ import {
   type ExecutionGuards,
   type HostIdentity,
 } from "./agent-bridge-execution";
+import { fitBots, readHostBots } from "./agent-bridge-bots";
 
 const MAX_HOSTS = 4;
 // Leave room for filters/envelopes under the existing 16 KiB CLI response bound.
 const CATALOG_CHARACTER_BUDGET = 12_000;
+// A Bot list is read by an agent rather than the CLI, and a cut one hides whom to hand work to.
+const BOT_CATALOG_CHARACTER_BUDGET = 32_000;
 const DISCOVERY_TIMEOUT_MS = 40_000;
 const compact = (text: string) => stripSecretsFromText(text).slice(0, 200);
 
@@ -96,7 +99,7 @@ class HostDiscovery {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       return await Promise.race([
-        this.read(),
+        this.request.bots ? this.readBots() : this.read(),
         new Promise<never>((_, reject) => {
           timer = setTimeout(
             () => reject(new DiscoveryFailure("unavailable", "CROSS_HOST_DISCOVERY_TIMEOUT")),
@@ -109,6 +112,24 @@ class HostDiscovery {
     } finally {
       if (timer) clearTimeout(timer);
     }
+  }
+  private async readBots(): Promise<CrossHostAgentDiscoveryHost> {
+    await this.authorize();
+    const { bots, complete } = await readHostBots({
+      client: this.client!,
+      serverId: this.empty.serverId,
+      check: () => this.authorize(),
+      compact,
+    });
+    return fitBots(
+      {
+        ...this.empty,
+        status: "ok",
+        bots,
+        ...(complete ? {} : { code: "CROSS_HOST_DISCOVERY_PARTIAL" }),
+      },
+      this.characterBudget,
+    );
   }
   private async read(pageLimit?: number): Promise<CrossHostAgentDiscoveryHost> {
     await this.authorize();
@@ -234,7 +255,10 @@ export async function executeCrossHostAgentDiscovery(
     return crossHostFailure(request, "not_found", "CROSS_HOST_TARGET_NOT_FOUND");
   const offset = request.hostOffset ?? 0;
   const selected = hosts.slice(offset, offset + MAX_HOSTS);
-  const budget = Math.floor(CATALOG_CHARACTER_BUDGET / Math.max(1, selected.length));
+  const budget = Math.floor(
+    (request.bots ? BOT_CATALOG_CHARACTER_BUDGET : CATALOG_CHARACTER_BUDGET) /
+      Math.max(1, selected.length),
+  );
   const readers = selected.map(
     (host) => new HostDiscovery(request, host, getClient, guards, budget),
   );

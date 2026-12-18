@@ -48,6 +48,41 @@ test("keeps readiness platform-scoped and dispatches only opaque native target I
   expect(android.launch).toHaveBeenCalledTimes(1);
 });
 
+test("merges host device inventories without physical-device records", async () => {
+  const android = {
+    inspect: vi.fn(),
+    inspectDevices: vi.fn(async () => ({
+      devices: [
+        { id: "android_avd_1", platform: "android" as const, label: "Android emulator · Pixel_8" },
+      ],
+    })),
+    launch: vi.fn(),
+  };
+  const ios = {
+    inspect: vi.fn(),
+    inspectDevices: vi.fn(async () => ({
+      devices: [{ id: "ios_sim_1", platform: "ios" as const, label: "iPhone 16 / iOS 27.0" }],
+    })),
+    launch: vi.fn(),
+  };
+  const driver = composeNativePreviewDrivers(
+    android as NativeWorkspaceDriver,
+    ios as NativeWorkspaceDriver,
+  );
+  await expect(
+    driver.inspectDevices!({
+      root: "/project",
+      signal: new AbortController().signal,
+      authorize: () => true,
+    }),
+  ).resolves.toEqual({
+    devices: [
+      { id: "android_avd_1", platform: "android", label: "Android emulator · Pixel_8" },
+      { id: "ios_sim_1", platform: "ios", label: "iPhone 16 / iOS 27.0" },
+    ],
+  });
+});
+
 test("Wear routes to Android and retains its own readiness without requiring a Mac", async () => {
   const android = {
     supportsWearos: true,

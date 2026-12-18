@@ -1,23 +1,34 @@
 import { randomUUID } from "node:crypto";
 import type { BrowserRegistry, TabContents } from "../browser-automation/index.js";
+import type { BrowserWorkspaceScope } from "../browser-webviews/registry.js";
 import { CdpConnection } from "./cdp-connection.js";
 import { createCdpTab, type CdpTab } from "./cdp-tab.js";
 
 interface RealTab {
   browserId: string;
+  serverId: string;
   workspaceId: string;
   targetId: string;
   httpUrl: string;
   tab: CdpTab;
 }
 
+function scopeKey(scope: BrowserWorkspaceScope): string {
+  return JSON.stringify([scope.serverId, scope.workspaceId]);
+}
+
 /** Tabs opened in the real-profile browser, addressable by the browser_* tools. */
 export class RealTabRegistry implements BrowserRegistry {
   private readonly tabs = new Map<string, RealTab>();
-  private readonly activeByWorkspace = new Map<string, string>();
+  private readonly activeByScope = new Map<string, string>();
   private nextContentsId = 1_000_000;
 
-  async open(input: { workspaceId: string; url: string; httpUrl: string }): Promise<string> {
+  async open(input: {
+    serverId: string;
+    workspaceId: string;
+    url: string;
+    httpUrl: string;
+  }): Promise<string> {
     const response = await fetch(`${input.httpUrl}/json/new?${encodeURIComponent(input.url)}`, {
       method: "PUT",
     });
@@ -35,12 +46,13 @@ export class RealTabRegistry implements BrowserRegistry {
     });
     this.tabs.set(browserId, {
       browserId,
+      serverId: input.serverId,
       workspaceId: input.workspaceId,
       targetId: target.id,
       httpUrl: input.httpUrl,
       tab,
     });
-    this.activeByWorkspace.set(input.workspaceId, browserId);
+    this.activeByScope.set(scopeKey(input), browserId);
     return browserId;
   }
 
@@ -80,28 +92,29 @@ export class RealTabRegistry implements BrowserRegistry {
     const entry = this.tabs.get(browserId);
     if (!entry) return;
     this.tabs.delete(browserId);
-    if (this.activeByWorkspace.get(entry.workspaceId) === browserId) {
-      this.activeByWorkspace.delete(entry.workspaceId);
+    if (this.activeByScope.get(scopeKey(entry)) === browserId) {
+      this.activeByScope.delete(scopeKey(entry));
     }
   }
 
   listRegisteredBrowserIds(): string[] {
     return [...this.tabs.keys()];
   }
-  listRegisteredBrowserIdsForWorkspace(workspaceId: string): string[] {
+  listRegisteredBrowserIdsForWorkspace(scope: BrowserWorkspaceScope): string[] {
     return [...this.tabs.values()]
-      .filter((t) => t.workspaceId === workspaceId)
+      .filter((t) => t.serverId === scope.serverId && t.workspaceId === scope.workspaceId)
       .map((t) => t.browserId);
   }
   getTabContents(browserId: string): TabContents | null {
     const entry = this.tabs.get(browserId);
     return entry && !entry.tab.contents.isDestroyed() ? entry.tab.contents : null;
   }
-  getBrowserWorkspaceId(browserId: string): string | null {
-    return this.tabs.get(browserId)?.workspaceId ?? null;
+  getBrowserScope(browserId: string): BrowserWorkspaceScope | null {
+    const entry = this.tabs.get(browserId);
+    return entry ? { serverId: entry.serverId, workspaceId: entry.workspaceId } : null;
   }
-  getWorkspaceActiveBrowserId(workspaceId: string): string | null {
-    return this.activeByWorkspace.get(workspaceId) ?? null;
+  getWorkspaceActiveBrowserId(scope: BrowserWorkspaceScope): string | null {
+    return this.activeByScope.get(scopeKey(scope)) ?? null;
   }
 }
 
@@ -111,19 +124,13 @@ export function combineRegistries(
   secondary: BrowserRegistry,
 ): BrowserRegistry {
   return {
-    listRegisteredBrowserIds: () => [
-      ...primary.listRegisteredBrowserIds(),
-      ...secondary.listRegisteredBrowserIds(),
-    ],
-    listRegisteredBrowserIdsForWorkspace: (workspaceId) => [
-      ...primary.listRegisteredBrowserIdsForWorkspace(workspaceId),
-      ...secondary.listRegisteredBrowserIdsForWorkspace(workspaceId),
+    listRegisteredBrowserIdsForWorkspace: (scope) => [
+      ...primary.listRegisteredBrowserIdsForWorkspace(scope),
+      ...secondary.listRegisteredBrowserIdsForWorkspace(scope),
     ],
     getTabContents: (id) => primary.getTabContents(id) ?? secondary.getTabContents(id),
-    getBrowserWorkspaceId: (id) =>
-      primary.getBrowserWorkspaceId(id) ?? secondary.getBrowserWorkspaceId(id),
-    getWorkspaceActiveBrowserId: (workspaceId) =>
-      secondary.getWorkspaceActiveBrowserId(workspaceId) ??
-      primary.getWorkspaceActiveBrowserId(workspaceId),
+    getBrowserScope: (id) => primary.getBrowserScope(id) ?? secondary.getBrowserScope(id),
+    getWorkspaceActiveBrowserId: (scope) =>
+      secondary.getWorkspaceActiveBrowserId(scope) ?? primary.getWorkspaceActiveBrowserId(scope),
   };
 }

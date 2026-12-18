@@ -1,12 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  type ClipboardEvent,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 import { createAssistantSelectionClipboardContent } from "./content.web";
 
@@ -22,6 +15,34 @@ export function AssistantSelectionCopySurface({
   style,
 }: AssistantSelectionCopySurfaceProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
+
+  // Chromium aims a copy event at the visible selection, not the DOM range. A
+  // selection of only an SVG formula has none, so the event lands on the preceding
+  // text or on the body. Listen on the document and go by where the range is.
+  useEffect(() => {
+    const onCopy = (event: ClipboardEvent) => {
+      const surface = surfaceRef.current;
+      const selection = window.getSelection();
+      if (
+        event.defaultPrevented ||
+        !event.clipboardData ||
+        !surface ||
+        !selection?.rangeCount ||
+        !surface.contains(selection.getRangeAt(0).commonAncestorContainer) ||
+        (event.target instanceof Element &&
+          event.target.closest("input, textarea, [contenteditable]"))
+      ) {
+        return;
+      }
+      const content = createAssistantSelectionClipboardContent(selection);
+      if (!content) return;
+      event.preventDefault();
+      event.clipboardData.setData("text/plain", content.plainText);
+      event.clipboardData.setData("text/html", content.html);
+    };
+    document.addEventListener("copy", onCopy);
+    return () => document.removeEventListener("copy", onCopy);
+  }, []);
 
   useEffect(() => {
     const surface = surfaceRef.current;
@@ -80,24 +101,8 @@ export function AssistantSelectionCopySurface({
     };
   }, []);
 
-  const handleCopy = useCallback((event: ClipboardEvent<HTMLDivElement>) => {
-    const content = createAssistantSelectionClipboardContent(window.getSelection());
-    if (!content) {
-      return;
-    }
-
-    event.preventDefault();
-    event.clipboardData.setData("text/plain", content.plainText);
-    event.clipboardData.setData("text/html", content.html);
-  }, []);
-
   return (
-    <div
-      ref={surfaceRef}
-      data-assistant-selection-copy-surface="true"
-      onCopy={handleCopy}
-      style={DISPLAY_CONTENTS}
-    >
+    <div ref={surfaceRef} data-assistant-selection-copy-surface="true" style={DISPLAY_CONTENTS}>
       <View style={style}>{children}</View>
     </div>
   );

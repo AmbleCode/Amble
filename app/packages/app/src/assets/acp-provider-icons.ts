@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Vendored ACP provider SVG assets.
 
 export const ACP_PROVIDER_ICON_SVGS = {

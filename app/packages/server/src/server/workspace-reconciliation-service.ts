@@ -1,4 +1,5 @@
-import { realpath, watch as watchPath } from "node:fs";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { realpath } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { stat } from "node:fs/promises";
 import { promisify } from "node:util";
@@ -22,6 +23,7 @@ import {
 import { workspaceIdsForProjects } from "./workspace-directory.js";
 import { CheckoutReadSession } from "../utils/checkout-read-session.js";
 import { getGitCommonDirForWorktreeRoot } from "../utils/worktree-metadata.js";
+import { watchDirectory } from "../utils/watch-directory.js";
 import { deriveProjectKey } from "./project-key.js";
 
 const resolveRealpath = promisify(realpath);
@@ -71,7 +73,7 @@ const systemClock: ReconciliationClock = {
 };
 
 const watchProjectRoot: ProjectRootWatch = (rootPath, options, onChange, onError) => {
-  const watcher = watchPath(rootPath, options, onChange);
+  const watcher = watchDirectory(rootPath, options, onChange);
   watcher.on("error", onError);
   return watcher;
 };

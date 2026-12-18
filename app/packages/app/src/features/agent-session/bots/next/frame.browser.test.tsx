@@ -1,11 +1,13 @@
 // The new Bots layout at its three widths, light and dark: the Bots column and the chat, with the
 // right pane while it has something to show, on a wide window, the column and the chat in between, and the tabs on a phone. Home takes
-// the chat's place while no Bot is open; on a phone its message box leads the Bots tab. The Bot
+// the chat's place while no Bot is open; on a phone it is the Bots tab. The Bot
 // panel opens in the right pane, or in the chat's place where there is none.
 import React, { act } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -17,8 +19,9 @@ import { setBotsLocale, type BotsLocale } from "../kit/strings";
 import { botsColor } from "../kit/tokens";
 import { emptyDotsData, type DotsData } from "../model";
 import { BotsFrame } from "./frame";
-import * as layoutSetting from "./preview-setting";
-import { resetBotsLayoutForTests, useBotsLayoutPreference } from "./switch";
+import { BotsSafeArea } from "./safe-area";
+
+vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
 
@@ -201,6 +204,7 @@ async function mount(
   props: Partial<React.ComponentProps<typeof BotsFrame>>,
   width: number,
   mode: "light" | "dark" = "light",
+  insets = { top: 0, right: 0, bottom: 0, left: 0 },
 ) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   appearance.mode = mode;
@@ -214,20 +218,19 @@ async function mount(
   document.body.append(container);
   const root = createRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const openInCurrent = vi.fn();
   await act(async () =>
     root.render(
       <CommandCenterProvider>
         <QueryClientProvider client={client}>
           <ReducedMotionConfig mode={ReduceMotion.Always} />
           <SharedScreenTheme>
-            <BotsFrame
-              data={saved()}
-              hostId={null}
-              linkedBotId={null}
-              openInCurrent={openInCurrent}
-              {...props}
-            />
+            <SafeAreaInsetsContext.Provider value={insets}>
+              <BottomSheetModalProvider>
+                <BotsSafeArea>
+                  <BotsFrame data={saved()} hostId={null} linkedBotId={null} {...props} />
+                </BotsSafeArea>
+              </BottomSheetModalProvider>
+            </SafeAreaInsetsContext.Provider>
           </SharedScreenTheme>
         </QueryClientProvider>
       </CommandCenterProvider>,
@@ -237,7 +240,6 @@ async function mount(
     await act(async () => root.unmount());
     container.remove();
   };
-  return { openInCurrent };
 }
 
 function testId(id: string): HTMLElement | null {
@@ -296,12 +298,10 @@ describe("the new Bots layout", () => {
         tab.getAttribute("aria-label"),
       );
       expect(tabs).toEqual(["Bots", "Chats", "Needs you"]);
-      // A phone opens on the list, not on a chat it was not asked for, with Home's message box
-      // leading it; Needs you is its own tab.
-      expect(testId("bots-next-column")).not.toBeNull();
+      // A phone opens on Home, not on a chat it was not asked for; Needs you is its own tab.
+      expect(testId("bots-next-column")).toBeNull();
       expect(testId("bots-next-chat")).toBeNull();
-      const column = testId("bots-next-column")!;
-      expect(column.contains(testId("bot-home-start"))).toBe(true);
+      expect(testId("bots-next-home-page")!.contains(testId("bot-home-start"))).toBe(true);
       expect(testId("bots-next-home")).toBeNull();
       await page.getByRole("tab", { name: "Chats" }).click();
       // The Chats tab is the shared Chats list (its search field), no longer a placeholder.
@@ -311,45 +311,71 @@ describe("the new Bots layout", () => {
       // With no computer that keeps Bots, Needs you says so rather than asking one.
       await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();
       await page.getByRole("tab", { name: "Bots" }).click();
-      await expect.element(page.getByTestId("bots-next-column")).toBeVisible();
+      await expect.element(page.getByTestId("bots-next-home-page")).toBeVisible();
     });
   }
 
   for (const width of [1440, 390]) {
-    it(`${width}px: the column's foot holds exactly Chats, Scheduled & activity and Memories & research`, async () => {
-      const showBotsSettings = vi.fn();
-      await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings }, width);
+    const phone = width < 600;
+    it(`${width}px: the foot holds Chats, Scheduled & activity, Memories & research and More`, async () => {
+      // A Bot is open beside a wide column: the foot is the same three icons and More.
+      await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings: vi.fn() }, width);
       const foot = testId("bot-navigation-footer")!;
-      const entries = [...foot.querySelectorAll<HTMLElement>("button")];
+      const entries = [...foot.querySelectorAll<HTMLElement>("button, [role='button']")];
       expect(entries.map((node) => node.dataset.testid)).toEqual(
-        width < 600
-          ? ["bot-footer-schedules", "bot-footer-knowledge"]
-          : ["bot-footer-chats", "bot-footer-schedules", "bot-footer-knowledge"],
+        ["chats", "schedules", "knowledge", "more"].map((name) => `bot-footer-${name}`),
       );
-      expect(entries.map((node) => node.getAttribute("aria-label"))).toEqual(
-        width < 600
-          ? ["Scheduled & activity", "Memories & research"]
-          : ["Chats", "Scheduled & activity", "Memories & research"],
-      );
-      expect(testId("bot-footer-settings")).toBeNull();
-      expect(foot.contains(testId("bots-next-open-amble-tools"))).toBe(false);
+      expect(entries.map((node) => node.getAttribute("aria-label"))).toEqual([
+        "Chats",
+        "Scheduled & activity",
+        "Memories & research",
+        "More",
+      ]);
+      expect(testId("bot-footer-call")).toBeNull();
+      expect(testId("bots-next-open-amble-tools")).toBeNull();
+      for (const name of ["spaces", "settings"]) {
+        expect(testId(`bot-footer-${name}`)).toBeNull();
+      }
+      await page.getByTestId("bot-footer-more").click();
+      await expect.element(page.getByTestId("bot-footer-spaces")).toBeVisible();
+      await expect.element(page.getByTestId("bot-footer-settings")).toBeVisible();
+      expect(testId("bot-footer-spaces")!.textContent).toContain("Spaces");
+      expect(testId("bot-footer-settings")!.textContent).toContain("Bots settings");
+      expect(testId("bot-footer-backups")).toBeNull();
+      // A phone's More is a sheet, under its own title; desktop's is a menu with no title.
+      expect(page.getByText("More", { exact: true }).query() !== null).toBe(phone);
     });
 
-    it(`${width}px: Amble tools open from the add menu once Bots settings can be opened`, async () => {
-      await mount({ data: saved({ selectedDotId: "writer" }) }, width);
-      expect(testId("bots-next-open-amble-tools")).toBeNull();
-      await cleanup?.();
-      cleanup = null;
-      const showBotsSettings = vi.fn();
-      await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings }, width);
-      await page.getByTestId("bot-board-add").click();
-      // The list is a bottom sheet on a phone, which the test runner does not draw; the wide
-      // window's list is.
-      await page.getByTestId("bots-next-open-amble-tools").click();
-      if (width < 600) return;
-      await page.getByTestId("bots-next-amble-tool-settings").click();
-      expect(showBotsSettings).toHaveBeenCalledTimes(1);
+    it(`${width}px: More opens Spaces`, async () => {
+      await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings: vi.fn() }, width);
+      await page.getByTestId("bot-footer-more").click();
+      await page.getByTestId("bot-footer-spaces").click();
+      await expect
+        .poll(() => document.querySelector('[data-testid^="bots-next-amble-spaces"]'), {
+          timeout: 8000,
+        })
+        .not.toBeNull();
+      expect(testId("bot-footer-spaces")).toBeNull();
     });
+
+    it(`${width}px: More opens Bots settings`, async () => {
+      const showBotsSettings = vi.fn();
+      await mount({ showBotsSettings }, width);
+      await page.getByTestId("bot-footer-more").click();
+      await page.getByTestId("bot-footer-settings").click();
+      await expect.poll(() => showBotsSettings.mock.calls.length).toBe(1);
+    });
+
+    if (phone) {
+      it(`${width}px: the foot's Chats opens the Chats tab`, async () => {
+        await mount({ showBotsSettings: vi.fn() }, width);
+        await page.getByTestId("bot-footer-chats").click();
+        await expect.element(page.getByPlaceholder("Search chats")).toBeVisible();
+        await expect
+          .element(page.getByRole("tab", { name: "Chats" }))
+          .toHaveAttribute("aria-selected", "true");
+      });
+    }
   }
 
   const rightEdge = (id: string) => testId(id)!.getBoundingClientRect().right;
@@ -378,47 +404,6 @@ describe("the new Bots layout", () => {
     expect(rightEdge("bots-next-chat")).toBeCloseTo(window.innerWidth, 0);
   });
 
-  function LayoutState() {
-    return <div data-testid="layout-state">{String(useBotsLayoutPreference().on)}</div>;
-  }
-
-  for (const width of [1440, 390]) {
-    it(`${width}px: the Settings control goes to Legacy and back to New, New first`, async () => {
-      localStorage.clear();
-      resetBotsLayoutForTests();
-      const Row = layoutSetting.BotsLayoutSettingRow;
-      expect(Row).toBeDefined();
-      await page.viewport(width, 900);
-      const container = document.createElement("div");
-      document.body.append(container);
-      const root = createRoot(container);
-      cleanup = async () => {
-        await act(async () => root.unmount());
-        container.remove();
-        localStorage.clear();
-        resetBotsLayoutForTests();
-      };
-      vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-      await act(async () =>
-        root.render(
-          <>
-            <Row />
-            <LayoutState />
-          </>,
-        ),
-      );
-      const next = page.getByTestId("settings-bots-layout-next");
-      const legacy = page.getByTestId("settings-bots-layout-current");
-      await expect.element(page.getByTestId("layout-state")).toHaveTextContent("true");
-      await expect.element(next).toHaveAttribute("aria-selected", "true");
-      await legacy.click();
-      await expect.element(page.getByTestId("layout-state")).toHaveTextContent("false");
-      await expect.element(legacy).toHaveAttribute("aria-selected", "true");
-      await next.click();
-      await expect.element(page.getByTestId("layout-state")).toHaveTextContent("true");
-    });
-  }
-
   it("says when no computer that keeps Bots is connected", async () => {
     await mount({}, 1440);
     await expect
@@ -426,28 +411,22 @@ describe("the new Bots layout", () => {
       .toBeVisible();
   });
 
-  it("a Bot's chat opens its panel here, and the column's foot has no layout switch", async () => {
-    const { openInCurrent } = await mount(
-      { data: saved({ selectedDotId: "writer" }), hostId: "desk" },
-      1440,
-    );
+  it("a Bot's chat opens its panel here", async () => {
+    await mount({ data: saved({ selectedDotId: "writer" }), hostId: "desk" }, 1440);
     expect(
       page.getByText("Connect a computer that keeps Bots to see them here.").query(),
     ).toBeNull();
-    expect(testId("bots-next-turn-off")).toBeNull();
-    expect(page.getByText("Turn off the new layout").query()).toBeNull();
-    // The chat's own header opens this Bot's panel in the right pane, not the current layout.
+    // The chat's own header opens this Bot's panel in the right pane.
     expect(testId("fake-bot-panel")).toBeNull();
     await page.getByTestId("bots-next-chat-settings").click();
     await expect.element(page.getByTestId("fake-bot-panel")).toBeVisible();
     expect(testId("bots-next-right")!.contains(testId("fake-bot-panel"))).toBe(true);
     expect(testId("fake-bot-panel-dot")?.textContent).toBe("writer");
     expect(testId("fake-bot-panel-group")?.textContent).toBe("");
-    expect(openInCurrent).not.toHaveBeenCalled();
   });
 
-  it("1440px: settings opens and closes the Bot panel beside the chat; computer opens it at Computer", async () => {
-    const { openInCurrent } = await mount({ data: saved({ selectedDotId: "writer" }) }, 1440);
+  it("1440px: settings opens and closes the Bot panel beside the chat", async () => {
+    await mount({ data: saved({ selectedDotId: "writer" }) }, 1440);
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
     // Nothing is beside the chat until the panel is asked for.
     expect(testId("bots-next-right")).toBeNull();
@@ -461,14 +440,9 @@ describe("the new Bots layout", () => {
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
     await settings.click();
     expect(testId("fake-bot-panel")).toBeNull();
-    await page.getByTestId("bots-next-chat-computer").click();
-    await expect.element(page.getByTestId("fake-bot-panel-group")).toHaveTextContent("computer");
-    // Asking for Computer again keeps the panel open rather than closing it.
-    await page.getByTestId("bots-next-chat-computer").click();
-    await expect.element(page.getByTestId("fake-bot-panel-group")).toHaveTextContent("computer");
+    await settings.click();
     await page.getByTestId("fake-bot-panel-close").click();
     expect(testId("fake-bot-panel")).toBeNull();
-    expect(openInCurrent).not.toHaveBeenCalled();
   });
 
   it("800px: the Bot panel takes the chat's place, and Back to chat returns to the same chat", async () => {
@@ -488,8 +462,8 @@ describe("the new Bots layout", () => {
   it("390px: a pushed chat's settings open the Bot panel over it, with Back to chat", async () => {
     await mount({ linkedBotId: "writer" }, 390);
     await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
-    await page.getByTestId("bots-next-chat-computer").click();
-    await expect.element(page.getByTestId("fake-bot-panel-group")).toHaveTextContent("computer");
+    await page.getByTestId("bots-next-chat-settings").click();
+    await expect.element(page.getByTestId("fake-bot-panel")).toBeVisible();
     expect(document.querySelector('[role="tablist"]')).toBeNull();
     await page.getByTestId("bots-next-bot-panel-back").click();
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
@@ -591,21 +565,19 @@ describe("the new Bots layout", () => {
     await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
     expect(sharedNavigation.getState().stack.map((entry) => entry.view)).toEqual(["bots"]);
     await page.getByRole("button", { name: "Back" }).click();
-    await expect.element(page.getByTestId("bots-next-column")).toBeVisible();
+    await expect.element(page.getByTestId("bots-next-home-page")).toBeVisible();
   });
 
-  it("says so when a shared screen asks for a place the layout does not show yet", async () => {
+  it("says so when a shared screen asks for a place Bots does not have", async () => {
     await mount({}, 1440);
     await act(async () => router.push("/rules"));
-    await expect
-      .element(page.getByText("This part is not in the new layout yet.").first())
-      .toBeVisible();
+    await expect.element(page.getByText("That is not part of Amble's Bots.").first()).toBeVisible();
     expect(sharedNavigation.getState().stack.map((entry) => entry.view)).toEqual(["bots"]);
   });
 
   for (const width of [1440, 390]) {
     it(`${width}px: Home's Continue opens the chosen Bot's chat with the message, sending nothing`, async () => {
-      const { openInCurrent } = await mount({}, width);
+      await mount({}, width);
       const input = page.getByTestId("bot-home-input");
       await expect.element(page.getByTestId("bot-home-continue")).toBeDisabled();
       // Nothing is chosen for the person: a message alone does not go anywhere.
@@ -615,7 +587,6 @@ describe("the new Bots layout", () => {
       await expect.element(page.getByTestId("bot-home-continue")).toBeEnabled();
       await page.getByTestId("bot-home-continue").click();
       // The chat opens here, with the message in its composer and nothing sent.
-      expect(openInCurrent).not.toHaveBeenCalled();
       await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
       await expect
         .element(page.getByTestId("fake-text-request"))
@@ -623,6 +594,27 @@ describe("the new Bots layout", () => {
       await expect.element(page.getByTestId("fake-start-composer")).toBeVisible();
     });
   }
+
+  it("390px: every place stays under the status bar, and the tabs above the home indicator", async () => {
+    const insets = { top: 62, right: 0, bottom: 34, left: 0 };
+    await mount({ data: saved({ selectedDotId: "writer" }) }, 390, "dark", insets);
+    const below = (node: Element) =>
+      expect(node.getBoundingClientRect().top).toBeGreaterThanOrEqual(insets.top);
+    below(testId("bot-home-start")!);
+    for (const tab of document.querySelectorAll('[role="tab"]')) {
+      expect(tab.getBoundingClientRect().bottom).toBeLessThanOrEqual(900 - insets.bottom);
+    }
+    await page.getByRole("tab", { name: "Chats" }).click();
+    await expect.element(page.getByPlaceholder("Search chats")).toBeVisible();
+    below(page.getByPlaceholder("Search chats").element());
+    await page.getByRole("tab", { name: "Needs you" }).click();
+    await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();
+    below(testId("bots-next-needs-you-empty")!);
+    await page.getByRole("tab", { name: "Bots" }).click();
+    await page.getByTestId("bot-writer").click();
+    await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
+    below(testId("bots-next-chat-back")!);
+  });
 
   it("offers Home at the column's foot only while something waits; a Needs you link still opens it", async () => {
     await mount({ data: saved({ selectedDotId: "writer" }), hostId: "desk" }, 1440);
@@ -633,9 +625,10 @@ describe("the new Bots layout", () => {
     cleanup = null;
     await mount({ data: saved({ selectedDotId: "writer" }) }, 1440);
     await act(async () => router.push("/approvals"));
-    await expect.element(page.getByTestId("bot-home-start")).toBeVisible();
-    // With no computer that keeps Bots, Home's Needs you says so rather than asking one.
+    // With no computer that keeps Bots, Needs you says so rather than asking one.
     await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();
+    await page.getByTestId("bots-next-home").getByRole("button", { name: "Bots" }).click();
+    await expect.element(page.getByTestId("bot-home-start")).toBeVisible();
     await page.getByRole("button", { name: "Back to chat" }).click();
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
     expect(testId("bots-next-home")).toBeNull();
@@ -724,9 +717,9 @@ describe("the new Bots layout in another language, and without a mouse", () => {
     }
   }
 
-  it("390px at one and a half times the text size: the column still fits", async () => {
+  it("390px at one and a half times the text size: Home still fits", async () => {
     await mount({ data: saved({ selectedDotId: "writer" }) }, 390);
-    const column = testId("bots-next-column")!;
+    const column = testId("bots-next-home-page")!;
     const holder = column.parentElement!;
     holder.style.zoom = "1.5";
     expect(holder.scrollWidth).toBeLessThanOrEqual(holder.clientWidth + 1);

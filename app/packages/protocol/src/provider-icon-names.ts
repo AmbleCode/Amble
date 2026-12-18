@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export const BUILTIN_PROVIDER_ICON_NAMES = [
   "antigravity",
   "claude",

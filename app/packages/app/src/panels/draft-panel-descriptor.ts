@@ -7,8 +7,10 @@ import { SquarePen } from "lucide-react-native";
 import { isCreateFlowAwaitingDraftHandoff, useCreateFlowStore } from "@/stores/create-flow-store";
 import { draftTabLabel } from "@/panels/tab-labels";
 
+import type { WorkspaceDraftTabSetup } from "@/workspace-tabs/model";
+
 export function useDraftPanelDescriptor(
-  target: { kind: "draft"; draftId: string },
+  target: { kind: "draft"; draftId: string; setup?: WorkspaceDraftTabSetup },
   context: { serverId: string },
 ) {
   const createDescriptorState = useCreateFlowStore(
@@ -26,16 +28,21 @@ export function useDraftPanelDescriptor(
       return { isCreating: true, pendingPrompt: pending?.text };
     }),
   );
-  return buildDraftPanelDescriptor({ ...createDescriptorState, icon: SquarePen });
+  return buildDraftPanelDescriptor({
+    ...createDescriptorState,
+    icon: SquarePen,
+    isSideChat: Boolean(target.setup?.sideChat),
+  });
 }
 
 export function buildDraftPanelDescriptor(input: {
   isCreating: boolean;
   pendingPrompt?: string | null;
   icon: ComponentType<PanelIconProps>;
+  isSideChat?: boolean;
 }): PanelDescriptor {
-  const { icon, isCreating, pendingPrompt } = input;
-  const newAgentLabel = i18n.t("panels.draft.newAgent");
+  const { icon, isCreating, pendingPrompt, isSideChat = false } = input;
+  const newAgentLabel = isSideChat ? i18n.t("sideChat.tabTitle") : i18n.t("panels.draft.newAgent");
   const creatingLabel = draftTabLabel({ isCreating, pendingPrompt, newAgentLabel });
   if (isCreating) {
     return {

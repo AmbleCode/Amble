@@ -51,6 +51,30 @@ export function toPermissionResponseItem(
   };
 }
 
+/** Find the one pending request an ID or ID prefix names; refuse a prefix shared by several. */
+export function findPermissionRequest(
+  pending: readonly AgentPermissionRequest[],
+  requestIdOrPrefix: string,
+): AgentPermissionRequest {
+  const exact = pending.find((permission) => permission.id === requestIdOrPrefix);
+  if (exact) return exact;
+  const matches = pending.filter((permission) => permission.id.startsWith(requestIdOrPrefix));
+  if (matches.length === 1) return matches[0];
+  const error: CommandError =
+    matches.length === 0
+      ? {
+          code: "PERMISSION_NOT_FOUND",
+          message: `Permission request not found: ${requestIdOrPrefix}`,
+          details: `Available requests: ${pending.map((p) => p.id.slice(0, 8)).join(", ")}`,
+        }
+      : {
+          code: "AMBIGUOUS_PERMISSION_ID",
+          message: `Permission request ID is ambiguous: ${requestIdOrPrefix}. Nothing was changed.`,
+          details: `Matching requests: ${matches.map((p) => p.id).join(", ")}`,
+        };
+  throw error;
+}
+
 export type PermitAllowResult = ListResult<PermissionResponseItem>;
 
 export interface PermitAllowOptions extends CommandOptions {
@@ -133,18 +157,8 @@ export function createAllowCommand(connect: PermitClientConnector = connectToDae
         // --all flag is kept as an explicit alias for clarity
         permissionsToAllow = pendingPermissions;
       } else {
-        // Find permission by ID prefix
-        const permission = pendingPermissions.find((p) => p.id === reqId || p.id.startsWith(reqId));
-        if (!permission) {
-          await client.close();
-          const error: CommandError = {
-            code: "PERMISSION_NOT_FOUND",
-            message: `Permission request not found: ${reqId}`,
-            details: `Available requests: ${pendingPermissions.map((p) => p.id.slice(0, 8)).join(", ")}`,
-          };
-          throw error;
-        }
-        permissionsToAllow = [permission];
+        // The catch below closes the connection when no single request matches.
+        permissionsToAllow = [findPermissionRequest(pendingPermissions, reqId)];
       }
 
       // Allow permissions

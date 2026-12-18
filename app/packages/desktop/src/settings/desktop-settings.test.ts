@@ -89,7 +89,41 @@ describe("desktop-settings", () => {
         keepRunningAfterQuit: false,
       },
       browser: { useRealProfile: false },
+      background: DEFAULT_DESKTOP_SETTINGS.background,
+      screenAsk: DEFAULT_DESKTOP_SETTINGS.screenAsk,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
+    });
+  });
+
+  it("keeps a turned-off shortcut and refuses keys that typing could set off", async () => {
+    const userDataPath = await createTempUserDataDir();
+    directories.add(userDataPath);
+    const store = createDesktopSettingsStore({ userDataPath });
+    const seen: unknown[] = [];
+    store.subscribe((settings) => seen.push(settings.background));
+
+    await store.patch({ background: { quickAskShortcut: null, keepRunningWhenClosed: false } });
+    await store.patch({ background: { quickAskShortcut: "Shift+A" } });
+
+    const expected = {
+      keepRunningWhenClosed: false,
+      quickAskShortcut: null,
+      keepAwakeWhileAgents: false,
+    };
+    expect((await createDesktopSettingsStore({ userDataPath }).get()).background).toEqual(expected);
+    expect(seen).toEqual([expected, expected]);
+  });
+
+  it("defaults keep awake while agents work off and persists an explicit choice", async () => {
+    const userDataPath = await createTempUserDataDir();
+    directories.add(userDataPath);
+    const store = createDesktopSettingsStore({ userDataPath });
+    expect((await store.get()).background.keepAwakeWhileAgents).toBe(false);
+
+    await store.patch({ background: { keepAwakeWhileAgents: true } });
+    expect((await createDesktopSettingsStore({ userDataPath }).get()).background).toEqual({
+      ...DEFAULT_DESKTOP_SETTINGS.background,
+      keepAwakeWhileAgents: true,
     });
   });
 
@@ -127,6 +161,8 @@ describe("desktop-settings", () => {
         keepRunningAfterQuit: false,
       },
       browser: { useRealProfile: false },
+      background: DEFAULT_DESKTOP_SETTINGS.background,
+      screenAsk: DEFAULT_DESKTOP_SETTINGS.screenAsk,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
     expect(files).toEqual(["desktop-settings.json"]);
@@ -386,6 +422,8 @@ describe("desktop-settings", () => {
         keepRunningAfterQuit: false,
       },
       browser: { useRealProfile: false },
+      background: DEFAULT_DESKTOP_SETTINGS.background,
+      screenAsk: DEFAULT_DESKTOP_SETTINGS.screenAsk,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
     expect(ignoredSecondMigration).toEqual(migrated);
@@ -436,6 +474,8 @@ describe("desktop-settings", () => {
       notifications: { playSound: false },
       daemon: { manageBuiltInDaemon: true, keepRunningAfterQuit: false },
       browser: { useRealProfile: false },
+      background: DEFAULT_DESKTOP_SETTINGS.background,
+      screenAsk: DEFAULT_DESKTOP_SETTINGS.screenAsk,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
   });

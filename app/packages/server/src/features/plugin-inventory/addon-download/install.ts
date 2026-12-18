@@ -16,6 +16,8 @@ const PLUGIN_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u;
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]{1,40})?$/u;
 const SHA256 = /^[a-f0-9]{64}$/u;
 const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024;
+// The Video editor carries its models so that nothing is fetched from a third party when it runs.
+const LARGER_ARCHIVES: Readonly<Record<string, number>> = { "video-editor": 150 * 1024 * 1024 };
 const MAX_CHECKSUM_BYTES = 256 * 1024;
 const MAX_ENTRIES = 4_000;
 const MAX_EXPANDED_BYTES = 200 * 1024 * 1024;
@@ -216,7 +218,7 @@ async function runInstall(input: InstallAddonInput): Promise<PluginListItem> {
       url: request.url,
       sha256: request.sha256,
       destination: archivePath,
-      maxBytes: MAX_ARCHIVE_BYTES,
+      maxBytes: LARGER_ARCHIVES[request.id] ?? MAX_ARCHIVE_BYTES,
       signal,
       fetcher: input.fetcher,
     });

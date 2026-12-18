@@ -13,7 +13,7 @@ export const botsHeadingsResources = {
     add: "Add",
     limit: "You have 64 projects, the most Amble keeps. Delete one to add another.",
     none: "In no project",
-    hint: "The bot is listed under each of its projects. A project groups bots and gives them no access.",
+    hint: "Grouping only. Gives no access.",
   },
   ar: {
     other: "بوتات أخرى",
@@ -28,7 +28,7 @@ export const botsHeadingsResources = {
     add: "إضافة",
     limit: "لديك 64 مشروعًا، وهو الحد الأقصى في Amble. احذف أحدها لإضافة آخر.",
     none: "ليس ضمن أي مشروع",
-    hint: "يظهر البوت تحت كل مشروع من مشاريعه. المشروع يجمع البوتات ولا يمنحها أي وصول.",
+    hint: "للتجميع فقط. لا يمنح أي وصول.",
   },
   es: {
     other: "Otros bots",
@@ -43,7 +43,7 @@ export const botsHeadingsResources = {
     add: "Añadir",
     limit: "Tienes 64 proyectos, el máximo que admite Amble. Elimina uno para añadir otro.",
     none: "En ningún proyecto",
-    hint: "El bot aparece bajo cada uno de sus proyectos. Un proyecto agrupa bots y no les da acceso.",
+    hint: "Solo agrupa. No da acceso.",
   },
   fr: {
     other: "Autres bots",
@@ -58,7 +58,7 @@ export const botsHeadingsResources = {
     add: "Ajouter",
     limit: "Vous avez 64 projets, le maximum dans Amble. Supprimez-en un pour en ajouter un autre.",
     none: "Dans aucun projet",
-    hint: "Le bot figure sous chacun de ses projets. Un projet regroupe des bots sans leur donner d’accès.",
+    hint: "Simple regroupement. Ne donne aucun accès.",
   },
   ja: {
     other: "その他のボット",
@@ -73,7 +73,7 @@ export const botsHeadingsResources = {
     add: "追加",
     limit: "プロジェクトは Amble の上限の 64 件です。追加するには 1 件削除してください。",
     none: "どのプロジェクトにも入っていません",
-    hint: "ボットは参加している各プロジェクトの下に表示されます。プロジェクトはボットをまとめるだけで、アクセス権は与えません。",
+    hint: "グループ分けのみ。アクセス権は付きません。",
   },
   ko: {
     other: "기타 봇",
@@ -88,7 +88,7 @@ export const botsHeadingsResources = {
     add: "추가",
     limit: "프로젝트가 Amble의 최대치인 64개입니다. 추가하려면 하나를 삭제하세요.",
     none: "속한 프로젝트 없음",
-    hint: "봇은 속한 프로젝트마다 그 아래에 표시됩니다. 프로젝트는 봇을 묶을 뿐 접근 권한을 주지 않습니다.",
+    hint: "분류용입니다. 접근 권한은 없습니다.",
   },
   "pt-BR": {
     other: "Outros bots",
@@ -103,7 +103,7 @@ export const botsHeadingsResources = {
     add: "Adicionar",
     limit: "Você tem 64 projetos, o máximo do Amble. Exclua um para adicionar outro.",
     none: "Em nenhum projeto",
-    hint: "O bot aparece em cada um dos projetos dele. Um projeto agrupa bots e não dá acesso a eles.",
+    hint: "Só agrupa. Não dá acesso.",
   },
   ru: {
     other: "Другие боты",
@@ -118,7 +118,7 @@ export const botsHeadingsResources = {
     add: "Добавить",
     limit: "У вас 64 проекта — это максимум в Amble. Удалите один, чтобы добавить другой.",
     none: "Ни в одном проекте",
-    hint: "Бот показан в каждом своём проекте. Проект объединяет ботов и не даёт им доступа.",
+    hint: "Только группировка. Доступа не даёт.",
   },
   uk: {
     other: "Інші боти",
@@ -133,7 +133,7 @@ export const botsHeadingsResources = {
     add: "Додати",
     limit: "У вас 64 проєкти — це максимум в Amble. Видаліть один, щоб додати інший.",
     none: "У жодному проєкті",
-    hint: "Бот показаний у кожному своєму проєкті. Проєкт об’єднує ботів і не надає їм доступу.",
+    hint: "Лише групування. Доступу не дає.",
   },
   "zh-CN": {
     other: "其他机器人",
@@ -148,6 +148,6 @@ export const botsHeadingsResources = {
     add: "添加",
     limit: "项目已达 Amble 上限 64 个。删除一个后才能再添加。",
     none: "未加入任何项目",
-    hint: "机器人会列在它所属的每个项目下。项目只用于分组，不授予任何访问权限。",
+    hint: "仅用于分组，不授予任何访问权限。",
   },
 } as const;

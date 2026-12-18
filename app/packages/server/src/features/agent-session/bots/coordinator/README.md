@@ -20,6 +20,9 @@ A Coordinator is a **Bot caller**:
   `request_browser_help`); owner-only tools refuse it (`remove_bot`, `manage_bots_space`, the
   runtime and computer control tools, Space fields on `assign_bot`).
 - `create_bot` is refused: it proposes roles and the person creates bots.
+- `get_bots_project` shows the project it coordinates (`coordinates: true`) although the project's
+  member list does not name it. That is read-only: changing the project or its members still needs
+  membership, so a Coordinator cannot widen its own hand-off or schedule reach.
 - `handoff_to_bot` reaches only the project's own bots (`coordinatorHandoffScope`).
 - The schedule tools (`list_schedules`, `inspect_schedule`, `pause_schedule`, `resume_schedule`,
   `update_schedule`, `run_schedule_once`, `schedule_logs`) reach only schedules of the project's live

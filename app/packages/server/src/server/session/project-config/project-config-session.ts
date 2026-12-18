@@ -1,6 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: planning runs only after the existing known-project read boundary.
 import { inspectPreviewLaunch } from "../../../features/app-development/app-preview/inspect.js";
+import {
+  discoverProjectScripts,
+  selectDefaultProjectScripts,
+} from "../../../features/knowledge-and-memory/project-scripts/index.js";
 import { resolve } from "path";
 import type pino from "pino";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
@@ -68,6 +72,7 @@ export class ProjectConfigSession {
     }
 
     const setupCommitStatus = await this.readSetupCommitStatus(repoRoot, result.config);
+    const scriptDiscovery = this.readScriptDiscovery(repoRoot, result.config);
     const previewPlan =
       msg.previewPort === undefined
         ? undefined
@@ -80,6 +85,7 @@ export class ProjectConfigSession {
         repoRoot,
         ok: true,
         config: result.config,
+        ...(scriptDiscovery === undefined ? {} : { scriptDiscovery }),
         ...(previewPlan === undefined ? {} : { previewPlan }),
         revision: result.revision,
         ...(setupCommitStatus === null
@@ -148,6 +154,24 @@ export class ProjectConfigSession {
     }
   }
 
+  /** What project settings can offer to add; nothing here is saved or run. */
+  private readScriptDiscovery(
+    repoRoot: string,
+    config: Parameters<typeof hasUncommittedWorktreeSetupChanges>[0]["currentConfig"],
+  ) {
+    try {
+      const allowPreview = !Object.values(config?.scripts ?? {}).some(
+        (entry) => entry.type === "service",
+      );
+      const scripts = discoverProjectScripts(repoRoot, { allowPreview });
+      if (Object.keys(scripts).length === 0) return undefined;
+      return { scripts, suggestedNames: Object.keys(selectDefaultProjectScripts(scripts)) };
+    } catch (error) {
+      this.logger.debug({ repoRoot, error }, "Could not discover project scripts");
+      return undefined;
+    }
+  }
+
   private async readPreviewPlan(repoRoot: string, port: number) {
     try {
       return await inspectPreviewLaunch(repoRoot, port);
@@ -202,6 +226,7 @@ export class ProjectConfigSession {
     );
     const root = await resolveProjectConfigRoot(requestedRoot, activeRoots);
     if (!root) return null;
+    if (root === requestedRoot) return root;
     // Authorization follows live registry state after alias IO, including archive/removal.
     const current = await this.projectRegistry.list();
     return current.some(

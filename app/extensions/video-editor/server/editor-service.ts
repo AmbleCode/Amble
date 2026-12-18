@@ -138,6 +138,37 @@ export class VideoEditorService {
     );
   }
 
+  /**
+   * Several operations as one history entry, so one undo reverts them all. `build` sees the
+   * document the edit applies to, inside the same transaction, and may refuse it by throwing.
+   */
+  async applyGroup(
+    scope: VideoEditorProjectScope,
+    context: PluginHandlerContext,
+    expectedRevision: number,
+    actor: EditorActor,
+    build: (document: EditorDocument) => { operations: EditorOperation[]; label: string },
+  ): Promise<EditorSnapshot> {
+    await this.selected(scope, context);
+    return this.projects.apply(scope, expectedRevision, actor, (document) => {
+      const { operations, label } = build(document);
+      let next = document;
+      for (const operation of operations) {
+        next = applyEditorOperation(next, operation, {
+          now: this.now(),
+          actor,
+          id: () => this.id(),
+        }).document;
+      }
+      if (next === document) return { document, label, changed: false };
+      return {
+        document: { ...next, revision: document.revision + 1, updatedAt: this.now() },
+        label,
+        changed: true,
+      };
+    });
+  }
+
   async undo(
     scope: VideoEditorProjectScope,
     context: PluginHandlerContext,
@@ -426,6 +457,24 @@ export class VideoEditorService {
         changed: true,
       };
     });
+  }
+
+  async listSharedContent(scope: VideoEditorProjectScope, context: PluginHandlerContext) {
+    await this.selected(scope, context);
+    const exports = await this.projects.listCompletedExports(scope);
+    return {
+      items: exports.slice(0, 256).map(({ job, output, title }) => ({
+        id: job.id,
+        title: `${title} (${output.name})`.slice(0, 200),
+        kind: "video" as const,
+        // Media keys are relative to the media store, which sits under the data directory.
+        file: `media/${output.key}`,
+        mimeType: output.mime === "video/mp4" ? ("video/mp4" as const) : ("video/webm" as const),
+        bytes: output.bytes,
+        durationSeconds: output.duration,
+        createdAt: job.updatedAt,
+      })),
+    };
   }
 
   async startExport(

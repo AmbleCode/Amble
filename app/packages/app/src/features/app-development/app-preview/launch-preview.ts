@@ -60,6 +60,7 @@ export async function launchWorkspacePreview(input: LaunchWorkspacePreviewInput)
       workspaceKey: input.workspaceKey,
       url: "about:blank",
       isCompact: input.isCompact,
+      replaceExisting: true,
       ...(input.alwaysNew ? { alwaysNew: true } : {}),
       remoteTarget: {
         serverId: input.serverId,
@@ -105,6 +106,7 @@ export async function launchWorkspacePreview(input: LaunchWorkspacePreviewInput)
       workspaceKey: input.workspaceKey,
       url: link,
       isCompact: input.isCompact,
+      replaceExisting: true,
       ...(input.alwaysNew ? { alwaysNew: true } : {}),
       ...(remoteTarget ? { remoteTarget } : {}),
     });

@@ -1,11 +1,14 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PaseoAgentQueueItem } from "@getpaseo/client";
+import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 import type { TFunction } from "i18next";
 import type { AgentQueueSnapshot } from "@/agent-queue";
+import { deviceLabel } from "@/features/queueing/host-queue/device-line";
 
 export interface QueueRowView {
   id: string;
-  icon: "agent" | "change_request" | null;
-  /** Who or what queued the message. Null for the user's own messages. */
+  icon: "agent" | "change_request" | "device" | null;
+  /** Who or what queued the message. Null for the user's own messages from this device. */
   label: string | null;
   preview: string;
   attachmentLabel: string | null;
@@ -13,12 +16,16 @@ export interface QueueRowView {
   switchLabel: string | null;
   canEdit: boolean;
   disabled: boolean;
+  /** Its place in the send order can change. */
+  movable: boolean;
 }
 
 export interface QueueView {
   /** In send order: the first row goes next. */
   rows: QueueRowView[];
   notice: string | null;
+  /** The message "Run now" sends, while the agent limit is what holds the queue. */
+  runNowId: string | null;
 }
 
 interface PresentQueueContext {
@@ -29,7 +36,10 @@ interface PresentQueueContext {
 }
 
 export function presentQueue(queue: AgentQueueSnapshot, context: PresentQueueContext): QueueView {
+  const next = queue.items.find((item) => item.state === "queued");
+  const waiting = Boolean(queue.waiting) && !queue.held && next !== undefined;
   return {
+    runNowId: waiting && next ? next.id : null,
     rows: queue.items.map((item) => ({
       id: item.id,
       ...presentSender(item, context),
@@ -43,9 +53,15 @@ export function presentQueue(queue: AgentQueueSnapshot, context: PresentQueueCon
         : null,
       canEdit: item.sender.kind === "user",
       disabled: item.state === "dispatching" || queue.busy.has(item.id),
+      movable: item.state !== "dispatching",
     })),
-    notice: queue.held && queue.items.length > 0 ? context.t("composer.queue.paused") : null,
+    notice: queueNotice(queue, waiting, context.t),
   };
+}
+
+function queueNotice(queue: AgentQueueSnapshot, waiting: boolean, t: TFunction): string | null {
+  if (queue.held && queue.items.length > 0) return t("composer.queue.paused");
+  return waiting ? t("agentLimit.waiting") : null;
 }
 
 function presentSender(
@@ -54,7 +70,10 @@ function presentSender(
 ): Pick<QueueRowView, "icon" | "label" | "preview"> {
   const { sender } = item;
   if (sender.kind === "user") {
-    return { icon: null, label: null, preview: item.text };
+    // A task mode travels as framing in the text; the row shows what the person wrote.
+    const preview = parseTaskModePrompt(item.text).text;
+    const label = deviceLabel(item, t);
+    return { icon: label ? "device" : null, label, preview };
   }
   if (sender.kind === "change_request_update") {
     const isMergeRequest = sender.url.includes("/merge_requests/");

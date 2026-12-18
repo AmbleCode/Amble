@@ -15,7 +15,11 @@ import { AccessManagement, type RunAccessAction } from "./access-management";
 import type { PairedEntry } from "./batch-access";
 
 const fixture = vi.hoisted(() => ({ mode: "dark", scale: 1 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@getpaseo/highlight")>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async (importOriginal) => ({
@@ -150,6 +154,7 @@ test.each([
           />,
         ),
       );
+      await page.getByRole("button", { name: "Select", exact: true }).click();
       await page.getByRole("button", { name: "Select all", exact: true }).click();
       const summary = page.getByTestId("pair-device-selection-summary").element();
       const actions = page.getByTestId("pair-device-selection-actions").element();
@@ -211,7 +216,10 @@ test.each([
         .element(page.getByText(/Requests finished. 13 of 13 grants revoked/))
         .toBeVisible();
       expect(revoke.mock.calls).toEqual(entries.map((entry) => [entry]));
-      await expect.element(page.getByRole("button", { name: "Done", exact: true })).toBeVisible();
+      // The selection toolbar behind the dialog also has a Done button; check the dialog's own.
+      await expect
+        .element(page.getByRole("dialog").getByRole("button", { name: "Done", exact: true }))
+        .toBeVisible();
     } finally {
       await act(async () => root.unmount());
       container.remove();

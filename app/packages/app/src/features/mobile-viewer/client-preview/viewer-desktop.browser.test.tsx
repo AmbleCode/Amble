@@ -5,7 +5,8 @@ import { page } from "vitest/browser";
 import { ViewerDesktopSection } from "./viewer-desktop";
 
 // No admitted HostRuntime client belongs to this private viewer fixture.
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeSnapshot: () => null,
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => false,
@@ -24,6 +25,12 @@ const fixture = vi.hoisted(() => ({
   })),
 }));
 vi.mock("@getpaseo/client/internal/daemon-client", () => ({
+  DaemonRpcError: class DaemonRpcError extends Error {
+    userMessage = "";
+  },
+  DaemonConnectionError: class DaemonConnectionError extends Error {
+    code = "DAEMON_CONNECTION_LOST";
+  },
   DaemonClient: class {
     getConnectionState = () => ({ status: "connected" });
     getConnectionRoute = () => ({ type: "relay", endpoint: "fixture-admitted-relay" });
