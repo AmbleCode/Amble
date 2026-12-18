@@ -4,7 +4,8 @@
 // conversation exists, it is the canonical agent panel with the app's queue, Stop and transcript.
 // The chat body, drafts, creation, recovery and host authority keep their existing owners.
 import { BotsBrowserPanelContext } from "../browser-panel";
-import { ArrowLeft, FolderOpen, MonitorPlay, PanelRight, Plus } from "lucide-react-native";
+import { ArrowLeft, Ellipsis, FolderOpen, MonitorPlay, PanelRight, Plus } from "lucide-react-native";
+import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
@@ -67,6 +68,7 @@ const BACK = buttonGlyph(ArrowLeft);
 const WatchIcon = buttonGlyph(MonitorPlay);
 const FilesIcon = buttonGlyph(FolderOpen);
 const SettingsIcon = buttonGlyph(PanelRight);
+const MoreIcon = buttonGlyph(Ellipsis);
 
 /** The Bot's face in the header, with the agent chats' status icon on it. */
 function ChatFace({ dot, status }: { dot: Dot; status: BotStatus }) {
@@ -373,10 +375,12 @@ function ChatCallButton({
   dot,
   selection,
   size,
+  hideLabel = false,
 }: {
   dot: Dot;
   selection: BotsConversationSelection | null;
   size: FrameWidth;
+  hideLabel?: boolean;
 }) {
   const { t } = useBotsStrings();
   return (
@@ -384,7 +388,7 @@ function ChatCallButton({
       dot={dot}
       serverId={selection?.serverId ?? ""}
       agentId={selection?.target?.kind === "agent" ? selection.target.agentId : null}
-      label={size === "compact" ? null : t("Call")}
+      label={size === "compact" || hideLabel ? null : t("Call")}
       testID="bots-next-chat-call"
     />
   );
@@ -426,12 +430,14 @@ function useChatExtras({
   selection,
   showBotPanel,
   setSelection,
+  hideExportLabel,
 }: {
   data: DotsData;
   dot: Dot;
   selection: BotsConversationSelection | null;
   showBotPanel: BotsChatProps["showBotPanel"];
   setSelection(next: BotsConversationSelection): void;
+  hideExportLabel?: boolean;
 }) {
   const linkedChat = selection ? linkedChatOf(data, selection) : null;
   const showChat = useCallback(
@@ -447,6 +453,7 @@ function useChatExtras({
     chat: linkedChat,
     showBotPanel,
     openChat: showChat,
+    hideExportLabel,
   });
   // A Coordinator's model is the project's, not picked per chat.
   const coordinator = Boolean(coordinatedProject(data, dot.id));
@@ -486,6 +493,7 @@ export function BotsChat({
   onCompanionRequestApplied,
 }: BotsChatProps) {
   const { t } = useBotsStrings();
+  const [moreOpen, setMoreOpen] = useState(false);
   const [selection, setSelection] = useState<BotsConversationSelection | null>(() =>
     selectionOf(data, dot.id),
   );
@@ -617,14 +625,17 @@ export function BotsChat({
     [],
   );
   const closeChat = useCallback(() => setSelection(null), []);
+  const hideInlineLabels = size !== "wide" || panelOpen;
   const { linkedChat, chatExport, coordinated, move } = useChatExtras({
     data,
     dot,
     selection,
     showBotPanel,
     setSelection,
+    hideExportLabel: hideInlineLabels,
   });
   const shownSelection = move.conversationOf(selection);
+  const moreHeader = useMemo(() => ({ title: t("More") }), [t]);
   const header = useMemo(
     () => (
       <View style={styles.sourceHeader}>
@@ -664,17 +675,36 @@ export function BotsChat({
             accessibilityLabel={t("New chat")}
             testID="bots-next-chat-new"
           >
-            {size === "compact" ? null : t("New chat")}
+            {hideInlineLabels ? null : t("New chat")}
           </Button>
-          <ChatCallButton dot={dot} selection={selection} size={size} />
-          <ChatCompanionButtons watch={watch} />
-          <ChatHeaderTools
-            action={chatExport.action}
-            data={data}
+          <ChatCallButton
             dot={dot}
-            chat={linkedChat}
-            startChat={newChat}
+            selection={selection}
+            size={size}
+            hideLabel={hideInlineLabels}
           />
+          {size === "compact" ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              leftIcon={MoreIcon}
+              onPress={() => setMoreOpen(true)}
+              accessibilityLabel={t("More")}
+              accessibilityState={{ expanded: moreOpen }}
+              testID="bots-next-chat-more"
+            />
+          ) : (
+            <>
+              <ChatCompanionButtons watch={watch} />
+              <ChatHeaderTools
+                action={chatExport.action}
+                data={data}
+                dot={dot}
+                chat={linkedChat}
+                startChat={newChat}
+              />
+            </>
+          )}
           <Button
             size="sm"
             variant="ghost"
@@ -686,6 +716,57 @@ export function BotsChat({
           />
         </View>
       </View>
+      {size === "compact" && moreOpen ? (
+        <AdaptiveModalSheet
+          visible
+          onClose={() => setMoreOpen(false)}
+          header={moreHeader}
+          testID="bots-next-chat-more-sheet"
+        >
+          <View style={styles.moreSheet} testID="bots-next-chat-more-actions">
+            {watch.started ? (
+              <Button
+                size="md"
+                variant="ghost"
+                leftIcon={WatchIcon}
+                onPress={() => {
+                  watch.toggle();
+                  setMoreOpen(false);
+                }}
+                accessibilityLabel={watch.open ? t("Hide computer view") : t("Watch computer")}
+                accessibilityState={watch.state}
+                testID="bots-next-chat-watch"
+              >
+                {watch.open ? t("Hide computer view") : t("Watch computer")}
+              </Button>
+            ) : null}
+            {watch.hasWorkspace ? (
+              <Button
+                size="md"
+                variant="ghost"
+                leftIcon={FilesIcon}
+                onPress={() => {
+                  watch.toggleFiles();
+                  setMoreOpen(false);
+                }}
+                accessibilityLabel={watch.filesOpen ? t("Hide files") : t("Files")}
+                accessibilityState={watch.filesState}
+                testID="bots-next-chat-files"
+              >
+                {watch.filesOpen ? t("Hide files") : t("Files")}
+              </Button>
+            ) : null}
+            <ChatHeaderTools
+              action={chatExport.menuAction}
+              data={data}
+              dot={dot}
+              chat={linkedChat}
+              startChat={newChat}
+              showLabels
+            />
+          </View>
+        </AdaptiveModalSheet>
+      ) : null}
       {chatExport.notice}
       {chatExport.space}
       {move.notice}
@@ -779,6 +860,7 @@ const styles = StyleSheet.create((theme) => ({
   startDock: { marginTop: "auto" },
   // The Source row keeps clear space above the docked composer card.
   sourceHeader: { paddingBottom: theme.spacing[2] },
+  moreSheet: { gap: theme.spacing[2], padding: theme.spacing[3], alignItems: "flex-start" },
   nameNeeded: {
     flexDirection: "row",
     flexWrap: "wrap",

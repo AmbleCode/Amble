@@ -141,4 +141,21 @@ describe("Bot directory", () => {
     expect(text).not.toContain("private");
     expect(directoryLines(entries[1]!)).toEqual([]);
   });
+
+  test("says the computer's name and not its server id when a resolver is supplied", () => {
+    const withComputer = structuredClone(data);
+    withComputer.dots[0]!.computerBinding = {
+      serverId: "host-1",
+      workspaceId: "w",
+      source: null,
+    };
+    const labelled = buildBotDirectory(withComputer, new Map(), (serverId) =>
+      serverId === "host-1" ? "Amble Test Computer" : null,
+    );
+    expect(labelled[0]!.keeps.computer).toBe("Amble Test Computer");
+    const text = directoryLines(labelled[0]!).join("\n");
+    expect(text).toContain("Runs on Amble Test Computer");
+    expect(text).not.toContain("host-1");
+    expect(buildBotDirectory(withComputer, new Map())[0]!.keeps.computer).toBe("host-1");
+  });
 });

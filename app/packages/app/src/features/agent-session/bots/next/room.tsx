@@ -160,6 +160,7 @@ export function RoomPane({
           visible
           onClose={closeSpace}
           header={header}
+          showCloseButton={false}
           desktopMaxWidth={960}
           desktopHeight="90%"
           snapPoints={SNAP_POINTS}

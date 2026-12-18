@@ -20,9 +20,11 @@ describe("the new Bots layout", () => {
   it("lays out for three widths", () => {
     expect(frameWidth(390, true)).toBe("compact");
     expect(frameWidth(1440, true)).toBe("compact");
+    expect(frameWidth(699, false)).toBe("compact");
+    expect(frameWidth(700, false)).toBe("medium");
     expect(frameWidth(800, false)).toBe("medium");
-    expect(frameWidth(1099, false)).toBe("medium");
-    expect(frameWidth(1100, false)).toBe("wide");
+    expect(frameWidth(1019, false)).toBe("medium");
+    expect(frameWidth(1020, false)).toBe("wide");
   });
 
   it("has the tabs Bots, Chats and Needs you, and no Account tab", () => {
