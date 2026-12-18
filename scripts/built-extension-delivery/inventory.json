@@ -319,6 +319,7 @@
         "THIRD_PARTY_NOTICES.md",
         "assets/ICONS-LICENSE.txt",
         "assets/icon.png",
+        "index.client.tsx",
         "index.server.ts",
         "package.json",
         "paseo-plugin.json",
