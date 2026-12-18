@@ -196,8 +196,11 @@ import {
 import { secureRendererResponse } from "./features/safety/renderer-security/index.js";
 import {
   bundledAddonsDirectory,
+  configuredPluginFolder,
   createAddonRuntimeServer,
 } from "./features/plugin-inventory/addon-runtime/index.js";
+import { createAddonCapture } from "./features/plugin-inventory/addon-capture/index.js";
+import { createAddonWebServer } from "./features/plugin-inventory/addon-web/index.js";
 import {
   clearPaseoBrowserProfile,
   deleteBrowserProfilePartitionDirectories,
@@ -1634,12 +1637,19 @@ async function bootstrap(): Promise<void> {
   }
 
   await app.whenReady();
+  const addonCapture = createAddonCapture({
+    session: session.defaultSession,
+    appOrigin: APP_TRUSTED_ORIGIN,
+    scheme: APP_SCHEME,
+  });
   installAppSessionPermissions(session.defaultSession, {
     trustedOrigin: APP_TRUSTED_ORIGIN,
     ...APP_WINDOW_PERMISSION_NEEDS,
+    addonFrames: addonCapture,
     externalProtocolPolicy,
     resolveParentWindow: (contents) => BrowserWindow.fromWebContents(contents),
   });
+  session.defaultSession.setDisplayMediaRequestHandler(addonCapture.displayMedia);
   await folderGrants?.restore();
   if (isMacStoreHost)
     closeRecipientConsent = registerRecipientConsentIpc(
@@ -1695,6 +1705,7 @@ async function bootstrap(): Promise<void> {
   void startAppUpdatePacing();
 
   const appDistDir = getAppDistDir();
+  const pluginFolder = (id: string) => configuredPluginFolder(resolvePaseoHome(process.env), id);
   const addonRuntime = createAddonRuntimeServer({
     addonsDirectory: bundledAddonsDirectory({
       isPackaged: app.isPackaged,
@@ -1703,9 +1714,23 @@ async function bootstrap(): Promise<void> {
     }),
     // Add-ons no longer ship with the app; their official downloads live in the daemon's home.
     downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
+    pluginFolder,
+  });
+  const addonWeb = createAddonWebServer({
+    addonsDirectory: bundledAddonsDirectory({
+      isPackaged: app.isPackaged,
+      resourcesPath: process.resourcesPath,
+      mainDirectory: __dirname,
+    }),
+    downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
+    pluginFolder,
+    ancestors: app.isPackaged ? [`${APP_SCHEME}:`] : [new URL(DEV_SERVER_URL).origin],
   });
   protocol.handle(APP_SCHEME, (request) => {
-    const { hostname: requestHost, pathname, search, hash } = new URL(request.url);
+    const url = new URL(request.url);
+    const addonPage = addonWeb.respond(url);
+    if (addonPage) return addonPage;
+    const { hostname: requestHost, pathname, search, hash } = url;
     if (requestHost.toLowerCase() !== "app") {
       return new Response("Not found", { status: 404 });
     }

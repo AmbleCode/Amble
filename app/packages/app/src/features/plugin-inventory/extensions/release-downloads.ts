@@ -1,3 +1,4 @@
+import { addonArchiveLimit } from "./archive-limit";
 import { builtExtensions } from "./built-catalog";
 import { registryFetch } from "./transport";
 
@@ -28,6 +29,7 @@ function releaseArchive(
   base: string,
   name: string,
   checksumAsset: string,
+  id: string,
 ): ReleasedExtension {
   if (
     asset.browser_download_url !== base + name ||
@@ -35,7 +37,7 @@ function releaseArchive(
     !/^sha256:[a-f0-9]{64}$/u.test(asset.digest) ||
     !Number.isSafeInteger(asset.size) ||
     (asset.size as number) <= 0 ||
-    (asset.size as number) > 50 * 1024 * 1024
+    (asset.size as number) > addonArchiveLimit(id)
   )
     throw invalid();
   return {
@@ -108,7 +110,13 @@ export function parseReleaseDownloads(value: unknown): ExtensionDownloads {
     const name = `${entry.id}-${entry.version}.zip`;
     const asset = official(assets, name);
     if (!asset) continue;
-    downloads[entry.id] = releaseArchive(asset, assets.base, name, "SHA256SUMS-extensions.txt");
+    downloads[entry.id] = releaseArchive(
+      asset,
+      assets.base,
+      name,
+      "SHA256SUMS-extensions.txt",
+      entry.id,
+    );
   }
   return downloads;
 }
@@ -129,7 +137,7 @@ export function parseTaggedReleaseDownload(value: unknown, tag: string): Extensi
     const checksums = checksumName(assets, entry.id);
     // A download without a published checksum is not offered.
     if (!checksums) continue;
-    downloads[entry.id] = releaseArchive(asset, assets.base, name, checksums);
+    downloads[entry.id] = releaseArchive(asset, assets.base, name, checksums, entry.id);
   }
   return downloads;
 }

@@ -171,6 +171,15 @@ class DeliveryTests(unittest.TestCase):
                 self.assertEqual(delivery.run(args, target), 2)
                 create_zip.assert_not_called()
 
+    def test_built_files_that_load_remote_code_are_named(self):
+        contents = {
+            "web/a.js": b'await import("https://example.invalid/x.js")',
+            "web/b.mjs": b'export * from "http://example.invalid/x.js"',
+            "web/c.js": b'importScripts(\'https://example.invalid/x.js\')',
+            "web/d.js": b'import("./local.js"); fetch("https://example.invalid/data"); const u = "https://example.invalid"',
+        }
+        self.assertEqual(delivery.remote_imports(contents, list(contents)), ["web/a.js", "web/b.mjs", "web/c.js"])
+
     def test_repository_inventory_classifies_every_package_directory(self):
         policy = json.loads((delivery.HERE / "inventory.json").read_text(encoding="utf-8"))
         delivery.check_classification(delivery.ROOT, policy)

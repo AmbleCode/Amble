@@ -13,7 +13,7 @@ vi.mock("@/hooks/use-settings", () => ({
   }),
 }));
 vi.mock("@/plugins/registry", () => {
-  const plugins = ["amble-design", "video-editor"].map((id) => ({
+  const plugins = ["amble-design", "video-editor", "notebooks"].map((id) => ({
     id,
     serverId: "host",
     locale: "en",
@@ -29,10 +29,14 @@ function pluginKeys() {
   return result.current.items.filter((item) => item.kind === "plugin").map((item) => item.key);
 }
 
-test("the phone layout lists no Amble Design entry; wide layouts keep it", () => {
+test("the phone layout lists no Amble Design or Video editor entry; wide layouts keep them", () => {
   layout.compact = true;
-  expect(pluginKeys()).toEqual(["plugin:video-editor:open"]);
+  expect(pluginKeys()).toEqual(["plugin:notebooks:open"]);
 
   layout.compact = false;
-  expect(pluginKeys()).toEqual(["plugin:amble-design:open", "plugin:video-editor:open"]);
+  expect(pluginKeys()).toEqual([
+    "plugin:amble-design:open",
+    "plugin:video-editor:open",
+    "plugin:notebooks:open",
+  ]);
 });
