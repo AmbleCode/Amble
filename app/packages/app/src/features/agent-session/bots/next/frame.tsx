@@ -293,17 +293,17 @@ function RightPane({ children }: { children: ReactNode }) {
 }
 
 /** Back from the Bot panel to the chat, where the panel takes the chat's place. */
-function BackToChat({ onPress }: { onPress(): void }) {
+function BackToChat({
+  onPress,
+  testID = "bots-next-bot-panel-back",
+}: {
+  onPress(): void;
+  testID?: string;
+}) {
   const { t } = useBotsStrings();
   return (
     <View style={styles.back}>
-      <Button
-        size="sm"
-        variant="ghost"
-        leftIcon={BACK}
-        onPress={onPress}
-        testID="bots-next-bot-panel-back"
-      >
+      <Button size="sm" variant="ghost" leftIcon={BACK} onPress={onPress} testID={testID}>
         {t("Back to chat")}
       </Button>
     </View>
@@ -766,6 +766,25 @@ function FrameBody({
     uncover: closePanel,
   });
   useMarkBotsSeen(data, home ? null : shownDotId, room.project?.id ?? null);
+  // The chat header's sidebar button closes the project settings when they are the sidebar shown,
+  // and closes both when the Bot panel sits over them.
+  const showChatSettings = useCallback(
+    (dotId: string, group?: SpecialistSettingsGroup) => {
+      if (!group && room.project && dot && dotId === dot.id) {
+        if (panel?.dotId === dotId) {
+          closePanel();
+          room.close();
+          return;
+        }
+        if (room.shown) {
+          room.close();
+          return;
+        }
+      }
+      showBotPanel(dotId, group);
+    },
+    [closePanel, dot, panel, room, showBotPanel],
+  );
   const openRoom = useCallback(
     (projectId: string) => showChatRoute({ kind: "open-room", projectId }),
     [showChatRoute],
@@ -924,7 +943,7 @@ function FrameBody({
       loading={loading}
       size={size}
       onBack={onBack}
-      showBotPanel={showBotPanel}
+      showBotPanel={showChatSettings}
       panelOpen={Boolean(panelFor(target))}
       chatRequest={chatRequest?.dotId === target.id ? chatRequest : undefined}
       onChatRequestApplied={consumeChatRequest}
@@ -956,7 +975,8 @@ function FrameBody({
     />
   );
   const backToChat = <BackToChat onPress={closePanel} />;
-  const roomPaneFor = () =>
+  const backFromRoom = <BackToChat onPress={room.close} testID="bots-next-room-back" />;
+  const roomPaneFor = (top?: ReactNode) =>
     room.project && room.shown ? (
       <RoomPane
         data={data}
@@ -968,6 +988,7 @@ function FrameBody({
         openRoom={openRoom}
         openChat={openBotChat}
         notify={setNotice}
+        top={top}
         close={room.close}
       />
     ) : null;
@@ -1007,7 +1028,7 @@ function FrameBody({
   const chatWithPanel = (target: Dot, onBack?: () => void) => {
     let shown: ReactNode = null;
     if (size !== "wide") {
-      shown = panelFor(target) ? botPanel(target, backToChat) : roomPaneFor();
+      shown = panelFor(target) ? botPanel(target, backToChat) : roomPaneFor(backFromRoom);
     }
     const chat = chatPlace(target, onBack);
     return (

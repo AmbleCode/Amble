@@ -104,26 +104,19 @@ describe("Bots headers under the desktop window controls", () => {
       expect(button.left).toBeGreaterThanOrEqual(0);
     });
 
-    it(`${width}px: the settings bar's title ends before its close button, clear of the controls`, async () => {
+    it(`${width}px: the settings bar's title stays clear of the window controls`, async () => {
       await mount(
         width,
         <SettingsSidebarShell
           title="Project settings with a title far too long for a narrow bar to show in full"
-          closeLabel="Close project settings"
           testID="shell"
-          closeTestID="shell-close"
-          close={noop}
         >
           {null}
         </SettingsSidebarShell>,
       );
-      const close = box("shell-close");
       const title = document.querySelector('[role="heading"]')!.getBoundingClientRect();
-      expect(close.right).toBeLessThanOrEqual(width - CONTROLS);
-      expect(title.right).toBeLessThanOrEqual(close.left);
-      await expect
-        .element(page.getByRole("button", { name: "Close project settings" }))
-        .toBeVisible();
+      expect(title.right).toBeLessThanOrEqual(width - CONTROLS);
+      expect(page.getByRole("button", { name: "Close project settings" }).query()).toBeNull();
     });
   }
 

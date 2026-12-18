@@ -103,6 +103,8 @@ export interface RoomPaneProps {
   openRoom(projectId: string): void;
   openChat(chat: DotChat): void;
   notify(message: string): void;
+  /** Something the frame shows above the settings bar, such as Back to chat on a narrow window. */
+  top?: ReactNode;
   close(): void;
 }
 
@@ -117,6 +119,7 @@ export function RoomPane({
   openRoom,
   openChat,
   notify,
+  top,
   close,
 }: RoomPaneProps) {
   const { t } = useBotsStrings();
@@ -154,6 +157,7 @@ export function RoomPane({
   const header = useMemo(() => ({ title: t("Spaces") }), [t]);
   return (
     <View style={styles.pane} testID="bots-next-room-pane">
+      {top}
       <ProjectSidebar key={project.id} data={data} project={project} board={board} close={close} />
       {spaceOpen ? (
         <AdaptiveModalSheet
