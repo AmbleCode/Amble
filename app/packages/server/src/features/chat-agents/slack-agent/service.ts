@@ -614,6 +614,51 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
     }
     return false;
   }
+  async function replyAllowed(
+    connection: SlackAgentConnectionConfig,
+    revision: string,
+    job: SlackInboundJob,
+    identity: string,
+    conversation: SlackConversation,
+    run: Active,
+  ): Promise<boolean> {
+    let shouldReply = true;
+    if (deps.execution.shouldReply) {
+      try {
+        shouldReply =
+          (await deps.execution.shouldReply(
+            connection,
+            job,
+            conversation,
+            run.controller.signal,
+          )) === true;
+      } catch {
+        shouldReply = false;
+      }
+    }
+    // Recheck live authority after the classifier or policy await before output or a run.
+    assertActive(run);
+    const stillAllowed = await allowed(connection, revision, job, conversation);
+    if (!shouldReply) {
+      run.phase = "settled";
+      const result: SlackHostResult = {
+        connectionId: connection.connectionId,
+        jobId: job.id,
+        status: "denied",
+        text: "",
+        ...conversation,
+      };
+      await store.update((state) => {
+        state.receipts[identity]!.phase = "settled";
+        state.receipts[identity]!.conversation = conversation;
+        state.receipts[identity]!.result = result;
+      });
+      await emit(connection, revision, job, result, conversation, run.controller.signal);
+      return false;
+    }
+    if (!stillAllowed) throw new SlackHostError("SLACK_RESOURCE_DENIED");
+    return true;
+  }
   async function process(
     connection: SlackAgentConnectionConfig,
     revision: string,
@@ -693,6 +738,7 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
       assertActive(run);
       if (!(await allowed(connection, revision, job, conversation)))
         throw new SlackHostError("SLACK_RESOURCE_DENIED");
+      if (!(await replyAllowed(connection, revision, job, identity, conversation, run))) return;
       await store.update((state) => {
         state.receipts[identity]!.conversation = conversation;
         state.receipts[identity]!.phase = "sending";

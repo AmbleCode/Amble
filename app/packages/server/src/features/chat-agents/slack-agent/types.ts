@@ -29,6 +29,8 @@ export const SlackInboundJobSchema = z
      */
     source: z.enum(["message", "reaction", "edit"]).optional(),
     actorKind: z.enum(["user", "bot", "app"]).optional(),
+    /** False when the relay saw an unmentioned channel message. Absent keeps old behavior. */
+    mentioned: z.boolean().optional(),
     expiresAt: z.string().datetime({ offset: true }),
   })
   .strict();
@@ -145,6 +147,16 @@ export interface SlackExecution {
     signal: AbortSignal,
     assertLive: () => void,
   ): Promise<SlackSteerOutcome>;
+  /**
+   * Whether this authorized message should start a turn. Called before any "working" output.
+   * Missing means reply as before; an implementation must fail closed (false) on any error.
+   */
+  shouldReply?(
+    connection: SlackAgentConnectionConfig,
+    job: SlackInboundJob,
+    conversation: SlackConversation,
+    signal: AbortSignal,
+  ): Promise<boolean>;
 }
 export class SlackHostError extends Error {
   constructor(readonly code: string) {

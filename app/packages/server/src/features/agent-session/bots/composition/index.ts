@@ -55,6 +55,7 @@ import {
   createSlackAgentExecutionAdapter,
   createSlackAgentService,
   createSlackPromptApps,
+  createSlackReplyClassifier,
   type SlackAgentConnectionStatus,
 } from "../../../chat-agents/slack-agent/index.js";
 import type { ChannelPromptBroker } from "../../../chat-agents/channel-prompts/index.js";
@@ -586,12 +587,23 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       return rows;
     },
   });
+  const slackReplyClassifier = createSlackReplyClassifier({
+    providers: providerSnapshotManager,
+    store: daemonConfigStore,
+    resolveModel: (agentId, request) => {
+      const agent = agentManager.getAgent(agentId);
+      const model = agent?.config.model ?? agent?.runtimeInfo?.model ?? request.modelHint;
+      const provider = agent?.provider ?? request.providerHint;
+      return provider && model ? { provider, model } : null;
+    },
+  });
   const botsWorkflows: BotsWorkflowsService = new BotsWorkflowsService({
     runtime: botsRuntime,
     persistence: new FileBotsWorkflowsPersistence(path.join(config.paseoHome, "bot", "workflows")),
     listSlackConnections: () => botsSlackConnections(),
     // Read-only here; the chat service that answers the Owner's RPC writes this file.
     rooms: createChannelRoomStore(path.join(config.paseoHome, "channel-agent")),
+    classifyReply: (request) => slackReplyClassifier.shouldReply(request),
   });
   const slackEndpoint =
     config.accountAccess &&

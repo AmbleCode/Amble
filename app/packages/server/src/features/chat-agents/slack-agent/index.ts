@@ -10,3 +10,12 @@ export {
   slackPrivatePrincipal,
   type SlackAgentAdapterDependencies,
 } from "./execution-adapter.js";
+export {
+  createSlackReplyClassifier,
+  decideSlackReply,
+  parseSlackReplyDecision,
+  slackReplyInstructions,
+  slackReplyUserContent,
+  type SlackReplyClassifier,
+  type SlackReplyClassifierInput,
+} from "./reply-classifier.js";
