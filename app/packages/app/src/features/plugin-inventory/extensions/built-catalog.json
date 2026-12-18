@@ -803,5 +803,35 @@
     "version": "0.1.0",
     "directory": "extensions/computer-health",
     "releaseTag": "computer-health-v0.1.0"
+  },
+  {
+    "category": "plugin",
+    "license": "Apache-2.0",
+    "status": "source",
+    "demoUnavailable": "No demo available yet",
+    "id": "reply-costs",
+    "name": "Reply Costs",
+    "summary": "Tokens and cost of each agent reply, kept on your computer, with today's total in the sidebar.",
+    "overview": [
+      "The sidebar shows what your agents' replies cost today. Press it for recent replies with their model, tokens, cache use and cost."
+    ],
+    "dataAccess": [
+      "Saves the figures Amble already shows under each reply, with the chat's title, on the computer running the agents. No network requests.",
+      "Costs are what the provider reported. There are no price tables or estimates; a reply with no reported cost shows none."
+    ],
+    "credits": [
+      "Adapted in part from stv1024/token-ledger (MIT). See the package's THIRD_PARTY_NOTICES.md."
+    ],
+    "reason": "New in 0.2.7. The download appears once the plugin release is published; installed-build acceptance is pending.",
+    "requirements": [
+      "Requires Amble 0.2.7 or later on the computer running the agents.",
+      "Figures appear for providers that report them per reply, such as Claude, OpenCode, Pi and OMP."
+    ],
+    "setup": [
+      "Choose Install from this entry and enable the plugin. Counting starts from then."
+    ],
+    "version": "0.1.0",
+    "directory": "extensions/reply-costs",
+    "releaseTag": "reply-costs-v0.1.0"
   }
 ]

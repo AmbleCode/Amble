@@ -16,6 +16,8 @@ test("every built product stays discoverable without host compatibility or regis
     "amble-organization",
     "code-safety",
     "computer-health",
+
+    "reply-costs",
   ]);
   expect(new Set(builtExtensions.map((entry) => entry.id)).size).toBe(builtExtensions.length);
 });
@@ -49,6 +51,8 @@ test("product search and desktop platform filters retain package identity and li
     "amble-organization",
     "code-safety",
     "computer-health",
+
+    "reply-costs",
   ]);
   expect(filterBuiltExtensions("reactive python", "macos").map((entry) => entry.id)).toEqual([
     "research-marimo",
