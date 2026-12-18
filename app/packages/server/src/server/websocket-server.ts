@@ -3808,6 +3808,7 @@ export class VoiceAssistantWebSocketServer {
           pairedDeviceManagement: true,
           deviceToggles: true,
           devicePermissions: true,
+          deviceInvitationPermissions: true,
           deviceConnectedAccounts: true,
         }
       : {};

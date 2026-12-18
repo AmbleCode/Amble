@@ -1716,10 +1716,16 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/tests/validation/evolvability.test.ts`
 - `packages/protocol/tests/validation/ws-outbound.test.ts`
 - `packages/protocol/tsconfig.json`
+- `packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/renderer/LinkRenderer.kt`
+- `packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/spans/LinkSpan.kt`
+- `packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/InlineCodeFormattingTest.kt`
 - `packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json`
 - `packages/react-native-enriched-markdown/cpp/md4c/md4c.c`
+- `packages/react-native-enriched-markdown/ios/renderer/LinkRenderer.m`
 - `packages/react-native-enriched-markdown/lib/module/web/renderers/BlockRenderers.js`
+- `packages/react-native-enriched-markdown/lib/module/web/renderers/InlineRenderers.js`
 - `packages/react-native-enriched-markdown/src/web/renderers/BlockRenderers.tsx`
+- `packages/react-native-enriched-markdown/src/web/renderers/InlineRenderers.tsx`
 - `packages/react-native-enriched-markdown/vendor-grammars.mjs`
 - `packages/relay/package.json`
 - `packages/relay/src/crypto.ts`

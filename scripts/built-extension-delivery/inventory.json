@@ -130,7 +130,14 @@
         "LICENSE",
         "NOTICE.md",
         "assets/ICONS-LICENSE.txt",
-        "LICENSE-openreel"
+        "LICENSE-openreel",
+        "THIRD-PARTY-NOTICES.md",
+        "editor-web/LICENSE.txt",
+        "editor-web/THIRD-PARTY-NOTICES.txt"
+      ],
+      "compression": "deflate",
+      "generatedFolders": [
+        "editor-web"
       ],
       "blockers": [],
       "expectedLicense": "Apache-2.0",

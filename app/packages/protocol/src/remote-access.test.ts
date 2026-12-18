@@ -40,6 +40,43 @@ test("paired facts are opt-in and remain optional on list responses", () => {
   ).toMatchObject({ principals: [{ pairedBy: "This computer", pairedAt: 1, lastSeenAt: 2 }] });
 });
 
+describe("owner management permission choices", () => {
+  test("approve may name the permissions a new device gets, and old approvals stay valid", () => {
+    const plain = {
+      type: "lyre.owner.manage",
+      action: "approve",
+      credential: "c",
+      label: "Laptop",
+    };
+    expect(OwnerManagementRequestSchema.parse(plain)).toEqual(plain);
+    const chosen = { ...plain, permissions: ["daemon.read", "workspace.read"] };
+    expect(OwnerManagementRequestSchema.parse(chosen)).toEqual(chosen);
+    expect(() => OwnerManagementRequestSchema.parse({ ...plain, permissions: [] })).toThrow();
+  });
+
+  test("a host lists the permissions it can grant for a new device", () => {
+    const ask = { type: "lyre.owner.manage", action: "permissions", credential: "c" };
+    expect(OwnerManagementRequestSchema.parse(ask)).toEqual(ask);
+    const listed = {
+      type: "lyre.owner.managed",
+      action: "permissions",
+      permissions: ["daemon.read", "workspace.read"],
+    };
+    expect(OwnerManagementResponseSchema.parse(listed)).toEqual(listed);
+    expect(() => OwnerManagementResponseSchema.parse({ ...listed, permissions: [] })).toThrow();
+  });
+
+  test("server info advertises chosen invitation permissions and stays parseable", () => {
+    expect(
+      ServerInfoStatusPayloadSchema.parse({
+        status: "server_info",
+        serverId: "host",
+        features: { deviceInvitationPermissions: true },
+      }),
+    ).toMatchObject({ features: { deviceInvitationPermissions: true } });
+  });
+});
+
 const request = {
   type: "lyre.owner.account",
   accessToken: "account-token-abcdefghijklmnopqrstuvwxyz",

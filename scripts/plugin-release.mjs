@@ -45,6 +45,9 @@ export const RELEASES = 'AmbleCode/amble-releases';
 const DOWNLOAD = `https://github.com/${RELEASES}/releases/download/`;
 const ID = /^[a-z][a-z0-9-]{0,79}$/u;
 const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/u;
+export const LARGEST_ADDON_ARCHIVE_BYTES = 150 * 1024 * 1024;
+/** The feed and installer accept larger archives only for the Video editor, which carries its models. */
+export const addonArchiveLimit = (id) => (id === 'video-editor' ? LARGEST_ADDON_ARCHIVE_BYTES : 50 * 1024 * 1024);
 // Files a plugin keeps in its folder but never ships.
 const NOT_SHIPPED =
   /(^|\/)(tests?|__tests__|screenshots|e2e)\/|^scripts\/|^tools\/|^upstream\/|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)(vitest|vite)(\.[\w-]+)?\.config\.[cm]?[jt]s$|(^|\/)(tsconfig(\.[\w-]+)?\.json|package-lock\.json)$|(^|\/)\.(oxfmtignore|gitignore)$|(^|\/)(VERIFICATION|PARALLEL-WORK)\.md$/u;
@@ -265,7 +268,7 @@ export function adopt(root, id, version, { zip, commit }) {
   );
   assert.match(commit, /^[a-f0-9]{40}$/u, 'Pass the full commit the add-on repository released.');
   const bytes = readFileSync(zip);
-  assert.ok(bytes.length > 0 && bytes.length <= 50 * 1024 * 1024, 'Invalid archive size.');
+  assert.ok(bytes.length > 0 && bytes.length <= addonArchiveLimit(id), 'Invalid archive size.');
   product.version = version;
   product.publishedFrom = {
     tag: releaseTag(id, version),
@@ -346,7 +349,7 @@ export function feedProblems(feed) {
         problems.push(`${where}: artifact ${key} is not on ${RELEASES}`);
     if (!/^[a-f0-9]{64}$/u.test(entry?.artifact?.sha256 ?? '')) problems.push(`${where}: invalid sha256`);
     const size = entry?.artifact?.size;
-    if (!Number.isSafeInteger(size) || size <= 0 || size > 50 * 1024 * 1024) problems.push(`${where}: invalid size`);
+    if (!Number.isSafeInteger(size) || size <= 0 || size > addonArchiveLimit(entry?.id)) problems.push(`${where}: invalid size`);
     for (const key of ['requirements', 'setup'])
       if (!Array.isArray(entry?.[key]) || entry[key].length < 1 || entry[key].length > 10) problems.push(`${where}: ${key} must list 1 to 10 items`);
   }
@@ -363,7 +366,7 @@ export function nextFeed(feed, reviewed, { version, sha256, size }) {
     assert.ok(compareVersions(version, previous.version) > 0, `The feed already offers ${id} ${previous.version}.`);
   assert.ok(['plugin', 'addon'].includes(reviewed.category), `Unknown category for ${id}.`);
   assert.match(sha256, /^[a-f0-9]{64}$/u);
-  assert.ok(Number.isSafeInteger(size) && size > 0 && size <= 50 * 1024 * 1024, 'Invalid archive size.');
+  assert.ok(Number.isSafeInteger(size) && size > 0 && size <= addonArchiveLimit(id), 'Invalid archive size.');
   const base = `${DOWNLOAD}${releaseTag(id, version)}/`;
   const entry = {
     id,

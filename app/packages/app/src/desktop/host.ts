@@ -998,7 +998,15 @@ export interface DesktopHostBridge {
             permissions: string[];
             connectedAccounts?: boolean;
           }
-        | { serverId: string; action: "approve"; label: string; toggles?: string[] }
+        | {
+            serverId: string;
+            action: "approve";
+            label: string;
+            toggles?: string[];
+            // COMPAT(deviceInvitationPermissions): sent only to a host that advertises it.
+            permissions?: string[];
+          }
+        | { serverId: string; action: "permissions" }
         | { serverId: string; action: "set-toggles"; principalId: string; toggles: string[] }
         | { serverId: string; action: "desktop-access"; principalId: string; enabled: boolean }
         | { serverId: string; action: "revoke"; principalId: string; kind: "owner" | "user" },

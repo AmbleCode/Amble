@@ -17,6 +17,8 @@ import { describeConnectionFailure } from "@/utils/connection-failure";
 import { updateSavedPairings } from "@/features/pairing/client-identity/ui";
 import { AccessManagement, type RunAccessAction } from "./access-management";
 import { OwnerDeviceInvitationForm } from "./access-overview";
+import { PairingPermissions } from "./pairing-permissions";
+import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import type { PairedEntry, UserTarget } from "./batch-access";
 import { managePairedOwnerHost } from "./owner-host-manager";
 import {
@@ -146,9 +148,27 @@ function RemotePairDeviceAccessForHost({
   const permissionsSupported = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.devicePermissions === true,
   );
+  const invitationPermissionsSupported = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.deviceInvitationPermissions === true,
+  );
   const connectedAccountsSupported = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.deviceConnectedAccounts === true,
   );
+  const [availablePermissions, setAvailablePermissions] = useState<string[]>([
+    ...FULL_ACCESS_PERMISSIONS,
+  ]);
+  /** Null until the person changes the choice; then it holds exactly what they ticked. */
+  const [selectedPermissions, setSelectedPermissions] = useState<string[] | null>(null);
+  const effectivePermissions = useMemo(
+    () =>
+      selectedPermissions === null
+        ? availablePermissions
+        : availablePermissions.filter((permission) => selectedPermissions.includes(permission)),
+    [availablePermissions, selectedPermissions],
+  );
+  const allPermissionsChosen =
+    availablePermissions.length > 0 &&
+    availablePermissions.every((permission) => effectivePermissions.includes(permission));
   const [message, setMessage] = useState("");
   const [messageIsError, setMessageIsError] = useState(false);
 
@@ -269,8 +289,14 @@ function RemotePairDeviceAccessForHost({
   }, [refresh, run, t]);
 
   const approveOwner = useCallback(() => {
+    if (invitationPermissionsSupported && !effectivePermissions.length) return;
     void run(async (publish) => {
-      const result = await manage({ serverId, action: "approve", label: label.trim() });
+      const result = await manage({
+        serverId,
+        action: "approve",
+        label: label.trim(),
+        ...(invitationPermissionsSupported ? { permissions: effectivePermissions } : {}),
+      });
       if (result.action !== "approve" || result.invitation.offer.serverId !== serverId)
         throw new Error("CONNECTION_FAILED");
       publish(() => {
@@ -278,7 +304,27 @@ function RemotePairDeviceAccessForHost({
         setMessage(t("deviceList.add.codeReady"));
       });
     });
-  }, [label, manage, run, serverId, t]);
+  }, [effectivePermissions, invitationPermissionsSupported, label, manage, run, serverId, t]);
+  const changePermissions = useCallback((next: string[]) => {
+    setSelectedPermissions(next);
+    setInvitation(null);
+    setMessage("");
+    setMessageIsError(false);
+  }, []);
+  // The host lists the permissions it can grant, so this app never offers one it lacks.
+  useEffect(() => {
+    if (!visible || !invitationPermissionsSupported) return;
+    let active = true;
+    void manage({ serverId, action: "permissions" })
+      .then((result) => {
+        if (active && result.action === "permissions") setAvailablePermissions(result.permissions);
+        return undefined;
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [invitationPermissionsSupported, manage, serverId, visible]);
 
   const revoke = useCallback(
     async (entry: PairedEntry) => {
@@ -331,12 +377,26 @@ function RemotePairDeviceAccessForHost({
       >
         <View style={styles.container}>
           <Text style={styles.heading}>{t("deviceList.add.stepOwner")}</Text>
+          {invitationPermissionsSupported ? (
+            <PairingPermissions
+              available={availablePermissions}
+              selected={effectivePermissions}
+              disabled={busy}
+              onChange={changePermissions}
+            />
+          ) : null}
           <OwnerDeviceInvitationForm
             label={label}
             onLabel={setLabel}
             busy={busy}
             issued={!!invitation}
             onApprove={approveOwner}
+            disabled={invitationPermissionsSupported && !effectivePermissions.length}
+            description={
+              invitationPermissionsSupported && !allPermissionsChosen
+                ? t("deviceList.pairingPermissions.custom")
+                : undefined
+            }
           />
           {invitation && link ? (
             <View style={styles.container}>

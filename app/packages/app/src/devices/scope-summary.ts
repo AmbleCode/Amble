@@ -1,16 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { DAEMON_PERMISSIONS, type DaemonPermission } from "@getpaseo/protocol/messages";
+import type { DaemonPermission } from "@getpaseo/protocol/messages";
+import { FULL_ACCESS_PERMISSIONS } from "@getpaseo/protocol/daemon-permissions";
 
 const READ_ONLY_PERMISSIONS: ReadonlySet<DaemonPermission> = new Set([
   "daemon.read",
   "workspace.read",
 ]);
 
-// What a host grants a Full Access connection: it leaves `app.share` out of every owner set
-// (server `authorization/owner-permissions.ts`), because owners share through `access.manage`.
-export const FULL_ACCESS_PERMISSIONS = DAEMON_PERMISSIONS.filter(
-  (permission) => permission !== "app.share",
-);
+// What a host grants a Full Access connection: the shared Full Access set leaves
+// `app.share` out (server `authorization/owner-permissions.ts`), because owners share
+// through `access.manage`. Re-exported here for the device screens.
+export { FULL_ACCESS_PERMISSIONS };
 
 export type PermissionSummary =
   | { kind: "full" }
