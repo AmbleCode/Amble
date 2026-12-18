@@ -6,6 +6,7 @@ import {
   requestJson,
   splitPlain,
   stripMarkdown,
+  survivesStripMarkdown,
   text,
   type ExtraPlatformFactory,
 } from "./extra-common.js";
@@ -63,7 +64,7 @@ export const createSmsTransport: ExtraPlatformFactory = (options, deps) => {
   const credentials: Extract<typeof rawCredentials, { platform: "sms" }> = rawCredentials;
   const fetchImpl = deps.fetch ?? fetch;
   const now = deps.now ?? Date.now;
-  const life = createLifecycle(options);
+  const life = createLifecycle(options, { shows: survivesStripMarkdown });
   let started = false;
   const callbackUrl = () => config.publicWebhookUrl;
 

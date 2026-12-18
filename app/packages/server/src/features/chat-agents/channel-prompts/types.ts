@@ -69,6 +69,11 @@ export interface ChannelPromptSurface {
    */
   sendText?(text: string): Promise<void>;
   /**
+   * False when the platform would drop part of this text on the way out, so the request can only be
+   * denied there. A platform that sends text as written omits it.
+   */
+  showsWhole?(detail: string): boolean;
+  /**
    * Best effort: settle the card. Prefer rewriting it into one resolved line without controls
    * (`settledCardText`); delete it only when it cannot be edited. Failures are swallowed by the broker.
    */
@@ -167,6 +172,8 @@ export interface ChannelPromptRequester {
     agentId: string;
     title: string;
     detail: string;
+    /** The detail leaves something out, so this request can only be denied from chat. */
+    denyOnly?: boolean;
     signal?: AbortSignal;
     /** Scopes the provider supports for this request. `once` is always offered unless the card is deny-only. */
     scopes?: readonly ApprovalScope[];

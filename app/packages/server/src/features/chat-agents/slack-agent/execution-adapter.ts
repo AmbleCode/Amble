@@ -265,9 +265,12 @@ export function createSlackAgentExecutionAdapter(
         if (request.name === "secure_key_entry") return "needs_input";
         const requestId = request.id;
         const card = approvalCard(request, agent.config.cwd);
+        const detail = safeSlackText(card.detail);
         const status = await interaction.requestApproval({
           title: safeSlackText(card.title).slice(0, 150),
-          detail: safeSlackText(card.detail),
+          detail,
+          // Never approvable from chat when the card hides part of the command.
+          ...(card.complete && detail === card.detail ? {} : { denyOnly: true }),
           scopes: approvalScopesFor(request),
           stillPending: () =>
             deps.agentManager.getAgent(conversation.agentId)?.pendingPermissions.has(requestId) ===
