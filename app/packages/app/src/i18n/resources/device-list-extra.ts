@@ -101,6 +101,11 @@ export const deviceListExtraResources = {
       caption:
         "This verifies the host identity. Pairing also requires the six-digit code shown on the host.",
     },
+    pairingPermissions: {
+      hint: "This device gets every permission here by default. Clear any you don't want to give.",
+      none: "Choose at least one permission to create a pairing link.",
+      custom: "This device can do only what is ticked above. You can change it later.",
+    },
   },
   ar: {
     team: {
@@ -198,6 +203,11 @@ export const deviceListExtraResources = {
       label: "رمز QR للتحقق من المضيف",
       caption:
         "يتحقق هذا من هوية المضيف. يتطلب الاقتران أيضًا الرمز المكوّن من ستة أرقام المعروض على المضيف.",
+    },
+    pairingPermissions: {
+      hint: "يحصل هذا الجهاز على كل الأذونات هنا افتراضيًا. ألغِ تحديد أي إذن لا تريد منحه.",
+      none: "اختر إذنًا واحدًا على الأقل لإنشاء رابط اقتران.",
+      custom: "يستطيع هذا الجهاز فقط ما هو محدد أعلاه. يمكنك تغيير ذلك لاحقًا.",
     },
   },
   es: {
@@ -305,6 +315,11 @@ export const deviceListExtraResources = {
       label: "Código QR de verificación del host",
       caption:
         "Esto verifica la identidad del host. El emparejamiento también requiere el código de seis dígitos que se muestra en el host.",
+    },
+    pairingPermissions: {
+      hint: "Este dispositivo recibe todos los permisos de aquí de forma predeterminada. Desmarca los que no quieras conceder.",
+      none: "Elige al menos un permiso para crear un enlace de emparejamiento.",
+      custom: "Este dispositivo solo puede hacer lo que está marcado arriba. Puedes cambiarlo más tarde.",
     },
   },
   fr: {
@@ -414,6 +429,11 @@ export const deviceListExtraResources = {
       caption:
         "Cela vérifie l’identité de l’hôte. L’appairage nécessite aussi le code à six chiffres affiché sur l’hôte.",
     },
+    pairingPermissions: {
+      hint: "Cet appareil reçoit par défaut toutes les autorisations ci-dessous. Décochez celles que vous ne voulez pas accorder.",
+      none: "Choisissez au moins une autorisation pour créer un lien d’appairage.",
+      custom: "Cet appareil ne peut faire que ce qui est coché ci-dessus. Vous pourrez le modifier plus tard.",
+    },
   },
   ja: {
     team: {
@@ -518,6 +538,11 @@ export const deviceListExtraResources = {
       caption:
         "これはホストの身元を確認します。ペアリングにはホストに表示される 6 桁のコードも必要です。",
     },
+    pairingPermissions: {
+      hint: "このデバイスには、最初はここにあるすべての権限が付与されます。与えたくない権限のチェックを外してください。",
+      none: "ペアリングリンクを作成するには、権限を1つ以上選択してください。",
+      custom: "このデバイスができるのは、上でチェックしたことだけです。後から変更できます。",
+    },
   },
   ko: {
     team: {
@@ -618,6 +643,11 @@ export const deviceListExtraResources = {
     hostQr: {
       label: "호스트 확인 QR 코드",
       caption: "호스트의 신원을 확인합니다. 페어링에는 호스트에 표시된 6자리 코드도 필요합니다.",
+    },
+    pairingPermissions: {
+      hint: "이 기기에는 기본적으로 여기의 모든 권한이 부여됩니다. 부여하고 싶지 않은 권한은 선택을 해제하세요.",
+      none: "페어링 링크를 만들려면 권한을 하나 이상 선택하세요.",
+      custom: "이 기기는 위에서 선택한 것만 할 수 있습니다. 나중에 변경할 수 있습니다.",
     },
   },
   "pt-BR": {
@@ -725,6 +755,11 @@ export const deviceListExtraResources = {
       caption:
         "Isso verifica a identidade do host. O pareamento também exige o código de seis dígitos mostrado no host.",
     },
+    pairingPermissions: {
+      hint: "Este dispositivo recebe todas as permissões aqui por padrão. Desmarque as que você não quiser conceder.",
+      none: "Escolha pelo menos uma permissão para criar um link de pareamento.",
+      custom: "Este dispositivo só pode fazer o que estiver marcado acima. Você pode mudar isso depois.",
+    },
   },
   ru: {
     team: {
@@ -830,6 +865,11 @@ export const deviceListExtraResources = {
       label: "QR-код проверки хоста",
       caption:
         "Так проверяется подлинность хоста. Для сопряжения также нужен шестизначный код, показанный на хосте.",
+    },
+    pairingPermissions: {
+      hint: "По умолчанию это устройство получает все разрешения ниже. Снимите отметку с тех, которые не хотите давать.",
+      none: "Выберите хотя бы одно разрешение, чтобы создать ссылку для сопряжения.",
+      custom: "Это устройство может делать только то, что отмечено выше. Это можно изменить позже.",
     },
   },
   uk: {
@@ -939,6 +979,11 @@ export const deviceListExtraResources = {
       caption:
         "Так перевіряється справжність хоста. Для спарювання також потрібен шестизначний код, показаний на хості.",
     },
+    pairingPermissions: {
+      hint: "За замовчуванням цей пристрій отримує всі дозволи нижче. Зніміть позначку з тих, які не хочете надавати.",
+      none: "Виберіть принаймні один дозвіл, щоб створити посилання для сполучення.",
+      custom: "Цей пристрій може робити лише те, що позначено вище. Це можна змінити пізніше.",
+    },
   },
   "zh-CN": {
     team: {
@@ -1029,6 +1074,11 @@ export const deviceListExtraResources = {
     hostQr: {
       label: "主机验证二维码",
       caption: "此代码用于验证主机身份。配对还需要主机上显示的六位代码。",
+    },
+    pairingPermissions: {
+      hint: "默认情况下，此设备会获得这里的所有权限。清除你不想授予的权限。",
+      none: "请至少选择一项权限以创建配对链接。",
+      custom: "此设备只能执行上方勾选的操作。你可以稍后更改。",
     },
   },
 } as const;

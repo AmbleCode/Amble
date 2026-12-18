@@ -235,6 +235,14 @@ export function registerRemoteOwnerIpc(
             action: z.literal("approve"),
             label: z.string().trim().min(1).max(80),
             toggles: DeviceTogglesSchema.optional(),
+            // COMPAT(deviceInvitationPermissions): added in v0.2.7, optional until 2027-06-30.
+            permissions: DevicePermissionsSchema.optional(),
+          })
+          .strict(),
+        z
+          .object({
+            serverId: z.string().min(1).max(200),
+            action: z.literal("permissions"),
           })
           .strict(),
         z

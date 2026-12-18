@@ -499,12 +499,25 @@ export class RemoteOwnerAdmission {
         await socket.send(
           JSON.stringify({ type: "lyre.owner.managed", action: "set-permissions", ok: true }),
         );
+      } else if (input.action === "permissions") {
+        // The owner set this host can grant a new device. Only advertised to apps that
+        // know `deviceInvitationPermissions`; an older app never asks.
+        await socket.send(
+          JSON.stringify({
+            type: "lyre.owner.managed",
+            action: "permissions",
+            permissions: [...OWNER_PERMISSIONS],
+          }),
+        );
       } else if (input.action === "approve") {
         if (!this.invitationOffer) throw new Error("OWNER_ACCOUNT_DENIED");
         const invitationOffer = this.invitationOffer();
         const issued = input.toggles
           ? this.access.approveLimited({ label: input.label, toggles: input.toggles })
-          : this.access.approve({ label: input.label, permissions: OWNER_PERMISSIONS });
+          : this.access.approve({
+              label: input.label,
+              permissions: input.permissions ?? OWNER_PERMISSIONS,
+            });
         // The invitation keeps its old shape: the saved record, not the link, carries toggles.
         const { code, permissions } = issued;
         await socket.send(

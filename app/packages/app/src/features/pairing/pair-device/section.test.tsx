@@ -492,9 +492,60 @@ it("keeps an explicit owner invitation with the full-access warning", async () =
   await waitFor(() => expect(fixture.ownerQr).toHaveBeenCalled());
   expect(fixture.owner.approve).toHaveBeenCalledExactlyOnceWith({
     label: "Studio MacBook",
-    permissions: [],
+    permissions: [...FULL_ACCESS_PERMISSIONS],
   });
   expect(ownerInvitationLink(JSON.stringify(offer))).toMatch(/^lyre:\/\/pair#offer=/);
+});
+
+it("lets the owner choose a new device's permissions, starting from all of them", async () => {
+  const offered = [...FULL_ACCESS_PERMISSIONS, "future.thing"];
+  fixture.owner.hostState.mockResolvedValue({ principals: [], permissions: offered });
+  fixture.owner.approve.mockResolvedValue({
+    kind: "amble-owner-v1",
+    code: "123456",
+    permissions: offered.filter(
+      (permission) => permission !== "publish.manage" && permission !== "future.thing",
+    ),
+    offer: {
+      serverId: "server-1",
+      daemonPublicKeyB64: "key",
+      relayEndpoint: "relay.paseo.sh:443",
+      relayUseTls: true,
+    },
+  });
+  const view = render(<PairDeviceAccessSection serverId="host" />);
+  await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
+  act(() => requestAddDevice());
+  fireEvent.click(view.getByRole("button", { name: "Full Access" }));
+  // Every permission the computer offers is listed and ticked; a newer name stays too.
+  for (const permission of offered)
+    expect(view.getByTestId(`access-cell-${permission}`)).toBeTruthy();
+  expect(
+    view.getByRole("checkbox", { name: "Something newer than this app" }).getAttribute("aria-checked"),
+  ).toBe("true");
+  fireEvent.click(view.getByRole("checkbox", { name: "Publish apps" }));
+  fireEvent.change(view.getByLabelText("Full Access device name"), {
+    target: { value: "Studio MacBook" },
+  });
+  fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
+  await waitFor(() => expect(fixture.owner.approve).toHaveBeenCalledOnce());
+  expect(fixture.owner.approve.mock.calls[0]?.[0]).toEqual({
+    label: "Studio MacBook",
+    permissions: offered.filter((permission) => permission !== "publish.manage"),
+  });
+});
+
+it("needs at least one permission before creating a pairing link", async () => {
+  const view = render(<PairDeviceAccessSection serverId="host" />);
+  await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
+  act(() => requestAddDevice());
+  fireEvent.click(view.getByRole("button", { name: "Full Access" }));
+  for (const box of view.getAllByRole("checkbox")) fireEvent.click(box);
+  expect(
+    (view.getByRole("button", { name: "Create pairing link" }) as HTMLButtonElement).disabled,
+  ).toBe(true);
+  expect(view.getByText("Choose at least one permission to create a pairing link.")).toBeTruthy();
+  expect(fixture.owner.approve).not.toHaveBeenCalled();
 });
 
 it("shows a user QR code per app invitation encoding the same link as the copy fallback", async () => {

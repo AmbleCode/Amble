@@ -11,6 +11,8 @@ export function OwnerDeviceInvitationForm({
   issued,
   onApprove,
   limited = false,
+  description,
+  disabled = false,
 }: {
   label: string;
   onLabel: (value: string) => void;
@@ -19,12 +21,16 @@ export function OwnerDeviceInvitationForm({
   onApprove: () => void;
   /** A limited device (ADR-0426), whose access is what the switches above say. */
   limited?: boolean;
+  /** Overrides the default explanation while choosing a permission set. */
+  description?: string;
+  /** Refuses creation while the chosen permission set cannot make an invitation. */
+  disabled?: boolean;
 }) {
   const { t } = useTranslation();
   return (
     <View style={styles.stack}>
       <Text style={styles.text}>
-        {t(limited ? "deviceList.add.limitedFormText" : "deviceList.add.ownerFormText")}
+        {description ?? t(limited ? "deviceList.add.limitedFormText" : "deviceList.add.ownerFormText")}
       </Text>
       <Text style={styles.heading}>{t("deviceList.add.stepName")}</Text>
       <EditingTextInput
@@ -40,7 +46,7 @@ export function OwnerDeviceInvitationForm({
       />
       <Button
         testID="pair-device-owner-create"
-        disabled={busy || !label.trim()}
+        disabled={busy || disabled || !label.trim()}
         onPress={onApprove}
       >
         {t(issued ? "deviceList.add.createNewLink" : "deviceList.add.createLink")}

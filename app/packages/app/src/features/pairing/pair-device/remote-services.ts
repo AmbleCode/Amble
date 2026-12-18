@@ -74,11 +74,17 @@ export function createRemotePairDeviceServices(
         return { ...value, principals: await withToggles(principals) };
       },
       approve: async (input) => {
+        const features = useSessionStore.getState().sessions[serverId]?.serverInfo?.features;
         const result = await managePairedOwnerHost({
           serverId,
           action: "approve",
           label: input.label?.trim() ?? "",
           ...("toggles" in input ? { toggles: input.toggles } : {}),
+          // A host without `deviceInvitationPermissions` refuses the field, so it only
+          // sees the full-set approval it already understands.
+          ...(features?.deviceInvitationPermissions === true && "permissions" in input
+            ? { permissions: input.permissions }
+            : {}),
         });
         if (result.action !== "approve") throw new Error("OWNER_CONNECTION_UNAVAILABLE");
         return result.invitation;

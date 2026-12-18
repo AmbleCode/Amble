@@ -6547,6 +6547,10 @@ export const ServerInfoStatusPayloadSchema = z
         deviceToggles: z.boolean().optional(),
         // COMPAT(devicePermissions): added in v0.2.7, keep optional until 2027-06-30.
         devicePermissions: z.boolean().optional(),
+        // COMPAT(deviceInvitationPermissions): added in v0.2.7, keep optional until 2027-06-30.
+        // Advertised when a host accepts a chosen permission set when approving a new device, and
+        // lists the owner set it can grant. Older hosts always grant Full Access.
+        deviceInvitationPermissions: z.boolean().optional(),
         // COMPAT(deviceConnectedAccounts): added in v0.2.7, keep optional until 2027-06-30.
         deviceConnectedAccounts: z.boolean().optional(),
         // COMPAT(storePublishActions): added in Amble v0.1.x staging. Advertise only when

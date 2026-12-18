@@ -107,3 +107,23 @@ test("a limited device takes its name and toggles from the owner list", async ()
     { id: "mine", label: "Phone", permissions: [] },
   ]);
 });
+test("a host advertising invitation permissions receives the chosen set", async () => {
+  useSessionStore.getState().initializeSession("chosen-host", null);
+  useSessionStore.getState().updateSessionServerInfo("chosen-host", {
+    serverId: "chosen-host",
+    features: { deviceInvitationPermissions: true },
+  } as never);
+  manage.mockResolvedValueOnce({ action: "approve", invitation: { code: "123456" } });
+  const chosen = createRemotePairDeviceServices(
+    "chosen-host",
+    client as unknown as DaemonClient,
+  );
+  await chosen.owner.approve({ label: "Laptop", permissions: ["daemon.read", "workspace.read"] });
+  expect(manage).toHaveBeenCalledWith({
+    serverId: "chosen-host",
+    action: "approve",
+    label: "Laptop",
+    permissions: ["daemon.read", "workspace.read"],
+  });
+  useSessionStore.getState().clearSession("chosen-host");
+});

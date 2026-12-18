@@ -44,3 +44,13 @@ export const DAEMON_PERMISSIONS = [
 ] as const;
 export const DaemonPermissionSchema = z.enum(DAEMON_PERMISSIONS);
 export type DaemonPermission = z.infer<typeof DaemonPermissionSchema>;
+
+/**
+ * The permissions a host grants a Full Access Owner device: every permission except
+ * `app.share`, which stays a separate app-invitation permission (owners share through
+ * `access.manage`). Kept beside the permission list so server admission, the CLI and the
+ * app all list and import the same set.
+ */
+export const FULL_ACCESS_PERMISSIONS: readonly DaemonPermission[] = DAEMON_PERMISSIONS.filter(
+  (permission) => permission !== "app.share",
+);
