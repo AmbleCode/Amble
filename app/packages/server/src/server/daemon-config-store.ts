@@ -392,7 +392,18 @@ export function toWireDaemonConfig(config: MutableDaemonConfig): MutableDaemonCo
   // COMPAT(addOnsAlwaysOn): added in v0.1.10, remove after 2027-02-01. Add-ons are always on, so
   // the saved `pluginsEnabled` is retained but never reported as off; older clients keep
   // working and current Settings > Plugins hides its retired global switch.
-  const reported = { ...config, pluginsEnabled: true };
+  const reported = {
+    ...config,
+    pluginsEnabled: true,
+    ...(config.orchestration
+      ? {
+          orchestration: {
+            ...config.orchestration,
+            workerPermissionLevel: config.orchestration.workerPermissionLevel ?? null,
+          },
+        }
+      : {}),
+  };
   if (!reported.agentProfiles) return reported;
   return {
     ...reported,
@@ -1034,6 +1045,7 @@ export class DaemonConfigStore {
     partial:
       | MutableDaemonConfigPatch
       | ((current: MutableDaemonConfig) => MutableDaemonConfigPatch),
+    workerPermissionOwner?: () => boolean,
   ): Promise<MutableDaemonConfig> {
     return this.enqueue(() =>
       this.applySupportedPatch(
@@ -1042,6 +1054,7 @@ export class DaemonConfigStore {
             typeof partial === "function" ? partial(this.current) : partial,
           ),
         ),
+        workerPermissionOwner,
       ),
     );
   }
@@ -1143,7 +1156,15 @@ export class DaemonConfigStore {
   }
 
   /** Validates a supported patch and computes the next config; null when nothing would change. */
-  private preparePatch(parsedPatch: SupportedMutableConfigPatch): PreparedPatch | null {
+  private preparePatch(
+    parsedPatch: SupportedMutableConfigPatch,
+    workerPermissionOwner?: () => boolean,
+  ): PreparedPatch | null {
+    if (
+      parsedPatch.orchestration?.workerPermissionLevel !== undefined &&
+      !workerPermissionOwner?.()
+    )
+      throw new Error("Only the computer owner can set orchestration permissions.");
     if (parsedPatch.relay?.enabled !== undefined && !this.relayEnabledMutable) {
       throw new Error(
         "Relay is controlled by a daemon launch override. Remove PASEO_RELAY_ENABLED or the relay CLI flag before changing it here.",
@@ -1225,8 +1246,9 @@ export class DaemonConfigStore {
 
   private async applySupportedPatch(
     parsedPatch: SupportedMutableConfigPatch,
+    workerPermissionOwner?: () => boolean,
   ): Promise<MutableDaemonConfig> {
-    const prepared = this.preparePatch(parsedPatch);
+    const prepared = this.preparePatch(parsedPatch, workerPermissionOwner);
     if (!prepared) return this.current;
 
     const { previous: persistedBeforePatch, knownNext } = this.persistConfig(
@@ -1334,22 +1356,34 @@ export class DaemonConfigStore {
     });
   }
 
-  public reload(): Promise<DaemonConfigReloadResult> {
-    return this.enqueue(() => this.reloadPersisted());
+  public reload(workerPermissionOwner?: () => boolean): Promise<DaemonConfigReloadResult> {
+    return this.enqueue(() => this.reloadPersisted(workerPermissionOwner));
   }
 
-  private async reloadPersisted(): Promise<DaemonConfigReloadResult> {
+  private async reloadPersisted(
+    workerPermissionOwner?: () => boolean,
+  ): Promise<DaemonConfigReloadResult> {
     if (!this.reloadSource) {
       throw new Error("Daemon config reload is unavailable for this daemon instance");
     }
 
     // Read and validate before moving any listener.
     const incoming = this.readReloadTarget(this.reloadSource);
+    const assertOrchestrationOwner = (desired: MutableDaemonConfig) => {
+      if (
+        (desired.orchestration?.workerPermissionLevel ?? null) !==
+          (this.current.orchestration?.workerPermissionLevel ?? null) &&
+        !workerPermissionOwner?.()
+      )
+        throw new Error("Only the computer owner can reload orchestration permissions.");
+    };
+    assertOrchestrationOwner(incoming.desired);
     const listenChange = await this.listeners?.apply(
       incoming.resolved.listen ?? incoming.persisted.daemon?.listen,
     );
     // Nothing below waits, so a save made while the listeners moved is read here and kept.
     const { persisted, resolved, desired } = this.readReloadTarget(this.reloadSource);
+    assertOrchestrationOwner(desired);
     const changedSinceLastApply = diffPaths(this.lastKnownPersisted, persisted);
     const overrideControlledPaths = compactOwnedPaths(
       changedSinceLastApply.filter((path) =>

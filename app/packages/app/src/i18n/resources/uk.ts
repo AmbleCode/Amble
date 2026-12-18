@@ -31,6 +31,7 @@ import { worktreeDirectoryResources } from "./worktree-directory";
 import { agentNotificationsResources } from "./agent-notifications";
 import { secureKeysResources } from "./secure-keys";
 import { agentReplyDeliveryResources } from "./agent-reply-delivery";
+import { orchestrationWorkerPermissionsResources } from "./orchestration-worker-permissions";
 import { connectionUsageResources } from "./connection-usage";
 import { deviceListResources } from "./device-list";
 import { cloudUsageResources } from "./cloud-usage";
@@ -168,6 +169,7 @@ const ukBase = {
   agentNotifications: agentNotificationsResources.uk,
   secureKeys: secureKeysResources.uk,
   agentReplyDelivery: agentReplyDeliveryResources.uk,
+  orchestrationWorkerPermissions: orchestrationWorkerPermissionsResources.uk,
   connectionUsage: connectionUsageResources.uk,
   deviceList: deviceListResources.uk,
   cloudUsage: cloudUsageResources.uk,

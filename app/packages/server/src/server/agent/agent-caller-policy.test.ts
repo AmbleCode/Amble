@@ -10,6 +10,7 @@ import type { ScheduleService } from "../schedule/service.js";
 import { createProviderSnapshotManagerStub } from "../test-utils/session-stubs.js";
 import { createAgentCallerPolicy } from "./agent-caller-policy.js";
 import { AgentManager } from "./agent-manager.js";
+import type { AgentOwner } from "./agent-owner.js";
 import type {
   AgentCapabilityFlags,
   AgentClient,
@@ -271,6 +272,7 @@ async function createHarness(
       parentId?: string;
       labels?: Record<string, string>;
       providerOptions?: ProviderOptions;
+      owner?: AgentOwner;
     } = {},
   ) =>
     agentManager.createAgent(
@@ -283,6 +285,7 @@ async function createHarness(
       undefined,
       {
         workspaceId: "wks_1",
+        ...(opts.owner ? { owner: opts.owner } : {}),
         labels: {
           ...(opts.parentId ? { [PARENT_AGENT_ID_LABEL]: opts.parentId } : {}),
           ...opts.labels,
@@ -326,6 +329,74 @@ async function createHarness(
 }
 
 describe("agent MCP caller authorization policy", () => {
+  it("only allows Full above an Ask parent on a verified owner turn outside a Bot", async () => {
+    const h = await createHarness();
+    const parent = await h.spawn("claude", { modeId: "default" });
+    const turn = vi.spyOn(h.agentManager, "getLocalOwnerTurn");
+    const protectedAgent = vi.spyOn(h.agentManager, "isHostMetadataProtectedAgent");
+    const catalog = createPaseoToolCatalog({
+      agentManager: h.agentManager,
+      agentStorage: h.agentStorage,
+      providerSnapshotManager: h.realSnapshots,
+      callerAgentId: parent.id,
+      daemonConfigStore: {
+        get: () => ({ orchestration: { workerPermissionLevel: "full" } }),
+      } as unknown as import("../daemon-config-store.js").DaemonConfigStore,
+      logger: createTestLogger(),
+    });
+    const create = () =>
+      catalog.executeTool("create_agent", {
+        provider: "claude/sonnet",
+        title: "Worker",
+        initialPrompt: "Build",
+        notifyOnFinish: false,
+      });
+    turn.mockReturnValue(null);
+    await expect(create()).resolves.toMatchObject({
+      structuredContent: { currentModeId: "default" },
+    });
+    turn.mockReturnValue({});
+    protectedAgent.mockResolvedValue(true);
+    await expect(create()).resolves.toMatchObject({
+      structuredContent: { currentModeId: "default" },
+    });
+    protectedAgent.mockResolvedValue(false);
+    await expect(create()).resolves.toMatchObject({
+      structuredContent: { currentModeId: "bypassPermissions" },
+    });
+  });
+
+  it("keeps a paired-device caller at its own mode when the setting is Full", async () => {
+    const h = await createHarness();
+    const parent = await h.spawn("claude", {
+      modeId: "default",
+      owner: { kind: "device", principalId: "paired-device" },
+    });
+    vi.spyOn(h.agentManager, "getLocalOwnerTurn").mockReturnValue({});
+    vi.spyOn(h.agentManager, "isHostMetadataProtectedAgent").mockResolvedValue(false);
+    const catalog = createPaseoToolCatalog({
+      agentManager: h.agentManager,
+      agentStorage: h.agentStorage,
+      providerSnapshotManager: h.realSnapshots,
+      callerAgentId: parent.id,
+      daemonConfigStore: {
+        get: () => ({ orchestration: { workerPermissionLevel: "full" } }),
+      } as unknown as import("../daemon-config-store.js").DaemonConfigStore,
+      logger: createTestLogger(),
+    });
+    await expect(
+      catalog.executeTool("create_agent", {
+        provider: "claude/sonnet",
+        title: "Worker",
+        initialPrompt: "Build",
+        notifyOnFinish: false,
+        settings: { modeId: "bypassPermissions" },
+      }),
+    ).resolves.toMatchObject({
+      structuredContent: { currentModeId: "default" },
+    });
+  });
+
   it("enforces mode and unattended-option ceilings across set_agent_mode, update_agent, create_agent, and send_agent_prompt", async () => {
     const h = await createHarness();
     const planCaller = await h.spawn("claude", { modeId: "plan" });
