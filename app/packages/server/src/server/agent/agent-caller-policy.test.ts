@@ -397,6 +397,54 @@ describe("agent MCP caller authorization policy", () => {
     });
   });
 
+  it("applies Full through each supported provider and caps a provider without the floor at Auto", async () => {
+    const h = await createHarness();
+    const parent = await h.spawn("claude", { modeId: "default" });
+    vi.spyOn(h.agentManager, "getLocalOwnerTurn").mockReturnValue({});
+    vi.spyOn(h.agentManager, "isHostMetadataProtectedAgent").mockResolvedValue(false);
+    const catalog = createPaseoToolCatalog({
+      agentManager: h.agentManager,
+      agentStorage: h.agentStorage,
+      providerSnapshotManager: h.realSnapshots,
+      callerAgentId: parent.id,
+      daemonConfigStore: {
+        get: () => ({ orchestration: { workerPermissionLevel: "full" } }),
+      } as unknown as import("../daemon-config-store.js").DaemonConfigStore,
+      logger: createTestLogger(),
+    });
+
+    const claudeWorker = await catalog.executeTool("create_agent", {
+      provider: "claude/sonnet",
+      title: "Claude worker",
+      initialPrompt: "Build",
+      notifyOnFinish: false,
+    });
+    const claudeId = (claudeWorker.structuredContent as { agentId: string }).agentId;
+    expect(h.agentManager.getAgent(claudeId)?.currentModeId).toBe("bypassPermissions");
+
+    const openCodeWorker = await catalog.executeTool("create_agent", {
+      provider: "opencode/model",
+      title: "OpenCode worker",
+      initialPrompt: "Build",
+      notifyOnFinish: false,
+    });
+    const openCodeId = (openCodeWorker.structuredContent as { agentId: string }).agentId;
+    const openCodeAgent = h.agentManager.getAgent(openCodeId);
+    expect(openCodeAgent?.currentModeId).toBe("build");
+    expect(openCodeAgent?.config.providerOptions?.auto_accept).toBe(true);
+
+    const codexWorker = await catalog.executeTool("create_agent", {
+      provider: "codex/gpt-5.4",
+      title: "Codex worker",
+      initialPrompt: "Build",
+      notifyOnFinish: false,
+    });
+    const codexId = (codexWorker.structuredContent as { agentId: string }).agentId;
+    const codexAgent = h.agentManager.getAgent(codexId);
+    expect(codexAgent?.currentModeId).toBe("auto-review");
+    expect(codexAgent?.config.providerOptions?.auto_accept).not.toBe(true);
+  });
+
   it("enforces mode and unattended-option ceilings across set_agent_mode, update_agent, create_agent, and send_agent_prompt", async () => {
     const h = await createHarness();
     const planCaller = await h.spawn("claude", { modeId: "plan" });

@@ -102,3 +102,14 @@ test("Full access displays the warning and can be switched off", async () => {
     orchestration: { workerPermissionLevel: null },
   });
 });
+
+test("changing the startup level saves the chosen level", async () => {
+  fixture.config = { orchestration: { workerPermissionLevel: "ask" } };
+  fixture.patchConfig.mockClear();
+  await render();
+  await page.getByRole("button", { name: "Starting permission level: Ask" }).click();
+  await page.getByRole("menuitem", { name: "Full access", exact: true }).click();
+  expect(fixture.patchConfig).toHaveBeenCalledWith({
+    orchestration: { workerPermissionLevel: "full" },
+  });
+});
