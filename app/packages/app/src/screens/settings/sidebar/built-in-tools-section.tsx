@@ -24,7 +24,7 @@ export function BuiltInToolsSection() {
     [updateSettings],
   );
   return (
-    <SettingsSection title={t("builtInTools.section")} testID="settings-appearance-built-in-tools">
+    <SettingsSection title={t("builtInTools.section")} testID="settings-sidebar-built-in-tools">
       <SettingsCard>
         <SettingsSwitch
           label={t("builtInTools.computer.title")}

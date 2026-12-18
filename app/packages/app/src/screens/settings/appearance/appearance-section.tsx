@@ -1,5 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { BuiltInToolsSection } from "./built-in-tools-section";
 import { AppearanceText as Text } from "@/appearance/text";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TFunction } from "i18next";
@@ -629,7 +628,6 @@ export function AppearanceSection() {
           <AgentTelemetrySetting />
         </View>
       </SettingsSection>
-      <BuiltInToolsSection />
       {/* Fonts stays last: the live preview below it reflects every font and syntax control. */}
       <SettingsSection
         title={t("settings.appearance.fonts.title")}
