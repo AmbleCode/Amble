@@ -437,6 +437,12 @@ at 490d2c26, predict.py
 Copyright (c) 2026 Hermes Conduit
 Suggested replies shown above the composer are adapted from these files and
 changed by Amble.
+HERMES CONDUIT, PROMPT CACHE MARK â€” MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-desktop at 400e2399,
+src/renderer/src/state/promptCache.ts and src/renderer/src/state/usePromptCache.ts
+Copyright (c) 2026 Hermes Conduit
+The prompt cache mark and its countdown are adapted from these files and changed
+by Amble.
 
 MIT License
 

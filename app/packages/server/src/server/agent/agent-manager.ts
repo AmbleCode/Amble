@@ -239,6 +239,7 @@ import {
 import { buildArchivedAgentRecord, type ArchivedStoredAgentRecord } from "./agent-archive.js";
 import type { JsonValue, ProviderOptions, UploadedImage } from "@getpaseo/protocol/agent-types";
 import { toStoredAgentRecord } from "./agent-projections.js";
+import { markPromptCacheCold, resolvePromptCacheWarmUntil } from "./prompt-cache.js";
 import { sanitizeAgentMetrics, withModelMetric } from "./agent-metrics.js";
 import {
   applyProviderOptionsPatch,
@@ -11890,8 +11891,10 @@ export class AgentManager {
     flags: StreamEventFlags;
   }): void {
     const { agent, patch, flags } = params;
+    const modelChanged = Object.prototype.hasOwnProperty.call(patch, "model");
     this.storeOptionsPatch({ agent, patch });
     this.updateEffectiveOptions({ agent, sent: {}, reported: patch });
+    if (modelChanged) agent.lastUsage = markPromptCacheCold(agent.lastUsage);
     flags.shouldDispatchEvent = false;
     this.emitState(agent);
   }
@@ -11946,10 +11949,19 @@ export class AgentManager {
       case "thread_started":
         this.onStreamThreadStarted(agent);
         return undefined;
-      case "usage_updated":
-        agent.lastUsage = event.usage;
+      case "usage_updated": {
+        const warmUntil = resolvePromptCacheWarmUntil({
+          provider: agent.provider,
+          usage: event.usage,
+          previous: agent.lastUsage?.promptCacheWarmUntil,
+        });
+        agent.lastUsage =
+          warmUntil === undefined
+            ? event.usage
+            : { ...event.usage, promptCacheWarmUntil: warmUntil };
         this.emitState(agent);
         return undefined;
+      }
       case "session_metrics_updated":
         // Clients read these from the agent snapshot; the event itself is not on the wire.
         agent.sessionMetrics = sanitizeAgentMetrics(event.metrics);
@@ -11979,6 +11991,7 @@ export class AgentManager {
           );
         }
         this.applyObservedMode(agent, event.runtimeInfo.modeId ?? agent.currentModeId);
+        agent.lastUsage = markPromptCacheCold(agent.lastUsage);
         flags.shouldDispatchEvent = false;
         this.emitState(agent);
         return undefined;
@@ -12118,7 +12131,16 @@ export class AgentManager {
     agent.restartRecovery = undefined;
     this.releaseImageInputs(agent.id, eventTurnId ?? agent.activeForegroundTurnId ?? undefined);
     if (event.usage) {
-      agent.lastUsage = { ...agent.lastUsage, ...event.usage };
+      const warmUntil = resolvePromptCacheWarmUntil({
+        provider: agent.provider,
+        usage: event.usage,
+        previous: agent.lastUsage?.promptCacheWarmUntil,
+      });
+      agent.lastUsage = {
+        ...agent.lastUsage,
+        ...event.usage,
+        ...(warmUntil === undefined ? {} : { promptCacheWarmUntil: warmUntil }),
+      };
     }
     // If no usage on turn_completed, keep lastUsage as-is so context window
     // data accumulated during streaming isn't lost when the provider omits

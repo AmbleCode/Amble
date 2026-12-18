@@ -15,6 +15,7 @@ import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
 import { suggestedRepliesResources } from "./suggested-replies";
+import { promptCacheResources } from "./prompt-cache";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
@@ -63,6 +64,7 @@ export const koLocalePorted = {
   chatExport: chatExportResources["ko"],
   quotes: quotesResources["ko"],
   suggestedReplies: suggestedRepliesResources["ko"],
+  promptCache: promptCacheResources["ko"],
   activityAnswer: activityAnswerResources["ko"],
   botsAppMemory: botsAppMemoryResources["ko"],
   botsAskLog: botsAskLogResources["ko"],

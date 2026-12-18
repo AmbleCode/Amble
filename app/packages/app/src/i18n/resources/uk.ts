@@ -53,6 +53,7 @@ import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
 import { suggestedRepliesResources } from "./suggested-replies";
+import { promptCacheResources } from "./prompt-cache";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
@@ -188,6 +189,7 @@ const ukBase = {
   chatExport: chatExportResources["uk"],
   quotes: quotesResources["uk"],
   suggestedReplies: suggestedRepliesResources["uk"],
+  promptCache: promptCacheResources["uk"],
   activityAnswer: activityAnswerResources["uk"],
   botsAppMemory: botsAppMemoryResources["uk"],
   botsAskLog: botsAskLogResources["uk"],

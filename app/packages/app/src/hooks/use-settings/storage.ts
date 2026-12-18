@@ -152,6 +152,8 @@ export interface AppSettings {
   chatOutlineEnabled: boolean;
   /** Device-local: show suggested replies after a settled answer (one small model call per answer). */
   suggestedRepliesEnabled: boolean;
+  /** Device-local: show whether the chat's prompt cache is still warm beside the context meter. */
+  promptCacheMark: boolean;
   vimKeybindings: boolean;
   /** Retained and ignored since 2026-11-15: Manager task mode no longer exists. */
   managerTaskModeEnabled: boolean;
@@ -234,6 +236,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   chatDisplay: "collapseTurns",
   chatOutlineEnabled: true,
   suggestedRepliesEnabled: true,
+  promptCacheMark: true,
   vimKeybindings: false,
   managerTaskModeEnabled: false,
   managerViewEnabled: false,
@@ -372,6 +375,7 @@ const StoredAppSettingsSchema = z
     compactToolCalls: z.boolean().optional().catch(undefined),
     chatOutlineEnabled: z.boolean().catch(true),
     suggestedRepliesEnabled: z.boolean().catch(true),
+    promptCacheMark: z.boolean().catch(true),
     vimKeybindings: z.boolean().catch(false),
     managerTaskModeEnabled: z.boolean().catch(false),
     managerViewEnabled: z.boolean().catch(false),

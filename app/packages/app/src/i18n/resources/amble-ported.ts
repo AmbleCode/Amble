@@ -14,6 +14,7 @@ import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
 import { suggestedRepliesResources } from "./suggested-replies";
+import { promptCacheResources } from "./prompt-cache";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
@@ -57,6 +58,7 @@ export const enPorted = {
   chatExport: chatExportResources["en"],
   quotes: quotesResources["en"],
   suggestedReplies: suggestedRepliesResources["en"],
+  promptCache: promptCacheResources["en"],
   activityAnswer: activityAnswerResources["en"],
   botsAppMemory: botsAppMemoryResources["en"],
   botsAskLog: botsAskLogResources["en"],
