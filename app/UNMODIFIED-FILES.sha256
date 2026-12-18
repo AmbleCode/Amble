@@ -1169,7 +1169,7 @@ d44dbbadb5156854bf43081176db65db6ad458bf17766f3c21c97463a43936c9  app/packages/a
 6b3d645e44333b84a4250c7bd42e7235390262259264008be03936ba6da0136b  app/packages/app/src/components/ui/autocomplete-popover.browser.test.tsx
 f1ed4332013442ce5b1bc595d6e564251e409d479e7541fdb8a66d057cd67d64  app/packages/app/src/components/ui/autocomplete-popover/index.tsx
 5bc407c38c5d2ad653ce2835d88bbb6538d6a9c5a587cfb4cb48180f1b97754b  app/packages/app/src/components/ui/autocomplete-popover/internal/frame.tsx
-b2955ebdc9cd433099afb42bb242af3e5beb2dbd419a09270016a0b04225eae7  app/packages/app/src/components/ui/autocomplete-popover/internal/frame.web.tsx
+96db9819c0e91a4c7fcd2a1a5d91eb96f546d6bb9563af1cc4d27ba9f1430d6c  app/packages/app/src/components/ui/autocomplete-popover/internal/frame.web.tsx
 3fc47c811892a301b2362061a65574250cd987118b04c7d45b8d5e99c7399d6d  app/packages/app/src/components/ui/autocomplete-popover/internal/placement.ts
 a66964a2b33aed25b1580c4795b3953ef51585f915596f5a06f0a8995554017f  app/packages/app/src/components/ui/autocomplete-utils.test.ts
 68031b3fdcc6ea19b0d80f2c3eac6dd8cce9e9f6442c157b9de19597b0ccb916  app/packages/app/src/components/ui/autocomplete-utils.ts
