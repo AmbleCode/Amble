@@ -1020,6 +1020,13 @@ export interface DesktopHostBridge {
     }>;
     /** Installed applications on this computer, for browsing the allowlist. */
     computerUseApps?(): Promise<{ apps: string[] }>;
+    /** Talk, it clicks; host-local route, desktop only. */
+    computerUseTalk?(
+      input:
+        | { action: "request"; command: string; app: string; mode: "dry-run" | "live" }
+        | { action: "confirm"; token: string; approve: boolean }
+        | { action: "stop" },
+    ): Promise<import("@/features/safety/computer-use/talk-types").TalkResponse>;
     publicLinks?(input?: {
       action: "enable" | "copy" | "stop";
       workspaceId: string;
