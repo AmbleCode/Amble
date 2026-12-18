@@ -345,6 +345,10 @@ export const enPorted = {
         menu: "Group actions for {{name}}",
       },
     },
+    chatHostFilter: {
+      label: "Computers",
+      all: "All computers",
+    },
     project: {
       attentionCount_one: "{{count}} workspace needs attention",
       attentionCount_other: "{{count}} workspaces need attention",
@@ -942,6 +946,10 @@ export const arPorted = {
       actions: {
         menu: "إجراءات مجموعة {{name}}",
       },
+    },
+    chatHostFilter: {
+      label: "الأجهزة",
+      all: "كل الأجهزة",
     },
     project: {
       attentionCount_one: "مساحة عمل {{count}} بحاجة إلى انتباهك",
@@ -1545,6 +1553,10 @@ export const esPorted = {
       actions: {
         menu: "Acciones del grupo {{name}}",
       },
+    },
+    chatHostFilter: {
+      label: "Computadoras",
+      all: "Todas las computadoras",
     },
     project: {
       attentionCount_one: "{{count}} área de trabajo necesita atención",
@@ -2154,6 +2166,10 @@ export const frPorted = {
         menu: "Actions du groupe {{name}}",
       },
     },
+    chatHostFilter: {
+      label: "Ordinateurs",
+      all: "Tous les ordinateurs",
+    },
     project: {
       attentionCount_one: "{{count}} espace de travail nécessite votre attention",
       attentionCount_other: "{{count}} espaces de travail nécessitent votre attention",
@@ -2761,6 +2777,10 @@ export const jaPorted = {
         menu: "{{name}} のグループ操作",
       },
     },
+    chatHostFilter: {
+      label: "コンピューター",
+      all: "すべてのコンピューター",
+    },
     project: {
       attentionCount_one: "{{count}} 件のワークスペースが対応を待っています",
       attentionCount_other: "{{count}} 件のワークスペースが対応を待っています",
@@ -3362,6 +3382,10 @@ export const koPorted = {
       actions: {
         menu: "{{name}} 그룹 작업",
       },
+    },
+    chatHostFilter: {
+      label: "컴퓨터",
+      all: "모든 컴퓨터",
     },
     project: {
       attentionCount_one: "워크스페이스 {{count}}개가 확인을 기다립니다",
@@ -3966,6 +3990,10 @@ export const ptBRPorted = {
       actions: {
         menu: "Ações do grupo {{name}}",
       },
+    },
+    chatHostFilter: {
+      label: "Computadores",
+      all: "Todos os computadores",
     },
     project: {
       attentionCount_one: "{{count}} área de trabalho precisa de atenção",
@@ -4572,6 +4600,10 @@ export const ruPorted = {
         menu: "Действия группы {{name}}",
       },
     },
+    chatHostFilter: {
+      label: "Компьютеры",
+      all: "Все компьютеры",
+    },
     project: {
       attentionCount_one: "{{count}} рабочая область требует внимания",
       attentionCount_other: "{{count}} рабочих областей требуют внимания",
@@ -5167,6 +5199,10 @@ export const zhCNPorted = {
       actions: {
         menu: "{{name}} 的分组操作",
       },
+    },
+    chatHostFilter: {
+      label: "电脑",
+      all: "所有电脑",
     },
     project: {
       attentionCount_one: "{{count}} 个工作区需要处理",
