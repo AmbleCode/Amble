@@ -5,7 +5,7 @@ This notice set covers identified components only. It is not a complete inventor
 Acknowledgments and scope
 
 AMBLE — THIRD-PARTY LICENSES AND ACKNOWLEDGMENTS
-Notice revision: 2026-12-13
+Notice revision: 2026-12-18
 
 The Amble code is licensed under the Apache License, Version 2.0 (see LICENSE
 and NOTICE in the source repository). The licenses below apply only to the
@@ -4861,6 +4861,12 @@ commit d3a502c), Copyright (c) 2026-present banbxio, Apache License, Version 2.0
 REPLY COSTS, built into Amble
 Adapted in part from TokenLedger (https://github.com/stv1024/token-ledger, commit e898cc4),
 MIT License, Copyright (c) 2026 TokenLedger contributors.
+
+USAGE HISTORY, built into Amble
+Adapted from Token Tally (https://github.com/matchy233/paseo-token-tally,
+commit c364ba46), MIT License, Copyright (c) 2026 Matchy. Parts of the scanner, pricing and
+aggregation are in turn ported from T3 Code (https://github.com/pingdotgg/t3code), MIT License,
+Copyright (c) 2026 T3 Tools Inc.
 
 GIT HISTORY, built into Amble
 Adapted from paseo-git-tree (https://github.com/ZFhuang/paseo-git-tree, commit 8c99642),

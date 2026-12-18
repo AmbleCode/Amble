@@ -248,6 +248,8 @@ describe("current -> previous release", () => {
     "checkout.history.write.request",
     "daemon.get_computer_stats.request",
     "daemon.get_reply_costs.request",
+    // COMPAT(usageHistory): sent only when the host advertises features.usageHistory.
+    "usage.history.get.request",
     // COMPAT(archiveHeads, workspaceArchiveList): the Archived tab asks only hosts that advertise
     // them (app archived-agents and archived-workspaces).
     "agent.archive.sync.request",
@@ -311,6 +313,8 @@ describe("current -> previous release", () => {
     "checkout.history.write.response",
     "daemon.get_computer_stats.response",
     "daemon.get_reply_costs.response",
+    // COMPAT(usageHistory): answers a request an older client never sends.
+    "usage.history.get.response",
     "agent.archive.sync.response",
     "agent.archive.update",
     "agent.setup.scan.response",

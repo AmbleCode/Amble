@@ -1,13 +1,18 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet, SheetHeaderSubtitle } from "@/components/adaptive-modal-sheet";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { builtinSidebarNavLabelKey } from "@/sidebar-nav/model";
 import { useHostUsageWithControls } from "./controls";
 import { getHostPickerLabel } from "@/components/hosts/host-picker";
 import { hasHostChoice, useUsageHostSelection } from "./hosts";
 import { UsageBody, UsageMessage } from "./usage-section";
+import { UsageHistoryPanel } from "./usage-history-panel";
+
+type UsageTab = "limits" | "history";
 
 interface UsageModalProps {
   visible: boolean;
@@ -22,6 +27,7 @@ interface UsageModalProps {
  */
 export function UsageModal(props: UsageModalProps) {
   const { t } = useTranslation();
+  const [tab, setTab] = useState<UsageTab>("limits");
   const { serverId, connectedHosts, select } = useUsageHostSelection();
   const hostSelection = useMemo(
     () => ({ hosts: connectedHosts, serverId: serverId ?? "", onSelect: select }),
@@ -35,18 +41,48 @@ export function UsageModal(props: UsageModalProps) {
   // One frame whether or not a host has connected yet, and it is not keyed by host: replacing it
   // would dismiss a compact sheet, and Usage with it.
   return (
-    <UsageModalFrame {...props} actions={serverId ? controls : undefined} subtitle={hostLabel}>
+    <UsageModalFrame
+      {...props}
+      actions={serverId && tab === "limits" ? controls : undefined}
+      subtitle={hostLabel}
+    >
       {serverId ? (
         // Keyed by host so state the cards hold, such as a refresh in flight, never shows on
         // another host's cards.
         <View key={serverId} testID={`usage-host-${serverId}`}>
-          <UsageBody
-            serverId={serverId}
-            view={view}
-            display={display}
-            onRefresh={refresh}
-            onOpenSources={openOptions}
-          />
+          <View style={styles.tabRow}>
+            <SegmentedControl
+              options={[
+                {
+                  value: "limits",
+                  label: t("providerUsage.tabs.limits", { defaultValue: "Limits" }),
+                  testID: "usage-tab-limits",
+                },
+                {
+                  value: "history",
+                  label: t("providerUsage.tabs.history", { defaultValue: "History" }),
+                  testID: "usage-tab-history",
+                },
+              ]}
+              value={tab}
+              onValueChange={setTab}
+              size="sm"
+              variant="grouped"
+              fill
+              testID="usage-tabs"
+            />
+          </View>
+          {tab === "limits" ? (
+            <UsageBody
+              serverId={serverId}
+              view={view}
+              display={display}
+              onRefresh={refresh}
+              onOpenSources={openOptions}
+            />
+          ) : (
+            <UsageHistoryPanel serverId={serverId} />
+          )}
         </View>
       ) : (
         <UsageMessage text={t("providerUsage.noHosts")} />
@@ -90,3 +126,9 @@ function UsageModalFrame({
     </AdaptiveModalSheet>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  tabRow: {
+    marginBottom: theme.spacing[3],
+  },
+}));

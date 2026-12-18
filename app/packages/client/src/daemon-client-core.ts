@@ -6224,6 +6224,25 @@ export class DaemonClientCore extends AmbleClientHost {
     return payload.stats;
   }
 
+  /** Local agent transcript usage history for the requested window, from this host. */
+  async getUsageHistory(input: {
+    since: string;
+    until: string;
+    resolution: "day" | "hour";
+    timeZone: string;
+    refresh?: boolean;
+  }) {
+    const payload = await this.sendNamespacedCorrelatedSessionRequest<"usage.history.get.response">(
+      {
+        message: { type: "usage.history.get.request", ...input },
+        timeout: 120000,
+      },
+    );
+    if (payload.error || !payload.summary)
+      throw new Error(payload.error ?? "No usage history available");
+    return payload.summary;
+  }
+
   /** What the host's agents' replies cost since `since` (ISO time), as providers reported it. */
   async getReplyCosts(since: string) {
     const payload =

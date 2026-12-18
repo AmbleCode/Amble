@@ -828,6 +828,10 @@ import {
   ReplyCostsGetResponseMessageSchema,
 } from "./reply-costs.js";
 import {
+  UsageHistoryGetRequestMessageSchema,
+  UsageHistoryGetResponseMessageSchema,
+} from "./usage-history.js";
+import {
   GitHistoryReadRequestMessageSchema,
   GitHistoryReadResponseMessageSchema,
   GitHistoryWriteRequestMessageSchema,
@@ -5871,6 +5875,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   UsageListReportsRequestMessageSchema,
   ComputerStatsGetRequestMessageSchema,
   ReplyCostsGetRequestMessageSchema,
+  UsageHistoryGetRequestMessageSchema,
   GitHistoryReadRequestMessageSchema,
   GitHistoryWriteRequestMessageSchema,
   ResumeAgentRequestMessageSchema,
@@ -6972,6 +6977,8 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(usageSetting): added in v0.14, remove after 2027-05-01.
         usageSetting: z.boolean().optional(),
         usageSources: z.boolean().optional(),
+        // COMPAT(usageHistory): added in 0.2.7; the client sends usage.history.get only when advertised.
+        usageHistory: z.boolean().optional(),
         // COMPAT(usageReportStreaming): beta.118; gate new events through 2027-04-30.
         usageReportStreaming: z.boolean().optional(),
         // COMPAT(usageAgentScope): added with ADR-0058, remove after 2027-04-30. The
@@ -11834,6 +11841,7 @@ type SessionOutboundMessageOptions = [
   typeof UsageListReportsResponseMessageSchema,
   typeof ComputerStatsGetResponseMessageSchema,
   typeof ReplyCostsGetResponseMessageSchema,
+  typeof UsageHistoryGetResponseMessageSchema,
   typeof GitHistoryReadResponseMessageSchema,
   typeof GitHistoryWriteResponseMessageSchema,
   typeof ListCommandsResponseSchema,
@@ -12508,6 +12516,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   UsageListReportsResponseMessageSchema,
   ComputerStatsGetResponseMessageSchema,
   ReplyCostsGetResponseMessageSchema,
+  UsageHistoryGetResponseMessageSchema,
   GitHistoryReadResponseMessageSchema,
   GitHistoryWriteResponseMessageSchema,
   ListCommandsResponseSchema,

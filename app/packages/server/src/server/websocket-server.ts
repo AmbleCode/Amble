@@ -3937,6 +3937,8 @@ export class VoiceAssistantWebSocketServer {
         ...this.olderRelayDeviceFeatures(session),
         usageSetting: true,
         usageSources: true,
+        // COMPAT(usageHistory): added in Amble 0.2.7; local transcript history tab.
+        usageHistory: true,
         // COMPAT(daemonToolsConfig): added in v0.18.2, remove gate after 2027-06-01.
         daemonToolsConfig: true,
         providerInstallation: true,
