@@ -1,7 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, test } from "vitest";
 import { createPaseoApi, type DaemonClientsSnapshot } from "@getpaseo/client";
 import { createHostClient } from "@getpaseo/client/node";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { connectComputerCode } from "./test-utils/computer-code-client.js";
 
 const cleanup: Array<() => Promise<unknown>> = [];
 
@@ -38,9 +40,15 @@ describe("daemon.clients.list", () => {
 
     const owner = createHostClient(`127.0.0.1:${host.port}`, {
       clientId: "cid_desktop_owner",
-      clientType: "mobile",
-      appVersion: "0.18.1",
-      clientInfo: { name: "Mo's MacBook Pro", platform: "macos" },
+      clientType: "browser",
+      appVersion: "0.19.0",
+      clientInfo: {
+        appKind: "desktop",
+        name: "Mo's MacBook Pro",
+        platform: "macos",
+        osName: "macOS",
+        osVersion: "15.3.1",
+      },
       reconnect: { enabled: false },
     });
     await owner.connect();
@@ -69,12 +77,19 @@ describe("daemon.clients.list", () => {
     expect(initial.sessions).toHaveLength(1);
     expect(initial.sessions[0]).toMatchObject({
       isCurrentSession: true,
+      deviceKey: "client:owner:cid_desktop_owner",
       principalId: "owner",
       name: "Mo's MacBook Pro",
-      clientType: "mobile",
+      clientType: "browser",
+      appKind: "desktop",
       platform: "macos",
-      appVersion: "0.18.1",
+      osName: "macOS",
+      osVersion: "15.3.1",
+      appVersion: "0.19.0",
       transport: "local",
+      remoteIp: "127.0.0.1",
+      ipSource: "direct",
+      authMethod: "unprotected",
       socketCount: 1,
     });
 
@@ -82,8 +97,15 @@ describe("daemon.clients.list", () => {
     const viewer = createHostClient(`127.0.0.1:${host.port}`, {
       clientId: "cid_phone_viewer",
       clientType: "mobile",
-      appVersion: "0.18.1",
-      clientInfo: { name: "Mo's iPhone", platform: "ios" },
+      appVersion: "0.19.0",
+      clientInfo: {
+        appKind: "mobile",
+        name: "Mo's iPhone",
+        platform: "ios",
+        osName: "iOS",
+        osVersion: "18.3",
+        deviceModel: "iPhone",
+      },
       sessionPermissions: ["daemon.read", "workspace.read"],
       reconnect: { enabled: false },
     });
@@ -96,10 +118,18 @@ describe("daemon.clients.list", () => {
     const phone = latest.sessions.find((entry) => entry.name === "Mo's iPhone");
     expect(phone).toMatchObject({
       isCurrentSession: false,
+      deviceKey: "client:owner:cid_phone_viewer",
       principalId: "owner",
       name: "Mo's iPhone",
       clientType: "mobile",
+      appKind: "mobile",
       platform: "ios",
+      osName: "iOS",
+      osVersion: "18.3",
+      deviceModel: "iPhone",
+      remoteIp: "127.0.0.1",
+      ipSource: "direct",
+      authMethod: "unprotected",
       permissions: ["daemon.read", "workspace.read"],
       socketCount: 1,
     });
@@ -179,7 +209,10 @@ describe("daemon.clients.list", () => {
 
     // Open a routed client from A to B so B observes both A (servesHostLink) and the via session.
     const serverIdB = clientB.getLastServerInfoMessage()!.serverId;
-    const remoteB = await paseoA.hosts.client(serverIdB);
+    // Only A's own code may pass through A; a connected device may not.
+    const ownA = await connectComputerCode(a);
+    cleanup.push(() => ownA.close());
+    const remoteB = await createPaseoApi(ownA).hosts.client(serverIdB);
     cleanup.push(() => remoteB.dispose());
 
     await expect

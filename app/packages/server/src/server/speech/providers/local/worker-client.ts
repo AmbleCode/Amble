@@ -99,11 +99,15 @@ function resolveWorkerExecArgv(): string[] {
 function forkLocalSpeechWorker(): LocalSpeechWorkerProcess {
   const env = { ...process.env };
   applySherpaLoaderEnv(env);
+  // Spread in: Node honours windowsHide for fork, but ForkOptions does not declare it.
+  const hiddenWindow = { windowsHide: true };
   return fork(fileURLToPath(resolveWorkerUrl()), [], {
     env,
     execArgv: resolveWorkerExecArgv(),
     serialization: "advanced",
     stdio: ["ignore", "ignore", "pipe", "ipc"],
+    // Amble: hide speech worker console on Windows.
+    ...hiddenWindow,
   }) as LocalSpeechWorkerProcess;
 }
 

@@ -101,7 +101,7 @@ export function registerAgentWorkflowDiscoveryTools(
             structuredContent: payload,
             ...(!payload.ok ? { isError: true } : {}),
           };
-        const names = options.getSessionToolNames?.();
+        const names = await options.getSessionToolNames?.();
         const snapshot = {
           workspaceId: caller.workspaceId,
           downloads: {

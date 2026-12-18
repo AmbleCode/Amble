@@ -108,7 +108,10 @@ describe("macOS helper policy in the authored Swift", () => {
       "locked {\n    if current == observedFocus { return }\n    observedFocus = current\n    releaseAll()\n  }",
     );
     // Every command is one critical section, and EOF releases inside one too.
-    expect(swift).toMatch(/locked \{\s*\n\s*if kind == "bind-screen"/);
+    // The guard check and the binding both run inside the one block the stdin loop opens.
+    expect(swift).toMatch(
+      /while let line = readLine\(\) \{[\s\S]*?\n  locked \{[\s\S]*?if kind == "bind-screen"/,
+    );
     expect(swift).toContain("locked { releaseAll() }");
   });
 
@@ -268,5 +271,24 @@ describe("sink teardown ordering", () => {
     generations.clear();
     expect(generations.isCurrent("s1", afterClose)).toBe(false);
     expect(generations.start("s2")).toBeGreaterThan(afterClose);
+  });
+});
+
+describe("macOS mouse click state and drag button resolution", () => {
+  it("stamps presses, releases and drags with a click count, so a double click is one", () => {
+    expect(swift).toContain(
+      "func clickState(_ button: String, _ point: CGPoint, down: Bool) -> Int64",
+    );
+    expect(swift).toContain('"com.apple.mouse.doubleClickThreshold"');
+    expect(swift).toContain("if down || up || dragging {");
+    // The pointer path and the owned-release path both carry it.
+    expect(swift.match(/setIntegerValueField\(\.mouseEventClickState/g)).toHaveLength(2);
+  });
+
+  it("a move without a button drags with the button this session holds", () => {
+    expect(swift).toContain(
+      'let held = ["left", "right", "middle"].first { (heldButtons[$0] ?? []).contains(id) }',
+    );
+    expect(swift).toContain('let button = string(value["button"]) ?? held ?? "left"');
   });
 });

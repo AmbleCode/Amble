@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type pino from "pino";
 import type {
   OwnedSubscription,
@@ -829,6 +830,11 @@ export class TerminalSessionController {
 
   private killTracked(terminalId: string, options?: { emitExit: boolean }): void {
     this.detachStream(terminalId, { emitExit: options?.emitExit ?? true });
+    if (this.terminalManager && typeof this.terminalManager.killTerminalAndWait === "function") {
+      // Amble: wait-capable kill ends the Windows ConPTY process tree before closing the console.
+      void this.terminalManager.killTerminalAndWait(terminalId).catch(() => undefined);
+      return;
+    }
     this.terminalManager?.killTerminal(terminalId);
   }
 

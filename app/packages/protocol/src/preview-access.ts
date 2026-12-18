@@ -71,7 +71,34 @@ export const PreviewAccessRevokeRequestSchema = PreviewAccessRevocationSchema.ex
   type: z.literal("preview.access.revoke.request"),
   requestId: Id,
 }).strict();
+/**
+ * One finished item an add-on offers for watch-only sharing. Share it with an ordinary approve
+ * request for its `workspaceId` and `scriptName`. Deliberately open so later items stay readable:
+ * clients ignore unknown fields and treat an unknown `kind` as a generic item.
+ */
+export const SharedContentItemSchema = z.object({
+  workspaceId: Id,
+  scriptName: Id,
+  addonId: Id,
+  title: z.string().min(1).max(200),
+  kind: z.string().min(1).max(40),
+  bytes: z.number().int().min(1),
+  durationSeconds: z.number().positive().optional(),
+  createdAt: z.string().max(40).optional(),
+});
+export type SharedContentItem = z.infer<typeof SharedContentItemSchema>;
+export const PreviewAccessContentRequestSchema = z.object({
+  type: z.literal("preview.access.content.request"),
+  requestId: Id,
+  workspaceId: Id,
+});
+export const PreviewAccessContentResponseSchema = z.object({
+  type: z.literal("preview.access.content.response"),
+  payload: z.object({ requestId: Id, items: z.array(SharedContentItemSchema).max(1024) }),
+});
+
 export type PreviewAccessRequest =
+  | z.infer<typeof PreviewAccessContentRequestSchema>
   | z.infer<typeof PreviewAccessStateRequestSchema>
   | z.infer<typeof PreviewAccessApproveRequestSchema>
   | z.infer<typeof PreviewAccessRevokeRequestSchema>;

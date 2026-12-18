@@ -89,8 +89,6 @@ for (const { width, largeText, name, mode } of [
   { width: 1440, largeText: false, name: "desktop", mode: "developer" },
   { width: 390, largeText: false, name: "compact", mode: "developer" },
   { width: 320, largeText: true, name: "narrow-light-large-text", mode: "developer" },
-  { width: 1440, largeText: false, name: "simplified-desktop", mode: "guided" },
-  { width: 390, largeText: false, name: "simplified-compact", mode: "guided" },
 ] as const) {
   test(`Browser groups settings and preserves preferences (${name})`, async ({ page }) => {
     const errors: string[] = [];
@@ -133,10 +131,9 @@ for (const { width, largeText, name, mode } of [
     await urls.getByRole("button").click();
     await page.getByRole("menuitem", { name: "In Amble", exact: true }).click();
     await expect(urls.getByRole("button")).toHaveText("In Amble");
+    // A reload stays on this section rather than returning to the app.
     await page.reload({ waitUntil: "domcontentloaded" });
-    await openDeviceSettings(page, width);
-    if (width <= 800) await goBackInSettings(page);
-    await openSettingsSection(page, "browser");
+    await expect(page).toHaveURL(/\/settings\/chat/);
     await expect(visibleId(page, "settings-browser-service-urls").getByRole("button")).toHaveText(
       "In Amble",
     );

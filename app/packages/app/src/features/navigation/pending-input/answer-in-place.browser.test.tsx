@@ -10,7 +10,11 @@ import type { Theme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
 import { ToastApiProvider } from "@/contexts/toast-api-context";
 import { useSessionStore } from "@/stores/session-store";
-import { retirePendingInputModels } from "./model";
+import { pendingInputIdentity, retirePendingInputModels } from "./model";
+import {
+  APPROVAL_ARRIVAL_GUARD_MS,
+  approvalArrivalGuard,
+} from "@/features/safety/approval-arrival";
 import { PendingInputAnswerInPlace } from "./answer-in-place";
 
 vi.mock("@react-native-async-storage/async-storage", () => ({
@@ -171,4 +175,56 @@ test("stays closed until opened, then shows and answers only this agent's reques
 test("offers nothing before the computer's agent list has loaded", async () => {
   const { view } = await mount(false);
   expect(view.queryByRole("button", { name: "Answer here" })).toBeNull();
+});
+
+function command(id: string): PendingPermission {
+  return {
+    key: `agent-1:${id}`,
+    agentId: "agent-1",
+    request: { id, provider: "claude", kind: "tool", name: "Bash", title: id },
+  };
+}
+
+function setPending(...permissions: PendingPermission[]) {
+  act(() =>
+    useSessionStore
+      .getState()
+      .setPendingPermissions(serverId, new Map(permissions.map((entry) => [entry.key, entry]))),
+  );
+}
+
+const accepts = () => [
+  ...container!.querySelectorAll<HTMLElement>('[data-testid="permission-request-accept"]'),
+];
+const held = (button: HTMLElement) => button.getAttribute("aria-disabled") === "true";
+const wait = () =>
+  act(() => new Promise((resolve) => setTimeout(resolve, APPROVAL_ARRIVAL_GUARD_MS + 50)));
+
+test("an approval that has just appeared ignores taps, then takes them", async () => {
+  const { view, send } = await mount(true);
+  setPending(command("first"), command("second"));
+  await userEvent.click(view.getByRole("button", { name: "Answer here" }));
+  act(() => accepts()[0]!.click());
+  expect(send).not.toHaveBeenCalled();
+  await wait();
+  expect(accepts().map(held)).toEqual([false, false]);
+
+  // The answered card leaves and the next one moves into its place: held again.
+  setPending(command("second"));
+  act(() => accepts()[0]!.click());
+  expect(send).not.toHaveBeenCalled();
+  await wait();
+  await userEvent.click(accepts()[0]!);
+  await expect.poll(() => send.mock.calls.length).toBe(1);
+  expect(send.mock.calls[0]!.slice(0, 2)).toEqual(["agent-1", "second"]);
+});
+
+test("an approval the person opens after it has waited is live at once", async () => {
+  const { view } = await mount(true);
+  const waiting = command("long-waiting");
+  setPending(waiting);
+  approvalArrivalGuard.noteKnown(pendingInputIdentity(serverId, waiting));
+  await wait();
+  await userEvent.click(view.getByRole("button", { name: "Answer here" }));
+  expect(accepts().map(held)).toEqual([false]);
 });

@@ -1,8 +1,8 @@
 // The Bot panel in the new Bots layout (`DESIGN.md` §2): everything about one Bot, beside its chat
 // on a wide window and in the chat's place otherwise. It is Amble's long Bot settings form, the one
 // editor for a Bot (autosave, Done, Delete with its guards), drawn as a sidebar. What a Bot has
-// outside the form (routines, activity, memory, skills, apps) is a row of the section it belongs to.
-import { Activity, Brain, CalendarClock, Plug, Sparkles } from "lucide-react-native";
+// outside the form (routines, activity, memory, skills) is a row of the section it belongs to.
+import { Activity, Brain, CalendarClock, Sparkles } from "lucide-react-native";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
@@ -21,14 +21,13 @@ import type { Dot, DotChat, DotsData } from "../model";
 import { botPlaces, type UpkeepThing } from "./bot-panel-model";
 import { useFrameBotSettings, type FrameSettingsHost } from "./bot-settings-ports";
 
-type Place = "routines" | "activity" | "memory" | "skills" | "apps";
+type Place = "routines" | "activity" | "memory" | "skills";
 
 const ICONS: Record<Place, KitIcon> = {
   routines: CalendarClock,
   activity: Activity,
   memory: Brain,
   skills: Sparkles,
-  apps: Plug,
 };
 
 /** A row of the sidebar that opens one of the Bot's places. */
@@ -50,7 +49,7 @@ function PlaceRow({
   const press = useCallback(() => {
     if (place === "routines") showRoutines(dotId);
     else if (place === "activity") showUpkeep("bot-activity", dotId);
-    else showUpkeep(place === "apps" ? "plugins" : place, dotId);
+    else showUpkeep(place, dotId);
   }, [dotId, place, showRoutines, showUpkeep]);
   const leading = useMemo(
     () => <Icon icon={ICONS[place]} size={16} color="muted-foreground" />,
@@ -101,13 +100,6 @@ function usePlaceRows(
     const knowledge = [];
     if (has.memory) knowledge.push(row("memory", t("Memory"), t("What this Bot remembers")));
     if (has.skills) knowledge.push(row("skills", t("Skills"), t("What this Bot knows how to do")));
-    knowledge.push(
-      row(
-        "apps",
-        t("Apps"),
-        dot.policy?.connectedApps === true ? t("Connected apps on") : t("Connected apps off"),
-      ),
-    );
     return { routines, knowledge };
   }, [data.chats, dot, showRoutines, showUpkeep, t]);
 }
@@ -124,7 +116,6 @@ export interface BotPanelProps {
   close(): void;
   openChat(chat: DotChat): void;
   chatGone(dotId: string, draftId: string): void;
-  openInCurrent(botId?: string): void;
   /** Opens the routines place: every routine the Bots start by themselves, in one list. */
   showRoutines(botId: string): void;
   /** Opens the Memory or Skills place for a Bot. */
@@ -146,7 +137,6 @@ export function BotPanel({
   close,
   openChat,
   chatGone,
-  openInCurrent,
   showRoutines,
   showUpkeep,
   notify,
@@ -163,7 +153,7 @@ export function BotPanel({
     notify,
     openChat,
     chatGone,
-    openInCurrent,
+    showUpkeep,
     showRoutines,
   });
   const places = usePlaceRows(data, dot, showRoutines, showUpkeep);

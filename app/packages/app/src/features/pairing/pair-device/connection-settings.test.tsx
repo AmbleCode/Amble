@@ -2,10 +2,13 @@
 import React from "react";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { i18n } from "@/i18n/i18next";
 import { ConnectionSettingsPanel } from "./connection-settings";
 import { PairDeviceServicesProvider, type PairDeviceServices } from "./services";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import type { OwnerLanState } from "@getpaseo/protocol/owner-lan";
+
+void i18n;
 
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
 
@@ -19,11 +22,15 @@ const fixture = vi.hoisted(() => ({
       onValueChange?.(!value),
   },
 }));
-vi.mock("@/desktop/host", () => ({
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
   getDesktopHost: () => ({ clientPreview: fixture.bridge, remoteOwner: fixture.owner }),
   isElectronRuntime: () => false,
 }));
-vi.mock("@/desktop/daemon/desktop-daemon", () => ({ restartDesktopDaemon: fixture.restart }));
+vi.mock("@/desktop/daemon/desktop-daemon", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/daemon/desktop-daemon")>()),
+  restartDesktopDaemon: fixture.restart,
+}));
 vi.mock("@/hooks/use-app-visible", () => ({ useAppVisible: () => fixture.foreground }));
 vi.mock("@/components/ui/button", () => ({
   Button: ({

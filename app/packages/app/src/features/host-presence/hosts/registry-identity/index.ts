@@ -87,6 +87,25 @@ function hasOwnRoute(host: HostProfile): boolean {
 }
 
 /**
+ * A device reaches a computer only through its own pairing, never through another computer.
+ * Removes the routes through another computer that earlier versions saved, and a computer that
+ * had no other way in. Returns the same array when there are none.
+ */
+export function withoutRoutesThroughOtherComputers(profiles: HostProfile[]): HostProfile[] {
+  const throughAnother = (connection: HostConnection) => connection.type === "routed";
+  if (!profiles.some((host) => host.connections.some(throughAnother))) return profiles;
+  return profiles.flatMap((host) => {
+    const connections = host.connections.filter((connection) => !throughAnother(connection));
+    if (connections.length === host.connections.length) return [host];
+    if (connections.length === 0) return [];
+    const kept = connections.some((connection) => connection.id === host.preferredConnectionId);
+    return [
+      { ...host, connections, preferredConnectionId: kept ? host.preferredConnectionId : null },
+    ];
+  });
+}
+
+/**
  * Repairs a saved list that holds a computer more than once, or one computer's route more than
  * once. Among a computer's entries, the most recently paired one with a route of its own leads: a
  * later pairing replaced the earlier credential and its relay key, and an entry reachable only through another computer is a
@@ -121,9 +140,8 @@ export function oneProfilePerComputer(profiles: HostProfile[]): HostProfile[] {
 }
 
 /**
- * Saves a newly paired computer. Discovery can list it again while its credential is being issued;
- * that entry's name and its route through the other computer move onto the paired one. Its other
- * routes do not: pairing replaces the previous authority.
+ * Saves a newly paired computer. An entry for it saved meanwhile gives the paired one its name; its
+ * routes do not move over: pairing replaces the previous authority.
  */
 export function addPairedProfile(
   profiles: readonly HostProfile[],
@@ -133,11 +151,7 @@ export function addPairedProfile(
   if (listed.length === 0) return { profiles: [...profiles, paired], profile: paired };
   const profile = foldProfiles(
     paired,
-    listed.map((host) => ({
-      ...host,
-      password: undefined,
-      connections: host.connections.filter((connection) => connection.type === "routed"),
-    })),
+    listed.map((host) => ({ ...host, password: undefined, connections: [] })),
   );
   const next = profiles.flatMap((host) => {
     if (host.serverId !== paired.serverId) return [host];

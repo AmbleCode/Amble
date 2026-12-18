@@ -36,7 +36,7 @@ const Starter = memo(function Starter({
 });
 
 /**
- * Starter tasks under a new Bot's composer. Choosing one puts the request in the composer; nothing
+ * Starter tasks centered above a new Bot's composer. Choosing one puts the request in the composer; nothing
  * is sent until the person sends it.
  */
 export function StarterTour({
@@ -65,7 +65,10 @@ const styles = StyleSheet.create((theme) => ({
   list: {
     flexDirection: "row",
     flexWrap: "wrap",
+    justifyContent: "center",
+    alignSelf: "center",
     gap: theme.spacing[1],
+    paddingBottom: theme.spacing[2],
     paddingHorizontal: theme.spacing[3],
   },
   chip: {

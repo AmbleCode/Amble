@@ -89,6 +89,8 @@ export class IdeController {
           this.set({ phase: "available" });
           return;
         }
+        // A damaged download is never reused, so installing again has to clear it first.
+        if ((await this.deps.inspect()).state === "invalid") await this.deps.remove();
         const cancellation = new AbortController();
         this.cancellation = cancellation;
         this.set({ phase: "downloading" });

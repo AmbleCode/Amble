@@ -16,7 +16,20 @@ const h = vi.hoisted(() => ({
   runtimeSupported: false,
   timelineSupported: false,
   flutterSupported: false,
+  runtime: null as unknown,
+  workspace: null as null | {
+    project: { projectKey: string };
+    gitRuntime: { currentBranch: string };
+  },
+  createSyncModel: vi.fn(() => ({ close: vi.fn(), getState: () => ({}) })),
+  syncConnectedNativeTarget: vi.fn(async () => {}),
 }));
+vi.mock("./native-connected-sync", () => ({
+  createConnectedNativeSync: h.createSyncModel,
+  syncConnectedNativeTarget: h.syncConnectedNativeTarget,
+}));
+vi.mock("./native-connected-target-tools", () => ({ NativeConnectedTargetTools: () => null }));
+vi.mock("@/stores/session-store-hooks", () => ({ useWorkspace: () => h.workspace }));
 vi.mock("@/runtime/host-features", () => ({
   useHostFeature: (_server: string, feature: string) => {
     if (feature === "nativeBuildDiagnostics") return h.diagnosticsSupported;
@@ -93,7 +106,9 @@ vi.mock("./native-preview-toolbar", () => ({ NativePreviewToolbar: () => null })
 vi.mock("./toolbar-layout", () => ({
   PreviewActionHint: ({ children }: React.PropsWithChildren) => children,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
+  getHostRuntimeStore: () => h.runtime,
   useHostRuntimeClient: () => ({ nativePreview: h.noControl ? {} : { control: h.control } }),
 }));
 vi.mock("@/features/mobile-viewer/client-preview", () => ({
@@ -151,6 +166,10 @@ beforeEach(() => {
   h.projectSetupSupported = false;
   h.watchSupported = false;
   h.wearSupported = false;
+  h.runtime = null;
+  h.workspace = null;
+  h.createSyncModel.mockClear();
+  h.syncConnectedNativeTarget.mockClear();
   h.control.mockReset();
   h.control.mockImplementation(({ action }: { action: { kind: string } }) => {
     if (action.kind === "inspect") return Promise.resolve(inspect);
@@ -919,6 +938,201 @@ it("holds automatic native start while hidden and starts on first show", async (
   view.rerender(<RetainedPanelActivity active>{panel}</RetainedPanelActivity>);
   await waitFor(() =>
     expect(h.control.mock.calls.filter(([input]) => input.action.kind === "start")).toHaveLength(1),
+  );
+});
+
+function connectedRuntime(macControl: ReturnType<typeof vi.fn>, emptyMac = false) {
+  const macClient = {
+    getConnectionState: () => ({ status: "connected" }),
+    getLastServerInfoMessage: () => ({
+      serverId: "mac",
+      platform: "macos",
+      permissions: ["workspace.read", "workspace.write"],
+      features: {
+        nativePreviewTabs: true,
+        nativePreviewHostDevices: true,
+        connectedBuild: true,
+        nativeBuildDiagnostics: true,
+      },
+    }),
+    fetchWorkspaces: async () => ({
+      entries: emptyMac
+        ? []
+        : [
+            {
+              id: "mac-ws",
+              projectId: "mac-project",
+              projectDisplayName: "App",
+              name: "main",
+              title: "main",
+              projectRootPath: "/Users/me/App",
+              workspaceDirectory: "/Users/me/App",
+              gitRuntime: { currentBranch: "main" },
+              project: { projectKey: "remote:github.com/acme/app" },
+            },
+          ],
+      pageInfo: { hasMore: false, nextCursor: null },
+    }),
+    nativePreview: { control: macControl },
+  };
+  return {
+    getHosts: () => [
+      { serverId: "host-a", label: "Windows PC" },
+      { serverId: "mac", label: "MacBook Pro" },
+    ],
+    getClient: (id: string) =>
+      id === "mac"
+        ? macClient
+        : {
+            getConnectionState: () => ({ status: "connected" }),
+            getLastServerInfoMessage: () => ({
+              serverId: "host-a",
+              platform: "win32",
+              permissions: ["workspace.read", "workspace.write"],
+              features: { connectedBuild: true },
+            }),
+          },
+    subscribeHostList: () => () => {},
+    subscribe: () => () => {},
+  };
+}
+const connectedWorkspace = {
+  project: { projectKey: "remote:github.com/acme/app" },
+  gitRuntime: { currentBranch: "main" },
+};
+
+it("lists connected host simulators in the main picker and starts on the offering Mac", async () => {
+  h.workspace = connectedWorkspace;
+  const remoteControl = vi.fn(async ({ action }: { action: { kind: string } }) => {
+    if (action.kind === "devices")
+      return {
+        ok: true,
+        devices: [{ id: "ios_sim", platform: "ios", label: "iPhone 17 / iOS 27.0" }],
+      };
+    if (action.kind === "inspect")
+      return {
+        ok: true,
+        inventory: {
+          targets: [
+            {
+              id: "ios-remote",
+              platform: "ios",
+              label: "App / App / iPhone 17 / iOS 27.0",
+              variants: [],
+              schemes: ["App"],
+            },
+          ],
+          requirements: [{ id: "xcode", label: "Xcode", status: "ready", detail: "" }],
+          setupRequired: false,
+        },
+      };
+    if (action.kind === "start")
+      return {
+        ok: true,
+        state: {
+          projectId: "mac-project",
+          workspaceId: "mac-ws",
+          targetId: "ios-remote",
+          revision: 1,
+          phase: "launched",
+        },
+      };
+    return {
+      ok: true,
+      state: {
+        projectId: "mac-project",
+        workspaceId: "mac-ws",
+        targetId: "ios-remote",
+        revision: 1,
+        phase: "launched",
+      },
+    };
+  });
+  h.runtime = connectedRuntime(remoteControl);
+  const view = render(
+    <NativePreviewStartPanel serverId="host-a" workspaceId="workspace-a" projectId="project-a" />,
+  );
+  await waitFor(() =>
+    expect(
+      view.getByRole("option", {
+        name: "App / App / iPhone 17 / iOS 27.0 · MacBook Pro",
+      }),
+    ).toBeTruthy(),
+  );
+  expect(view.getByRole("option", { name: "iOS app · Windows PC" })).toBeTruthy();
+  fireEvent.change(view.getByRole("combobox", { name: "Native preview target" }), {
+    target: { value: "remote:mac:mac-ws:ios-remote" },
+  });
+  fireEvent.click(view.getByRole("button", { name: "Start native preview" }));
+  await waitFor(() => expect(h.syncConnectedNativeTarget).toHaveBeenCalledOnce());
+  expect(h.syncConnectedNativeTarget).toHaveBeenCalledWith(expect.anything(), {
+    serverId: "mac",
+    workspaceId: "mac-ws",
+    projectId: "mac-project",
+  });
+  expect(h.createSyncModel).toHaveBeenCalledWith({
+    serverId: "host-a",
+    workspaceId: "workspace-a",
+    projectId: "project-a",
+  });
+  await waitFor(() =>
+    expect(remoteControl).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "mac-ws",
+        action: expect.objectContaining({ kind: "start", targetId: "ios-remote", scheme: "App" }),
+      }),
+    ),
+  );
+  expect(called("start")).toBe(false);
+});
+
+it("empty state distinguishes a missing native project, no Mac, and no device", async () => {
+  h.control.mockResolvedValue({
+    ok: true,
+    inventory: { targets: [], requirements: [], setupRequired: false },
+  });
+  const first = render(
+    <NativePreviewStartPanel serverId="host-a" workspaceId="workspace-a" projectId="project-a" />,
+  );
+  await waitFor(() => expect(first.getByText("No native app found")).toBeTruthy());
+  expect(first.getByText(/no iOS or Android project/u)).toBeTruthy();
+  first.unmount();
+
+  const iosProject = {
+    ok: true,
+    inventory: {
+      targets: [],
+      requirements: [
+        {
+          id: "host",
+          platform: "ios",
+          label: "Mac host",
+          status: "unsupported",
+          detail: "Swift/iOS requires a Mac.",
+        },
+      ],
+      setupRequired: true,
+    },
+  };
+  h.control.mockResolvedValue(iosProject);
+  const noMac = render(
+    <NativePreviewStartPanel serverId="host-a" workspaceId="workspace-a" projectId="project-a" />,
+  );
+  await waitFor(() => expect(noMac.getByText("Connect a Mac for iOS")).toBeTruthy());
+  noMac.unmount();
+
+  h.workspace = connectedWorkspace;
+  h.runtime = connectedRuntime(
+    vi.fn(async ({ action }: { action: { kind: string } }) =>
+      action.kind === "devices" ? { ok: true, devices: [] } : { ok: false },
+    ),
+    true,
+  );
+  const noDevice = render(
+    <NativePreviewStartPanel serverId="host-a" workspaceId="workspace-a" projectId="project-a" />,
+  );
+  await waitFor(() =>
+    expect(noDevice.getByText("No simulator or emulator available")).toBeTruthy(),
   );
 });
 

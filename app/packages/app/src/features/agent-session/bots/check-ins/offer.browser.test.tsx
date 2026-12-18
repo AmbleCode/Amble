@@ -253,7 +253,7 @@ test.each(WIDTHS)(
     await page.getByText("Only when I ask", { exact: true }).click();
     await page.getByRole("button", { name: "Save check-in" }).click();
     await expect
-      .element(page.getByText(/You already have “Check-in: Launch brief in Notion”/))
+      .element(page.getByText(/“Check-in: Launch brief in Notion” already exists/))
       .toBeVisible();
     expect(calls("create")).toHaveLength(0);
     noOverflow(container);

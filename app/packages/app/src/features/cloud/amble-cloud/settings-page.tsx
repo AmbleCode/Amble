@@ -36,7 +36,7 @@ function useHostedCloudLocked(account: AccountSignedInState): boolean {
 function HostedCloudLocked() {
   const { t } = useTranslation();
   return (
-    <SettingsSection title={t("ambleCloud.title")}>
+    <SettingsSection title={t("ambleCloud.title")} heading={false}>
       <SettingsPlainRows>
         <SettingsRow
           label={t("ambleCloud.upgradeRequired")}
@@ -52,7 +52,7 @@ function HostedCloudLocked() {
 function HostedCloudUnconfigured() {
   const { t } = useTranslation();
   return (
-    <SettingsSection title={t("ambleCloud.title")}>
+    <SettingsSection title={t("ambleCloud.title")} heading={false}>
       <SettingsPlainRows>
         <SettingsRow
           label={t("ambleCloud.unconfiguredTitle", {
@@ -74,21 +74,22 @@ function HostedCloudSignedOut() {
   const { t } = useTranslation();
   const router = useRouter();
   return (
-    <SettingsSection title={t("ambleCloud.title")}>
+    <SettingsSection title={t("ambleCloud.title")} heading={false}>
       <SettingsPlainRows>
         <SettingsRow
           label={t("ambleCloud.signedOutTitle", {
-            defaultValue: "Sign in to use hosted Amble Cloud",
+            defaultValue: "Sign in to use hosted cloud",
           })}
           hint={t("ambleCloud.signedOutHint", {
             defaultValue:
-              "Hosted cloud computers and the subscription belong to your Amble account. You can still use your own cloud below.",
+              "Hosted cloud computers and the subscription belong to your Amble account.",
           })}
           testID="amble-cloud-signed-out-hosted"
           stackOnCompact
         >
           <Button
             variant="outline"
+            shape="round"
             size="sm"
             onPress={() => router.push(buildSettingsSectionRoute("account"))}
             testID="amble-cloud-sign-in"

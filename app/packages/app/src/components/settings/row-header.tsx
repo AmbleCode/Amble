@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { ChevronRight } from "lucide-react-native";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Text, View, type AccessibilityState } from "react-native";
@@ -254,11 +255,13 @@ function HintPlaceholder() {
 
 const styles = StyleSheet.create((theme) => ({
   leading: {
+    flexShrink: 0,
     marginRight: theme.spacing[3],
     alignItems: "center",
     justifyContent: "center",
   },
   control: {
+    flexShrink: 0,
     marginRight: theme.spacing[3],
   },
   trailingAccessory: {
@@ -272,12 +275,15 @@ const styles = StyleSheet.create((theme) => ({
   passThrough: {
     pointerEvents: "none",
   },
-  // The label keeps its one-line width and takes the free space; the summary truncates in what is
-  // left. Any shrink, even a fraction of a pixel, would wrap the label, so it does not shrink. The
-  // cap lets a long label wrap before it pushes the chevron off the row. Past the cap, the auto
-  // margin takes the rest of the row, so the control, summary and chevron stay together at the end.
+  // The label keeps its one-line width and the summary truncates in what is left. Any shrink,
+  // even a fraction of a pixel, would wrap the label, so it does not shrink. The cap lets a long
+  // label wrap before it pushes the chevron off the row. The auto right margin takes the rest of
+  // the row, so the control, summary and chevron stay together at the end. Keep `flexGrow` off
+  // `labelContent`: under React Native's `YGErrataAll`
+  // (`Errata::StretchFlexBasis`), a growing child inside an auto-basis `flexDirection: "row"`
+  // container stretches the container's computed flex-basis to `maxWidth: "75%"` and crushes the
+  // trailing summary into the remaining 25%.
   labelContent: {
-    flexGrow: 1,
     flexShrink: 0,
     maxWidth: "75%",
     paddingRight: theme.spacing[3],
@@ -307,6 +313,7 @@ const styles = StyleSheet.create((theme) => ({
   hintText: {
     marginTop: 0,
     flexShrink: 1,
+    minWidth: 0,
   },
   hintError: {
     color: theme.colors.statusDanger,
@@ -314,6 +321,7 @@ const styles = StyleSheet.create((theme) => ({
   errorDot: {
     width: 8,
     height: 8,
+    flexShrink: 0,
     borderRadius: theme.borderRadius.full,
     backgroundColor: theme.colors.statusDanger,
   },
@@ -327,12 +335,14 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.surface2,
   },
   summaryLeading: {
+    flexShrink: 0,
     marginRight: theme.spacing[1.5],
     alignItems: "center",
     justifyContent: "center",
   },
   summary: {
     flexShrink: 1,
+    minWidth: 0,
     color: theme.colors.foregroundMuted,
     marginRight: theme.spacing[2],
   },
@@ -344,7 +354,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   // Optical: the chevron's ink sits about 4px inside its box whether it points right or down; this
   // puts the ink on the card's trailing rail, where the switch and the reports' refresh buttons end.
-  chevron: { marginRight: -theme.spacing[1] },
+  chevron: { flexShrink: 0, marginRight: -theme.spacing[1] },
   chevronExpanded: {
     transform: [{ rotate: "90deg" }],
   },

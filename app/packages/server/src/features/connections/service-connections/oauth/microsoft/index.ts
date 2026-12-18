@@ -70,5 +70,6 @@ async function read(request: ContentRequest): Promise<ConnectionsReadOutcome> {
 export const MICROSOFT_ADAPTER: OAuthContentAdapter = {
   providerIds: PARTS.flatMap((part) => part.providerIds),
   operations: buildOperations(PARTS),
+  operationsFor: (providerId) => findPart(providerId)?.operations ?? {},
   read,
 };

@@ -19,7 +19,7 @@ function host(initial?: SidebarSyncEntries) {
       return { entries: structuredClone(stored) };
     }),
   };
-  return { client, clientGeneration: 1, supported: true, read: () => stored };
+  return { client, clientGeneration: 1, supported: true, lists: false, read: () => stored };
 }
 function device(
   hosts: Record<string, SidebarSyncHost>,

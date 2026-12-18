@@ -93,7 +93,7 @@ test("creates one native watch application and embeds its exact product in the i
   const watchSources = watchTarget.buildPhases
     .map(({ value }) => project.hash.project.objects.PBXSourcesBuildPhase[value])
     .find(Boolean);
-  assert.equal(watchSources.files.length, 12);
+  assert.equal(watchSources.files.length, 20);
   // App Review 2.5.4: no background mode, push entitlement or VoIP capability by default.
   const projectText = project.writeSync();
   assert.doesNotMatch(projectText, /UIBackgroundModes|aps-environment|voip/i);
@@ -142,8 +142,19 @@ test("generated sources, resources and Xcode project survive a write/parse round
       "WatchSpeaker.swift",
       "WatchAudioSession.swift",
       "WatchProblemLog.swift",
+      "BotsView.swift",
+      "BotView.swift",
+      "RequestsView.swift",
+      "RequestDetailView.swift",
+      "BotPictures.swift",
+      "QuickAsksView.swift",
+      "RoutineView.swift",
+      "CallView.swift",
       "PrivacyInfo.xcprivacy",
       "AmbleWatchAssets.xcassets/AppIcon.appiconset/icon.png",
+      ...Object.keys(require("./watch-characters.json")).map(
+        (id) => `AmbleWatchAssets.xcassets/face-${id}.imageset/face.png`,
+      ),
     ])
       assert.ok(fs.statSync(path.join(directory, "AmbleWatch", source)).size > 0);
     const project = projectFixture();

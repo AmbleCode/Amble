@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { Session } from "./session.js";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
+import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { OWNER_PERMISSIONS, SessionAuthorization } from "./authorization/index.js";
 import { createServerInfoSessionStub } from "./test-utils/server-info-session.js";
 import type { SessionInboundMessage, SessionOutboundMessage } from "./messages.js";
@@ -77,6 +78,7 @@ test("capability is additive and advertised only when composed and currently aut
   const server = Object.create(VoiceAssistantWebSocketServer.prototype);
   Object.assign(server, {
     daemonConfigStore: { get: () => ({}) },
+    passwordStore: new DaemonPasswordStore(),
     sharedQueueStaging: { available: false, imagesAvailable: false },
     providerSnapshotManager: { supportsConfigRequiredProvider: () => false },
   });
@@ -86,15 +88,15 @@ test("capability is additive and advertised only when composed and currently aut
     allowsPermission: () => true,
   });
   expect(
-    server["buildServerInfoStatusPayload"](session as never).features?.ownerAccountTransfer,
+    server["buildServerInfoStatusPayload"]({ session } as never).features?.ownerAccountTransfer,
   ).toBeUndefined();
   Object.assign(server, { ownerAccountTransfer: {} });
   expect(
-    server["buildServerInfoStatusPayload"](session as never).features?.ownerAccountTransfer,
+    server["buildServerInfoStatusPayload"]({ session } as never).features?.ownerAccountTransfer,
   ).toBe(true);
   session.allowsOwnerAccountTransfer = () => false;
   expect(
-    server["buildServerInfoStatusPayload"](session as never).features?.ownerAccountTransfer,
+    server["buildServerInfoStatusPayload"]({ session } as never).features?.ownerAccountTransfer,
   ).toBeUndefined();
 });
 

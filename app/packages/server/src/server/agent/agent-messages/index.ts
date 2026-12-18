@@ -9,17 +9,23 @@ export {
   type AgentPromptSource,
 } from "./envelope.js";
 export {
+  AgentMessageWithdrawnError,
   createAgentMessageDelivery,
   QUEUED_MODE_ACTOR_UNVERIFIED,
   QueuedModeActorUnverifiedError,
+  RECIPIENT_CLOSURE_REASONS,
   type AgentMessageDelivery,
+  type AgentMessageRemovalReason,
+  type RecipientClosureReason,
+  type RecipientStartupStatus,
 } from "./delivery.js";
-export type { AgentMessageBehavior } from "./guidance.js";
+export { defaultAgentReplyBehavior, type AgentMessageBehavior } from "./guidance.js";
 export {
   MAX_AGENT_QUEUE_DEPTH,
   type AgentMessageQueueStore,
   type EnqueueStoreInput,
   type EnqueueStoreResult,
+  type MoveStoreResult,
   type PersistedQueuedMessage,
   type PromoteStoreResult,
   type QueuedMessageState,

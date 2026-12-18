@@ -84,6 +84,15 @@ export default function contribute(client) {
   return () => {};
 }`;
 
+/** Amble has its own PDF panel, so a plugin that claims .pdf is chosen in the picker. */
+async function choosePluginPdfPanel(page: Page, option: string) {
+  const picker = page.getByText("Open .pdf files with", { exact: true });
+  await expect(picker).toBeVisible();
+  await page.getByRole("radio", { name: option, exact: true }).click();
+  await page.getByRole("button", { name: "Use", exact: true }).click();
+  await expect(picker).toBeHidden();
+}
+
 async function openWorkspaceFile(page: Page, name: string) {
   await openFileFromExplorer(page, name);
   await expectFileTabOpen(page, name);
@@ -153,6 +162,7 @@ test("directory plugins render PDF bytes and write Markdown through the file han
     await approveClientPluginsInUi(page, [PLUGIN_ID]);
     await openFileExplorer(page);
     await openWorkspaceFile(page, "report.pdf");
+    await choosePluginPdfPanel(page, `PDF — ${PLUGIN_ID}`);
     await expect(page.getByText("PDF plugin: report.pdf", { exact: true })).toBeVisible();
     await expect(
       page.getByText(`Bytes ${PDF.length}; URL bytes ${PDF.length}`, { exact: true }),

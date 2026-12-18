@@ -42,6 +42,7 @@ export function createCrossHostAgentComposition(dependencies: CompositionDepende
     }),
     createCrossHostToolAccess(dependencies.hostTier),
     rememberChild,
+    dependencies.serverId,
   );
   return { bridge, ownerRoutes: createCrossHostAgentOwnerRoutes(bridge) };
 }

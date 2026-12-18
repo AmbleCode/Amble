@@ -5,9 +5,8 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useLibraryView } from "@/components/sidebar/library-view";
-import { Button } from "@/components/ui/button";
+import { SidebarHeaderRow } from "@/components/sidebar/sidebar-header-row";
 import { PressHighlight } from "@/components/ui/press-highlight";
-import { Shortcut } from "@/components/ui/shortcut";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
 import { PluginSidebarItem } from "@/plugins/sidebar-items";
@@ -39,29 +38,15 @@ export function NewChatRow({
   return (
     <View style={styles.newChatRow}>
       <View style={styles.newChat}>
-        <Tooltip delayDuration={300}>
-          <TooltipTrigger asChild>
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon={Plus}
-              onPress={openNewChat}
-              testID="sidebar-global-new-workspace"
-              accessibilityLabel={t("quickAccess.newChat")}
-              accessibilityHint={t("sidebar.tooltips.new-workspace")}
-              style={styles.newChatButton}
-            >
-              {t("quickAccess.newChat")}
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" offset={8} testID="sidebar-global-new-workspace-tooltip">
-            <View style={styles.tooltipRow}>
-              <Text style={styles.tooltipText}>{t("quickAccess.newChat")}</Text>
-              {keys ? <Shortcut chord={keys} /> : null}
-            </View>
-            <Text style={styles.tooltipText}>{t("sidebar.tooltips.new-workspace")}</Text>
-          </TooltipContent>
-        </Tooltip>
+        <SidebarHeaderRow
+          icon={Plus}
+          label={t("quickAccess.newChat")}
+          tooltip={t("sidebar.tooltips.new-workspace")}
+          shortcutKeys={keys}
+          onPress={openNewChat}
+          testID="sidebar-global-new-workspace"
+          variant="compact"
+        />
       </View>
       {collapseControl}
     </View>
@@ -139,12 +124,9 @@ const styles = StyleSheet.create((theme) => ({
   newChatRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing[1],
-    paddingLeft: theme.spacing[3],
     paddingBottom: theme.spacing[2],
   },
   newChat: { flex: 1, minWidth: 0 },
-  newChatButton: { alignSelf: "stretch", justifyContent: "flex-start" },
   pluginRows: { gap: 2, paddingBottom: theme.spacing[1.5] },
   projectsLink: {
     minHeight: 32,
@@ -158,6 +140,5 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.medium,
   },
-  tooltipRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   tooltipText: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.base },
 }));

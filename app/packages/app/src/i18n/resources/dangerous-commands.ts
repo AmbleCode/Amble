@@ -5,13 +5,14 @@ import type { SupportedLocale } from "../locales";
 // variable, and an unreadable file. Turning it off asks for confirmation in the component.
 const en = {
   title: "Dangerous command check",
-  hint: "This computer asks before a command with no way back, such as deleting a drive or your home folder, formatting a disk, wiping a device or shutting down. Claude asks before the command runs; other agents only when they ask for permission. This is not a sandbox.",
+  hint: "Asks before irreversible commands. Non-Claude agents are covered only when they ask permission. Not a sandbox.",
+  examples:
+    "For example, deleting a drive or your home folder, formatting a disk, wiping a device or shutting down.",
   status: {
     loading: "Loading this computer’s setting…",
-    on: "On. These commands wait for one-time approval in every agent mode.",
-    off: "Off. These commands show a warning and your agent’s approval mode decides.",
+    off: "Off. Irreversible commands show a warning; your agent’s approval mode decides.",
     environmentOff:
-      "Off, set by AMBLE_DANGEROUS_COMMAND_FLOOR=off on this computer. Remove that variable to use this switch.",
+      "Set by AMBLE_DANGEROUS_COMMAND_FLOOR=off on this computer. Remove it to use this switch.",
     unreadable:
       "Amble could not read dangerous-commands.json on this computer, so the check stays on and the file is not changed.",
     failed: "Could not read this computer’s setting. Reconnect and try again.",
@@ -30,13 +31,13 @@ type Copy = typeof en;
 
 const ar: Copy = {
   title: "فحص الأوامر الخطرة",
-  hint: "يسألك هذا الكمبيوتر قبل تنفيذ أمر لا رجعة فيه، مثل حذف قرص أو مجلد المنزل، أو تهيئة قرص، أو محو جهاز، أو إيقاف التشغيل. يسأل Claude قبل تنفيذ الأمر، أما الوكلاء الآخرون فحين يطلبون الإذن فقط. هذا ليس صندوقًا معزولًا.",
+  hint: "يسأل قبل الأوامر التي لا رجعة فيها. الوكلاء غير Claude يشملهم ذلك فقط حين يطلبون الإذن. ليس صندوقًا معزولًا.",
+  examples: "مثل حذف قرص أو مجلد المنزل، أو تهيئة قرص، أو محو جهاز، أو إيقاف التشغيل.",
   status: {
     loading: "جارٍ تحميل إعداد هذا الكمبيوتر…",
-    on: "مفعّل. تنتظر هذه الأوامر موافقتك لمرة واحدة في كل أوضاع الوكيل.",
-    off: "متوقف. تظهر هذه الأوامر كتحذير ويقرر وضع الموافقة الخاص بوكيلك.",
+    off: "متوقف. تظهر الأوامر التي لا رجعة فيها كتحذير ويقرر وضع الموافقة الخاص بوكيلك.",
     environmentOff:
-      "متوقف بضبط AMBLE_DANGEROUS_COMMAND_FLOOR=off على هذا الكمبيوتر. أزل هذا المتغير لاستخدام هذا المفتاح.",
+      "مضبوط بواسطة AMBLE_DANGEROUS_COMMAND_FLOOR=off على هذا الكمبيوتر. أزله لاستخدام هذا المفتاح.",
     unreadable:
       "تعذّر على Amble قراءة dangerous-commands.json على هذا الكمبيوتر، لذا يبقى الفحص مفعّلًا ولا يتغيّر الملف.",
     failed: "تعذّرت قراءة إعداد هذا الكمبيوتر. أعد الاتصال وحاول مجددًا.",
@@ -53,13 +54,14 @@ const ar: Copy = {
 
 const es: Copy = {
   title: "Comprobación de comandos peligrosos",
-  hint: "Este equipo pregunta antes de un comando sin vuelta atrás, como borrar una unidad o tu carpeta personal, formatear un disco, borrar un dispositivo o apagarlo. Claude pregunta antes de ejecutar el comando; los demás agentes solo cuando piden permiso. No es un entorno aislado.",
+  hint: "Pregunta antes de comandos irreversibles. Los agentes que no son Claude, solo si piden permiso. No es un entorno aislado.",
+  examples:
+    "Por ejemplo, borrar una unidad o tu carpeta personal, formatear un disco, borrar un dispositivo o apagarlo.",
   status: {
     loading: "Cargando el ajuste de este equipo…",
-    on: "Activada. Estos comandos esperan tu aprobación única en todos los modos del agente.",
-    off: "Desactivada. Estos comandos muestran un aviso y decide el modo de aprobación de tu agente.",
+    off: "Desactivada. Los comandos irreversibles muestran un aviso; decide el modo de aprobación de tu agente.",
     environmentOff:
-      "Desactivada por AMBLE_DANGEROUS_COMMAND_FLOOR=off en este equipo. Quita esa variable para usar este interruptor.",
+      "Fijado por AMBLE_DANGEROUS_COMMAND_FLOOR=off en este equipo. Quítala para usar este interruptor.",
     unreadable:
       "Amble no pudo leer dangerous-commands.json en este equipo, así que la comprobación sigue activa y el archivo no se modifica.",
     failed: "No se pudo leer el ajuste de este equipo. Vuelve a conectar e inténtalo de nuevo.",
@@ -76,13 +78,14 @@ const es: Copy = {
 
 const fr: Copy = {
   title: "Contrôle des commandes dangereuses",
-  hint: "Cet ordinateur demande avant une commande sans retour possible, comme supprimer un disque ou votre dossier personnel, formater un disque, effacer un appareil ou l’éteindre. Claude demande avant d’exécuter la commande ; les autres agents seulement lorsqu’ils demandent la permission. Ce n’est pas un bac à sable.",
+  hint: "Demande avant les commandes irréversibles. Agents autres que Claude : seulement s’ils demandent la permission. Pas un bac à sable.",
+  examples:
+    "Par exemple, supprimer un disque ou votre dossier personnel, formater un disque, effacer un appareil ou l’éteindre.",
   status: {
     loading: "Chargement du réglage de cet ordinateur…",
-    on: "Activé. Ces commandes attendent votre approbation unique dans tous les modes de l’agent.",
-    off: "Désactivé. Ces commandes affichent un avertissement et le mode d’approbation de votre agent décide.",
+    off: "Désactivé. Les commandes irréversibles affichent un avertissement ; le mode d’approbation de l’agent décide.",
     environmentOff:
-      "Désactivé par AMBLE_DANGEROUS_COMMAND_FLOOR=off sur cet ordinateur. Retirez cette variable pour utiliser ce réglage.",
+      "Défini par AMBLE_DANGEROUS_COMMAND_FLOOR=off sur cet ordinateur. Retirez-la pour utiliser ce réglage.",
     unreadable:
       "Amble n’a pas pu lire dangerous-commands.json sur cet ordinateur ; le contrôle reste actif et le fichier n’est pas modifié.",
     failed: "Impossible de lire le réglage de cet ordinateur. Reconnectez-vous et réessayez.",
@@ -99,13 +102,14 @@ const fr: Copy = {
 
 const ja: Copy = {
   title: "危険なコマンドの確認",
-  hint: "元に戻せないコマンド（ドライブやホームフォルダーの削除、ディスクのフォーマット、デバイスの消去、シャットダウンなど）の前に、このコンピューターが確認します。Claude はコマンド実行前に確認し、他のエージェントは許可を求めるときだけ確認します。サンドボックスではありません。",
+  hint: "元に戻せないコマンドの前に確認します。Claude 以外のエージェントは許可を求めるときだけ対象です。サンドボックスではありません。",
+  examples:
+    "例：ドライブやホームフォルダーの削除、ディスクのフォーマット、デバイスの消去、シャットダウン。",
   status: {
     loading: "このコンピューターの設定を読み込み中…",
-    on: "オン。これらのコマンドはどのエージェントモードでも一度だけの承認を待ちます。",
-    off: "オフ。これらのコマンドは警告として表示され、エージェントの承認モードが判断します。",
+    off: "オフ。元に戻せないコマンドは警告を表示し、エージェントの承認モードが判断します。",
     environmentOff:
-      "このコンピューターの AMBLE_DANGEROUS_COMMAND_FLOOR=off でオフになっています。このスイッチを使うにはその変数を外してください。",
+      "このコンピューターの AMBLE_DANGEROUS_COMMAND_FLOOR=off で設定されています。このスイッチを使うには外してください。",
     unreadable:
       "このコンピューターの dangerous-commands.json を Amble が読めませんでした。確認はオンのままで、ファイルは変更されません。",
     failed: "このコンピューターの設定を読み込めませんでした。再接続してもう一度お試しください。",
@@ -122,13 +126,13 @@ const ja: Copy = {
 
 const ko: Copy = {
   title: "위험한 명령 확인",
-  hint: "되돌릴 수 없는 명령(드라이브나 홈 폴더 삭제, 디스크 포맷, 장치 지우기, 종료 등) 전에 이 컴퓨터가 확인합니다. Claude는 명령을 실행하기 전에 묻고, 다른 에이전트는 권한을 요청할 때만 묻습니다. 샌드박스가 아닙니다.",
+  hint: "되돌릴 수 없는 명령 전에 확인합니다. Claude 외 에이전트는 권한을 요청할 때만 적용됩니다. 샌드박스가 아닙니다.",
+  examples: "예: 드라이브나 홈 폴더 삭제, 디스크 포맷, 장치 지우기, 종료.",
   status: {
     loading: "이 컴퓨터의 설정을 불러오는 중…",
-    on: "켜짐. 이러한 명령은 모든 에이전트 모드에서 한 번의 승인을 기다립니다.",
-    off: "꺼짐. 이러한 명령은 경고로 표시되며 에이전트의 승인 모드가 결정합니다.",
+    off: "꺼짐. 되돌릴 수 없는 명령은 경고를 표시하며 에이전트의 승인 모드가 결정합니다.",
     environmentOff:
-      "이 컴퓨터의 AMBLE_DANGEROUS_COMMAND_FLOOR=off 로 꺼져 있습니다. 이 스위치를 사용하려면 해당 변수를 제거하세요.",
+      "이 컴퓨터의 AMBLE_DANGEROUS_COMMAND_FLOOR=off 로 설정되어 있습니다. 이 스위치를 사용하려면 제거하세요.",
     unreadable:
       "이 컴퓨터의 dangerous-commands.json 을 Amble이 읽지 못했습니다. 확인은 켜진 상태로 유지되고 파일은 변경되지 않습니다.",
     failed: "이 컴퓨터의 설정을 읽지 못했습니다. 다시 연결한 뒤 재시도하세요.",
@@ -145,13 +149,14 @@ const ko: Copy = {
 
 const ptBR: Copy = {
   title: "Verificação de comandos perigosos",
-  hint: "Este computador pergunta antes de um comando sem volta, como apagar uma unidade ou sua pasta pessoal, formatar um disco, apagar um dispositivo ou desligá-lo. O Claude pergunta antes de executar o comando; os outros agentes só quando pedem permissão. Não é um sandbox.",
+  hint: "Pergunta antes de comandos irreversíveis. Agentes além do Claude, só quando pedem permissão. Não é um sandbox.",
+  examples:
+    "Por exemplo, apagar uma unidade ou sua pasta pessoal, formatar um disco, apagar um dispositivo ou desligá-lo.",
   status: {
     loading: "Carregando a configuração deste computador…",
-    on: "Ativada. Esses comandos aguardam sua aprovação única em todos os modos do agente.",
-    off: "Desativada. Esses comandos mostram um aviso e o modo de aprovação do seu agente decide.",
+    off: "Desativada. Comandos irreversíveis mostram um aviso; o modo de aprovação do seu agente decide.",
     environmentOff:
-      "Desativada por AMBLE_DANGEROUS_COMMAND_FLOOR=off neste computador. Remova essa variável para usar este botão.",
+      "Definido por AMBLE_DANGEROUS_COMMAND_FLOOR=off neste computador. Remova-a para usar este botão.",
     unreadable:
       "O Amble não conseguiu ler dangerous-commands.json neste computador; a verificação continua ativa e o arquivo não é alterado.",
     failed: "Não foi possível ler a configuração deste computador. Reconecte e tente de novo.",
@@ -168,13 +173,14 @@ const ptBR: Copy = {
 
 const ru: Copy = {
   title: "Проверка опасных команд",
-  hint: "Этот компьютер спросит перед командой без пути назад: удаление диска или домашней папки, форматирование диска, стирание устройства или выключение. Claude спрашивает до запуска команды; другие агенты — только когда запрашивают разрешение. Это не песочница.",
+  hint: "Спрашивает перед необратимыми командами. Агенты кроме Claude — только когда запрашивают разрешение. Не песочница.",
+  examples:
+    "Например, удаление диска или домашней папки, форматирование диска, стирание устройства или выключение.",
   status: {
     loading: "Загрузка настройки этого компьютера…",
-    on: "Включена. Такие команды ждут одноразового подтверждения в любом режиме агента.",
-    off: "Выключена. Такие команды показываются как предупреждение, а решение принимает режим подтверждений агента.",
+    off: "Выключена. Необратимые команды показывают предупреждение; решает режим подтверждений агента.",
     environmentOff:
-      "Выключена переменной AMBLE_DANGEROUS_COMMAND_FLOOR=off на этом компьютере. Удалите её, чтобы использовать этот переключатель.",
+      "Задано AMBLE_DANGEROUS_COMMAND_FLOOR=off на этом компьютере. Удалите переменную, чтобы использовать переключатель.",
     unreadable:
       "Amble не удалось прочитать dangerous-commands.json на этом компьютере, поэтому проверка остаётся включённой, а файл не изменяется.",
     failed: "Не удалось прочитать настройку этого компьютера. Переподключитесь и повторите.",
@@ -191,13 +197,14 @@ const ru: Copy = {
 
 const uk: Copy = {
   title: "Перевірка небезпечних команд",
-  hint: "Цей комп’ютер запитає перед командою без шляху назад: видалення диска чи домашньої теки, форматування диска, стирання пристрою або вимкнення. Claude запитує до запуску команди; інші агенти — лише коли просять дозвіл. Це не пісочниця.",
+  hint: "Запитує перед незворотними командами. Агенти, крім Claude, — лише коли просять дозвіл. Не пісочниця.",
+  examples:
+    "Наприклад, видалення диска чи домашньої теки, форматування диска, стирання пристрою або вимкнення.",
   status: {
     loading: "Завантаження налаштування цього комп’ютера…",
-    on: "Увімкнено. Такі команди чекають одноразового підтвердження в будь-якому режимі агента.",
-    off: "Вимкнено. Такі команди показуються як попередження, а рішення ухвалює режим підтверджень агента.",
+    off: "Вимкнено. Незворотні команди показують попередження; вирішує режим підтверджень агента.",
     environmentOff:
-      "Вимкнено змінною AMBLE_DANGEROUS_COMMAND_FLOOR=off на цьому комп’ютері. Видаліть її, щоб користуватися цим перемикачем.",
+      "Задано AMBLE_DANGEROUS_COMMAND_FLOOR=off на цьому комп’ютері. Видаліть змінну, щоб користуватися перемикачем.",
     unreadable:
       "Amble не вдалося прочитати dangerous-commands.json на цьому комп’ютері, тому перевірка лишається увімкненою, а файл не змінюється.",
     failed: "Не вдалося прочитати налаштування цього комп’ютера. Перепідключіться і повторіть.",
@@ -214,13 +221,13 @@ const uk: Copy = {
 
 const zhCN: Copy = {
   title: "危险命令检查",
-  hint: "对于无法挽回的命令（例如删除磁盘或主文件夹、格式化磁盘、擦除设备或关机），这台电脑会先询问你。Claude 会在运行命令前询问；其他智能体只在其请求权限时询问。这不是沙箱。",
+  hint: "执行无法挽回的命令前先询问。Claude 以外的智能体仅在其请求权限时受检查。这不是沙箱。",
+  examples: "例如删除磁盘或主文件夹、格式化磁盘、擦除设备或关机。",
   status: {
     loading: "正在加载这台电脑的设置…",
-    on: "已开启。这些命令在每种智能体模式下都会等待一次性批准。",
-    off: "已关闭。这些命令会显示为警告，由智能体的批准模式决定。",
+    off: "已关闭。无法挽回的命令会显示警告，由智能体的批准模式决定。",
     environmentOff:
-      "已被这台电脑上的 AMBLE_DANGEROUS_COMMAND_FLOOR=off 关闭。移除该变量后即可使用此开关。",
+      "由这台电脑上的 AMBLE_DANGEROUS_COMMAND_FLOOR=off 设定。移除该变量后即可使用此开关。",
     unreadable:
       "Amble 无法读取这台电脑上的 dangerous-commands.json，因此检查保持开启，文件未被更改。",
     failed: "无法读取这台电脑的设置。请重新连接后重试。",

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   AgentQueueCollection,
   type CollectionState,
@@ -62,6 +63,37 @@ export function optimisticRemoveAgentQueueItem(
       };
     },
     settled: (authoritative) => !authoritative.byId.has(messageId),
+  });
+}
+
+/** Shows a moved row in its new place while the host saves the order. */
+export function optimisticMoveAgentQueueItem(
+  client: Pick<SyncClient, "sync">,
+  agentId: string,
+  messageId: string,
+  beforeMessageId: string | null,
+): SyncOptimisticHandle {
+  return client.sync(AgentQueueCollection, { agentId }).optimistic({
+    apply: (state) => {
+      const moved = state?.byId.get(messageId);
+      if (!state || !moved) return state;
+      const items = state.items.filter((item) => item.id !== messageId);
+      const at =
+        beforeMessageId === null
+          ? items.length
+          : items.findIndex((item) => item.id === beforeMessageId);
+      if (at < 0) return state;
+      items.splice(at, 0, moved);
+      // The host deals the same sequence numbers out again in the new order.
+      const sequence = state.items.map((item) => item.seq);
+      const byId = new Map<string, PaseoAgentQueueItem>();
+      items.forEach((item, index) => byId.set(item.id, { ...item, seq: sequence[index]! }));
+      return buildQueueState(byId, state.meta);
+    },
+    settled: (authoritative) => {
+      const at = authoritative.items.findIndex((item) => item.id === messageId);
+      return at < 0 || (authoritative.items[at + 1]?.id ?? null) === beforeMessageId;
+    },
   });
 }
 

@@ -10,6 +10,7 @@ import type {
 import { botsApprovalCardResources } from "../../../../i18n/resources/bots-approval-card";
 import { ConnectionActionCard, type ConnectionCardPorts } from "./connection-action-card";
 import type { HeldConnectionAction } from "./connection-action-card-model";
+import { APPROVAL_ARRIVAL_GUARD_MS } from "@/features/safety/approval-arrival";
 
 const translate = vi.hoisted(() => ({
   t: ((key: string) => key) as (key: string, params?: Record<string, unknown>) => string,
@@ -115,6 +116,8 @@ async function mount(ports: ConnectionCardPorts, width: number) {
   await act(async () =>
     root.render(<ConnectionActionCard serverId="host" agentId="agent" held={held} ports={ports} />),
   );
+  // A card that has just appeared ignores taps (the arrival guard).
+  await act(() => new Promise((resolve) => setTimeout(resolve, APPROVAL_ARRIVAL_GUARD_MS + 50)));
   return {
     container,
     unmount: async () => {
@@ -322,7 +325,14 @@ test("long names and arguments stay inside the card at a narrow width", async ()
   try {
     await vi.waitFor(() => expect(answerButtons().length).toBeGreaterThan(0));
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
-    expect(view.container.textContent).not.toContain(long);
+    // The whole request is there to read, in a box that scrolls instead of growing the card.
+    expect(view.container.textContent).toContain(long);
+    const box = [...view.container.querySelectorAll<HTMLElement>("div")].find(
+      (element) =>
+        element.textContent?.includes(long) &&
+        ["auto", "scroll"].includes(getComputedStyle(element).overflowY),
+    );
+    expect(box?.clientHeight).toBeLessThanOrEqual(180);
   } finally {
     await view.unmount();
   }

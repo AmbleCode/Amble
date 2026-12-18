@@ -120,8 +120,7 @@ export function BotLookPicker({
       {orbLook ? (
         <Text style={styles.note} testID="bot-icon-orb-note">
           {t("botsPets.look.pickerNote", {
-            defaultValue:
-              "Bots show as orbs on this device. This pet appears when the look is set to Pet in Bots settings.",
+            defaultValue: "Bots show as orbs on this device.",
           })}
         </Text>
       ) : null}

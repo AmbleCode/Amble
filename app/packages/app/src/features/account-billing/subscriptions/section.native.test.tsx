@@ -26,16 +26,18 @@ vi.mock("react-i18next", async () => {
   const { subscriptionStatusResources } =
     await import("../../../i18n/resources/subscription-status");
   const { purchaseHostNoteResources } = await import("../../../i18n/resources/purchase-host-note");
-  return {
-    useTranslation: () => ({
-      t: (key: string) =>
-        key === "purchaseHostNote.mobileNote"
-          ? purchaseHostNoteResources.en.mobileNote
-          : subscriptionStatusResources.en[
-              key.split(".")[1] as keyof typeof subscriptionStatusResources.en
-            ],
-    }),
+  const { planCardResources } = await import("../../../i18n/resources/plan-card");
+  const resources = {
+    planCard: planCardResources.en,
+    purchaseHostNote: purchaseHostNoteResources.en,
+    mobileSubscriptionRead: subscriptionStatusResources.en,
   };
+  const t = (key: string, values?: Record<string, unknown>) => {
+    let text: unknown = resources;
+    for (const part of key.split(".")) text = (text as Record<string, unknown>)[part];
+    return String(text).replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(values?.[name]));
+  };
+  return { useTranslation: () => ({ t }) };
 });
 beforeEach(() => {
   vi.clearAllMocks();
@@ -202,13 +204,9 @@ test.each([false, true])(
         element.textContent?.includes("Subscribe —"),
       );
       expect(button?.textContent).toContain("$15.00");
-      // The explanatory framing and structured cards still precede checkout.
-      expect(container.textContent).toContain(
-        "A subscription raises what your Amble account can do",
-      );
-      expect(container.textContent).toContain("Included on every plan");
-      expect(container.textContent).toContain("End-to-end encrypted relay messaging");
-      expect(container.textContent).toContain("Everything in Amble Premium, and:");
+      // The short plan cards precede checkout; the full limits wait to be asked for.
+      expect(container.textContent).not.toContain("Included on every plan");
+      expect(container.textContent).toContain("Everything in Amble Premium, plus:");
       expect(container.textContent).toContain("Choose Amble Pro");
       // Signed in: the plan names the signed-in account without requiring a computer, before the plan cards, and
       // Subscribe stays untouched. No phone-versus-host comparison is rendered here.
@@ -216,7 +214,7 @@ test.each([false, true])(
       const note =
         "Your subscription applies to your account. No computer connection is needed to subscribe.";
       expect(text).toContain(note);
-      expect(text.indexOf(note)).toBeLessThan(text.indexOf("Everything in Amble Premium, and:"));
+      expect(text.indexOf(note)).toBeLessThan(text.indexOf("Everything in Amble Premium, plus:"));
       expect(text).not.toContain("is signed in with a different account");
       await act(async () => {
         button!.click();
@@ -267,7 +265,7 @@ test("signed out still renders both plans with a sign-in route instead of vanish
     const text = container.textContent ?? "";
     expect(text).toContain("Amble Premium");
     expect(text).toContain("Amble Pro");
-    expect(text).toContain("Amble Cloud included: 100 running hours and 10 GiB of storage");
+    expect(text).toContain("A cloud computer: 100 running hours and 10 GiB of storage");
     // The host-account note is for signed-in subscribers; the sign-in prompt explains accounts.
     expect(text).not.toContain("No computer connection is needed to subscribe.");
     const signIn = Array.from(container.querySelectorAll("button")).find(
@@ -301,19 +299,13 @@ test("signed out explains what a subscription adds with grounded, scannable plan
     });
     await act(async () => undefined);
     const text = container.textContent ?? "";
-    // The value framing is drawn from plan-facts.json, never the AI spend cap.
-    expect(text).toContain("A subscription raises what your Amble account can do");
-    expect(text).toContain("Included on every plan");
-    expect(text).toContain("End-to-end encrypted relay messaging");
-    expect(text).toContain("Team features under User access");
-    // Both tiers render as structured cards with their concrete limits.
+    // Both tiers render as short cards drawn from plan-facts.json, never the AI spend cap.
     expect(text).toContain("Amble Premium");
-    expect(text).toContain("Expanded access");
+    expect(text).toContain("Work from anywhere");
     expect(text).not.toContain("host computers");
     expect(text).toContain("Amble Pro");
-    expect(text).toContain("Amble Cloud included");
-    expect(text).toContain("Amble Cloud included: 100 running hours and 10 GiB of storage");
-    expect(text).toContain("Everything in Amble Premium, and:");
+    expect(text).toContain("A cloud computer: 100 running hours and 10 GiB of storage");
+    expect(text).toContain("Everything in Amble Premium, plus:");
     expect(text.match(/Recommended/g)).toHaveLength(1);
     // The recommendation is Amble Premium, so only the Pro card carries the badge.
     const premiumCard = container.querySelector(
@@ -325,6 +317,19 @@ test("signed out explains what a subscription adds with grounded, scannable plan
     // The internal AI allowance is never stated.
     expect(text).not.toContain("usage cap");
     expect(text).not.toMatch(/\$\s?50\b/);
+    expect(text).not.toContain("Included on every plan");
+    const toggle = Array.from(container.querySelectorAll("button")).find(
+      (element) => element.textContent === "See all limits",
+    )!;
+    await act(async () => toggle.click());
+    for (const line of [
+      "Included on every plan",
+      "End-to-end encrypted relay messaging",
+      "Team features under User access",
+      "Amble Cloud: 100 running hours and 10 GiB of storage",
+    ]) {
+      expect(container.textContent).toContain(line);
+    }
   } finally {
     await act(async () => root.unmount());
     dom.window.close();

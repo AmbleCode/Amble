@@ -1,8 +1,21 @@
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { Text, View } from "react-native";
-import { CalendarClock, BookOpen, MessagesSquare, Settings } from "lucide-react-native";
-import { useTranslation } from "react-i18next";
+import {
+  BookOpen,
+  CalendarClock,
+  Ellipsis,
+  Library,
+  MessagesSquare,
+  Settings,
+} from "lucide-react-native";
 import { Button } from "@/components/ui/button";
+import { DensityIcon } from "@/components/ui/density-icon";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -44,12 +57,12 @@ export const BOTS_BOARD_MIN_WIDTH = 900;
 export interface BotsNavigationTools {
   schedules?(): void;
   knowledge?(): void;
-  /** The current layout's gear; the new layout leaves it out. */
+  /** Bots settings, listed under More. */
   settings?(): void;
-  /** Every chat, in the new layout. */
+  /** Every chat. */
   chats?(): void;
-  /** Opens the Amble tools menu; offered in the board's add menu, not as a footer icon. */
-  menu?(): void;
+  /** Every Space. */
+  spaces?(): void;
 }
 
 function FooterAction({
@@ -87,19 +100,104 @@ function FooterAction({
   );
 }
 
-/** One evenly spaced row of icons opening the same utility owners on every device. */
+interface MoreTool {
+  label: string;
+  icon: typeof Settings;
+  onPress(): void;
+  testID: string;
+}
+
+/** The last icon of the foot: a menu on desktop and a sheet on a phone, holding the other tools. */
+function FooterMore({ items, touch }: { items: readonly MoreTool[]; touch: boolean }) {
+  const styles = useChordsStyles();
+  const { t } = useBotsStrings();
+  const [open, setOpen] = useState(false);
+  const label = t("More");
+  return (
+    <DropdownMenu open={open} onOpenChange={setOpen} compactMode="sheet">
+      <Tooltip delayDuration={300} enabledOnDesktop={!open} enabledOnMobile={false}>
+        <TooltipTrigger asChild>
+          <View style={styles.navFooterMore}>
+            <DropdownMenuTrigger
+              style={styles.navFooterMoreTrigger}
+              accessibilityRole="button"
+              accessibilityLabel={label}
+              testID="bot-footer-more"
+            >
+              {({ hovered }) => (
+                <DensityIcon
+                  icon={Ellipsis}
+                  size={touch ? "md" : "sm"}
+                  color={hovered || open ? "foreground" : "foregroundMuted"}
+                />
+              )}
+            </DropdownMenuTrigger>
+          </View>
+        </TooltipTrigger>
+        <TooltipContent side="top">
+          <Text style={styles.navTooltipText}>{label}</Text>
+        </TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent
+        side="top"
+        align="end"
+        minWidth={200}
+        maxWidth={320}
+        sheetTitle={label}
+        testID="bot-footer-more-menu"
+      >
+        {items.map((item) => (
+          <FooterMoreItem key={item.testID} item={item} />
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function FooterMoreItem({ item }: { item: MoreTool }): ReactElement {
+  const leading = useMemo(
+    () => <DensityIcon icon={item.icon} size="sm" color="foregroundMuted" />,
+    [item.icon],
+  );
+  return (
+    <DropdownMenuItem testID={item.testID} leading={leading} onSelect={item.onPress}>
+      {item.label}
+    </DropdownMenuItem>
+  );
+}
+
+/**
+ * One evenly spaced row on every device: Chats, Scheduled & activity and Memories & research as
+ * icons, and every other tool behind More.
+ */
 export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) {
   const styles = useChordsStyles();
-  const { t } = useTranslation();
-  const bots = useBotsStrings();
+  const { t } = useBotsStrings();
   const compact = useIsCompactFormFactor();
   const touch = compact || isNative;
+  const more: MoreTool[] = [];
+  if (tools.spaces) {
+    more.push({
+      label: t("Spaces"),
+      icon: Library,
+      onPress: tools.spaces,
+      testID: "bot-footer-spaces",
+    });
+  }
+  if (tools.settings) {
+    more.push({
+      label: t("Bots settings"),
+      icon: Settings,
+      onPress: tools.settings,
+      testID: "bot-footer-settings",
+    });
+  }
   return (
     <View style={styles.navFooter} testID="bot-navigation-footer">
       {tools.chats && (
         <FooterAction
           touch={touch}
-          label={bots.t("Chats")}
+          label={t("Chats")}
           icon={MessagesSquare}
           onPress={tools.chats}
           testID="bot-footer-chats"
@@ -123,15 +221,7 @@ export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) 
           testID="bot-footer-knowledge"
         />
       )}
-      {tools.settings && (
-        <FooterAction
-          touch={touch}
-          label={t("Bots settings")}
-          icon={Settings}
-          onPress={tools.settings}
-          testID="bot-footer-settings"
-        />
-      )}
+      {more.length > 0 && <FooterMore items={more} touch={touch} />}
     </View>
   );
 }
@@ -192,7 +282,6 @@ export function DotsNavigation({
             reorderMessages={reorderMessages}
             roster={roster}
             listing={listing}
-            openTools={tools.menu}
           />
           {sharedSpecialists?.(active)}
         </BotsPrimaryNavigation>

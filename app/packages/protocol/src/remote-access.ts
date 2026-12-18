@@ -63,6 +63,8 @@ export const OwnerLimitedApprovalSchema = z
     toggles: DeviceTogglesSchema,
   })
   .strict();
+/** The permissions a paired device is to hold. The host decides which names it accepts. */
+export const DevicePermissionsSchema = z.array(z.string().min(1).max(80)).min(1).max(32);
 export const OwnerInvitationSchema = z
   .object({
     kind: z.enum(OWNER_V1_KINDS),
@@ -100,6 +102,12 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
       includePairingFacts: z.boolean().optional(),
       // Opt-in for the same reason: only an app that knows limited devices is told about them.
       includeToggles: z.boolean().optional(),
+      // COMPAT(devicePermissions): added in v0.2.7, keep optional until 2027-06-30. Sent only to
+      // a host that advertises `devicePermissions`, because an older one refuses the field.
+      includePermissions: z.boolean().optional(),
+      // COMPAT(deviceConnectedAccounts): added in v0.2.7, keep optional until 2027-06-30. Sent only
+      // to a host that advertises `deviceConnectedAccounts`.
+      includeConnectedAccounts: z.boolean().optional(),
     })
     .strict(),
   z
@@ -121,6 +129,19 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
       accessToken: OwnerManagementAccessTokenSchema.optional(),
       principalId: z.string().min(1).max(128),
       toggles: DeviceTogglesSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("lyre.owner.manage"),
+      action: z.literal("set-permissions"),
+      credential: z.string().min(1).max(128),
+      accessToken: OwnerManagementAccessTokenSchema.optional(),
+      principalId: z.string().min(1).max(128),
+      permissions: DevicePermissionsSchema,
+      // Whether agents this device starts may use the owner's connected accounts. It is not a
+      // member of the permission enum: released clients parse that enum strictly.
+      connectedAccounts: z.boolean().optional(),
     })
     .strict(),
   z
@@ -159,6 +180,8 @@ export const OwnerManagementResponseSchema = z.discriminatedUnion("action", [
               projectIds: z.array(z.string()).optional(),
               self: z.boolean().optional(),
               toggles: z.array(z.string().max(40)).max(32).optional(),
+              permissions: z.array(z.string().max(80)).max(32).optional(),
+              connectedAccounts: z.boolean().optional(),
               pairedBy: z.string().max(80).optional(),
               pairedAt: z.number().int().nonnegative().optional(),
               lastSeenAt: z.number().int().nonnegative().optional(),
@@ -195,6 +218,13 @@ export const OwnerManagementResponseSchema = z.discriminatedUnion("action", [
     .object({
       type: z.literal("lyre.owner.managed"),
       action: z.literal("set-toggles"),
+      ok: z.literal(true),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("lyre.owner.managed"),
+      action: z.literal("set-permissions"),
       ok: z.literal(true),
     })
     .strict(),

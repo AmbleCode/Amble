@@ -42,6 +42,9 @@ export async function fetchAgentCommands(input: {
     agentId: input.agentId,
     draftConfig: input.draftConfig,
   });
+  // This shares its cache key with the composer menu's query, so a host failure kept as an
+  // empty list would read there as "no commands".
+  if (response.error) throw new Error(response.error);
   return response.commands as AgentSlashCommand[];
 }
 

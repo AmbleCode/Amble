@@ -45,6 +45,7 @@ import {
   type ProjectMemoryClient,
   collectMemoryCaptureSources,
 } from "@/features/knowledge-and-memory/project-memory";
+import { AgentImportSection } from "@/features/knowledge-and-memory/agent-import";
 import {
   ProjectKnowledgePanel,
   openProjectKnowledge,
@@ -575,6 +576,13 @@ function ProjectContextPanels({
             onUse={onUse}
             captureSources={captureSources}
             lessons={lessons}
+          />
+          <AgentImportSection
+            serverId={serverId}
+            projectId={projectId}
+            cwd={cwd}
+            client={client}
+            active={memoryVisible}
           />
         </PanelVisibilityProvider>
       </ContextSection>

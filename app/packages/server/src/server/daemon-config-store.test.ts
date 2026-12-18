@@ -786,11 +786,19 @@ describe("DaemonConfigStore", () => {
 
     expect(store.get()).toMatchObject({
       autoArchiveFinishedSubagents: false,
+      autoContextHandoff: false,
+      agentReplyDelivery: "steer",
       loadOnlyVisibleChats: false,
       autoUnloadHiddenChats: true,
       idleChatUnloadAfterMinutes: 2,
       chatArtifactRetentionDays: 5,
     });
+
+    await store.patch({ agentReplyDelivery: "queue" });
+    expect(new DaemonConfigStore(paseoHome, initial).get()).toMatchObject({
+      agentReplyDelivery: "queue",
+    });
+    expect(loadPersistedConfig(paseoHome).daemon?.agentReplyDelivery).toBe("queue");
 
     await store.patch({
       loadOnlyVisibleChats: true,
@@ -2424,5 +2432,40 @@ describe("model orchestration settings", () => {
     const next = await store.patch({ removeProviders: ["codex"] });
     expect(next.orchestration).toMatchObject({ orchestrator: null, subAgents: [opus] });
     expect(saved(home)).toMatchObject({ orchestrator: null, subAgents: [opus] });
+  });
+});
+
+describe("agent limit on disk", () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  });
+
+  function start(saved?: number) {
+    const home = mkdtempSync(path.join(tmpdir(), "amble-agent-limit-"));
+    dirs.push(home);
+    const file = path.join(home, "config.json");
+    if (saved !== undefined) {
+      writeFileSync(file, JSON.stringify({ daemon: { maxRunningAgents: saved } }));
+    }
+    const store = new DaemonConfigStore(home, reloadableConfig(loadPersistedConfig(home)));
+    const onDisk = () => JSON.parse(readFileSync(file, "utf8")).daemon ?? {};
+    return { store, onDisk };
+  }
+
+  test("keeps an active limit and removes the key when it is turned off", async () => {
+    const { store, onDisk } = start();
+    await store.patch({ maxRunningAgents: 3 });
+    expect(onDisk().maxRunningAgents).toBe(3);
+    await store.patch({ maxRunningAgents: 0 });
+    expect(onDisk()).not.toHaveProperty("maxRunningAgents");
+    expect(store.get().maxRunningAgents).toBe(0);
+  });
+
+  test("removes a saved 0 on start and leaves a saved limit", () => {
+    const off = start(0);
+    expect(off.onDisk()).not.toHaveProperty("maxRunningAgents");
+    expect(off.store.get().maxRunningAgents).toBe(0);
+    expect(start(2).onDisk().maxRunningAgents).toBe(2);
   });
 });

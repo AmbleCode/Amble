@@ -25,6 +25,8 @@ test("Windows does not guess another installation when LocalAppData is absent", 
 });
 test("macOS discovery checks system and user applications without upstream fallback", () => {
   expect(desktopAppCandidates({ platform: "darwin", home: "/Users/test", arch: "arm64" })).toEqual([
+    "/Applications/Amble.app",
+    "/Users/test/Applications/Amble.app",
     "/Applications/Lyre Foundation.app",
     "/Users/test/Applications/Lyre Foundation.app",
   ]);

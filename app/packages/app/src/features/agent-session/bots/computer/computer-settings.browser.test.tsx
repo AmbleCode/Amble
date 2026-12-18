@@ -13,8 +13,12 @@ const runtime = vi.hoisted(() => ({
   hosts: [{ serverId: "host-a" }, { serverId: "host-b" }],
   push: vi.fn(),
   navigate: vi.fn(),
+  location: null as { kind: "local" | "cloud" } | null,
 }));
 const computerSheetHeader = { title: "Computer regression" };
+vi.mock("@/features/agent-session/execution-location/use-execution-location", () => ({
+  useExecutionLocation: () => runtime.location,
+}));
 vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => runtime.hosts,
   useHostRuntimeConnectionStatuses: () =>
@@ -203,7 +207,8 @@ test.each(scenarios)(
     const oldEntered = deferred<void>();
     const freshDirectory = deferred<ReturnType<typeof directory>>();
     const freshEntered = deferred<void>();
-    let phase: "old" | "fresh" | "recovered" = "old";
+    // Reads run by themselves, so an "open" starts from a computer that has already answered.
+    let phase: "old" | "fresh" | "recovered" = operation === "refresh" ? "old" : "recovered";
     const makeClient = (serverId: string) => ({
       getLastServerInfoMessage: () => ({ features: {} }),
       fetchWorkspaces: vi.fn(async () => {
@@ -252,7 +257,6 @@ test.each(scenarios)(
           header={computerSheetHeader}
         >
           <BotsComputerSettings
-            autoSelect={false}
             dot={getCurrentDot()}
             getDot={getCurrentDot}
             chats={noChats}
@@ -267,8 +271,6 @@ test.each(scenarios)(
     const container = document.createElement("div");
     document.body.append(container);
     const root = createRoot(container);
-    const refreshButton = () =>
-      page.getByRole("button", { name: "Refresh sources and workspaces", exact: true });
     const openButton = () =>
       page.getByRole("button", { name: "Open Amble browser on this device", exact: true });
     const settleOld = async () => {
@@ -282,12 +284,13 @@ test.each(scenarios)(
       await act(async () => root.render(<Fixture visible />));
       const retained = document.querySelector('[data-testid="bot-computer-panel"]');
       expect(retained).not.toBeNull();
-      await (operation === "refresh" ? refreshButton() : openButton()).click();
+      if (operation === "open") {
+        await expect.element(openButton()).toBeEnabled();
+        phase = "old";
+        await openButton().click();
+      }
       await oldEntered.promise;
-      await expect.element(refreshButton()).toBeDisabled();
-      expect(clientA.getDesktopStatus).not.toHaveBeenCalled();
-      expect(clientA.listStreamApps).not.toHaveBeenCalled();
-      expect(clientB.getDesktopStatus).not.toHaveBeenCalled();
+      await expect.element(openButton()).toBeDisabled();
       await act(async () => root.render(<Fixture visible={false} />));
       expect(document.querySelector('[data-testid="bot-computer-panel"]')).toBe(retained);
       expect(document.querySelector('[role="dialog"]')).toBeNull();
@@ -295,17 +298,14 @@ test.each(scenarios)(
       if (selection === "host-switch") dot = { ...dot, computerBinding: bindingFor("host-b") };
       await act(async () => root.render(<Fixture visible={false} />));
       expect(readCounts()).toEqual(hiddenCounts);
+      // Reopening reads again while the obsolete response is still out; no action is replayed.
+      phase = "fresh";
       await act(async () => root.render(<Fixture visible />));
       expect(document.querySelector('[data-testid="bot-computer-panel"]')).toBe(retained);
-      expect(readCounts()).toEqual(hiddenCounts); // No automatic replay on reopen or host change.
       const selectedHost = selection === "host-switch" ? "host-b" : "host-a";
 
-      // A newer pending refresh races the obsolete response, exercising stale feedback.
-      phase = "fresh";
-      await expect.element(refreshButton()).toBeEnabled();
-      await refreshButton().click();
       await freshEntered.promise;
-      await expect.element(refreshButton()).toBeDisabled();
+      await expect.element(openButton()).toBeDisabled();
       const beforeOldCompletion = readCounts();
       await settleOld();
       expect(readCounts()).toEqual(beforeOldCompletion);
@@ -319,7 +319,7 @@ test.each(scenarios)(
 
       phase = "recovered";
       await act(async () => freshDirectory.resolve(directory(selectedHost, "Fresh")));
-      await expect.element(refreshButton()).toBeEnabled();
+      await expect.element(openButton()).toBeEnabled();
       expect(retained!.textContent).toContain("Fresh project");
       const shots = import.meta.env.VITE_AMBLE_PANE_SHOTS as string | undefined;
       if (
@@ -343,7 +343,7 @@ test.each(scenarios)(
       // Current failures must still be visible; fencing cannot just hide all errors.
       save.mockRejectedValueOnce(new Error("DOTS_SAVE_REQUIRED"));
       await openButton().click();
-      await expect.element(page.getByRole("alert")).toHaveTextContent("save your Bots changes");
+      await expect.element(page.getByRole("alert")).toHaveTextContent("Not saved yet");
       expect(runtime.navigate).not.toHaveBeenCalled();
       expect(close).not.toHaveBeenCalled();
       await expect.element(openButton()).toBeEnabled();
@@ -371,3 +371,44 @@ test.each(scenarios)(
     }
   },
 );
+
+test.each([
+  { kind: "local" as const, rows: 0 },
+  { kind: "cloud" as const, rows: 1 },
+])("offers moving back to this computer only from the cloud ($kind)", async ({ kind, rows }) => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  runtime.location = { kind };
+  runtime.clients.clear();
+  const dot: Dot = {
+    id: "specialist",
+    name: "Specialist",
+    instructions: "",
+    spaceId: null,
+    computerBinding: bindingFor("host-a"),
+  };
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <BotsComputerSettings
+          dot={dot}
+          getDot={() => dot}
+          chats={noChats}
+          getChats={getNoChats}
+          save={async () => undefined}
+          onChange={() => undefined}
+          onClose={() => undefined}
+        />,
+      ),
+    );
+    expect(container.querySelectorAll('[data-testid="bot-computer-remote-desktop"]')).toHaveLength(
+      rows,
+    );
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+    runtime.location = null;
+  }
+});

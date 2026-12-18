@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { BrowserPageAttachment } from "./browser-page";
 import type {
   AgentAttachment,
   ForgeSearchItem,
@@ -132,6 +133,10 @@ export type UserComposerAttachment =
     };
 
 export type WorkspaceComposerAttachment =
+  | {
+      kind: "browser_page";
+      attachment: BrowserPageAttachment;
+    }
   | {
       kind: "browser_element";
       attachment: BrowserElementAttachment;

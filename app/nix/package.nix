@@ -148,6 +148,7 @@ buildNpmPackage rec {
     makeWrapper ${nodejs}/bin/node $out/bin/paseo \
       --add-flags "$out/lib/paseo/packages/cli/dist/index.js" \
       --set NODE_PATH "$out/lib/paseo/node_modules"
+    ln -s paseo $out/bin/amble
 
     runHook postInstall
   '';

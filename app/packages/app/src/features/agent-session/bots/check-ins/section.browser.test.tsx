@@ -289,7 +289,7 @@ test.each(WIDTHS)("a source trigger is sent to Tasks and saves nothing at %ipx",
   await page.getByRole("button", { name: "New check-in" }).click();
   await page.getByTestId("bot-check-in-trigger-button").click();
   await page.getByText("When something changes", { exact: true }).click();
-  expect(text(container)).toContain("set up under Tasks");
+  expect(text(container)).toContain("Set up under Tasks");
   await expect.element(page.getByRole("button", { name: "Save check-in" })).toBeDisabled();
   await page.getByRole("button", { name: "Set up in Tasks" }).click();
   expect(onOpenTasks).toHaveBeenCalledTimes(1);
@@ -352,7 +352,7 @@ test.each(WIDTHS)(
     });
     const container = await mount(width);
     await page.getByRole("button", { name: "Check in now" }).click();
-    await expect.element(page.getByText(/chat is busy/)).toBeVisible();
+    await expect.element(page.getByText(/Chat is busy/)).toBeVisible();
     expect(text(container)).toContain("Nothing has run yet.");
     await shot(`check-ins-error-${width}`, width);
   },
@@ -368,9 +368,7 @@ test.each(WIDTHS)(
     expect(page.getByRole("button", { name: "New check-in" }).query()).toBeNull();
     reset({ listError: "Permission denied" });
     await page.getByRole("button", { name: "Try again" }).click();
-    await expect
-      .element(page.getByText("Only the owner of this computer can manage check-ins."))
-      .toBeVisible();
+    await expect.element(page.getByText("Computer owner only.")).toBeVisible();
     expect(page.getByRole("button", { name: "New check-in" }).query()).toBeNull();
     expect(calls("create")).toHaveLength(0);
     noOverflow(container);

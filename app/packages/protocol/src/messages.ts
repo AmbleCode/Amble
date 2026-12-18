@@ -13,7 +13,11 @@ import {
   SidebarSyncExchangeResponseSchema,
 } from "./sidebar-sync.js";
 import { AgentMessageSchema } from "./agent-message.js";
-import { AgentQueueCollection } from "./sync/resources.js";
+import {
+  AgentQueueCollection,
+  ArchivedAgentHead,
+  ArchivedWorkspaceHead,
+} from "./sync/resources.js";
 import { DaemonPermissionSchema } from "./daemon-permissions.js";
 import {
   HelloClientInfoSchema,
@@ -171,6 +175,8 @@ import {
 import {
   ComputerControlGetRequestSchema,
   ComputerControlGetResponseSchema,
+  ComputerControlPreviewRequestSchema,
+  ComputerControlPreviewResponseSchema,
   ComputerControlStopRequestSchema,
   ComputerControlStopResponseSchema,
 } from "./computer-control.js";
@@ -181,6 +187,13 @@ import {
   MessageReactionsSetRequestSchema,
   MessageReactionsSetResponseSchema,
 } from "./message-reactions.js";
+import { ChatShellRunRequestSchema, ChatShellRunResponseSchema } from "./chat-shell.js";
+import {
+  AgentFormDraftGetRequestSchema,
+  AgentFormDraftGetResponseSchema,
+  AgentFormDraftSetRequestSchema,
+  AgentFormDraftSetResponseSchema,
+} from "./agent-form-drafts.js";
 import {
   ChatArtifactsDeleteRequestSchema,
   ChatArtifactsDeleteResponseSchema,
@@ -274,6 +287,7 @@ import {
   SetupImportPreviewResponseSchema,
   SetupImportApplyResponseSchema,
 } from "./setup-import.js";
+import { AgentSetupScanRequestSchema, AgentSetupScanResponseSchema } from "./agent-setup-import.js";
 import { SkillProposalsRequestSchema, SkillProposalsResponseSchema } from "./skill-proposals.js";
 import {
   ConfigurationPreflightRequestSchema,
@@ -334,6 +348,12 @@ import {
   OwnerAccountTransferResponseSchema,
 } from "./owner-account-transfer.js";
 import { ProviderKeysRequestSchema, ProviderKeysResponseSchema } from "./provider-keys.js";
+import {
+  ScreenAskRequestSchema,
+  ScreenAskResponseSchema,
+  ScreenAskTargetsRequestSchema,
+  ScreenAskTargetsResponseSchema,
+} from "./screen-ask.js";
 import { ProviderPoolRequestSchema, ProviderPoolResponseSchema } from "./credential-pool.js";
 import { BotPagesSessionRequestSchema, BotPagesSessionResponseSchema } from "./bot-pages.js";
 import { BotsSessionRequestSchema, BotsSessionResponseSchema } from "./bots.js";
@@ -420,6 +440,12 @@ import {
   BotChordsMemoryCallRequestSchema,
   BotChordsMemoryCallResponseSchema,
 } from "./bot-chords-memory.js";
+import {
+  AgentMemoryApplyChangeRequestSchema,
+  AgentMemoryApplyChangeResponseSchema,
+  AgentMemoryGetStateRequestSchema,
+  AgentMemoryGetStateResponseSchema,
+} from "./agent-memory.js";
 // COMPAT(botRunReflection): owner setting RPC for end-of-run reflection (2026-11-05 mount slice).
 import {
   BotRunReflectionCallRequestSchema,
@@ -633,6 +659,8 @@ import {
   PreviewAccessStateResponseSchema,
   PreviewAccessApproveResponseSchema,
   PreviewAccessRevokeResponseSchema,
+  PreviewAccessContentRequestSchema,
+  PreviewAccessContentResponseSchema,
 } from "./preview-access.js";
 import { PairedDeviceRequestSchema, PairedDeviceResponseSchema } from "./paired-devices.js";
 import {
@@ -791,6 +819,21 @@ const MutableRelayConfigSchema = z
 import { PreviewIdleSettingsSchema } from "./preview-idle.js";
 import { RemoteDesktopConfigSchema, RemoteDesktopConfigPatchSchema } from "./host-settings.js";
 
+import {
+  ComputerStatsGetRequestMessageSchema,
+  ComputerStatsGetResponseMessageSchema,
+} from "./computer-stats.js";
+import {
+  ReplyCostsGetRequestMessageSchema,
+  ReplyCostsGetResponseMessageSchema,
+} from "./reply-costs.js";
+import {
+  GitHistoryReadRequestMessageSchema,
+  GitHistoryReadResponseMessageSchema,
+  GitHistoryWriteRequestMessageSchema,
+  GitHistoryWriteResponseMessageSchema,
+} from "./git-history/messages.js";
+
 export const MutableDaemonConfigSchema = z
   .object({
     // User-chosen computer name. Advertised in discovery, server_info and the
@@ -848,6 +891,13 @@ export const MutableDaemonConfigSchema = z
     autoContextHandoff: z.boolean().optional(),
     // Optional presence advertises host-owned chat cleanup/performance preferences.
     autoArchiveFinishedSubagents: z.boolean().optional(),
+    // COMPAT(codeWarnings): added in 0.2.7. Absent hosts neither show nor receive the setting.
+    codeWarnings: z.boolean().optional(),
+    // Absent on older hosts; presence advertises the scratch-file cleanup switch. Absent means off.
+    cleanUpAgentScratchFiles: z.boolean().optional(),
+    // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
+    // it and apps neither show nor send it. Declared after ActiveTurnBehavior schemas, hence lazy.
+    agentReplyDelivery: z.lazy(() => AgentActiveTurnBehaviorSchema).optional(),
     // COMPAT(chatArtifacts): days an archived chat keeps its artifacts; 0 keeps them. Absent hosts
     // neither show nor receive the setting.
     chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
@@ -861,6 +911,12 @@ export const MutableDaemonConfigSchema = z
     // COMPAT(autoRestart): optional; presence advertises the host setting. Absent hosts have no
     // Auto Restart.
     autoRestart: z.boolean().optional(),
+    // COMPAT(notifyActiveClientFirst): added in 0.2.7. Presence advertises the host setting;
+    // absent hosts always notify every push device together.
+    notifyActiveClientFirst: z.boolean().optional(),
+    // COMPAT(agentLimit): added in 0.2.7. Presence advertises the setting; 0 is off. Older hosts
+    // omit it and apps neither show nor send it.
+    maxRunningAgents: z.number().int().min(0).max(1000).optional(),
     // COMPAT(whenUsageRunsOut): optional; presence advertises "When a limit is hit". Absent hosts only
     // continue chats with a switching list, after it is spent.
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
@@ -924,6 +980,12 @@ export const MutableDaemonConfigPatchSchema = z
     autoUpdateProviderClis: z.boolean().optional(),
     autoContextHandoff: z.boolean().optional(),
     autoArchiveFinishedSubagents: z.boolean().optional(),
+    codeWarnings: z.boolean().optional(),
+    // Absent on older hosts; presence advertises the scratch-file cleanup switch. Absent means off.
+    cleanUpAgentScratchFiles: z.boolean().optional(),
+    // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
+    // it and apps neither show nor send it. Declared after ActiveTurnBehavior schemas, hence lazy.
+    agentReplyDelivery: z.lazy(() => AgentActiveTurnBehaviorSchema).optional(),
     // COMPAT(chatArtifacts): days an archived chat keeps its artifacts; 0 keeps them. Absent hosts
     // neither show nor receive the setting.
     chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
@@ -935,6 +997,8 @@ export const MutableDaemonConfigPatchSchema = z
     // COMPAT(idleChatUnload): optional; 0 is Off. Absent hosts never unload visible idle chats.
     idleChatUnloadAfterMinutes: z.number().int().min(0).max(1440).optional(),
     autoRestart: z.boolean().optional(),
+    notifyActiveClientFirst: z.boolean().optional(),
+    maxRunningAgents: z.number().int().min(0).max(1000).optional(),
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
     idleRuntimeCleanup: z.boolean().optional(),
     resumeOnStartup: z.boolean().optional(),
@@ -1001,6 +1065,12 @@ import {
   DangerousCommandPolicySetRequestSchema,
   DangerousCommandPolicySetResponseSchema,
 } from "./dangerous-commands.js";
+import {
+  SandboxToolsGetRequestSchema,
+  SandboxToolsGetResponseSchema,
+  SandboxToolsSetRequestSchema,
+  SandboxToolsSetResponseSchema,
+} from "./sandbox-tools.js";
 import {
   AgentProtectionsGetRequestSchema,
   AgentProtectionsGetResponseSchema,
@@ -1377,10 +1447,12 @@ import {
   AgentSkillsCatalogListRequestSchema,
   AgentSkillsCatalogReadRequestSchema,
   AgentSkillsCatalogSaveRequestSchema,
+  AgentSkillsCatalogInstallRequestSchema,
   AgentSkillsCatalogRemoveRequestSchema,
   AgentSkillsCatalogListResponseSchema,
   AgentSkillsCatalogReadResponseSchema,
   AgentSkillsCatalogSaveResponseSchema,
+  AgentSkillsCatalogInstallResponseSchema,
   AgentSkillsCatalogRemoveResponseSchema,
 } from "./agent-skills-catalog.js";
 export {
@@ -1389,10 +1461,12 @@ export {
   AgentSkillsCatalogListRequestSchema,
   AgentSkillsCatalogReadRequestSchema,
   AgentSkillsCatalogSaveRequestSchema,
+  AgentSkillsCatalogInstallRequestSchema,
   AgentSkillsCatalogRemoveRequestSchema,
   AgentSkillsCatalogListResponseSchema,
   AgentSkillsCatalogReadResponseSchema,
   AgentSkillsCatalogSaveResponseSchema,
+  AgentSkillsCatalogInstallResponseSchema,
   AgentSkillsCatalogRemoveResponseSchema,
 } from "./agent-skills-catalog.js";
 export type { AgentSkillCatalogItem, AgentSkillCatalogDetail } from "./agent-skills-catalog.js";
@@ -1494,6 +1568,12 @@ import {
   PasswordManagersManageResponseMessageSchema,
   SiteLoginsForgetResponseMessageSchema,
 } from "./site-logins.js";
+// API keys agents use without seeing (Amble-owned).
+import {
+  ApiKeysManageRequestMessageSchema,
+  ApiKeysManageResponseMessageSchema,
+} from "./api-keys.js";
+export { ApiKeysManageRequestMessageSchema, ApiKeysManageResponseMessageSchema };
 export {
   SiteLoginsListRequestMessageSchema,
   SiteLoginsForgetRequestMessageSchema,
@@ -2356,6 +2436,15 @@ const AgentDirectoryFilterSchema = z.object({
   projectKeys: z.array(z.string()).optional(),
   statuses: z.array(AgentStatusSchema).optional(),
   includeArchived: z.boolean().optional(),
+  // Only the agents of this workspace. Hosts without
+  // `server_info.features.archivedAgentsFilter` ignore it.
+  workspaceId: z.string().optional(),
+  // Only archived agents. Implies includeArchived. Hosts without
+  // `server_info.features.archivedAgentsFilter` ignore it and return active agents too.
+  archivedOnly: z.boolean().optional(),
+  // Leaves out subagents: agents labelled with a parent agent. Detached agents stay. Hosts without
+  // `server_info.features.archivedAgentsFilter` ignore it.
+  excludeSubagents: z.boolean().optional(),
   requiresAttention: z.boolean().optional(),
   thinkingOptionId: z.string().nullable().optional(),
   // Retained for wire parsing; private helpers are excluded from public discovery.
@@ -2513,6 +2602,20 @@ export const WorkspaceRecoveryRestoreRequestSchema = z.object({
   type: z.literal("workspace.recovery.restore.request"),
   workspaceId: z.string(),
   requestId: z.string(),
+});
+
+// Archived workspaces, latest archive first. `query` searches all of them by workspace name,
+// project, branch and agent title; `workspaceId` asks about one, however old its archive is.
+export const WorkspaceArchiveListRequestSchema = z.object({
+  type: z.literal("workspace.archive.list.request"),
+  requestId: z.string(),
+  limit: z.number().int().positive().max(200),
+  query: z.string().optional(),
+  workspaceId: z.string().optional(),
+  includeBackground: z.boolean().optional(),
+  // Only rows archived before this one, latest archive first. Needs
+  // `server_info.features.archiveHeads`; an older host ignores it.
+  before: z.object({ archivedAt: z.string(), workspaceId: z.string() }).optional(),
 });
 
 // Undoes the latest archive of a workspace: cancels it if it is still running, otherwise
@@ -2776,7 +2879,8 @@ export const FetchAgentsRequestMessageSchema = z.object({
   sort: z
     .array(
       z.object({
-        key: z.enum(["status_priority", "created_at", "updated_at", "title"]),
+        // `archived_at` needs `server_info.features.archivedAgentsFilter`.
+        key: z.enum(["status_priority", "created_at", "updated_at", "title", "archived_at"]),
         direction: z.enum(["asc", "desc"]),
       }),
     )
@@ -2852,12 +2956,15 @@ export const FetchAgentHistoryRequestMessageSchema = z.object({
   requestId: z.string(),
   filter: AgentDirectoryFilterSchema.optional(),
   // A free-text filter over agent title, workspace name, branch, and project name.
+  // With `filter.workspaceId` it matches titles only, since the other names are the same on
+  // every row (hosts with `server_info.features.archivedAgentsFilter`).
   // Matching rows follow the requested sort and cursor pagination.
   search: z.string().optional(),
   sort: z
     .array(
       z.object({
-        key: z.enum(["status_priority", "created_at", "updated_at", "title"]),
+        // `archived_at` needs `server_info.features.archivedAgentsFilter`.
+        key: z.enum(["status_priority", "created_at", "updated_at", "title", "archived_at"]),
         direction: z.enum(["asc", "desc"]),
       }),
     )
@@ -2886,6 +2993,16 @@ export const FetchAgentRequestMessageSchema = z.object({
   agentId: z.string(),
 });
 
+/** What the host queue keeps beside a queued message, for hosts with `queuedMessageDetails`. */
+export const QueuedMessageDetailsSchema = z.object({
+  /** Where the person queued it from, as that device names itself. */
+  deviceName: z.string().max(64).optional(),
+  /** Queue it in front of this waiting message, such as where an edited one came from. */
+  insertBeforeId: z.string().optional(),
+  /** Set when this is an edit of a waiting message: the device that edited it. */
+  editedBy: z.string().max(64).optional(),
+});
+
 export const SendAgentMessageRequestSchema = z.object({
   /** Per-turn summary request; clients send only to hosts advertising agentReasoningSummary. */
   reasoningSummary: z.enum(["auto", "none"]).optional(),
@@ -2904,6 +3021,8 @@ export const SendAgentMessageRequestSchema = z.object({
   activeTurnBehavior: AgentActiveTurnBehaviorSchema.optional(),
   /** Opt-in targeted collaboration; preserves pending input and never replaces a turn. */
   safeFollowup: z.literal(true).optional(),
+  // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
+  queuedMessage: QueuedMessageDetailsSchema.optional(),
   images: z.array(ImageAttachmentSchema).optional(),
   imageReview: ImageReviewProofSchema.optional(),
   attachments: AgentAttachmentsSchema,
@@ -2936,6 +3055,7 @@ export const DaemonGetStatusRequestSchema = z.object({
   type: z.literal("daemon.get_status.request"),
   requestId: z.string(),
   includeProviders: z.boolean().optional(),
+  forceRefresh: z.boolean().optional(),
 });
 
 export const DaemonGetPairingOfferRequestSchema = z.object({
@@ -2953,6 +3073,13 @@ export const DaemonGetPairingOfferRequestSchema = z.object({
 export const DaemonConfigReloadRequestSchema = z.object({
   type: z.literal("daemon.config.reload.request"),
   requestId: z.string(),
+});
+
+export const DaemonAuthPasswordSetRequestSchema = z.object({
+  type: z.literal("daemon.auth.password.set.request"),
+  requestId: z.string(),
+  password: z.string().nullable(),
+  currentPassword: z.string().optional(),
 });
 
 export const HubManagementDaemonConnectRequestSchema = z.object({
@@ -3569,6 +3696,15 @@ export const AgentTimelineListPromptsRequestMessageSchema = z.object({
   requestId: z.string(),
 });
 
+export const AgentPromptHistoryRequestMessageSchema = z.object({
+  type: z.literal("agent.prompts.history.request"),
+  requestId: z.string(),
+  scope: z.enum(["thread", "project", "all"]).optional(),
+  agentId: z.string().optional(),
+  workspaceId: z.string().optional(),
+  limit: z.number().int().positive().max(500).optional(),
+});
+
 export const ProviderSubagentListRequestMessageSchema = z.object({
   type: z.literal("agent.provider_subagents.list.request"),
   parentAgentId: z.string(),
@@ -3623,6 +3759,11 @@ export const QueuedAgentMessagePayloadSchema = z.object({
   state: z.enum(["queued", "dispatching"]),
   // The message moves the agent to this provider before it runs.
   providerSwitch: QueuedProviderSwitchSchema.optional(),
+  // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
+  deviceName: z.string().optional(),
+  editedBy: z.string().optional(),
+  /** When the host received the edit. */
+  editedAt: z.string().optional(),
 });
 
 export type QueuedAgentMessagePayload = z.infer<typeof QueuedAgentMessagePayloadSchema>;
@@ -3633,7 +3774,7 @@ const AgentQueueSyncSchemas = defineSyncCollectionSchemas({
   resource: AgentQueueCollection,
   args: z.object({ agentId: z.string() }),
   item: QueuedAgentMessagePayloadSchema,
-  meta: z.object({ held: z.boolean() }),
+  meta: z.object({ held: z.boolean(), waiting: z.boolean().optional() }),
 });
 
 export const AgentQueueSyncRequestMessageSchema = AgentQueueSyncSchemas.request;
@@ -3647,11 +3788,31 @@ export const AgentQueueWithdrawRequestMessageSchema = z.object({
   requestId: z.string(),
 });
 
+// COMPAT(agentQueueReorder): added in Amble 0.2.6, remove gate after 2027-12-01.
+export const AgentQueueMoveRequestMessageSchema = z.object({
+  type: z.literal("agent.queue.move.request"),
+  agentId: z.string(),
+  messageId: z.string(),
+  /** The waiting message it goes in front of. Null puts it last. */
+  beforeMessageId: z.string().nullable(),
+  requestId: z.string(),
+});
+
 export const AgentQueuePromoteRequestMessageSchema = z.object({
   type: z.literal("agent.queue.promote.request"),
   agentId: z.string(),
   messageId: z.string(),
   activeTurnBehavior: ActiveTurnBehaviorSchema,
+  requestId: z.string(),
+});
+
+// COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
+export const AgentQueueImageRequestMessageSchema = z.object({
+  type: z.literal("agent.queue.image.request"),
+  agentId: z.string(),
+  messageId: z.string(),
+  /** Which of the queued message's images, in the order it lists them. */
+  imageIndex: z.number().int().min(0).max(19),
   requestId: z.string(),
 });
 
@@ -3986,6 +4147,77 @@ export const WorkspaceRecoveryRestoreResponseSchema = z.object({
     workspaceId: z.string(),
     accepted: z.boolean(),
     error: z.string().nullable(),
+  }),
+});
+
+export const ArchivedWorkspacePayloadSchema = z.object({
+  workspaceId: z.string(),
+  projectId: z.string(),
+  projectName: z.string(),
+  name: z.string(),
+  branch: z.string().nullable(),
+  archivedAt: z.string(),
+  // The agent used last, then the agents whose title matched the query.
+  agents: z.array(z.object({ id: z.string(), title: z.string().nullable(), provider: z.string() })),
+});
+
+// A head row carries every titled agent of the workspace, last used first, cut at 50, so the app
+// matches a query on the same fields the host does. The agent used last is first, titled or not.
+export const ArchivedWorkspaceHeadItemSchema = ArchivedWorkspacePayloadSchema.extend({
+  background: z.boolean(),
+});
+
+export const ArchivedAgentHeadItemSchema = z.object({
+  id: z.string(),
+  title: z.string().nullable(),
+  provider: z.string(),
+  archivedAt: z.string(),
+});
+
+export const ArchiveHeadMetaSchema = z.object({
+  // The host holds archives older than the head.
+  hasOlder: z.boolean(),
+  // The head is everything a search could match: nothing older, no agent list cut.
+  complete: z.boolean(),
+});
+
+export type ArchivedWorkspaceHeadItem = z.infer<typeof ArchivedWorkspaceHeadItemSchema>;
+export type ArchivedAgentHeadItem = z.infer<typeof ArchivedAgentHeadItemSchema>;
+export type ArchiveHeadMeta = z.infer<typeof ArchiveHeadMetaSchema>;
+
+export { ArchivedWorkspaceHead, ArchivedAgentHead };
+
+const ArchivedWorkspaceHeadSyncSchemas = defineSyncCollectionSchemas({
+  resource: ArchivedWorkspaceHead,
+  args: z.object({}),
+  item: ArchivedWorkspaceHeadItemSchema,
+  meta: ArchiveHeadMetaSchema,
+});
+
+export const ArchivedWorkspaceHeadSyncRequestMessageSchema =
+  ArchivedWorkspaceHeadSyncSchemas.request;
+export const ArchivedWorkspaceHeadSyncResponseMessageSchema =
+  ArchivedWorkspaceHeadSyncSchemas.response;
+export const ArchivedWorkspaceHeadUpdateMessageSchema = ArchivedWorkspaceHeadSyncSchemas.update;
+
+const ArchivedAgentHeadSyncSchemas = defineSyncCollectionSchemas({
+  resource: ArchivedAgentHead,
+  args: z.object({ workspaceId: z.string() }),
+  item: ArchivedAgentHeadItemSchema,
+  meta: ArchiveHeadMetaSchema,
+});
+
+export const ArchivedAgentHeadSyncRequestMessageSchema = ArchivedAgentHeadSyncSchemas.request;
+export const ArchivedAgentHeadSyncResponseMessageSchema = ArchivedAgentHeadSyncSchemas.response;
+export const ArchivedAgentHeadUpdateMessageSchema = ArchivedAgentHeadSyncSchemas.update;
+
+export const WorkspaceArchiveListResponseSchema = z.object({
+  type: z.literal("workspace.archive.list.response"),
+  payload: z.object({
+    requestId: z.string(),
+    workspaces: z.array(ArchivedWorkspacePayloadSchema),
+    // The list was cut at `limit`.
+    hasMore: z.boolean(),
   }),
 });
 
@@ -5336,6 +5568,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   PreviewAccessApproveRequestSchema,
   PreviewAccessRevokeRequestSchema,
   PreviewAccessStateRequestSchema,
+  PreviewAccessContentRequestSchema,
   RenderedPreviewEngineResultSchema,
   ViewerAppRequestSchema,
   StreamDesktopConfigRequestSchema,
@@ -5439,6 +5672,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ManagedAiScreeningConsentRequestSchema,
   SetupImportPreviewRequestSchema,
   SetupImportApplyRequestSchema,
+  AgentSetupScanRequestSchema,
   SkillProposalsRequestSchema,
   TaskBudgetGetRequestSchema,
   TaskBudgetSetRequestSchema,
@@ -5462,9 +5696,12 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   SiteLoginsListRequestMessageSchema,
   SiteLoginsForgetRequestMessageSchema,
   PasswordManagersManageRequestMessageSchema,
+  ApiKeysManageRequestMessageSchema,
   CloudCheckpointSessionRequestSchema,
   ConnectedBuildRequestSchema,
   OwnerAccountTransferRequestSchema,
+  ScreenAskTargetsRequestSchema,
+  ScreenAskRequestSchema,
   ProviderKeysRequestSchema,
   ProviderPoolRequestSchema,
   BotPagesSessionRequestSchema,
@@ -5490,6 +5727,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   BotDesktopCallRequestSchema, // COMPAT(botCloudDesktop)
   BotOwnerApprovalsCallRequestSchema,
   BotChordsMemoryCallRequestSchema,
+  AgentMemoryGetStateRequestSchema,
+  AgentMemoryApplyChangeRequestSchema,
   BotRunReflectionCallRequestSchema, // COMPAT(botRunReflection)
   BotResearchCallRequestSchema,
   BotSlackToolsCallRequestSchema,
@@ -5554,6 +5793,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   WorkspaceLabelDeleteInspectRequestSchema,
   WorkspaceRecoveryInspectRequestSchema,
   WorkspaceRecoveryRestoreRequestSchema,
+  WorkspaceArchiveListRequestSchema,
   WorkspaceArchiveUndoRequestSchema,
   SetVoiceModeMessageSchema,
   SendAgentMessageRequestSchema,
@@ -5563,6 +5803,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   DaemonTailscaleSetRequestSchema,
   DaemonGetPairingOfferRequestSchema,
   DaemonConfigReloadRequestSchema,
+  DaemonAuthPasswordSetRequestSchema,
   HubManagementDaemonConnectRequestSchema,
   HubManagementDaemonGetStatusRequestSchema,
   HubManagementDaemonDisconnectRequestSchema,
@@ -5628,6 +5869,10 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ProviderInstallationUpdateSubscribeRequestMessageSchema,
   ProviderUsageListRequestMessageSchema,
   UsageListReportsRequestMessageSchema,
+  ComputerStatsGetRequestMessageSchema,
+  ReplyCostsGetRequestMessageSchema,
+  GitHistoryReadRequestMessageSchema,
+  GitHistoryWriteRequestMessageSchema,
   ResumeAgentRequestMessageSchema,
   ImportAgentRequestMessageSchema,
   RefreshAgentRequestMessageSchema,
@@ -5638,12 +5883,17 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   FetchAgentTimelineRequestMessageSchema,
   AgentTimelineSearchRequestMessageSchema,
   AgentTimelineListPromptsRequestMessageSchema,
+  AgentPromptHistoryRequestMessageSchema,
   ProviderSubagentListRequestMessageSchema,
   AgentBackgroundWorkListRequestMessageSchema,
   AgentBackgroundWorkStopRequestMessageSchema,
   AgentQueueSyncRequestMessageSchema,
+  ArchivedWorkspaceHeadSyncRequestMessageSchema,
+  ArchivedAgentHeadSyncRequestMessageSchema,
   AgentQueueWithdrawRequestMessageSchema,
+  AgentQueueImageRequestMessageSchema,
   AgentQueuePromoteRequestMessageSchema,
+  AgentQueueMoveRequestMessageSchema,
   ProviderSubagentTimelineRequestMessageSchema,
   SetAgentTimelineSubscriptionRequestMessageSchema,
   AgentForkContextRequestMessageSchema,
@@ -5768,8 +6018,12 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   WatchLiveRuntimeRemoveRequestSchema,
   ComputerControlGetRequestSchema,
   ComputerControlStopRequestSchema,
+  ComputerControlPreviewRequestSchema,
   MessageReactionsGetRequestSchema,
   MessageReactionsSetRequestSchema,
+  AgentFormDraftGetRequestSchema,
+  AgentFormDraftSetRequestSchema,
+  ChatShellRunRequestSchema,
   ChatArtifactsListRequestSchema,
   ChatArtifactsDeleteRequestSchema,
   ScheduleInspectRequestSchema,
@@ -5793,6 +6047,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   NtfySettingsUpdateRequestSchema,
   DangerousCommandPolicyGetRequestSchema,
   DangerousCommandPolicySetRequestSchema,
+  SandboxToolsGetRequestSchema,
+  SandboxToolsSetRequestSchema,
   AgentProtectionsGetRequestSchema,
   AgentProtectionsSetRequestSchema,
   CrossHostToolsAccessRequestSchema,
@@ -5805,6 +6061,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   AgentSkillsCatalogListRequestSchema,
   AgentSkillsCatalogReadRequestSchema,
   AgentSkillsCatalogSaveRequestSchema,
+  AgentSkillsCatalogInstallRequestSchema,
   AgentSkillsCatalogRemoveRequestSchema,
   FindCliToolsRequestSchema,
   DiscoverCliAgentsRequestSchema,
@@ -6153,6 +6410,9 @@ export const ServerInfoStatusPayloadSchema = z
       })
       .strict()
       .optional(),
+    passwordConfigured: z.boolean().optional(),
+    passwordManagedByEnv: z.boolean().optional(),
+    localCredentialAuth: z.boolean().optional(),
     capabilities: ServerCapabilitiesFromUnknownSchema.optional(),
     // COMPAT(providersSnapshot): added in v0.1.48, remove gating when all clients use snapshot
     features: z
@@ -6207,6 +6467,9 @@ export const ServerInfoStatusPayloadSchema = z
         nativePreviewLiveUpdates: z.boolean().optional(),
         // COMPAT(nativePreviewTabs): added 2026-10-01; retain legacy control until 2027-10-01.
         nativePreviewTabs: z.boolean().optional(),
+        // COMPAT(nativePreviewHostDevices): added 2026-12-15. Gate the connected-host device
+        // inventory action; remove after 2027-12-15 when the supported old-host floor has it.
+        nativePreviewHostDevices: z.boolean().optional(),
         // COMPAT(nativeProjectSetup): added 2026-10-01. Gate Expo preparation and
         // extended inspection; remove after 2027-10-01 when the host floor supports it.
         nativeProjectSetup: z.boolean().optional(),
@@ -6270,6 +6533,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(previewAccessManagement): added 2026-10-09. Older hosts retain
         // local IPC sharing; remote owners must wait for this optional feature.
         previewAccessManagement: z.boolean().optional(),
+        // COMPAT(sharedContent): added in v0.2.6. Hosts without it offer apps and builds only;
+        // remove after 2027-06-13 once the supported host floor lists shared items.
+        sharedContent: z.boolean().optional(),
         // COMPAT(previewOverlayDirect): added in the v0.2.0 integration build. Advertise only
         // while an owner-overlay direct preview listener is live. A capable client then asks
         // for the overlay direct endpoint; older clients ignore the flag and stay relay-only.
@@ -6279,9 +6545,16 @@ export const ServerInfoStatusPayloadSchema = z
         pairedDeviceManagement: z.boolean().optional(),
         // COMPAT(deviceToggles): added in v0.2.5, keep optional until 2027-06-30.
         deviceToggles: z.boolean().optional(),
+        // COMPAT(devicePermissions): added in v0.2.7, keep optional until 2027-06-30.
+        devicePermissions: z.boolean().optional(),
+        // COMPAT(deviceConnectedAccounts): added in v0.2.7, keep optional until 2027-06-30.
+        deviceConnectedAccounts: z.boolean().optional(),
         // COMPAT(storePublishActions): added in Amble v0.1.x staging. Advertise only when
         // the host runs the curated fastlane action registry. Remove after 2027-03-18.
         storePublishActions: z.boolean().optional(),
+        // COMPAT(publishSetupAssistant): added 2026-12-09. The host has the setup tools and
+        // approval card. Remove after 2027-06-09.
+        publishSetupAssistant: z.boolean().optional(),
         // COMPAT(storePublishDesktopOptions): added in Amble staging. Advertise only when
         // the host understands desktop build targets, signing mode and destination.
         // Remove the gate after 2027-09-20 once the supported host floor includes them.
@@ -6324,6 +6597,10 @@ export const ServerInfoStatusPayloadSchema = z
         // reuse flag only when this is set, so an older host never silently ignores them.
         // Remove after 2027-12-05.
         connectorOauthOptions: z.boolean().optional(),
+        // COMPAT(connectionsIncluded): added in 0.2.6. Whether the computer's plan lets agents use
+        // Connections. Absent on older hosts, where clients read `hostTier`. Remove the fallback
+        // after 2027-12-16.
+        connectionsIncluded: z.boolean().optional(),
         // COMPAT(scheduleRunCancellation): explicit captured-run cancellation only.
         // Absent/false peers receive no new RPC. Keep omission through 2027-10-18
         // and while the supported previous-host floor still requires it.
@@ -6336,6 +6613,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(botPetLibrary): owner-only host library of imported Bot sprite sheets and the synced
         // Bot `mascot` choice. Absent hosts keep imported pets on the importing device.
         botPetLibrary: z.boolean().optional(),
+        // COMPAT(botHandoffNote): the synced one-line note on what to hand this Bot. Absent hosts
+        // reject a bot carrying it, so the note stays on the device that wrote it.
+        botHandoffNote: z.boolean().optional(),
         // COMPAT(botLook): the global Bot look is stored on this computer (owner decision
         // 2026-11-25, ADR-0175 rewritten). Absent hosts keep the look on the device cache and are
         // never sent a look action.
@@ -6348,6 +6628,8 @@ export const ServerInfoStatusPayloadSchema = z
         botRoomTranscript: z.boolean().optional(),
         // COMPAT(eventTriggers, ADR-0184): Owner-only event triggers. Absent hosts keep the Tasks hand-off.
         eventTriggers: z.boolean().optional(),
+        // COMPAT(eventTriggerSenders): added in 0.2.6. The host limits who may start a trigger.
+        eventTriggerSenders: z.boolean().optional(),
         // COMPAT(botIsolation): optional; absent hosts run Chords bots on the host and the
         // Performance switch is disabled with an explanation. Older clients ignore it.
         botIsolation: z.boolean().optional(),
@@ -6395,12 +6677,16 @@ export const ServerInfoStatusPayloadSchema = z
         botOwnerApprovals: z.boolean().optional(),
         // COMPAT(botChordsMemory): optional; absent hosts mount no Chords bot Memory tools.
         botChordsMemory: z.boolean().optional(),
+        // COMPAT(agentMemory): added in v0.2.6, remove the gate after 2027-06-01.
+        agentMemory: z.boolean().optional(),
         // COMPAT(botHostBrowser): optional; absent hosts offer no daemon-owned headless bot browser.
         botHostBrowser: z.boolean().optional(),
         botSpecialists: z.boolean().optional(),
         botAccountSpecialists: z.boolean().optional(),
         // COMPAT(Bot): absent peers receive no new capability RPC or creation intent.
         botKnowledge: z.boolean().optional(),
+        // COMPAT(botMemoryCuration): pin and archive; absent hosts offer neither.
+        botMemoryCuration: z.boolean().optional(),
         botWorkflows: z.boolean().optional(),
         botConnections: z.boolean().optional(),
         botConnectionsV2: z.boolean().optional(),
@@ -6452,6 +6738,8 @@ export const ServerInfoStatusPayloadSchema = z
         workspaceBoardLocalTasks: z.boolean().optional(),
         // COMPAT(artifacts): absent hosts receive no artifacts.request; remove after 2027-06-01.
         artifacts: z.boolean().optional(),
+        // COMPAT(artifactPageData): absent hosts keep no page data and receive no data.* op; remove after 2027-06-01.
+        artifactPageData: z.boolean().optional(),
         // COMPAT(worktreeRelationships): absent hosts receive no relationship request; remove after 2027-06-01.
         worktreeRelationships: z.boolean().optional(),
         // COMPAT(workspaceBoardCardActivity): absent hosts return planning-only cards; remove after 2027-06-30.
@@ -6459,6 +6747,8 @@ export const ServerInfoStatusPayloadSchema = z
         workspaceCleanup: z.boolean().optional(),
         // COMPAT(taskBudgets): optional persisted per-conversation active-turn limits; absent hosts expose no budget RPC.
         taskBudgets: z.boolean().optional(),
+        // COMPAT(promptHistory): absent/false hosts receive no agent.prompts.history.request; remove after 2027-06-30.
+        promptHistory: z.boolean().optional(),
         // Optional source-host checkpoint RPC; absence retains previous peer workflows.
         cloudCheckpoints: z.boolean().optional(),
         // COMPAT(cloudCheckpointSafeReturn): added 2026-11-07; retain through 2027-11-07.
@@ -6528,6 +6818,8 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(previewRendered): host accepts image-only Studio preview requests.
         // Older hosts omit it even when they can serve an app-only preview lease.
         previewRendered: z.boolean().optional(),
+        // COMPAT(browserPressGuard): a desktop app offers `probe_press` only to a host that knows it.
+        browserPressGuard: z.boolean().optional(),
         // COMPAT(viewFocus): register focus commands only after this host advertises support.
         viewFocus: z.boolean().optional(),
         // COMPAT(browserDeviceEmulation): added in v0.2.5; remove gate after 2027-12-07. A host
@@ -6653,17 +6945,25 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(setupImportTargets): added in v0.1.10, remove after 2027-05-01.
         // Older hosts accept one skill destination, so the marketplace install waits.
         setupImportTargets: z.boolean().optional(),
+        // COMPAT(agentSetupImport): added 2026-12-12, remove after 2027-06-12.
+        // The host can list memory and text-only skills found in Claude Code, Codex and Cursor folders.
+        agentSetupImport: z.boolean().optional(),
         safeRewindPreview: z.boolean().optional(),
         semanticSearch: z.boolean().optional(),
         workspaceFileCheckpoints: z.boolean().optional(),
         agentReasoningSummary: z.boolean().optional(),
         // COMPAT(sideQuestions): added 2026-11-12; /btw replies ride send_agent_message_response.sideAnswer. Remove gate after 2027-11-12.
         sideQuestions: z.boolean().optional(),
+        // COMPAT(screenAsk): added 2026-12-13; remove gate after 2027-12-13.
+        screenAsk: z.boolean().optional(),
         temporaryContainers: z.boolean().optional(),
         // COMPAT(dangerousCommandPolicy): added 2026-11-26 with ADR-0230's Settings switch;
         // remove the gate after 2027-05-26 once the supported host floor reports the policy.
         // Older hosts have no read/write RPC, so clients show no switch there.
         dangerousCommandPolicy: z.boolean().optional(),
+        // COMPAT(sandboxTools): added 2026-12-15; remove the gate after 2027-06-15. Older hosts
+        // have no read/write RPC, so clients show no sandbox section there.
+        sandboxTools: z.boolean().optional(),
         // COMPAT(agentProtections): added 2026-12-07; remove the gate after 2027-06-07. Older
         // hosts have no read/write RPC, so clients show no switches there.
         agentProtections: z.boolean().optional(),
@@ -6694,8 +6994,12 @@ export const ServerInfoStatusPayloadSchema = z
         directorySync: z.boolean().optional(),
         // COMPAT(sidebarSync): retain absent-host local behavior through 2027-04-16 and supported peer floor.
         sidebarSync: z.boolean().optional(),
+        // COMPAT(sidebarSyncLists): added in v0.2.6. Absent, pins and list order are not sent.
+        sidebarSyncLists: z.boolean().optional(),
         // COMPAT(workspaceLabels): added in v0.5.0, remove after 2027-08-14.
         workspaceLabels: z.boolean().optional(),
+        // COMPAT(archivedAgentsFilter): added in v0.21.0, remove gate after 2027-06-08.
+        archivedAgentsFilter: z.boolean().optional(),
         terminalCollection: z.boolean().optional(),
         // COMPAT(workspaceBaseBranch): added after v0.11.2, remove gate after 2027-10-14.
         workspaceBaseBranch: z.boolean().optional(),
@@ -6735,6 +7039,8 @@ export const ServerInfoStatusPayloadSchema = z
         connectedClients: z.boolean().optional(),
         // COMPAT(daemonConfigReload): added in v0.4.0, remove gate after 2027-02-14.
         daemonConfigReload: z.boolean().optional(),
+        // COMPAT(daemonPasswordManagement): added in v0.19.x, remove gate after 2027-06-15.
+        daemonPasswordManagement: z.boolean().optional(),
         // COMPAT(speechSettings): added in v0.12.0, remove gate after 2027-04-18.
         speechSettings: z.boolean().optional(),
         // Amble: bot read-aloud through a voice on the host (speech.synthesize.request).
@@ -6744,9 +7050,20 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(computerControlStop, ADR-0401): added in Amble 0.2.3, remove gate once the host
         // floor includes it. The host answers computer.control.* requests.
         computerControlStop: z.boolean().optional(),
+        // COMPAT(computerDesktopPreview): added in Amble 0.2.6, remove gate once the host floor
+        // includes it. The host answers computer.control.preview.request.
+        computerDesktopPreview: z.boolean().optional(),
         // COMPAT(messageReactions, ADR-0361): added in Amble 0.2.3, remove gate once the host
         // floor includes it. The host stores chat reactions and tells the agent about them.
         messageReactions: z.boolean().optional(),
+        // COMPAT(agentFormDrafts): added in Amble 0.2.7. The host keeps unsent Bot form input.
+        agentFormDrafts: z.boolean().optional(),
+        // COMPAT(chatShell): added in Amble 0.2.7, remove gate once the host floor includes it.
+        // The host runs `!command` from the chat box (agent.shell.run.request).
+        chatShell: z.boolean().optional(),
+        // COMPAT(scheduleContextFrom): added in Amble 0.2.7, remove gate once the host floor
+        // includes it. The host adds one schedule's last result to another's prompt.
+        scheduleContextFrom: z.boolean().optional(),
         // COMPAT(chatArtifacts): added in Amble 0.2.5, remove gate once the host floor includes it.
         // The host keeps each chat's artifact list and its copies (agent.artifacts.*).
         chatArtifacts: z.boolean().optional(),
@@ -6757,6 +7074,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(pushTokenRevocation): added in v0.3.2, remove gate after 2027-02-10.
         pushTokenRevocation: z.boolean().optional(),
         notificationPreferences: z.boolean().optional(),
+        // COMPAT(notifyActiveClientFirst): added in 0.2.7, remove once the host floor includes it.
+        // Host controls push delivery timing for the device in use first.
+        notifyActiveClientFirst: z.boolean().optional(),
         ntfyNotifications: z.boolean().optional(),
         // COMPAT(amble-routing): added in v0.1.10, remove gate after 2027-05-01.
         ambleRouting: z.boolean().optional(),
@@ -6806,6 +7126,8 @@ export const ServerInfoStatusPayloadSchema = z
         siteLogins: z.boolean().optional(),
         // COMPAT(passwordManagers): added with ADR-0127; owner-only password manager control.
         passwordManagers: z.boolean().optional(),
+        // COMPAT(apiKeys): added with ADR-0425; owner-only API key setup.
+        apiKeys: z.boolean().optional(),
         // Optional for older peers; installation never grants host authority.
         slackAgent: z.boolean().optional(),
         // COMPAT(slackPromptApp): ADR-0197; write-only owner Slack app tokens for in-chat code prompts.
@@ -6881,12 +7203,16 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(usageReportUpdates): added in v0.18.2, remove gate after 2027-05-27.
         // Older hosts reject the `status.usage_report_changed` subscription, so subscribe only here.
         usageReportUpdates: z.boolean().optional(),
+        // COMPAT(sidebarStatsAndGitHistory): added in 0.2.7, remove gate after 2027-07-01.
+        sidebarStatsAndGitHistory: z.boolean().optional(),
         // COMPAT(skillManagement): added in v0.4.0, remove gate after 2027-08-16.
         skillManagement: z.boolean().optional(),
         // COMPAT(skillCatalog): added in v0.9.7-beta.19, remove after 2027-03-22.
         skillCatalog: z.boolean().optional(),
         // COMPAT(projectSkillCatalog): project roots are owner-scoped and opt-in.
         projectSkillCatalog: z.boolean().optional(),
+        // COMPAT(skillLibrary): shipped skills the owner can add one at a time.
+        skillLibrary: z.boolean().optional(),
         // COMPAT(connectedCliAgents): older hosts have no observe/start RPCs.
         connectedCliAgents: z.boolean().optional(),
         // COMPAT(cliToolDiscovery): older hosts retain manual profiles and work links.
@@ -6944,6 +7270,10 @@ export const ServerInfoStatusPayloadSchema = z
         workspaceRecovery: z.boolean().optional(),
         // COMPAT(workspaceArchiveUndo): added in v0.15.3, remove gate after 2027-05-06.
         workspaceArchiveUndo: z.boolean().optional(),
+        // COMPAT(workspaceArchiveList): added in v0.21.0, remove gate after 2027-06-07.
+        workspaceArchiveList: z.boolean().optional(),
+        // COMPAT(archiveHeads): added in v0.21.3, remove gate after 2027-06-13.
+        archiveHeads: z.boolean().optional(),
         // COMPAT(workspaceFileEditing): added in v0.2.0, remove after 2027-01-18 once daemon floor >= v0.2.0.
         workspaceFileEditing: z.boolean().optional(),
         workspaceSpreadsheetEditing: z.boolean().optional(),
@@ -7070,6 +7400,11 @@ export const ServerInfoStatusPayloadSchema = z
         nonAgentMessageQueue: z.boolean().optional(),
         // COMPAT(agentMessageQueue): added in v0.18.2, remove gate after 2027-06-01.
         agentMessageQueue: z.boolean().optional(),
+        // The queue keeps a message's task mode, the device it came from and its position.
+        // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
+        queuedMessageDetails: z.boolean().optional(),
+        // COMPAT(agentQueueReorder): added in Amble 0.2.6, remove gate after 2027-12-01.
+        agentQueueReorder: z.boolean().optional(),
         // COMPAT(agentTurnIdentity): accept peers that observed pre-release v0.2.6 through 2027-01-31.
         agentTurnIdentity: z.boolean().optional(),
         // COMPAT(stableProjectIdentity): added in v0.1.109, remove gate after 2027-01-15.
@@ -8240,6 +8575,24 @@ export const AgentTimelineListPromptsResponseMessageSchema = z.object({
   }),
 });
 
+export const AgentPromptHistoryEntrySchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  createdAt: z.number(),
+  agentId: z.string(),
+  workspaceId: z.string().optional(),
+  projectId: z.string().optional(),
+});
+
+export const AgentPromptHistoryResponseMessageSchema = z.object({
+  type: z.literal("agent.prompts.history.response"),
+  payload: z.object({
+    requestId: z.string(),
+    prompts: z.array(AgentPromptHistoryEntrySchema),
+    error: z.string().nullable(),
+  }),
+});
+
 export const ProviderSubagentDescriptorPayloadSchema = z.object({
   id: z.string(),
   parentAgentId: z.string(),
@@ -8334,6 +8687,31 @@ export const AgentQueueWithdrawResponseMessageSchema = z.object({
     messageId: z.string(),
     withdrawn: z.boolean(),
     item: QueuedAgentMessagePayloadSchema.nullable().optional(),
+    reason: AgentQueueMissReasonSchema.nullable().optional(),
+    error: z.string().nullable(),
+  }),
+});
+
+export const AgentQueueImageResponseMessageSchema = z.object({
+  type: z.literal("agent.queue.image.response"),
+  payload: z.object({
+    requestId: z.string(),
+    agentId: z.string(),
+    messageId: z.string(),
+    imageIndex: z.number().int(),
+    image: z.object({ data: z.string(), mimeType: z.string() }).nullable(),
+    error: z.string().nullable(),
+  }),
+});
+
+// COMPAT(agentQueueReorder): added in Amble 0.2.6, remove gate after 2027-12-01.
+export const AgentQueueMoveResponseMessageSchema = z.object({
+  type: z.literal("agent.queue.move.response"),
+  payload: z.object({
+    requestId: z.string(),
+    agentId: z.string(),
+    messageId: z.string(),
+    moved: z.boolean(),
     reason: AgentQueueMissReasonSchema.nullable().optional(),
     error: z.string().nullable(),
   }),
@@ -8709,8 +9087,19 @@ export const DaemonGetStatusResponseSchema = z.object({
       // Set when this host's terminals are held by a terminal worker from a newer Amble, which
       // this daemon leaves running but cannot drive: why, and what the user can do.
       terminalsUnavailable: z.string().optional(),
+      passwordConfigured: z.boolean().optional(),
+      passwordManagedByEnv: z.boolean().optional(),
     })
     .passthrough(),
+});
+
+export const DaemonAuthPasswordSetResponseSchema = z.object({
+  type: z.literal("daemon.auth.password.set.response"),
+  payload: z.object({
+    requestId: z.string(),
+    passwordConfigured: z.boolean(),
+    disconnectedSessionCount: z.number().int().nonnegative(),
+  }),
 });
 
 export const HubRelationshipStatusSchema = z.object({
@@ -10982,6 +11371,7 @@ export const MediaRelayTrickleResponseMessageSchema = z.object({
 // array below, so a message added to one and not the other fails to typecheck.
 type SessionOutboundMessageOptions = [
   typeof DaemonClientsListResponseSchema,
+  typeof DaemonAuthPasswordSetResponseSchema,
   typeof DaemonClientsChangedSchema,
   typeof HostWakeGrantResponseSchema,
   typeof WorkspaceScriptKeepRunningResponseMessageSchema,
@@ -10998,6 +11388,7 @@ type SessionOutboundMessageOptions = [
   typeof PreviewAccessApproveResponseSchema,
   typeof PreviewAccessRevokeResponseSchema,
   typeof PreviewAccessStateResponseSchema,
+  typeof PreviewAccessContentResponseSchema,
   typeof RenderedPreviewEngineAuthAbortSchema,
   typeof RenderedPreviewEngineAuthCompleteSchema,
   typeof RenderedPreviewEngineAuthStatusSchema,
@@ -11105,6 +11496,7 @@ type SessionOutboundMessageOptions = [
   typeof ConfigurationPreflightResponseSchema,
   typeof SetupImportPreviewResponseSchema,
   typeof SetupImportApplyResponseSchema,
+  typeof AgentSetupScanResponseSchema,
   typeof SkillProposalsResponseSchema,
   typeof TaskBudgetGetResponseSchema,
   typeof TaskBudgetSetResponseSchema,
@@ -11134,10 +11526,13 @@ type SessionOutboundMessageOptions = [
   typeof SiteLoginsListResponseMessageSchema,
   typeof SiteLoginsForgetResponseMessageSchema,
   typeof PasswordManagersManageResponseMessageSchema,
+  typeof ApiKeysManageResponseMessageSchema,
   typeof CloudCheckpointSessionResponseSchema,
   typeof ConnectedBuildResponseSchema,
   typeof ConnectedBuildWatchEventSchema,
   typeof OwnerAccountTransferResponseSchema,
+  typeof ScreenAskTargetsResponseSchema,
+  typeof ScreenAskResponseSchema,
   typeof ProviderKeysResponseSchema,
   typeof ProviderPoolResponseSchema,
   typeof BotPagesSessionResponseSchema,
@@ -11165,6 +11560,8 @@ type SessionOutboundMessageOptions = [
   typeof BotDesktopCallResponseSchema,
   typeof BotOwnerApprovalsCallResponseSchema,
   typeof BotChordsMemoryCallResponseSchema,
+  typeof AgentMemoryGetStateResponseSchema,
+  typeof AgentMemoryApplyChangeResponseSchema,
   typeof BotRunReflectionCallResponseSchema,
   typeof BotResearchCallResponseSchema,
   typeof BotSlackToolsCallResponseSchema,
@@ -11285,6 +11682,7 @@ type SessionOutboundMessageOptions = [
   typeof AgentTimelineRewindMessageSchema,
   typeof AgentTimelineSearchResponseMessageSchema,
   typeof AgentTimelineListPromptsResponseMessageSchema,
+  typeof AgentPromptHistoryResponseMessageSchema,
   typeof ProviderSubagentListResponseMessageSchema,
   typeof ProviderSubagentTimelineResponseMessageSchema,
   typeof ProviderSubagentUpdateMessageSchema,
@@ -11293,8 +11691,14 @@ type SessionOutboundMessageOptions = [
   typeof AgentBackgroundWorkUpdateMessageSchema,
   typeof AgentQueueSyncResponseMessageSchema,
   typeof AgentQueueWithdrawResponseMessageSchema,
+  typeof AgentQueueImageResponseMessageSchema,
   typeof AgentQueuePromoteResponseMessageSchema,
+  typeof AgentQueueMoveResponseMessageSchema,
   typeof AgentQueueUpdateMessageSchema,
+  typeof ArchivedWorkspaceHeadSyncResponseMessageSchema,
+  typeof ArchivedWorkspaceHeadUpdateMessageSchema,
+  typeof ArchivedAgentHeadSyncResponseMessageSchema,
+  typeof ArchivedAgentHeadUpdateMessageSchema,
   typeof SetAgentTimelineSubscriptionResponseMessageSchema,
   typeof AgentAttentionRequiredMessageSchema,
   typeof AgentForkContextResponseMessageSchema,
@@ -11342,6 +11746,7 @@ type SessionOutboundMessageOptions = [
   typeof WorkspaceBaseBranchSetResponseSchema,
   typeof WorkspaceRecoveryInspectResponseSchema,
   typeof WorkspaceRecoveryRestoreResponseSchema,
+  typeof WorkspaceArchiveListResponseSchema,
   typeof WorkspaceArchiveUndoResponseSchema,
   typeof WaitForFinishResponseMessageSchema,
   typeof AgentPermissionRequestMessageSchema,
@@ -11427,6 +11832,10 @@ type SessionOutboundMessageOptions = [
   typeof ProviderUsageListResponseMessageSchema,
   typeof UsageListReportsUpdateMessageSchema,
   typeof UsageListReportsResponseMessageSchema,
+  typeof ComputerStatsGetResponseMessageSchema,
+  typeof ReplyCostsGetResponseMessageSchema,
+  typeof GitHistoryReadResponseMessageSchema,
+  typeof GitHistoryWriteResponseMessageSchema,
   typeof ListCommandsResponseSchema,
   typeof ListTerminalsResponseSchema,
   typeof TerminalsChangedSchema,
@@ -11458,8 +11867,12 @@ type SessionOutboundMessageOptions = [
   typeof WatchLiveRuntimeRemoveResponseSchema,
   typeof ComputerControlGetResponseSchema,
   typeof ComputerControlStopResponseSchema,
+  typeof ComputerControlPreviewResponseSchema,
   typeof MessageReactionsGetResponseSchema,
   typeof MessageReactionsSetResponseSchema,
+  typeof AgentFormDraftGetResponseSchema,
+  typeof AgentFormDraftSetResponseSchema,
+  typeof ChatShellRunResponseSchema,
   typeof ChatArtifactsListResponseSchema,
   typeof ChatArtifactsDeleteResponseSchema,
   typeof MessageReactionsChangedSchema,
@@ -11489,6 +11902,8 @@ type SessionOutboundMessageOptions = [
   typeof NtfySettingsUpdateResponseSchema,
   typeof DangerousCommandPolicyGetResponseSchema,
   typeof DangerousCommandPolicySetResponseSchema,
+  typeof SandboxToolsGetResponseSchema,
+  typeof SandboxToolsSetResponseSchema,
   typeof AgentProtectionsGetResponseSchema,
   typeof AgentProtectionsSetResponseSchema,
   typeof CrossHostToolsAccessResponseSchema,
@@ -11499,6 +11914,7 @@ type SessionOutboundMessageOptions = [
   typeof AgentSkillsCatalogListResponseSchema,
   typeof AgentSkillsCatalogReadResponseSchema,
   typeof AgentSkillsCatalogSaveResponseSchema,
+  typeof AgentSkillsCatalogInstallResponseSchema,
   typeof AgentSkillsCatalogRemoveResponseSchema,
   typeof FindCliToolsResponseSchema,
   typeof DiscoverCliAgentsResponseSchema,
@@ -11628,6 +12044,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   "type"
 > = z.discriminatedUnion("type", [
   DaemonClientsListResponseSchema,
+  DaemonAuthPasswordSetResponseSchema,
   DaemonClientsChangedSchema,
   HostWakeGrantResponseSchema,
   WorkspaceScriptKeepRunningResponseMessageSchema,
@@ -11644,6 +12061,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   PreviewAccessApproveResponseSchema,
   PreviewAccessRevokeResponseSchema,
   PreviewAccessStateResponseSchema,
+  PreviewAccessContentResponseSchema,
   RenderedPreviewEngineAuthAbortSchema,
   RenderedPreviewEngineAuthCompleteSchema,
   RenderedPreviewEngineAuthStatusSchema,
@@ -11751,6 +12169,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ConfigurationPreflightResponseSchema,
   SetupImportPreviewResponseSchema,
   SetupImportApplyResponseSchema,
+  AgentSetupScanResponseSchema,
   SkillProposalsResponseSchema,
   TaskBudgetGetResponseSchema,
   TaskBudgetSetResponseSchema,
@@ -11780,10 +12199,13 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   SiteLoginsListResponseMessageSchema,
   SiteLoginsForgetResponseMessageSchema,
   PasswordManagersManageResponseMessageSchema,
+  ApiKeysManageResponseMessageSchema,
   CloudCheckpointSessionResponseSchema,
   ConnectedBuildResponseSchema,
   ConnectedBuildWatchEventSchema,
   OwnerAccountTransferResponseSchema,
+  ScreenAskTargetsResponseSchema,
+  ScreenAskResponseSchema,
   ProviderKeysResponseSchema,
   ProviderPoolResponseSchema,
   BotPagesSessionResponseSchema,
@@ -11811,6 +12233,8 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   BotDesktopCallResponseSchema, // COMPAT(botCloudDesktop)
   BotOwnerApprovalsCallResponseSchema,
   BotChordsMemoryCallResponseSchema,
+  AgentMemoryGetStateResponseSchema,
+  AgentMemoryApplyChangeResponseSchema,
   BotRunReflectionCallResponseSchema, // COMPAT(botRunReflection)
   BotResearchCallResponseSchema,
   BotSlackToolsCallResponseSchema,
@@ -11932,6 +12356,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentTimelineRewindMessageSchema,
   AgentTimelineSearchResponseMessageSchema,
   AgentTimelineListPromptsResponseMessageSchema,
+  AgentPromptHistoryResponseMessageSchema,
   ProviderSubagentListResponseMessageSchema,
   ProviderSubagentTimelineResponseMessageSchema,
   ProviderSubagentUpdateMessageSchema,
@@ -11940,8 +12365,14 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentBackgroundWorkUpdateMessageSchema,
   AgentQueueSyncResponseMessageSchema,
   AgentQueueWithdrawResponseMessageSchema,
+  AgentQueueImageResponseMessageSchema,
   AgentQueuePromoteResponseMessageSchema,
+  AgentQueueMoveResponseMessageSchema,
   AgentQueueUpdateMessageSchema,
+  ArchivedWorkspaceHeadSyncResponseMessageSchema,
+  ArchivedWorkspaceHeadUpdateMessageSchema,
+  ArchivedAgentHeadSyncResponseMessageSchema,
+  ArchivedAgentHeadUpdateMessageSchema,
   SetAgentTimelineSubscriptionResponseMessageSchema,
   AgentAttentionRequiredMessageSchema,
   AgentForkContextResponseMessageSchema,
@@ -11989,6 +12420,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   WorkspaceBaseBranchSetResponseSchema,
   WorkspaceRecoveryInspectResponseSchema,
   WorkspaceRecoveryRestoreResponseSchema,
+  WorkspaceArchiveListResponseSchema,
   WorkspaceArchiveUndoResponseSchema,
   WaitForFinishResponseMessageSchema,
   AgentPermissionRequestMessageSchema,
@@ -12074,6 +12506,10 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ProviderUsageListResponseMessageSchema,
   UsageListReportsUpdateMessageSchema,
   UsageListReportsResponseMessageSchema,
+  ComputerStatsGetResponseMessageSchema,
+  ReplyCostsGetResponseMessageSchema,
+  GitHistoryReadResponseMessageSchema,
+  GitHistoryWriteResponseMessageSchema,
   ListCommandsResponseSchema,
   ListTerminalsResponseSchema,
   TerminalsChangedSchema,
@@ -12105,8 +12541,12 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   WatchLiveRuntimeRemoveResponseSchema,
   ComputerControlGetResponseSchema,
   ComputerControlStopResponseSchema,
+  ComputerControlPreviewResponseSchema,
   MessageReactionsGetResponseSchema,
   MessageReactionsSetResponseSchema,
+  AgentFormDraftGetResponseSchema,
+  AgentFormDraftSetResponseSchema,
+  ChatShellRunResponseSchema,
   ChatArtifactsListResponseSchema,
   ChatArtifactsDeleteResponseSchema,
   MessageReactionsChangedSchema,
@@ -12136,6 +12576,8 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   NtfySettingsUpdateResponseSchema,
   DangerousCommandPolicyGetResponseSchema,
   DangerousCommandPolicySetResponseSchema,
+  SandboxToolsGetResponseSchema,
+  SandboxToolsSetResponseSchema,
   AgentProtectionsGetResponseSchema,
   AgentProtectionsSetResponseSchema,
   CrossHostToolsAccessResponseSchema,
@@ -12146,6 +12588,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentSkillsCatalogListResponseSchema,
   AgentSkillsCatalogReadResponseSchema,
   AgentSkillsCatalogSaveResponseSchema,
+  AgentSkillsCatalogInstallResponseSchema,
   AgentSkillsCatalogRemoveResponseSchema,
   FindCliToolsResponseSchema,
   DiscoverCliAgentsResponseSchema,
@@ -12367,6 +12810,10 @@ export type FetchAgentTimelineResponseMessage = z.infer<
 export type AgentTimelineListPromptsResponseMessage = z.infer<
   typeof AgentTimelineListPromptsResponseMessageSchema
 >;
+export type AgentPromptHistoryEntry = z.infer<typeof AgentPromptHistoryEntrySchema>;
+export type AgentPromptHistoryResponseMessage = z.infer<
+  typeof AgentPromptHistoryResponseMessageSchema
+>;
 export type AgentForkContextResponseMessage = z.infer<typeof AgentForkContextResponseMessageSchema>;
 export type CancelAgentResponseMessage = z.infer<typeof CancelAgentResponseMessageSchema>;
 export type SendAgentMessageResponseMessage = z.infer<typeof SendAgentMessageResponseMessageSchema>;
@@ -12402,6 +12849,8 @@ export type WorkspaceRecoveryInspectResponse = z.infer<
 export type WorkspaceRecoveryRestoreResponse = z.infer<
   typeof WorkspaceRecoveryRestoreResponseSchema
 >;
+export type ArchivedWorkspacePayload = z.infer<typeof ArchivedWorkspacePayloadSchema>;
+export type WorkspaceArchiveListResponse = z.infer<typeof WorkspaceArchiveListResponseSchema>;
 export type WorkspaceArchiveUndoResponse = z.infer<typeof WorkspaceArchiveUndoResponseSchema>;
 export type WorkspaceCreateRequest = z.infer<typeof WorkspaceCreateRequestSchema>;
 export type WorkspaceCreateResponse = z.infer<typeof WorkspaceCreateResponseSchema>;
@@ -12424,6 +12873,8 @@ export type ListAvailableProvidersResponse = z.infer<typeof ListAvailableProvide
 export type DaemonGetStatusResponse = z.infer<typeof DaemonGetStatusResponseSchema>;
 export type DaemonGetPairingOfferResponse = z.infer<typeof DaemonGetPairingOfferResponseSchema>;
 export type DaemonConfigReloadResponse = z.infer<typeof DaemonConfigReloadResponseSchema>;
+export type DaemonAuthPasswordSetRequest = z.infer<typeof DaemonAuthPasswordSetRequestSchema>;
+export type DaemonAuthPasswordSetResponse = z.infer<typeof DaemonAuthPasswordSetResponseSchema>;
 export type DiagnosticsResponse = z.infer<typeof DiagnosticsResponseSchema>;
 export type GetProvidersSnapshotResponseMessage = z.infer<
   typeof GetProvidersSnapshotResponseMessageSchema
@@ -12613,6 +13064,7 @@ export type WorkspaceMetadataUpdateResponse = z.infer<typeof WorkspaceMetadataUp
 export type WorkspaceBaseBranchSetRequest = z.infer<typeof WorkspaceBaseBranchSetRequestSchema>;
 export type WorkspaceRecoveryInspectRequest = z.infer<typeof WorkspaceRecoveryInspectRequestSchema>;
 export type WorkspaceRecoveryRestoreRequest = z.infer<typeof WorkspaceRecoveryRestoreRequestSchema>;
+export type WorkspaceArchiveListRequest = z.infer<typeof WorkspaceArchiveListRequestSchema>;
 export type WorkspaceArchiveUndoRequest = z.infer<typeof WorkspaceArchiveUndoRequestSchema>;
 export type SetAgentModeRequestMessage = z.infer<typeof SetAgentModeRequestMessageSchema>;
 export type SetAgentModelRequestMessage = z.infer<typeof SetAgentModelRequestMessageSchema>;

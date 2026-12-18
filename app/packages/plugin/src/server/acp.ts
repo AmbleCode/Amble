@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash } from "node:crypto";
+import type { InitializeResponse } from "@agentclientprotocol/sdk";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type {
   ProviderCatalog,
@@ -71,6 +72,8 @@ export interface AcpOptions {
    * as ready once this long passes without a history update.
    */
   loadReplayQuietPeriodMs?: number;
+  /** Select agents that finish replay before returning the session/load response. */
+  loadReplayEndsAtResponse?: (agentInfo: InitializeResponse["agentInfo"]) => boolean;
   /**
    * Predicate deciding whether a tool call belongs in the session's timeline, asked once per call
    * on its first update. An excluded call still backs permission requests, but adds no timeline

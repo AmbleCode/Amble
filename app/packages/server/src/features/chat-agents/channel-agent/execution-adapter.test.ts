@@ -1,7 +1,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
 import type { ManagedAgent } from "../../../server/agent/agent-manager.js";
-import type { AgentStreamEvent } from "../../../server/agent/agent-sdk-types.js";
+import type {
+  AgentPermissionRequest,
+  AgentStreamEvent,
+} from "../../../server/agent/agent-sdk-types.js";
 import {
   createChannelAgentExecutionAdapter,
   type ChannelAgentAdapterDependencies,
@@ -241,4 +244,114 @@ it("sends text alone as a string and a message with pictures as blocks the manag
     { type: "text", text: message.text },
     { type: "image", data: image.data, mimeType: image.mimeType },
   ]);
+});
+
+// The card is a message other people in the conversation can read, and it stays after Deny.
+const askToApprove = async (request: Partial<AgentPermissionRequest>) => {
+  const conversation = await create();
+  const pending = { id: "request-1", provider: "claude", kind: "tool", ...request };
+  agents.get(conversation.agentId)!.pendingPermissions = new Map();
+  vi.mocked(deps.agentManager.streamAgent).mockImplementation(async function* () {
+    agents.get(conversation.agentId)!.pendingPermissions.set("request-1", pending as never);
+    yield {
+      type: "permission_requested",
+      provider: "claude",
+      request: pending as AgentPermissionRequest,
+    };
+    yield { type: "turn_completed", provider: "claude" };
+  });
+  const requestApproval = vi.fn(async () => "denied" as const);
+  deps.agentManager.respondToPermission = vi.fn();
+  await adapter.run(connection, message, conversation, new AbortController().signal, () => {}, {
+    requestApproval,
+  } as never);
+  expect(requestApproval).toHaveBeenCalledOnce();
+  return requestApproval;
+};
+const shellRequest = (command: string) => ({
+  name: "Bash",
+  detail: { type: "shell" as const, command },
+});
+const see = "Open Amble to see the full request.";
+it.each<[string, Partial<AgentPermissionRequest>, string, string]>([
+  ["a shell command", shellRequest("npm test -- --run"), "Bash", "npm test -- --run"],
+  [
+    "a title and description that carry the raw command",
+    {
+      name: "CodexBash",
+      title: "Run command: deploy ghp_hunter2",
+      description: "hunter2",
+      input: { command: "deploy ghp_hunter2" },
+      detail: { type: "shell", command: "deploy ghp_hunter2" },
+    },
+    "CodexBash",
+    "deploy [redacted]",
+  ],
+  [
+    "a heredoc",
+    shellRequest("cat > notes.txt <<EOF\nhunter2\nEOF"),
+    "Bash",
+    `cat > notes.txt\n\n${see}`,
+  ],
+  [
+    "Write",
+    {
+      name: "Write",
+      description: "hunter2",
+      input: { content: '{ "password": "hunter2" }' },
+      detail: {
+        type: "write",
+        filePath: "/fixture/workspace-1/config/app.json",
+        content: '{ "password": "hunter2" }',
+      },
+    },
+    "Write",
+    `config/app.json\n\n${see}`,
+  ],
+  [
+    "Edit",
+    {
+      name: "Edit",
+      detail: {
+        type: "edit",
+        filePath: "src/settings.ts",
+        oldString: "hunter2",
+        newString: "hunter2",
+      },
+    },
+    "Edit",
+    `src/settings.ts\n\n${see}`,
+  ],
+  [
+    "a file outside the workspace",
+    { name: "Read", detail: { type: "read", filePath: "C:\\Users\\someone\\.ssh\\config" } },
+    "Read",
+    `config\n\n${see}`,
+  ],
+  [
+    "any other tool",
+    { name: "mcp__crm__update", title: "hunter2", input: { note: "hunter2" } },
+    "mcp__crm__update",
+    see,
+  ],
+  ["a free-text tool name", { name: "send hunter2 to everyone" }, "Tool request", see],
+])("builds the approval card for %s from the allowlist", async (_case, request, title, detail) => {
+  const requestApproval = await askToApprove(request);
+  expect(requestApproval).toHaveBeenCalledWith(expect.objectContaining({ title, detail }));
+  expect(JSON.stringify(requestApproval.mock.calls)).not.toContain("hunter2");
+});
+it.each([
+  [`curl -d '{ "password": "hunter2" }' https://example.com`],
+  ['curl -d "{\\"password\\": \\"hunter2\\"}" https://example.com'],
+  ["DB_PASSWORD=hunter2 npm start"],
+  ["export DB_PASSWORD='hunter2 with spaces'"],
+  ["psql postgres://admin:hunter2@db.internal/app"],
+  ["curl -u admin:hunter2 https://example.com"],
+  ["curl -H 'Authorization: Basic hunter2' https://example.com"],
+  ["login --password hunter2"],
+])("never posts the secret in %s", async (command) => {
+  const requestApproval = await askToApprove(shellRequest(command));
+  const posted = JSON.stringify(requestApproval.mock.calls);
+  expect(posted).not.toContain("hunter2");
+  expect(posted).toContain("redacted");
 });

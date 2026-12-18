@@ -17,7 +17,9 @@ export const AgentOwnerSchema = z.discriminatedUnion("kind", [
 export type AgentOwner = z.infer<typeof AgentOwnerSchema>;
 
 /** The stamp a subagent inherits: a paired device's. The local owner is never stamped. */
-export function pairedDeviceOwner(owner: AgentOwner | undefined): AgentOwner | undefined {
+export function pairedDeviceOwner(
+  owner: AgentOwner | undefined,
+): Extract<AgentOwner, { kind: "device" }> | undefined {
   if (owner?.kind !== "device" || isLocalOwnerPrincipalId(owner.principalId)) return undefined;
   return owner;
 }

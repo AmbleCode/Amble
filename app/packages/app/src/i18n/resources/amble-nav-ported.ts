@@ -17,13 +17,12 @@ import {
 
 export const enNavPorted = {
   sidebar: {
-    sections: { activity: "Activity", sharedApps: "Shared apps" },
+    sections: { activity: "Activity", sharedApps: "Shared Content" },
     tooltips: sidebarTooltipResources["en"],
   },
   settings: {
     hostSections: {
       mcp: "Tools",
-      skills: "Skills",
       integrations: "Connections",
       addons: "Add-ons",
       performance: "Performance",
@@ -175,13 +174,12 @@ export const enNavPorted = {
 
 export const arNavPorted = {
   sidebar: {
-    sections: { activity: "النشاط", sharedApps: "التطبيقات المشتركة" },
+    sections: { activity: "النشاط", sharedApps: "المحتوى المشترك" },
     tooltips: sidebarTooltipResources["ar"],
   },
   settings: {
     hostSections: {
       mcp: "الأدوات",
-      skills: "المهارات",
       integrations: "الاتصالات",
       addons: "الإضافات",
       performance: "الأداء",
@@ -331,13 +329,12 @@ export const arNavPorted = {
 
 export const esNavPorted = {
   sidebar: {
-    sections: { activity: "Actividad", sharedApps: "Aplicaciones compartidas" },
+    sections: { activity: "Actividad", sharedApps: "Contenido compartido" },
     tooltips: sidebarTooltipResources["es"],
   },
   settings: {
     hostSections: {
       mcp: "Herramientas",
-      skills: "Habilidades",
       integrations: "Conexiones",
       addons: "Complementos",
       performance: "Rendimiento",
@@ -489,13 +486,12 @@ export const esNavPorted = {
 
 export const frNavPorted = {
   sidebar: {
-    sections: { activity: "Activité", sharedApps: "Applications partagées" },
+    sections: { activity: "Activité", sharedApps: "Contenu partagé" },
     tooltips: sidebarTooltipResources["fr"],
   },
   settings: {
     hostSections: {
       mcp: "Outils",
-      skills: "Compétences",
       integrations: "Connexions",
       addons: "Modules",
       performance: "Performances",
@@ -648,13 +644,12 @@ export const frNavPorted = {
 
 export const jaNavPorted = {
   sidebar: {
-    sections: { activity: "アクティビティ", sharedApps: "共有アプリ" },
+    sections: { activity: "アクティビティ", sharedApps: "共有コンテンツ" },
     tooltips: sidebarTooltipResources["ja"],
   },
   settings: {
     hostSections: {
       mcp: "ツール",
-      skills: "スキル",
       integrations: "接続",
       addons: "アドオン",
       performance: "パフォーマンス",
@@ -806,13 +801,12 @@ export const jaNavPorted = {
 
 export const koNavPorted = {
   sidebar: {
-    sections: { activity: "활동", sharedApps: "공유된 앱" },
+    sections: { activity: "활동", sharedApps: "공유 콘텐츠" },
     tooltips: sidebarTooltipResources["ko"],
   },
   settings: {
     hostSections: {
       mcp: "도구",
-      skills: "스킬",
       integrations: "연결",
       addons: "애드온",
       performance: "성능",
@@ -962,13 +956,12 @@ export const koNavPorted = {
 
 export const ptBRNavPorted = {
   sidebar: {
-    sections: { activity: "Atividade", sharedApps: "Aplicativos compartilhados" },
+    sections: { activity: "Atividade", sharedApps: "Conteúdo compartilhado" },
     tooltips: sidebarTooltipResources["pt-BR"],
   },
   settings: {
     hostSections: {
       mcp: "Ferramentas",
-      skills: "Habilidades",
       integrations: "Conexões",
       addons: "Complementos",
       performance: "Desempenho",
@@ -1120,13 +1113,12 @@ export const ptBRNavPorted = {
 
 export const ruNavPorted = {
   sidebar: {
-    sections: { activity: "Активность", sharedApps: "Общие приложения" },
+    sections: { activity: "Активность", sharedApps: "Общий контент" },
     tooltips: sidebarTooltipResources["ru"],
   },
   settings: {
     hostSections: {
       mcp: "Инструменты",
-      skills: "Навыки",
       integrations: "Подключения",
       addons: "Дополнения",
       performance: "Производительность",
@@ -1277,13 +1269,12 @@ export const ruNavPorted = {
 
 export const zhCNNavPorted = {
   sidebar: {
-    sections: { activity: "活动", sharedApps: "共享的应用" },
+    sections: { activity: "活动", sharedApps: "共享内容" },
     tooltips: sidebarTooltipResources["zh-CN"],
   },
   settings: {
     hostSections: {
       mcp: "工具",
-      skills: "技能",
       integrations: "连接",
       addons: "附加组件",
       performance: "性能",

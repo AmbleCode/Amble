@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
 import type { PairDevicePreview } from "./services";
 import { teamInvitationLink } from "@/features/mobile-viewer/client-preview/team-invitation";
@@ -72,6 +73,7 @@ export function useTeamAccess({
   run,
   setStatus,
 }: UseTeamAccessInput) {
+  const { t } = useTranslation();
   const [allowBuildDownloads, setAllowBuildDownloads] = useState(false);
   const chosenTargets = targets.filter((item) =>
     selectedTargets.includes(`${item.workspaceId}:${item.scriptName}`),
@@ -147,16 +149,16 @@ export function useTeamAccess({
       // Stated rather than defaulted: the host would refuse it anyway, and a
       // team that cannot be used off the host machine is worse than no team.
       if (!allPublished && !teamStreamSourceId) {
-        setStatus("Choose the live stream this team may use.");
+        setStatus(t("deviceList.team.chooseStream"));
         return;
       }
       const expiresInMs = teamExpiryMs(teamExpiry, teamCustomHours);
       if (!expiresInMs) {
-        setStatus("Choose a valid expiry for the team link (up to 720 hours).");
+        setStatus(t("deviceList.team.invalidExpiry"));
         return;
       }
       if (!clientPreview.teamCreate || !clientPreview.teamInvitation) {
-        setStatus("Teams need an updated host. Update the host app, then try again.");
+        setStatus(t("deviceList.team.streamUnsupported"));
         return;
       }
       void run(async (publish) => {
@@ -191,9 +193,7 @@ export function useTeamAccess({
             shareLink: shareableInvitationLink(link),
             expiresAt: invitation.expiresAt,
           });
-          setStatus(
-            `Team ${name} ready. Share the link before it expires; members join as users and cannot be promoted.`,
-          );
+          setStatus(t("deviceList.team.ready", { name }));
         });
         await refresh();
       });
@@ -211,6 +211,7 @@ export function useTeamAccess({
       selectedTargets,
       targets,
       setStatus,
+      t,
     ],
   );
 
@@ -252,14 +253,15 @@ export function useTeamAccess({
       return (result?.bans ?? []).map((ban) => {
         const entry: TeamBanEntry = {
           publicKey: ban.publicKey,
-          label: ban.label ?? `Identity ${ban.publicKey.slice(0, 8)}`,
+          label:
+            ban.label ?? t("deviceList.team.identityFallback", { id: ban.publicKey.slice(0, 8) }),
           scope: ban.scope,
         };
         if (ban.teamId) entry.teamId = ban.teamId;
         return entry;
       });
     },
-    [clientPreview],
+    [clientPreview, t],
   );
 
   const unbanTeamBans = useCallback(
@@ -282,7 +284,7 @@ export function useTeamAccess({
   const createTeamLink = useCallback(
     (teamId: string, name: string, refresh: () => Promise<unknown>) => {
       if (!clientPreview?.teamInvitation) {
-        setStatus("Teams need an updated host. Update the host app, then try again.");
+        setStatus(t("deviceList.team.streamUnsupported"));
         return;
       }
       void run(async (publish) => {
@@ -294,11 +296,11 @@ export function useTeamAccess({
           offer: invitation.offer,
         });
         await Clipboard.setStringAsync(shareableInvitationLink(link));
-        publish(() => setStatus(`Team link for ${name} copied. Share it before it expires.`));
+        publish(() => setStatus(t("deviceList.team.linkCopiedFor", { name })));
         await refresh();
       });
     },
-    [run, clientPreview, setStatus],
+    [run, clientPreview, setStatus, t],
   );
 
   const copyTeamLink = useCallback(() => {
@@ -306,9 +308,9 @@ export function useTeamAccess({
     const link = teamResult.shareLink;
     void run(async (publish) => {
       await Clipboard.setStringAsync(link);
-      publish(() => setStatus("Team link copied."));
+      publish(() => setStatus(t("deviceList.team.linkCopied")));
     });
-  }, [run, teamResult, setStatus]);
+  }, [run, teamResult, setStatus, t]);
 
   return {
     teamName,

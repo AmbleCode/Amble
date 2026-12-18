@@ -165,6 +165,11 @@ export async function expectExplorerPanelWithFocusedAgent(
   await expect(
     page.getByTestId(`workspace-tab-agent_${agent.id}`).filter({ visible: true }),
   ).toHaveAttribute("aria-selected", "true");
+  // The saved plugin tabs return only once their plugins load. Restoring them overflows the tab
+  // row, which moves the New tab button and closes a menu opened from it too early.
+  const tabs = (await ensureExplorerSidebar(page)).getByTestId("workspace-tabs-row");
+  await expect(tabs.getByRole("button", { name: "Other review", exact: true })).toBeVisible();
+  await expect(tabs.getByRole("button", { name: "Review summary", exact: true })).toBeVisible();
   const menu = await openExplorerMenu(page);
   await expect(menu.getByRole("menuitem", { name: "Review agent", exact: true })).toHaveCount(0);
   await expect(menu.getByRole("menuitem", { name: "Other review agent", exact: true })).toHaveCount(

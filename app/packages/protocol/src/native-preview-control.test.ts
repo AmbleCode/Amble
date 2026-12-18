@@ -256,6 +256,53 @@ describe("native preview control protocol", () => {
       ).toBe(false);
     }
   });
+  test("accepts bounded host device discovery and rejects malformed or oversized inventories", () => {
+    expect(
+      NativePreviewControlRequestSchema.parse({ ...base, action: { kind: "devices" } }).action,
+    ).toEqual({ kind: "devices" });
+    const response = {
+      type: "native.preview.control.response" as const,
+      payload: {
+        requestId: "req-1",
+        workspaceId: "workspace",
+        result: {
+          ok: true as const,
+          devices: [{ id: "ios_sim_1", platform: "ios" as const, label: "iPhone 16 / iOS 27.0" }],
+        },
+      },
+    };
+    expect(NativePreviewControlResponseSchema.parse(response).payload.result).toEqual(
+      response.payload.result,
+    );
+    expect(
+      NativePreviewControlResponseSchema.safeParse({
+        ...response,
+        payload: {
+          ...response.payload,
+          result: {
+            ok: true,
+            devices: [{ id: "ios_sim_1", platform: "ios", label: "x".repeat(257) }],
+          },
+        },
+      }).success,
+    ).toBe(false);
+    expect(
+      NativePreviewControlResponseSchema.safeParse({
+        ...response,
+        payload: {
+          ...response.payload,
+          result: {
+            ok: true,
+            devices: Array.from({ length: 33 }, (_, index) => ({
+              id: `device_${index}`,
+              platform: "android",
+              label: "Emulator",
+            })),
+          },
+        },
+      }).success,
+    ).toBe(false);
+  });
   test("accepts bounded inspect and debug start requests", () => {
     expect(
       NativePreviewControlRequestSchema.parse({ ...base, action: { kind: "inspect" } }),

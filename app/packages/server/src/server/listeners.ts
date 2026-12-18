@@ -231,8 +231,6 @@ export function createDaemonListeners(options: {
   retryMs?: number;
   getMain: () => ListenTarget | null;
   getTailscaleNetwork?: () => TailscaleNetwork;
-  /** Amble: false keeps the daemon on its main listener only. */
-  allowExtraListeners?: boolean;
 }) {
   const {
     http,
@@ -241,14 +239,13 @@ export function createDaemonListeners(options: {
     retryMs,
     getMain,
     getTailscaleNetwork = inspectTailscaleNetwork,
-    allowExtraListeners = true,
   } = options;
   const [startupMain] = splitListen(listen);
   const extras = createExtraListeners(http, retryMs);
   let stopped = false;
 
   async function applyLive(addresses: readonly string[]) {
-    if (!stopped) await extras.apply(allowExtraListeners ? addresses : []);
+    if (!stopped) await extras.apply(addresses);
   }
 
   function describeTailscale() {
@@ -340,7 +337,7 @@ export function createDaemonListeners(options: {
       confirmed: boolean,
     ) {
       const { main, network, tailscale, configured, extraListeners } = describeTailscale();
-      if (!allowExtraListeners || stopped || tailscale.lockedBy || main?.type !== "tcp") {
+      if (stopped || tailscale.lockedBy || main?.type !== "tcp") {
         throw new Error("Tailscale listen address cannot be changed");
       }
       const [first, ...saved] = splitListen(persisted ?? listen);

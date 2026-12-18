@@ -99,6 +99,7 @@ export interface ProviderCatalogSessionHost {
   ambleRoutingProvider?(): ProviderSnapshotEntry | null;
   listProviderAvailability(): Promise<ProviderAvailability[]>;
   getProviderAvailability(provider: AgentProvider): Promise<ProviderAvailability>;
+  invalidateProviderAvailability?: (provider?: AgentProvider) => void;
   listDraftControls(
     config: AgentSessionConfig,
   ): Promise<{ controls: AgentOptionControl[]; options: ProviderOptions }>;
@@ -786,6 +787,11 @@ export class ProviderCatalogSession {
         ? this.providerSnapshotManager.listRegisteredProviderIds()
         : undefined);
     const providers = requested?.filter((provider) => this.providerAllowed(provider));
+    if (providers) {
+      for (const provider of providers) this.host.invalidateProviderAvailability?.(provider);
+    } else {
+      this.host.invalidateProviderAvailability?.();
+    }
     if (msg.cwd) {
       await this.providerSnapshotManager.refreshSnapshotForCwd({
         cwd: expandTilde(msg.cwd),
@@ -878,6 +884,9 @@ export class ProviderCatalogSession {
   ): Promise<void> {
     const response = { provider: msg.provider, requestId: msg.requestId };
     try {
+      if (msg.refresh) {
+        this.host.invalidateProviderAvailability?.(msg.provider);
+      }
       const installation = await this.providerSnapshotManager.installations.inspect(msg.provider, {
         refresh: msg.refresh,
       });
@@ -902,6 +911,7 @@ export class ProviderCatalogSession {
   ): Promise<void> {
     const response = { provider: msg.provider, requestId: msg.requestId };
     try {
+      this.host.invalidateProviderAvailability?.(msg.provider);
       const update = this.providerSnapshotManager.installations.update(msg.provider);
       this.host.emit({
         type: "provider.installation.update.response",

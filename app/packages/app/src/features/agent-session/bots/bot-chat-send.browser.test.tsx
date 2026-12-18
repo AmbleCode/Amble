@@ -8,6 +8,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { PortalProvider } from "@gorhom/portal";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { CommandCenterProvider } from "@/command-center/provider";
@@ -106,32 +107,34 @@ async function show(
   await act(async () =>
     root.render(
       <QueryClientProvider client={queryClient}>
-        <CommandCenterProvider>
-          <AddHostProvider>
-            <KeyboardActionDispatcherProvider>
-              <KeyboardShiftProvider>
-                <ToastProvider>
-                  <ReducedMotionConfig mode={ReduceMotion.Always} />
-                  <ComposerPurposeProvider purpose="assistant">
-                    <WorkspaceComposerEditingSessionsProvider
-                      workspaceKey={`bot:${draftId}`}
-                      tabIds={[draftId]}
-                    >
-                      <ComposerEditingScope tabId={draftId} targetKey={draftId}>
-                        <NewWorkspaceScreen
-                          presentation={presentation}
-                          serverId="computer"
-                          draftId={draftId}
-                          {...embedding}
-                        />
-                      </ComposerEditingScope>
-                    </WorkspaceComposerEditingSessionsProvider>
-                  </ComposerPurposeProvider>
-                </ToastProvider>
-              </KeyboardShiftProvider>
-            </KeyboardActionDispatcherProvider>
-          </AddHostProvider>
-        </CommandCenterProvider>
+        <PortalProvider>
+          <CommandCenterProvider>
+            <AddHostProvider>
+              <KeyboardActionDispatcherProvider>
+                <KeyboardShiftProvider>
+                  <ToastProvider>
+                    <ReducedMotionConfig mode={ReduceMotion.Always} />
+                    <ComposerPurposeProvider purpose="assistant">
+                      <WorkspaceComposerEditingSessionsProvider
+                        workspaceKey={`bot:${draftId}`}
+                        tabIds={[draftId]}
+                      >
+                        <ComposerEditingScope tabId={draftId} targetKey={draftId}>
+                          <NewWorkspaceScreen
+                            presentation={presentation}
+                            serverId="computer"
+                            draftId={draftId}
+                            {...embedding}
+                          />
+                        </ComposerEditingScope>
+                      </WorkspaceComposerEditingSessionsProvider>
+                    </ComposerPurposeProvider>
+                  </ToastProvider>
+                </KeyboardShiftProvider>
+              </KeyboardActionDispatcherProvider>
+            </AddHostProvider>
+          </CommandCenterProvider>
+        </PortalProvider>
       </QueryClientProvider>,
     ),
   );
@@ -146,23 +149,16 @@ test.each([390, 1280])(
     await botRunSchedules.choose("researcher", { type: "off" });
     await show("learning-draft", "screen");
     await expect.element(page.getByText(/Bots · Researcher/)).toBeVisible();
-    await expect
-      .element(page.getByTestId("bot-run-schedule-note"))
-      .toHaveTextContent("Runs on its own: Off.");
     await page.screenshot({ path: `${OUT}/learning-review-${width}.png` });
   },
 );
 
-test("a Bot chat sends its approved request, with the schedule shown", async () => {
+test("a Bot chat sends its approved request, with its saved schedule", async () => {
   await page.viewport(390, 900);
   composerHostEdges.features.add("botChatCreation");
   await learningDraft("bot-draft");
   await show("bot-draft", "library-chat");
-  await expect
-    .element(page.getByTestId("bot-run-schedule-note"))
-    .toHaveTextContent(
-      "Runs on its own: Every hour. Scheduled runs use your account's usage limits.",
-    );
+  await expect.element(page.getByTestId("bot-run-schedule-note")).not.toBeInTheDocument();
   await page.getByRole("textbox", { name: "Message agent...", exact: true }).fill("Distill this");
   const send = page.getByRole("button", { name: "Send message", exact: true });
   await expect.element(send).toBeDisabled();
@@ -208,9 +204,6 @@ test("a Bot set to Off on another device stays off, and is sent that way", async
   });
   await learningDraft("second-device-draft");
   await show("second-device-draft", "library-chat");
-  await expect
-    .element(page.getByTestId("bot-run-schedule-note"))
-    .toHaveTextContent("Runs on its own: Off.");
   await page.getByRole("textbox", { name: "Message agent...", exact: true }).fill("Distill this");
   await page.getByRole("switch", { name: "Allow these Bots tools for this chat" }).click();
   await page.getByRole("button", { name: "Send message", exact: true }).click();
@@ -370,4 +363,14 @@ test("a model chosen for a new chat applies to it without replacing the usual ch
   expect(JSON.parse(after ?? "{}").providerPreferences).toEqual(
     JSON.parse(usual ?? "{}").providerPreferences,
   );
+});
+
+test("a Bot chat's composer shows the model controls", async () => {
+  await page.viewport(1280, 900);
+  await show("controls-draft", "library-chat");
+  const selectors = () => document.querySelectorAll('[data-testid="combined-model-selector"]');
+  await expect
+    .element(page.getByRole("textbox", { name: "Message agent...", exact: true }))
+    .toBeVisible();
+  await expect.poll(() => selectors().length).toBe(1);
 });

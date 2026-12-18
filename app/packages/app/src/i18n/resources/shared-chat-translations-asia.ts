@@ -142,6 +142,13 @@ export const ar: SharedChatCopy = {
     "إصدار Amble على هذا الكمبيوتر قديم جدًا لإنشاء روابط للعرض فقط، لذلك تتيح الروابط هنا إرسال الرسائل. حدّثه للحصول على العرض فقط.",
   modeTagView: "عرض فقط",
   modeTagSend: "يمكنه الإرسال",
+  sidebarGroup: "المشتركة",
+  leave: "مغادرة",
+  draftEnding: "تنتهي هذه الدردشة {{time}}. انسخ رسالتك غير المرسلة إذا أردت الاحتفاظ بها.",
+  draftKept: "انتهت «{{title}}» قبل إرسال هذه الرسالة:",
+  copyDraft: "نسخ الرسالة",
+  draftCopied: "تم نسخ الرسالة",
+  endedToast: "لم تعد «{{title}}» مشتركة.",
 };
 
 export const ja: SharedChatCopy = {
@@ -287,6 +294,14 @@ export const ja: SharedChatCopy = {
     "このコンピュータの Amble が古いため、閲覧のみのリンクを作れません。ここでのリンクはメッセージを送れます。閲覧のみを使うには更新してください。",
   modeTagView: "閲覧のみ",
   modeTagSend: "送信可",
+  sidebarGroup: "共有",
+  leave: "退出",
+  draftEnding:
+    "このチャットは {{time}} に終了します。未送信のメッセージを残す場合はコピーしてください。",
+  draftKept: "このメッセージを送信する前に「{{title}}」が終了しました:",
+  copyDraft: "メッセージをコピー",
+  draftCopied: "メッセージをコピーしました",
+  endedToast: "「{{title}}」の共有は終了しました。",
 };
 
 export const ko: SharedChatCopy = {
@@ -431,6 +446,13 @@ export const ko: SharedChatCopy = {
     "이 컴퓨터의 Amble가 오래되어 보기 전용 링크를 만들 수 없으므로 여기서 만든 링크는 메시지를 보낼 수 있습니다. 보기 전용을 쓰려면 업데이트하세요.",
   modeTagView: "보기 전용",
   modeTagSend: "전송 가능",
+  sidebarGroup: "공유",
+  leave: "나가기",
+  draftEnding: "이 채팅은 {{time}}에 종료됩니다. 보내지 않은 메시지를 남기려면 복사하세요.",
+  draftKept: "이 메시지를 보내기 전에 “{{title}}”이(가) 종료되었습니다:",
+  copyDraft: "메시지 복사",
+  draftCopied: "메시지를 복사했습니다",
+  endedToast: "“{{title}}”은(는) 더 이상 공유되지 않습니다.",
 };
 
 export const zhCN: SharedChatCopy = {
@@ -564,4 +586,11 @@ export const zhCN: SharedChatCopy = {
     "这台电脑上的 Amble 版本太旧，无法创建仅查看链接，因此这里的链接可以发送消息。更新后即可使用仅查看。",
   modeTagView: "仅查看",
   modeTagSend: "可发送",
+  sidebarGroup: "共享",
+  leave: "退出",
+  draftEnding: "此聊天将于 {{time}} 结束。如需保留未发送的消息，请先复制。",
+  draftKept: "“{{title}}”在发送这条消息之前已结束：",
+  copyDraft: "复制消息",
+  draftCopied: "消息已复制",
+  endedToast: "“{{title}}”已停止共享。",
 };

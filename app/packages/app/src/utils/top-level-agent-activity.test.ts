@@ -98,3 +98,35 @@ test("batch aggregation uses two directory traversals instead of a scan for each
   expect(buildTopLevelAgentActivityBuckets(agents)).toEqual(expected);
   expect(visits).toBe(2000);
 });
+
+test("a background child does not make its parent look busy", () => {
+  const root = agent("root");
+  const hidden = agent("hidden", {
+    parentAgentId: "root",
+    background: true,
+    status: "running",
+    turn: { phase: "open" } as Agent["turn"],
+  });
+  const agents = new Map([root, hidden].map((item) => [item.id, item]));
+
+  expect(topLevelAgentActivityBucket(root, agents)).toBe("done");
+  expect(buildTopLevelAgentActivityBuckets(agents).get("root")).toBe("done");
+});
+
+test("background work counts as running, for a chat and for its parent", () => {
+  const agents = new Map(
+    [
+      agent("own", { backgroundWork: { count: 1 } }),
+      agent("parent"),
+      agent("child", { parentAgentId: "parent", backgroundWork: { count: 2, runningCount: 1 } }),
+      agent("waiting", { backgroundWork: { count: 1, runningCount: 0 } }),
+    ].map((item) => [item.id, item]),
+  );
+  const buckets = buildTopLevelAgentActivityBuckets(agents);
+  expect(Object.fromEntries(buckets)).toEqual({
+    own: "running",
+    parent: "running",
+    waiting: "done",
+  });
+  expect(topLevelAgentActivityBucket(agents.get("parent")!, agents)).toBe("running");
+});

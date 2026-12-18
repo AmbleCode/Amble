@@ -1,0 +1,255 @@
+import { describe, expect, it, vi } from "vitest";
+import type { ScreenCapture, ScreenWindow } from "./capture.js";
+import { ScreenAskController, type ControllerPorts } from "./controller.js";
+import { isExcludedApp } from "./exclusions.js";
+import { createWindowsGuard, parseScan, windowsScanScript, type Guard } from "./guard.js";
+import { blackOut, type Bitmap } from "./redact.js";
+import { readSelection, type NativeSelectionReader } from "./selection.js";
+import { coerceScreenAskPatch, ScreenAskSettingsSchema } from "./settings.js";
+
+const blank = (width = 100, height = 100): Bitmap => ({
+  width,
+  height,
+  data: Buffer.alloc(width * height * 4, 0xaa),
+});
+const pixel = (bitmap: Bitmap, x: number, y: number) =>
+  bitmap.data.readUInt32LE((y * bitmap.width + x) * 4);
+const BLACK = 0xff000000;
+const UNTOUCHED = 0xaaaaaaaa;
+
+const window_ = (id: number, app: string, x: number, pid = id): ScreenWindow => ({
+  id,
+  pid,
+  app,
+  title: `${app} window`,
+  rect: { x, y: 0, width: 20, height: 100 },
+});
+
+function setup(
+  options: {
+    focus?: { app: string; password?: boolean; pid?: number };
+    selected?: string;
+    windows?: ScreenWindow[];
+    fields?: Guard["passwords"];
+    missing?: ControllerPorts["missingPermissions"];
+  } = {},
+) {
+  const focus = { pid: 10, password: false, secureInput: false, app: "notepad", ...options.focus };
+  const frozen = blank();
+  const seen: { overlay?: Bitmap } = {};
+  const ask = vi.fn(async () => "An answer");
+  const windows = options.windows ?? [];
+  const capture: ScreenCapture = {
+    windows: () => windows,
+    display: async () => ({ png: Buffer.from("display"), origin: { x: 0, y: 0 }, scale: 1 }),
+    window: async () => ({ png: Buffer.from("window"), origin: { x: 0, y: 0 }, scale: 1 }),
+  };
+  const selection = vi.fn(() =>
+    options.selected === undefined
+      ? null
+      : { text: options.selected, programName: `${focus.app}.exe`, fromPointerWindow: false },
+  );
+  const restore = vi.fn();
+  const ports: ControllerPorts = {
+    ownPid: 1,
+    platform: "win32",
+    settings: async () => ({ excludedApps: ["Secret Notes"], provider: null, model: null }),
+    remember: async () => undefined,
+    missingPermissions: options.missing ?? (() => []),
+    guard: {
+      focus: async () => focus,
+      passwords: options.fields ?? (async (list) => new Map(list.map((w) => [w.id, []]))),
+    },
+    selection,
+    capture: () => capture,
+    pickRegion: async (render) => {
+      await render({ id: 1, x: 0, y: 0, width: 100, height: 100, scaleFactor: 1 });
+      return Buffer.from("picked");
+    },
+    capturePoint: () => ({ x: 50, y: 50 }),
+    hideOwnWindows: async () => restore,
+    images: {
+      decode: () => frozen,
+      fit: (bitmap) => bitmap,
+      dataUrl: (bitmap) => {
+        seen.overlay ??= { ...bitmap, data: Buffer.from(bitmap.data) };
+        return "data:image/png;base64,AA==";
+      },
+      encode: (bitmap) => ({ mimeType: "image/png", data: bitmap.data.toString("base64") }),
+    },
+    host: {
+      targets: async () => [
+        { provider: "claude", providerLabel: "Claude", models: [{ id: "m1", label: "M1" }] },
+      ],
+      ask,
+    },
+    changed: () => undefined,
+  };
+  const controller = new ScreenAskController(ports);
+  return { controller, ask, selection, restore, frozen, seen };
+}
+
+const open = (controller: ScreenAskController) => controller.open(async () => undefined);
+const send = (controller: ScreenAskController, extra: { text?: string } = {}) =>
+  controller.send({ question: "What is this?", provider: "claude", model: "m1", ...extra });
+
+describe("highlighted text", () => {
+  it("sends only the question and the text left in the box, after Send", async () => {
+    const { controller, ask } = setup({ selected: "hello secret world" });
+    await open(controller);
+    expect(controller.state().capture).toMatchObject({ kind: "text", source: "notepad" });
+    expect(ask).not.toHaveBeenCalled();
+    await send(controller, { text: "hello world" });
+    expect(ask).toHaveBeenCalledWith(
+      { provider: "claude", model: "m1", question: "What is this?", text: "hello world" },
+      expect.anything(),
+    );
+    expect(controller.state().answer).toBe("An answer");
+  });
+
+  it.each([
+    [{ app: "chrome", password: true }, "password-field"],
+    [{ app: "1Password" }, "excluded-app"],
+    [{ app: "Secret Notes" }, "excluded-app"],
+    [{ app: "amble", pid: 1 }, "excluded-app"],
+  ])("does not read the selection for %o", async (focus, notice) => {
+    const { controller, selection } = setup({ focus, selected: "do not read" });
+    await open(controller);
+    expect(selection).not.toHaveBeenCalled();
+    expect(controller.state()).toMatchObject({ capture: null, notice });
+  });
+
+  it("reads nothing when the password check cannot run", async () => {
+    const { controller, selection } = setup({ selected: "x" });
+    const broken = controller as unknown as { ports: ControllerPorts };
+    broken.ports.guard.focus = async () => {
+      throw new Error("blocked");
+    };
+    await open(controller);
+    expect(selection).not.toHaveBeenCalled();
+    expect(controller.state().notice).toBe("check-failed");
+  });
+
+  it("forgets everything when closed", async () => {
+    const { controller, ask } = setup({ selected: "text" });
+    await open(controller);
+    controller.close();
+    expect(controller.state().capture).toBeNull();
+    await send(controller, { text: "text" });
+    expect(ask).not.toHaveBeenCalled();
+  });
+});
+
+describe("pictures", () => {
+  it("blacks out excluded apps and password fields before the overlay sees them", async () => {
+    const { controller, seen, restore } = setup({
+      windows: [window_(2, "Bitwarden", 0), window_(3, "chrome", 40), window_(4, "locked", 70)],
+      fields: async () =>
+        new Map([
+          [3, [{ x: 45, y: 50, width: 5, height: 5 }]],
+          [4, null],
+        ]),
+    });
+    await open(controller);
+    await controller.pickRegion();
+    const overlay = seen.overlay!;
+    expect(pixel(overlay, 10, 10)).toBe(BLACK); // excluded app
+    expect(pixel(overlay, 47, 52)).toBe(BLACK); // password field
+    expect(pixel(overlay, 80, 10)).toBe(BLACK); // could not be checked
+    expect(pixel(overlay, 30, 10)).toBe(UNTOUCHED);
+    expect(restore).toHaveBeenCalled();
+    expect(controller.state().capture).toMatchObject({ kind: "picture" });
+  });
+
+  it("offers no excluded window and refuses one it cannot check", async () => {
+    const { controller, ask } = setup({
+      windows: [window_(2, "KeePassXC", 0), window_(3, "chrome", 40)],
+      fields: async () => new Map([[3, null]]),
+    });
+    await open(controller);
+    controller.listWindows();
+    await vi.waitFor(() => expect(controller.state().windows).toHaveLength(1));
+    await vi.waitFor(() => expect(controller.state().busy).toBeNull());
+    await controller.pickWindow(3);
+    expect(controller.state()).toMatchObject({ capture: null, notice: "window-unchecked" });
+    await send(controller);
+    expect(ask).not.toHaveBeenCalled();
+  });
+
+  it("applies the person's black-out to what is sent", async () => {
+    const { controller, ask, frozen } = setup({ windows: [] });
+    await open(controller);
+    await controller.pickRegion();
+    controller.blackOut({ x: 0, y: 0, width: 10, height: 10 });
+    expect(pixel(frozen, 5, 5)).toBe(BLACK);
+    await send(controller);
+    expect(ask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        image: { mimeType: "image/png", data: frozen.data.toString("base64") },
+      }),
+      expect.anything(),
+    );
+  });
+
+  it("captures nothing without the system permissions", async () => {
+    const { controller, restore } = setup({ missing: () => ["screen"] });
+    await open(controller);
+    await controller.pickRegion();
+    expect(restore).not.toHaveBeenCalled();
+    expect(controller.state()).toMatchObject({ capture: null, notice: "permissions" });
+  });
+});
+
+describe("parts", () => {
+  it("never starts the hooks and turns the clipboard off before reading", () => {
+    const calls: string[] = [];
+    const reader = {
+      start: () => calls.push("start"),
+      disableClipboard: () => calls.push("disableClipboard"),
+      getCurrentSelection: () => {
+        calls.push("read");
+        return { text: "a", programName: "x", method: 1 };
+      },
+    } as unknown as NativeSelectionReader;
+    expect(readSelection(reader)?.text).toBe("a");
+    expect(calls).toEqual(["disableClipboard", "read"]);
+  });
+
+  it("clips black-outs to the picture", () => {
+    const bitmap = blank(10, 10);
+    blackOut(bitmap, [{ x: -5, y: 8, width: 8, height: 50 }]);
+    expect(pixel(bitmap, 2, 9)).toBe(BLACK);
+    expect(pixel(bitmap, 3, 9)).toBe(UNTOUCHED);
+    expect(pixel(bitmap, 2, 7)).toBe(UNTOUCHED);
+  });
+
+  it("matches password managers by name and leaves other apps alone", () => {
+    for (const app of ["1Password.exe", "KeePassXC", "Proton Pass", "Amble"])
+      expect(isExcludedApp(app), app).toBe(true);
+    for (const app of ["notepad", "chrome", "Code"]) expect(isExcludedApp(app), app).toBe(false);
+  });
+
+  it("treats a window the helper never reported as unchecked", () => {
+    const keys = new Map([
+      [1, 1],
+      [2, 2],
+      [3, 3],
+    ]);
+    const result = parseScan(['{"id":1,"rects":[[1,2,3,4]]}', '{"id":2,"failed":true}'], keys);
+    expect(result.get(1)).toEqual([{ x: 1, y: 2, width: 3, height: 4 }]);
+    expect(result.get(2)).toBeNull();
+    expect(result.get(3)).toBeNull();
+  });
+
+  it("puts only window numbers into the Windows script and fails closed", async () => {
+    expect(windowsScanScript([5, Number.NaN, -1])).toContain("$handles = @(5)");
+    const guard = createWindowsGuard(async () => ({ lines: [], ok: false }));
+    await expect(guard.focus()).rejects.toThrow("SCREEN_ASK_GUARD_UNAVAILABLE");
+  });
+
+  it("is off by default and when the saved value is unreadable", () => {
+    expect(ScreenAskSettingsSchema.parse(undefined).enabled).toBe(false);
+    expect(ScreenAskSettingsSchema.parse({ enabled: "yes" }).enabled).toBe(false);
+    expect(coerceScreenAskPatch({ shortcut: "A", enabled: true })).toEqual({ enabled: true });
+  });
+});

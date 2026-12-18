@@ -116,6 +116,7 @@ function getFallbackTabOptionDescription(
   if (tab.target.kind === "native_preview") return "Native preview";
   if (tab.target.kind === "publish") return "Publish";
   if (tab.target.kind === "repository") return "GitHub";
+  if (tab.target.kind === "git_history") return "Git history";
   if (tab.target.kind === "workspace_attention") return labels.agent;
   if (tab.target.kind === "remote_desktop") return "Remote desktop";
   if (tab.target.kind === "vscodium") return "IDE";

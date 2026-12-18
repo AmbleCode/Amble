@@ -164,9 +164,12 @@ vi.mock("@/features/native-builds/connected-build/panel", () => ({
   ConnectedBuildPanel: () => null,
   ConnectedBuildView: () => null,
 }));
-vi.mock("@/hosts/add-host", (importOriginal) =>
-  stub(importOriginal, { useAddHost: () => () => undefined }),
-);
+// Listed by hand: the real module imports back into the screen, so importOriginal never finishes.
+vi.mock("@/hosts/add-host", () => ({
+  useAddHost: () => () => undefined,
+  canScanQr: () => false,
+  canSearchLocalNetwork: () => false,
+}));
 
 const DEFAULT_WIDTH = 1440;
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -319,8 +322,9 @@ describe("settings order and grouping", () => {
 
   test("About still names every connected computer and its version state", async () => {
     await renderSettings({ kind: "section", section: "about" }, DEFAULT_WIDTH, true);
-    await waitFor(() =>
-      expect(page.getByText("Connected hosts", { exact: true }).elements()).toHaveLength(1),
+    await waitFor(
+      () => expect(page.getByText("Connected hosts", { exact: true }).elements()).toHaveLength(1),
+      { timeout: 15_000 },
     );
     expect(page.getByText("Studio PC", { exact: true }).elements().length).toBeGreaterThan(0);
     expect(page.getByText("Mac mini", { exact: true }).elements().length).toBeGreaterThan(0);

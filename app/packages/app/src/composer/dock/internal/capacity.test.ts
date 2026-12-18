@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   resolveCenteredClearance,
@@ -66,6 +67,10 @@ describe("composer viewport", () => {
     expect(resolveInlineComposerCapacity(open.capacity, true)).toBe(147);
     expect(resolveInlineComposerCapacity(open.capacity, false)).toBe(245);
     expect(resolveInlineComposerCapacity(undefined, true)).toBeUndefined();
+  });
+  it("gives a short compact surface more than sixty percent and keeps some conversation", () => {
+    expect(resolveInlineComposerCapacity(436, true)).toBe(308);
+    expect(resolveInlineComposerCapacity(700, true)).toBe(420);
   });
   it("preserves the editing capacity when the keyboard closes", () => {
     const viewport = {

@@ -4,7 +4,10 @@ import { useSessionStore } from "@/stores/session-store";
 import React from "react";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n/i18next";
 import { PairDeviceAccessSection } from "./section";
+
+void i18n;
 vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
 
 const fixture = vi.hoisted(() => ({
@@ -356,7 +359,7 @@ it("says a too-old host cannot choose a stream, rather than showing an empty pic
     fillTeamBasics(view);
     const blocked = await waitFor(() => view.getByTestId("pair-device-team-stream-blocked"));
     expect(blocked.textContent).toMatch(/teams need an updated host/i);
-    expect(blocked.textContent).toContain("PAIRING_RUNTIME_UPDATE_REQUIRED");
+    expect(blocked.textContent).not.toContain("PAIRING_RUNTIME_UPDATE_REQUIRED");
     // No empty picker, and no way to create a team that cannot be used.
     expect(view.queryByTestId("pair-device-team-stream-picker")).toBeNull();
     expect(teamCreateButton(view).disabled).toBe(true);
@@ -373,7 +376,7 @@ it("says no live stream is configured when the host reports none", async () => {
   fillTeamBasics(view);
   const none = await waitFor(() => view.getByTestId("pair-device-team-stream-none"));
   expect(none.textContent).toMatch(/no live stream configured/i);
-  expect(none.textContent).toContain("PREVIEW_TARGET_DENIED");
+  expect(none.textContent).not.toContain("PREVIEW_TARGET_DENIED");
   expect(view.queryByTestId("pair-device-team-stream-picker")).toBeNull();
   expect(teamCreateButton(view).disabled).toBe(true);
   fireEvent.click(teamCreateButton(view));
@@ -385,7 +388,7 @@ it("reports an unreadable source list instead of an empty one", async () => {
   const view = await openTeamForm();
   fillTeamBasics(view);
   const blocked = await waitFor(() => view.getByTestId("pair-device-team-stream-blocked"));
-  expect(blocked.textContent).toContain("PAIR_DEVICE_HOST_UNAVAILABLE");
+  expect(blocked.textContent).toContain("Use Refresh devices and apps to try again.");
   expect(teamCreateButton(view).disabled).toBe(true);
   // The rest of the section still loaded: a failed optional read is not a dead host.
   expect(view.getByRole("checkbox", { name: "Field Notes" })).toBeTruthy();

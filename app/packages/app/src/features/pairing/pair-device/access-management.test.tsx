@@ -2,6 +2,7 @@
 import React from "react";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n/i18next";
 import { AccessManagement, type RunAccessAction, type TeamBanEntry } from "./access-management";
 import type { TeamDrawerMember, TeamDrawerTeam } from "./team-drawer";
 
@@ -95,6 +96,8 @@ async function loaded(id: string) {
   await waitFor(() => expect(drawer().members).toEqual([member(id)]));
   await waitFor(() => expect(drawer().bans).toEqual([ban(id)]));
 }
+void i18n;
+
 beforeEach(() => {
   fixture.drawer = null;
 });
@@ -308,6 +311,7 @@ it("keeps the selection count apart from the batch actions on a narrow row", () 
   };
   const view = render(<AccessManagement {...input} />);
 
+  fireEvent.click(view.getByRole("button", { name: "Select" }));
   const summary = view.getByTestId("pair-device-selection-summary");
   const actions = view.getByTestId("pair-device-selection-actions");
   expect(summary.textContent).toContain("Select all");

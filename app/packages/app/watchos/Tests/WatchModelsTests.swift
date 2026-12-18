@@ -286,4 +286,106 @@ final class WatchModelsTests: XCTestCase {
     XCTAssertTrue(try JSONDecoder().decode(WatchSnapshot.self, from: Data(away.utf8)).allowsActions)
     XCTAssertEqual(watchCapabilityReason("phone"), "Open Amble on your iPhone to do this.")
   }
+
+  func testBotsDecodeAndAnOlderPhoneOmitsThem() throws {
+    let session = UUID().uuidString
+    let older = """
+    {"version":1,"sessionId":"\(session)","updatedAt":1,"expiresAt":2,"total":0,"agents":[]}
+    """
+    XCTAssertNil(try JSONDecoder().decode(WatchSnapshot.self, from: Data(older.utf8)).bots)
+    let newer = """
+    {"version":1,"sessionId":"\(session)","updatedAt":1,"expiresAt":2,"total":0,"botsTotal":30,"agents":[],
+     "bots":[{"id":"a","key":"bot-a","name":"Scout","look":{"kind":"character","id":"mint"},"state":"needsYou",
+              "waiting":1,"computer":"Mac","chat":{"targetId":"t","conversationId":"c"}},
+             {"id":"b","key":"bot-b","name":"","look":{"kind":"later","extra":true},"state":"later",
+              "waiting":0,"computer":""}]}
+    """
+    let snapshot = try JSONDecoder().decode(WatchSnapshot.self, from: Data(newer.utf8))
+    XCTAssertEqual(snapshot.botsTotal, 30)
+    XCTAssertEqual(snapshot.bots?.map(\.stateLabel), ["Needs you", "Idle"])
+    XCTAssertEqual(snapshot.bots?.first?.chat?.targetId, "t")
+    XCTAssertEqual(snapshot.bots?.last?.initial, "?")
+  }
+
+  func testMoreBotsThanTheListHoldsIsRefused() {
+    let now = Date(timeIntervalSince1970: 100)
+    let bots = (0...watchMaxBots).map {
+      WatchBot(id: "\($0)", key: "\($0)", name: "Bot", look: WatchBotLook(kind: "orb", color: 0),
+               state: "idle", waiting: 0, computer: "Mac")
+    }
+    var snapshot = WatchSnapshot(version: 1, sessionId: UUID().uuidString, updatedAt: 100_000,
+                                 expiresAt: 160_000, total: 0, agents: [])
+    snapshot.bots = bots
+    XCTAssertFalse(snapshot.isFresh(at: now))
+    snapshot.bots = Array(bots.prefix(watchMaxBots))
+    XCTAssertTrue(snapshot.isFresh(at: now))
+  }
+
+  func testABotChatOutsideTheAgentListCanStillBeSentTo() {
+    var snapshot = WatchSnapshot(version: 1, sessionId: UUID().uuidString, updatedAt: 1, expiresAt: 2,
+                                 total: 1, agents: [agent("listed", "idle")])
+    snapshot.bots = [WatchBot(id: "b", key: "bot", name: "Scout", look: WatchBotLook(kind: "orb", color: 1),
+                              state: "working", waiting: 0, computer: "Mac",
+                              chat: WatchBotChat(targetId: "t", conversationId: "c",
+                                                 pendingSend: WatchQueuedSend(id: "q", expiresAt: 3)))]
+    let chat = snapshot.conversation("c")
+    XCTAssertEqual(chat?.id, "t")
+    XCTAssertEqual(chat?.status, "working")
+    XCTAssertEqual(chat?.pendingSend?.id, "q")
+    XCTAssertTrue(snapshot.holds(chat!))
+    XCTAssertEqual(snapshot.conversation("listed")?.id, "listed")
+    XCTAssertNil(snapshot.conversation("gone"))
+  }
+
+  private func ask(_ patch: (inout WatchAsk) -> Void = { _ in }) -> WatchAsk {
+    var value = WatchAsk(id: "a", botName: "Scout", kind: "command", title: "Run a command", summary: "Push",
+                         computer: "Mac", askedAt: 1, allow: true, deny: true)
+    patch(&value)
+    return value
+  }
+
+  func testACutCommandIsNeverAllowedAndExpiryCounts() {
+    XCTAssertTrue(ask().canAllow)
+    XCTAssertFalse(ask { $0.commandTruncated = true }.canAllow)
+    XCTAssertTrue(ask { $0.expiresAt = 1_000 }.isExpired(at: Date(timeIntervalSince1970: 1)))
+    XCTAssertFalse(ask { $0.expiresAt = 2_000 }.isExpired(at: Date(timeIntervalSince1970: 1)))
+    XCTAssertNotNil(ask { $0.blocked = "lasting" }.blockedSentence)
+  }
+
+  func testOnlyAMatchingConfirmationCountsAsAnswered() {
+    let confirmed = WatchReply(ok: true, snapshot: nil, messageId: "m", code: nil, resolved: "allow")
+    XCTAssertEqual(watchAskOutcome(reply: confirmed, messageId: "m", decision: "allow"), .allowed)
+    XCTAssertEqual(watchAskOutcome(reply: confirmed, messageId: "other", decision: "allow"), .unconfirmed)
+    XCTAssertEqual(watchAskOutcome(reply: nil, messageId: "m", decision: "allow"), .unconfirmed)
+    let refused = WatchReply(ok: false, snapshot: nil, messageId: nil, code: "WATCH_BUSY")
+    XCTAssertNil(watchAskOutcome(reply: refused, messageId: "m", decision: "deny"))
+  }
+
+  func testPictureNamesAndCacheLimits() {
+    XCTAssertEqual(watchPictureRev("abcdef0123456789"), "abcdef0123456789")
+    XCTAssertNil(watchPictureRev("../../etc/passwd"))
+    XCTAssertNil(watchPictureRev("ABCDEF0123456789"))
+    let files = ["a", "b", "c"].enumerated().map {
+      WatchPictureFile(rev: $0.element, bytes: 10, modified: Date(timeIntervalSince1970: Double($0.offset)))
+    }
+    XCTAssertEqual(watchPicturesToDelete(files, used: ["b", "c"]), ["a"])
+    XCTAssertEqual(watchPicturesToDelete(files, used: ["a", "b", "c"], maxFiles: 2), ["a"])
+    XCTAssertEqual(watchPicturesToDelete(files, used: ["a", "b", "c"], maxBytes: 10), ["a", "b"])
+  }
+
+  func testRoutineRunOutcome() {
+    let started = WatchReply(ok: true, snapshot: nil, messageId: "one", code: nil)
+    XCTAssertEqual(watchRunOutcome(reply: started, messageId: "one"), .started)
+    let running = WatchReply(ok: false, snapshot: nil, messageId: nil, code: "WATCH_ROUTINE_RUNNING")
+    XCTAssertNil(watchRunOutcome(reply: running, messageId: "one"))
+    XCTAssertEqual(watchRunOutcome(reply: nil, messageId: "one"), .unconfirmed)
+    XCTAssertEqual(watchRecovery(running.code), "This routine is still running.")
+  }
+
+  func testRingPayloadFromOldAndNewPhones() throws {
+    let old = #"{"id":"one","title":"Chat","state":"ringing","startedAt":1}"#
+    XCTAssertNil(try JSONDecoder().decode(WatchCallInfo.self, from: Data(old.utf8)).botKey)
+    let new = #"{"id":"one","title":"Chat","state":"ringing","startedAt":1,"botKey":"scout"}"#
+    XCTAssertEqual(try JSONDecoder().decode(WatchCallInfo.self, from: Data(new.utf8)).botKey, "scout")
+  }
 }

@@ -12,24 +12,37 @@ import { zhCN as paseoZhCN } from "@/i18n/resources/zh-CN";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentMemoryResources } from "@/i18n/resources/agent-memory";
+import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
 import { documentToolsResources } from "@/i18n/resources/document-tools";
+import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { failedReplyResources } from "@/i18n/resources/failed-reply";
+import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { secureKeysResources } from "@/i18n/resources/secure-keys";
+import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { deviceListResources } from "@/i18n/resources/device-list";
 import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
 import { quickAccessResources } from "@/i18n/resources/quick-access";
 import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
+import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -40,22 +53,34 @@ export const zhCNDelta = {
   voicePreview: voicePreviewResources["zh-CN"],
   botsHeadings: botsHeadingsResources["zh-CN"],
   replySpeed: replySpeedResources["zh-CN"],
+  failedReply: failedReplyResources["zh-CN"],
+  builtInTools: builtInToolsResources["zh-CN"],
+  agentLimit: agentLimitResources["zh-CN"],
+  secureKeys: secureKeysResources["zh-CN"],
+  agentReplyDelivery: agentReplyDeliveryResources["zh-CN"],
   connectionUsage: connectionUsageResources["zh-CN"],
+  deviceList: deviceListResources["zh-CN"],
   quickAccess: quickAccessResources["zh-CN"],
   cloudUsage: cloudUsageResources["zh-CN"],
   modelCatalogue: modelCatalogueResources["zh-CN"],
   reactions: messageReactionsResources["zh-CN"],
   computerControl: computerControlResources["zh-CN"],
+  phone: phoneActionsResources["zh-CN"],
   appBadge: appBadgeResources["zh-CN"],
+  desktopBackground: desktopBackgroundResources["zh-CN"],
   desktopKeyBar: desktopKeyBarResources["zh-CN"],
+  appBackground: appBackgroundResources["zh-CN"],
   recoveredDatabase: recoveredDatabaseResources["zh-CN"],
   shareIn: shareInResources["zh-CN"],
   sharedChat: sharedChatResources["zh-CN"],
   dangerousCommands: dangerousCommandsResources["zh-CN"],
+  sandboxTools: sandboxToolsResources["zh-CN"],
   agentProtections: agentProtectionsResources["zh-CN"],
+  agentMemory: agentMemoryResources["zh-CN"],
   credentialPool: credentialPoolResources["zh-CN"],
   heartbeatTiming: heartbeatTimingResources["zh-CN"],
   documentTools: documentToolsResources["zh-CN"],
+  sideChat: sideChatResources["zh-CN"],
   projectRemovalSchedules: projectRemovalSchedulesResources["zh-CN"],
   devices: {
     relayPaidHint: "Premium 及以上。免费版通过本地网络或 Tailscale 连接。",
@@ -63,6 +88,8 @@ export const zhCNDelta = {
   composer: {
     clientCommands: {
       togglePet: "显示或隐藏悬浮宠物",
+      skillLibrary: "浏览现成技能并添加给你的代理",
+      delegate: "把这个聊天交给另一个 Bot",
       hatchPet: "根据描述孵化一只新宠物",
     },
   },
@@ -114,6 +141,25 @@ export const zhCNDelta = {
     host: {
       skills: {
         uninstallMessage: "会从 ~/.agents、~/.claude、~/.codex 移除所有 Amble 编排 skills。",
+        library: {
+          title: "技能库",
+          intro: "为代理准备好的现成技能。添加之前均不启用。",
+          builtIn: "内置",
+          optional: "可选",
+          add: "添加",
+          view: "查看",
+          hide: "收起",
+          needsHermes: "需要安装 Hermes Agent。",
+          confirmTitle: "添加 {{name}}？",
+          confirmMessage: "{{computer}} 上的代理将可以使用此技能。使用之前只会加载其名称和描述。",
+          confirmScripts: "其中包含代理可以运行的脚本。",
+          conflict: "你已有一个名为 {{name}} 的技能。未做任何更改。",
+          addedToast: "已添加 {{name}}。新建聊天并输入 /{{name}}。",
+          addFailed: "无法添加 {{name}}。",
+          removeMessage: "你的代理将不再看到此技能。你编辑过的文件会保留。",
+          removeFailed: "无法移除 {{name}}。",
+          loadFailed: "无法加载技能库。",
+        },
         catalog: {
           title: "Skills",
           scope:
@@ -192,21 +238,24 @@ const zhCNBase = mergeResources(paseoZhCN, zhCNDelta);
 export const zhCN: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(zhCNBase, zhCNLocalePorted), zhCNPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      zhCNNavPorted,
       mergeResources(
-        zhCNWiringPorted,
+        mergeResources(mergeResources(zhCNBase, zhCNLocalePorted), zhCNPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        zhCNNavPorted,
         mergeResources(
-          mergeResources(zhCNRestored, {
-            settings: { host: { orchestration: zhCNOrchestrationPorted } },
-          }),
-          zhCNRepositoryPorted,
+          zhCNWiringPorted,
+          mergeResources(
+            mergeResources(zhCNRestored, {
+              settings: { host: { orchestration: zhCNOrchestrationPorted } },
+            }),
+            zhCNRepositoryPorted,
+          ),
         ),
       ),
     ),
+    archivedViewResources["zh-CN"],
   ),
 );
 

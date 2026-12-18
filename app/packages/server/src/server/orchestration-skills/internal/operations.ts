@@ -45,6 +45,8 @@ export interface SkillTargets {
   installDirs: readonly string[];
   /** Legacy dedicated Codex root, retired on sync unless it aliases an install root. */
   codexDir: string;
+  /** Shipped skills that stay off until the owner adds one. Never part of `all`. */
+  libraryDir?: string;
 }
 
 // Names the bundle used to ship. They are never selectable, but every scan still
@@ -53,6 +55,7 @@ export const LEGACY_SKILL_NAMES = [
   ...Object.keys(RENAMED_SKILLS),
   "paseo-chat",
   "paseo-epic",
+  "paseo-loop",
   "paseo-orchestrate",
   "paseo-orchestrator",
 ] as const;
@@ -145,8 +148,16 @@ function diff(
   return ops;
 }
 
-function hasInstalledManagedSkill(disks: readonly TargetSkills[]): boolean {
-  return disks.some((disk) => disk.size > 0);
+/** Retired copies stay in `ops` for removal but never count as an installation. */
+function hasInstalledBundledSkill(
+  disks: readonly TargetSkills[],
+  available: readonly string[],
+): boolean {
+  return disks.some((disk) =>
+    [...disk.keys()].some(
+      (name) => available.includes(name) || available.includes(currentSkillName(name)),
+    ),
+  );
 }
 
 function installedSkillNames(disks: readonly TargetSkills[], names: readonly string[]): string[] {
@@ -195,7 +206,7 @@ export async function getSkillsStatus(
   const allDisks = [...disks, codexDisk];
   const installed = installedSkillNames(allDisks, names);
 
-  if (!hasInstalledManagedSkill(disks))
+  if (!hasInstalledBundledSkill(disks, available))
     return { state: "not-installed", ops, available, installed };
   if (ops.length === 0) return { state: "up-to-date", ops, available, installed };
   return { state: "drift", ops, available, installed };

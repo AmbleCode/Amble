@@ -22,6 +22,8 @@ vi.mock("@/features/app-development/app-preview", async () => ({
   getStudioPreviewBridge: () => fixture.bridge,
   HostedRenderedViewer: (await import("./hosted-rendered-viewer")).HostedRenderedViewer,
 }));
+vi.mock("@/hosts/add-host", () => ({ useAddHost: () => () => undefined }));
+vi.mock("./account-pairing", () => ({ useAccountPairing: () => null }));
 vi.mock("@/components/ui/button", () => ({
   Button: ({ onPress, children }: { onPress(): void; children: React.ReactNode }) => (
     <button type="button" onClick={onPress}>

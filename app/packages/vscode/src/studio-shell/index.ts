@@ -24,7 +24,7 @@ import {
 } from "../studio-capabilities";
 import { createStudioLocalOwnerSessionFactory } from "../studio-capabilities/local-session";
 import { createStudioPairedOwnerSessionFactory } from "../studio-capabilities/paired-session";
-import { createHostedPreviewTransport } from "../../../app/src/features/app-development/app-preview/transport/index";
+import { createHostedPreviewTransport } from "../../../client/src/preview-transport";
 import { createStudioHostedRenderedSessionFactory } from "../../../app/src/features/app-development/vscode-studio/capabilities/services/index";
 import { createStudioAccountBridge } from "../studio-account";
 import { createStudioDownloadBridge, createVSCodeStudioSaveProducer } from "../studio-downloads";

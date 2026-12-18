@@ -126,7 +126,6 @@ describe("mayRing", () => {
   const open: IncomingCallGate = {
     appActive: true,
     admitted: true,
-    consent: true,
     voiceAvailable: true,
     activeCall: false,
     computerConnected: true,
@@ -137,7 +136,6 @@ describe("mayRing", () => {
     for (const change of [
       { appActive: false },
       { admitted: false },
-      { consent: false },
       { voiceAvailable: false },
       { activeCall: true },
       { computerConnected: false },

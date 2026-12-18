@@ -91,15 +91,30 @@ vi.mock("./storage.js", async (original) => ({
   }),
 }));
 vi.mock("./pending-sign-out.js", () => ({
-  createPendingSignOutStore: () => ({
-    pending: () => f.signOutPending,
-    set: () => {
-      f.signOutPending = true;
-    },
-    clear: () => {
-      f.signOutPending = false;
-    },
-  }),
+  // A named store is the plan's own file; only the unnamed one holds the binding sign-out.
+  createPendingSignOutStore: (_directory: string, name?: string) => {
+    let free = false;
+    const plan = {
+      pending: () => free,
+      set: () => {
+        free = true;
+      },
+      clear: () => {
+        free = false;
+      },
+    };
+    return name
+      ? plan
+      : {
+          pending: () => f.signOutPending,
+          set: () => {
+            f.signOutPending = true;
+          },
+          clear: () => {
+            f.signOutPending = false;
+          },
+        };
+  },
 }));
 vi.mock("./browser-flow.js", () => ({ createAccountBrowserFlow: () => undefined }));
 vi.mock("./host-identities.js", async (original) => ({
@@ -318,6 +333,20 @@ test("an unacknowledged entitlement is forced again as the app loads", async () 
   expect(f.claimHost).toHaveBeenCalledTimes(2);
 });
 
+test("a restore that fails as the app starts is tried again before the signed-out cadence", async () => {
+  // The network may not be up yet when Amble starts after a restart.
+  f.refresh.mockRejectedValueOnce(new Error("offline"));
+  await mount();
+  expect(f.claimHost).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(f.claimHost).toHaveBeenCalledOnce();
+  expect(lastClientPreviewDelivery()).toEqual([
+    "client-preview",
+    "/entitlement",
+    expect.objectContaining({ tier: "premium" }),
+  ]);
+});
+
 test("a pending host proof does not hold account status or independent entitlement refresh", async () => {
   const context = {
     purpose: "local-host-owner-binding",
@@ -369,7 +398,7 @@ test("a signed-in Free host renews its connection lease while explicit retry and
   await request("refresh");
   expect(f.claimHost).toHaveBeenCalledTimes(3);
   await request("signOut");
-  expect(f.deliver).toHaveBeenLastCalledWith("client-preview", "/entitlement", {});
+  expect(f.deliver).toHaveBeenLastCalledWith("client-preview", "/entitlement", { plan: "free" });
 });
 
 function directoryFixture() {
@@ -749,7 +778,11 @@ test("existing account background composes Apple recovery without a renderer sta
   );
   f.reconcileAppleSubscription.mockImplementation(async (token: string) => {
     expect(token).toBe("fixture-access");
-    expect(lastClientPreviewDelivery()).toEqual(["client-preview", "/entitlement", {}]);
+    expect(lastClientPreviewDelivery()).toEqual([
+      "client-preview",
+      "/entitlement",
+      { plan: "free" },
+    ]);
     reconciled = true;
     return { scope: "account", status: "active", verified: true, expiresAt: expiry + 300_000 };
   });

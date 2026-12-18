@@ -15,6 +15,7 @@ const requests: PreviewAccessRequest[] = [
     label: "Phone",
   },
   { type: "preview.access.revoke.request", requestId: "revoke", deviceId: "phone" },
+  { type: "preview.access.content.request", requestId: "content", workspaceId: "notes" },
 ];
 const state = {
   remotePreview: true,
@@ -36,6 +37,7 @@ const service: PreviewAccessManagement = {
     },
   }),
   revoke: () => ({ ok: true }),
+  content: async () => [],
 };
 test("all access requests and responses require access.manage; app-only remains denied", () => {
   for (const request of requests) {
@@ -62,6 +64,7 @@ test.each(requests)("denies $type before dispatch", async (request) => {
     state: vi.fn(service.state),
     approve: vi.fn(service.approve),
     revoke: vi.fn(service.revoke),
+    content: vi.fn(service.content),
   };
   const emit = vi.fn();
   await new PreviewAccessSession({ service: operations, canManage: () => false, emit }).handle(
@@ -257,5 +260,22 @@ test("missing service and private errors produce bounded unavailable diagnostics
         error: "Couldn't read or change app-only access. (PREVIEW_ACCESS_UNAVAILABLE)",
       },
     });
+  }
+});
+test("a single shared item is listed and shared by the owner only", async () => {
+  const item = { ...requests[1]!, scriptName: "lyre-shared-item:video-editor:cut" };
+  for (const request of [item, requests[3]!] as PreviewAccessRequest[]) {
+    const approve = vi.fn(service.approve);
+    const content = vi.fn(service.content);
+    const emit = vi.fn();
+    await new PreviewAccessSession({
+      service: { ...service, approve, content },
+      canManage: () => false,
+      canShare: () => true,
+      emit,
+    }).handle(request);
+    expect(approve).not.toHaveBeenCalled();
+    expect(content).not.toHaveBeenCalled();
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ type: "rpc_error" }));
   }
 });

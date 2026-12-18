@@ -53,7 +53,7 @@ describe("password manager rows", () => {
 
   test("keeps saying unlocked when a later check is not answered", () => {
     expect(hintFor({ detected: true, unlocked: true, notAnswering: true })).toBe(
-      "passwordManagers.unlocked",
+      "passwordManagers.unlockedAsks",
     );
   });
 });

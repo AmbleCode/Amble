@@ -1,15 +1,21 @@
 import { useMemo } from "react";
+import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import { WindowControlsStrip } from "@/components/desktop/window-controls-strip";
 import {
   DesktopSurfaceEntry,
   type AutoOpenTarget,
 } from "@/features/remote-desktop/whole-desktop/surface";
+const FILL = { flex: 1, minHeight: 0 } as const;
+
 export default function RemoteDesktopRoute() {
-  const { serverId, open, sourceId, screenId } = useLocalSearchParams<{
+  const { serverId, open, sourceId, screenId, watch } = useLocalSearchParams<{
     serverId?: string;
     open?: string;
     sourceId?: string;
     screenId?: string;
+    /** Opened from a chat to watch this agent's computer use. */
+    watch?: string;
   }>();
   const autoOpen = useMemo<AutoOpenTarget | undefined>(() => {
     if (open === "host-app" && typeof sourceId === "string") return { kind: "host-app", sourceId };
@@ -19,10 +25,14 @@ export default function RemoteDesktopRoute() {
   }, [open, sourceId, screenId]);
   // Computer screens and saved apps do not require a project workspace.
   return (
-    <DesktopSurfaceEntry
-      key={`${serverId ?? ""}:${open ?? ""}:${sourceId ?? ""}:${screenId ?? ""}`}
-      serverId={typeof serverId === "string" ? serverId : ""}
-      autoOpen={autoOpen}
-    />
+    <View style={FILL}>
+      <WindowControlsStrip testID="remote-desktop-window-strip" />
+      <DesktopSurfaceEntry
+        key={`${serverId ?? ""}:${open ?? ""}:${sourceId ?? ""}:${screenId ?? ""}:${watch ?? ""}`}
+        serverId={typeof serverId === "string" ? serverId : ""}
+        autoOpen={autoOpen}
+        watchAgentId={typeof watch === "string" ? watch : undefined}
+      />
+    </View>
   );
 }

@@ -1,3 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hideProductCodes } from "@getpaseo/protocol/visible-text";
 import type { AgentTimelineItem, ToolCallTimelineItem } from "@getpaseo/protocol/agent-types";
 import type { AgentToolCallData, PluginTimelineStreamItem, StreamItem } from "@/types/stream";
 import { cloneAndFreeze } from "../freeze";
@@ -55,8 +57,8 @@ function sourceTimelineItem(item: StreamItem): AgentTimelineItem | null {
       return { type: "todo", items: item.items };
     case "notification":
       return item.sourceType === "error"
-        ? { type: "error", message: item.message }
-        : { type: "notification", level: item.level, message: item.message };
+        ? { type: "error", message: hideProductCodes(item.message) }
+        : { type: "notification", level: item.level, message: hideProductCodes(item.message) };
     case "compaction":
       return {
         type: "compaction",

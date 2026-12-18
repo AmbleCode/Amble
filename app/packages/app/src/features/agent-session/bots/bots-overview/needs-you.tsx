@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { CircleCheck } from "lucide-react-native";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { Button } from "@/components/ui/button";
 import type { DotChat } from "../model";
 import { DotMascot } from "../mascot";
@@ -10,7 +10,7 @@ import { botChatLabel } from "../project-board/model";
 import { useChordsStyles } from "../styles";
 import type { HubItem } from "./hub-model";
 import { hubStyles } from "./hub-styles";
-import { ReasonLine, actionLabel, reasonText } from "./roster-parts";
+import { ApprovalIcon, ReasonLine, actionLabel, reasonText } from "./roster-parts";
 import type { TeamChat } from "./team-chats-model";
 import { WaitingAnswers } from "./waiting-answers";
 
@@ -28,7 +28,7 @@ interface NeedsEntry {
 }
 
 function NeedsRow({ entry, chats }: { entry: NeedsEntry; chats: readonly DotChat[] }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const styles = useChordsStyles();
   const { item, name } = entry;
   const reason = reasonText(t, item);
@@ -64,6 +64,30 @@ function NeedsRow({ entry, chats }: { entry: NeedsEntry; chats: readonly DotChat
   );
 }
 
+/** What waits on the Needs you screen. */
+export interface PendingApprovals {
+  count: number;
+  open(): void;
+}
+
+function ApprovalsRow({ approvals }: { approvals: PendingApprovals }) {
+  const { t } = useBotsStrings();
+  const styles = useChordsStyles();
+  return (
+    <View style={hubStyles.clear} testID="bot-hub-approvals">
+      <ApprovalIcon size={22} />
+      <View style={hubStyles.clearText}>
+        <Text style={styles.botRowName}>
+          {t("{{count}} waiting on you", { count: approvals.count })}
+        </Text>
+      </View>
+      <Button size="sm" variant="outline" onPress={approvals.open} testID="bot-hub-approvals-open">
+        {t("Review")}
+      </Button>
+    </View>
+  );
+}
+
 /**
  * What needs the person, first on the Bots home: Bots and project rooms that reported they are
  * waiting for an approval or that their last run failed. Each row opens its chat; waiting requests
@@ -74,6 +98,8 @@ export function NeedsYou({
   teams,
   chats,
   hasBots,
+  known,
+  approvals,
   selectDot,
   openProject,
 }: {
@@ -81,10 +107,13 @@ export function NeedsYou({
   teams: readonly TeamChat[];
   chats: readonly DotChat[];
   hasBots: boolean;
+  /** Whether the computer has said what its Bots are doing. */
+  known: boolean;
+  approvals?: PendingApprovals;
   selectDot(id: string): void;
   openProject?(id: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const styles = useChordsStyles();
   const select = useCallback((id: string) => () => selectDot(id), [selectDot]);
   const entries = useMemo((): NeedsEntry[] => {
@@ -121,16 +150,16 @@ export function NeedsYou({
       (a, b) => Number(a.item.reason === "failed") - Number(b.item.reason === "failed"),
     );
   }, [needs, teams, openProject, select, t]);
-  if (!hasBots) return null;
+  const pending = approvals?.count ? <ApprovalsRow approvals={approvals} /> : null;
+  if (!hasBots) return pending;
   if (!entries.length) {
+    if (pending || !known) return pending;
     return (
       <View style={hubStyles.clear} testID="bot-hub-clear">
         <ClearIcon size={22} />
         <View style={hubStyles.clearText}>
           <Text style={styles.botRowName}>{t("You're all caught up")}</Text>
-          <Text style={styles.botRowSecondary}>
-            {t("Bots will appear here when they need an approval or hit a problem.")}
-          </Text>
+          <Text style={styles.botRowSecondary}>{t("Approvals and problems show here.")}</Text>
         </View>
       </View>
     );
@@ -150,6 +179,7 @@ export function NeedsYou({
           </View>
         ))}
       </View>
+      {pending}
     </View>
   );
 }

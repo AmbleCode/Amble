@@ -42,6 +42,7 @@ export interface SearchFieldProps {
   /** Falls back to `placeholder`, which already names the field. */
   accessibilityLabel?: string;
   clearAccessibilityLabel: string;
+  editable?: boolean;
   /** Fill the container, for a search that heads one list. Defaults to the filter rail's width. */
   fullWidth?: boolean;
   /**
@@ -87,6 +88,7 @@ export function SearchField({
   placeholder,
   accessibilityLabel,
   clearAccessibilityLabel,
+  editable = true,
   fullWidth = false,
   variant = "default",
   clearOnEscape = false,
@@ -142,6 +144,7 @@ export function SearchField({
         testID={testID}
         ref={inputRef}
         initialValue={value}
+        editable={editable}
         onChangeText={onChangeText}
         onFocus={handleFocus}
         onBlur={handleBlur}
@@ -150,10 +153,10 @@ export function SearchField({
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
-        onKeyPress={clearOnEscape ? handleKeyPress : undefined}
+        onKeyPress={editable && clearOnEscape ? handleKeyPress : undefined}
         style={[styles.input, sizeStyles?.input]}
       />
-      {value.length > 0 ? (
+      {editable && value.length > 0 ? (
         <Pressable
           testID={clearTestID}
           onPress={handleClear}

@@ -45,7 +45,16 @@ function page() {
     ambleDesktopTrackpadClick: () => {},
     ambleDesktopTrackpadScroll: (_dx: number, _dy: number) => {},
   };
-  runInNewContext(nativePeerPage({ control: true }).match(/<script>([\s\S]*?)<\/script>/)![1], {
+  const source = nativePeerPage({ control: true });
+  const openTag = "<script>";
+  const closeTag = "</script>";
+  const scriptStart = source.indexOf(openTag);
+  const scriptEnd =
+    scriptStart === -1 ? -1 : source.indexOf(closeTag, scriptStart + openTag.length);
+  if (scriptStart === -1 || scriptEnd === -1) {
+    throw new Error("native peer page is missing its script");
+  }
+  runInNewContext(source.slice(scriptStart + openTag.length, scriptEnd), {
     video,
     document,
     window,
@@ -356,5 +365,49 @@ describe("authored native input page", () => {
     const p = page();
     p.emit("wheel", { deltaX: 200, deltaY: 0, deltaMode: 0 });
     expect(p.input()).toEqual([{ kind: "scroll", dx: -2, dy: 0 }]);
+  });
+
+  test("stationary touch long-press sends a right-click on lift and suppresses WebView contextmenu", () => {
+    const p = page();
+    p.emit("pointerdown", { pointerType: "touch", clientX: 40, clientY: 60, timeStamp: 1000 });
+    expect(p.input()).toEqual([]);
+    p.emit("pointerup", { pointerType: "touch", clientX: 42, clientY: 61, timeStamp: 1650 });
+    expect(p.input()).toEqual([
+      { kind: "pointer", x: 6554, y: 9830, down: true, button: "right", space: "normalized" },
+      { kind: "pointer", x: 6554, y: 9830, down: false, button: "right", space: "normalized" },
+    ]);
+    let prevented = false;
+    p.emit("contextmenu", {
+      preventDefault: () => {
+        prevented = true;
+      },
+    });
+    expect(prevented).toBe(true);
+  });
+
+  test.each([
+    ["a quick second tap nearby repeats the first point", 60, 1250, 8192],
+    ["a late second tap keeps its own point", 60, 2000, 9830],
+    ["a distant second tap keeps its own point", 90, 1250, 14746],
+  ])("%s", (_name, clientX, at, x) => {
+    const p = page();
+    p.emit("pointerdown", { pointerType: "touch", timeStamp: 1000 });
+    p.emit("pointerup", { pointerType: "touch", timeStamp: 1060 });
+    p.emit("pointerdown", { pointerType: "touch", clientX, timeStamp: at });
+    p.emit("pointerup", { pointerType: "touch", clientX, timeStamp: at + 60 });
+    expect(p.input().slice(2)).toEqual([
+      { kind: "pointer", x, y: 8192, down: true, button: "left", space: "normalized" },
+      { kind: "pointer", x, y: 8192, down: false, button: "left", space: "normalized" },
+    ]);
+  });
+
+  test.each([3, 4])("mouse side button %s is not sent as a click", (button) => {
+    const p = page();
+    p.emit("pointerdown", { pointerType: "mouse", button });
+    p.emit("pointerup", { pointerType: "mouse", button });
+    expect(p.input()).toEqual([]);
+    p.emit("pointerdown", { pointerType: "mouse", button: 0 });
+    p.emit("pointerup", { pointerType: "mouse", button });
+    expect(p.input()).toMatchObject([{ button: "left", down: true }]);
   });
 });

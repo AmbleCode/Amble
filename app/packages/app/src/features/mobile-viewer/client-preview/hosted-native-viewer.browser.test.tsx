@@ -8,7 +8,8 @@ import type { AppStreamClient } from "./browser-channel";
 import type { NativeSimulatorChannel } from "./simulator-channel";
 
 // No admitted HostRuntime client belongs to this private viewer fixture.
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeSnapshot: () => null,
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => false,
@@ -46,7 +47,11 @@ vi.mock("./app-stream-viewer", () => ({
     <div data-testid="web-stream">{connectionId}</div>
   ),
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 // Route tests retain real rendered/download session owners; only pixel transport is inert.
 vi.mock("@/features/app-development/app-preview/rendered/index", () => ({
   HostedRenderedViewer: () => {

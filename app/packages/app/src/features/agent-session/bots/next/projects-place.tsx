@@ -1,8 +1,8 @@
 // Projects in the new Bots layout: each project with its Bots, Spaces and settings, and the Tasks
 // overview that shows what each Bot's responsibilities are doing. It is Amble's own project board
-// (the one the current layout mounts) over the same device Bots store and the same project
+// (the one Bots has always mounted) over the same device Bots store and the same project
 // actions, so a project is made, edited, assigned and removed exactly as before. Opening a Bot,
-// its settings, its routines or a Space goes to the place the new layout already has for it.
+// its settings, its routines or a Space goes to the place Bots already has for it.
 import { useCallback, useMemo, type ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";

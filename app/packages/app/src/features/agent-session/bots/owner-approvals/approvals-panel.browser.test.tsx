@@ -6,6 +6,7 @@ import type {
   BotOwnerApprovalsRequest,
   BotOwnerApprovalsResult,
 } from "@getpaseo/protocol/bot-owner-approvals";
+import { APPROVAL_ARRIVAL_GUARD_MS } from "@/features/safety/approval-arrival";
 import { OwnerApprovalsPanel, type OwnerApprovalPorts } from "./approvals-panel";
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -81,6 +82,8 @@ async function mount(rows: BotOwnerApprovalRow[]) {
   await act(async () => {
     root.render(<OwnerApprovalsPanel hosts={HOSTS} ports={ports} />);
   });
+  // A row that has just appeared ignores taps (the arrival guard).
+  await act(() => new Promise((resolve) => setTimeout(resolve, APPROVAL_ARRIVAL_GUARD_MS + 50)));
   return { container, request };
 }
 

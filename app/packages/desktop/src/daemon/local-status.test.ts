@@ -71,13 +71,21 @@ it.each([false, true])("reads live version over captured local transport (TCP=%s
   const requests: Array<{ path: string | undefined; auth: string | undefined }> = [];
   const listen = await serve((req, res) => {
     requests.push({ path: req.url, auth: req.headers.authorization });
-    res.end(JSON.stringify({ status: "server_info", serverId: "host-a", version: "0.1.7" }));
+    res.end(
+      JSON.stringify({
+        status: "server_info",
+        serverId: "host-a",
+        version: "0.1.7",
+        runningAgentCount: 2,
+      }),
+    );
   }, tcp);
   expect(await readLocalDaemonStatus(home)).toMatchObject({
     localDaemon: "running",
     pid: 123,
     serverId: "host-a",
     daemonVersion: "0.1.7",
+    runningAgentCount: 2,
     listen,
   });
   expect(requests).toEqual([{ path: "/api/status", auth: undefined }]);

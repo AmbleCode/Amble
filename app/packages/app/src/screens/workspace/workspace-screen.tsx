@@ -5,9 +5,11 @@ import { useWorkspaceContextTools } from "@/features/knowledge-and-memory/projec
 import { MobilePreviewBar, MobileWorkspaceTools } from "@/features/navigation/product-navigation";
 import {
   launchWorkspacePreview,
+  openDeferredPreview,
   openStudioPreview,
   useExplorerSidebarSide,
 } from "@/features/app-development/app-preview";
+import { useWorkspacePreviewPicker } from "./use-workspace-preview-picker";
 import { createNativePreviewTabTarget } from "@/features/app-development/app-preview/native/index";
 import { useTerminalAutoOpenFilter } from "@/features/navigation/detached-window-tabs";
 import { useGithubPanelAvailability } from "@/git/repository-panel";
@@ -35,6 +37,7 @@ import {
   DetachedPanelsReturnButton,
   openDetachedWorkspaceTab,
   reattachWorkspaceTabs,
+  removeMovedTab,
   useWorkspaceFileSplitDragging,
   useWorkspaceWindowTabDragging,
 } from "@/workspace-tabs";
@@ -116,6 +119,8 @@ import {
 } from "@/workspace-tabs/open-beside";
 import { openWorkspacePullRequest } from "@/workspace-tabs/open-supporting-view";
 import { traceInstant } from "@/performance/native-trace";
+import { readHeld } from "@/features/queueing/host-queue/hold";
+import { hostHoldsMessages } from "@/features/queueing/host-queue/pending";
 import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
 import {
   collectAllTabs,
@@ -174,6 +179,7 @@ import { removeResidentBrowserWebview } from "@/desktop/browser/resident-webview
 import { createWorkspaceBrowser, useBrowserStore } from "@/desktop/browser/store";
 import { getDesktopHost } from "@/desktop/host";
 import { buildProviderCommand } from "@/utils/provider-command-templates";
+import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { generateDraftId } from "@/stores/draft-keys";
 import { resolveWorkspaceRouteId } from "@/utils/workspace-identity";
 import { useOpenAgentTabLabels } from "@/subagents/use-open-agent-tab-labels";
@@ -248,6 +254,7 @@ import {
   classifyBulkClosableTabs,
   closeBulkWorkspaceTabs,
 } from "@/screens/workspace/workspace-bulk-close";
+import { closeClientWhenConnected } from "@/screens/workspace/host-close-client";
 import { resolveCloseAgentTabPolicy } from "@/subagents";
 import {
   getPanelInstanceAttributes,
@@ -375,6 +382,7 @@ function decodeSegment(value: string): string {
 function useSyncWorkspaceActiveBrowser(input: {
   workspaceLayout: WorkspaceLayout | null;
   isRouteFocused: boolean;
+  serverId: string;
   workspaceId: string;
 }) {
   const focusedBrowserId = useMemo(
@@ -383,14 +391,15 @@ function useSyncWorkspaceActiveBrowser(input: {
   );
 
   useEffect(() => {
-    if (!getIsElectron()) {
+    if (!getIsElectron() || !input.serverId || !input.workspaceId) {
       return;
     }
     void getDesktopHost()?.browser?.setWorkspaceActiveBrowser?.({
+      serverId: input.serverId,
       workspaceId: input.workspaceId,
       browserId: focusedBrowserId,
     });
-  }, [focusedBrowserId, input.workspaceId]);
+  }, [focusedBrowserId, input.serverId, input.workspaceId]);
 }
 
 function WorkspaceDocumentTitleEffect({
@@ -571,6 +580,7 @@ interface WorkspaceHeaderTitleBarProps {
   onOpenProjectContext?: () => void;
   onOpenReviewPacket?: () => void;
   onOpenDependencyAlerts?: () => void;
+  onOpenPreviews?: () => void;
   onCopyWorkspacePath: () => void;
   onCopyBranchName: () => void;
   onOpenSetupTab: () => void;
@@ -591,6 +601,7 @@ function WorkspaceHeaderTitleBar({
   onOpenProjectContext,
   onOpenReviewPacket,
   onOpenDependencyAlerts,
+  onOpenPreviews,
   onCopyWorkspacePath,
   onCopyBranchName,
   onOpenSetupTab,
@@ -630,6 +641,7 @@ function WorkspaceHeaderTitleBar({
             onOpenProjectContext={onOpenProjectContext}
             onOpenReviewPacket={onOpenReviewPacket}
             onOpenDependencyAlerts={onOpenDependencyAlerts}
+            onOpenPreviews={onOpenPreviews}
             onCopyWorkspacePath={onCopyWorkspacePath}
             onCopyBranchName={onCopyBranchName}
             onOpenSetupTab={onOpenSetupTab}
@@ -1048,7 +1060,7 @@ interface WorkspaceTerminalTabActions {
     terminalId: string;
     destination: TerminalTabDestination;
   }) => void;
-  handleScriptTerminalSelected: (terminalId: string) => void;
+  handleScriptTerminalSelected: (terminalId: string, background?: boolean) => void;
   handleWorkspacePathUnavailable: () => void;
   handleTerminalCreateQueued: () => void;
   handleTerminalCreateFailed: (reason: string) => void;
@@ -1082,8 +1094,17 @@ function useWorkspaceTerminalTabActions({
     [openWorkspaceTabFocused, persistenceKey, replaceWorkspaceTabTarget],
   );
   const handleScriptTerminalSelected = useCallback(
-    (terminalId: string) => {
+    (terminalId: string, background?: boolean) => {
       if (!persistenceKey) {
+        return;
+      }
+      // Output started for an app preview opens behind the preview, which keeps the selection.
+      if (background) {
+        useWorkspaceLayoutStore.getState().openTab({
+          workspaceKey: persistenceKey,
+          target: { kind: "terminal", terminalId },
+          intent: "background",
+        });
         return;
       }
       openWorkspaceTabFocused(
@@ -1252,10 +1273,13 @@ function WorkspaceScreenContent({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
   });
-  // The wide header has a Share app button; compact layouts reach the same sheet from the ⋯ menu.
+  // Compact layouts reach Shared Content from the ⋯ menu.
+  const hostName = useWorkspaceHostName(normalizedServerId);
   const shareApp = useShareAppSheet({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
+    hostName,
+    sharedContent: true,
   });
   const openShareApp =
     isMobile && shareApp.canShare && shareApp.hasApp ? shareApp.openSheet : undefined;
@@ -1474,7 +1498,6 @@ function WorkspaceScreenContent({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
   });
-  const hostName = useWorkspaceHostName(normalizedServerId);
   const workspaceRouteState = useResolvedWorkspaceRouteState({
     serverId: normalizedServerId,
     hostName,
@@ -1575,6 +1598,7 @@ function WorkspaceScreenContent({
   useSyncWorkspaceActiveBrowser({
     workspaceLayout,
     isRouteFocused,
+    serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
   });
   const openWorkspaceTabInBackground = useCallback(
@@ -2039,7 +2063,8 @@ function WorkspaceScreenContent({
       tabs: uiTabs,
       agents: session.agents,
       workspaceId: normalizedWorkspaceId,
-      hasQueuedMessages: (agentId) => Boolean(session.queuedMessages.get(agentId)?.length),
+      hasQueuedMessages: (agentId) =>
+        readHeld({ serverId: normalizedServerId, agentId }).length > 0,
     }).length;
   });
   const bulkCloseConfirmationLabels = useMemo<BulkCloseConfirmationLabels>(
@@ -2117,6 +2142,22 @@ function WorkspaceScreenContent({
     [createWorkspaceTab, persistenceKey],
   );
 
+  // New tab > Preview shows the Script/Native chooser; nothing starts until the person asks.
+  const openPreviewChooser = useCallback(
+    (destination: WorkspaceTabLaunchDestination) => {
+      if (!persistenceKey) return;
+      if (destination.kind === "open" && destination.paneId) {
+        focusWorkspacePane(persistenceKey, destination.paneId);
+      }
+      openDeferredPreview({ workspaceKey: persistenceKey, isCompact: isMobile });
+      // The preview is its own tab, so the empty tab it was chosen from goes.
+      if (destination.kind === "replace") {
+        closeWorkspaceTab(persistenceKey, destination.tabId);
+      }
+    },
+    [focusWorkspacePane, isMobile, persistenceKey],
+  );
+
   const launchWorkspaceTab = useCallback(
     (selection: NewTabSelection, destination: WorkspaceTabLaunchDestination) => {
       if (!persistenceKey) {
@@ -2147,10 +2188,20 @@ function WorkspaceScreenContent({
         });
         return;
       }
+      if (selection.kind === "preview") {
+        openPreviewChooser(destination);
+        return;
+      }
       const { browserId } = createWorkspaceBrowser();
       openTarget({ kind: "browser", browserId });
     },
-    [createTerminal, createWorkspaceTab, persistenceKey, replaceWorkspaceTabTarget],
+    [
+      createTerminal,
+      createWorkspaceTab,
+      openPreviewChooser,
+      persistenceKey,
+      replaceWorkspaceTabTarget,
+    ],
   );
 
   const handleOpenUrlInBrowserTab = useCallback(
@@ -2181,6 +2232,7 @@ function WorkspaceScreenContent({
           workspaceKey: persistenceKey,
           url,
           isCompact: isMobile,
+          replaceExisting: true,
           ...(script && (!isLocalWorkspaceHost || Platform.OS !== "web" || !getIsElectron())
             ? {
                 remoteTarget: {
@@ -2424,11 +2476,7 @@ function WorkspaceScreenContent({
           tab,
           fileDraft,
           returnPlacement: { paneId: pane.id, index: pane.tabIds.indexOf(tabId) },
-          removeSource: () => {
-            if (tab.target.kind === "agent")
-              hideWorkspaceAgent(persistenceKey, tab.target.agentId, { source: "move" });
-            closeWorkspaceTab(persistenceKey, tabId);
-          },
+          removeSource: () => removeMovedTab(persistenceKey, tab),
           restoreSource: () =>
             restoreMovedTab(persistenceKey, tab, pane.id, pane.tabIds.indexOf(tabId)),
         };
@@ -2456,15 +2504,7 @@ function WorkspaceScreenContent({
         cancelDetachedWorkspaceDestination(destinationToken);
       }
     },
-    [
-      hideWorkspaceAgent,
-      normalizedServerId,
-      normalizedWorkspaceId,
-      persistenceKey,
-      restoreMovedTab,
-      t,
-      toast,
-    ],
+    [normalizedServerId, normalizedWorkspaceId, persistenceKey, restoreMovedTab, t, toast],
   );
 
   const handleReattachPanels = useCallback(async () => {
@@ -2489,11 +2529,7 @@ function WorkspaceScreenContent({
         tab,
         fileDraft,
         modifiedWithoutDraft: attributes.modified && !fileDraft?.draft,
-        removeSource: () => {
-          if (tab.target.kind === "agent")
-            hideWorkspaceAgent(persistenceKey, tab.target.agentId, { source: "move" });
-          closeWorkspaceTab(persistenceKey, tab.tabId);
-        },
+        removeSource: () => removeMovedTab(persistenceKey, tab),
         restoreSource: () =>
           restoreMovedTab(persistenceKey, tab, pane.id, pane.tabIds.indexOf(tab.tabId)),
       };
@@ -2522,15 +2558,7 @@ function WorkspaceScreenContent({
     } catch {
       toast.error(t("workspace.tabs.toasts.failedToReattach"));
     }
-  }, [
-    persistenceKey,
-    normalizedServerId,
-    normalizedWorkspaceId,
-    hideWorkspaceAgent,
-    restoreMovedTab,
-    toast,
-    t,
-  ]);
+  }, [persistenceKey, normalizedServerId, normalizedWorkspaceId, restoreMovedTab, toast, t]);
 
   const confirmDiscardModifiedTab = useCallback(
     async (tabId: string): Promise<boolean> => {
@@ -2632,6 +2660,8 @@ function WorkspaceScreenContent({
     workspaceRoot: workspaceDirectory ?? "",
   });
 
+  const { config: daemonConfig } = useDaemonConfig(normalizedServerId);
+
   const handleCopyResumeCommand = useCallback(
     async (agentId: string) => {
       if (!agentId) return;
@@ -2649,6 +2679,7 @@ function WorkspaceScreenContent({
           provider: agent.provider,
           id: "resume",
           sessionId: providerSessionId,
+          providers: daemonConfig?.providers,
         }) ?? null;
       if (!command) {
         toast.error(t("workspace.tabs.toasts.resumeCommandUnavailable"));
@@ -2661,7 +2692,7 @@ function WorkspaceScreenContent({
         toast.error(t("workspace.tabs.toasts.copyFailed"));
       }
     },
-    [normalizedServerId, toast, t],
+    [daemonConfig, normalizedServerId, toast, t],
   );
 
   const handleReloadAgent = useCallback(
@@ -2753,13 +2784,19 @@ function WorkspaceScreenContent({
         tabs: useWorkspaceLayoutStore.getState().getWorkspaceTabs(persistenceKey),
         agents: session.agents,
         workspaceId: normalizedWorkspaceId,
-        hasQueuedMessages: (agentId) => Boolean(session.queuedMessages.get(agentId)?.length),
+        hasQueuedMessages: (agentId) =>
+          readHeld({ serverId: normalizedServerId, agentId }).length > 0,
       });
     };
     closingFinishedAgents.current = true;
     try {
       await closeFinishedAgentTabs({
         readFinishedTabs,
+        hasPendingMessages: (agentId) =>
+          hostHoldsMessages(
+            useSessionStore.getState().sessions[normalizedServerId]?.client ?? null,
+            agentId,
+          ),
         confirm: (count) =>
           confirmDialog({
             title: t("workspace.tabs.confirmations.closeFinishedAgentsTitle"),
@@ -2858,7 +2895,7 @@ function WorkspaceScreenContent({
       }
 
       await closeBulkWorkspaceTabs({
-        client,
+        client: client ?? closeClientWhenConnected(normalizedServerId),
         groups,
         closeTab,
         closeLayoutOnlyAgent: async (agentId) => {
@@ -3877,6 +3914,13 @@ function WorkspaceScreenContent({
     side: explorerSide,
     onToggle: handleToggleExplorerSidebar,
   });
+  const previewPicker = useWorkspacePreviewPicker({
+    serverId: normalizedServerId,
+    workspaceId: normalizedWorkspaceId,
+    active: isRouteFocused,
+    scriptCount: workspaceScripts.length,
+    onServiceStarted: handleScriptTerminalStarted,
+  });
   const headerRight = useMemo(
     () => (
       <View style={styles.headerRight}>
@@ -3892,6 +3936,7 @@ function WorkspaceScreenContent({
             onOpenUrlInBrowserTab={handleOpenScriptInStudio}
             onOpenRemoteDesktop={handleOpenRemoteDesktopTab}
             onEditScripts={workspaceProjectId ? handleEditScripts : undefined}
+            primaryAction={!isMobile}
           />
         ) : null}
         {workspaceDirectory ? (
@@ -3914,7 +3959,9 @@ function WorkspaceScreenContent({
           <ShareAppButton
             serverId={normalizedServerId}
             workspaceId={normalizedWorkspaceId}
-            label={t("workspace.header.actions.shareApp")}
+            label={t("sharedContent.title")}
+            hostName={hostName}
+            sharedContent
           />
         ) : null}
         {workspaceDirectory ? (workspaceActionsInBar ? null : explorerControls.headerAction) : null}
@@ -3936,6 +3983,7 @@ function WorkspaceScreenContent({
       explorerControls.headerAction,
       workspaceActionsInBar,
       isMobile,
+      hostName,
       t,
     ],
   );
@@ -4009,6 +4057,7 @@ function WorkspaceScreenContent({
                 onOpenProjectContext={workspaceDirectory ? openProjectContext : undefined}
                 onOpenReviewPacket={workspaceDirectory ? openReviewPacket : undefined}
                 onOpenDependencyAlerts={canOpenDependencyAlerts ? openDependencyAlerts : undefined}
+                onOpenPreviews={previewPicker.open}
                 onCopyWorkspacePath={handleCopyWorkspacePath}
                 onCopyBranchName={handleCopyBranchName}
                 onOpenSetupTab={handleOpenSetupTab}
@@ -4019,6 +4068,7 @@ function WorkspaceScreenContent({
         />
       ) : null,
     [
+      previewPicker.open,
       canOpenDependencyAlerts,
       openDependencyAlerts,
       canOpenImportSheet,
@@ -4141,6 +4191,7 @@ function WorkspaceScreenContent({
             onExitFocusMode={isFocusModeEnabled ? toggleFocusMode : undefined}
             normalizedServerId={normalizedServerId}
             normalizedWorkspaceId={normalizedWorkspaceId}
+            workspaceDirectory={workspaceDirectory}
             scripts={compactHeaderScripts}
             currentBranchName={currentBranchName}
             showWorkspaceSetup={showWorkspaceSetup}
@@ -4154,6 +4205,7 @@ function WorkspaceScreenContent({
             onOpenProjectContext={workspaceDirectory ? openProjectContext : undefined}
             onOpenReviewPacket={workspaceDirectory ? openReviewPacket : undefined}
             onOpenDependencyAlerts={canOpenDependencyAlerts ? openDependencyAlerts : undefined}
+            onOpenPreviews={previewPicker.open}
             onOpenShareApp={openShareApp}
             onCopyWorkspacePath={handleCopyWorkspacePath}
             onCopyBranchName={handleCopyBranchName}
@@ -4190,6 +4242,7 @@ function WorkspaceScreenContent({
       openProjectContext,
       openShareApp,
       openReviewPacket,
+      previewPicker.open,
       showCreateBrowserTab,
       showWorkspaceSetup,
       workspaceDirectory,
@@ -4438,7 +4491,8 @@ function WorkspaceScreenContent({
     return (
       <ExplorerFrame
         presentation={isMobile ? "overlay" : "dock"}
-        isWorkspaceActive={isRouteFocused}
+        // A beside workspace keeps its Explorer live while the other one has focus.
+        isWorkspaceActive={isRouteVisible}
         persistenceKey={persistenceKey}
         isOpen={isExplorerSidebarShowing && !desktopFocusModeEnabled}
         minWidth={explorerMinWidth}
@@ -4455,7 +4509,7 @@ function WorkspaceScreenContent({
     uiTabs,
     normalizedServerId,
     normalizedWorkspaceId,
-    isRouteFocused,
+    isRouteVisible,
     isPaneRouteFocused,
     effectivePaneFocusSuspended,
     isExplorerSidebarShowing,
@@ -4620,6 +4674,7 @@ function WorkspaceScreenContent({
           onOpenArchived={navigateToArchivedAgent}
         />
         {contextToolsSheets}
+        {previewPicker.sheet}
         {isMobile ? shareApp.sheet : null}
         {mobileWorkspaceTools}
         {workspaceDirectory && isDependencyAlertsVisible ? (

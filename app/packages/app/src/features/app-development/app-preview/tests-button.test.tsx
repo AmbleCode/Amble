@@ -34,9 +34,12 @@ vi.mock("@/stores/session-store-hooks", () => ({
 vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ setQueryData: fixture.cache }),
 }));
-vi.mock("@/contexts/toast-context", () => ({
-  useToast: () => ({ error: fixture.error, show: fixture.show }),
-}));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = {
+    useToast: () => ({ error: fixture.error, show: fixture.show }),
+  };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/screens/workspace/terminals/state", () => ({
   buildTerminalsQueryKey: () => ["existing-terminal-owner"],
   upsertCreatedTerminalPayload: fixture.upsert,

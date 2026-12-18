@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
+import { SettingsInfoTip } from "@/components/settings/headings/settings-info-tip";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { SettingsRowTitle } from "@/components/settings/row-label";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { settingsStyles } from "@/styles/settings";
@@ -196,6 +198,17 @@ function codeOf(error: unknown): string | null {
   return typeof code === "string" && failureCodes.has(code) ? code : null;
 }
 
+/** The row's one description: what the check does now. Nothing when the host never said. */
+function descriptionKey(
+  policy: DangerousCommandPolicySnapshot | null,
+  failed: boolean,
+): string | null {
+  if (!policy) return failed ? null : "dangerousCommands.status.loading";
+  if (policy.effectiveMode === "off" && policy.fileState !== "unreadable")
+    return "dangerousCommands.status.off";
+  return "dangerousCommands.hint";
+}
+
 /** `saveFailed` for a write the host refused; `failed` when the state itself is unavailable. */
 function failureMessageKey(code: string | null): string {
   switch (code) {
@@ -226,24 +239,43 @@ export function Setting({
   const { t } = useTranslation();
   const failed = failureCode !== null;
   const statusKey = dangerousCommandPolicyStatus(policy, failed);
-  const statusMessage = failed
-    ? t(failureMessageKey(failureCode))
-    : t(`dangerousCommands.status.${statusKey}`);
   const editable = canChangeDangerousCommandPolicy(policy);
   const diagnostic = failureCode ?? DANGEROUS_COMMAND_POLICY_DIAGNOSTIC_CODES.UNAVAILABLE;
+  const description = descriptionKey(policy, failed);
+  const infoTip = useMemo(
+    () => (
+      <SettingsInfoTip
+        title={t("dangerousCommands.title")}
+        info={t("dangerousCommands.examples")}
+        testID="dangerous-command-info"
+      />
+    ),
+    [t],
+  );
+  // A second line only for what the description and the switch cannot say.
+  let statusMessage: string | null = null;
+  if (failed) statusMessage = t(failureMessageKey(failureCode));
+  else if (statusKey === "environmentOff" || statusKey === "unreadable")
+    statusMessage = t(`dangerousCommands.status.${statusKey}`);
   return (
     <View testID="dangerous-command-settings">
       <View style={settingsStyles.row}>
         <View style={settingsStyles.rowContent}>
-          <Text style={settingsStyles.rowTitle}>{t("dangerousCommands.title")}</Text>
-          <Text style={settingsStyles.rowHint}>{t("dangerousCommands.hint")}</Text>
-          <Text
-            testID="dangerous-command-status"
-            style={failed ? settingsStyles.rowError : settingsStyles.rowHint}
-            accessibilityRole={failed ? "alert" : "text"}
-          >
-            {statusMessage}
-          </Text>
+          <SettingsRowTitle label={t("dangerousCommands.title")} accessory={infoTip} />
+          {description ? (
+            <Text testID="dangerous-command-description" style={settingsStyles.rowHint}>
+              {t(description)}
+            </Text>
+          ) : null}
+          {statusMessage ? (
+            <Text
+              testID="dangerous-command-status"
+              style={failed ? settingsStyles.rowError : settingsStyles.rowHint}
+              accessibilityRole={failed ? "alert" : "text"}
+            >
+              {statusMessage}
+            </Text>
+          ) : null}
         </View>
         {onChange ? (
           <Switch

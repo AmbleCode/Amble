@@ -1,7 +1,5 @@
 import { expect, test } from "vitest";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import pino from "pino";
 import { createLocalVoiceInput } from "./local-input.js";
 import {
@@ -10,15 +8,12 @@ import {
 } from "./providers/local/worker-client.js";
 import { Pcm16MonoResampler } from "../agent/pcm16-resampler.js";
 import { parsePcm16MonoWav, wordSimilarity } from "../test-utils/dictation-e2e.js";
-import {
-  createVoiceInputRuntime,
-  createManagedVoiceRuntime,
-} from "../../features/voice/managed-voice/index.js";
+import { createVoiceInputRuntime } from "../../features/voice/managed-voice/index.js";
 import { OpenAISTT } from "./providers/openai/stt.js";
 
 // Opt-in local native acceptance. Never downloads models or uses a cloud provider/key.
 test.skipIf(!process.env.LYRE_LOCAL_VOICE_TEST_MODELS)(
-  "existing local worker transcribes through the normal PCM adapter and debits the guest ledger",
+  "existing local worker transcribes through the normal PCM adapter with no daily limit",
   async () => {
     const logger = pino({ level: "silent" });
     const client = new LocalSpeechWorkerClient({
@@ -30,12 +25,9 @@ test.skipIf(!process.env.LYRE_LOCAL_VOICE_TEST_MODELS)(
         voiceTtsModel: "kokoro-en-v0_19",
       },
     });
-    const home = mkdtempSync(join(tmpdir(), "amble-guest-native-"));
     const provider = new WorkerBackedSpeechToTextProvider(client, "dictationStt");
     const voice = createVoiceInputRuntime({
-      home,
       local: createLocalVoiceInput(() => provider, logger),
-      managed: createManagedVoiceRuntime({ service: null }),
     });
     const session = new OpenAISTT(
       {
@@ -71,12 +63,11 @@ test.skipIf(!process.env.LYRE_LOCAL_VOICE_TEST_MODELS)(
       expect(text.trim().length).toBeGreaterThan(0);
       expect(wordSimilarity(baseline, text)).toBeGreaterThan(0.6);
       expect(voice.status().usage?.tier).toBe("guest");
-      expect(voice.status().usage?.remainingMs).toBe(Math.floor(300_000 - pcm.length / 48));
+      expect(voice.status().usage?.remainingMs).toBe(300_000);
     } finally {
       session.close();
       voice.close();
       client.shutdown();
-      rmSync(home, { recursive: true, force: true });
     }
   },
   50_000,

@@ -15,8 +15,14 @@ import type {
   ManagedLocalModelResult,
 } from "@getpaseo/protocol/local-model-managed";
 
-vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => null }));
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => true }));
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
+  useHostRuntimeClient: () => null,
+}));
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useHostFeature: () => true,
+}));
 vi.mock("@/hooks/use-form-preferences", () => ({
   useFormPreferences: () => ({ preferences: {}, updatePreferences: vi.fn() }),
 }));

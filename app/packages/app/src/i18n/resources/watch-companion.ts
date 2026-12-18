@@ -12,6 +12,12 @@ export const watchCompanionResources = {
       no: "No",
       unavailable: "The watch companion is not included in this build.",
     },
+    connection: {
+      connected: "Connected",
+      notNearby: "Not nearby",
+      installApp: "Install Amble on your watch",
+      noWatch: "No watch paired",
+    },
     background: {
       title: "Run in background",
       hint: "Choose this on the watch. Off by default. While it is on, the watch can refresh status, take calls and deliver its log while its app is closed. Sending and approving still need Amble open on this iPhone.",
@@ -62,6 +68,13 @@ export const watchCompanionResources = {
       statusInstalled: "Installed ({{version}})",
       statusAbsent: "Not installed",
     },
+    quickAsks: {
+      title: "Quick asks",
+      hint: "Sentences you can send to a Bot from the watch. The watch shows one for review before it goes.",
+      add: "Add a quick ask",
+      item: "Quick ask {{number}}",
+      placeholder: "What is the status?",
+    },
     log: {
       title: "Watch problem log",
       hint: "Events and timings only. No notes, titles, paths or audio.",
@@ -87,6 +100,12 @@ export const watchCompanionResources = {
       yes: "نعم",
       no: "لا",
       unavailable: "رفيق الساعة غير مشمول في هذا الإصدار.",
+    },
+    connection: {
+      connected: "متصلة",
+      notNearby: "ليست قريبة",
+      installApp: "ثبّت Amble على ساعتك",
+      noWatch: "لا توجد ساعة مقترنة",
     },
     background: {
       title: "العمل في الخلفية",
@@ -136,6 +155,13 @@ export const watchCompanionResources = {
       statusInstalled: "مثبّتة ({{version}})",
       statusAbsent: "غير مثبّتة",
     },
+    quickAsks: {
+      title: "أسئلة سريعة",
+      hint: "جمل يمكنك إرسالها إلى بوت من الساعة. تعرضها الساعة لتراجعها قبل إرسالها.",
+      add: "إضافة سؤال سريع",
+      item: "سؤال سريع {{number}}",
+      placeholder: "ما آخر المستجدات؟",
+    },
     log: {
       title: "سجل مشكلات الساعة",
       hint: "أحداث وأوقات فقط. لا ملاحظات ولا عناوين ولا مسارات ولا صوت.",
@@ -161,6 +187,12 @@ export const watchCompanionResources = {
       yes: "Sí",
       no: "No",
       unavailable: "El complemento del reloj no está incluido en esta compilación.",
+    },
+    connection: {
+      connected: "Conectado",
+      notNearby: "No está cerca",
+      installApp: "Instala Amble en tu reloj",
+      noWatch: "Ningún reloj emparejado",
     },
     background: {
       title: "Ejecutar en segundo plano",
@@ -214,6 +246,13 @@ export const watchCompanionResources = {
       statusInstalled: "Instalado ({{version}})",
       statusAbsent: "No instalado",
     },
+    quickAsks: {
+      title: "Preguntas rápidas",
+      hint: "Frases que puedes enviar a un Bot desde el reloj. El reloj la muestra para que la revises antes de enviarla.",
+      add: "Añadir pregunta rápida",
+      item: "Pregunta rápida {{number}}",
+      placeholder: "¿Cómo va todo?",
+    },
     log: {
       title: "Registro de problemas del reloj",
       hint: "Solo eventos y tiempos. Sin notas, títulos, rutas ni audio.",
@@ -239,6 +278,12 @@ export const watchCompanionResources = {
       yes: "Oui",
       no: "Non",
       unavailable: "Le compagnon montre n'est pas inclus dans cette version.",
+    },
+    connection: {
+      connected: "Connectée",
+      notNearby: "Pas à proximité",
+      installApp: "Installez Amble sur votre montre",
+      noWatch: "Aucune montre jumelée",
     },
     background: {
       title: "Fonctionner en arrière-plan",
@@ -295,6 +340,13 @@ export const watchCompanionResources = {
       statusInstalled: "Installé ({{version}})",
       statusAbsent: "Non installé",
     },
+    quickAsks: {
+      title: "Demandes rapides",
+      hint: "Des phrases à envoyer à un Bot depuis la montre. La montre l’affiche pour relecture avant l’envoi.",
+      add: "Ajouter une demande rapide",
+      item: "Demande rapide {{number}}",
+      placeholder: "Où en es-tu ?",
+    },
     log: {
       title: "Journal des problèmes de la montre",
       hint: "Événements et durées uniquement. Aucune note, titre, chemin ni audio.",
@@ -320,6 +372,12 @@ export const watchCompanionResources = {
       yes: "はい",
       no: "いいえ",
       unavailable: "このビルドにはウォッチコンパニオンが含まれていません。",
+    },
+    connection: {
+      connected: "接続済み",
+      notNearby: "近くにありません",
+      installApp: "ウォッチに Amble をインストール",
+      noWatch: "ペアリングされたウォッチがありません",
     },
     background: {
       title: "バックグラウンドで実行",
@@ -372,6 +430,13 @@ export const watchCompanionResources = {
       statusInstalled: "インストール済み ({{version}})",
       statusAbsent: "未インストール",
     },
+    quickAsks: {
+      title: "クイック質問",
+      hint: "ウォッチから Bot に送れる文です。送る前にウォッチで内容を確認します。",
+      add: "クイック質問を追加",
+      item: "クイック質問 {{number}}",
+      placeholder: "進み具合はどうですか？",
+    },
     log: {
       title: "ウォッチの問題ログ",
       hint: "イベントと時間のみ。メモ、タイトル、パス、音声は含みません。",
@@ -397,6 +462,12 @@ export const watchCompanionResources = {
       yes: "예",
       no: "아니요",
       unavailable: "이 빌드에는 워치 컴패니언이 포함되어 있지 않습니다.",
+    },
+    connection: {
+      connected: "연결됨",
+      notNearby: "근처에 없음",
+      installApp: "워치에 Amble을 설치하세요",
+      noWatch: "페어링된 워치 없음",
     },
     background: {
       title: "백그라운드에서 실행",
@@ -448,6 +519,13 @@ export const watchCompanionResources = {
       statusInstalled: "설치됨 ({{version}})",
       statusAbsent: "설치되지 않음",
     },
+    quickAsks: {
+      title: "빠른 질문",
+      hint: "워치에서 Bot에게 보낼 수 있는 문장입니다. 보내기 전에 워치에서 내용을 확인합니다.",
+      add: "빠른 질문 추가",
+      item: "빠른 질문 {{number}}",
+      placeholder: "진행 상황이 어때요?",
+    },
     log: {
       title: "워치 문제 로그",
       hint: "이벤트와 시간만 기록합니다. 메모, 제목, 경로, 오디오는 없습니다.",
@@ -473,6 +551,12 @@ export const watchCompanionResources = {
       yes: "Sim",
       no: "Não",
       unavailable: "O complemento do relógio não está incluído nesta compilação.",
+    },
+    connection: {
+      connected: "Conectado",
+      notNearby: "Não está por perto",
+      installApp: "Instale o Amble no relógio",
+      noWatch: "Nenhum relógio emparelhado",
     },
     background: {
       title: "Executar em segundo plano",
@@ -526,6 +610,13 @@ export const watchCompanionResources = {
       statusInstalled: "Instalado ({{version}})",
       statusAbsent: "Não instalado",
     },
+    quickAsks: {
+      title: "Perguntas rápidas",
+      hint: "Frases que você pode enviar a um Bot pelo relógio. O relógio mostra a frase para revisão antes de enviar.",
+      add: "Adicionar pergunta rápida",
+      item: "Pergunta rápida {{number}}",
+      placeholder: "Como estão as coisas?",
+    },
     log: {
       title: "Registro de problemas do relógio",
       hint: "Somente eventos e tempos. Sem notas, títulos, caminhos ou áudio.",
@@ -551,6 +642,12 @@ export const watchCompanionResources = {
       yes: "Да",
       no: "Нет",
       unavailable: "Компаньон часов не включён в эту сборку.",
+    },
+    connection: {
+      connected: "Подключены",
+      notNearby: "Не рядом",
+      installApp: "Установите Amble на часы",
+      noWatch: "Нет сопряжённых часов",
     },
     background: {
       title: "Работа в фоне",
@@ -603,6 +700,13 @@ export const watchCompanionResources = {
       statusInstalled: "Установлена ({{version}})",
       statusAbsent: "Не установлена",
     },
+    quickAsks: {
+      title: "Быстрые вопросы",
+      hint: "Фразы, которые можно отправить боту с часов. Перед отправкой часы покажут текст для проверки.",
+      add: "Добавить быстрый вопрос",
+      item: "Быстрый вопрос {{number}}",
+      placeholder: "Как продвигается?",
+    },
     log: {
       title: "Журнал проблем часов",
       hint: "Только события и время. Без заметок, заголовков, путей и звука.",
@@ -628,6 +732,12 @@ export const watchCompanionResources = {
       yes: "Так",
       no: "Ні",
       unavailable: "Компаньйон годинника не включено в цю збірку.",
+    },
+    connection: {
+      connected: "Підключено",
+      notNearby: "Не поруч",
+      installApp: "Установіть Amble на годинник",
+      noWatch: "Немає з’єднаного годинника",
     },
     background: {
       title: "Робота у фоні",
@@ -682,6 +792,13 @@ export const watchCompanionResources = {
       statusInstalled: "Встановлено ({{version}})",
       statusAbsent: "Не встановлено",
     },
+    quickAsks: {
+      title: "Швидкі запитання",
+      hint: "Фрази, які можна надіслати боту з годинника. Перед надсиланням годинник покаже текст для перевірки.",
+      add: "Додати швидке запитання",
+      item: "Швидке запитання {{number}}",
+      placeholder: "Як просувається?",
+    },
     log: {
       title: "Журнал проблем годинника",
       hint: "Лише події та час. Без нотаток, заголовків, шляхів і звуку.",
@@ -707,6 +824,12 @@ export const watchCompanionResources = {
       yes: "是",
       no: "否",
       unavailable: "此构建不包含手表配套应用。",
+    },
+    connection: {
+      connected: "已连接",
+      notNearby: "不在附近",
+      installApp: "在手表上安装 Amble",
+      noWatch: "未配对手表",
     },
     background: {
       title: "在后台运行",
@@ -755,6 +878,13 @@ export const watchCompanionResources = {
       loading: "正在检查…",
       statusInstalled: "已安装（{{version}}）",
       statusAbsent: "未安装",
+    },
+    quickAsks: {
+      title: "快捷提问",
+      hint: "可以从手表发给 Bot 的句子。发送前会先在手表上显示供你确认。",
+      add: "添加快捷提问",
+      item: "快捷提问 {{number}}",
+      placeholder: "进展如何？",
     },
     log: {
       title: "手表问题日志",

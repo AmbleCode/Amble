@@ -21,6 +21,7 @@ import type {
 } from "@/features/mobile-viewer/client-preview";
 import { getElectronHost } from "@/desktop/electron/host";
 import type { BrowserKeyboardPolicy } from "@/keyboard";
+import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import type { DaemonPermission } from "@getpaseo/protocol/messages";
 import type { OwnerInvitation, RemoteOffer } from "@getpaseo/protocol/remote-access";
@@ -98,6 +99,8 @@ export interface DesktopNotificationBridge {
 
 export interface DesktopOpenerBridge {
   openUrl?: (url: string) => Promise<void>;
+  listAllowedProtocols?: () => Promise<string[]>;
+  resetAllowedProtocols?: () => Promise<void>;
 }
 
 export interface DesktopEditorTargetDescriptor {
@@ -131,6 +134,7 @@ export interface DesktopWebUtilsBridge {
 export interface DesktopMenuBridge {
   showContextMenu?: (input?: { kind?: "terminal"; hasSelection?: boolean }) => Promise<void>;
   setCapturingShortcut?: (capturing: boolean) => Promise<void>;
+  setReserveCtrlR?: (reserved: boolean) => Promise<void>;
 }
 
 export interface DesktopWindowChromeUpdate {
@@ -211,7 +215,7 @@ export interface DesktopEventsBridge {
 }
 
 export interface DesktopAgentNavigationBridge {
-  ready?: () => Promise<{ serverId: string; agentId: string } | null>;
+  ready?: () => Promise<PaseoInternalLinkTarget | { serverId: string; agentId: string } | null>;
 }
 
 export interface DesktopInvitationLinkBridge {
@@ -236,8 +240,14 @@ export interface DesktopBrowserNewTabRequestEvent {
 
 export interface DesktopAttachedBrowserRegistration {
   browserId: string;
+  serverId: string;
   workspaceId: string;
   webContentsId: number;
+}
+
+export interface DesktopAutomationExecutionContext {
+  serverId: string;
+  uploadRoot: string | null;
 }
 
 export type DesktopBrowserProxyTarget =
@@ -320,6 +330,7 @@ export interface DesktopBrowserBridge {
   ) => () => void;
   unregisterWorkspaceBrowser?: (browserId: string) => Promise<void>;
   setWorkspaceActiveBrowser?: (input: {
+    serverId: string;
     workspaceId: string;
     browserId: string | null;
   }) => Promise<void>;
@@ -356,6 +367,7 @@ export interface DesktopBrowserBridge {
   }) => Promise<void>;
   executeAutomationCommand?: (
     request: BrowserAutomationExecuteRequest,
+    context: DesktopAutomationExecutionContext,
   ) => Promise<BrowserAutomationExecuteResponse["payload"]>;
   acknowledgeFocusGuard?: (input: { token: string; composing: boolean }) => void;
   /** Capture only the guest viewport, optionally cropped to `rect`. */
@@ -642,6 +654,7 @@ export type BillingCode =
   | "BILLING_ALREADY_SUBSCRIBED"
   | "BILLING_DOWNGRADE_NOT_ALLOWED"
   | "BILLING_CLOUD_INCLUDED"
+  | "BILLING_FOUNDING_UNAVAILABLE"
   | "REFERRAL_INVALID"
   | "REFERRAL_SELF"
   | "REFERRAL_ALREADY_REDEEMED"
@@ -668,6 +681,14 @@ export interface BillingUpgrade {
   readonly remainingDays: number;
   readonly periodDays: number;
   readonly leftoverPolicy: "forfeited";
+}
+
+/** The founding price. `remaining` is null for someone who already holds it. */
+export interface BillingFounding {
+  readonly priceCents: number;
+  readonly limit: number;
+  readonly member: boolean;
+  readonly remaining: number | null;
 }
 
 export interface BillingReferralRedemption {
@@ -721,6 +742,10 @@ export interface BillingCloud {
  * older bridge that does not send them still parses.
  */
 export interface BillingStatus {
+  /** The founding offer or membership; absent when the server reports neither. */
+  readonly founding?: BillingFounding | null;
+  /** What this account pays when that differs from the listed price (a retired yearly price). */
+  readonly heldPriceCents?: number | null;
   readonly enabled: boolean;
   readonly status: string;
   readonly interval: BillingInterval | null;
@@ -778,6 +803,8 @@ export interface AccountBillingRequest {
   readonly seats?: number;
   /** The friend's code, only for a redemption. */
   readonly code?: string;
+  /** Checkout only: the card showed the founding price. */
+  readonly founding?: true;
 }
 
 export interface AccountBridge {
@@ -789,8 +816,6 @@ export interface AccountBridge {
   conversationShares?(
     input: import("@getpaseo/protocol/conversation-shares").ConversationShareCommand,
   ): Promise<import("@getpaseo/protocol/conversation-shares").ConversationShareResult>;
-  /** Read-only bot-check requirement; credentials stay with the platform account owner. */
-  verificationRequired?(): Promise<boolean>;
   /** Account-owned read; credentials remain in the platform account authority. */
   usage?(): Promise<import("@getpaseo/protocol/account-usage").AccountUsage>;
   listSync?(
@@ -832,7 +857,27 @@ export interface StoreRecipientDisclosure {
   granted: boolean;
 }
 
+export interface DesktopShortcutStatus {
+  accelerator: string | null;
+  /** False when another application holds the keys. */
+  registered: boolean;
+}
+
+export interface DesktopQuickAskBridge {
+  isQuickAskWindow: boolean;
+  status: () => Promise<DesktopShortcutStatus>;
+  setShortcut: (
+    accelerator: string | null,
+  ) => Promise<DesktopShortcutStatus & { accepted: boolean }>;
+  captureShortcut: (capturing: boolean) => Promise<void>;
+  submit: (text: string) => Promise<void>;
+  hide: () => Promise<void>;
+  take: () => Promise<string | null>;
+  onShown: (handler: () => void) => () => void;
+}
+
 export interface DesktopHostBridge {
+  quickAsk?: DesktopQuickAskBridge;
   recipientConsent?: (
     input:
       | { action: "list" }
@@ -863,16 +908,31 @@ export interface DesktopHostBridge {
     onDiscoveryUpdate?: (handler: (hosts: unknown) => void) => () => void;
     stopDiscovery: () => Promise<void>;
     /**
-     * Optional Wake-on-LAN broadcast from the Electron main process, which owns
-     * the Node UDP socket. A bridge that predates it leaves host wake unavailable
-     * on the desktop; native clients use the `AmbleWake` module instead.
+     * Optional Wake-on-LAN send from the Electron main process, which owns the
+     * Node UDP sockets and expands the destinations. A bridge that predates it
+     * leaves host wake unavailable on the desktop; native clients use the
+     * `AmbleWake` module instead.
      */
-    sendWake?: (mac: string, broadcast: string) => Promise<void>;
+    sendWake?: (mac: string, destinations: readonly string[]) => Promise<void>;
   };
   remoteOwner?: {
     manageHost?(
       input:
-        | { serverId: string; action: "list"; includePairingFacts?: true; includeToggles?: true }
+        | {
+            serverId: string;
+            action: "list";
+            includePairingFacts?: boolean;
+            includeToggles?: boolean;
+            includePermissions?: boolean;
+            includeConnectedAccounts?: boolean;
+          }
+        | {
+            serverId: string;
+            action: "set-permissions";
+            principalId: string;
+            permissions: string[];
+            connectedAccounts?: boolean;
+          }
         | { serverId: string; action: "approve"; label: string; toggles?: string[] }
         | { serverId: string; action: "set-toggles"; principalId: string; toggles: string[] }
         | { serverId: string; action: "desktop-access"; principalId: string; enabled: boolean }
@@ -918,6 +978,11 @@ export interface DesktopHostBridge {
     ): Promise<OwnerInvitation>;
     /** Absent on a bridge that predates limited devices. */
     setToggles?(input: { principalId: string; toggles: string[] }): Promise<unknown>;
+    setPermissions?(input: {
+      principalId: string;
+      permissions: string[];
+      connectedAccounts?: boolean;
+    }): Promise<unknown>;
     revoke(input: { principalId: string }): Promise<unknown>;
     /** Owner-authorized per-device wake opt-in; host-local route only. */
     setWake?(input: { principalId: string; enabled: boolean }): Promise<{ ok: boolean }>;
@@ -936,6 +1001,12 @@ export interface DesktopHostBridge {
       mode: "all" | "listed";
       grants: Array<{ kind: "agent" | "workspace"; id: string }>;
     }>;
+    /** How much the browser asks before an agent's press; host-local route only. */
+    browserPressGuard?(
+      input?: import("@/features/browser-access/browser-press-guard/model").BrowserPressGuardChange,
+    ): Promise<
+      import("@/features/browser-access/browser-press-guard/model").BrowserPressGuardSettings
+    >;
     computerUse?(input?: { enabled: boolean; appAllowlist?: string[] }): Promise<{
       enabled: boolean;
       appAllowlist: string[];
@@ -990,6 +1061,8 @@ export interface DesktopHostBridge {
   platform?: string;
   /** Immutable edition supplied by the installed main/preload; absent on direct builds. */
   readonly distribution?: "direct" | "mac-app-store-host";
+  deviceName?: string;
+  osVersion?: string;
   windowChromeMode?: string;
   /**
    * The version of the installed desktop app, read by the preload from Electron's
@@ -1040,6 +1113,16 @@ export interface DesktopHostBridge {
       downloadBytes: number | null;
       code?: string;
     }>;
+    /** Views an IDE on another computer; the main process holds that pairing. */
+    vscodiumRemote?(input: {
+      action: "open" | "state" | "frame" | "input" | "close";
+      serverId?: string;
+      workspaceId?: string;
+      width?: number;
+      height?: number;
+      viewerId?: string;
+      event?: unknown;
+    }): Promise<{ ok: true; value?: unknown } | { ok: false; code: string }>;
     /** The embedded IDE page: starts the same reviewed engine without a window. */
     vscodiumView?(input: {
       action: "get" | "open" | "stop";

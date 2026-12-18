@@ -92,10 +92,17 @@ vi.mock("react-i18next", async () => {
     if (typeof value !== "string") return key;
     return value.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => String(options?.[name] ?? ""));
   };
-  return { useTranslation: () => ({ t }) };
+  return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
+    useTranslation: () => ({ t }),
+  };
 });
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => true }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useHostFeature: () => true,
+}));
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => host.client,
   useHostRuntimeIsConnected: () => true,
 }));
@@ -254,7 +261,6 @@ function screenProps() {
         cliSignIn: (agent: string) => void calls.push(`cli:${agent}`),
       },
       revision: 0,
-      onUnified: () => void calls.push("unified"),
     },
   };
 }
@@ -309,7 +315,6 @@ test.each([
   { width: 960, theme: "light" as const },
 ])("offers the saved connection's actions at $width px", async ({ width, theme }) => {
   const { calls } = await mountUnified(width, theme);
-  expect(calls).toContain("unified");
   // A switched-off CLI account may never have signed in.
   await expect.element(page.getByText("Sign-in account")).toBeVisible();
   // The switched-off account's last request succeeded, but it is not ready to use.
@@ -583,4 +588,50 @@ test.each([390, 960])("the Keychain row fits %i px with its action reachable", a
   expect(button.element().getBoundingClientRect().right).toBeLessThanOrEqual(width);
   expect(document.body.scrollWidth).toBeLessThanOrEqual(width);
   await page.screenshot({ path: `__screenshots__/keychain-row-${width}.png` });
+});
+
+test.each([
+  { width: 390, theme: "dark" as const },
+  { width: 960, theme: "light" as const },
+])("asks how to sign in to Claude and Codex at $width px", async ({ width, theme }) => {
+  const props = screenProps();
+  const screen = {
+    ...props.screen,
+    flows: { ...props.screen.flows, signInCliAgents: ["claude", "codex"] as const },
+  };
+  await mount(width, theme);
+  host.client = {
+    providerPool: async (input) => {
+      host.requests.push(input);
+      return unifiedSnapshot();
+    },
+  };
+  await act(async () =>
+    mounted!.root.render(
+      <GestureHandlerRootView>
+        <BottomSheetModalProvider>
+          <CredentialPoolSection key="u" serverId="u" screen={screen} />
+        </BottomSheetModalProvider>
+      </GestureHandlerRootView>,
+    ),
+  );
+  await page.getByRole("button", { name: "Add account" }).click();
+  await page.getByTestId("credential-pool-choose-claude").click();
+  await expect.element(page.getByTestId("credential-pool-choose-claude-method-cli")).toBeVisible();
+  await expect.element(page.getByTestId("credential-pool-choose-claude-method-code")).toBeVisible();
+  // Asking starts no sign-in.
+  expect(host.requests.some((request) => request.operation === "login-start")).toBe(false);
+  // Let the sheet finish entering before it is photographed.
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  await page.screenshot({ path: `__screenshots__/sign-in-method-${width}.png` });
+  await page.getByTestId("credential-pool-choose-claude-method-cli").click();
+  await expect.poll(() => props.calls).toContain("cli:claude");
+  expect(host.requests.some((request) => request.operation === "login-start")).toBe(false);
+
+  await page.getByRole("button", { name: "Add account" }).click();
+  await page.getByTestId("credential-pool-choose-codex").click();
+  await page.getByTestId("credential-pool-choose-codex-method-code").click();
+  await expect
+    .poll(() => host.requests.filter((request) => request.operation === "login-start"))
+    .toMatchObject([{ provider: "openai-codex" }]);
 });

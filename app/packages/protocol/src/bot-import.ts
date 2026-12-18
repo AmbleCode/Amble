@@ -11,7 +11,7 @@ const Name = z.string().min(1).max(160);
 const Provider = z.string().min(1).max(120);
 
 /** The package format is strict: unknown keys are rejected rather than guessed at. */
-export const BotImportPackageSchema = z.strictObject({
+const BotImportPackageV1Schema = z.strictObject({
   schema: z.literal("amble.bot-package/1"),
   bot: z.strictObject({
     name: Name,
@@ -67,6 +67,72 @@ export const BotImportPackageSchema = z.strictObject({
     .optional(),
 });
 
+const BotImportToolSettingsSchema = z.strictObject({
+  policy: z
+    .strictObject({
+      research: z.boolean(),
+      memory: z.boolean(),
+      connectedApps: z.boolean(),
+      learning: z.boolean(),
+    })
+    .optional(),
+  connections: z
+    .array(
+      z.strictObject({
+        provider: Provider,
+        name: z.string().min(1).max(160).optional(),
+      }),
+    )
+    .max(32)
+    .optional(),
+});
+export type BotImportToolSettings = z.infer<typeof BotImportToolSettingsSchema>;
+
+const BotImportPackageV2Schema = z.strictObject({
+  schema: z.literal("amble.bot-package/2"),
+  bot: z.strictObject({
+    name: Name,
+    instructions: z.string().max(16_000).optional(),
+    identity: z.string().max(2_000).optional(),
+    mascot: z.string().min(1).max(200).optional(),
+  }),
+  team: z
+    .array(
+      z.strictObject({
+        project: Name,
+        bots: z.array(Name).max(64),
+      }),
+    )
+    .max(32)
+    .optional(),
+  skills: z
+    .array(
+      z.strictObject({
+        name: z.string().min(1).max(100),
+        content: z
+          .string()
+          .max(64 * 1024)
+          .optional(),
+      }),
+    )
+    .max(32)
+    .optional(),
+  toolSettings: BotImportToolSettingsSchema.optional(),
+  memory: z
+    .array(
+      z.strictObject({
+        title: Name,
+        text: z.string().max(4000),
+      }),
+    )
+    .max(128)
+    .optional(),
+});
+export const BotImportPackageSchema = z.discriminatedUnion("schema", [
+  BotImportPackageV1Schema,
+  BotImportPackageV2Schema,
+]);
+
 export const BotImportExcludedSchema = z.strictObject({
   name: z.string().min(1).max(1024),
   reason: z.literal("credential_looking_filename"),
@@ -103,6 +169,24 @@ export const BotImportDraftSchema = z.strictObject({
     .max(32),
   files: z.array(z.string().min(1).max(1024)).max(200),
   excluded: z.array(BotImportExcludedSchema).max(200),
+  team: z
+    .array(z.object({ project: Name, bots: z.array(Name).max(64) }))
+    .max(32)
+    .optional(),
+  memory: z
+    .array(z.object({ title: Name, text: z.string().max(4000) }))
+    .max(128)
+    .optional(),
+  // The package format above is strict; what the host sends back must accept newer keys.
+  toolSettings: z
+    .object({
+      policy: z.object(BotImportToolSettingsSchema.shape.policy.unwrap().shape).optional(),
+      connections: z
+        .array(z.object({ provider: Provider, name: z.string().min(1).max(160).optional() }))
+        .max(32)
+        .optional(),
+    })
+    .optional(),
 });
 
 export const BotImportRequestSchema = z.discriminatedUnion("action", [

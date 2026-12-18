@@ -6,6 +6,7 @@ import { View } from "react-native";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { RecentPromptsPicker } from "./picker";
 import type { RecentPrompt } from "./model";
+import type { PromptSearchScope } from "./starred-store";
 
 // Translation is a boundary, but the strings are real: resolve the shipped English
 // resource so assertions and screenshots use product copy rather than translation keys.
@@ -99,6 +100,9 @@ interface Mounted {
   root: Root;
   container: HTMLDivElement;
   onSelectPrompt: ReturnType<typeof vi.fn>;
+  onToggleStar: ReturnType<typeof vi.fn>;
+  onScopeChange: ReturnType<typeof vi.fn>;
+  onStarDraft: ReturnType<typeof vi.fn>;
   controls: PickerControls;
 }
 
@@ -120,12 +124,23 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function mountPicker(initialItems: readonly RecentPrompt[]): Mounted {
+function mountPicker(
+  initialItems: readonly RecentPrompt[],
+  extras: {
+    scope?: PromptSearchScope;
+    availableScopes?: readonly PromptSearchScope[];
+    canStarDraft?: boolean;
+    withStarToggle?: boolean;
+  } = {},
+): Mounted {
   const container = document.createElement("div");
   container.style.boxSizing = "border-box";
   document.body.append(container);
   const root = createRoot(container);
   const onSelectPrompt = vi.fn();
+  const onToggleStar = vi.fn();
+  const onScopeChange = vi.fn();
+  const onStarDraft = vi.fn(() => true);
   let setOpenState: ((open: boolean) => void) | null = null;
   let setItemsState: ((items: readonly RecentPrompt[]) => void) | null = null;
   const controls: PickerControls = {
@@ -137,11 +152,16 @@ function mountPicker(initialItems: readonly RecentPrompt[]): Mounted {
     const anchorRef = React.useRef<View | null>(null);
     const [open, setOpen] = React.useState(true);
     const [items, setItems] = React.useState<readonly RecentPrompt[]>(initialItems);
+    const [scope, setScope] = React.useState<PromptSearchScope | undefined>(extras.scope);
     setOpenState = setOpen;
     setItemsState = setItems;
     const handleSelect = React.useCallback((promptId: string) => {
       onSelectPrompt(promptId);
       setOpen(false);
+    }, []);
+    const handleScope = React.useCallback((next: PromptSearchScope) => {
+      setScope(next);
+      onScopeChange(next);
     }, []);
     return (
       <>
@@ -154,13 +174,27 @@ function mountPicker(initialItems: readonly RecentPrompt[]): Mounted {
             anchorRef={anchorRef}
             items={items}
             onSelectPrompt={handleSelect}
+            scope={scope}
+            availableScopes={extras.availableScopes}
+            onScopeChange={extras.availableScopes ? handleScope : undefined}
+            onToggleStar={extras.withStarToggle ? onToggleStar : undefined}
+            onStarDraft={extras.canStarDraft ? onStarDraft : undefined}
+            canStarDraft={extras.canStarDraft}
           />
         </View>
       </>
     );
   }
   act(() => root.render(<Harness />));
-  const entry = { root, container, onSelectPrompt, controls };
+  const entry = {
+    root,
+    container,
+    onSelectPrompt,
+    onToggleStar,
+    onScopeChange,
+    onStarDraft,
+    controls,
+  };
   mounted.push(entry);
   return entry;
 }
@@ -276,5 +310,45 @@ describe("recent prompts picker", () => {
     await expect.element(page.getByText("No prompts loaded in this conversation")).toBeVisible();
     await expect.element(page.getByText("No matching prompts")).not.toBeInTheDocument();
     expect(entry.onSelectPrompt).not.toHaveBeenCalled();
+  });
+
+  it("toggles stars without selecting and switches scope tabs", async () => {
+    await page.viewport(1024, 900);
+    const entry = mountPicker(
+      [
+        {
+          id: "star-1",
+          text: "Starred prompt",
+          excerpt: "Starred prompt",
+          starredId: "star-1",
+          section: "starred",
+        },
+        {
+          id: "rec-1",
+          text: "Recent prompt",
+          excerpt: "Recent prompt",
+          starredId: null,
+          section: "recent",
+        },
+      ],
+      {
+        scope: "all",
+        availableScopes: ["thread", "project", "all"],
+        canStarDraft: true,
+        withStarToggle: true,
+      },
+    );
+    await openPicker();
+
+    await page.getByTestId("recent-prompt-star-rec-1").click();
+    expect(entry.onToggleStar).toHaveBeenCalledWith(expect.objectContaining({ id: "rec-1" }));
+    expect(entry.onSelectPrompt).not.toHaveBeenCalled();
+    await expect.element(popover()).toBeVisible();
+
+    await page.getByTestId("prompt-search-scope-project").click();
+    expect(entry.onScopeChange).toHaveBeenCalledWith("project");
+
+    await page.getByTestId("prompt-search-star-draft").click();
+    expect(entry.onStarDraft).toHaveBeenCalledTimes(1);
   });
 });

@@ -33,7 +33,7 @@ async function completeSubmittedTurn(
   await expect(userMessage).toBeVisible();
 
   await expectAgentReadyToInterrupt(page);
-  const finish = await agent.client.waitForFinish(agent.agentId, 30_000);
+  const finish = await agent.client.waitForFinish(agent.agentId, 60_000);
   expect(finish.status).toBe("idle");
   await expectAgentIdle(page);
   await expect(page.getByText("(end of synthetic stream)", { exact: true }).last()).toBeVisible();
@@ -248,8 +248,10 @@ test.describe("Agent message rewind", () => {
   });
 
   test("keeps a pre-acknowledgement turn running after rewind is rejected", async ({ page }) => {
-    test.setTimeout(90_000);
-    const prompt = "Delay synthetic user message by 2000ms.";
+    test.setTimeout(150_000);
+    // The provider acknowledges the prompt after this delay. A loaded runner needs more than two
+    // seconds to hover, open the menu and confirm, and a rewind after the acknowledgement succeeds.
+    const prompt = "Delay synthetic user message by 12000ms.";
     const rewindError = "Cannot rewind before the provider acknowledges the submitted prompt";
     const agent = await seedMockAgentWorkspace({
       repoPrefix: "message-rewind-pre-echo-",

@@ -332,7 +332,8 @@ describe("OpenCodeBridge", () => {
           action: "amble_create_agent",
           resources: ["*"],
           save: ["*"],
-          metadata: {},
+          metadata: { input: createInput },
+          source: { type: "tool", messageID: undefined, id: undefined },
         });
         const children = agentManager.listAgents().filter((agent) => agent.id !== parent.id);
         expect(children).toHaveLength(1);
@@ -684,7 +685,8 @@ describe("OpenCodeBridge", () => {
         action: "amble_echo_context",
         resources: ["*"],
         save: ["*"],
-        metadata: {},
+        metadata: { input: { value: "child result" } },
+        source: { type: "tool", messageID: undefined, id: undefined },
       });
       await expect(
         tools.get("amble_echo_context")!.execute({ value: "blocked" }, { sessionID: "disabled" }),

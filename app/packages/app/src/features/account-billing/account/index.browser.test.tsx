@@ -17,62 +17,84 @@ vi.mock("@/constants/platform", async (importOriginal) => {
 const planFixture = vi.hoisted(() => ({ reader: vi.fn(), textScale: 1, mode: "dark" }));
 const language = vi.hoisted(() => ({ locale: "en" as "en" | "fr" }));
 vi.mock("react-i18next", async () => {
-  const { phoneAuditResources } = await import("@/i18n/resources/phone-audit");
-  const t = (key: string) => {
-    const value = key
-      .split(".")
-      .reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], {
-        phoneAudit: phoneAuditResources[language.locale],
-      });
-    return typeof value === "string" ? value : key;
-  };
-  return { useTranslation: () => ({ t }), initReactI18next: { type: "3rdParty", init() {} } };
+  try {
+    const { phoneAuditResources } = await import("@/i18n/resources/phone-audit");
+    const t = (key: string) => {
+      const value = key
+        .split(".")
+        .reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], {
+          phoneAudit: phoneAuditResources[language.locale],
+        });
+      return typeof value === "string" ? value : key;
+    };
+    return { useTranslation: () => ({ t }), initReactI18next: { type: "3rdParty", init() {} } };
+  } catch (error) {
+    console.error("[mock-factory react-i18next]", (error as Error)?.stack ?? error);
+    throw error;
+  }
 });
 vi.mock("../account-usage/transport", () => ({ readAccountUsage: planFixture.reader }));
 vi.mock("@/features/account-billing/account-usage", async () => import("../account-usage/query"));
 
 vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => [],
+  useHostRuntimeClient: () => null,
+  useHostRuntimeConnectionStatus: () => "offline",
+  useHostRuntimeIsConnected: () => false,
   useHostMutations: () => ({ enrollAccountHost: vi.fn() }),
   getHostRuntimeStore: () => ({ enrollAccountHost: vi.fn() }),
 }));
 vi.mock("@/hooks/use-is-local-daemon", () => ({
   useLocalDaemonServerId: () => null,
+  useIsLocalDaemon: () => false,
   useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: null }),
 }));
 vi.mock("react-native-unistyles", async (importOriginal) => {
-  const original = await importOriginal<typeof import("react-native-unistyles")>();
-  const { darkTheme, lightTheme } = await import("@/styles/theme");
-  const currentTheme = () => {
-    const theme = planFixture.mode === "light" ? lightTheme : darkTheme;
-    return {
-      ...theme,
-      fontSize: Object.fromEntries(
-        Object.entries(theme.fontSize).map(([key, value]) => [key, value * planFixture.textScale]),
-      ) as typeof theme.fontSize,
+  try {
+    const original = await importOriginal<typeof import("react-native-unistyles")>();
+    const { darkTheme, lightTheme } = await import("@/styles/theme");
+    const currentTheme = () => {
+      const theme = planFixture.mode === "light" ? lightTheme : darkTheme;
+      return {
+        ...theme,
+        fontSize: Object.fromEntries(
+          Object.entries(theme.fontSize).map(([key, value]) => [
+            key,
+            value * planFixture.textScale,
+          ]),
+        ) as typeof theme.fontSize,
+      };
     };
-  };
-  return {
-    ...original,
-    withUnistyles: (Component: React.ComponentType<Record<string, unknown>>) =>
-      function ThemedComponent({
-        uniProps,
-        ...props
-      }: {
-        uniProps?: (theme: Theme) => Record<string, unknown>;
-      }) {
-        return <Component {...props} {...uniProps?.(currentTheme())} />;
+    return {
+      ...original,
+      withUnistyles: (Component: React.ComponentType<Record<string, unknown>>) =>
+        function ThemedComponent({
+          uniProps,
+          ...props
+        }: {
+          uniProps?: (theme: Theme) => Record<string, unknown>;
+        }) {
+          return <Component {...props} {...uniProps?.(currentTheme())} />;
+        },
+      StyleSheet: {
+        ...original.StyleSheet,
+        create: (styles: unknown) =>
+          typeof styles === "function"
+            ? new Proxy({}, { get: (_target, key) => styles(currentTheme())[key] })
+            : styles,
       },
-    StyleSheet: {
-      ...original.StyleSheet,
-      create: (styles: unknown) =>
-        typeof styles === "function"
-          ? new Proxy({}, { get: (_target, key) => styles(currentTheme())[key] })
-          : styles,
-    },
-  };
+    };
+  } catch (error) {
+    console.error("[mock-factory react-native-unistyles]", (error as Error)?.stack ?? error);
+    throw error;
+  }
 });
 vi.mock("react-native-svg", () => ({
+  SvgXml: () => null,
+  Defs: () => null,
+  LinearGradient: () => null,
+  Rect: () => null,
+  Stop: () => null,
   default: ({
     children,
     width,
@@ -92,6 +114,8 @@ vi.mock("@/desktop/host", () => ({
   getDesktopHost: () => (desktop.opener ? { opener: desktop.opener } : null),
   isElectronRuntime: () => desktop.opener !== null,
   isElectronRuntimeMac: () => false,
+  getInstalledDesktopAppVersion: () => null,
+  getDesktopWindowChromeMode: () => null,
 }));
 vi.mock("./runtime", () => ({
   getAccountBridge: () => undefined,
@@ -104,13 +128,13 @@ vi.mock("./runtime", () => ({
 }));
 vi.mock("@/components/settings/headings/settings-section", () => ({
   SettingsSection: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
+  SettingsBlock: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 function makeBridge(
   request: AccountBridge["request"],
   signInWithPassword?: AccountSignInBridge["signInWithPassword"],
-  verificationRequired?: AccountSignInBridge["verificationRequired"],
 ): AccountSignInBridge {
-  return { request, signInWithPassword, verificationRequired };
+  return { request, signInWithPassword };
 }
 
 function renderAccountPlan(account: AccountStatus) {
@@ -152,10 +176,7 @@ test.each([
       await act(async () =>
         root.render(
           <QueryClientProvider client={client}>
-            <AccountSection
-              bridge={makeBridge(request, undefined, async () => true)}
-              renderIdentityDetail={renderAccountPlan}
-            />
+            <AccountSection bridge={makeBridge(request)} renderIdentityDetail={renderAccountPlan} />
           </QueryClientProvider>,
         ),
       );
@@ -164,9 +185,8 @@ test.each([
       await expect
         .element(page.getByRole("button", { name: "Sign out", exact: true }))
         .toBeVisible();
-      await expect
-        .element(page.getByRole("button", { name: "Verify account", exact: true }))
-        .toBeVisible();
+      // Account verification went with hosted voice.
+      expect(container.textContent).not.toContain("Verify account");
       const identity = container.querySelector('[data-testid="account-identity"]')!;
       const badge = container.querySelector('[data-testid="account-subscription"]')!;
       expect(identity.contains(badge)).toBe(true);
@@ -216,7 +236,7 @@ test.each(["browser", "desktop"])(
       message: "Connected",
     };
     const request = vi.fn<AccountBridge["request"]>(async () => status);
-    const bridge = makeBridge(request, undefined, async () => true);
+    const bridge = makeBridge(request);
     const container = document.createElement("div");
     document.body.append(container);
     const root = createRoot(container);
@@ -230,9 +250,8 @@ test.each(["browser", "desktop"])(
         await expect
           .element(page.getByRole("button", { name: "Sign out", exact: true }))
           .toBeVisible();
-        await expect
-          .element(page.getByRole("button", { name: "Verify account", exact: true }))
-          .toBeVisible();
+        // Account verification went with hosted voice.
+        expect(container.textContent).not.toContain("Verify account");
         expect(container.textContent).not.toContain("Compare account");
         expect(container.textContent).not.toContain("Hide account reference");
         expect(container.querySelector('[data-testid="account-reference"]')).toBeNull();
@@ -253,101 +272,6 @@ test.each(["browser", "desktop"])(
     }
   },
 );
-
-test("account verification is reachable with themed controls at compact and desktop widths", async () => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  const open = vi.fn(async (_url: string) => {});
-  desktop.opener = { openUrl: open };
-  const status: AccountStatus = {
-    phase: "connected",
-    userId: "fixture-user",
-    email: "private@example.test",
-    provider: "email",
-    code: null,
-    message: "Connected",
-  };
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  try {
-    for (const width of [320, 1280]) {
-      await page.viewport(width, 1000);
-      container.style.width = `${width}px`;
-      await act(async () =>
-        root.render(
-          <AccountSection
-            bridge={makeBridge(
-              async () => status,
-              undefined,
-              async () => true,
-            )}
-          />,
-        ),
-      );
-      const button = page.getByRole("button", { name: "Verify account", exact: true });
-      await expect.element(button).toBeVisible();
-      await button.click();
-      expect(open).toHaveBeenLastCalledWith("https://www.amblecode.com/account/verify");
-      await expect
-        .element(page.getByText("Complete verification in your browser, then return to Amble."))
-        .toBeVisible();
-      expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
-      await page.screenshot({
-        path: `../../../../.vitest-screenshots/account-verification-${width}.png`,
-      });
-    }
-  } finally {
-    await act(async () => root.unmount());
-    container.remove();
-    desktop.opener = null;
-    vi.unstubAllGlobals();
-  }
-});
-
-test("ordinary accounts hide verification without changing sign-out or account context", async () => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  const status: AccountStatus = {
-    phase: "connected",
-    userId: "ordinary-user",
-    email: null,
-    provider: "google",
-    code: null,
-    message: "Connected",
-  };
-  try {
-    for (const width of [320, 1280]) {
-      await page.viewport(width, 1000);
-      container.style.width = `${width}px`;
-      await act(async () =>
-        root.render(
-          <AccountSection
-            bridge={makeBridge(
-              async () => status,
-              undefined,
-              async () => false,
-            )}
-          />,
-        ),
-      );
-      await expect.element(page.getByText("Signed in with Google")).toBeVisible();
-      await expect
-        .element(page.getByRole("button", { name: "Sign out", exact: true }))
-        .toBeVisible();
-      expect(container.textContent).not.toContain("Verify account");
-      expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
-      await page.screenshot({
-        path: `../../../../.vitest-screenshots/account-no-verification-${width}.png`,
-      });
-    }
-  } finally {
-    await act(async () => root.unmount());
-    container.remove();
-    vi.unstubAllGlobals();
-  }
-});
 
 test("Google pending state supports cancellation and preserves the email draft at phone and desktop widths", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);

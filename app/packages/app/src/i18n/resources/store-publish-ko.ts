@@ -1,5 +1,6 @@
 /** Korean translation for the mobile (Google Play / App Store) Publish workflow. */
 export const storePublishKo = {
+  loadingLocal: "로컬 빌드 옵션을 불러오는 중…",
   title: "게시",
   unavailable: "이 연결에서는 게시할 수 없습니다. 컴퓨터 소유자에게 게시 허용을 요청하세요.",
   trigger: { label: "이 프로젝트 게시", text: "게시" },

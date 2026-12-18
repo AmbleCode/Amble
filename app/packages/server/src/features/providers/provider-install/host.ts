@@ -7,6 +7,7 @@ import { findExecutable } from "../../../executable-resolution/executable-resolu
 import { execCommand } from "../../../utils/spawn.js";
 import { withTimeout } from "../../../utils/promise-timeout.js";
 import type { ProviderInstallationHost } from "./types.js";
+import { installedDestinationOf } from "./terminal-path-roots.js";
 import { PROVIDER_INSTALL_RECIPES } from "./recipes.js";
 
 /**
@@ -59,18 +60,18 @@ export function createProviderInstallationHost(
     )
       return false;
     // The provider's own launch file is always inside the managed root; the first element
-    // may instead be a system Node.js the receipt names (checked below).
+    // may instead be a system Node.js the receipt names (checked below). The desktop app installs
+    // under its own user-data directory, so the daemon's destination is not the only one.
     const anchor = command.at(-1)!;
-    const relative = path.relative(managedDestination, anchor);
-    const rootName = relative.split(path.sep)[0];
-    if (
-      !within(managedDestination, anchor) ||
-      !new RegExp(`^${provider}-[A-Za-z0-9]{6,}$`).test(rootName)
-    )
-      return false;
-    const root = path.join(managedDestination, rootName);
+    const destination = within(managedDestination, anchor)
+      ? managedDestination
+      : installedDestinationOf(command.slice(-1), process.platform, provider);
+    if (!destination) return false;
+    const rootName = path.relative(destination, anchor).split(path.sep)[0];
+    if (!new RegExp(`^${provider}-[A-Za-z0-9]{6,}$`).test(rootName)) return false;
+    const root = path.join(destination, rootName);
     try {
-      const destinationReal = await realpath(managedDestination);
+      const destinationReal = await realpath(destination);
       const rootReal = await realpath(root);
       if (!within(destinationReal, rootReal)) return false;
       let marker: string | null = null;
@@ -87,12 +88,24 @@ export function createProviderInstallationHost(
         command.length === 2 &&
         typeof record.systemRuntime === "string" &&
         record.systemRuntime === command[0] &&
-        !within(managedDestination, command[0]!)
+        !within(destination, command[0]!)
           ? command[0]
           : null;
+      // A CLI's own updater can move its program away. With a receipt for this exact command the
+      // copy is still Amble's, and reinstalling repairs it.
+      let missing = false;
       for (const part of command) {
         if (part === systemRuntime) continue;
-        if (!within(rootReal, await realpath(part))) return false;
+        let real: string;
+        try {
+          real = await realpath(part);
+        } catch (error) {
+          if (record === null || (error as NodeJS.ErrnoException).code !== "ENOENT") return false;
+          if (!within(root, part)) return false;
+          missing = true;
+          continue;
+        }
+        if (!within(rootReal, real)) return false;
       }
       if (record !== null) {
         if (
@@ -105,6 +118,7 @@ export function createProviderInstallationHost(
         )
           return false;
         return {
+          missing,
           version: record.version,
           revision:
             typeof record.installationRevision === "number" &&
@@ -154,7 +168,7 @@ export function createProviderInstallationHost(
               );
         if ((await realpath(command[0])) !== (await realpath(runtime))) return false;
       }
-      return { version: lockedVersion, revision: null };
+      return { missing: false, version: lockedVersion, revision: null };
     } catch {
       return false;
     }
@@ -177,6 +191,8 @@ export function createProviderInstallationHost(
       let source: "managed" | "custom" | "system" = "system";
       if (command) source = installation ? "managed" : "custom";
       if (source === "custom") return { installedVersion: null, source };
+      if (installation && installation.missing)
+        return { installedVersion: null, source, missing: true };
       // The PATH search and the version probe both wait on child processes, so they
       // share one budget. Timing out reads as "version unknown", never as a failure:
       // the caller renders that as no update available rather than a broken tool.

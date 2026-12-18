@@ -27,6 +27,7 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { settingsStyles } from "@/styles/settings";
 import { ControlSizeProvider } from "@/components/ui/control-size";
 import { ExternalLink, type ExternalLinkProps } from "@/components/ui/external-link";
+import { useSettingsCardStyle } from "./card-style";
 import { useSettingsRowLayout } from "./row-density";
 import { SettingsRowTitle } from "./row-label";
 export { SettingsRowChildren } from "./row-children";
@@ -64,8 +65,9 @@ interface AppSettingsRowProps extends Omit<SettingsRowProps, "hint">, AppRowExtr
 }
 
 export function SettingsCard({ children, testID }: { children: ReactNode; testID?: string }) {
+  const cardStyle = useSettingsCardStyle();
   return (
-    <View style={settingsStyles.card} testID={testID}>
+    <View style={cardStyle} testID={testID}>
       {Children.toArray(children).map((child, index) => (
         <View
           key={isValidElement(child) ? child.key : index}

@@ -1,4 +1,4 @@
-import type { HostSynthesizer } from "@/features/voice/reply-speech/host-port";
+import type { HostSynthesizer } from "@/features/voice/reply-speech/playback/index";
 import { classifyHostError, type VoicePreviewFailure } from "./host-error";
 import type { VoicePreviewRequest } from "./preview-plan";
 

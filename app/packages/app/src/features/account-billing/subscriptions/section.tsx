@@ -1,3 +1,4 @@
+import type { BillingFounding } from "@/desktop/host";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -21,10 +22,11 @@ import {
   referralAmountForTier,
   type PublicReferral,
   type PublicUpgrade,
+  foundingMemberCents,
+  foundingCancelWarning,
 } from "./billing-status";
 import {
   UPGRADE_PLANS,
-  HOSTED_USAGE_NOTE,
   formatUsdCents,
   monthlyPriceParts,
   planAction,
@@ -44,6 +46,7 @@ import {
   type BillingTerm,
   type UpgradeController,
 } from "./upgrade";
+import { AllPlanLimits } from "./plan-limits";
 
 /**
  * Upgrade surface for the desktop and browser builds. Native uses the App Store /
@@ -139,13 +142,15 @@ function AccountUpgrade({
   const chosenTerm: BillingTerm = yearlyOffered ? term : "month";
   const heldYearly = status?.interval === "year";
   const startCheckout = useCallback(
-    (tier: PaidTierId, interval: BillingTerm) => void checkout(tier, { interval }),
+    (tier: PaidTierId, interval: BillingTerm, founding: boolean) =>
+      void checkout(tier, founding ? { interval, founding: true } : { interval }),
     [checkout],
   );
+  const founding = status?.enabled ? (status.founding ?? null) : null;
 
   return (
     <SettingsSection
-      title="Upgrade"
+      title={t("planCard.title")}
       info="Plans apply to your account. Monthly billing, in USD. You review the plan name, price and terms on the secure checkout page before you pay."
       testID="account-upgrade"
     >
@@ -172,6 +177,15 @@ function AccountUpgrade({
               key={plan.tier}
               plan={plan}
               price={yearlyPrice ?? planMonthlyPrice(status, plan.tier)}
+              founding={
+                plan.tier === "premium" &&
+                cardTerm === "month" &&
+                action === "new" &&
+                founding &&
+                !founding.member
+                  ? founding
+                  : null
+              }
               monthlyEquivalentCents={yearlyPrice ? Math.round(yearlyPrice.cents / 12) : null}
               term={cardTerm}
               action={action}
@@ -189,9 +203,9 @@ function AccountUpgrade({
           );
         })}
       </View>
+      <AllPlanLimits Row={FeatureRow} />
       {!connected ? (
         <>
-          <Text style={styles.note}>{HOSTED_USAGE_NOTE}</Text>
           <Text style={styles.note} testID="account-upgrade-sign-in-reason">
             {SIGN_IN_REASON}
           </Text>
@@ -227,7 +241,6 @@ function AccountUpgrade({
       ) : null}
       {!available ? <Text style={styles.note}>{CHECKOUT_UNAVAILABLE}</Text> : null}
       {connected ? <Text style={styles.note}>{BILLING_HELP_COPY}</Text> : null}
-      {connected ? <Text style={styles.note}>{HOSTED_USAGE_NOTE}</Text> : null}
       <View style={styles.policy}>
         <PrivacyPolicyLink />
       </View>
@@ -237,6 +250,7 @@ function AccountUpgrade({
 
 /** Monthly / Yearly choice. Shown only where the server reports a yearly price. */
 function TermToggle({ term, onChange }: { term: BillingTerm; onChange(term: BillingTerm): void }) {
+  const { t } = useTranslation();
   const monthly = useCallback(() => onChange("month"), [onChange]);
   const yearly = useCallback(() => onChange("year"), [onChange]);
   return (
@@ -247,7 +261,7 @@ function TermToggle({ term, onChange }: { term: BillingTerm; onChange(term: Bill
         onPress={monthly}
         testID="account-upgrade-term-month"
       >
-        Monthly
+        {t("planCard.monthly")}
       </Button>
       <Button
         variant={term === "year" ? "default" : "outline"}
@@ -255,7 +269,7 @@ function TermToggle({ term, onChange }: { term: BillingTerm; onChange(term: Bill
         onPress={yearly}
         testID="account-upgrade-term-year"
       >
-        Yearly
+        {t("planCard.yearly")}
       </Button>
     </View>
   );
@@ -309,6 +323,7 @@ function SubscriptionCancellation({ upgrade }: { upgrade: UpgradeController }) {
   const { cancelAtPeriodEnd, paidUntil, managing, cancel } = upgrade;
   const busyLabel = "Opening the billing portal...";
   const endsOn = formatBillingDate(paidUntil);
+  const founderCents = foundingMemberCents(upgrade.status);
   const keep = useCallback(() => setConfirming(false), []);
   const start = useCallback(() => setConfirming(true), []);
   const confirm = useCallback(() => {
@@ -331,6 +346,11 @@ function SubscriptionCancellation({ upgrade }: { upgrade: UpgradeController }) {
     <View style={styles.cancellation} testID="account-subscription-cancel">
       {confirming ? (
         <>
+          {founderCents !== null ? (
+            <Text style={styles.error} accessibilityRole="alert" testID="account-cancel-founding">
+              {foundingCancelWarning(founderCents)}
+            </Text>
+          ) : null}
           <Text style={styles.note}>{CANCEL_NO_REFUND_COPY}</Text>
           <View style={styles.cancelActions}>
             <Button variant="secondary" disabled={managing} onPress={keep}>
@@ -525,15 +545,17 @@ function ReferralPanel({
   );
 }
 
-/** The card's action label. An in-place upgrade has its own busy copy. */
-function planButtonLabel(action: PlanAction, planName: string, busy: boolean): string {
-  if (!busy) return `Upgrade to ${planName}`;
-  return action === "upgrade" ? "Confirming upgrade..." : "Starting checkout...";
+/** The card's action label key. An in-place upgrade has its own busy copy. */
+function planButtonKey(action: PlanAction, portalUpgrade: boolean, busy: boolean): string {
+  if (portalUpgrade) return busy ? "planCard.openingPortal" : "planCard.changeInPortal";
+  if (!busy) return "planCard.upgradeTo";
+  return action === "upgrade" ? "planCard.confirming" : "planCard.starting";
 }
 
 function PlanCard({
   plan,
   price,
+  founding,
   monthlyEquivalentCents,
   term,
   action,
@@ -548,6 +570,8 @@ function PlanCard({
 }: {
   plan: UpgradePlan;
   price: ReturnType<typeof planMonthlyPrice>;
+  /** Set only when this card's checkout is charged the founding price. */
+  founding: BillingFounding | null;
   /** Yearly cards show the monthly equivalent as secondary text. */
   monthlyEquivalentCents: number | null;
   term: BillingTerm;
@@ -559,23 +583,25 @@ function PlanCard({
   proratedUpgrade: boolean;
   /** An annual Premium term moves to Pro in the billing portal, not in place. */
   portalUpgrade: boolean;
-  onCheckout(tier: PaidTierId, interval: BillingTerm): void;
+  onCheckout(tier: PaidTierId, interval: BillingTerm, founding: boolean): void;
   onUpgrade(tier: PaidTierId): void;
   onPortal(): Promise<unknown>;
 }) {
   const press = useCallback(() => {
     if (portalUpgrade) void onPortal();
     else if (proratedUpgrade) onUpgrade(plan.tier);
-    else onCheckout(plan.tier, term);
-  }, [onCheckout, onPortal, onUpgrade, plan.tier, portalUpgrade, proratedUpgrade, term]);
+    else onCheckout(plan.tier, term, founding !== null);
+  }, [founding, onCheckout, onPortal, onUpgrade, plan.tier, portalUpgrade, proratedUpgrade, term]);
+  const { t } = useTranslation();
   const current = action === "current";
-  const parts = price ? monthlyPriceParts(price) : null;
-  const priceLead = plan.priceStartsAt ? "From " : "";
-  const footnote = parts
-    ? term === "year"
-      ? "Billed yearly, in USD."
-      : "Monthly billing, in USD."
-    : "Price and terms are confirmed on the secure checkout page.";
+  const parts = price
+    ? monthlyPriceParts(founding ? { cents: founding.priceCents, interval: "month" } : price)
+    : null;
+  const amount =
+    parts && plan.priceStartsAt ? t("planCard.fromPrice", { amount: parts.amount }) : parts?.amount;
+  const interval = t(term === "year" ? "planCard.perYear" : "planCard.perMonth");
+  let footnote = "planCard.priceAtCheckout";
+  if (parts) footnote = term === "year" ? "planCard.billedYearly" : "planCard.billedMonthly";
   return (
     <View
       style={[styles.plan, plan.recommended ? styles.planRecommended : null]}
@@ -584,35 +610,36 @@ function PlanCard({
       <View style={styles.planHeader}>
         <Text style={styles.planName}>{plan.name}</Text>
         <View style={styles.planBadges}>
-          {plan.recommended ? <StatusBadge label="RECOMMENDED" /> : null}
-          {current ? <StatusBadge label="Included" variant="success" /> : null}
+          {plan.recommended ? <StatusBadge label={t("planCard.recommended")} /> : null}
+          {current ? <StatusBadge label={t("planCard.included")} variant="success" /> : null}
         </View>
       </View>
       <Text style={styles.headline} testID={`account-upgrade-plan-${plan.tier}-headline`}>
-        {plan.headline}
-      </Text>
-      <Text style={styles.description} testID={`account-upgrade-plan-${plan.tier}-description`}>
-        {plan.description}
+        {t(`planCard.headline.${plan.tier}`)}
       </Text>
       {parts ? (
         <Text
           style={styles.price}
           testID={`account-upgrade-plan-${plan.tier}-price`}
-          accessibilityLabel={`${plan.priceStartsAt ? "From " : ""}${parts.amount} per ${term === "year" ? "year" : "month"}`}
+          accessibilityLabel={`${amount} ${interval}`}
         >
-          {priceLead}
-          {parts.amount}
-          <Text style={styles.priceInterval}>{` ${parts.interval}`}</Text>
+          {amount}
+          <Text style={styles.priceInterval}>{` ${interval}`}</Text>
+        </Text>
+      ) : null}
+      {founding && price ? (
+        <Text style={styles.note} testID={`account-upgrade-plan-${plan.tier}-founding`}>
+          {`Founding price, normally ${formatUsdCents(price.cents)}. ${founding.remaining} of ${founding.limit} left. Yours while you stay subscribed.`}
         </Text>
       ) : null}
       {monthlyEquivalentCents !== null ? (
         <Text style={styles.note} testID={`account-upgrade-plan-${plan.tier}-monthly-equivalent`}>
-          {`About ${formatUsdCents(monthlyEquivalentCents)} / month`}
+          {t("planCard.aboutMonthly", { amount: formatUsdCents(monthlyEquivalentCents) })}
         </Text>
       ) : null}
       {current ? (
         <Button variant="secondary" disabled>
-          Your current plan
+          {t("planCard.currentPlan")}
         </Button>
       ) : (
         <Button
@@ -620,44 +647,48 @@ function PlanCard({
           disabled={disabled}
           onPress={press}
         >
-          {portalUpgrade
-            ? busy
-              ? "Opening the billing portal..."
-              : `Change to ${plan.name} in the billing portal`
-            : planButtonLabel(action, plan.name, busy)}
+          {t(planButtonKey(action, portalUpgrade, busy), { plan: plan.name })}
         </Button>
       )}
       {action === "downgrade" ? (
         <Text style={styles.note} testID={`account-upgrade-plan-${plan.tier}-downgrade`}>
-          Available when your current paid period ends.
+          {t("planCard.downgrade")}
         </Text>
       ) : null}
       {action === "upgrade" && quote ? (
         <Text style={styles.credit} testID={`account-upgrade-plan-${plan.tier}-credit`}>
-          {`Upgrade to ${plan.name}: ${formatUsdCents(quote.priceCents)} − ${formatUsdCents(quote.creditCents)} unused Premium = ${formatUsdCents(quote.amountDueCents)} due`}
+          {t("planCard.credit", {
+            plan: plan.name,
+            price: formatUsdCents(quote.priceCents),
+            credit: formatUsdCents(quote.creditCents),
+            due: formatUsdCents(quote.amountDueCents),
+          })}
           {quote.leftoverCents > 0
-            ? ` (${formatUsdCents(quote.leftoverCents)} leftover credit is forfeited)`
+            ? t("planCard.leftover", { amount: formatUsdCents(quote.leftoverCents) })
             : ""}
         </Text>
       ) : null}
       {plan.lowerTierName ? (
-        <Text style={styles.leadIn}>{`Everything in ${plan.lowerTierName}, and:`}</Text>
+        <Text style={styles.leadIn}>
+          {t("planCard.everythingIn", { plan: plan.lowerTierName })}
+        </Text>
       ) : null}
       <View style={styles.features}>
-        {plan.features.map((feature) => (
-          <FeatureRow key={feature.label} feature={feature} />
+        {plan.highlights.map((feature) => (
+          <FeatureRow key={feature.key} feature={feature} />
         ))}
       </View>
-      <Text style={styles.footnote}>{footnote}</Text>
+      <Text style={styles.footnote}>{t(footnote)}</Text>
     </View>
   );
 }
 
 function FeatureRow({ feature }: { feature: PlanFeature }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.featureRow}>
       <ThemedFeatureGlyph included={feature.included} uniProps={featureIconMapping} />
-      <Text style={styles.featureLabel}>{feature.label}</Text>
+      <Text style={styles.featureLabel}>{t(`planCard.${feature.key}`, feature.values)}</Text>
     </View>
   );
 }
@@ -725,10 +756,6 @@ const styles = StyleSheet.create((theme) => ({
     color: theme.colors.foreground,
     fontSize: theme.fontSize["2xl"],
     fontWeight: theme.fontWeight.semibold,
-  },
-  description: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.sm,
   },
   price: {
     color: theme.colors.foreground,

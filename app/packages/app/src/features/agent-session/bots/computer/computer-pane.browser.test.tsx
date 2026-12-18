@@ -23,6 +23,16 @@ const botTerminal = vi.hoisted(() => ({
   },
 }));
 
+const watching = vi.hoisted(() => ({
+  view: null as null | { browserId: string; frame: unknown; paused: "secret" | null },
+  wanted: [] as boolean[],
+}));
+vi.mock("../../agent-browser-preview", () => ({
+  useAgentBrowserView: (_serverId: string, _agentId: string, wanted: boolean) => {
+    watching.wanted.push(wanted);
+    return wanted ? watching.view : null;
+  },
+}));
 vi.mock("./use-computer-activity", () => ({ useComputerActivity: () => activityRows.current }));
 vi.mock("./use-bot-terminal", () => ({ useBotTerminal: () => botTerminal.current }));
 // The real terminal renderer needs the whole app stack; here it is a stand-in that shows what it is given.
@@ -164,6 +174,8 @@ afterEach(async () => {
   await cleanup?.();
   cleanup = null;
   activityRows.current = [];
+  watching.view = null;
+  watching.wanted = [];
   botTerminal.current = { ...botTerminal.current, list: "ready", terminalId: "term1" };
 });
 
@@ -317,6 +329,37 @@ test("a denied or revoked screen names the problem and offers settings", async (
   await expect.element(page.getByText("Browser access is off", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Open Bot computer settings", exact: true }).click();
   expect(onOpenSettings).toHaveBeenCalledOnce();
+});
+
+test("without a browser grant there is no Take control, only the no access state", async () => {
+  const { ports } = fakePorts();
+  ports.screenshot.mockRejectedValue(new Error("BOT_LIVE_REVOKED"));
+  await mount({ ports, onOpenSettings: vi.fn() });
+  await expect.element(page.getByText("Browser access is off", { exact: true })).toBeVisible();
+  expect(document.querySelector('[data-testid="bot-computer-pane-action"]')).toBeNull();
+  expect(document.querySelector('[data-testid="bot-live-browser-placeholder"]')).toBeNull();
+  await expect
+    .element(page.getByRole("button", { name: "Open Bot computer settings", exact: true }))
+    .toBeVisible();
+});
+
+test("without a browser grant the agent's own browsing is shown watch-only", async () => {
+  const { ports } = fakePorts();
+  ports.screenshot.mockRejectedValue(new Error("BOT_LIVE_REVOKED"));
+  watching.view = { browserId: "tab1", frame, paused: null };
+  await mount({ ports });
+  await expect.element(page.getByRole("img", { name: "Browser screenshot" })).toBeVisible();
+  await expect.element(page.getByText(/^You are watching the tab the Bot is using/)).toBeVisible();
+  expect(document.querySelector('[data-testid="bot-computer-pane-action"]')).toBeNull();
+  expect(ports.take).not.toHaveBeenCalled();
+});
+
+test("with a browser grant the watch-only picture is never asked for", async () => {
+  const { ports } = fakePorts();
+  await mount({ ports });
+  await expect.element(page.getByText("The Bot has control.", { exact: true })).toBeVisible();
+  await expect.element(page.getByRole("img", { name: "Browser screenshot" })).toBeVisible();
+  expect(watching.wanted).not.toContain(true);
 });
 
 test("a failed load offers Try again and re-reads the host", async () => {

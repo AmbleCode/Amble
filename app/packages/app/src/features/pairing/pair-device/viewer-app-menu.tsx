@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { UserPlus } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -67,6 +68,7 @@ export function ViewerAppMenu(props: {
   serverId: string;
   workspaceId: string;
   onInvite?: () => void;
+  sharedContent?: boolean;
 }) {
   return <ViewerAppMenuOwner key={`${props.serverId}:${props.workspaceId}`} {...props} />;
 }
@@ -75,10 +77,12 @@ function ViewerAppMenuOwner({
   serverId,
   workspaceId,
   onInvite,
+  sharedContent,
 }: {
   serverId: string;
   workspaceId: string;
   onInvite?: () => void;
+  sharedContent?: boolean;
 }) {
   const close = useDropdownMenuClose();
   const connected = useHostRuntimeIsConnected(serverId);
@@ -255,6 +259,7 @@ function ViewerAppMenuOwner({
     <>
       <ShareInviteAction
         available={Boolean(onInvite)}
+        sharedContent={sharedContent}
         local={local}
         disabled={busy || preview.pending}
         onSelect={invite}
@@ -295,24 +300,31 @@ function ShareInviteAction({
   local,
   disabled,
   onSelect,
+  sharedContent,
 }: {
   available: boolean;
   local: boolean;
   disabled: boolean;
   onSelect: () => void;
+  sharedContent?: boolean;
 }) {
+  const { t } = useTranslation();
   if (available) {
     return (
       <DropdownMenuItem
         testID="viewer-app-invite"
         leading={inviteIcon}
         description={
-          disabled ? "Wait for the current change to finish." : "Create an invitation for someone."
+          sharedContent
+            ? undefined
+            : disabled
+              ? "Wait for the current change to finish."
+              : "Create an invitation for someone."
         }
         onSelect={onSelect}
         disabled={disabled}
       >
-        Share app…
+        {sharedContent ? t("sharedContent.title") : "Share app…"}
       </DropdownMenuItem>
     );
   }

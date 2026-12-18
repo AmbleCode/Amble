@@ -16,7 +16,7 @@ export const emptyHostDocument = (): BotDocument => ({
  * computer's rows are merged into.
  */
 const DEVICE_LOCAL_BOT_KEYS = ["readAloud", "voice"] as const;
-const DEVICE_LOCAL_CHAT_KEYS = ["archivedAt"] as const;
+const DEVICE_LOCAL_CHAT_KEYS = ["archivedAt", "continues"] as const;
 
 function withoutKeys<T extends object>(row: T, keys: readonly string[]): T {
   if (!keys.some((key) => key in row)) return row;

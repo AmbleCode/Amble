@@ -21,6 +21,7 @@ export function DotMascot({
   size,
   choice,
   look,
+  still = false,
 }: {
   identity: string;
   small?: boolean;
@@ -29,6 +30,8 @@ export function DotMascot({
   choice?: string;
   /** Draw with this look instead of the global one (the picker previews pets, never orbs). */
   look?: DrawableBotLookId;
+  /** Hold the pet's idle frame: for small icons in long lists. Orbs and dots are already still. */
+  still?: boolean;
 }) {
   const saved = useMascotChoice(identity);
   const chosen = choice ?? saved;
@@ -37,7 +40,14 @@ export function DotMascot({
   const style = useMemo(() => mascotStyle(size, small), [size, small]);
   if (source.kind === "sheet" || source.kind === "catalog") {
     const { pet } = source;
-    return <AnimatedPet spritesheetUrl={pet.spritesheetUrl} state={petState} size={style.width} />;
+    return (
+      <AnimatedPet
+        spritesheetUrl={pet.spritesheetUrl}
+        state={petState}
+        size={style.width}
+        still={still}
+      />
+    );
   }
   if (source.kind === "orb") {
     return <OrbMascot paletteIndex={source.paletteIndex} size={style.width} state={petState} />;

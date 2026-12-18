@@ -15,7 +15,8 @@ vi.mock("@/constants/platform", async (original) => ({
   getIsElectron: () => true,
   isWeb: true,
 }));
-vi.mock("@/desktop/browser/proxy", () => ({
+vi.mock("@/desktop/browser/proxy", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useHostBrowserProxy: () => ({
     kind: "connecting",
     partition: null,
@@ -23,7 +24,8 @@ vi.mock("@/desktop/browser/proxy", () => ({
     effectiveRoutingMode: "local",
   }),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: vi.fn(),
   useHostRuntimeSnapshot: () => null,
   useHostRuntimeIsConnected: () => true,
@@ -33,7 +35,8 @@ vi.mock("@/runtime/host-runtime", () => ({
 vi.mock("@/features/verification/recorded-checks", () => ({
   useRecordedChecks: () => ({ available: false, disabledReason: null, open() {}, sheet: null }),
 }));
-vi.mock("@/contexts/toast-context", () => ({
+vi.mock("@/contexts/toast-context", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => ({ show: vi.fn(), error: vi.fn() }),
 }));
 vi.mock("expo-router", () => ({

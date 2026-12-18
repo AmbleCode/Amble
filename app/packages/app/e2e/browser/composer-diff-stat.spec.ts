@@ -13,6 +13,12 @@ import {
   attachFileFromMenu,
 } from "../support/helpers/composer";
 import { ensureExplorerSidebar, openFilesPanel } from "../support/helpers/workspace-tabs";
+import {
+  closeMobileAgentSidebar,
+  expectMobileAgentSidebarHidden,
+  expectMobileAgentSidebarVisible,
+  openMobileAgentSidebar,
+} from "../support/helpers/sidebar";
 
 test.use({ e2eSidebarRows: ["history"] });
 
@@ -516,6 +522,11 @@ test.describe("send review feedback", () => {
         await openReviewDiff(page, workspace);
         await closeAgentTab(page, historical.id);
         await openAgentRoute(page, { workspaceId: workspace.workspaceId, agentId: second.id });
+        // The route opens its agent once the workspace has loaded, over any tab picked before that.
+        await expect(page.getByTestId(`workspace-tab-agent_${second.id}`)).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
         await selectDiffTab(page);
         await addSavedReview(page, "Review for second agent");
       });
@@ -937,12 +948,12 @@ test.describe("touch composer tracks", () => {
       await expect.poll(() => trackScrollOffset(track)).toBeLessThanOrEqual(1);
       await swipeComposerTracks(page, touch, "left");
       await expect.poll(() => trackScrollOffset(track)).toBeGreaterThan(0);
-      await expect(page.getByTestId("sidebar-sessions")).not.toBeInViewport();
+      await expectMobileAgentSidebarHidden(page);
       await expect(page.getByTestId("workspace-explorer-sidebar")).not.toBeInViewport();
-      await page.getByRole("button", { name: "Open menu" }).click();
-      await expect(page.getByTestId("sidebar-sessions")).toBeInViewport({ ratio: 1 });
-      await page.getByTestId("sidebar-close").click();
-      await expect(page.getByTestId("sidebar-sessions")).not.toBeInViewport();
+      await openMobileAgentSidebar(page);
+      await expectMobileAgentSidebarVisible(page);
+      await closeMobileAgentSidebar(page);
+      await expectMobileAgentSidebarHidden(page);
       await expect(changes).toBeInViewport();
       await changes.click();
       await expect(

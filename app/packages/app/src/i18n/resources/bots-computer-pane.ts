@@ -43,6 +43,8 @@ const botsComputerPaneBase = {
       noGrant:
         "The Bot has no browser access on this computer. Allow it in the Bot’s computer settings.",
       failed: "Nothing changed. Check the computer’s connection and try again.",
+      watching:
+        "You are watching the tab the Bot is using. To take control, allow browser access in the Bot’s computer settings.",
       screenshots:
         "You are viewing screenshots. Taking control pauses the Bot while you work in the browser tab.",
       helpDefault: "Take control to help, then hand back.",
@@ -145,6 +147,8 @@ const botsComputerPaneBase = {
       noGrant:
         "El Bot no tiene acceso al navegador en este ordenador. Permítelo en los ajustes del ordenador del Bot.",
       failed: "No cambió nada. Comprueba la conexión del ordenador e inténtalo de nuevo.",
+      watching:
+        "Estás viendo la pestaña que usa el Bot. Para tomar el control, permite el acceso al navegador en los ajustes del ordenador del Bot.",
       screenshots:
         "Estás viendo capturas de pantalla. Al tomar el control, el Bot se pausa mientras trabajas en la pestaña del navegador.",
       helpDefault: "Toma el control para ayudar y luego devuélvelo.",
@@ -251,6 +255,8 @@ const botsComputerPaneBase = {
       noGrant:
         "Le Bot n’a pas accès au navigateur sur cet ordinateur. Autorisez-le dans les réglages de l’ordinateur du Bot.",
       failed: "Rien n’a changé. Vérifiez la connexion de l’ordinateur et réessayez.",
+      watching:
+        "Vous regardez l’onglet utilisé par le Bot. Pour prendre le contrôle, autorisez l’accès au navigateur dans les réglages de l’ordinateur du Bot.",
       screenshots:
         "Vous voyez des captures d’écran. Prendre le contrôle met le Bot en pause pendant que vous travaillez dans l’onglet du navigateur.",
       helpDefault: "Prenez le contrôle pour aider, puis rendez-le.",
@@ -357,6 +363,8 @@ const botsComputerPaneBase = {
       denied: "وحده مالك هذا الكمبيوتر يستطيع مشاهدة شاشة Bot أو التحكم بها.",
       noGrant: "ليس لدى Bot وصول إلى المتصفح على هذا الكمبيوتر. اسمح به من إعدادات كمبيوتر Bot.",
       failed: "لم يتغير شيء. تحقق من اتصال الكمبيوتر ثم حاول مرة أخرى.",
+      watching:
+        "أنت تشاهد علامة التبويب التي يستخدمها Bot. لتتولى التحكم، اسمح بالوصول إلى المتصفح من إعدادات كمبيوتر Bot.",
       screenshots:
         "تشاهد لقطات شاشة. عند تولّي التحكم يتوقف Bot مؤقتًا بينما تعمل في علامة تبويب المتصفح.",
       helpDefault: "تولَّ التحكم للمساعدة ثم أعده.",
@@ -457,6 +465,8 @@ const botsComputerPaneBase = {
       noGrant:
         "この Bot はこのコンピューターでブラウザーにアクセスできません。Bot のコンピューター設定で許可してください。",
       failed: "何も変更されていません。コンピューターの接続を確認して、もう一度お試しください。",
+      watching:
+        "Bot が使用中のタブを表示しています。操作を引き継ぐには、Bot のコンピューター設定でブラウザーへのアクセスを許可してください。",
       screenshots:
         "スクリーンショットを表示しています。操作を引き継ぐと、ブラウザータブで作業する間 Bot は一時停止します。",
       helpDefault: "操作を引き継いで手伝い、終わったら戻してください。",
@@ -559,6 +569,8 @@ const botsComputerPaneBase = {
       noGrant:
         "이 Bot은 이 컴퓨터에서 브라우저에 접근할 수 없습니다. Bot의 컴퓨터 설정에서 허용하세요.",
       failed: "변경된 내용이 없습니다. 컴퓨터 연결을 확인한 후 다시 시도하세요.",
+      watching:
+        "Bot이 사용 중인 탭을 보고 있습니다. 제어권을 가져오려면 Bot의 컴퓨터 설정에서 브라우저 접근을 허용하세요.",
       screenshots:
         "스크린샷을 보고 있습니다. 제어권을 가져오면 브라우저 탭에서 작업하는 동안 Bot이 일시 중지됩니다.",
       helpDefault: "제어권을 가져와 도와준 다음 돌려주세요.",
@@ -660,6 +672,8 @@ const botsComputerPaneBase = {
       noGrant:
         "O Bot não tem acesso ao navegador neste computador. Permita nas configurações do computador do Bot.",
       failed: "Nada mudou. Verifique a conexão do computador e tente novamente.",
+      watching:
+        "Você está vendo a aba que o Bot está usando. Para assumir o controle, permita o acesso ao navegador nas configurações de computador do Bot.",
       screenshots:
         "Você está vendo capturas de tela. Ao assumir o controle, o Bot pausa enquanto você trabalha na aba do navegador.",
       helpDefault: "Assuma o controle para ajudar e depois devolva.",
@@ -764,6 +778,8 @@ const botsComputerPaneBase = {
       noGrant:
         "У Bot нет доступа к браузеру на этом компьютере. Разрешите его в настройках компьютера Bot.",
       failed: "Ничего не изменилось. Проверьте подключение компьютера и повторите попытку.",
+      watching:
+        "Вы смотрите вкладку, которую использует Bot. Чтобы взять управление, разрешите доступ к браузеру в настройках компьютера Bot.",
       screenshots:
         "Вы видите снимки экрана. Когда вы берёте управление, Bot приостанавливается, пока вы работаете во вкладке браузера.",
       helpDefault: "Возьмите управление, чтобы помочь, затем верните его.",
@@ -867,6 +883,7 @@ const botsComputerPaneBase = {
       denied: "只有这台电脑的所有者可以查看或控制 Bot 的屏幕。",
       noGrant: "Bot 在这台电脑上没有浏览器访问权限。请在 Bot 的电脑设置中允许。",
       failed: "没有任何更改。请检查电脑的连接后重试。",
+      watching: "你正在观看 Bot 使用的标签页。要接管控制，请在 Bot 的电脑设置中允许浏览器访问。",
       screenshots: "你看到的是屏幕截图。接管控制后，你在浏览器标签页中操作时 Bot 会暂停。",
       helpDefault: "接管控制来帮忙，然后交还。",
       youPaused: "在你交还控制之前，Bot 会暂停。",
@@ -964,6 +981,8 @@ const botsComputerPaneBase = {
       noGrant:
         "Bot не має доступу до браузера на цьому комп’ютері. Дозвольте його в налаштуваннях комп’ютера Bot.",
       failed: "Нічого не змінилося. Перевірте підключення комп’ютера й повторіть спробу.",
+      watching:
+        "Ви дивитеся вкладку, яку використовує Bot. Щоб перейняти керування, дозвольте доступ до браузера в налаштуваннях комп’ютера Bot.",
       screenshots:
         "Ви бачите знімки екрана. Коли ви берете керування, Bot призупиняється, поки ви працюєте у вкладці браузера.",
       helpDefault: "Візьміть керування, щоб допомогти, а потім поверніть його.",

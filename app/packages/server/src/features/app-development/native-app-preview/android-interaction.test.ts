@@ -77,11 +77,39 @@ test("uses the exact leased serial and fixed input commands", async () => {
   ]);
 });
 
-test("rejects text injection and target substitution", async () => {
-  const textRig = rig();
+test("types shell punctuation as literal text", async () => {
+  const { session, commands, adapter } = rig();
+  await adapter.sendInput(
+    envelope(session, { kind: "text", text: "it's (a) & b; $(reboot) `x` | 100%s\nok" }),
+  );
+  expect(commands.map((args) => args.slice(4))).toEqual([
+    ["text", "'it'\\''s%s(a)%s&%sb;%s$(reboot)%s`x`%s|%s100%'"],
+    ["text", "'s'"],
+    ["keyevent", "66"],
+    ["text", "'ok'"],
+  ]);
+});
+
+test("refuses text the virtual keyboard cannot type, before sending anything", async () => {
+  const { session, commands, adapter } = rig();
   await expect(
-    textRig.adapter.sendInput(envelope(textRig.session, { kind: "text", text: "ok;reboot" })),
-  ).rejects.toThrow("ANDROID_INTERACTION_INVALID");
+    adapter.sendInput(envelope(session, { kind: "text", text: "hello\nJosé" })),
+  ).rejects.toThrow("NATIVE_INPUT_REFUSED:text-unsupported");
+  await expect(
+    adapter.sendInput(envelope(session, { kind: "text", text: "a\n".repeat(40) }, 1)),
+  ).rejects.toThrow("NATIVE_INPUT_REFUSED:text-too-long");
+  expect(commands).toEqual([]);
+  expect(session.signal.aborted).toBe(false);
+});
+
+test("splits long text into bounded commands", async () => {
+  const { session, commands, adapter } = rig();
+  await adapter.sendInput(envelope(session, { kind: "text", text: "'".repeat(1200) }));
+  expect(commands).toHaveLength(3);
+  expect(Math.max(...commands.map((args) => args.at(-1)!.length))).toBeLessThanOrEqual(4096);
+});
+
+test("rejects target substitution", async () => {
   const { session, adapter } = rig({ verify: async () => false });
   await expect(
     adapter.sendInput(
@@ -156,7 +184,7 @@ test("captures only bounded PNGs and rejects revocation during capture", async (
     }),
   ).rejects.toThrow("ANDROID_INTERACTION_CANCELLED");
   const bounded = rig({
-    runBinary: async () => ({ exitCode: 0, bytes: png(2, 3, 4 * 1024 * 1024 + 1) }),
+    runBinary: async () => ({ exitCode: 0, bytes: png(2, 3, 16 * 1024 * 1024 + 1) }),
   });
   await expect(
     bounded.adapter.captureFrame({

@@ -57,7 +57,7 @@ const online = (serverId: string, botsDocument = true) => ({
   botsDocument,
 });
 
-describe("the host the new layout reads from", () => {
+describe("the host Bots reads from", () => {
   it("is the open Bot's computer when it is reachable and keeps Bots", () => {
     const saved = data({
       dots: [dot("writer")],

@@ -260,8 +260,11 @@ async function withToolbarPlugin(
           await expect(page.getByTestId("agent-features-sheet")).toHaveCount(0);
         }),
       startRecordingDensity: () =>
-        test.step("record which density each frame paints", () =>
-          page.evaluate(() => {
+        test.step("record which density each frame paints", async () => {
+          // The plugin's items are measured after the toolbar first paints. Start from the settled
+          // tight density so that late measurement is not counted as a flip of the widening.
+          await expect(agentFeaturesButton(page)).toBeVisible({ timeout: 30_000 });
+          await page.evaluate(() => {
             const frames: boolean[] = [];
             const paint = () => {
               frames.push(
@@ -271,7 +274,8 @@ async function withToolbarPlugin(
             };
             window.requestAnimationFrame(paint);
             Object.assign(window, { __densityFrames: frames });
-          })),
+          });
+        }),
       expectAtMostOneDensityChange: () =>
         test.step("the density changed once at most", async () => {
           const changes = await page.evaluate(() => {

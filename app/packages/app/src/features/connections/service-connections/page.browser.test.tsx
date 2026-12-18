@@ -50,6 +50,7 @@ vi.mock("@/constants/layout", async (importOriginal) => {
 });
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: vi.fn(async () => true) }));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: vi.fn(async () => undefined) }));
+vi.mock("./access-overview", () => ({ AccessOverview: () => null }));
 vi.mock("@/features/connections/connectors/use-connectors", () => ({
   useConnectorsPort: () => ({}),
 }));
@@ -69,6 +70,7 @@ vi.mock("@/features/chat-agents/slack-agent", () => ({
   SlackAgentSection: () => <div data-testid="slack-agent" />,
 }));
 vi.mock("@/features/chat-agents/channel-agent", () => ({
+  channelPlatformName: (platform: string) => platform,
   ChannelAgentSection: () => <div data-testid="channel-agent" />,
 }));
 vi.mock("@/desktop/hooks/use-integration-connections", () => ({
@@ -346,8 +348,10 @@ describe("ServiceConnectionsPage layout", () => {
     const grid = group.querySelector<HTMLElement>('[data-testid="service-connections-grid"]');
     const cards = Array.from(grid?.children ?? []) as HTMLElement[];
     expect(cards.length).toBe(2);
-    const [left, right] = cards.map((card) => card.getBoundingClientRect());
-    expect(Math.abs(left!.top - right!.top)).toBeLessThan(2);
+    const rects = () => cards.map((card) => card.getBoundingClientRect());
+    // The grid sizes itself from its measured width, which can take more than two frames.
+    await expect.poll(() => Math.abs(rects()[0]!.top - rects()[1]!.top)).toBeLessThan(2);
+    const [left, right] = rects();
     expect(Math.abs(left!.height - right!.height)).toBeLessThan(2);
     expect(Math.round(right!.left - left!.right)).toBe(16);
     expect(left!.width).toBeGreaterThan(400);

@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
+import { isVideoFilePath } from "@/features/file-previews/local-video-preview/policy";
 import { filePanelCatalog } from "./catalog";
 import { buildFilePanelSettingsRows } from "./settings/rows";
 import { resolveFilePanel, type FilePanelCandidate, type FilePanelFile } from "./resolve";
@@ -107,6 +108,15 @@ describe("built-in file panels", () => {
       for (const kind of ["binary", "text"] as const) {
         expect(candidateIds({ path, kind })).toEqual([panel]);
         expect(panelId({ path, kind })).toBe(panel);
+      }
+    }
+  });
+
+  it("opens video files in the player, whatever the host calls them", () => {
+    for (const path of ["clip.mp4", "clip.M4V", "clip.mov", "clip.webm", "clip.ogv"]) {
+      expect(isVideoFilePath(path)).toBe(true);
+      for (const kind of ["binary", "text"] as const) {
+        expect(candidateIds({ path, kind })).toEqual(["builtin:video"]);
       }
     }
   });

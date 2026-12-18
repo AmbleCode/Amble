@@ -25,7 +25,8 @@
       }
     ],
     "agentUses": [
-      "Inspect clips and capabilities, apply timeline edits, undo or redo changes, and start or check an export while the editor is available."
+      "Inspect clips and capabilities, apply timeline edits, undo or redo changes, and start or check an export while the editor is available.",
+      "Detect captions, silences and beats in a clip from chat while the editor panel is open, then apply the result as one undoable edit."
     ]
   }
 }

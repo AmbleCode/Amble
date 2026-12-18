@@ -1,36 +1,8 @@
-import { RefreshCw } from "lucide-react-native";
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { EditingTextInput } from "@/components/ui/text-input";
-
-export function PairedDevicesHeader({
-  busy,
-  refreshing,
-  onRefresh,
-}: {
-  busy: boolean;
-  refreshing: boolean;
-  onRefresh: () => void;
-}) {
-  return (
-    <View style={styles.listHeader}>
-      <Text accessibilityRole="header" style={styles.heading}>
-        Paired Devices
-      </Text>
-      <Button
-        variant="outline"
-        size="sm"
-        leftIcon={RefreshCw}
-        loading={refreshing}
-        disabled={busy}
-        onPress={onRefresh}
-      >
-        Refresh devices
-      </Button>
-    </View>
-  );
-}
 
 export function OwnerDeviceInvitationForm({
   label,
@@ -48,19 +20,20 @@ export function OwnerDeviceInvitationForm({
   /** A limited device (ADR-0426), whose access is what the switches above say. */
   limited?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.stack}>
       <Text style={styles.text}>
-        {limited
-          ? "This device gets only what is switched on above. You can change that later."
-          : "Owners can use every project, agent, file, terminal and computer setting. This grants full access to this computer."}
+        {t(limited ? "deviceList.add.limitedFormText" : "deviceList.add.ownerFormText")}
       </Text>
-      <Text style={styles.heading}>2 · Name the device</Text>
+      <Text style={styles.heading}>{t("deviceList.add.stepName")}</Text>
       <EditingTextInput
-        accessibilityLabel={limited ? "Limited device name" : "Full Access device name"}
+        accessibilityLabel={t(
+          limited ? "deviceList.add.limitedNameLabel" : "deviceList.add.fullNameLabel",
+        )}
         maxLength={80}
         editable={!busy}
-        placeholder="e.g. Jon's laptop"
+        placeholder={t("deviceList.add.namePlaceholder")}
         initialValue={label}
         onChangeText={onLabel}
         style={styles.input}
@@ -70,7 +43,7 @@ export function OwnerDeviceInvitationForm({
         disabled={busy || !label.trim()}
         onPress={onApprove}
       >
-        {issued ? "Create new pairing link" : "Create pairing link"}
+        {t(issued ? "deviceList.add.createNewLink" : "deviceList.add.createLink")}
       </Button>
     </View>
   );
@@ -78,14 +51,6 @@ export function OwnerDeviceInvitationForm({
 
 const styles = StyleSheet.create((theme) => ({
   stack: { gap: theme.spacing[3] },
-  listHeader: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: theme.spacing[3],
-    marginTop: theme.spacing[3],
-  },
   heading: { color: theme.colors.foreground, fontWeight: theme.fontWeight.semibold },
   text: { color: theme.colors.foreground },
   input: {

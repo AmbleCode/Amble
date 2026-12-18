@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
   s.name           = 'AmbleClientPreview'
   s.version        = '0.1.0'
-  s.summary        = 'Lyre client preview and local host discovery'
-  s.description    = 'Provides the existing Lyre client preview bridge and bounded DNS-SD discovery.'
+  s.summary        = 'Amble client preview and local host discovery'
+  s.description    = 'Provides the existing Amble client preview bridge and bounded DNS-SD discovery.'
   s.license        = 'Apache-2.0'
   s.author         = 'Amble Contributors'
   s.homepage       = 'https://www.amblecode.com'

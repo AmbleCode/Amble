@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -14,9 +15,14 @@ export function resolveBundledSkillsDir(moduleUrl: string | URL = import.meta.ur
   return candidates.find((candidate) => existsSync(candidate)) ?? candidates[0]!;
 }
 
+export function resolveSkillLibraryDir(moduleUrl: string | URL = import.meta.url): string {
+  return path.join(path.dirname(resolveBundledSkillsDir(moduleUrl)), "skill-library");
+}
+
 export function resolveSkillTargets(home: string = os.homedir()): SkillTargets {
   return {
     sourceDir: resolveBundledSkillsDir(),
+    libraryDir: resolveSkillLibraryDir(),
     // Append new install roots to the end — transaction backups reference roots
     // by index, so existing positions must remain stable across upgrades.
     installDirs: [

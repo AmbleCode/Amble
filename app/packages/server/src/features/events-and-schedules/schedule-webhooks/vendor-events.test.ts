@@ -4,9 +4,13 @@ import {
   LINEAR_TIMESTAMP_TOLERANCE_MS,
   VENDOR_BODY_LIMIT_BYTES,
   VendorEventError,
+  admitsSender,
   deriveEventName,
   matchesTrigger,
+  needsSenders,
   publicVendor,
+  senderOf,
+  sendersFit,
   summarizeEvent,
   verifyVendorDelivery,
   type VendorHeaders,
@@ -234,4 +238,68 @@ it("public view never contains the secret", () => {
   const view = publicVendor({ provider: "github", secret: SECRET, events: ["ping"], filters: {} });
   expect(JSON.stringify(view)).not.toContain(SECRET);
   expect(view.hasSecret).toBe(true);
+});
+
+it("admits nobody without a list, everyone only by the wildcard", () => {
+  const someone = { id: "octo", association: "MEMBER" };
+  for (const senders of [undefined, {}, { users: [] }]) {
+    expect(needsSenders({ provider: "github", senders })).toBe(true);
+    expect(admitsSender({ provider: "github", senders }, someone)).toBe(false);
+    expect(admitsSender({ provider: "linear", senders }, someone)).toBe(false);
+  }
+  const anyone = { users: ["*"] };
+  expect(admitsSender({ provider: "github", senders: anyone }, someone)).toBe(true);
+  // An event with no actor is admitted only by the wildcard.
+  const nobody = { id: undefined, association: undefined };
+  expect(admitsSender({ provider: "linear", senders: anyone }, nobody)).toBe(true);
+  expect(admitsSender({ provider: "linear", senders: { users: ["u1"] } }, nobody)).toBe(false);
+  // Sentry names nobody: the signing secret alone decides.
+  expect(needsSenders({ provider: "sentry" })).toBe(false);
+  expect(admitsSender({ provider: "sentry" }, nobody)).toBe(true);
+});
+it("narrows by name and by association together", () => {
+  const senders = { users: ["Octo"], associations: ["MEMBER" as const] };
+  const admits = (id: string, association?: string) =>
+    admitsSender({ provider: "github", senders }, { id, association });
+  expect(admits("octo", "MEMBER")).toBe(true);
+  expect(admits("octo", "NONE")).toBe(false);
+  expect(admits("octo")).toBe(false);
+  expect(admits("other", "MEMBER")).toBe(false);
+  // Linear ids are compared exactly.
+  expect(
+    admitsSender(
+      { provider: "linear", senders: { users: ["ab-1"] } },
+      { id: "AB-1", association: undefined },
+    ),
+  ).toBe(false);
+});
+it("reads an association only for the person who wrote the object", () => {
+  const issue = { user: { login: "author" }, author_association: "OWNER" };
+  expect(senderOf("github", "issues.opened", { sender: { login: "author" }, issue })).toEqual({
+    id: "author",
+    association: "OWNER",
+  });
+  // Someone else acting on the owner's issue is not the owner.
+  expect(senderOf("github", "issues.closed", { sender: { login: "other" }, issue })).toEqual({
+    id: "other",
+    association: undefined,
+  });
+  expect(
+    senderOf("github", "issue_comment.created", {
+      sender: { login: "other" },
+      issue,
+      comment: { user: { login: "other" }, author_association: "NONE" },
+    }),
+  ).toEqual({ id: "other", association: "NONE" });
+  expect(senderOf("linear", "issue.created", { actor: { id: "u1" } }).id).toBe("u1");
+});
+it("refuses a rule that could never be answered", () => {
+  const associations = { associations: ["MEMBER" as const] };
+  const fit = (provider: "github" | "linear" | "sentry", events: string[]) =>
+    sendersFit({ provider, events, senders: associations });
+  expect(fit("github", ["issues.opened", "pull_request"])).toBe(true);
+  expect(fit("github", ["issues.opened", "push"])).toBe(false);
+  expect(fit("github", ["workflow_run.completed"])).toBe(false);
+  expect(fit("linear", ["issue.created"])).toBe(false);
+  expect(sendersFit({ provider: "sentry", events: ["a"], senders: { users: ["*"] } })).toBe(false);
 });

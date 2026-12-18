@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFile } from "node:fs/promises";
 import { execCommand } from "../utils/spawn.js";
 import {
@@ -57,13 +58,7 @@ export function createTerminalWorkerProcessInspector(
   return {
     reportsSessions: platform === "linux",
     reportsBirthTimes: platform !== "win32",
-    inspect: (pid) =>
-      platform === "win32"
-        ? Promise.resolve({
-            status: "error",
-            error: new Error("Windows terminal programs have no birth times"),
-          })
-        : table.inspect(pid),
+    inspect: (pid) => table.inspect(pid),
     listProcesses: () =>
       platform === "win32" ? Promise.resolve([]) : listPosixProcesses(commandRunner, platform),
     readEnvironment: (pid) => readLinuxEnvironment(platform, pid),

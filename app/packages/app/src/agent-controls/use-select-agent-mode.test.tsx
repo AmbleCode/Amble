@@ -22,7 +22,10 @@ vi.mock("@/hooks/use-form-preferences", () => ({
   useFormPreferences: () => ({ updatePreferences }),
   mergeProviderPreferences: (input: unknown) => input,
 }));
-vi.mock("@/contexts/toast-context", () => ({ useToast: () => ({ error: toastError }) }));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = { useToast: () => ({ error: toastError }) };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/utils/provider-notice-toast", () => ({ showProviderNoticeToast: () => {} }));
 vi.mock("@/utils/error-messages", () => ({ toErrorMessage: (error: Error) => error.message }));
 

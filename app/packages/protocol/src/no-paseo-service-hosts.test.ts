@@ -18,20 +18,21 @@ const SKIP_DIRS = new Set(["node_modules", "dist", ".artifacts", "fixtures"]);
 // Third-party notices name an upstream registry as attribution for a bundled component; that is
 // text shown to people, not a network default.
 const ATTRIBUTION_ONLY = new Set(["legal-text.generated.ts"]);
-const FORBIDDEN = /\b(?:app|plugins|hub|relay|api)\.paseo\.sh\b/u;
-// Owner decision 2026-11-30: Amble keeps the third-party plugin registry as the default until it has its
-// own plugin suite. Exactly this one declaration is allowed; any other mention still fails.
+// Any host under paseo.sh: services, docs and the plugin list. Amble uses its own for each.
+const FORBIDDEN = /\b(?:[a-z0-9-]+\.)?paseo\.sh\b/u;
+// Plugin ties cut for 0.2.7 (owner, 2026-12-15): no default plugin registry belongs to another project.
 const ALLOWED_LINES = new Map([
-  [
-    path.join("protocol", "src", "plugin-registry.ts"),
-    'export const DEFAULT_PLUGIN_REGISTRY_URL = "https://plugins.paseo.sh";',
-  ],
   // Upstream's doc comment for the offer parser names its own app host as an example URL shape.
   // The parser reads only the `#offer=` fragment and has no default host. The file stays at
   // upstream's bytes, so that one comment line is allowed here.
   [
     path.join("protocol", "src", "connection-offer-wire.ts"),
     " * Parse a pairing-offer URL of the form `https://app.paseo.sh/#offer=<base64url>`.",
+  ],
+  // The check that stops an older install's saved registry address from ever being contacted.
+  [
+    path.join("server", "src", "server", "plugins", "managed-source", "registry.ts"),
+    '    return host === "paseo.sh" || host.endsWith(".paseo.sh");',
   ],
 ]);
 

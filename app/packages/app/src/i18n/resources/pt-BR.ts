@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { heldQueueResources } from "./held-queue";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
 import { dependencyAlertsResources } from "./dependency-alerts";
@@ -8,6 +9,7 @@ import { pluginSettings } from "./plugin-settings";
 export const ptBR: TranslationResources = {
   dependencyAlerts: dependencyAlertsResources["pt-BR"],
   publicLinks: publicLinkResources["pt-BR"],
+  heldQueue: heldQueueResources["pt-BR"],
   pluginCombobox: {
     searching: "Pesquisando…",
     empty: "Nenhum resultado",
@@ -54,6 +56,7 @@ export const ptBR: TranslationResources = {
       search: "Buscar",
       select: "Selecionar",
       selectAll: "Selecionar tudo",
+      restart: "Reiniciar",
     },
     placeholders: {
       search: "Buscar...",
@@ -224,6 +227,8 @@ export const ptBR: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "Remova os anexos para executar /{{command}}.",
       failedToSend: "Falha ao enviar mensagem",
+      remoteAccountNeedsManagement:
+        "Este dispositivo precisa de gerenciamento do host para usar essa conta neste computador. Conceda em Amble, em Configurações > Dispositivos.",
       failedToCreateAgent: "Falha ao criar agente",
       noHostSelected: "Nenhum host selecionado",
       initialPromptRequired: "O prompt inicial é obrigatório",
@@ -240,6 +245,7 @@ export const ptBR: TranslationResources = {
     clientCommands: {
       archiveAgent: "Arquivar o agente atual",
       freshDraft: "Arquivar este agente e iniciar um novo rascunho",
+      sideQuestion: "Fazer uma pergunta à parte sem adicioná-la a esta conversa",
       sendLater: "Agendar esta mensagem para um horário ou quando o uso voltar",
     },
     github: {
@@ -584,8 +590,10 @@ export const ptBR: TranslationResources = {
     linkActions: {
       openInPaseo: "Abrir no Amble",
       openInDefaultBrowser: "Abrir no navegador padrão",
+      openInExternalApp: "Abrir em aplicativo externo",
       copyLink: "Copiar link",
       linkCopiedLabel: "Link",
+      openFailed: "Não foi possível abrir o link",
     },
     fileActions: {
       revealInFiles: "Mostrar em Arquivos",
@@ -1307,6 +1315,10 @@ export const ptBR: TranslationResources = {
         generic: "Configure o {{brand}} neste host para usar seus recursos.",
       },
     },
+    status: {
+      serviceRunning: "Serviço {{name}} em execução",
+      serviceUnhealthy: "Serviço {{name}} com problemas",
+    },
   },
   workspaceLabels: {
     title: "Etiquetas",
@@ -1366,6 +1378,13 @@ export const ptBR: TranslationResources = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "Workspaces",
+      new: "Novo",
+      more: "Mais",
+      activity: "Trabalho e atividade",
+      manage: "Gerenciar",
+    },
     view: {
       failed: "Não foi possível carregar a visualização da barra lateral.",
       useDefault: "Usar visualização padrão",
@@ -1444,6 +1463,7 @@ export const ptBR: TranslationResources = {
       searchPlaceholder: "Buscar hosts...",
     },
     actions: {
+      recentProjects: "Projetos recentes",
       addProject: "Adicionar projeto",
       newWorkspace: "Novo workspace",
       hosts: "Hosts",
@@ -1500,6 +1520,8 @@ export const ptBR: TranslationResources = {
         updateHostToRemove: "Atualize o host para remover projetos.",
       },
       empty: {
+        addProjectDescription: "Abrir uma pasta ou repositório",
+        importSessionDescription: "Continuar uma sessão anterior do agente",
         title: "Nenhum projeto ainda",
         description: "Adicione um projeto para começar",
       },
@@ -1695,7 +1717,7 @@ export const ptBR: TranslationResources = {
       fullStatus: {
         title: "Status completo",
         modalTitle: "Status do daemon",
-        hint: "Executa `paseo daemon status` e mostra a saída",
+        hint: "Executa `amble daemon status` e mostra a saída",
         view: "Ver status",
         copied: "Status copiado para a área de transferência.",
         fetchFailed: "Falha ao buscar status do daemon: {{message}}",
@@ -1823,7 +1845,7 @@ export const ptBR: TranslationResources = {
         installFailed: "Não foi possível instalar a CLI do Amble.",
         uninstallFailed: "Não foi possível desinstalar a CLI do Amble.",
         keptForeign:
-          "Um comando paseo que o Amble não instalou foi mantido. Remova-o manualmente para desinstalar.",
+          "Um comando amble que o Amble não instalou foi mantido. Remova-o manualmente para desinstalar.",
       },
     },
   },
@@ -2061,6 +2083,10 @@ export const ptBR: TranslationResources = {
   devices: {
     title: "Dispositivos",
     waysToConnect: "Formas de conexão",
+    addDevice: {
+      title: "Adicionar um dispositivo",
+      hint: "Escolha Acesso total ou apenas apps compartilhados e envie um convite.",
+    },
     docs: "Docs",
     docsAccessibility: "Abrir documentação de conectividade",
     relay: {
@@ -2088,17 +2114,68 @@ export const ptBR: TranslationResources = {
         "Este dispositivo está conectado pelo Tailscale e perderá a conexão com o host.",
       confirmAction: "Desativar",
     },
+    access: {
+      title: "Acesso",
+      passwordLabel: "Senha",
+      passwordNotSetSummary: "Não definida",
+      passwordNotSetHint: "Qualquer pessoa com um link de pareamento pode conectar",
+      passwordSetSummary: "Definida",
+      passwordSetHint: "Obrigatória para conexões remotas",
+      passwordEnvSummary: "Definida pelo ambiente",
+      passwordEnvHint: "Controlada por AMBLE_PASSWORD neste host",
+    },
+    password: {
+      setTitle: "Definir senha",
+      changeTitle: "Alterar senha",
+      removeTitle: "Remover senha",
+      setAction: "Definir senha",
+      setting: "Definindo...",
+      saveAction: "Salvar senha",
+      saving: "Salvando...",
+      removeAction: "Remover senha",
+      removing: "Removendo...",
+      show: "Mostrar senha",
+      hide: "Ocultar senha",
+      setInfo:
+        "Outros dispositivos remotos desconectam imediatamente e precisarão desta senha. Este dispositivo permanece conectado.",
+      changeInfo:
+        "Outros dispositivos remotos desconectam imediatamente e precisarão da nova senha. Este dispositivo permanece conectado.",
+      removeWarning:
+        "Os dispositivos que entraram com esta senha serão desconectados. Os dispositivos pareados continuam conectados.",
+      fields: {
+        current: "Senha atual",
+        new: "Nova senha",
+        confirm: "Confirmar senha",
+        confirmNew: "Confirmar nova senha",
+      },
+      errors: {
+        currentRequired: "Digite a senha atual.",
+        currentIncorrect: "A senha atual está incorreta.",
+        tooShort: "Use pelo menos 8 caracteres.",
+        tooLong: "A senha deve ter 72 bytes ou menos.",
+        mismatch: "As senhas não coincidem.",
+      },
+      toast: {
+        set: "Senha definida.",
+        setDisconnectedOne: "Senha definida. 1 outro dispositivo desconectado.",
+        setDisconnectedOther: "Senha definida. {{count}} outros dispositivos desconectados.",
+        updated: "Senha atualizada.",
+        updatedDisconnectedOne: "Senha atualizada. 1 outro dispositivo desconectado.",
+        updatedDisconnectedOther: "Senha atualizada. {{count}} outros dispositivos desconectados.",
+        removed: "Senha removida.",
+      },
+    },
     connected: {
-      title: "Clientes conectados",
+      title: "Dispositivos",
       thisDevice: "Este dispositivo",
-      loading: "Carregando clientes conectados...",
-      empty: "Nenhum cliente conectado",
-      unavailable: "Não foi possível carregar os clientes conectados",
-      updateTitle: "Atualize este host para ver clientes conectados",
-      updateHint: "Este host ainda não informa clientes conectados",
+      loading: "Carregando dispositivos...",
+      empty: "Nenhum dispositivo conectado",
+      unavailable: "Não foi possível carregar os dispositivos",
+      updateTitle: "Atualize este host para ver dispositivos conectados",
+      updateHint: "Este host ainda não informa dispositivos conectados",
       permissionTitle: "Gerenciamento de acesso necessário",
-      permissionHint: "Sua sessão não tem permissão para ver clientes conectados",
-      errorTitle: "Não foi possível carregar os clientes conectados",
+      permissionHint: "Sua sessão não tem permissão para ver dispositivos conectados",
+      errorTitle: "Não foi possível carregar os dispositivos",
     },
     hosts: {
       title: "Hosts conectados",
@@ -2131,8 +2208,21 @@ export const ptBR: TranslationResources = {
       hub: "Hub",
       plugin: "Plugin",
       client: "Cliente",
+      host: "Host",
+    },
+    auth: {
+      localMachine: "Máquina local",
+      password: "Senha",
+      openAccess: "Acesso aberto",
+      hub: "Hub",
     },
     details: {
+      device: "Dispositivo",
+      app: "Aplicativo",
+      connection: "Conexão",
+      ipAddress: "Endereço IP",
+      auth: "Autenticação",
+      access: "Acesso",
       permissions: "Permissões",
       connected: "Conectado",
       lastSeen: "Última vez online",
@@ -2320,6 +2410,8 @@ export const ptBR: TranslationResources = {
       hint: "Escaneie este QR code com o Amble no seu celular ou copie o link abaixo.",
       securityWarning:
         "Trate este link de pareamento como uma senha. Qualquer pessoa com o link pode acessar este daemon.",
+      passwordProtected:
+        "Senha obrigatória. Os dispositivos que escanearem este código precisarão inserir a senha deste host.",
       qrUnavailable: "QR code indisponível.",
       qrAccessibility: "Código QR de pareamento",
       retry: "Tentar novamente",
@@ -2374,6 +2466,7 @@ export const ptBR: TranslationResources = {
       backTo: "Voltar para {{label}}",
       parentAgent: "Agente pai",
       openParent: "Abrir pai",
+      parentOnComputer: "{{label}} em {{computer}}",
     },
     title: "Subagentes",
     pillLabelOne: "1 subagente",
@@ -2389,6 +2482,10 @@ export const ptBR: TranslationResources = {
     archiveTooltip: "Arquivar subagente",
     archiveFinishedAction: "Arquivar subagentes concluídos",
     archiveFinishedRetry: "Tentar novamente ({{failed}}/{{total}})",
+    crossHost: {
+      loading: "Carregando agentes de outros computadores…",
+      settingsFor: "Abrir configurações de {{computer}}",
+    },
   },
   panels: {
     renderError: {
@@ -2414,6 +2511,7 @@ export const ptBR: TranslationResources = {
           html: "HTML",
           image: "Imagem",
           source: "Fonte",
+          video: "Vídeo",
         },
       },
       directoryMissing: "Diretório do workspace não encontrado.",
@@ -2865,13 +2963,6 @@ export const ptBR: TranslationResources = {
         description: "Rever aparência, provedores, projetos e pareamento do celular",
         action: "Mostrar configuração novamente",
       },
-      botsLayout: {
-        label: "Layout dos Bots",
-        description:
-          "Novo é o Bots redesenhado, com quadros, blocos, espaços e ferramentas. Antigo é o layout anterior. Aplica-se na hora neste dispositivo.",
-        new: "Novo",
-        legacy: "Antigo",
-      },
       pluginExecutionBypass: {
         label: "Executar plugins sem perguntar",
         description:
@@ -2880,6 +2971,15 @@ export const ptBR: TranslationResources = {
         confirmMessage:
           "Qualquer host conectado pode executar código de plugin no Amble e acessar seus outros hosts conectados. Ative esta opção apenas se você confia em todos os hosts aos quais se conecta.",
         confirmAction: "Ativar",
+      },
+      externalAppLinks: {
+        label: "Links de aplicativos externos",
+        empty: "Perguntar antes de abrir links de aplicativos personalizados",
+        allowed: "Sempre permitidos: {{schemes}}",
+        reset: "Redefinir",
+        resetSuccess: "Aprovações de links de aplicativos externos redefinidas",
+        loadFailed: "Não foi possível carregar os links de aplicativos externos aprovados",
+        resetFailed: "Não foi possível redefinir os links de aplicativos externos aprovados",
       },
       browserData: {
         title: "Dados do navegador",
@@ -2956,6 +3056,10 @@ export const ptBR: TranslationResources = {
         description: "Linhas mantidas no buffer do terminal integrado",
         accessibilityLabel: "Linhas do scrollback do terminal",
       },
+      sidebarHaptics: {
+        label: "Vibração da barra lateral",
+        description: "Um toque leve ao abrir ou fechar a barra lateral.",
+      },
       autoExpandReasoning: {
         label: "Sempre expandir raciocínio",
         description:
@@ -2984,6 +3088,7 @@ export const ptBR: TranslationResources = {
           ptBR: "Português brasileiro",
           ru: "Russo",
           zhCN: "Chinês simplificado",
+          uk: "Ucraniano",
         },
       },
     },
@@ -3095,7 +3200,7 @@ export const ptBR: TranslationResources = {
         footer: {
           title: "Rodapé",
           description:
-            "Escolha quais linhas aparecem na parte inferior da barra lateral e em que ordem. Adicionar projeto e a linha de ícones sempre aparecem",
+            "Escolha quais linhas aparecem na parte inferior da barra lateral e em que ordem.",
         },
         moveUp: "Mover para cima",
         moveDown: "Mover para baixo",
@@ -3336,8 +3441,8 @@ export const ptBR: TranslationResources = {
         title: "Skills de orquestração",
         description: "Ensine seus agentes a usar as ferramentas do Amble",
         updateAvailable: "Atualização disponível",
-        updateTitle: "Atualizar Paseo skills?",
-        uninstallTitle: "Desinstalar Paseo skills?",
+        updateTitle: "Atualizar Amble skills?",
+        uninstallTitle: "Desinstalar Amble skills?",
         uninstallMessage:
           "Remove todas as skills de orquestração do Amble de ~/.agents, ~/.claude, ~/.codex e ~/.gemini/config.",
         choose: "Escolher skills",
@@ -3601,6 +3706,7 @@ export const ptBR: TranslationResources = {
           localErrorMessage: "Não foi possível remover a conexão localhost",
         },
       },
+      peerConsent: { inviteExpiresLabel: "Expira em {{time}}" },
     },
     providers: {
       title: "Provedores",
@@ -3769,11 +3875,19 @@ export const ptBR: TranslationResources = {
         newScript: "Novo script",
         editScript: "Editar {{name}}",
         runAsService: "Executar como serviço",
-        serviceHint: "O Amble supervisiona o processo e atribui uma porta via $PASEO_PORT",
+        serviceHint: "O Amble supervisiona o processo e atribui uma porta via $AMBLE_PORT",
         actions: {
           add: "Adicionar script",
           edit: "Editar",
           remove: "Remover",
+        },
+        discovery: {
+          title: "Scripts encontrados neste projeto",
+          info: "Adicione um script dos arquivos do projeto para executá-lo pelo Amble.",
+          search: "Pesquisar scripts",
+          empty: "Nenhum script para adicionar",
+          addNamed: "Adicionar o script {{name}}",
+          add: "Adicionar",
         },
       },
       metadata: {
@@ -3801,6 +3915,7 @@ export const ptBR: TranslationResources = {
         cancel: "Cancelar",
       },
     },
+    chatContinuity: { performance: "Desempenho" },
   },
   workspaceSwitcher: {
     title: "Workspaces recentes",
@@ -3813,5 +3928,12 @@ export const ptBR: TranslationResources = {
       switch: "abrir",
       cancel: "cancelar",
     },
+  },
+  externalProtocolPrompt: {
+    title: "Abrir link externo",
+    message: 'Abrir o link "{{protocol}}" em outro aplicativo?',
+    destinationLabel: "Link",
+    alwaysAllow: "Sempre permitir links {{protocol}}",
+    open: "Abrir",
   },
 };

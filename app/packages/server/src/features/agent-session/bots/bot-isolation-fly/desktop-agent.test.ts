@@ -65,7 +65,7 @@ describe("desktop agent http", () => {
   let server: Server | undefined;
   afterEach(() => new Promise<void>((done) => (server ? server.close(() => done()) : done())));
 
-  it("serves frames to the bearer, input only to takeover, and refuses everything else", async () => {
+  it("serves frames to the bearer, input to the bearer or takeover, and refuses everything else", async () => {
     const agent = await load();
     const access = desktopAccessToken("s".repeat(40), "amble-bots", "bot-a");
     const calls: string[] = [];
@@ -106,7 +106,9 @@ describe("desktop agent http", () => {
         headers: { "content-type": "application/json", ...headers },
         body: JSON.stringify({ type: "key", key: "Return" }),
       });
-    expect((await input({ authorization: `Bearer ${access}` })).status).toBe(401);
+    expect((await input({ authorization: "Bearer wrong" })).status).toBe(401);
+    expect((await input({})).status).toBe(401);
+    expect((await input({ authorization: `Bearer ${access}` })).status).toBe(204);
     expect((await input({ "x-takeover": takeover })).status).toBe(204);
     expect(calls).toContain("xdotool key -- Return");
 

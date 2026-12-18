@@ -167,3 +167,34 @@ export const failVideoExport = defineRpc({
     })
     .strict(),
 });
+
+/**
+ * Amble's host asks this to offer finished exports in Shared Content. It is not an agent tool.
+ * `file` is relative to this add-on's data directory; the host serves only that one file.
+ */
+export const listSharedContent = defineRpc({
+  name: "shared_content_list",
+  input: z
+    .object({ projectId: z.string().min(1).max(200), workspaceId: z.string().min(1).max(200) })
+    .strict(),
+  output: z
+    .strictObject({
+      items: z
+        .array(
+          z
+            .strictObject({
+              id: z.string().min(1).max(64),
+              title: z.string().min(1).max(200),
+              kind: z.literal("video"),
+              file: z.string().min(1).max(400),
+              mimeType: z.enum(["video/mp4", "video/webm"]),
+              bytes: z.number().int().min(1),
+              durationSeconds: z.number().positive(),
+              createdAt: z.string().min(1).max(40),
+            })
+            .strict(),
+        )
+        .max(256),
+    })
+    .strict(),
+});

@@ -38,6 +38,7 @@ import {
   type RemoteContextStore,
   type RemoteContextSession,
 } from "../../../../features/models/remote-models/index.js";
+import type { SandboxToolsHost } from "../../../../features/safety/sandbox-tools/index.js";
 export { createRemoteGatewayWorkspace } from "./gateway-tools.js";
 export { RemoteOpenCodeAgentClient } from "./open-code.js";
 
@@ -111,6 +112,8 @@ export interface RemoteAgentClientOptions {
   terminalHost?: RemoteTerminalHost;
   contextStore?: RemoteContextStore;
   contextAuthority?: RemoteContextAuthority;
+  /** Optional. When a session is sandboxed, its file and shell tools run in a container. */
+  sandboxTools?: SandboxToolsHost;
 }
 
 interface RemoteSessionPreparation {
@@ -134,6 +137,16 @@ function unavailable(provider: AgentProvider): Error {
   return new Error(`${provider} remote binding is unavailable`);
 }
 
+/** A session a person is driving. Bots, schedules and daemon-started agents are not main. */
+function isMainSession(launchContext: AgentLaunchContext | undefined): boolean {
+  if (!launchContext) return true;
+  return (
+    launchContext.owner?.kind !== "daemon" &&
+    !launchContext.botSlackTools &&
+    launchContext.mcpIsolation !== "amble-only"
+  );
+}
+
 export class RemoteAgentClient implements AgentClient {
   readonly provider: AgentProvider;
   readonly capabilities: AgentCapabilityFlags;
@@ -146,6 +159,7 @@ export class RemoteAgentClient implements AgentClient {
   private readonly terminalHost?: RemoteTerminalHost;
   private readonly contextStore?: RemoteContextStore;
   private readonly contextAuthority?: RemoteContextAuthority;
+  private readonly sandboxTools?: SandboxToolsHost;
 
   constructor(options: RemoteAgentClientOptions) {
     this.provider = options.provider ?? REMOTE_AGENT_PROVIDER_ID;
@@ -165,6 +179,7 @@ export class RemoteAgentClient implements AgentClient {
     this.terminalHost = options.terminalHost;
     this.contextStore = options.contextStore;
     this.contextAuthority = options.contextAuthority;
+    this.sandboxTools = options.sandboxTools;
     this.capabilities = {
       ...CAPABILITIES,
       supportsSessionPersistence: Boolean(this.contextStore && this.contextAuthority),
@@ -305,8 +320,20 @@ export class RemoteAgentClient implements AgentClient {
       await route.requireActive().assertRecipientActive?.();
       route.requireActive();
     };
+    // Sandboxed sessions run file and shell tools in a container. Host terminals run on this
+    // computer, so a sandboxed session is given the container shell instead.
+    const sandbox =
+      !prepared.historyOnly && this.sandboxTools
+        ? this.sandboxTools.forSession({
+            agentId: launchContext?.agentId ?? "agent",
+            sessionId: launchContext?.agentId ?? "agent",
+            isMain: isMainSession(launchContext),
+            workspaceDir: config.cwd,
+          })
+        : null;
     const terminalTools =
       !prepared.historyOnly &&
+      !sandbox &&
       this.terminalHost &&
       launchContext?.agentId &&
       launchContext.workspaceId
@@ -408,12 +435,14 @@ export class RemoteAgentClient implements AgentClient {
         (await route.requireActive().beginRecipientTurn?.(signal, onRevoke)) ?? (() => {}),
       toolDefinitions: () => [
         ...(route.current()?.toolDefinitions() ?? []),
+        ...(sandbox?.extraToolDefinitions() ?? []),
         ...(terminalTools?.toolDefinitions() ?? []),
         ...(ambleTools?.toolDefinitions() ?? []),
       ],
       executeTool: async (cwd, name, input, assertActive, actor, signal) => {
         await assertContextAuthority();
         const binding = route.requireActive();
+        if (sandbox?.handles(name)) return sandbox.executeTool(name, input);
         if (ambleTools && canonicalRemoteAmbleToolName(name))
           return ambleTools.executeTool(name, input, assertActive, actor, signal);
         return terminalToolNames.has(name)

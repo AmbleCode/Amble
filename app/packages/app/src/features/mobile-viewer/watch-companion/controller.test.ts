@@ -573,6 +573,23 @@ describe("watch voice notes", () => {
     });
     expect(f.voice.cancel).toHaveBeenCalledWith(voiceId);
   });
+  it.each(["chunk", "finish"] as const)(
+    "sends no %s once the third-party AI switch is turned off",
+    async (step) => {
+      let allowed = true;
+      const f = voiceFixture({ allowed: () => allowed });
+      await f.controller.handle(f.start);
+      await f.controller.handle(f.chunk(0));
+      allowed = false;
+      expect(await f.controller.handle(step === "chunk" ? f.chunk(1) : f.finish(0))).toEqual({
+        ok: false,
+        code: "WATCH_CONSENT_REQUIRED",
+      });
+      expect(f.voice.chunk).toHaveBeenCalledTimes(1);
+      expect(f.voice.finish).not.toHaveBeenCalled();
+      expect(f.voice.cancel).toHaveBeenCalledWith(voiceId);
+    },
+  );
   it("never forwards transcription errors and refuses a finish that misses chunks", async () => {
     const f = voiceFixture({
       finish: vi.fn(async () => Promise.reject(new Error("/private/path"))),

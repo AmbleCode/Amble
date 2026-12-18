@@ -84,6 +84,7 @@ export async function completeOpenAiRemoteInference(input: {
   apiKey: string;
   model: string;
   request: RemoteModelInput;
+  images?: readonly { mimeType: string; data: string }[];
   signal?: AbortSignal;
   assertAuthorized(): void;
   reportUsage?(usage: { inputTokens?: number; outputTokens?: number }): void;
@@ -107,7 +108,18 @@ export async function completeOpenAiRemoteInference(input: {
             content:
               "Return only a JSON object with text and toolCalls. toolCalls are requests for the caller to handle; do not execute tools.",
           },
-          { role: "user", content: JSON.stringify(input.request) },
+          {
+            role: "user",
+            content: input.images?.length
+              ? [
+                  { type: "input_text", text: JSON.stringify(input.request) },
+                  ...input.images.map((image) => ({
+                    type: "input_image",
+                    image_url: `data:${image.mimeType};base64,${image.data}`,
+                  })),
+                ]
+              : JSON.stringify(input.request),
+          },
         ],
         tools: [],
         tool_choice: "none",

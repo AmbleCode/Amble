@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Agent } from "@/stores/session-store";
+import { isSidebarHiddenAgent } from "@/features/conversations/side-chat/model";
 import type { WorkspaceTabSnapshot } from "@/stores/workspace-layout-actions";
 import { isWorkspaceRootAgent } from "@/subagents/policies";
 import { isDetachedPanelWindow } from "./window-mode";
@@ -70,7 +71,7 @@ function shouldAutoOpenAgent(input: {
   agentDetails: Map<string, Agent> | undefined;
 }): boolean {
   const { agent, sessionAgents, agentDetails } = input;
-  if (agent.background) {
+  if (isSidebarHiddenAgent(agent)) {
     return false;
   }
   const parentAgent = agent.parentAgentId

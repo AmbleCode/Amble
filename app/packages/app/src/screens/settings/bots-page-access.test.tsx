@@ -5,7 +5,7 @@ import { useHostPermissionsCache } from "@/runtime/host-permissions-cache";
 import { renderAmbleHostSection } from "@/features/host-presence/host-settings/host-section-content";
 import { useSessionStore } from "@/stores/session-store";
 
-const page = vi.hoisted(() => ({ mounted: 0 }));
+const page = vi.hoisted(() => ({ admin: null as boolean | null }));
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: {
     getItem: async () => null,
@@ -18,8 +18,8 @@ vi.mock("@/stores/session-store", async () => {
   return { useSessionStore: create(() => ({ sessions: {} })) };
 });
 vi.mock("@/features/agent-session/bots/settings-page/index", () => ({
-  BotsSettingsPage: () => {
-    page.mounted += 1;
+  BotsSettingsPage: (props: { admin: boolean }) => {
+    page.admin = props.admin;
     return <div data-testid="bots-settings-page" />;
   },
 }));
@@ -45,7 +45,7 @@ function handshake(permissions: string[]) {
 const link = () => renderAmbleHostSection({ kind: "host", serverId: "host-a", section: "bots" });
 
 beforeEach(() => {
-  page.mounted = 0;
+  page.admin = null;
   sessions.setState({ sessions: {} });
   useHostPermissionsCache.setState({ entries: {}, clockFloor: undefined });
 });
@@ -54,25 +54,22 @@ afterEach(cleanup);
 test.each([
   ["a Viewer", [] as string[]],
   ["a grant without computer administration", ["workspace.read", "daemon.read"]],
-])("a direct link never mounts the Bots page for %s", (_name, permissions) => {
+])("the page opens without the computer's admin settings for %s", (_name, permissions) => {
   handshake(permissions);
   const view = render(<>{link()}</>);
-  expect(view.queryByTestId("settings-access-denied")).not.toBeNull();
-  expect(view.queryByTestId("bots-settings-page")).toBeNull();
-  expect(page.mounted).toBe(0);
-});
-
-test("a direct link stays closed while the grant is unknown", () => {
-  const view = render(<>{link()}</>);
-  expect(view.queryByTestId("settings-access-denied")).not.toBeNull();
-  expect(page.mounted).toBe(0);
-});
-
-test("the Owner gets the page, and loses it when the grant is lowered", () => {
-  handshake(["daemon.manage"]);
-  const view = render(<>{link()}</>);
   expect(view.queryByTestId("bots-settings-page")).not.toBeNull();
+  expect(page.admin).toBe(false);
+});
+
+test("admin settings stay closed while the grant is unknown", () => {
+  render(<>{link()}</>);
+  expect(page.admin).toBe(false);
+});
+
+test("the Owner gets the admin settings, and loses them when the grant is lowered", () => {
+  handshake(["daemon.manage"]);
+  render(<>{link()}</>);
+  expect(page.admin).toBe(true);
   act(() => handshake([]));
-  expect(view.queryByTestId("bots-settings-page")).toBeNull();
-  expect(view.queryByTestId("settings-access-denied")).not.toBeNull();
+  expect(page.admin).toBe(false);
 });

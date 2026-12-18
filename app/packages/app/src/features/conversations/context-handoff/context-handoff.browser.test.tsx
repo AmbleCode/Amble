@@ -59,17 +59,20 @@ const fixture = vi.hoisted(() => ({
   update: vi.fn(),
   navigate: vi.fn(),
 }));
-vi.mock("@/hooks/use-daemon-config", () => ({
+vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDaemonConfig: (id: string) => ({
     config: fixture.configs[id],
     patchConfig: (patch: ChatConfig) => fixture.patch(id, patch),
   }),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeIsConnected: () => fixture.connected,
   useHostRuntimeClient: () => ({ updateAgent: fixture.update }),
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: {

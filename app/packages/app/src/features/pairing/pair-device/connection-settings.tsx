@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -83,6 +84,7 @@ function missingSavedNetwork(state: OwnerLanState | null) {
 }
 
 function useConnectionSettings() {
+  const { t } = useTranslation();
   const services = usePairDeviceServices();
   const visible = usePanelVisible();
   const foreground = useAppVisible();
@@ -100,12 +102,11 @@ function useConnectionSettings() {
       if (inFlight.current) {
         inFlight.current = false;
         setWorking(false);
-        setMessage(
-          "The result could not be confirmed. Reconnect and refresh before trying again. (PAIR_DEVICE_FAILED)",
-        );
+        console.warn("[pair-device] PAIR_DEVICE_FAILED: connection settings interrupted");
+        setMessage(t("deviceList.error.unconfirmed"));
       }
     };
-  }, [services, visible, foreground]);
+  }, [services, visible, foreground, t]);
   const busy = working || preview.busy || owner.busy;
   const editable = [preview, owner].filter(
     (model) => model.supported && model.state && !model.state.locked,
@@ -125,11 +126,10 @@ function useConnectionSettings() {
       try {
         await action(isCurrent);
       } catch {
+        console.warn("[pair-device] PAIR_DEVICE_FAILED: connection settings");
         if (isCurrent())
           setMessage(
-            services
-              ? "The result could not be confirmed. This change may have disconnected your connection. Reconnect and refresh before trying again. (PAIR_DEVICE_FAILED)"
-              : "Could not update local network settings. (PAIR_DEVICE_FAILED)",
+            t(services ? "deviceList.error.lanMaybeDisconnected" : "deviceList.error.lanFailed"),
           );
       } finally {
         if (isCurrent()) {
@@ -138,7 +138,7 @@ function useConnectionSettings() {
         }
       }
     },
-    [services, invalidateOwner, invalidatePreview],
+    [services, invalidateOwner, invalidatePreview, t],
   );
   const refreshPreview = preview.refresh;
   const refreshOwner = owner.refresh;

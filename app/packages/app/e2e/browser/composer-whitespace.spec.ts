@@ -454,9 +454,7 @@ test("fullscreen Send keeps the configured queue behavior while an agent runs", 
   }
 });
 
-test("editing a queued draft restores its original height with the focus hint visible", async ({
-  page,
-}) => {
+test("editing a queued draft restores its original height on a phone", async ({ page }) => {
   await configureComposerQueueSend(page);
   await resizeComposerViewport(page, "portrait");
   const agent = await startRunningMockAgent(page, {
@@ -471,7 +469,7 @@ test("editing a queued draft restores its original height with the focus hint vi
     await queueComposerWithButton(page);
     await expect(composerLocator(page)).toHaveValue("");
     await composerLocator(page).blur();
-    await expect(page.getByText(/ to focus$/)).toBeVisible();
+    await expect(page.getByText(/ to focus$/)).toHaveCount(0);
     await page.getByRole("button", { name: "Edit queued message", exact: true }).click();
     await expect(composerLocator(page)).toHaveValue(draft);
     await expectComposerHeight(page, originalHeight);

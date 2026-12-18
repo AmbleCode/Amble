@@ -13,7 +13,10 @@ vi.mock("./resolve", () => ({ resolveLibraryArtifact: resolve }));
 vi.mock("@/features/agent-session/agent-artifacts", () => ({
   AgentArtifactPreview: () => <div>Ready artifact</div>,
 }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => true,

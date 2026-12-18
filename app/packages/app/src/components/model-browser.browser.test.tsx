@@ -68,19 +68,24 @@ beforeEach(() => {
 // Resolve the browser's real style definitions against Amble's dark theme.
 // The shared Vitest stub otherwise substitutes a simplified light palette.
 vi.mock("react-native-unistyles", async () => {
-  const { darkTheme: theme } = await import("@/styles/theme");
-  return {
-    StyleSheet: {
-      create: (styles: unknown) => (typeof styles === "function" ? styles(theme) : styles),
-    },
-    withUnistyles: (Component: React.ElementType) => (props: Record<string, unknown>) =>
-      React.createElement(Component, {
-        ...(typeof props.uniProps === "function" ? props.uniProps(theme) : {}),
-        ...props,
-      }),
-    useUnistyles: () => ({ theme, rt: { breakpoint: window.innerWidth < 720 ? "sm" : "lg" } }),
-    UnistylesRuntime: { themeName: "dark", setTheme: () => undefined },
-  };
+  try {
+    const { darkTheme: theme } = await import("@/styles/theme");
+    return {
+      StyleSheet: {
+        create: (styles: unknown) => (typeof styles === "function" ? styles(theme) : styles),
+      },
+      withUnistyles: (Component: React.ElementType) => (props: Record<string, unknown>) =>
+        React.createElement(Component, {
+          ...(typeof props.uniProps === "function" ? props.uniProps(theme) : {}),
+          ...props,
+        }),
+      useUnistyles: () => ({ theme, rt: { breakpoint: window.innerWidth < 720 ? "sm" : "lg" } }),
+      UnistylesRuntime: { themeName: "dark", setTheme: () => undefined },
+    };
+  } catch (error) {
+    console.error("[mock-factory react-native-unistyles]", (error as Error)?.stack ?? error);
+    throw error;
+  }
 });
 
 // Draw the shipped controls for appearance checks instead of the global icon stubs.
@@ -122,54 +127,65 @@ vi.mock("react-native-svg", async () => ({
 }));
 
 vi.mock("react-i18next", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("react-i18next")>();
-  const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
-  const labels: Record<string, string> = {
-    "providerSelection.notCheckedReason": en.providerSelection.notCheckedReason,
-    ...Object.fromEntries(
-      Object.entries(en.modelSelector).map(([key, value]) => [`modelSelector.${key}`, value]),
-    ),
-    "ambleRouting.picker.openSettings": "Open Routing settings",
-    "modelSelector.automaticKeySwitching": "Automatic key switching",
-    "modelSelector.automaticKeySwitchingHint":
-      "Use the next saved key after a rate limit or key failure",
-    "modelSelector.automaticKeysShort": "Auto",
-    "modelSelector.keyOrder": "Key order",
-    "modelSelector.editKeyOrder": "Edit order",
-    "modelSelector.hideKeyOrder": "Done",
-    "modelSelector.keyOrderUnavailable": "Update Amble on this computer to change the key order",
-    "modelSelector.keyOrderSaveFailed":
-      "Couldn't save the key order. The previous order is still in use.",
-    "modelSelector.sharedModels": "Shared models",
-    "modelSelector.noSharedModels": "These keys have no models in common",
-    "modelSelector.keyCount": "{{count}} key",
-    "modelSelector.keyCountPlural": "{{count}} keys",
-    "modelSelector.connectionCount": "{{count}} connection",
-    "modelSelector.connectionCountPlural": "{{count}} connections",
-    "modelSelector.modelCount": "{{count}} model",
-    "modelSelector.modelCountPlural": "{{count}} models",
-  };
-  return {
-    ...actual,
-    useTranslation: () => ({
-      t: (key: string, options?: Record<string, string | number>) =>
-        (labels[key] ?? key).replace(/{{(\w+)}}/g, (_match, name: string) =>
-          String(options?.[name] ?? ""),
-        ),
-    }),
-  };
+  try {
+    const actual = await importOriginal<typeof import("react-i18next")>();
+    const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
+    const labels: Record<string, string> = {
+      "providerSelection.notCheckedReason": en.providerSelection.notCheckedReason,
+      ...Object.fromEntries(
+        Object.entries(en.modelSelector).map(([key, value]) => [`modelSelector.${key}`, value]),
+      ),
+      "ambleRouting.picker.openSettings": "Open Routing settings",
+      "modelSelector.automaticKeySwitching": "Automatic key switching",
+      "modelSelector.automaticKeySwitchingHint":
+        "Use the next saved key after a rate limit or key failure",
+      "modelSelector.automaticKeysShort": "Auto",
+      "modelSelector.keyOrder": "Key order",
+      "modelSelector.editKeyOrder": "Edit order",
+      "modelSelector.hideKeyOrder": "Done",
+      "modelSelector.keyOrderUnavailable": "Update Amble on this computer to change the key order",
+      "modelSelector.keyOrderSaveFailed":
+        "Couldn't save the key order. The previous order is still in use.",
+      "modelSelector.sharedModels": "Shared models",
+      "modelSelector.noSharedModels": "These keys have no models in common",
+      "modelSelector.keyCount": "{{count}} key",
+      "modelSelector.keyCountPlural": "{{count}} keys",
+      "modelSelector.connectionCount": "{{count}} connection",
+      "modelSelector.connectionCountPlural": "{{count}} connections",
+      "modelSelector.modelCount": "{{count}} model",
+      "modelSelector.modelCountPlural": "{{count}} models",
+    };
+    return {
+      ...actual,
+      useTranslation: () => ({
+        t: (key: string, options?: Record<string, string | number>) =>
+          (labels[key] ?? key).replace(/{{(\w+)}}/g, (_match, name: string) =>
+            String(options?.[name] ?? ""),
+          ),
+      }),
+    };
+  } catch (error) {
+    console.error("[mock-factory react-i18next]", (error as Error)?.stack ?? error);
+    throw error;
+  }
 });
 
 vi.mock("@/components/provider-icons", async () => {
-  const { OpenCodeIcon } = await import("@/components/icons/opencode-icon");
-  const ProviderIcon = () => null;
-  const resolveIcon = (provider: string) => (provider === "opencode" ? OpenCodeIcon : ProviderIcon);
-  return {
-    getProviderIcon: resolveIcon,
-    useProviderIcon: resolveIcon,
-    useProviderIcons: () => resolveIcon,
-    SvgIcon: ProviderIcon,
-  };
+  try {
+    const { OpenCodeIcon } = await import("@/components/icons/opencode-icon");
+    const ProviderIcon = () => null;
+    const resolveIcon = (provider: string) =>
+      provider === "opencode" ? OpenCodeIcon : ProviderIcon;
+    return {
+      getProviderIcon: resolveIcon,
+      useProviderIcon: resolveIcon,
+      useProviderIcons: () => resolveIcon,
+      SvgIcon: ProviderIcon,
+    };
+  } catch (error) {
+    console.error("[mock-factory @/components/provider-icons]", (error as Error)?.stack ?? error);
+    throw error;
+  }
 });
 
 vi.mock("@/runtime/host-runtime", () => {
@@ -223,18 +239,31 @@ vi.mock("@/agent-profiles", () => ({
 }));
 
 // Connection creation retains its separate host permission/navigation owner.
-vi.mock("@/features/connections/direct-provider-connections", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/connections/direct-provider-connections")>()),
-  ...(await import("@/features/connections/direct-provider-connections/model-browser-groups")),
-  // Pure source helpers the model entries read from the barrel.
-  ...(await import("@/features/connections/direct-provider-connections/automatic/models")),
-  ...(await import("@/features/connections/direct-provider-connections/key-sources")),
-  ...(await import("@/features/connections/direct-provider-connections/automatic/use-model-select")),
-  useCreateProviderConnection: () => undefined,
-}));
+vi.mock("@/features/connections/direct-provider-connections", async (importOriginal) => {
+  try {
+    return {
+      ...(await importOriginal<
+        typeof import("@/features/connections/direct-provider-connections")
+      >()),
+      ...(await import("@/features/connections/direct-provider-connections/model-browser-groups")),
+      // Pure source helpers the model entries read from the barrel.
+      ...(await import("@/features/connections/direct-provider-connections/automatic/models")),
+      ...(await import("@/features/connections/direct-provider-connections/key-sources")),
+      ...(await import("@/features/connections/direct-provider-connections/automatic/use-model-select")),
+      useCreateProviderConnection: () => undefined,
+    };
+  } catch (error) {
+    console.error(
+      "[mock-factory @/features/connections/direct-provider-connections]",
+      (error as Error)?.stack ?? error,
+    );
+    throw error;
+  }
+});
 
 vi.mock("@/contexts/toast-context", () => ({
   useToast: () => ({ show: vi.fn(), error: vi.fn(), copied: vi.fn() }),
+  useOptionalToast: () => null,
   ToastApiProvider: ({ children }: { children?: React.ReactNode }) => children,
 }));
 

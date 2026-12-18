@@ -1,5 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClient, FileReadResult } from "@getpaseo/client/internal/daemon-client";
 import type { FileVersion } from "@getpaseo/protocol/messages";
+import { retainAttachmentForGarbageCollection } from "@/attachments/gc-retention";
 import {
   persistAttachmentFromBytes,
   releaseAttachmentPreviewUrl,
@@ -84,10 +86,18 @@ export function createDaemonFileSession(
         mimeType,
         fileName: getFileNameFromPath(target.path),
       });
-      const url = await resolveAttachmentPreviewUrl(attachment);
+      const releaseRetention = retainAttachmentForGarbageCollection(attachment.id);
+      let url: string;
+      try {
+        url = await resolveAttachmentPreviewUrl(attachment);
+      } catch (error) {
+        releaseRetention();
+        throw error;
+      }
       return {
         url,
         release() {
+          releaseRetention();
           void releaseAttachmentPreviewUrl({ attachment, url });
         },
       };

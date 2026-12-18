@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => {
     show,
     supported,
     construct,
+    settings: { notifications: { playSound: false } },
     app: { isPackaged: false, name: "Amble" },
     handlers: new Map<string, (...args: unknown[]) => unknown>(),
   };
@@ -26,7 +27,7 @@ vi.mock("electron", () => ({
 }));
 vi.mock("node:fs", () => ({ existsSync: () => false }));
 vi.mock("../settings/desktop-settings-electron.js", () => ({
-  getDesktopSettingsStore: () => ({ get: async () => ({ notifications: { playSound: false } }) }),
+  getDesktopSettingsStore: () => ({ get: async () => mocks.settings }),
 }));
 import {
   registerNotificationHandlers,
@@ -71,6 +72,21 @@ it.each([
     await expect(invoke("send", {}, { title: "Test" })).resolves.toBe(true);
     expect(mocks.construct).toHaveBeenCalledOnce();
     expect(mocks.show).toHaveBeenCalledOnce();
+  },
+);
+
+it.each([
+  { playSound: true, silent: undefined, expected: false },
+  { playSound: true, silent: true, expected: true },
+  { playSound: false, silent: undefined, expected: true },
+  { playSound: false, silent: true, expected: true },
+])(
+  "system sound is off=$expected with Play sound $playSound and silent $silent",
+  async ({ playSound, silent, expected }) => {
+    Object.defineProperty(process, "platform", { value: "linux" });
+    mocks.settings.notifications.playSound = playSound;
+    await invoke("send", {}, { title: "Test", ...(silent ? { silent } : {}) });
+    expect(mocks.construct).toHaveBeenCalledWith(expect.objectContaining({ silent: expected }));
   },
 );
 

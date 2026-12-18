@@ -79,8 +79,11 @@ function classifyIpv6(text: string): AddressClass {
   // IPv4-mapped (::ffff:a.b.c.d) and IPv4-compatible forms judge the address they wrap.
   if (zeros(0, 5) && sixth === 0xffff) return embeddedV4(high, low);
   if (zeros(0, 6)) return embeddedV4(high, low);
-  // NAT64 (64:ff9b::/96) wraps an IPv4 address too.
-  if (first === 0x64 && groups[1] === 0xff9b && zeros(2, 6)) return embeddedV4(high, low);
+  // NAT64 (64:ff9b::/96, and the local-use 64:ff9b:1::/48) wraps an IPv4 address too.
+  if (first === 0x64 && groups[1] === 0xff9b) {
+    if (zeros(2, 6)) return embeddedV4(high, low);
+    if (groups[2] === 1) return "private";
+  }
   const unique = (first & 0xfe00) === 0xfc00;
   const linkLocal = (first & 0xffc0) === 0xfe80;
   const multicast = (first & 0xff00) === 0xff00;
@@ -102,7 +105,7 @@ export function classifyHost(host: string): AddressClass {
 
 /**
  * The IPv4 address a normalized host names, including the IPv6 forms that wrap one:
- * IPv4-mapped (`::ffff:a.b.c.d`), IPv4-compatible (`::a.b.c.d`) and NAT64 (`64:ff9b::/96`).
+ * IPv4-mapped (`::ffff:a.b.c.d`), IPv4-compatible (`::a.b.c.d`) and NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`).
  * Null for any other host. Used by the metadata floor, not by policy matching.
  */
 export function hostIpv4(host: string): [number, number, number, number] | null {
@@ -114,7 +117,7 @@ export function hostIpv4(host: string): [number, number, number, number] | null 
     const zeros = a === 0 && b === 0 && c === 0 && d === 0 && e === 0;
     if (zeros && f === 0xffff) return [g >> 8, g & 255, h >> 8, h & 255];
     if (zeros && f === 0) return [g >> 8, g & 255, h >> 8, h & 255];
-    if (a === 0x64 && b === 0xff9b && c === 0 && d === 0 && e === 0 && f === 0)
+    if (a === 0x64 && b === 0xff9b && (c === 1 || (c === 0 && d === 0 && e === 0 && f === 0)))
       return [g >> 8, g & 255, h >> 8, h & 255];
     return null;
   }
@@ -135,6 +138,7 @@ const METADATA_V4 = new Set([
   "169.254.0.23",
   "100.100.100.200",
   "192.0.0.192",
+  "168.63.129.16",
 ]);
 const METADATA_NAMES = new Set([
   "metadata",

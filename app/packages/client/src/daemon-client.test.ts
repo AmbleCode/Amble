@@ -134,8 +134,13 @@ function createMockTransport() {
   return {
     transport,
     sent,
-    triggerOpen: (options?: { preserveSent?: boolean; features?: Record<string, boolean> }) => {
+    triggerOpen: (options?: {
+      skipServerInfo?: boolean;
+      preserveSent?: boolean;
+      features?: Record<string, boolean>;
+    }) => {
       onOpen();
+      if (options?.skipServerInfo) return;
       if (!options?.preserveSent) {
         // Ignore HELLO handshake payloads in assertions.
         sent.length = 0;
@@ -1100,6 +1105,186 @@ test("uses a local credential over a saved password when the desktop bridge prov
   });
 });
 
+test("falls back to password when localCredential is rejected with hello.rejected or 4401", async () => {
+  const attempt1 = createMockTransport();
+  const attempt2 = createMockTransport();
+  const transports = [attempt1, attempt2];
+  const transportFactory = vi.fn(() => {
+    const next = transports.shift();
+    if (!next) throw new Error("unexpected extra transport attempt");
+    return next.transport;
+  });
+  const states: string[] = [];
+  const client = new DaemonClient({
+    url: "ws://192.168.1.50:6767/ws",
+    clientId: "desktop-fallback",
+    password: "user-password",
+    localCredential: async () => "rejected-local-token",
+    reconnect: { enabled: false },
+    transportFactory,
+  });
+  clients.push(client);
+  client.subscribeConnectionStatus((state) => states.push(state.status));
+
+  const connected = client.connect();
+  await vi.waitFor(() => expect(transportFactory).toHaveBeenCalledTimes(1));
+  attempt1.triggerOpen({ preserveSent: true, skipServerInfo: true });
+  expect(JSON.parse(assertStr(attempt1.sent[0]))).toMatchObject({
+    type: "hello",
+    auth: { kind: "localCredential", token: "rejected-local-token" },
+  });
+
+  // Server rejects localCredential after it rotates.
+  attempt1.triggerMessage(
+    JSON.stringify({
+      type: "hello.rejected",
+      reason: "incorrect_password",
+    }),
+  );
+  attempt1.triggerClose({ code: 4401, reason: "Incorrect password" });
+
+  await vi.waitFor(() => expect(transportFactory).toHaveBeenCalledTimes(2));
+  expect(transportFactory).toHaveBeenNthCalledWith(2, {
+    url: "ws://192.168.1.50:6767/ws",
+    headers: { Authorization: "Bearer user-password" },
+    protocols: ["paseo.bearer.user-password"],
+  });
+  attempt2.triggerOpen({ preserveSent: true });
+  await connected;
+
+  expect(JSON.parse(assertStr(attempt2.sent[0]))).toMatchObject({
+    type: "hello",
+    auth: { kind: "password", password: "user-password" },
+  });
+  expect(states).not.toContain("disconnected");
+  expect(client.authFailureReason).toBeNull();
+});
+
+test("falls back to password when localCredential is rejected with legacy 4401 close", async () => {
+  const attempt1 = createMockTransport();
+  const attempt2 = createMockTransport();
+  const transports = [attempt1, attempt2];
+  const transportFactory = vi.fn(() => {
+    const next = transports.shift();
+    if (!next) throw new Error("unexpected extra transport attempt");
+    return next.transport;
+  });
+  const client = new DaemonClient({
+    url: "ws://192.168.1.50:6767/ws",
+    clientId: "legacy-fallback",
+    password: "user-password",
+    localCredential: () => "rejected-local-token",
+    reconnect: { enabled: false },
+    transportFactory,
+  });
+  clients.push(client);
+
+  const connected = client.connect();
+  await vi.waitFor(() => expect(transportFactory).toHaveBeenCalledTimes(1));
+  attempt1.triggerOpen({ preserveSent: true, skipServerInfo: true });
+  attempt1.triggerClose({ code: 4401, reason: "Incorrect password" });
+
+  await vi.waitFor(() => expect(transportFactory).toHaveBeenCalledTimes(2));
+  attempt2.triggerOpen({ preserveSent: true });
+  await connected;
+
+  expect(JSON.parse(assertStr(attempt2.sent[0]))).toMatchObject({
+    type: "hello",
+    auth: { kind: "password", password: "user-password" },
+  });
+});
+
+test("stops after password fallback is rejected without looping", async () => {
+  const attempt1 = createMockTransport();
+  const attempt2 = createMockTransport();
+  const transports = [attempt1, attempt2];
+  const transportFactory = vi.fn(() => {
+    const next = transports.shift();
+    if (!next) throw new Error("unexpected extra transport attempt");
+    return next.transport;
+  });
+  const client = new DaemonClient({
+    url: "ws://192.168.1.50:6767/ws",
+    clientId: "wrong-password-after-fallback",
+    password: "wrong-password",
+    localCredential: async () => "rejected-local-token",
+    reconnect: { enabled: true, baseDelayMs: 5, maxDelayMs: 5 },
+    transportFactory,
+  });
+  clients.push(client);
+
+  const connectPromise = client.connect();
+  await vi.waitFor(() => expect(transportFactory).toHaveBeenCalledTimes(1));
+  attempt1.triggerOpen({ preserveSent: true, skipServerInfo: true });
+  attempt1.triggerMessage(
+    JSON.stringify({
+      type: "hello.rejected",
+      reason: "incorrect_password",
+    }),
+  );
+  attempt1.triggerClose({ code: 4401, reason: "Incorrect password" });
+
+  await vi.waitFor(() => expect(transportFactory).toHaveBeenCalledTimes(2));
+  attempt2.triggerOpen({ preserveSent: true, skipServerInfo: true });
+  attempt2.triggerMessage(
+    JSON.stringify({
+      type: "hello.rejected",
+      reason: "incorrect_password",
+    }),
+  );
+  attempt2.triggerClose({ code: 4401, reason: "Incorrect password" });
+
+  await expect(connectPromise).rejects.toThrow("Incorrect password");
+  expect(transportFactory).toHaveBeenCalledTimes(2);
+  expect(client.authFailureReason).toBe("incorrect_password");
+});
+
+test("remembers rejected localCredential token across reconnects", async () => {
+  const attempt1 = createMockTransport();
+  const attempt2 = createMockTransport();
+  const attempt3 = createMockTransport();
+  const transports = [attempt1, attempt2, attempt3];
+  const transportFactory = vi.fn(() => {
+    const next = transports.shift();
+    if (!next) throw new Error("unexpected extra transport attempt");
+    return next.transport;
+  });
+  const client = new DaemonClient({
+    url: "ws://192.168.1.50:6767/ws",
+    clientId: "reconnect-fallback",
+    password: "user-password",
+    localCredential: async () => "rejected-local-token",
+    reconnect: { enabled: true, baseDelayMs: 5, maxDelayMs: 5 },
+    transportFactory,
+  });
+  clients.push(client);
+
+  const connectPromise = client.connect();
+  await vi.waitFor(() => expect(transportFactory).toHaveBeenCalledTimes(1));
+  attempt1.triggerOpen({ preserveSent: true, skipServerInfo: true });
+  attempt1.triggerMessage(
+    JSON.stringify({
+      type: "hello.rejected",
+      reason: "incorrect_password",
+    }),
+  );
+  attempt1.triggerClose({ code: 4401, reason: "Incorrect password" });
+
+  await vi.waitFor(() => expect(transportFactory).toHaveBeenCalledTimes(2));
+  attempt2.triggerOpen({ preserveSent: true });
+  await connectPromise;
+
+  // Transient disconnect should reconnect directly with password, skipping the rejected token.
+  attempt2.triggerClose({ code: 1006, reason: "Abnormal closure" });
+  await vi.waitFor(() => expect(transportFactory).toHaveBeenCalledTimes(3));
+  attempt3.triggerOpen({ preserveSent: true });
+  await vi.waitFor(() => expect(client.isConnected).toBe(true));
+  expect(JSON.parse(assertStr(attempt3.sent[0]))).toMatchObject({
+    type: "hello",
+    auth: { kind: "password", password: "user-password" },
+  });
+});
+
 test("uses the saved host password when the desktop bridge has no credential for the target", async () => {
   const mock = createMockTransport();
   const transportFactory = vi.fn(() => mock.transport);
@@ -1173,6 +1358,7 @@ test("advertises client capabilities in hello", async () => {
       bot_teach_drafts_v1: true,
       bot_responsibilities_v1: true,
       bot_connections_v2: true,
+      bot_handoff_note_v1: true,
       bot_approval_answers_v1: true,
       bot_space_grant_hold_v1: true,
       bot_pets_changed_v1: true,
@@ -2213,6 +2399,41 @@ test("honors explicit getDaemonStatus timeout below the session RPC default", as
   await expect(responsePromise).rejects.toThrow(
     "No response to daemon.get_status.request after 1500ms",
   );
+});
+
+test("forwards forceRefresh in getDaemonStatus", async () => {
+  useHeartbeatClock();
+  const logger = createMockLogger();
+  const mock = createMockTransport();
+
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_test",
+    logger,
+    client: { type: "cli" },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+
+  const connectPromise = client.connect();
+  mock.triggerOpen({ features: { daemonStatusRpc: true } });
+  await connectPromise;
+
+  const pending = client.getDaemonStatus({
+    requestId: "req-daemon-status-force",
+    forceRefresh: true,
+    includeProviders: true,
+  });
+
+  expect(parseSentFrame(mock.sent[0])).toEqual({
+    type: "daemon.get_status.request",
+    requestId: "req-daemon-status-force",
+    forceRefresh: true,
+    includeProviders: true,
+  });
+
+  await client.close();
+  await expect(pending).rejects.toThrow("Daemon client closed");
 });
 
 test("honors explicit getDaemonPairingOffer timeout below the session RPC default", async () => {

@@ -50,9 +50,18 @@ test("creates exact computer-scoped access without transferring notes or borrowi
   expect(first.defaultSpaceId).toBe("host-space-one");
   expect(first).not.toHaveProperty("content");
   expect(botsCreationForHost(snapshot(), "computer-two", "write").defaultSpaceId).toBeNull();
-  expect(() => botsCreationForHost(snapshot(), "unlinked-computer", "read")).toThrow(
-    "BOT_CREATION_HOST_LINK_REQUIRED",
+});
+
+test("Spaces on another computer do not stop this computer's chat, and grant it nothing", () => {
+  const intent = botsCreationForHost(
+    { ...snapshot(), managedConnections: true },
+    "desk-computer",
+    "read",
   );
+  expect(intent.spaceIds).toEqual([]);
+  expect(intent.defaultSpaceId).toBeNull();
+  expect(Object.values(intent.policy)).toEqual([false, false, false, false]);
+  expect(intent.managedConnections).toBe(false);
 });
 
 test("a preparation snapshot contains linked authorized metadata and never device-only page contents", () => {

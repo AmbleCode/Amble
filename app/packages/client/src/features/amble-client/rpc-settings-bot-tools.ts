@@ -1,4 +1,5 @@
 import type { TeamMemberAccessCommand } from "@getpaseo/protocol/team-member";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import { assertHostAnswered } from "./host-answered.js";
 import type { AgentProtections } from "@getpaseo/protocol/agent-protections";
 import type {
@@ -7,6 +8,7 @@ import type {
 } from "@getpaseo/protocol/skill-proposals";
 import { createConnectedBuildClient } from "../../connected-build.js";
 import type { DangerousCommandMode } from "@getpaseo/protocol/dangerous-commands";
+import type { SandboxToolsSettings } from "@getpaseo/protocol/sandbox-tools";
 import { createNativeArtifactExportClient } from "../../native-artifact-export.js";
 import { createNativeBuildReadinessClient } from "../../native-build-readiness.js";
 import {
@@ -23,6 +25,7 @@ import type {
   SetupImportPreview,
   SetupImportResult,
 } from "@getpaseo/protocol/setup-import";
+import type { AgentSetupScanResult, AgentSetupSource } from "@getpaseo/protocol/agent-setup-import";
 import {
   BotKnowledgeAnyRequestSchema,
   BotKnowledgeResultSchema,
@@ -485,11 +488,17 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async exchangeSidebarSync(
     changes: SidebarSyncEntries,
     seed?: SidebarSyncEntries,
+    lists?: boolean,
   ): Promise<CorrelatedResponsePayload<"sidebar.sync.exchange.response">> {
     if (this.getLastServerInfoMessage()?.features?.sidebarSync !== true)
       throw new Error("SIDEBAR_SYNC_UNAVAILABLE");
     return this.sendNamespacedCorrelatedSessionRequest<"sidebar.sync.exchange.response">({
-      message: { type: "sidebar.sync.exchange.request", changes, ...(seed ? { seed } : {}) },
+      message: {
+        type: "sidebar.sync.exchange.request",
+        changes,
+        ...(seed ? { seed } : {}),
+        ...(lists ? { lists: true as const } : {}),
+      },
     });
   }
 
@@ -554,6 +563,23 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return this.sendNamespacedCorrelatedSessionRequest<"password_managers.manage.response">({
       requestId,
       message: { type: "password_managers.manage.request", ...fields },
+    });
+  }
+
+  async manageApiKeys(
+    input: Omit<
+      Extract<SessionInboundMessage, { type: "api_keys.manage.request" }>,
+      "type" | "requestId"
+    > & { requestId?: string },
+  ): Promise<CorrelatedResponsePayload<"api_keys.manage.response">> {
+    // COMPAT(apiKeys): added with ADR-0425; older hosts do not answer.
+    if (this.getLastServerInfoMessage()?.features?.apiKeys !== true) {
+      throw new Error("API_KEYS_UNAVAILABLE: Update the host to use API keys.");
+    }
+    const { requestId, ...fields } = input;
+    return this.sendNamespacedCorrelatedSessionRequest<"api_keys.manage.response">({
+      requestId,
+      message: { type: "api_keys.manage.request", ...fields },
     });
   }
 
@@ -853,6 +879,18 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
       }),
   };
 
+  /** The owner's sandboxed agent tools: read the saved settings and engine, or change them. */
+  readonly sandboxTools = {
+    get: () =>
+      this.sendNamespacedCorrelatedSessionRequest<"sandbox.tools.get.response">({
+        message: { type: "sandbox.tools.get.request" },
+      }),
+    set: (settings: SandboxToolsSettings) =>
+      this.sendNamespacedCorrelatedSessionRequest<"sandbox.tools.set.response">({
+        message: { type: "sandbox.tools.set.request", settings },
+      }),
+  };
+
   /** The owner's switches over what agents may do on this computer. */
   readonly agentProtections = {
     get: () =>
@@ -987,6 +1025,23 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
   }
 
+  /** Desktop "Ask about your screen": models that can answer without tools. */
+  async screenAskTargets() {
+    return this.sendNamespacedCorrelatedSessionRequest<"screen_ask.targets.list.response">({
+      message: { type: "screen_ask.targets.list.request" },
+      timeout: 60_000,
+    });
+  }
+
+  async screenAsk(
+    input: Omit<import("@getpaseo/protocol/screen-ask").ScreenAskRequest, "type" | "requestId">,
+  ) {
+    return this.sendNamespacedCorrelatedSessionRequest<"screen_ask.ask.response">({
+      message: { type: "screen_ask.ask.request", ...input },
+      timeout: 130_000,
+    });
+  }
+
   /** Credential pool (ADR-0208). Gate on `server_info.features.credentialPool`. */
   async providerPool(input: import("@getpaseo/protocol/credential-pool").ProviderPoolInput) {
     return this.sendNamespacedCorrelatedSessionRequest<"provider.pool.response">({
@@ -1008,18 +1063,30 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     // COMPAT(botSync): absent/false hosts keep device-local Bot through 2027-10-31.
     if (this.getLastServerInfoMessage()?.features?.botSync !== true)
       throw new Error("BOTS_UNAVAILABLE");
-    const { BotsRequestSchema, BotsResultSchema, downgradeHostBrowserSources, downgradeMascots } =
-      await import("@getpaseo/protocol/bots");
+    const {
+      BotsRequestSchema,
+      BotsResultSchema,
+      downgradeHostBrowserSources,
+      downgradeMascots,
+      downgradeHandoffNotes,
+    } = await import("@getpaseo/protocol/bots");
     const features = this.getLastServerInfoMessage()?.features;
     // An older host refuses these actions, so they are never sent to one.
     const needed = botsActionFeature(request.action);
     if (needed && features?.[needed] !== true) throw new Error("BOTS_UNAVAILABLE");
     // COMPAT(botHostBrowser): a host without the flag would reject the whole document.
     // COMPAT(botPetLibrary): likewise for a bot carrying `mascot`.
+    // COMPAT(botHandoffNote): likewise for a bot carrying the note; it stays on this device.
     let document = request.action === "save" ? request.document : null;
-    if (document && features?.botHostBrowser !== true)
-      document = downgradeHostBrowserSources(document);
-    if (document && features?.botPetLibrary !== true) document = downgradeMascots(document);
+    if (document) {
+      const downgrades: Array<[boolean | undefined, (value: BotDocument) => BotDocument]> = [
+        [features?.botHostBrowser, downgradeHostBrowserSources],
+        [features?.botPetLibrary, downgradeMascots],
+        [features?.botHandoffNote, downgradeHandoffNotes],
+      ];
+      for (const [supported, downgrade] of downgrades)
+        if (supported !== true) document = downgrade(document);
+    }
     const outbound = request.action === "save" && document ? { ...request, document } : request;
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.bots.response">({
       message: { type: "bot.bots.request", request: BotsRequestSchema.parse(outbound) },
@@ -1114,6 +1181,15 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     // COMPAT(eventTriggers, ADR-0184): absent/false hosts keep no event triggers to manage; the
     // trigger picker keeps its hand-off to Tasks there. Nothing is sent.
     if (this.getLastServerInfoMessage()?.features?.eventTriggers !== true)
+      throw new Error("EVENT_TRIGGER_UNAVAILABLE");
+    // COMPAT(eventTriggerSenders): added in 0.2.6. Never send a sender limit to a host that would
+    // not enforce it.
+    const limitsSenders =
+      (request.action === "create" &&
+        request.source.kind === "vendor" &&
+        request.source.senders !== undefined) ||
+      (request.action === "update" && request.senders !== undefined);
+    if (limitsSenders && this.getLastServerInfoMessage()?.features?.eventTriggerSenders !== true)
       throw new Error("EVENT_TRIGGER_UNAVAILABLE");
     const { EventTriggersRequestSchema, EventTriggersResultSchema } =
       await import("@getpaseo/protocol/event-triggers");
@@ -2299,6 +2375,27 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     if (this.getLastServerInfoMessage()?.features?.setupImport !== true) {
       throw new Error("SETUP_IMPORT_UNSUPPORTED");
     }
+  }
+
+  protected assertAgentSetupImport(): void {
+    if (this.getLastServerInfoMessage()?.features?.agentSetupImport !== true) {
+      throw new Error("AGENT_SETUP_UNSUPPORTED");
+    }
+  }
+
+  /**
+   * Read-only plan of memory entries and text-only skills found in this computer's
+   * Claude Code, Codex and Cursor folders. Writes stay with the existing Memory and
+   * reviewed setup-import owners.
+   */
+  async scanAgentSetup(sources: readonly AgentSetupSource[]): Promise<AgentSetupScanResult> {
+    this.assertAgentSetupImport();
+    const requestId = this.createRequestId();
+    const response = await this.sendCorrelatedSessionRequest({
+      message: { type: "agent.setup.scan.request", requestId, sources: [...sources] },
+      responseType: "agent.setup.scan.response",
+    });
+    return { sources: response.sources, notices: response.notices };
   }
 
   async previewSetupImport(request: SetupImportRequest): Promise<SetupImportPreview> {

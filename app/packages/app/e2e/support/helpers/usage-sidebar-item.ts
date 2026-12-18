@@ -8,6 +8,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { connectNewWorkspaceDaemonClient } from "./new-workspace";
 import { pluginRequirements } from "./plugin-fixture";
 import { waitForSettledPosition } from "./sheet-layout";
+import { expectMobileAgentSidebarVisible } from "./sidebar";
 
 /** Real usage-source plugin; its long report makes the Usage modal scroll. */
 export async function installTallUsageSource() {
@@ -253,21 +254,25 @@ export async function recordUsageCardPositionsAfterRelease(
 }
 
 /** Each pinned window as it reads: its percent and short label, "31% 5h". */
-export async function expectPinnedUsage(page: Page, windows: string[]): Promise<void> {
+export async function expectPinnedUsage(
+  page: Page,
+  windows: string[],
+  options: { timeout?: number } = {},
+): Promise<void> {
   const pinned = usageItem(page).getByTestId("sidebar-usage-pinned-window");
-  await expect(pinned).toHaveText(windows);
+  await expect(pinned).toHaveText(windows, options);
 }
 
 /** Without a summary window with data the footer has no Usage item, only the Usage icon. */
 export async function expectNoUsageItem(page: Page): Promise<void> {
   await expect(page.locator('[data-testid="sidebar-usage"]:visible')).toHaveCount(0);
-  // Below 600 points Usage sits behind the footer's caret; wider, it is an icon in the rail.
+  // Below 600 points Usage is in the More sheet; wider, it is an icon in the rail.
   if ((page.viewportSize()?.width ?? 600) >= 600) {
     await expect(page.locator('[data-testid="sidebar-usage-icon"]:visible')).toBeVisible();
     return;
   }
-  await page.getByTestId("sidebar-footer-overflow").filter({ visible: true }).click();
-  const usage = page.getByRole("menuitem", { name: "Usage", exact: true });
+  await page.getByTestId("sidebar-more").filter({ visible: true }).click();
+  const usage = page.getByTestId("sidebar-usage-icon").filter({ visible: true });
   await expect(usage).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(usage).toHaveCount(0);
@@ -304,10 +309,16 @@ export async function togglePin(scope: Locator, source: string, window: string) 
  * sidebar drawer has to be open.
  */
 export async function openUsageFromIcon(page: Page): Promise<void> {
-  // Below 600 points the footer is one line, and Usage sits behind its caret.
+  // Below 600 points Usage is in the More sheet.
   if ((page.viewportSize()?.width ?? 600) < 600) {
-    await page.getByTestId("sidebar-footer-overflow").filter({ visible: true }).click();
-    await page.getByRole("menuitem", { name: "Usage", exact: true }).click();
+    // A tap on More while the previous sheet is still closing is dropped, so tap again.
+    const icon = page.getByTestId("sidebar-usage-icon").filter({ visible: true });
+    await expect(async () => {
+      if (!(await icon.isVisible()))
+        await page.getByTestId("sidebar-more").filter({ visible: true }).click({ timeout: 5_000 });
+      await expect(icon).toBeVisible({ timeout: 10_000 });
+    }).toPass({ timeout: 30_000 });
+    await icon.click();
   } else {
     await page.getByRole("button", { name: "Usage", exact: true }).click({ timeout: 30_000 });
   }
@@ -449,8 +460,5 @@ export async function openCompactSidebar(page: Page): Promise<void> {
 }
 
 export async function expectCompactSidebarOpen(page: Page): Promise<void> {
-  await expect(page.getByRole("button", { name: "Close menu", exact: true })).toHaveAttribute(
-    "aria-expanded",
-    "true",
-  );
+  await expectMobileAgentSidebarVisible(page);
 }

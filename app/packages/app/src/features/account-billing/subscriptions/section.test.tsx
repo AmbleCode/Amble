@@ -374,7 +374,7 @@ test("a signed-in user sees both paid tiers with the implemented differences", a
     expect(text).toContain("Amble Premium");
     expect(text).toContain("Amble Pro");
     expect(text).not.toContain("host computers");
-    expect(text).toContain("Amble Cloud included: 100 running hours and 10 GiB of storage");
+    expect(text).toContain("A cloud computer: 100 running hours and 10 GiB of storage");
     expect(text).toContain("Upgrade to Amble Premium");
     expect(text).toContain("Upgrade to Amble Pro");
     expect(text).not.toContain("Your current plan");
@@ -409,34 +409,20 @@ test("the plan cards sit side by side on wide layouts and stack on compact layou
   }
 });
 
-test("each card shows its name, headline, description, feature rows with icons and one recommended badge", async () => {
+test("each card shows its name, headline, short list with icons and one recommended badge", async () => {
   state.phase = "connected";
   state.billing = async () => FREE_STATUS;
   const view = await render();
   try {
     const text = view.container.textContent ?? "";
-    expect(text).toContain("Expanded access");
-    expect(text).toContain("Amble Cloud included");
-    expect(text).toContain("More capacity for everyday work across your computers and devices.");
-    expect(text).toContain("Hosted Amble Cloud computers and higher limits for demanding work.");
-    expect(text).toContain("Everything in Amble Premium, and:");
-    expect(text.match(/RECOMMENDED/g)).toHaveLength(1);
+    expect(text).toContain("Work from anywhere");
+    expect(text).toContain("Adds a cloud computer");
+    expect(text).toContain("Everything in Amble Premium, plus:");
+    expect(text.match(/Recommended/g)).toHaveLength(1);
     expect(view.container.querySelector('[data-testid="account-upgrade-plan-ai"]')).not.toBeNull();
 
-    for (const plan of UPGRADE_PLANS) {
-      expect(
-        view.container.querySelector(`[data-testid="account-upgrade-plan-${plan.tier}-headline"]`)
-          ?.textContent,
-      ).toBe(plan.headline);
-      expect(
-        view.container.querySelector(
-          `[data-testid="account-upgrade-plan-${plan.tier}-description"]`,
-        )?.textContent,
-      ).toBe(plan.description);
-    }
-
     const icons = [...view.container.querySelectorAll("[data-icon]")];
-    expect(icons).toHaveLength(UPGRADE_PLANS.reduce((n, plan) => n + plan.features.length, 0));
+    expect(icons).toHaveLength(UPGRADE_PLANS.reduce((n, plan) => n + plan.highlights.length, 0));
     expect(new Set(icons.map((icon) => icon.getAttribute("data-size"))).size).toBe(1);
     expect(new Set(icons.map((icon) => icon.getAttribute("data-color"))).size).toBe(1);
   } finally {
@@ -444,7 +430,32 @@ test("each card shows its name, headline, description, feature rows with icons a
   }
 });
 
-test("the RECOMMENDED badge marks only the intended tier", async () => {
+test("the full limits stay reachable on demand", async () => {
+  state.phase = "connected";
+  state.billing = async () => FREE_STATUS;
+  const view = await render();
+  try {
+    const limits = () => view.container.querySelector('[data-testid="plan-limits"]');
+    expect(limits()).toBeNull();
+    const toggle = buttons(view.container).find((b) => b.textContent === "See all limits")!;
+    await act(async () => {
+      fireEvent.click(toggle);
+    });
+    for (const line of [
+      "25 devices connected to each computer at once",
+      "100 saved device pairings per computer",
+      "100 GB of app relay data a month per account",
+    ]) {
+      expect(limits()?.textContent).toContain(line);
+    }
+    // Voice runs on the person's own computer and has no daily allowance to quote.
+    expect(limits()?.textContent).not.toContain("speaking your messages");
+  } finally {
+    await view.close();
+  }
+});
+
+test("the Recommended badge marks only the intended tier", async () => {
   state.phase = "connected";
   state.billing = async () => FREE_STATUS;
   const view = await render();
@@ -458,13 +469,13 @@ test("the RECOMMENDED badge marks only the intended tier", async () => {
       '[data-testid="account-upgrade-plan-premium"]',
     )!;
     const aiCard = view.container.querySelector('[data-testid="account-upgrade-plan-ai"]')!;
-    expect((premiumCard.textContent?.match(/RECOMMENDED/g) ?? []).length).toBe(1);
-    expect((aiCard.textContent?.match(/RECOMMENDED/g) ?? []).length).toBe(0);
+    expect((premiumCard.textContent?.match(/Recommended/g) ?? []).length).toBe(1);
+    expect((aiCard.textContent?.match(/Recommended/g) ?? []).length).toBe(0);
     for (const plan of UPGRADE_PLANS) {
       const card = view.container.querySelector(
         `[data-testid="account-upgrade-plan-${plan.tier}"]`,
       )!;
-      const count = (card.textContent?.match(/RECOMMENDED/g) ?? []).length;
+      const count = (card.textContent?.match(/Recommended/g) ?? []).length;
       expect(count).toBe(plan.recommended ? 1 : 0);
     }
   } finally {
@@ -702,7 +713,8 @@ test("a platform without a billing bridge explains why checkout cannot start", a
     expect(text).toContain("Amble Premium");
     expect(text).toContain("Upgrades are unavailable on this platform");
     for (const button of buttons(view.container)) {
-      if (button.textContent === "Privacy policy") continue;
+      // Reading the policy or the limits starts no checkout.
+      if (["Privacy policy", "See all limits"].includes(button.textContent ?? "")) continue;
       expect(button.disabled).toBe(true);
     }
   } finally {
@@ -1456,6 +1468,65 @@ test("a portal that cannot open says why on the overview", async () => {
   try {
     await act(async () => pick(view.container, "billing-open-portal").click());
     expect(pick(view.container, "billing-portal-error")).not.toBeNull();
+  } finally {
+    await view.close();
+  }
+});
+
+const FOUNDING_STATUS = {
+  ...YEARLY_STATUS,
+  founding: { priceCents: 800, limit: 100, member: false, remaining: 37 },
+};
+
+test("the founding price shows on monthly Premium and checkout asks for it", async () => {
+  state.phase = "connected";
+  const calls: Array<Record<string, unknown>> = [];
+  state.billing = async (input) => {
+    calls.push(input);
+    return input.action === "checkout"
+      ? { enabled: true, status: "free", code: null }
+      : FOUNDING_STATUS;
+  };
+  const view = await render();
+  try {
+    expect(pick(view.container, "account-upgrade-plan-premium-price").textContent).toContain("$8");
+    expect(pick(view.container, "account-upgrade-plan-premium-founding").textContent).toContain(
+      "normally $15. 37 of 100 left.",
+    );
+    expect(pick(view.container, "account-upgrade-plan-ai-founding")).toBeNull();
+    const button = buttons(view.container).find(
+      (b) => b.textContent === "Upgrade to Amble Premium",
+    )!;
+    await act(async () => button.click());
+    expect(calls).toContainEqual({
+      action: "checkout",
+      interval: "month",
+      tier: "premium",
+      founding: true,
+    });
+  } finally {
+    await view.close();
+  }
+});
+
+test("the founding price is not quoted for yearly Premium", async () => {
+  state.phase = "connected";
+  const calls: Array<Record<string, unknown>> = [];
+  state.billing = async (input) => {
+    calls.push(input);
+    return input.action === "checkout"
+      ? { enabled: true, status: "free", code: null }
+      : FOUNDING_STATUS;
+  };
+  const view = await render();
+  try {
+    await act(async () => pick(view.container, "account-upgrade-term-year").click());
+    expect(pick(view.container, "account-upgrade-plan-premium-founding")).toBeNull();
+    const button = buttons(view.container).find(
+      (b) => b.textContent === "Upgrade to Amble Premium",
+    )!;
+    await act(async () => button.click());
+    expect(calls).toContainEqual({ action: "checkout", interval: "year", tier: "premium" });
   } finally {
     await view.close();
   }

@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { gitHistoryPanelRegistration } from "@/features/workspaces/git-history";
 import { agentPanelRegistration } from "@/panels/agent-panel";
 import { browserPanelRegistration } from "@/desktop/browser/panel";
 import {
@@ -51,6 +52,7 @@ export function ensurePanelsRegistered(): void {
   registerPanel(storePublishPanelRegistration);
   registerPanel(repositoryPanelRegistration);
   registerPanel(workspaceAttentionPanelRegistration);
+  registerPanel(gitHistoryPanelRegistration);
   registerPanel(commitDiffPanelRegistration);
   registerPanel(workingDiffPanelRegistration);
   registerPanel(changesTreePanelRegistration);

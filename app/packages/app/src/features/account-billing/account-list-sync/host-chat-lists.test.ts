@@ -103,6 +103,30 @@ test.each(["active", "sent"] as const)(
   },
 );
 
+test("a draft composed in place records no workspace and still holds its host's new chat", () => {
+  const state = useWorkspaceLayoutStore.getState();
+  const workspaceKey = "host:workspace";
+  const draftId = "composed-here";
+  const draftTab = state.openTab({
+    workspaceKey,
+    target: { kind: "draft", draftId },
+    intent: "reveal",
+  })!;
+  useCreateFlowStore.getState().setPending({
+    draftId,
+    serverId: "host",
+    agentId: null,
+    clientMessageId: "message",
+    text: "Keep CASE",
+    timestamp: 1,
+  });
+  applyHostChatVisibility({ workspaceKey, agentId: "created", visible: true });
+  const chats = state
+    .getWorkspaceTabs(workspaceKey)
+    .filter((tab) => tab.target.kind === "agent" || tab.target.kind === "draft");
+  expect(chats.map((tab) => tab.tabId)).toEqual([draftTab]);
+});
+
 test("a known creation does not defer other agents, other workspaces or other hosts", () => {
   const state = useWorkspaceLayoutStore.getState();
   const draftId = "sending";

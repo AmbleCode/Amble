@@ -282,6 +282,57 @@ export function createSystemAndroidPreviewDriver(options: {
           .digest("hex"),
       };
     },
+    async inspectDevices(input) {
+      if (!input.authorize() || input.signal.aborted) throw new Error("NATIVE_TARGET_DENIED");
+      const sdkRoot = await sdk();
+      const commandLineToolsRoot = await managedCommandTools();
+      const javaHome = await java();
+      const env = {
+        ...withAndroidJavaHome(baseEnvironment, javaHome, platform),
+        ...(sdkRoot ? { ANDROID_HOME: sdkRoot, ANDROID_SDK_ROOT: sdkRoot } : {}),
+      };
+      const status = await inspectNativeToolchains(
+        {
+          rootPath: input.root,
+          targets: [
+            {
+              platform: "android",
+              kind: "android-gradle",
+              projectPath: ".",
+              displayName: "Android",
+            },
+          ],
+        },
+        {
+          platform,
+          toolchainPaths: { javaHome, androidSdkRoot: sdkRoot, commandLineToolsRoot },
+          exists,
+          listDirectories: directories,
+          run: (executable, args, command) =>
+            runNativeCommand(executable, args, {
+              cwd: input.root,
+              env,
+              signal: input.signal,
+              timeoutMs: command?.timeoutMs ?? 5000,
+            }),
+        },
+      );
+      if (!input.authorize() || input.signal.aborted) throw new Error("NATIVE_TARGET_DENIED");
+      const targets = status.find((item) => item.platform === "android")?.availableTargets ?? [];
+      const devices = targets.slice(0, 32).map((entry) => {
+        const name = entry.startsWith("Android virtual device: ")
+          ? entry.slice("Android virtual device: ".length)
+          : null;
+        return {
+          id: name
+            ? `android_avd_${createHash("sha256").update(name).digest("hex").slice(0, 16)}`
+            : "android_emulator_running",
+          platform: "android" as const,
+          label: (name ? `Android emulator · ${name}` : "Android emulator · running").slice(0, 256),
+        };
+      });
+      return { devices };
+    },
     async inspect(input) {
       if (!input.authorize() || input.signal.aborted) throw new Error("NATIVE_TARGET_DENIED");
       const structure = await inspectNativeProjectStructure(input.root);

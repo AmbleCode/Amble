@@ -104,7 +104,7 @@ describe("useSettingsPermissions", () => {
     expect(allowsHostSettingsDestination(result.current.permissions, "providers")).toBe(false);
   });
 
-  test("no cache and no handshake is unknown and keeps administration closed", () => {
+  test("no cache and no handshake is unknown and keeps administration closed (Bots stays open)", () => {
     const { result } = renderHook(() => useHostPermissionsLevel("host-a"));
     expect(result.current).toEqual({ source: "unknown", permissions: undefined });
     expect(
@@ -112,7 +112,7 @@ describe("useSettingsPermissions", () => {
         ...visibility,
         permissions: result.current.permissions,
       }).map((item) => item.id),
-    ).toEqual(["daemon", "devices", "experiments", "remote-desktop"]);
+    ).toEqual(["daemon", "devices", "bots", "experiments", "remote-desktop"]);
   });
 
   test("one computer's grant never leaks into another", () => {

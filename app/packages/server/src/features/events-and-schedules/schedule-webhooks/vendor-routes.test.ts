@@ -23,7 +23,10 @@ afterEach(async () => {
 });
 const sign = (body: string) => `sha256=${createHmac("sha256", SECRET).update(body).digest("hex")}`;
 
-async function setup(filters: object = {}) {
+async function setup(
+  filters: object = {},
+  senders: { users?: string[]; associations?: string[] } | null = { users: ["*"] },
+) {
   let state: WebhookState = { version: 1, bindings: [], receipts: [] };
   const schedule: StoredSchedule = {
     id: "task-1",
@@ -54,9 +57,18 @@ async function setup(filters: object = {}) {
     schedule.id,
     scheduleWebhookReviewHash(schedule),
     new Date(Date.now() + 60_000).toISOString(),
-    { provider: "github", secret: SECRET, events: ["pull_request.opened"], filters },
+    {
+      provider: "github",
+      secret: SECRET,
+      events: ["pull_request.opened"],
+      filters,
+      ...(senders ? { senders } : {}),
+    },
   );
-  await service.enable(created.id, true, created.reviewHash);
+  // A binding stored before senders existed is already enabled, and enabling one now is refused.
+  if (senders && senders.users?.length !== 0)
+    await service.enable(created.id, true, created.reviewHash);
+  else state.bindings[0]!.enabled = true;
   const app = express();
   app.use(
     "/hooks/receive",
@@ -71,7 +83,13 @@ async function setup(filters: object = {}) {
 const body = JSON.stringify({
   action: "opened",
   repository: { full_name: "acme/app" },
-  pull_request: { number: 7, title: "Add thing" },
+  pull_request: {
+    number: 7,
+    title: "Add thing",
+    user: { login: "Octo" },
+    author_association: "NONE",
+  },
+  sender: { login: "Octo" },
 });
 const post = (url: string, headers: Record<string, string>, payload = body) =>
   fetch(url, {
@@ -157,4 +175,31 @@ it("rejects invalid vendor configuration at creation", async () => {
       filters: {},
     }),
   ).rejects.toMatchObject({ code: "SCHEDULE_WEBHOOK_VENDOR_CONFIG_INVALID" });
+});
+it("refuses a matching delivery while nobody has been chosen, and records nothing", async () => {
+  for (const senders of [null, { users: [] }]) {
+    const f = await setup({}, senders);
+    const response = await post(f.url, signed());
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ code: "SCHEDULE_WEBHOOK_REVIEW_REQUIRED" });
+    await f.service.drain();
+    expect(f.run).not.toHaveBeenCalled();
+    expect(f.state().receipts).toEqual([]);
+    await expect(f.service.enable(f.created.id, true, f.created.reviewHash)).rejects.toMatchObject({
+      code: "SCHEDULE_WEBHOOK_REVIEW_REQUIRED",
+    });
+  }
+});
+it("ignores a sender who is not on the list and runs for one who is", async () => {
+  const stranger = await setup({}, { users: ["someone-else"] });
+  expect(await (await post(stranger.url, signed())).json()).toMatchObject({ state: "ignored" });
+  const outsider = await setup({}, { associations: ["OWNER", "MEMBER"] });
+  expect(await (await post(outsider.url, signed())).json()).toMatchObject({ state: "ignored" });
+  expect(outsider.state().receipts).toEqual([]);
+  // GitHub logins ignore case.
+  const named = await setup({}, { users: ["octo"] });
+  expect(await (await post(named.url, signed())).json()).toMatchObject({ state: "accepted" });
+  await named.service.drain();
+  expect(named.run).toHaveBeenCalledTimes(1);
+  expect(stranger.run).not.toHaveBeenCalled();
 });

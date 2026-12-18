@@ -1,8 +1,17 @@
 import React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { lightTheme } from "@/styles/theme";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
+import { Bot, Search } from "lucide-react-native";
+import {
+  MobileSidebarDock,
+  MobileSidebarNavigation,
+} from "@/components/sidebar/mobile-sidebar-chrome";
 import { SidebarNavRows } from "@/components/sidebar/sidebar-nav-rows";
 import { DEFAULT_CLIENT_SETTINGS } from "@/hooks/use-settings/storage";
 import { resolveSidebarNavItems } from "@/sidebar-nav/model";
@@ -60,7 +69,7 @@ const mocks = vi.hoisted(() => {
       "new-workspace": action("new-workspace", "New", "sidebar-global-new-workspace"),
       activity: action("activity", "Activity", "sidebar-activity"),
       artifacts: action("artifacts", "Artifacts", "sidebar-artifacts"),
-      "shared-apps": action("shared-apps", "Shared apps", "sidebar-shared-apps"),
+      "shared-apps": action("shared-apps", "Shared Content", "sidebar-shared-apps"),
       history: action("history", "History", "sidebar-sessions"),
       schedules: action("schedules", "Schedules", "sidebar-schedules"),
       dots: action("dots", "Bots", "sidebar-dots"),
@@ -95,7 +104,11 @@ vi.mock("@/plugins/sidebar-items", async () => {
 });
 
 vi.mock("@/sidebar-nav/use-sidebar-nav-items", () => ({
-  useSidebarNavItems: () => ({ items: mocks.items, setVisible: () => {}, move: () => {} }),
+  useSidebarNavItems: () => ({
+    items: mocks.items,
+    setVisible: () => {},
+    move: () => {},
+  }),
 }));
 
 vi.mock("@/components/sidebar/use-sidebar-nav-actions", () => ({
@@ -107,8 +120,28 @@ vi.mock("@/components/sidebar/use-shared-apps-nav", () => ({
 }));
 
 vi.mock("@/features/navigation/activity/hooks", () => ({
-  useActivityCounts: () => ({ total: mocks.total, byHost: {}, byProject: {}, byAgent: {} }),
+  useActivityCounts: () => ({
+    total: mocks.total,
+    byHost: {},
+    byProject: {},
+    byAgent: {},
+  }),
 }));
+
+vi.mock("expo-blur", () => ({ BlurView: () => null }));
+vi.mock("expo-glass-effect", () => ({
+  GlassView: () => null,
+  isGlassEffectAPIAvailable: () => false,
+  isLiquidGlassAvailable: () => false,
+}));
+vi.mock("./display-preferences/menu", () => ({
+  SidebarDisplayPreferencesMenu: () => null,
+}));
+vi.mock("@/usage/sidebar-item", () => ({
+  useOpenSidebarUsage: () => () => {},
+}));
+vi.mock("./sidebar-footer-overflow-menu", () => ({ HostsPage: () => null }));
+vi.mock("./sidebar-help-menu", () => ({ SidebarHelpMenuItems: () => null }));
 
 const container = document.createElement("div");
 container.style.cssText = "background:#141618; width:280px;";
@@ -287,7 +320,7 @@ test("the Projects row runs its action and is named Projects", async () => {
   expect(mocks.presses).toEqual(["library"]);
 });
 
-test("the Shared apps row is absent when this device has saved no app-only connections", async () => {
+test("the Shared Content row is absent when this device has saved no app-only connections", async () => {
   await page.viewport(280, 900);
   flushSync(() => root.render(<SidebarNavRows />));
 
@@ -296,7 +329,7 @@ test("the Shared apps row is absent when this device has saved no app-only conne
   expect(page.getByTestId("sidebar-shared-apps-count").query()).toBeNull();
 });
 
-test("the Shared apps row shows a quiet trailing count and runs its action", async () => {
+test("the Shared Content row shows a quiet trailing count and runs its action", async () => {
   await page.viewport(280, 900);
   mocks.sharedApps = { count: 3, available: true };
   flushSync(() => root.render(<SidebarNavRows />));
@@ -304,7 +337,7 @@ test("the Shared apps row shows a quiet trailing count and runs its action", asy
   const row = page.getByTestId("sidebar-shared-apps");
   await expect.element(row).toBeVisible();
   await expect.element(page.getByTestId("sidebar-shared-apps-count")).toHaveTextContent("3");
-  await expect.element(row).toHaveAttribute("aria-label", "Shared apps. 3");
+  await expect.element(row).toHaveAttribute("aria-label", "Shared Content. 3");
   // A saved count is not an attention badge: the row owns no accent-filled badge.
   expect(page.getByTestId("sidebar-shared-apps-badge").query()).toBeNull();
 
@@ -312,7 +345,7 @@ test("the Shared apps row shows a quiet trailing count and runs its action", asy
   expect(mocks.presses).toEqual(["shared-apps"]);
 });
 
-test("a saved hidden preference keeps the Shared apps row hidden even with saved apps", async () => {
+test("a saved hidden preference keeps the Shared Content row hidden even with saved apps", async () => {
   await page.viewport(280, 900);
   const visible = mocks.items.map((item) => item.visible);
   mocks.sharedApps = { count: 4, available: true };
@@ -325,11 +358,14 @@ test("a saved hidden preference keeps the Shared apps row hidden even with saved
     // Activity is unaffected by the other row's saved visibility.
     await expect.element(page.getByTestId("sidebar-activity")).toBeVisible();
   } finally {
-    mocks.items = mocks.items.map((item, index) => ({ ...item, visible: visible[index]! }));
+    mocks.items = mocks.items.map((item, index) => ({
+      ...item,
+      visible: visible[index]!,
+    }));
   }
 });
 
-test("the compact drawer keeps the Shared apps row beside the other builtins", async () => {
+test("the compact drawer keeps the Shared Content row beside the other builtins", async () => {
   await page.viewport(390, 844);
   mocks.sharedApps = { count: 2, available: true };
   flushSync(() => root.render(<SidebarNavRows />));
@@ -361,5 +397,82 @@ test("a trailing compact action remains reachable when all saved rows are hidden
     expect(mocks.presses).toEqual([]);
   } finally {
     mocks.items = originalItems;
+  }
+});
+
+const mobileMetrics = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 0, right: 0, bottom: 0, left: 0 },
+};
+const mobileFixtureStyle = {
+  position: "relative" as const,
+  width: 350,
+  height: 812,
+};
+const mobileBlurTarget = { current: null };
+const closeMobileSidebar = () => {
+  mocks.presses.push("close");
+};
+const noOp = () => {};
+
+test("mobile navigation opens More and launches New from the dock", async () => {
+  await page.viewport(390, 844);
+  const initialItems = mocks.items;
+  const searchIcon = mocks.actions.search.icon;
+  const botsIcon = mocks.actions.dots.icon;
+  mocks.items = initialItems.map((item) =>
+    item.id === "dots" ? { ...item, visible: true } : item,
+  );
+  mocks.actions.search.icon = Search as unknown as typeof searchIcon;
+  mocks.actions.dots.icon = Bot as unknown as typeof botsIcon;
+  try {
+    flushSync(() =>
+      root.render(
+        // The New button's recent projects hold reads app settings through a query.
+        <QueryClientProvider client={new QueryClient()}>
+          <SafeAreaProvider initialMetrics={mobileMetrics}>
+            <ReducedMotionConfig mode={ReduceMotion.Always} />
+            <div style={mobileFixtureStyle}>
+              <MobileSidebarNavigation
+                theme={lightTheme}
+                closeSidebar={closeMobileSidebar}
+                target={mobileBlurTarget}
+                handleOpenProject={noOp}
+                handleImportSession={noOp}
+                handleAddHost={noOp}
+                handleOpenHostSettings={noOp}
+                hostsLabel="Computers"
+              />
+              <MobileSidebarDock
+                theme={lightTheme}
+                closeSidebar={closeMobileSidebar}
+                handleSettings={noOp}
+                settingsLabel="Settings"
+                target={mobileBlurTarget}
+              />
+            </div>
+          </SafeAreaProvider>
+        </QueryClientProvider>,
+      ),
+    );
+    container.style.cssText = "width:390px;min-height:844px;background:#fff;color:#191a1c;";
+    document.body.style.margin = "0";
+    await expect.element(page.getByTestId("sidebar-dots")).toBeVisible();
+    await expect.element(page.getByTestId("sidebar-home")).toHaveTextContent("Home");
+    await expect.element(page.getByTestId("sidebar-dots")).toHaveTextContent("Bots");
+    await page.getByTestId("sidebar-more").click();
+    await expect.element(page.getByTestId("sidebar-more-add-project")).toBeVisible();
+    await expect.element(page.getByTestId("sidebar-more-display")).toBeVisible();
+    // At this width the menu opens as a popover, which Escape closes.
+    await userEvent.keyboard("{Escape}");
+    await expect.element(page.getByTestId("sidebar-more-add-project")).not.toBeInTheDocument();
+    await page.getByTestId("sidebar-global-new-workspace").click();
+    expect(mocks.presses).toEqual(["close", "new-workspace"]);
+  } finally {
+    mocks.items = initialItems;
+    mocks.actions.search.icon = searchIcon;
+    mocks.actions.dots.icon = botsIcon;
+    container.style.cssText = "background:#141618; width:280px;";
+    document.body.style.margin = "";
   }
 });

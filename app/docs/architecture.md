@@ -169,6 +169,12 @@ traffic. Workspace assignments stay on the workspace directory sequence.
 
 Commander.js CLI with Docker-style commands. Common agent operations are also exposed at the top level (e.g. `amble ls`, `amble run`).
 
+**Getting the command.** The npm package, the Docker image and the Nix package provide `amble`. In
+the desktop app, turn on **Settings > Integrations > Command line**: it puts `amble` in
+`.local/bin` in your home folder and adds that folder to your own PATH (your shell profile on macOS
+and Linux, your user environment on Windows). Open a new terminal afterwards. Turning it off removes
+the command and leaves PATH as it is. Terminals opened inside Amble already have `amble`.
+
 - `amble agent ls/run/import/attach/logs/stop/delete/send/inspect/wait/archive/reload/update/mode`
 - `amble daemon start/run/stop/restart/status/reload/config/pair/set-password`
 - `amble terminal ls/create/capture/send-keys/kill`
@@ -241,7 +247,7 @@ Human key -> guest WebContents
   |-- Cmd/Ctrl+T/L/R ----------> reserved browser-shell action
   `-- page keydown
         |-- page prevents ------> page owns it
-        `-- published shortcut -> guest preload -> IPC(browserId) -> Paseo resolver
+        `-- published shortcut -> guest preload -> IPC(browserId) -> Amble resolver
 
 Agent browser_keypress -> guest sendInputEvent(skipIfUnhandled)
   |-- guest handles ------------> page owns it

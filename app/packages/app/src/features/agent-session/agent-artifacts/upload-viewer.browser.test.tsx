@@ -49,7 +49,8 @@ const fixture = vi.hoisted(() => ({
   stream: [] as StreamItem[],
   resolveTarget: vi.fn(),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => ({
     getClient: () => null,
     subscribeAll: () => () => {},
@@ -70,7 +71,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => fixture.connected,
   useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
 }));
-vi.mock("@/stores/session-store", () => {
+vi.mock("@/stores/session-store", async (importOriginal) => {
   const client = {
     getConnectionRoute: () => fixture.route,
     requestDownloadToken: fixture.token,
@@ -79,6 +80,7 @@ vi.mock("@/stores/session-store", () => {
     writeFile: fixture.writeFile,
   };
   return {
+    ...(await importOriginal<Record<string, unknown>>()),
     useSessionStore: Object.assign((selector: (state: unknown) => unknown) => selector(state()), {
       getState: state,
       subscribe: () => () => undefined,
@@ -125,13 +127,20 @@ vi.mock("@/file-pane/pane", () => ({
     throw new Error("Artifact bypassed its authority");
   },
 }));
-vi.mock("@/hooks/use-app-visible", () => ({ useAppActivelyVisible: () => true }));
+vi.mock("@/hooks/use-app-visible", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useAppActivelyVisible: () => true,
+}));
 vi.mock("@/components/attachment-pill", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/components/attachment-pill")>()),
   AttachmentThumbnail: () => null,
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => false }));
-vi.mock("@/hooks/use-daemon-config", () => ({
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useIsLocalDaemon: () => false,
+}));
+vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDaemonConfig: () => ({ config: null }),
 }));
 vi.mock("@/workspace/desktop-open-targets", () => ({
@@ -502,7 +511,9 @@ test("an uploaded XLSX uses a full tab with upload authorization and clears its 
   flushSync(() => tabNavigation.select(false));
   fixture.uploadToken.mockResolvedValue({ error: "Upload not found", token: null });
   flushSync(() => tabNavigation.select(true));
-  await expect.element(page.getByText("Upload not found", { exact: true })).toBeVisible();
+  await expect
+    .element(page.getByText("This artifact is no longer available.", { exact: true }))
+    .toBeVisible();
   expect(document.querySelector('[data-testid="spreadsheet-preview"]')).toBeNull();
   expect(fixture.readFile).toHaveBeenCalledTimes(2);
   expect(fixture.uploadToken).toHaveBeenCalledTimes(3);

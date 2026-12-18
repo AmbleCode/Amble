@@ -46,10 +46,14 @@ test("preview proposal joins the existing draft and is saved only on request", a
       code: "ENOENT",
     });
     await clickSaveProjectSettings(page);
+    // The host writes the file after the click; keep polling until it exists.
     await expect
-      .poll(async () =>
-        JSON.parse(await readFile(path.join(workspace.repoPath, "amble.json"), "utf8")),
-      )
+      .poll(async () => {
+        const saved = await readFile(path.join(workspace.repoPath, "amble.json"), "utf8").catch(
+          () => null,
+        );
+        return saved === null ? {} : JSON.parse(saved);
+      })
       .toMatchObject({
         worktree: { setup: "echo preserve draft" },
         scripts: {

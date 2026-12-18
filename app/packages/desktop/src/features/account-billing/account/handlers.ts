@@ -1,3 +1,4 @@
+import { billingFoundingInvalid } from "../../../integrations/supabase/billing.js";
 import type { AccountController } from "./controller.js";
 function isAccountProvider(value: unknown): value is "apple" | "github" | "google" {
   return value === "apple" || value === "github" || value === "google";
@@ -133,7 +134,7 @@ function billingTierRejected(action: unknown, tier: unknown): boolean {
  * monthly interval, and (for checkout or upgrade) one of the two server-owned
  * tiers. The tier selects a price server-side, and the upgrade credit is computed
  * server-side, so a renderer can neither pair a tier with a price nor choose the
- * credit it is granted.
+ * credit it is granted. The founding flag asks the server to honor the displayed offer.
  */
 export function createAccountBillingHandler(
   controller: AccountController,
@@ -152,7 +153,8 @@ export function createAccountBillingHandler(
           key !== "interval" &&
           key !== "tier" &&
           key !== "code" &&
-          key !== "seats",
+          key !== "seats" &&
+          key !== "founding",
       )
     )
       throw new Error("ACCOUNT_REQUEST_INVALID");
@@ -180,6 +182,8 @@ export function createAccountBillingHandler(
       if (typeof value.code !== "string" || !REFERRAL_CODE.test(value.code))
         throw new Error("ACCOUNT_REQUEST_INVALID");
     } else if (value.code !== undefined) throw new Error("ACCOUNT_REQUEST_INVALID");
+    if (billingFoundingInvalid(value.action, value.interval, value.tier, value.founding))
+      throw new Error("ACCOUNT_REQUEST_INVALID");
     beforeAction?.(value.action as BillingRequestAction);
     return controller.billing(
       value.action as BillingRequestAction,
@@ -187,6 +191,7 @@ export function createAccountBillingHandler(
       value.tier as BillingRequestTier | undefined,
       value.code,
       value.seats,
+      value.founding,
     );
   };
 }

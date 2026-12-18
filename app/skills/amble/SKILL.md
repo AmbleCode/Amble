@@ -141,7 +141,7 @@ Detach is an explicit user action in the subagents track, not an agent tool. A c
 
 Agent-scoped `create_agent` defaults `notifyOnFinish` to true. Set it to `false` when you want explicit reporting or no completion callback.
 
-**`send_agent_prompt`** — `{ agentId, prompt, activeTurnBehavior? }`. Use for follow-ups to an existing agent. Agent callers default to safe `steer`; other callers default to `interrupt`. Explicit `steer` amends a running task without replacing it or clearing pending input; unavailable steering reports a diagnostic. Use `interrupt` only when replacement is intended. CLI agent sends use the same defaults and accept `--behavior steer|interrupt`. Agent-scoped calls return a queued receipt immediately; messages to each recipient deliver after two quiet seconds. Top-level calls return after dispatch acknowledgement. Agent-scoped calls default `notifyOnFinish` to true; top-level calls have no parent callback.
+**`send_agent_prompt`** — `{ agentId, prompt, activeTurnBehavior? }`. Use for follow-ups to an existing agent. Agent callers default to the computer's "Subagent replies" setting (safe `steer` unless the owner changed it); other callers default to `interrupt`. Explicit `steer` amends a running task without replacing it or clearing pending input; unavailable steering reports a diagnostic. Use `interrupt` only when replacement is intended. CLI agent sends use the same defaults and accept `--behavior steer|interrupt`. Agent-scoped calls return a queued receipt immediately; messages to each recipient deliver after two quiet seconds. Top-level calls return after dispatch acknowledgement. Agent-scoped calls default `notifyOnFinish` to true; top-level calls have no parent callback.
 
 **`update_agent`** — `{ agentId, name?, labels?, settings? }`. Use `settings` for runtime changes on an existing agent: `modeId`, `model`, `thinkingOptionId`, and provider-specific `features`. For Codex fast mode, pass `settings: { features: { "fast_mode": true } }`.
 
@@ -185,7 +185,8 @@ There is no `profile` parameter on `create_agent`. Materialize the selected prof
 - combine `provider` and `model` as the `provider/model` value for `create_agent.provider`
 - copy `modeId` to `settings.modeId`
 - copy `thinkingOptionId` to `settings.thinkingOptionId`
-- copy `featureValues` to `settings.features`
+- copy `systemPrompt` to `settings.systemPrompt`
+- copy `options` to `settings.features`
 
 Omit absent values. Do not remember a selected profile or infer drift later; a profile is only launch configuration.
 

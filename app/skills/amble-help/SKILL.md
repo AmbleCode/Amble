@@ -18,6 +18,13 @@ workflow. They do not need to name the integration. Product help is still useful
 for setup and blockers; a missing direct agent tool does not mean the UI feature
 is absent. Use actual available tools or give the precise Amble UI next step.
 
+## Setting up Publish
+
+When someone wants help setting up Publish or fastlane, check `get_publish_setup` and
+`inspect_publish`, explain what is missing one step at a time, and use
+`change_publish_setup` only for changes they asked for or agreed to. They add keys and
+passwords themselves in Publish.
+
 ## Use current documentation
 
 Start with [Amble documentation](https://lyrestudio.net/docs/index.html). Follow
@@ -88,7 +95,7 @@ Use these defaults on the machine where the daemon or Desktop app actually runs.
 
 Substitute the status-reported `PASEO_HOME` for `~/.amble`. For a container, inspect its configured home and volume mounts; container stdout is available through Docker. Desktop app logs describe the Desktop process; daemon logs describe the selected daemon. Read the narrowest useful slice and redact credentials, pairing offers, tokens, passwords, and user code before sharing logs.
 
-If diagnosing the bundled daemon on a computer with Amble installed, but `amble-foundation` is not on `PATH`, the bundled CLI is at:
+If diagnosing the bundled daemon on a computer with Amble installed, but `amble` is not on `PATH`, the bundled CLI is at:
 
 - macOS: `/Applications/Amble Foundation.app/Contents/Resources/bin/paseo`
 - Linux: `<install-dir>/resources/bin/paseo`

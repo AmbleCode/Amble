@@ -7,9 +7,9 @@ const imagePicker = require("expo-image-picker/plugin/build/withImagePicker.js")
 
 const appRoot = path.resolve(__dirname, "..");
 const cameraPurpose =
-  "Allow $(PRODUCT_NAME) to use your camera for pairing QR codes and app previews you explicitly approve.";
+  "Allow $(PRODUCT_NAME) to use your camera for pairing QR codes, photos and videos you take to send, and app previews you explicitly approve.";
 const microphonePurpose =
-  "Allow $(PRODUCT_NAME) to use your microphone for voice input and app previews you explicitly approve.";
+  "Allow $(PRODUCT_NAME) to use your microphone for voice input, videos you record to send, and app previews you explicitly approve.";
 
 test("configured image picker removes broad photo purpose while preserving camera, mic and Android inputs", async () => {
   const defaultConfig = imagePicker({ ios: { infoPlist: {} } });

@@ -281,6 +281,26 @@
         "description": "Read one clip of the shared video-editor project by its ID, with its track and source asset. Includes every stored clip setting (transform, filters, colour, keyframes and similar fields appear only when they differ from the default) and a `visual` object with the resolved transform, crop, fit, filters, colour, blend mode, mask, chroma key and look, defaults filled in. Use the returned revision for edits."
       },
       {
+        "method": "start_video_analysis",
+        "title": "Detect captions, silence or beats",
+        "description": "Start detection on one video or audio clip: kind captions (local speech recognition, English; the person must first download the model in the editor's Captions tool), silence (optional thresholdDb, minSeconds, paddingSeconds) or beats (optional sensitivity 0-1, minGapSeconds). Supply the revision from get_video_editor. Nothing is edited or uploaded. It runs in the open Video editor panel (desktop or browser app): if job.editorOpen is false the job stays queued for 30 minutes, so tell the person to open the panel. Poll get_video_analysis until completed, then apply_video_analysis. An identical job already waiting or running is returned instead of starting another."
+      },
+      {
+        "method": "get_video_analysis",
+        "title": "Check detection progress",
+        "description": "Read detection jobs (captions, silence, beats): status, phase, progress, whether an editor panel is open, and a message saying what to do next. Give jobId to also get the result of a completed job (silent spans, caption cues or beat times in timeline seconds). Jobs are kept in memory: after the add-on or the computer restarts, start again."
+      },
+      {
+        "method": "cancel_video_analysis",
+        "title": "Cancel a detection job",
+        "description": "Cancel a queued or running captions, silence or beat detection job."
+      },
+      {
+        "method": "apply_video_analysis",
+        "title": "Apply a detection result",
+        "description": "Apply a completed detection job as one undoable edit shared with the editor: silence removes the found spans (ripple default true), captions adds the cues, beats adds a marker on each beat. Supply the current revision from get_video_editor; exclude lists zero-based result positions to skip. Refused if the clip changed since detection (run it again). Captions already on the timeline are not added twice."
+      },
+      {
         "method": "get_caption_status",
         "title": "Check local auto-captions",
         "description": "Read whether the optional local speech model for auto-captions is downloaded (missing, downloading, ready, failed) and whether this host can run it. Recognition runs in the open editor panel (Captions tool > Auto-captions) after the person downloads the model and chooses a clip; it adds ordinary captions as one undo step. This tool cannot download the model or start recognition, and the model is never downloaded without the person's consent. To add captions yourself, use add_subtitle with your own transcript."
@@ -358,7 +378,8 @@
         }
       ],
       "agentUses": [
-        "Inspect clips and capabilities, apply timeline edits, undo or redo changes, and start or check an export while the editor is available."
+        "Inspect clips and capabilities, apply timeline edits, undo or redo changes, and start or check an export while the editor is available.",
+        "Detect captions, silences and beats in a clip from chat while the editor panel is open, then apply the result as one undoable edit."
       ]
     }
   },
@@ -558,18 +579,18 @@
     ],
     "demo": {
       "title": "Create and revise HTML designs",
-      "summary": "The current Amble Design gallery with sample HTML artifacts, captured from the real panel in a browser fixture.",
+      "summary": "A sample HTML design open in Amble Design, captured from the interface in a browser fixture.",
       "recordedVersion": "0.1.0",
       "steps": [
         "Open Design and choose a workspace.",
         "Create from a template or open a saved design.",
-        "Switch between Preview and Code, then save a revision or export."
+        "Ask for changes with Send to chat, then review them on the canvas and export."
       ],
       "images": [
         {
           "src": "amble-design/panel.png",
-          "alt": "Amble Design gallery with sample landing page, deck and UI-kit designs",
-          "caption": "Real Design panel; sample artifacts in a browser fixture."
+          "alt": "A sample landing page open in Amble Design",
+          "caption": "Real Design interface; sample designs in a browser fixture."
         }
       ],
       "agentUses": [

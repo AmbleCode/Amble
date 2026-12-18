@@ -30,6 +30,35 @@ describe("ADR-0319 Bot import preview", () => {
     expect(result.draft.instructions).toBe("Find sources.");
   });
 
+  it("previews the fuller share file with team, skills, tool settings and memories", () => {
+    const service = new BotsImportService();
+    const full = {
+      schema: "amble.bot-package/2",
+      bot: { name: "Researcher", instructions: "Find sources." },
+      team: [{ project: "Launch", bots: ["Writer"] }],
+      skills: [{ name: "summarize", content: "Steps to summarize." }],
+      toolSettings: {
+        policy: { research: true, memory: true, connectedApps: false, learning: true },
+      },
+      memory: [{ title: "Style", text: "Keep answers short." }],
+    };
+    const result = service.preview(JSON.stringify(full));
+    expect(result.type).toBe("draft");
+    if (result.type !== "draft") return;
+    expect(result.draft.team).toEqual([{ project: "Launch", bots: ["Writer"] }]);
+    expect(result.draft.skills).toEqual([{ name: "summarize", status: "pending_review" }]);
+    expect(result.draft.memory).toEqual([{ title: "Style", text: "Keep answers short." }]);
+    expect(result.draft.toolSettings?.policy?.research).toBe(true);
+    const tooManyMemories = JSON.stringify({
+      ...full,
+      memory: Array.from({ length: 129 }, () => ({ title: "x", text: "y" })),
+    });
+    expect(() => service.preview(tooManyMemories)).toThrowError("BOT_IMPORT_INVALID");
+    expect(() =>
+      service.preview(JSON.stringify({ ...full, toolSettings: { env: { KEY: "secret" } } })),
+    ).toThrowError("BOT_IMPORT_INVALID");
+  });
+
   it("rejects unknown package keys and malformed JSON", () => {
     const service = new BotsImportService();
     expect(() => service.preview("{")).toThrow(BotImportError);

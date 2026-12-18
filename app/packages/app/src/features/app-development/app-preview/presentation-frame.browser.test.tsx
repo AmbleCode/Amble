@@ -64,7 +64,8 @@ vi.mock("@/panels/pane-context", async (original) => ({
     target: { kind: "browser", browserId: "preview" },
   }),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: vi.fn(),
   useHostRuntimeSnapshot: () => null,
   useHostRuntimeIsConnected: () => true,
@@ -80,7 +81,8 @@ vi.mock("@/stores/session-store-hooks", async (original) => ({
   }),
   useWorkspaceDirectory: () => "/fixture/project",
 }));
-vi.mock("@/contexts/toast-context", () => ({
+vi.mock("@/contexts/toast-context", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => ({ show: vi.fn(), error: vi.fn() }),
 }));
 vi.mock("expo-router", () => ({
@@ -212,6 +214,7 @@ function UrlBarChrome({ active = true }: { active?: boolean }) {
       handleOpenDevTools={noop}
       handleToggleElementSelector={noop}
       handleToggleScreenshot={noop}
+      handleAttachPage={noop}
       handleOpenVisualControls={noop}
       selectorMode={null}
     />
@@ -251,6 +254,7 @@ function CompleteToolbar({ compact, custom = false }: { compact: boolean; custom
       handleOpenDevTools={noop}
       handleToggleElementSelector={noop}
       handleToggleScreenshot={noop}
+      handleAttachPage={noop}
       handleOpenVisualControls={noop}
       selectorMode={null}
     />
@@ -554,6 +558,20 @@ test("Browser tools opens the recorder outside the dropdown lifetime and forward
     ),
   );
   expect(recorded.inputs.at(-1)?.active).toBe(false);
+});
+
+test("Open DevTools is a row in the browser tab's Browser tools menu, not a toolbar button", async () => {
+  await act(async () =>
+    root.render(
+      <QueryClientProvider client={queryClient}>
+        <UrlBarChrome />
+      </QueryClientProvider>,
+    ),
+  );
+  const label = "workspace.browser.controls.openDevTools";
+  expect(container.querySelector(`[aria-label="${label}"]`)).toBeNull();
+  await page.getByTestId("studio-browser-tools").click();
+  await expect.element(page.getByTestId("browser-tools-open-devtools")).toBeVisible();
 });
 
 test("unavailable recording explains its prerequisite without launching a recorder", async () => {

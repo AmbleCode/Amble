@@ -1,6 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
   ARTIFACT_HASH_PATTERN,
@@ -8,6 +9,10 @@ import {
   ARTIFACT_MAX_CONTENT_BYTES,
   ARTIFACT_MAX_VERSIONS,
   ARTIFACT_NOTE_MAX,
+  ARTIFACT_PAGE_DATA_MAX_BYTES,
+  ARTIFACT_PAGE_DATA_MAX_KEYS,
+  ARTIFACT_PAGE_KEY_PATTERN,
+  ARTIFACT_PAGE_VALUE_MAX_BYTES,
   ARTIFACT_TITLE_MAX,
   ARTIFACTS_PROTOCOL_VERSION,
   ArtifactKindSchema,
@@ -46,6 +51,22 @@ const StoredStateSchema = z
   .object({
     version: z.literal(ARTIFACTS_PROTOCOL_VERSION),
     artifacts: z.array(StoredArtifactSchema).max(ARTIFACT_MAX_ARTIFACTS),
+  })
+  .strict();
+
+// One file per page, so saving a tick does not rewrite every document in state.json.
+// Entries rather than an object, so a key such as "__proto__" stays an ordinary key.
+const StoredPageDataSchema = z
+  .object({
+    version: z.literal(ARTIFACTS_PROTOCOL_VERSION),
+    entries: z
+      .array(
+        z.tuple([
+          z.string().regex(ARTIFACT_PAGE_KEY_PATTERN),
+          z.string().max(ARTIFACT_PAGE_VALUE_MAX_BYTES),
+        ]),
+      )
+      .max(ARTIFACT_PAGE_DATA_MAX_KEYS),
   })
   .strict();
 
@@ -112,6 +133,38 @@ export class ArtifactsStore {
     if (next.length === this.artifacts.length) return false;
     this.persist(next);
     return true;
+  }
+
+  /** The page's saved values, keyed as the page named them. Each value is JSON text. */
+  readPageData(artifactId: string): Map<string, string> {
+    const file = this.pageDataFile(artifactId);
+    try {
+      // JSON escaping can make the file larger than the values it holds.
+      if (statSync(file).size > ARTIFACT_PAGE_DATA_MAX_BYTES * 8) {
+        throw new ArtifactsStorageError("This page's saved data is too large to load.");
+      }
+      const raw = JSON.parse(readFileSync(file, "utf8")) as unknown;
+      return new Map(StoredPageDataSchema.parse(raw).entries);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return new Map();
+      if (error instanceof ArtifactsStorageError) throw error;
+      throw new ArtifactsStorageError("This page's saved data could not be read.");
+    }
+  }
+
+  async removePageData(artifactId: string): Promise<void> {
+    await rm(this.pageDataFile(artifactId), { force: true });
+  }
+
+  writePageData(artifactId: string, data: ReadonlyMap<string, string>): void {
+    const state = { version: ARTIFACTS_PROTOCOL_VERSION, entries: [...data] };
+    writePrivateFileAtomicSync(this.pageDataFile(artifactId), JSON.stringify(state));
+  }
+
+  /** Named by hash: an artifact id is never used as a path. */
+  private pageDataFile(artifactId: string): string {
+    const name = createHash("sha256").update(artifactId, "utf8").digest("hex");
+    return path.join(path.dirname(this.file), "data", `${name}.json`);
   }
 
   private assertWithinLimits(artifact: StoredArtifact): void {

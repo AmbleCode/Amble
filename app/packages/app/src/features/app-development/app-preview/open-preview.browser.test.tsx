@@ -311,6 +311,27 @@ test("phone links pass their page separately from the host target and replace th
   }
 });
 
+test("running another app on a phone replaces the viewer left open for the last one", async () => {
+  const original = Platform.OS;
+  try {
+    Object.defineProperty(Platform, "OS", { value: "ios", configurable: true });
+    const remote = { serverId: "host", workspaceId: "workspace", scriptName: "web" };
+    await openStudioPreview({
+      workspaceKey: "host:workspace",
+      url: "about:blank",
+      isCompact: true,
+      replaceExisting: true,
+      remoteTarget: remote,
+    });
+    expect(openRemotePreview).toHaveBeenLastCalledWith(remote, {
+      expanded: true,
+      replaceExisting: true,
+    });
+  } finally {
+    Object.defineProperty(Platform, "OS", { value: original, configurable: true });
+  }
+});
+
 test("alwaysNew opens an independent preview panel for the same service each call", async () => {
   const store = useWorkspaceLayoutStore.getState();
   const workspaceKey = `preview-new-test:${crypto.randomUUID()}`;

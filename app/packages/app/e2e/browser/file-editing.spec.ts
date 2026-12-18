@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Locator } from "@playwright/test";
@@ -189,8 +190,11 @@ test.describe("CodeMirror workspace file editing", () => {
         await returnToAssistant(page, session.agentId);
         await openAssistantMarkdownLink(page, "Missing capture");
         await expectFileTabOpen(page, ".dev/tablet-review/missing.png");
-        await expect(page.getByText("File not found", { exact: true })).toBeVisible();
-        await expect(page.getByRole("button", { name: "Retry", exact: true })).toBeVisible();
+        // A removed file is a calm, final state: no error styling and nothing to retry.
+        await expect(page.getByTestId("workspace-file-unavailable")).toHaveText(
+          "This file is no longer available.",
+        );
+        await expect(page.getByRole("button", { name: "Retry", exact: true })).toHaveCount(0);
       });
     } finally {
       await session.cleanup();
@@ -554,7 +558,7 @@ test.describe("CodeMirror workspace file editing", () => {
     await content.click();
     const cursor = editorHost.locator(".cm-cursor-primary");
     await expect(cursor).toBeVisible();
-    await expect(cursor).toHaveCSS("border-left-color", "rgb(250, 250, 250)");
+    await expect(cursor).toHaveCSS("border-left-color", "rgb(242, 242, 240)");
 
     const initialModeBox = await modeControl.boundingBox();
     expect(initialModeBox).not.toBeNull();

@@ -188,11 +188,11 @@ test("directory, Git, and npm installs reject a reserved ID", async () => {
     ).rejects.toThrow(/reserved for a built-in/);
     // "paseo/<panel>" names Amble's own panels, so no plugin can take the id.
     await expect(client.installDirectoryPlugin(gitDirectory, "paseo")).rejects.toThrow(
-      /reserved for Paseo/,
+      /reserved for Amble/,
     );
     await expect(
       client.installPluginSource({ source: "npm:unused-fixture", id: "paseo" }),
-    ).rejects.toThrow(/reserved for Paseo/);
+    ).rejects.toThrow(/reserved for Amble/);
     expect(await client.listPlugins()).toEqual([]);
   } finally {
     await client.close();

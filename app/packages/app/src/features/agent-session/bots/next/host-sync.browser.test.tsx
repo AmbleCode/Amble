@@ -1,5 +1,4 @@
-// The new layout keeps the Bots list in step between computers with the same module the current
-// layout uses, and exactly one mount runs it.
+// The new layout keeps the Bots list in step between computers with the same module Amble's own uses, and exactly one mount runs it.
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
@@ -13,8 +12,6 @@ import entrySource from "./entry.tsx?raw";
 import mountSource from "./host-sync-mount.tsx?raw";
 // oxlint-disable-next-line import/default -- a ?raw import is the file\'s text
 import screenSource from "../screen.tsx?raw";
-// oxlint-disable-next-line import/default -- a ?raw import is the file\'s text
-import workspaceSource from "../workspace.tsx?raw";
 
 const fixture = vi.hoisted(() => ({
   hosts: [] as Array<{ serverId: string }>,
@@ -126,10 +123,9 @@ test("two layouts present at once run one sync, and the other takes over when it
   expect(useHostLinks.getState().links.one).toBeDefined();
 });
 
-test("both layouts mount the guarded owner, and nothing mounts the bare runner", () => {
+test("the Bots layout mounts the guarded owner, and nothing mounts the bare runner", () => {
   expect(entrySource).toContain("<NextBotsHostSync />");
   expect(mountSource).toContain("<BotsHostSyncOwner");
-  expect(workspaceSource).toContain("<BotsHostSyncOwner");
-  for (const source of [workspaceSource, screenSource, entrySource, mountSource])
+  for (const source of [screenSource, entrySource, mountSource])
     expect(source).not.toContain("<BotsHostLinks");
 });

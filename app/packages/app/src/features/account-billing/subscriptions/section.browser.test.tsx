@@ -13,9 +13,16 @@ const fixture = vi.hoisted(() => ({
   signIn: vi.fn(),
   upgrade: {} as Record<string, unknown>,
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
-vi.mock("@/features/account-billing/account", () => ({ getAccountBridge: () => undefined }));
+vi.mock("@/features/account-billing/account", async () => ({
+  ...(await import("../../../../test-stubs/account")),
+  getAccountBridge: () => undefined,
+}));
 vi.mock("@/constants/layout", async (original) => ({
   ...(await original<typeof import("@/constants/layout")>()),
   isCompactBreakpoint: (breakpoint?: string) => breakpoint === "xs" || breakpoint === "sm",
@@ -84,6 +91,7 @@ vi.mock("react-native-unistyles", async () => {
 });
 // Stubbed by name: importing the real sheet module from its own mock never settles here.
 vi.mock("@/components/adaptive-modal-sheet", async () => ({
+  ...(await import("../../../../test-stubs/adaptive-modal-sheet")),
   AdaptiveTextInput: (await import("@/components/adaptive-text-input")).AdaptiveTextInput,
   AdaptiveModalSheet: () => null,
   FULL_SHEET_SNAP_POINTS: ["92%"],
@@ -171,18 +179,30 @@ test.each([
   root = createRoot(container);
   await act(async () => root.render(<SubscriptionSection onSignIn={fixture.signIn} />));
   for (const text of [
-    "Remote app previews and desktop off your local network need Amble Premium or above",
-    "Local and LAN viewing have no time limit",
+    "Work from anywhere",
+    "Adds a cloud computer",
+    "Your apps and desktop away from home, up to 20 hours a month",
+    "Everything in Amble Premium, plus:",
+  ]) {
+    expect(container.textContent).toContain(text);
+  }
+  expect(container.textContent).not.toContain("backup video");
+  await page.screenshot({
+    element: container,
+    path: `../../../../../../../output/free-remote-time-20261020/membership-${width}-${mode}-${textScale}.png`,
+  });
+  await act(async () => page.getByRole("button", { name: "See all limits", exact: true }).click());
+  for (const text of [
+    "remote app previews and desktop need Amble Premium or above",
+    "Viewing on your local network has no time limit",
     "Up to 20 hours a month of remote viewing",
     "Up to 45 hours a month of remote viewing",
-    "15 minutes of cloud transcription per day",
-    "50 GB of application relay traffic per account per month",
-    "100 GB of application relay traffic per account per month",
-    "10 GB/month of hosted video fallback (estimated)",
-    "20 GB/month of hosted video fallback (estimated)",
-    "Direct video does not use the hosted video allowance",
+    "50 GB of app relay data a month per account",
+    "100 GB of app relay data a month per account",
+    "45 GB a month of backup video",
+    "45 GB a month of backup video",
+    "Direct video does not use the backup video allowance",
     "Heavy relay traffic may reach a separate request limit before the GB figure",
-    "each recording uses at least ten seconds of allowance",
   ]) {
     expect(container.textContent).toContain(text);
   }

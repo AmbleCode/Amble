@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PaseoAgentQueueItem } from "@getpaseo/client";
 import { afterEach, describe, expect, it } from "vitest";
 import { createAgentQueueModel } from "@/agent-queue/model";
@@ -62,6 +63,26 @@ async function queueHolding(
 }
 
 describe("editQueuedMessage", () => {
+  it("gives back the pictures this device queued as composer images", async () => {
+    const queue = await queueHolding(queued);
+    const metadata = {
+      id: "local-1",
+      mimeType: "image/png",
+      storageType: "web-indexeddb" as const,
+      storageKey: "local-1",
+      createdAt: 0,
+    };
+
+    await editQueuedMessage({
+      model: queue.model,
+      messageId: "a",
+      localImages: [metadata],
+      ...queue.composer,
+    });
+
+    expect(queue.restored[0]?.attachments).toEqual([{ kind: "image", metadata }]);
+  });
+
   it("puts the withdrawn text and attachments back in the composer", async () => {
     const queue = await queueHolding(queued);
 

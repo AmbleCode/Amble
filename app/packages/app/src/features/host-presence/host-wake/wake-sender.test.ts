@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HostWakeError, type WakeTarget } from "./contract";
+import { GLOBAL_WAKE_BROADCAST, HostWakeError, type WakeTarget } from "./contract";
 
 const mocks = vi.hoisted(() => ({
   requireOptionalNativeModule: vi.fn(),
@@ -15,7 +15,7 @@ import { createPlatformWakeSender as createNativeSender } from "./wake-sender.na
 import { createPlatformWakeSender as createWebSender } from "./wake-sender.web";
 
 const TARGETS: WakeTarget[] = [
-  { mac: "02:11:22:33:44:55", broadcast: "192.168.1.255" },
+  { mac: "02:11:22:33:44:55", broadcast: "192.168.1.255", address: "192.168.1.20" },
   { mac: "02:aa:bb:cc:dd:ee", broadcast: "10.0.0.255" },
 ];
 const signal = () => new AbortController().signal;
@@ -34,13 +34,13 @@ beforeEach(() => {
 });
 
 describe("native wake sender", () => {
-  it("loops the cached targets through AmbleWake and counts the sends", async () => {
+  it("loops cached targets with their host destinations through AmbleWake", async () => {
     const send = vi.fn(async () => {});
     const sender = createNativeSender({ send });
     await expect(sender.send(TARGETS, signal())).resolves.toBe(2);
     expect(send.mock.calls).toEqual([
-      ["02:11:22:33:44:55", "192.168.1.255"],
-      ["02:aa:bb:cc:dd:ee", "10.0.0.255"],
+      ["02:11:22:33:44:55", ["192.168.1.255", "192.168.1.20", GLOBAL_WAKE_BROADCAST]],
+      ["02:aa:bb:cc:dd:ee", ["10.0.0.255", GLOBAL_WAKE_BROADCAST]],
     ]);
   });
 
@@ -65,7 +65,7 @@ describe("native wake sender", () => {
       sender.send(
         [
           { mac: "bad", broadcast: "192.168.1.255" },
-          { mac: "02:aa:bb:cc:dd:ee", broadcast: "255.255.255.255" },
+          { mac: "02:aa:bb:cc:dd:ee", broadcast: "8.8.8.8" },
         ],
         signal(),
       ),
@@ -92,13 +92,31 @@ describe("native wake sender", () => {
 });
 
 describe("electron wake sender", () => {
-  it("sends each target plus the global broadcast through the desktop bridge", async () => {
+  it("sends each target's bounded host destinations through the desktop bridge", async () => {
     const sendWake = vi.fn(async () => {});
     mocks.getDesktopHost.mockReturnValue({
       network: { discoverHosts: vi.fn(), stopDiscovery: vi.fn(), sendWake },
     });
-    await expect(createElectronSender().send(TARGETS, signal())).resolves.toBe(3);
-    expect(sendWake.mock.calls.at(-1)).toEqual(["02:11:22:33:44:55", "255.255.255.255"]);
+    await expect(createElectronSender().send(TARGETS, signal())).resolves.toBe(2);
+    expect(sendWake.mock.calls).toEqual([
+      ["02:11:22:33:44:55", ["192.168.1.255", "192.168.1.20", GLOBAL_WAKE_BROADCAST]],
+      ["02:aa:bb:cc:dd:ee", ["10.0.0.255", GLOBAL_WAKE_BROADCAST]],
+    ]);
+  });
+
+  it("keeps going when one target fails and rejects only a total failure", async () => {
+    const sendWake = vi.fn(async (mac: string) => {
+      if (mac === "02:11:22:33:44:55") throw new Error("bridge failed");
+    });
+    mocks.getDesktopHost.mockReturnValue({ network: { sendWake } });
+    await expect(createElectronSender().send(TARGETS, signal())).resolves.toBe(1);
+    const allFail = vi.fn(async () => {
+      throw new Error("bridge failed");
+    });
+    mocks.getDesktopHost.mockReturnValue({ network: { sendWake: allFail } });
+    await expect(denialCode(createElectronSender().send(TARGETS, signal()))).resolves.toBe(
+      "WAKE_SEND_FAILED",
+    );
   });
 
   it("is unavailable when the desktop bridge has no wake method", async () => {

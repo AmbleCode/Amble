@@ -10,6 +10,13 @@ same host-authorized state, proposal and execution contracts.
 | `features/manager-suite/manager/page`             | Optional lazy full-page presentation and sidebar entry                                  |
 | `features/manager-suite/manager`                  | Shared/project compatibility entry; does not export the full page                       |
 
+**Development builds only (owner decision for 0.2.6).** `availability.ts` gates the `/manager`
+and `/manager-context` routes, the Tasks & teams button and the return button. A daemon that is
+not a development daemon never creates the Manager host, so it advertises no Manager support,
+refuses Manager requests and prompts to saved coordinator conversations, and dispatches no
+approved work. Saved Manager data is not touched. The rest of this page describes a development
+build.
+
 Manager task mode has no switch (removed 2026-11-15; `managerTaskModeEnabled` is retained
 in saved settings and ignored). Manager is offered in the composer only inside its own
 coordinator conversation, which is always available; a saved or adopted Manager task choice in

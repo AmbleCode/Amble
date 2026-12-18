@@ -270,6 +270,8 @@ test.describe("desktop chat outline", () => {
     test("pins a loaded prompt inside the virtualized block without fetching", async ({ page }) => {
       const history = await holdOlderHistoryPages(page, agent);
       await openAgentTimeline(page, agent);
+      // Opening only waits for the route. The first load of the app has its own allowance.
+      await expectTimelinePromptVisible(page, agent.prompts[79]);
       await expectChatOutlinePrompts(page, 80);
       await scrollThroughOlderHistoryPages(page, 2, history);
       await scrollTimelineToNewestLoadedEdge(page);

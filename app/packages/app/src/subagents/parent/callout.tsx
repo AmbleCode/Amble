@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ReactElement } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -30,12 +31,15 @@ const foregroundColorMapping = (theme: Theme) => ({ color: theme.colors.foregrou
 export function ParentAgentCallout({
   serverId,
   parentAgentId,
+  parentServerId = serverId,
 }: {
   serverId: string;
   parentAgentId: string;
+  /** Set when the parent was started on another computer. */
+  parentServerId?: string;
 }): ReactElement {
   const { t } = useTranslation();
-  const parent = useParentAgent(serverId, parentAgentId);
+  const parent = useParentAgent(parentServerId, parentAgentId, serverId);
 
   return (
     <View style={styles.rail} dataSet={CHAT_COLUMN_RAIL_DATASET}>

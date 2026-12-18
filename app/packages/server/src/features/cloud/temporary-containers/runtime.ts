@@ -16,7 +16,7 @@ export interface ContainerCommandRunner {
   run(
     command: string,
     args: readonly string[],
-    options: { timeoutMs: number },
+    options: { timeoutMs: number; input?: string; maxBuffer?: number },
   ): Promise<ContainerCommandResult>;
 }
 
@@ -24,13 +24,13 @@ export function createContainerCommandRunner(): ContainerCommandRunner {
   return {
     run(command, args, options) {
       return new Promise<ContainerCommandResult>((resolve) => {
-        execFile(
+        const child = execFile(
           command,
           [...args],
           {
             timeout: options.timeoutMs,
             windowsHide: true,
-            maxBuffer: 256 * 1024,
+            maxBuffer: options.maxBuffer ?? 256 * 1024,
           },
           (error, stdout, stderr) => {
             if (!error) {
@@ -41,6 +41,10 @@ export function createContainerCommandRunner(): ContainerCommandRunner {
             resolve({ stdout, stderr, exitCode });
           },
         );
+        if (options.input !== undefined) {
+          child.stdin?.on("error", () => {});
+          child.stdin?.end(options.input);
+        }
       });
     },
   };
@@ -629,6 +633,11 @@ export class ContainerCliRuntime implements TemporaryContainersRuntime {
     return boundToolOutput(
       input.operation === "inspect" ? sanitizeInspection(result.stdout) : combined,
     );
+  }
+
+  /** The detected engine command, for callers that run their own fixed argv (agent sandboxes). */
+  async engine(): Promise<{ command: "docker" | "podman"; version: string } | null> {
+    return this.detect();
   }
 
   private async detect(): Promise<DetectedEngine | null> {

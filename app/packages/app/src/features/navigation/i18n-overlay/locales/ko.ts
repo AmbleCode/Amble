@@ -12,24 +12,37 @@ import { ko as paseoKo } from "@/i18n/resources/ko";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentMemoryResources } from "@/i18n/resources/agent-memory";
+import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
 import { documentToolsResources } from "@/i18n/resources/document-tools";
+import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { failedReplyResources } from "@/i18n/resources/failed-reply";
+import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { secureKeysResources } from "@/i18n/resources/secure-keys";
+import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { deviceListResources } from "@/i18n/resources/device-list";
 import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
 import { quickAccessResources } from "@/i18n/resources/quick-access";
 import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
+import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -40,22 +53,34 @@ export const koDelta = {
   voicePreview: voicePreviewResources.ko,
   botsHeadings: botsHeadingsResources.ko,
   replySpeed: replySpeedResources.ko,
+  failedReply: failedReplyResources.ko,
+  builtInTools: builtInToolsResources.ko,
+  agentLimit: agentLimitResources.ko,
+  secureKeys: secureKeysResources.ko,
+  agentReplyDelivery: agentReplyDeliveryResources.ko,
   connectionUsage: connectionUsageResources.ko,
+  deviceList: deviceListResources.ko,
   quickAccess: quickAccessResources.ko,
   cloudUsage: cloudUsageResources.ko,
   modelCatalogue: modelCatalogueResources.ko,
   reactions: messageReactionsResources.ko,
   computerControl: computerControlResources.ko,
+  phone: phoneActionsResources.ko,
   appBadge: appBadgeResources.ko,
+  desktopBackground: desktopBackgroundResources.ko,
   desktopKeyBar: desktopKeyBarResources.ko,
+  appBackground: appBackgroundResources.ko,
   recoveredDatabase: recoveredDatabaseResources.ko,
   shareIn: shareInResources["ko"],
   sharedChat: sharedChatResources["ko"],
   dangerousCommands: dangerousCommandsResources["ko"],
+  sandboxTools: sandboxToolsResources["ko"],
   agentProtections: agentProtectionsResources["ko"],
+  agentMemory: agentMemoryResources["ko"],
   credentialPool: credentialPoolResources["ko"],
   heartbeatTiming: heartbeatTimingResources.ko,
   documentTools: documentToolsResources.ko,
+  sideChat: sideChatResources.ko,
   projectRemovalSchedules: projectRemovalSchedulesResources["ko"],
   devices: {
     relayPaidHint: "Premium 이상. Free는 로컬 네트워크 또는 Tailscale로 연결됩니다.",
@@ -63,6 +88,8 @@ export const koDelta = {
   composer: {
     clientCommands: {
       togglePet: "플로팅 펫 표시 또는 숨기기",
+      skillLibrary: "준비된 스킬을 둘러보고 에이전트에 추가",
+      delegate: "이 채팅을 다른 Bot에게 맡기기",
       hatchPet: "설명으로 새 펫 부화시키기",
     },
   },
@@ -115,6 +142,27 @@ export const koDelta = {
       skills: {
         uninstallMessage:
           "~/.agents, ~/.claude, ~/.codex에서 모든 Amble 오케스트레이션 스킬을 제거합니다.",
+        library: {
+          title: "스킬 라이브러리",
+          intro: "에이전트용으로 준비된 스킬입니다. 추가하기 전에는 꺼져 있습니다.",
+          builtIn: "기본 제공",
+          optional: "선택",
+          add: "추가",
+          view: "보기",
+          hide: "숨기기",
+          needsHermes: "Hermes Agent 설치가 필요합니다.",
+          confirmTitle: "{{name}}을(를) 추가할까요?",
+          confirmMessage:
+            "{{computer}}의 에이전트가 이 스킬을 사용할 수 있게 됩니다. 사용 전에는 이름과 설명만 로드됩니다.",
+          confirmScripts: "에이전트가 실행할 수 있는 스크립트가 포함되어 있습니다.",
+          conflict: "{{name}}이라는 스킬이 이미 있습니다. 변경된 내용이 없습니다.",
+          addedToast: "{{name}}을(를) 추가했습니다. 새 채팅에서 /{{name}}을 입력하세요.",
+          addFailed: "{{name}}을(를) 추가하지 못했습니다.",
+          removeMessage:
+            "에이전트가 이 스킬을 더 이상 보지 않습니다. 직접 수정한 파일은 유지됩니다.",
+          removeFailed: "{{name}}을(를) 제거하지 못했습니다.",
+          loadFailed: "스킬 라이브러리를 불러오지 못했습니다.",
+        },
         catalog: {
           title: "Skills",
           scope:
@@ -193,21 +241,24 @@ const koBase = mergeResources(paseoKo, koDelta);
 export const ko: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(koBase, koLocalePorted), koPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      koNavPorted,
       mergeResources(
-        koWiringPorted,
+        mergeResources(mergeResources(koBase, koLocalePorted), koPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        koNavPorted,
         mergeResources(
-          mergeResources(koRestored, {
-            settings: { host: { orchestration: koOrchestrationPorted } },
-          }),
-          koRepositoryPorted,
+          koWiringPorted,
+          mergeResources(
+            mergeResources(koRestored, {
+              settings: { host: { orchestration: koOrchestrationPorted } },
+            }),
+            koRepositoryPorted,
+          ),
         ),
       ),
     ),
+    archivedViewResources.ko,
   ),
 );
 

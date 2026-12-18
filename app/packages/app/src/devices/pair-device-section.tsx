@@ -17,6 +17,7 @@ import { daemonPairingOfferQueryKey } from "@/data/daemon-pairing";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { SELF_HOSTED_REMOTE_DOCS_URL } from "@/features/remote-desktop/remote-viewing-allowance";
 import { useHostRuntimeClient, useHostRuntimeSnapshot } from "@/runtime/host-runtime";
+import { useSessionStore, type DaemonServerInfo } from "@/stores/session-store";
 import type { Theme } from "@/styles/theme";
 import {
   EditingTextInput as TextInput,
@@ -35,24 +36,42 @@ const foregroundMutedColorMapping = (theme: Theme) => ({
 });
 const accentBrightColorMapping = (theme: Theme) => ({ color: theme.colors.accentBright });
 
+function canOfferSetPassword(
+  serverInfo: DaemonServerInfo | null,
+  serverFeatures: DaemonServerInfo["features"] | undefined,
+  onOpenPassword: (() => void) | undefined,
+): boolean {
+  if (!onOpenPassword) return false;
+  // COMPAT(daemonPasswordManagement): added in v0.19.x, remove gate after 2027-06-15.
+  if (serverFeatures?.daemonPasswordManagement !== true) return false;
+  if (serverInfo?.passwordManagedByEnv === true) return false;
+  const permissions = serverInfo?.permissions;
+  if (!permissions) return true;
+  return permissions.includes("daemon.manage") && permissions.includes("access.manage");
+}
+
 export interface PairDeviceSectionProps {
   serverId: string;
   onClose: () => void;
+  onOpenPassword?: () => void;
 }
 
-export function PairDeviceSection({ serverId, onClose }: PairDeviceSectionProps) {
+export function PairDeviceSection({ serverId, onClose, onOpenPassword }: PairDeviceSectionProps) {
   const { t } = useTranslation();
   const client = useHostRuntimeClient(serverId);
   const runtimeSnapshot = useHostRuntimeSnapshot(serverId);
+  const serverInfo = useSessionStore((state) => state.sessions[serverId]?.serverInfo ?? null);
   const isConnected = runtimeSnapshot?.connectionStatus === "online";
   const isDisconnected =
     runtimeSnapshot?.connectionStatus === "offline" ||
     runtimeSnapshot?.connectionStatus === "error";
   const { patchConfig } = useDaemonConfig(serverId);
   const [copied, setCopied] = useState(false);
-  const serverFeatures = client?.getLastServerInfoMessage()?.features;
+  const serverFeatures = serverInfo?.features ?? client?.getLastServerInfoMessage()?.features;
   const supportsPairingRpc = serverFeatures?.daemonStatusRpc === true;
   const canConfigureRelay = supportsPairingRpc && serverFeatures?.relayConfig === true;
+  const passwordConfigured = serverInfo?.passwordConfigured === true;
+  const canSetPassword = canOfferSetPassword(serverInfo, serverFeatures, onOpenPassword);
 
   const pairingQuery = useFetchQuery({
     queryKey: daemonPairingOfferQueryKey(serverId),
@@ -80,7 +99,7 @@ export function PairDeviceSection({ serverId, onClose }: PairDeviceSectionProps)
           throw new Error(
             t("pairing.device.relayLockedByLaunch", {
               defaultValue:
-                "This computer was started with relay forced on or off (PASEO_RELAY_ENABLED or a relay flag). Remove it, restart the host, then try again. Local-network pairing still works.",
+                "This computer was started with relay forced on or off (AMBLE_RELAY_ENABLED or a relay flag). Remove it, restart the host, then try again. Local-network pairing still works.",
             }),
             { cause: error },
           );
@@ -140,6 +159,9 @@ export function PairDeviceSection({ serverId, onClose }: PairDeviceSectionProps)
         onEnableRelay={handleEnableRelay}
         onClose={onClose}
         onCopy={handleCopyPress}
+        passwordConfigured={passwordConfigured}
+        canSetPassword={canSetPassword}
+        onOpenPassword={onOpenPassword}
       />
     </View>
   );
@@ -160,6 +182,9 @@ interface PairDeviceBodyProps {
   onEnableRelay: () => void;
   onClose: () => void;
   onCopy: () => void;
+  passwordConfigured: boolean;
+  canSetPassword: boolean;
+  onOpenPassword?: () => void;
 }
 
 function PairDeviceBody(props: PairDeviceBodyProps) {
@@ -289,7 +314,32 @@ function PairingOffer(props: PairDeviceBodyProps & { offer: { url: string } }) {
           {props.copied ? t("pairing.device.copied") : t("pairing.device.copy")}
         </Button>
       </View>
-      <Alert size="sm" variant="warning" description={t("pairing.device.securityWarning")} />
+      {props.passwordConfigured ? (
+        <Alert
+          size="sm"
+          variant="info"
+          description={t("pairing.device.passwordProtected")}
+          testID="pairing-password-protected-alert"
+        />
+      ) : (
+        <Alert
+          size="sm"
+          variant="warning"
+          description={t("pairing.device.securityWarning")}
+          testID="pairing-no-password-alert"
+        >
+          {props.canSetPassword && props.onOpenPassword ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              onPress={props.onOpenPassword}
+              testID="pairing-set-password-button"
+            >
+              {t("devices.password.setAction")}
+            </Button>
+          ) : null}
+        </Alert>
+      )}
     </View>
   );
 }
@@ -375,7 +425,7 @@ const styles = StyleSheet.create((theme) => ({
     lineHeight: theme.fontSize.sm * 1.5,
   },
   offer: {
-    gap: theme.spacing[4],
+    gap: theme.spacing[3],
   },
   offerHint: {
     color: theme.colors.foregroundMuted,
@@ -386,7 +436,7 @@ const styles = StyleSheet.create((theme) => ({
     alignSelf: "center",
     alignItems: "center",
     justifyContent: "center",
-    width: 304,
+    width: 224,
     maxWidth: "100%",
     aspectRatio: 1,
     padding: theme.spacing[3],

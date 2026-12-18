@@ -106,7 +106,6 @@ vi.mock("@/stores/session-store", async (importOriginal) => {
           features: { botAccess: fixture.supported, botIsolation: true },
         },
         // Read by the app's attachment cleanup, which starts with the draft store.
-        queuedMessages: new Map(),
         agentStreamTail: new Map(),
         agentStreamHead: new Map(),
       },
@@ -120,7 +119,7 @@ vi.mock("@/stores/session-store", async (importOriginal) => {
 });
 vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({
-    config: { chordsBotsOnOwnComputer: true, browserTools: { enabled: true } },
+    config: { chordsBotsOnOwnComputer: true },
     patchConfig: async () => undefined,
   }),
 }));
@@ -245,13 +244,11 @@ test.each([
 ])("the Bots page and one Bot's overrides at %ipx", async (width, height) => {
   await page.viewport(width, height);
   await show();
-  await expect
-    .element(page.getByText("These settings apply to Bot conversations on Studio PC"))
-    .toBeVisible();
+  await expect.element(page.getByText("For Bot chats on Studio PC")).toBeVisible();
   await expect.element(page.getByTestId("bots-connection-calendar")).toBeVisible();
   await expect
     .element(page.getByTestId("bots-settings-scope-note"))
-    .toHaveTextContent("These settings don't change that.");
+    .toHaveTextContent("A chat's own agent tools follow its permission mode.");
   await expect.element(page.getByText("Connections: Ask every time. Turned on: 1")).toBeVisible();
   await expect.element(page.getByText("Run Bots on their own computer")).toBeVisible();
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
@@ -260,7 +257,7 @@ test.each([
   await page.getByTestId("bots-host-mode").click();
   await page.getByTestId("bots-host-mode-ask").click();
   await expect
-    .element(page.getByText("Every use waits for your approval, even ones you allowed before"))
+    .element(page.getByText("Every use needs approval, even ones you allowed."))
     .toBeVisible();
   expect(fixture.requests.at(-1)).toEqual({
     action: "access_set_host",
@@ -285,6 +282,19 @@ test.each([
     await expect.element(page.getByTestId(`bot-mode-${mode}`)).toBeVisible();
   await act(() => new Promise<void>((resolve) => setTimeout(resolve, 700)));
   await page.screenshot({ path: `${OUT}/mode-menu-${width}.png` });
+});
+
+test("Backup & restore is reached from Settings, under Advanced", async () => {
+  await show();
+  await expect.element(page.getByTestId("bots-settings-advanced")).toBeInTheDocument();
+  await expect.element(page.getByTestId("chords-settings-backup")).toBeInTheDocument();
+});
+
+test("a Bot with no chats has its tools and skills in Settings", async () => {
+  fixture.link = { bot: "researcher" };
+  await show();
+  await expect.element(page.getByTestId("bot-sheet-review-tools")).toBeInTheDocument();
+  await expect.element(page.getByTestId("bot-sheet-skills")).toBeInTheDocument();
 });
 
 test("an older computer says to update and is sent nothing", async () => {

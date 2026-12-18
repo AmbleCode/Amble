@@ -49,6 +49,7 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
   useTranslation: () => ({
     t: (key: string, values: Record<string, string | number> = {}) => {
       let value: unknown = { botsStanding: botsStandingResources.en };
@@ -116,6 +117,8 @@ async function mount(port: BotComputerRulesPort, width: number, dotId = "bot-1")
     },
   };
 }
+/** Site testing sits behind one row. */
+const openSiteTests = () => page.getByRole("button", { name: /Try a site/ }).click();
 const noOverflow = (width: number) =>
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
 const text = (id: string) => document.querySelector(`[data-testid="${id}"]`)?.textContent ?? null;
@@ -128,8 +131,8 @@ test.each([1440, 390])("loads the saved rules and shows them in order (%ipx)", a
     await expect.element(page.getByLabelText("Rule 2 of 2")).toBeVisible();
     await expect.element(page.getByLabelText("Site for rule 1")).toHaveValue("*.evil.example");
     await expect
-      .element(page.getByRole("checkbox", { name: "Block unmatched sites", exact: true }))
-      .toHaveAttribute("aria-checked", "true");
+      .element(page.getByTestId("rules-unmatched-deny"))
+      .toHaveAttribute("aria-selected", "true");
     noOverflow(width);
   } finally {
     await view.unmount();
@@ -145,7 +148,7 @@ test("an older computer says the rules are not available there, not that loading
   const view = await mount(port, 1440);
   try {
     await expect.element(page.getByTestId("rules-unsupported")).toBeVisible();
-    expect(text("rules-unsupported")).toContain("Update Amble on it");
+    expect(text("rules-unsupported")).toContain("Update Amble on this computer");
     expect(document.body.textContent).not.toContain("could not be loaded");
     expect(document.querySelector('[data-testid="rules-check-run"]')).toBeNull();
   } finally {
@@ -203,10 +206,8 @@ test.each([1440, 390])(
     const { port } = fakePort();
     const view = await mount(port, width);
     try {
-      await expect
-        .element(page.getByText("Choose which sites this Bot's computer actions", { exact: false }))
-        .toBeVisible();
-      expect(document.body.textContent).toContain("Ordinary browser tools");
+      await expect.element(page.getByText("For computer actions", { exact: false })).toBeVisible();
+      expect(document.body.textContent).toContain("Not browser tools");
       noOverflow(width);
     } finally {
       await view.unmount();
@@ -222,6 +223,7 @@ test.each([1440, 390])(
     });
     const view = await mount(port, width);
     try {
+      await openSiteTests();
       await expect
         .element(page.getByTestId("rules-check-source"))
         .toHaveTextContent("Using the saved rules.");
@@ -249,17 +251,14 @@ test("Try a site: default, not-an-address and failed are different answers", asy
   });
   const view = await mount(port, 1440);
   try {
+    await openSiteTests();
     await page.getByLabelText("Site address").fill("other.org");
     await page.getByTestId("rules-check-run").click();
-    await expect
-      .element(page.getByTestId("rules-check-why"))
-      .toHaveTextContent("No rule matches this site");
+    await expect.element(page.getByTestId("rules-check-why")).toHaveTextContent("No rule matches");
     next = { effect: "deny", reason: "unparseable_url", ruleIndex: null };
     await page.getByLabelText("Site address").fill("ftp://other.org");
     await page.getByTestId("rules-check-run").click();
-    await expect
-      .element(page.getByTestId("rules-check-why"))
-      .toHaveTextContent("not a web address");
+    await expect.element(page.getByTestId("rules-check-why")).toHaveTextContent("Needs http://");
     next = new Error("BOT_COMPUTER_DENIED");
     await page.getByTestId("rules-check-run").click();
     await expect
@@ -277,11 +276,12 @@ test("Try a site: an allowed action says it would still wait when the Owner asks
   });
   const view = await mount(port, 1440);
   try {
+    await openSiteTests();
     await page.getByLabelText("Site address").fill("docs.example.com/guide/start");
     await page.getByTestId("rules-check-run").click();
     await expect.element(page.getByTestId("rules-check-verdict")).toHaveTextContent("Allowed");
     expect(text("rules-check-why")).toBe("Rule 2 decides: docs.example.com/guide/*");
-    expect(text("rules-check-result")).toContain("wait for your approval");
+    expect(text("rules-check-result")).toContain("would wait");
   } finally {
     await view.unmount();
   }
@@ -291,6 +291,7 @@ test("Try a site: unsaved edits are checked as edits, and an invalid draft is no
   const { port, calls } = fakePort();
   const view = await mount(port, 1440);
   try {
+    await openSiteTests();
     await page.getByRole("button", { name: "Add a rule", exact: true }).click();
     // The new rule has no site yet, so the draft is invalid and nothing is sent.
     await expect
@@ -333,11 +334,11 @@ test.each([1440, 390])(
     const { port, calls } = fakePort({ save: async () => outcomes.shift()! });
     const view = await mount(port, width);
     try {
-      await page.getByRole("checkbox", { name: "Ask me before each action", exact: true }).click();
+      await page.getByRole("switch", { name: "Ask me before each action", exact: true }).click();
       await page.getByRole("button", { name: "Save rules", exact: true }).click();
-      await expect.element(page.getByText("This loosens the rules, so it waits")).toBeVisible();
+      await expect.element(page.getByText("Loosening waits for your approval")).toBeVisible();
       await page.getByRole("button", { name: "Save rules", exact: true }).click();
-      await expect.element(page.getByText("These rules changed somewhere else")).toBeVisible();
+      await expect.element(page.getByText("Changed elsewhere. Reload")).toBeVisible();
       await page.getByRole("button", { name: "Save rules", exact: true }).click();
       await expect.element(page.getByText("Computer rules saved.")).toBeVisible();
       expect(calls.saves.map(([, expected]) => expected)).toEqual([2, 2, 2]);
@@ -361,7 +362,7 @@ test("a save that fails keeps the edits and says which code failed", async () =>
     await page.getByRole("button", { name: "Remove rule 2", exact: true }).click();
     await page.getByRole("button", { name: "Save rules", exact: true }).click();
     await expect
-      .element(page.getByText("Computer rules could not be saved.", { exact: false }))
+      .element(page.getByText("Not saved. Edits are kept.", { exact: false }))
       .toBeVisible();
     await expect.element(page.getByLabelText("Rule 1 of 1")).toBeVisible();
   } finally {
@@ -407,6 +408,7 @@ test.each([1440, 390])("What if lists each control for one action (%ipx)", async
     width,
   );
   try {
+    await openSiteTests();
     await page.getByTestId("what-if-address").fill("login.evil.example");
     await page.getByTestId("what-if-run").click();
     await expect

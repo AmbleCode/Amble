@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { Session } from "electron";
+import type { BrowserWindow, Session, WebContents } from "electron";
+import type { ExternalProtocolPolicy } from "./external-protocol-policy.js";
 import type { AddonCapture } from "./plugin-inventory/addon-capture/index.js";
 
 /**
@@ -54,6 +55,8 @@ interface AppSessionPermissionOptions {
   externalSchemes?: readonly string[];
   /** Add-on frames with their own consent rules; see plugin-inventory/addon-capture. */
   addonFrames?: AddonCapture;
+  externalProtocolPolicy?: Pick<ExternalProtocolPolicy, "authorize">;
+  resolveParentWindow?: (webContents: WebContents) => BrowserWindow | null;
 }
 
 const configuredSessionPolicies = new WeakMap<object, SessionPermissionPolicyKind>();
@@ -62,7 +65,7 @@ const configuredSessionPolicies = new WeakMap<object, SessionPermissionPolicyKin
  * Extracts `scheme://host[:port]` from a URL or origin string, including custom
  * privileged schemes such as `paseo://app/` whose WHATWG `URL.origin` is `"null"`.
  */
-function extractOrigin(raw: string | undefined): string | null {
+export function extractOrigin(raw: string | undefined): string | null {
   if (!raw) {
     return null;
   }
@@ -241,7 +244,23 @@ export function installAppSessionPermissions(
     }
     if (permission === "openExternal") {
       const { externalURL } = details as { externalURL?: string };
-      callback(isAllowedExternalUrl(externalURL, externalSchemes));
+      if (isAllowedExternalUrl(externalURL, externalSchemes)) {
+        callback(true);
+        return;
+      }
+      const policy = options.externalProtocolPolicy;
+      if (!externalURL || !policy) {
+        callback(false);
+        return;
+      }
+      const parentWindow = options.resolveParentWindow?.(webContents) ?? null;
+      void (async () => {
+        try {
+          callback(await policy.authorize(externalURL, { parentWindow }));
+        } catch {
+          callback(false);
+        }
+      })();
       return;
     }
     if (permission === "media") {

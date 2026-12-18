@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fork } from "node:child_process";
 import path from "node:path";
 import { expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
@@ -488,7 +489,11 @@ retryTest(
     await expectQuestionOptionSelected(page, "App");
     await openQuestion(page, { index: 2, total: TOTAL_QUESTIONS });
     await expectQuestionOptionSelected(page, "Behind feature flag");
-    await openQuestion(page, { index: 3, total: TOTAL_QUESTIONS });
+    // A press can be lost while the long preview above gives way, so press until it lands.
+    await expect(async () => {
+      await openQuestion(page, { index: 3, total: TOTAL_QUESTIONS });
+      await expect(card.getByRole("textbox")).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
     await expect(card.getByRole("textbox")).toHaveValue(
       "Preserve my answers after a failed submission.",
     );

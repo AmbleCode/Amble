@@ -10,6 +10,7 @@ vi.mock("../features/host-presence/host-distribution/edition.js", async (importO
 });
 
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
+import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import type { ServerInfoStatusPayload } from "./websocket-server.js";
 import { createServerInfoSessionStub } from "./test-utils/server-info-session.js";
 
@@ -18,14 +19,15 @@ function serverInfo(session: unknown): ServerInfoStatusPayload {
   stub.serverId = "server-test";
   stub.daemonVersion = "0.0.0-test";
   stub.daemonConfigStore = { get: () => ({}) };
+  stub.passwordStore = new DaemonPasswordStore();
   stub.serverCapabilities = {};
   stub.sharedQueueStaging = { available: false, imagesAvailable: false };
   stub.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   return (
     VoiceAssistantWebSocketServer.prototype as unknown as {
-      buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
+      buildServerInfoStatusPayload(connection: unknown): ServerInfoStatusPayload;
     }
-  ).buildServerInfoStatusPayload.call(stub, session);
+  ).buildServerInfoStatusPayload.call(stub, { session });
 }
 
 // A rebuild of server_info once dropped this override, so a Mac App Store host

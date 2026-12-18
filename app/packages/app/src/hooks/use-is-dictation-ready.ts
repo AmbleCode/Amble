@@ -26,7 +26,7 @@ export function useIsDictationReady({
   const managed = useManagedVoice(serverId);
   // A host that advertises a managed allowance and reports it exhausted or unavailable stops
   // dictation; a host that advertises none (local speech, older daemons) keeps its own readiness.
-  const managedBlocks = (managed.usage !== null || managed.daily !== null) && !managed.allowed;
+  const managedBlocks = managed.usage !== null && !managed.allowed;
   const dictationCapabilityEnabled = useSessionStore(
     useCallback(
       (state) => {

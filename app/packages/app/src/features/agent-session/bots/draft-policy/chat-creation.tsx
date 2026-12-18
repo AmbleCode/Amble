@@ -7,7 +7,7 @@ import { hostDisplayName } from "@/hosts/host-display-name";
 import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import { useBotsCreationReview } from "./review";
 import { useBotsDraftPolicy } from "./use-draft-policy";
-import { runScheduleSummary, useBotRunSchedule } from "../run-schedule";
+import { useBotRunSchedule } from "../run-schedule";
 import { styles } from "../styles";
 
 type HostLabel = Parameters<typeof hostDisplayName>[0];
@@ -51,8 +51,6 @@ export function useBotsChatCreation(input: {
   const discardDraft = useCallback(() => {
     void discard();
   }, [discard]);
-  // Only what this host will create is ever shown.
-  const shown = available ? intent?.runSchedule : undefined;
   return {
     blocked,
     prepare,
@@ -95,14 +93,6 @@ export function useBotsChatCreation(input: {
                 {t("Retry")}
               </Button>
             </View>
-          )}
-          {shown && (
-            <Text style={styles.muted} testID="bot-run-schedule-note">
-              {`${t("Runs on its own")}: ${t(runScheduleSummary(shown))}.`}
-              {shown.type === "off"
-                ? ""
-                : ` ${t("Scheduled runs use your account's usage limits.")}`}
-            </Text>
           )}
         </>
       );

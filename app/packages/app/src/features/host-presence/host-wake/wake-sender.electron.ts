@@ -1,20 +1,14 @@
 import { isHostWakeEnabled } from "./build-policy";
 import { getDesktopHost } from "@/desktop/host";
-import {
-  GLOBAL_WAKE_BROADCAST,
-  sendFailed,
-  throwIfAborted,
-  unavailable,
-  validWakeTargets,
-  type WakeSender,
-} from "./sender-base";
+import { validWakeTargets, wakeTargetDestinations } from "./contract";
+import { sendFailed, throwIfAborted, unavailable, type WakeSender } from "./sender-base";
 
 /**
- * Electron sender. The Node main process owns the UDP socket and exposes it as
- * an optional `network.sendWake` bridge method; the renderer cannot open a
- * datagram socket itself, so a build without the bridge reports a typed
- * `WAKE_UNAVAILABLE`. Unlike the native module, the desktop socket also accepts
- * the global broadcast, which is added after the cached subnet targets.
+ * Electron sender. The Node main process owns the UDP sockets and expands each
+ * target to the sending device's current interface broadcasts, the limited
+ * broadcast, and the link-local IPv6 all-nodes multicast on each interface,
+ * across the fixed wake ports. A build without the bridge reports a typed
+ * `WAKE_UNAVAILABLE`. One target failing does not stop the others.
  */
 export function createPlatformWakeSender(): WakeSender {
   return {
@@ -28,17 +22,11 @@ export function createPlatformWakeSender(): WakeSender {
       for (const target of valid) {
         throwIfAborted(signal);
         try {
-          await sendWake(target.mac, target.broadcast);
+          await sendWake(target.mac, wakeTargetDestinations(target));
           sent += 1;
         } catch {
           // Keep going; only a total failure is a typed denial.
         }
-      }
-      try {
-        await sendWake(valid[0]!.mac, GLOBAL_WAKE_BROADCAST);
-        sent += 1;
-      } catch {
-        // The global broadcast is best-effort and never fails the whole wake.
       }
       if (sent === 0) throw sendFailed();
       return sent;

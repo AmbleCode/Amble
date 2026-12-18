@@ -159,6 +159,7 @@ vi.mock("@/features/app-development/app-preview/diagnosis", () => ({
 
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeSnapshot: () => ({ activeConnection: null }),
+  useHostRuntimeIsConnected: () => false,
 }));
 
 vi.mock("@/stores/session-store", () => {
@@ -329,6 +330,7 @@ vi.mock("lucide-react-native", async (importOriginal) => {
     Square: createIcon("Square"),
     SquareTerminal: createIcon("SquareTerminal"),
     WandSparkles: createIcon("WandSparkles"),
+    Workflow: createIcon("Workflow"),
   };
 });
 
@@ -623,6 +625,19 @@ describe("WorkspaceScriptsButton", () => {
     const trigger = document.querySelector('[data-testid="workspace-scripts-button"]');
     expect(trigger?.querySelector('[data-icon="ChevronDown"]')).not.toBeNull();
   });
+
+  it.each(["stopped", "running"] as const)(
+    "has no failure responsibility entry on a %s script row",
+    (lifecycle) => {
+      current = renderScripts([script({ scriptName: "test", lifecycle })]);
+
+      const row = requireRow("test");
+      expect(row.querySelector('[data-testid="workspace-scripts-responsibility-test"]')).toBeNull();
+      expect(row.querySelector('[data-icon="Workflow"]')).toBeNull();
+      expect(row.querySelector("[aria-expanded]")).toBeNull();
+      expect(document.body.innerHTML.toLowerCase()).not.toContain("responsibility");
+    },
+  );
 
   it("shows localhost:<port> directly and copies it without a route selector", () => {
     current = renderScripts([

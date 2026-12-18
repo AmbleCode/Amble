@@ -22,6 +22,11 @@ import {
 const routerMock = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("expo-router", () => ({ useRouter: () => routerMock }));
 
+vi.mock("@/features/host-presence/host-distribution", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/host-presence/host-distribution")>()),
+  isMacAppStoreDesktop: () => true,
+}));
+
 // The consent switches have their own suite; this suite checks their destination.
 vi.mock("@/features/safety/third-party-ai-consent", () => ({
   ThirdPartyAiConsentSection: () => <div data-testid="consent-owner" />,
@@ -54,6 +59,9 @@ vi.mock("@/stores/session-store", () => ({
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({ sessions: { "server-1": { serverInfo: { permissions: ["daemon.manage"] } } } }),
 }));
+
+// Only the row summary is used here; the rest of the module is the provider settings screens.
+vi.mock("@/provider-settings", () => vi.importActual("@/provider-settings/internal/row-summary"));
 
 vi.mock("@/features/models/remote-models", () => ({
   RemoteModelsSection: () => <div data-testid="remote-models" />,
@@ -117,6 +125,12 @@ const {
   catalogState: { fail: false },
   hostRuntimeState: { connected: true },
 }));
+
+// The section takes one pure rule from the credential pool; its entry would also load the account UI.
+vi.mock(
+  "@/features/providers/credential-pool",
+  () => import("@/features/providers/credential-pool/missing-agent"),
+);
 
 vi.mock("react-native", () => ({
   Alert: { alert: alertMock },
@@ -413,6 +427,14 @@ vi.mock("@/components/ui/dropdown-menu", () => ({
       },
       status === "pending" ? pendingLabel : children,
     ),
+}));
+
+vi.mock("@/components/provider-installation", () => ({
+  useProviderInstallation: () => ({
+    state: { status: "loading" },
+    updates: { status: "loading" },
+    action: null,
+  }),
 }));
 
 vi.mock("@/components/provider-icons", () => ({

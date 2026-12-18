@@ -39,9 +39,11 @@ egress. Export also requires Publish authority. Watch events use host-assigned I
 to the original physical source before early delivery. Readiness cancellation uses its
 source-private namespace. Neither paired access nor a hidden UI grants these operations.
 
-The app mount is `app-preview/native-build-destination.tsx` and
-`native-connected-build-tools.tsx`, composed through connected-build's optional selected
-target action slot. The actual NativePreviewScreen remains retained while tools receive
+The app mounts connected targets inside `app-preview/native-panel.tsx` through
+`native-connected-sync.ts` and `native-connected-target-tools.tsx`; the old paired-Mac
+destination button/picker was removed on 2026-12-15. `native-connected-build-tools.tsx`
+stays attached to the selected connected Mac target, including build readiness, signed IPA
+export and Publish. The actual preview controls remain retained while tools receive
 freshness/visibility independently. Before new export effects the source owner pauses
 automatic sync, settles current work and verifies both peers; the app also fences current
 connection generations. Normal Publish remains reachable through its existing review.

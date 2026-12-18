@@ -31,6 +31,8 @@ export type HostWakeDenialCode =
 export interface WakeTarget {
   readonly mac: string;
   readonly broadcast: string;
+  /** Host-reported LAN address for this adapter. Optional for older hosts and cached grants. */
+  readonly address?: string;
 }
 
 export interface WakeGrant {

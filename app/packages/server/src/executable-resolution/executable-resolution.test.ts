@@ -244,6 +244,26 @@ describe("findExecutable", () => {
       }
     });
 
+    test("finds a native installer executable in .local\\bin outside PATH", async () => {
+      const originalUserProfile = process.env.USERPROFILE;
+      const userProfile = makeTempDir();
+      const binDir = path.join(userProfile, ".local", "bin");
+      mkdirSync(binDir, { recursive: true });
+      const launcher = path.join(binDir, "paseo-local-bin-test.exe");
+      copyFileSync(process.execPath, launcher);
+      process.env.USERPROFILE = userProfile;
+      process.env.PATH = makeTempDir();
+      try {
+        expectWindowsPathsEqual(await findExecutable("paseo-local-bin-test"), launcher);
+        expectWindowsPathsEqual(
+          await findExecutable("paseo-local-bin-test", { probe: false }),
+          launcher,
+        );
+      } finally {
+        process.env.USERPROFILE = originalUserProfile;
+      }
+    });
+
     test("ignores commands in the current working directory when not explicitly on PATH", async () => {
       const repoDir = makeTempDir();
       const emptyPathDir = makeTempDir();

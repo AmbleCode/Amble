@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
 import {
   withSpokenTimeline,
@@ -137,6 +138,8 @@ test.describe("Agent timeline pagination", () => {
     try {
       const history = await holdOlderHistoryPages(page, agent);
       await openAgentTimeline(page, agent);
+      // Home on a timeline that has not loaded yet is already at history start and asks nothing.
+      await expectTimelinePromptVisible(page, agent.newestPrompt);
 
       await userNavigatesTimelineToHistoryStartWithKeyboard(page);
       await history.expectRequestedPages(1);

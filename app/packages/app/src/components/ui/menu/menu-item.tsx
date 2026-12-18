@@ -312,6 +312,11 @@ export interface MenuItemProps {
   /** Label to show on success (e.g. "Pushed") */
   successLabel?: string;
   closeOnSelect?: boolean;
+  /**
+   * Spell the row's action out for assistive technology when its visible label is abbreviated —
+   * "+10m" needs the sentence around it. Falls back to the row's own text.
+   */
+  accessibilityLabel?: string;
   testID?: string;
   /** Extra style for the row's label text (e.g. a larger entry size). */
   textStyle?: TextStyle | TextStyle[];
@@ -370,6 +375,7 @@ function MenuRow({
   pendingLabel,
   successLabel,
   closeOnSelect = true,
+  accessibilityLabel,
   testID,
   textStyle,
   tooltip,
@@ -444,6 +450,7 @@ function MenuRow({
       {...sheetKeyProps}
       testID={testID}
       accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={accessibilityState}
       aria-checked={selected}
       // Popovers manage focus via arrow keys; compact sheets rely on the browser's Tab order.

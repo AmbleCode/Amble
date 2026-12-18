@@ -58,8 +58,20 @@ test("daemon stays responsive when a provider is toggled", async ({
     await admin.patchDaemonConfig({ providers: { "profile-one": { enabled } } });
     const patchMs = Date.now() - t0;
     const t1 = Date.now();
-    await admin.refreshProvidersSnapshot({}).catch(() => undefined);
-    const refreshMs = Date.now() - t1;
+    // The refresh probes every provider CLI, which on a loaded runner takes anywhere from seconds to
+    // the client's two-minute request timeout. What this test measures is whether the daemon keeps
+    // answering pings meanwhile, so wait a bounded time and let a slow refresh run on in the
+    // background, which is also what the app does.
+    let refreshMs: number | null = null;
+    const refresh = (async () => {
+      try {
+        await admin.refreshProvidersSnapshot({});
+        refreshMs = Date.now() - t1;
+      } catch {
+        // A slow or failed refresh is not what this test measures.
+      }
+    })();
+    await Promise.race([refresh, new Promise((resolve) => setTimeout(resolve, 8_000))]);
     await new Promise((resolve) => setTimeout(resolve, 1500));
     const r = {
       enabled,

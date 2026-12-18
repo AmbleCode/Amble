@@ -10,6 +10,8 @@ export interface WatchBridge {
     state: "ringing" | "active";
     /** When the ring began, so a late delivery is ignored. */
     startedAt?: number;
+    /** Which Bot's chat it is, so the watch shows that Bot's face. */
+    botKey?: string;
   }): Promise<void>;
   /** Asks iOS for time to finish a waiting note after Amble leaves the front. */
   holdForPending?(pending: boolean): Promise<void>;

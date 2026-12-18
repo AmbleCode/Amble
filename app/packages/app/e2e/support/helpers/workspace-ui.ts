@@ -185,7 +185,11 @@ export async function expectHostConnectingOrOffline(
 /** The sidebar can be toggled: from its own header while open, from the content while closed. */
 export async function expectMenuButtonVisible(page: Page): Promise<void> {
   await expect(
-    page.getByTestId("sidebar-close").or(page.getByTestId("menu-button")).filter({ visible: true }),
+    page
+      .getByTestId("sidebar-close")
+      .or(page.getByTestId("sidebar-home"))
+      .or(page.getByTestId("menu-button"))
+      .filter({ visible: true }),
   ).toBeVisible();
 }
 

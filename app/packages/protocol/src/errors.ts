@@ -225,6 +225,16 @@ export const DANGEROUS_COMMAND_POLICY_DIAGNOSTIC_CODES = {
   UNAVAILABLE: "DANGEROUS_COMMAND_POLICY_UNAVAILABLE",
 } as const;
 
+/** The host-owned sandboxed agent tools setting; none carries a path or command text. */
+export const SANDBOX_TOOLS_DIAGNOSTIC_CODES = {
+  /** The caller is not the computer's Owner. */
+  DENIED: "SANDBOX_TOOLS_DENIED",
+  /** The submitted settings are not valid; nothing was saved. */
+  INVALID: "SANDBOX_TOOLS_INVALID",
+  /** The atomic write failed; the previous file is unchanged. */
+  SAVE_FAILED: "SANDBOX_TOOLS_SAVE_FAILED",
+} as const;
+
 /** Stable diagnostic codes for saved provider-key selection and failover. */
 export const AGENT_KEY_DIAGNOSTIC_CODES = {
   SWITCH_ACTIVE_TURN: "AGENT_KEY_SWITCH_ACTIVE_TURN",
@@ -580,6 +590,7 @@ export const CONNECTOR_DIAGNOSTIC_CODES = {
   AUTH_UNSUPPORTED: "CONNECTOR_AUTH_UNSUPPORTED",
   KEY_REQUIRED: "CONNECTOR_KEY_REQUIRED",
   OAUTH_CLIENT_REQUIRED: "CONNECTOR_OAUTH_CLIENT_REQUIRED",
+  PLAN_REQUIRED: "CONNECTOR_PLAN_REQUIRED",
   OAUTH_UNAVAILABLE: "CONNECTOR_OAUTH_UNAVAILABLE",
   OAUTH_FAILED: "CONNECTOR_OAUTH_FAILED",
   NOT_CONNECTED: "CONNECTOR_NOT_CONNECTED",

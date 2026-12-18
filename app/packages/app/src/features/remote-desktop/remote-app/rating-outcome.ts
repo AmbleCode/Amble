@@ -1,4 +1,4 @@
-import type { PreviewRatingOutcome } from "@/features/navigation/product-help/rating-prompt/use-preview-rating";
+import type { PreviewRatingOutcome } from "@/features/navigation/product-help/rating-prompt/index";
 import type { RemoteAppStatus } from "./status";
 
 export function remoteAppRatingOutcome(status: RemoteAppStatus): PreviewRatingOutcome {

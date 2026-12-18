@@ -1,5 +1,5 @@
-// The ports Amble's long Bot settings form needs, for the new layout's Bot panel. Each one is the
-// owner the current layout already gives the form: the device Bots store, the guarded page actions
+// The ports Amble's long Bot settings form needs, for the Bot panel. Each one is the
+// owner Bot settings need: the device Bots store, the guarded page actions
 // (Space grants and Bot removal), chat archive and delete, the model picker and profiles, and the
 // Bot's computer settings. Nothing here decides access; the computers still do.
 import { router } from "expo-router";
@@ -45,8 +45,8 @@ export interface FrameBotSettingsInput {
   openChat(chat: DotChat): void;
   /** The chat with `draftId` was archived or deleted: leave it if it is shown. */
   chatGone(dotId: string, draftId: string): void;
-  /** Opens the current layout at this Bot, for the parts not in the new layout yet. */
-  openInCurrent(botId?: string): void;
+  /** Opens the Bot's Memory or Apps place. */
+  showUpkeep(place: "memory", botId: string): void;
   /** Opens the routines place for this Bot: its schedules, check-ins, responsibilities and pages. */
   showRoutines(botId: string): void;
 }
@@ -83,15 +83,15 @@ function useProfileHost(dot: Dot) {
 }
 
 /**
- * Bot settings' actions and tools for `dot`, as the current layout builds them for its settings
- * bar, minus what belongs to the current layout's own page (composer, pages, panels).
+ * Bot settings' actions and tools for `dot`, without the composer, pages and panels,
+ * which the frame draws itself.
  */
 export function useFrameBotSettings(input: FrameBotSettingsInput): {
   actions: DotsWorkspaceActions;
   tools: BotSettingsTools;
 } {
   const { data, dot, hosts, shownDraftId, active, compact, notify, openChat, chatGone } = input;
-  const { openInCurrent, showRoutines } = input;
+  const { showUpkeep, showRoutines } = input;
   const profileHost = useProfileHost(dot);
   const { profiles, isSupported: profilesSupported } = useAgentProfiles(profileHost.serverId);
   const modelScope = useRef({ dotId: dot.id, serverId: profileHost.serverId });
@@ -207,7 +207,7 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
   );
   const tools = useMemo<BotSettingsTools>(
     () => ({
-      renderComputer: ({ close }) => (
+      renderComputer: ({ close, section }) => (
         <BotComputerSettingsHost
           dot={dot}
           chat={currentChat(data.chats, dot.id, shownDraftId)}
@@ -215,9 +215,10 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
           saveBots={saveBots}
           leaveToRoute={leaveToRoute}
           close={close}
+          section={section}
         />
       ),
-      renderConnected: ({ openSettings }) => {
+      renderConnected: ({ openSettings, active: settingsActive }) => {
         // An unsent chat has no computer yet: the Bot's chat list still comes from a sent one.
         const chat = taskListChat(data.chats, dot.id, shownDraftId);
         if (!chat?.serverId || !chat.agentId) return null;
@@ -230,11 +231,13 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
           editDot: (_id, group) => {
             if (group) openSettings(group);
           },
-          // Schedules and responsibilities are rows of the routines place; memories and
-          // connections are still the current layout's panels.
+          // Schedules and responsibilities are rows of the routines place; memories and research
+          // are the Memory place, and connections are the Bot's row in Settings > Bots.
           openPanel: (kind, dotId) => {
             if (kind === "schedules" || kind === "responsibilities") showRoutines(dotId);
-            else openInCurrent(dotId);
+            else if (kind === "connections")
+              leaveToRoute(`/settings/bots?bot=${encodeURIComponent(dotId)}`);
+            else showUpkeep("memory", dotId);
           },
           openChat,
           deleteChat,
@@ -250,7 +253,7 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
             actions={panel.actions}
             serverId={chat.serverId}
             agentId={chat.agentId}
-            active={active}
+            active={active && settingsActive}
             compact={compact}
           />
         );
@@ -266,8 +269,8 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
       hosts,
       leaveToRoute,
       openChat,
-      openInCurrent,
       showRoutines,
+      showUpkeep,
       shownDraftId,
     ],
   );

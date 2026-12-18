@@ -114,6 +114,13 @@ jobs:
           set -euo pipefail
           npm run build:server
           npm run build:app-deps
+      # The end-to-end daemon reports a provider ready only when its command is on PATH. The specs
+      # pick Codex and Claude models without running a turn, so no account or key is involved.
+      # Keep each pin at least as new as provider-install/recipes.ts, or the sidebar shows an
+      # "update available" notice that takes space the layout specs measure.
+      - name: Install agent CLIs for end-to-end tests
+        if: env.ACTIVE == 'true' && startsWith(matrix.suite, 'app-e2e')
+        run: npm install --global @anthropic-ai/claude-code@2.1.346 @openai/codex@0.154.0 opencode-ai@1.19.6
       - name: Git identity for tests that commit
         if: env.ACTIVE == 'true'
         run: |
@@ -134,7 +141,7 @@ jobs:
       - name: Restore the web bundle cache
         id: metro-cache
         if: env.ACTIVE == 'true' && startsWith(matrix.suite, 'app-e2e')
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /tmp/metro-cache
           key: metro-web-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}-${{ matrix.suite }}-${{ github.sha }}

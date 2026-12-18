@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState, type ReactElement, type ReactNode } fro
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { MoreHorizontal } from "lucide-react-native";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import {
   MenuHint,
   MenuItem,
@@ -29,7 +29,7 @@ function ProjectItem({
   project: { id: string; name: string; dotIds: readonly string[] };
   assignProject(dotId: string, projectId: string, assigned: boolean): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const member = project.dotIds.includes(dotId);
   const select = useCallback(
     () => assignProject(dotId, project.id, !member),
@@ -54,12 +54,13 @@ function botLabel(dot: Dot, fallback: string): string {
  * `BotRosterActions`; nothing here changes data itself.
  */
 function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActions }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const [draftName, setDraftName] = useState(dot.name);
   const [renameError, setRenameError] = useState("");
   const name = botLabel(dot, t("Unnamed bot"));
   const open = useCallback(() => actions.open(dot.id), [actions, dot.id]);
   const newTask = useCallback(() => actions.newTask(dot.id), [actions, dot.id]);
+  const viewWorkspace = useCallback(() => actions.viewWorkspace?.(dot.id), [actions, dot.id]);
   const changePet = useCallback(() => actions.changePet(dot.id), [actions, dot.id]);
   const exportBot = useCallback(() => actions.exportBot(dot.id), [actions, dot.id]);
   const remove = useCallback(() => actions.remove(dot.id), [actions, dot.id]);
@@ -154,6 +155,11 @@ function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActio
       <MenuItem onSelect={newTask} testID={`bot-roster-new-task-${dot.id}`}>
         {t("New task with this bot")}
       </MenuItem>
+      {actions.hasWorkspace?.(dot.id) ? (
+        <MenuItem onSelect={viewWorkspace} testID={`bot-roster-workspace-${dot.id}`}>
+          {t("View {{name}}'s workspace", { name })}
+        </MenuItem>
+      ) : null}
       <MenuSubTrigger id="rename" testID={`bot-roster-rename-${dot.id}`}>
         {t("Rename")}
       </MenuSubTrigger>
@@ -207,7 +213,7 @@ export function BotRosterRow({
   actions: BotRosterActions;
   children: ReactNode;
 }): ReactElement {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const compact = useIsCompactFormFactor();
   const label = t("More actions for {{name}}", { name: botLabel(dot, t("Unnamed bot")) });
   return (

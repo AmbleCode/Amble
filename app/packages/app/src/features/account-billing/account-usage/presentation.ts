@@ -73,23 +73,21 @@ export function usageHeadline(meter: AccountUsageMeter, timeRemaining = false): 
 }
 
 /**
- * Hosted AI is retired: an older host can still report its `ai` meter, and it is parsed but
- * never shown. Free accounts have no remote viewing, so only the Voice meter is shown for them.
+ * Hosted AI and hosted voice are retired: the account service or an older host can still report
+ * their meters, which are parsed but never shown. Free accounts have no other meter.
  * A paid account also sees its monthly remote viewing hours (`remoteViewingMonthly`, reported by
  * hosts and account services from 2026-11-18; absent from older ones), after the data meters.
  */
 export function visibleUsageMeters(report: AccountUsage): AccountUsageMeter[] {
-  const meters = report.meters.filter((meter) => meter.id !== "ai");
-  if (report.tier === "free") return meters.filter((meter) => meter.id === "voice");
+  if (report.tier === "free") return [];
+  const meters = report.meters.filter((meter) => meter.id !== "ai" && meter.id !== "voice");
   const hours = report.remoteViewingMonthly;
   if (!hours) return meters;
-  const afterVideo = meters.findIndex((meter) => meter.id === "voice");
-  const at = afterVideo === -1 ? meters.length : afterVideo;
-  return [...meters.slice(0, at), hours, ...meters.slice(at)];
+  return [...meters, hours];
 }
 
 export const freeUsageInfo =
-  "Hosted voice counts at least 10 seconds per recording and resets daily at midnight UTC. Refresh for the latest balance. Unavailable or failed refresh: ACCOUNT_REQUEST_FAILED; expired access: ACCOUNT_AUTH_REQUIRED. Refresh or sign in again to retry.";
+  "Refresh for the latest balance. Unavailable or failed refresh: ACCOUNT_REQUEST_FAILED; expired access: ACCOUNT_AUTH_REQUIRED. Refresh or sign in again to retry.";
 
 export const usageInfo =
-  "Shared across your Amble account. Relay requests count connections plus one unit per 20 messages, and heavy traffic can reach that limit before the data allowance. Hosted video usage can lag in reporting; direct video is excluded. Local connections still work when relay quota is exhausted. Voice counts at least 10 seconds per recording. Claude and Codex bill separately. Daily/monthly quotas reset at midnight UTC. Unavailable or failed refresh: ACCOUNT_REQUEST_FAILED; expired access: ACCOUNT_AUTH_REQUIRED. Refresh or sign in again to retry.";
+  "Shared across your Amble account. Relay requests count connections plus one unit per 20 messages, and heavy traffic can reach that limit before the data allowance. Hosted video usage can lag in reporting; direct video is excluded. Local connections still work when relay quota is exhausted. Claude and Codex bill separately. Daily/monthly quotas reset at midnight UTC. Unavailable or failed refresh: ACCOUNT_REQUEST_FAILED; expired access: ACCOUNT_AUTH_REQUIRED. Refresh or sign in again to retry.";

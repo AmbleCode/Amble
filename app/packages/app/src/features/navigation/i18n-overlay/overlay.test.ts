@@ -75,17 +75,64 @@ import { mergeResources } from "./merge";
 // "New Chat". Restoring the old words reproduces the previous hash exactly.
 // Re-pinned 2026-12-12 for all ten locales: Compact now was removed from the context window
 // details (owner request). Only the seven control strings of that button were deleted.
+// Re-pinned 2026-12-13 for every locale but uk: the New workspace screen heading says "New workspace"
+// again instead of "New" (owner request). Only newWorkspace.title changed.
+// Re-pinned 2026-12-14 for all ten locales on the second 0.2.6 integration branch, after comparing
+// the served bundles key by key with the previous pin (6f4f8a58c, which reproduced every hash).
+// Additions belong to the merged feature branches. Removals are the old Bots layout setting and the
+// Quick Access account label (renamed to Account). The only changed strings are the numbered bring
+// your own cloud steps, product help messages without raw error codes, and the sidebar footer
+// description (en, uk) now that Add project lives in the Projects header.
+// Re-pinned 2026-12-15 on the second 0.2.6 integration branch after the last merges: en changed for two
+// intended messages (a missing file and an unavailable artifact no longer show a raw error code or
+// connection advice) and ru for the artifact one; every other change is a newly added feature group,
+// excluded above.
+// Hashes unchanged on the second 0.2.6 integration branch: the new attachment reader messages and the
+// two new messages (a remote account needing host management, a parent agent on another computer) are
+// added feature strings present in all ten locales, so they are excluded below.
+// Re-pinned 2026-12-15 for all ten locales after the late Devices, Remote Desktop and memory merges,
+// compared key by key with the previous pins (which the earlier head reproduced). Outside the
+// excluded groups: the Previews label was added to the workspace header actions and the old
+// workspaceChrome.chrome.managePreviews label was removed, the five Agent notes switch hints now say
+// they cover regular chats only, and uk gained errors.unableToSave. Nothing else changed.
+// Re-pinned 2026-12-15 for all ten locales on the merged tree (the second 0.2.6 integration branch plus
+// the failure-responsibility removal, the Bot model following the computer and the simplified Bots
+// footer), compared key by key with the previous pins (which the earlier head, 14b354a64, reproduced).
+// Outside the excluded groups the only change is the removal of workspaceChrome.chrome.failureResponsibility
+// and workspaceChrome.chrome.failureResponsibilityFor in every locale. No key was added or reworded: the
+// Bot model and Bots footer changes touch only the Bots kit catalogs, which are not part of this bundle.
+// Re-pinned 2026-12-15 for all ten locales after the Related tooling Open rows were removed from
+// Tools & prompts, compared key by key with the previous pins (which the parent tree, 0a706094f,
+// reproduced). Outside the excluded groups the only change is the removal of settings.ambleTools.open
+// and settings.ambleTools.relatedSettings in every locale and settings.hostSections.skills in every
+// locale. No key was added or reworded.
+// Re-pinned 2026-12-15 for all ten locales after the Shared apps sidebar entry was renamed to
+// Shared Content, compared key by key with the previous pins (which the parent tree, c60606127,
+// reproduced). The only change is the value of sidebar.sections.sharedApps in every locale. No key
+// was added or removed.
+// Re-pinned 2026-12-15 for uk only: the stray top-level errors.unableToSave was removed (English and the
+// other locales dropped it; the password sheet uses common.errors.unableToSave). The parent tree
+// reproduced the previous uk pin, and the removed key is the only difference.
+// Re-pinned 2026-12-16 on the merged 0.2.6 tree for all ten locales, compared key by key with
+// 2e36098d4 (which reproduced the previous pins). No key was removed; the same 146 keys were added
+// in every locale (appearance background, built-in tools, failed reply, side chat, recent prompts,
+// agent limit, chat export and watch connection), all translated. The only changed string is
+// settings.project.scripts.serviceHint, which now names $AMBLE_PORT.
+// Re-pinned 2026-12-16 for all ten locales: the Browser row was removed from Bot settings (owner
+// request), which deleted its four strings in every locale. No other string changed.
+// Re-pinned 2026-12-17 for all ten locales: the Help & support guides were rewritten for 0.2.6. Only
+// helpCenter strings changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "a627c46f220d072eda5c89a7e154dcc5ae659a6ceb91cfad87412a92a7a3962c",
-  en: "1bbdb475e07ff057e45f91e99975a5a4f9718a7d7d7b0292696039a6333b4fbf",
-  es: "c8a75dbe6f1688a96435e928ac40a85da83b3b99dc6123dc674cc01274e6a3ed",
-  fr: "183a7cfb2f994b14c07c377da90c389c46ff448061e6b6e70aee99bc1f62b628",
-  ja: "dd47797ea00e3455e375d2cba1b337545c18ad644c50916ca101bf555a4c81e3",
-  ko: "491d44eeba6998d2fb7786a2123f01482b7fca2f029ebee903895c36dfe65626",
-  "pt-BR": "cbcb1ac0b177e1b2bac6669bf0dfa614ac1e8822a737976e7991dfa3d959be30",
-  ru: "55fd0c8dfedb4dc03ece0c305a9624d10cbf19ed1de5a148e331467138718c62",
-  "zh-CN": "64d64aa0cb4a7d503e230671aa252055bb4b644370093d1c64cdc3cee6912fc0",
-  uk: "7798bd5502dcaae04517e140f68ba60481e4d53b48041abbf1d567aa88bb62a9",
+  ar: "b5186d931232d856bbe3c7a38c6887c173b281e18204f982d3822080d3d867c3",
+  en: "264929e7a22f96259c285146fd0dc759e15bdd4ee9fdbd53cc648a0f8e776a5c",
+  es: "7fd70e9e8e756f332b80f8406159ffb283e449968fde8f49bb97615fc2a954f4",
+  fr: "05997a4dcdc8d1b4aad7d9cf7e0af0febcc52e221858950c54dd47ece383d174",
+  ja: "7b143b14c4a92687ff9beb4c4a9cd873f6695ad723be12f461cb7251024b77c7",
+  ko: "76bfcb03e07eaea2ebd0a10504d8d2e695e561843dae5934d2083817f83cfba6",
+  "pt-BR": "9b8690f5ff84e62864ee216040e55c31d75da591a2a24c0f4e36bca5b00469b4",
+  ru: "19d0cc70434bd935ac15096c1feb59eab98ea43ce888328a1b74d3c0dbfb99d9",
+  "zh-CN": "b08b3da233659367507b249f463452dcf6fdf8ac383e5b710b0191aa04bb6a79",
+  uk: "0996af1c55ad8e55863f03545aa13ed25994083694f4795c69c0223ac9736e86",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -110,26 +157,38 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  // The Add a device row in Settings, Devices.
+  "devices.addDevice",
+  // Messages waiting on the computer: the queue kept by the host.
+  "heldQueue",
   "voicePreview",
   "appBadge",
+  "desktopBackground",
   "desktopKeyBar",
   "shareIn",
   "documentTools",
   "botsHeadings",
   "replySpeed",
+  "secureKeys",
   "connectionUsage",
   "modelCatalogue",
   "reactions",
   "computerControl",
   "agentBrowserPreview",
+  "agentDesktopPreview",
   "botsLiveVoice",
   "botsKnowledge",
   "credentialPool",
   "dangerousCommands",
+  "sandboxTools",
   "agentProtections",
   "botsHandoffCard",
+  "botsReviewDelegate",
   "botsActions",
   "scheduleRunOn",
+  "setupWalkthrough",
+  "sharedContent",
+  "deviceList",
   "botCheckpoints",
   "botCurator",
   "botImport",
@@ -199,8 +258,6 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   // Added with the prompt before a computer's plugin code runs in the app (new groups only).
   "settings.plugins.clientExecution",
   "settings.general.pluginExecutionBypass",
-  // Added with the New / Legacy choice for the Bots layout.
-  "settings.general.botsLayout",
   // Added with live dictation, the pills position setting and the dependency alert reasons.
   "dependencyAlerts",
   "message.dictation.liveStarted",
@@ -216,6 +273,39 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.appearance.layout.pillsPositionTop",
   "storePublish.prereq.moreDetail",
   "storePublish.prereq.lessDetail",
+  "agentReplyDelivery",
+  "agentDesktopPreview",
+  "botsReviewDelegate",
+  "deviceList",
+  "devices.addDevice",
+  "externalProtocolPrompt",
+  "planCard",
+  "settings.general.externalAppLinks",
+  "storePublishTools.assistant",
+  "workspace.linkActions.openFailed",
+  "workspace.linkActions.openInExternalApp",
+  "attachmentReader",
+  "composer.errors.remoteAccountNeedsManagement",
+  // Added with the active-device-first push timing setting, present in all ten locales.
+  "settings.notifications.activeDeviceFirst",
+  "subagents.parent.parentOnComputer",
+  // Added with the Devices access, password and details screens, the password-protected pairing
+  // line, and the reworded phone share messages. Devices > connected was reworded from "clients".
+  "devices.access",
+  "devices.password",
+  "devices.auth",
+  "devices.details",
+  "devices.kind.host",
+  "devices.connected",
+  "pairing.device.passwordProtected",
+  "phoneAudit.share.appsUnreachable",
+  "phoneAudit.share.projectUnavailable",
+  "phoneAudit.share.projectsUnreachable",
+  // The memory page no longer carries its long info line; its removal changes every pin, so the
+  // hashes were re-pinned on 2026-12-15 with the groups above excluded.
+  "agentMemory.info",
+  // Added with the notification sound picker, present in all ten locales.
+  "settings.notifications.tone",
 ];
 
 interface Node {
@@ -278,6 +368,22 @@ describe("Amble i18n overlay", () => {
       }
     },
   );
+
+  it.each([
+    ["ar", "مساحة عمل جديدة"],
+    ["en", "New workspace"],
+    ["es", "Nuevo espacio de trabajo"],
+    ["fr", "Nouvel espace de travail"],
+    ["ja", "新しいワークスペース"],
+    ["ko", "새 워크스페이스"],
+    ["pt-BR", "Novo workspace"],
+    ["ru", "Новое рабочее пространство"],
+    ["uk", "Новий робочий простір"],
+    ["zh-CN", "新建工作区"],
+  ])("heads the %s New workspace screen with its full name", async (locale, heading) => {
+    await i18n.loadLanguages(locale);
+    expect(i18n.getResource(locale, "translation", "newWorkspace.title")).toBe(heading);
+  });
 
   it("keeps base keys and lets Amble win on conflicts", () => {
     expect(lookup(es as Node, "common.actions.back")).toBe(

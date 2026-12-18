@@ -20,10 +20,12 @@ import { Check, ChevronDown, Inbox, Layers, RotateCw } from "lucide-react-native
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
+import { CONTROL_HEIGHTS } from "@/components/ui/control-geometry";
+import { SearchField } from "@/components/ui/search-field";
 import { ImportSessionList } from "@/components/import-session-list";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Combobox, ComboboxItem, type ComboboxOption } from "@/components/ui/combobox";
-import { useProviderIcon, useProviderIcons } from "@/components/provider-icons";
+import { useProviderIcon } from "@/components/provider-icons";
 import {
   ImportSessionSources,
   type ConversationImportSource,
@@ -759,7 +761,6 @@ const getSessionRowKey = entrySelectionKey;
 
 function hasListHeader(
   input: SheetStatusMessagesProps & {
-    showFilter: boolean;
     hasProviderErrors: boolean;
     isIntakeOpen: boolean;
     isSelectionMode: boolean;
@@ -767,7 +768,6 @@ function hasListHeader(
   },
 ): boolean {
   return (
-    input.showFilter ||
     input.canAddAll ||
     input.isIntakeOpen ||
     input.isSelectionMode ||
@@ -795,7 +795,6 @@ function SessionRows({
   failureByKey,
   resolveFolder,
   onImportSession,
-  sourceSwitcher,
   alternateBody,
   children,
   keepsChildren,
@@ -803,8 +802,6 @@ function SessionRows({
   selectionMode: boolean;
   selectedKeys: ReadonlySet<string>;
   failureByKey: ReadonlyMap<string, string>;
-  /** Source tabs shown above whichever source is active. */
-  sourceSwitcher?: ReactNode;
   /** When set, replaces the individual-session list (apps history, archived chats). */
   alternateBody?: ReactNode;
   /** Stays mounted across source changes, so what was typed into it is still there. */
@@ -885,7 +882,6 @@ function SessionRows({
       scrollable={!virtualized}
       contentStyle={virtualized ? styles.listBody : undefined}
     >
-      {sourceSwitcher}
       {children}
       {alternateBody !== undefined ? (
         alternateBody
@@ -912,6 +908,191 @@ function SessionRows({
   );
 }
 
+/** The controls that stay under the title: the sources, then search beside the provider filter. */
+function SheetControls({
+  showArchived,
+  showConversation,
+  source,
+  pending,
+  onSourceChange,
+  supportsSearch,
+  searchInput,
+  onSearchChange,
+  showFilter,
+  serverId,
+  filterOptions,
+  selectedProvider,
+  onSelectProvider,
+}: {
+  showArchived: boolean;
+  showConversation: boolean;
+  source: ImportSheetSource;
+  pending: boolean;
+  onSourceChange: (source: ImportSheetSource) => void;
+  supportsSearch: boolean;
+  searchInput: string;
+  onSearchChange: (value: string) => void;
+  showFilter: boolean;
+  serverId: string | null;
+  filterOptions: ComboboxOption[];
+  selectedProvider: string;
+  onSelectProvider: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const showSources = showArchived || showConversation;
+  const showProviderFilter = showFilter && source === "provider";
+  if (!showSources && !supportsSearch && !showProviderFilter) return null;
+  return (
+    <View style={styles.controls}>
+      {showSources ? (
+        <ImportSessionSources
+          enabled
+          showArchived={showArchived}
+          showConversation={showConversation}
+          source={source}
+          pending={pending}
+          onChange={onSourceChange}
+        />
+      ) : null}
+      {supportsSearch || showProviderFilter ? (
+        <View style={styles.searchRow}>
+          {supportsSearch ? (
+            <SearchField
+              // A source keeps its own words: the next one starts with an empty field.
+              key={source}
+              value={searchInput}
+              onChangeText={onSearchChange}
+              placeholder={t("importSession.searchPlaceholder")}
+              clearAccessibilityLabel={t("importSession.bulk.clear")}
+              size="md"
+              fullWidth
+              testID="import-session-search"
+            />
+          ) : null}
+          {showProviderFilter ? (
+            <ProviderFilter
+              serverId={serverId}
+              options={filterOptions}
+              selected={selectedProvider}
+              onSelect={onSelectProvider}
+            />
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function ProviderFilterOption({
+  serverId,
+  option,
+  selected,
+  active,
+  onPress,
+}: {
+  serverId: string | null;
+  option: ComboboxOption;
+  selected: boolean;
+  active: boolean;
+  onPress: () => void;
+}) {
+  const { theme } = useUnistyles();
+  const ProviderIcon = useProviderIcon(option.id, serverId);
+  const Icon = option.id === ALL_FILTER_VALUE ? Layers : ProviderIcon;
+  const leadingSlot = useMemo(
+    () => <Icon size={14} color={theme.colors.foregroundMuted} />,
+    [Icon, theme.colors.foregroundMuted],
+  );
+  return (
+    <ComboboxItem
+      label={option.label}
+      selected={selected}
+      active={active}
+      onPress={onPress}
+      leadingSlot={leadingSlot}
+    />
+  );
+}
+
+function ProviderFilter({
+  serverId,
+  options,
+  selected,
+  onSelect,
+}: {
+  serverId: string | null;
+  options: ComboboxOption[];
+  selected: string;
+  onSelect: (id: string) => void;
+}) {
+  const { theme } = useUnistyles();
+  const { t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+  const anchorRef = useRef<View>(null);
+  const label =
+    options.find((option) => option.id === selected)?.label ?? t("importSession.filters.all");
+  const handleOpen = useCallback(() => setIsOpen(true), []);
+  const triggerStyle = useCallback(
+    ({ pressed, hovered = false }: PressableStateCallbackType & { hovered?: boolean }) => [
+      styles.filterTrigger,
+      Boolean(hovered) && styles.filterTriggerHovered,
+      pressed && styles.filterTriggerPressed,
+    ],
+    [],
+  );
+  const handleSelect = useCallback(
+    (id: string) => {
+      onSelect(id);
+      setIsOpen(false);
+    },
+    [onSelect],
+  );
+  const SelectedProviderIcon = useProviderIcon(selected, serverId);
+  const renderOption = useCallback(
+    (props: {
+      option: ComboboxOption;
+      selected: boolean;
+      active: boolean;
+      onPress: () => void;
+    }) => <ProviderFilterOption serverId={serverId} {...props} />,
+    [serverId],
+  );
+  return (
+    <View ref={anchorRef} collapsable={false} style={styles.filterTriggerWrap}>
+      <Pressable
+        onPress={handleOpen}
+        style={triggerStyle}
+        testID="import-session-filter-trigger"
+        accessibilityRole="button"
+        accessibilityLabel={`Filter: ${label}`}
+      >
+        {selected === ALL_FILTER_VALUE ? (
+          <Layers size={14} color={theme.colors.foregroundMuted} />
+        ) : (
+          <SelectedProviderIcon size={14} color={theme.colors.foregroundMuted} />
+        )}
+        <Text style={styles.filterTriggerText} numberOfLines={1}>
+          {label}
+        </Text>
+        <ChevronDown size={14} color={theme.colors.foregroundMuted} />
+      </Pressable>
+      <Combobox
+        options={options}
+        value={selected}
+        onSelect={handleSelect}
+        renderOption={renderOption}
+        searchable={false}
+        title="Filter by provider"
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        anchorRef={anchorRef}
+        desktopPlacement="bottom-start"
+        desktopPreventInitialFlash
+      />
+    </View>
+  );
+}
+
 export function ImportSessionSheet({
   visible,
   client,
@@ -931,7 +1112,6 @@ export function ImportSessionSheet({
 }: ImportSessionSheetProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { theme } = useUnistyles();
   const { generation: importGeneration, isCurrent: isCurrentImport } = useImportScope({
     visible,
     serverId,
@@ -1057,9 +1237,6 @@ export function ImportSessionSheet({
   );
 
   const filterProviders = useMemo(() => [...(providersToFetch ?? [])].sort(), [providersToFetch]);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const filterAnchorRef = useRef<View>(null);
-
   useEffect(() => {
     if (
       !visible ||
@@ -1129,64 +1306,6 @@ export function ImportSessionSheet({
       })),
     ],
     [filterProviders, providerLabelById, t],
-  );
-
-  const selectedProviderLabel = useMemo(
-    () =>
-      filterComboboxOptions.find((opt) => opt.id === selectedProvider)?.label ??
-      t("importSession.filters.all"),
-    [filterComboboxOptions, selectedProvider, t],
-  );
-
-  const handleFilterOpen = useCallback(() => setIsFilterOpen(true), []);
-
-  const filterTriggerStyle = useCallback(
-    ({ pressed, hovered = false }: PressableStateCallbackType & { hovered?: boolean }) => [
-      styles.filterTrigger,
-      Boolean(hovered) && styles.filterTriggerHovered,
-      pressed && styles.filterTriggerPressed,
-    ],
-    [],
-  );
-
-  const handleFilterSelect = useCallback((id: string) => {
-    setSelectedProvider(id);
-    setIsFilterOpen(false);
-  }, []);
-
-  const getProviderIcon = useProviderIcons(serverId);
-  const SelectedProviderIcon = useProviderIcon(selectedProvider, serverId);
-  const filterOptionIcons = useMemo(() => {
-    const map = new Map<string, React.ReactNode>();
-    map.set(ALL_FILTER_VALUE, <Layers size={14} color={theme.colors.foregroundMuted} />);
-    for (const provider of filterProviders) {
-      const ProviderIcon = getProviderIcon(provider);
-      map.set(provider, <ProviderIcon size={14} color={theme.colors.foregroundMuted} />);
-    }
-    return map;
-  }, [filterProviders, getProviderIcon, theme.colors.foregroundMuted]);
-
-  const renderFilterOption = useCallback(
-    ({
-      option,
-      selected,
-      active,
-      onPress,
-    }: {
-      option: ComboboxOption;
-      selected: boolean;
-      active: boolean;
-      onPress: () => void;
-    }) => (
-      <ComboboxItem
-        label={option.label}
-        selected={selected}
-        active={active}
-        onPress={onPress}
-        leadingSlot={filterOptionIcons.get(option.id)}
-      />
-    ),
-    [filterOptionIcons],
   );
 
   const performImport = useCallback(
@@ -1346,63 +1465,6 @@ export function ImportSessionSheet({
     [hosts, serverId],
   );
 
-  const header = useMemo<SheetHeader>(
-    () => ({
-      title: t("importSession.title"),
-      subtitle: (
-        <ScopeSubtitle
-          hostLabel={hostLabel}
-          isScoped={scopeCwd !== null}
-          onShowAll={handleShowAll}
-        />
-      ),
-      ...(supportsSearch
-        ? {
-            search: {
-              onChange: setSearchInput,
-              placeholder: t("importSession.searchPlaceholder"),
-              // The compact sheet keeps its content mounted while hidden, so the
-              // field has to be told to drop the text the state already dropped.
-              resetKey: visible ? source : "closed",
-              testID: "import-session-search",
-            },
-          }
-        : {}),
-      actions:
-        source === "conversation" ? undefined : (
-          <SheetHeaderActions
-            canOpenIntake={canOpenIntake && source === "provider" && !isSelectionMode}
-            isIntakeOpen={isIntakeOpen}
-            onToggleIntake={handleToggleIntake}
-            showSelectToggle={source === "provider" && visibleEntries.length > 0}
-            isSelectionMode={isSelectionMode}
-            isBulkRunning={isBulkRunning}
-            onToggleSelectionMode={handleToggleSelectionMode}
-            isRefreshing={isRefreshing}
-            onRefresh={handleRefresh}
-          />
-        ),
-    }),
-    [
-      canOpenIntake,
-      handleRefresh,
-      handleShowAll,
-      handleToggleIntake,
-      handleToggleSelectionMode,
-      hostLabel,
-      isBulkRunning,
-      isIntakeOpen,
-      isRefreshing,
-      isSelectionMode,
-      scopeCwd,
-      source,
-      supportsSearch,
-      t,
-      visible,
-      visibleEntries.length,
-    ],
-  );
-
   const isSnapshotUnsupported = requiresHostUpgrade;
   const isWaitingForSnapshot = supportsSnapshot && snapshotEntries === undefined;
   const hasNoImportableProviders = providersToFetch !== null && providersToFetch.length === 0;
@@ -1456,7 +1518,6 @@ export function ImportSessionSheet({
   );
   const showLoadMore = hasMoreSessions(queries, pageLimit);
   const showListHeader = hasListHeader({
-    showFilter,
     isClientReady: Boolean(client),
     isSnapshotUnsupported,
     hasNoImportableProviders,
@@ -1472,40 +1533,6 @@ export function ImportSessionSheet({
     () =>
       showListHeader ? (
         <View style={styles.listHeaderContent}>
-          {showFilter ? (
-            <View ref={filterAnchorRef} collapsable={false} style={styles.filterTriggerWrap}>
-              <Pressable
-                onPress={handleFilterOpen}
-                style={filterTriggerStyle}
-                testID="import-session-filter-trigger"
-                accessibilityRole="button"
-                accessibilityLabel={`Filter: ${selectedProviderLabel}`}
-              >
-                {selectedProvider === ALL_FILTER_VALUE ? (
-                  <Layers size={14} color={theme.colors.foregroundMuted} />
-                ) : (
-                  <SelectedProviderIcon size={14} color={theme.colors.foregroundMuted} />
-                )}
-                <Text style={styles.filterTriggerText} numberOfLines={1}>
-                  {selectedProviderLabel}
-                </Text>
-                <ChevronDown size={14} color={theme.colors.foregroundMuted} />
-              </Pressable>
-              <Combobox
-                options={filterComboboxOptions}
-                value={selectedProvider}
-                onSelect={handleFilterSelect}
-                renderOption={renderFilterOption}
-                searchable={false}
-                title="Filter by provider"
-                open={isFilterOpen}
-                onOpenChange={setIsFilterOpen}
-                anchorRef={filterAnchorRef}
-                desktopPlacement="bottom-start"
-                desktopPreventInitialFlash
-              />
-            </View>
-          ) : null}
           {addAll && !isSelectionMode ? (
             <AddAllChats
               key={`${serverId}:${addAll.provider.provider}`}
@@ -1553,20 +1580,9 @@ export function ImportSessionSheet({
       ) : null,
     [
       showListHeader,
-      showFilter,
       addAll,
       handleAllAdded,
       serverId,
-      filterTriggerStyle,
-      handleFilterOpen,
-      selectedProvider,
-      theme.colors.foregroundMuted,
-      SelectedProviderIcon,
-      selectedProviderLabel,
-      filterComboboxOptions,
-      handleFilterSelect,
-      renderFilterOption,
-      isFilterOpen,
       client,
       isSnapshotUnsupported,
       hasNoImportableProviders,
@@ -1653,18 +1669,81 @@ export function ImportSessionSheet({
       />
     );
   }
-  const sourceSwitcher = useMemo(
+  const headerControls = useMemo(
     () => (
-      <ImportSessionSources
-        enabled={showArchived || showConversation}
+      <SheetControls
         showArchived={showArchived}
         showConversation={showConversation}
         source={source}
         pending={importMutation.isPending}
-        onChange={handleSourceChange}
+        onSourceChange={handleSourceChange}
+        supportsSearch={supportsSearch}
+        searchInput={searchInput}
+        onSearchChange={setSearchInput}
+        showFilter={showFilter}
+        serverId={serverId}
+        filterOptions={filterComboboxOptions}
+        selectedProvider={selectedProvider}
+        onSelectProvider={setSelectedProvider}
       />
     ),
-    [showArchived, showConversation, source, importMutation.isPending, handleSourceChange],
+    [
+      showArchived,
+      showConversation,
+      source,
+      importMutation.isPending,
+      handleSourceChange,
+      supportsSearch,
+      searchInput,
+      showFilter,
+      serverId,
+      filterComboboxOptions,
+      selectedProvider,
+    ],
+  );
+  const header = useMemo<SheetHeader>(
+    () => ({
+      title: t("importSession.title"),
+      subtitle: (
+        <ScopeSubtitle
+          hostLabel={hostLabel}
+          isScoped={scopeCwd !== null}
+          onShowAll={handleShowAll}
+        />
+      ),
+      below: headerControls,
+      actions:
+        source === "conversation" ? undefined : (
+          <SheetHeaderActions
+            canOpenIntake={canOpenIntake && source === "provider" && !isSelectionMode}
+            isIntakeOpen={isIntakeOpen}
+            onToggleIntake={handleToggleIntake}
+            showSelectToggle={source === "provider" && visibleEntries.length > 0}
+            isSelectionMode={isSelectionMode}
+            isBulkRunning={isBulkRunning}
+            onToggleSelectionMode={handleToggleSelectionMode}
+            isRefreshing={isRefreshing}
+            onRefresh={handleRefresh}
+          />
+        ),
+    }),
+    [
+      canOpenIntake,
+      handleRefresh,
+      handleShowAll,
+      handleToggleIntake,
+      handleToggleSelectionMode,
+      hostLabel,
+      isBulkRunning,
+      isIntakeOpen,
+      isRefreshing,
+      isSelectionMode,
+      scopeCwd,
+      source,
+      headerControls,
+      t,
+      visibleEntries.length,
+    ],
   );
 
   return (
@@ -1683,7 +1762,6 @@ export function ImportSessionSheet({
       failureByKey={failureByKey}
       resolveFolder={resolveFolder}
       onImportSession={handleImportSession}
-      sourceSwitcher={sourceSwitcher}
       alternateBody={alternateBody}
       keepsChildren={keepsConversation}
     >
@@ -1721,18 +1799,26 @@ const styles = StyleSheet.create((theme) => ({
   subtitleAction: {
     marginHorizontal: -theme.spacing[2],
   },
+  controls: {
+    gap: theme.spacing[3],
+    paddingBottom: theme.spacing[4],
+  },
+  searchRow: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    gap: theme.spacing[2],
+  },
+  // Without a search field the filter still keeps the left edge.
   filterTriggerWrap: {
-    paddingBottom: theme.spacing[2],
+    maxWidth: "45%",
   },
   filterTrigger: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[1.5],
-    alignSelf: "flex-start",
-    maxWidth: "100%",
-    paddingVertical: theme.spacing[1.5],
+    minHeight: CONTROL_HEIGHTS.md,
     paddingHorizontal: theme.spacing[3],
-    borderRadius: theme.borderRadius.md,
+    borderRadius: theme.borderRadius.lg,
     backgroundColor: theme.colors.surface1,
     borderWidth: theme.borderWidth[1],
     borderColor: theme.colors.border,
@@ -1748,7 +1834,6 @@ const styles = StyleSheet.create((theme) => ({
     minWidth: 0,
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,
-    fontWeight: theme.fontWeight.medium,
   },
   listBody: {
     gap: 0,

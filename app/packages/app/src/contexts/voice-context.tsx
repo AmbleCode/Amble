@@ -13,6 +13,7 @@ import { useSessionStore } from "@/stores/session-store";
 import { managedVoiceUsage } from "@/features/voice/managed-voice";
 import { createAudioEngine } from "@/audio";
 import type { AudioEngine } from "@/audio";
+import { pluginAudioOutput } from "@/plugins/audio-output";
 import {
   createVoiceRuntime,
   type VoiceRuntime,
@@ -151,6 +152,8 @@ export function VoiceProvider({ children }: VoiceProviderProps) {
       engine,
       getServerInfo: (serverId) =>
         useSessionStore.getState().getSession(serverId)?.serverInfo ?? null,
+      // Hosted voice is gone (#364): audio only goes to the computer's own speech model.
+      isThirdPartyAiAllowed: () => true,
       activateKeepAwake: async (tag) => {
         await activateKeepAwakeAsync(tag);
       },
@@ -166,6 +169,8 @@ export function VoiceProvider({ children }: VoiceProviderProps) {
 
   const engine = engineRef.current;
   const runtime = runtimeRef.current!;
+
+  useEffect(() => pluginAudioOutput.attach(engine), [engine]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;

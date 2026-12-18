@@ -11,9 +11,10 @@ import { isSafeMarkdownLink } from "./link-safety";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { matchCommandLink, useAgentCommandHints, type CommandHints } from "@/agent-commands";
 import { useForgeShorthand } from "@/git/forge-shorthand";
+import { classifyLink } from "@getpaseo/protocol/link-classification";
 import { pluginOverviewUrl } from "@getpaseo/protocol/plugin-overview";
-import { isHttpUrl } from "@/utils/http-url";
 import { openExternalUrl } from "@/utils/open-external-url";
+import { useOptionalToast } from "@/contexts/toast-context";
 import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attachment-lightbox";
 import type { Theme } from "@/styles/theme";
 import { isWeb } from "@/constants/platform";
@@ -33,6 +34,7 @@ import { useMarkdownSource, type MarkdownImageContext } from "./images";
 import { RemoteImagesNotice } from "./remote-images-notice";
 import type { MarkdownRemoteImages } from "./image-source";
 import { useTranslation } from "react-i18next";
+import { MarkdownMathContext, replaceMarkdownMath } from "./math";
 
 import { MermaidFence, splitMermaidFences } from "./fence/mermaid";
 
@@ -232,6 +234,16 @@ const MarkdownPart = memo(function MarkdownPart({
       },
       imageOccurrence,
     );
+  // The engine draws no formulas: web hands each to a renderer below, native shows its source.
+  const math = useMemo(
+    () => replaceMarkdownMath(markdown, isWeb ? "placeholders" : "source", stabilizedText),
+    [markdown, stabilizedText],
+  );
+  const mathContext = useMemo(
+    () => ({ formulas: math.formulas, compact, muted }),
+    [math.formulas, compact, muted],
+  );
+  const toast = useOptionalToast();
   const [image, setImage] = useState<ImageLightboxSource | null>(null);
   // What a link is, for pressing it and for its menu alike.
   const readLink = useStableEvent(({ url, sourceType }: LinkPressEvent): ReadMarkdownLink => {
@@ -252,7 +264,10 @@ const MarkdownPart = memo(function MarkdownPart({
   const pressLink = useStableEvent((event: LinkPressEvent) => {
     const link = readLink(event);
     if (link.kind === "web") {
-      void openExternalUrl(link.url);
+      void openExternalUrl(link.url).catch((error) => {
+        console.warn("[MarkdownRenderer] Failed to open external URL", error);
+        toast?.error(t("workspace.linkActions.openFailed"));
+      });
     } else if (link.kind === "command") {
       commandHints?.insert(link.command);
     } else if (link.kind === "source") {
@@ -264,12 +279,15 @@ const MarkdownPart = memo(function MarkdownPart({
     const { serverId, workspaceId, workspaceRoot } = environment;
     const workspace =
       !httpsOnly && serverId && workspaceRoot ? { serverId, workspaceId, workspaceRoot } : null;
-    const web = (url: string) =>
-      isHttpUrl(url) ? ({ kind: "web", url, workspace } as const) : null;
-    if (link.kind === "web") return web(link.url);
+    const describeUrl = (url: string): LinkMenuSubject | null => {
+      const classified = classifyLink(url);
+      if (classified.kind === "block") return null;
+      return { kind: "link", linkKind: classified.kind, url: classified.url, workspace };
+    };
+    if (link.kind === "web") return describeUrl(link.url);
     if (link.kind !== "source") return null;
     const inspection = actions.inspect(link.source);
-    if (inspection?.kind === "url") return web(inspection.url);
+    if (inspection?.kind === "url") return describeUrl(inspection.url);
     if (!inspection || !workspace) return null;
     return { kind: "path", source: link.source, inspection, workspace };
   });
@@ -279,41 +297,45 @@ const MarkdownPart = memo(function MarkdownPart({
   const closeImage = useStableEvent(() => setImage(null));
   const segments = useMemo(
     () =>
-      isWeb ? [{ kind: "markdown", id: "0", source: markdown }] : splitMermaidFences(markdown),
-    [markdown],
+      isWeb
+        ? [{ kind: "markdown", id: "0", source: math.markdown }]
+        : splitMermaidFences(math.markdown),
+    [math.markdown],
   );
   return (
     <MarkdownStreamingContext.Provider value={streaming}>
       {onLoadRemoteImages && blockedRemoteImageCount > 0 ? (
         <RemoteImagesNotice count={blockedRemoteImageCount} onLoad={onLoadRemoteImages} />
       ) : null}
-      <LinkMenu describeLink={describeLink}>
-        <MarkdownBlockStack imageSources={imageSources}>
-          {segments.map((segment) =>
-            segment.kind === "mermaid" ? (
-              <MermaidFence key={`${segment.kind}:${segment.id}`} code={segment.source} />
-            ) : (
-              <MarkdownText
-                key={`${segment.kind}:${segment.id}`}
-                markdown={segment.source}
-                uniProps={pickMarkdownStyle(compact, muted)}
-                flavor="github"
-                selectable={selectable}
-                md4cFlags={softBreaks === "join" ? JOINED_SOFT_BREAKS_MD4C_FLAGS : MD4C_FLAGS}
-                linkRecognition={linkRecognition}
-                enableTaskListItemToggle={false}
-                enableLinkPreview={false}
-                enableBlockContextMenu={false}
-                // JS reveal owns pacing; native fade animation is a separate experiment.
-                streamingAnimation={false}
-                onLinkPress={pressLink}
-                onImagePress={pressImage}
-                renderers={isWeb ? WEB_RENDERERS : undefined}
-              />
-            ),
-          )}
-        </MarkdownBlockStack>
-      </LinkMenu>
+      <MarkdownMathContext.Provider value={mathContext}>
+        <LinkMenu describeLink={describeLink}>
+          <MarkdownBlockStack imageSources={imageSources}>
+            {segments.map((segment) =>
+              segment.kind === "mermaid" ? (
+                <MermaidFence key={`${segment.kind}:${segment.id}`} code={segment.source} />
+              ) : (
+                <MarkdownText
+                  key={`${segment.kind}:${segment.id}`}
+                  markdown={segment.source}
+                  uniProps={pickMarkdownStyle(compact, muted)}
+                  flavor="github"
+                  selectable={selectable}
+                  md4cFlags={softBreaks === "join" ? JOINED_SOFT_BREAKS_MD4C_FLAGS : MD4C_FLAGS}
+                  linkRecognition={linkRecognition}
+                  enableTaskListItemToggle={false}
+                  enableLinkPreview={false}
+                  enableBlockContextMenu={false}
+                  // JS reveal owns pacing; native fade animation is a separate experiment.
+                  streamingAnimation={false}
+                  onLinkPress={pressLink}
+                  onImagePress={pressImage}
+                  renderers={isWeb ? WEB_RENDERERS : undefined}
+                />
+              ),
+            )}
+          </MarkdownBlockStack>
+        </LinkMenu>
+      </MarkdownMathContext.Provider>
       {image ? <AttachmentLightbox source={image} onClose={closeImage} /> : null}
     </MarkdownStreamingContext.Provider>
   );

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   negotiateProviderCapabilities,
   requireProviderCapabilities,
@@ -51,9 +52,9 @@ export function createMuseProvider(
     command: ["muse"],
     // Each session starts its own `muse serve`, so it can run behind that session's wrap.
     launchWrap: true,
-    docsUrl: "https://paseo.sh/docs/supported-providers/muse-code",
+    docsUrl: "https://www.amblecode.com/docs/providers.html",
     installation: {
-      installUrl: "https://paseo.sh/docs/muse-code",
+      installUrl: "https://www.amblecode.com/docs/providers.html",
       async inspect({ launch, signal }) {
         if (!launch?.resolved) return { status: "not_installed" };
         const version = await readVersion(launch, signal);

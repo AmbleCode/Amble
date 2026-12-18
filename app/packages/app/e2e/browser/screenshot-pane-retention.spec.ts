@@ -8,10 +8,13 @@ import type { WorkspaceTab } from "../../src/workspace-tabs/model";
 
 // Built here because the app's browser-store module reaches react-native, which the Playwright
 // runner cannot load.
-function blankBrowserRecord(browserId: string, now: number): BrowserRecord {
+function renderedPreviewRecord(browserId: string, now: number): BrowserRecord {
   return {
     browserId,
     profileSlug: "default",
+    // The web pane draws the preview toolbar only around a live preview; an ordinary
+    // browser page there is the "desktop-only" notice.
+    profilePartition: `amble-rendered-${"0".repeat(32)}`,
     url: "about:blank",
     title: "",
     isLoading: false,
@@ -47,6 +50,9 @@ for (const arrangement of ["agent-left", "agent-right", "compact"] as const) {
       window.ambleDesktop = {
         platform: "win32",
         invoke: async (command, args) => {
+          // The test daemon is already running; the app must not try to start its own.
+          if (command === "get_desktop_settings")
+            return { daemon: { manageBuiltInDaemon: false, keepRunningAfterQuit: true } };
           if (command === "write_attachment_base64") {
             const path = `/screenshot-test/${args!.attachmentId}.png`;
             const base64 = args!.base64 as string;
@@ -147,7 +153,7 @@ for (const arrangement of ["agent-left", "agent-right", "compact"] as const) {
       {
         workspaceKey,
         layout,
-        browser: blankBrowserRecord(browserId, 2),
+        browser: renderedPreviewRecord(browserId, 2),
       },
     );
     await page.reload();

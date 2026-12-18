@@ -21,7 +21,10 @@ vi.mock(
   "@/features/navigation/migration-compatibility",
   async () => import("../../navigation/migration-compatibility/discovery"),
 );
-vi.mock("@/hooks/use-app-visible", () => ({ useAppActivelyVisible: () => true }));
+vi.mock("@/hooks/use-app-visible", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useAppActivelyVisible: () => true,
+}));
 vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => fixture.width < 700,
@@ -52,7 +55,8 @@ vi.mock("@/file-pane", async () => {
   };
 });
 vi.mock("@/file-pane/editor", () => ({ flushFileDraftPersistence: fixture.flush }));
-vi.mock("@/panels/panel-instance-attributes", () => ({
+vi.mock("@/panels/panel-instance-attributes", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   getPanelInstanceAttributes: () => ({
     modified: fixture.modified,
     suspendPendingSave: () => fixture.resume,
@@ -123,6 +127,13 @@ const SURFACE_STYLES = {
   dark: { ...SURFACE, background: "#141619" },
   light: { ...SURFACE, background: "#ffffff" },
 };
+// The space between the search field and the list card under it.
+function searchToCardGap() {
+  // The test id is on the text input; its parent draws the field's border.
+  const field = page.getByTestId("ai-documents-search").element().parentElement!;
+  const card = page.getByTestId("ai-documents-list").element().parentElement!;
+  return card.getBoundingClientRect().top - field.getBoundingClientRect().bottom;
+}
 function clientFixture(paths = documents) {
   const client: DocumentClient = {
     listDirectory: vi.fn().mockResolvedValue({ path: ".", entries: [] }),
@@ -186,6 +197,10 @@ test.each([
     await expect
       .element(page.getByRole("button", { name: "Edit AGENTS.md", exact: true }))
       .toBeVisible();
+    expect(searchToCardGap()).toBe(12);
+    await page.getByTestId("ai-documents-search").fill("no such document");
+    await expect.element(page.getByText("No matching AI documents.")).toBeVisible();
+    expect(searchToCardGap()).toBe(12);
     await page.getByTestId("ai-documents-search").fill("mobile");
     await expect
       .element(page.getByRole("button", { name: "Edit AGENTS.md", exact: true }))
@@ -194,6 +209,11 @@ test.each([
       .element(page.getByRole("button", { name: "Edit packages/mobile/AGENTS.md", exact: true }))
       .toBeVisible();
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+    // The search field and the result list must not touch.
+    expect(
+      page.getByTestId("ai-documents-list").element().parentElement!.getBoundingClientRect().top -
+        page.getByTestId("ai-documents-search").element().getBoundingClientRect().bottom,
+    ).toBeGreaterThanOrEqual(6);
     await page.screenshot({
       path: `../../../../../../../output/project-ai-documents-20261017/list-${width}.png`,
     });
@@ -256,6 +276,7 @@ test("empty, denied and partial results have distinct feedback", async () => {
   await expect
     .element(page.getByText("No AI instruction documents found in this project."))
     .toBeVisible();
+  expect(searchToCardGap()).toBe(12);
   vi.mocked(client.searchFiles).mockRejectedValueOnce(new Error("private/path"));
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
   await expect.element(page.getByText(/Some locations could not be checked/)).toBeVisible();

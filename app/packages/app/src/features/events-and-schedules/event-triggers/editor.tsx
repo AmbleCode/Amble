@@ -15,11 +15,16 @@ import {
   STATE_TONE,
   VENDOR_EVENTS,
   VENDOR_FILTERS,
+  audienceChoices,
+  audienceOf,
   createRequest,
   draftError,
   draftFromView,
   emptyEventTriggerDraft,
+  needsSenders,
+  shownAudience,
   updateRequest,
+  type AudienceChoice,
   type DraftError,
   type EventTriggerDraft,
   type FilterName,
@@ -186,6 +191,25 @@ function sourceLine(t: T, trigger: EventTriggerViewWire): string {
   });
 }
 
+/** A trigger in words, for places that list it without its controls. */
+export function describeEventTrigger(t: T, trigger: EventTriggerViewWire, limitsSenders: boolean) {
+  const { source } = trigger;
+  // Null for a generic webhook, which has no sender to name.
+  let who: string | null = null;
+  if (source.kind === "vendor") {
+    if (source.provider === "sentry") who = tx(t, "noSender");
+    else if (!limitsSenders) who = tx(t, "sendersUnsupported");
+    else who = audienceLine(t, trigger) ?? tx(t, "sendersMissing");
+  }
+  return {
+    source: sourceLine(t, trigger),
+    who,
+    mode: tx(t, `mode_${trigger.mode}`),
+    state: tx(t, STATE_KEY[trigger.state]),
+    tone: STATE_TONE[trigger.state],
+  };
+}
+
 function SecretReplaceForm({
   trigger,
   model,
@@ -229,6 +253,24 @@ function SecretReplaceForm({
       </View>
     </View>
   );
+}
+
+const AUDIENCE_KEY = {
+  members: "audienceMembers",
+  contributors: "audienceContributors",
+  everyone: "audienceEveryone",
+  specific: "audienceSpecific",
+  keep: "audienceCustom",
+} as const;
+
+/** Who the host says may start this trigger, in words. Null for a source with no sender. */
+function audienceLine(t: T, trigger: EventTriggerViewWire): string | null {
+  const { source } = trigger;
+  if (source.kind !== "vendor" || source.provider === "sentry") return null;
+  const { audience, people } = audienceOf(source.senders);
+  if (audience === "unset") return null;
+  if (audience === "specific") return tx(t, "startedByPeople", { people });
+  return tx(t, "startedBy", { who: tx(t, AUDIENCE_KEY[audience]) });
 }
 
 function CardActions({
@@ -281,6 +323,8 @@ function CardActions({
   const editable = state !== "gone";
   const togglable = state === "on" || state === "paused";
   const toggleKey = state === "on" ? "pause" : "turnOn";
+  // Only choosing someone clears this; "Review and keep" alone would change nothing.
+  const choose = model.limitsSenders && needsSenders(trigger);
   return (
     <View style={styles.row}>
       {togglable ? (
@@ -288,7 +332,12 @@ function CardActions({
           {model.pending === trigger.id ? tx(t, "working") : tx(t, toggleKey)}
         </Button>
       ) : null}
-      {state === "review" ? (
+      {state === "review" && choose ? (
+        <Button size="sm" variant="outline" disabled={busy} onPress={edit}>
+          {tx(t, "chooseSenders")}
+        </Button>
+      ) : null}
+      {state === "review" && !choose ? (
         <Button size="sm" variant="outline" disabled={busy} onPress={reviewAgain}>
           {tx(t, "review")}
         </Button>
@@ -332,6 +381,8 @@ function TriggerCard({
   const closeReplace = useCallback(() => setReplacing(false), []);
   const gone = trigger.state === "gone";
   const expiryKey = trigger.state === "expired" ? "expiredOn" : "expiresOn";
+  const audience = audienceLine(t, trigger);
+  const reviewKey = model.limitsSenders && needsSenders(trigger) ? "sendersMissing" : "reviewNote";
   const deliveries =
     trigger.deliveries === 0
       ? tx(t, "noDeliveries")
@@ -343,6 +394,7 @@ function TriggerCard({
         <StatePill trigger={trigger} />
       </View>
       <Text style={styles.hint}>{sourceLine(t, trigger)}</Text>
+      {audience ? <Text style={styles.hint}>{audience}</Text> : null}
       {gone ? null : (
         <>
           <Text style={styles.body}>{trigger.instruction}</Text>
@@ -358,7 +410,7 @@ function TriggerCard({
       </Text>
       {trigger.state === "review" ? (
         <Text accessibilityRole="alert" style={styles.hint}>
-          {tx(t, "reviewNote")}
+          {tx(t, reviewKey)}
         </Text>
       ) : null}
       {gone ? <Text style={styles.hint}>{tx(t, "goneNote")}</Text> : null}
@@ -436,7 +488,8 @@ export function EventTriggerForm({
   );
   const [touched, setTouched] = useState(false);
   const busy = model.pending !== null;
-  const error: DraftError | null = draftError(draft, editing);
+  const { limitsSenders } = model;
+  const error: DraftError | null = draftError(draft, editing, limitsSenders);
   const name = useCallback((value: string) => setDraft((d) => ({ ...d, name: value })), []);
   const instruction = useCallback(
     (value: string) => setDraft((d) => ({ ...d, instruction: value })),
@@ -446,13 +499,26 @@ export function EventTriggerForm({
   const mode = useCallback((value: ModeChoice) => setDraft((d) => ({ ...d, mode: value })), []);
   const source = useCallback(
     (value: SourceChoice) =>
-      setDraft((d) => ({ ...d, source: value, secret: "", events: [], filters: {} })),
+      setDraft((d) => ({
+        ...d,
+        source: value,
+        secret: "",
+        events: [],
+        filters: {},
+        audience: null,
+        people: "",
+      })),
     [],
   );
   const expiry = useCallback(
     (value: number) => setDraft((d) => ({ ...d, expiresInDays: value })),
     [],
   );
+  const audience = useCallback(
+    (value: AudienceChoice) => setDraft((d) => ({ ...d, audience: value })),
+    [],
+  );
+  const people = useCallback((value: string) => setDraft((d) => ({ ...d, people: value })), []);
   const toggleEvent = useCallback(
     (event: string, on: boolean) =>
       setDraft((d) => ({
@@ -470,15 +536,15 @@ export function EventTriggerForm({
   );
   const submit = useCallback(async () => {
     setTouched(true);
-    if (draftError(draft, editing) !== null) return;
+    if (draftError(draft, editing, limitsSenders) !== null) return;
     if (view) {
-      const request = updateRequest(view, draft);
+      const request = updateRequest(view, draft, limitsSenders);
       if (request && (await model.update(request))) onDone();
       return;
     }
-    const request = createRequest(agentId, draft);
+    const request = createRequest(agentId, draft, limitsSenders);
     if (request && (await model.create(request))) onDone();
-  }, [agentId, draft, editing, model, onDone, view]);
+  }, [agentId, draft, editing, limitsSenders, model, onDone, view]);
   const save = useCallback(() => void submit(), [submit]);
 
   const modeOptions = useMemo<SelectFieldOption<ModeChoice>[]>(
@@ -609,6 +675,14 @@ export function EventTriggerForm({
             />
           ))}
           {errorFor("errEvents") ? <Text style={styles.error}>{errorFor("errEvents")}</Text> : null}
+          <AudienceFields
+            draft={draft}
+            supported={limitsSenders}
+            disabled={busy}
+            error={errorFor("errSenders", "errPeople")}
+            onAudience={audience}
+            onPeople={people}
+          />
           <Text style={styles.hint}>{tx(t, "filtersHint")}</Text>
           {VENDOR_FILTERS[vendor].map((key) => (
             <FilterField
@@ -650,6 +724,81 @@ export function EventTriggerForm({
           {tx(t, "cancel")}
         </Button>
       </View>
+    </View>
+  );
+}
+
+/** Who can start it. GitHub and Linear name a person; Sentry does not, and says so. */
+function AudienceFields({
+  draft,
+  supported,
+  disabled,
+  error,
+  onAudience,
+  onPeople,
+}: {
+  draft: EventTriggerDraft;
+  supported: boolean;
+  disabled: boolean;
+  error: string | null;
+  onAudience(value: AudienceChoice): void;
+  onPeople(value: string): void;
+}) {
+  const { t } = useTranslation();
+  const choices = audienceChoices(draft.source, draft.events);
+  const shown = shownAudience(draft);
+  const options = useMemo<SelectFieldOption<AudienceChoice>[]>(
+    () =>
+      audienceChoices(draft.source, draft.events).map((value) => ({
+        id: value,
+        value,
+        label: tx(t, AUDIENCE_KEY[value]),
+      })),
+    [draft.events, draft.source, t],
+  );
+  const display = useMemo(() => (shown ? { label: tx(t, AUDIENCE_KEY[shown]) } : null), [shown, t]);
+  if (choices.length === 0) {
+    return draft.source === "sentry" ? <Text style={styles.hint}>{tx(t, "noSender")}</Text> : null;
+  }
+  if (!supported) return <Text style={styles.hint}>{tx(t, "sendersUnsupported")}</Text>;
+  const peopleLabel = tx(t, draft.source === "linear" ? "fieldPeopleLinear" : "fieldPeopleGithub");
+  return (
+    <View style={styles.stack}>
+      <SelectField
+        label={tx(t, "fieldAudience")}
+        size="sm"
+        value={shown === "keep" ? null : shown}
+        selectedDisplay={display}
+        options={options}
+        onChange={onAudience}
+        placeholder={tx(t, "audiencePlaceholder")}
+        emptyText={tx(t, "audiencePlaceholder")}
+        hint={tx(
+          t,
+          shown === "members" || shown === "contributors" ? "audienceHintMembers" : "audienceHint",
+        )}
+        disabled={disabled}
+        testID="event-trigger-audience"
+        triggerTestID="event-trigger-audience-button"
+      />
+      {shown === "specific" ? (
+        <Field label={peopleLabel} hint={tx(t, "peopleHint")}>
+          <FormTextInput
+            accessibilityLabel={peopleLabel}
+            initialValue={draft.people}
+            onChangeText={onPeople}
+            size="sm"
+            editable={!disabled}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+        </Field>
+      ) : null}
+      {error ? (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }

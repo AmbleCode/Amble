@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
   s.name = 'AmbleWatchCompanion'
   s.version = '0.1.0'
-  s.summary = 'Lyre iPhone bridge for the optional watchOS companion'
+  s.summary = 'Amble iPhone bridge for the optional watchOS companion'
   s.description = 'Bounded WatchConnectivity requests; no host credentials or standalone connection.'
   s.license = 'Apache-2.0'
   s.author = 'Amble Contributors'

@@ -226,3 +226,14 @@ test("a natural window close while confirmation waits cannot restore running sta
   expect(f.controller.get().phase).toBe("installed");
   await f.controller.close();
 });
+
+test("installing over a damaged download clears it before downloading again", async () => {
+  const f = fixture({ inspect: vi.fn().mockResolvedValue({ state: "invalid" }) });
+  await vi.waitFor(() => expect(f.controller.get().phase).toBe("failed"));
+  f.controller.request("install");
+  await vi.waitFor(() => expect(f.controller.get().phase).toBe("installed"));
+  expect(vi.mocked(f.deps.remove).mock.invocationCallOrder[0]).toBeLessThan(
+    vi.mocked(f.deps.prepare).mock.invocationCallOrder[0]!,
+  );
+  await f.controller.close();
+});

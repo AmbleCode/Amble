@@ -359,7 +359,10 @@ test("Import Session keeps listings tied to their host during a switch and a pen
       await flow.chooseHostForImport("Second import host");
       await flow.expectProviderError("Broken ACP");
       gate.releaseHeldClientRequest();
-      await flow.expectClosed();
+      // A late reply from the first host leaves the sheet now open on the second one alone.
+      await flow.expectScope("Sessions on Second import host");
+      await flow.expectProviderError("Broken ACP");
+      await flow.close();
 
       await flow.chooseHostForImport("First import host");
       await flow.revealSession("fixture-worktree");

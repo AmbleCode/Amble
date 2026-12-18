@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -71,7 +72,10 @@ test("fork workspace setup stays blocked until the user runs it", async ({ page 
 
     await test.step("the blocked setup tab opens with the fork warning", async () => {
       await expect(page.getByTestId("workspace-setup-panel")).toBeVisible({ timeout: 30_000 });
-      await expect(page.getByRole("alert")).toContainText("fork-owner/local-fixture");
+      // The sidebar may hold its own alert, so name the setup one.
+      await expect(
+        page.getByRole("alert").and(page.getByTestId("workspace-setup-blocked")),
+      ).toContainText("fork-owner/local-fixture");
       await expect(page.getByRole("button", { name: "Run setup" })).toBeVisible();
       await page.screenshot({
         path: path.join(evidenceDir, "blocked-fork-setup.png"),

@@ -2,10 +2,6 @@
 // offer, and one skill, as shared screens over the host's Bot knowledge (`seams/api/memory.ts` and
 // `seams/api/skills.ts`).
 //
-// Apps (what one Bot can use) and Connections (the computer's own list) are read here too: a
-// connection is added, switched on and answered for in Amble's connection settings, never from a
-// shared screen, so this place only shows them and points to where they are changed.
-//
 // Activity is the Bot's own list of what it is doing, has lined up and has finished; it stops work
 // only through the seams' existing, guarded stop of a hand-off.
 //
@@ -22,9 +18,6 @@ import { ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { queryClient } from "@/data/query-client";
-import { PasswordManagers } from "@/features/connections/service-connections/password-managers";
-import { SavedSignIns } from "@/features/connections/service-connections/saved-sign-ins";
-import { BotsSlackAssociation } from "../connections/slack-association";
 import { RunAuditSection } from "../run-audit";
 import { BotsCuratorSection } from "../hermes";
 import { EmptyState, Text } from "../kit/components";
@@ -34,7 +27,6 @@ import type { Dot, DotsData } from "../model";
 import { scopeMemoriesTo } from "../seams/api/memory";
 import { SHARED_SCREENS } from "./screens";
 import { KnowledgePlace, type KnowledgeTab } from "./knowledge-place";
-import { ToolReview } from "./tool-review";
 
 const NO_PARAMS: Readonly<Record<string, string>> = {};
 /** The key the shared Memory screen reads its list under. */
@@ -95,7 +87,7 @@ function SkillChangesNote({
   );
 }
 
-/** The button to the learning review, which still lives in the current layout. */
+/** The button to the learning review. */
 function ReviewLearned({
   botId,
   label,
@@ -146,113 +138,15 @@ function SkillsFooter({
 }
 
 /**
- * Below Apps: the computer's connections list, the Bot's Slack channel association, and the ways
- * to the places where connections are changed (the Bot's own settings, and the tool review with
- * each tool's Enabled and Ask first switches).
- */
-function AppsFooter({
-  data,
-  bot,
-  reviewTools,
-  showSettings,
-}: {
-  data: DotsData;
-  bot: Dot | null;
-  reviewTools(): void;
-  showSettings(botId: string): void;
-}) {
-  const { t } = useBotsStrings();
-  const listConnections = useCallback(() => router.navigate({ pathname: "/connections" }), []);
-  const settings = useCallback(() => bot && showSettings(bot.id), [bot, showSettings]);
-  const serverId = bot?.computerBinding?.serverId ?? null;
-  return (
-    <ScrollView style={styles.upkeep} testID="bots-next-apps-footer">
-      <View style={styles.footerRow}>
-        <Button variant="ghost" size="sm" onPress={listConnections} testID="bots-next-apps-list">
-          {t("Connections on this computer")}
-        </Button>
-        {bot ? (
-          <Button variant="ghost" size="sm" onPress={settings} testID="bots-next-apps-settings">
-            {t("Change what this Bot may use")}
-          </Button>
-        ) : null}
-        {bot ? (
-          <Button variant="ghost" size="sm" onPress={reviewTools} testID="bots-next-apps-tools">
-            {t("Review each tool")}
-          </Button>
-        ) : null}
-      </View>
-      {bot && serverId ? (
-        <BotsSlackAssociation
-          key={`${serverId}:${bot.id}`}
-          serverId={serverId}
-          data={data}
-          dot={bot}
-        />
-      ) : null}
-    </ScrollView>
-  );
-}
-
-/**
  * Below Activity: the run audit (the Owner's record of what a Bot did, with CSV and Ask) for the
- * Bot's computer, which draws nothing unless that computer keeps it and this person owns it; and
- * the way to the rest of the activity (scheduled work and what every Bot did) where it still lives.
+ * Bot's computer, which draws nothing unless that computer keeps it and this person owns it.
  */
-function ActivityFooter({
-  bot,
-  openInCurrent,
-}: {
-  bot: Dot | null;
-  openInCurrent(botId?: string): void;
-}) {
-  const { t } = useBotsStrings();
-  const everything = useCallback(() => openInCurrent(bot?.id), [bot, openInCurrent]);
+function ActivityFooter({ bot }: { bot: Dot | null }) {
   const serverId = bot?.computerBinding?.serverId ?? null;
+  if (!serverId) return null;
   return (
     <ScrollView style={styles.upkeep} testID="bots-next-activity-footer">
-      <View style={styles.footerRow}>
-        <Button variant="ghost" size="sm" onPress={everything} testID="bots-next-activity-all">
-          {t("Scheduled and all activity in the current layout")}
-        </Button>
-      </View>
-      {serverId ? <RunAuditSection key={serverId} serverId={serverId} /> : null}
-    </ScrollView>
-  );
-}
-
-/** Below the computer's connections list: the way back to the Bot's Apps. */
-function ConnectionsFooter() {
-  const { t } = useBotsStrings();
-  const back = useCallback(() => router.back(), []);
-  return (
-    <View style={styles.footerRow}>
-      <Button variant="ghost" size="sm" onPress={back} testID="bots-next-connections-back">
-        {t("Back")}
-      </Button>
-    </View>
-  );
-}
-
-/**
- * The Vault: the website sign-ins the computer remembers, in the same blocks its Connections
- * settings show, so they are listed, forgotten and permitted by their one owner there.
- */
-function Vault({ hostId }: { hostId: string | null }) {
-  const { t } = useBotsStrings();
-  return (
-    <ScrollView style={styles.fill} contentContainerStyle={styles.vault} testID="bots-next-vault">
-      <Text tone="muted">
-        {t(
-          "Sign-ins you chose to remember when asked to sign in to a site. Passwords stay on the computer.",
-        )}
-      </Text>
-      {hostId ? (
-        <>
-          <PasswordManagers key={`managers:${hostId}`} serverId={hostId} />
-          <SavedSignIns key={`sign-ins:${hostId}`} serverId={hostId} />
-        </>
-      ) : null}
+      <RunAuditSection key={serverId} serverId={serverId} />
     </ScrollView>
   );
 }
@@ -263,14 +157,8 @@ function placeHeading(t: BotsT, view: SharedLocation["view"], bot: Dot | null): 
   switch (view) {
     case "memory":
       return name ? t("{{name}}'s memory", { name }) : t("Memory");
-    case "plugins":
-      return name ? t("{{name}}'s apps", { name }) : t("Apps");
     case "bot-activity":
       return name ? t("{{name}}'s activity", { name }) : t("Activity");
-    case "connections":
-      return t("Connections");
-    case "vault":
-      return t("Vault");
     default:
       return t("Skills");
   }
@@ -280,15 +168,12 @@ function placeHeading(t: BotsT, view: SharedLocation["view"], bot: Dot | null): 
 function SharedBody({
   top,
   forBot,
-  hostId,
   openLearning,
 }: {
   top: SharedLocation;
   forBot: string | null;
-  hostId: string | null;
   openLearning(botId: string): void;
 }) {
-  if (top.view === "vault") return <Vault hostId={hostId} />;
   const Screen = SHARED_SCREENS[top.view];
   if (top.view === "skill-form") {
     return (
@@ -318,7 +203,6 @@ export interface UpkeepPlaceProps {
   hostId: string | null;
   /** The Bot shown beside the place, which Memory is about unless a Bot was named. */
   botId: string | null;
-  openInCurrent(botId?: string): void;
   /** Opens the Bot's settings where its connections are chosen. */
   showSettings(botId: string): void;
   /** Says something in the frame's notice row. */
@@ -328,19 +212,19 @@ export interface UpkeepPlaceProps {
 }
 
 /** What takes the place's body over. */
-type Overlay =
-  | { kind: "tools"; botId: string }
-  | { kind: "knowledge"; botId: string; tab: KnowledgeTab };
+interface Overlay {
+  kind: "knowledge";
+  botId: string;
+  tab: KnowledgeTab;
+}
 
-/** The Bot's tool review or its memories and research, taking the place's body over. */
+/** The Bot's memories and research, opened over the place. */
 function useOverlay(
   top: SharedLocation,
   data: DotsData,
   props: Pick<UpkeepPlaceProps, "notify" | "startChat">,
 ) {
-  const { t } = useBotsStrings();
   const [overlay, setOverlay] = useState<Overlay | null>(null);
-  const openTools = useCallback((id: string) => setOverlay({ kind: "tools", botId: id }), []);
   const openLearning = useCallback(
     (id: string) => setOverlay({ kind: "knowledge", botId: id, tab: "learning" }),
     [],
@@ -353,13 +237,10 @@ function useOverlay(
   // Leaving the place, or moving to another view of it, ends the overlay.
   useEffect(() => setOverlay(null), [top.view]);
   const bot = overlay ? data.dots.find((dot) => dot.id === overlay.botId) : undefined;
-  let body: ReactNode = null;
-  let heading: string | null = null;
-  if (bot && overlay?.kind === "tools") {
-    body = <ToolReview data={data} bot={bot} close={end} notify={props.notify} />;
-    heading = t("{{name}}'s tools", { name: bot.name });
-  } else if (bot && overlay?.kind === "knowledge") {
-    body = (
+  // Memories and research opens as a modal over the place, which stays as it was.
+  let modal: ReactNode = null;
+  if (bot && overlay) {
+    modal = (
       <KnowledgePlace
         data={data}
         bot={bot}
@@ -369,51 +250,31 @@ function useOverlay(
         startChat={props.startChat}
       />
     );
-    heading = t("{{name}}'s memories and research", { name: bot.name });
   }
-  return { body, heading, openTools, openLearning, openMemories };
+  return { modal, openLearning, openMemories };
 }
 
 /** What sits under the place's body: the footer of the view being shown. */
 function UpkeepFooter({
   top,
-  data,
   bot,
   forBot,
   hostId,
-  openInCurrent,
-  showSettings,
   overlay,
 }: {
   top: SharedLocation;
-  data: DotsData;
   bot: Dot | null;
   forBot: string | null;
   hostId: string | null;
-  openInCurrent(botId?: string): void;
-  showSettings(botId: string): void;
-  overlay: Pick<ReturnType<typeof useOverlay>, "openTools" | "openLearning" | "openMemories">;
+  overlay: Pick<ReturnType<typeof useOverlay>, "openLearning" | "openMemories">;
 }) {
   const { t } = useBotsStrings();
-  const reviewTools = useCallback(() => bot && overlay.openTools(bot.id), [bot, overlay]);
   if (top.view === "skills")
     return <SkillsFooter hostId={hostId} botId={forBot} openLearning={overlay.openLearning} />;
-  if (top.view === "plugins")
-    return (
-      <View style={styles.footer}>
-        <AppsFooter data={data} bot={bot} reviewTools={reviewTools} showSettings={showSettings} />
-      </View>
-    );
   if (top.view === "bot-activity")
     return (
       <View style={styles.footer}>
-        <ActivityFooter bot={bot} openInCurrent={openInCurrent} />
-      </View>
-    );
-  if (top.view === "connections" || top.view === "vault")
-    return (
-      <View style={styles.footer}>
-        <ConnectionsFooter />
+        <ActivityFooter bot={bot} />
       </View>
     );
   if (top.view === "memory")
@@ -436,51 +297,24 @@ function UpkeepFooter({
   return null;
 }
 
-export function UpkeepPlace({
-  stack,
-  data,
-  hostId,
-  botId,
-  openInCurrent,
-  showSettings,
-  notify,
-  startChat,
-}: UpkeepPlaceProps) {
+export function UpkeepPlace({ stack, data, hostId, botId, notify, startChat }: UpkeepPlaceProps) {
   const { t } = useBotsStrings();
   const top = stack.at(-1) ?? SKILLS;
   const forBot = top.params.botId ?? botId;
   const bot = data.dots.find((dot) => dot.id === forBot) ?? null;
   const overlay = useOverlay(top, data, { notify, startChat });
-  const covered = overlay.body !== null;
   return (
     <View style={styles.place} testID="bots-next-upkeep-place">
       <View style={styles.heading}>
         <Text variant="label" numberOfLines={1} testID="bots-next-upkeep-heading">
-          {overlay.heading ?? placeHeading(t, top.view, bot)}
+          {placeHeading(t, top.view, bot)}
         </Text>
       </View>
       <View style={styles.fill}>
-        {overlay.body ?? (
-          <SharedBody
-            top={top}
-            forBot={forBot}
-            hostId={hostId}
-            openLearning={overlay.openLearning}
-          />
-        )}
+        {overlay.modal}
+        <SharedBody top={top} forBot={forBot} openLearning={overlay.openLearning} />
       </View>
-      {covered ? null : (
-        <UpkeepFooter
-          top={top}
-          data={data}
-          bot={bot}
-          forBot={forBot}
-          hostId={hostId}
-          openInCurrent={openInCurrent}
-          showSettings={showSettings}
-          overlay={overlay}
-        />
-      )}
+      <UpkeepFooter top={top} bot={bot} forBot={forBot} hostId={hostId} overlay={overlay} />
     </View>
   );
 }

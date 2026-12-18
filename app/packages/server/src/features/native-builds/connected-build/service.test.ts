@@ -904,4 +904,11 @@ describe("connected build denial boundaries", () => {
       }),
     ).toEqual(failed("CONNECTED_BUILD_EXPIRED"));
   });
+  it("transfers to a connected non-Mac target workspace for its Android emulator owner", async () => {
+    const f = await fixture({ platform: "win32" });
+    await writeFile(path.join(f.sourceRoot, "App.swift"), "source");
+    const synced = await f.sync();
+    expect(synced.review.conflicts).toEqual([]);
+    expect(await readFile(path.join(f.targetRoot, "App.swift"), "utf8")).toBe("source");
+  });
 });

@@ -1,6 +1,7 @@
 export {
   createScheduleKeepAwake,
   shouldKeepAwake,
+  shouldKeepAwakeForAgents,
   type KeepAwakeSchedule,
   type PowerBlockerPort,
   type ScheduleKeepAwake,

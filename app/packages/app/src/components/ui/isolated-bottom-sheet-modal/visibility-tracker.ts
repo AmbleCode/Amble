@@ -142,6 +142,15 @@ export function createBottomSheetVisibilityTracker(opts: {
         // compact body). Do not present, but tear down anything still up so its backdrop
         // cannot keep swallowing touches on the way out.
         if (phase !== "closed") forceDismiss();
+        // With the body already unmounted no native callback can follow. Forget the old
+        // presentation, so returning to this form factor presents the sheet again.
+        if (!controller) {
+          setPhase("closed");
+          dismissInFlight = false;
+          hasUnconfirmedPresentation = false;
+          hasNotifiedClose = false;
+          reopenAfterDismiss = false;
+        }
         return;
       }
       if (visible) {

@@ -71,6 +71,7 @@ import {
 } from "./migrated-features.js";
 import type { UsageReportEntry } from "@getpaseo/protocol/messages";
 
+const USAGE_DISCOVERY_TTL_MS = 60_000;
 const BUILTIN_PROVIDER_ID_SET: ReadonlySet<string> = new Set(BUILTIN_PROVIDER_IDS);
 
 interface PluginRuntimePort {
@@ -78,6 +79,7 @@ interface PluginRuntimePort {
   isToolPluginAvailable?: PluginRuntime["isToolPluginAvailable"];
   callTool?: PluginRuntime["callTool"];
   emit?: PluginLifecycle["emit"];
+  hasHook?(name: Parameters<PluginLifecycle["emit"]>[0]): boolean;
   drainEvents?: PluginRuntime["drainEvents"];
   before?: PluginLifecycle["before"];
   wait?: PluginLifecycle["wait"];
@@ -205,6 +207,7 @@ export class PluginService {
       dependencies.usageAgents,
       20_000,
       60_000,
+      USAGE_DISCOVERY_TTL_MS,
     );
     this.tunnelManager = dependencies.tunnelManager ?? null;
     this.runtime =
@@ -214,6 +217,7 @@ export class PluginService {
         migratedFeatures: this.migratedFeatures,
         settingsDirectory: dependencies.settingsDirectory,
         onSettingsChanged: (pluginId, settingsId) => {
+          this.usageSources.invalidateDiscovery();
           for (const listener of this.settingsListeners) listener(pluginId, settingsId);
         },
         onTunnelProvidersChanged: (pluginId) => {
@@ -235,6 +239,10 @@ export class PluginService {
       if (error) this.errors.set(pluginId, error);
       this.notify(pluginId);
     });
+  }
+
+  hasHook(name: Parameters<PluginLifecycle["emit"]>[0]): boolean {
+    return this.runtime.hasHook?.(name) ?? false;
   }
 
   readonly emit: PluginLifecycle["emit"] = (name, event) => {
@@ -500,6 +508,8 @@ export class PluginService {
     } catch (error) {
       this.logger.error({ err: error }, "Failed to register bundled add-ons");
     }
+    // A changed provider setting can change which accounts a usage source finds.
+    this.configStore.onFieldChange("providers", () => this.usageSources.invalidateDiscovery());
     const config = this.configStore.get();
     // Add-ons are always on: the retired per-computer `pluginsEnabled` switch no longer
     // gates installed plugins. Each plugin's own `enabled` state still applies.
@@ -658,7 +668,7 @@ export class PluginService {
   private assertPluginIdNotReserved(pluginId: string): void {
     // "paseo/<panel>" names Amble's own panels to plugins.
     if (pluginId === "paseo") {
-      throw new Error(`Plugin ID "${pluginId}" is reserved for Paseo`);
+      throw new Error(`Plugin ID "${pluginId}" is reserved for Amble`);
     }
     if (this.builtinPluginIds.has(pluginId) || retiredBuiltinPlugins.includes(pluginId)) {
       throw new Error(`Plugin ID "${pluginId}" is reserved for a built-in plugin`);
@@ -1074,6 +1084,17 @@ export class PluginService {
     });
   }
 
+  /** Turned on and loaded right now. */
+  isPluginRunning(pluginId: string): boolean {
+    const source = this.configStore.get().plugins?.[pluginId];
+    return (
+      !this.globalStartsBlocked &&
+      !!source &&
+      source.enabled !== false &&
+      this.runtime.catalog().some((plugin) => plugin.id === pluginId)
+    );
+  }
+
   invokePluginRpc(pluginId: string, method: string, input: unknown): Promise<unknown> {
     return this.runtime.invoke(pluginId, method, input);
   }
@@ -1455,6 +1476,7 @@ export class PluginService {
   }
 
   private notifyProviderRegistrations(): void {
+    this.usageSources.invalidateDiscovery();
     for (const listener of this.providerListeners) listener();
   }
 

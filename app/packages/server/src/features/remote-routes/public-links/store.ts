@@ -37,11 +37,18 @@ export interface PublicLinkAccess {
   onRevoke(listener: (workspaceId: string, scriptName: string) => void): void;
   observeLegacyService(workspaceId: string, scriptName: string): void;
 }
+function nullPrototypeLinks(entries?: Iterable<[string, LinkRecord]>): Record<string, LinkRecord> {
+  const links = Object.create(null) as Record<string, LinkRecord>;
+  if (entries) {
+    for (const [recordKey, record] of entries) links[recordKey] = record;
+  }
+  return links;
+}
 const fresh = (): LinkFile => ({
   version: 1,
   migrationRecorded: false,
   previouslyPublic: [],
-  links: {},
+  links: nullPrototypeLinks(),
 });
 const key = (workspaceId: string, scriptName: string) => JSON.stringify([workspaceId, scriptName]);
 const secret = () => randomBytes(32).toString("base64url");
@@ -77,7 +84,10 @@ export class PublicLinkStore implements PublicLinkAccess {
         ensurePrivateFile(this.file);
         const parsed: unknown = JSON.parse(readFileSync(this.file, "utf8"));
         if (!validLinkFile(parsed)) throw new Error("PUBLIC_LINK_STORE_INVALID");
-        this.state = parsed;
+        this.state = {
+          ...parsed,
+          links: nullPrototypeLinks(Object.entries(parsed.links)),
+        };
       } catch {
         // A host that cannot read its grant file must still start; keep the damaged file for
         // support and begin with no public access. The owner re-creates any link explicitly.
