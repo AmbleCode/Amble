@@ -654,6 +654,10 @@ export function BotsChat({
       {chatExport.notice}
       {chatExport.space}
       {move.notice}
+      {move.problem}
+      {!shownSelection && move.selector ? (
+        <View style={styles.draftComputer}>{move.selector}</View>
+      ) : null}
       {shownSelection ? (
         <BotsBrowserPanelContext.Provider value={browserPanel}>
           <BotsConversationPanel
@@ -665,6 +669,7 @@ export function BotsChat({
             onClose={closeChat}
             openWorkspace={openWorkspace}
             openSupportingWorkspace={openSupportingWorkspace}
+            computerSelector={move.selector}
             coordinated={coordinated}
             botName={dot.name}
             readAloud={dot.readAloud === true}
@@ -715,7 +720,6 @@ export function BotsChat({
           </View>
         </View>
       )}
-      {move.selector}
     </View>
   );
 }
@@ -741,6 +745,12 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[1],
   },
   fill: { flex: 1, minHeight: 0 },
+  draftComputer: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: theme.spacing[3],
+    paddingVertical: theme.spacing[1],
+  },
   startDock: { marginTop: "auto" },
   // The Source row keeps clear space above the docked composer card.
   sourceHeader: { paddingBottom: theme.spacing[2] },

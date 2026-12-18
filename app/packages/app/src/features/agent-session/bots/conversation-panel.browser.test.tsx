@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsConversationPanel, type BotsConversationSelection } from "./conversation-panel";
+import { ChatComputerSelector } from "./computer-move/view";
 import { useComposerPurpose } from "@/composer/purpose";
 import type { NewWorkspaceConversationDestination } from "@/screens/new-workspace-screen";
 import {
@@ -485,6 +486,45 @@ test.each([1440, 390])(
 
 const conversationHeaderAction = <span>Conversation header action</span>;
 const conversationHeaderNotice = <span>Conversation header notice</span>;
+const conversationHeaderComputers = [
+  { serverId: "host", label: "Main PC" },
+  { serverId: "studio", label: "Studio PC" },
+];
+const conversationHeaderSelector = (
+  <ChatComputerSelector
+    hosts={conversationHeaderComputers}
+    serverId="host"
+    disabled={false}
+    onSelect={ignore}
+  />
+);
+
+test("the conversation header shows the computer switcher instead of the plain computer name", async () => {
+  current = true;
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createFixtureRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <BotsConversationPanel
+          selection={agentFirstSelection}
+          active
+          isCurrent={isCurrent}
+          onDestination={destination}
+          onClose={close}
+          openWorkspace={open}
+          computerSelector={conversationHeaderSelector}
+        />,
+      ),
+    );
+    await expect.element(page.getByTestId("bot-chat-computer")).toHaveTextContent("Main PC");
+    expect(page.getByText("Test computer", { exact: true }).query()).toBeNull();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
 
 test("the bot browser opens inside its own chat and closes from the view", async () => {
   current = true;
