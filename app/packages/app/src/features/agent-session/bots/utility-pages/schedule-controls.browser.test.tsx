@@ -271,6 +271,39 @@ test.each([
   }
 });
 
+test("Inspect runs shows what each run's push notification came to", async () => {
+  const view = await mount("active");
+  try {
+    state.client.scheduleInspect.mockResolvedValue({
+      error: null,
+      schedule: {
+        ...schedule("active"),
+        runs: [
+          {
+            id: "r1",
+            status: "succeeded",
+            startedAt: "2026-12-16T08:00:00.000Z",
+            pushOutcome: { outcome: "delivered" },
+          },
+          {
+            id: "r2",
+            status: "succeeded",
+            startedAt: "2026-12-16T09:00:00.000Z",
+            pushOutcome: { outcome: "muted", reason: "notifications_off" },
+          },
+        ],
+      },
+    });
+    await view.click("Inspect runs");
+    await expect.element(page.getByTestId("bot-run-push-r1")).toHaveTextContent("Notified");
+    await expect
+      .element(page.getByTestId("bot-run-push-r2"))
+      .toHaveTextContent("Not notified · Notifications off");
+  } finally {
+    await view.done();
+  }
+});
+
 test("the block survives closing and reopening the schedule", async () => {
   const first = await mount("active");
   state.client.schedulePause.mockRejectedValueOnce(new Error("socket closed"));

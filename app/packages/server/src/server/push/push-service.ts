@@ -31,6 +31,23 @@ const TicketSchema = z.object({
   details: z.object({ error: z.string().optional() }).optional(),
 });
 
+export interface PushDeliverySummary {
+  delivered: number;
+  muted: number;
+  failed: number;
+  uncertain: number;
+  /** First actionable reason when nothing was delivered. */
+  reason?: string;
+}
+
+interface AttemptResult {
+  retry: ExpoPushMessage[];
+  retryAfterMs: number;
+  outcomes: Map<string, { outcome: "delivered" | "failed" | "muted"; reason?: string }>;
+  uncertainTokens: ReadonlySet<string>;
+  reason?: string;
+}
+
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 const MAX_BATCH_SIZE = 100;
 const MAX_ATTEMPTS = 5;
@@ -79,9 +96,22 @@ export class PushService {
     getEligibleTokens: () => ReadonlySet<string> = () => new Set(tokens),
     badges?: ReadonlyMap<string, number>,
     sounds?: ReadonlyMap<string, NotificationSoundId>,
-  ): Promise<void> {
+  ): Promise<PushDeliverySummary> {
+    const summary: PushDeliverySummary = {
+      delivered: 0,
+      muted: 0,
+      failed: 0,
+      uncertain: 0,
+    };
+    const noteReason = (reason: string | undefined) => {
+      if (reason && !summary.reason) summary.reason = reason;
+    };
     if (tokens.length === 0 || this.lifetime.signal.aborted) {
-      return;
+      if (this.lifetime.signal.aborted) {
+        summary.uncertain = tokens.length;
+        summary.reason = "host_stopped";
+      }
+      return summary;
     }
 
     // Expo defaults to "normal" priority on Android, which FCM holds back while
@@ -117,37 +147,103 @@ export class PushService {
       batches.map(async (batch) => {
         if (this.pendingBatches >= MAX_PENDING_BATCHES) {
           this.logger.warn({ category: "queue_full" }, "Push delivery capacity reached");
+          summary.failed += batch.length;
+          noteReason("queue_full");
           return;
         }
         this.pendingBatches += 1;
         try {
-          await this.sendBatch(batch, getEligibleTokens);
+          const result = await this.sendBatch(batch, getEligibleTokens);
+          summary.delivered += result.delivered;
+          summary.muted += result.muted;
+          summary.failed += result.failed;
+          summary.uncertain += result.uncertain;
+          noteReason(result.reason);
         } finally {
           this.pendingBatches -= 1;
         }
       }),
     );
+    return summary;
   }
 
   private async sendBatch(
     messages: ExpoPushMessage[],
     getEligibleTokens: () => ReadonlySet<string>,
-  ): Promise<void> {
+  ): Promise<PushDeliverySummary> {
     // Contains work by MrMohebi, Apache-2.0. Modified by Amble:
     // bounded backoff, transient errors and cancellation. Leases and
     // preferences remain owned by Amble and are checked before every attempt.
+    const summary: PushDeliverySummary = {
+      delivered: 0,
+      muted: 0,
+      failed: 0,
+      uncertain: 0,
+    };
+    const noteReason = (reason: string | undefined) => {
+      if (reason && !summary.reason) summary.reason = reason;
+    };
+    const uncertain = new Set<string>();
     let pending = messages;
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
-      if (this.lifetime.signal.aborted) return;
+      if (this.lifetime.signal.aborted) {
+        for (const message of pending) {
+          if (uncertain.has(message.to)) continue;
+          summary.uncertain += 1;
+          uncertain.add(message.to);
+          noteReason("host_stopped");
+        }
+        pending = [];
+        break;
+      }
       const eligible = getEligibleTokens();
+      for (const message of pending) {
+        if (eligible.has(message.to)) continue;
+        summary.muted += 1;
+        noteReason("device_preferences");
+      }
       pending = pending.filter(({ to }) => eligible.has(to));
-      if (pending.length === 0) return;
+      if (pending.length === 0) {
+        pending = [];
+        break;
+      }
       const result = await this.attempt(pending);
+      for (const message of pending) {
+        if (result.uncertainTokens.has(message.to) && !uncertain.has(message.to)) {
+          uncertain.add(message.to);
+          summary.uncertain += 1;
+          noteReason("timed_out");
+        }
+      }
+      for (const message of pending) {
+        const settled = result.outcomes.get(message.to);
+        if (!settled) continue;
+        if (settled.outcome === "delivered") {
+          summary.delivered += 1;
+          uncertain.delete(message.to);
+        } else if (settled.outcome === "muted") {
+          summary.muted += 1;
+          noteReason(settled.reason);
+        } else if (uncertain.has(message.to)) {
+          // A timed-out attempt may have reached the provider; its later sure
+          // failure does not make the earlier attempt go away.
+          noteReason("timed_out");
+        } else {
+          summary.failed += 1;
+          noteReason(settled.reason);
+        }
+      }
       pending = result.retry;
-      if (pending.length === 0 || this.lifetime.signal.aborted) return;
+      if (pending.length === 0 || this.lifetime.signal.aborted) break;
       if (attempt === MAX_ATTEMPTS) {
         this.logger.warn({ category: "retry_budget_exhausted" }, "Push delivery stopped");
-        return;
+        for (const message of pending) {
+          if (uncertain.has(message.to)) continue;
+          summary.failed += 1;
+          noteReason(result.reason ?? "retry_budget_exhausted");
+        }
+        pending = [];
+        break;
       }
       const delayMs = Math.min(
         MAX_RETRY_DELAY_MS,
@@ -155,11 +251,10 @@ export class PushService {
       );
       await this.wait(delayMs);
     }
+    return summary;
   }
 
-  private async attempt(
-    messages: ExpoPushMessage[],
-  ): Promise<{ retry: ExpoPushMessage[]; retryAfterMs: number }> {
+  private async attempt(messages: ExpoPushMessage[]): Promise<AttemptResult> {
     const revocations = new Map(
       messages.map(({ to }) => [
         to,
@@ -169,6 +264,7 @@ export class PushService {
     const timeout = new AbortController();
     const timer = setTimeout(() => timeout.abort(), REQUEST_TIMEOUT_MS);
     timer.unref?.();
+    const outcomes: AttemptResult["outcomes"] = new Map();
     try {
       const response = await this.sendRequest(EXPO_PUSH_URL, {
         method: "POST",
@@ -190,9 +286,16 @@ export class PushService {
           : Date.parse(retryAfter ?? "") - (this.options.now ?? Date.now)();
         await response.body?.cancel();
         this.logger.warn({ category: "http", status: response.status }, "Expo push API error");
+        const reason = `http:${response.status}`;
+        if (!retryable) {
+          for (const message of messages) outcomes.set(message.to, { outcome: "failed", reason });
+        }
         return {
           retry: retryable ? messages : [],
           retryAfterMs: Number.isFinite(delay) ? Math.max(0, delay) : 0,
+          outcomes,
+          uncertainTokens: new Set(),
+          reason,
         };
       }
 
@@ -201,13 +304,25 @@ export class PushService {
         .safeParse(await response.json());
       if (!result.success) {
         this.logger.warn({ category: "invalid_response" }, "Invalid Expo push response");
-        return { retry: [], retryAfterMs: 0 };
+        for (const message of messages)
+          outcomes.set(message.to, { outcome: "failed", reason: "invalid_response" });
+        return {
+          retry: [],
+          retryAfterMs: 0,
+          outcomes,
+          uncertainTokens: new Set(),
+          reason: "invalid_response",
+        };
       }
       const retry = messages.filter((message, index) => {
         const ticket = result.data.data[index];
-        if (ticket.status === "ok") return false;
-        if (ticket.details?.error === "MessageRateExceeded") return true;
-        if (ticket.details?.error === "DeviceNotRegistered") {
+        if (ticket.status === "ok") {
+          outcomes.set(message.to, { outcome: "delivered" });
+          return false;
+        }
+        const error = ticket.details?.error;
+        if (error === "MessageRateExceeded") return true;
+        if (error === "DeviceNotRegistered") {
           try {
             revocations.get(message.to)!();
           } catch {
@@ -219,16 +334,38 @@ export class PushService {
         }
         // InvalidCredentials concerns the provider, not the device's registration.
         this.logger.warn({ category: "provider_rejected" }, "Expo push rejected");
+        outcomes.set(message.to, {
+          outcome: "failed",
+          reason: error ? `provider:${error}` : "provider_rejected",
+        });
         return false;
       });
-      return { retry, retryAfterMs: 0 };
+      return { retry, retryAfterMs: 0, outcomes, uncertainTokens: new Set() };
     } catch (error) {
       const invalidResponse = error instanceof SyntaxError;
+      const timedOut = timeout.signal.aborted;
       this.logger.warn(
         { category: invalidResponse ? "invalid_response" : "network_or_timeout" },
         "Push delivery failed",
       );
-      return { retry: invalidResponse ? [] : messages, retryAfterMs: 0 };
+      if (invalidResponse) {
+        for (const message of messages)
+          outcomes.set(message.to, { outcome: "failed", reason: "invalid_response" });
+        return {
+          retry: [],
+          retryAfterMs: 0,
+          outcomes,
+          uncertainTokens: new Set(),
+          reason: "invalid_response",
+        };
+      }
+      return {
+        retry: messages,
+        retryAfterMs: 0,
+        outcomes,
+        uncertainTokens: timedOut ? new Set(messages.map(({ to }) => to)) : new Set(),
+        reason: timedOut ? "timed_out" : "unreachable",
+      };
     } finally {
       clearTimeout(timer);
     }
