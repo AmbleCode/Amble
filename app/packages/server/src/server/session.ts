@@ -8537,6 +8537,7 @@ export class Session {
         return this.usageSession.handleListReports(msg);
       case "daemon.get_computer_stats.request":
       case "daemon.get_reply_costs.request":
+      case "usage.history.get.request":
       case "checkout.history.read.request":
       case "checkout.history.write.request":
         return handleSidebarAndHistoryRequest(msg, {
