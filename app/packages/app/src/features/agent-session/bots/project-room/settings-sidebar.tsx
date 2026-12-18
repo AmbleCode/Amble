@@ -67,13 +67,7 @@ export function ProjectSidebar({
 }) {
   const { t } = useTranslation();
   return (
-    <SettingsSidebarShell
-      title={t("Project settings")}
-      closeLabel={t("Close project settings")}
-      testID="bot-project-sidebar"
-      closeTestID="bot-project-sidebar-close"
-      close={close}
-    >
+    <SettingsSidebarShell title={t("Project settings")} testID="bot-project-sidebar">
       <BotsProjectSettings {...board} data={data} project={project} close={close} spaceRow />
       <RoomItems data={data} project={project} />
       {chats ? (
