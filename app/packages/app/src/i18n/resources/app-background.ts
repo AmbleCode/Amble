@@ -2,7 +2,6 @@
 // Conduit's wording for the same screen (MIT, Copyright (c) 2026 Hermes Conduit), with Amble's name.
 const keys = [
   "title",
-  "deviceOnly",
   "none",
   "glow",
   "image",
@@ -62,7 +61,6 @@ function strings(values: readonly string[]): AppBackgroundStrings {
 export const appBackgroundResources = {
   en: strings([
     "Window background",
-    "This device only",
     "None",
     "Glow",
     "Image",
@@ -112,7 +110,6 @@ export const appBackgroundResources = {
   ]),
   ar: strings([
     "خلفية النافذة",
-    "هذا الجهاز فقط",
     "بلا",
     "توهج",
     "صورة",
@@ -162,7 +159,6 @@ export const appBackgroundResources = {
   ]),
   es: strings([
     "Fondo de la ventana",
-    "Solo en este dispositivo",
     "Ninguno",
     "Resplandor",
     "Imagen",
@@ -212,7 +208,6 @@ export const appBackgroundResources = {
   ]),
   fr: strings([
     "Arrière-plan de la fenêtre",
-    "Sur cet appareil uniquement",
     "Aucun",
     "Halo",
     "Image",
@@ -262,7 +257,6 @@ export const appBackgroundResources = {
   ]),
   ja: strings([
     "ウィンドウの背景",
-    "このデバイスのみ",
     "なし",
     "グロー",
     "画像",
@@ -312,7 +306,6 @@ export const appBackgroundResources = {
   ]),
   ko: strings([
     "창 배경",
-    "이 기기만",
     "없음",
     "빛",
     "이미지",
@@ -362,7 +355,6 @@ export const appBackgroundResources = {
   ]),
   "pt-BR": strings([
     "Plano de fundo da janela",
-    "Só neste dispositivo",
     "Nenhum",
     "Brilho",
     "Imagem",
@@ -412,7 +404,6 @@ export const appBackgroundResources = {
   ]),
   ru: strings([
     "Фон окна",
-    "Только это устройство",
     "Нет",
     "Свечение",
     "Картинка",
@@ -462,7 +453,6 @@ export const appBackgroundResources = {
   ]),
   uk: strings([
     "Тло вікна",
-    "Лише цей пристрій",
     "Немає",
     "Сяйво",
     "Зображення",
@@ -512,7 +502,6 @@ export const appBackgroundResources = {
   ]),
   "zh-CN": strings([
     "窗口背景",
-    "仅限此设备",
     "无",
     "光晕",
     "图片",

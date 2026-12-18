@@ -562,7 +562,6 @@ function Section({ windowMode }: { windowMode: Mode }) {
   return (
     <SettingsSection title={words("title")} testID="settings-appearance-background">
       <View style={[settingsStyles.card, styles.card]}>
-        <Text style={settingsStyles.rowHint}>{words("deviceOnly")}</Text>
         <SegmentedControl<BackgroundKind>
           testID="app-background-kind"
           size="sm"
