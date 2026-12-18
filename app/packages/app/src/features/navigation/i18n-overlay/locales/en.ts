@@ -45,6 +45,7 @@ import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
+import { orchestrationWorkerPermissionsResources } from "@/i18n/resources/orchestration-worker-permissions";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
 import { deviceListResources } from "@/i18n/resources/device-list";
 import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
@@ -74,6 +75,7 @@ export const enDelta = {
   agentLimit: agentLimitResources.en,
   secureKeys: secureKeysResources.en,
   agentReplyDelivery: agentReplyDeliveryResources.en,
+  orchestrationWorkerPermissions: orchestrationWorkerPermissionsResources.en,
   connectionUsage: connectionUsageResources.en,
   deviceList: deviceListResources.en,
   quickAccess: quickAccessResources.en,

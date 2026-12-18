@@ -58,3 +58,18 @@ describe("optional model choice switch", () => {
     );
   });
 });
+
+describe("fixed subagent permission level", () => {
+  it.each(["ask", "auto", "full", null] as const)(
+    "accepts %s and keeps it out of unrelated patches",
+    (workerPermissionLevel) => {
+      expect(OrchestrationConfigPatchSchema.parse({ workerPermissionLevel })).toEqual({
+        workerPermissionLevel,
+      });
+      expect(OrchestrationConfigPatchSchema.parse({ enabled: true })).toEqual({ enabled: true });
+    },
+  );
+  it.each(["off", "", true, 1])("rejects invalid worker level %s", (workerPermissionLevel) => {
+    expect(OrchestrationConfigPatchSchema.safeParse({ workerPermissionLevel }).success).toBe(false);
+  });
+});

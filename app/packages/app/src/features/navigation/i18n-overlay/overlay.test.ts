@@ -274,6 +274,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "storePublish.prereq.moreDetail",
   "storePublish.prereq.lessDetail",
   "agentReplyDelivery",
+  "orchestrationWorkerPermissions",
   "agentDesktopPreview",
   "botsReviewDelegate",
   "deviceList",

@@ -27,6 +27,7 @@ import { builtInToolsResources } from "./built-in-tools";
 import { agentLimitResources } from "./agent-limit";
 import { secureKeysResources } from "./secure-keys";
 import { agentReplyDeliveryResources } from "./agent-reply-delivery";
+import { orchestrationWorkerPermissionsResources } from "./orchestration-worker-permissions";
 import { connectionUsageResources } from "./connection-usage";
 import { deviceListResources } from "./device-list";
 import { cloudUsageResources } from "./cloud-usage";
@@ -154,6 +155,7 @@ const ukBase = {
   agentLimit: agentLimitResources.uk,
   secureKeys: secureKeysResources.uk,
   agentReplyDelivery: agentReplyDeliveryResources.uk,
+  orchestrationWorkerPermissions: orchestrationWorkerPermissionsResources.uk,
   connectionUsage: connectionUsageResources.uk,
   deviceList: deviceListResources.uk,
   cloudUsage: cloudUsageResources.uk,

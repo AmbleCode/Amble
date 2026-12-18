@@ -3607,7 +3607,16 @@ async function assemblePaseoDaemon({
       projects: projectRegistry,
       workspaces: workspaceRegistry,
       queue: managerQueue,
-      stage: (input) => stageQueuedAgentCommand(createAgentCommandDependencies, input),
+      stage: (input) =>
+        stageQueuedAgentCommand(
+          {
+            ...createAgentCommandDependencies,
+            workerPermissionLevel: input.config?.managerCoordinator
+              ? undefined
+              : (daemonConfigStore.get().orchestration?.workerPermissionLevel ?? undefined),
+          },
+          input,
+        ),
       createChat: () =>
         workspaceProvisioning.createChatWorkspace(config.paseoHome, {
           expectsInitialAgent: true,

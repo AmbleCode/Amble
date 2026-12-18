@@ -1752,6 +1752,26 @@ function createStoredAgentRecord(
   };
 }
 
+test("a plugin connection with daemon management cannot set orchestration permissions", async () => {
+  const messages: SessionOutboundMessage[] = [];
+  const session = createSessionForTest({
+    clientId: "plugin:review",
+    permissions: ["daemon.manage"],
+    messages,
+  });
+  await session.handleMessage({
+    type: "set_daemon_config_request",
+    requestId: "plugin-permissions",
+    config: { orchestration: { workerPermissionLevel: "full" } },
+  });
+  expect(messages).toContainEqual(
+    expect.objectContaining({
+      type: "rpc_error",
+      payload: expect.objectContaining({ requestId: "plugin-permissions" }),
+    }),
+  );
+});
+
 describe("plugin timeline append RPC", () => {
   test("stamps the plugin identity and returns the timeline position", async () => {
     const messages: SessionOutboundMessage[] = [];
