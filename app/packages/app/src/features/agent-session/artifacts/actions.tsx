@@ -50,10 +50,16 @@ export function ArtifactActions({
             {t("artifactsLibrary.deleteConfirm")}
           </Text>
           <View style={styles.row}>
-            <Button variant="destructive" disabled={disabled} onPress={handleConfirmDelete}>
+            <Button
+              variant="destructive"
+              size="sm"
+              loading={busy === "delete"}
+              disabled={disabled}
+              onPress={handleConfirmDelete}
+            >
               {t("artifactsLibrary.delete")}
             </Button>
-            <Button variant="ghost" disabled={disabled} onPress={handleCancelDelete}>
+            <Button variant="ghost" size="sm" disabled={disabled} onPress={handleCancelDelete}>
               {t("artifactsLibrary.cancel")}
             </Button>
           </View>
@@ -61,15 +67,27 @@ export function ArtifactActions({
       ) : (
         <View style={styles.row}>
           {archived ? (
-            <Button variant="outline" disabled={disabled} onPress={handleRestore}>
+            <Button
+              variant="outline"
+              size="sm"
+              loading={busy === "restore"}
+              disabled={disabled}
+              onPress={handleRestore}
+            >
               {t("artifactsLibrary.restore")}
             </Button>
           ) : (
-            <Button variant="outline" disabled={disabled} onPress={handleArchive}>
+            <Button
+              variant="ghost"
+              size="sm"
+              loading={busy === "archive"}
+              disabled={disabled}
+              onPress={handleArchive}
+            >
               {t("artifactsLibrary.archive")}
             </Button>
           )}
-          <Button variant="ghost" disabled={disabled} onPress={handleRequestDelete}>
+          <Button variant="ghost" size="sm" disabled={disabled} onPress={handleRequestDelete}>
             {t("artifactsLibrary.delete")}
           </Button>
         </View>
@@ -85,8 +103,8 @@ export function ArtifactActions({
 
 const styles = StyleSheet.create((theme) => ({
   container: {
-    paddingHorizontal: theme.spacing[4],
-    paddingTop: theme.spacing[2],
+    flexShrink: 0,
+    maxWidth: "100%",
     gap: theme.spacing[2],
   },
   row: {
@@ -104,7 +122,7 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
   },
   error: {
-    color: theme.colors.destructive,
+    color: theme.colors.statusDanger,
     fontSize: theme.fontSize.sm,
   },
 }));

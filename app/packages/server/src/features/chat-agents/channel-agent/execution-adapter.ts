@@ -1,5 +1,6 @@
 import { accessAdmits } from "./access-policy.js";
 import {
+  approvalCard,
   approvalScopesFor,
   isAnsweredApproval,
   permissionResponseFor,
@@ -253,11 +254,13 @@ export function createChannelAgentExecutionAdapter(
       ): Promise<"handled" | "needs_input" | "canceled"> {
         if (!interaction || connection.mode !== "project") return "needs_input";
         if (request.name.startsWith("site_login")) return "needs_input";
+        // Keys are typed into Amble's own card; a chat app never gets an Allow button for it.
+        if (request.name === "secure_key_entry") return "needs_input";
         const requestId = request.id;
-        const detail = safeChannelText(request.description ?? "", 256_000);
+        const card = approvalCard(request, agent.config.cwd);
         const status = await interaction.requestApproval({
-          title: safeChannelText(request.title ?? request.name).slice(0, 150),
-          detail,
+          title: safeChannelText(card.title).slice(0, 150),
+          detail: safeChannelText(card.detail, 256_000),
           scopes: approvalScopesFor(request),
           stillPending: () =>
             deps.agentManager.getAgent(conversation.agentId)?.pendingPermissions.has(requestId) ===

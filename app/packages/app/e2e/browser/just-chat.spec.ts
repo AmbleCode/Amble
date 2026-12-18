@@ -4,11 +4,10 @@ import {
   connectNewWorkspaceDaemonClient,
   fillNewWorkspaceDraft,
   openGlobalNewWorkspaceComposer,
-  submitNewWorkspacePrompt,
 } from "../support/helpers/new-workspace";
 import { waitForNoProjectsInSidebar } from "../support/helpers/workspace-ui";
 
-test("conversation import replaces the explanation and stays centered without losing the draft", async ({
+test("conversation import replaces the explanation and stays aligned without losing the draft", async ({
   page,
 }, testInfo) => {
   await gotoAppShell(page);
@@ -25,12 +24,22 @@ test("conversation import replaces the explanation and stays centered without lo
         exact: true,
       }),
     ).toHaveCount(0);
-    const offset = await button.evaluate((element) => {
-      const bounds = element.getBoundingClientRect();
-      const footer = element.parentElement!.parentElement!.getBoundingClientRect();
-      return Math.abs(bounds.x + bounds.width / 2 - (footer.x + footer.width / 2));
-    });
-    expect(offset).toBeLessThanOrEqual(2);
+    // Wide: a pill under the composer, border on border. Compact: a button at the header's right.
+    await expect(async () => {
+      const pill = (await button.boundingBox())!;
+      const composer = (await page
+        .getByTestId("message-input-root")
+        .filter({ visible: true })
+        .boundingBox())!;
+      if (width === 1280) {
+        expect(Math.abs(pill.x - composer.x)).toBeLessThanOrEqual(2);
+        expect(pill.y).toBeGreaterThanOrEqual(composer.y + composer.height);
+      } else {
+        expect(pill.y + pill.height).toBeLessThanOrEqual(64);
+        expect(width - (pill.x + pill.width)).toBeGreaterThanOrEqual(0);
+        expect(width - (pill.x + pill.width)).toBeLessThanOrEqual(24);
+      }
+    }).toPass();
     await page.screenshot({ path: testInfo.outputPath(`import-footer-${width}.png`) });
     await button.click();
     await expect(page.getByTestId("import-session-sheet")).toBeVisible();
@@ -51,10 +60,23 @@ test("Just Chat opens each agent once in the shared Chats workspace", async ({
     await waitForNoProjectsInSidebar(page);
     let workspaceId: string | undefined;
     for (let count = 1; count <= 2; count++) {
-      await openGlobalNewWorkspaceComposer(page);
-      await page.getByTestId("new-workspace-project-picker-trigger").click();
-      await page.getByText("No workspace — just chat", { exact: true }).click();
-      await submitNewWorkspacePrompt(page, `Just Chat regression ${count}`);
+      if (count === 1) {
+        // Just chat is the Library composer's own default (as in 0.2.5); the New workspace
+        // screen always needs a workspace.
+        const composer = page.getByTestId("library-chat-composer");
+        await composer
+          .getByRole("textbox", { name: "Message agent..." })
+          .fill("Just Chat regression 1");
+        await composer.getByRole("button", { name: "Send message", exact: true }).click();
+      } else {
+        // The Library composer leaves once a chat exists, so the second chat makes the same
+        // host request directly and must land in the same Chats workspace.
+        await client.createWorkspace({
+          source: { kind: "chat" },
+          idempotencyKey: "just-chat-regression-2",
+          agent: { provider: "mock", model: "e2e-fast-stream", initialPrompt: "Regression 2" },
+        });
+      }
       await expect(page).toHaveURL(/\/workspace\//);
       await expect(page.getByTestId("workspace-header-title")).toHaveText("Chats");
       const workspaces = (await client.fetchWorkspaces()).entries.filter(

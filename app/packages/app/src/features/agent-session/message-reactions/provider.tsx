@@ -41,14 +41,10 @@ export function ChatReactionsProvider({
   if (!client || !supported) {
     return <ChatReactionsContext.Provider value={null}>{children}</ChatReactionsContext.Provider>;
   }
+  // Not keyed by chat: a draft's timeline becomes its agent's in the same mounted view, and a key
+  // here would rebuild the whole list. Everything below already reads by host and chat.
   return (
-    <HostReactions
-      key={`${serverId}:${agentId}`}
-      client={client}
-      serverId={serverId}
-      agentId={agentId}
-      readOnly={readOnly}
-    >
+    <HostReactions client={client} serverId={serverId} agentId={agentId} readOnly={readOnly}>
       {children}
     </HostReactions>
   );

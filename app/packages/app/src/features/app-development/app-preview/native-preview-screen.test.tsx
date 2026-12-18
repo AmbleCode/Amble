@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import React from "react";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { RetainedPanel } from "@/components/retained-panel";
 import { buildHostWorkspaceRoute } from "@/utils/host-routes";
@@ -12,12 +12,13 @@ const fixture = vi.hoisted(() => ({
   push: vi.fn(),
   openTab: vi.fn(() => "file-tab"),
   focusTab: vi.fn(),
-  sourceProps: null as null | { serverId: string; workspaceId: string },
-  remoteProps: null as null | {
+  panelProps: null as null | {
     serverId: string;
     workspaceId: string;
-    autoStart?: boolean;
-    onOpenSource?: (location: WorkspaceFileLocation) => void;
+    onConnectedOpenSource?: (
+      location: WorkspaceFileLocation,
+      peer: { serverId: string; workspaceId: string; projectId: string },
+    ) => void;
   },
 }));
 vi.mock("expo-router", () => ({ useRouter: () => ({ push: fixture.push }) }));
@@ -31,90 +32,55 @@ vi.mock("@/stores/workspace-layout-store", () => ({
   },
 }));
 vi.mock("./native-status", () => ({ NativeEmptyState: () => null, NativeStatusIcon: () => null }));
-vi.mock("./native-build-destination", () => ({
-  NativeBuildDestination: (props: {
-    serverId: string;
-    workspaceId: string;
-    children: React.ReactNode;
-    renderPreview(input: object): React.ReactNode;
-  }) => {
-    fixture.sourceProps = props;
-    return (
-      <>
-        {props.children}
-        {props.renderPreview({
-          serverId: "mac",
-          workspaceId: "mac-workspace",
-          projectId: "mac-project",
-          autoStart: true,
-          onAutoStartConsumed: () => {},
-        })}
-      </>
-    );
-  },
-}));
+vi.mock("./native-connected-publish", () => ({ NativeConnectedPublish: () => null }));
 vi.mock("./native-panel", () => ({
-  NativePreviewStartPanel: (props: {
-    serverId: string;
-    workspaceId: string;
-    onOpenSource?: (location: WorkspaceFileLocation) => void;
-  }) => {
-    if (props.serverId === "mac") fixture.remoteProps = props;
-    return props.serverId === "mac" ? (
-      <button type="button" onClick={openMacIssue}>
-        Open Mac issue
-      </button>
-    ) : (
-      <span>Local preview</span>
-    );
+  NativePreviewStartPanel: (props: NonNullable<typeof fixture.panelProps>) => {
+    fixture.panelProps = props;
+    return <span>Native preview panel</span>;
   },
 }));
 
-function openMacIssue() {
-  fixture.remoteProps?.onOpenSource?.({ path: "ios/App.swift", lineStart: 8, columnStart: 3 });
-}
+const peer = { serverId: "mac", workspaceId: "mac-workspace", projectId: "mac-project" };
+const location = { path: "ios/App.swift", lineStart: 8, columnStart: 3 };
 
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
-  fixture.remoteProps = null;
-  fixture.sourceProps = null;
+  fixture.panelProps = null;
 });
 
-test("connected diagnostics reveal source through the selected Mac workspace owner", () => {
+test("connected diagnostics reveal source through the selected connected workspace owner", () => {
   const view = render(
     <NativePreviewScreen
       serverId="windows"
       workspaceId="source-workspace"
       projectId="source-project"
+      previewId="preview-a"
     />,
   );
-  expect(fixture.sourceProps).toMatchObject({
+  expect(fixture.panelProps).toMatchObject({
     serverId: "windows",
     workspaceId: "source-workspace",
+    projectId: "source-project",
+    previewId: "preview-a",
   });
-  expect(fixture.remoteProps).toMatchObject({
-    serverId: "mac",
-    workspaceId: "mac-workspace",
-    autoStart: true,
-  });
-  fireEvent.click(view.getByText("Open Mac issue"));
+  expect(view.getByText("Native preview panel")).toBeTruthy();
+  act(() => fixture.panelProps?.onConnectedOpenSource?.(location, peer));
   const workspaceKey = buildWorkspaceTabPersistenceKey({
     serverId: "mac",
     workspaceId: "mac-workspace",
   });
   expect(fixture.openTab).toHaveBeenCalledWith({
     workspaceKey,
-    target: createWorkspaceFileTabTarget({ path: "ios/App.swift", lineStart: 8, columnStart: 3 }),
+    target: createWorkspaceFileTabTarget(location),
     intent: "reveal",
     placement: "focused",
   });
   expect(fixture.focusTab).toHaveBeenCalledWith(workspaceKey, "file-tab");
   expect(fixture.push).toHaveBeenCalledWith(buildHostWorkspaceRoute("mac", "mac-workspace"));
-  expect(view.getByText("Local preview")).toBeTruthy();
 });
 
-test("a hidden connected preview cannot navigate another selected workspace", () => {
+test("a hidden native panel cannot navigate another selected workspace", () => {
   const view = render(
     <RetainedPanel active>
       <NativePreviewScreen
@@ -133,7 +99,7 @@ test("a hidden connected preview cannot navigate another selected workspace", ()
       />
     </RetainedPanel>,
   );
-  act(() => fixture.remoteProps?.onOpenSource?.({ path: "ios/App.swift", lineStart: 8 }));
+  act(() => fixture.panelProps?.onConnectedOpenSource?.(location, peer));
   expect(fixture.openTab).not.toHaveBeenCalled();
   expect(fixture.push).not.toHaveBeenCalled();
 });

@@ -38,7 +38,7 @@ vi.mock("react-native-svg", async () => {
   // The global alias points react-native-svg at this stand-in, so a plain import here resolves back
   // to this mock and never settles; read the real stand-in instead.
   const stub = await vi.importActual<Record<string, unknown>>(
-    "../../../../../test-stubs/react-native-svg",
+    "../../../../../test-stubs/react-native-svg-elements",
   );
   return { ...stub, ...components, default: components.Svg };
 });
@@ -256,6 +256,12 @@ test("Project settings keep assignments, Spaces, drafts and removal after the ro
     await expect.element(page.getByText("Org chart", { exact: true })).toBeVisible();
     await expect.element(page.getByTestId("bot-project-org-coordinator")).toBeVisible();
     await click("Add bots");
+    const search = page.getByRole("textbox", { name: "Search bots" });
+    await search.fill("researcher");
+    await expect.element(page.getByTestId("bot-project-picker-bot-researcher")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-picker-bot-writer")).not.toBeInTheDocument();
+    await click("Clear search");
+    await expect.element(search).toHaveValue("");
     await expect.element(page.getByTestId("bot-project-picker-bot-writer")).toBeVisible();
     await expect.element(page.getByText("Keep instructions", { exact: true })).toBeVisible();
     await page.getByRole("checkbox", { name: "Writer", exact: true }).click();

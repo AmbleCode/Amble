@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Platform, Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import { ChevronDown } from "lucide-react-native";
-import { EditingTextInput } from "@/components/ui/text-input";
-import { StyleSheet } from "react-native-unistyles";
+import { ChevronDown, ChevronRight, Monitor, Smartphone } from "lucide-react-native";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { ScrollView } from "@/components/ui/scroll-view";
+import { SearchField } from "@/components/ui/search-field";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useHostFeature } from "@/runtime/host-features";
 import { useWorkspace } from "@/stores/session-store-hooks";
@@ -30,6 +30,14 @@ import {
 
 const pickerHeader = { title: "Open app or desktop" };
 
+const MutedChevron = withUnistyles(ChevronRight, (theme) => ({
+  color: theme.colors.foregroundMuted,
+}));
+const MutedPhone = withUnistyles(Smartphone, (theme) => ({ color: theme.colors.foregroundMuted }));
+const MutedMonitor = withUnistyles(Monitor, (theme) => ({ color: theme.colors.foregroundMuted }));
+const nativePreviewIcon = <MutedPhone size={18} />;
+const desktopIcon = <MutedMonitor size={18} />;
+
 /** One reason at a time, in the order the person can fix it. */
 function nativePreviewUnavailableHint(input: {
   connected: boolean;
@@ -47,12 +55,19 @@ function savedAppsStatus(
   supported: boolean,
   failed: boolean,
   sources: StreamSource[] | null,
-): string | null {
-  if (!connected) return "Connect to this computer to see its saved apps.";
-  if (!supported) return "This computer cannot share saved apps with this client yet.";
-  if (failed) return "Saved apps could not be checked. Retry by reopening this menu.";
-  if (sources === null) return "Checking saved apps…";
-  if (sources.length === 0) return "No Quick Access apps are saved on this computer.";
+): { title?: string; detail: string } | null {
+  if (!connected) return { detail: "Connect to this computer to see its saved apps." };
+  if (!supported) {
+    return {
+      title: "Saved apps unavailable",
+      detail: "This computer can’t share saved apps with this client yet.",
+    };
+  }
+  if (failed) return { detail: "Saved apps could not be checked. Retry by reopening this menu." };
+  if (sources === null) return { detail: "Checking saved apps…" };
+  if (sources.length === 0) {
+    return { detail: "No Quick Access apps have been saved on this computer yet." };
+  }
   return null;
 }
 
@@ -186,7 +201,7 @@ export function MobileAppTargetPicker({
   const chooseDesktop = useCallback(() => choose({ kind: "desktop" }), [choose]);
   const status = specificAppAvailable
     ? savedAppsStatus(connected, appSupported, currentFailed, currentSources)
-    : REMOTE_APP_IOS_V1_MESSAGE;
+    : { detail: REMOTE_APP_IOS_V1_MESSAGE };
   return (
     <>
       {hideTrigger ? null : (
@@ -213,9 +228,7 @@ export function MobileAppTargetPicker({
         testID="mobile-app-target-sheet"
       >
         <View style={styles.content}>
-          <Text style={styles.note}>
-            Choose what to open from this computer. It opens as soon as you pick it.
-          </Text>
+          <Text style={styles.intro}>Choosing a destination opens it right away.</Text>
           <ProjectPreviewChoice
             key={`${id}:${workspaceId ?? ""}`}
             serverId={id}
@@ -227,28 +240,40 @@ export function MobileAppTargetPicker({
             }
             onChoose={chooseProject}
           />
-          <TargetChoice
-            label="Native preview"
-            detail={nativePreviewHint ?? "Run the app in a simulator on this computer"}
-            onPress={chooseNative}
-            disabled={!nativePreviewAvailable}
-          />
-          {desktopSupported && (
+          <View style={styles.destinations}>
             <TargetChoice
-              label="Whole desktop"
-              detail="View and control a screen of this computer"
-              onPress={chooseDesktop}
+              label="Native preview"
+              detail={nativePreviewHint ?? "Run the app in a simulator on this computer"}
+              icon={nativePreviewIcon}
+              onPress={chooseNative}
+              disabled={!nativePreviewAvailable}
             />
+            {desktopSupported && (
+              <TargetChoice
+                label="Whole desktop"
+                detail="View and control a screen of this computer"
+                icon={desktopIcon}
+                onPress={chooseDesktop}
+              />
+            )}
+          </View>
+          <View style={styles.divider} />
+          <Text style={styles.heading}>Quick Access apps</Text>
+          {status && (
+            <View style={styles.status}>
+              {status.title && <Text style={styles.label}>{status.title}</Text>}
+              <Text style={styles.note}>{status.detail}</Text>
+            </View>
           )}
-          <Text style={styles.title}>Quick Access apps</Text>
-          {status && <Text style={styles.note}>{status}</Text>}
           {!status && (
             <>
-              <EditingTextInput
+              <SearchField
                 key={id}
-                accessibilityLabel="Search Quick Access apps"
+                value={currentQuery}
                 placeholder="Search Quick Access apps"
+                clearAccessibilityLabel="Clear search"
                 onChangeText={setQuery}
+                fullWidth
                 style={styles.search}
               />
               <ScrollView style={styles.list} nestedScrollEnabled>
@@ -279,26 +304,31 @@ function SavedChoice({
     () => choose({ kind: "host-app", sourceId: source.sourceId }),
     [choose, source.sourceId],
   );
+  const icon = useMemo(() => <StreamAppIcon source={source} />, [source]);
   return (
     <TargetChoice
       label={source.title}
       detail={source.detail || "Saved app"}
-      iconSource={source}
+      icon={icon}
       onPress={open}
     />
   );
 }
 
+function choiceStyle({ hovered }: { pressed: boolean; hovered?: boolean }) {
+  return [styles.choice, hovered && styles.choiceHighlight];
+}
+
 function TargetChoice({
   label,
   detail,
-  iconSource,
+  icon,
   onPress,
   disabled = false,
 }: {
   label: string;
   detail: string;
-  iconSource?: StreamSource;
+  icon: ReactNode;
   onPress(): void;
   disabled?: boolean;
 }) {
@@ -310,48 +340,70 @@ function TargetChoice({
       onPress={onPress}
       disabled={disabled}
       accessibilityState={accessibilityState}
-      style={styles.choice}
+      style={disabled ? styles.choice : choiceStyle}
+      highlightStyle={styles.choiceHighlight}
     >
-      {iconSource && <StreamAppIcon source={iconSource} />}
+      <View style={styles.iconSlot}>{icon}</View>
       <View style={styles.choiceContent}>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={disabled ? styles.labelDisabled : styles.label} numberOfLines={1}>
           {label}
         </Text>
-        <Text style={styles.note} numberOfLines={1}>
+        <Text style={styles.note} numberOfLines={2}>
           {detail}
         </Text>
       </View>
+      {disabled ? null : <MutedChevron size={16} />}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
   compactTrigger: { width: 44, height: 44, minHeight: 44, paddingHorizontal: 0 },
-  content: { padding: theme.spacing[4], gap: theme.spacing[3] },
-  title: {
+  // The sheet already insets its content; the intro sits a little closer to the header.
+  content: { marginTop: -theme.spacing[1] },
+  intro: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    marginBottom: theme.spacing[4],
+  },
+  heading: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,
     fontWeight: theme.fontWeight.semibold,
+    marginBottom: theme.spacing[2],
   },
+  label: { color: theme.colors.foreground, fontSize: theme.fontSize.base },
+  labelDisabled: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.base },
   note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  destinations: { marginTop: theme.spacing[3] },
+  divider: {
+    height: theme.borderWidth[1],
+    backgroundColor: theme.colors.border,
+    marginTop: theme.spacing[3],
+    marginBottom: theme.spacing[4],
+  },
+  status: { gap: theme.spacing[1] },
+  // The highlight bleeds past the content rail so icons and text stay aligned with the headings.
   choice: {
     minHeight: 52,
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing[3],
-    padding: theme.spacing[3],
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    gap: theme.spacing[2],
+    marginHorizontal: -theme.spacing[2],
+    paddingHorizontal: theme.spacing[2],
+    paddingVertical: theme.spacing[1],
     borderRadius: theme.borderRadius.md,
   },
-  choiceContent: { flex: 1, minWidth: 0, gap: theme.spacing[1] },
-  list: { maxHeight: 280, minHeight: 0 },
-  search: {
-    minHeight: 44,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.md,
-    paddingHorizontal: theme.spacing[3],
-    color: theme.colors.foreground,
+  choiceHighlight: { backgroundColor: theme.colors.interactionHighlight },
+  iconSlot: { width: 24, alignItems: "center" },
+  choiceContent: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
+  // Room for the rows' highlight bleed, which the scroll view would otherwise clip.
+  list: {
+    maxHeight: 280,
+    minHeight: 0,
+    marginTop: theme.spacing[1],
+    marginHorizontal: -theme.spacing[2],
+    paddingHorizontal: theme.spacing[2],
   },
+  search: { minHeight: { xs: 44, md: 32 } },
 }));

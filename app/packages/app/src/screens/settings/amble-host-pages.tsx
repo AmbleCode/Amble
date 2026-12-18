@@ -1,7 +1,8 @@
 import { useHostMayHaveFeature } from "@/features/host-presence/update-notices";
+import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { SkillCatalogSection } from "@/agent-skills";
+import { SkillCatalogSection, SkillLibrarySection } from "@/agent-skills";
 import { SkillProposalsSection } from "@/features/agent-learning/skill-proposals";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import { ChatPerformanceSettings } from "@/features/conversations/context-handoff";
@@ -14,6 +15,7 @@ import {
 } from "@/features/connections/service-connections";
 import { ComparisonExperimentsSection } from "@/features/agent-session/compare-implementations";
 import { ExtensionsSection } from "@/features/plugin-inventory/extensions";
+import { SandboxToolsSettingsSection } from "@/features/safety/sandbox-tools";
 import { HarnessExperimentsSection } from "@/features/providers/harness-experiments";
 import { AutoRestartSection } from "@/features/routing/auto-restart";
 import { TemporaryContainersPage } from "@/features/cloud/temporary-containers";
@@ -53,22 +55,29 @@ export function HostPairDeviceAdminPage({ serverId }: { serverId: string }) {
   const isLocalDaemon = useIsLocalDaemon(serverId);
   const permissions = useSettingsPermissions(serverId);
   return (
-    <>
-      <HostDevicesPage serverId={serverId} />
+    <HostDevicesPage serverId={serverId}>
       {host ? (
         <SettingsAccess permissions={permissions} action="hostAdministration">
           <PairedDevicesPage serverId={serverId} />
           {isLocalDaemon ? null : <RemoteAppAccessSection serverId={serverId} />}
         </SettingsAccess>
       ) : null}
-    </>
+    </HostDevicesPage>
   );
 }
 
 /**
- * Tools & prompts: the instructions, tools and skills, then auto restart, the saved MCP tools
- * and Amble Tools. Each owner keeps its state and authority. The `mcp` and `amble-tools` slugs
- * open this page so saved links and permission reveals still land here.
+ * Tools & prompts, read top to bottom in the order the controls relate to each other:
+ *
+ * 1. Agent configuration — Instructions, Agent tools and Skills (`HostToolsPage`).
+ * 2. Saved tools — MCP servers with their connection test (`McpToolsSection`).
+ * 3. Amble Tools — cross-computer access, browser profile, computer use, continuity,
+ *    AG-UI providers and Metadata generation.
+ * 4. Usage limits — Auto Restart, which continues a chat after a usage limit rather than
+ *    changing what the agent can use, so it stays last instead of splitting the tools.
+ *
+ * Each owner keeps its state and authority. The `mcp` and `amble-tools` slugs open this page so
+ * saved links and permission reveals still land here.
  */
 export function HostToolsAndPromptsPage({ serverId }: { serverId: string }) {
   const host = useHostProfile(serverId);
@@ -77,9 +86,10 @@ export function HostToolsAndPromptsPage({ serverId }: { serverId: string }) {
     <>
       <HostToolsPage serverId={serverId} />
       <View style={settingsStyles.section}>
-        <AutoRestartSection serverId={serverId} />
         <McpToolsSection serverId={serverId} />
         <HostAmbleToolsSection serverId={serverId} />
+        <SandboxToolsSettingsSection serverId={serverId} />
+        <AutoRestartSection serverId={serverId} />
       </View>
     </>
   );
@@ -90,6 +100,7 @@ export function HostAgentSkillsPage({ serverId }: { serverId: string }) {
   if (!host) return <HostNotFound />;
   return (
     <View style={settingsStyles.section}>
+      <SkillLibrarySection serverId={serverId} computerName={hostDisplayName(host)} />
       <SkillCatalogSection serverId={serverId} computerName={hostDisplayName(host)} />
       <SkillProposalsSection serverId={serverId} />
     </View>
@@ -118,10 +129,13 @@ export function HostConnectionsServicesPage({
   serverId: string;
   focused?: boolean;
 }) {
+  const setup = useMemo(
+    () => <ToolSetupSection key={`setup:${serverId}`} serverId={serverId} />,
+    [serverId],
+  );
   return (
     <PanelVisibilityProvider visible={focused}>
-      <ServiceConnectionsPage key={serverId} serverId={serverId} />
-      <ToolSetupSection key={`setup:${serverId}`} serverId={serverId} />
+      <ServiceConnectionsPage key={serverId} serverId={serverId} setup={setup} />
     </PanelVisibilityProvider>
   );
 }

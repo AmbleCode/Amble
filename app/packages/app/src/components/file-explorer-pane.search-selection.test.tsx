@@ -183,7 +183,10 @@ vi.mock("@/attachments/use-workspace-file-drag-source", () => ({
   useWorkspaceFileDragSource: () => null,
 }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: async () => false }));
-vi.mock("@/contexts/toast-context", () => ({ useToast: () => ({ error: () => {} }) }));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = { useToast: () => ({ error: () => {} }) };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/workspace/open-in-editor/directory", () => ({
   useOpenDirectoryInEditor: () => null,
 }));

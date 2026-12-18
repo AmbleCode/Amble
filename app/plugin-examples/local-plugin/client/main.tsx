@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMutation } from "@tanstack/react-query";
 import {
   type PluginClientContext,
@@ -102,13 +103,15 @@ export function ExamplePanel({
 
   const openBrowser = navigation?.openBrowser;
   const handleOpenBrowser = useCallback(() => {
-    openBrowser?.({ url: "https://paseo.sh/docs/plugins", workspaceId });
+    openBrowser?.({ url: "https://www.amblecode.com/docs/plugins.html", workspaceId });
   }, [openBrowser, workspaceId]);
 
   return (
     <View style={styles.screen}>
       <Markdown>{"## Workspace plugin panel\n\nCall a **daemon RPC** from this panel."}</Markdown>
-      <ExternalLink href="https://paseo.sh/docs/plugins">Plugin documentation</ExternalLink>
+      <ExternalLink href="https://www.amblecode.com/docs/plugins.html">
+        Plugin documentation
+      </ExternalLink>
       {openBrowser ? (
         <Pressable accessibilityRole="button" onPress={handleOpenBrowser} style={styles.button}>
           <Text style={styles.buttonText}>Read in workspace browser</Text>

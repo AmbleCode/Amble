@@ -3,6 +3,7 @@ import path from "node:path";
 
 const PASEO_NODE_ENV = "PASEO_NODE_ENV";
 const ELECTRON_RUN_AS_NODE = "ELECTRON_RUN_AS_NODE";
+const WINDOWS_NO_DEFAULT_CWD_IN_EXE_PATH = "NoDefaultCurrentDirectoryInExePath";
 
 // COMPAT(ambleEnvNames): every prefix is stripped until the PASEO_ fallback is removed.
 const RUNTIME_CONTROL_ENV_KEYS = [
@@ -61,15 +62,21 @@ export type PaseoNodeEnv = "development" | "production" | "test";
 export type ProcessEnvRecord = Record<string, string | undefined>;
 export type ExternalProcessEnv = NodeJS.ProcessEnv & Record<string, string>;
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) end -= 1;
+  return value.slice(0, end);
+}
+
 function normalizeAppDir(rawAppDir: string | undefined): string | null {
   if (!rawAppDir) return null;
-  const normalized = path.posix.normalize(rawAppDir).replace(/\/+$/, "");
+  const normalized = stripTrailingSlashes(path.posix.normalize(rawAppDir));
   return normalized.startsWith("/") ? normalized : null;
 }
 
 function isAppDirPathSegment(segment: string, appDir: string): boolean {
   if (!segment.startsWith("/")) return false;
-  const normalized = path.posix.normalize(segment).replace(/\/+$/, "");
+  const normalized = stripTrailingSlashes(path.posix.normalize(segment));
   return normalized === appDir || normalized.startsWith(`${appDir}/`);
 }
 
@@ -134,6 +141,25 @@ export function stripLinuxDesktopRuntimeEnv(
   stripAppImageRuntimeEnv(env, { platform });
 }
 
+/**
+ * Set `NoDefaultCurrentDirectoryInExePath=1` on Windows unless the environment
+ * already defines it (under any case).
+ */
+export function applyWindowsNoDefaultCurrentDirectoryInExePath(
+  env: ProcessEnvRecord,
+  options?: { platform?: NodeJS.Platform },
+): void {
+  if ((options?.platform ?? process.platform) !== "win32") return;
+  const hasExplicitValue = Object.keys(env).some(
+    (key) =>
+      key.toLowerCase() === WINDOWS_NO_DEFAULT_CWD_IN_EXE_PATH.toLowerCase() &&
+      env[key] !== undefined,
+  );
+  if (!hasExplicitValue) {
+    env[WINDOWS_NO_DEFAULT_CWD_IN_EXE_PATH] = "1";
+  }
+}
+
 function buildInternalProcessEnv<T extends ProcessEnvRecord>(baseEnv: T): T {
   return { ...baseEnv };
 }
@@ -167,8 +193,8 @@ function buildExternalProcessEnv(
   return sanitized as ExternalProcessEnv;
 }
 
-export function createPaseoInternalEnv(baseEnv: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  return buildInternalProcessEnv(baseEnv);
+export function createPaseoInternalEnv(baseEnv: ProcessEnvRecord): NodeJS.ProcessEnv {
+  return buildInternalProcessEnv(baseEnv) as NodeJS.ProcessEnv;
 }
 
 export function createExternalProcessEnv(

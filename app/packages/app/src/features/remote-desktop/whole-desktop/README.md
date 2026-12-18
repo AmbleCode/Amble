@@ -146,12 +146,11 @@ binding. See the [retention and validation record](../../../../../../../docs/imp
 
 Web Preview options > Interaction and phone Desktop options offer **Swap left
 and right mouse buttons** and **Reverse mouse scrolling direction**. Web also
-offers **Capture system keyboard shortcuts (fullscreen only)** through the
-browser Keyboard Lock API. Capture requires the active, connected Control
+offers **Capture keyboard and mouse clicks (fullscreen only)** through the
+browser Keyboard Lock API and fullscreen browser click-capture guards. Capture requires the active, connected Control
 viewer to own fullscreen and focus in a visible document; browser permission
-and OS restrictions still apply. Missing support disables the option, and
-denial shows permission guidance. Esc exits fullscreen and Ctrl+Alt+Shift+Q
-retains viewer disconnect. Phone does not advertise native OS keyboard capture.
+and OS restrictions still apply. Missing Keyboard Lock support still permits mouse-click capture in fullscreen. Esc exits fullscreen and Ctrl+Alt+Shift+Q
+retains viewer disconnect. Phone does not advertise native OS keyboard capture; stationary touch long-press in direct mode sends a right-click on release.
 
 The three new choices default off and persist per computer on this client
 device through the existing viewing-preferences owner. Mouse mapping applies

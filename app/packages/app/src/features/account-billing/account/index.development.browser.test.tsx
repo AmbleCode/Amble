@@ -10,12 +10,14 @@ vi.mock("@/constants/platform", async (importOriginal) => {
   return { ...original, isDev: true };
 });
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => [],
   useHostMutations: () => ({ enrollAccountHost: vi.fn() }),
   getHostRuntimeStore: () => ({ enrollAccountHost: vi.fn() }),
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useLocalDaemonServerId: () => null,
   useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: null }),
 }));
@@ -39,7 +41,8 @@ vi.mock("react-native-unistyles", async (importOriginal) => {
     },
   };
 });
-vi.mock("react-native-svg", () => ({
+vi.mock("react-native-svg", async () => ({
+  ...(await import("../../../../test-stubs/react-native-svg-elements")),
   default: ({
     children,
     width,
@@ -55,7 +58,8 @@ vi.mock("react-native-svg", () => ({
 const desktop = vi.hoisted(() => ({
   opener: null as { openUrl: (url: string) => Promise<void> } | null,
 }));
-vi.mock("@/desktop/host", () => ({
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   getDesktopHost: () => (desktop.opener ? { opener: desktop.opener } : null),
   isElectronRuntime: () => desktop.opener !== null,
   isElectronRuntimeMac: () => false,
@@ -71,13 +75,13 @@ vi.mock("./runtime", () => ({
 }));
 vi.mock("@/components/settings/headings/settings-section", () => ({
   SettingsSection: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
+  SettingsBlock: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 function makeBridge(
   request: AccountBridge["request"],
   signInWithPassword?: AccountSignInBridge["signInWithPassword"],
-  verificationRequired?: AccountSignInBridge["verificationRequired"],
 ): AccountSignInBridge {
-  return { request, signInWithPassword, verificationRequired };
+  return { request, signInWithPassword };
 }
 
 test("account comparison fits themed compact and desktop views beside the account email", async () => {

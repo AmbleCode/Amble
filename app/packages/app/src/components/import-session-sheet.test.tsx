@@ -171,21 +171,27 @@ vi.mock("@/components/ui/combobox", () => ({
   ComboboxItem: ({ label }: { label: string }) => React.createElement("span", null, label),
 }));
 
-interface SheetSearchProps {
-  onChange: (value: string) => void;
-  placeholder?: string;
+function MockSearchField({
+  onChangeText,
+  placeholder,
+  testID,
+}: {
+  onChangeText: (value: string) => void;
+  placeholder: string;
   testID?: string;
+}) {
+  const handleChange = React.useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => onChangeText(event.target.value),
+    [onChangeText],
+  );
+  return <input data-testid={testID} placeholder={placeholder} onChange={handleChange} />;
 }
 
-function SheetSearchInput({ search }: { search: SheetSearchProps }) {
-  const handleChange = React.useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => search.onChange(event.target.value),
-    [search],
-  );
-  return (
-    <input data-testid={search.testID} placeholder={search.placeholder} onChange={handleChange} />
-  );
-}
+vi.mock("@/components/ui/search-field", () => ({
+  SearchField: (props: React.ComponentProps<typeof MockSearchField>) => (
+    <MockSearchField {...props} />
+  ),
+}));
 
 vi.mock("@/components/adaptive-modal-sheet", () => ({
   AdaptiveModalSheet: ({
@@ -199,7 +205,7 @@ vi.mock("@/components/adaptive-modal-sheet", () => ({
       title: string;
       subtitle?: ReactNode;
       actions?: ReactNode;
-      search?: { onChange: (value: string) => void; placeholder?: string; testID?: string };
+      below?: ReactNode;
     };
     children: ReactNode;
     testID?: string;
@@ -209,7 +215,7 @@ vi.mock("@/components/adaptive-modal-sheet", () => ({
         <h1>{header?.title}</h1>
         {header?.subtitle}
         {header?.actions}
-        {header?.search ? <SheetSearchInput search={header.search} /> : null}
+        {header?.below}
         {children}
       </section>
     ) : null,
@@ -1511,7 +1517,7 @@ describe("ImportSessionSheet", () => {
     const snapshot = { supportsSnapshot: true, entries: [createSnapshotEntry("claude")] };
 
     const without = renderSheet(client, { snapshot });
-    expect(switcherProps.current?.showConversation).toBe(false);
+    expect(switcherProps.current).toBeNull();
     without.unmount();
 
     renderSheet(client, {

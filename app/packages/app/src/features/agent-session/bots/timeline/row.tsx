@@ -11,6 +11,7 @@ import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { BotLearningProposal } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import {
   BotsComputerActionCard,
@@ -34,17 +35,21 @@ import {
 import { CheckInOfferCard, parseCheckInOffer } from "../check-ins";
 import { GenerativeResultCard, parseGenerativeCard } from "../generative-results";
 import { useHostFeature } from "@/runtime/host-features";
+import type { Dot, DotChat } from "../model";
 import { BotsChatPageLinkNote, useBotsChatPageLink } from "../page-chat-link-hook";
 import { styles } from "../styles";
 import {
   isBotsCheckInOfferTool,
+  isBotsLearningProposalTool,
   isBotsPageTimelineTool,
+  botsLearningProposal,
   botsSavedPageResult,
   botsTimelineChat,
   botsTimelineComputerRoute,
   type BotsTimelineContext,
 } from "./model";
 import { openBotsTimelinePage } from "./open-page";
+import { BotsProposalCard } from "./proposal-card";
 
 interface Props {
   serverId: string | null | undefined;
@@ -122,6 +127,45 @@ export function BotsTimelineToolRow(props: Props) {
     </>
   );
 }
+/** Calls whose result may draw a Bot card; ordinary rows never load Bot data. */ const botsTimelineCardTools: ReadonlyArray<
+  (name: string) => boolean
+> = [
+  isBotsComputerTool,
+  isBotsBrowserHelpTool,
+  isBotsPageTimelineTool,
+  isBotsCheckInOfferTool,
+  isBotsLearningProposalTool,
+];
+function botsTimelineCardTool(name: string): boolean {
+  return botsTimelineCardTools.some((matches) => matches(name));
+}
+type CallProps = Pick<Props, "toolName" | "status" | "detail" | "agentId">;
+/** The check-in this call offered, with the Bot it belongs to. */
+function offerUnderCall(
+  props: CallProps,
+  chat: DotChat,
+  dots: readonly Dot[],
+): { offer: NonNullable<ReturnType<typeof parseCheckInOffer>>; dot: Dot } | null {
+  const offer = parseCheckInOffer(props.toolName, props.status, props.detail);
+  if (!offer) return null;
+  const dot = dots.find((entry) => entry.id === chat.dotId);
+  return dot ? { offer, dot } : null;
+}
+function proposalUnderCall(
+  props: CallProps,
+  chat: DotChat,
+  dots: readonly Dot[],
+): { proposal: BotLearningProposal; chat: DotChat; dot: Dot } | null {
+  const proposal = botsLearningProposal(props.toolName, props.status, props.detail);
+  if (
+    !proposal ||
+    proposal.origin.dotId !== chat.dotId ||
+    proposal.origin.agentId !== props.agentId
+  )
+    return null;
+  const dot = dots.find((entry) => entry.id === chat.dotId);
+  return dot ? { proposal, chat, dot } : null;
+}
 /** Ordinary rows never load Bot. Canonical details and MCP presentation retain their owners. */
 function BotsTimelineGatedRow(props: Props) {
   if (
@@ -129,10 +173,7 @@ function BotsTimelineGatedRow(props: Props) {
     !props.active ||
     !props.serverId ||
     !props.workspaceId ||
-    (!isBotsComputerTool(props.toolName) &&
-      !isBotsBrowserHelpTool(props.toolName) &&
-      !isBotsPageTimelineTool(props.toolName) &&
-      !isBotsCheckInOfferTool(props.toolName))
+    !botsTimelineCardTool(props.toolName)
   )
     return props.children;
   return <BotsTimelineAuthorizedRow {...props} />;
@@ -246,20 +287,28 @@ function BotsTimelineResultRow({ children, ...props }: Props) {
   );
   const timelineChat = snapshot.ready ? botsTimelineChat(snapshot.data, context) : null;
   if (!snapshot.ready || !timelineChat) return children;
-  const offer = parseCheckInOffer(props.toolName, props.status, props.detail);
-  const offerDot = offer
-    ? snapshot.data.dots.find((entry) => entry.id === timelineChat.dotId)
-    : null;
+  const offer = offerUnderCall(props, timelineChat, snapshot.data.dots);
+  const proposed = proposalUnderCall(props, timelineChat, snapshot.data.dots);
   return (
     <>
       {children}
-      {offer && offerDot && (
+      {offer && (
         <CheckInOfferCard
           serverId={props.serverId!}
           agentId={props.agentId}
           chat={timelineChat}
-          dot={offerDot}
-          offer={offer}
+          dot={offer.dot}
+          offer={offer.offer}
+          active={props.active}
+        />
+      )}
+      {proposed && (
+        <BotsProposalCard
+          serverId={props.serverId!}
+          agentId={props.agentId}
+          chat={proposed.chat}
+          dot={proposed.dot}
+          proposal={proposed.proposal}
           active={props.active}
         />
       )}

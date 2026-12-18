@@ -162,12 +162,15 @@ test("preview media purpose strings survive actual Expo configuration; location 
   const optionsFor = (name) =>
     exp.plugins.find((plugin) => Array.isArray(plugin) && plugin[0] === name)?.[1];
   const microphone = exp.ios.infoPlist.NSMicrophoneUsageDescription;
-  assert.match(microphone, /voice input and app previews you explicitly approve/);
+  assert.match(
+    microphone,
+    /voice input, videos you record to send, and app previews you explicitly approve/,
+  );
   assert.equal(optionsFor("expo-audio").microphonePermission, microphone);
   if (process.env.PASEO_FDROID_BUILD !== "1") {
     assert.match(
       optionsFor("expo-camera").cameraPermission,
-      /pairing QR codes and app previews you explicitly approve/,
+      /pairing QR codes, photos and videos you take to send, and app previews you explicitly approve/,
     );
   }
   // App previews may ask for location while in use (phone preview access, 2026-11-25). Never always-on.
@@ -187,10 +190,10 @@ test("the iOS build does not request the audio background mode (App Review 2.5.4
   assert.equal(audio[1].enableBackgroundPlayback, false);
 });
 
-test("watch live calls are a build flag, off by default, with no iOS background mode", () => {
+test("watch live calls are a build flag, on by default, with no iOS background mode", () => {
   const { exp } = getConfig(__dirname, { skipSDKVersionRequirement: true });
-  assert.equal(exp.extra.ambleWatchLiveCallsEnabled, process.env.LYRE_WATCH_LIVE_CALLS === "1");
-  if (!process.env.LYRE_WATCH_LIVE_CALLS) assert.equal(exp.extra.ambleWatchLiveCallsEnabled, false);
+  assert.equal(exp.extra.ambleWatchLiveCallsEnabled, process.env.LYRE_WATCH_LIVE_CALLS !== "0");
+  if (!process.env.LYRE_WATCH_LIVE_CALLS) assert.equal(exp.extra.ambleWatchLiveCallsEnabled, true);
   assert.equal(exp.ios.infoPlist.UIBackgroundModes, undefined);
   assert.doesNotMatch(JSON.stringify(exp.ios), /voip|aps-environment|callkit/i);
 });

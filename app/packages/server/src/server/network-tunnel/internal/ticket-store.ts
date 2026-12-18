@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomBytes } from "node:crypto";
 import type { DaemonPermission } from "../../authorization/index.js";
 
@@ -7,6 +8,7 @@ export const DEFAULT_MAX_TUNNEL_TICKETS = 1024;
 export interface TunnelTicketIdentity {
   principalId: string;
   permissions: readonly DaemonPermission[];
+  sessionId?: string;
 }
 
 export interface IssuedTunnelTicket {
@@ -57,6 +59,7 @@ export class NetworkTunnelTicketStore {
     this.tickets.set(ticket, {
       principalId: identity.principalId,
       permissions: [...identity.permissions],
+      ...(identity.sessionId ? { sessionId: identity.sessionId } : {}),
       expiresAtMs,
     });
     return { ticket, expiresAtMs };
@@ -73,12 +76,21 @@ export class NetworkTunnelTicketStore {
     return {
       principalId: stored.principalId,
       permissions: stored.permissions,
+      ...(stored.sessionId ? { sessionId: stored.sessionId } : {}),
     };
   }
 
   revokePrincipal(principalId: string): void {
     for (const [ticket, stored] of this.tickets) {
       if (stored.principalId === principalId) {
+        this.tickets.delete(ticket);
+      }
+    }
+  }
+
+  revokeSession(sessionId: string): void {
+    for (const [ticket, stored] of this.tickets) {
+      if (stored.sessionId === sessionId) {
         this.tickets.delete(ticket);
       }
     }

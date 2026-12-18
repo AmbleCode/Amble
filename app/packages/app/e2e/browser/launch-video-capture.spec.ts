@@ -1,7 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test, type Page } from "../support/fixtures";
-import { gotoAppShell, openSettings } from "../support/helpers/app";
 import { openCommandCenter } from "../support/helpers/command-center";
 import {
   clickNewTerminal,
@@ -9,7 +8,6 @@ import {
   waitForTabBar,
 } from "../support/helpers/launcher";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
-import { openSettingsSection } from "../support/helpers/settings";
 import { openChangesPanel, openFilesPanel } from "../support/helpers/workspace-tabs";
 
 /**
@@ -173,16 +171,6 @@ test("captures the command center at desktop", async ({ page }) => {
   } finally {
     await agent.cleanup();
   }
-});
-
-test("captures the experience and appearance settings at desktop", async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await gotoAppShell(page);
-  await openSettings(page);
-  await openSettingsSection(page, "appearance");
-  await spotlight(page, "experience-mode-setting");
-  await page.screenshot({ path: `${SHOTS}/desktop-experience-1280.png` });
 });
 
 test("captures the compact workspace at 390", async ({ page }) => {

@@ -351,7 +351,6 @@ describe("watch companion while Amble is not in front", () => {
     const value = watchCapabilities({
       connected: true,
       canWrite: true,
-      thirdPartyAiAllowed: true,
       speechReady: true,
       liveCallsEnabled: true,
       liveRuntimeReady: true,

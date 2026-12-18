@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import http from "node:http";
 import os from "node:os";
@@ -104,7 +105,10 @@ describe("daemon web UI bootstrap", () => {
   test("advertises ComputerName as the hostname over HTTP and WebSocket", async () => {
     daemonHandle = await createTestPaseoDaemon({ mcpEnabled: false });
     const response = await fetch(`http://127.0.0.1:${daemonHandle.port}/api/status`);
-    expect(await response.json()).toMatchObject({ hostname: expectedHostName });
+    expect(await response.json()).toMatchObject({
+      hostname: expectedHostName,
+      runningAgentCount: 0,
+    });
     const client = new DaemonClient({
       url: `ws://127.0.0.1:${daemonHandle.port}/ws`,
       clientId: "host-name-test",

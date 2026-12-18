@@ -1,5 +1,6 @@
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
 import { handleAgentProtectionsRequest } from "../../features/safety/agent-protections/index.js";
+import { handleSandboxToolsRequest } from "../../features/safety/sandbox-tools/settings.js";
 import { handleDangerousCommandPolicyRequest } from "../../features/safety/dangerous-commands/index.js";
 import {
   applyMcpRegistryWrite,
@@ -10,6 +11,7 @@ import {
   removeIntegrationConnection,
   saveIntegrationConnection,
 } from "../../features/connections/integration-context/index.js";
+import { CONNECTIONS_PLAN_REQUIRED } from "../../features/connections/plan/index.js";
 import type { McpOauthService, McpOauthStatus } from "../../features/mcp/mcp-oauth/index.js";
 import {
   ConnectorsError,
@@ -44,6 +46,8 @@ type HostSettingsMessage = Extract<
       | "notifications.ntfy.update.request"
       | "dangerous.commands.get_policy.request"
       | "dangerous.commands.set_policy.request"
+      | "sandbox.tools.get.request"
+      | "sandbox.tools.set.request"
       | "agent.protections.get.request"
       | "agent.protections.set.request"
       | "speech.settings.get.request"
@@ -60,6 +64,8 @@ type HostSettingsMessage = Extract<
 
 export interface HostSettingsSessionOptions {
   paseoHome: string;
+  /** Whether the plan lets this computer connect a new app. */
+  connectionsIncluded?: () => boolean;
   daemonConfigStore: Pick<DaemonConfigStore, "get" | "patch" | "patchSync">;
   speechSettings?: SpeechSettingsService;
   /** Daemon-wide remote MCP sign-in (ADR-0150). Absent: the feature is not advertised. */
@@ -120,6 +126,14 @@ export class HostSettingsSession {
       case "dangerous.commands.get_policy.request":
       case "dangerous.commands.set_policy.request":
         await this.handleDangerousCommandPolicy(msg);
+        return;
+      case "sandbox.tools.get.request":
+      case "sandbox.tools.set.request":
+        await handleSandboxToolsRequest(msg, {
+          home: this.options.paseoHome,
+          canManage: () => this.options.canManage(),
+          emit: this.options.emit,
+        });
         return;
       case "agent.protections.get.request":
       case "agent.protections.set.request":
@@ -239,6 +253,8 @@ export class HostSettingsSession {
         });
         return;
       case "integrations.connection.save.request":
+        if (this.options.connectionsIncluded?.() === false)
+          throw new Error(CONNECTIONS_PLAN_REQUIRED);
         emit({
           type: "integrations.connection.save.response",
           payload: {
@@ -511,6 +527,7 @@ export class HostSettingsSession {
               : {}),
             ...(msg.callbackPort !== undefined ? { callbackPort: msg.callbackPort } : {}),
             ...(msg.reuseClient ? { reuseClient: true } : {}),
+            ...(msg.deviceSignIn ? { deviceSignIn: true } : {}),
           }),
         );
         return;
@@ -639,6 +656,8 @@ const HANDLED: ReadonlySet<string> = new Set([
   "notifications.ntfy.update.request",
   "dangerous.commands.get_policy.request",
   "dangerous.commands.set_policy.request",
+  "sandbox.tools.get.request",
+  "sandbox.tools.set.request",
   "agent.protections.get.request",
   "agent.protections.set.request",
   "speech.settings.get.request",

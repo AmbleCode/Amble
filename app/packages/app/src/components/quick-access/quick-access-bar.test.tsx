@@ -8,6 +8,7 @@ import { QuickAccessBar } from "./quick-access-bar";
 const state = vi.hoisted(() => ({ items: [] as unknown[] }));
 
 vi.mock("react-native", () => ({
+  ScrollView: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   View: ({ children, testID }: { children?: ReactNode; testID?: string }) => (
     <div data-testid={testID}>{children}</div>
   ),
@@ -30,10 +31,11 @@ vi.mock("@/components/sidebar/sidebar-header-row", async () => {
   };
 });
 vi.mock("@/components/sidebar/use-sidebar-nav-actions", () => ({
-  useSidebarNavActions: () => ({}),
-}));
-vi.mock("@/components/sidebar/use-shared-apps-nav", () => ({
-  useSharedAppsNavState: () => ({ available: false, count: 0 }),
+  useSidebarNavActions: () => ({
+    "new-workspace": { id: "new-workspace", testID: "sidebar-global-new-workspace" },
+    library: { id: "library", testID: "sidebar-library" },
+    "shared-apps": { id: "shared-apps", testID: "sidebar-shared-apps" },
+  }),
 }));
 vi.mock("@/sidebar-nav/use-sidebar-nav-items", () => ({
   useVisibleSidebarNavItems: () => state.items,
@@ -103,4 +105,24 @@ test("Design stays an icon on the rail while the project sidebar is docked", () 
   ] satisfies unknown[] as SidebarNavItem<"header">[];
   render(<QuickAccessBar sidebarDocked />);
   expect(screen.getAllByTestId("plugin-sidebar-amble-design-design")).toHaveLength(1);
+});
+
+test("Home is the rail's only way to New Chat", () => {
+  state.items = [
+    { kind: "builtin", key: "new-workspace", id: "new-workspace", visible: true },
+    { kind: "builtin", key: "library", id: "library", visible: true },
+  ] satisfies unknown[] as SidebarNavItem<"header">[];
+  render(<QuickAccessBar sidebarDocked />);
+  expect(screen.getByTestId("quick-access-home")).toBeTruthy();
+  expect(screen.getByTestId("quick-access-library")).toBeTruthy();
+  expect(screen.queryByTestId("quick-access-new-workspace")).toBeNull();
+  expect(screen.queryByTestId("sidebar-global-new-workspace")).toBeNull();
+});
+
+test("Shared Content has its icon while switched on, before anything is shared", () => {
+  state.items = [
+    { kind: "builtin", key: "shared-apps", id: "shared-apps", visible: true },
+  ] satisfies unknown[] as SidebarNavItem<"header">[];
+  render(<QuickAccessBar sidebarDocked />);
+  expect(screen.getByTestId("sidebar-shared-apps")).toBeTruthy();
 });

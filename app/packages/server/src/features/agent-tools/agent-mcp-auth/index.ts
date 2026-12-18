@@ -18,9 +18,13 @@ export interface AgentMcpAuthDeps {
    * request of an agent with active voice tools may ask for that.
    */
   reachableWhenDisabled?(req: Request): boolean;
-  password: string | undefined;
+  /** Read per request: the password can change while the host runs. */
+  getPasswordHash(): string | undefined;
+  verifyPassword(token: string): Promise<{ ok: boolean; throttled: boolean }>;
   /** Daemon-run root; per-agent capabilities are derived from it. */
   capabilityRoot: string;
+  /** This computer's local credential, accepted as owner proof on an unscoped URL. */
+  localCredential?(): string | null;
   agentExists(agentId: string): boolean;
   budget: HttpResourceBudget;
   onError(err: unknown): void;
@@ -41,13 +45,16 @@ export function resolveMcpCaller(raw: Request["query"][string]): string | undefi
  */
 export function createAgentMcpAuthMiddleware(deps: AgentMcpAuthDeps): RequestHandler {
   const authorize = async (req: Request, res: Response): Promise<boolean> => {
-    const release = deps.password ? deps.budget.acquireAuthentication(req, res) : () => {};
+    const password = deps.getPasswordHash();
+    const release = password ? deps.budget.acquireAuthentication(req, res) : () => {};
     if (!release) return false;
     let authorized: boolean;
     try {
       authorized = await isAgentMcpRequestAuthorized({
-        password: deps.password,
+        password,
+        verifyPassword: (token) => deps.verifyPassword(token),
         capabilityToken: deps.capabilityRoot,
+        localCredential: deps.localCredential?.(),
         authorizationHeader: req.header("authorization"),
         // Defined for any callerAgentId query, including a malformed or unknown ID.
         ...(Object.hasOwn(req.query, "callerAgentId")

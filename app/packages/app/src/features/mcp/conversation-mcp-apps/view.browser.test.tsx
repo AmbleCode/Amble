@@ -23,11 +23,13 @@ const fixture = vi.hoisted(() => ({
   provider: "codex",
   mode: "light" as "light" | "dark",
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => fixture.connected,
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: {
@@ -60,7 +62,8 @@ vi.mock("@/stores/session-store", () => ({
 beforeEach(() => {
   fixture.provider = "codex";
 });
-vi.mock("@getpaseo/highlight", () => ({
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},
   highlightCode: () => [],
@@ -69,6 +72,7 @@ vi.mock("@getpaseo/highlight", () => ({
 vi.mock("react-i18next", async () => {
   const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
   return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
     useTranslation: () => ({
       t: (key: string) => {
         let value: unknown = en;

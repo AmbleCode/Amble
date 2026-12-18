@@ -22,11 +22,4 @@ export const styles = StyleSheet.create((theme) => ({
   error: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
   field: { flex: 1, minWidth: 100 },
   panel: { padding: theme.spacing[4] },
-  hint: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.sm },
-  headerStatus: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.sm,
-    maxWidth: 180,
-    flexShrink: 1,
-  },
 }));

@@ -6,6 +6,8 @@ import { chatShareResources } from "@/i18n/resources/chat-share";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentMemoryResources } from "@/i18n/resources/agent-memory";
+import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { prRepairEnglish } from "@/i18n/resources/pr-repair";
 import { contextControlsResources } from "@/i18n/resources/context-controls";
@@ -20,9 +22,11 @@ import { ambleRoutingResources } from "@/i18n/resources/amble-routing";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
 import { documentToolsResources } from "@/i18n/resources/document-tools";
+import { sideChatResources } from "@/i18n/resources/side-chat";
 import { ambleCloudResources } from "@/i18n/resources/amble-cloud";
 import { executionLocationResources } from "@/i18n/resources/execution-location";
 import { scheduleRunOnResources } from "@/i18n/resources/schedule-run-on";
+import { setupWalkthroughResources } from "@/i18n/resources/setup-walkthrough";
 import { botsActionsResources } from "@/i18n/resources/bots-actions";
 import { helpCenterEnglish } from "@/i18n/resources/help-center";
 import { enPorted } from "@/i18n/resources/amble-ported";
@@ -36,15 +40,25 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { failedReplyResources } from "@/i18n/resources/failed-reply";
+import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { secureKeysResources } from "@/i18n/resources/secure-keys";
+import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { deviceListResources } from "@/i18n/resources/device-list";
 import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
 import { quickAccessResources } from "@/i18n/resources/quick-access";
 import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
+import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources, type Widen } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -55,14 +69,23 @@ export const enDelta = {
   voicePreview: voicePreviewResources.en,
   botsHeadings: botsHeadingsResources.en,
   replySpeed: replySpeedResources.en,
+  failedReply: failedReplyResources.en,
+  builtInTools: builtInToolsResources.en,
+  agentLimit: agentLimitResources.en,
+  secureKeys: secureKeysResources.en,
+  agentReplyDelivery: agentReplyDeliveryResources.en,
   connectionUsage: connectionUsageResources.en,
+  deviceList: deviceListResources.en,
   quickAccess: quickAccessResources.en,
   cloudUsage: cloudUsageResources.en,
   modelCatalogue: modelCatalogueResources.en,
   reactions: messageReactionsResources.en,
   computerControl: computerControlResources.en,
+  phone: phoneActionsResources.en,
   appBadge: appBadgeResources.en,
+  desktopBackground: desktopBackgroundResources.en,
   desktopKeyBar: desktopKeyBarResources.en,
+  appBackground: appBackgroundResources.en,
   recoveredDatabase: recoveredDatabaseResources.en,
   helpCenter: helpCenterEnglish,
   providerRestrictions: providerRestrictionsResources["en"],
@@ -79,16 +102,20 @@ export const enDelta = {
   credentialPool: credentialPoolResources["en"],
   heartbeatTiming: heartbeatTimingResources.en,
   documentTools: documentToolsResources.en,
+  sideChat: sideChatResources.en,
   ambleCloud: ambleCloudResources["en"],
   executionLocation: executionLocationResources["en"],
   scheduleRunOn: scheduleRunOnResources["en"],
+  setupWalkthrough: setupWalkthroughResources.en,
   botsActions: botsActionsResources["en"],
   extensionDemo: extensionDemoResources["en"],
   chatShare: chatShareResources["en"],
   shareIn: shareInResources["en"],
   sharedChat: sharedChatResources["en"],
   dangerousCommands: dangerousCommandsResources["en"],
+  sandboxTools: sandboxToolsResources["en"],
   agentProtections: agentProtectionsResources["en"],
+  agentMemory: agentMemoryResources["en"],
   prRepair: prRepairEnglish,
   contextControls: contextControlsResources["en"],
   repositoryMemory: {
@@ -118,6 +145,8 @@ export const enDelta = {
   composer: {
     clientCommands: {
       togglePet: "Show or hide the floating pet",
+      skillLibrary: "Browse ready-made skills and add them to your agents",
+      delegate: "Hand this chat to another Bot",
       hatchPet: "Hatch a new pet from a description",
     },
     recentPrompts: {
@@ -126,6 +155,13 @@ export const enDelta = {
       empty: "No prompts loaded in this conversation",
       noMatch: "No matching prompts",
       hint: "Adds text to your draft. Attachments are not included.",
+      star: "Star prompt",
+      unstar: "Unstar prompt",
+      starDraft: "Star draft",
+      scopeThread: "Chat",
+      scopeProject: "Project",
+      scopeAll: "All",
+      loading: "Loading older prompts…",
     },
   },
   sessions: {
@@ -317,7 +353,6 @@ export const enDelta = {
     },
   },
   newWorkspace: {
-    title: "New",
     intents: {
       label: "How to start",
       change: "Chat",
@@ -529,6 +564,25 @@ export const enDelta = {
       },
       sound: {
         title: "Sound & test",
+      },
+      tone: {
+        section: "Sound",
+        label: "Notification sound",
+        systemHint: "Your device's usual sound.",
+        toneHint: "Amble plays this, even in Do Not Disturb.",
+        mutedHint: "Turn on Play sound to hear it.",
+        system: "System sound",
+        chime: "Chime",
+        ding: "Ding",
+        bell: "Bell",
+        marimba: "Marimba",
+        bubble: "Bubble",
+        soft: "Soft",
+      },
+      activeDeviceFirst: {
+        title: "Notify the device you're using first",
+        label: "Notify the device you're using first",
+        hint: "The device used in the last two minutes is notified at once. Others wait 90 seconds and only hear about unread chats. Permission requests and questions go to all devices at once.",
       },
       delivery: {
         title: "Delivery status",
@@ -830,6 +884,26 @@ export const enDelta = {
       skills: {
         uninstallMessage:
           "Removes all Amble orchestration skills from ~/.agents, ~/.claude, ~/.codex on this host.",
+        library: {
+          title: "Skill library",
+          intro: "Ready-made skills for your agents. None is on until you add it.",
+          builtIn: "Built-in",
+          optional: "Optional",
+          add: "Add",
+          view: "View",
+          hide: "Hide",
+          needsHermes: "Needs Hermes Agent installed.",
+          confirmTitle: "Add {{name}}?",
+          confirmMessage:
+            "Your agents on {{computer}} will be able to use this skill. Only its name and description are loaded until it is used.",
+          confirmScripts: "It includes scripts your agents can run.",
+          conflict: "You already have a skill called {{name}}. Nothing was changed.",
+          addedToast: "{{name}} added. Start a new chat and type /{{name}}.",
+          addFailed: "Could not add {{name}}.",
+          removeMessage: "Your agents will stop seeing this skill. Files you edited are kept.",
+          removeFailed: "Could not remove {{name}}.",
+          loadFailed: "Could not load the skill library.",
+        },
         catalog: {
           title: "Skills",
           scope:
@@ -1371,14 +1445,12 @@ export const enDelta = {
     rate: "Rate Amble",
     rateHint: "Opens {{store}}.",
     ratingOpened: "Requested {{store}}. Rate Amble there.",
-    ratingFailed:
-      "Could not open {{store}} (LYRE_PRODUCT_RATE_FAILED). Try again when the store is available.",
+    ratingFailed: "Could not open {{store}}. Try again when the store is available.",
     developerNoteTitle: "A note from the developer",
     developerNote:
       "Amble is built by one developer working to make website and app development a bit easier on the go. I would appreciate a rating, and comments on improvements you’d like to see.",
     sendComments: "Send comments",
-    feedbackFailed:
-      "Could not open Discord (LYRE_PRODUCT_FEEDBACK_FAILED). Check your connection and try again.",
+    feedbackFailed: "Could not open Discord. Check your connection and try again.",
     share: "Share Amble",
     shareHint: "Share our website or copy a message and link.",
     shareLink: "Share link",
@@ -1386,12 +1458,11 @@ export const enDelta = {
     copySearch: "Copy Amble link",
     shareMessage: "Try Amble to work on apps with AI agents and preview them across your devices.",
     copied: "Amble message and link copied.",
-    copyFailed: "Could not copy (LYRE_PRODUCT_COPY_FAILED). Try again or use Share Amble.",
+    copyFailed: "Could not copy. Try again or use Share Amble.",
     sharingCancelled: "Sharing cancelled. Nothing was copied.",
     sharingUnavailable: "Sharing is unavailable here. In Share Amble, choose Copy link.",
     sharingOpened: "Share sheet opened. Amble cannot confirm delivery.",
-    sharingFailed:
-      "Could not share (LYRE_PRODUCT_SHARE_FAILED). Try again or choose Copy link from Share Amble.",
+    sharingFailed: "Could not share. Try again or choose Copy link from Share Amble.",
     overviewTitle: "How Amble works",
     overviewText: "Your computer runs the app. Connect your devices to make and try changes.",
     connectTitle: "Connect a computer",
@@ -1800,18 +1871,21 @@ const enBase = mergeResources(paseoEn as Widen<typeof paseoEn>, enDelta);
 export const en = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(enBase, enPorted), enNavPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      enWiringPorted,
       mergeResources(
-        mergeResources(enRestored, {
-          settings: { host: { orchestration: enOrchestrationPorted } },
-        }),
-        enRepositoryPorted,
+        mergeResources(mergeResources(enBase, enPorted), enNavPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        enWiringPorted,
+        mergeResources(
+          mergeResources(enRestored, {
+            settings: { host: { orchestration: enOrchestrationPorted } },
+          }),
+          enRepositoryPorted,
+        ),
       ),
     ),
+    archivedViewResources.en,
   ),
 );
 

@@ -241,7 +241,7 @@ export function createAgentCallerPolicy(input: CreateAgentCallerPolicyInput): Ag
     const reserved = Object.keys(labels).filter(isReservedAgentLabel);
     if (reserved.length > 0) {
       throw new PaseoToolInputError(
-        `Agent callers cannot write reserved Paseo labels: ${reserved.join(", ")}`,
+        `Agent callers cannot write reserved Amble labels: ${reserved.join(", ")}`,
       );
     }
   }

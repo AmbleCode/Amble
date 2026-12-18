@@ -39,6 +39,11 @@ import {
 import type { StreamDesktopScreen } from "@getpaseo/protocol/whole-desktop";
 import { StreamDenialCodeSchema } from "@getpaseo/protocol/remote-desktop";
 import type { StreamVideoPreference } from "@getpaseo/protocol/remote-desktop";
+import {
+  AgentDesktopWatchBar,
+  useTakeControlFromAgent,
+  type DesktopWatch,
+} from "@/features/agent-session/agent-desktop-preview";
 import { styles } from "./styles";
 import { FullscreenExitEdges } from "./fullscreen-exit-edges";
 import {
@@ -672,6 +677,7 @@ interface DesktopViewerProps {
   hostPlatform?: string | null;
   onScreenChange?: (screenId: string) => void;
   onRouteChange?: (mode: "native" | "legacy", screenId?: string) => void;
+  watch?: DesktopWatch;
 }
 
 export function DesktopViewer(props: DesktopViewerProps) {
@@ -702,6 +708,7 @@ function DesktopViewerForHost({
   hostPlatform,
   onScreenChange,
   stopBeforeOpen,
+  watch,
 }: DesktopViewerForHostProps) {
   const runtimeClient = useHostRuntimeClient(serverId);
   const runtimeConnected = useHostRuntimeIsConnected(serverId);
@@ -762,7 +769,12 @@ function DesktopViewerForHost({
   zoomRef.current = zoom;
   const fitRef = useRef<"cover" | "contain">("contain");
   // New viewers take control; a host that only allows viewing drops this to View only.
-  const [control, setControl] = useState(true);
+  // Opened from a chat to watch an agent, it starts view only.
+  const [control, setControl] = useState(!watch);
+  const { takeControl, failed: takeControlFailed } = useTakeControlFromAgent(
+    serverId,
+    watch?.agentId,
+  );
   const [controlAllowed, setControlAllowed] = useState(true);
   const {
     preference: qualityPreference,
@@ -1188,7 +1200,7 @@ function DesktopViewerForHost({
         video.playsInline = true;
         video.tabIndex = 0;
         video.setAttribute("aria-label", `${title} remote desktop`);
-        video.style.cssText = `width:100%;height:100%;object-fit:${fitRef.current};background:#000;cursor:default`;
+        video.style.cssText = `width:100%;height:100%;object-fit:${fitRef.current};background:#000;cursor:default;user-select:none`;
         let firstFrameTimer: ReturnType<typeof setTimeout> | undefined;
         let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
         let decodedFrame = false;
@@ -1431,6 +1443,21 @@ function DesktopViewerForHost({
               liveReported &&
               mediaConnected &&
               panelActiveRef.current,
+            {
+              captureClicks: () =>
+                !disposed &&
+                !terminal &&
+                currentEffectOwner.current === effectOwner &&
+                control &&
+                liveReported &&
+                mediaConnected &&
+                panelActiveRef.current &&
+                clientActiveRef.current &&
+                inputPreferenceRef.current.captureSystemShortcuts &&
+                document.fullscreenElement === (root.current as unknown as HTMLElement | null) &&
+                !document.hidden &&
+                document.hasFocus(),
+            },
           );
           pointer.setMode(pointerModeRef.current);
           pointer.setSensitivity(
@@ -1792,7 +1819,14 @@ function DesktopViewerForHost({
     if (keyBarByDefault) toggleKeyBarDefault();
     else setShowKeyboardTools((value) => !value);
   }, [keyBarByDefault, toggleKeyBarDefault, setShowKeyboardTools]);
-  const toggleControl = useCallback(() => setControl((value) => !value), []);
+  const watching = Boolean(watch);
+  const toggleControl = useCallback(() => {
+    if (!watching || control) {
+      setControl((value) => !value);
+      return;
+    }
+    void takeControl().then((stopped) => stopped && setControl(true));
+  }, [control, takeControl, watching]);
   const toggleLocalCursor = useCallback(
     () => setShowLocalCursor((value) => !value),
     [setShowLocalCursor],
@@ -2035,8 +2069,15 @@ function DesktopViewerForHost({
   // hidden retained viewer offers nothing: it is not the surface in front.
   const canReturnToAgent = panelActive && agentReturn.available && !fullscreenActive;
   return (
-    <View ref={root} style={styles.viewer}>
-      <View style={fullscreenActive && styles.hidden}>
+    <View ref={root} style={styles.desktopViewer}>
+      <View style={fullscreenActive ? styles.hidden : styles.desktopChrome}>
+        {watch && (
+          <AgentDesktopWatchBar
+            serverId={serverId}
+            watch={watch}
+            takeControlFailed={takeControlFailed}
+          />
+        )}
         <ViewSwitchGesture
           style={switchChromeStyle}
           enabled={canReturnToAgent}
@@ -2141,10 +2182,9 @@ function DesktopViewerForHost({
                     )}
                     <DropdownMenuItem
                       selected={viewingPreference.captureSystemShortcuts}
-                      disabled={!desktopKeyboardLock()}
                       onSelect={toggleKeyboardCapture}
                     >
-                      Capture system keyboard shortcuts (fullscreen only)
+                      Capture keyboard and mouse clicks (fullscreen only)
                     </DropdownMenuItem>
                     {!desktopKeyboardLock() && (
                       <DropdownMenuLabel>

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Text, View } from "react-native";
 import QRCode from "qrcode";
 import Svg, { Rect } from "react-native-svg";
+import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 
 const QR_SIZE = 220;
@@ -10,13 +11,15 @@ export function PairingLinkQr({
   link,
   testID,
   caption,
-  accessibilityLabel = "Pairing QR code",
+  accessibilityLabel,
 }: {
   link: string;
   testID?: string;
   caption?: string;
   accessibilityLabel?: string;
 }) {
+  const { t } = useTranslation();
+  const label = accessibilityLabel ?? t("deviceList.qr.label");
   const modules = useMemo(() => {
     try {
       const qr = QRCode.create(link, { errorCorrectionLevel: "M" });
@@ -27,7 +30,8 @@ export function PairingLinkQr({
         return [{ x, y, id: `${x}:${y}` }];
       });
       return { size: qr.modules.size, cells };
-    } catch {
+    } catch (error) {
+      console.warn("[pair-device] PAIR_DEVICE_QR_UNAVAILABLE", error);
       return null;
     }
   }, [link]);
@@ -41,7 +45,7 @@ export function PairingLinkQr({
             width={QR_SIZE}
             height={QR_SIZE}
             viewBox={`-4 -4 ${modules.size + 8} ${modules.size + 8}`}
-            accessibilityLabel={accessibilityLabel}
+            accessibilityLabel={label}
           >
             <Rect x={-4} y={-4} width={modules.size + 8} height={modules.size + 8} fill="white" />
             {modules.cells.map((cell) => (
@@ -50,10 +54,7 @@ export function PairingLinkQr({
           </Svg>
         </View>
       ) : (
-        <Text style={styles.error}>
-          Unable to show a QR code for this invitation. Use the pairing link below.
-          (PAIR_DEVICE_QR_UNAVAILABLE)
-        </Text>
+        <Text style={styles.error}>{t("deviceList.add.qrUnavailable")}</Text>
       )}
       {caption ? <Text style={styles.caption}>{caption}</Text> : null}
     </View>

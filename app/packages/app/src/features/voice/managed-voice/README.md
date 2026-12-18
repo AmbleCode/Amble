@@ -1,5 +1,10 @@
 # Voice allowance
 
+## No daily limit: 2026-12-15
+
+A 0.2.7 computer never reports exhausted voice usage. The exhaustion and reset handling below
+remains for computers on an older release, which still apply their own five-minute limit.
+
 ## Condensed composer controls (2026-10-13)
 
 The public `VoiceControlsMenu` presents existing `VoiceButton` children as
@@ -30,15 +35,13 @@ their recorded inputs.
 See `docs/implementation/composer-voice-menu-20261013.md` in the repository root
 for the retention map, current validation and native acceptance limits.
 
-## Human-check recovery: 2026-10-07
+## Hosted voice removed: 0.2.7
 
-The feature's public `managedVoiceFailureMessage` supplies safe guidance for
-`VOICE_VERIFICATION_REQUIRED`: open Settings Account, verify, then retry. The
-dictation owner keeps the rejected recording for explicit Retry/Discard while
-ordinary host access remains valid. Verification never resets consumed seconds
-or changes the daily tier allowance. Loss of consent/access and host changes
-retain their existing clearing behavior. No new protocol contract is introduced;
-an older host may sanitize this new diagnostic to its existing unavailable code.
+Dictation and voice mode use only the speech model on the connected computer, advertised as
+the `guest` tier. A computer that still advertises `free` or `pro` sends audio to Groq, so this
+app refuses to record for it and asks for that computer to be updated. The wire schema keeps
+both tiers for older apps and hosts. Sections below that mention Free, Pro or consent are
+history.
 
 Voice keeps the composer quiet while usage is available: no remaining-time footer,
 plan label or usage warning. Exhaustion disables recording; highlighting the microphone
@@ -128,3 +131,10 @@ A press that cannot record says why: third-party AI is off on this device, or th
 allowed voice. After a reconnect, only a recording that still holds audio waits for the computer to
 send a new voice status. An idle microphone works from the stored status, because an unchanged
 status is never stored again. `hooks/use-dictation.managed.test.tsx` covers these cases.
+
+## Which dictation needs third-party AI (2026-12-15)
+
+Only account voice (`free` or `pro` usage) sends dictation audio to Groq and needs the third-party
+AI switch. A `guest` allowance is transcribed by the computer's own speech model and records with
+the switch off. If the computer changes to account voice during a recording, the recording is
+cancelled unless the switch is on.

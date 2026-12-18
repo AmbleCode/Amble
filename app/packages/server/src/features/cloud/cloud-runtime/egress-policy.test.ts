@@ -6,6 +6,8 @@ import {
   parseEgressEnvironment,
   renderDnsmasqConfig,
   renderNftRuleset,
+  renderOpenDnsmasqConfig,
+  renderOpenNftRuleset,
   resolveEgress,
 } from "./egress-policy.js";
 
@@ -37,7 +39,7 @@ describe("egress configuration", () => {
       ).toBe(false);
     }
     expect(EgressConfigSchema.safeParse({ level: "limited", extra: true }).success).toBe(false);
-    expect(EgressConfigSchema.safeParse({ level: "open" }).success).toBe(false);
+    expect(EgressConfigSchema.safeParse({ level: "everything" }).success).toBe(false);
   });
 
   it("returns null for no policy and refuses malformed JSON", () => {
@@ -114,5 +116,66 @@ describe("rendered configuration", () => {
   it("refuses a uid that is root or not an integer", () => {
     expect(() => renderNftRuleset({ uid: 0, addresses: [] })).toThrow("EGRESS_UID_INVALID");
     expect(() => renderNftRuleset({ uid: 1.5, addresses: [] })).toThrow("EGRESS_UID_INVALID");
+  });
+});
+
+describe("open policy", () => {
+  const rules = renderOpenNftRuleset({ uid: 1000 });
+  const line = (text: string) => rules.indexOf(text);
+
+  it.each([25, 465, 587, 2465, 2525, 2587])("rejects outbound mail on port %i", (port) => {
+    const rule = rules.split("\n").find((item) => item.includes("tcp dport"));
+    expect(rule).toMatch(new RegExp(`[{ ]${port}[, ]`, "u"));
+    expect(rule).toContain("reject");
+  });
+
+  it.each([
+    "10.0.0.0/8",
+    "172.16.0.0/12",
+    "192.168.0.0/16",
+    "100.64.0.0/10",
+    "169.254.0.0/16",
+    "fc00::/7",
+    "fe80::/10",
+    "::ffff:0:0/96",
+  ])("lists %s as blocked", (range) => {
+    expect(rules).toContain(range);
+  });
+
+  it("does not block web ports and has no catch-all reject", () => {
+    expect(rules).not.toMatch(/dport[^\n]*\b(?:80|443)\b/u);
+    expect(rules).not.toMatch(/skuid 1000 reject/u);
+    expect(rules).toContain("policy accept");
+    expect(rules).not.toContain("0.0.0.0/0");
+    expect(rules).not.toContain("::/0");
+  });
+
+  it("checks loopback first and mail ports before the established shortcut", () => {
+    expect(line('oifname "lo" accept')).toBeLessThan(line("tcp dport"));
+    expect(line("tcp dport")).toBeLessThan(line("ct state established"));
+    expect(line("ct state established")).toBeLessThan(line("@blocked4 reject"));
+  });
+
+  it("leaves root alone and refuses to render for root", () => {
+    expect(rules).not.toContain("skuid 0");
+    expect(() => renderOpenNftRuleset({ uid: 0 })).toThrow("EGRESS_UID_INVALID");
+  });
+
+  it("forwards public names and answers NXDOMAIN for provider-internal zones", () => {
+    const text = renderOpenDnsmasqConfig({ upstream: "fdaa::3" });
+    expect(text).toContain("server=fdaa::3\n");
+    expect(text).toContain("address=/internal/\n");
+    expect(text).toContain("address=/flycast/\n");
+    expect(() => renderOpenDnsmasqConfig({ upstream: "x; reboot" })).toThrow(
+      "EGRESS_UPSTREAM_INVALID",
+    );
+  });
+
+  it("does not change what limited and none allow", () => {
+    for (const level of ["none", "limited"] as const) {
+      const resolved = resolveEgress({ level, allowedDomains: [] }, platform);
+      expect(resolved.domains).not.toContain("example.com");
+      expect(renderNftRuleset({ uid: 1000, addresses: [] })).toContain("meta skuid 1000 reject");
+    }
   });
 });

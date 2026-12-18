@@ -118,6 +118,8 @@ const RAW_STORED_AGENT_SCHEMA = z.object({
   internal: z.boolean().optional(),
   background: z.boolean().optional(),
   archivedAt: z.string().nullable().optional(),
+  /** Queued message IDs cleared by an archive whose durable store removal is not yet confirmed. */
+  archivedQueueIds: z.array(z.string().min(1)).optional(),
   owner: AgentOwnerSchema.optional(),
   restartRecovery: RestartRecoverySchema.optional(),
   managedGoal: ManagedGoalSchema.optional(),
@@ -243,9 +245,19 @@ export function appendUniquePreviousSession(
   return existing;
 }
 
+export interface AgentRecordChange {
+  /** Null when the record is new. */
+  previous: StoredAgentRecord | null;
+  /** Null when the record was removed. */
+  next: StoredAgentRecord | null;
+}
+
+export type AgentRecordChangeListener = (change: AgentRecordChange) => void;
+
 export class AgentStorage {
   readonly multitaskAssignments: TeamAssignmentStore;
   private cache: Map<string, StoredAgentRecord> = new Map();
+  private readonly recordChangeListeners = new Set<AgentRecordChangeListener>();
   private pathById: Map<string, string> = new Map();
   private pathsById: Map<string, Set<string>> = new Map();
   private pendingWrites: Map<string, Promise<void>> = new Map();
@@ -270,6 +282,29 @@ export class AgentStorage {
 
   async initialize(): Promise<void> {
     await this.load();
+  }
+
+  /**
+   * Called after a record is stored or removed, once the cache holds the change. Runs on every
+   * write, including each snapshot of a streaming agent, so a listener must stay cheap. A
+   * listener that throws is logged and does not fail the write.
+   */
+  onRecordChange(listener: AgentRecordChangeListener): () => void {
+    this.recordChangeListeners.add(listener);
+    return () => {
+      this.recordChangeListeners.delete(listener);
+    };
+  }
+
+  private emitRecordChange(change: AgentRecordChange): void {
+    for (const listener of Array.from(this.recordChangeListeners)) {
+      try {
+        listener(change);
+      } catch (error) {
+        const agentId = change.next?.id ?? change.previous?.id;
+        this.logger.error({ err: error, agentId }, "Agent record change listener failed");
+      }
+    }
   }
 
   async listAll(): Promise<StoredAgentRecord[]> {
@@ -391,15 +426,18 @@ export class AgentStorage {
   }
 
   async listByProviderSession(
-    provider: string,
+    provider: string | readonly string[],
     providerHandleId: string,
     options?: { includePreviousSessions?: boolean },
   ): Promise<StoredAgentRecord[]> {
     await this.load();
     const includePrevious = options?.includePreviousSessions === true;
     const matchesHandle = (handle: StoredPersistenceHandle | null | undefined) =>
-      handle?.provider === provider &&
-      (handle.sessionId === providerHandleId || handle.nativeHandle === providerHandleId);
+      !!handle &&
+      (handle.sessionId === providerHandleId || handle.nativeHandle === providerHandleId) &&
+      (typeof provider === "string"
+        ? handle.provider === provider
+        : provider.includes(handle.provider));
     return Array.from(this.cache.values()).filter(
       (record) =>
         matchesHandle(record.persistence) ||
@@ -428,7 +466,7 @@ export class AgentStorage {
 
   private queueRecordMutation(
     agentId: string,
-    mutate: (existing: StoredAgentRecord | null) => StoredAgentRecord,
+    mutate: (existing: StoredAgentRecord | null) => StoredAgentRecord | null,
     guarded?: { assertCurrent(): void; committed(): void },
   ): Promise<void> {
     const prev = this.pendingWrites.get(agentId) ?? Promise.resolve();
@@ -440,6 +478,9 @@ export class AgentStorage {
 
       guarded?.assertCurrent();
       const record = mutate(this.cache.get(agentId) ?? null);
+      if (!record) {
+        return undefined;
+      }
       await this.writeRecord(record, guarded);
       guarded?.committed();
       return undefined;
@@ -483,9 +524,11 @@ export class AgentStorage {
       this.removeIndexedPath(agentId, previousPath);
     }
 
+    const previousRecord = this.cache.get(agentId) ?? null;
     this.cache.set(agentId, record);
     this.indexOwner(record);
     this.pathById.set(agentId, nextPath);
+    this.emitRecordChange({ previous: previousRecord, next: record });
   }
 
   beginDelete(agentId: string): void {
@@ -526,10 +569,12 @@ export class AgentStorage {
       this.idsByWorkspace.get(workspaceId)?.delete(agentId);
       this.refreshPromptTime(workspaceId);
     }
+    const removed = this.cache.get(agentId) ?? null;
     this.cache.delete(agentId);
     this.removeOwnerIndex(agentId);
     this.pathById.delete(agentId);
     this.pathsById.delete(agentId);
+    if (removed) this.emitRecordChange({ previous: removed, next: null });
   }
 
   async applySnapshot(agent: ManagedAgent, options?: AgentSnapshotOptions): Promise<void> {
@@ -649,6 +694,9 @@ export class AgentStorage {
     if (existing && existing.archivedAt !== undefined) {
       record.archivedAt = existing.archivedAt;
     }
+    if (existing?.archivedQueueIds?.length) {
+      record.archivedQueueIds = [...existing.archivedQueueIds];
+    }
     // Background is fixed at creation; a runtime opened without it cannot clear it.
     if (existing?.background) record.background = true;
     const previousSessions = input.hasPreviousSessionsOverride
@@ -661,6 +709,36 @@ export class AgentStorage {
       existing?.resumeOnStartup && agent.lifecycle !== "idle" && agent.lifecycle !== "error";
   }
 
+  async setArchivedQueueIds(
+    agentId: string,
+    ids: readonly string[] | undefined,
+    options?: { mode?: "replace" | "merge" | "remove" },
+  ): Promise<void> {
+    await this.load();
+    const mode = options?.mode ?? "replace";
+    await this.queueRecordMutation(agentId, (existing) => {
+      if (!existing) return null;
+      const prev = existing.archivedQueueIds ?? [];
+      let next: string[];
+      if (mode === "merge") {
+        next = Array.from(new Set([...prev, ...(ids ?? [])]));
+      } else if (mode === "remove") {
+        const toRemove = new Set(ids ?? []);
+        next = prev.filter((id) => !toRemove.has(id));
+      } else {
+        next = Array.from(new Set(ids ?? []));
+      }
+      if (prev.length === next.length && prev.every((id, index) => id === next[index])) {
+        return null;
+      }
+      if (!next.length) {
+        const { archivedQueueIds: _removed, ...rest } = existing;
+        return rest;
+      }
+      return { ...existing, archivedQueueIds: next };
+    });
+  }
+
   async setTitle(agentId: string, title: string): Promise<void> {
     await this.load();
     await this.waitForPendingWrite(agentId);
@@ -669,6 +747,39 @@ export class AgentStorage {
       throw new Error(`Agent ${agentId} not found`);
     }
     await this.upsert({ ...record, title });
+  }
+
+  /** Marks the one resume attempt as used and returns the record as saved, or null if it is gone. */
+  async claimRestartRecovery(agentId: string): Promise<StoredAgentRecord | null> {
+    await this.load();
+    let claimed = false;
+    await this.queueRecordMutation(agentId, (existing) => {
+      if (!existing) throw new Error("Agent not found");
+      if (existing.archivedAt) return existing;
+      if (!existing.restartRecovery && existing.lastStatus !== "running") return existing;
+      claimed = true;
+      return {
+        ...existing,
+        resumeOnStartup: false,
+        restartRecovery: { ...existing.restartRecovery, resumed: true },
+      };
+    });
+    return claimed ? await this.get(agentId) : null;
+  }
+
+  /** Forgets an unfinished turn that will not be continued. A chat with none is left alone. */
+  async dropRestartRecovery(agentId: string): Promise<void> {
+    await this.load();
+    if (!(await this.get(agentId))?.restartRecovery) return;
+    await this.queueRecordMutation(agentId, (existing) => {
+      if (!existing) throw new Error("Agent not found");
+      const { restartRecovery: _recovery, resumeOnStartup: _resume, ...record } = existing;
+      return {
+        ...record,
+        resumeOnStartup: false,
+        lastStatus: record.lastStatus === "error" ? "error" : "closed",
+      };
+    });
   }
 
   async markRestartRecoveryFailed(agentId: string, code: string): Promise<void> {

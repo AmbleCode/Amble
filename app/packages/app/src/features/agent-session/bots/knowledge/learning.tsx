@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type {
@@ -51,6 +51,7 @@ export function BotsLearningSetup({
   active,
   confirm,
   notify,
+  bare,
 }: {
   target: BotsKnowledgeTarget;
   ports: BotsLearningPanelPorts;
@@ -62,6 +63,8 @@ export function BotsLearningSetup({
     destructive?: boolean;
   }): Promise<boolean>;
   notify(message: string): void;
+  /** Drawn without its own section title, under a row that already names it. */
+  bare?: boolean;
 }) {
   const { t } = useTranslation();
   const translate = useRef(t);
@@ -262,44 +265,46 @@ export function BotsLearningSetup({
     },
     [status, busy, ports, target, confirm, notify, refresh, t],
   );
-  return (
-    <SettingsSection title={t("Learning model and schedule")}>
-      {!supported ? (
-        <Text style={styles.muted}>
-          {t(
-            "This computer needs Bots learning support. Existing proposals and export remain available.",
-          )}
-        </Text>
-      ) : (
-        <LearningSetupFields
-          active={active}
-          busy={busy}
-          dirty={dirty}
-          target={target}
-          ports={ports}
-          status={status}
-          agents={agents}
-          schedules={schedules}
-          selectedAgentId={selectedAgentId}
-          selectedScheduleId={selectedScheduleId}
-          agentDisplay={agentDisplay}
-          scheduleDisplay={scheduleDisplay}
-          model={model}
-          confirm={confirm}
-          notify={notify}
-          refresh={refresh}
-          prepare={prepare}
-          reviewSchedule={reviewSchedule}
-          save={save}
-          chooseAgent={chooseAgent}
-          chooseSchedule={chooseSchedule}
-          learningReady={learningReady}
-          learningOn={learningOn}
-          toggleLearning={toggleLearning}
-        />
+  const body = supported ? (
+    <LearningSetupFields
+      active={active}
+      busy={busy}
+      dirty={dirty}
+      target={target}
+      ports={ports}
+      status={status}
+      agents={agents}
+      schedules={schedules}
+      selectedAgentId={selectedAgentId}
+      selectedScheduleId={selectedScheduleId}
+      agentDisplay={agentDisplay}
+      scheduleDisplay={scheduleDisplay}
+      model={model}
+      confirm={confirm}
+      notify={notify}
+      refresh={refresh}
+      prepare={prepare}
+      reviewSchedule={reviewSchedule}
+      save={save}
+      chooseAgent={chooseAgent}
+      chooseSchedule={chooseSchedule}
+      learningReady={learningReady}
+      learningOn={learningOn}
+      toggleLearning={toggleLearning}
+    />
+  ) : (
+    <Text style={styles.muted}>
+      {t(
+        "This computer needs Bots learning support. Existing proposals and export remain available.",
       )}
-    </SettingsSection>
+    </Text>
   );
+  return <LearningFrame bare={bare}>{body}</LearningFrame>;
+}
+function LearningFrame({ bare, children }: { bare?: boolean; children: ReactNode }) {
+  const { t } = useTranslation();
+  if (bare) return <View style={styles.section}>{children}</View>;
+  return <SettingsSection title={t("Learning model and schedule")}>{children}</SettingsSection>;
 }
 interface LearningSetupFieldsProps {
   active: boolean;

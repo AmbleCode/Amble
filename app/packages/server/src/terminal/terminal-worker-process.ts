@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createTerminalReplayController } from "./terminal-replay.js";
 import { spawn } from "node:child_process";
 import { randomBytes, timingSafeEqual } from "node:crypto";
@@ -10,6 +11,7 @@ import { createTerminalManager } from "./terminal-manager.js";
 import { TerminalOutputCoalescer } from "./terminal-output-coalescer.js";
 import type { TerminalExitInfo, LocalTerminalSession } from "./terminal.js";
 import { attachFramedSocket, type FramedSocket } from "./terminal-worker-frames.js";
+import { killWindowsProcessTree } from "../utils/windows-tree-kill.js";
 import { createTerminalWorkerProcessInspector } from "./terminal-worker-processes.js";
 import {
   TERMINAL_WORKER_MARKER_ARG,
@@ -128,10 +130,14 @@ function runLauncher(argv: string[]): void {
     clearTimeout(timer);
     if (code !== 0 && child.exitCode === null && child.pid) {
       // A worker that never reported ready must not be left behind.
-      try {
-        process.kill(child.pid, "SIGKILL");
-      } catch {
-        // Already gone.
+      if (process.platform === "win32") {
+        void killWindowsProcessTree(child.pid).catch(() => undefined);
+      } else {
+        try {
+          process.kill(child.pid, "SIGKILL");
+        } catch {
+          // Already gone.
+        }
       }
     }
     child.unref();

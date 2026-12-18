@@ -1,5 +1,10 @@
 import { expect, test, vi } from "vitest";
 import { AccountController, type TrustedAccountAuthFlow } from "./controller.js";
+import {
+  publicBillingStatus,
+  type BillingTransport,
+} from "../../../integrations/supabase/billing.js";
+import { createAccountBillingHandler } from "./handlers.js";
 import type { AccountSignInMethod, AccountSignInMethodStorage } from "./sign-in-method.js";
 import { AccountStorageError, type AccountSavedSession, type AccountStorage } from "./storage.js";
 import type { AccountHostIdentities, AccountHostIdentityStorage } from "./host-identities.js";
@@ -67,7 +72,29 @@ function deferred<T>() {
   });
   return { promise, resolve };
 }
-function fixture(saved: AccountSavedSession | null = { hostId, projectUrl }) {
+test("desktop checkout forwards the founding offer through the account controller", async () => {
+  const request = vi.fn(async () => publicBillingStatus({ code: "BILLING_FOUNDING_UNAVAILABLE" }));
+  const f = fixture({ hostId, projectUrl, refreshToken: "saved-refresh" }, { request });
+  await f.controller.restore();
+  const handler = createAccountBillingHandler(f.controller, () => true);
+  await expect(
+    handler(null, { action: "checkout", interval: "month", tier: "premium", founding: true }),
+  ).resolves.toMatchObject({ code: "BILLING_FOUNDING_UNAVAILABLE" });
+  expect(request).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({
+      action: "checkout",
+      hostId,
+      interval: "month",
+      tier: "premium",
+      founding: true,
+    }),
+  );
+});
+
+function fixture(
+  saved: AccountSavedSession | null = { hostId, projectUrl },
+  billing?: BillingTransport,
+) {
   const writes: AccountSavedSession[] = [];
   const storage: AccountStorage = {
     read: vi.fn(async () => (saved ? { ...saved } : null)),
@@ -118,6 +145,7 @@ function fixture(saved: AccountSavedSession | null = { hostId, projectUrl }) {
   const controller = new AccountController({
     client,
     storage,
+    billing,
     hostIdentities,
     browserFlow,
     now: () => now,

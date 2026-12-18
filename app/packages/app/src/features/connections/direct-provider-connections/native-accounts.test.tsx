@@ -6,8 +6,7 @@ import { NativeAccounts } from "./native-accounts";
 
 const fixture = vi.hoisted(() => ({
   enabled: false,
-  copied: false,
-  models: true,
+  diagnostic: "",
   provider: "codex" as "codex" | "claude",
   patch: vi.fn(async (patch: { providers: Record<string, { enabled: boolean }> }) => {
     fixture.enabled = patch.providers.account.enabled;
@@ -32,24 +31,25 @@ function entries() {
       label: "Work",
       enabled: fixture.enabled,
       status: fixture.enabled ? "ready" : "disabled",
-      models: fixture.enabled && fixture.models ? [{ id: "model" }] : [],
+      models: fixture.enabled ? [{ id: "model" }] : [],
     },
   ];
 }
+const account = () => ({
+  id: "account",
+  provider: fixture.provider,
+  name: "Work",
+  enabled: fixture.enabled,
+  kind: "cli-account" as const,
+});
 const client = {
   setupProvider: fixture.setup,
-  providerKeys: async () => ({
-    entries: [
-      {
-        id: "account",
-        provider: fixture.provider,
-        name: "Work",
-        enabled: fixture.enabled,
-        kind: "cli-account",
-        ...(fixture.copied ? { copiedLogin: true } : {}),
-      },
-    ],
-  }),
+  providerKeys: vi.fn(async (input: { operation: string }) => ({
+    entries: [account()],
+    ...(input.operation === "verify-account" && fixture.diagnostic
+      ? { diagnostic: fixture.diagnostic }
+      : {}),
+  })),
 };
 vi.mock("@/components/ui/select-field", () => ({
   SelectField: ({
@@ -77,15 +77,23 @@ vi.mock("@/components/ui/select-field", () => ({
     </select>
   ),
 }));
+vi.mock("@/components/ui/form-field", () => ({
+  Field: ({ children }: { children: React.ReactNode }) => <label>{children}</label>,
+  FormTextInput: ({
+    placeholder,
+    onChangeText,
+  }: {
+    placeholder: string;
+    onChangeText: (value: string) => void;
+  }) => <input placeholder={placeholder} onChange={(event) => onChangeText(event.target.value)} />,
+}));
 vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => client }));
 vi.mock("@/hooks/use-providers-snapshot", () => ({
   useProvidersSnapshot: () => ({ entries: entries(), refresh: fixture.refresh }),
-  fetchProvidersSnapshot: async () => ({ entries: entries() }),
 }));
 vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({ patchConfig: fixture.patch }),
 }));
-vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({}) }));
 vi.mock("@/features/providers/provider-setup/use-installation", () => ({
   useProviderInstallation: (_host: string, provider: string) => {
     fixture.installationProvider = provider;
@@ -127,7 +135,8 @@ vi.mock("@/components/ui/button", () => ({
 beforeEach(() => {
   vi.stubGlobal("React", React);
   fixture.enabled = false;
-  fixture.models = true;
+  fixture.diagnostic = "";
+  client.providerKeys.mockClear();
   fixture.provider = "codex";
   fixture.patch.mockClear();
   fixture.refresh.mockClear();
@@ -137,10 +146,26 @@ beforeEach(() => {
   fixture.install.mockClear();
 });
 
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+async function addAccount(provider: "codex" | "claude") {
+  fixture.provider = provider;
+  const view = render(<NativeAccounts serverId="host" provider={provider} />);
+  const label = provider === "codex" ? "Codex" : "Claude";
+  const add = view.getByRole("button", { name: `Add ${label} account` });
+  await waitFor(() => expect((add as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(add);
+  fireEvent.change(view.getByPlaceholderText("Work or Personal"), { target: { value: "Work" } });
+  fireEvent.click(view.getByText("Save and sign in"));
+  return view;
+}
+
 test.each(["codex", "claude"] as const)(
-  "a named %s account offers the tool installer before sign-in, even before snapshot metadata arrives",
+  "a new %s account offers the tool installer before sign-in",
   async (provider) => {
-    fixture.provider = provider;
     fixture.missingTool = true;
     fixture.setup.mockResolvedValueOnce({
       installed: false,
@@ -149,83 +174,35 @@ test.each(["codex", "claude"] as const)(
       canLogin: false,
       instructions: "Missing CLI",
     });
-    const view = render(<NativeAccounts serverId="host" provider={provider} />);
-    fireEvent.click(await view.findByRole("button", { name: "Sign in and enable" }));
+    const view = await addAccount(provider);
     await view.findByText("Install and continue");
     expect(fixture.installationProvider).toBe(provider);
     expect(fixture.install).not.toHaveBeenCalled();
-    expect(fixture.patch).not.toHaveBeenCalled();
     expect(fixture.setup).toHaveBeenCalledWith("account", "check");
     fireEvent.click(view.getByText("Install and continue"));
     expect(fixture.install).toHaveBeenCalledOnce();
   },
 );
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
+
 test.each(["codex", "claude"] as const)(
-  "the production %s account row and setup sheet enable an inactive authenticated home before loading models",
+  "a signed-in new %s account is verified by the computer",
   async (provider) => {
-    fixture.provider = provider;
-    const view = render(<NativeAccounts serverId="host" provider={fixture.provider} />);
-    fireEvent.click(await view.findByRole("button", { name: "Sign in and enable" }));
+    await addAccount(provider);
     await waitFor(() =>
-      expect(fixture.patch).toHaveBeenCalledWith({ providers: { account: { enabled: true } } }),
+      expect(client.providerKeys).toHaveBeenCalledWith({
+        operation: "verify-account",
+        id: "account",
+      }),
     );
-    await view.findByText("Enabled");
-    expect(fixture.refresh).toHaveBeenCalledWith(["account"]);
-    fireEvent.click(await view.findByText("Done"));
-    await waitFor(() => expect(view.queryByRole("dialog")).toBeNull());
-    expect(fixture.enabled).toBe(true);
+    await waitFor(() => expect(fixture.refresh).toHaveBeenCalledWith(["account"]));
+    expect(fixture.patch).not.toHaveBeenCalled();
   },
 );
-test("the production account setup rolls activation back when no fresh models are available", async () => {
-  fixture.models = false;
-  const view = render(<NativeAccounts serverId="host" provider={fixture.provider} />);
-  fireEvent.click(await view.findByRole("button", { name: "Sign in and enable" }));
-  await view.findByText(/PROVIDER_SETUP_FAILED/);
-  expect(fixture.patch).toHaveBeenLastCalledWith({ providers: { account: { enabled: false } } });
-  expect(fixture.enabled).toBe(false);
+
+test("a failed verification keeps the sign-in sheet open", async () => {
+  fixture.diagnostic = "PROVIDER_ACCOUNT_SAVE_FAILED";
+  const view = await addAccount("codex");
+  await view.findByText(/PROVIDER_SETUP_FAILED|PROVIDER_ACCOUNT_SAVE_FAILED/);
   expect(view.queryByRole("dialog")).not.toBeNull();
-});
-
-test("icon actions retain disabling and the removal confirmation", async () => {
-  fixture.enabled = true;
-  const calls = vi.spyOn(client, "providerKeys");
-  try {
-    const view = render(<NativeAccounts serverId="host" />);
-    expect(await view.findByRole("button", { name: "Manage sign-in" })).toBeTruthy();
-    fireEvent.click(view.getByRole("button", { name: "Remove" }));
-    await waitFor(() =>
-      expect(fixture.confirm).toHaveBeenCalledWith(
-        expect.objectContaining({
-          destructive: true,
-          confirmLabel: "Remove",
-        }),
-      ),
-    );
-    expect(calls).toHaveBeenCalledTimes(1);
-    fireEvent.click(view.getByRole("button", { name: "Disable" }));
-    await view.findByRole("button", { name: "Sign in and enable" });
-    expect(fixture.patch).toHaveBeenCalledWith({ providers: { account: { enabled: false } } });
-    expect(view.queryByRole("button", { name: "Disable" })).toBeNull();
-  } finally {
-    calls.mockRestore();
-  }
-});
-
-test("a login copied from another computer is explained and removal stays explicit", async () => {
-  fixture.copied = true;
-  try {
-    const view = render(<NativeAccounts serverId="host" />);
-    await view.findByText(/Copied from another computer/);
-    expect(view.getByText(/Sign in on this computer/)).toBeTruthy();
-    expect(view.queryByText(/Use account from another computer/)).toBeNull();
-    // Nothing is removed until the owner presses Remove and confirms.
-    expect(view.getByRole("button", { name: "Remove" })).toBeTruthy();
-    expect(fixture.confirm).not.toHaveBeenCalled();
-  } finally {
-    fixture.copied = false;
-  }
+  expect(fixture.refresh).not.toHaveBeenCalled();
 });

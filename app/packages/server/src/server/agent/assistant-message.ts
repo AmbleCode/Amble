@@ -1,5 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentTimelineItem } from "./agent-sdk-types.js";
 import type { AgentTimelineRow } from "./agent-timeline-store-types.js";
+import { readsAsOneReplyWithFailure } from "../../features/agent-session/failed-reply/index.js";
 
 type MessageRow = Pick<AgentTimelineRow, "item" | "turnId">;
 type AssistantMessage = Extract<AgentTimelineItem, { type: "assistant_message" }>;
@@ -31,7 +33,7 @@ export function readLastAssistantMessage<Row extends MessageRow>(
 
   for (const row of newestFirst) {
     const { item, turnId } = row;
-    if (next && !continuesAssistantMessage(row, next)) {
+    if (next && !continuesAssistantMessage(row, next) && !readsAsOneReplyWithFailure(row, next)) {
       // A notice can interrupt a stream. Only a matching message ID can join chunks across it.
       if (
         item.type === "notification" &&

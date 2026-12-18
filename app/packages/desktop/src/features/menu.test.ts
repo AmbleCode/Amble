@@ -139,3 +139,47 @@ describe("main app Developer Tools", () => {
     windows.Window.focused = null;
   });
 });
+
+describe("Ctrl+R reservation in Reload menu item", () => {
+  it("omits CmdOrCtrl+R accelerator on non-Mac only while reserveCtrlR is true", () => {
+    for (const platform of ["win32", "linux"] as const) {
+      const unreserved = buildApplicationMenuTemplate(
+        { onNewWindow: vi.fn(), isTrustedRequest: () => true },
+        false,
+        platform,
+        false,
+      );
+      const reserved = buildApplicationMenuTemplate(
+        { onNewWindow: vi.fn(), isTrustedRequest: () => true },
+        false,
+        platform,
+        true,
+      );
+      const unreservedReload = (
+        unreserved.find((item) => item.label === "View")?.submenu as
+          | Electron.MenuItemConstructorOptions[]
+          | undefined
+      )?.find((item) => item.label === "Reload");
+      const reservedReload = (
+        reserved.find((item) => item.label === "View")?.submenu as
+          | Electron.MenuItemConstructorOptions[]
+          | undefined
+      )?.find((item) => item.label === "Reload");
+      expect(unreservedReload?.accelerator).toBe("CmdOrCtrl+R");
+      expect(reservedReload?.accelerator).toBeUndefined();
+    }
+
+    const macReserved = buildApplicationMenuTemplate(
+      { onNewWindow: vi.fn(), isTrustedRequest: () => true },
+      false,
+      "darwin",
+      true,
+    );
+    const macReload = (
+      macReserved.find((item) => item.label === "View")?.submenu as
+        | Electron.MenuItemConstructorOptions[]
+        | undefined
+    )?.find((item) => item.label === "Reload");
+    expect(macReload?.accelerator).toBe("CmdOrCtrl+R");
+  });
+});

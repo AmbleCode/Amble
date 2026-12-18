@@ -1,10 +1,7 @@
-import { useCallback, useRef } from "react";
+import { useRef } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { router } from "expo-router";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
-import { SettingsCard, SettingsRow } from "@/components/settings";
-import { Button } from "@/components/ui/button";
 import { AgUiProvidersSection } from "@/features/providers/ag-ui-settings";
 import { ContextHandoffSettings } from "@/features/conversations/context-handoff";
 import { ArtifactRetentionSettings } from "@/features/agent-session/agent-artifacts";
@@ -18,49 +15,15 @@ import { RetainedPanel, RetainedPanelActivity } from "@/components/retained-pane
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { useHosts, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
-import { buildSettingsHostSectionRoute, type HostSectionSlug } from "@/utils/host-routes";
 import { RealBrowserProfileCard } from "./real-browser-profile-card";
+import { ScreenAskCard } from "./screen-ask-card";
 import { MetadataGenerationPage } from "./metadata-generation-page";
-
-const RELATED_TOOLS = [
-  ["skills", "settings.hostSections.skills"],
-  ["terminals", "settings.hostSections.terminals"],
-] as const;
-
-function ToolSettingsLink({
-  serverId,
-  section,
-  labelKey,
-}: {
-  serverId: string;
-  section: HostSectionSlug;
-  labelKey: string;
-}) {
-  const { t } = useTranslation();
-  const open = useCallback(
-    () => router.push(buildSettingsHostSectionRoute(serverId, section)),
-    [serverId, section],
-  );
-  return (
-    <SettingsRow label={t(labelKey)}>
-      <Button
-        variant="outline"
-        size="sm"
-        onPress={open}
-        accessibilityLabel={t(labelKey)}
-        testID={`amble-tools-open-${section}`}
-      >
-        {t("settings.ambleTools.open")}
-      </Button>
-    </SettingsRow>
-  );
-}
 
 /**
  * The Amble Tools part of Tools & prompts: cross-computer access switches and tool setup. Agent
  * instructions, the Amble tools switch, browser tools and skills are the rows above it on the
  * same page. Other feature owners retain configuration and authority; this only composes their
- * sections and links to the dedicated pages.
+ * sections.
  */
 export function HostAmbleToolsSection({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
@@ -91,6 +54,9 @@ export function HostAmbleToolsSection({ serverId }: { serverId: string }) {
             <RealBrowserProfileCard />
           </View>
           <View style={settingsStyles.section}>
+            <ScreenAskCard />
+          </View>
+          <View style={settingsStyles.section}>
             <ComputerUseSettingsSection serverId={serverId} />
           </View>
           <ContextHandoffSettings serverId={serverId} />
@@ -100,18 +66,6 @@ export function HostAmbleToolsSection({ serverId }: { serverId: string }) {
             <MetadataGenerationPage serverId={serverId} />
           </RetainedPanel>
         </View>
-        <SettingsSection title={t("settings.ambleTools.relatedSettings")}>
-          <SettingsCard>
-            {RELATED_TOOLS.map(([section, labelKey]) => (
-              <ToolSettingsLink
-                key={section}
-                serverId={serverId}
-                section={section}
-                labelKey={labelKey}
-              />
-            ))}
-          </SettingsCard>
-        </SettingsSection>
       </View>
     </RetainedPanelActivity>
   );

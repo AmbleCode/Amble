@@ -389,7 +389,7 @@ function nativeCommitDetail({
             {copy("Back to blame")}
           </Button>
         ) : null}
-        <Text style={styles.title} selectable>
+        <Text style={styles.title} selectable testID="repository-commit-summary">
           {selected?.subject ?? state.selectedCommitSha}
         </Text>
         {selected ? (

@@ -8,7 +8,7 @@ import {
   isAllowedBrowserWebviewUrl,
   PendingBrowserWindowOpenRequests,
 } from "./window-open.js";
-import { PaseoBrowserWebviewRegistry } from "./registry.js";
+import { PaseoBrowserWebviewRegistry, type BrowserWorkspaceScope } from "./registry.js";
 
 export {
   BROWSER_NEW_TAB_REQUEST_EVENT,
@@ -16,6 +16,7 @@ export {
   decideBrowserWindowOpenRequest,
   PendingBrowserWindowOpenRequests,
 };
+export type { BrowserWorkspaceScope };
 
 const browserRegistry = new PaseoBrowserWebviewRegistry();
 
@@ -32,6 +33,7 @@ interface RegisteredBrowserWebContents extends BrowserWebContentsIdentity {
 
 interface AttachedBrowserRegistration {
   browserId: string;
+  serverId: string;
   workspaceId: string;
   webContentsId: number;
 }
@@ -97,6 +99,7 @@ export function registerAttachedPaseoBrowser(input: RegisterAttachedBrowserInput
   });
   browserRegistry.registerWorkspace({
     browserId: input.browserId,
+    serverId: input.serverId,
     workspaceId: input.workspaceId,
   });
   return true;
@@ -123,31 +126,32 @@ export function unregisterPaseoBrowserHost(hostWebContentsId: number): void {
   browserRegistry.unregisterHostWebContents(hostWebContentsId);
 }
 
-export function getPaseoBrowserWorkspaceId(browserId: string): string | null {
-  return browserRegistry.getWorkspaceId(browserId);
+export function getPaseoBrowserScope(browserId: string): BrowserWorkspaceScope | null {
+  return browserRegistry.getScope(browserId);
 }
 
-export function listRegisteredPaseoBrowserIdsForWorkspace(workspaceId: string): string[] {
-  return browserRegistry.listBrowserIdsForWorkspace(workspaceId);
+export function listRegisteredPaseoBrowserIdsForWorkspace(scope: BrowserWorkspaceScope): string[] {
+  return browserRegistry.listBrowserIdsForWorkspace(scope);
 }
 
 export function setWorkspaceActivePaseoBrowserId(input: {
   hostWebContentsId: number;
+  serverId: string;
   workspaceId: string;
   browserId: string | null;
 }): void {
   browserRegistry.setWorkspaceActiveBrowser(input);
 }
 
-export function getWorkspaceActivePaseoBrowserId(workspaceId: string): string | null {
-  return browserRegistry.getMostRecentActiveBrowserIdForWorkspace(workspaceId);
+export function getWorkspaceActivePaseoBrowserId(scope: BrowserWorkspaceScope): string | null {
+  return browserRegistry.getMostRecentActiveBrowserIdForWorkspace(scope);
 }
 
 export function getWorkspaceActivePaseoBrowserIdForHostWindow(
-  workspaceId: string,
+  scope: BrowserWorkspaceScope,
   hostWebContentsId: number,
 ): string | null {
-  return browserRegistry.getActiveBrowserIdForWorkspaceInHostWindow(hostWebContentsId, workspaceId);
+  return browserRegistry.getActiveBrowserIdForWorkspaceInHostWindow(hostWebContentsId, scope);
 }
 
 export function getPaseoBrowserWebContentsForHostWindow(

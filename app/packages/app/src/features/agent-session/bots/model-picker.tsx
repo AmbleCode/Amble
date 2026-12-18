@@ -22,13 +22,10 @@ function modelNotice(input: {
   count: number;
 }): string | null {
   if (!input.serverId) return "Choose a computer to see its models.";
-  if (!input.connected)
-    return "Connect this computer to choose a model. Your saved choice is retained.";
-  if (input.error) return "Could not load models. Open the picker to retry.";
-  if (!input.supported)
-    return "This computer does not support model discovery. Choose its model in the chat composer.";
-  if (!input.loading && !input.count)
-    return "No models are available on this computer. Set up a model connection in AI & Agents.";
+  if (!input.connected) return "Connect to choose. Choice is kept.";
+  if (input.error) return "Models didn't load. Reopen to retry.";
+  if (!input.supported) return "Choose the model in the chat.";
+  if (!input.loading && !input.count) return "No models on this computer.";
   return null;
 }
 
@@ -117,11 +114,7 @@ export function BotsModelPicker({
           {t("Choose model in composer")}
         </Button>
       )}
-      <Text style={styles.muted}>
-        {t(
-          "Applies to new chats with this specialist. Existing conversations keep their current model.",
-        )}
-      </Text>
+      <Text style={styles.muted}>{t("New chats only.")}</Text>
     </View>
   );
 }

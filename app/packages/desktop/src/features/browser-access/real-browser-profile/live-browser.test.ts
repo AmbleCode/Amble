@@ -31,6 +31,7 @@ describe.skipIf(!enabled)("real browser smoke", () => {
     const registry = new RealTabRegistry();
     try {
       const browserId = await registry.open({
+        serverId: "srv",
         workspaceId: "ws",
         url: "about:blank",
         httpUrl: handle.httpUrl,

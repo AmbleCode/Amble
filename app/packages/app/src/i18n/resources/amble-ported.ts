@@ -1,12 +1,15 @@
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
+import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
 import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
+import { chatExportResources } from "./chat-export";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
@@ -21,7 +24,10 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
+import { browserPressGuardResources } from "./browser-press-guard";
+import { browserPageResources } from "./browser-page";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -37,8 +43,11 @@ export const enPorted = {
   workspaceCleanup: workspaceCleanupResources["en"],
   botsPets: botsPetsResources["en"],
   chatHistory: chatHistoryResources["en"],
+  attachmentReader: attachmentReaderResources["en"],
   botsPersonMemory: botsPersonMemoryResources["en"],
   botsCheckIns: botsCheckInsResources["en"],
+  botsReviewDelegate: botsReviewDelegateResources["en"],
+  chatExport: chatExportResources["en"],
   activityAnswer: activityAnswerResources["en"],
   botsAppMemory: botsAppMemoryResources["en"],
   botsAskLog: botsAskLogResources["en"],
@@ -56,7 +65,10 @@ export const enPorted = {
   botsLearning: botsLearningResources["en"],
   botsTeach: botsTeachResources["en"],
   agentBrowserPreview: agentBrowserPreviewResources["en"],
+  agentDesktopPreview: agentDesktopPreviewResources["en"],
   browserAgentAccess: browserAgentAccessResources["en"],
+  browserPressGuard: browserPressGuardResources["en"],
+  browserPage: browserPageResources["en"],
   botsKnowledge: botsKnowledgeResources["en"],
   botsSettings: botsSettingsResources["en"],
   idleChatUnload: {
@@ -303,7 +315,7 @@ export const enPorted = {
     },
     sections: {
       activity: "Activity",
-      sharedApps: "Shared apps",
+      sharedApps: "Shared Content",
       yourProjects: "Your projects",
       backToProjects: "Back to your projects",
     },
@@ -901,7 +913,7 @@ export const arPorted = {
     },
     sections: {
       activity: "النشاط",
-      sharedApps: "التطبيقات المشتركة",
+      sharedApps: "المحتوى المشترك",
       yourProjects: "مشاريعك",
       backToProjects: "العودة إلى مشاريعك",
     },
@@ -1504,7 +1516,7 @@ export const esPorted = {
     },
     sections: {
       activity: "Actividad",
-      sharedApps: "Aplicaciones compartidas",
+      sharedApps: "Contenido compartido",
       yourProjects: "Tus proyectos",
       backToProjects: "Volver a tus proyectos",
     },
@@ -2112,7 +2124,7 @@ export const frPorted = {
     },
     sections: {
       activity: "Activité",
-      sharedApps: "Applications partagées",
+      sharedApps: "Contenu partagé",
       yourProjects: "Vos projets",
       backToProjects: "Retour à vos projets",
     },
@@ -2719,7 +2731,7 @@ export const jaPorted = {
     },
     sections: {
       activity: "アクティビティ",
-      sharedApps: "共有アプリ",
+      sharedApps: "共有コンテンツ",
       yourProjects: "あなたのプロジェクト",
       backToProjects: "プロジェクトに戻る",
     },
@@ -3321,7 +3333,7 @@ export const koPorted = {
     },
     sections: {
       activity: "활동",
-      sharedApps: "공유된 앱",
+      sharedApps: "공유 콘텐츠",
       yourProjects: "내 프로젝트",
       backToProjects: "내 프로젝트로 돌아가기",
     },
@@ -3925,7 +3937,7 @@ export const ptBRPorted = {
     },
     sections: {
       activity: "Atividade",
-      sharedApps: "Aplicativos compartilhados",
+      sharedApps: "Conteúdo compartilhado",
       yourProjects: "Seus projetos",
       backToProjects: "Voltar aos seus projetos",
     },
@@ -4530,7 +4542,7 @@ export const ruPorted = {
     },
     sections: {
       activity: "Активность",
-      sharedApps: "Общие приложения",
+      sharedApps: "Общий контент",
       yourProjects: "Ваши проекты",
       backToProjects: "Назад к проектам",
     },
@@ -5126,7 +5138,7 @@ export const zhCNPorted = {
     },
     sections: {
       activity: "活动",
-      sharedApps: "共享的应用",
+      sharedApps: "共享内容",
       yourProjects: "你的项目",
       backToProjects: "返回你的项目",
     },

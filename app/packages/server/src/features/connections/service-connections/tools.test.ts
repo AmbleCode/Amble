@@ -63,6 +63,38 @@ describe("agent connection context", () => {
     await expect(handler({}, {})).rejects.toThrow("denied");
   });
 
+  it("tells the agent each operation's params, and names the ones it left out", async () => {
+    const home = fixture.home();
+    createOAuthCredentialStore(home).write("google-calendar", {
+      accessToken: "synthetic",
+      expiresAt: Date.now() + 3600000,
+      scopes: [],
+      connectedAt: "2026-10-31T12:00:00.000Z",
+    });
+    const fetchImpl = vi.fn<typeof fetch>();
+    const service = fixture.service({
+      paseoHome: home,
+      clients: {},
+      isAuthorized: () => true,
+      fetchImpl,
+    });
+    const handlers = captureTools({ service, assertCurrent: () => {} });
+    const context = JSON.parse(textOf(await handlers.get("connections_get_context")!({}, {})));
+    expect(context.operations).toEqual({
+      "google-calendar": ["list_events(timeMin, timeMax, maxResults?)", "get_event(eventId)"],
+    });
+    const result = await handlers.get("connections_read")!(
+      { providerId: "google-calendar", operation: "list_events" },
+      {},
+    );
+    expect(JSON.parse(textOf(result))).toEqual({
+      status: "error",
+      code: "invalid_input",
+      message: "Missing: timeMin, timeMax. Expected list_events(timeMin, timeMax, maxResults?).",
+    });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   it("refuses an operation the service does not expose without a provider call", async () => {
     const service = fixture.service({
       paseoHome: fixture.home(),

@@ -102,13 +102,19 @@ function createSendRequestSession(
         : {},
     remoteProviderInitializationAdmission: () => undefined,
     prepareAgentMessage: vi.fn(async () => {}),
+    allowsAppAction: () => true,
     authorization: {
       allowsPermission: (permission: string) => {
         if (permission === "workspace.write") return options.allowsWorkspaceWrite ?? true;
         if (permission === "daemon.manage") return options.allowsDaemonManage ?? true;
         return true;
       },
+      allowsInbound: () => true,
     },
+    // The fixture sender is this computer's own owner, not a paired device.
+    assertRemotePromptAllowed: async () => {},
+    assertDeviceMaySpeakInto: async () => {},
+    localOwnerRequest: Reflect.get(Session.prototype, "localOwnerRequest"),
     managerHost,
     managerHostContext() {
       return this;
@@ -139,6 +145,8 @@ function createSendRequestSession(
         },
       ),
     },
+    // Under the agent limit, so a person's message starts at once.
+    agentMessages: { mustWaitForSlot: () => false },
     sessionLogger: { info: vi.fn(), trace: vi.fn(), warn: vi.fn(), error: vi.fn() },
     handleAgentRunError: vi.fn(),
     emit: (message: unknown) => replies.push(message),
@@ -336,7 +344,11 @@ describe("Session Manager prompt admission", () => {
       },
       agentStorage: { get: async () => null },
       providerSnapshotManager: {},
-      authorization: { allowsPermission: () => true },
+      allowsAppAction: () => true,
+      authorization: { allowsPermission: () => true, allowsInbound: () => true },
+      assertRemotePromptAllowed: async () => {},
+      assertDeviceMaySpeakInto: async () => {},
+      localOwnerRequest: Reflect.get(Session.prototype, "localOwnerRequest"),
       managerHost,
       managerHostContext() {
         return this;
@@ -634,7 +646,11 @@ describe("Session Manager prompt admission", () => {
       remoteTurnRunOptions: () => ({}),
       remoteProviderInitializationAdmission: () => undefined,
       prepareAgentMessage: vi.fn(async () => {}),
-      authorization: { allowsPermission: () => true },
+      allowsAppAction: () => true,
+      authorization: { allowsPermission: () => true, allowsInbound: () => true },
+      assertRemotePromptAllowed: async () => {},
+      assertDeviceMaySpeakInto: async () => {},
+      localOwnerRequest: Reflect.get(Session.prototype, "localOwnerRequest"),
       managerHost: managerHost.control,
       managerHostContext() {
         return this;

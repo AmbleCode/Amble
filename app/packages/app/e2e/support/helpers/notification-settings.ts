@@ -76,14 +76,21 @@ export async function installBrowserNotificationRecorder(page: Page): Promise<vo
 }
 
 /**
- * Reloads the app and waits until it has told the daemon this device is present.
+ * Loads the app and waits until it has told the daemon this device is present.
  *
  * The daemon shows an attention notification only on a client that has sent a
- * heartbeat. Settings render from local storage before the reloaded app connects,
- * so an agent that finishes right after the reload finds no present client and
- * no notification is shown.
+ * heartbeat. Settings render from local storage before the app connects, so an
+ * agent that finishes right after a load finds no present client and no
+ * notification is shown.
  */
 export async function reloadAndWaitForDevicePresence(page: Page): Promise<void> {
+  await loadAndWaitForDevicePresence(page, () => page.reload());
+}
+
+export async function loadAndWaitForDevicePresence(
+  page: Page,
+  load: () => Promise<unknown>,
+): Promise<void> {
   let presenceReported = false;
   const watchHeartbeats = (socket: WebSocket) => {
     socket.on("framesent", (frame) => {
@@ -94,7 +101,7 @@ export async function reloadAndWaitForDevicePresence(page: Page): Promise<void> 
   };
   page.on("websocket", watchHeartbeats);
   try {
-    await page.reload();
+    await load();
     await expect.poll(() => presenceReported).toBe(true);
   } finally {
     page.off("websocket", watchHeartbeats);

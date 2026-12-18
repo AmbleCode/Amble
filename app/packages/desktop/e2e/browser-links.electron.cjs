@@ -38,6 +38,21 @@ async function until(check, label) {
 }
 const settle = () => new Promise((resolve) => setTimeout(resolve, 500));
 
+const JS_CODE_STRING_ESCAPES = {
+  "<": "\\u003C",
+  ">": "\\u003E",
+  "/": "\\u002F",
+  "\u2028": "\\u2028",
+  "\u2029": "\\u2029",
+};
+
+function jsCodeString(value) {
+  return JSON.stringify(value).replace(
+    /[<>/\u2028\u2029]/g,
+    (character) => JS_CODE_STRING_ESCAPES[character] ?? character,
+  );
+}
+
 async function main() {
   await app.whenReady();
   const server = http.createServer((request, response) => {
@@ -93,6 +108,7 @@ async function main() {
   // Exactly what the app page sends when the webview attaches.
   const registration = attached.readAttachedBrowserInput({
     browserId: "browser-1",
+    serverId: "server-1",
     workspaceId: "workspace-1",
     webContentsId: guest.id,
   });
@@ -108,7 +124,7 @@ async function main() {
 
   const click = async (id, { button = "left", modifiers = [] } = {}) => {
     const point = await guest.executeJavaScript(
-      `(() => { const r = document.getElementById(${JSON.stringify(id)}).getBoundingClientRect();
+      `(() => { const r = document.getElementById(${jsCodeString(id)}).getBoundingClientRect();
         return { x: Math.round(r.x + 10), y: Math.round(r.y + 10) }; })()`,
     );
     guest.focus();

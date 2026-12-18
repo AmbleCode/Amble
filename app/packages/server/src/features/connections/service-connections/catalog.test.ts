@@ -67,11 +67,13 @@ describe("Connections production tool wiring", () => {
       } as Agent | null,
       permissions: ["daemon.manage", "workspace.read", "workspace.write", "hub.execute"],
       developer: undefined as { projectIds: string[] } | undefined,
+      localTurn: null as object | null,
     };
     const getAgent = vi.fn((id: string) => (id === "caller" ? state.agent : null));
     const port = createServiceConnectionToolPort({
       paseoHome: home,
       getAgent,
+      getLocalOwnerTurn: () => state.localTurn,
       isRemoteProvider: (provider) => provider === "remote-model",
       requirePrincipal: (id) => {
         if (id !== "owner-device") throw new Error("unknown principal");
@@ -233,15 +235,40 @@ describe("Connections production tool wiring", () => {
     },
   );
 
-  it("admits only an explicit host-stamped local origin when no device owner is present", async () => {
+  it("admits an unowned chat only while a turn the local owner started is running", async () => {
     const f = await setup();
     f.state.agent!.owner = undefined;
-    await expect(f.catalog.executeTool("connections_get_context", {})).rejects.toThrow(
-      "CONNECTIONS_ACCESS_DENIED",
-    );
-    f.state.agent!.restartRecovery = { principalId: "local-owner" };
-    expect((await f.catalog.executeTool("connections_get_context", {})).isError).not.toBe(true);
+    const call = () => f.catalog.executeTool("connections_get_context", {});
+    await expect(call()).rejects.toThrow("CONNECTIONS_ACCESS_DENIED");
+    f.state.agent!.restartRecovery = {};
+    await expect(call()).rejects.toThrow("CONNECTIONS_ACCESS_DENIED");
+    f.state.localTurn = {};
+    const result = await call();
+    expect(result.isError).not.toBe(true);
+    // A later turn, even another owner turn, does not inherit this result.
+    f.state.localTurn = {};
+    expect(() => assertPaseoToolOutputCurrent(result)).toThrow();
+    f.state.localTurn = null;
+    await expect(call()).rejects.toThrow("CONNECTIONS_ACCESS_DENIED");
   });
+
+  it.each(["limited-device-turn", "unknown-device-turn", "limited-device-owner"])(
+    "does not lend the local owner's access to a %s",
+    async (kind) => {
+      const f = await setup();
+      f.state.localTurn = {};
+      f.state.permissions = ["workspace.read"];
+      if (kind !== "limited-device-owner") {
+        f.state.agent!.owner = undefined;
+        f.state.agent!.restartRecovery = {
+          principalId: kind === "limited-device-turn" ? "owner-device" : "someone-else",
+        };
+      }
+      await expect(f.catalog.executeTool("connections_get_context", {})).rejects.toThrow(
+        "CONNECTIONS_ACCESS_DENIED",
+      );
+    },
+  );
 
   it("lists and invokes over MCP with the same owner and egress checks", async () => {
     const f = await setup();

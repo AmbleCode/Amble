@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AgentQueueCollection, type PaseoAgentQueueItem, type SyncStatus } from "@getpaseo/client";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { ActiveTurnBehavior } from "@getpaseo/protocol/messages";
@@ -7,15 +8,21 @@ import {
   hostRuntimeSyncHost,
   type SyncClient,
 } from "@/sync";
-import { optimisticPromoteAgentQueueItem, optimisticRemoveAgentQueueItem } from "./overlays";
+import {
+  optimisticMoveAgentQueueItem,
+  optimisticPromoteAgentQueueItem,
+  optimisticRemoveAgentQueueItem,
+} from "./overlays";
 
 type AgentQueueClient = SyncClient &
-  Pick<DaemonClient, "withdrawAgentQueueItem" | "promoteAgentQueueItem">;
+  Pick<DaemonClient, "withdrawAgentQueueItem" | "promoteAgentQueueItem" | "moveAgentQueueItem">;
 
 export interface AgentQueueSnapshot {
   status: SyncStatus;
   /** The host waits for Send now or the next prompt before it sends these. */
   held: boolean;
+  /** The host's agent limit is holding the next message back until a slot frees. */
+  waiting?: boolean;
   /** Admission order. The first row is sent next. */
   items: readonly PaseoAgentQueueItem[];
   /** Rows with a command or optimistic enqueue in flight. */
@@ -58,6 +65,7 @@ export function createAgentQueueModel({
         snapshot: {
           status: source.status,
           held: source.data?.meta.held ?? false,
+          ...(source.data?.meta.waiting ? { waiting: true } : {}),
           items: source.data?.items ?? [],
           busy: mergeSets(busy, source.pending),
         },
@@ -129,6 +137,25 @@ export function createAgentQueueModel({
         if (result.withdrawn) optimisticRemoveAgentQueueItem(client, agentId, messageId).commit();
         return result;
       }),
+    /**
+     * Sends `messageId` before `beforeMessageId`, or last when that is null. Rows stay usable
+     * while it is in flight, so it does not mark one busy. Null when the row cannot move.
+     */
+    move: async (messageId: string, beforeMessageId: string | null) => {
+      const row = getSnapshot().items.find((entry) => entry.id === messageId);
+      if (!row || row.state === "dispatching") return null;
+      const client = connected();
+      const overlay = optimisticMoveAgentQueueItem(client, agentId, messageId, beforeMessageId);
+      try {
+        const result = await client.moveAgentQueueItem(agentId, messageId, beforeMessageId);
+        if (result.moved) overlay.commit();
+        else overlay.rollback();
+        return result;
+      } catch (error) {
+        overlay.rollback();
+        throw error;
+      }
+    },
     promote: (messageId: string, activeTurnBehavior: ActiveTurnBehavior) =>
       command(messageId, async (client) => {
         const overlay = optimisticPromoteAgentQueueItem(client, agentId, messageId);

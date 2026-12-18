@@ -207,7 +207,7 @@ const groupPolicyOptions = [
   { id: "allowlist", value: "allowlist" as const, label: "Only listed channels" },
   { id: "disabled", value: "disabled" as const, label: "Ignore groups and channels" },
 ];
-const platformName = (value: string) =>
+export const channelPlatformName = (value: string) =>
   platforms.find((platform) => platform.value === value)?.label ?? value;
 
 export function ChannelAgentSection({ serverId }: { serverId: string | null }) {
@@ -433,7 +433,7 @@ function SavedChannelConnection({
   return (
     <>
       <SettingsRow
-        label={platformName(connection.platform)}
+        label={channelPlatformName(connection.platform)}
         labelIcon={mark}
         stackOnCompact
         hint={
@@ -456,7 +456,9 @@ function SavedChannelConnection({
             size={size}
             disabled={disabled}
             onPress={replaceCredentials}
-            accessibilityLabel={"Replace " + platformName(connection.platform) + " credentials"}
+            accessibilityLabel={
+              "Replace " + channelPlatformName(connection.platform) + " credentials"
+            }
           >
             Replace credentials
           </Button>
@@ -465,7 +467,7 @@ function SavedChannelConnection({
             size={size}
             disabled={disabled}
             onPress={remove}
-            accessibilityLabel={"Disconnect " + platformName(connection.platform)}
+            accessibilityLabel={"Disconnect " + channelPlatformName(connection.platform)}
           >
             Disconnect
           </Button>
@@ -473,7 +475,7 @@ function SavedChannelConnection({
       </SettingsRow>
       {pairingEnabled ? (
         <SettingsRow
-          label={platformName(connection.platform) + " pairing requests"}
+          label={channelPlatformName(connection.platform) + " pairing requests"}
           stackOnCompact
           hint={
             (connection.pendingPairingCount ?? 0) === 0
@@ -486,7 +488,9 @@ function SavedChannelConnection({
             size={size}
             disabled={disabled}
             onPress={reviewPairing}
-            accessibilityLabel={"Review " + platformName(connection.platform) + " pairing requests"}
+            accessibilityLabel={
+              "Review " + channelPlatformName(connection.platform) + " pairing requests"
+            }
           >
             Review requests
           </Button>
@@ -705,7 +709,7 @@ function ChannelConnectionEditor({
   );
   const displays = useMemo(
     () => ({
-      platform: { label: platformName(draft.platform) },
+      platform: { label: channelPlatformName(draft.platform) },
       mode: { label: targetLabel(draft.mode, draft.toBot) },
       bot: draft.botAgentId
         ? {
@@ -1001,7 +1005,7 @@ function ChannelConnectionEditor({
         <View style={styles.review}>
           <Text style={settingsStyles.rowTitle}>Review access on this computer</Text>
           <Text style={settingsStyles.rowHint}>
-            {platformName(draft.platform)} ·{" "}
+            {channelPlatformName(draft.platform)} ·{" "}
             {draft.toBot
               ? `Bot ${displays.bot?.label ?? ""}, direct messages only`
               : `${draft.provider} · ${

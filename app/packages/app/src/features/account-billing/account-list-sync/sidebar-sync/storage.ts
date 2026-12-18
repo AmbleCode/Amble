@@ -6,6 +6,10 @@ const schema = z.object({
   sourceId: z.string().min(1).max(200),
   entries: z.record(z.string().min(1).max(2048), SidebarSyncEntrySchema),
   hasSynced: z.boolean().optional(),
+  /** This device has offered the pins and order it held before they joined this document. */
+  listsOffered: z.boolean().optional(),
+  /** Accounts whose older account-saved pins and order this device has already copied down. */
+  copiedAccounts: z.array(z.string()).optional(),
 });
 export type SavedSidebarSync = z.infer<typeof schema>;
 

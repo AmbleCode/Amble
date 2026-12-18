@@ -220,7 +220,13 @@ export interface ChordsCallerIdentity {
   dotId: string | null;
   name: string | null;
   instructions: string | null;
+  /** Set for a project Coordinator: the project it may read without being listed as a member. */
+  coordinatesProjectId?: string;
 }
+
+/** The code stays first so callers that match on it keep working. */
+const NOT_MEMBER =
+  "BOT_AGENT_SETUP_DENIED: a Bot or project Coordinator may change only a project it belongs to.";
 
 export interface ChordsProjectMemberRow {
   agentId: string;
@@ -289,7 +295,7 @@ export function registerChordsStructureTools(options: {
         if (identity.kind === "bot" && projectId) {
           const project = document.projects.find((row) => row.id === projectId);
           if (!project || !project.dotIds.includes(identity.dotId ?? "")) {
-            throw new Error("BOT_AGENT_SETUP_DENIED");
+            throw new Error(NOT_MEMBER);
           }
         }
         const withRow =
@@ -338,7 +344,7 @@ export function registerChordsStructureTools(options: {
       const project = state.document.projects.find((row) => row.id === parsed.data.projectId);
       if (!project) throw new ChordsBotAssignmentError("CHORDS_BOT_PROJECT_NOT_FOUND");
       if (identity.kind === "bot" && !project.dotIds.includes(identity.dotId ?? "")) {
-        throw new Error("BOT_AGENT_SETUP_DENIED");
+        throw new Error(NOT_MEMBER);
       }
       const accessible = new Map(
         (await listBots(identity.agentId)).map((row) => [row.agentId, row]),
@@ -385,7 +391,7 @@ export function registerChordsStructureTools(options: {
     {
       title: "Check a Bot project",
       description:
-        "Read one Bots project or every visible project with its member Bots and their current agent status. A Bot sees only projects it belongs to; an owner agent sees every project. Reading grants no Space page, conversation or host access, and status is the agent's real reported state, not a progress claim.",
+        "Read one Bots project or every visible project with its member Bots and their current agent status. A Bot sees only projects it belongs to; a project Coordinator also sees the project it coordinates (marked coordinates); an owner agent sees every project. Reading grants no Space page, conversation or host access, and status is the agent's real reported state, not a progress claim.",
       inputSchema: ChordsProjectStatusInputSchema,
     },
     async (raw) => {
@@ -397,8 +403,10 @@ export function registerChordsStructureTools(options: {
       const byDotId = new Map(rows.map((row) => [row.dotId, row]));
       const visible =
         identity.kind === "bot"
-          ? state.document.projects.filter((project) =>
-              project.dotIds.includes(identity.dotId ?? ""),
+          ? state.document.projects.filter(
+              (project) =>
+                project.id === identity.coordinatesProjectId ||
+                project.dotIds.includes(identity.dotId ?? ""),
             )
           : state.document.projects;
       if (parsed.data.projectId && !visible.some((row) => row.id === parsed.data.projectId)) {
@@ -418,6 +426,7 @@ export function registerChordsStructureTools(options: {
             spaceName:
               state.document.spaces.find((space) => space.id === project.spaceId)?.name ?? null,
             mine: identity.kind === "bot" && project.dotIds.includes(identity.dotId ?? ""),
+            coordinates: project.id === identity.coordinatesProjectId,
             members: project.dotIds.flatMap((dotId) => {
               const row = byDotId.get(dotId);
               return row

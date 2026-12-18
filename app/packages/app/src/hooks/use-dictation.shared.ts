@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AudioCaptureStartFailure } from "@/audio";
 import { i18n } from "@/i18n/i18next";
-import { managedVoiceFailureMessage } from "@/features/voice/managed-voice";
 
 export type DictationStatus = "idle" | "recording" | "paused" | "waiting" | "uploading" | "failed";
 
@@ -40,10 +39,6 @@ export const DURATION_TICK_MS = 1000;
 export const PCM_DICTATION_FORMAT = "audio/pcm;rate=16000;bits=16";
 
 export const toError = (error: unknown): Error => {
-  const managedMessage = managedVoiceFailureMessage(error);
-  if (managedMessage) {
-    return new Error(managedMessage);
-  }
   if (error instanceof Error) {
     return error;
   }

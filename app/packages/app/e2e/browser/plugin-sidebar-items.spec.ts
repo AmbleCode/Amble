@@ -50,28 +50,25 @@ async function qaScreenshot(page: Page, name: string, area?: Locator) {
 }
 
 /**
- * Footer rows span the footer's width above its fixed controls: the icon line on a phone, Add
- * project on a wide window. A wide footer has no icon line to match, and Add project sits a step
- * inside the rows, so there the rows are measured against the footer's 8px row rail.
+ * Docked footer rows sit below the footer's separator, so they are measured against the footer's
+ * 8px row rail. A phone lists them in the More sheet, which needs no rail check.
  */
 async function expectFooterRow(page: Page, row: Locator) {
-  const bottomLine = page.locator('[data-testid="sidebar-footer-bottom-line"]:visible');
-  // Polled: on compact the drawer is still sliding in when the row first shows.
   await expect
     .poll(async () => {
-      const compact = (await bottomLine.count()) > 0;
-      const below = compact ? bottomLine : visibleTestId(page, "sidebar-add-project");
-      const rail = compact ? bottomLine : visibleTestId(page, "sidebar-footer");
-      const inset = compact ? 0 : 8;
+      const above = visibleTestId(page, "sidebar-footer-separator");
+      const rail = visibleTestId(page, "sidebar-footer");
+      const inset = 8;
       const line = (await rail.boundingBox())!;
+      const separator = (await above.boundingBox())!;
       const box = (await row.boundingBox())!;
       return {
-        aboveBottomLine: box.y + box.height <= (await below.boundingBox())!.y,
+        belowSeparator: box.y >= separator.y + separator.height,
         alignedLeft: Math.abs(box.x - (line.x + inset)) < 1,
         alignedRight: Math.abs(box.x + box.width - (line.x + line.width - inset)) < 1,
       };
     })
-    .toEqual({ aboveBottomLine: true, alignedLeft: true, alignedRight: true });
+    .toEqual({ belowSeparator: true, alignedLeft: true, alignedRight: true });
 }
 
 function botRow(page: Page, rowId: string): Locator {
@@ -144,7 +141,7 @@ async function nextAlertsObservation(page: Page, previous: string | null): Promi
 }
 
 function sidebarFooter(page: Page): Locator {
-  return visibleTestId(page, "sidebar-add-project").locator("xpath=..");
+  return visibleTestId(page, "sidebar-footer");
 }
 
 function isPluginCatalogResponse(message: string | Buffer): boolean {
@@ -189,27 +186,24 @@ test.describe("Plugin sidebar items", () => {
     await cleanup();
   });
 
-  test("a short compact sidebar keeps workspaces usable while navigation scrolls", async ({
-    page,
-  }) => {
+  test("a short compact sidebar reaches plugin navigation through More", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 600 });
     await gotoAppShell(page);
     await approveSidebarPluginsInUi(page);
     await page.getByRole("button", { name: "Open menu", exact: true }).first().click();
-    await expect(botRow(page, "status")).toBeAttached();
     const workspace = visibleTestId(page, `sidebar-workspace-row-${getServerId()}:${workspaceId}`);
     await expect(workspace).toBeInViewport({ ratio: 1 });
 
-    await test.step("scrolling navigation reaches its last row without moving workspaces", async () => {
-      const before = await boxOf(workspace);
-      await visibleTestId(page, "sidebar-global-new-workspace").hover();
-      await page.mouse.wheel(0, 800);
-      await expect(botRow(page, "status")).toBeInViewport({ ratio: 1 });
-      await expect(workspace).toBeInViewport({ ratio: 1 });
-      expect((await boxOf(workspace)).y).toBe(before.y);
+    await test.step("the More sheet reaches the last navigation row", async () => {
+      await visibleTestId(page, "sidebar-more").click();
+      await botRow(page, "status").scrollIntoViewIfNeeded();
       await botRow(page, "status").click();
       await expect(page.getByText("Bot status details", { exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Close bot status", exact: true }).click();
+      // The popover came up over More, which is still there once it goes.
+      const more = page.getByTestId("sidebar-mobile-more-content");
+      await more.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(more).toBeHidden();
     });
 
     await test.step("the workspace still opens and closes the sidebar", async () => {
@@ -224,17 +218,18 @@ test.describe("Plugin sidebar items", () => {
   test("a short desktop sidebar keeps workspaces usable while navigation scrolls", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 400 });
+    await page.setViewportSize({ width: 1280, height: 370 });
     await gotoAppShell(page);
     await approveSidebarPluginsInUi(page);
     await expect(botRow(page, "status")).toBeAttached();
     const workspace = visibleTestId(page, `sidebar-workspace-row-${getServerId()}:${workspaceId}`);
     await expect(workspace).toBeInViewport({ ratio: 1 });
-    await expect(botRow(page, "status")).not.toBeInViewport();
+    // Clipped by the navigation's scroll area: part of the row may show, all of it may not.
+    await expect(botRow(page, "status")).not.toBeInViewport({ ratio: 1 });
 
     await test.step("navigation stays within half the sidebar", async () => {
       const nav = await boxOf(visibleTestId(page, "sidebar-nav-scroll"));
-      expect(nav.height).toBeLessThanOrEqual(400 / 2 + 1);
+      expect(nav.height).toBeLessThanOrEqual(370 / 2 + 1);
     });
 
     await test.step("scrolling navigation reaches its last row without moving workspaces", async () => {
@@ -359,10 +354,11 @@ test.describe("Plugin sidebar items", () => {
     await test.step("on a compact layout the popover is a bottom sheet", async () => {
       await page.setViewportSize(COMPACT);
       await page.getByRole("button", { name: "Open menu", exact: true }).first().click();
+      await visibleTestId(page, "sidebar-more").click();
       const compactSync = footerItem(page, SHOWCASE_PLUGIN_ID, "sync");
+      await compactSync.scrollIntoViewIfNeeded();
       await expect(compactSync).toBeInViewport();
-      await expectFooterRow(page, compactSync);
-      // The compact nav block is capped at half the sidebar and scrolls past it.
+      // The More sheet scrolls to the plugin's navigation row.
       const compactDeploys = headerRow(page, SHOWCASE_PLUGIN_ID, "deploys");
       await compactDeploys.scrollIntoViewIfNeeded();
       await expect(compactDeploys).toBeInViewport();
@@ -425,9 +421,7 @@ test.describe("Plugin sidebar items", () => {
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
     await approveSidebarPluginsInUi(page);
-    // The phone sidebar draws New as a row with its hint; wide windows put it in a tooltip.
-    await page.setViewportSize(NARROW);
-    await openCompactSidebar(page);
+    // The wide project sidebar's New row shows its shortcut on hover.
     const newWorkspace = visibleTestId(page, "sidebar-global-new-workspace");
     await expect(newWorkspace).toBeVisible({ timeout: 30_000 });
     await newWorkspace.hover();
@@ -463,15 +457,13 @@ test.describe("Plugin sidebar items", () => {
       await expect(entry.locator("svg")).toHaveCount(1);
       entryIcon = await entry.locator("svg").innerHTML();
       await expect(headerRow(page, LEGACY_PLUGIN_ID, "hidden")).toHaveCount(0);
-      // A wide window draws plugin rows under New Chat; their order against New shows on a phone.
+      // A wide window draws plugin rows under New Chat. The phone's More sheet lists them among the
+      // app's own destinations, where the saved row comes before the ones saved without it.
       await page.setViewportSize(NARROW);
       await openCompactSidebar(page);
-      const entryBox = (await entry.boundingBox())!;
-      const newWorkspaceBox = (await visibleTestId(
-        page,
-        "sidebar-global-new-workspace",
-      ).boundingBox())!;
-      expect(entryBox.y).toBeLessThan(newWorkspaceBox.y);
+      await visibleTestId(page, "sidebar-more").click();
+      await expectListedAboveSchedules(page, entry);
+      await page.keyboard.press("Escape");
       await page.setViewportSize(WIDE);
     });
 
@@ -622,10 +614,10 @@ test.describe("Plugin sidebar items", () => {
     await test.step("the compact sidebar shows the same group", async () => {
       await page.setViewportSize(COMPACT);
       await page.getByRole("button", { name: "Open menu", exact: true }).first().click();
+      await visibleTestId(page, "sidebar-more").click();
+      await botRow(page, "bot-1").scrollIntoViewIfNeeded();
       await expect(botRow(page, "bot-1")).toBeInViewport();
-      // Navigation scrolls within its half: Amble's own rows put the last one below the fold.
-      await visibleTestId(page, "sidebar-global-new-workspace").hover();
-      await page.mouse.wheel(0, 800);
+      await botRow(page, "status").scrollIntoViewIfNeeded();
       await expect(botRow(page, "status")).toBeInViewport();
       await qaScreenshot(page, "phase6-compact-sidebar-bots");
     });
@@ -681,3 +673,14 @@ test.describe("Plugin sidebar items", () => {
     });
   });
 });
+
+/** The More sheet is still sliding up when it first appears, so measure until it has settled. */
+async function expectListedAboveSchedules(page: Page, row: Locator): Promise<void> {
+  const schedules = page
+    .getByTestId("sidebar-mobile-more-content")
+    .getByTestId("sidebar-schedules");
+  await expect(async () => {
+    const [rowBox, schedulesBox] = await Promise.all([row.boundingBox(), schedules.boundingBox()]);
+    expect(rowBox!.y).toBeLessThan(schedulesBox!.y);
+  }).toPass();
+}

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import QRCode from "qrcode";
 import Svg, { Rect } from "react-native-svg";
 import { shareableInvitationLink } from "@/features/pairing/invitation-link/relay-link";
@@ -15,6 +16,7 @@ export function OwnerInvitationQr({
   invitation: string;
   compact?: boolean;
 }) {
+  const { t } = useTranslation();
   const size = compact ? 220 : 280;
   // The QR carries the https landing link: a scan always has a usable page
   // (browser + download) even when the app is not installed. The in-app
@@ -44,8 +46,8 @@ export function OwnerInvitationQr({
           viewBox={`-4 -4 ${modules.size + 8} ${modules.size + 8}`}
           accessibilityLabel={
             link.startsWith("lyre://owner-lan#pin=")
-              ? "Host verification QR code"
-              : "Full Access invitation QR code"
+              ? t("deviceList.hostQr.label")
+              : t("deviceList.add.qrLabel")
           }
         >
           <Rect x={-4} y={-4} width={modules.size + 8} height={modules.size + 8} fill="white" />
@@ -57,8 +59,8 @@ export function OwnerInvitationQr({
       {!compact ? (
         <Text style={captionStyle}>
           {link.startsWith("lyre://owner-lan#pin=")
-            ? "This verifies the host identity. Pairing also requires the six-digit code shown on the host."
-            : "Scan this code in Amble within five minutes. It grants full host access."}
+            ? t("deviceList.hostQr.caption")
+            : t("deviceList.add.qrCaption")}
         </Text>
       ) : null}
     </View>

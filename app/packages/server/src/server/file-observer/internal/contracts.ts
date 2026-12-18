@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { FileChangeType, FileObserverDiagnostics } from "../index.js";
 
 export interface ObserverMetrics extends Omit<
@@ -28,6 +29,7 @@ export interface ObservationBackend {
 
 export interface ObservationHost {
   root: string;
+  precision: "exact" | "changes";
   metrics: ObserverMetrics;
   isActive(): boolean;
   isIgnored(path: string): boolean;

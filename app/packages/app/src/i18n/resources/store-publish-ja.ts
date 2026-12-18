@@ -1,5 +1,6 @@
 /** Japanese translation for the mobile (Google Play / App Store) Publish workflow. */
 export const storePublishJa = {
+  loadingLocal: "ローカルビルドの設定を読み込み中…",
   title: "公開",
   unavailable:
     "この接続では公開できません。コンピューターの所有者に「公開」を許可するよう依頼してください。",

@@ -6,6 +6,8 @@ import {
   planMonthlyPrice,
   referralAmountForTier,
   publicBillingStatus,
+  foundingCancelWarning,
+  foundingMemberCents,
 } from "./billing-status";
 
 describe("held tier projection", () => {
@@ -243,5 +245,20 @@ describe("billing portal availability", () => {
     // The reply is parsed again after it crosses to the app.
     expect(publicBillingStatus(publicBillingStatus({})).store).toBeUndefined();
     expect(publicBillingStatus(publicBillingStatus({ store: null })).store).toBeNull();
+  });
+});
+
+describe("founding price (2026-12-17)", () => {
+  const read = (founding: unknown) => publicBillingStatus({ enabled: true, founding }).founding;
+  it("keeps a sound offer or membership and drops anything else", () => {
+    expect(read({ priceCents: 800, limit: 100, member: false, remaining: 5 })?.remaining).toBe(5);
+    expect(read({ priceCents: 800, limit: 100, member: true })?.member).toBe(true);
+    expect(read({ priceCents: 800, limit: 100, member: false, remaining: 0 })).toBeUndefined();
+    expect(read({ priceCents: -1, limit: 100, member: true })).toBeUndefined();
+    expect(read(null)).toBeUndefined();
+  });
+  it("warns only a founding member about losing the price", () => {
+    expect(foundingMemberCents({ founding: null })).toBeNull();
+    expect(foundingCancelWarning(800)).toContain("$8 a month");
   });
 });

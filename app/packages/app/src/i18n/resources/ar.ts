@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { heldQueueResources } from "./held-queue";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
 import { dependencyAlertsResources } from "./dependency-alerts";
@@ -8,6 +9,7 @@ import { pluginSettings } from "./plugin-settings";
 export const ar: TranslationResources = {
   dependencyAlerts: dependencyAlertsResources["ar"],
   publicLinks: publicLinkResources["ar"],
+  heldQueue: heldQueueResources.ar,
   pluginCombobox: {
     searching: "جارٍ البحث…",
     empty: "لا توجد نتائج",
@@ -53,6 +55,7 @@ export const ar: TranslationResources = {
       search: "يبحث",
       select: "يختار",
       selectAll: "تحديد الكل",
+      restart: "إعادة التشغيل",
     },
     placeholders: {
       search: "يبحث...",
@@ -223,6 +226,8 @@ export const ar: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "أزل المرفقات لتشغيل الأمر /{{command}}.",
       failedToSend: "فشل في إرسال الرسالة",
+      remoteAccountNeedsManagement:
+        "يحتاج هذا الجهاز إلى إدارة المضيف لاستخدام ذلك الحساب على هذا الكمبيوتر. امنحها في Amble ضمن الإعدادات > الأجهزة.",
       failedToCreateAgent: "فشل في إنشاء الوكيل",
       noHostSelected: "لم يتم تحديد مضيف",
       initialPromptRequired: "مطلوب موجه الأولي",
@@ -239,6 +244,7 @@ export const ar: TranslationResources = {
     clientCommands: {
       archiveAgent: "أرشفة الوكيل الحالي",
       freshDraft: "أرشفة هذا الوكيل وابدأ مسودة جديدة",
+      sideQuestion: "اطرح سؤالاً جانبياً دون إضافته إلى هذه المحادثة",
       sendLater: "ضع هذه الرسالة في قائمة الانتظار لوقت محدد أو عند عودة الاستخدام",
     },
     github: {
@@ -579,8 +585,10 @@ export const ar: TranslationResources = {
     linkActions: {
       openInPaseo: "فتح في Amble",
       openInDefaultBrowser: "فتح في المتصفح الافتراضي",
+      openInExternalApp: "فتح في تطبيق خارجي",
       copyLink: "نسخ الرابط",
       linkCopiedLabel: "الرابط",
+      openFailed: "تعذر فتح الرابط",
     },
     fileActions: {
       revealInFiles: "إظهار في الملفات",
@@ -1283,6 +1291,10 @@ export const ar: TranslationResources = {
         generic: "قم بإعداد {{brand}} على هذا المضيف لاستخدام ميزاته.",
       },
     },
+    status: {
+      serviceRunning: "الخدمة {{name}} قيد التشغيل",
+      serviceUnhealthy: "الخدمة {{name}} غير سليمة",
+    },
   },
   workspaceLabels: {
     title: "التسميات",
@@ -1339,6 +1351,13 @@ export const ar: TranslationResources = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "مساحات العمل",
+      new: "جديد",
+      more: "المزيد",
+      activity: "العمل والنشاط",
+      manage: "إدارة",
+    },
     view: {
       failed: "تعذر تحميل عرض الشريط الجانبي.",
       useDefault: "استخدام العرض الافتراضي",
@@ -1417,6 +1436,7 @@ export const ar: TranslationResources = {
       searchPlaceholder: "بحث عن المضيفين...",
     },
     actions: {
+      recentProjects: "المشاريع الأخيرة",
       addProject: "إضافة مشروع",
       newWorkspace: "مساحة عمل جديدة",
       hosts: "المضيفون",
@@ -1473,6 +1493,8 @@ export const ar: TranslationResources = {
         updateHostToRemove: "قم بتحديث Host لإزالة المشاريع.",
       },
       empty: {
+        addProjectDescription: "افتح مجلدًا أو مستودعًا",
+        importSessionDescription: "تابع جلسة وكيل سابقة",
         title: "لا توجد مشاريع حتى الآن",
         description: "أضف مشروعًا للبدء",
       },
@@ -1668,7 +1690,7 @@ export const ar: TranslationResources = {
       fullStatus: {
         title: "الوضع الكامل",
         modalTitle: "حالة Daemon",
-        hint: "يقوم بتشغيل`paseo daemon status`ويظهر الإخراج",
+        hint: "يقوم بتشغيل`amble daemon status`ويظهر الإخراج",
         view: "عرض الحالة",
         copied: "تم نسخ الحالة إلى الحافظة.",
         fetchFailed: "فشل جلب حالة البرنامج الخفي:{{message}}",
@@ -1790,7 +1812,7 @@ export const ar: TranslationResources = {
         statusFailed: "غير قادر على التحقق من حالة تثبيت CLI.",
         installFailed: "غير قادر على تثبيت AmbleCLI.",
         uninstallFailed: "تعذر إلغاء تثبيت Amble CLI.",
-        keptForeign: "تم الإبقاء على أمر paseo لم يثبته Amble. احذفه بنفسك لإلغاء تثبيته.",
+        keptForeign: "تم الإبقاء على أمر amble لم يثبته Amble. احذفه بنفسك لإلغاء تثبيته.",
       },
     },
   },
@@ -2027,6 +2049,10 @@ export const ar: TranslationResources = {
   devices: {
     title: "الأجهزة",
     waysToConnect: "طرق الاتصال",
+    addDevice: {
+      title: "إضافة جهاز",
+      hint: "اختر وصولاً كاملاً أو التطبيقات المشتركة فقط، ثم أرسل دعوة.",
+    },
     docs: "الوثائق",
     docsAccessibility: "افتح وثائق الاتصال",
     relay: { title: "التتابع", hint: "دون إعداد، مشفّر من طرف إلى طرف، امسح رمز QR" },
@@ -2050,17 +2076,68 @@ export const ar: TranslationResources = {
       confirmMessage: "هذا الجهاز متصل عبر Tailscale وسيفقد اتصاله بالمضيف.",
       confirmAction: "إيقاف",
     },
+    access: {
+      title: "الوصول",
+      passwordLabel: "كلمة المرور",
+      passwordNotSetSummary: "غير مضبوطة",
+      passwordNotSetHint: "يمكن لأي شخص لديه رابط اقتران الاتصال",
+      passwordSetSummary: "مضبوطة",
+      passwordSetHint: "مطلوبة للاتصالات البعيدة",
+      passwordEnvSummary: "مضبوطة عبر البيئة",
+      passwordEnvHint: "يتم التحكم بها عبر AMBLE_PASSWORD على هذا المضيف",
+    },
+    password: {
+      setTitle: "تعيين كلمة المرور",
+      changeTitle: "تغيير كلمة المرور",
+      removeTitle: "إزالة كلمة المرور",
+      setAction: "تعيين كلمة المرور",
+      setting: "جارٍ التعيين...",
+      saveAction: "حفظ كلمة المرور",
+      saving: "جارٍ الحفظ...",
+      removeAction: "إزالة كلمة المرور",
+      removing: "جارٍ الإزالة...",
+      show: "إظهار كلمة المرور",
+      hide: "إخفاء كلمة المرور",
+      setInfo:
+        "سيتم قطع اتصال الأجهزة البعيدة الأخرى فورًا وستحتاج إلى كلمة المرور هذه. سيبقى هذا الجهاز متصلًا.",
+      changeInfo:
+        "سيتم قطع اتصال الأجهزة البعيدة الأخرى فورًا وستحتاج إلى كلمة المرور الجديدة. سيبقى هذا الجهاز متصلًا.",
+      removeWarning:
+        "سيتم قطع اتصال الأجهزة التي سجلت الدخول بكلمة المرور هذه. تبقى الأجهزة المقترنة متصلة.",
+      fields: {
+        current: "كلمة المرور الحالية",
+        new: "كلمة المرور الجديدة",
+        confirm: "تأكيد كلمة المرور",
+        confirmNew: "تأكيد كلمة المرور الجديدة",
+      },
+      errors: {
+        currentRequired: "أدخل كلمة المرور الحالية.",
+        currentIncorrect: "كلمة المرور الحالية غير صحيحة.",
+        tooShort: "استخدم 8 أحرف على الأقل.",
+        tooLong: "يجب أن تكون كلمة المرور 72 بايت أو أقل.",
+        mismatch: "كلمتا المرور غير متطابقتين.",
+      },
+      toast: {
+        set: "تم تعيين كلمة المرور.",
+        setDisconnectedOne: "تم تعيين كلمة المرور. تم قطع اتصال جهاز آخر واحد.",
+        setDisconnectedOther: "تم تعيين كلمة المرور. تم قطع اتصال {{count}} أجهزة أخرى.",
+        updated: "تم تحديث كلمة المرور.",
+        updatedDisconnectedOne: "تم تحديث كلمة المرور. تم قطع اتصال جهاز آخر واحد.",
+        updatedDisconnectedOther: "تم تحديث كلمة المرور. تم قطع اتصال {{count}} أجهزة أخرى.",
+        removed: "تمت إزالة كلمة المرور.",
+      },
+    },
     connected: {
-      title: "العملاء المتصلون",
+      title: "الأجهزة",
       thisDevice: "هذا الجهاز",
-      loading: "جارٍ تحميل العملاء المتصلين...",
-      empty: "لا يوجد عملاء متصلون",
-      unavailable: "تعذّر تحميل العملاء المتصلين",
-      updateTitle: "حدّث هذا المضيف لعرض العملاء المتصلين",
-      updateHint: "هذا المضيف لا يبلّغ عن العملاء المتصلين بعد",
+      loading: "جارٍ تحميل الأجهزة...",
+      empty: "لا توجد أجهزة متصلة",
+      unavailable: "تعذّر تحميل الأجهزة",
+      updateTitle: "حدّث هذا المضيف لعرض الأجهزة المتصلة",
+      updateHint: "هذا المضيف لا يبلّغ عن الأجهزة المتصلة بعد",
       permissionTitle: "مطلوب إذن إدارة الوصول",
-      permissionHint: "جلستك لا تملك إذن عرض العملاء المتصلين",
-      errorTitle: "تعذّر تحميل العملاء المتصلين",
+      permissionHint: "جلستك لا تملك إذن عرض الأجهزة المتصلة",
+      errorTitle: "تعذّر تحميل الأجهزة",
     },
     hosts: {
       title: "المضيفون المتصلون",
@@ -2093,8 +2170,21 @@ export const ar: TranslationResources = {
       hub: "Hub",
       plugin: "إضافة",
       client: "عميل",
+      host: "مضيف",
+    },
+    auth: {
+      localMachine: "الجهاز المحلي",
+      password: "كلمة المرور",
+      openAccess: "وصول مفتوح",
+      hub: "Hub",
     },
     details: {
+      device: "الجهاز",
+      app: "التطبيق",
+      connection: "الاتصال",
+      ipAddress: "عنوان IP",
+      auth: "المصادقة",
+      access: "الوصول",
       permissions: "الأذونات",
       connected: "متصل",
       lastSeen: "آخر اتصال",
@@ -2280,6 +2370,8 @@ export const ar: TranslationResources = {
       hint: "قم بمسح رمز QR هذا باستخدام Amble على هاتفك، أو انسخ الرابط أدناه.",
       securityWarning:
         "تعامل مع رابط الاقتران هذا ككلمة مرور. يمكن لأي شخص يملكه الوصول إلى هذا البرنامج الخفي.",
+      passwordProtected:
+        "كلمة المرور مطلوبة. ستقوم الأجهزة التي تمسح هذا الرمز بإدخال كلمة مرور هذا المضيف.",
       qrUnavailable: "رمز QR غير متاح.",
       qrAccessibility: "رمز QR للإقران",
       retry: "أعد المحاولة",
@@ -2334,6 +2426,7 @@ export const ar: TranslationResources = {
       backTo: "العودة إلى {{label}}",
       parentAgent: "الوكيل الأصلي",
       openParent: "فتح الوكيل الأصلي",
+      parentOnComputer: "{{label}} على {{computer}}",
     },
     title: "الوكلاء الفرعيون",
     pillLabelOne: "وكيل فرعي واحد",
@@ -2349,6 +2442,10 @@ export const ar: TranslationResources = {
     archiveTooltip: "أرشفة الوكيل الفرعي",
     archiveFinishedAction: "أرشفة الوكلاء الفرعيين المكتملين",
     archiveFinishedRetry: "إعادة المحاولة ({{failed}}/{{total}})",
+    crossHost: {
+      loading: "جارٍ تحميل الوكلاء على الأجهزة الأخرى…",
+      settingsFor: "فتح إعدادات {{computer}}",
+    },
   },
   panels: {
     renderError: {
@@ -2374,6 +2471,7 @@ export const ar: TranslationResources = {
           html: "HTML",
           image: "صورة",
           source: "المصدر",
+          video: "فيديو",
         },
       },
       directoryMissing: "لم يتم العثور على دليل Workspace.",
@@ -2858,13 +2956,6 @@ export const ar: TranslationResources = {
         description: "أعد المرور على المظهر والمزوّدين والمشاريع وإقران الهاتف",
         action: "إظهار الإعداد مجددًا",
       },
-      botsLayout: {
-        label: "تخطيط Bots",
-        description:
-          "«الجديد» هو تصميم Bots المُعاد مع اللوحات والمربعات والمساحات والأدوات. «القديم» هو التخطيط السابق. يُطبَّق فورًا على هذا الجهاز.",
-        new: "الجديد",
-        legacy: "القديم",
-      },
       pluginExecutionBypass: {
         label: "تشغيل الإضافات دون سؤال",
         description:
@@ -2873,6 +2964,15 @@ export const ar: TranslationResources = {
         confirmMessage:
           "يمكن لأي مضيف متصل تشغيل تعليمات الإضافات داخل Amble والوصول إلى المضيفين المتصلين الآخرين. فعّل هذا الخيار فقط إذا كنت تثق بكل مضيف تتصل به.",
         confirmAction: "تفعيل",
+      },
+      externalAppLinks: {
+        label: "روابط التطبيقات الخارجية",
+        empty: "السؤال قبل فتح روابط التطبيقات المخصصة",
+        allowed: "مسموح به دائمًا: {{schemes}}",
+        reset: "إعادة تعيين",
+        resetSuccess: "تمت إعادة تعيين موافقات روابط التطبيقات الخارجية",
+        loadFailed: "تعذر تحميل روابط التطبيقات الخارجية الموافق عليها",
+        resetFailed: "تعذرت إعادة تعيين روابط التطبيقات الخارجية الموافق عليها",
       },
       browserData: {
         title: "بيانات المتصفح",
@@ -2946,6 +3046,10 @@ export const ar: TranslationResources = {
         description: "يتم الاحتفاظ بالخطوط في المخزن المؤقت الطرفي المدمج",
         accessibilityLabel: "خطوط التمرير Terminal",
       },
+      sidebarHaptics: {
+        label: "اهتزاز الشريط الجانبي",
+        description: "نقرة خفيفة عند فتح الشريط الجانبي أو إغلاقه.",
+      },
       autoExpandReasoning: {
         label: "عرض التفكير دائماً",
         description: "إظهار تفكير الوكيل وخطوات الاستدلال بشكل كامل بشكل افتراضي",
@@ -2973,6 +3077,7 @@ export const ar: TranslationResources = {
           ptBR: "Português brasileiro",
           ru: "Русский",
           zhCN: "中文",
+          uk: "Українська",
         },
       },
     },
@@ -3082,8 +3187,7 @@ export const ar: TranslationResources = {
         },
         footer: {
           title: "التذييل",
-          description:
-            "اختر الصفوف التي تظهر أسفل الشريط الجانبي وترتيبها. يظهر «إضافة مشروع» وصف الأيقونات دائمًا",
+          description: "اختر الصفوف التي تظهر أسفل الشريط الجانبي وترتيبها.",
         },
         moveUp: "نقل لأعلى",
         moveDown: "نقل لأسفل",
@@ -3583,6 +3687,7 @@ export const ar: TranslationResources = {
           localErrorMessage: "Unable to remove localhost connection",
         },
       },
+      peerConsent: { inviteExpiresLabel: "تنتهي الصلاحية {{time}}" },
     },
     providers: {
       title: "مقدمي الخدمات",
@@ -3749,11 +3854,19 @@ export const ar: TranslationResources = {
         newScript: "نص جديد",
         editScript: "تحرير{{name}}",
         runAsService: "تشغيل كخدمة",
-        serviceHint: "يشرف Amble على العملية ويعين منفذًا عبر $PASEO_PORT",
+        serviceHint: "يشرف Amble على العملية ويعين منفذًا عبر $AMBLE_PORT",
         actions: {
           add: "إضافة البرنامج النصي",
           edit: "يحرر",
           remove: "يزيل",
+        },
+        discovery: {
+          title: "البرامج النصية الموجودة في هذا المشروع",
+          info: "أضف برنامجًا نصيًا من ملفات المشروع لتشغيله من Amble.",
+          search: "البحث في البرامج النصية",
+          empty: "لا توجد برامج نصية لإضافتها",
+          addNamed: "إضافة البرنامج النصي {{name}}",
+          add: "إضافة",
         },
       },
       metadata: {
@@ -3781,6 +3894,7 @@ export const ar: TranslationResources = {
         cancel: "يلغي",
       },
     },
+    chatContinuity: { performance: "الأداء" },
   },
   workspaceSwitcher: {
     title: "مساحات العمل الأخيرة",
@@ -3793,5 +3907,12 @@ export const ar: TranslationResources = {
       switch: "تبديل",
       cancel: "إلغاء",
     },
+  },
+  externalProtocolPrompt: {
+    title: "فتح رابط خارجي",
+    message: 'هل تريد فتح رابط "{{protocol}}" في تطبيق آخر؟',
+    destinationLabel: "الرابط",
+    alwaysAllow: "السماح دائماً بروابط {{protocol}}",
+    open: "فتح",
   },
 };

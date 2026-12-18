@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
+import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 
 interface FeatureStub {
   connectedBuild?: unknown;
@@ -17,9 +18,10 @@ interface FeatureStub {
   omniRouteRuntime?: unknown;
   pluginRuntime?: { routeLegacyMessage: (type: string) => { kind: string } };
   daemonConfigStore?: { get: () => unknown };
+  passwordStore?: DaemonPasswordStore;
   sharedQueueStaging: { available: boolean; imagesAvailable: boolean };
   providerSnapshotManager: { supportsConfigRequiredProvider: (provider: string) => boolean };
-  buildServerInfoStatusPayload(session: unknown): {
+  buildServerInfoStatusPayload(connection: unknown): {
     features: {
       previewRendered?: boolean;
       previewAuthentication?: boolean;
@@ -52,6 +54,7 @@ interface FeatureStub {
 function featureServer() {
   const server = Object.create(VoiceAssistantWebSocketServer.prototype) as FeatureStub;
   server.daemonConfigStore = { get: () => ({}) };
+  server.passwordStore = new DaemonPasswordStore();
   server.sharedQueueStaging = { available: false, imagesAvailable: false };
   server.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   return server;
@@ -80,6 +83,7 @@ const session = {
   allowsPairedDeviceManagement: () => false,
   allowsProviderInstallation: () => false,
   allowsSidebarSync: () => false,
+  allowsSidebarSyncLists: () => false,
 };
 
 afterEach(() => vi.unstubAllEnvs());
@@ -100,9 +104,10 @@ function features(rendered: object | undefined, relay = false) {
     ...(rendered ? { rendered } : {}),
   };
   server.daemonConfigStore = { get: () => ({}) };
+  server.passwordStore = new DaemonPasswordStore();
   server.sharedQueueStaging = { available: false, imagesAvailable: false };
   server.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
-  return server.buildServerInfoStatusPayload(session).features;
+  return server.buildServerInfoStatusPayload({ session }).features;
 }
 
 test.each([false, true])(
@@ -110,9 +115,11 @@ test.each([false, true])(
   (authorized) => {
     const server = featureServer();
     const actor = { ...session, allowsConnectedBuild: () => authorized };
-    expect(server.buildServerInfoStatusPayload(actor).features.connectedBuild).toBeUndefined();
+    expect(
+      server.buildServerInfoStatusPayload({ session: actor }).features.connectedBuild,
+    ).toBeUndefined();
     server.connectedBuild = {};
-    expect(server.buildServerInfoStatusPayload(actor).features.connectedBuild).toBe(
+    expect(server.buildServerInfoStatusPayload({ session: actor }).features.connectedBuild).toBe(
       authorized ? true : undefined,
     );
   },
@@ -131,10 +138,12 @@ test("auth capability advertises only composed ownership without changing legacy
     relayConfigured: () => false,
   };
   server.previewRtc = { ...existing, authenticationAvailable: () => true };
-  expect(server.buildServerInfoStatusPayload(session).features.previewAuthentication).toBe(true);
+  expect(server.buildServerInfoStatusPayload({ session }).features.previewAuthentication).toBe(
+    true,
+  );
   server.previewRtc = { ...existing, authenticationAvailable: () => false };
   expect(
-    server.buildServerInfoStatusPayload(session).features.previewAuthentication,
+    server.buildServerInfoStatusPayload({ session }).features.previewAuthentication,
   ).toBeUndefined();
 });
 
@@ -165,7 +174,7 @@ test.each(rtcCases)(
       relayConfigured: () => configured,
       ...(rendered ? { rendered: {} } : {}),
     };
-    const result = server.buildServerInfoStatusPayload(session).features;
+    const result = server.buildServerInfoStatusPayload({ session }).features;
     expect(result.previewRtcLan).toBe(engine && lan ? true : undefined);
     expect(result.previewRtcRelay).toBe(engine && allowed && configured ? true : undefined);
     expect(result.previewRendered).toBe(rendered ? true : undefined);
@@ -176,7 +185,7 @@ test.each(rtcCases)(
 );
 
 test("omits optional RTC services while retaining existing native compatibility hints", () => {
-  const result = featureServer().buildServerInfoStatusPayload(session).features;
+  const result = featureServer().buildServerInfoStatusPayload({ session }).features;
   expect(result.previewRtcLan).toBeUndefined();
   expect(result.previewRtcRelay).toBeUndefined();
   expect(result.previewRendered).toBeUndefined();
@@ -191,24 +200,28 @@ test("omits optional RTC services while retaining existing native compatibility 
 test("advertises watch preview only when the composed native driver enables it", () => {
   const server = featureServer();
   vi.stubEnv("LYRE_NATIVE_WATCH_PREVIEW", "1");
-  expect(server.buildServerInfoStatusPayload(session).features.nativeWatchPreview).toBeUndefined();
+  expect(
+    server.buildServerInfoStatusPayload({ session }).features.nativeWatchPreview,
+  ).toBeUndefined();
   server.nativePreview = { supportsWatchos: false };
-  expect(server.buildServerInfoStatusPayload(session).features.nativeWatchPreview).toBeUndefined();
+  expect(
+    server.buildServerInfoStatusPayload({ session }).features.nativeWatchPreview,
+  ).toBeUndefined();
   server.nativePreview = { supportsWatchos: true };
-  expect(server.buildServerInfoStatusPayload(session).features.nativeWatchPreview).toBe(true);
+  expect(server.buildServerInfoStatusPayload({ session }).features.nativeWatchPreview).toBe(true);
 });
 
 test("advertises native build extensions only with their composed implementation", () => {
   const server = featureServer();
-  let result = server.buildServerInfoStatusPayload(session).features;
+  let result = server.buildServerInfoStatusPayload({ session }).features;
   expect(result.nativeBuildDiagnostics).toBeUndefined();
   expect(result.nativePreviewLiveUpdates).toBeUndefined();
   server.nativePreview = { supportsBuildDiagnostics: true };
-  result = server.buildServerInfoStatusPayload(session).features;
+  result = server.buildServerInfoStatusPayload({ session }).features;
   expect(result.nativeBuildDiagnostics).toBe(true);
   expect(result.nativePreviewLiveUpdates).toBeUndefined();
   server.nativePreview = { supportsBuildDiagnostics: true, supportsLiveUpdates: true };
-  result = server.buildServerInfoStatusPayload(session).features;
+  result = server.buildServerInfoStatusPayload({ session }).features;
   expect(result.nativeBuildDiagnostics).toBe(true);
   expect(result.nativePreviewLiveUpdates).toBe(true);
 });
@@ -218,11 +231,15 @@ test("advertises native build extensions only with their composed implementation
 
 test("advertises Wear preview only from its composed driver, independently of Apple", () => {
   const server = featureServer();
-  expect(server.buildServerInfoStatusPayload(session).features.nativeWearPreview).toBeUndefined();
+  expect(
+    server.buildServerInfoStatusPayload({ session }).features.nativeWearPreview,
+  ).toBeUndefined();
   server.nativePreview = { supportsWatchos: true, supportsWearos: false };
-  expect(server.buildServerInfoStatusPayload(session).features.nativeWearPreview).toBeUndefined();
+  expect(
+    server.buildServerInfoStatusPayload({ session }).features.nativeWearPreview,
+  ).toBeUndefined();
   server.nativePreview = { supportsWatchos: false, supportsWearos: true };
-  const wearFeatures = server.buildServerInfoStatusPayload(session).features;
+  const wearFeatures = server.buildServerInfoStatusPayload({ session }).features;
   expect(wearFeatures.nativeWearPreview).toBe(true);
   expect(wearFeatures.nativeWatchPreview).toBeUndefined();
 });
@@ -232,7 +249,8 @@ test.each([false, true])("retains persisted peer coordination opt-in: %s", (enab
   vi.stubEnv("PASEO_PEER_COORDINATION", "0");
   const server = featureServer();
   server.daemonConfigStore = { get: () => ({ features: { peerCoordination: enabled } }) };
-  expect(server.buildServerInfoStatusPayload(session).features.peerCoordination).toBe(
+  server.passwordStore = new DaemonPasswordStore();
+  expect(server.buildServerInfoStatusPayload({ session }).features.peerCoordination).toBe(
     enabled ? true : undefined,
   );
 });

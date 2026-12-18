@@ -248,9 +248,14 @@ export function moveSidebarNavItem(input: {
   key: string;
   direction: "up" | "down";
   previous: readonly SidebarNavPreference[];
+  /** The rows on screen. A move steps over the others, so every press is visible. */
+  isListed?: (item: SidebarNavItem) => boolean;
 }): SidebarNavPreference[] {
+  const isListed = input.isListed ?? (() => true);
   const from = input.items.findIndex((item) => item.key === input.key);
-  const to = input.direction === "up" ? from - 1 : from + 1;
+  const step = input.direction === "up" ? -1 : 1;
+  let to = from + step;
+  while (input.items[to] && !isListed(input.items[to])) to += step;
   const canMove = from !== -1 && to >= 0 && to < input.items.length;
   if (!canMove) {
     return toPreferences(input.items, input.previous);

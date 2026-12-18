@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "../support/fixtures";
 import { buildHostWorkspaceRoute } from "../../src/utils/host-routes";
 
-const dragType = "application/x-amble-workspace-tab";
+const dragType = "application/x-lyre-workspace-tab";
 const eventName = "window-tab-drag-test";
 
 // Real workspace UI, layout, drafts and native drag handlers. Only window IPC is substituted.
@@ -81,7 +81,9 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
           child = await page.context().newPage();
           pending.set(value.token, { source: target, target: child, route: value.route });
           await install(child, value.token);
-          await child.goto(new URL(value.route, page.url()).href);
+          // The desktop host returns once the window exists; the page loads on its own and
+          // answers through the transfer receipt, so a slow first load must not hold this call.
+          void child.goto(new URL(value.route, page.url()).href).catch(() => undefined);
         }
         if (action === "close")
           setTimeout(() => {
@@ -155,7 +157,8 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
   const detached = child!;
   try {
     await detached.setViewportSize({ width: 1000, height: 760 });
-    await expect(tab(detached, agents[0].id)).toBeVisible();
+    // A second window loads the whole app again; give a loaded runner room to finish.
+    await expect(tab(detached, agents[0].id)).toBeVisible({ timeout: 60_000 });
     await tab(page, agents[1].id).click();
     await composer(page).fill("Keep this unsent text while moving windows");
     const move = async (source: Page, destination: Page, id: string) => {
@@ -164,6 +167,7 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
         .filter({ visible: true })
         .first();
       await expect(chip).toHaveAttribute("draggable", "true");
+      const pendingBefore = pending.size;
       const payload = await chip.evaluate((element, innerDragType) => {
         const dataTransfer = new DataTransfer();
         element.dispatchEvent(
@@ -172,6 +176,9 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
         return dataTransfer.getData(innerDragType);
       }, dragType);
       expect(payload).not.toBe("");
+      // The dragstart handler registers the transfer through the host asynchronously; keep the
+      // pointer on the tab until it has, as a real drag does.
+      await expect.poll(() => pending.size).toBeGreaterThan(pendingBefore);
       await destination
         .getByTestId("workspace-tabs-row")
         .filter({ visible: true })
@@ -193,9 +200,10 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
           },
           { payload, dragType },
         );
-      await expect(tab(destination, id)).toBeVisible();
-      await expect(tab(source, id)).toHaveCount(0);
-      await expect.poll(() => pending.size).toBe(0);
+      // The move round-trips through the daemon and both windows; give a loaded runner room.
+      await expect(tab(destination, id)).toBeVisible({ timeout: 45_000 });
+      await expect(tab(source, id)).toHaveCount(0, { timeout: 30_000 });
+      await expect.poll(() => pending.size, { timeout: 30_000 }).toBe(0);
       for (const target of [source, destination])
         await expect(
           target.getByText("Could not move the tab. It remains in the original window.", {

@@ -1,4 +1,4 @@
-// The Chats places of the new layout: the list of every chat a Bot has and every team chat, and
+// The Chats places of Bots: the list of every chat a Bot has and every team chat, and
 // New chat's choice of whom to talk to. Beside the Bots column they take the chat's place under a
 // Close row; on a phone the list is the Chats tab and New chat is a place of its own.
 import { X } from "lucide-react-native";

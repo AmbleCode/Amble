@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { savedChats } from "./guest-ports";
+import { liveChats, savedChats } from "./guest-ports";
 import type { SavedSharedChat } from "./saved-chats";
 
 /** The device's saved shared chats, reloaded after a join or a removal. */
@@ -15,7 +15,8 @@ export function useSavedSharedChats() {
   }, [reload]);
   const remove = useCallback(
     async (shareId: string) => {
-      await savedChats.remove(shareId);
+      // Stops its connection too.
+      await liveChats.leave(shareId);
       await reload();
     },
     [reload],

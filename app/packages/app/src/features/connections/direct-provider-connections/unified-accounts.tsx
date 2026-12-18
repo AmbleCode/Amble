@@ -43,8 +43,8 @@ function noticeAgent(provider: string): NativeAccountProvider | undefined {
 }
 
 /**
- * Agents the pool signs in itself, so Add account offers no CLI sign-in for them (owner decision
- * 2026-11-27, ADR-0341). Saved CLI accounts for them keep their row actions, including Sign in.
+ * Agents the pool can sign in itself. Add account lists them once and then asks which way to sign
+ * in: a browser code, or the agent's own CLI (owner request 2026-12-12).
  */
 const POOL_SIGN_IN_AGENTS: ReadonlySet<NativeAccountProvider> = new Set(["claude", "codex"]);
 
@@ -54,6 +54,11 @@ export function addAccountCliAgents(providers: readonly string[] | undefined) {
     .filter(isNativeAccountProvider)
     .filter((agent) => !POOL_SIGN_IN_AGENTS.has(agent))
     .map((agent) => ({ id: agent, label: NATIVE_ACCOUNT_LABELS[agent] }));
+}
+
+/** Claude and Codex, where the computer can also run their own CLI sign-in. */
+export function poolSignInCliAgents(providers: readonly string[] | undefined) {
+  return (["claude", "codex"] as const).filter((agent) => providers?.includes(agent));
 }
 
 /**
@@ -78,9 +83,6 @@ export function useUnifiedAccounts({
   const client = useHostRuntimeClient(serverId);
   const { refresh, entries: providerEntries } = useProvidersSnapshot(serverId);
   const { patchConfig } = useDaemonConfig(serverId);
-  // Which computer described its connections; another computer may still need the older lists.
-  const [unifiedHost, setUnifiedHost] = useState<string | null>(null);
-  const unified = unifiedHost === serverId;
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [changes, setChanges] = useState(0);
   const [failure, setFailure] = useState("");
@@ -162,6 +164,7 @@ export function useUnifiedAccounts({
     () => ({
       apiKey: addKey,
       cliAgents: addAccountCliAgents(nativeAccountProviders),
+      signInCliAgents: poolSignInCliAgents(nativeAccountProviders),
       cliSignIn: (agent) => {
         if (isNativeAccountProvider(agent)) setSheet({ kind: "add", agent });
       },
@@ -181,19 +184,17 @@ export function useUnifiedAccounts({
     return agent ? <ProviderGroupFooter provider={agent} /> : null;
   }, []);
   const header = useMemo(() => <MultiAccountCaution />, []);
-  const onUnified = useCallback(() => setUnifiedHost(serverId), [serverId]);
   const revision = useMemo(() => ({ keys, changes }), [keys, changes]);
   const screen = useCallback(
     (error: string): Screen => ({
       connections,
       flows,
       revision,
-      onUnified,
       notice: failure || error || undefined,
       header,
       groupFooter,
     }),
-    [connections, failure, flows, groupFooter, header, onUnified, revision],
+    [connections, failure, flows, groupFooter, header, revision],
   );
 
   const verify = useCallback(async () => {
@@ -231,7 +232,7 @@ export function useUnifiedAccounts({
   if (sheet?.kind === "add")
     sheets = (
       <AdaptiveModalSheet visible onClose={close} header={addHeader} desktopMaxWidth={520}>
-        <NativeAccounts serverId={serverId} provider={sheet.agent} expandedContract addOnly />
+        <NativeAccounts serverId={serverId} provider={sheet.agent} />
       </AdaptiveModalSheet>
     );
   else if (sheet?.kind === "rename" && renameEntry)
@@ -265,5 +266,5 @@ export function useUnifiedAccounts({
       />
     );
 
-  return { unified, screen, sheets };
+  return { screen, sheets };
 }

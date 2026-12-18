@@ -26,6 +26,8 @@ export interface HostAccountRefresherDependencies {
   hostId: string;
   /** Receives the verified lease, or null when the account has no paid host access. */
   apply(lease: HostAccountLease | null): void;
+  /** The account service answered that the account is Free. */
+  applyFree?(): void;
   /**
    * Receives the current account authorization every time the access token changes,
    * or null when the session ends. A headless host installs this into the
@@ -127,6 +129,7 @@ export function createHostAccountRefresher(deps: HostAccountRefresherDependencie
     const membership = plan.membershipExpiresAt ? Date.parse(plan.membershipExpiresAt) : 0;
     if (plan.tier === "free" || !(membership > now())) {
       deps.apply(null);
+      if (plan.tier === "free") deps.applyFree?.();
       scheduleRun(jitter(FREE_POLL_FLOOR_MS, FREE_POLL_CEILING_MS));
       return;
     }

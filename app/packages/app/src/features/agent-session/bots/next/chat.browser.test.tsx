@@ -1,10 +1,11 @@
-// A Bot's chat in the new layout: the header (face, name, status, New chat, computer, Bot panel),
+// A Bot's chat in Bots: the header (face, name, status, New chat, computer, Bot panel),
 // the canonical start composer before a chat is sent, and the canonical agent panel once one is
 // linked. The composer and panel keep their own suites; these cases prove the frame supplies them
 // the Bot, its text request and the exact conversation, and that each header action stays here.
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { View } from "react-native";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -12,6 +13,8 @@ import type { Theme } from "@/styles/theme";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { emptyDotsData, type Dot, type DotsData } from "../model";
 import { BotsChat, type BotsChatRequest } from "./chat";
+import { DesktopWindowControls } from "@/components/desktop/window-controls";
+import { WindowChromeProvider, WindowChromeRegion } from "@/utils/desktop-window";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
 const start = vi.hoisted(() => ({ dot: "", text: "", disabled: false, calls: 0 }));
@@ -79,6 +82,22 @@ vi.mock("react-i18next", () => {
 vi.mock("../mascot", () => ({
   DotMascot: ({ identity, size }: { identity: string; size?: number }) =>
     React.createElement("div", { "data-testid": `pet-${identity}`, style: { width: size } }),
+}));
+const voice = vi.hoisted(() => ({
+  value: null as null | Record<string, unknown>,
+  toasts: [] as string[],
+}));
+vi.mock("@/contexts/voice-context", () => ({
+  useVoiceOptional: () => voice.value,
+  useVoiceTelemetryOptional: () => null,
+}));
+vi.mock("@/contexts/toast-api-context", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/contexts/toast-api-context")>()),
+  useOptionalToast: () => ({ show: (text: string) => voice.toasts.push(text), error: vi.fn() }),
+}));
+vi.mock("@/contexts/toast-context", () => ({
+  useOptionalToast: () => ({ show: (text: string) => voice.toasts.push(text), error: vi.fn() }),
+  useToast: () => ({ show: vi.fn(), error: vi.fn() }),
 }));
 vi.mock("../start-composer", () => ({
   BotsStartComposer: (props: {
@@ -187,6 +206,8 @@ afterEach(async () => {
   start.text = "";
   start.disabled = false;
   start.calls = 0;
+  voice.value = null;
+  voice.toasts = [];
   vi.unstubAllGlobals();
 });
 
@@ -205,18 +226,30 @@ async function mount(input: {
   dot?: Dot;
   hostId?: string | null;
   textRequest?: { key: string; text: string };
-  openInCurrent?: (botId?: string) => void;
   chatRequest?: BotsChatRequest;
+  /** The desktop window around the chat: its button style and whether the chat ends it. */
+  desktop?: { mode: "custom-windows" | "native-mac"; rightPane?: boolean };
 }) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(1440, 900);
+  const desktop = input.desktop;
+  if (desktop) {
+    vi.stubGlobal("paseoDesktop", {
+      windowChromeMode: desktop.mode,
+      window: {
+        getCurrentWindow: () => ({
+          isFullscreen: async () => false,
+          onResized: async () => () => undefined,
+        }),
+      },
+    });
+  }
   const container = document.createElement("div");
   container.style.height = "900px";
   container.style.display = "flex";
   document.body.append(container);
   const root = createRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const openInCurrent = input.openInCurrent ?? vi.fn();
   const showBotPanel = vi.fn();
   const onShownChat = vi.fn();
   const onChatRequestApplied = vi.fn();
@@ -224,18 +257,19 @@ async function mount(input: {
     <QueryClientProvider client={client}>
       <ReducedMotionConfig mode={ReduceMotion.Always} />
       <SharedScreenTheme>
-        <BotsChat
-          data={input.data ?? device()}
-          dot={input.dot ?? writer}
-          hostId={input.hostId ?? null}
-          size="wide"
-          openInCurrent={openInCurrent}
-          showBotPanel={showBotPanel}
-          chatRequest={chatRequest}
-          onChatRequestApplied={onChatRequestApplied}
-          onShownChat={onShownChat}
-          textRequest={input.textRequest}
-        />
+        <InWindow desktop={desktop}>
+          <BotsChat
+            data={input.data ?? device()}
+            dot={input.dot ?? writer}
+            hostId={input.hostId ?? null}
+            size="wide"
+            showBotPanel={showBotPanel}
+            chatRequest={chatRequest}
+            onChatRequestApplied={onChatRequestApplied}
+            onShownChat={onShownChat}
+            textRequest={input.textRequest}
+          />
+        </InWindow>
       </SharedScreenTheme>
     </QueryClientProvider>
   );
@@ -246,7 +280,27 @@ async function mount(input: {
   };
   const request = async (chatRequest: BotsChatRequest) =>
     act(async () => root.render(render(chatRequest)));
-  return { openInCurrent, showBotPanel, onShownChat, onChatRequestApplied, request };
+  return { showBotPanel, onShownChat, onChatRequestApplied, request };
+}
+
+function InWindow({
+  desktop,
+  children,
+}: {
+  desktop?: { rightPane?: boolean };
+  children: React.ReactNode;
+}) {
+  if (!desktop) return children;
+  return (
+    <WindowChromeProvider>
+      <View style={{ flex: 1 }}>
+        <WindowChromeRegion corners={desktop.rightPane ? "top-left" : "both"}>
+          {children}
+        </WindowChromeRegion>
+      </View>
+      <DesktopWindowControls />
+    </WindowChromeProvider>
+  );
 }
 
 function testId(id: string): HTMLElement | null {
@@ -262,6 +316,19 @@ describe("a Bot's chat in the new layout", () => {
     // Nothing is sent: the composer simply holds the text until the person sends it.
     expect(testId("start-send")).not.toBeNull();
   });
+
+  it.each([1440, 390])(
+    "keeps the start composer at the bottom of the chat at %ipx",
+    async (width) => {
+      await page.viewport(width, 900);
+      await mount({});
+      const chat = testId("bots-next-chat")!.getBoundingClientRect();
+      const composer = testId("start-composer")!.getBoundingClientRect();
+      // Pinned to the bottom edge, not under the header with empty space below.
+      expect(chat.bottom - composer.bottom).toBeLessThan(80);
+      expect(composer.top).toBeGreaterThan(chat.top + chat.height / 2);
+    },
+  );
 
   it("R9 keeps Send disabled until the Bot is named, and says so", async () => {
     const { showBotPanel } = await mount({
@@ -376,8 +443,27 @@ describe("a Bot's chat in the new layout", () => {
     expect(start.dot).toBe("scout");
   });
 
+  it("starts the header below the window buttons where the chat ends the window", async () => {
+    await mount({ desktop: { mode: "custom-windows" } });
+    await expect.element(page.getByTestId("desktop-window-controls")).toBeVisible();
+    const buttons = testId("desktop-window-controls")!.getBoundingClientRect();
+    const actions = testId("bots-next-chat-actions")!.getBoundingClientRect();
+    expect(actions.top).toBeGreaterThanOrEqual(buttons.bottom);
+    await page.screenshot({ path: ".vitest-screenshots/window-controls-after.png" });
+  });
+
+  it.each([
+    ["a right pane holds the corner", { mode: "custom-windows", rightPane: true }],
+    ["macOS draws its own buttons on the left", { mode: "native-mac" }],
+  ] as const)("adds no strip when %s", async (_name, desktop) => {
+    await mount({ desktop });
+    await expect.element(page.getByTestId("bots-next-chat-header")).toBeVisible();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(testId("bots-next-chat-window-strip")).toBeNull();
+  });
+
   it("R12 shows the Bot's face, name, status and actions; New chat returns to the composer", async () => {
-    const { openInCurrent, showBotPanel } = await mount({
+    const { showBotPanel } = await mount({
       data: device({
         chats: [
           {
@@ -395,13 +481,11 @@ describe("a Bot's chat in the new layout", () => {
     });
     await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
     expect(testId("bots-next-chat-status")).not.toBeNull();
-    // Computer opens this Bot's panel at its Computer settings; settings opens or closes the panel.
-    await page.getByTestId("bots-next-chat-computer").click();
-    expect(showBotPanel).toHaveBeenLastCalledWith("writer", "computer");
+    // The panel button is the one way from the header into the panel, computer settings included.
+    expect(testId("bots-next-chat-computer")).toBeNull();
     await page.getByTestId("bots-next-chat-settings").click();
     expect(showBotPanel).toHaveBeenLastCalledWith("writer");
-    expect(showBotPanel).toHaveBeenCalledTimes(2);
-    expect(openInCurrent).not.toHaveBeenCalled();
+    expect(showBotPanel).toHaveBeenCalledTimes(1);
     // New chat closes the conversation and comes back to the same Bot's composer.
     await page.getByTestId("bots-next-chat-new").click();
     await expect.element(page.getByTestId("start-composer")).toBeVisible();
@@ -525,5 +609,59 @@ describe("a Bot's chat in the new layout", () => {
     expect(testId("panel-draft")?.textContent).toBe("draft-new");
     expect(testId("panel-target")?.textContent).toBe("draft");
     expect(testId("panel-server")?.textContent).toBe("host");
+  });
+
+  it("calls the Bot from its header on the shown chat, and hangs up", async () => {
+    const startVoice = vi.fn(async () => undefined);
+    const stopVoice = vi.fn(async () => undefined);
+    const idle = {
+      phase: "disabled",
+      activeServerId: null,
+      activeAgentId: null,
+      callStartedAt: null,
+      isVoiceMode: false,
+      isVoiceSwitching: false,
+      isMuted: false,
+      startVoice,
+      stopVoice,
+    };
+    voice.value = idle;
+    const chat = {
+      draftId: "writer-chat",
+      dotId: "writer",
+      pageId: null,
+      title: "Writer",
+      createdAt: 1,
+      serverId: "host",
+      workspaceId: "workspace",
+      agentId: "agent-1",
+    };
+    const { request } = await mount({ data: device({ chats: [chat] }) });
+    await page.getByTestId("bots-next-chat-call").click();
+    expect(startVoice).toHaveBeenCalledWith("host", "agent-1");
+    await expect.element(page.getByTestId("bot-call-panel")).toBeVisible();
+    // The call is now live: the next render offers End call, which stops it.
+    voice.value = {
+      ...idle,
+      phase: "listening",
+      activeServerId: "host",
+      activeAgentId: "agent-1",
+      callStartedAt: Date.now(),
+      isVoiceMode: true,
+    };
+    await request({ key: "rerender", action: "open", chat });
+    await expect.element(page.getByRole("button", { name: "Mute" })).toBeVisible();
+    testId("bots-next-chat-call-end")!.click();
+    expect(stopVoice).toHaveBeenCalledTimes(1);
+  });
+
+  it("says why a Bot with no chat yet cannot be called, and starts nothing", async () => {
+    const startVoice = vi.fn(async () => undefined);
+    voice.value = { phase: "disabled", isVoiceMode: false, isVoiceSwitching: false, startVoice };
+    await mount({});
+    await page.getByTestId("bots-next-chat-call").click();
+    expect(voice.toasts).toEqual(["Send a message first, then call this bot."]);
+    expect(startVoice).not.toHaveBeenCalled();
+    expect(testId("bot-call-panel")).toBeNull();
   });
 });

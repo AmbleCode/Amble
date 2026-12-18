@@ -75,12 +75,14 @@ function createServerInfo(): DaemonServerInfo {
 function createRuntime(options?: {
   engine?: AudioEngine;
   getServerInfo?: (serverId: string) => DaemonServerInfo | null;
+  isThirdPartyAiAllowed?: () => boolean;
 }) {
   const engine = options?.engine ?? createAudioEngineMock();
   const deactivateKeepAwake = vi.fn().mockResolvedValue(undefined);
   const runtime = createVoiceRuntime({
     engine,
     getServerInfo: options?.getServerInfo ?? (() => createServerInfo()),
+    isThirdPartyAiAllowed: options?.isThirdPartyAiAllowed ?? (() => true),
     activateKeepAwake: vi.fn().mockResolvedValue(undefined),
     deactivateKeepAwake,
     loadThinkingCue: loadPreloadedCue,
@@ -699,7 +701,7 @@ describe("voice runtime", () => {
             version: 1,
             code: allowed ? "ready" : "VOICE_QUOTA_EXHAUSTED",
             usage: {
-              tier: "free",
+              tier: "guest",
               remainingMs: allowed ? 300000 : 0,
               allowed,
               expiresAt: new Date(Date.now() + 90000).toISOString(),
@@ -728,6 +730,35 @@ describe("voice runtime", () => {
       expect(adapter.sendVoiceAudioChunk).not.toHaveBeenCalled();
     });
 
+    it.each(["free", "pro"] as const)(
+      "sends nothing to a host on %s account voice",
+      async (tier) => {
+        let info = managedInfo(true);
+        const adapter = createSessionAdapter();
+        const { runtime } = createRuntime({ getServerInfo: () => info });
+        runtime.registerSession(adapter);
+        await runtime.startVoice("server-1", "agent-1");
+
+        const usage = {
+          tier,
+          remainingMs: tier === "pro" ? null : 300000,
+          allowed: true,
+          expiresAt: new Date(Date.now() + 90000).toISOString(),
+          resetAt: new Date(Date.now() + 3600000).toISOString(),
+          maxAudioMs: 120000 as const,
+        };
+        info = {
+          ...info,
+          capabilities: { ...info.capabilities, ambleVoice: { version: 1, code: "ready", usage } },
+        };
+        runtime.handleCapturePcm(new Uint8Array(3200));
+        expect(adapter.sendVoiceAudioChunk).not.toHaveBeenCalled();
+
+        await runtime.stopVoice();
+        await expect(runtime.startVoice("server-1", "agent-1")).rejects.toThrow(/no longer offers/);
+      },
+    );
+
     it("leaves a host that advertises no managed allowance alone", async () => {
       const adapter = createSessionAdapter();
       const { runtime, engine } = createRuntime();
@@ -738,6 +769,97 @@ describe("voice runtime", () => {
 
       expect(engine.stopCapture).not.toHaveBeenCalled();
       expect(runtime.getSnapshot().isMuted).toBe(false);
+    });
+  });
+
+  describe("third-party AI permission", () => {
+    function info(tier: "guest" | "free" | "pro"): DaemonServerInfo {
+      return {
+        ...createServerInfo(),
+        capabilities: {
+          ...createServerInfo().capabilities,
+          ambleVoice: {
+            version: 1,
+            code: "ready",
+            usage: {
+              tier,
+              remainingMs: tier === "pro" ? null : 300000,
+              allowed: true,
+              expiresAt: new Date(Date.now() + 90000).toISOString(),
+              resetAt: new Date(Date.now() + 3600000).toISOString(),
+              maxAudioMs: 120000,
+            },
+          },
+        },
+      };
+    }
+    function setup(tier: "guest" | "free" | "pro", allowed: boolean) {
+      const state = { info: info(tier), allowed };
+      const adapter = createSessionAdapter();
+      const { runtime, engine } = createRuntime({
+        getServerInfo: () => state.info,
+        isThirdPartyAiAllowed: () => state.allowed,
+      });
+      runtime.registerSession(adapter);
+      return { state, adapter, runtime, engine };
+    }
+    const speak = (runtime: ReturnType<typeof setup>["runtime"]) =>
+      runtime.handleCapturePcm(new Uint8Array(3200));
+
+    // Hosted voice is gone: an older computer still on account voice gets no audio at all,
+    // whether or not the person ever allowed third-party AI.
+    it.each([
+      ["free", false],
+      ["free", true],
+      ["pro", false],
+      ["pro", true],
+    ] as const)("sends nothing to %s account voice (switch %s)", async (tier, allowed) => {
+      const { adapter, runtime, engine } = setup(tier, allowed);
+      await expect(runtime.startVoice("server-1", "agent-1")).rejects.toThrow(/no longer offers/);
+      expect(adapter.setVoiceMode).not.toHaveBeenCalled();
+      expect(engine.startCapture).not.toHaveBeenCalled();
+      speak(runtime);
+      expect(adapter.sendVoiceAudioChunk).not.toHaveBeenCalled();
+    });
+
+    it("runs on the computer's own speech model with the switch off", async () => {
+      const { adapter, runtime } = setup("guest", false);
+      await runtime.startVoice("server-1", "agent-1");
+      speak(runtime);
+      expect(adapter.sendVoiceAudioChunk).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps a call on the computer's own model when the switch is turned off", async () => {
+      const { state, adapter, runtime } = setup("guest", true);
+      await runtime.startVoice("server-1", "agent-1");
+      state.allowed = false;
+      speak(runtime);
+      expect(adapter.sendVoiceAudioChunk).toHaveBeenCalledTimes(1);
+    });
+
+    it("ends a local call when the computer changes to account voice", async () => {
+      const { state, adapter, runtime } = setup("guest", false);
+      await runtime.startVoice("server-1", "agent-1");
+      state.info = info("free");
+      runtime.refreshAccess();
+      speak(runtime);
+      expect(adapter.sendVoiceAudioChunk).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(runtime.getSnapshot().phase).toBe("disabled");
+    });
+
+    it("sends no audio after reconnecting to a computer now on account voice", async () => {
+      const { state, adapter, runtime, engine } = setup("guest", true);
+      await runtime.startVoice("server-1", "agent-1");
+      runtime.updateSessionConnection("server-1", false);
+      state.info = info("free");
+      runtime.updateSessionConnection("server-1", true);
+      await vi.advanceTimersByTimeAsync(0);
+      speak(runtime);
+      expect(adapter.sendVoiceAudioChunk).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(engine.stopCapture).toHaveBeenCalled();
+      expect(runtime.getSnapshot().isMuted).toBe(true);
     });
   });
 });

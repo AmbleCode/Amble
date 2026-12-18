@@ -265,6 +265,51 @@ const read = async (f: ReturnType<typeof fixture>, action: BotConnectionAction) 
   return result.action;
 };
 
+describe("Connections on a plan that does not include them", () => {
+  it("runs a connected app on an included plan, and refuses it once the plan drops", async () => {
+    const f = fixture();
+    let refused = false;
+    f.ports.planRefuses = () => refused;
+    await f.ready();
+    await f.run({
+      action: "set_tool",
+      serverName: "mail",
+      toolName: "lookup",
+      expectedRevision: 2,
+      enabled: true,
+      requiresApproval: false,
+    });
+    const first = await f.prepare("lookup");
+    const ran = await f.run(
+      { action: "run_action", actionId: first.id, expectedDigest: first.digest },
+      f.agent,
+    );
+    expect(ran).toMatchObject({ type: "action", action: { status: "result" } });
+    const held = await f.prepare("lookup", "second@example.test");
+    refused = true;
+    await expect(
+      f.run({ action: "run_action", actionId: held.id, expectedDigest: held.digest }, f.agent),
+    ).rejects.toMatchObject({ code: "BOT_CONNECTIONS_DENIED" });
+    await expect(f.prepare("lookup", "third@example.test")).rejects.toMatchObject({
+      code: "BOT_CONNECTIONS_DENIED",
+    });
+    expect(f.call).toHaveBeenCalledOnce();
+
+    const tools = new Map<string, PaseoToolDefinition["handler"]>();
+    registerBotsConnectionToolsInScope(
+      { callerAgentId: "agent" },
+      { service: f.service, resolveAccess: async () => f.agent },
+      (name, _config, handler) => tools.set(name, handler),
+    );
+    const reply = await tools.get("list_bot_connection_tools")!({ serverName: "mail" }, {});
+    expect(reply.content).toEqual([
+      { type: "text", text: "Connections are included in Amble Premium and above." },
+    ]);
+    // The owner can still look at what is set up.
+    await expect(f.run({ action: "snapshot" })).resolves.toMatchObject({ type: "snapshot" });
+  });
+});
+
 describe("Bot connection authority and immutable actions", () => {
   it("reserves exact prelaunch scope without granting data; unrelated agents remain unchanged", async () => {
     const f = fixture();
@@ -1349,6 +1394,50 @@ describe("Bot connection authority and immutable actions", () => {
     expect(JSON.stringify(result)).not.toContain("SECRET_TRANSPORT_EXCEPTION");
     expect(f.call).toHaveBeenCalledTimes(1);
   });
+  it("lets a read be tried again after a failed call, while a failed send stays held", async () => {
+    const f = fixture();
+    await f.ready();
+    const lookup = await f.prepare("lookup");
+    f.call.mockRejectedValueOnce(new Error("fetch failed"));
+    expect(await f.approve(lookup)).toMatchObject({ action: { status: "unknown" } });
+    const again = await f.prepare("lookup");
+    expect(again.id).not.toBe(lookup.id);
+    expect(await f.approve(again)).toMatchObject({ action: { status: "result" } });
+    expect(f.call).toHaveBeenCalledTimes(2);
+
+    const send = await f.prepare("send");
+    f.call.mockRejectedValueOnce(new Error("fetch failed"));
+    expect(await f.approve(send)).toMatchObject({ action: { status: "unknown" } });
+    expect(await f.prepare("send")).toMatchObject({ id: send.id, status: "unknown" });
+    expect(f.call).toHaveBeenCalledTimes(3);
+  });
+  it("makes room by retiring the oldest settled records when all 256 are used", async () => {
+    const f = fixture();
+    await f.ready();
+    const uncertain = await f.prepare("send", "uncertain@example.test");
+    f.call.mockRejectedValueOnce(new Error("fetch failed"));
+    await f.approve(uncertain);
+    const waiting = await f.prepare("send", "waiting@example.test");
+    let oldest: BotConnectionAction | undefined;
+    for (let index = 2; index < 256; index++) {
+      const action = await f.prepare();
+      oldest ??= action;
+      await f.run({
+        action: "decide_action",
+        actionId: action.id,
+        expectedDigest: action.digest,
+        decision: "decline",
+      });
+    }
+    expect(f.getState().actions).toHaveLength(256);
+    const next = await f.prepare();
+    expect(next).toMatchObject({ sequence: 257, status: "pending" });
+    const ids = f.getState().actions.map((row) => row.id);
+    expect(ids).toEqual(expect.arrayContaining([uncertain.id, waiting.id, next.id]));
+    expect(ids).not.toContain(oldest!.id);
+    await expect(runAction(f, oldest!)).rejects.toThrow("BOT_CONNECTIONS_RETIRED");
+    expect(f.call).toHaveBeenCalledTimes(1);
+  }, 120_000);
   it("filters registry credentials reflected in a successful tool response", async () => {
     const f = fixture();
     await f.ready();

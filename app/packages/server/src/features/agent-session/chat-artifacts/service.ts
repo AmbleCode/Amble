@@ -1,8 +1,11 @@
 import path from "node:path";
 import { CHAT_ARTIFACTS_MAX_PER_CHAT, type ChatArtifact } from "@getpaseo/protocol/chat-artifacts";
-import type { AgentManagerEvent } from "../../../server/agent/agent-manager.js";
+import type {
+  AgentLifecycleEvent,
+  AgentManagerEvent,
+} from "../../../server/agent/agent-manager.js";
 import type { AgentTimeline, TimelineScope } from "../../../server/agent/timeline/index.js";
-import { ArtifactCopies, MAX_COPY_BYTES, fileSize, sha256 } from "./copies.js";
+import { ArtifactCopies, MAX_COPY_BYTES, agentDirectoryKey, fileSize, sha256 } from "./copies.js";
 import {
   describeFile,
   extractMentions,
@@ -13,12 +16,33 @@ import type { ArtifactRecord, ChatArtifactStore } from "./store.js";
 
 const MAX_COPIED_BYTES_PER_CHAT = 500 * 1024 * 1024;
 const DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_TIMER_MS = 2_147_000_000;
 
 export interface ArtifactChat {
   id: string;
   cwd: string;
   archivedAt: string | null;
   internal: boolean;
+  /** True when the chat's tab is closed on every device. */
+  closed?: boolean;
+  labels?: Record<string, string>;
+}
+
+function closesChat(chat: ArtifactChat): boolean {
+  if (chat.closed === true) return true;
+  const raw = chat.labels?.["lyre.chat.visibility"];
+  if (!raw || raw.length > 256) return false;
+  try {
+    const value: unknown = JSON.parse(raw);
+    return (
+      value !== null &&
+      typeof value === "object" &&
+      "visible" in value &&
+      (value as { visible?: unknown }).visible === false
+    );
+  } catch {
+    return false;
+  }
 }
 
 export interface ChatArtifactsDependencies {
@@ -58,6 +82,9 @@ export class ChatArtifactsService {
   private readonly copies: ArtifactCopies;
   private readonly tails = new Map<string, Promise<unknown>>();
   private readonly queued = new Set<string>();
+  private readonly expiryTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private reconciling: Promise<void> | null = null;
+  private disposed = false;
   private readonly now: () => number;
 
   constructor(private readonly deps: ChatArtifactsDependencies) {
@@ -89,6 +116,7 @@ export class ChatArtifactsService {
   }
 
   async list(agentId: string): Promise<ChatArtifactList> {
+    await this.ready();
     // Outside the chat's queue: loading takes the agent's own lifecycle lane, which a
     // deletion holds while it waits for this queue.
     await this.ensureHistory(agentId);
@@ -101,8 +129,116 @@ export class ChatArtifactsService {
         // What is already recorded is still the chat's list.
         this.deps.warn(error, "Chat artifacts could not be brought up to date");
       }
-      return { artifacts: await this.present(agentId), cwd: chat.cwd };
+      return { artifacts: await this.present(agentId, chat), cwd: chat.cwd };
     });
+  }
+
+  /** Entries a person removed from this chat, so a tool can report them as removed. */
+  async removed(agentId: string): Promise<ArtifactRecord[]> {
+    await this.ready();
+    return this.deps.store.removed(agentId);
+  }
+
+  /**
+   * The chat's tab was closed (on every device). Its live upload access paths go away now;
+   * the record and content-addressed copies stay host-kept and are released by deletion or
+   * archive retention, so reopening the chat publishes them again.
+   */
+  async close(agentId: string): Promise<void> {
+    await this.ready();
+    await this.serial(agentId, async () => {
+      await this.copies.withdraw(agentId);
+    });
+  }
+
+  /**
+   * The single hook for chat close, archive, unarchive and delete. Archive keeps the
+   * existing retention rule (an event-driven timer, reconciled on start, not a poll).
+   */
+  async handleLifecycle(event: AgentLifecycleEvent): Promise<void> {
+    switch (event.type) {
+      case "deleted":
+        await this.purge(event.agentId);
+        return;
+      case "closed":
+        await this.close(event.agentId);
+        return;
+      case "archived":
+        await this.scheduleExpiry(event.agentId);
+        return;
+      case "unarchived":
+        this.clearExpiry(event.agentId);
+        return;
+    }
+  }
+
+  /**
+   * Reconciles the host record on start: removes links for chats that no longer exist or are
+   * internal, expires archived chats past retention, withdraws closed chats' readable copies,
+   * schedules remaining archive expiries, and prunes unreferenced readable names and blobs.
+   */
+  reconcile(): Promise<void> {
+    if (this.reconciling) return this.reconciling;
+    const run = async () => {
+      const chats = new Map<string, ArtifactChat>();
+      for (const chat of await this.deps.listChats()) chats.set(chat.id, chat);
+      for (const agentId of this.deps.store.agentIds()) {
+        if (this.disposed) return;
+        let chat = chats.get(agentId) ?? null;
+        if (!chat) {
+          chat = await this.deps.getChat(agentId);
+          if (chat) chats.set(agentId, chat);
+        }
+        if (!chat || chat.internal) {
+          this.clearExpiry(agentId);
+          await this.discard(agentId, this.deps.store.purge(agentId));
+        }
+      }
+      for (const chat of chats.values()) {
+        if (this.disposed) return;
+        if (chat.internal) {
+          this.clearExpiry(chat.id);
+          await this.discard(chat.id, this.deps.store.purge(chat.id));
+          continue;
+        }
+        if (!chat.archivedAt) {
+          if (closesChat(chat)) {
+            await this.copies.withdraw(chat.id);
+          } else {
+            this.clearExpiry(chat.id);
+          }
+          continue;
+        }
+        if (isExpired(chat, this.deps.retentionDays(), this.now())) {
+          this.clearExpiry(chat.id);
+          if (this.isDue(chat)) {
+            await this.discard(chat.id, this.deps.store.expire(chat.id, this.now()));
+          }
+        } else {
+          await this.scheduleExpiry(chat.id);
+        }
+      }
+      const liveAgentKeys = new Set<string>();
+      for (const chat of chats.values()) {
+        if (!chat.internal && (chat.archivedAt !== null || !closesChat(chat))) {
+          liveAgentKeys.add(agentDirectoryKey(chat.id));
+        }
+      }
+      await this.copies.pruneReadable(liveAgentKeys);
+      await this.copies.pruneBlobs(new Set(this.deps.store.usedHashes()));
+    };
+    this.reconciling = run().finally(() => {
+      this.reconciling = null;
+    });
+    return this.reconciling;
+  }
+
+  /** Stops event-driven timers; the host is shutting down. */
+  async dispose(): Promise<void> {
+    this.disposed = true;
+    for (const timer of this.expiryTimers.values()) clearTimeout(timer);
+    this.expiryTimers.clear();
+    await this.settled();
   }
 
   private async ensureHistory(agentId: string): Promise<void> {
@@ -119,26 +255,34 @@ export class ChatArtifactsService {
   }
 
   /** Deletes one entry, or all of them, with the host's copies. Project files are untouched. */
-  remove(agentId: string, artifactId?: string): Promise<ChatArtifactList> {
+  async remove(agentId: string, artifactId?: string): Promise<ChatArtifactList> {
+    await this.ready();
     return this.serial(agentId, async () => {
       const chat = await this.deps.getChat(agentId);
       if (!chat || chat.internal) return { artifacts: [], cwd: null };
-      await this.scan(agentId);
+      try {
+        await this.scan(agentId);
+      } catch (error) {
+        this.deps.warn(error, "Chat artifacts could not be brought up to date before deletion");
+      }
       const released = this.deps.store.markDeleted(agentId, artifactId, this.now());
       await this.discard(agentId, released);
-      return { artifacts: await this.present(agentId), cwd: chat.cwd };
+      return { artifacts: await this.present(agentId, chat), cwd: chat.cwd };
     });
   }
 
   /** The chat itself is being deleted. */
-  purge(agentId: string): Promise<void> {
-    return this.serial(agentId, async () => {
+  async purge(agentId: string): Promise<void> {
+    await this.ready();
+    await this.serial(agentId, async () => {
+      this.clearExpiry(agentId);
       await this.discard(agentId, this.deps.store.purge(agentId));
     });
   }
 
   /** Removes the artifacts of chats archived longer than the host keeps them. */
   async sweep(): Promise<number> {
+    await this.ready();
     let expired = 0;
     for (const chat of await this.deps.listChats()) {
       if (chat.internal || !this.isDue(chat)) continue;
@@ -146,6 +290,7 @@ export class ChatArtifactsService {
         // Re-read inside the chat's queue: it may have been unarchived meanwhile.
         const current = await this.deps.getChat(chat.id);
         if (!current || !this.isDue(current)) return;
+        this.clearExpiry(chat.id);
         await this.discard(chat.id, this.deps.store.expire(chat.id, this.now()));
         expired += 1;
       });
@@ -155,7 +300,69 @@ export class ChatArtifactsService {
 
   /** Resolves once everything queued so far has finished. */
   async settled(): Promise<void> {
+    if (this.reconciling) await this.reconciling.catch(() => undefined);
     await Promise.all(this.tails.values());
+  }
+
+  private async ready(): Promise<void> {
+    if (!this.reconciling) return;
+    await this.reconciling.catch(() => undefined);
+  }
+
+  private clearExpiry(agentId: string): void {
+    const timer = this.expiryTimers.get(agentId);
+    if (timer) clearTimeout(timer);
+    this.expiryTimers.delete(agentId);
+  }
+
+  private async scheduleExpiry(agentId: string): Promise<void> {
+    this.clearExpiry(agentId);
+    if (this.disposed) return;
+    const chat = await this.deps.getChat(agentId);
+    if (!chat || chat.internal || !chat.archivedAt) return;
+    const retention = this.deps.retentionDays();
+    if (retention <= 0) return;
+    const archived = Date.parse(chat.archivedAt);
+    if (!Number.isFinite(archived)) return;
+    if (isExpired(chat, retention, this.now())) {
+      // Already past retention: expire once if it has not been recorded yet.
+      this.clearExpiry(agentId);
+      if (this.isDue(chat)) await this.expireIfDue(agentId);
+      return;
+    }
+    const delay = archived + retention * DAY_MS - this.now();
+    const timer = setTimeout(
+      () => {
+        this.expiryTimers.delete(agentId);
+        void this.expireIfDue(agentId).catch((error) =>
+          this.deps.warn(error, "Archived chat artifacts could not be removed; will retry"),
+        );
+      },
+      Math.min(delay, MAX_TIMER_MS),
+    );
+    timer.unref?.();
+    this.expiryTimers.set(agentId, timer);
+  }
+
+  private expireIfDue(agentId: string): Promise<void> {
+    return this.serial(agentId, async () => {
+      const current = await this.deps.getChat(agentId);
+      if (!current || current.internal || !current.archivedAt) return;
+      const retention = this.deps.retentionDays();
+      if (retention <= 0) return;
+      if (!isExpired(current, retention, this.now())) {
+        // Retention may have been raised or the archive restored meanwhile.
+        await this.scheduleExpiry(agentId);
+        return;
+      }
+      if (!this.isDue(current)) {
+        // Already expired once: unarchiving must not read old history back.
+        this.clearExpiry(agentId);
+        return;
+      }
+      this.clearExpiry(agentId);
+      await this.discard(agentId, this.deps.store.expire(agentId, this.now()));
+    });
   }
 
   private isDue(chat: ArtifactChat): boolean {
@@ -327,19 +534,32 @@ export class ChatArtifactsService {
     }
   }
 
-  private async present(agentId: string): Promise<ChatArtifact[]> {
+  private async present(agentId: string, chat: ArtifactChat): Promise<ChatArtifact[]> {
     const artifacts: ChatArtifact[] = [];
+    // A closed chat keeps no live copy URL; reopening asks for the list again and republishes.
+    // Archived chats keep existing retention behaviour and stay readable until expiry.
+    const closed = chat.archivedAt === null && closesChat(chat);
     for (const record of this.deps.store.list(agentId)) {
-      const original = record.path ? await fileSize(record.path) : null;
-      const copyPath =
-        original === null && record.contentHash
-          ? await this.copies.publish({
-              agentId,
-              artifactId: record.artifactId,
-              label: record.label,
-              hash: record.contentHash,
-            })
-          : null;
+      let original: number | null = null;
+      try {
+        original = record.path ? await fileSize(record.path) : null;
+      } catch {
+        original = null;
+      }
+      let copyPath: string | null = null;
+      if (!closed && original === null && record.contentHash) {
+        try {
+          copyPath = await this.copies.publish({
+            agentId,
+            artifactId: record.artifactId,
+            label: record.label,
+            hash: record.contentHash,
+          });
+        } catch (error) {
+          this.deps.warn(error, "A chat artifact copy could not be published");
+          copyPath = null;
+        }
+      }
       let availability: ChatArtifact["availability"] = "missing";
       if (original !== null) availability = "original";
       else if (copyPath) availability = "copy";

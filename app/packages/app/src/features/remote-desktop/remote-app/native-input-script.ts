@@ -10,6 +10,7 @@ export const NATIVE_CONTROL_INPUT_SCRIPT = `
   var lastPoint = null;
   var activeButton = "left";
   var touchStart = null;
+  var lastTap = null;
   var pendingMove = null;
   var moveFrame = null;
   var trackpad = createTrackpadPointer(sendInput, function(event) {
@@ -24,6 +25,7 @@ export const NATIVE_CONTROL_INPUT_SCRIPT = `
     if (mode === desktopPointerMode) return true;
     trackpad.release();
     clearTouch();
+    lastTap = null;
     releasePointer({ pointerId: -1 });
     desktopPointerMode = mode;
     return true;
@@ -69,17 +71,34 @@ export const NATIVE_CONTROL_INPUT_SCRIPT = `
     if (event && canInput()) post({ type: "input", event: event });
   }
   function sendInput(event) { flushMove(); post({ type: "input", event: event }); }
+  function eventTime(event) { return typeof event.timeStamp === "number" && Number.isFinite(event.timeStamp) && event.timeStamp > 0 ? event.timeStamp : Date.now(); }
+  function isSideButton(event) { return event.pointerType !== "touch" && (event.button === 3 || event.button === 4); }
   function pointerButton(button) { return button === 1 ? "middle" : button === 2 ? "right" : "left"; }
-  function pressPointer(point) {
+  function pressPointer(point, button) {
     if (pressed) return;
+    if (button) activeButton = button;
     pressed = true;
     sendInput({ kind: "pointer", x: point.x, y: point.y, down: true, button: activeButton, space: "normalized" });
   }
   function clearTouch() {
     touchStart = null;
   }
+  // A still hold lifts as a right click. A quick second tap nearby repeats the
+  // first tap's point, so the host sees a double click.
+  function settleTap(touch, event) {
+    var previous = lastTap;
+    lastTap = null;
+    var at = eventTime(event);
+    if (at - touch.at >= 500) return "right";
+    if (previous && at - previous.at <= 400 && Math.hypot(touch.x - previous.x, touch.y - previous.y) <= 24) {
+      touch.point = previous.point;
+      return "left";
+    }
+    lastTap = { x: touch.x, y: touch.y, at: at, point: touch.point };
+    return activeButton;
+  }
   video.addEventListener("pointerdown", function (event) {
-    if (!canInput() || (event.pointerType === "touch" && !event.isPrimary)) return;
+    if (!canInput() || isSideButton(event) || (event.pointerType === "touch" && !event.isPrimary)) return;
     if (desktopPointerMode === "trackpad" && event.pointerType === "touch") { trackpad.begin(event); try { video.setPointerCapture(event.pointerId); } catch (error) {} return; }
     if (pressed || touchStart) return;
     var point = normalized(event);
@@ -89,17 +108,26 @@ export const NATIVE_CONTROL_INPUT_SCRIPT = `
     try { video.setPointerCapture(event.pointerId); } catch (error) {}
     if (event.pointerType === "touch") {
       clearTouch();
-      touchStart = { x: event.clientX, y: event.clientY, point: point, radius: Math.max(18, Math.min(32, Math.max(event.width || 0, event.height || 0) / 2)) };
-    } else pressPointer(point);
+      touchStart = { x: event.clientX, y: event.clientY, point: point, radius: Math.max(18, Math.min(32, Math.max(event.width || 0, event.height || 0) / 2)), at: eventTime(event) };
+    } else {
+      lastTap = null;
+      pressPointer(point);
+    }
   });
   function releasePointer(event) {
     if (desktopPointerMode === "trackpad" && event.pointerType === "touch") { trackpad.end(event, event.type !== "pointerup" || !canInput()); try { video.releasePointerCapture(event.pointerId); } catch (error) {} return; }
     if (event.pointerId === -1) trackpad.release();
+    if (event.type === "pointerup" && isSideButton(event)) return;
     if (event.type === "pointerup" && event.pointerType !== "touch" && event.button !== undefined && pointerButton(event.button) !== activeButton) return;
     var touch = touchStart;
     var tap = touch && !pressed;
     clearTouch();
-    if (touch && !pressed && event.type !== "pointercancel" && event.pointerId !== -1 && canInput()) pressPointer(touch.point);
+    if (touch && !pressed && event.type !== "pointercancel" && event.pointerId !== -1 && canInput()) {
+      var tapButton = settleTap(touch, event);
+      pressPointer(touch.point, tapButton);
+    } else if (touch && !pressed) {
+      lastTap = null;
+    }
     if (!pressed) { cancelMove(); lastPoint = null; return; }
     var point = tap ? touch.point : normalized(event) || lastPoint;
     pressed = false;
@@ -110,9 +138,11 @@ export const NATIVE_CONTROL_INPUT_SCRIPT = `
   video.addEventListener("pointerup", releasePointer);
   video.addEventListener("pointercancel", releasePointer);
   video.addEventListener("lostpointercapture", function () { releasePointer({ pointerId: -1 }); });
+  video.addEventListener("contextmenu", function (event) { if (canInput()) event.preventDefault(); });
   video.addEventListener("touchstart", function (event) {
     if (event.touches.length > 1) {
       videoZoomGesture = true;
+      lastTap = null;
       releasePointer({ pointerId: -1 });
     }
   });
@@ -126,6 +156,7 @@ export const NATIVE_CONTROL_INPUT_SCRIPT = `
     if (!point) return;
     if (touchStart && !pressed) {
       if (Math.hypot(event.clientX - touchStart.x, event.clientY - touchStart.y) < touchStart.radius) return;
+      lastTap = null;
       pressPointer(touchStart.point);
     }
     if (event.pointerType === "touch" && !pressed) return;
@@ -168,6 +199,7 @@ export const NATIVE_CONTROL_INPUT_SCRIPT = `
     trackpad.release();
     cancelMove();
     clearTouch();
+    lastTap = null;
     releasePointer({ pointerId: -1 });
     pressedKeys.forEach(function (event) { post({ type: "input", event: Object.assign({}, event, { down: false }) }); });
     pressedKeys.clear();

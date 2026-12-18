@@ -45,6 +45,10 @@ export interface CloudRuntimeHostDeps {
   };
   privatePreview: { activeSessionCount(): number; stopActiveSessions(): Promise<void> };
   flushStorage(): Promise<void>;
+  /** This host's schedules; only status and due time are read. */
+  schedules?: {
+    list(): Promise<ReadonlyArray<{ status: string; nextRunAt: string | null }>>;
+  };
   connectionOffer(): HostDirectoryOffer;
   createInvitation(signal: AbortSignal): Promise<OwnerInvitation>;
   now?: () => number;
@@ -138,6 +142,24 @@ function materializationScope(
   })();
 }
 
+/** The earliest due time among active schedules. An unreadable store reports nothing. */
+export async function nextScheduledWake(
+  schedules: CloudRuntimeHostDeps["schedules"],
+): Promise<string | null> {
+  if (!schedules) return null;
+  let earliest = Infinity;
+  try {
+    for (const schedule of await schedules.list()) {
+      if (schedule.status !== "active" || !schedule.nextRunAt) continue;
+      const due = Date.parse(schedule.nextRunAt);
+      if (Number.isFinite(due) && due < earliest) earliest = due;
+    }
+  } catch {
+    return null;
+  }
+  return earliest === Infinity ? null : new Date(earliest).toISOString();
+}
+
 export function createCloudRuntimeHost(
   deps: CloudRuntimeHostDeps,
   _admission?: CloudRuntimeAdmission,
@@ -199,6 +221,7 @@ export function createCloudRuntimeHost(
       await deps.agentManager.flushCloudRuntimePersistence();
       await deps.flushStorage();
     },
+    nextWakeAt: () => nextScheduledWake(deps.schedules),
     connectionOffer: deps.connectionOffer,
     createInvitation: deps.createInvitation,
   };

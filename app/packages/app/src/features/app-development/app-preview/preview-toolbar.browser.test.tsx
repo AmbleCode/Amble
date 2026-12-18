@@ -6,13 +6,13 @@ import {
   ArrowLeft,
   ArrowRight,
   Camera,
+  Ellipsis,
   Maximize,
   Maximize as ResponsiveIcon,
   RotateCw,
   Smartphone,
   Square,
   WandSparkles,
-  Wrench,
 } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
 import type { BrowserViewport } from "@/desktop/browser/store";
@@ -80,7 +80,7 @@ function Toolbar() {
       <IconAction label="Back" testID="studio-back" icon={ArrowLeft} />
       <IconAction label="Forward" testID="studio-forward" icon={ArrowRight} />
       <IconAction label="Reload preview" testID="studio-reload" icon={RotateCw} />
-      <IconAction label="Browser tools" testID="studio-browser-tools" icon={Wrench} />
+      <IconAction label="Browser tools" testID="studio-browser-tools" icon={Ellipsis} />
       <IconAction label="Attach app screenshot" testID="studio-attach-screenshot" icon={Camera} />
       <IconAction label="Stop app" testID="studio-stop-preview" icon={Square} />
       <IconAction label="Ask agent to fix app" testID="studio-diagnose" icon={WandSparkles} />

@@ -1,7 +1,14 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { AgentMetric } from "../../agent-sdk-types.js";
 import { formatMetricDuration } from "../metrics.js";
-import { cacheMetric, costMetric, type MeasuredTokens, tokensMetric } from "../turn-metrics.js";
+import {
+  cacheMetric,
+  costMetric,
+  decodeRate,
+  type MeasuredTokens,
+  tokensMetric,
+} from "../turn-metrics.js";
 
 /**
  * Turn and session metrics from Claude Code's result message, which ends every turn.
@@ -72,11 +79,22 @@ export class ClaudeResultMeter {
       total !== null && previous !== null && total >= previous ? total - previous : null;
     const tokens = turnTokens(result);
     const steps = amount(result.num_turns);
+    const durationApiMs = amount(result.duration_api_ms);
+    const ttftMs = "ttft_ms" in result ? amount(result.ttft_ms) : null;
+    // Claude reports one first-token time and one total API time for the result. With
+    // more than one model request those do not give the waiting time of each later
+    // request, so only a single-request turn can show a decode rate.
+    const decodeMs =
+      steps === 1 && durationApiMs !== null && ttftMs !== null && durationApiMs >= ttftMs
+        ? durationApiMs - ttftMs
+        : null;
+    const decode = decodeRate(tokens?.output ?? null, decodeMs);
     const turn = [
       ...(model ? [{ label: "Model", value: model }] : []),
+      ...(decode ? [{ label: "Decode", value: decode }] : []),
       ...duration("Elapsed", amount(result.duration_ms)),
-      ...duration("Model time", amount(result.duration_api_ms)),
-      ...duration("TTFT", "ttft_ms" in result ? amount(result.ttft_ms) : null),
+      ...duration("Model time", durationApiMs),
+      ...duration("TTFT", ttftMs),
       ...(steps !== null && steps > 1 ? [{ label: "Steps", value: String(steps) }] : []),
       ...(tokens ? [...tokensMetric(tokens), ...cacheMetric(tokens, "Cache")] : []),
       ...costMetric(turnCost),

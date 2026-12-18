@@ -99,3 +99,29 @@ test.each([900, 390])(
     expect(content?.plainText).toContain("Third paragraph");
   },
 );
+
+test("copies an SVG-only formula when the copy event is aimed outside the surface", () => {
+  window.getSelection()?.removeAllRanges();
+  const source = "$$\nx^2\n$$";
+  flushSync(() =>
+    root.render(
+      <AssistantSelectionCopySurface>
+        <div data-testid="assistant-message">
+          <div data-paseo-markdown-math-source={source}>
+            <svg width="100" height="50">
+              <path d="M0 0L90 40Z" />
+            </svg>
+          </div>
+        </div>
+      </AssistantSelectionCopySurface>,
+    ),
+  );
+  const range = document.createRange();
+  range.selectNodeContents(host.querySelector("[data-paseo-markdown-math-source]")!);
+  window.getSelection()!.addRange(range);
+  const clipboardData = new DataTransfer();
+  document.body.dispatchEvent(
+    new ClipboardEvent("copy", { bubbles: true, cancelable: true, clipboardData }),
+  );
+  expect(clipboardData.getData("text/plain")).toBe(source);
+});

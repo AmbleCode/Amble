@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { access } from "node:fs/promises";
 import { join } from "node:path";
 import type { ProcessEnvRecord } from "./paseo-env.js";
@@ -113,6 +114,7 @@ export interface WorkspaceGitFetchResult {
   changes: WorkspaceGitRemoteRefChange[] | null;
   nonRemoteRefsChanged?: boolean;
   remoteRefs?: ReadonlySet<string>;
+  allRefs?: ReadonlyMap<string, string>;
   error: unknown | null;
 }
 
@@ -168,13 +170,14 @@ export async function fetchWorkspaceGitRemote(
     changes: diff.remoteChanges,
     nonRemoteRefsChanged: diff.nonRemoteRefsChanged,
     remoteRefs: collectWorkspaceGitRemoteRefs(after),
+    allRefs: after,
     error,
   } satisfies WorkspaceGitFetchResult;
   observer.onRefSnapshot("after");
   return result;
 }
 
-function collectWorkspaceGitRemoteRefs(refs: ReadonlyMap<string, string>): Set<string> {
+export function collectWorkspaceGitRemoteRefs(refs: ReadonlyMap<string, string>): Set<string> {
   const remotePrefix = "refs/remotes/";
   return new Set(
     [...refs.keys()]
@@ -188,6 +191,27 @@ async function readWorkspaceGitRefs(cwd: string, run: RunGitCommand): Promise<Ma
     cwd,
   });
   return parseWorkspaceGitRefs(stdout);
+}
+
+export async function tryReadWorkspaceGitRefs(
+  cwd: string,
+  run: RunGitCommand,
+): Promise<Map<string, string> | null> {
+  try {
+    const result = await run(["for-each-ref", "--format=%(refname)%00%(objectname)"], {
+      cwd,
+    });
+    if (result.exitCode !== 0) {
+      return null;
+    }
+    const refs = parseWorkspaceGitRefs(result.stdout);
+    if (result.stdout.trim().length > 0 && refs.size === 0) {
+      return null;
+    }
+    return refs;
+  } catch {
+    return null;
+  }
 }
 
 export function parseWorkspaceGitRefs(stdout: string): Map<string, string> {

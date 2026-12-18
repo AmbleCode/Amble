@@ -11,6 +11,8 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { PlanCard } from "@/components/plan-card";
 import { ToolCallDetailsContent } from "@/components/tool-call-details";
 import { QuestionFormCard } from "@/components/question-form-card";
+import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
+import { useApprovalArmed, type ApprovalPlace } from "@/features/safety/approval-arrival";
 import { useSessionStore } from "@/stores/session-store";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import type { Theme } from "@/styles/theme";
@@ -20,9 +22,11 @@ import type {
   AgentPermissionAction,
   AgentPermissionResponse,
 } from "@getpaseo/protocol/agent-types";
-import { PENDING_INPUT_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { BrowserPressCard } from "@/features/browser-access/browser-press-guard/press-card";
 import { SiteLoginCredentialsCard } from "./site-login-card";
 import { parseSiteLoginCredentialsPrompt } from "./site-login";
+import { SecureKeysCard } from "./secure-keys-card";
+import { parseSecureKeysPrompt } from "./secure-keys";
 import {
   getPendingInputModel,
   pendingInputIdentity,
@@ -34,12 +38,28 @@ export interface PermissionRequestCardProps {
   serverId: string;
   permission: PendingPermission;
   client: DaemonClient | null;
+  /** Where the card sits among others, for the arrival guard. Alone on its own when unset. */
+  place?: ApprovalPlace;
+}
+
+/** A card that has just appeared under the finger does not take an answer yet. */
+function useCardArmed({ serverId, permission, place }: PermissionRequestCardProps): boolean {
+  const key = pendingInputIdentity(serverId, permission);
+  return useApprovalArmed(key, place ?? { surface: key });
 }
 
 export function PermissionRequestCard(props: PermissionRequestCardProps) {
   if (parseSiteLoginCredentialsPrompt(props.permission.request)) {
     return (
       <SiteLoginRequestCard
+        key={pendingInputIdentity(props.serverId, props.permission)}
+        {...props}
+      />
+    );
+  }
+  if (parseSecureKeysPrompt(props.permission.request)) {
+    return (
+      <SecureKeysRequestCard
         key={pendingInputIdentity(props.serverId, props.permission)}
         {...props}
       />
@@ -59,6 +79,7 @@ function SiteLoginRequestCard(props: PermissionRequestCardProps) {
   const prompt = parseSiteLoginCredentialsPrompt(request);
   const { state, canRespond, waitingForSync, isResponding, handleResponse } =
     usePendingInputResponse(props);
+  const armed = useCardArmed(props);
   if (!prompt) return null;
   return (
     <SiteLoginCredentialsCard
@@ -67,7 +88,26 @@ function SiteLoginRequestCard(props: PermissionRequestCardProps) {
         request.description ??
         t("siteLogin.reason", { defaultValue: "This agent needs you to sign in to keep going." })
       }
-      disabled={isResponding}
+      disabled={isResponding || !armed}
+      feedback={resolvePermissionFeedback(canRespond, waitingForSync, state.response, t)}
+      onRespond={handleResponse}
+    />
+  );
+}
+
+function SecureKeysRequestCard(props: PermissionRequestCardProps) {
+  const { t } = useTranslation();
+  const { request } = props.permission;
+  const prompt = useMemo(() => parseSecureKeysPrompt(request), [request]);
+  const { state, canRespond, waitingForSync, isResponding, handleResponse } =
+    usePendingInputResponse(props);
+  const armed = useCardArmed(props);
+  if (!prompt) return null;
+  return (
+    <SecureKeysCard
+      prompt={prompt}
+      reason={request.description ?? ""}
+      disabled={isResponding || !armed}
       feedback={resolvePermissionFeedback(canRespond, waitingForSync, state.response, t)}
       onRespond={handleResponse}
     />
@@ -98,6 +138,7 @@ interface PermissionActionButtonProps {
   action: AgentPermissionAction;
   isRespondingAction: boolean;
   isResponding: boolean;
+  armed: boolean;
   isPrimary: boolean;
   Icon: typeof ThemedCheckIcon;
   testID: string;
@@ -108,6 +149,7 @@ function PermissionActionButton({
   action,
   isRespondingAction,
   isResponding,
+  armed,
   isPrimary,
   Icon,
   testID,
@@ -124,7 +166,7 @@ function PermissionActionButton({
       testID={testID}
       style={pressableStyle}
       onPress={handlePress}
-      disabled={isResponding}
+      disabled={isResponding || !armed}
     >
       {isRespondingAction ? (
         <ThemedLoadingSpinner size="small" uniProps={colorMapping} />
@@ -184,14 +226,25 @@ function usePendingInputResponse({ serverId, permission, client }: PermissionReq
             isCurrentPendingInput(serverId, permission, current.pendingPermissions),
           );
         },
-        send: (answer) =>
-          client!.respondToPermissionAndWait(
+        // Here, not after `respond`: the host can drop the request before it acknowledges.
+        send: async (answer) => {
+          const resolved = await client!.respondToPermissionAndWait(
             permission.agentId,
             permission.request.id,
             answer,
             15000,
             { answeredBy: "person" },
-          ),
+          );
+          // The host keeps a key request open when it won't take this device's answer.
+          if (
+            answer.behavior === "allow" &&
+            resolved.resolution.behavior === "deny" &&
+            parseSecureKeysPrompt(permission.request)
+          )
+            throw new Error("The computer did not save the keys.");
+          void dismissChatNotifications({ serverId, agentId: permission.agentId });
+          return resolved;
+        },
       });
     },
     [client, currentConnection, generation, model, permission, serverId],
@@ -219,8 +272,7 @@ function resolvePermissionFeedback(
     });
   if (response === "failed")
     return t("agentStream.permission.responseFailed", {
-      defaultValue: "Could not resolve this request. Try again. ({{code}})",
-      code: PENDING_INPUT_DIAGNOSTIC_CODES.RESPONSE_FAILED,
+      defaultValue: "Could not resolve this request. Try again.",
     });
   if (response === "awaiting-host")
     return t("agentStream.permission.resolvingRequest", {
@@ -229,19 +281,23 @@ function resolvePermissionFeedback(
   return null;
 }
 
-function PermissionRequestCardContent({
-  serverId,
-  permission,
-  client,
-}: PermissionRequestCardProps) {
+function resolvePermissionTitle(
+  request: PermissionRequestCardProps["permission"]["request"],
+  t: ReturnType<typeof useTranslation>["t"],
+): string {
+  if (request.kind === "plan") return t("agentStream.permission.plan");
+  return request.title ?? request.name ?? t("agentStream.permission.required");
+}
+
+function PermissionRequestCardContent(props: PermissionRequestCardProps) {
+  const { serverId, permission, client } = props;
+  const armed = useCardArmed(props);
   const { t } = useTranslation();
   const isMobile = useIsCompactFormFactor();
 
   const { request } = permission;
   const isPlanRequest = request.kind === "plan";
-  const title = isPlanRequest
-    ? t("agentStream.permission.plan")
-    : (request.title ?? request.name ?? t("agentStream.permission.required"));
+  const title = resolvePermissionTitle(request, t);
   const description = request.description ?? "";
   const resolvedToolCallDetail = useMemo(
     () =>
@@ -304,7 +360,7 @@ function PermissionRequestCardContent({
 
   const handleActionPress = useCallback(
     (action: AgentPermissionAction) => {
-      if (isResponding) return;
+      if (isResponding || !armed) return;
       setRespondingActionId(action.id);
       if (action.behavior === "allow") {
         handleResponse({
@@ -319,7 +375,7 @@ function PermissionRequestCardContent({
         message: "Denied by user",
       });
     },
-    [handleResponse, isResponding],
+    [armed, handleResponse, isResponding],
   );
 
   const optionsContainerStyle = useMemo(
@@ -333,6 +389,8 @@ function PermissionRequestCardContent({
   const feedback = resolvePermissionFeedback(canRespond, waitingForSync, state.response, t);
 
   if (request.kind === "question") {
+    // A failed answer is said inside the card, beside the answers it kept.
+    const failed = canRespond && !waitingForSync && state.response === "failed";
     return (
       <View style={permissionStyles.section}>
         <QuestionFormCard
@@ -340,9 +398,11 @@ function PermissionRequestCardContent({
           permission={permission}
           onRespond={handleResponse}
           isResponding={isResponding}
+          held={!armed}
           draftModel={model}
+          responseError={failed ? t("message.question.responseFailed") : null}
         />
-        {feedback ? (
+        {feedback && !failed ? (
           <Text accessibilityRole="alert" style={permissionStyles.description}>
             {feedback}
           </Text>
@@ -356,6 +416,21 @@ function PermissionRequestCardContent({
           </Text>
         ) : null}
       </View>
+    );
+  }
+
+  if (request.metadata?.ambleBrowserPress) {
+    return (
+      <BrowserPressCard
+        title={title}
+        description={description}
+        actions={resolvedActions}
+        compact={isMobile}
+        disabled={isResponding}
+        sendingActionId={state.response === "sending" ? respondingActionId : null}
+        feedback={feedback}
+        onPress={handleActionPress}
+      />
     );
   }
 
@@ -388,6 +463,7 @@ function PermissionRequestCardContent({
               action={action}
               isRespondingAction={isRespondingAction}
               isResponding={isResponding}
+              armed={armed}
               isPrimary={isPrimary}
               Icon={Icon}
               testID={testID}

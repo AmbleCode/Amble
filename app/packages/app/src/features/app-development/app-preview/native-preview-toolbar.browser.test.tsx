@@ -38,9 +38,12 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeConnectionStatus: () => "online",
   useHosts: () => [],
 }));
-vi.mock("@/contexts/toast-context", () => ({
-  useToast: () => ({ show: fixture.toast, error: fixture.toast }),
-}));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = {
+    useToast: () => ({ show: fixture.toast, error: fixture.toast }),
+  };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/navigation/settings-navigation", () => ({ openProjectSettings: fixture.settings }));
 vi.mock("./diagnosis", () => ({
   useAppDiagnosis: () => ({ askAgent: fixture.help, pending: false }),

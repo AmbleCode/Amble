@@ -24,7 +24,7 @@ import path from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import { hostname } from "node:os";
 import { pathToFileURL } from "node:url";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import {
   app,
@@ -46,6 +46,7 @@ import {
 } from "electron";
 import {
   APP_WINDOW_PERMISSION_NEEDS,
+  extractOrigin,
   installAppSessionPermissions,
   resolveAppTrustedOrigin,
 } from "./features/session-permissions.js";
@@ -63,6 +64,10 @@ import {
   BROWSER_PROFILE_GUEST_SWITCH_CHANNEL,
   BROWSER_PROFILES_CHANNEL,
 } from "./features/browser-access/browser-profiles/index.js";
+import {
+  BROWSER_ASK_EVENT,
+  buildBrowserAskMenuItems,
+} from "./features/browser-access/browser-ask/index.js";
 import {
   startDesktopManagerPeerEnrollment,
   type ManagerPeerEnrollmentHandle,
@@ -101,6 +106,7 @@ import {
   registerStreamRelayIpc,
 } from "./features/remote-desktop/stream-relay/index.js";
 import { receivePreviewAuthDeviceReturn } from "./features/mobile-viewer/preview-authentication/index.js";
+import { createDesktopAttachmentManager } from "./features/attachments.js";
 import { parsePassthroughCliArgsFromArgv, runPassthroughCli } from "./daemon/cli/passthrough.js";
 import {
   closeAllTransportSessions,
@@ -135,7 +141,8 @@ import {
 } from "./features/host-presence/lock-state/index.js";
 import { showWindowWhenReady } from "./window/show-when-ready.js";
 import { resolveDesktopWindowChromeMode, windowChromeModeArgument } from "./window/chrome.js";
-import { registerDialogHandlers } from "./features/dialogs.js";
+import { registerDialogHandlers, showExternalProtocolPrompt } from "./features/dialogs.js";
+import { createExternalProtocolPolicy } from "./features/external-protocol-policy.js";
 import {
   registerNotificationHandlers,
   ensureNotificationCenterRegistration,
@@ -147,6 +154,12 @@ import { resolveAppIconPath } from "./features/stamped-icon.js";
 import { setupApplicationMenu } from "./features/menu.js";
 import { startPostWindowServices } from "./post-window-services.js";
 import { registerDetachedPanels } from "./features/navigation/detached-panels/index.js";
+import {
+  createDesktopBackground,
+  type DesktopBackground,
+} from "./features/navigation/background/index.js";
+import { createPoppedOutWindowStore } from "./features/navigation/background/popped-out-windows.js";
+import { registerScreenAsk } from "./features/screen-ask/index.js";
 import { registerDesktopPetOverlay } from "./features/agent-session/pet-overlay/index.js";
 import { installWebsitePermissions } from "./features/browser-access/website-permissions/index.js";
 import {
@@ -237,13 +250,14 @@ import { getRealProfileRuntime } from "./features/browser-access/real-browser-pr
 import { BrowserKeyboard } from "./features/browser-access/browser-keyboard/index.js";
 import { installAppUpdateOnQuit, startAppUpdatePacing } from "./features/auto-updater.js";
 import {
-  buildAgentDeepLinkRoute,
-  parseAgentDeepLink,
-  type AgentDeepLinkTarget,
-} from "@getpaseo/protocol/agent-deep-link";
-import { AgentNavigationInbox, parseAgentDeepLinkFromArgv } from "./agent-navigation.js";
+  buildInternalLinkRoute,
+  parseInternalLink,
+  type PaseoInternalLinkTarget,
+} from "@getpaseo/protocol/internal-link";
+import { InternalNavigationInbox, parseInternalLinkFromArgv } from "./agent-navigation.js";
 import { applyProductEnvAliases } from "@getpaseo/server/product-env";
 import { resolvePaseoHome } from "@getpaseo/server/daemon-control";
+import { readLocalDaemonStatus } from "./daemon/local-status.js";
 import {
   appVersionArgument,
   configureDesktopStorage,
@@ -270,6 +284,9 @@ const isTrustedAppRequest = (event: Electron.IpcMainInvokeEvent | Electron.IpcMa
 const requireAppRequest = (event: Electron.IpcMainInvokeEvent | Electron.IpcMainEvent) =>
   requireTrustedAppIpc(event, expectedAppUrl);
 const profileOwnerWindows = new Set<number>();
+/** App windows that are popped-out panels rather than a full Amble window. */
+const poppedOutWindows = new Set<number>();
+let desktopBackground: DesktopBackground | null = null;
 const requireBrowserProfilesCaller = createBrowserProfilesCallerGate({
   expectedAppUrl,
   isOwnedWindow: (id) => profileOwnerWindows.has(id),
@@ -286,7 +303,8 @@ const DESKTOP_WINDOW_CHROME_MODE = resolveDesktopWindowChromeMode({
 });
 const UPDATE_QUIT_DEADLINE_MS = 5_000;
 const pendingBrowserWindowOpenRequests = new PendingBrowserWindowOpenRequests();
-const agentNavigationInbox = new AgentNavigationInbox();
+const internalNavigationInbox = new InternalNavigationInbox<PaseoInternalLinkTarget>();
+const desktopAttachments = createDesktopAttachmentManager();
 
 // A second-instance launch can arrive before the packaged protocol handler,
 // IPC handlers, and first window exist. Wait for full bootstrap, not just
@@ -322,16 +340,23 @@ log.info("[desktop] app startup", {
 
 function readActiveBrowserInput(
   input: unknown,
-): { workspaceId: string; browserId: string | null } | null {
+): { serverId: string; workspaceId: string; browserId: string | null } | null {
   if (typeof input !== "object" || input === null || Array.isArray(input)) {
     return null;
   }
   const record = input as Record<string, unknown>;
+  if (typeof record.serverId !== "string" || record.serverId.trim().length === 0) {
+    return null;
+  }
   if (typeof record.workspaceId !== "string" || record.workspaceId.trim().length === 0) {
     return null;
   }
   const browserId = typeof record.browserId === "string" ? record.browserId.trim() : null;
-  return { workspaceId: record.workspaceId.trim(), browserId: browserId || null };
+  return {
+    serverId: record.serverId.trim(),
+    workspaceId: record.workspaceId.trim(),
+    browserId: browserId || null,
+  };
 }
 
 const browserKeyboard = new BrowserKeyboard(getPaseoBrowserWebviewRegistry());
@@ -354,8 +379,21 @@ function showBrowserWebviewContextMenu(
     openExternal: (url) => void shell.openExternal(url),
     copy: (text) => clipboard.writeText(text),
   });
+  // Only a page in one of the app's own browser tabs has a message box to send it to.
+  const askBrowserId = getPaseoBrowserIdForWebContents(contents);
+  const askItems = askBrowserId
+    ? [
+        ...buildBrowserAskMenuItems({
+          click: params,
+          page: { browserId: askBrowserId, url: contents.getURL(), title: contents.getTitle() },
+          send: (ask) => win.webContents.send(BROWSER_ASK_EVENT, ask),
+        }),
+        { type: "separator" as const },
+      ]
+    : [];
   const menu = Menu.buildFromTemplate([
-    ...buildStandardContextMenuItems(contents, params, linkItems),
+    ...askItems,
+    ...buildStandardContextMenuItems(contents, params, { linkItems }),
     ...(app.isPackaged
       ? []
       : [
@@ -524,13 +562,36 @@ if (process.platform === "linux") {
   });
 }
 
-const externalUrlOpener = createExternalUrlOpener({ open: shell.openExternal });
+const APP_TRUSTED_ORIGIN = resolveAppTrustedOrigin({
+  isPackaged: app.isPackaged,
+  appScheme: APP_SCHEME,
+  devServerUrl: DEV_SERVER_URL,
+});
+const externalProtocolPolicy = createExternalProtocolPolicy({
+  userDataPath: app.getPath("userData"),
+  prompt: showExternalProtocolPrompt,
+  onStorageError: (error) => {
+    log.warn("[external-protocol] failed to read or persist allowed protocols", error);
+  },
+});
+const externalUrlOpener = createExternalUrlOpener({
+  openExternal: shell.openExternal,
+  openInternal: (target, options) =>
+    desktopWindowOwner.openOrFocusNavigation(target, {
+      // A popped-out panel keeps what it shows; the link opens in a main window.
+      preferredWindow:
+        options?.parentWindow && !poppedOutWindows.has(options.parentWindow.webContents.id)
+          ? ownedDesktopWindow(options.parentWindow)
+          : null,
+    }),
+  policy: externalProtocolPolicy,
+});
 
 let pendingOpenProjectPath = parseOpenProjectPathFromArgv({
   argv: process.argv,
   isDefaultApp: process.defaultApp,
 });
-let pendingAgentNavigation = parseAgentDeepLinkFromArgv(process.argv);
+let pendingInternalNavigation = parseInternalLinkFromArgv(process.argv);
 // A relay link launched the app (cold start). Delivered to the renderer once the
 // first window exists, so the existing enrollment listener owns it.
 let pendingInvitationLink =
@@ -544,7 +605,7 @@ let pendingAccountReturn = hasAccountReturnDeepLink(process.argv);
 // webContents id, so deep-linked windows (second-instance launches, the
 // in-app "Open in new window" action) land on the right project without
 // racing a global.
-let desktopWindowOwner: DesktopWindowOwner<AgentDeepLinkTarget>;
+let desktopWindowOwner: DesktopWindowOwner<PaseoInternalLinkTarget>;
 
 if (PASEO_DEBUG) {
   log.info("[open-project] argv:", process.argv);
@@ -567,7 +628,7 @@ ipcMain.handle("paseo:get-pending-open-project", (event) => {
 
 ipcMain.handle("paseo:agent-navigation:ready", (event) => {
   requireAppRequest(event);
-  return agentNavigationInbox.windowReady(event.sender.id);
+  return internalNavigationInbox.windowReady(event.sender.id);
 });
 
 // Amble's browser-profile catalog (chain step 103). Amble's profiles runtime still owns the
@@ -681,10 +742,12 @@ function registerBrowserGuest(
         if (!browserProfilesRuntime && guest.session === getPaseoBrowserProfileSession(session))
           return guest.session;
         // A tab routed through another computer has that computer's own proxied session.
-        if (browserProxy.manager.isProxiedSession(guest.session)) return guest.session;
+        if (browserProxy.manager.isProxiedSessionForServer(guest.session, input.serverId))
+          return guest.session;
         throw new Error("BROWSER_PROFILE_UNAVAILABLE");
       })(),
-    isAllowedSession: (candidate) => browserProxy.manager.isProxiedSession(candidate),
+    isAllowedSession: (candidate) =>
+      browserProxy.manager.isProxiedSessionForServer(candidate, input.serverId),
     findWebContents: (webContentsId) => webContents.fromId(webContentsId) ?? null,
   });
   if (!registered) {
@@ -1042,6 +1105,24 @@ function getWorkAreasPrimaryFirst(): Electron.Rectangle[] {
   return [primary, ...others].map((display) => display.workArea);
 }
 
+function resolveDesktopOsVersion(): string | undefined {
+  if (process.platform === "linux") {
+    try {
+      const content = readFileSync("/etc/os-release", "utf8");
+      const match = content.match(/^PRETTY_NAME=(?:"([^"\n]+)"|'([^'\n]+)'|([^\n]+))$/m);
+      const prettyName = (match?.[1] ?? match?.[2] ?? match?.[3] ?? "").trim();
+      if (prettyName) {
+        return prettyName.slice(0, 48);
+      }
+    } catch {
+      // Fall through to Electron's process.getSystemVersion() when /etc/os-release is unavailable.
+    }
+  }
+  const systemVersion =
+    typeof process.getSystemVersion === "function" ? process.getSystemVersion().trim() : "";
+  return systemVersion ? systemVersion.slice(0, 48) : undefined;
+}
+
 /**
  * One webview attach policy for the main window: browser guests, private previews
  * and the embedded IDE. The IDE keeps editor shortcuts and its own sandboxed session.
@@ -1085,14 +1166,39 @@ const browserHostComputerName =
     .replace(/\.local$/i, "")
     .trim()
     .slice(0, 120) || "Desktop";
+const desktopOsVersion = resolveDesktopOsVersion();
 const browserHostSessionCode = randomBytes(3).toString("hex").toUpperCase();
 let browserHostWindowNumber = 0;
+
+/** The saved geometry to open at, kept on a connected display. */
+async function loadWindowPlacement(
+  store: ReturnType<typeof createWindowStateStore> | null,
+  bounds: Electron.Rectangle | undefined,
+) {
+  const saved = store ? await store.load() : null;
+  const requested = saved ?? (bounds ? { ...bounds, isMaximized: false } : null);
+  return requested ? clampWindowStateToWorkAreas(requested, getWorkAreasPrimaryFirst()) : null;
+}
+
+/** Records what kind of app window this is. Returns what to run when it closes. */
+function trackAppWindow(win: BrowserWindow, detached: boolean): () => void {
+  const webContentsId = win.webContents.id;
+  profileOwnerWindows.add(webContentsId);
+  if (detached) poppedOutWindows.add(webContentsId);
+  else desktopBackground?.attachMainWindow(win);
+  return () => {
+    profileOwnerWindows.delete(webContentsId);
+    if (!poppedOutWindows.delete(webContentsId)) desktopBackground?.mainWindowClosed();
+  };
+}
 
 async function createWindow(
   options: {
     initialRoute?: string | null;
     detachedTabToken?: string | null;
     restoreWindowState?: boolean;
+    /** Where a reopened popped-out window was. */
+    bounds?: Electron.Rectangle;
     onCreated?: (webContentsId: number) => void;
     onClosed?: (webContentsId: number) => void;
   } = {},
@@ -1108,10 +1214,7 @@ async function createWindow(
   const windowStateStore = restoreWindowState
     ? createWindowStateStore({ userDataPath: app.getPath("userData") })
     : null;
-  const savedWindowState = windowStateStore ? await windowStateStore.load() : null;
-  const restoredWindowState = savedWindowState
-    ? clampWindowStateToWorkAreas(savedWindowState, getWorkAreasPrimaryFirst())
-    : null;
+  const restoredWindowState = await loadWindowPlacement(windowStateStore, options.bounds);
 
   const title = devWorktreeName
     ? `${productIdentity.displayName} (${devWorktreeName})`
@@ -1132,6 +1235,8 @@ async function createWindow(
         `--amble-host-edition=${hostDistribution.edition}`,
         windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
         appVersionArgument(resolveDesktopAppVersion()),
+        `--paseo-device-name=${browserHostComputerName}`,
+        ...(desktopOsVersion ? [`--paseo-os-version=${desktopOsVersion}`] : []),
         `--paseo-browser-host-label=${browserHostLabel}`,
         `--paseo-browser-host-instance-id=${randomUUID()}`,
         ...(options.detachedTabToken ? [`--paseo-detached-tab=${options.detachedTabToken}`] : []),
@@ -1156,27 +1261,39 @@ async function createWindow(
   isolatedFrames.attach(mainWindow.webContents);
 
   const webContentsId = mainWindow.webContents.id;
-  profileOwnerWindows.add(webContentsId);
+  const untrackWindow = trackAppWindow(mainWindow, Boolean(options.detachedTabToken));
+  desktopAttachments.registerWindow(webContentsId);
   try {
     options.onCreated?.(webContentsId);
   } catch (error) {
-    profileOwnerWindows.delete(webContentsId);
+    untrackWindow();
+    desktopAttachments.unregisterWindow(webContentsId);
     mainWindow.destroy();
     throw error;
   }
   // TEMP-DIAG: forward renderer console (DIAG-CLOSE) to main.log for close-churn diagnosis.
   desktopRecovery.attachTraceConsole(mainWindow.webContents);
-  mainWindow.webContents.on("did-start-navigation", (_event, _url, isSameDocument, isMainFrame) => {
-    if (isMainFrame && !isSameDocument) {
-      agentNavigationInbox.windowLoading(webContentsId);
+  mainWindow.webContents.on("did-start-navigation", (_event, url, isSameDocument, isMainFrame) => {
+    if (
+      isMainFrame &&
+      !isSameDocument &&
+      APP_TRUSTED_ORIGIN !== null &&
+      extractOrigin(url) === APP_TRUSTED_ORIGIN
+    ) {
+      internalNavigationInbox.windowLoading(webContentsId);
+      desktopAttachments.windowLoading(webContentsId);
     }
+  });
+  mainWindow.webContents.once("destroyed", () => {
+    desktopAttachments.unregisterWindow(webContentsId);
   });
   mainWindow.on("closed", () => {
     browserProfilesRuntime?.manager.forgetCaller(webContentsId);
     profileGuestSwitches.forgetCaller(webContentsId);
-    profileOwnerWindows.delete(webContentsId);
+    untrackWindow();
     options.onClosed?.(webContentsId);
-    agentNavigationInbox.removeWindow(webContentsId);
+    internalNavigationInbox.removeWindow(webContentsId);
+    desktopAttachments.unregisterWindow(webContentsId);
     unregisterPaseoBrowserHost(webContentsId);
     browserKeyboard.detachHost(webContentsId);
   });
@@ -1194,13 +1311,40 @@ async function createWindow(
   if (windowStateStore) {
     setupWindowStatePersistence(mainWindow, windowStateStore);
   }
-  setupDefaultContextMenu(mainWindow);
-  setupDragDropPrevention(mainWindow, expectedAppUrl);
-  // Web links open in the system browser. No pop-up ever becomes an app window.
+  setupDefaultContextMenu(mainWindow, {
+    onOpenLink: (url) => {
+      void externalUrlOpener.open(url, { parentWindow: mainWindow }).catch((error) => {
+        log.warn("[window] failed to open context menu link", error);
+      });
+    },
+  });
+  setupDragDropPrevention(mainWindow, expectedAppUrl, (url) => {
+    void externalUrlOpener.open(url, { parentWindow: mainWindow }).catch((error) => {
+      log.warn("[window] failed to open navigation link", error);
+    });
+  });
+  mainWindow.webContents.on("will-frame-navigate", (event) => {
+    if (event.isMainFrame) {
+      return;
+    }
+    try {
+      const frameProtocol = new URL(event.url).protocol.toLowerCase();
+      if (frameProtocol === `${APP_SCHEME}:` || frameProtocol === "file:") {
+        event.preventDefault();
+      }
+    } catch {
+      event.preventDefault();
+    }
+  });
+  // Links open through the one opener. No pop-up ever becomes an app window.
   mainWindow.webContents.setWindowOpenHandler((details) =>
-    externalUrlOpener.handleWindowOpen(details, (error) => {
-      log.warn("[window] failed to open external link", error);
-    }),
+    externalUrlOpener.handleWindowOpen(
+      details,
+      (error) => {
+        log.warn("[window] failed to open external link", error);
+      },
+      { parentWindow: mainWindow },
+    ),
   );
   mainWindow.webContents.on("will-attach-webview", (event, webPreferences, params) => {
     applyMainWindowWebviewAttachPolicy({
@@ -1257,7 +1401,25 @@ async function createWindow(
   return mainWindow;
 }
 
-function ownedDesktopWindow(win: BrowserWindow): OwnedDesktopWindow<AgentDeepLinkTarget> {
+/** Windows made by createWindow. The pet, Quick Ask and browser pop-ups are not among them. */
+function appWindows(): BrowserWindow[] {
+  return BrowserWindow.getAllWindows().filter(
+    (win) => !win.isDestroyed() && profileOwnerWindows.has(win.webContents.id),
+  );
+}
+
+function mainAppWindows(): BrowserWindow[] {
+  return appWindows().filter((win) => !poppedOutWindows.has(win.webContents.id));
+}
+
+/** Shows the main window, making one when only popped-out panels are left. */
+function focusMainWindow(): Promise<void> {
+  return mainAppWindows().length > 0
+    ? desktopWindowOwner.focusPrimary()
+    : desktopWindowOwner.openPrimary();
+}
+
+function ownedDesktopWindow(win: BrowserWindow): OwnedDesktopWindow<PaseoInternalLinkTarget> {
   return {
     webContentsId: win.webContents.id,
     isDestroyed: () => win.isDestroyed(),
@@ -1266,11 +1428,17 @@ function ownedDesktopWindow(win: BrowserWindow): OwnedDesktopWindow<AgentDeepLin
     restore: () => win.restore(),
     show: () => win.show(),
     focus: () => win.focus(),
-    sendAgent: (target) => win.webContents.send("paseo:event:open-agent", target),
+    sendNavigation: (target) => win.webContents.send("paseo:event:open-agent", target),
   };
 }
 
-desktopWindowOwner = createDesktopWindowOwner<AgentDeepLinkTarget>({
+function pickableWhileHidden(win: BrowserWindow): OwnedDesktopWindow<PaseoInternalLinkTarget> {
+  const owned = ownedDesktopWindow(win);
+  owned.isVisible = () => true;
+  return owned;
+}
+
+desktopWindowOwner = createDesktopWindowOwner<PaseoInternalLinkTarget>({
   async create(input) {
     const win = await createWindow({
       initialRoute: input.initialRoute,
@@ -1280,51 +1448,60 @@ desktopWindowOwner = createDesktopWindowOwner<AgentDeepLinkTarget>({
     });
     return ownedDesktopWindow(win);
   },
-  windows: () => BrowserWindow.getAllWindows().map(ownedDesktopWindow),
+  // A hidden main window comes back before a popped-out panel is chosen.
+  windows: () => [
+    // A main window counts as pickable while hidden in the tray: picking it shows it.
+    ...mainAppWindows().map(pickableWhileHidden),
+    ...appWindows()
+      .filter((win) => poppedOutWindows.has(win.webContents.id))
+      .map(ownedDesktopWindow),
+  ],
   focusedWindow: () => {
     const win = BrowserWindow.getFocusedWindow();
-    if (!win) return null;
+    if (!win || !profileOwnerWindows.has(win.webContents.id)) return null;
     return ownedDesktopWindow(win);
   },
-  agentRoute: buildAgentDeepLinkRoute,
-  deliverAgent: (webContentsId, target) =>
-    agentNavigationInbox.deliverOrQueue(webContentsId, target),
+  navigationRoute: buildInternalLinkRoute,
+  deliverNavigation: (webContentsId, target) =>
+    internalNavigationInbox.deliverOrQueue(webContentsId, target),
 });
 
 // ---------------------------------------------------------------------------
 // App lifecycle
 // ---------------------------------------------------------------------------
 
-function receiveAgentDeepLink(input: string): void {
-  const target = parseAgentDeepLink(input);
+function receiveInternalDeepLink(input: string): void {
+  const target = parseInternalLink(input);
   if (!target) {
     return;
   }
 
   if (bootstrapIsComplete) {
     void desktopWindowOwner
-      .openOrFocusAgent(target)
-      .catch((error) => log.error("[window] failed to route agent link", error));
+      .openOrFocusNavigation(target)
+      .catch((error) => log.error("[window] failed to route internal link", error));
     return;
   }
 
-  pendingAgentNavigation = target;
+  pendingInternalNavigation = target;
   void bootstrapComplete.then(() => {
-    if (pendingAgentNavigation !== target) {
+    if (pendingInternalNavigation !== target) {
       return undefined;
     }
-    pendingAgentNavigation = null;
+    pendingInternalNavigation = null;
     void desktopWindowOwner
-      .openOrFocusAgent(target)
-      .catch((error) => log.error("[window] failed to route queued agent link", error));
+      .openOrFocusNavigation(target)
+      .catch((error) => log.error("[window] failed to route queued internal link", error));
     return undefined;
   });
 }
 
 function invitationTargetWindow(): BrowserWindow | null {
   const focused = BrowserWindow.getFocusedWindow();
-  if (focused && !focused.isDestroyed()) return focused;
-  return BrowserWindow.getAllWindows().find((win) => !win.isDestroyed()) ?? null;
+  if (focused && !focused.isDestroyed() && profileOwnerWindows.has(focused.webContents.id)) {
+    return focused;
+  }
+  return mainAppWindows()[0] ?? appWindows()[0] ?? null;
 }
 
 function deliverInvitationLink(link: string): void {
@@ -1333,6 +1510,8 @@ function deliverInvitationLink(link: string): void {
     pendingInvitationLink = link;
     return;
   }
+  // The window may be hidden in the tray.
+  win.show();
   win.webContents.send("paseo:event:invitation-link", { url: link });
 }
 
@@ -1381,7 +1560,7 @@ app.on("open-url", (event, url) => {
     receiveInvitationDeepLink(url);
     return;
   }
-  receiveAgentDeepLink(url);
+  receiveInternalDeepLink(url);
 });
 
 function setupSingleInstanceLock(): boolean {
@@ -1409,11 +1588,13 @@ function setupSingleInstanceLock(): boolean {
       return;
     }
 
-    const agentTarget = parseAgentDeepLinkFromArgv(commandLine);
-    if (agentTarget) {
+    const internalTarget = parseInternalLinkFromArgv(commandLine);
+    if (internalTarget) {
       void bootstrapComplete
-        .then(() => desktopWindowOwner.openOrFocusAgent(agentTarget))
-        .catch((error) => log.error("[window] failed to route second-instance agent link", error));
+        .then(() => desktopWindowOwner.openOrFocusNavigation(internalTarget))
+        .catch((error) =>
+          log.error("[window] failed to route second-instance internal link", error),
+        );
       return;
     }
 
@@ -1461,12 +1642,10 @@ async function bootstrap(): Promise<void> {
 
   await app.whenReady();
   installAppSessionPermissions(session.defaultSession, {
-    trustedOrigin: resolveAppTrustedOrigin({
-      isPackaged: app.isPackaged,
-      appScheme: APP_SCHEME,
-      devServerUrl: DEV_SERVER_URL,
-    }),
+    trustedOrigin: APP_TRUSTED_ORIGIN,
     ...APP_WINDOW_PERMISSION_NEEDS,
+    externalProtocolPolicy,
+    resolveParentWindow: (contents) => BrowserWindow.fromWebContents(contents),
   });
   await folderGrants?.restore();
   if (isMacStoreHost)
@@ -1534,7 +1713,10 @@ async function bootstrap(): Promise<void> {
   });
   isolatedFrames.guardRequests(session.defaultSession);
   protocol.handle(APP_SCHEME, (request) => {
-    const { pathname, search, hash } = new URL(request.url);
+    const { hostname: requestHost, pathname, search, hash } = new URL(request.url);
+    if (requestHost.toLowerCase() !== "app") {
+      return new Response("Not found", { status: 404 });
+    }
     const decodedPath = decodeURIComponent(pathname);
     const runtimeFile = addonRuntime.respond(decodedPath);
     if (runtimeFile) return runtimeFile;
@@ -1584,11 +1766,11 @@ async function bootstrap(): Promise<void> {
     loginItems: app,
     log,
   });
-  registerDaemonManager(isTrustedAppRequest);
+  registerDaemonManager(isTrustedAppRequest, { attachments: desktopAttachments });
   // An installed `amble` command naming a build that is gone is repointed at this app.
   void refreshStaleCliInstall();
   registerPrivatePreviewIpc(isTrustedAppWindow, remotePreviewConnection);
-  closeVscodium = registerVscodiumIpc(isTrustedAppRequest);
+  closeVscodium = registerVscodiumIpc(isTrustedAppRequest, remotePreviewConnection);
   closeProviderInstall = registerProviderInstallIpc(isTrustedAppRequest);
   closeFileDownloads = registerFileDownloadIpc(isTrustedAppRequest);
   closeFileMedia = registerFileMediaIpc(isTrustedAppRequest);
@@ -1622,7 +1804,17 @@ async function bootstrap(): Promise<void> {
   registerNotificationHandlers(isTrustedAppRequest);
   ipcMain.handle("paseo:opener:openUrl", (event, value: unknown) => {
     requireAppRequest(event);
-    return externalUrlOpener.open(value);
+    return externalUrlOpener
+      .open(value, { parentWindow: BrowserWindow.fromWebContents(event.sender) })
+      .then(() => undefined);
+  });
+  ipcMain.handle("paseo:opener:listAllowedProtocols", (event) => {
+    requireAppRequest(event);
+    return externalProtocolPolicy.listAllowedProtocols();
+  });
+  ipcMain.handle("paseo:opener:resetAllowedProtocols", (event) => {
+    requireAppRequest(event);
+    return externalProtocolPolicy.resetAllowedProtocols();
   });
   const trustedMainWindowIpc = {
     handle(channel: string, listener: (event: unknown, ...args: unknown[]) => unknown) {
@@ -1665,7 +1857,30 @@ async function bootstrap(): Promise<void> {
     });
   });
 
-  registerDetachedPanels({
+  desktopBackground = createDesktopBackground({
+    settingsStore: getDesktopSettingsStore(),
+    requireAppRequest,
+    isQuitting: () => desktopRecovery.isQuitting(),
+    mainWindows: mainAppWindows,
+    focusMainWindow,
+    iconPath: getEffectiveAppIconPath,
+    preloadPath: getPreloadPath(),
+    additionalArguments: [
+      `--amble-host-edition=${hostDistribution.edition}`,
+      windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
+      appVersionArgument(resolveDesktopAppVersion()),
+    ],
+    appUrl: app.isPackaged ? `${APP_SCHEME}://app/` : DEV_SERVER_URL,
+    warn: (message, details) => log.warn(message, details),
+  });
+  // Settings and the tray are ready before the first window, whose close it guards.
+  await desktopBackground.start().catch((error) => {
+    log.warn("[background] failed to start", error);
+  });
+
+  const detachedPanels = registerDetachedPanels({
+    remembered: createPoppedOutWindowStore(app.getPath("userData")),
+    isQuitting: () => desktopRecovery.isQuitting(),
     handle: (channel, listener) => ipcMain.handle(channel, listener),
     requireAppRequest,
     createWindow,
@@ -1676,6 +1891,7 @@ async function bootstrap(): Promise<void> {
     movePrivateViewer: movePrivatePreviewViewer,
   });
 
+  app.once("will-quit", registerScreenAsk());
   registerDesktopPetOverlay({
     preloadPath: getPreloadPath,
     additionalArguments: () => [
@@ -1689,14 +1905,23 @@ async function bootstrap(): Promise<void> {
   });
 
   // The first window of the session restores and persists saved geometry.
-  const initialAgentNavigation = pendingAgentNavigation;
-  pendingAgentNavigation = null;
+  const initialInternalNavigation = pendingInternalNavigation;
+  pendingInternalNavigation = null;
   await browserProfilesStarted;
   await desktopWindowOwner.openPrimary({
-    initialRoute: initialAgentNavigation ? buildAgentDeepLinkRoute(initialAgentNavigation) : null,
+    initialRoute: initialInternalNavigation
+      ? buildInternalLinkRoute(initialInternalNavigation)
+      : null,
     pendingProjectPath: pendingOpenProjectPath,
   });
   pendingOpenProjectPath = null;
+  app.on("before-quit", detachedPanels.remember);
+  const originWindow = mainAppWindows()[0];
+  if (originWindow) {
+    void detachedPanels.restore(originWindow).catch((error) => {
+      log.warn("[window] failed to reopen popped-out windows", error);
+    });
+  }
 
   // Nothing in the first window waits on these, so they start after it is shown. Each one
   // only begins background work (power events, passive mDNS, a timer-driven peer poll); the
@@ -1724,15 +1949,20 @@ async function bootstrap(): Promise<void> {
     },
   );
 
+  // Turning the agent keep-awake switch on or off applies without waiting for the next poll.
+  getDesktopSettingsStore().subscribe(() => {
+    void scheduleKeepAwake.refresh();
+  });
+
   // Protocol + IPC handlers and the first window now exist: release any
   // second-instance launches that arrived during cold start.
   bootstrapIsComplete = true;
   resolveBootstrapComplete();
 
-  if (pendingAgentNavigation) {
-    const target = pendingAgentNavigation;
-    pendingAgentNavigation = null;
-    await desktopWindowOwner.openOrFocusAgent(target);
+  if (pendingInternalNavigation) {
+    const target = pendingInternalNavigation;
+    pendingInternalNavigation = null;
+    await desktopWindowOwner.openOrFocusNavigation(target);
   }
 
   if (pendingAccountReturn) {
@@ -1741,7 +1971,8 @@ async function bootstrap(): Promise<void> {
   }
 
   app.on("activate", () => {
-    void desktopWindowOwner.restoreWhenActivated().catch((error) => {
+    // The Dock brings a hidden window back; a new one is made only when there is none.
+    void desktopWindowOwner.focusPrimary().catch((error) => {
       console.error("Failed to restore a desktop window after activation", error);
     });
   });
@@ -1750,7 +1981,7 @@ async function bootstrap(): Promise<void> {
 void runDesktopStartup({
   hasPendingGuiLaunchRequest: Boolean(
     pendingOpenProjectPath ||
-    pendingAgentNavigation ||
+    pendingInternalNavigation ||
     pendingInvitationLink ||
     pendingAccountReturn,
   ),
@@ -1774,14 +2005,24 @@ function showDaemonShutdownDialog(): void {
 let closeVscodium: () => Promise<void> = async () => {};
 let closeFileDownloads: () => Promise<void> = async () => {};
 let closeFileMedia: () => void = () => {};
-// Holds the app awake while an enabled schedule is recurring or due within 24 hours.
+// Holds the app awake while an enabled schedule is due, or while agents run with the switch on.
+// Adapted from get-bb/bb plugins/keep-awake (MIT); the display may still sleep.
 const scheduleKeepAwake = createScheduleKeepAwake({
   blocker: powerSaveBlocker,
   listSchedules: async () => readLocalScheduleSummaries((await resolveDesktopDaemonStatus()).home),
+  isAgentsKeepAwakeEnabled: async () =>
+    (await getDesktopSettingsStore().get()).background.keepAwakeWhileAgents === true,
+  countRunningAgents: async () => {
+    const daemon = await resolveDesktopDaemonStatus();
+    if (daemon.status !== "running") return 0;
+    const local = await readLocalDaemonStatus(daemon.home);
+    return typeof local.runningAgentCount === "number" ? local.runningAgentCount : 0;
+  },
   now: () => new Date(),
   setInterval: (task, ms) => setInterval(task, ms),
   clearInterval: (handle) => clearInterval(handle as ReturnType<typeof setInterval>),
   onError: (error) => log.warn("[schedule-keep-awake] check failed", { error }),
+  pollMs: 30_000,
 });
 let closeManagerPeerEnrollment: ManagerPeerEnrollmentHandle = Object.assign(async () => {}, {
   drainForQuit: async () => "settled" as const,

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { addDot } from "./actions";
 import { emptyDotsData, readDotsData } from "./model";
-import { selectBotsModel, botsModelSelectionKey } from "./model-selection";
+import { keepsBotModelSetting, selectBotsModel, botsModelSelectionKey } from "./model-selection";
 
 test("each specialist retains its own model and computer without changing drafts or grants", () => {
   const original = addDot(addDot(emptyDotsData(), "writer"), "reviewer");
@@ -47,4 +47,27 @@ test("newer model or profile choices cancel stale prepared-chat navigation", () 
   const withProfile = structuredClone(data);
   withProfile.dots[1].profileBinding = { serverId: "h", profileId: "p" };
   expect(botsModelSelectionKey(withProfile)).not.toBe(key);
+});
+
+test("only a Coordinator or a connected Bot keeps the model setting; saved values stay on disk", () => {
+  const data = addDot(emptyDotsData(), "writer");
+  const [dot] = data.dots;
+  const saved = { serverId: "first", provider: "claude", model: "chosen/model" };
+  const bound = selectBotsModel(data, "writer", saved);
+  expect(keepsBotModelSetting(bound, bound.dots[0]!)).toBe(false);
+  expect(bound.dots[0]!.modelBinding).toEqual(saved);
+  const unbound = { ...dot!, profileBinding: null };
+  expect(keepsBotModelSetting(data, unbound)).toBe(false);
+  expect(
+    keepsBotModelSetting(data, {
+      id: "writer",
+      modelBinding: { ...saved, provider: "ag-ui-helper" },
+    }),
+  ).toBe(true);
+  const coordinated = {
+    projects: [
+      { id: "launch", name: "Launch", coordinatorId: "writer" },
+    ] as unknown as typeof data.projects,
+  };
+  expect(keepsBotModelSetting(coordinated, { id: "coordinator-launch" })).toBe(true);
 });

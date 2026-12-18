@@ -25,9 +25,11 @@ export default defineConfig({
   },
   testDir: "./e2e/browser",
   globalSetup: "./e2e/support/global-setup.ts",
-  timeout: 60_000,
+  // A hosted runner shares four cores between two workers, their daemons and the dev bundler, which
+  // compiles and runs each lazy chunk; a Settings page alone can take over ten seconds to fill.
+  timeout: process.env.CI ? 120_000 : 60_000,
   expect: {
-    timeout: 10_000,
+    timeout: process.env.CI ? 30_000 : 10_000,
   },
   // Files run concurrently, while each worker owns its daemon state. Keeping a
   // spec on one worker avoids repeating its file-level setup across daemons.

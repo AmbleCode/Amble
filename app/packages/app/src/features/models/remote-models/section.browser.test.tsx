@@ -151,7 +151,8 @@ vi.mock("@/features/models/local-models", async () => ({
   },
 }));
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => ({
     getClient: () => null,
     subscribeAll: () => () => {},
@@ -180,7 +181,8 @@ vi.mock("@/runtime/host-runtime", () => ({
     ),
 }));
 
-vi.mock("@/hooks/use-daemon-config", () => ({
+vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDaemonConfig: () => ({
     config: {
       providers: {
@@ -285,7 +287,8 @@ vi.mock("lucide-react-native", async (importOriginal) => {
   };
 });
 
-vi.mock("@/contexts/toast-context", () => ({
+vi.mock("@/contexts/toast-context", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => ({ show: vi.fn(), error: vi.fn(), copied: vi.fn() }),
 }));
 

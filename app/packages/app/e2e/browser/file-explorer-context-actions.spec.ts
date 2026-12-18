@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
@@ -505,8 +506,9 @@ test("keeps the app open and shows the error when the host rejects a download", 
     .click({ button: "right" });
   await page.getByRole("menuitem", { name: "Download", exact: true }).click();
 
+  // A file removed after the token was issued is reported as gone, not as a transfer fault.
   await expect(
-    page.getByText("Failed to download file (HTTP 404).", { exact: true }),
+    page.getByText("This artifact is no longer available.", { exact: true }),
   ).toBeVisible();
   expect(page.url()).toBe(workspaceUrl);
 

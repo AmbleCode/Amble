@@ -35,6 +35,7 @@ export type { ComputerUseDecision, ComputerUseToolName } from "./policy.js";
 export { ComputerUseService } from "./service.js";
 export { createComputerUseComposition } from "./composition.js";
 export { ComputerControlSession } from "./session.js";
+export type { DesktopPreviewSource } from "./desktop-preview.js";
 export { COMPUTER_CONTROL_ACTIVE_MS } from "./control.js";
 export type {
   ComputerUseResult,

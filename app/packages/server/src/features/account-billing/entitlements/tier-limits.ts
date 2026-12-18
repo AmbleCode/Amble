@@ -7,8 +7,8 @@
  * Tier ids are internal wire ids. `premium` is public "Amble Premium" (the old
  * "Amble Pro"). `ai` is public "Amble Pro" (from $50, includes Cloud); the id is kept
  * on the wire for compatibility and `pro` is accepted as the same tier. `business` is
- * the Business/Enterprise row. Amble AI (hosted inference) no longer exists. Hosted
- * voice for Free is 0: Free costs nothing. An unknown, missing or unverified tier
+ * the Business/Enterprise row. Amble AI (hosted inference) and hosted voice (0.2.7)
+ * no longer exist. An unknown, missing or unverified tier
  * resolves to Free limits, so a broken entitlement can never widen access.
  */
 
@@ -82,11 +82,11 @@ export interface TierLimits {
    */
   readonly remoteMonthlySeconds: number | null;
   /**
-   * Hosted transcription billed seconds per account per UTC day; zero disables
-   * hosted voice and null means no product quota. Each dispatched clip costs at
-   * least ten seconds. Local dictation retains its own allowance. Paid
-   * tiers are finite so the Groq Whisper marginal cost stays bounded; the value
-   * is enforced by `supabase/managed-voice.sql`.
+   * Retired hosted transcription allowance, in billed seconds per account per UTC day.
+   * Hosted voice was removed in 0.2.7 and is not advertised; the account service still
+   * enforces these for 0.2.6 and earlier (`supabase/managed-voice.sql`), so the values
+   * stay until those releases are retired. Speech on the computer has no daily limit
+   * and never reads this.
    */
   readonly voiceDailySeconds: number | null;
   /** Longest single voice transcription segment in seconds. */

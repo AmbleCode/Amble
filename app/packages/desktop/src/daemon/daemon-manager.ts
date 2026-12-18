@@ -21,13 +21,8 @@ import {
   type DaemonInstance,
 } from "@getpaseo/server/daemon-control";
 import {
-  copyAttachmentFileToManagedStorage,
-  deleteManagedAttachmentFile,
-  garbageCollectManagedAttachmentFiles,
-  readManagedFileBase64,
-  readManagedFileChunk,
-  writeAttachmentBase64,
-  writeAttachmentBytes,
+  createDesktopAttachmentManager,
+  type DesktopAttachmentManager,
 } from "../features/attachments.js";
 import {
   checkForAppUpdate,
@@ -65,6 +60,7 @@ import {
 import type { DesktopSettings } from "../settings/desktop-settings.js";
 import { getDesktopSettingsStore } from "../settings/desktop-settings-electron.js";
 import { createRealProfileCommandHandlers } from "../features/browser-access/real-browser-profile/index.js";
+import { createScreenAskCommandHandlers } from "../features/screen-ask/commands.js";
 import { createOpenOnStartupCommandHandlers } from "../features/navigation/open-on-startup/index.js";
 import { isRunningUnderARM64Translation } from "../system/arm64-translation.js";
 import { readSandboxStatus } from "../diagnostics/sandbox.js";
@@ -965,7 +961,10 @@ async function resolveRequestedReleaseChannel(
 // IPC registration
 // ---------------------------------------------------------------------------
 
-export function createDaemonCommandHandlers(): Record<string, DesktopCommandHandler> {
+export function createDaemonCommandHandlers(options?: {
+  attachments?: DesktopAttachmentManager;
+}): Record<string, DesktopCommandHandler> {
+  const attachments = options?.attachments ?? createDesktopAttachmentManager();
   const crossHostAgentBridge = new DesktopCrossHostAgentBridge(
     (route, body) => requestLocalOwner("cross-host-agent", route, body),
     log,
@@ -973,9 +972,11 @@ export function createDaemonCommandHandlers(): Record<string, DesktopCommandHand
   const settingsHandlers = createDesktopSettingsCommandHandlers({
     settingsStore: getDesktopSettingsStore(),
   });
+  const profileHandlers = createRealProfileCommandHandlers(settingsHandlers);
   return {
     ...settingsHandlers,
-    ...createRealProfileCommandHandlers(settingsHandlers),
+    ...profileHandlers,
+    ...createScreenAskCommandHandlers({ ...settingsHandlers, ...profileHandlers }),
     ...createOpenOnStartupCommandHandlers({
       platform: process.platform,
       isPackaged: app.isPackaged,
@@ -1015,13 +1016,20 @@ export function createDaemonCommandHandlers(): Record<string, DesktopCommandHand
     desktop_get_system_idle_time: () => powerMonitor.getSystemIdleTime() * 1000,
     desktop_get_host_lock_state: () => getHostLockState(),
     cli_daemon_status: () => getCliDaemonStatus(),
-    write_attachment_base64: (args) => writeAttachmentBase64(args ?? {}),
-    write_attachment_bytes: (args) => writeAttachmentBytes(args ?? {}),
-    copy_attachment_file: (args) => copyAttachmentFileToManagedStorage(args ?? {}),
-    read_file_base64: (args) => readManagedFileBase64(args ?? {}),
-    read_attachment_chunk: (args) => readManagedFileChunk(args ?? {}),
-    delete_attachment_file: (args) => deleteManagedAttachmentFile(args ?? {}),
-    garbage_collect_attachment_files: (args) => garbageCollectManagedAttachmentFiles(args ?? {}),
+    write_attachment_base64: (args, event) =>
+      attachments.writeAttachmentBase64(args ?? {}, event?.sender.id),
+    write_attachment_bytes: (args, event) =>
+      attachments.writeAttachmentBytes(args ?? {}, event?.sender.id),
+    copy_attachment_file: (args, event) =>
+      attachments.copyAttachmentFileToManagedStorage(args ?? {}, event?.sender.id),
+    read_file_base64: (args, event) =>
+      attachments.readManagedFileBase64(args ?? {}, event?.sender.id),
+    read_attachment_chunk: (args, event) =>
+      attachments.readManagedFileChunk(args ?? {}, event?.sender.id),
+    delete_attachment_file: (args, event) =>
+      attachments.deleteManagedAttachmentFile(args ?? {}, event?.sender.id),
+    garbage_collect_attachment_files: (args, event) =>
+      attachments.garbageCollectManagedAttachmentFiles(args ?? {}, event?.sender.id),
     open_local_daemon_transport: async (args) => await openLocalTransportSession(args),
     send_local_daemon_transport_message: async (args) => {
       await sendLocalTransportMessage(
@@ -1085,10 +1093,11 @@ export function createDaemonCommandHandlers(): Record<string, DesktopCommandHand
 
 export function registerDaemonManager(
   isTrustedRequest: (event: Electron.IpcMainInvokeEvent) => boolean,
+  options?: { attachments?: DesktopAttachmentManager },
 ): void {
   ipcMain.handle(
     "paseo:invoke",
-    createDesktopInvokeHandler(createDaemonCommandHandlers(), isTrustedRequest),
+    createDesktopInvokeHandler(createDaemonCommandHandlers(options), isTrustedRequest),
   );
 }
 

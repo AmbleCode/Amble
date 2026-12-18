@@ -55,7 +55,10 @@ vi.mock("@/stores/session-store", async () => {
     }),
   };
 });
-vi.mock("@/hooks/use-app-visible", () => ({ useAppActivelyVisible: () => true }));
+vi.mock("@/hooks/use-app-visible", () => ({
+  useAppVisible: () => true,
+  useAppActivelyVisible: () => true,
+}));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));
 vi.mock("@/hooks/use-settings", () => ({
   useAppSettings: () => ({

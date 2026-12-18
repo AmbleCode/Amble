@@ -14,6 +14,7 @@ import {
   type PreviewStreamScope,
 } from "@getpaseo/protocol/client-preview";
 import type { PreviewTarget } from "./sessions.js";
+import { isSharedItemTarget } from "./shared-item-target.js";
 import {
   TIER_LIMITS,
   deviceLimitError,
@@ -136,7 +137,8 @@ export class PreviewAccess {
       allowBuildDownloads?: true;
     },
   >(device: T): T {
-    if (device.nativeScope) return device;
+    // A shared item's grant is for that item only; the workspace's viewer app never replaces it.
+    if (device.nativeScope || isSharedItemTarget(device.target)) return device;
     const target = this.viewerApps?.get(device.target.workspaceId);
     if (!target || sameTarget(target, device.target)) return device;
     // Source-specific media and package permissions never transfer to another app.
@@ -148,10 +150,16 @@ export class PreviewAccess {
   viewerIds(workspaceId: string): string[] {
     return [
       ...this.devices
-        .filter((d) => !d.revoked && !d.nativeScope && d.target.workspaceId === workspaceId)
+        .filter(
+          (d) =>
+            !d.revoked &&
+            !d.nativeScope &&
+            !isSharedItemTarget(d.target) &&
+            d.target.workspaceId === workspaceId,
+        )
         .map((d) => d.id),
       ...[...this.accountGranted.values()]
-        .filter((d) => d.target.workspaceId === workspaceId)
+        .filter((d) => !isSharedItemTarget(d.target) && d.target.workspaceId === workspaceId)
         .map((d) => d.id),
     ];
   }
@@ -308,6 +316,20 @@ export class PreviewAccess {
       // client that predates it is unaffected.
       ...(device.streamScope ? { streamSourceId: device.streamScope.sourceId } : {}),
     };
+  }
+  /** Every live grant for one exact target, including account-restored ones. */
+  grantIdsFor(target: PreviewTarget): string[] {
+    return [
+      ...this.devices.filter((d) => !d.revoked && !d.nativeScope),
+      ...this.accountGranted.values(),
+    ]
+      .filter((d) => sameTarget(d.target, target))
+      .map((d) => d.id);
+  }
+  /** An unexpired invitation still waits for this exact target. */
+  hasInvitation(target: PreviewTarget): boolean {
+    this.pruneExpired(Date.now());
+    return [...this.invitations.values()].some((value) => sameTarget(value.target, target));
   }
   /** Cancel all pending invitations for one app without changing enrolled clients. */
   cancel(target: PreviewTarget): void {

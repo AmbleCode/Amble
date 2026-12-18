@@ -52,10 +52,14 @@ struct WatchCallInfo: Codable, Equatable, Identifiable {
   var state: String
   var muted: Bool = false
   var startedAt: Double = 0
+  /// Which Bot the call is with, so the ring shows its face. A title alone is not unique.
+  var botKey: String? = nil
 
-  enum CodingKeys: String, CodingKey { case id, title, state, muted, startedAt }
+  enum CodingKeys: String, CodingKey { case id, title, state, muted, startedAt, botKey }
 
-  init(id: String, title: String, state: String, muted: Bool = false, startedAt: Double = 0) {
+  init(id: String, title: String, state: String, muted: Bool = false, startedAt: Double = 0,
+       botKey: String? = nil) {
+    self.botKey = botKey
     self.id = id
     self.title = title
     self.state = state
@@ -63,7 +67,7 @@ struct WatchCallInfo: Codable, Equatable, Identifiable {
     self.startedAt = startedAt
   }
 
-  // A ring payload carries only id, title and state.
+  // A ring payload carries only id, title and state, and from a newer iPhone the Bot.
   init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     id = try container.decode(String.self, forKey: .id)
@@ -71,6 +75,7 @@ struct WatchCallInfo: Codable, Equatable, Identifiable {
     state = try container.decode(String.self, forKey: .state)
     muted = try container.decodeIfPresent(Bool.self, forKey: .muted) ?? false
     startedAt = try container.decodeIfPresent(Double.self, forKey: .startedAt) ?? 0
+    botKey = try container.decodeIfPresent(String.self, forKey: .botKey)
   }
 }
 
@@ -145,6 +150,166 @@ struct WatchSummary: Equatable {
   var isQuiet: Bool { needsInput + ready + working + attention == 0 }
 }
 
+/// How a Bot is drawn. Every field but the kind is optional, so a newer phone never breaks decoding.
+struct WatchBotLook: Codable, Equatable {
+  let kind: String
+  var id: String? = nil
+  var color: Int? = nil
+  /// A pet picture, the character shown until it arrives, and who drew it.
+  var rev: String? = nil
+  var fallback: String? = nil
+  var credit: String? = nil
+}
+
+/// A picture name is used as a file name, so only the form the iPhone makes is accepted.
+func watchPictureRev(_ rev: String?) -> String? {
+  guard let rev, rev.utf8.count == 16, rev.allSatisfy({ "0123456789abcdef".contains($0) }) else { return nil }
+  return rev
+}
+
+struct WatchPictureFile: Equatable {
+  let rev: String
+  let bytes: Int
+  let modified: Date
+}
+
+/// Which cached pictures to delete: first those no Bot uses, then the oldest, until the cache is
+/// within 40 files and 2 MB.
+func watchPicturesToDelete(_ files: [WatchPictureFile], used: Set<String>,
+                           maxFiles: Int = 40, maxBytes: Int = 2 * 1024 * 1024) -> [String] {
+  var delete = files.filter { !used.contains($0.rev) }.map(\.rev)
+  var kept = files.filter { used.contains($0.rev) }.sorted { $0.modified < $1.modified }
+  var bytes = kept.reduce(0) { $0 + $1.bytes }
+  while !kept.isEmpty && (kept.count > maxFiles || bytes > maxBytes) {
+    let oldest = kept.removeFirst()
+    bytes -= oldest.bytes
+    delete.append(oldest.rev)
+  }
+  return delete
+}
+
+struct WatchPictureReply: Codable, Equatable {
+  let rev: String
+  let data: String
+}
+
+/// Where a note for a Bot goes: the same ids the agent list uses.
+struct WatchBotChat: Codable, Equatable {
+  let targetId: String
+  let conversationId: String
+  var pendingSend: WatchQueuedSend? = nil
+  var queueResult: String? = nil
+}
+
+/// Read from the iPhone only when a Bot is opened.
+struct WatchBotDetail: Codable, Equatable {
+  let id: String
+  let chatTitle: String
+  let reply: String
+  let updatedAt: Double
+}
+
+struct WatchBot: Codable, Equatable, Identifiable {
+  let id: String
+  /// The same Bot across sessions.
+  let key: String
+  let name: String
+  let look: WatchBotLook
+  let state: String
+  let waiting: Int
+  let computer: String
+  var chat: WatchBotChat? = nil
+
+  var stateLabel: String {
+    switch state {
+    case "needsYou": return "Needs you"
+    case "attention": return "Needs attention"
+    case "ready": return "Ready to review"
+    case "working": return "Working"
+    case "offline": return "Computer offline"
+    case "noChat": return "No chat yet"
+    default: return "Idle"
+    }
+  }
+
+  /// A shape per state, so state never depends on color alone.
+  var symbol: String {
+    switch state {
+    case "needsYou": return "exclamationmark.bubble.fill"
+    case "attention": return "exclamationmark.triangle.fill"
+    case "ready": return "checkmark.circle.fill"
+    case "working": return "ellipsis.circle.fill"
+    case "offline": return "wifi.slash"
+    case "noChat": return "bubble.left"
+    default: return "moon.zzz.fill"
+    }
+  }
+
+  var initial: String { name.trimmingCharacters(in: .whitespaces).first.map { String($0).uppercased() } ?? "?" }
+}
+
+let watchMaxBots = 24
+let watchMaxAsks = 8
+
+/// One row of the requests inbox. What may be answered is decided on the iPhone.
+struct WatchAsk: Codable, Equatable, Identifiable {
+  let id: String
+  var botKey: String? = nil
+  let botName: String
+  let kind: String
+  let title: String
+  let summary: String
+  var command: String? = nil
+  var commandTruncated: Bool? = nil
+  var commandRedacted: Bool? = nil
+  let computer: String
+  var project: String? = nil
+  let askedAt: Double
+  var expiresAt: Double? = nil
+  let allow: Bool
+  let deny: Bool
+  var blocked: String? = nil
+
+  /// A cut command was not read whole, whatever else the row says.
+  var canAllow: Bool { allow && commandTruncated != true }
+
+  func isExpired(at date: Date = Date()) -> Bool {
+    guard let expiresAt else { return false }
+    return date.timeIntervalSince1970 * 1000 >= expiresAt
+  }
+
+  /// Why Allow is off, in words.
+  var blockedSentence: String? {
+    switch blocked {
+    case "lasting": return "This gives lasting access, so it can only be allowed on your iPhone."
+    case "sensitive": return "Payments, deletes and sign-in changes can only be allowed on your iPhone."
+    case "long": return "The command is too long to show in full. Allow is off here; review it on your iPhone."
+    case "review": return "Review on iPhone."
+    case "question": return "Answer on iPhone."
+    default: return nil
+    }
+  }
+}
+
+/// What became of an answer sent from the wrist.
+enum WatchAskOutcome: Equatable {
+  case allowed
+  case denied
+  case unconfirmed
+}
+
+/// What the watch may claim after an answer: only a matching confirmation counts, a refusal
+/// before anything was sent can be tried again, and everything else is unknown.
+func watchAskOutcome(reply: WatchReply?, messageId: String, decision: String) -> WatchAskOutcome? {
+  if let reply, reply.ok, reply.messageId == messageId, reply.resolved == decision {
+    return decision == "allow" ? .allowed : .denied
+  }
+  let refused = ["WATCH_APPROVAL_UNAVAILABLE", "WATCH_CONSENT_REQUIRED", "WATCH_BUSY",
+                 "WATCH_INVALID_REQUEST", "WATCH_LIMIT_REACHED", "WATCH_PHONE_UNAVAILABLE"]
+  if let code = reply?.code, refused.contains(code) { return nil }
+  return .unconfirmed
+}
+
 struct WatchSnapshot: Codable {
   let version: Int
   let sessionId: String
@@ -160,8 +325,37 @@ struct WatchSnapshot: Codable {
   /// The iPhone also takes actions then. Absent from an older phone app, which only reads.
   var awayActions: Bool? = nil
 
+  /// The phone's Bots. Absent from an older phone app, which gets the agent list alone.
+  /// Sentences written on the iPhone. Each is reviewed here before it is sent.
+  var quickAsks: [String]? = nil
+  var bots: [WatchBot]? = nil
+  var botsTotal: Int? = nil
+  /// The requests inbox. Sent with the Bots.
+  var requests: [WatchAsk]? = nil
+  var requestsTotal: Int? = nil
+
   var allowsActions: Bool { phoneActive != false || awayActions == true }
   let agents: [WatchAgent]
+
+  /// The chat a note goes to: its agent row, or a Bot's chat that is older than the agent list
+  /// holds. Both are sent the same way and the iPhone checks them the same way.
+  func conversation(_ id: String) -> WatchAgent? {
+    if let agent = agents.first(where: { $0.conversationId == id }) { return agent }
+    guard let bot = bots?.first(where: { $0.chat?.conversationId == id }), let chat = bot.chat else { return nil }
+    let status: String
+    switch bot.state {
+    case "needsYou": status = "needsInput"
+    case "attention": status = "error"
+    case "ready": status = "ready"
+    case "working": status = "working"
+    default: status = "idle"
+    }
+    return WatchAgent(id: chat.targetId, conversationId: chat.conversationId, title: bot.name,
+                      computer: bot.computer, project: "", status: status, latestReply: "",
+                      pendingSend: chat.pendingSend, queueResult: chat.queueResult)
+  }
+
+  func holds(_ agent: WatchAgent) -> Bool { conversation(agent.conversationId)?.id == agent.id }
 
   /// Attention first, then the phone's own (recency) order; stable within a status.
   var ordered: [WatchAgent] {
@@ -177,7 +371,15 @@ struct WatchSnapshot: Codable {
     let now = date.timeIntervalSince1970 * 1000
     return version == 1 && UUID(uuidString: sessionId) != nil &&
       updatedAt <= now + 5000 && expiresAt > now && expiresAt <= now + 90_000 &&
-      agents.count <= 20 && Set(agents.map(\.id)).count == agents.count
+      hasBoundedRows
+  }
+
+  private var hasBoundedRows: Bool {
+    let list = bots ?? []
+    return agents.count <= 20 && Set(agents.map(\.id)).count == agents.count &&
+      list.count <= watchMaxBots && Set(list.map(\.id)).count == list.count &&
+      (requests?.count ?? 0) <= watchMaxAsks &&
+      (quickAsks?.count ?? 0) <= 6 && (quickAsks ?? []).allSatisfy { $0.utf16.count <= 200 }
   }
 
   /// A snapshot worth showing, read-only, even after it stops being fresh.
@@ -185,8 +387,7 @@ struct WatchSnapshot: Codable {
     let now = date.timeIntervalSince1970 * 1000
     return version == 1 && UUID(uuidString: sessionId) != nil &&
       updatedAt.isFinite && expiresAt.isFinite && updatedAt > 0 && updatedAt <= now + 5000 &&
-      expiresAt > updatedAt && expiresAt <= updatedAt + 90_000 &&
-      agents.count <= 20 && Set(agents.map(\.id)).count == agents.count
+      expiresAt > updatedAt && expiresAt <= updatedAt + 90_000 && hasBoundedRows
   }
 
   /// Agent text is kept on the wrist for at most a day without a newer snapshot.
@@ -228,6 +429,9 @@ extension WatchGlance {
     let summary = snapshot.summary
     self.init(needsInput: summary.needsInput, ready: summary.ready, working: summary.working,
               attention: summary.attention, updatedAt: snapshot.updatedAt)
+    if let bots = snapshot.bots, !bots.isEmpty {
+      botsNeedYou = bots.filter { $0.state == "needsYou" }.count
+    }
   }
 }
 
@@ -260,7 +464,18 @@ func watchRingRemaining(startedAt: Double, now: Date = Date()) -> TimeInterval? 
 }
 
 /// A call that ended, shown until dismissed. A note is never sent by ending a call.
+/// A call being placed, or one that could not be connected.
+struct WatchCallAttempt: Equatable {
+  let id = UUID()
+  let conversation: String
+  let title: String
+  var botKey: String? = nil
+  var reason: String? = nil
+}
+
 struct WatchEndedCall: Equatable {
+  var who = ""
+  var botKey: String? = nil
   let conversation: String
   let duration: TimeInterval?
   let discardedRecording: Bool
@@ -280,6 +495,45 @@ struct WatchReply: Decodable {
   var text: String? = nil
   var queued: WatchQueuedSend? = nil
   var call: WatchCallSummary? = nil
+  var bot: WatchBotDetail? = nil
+  var picture: WatchPictureReply? = nil
+  var routines: [WatchRoutine]? = nil
+  var routine: WatchRoutineDetail? = nil
+}
+
+let watchMaxRoutines = 8
+
+struct WatchRoutine: Codable, Equatable, Identifiable {
+  let id: String
+  let name: String
+  var nextRunAt: Double? = nil
+  let paused: Bool
+}
+
+struct WatchRoutineRun: Codable, Equatable {
+  let status: String
+  let at: Double
+}
+
+struct WatchRoutineDetail: Codable, Equatable {
+  let id: String
+  let name: String
+  var nextRunAt: Double? = nil
+  let paused: Bool
+  let computer: String
+  let running: Bool
+  var lastRun: WatchRoutineRun? = nil
+}
+
+enum WatchRunOutcome: Equatable { case started, unconfirmed }
+
+/// Nil when the iPhone said nothing was started. No answer at all leaves the run unconfirmed.
+func watchRunOutcome(reply: WatchReply?, messageId: String) -> WatchRunOutcome? {
+  if let reply, reply.ok, reply.messageId == messageId { return .started }
+  let refused = ["WATCH_ROUTINE_RUNNING", "WATCH_TARGET_UNAVAILABLE", "WATCH_CONSENT_REQUIRED", "WATCH_BUSY",
+                 "WATCH_INVALID_REQUEST", "WATCH_LIMIT_REACHED", "WATCH_PHONE_UNAVAILABLE"]
+  if let code = reply?.code, refused.contains(code) { return nil }
+  return .unconfirmed
 }
 
 struct WatchDraft: Codable {
@@ -301,6 +555,7 @@ func watchRecovery(_ code: String?) -> String {
   case "WATCH_BUSY": return "Another note is being sent. Wait, then try again."
   case "WATCH_INVALID_REQUEST": return "Keep your note under 2,000 characters. Update Amble on both devices if this continues."
   case "WATCH_LIMIT_REACHED": return "Open Amble on your iPhone to continue messaging."
+  case "WATCH_ROUTINE_RUNNING": return "This routine is still running."
   case "WATCH_APPROVAL_UNAVAILABLE": return "Refresh agents. This request was answered or changed. Review it on your iPhone."
   case "WATCH_VOICE_UNAVAILABLE": return "Voice notes are unavailable right now. Check Voice and AI consent in Amble on your iPhone, or type your note."
   case "WATCH_VOICE_FAILED": return "Could not turn that into text. Record again or type your note."

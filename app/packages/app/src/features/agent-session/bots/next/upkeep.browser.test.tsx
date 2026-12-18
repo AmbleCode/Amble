@@ -143,7 +143,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeSnapshot: () => ({}),
   useHostRuntimeConnectionStatus: () => "online",
-  useHostRuntimeConnectionStatuses: () => ({}),
+  useHostRuntimeConnectionStatuses: () => new Map(),
   useHostRuntimeLastError: () => null,
   useHostRuntimeConnectionWarnings: () => [],
   useHostRuntimeIsInitialConnectionPending: () => false,
@@ -182,6 +182,9 @@ const CHATS = [
   },
 ];
 
+/** Who the fake computer says wrote its memories. */
+let writtenHow = "explicit-save";
+
 function memory(id: string, text: string, agentId: string) {
   return {
     id,
@@ -190,7 +193,7 @@ function memory(id: string, text: string, agentId: string) {
     revision: 3,
     enabled: true,
     deleted: false,
-    origin: { method: "explicit-save", agentId, createdAt: 10 },
+    origin: { method: writtenHow, agentId, createdAt: 10 },
     updatedAt: 20,
   };
 }
@@ -198,14 +201,16 @@ function memory(id: string, text: string, agentId: string) {
 let sent: Array<[string, Record<string, unknown>]> = [];
 let cleanup: (() => Promise<void>) | null = null;
 let features: Record<string, boolean> = {};
-const openInCurrent = vi.fn();
+let marks: Array<{ memoryId: string; pinned: boolean; archived: boolean }> = [];
 
 /** The requests that changed something in Bot knowledge. */
 function knowledgeWrites(): string[] {
   return sent
     .filter(([method]) => method === "botKnowledge")
     .map(([, request]) => String(request.action))
-    .filter((action) => !["snapshot", "list_skills", "read_skill"].includes(action));
+    .filter(
+      (action) => !["snapshot", "list_memory_marks", "list_skills", "read_skill"].includes(action),
+    );
 }
 
 beforeEach(() => {
@@ -213,7 +218,8 @@ beforeEach(() => {
   asked.answer = true;
   asked.titles = [];
   features = { botKnowledge: true };
-  openInCurrent.mockReset();
+  marks = [];
+  writtenHow = "explicit-save";
   setKeyStoreForTests({ getItem: async () => null, setItem: async () => undefined });
   const client = {
     getLastServerInfoMessage: () => ({
@@ -268,6 +274,17 @@ beforeEach(() => {
               content: "Summarise the week in five lines.",
             },
           };
+        case "list_memory_marks":
+          return { type: "memory-marks", marks };
+        case "set_memory_mark":
+          marks = [
+            {
+              memoryId: String(request.memoryId),
+              pinned: request.pinned === true,
+              archived: request.archived === true,
+            },
+          ];
+          return { type: "memory-marks", marks };
         case "save_memory":
           return {
             type: "memory",
@@ -336,12 +353,7 @@ async function mount(width = 1440) {
           <ReducedMotionConfig mode={ReduceMotion.Always} />
           <BottomSheetModalProvider>
             <SharedScreenTheme>
-              <BotsFrame
-                data={data}
-                hostId="host"
-                linkedBotId={width < 600 ? "writer" : null}
-                openInCurrent={openInCurrent}
-              />
+              <BotsFrame data={data} hostId="host" linkedBotId={width < 600 ? "writer" : null} />
             </SharedScreenTheme>
           </BottomSheetModalProvider>
         </QueryClientProvider>
@@ -408,6 +420,51 @@ describe("the Memory place", () => {
     });
   });
 
+  it("pins and archives a memory, and narrows the list by view with counts", async () => {
+    features = { botKnowledge: true, botMemoryCuration: true };
+    await openPlace("memory");
+    const view = (name: string) => page.getByRole("button", { name, exact: true });
+    await expect.element(view("All · 1")).toBeVisible();
+    await expect.element(view("Written by you · 1")).toBeVisible();
+    await expect.element(view("Learned · 0")).toBeVisible();
+
+    await page.getByText("Keep it plain.").click();
+    await view("Pin").click();
+    await expect.element(view("Pinned · 1")).toBeVisible();
+    expect(sent.find(([, request]) => request.action === "set_memory_mark")![1]).toMatchObject({
+      agentId: WRITER_AGENT,
+      memoryId: "m-tone",
+      expectedRevision: 3,
+      pinned: true,
+    });
+
+    await page.getByText("Keep it plain.").click();
+    await view("Archive").click();
+    await expect.element(view("Archived · 1")).toBeVisible();
+    await expect.element(page.getByText("No memories in this view.")).toBeVisible();
+    await view("Archived · 1").click();
+    await expect.element(page.getByText("Keep it plain.")).toBeVisible();
+    expect(page.getByRole("switch", { name: "Use this memory" }).query()).toBeNull();
+    await page.getByText("Keep it plain.").click();
+    await expect.element(view("Restore")).toBeVisible();
+  });
+
+  it("offers no pin or archive on a computer that cannot keep them", async () => {
+    await openPlace("memory");
+    await expect.element(page.getByRole("button", { name: "All · 1" })).toBeVisible();
+    expect(page.getByRole("button", { name: /^(Pinned|Archived) · / }).query()).toBeNull();
+    await page.getByText("Keep it plain.").click();
+    await expect.element(page.getByRole("button", { name: "Save" })).toBeVisible();
+    expect(page.getByRole("button", { name: "Archive", exact: true }).query()).toBeNull();
+    expect(sent.filter(([, request]) => request.action === "list_memory_marks")).toEqual([]);
+  });
+
+  it("names the Bot that learned a memory", async () => {
+    writtenHow = "agent-reported";
+    await openPlace("memory");
+    await expect.element(page.getByText("Learned by Writer")).toBeVisible();
+  });
+
   it("asks before a delete, and a no sends nothing", async () => {
     await openPlace("memory");
     await page.getByText("Keep it plain.").click();
@@ -426,13 +483,13 @@ describe("the Memory place", () => {
     });
   });
 
-  it("opens the review of what the Bot learned in place, not in the current layout", async () => {
+  it("opens the review of what the Bot learned over the place", async () => {
     await openPlace("memory");
     await page.getByTestId("bots-next-memory-review").click();
     await expect
       .element(page.getByTestId("bots-next-upkeep-heading"))
-      .toHaveTextContent("Writer's memories and research");
-    expect(openInCurrent).not.toHaveBeenCalled();
+      .toHaveTextContent("Writer's memory");
+    await expect.element(page.getByText(/^Writer · /)).toBeVisible();
   });
 
   it("goes back to the chat", async () => {
@@ -473,7 +530,6 @@ describe("the Skills place", () => {
     expect(testId("bots-next-upkeep-place")!.textContent).toContain(
       "A Bot's skills change when it proposes one",
     );
-    expect(openInCurrent).not.toHaveBeenCalled();
     expect(knowledgeWrites()).toEqual([]);
     await page.getByTestId("bots-next-skill-back").click();
     expect(testId("bots-next-skill-changes")).toBeNull();

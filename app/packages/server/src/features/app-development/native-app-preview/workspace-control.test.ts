@@ -53,6 +53,56 @@ test("failed disposal retains the native resource for a real cleanup retry", asy
   expect(stop).toHaveBeenCalledTimes(2);
 });
 
+test("lists connected-host simulators and emulators through the bounded device action", async () => {
+  const inspectDevices = vi.fn(async () => ({
+    devices: [
+      { id: "ios_simulator", platform: "ios" as const, label: "iPhone 16 / iOS 27.0" },
+      { id: "android_emulator", platform: "android" as const, label: "Android emulator · Pixel_8" },
+    ],
+  }));
+  const control = createNativeWorkspaceControl({
+    projectId: "p",
+    workspaceId: "w",
+    leaseSignal: new AbortController().signal,
+    authorize: () => true,
+    inspect: async () => inventory,
+    inspectDevices,
+    launch: async () => ({ stop: async () => {} }),
+  });
+  await expect(control.request({ kind: "devices" })).resolves.toEqual({
+    ok: true,
+    devices: [
+      { id: "ios_simulator", platform: "ios", label: "iPhone 16 / iOS 27.0" },
+      { id: "android_emulator", platform: "android", label: "Android emulator · Pixel_8" },
+    ],
+  });
+  expect(inspectDevices).toHaveBeenCalledOnce();
+  await control.dispose();
+});
+
+test("rejects an oversized or malformed device inventory", async () => {
+  const control = createNativeWorkspaceControl({
+    projectId: "p",
+    workspaceId: "w",
+    leaseSignal: new AbortController().signal,
+    authorize: () => true,
+    inspect: async () => inventory,
+    inspectDevices: async () => ({
+      devices: Array.from({ length: 33 }, (_, index) => ({
+        id: `device_${index}`,
+        platform: "android" as const,
+        label: `Emulator ${index}`,
+      })),
+    }),
+    launch: async () => ({ stop: async () => {} }),
+  });
+  await expect(control.request({ kind: "devices" })).resolves.toEqual({
+    ok: false,
+    code: "NATIVE_PREVIEW_FAILED",
+  });
+  await control.dispose();
+});
+
 const inventory = {
   targets: [
     {

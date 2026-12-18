@@ -29,7 +29,10 @@ function fixture() {
     managerHostContext: () => ({ delivery: { requestSignal: signal } }),
     remoteProviderInitializationAdmission: () => undefined,
     prepareAgentMessage: vi.fn(async () => {}),
-    authorization: { allowsPermission: () => true },
+    allowsAppAction: () => true,
+    authorization: { allowsPermission: () => true, allowsInbound: () => true },
+    assertRemotePromptAllowed: async () => {},
+    localOwnerRequest: () => ({}),
     resolveHarnessExperiment: async () => undefined,
     goalTurnAdmission: () => ({}),
     captureScreeningConsent: () => undefined,
@@ -40,6 +43,8 @@ function fixture() {
     },
     agentStorage: {},
     agentMessages: {
+      // Under the agent limit, so a person's message starts at once.
+      mustWaitForSlot: () => false,
       enqueue: vi.fn(() => ({
         status: "queued",
         messageId: "message",

@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, Text, View, type PressableStateCallbackType } from "react-native";
 import { useTranslation } from "react-i18next";
 import { withUnistyles } from "react-native-unistyles";
-import { Check, MoreHorizontal, Plus, UserPlus, X } from "lucide-react-native";
+import { Check, ChevronRight, MoreHorizontal, Plus, UserPlus, X } from "lucide-react-native";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
+import { Combobox } from "@/components/ui/combobox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { ToolbarButton } from "@/components/ui/pane-content-toolbar";
 import { Button } from "@/components/ui/button";
 import { controlIconSize } from "@/components/ui/control-geometry";
 import { Field, FormTextInput } from "@/components/ui/form-field";
+import { SearchField } from "@/components/ui/search-field";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { SelectField } from "@/components/ui/select-field";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
@@ -54,6 +56,7 @@ const ThemedCheckOnAccent = withUnistyles(Check);
 const checkOnAccentMapping = (theme: Theme) => ({ color: theme.colors.accentForeground });
 const ThemedX = withUnistyles(X);
 const ThemedMore = withUnistyles(MoreHorizontal);
+const ThemedChevronRight = withUnistyles(ChevronRight);
 const mutedIconMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 
 function ProjectRow({
@@ -531,11 +534,12 @@ function BotPicker({
           {t("Done")}
         </Button>
       </View>
-      <FormTextInput
+      <SearchField
         size="md"
-        initialValue=""
+        fullWidth
+        value={query}
         placeholder={t("Search bots")}
-        accessibilityLabel={t("Search bots")}
+        clearAccessibilityLabel={t("Clear search")}
         editable={active}
         onChangeText={setQuery}
       />
@@ -575,12 +579,83 @@ const SPACE_STATUS = {
   "no-space": "Choose a project Space",
 } as const;
 
+/**
+ * The project Space and how many pages it has. Pressing it opens the Space; a project without one
+ * gets the Project Space choices instead.
+ */
+function ProjectSpaceRow({
+  pageCount,
+  options,
+  disabled,
+  open,
+  choose,
+}: {
+  /** Null while the project has no Space. */
+  pageCount: number | null;
+  options: { id: string; value: string; label: string }[];
+  disabled: boolean;
+  open(): void;
+  choose(spaceId: string): void;
+}) {
+  const { t } = useTranslation();
+  const anchor = useRef<View>(null);
+  const [choosing, setChoosing] = useState(false);
+  let value = t("Choose a Space");
+  if (pageCount === 1) value = t("1 page");
+  else if (pageCount !== null) value = t("{{count}} pages", { count: pageCount });
+  const press = useCallback(() => {
+    if (pageCount === null) setChoosing(true);
+    else open();
+  }, [pageCount, open]);
+  const select = useCallback(
+    (id: string) => {
+      const option = options.find((entry) => entry.id === id);
+      setChoosing(false);
+      if (option) choose(option.value);
+    },
+    [options, choose],
+  );
+  return (
+    <View ref={anchor} collapsable={false}>
+      <PressHighlight
+        accessibilityRole="button"
+        accessibilityLabel={`${t("Space")}, ${value}`}
+        disabled={disabled}
+        onPress={press}
+        style={styles.spaceRow}
+        testID="bot-project-space-row"
+      >
+        <Text style={styles.spaceRowLabel}>{t("Space")}</Text>
+        <View style={styles.spaceRowTrailing}>
+          <Text style={styles.muted} numberOfLines={1}>
+            {value}
+          </Text>
+          <ThemedChevronRight size={controlIconSize.sm} uniProps={mutedIconMapping} />
+        </View>
+      </PressHighlight>
+      {pageCount === null && (
+        <Combobox
+          options={options}
+          value=""
+          onSelect={select}
+          open={choosing}
+          onOpenChange={setChoosing}
+          anchorRef={anchor}
+          title={t("Project Space")}
+          searchable
+          emptyText={t("No Spaces")}
+        />
+      )}
+    </View>
+  );
+}
+
 export function BotsProjectSettings(
   props: ProjectBoardProps & {
     project: BotsProject;
     close(): void;
-    /** Rendered directly under the org chart (the project room puts its Pages row here). */
-    afterOrgChart?: ReactNode;
+    /** Show the Space row under the org chart, as the project room's sidebar does. */
+    spaceRow?: boolean;
   },
 ) {
   const { data, actions, active, project, selectSpace, close, spaceOpensOver } = props;
@@ -718,7 +793,15 @@ export function BotsProjectSettings(
           </Button>
         )}
       </SettingsSection>
-      {props.afterOrgChart}
+      {props.spaceRow && (
+        <ProjectSpaceRow
+          pageCount={space ? data.pages.filter((page) => page.spaceId === space.id).length : null}
+          options={options}
+          disabled={!active}
+          open={openSpace}
+          choose={changeSpace}
+        />
+      )}
       <Field label={t("Project name")}>
         <FormTextInput
           size={size}
@@ -742,7 +825,7 @@ export function BotsProjectSettings(
         disabled={!active}
         onChange={changeSpace}
       />
-      {!!space && (
+      {!!space && !props.spaceRow && (
         <Button size="sm" variant="ghost" disabled={!active} onPress={openSpace}>
           {t("Open project Space")}
         </Button>

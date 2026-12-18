@@ -16,6 +16,7 @@ import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
+import { useSessionStore } from "@/stores/session-store";
 import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { AddAccountSheet, type PoolAddFlows } from "./add-account-sheet";
@@ -41,8 +42,6 @@ export interface CredentialPoolSectionProps {
     flows: PoolAddFlows;
     /** Changes after the screen edits a saved connection, so the list reloads. */
     revision: unknown;
-    /** The host describes its connections, so the screen can drop its own account rows. */
-    onUnified(): void;
     /** A failure from one of the screen's flows. */
     notice?: string;
     /** Shown once above the first provider, such as the caution about using several accounts. */
@@ -53,15 +52,56 @@ export interface CredentialPoolSectionProps {
 }
 
 /**
- * Settings > AI & agents > Connections > Accounts and keys. Gated once on
- * `server_info.features.credentialPool`; a host without it (including every non-owner session)
- * gets no section. The body is keyed by host so a retained panel can never show or send
- * another host's pool.
+ * Settings > AI & agents > Connections > Accounts and keys, the only view of that tab. The list
+ * needs `server_info.features.credentialPool`; until it can be shown, the section says why. The
+ * body is keyed by host so a retained panel can never show or send another host's pool.
  */
 export function CredentialPoolSection({ serverId, screen }: CredentialPoolSectionProps) {
   const supported = useHostFeature(serverId, "credentialPool");
-  if (!supported) return null;
-  return <CredentialPoolHost key={serverId} serverId={serverId} screen={screen} />;
+  const connected = useHostRuntimeIsConnected(serverId);
+  const hostKnown = useSessionStore((state) => !!state.sessions[serverId]?.serverInfo);
+  const canManage = useSessionStore(
+    (state) =>
+      state.sessions[serverId]?.serverInfo?.permissions?.includes("daemon.manage") === true,
+  );
+  const ownerOnly = connected && hostKnown && !canManage;
+  if (supported && !ownerOnly) {
+    return <CredentialPoolHost key={serverId} serverId={serverId} screen={screen} />;
+  }
+  return <UnavailablePool connected={connected} hostKnown={hostKnown} ownerOnly={ownerOnly} />;
+}
+
+/** The section before, or instead of, the list. */
+function UnavailablePool({
+  connected,
+  hostKnown,
+  ownerOnly,
+}: {
+  connected: boolean;
+  hostKnown: boolean;
+  ownerOnly: boolean;
+}) {
+  const { t } = useTranslation();
+  let body;
+  if (!connected) {
+    body = (
+      <Message title={t("credentialPool.offlineTitle")} body={t("credentialPool.offlineBody")} />
+    );
+  } else {
+    let key = "credentialPool.loading";
+    if (ownerOnly) key = "credentialPool.ownerOnly";
+    else if (hostKnown) key = "credentialPool.updateHost";
+    body = <Text style={styles.muted}>{t(key)}</Text>;
+  }
+  return (
+    <SettingsSection
+      title={t("credentialPool.title")}
+      info={t("credentialPool.info")}
+      testID="credential-pool-section"
+    >
+      {body}
+    </SettingsSection>
+  );
 }
 
 function usePoolState(controller: PoolController) {
@@ -108,12 +148,8 @@ function CredentialPoolHost({ serverId, screen }: CredentialPoolSectionProps) {
     seenRevision.current = revision;
     if (started.current) void controller.load();
   }, [connected, controller, revision, visible]);
-  const unified = state.snapshot?.describesConnections === true;
-  const onUnified = screen?.onUnified;
-  useEffect(() => {
-    if (unified) onUnified?.();
-  }, [onUnified, unified]);
-  const connections = unified ? screen?.connections : undefined;
+  // A computer that does not describe its connections cannot manage them from this list.
+  const outdated = !!screen && !!state.snapshot && !state.snapshot.describesConnections;
 
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -173,7 +209,7 @@ function CredentialPoolHost({ serverId, screen }: CredentialPoolSectionProps) {
 
   const addButton = useMemo(
     () =>
-      connected && snapshot ? (
+      connected && snapshot && !outdated ? (
         <Button
           size="sm"
           variant="default"
@@ -184,7 +220,7 @@ function CredentialPoolHost({ serverId, screen }: CredentialPoolSectionProps) {
           {t("credentialPool.add")}
         </Button>
       ) : undefined,
-    [connected, open, snapshot, t],
+    [connected, open, outdated, snapshot, t],
   );
 
   return (
@@ -195,24 +231,28 @@ function CredentialPoolHost({ serverId, screen }: CredentialPoolSectionProps) {
         testID="credential-pool-section"
         trailing={addButton}
       >
-        <PoolBody
-          connected={connected}
-          state={state}
-          error={error ?? screen?.notice ?? null}
-          connections={connections}
-          header={unified ? screen?.header : undefined}
-          groupFooter={unified ? screen?.groupFooter : undefined}
-          onRetry={retry}
-          onAction={onAction}
-          onStrategy={onStrategy}
-          act={act}
-        />
+        {outdated ? (
+          <Text style={styles.muted}>{t("credentialPool.updateHost")}</Text>
+        ) : (
+          <PoolBody
+            connected={connected}
+            state={state}
+            error={error ?? screen?.notice ?? null}
+            connections={screen?.connections}
+            header={screen?.header}
+            groupFooter={screen?.groupFooter}
+            onRetry={retry}
+            onAction={onAction}
+            onStrategy={onStrategy}
+            act={act}
+          />
+        )}
       </SettingsSection>
       {adding && snapshot ? (
         <AddAccountSheet
           controller={controller}
           entries={snapshot.entries}
-          flows={unified ? screen?.flows : undefined}
+          flows={screen?.flows}
           onClose={close}
         />
       ) : null}

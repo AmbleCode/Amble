@@ -14,3 +14,4 @@ export {
   type BotsPageReceipt,
   type BotsConversationSnapshot,
 } from "./contracts.js";
+export { SPACE_ACCESS_NEEDED, SPACE_LINK_HINT } from "./access-hint.js";

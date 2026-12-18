@@ -422,7 +422,7 @@ describe("startup file repair", () => {
       code: "BLOCKED_UNSUPPORTED_FILE",
       sizeBytes: 16 * 1024 * 1024 + 1,
     });
-    expect(result.error).toBe("LYRE_STARTUP_FILE_OVERSIZED");
+    expect(result.error).toBe("LYRE_STARTUP_FILE_OVERSIZED: The file is too large to check.");
     expect(existsSync(lockPath())).toBe(true);
   });
 

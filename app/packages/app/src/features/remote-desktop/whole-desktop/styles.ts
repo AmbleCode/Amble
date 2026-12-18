@@ -16,11 +16,18 @@ export const styles = StyleSheet.create((theme) => ({
     padding: theme.spacing[3],
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
+    backgroundColor: theme.colors.surface0,
   },
   screen: { flex: 1, backgroundColor: theme.colors.surface0 },
   sourceArea: { flex: 1, minHeight: 0 },
   sourceScroll: { flex: 1, minHeight: 0 },
   viewer: { flex: 1, minHeight: 240 },
+  // The live desktop owns its whole pane. The stage is black, so anything the
+  // stage does not cover (a rounding remainder, an inset the host reserves, a
+  // stale size after a resize) must also be black, never the theme surface.
+  desktopViewer: { flex: 1, minHeight: 240, backgroundColor: "#000" },
+  // Toolbar and watch bar keep the normal theme surface on the black backdrop.
+  desktopChrome: { backgroundColor: theme.colors.surface0 },
   screenSwitches: {
     flexDirection: "row",
     flexWrap: "wrap",

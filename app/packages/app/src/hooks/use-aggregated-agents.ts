@@ -1,9 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo, useCallback, useRef, useSyncExternalStore } from "react";
 import equal from "fast-deep-equal";
 import { useShallow } from "zustand/shallow";
 import { useSessionStore } from "@/stores/session-store";
 import type { AgentDirectoryEntry } from "@/types/agent-directory";
 import type { Agent } from "@/stores/session-store";
+import { isSidebarHiddenAgent } from "@/features/conversations/side-chat/model";
 import { getHostRuntimeStore, useHosts } from "@/runtime/host-runtime";
 import { useAllDirectoryDemand } from "./use-directory-demand";
 
@@ -92,7 +94,7 @@ export function useAggregatedAgents(options?: {
       }
       const serverLabel = serverLabelById.get(serverId) ?? serverId;
       for (const agent of agents.values()) {
-        if (agent.background || (!includeArchived && agent.archivedAt)) {
+        if (isSidebarHiddenAgent(agent) || (!includeArchived && agent.archivedAt)) {
           continue;
         }
         const nextAgent: AggregatedAgent = {

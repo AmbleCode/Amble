@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DatabaseSync, SQLInputValue, StatementSync } from "node:sqlite";
 import type { Logger } from "pino";
 import { createPrivateFileIfMissing, ensurePrivateFile } from "../../private-files.js";
@@ -63,7 +64,7 @@ export class DatabaseOpenError extends Error {
     readonly path: string,
     cause: unknown,
   ) {
-    super(`Cannot open the Paseo database at ${path}: ${describeError(cause)}`, { cause });
+    super(`Cannot open the Amble database at ${path}: ${describeError(cause)}`, { cause });
     this.name = "DatabaseOpenError";
   }
 }
@@ -77,9 +78,9 @@ export class DatabaseSchemaTooNewError extends Error {
     readonly knownVersion: number,
   ) {
     super(
-      `The Paseo database at ${path} was changed by a newer Paseo: store '${module}' needs ` +
+      `The Amble database at ${path} was changed by a newer Amble: store '${module}' needs ` +
         `schema version ${minReaderVersion}, this daemon knows version ${knownVersion}. ` +
-        "Update Paseo to use it.",
+        "Update Amble to use it.",
     );
     this.name = "DatabaseSchemaTooNewError";
   }

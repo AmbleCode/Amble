@@ -7,7 +7,17 @@ import { z } from "zod";
 
 import { migrateAutomaticDownload } from "../features/amble-update-policy.js";
 import type { AppReleaseChannel } from "../features/auto-updater.js";
+import {
+  coerceScreenAskPatch,
+  DEFAULT_SCREEN_ASK_SETTINGS,
+  ScreenAskSettingsSchema,
+  type ScreenAskSettings,
+} from "../features/screen-ask/settings.js";
 import { DEFAULT_INTERFACE_ZOOM, isInterfaceZoomLevel } from "./interface-zoom.js";
+import {
+  defaultQuickAskShortcut,
+  isQuickAskShortcut,
+} from "../features/navigation/background/accelerator.js";
 
 export type DesktopUpdateMode = "automatic" | "notify" | "off";
 
@@ -27,15 +37,26 @@ export interface DesktopSettings {
     /** Off by default. Lets browser_* tools use a managed copy of the default browser's profile. */
     useRealProfile: boolean;
   };
+  background: {
+    /** Closing the window hides it in the tray; notifications keep arriving. */
+    keepRunningWhenClosed: boolean;
+    /** The global Quick Ask keys; null turns the shortcut off. */
+    quickAskShortcut: string | null;
+    /** Off by default: hold idle sleep while agents start or run. The display may still sleep. */
+    keepAwakeWhileAgents: boolean;
+  };
+  screenAsk: ScreenAskSettings;
   interfaceZoom: number;
 }
 
 interface DesktopSettingsPatch {
+  screenAsk?: Partial<ScreenAskSettings>;
   releaseChannel?: AppReleaseChannel;
   updates?: Partial<DesktopSettings["updates"]>;
   notifications?: Partial<DesktopSettings["notifications"]>;
   daemon?: Partial<DesktopSettings["daemon"]>;
   browser?: Partial<DesktopSettings["browser"]>;
+  background?: Partial<DesktopSettings["background"]>;
   interfaceZoom?: number;
 }
 
@@ -43,6 +64,8 @@ export interface DesktopSettingsStore {
   get(): Promise<DesktopSettings>;
   patch(patch: unknown): Promise<DesktopSettings>;
   migrateLegacyRendererSettings(legacySettings: unknown): Promise<DesktopSettings>;
+  /** Called with the settings after each patch. */
+  subscribe(listener: (settings: DesktopSettings) => void): () => void;
 }
 
 export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
@@ -61,6 +84,12 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   browser: {
     useRealProfile: false,
   },
+  background: {
+    keepRunningWhenClosed: true,
+    quickAskShortcut: defaultQuickAskShortcut(),
+    keepAwakeWhileAgents: false,
+  },
+  screenAsk: DEFAULT_SCREEN_ASK_SETTINGS,
   interfaceZoom: DEFAULT_INTERFACE_ZOOM,
 };
 
@@ -103,6 +132,20 @@ const BrowserSchema = z
   })
   .catch(() => ({ ...DEFAULT_DESKTOP_SETTINGS.browser }));
 
+const BackgroundSchema = z
+  .looseObject({
+    keepRunningWhenClosed: z
+      .boolean()
+      .catch(DEFAULT_DESKTOP_SETTINGS.background.keepRunningWhenClosed),
+    quickAskShortcut: z
+      .union([z.null(), z.string().refine(isQuickAskShortcut)])
+      .catch(DEFAULT_DESKTOP_SETTINGS.background.quickAskShortcut),
+    keepAwakeWhileAgents: z
+      .boolean()
+      .catch(DEFAULT_DESKTOP_SETTINGS.background.keepAwakeWhileAgents),
+  })
+  .catch(() => ({ ...DEFAULT_DESKTOP_SETTINGS.background }));
+
 const DesktopSettingsSchema = z
   .looseObject({
     releaseChannel: ReleaseChannelSchema.catch(DEFAULT_DESKTOP_SETTINGS.releaseChannel),
@@ -110,6 +153,8 @@ const DesktopSettingsSchema = z
     notifications: NotificationsSchema,
     daemon: DaemonSchema,
     browser: BrowserSchema,
+    background: BackgroundSchema,
+    screenAsk: ScreenAskSettingsSchema,
     interfaceZoom: InterfaceZoomSchema,
   })
   .catch(() => buildDefaultSettings());
@@ -164,6 +209,8 @@ function buildDefaultSettings(): StoredDesktopSettings {
     notifications: { ...DEFAULT_DESKTOP_SETTINGS.notifications },
     daemon: { ...DEFAULT_DESKTOP_SETTINGS.daemon },
     browser: { ...DEFAULT_DESKTOP_SETTINGS.browser },
+    background: { ...DEFAULT_DESKTOP_SETTINGS.background },
+    screenAsk: { ...DEFAULT_SCREEN_ASK_SETTINGS, excludedApps: [] },
     interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
   };
 }
@@ -189,8 +236,32 @@ function toDesktopSettings(stored: StoredDesktopSettings): DesktopSettings {
       keepRunningAfterQuit: stored.daemon.keepRunningAfterQuit,
     },
     browser: { useRealProfile: stored.browser.useRealProfile },
+    background: {
+      keepRunningWhenClosed: stored.background.keepRunningWhenClosed,
+      quickAskShortcut: stored.background.quickAskShortcut,
+      keepAwakeWhileAgents: stored.background.keepAwakeWhileAgents,
+    },
+    screenAsk: {
+      enabled: stored.screenAsk.enabled,
+      shortcut: stored.screenAsk.shortcut,
+      excludedApps: [...stored.screenAsk.excludedApps],
+      provider: stored.screenAsk.provider,
+      model: stored.screenAsk.model,
+    },
     interfaceZoom: stored.interfaceZoom,
   };
+}
+
+function coerceBackgroundPatch(input: unknown): DesktopSettingsPatch["background"] | null {
+  if (!isRecord(input)) return null;
+  const patch: Partial<DesktopSettings["background"]> = {};
+  const keepRunningWhenClosed = coerceBoolean(input.keepRunningWhenClosed);
+  if (keepRunningWhenClosed !== null) patch.keepRunningWhenClosed = keepRunningWhenClosed;
+  const shortcut = input.quickAskShortcut;
+  if (shortcut === null || isQuickAskShortcut(shortcut)) patch.quickAskShortcut = shortcut;
+  const keepAwakeWhileAgents = coerceBoolean(input.keepAwakeWhileAgents);
+  if (keepAwakeWhileAgents !== null) patch.keepAwakeWhileAgents = keepAwakeWhileAgents;
+  return Object.keys(patch).length > 0 ? patch : null;
 }
 
 function coerceDesktopSettingsPatch(input: unknown): DesktopSettingsPatch {
@@ -240,6 +311,15 @@ function coerceDesktopSettingsPatch(input: unknown): DesktopSettingsPatch {
     }
   }
 
+  const background = coerceBackgroundPatch(input.background);
+  if (background) {
+    patch.background = background;
+  }
+  if (isRecord(input.screenAsk)) {
+    const screenAsk = coerceScreenAskPatch(input.screenAsk);
+    if (Object.keys(screenAsk).length > 0) patch.screenAsk = screenAsk;
+  }
+
   if (isInterfaceZoomLevel(input.interfaceZoom)) {
     patch.interfaceZoom = input.interfaceZoom;
   }
@@ -279,6 +359,8 @@ function mergeDesktopSettings(
     notifications: { ...current.notifications, ...patch.notifications },
     daemon: { ...current.daemon, ...patch.daemon },
     browser: { ...current.browser, ...patch.browser },
+    background: { ...current.background, ...patch.background },
+    screenAsk: { ...current.screenAsk, ...patch.screenAsk },
     interfaceZoom: patch.interfaceZoom ?? current.interfaceZoom,
   };
 }
@@ -311,6 +393,8 @@ export function createDesktopSettingsStore({
   const filePath = path.join(userDataPath, DESKTOP_SETTINGS_FILENAME);
   let cachedDocument: PersistedDesktopSettingsDocument | null = null;
   let operationQueue: Promise<void> = Promise.resolve();
+
+  const listeners = new Set<(settings: DesktopSettings) => void>();
 
   function enqueueOperation<T>(operation: () => Promise<T>): Promise<T> {
     const result = operationQueue.then(operation, operation);
@@ -380,8 +464,15 @@ export function createDesktopSettingsStore({
               hasLegacyRendererOwnedPatch(coercedPatch),
           },
         });
-        return toDesktopSettings(next);
+        const settings = toDesktopSettings(next);
+        for (const listener of listeners) listener(settings);
+        return settings;
       });
+    },
+
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
     },
 
     async migrateLegacyRendererSettings(legacySettings: unknown): Promise<DesktopSettings> {

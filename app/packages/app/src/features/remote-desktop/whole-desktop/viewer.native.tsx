@@ -74,6 +74,11 @@ import {
   useDesktopViewerViewingPreferences,
   type DesktopQualityCalibration,
 } from "./quality-preferences";
+import {
+  AgentDesktopWatchBar,
+  useTakeControlFromAgent,
+  type DesktopWatch,
+} from "@/features/agent-session/agent-desktop-preview";
 import { nativeStyles } from "./native-styles";
 import { FullscreenExitEdges } from "./fullscreen-exit-edges";
 import { createCommittedTextAction, type TextInputAdmission } from "./committed-text";
@@ -82,6 +87,7 @@ import { createNativeViewFocusBridge } from "./native-view-focus";
 import type { DesktopSource } from "./source-chooser";
 import type { Theme } from "@/styles/theme";
 import { DesktopTrackpad } from "./trackpad";
+import { desktopBottomInset } from "./native-layout";
 import type { TrackpadContact, TrackpadPhase } from "./trackpad-gesture";
 import { createDesktopInputMapper } from "./input-preferences";
 import { DesktopMouseOptions } from "./input-options";
@@ -287,6 +293,7 @@ export function DesktopViewer({
   active = true,
   embedded = false,
   hostPlatform,
+  watch,
 }: {
   serverId: string;
   title: string;
@@ -301,6 +308,7 @@ export function DesktopViewer({
   embedded?: boolean;
   /** The computer's operating system, when known: a Mac pastes with Command. */
   hostPlatform?: string | null;
+  watch?: DesktopWatch;
 }) {
   const client = useHostRuntimeClient(serverId);
   const previewActivity = useStableEvent(usePreviewActivity());
@@ -332,7 +340,12 @@ export function DesktopViewer({
   const [consented, setConsented] = useState(false);
   const [fullscreenHost, setFullscreenHost] = useState<string | null>(null);
   // New viewers take control; a host that only allows viewing drops this to View only.
-  const [control, setControl] = useState(true);
+  // Opened from a chat to watch an agent, it starts view only.
+  const [control, setControl] = useState(!watch);
+  const { takeControl, failed: takeControlFailed } = useTakeControlFromAgent(
+    serverId,
+    watch?.agentId,
+  );
   const [controlAllowed, setControlAllowed] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const insets = useSafeAreaInsets();
@@ -340,7 +353,6 @@ export function DesktopViewer({
     () => (embedded ? undefined : { paddingTop: insets.top }),
     [embedded, insets.top],
   );
-  const safeBottom = useMemo(() => ({ paddingBottom: insets.bottom }), [insets.bottom]);
   const fitIcon = useMemo(() => <ThemedScan size={18} uniProps={optionIconColor} />, []);
   const reconnectIcon = useMemo(() => <ThemedRefresh size={18} uniProps={optionIconColor} />, []);
   const stopIcon = useMemo(() => <ThemedStop size={18} uniProps={stopIconColor} />, []);
@@ -392,6 +404,12 @@ export function DesktopViewer({
   const [foreground, setForeground] = useState(AppState.currentState === "active");
   const fullscreenActive =
     fullscreenHost === serverId && active && foreground && connected && consented && !error;
+  const bottomInset = desktopBottomInset({
+    embedded,
+    fullscreen: fullscreenActive,
+    inset: insets.bottom,
+  });
+  const safeBottom = useMemo(() => ({ paddingBottom: bottomInset }), [bottomInset]);
   const fullscreenAvailable = useRef(fullscreenActive);
   fullscreenAvailable.current = fullscreenActive;
   const exitFullscreen = useCallback(() => {
@@ -1312,7 +1330,14 @@ export function DesktopViewer({
   const startViewing = useCallback(() => {
     if (qualityReady && active && foreground) setConsented(true);
   }, [qualityReady, active, foreground]);
-  const toggleControl = useCallback(() => setControl((value) => !value), []);
+  const watching = Boolean(watch);
+  const toggleControl = useCallback(() => {
+    if (!watching || control) {
+      setControl((value) => !value);
+      return;
+    }
+    void takeControl().then((stopped) => stopped && setControl(true));
+  }, [control, takeControl, watching]);
   const toggleAudioMuted = useCallback(() => setAudioMuted((value) => !value), [setAudioMuted]);
   const toggleFit = useCallback(() => {
     setFit((value) => (value === "cover" ? "contain" : "cover"));
@@ -1574,7 +1599,22 @@ export function DesktopViewer({
   );
 
   return (
-    <View style={[nativeStyles.root, safeTop, safeBottom]} testID="whole-desktop-native-viewer">
+    <View
+      style={[
+        nativeStyles.root,
+        fullscreenActive && nativeStyles.rootFullscreen,
+        safeTop,
+        safeBottom,
+      ]}
+      testID="whole-desktop-native-viewer"
+    >
+      {watch && !fullscreenActive && (
+        <AgentDesktopWatchBar
+          serverId={serverId}
+          watch={watch}
+          takeControlFailed={takeControlFailed}
+        />
+      )}
       <ViewSwitchGesture
         style={[nativeStyles.header, fullscreenActive && nativeStyles.hidden]}
         visible={active && !fullscreenActive}

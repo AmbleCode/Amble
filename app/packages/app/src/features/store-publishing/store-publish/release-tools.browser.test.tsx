@@ -22,11 +22,13 @@ const fixture = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHosts: () => [],
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (selector: (store: unknown) => unknown) =>
     selector({
       sessions: { s1: { serverInfo: { features: { storePublishStaticInspection: true } } } },

@@ -8,9 +8,11 @@ import { afterEach, expect, test } from "vitest";
 import { createPaseoApi } from "@getpaseo/client";
 import { createHostClient, createHostChannelTransport } from "@getpaseo/client/node";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { connectComputerCode } from "../test-utils/computer-code-client.js";
+import { readLocalCredential } from "../local-credential.js";
 import type { HostDirectory } from "@getpaseo/protocol/hosts";
 import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
-import { createServer as createTcpServer, type AddressInfo } from "node:net";
+import { connect as connectTcp, createServer as createTcpServer, type AddressInfo } from "node:net";
 import {
   decodeNetworkTunnelFrame,
   encodeNetworkTunnelFrame,
@@ -90,6 +92,16 @@ async function api(instance: TestPaseoDaemon) {
   });
   return { paseo, client };
 }
+/** The computer's own plugin code: the only kind of session that may pass through to a saved host. */
+async function ownCode(instance: TestPaseoDaemon) {
+  const client = await connectComputerCode(instance);
+  const paseo = createPaseoApi(client);
+  cleanup.push(async () => {
+    await paseo.dispose();
+    await client.close();
+  });
+  return { paseo, client };
+}
 async function online(paseo: ReturnType<typeof createPaseoApi>): Promise<HostDirectory> {
   let directory!: HostDirectory;
   await expect
@@ -155,7 +167,7 @@ test("ordinary routed APIs isolate scopes and enforce one-hop, disable and origi
   const b = await daemon();
   const wire = await hostWire(b);
   const a = await daemon();
-  const { paseo } = await api(a);
+  const { paseo } = await ownCode(a);
   const observation = paseo.hosts.observe();
   expect((await observation.ready).hosts).toEqual([]);
   const saved = await paseo.hosts.add({ connection: wire.connection, label: "B" });
@@ -197,15 +209,16 @@ test("ordinary routed APIs isolate scopes and enforce one-hop, disable and origi
   await paseo.dispose();
 });
 
-test("routed authority isolates simultaneous sessions and preserves ordinary permission RPC errors", async () => {
+test("a device may route to a saved computer through this one with its own authority, and a routed session may not pass through again", async () => {
   const b = await daemon();
+  const wire = await hostWire(b);
   const a = await daemon();
   const owner = await api(a);
-  await owner.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  await owner.paseo.hosts.add({ connection: wire.connection, label: "B" });
   const directory = await online(owner.paseo);
   const serverId = directory.hosts[0]!.serverId!;
   const viewerClient = createHostClient(`127.0.0.1:${a.port}`, {
-    clientId: "overlapping",
+    clientId: "viewer",
     sessionPermissions: ["daemon.read", "workspace.read"],
     reconnect: { enabled: false },
   });
@@ -215,6 +228,7 @@ test("routed authority isolates simultaneous sessions and preserves ordinary per
     await viewer.dispose();
     await viewerClient.close();
   });
+  // A device routes to B through A, limited to its own grants.
   const remote = await viewer.hosts.client(serverId);
   expect((await remote.workspaces.list()).entries).toEqual([]);
   await expect(
@@ -224,6 +238,20 @@ test("routed authority isolates simultaneous sessions and preserves ordinary per
     code: "permission_denied",
   });
   expect((await owner.paseo.hosts.list()).hosts).toHaveLength(1);
+  // The owner's device routes too.
+  const ownerRemote = await owner.paseo.hosts.client(serverId);
+  expect((await ownerRemote.workspaces.list()).entries).toEqual([]);
+  // A routed session is one hop only: it may not pass through to another computer.
+  // Asking a routed session for the computer it already reaches is that same session, not a new hop.
+  const same = await remote.hosts.client(serverId);
+  expect((await same.workspaces.list()).entries).toEqual([]);
+  await same.dispose();
+  await expect(remote.hosts.client(directory.self.serverId)).rejects.toMatchObject({
+    code: "unsupported_capability",
+  });
+  // B still sees only the one link A's registration holds; the refused attempts reached no one.
+  expect(wire.connections()).toBe(1);
+  // Pairing B directly works, with the same authority.
   const directClient = createHostClient(`127.0.0.1:${b.port}`, {
     clientId: crypto.randomUUID(),
     sessionPermissions: ["daemon.read", "workspace.read"],
@@ -244,6 +272,124 @@ test("routed authority isolates simultaneous sessions and preserves ordinary per
   };
   expect(directError.code).toBe("access_denied");
   expect(remoteError.code).toBe(directError.code);
+  await ownerRemote.dispose();
+  await remote.dispose();
+});
+
+test("narrowing a device's grants narrows the route it already has open through this computer", async () => {
+  const b = await daemon();
+  const a = await daemon();
+  const owner = await api(a);
+  await owner.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  const serverId = (await online(owner.paseo)).hosts[0]!.serverId!;
+  const origin = createHostClient(`127.0.0.1:${a.port}`, {
+    clientId: "resumed-authority",
+    reconnect: { enabled: false },
+  });
+  await origin.connect();
+  const paseo = createPaseoApi(origin);
+  cleanup.push(async () => {
+    await paseo.dispose();
+    await origin.close();
+  });
+  const remote = await paseo.hosts.client(serverId);
+  const observed = await remote.workspaces.list({ subscribe: {} });
+  const snapshots: unknown[] = [];
+  observed.subscription.subscribe({
+    snapshot: (snapshot) => snapshots.push(snapshot),
+    update() {},
+  });
+  const restricted = createHostClient(`127.0.0.1:${a.port}`, {
+    clientId: "resumed-authority",
+    sessionPermissions: ["daemon.read", "workspace.read"],
+    reconnect: { enabled: false },
+  });
+  await restricted.connect();
+  cleanup.push(() => restricted.close());
+  await expect.poll(() => snapshots.length, { timeout: 15000 }).toBe(2);
+  await expect(
+    remote.workspaces.create({ source: { kind: "directory", path: b.staticDir } }),
+  ).rejects.toMatchObject({ code: "access_denied" });
+  expect((await remote.workspaces.list()).entries).toEqual([]);
+  await remote.dispose();
+});
+
+/**
+ * Stands in for an overlay network's forwarder or a reverse proxy (Tailscale Serve, nginx) in
+ * front of a computer: it renames the Host and adds the headers such a path adds.
+ */
+async function forwarder(port: number): Promise<string> {
+  const sockets = new Set<Socket>();
+  const proxy = createServer();
+  proxy.on("upgrade", (request, downstream: Socket, head) => {
+    const upstream = connectTcp(port, "127.0.0.1", () => {
+      const headers = {
+        ...request.headers,
+        host: "studio.tail1234.ts.net",
+        "x-forwarded-for": "100.101.102.103",
+        "x-forwarded-proto": "https",
+        "x-forwarded-host": "studio.tail1234.ts.net",
+        "tailscale-user-login": "owner@example.com",
+        via: "1.1 proxy",
+      };
+      const lines = Object.entries(headers).map(([name, value]) => `${name}: ${String(value)}`);
+      upstream.write(
+        `${[`${request.method} ${request.url} HTTP/1.1`, ...lines].join("\r\n")}\r\n\r\n`,
+      );
+      upstream.write(head);
+      upstream.pipe(downstream);
+      downstream.pipe(upstream);
+    });
+    for (const socket of [downstream, upstream]) {
+      sockets.add(socket);
+      socket.on("error", () => socket.destroy());
+      socket.on("close", () => {
+        downstream.destroy();
+        upstream.destroy();
+      });
+    }
+  });
+  proxy.listen(0, "127.0.0.1");
+  await once(proxy, "listening");
+  cleanup.push(async () => {
+    for (const socket of sockets) socket.destroy();
+    await new Promise<void>((resolve) => proxy.close(() => resolve()));
+  });
+  return `127.0.0.1:${(proxy.address() as AddressInfo).port}`;
+}
+
+test("overlay and proxy paths to a computer still work, and a device may route through this computer", async () => {
+  const hostnames = [".tail1234.ts.net"];
+  const b = await daemon({ hostnames });
+  const a = await daemon({ hostnames });
+  const toA = await forwarder(a.port);
+  const toB = await forwarder(b.port);
+  const connect = async (connection: string, clientId: string) => {
+    const client = createHostClient(connection, { clientId, reconnect: { enabled: false } });
+    await client.connect();
+    cleanup.push(() => client.close());
+    return client;
+  };
+  const device = await connect(toA, "phone-on-tailnet");
+  const paseo = createPaseoApi(device);
+  cleanup.push(() => paseo.dispose());
+  // A computer registers another over the same kind of path.
+  await paseo.hosts.add({ connection: toB, label: "B" });
+  const serverId = (await online(paseo)).hosts[0]!.serverId!;
+  expect((await paseo.workspaces.list()).entries).toEqual([]);
+  await device.close();
+  const again = await connect(toA, "phone-on-tailnet");
+  expect((await createPaseoApi(again).workspaces.list()).entries).toEqual([]);
+  // A device may route to a saved computer through this one.
+  expect(typeof (await again.openHostRoute(serverId, crypto.randomUUID()))).toBe("string");
+  // The device's own path to B is untouched.
+  const direct = await connect(toB, "phone-on-tailnet");
+  expect(direct.getLastServerInfoMessage()!.serverId).toBe(serverId);
+  expect((await createPaseoApi(direct).workspaces.list()).entries).toEqual([]);
+  // And A's own code still reaches B through the forwarder.
+  const own = await ownCode(a);
+  const remote = await own.paseo.hosts.client(serverId);
+  expect((await remote.workspaces.list()).entries).toEqual([]);
   await remote.dispose();
 });
 
@@ -251,7 +397,7 @@ test("distinct origin sessions cannot collide through a caller-selected route sc
   const b = await daemon();
   const wire = await hostWire(b);
   const a = await daemon();
-  const admin = await api(a);
+  const admin = await ownCode(a);
   await admin.paseo.hosts.add({ connection: wire.connection });
   const serverId = (await online(admin.paseo)).hosts[0]!.serverId!;
   const remote = await admin.paseo.hosts.client(serverId);
@@ -268,8 +414,8 @@ test("distinct origin sessions cannot collide through a caller-selected route sc
     args: ["-e", "process.stdin.on('data', data => process.stdout.write(data))"],
     name: "Second",
   });
-  const firstOrigin = await api(a);
-  const secondOrigin = await api(a);
+  const firstOrigin = await ownCode(a);
+  const secondOrigin = await ownCode(a);
   const first = await RoutePeer.open(firstOrigin.client, serverId);
   const second = await RoutePeer.open(secondOrigin.client, serverId);
   await first.subscribeTerminal(one.id);
@@ -389,7 +535,11 @@ class RoutePeer {
     );
     if (info?.type !== "status") throw new Error("Missing routed server info");
     expect(info.payload).toMatchObject({
-      sourceId: `route:owner:${origin.getLastServerInfoMessage()!.serverId}:owner`,
+      sourceId: expect.stringMatching(
+        new RegExp(
+          `^route:owner:${origin.getLastServerInfoMessage()!.serverId}:plugin%3Acomputer-code-\\d+$`,
+        ),
+      ),
     });
     expect(info.payload).not.toHaveProperty("principalId");
     return peer;
@@ -668,44 +818,6 @@ test("CLI host commands manage the selected daemon and emit secret-free structur
   expect(await cli("ls")).toEqual([]);
 }, 60000);
 
-test("resuming an A session with narrower grants terminates existing routes and restores observations with current authority", async () => {
-  const b = await daemon();
-  const a = await daemon();
-  const admin = await api(a);
-  await admin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-  const serverId = (await online(admin.paseo)).hosts[0]!.serverId!;
-  const origin = createHostClient(`127.0.0.1:${a.port}`, {
-    clientId: "resumed-authority",
-    reconnect: { enabled: false },
-  });
-  await origin.connect();
-  const paseo = createPaseoApi(origin);
-  cleanup.push(async () => {
-    await paseo.dispose();
-    await origin.close();
-  });
-  const remote = await paseo.hosts.client(serverId);
-  const observed = await remote.workspaces.list({ subscribe: {} });
-  const snapshots: unknown[] = [];
-  observed.subscription.subscribe({
-    snapshot: (snapshot) => snapshots.push(snapshot),
-    update() {},
-  });
-  const restricted = createHostClient(`127.0.0.1:${a.port}`, {
-    clientId: "resumed-authority",
-    sessionPermissions: ["daemon.read", "workspace.read"],
-    reconnect: { enabled: false },
-  });
-  await restricted.connect();
-  cleanup.push(() => restricted.close());
-  await expect.poll(() => snapshots.length, { timeout: 15000 }).toBe(2);
-  await expect(
-    remote.workspaces.create({ source: { kind: "directory", path: b.staticDir } }),
-  ).rejects.toMatchObject({ code: "access_denied" });
-  expect((await remote.workspaces.list()).entries).toEqual([]);
-  await remote.dispose();
-});
-
 import { WebSocketServer, WebSocket } from "ws";
 import { createServer } from "node:http";
 import type { Socket } from "node:net";
@@ -757,7 +869,7 @@ test("old capabilities fail before execution and authentication errors recover t
   });
   expect(operations).toEqual([]);
   const a = await daemon();
-  const { paseo } = await api(a);
+  const { paseo } = await ownCode(a);
   const registration = await paseo.hosts.add({ connection: `127.0.0.1:${address.port}` });
   await expect
     .poll(async () => (await paseo.hosts.list()).hosts[0]!.error?.code)
@@ -859,7 +971,7 @@ async function capabilityRetry(paseo: ReturnType<typeof createPaseoApi>): Promis
 test("a destination updated past unsupported_capability keeps its guidance while retrying and comes online, while duplicate_host stays terminal", async () => {
   const destination = await updatableDestination();
   const a = await daemon();
-  const { paseo } = await api(a);
+  const { paseo } = await ownCode(a);
   const host = await paseo.hosts.add({ connection: `127.0.0.1:${destination.port}` });
   await capabilityRetry(paseo);
   destination.hold();
@@ -1012,7 +1124,7 @@ test("an unreachable saved target becomes online after its daemon starts without
 test("losing a sent mutation result retains ordinary errors, identifies the destination and never replays it", async () => {
   const b = await daemon();
   const a = await daemon();
-  const { paseo, client } = await api(a);
+  const { paseo, client } = await ownCode(a);
   await paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
   const serverId = (await online(paseo)).hosts[0]!.serverId!;
   const remote = await paseo.hosts.client(serverId);
@@ -1100,7 +1212,7 @@ test("disposing an origin during routed handshake settles acquisition and closes
   const address = http.address();
   if (!address || typeof address === "string") throw new Error("Missing pending endpoint port");
   const a = await daemon();
-  const { paseo } = await api(a);
+  const { paseo } = await ownCode(a);
   await paseo.hosts.add({ connection: `127.0.0.1:${address.port}` });
   await online(paseo);
   const pending = paseo.hosts.client("srv_pending");
@@ -1112,7 +1224,7 @@ test("disposing an origin during routed handshake settles acquisition and closes
   expect(ws.clients.size).toBe(1);
   expect(connections).toBe(1);
   routeClosed = false;
-  const next = await api(a);
+  const next = await ownCode(a);
   await expect(next.paseo.hosts.client("srv_pending")).rejects.toMatchObject({
     code: "host_offline",
     serverId: "srv_pending",
@@ -1418,7 +1530,7 @@ test.skipIf(process.platform !== "linux" || !existsSync("/usr/sbin/sshd"))(
     const b = await createTestPaseoDaemon({ auth: { password: hashSync("ssh-password", 4) } });
     cleanup.push(() => b.close());
     const a = await daemon();
-    const { paseo, client } = await api(a);
+    const { paseo, client } = await ownCode(a);
     const host = await paseo.hosts.add({
       connection: `ssh://${userInfo().username}@127.0.0.1:${address.port}?daemonPort=${b.port}&password=ssh-password`,
     });
@@ -2059,7 +2171,9 @@ test(
     const mcp = new Client({ name: "human-mode-send", version: "1" });
     cleanup.push(() => mcp.close());
     await mcp.connect(
-      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${a.port}/mcp/agents`)),
+      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${a.port}/mcp/agents`), {
+        requestInit: { headers: { Authorization: `Bearer ${readLocalCredential(a.paseoHome)!}` } },
+      }),
     );
     const response = await mcp.callTool({
       name: "send_agent_prompt",
@@ -2570,7 +2684,7 @@ test(
     const b = await daemon();
     const a = await daemon();
     const destination = await api(b);
-    const origin = await api(a);
+    const origin = await ownCode(a);
     const workspace = await destination.paseo.workspaces.create({
       source: { kind: "directory", path: b.staticDir },
     });
@@ -2978,7 +3092,7 @@ test("a routed tunnel_hello through A reaches B's network tunnel and returns a f
   });
   const b = await daemon();
   const a = await daemon();
-  const origin = await api(a);
+  const origin = await ownCode(a);
   expect(origin.client.getLastServerInfoMessage()?.features?.routedNetworkTunnel).toBe(true);
   await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
   const serverId = (await online(origin.paseo)).hosts[0]!.serverId!;
@@ -3030,7 +3144,7 @@ test("an invalid routed tunnel ticket closes only its channel and leaves sibling
   const b = await daemon();
   const wire = await hostWire(b);
   const a = await daemon();
-  const origin = await api(a);
+  const origin = await ownCode(a);
   await origin.paseo.hosts.add({ connection: wire.connection });
   const serverId = (await online(origin.paseo)).hosts[0]!.serverId!;
   const sibling = await origin.paseo.hosts.client(serverId);
@@ -3052,7 +3166,7 @@ test("dropping the physical A to B link tears down B's active routed tunnel sess
   const b = await daemon();
   const wire = await hostWire(b);
   const a = await daemon();
-  const origin = await api(a);
+  const origin = await ownCode(a);
   await origin.paseo.hosts.add({ connection: wire.connection });
   const serverId = (await online(origin.paseo)).hosts[0]!.serverId!;
 

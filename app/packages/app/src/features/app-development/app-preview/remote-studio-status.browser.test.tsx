@@ -91,6 +91,8 @@ function PreviewPane({ browserId, bridge }: { browserId: string; bridge: RemoteS
 }
 
 vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeIsConnected: () => true }));
+vi.mock("@/hosts/add-host", () => ({ useAddHost: () => () => undefined }));
+vi.mock("./account-pairing", () => ({ useAccountPairing: () => null }));
 
 // Render the shipped glyphs and theme; only the host bridge is a fixture.
 vi.mock("lucide-react-native", async (original) => {

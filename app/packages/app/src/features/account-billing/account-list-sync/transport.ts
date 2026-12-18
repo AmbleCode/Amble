@@ -70,6 +70,9 @@ function parseRequest(input: unknown): AccountListSyncRequest {
 
 export async function exchangeAccountLists(input: AccountListSyncRequest) {
   const request = parseRequest(input);
+  // Pins and list order sync through the person's own hosts. The account copy is only read.
+  if (Object.keys(request.changes).length || request.seed !== undefined)
+    throw new Error("ACCOUNT_SYNC_READ_ONLY");
   const bridge = getAccountBridge();
   if (bridge?.listSync) {
     try {

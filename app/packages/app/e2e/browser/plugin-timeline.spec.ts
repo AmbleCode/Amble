@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
 import {
   expectChatHistoryAttachment,
@@ -5,6 +6,10 @@ import {
   observeForkAttachment,
 } from "../support/helpers/assistant-fork";
 import { installDaemonWebSocketGate } from "../support/helpers/daemon-websocket-gate";
+import {
+  verifyChatFooterItemsJourney,
+  verifyNullChatFooterKeepsEmptyMessage,
+} from "../support/helpers/plugin-chat-footer";
 import {
   ASSISTANT_TEXT,
   withTimelinePlugin,
@@ -97,3 +102,19 @@ test("keeps older plugin replacements readable when source messages reuse local 
     await expectOldestPluginReplacementReadable(page);
   });
 });
+
+test("null-returning addChatFooterItem keeps empty-chat message in archived chat", async ({
+  page,
+}) => {
+  await verifyNullChatFooterKeepsEmptyMessage(page);
+});
+
+for (const width of [1100, 390]) {
+  test(`multi-plugin addChatFooterItem scrolls, preserves anchoring, isolates errors, and opens a plugin screen at width ${width}`, async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width, height: 900 });
+    await verifyChatFooterItemsJourney(page);
+  });
+}

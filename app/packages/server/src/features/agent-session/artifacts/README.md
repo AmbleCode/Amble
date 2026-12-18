@@ -25,7 +25,33 @@ reverted. The kind is fixed at the first version.
 
 Archived artifacts stay readable and listable with `includeArchived`, but they
 cannot receive new versions until they are restored. Deleting removes the
-artifact and every version.
+artifact and every version. A deleted or missing artifact reports `ARTIFACTS_NOT_FOUND`
+with the calm message "This artifact is no longer available."; `publish_artifact` returns
+that removal as a non-error result, and a source file deleted on disk is reported the same
+way, so an agent's turn continues and a later publish works normally. Open viewers and
+`show_page` cards show the same calm state instead of an alert.
+
+## Live pages
+
+An `html` artifact is a live page: the agent keeps publishing versions to the same
+id, and the page keeps a little data of its own that survives those versions. It
+reaches it as `window.amble.storage` (`get`, `set`, `remove`, `keys`). The data is
+one private file per artifact under `$PASEO_HOME/artifacts/data/`, named by hash,
+so saving does not rewrite `state.json` and an older host still reads the library.
+
+`data.get`, `data.set` and `data.remove` are bounded to 256 KiB per value, 256 keys
+and 1 MiB per page. Values must be JSON. Non-HTML artifacts keep no data, archived
+pages are read-only, and deleting an artifact deletes its data. The host advertises
+`features.artifactPageData`; the viewer offers an older version read-only.
+
+The host never renders a page. The app runs it in its sandboxed HTML frame with no
+network, and the only thing the page can ask for is its own data.
+
+The same page can run inside a reply: the Bot calls `show_page` with the id after
+publishing, and the app draws the live page in the conversation with the same frame,
+storage and read-only rules. The host still renders nothing; `show_page` only checks
+the id's shape. A page the host does not have, or an item that is not an HTML page,
+shows a short failure instead of running anything.
 
 ## Authority
 
@@ -33,6 +59,11 @@ artifact and every version.
 `assertDeveloper` before parsing, and `assertCurrent` as the final fence before
 each write and before any result leaves the host. Mutations are serialized
 through one queue so two sessions cannot interleave versions.
+
+## Checks
+
+`service.test.ts`, `store.test.ts`, `page-data.test.ts`, `tools.test.ts`,
+`tool-results.test.ts`.
 
 ## Entry points
 

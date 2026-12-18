@@ -1,13 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import type { Artifact, ArtifactsAction, ArtifactVersion } from "@getpaseo/protocol/artifacts";
 import { useTranslation } from "react-i18next";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import type { Theme } from "@/styles/theme";
 import { Button } from "@/components/ui/button";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { ArtifactActions, type ArtifactActionName } from "./actions";
 import { sendArtifactsAction, type ArtifactsPorts } from "./client";
 import { mergeVersions } from "./model";
 import { ArtifactViewer } from "./viewer";
+
+const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
+const foregroundMutedColorMapping = (theme: Theme) => ({
+  color: theme.colors.foregroundMuted,
+});
 
 export interface ArtifactDetailProps {
   ports: ArtifactsPorts;
@@ -26,11 +33,14 @@ interface OpenArtifact {
 /** One published item: its versions, content, archive, restore and delete. Owns no route. */
 export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: ArtifactDetailProps) {
   const { t } = useTranslation();
+  const [isReading, setIsReading] = useState(false);
   const [open, setOpen] = useState<OpenArtifact | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
   const [busy, setBusy] = useState<ArtifactActionName | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [reloads, setReloads] = useState(0);
   const reading = useRef(0);
   const requested = useRef<string | undefined>(undefined);
   const mounted = useRef(true);
@@ -46,18 +56,27 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
       const attempt = ++reading.current;
       requested.current = versionId;
       setOpenError(null);
+      setIsReading(true);
       const result = await sendArtifactsAction(ports, {
         op: "get",
         artifactId,
         ...(versionId === undefined ? {} : { versionId }),
       });
       if (!mounted.current || attempt !== reading.current) return;
+      setIsReading(false);
+      if (result?.kind === "error" && result.code === "ARTIFACTS_NOT_FOUND") {
+        setOpen(null);
+        setOpenError(null);
+        setUnavailable(true);
+        return;
+      }
       if (result?.kind !== "artifact") {
         setOpenError(
           result?.kind === "error" ? result.message : t("artifactsLibrary.publishedOpenFailed"),
         );
         return;
       }
+      setUnavailable(false);
       setOpen((previous) => ({
         artifact: result.artifact,
         // The host sends the stored version list; an older host sends only the one.
@@ -74,6 +93,12 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
   }, [read]);
   const retry = useCallback(() => void read(requested.current), [read]);
   const selectVersion = useCallback((versionId: string) => void read(versionId), [read]);
+  // The newest version stays the newest across a reload; a chosen older one stays chosen.
+  const reload = useCallback(() => {
+    const older = open && open.versionId !== open.artifact.currentVersionId;
+    setReloads((count) => count + 1);
+    void read(older ? open.versionId : undefined);
+  }, [open, read]);
 
   const change = useCallback(
     async (name: ArtifactActionName, action: ArtifactsAction) => {
@@ -93,6 +118,12 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
       }
       if (result?.kind === "deleted") {
         onDeleted();
+        return;
+      }
+      if (result?.kind === "error" && result.code === "ARTIFACTS_NOT_FOUND") {
+        setOpen(null);
+        setUnavailable(true);
+        onChanged();
         return;
       }
       setActionError(
@@ -119,20 +150,61 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
     [change, artifactId],
   );
 
-  const problem = openError ? (
-    <View style={styles.status}>
-      <Text accessibilityRole="alert" style={styles.message}>
-        {openError}
-      </Text>
-      <Button variant="outline" onPress={retry}>
-        {t("artifactsLibrary.retry")}
-      </Button>
-    </View>
-  ) : null;
+  const problem = useMemo(
+    () =>
+      openError ? (
+        <View style={styles.status}>
+          <Text accessibilityRole="alert" style={styles.error}>
+            {openError}
+          </Text>
+          <Button variant="outline" size="sm" onPress={retry}>
+            {t("artifactsLibrary.retry")}
+          </Button>
+        </View>
+      ) : null,
+    [openError, retry, t],
+  );
+  const artifact = open?.artifact;
+  const actions = useMemo(
+    () =>
+      artifact ? (
+        <ArtifactActions
+          artifact={artifact}
+          busy={busy}
+          confirmingDelete={confirmingDelete}
+          error={actionError}
+          onArchive={archive}
+          onRestore={restore}
+          onRequestDelete={requestDelete}
+          onConfirmDelete={confirmDelete}
+          onCancelDelete={cancelDelete}
+        />
+      ) : null,
+    [
+      artifact,
+      busy,
+      confirmingDelete,
+      actionError,
+      archive,
+      restore,
+      requestDelete,
+      confirmDelete,
+      cancelDelete,
+    ],
+  );
+  if (unavailable)
+    return (
+      <View style={styles.status} testID="published-artifact-unavailable">
+        <Text accessibilityLiveRegion="polite" style={styles.message}>
+          {t("artifactsLibrary.unavailable")}
+        </Text>
+      </View>
+    );
   if (!open)
     return (
       problem ?? (
         <View style={styles.status}>
+          <ThemedLoadingSpinner uniProps={foregroundMutedColorMapping} />
           <Text accessibilityLiveRegion="polite" style={styles.message}>
             {t("artifactsLibrary.opening")}
           </Text>
@@ -140,31 +212,30 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
       )
     );
   return (
-    <View style={styles.container}>
-      <ArtifactActions
-        artifact={open.artifact}
-        busy={busy}
-        confirmingDelete={confirmingDelete}
-        error={actionError}
-        onArchive={archive}
-        onRestore={restore}
-        onRequestDelete={requestDelete}
-        onConfirmDelete={confirmDelete}
-        onCancelDelete={cancelDelete}
-      />
-      {problem}
-      <ArtifactViewer
-        artifact={open.artifact}
-        versions={open.versions}
-        versionId={open.versionId}
-        onSelectVersion={selectVersion}
-      />
-    </View>
+    <ArtifactViewer
+      artifact={open.artifact}
+      versions={open.versions}
+      versionId={open.versionId}
+      onSelectVersion={selectVersion}
+      ports={ports}
+      onReload={reload}
+      reloadKey={reloads}
+      reading={isReading}
+      problem={problem}
+      actions={actions}
+    />
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  container: { flex: 1, minHeight: 0 },
-  status: { padding: theme.spacing[4], gap: theme.spacing[3], alignItems: "flex-start" },
+  status: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    padding: theme.spacing[4],
+    gap: theme.spacing[2],
+    backgroundColor: theme.colors.surface1,
+  },
+  error: { color: theme.colors.statusDanger, fontSize: theme.fontSize.sm },
   message: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.base },
 }));

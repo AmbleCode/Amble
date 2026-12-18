@@ -1,4 +1,5 @@
 import type { Agent } from "@/stores/session-store";
+import { isSidebarHiddenAgent } from "@/features/conversations/side-chat/model";
 import {
   aggregateSidebarStateBuckets,
   deriveSidebarStateBucket,
@@ -10,7 +11,7 @@ export function isTopLevelActivityAgent(
   agent: Agent,
   _agents: ReadonlyMap<string, Agent>,
 ): boolean {
-  if (agent.archivedAt) return false;
+  if (agent.archivedAt || isSidebarHiddenAgent(agent)) return false;
   if (!agent.workspaceId && !agent.projectPlacement) return false;
   // A child belongs to its parent even when an orchestrator placed it in another
   // workspace. Never count it as a top-level row while its parent is hydrating.
@@ -26,6 +27,7 @@ function ownBucket(agent: Agent): SidebarStateBucket {
     pendingPermissionCount: agent.pendingPermissions.length,
     requiresAttention: agent.requiresAttention,
     attentionReason: agent.attentionReason ?? null,
+    backgroundWork: agent.backgroundWork,
   });
 }
 
@@ -38,7 +40,7 @@ export function buildTopLevelAgentActivityBuckets(
     if (isTopLevelActivityAgent(agent, agents)) buckets.set(agent.id, ownBucket(agent));
   }
   for (const candidate of agents.values()) {
-    if (candidate.archivedAt || !candidate.parentAgentId) continue;
+    if (candidate.archivedAt || candidate.background || !candidate.parentAgentId) continue;
     let parentId: string | null | undefined = candidate.parentAgentId;
     const visited = new Set<string>();
     while (parentId && !visited.has(parentId)) {
@@ -61,7 +63,8 @@ export function topLevelAgentActivityBucket(
 ): SidebarStateBucket {
   const buckets: SidebarStateBucket[] = [ownBucket(root)];
   for (const candidate of agents.values()) {
-    if (candidate.id === root.id || candidate.archivedAt) continue;
+    // Background agents work without announcing themselves; the host leaves them out too.
+    if (candidate.id === root.id || candidate.archivedAt || candidate.background) continue;
     let parentId = candidate.parentAgentId;
     const visited = new Set<string>();
     while (parentId && !visited.has(parentId)) {

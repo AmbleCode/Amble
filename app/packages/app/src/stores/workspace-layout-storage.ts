@@ -71,6 +71,7 @@ const WorkspaceTabTargetStorageSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("pull_request") }),
   z.strictObject({ kind: z.literal("publish") }),
   z.strictObject({ kind: z.literal("repository") }),
+  z.strictObject({ kind: z.literal("git_history") }),
   z.strictObject({ kind: z.literal("workspace_attention") }),
   z.strictObject({
     kind: z.literal("file"),

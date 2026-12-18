@@ -42,6 +42,24 @@ export interface CreateScheduleExistingAgentTarget {
   agentId: string;
 }
 
+/**
+ * The `contextFrom` part of a create or update: nothing when the choice is unchanged, so a host
+ * without the feature is never sent it, and null when an edit turns it off.
+ */
+export function buildScheduleContextFromSubmission(
+  state: Pick<ScheduleFormState, "contextFrom">,
+  saved: string | undefined,
+): { contextFrom?: string } {
+  return state.contextFrom && state.contextFrom !== saved ? { contextFrom: state.contextFrom } : {};
+}
+
+export function buildScheduleContextFromUpdate(
+  state: Pick<ScheduleFormState, "contextFrom">,
+  saved: string | undefined,
+): { contextFrom?: string | null } {
+  return state.contextFrom === (saved ?? "") ? {} : { contextFrom: state.contextFrom || null };
+}
+
 export function resolveScheduleMaxRuns(raw: string): number | null {
   const parsed = Number.parseInt(raw, 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;

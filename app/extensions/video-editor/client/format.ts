@@ -103,6 +103,10 @@ export function friendlyError(code: string): string {
     return "Choose what to change: normalize, limiter, or both.";
   if (code === "VIDEO_EDITOR_MASTER_TARGET")
     return "Give a loudness target as a number or a name, not both.";
+  if (code === "VIDEO_EDITOR_ANALYSIS_STALE")
+    return "The clip changed since it was analysed. Run the detection again.";
+  if (code === "VIDEO_EDITOR_CAPTION_LIMIT")
+    return "The project cannot hold that many more captions. Remove some first.";
   if (code === "VIDEO_EDITOR_SILENCE_SPAN") return "A silence span must end after it starts.";
   if (code === "VIDEO_EDITOR_SILENCE_RANGE")
     return "A silence span lies outside the selected clip. Find the silences again; the clip may have moved.";

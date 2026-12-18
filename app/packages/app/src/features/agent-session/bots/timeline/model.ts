@@ -1,4 +1,5 @@
 import { BotPagesResultSchema } from "@getpaseo/protocol/bot-pages";
+import { BotKnowledgeResultSchema } from "@getpaseo/protocol/bot-knowledge";
 import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
 import type { DotsData } from "../model";
 export interface BotsTimelineContext {
@@ -17,6 +18,17 @@ export const isBotsCheckInOfferTool = (name: string) =>
   (name.split(/__|[.:/]/).pop() ?? name) === "offer_check_in";
 export const botsToolLeaf = (name: string) => name.split(/__|[.:/]/).pop() ?? name;
 export const isBotsPageTimelineTool = (name: string) => pageTools.has(botsToolLeaf(name));
+/** A Bot's own reviewed-learning proposal, under the call that made it. */
+const learningProposalTools = new Set(["propose_bot_learning", "propose_song_learning"]);
+export const isBotsLearningProposalTool = (name: string) =>
+  learningProposalTools.has(botsToolLeaf(name));
+export function botsLearningProposal(name: string, status: string, detail?: ToolCallDetail) {
+  if (!isBotsLearningProposalTool(name) || status !== "completed" || detail?.type !== "unknown")
+    return null;
+  const parsed = BotKnowledgeResultSchema.safeParse(unwrapBotsToolResult(detail.output));
+  if (!parsed.success || parsed.data.type !== "proposal") return null;
+  return parsed.data.proposal;
+}
 export function unwrapBotsToolResult(value: unknown): unknown {
   if (typeof value === "string") {
     try {

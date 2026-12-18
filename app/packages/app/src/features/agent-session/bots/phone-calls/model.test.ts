@@ -33,7 +33,6 @@ const facts = (overrides: Partial<BotCallFacts> = {}): BotCallFacts => ({
   now: 1_001_000,
   admitted: true,
   data,
-  consent: true,
   voice: { available: true, activeCall: false },
   computerConnected: () => true,
   voiceReadiness: () => null,
@@ -79,7 +78,6 @@ describe("calling a Bot from Siri or Shortcuts", () => {
     expect(code({ request: { botId: "idle", requestedAt: 1_000_000, callId: null } })).toBe(
       "BOT_CALL_UNKNOWN_BOT",
     );
-    expect(code({ consent: false })).toBe("BOT_CALL_CONSENT");
     expect(code({ voice: { available: false, activeCall: false } })).toBe(
       "BOT_CALL_VOICE_UNAVAILABLE",
     );

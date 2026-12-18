@@ -16,7 +16,8 @@ vi.mock("./live-sources", () => ({
   openAccountPlans: () => navigation.push("/settings/account"),
 }));
 
-vi.mock("@/components/adaptive-modal-sheet", () => ({
+vi.mock("@/components/adaptive-modal-sheet", async () => ({
+  ...(await import("../../../../test-stubs/adaptive-modal-sheet")),
   AdaptiveModalSheet: ({
     visible,
     header,
@@ -80,6 +81,7 @@ vi.mock("react-native-svg", async () => {
     ({ children, ...props }: React.PropsWithChildren<object>) =>
       createElement(tag, props, children);
   return {
+    ...(await import("../../../../test-stubs/react-native-svg-elements")),
     default: host("svg"),
     Svg: host("svg"),
     Path: host("path"),

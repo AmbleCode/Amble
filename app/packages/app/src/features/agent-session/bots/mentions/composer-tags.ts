@@ -1,16 +1,21 @@
 /**
- * The one owner of `@Name` tagging in chat composers. Only the composer's own Send and Queue call
- * it, so text written by an agent or a tool can never tag anyone, and tagging grants nothing: the
- * message goes out as the person's own, under the permissions they already have.
+ * The one owner of `@Name` tagging and hand-offs in chat composers. Only the composer's own Send
+ * and Queue call it, so text written by an agent or a tool can never tag anyone, and neither
+ * tagging nor a hand-off grants anything: the message goes out as the person's own, under the
+ * permissions they already have.
  */
 import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { useShallow } from "zustand/shallow";
+import { useTranslation } from "react-i18next";
 import { generateMessageId } from "@/types/stream";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { dotsRepository } from "../device-store";
+import { tx } from "../review-delegate";
 import { useBotMentions } from "./context";
+import { handoffMessage, handoffRefusal } from "./delegate";
+import { clearDelegateTarget, readDelegateTarget } from "./delegate-store";
 import { deliverTags, taggedMessage, type TagDelivery } from "./deliver";
 import { botOfSource, tagTargets, type TagAgent, type TagSource } from "./targets";
 import { extractTags, type TagTarget } from "./tags";
@@ -21,6 +26,8 @@ export interface TagReceipt {
   id: string;
   name: string;
   kind: TagTarget["kind"];
+  /** How the message got there: a name in the text, or a hand-off target chosen in the composer. */
+  via: "tag" | "delegate";
   serverId: string;
   agentId: string;
   text: string;
@@ -46,12 +53,18 @@ export function dismissTagReceipt(source: TagSource, id: string): void {
   }));
 }
 
-function keepReceipts(source: TagSource, sent: TagDelivery[], text: string): void {
+function keepReceipts(
+  source: TagSource,
+  sent: TagDelivery[],
+  text: string,
+  via: TagReceipt["via"],
+): void {
   const key = sourceKey(source);
   const added = sent.map(({ target, busy, messageId }) => ({
     id: messageId,
     name: target.name,
     kind: target.kind,
+    via,
     serverId: target.serverId,
     agentId: target.agentId,
     text,
@@ -129,18 +142,101 @@ export interface TaggedSubmit {
 }
 
 /**
- * `intercept` returns true when the message was meant for tagged Bots or workers: the composer's
- * own chat must then not receive it, whether or not delivery worked.
+ * `intercept` returns true when the message was meant for another Bot: a hand-off target chosen in
+ * the composer, or Bots named in the text. The composer's own chat must then not receive it,
+ * whether or not delivery worked.
  */
 export function useComposerTags(input: TagSource & { enabled: boolean }) {
   const { serverId, agentId, enabled } = input;
+  const { t } = useTranslation();
   const router = useBotMentions();
   const inFlight = useRef(false);
   const messageIds = useRef(new Map<string, string>());
+  const deliver = useCallback(
+    (
+      source: TagSource,
+      targets: readonly (TagTarget & { serverId: string; agentId: string })[],
+      text: string,
+      shown: string,
+      via: TagReceipt["via"],
+      submit: TaggedSubmit,
+      onSent?: () => void,
+    ) => {
+      if (inFlight.current) return;
+      inFlight.current = true;
+      submit.setError(null);
+      submit.setSending(true);
+      void deliverTags({
+        targets,
+        text,
+        getClient: (id) => getHostRuntimeStore().getClient(id),
+        messageId: (target) => {
+          const key = `${target.serverId}:${target.agentId}\n${text}`;
+          const id = messageIds.current.get(key) ?? generateMessageId();
+          messageIds.current.set(key, id);
+          return id;
+        },
+      })
+        .then(({ sent, failed }) => {
+          keepReceipts(source, sent, shown, via);
+          if (!failed.length) {
+            messageIds.current.clear();
+            submit.acceptDraft();
+            onSent?.();
+            return undefined;
+          }
+          const reasons = failed
+            .map((row) => `Not sent to ${row.target.name}: ${row.reason}.`)
+            .join(" ");
+          submit.setError(`${reasons} Your message is kept; send it again to retry.`);
+          return undefined;
+        })
+        .finally(() => {
+          inFlight.current = false;
+          submit.setSending(false);
+        });
+    },
+    [],
+  );
   const intercept = useCallback(
     (submit: TaggedSubmit): boolean => {
-      if (!enabled || !submit.text.includes("@")) return false;
+      if (!enabled) return false;
       const source = { serverId, agentId };
+      // A chosen hand-off target sends this exactly once, to that Bot, as the person's message.
+      const delegate = readDelegateTarget(source);
+      if (delegate) {
+        const refusal = handoffRefusal({
+          text: submit.text,
+          hasAttachments: submit.hasAttachments,
+          targetName: delegate.name,
+        });
+        if (refusal) {
+          submit.setError(tx(t, refusal.key, refusal.name ? { name: refusal.name } : undefined));
+          return true;
+        }
+        if (delegate.serverId && delegate.agentId) {
+          deliver(
+            source,
+            [{ ...delegate, serverId: delegate.serverId, agentId: delegate.agentId }],
+            handoffMessage(submit.text.trim(), chatTitle(source)),
+            submit.text.trim(),
+            "delegate",
+            submit,
+            () => clearDelegateTarget(source),
+          );
+          return true;
+        }
+        // In Bots, a Bot without a chat opens its own composer with the message ready.
+        if (router && delegate.botId) {
+          submit.setError(null);
+          submit.acceptDraft();
+          router.route(delegate.botId, submit.text.trim());
+          return true;
+        }
+        submit.setError(tx(t, "delegateNoChat", { name: delegate.name }));
+        return true;
+      }
+      if (!submit.text.includes("@")) return false;
       const found = extractTags(submit.text, readTagTargets(source));
       if (found.ambiguous) {
         submit.setError(
@@ -179,42 +275,17 @@ export function useComposerTags(input: TagSource & { enabled: boolean }) {
         );
         return true;
       }
-      if (inFlight.current) return true;
-      inFlight.current = true;
-      submit.setError(null);
-      submit.setSending(true);
-      const text = taggedMessage(found.body, chatTitle(source));
-      void deliverTags({
-        targets: ready,
-        text,
-        getClient: (id) => getHostRuntimeStore().getClient(id),
-        messageId: (target) => {
-          const key = `${target.serverId}:${target.agentId}\n${text}`;
-          const id = messageIds.current.get(key) ?? generateMessageId();
-          messageIds.current.set(key, id);
-          return id;
-        },
-      })
-        .then(({ sent, failed }) => {
-          keepReceipts(source, sent, found.body);
-          if (!failed.length) {
-            messageIds.current.clear();
-            submit.acceptDraft();
-            return undefined;
-          }
-          const reasons = failed
-            .map((row) => `Not sent to ${row.target.name}: ${row.reason}.`)
-            .join(" ");
-          submit.setError(`${reasons} Your message is kept; send it again to retry.`);
-          return undefined;
-        })
-        .finally(() => {
-          inFlight.current = false;
-          submit.setSending(false);
-        });
+      deliver(
+        source,
+        ready,
+        taggedMessage(found.body, chatTitle(source)),
+        found.body,
+        "tag",
+        submit,
+      );
       return true;
     },
-    [enabled, serverId, agentId, router],
+    [enabled, serverId, agentId, router, t, deliver],
   );
   return { intercept };
 }

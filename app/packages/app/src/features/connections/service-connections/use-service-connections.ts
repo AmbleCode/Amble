@@ -33,7 +33,8 @@ export type ServiceConnectionOAuthFailureCode =
   | "already_pending"
   | "denied"
   | "expired"
-  | "failed";
+  | "failed"
+  | "client_rejected";
 
 export type ServiceConnectionAttempt =
   | {
@@ -249,7 +250,15 @@ export function useServiceConnections(serverId: string | null): UseServiceConnec
             setAttempt({ kind: "failed", providerId, code: "expired" });
             return;
           case "failed":
-            setAttempt({ kind: "failed", providerId, code: "failed" });
+            setAttempt({
+              kind: "failed",
+              providerId,
+              // The host marks the row when the provider refused its client ID or secret.
+              code:
+                response.connection?.unavailableReason === "oauth_not_configured"
+                  ? "client_rejected"
+                  : "failed",
+            });
             return;
         }
       } catch {

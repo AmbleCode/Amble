@@ -297,7 +297,9 @@ vi.mock("react-native-svg", async () => ({
   // The shared stand-in supplies every element the app uses; the web elements replace what they have.
   // The global alias points react-native-svg at this stand-in, so a plain import inside this mock
   // resolves back to the mock and never settles. Read the real module instead.
-  ...(await vi.importActual<Record<string, unknown>>("../../../../test-stubs/react-native-svg")),
+  ...(await vi.importActual<Record<string, unknown>>(
+    "../../../../test-stubs/react-native-svg-elements",
+  )),
   ...(await vi.importActual<typeof import("react-native-svg")>(
     "react-native-svg/lib/module/elements.web.js",
   )),

@@ -2,14 +2,26 @@ import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { type Page } from "@playwright/test";
-import { test, expect } from "../support/fixtures";
+import { test, expect as baseExpect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
 import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
-import { ensureExplorerSidebar } from "../support/helpers/workspace-tabs";
+import { ensureExplorerSidebar, explorerSidebar } from "../support/helpers/workspace-tabs";
 
+// The worktree, Changes and Git tools lists are read through the host's repository authority
+// checks, which run about 300 Git commands for a two-worktree list (10 to 14 s on a Windows
+// laptop). Give each assertion in this file the time that read needs.
+const expect = baseExpect.configure({ timeout: 45_000 });
+
+// On a phone the Explorer covers the main pane, which stays mounted beneath it. A GitHub tab moved
+// to the main pane is then a second panel behind the one the person is using.
+let panelInMainPane = false;
 function repositoryPanel(page: Page) {
-  return page.getByTestId("repository-panel").filter({ visible: true });
+  const scope =
+    (page.viewportSize()?.width ?? Infinity) < 600 && !panelInMainPane
+      ? explorerSidebar(page)
+      : page;
+  return scope.getByTestId("repository-panel").filter({ visible: true });
 }
 /** The Explorer starts without a GitHub tab. Its tab menu adds one, which the workspace keeps. */
 async function openRepository(page: Page) {
@@ -44,6 +56,17 @@ async function selectSection(page: Page, section: string) {
     repositoryPanel(page).getByTestId(`repository-retained-${section}`).filter({ visible: true }),
   ).toBeVisible();
 }
+/** Git tools is reached from the panel's views menu. */
+async function expectGitToolsEntry(page: Page) {
+  const menu = repositoryPanel(page).getByTestId("repository-views-menu");
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  await menu.click();
+  await expect(
+    page.getByTestId("repository-section-gitTools").filter({ visible: true }),
+  ).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+}
+
 async function openRepositoryHelp(page: Page) {
   await repositoryPanel(page).getByTestId("repository-views-menu").click();
   await page.getByTestId("repository-help-open").filter({ visible: true }).click();
@@ -61,29 +84,24 @@ async function setAppearance(page: Page, theme: "dark" | "light") {
 }
 
 async function expectHistoryHeaderAboveRows(page: Page) {
-  await expect(
-    repositoryPanel(page)
-      .getByTestId("repository-history")
-      .locator('[data-testid^="commit-row-"]')
-      .first(),
-  ).toBeVisible();
-  const geometry = await repositoryPanel(page)
-    .getByTestId("repository-history")
-    .evaluate((panel) => {
-      const input = panel.querySelector("input")!;
-      let field = input.parentElement!;
-      // Native Unistyles' web adapter can insert display:contents wrappers.
-      while (field.getBoundingClientRect().height === 0) field = field.parentElement!;
-      let header = field.parentElement!;
-      while (header.getBoundingClientRect().height === 0) header = header.parentElement!;
-      const row = panel.querySelector('[data-testid^="commit-row-"]')!;
-      return {
-        fieldBottom: field.getBoundingClientRect().bottom,
-        fieldHeight: field.getBoundingClientRect().height,
-        headerBottom: header.getBoundingClientRect().bottom,
-        rowTop: row.getBoundingClientRect().top,
-      };
-    });
+  // Both history scopes stay mounted; only the chosen one is on screen.
+  const history = repositoryPanel(page).getByTestId("repository-history").filter({ visible: true });
+  await expect(history.locator('[data-testid^="commit-row-"]').first()).toBeVisible();
+  const geometry = await history.evaluate((panel) => {
+    const input = panel.querySelector("input")!;
+    let field = input.parentElement!;
+    // Native Unistyles' web adapter can insert display:contents wrappers.
+    while (field.getBoundingClientRect().height === 0) field = field.parentElement!;
+    let header = field.parentElement!;
+    while (header.getBoundingClientRect().height === 0) header = header.parentElement!;
+    const row = panel.querySelector('[data-testid^="commit-row-"]')!;
+    return {
+      fieldBottom: field.getBoundingClientRect().bottom,
+      fieldHeight: field.getBoundingClientRect().height,
+      headerBottom: header.getBoundingClientRect().bottom,
+      rowTop: row.getBoundingClientRect().top,
+    };
+  });
   expect(geometry.fieldHeight).toBeGreaterThan(0);
   expect(geometry.fieldBottom).toBeLessThan(geometry.headerBottom);
   expect(geometry.headerBottom).toBeLessThanOrEqual(geometry.rowTop);
@@ -219,8 +237,8 @@ async function expectToolbarRow(page: Page, theme: string) {
         "repository-worktree-switcher",
         "changes-actions-menu-trigger",
         "repository-refresh",
+        // Git tools is an entry of the views menu, not a toolbar button of its own.
         "repository-views-menu",
-        "repository-section-gitTools",
       ].map((id) => Object.assign({ id }, rect(toolbar.querySelector(`[data-testid="${id}"]`)!))),
     };
   });
@@ -233,11 +251,16 @@ async function expectToolbarRow(page: Page, theme: string) {
   }
   const buttons = geometry.controls.slice(1);
   if ((page.viewportSize()?.width ?? 1440) >= 768) {
-    expect(Math.max(...buttons.map((control) => control.y))).toBeLessThan(
-      Math.min(...buttons.map((control) => control.bottom)),
-    );
-    for (let index = 1; index < geometry.controls.length; index++)
-      expect(geometry.controls[index - 1].right).toBeLessThanOrEqual(geometry.controls[index].x);
+    // The toolbar wraps in a narrow Explorer, so controls may take two rows but never overlap.
+    for (const [index, control] of geometry.controls.entries())
+      for (const other of geometry.controls.slice(index + 1))
+        expect(
+          control.right <= other.x ||
+            other.right <= control.x ||
+            control.bottom <= other.y ||
+            other.bottom <= control.y,
+          `${control.id} overlaps ${other.id}`,
+        ).toBe(true);
   }
   if ((page.viewportSize()?.width ?? 1440) < 768) {
     for (const button of buttons) {
@@ -313,7 +336,7 @@ test("GitHub horizontal toolbar keeps one branch selector and reachable controls
         await expect(panel.getByTestId("repository-section-branches")).toHaveCount(0);
         await expect(panel.getByTestId("repository-branches")).toHaveCount(0);
         const search = panel.getByRole("textbox", {
-          name: "Search commits by message, author or SHA",
+          name: "Search history",
         });
         await search.fill("Initial");
         await expectHistoryHeaderAboveRows(page);
@@ -396,7 +419,7 @@ test("GitHub horizontal toolbar keeps one branch selector and reachable controls
     await openRepository(page);
     await expect(
       repositoryPanel(page).getByRole("textbox", {
-        name: "Search commits by message, author or SHA",
+        name: "Search history",
       }),
     ).toHaveValue("Initial");
     await writeFile(
@@ -549,7 +572,7 @@ test("GitHub horizontal toolbar branch selector preserves switch, stash and rest
       branch,
     );
     await expect(
-      repositoryPanel(page).getByText("No uncommitted changes.", { exact: true }),
+      repositoryPanel(page).getByText("No local changes", { exact: true }),
     ).toBeVisible();
     const later = confirmNext(false);
     await chooseBranch(page, "main");
@@ -679,7 +702,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     const history = page.getByTestId("repository-history").filter({ visible: true }).last();
     await expect(history.getByText("Initial commit", { exact: true })).toBeVisible();
     const search = history.getByRole("textbox", {
-      name: "Search commits by message, author or SHA",
+      name: "Search history",
     });
     await search.fill("Initial");
     await filterBranches(page, "long-branch");
@@ -729,7 +752,8 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
       .filter({ visible: true })
       .last();
     await expect(row).toBeVisible();
-    await expect(row.getByText("Worktree", { exact: true })).toBeVisible();
+    // The kind line gains " · <branch>" once the host reports the worktree's Git state.
+    await expect(row.getByText(/^Worktree( · |$)/)).toBeVisible();
     await row.click();
     await expect(page).toHaveURL(new RegExp(worktreeId));
     await gotoWorkspace(page, workspace.workspaceId);
@@ -740,7 +764,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
       page
         .getByTestId("repository-worktrees")
         .filter({ visible: true })
-        .getByRole("button", { name: "New workspace", exact: true }),
+        .getByRole("button", { name: "New", exact: true }),
     ).toBeEnabled();
     await page.screenshot({ path: testInfo.outputPath("desktop-worktrees-dark.png") });
 
@@ -758,9 +782,10 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
       .getByTestId("repository-actions")
       .getByRole("button", { name: "Refresh", exact: true })
       .click();
+    // With the changed-file count known, the Changes tab carries it in place of the header chip.
     await expect(
-      page.getByText("Uncommitted changes", { exact: true }).filter({ visible: true }).first(),
-    ).toBeVisible();
+      repositoryPanel(page).getByTestId("repository-section-changes").filter({ visible: true }),
+    ).toHaveText("Changes1");
     await page.getByTestId("repository-branch-switcher").filter({ visible: true }).click();
     await page.getByPlaceholder("Filter branches...").fill(branch);
     const cancelledConfirmation = new Promise<string>((resolve) => {
@@ -779,8 +804,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
       }).trim(),
     ).toBe("main");
 
-    await page.getByTestId("workspace-tab-repository").click({ button: "right" });
-    await page.getByRole("menuitem", { name: "Move to main panel", exact: true }).click();
+    await moveRepositoryTabToMainPane(page);
     await selectSection(page, "history");
     await expect(page.getByTestId("repository-commit-detail")).toBeVisible();
     await expect(
@@ -806,8 +830,12 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     ).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath("wide-populated-history-dark.png") });
     await search.fill("does-not-match-any-commit");
-    await expect(history.getByText("No commits match this view.", { exact: true })).toBeVisible();
-    await expect(history.getByText("Select a commit", { exact: true })).toBeVisible();
+    await expect(history.getByText("No matching loaded commits.", { exact: true })).toBeVisible();
+    // Search filters the list; the commit being read stays open beside it.
+    await expect(history.locator('[data-testid^="commit-row-"]')).toHaveCount(0);
+    await expect(history.getByTestId("repository-commit-summary")).toContainText(
+      "Make the Library easier to scan",
+    );
     await page.screenshot({ path: testInfo.outputPath("wide-empty-history-dark.png") });
     await search.fill("Initial");
     await history.locator('[data-testid^="commit-row-"]').first().click();
@@ -822,7 +850,10 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     ).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("narrow-history-dark.png") });
     await page.setViewportSize({ width: 390, height: 844 });
-    await openRepository(page);
+    // The tab was moved to the main pane, and it keeps the search. Opening the Explorer here would
+    // add a second GitHub tab with its own, empty search.
+    panelInMainPane = true;
+    await expect(repositoryPanel(page)).toBeVisible();
     await expect(
       repositoryPanel(page).getByTestId("repository-section-history").filter({ visible: true }),
     ).toBeInViewport({ ratio: 1 });
@@ -853,7 +884,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     );
     await compactHelp.getByTestId("repository-help-close").click();
     await page.reload();
-    await openRepository(page);
+    await expect(repositoryPanel(page)).toBeVisible();
     await expect(search).toHaveValue("Initial");
     await history.getByRole("button", { name: "Open commit", exact: true }).click();
     await expect(page.getByTestId("commit-diff-panel").filter({ visible: true })).toBeVisible();
@@ -862,6 +893,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
       page.getByTestId("workspace-explorer-sidebar").filter({ visible: true }),
     ).toHaveCount(0);
   } finally {
+    panelInMainPane = false;
     if (worktreeId) await workspace.client.archiveWorkspace(worktreeId);
     await workspace.cleanup();
   }
@@ -887,6 +919,8 @@ test("GitHub explains plain folders without duplicating Explorer at desktop and 
     await expect(page.getByTestId("repository-section-changes")).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath("desktop-no-git-light.png") });
     await page.setViewportSize({ width: 390, height: 844 });
+    // Until the phone layout draws, the header toggle still reports the desktop's open Explorer.
+    await expect(page.getByTestId("quick-access-bar").filter({ visible: true })).toHaveCount(0);
     await openRepository(page);
     await expect(page.getByTestId("repository-section-trigger")).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath("compact-no-git-light.png") });
@@ -915,9 +949,10 @@ test("GitHub keeps full destination labels and commit actions readable with larg
     await allowGithubPanel(page);
     await openRepository(page);
     const panel = repositoryPanel(page);
-    for (const section of ["changes", "history", "gitTools"]) {
+    for (const section of ["changes", "history"]) {
       await expect(panel.getByTestId(`repository-section-${section}`)).toBeInViewport({ ratio: 1 });
     }
+    await expectGitToolsEntry(page);
     await selectSection(page, "history");
     const history = panel.getByTestId("repository-history");
     await expect(history.getByText("Initial commit", { exact: true })).toBeVisible();
@@ -939,6 +974,8 @@ test("GitHub keeps full destination labels and commit actions readable with larg
     await help.getByTestId("repository-help-close").click();
     await expect(history.getByTestId("repository-commit-summary")).toBeVisible();
     await page.setViewportSize({ width: 1440, height: 1000 });
+    // Until the desktop layout draws, the header toggle still reports the phone's open Explorer.
+    await expect(page.getByTestId("quick-access-bar")).toBeVisible();
     await openRepository(page);
     await expect(repositoryPanel(page).getByTestId("repository-commit-summary")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("desktop-history-light.png") });
@@ -997,8 +1034,7 @@ for (const theme of ["dark", "light"] as const) {
       await expect(summary).toHaveValue("Keep my main worktree draft");
       await expect(repositoryPanel(page).getByTestId("git-tools-diff")).toBeVisible();
 
-      await page.getByTestId("workspace-tab-repository").click({ button: "right" });
-      await page.getByRole("menuitem", { name: "Move to main panel", exact: true }).click();
+      await moveRepositoryTabToMainPane(page);
       await expect(
         repositoryPanel(page).getByTestId("git-tools-file-working-README.md"),
       ).toBeVisible();
@@ -1014,9 +1050,7 @@ for (const theme of ["dark", "light"] as const) {
         await expect(
           repositoryPanel(page).getByTestId("repository-branch-switcher"),
         ).toBeInViewport({ ratio: 1 });
-        await expect(
-          repositoryPanel(page).getByTestId("repository-section-gitTools"),
-        ).toBeInViewport({ ratio: 1 });
+        await expectGitToolsEntry(page);
         await expect(repositoryPanel(page).getByTestId("git-tools-summary")).toHaveValue(
           "Keep my main worktree draft",
         );
@@ -1024,7 +1058,18 @@ for (const theme of ["dark", "light"] as const) {
           path: testInfo.outputPath(`compact-changes-${theme}-${width}.png`),
         });
       }
-      await repositoryPanel(page).getByRole("button", { name: "‹ All files", exact: true }).click();
+      // The diff opened above is in the panel moved to the main pane. This panel is the Explorer's
+      // own, so it shows the file list unless a diff was carried over; open one, then go back.
+      const allFiles = repositoryPanel(page).getByRole("button", {
+        name: "‹ All files",
+        exact: true,
+      });
+      const changedFile = repositoryPanel(page).getByTestId(
+        `git-tools-file-working-${changedPath}`,
+      );
+      await expect(allFiles.or(changedFile)).toBeVisible();
+      if ((await allFiles.count()) === 0) await changedFile.click();
+      await allFiles.click();
       await expect(
         repositoryPanel(page).getByTestId(`git-tools-file-working-${changedPath}`),
       ).toBeVisible();
@@ -1061,4 +1106,28 @@ for (const theme of ["dark", "light"] as const) {
       await workspace.cleanup();
     }
   });
+}
+
+// The app has no "Move to main panel" action (0.2.5 had none either), and the New tab menu opens a
+// second, independent GitHub tab. Dragging the Explorer's tab over moves it, state included.
+async function moveRepositoryTabToMainPane(page: Page) {
+  // Both sidebars and the Quick Access bar leave 755px at 1440, under the 760px where the main
+  // pane shows a list beside its detail. Add the bar's width.
+  await page.setViewportSize({ width: 1485, height: page.viewportSize()!.height });
+  const inRail = page
+    .getByTestId("explorer-sidebar-tab-rail")
+    .getByTestId("workspace-tab-repository");
+  const mainPane = page.getByTestId("workspace-pane-main").filter({ visible: true });
+  const source = await inRail.boundingBox();
+  const target = await mainPane.boundingBox();
+  if (!source || !target) throw new Error("Tab drag requires a visible tab and main pane");
+  const start = { x: source.x + 12, y: source.y + source.height / 2 };
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  // Exceed the drag activation distance before heading to the pane.
+  await page.mouse.move(start.x - 12, start.y + 4);
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 20 });
+  await page.mouse.up();
+  await expect(inRail).toHaveCount(0);
+  await expect(mainPane.getByTestId("workspace-tab-repository")).toBeVisible();
 }

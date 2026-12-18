@@ -62,6 +62,7 @@ import {
 import { normalizeWorkspaceDescriptor, type WorkspaceDescriptor } from "@/stores/session-store";
 import { useWorkspace } from "@/stores/session-store-hooks";
 import { buildNewWorkspaceDraftKey, generateDraftId } from "@/stores/draft-keys";
+import { useQuestionSubmit } from "@/features/navigation/desktop-background";
 import { usePreferredComputer } from "@/stores/preferred-computer-store";
 import { useOpenAddProject } from "@/hooks/use-open-add-project";
 import { isActiveCreateFlowForDraft, useCreateFlowStore } from "@/stores/create-flow-store";
@@ -1876,6 +1877,22 @@ export function NewWorkspaceScreen({
     },
     [editChatDraftText, onChangeText],
   );
+  const submitQuestion = useCallback(
+    (text: string) => {
+      void handleSubmitNewWorkspace({ text, attachments: [], cwd: workingDirectory ?? "" });
+    },
+    [handleSubmitNewWorkspace, workingDirectory],
+  );
+  useQuestionSubmit({
+    draftId: creationIdentity.draftId,
+    hydrated: composerDraftHydrated,
+    blocked: composerSubmitDisabled || pendingAction !== null,
+    composer: composerState,
+    directory: workingDirectory,
+    replaceText: replaceChatText,
+    currentText: chatDraft.textSource.getSnapshot,
+    submit: submitQuestion,
+  });
   const appliedComposerTextRequest = useRef<string | null>(null);
   useEffect(() => {
     // Applying before the draft hydrates would be overwritten by its own hydration publish.

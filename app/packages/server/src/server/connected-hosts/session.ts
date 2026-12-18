@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { encodeHostRouteFrame, type HostRouteFrame } from "@getpaseo/protocol/binary-frames/index";
 import type {
   SessionInboundMessage,
@@ -31,7 +32,8 @@ export class ConnectedHostSession {
     private readonly actor: HostActor,
     private readonly permissions: () => DaemonPermission[],
     private readonly emit: (message: SessionOutboundMessage) => void,
-    private readonly routed: () => boolean,
+    /** Only this computer's own plugin code may pass through it to a saved host. */
+    private readonly mayRoute: () => boolean,
     private readonly originSessionId: string,
     private readonly bufferedAmount: (source: object) => number | null,
   ) {}
@@ -61,10 +63,11 @@ export class ConnectedHostSession {
   }
   private async handle(message: SessionInboundMessage): Promise<void> {
     try {
-      if (this.routed() && message.type.startsWith("hosts.route."))
+      // A device never reaches one computer through another: it has its own pairing or none.
+      if (!this.mayRoute() && message.type.startsWith("hosts.route."))
         throw new HostError(
           "unsupported_capability",
-          "Connected hosts support one hop. Connect to the managing daemon to select a host.",
+          "This computer does not pass connections through to another. Pair this device with that computer.",
         );
       await this.execute(message);
     } catch (error) {

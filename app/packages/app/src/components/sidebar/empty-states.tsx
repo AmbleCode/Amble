@@ -1,48 +1,78 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ReactNode } from "react";
-import { FolderPlus, Import, Plus } from "lucide-react-native";
+import type { ComponentType, ReactNode } from "react";
+import { FolderPlus, Import } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
-import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { type PressableStateCallbackType, Text, View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { DensityIcon } from "@/components/ui/density-icon";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import { useSidebarViewStore } from "@/stores/sidebar-view-store";
-import type { Theme } from "@/styles/theme";
-
-const ThemedFolderPlus = withUnistyles(FolderPlus);
-const mutedIcon = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
+import { density, densityIconBox } from "@/styles/density";
+import { useIsCompactFormFactor } from "@/constants/layout";
 
 function SidebarEmptyStateCard({
   testID,
   title,
   description,
-  showIcon = false,
-  stackActions = false,
   children,
 }: {
   testID: string;
   title: string;
   description: string;
-  /** A small folder glyph in a tile beside the copy; off for a plain text card. */
-  showIcon?: boolean;
-  /** Full-width actions, one per line, instead of a wrapping row. */
-  stackActions?: boolean;
   children: ReactNode;
 }) {
+  const compact = useIsCompactFormFactor();
   return (
-    <View style={styles.card} testID={testID}>
-      <View style={styles.header}>
-        {showIcon ? (
-          <View style={styles.iconTile} testID={`${testID}-icon`}>
-            <ThemedFolderPlus size={16} strokeWidth={1.75} uniProps={mutedIcon} />
-          </View>
-        ) : null}
-        <View style={styles.copy}>
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.description}>{description}</Text>
-        </View>
+    <View style={compact ? styles.flat : styles.card} testID={testID}>
+      <View style={styles.copy}>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.description}>{description}</Text>
       </View>
-      <View style={stackActions ? styles.actionsStacked : styles.actions}>{children}</View>
+      <View style={styles.actions}>{children}</View>
     </View>
+  );
+}
+
+function rowStyle({
+  hovered = false,
+  pressed,
+}: PressableStateCallbackType & { hovered?: boolean }) {
+  return [styles.row, hovered && !pressed && styles.rowHovered];
+}
+
+/** An action drawn as a sidebar row: icon, name and one line saying what it does. */
+function SidebarEmptyActionRow({
+  icon,
+  title,
+  description,
+  onPress,
+  testID,
+}: {
+  icon: ComponentType<{ size: number; color: string; strokeWidth?: number }>;
+  title: string;
+  description: string;
+  onPress?: () => void;
+  testID: string;
+}) {
+  return (
+    <PressHighlight
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityHint={description}
+      onPress={onPress}
+      style={rowStyle}
+      highlightStyle={styles.rowPressed}
+      testID={testID}
+    >
+      <View style={styles.iconSlot} aria-hidden>
+        <DensityIcon icon={icon} size="sm" strokeWidth={1.75} color="foregroundMuted" />
+      </View>
+      <View style={styles.rowCopy}>
+        <Text style={styles.rowTitle}>{title}</Text>
+        <Text style={styles.description}>{description}</Text>
+      </View>
+    </PressHighlight>
   );
 }
 
@@ -90,38 +120,27 @@ export function SidebarProjectEmptyState({
   const { t } = useTranslation();
 
   return (
-    <SidebarEmptyStateCard
-      testID="sidebar-project-empty-state"
-      title={t("sidebar.project.empty.title")}
-      description={t("sidebar.project.empty.description")}
-      showIcon
-      stackActions
-    >
-      <Button
-        variant="secondary"
-        size="sm"
-        leftIcon={Plus}
-        style={styles.actionStacked}
-        textStyle={styles.actionText}
+    <View testID="sidebar-project-empty-state">
+      <SidebarEmptyActionRow
+        icon={FolderPlus}
+        title={t("sidebar.actions.addProject")}
+        description={t("sidebar.project.empty.addProjectDescription")}
         onPress={onAddProject}
-      >
-        {t("sidebar.actions.addProject")}
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        leftIcon={Import}
-        style={styles.actionStacked}
-        textStyle={styles.actionText}
+        testID="sidebar-empty-add-project"
+      />
+      <SidebarEmptyActionRow
+        icon={Import}
+        title={t("importSession.title")}
+        description={t("sidebar.project.empty.importSessionDescription")}
         onPress={onImportSession}
-      >
-        {t("importSession.title")}
-      </Button>
-    </SidebarEmptyStateCard>
+        testID="sidebar-empty-import-session"
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
+  flat: { paddingHorizontal: 6, paddingVertical: 12 },
   card: {
     marginTop: theme.spacing[3],
     padding: theme.spacing[4],
@@ -129,24 +148,7 @@ const styles = StyleSheet.create((theme) => ({
     borderColor: theme.colors.border,
     borderRadius: theme.borderRadius.lg,
   },
-  header: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: theme.spacing[3],
-  },
-  // The glyph's tile is the card's only decoration: a quiet fill, no border, no accent.
-  iconTile: {
-    width: 32,
-    height: 32,
-    flexShrink: 0,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: theme.borderRadius.md,
-    backgroundColor: theme.colors.surfaceSidebarHover,
-  },
   copy: {
-    flex: 1,
-    minWidth: 0,
     gap: theme.spacing[1],
   },
   actions: {
@@ -155,17 +157,8 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
     marginTop: theme.spacing[4],
   },
-  actionsStacked: {
-    flexDirection: "column",
-    alignItems: "stretch",
-    gap: theme.spacing[2],
-    marginTop: theme.spacing[4],
-  },
   action: {
     maxWidth: "100%",
-  },
-  actionStacked: {
-    alignSelf: "stretch",
   },
   actionText: {
     flexShrink: 1,
@@ -178,5 +171,38 @@ const styles = StyleSheet.create((theme) => ({
   description: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
+  },
+  // The geometry, radius and fills of a project row.
+  row: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: theme.spacing[2],
+    minHeight: density.rowHeight,
+    marginBottom: theme.spacing[1],
+    paddingVertical: theme.spacing[2],
+    paddingHorizontal: theme.spacing[2],
+    borderRadius: theme.borderRadius.lg,
+    userSelect: "none",
+  },
+  rowHovered: {
+    backgroundColor: theme.colors.surfaceSidebarHover,
+  },
+  rowPressed: {
+    backgroundColor: theme.colors.surface2,
+  },
+  iconSlot: {
+    width: densityIconBox("sm"),
+    flexShrink: 0,
+    alignItems: "center",
+    paddingTop: 2,
+  },
+  rowCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  rowTitle: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.normal,
   },
 }));

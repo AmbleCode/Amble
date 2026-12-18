@@ -121,6 +121,20 @@ export function pendingRequestsFor(
   return live.length ? live : agent.pendingPermissions;
 }
 
+/** What a chat waits on, for requests the wrist cannot answer as well as those it can. */
+function pendingSummary(pending: readonly PendingRequest[]): Pick<WatchTarget, "pending"> {
+  const request = pending[0];
+  if (!request) return {};
+  return {
+    pending: {
+      requestId: request.id,
+      kind: request.kind,
+      count: pending.length,
+      summary: request.title?.trim() || request.description?.trim() || request.name,
+    },
+  };
+}
+
 function agentStatus(agent: Agent, hasPending: boolean, working: boolean): WatchStatus {
   if (hasPending || agent.attentionReason === "permission") return "needsInput";
   if (agent.status === "error" || agent.attentionReason === "error") return "error";
@@ -160,6 +174,7 @@ export function readPhoneWatchTargets(source: PhoneWatchSource): WatchTarget[] {
         latestReply: latestReply?.kind === "assistant_message" ? latestReply.text : "",
         updatedAt: agent.lastActivityAt.getTime(),
         approval: watchApprovalFor({ pendingPermissions: pending }),
+        ...pendingSummary(pending),
       });
     }
   }

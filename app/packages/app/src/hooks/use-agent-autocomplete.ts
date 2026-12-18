@@ -190,6 +190,8 @@ const CLIENT_COMMAND_ICONS = {
   "toggle-pet": "command",
   "hatch-pet": "command",
   "send-later": "command",
+  "open-skill-library": "command",
+  delegate: "command",
 } as const satisfies Record<ClientSlashCommand["kind"], AutocompleteOption["icon"]>;
 
 interface CommandOptionContext {
@@ -339,6 +341,7 @@ function buildTagOptions(
     label: `@${target.name}`,
     description: tagDescription(target, t),
     icon: "bot" as const,
+    botId: target.botId,
     name: target.name,
   }));
 }

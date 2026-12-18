@@ -11,6 +11,10 @@ import type {
   BrowserAutomationNetworkLogEntry,
   BrowserAutomationResult,
 } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import {
+  buildPressProbeExpression,
+  readPressProbeAnswer,
+} from "@getpaseo/protocol/browser-automation/press-guard";
 import { readAmbleEnv } from "../../utils/amble-env.js";
 import { isBlockedAddress, startEgressGuard } from "./egress-guard.js";
 import type { BrowserHostClient, BrowserToolsBroker } from "./broker.js";
@@ -41,6 +45,7 @@ export const HEADLESS_BROWSER_COMMANDS = [
   "scroll",
   "resize",
   "close_tab",
+  "probe_press",
 ] as const satisfies readonly BrowserAutomationCommandName[];
 
 const MAX_TABS = 8;
@@ -464,6 +469,15 @@ export function createHeadlessBrowserHost(
       });
       return { command: "click", browserId: args.browserId, ref: args.ref, ...point };
     },
+    async probe_press(args) {
+      const { input } = args;
+      const raw = await evaluateFunction(
+        tabFor(args.browserId),
+        `(element) => ${buildPressProbeExpression("element || null", input)}`,
+        input.ref,
+      );
+      return { command: "probe_press", browserId: args.browserId, ...readPressProbeAnswer(raw) };
+    },
     async fill(args) {
       await (await resolveRef(tabFor(args.browserId), args.ref)).fill(args.value);
       return { command: "fill", browserId: args.browserId, ref: args.ref };
@@ -482,7 +496,8 @@ export function createHeadlessBrowserHost(
     async type(args) {
       const tab = tabFor(args.browserId);
       const point = await focusRef(tab, args.ref);
-      await tab.page.keyboard.type(args.text);
+      // Inserted as text, as the desktop host does: a new line in it is not an Enter press.
+      await tab.page.keyboard.insertText(args.text);
       return {
         command: "type",
         browserId: args.browserId,

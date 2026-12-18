@@ -21,8 +21,10 @@ custom command has no automatic update action. An explicit `start` with `update:
 rechecks eligibility and prepares the bundled version. For a system CLI this installs
 a separate Amble-managed copy and selects it for new sessions; it does not overwrite
 the system binary or stop running sessions. A Amble-managed override may be replaced.
-The Claude Code recipe is pinned to 2.1.287, which adds native Mods support and
-retains Opus 5.5 support (Claude Code requires at least 2.1.280). The Claude model
+The Claude Code recipe is pinned to 2.1.326, the version the pinned Claude Agent SDK
+bundles and the oldest that can take MCP servers from the host
+(`CLAUDE_MCP_SERVERS_VIA_INITIALIZE_MIN_VERSION`). `recipes.test.ts` fails when the pin
+falls below that minimum. It also retains native Mods and Opus 5.5 support. The Claude model
 manifest gates Opus 5.5 by the selected host's CLI version. Updating a CLI alone
 does not add a model to an older Amble host's catalog; the host build must include
 that manifest entry.
@@ -40,7 +42,9 @@ toggle. `automatic-updates.ts` owns a daemon-lifetime controller, activated by t
 bootstrap through `HostProviderInstallation.startAutomaticUpdates`. It checks when
 enabled or started with saved consent, then every 5 hours while the daemon runs; the
 last check time and result are persisted so a restart waits for the remainder of the
-interval and Settings shows the previous result.
+interval and Settings shows the previous result. A restart into a build with other pins
+checks at once, and a loaded chat does not hold an Amble copy of Claude Code that is too old
+for the host to start.
 It uses two paths, chosen per installation:
 
 - **CLIs the person installed (`system`)** update through the provider installation
@@ -78,6 +82,12 @@ post-activation check restores the previous override only if it still matches th
 value this job wrote; a concurrent edit or uncertain activation retains the prepared
 copy. A pending update is invalidated on cancellation, session revocation or shutdown
 before it can start installation. Status never runs a custom configured command.
+
+A manual **Update** on an Amble-managed copy never runs the CLI's own updater: it would treat
+the copy as a global npm install, and fail or move the copy's program away. The check offers the
+pinned version, and Update installs it through the queue above. Copies the desktop app installed
+under its user-data `provider-tools` are recognised by the same receipt. A copy with a receipt
+whose program file is gone counts as needing an update, so Update or setup repairs it.
 
 New managed copies carry a private receipt naming the provider, version and exact
 command. Pre-receipt copies are recognized only when canonical command paths match

@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { buildBrowserPageAttachment, READ_SELECTION_SCRIPT } from "@/attachments/browser-page";
+import { useStableEvent } from "@/hooks/use-stable-event";
 import {
   ExpandedPreviewControls,
   PreviewCustomDimensions,
@@ -28,7 +30,6 @@ import {
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -61,7 +62,6 @@ import {
   MousePointer2,
   RotateCw,
   X,
-  Wrench,
 } from "lucide-react-native";
 import { StyleSheet, useUnistyles, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
@@ -105,6 +105,7 @@ import { persistAttachmentFromDataUrl } from "@/attachments/service";
 import { defaultHostAppearance, resolveHostIcon } from "@/hosts/appearance";
 import { HostIconGlyph } from "@/hosts/host-icon-glyph";
 import { getOverlayRoot } from "@/lib/overlay-root";
+import { useElementBounds } from "@/lib/use-element-bounds";
 import { useHosts } from "@/runtime/host-runtime";
 import { STATUS_INDICATOR_FILLED_DOT_SIZE } from "@/utils/status-indicator-geometry";
 import {
@@ -176,6 +177,7 @@ type ElectronWebview = HTMLElement & {
   stop?: () => void;
   loadURL?: (url: string) => Promise<void>;
   getURL?: () => string;
+  getTitle?: () => string;
   isLoading?: () => boolean;
   executeJavaScript?: (code: string) => Promise<unknown>;
   focus?: () => void;
@@ -696,9 +698,7 @@ function BrowserProxyStatusPanel({
 
 function BrowserToolsButton({
   style,
-  studio,
 }: {
-  studio: boolean;
   style: (state: { hovered?: boolean; pressed?: boolean }) => StyleProp<ViewStyle>;
 }) {
   const { theme } = useUnistyles();
@@ -711,11 +711,7 @@ function BrowserToolsButton({
             testID="studio-browser-tools"
             style={style}
           >
-            {studio ? (
-              <Wrench size={ICON_SIZE.xs} color={theme.colors.foregroundMuted} />
-            ) : (
-              <Ellipsis size={16} color={theme.colors.foregroundMuted} />
-            )}
+            <Ellipsis size={16} color={theme.colors.foregroundMuted} />
           </DropdownMenuTrigger>
         </View>
       </TooltipTrigger>
@@ -797,6 +793,7 @@ function deviceSizeIdForViewport(viewport: BrowserViewport): DeviceSizeId | null
 
 function acquirePartitionedWebview(input: {
   browserId: string;
+  serverId: string;
   workspaceId: string;
   partition: string;
   initialUrl: string;
@@ -814,6 +811,7 @@ function acquirePartitionedWebview(input: {
   const webview = document.createElement("webview") as ElectronWebview;
   prepareBrowserWebview(webview, {
     browserId: input.browserId,
+    serverId: input.serverId,
     workspaceId: input.workspaceId,
     initialUrl: input.initialUrl,
     partition: input.partition,
@@ -874,6 +872,7 @@ interface BrowserPaneChromeProps {
   handleToggleElementSelector: () => void;
   handleToggleScreenshot: () => void;
   handleOpenVisualControls: () => void;
+  handleAttachPage: () => void;
   selectorMode: "annotate" | "screenshot" | null;
 }
 
@@ -971,30 +970,18 @@ function PreviewNavigationHeader({
 function BrowserToolbarButtons({
   visible,
   baseIconButtonStyle,
-  handleOpenDevTools,
   handleToggleElementSelector,
   handleToggleScreenshot,
   selectorMode,
 }: Pick<
   BrowserPaneChromeProps,
-  | "baseIconButtonStyle"
-  | "handleOpenDevTools"
-  | "handleToggleElementSelector"
-  | "handleToggleScreenshot"
-  | "selectorMode"
+  "baseIconButtonStyle" | "handleToggleElementSelector" | "handleToggleScreenshot" | "selectorMode"
 > & { visible: boolean }) {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
   if (!visible) return null;
   return (
     <>
-      <ToolbarButton
-        label={t("workspace.browser.controls.openDevTools")}
-        onPress={handleOpenDevTools}
-        style={baseIconButtonStyle}
-      >
-        <Wrench size={16} color={theme.colors.foregroundMuted} />
-      </ToolbarButton>
       <ToolbarButton
         label={
           selectorMode === "annotate"
@@ -1063,6 +1050,7 @@ export function BrowserPaneChrome({
   handleToggleElementSelector,
   handleToggleScreenshot,
   handleOpenVisualControls,
+  handleAttachPage,
   selectorMode,
 }: BrowserPaneChromeProps) {
   const { theme } = useUnistyles();
@@ -1158,20 +1146,22 @@ export function BrowserPaneChrome({
           <BrowserToolbarButtons
             visible={!privatePartition && !fitToPane}
             baseIconButtonStyle={baseIconButtonStyle}
-            handleOpenDevTools={handleOpenDevTools}
             handleToggleElementSelector={handleToggleElementSelector}
             handleToggleScreenshot={handleToggleScreenshot}
             selectorMode={selectorMode}
           />
           {!privatePartition ? (
             <DropdownMenu>
-              <BrowserToolsButton style={baseIconButtonStyle} studio={fitToPane} />
+              <BrowserToolsButton style={baseIconButtonStyle} />
               <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  testID="browser-tools-open-devtools"
+                  onSelect={handleOpenDevTools}
+                >
+                  {t("workspace.browser.controls.openDevTools")}
+                </DropdownMenuItem>
                 {fitToPane && (
                   <>
-                    <DropdownMenuItem onSelect={handleOpenDevTools}>
-                      {t("workspace.browser.controls.openDevTools")}
-                    </DropdownMenuItem>
                     <DropdownMenuItem onSelect={handleToggleElementSelector}>
                       {selectorMode === "annotate"
                         ? t("workspace.browser.controls.cancelSelector")
@@ -1184,6 +1174,9 @@ export function BrowserPaneChrome({
                     </DropdownMenuItem>
                   </>
                 )}
+                <DropdownMenuItem testID="browser-tools-add-page" onSelect={handleAttachPage}>
+                  {t("browserPage.add")}
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   testID="browser-tools-visual-controls"
                   onSelect={handleOpenVisualControls}
@@ -1675,6 +1668,7 @@ export function BrowserPane({
       );
       const webview = acquirePartitionedWebview({
         browserId,
+        serverId,
         workspaceId,
         partition: resolvedPartition ?? activePartition,
         initialUrl: initialUnsafeNavigationMessage ? "about:blank" : currentUrl,
@@ -1880,7 +1874,7 @@ export function BrowserPane({
       cleanupGuest();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activePartition, browserId, onFocusPane, workspaceId, guestRevision]);
+  }, [activePartition, browserId, onFocusPane, serverId, workspaceId, guestRevision]);
 
   useEffect(() => {
     const guest = webviewRef.current;
@@ -2178,6 +2172,59 @@ export function BrowserPane({
     },
     [setWorkspaceAttachments, workspaceAttachmentScopeKey, workspaceAttachments],
   );
+
+  const addPageAttachment = useCallback(
+    (input: Parameters<typeof buildBrowserPageAttachment>[0]) => {
+      const page = buildBrowserPageAttachment(input);
+      if (!workspaceAttachmentScopeKey || !page) {
+        return;
+      }
+      setWorkspaceAttachments({
+        scopeKey: workspaceAttachmentScopeKey,
+        // One page at a time: what was asked about last is what goes with the message.
+        attachments: [
+          ...workspaceAttachments.filter((attachment) => attachment.kind !== "browser_page"),
+          { kind: "browser_page", attachment: page },
+        ],
+      });
+    },
+    [setWorkspaceAttachments, workspaceAttachmentScopeKey, workspaceAttachments],
+  );
+
+  const handleAttachPage = useCallback(() => {
+    const webview = webviewRef.current;
+    if (!webview) {
+      return;
+    }
+    const url = webview.getURL?.();
+    const title = webview.getTitle?.();
+    // A page that will not answer still goes, without a selection.
+    void Promise.resolve(webview.executeJavaScript?.(READ_SELECTION_SCRIPT))
+      .catch(() => "")
+      .then((selection) => addPageAttachment({ url, title, selection }));
+  }, [addPageAttachment]);
+
+  const handleBrowserAsk = useStableEvent((payload: unknown) => {
+    const ask = payload as { browserId?: unknown } & Parameters<
+      typeof buildBrowserPageAttachment
+    >[0];
+    if (ask?.browserId === browserIdRef.current) {
+      addPageAttachment(ask);
+    }
+  });
+
+  useEffect(() => {
+    if (!isElectronRuntime()) {
+      return;
+    }
+    const unsubscribe = getDesktopHost()?.events?.on?.("browser-ask", handleBrowserAsk);
+    if (typeof unsubscribe === "function") {
+      return unsubscribe;
+    }
+    return () => {
+      void unsubscribe?.then((dispose) => dispose());
+    };
+  }, [handleBrowserAsk]);
 
   const captureElementScreenshot = useCallback(
     async (selection: BrowserElementSelection): Promise<AttachmentMetadata | undefined> => {
@@ -2726,6 +2773,7 @@ export function BrowserPane({
       replaceGuest: async (profile: BrowserIdentity, isCurrent) => {
         await replaceResidentBrowserProfile({
           browserId,
+          serverId,
           workspaceId,
           url: browserRef.current?.url ?? initialUrlRef.current,
           profile,
@@ -2817,6 +2865,7 @@ export function BrowserPane({
       handleToggleElementSelector={handleToggleElementSelector}
       handleToggleScreenshot={handleToggleScreenshot}
       handleOpenVisualControls={handleOpenVisualControls}
+      handleAttachPage={handleAttachPage}
       selectorMode={selectorMode}
     />
   );
@@ -2968,31 +3017,6 @@ function BrowserElementAnnotationCard({
     </View>,
     getOverlayRoot(),
   );
-}
-
-function useElementBounds(element: HTMLElement | null): ViewStyle | null {
-  const [bounds, setBounds] = useState<ViewStyle | null>(null);
-
-  useLayoutEffect(() => {
-    if (!element) {
-      setBounds(null);
-      return;
-    }
-    const update = () => {
-      const rect = element.getBoundingClientRect();
-      setBounds({ left: rect.left, top: rect.top, width: rect.width, height: rect.height });
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    window.addEventListener("resize", update);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", update);
-    };
-  }, [element]);
-
-  return bounds;
 }
 
 const ThemedCloseIcon = withUnistyles(X);

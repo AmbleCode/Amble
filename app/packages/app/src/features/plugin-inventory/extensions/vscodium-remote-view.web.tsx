@@ -3,6 +3,8 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { router } from "expo-router";
+import { buildSettingsSectionRoute } from "@/utils/host-routes";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import {
   getIdeStreamBridge,
@@ -13,7 +15,7 @@ import {
   type RenderedPreviewInput,
 } from "@/features/app-development/app-preview";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
-import { ideStreamFailure } from "./vscodium-remote-failure";
+import { ideStreamFailure, ideStreamFailureCopy } from "./vscodium-remote-failure";
 
 const STATE_POLL_MS = 3000;
 
@@ -42,6 +44,7 @@ export function VscodiumRemoteView({
   const [state, setState] = useState<ViewState>({ phase: "opening" });
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
+  const openHosts = useCallback(() => router.push(buildSettingsSectionRoute("hosts")), []);
 
   useEffect(() => {
     if (!supported) return;
@@ -126,10 +129,16 @@ export function VscodiumRemoteView({
     );
   }
   if (state.phase === "error") {
+    const failure = ideStreamFailureCopy(state.code);
     return (
       <View style={styles.center}>
         <Text style={styles.title}>{t("Could not open the IDE on that computer")}</Text>
-        <Text style={styles.hint}>{failureMessage(state.code, t)}</Text>
+        <Text style={styles.hint}>{t(failure.message)}</Text>
+        {failure.action === "hosts" ? (
+          <Button variant="outline" onPress={openHosts}>
+            {t("Open Hosts")}
+          </Button>
+        ) : null}
         <Button variant="outline" onPress={retry}>
           {t("Retry")}
         </Button>
@@ -156,21 +165,6 @@ export function VscodiumRemoteView({
       />
     </View>
   );
-}
-
-function failureMessage(code: string, t: (key: string) => string): string {
-  switch (code) {
-    case "PREVIEW_ACCESS_UNAVAILABLE":
-      return t(
-        "The VSCodium IDE isn't ready on that computer. Install it from Settings > Add-ons there and close any IDE window it has open, then retry.",
-      );
-    case "PREVIEW_ACCESS_DENIED":
-      return t("Your access doesn't include this project's IDE.");
-    case "PREVIEW_DISCONNECTED":
-      return t("Lost the connection to that computer. Retry once it is back.");
-    default:
-      return `${t("The IDE stopped or could not start.")} (${code})`;
-  }
 }
 
 const styles = StyleSheet.create((theme) => ({

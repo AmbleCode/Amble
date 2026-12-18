@@ -4,7 +4,9 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { BOT_SCOPED_HISTORY_AVAILABLE } from "../history-presentation";
 import { Button } from "@/components/ui/button";
+import { SettingsCard, SettingsDetailRow } from "@/components/settings";
 import { useRetainedPanelActive } from "@/components/retained-panel";
+import { useExecutionLocation } from "@/features/agent-session/execution-location/use-execution-location";
 import {
   useHosts,
   getHostRuntimeStore,
@@ -325,6 +327,21 @@ function useComputerSettings({
   };
 }
 
+/** Only a Bot in Amble Cloud has somewhere to move back from. */
+function MoveBackRow({ serverId, onPress }: { serverId: string | null; onPress(): void }) {
+  const { t } = useTranslation();
+  if (useExecutionLocation(serverId)?.kind !== "cloud") return null;
+  return (
+    <SettingsCard testID="bot-computer-remote-desktop">
+      <SettingsDetailRow
+        label={t(S.useThisComputer)}
+        hint={t(S.useThisMacNote)}
+        onPress={onPress}
+      />
+    </SettingsCard>
+  );
+}
+
 /**
  * The Bot's computer settings, shown in the Computer section of the Bot settings sidebar (it was
  * the standalone `BotsComputerPanel` until 2026-11-22). Presentation consumes the same
@@ -409,15 +426,17 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
     return null;
   }, [props.chats, dot, binding]);
   const refreshedKeys = useRef(new Set<string>());
-  const catalogMissing = !catalog;
+  // What the computer offers is read each time this is shown, or comes back online.
   useEffect(() => {
-    if (props.autoSelect === false) return;
-    if (!active || !target || !online || !catalogMissing || pending) return;
+    if (!active || !online) refreshedKeys.current.clear();
+  }, [active, online]);
+  useEffect(() => {
+    if (!active || !target || !online || pending) return;
     const key = catalogKey(target.binding);
     if (refreshedKeys.current.has(key)) return;
     refreshedKeys.current.add(key);
     void refresh(target);
-  }, [active, target, online, catalogMissing, pending, refresh, props.autoSelect]);
+  }, [active, target, online, pending, refresh]);
   useEffect(() => {
     if (props.autoSelect === false || !active || !binding || pending || !online) return;
     const next = autoComputerBinding({ binding, botWorkspaceId, workspaceCatalog, catalog });
@@ -467,14 +486,7 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
           <Text style={styles.muted} testID="bot-computer-running-on">
             {resolvedServerId ? t(S.runningOn, { name: displays.host.label }) : t(S.startChat)}
           </Text>
-          {desktopServerId && (
-            <View style={styles.section} testID="bot-computer-remote-desktop">
-              <Button variant="secondary" onPress={chooseThisMac}>
-                {t(S.useThisMac)}
-              </Button>
-              <Text style={styles.muted}>{t(S.useThisMacNote)}</Text>
-            </View>
-          )}
+          <MoveBackRow serverId={desktopServerId} onPress={chooseThisMac} />
           {desktopServerId && props.rulesPort && (
             <BotComputerRules
               dotId={dot.id}
@@ -492,24 +504,11 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
           )}
           {target && (
             <>
-              <Text style={styles.muted} accessibilityLiveRegion="polite">
-                {t(online ? S.connected : S.unavailable)}
-              </Text>
-              <Button variant="secondary" disabled={interaction.offline} onPress={handlers.refresh}>
-                {t(S.refresh)}
-              </Button>
-              <Text style={styles.muted} testID="bot-computer-workspace">
-                {t(S.workspace, {
-                  name: selectedWorkspace
-                    ? `${selectedWorkspace.projectName} · ${selectedWorkspace.name}`
-                    : t(S.workspaceAuto),
-                })}
-              </Text>
-              <Text style={styles.muted} testID="bot-computer-browser">
-                {t(S.browser, {
-                  name: displays.source.label,
-                })}
-              </Text>
+              {!online && (
+                <Text style={styles.muted} accessibilityLiveRegion="polite">
+                  {t(S.unavailable)}
+                </Text>
+              )}
               {catalog?.notes.map((note) => (
                 <Text key={note} style={styles.muted}>
                   {t(note)}
@@ -524,13 +523,12 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
                 {t(getIsElectron() ? S.chromiumDesktop : S.chromiumOther)}
               </Text>
               {hostBrowser && <Text style={styles.muted}>{t(S.hostBrowser)}</Text>}
-              <Button disabled={interaction.openDisabled} onPress={handlers.openSource}>
-                {t(S.openBrowser)}
-              </Button>
               <ComputerTools
                 model={model}
                 handlers={handlers}
                 terminalHandlers={terminalHandlers}
+                sourceName={displays.source.label}
+                openDisabled={interaction.openDisabled}
               />
               {props.automation}
               {BOT_SCOPED_HISTORY_AVAILABLE && props.onOpenHistory && (
@@ -550,55 +548,66 @@ function ComputerTools({
   model,
   handlers,
   terminalHandlers,
+  sourceName,
+  openDisabled,
 }: {
   model: ReturnType<typeof useComputerSettings>;
-  handlers: { openFiles(): void; listTerminals(): void };
+  handlers: { refresh(): void; openSource(): void; openFiles(): void; listTerminals(): void };
   terminalHandlers: ReadonlyMap<string, () => void>;
+  sourceName: string;
+  openDisabled: boolean;
 }) {
   const { t, binding, pending, online, selectedWorkspace, terminals, feedback } = model;
+  const workspace = selectedWorkspace
+    ? `${selectedWorkspace.projectName} · ${selectedWorkspace.name}`
+    : t(S.workspaceAuto);
+  const toolsDisabled = pending || !online || !binding?.workspaceId;
+  const listed = binding && terminals?.key === catalogKey(binding) ? terminals.items : null;
   return (
     <>
-      <Text style={styles.title}>{t(S.filesTitle)}</Text>
-      <Text style={styles.muted}>
-        {selectedWorkspace
-          ? `${selectedWorkspace.projectName} · ${selectedWorkspace.name}`
-          : t(S.chooseWorkspace)}
-      </Text>
-      <View style={styles.row}>
-        <Button
-          variant="outline"
-          disabled={pending || !online || !binding?.workspaceId}
+      <SettingsCard>
+        <SettingsDetailRow
+          label={t(S.openBrowser)}
+          hint={t(S.browser, { name: sourceName })}
+          disabled={openDisabled}
+          onPress={handlers.openSource}
+          testID="bot-computer-browser"
+        />
+        <SettingsDetailRow
+          label={t(S.openFiles)}
+          hint={t(S.workspace, { name: workspace })}
+          disabled={toolsDisabled}
           onPress={handlers.openFiles}
-        >
-          {t(S.openFiles)}
-        </Button>
-        <Button
-          variant="outline"
-          disabled={pending || !online || !binding?.workspaceId}
+          testID="bot-computer-workspace"
+        />
+        <SettingsDetailRow
+          label={t(S.listTerminals)}
+          hint={listed && !listed.length ? t(S.noTerminals) : undefined}
+          disabled={toolsDisabled}
           onPress={handlers.listTerminals}
-        >
-          {t(S.listTerminals)}
-        </Button>
-      </View>
-      {binding && terminals?.key === catalogKey(binding) && (
-        <View style={styles.section}>
-          {!terminals.items.length && <Text style={styles.muted}>{t(S.noTerminals)}</Text>}
-          {terminals.items.map((terminal) => (
-            <Button
-              key={terminal.id}
-              variant="ghost"
-              disabled={pending || !online}
-              onPress={terminalHandlers.get(terminal.id)}
-            >
-              {terminal.name}
-            </Button>
-          ))}
-        </View>
-      )}
+        />
+        {listed?.map((terminal) => (
+          <SettingsDetailRow
+            key={terminal.id}
+            label={terminal.name}
+            disabled={pending || !online}
+            onPress={terminalHandlers.get(terminal.id)!}
+          />
+        ))}
+      </SettingsCard>
       {feedback !== null && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {t(feedback.key, { code: feedback.code })}
-        </Text>
+        <>
+          <Text accessibilityRole="alert" style={styles.error}>
+            {t(feedback.key, { code: feedback.code })}
+          </Text>
+          <SettingsCard>
+            <SettingsDetailRow
+              label={t(S.refresh)}
+              disabled={pending || !online}
+              onPress={handlers.refresh}
+            />
+          </SettingsCard>
+        </>
       )}
     </>
   );

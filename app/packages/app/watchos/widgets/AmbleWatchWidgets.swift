@@ -1,9 +1,14 @@
 import SwiftUI
 import WidgetKit
+import UIKit
 
 // A watch face complication and an Action button / Control Center control. Both only open Amble.
 // The complication may show counts the watch app saved in the shared app group. It never holds a
-// title, reply, project or computer name, and counts are hidden once they are old.
+// title, reply, project or computer name, and counts are hidden once they are old. When the
+// person turns it on, it also shows the name and picture of a Bot that needs them.
+// One small number on the face, or the app's mark when there is nothing to say, follows the
+// complications of CodeIsland (MIT, Copyright (c) 2026 wxtsky) and T3 Code Watch (MIT,
+// T3 Code Watch Contributors); no code is copied from them.
 @main
 struct AmbleWatchWidgets: WidgetBundle {
   @WidgetBundleBuilder var body: some Widget {
@@ -15,22 +20,29 @@ struct AmbleWatchWidgets: WidgetBundle {
 struct AmbleEntry: TimelineEntry {
   let date: Date
   var glance: WatchGlance? = nil
+  var face: WatchGlanceFace? = nil
 }
 
 struct AmbleProvider: TimelineProvider {
   func placeholder(in context: Context) -> AmbleEntry { AmbleEntry(date: .now) }
 
   func getSnapshot(in context: Context, completion: @escaping (AmbleEntry) -> Void) {
-    completion(AmbleEntry(date: .now, glance: WatchGlanceStore.shared()?.read()))
+    completion(entry(at: .now))
+  }
+
+  private func entry(at date: Date) -> AmbleEntry {
+    let store = WatchGlanceStore.shared()
+    let glance = store?.read(at: date)
+    return AmbleEntry(date: date, glance: glance, face: glance.flatMap { store?.face(for: $0) })
   }
 
   /// The current counts, then plain Amble from the moment they are too old. The watch app asks
   /// for a new timeline when it saves newer counts.
   func getTimeline(in context: Context, completion: @escaping (Timeline<AmbleEntry>) -> Void) {
     let now = Date()
-    let glance = WatchGlanceStore.shared()?.read(at: now)
-    var entries = [AmbleEntry(date: now, glance: glance)]
-    if let glance { entries.append(AmbleEntry(date: glance.expiresAt)) }
+    let first = entry(at: now)
+    var entries = [first]
+    if let glance = first.glance { entries.append(AmbleEntry(date: glance.expiresAt)) }
     completion(Timeline(entries: entries, policy: .never))
   }
 }
@@ -38,12 +50,12 @@ struct AmbleProvider: TimelineProvider {
 struct AmbleComplication: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "amble.watch.open", provider: AmbleProvider()) { entry in
-      AmbleComplicationView(glance: entry.glance)
+      AmbleComplicationView(glance: entry.glance, face: entry.face)
         .widgetURL(URL(string: "amble-watch://agents"))
         .containerBackground(.fill.tertiary, for: .widget)
     }
-    .configurationDisplayName("Amble agents")
-    .description("Opens Amble to see which agents need you.")
+    .configurationDisplayName("Amble")
+    .description("Opens Amble to see what needs you.")
     .supportedFamilies([.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
   }
 }
@@ -51,10 +63,63 @@ struct AmbleComplication: Widget {
 struct AmbleComplicationView: View {
   @Environment(\.widgetFamily) private var family
   let glance: WatchGlance?
+  var face: WatchGlanceFace? = nil
 
   private static let symbol = "bubble.left.and.text.bubble.right"
 
   var body: some View {
+    if let face {
+      botFace(face)
+    } else {
+      counts
+    }
+  }
+
+  @ViewBuilder private func picture(_ face: WatchGlanceFace) -> some View {
+    if let data = face.image, let image = UIImage(data: data) {
+      if #available(watchOS 11.0, *) {
+        // Tinted watch faces would otherwise turn the picture into a flat shape.
+        Image(uiImage: image).resizable().widgetAccentedRenderingMode(.fullColor).scaledToFit()
+      } else {
+        Image(uiImage: image).resizable().scaledToFit()
+      }
+    } else {
+      Image(systemName: "exclamationmark.bubble.fill").resizable().scaledToFit().padding(4)
+    }
+  }
+
+  /// The opt-in face: which Bot needs the person. Still no reply, request or project.
+  @ViewBuilder private func botFace(_ face: WatchGlanceFace) -> some View {
+    switch family {
+    case .accessoryRectangular:
+      HStack(spacing: 6) {
+        picture(face).frame(width: 30, height: 30)
+        VStack(alignment: .leading, spacing: 0) {
+          Text("\(face.name) needs you").font(.headline).lineLimit(1)
+          Text("Amble · \(face.rest)").font(.caption).lineLimit(1)
+        }
+        Spacer(minLength: 0)
+      }
+      .privacySensitive()
+    case .accessoryInline:
+      Text("\(face.name) needs you").privacySensitive()
+    case .accessoryCorner:
+      picture(face)
+        .widgetLabel { Text("\(face.name) needs you") }
+        .privacySensitive()
+    default:
+      ZStack(alignment: .bottomTrailing) {
+        AccessoryWidgetBackground()
+        picture(face).padding(4).clipShape(Circle())
+        Image(systemName: "exclamationmark.circle.fill").font(.caption2)
+      }
+      .privacySensitive()
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(Text("Amble: \(face.name) needs you"))
+    }
+  }
+
+  @ViewBuilder private var counts: some View {
     switch family {
     case .accessoryCorner:
       Image(systemName: glance?.headline?.symbol ?? Self.symbol)

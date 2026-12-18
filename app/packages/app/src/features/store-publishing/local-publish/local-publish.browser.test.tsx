@@ -186,6 +186,24 @@ function snapshot(): LocalPublishSnapshot {
   };
 }
 
+/** The workspace header menu opens the sheet in the app; a plain button stands in for it here. */
+function PreviewPickerHarness() {
+  const [visible, setVisible] = React.useState(false);
+  return (
+    <>
+      <button type="button" data-testid="open-preview-picker" onClick={() => setVisible(true)}>
+        Open previews
+      </button>
+      <WorkspacePreviewPicker
+        serverId="host"
+        workspaceId="workspace"
+        visible={visible}
+        onVisibleChange={setVisible}
+      />
+    </>
+  );
+}
+
 test.each([320, 1280])(
   "Previews retains built app drafts through source switching and dismissal at %ipx",
   async (width) => {
@@ -202,12 +220,8 @@ test.each([320, 1280])(
     document.body.append(container);
     const root = createRoot(container);
     try {
-      await act(async () =>
-        root.render(
-          <WorkspacePreviewPicker serverId="host" workspaceId="workspace" label="Previews" />,
-        ),
-      );
-      await page.getByTestId("workspace-preview-picker").click();
+      await act(async () => root.render(<PreviewPickerHarness />));
+      await page.getByTestId("open-preview-picker").click();
       await expect
         .element(page.getByText("Built apps are recommended for faster viewing."))
         .toBeVisible();
@@ -235,7 +249,7 @@ test.each([320, 1280])(
       await page.getByRole("button", { name: /close/i }).click();
       await expect.element(page.getByTestId("workspace-preview-picker-sheet")).not.toBeVisible();
       const inspections = fixture.localPublish.mock.calls.length;
-      await page.getByTestId("workspace-preview-picker").click();
+      await page.getByTestId("open-preview-picker").click();
       await expect.element(name).toHaveValue("Build draft retained across preview choices");
       expect(
         fixture.localPublish.mock.calls.every(([input]) => input.operation === "inspect"),
@@ -272,10 +286,8 @@ test.each(["permission", "feature"])(
     document.body.append(container);
     const root = createRoot(container);
     try {
-      await act(async () =>
-        root.render(<WorkspacePreviewPicker serverId="host" workspaceId="workspace" />),
-      );
-      await page.getByTestId("workspace-preview-picker").click();
+      await act(async () => root.render(<PreviewPickerHarness />));
+      await page.getByTestId("open-preview-picker").click();
       await expect.element(page.getByText("Development views")).toBeVisible();
       expect(document.querySelector('[data-testid="preview-source-builds"]')).toBeNull();
       expect(fixture.localPublish).not.toHaveBeenCalled();

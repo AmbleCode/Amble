@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
 import { useEffect } from "react";
 import { router, usePathname, useRootNavigationState, type Href } from "expo-router";
 import { openPluginNotification } from "@/plugins/notification-open";
@@ -61,6 +62,7 @@ const notificationRouter = createNotificationOpenRouter({
     const client = getHostRuntimeStore().getClient(serverId);
     if (!client) return false;
     await client.respondToPermission(agentId, requestId, response, { answeredBy: "person" });
+    void dismissChatNotifications({ serverId, agentId });
     return true;
   },
   whenReadyToNavigate: () =>

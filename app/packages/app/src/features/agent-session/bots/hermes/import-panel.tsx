@@ -95,6 +95,32 @@ export function BotImportPanel({ client }: { client: BotsHermesClient }) {
               {file}
             </Text>
           ))}
+          {draft.team?.map((project) => (
+            <Text key={`team:${project.project}`} style={settingsStyles.rowHint}>
+              {t("botImport.teamProject", {
+                defaultValue: "{{project}} team: {{bots}}",
+                project: project.project,
+                bots:
+                  project.bots.join(", ") ||
+                  t("botImport.onlyThisBot", { defaultValue: "this Bot only" }),
+              })}
+            </Text>
+          ))}
+          {draft.memory?.length ? (
+            <Text style={settingsStyles.rowHint}>
+              {t("botImport.memoryCount", {
+                defaultValue: "{{count}} memories will be reviewed separately",
+                count: draft.memory.length,
+              })}
+            </Text>
+          ) : null}
+          {draft.toolSettings?.policy ? (
+            <Text style={settingsStyles.rowHint}>
+              {t("botImport.toolSettings", {
+                defaultValue: "Tool settings are listed but grant no permissions",
+              })}
+            </Text>
+          ) : null}
           {draft.excluded.length ? (
             <Text style={settingsStyles.rowError}>
               {t("botImport.excluded", { count: draft.excluded.length })}

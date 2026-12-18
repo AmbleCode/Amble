@@ -6,6 +6,7 @@ import { resolveCliInstallSourcePath } from "./path.js";
 import { getBundledCliShimPath, getCliTargetPath, getLocalBinDir } from "./paths.js";
 import { ensurePathInShellRc } from "./shell-rc.js";
 import { windowsCliTrampoline } from "./status.js";
+import { addToUserPath, createRegistryUserPathStore } from "./windows-path.js";
 
 interface InstallStatus {
   installed: boolean;
@@ -60,17 +61,35 @@ export async function installCli(): Promise<InstallStatus> {
     await fs.symlink(resolveInstallSourcePath(shimPath), targetPath);
   }
 
-  const { shellUpdated } = await ensurePathInShellRc();
-  if (shellUpdated) {
-    log.info("[integrations] Updated shell rc with ~/.local/bin PATH");
+  if (process.platform === "win32") {
+    await ensureWindowsUserPath();
+  } else {
+    const { shellUpdated } = await ensurePathInShellRc();
+    if (shellUpdated) {
+      log.info("[integrations] Updated shell rc with ~/.local/bin PATH");
+    }
   }
 
   return getCliInstallStatus();
 }
 
+// The command is installed even when PATH cannot be changed safely.
+async function ensureWindowsUserPath(): Promise<void> {
+  try {
+    const outcome = await addToUserPath({
+      store: createRegistryUserPathStore(),
+      directory: getLocalBinDir(),
+      env: process.env,
+    });
+    if (outcome === "added") log.info("[integrations] Added ~/.local/bin to the user PATH");
+  } catch (error) {
+    log.warn("[integrations] Left the user PATH unchanged", { error });
+  }
+}
+
 /**
  * Removes the CLI only when the file at the target is the one this app installs, so a `paseo` the
- * user put there some other way survives. The shell rc PATH line stays: it is harmless and other
+ * user put there some other way survives. The PATH entry stays: it is harmless and other
  * tools in ~/.local/bin rely on it.
  */
 export async function uninstallCli(): Promise<InstallStatus> {

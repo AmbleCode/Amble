@@ -81,12 +81,93 @@ describe("local target discovery", () => {
           adapter({ mac: "01:11:22:33:44:55" }),
         ),
       ),
-    ).toEqual([{ mac: MAC, broadcast: "192.168.3.255" }]);
+    ).toEqual([{ mac: MAC, broadcast: "192.168.3.255", address: "192.168.2.10" }]);
+  });
+
+  it("keeps only the physical LAN adapter for a host with virtual and APIPA adapters", () => {
+    const realtek = "9c:6b:00:51:91:11";
+    const result = localWakeTargets({
+      "vEthernet (WSL (Hyper-V firewall))": [
+        adapter({
+          address: "172.24.160.1",
+          netmask: "255.255.240.0",
+          mac: "00:15:5d:da:2d:46",
+          cidr: "172.24.160.1/20",
+        }),
+      ],
+      "Ethernet 3": [
+        adapter({
+          address: "192.168.56.1",
+          netmask: "255.255.255.0",
+          mac: "0a:00:27:00:00:0e",
+          cidr: "192.168.56.1/24",
+        }),
+      ],
+      "Ethernet 2": [
+        adapter({
+          address: "169.254.23.7",
+          netmask: "255.255.0.0",
+          mac: realtek,
+          cidr: "169.254.23.7/16",
+        }),
+      ],
+      Ethernet: [
+        adapter({
+          address: "10.0.0.3",
+          netmask: "255.255.255.0",
+          mac: realtek,
+          cidr: "10.0.0.3/24",
+        }),
+      ],
+      "Wi-Fi": [],
+    });
+    expect(result).toEqual([{ mac: realtek, broadcast: "10.0.0.255", address: "10.0.0.3" }]);
+  });
+
+  it("ranks the default-route adapter first without letting virtual adapters crowd it", () => {
+    const virtual = Array.from({ length: 10 }, (_, index) => [
+      `vEthernet (${index})`,
+      [
+        adapter({
+          address: `172.${20 + index}.0.1`,
+          netmask: "255.255.240.0",
+          mac: `00:15:5d:00:00:${index.toString(16).padStart(2, "0")}`,
+        }),
+      ],
+    ]);
+    const result = localWakeTargets(
+      {
+        ...Object.fromEntries(virtual),
+        "Wi-Fi": [
+          adapter({
+            address: "192.168.50.10",
+            netmask: "255.255.255.0",
+            mac: "aa:bb:cc:dd:ee:01",
+            cidr: "192.168.50.10/24",
+          }),
+        ],
+        Ethernet: [
+          adapter({
+            address: "10.0.0.3",
+            netmask: "255.255.255.0",
+            mac: "9c:6b:00:51:91:11",
+            cidr: "10.0.0.3/24",
+          }),
+        ],
+      },
+      { defaultRouteAddress: "192.168.50.10" },
+    );
+    expect(result[0]).toEqual({
+      mac: "aa:bb:cc:dd:ee:01",
+      broadcast: "192.168.50.255",
+      address: "192.168.50.10",
+    });
+    expect(result).toHaveLength(2);
   });
 
   it("deduplicates identical adapters and caps the grant", () => {
     const repeated = localWakeTargets(interfaces(adapter(), adapter()));
-    expect(repeated).toEqual([{ mac: MAC, broadcast: "192.168.3.255" }]);
+    expect(repeated).toEqual([{ mac: MAC, broadcast: "192.168.3.255", address: "192.168.2.10" }]);
 
     const many = Array.from({ length: 12 }, (_, index) =>
       adapter({

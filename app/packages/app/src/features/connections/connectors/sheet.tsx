@@ -12,8 +12,11 @@ import {
   connectorClientKept,
   connectorConnectRequest,
   connectorErrorText,
+  connectorInitialMode,
   connectorMenuActions,
   connectorPrimaryAction,
+  connectorSetupIsAdvanced,
+  connectorSignInIsOneClick,
   connectorStage,
   connectorStatus,
   connectorText,
@@ -25,8 +28,11 @@ import {
   ConnectorDetails,
   ConnectorFooter,
   ConnectorPermissions,
+  ConnectorSignInCard,
+  ConnectorAdvanced,
   connectorHint,
 } from "./sheet-sections";
+import { ConnectorDeviceCode, ConnectorRepositoryAccess } from "./device-sign-in";
 import { ConnectorSetup } from "./setup-steps";
 import type { ConnectorFeedback } from "./use-agent-apps";
 import type { ConnectorsManageInput } from "./use-connectors";
@@ -39,14 +45,36 @@ const tx = (t: Translate, key: string, values?: Record<string, unknown>) =>
 /** While a sign-in is open in the host's browser the sheet re-reads the app this often. */
 export const SIGN_IN_POLL_MS = 3000;
 
-function initialMode(row: ConnectorRow): ConnectorAuthMode {
-  const { account, definition } = row;
-  const modes = connectorAuthModes(definition);
-  if (account.authKind) {
-    const own: ConnectorAuthMode = account.authKind === "oauth2" ? "oauth2" : "key";
-    if (modes.includes(own)) return own;
-  }
-  return modes[0] ?? "oauth2";
+function ConnectorStatusNotices({
+  feedback,
+  hint,
+  stage,
+  formOpen,
+  deviceSignIn,
+}: {
+  feedback: ConnectorFeedback | null;
+  hint: string | null;
+  stage: ReturnType<typeof connectorStage>;
+  formOpen: boolean;
+  deviceSignIn: ConnectorRow["account"]["deviceSignIn"];
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {feedback && !feedback.ok && feedback.code ? (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {connectorErrorText(t, feedback.code)}
+        </Text>
+      ) : null}
+      {hint ? <Text style={styles.muted}>{hint}</Text> : null}
+      {stage === "waiting" && !formOpen && deviceSignIn?.prompt ? (
+        <ConnectorDeviceCode prompt={deviceSignIn.prompt} />
+      ) : null}
+      {stage === "connected" && !formOpen && deviceSignIn?.installUrl ? (
+        <ConnectorRepositoryAccess url={deviceSignIn.installUrl} />
+      ) : null}
+    </>
+  );
 }
 
 /**
@@ -66,6 +94,7 @@ export function ConnectorSheet({
   onManage,
   onRecheck,
   onOpenAccount,
+  accountOneClick = false,
 }: {
   row: ConnectorRow;
   /** The selected computer; its tool list is shown once the app is connected (ADR-0334). */
@@ -85,13 +114,15 @@ export function ConnectorSheet({
   onRecheck?(): void;
   /** Present when this app also has an account connection on the same page. */
   onOpenAccount?(): void;
+  /** That account connection signs in with one click, so it is the main action here. */
+  accountOneClick?: boolean;
 }) {
   const { t } = useTranslation();
   const { definition, account } = row;
   const stage = connectorStage(account);
   const status = connectorStatus(account);
-  const modes = useMemo(() => connectorAuthModes(definition), [definition]);
-  const [mode, setMode] = useState<ConnectorAuthMode>(() => initialMode(row));
+  const modes = useMemo(() => connectorAuthModes(definition, account), [definition, account]);
+  const [mode, setMode] = useState<ConnectorAuthMode>(() => connectorInitialMode(row));
   const [reconnecting, setReconnecting] = useState(false);
   const [key, setKey] = useState("");
   // The host reports the client ID it kept (never a secret), so the field starts filled.
@@ -110,6 +141,16 @@ export function ConnectorSheet({
   const formOpen = stage === "setup" || stage === "reconnect" || reconnecting;
   const primary = connectorPrimaryAction(account, mode, reconnecting);
   const menuActions = useMemo(() => connectorMenuActions(account), [account]);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const toggleAdvanced = useCallback(() => setAdvancedOpen((open) => !open), []);
+  const advanced = connectorSetupIsAdvanced(definition, stage, mode, reusingKeptClient);
+  const folded = advanced && !advancedOpen;
+  const signInWithAccount = folded && accountOneClick ? onOpenAccount : undefined;
+  // A key connection keeps the plain sheet; so does anything that needs typing first.
+  const signInCard =
+    connectorSignInIsOneClick(definition) &&
+    mode === "oauth2" &&
+    (stage === "setup" || account.authKind === "oauth2" || !account.authKind);
 
   const request = useMemo(
     () =>
@@ -196,22 +237,25 @@ export function ConnectorSheet({
   );
 
   const runPrimary = useCallback(() => {
-    if (primary.kind === "check") onRecheck?.();
+    if (signInWithAccount) signInWithAccount();
+    else if (primary.kind === "check") onRecheck?.();
     else if (primary.kind === "test") manage({ action: "test" });
     else submit();
-  }, [manage, onRecheck, primary.kind, submit]);
+  }, [manage, onRecheck, primary.kind, signInWithAccount, submit]);
 
   const primaryDisabled =
     busy ||
-    (primary.kind !== "check" && primary.kind !== "test" && !ready) ||
+    (primary.kind !== "check" && primary.kind !== "test" && !ready && !signInWithAccount) ||
     (primary.kind === "check" && !onRecheck);
   const primaryLabel =
     primary.kind === "none" ? "" : tx(t, primary.labelKey, { name: definition.name });
+  // Folded with no one-click sign-in there is nothing a main button could do yet.
+  const footerKind = signInCard || (folded && !signInWithAccount) ? "none" : primary.kind;
   const footer = useMemo(
     () =>
-      primary.kind === "none" && menuActions.length === 0 ? undefined : (
+      footerKind === "none" && menuActions.length === 0 ? undefined : (
         <ConnectorFooter
-          primaryKind={primary.kind}
+          primaryKind={footerKind}
           primaryLabel={primaryLabel}
           primaryDisabled={primaryDisabled}
           loading={pending}
@@ -229,13 +273,14 @@ export function ConnectorSheet({
       menuActions,
       mode,
       pending,
-      primary.kind,
+      footerKind,
       primaryDisabled,
       primaryLabel,
       runPrimary,
       selectMenu,
     ],
   );
+  const disconnect = useCallback(() => void confirmAndManage("disconnect"), [confirmAndManage]);
 
   const hint = connectorHint(t, {
     stage,
@@ -244,6 +289,9 @@ export function ConnectorSheet({
     name: definition.name,
     computer: computerName,
   });
+
+  const error =
+    feedback && !feedback.ok && feedback.code ? connectorErrorText(t, feedback.code) : null;
 
   return (
     <AdaptiveModalSheet
@@ -255,40 +303,68 @@ export function ConnectorSheet({
       testID={`connector-sheet-${definition.id}`}
     >
       <View style={styles.sheet} accessibilityLiveRegion="polite">
-        <View style={styles.identity}>
-          <AppMarkTile id={definition.id} name={definition.name} size="sheet" />
-          <View style={styles.identityText}>
-            <StatusBadge label={tx(t, status.key)} variant={status.tone} />
-            <Text style={styles.body}>{definition.description}</Text>
-          </View>
-        </View>
-        {feedback && !feedback.ok && feedback.code ? (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {connectorErrorText(t, feedback.code)}
-          </Text>
-        ) : null}
-        {hint ? <Text style={styles.muted}>{hint}</Text> : null}
-        {formOpen ? (
-          <ConnectorSetup
+        {signInCard ? (
+          <ConnectorSignInCard
             definition={definition}
-            mode={mode}
-            modes={modes}
-            onMode={setMode}
-            computerName={computerName}
-            busy={busy}
-            clientId={clientId}
-            keptClientId={reusingKeptClient ? account.clientId : undefined}
-            onUseDifferentClient={chooseDifferentClient}
-            oauthOptions={oauthOptions}
-            portText={portText}
-            portInvalid={port.kind === "invalid"}
-            fixedPort={port.kind === "port" ? port.port : undefined}
-            onPort={setPortText}
-            onClientId={setClientId}
-            onClientSecret={setClientSecret}
-            onKey={setKey}
-            onSubmit={submit}
+            stage={stage}
+            primary={primary.kind}
+            badge={{ label: tx(t, status.key), variant: status.tone }}
+            message={stage === "setup" ? tx(t, "oauthOn", { computer: computerName }) : hint}
+            error={error}
+            primaryLabel={primaryLabel}
+            primaryDisabled={primaryDisabled}
+            loading={pending}
+            onPrimary={runPrimary}
+            onDisconnect={disconnect}
+            disabled={busy}
           />
+        ) : (
+          <>
+            <View style={styles.identity}>
+              <AppMarkTile id={definition.id} name={definition.name} size="sheet" />
+              <View style={styles.identityText}>
+                <StatusBadge label={tx(t, status.key)} variant={status.tone} />
+                <Text style={styles.body}>{definition.description}</Text>
+              </View>
+            </View>
+            <ConnectorStatusNotices
+              feedback={feedback}
+              hint={hint}
+              stage={stage}
+              formOpen={formOpen}
+              deviceSignIn={account.deviceSignIn}
+            />
+          </>
+        )}
+        {formOpen ? (
+          <ConnectorAdvanced
+            enabled={advanced}
+            open={advancedOpen}
+            onToggle={toggleAdvanced}
+            unavailable={!signInWithAccount}
+          >
+            <ConnectorSetup
+              definition={definition}
+              mode={mode}
+              modes={modes}
+              onMode={setMode}
+              computerName={computerName}
+              busy={busy}
+              clientId={clientId}
+              keptClientId={reusingKeptClient ? account.clientId : undefined}
+              onUseDifferentClient={chooseDifferentClient}
+              oauthOptions={oauthOptions}
+              portText={portText}
+              portInvalid={port.kind === "invalid"}
+              fixedPort={port.kind === "port" ? port.port : undefined}
+              onPort={setPortText}
+              onClientId={setClientId}
+              onClientSecret={setClientSecret}
+              onKey={setKey}
+              onSubmit={submit}
+              choiceOnly={signInCard}
+            />
+          </ConnectorAdvanced>
         ) : null}
         <ConnectorPermissions definition={definition} />
         {serverId && stage === "connected" ? (

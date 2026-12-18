@@ -63,6 +63,17 @@ provenance file are original Amble work.
 | Authors named in individual `LICENSE` files                                                                                                                                                                                                                                                                                      | as pinned for OpenDesign                                               | MIT or Apache-2.0; each file is kept inside its preset          | Bundled skills and templates that ship their own licence                              |
 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md), [bergside/awesome-design-skills](https://github.com/bergside/awesome-design-skills), [Tom-Opencart/tom-modern-html-style-rule](https://github.com/Tom-Opencart/tom-modern-html-style-rule), [cloudflare/kumo](https://github.com/cloudflare/kumo) | not pinned by Amble                                                    | MIT; texts and copyright lines in `LICENSE-open-design-sources` | The design-system library, as described below                                         |
 
+Five more MIT projects are adapted directly into presets. Their copyright lines and
+the MIT text are in `LICENSE-open-design-sources`: `lewislulu/html-ppt-skill`
+(the `html-ppt-*` templates), `tw93/kami` (`kami`, `kami-deck`, `kami-landing`),
+`alchaincyf/huashu-design` (`critique`, `tweaks`), `referodesign/refero_skill`
+(four craft presets) and `garrytan/gstack` (`design-review`).
+
+`virattt/dexter` (the `dcf-valuation` and `x-research` templates) states MIT in its
+README but has no licence file or copyright line. Amble credits the project by name.
+Its licence status is unconfirmed, and a clarification request is open upstream
+(https://github.com/virattt/dexter/issues/224).
+
 OpenDesign's README says about 70 of its design systems derive from
 `VoltAgent/awesome-design-md` (MIT) and 57 come from
 `bergside/awesome-design-skills` (MIT). OpenDesign's manifests do not record

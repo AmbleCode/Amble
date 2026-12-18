@@ -68,7 +68,9 @@ function state(phase: string, code?: string) {
 }
 
 vi.mock("./native-preview-toolbar", () => ({ NativePreviewToolbar: () => null }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
+  getHostRuntimeStore: () => undefined,
   useHostRuntimeClient: () => ({ nativePreview: { control: fixture.control } }),
 }));
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => false }));

@@ -7,7 +7,10 @@ import { useRewindAgentMutation } from "./use-rewind-agent-mutation";
 
 afterEach(cleanup);
 const fixture = vi.hoisted(() => ({ complete: vi.fn(), fetch: vi.fn(), error: vi.fn() }));
-vi.mock("@/contexts/toast-context", () => ({ useToast: () => ({ error: fixture.error }) }));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = { useToast: () => ({ error: fixture.error }) };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("./composer-restore", () => ({
   useRewindComposerRestore: () => ({ completeRewind: fixture.complete }),
 }));

@@ -20,12 +20,17 @@ vi.mock("react-native-svg", async (importOriginal) => {
   };
 });
 vi.mock("expo-asset", () => ({ Asset: { fromModule: () => ({ uri: "" }) } }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("expo-router", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
 // The shared native-only alias renders no modal; exercise the installed web sheet.
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../test-stubs/host-runtime")),
   useHosts: () => [],
   getHostRuntimeStore: () => ({ subscribeAll: () => () => undefined, getSnapshot: () => null }),
   isHostRuntimeConnected: () => false,

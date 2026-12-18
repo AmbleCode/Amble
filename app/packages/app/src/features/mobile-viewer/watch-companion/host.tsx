@@ -1,8 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
 import { AppState } from "react-native";
 import * as Crypto from "expo-crypto";
 import Constants from "expo-constants";
 import { UnistylesRuntime } from "react-native-unistyles";
+import type { BotOwnerApprovalsRequest } from "@getpaseo/protocol/bot-owner-approvals";
 import type { CrossHostAgentPermissionResponse } from "@getpaseo/protocol/cross-host-agent-bridge";
 import {
   matchesCrossHostPermissionResolution,
@@ -19,18 +21,38 @@ import {
 } from "@/features/account-billing/age-assurance";
 import { DictationStreamSender } from "@/dictation/dictation-stream-sender";
 import { PCM_DICTATION_FORMAT } from "@/hooks/use-dictation.shared";
-import {
-  THIRD_PARTY_AI_DISABLED_MESSAGE,
-  isThirdPartyAiAllowed,
-} from "@/features/safety/third-party-ai-consent";
 import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
+import { dotsRepository } from "@/features/agent-session/bots/device-store";
+import { useCustomPetsStore } from "@/features/agent-session/bots/pets/custom-pets-store";
+import { customIdOfChoice } from "@/features/agent-session/bots/pets/custom-pets";
+import { useHostPetsStore } from "@/features/agent-session/bots/pets/host-pets";
+import { PetLibraryHosts } from "@/features/agent-session/bots/pets/host-pets-sync";
+import { petForChoice } from "@/features/agent-session/bots/pets/petdex";
+import { BotsHostSyncOwner } from "@/features/agent-session/bots/host-sync";
+import {
+  rawBotLook,
+  useBotLookStore,
+} from "@/features/agent-session/bots/pets/look-store/look-store";
+import { EMPTY_ROSTER, readRoster, type Roster } from "@/features/agent-session/bots/seams/storage";
+import { validateBotsConversationTarget } from "@/features/agent-session/bots/amble-workflows/target";
+import { prepareBotsSchedule } from "@/features/agent-session/bots/amble-workflows/schedule-enrollment";
+import { uncertainSchedules } from "@/features/agent-session/bots/utility-pages/schedule-uncertainty";
+import { renderWatchPicture } from "./bot-picture-render";
+import { createWatchPictures } from "./bot-pictures";
+import { readWatchBots, watchCallBot } from "./bots-source";
+import { createWatchOwnerRequests } from "./owner-requests";
+import { useWatchQuickAsks, watchQuickAsks } from "./quick-asks";
+import { createWatchRoutines } from "./routines-source";
+import { ownerWaitingByBot, readWatchRequests } from "./requests-source";
 import { createWatchBackgroundRefresh, createWatchConnect } from "./background-refresh";
 import { createWatchPresence } from "./presence";
 import { createWatchBridge } from "./platform";
 import { mountWatchCompanion } from "./lifetime";
+import type { WatchTarget } from "./controller";
 import { pendingRequestsFor, readPhoneWatchTargets } from "./phone-source";
 import { watchCapabilities } from "./capabilities";
 import { createWatchLiveCallController } from "./live-call";
+import { useWatchLiveCallsSetting } from "./live-calls-setting";
 import { clearWatchRingSource, setWatchRingSource, type WatchRingTarget } from "./ring";
 
 /** Composition only; hosts retain all RPC, project and provider authority. */
@@ -45,6 +67,9 @@ export function WatchCompanionHost() {
   useEffect(() => {
     accessChanged.current?.();
   }, [allowed, blocked]);
+  // The saved Bots list is otherwise refreshed only while the Bots screen is open. Once a watch
+  // has been heard from, keep it in step with the computers so the wrist is not shown old names.
+  const [watchInUse, setWatchInUse] = useState(false);
   // One bridge for the app's lifetime. Away from the front, status and actions go on only for
   // accounts the background access check admits.
   useEffect(() => {
@@ -130,13 +155,14 @@ export function WatchCompanionHost() {
       return watchCapabilities({
         connected: writable.length > 0,
         canWrite: writable.length > 0,
-        thirdPartyAiAllowed: isThirdPartyAiAllowed("managed-voice"),
         // The computer says whether it can transcribe. An older computer says nothing, and a
         // failed start still reports WATCH_VOICE_UNAVAILABLE.
         speechReady,
         // False only when this iPhone may not act right now.
         phoneActive: presence.permitted(),
-        liveCallsEnabled: Constants.expoConfig?.extra?.ambleWatchLiveCallsEnabled === true,
+        liveCallsEnabled:
+          Constants.expoConfig?.extra?.ambleWatchLiveCallsEnabled === true &&
+          useWatchLiveCallsSetting.getState().enabled,
         // The optional host runtime serves streamed audio; the default turn-taking call uses the
         // person's existing speech provider and does not require it.
         liveRuntimeReady: true,
@@ -154,7 +180,10 @@ export function WatchCompanionHost() {
         return target ? { targetKey, identity, title: target.title } : null;
       },
       ring(call) {
+        const saved = dotsRepository.getSnapshot();
+        const botKey = saved.ready ? watchCallBot(saved.data.chats, call.targetKey) : undefined;
         void bridge.ring?.({
+          ...(botKey ? { botKey } : {}),
           id: call.id,
           title: call.title,
           state: "ringing",
@@ -191,6 +220,144 @@ export function WatchCompanionHost() {
         connection.permissions?.includes("workspace.write") === true
       );
     };
+    const ownerRequests = createWatchOwnerRequests(() =>
+      presence.permitted()
+        ? runtime.getHosts().flatMap((host) => {
+            const connection = connectionFor(host.serverId);
+            const client = runtime.getClient(host.serverId);
+            const features =
+              useSessionStore.getState().sessions[host.serverId]?.serverInfo?.features;
+            if (!client || !connection?.online || features?.botOwnerApprovals !== true) return [];
+            if (!writableTarget(host.serverId)) return [];
+            return [
+              {
+                serverId: host.serverId,
+                identity: connection.identity,
+                computer: host.label,
+                send: (request: BotOwnerApprovalsRequest) => client.botOwnerApprovals(request),
+              },
+            ];
+          })
+        : [],
+    );
+    const readRequests = (targets: readonly WatchTarget[]) => {
+      const saved = dotsRepository.getSnapshot();
+      return presence.permitted()
+        ? readWatchRequests({
+            data: saved.ready ? saved.data : null,
+            targets,
+            owners: ownerRequests.current(),
+            now: Date.now(),
+          })
+        : [];
+    };
+    let roster: Roster = EMPTY_ROSTER;
+    // Pins and hidden Bots are saved apart from the list and have no change event.
+    const reloadRoster = () =>
+      readRoster()
+        .then((saved) => {
+          const changed = JSON.stringify(saved) !== JSON.stringify(roster);
+          roster = saved;
+          return changed;
+        })
+        .catch(() => false);
+    async function respond(target: WatchTarget, requestId: string, decision: "allow" | "deny") {
+      const client = runtime.getClient(target.serverId);
+      const session = useSessionStore.getState().sessions[target.serverId];
+      const live = session?.agents.get(target.agentId);
+      if (!client || !live || session?.client !== client) return false;
+      // Allow names the one-time action the phone chose; it is never a lasting allow.
+      const { allowActionId, denyActionId } = target.approval ?? {};
+      const answer: CrossHostAgentPermissionResponse =
+        decision === "allow"
+          ? { behavior: "allow", ...(allowActionId ? { selectedActionId: allowActionId } : {}) }
+          : { behavior: "deny", ...(denyActionId ? { selectedActionId: denyActionId } : {}) };
+      // The same validator the controller used, against the live request list.
+      const response = prepareCrossHostPermissionResponse(
+        pendingRequestsFor(session, live),
+        requestId,
+        answer,
+      );
+      const resolved = await client.respondToPermissionAndWait(
+        target.agentId,
+        requestId,
+        response,
+        15000,
+        { answeredBy: "person" },
+      );
+      void dismissChatNotifications(target);
+      return (
+        resolved.agentId === target.agentId &&
+        resolved.requestId === requestId &&
+        matchesCrossHostPermissionResolution(resolved.resolution, answer)
+      );
+    }
+    const routines = createWatchRoutines({
+      chats(botId) {
+        const saved = dotsRepository.getSnapshot();
+        if (!saved.ready) return [];
+        return saved.data.chats.flatMap((chat) =>
+          chat.dotId === botId && chat.serverId && chat.workspaceId && chat.agentId
+            ? [
+                {
+                  serverId: chat.serverId,
+                  workspaceId: chat.workspaceId,
+                  agentId: chat.agentId,
+                  draftId: chat.draftId,
+                  dotId: chat.dotId,
+                },
+              ]
+            : [],
+        );
+      },
+      client: (serverId) =>
+        presence.permitted() && writableTarget(serverId) ? runtime.getClient(serverId) : null,
+      computer: (serverId) =>
+        runtime.getHosts().find((host) => host.serverId === serverId)?.label ?? "",
+      async prepare(target) {
+        const client = runtime.getClient(target.serverId);
+        const current = () =>
+          presence.permitted() &&
+          writableTarget(target.serverId) &&
+          runtime.getClient(target.serverId) === client;
+        const validated = await validateBotsConversationTarget(target, {
+          getClient: () => client,
+          isConnected: current,
+          isCurrent: current,
+        });
+        await prepareBotsSchedule(target, { validate: async () => validated });
+      },
+      uncertain: uncertainSchedules,
+    });
+    let picturesReady: (() => void) | null = null;
+    const pictures = createWatchPictures({
+      now: Date.now,
+      async art(choice) {
+        const custom = customIdOfChoice(choice);
+        if (custom !== null) {
+          const uri =
+            useCustomPetsStore.getState().urls[custom] ??
+            (await useHostPetsStore.getState().ensureSheet(custom));
+          return uri ? { uri } : null;
+        }
+        const pet = petForChoice(choice);
+        return pet
+          ? {
+              uri: pet.spritesheetUrl,
+              credit: `${pet.displayName} by ${pet.creator} (petdex). CC0, CC BY or CC BY-SA.`,
+            }
+          : null;
+      },
+      render: renderWatchPicture,
+      async sha256(base64) {
+        const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+        const digest = await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, bytes);
+        return Array.from(new Uint8Array(digest), (byte) =>
+          byte.toString(16).padStart(2, "0"),
+        ).join("");
+      },
+      ready: () => picturesReady?.(),
+    });
     const cleanup = mountWatchCompanion(bridge, {
       readTargets,
       uuid: Crypto.randomUUID,
@@ -207,6 +374,41 @@ export function WatchCompanionHost() {
       capabilities: readCapabilities,
       liveCall,
       onPublish: publishRingSource,
+      heard: () => setWatchInUse(true),
+      readRequests,
+      routines,
+      readQuickAsks: () =>
+        presence.permitted() ? watchQuickAsks(useWatchQuickAsks.getState().drafts) : [],
+      picture: (rev) => (presence.permitted() ? pictures.data(rev) : null),
+      refreshRequests: () => ownerRequests.refresh(),
+      async answer(ask, decision) {
+        if (!presence.permitted()) return false;
+        const route = ask.route;
+        if (route.type === "owner")
+          return writableTarget(route.serverId)
+            ? ownerRequests.decide(route.serverId, route.approvalId, decision)
+            : false;
+        const target = readTargets().find(
+          (row) => row.serverId === route.serverId && row.agentId === route.agentId,
+        );
+        if (!target || target.approval?.requestId !== route.requestId) return false;
+        return respond(target, route.requestId, decision);
+      },
+      readBots(targets) {
+        if (!presence.permitted()) return undefined;
+        const saved = dotsRepository.getSnapshot();
+        const looks = useBotLookStore.getState();
+        return readWatchBots({
+          data: saved.ready ? saved.data : null,
+          roster,
+          targets,
+          hosts: runtime.getHosts(),
+          online: (serverId) => connectionFor(serverId)?.online === true,
+          held: ownerWaitingByBot(readRequests(targets)),
+          picture: (choice) => pictures.look(choice),
+          rawLook: (serverId) => rawBotLook(looks, serverId ?? looks.lastHost),
+        });
+      },
       phoneActive: presence.phoneActive,
       admit: presence.admit,
       blocked: presence.blocked,
@@ -214,10 +416,12 @@ export function WatchCompanionHost() {
       publishable: () =>
         runtime.getHosts().some((host) => runtime.hasCurrentAgentSnapshot(host.serverId)),
       voice: {
+        allowed: () => true,
         async start(target, voiceId) {
-          // The same explicit consent the phone's own dictation requires.
-          if (!isThirdPartyAiAllowed("managed-voice"))
-            throw new Error(THIRD_PARTY_AI_DISABLED_MESSAGE);
+          // The same check as the phone's own dictation: a computer on cloud voice gets no audio.
+          const serverInfo = useSessionStore.getState().sessions[target.serverId]?.serverInfo;
+          if (resolveVoiceUnavailableMessage({ serverInfo, mode: "dictation" }) !== null)
+            throw new Error("WATCH_VOICE_UNAVAILABLE");
           const client = runtime.getClient(target.serverId);
           if (!client?.isConnected) throw new Error("WATCH_TARGET_UNAVAILABLE");
           const sender = new DictationStreamSender({ client, format: PCM_DICTATION_FORMAT });
@@ -252,36 +456,7 @@ export function WatchCompanionHost() {
           sender?.dispose();
         },
       },
-      async respond(target, requestId, decision) {
-        const client = runtime.getClient(target.serverId);
-        const session = useSessionStore.getState().sessions[target.serverId];
-        const live = session?.agents.get(target.agentId);
-        if (!client || !live || session?.client !== client) return false;
-        // Allow names the one-time action the phone chose; it is never a lasting allow.
-        const { allowActionId, denyActionId } = target.approval ?? {};
-        const answer: CrossHostAgentPermissionResponse =
-          decision === "allow"
-            ? { behavior: "allow", ...(allowActionId ? { selectedActionId: allowActionId } : {}) }
-            : { behavior: "deny", ...(denyActionId ? { selectedActionId: denyActionId } : {}) };
-        // The same validator the controller used, against the live request list.
-        const response = prepareCrossHostPermissionResponse(
-          pendingRequestsFor(session, live),
-          requestId,
-          answer,
-        );
-        const resolved = await client.respondToPermissionAndWait(
-          target.agentId,
-          requestId,
-          response,
-          15000,
-          { answeredBy: "person" },
-        );
-        return (
-          resolved.agentId === target.agentId &&
-          resolved.requestId === requestId &&
-          matchesCrossHostPermissionResolution(resolved.resolution, answer)
-        );
-      },
+      respond,
       async send(target, text, messageId) {
         const client = runtime.getClient(target.serverId);
         const current = readTargets().find(
@@ -316,6 +491,7 @@ export function WatchCompanionHost() {
           // Use the phone composer's existing follow-up behavior.
           activeTurnBehavior: "steer",
         });
+        void dismissChatNotifications(target);
       },
       subscribe(listener) {
         const stopSession = useSessionStore.subscribe((next, previous) => {
@@ -347,14 +523,44 @@ export function WatchCompanionHost() {
           }
           if (contentChanged) listener(false);
         });
-        const stopRuntime = runtime.subscribeAll(() => listener(true));
+        const stopRuntimeOnly = runtime.subscribeAll(() => listener(true));
+        const stopLiveCallsSetting = useWatchLiveCallsSetting.subscribe(() => listener(true));
+        const stopRuntime = () => {
+          stopRuntimeOnly();
+          stopLiveCallsSetting();
+        };
         // Leaving the front sends the last state at once; returning rechecks and sends again.
         const appState = AppState.addEventListener("change", (state) => {
           if (state === "active") presence.reset();
           listener(true, true);
+          void reloadRoster().then((changed) => (changed ? listener(true) : undefined));
         });
         accessChanged.current = () => listener(true, true);
+        const stopBots = dotsRepository.subscribe(() => listener(true));
+        const stopLooks = useBotLookStore.subscribe(() => listener(false));
+        const stopAsks = useWatchQuickAsks.subscribe(() => listener(false));
+        picturesReady = () => listener(true);
+        // An imported pet can be replaced on a computer: make its picture again.
+        const revisions = new Map<string, string>();
+        const stopPets = useHostPetsStore.subscribe((next, previous) => {
+          if (next.hosts === previous.hosts) return;
+          for (const pet of Object.values(next.hosts).flatMap((library) => library.entries)) {
+            const before = revisions.get(pet.id);
+            if (before && before !== pet.revision) pictures.forget(`mypet:${pet.id}`);
+            revisions.set(pet.id, pet.revision);
+          }
+          pictures.retry();
+          listener(false);
+        });
+        void Promise.all([dotsRepository.load(), reloadRoster()])
+          .then(() => listener(true))
+          .catch(() => {});
         return () => {
+          stopBots();
+          stopLooks();
+          stopPets();
+          stopAsks();
+          picturesReady = null;
           stopSession();
           stopRuntime();
           appState.remove();
@@ -368,5 +574,11 @@ export function WatchCompanionHost() {
       clearWatchRingSource(ringHandler);
     };
   }, []);
-  return null;
+  if (!watchInUse || !allowed) return null;
+  return (
+    <>
+      <BotsHostSyncOwner repository={dotsRepository} />
+      <PetLibraryHosts />
+    </>
+  );
 }

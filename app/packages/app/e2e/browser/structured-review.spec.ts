@@ -153,6 +153,11 @@ for (const scenario of [
       await page.goto(buildHostWorkspaceRoute(getServerId(), created.workspace!.id));
       await waitForWorkspaceTabsVisible(page);
       await openChangesPanel(page);
+      // The default comparison, All changes, has no stable review identity on the host.
+      const tree = page.getByTestId("changes-tree-panel").filter({ visible: true });
+      await tree.getByTestId("changes-diff-status-trigger").click();
+      await page.getByTestId("changes-diff-mode-uncommitted").click();
+      await expect(tree.getByTestId("changes-diff-status-trigger")).toContainText("Uncommitted");
       await page.setViewportSize({ width: scenario.width, height: 900 });
       const panel = page.getByTestId("working-diff-panel").filter({ visible: true }).first();
       await expect(panel.getByTestId("structured-review-open")).toContainText(

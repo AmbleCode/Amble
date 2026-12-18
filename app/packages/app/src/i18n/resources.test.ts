@@ -477,7 +477,7 @@ describe("translation resources", () => {
     expect(en.sidebar.project.toasts.updateHostToRemove).toBe(
       "Update the host to remove projects.",
     );
-    expect(en.newWorkspace.title).toBe("New");
+    expect(en.newWorkspace.title).toBe("New workspace");
     expect(en.newWorkspace.refPicker.searchBranches).toBe("Search branches");
     expect(en.openProject.tiles.addProject.title).toBe("Add a project");
   });

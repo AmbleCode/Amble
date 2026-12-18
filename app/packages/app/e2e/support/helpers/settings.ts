@@ -3,6 +3,7 @@
 import { expect, type Page } from "@playwright/test";
 import { buildCreateAgentPreferences, buildSeededHost, TEST_HOST_LABEL } from "./daemon-registry";
 import { getServerId } from "./server-id";
+import { closeMobileAgentSidebar, expectMobileAgentSidebarVisible } from "./sidebar";
 import { expectAppRoute } from "./route-assertions";
 import {
   buildClientHostSettingsRoute,
@@ -167,36 +168,53 @@ export async function changeSettingsInterfaceFontSize(page: Page, size: number):
 export async function changeSettingsInterfaceFontSizeKeepingSidebarPosition(
   page: Page,
   size: number,
-): Promise<number> {
-  const navigation = page.getByRole("navigation", { name: "Settings" });
-  const anchor = navigation.getByRole("button", { name: "About", exact: true });
+): Promise<void> {
+  const scrollBody = page.getByTestId("settings-sidebar-scroll-body");
+  // The first row that starts inside the viewport is what the reader is looking at.
+  const anchorId = await scrollBody.evaluate((node) => {
+    const edge = node.getBoundingClientRect().top;
+    const row = [...node.querySelectorAll('[role="button"][data-testid]')].find(
+      (candidate) => candidate.getBoundingClientRect().top >= edge,
+    );
+    return row?.getAttribute("data-testid") ?? null;
+  });
+  expect(anchorId).not.toBeNull();
+  const anchor = scrollBody.getByTestId(anchorId!);
   const before = await anchor.evaluate((node) => ({
     top: node.getBoundingClientRect().top,
     height: node.getBoundingClientRect().height,
   }));
   await changeSettingsInterfaceFontSize(page, size);
-  // Larger fonts reflow rows. Preserve the visible destination, rather than its old pixel offset.
+  // Larger fonts reflow rows. The row at the top stays put rather than the old pixel offset.
   await expect
     .poll(() =>
       anchor.evaluate((node, top) => Math.abs(node.getBoundingClientRect().top - top), before.top),
     )
     .toBeLessThan(before.height);
-  const offset = await page
-    .getByTestId("settings-sidebar-scroll-body")
-    .evaluate((node) => node.scrollTop);
-  expect(offset).toBeGreaterThan(0);
-  return offset;
+  expect(await scrollBody.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
 }
 
 export async function scrollSettingsSidebarToEnd(page: Page): Promise<number> {
   const scrollBody = page.locator('[data-testid="settings-sidebar-scroll-body"]:visible');
-  await scrollBody.hover();
-  await page.mouse.wheel(0, 2000);
+  // Rows such as Remote Desktop and Containers join the computer's list once the host reports
+  // its capabilities. Rows added above the visible part make the browser move the scroll offset,
+  // so measure after the list stops growing.
   await expect
-    .poll(() =>
-      scrollBody.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop),
-    )
-    .toBe(0);
+    .poll(async () => {
+      const before = await scrollBody.evaluate((node) => node.scrollHeight);
+      await page.waitForTimeout(750);
+      return before === (await scrollBody.evaluate((node) => node.scrollHeight));
+    })
+    .toBe(true);
+  await scrollBody.hover();
+  // A row can still join after the list looked settled, so scroll again until the end holds.
+  await expect(async () => {
+    await page.mouse.wheel(0, 2000);
+    await page.waitForTimeout(250);
+    expect(
+      await scrollBody.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop),
+    ).toBe(0);
+  }).toPass();
   const offset = await scrollBody.evaluate((node) => node.scrollTop);
   expect(offset).toBeGreaterThan(0);
   return offset;
@@ -265,6 +283,10 @@ export async function expectSettingsHeader(page: Page, title: string): Promise<v
 export async function openAddHostFlow(page: Page): Promise<void> {
   // "Add host" is now an item inside the host picker (a Combobox); open the
   // picker first, then pick it. The picker renders whenever a host exists.
+  // The scope header can still be loading; opening it before it renders would do nothing.
+  await expect(
+    page.locator('[data-testid="settings-scope-computer"]:visible').first(),
+  ).toBeVisible();
   await ensureSettingsScopeOpen(page, "computer");
   await page.getByTestId("settings-host-picker").click();
   await page.getByTestId("settings-add-host").click();
@@ -339,10 +361,6 @@ export async function openCompactSettings(page: Page, expectedStartRoute: string
   await expectAppRoute(page, expectedStartRoute, { timeout: 15_000 });
   await page.getByRole("button", { name: "Open menu", exact: true }).first().click();
   const settingsButton = page.locator('[data-testid="sidebar-settings"]:visible').first();
-  // A footer too narrow for every action keeps the rest under its More actions caret.
-  const moreActions = page.locator('[data-testid="sidebar-footer-overflow"]:visible').first();
-  await expect(settingsButton.or(moreActions).first()).toBeVisible();
-  if (!(await settingsButton.isVisible())) await moreActions.click();
   await settingsButton.click();
   await expectAppRoute(page, buildSettingsRoute());
   await expect(page.getByTestId("settings-sidebar")).toBeVisible();
@@ -1001,7 +1019,8 @@ export async function captureCompactSidebarReturn(page: Page, returnAction: () =
     const start = performance.now();
     function sample() {
       if (capture.stopped) return;
-      const close = document.querySelector('[data-testid="sidebar-close"]');
+      // The phone sidebar has no close button; its Home row marks the open panel.
+      const close = document.querySelector('[data-testid="sidebar-home"]');
       capture.frames.push({
         time: performance.now() - start,
         pathname: location.pathname,
@@ -1042,11 +1061,32 @@ export async function captureCompactSidebarReturn(page: Page, returnAction: () =
 }
 
 export async function captureCompactSidebarContext(page: Page) {
-  const sidebar = await page.getByTestId("sidebar-project-workspace-list-scroll").elementHandle();
+  const list = page.getByTestId("sidebar-project-workspace-list-scroll");
+  // The list can remount while the sidebar hydrates, so wait on the live element for the overflow
+  // and only then hold the handle whose identity the return trip must keep.
+  // Report the geometry on failure: an unbounded list (no overflow although rows run past the
+  // window) reads differently from rows that have not arrived yet.
+  await expect(async () => {
+    const geometry = await list.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return {
+        overflow: el.scrollHeight - el.clientHeight > 0,
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+        top: rect.top,
+        bottom: rect.bottom,
+        windowHeight: window.innerHeight,
+        matches: document.querySelectorAll('[data-testid="sidebar-project-workspace-list-scroll"]')
+          .length,
+        rows: el.querySelectorAll('[data-testid^="sidebar-workspace-row-"]').length,
+      };
+    });
+    // The message carries the geometry, so a failure says whether the list was unbounded.
+    if (!geometry.overflow)
+      throw new Error(`The sidebar list does not overflow: ${JSON.stringify(geometry)}`);
+  }).toPass({ timeout: 30_000 });
+  const sidebar = await list.elementHandle();
   if (!sidebar) throw new Error("Open sidebar has no workspace list");
-  await expect
-    .poll(() => sidebar.evaluate((el) => el.scrollHeight - el.clientHeight))
-    .toBeGreaterThan(0);
   const offset = await sidebar.evaluate((el) => {
     el.scrollTop = el.scrollHeight;
     return el.scrollTop;
@@ -1060,11 +1100,11 @@ export async function captureCompactSidebarContext(page: Page) {
 }
 
 export async function expectCompactSidebarOpen(page: Page) {
-  await expect(page.getByRole("button", { name: "Close sidebar", exact: true })).toBeInViewport();
+  await expectMobileAgentSidebarVisible(page);
 }
 
 export async function closeCompactSidebar(page: Page) {
-  await page.getByRole("button", { name: "Close sidebar", exact: true }).click();
+  await closeMobileAgentSidebar(page);
   await expect(
     page.getByRole("button", { name: "Open menu", exact: true }).first(),
   ).toBeInViewport();

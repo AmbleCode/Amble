@@ -23,3 +23,8 @@ for (const name of readdirSync(providerSource)) {
     throw new Error(`Desktop provider lock mirror differs from daemon source: ${name}`);
   cpSync(path.join(providerSource, name), path.join(providerTarget, name));
 }
+
+const askSource = path.join(__dirname, "../src/features/screen-ask/ui");
+const askTarget = path.join(__dirname, "../dist/features/screen-ask/ui");
+rmSync(askTarget, { recursive: true, force: true });
+cpSync(askSource, askTarget, { recursive: true });

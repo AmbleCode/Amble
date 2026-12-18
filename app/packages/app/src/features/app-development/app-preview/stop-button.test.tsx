@@ -26,9 +26,12 @@ vi.mock("@/runtime/host-runtime", () => ({
 vi.mock("@/stores/session-store-hooks", () => ({
   useWorkspace: () => ({ scripts: h.scripts.current }),
 }));
-vi.mock("@/contexts/toast-context", () => ({
-  useToast: () => ({ show: h.show, error: h.error }),
-}));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = {
+    useToast: () => ({ show: h.show, error: h.error }),
+  };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/components/ui/tooltip", () => ({
   Tooltip: ({ children }: React.PropsWithChildren) => children,
   TooltipTrigger: ({ children }: React.PropsWithChildren) => children,

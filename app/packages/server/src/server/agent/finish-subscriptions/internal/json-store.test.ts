@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -48,4 +49,31 @@ test("invalid persisted records fail visibly", async () => {
     JSON.stringify([{ callerAgentId: 42 }]),
   );
   await expect(createJsonFinishSubscriptionStore(directory).list()).rejects.toThrow();
+});
+
+test("undeliveredReason survives persistence and rejects unknown values", async () => {
+  const directory = await temporaryHome();
+  const store = createJsonFinishSubscriptionStore(directory);
+  const archived = {
+    ...subscription,
+    id: "undelivered-archived",
+    messageId: "msg-1",
+    undeliveredReason: "archived" as const,
+  };
+  const deleted = {
+    ...subscription,
+    id: "undelivered-deleted",
+    messageId: "msg-2",
+    undeliveredReason: "deleted" as const,
+  };
+  await store.put(archived);
+  await store.put(deleted);
+  expect(await createJsonFinishSubscriptionStore(directory).list()).toEqual([archived, deleted]);
+
+  const badDir = await temporaryHome();
+  await writeFile(
+    join(badDir, "finish-subscriptions.json"),
+    JSON.stringify([{ ...subscription, undeliveredReason: "withdrawn" }]),
+  );
+  await expect(createJsonFinishSubscriptionStore(badDir).list()).rejects.toThrow();
 });

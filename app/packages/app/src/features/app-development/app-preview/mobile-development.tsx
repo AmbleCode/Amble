@@ -199,7 +199,7 @@ export function MobileDevelopmentIndicatorNative({
           setStatus("Opening app...");
           await openRemotePreview(
             { serverId, workspaceId, scriptName: target },
-            { expanded: true },
+            { expanded: true, replaceExisting: true },
           );
           if (!isActive()) return;
           setSelectedName(target);
@@ -226,7 +226,7 @@ export function MobileDevelopmentIndicatorNative({
         setStatus("Opening app...");
         await openRemotePreview(
           { serverId, workspaceId, scriptName: preview.scriptName },
-          { expanded: true },
+          { expanded: true, replaceExisting: true },
         );
         if (!isActive()) return;
         setPhase("ready");

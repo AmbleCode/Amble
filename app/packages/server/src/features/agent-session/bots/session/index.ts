@@ -4,7 +4,11 @@ import type {
   BotsAccountSpecialistsService,
 } from "../specialists/index.js";
 import { BotSpecialistsErrorSchema } from "@getpaseo/protocol/bot-specialists";
-import { downgradeHostBrowserSources, downgradeMascots } from "@getpaseo/protocol/bots";
+import {
+  downgradeHandoffNotes,
+  downgradeHostBrowserSources,
+  downgradeMascots,
+} from "@getpaseo/protocol/bots";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import {
@@ -19,10 +23,12 @@ import type {
 import type { BotsPagesAccess } from "../pages/index.js";
 import type { BotsKnowledgeService } from "../knowledge/index.js";
 import type { PersonMemory } from "../person-memory/index.js";
+import type { StandingIntentsOwnerService } from "../../../chat-agents/standing-intents/index.js";
 import type {
   BotKnowledgeAnyRequest,
   BotKnowledgeRequest,
   BotPersonMemoryRequest,
+  BotStandingIntentRequest,
 } from "@getpaseo/protocol/bot-knowledge";
 import type { BotsWorkflowsService } from "../workflows/index.js";
 import type { BotsRuntimeService } from "../runtime/index.js";
@@ -188,6 +194,8 @@ export interface BotsSessionServices {
   knowledge?: BotsKnowledgeService;
   /** Owner-only shared person-level facts; rides `bot.knowledge.request` person_* actions. */
   personMemory?: PersonMemory;
+  /** Owner-only list and cancel of standing intents; rides `bot.knowledge.request` intent_* actions. */
+  standingIntents?: StandingIntentsOwnerService;
   workflows?: BotsWorkflowsService;
   connections?: BotsConnectionsService;
   runtime?: BotsRuntimeService;
@@ -255,6 +263,11 @@ export function extendBotsSessionServices(
   ) as BotsSessionServices;
 }
 
+const INTENT_ACTIONS = new Set(["intent_list", "intent_cancel"]);
+const isStandingIntentRequest = (
+  request: BotKnowledgeAnyRequest,
+): request is BotStandingIntentRequest =>
+  INTENT_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
 const PERSON_ACTIONS = new Set(["person_list", "person_save", "person_delete"]);
 const isPersonMemoryRequest = (
   request: BotKnowledgeAnyRequest,
@@ -262,8 +275,8 @@ const isPersonMemoryRequest = (
   PERSON_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
 
 /**
- * COMPAT(botHostBrowser, botPetLibrary): older clients cannot parse a host-browser computer
- * source or a bot `mascot`; both are projected away for them.
+ * COMPAT(botHostBrowser, botPetLibrary, botHandoffNote): older clients cannot parse a host-browser
+ * computer source, a bot `mascot` or a bot `handoffNote`; all are projected away for them.
  */
 /**
  * Which store answers a Bots request. The look (COMPAT(botLook)) and the run schedules
@@ -278,12 +291,13 @@ function botsRequestOwner(action: string): "bots" | "botLook" | "botRunSchedules
 
 function projectBotsResult<T extends { type: string } | null>(
   result: T,
-  support: { hostBrowser: boolean; petLibrary: boolean },
+  support: { hostBrowser: boolean; petLibrary: boolean; handoffNote: boolean },
 ): T {
   if (!result || result.type !== "document") return result;
   let document = (result as unknown as { document: never }).document;
   if (!support.hostBrowser) document = downgradeHostBrowserSources(document);
   if (!support.petLibrary) document = downgradeMascots(document);
+  if (!support.handoffNote) document = downgradeHandoffNotes(document);
   return { ...result, document };
 }
 
@@ -299,6 +313,7 @@ export function createBotsSessionHandler(ports: {
       | "botSourceRules"
       | "botHostBrowser"
       | "botPetLibrary"
+      | "botHandoffNote"
       | "botPetsChanged"
       | "botLiveBrowserGeneration"
       | "botTeachRecorder"
@@ -551,6 +566,7 @@ export function createBotsSessionHandler(ports: {
                 result: projectBotsResult(result, {
                   hostBrowser: ports.supports?.("botHostBrowser") === true,
                   petLibrary: ports.supports?.("botPetLibrary") === true,
+                  handoffNote: ports.supports?.("botHandoffNote") === true,
                 }),
                 error: error as
                   | "BOTS_DENIED"
@@ -961,6 +977,33 @@ export function createBotsSessionHandler(ports: {
               payload: { requestId: message.requestId, result, error },
             }),
         );
+      if (message.type === "bot.knowledge.request" && isStandingIntentRequest(message.request)) {
+        // Owner session only (Viewers fail `allows`); never reachable from an agent.
+        const request = message.request;
+        if (!allows("standingIntents")) return Promise.reject(new Error("BOT_KNOWLEDGE_DENIED"));
+        return ports.services!.standingIntents!.execute(access(), request).then(
+          (result) => {
+            if (!signal.aborted && allows("standingIntents"))
+              ports.emit({
+                type: "bot.knowledge.response",
+                payload: { requestId: message.requestId, result, error: null },
+              });
+            return undefined;
+          },
+          (error: unknown) => {
+            if (!signal.aborted)
+              ports.emit({
+                type: "bot.knowledge.response",
+                payload: {
+                  requestId: message.requestId,
+                  result: null,
+                  error: failure(error, "BOT_KNOWLEDGE"),
+                },
+              });
+            return undefined;
+          },
+        );
+      }
       if (message.type === "bot.knowledge.request" && isPersonMemoryRequest(message.request)) {
         // Owner session only (Viewers fail `allows`); never reachable from an agent.
         const request = message.request;

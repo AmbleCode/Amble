@@ -15,15 +15,22 @@ rebuild controls. Supporting hosts offer Live/Bundled mode for Expo and expandab
 safe build issues. Source actions use the workspace's existing editor owner; connected
 Mac issues reveal the Mac workspace rather than the source computer's file.
 
-**Build on a Mac** selects an already-connected Mac and exact existing workspace.
-The connected-build feature reviews excluded local/private files, syncs admitted saved
-source and composes that Mac's real NativePreviewScreen. Local and Mac controls stay
-mounted when switching destinations; hidden controls pause their owned work. Missing
-Mac projects, dependencies, tools or grants retain their normal setup owners.
+The main Native preview gathers targets from the connected computers themselves. A
+connected Mac offers its iOS Simulator destinations and every connected computer offers
+its Android targets/emulators; host-level discovery reads bounded simulator/emulator
+inventories only, never physical devices. Choices carry the computer's name when more
+than one computer has targets. Selecting a connected target starts it on that computer:
+the existing connected-build path reviews excluded local/private files, syncs admitted
+saved source to the matching connected workspace and composes that host's native preview
+owner and authenticated viewer. There is no separate paired-Mac destination button or
+picker. Missing projects, matching workspaces, dependencies, tools or grants keep their
+normal setup owners, and the empty state names the missing piece: no native project,
+no connected Mac for an iOS project, or no simulator/emulator available.
 
-The connected **Review Publish on Mac** handoff uses StorePublishSheet with its
-`sourceLock="current-tree"` contract. This suppresses restoration of a saved branch
-for that handoff, preserves ordinary Publish preferences and keeps normal release
+Connected-target build readiness, **Export signed IPA** and **Review Publish on Mac**
+remain attached to the selected Mac target. The Publish handoff uses StorePublishSheet
+with its `sourceLock="current-tree"` contract. This suppresses restoration of a saved
+branch for that handoff, preserves ordinary Publish preferences and keeps normal release
 review/confirmation. Sync receipts describe files, not compiled provenance.
 See the [implementation and validation record](../../../../../../docs/implementation/capmac-build-workflows-20261023.md)
 for retained behavior, evidence and real Mac/installed-device limits.
@@ -96,10 +103,11 @@ negotiated feature support, connection and route visibility. No app starts or
 invitation is created during detection. Other-workspace and late responses
 cannot supply the current project's app state.
 
-`WorkspacePreviewPicker` accepts optional controlled visibility and `showTrigger`.
-The workspace keeps this owner mounted and opens it through More when a preview
-wrench would be irrelevant. Its existing source, local build model, choices,
-validation and launch owners remain intact. Hidden workspaces hide the sheet.
+`WorkspacePreviewPicker` is a controlled sheet with no trigger of its own. The
+workspace keeps this owner mounted and opens it from the Previews row of the
+header's workspace menu, on wide and compact headers alike, when the workspace
+has scripts. Its existing source, local build model, choices, validation and
+launch owners remain intact. Hidden workspaces hide the sheet.
 See the [header record](../../../../../../docs/implementation/contextual-header-20261016.md).
 
 ## Device-size catalog and custom templates (2026-10-11)
@@ -515,7 +523,7 @@ separate provenance audit reports 45 unreconciled files in the shared worktree, 
 the already-modified workspace screen; this is not release-source acceptance. Evidence:
 root `output/header-command-20260914-r0dwmT`. Installed clients were not rebuilt or replaced.
 
-The workspace header's preview-set button opens the Run and switch previews picker; the
+The workspace header's Previews menu row opens the Run and switch previews picker; the
 Studio preview rail does not carry its own, so one place owns selection.
 Mobile includes the picker in Previews and tools. Each named entry chooses either a browser
 app service with a responsive/fixed screen size, or an existing desktop app command.
@@ -834,7 +842,7 @@ tracked in root `output/preview-dimensions-20260914-7aepi2`. Installed builds ar
 
 Agent/Files use an underline selection in the dock; Checks is an icon action in the Studio/source
 header. Services, command editing, repair and expansion reuse existing owners. `useAppDiagnosis` is the shared mobile/desktop
-repair action and guards asynchronous completion against workspace changes. The product-navigation
+repair action and guards asynchronous completion against workspace changes. The toolbar diagnosis button only fills a message box and never sends it; "Ask agent to fix" a script still sends. The product-navigation
 module owns mobile tools composition; native viewing and authorized resume remain in client-preview.
 
 ### Additional display sizes
@@ -939,8 +947,9 @@ dismissing the picker preserves both owners' state and never runs a build.
 
 ## Guided review controls (v0.1.6 source)
 
-Both Full and Simplified retain the same chooser through an icon-only wrench,
-without the Try app or selected-source/status toolbar labels.
+Both Full and Simplified retain the same chooser through the Previews row in
+the workspace header menu, without the Try app or selected-source/status toolbar
+labels.
 Screenshot, help, stop and expansion
 retain their existing owners. Tests and Start commands share Development tools in
 Guided; the toolbar owns the test action's pending request guard outside the

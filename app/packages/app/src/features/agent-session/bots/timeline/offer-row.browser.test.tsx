@@ -11,14 +11,43 @@ const state = vi.hoisted(() => ({
   load: vi.fn(async () => undefined),
 }));
 vi.mock("../access", () => ({ useDotsAccess: () => state.allowed }));
-vi.mock("../host-capabilities", async (original) => ({
-  ...(await original<object>()),
-  requestBotsLiveBrowser: vi.fn(),
-}));
-vi.mock("../host-pages", async (original) => ({
-  ...(await original<object>()),
-  requestBotsPages: vi.fn(),
-}));
+// Plain stubs: loading the real module from inside its own mock hangs the browser on an import cycle.
+vi.mock("../host-capabilities", () =>
+  Object.fromEntries(
+    [
+      "supportsBotsLearning",
+      "supportsBotsComputer",
+      "supportsBotsLiveBrowser",
+      "supportsBotsTeachDrafts",
+      "supportsBotsOwnerApprovals",
+      "supportsBotsHostBrowser",
+      "supportsBotCloudDesktop",
+      "supportsBotsRuntime",
+      "supportsBotsResearch",
+      "supportsBotsSlackTools",
+      "requestBotsLearning",
+      "requestBotsComputer",
+      "requestBotsComputerPolicy",
+      "requestBotsComputerAutoReview",
+      "requestBotsLiveBrowser",
+      "requestBotsTeachDraft",
+      "requestBotDesktop",
+      "requestBotsOwnerApprovals",
+      "requestBotsRuntime",
+      "requestBotsResearch",
+      "requestBotsSlackTools",
+      "supportsBotsKnowledge",
+      "supportsBotsMemoryCuration",
+      "supportsBotsConnections",
+      "requestBotsKnowledge",
+      "requestBotAccess",
+      "supportsBotsAppMemory",
+      "requestBotsAppMemory",
+      "requestBotsConnections",
+    ].map((name) => [name, vi.fn()]),
+  ),
+);
+vi.mock("../host-pages", () => ({ supportsBotsPages: vi.fn(), requestBotsPages: vi.fn() }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
 // The card has its own tests; here it is a marker so only the row's gating is exercised.
 vi.mock("../check-ins", () => ({

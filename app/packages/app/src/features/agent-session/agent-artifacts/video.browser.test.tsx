@@ -24,7 +24,8 @@ const fixture = vi.hoisted(() => ({
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("./upload-audio-player", () => ({ UploadAudioPlayer: () => null }));
 vi.mock("@/components/markdown/renderer", () => ({ MarkdownRenderer: () => null }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
   useHostRuntimeClient: () => null,
   useHostRuntimeSnapshot: () => null,
@@ -32,7 +33,10 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeConnectionStatus: () => "online",
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => false }));
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useIsLocalDaemon: () => false,
+}));
 vi.mock("@/workspace/desktop-open-targets", () => ({
   useDesktopOpenTargets: () => ({ targets: [], isAvailable: false }),
   openDesktopTarget: vi.fn(),
@@ -53,7 +57,7 @@ vi.mock("./use-upload-preview", () => ({
     return { status: "idle" };
   },
 }));
-vi.mock("@/stores/session-store", () => {
+vi.mock("@/stores/session-store", async (importOriginal) => {
   const client = {
     isConnected: true,
     getConnectionRoute: () => fixture.route,
@@ -68,6 +72,7 @@ vi.mock("@/stores/session-store", () => {
     },
   };
   return {
+    ...(await importOriginal<Record<string, unknown>>()),
     useSessionStore: (selector: (store: unknown) => unknown) =>
       selector({
         sessions: { server: { client, serverInfo: { features: { uploadDownload: true } } } },

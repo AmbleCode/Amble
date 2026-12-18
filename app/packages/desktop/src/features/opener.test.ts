@@ -1,54 +1,119 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { describe, expect, it } from "vitest";
+import { mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createExternalProtocolPolicy } from "./external-protocol-policy.js";
+import { createExternalUrlOpener } from "./opener.js";
 
-import { createExternalUrlOpener } from "./opener";
+const tempDirs: string[] = [];
 
-describe("desktop opener", () => {
-  it("passes a canonical web URL to its external owner", async () => {
-    const opened: string[] = [];
-    const { open } = createExternalUrlOpener({
-      open: async (url) => {
-        opened.push(url);
+async function createTempPolicy(
+  prompt = vi.fn(async () => ({ allowed: false, alwaysAllow: false })),
+) {
+  const userDataPath = await mkdtemp(path.join(os.tmpdir(), "amble-opener-test-"));
+  tempDirs.push(userDataPath);
+  return {
+    prompt,
+    policy: createExternalProtocolPolicy({ userDataPath, prompt }),
+  };
+}
+
+afterEach(async () => {
+  await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+});
+
+function windowOpenDetails(
+  url: string,
+  postBody?: { contentType: string; data: Array<{ type: "rawData"; bytes: Buffer }> },
+) {
+  return {
+    url,
+    postBody,
+    frameName: "_blank",
+    features: "",
+    disposition: "new-window" as const,
+    referrer: { url: "https://example.com/", policy: "default" as const },
+  };
+}
+
+describe("desktop unified opener", () => {
+  it("opens web URLs, routes custom protocols through consent, routes internal lyre:// in-app, and ignores blocked URLs", async () => {
+    const openedExternal: string[] = [];
+    const openedInternal: Array<{ target: PaseoInternalLinkTarget; parentWindow: unknown }> = [];
+    const prompt = vi
+      .fn()
+      .mockResolvedValueOnce({ allowed: true, alwaysAllow: true })
+      .mockResolvedValueOnce({ allowed: false, alwaysAllow: false });
+    const { policy } = await createTempPolicy(prompt);
+    const parentWindow = { id: "win-a" } as never;
+
+    const opener = createExternalUrlOpener({
+      openExternal: async (url) => {
+        openedExternal.push(url);
       },
+      openInternal: async (target, options) => {
+        openedInternal.push({ target, parentWindow: options?.parentWindow ?? null });
+      },
+      policy,
     });
 
-    await open("https://example.com/docs#install");
+    // Web URL opens externally without prompting.
+    expect(await opener.open("https://example.com/docs#install")).toBe(true);
+    expect(openedExternal).toEqual(["https://example.com/docs#install"]);
+    expect(prompt).not.toHaveBeenCalled();
 
-    expect(opened).toEqual(["https://example.com/docs#install"]);
-  });
+    // Custom scheme prompts once, remembers vscode:, and opens externally.
+    expect(await opener.open("vscode://vscode-remote/ssh-remote+box/repo", { parentWindow })).toBe(
+      true,
+    );
+    expect(await opener.open("vscode://file/tmp/a.ts", { parentWindow })).toBe(true);
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(openedExternal).toEqual([
+      "https://example.com/docs#install",
+      "vscode://vscode-remote/ssh-remote+box/repo",
+      "vscode://file/tmp/a.ts",
+    ]);
 
-  it("passes a mail link to its external owner", async () => {
-    const opened: string[] = [];
-    const { open } = createExternalUrlOpener({
-      open: async (url) => {
-        opened.push(url);
+    // Cancelled custom scheme resolves false without throwing or calling openExternal.
+    expect(await opener.open("cursor://file/tmp/b.ts", { parentWindow })).toBe(false);
+    expect(prompt).toHaveBeenCalledTimes(2);
+    expect(openedExternal).toHaveLength(3);
+
+    // Navigable lyre:// URLs route internally to the sender window without prompting or touching OS.
+    expect(await opener.open("lyre://h/srv-1/agent/agent-2", { parentWindow })).toBe(true);
+    expect(await opener.open("lyre://settings/general", { parentWindow })).toBe(true);
+    expect(openedInternal).toEqual([
+      {
+        target: { kind: "agent", serverId: "srv-1", agentId: "agent-2" },
+        parentWindow,
       },
-    });
-
-    await open("mailto:support@lyrestudio.net?subject=Account%20deletion");
-
-    expect(opened).toEqual(["mailto:support@lyrestudio.net?subject=Account%20deletion"]);
-  });
-
-  it("does not hand non-web or relative URLs to the external owner", async () => {
-    const opened: string[] = [];
-    const { open } = createExternalUrlOpener({
-      open: async (url) => {
-        opened.push(url);
+      {
+        target: { kind: "route", route: "/settings/general" },
+        parentWindow,
       },
-    });
+    ]);
+    expect(openedExternal).toHaveLength(3);
 
+    // Hard-blocked, invalid, and unroutable lyre:// URLs resolve false cleanly.
     for (const input of [
       "file:///private/data",
       "javascript:alert(1)",
-      "paseo://settings",
+      "lyre://pair#offer=secret",
+      "paseo://app/chat",
+      "paseo://unknown",
+      "ms-msdt:/id%20PCWDiagnostic",
+      "intent://scan",
       "/docs",
       null,
     ]) {
-      await expect(open(input)).rejects.toThrow("Only web and mail links can open externally.");
+      expect(await opener.open(input), `expected false for ${String(input)}`).toBe(false);
     }
 
-    expect(opened).toEqual([]);
+    expect(openedExternal).toHaveLength(3);
+    expect(openedInternal).toHaveLength(2);
+    expect(prompt).toHaveBeenCalledTimes(2);
   });
 
   it.each([
@@ -57,34 +122,59 @@ describe("desktop opener", () => {
       url: "https://example.com/submit",
       postBody: {
         contentType: "application/x-www-form-urlencoded",
-        data: [{ type: "rawData" as const, bytes: Buffer.from("name=Paseo") }],
+        data: [{ type: "rawData" as const, bytes: Buffer.from("name=Amble") }],
       },
     },
-    { scenario: "a non-web popup", url: "about:blank" },
-    { scenario: "a mail popup", url: "mailto:someone@example.com" },
-  ])("refuses $scenario without handing it to the system browser", ({ url, postBody }) => {
+    { scenario: "an about:blank popup", url: "about:blank" },
+  ])("refuses $scenario without opening anything", async ({ url, postBody }) => {
     const opened: string[] = [];
-    const { handleWindowOpen } = createExternalUrlOpener({
-      open: async (externalUrl) => {
+    const { policy, prompt } = await createTempPolicy();
+    const opener = createExternalUrlOpener({
+      openExternal: async (externalUrl) => {
         opened.push(externalUrl);
       },
+      openInternal: async () => {},
+      policy,
     });
 
-    const result = handleWindowOpen(
-      {
-        url,
-        postBody,
-        frameName: "_blank",
-        features: "",
-        disposition: "new-window",
-        referrer: { url: "https://example.com/", policy: "default" },
-      },
-      (error) => {
-        throw error;
-      },
-    );
+    const result = opener.handleWindowOpen(windowOpenDetails(url, postBody), (error) => {
+      throw error;
+    });
 
     expect(result).toEqual({ action: "deny" });
     expect(opened).toEqual([]);
+    expect(prompt).not.toHaveBeenCalled();
+  });
+
+  it("handles window.open for custom schemes and internal lyre:// links without creating popups", async () => {
+    const openedExternal: string[] = [];
+    const openedInternal: PaseoInternalLinkTarget[] = [];
+    const prompt = vi.fn().mockResolvedValueOnce({ allowed: true, alwaysAllow: true });
+    const { policy } = await createTempPolicy(prompt);
+    const opener = createExternalUrlOpener({
+      openExternal: async (url) => {
+        openedExternal.push(url);
+      },
+      openInternal: async (target) => {
+        openedInternal.push(target);
+      },
+      policy,
+    });
+
+    expect(
+      opener.handleWindowOpen(windowOpenDetails("vscode://file/a.ts"), (error) => {
+        throw error;
+      }),
+    ).toEqual({ action: "deny" });
+    await vi.waitFor(() => expect(openedExternal).toEqual(["vscode://file/a.ts"]));
+
+    expect(
+      opener.handleWindowOpen(windowOpenDetails("lyre://h/s1/workspace/w1"), (error) => {
+        throw error;
+      }),
+    ).toEqual({ action: "deny" });
+    await vi.waitFor(() =>
+      expect(openedInternal).toEqual([{ kind: "workspace", serverId: "s1", workspaceId: "w1" }]),
+    );
   });
 });

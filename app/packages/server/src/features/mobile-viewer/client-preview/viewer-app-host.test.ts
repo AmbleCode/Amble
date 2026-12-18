@@ -23,6 +23,9 @@ test("a current host serves the viewers' app choice and keeps its access check",
     const features = ctx.client.getLastServerInfoMessage()?.features;
     expect(features?.viewerAppSelection).toBe(true);
     expect(features?.viewerAppBuildVersions).toBe(true);
+    // Shared Content is composed with the same host; no add-on runs here, so it offers nothing.
+    expect(features?.sharedContent).toBe(true);
+    await expect(ctx.client.getPreviewSharedContent(workspaceId)).resolves.toEqual([]);
     await expect(ctx.client.viewerApp({ workspaceId, operation: "get" })).resolves.toMatchObject({
       workspaceId,
       targets: [],

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   type BackPressSource,
@@ -143,6 +144,21 @@ describe("bottom sheet visibility tracker", () => {
     tracker.syncDesired({ visible: false });
     tracker.handleSheetIndexChange(-1);
     expect(closeCount()).toBe(0);
+  });
+
+  it("presents again after its body was unmounted for a wider window and mounted anew", () => {
+    const context = setup();
+    openSheet(context);
+
+    // The breakpoint change detaches the body's ref before the disabled state is synced.
+    context.tracker.attachController(null);
+    context.tracker.syncDesired({ visible: true, isEnabled: false });
+    const remounted = new FakeBottomSheet();
+    context.tracker.attachController(remounted);
+    context.tracker.syncDesired({ visible: true, isEnabled: true });
+
+    expect(remounted.events).toEqual([{ type: "present" }]);
+    expect(context.closeCount()).toBe(0);
   });
 
   it("reports a dismiss while visible as a close request", () => {

@@ -5,10 +5,16 @@ import {
 } from "@getpaseo/protocol/managed-voice";
 import type { Logger } from "pino";
 import { limitsForTier } from "../../account-billing/entitlements/tier-limits.js";
-import { GuestVoiceLedger } from "./guest-ledger.js";
 
 const FREE_VOICE = limitsForTier("free");
 const MAX_AUDIO_SAMPLES = FREE_VOICE.voiceMaxAudioSeconds * 48_000;
+const DAY_MS = 86_400_000;
+/**
+ * Speech on this computer has no daily allowance. The published `guest` usage shape still requires
+ * a positive `remainingMs` of at most five minutes before any app records, so this value never
+ * moves.
+ */
+const UNMETERED_REMAINING_MS = 300_000;
 
 export interface GuestVoiceInput {
   available(): boolean;
@@ -43,7 +49,6 @@ function audio(wav: Buffer): Buffer {
 }
 
 export function createGuestVoiceRuntime(deps: {
-  home: string;
   input: GuestVoiceInput;
   now?: () => number;
   logger?: Logger;
@@ -55,14 +60,6 @@ export function createGuestVoiceRuntime(deps: {
     logged.add(code);
     deps.logger.warn({ code }, "Signed-out voice unavailable; guest input stays disabled");
   };
-  let ledger: GuestVoiceLedger | null = null;
-  try {
-    ledger = new GuestVoiceLedger(deps.home);
-  } catch {
-    // Voice failure must not block local development; record the typed reason so a
-    // host whose guest ledger cannot open is diagnosable instead of silently mute.
-    logUnavailable("VOICE_LEDGER_UNAVAILABLE");
-  }
   let capability: ManagedVoiceCapability = managedVoiceUnavailable("VOICE_UNAVAILABLE");
   let job: AbortController | null = null;
   let generation = 0;
@@ -78,30 +75,23 @@ export function createGuestVoiceRuntime(deps: {
     // "local input not ready" is expected startup state, not a fault.
     const initial = !primed;
     primed = true;
-    let failure: string | null = null;
-    try {
-      if (!ledger) {
-        failure = "VOICE_LEDGER_UNAVAILABLE";
-        throw new Error(failure);
-      }
-      if (!deps.input.available()) {
-        failure = "VOICE_LOCAL_INPUT_UNAVAILABLE";
-        throw new Error(failure);
-      }
-      const usage = ledger.read(now());
+    if (deps.input.available()) {
+      const at = now();
+      const resetAt = (Math.floor(at / DAY_MS) + 1) * DAY_MS;
       capability = {
         version: 1,
-        code: usage.remainingMs > 0 ? "ready" : "VOICE_QUOTA_EXHAUSTED",
+        code: "ready",
         usage: {
-          ...usage,
           tier: "guest",
-          allowed: usage.remainingMs > 0,
+          remainingMs: UNMETERED_REMAINING_MS,
+          resetAt: new Date(resetAt).toISOString(),
+          allowed: true,
           maxAudioMs: 120_000,
-          expiresAt: new Date(Math.min(now() + 90_000, Date.parse(usage.resetAt))).toISOString(),
+          expiresAt: new Date(Math.min(at + 90_000, resetAt)).toISOString(),
         },
       };
-    } catch {
-      if (!initial) logUnavailable(failure ?? "VOICE_LEDGER_UNAVAILABLE");
+    } else {
+      if (!initial) logUnavailable("VOICE_LOCAL_INPUT_UNAVAILABLE");
       capability = managedVoiceUnavailable("VOICE_UNAVAILABLE");
     }
     for (const listener of listeners) listener();
@@ -131,7 +121,7 @@ export function createGuestVoiceRuntime(deps: {
       options: { language?: string; prompt?: string },
       signal: AbortSignal,
     ) {
-      if (closed || !ledger || !deps.input.available()) throw new Error("VOICE_UNAVAILABLE");
+      if (closed || !deps.input.available()) throw new Error("VOICE_UNAVAILABLE");
       if (signal.aborted) throw new Error("VOICE_CANCELLED");
       if (job) throw new Error("VOICE_BUSY");
       const pcm = audio(wav);
@@ -148,8 +138,7 @@ export function createGuestVoiceRuntime(deps: {
       const before = generation;
       job = abort;
       try {
-        ledger.charge(pcm.length / 2, now());
-        // No cloud provider, token or retry. Submitted duration remains charged on failure/cancel.
+        // No cloud provider, token or retry.
         const text = await deps.input.transcribe(pcm, options, abort.signal);
         if (closed || abort.signal.aborted || before !== generation)
           throw new Error("VOICE_CANCELLED");
@@ -187,7 +176,6 @@ export function createGuestVoiceRuntime(deps: {
       job?.abort();
       clearInterval(timer);
       if (publication) clearTimeout(publication);
-      ledger?.close();
       listeners.clear();
       capability = managedVoiceUnavailable("VOICE_UNAVAILABLE");
     },

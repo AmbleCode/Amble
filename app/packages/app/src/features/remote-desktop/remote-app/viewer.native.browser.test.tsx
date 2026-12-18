@@ -101,7 +101,8 @@ vi.mock("react-native-webview", async () => {
   });
   return { WebView };
 });
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => fixture.connected,
   useHostRuntimeSnapshot: () => ({ activeConnection: fixture.connection }),

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; script-src 'self'; style-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ask Amble</title>
+    <link rel="stylesheet" href="ask.css" />
+  </head>
+  <body>
+    <main>
+      <nav aria-label="What to ask about">
+        <button type="button" id="use-text">Highlighted text</button>
+        <button type="button" id="region">Draw a region</button>
+        <button type="button" id="windows">Pick a window</button>
+      </nav>
+      <p id="notice" role="status" hidden></p>
+      <div id="permissions" hidden></div>
+      <ul id="window-list" hidden></ul>
+      <section id="preview" hidden>
+        <header>
+          <span id="source"></span>
+          <button type="button" id="remove">Remove</button>
+        </header>
+        <textarea
+          id="text"
+          spellcheck="false"
+          aria-label="Text that will be sent"
+          hidden
+        ></textarea>
+        <div id="picture" hidden>
+          <canvas id="canvas" aria-label="Picture that will be sent"></canvas>
+        </div>
+        <p id="hint" class="hint"></p>
+      </section>
+      <p id="empty">Nothing is selected yet</p>
+      <form id="form">
+        <label for="question">Question</label>
+        <textarea
+          id="question"
+          rows="2"
+          maxlength="4000"
+          placeholder="What do you want to know?"
+        ></textarea>
+        <div class="row">
+          <select id="provider" aria-label="Provider"></select>
+          <select id="model" aria-label="Model"></select>
+          <button type="submit" id="send" class="primary">Send</button>
+        </div>
+        <p id="destination" class="hint"></p>
+      </form>
+      <section id="answer" hidden>
+        <header>
+          <span>Answer</span>
+          <button type="button" id="copy">Copy</button>
+        </header>
+        <pre id="answer-text"></pre>
+      </section>
+    </main>
+    <script src="ask.js"></script>
+  </body>
+</html>

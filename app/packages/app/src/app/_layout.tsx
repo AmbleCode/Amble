@@ -1,8 +1,15 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { AppLockGate } from "@/features/safety/app-lock";
+import { LiveReplyTracker } from "@/features/mobile-viewer/live-reply";
 import { useHardwareKeyboardPresent } from "@/keyboard";
 import { isHostLinkCancelled } from "@/runtime/host-confirmation";
 import { startConnectionRecovery } from "@/features/host-presence/connection-recovery";
 import { PetOverlayRoot, isPetOverlayWindow } from "@/features/agent-session/bots/shell/index";
+import {
+  isQuickAskWindow,
+  QuickAskListener,
+  QuickAskWindow,
+} from "@/features/navigation/desktop-background";
 import { StudioRootAdapter } from "@/features/app-development/vscode-studio/composition/root-adapter/index";
 import { LaunchScreen, useNativeSplashLaunchCommit } from "@/native-splash";
 import {
@@ -41,6 +48,7 @@ import { GestureDetector, GestureHandlerRootView } from "react-native-gesture-ha
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { AppearanceProvider } from "@/appearance/provider";
+import { AppBackgroundLayer } from "@/features/navigation/app-background/layer";
 import { CommandCenter } from "@/command-center/command-center";
 import { WorkspaceSwitcherHud } from "@/workspace-switcher";
 import { CommandCenterRootActions } from "@/command-center/root-registration";
@@ -86,6 +94,7 @@ import { KeyboardShortcutsDialog } from "@/components/keyboard-shortcuts-dialog"
 import { ChangelogHost } from "@/changelog";
 import { OnboardingHost } from "@/onboarding/onboarding-host";
 import { useIsSetupDecisionPending } from "@/onboarding/use-setup-decision-pending";
+import { SharedChatsHost } from "@/features/conversations/workspace-share/shared-chats-host";
 import { AppDiagnosticHost } from "@/components/app-diagnostic-host";
 import { AppearanceStyleBoundary } from "@/components/appearance-style-boundary";
 import { LeftSidebar } from "@/components/left-sidebar";
@@ -108,6 +117,7 @@ import { WorkspaceShortcutTargetsSubscriber } from "@/components/workspace-short
 import { FloatingPanelPortalHost } from "@/components/ui/floating-panel-portal";
 import { HostChooserModal, useHostChooser } from "@/hosts/host-chooser";
 import { HostConfirmationSheet } from "@/hosts/host-confirmation-sheet";
+import { ExternalProtocolPromptSheet } from "@/external-protocol";
 import { PluginExecutionApprovalSheet } from "@/plugins/execution-approval/sheet";
 import { HEADER_INNER_HEIGHT, useIsCompactFormFactor } from "@/constants/layout";
 import {
@@ -141,6 +151,7 @@ import {
   useSettingsRouteEntry,
   useSettingsSidebarPresentation,
 } from "@/navigation/settings-presentation";
+import { preloadSettingsRoute } from "@/features/navigation/settings-entry-route/preload";
 import { ThemedStack } from "@/navigation/themed-stack";
 import { shouldUseDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
 import { AgentNavigationListener } from "@/desktop/agent-navigation";
@@ -163,6 +174,7 @@ import { KeyboardShiftProvider } from "@/keyboard/shift";
 import { useCompactWebViewportZoomLock } from "@/hooks/use-compact-web-viewport-zoom-lock";
 import { useOpenProject } from "@/hooks/use-open-project";
 import { useAppSettings } from "@/hooks/use-settings";
+import { useSidebarHaptics } from "@/mobile-panels/sidebar-haptics";
 import { useOpenAgentListGesture } from "@/mobile-panels/gestures";
 import { MobilePanelsProvider, useIsMobilePanelActive } from "@/mobile-panels/provider";
 import {
@@ -183,6 +195,7 @@ import { usePanelStore, type LeftSidebarPresentation } from "@/stores/panel-stor
 import { flushDraftPersistStorage } from "@/stores/draft-store";
 import { getNextThemePreference, ICON_STROKE_WIDTH } from "@/styles/theme";
 import { useSessionStore } from "@/stores/session-store";
+import { sweepOrphanedWorkspaceDrafts } from "@/workspace-tabs/sweep-orphaned-drafts";
 import { WorkspaceLayoutModePublisher } from "@/workspace-tabs/layout-mode-publisher";
 import {
   isDetachedPanelWindow,
@@ -204,7 +217,6 @@ import {
   parseHostWorkspaceRouteFromPathname,
   parseServerIdFromPathname,
 } from "@/utils/host-routes";
-import { PluginCatalogSync } from "@/plugins/shell/index";
 import { NotificationOpenRouter } from "@/notification-open/react";
 import { ensureOsNotificationPermission } from "@/utils/os-notifications";
 import { readTestPairLink } from "@/utils/test-pair-link";
@@ -239,7 +251,6 @@ function ManagedDaemonSession({ daemon }: { daemon: HostProfile }) {
   return (
     <SessionProvider key={daemon.serverId} serverId={daemon.serverId} client={client}>
       <LegacyFavoriteProfileMigrationBootstrap serverId={daemon.serverId} client={client} />
-      <PluginCatalogSync serverId={daemon.serverId} client={client} />
     </SessionProvider>
   );
 }
@@ -345,6 +356,11 @@ function HostRuntimeBootstrapProvider({ children }: { children: ReactNode }) {
       stopRecovery();
       unbindAppState();
     };
+  }, []);
+
+  // Once per device: drafts left by versions that closed New Agent tabs without discarding them.
+  useEffect(() => {
+    void sweepOrphanedWorkspaceDrafts();
   }, []);
 
   const [isWaitingForHost, setIsWaitingForHost] = useState(true);
@@ -568,6 +584,7 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         desktopSidebarVisible,
       }),
     });
+  useSidebarHaptics(settings.sidebarHaptics);
   const applyPanelLayout = usePanelStore((state) => state.applyPanelLayout);
   // Publishes the layout to the store, which owns the panel targets each layout allows.
   useLayoutEffect(() => {
@@ -680,8 +697,10 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         <CommandCenter />
         <WorkspaceSwitcherHud />
         <AddProjectFlowHost />
+        <SharedChatsHost />
         <HostChooserModal />
         <HostConfirmationSheet />
+        <ExternalProtocolPromptSheet />
         <PluginExecutionApprovalSheet />
         <ProviderSettingsHost />
         <WorkspaceSetupDialog />
@@ -846,6 +865,7 @@ function ProvidersWrapper({ children }: { children: ReactNode }) {
         <PreviewScreenshotListener />
         <FaviconStatusSync />
         {children}
+        <AppBackgroundLayer />
       </VoiceProvider>
     </AppearanceProvider>
   );
@@ -1076,7 +1096,6 @@ function RootStack() {
         <Stack.Screen name="viewer" />
         <Stack.Screen name="remote-desktop" />
         <Stack.Screen name="settings/index" />
-        <Stack.Screen name="settings/[section]" />
         <Stack.Screen name="settings/hosts/index" />
         <Stack.Screen name="new" />
         <Stack.Screen name="open-project" />
@@ -1088,6 +1107,9 @@ function RootStack() {
         <Stack.Screen name="artifacts" />
         <Stack.Screen name="customize" />
       </Stack.Protected>
+      {/* Unguarded so a reload stays on the section while the desktop host starts; the route
+          itself holds the splash until then. */}
+      <Stack.Screen name="settings/[section]" />
       <Stack.Screen name="h/[serverId]" />
       <Stack.Screen name="settings/device-hosts/[serverId]" />
       <Stack.Screen name="settings/hosts/[serverId]/index" />
@@ -1123,6 +1145,7 @@ function AppShell() {
           <>
             <OpenProjectListener />
             <AgentNavigationListener />
+            <QuickAskListener />
           </>
         ) : null}
         <ReattachedPanelsListener />
@@ -1205,6 +1228,8 @@ function PreviewTree() {
           <RuntimeProviders>
             <AppShell />
           </RuntimeProviders>
+          <AppLockGate />
+          <LiveReplyTracker />
         </RootProviders>
       </AddHostProvider>
     </AgeAssuranceGate>
@@ -1232,6 +1257,14 @@ const sharedSnapshotStackOptions = { headerShown: false };
 
 export default function RootLayout() {
   const pathname = usePathname();
+  if (isQuickAskWindow()) {
+    // The Quick Ask window is one field: no host connection or routes.
+    return (
+      <AppearanceProvider>
+        <QuickAskWindow />
+      </AppearanceProvider>
+    );
+  }
   if (isPetOverlayWindow()) {
     // The pop-out pet window draws only the pet: no host connection, providers or routes.
     return <PetOverlayRoot />;
@@ -1255,6 +1288,9 @@ export default function RootLayout() {
 
 function NormalRootLayout() {
   useEffect(() => installWebScrollbarStyles(), []);
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") preloadSettingsRoute();
+  }, []);
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (nextState) => {
       if (nextState !== "active") {

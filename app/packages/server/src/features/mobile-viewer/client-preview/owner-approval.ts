@@ -11,6 +11,7 @@ import {
 import type { PrivatePreviewHost } from "./host.js";
 import { PreviewLaunchPolicySchema } from "./access.js";
 import type { PreviewTarget } from "./sessions.js";
+import { isSharedItemTarget } from "./shared-item-target.js";
 
 export const PreviewOwnerApprovalSchema = z
   .object({
@@ -30,6 +31,10 @@ export interface PreviewOwnerApprovalDependencies {
   nativeTargets?(): Promise<Array<PreviewTarget & { projectId: string; targetId: string }>>;
   streamSources?(): Promise<readonly { id: string; displayLabel?: string }[]>;
   offer(): unknown;
+  /** Records the owner's choice of one shared item; absent means items cannot be shared. */
+  sharedContent?: {
+    prepare(target: PreviewTarget, inUse: (target: PreviewTarget) => boolean): Promise<void>;
+  };
 }
 
 /** Shared local/remote issuance; only the caller's existing authority admits it. */
@@ -40,6 +45,7 @@ export async function approvePreviewInvitation(
   available?: (target: PreviewTarget) => Promise<boolean>,
 ): Promise<{ code: string; offer: unknown }> {
   assertAuthorized();
+  if (isSharedItemTarget(input)) return approveSharedItem(deps, input, assertAuthorized);
   const targets = await deps.targets();
   assertAuthorized();
   let nativeScope: NativePreviewGrantScope | undefined;
@@ -85,6 +91,42 @@ export async function approvePreviewInvitation(
       throw new Error("PREVIEW_TARGET_DENIED");
     streamScope = input.streamScope;
   }
+  return mintInvitation(deps, input, assertAuthorized, {
+    launchPolicy: nativeScope ? "attach-only" : input.launchPolicy,
+    nativeScope,
+    streamScope,
+  });
+}
+
+/** A shared item is watch-only: no start, stream, native or download grant can ride on it. */
+async function approveSharedItem(
+  deps: PreviewOwnerApprovalDependencies,
+  input: z.infer<typeof PreviewOwnerApprovalSchema>,
+  assertAuthorized: () => void,
+): Promise<{ code: string; offer: unknown }> {
+  if (input.nativeScope || input.streamScope || input.allowBuildDownloads)
+    throw new Error("PREVIEW_ACCESS_DENIED");
+  if (!deps.sharedContent) throw new Error("PREVIEW_TARGET_DENIED");
+  // Unreachable offers fail before anything is recorded.
+  deps.offer();
+  await deps.sharedContent.prepare(
+    { workspaceId: input.workspaceId, scriptName: input.scriptName },
+    (target) => deps.host.access.grantIdsFor(target).length > 0,
+  );
+  assertAuthorized();
+  return mintInvitation(deps, input, assertAuthorized, { launchPolicy: "attach-only" });
+}
+
+function mintInvitation(
+  deps: PreviewOwnerApprovalDependencies,
+  input: z.infer<typeof PreviewOwnerApprovalSchema>,
+  assertAuthorized: () => void,
+  scope: {
+    launchPolicy?: z.infer<typeof PreviewLaunchPolicySchema> | undefined;
+    nativeScope?: NativePreviewGrantScope | undefined;
+    streamScope?: PreviewStreamScope | undefined;
+  },
+): { code: string; offer: unknown } {
   // Resolve reachability before minting. The LAN bearer retains the invitation's
   // existing expiry, consumption and cancellation lifecycle.
   const offered = deps.offer();
@@ -92,9 +134,9 @@ export async function approvePreviewInvitation(
   const code = deps.host.access.approve(
     input.label,
     { workspaceId: input.workspaceId, scriptName: input.scriptName },
-    nativeScope ? "attach-only" : input.launchPolicy,
-    nativeScope,
-    streamScope,
+    scope.launchPolicy,
+    scope.nativeScope,
+    scope.streamScope,
     input.allowBuildDownloads,
   );
   const browserLanToken = deps.host.access.browserLanTokenFor(code);

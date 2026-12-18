@@ -407,7 +407,12 @@ export function createChordsScheduleGuard(
         }
         return { pause: false };
       }
-      if (run.manual || schedule.target.type !== "agent") return { pause: false };
+      if (
+        run.manual ||
+        schedule.target.type !== "agent" ||
+        (run.outcome === "failed" && run.error === "SCHEDULE_RUN_CANCELED")
+      )
+        return { pause: false };
       try {
         // Failure fatigue pauses; it never applies to a schedule that predates the guard.
         if (!(await isChordsMember(schedule)) || (await isExempt(schedule)))

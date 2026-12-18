@@ -12,6 +12,7 @@ import {
   Ellipsis,
   Globe,
   Import as ImportIcon,
+  MonitorPlay,
   PackageSearch,
   Settings,
 } from "lucide-react-native";
@@ -48,6 +49,7 @@ import { usePluginWorkspaceMenu } from "@/plugins";
 import { ComparisonMenuItem } from "@/features/agent-session/compare-implementations";
 import { PROJECT_CONTEXT_SHOWN } from "@/features/knowledge-and-memory/project-context/shown";
 import { WorkspaceToolsMenuItem } from "@/features/workspaces/workspace-management/menu-item";
+import { WorkspaceGitMenuItems } from "@/git/workspace-actions";
 
 const ThemedEllipsis = withUnistyles(Ellipsis);
 const ThemedArchive = withUnistyles(Archive);
@@ -56,6 +58,7 @@ const ThemedGlobe = withUnistyles(Globe);
 const ThemedImport = withUnistyles(ImportIcon);
 const ThemedSettings = withUnistyles(Settings);
 const ThemedPackageSearch = withUnistyles(PackageSearch);
+const ThemedMonitorPlay = withUnistyles(MonitorPlay);
 
 const mutedColorMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 
@@ -63,6 +66,7 @@ const MENU_NEW_BROWSER_ICON = <ThemedGlobe size={16} uniProps={mutedColorMapping
 const MENU_IMPORT_ICON = <ThemedImport size={16} uniProps={mutedColorMapping} />;
 const MENU_COPY_ICON = <ThemedCopy size={16} uniProps={mutedColorMapping} />;
 const MENU_ALERTS_ICON = <ThemedPackageSearch size={16} uniProps={mutedColorMapping} />;
+const MENU_PREVIEWS_ICON = <ThemedMonitorPlay size={16} uniProps={mutedColorMapping} />;
 const MENU_ARCHIVE_ICON = <ThemedArchive size={16} uniProps={mutedColorMapping} />;
 const MENU_SETTINGS_ICON = <ThemedSettings size={16} uniProps={mutedColorMapping} />;
 function WorkspaceHeaderMenuTriggerIcon() {
@@ -105,7 +109,8 @@ export interface WorkspaceHeaderWorkspaceActions {
   onOpenReviewPacket?: () => void;
   /** Present only when this computer can list dependency alerts for the project. */
   onOpenDependencyAlerts?: () => void;
-  /** Present only when this connection may publish the workspace. */
+  /** Present for a workspace with scripts; both header menus open the Previews sheet. */
+  onOpenPreviews?: () => void;
   /** Present only where the header has no Share app button and the app can be shared. */
   onOpenShareApp?: () => void;
   onCopyWorkspacePath: () => void;
@@ -122,6 +127,7 @@ function WorkspaceHeaderWorkspaceActionItems({
   onOpenProjectContext,
   onOpenReviewPacket,
   onOpenDependencyAlerts,
+  onOpenPreviews,
   onOpenShareApp,
   onCopyWorkspacePath,
   onCopyBranchName,
@@ -182,11 +188,17 @@ function WorkspaceHeaderWorkspaceActionItems({
           {t("workspace.header.actions.dependencyAlerts")}
         </DropdownMenuItem>
       ) : null}
+      {onOpenPreviews ? (
+        <DropdownMenuItem
+          testID="workspace-header-previews"
+          leading={MENU_PREVIEWS_ICON}
+          onSelect={onOpenPreviews}
+        >
+          {t("workspace.header.actions.previews")}
+        </DropdownMenuItem>
+      ) : null}
       {onOpenShareApp ? (
-        <ShareAppDropdownItem
-          label={t("workspace.header.actions.shareApp")}
-          onSelect={onOpenShareApp}
-        />
+        <ShareAppDropdownItem label={t("sharedContent.title")} onSelect={onOpenShareApp} />
       ) : null}
       {showWorkspaceSetup ? (
         <>
@@ -285,6 +297,7 @@ export interface WorkspaceHeaderMenuMobileProps extends WorkspaceHeaderWorkspace
   onExitFocusMode?: () => void;
   normalizedServerId: string;
   normalizedWorkspaceId: string;
+  workspaceDirectory: string | null;
   scripts: UseWorkspaceScriptsMenuPagesInput;
   showCreateBrowserTab: boolean;
   createTerminalDisabled: boolean;
@@ -303,6 +316,7 @@ export interface WorkspaceHeaderMenuMobileProps extends WorkspaceHeaderWorkspace
 export function WorkspaceHeaderMenuMobile({
   normalizedServerId,
   normalizedWorkspaceId,
+  workspaceDirectory,
   scripts,
   showCreateBrowserTab,
   createTerminalDisabled,
@@ -394,6 +408,13 @@ export function WorkspaceHeaderMenuMobile({
                 : "workspace.tabs.actions.maximizePane",
             )}
           </DropdownMenuItem>
+        ) : null}
+        {workspaceDirectory ? (
+          <WorkspaceGitMenuItems
+            serverId={normalizedServerId}
+            workspaceId={normalizedWorkspaceId}
+            cwd={workspaceDirectory}
+          />
         ) : null}
         {scriptsMenu.trigger}
         {pluginMenu.rows}

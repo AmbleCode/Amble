@@ -7,7 +7,9 @@ import {
   useMemo,
   useState,
   type ComponentProps,
+  type CSSProperties,
   type MouseEvent,
+  type ReactNode,
 } from "react";
 import type {
   CodeBlockRendererProps,
@@ -15,9 +17,14 @@ import type {
   MarkdownRenderers,
 } from "react-native-enriched-markdown";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { buildInternalLinkRoute } from "@getpaseo/protocol/internal-link";
+import { classifyLink } from "@getpaseo/protocol/link-classification";
 import { AssistantFileLinkMenu } from "@/assistant-file-links";
+import { parseFileProtocolUrl } from "@/assistant-file-links/parse";
 import { MARKDOWN_COPY_RECOGNIZED_LINK_ATTRIBUTE } from "@/assistant-selection-copy/markup";
+import { getIsElectron } from "@/constants/platform";
 import { useStableEvent } from "@/hooks/use-stable-event";
+import { isHttpUrl } from "@/utils/http-url";
 import { isSafeMarkdownLink } from "./link-safety";
 import { useForgeShorthand } from "@/git/forge-shorthand";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
@@ -28,6 +35,13 @@ import { MermaidFence } from "./fence/mermaid";
 import { isRecognizedLink, markdownLinkSource } from "./source";
 import { PENDING_MARKDOWN_LINK } from "./streaming";
 import { MarkdownStreamingContext } from "./streaming-context";
+import {
+  MarkdownMathContext,
+  MATH_FENCE_LANGUAGE,
+  MATH_LINK_SCHEME,
+  MathFormula,
+  type MarkdownMath,
+} from "./math";
 import { WebBlockquote } from "./quote-block.web";
 
 const ThemedCodeBlock = withUnistyles(HighlightedCodeBlock);
@@ -39,8 +53,41 @@ const codeStyle = (theme: Theme) => ({
   },
   textStyle: { backgroundColor: theme.colors.surface2, padding: 12, borderRadius: 8 },
 });
+/** The formula a placeholder stands for, or nothing for an ordinary link or code block. */
+function placeholderFormula(math: MarkdownMath, index: string) {
+  return /^\d+$/.test(index) ? math.formulas[Number(index)] : undefined;
+}
+
+// A formula on its own lines has no paragraph around it to take its size and colour from.
+const mathBlockStyle = (compact: boolean, muted: boolean) => (theme: Theme) => ({
+  textStyle: {
+    fontSize: compact ? theme.fontSize.base : theme.fontSize.content,
+    color: muted ? theme.colors.foregroundMuted : theme.colors.foreground,
+  },
+});
+// Not named `style`: the theming wrapper keeps that prop for itself and will not map it.
+const ThemedMathBlock = withUnistyles(function MathBlockText({
+  textStyle,
+  children,
+}: {
+  textStyle?: CSSProperties;
+  children: ReactNode;
+}) {
+  return <div style={textStyle}>{children}</div>;
+});
+
 function WebCodeBlock({ code, language }: CodeBlockRendererProps) {
+  const math = useContext(MarkdownMathContext);
   if (language?.toLowerCase() === "mermaid") return <MermaidFence code={code} />;
+  const formula =
+    language === MATH_FENCE_LANGUAGE ? placeholderFormula(math, code.trim()) : undefined;
+  if (formula) {
+    return (
+      <ThemedMathBlock uniProps={mathBlockStyle(math.compact, math.muted)}>
+        <MathFormula {...formula} block />
+      </ThemedMathBlock>
+    );
+  }
   return <ThemedCodeBlock code={code} language={language} uniProps={codeStyle} />;
 }
 
@@ -60,16 +107,42 @@ function PendingWebLink({
 
 function WebLink(props: LinkRendererProps) {
   const streaming = useContext(MarkdownStreamingContext);
+  const math = useContext(MarkdownMathContext);
+  const formula = props.link.url.startsWith(MATH_LINK_SCHEME)
+    ? placeholderFormula(math, props.link.url.slice(MATH_LINK_SCHEME.length))
+    : undefined;
+  if (formula) return <MathFormula {...formula} block={false} />;
   if (streaming && props.link.url === PENDING_MARKDOWN_LINK) {
     return <PendingWebLink anchorProps={props.anchorProps}>{props.children}</PendingWebLink>;
   }
   return <InteractiveWebLink {...props} />;
 }
 
+function resolveWebAnchorHref(rawHref: string | undefined): string | undefined {
+  if (!rawHref) return undefined;
+  if (parseFileProtocolUrl(rawHref) || /^[A-Za-z]:[\\/]/.test(rawHref)) {
+    return rawHref;
+  }
+  const classified = classifyLink(rawHref);
+  if (classified.kind === "block") {
+    // Blocked schemes and unroutable lyre:// links become inert spans.
+    // Non-URL strings (reason === "invalid") stay intact for relative/workspace file paths.
+    return classified.reason === "invalid" ? rawHref : undefined;
+  }
+  if (classified.kind === "internal") {
+    // On plain browser Web, rewrite navigable lyre:// links to their in-app route so
+    // middle-click opens a new web tab instead of launching Desktop. On Electron,
+    // keep lyre:// so setWindowOpenHandler routes it through the desktop opener.
+    return getIsElectron() ? rawHref : buildInternalLinkRoute(classified.target);
+  }
+  return rawHref;
+}
+
 function InteractiveWebLink({ link, anchorProps, children }: LinkRendererProps) {
   const forgeShorthand = useForgeShorthand();
   // A forge reference like `#12` carries its web URL so hover, copy and new-tab opens work.
   const forgeUrl = link.sourceType === "text" ? forgeShorthand?.resolve(link.url) : null;
+  const resolvedHref = resolveWebAnchorHref(forgeUrl ?? anchorProps.href);
   const [hovered, setHovered] = useState(false);
   const handleMouseEnter = useCallback(() => setHovered(true), []);
   const handleMouseLeave = useCallback(() => setHovered(false), []);
@@ -77,17 +150,26 @@ function InteractiveWebLink({ link, anchorProps, children }: LinkRendererProps) 
     () => ({
       ...anchorProps.style,
       overflowWrap: "anywhere" as const,
-      ...(hovered ? LINK_HOVER_STYLE : null),
+      ...(hovered && resolvedHref !== undefined ? LINK_HOVER_STYLE : null),
     }),
-    [anchorProps.style, hovered],
+    [anchorProps.style, hovered, resolvedHref],
   );
   const onClick = useStableEvent((event: MouseEvent<HTMLAnchorElement>) => {
     event.stopPropagation();
     anchorProps.onClick?.(event);
   });
   const onAuxClick = useStableEvent((event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
     event.stopPropagation();
+    // A middle-click on a web address is the browser's own to handle. The desktop app allows
+    // no new window, so there it opens the way a click does. Every other link stays put.
+    if (event.button === 1 && isHttpUrl(forgeUrl ?? anchorProps.href ?? "")) {
+      if (getIsElectron()) {
+        event.preventDefault();
+        anchorProps.onClick?.(event);
+      }
+      return;
+    }
+    event.preventDefault();
   });
   // Selection copy pastes a link the app recognized as the text the reply showed.
   const recognized = isRecognizedLink(link);
@@ -108,10 +190,13 @@ function InteractiveWebLink({ link, anchorProps, children }: LinkRendererProps) 
   // Executable URL schemes render as plain text, never as an anchor. This stays after every
   // hook above so the hook order does not depend on the link.
   if (!isSafeMarkdownLink(link.url)) return children;
+  if (resolvedHref === undefined) {
+    return <span style={anchorStyle}>{children}</span>;
+  }
   const anchor = (
     <a
       {...copyAnchorProps}
-      href={forgeUrl ?? anchorProps.href}
+      href={resolvedHref}
       style={anchorStyle}
       onClick={onClick}
       onAuxClick={onAuxClick}

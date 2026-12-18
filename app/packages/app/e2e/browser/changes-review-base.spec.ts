@@ -3,11 +3,17 @@ import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Page } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { createTempGitRepo } from "../support/helpers/workspace";
 import { getServerId } from "../support/helpers/server-id";
 import { getE2EDaemonPort } from "../support/helpers/daemon-port";
-import { openChangesPanel, waitForWorkspaceTabsVisible } from "../support/helpers/workspace-tabs";
+import {
+  ensureExplorerSidebar,
+  openChangesPanel,
+  openChangesTreePanel,
+  waitForWorkspaceTabsVisible,
+} from "../support/helpers/workspace-tabs";
 import { buildHostWorkspaceRoute } from "../../src/utils/host-routes";
 
 test.use({
@@ -34,13 +40,23 @@ async function isolate(page: Page) {
   // Allowed sockets use the real host transport with no rewritten or synthetic frames.
 }
 
+function diffFontSize(panel: Locator): Promise<number> {
+  return panel
+    .getByTestId("git-diff-canvas")
+    .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+}
+
 for (const theme of ["light", "dark"] as const) {
   test(`Changes retains base-scoped feedback and recovers a missing base in ${theme}`, async ({
     page,
+    context,
     e2eWorkerClient,
     e2eWorker,
   }, info) => {
+    // Each theme reloads four times and takes 44-50 s on CI, too close to the 60 s default.
+    test.setTimeout(150_000);
     await isolate(page);
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const file = "reviewed.ts";
     const repo = await createTempGitRepo("review-base-", {
       files: [{ path: file, content: "export const value = 0;\n" }],
@@ -92,23 +108,61 @@ for (const theme of ["light", "dark"] as const) {
       await waitForWorkspaceTabsVisible(page);
       await openChangesPanel(page);
       const panel = page.getByTestId("working-diff-panel").filter({ visible: true }).first();
+      // The comparison controls live in the Changes tree; the diff and its review live in the pane.
+      const tree = page.getByTestId("changes-tree-panel").filter({ visible: true });
+      const baseTrigger = tree.getByTestId("review-base-trigger");
       const choose = async (ref: string) => {
-        await panel.getByTestId("review-base-trigger").click();
+        await baseTrigger.click();
         await page.getByTestId(`review-base-option-${ref}`).click();
       };
-      // Preference selection must leave the existing dirty-default mode untouched.
+      const comparison = tree.getByTestId("changes-diff-status-trigger");
+      // The view choice is not saved: every load starts on All changes.
+      const selectCommitted = async () => {
+        await expect(comparison).toContainText("All changes");
+        await comparison.click();
+        await page.getByTestId("changes-diff-mode-committed").click();
+        await expect(comparison).toContainText("Committed");
+      };
+      const reopenCommitted = async () => {
+        await page.reload();
+        await waitForWorkspaceTabsVisible(page);
+        await openChangesTreePanel(page);
+        // Restore the existing open pane even when the unavailable comparison has no file entry.
+        await expect(panel).toBeVisible({ timeout: 30_000 });
+        await selectCommitted();
+      };
+      // The base chooser belongs to the Committed view, so the default view offers none.
+      // Choosing a base leaves the chosen view alone.
+      await expect(comparison).toContainText("All changes");
+      await expect(baseTrigger).toHaveCount(0);
+      await selectCommitted();
       await choose("refs/heads/main");
-      await expect(panel.getByTestId("changes-diff-status-trigger")).toContainText("Uncommitted");
-      await panel.getByTestId("changes-diff-status-trigger").click();
-      await page.getByTestId("changes-diff-mode-committed").click();
+      await expect(comparison).toContainText("Committed");
       const body = panel.getByTestId("diff-file-0-body");
-      await expect(body).toContainText("export const value = 0;", { timeout: 30_000 });
+      // The diff is painted on a canvas, so read the base side's removed line through Copy line.
+      const readClipboard = () => page.evaluate(() => navigator.clipboard.readText());
+      const expectBaseLine = async (contents: string) => {
+        await expect(async () => {
+          await page.keyboard.press("Escape");
+          await page.evaluate(() => navigator.clipboard.writeText(""));
+          const bounds = await body.boundingBox();
+          if (!bounds) throw new Error("Comparison diff did not settle");
+          const fontSize = await diffFontSize(panel);
+          // Rows are the hunk header, the removed line, then the added line.
+          await page.mouse.click(bounds.x + 120, bounds.y + Math.round(fontSize * 1.5) * 1.5, {
+            button: "right",
+          });
+          const copyLine = page.getByRole("menuitem", { name: "Copy line", exact: true });
+          await expect(copyLine).toBeEnabled({ timeout: 1000 });
+          await copyLine.click();
+          await expect.poll(readClipboard, { timeout: 1000 }).toBe(contents);
+        }).toPass({ timeout: 30_000 });
+      };
+      await expectBaseLine("export const value = 0;");
       const addComment = async (comment: string) => {
         const bounds = await body.boundingBox();
         if (!bounds) throw new Error("Comparison diff did not settle");
-        const fontSize = await panel
-          .getByTestId("git-diff-canvas")
-          .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+        const fontSize = await diffFontSize(panel);
         await page.mouse.move(bounds.x + 20, bounds.y + Math.round(fontSize * 1.5) * 2.5);
         await page.getByRole("button", { name: "Add review comment", exact: true }).click();
         // The same accessible controls serve the wide inline editor and compact sheet.
@@ -129,7 +183,7 @@ for (const theme of ["light", "dark"] as const) {
       // This count comes from the real attachment projection. No agent is created or sent a turn.
       await expectFeedback(1);
       await choose("refs/heads/checkpoint");
-      await expect(body).toContainText("export const value = 1;", { timeout: 30_000 });
+      await expectBaseLine("export const value = 1;");
       await expect(panel.getByText("Retain this review for main", { exact: true })).toHaveCount(0);
       await addComment("Retain this review for checkpoint");
       await expectFeedback(1);
@@ -139,22 +193,19 @@ for (const theme of ["light", "dark"] as const) {
         panel.getByText("Retain this review for checkpoint", { exact: true }),
       ).toHaveCount(0);
       await expectFeedback(1);
-      await page.reload();
-      await waitForWorkspaceTabsVisible(page);
-      await openChangesPanel(page);
-      await expect(panel.getByTestId("review-base-trigger")).toHaveAccessibleName(
-        "Comparison base: refs/heads/main",
-      );
+      await reopenCommitted();
+      await expect(baseTrigger).toHaveAccessibleName("Comparison base: refs/heads/main");
       await expect(panel.getByText("Retain this review for main", { exact: true })).toBeVisible();
       await expectFeedback(1);
       await page.screenshot({ path: info.outputPath(`review-base-${theme}-desktop.png`) });
       // Both adaptive presentations use the same selection and draft owners.
       await page.setViewportSize({ width: 390, height: 844 });
-      await expect(panel.getByTestId("review-base-trigger")).toBeVisible();
+      const explorer = await ensureExplorerSidebar(page);
+      await openChangesTreePanel(page);
+      await expect(baseTrigger).toBeVisible();
       await choose("refs/heads/checkpoint");
-      await expect(panel.getByTestId("review-base-trigger")).toHaveAccessibleName(
-        "Comparison base: refs/heads/checkpoint",
-      );
+      await expect(baseTrigger).toHaveAccessibleName("Comparison base: refs/heads/checkpoint");
+      await explorer.getByTestId("workspace-explorer-toggle").click();
       await expect(
         panel.getByText("Retain this review for checkpoint", { exact: true }),
       ).toBeVisible();
@@ -163,30 +214,21 @@ for (const theme of ["light", "dark"] as const) {
       // Removing only the disposable fixture ref exercises real host rejection after reload.
       git(["branch", "-D", "checkpoint"]);
       await page.setViewportSize({ width: 1180, height: 900 });
-      await page.reload();
-      await waitForWorkspaceTabsVisible(page);
-      // Restore the existing open pane even when the unavailable comparison has no file entry.
-      await expect(panel).toBeVisible({ timeout: 30_000 });
-      await expect(panel.getByTestId("review-base-trigger")).toHaveAccessibleName(
-        "Comparison base: refs/heads/checkpoint",
-      );
+      await reopenCommitted();
+      await expect(baseTrigger).toHaveAccessibleName("Comparison base: refs/heads/checkpoint");
       await expect(panel.getByText(/The comparison branch is unavailable\./u)).toBeVisible();
       await expect(body).toHaveCount(0);
       await expectFeedback(0);
       await page.screenshot({ path: info.outputPath(`review-base-${theme}-missing.png`) });
       await choose("workspace-base");
-      await expect(panel.getByTestId("review-base-trigger")).toHaveAccessibleName(
-        "Comparison base: main",
-      );
-      await expect(body).toContainText("export const value = 0;", { timeout: 30_000 });
+      await expect(baseTrigger).toHaveAccessibleName("Comparison base: main");
+      await expectBaseLine("export const value = 0;");
       await expect(panel.getByText(/The comparison branch is unavailable\./u)).toHaveCount(0);
       // Restoring the fixture ref and explicitly choosing it recovers its own saved feedback.
       git(["branch", "checkpoint", checkpoint]);
-      await page.reload();
-      await waitForWorkspaceTabsVisible(page);
-      await expect(panel).toBeVisible({ timeout: 30_000 });
+      await reopenCommitted();
       await choose("refs/heads/checkpoint");
-      await expect(body).toContainText("export const value = 1;", { timeout: 30_000 });
+      await expectBaseLine("export const value = 1;");
       await expect(
         panel.getByText("Retain this review for checkpoint", { exact: true }),
       ).toBeVisible();

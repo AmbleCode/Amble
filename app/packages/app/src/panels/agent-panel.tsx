@@ -21,8 +21,14 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet as RNStyleSheet, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { ContextHandoffNotice } from "@/features/conversations/context-handoff";
+import {
+  readSideChatAnchorText,
+  SideChatAnchorBanner,
+  useSideChatDraftStore,
+} from "@/features/conversations/side-chat";
 import { ConversationAgentGoal } from "@/features/agent-session/agent-goals";
 import { AgentBrowserPreview } from "@/features/agent-session/agent-browser-preview";
+import { AgentDesktopPreview } from "@/features/agent-session/agent-desktop-preview";
 import invariant from "tiny-invariant";
 import { shallow, useShallow } from "zustand/shallow";
 import { useStoreWithEqualityFn } from "zustand/traditional";
@@ -33,7 +39,7 @@ import { ArchivedAgentCallout } from "@/components/archived-agent-callout";
 import { ComposerDock } from "@/composer/dock";
 import { FileDropZone } from "@/components/file-drop/file-drop-zone";
 import { useRetainedPanelActive } from "@/components/retained-panel";
-import { ManagerConversation, ManagerReturn } from "@/features/manager-suite/manager/project/index";
+import { ConversationFrame } from "@/panels/conversation-frame";
 import { RetainedChatContent } from "./retained-chat-content";
 import { Composer } from "@/composer";
 import { AgentCommandsProvider } from "@/agent-commands";
@@ -64,6 +70,10 @@ import { COMPACT_CONTENT_WIDTH, useIsCompactFormFactor } from "@/constants/layou
 import { isWeb } from "@/constants/platform";
 import { hasSoftwareKeyboard } from "@/keyboard";
 import { useAgentAttentionClear } from "@/hooks/use-agent-attention-clear";
+import {
+  dismissChatNotifications,
+  useDismissWhileViewing,
+} from "@/features/navigation/notifications/delivered";
 import { useAgentInputDraft, type AgentInputDraft } from "@/composer/draft/input-draft";
 import {
   type AgentScreenAgent,
@@ -107,7 +117,7 @@ import { type DraftConversation, useDraftTimeline } from "@/composer/draft/timel
 import { arrangePillsAroundList } from "@/composer/pills-around-list";
 import { AgentTracks } from "@/panels/agent-tracks";
 import { OverlayDismissalScope } from "@/components/ui/overlay-dismissal";
-import { ParentAgentCallout, useParentAgentId } from "@/subagents/parent";
+import { ParentAgentCallout, useParentAgentAddress } from "@/subagents/parent";
 import { useCreateFlowStore } from "@/stores/create-flow-store";
 import { buildDraftStoreKey, generateDraftId } from "@/stores/draft-keys";
 import {
@@ -365,7 +375,7 @@ function resolveConversationAgentId(target: ConversationTarget): string | undefi
  * first prompt creates the agent and the tab retargets. The agent gates are idle for a draft.
  */
 export function AgentConversationPanel() {
-  const { serverId, workspaceId, target, openFileInWorkspace } = usePaneContext();
+  const { serverId, workspaceId, tabId, target, openFileInWorkspace } = usePaneContext();
   const { isInteractive } = usePaneFocus();
   invariant(
     target.kind === "agent" || target.kind === "draft",
@@ -384,14 +394,14 @@ export function AgentConversationPanel() {
 
   return (
     <RetainedChatContent>
-      {target.kind === "agent" ? (
-        <ManagerConversation serverId={serverId} workspaceId={workspaceId} agentId={target.agentId}>
-          <ManagerReturn serverId={serverId} agentId={target.agentId} />
-          {content}
-        </ManagerConversation>
-      ) : (
-        content
-      )}
+      <ConversationFrame
+        serverId={serverId}
+        workspaceId={workspaceId}
+        tabId={tabId}
+        agentId={target.kind === "agent" ? target.agentId : undefined}
+      >
+        {content}
+      </ConversationFrame>
     </RetainedChatContent>
   );
 }
@@ -857,6 +867,12 @@ function ChatAgentContent({
     focusRequest,
     onError: reportAttentionError,
   });
+  useDismissWhileViewing(serverId, agentId, isPaneFocused);
+  const { clearOnPromptSend } = attentionController;
+  const handlePromptSend = useCallback(() => {
+    clearOnPromptSend();
+    if (agentId) void dismissChatNotifications({ serverId, agentId });
+  }, [clearOnPromptSend, serverId, agentId]);
   const isArchivingCurrentAgent = Boolean(agentId && isArchivingAgent({ serverId, agentId }));
 
   const isInitializing = agentId ? isInitializingFromMap : false;
@@ -1106,10 +1122,27 @@ function ChatAgentContent({
       cwd={agentState.cwd ?? ""}
       retryTimelineSync={retryTimelineSync}
       onAttentionInputFocus={attentionController.clearOnInputFocus}
-      onAttentionPromptSend={attentionController.clearOnPromptSend}
+      onAttentionPromptSend={handlePromptSend}
       onOpenWorkspaceFile={onOpenWorkspaceFile}
     />
   );
+}
+
+function useSideChatAnchorText(
+  serverId: string,
+  agentId: string,
+  draft: DraftConversation | null,
+): string {
+  const draftAnchorText = useSideChatDraftStore((state) =>
+    draft ? (state.draftsById[draft.draftId]?.anchorText ?? "") : "",
+  );
+  const agentAnchorText = useSessionStore((state) => {
+    if (draft) return "";
+    const session = state.sessions[serverId];
+    const current = session?.agents?.get(agentId) ?? session?.agentDetails?.get(agentId);
+    return readSideChatAnchorText(current?.labels) ?? "";
+  });
+  return draft ? draftAnchorText : agentAnchorText;
 }
 
 const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
@@ -1197,7 +1230,10 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
     [focusRestoredComposer, streamViewRef],
   );
   const hasAgentComposer = showsComposer && hasActiveComposer && !draft;
-  const parentAgentId = useParentAgentId(serverId, agentId);
+  const { agentId: parentAgentId, serverId: parentServerId } = useParentAgentAddress(
+    serverId,
+    agentId,
+  );
   // With a composer the parent is a pill above it; without one, the box takes the composer's place.
   const parentPillAgentId = showsComposer ? parentAgentId : null;
   const rawAgentInputDraft = useAgentInputDraft({
@@ -1250,7 +1286,11 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
     ],
   );
   const parentCallout = parentAgentId ? (
-    <ParentAgentCallout serverId={serverId} parentAgentId={parentAgentId} />
+    <ParentAgentCallout
+      serverId={serverId}
+      parentAgentId={parentAgentId}
+      parentServerId={parentServerId}
+    />
   ) : null;
   const agentComposerSection = showsComposer ? (
     <RenderProfile id={`AgentComposerSection:${agentId}`}>
@@ -1297,6 +1337,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
     return false;
   }, [onAttentionInputFocus]);
   const pillsPosition = useSettings((settings) => settings.composerPillsPosition);
+  const [trackBarHeight, setTrackBarHeight] = useState(0);
   const agentTracks =
     hasActiveComposer && !draft ? (
       <AgentTracks
@@ -1304,7 +1345,9 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
         workspaceId={workspaceId}
         agentId={agentId}
         parentAgentId={parentPillAgentId}
+        parentServerId={parentServerId}
         placement={pillsPosition}
+        onHeightChange={setTrackBarHeight}
       />
     ) : null;
   const streamSection = (
@@ -1321,11 +1364,13 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
         revealInitialHistory={hasCachedHistory || showHistorySyncError}
         onInitialHistoryVisibilityChange={handleInitialHistoryVisibilityChange}
         hasActiveComposer={hasActiveComposer}
+        trackBarHeight={trackBarHeight}
         toast={toastApi}
         onOpenWorkspaceFile={onOpenWorkspaceFile}
       />
     </RenderProfile>
   );
+  const sideChatAnchorText = useSideChatAnchorText(serverId, agentId, draft);
   const streamContent = (
     <View
       style={animatedStaticStyles.content}
@@ -1333,6 +1378,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
       onStartShouldSetResponderCapture={handleAttentionInteraction}
     >
       <ContextHandoffNotice serverId={serverId} agentId={agentId} />
+      <SideChatAnchorBanner anchorText={sideChatAnchorText} />
       {draft ? null : <ConversationAgentGoal serverId={serverId} agentId={agentId} />}
       {showsComposer ? null : <SheetAgentFacts serverId={serverId} agentId={agentId} />}
       {arrangePillsAroundList(pillsPosition, agentTracks, streamSection)}
@@ -1381,6 +1427,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
       textSource={agentInputDraft.textSource}
       setText={agentInputDraft.replaceText}
       onRewindComplete={handleRewindComplete}
+      canQuote={hasAgentComposer}
     >
       {hasAgentComposer ? (
         <RewindCommandCenterRegistration
@@ -1561,6 +1608,7 @@ const AgentStreamSection = memo(function AgentStreamSection({
   revealInitialHistory,
   onInitialHistoryVisibilityChange,
   hasActiveComposer,
+  trackBarHeight,
   toast,
   onOpenWorkspaceFile,
 }: {
@@ -1575,6 +1623,7 @@ const AgentStreamSection = memo(function AgentStreamSection({
   revealInitialHistory: boolean;
   onInitialHistoryVisibilityChange?: (visible: boolean) => void;
   hasActiveComposer: boolean;
+  trackBarHeight: number;
   toast: ReturnType<typeof useToastHost>["api"];
   onOpenWorkspaceFile?: (request: WorkspaceFileOpenRequest) => void;
 }) {
@@ -1585,10 +1634,12 @@ const AgentStreamSection = memo(function AgentStreamSection({
   // Pills on top of the list sit in the layout, so nothing floats over the transcript's tail.
   const pillsAtBottom = useSettings((settings) => settings.composerPillsPosition === "bottom");
   const bottomOverlayTailClearance =
-    hasActiveComposer && pillsAtBottom ? resolveComposerTrackTailClearance(isCompactFormFactor) : 0;
+    hasActiveComposer && pillsAtBottom
+      ? resolveComposerTrackTailClearance(isCompactFormFactor, trackBarHeight)
+      : 0;
   const bottomOverlayControlClearance =
     hasActiveComposer && pillsAtBottom
-      ? resolveComposerTrackControlClearance(isCompactFormFactor)
+      ? resolveComposerTrackControlClearance(isCompactFormFactor, trackBarHeight)
       : 0;
   const streamItemsRaw = useAgentStreamTail(serverId, agentId);
   const pendingMessageSubmissions = useSessionStore(
@@ -1890,6 +1941,7 @@ function ActiveAgentComposer({
   return (
     <View style={animatedStaticStyles.inputAreaWrapper} onLayout={onInputAreaLayout}>
       <AgentBrowserPreview serverId={serverId} agentId={agentId} />
+      <AgentDesktopPreview serverId={serverId} agentId={agentId} />
       <Composer
         agentId={agentId}
         serverId={serverId}

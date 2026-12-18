@@ -42,6 +42,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
 import { WORKSPACE_SECONDARY_HEADER_HEIGHT, useIsCompactFormFactor } from "@/constants/layout";
 import { CONTROL_HEIGHTS } from "@/components/ui/control-geometry";
+import { mapLayout } from "@/components/ui/control-sizing";
+import { WEB_SCROLLBAR_SIZE_PX } from "@/styles/web-scrollbar";
 import type { ShortcutKey } from "@/utils/format-shortcut";
 import { Shortcut } from "@/components/ui/shortcut";
 import { useWorkspaceTabLayout } from "@/screens/workspace/use-workspace-tab-layout";
@@ -1072,6 +1074,27 @@ export function WorkspaceDesktopTabsRow(props: WorkspaceDesktopTabsRowProps) {
   );
 }
 
+/** An overflowing web row grows to carry the themed scrollbar beneath its chips. */
+function tabsRowPresentation({
+  onSidebar,
+  isCompact,
+  overflowing,
+}: {
+  onSidebar: boolean;
+  isCompact: boolean;
+  overflowing: boolean;
+}) {
+  const showsScrollbar = isWeb && !isCompact && overflowing;
+  return {
+    showsScrollbar,
+    style: [
+      styles.tabsContainer,
+      onSidebar && styles.tabsContainerSidebar,
+      showsScrollbar && styles.tabsContainerScrollbar,
+    ],
+  };
+}
+
 function ResolvedWorkspaceDesktopTabsRow({
   host = "main",
   launchPurpose = "primary",
@@ -1420,9 +1443,15 @@ function ResolvedWorkspaceDesktopTabsRow({
     [layout.requiresHorizontalScrollFallback],
   );
 
+  const rowPresentation = tabsRowPresentation({
+    onSidebar,
+    isCompact,
+    overflowing: layout.requiresHorizontalScrollFallback,
+  });
+
   const row = (
     <View
-      style={[styles.tabsContainer, onSidebar && styles.tabsContainerSidebar]}
+      style={rowPresentation.style}
       testID="workspace-tabs-row"
       dataSet={{
         workspaceTabRow: buildHostWorkspaceRoute(normalizedServerId, normalizedWorkspaceId),
@@ -1458,7 +1487,7 @@ function ResolvedWorkspaceDesktopTabsRow({
           testID="workspace-tabs-scroll"
           style={tabsScrollStyle}
           contentContainerStyle={styles.tabsContent}
-          showsHorizontalScrollIndicator={false}
+          showsHorizontalScrollIndicator={rowPresentation.showsScrollbar}
           onLayout={tabScrollBoundary.onLayout}
           onContentSizeChange={tabScrollBoundary.onContentSizeChange}
           onScroll={tabScrollBoundary.onScroll}
@@ -1690,6 +1719,12 @@ const styles = StyleSheet.create((theme) => ({
   },
   tabsContainerSidebar: {
     backgroundColor: theme.colors.surfaceSidebar,
+  },
+  tabsContainerScrollbar: {
+    height: mapLayout(
+      WORKSPACE_SECONDARY_HEADER_HEIGHT,
+      (height) => height + WEB_SCROLLBAR_SIZE_PX,
+    ),
   },
   tabsScroll: {
     minWidth: 0,

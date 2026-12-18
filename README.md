@@ -8,10 +8,31 @@
   </a>
 </p>
 
-<p align="center">
-  <b>The open-source ADE (agentic development environment) you can make your own.</b><br>
-  Use your agents and projects no matter where you are.
-</p>
+# Your agent says it's done. See if it is.
+
+Amble puts the app Claude Code or Codex is building on your phone, live, so you can try it before you merge it.
+
+You ask for a fix. The agent says checkout works. You read the diff and it looks right. Then a customer taps Pay and nothing happens, because nobody ever tapped Pay.
+
+| What you get | Why it matters |
+|:-|:-|
+| A live preview on your phone | You test the button instead of reading the code for it |
+| The chat next to the app | You see what's broken and send it back right there |
+| Your own computer | Your project stays in the folder it's already in |
+| Your own agents | Keep Claude Code or Codex and the plan you already pay for |
+| A link to just the app | Send it to a client without giving them your code |
+
+**Good for you if**
+- **You build solo:** check the fix from the couch
+- **You freelance:** let the client try it before you invoice
+- **You design:** see how it feels on a real phone without asking a developer
+
+**Before you try it**
+- Your computer has to stay on
+- It's free on your home Wi-Fi. Away from home is $15/month, or bring your own Tailscale
+- It's best for web apps today. Native app preview is experimental
+
+Free and open source. **[amblecode.com](https://amblecode.com)**
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-3B3B3B?labelColor=1A1A1A" alt="License: Apache 2.0"></a>
@@ -31,22 +52,6 @@
 <p align="center">
   <img src=".github/assets/workspace-agent-preview.webp" alt="An Amble workspace: an agent changes a demo restaurant site and runs its tests, with the live app preview beside the conversation" width="100%">
 </p>
-
-## 🧭 Why Amble
-
-Your agent says it's done. Open the running app and check, from your desk or your phone.
-
-Amble is an open-source, maintained and fully customizable ADE. It is built to give you the
-flexibility to use your agents and projects wherever you are:
-
-- **Your computer, your projects.** Code, files and terminals stay on a machine you own.
-- **Your agents.** Claude Code, Codex, GitHub Copilot, OpenCode and more, signed in with your own
-  accounts and keys.
-- **Your setup.** Add plugins and extensions, bring custom providers, or fork it and change anything.
-- **Any device.** Desktop, phone, tablet, web and command line.
-
-Your computer needs to stay on. Away from your own network, you connect through a relay or a
-network you set up; the hosted relay may need a paid plan.
 
 ## ✨ Features
 

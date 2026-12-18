@@ -9,11 +9,13 @@ vi.mock("@/constants/platform", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/platform")>()),
   isWeb: false,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => ({ listMcpRegistry: fixture.request }),
   useHostRuntimeIsConnected: () => true,
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: {
@@ -26,7 +28,11 @@ vi.mock("@/stores/session-store", () => ({
       },
     }),
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("react-native-unistyles", async () => {
   const { lightTheme } = await import("@/styles/theme");
   type Styles = Record<string, unknown>;

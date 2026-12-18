@@ -136,6 +136,63 @@ export const ukPaseo019Gaps = {
       viaHost: "Через хост",
       direct: "Прямо",
     },
+    access: {
+      title: "Доступ",
+      passwordLabel: "Пароль",
+      passwordNotSetSummary: "Не задано",
+      passwordNotSetHint: "Будь-хто з посиланням для сполучення може підключитися",
+      passwordSetSummary: "Задано",
+      passwordSetHint: "Потрібен для віддалених підключень",
+      passwordEnvSummary: "Задано середовищем",
+      passwordEnvHint: "Керується змінною AMBLE_PASSWORD на цьому хості",
+    },
+    password: {
+      setTitle: "Задати пароль",
+      changeTitle: "Змінити пароль",
+      removeTitle: "Видалити пароль",
+      setAction: "Задати пароль",
+      setting: "Збереження...",
+      saveAction: "Зберегти пароль",
+      saving: "Збереження...",
+      removeAction: "Видалити пароль",
+      removing: "Видалення...",
+      show: "Показати пароль",
+      hide: "Сховати пароль",
+      setInfo:
+        "Інші віддалені пристрої негайно відключаться й потребуватимуть цього пароля. Цей пристрій залишається підключеним.",
+      changeInfo:
+        "Інші віддалені пристрої негайно відключаться й потребуватимуть нового пароля. Цей пристрій залишається підключеним.",
+      removeWarning:
+        "Пристрої, які увійшли з цим паролем, буде від’єднано. Сполучені пристрої залишаться підключеними.",
+      fields: {
+        current: "Поточний пароль",
+        new: "Новий пароль",
+        confirm: "Підтвердьте пароль",
+        confirmNew: "Підтвердьте новий пароль",
+      },
+      errors: {
+        currentRequired: "Введіть поточний пароль.",
+        currentIncorrect: "Поточний пароль неправильний.",
+        tooShort: "Використайте щонайменше 8 символів.",
+        tooLong: "Пароль має містити не більше 72 байтів.",
+        mismatch: "Паролі не збігаються.",
+      },
+      toast: {
+        set: "Пароль задано.",
+        setDisconnectedOne: "Пароль задано. Відключено 1 інший пристрій.",
+        setDisconnectedOther: "Пароль задано. Відключено інших пристроїв: {{count}}.",
+        updated: "Пароль оновлено.",
+        updatedDisconnectedOne: "Пароль оновлено. Відключено 1 інший пристрій.",
+        updatedDisconnectedOther: "Пароль оновлено. Відключено інших пристроїв: {{count}}.",
+        removed: "Пароль видалено.",
+      },
+    },
+    auth: {
+      localMachine: "Локальний комп'ютер",
+      password: "Пароль",
+      openAccess: "Відкритий доступ",
+      hub: "Хаб",
+    },
     kind: {
       desktop: "Комп'ютер",
       web: "Веб",
@@ -143,8 +200,15 @@ export const ukPaseo019Gaps = {
       hub: "Хаб",
       plugin: "Плагін",
       client: "Клієнт",
+      host: "Хост",
     },
     details: {
+      device: "Пристрій",
+      app: "Застосунок",
+      connection: "Підключення",
+      ipAddress: "IP-адреса",
+      auth: "Автентифікація",
+      access: "Доступ",
       permissions: "Дозволи",
       connected: "Підключено",
       lastSeen: "Останній онлайн",
@@ -167,6 +231,10 @@ export const ukPaseo019Gaps = {
     },
   },
   pairing: {
+    device: {
+      passwordProtected:
+        "Потрібен пароль. Пристрої, що скануватимуть цей код, вводитимуть пароль цього хоста.",
+    },
     hostConfirmation: {
       savedHostLabel: "Збережений хост",
       keyChanged: {

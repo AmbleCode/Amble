@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import pino from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { PermissionResult, SDKMessage, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
+import type { ClaudeQueryFactory } from "./query.js";
 
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import * as executableUtils from "../../../../executable-resolution/executable-resolution.js";
@@ -22,9 +23,10 @@ import {
 import { AgentManager } from "../../agent-manager.js";
 import { ensureAgentLoaded } from "../../agent-loading.js";
 import { AgentStorage } from "../../agent-storage.js";
+import { listImportableProviderSessions } from "../../import-sessions.js";
 import { createImportDescriptorScheduler } from "./import-descriptor-scheduler.js";
 import { claudeProjectDirSync } from "./project-dir.js";
-import { streamSession } from "../test-utils/session-stream-adapter.js";
+import { collectSessionTurnEvents, streamSession } from "../test-utils/session-stream-adapter.js";
 import type {
   ImportableProviderSession,
   AgentPromptInput,
@@ -876,6 +878,26 @@ describe("ClaudeAgentClient binary resolution", () => {
   });
 });
 
+function createRejectedSdkQueryFactory(error: Error): ClaudeQueryFactory {
+  const reject = async (): Promise<never> => {
+    throw error;
+  };
+  return vi.fn(() => {
+    const iterator: AsyncIterator<SDKMessage, void> = { next: reject };
+    return {
+      close: vi.fn(),
+      return: async () => undefined,
+      applyFlagSettings: reject,
+      setModel: reject,
+      setPermissionMode: reject,
+      supportedCommands: reject,
+      supportedModels: async () => [],
+      getContextUsage: async () => undefined,
+      [Symbol.asyncIterator]: () => iterator,
+    } as unknown as ReturnType<ClaudeQueryFactory>;
+  });
+}
+
 describe("ClaudeAgentSession features", () => {
   const logger = createTestLogger();
 
@@ -1453,6 +1475,63 @@ describe("ClaudeAgentSession features", () => {
     } as const;
     await expect(launch(withMcp)).rejects.toThrow("Update Claude Code to 2.1.326 or later");
   });
+
+  test.each([
+    {
+      reportedVersion: "2.1.300",
+      expectedError:
+        "Update Claude Code to 2.1.326 or later to use MCP servers with Amble (found 2.1.300). On the computer that runs this agent, open Settings > Providers > Claude and choose Update, or run `claude update`.",
+    },
+    {
+      reportedVersion: undefined,
+      expectedError:
+        "Update Claude Code to 2.1.326 or later to use MCP servers with Amble. On the computer that runs this agent, open Settings > Providers > Claude and choose Update, or run `claude update`.",
+    },
+  ])(
+    "translates the SDK old-version MCP initialize error into Amble's update message (version=$reportedVersion)",
+    async ({ reportedVersion, expectedError }) => {
+      const versionPart = reportedVersion ? ` (version ${reportedVersion})` : "";
+      const sdkError = new Error(
+        `This Claude Code${versionPart} is too old to read MCP servers from the initialize request, so it started without them. The session was ended and no further prompt was sent. Use the Claude Code bundled with this SDK, update the one you start (pathToClaudeCodeExecutable or spawnClaudeCodeProcess) to at least the bundled version, or set mcpServersDelivery: 'argv', which puts the servers' env and headers on Claude Code's command line, where other users of the machine can read them.`,
+      );
+      const queryFactory = createRejectedSdkQueryFactory(sdkError);
+
+      const client = new ClaudeAgentClient({
+        logger,
+        queryFactory,
+        resolveBinary: async () => "/test/claude/bin",
+        resolveVersion: async () => {
+          throw new Error("Unable to parse Claude Code version from --version output");
+        },
+      });
+      const session = await client.createSession({
+        provider: "claude",
+        cwd: process.cwd(),
+        mcpServers: {
+          paseo: {
+            type: "http",
+            url: "http://127.0.0.1:6767/mcp/agents",
+            headers: { Authorization: "Bearer secret-token" },
+          },
+        },
+      });
+
+      try {
+        const events = await collectSessionTurnEvents(session, "hello");
+        expect(events).toContainEqual(
+          expect.objectContaining({
+            type: "turn_failed",
+            error: expectedError,
+          }),
+        );
+        await expect(session.listCommands?.()).rejects.toThrow(expectedError);
+        await expect(session.setModel?.("claude-sonnet-4-6")).rejects.toThrow(expectedError);
+        await expect(session.setMode?.("plan")).rejects.toThrow(expectedError);
+      } finally {
+        await session.close();
+      }
+    },
+  );
 
   test("passes extra Claude Code CLI arguments to the SDK", async () => {
     const { queryFactory, launches } = createQueryMock();
@@ -3415,6 +3494,335 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
         process.env.CLAUDE_CONFIG_DIR = previousConfigDir;
       }
       await fs.rm(tmpConfigDir, { recursive: true, force: true });
+    }
+  });
+
+  test("lists and imports a forked Claude session when its parent is already imported", async () => {
+    const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-fork-active-"));
+    const storageRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-fork-storage-"));
+    try {
+      const cwd = "/tmp/paseo-claude-fork-project";
+      const parentId = "11111111-2222-4333-8444-555555555555";
+      const forkId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+      const projectDir = claudeProjectDirSync(cwd, { configDir });
+      await fs.mkdir(projectDir, { recursive: true });
+
+      const parentFile = path.join(projectDir, `${parentId}.jsonl`);
+      await fs.writeFile(
+        parentFile,
+        [
+          {
+            type: "user",
+            isSidechain: false,
+            sessionId: parentId,
+            cwd,
+            message: { role: "user", content: "Parent initial prompt" },
+          },
+          {
+            type: "custom-title",
+            customTitle: "Parent session",
+            sessionId: parentId,
+          },
+        ]
+          .map((record) => JSON.stringify(record))
+          .join("\n") + "\n",
+      );
+
+      const forkFile = path.join(projectDir, `${forkId}.jsonl`);
+      await fs.writeFile(
+        forkFile,
+        [
+          {
+            type: "queue-operation",
+            operation: "enqueue",
+            timestamp: "2026-06-12T10:00:00.000Z",
+            sessionId: parentId,
+            content: "Parent initial prompt",
+          },
+          {
+            type: "user",
+            isSidechain: false,
+            sessionId: parentId,
+            cwd,
+            message: { role: "user", content: "Parent initial prompt" },
+          },
+          {
+            type: "user",
+            isSidechain: false,
+            sessionId: forkId,
+            cwd,
+            message: { role: "user", content: "Fork follow-up prompt" },
+          },
+          {
+            type: "custom-title",
+            customTitle: "Parent session (fork)",
+            sessionId: forkId,
+          },
+        ]
+          .map((record) => JSON.stringify(record))
+          .join("\n") + "\n",
+      );
+
+      const parentTime = new Date("2026-06-12T10:00:00.000Z");
+      const forkTime = new Date("2026-06-12T11:00:00.000Z");
+      await fs.utimes(parentFile, parentTime, parentTime);
+      await fs.utimes(forkFile, forkTime, forkTime);
+
+      const logger = createTestLogger();
+      const storage = new AgentStorage(storageRoot, logger);
+      const now = "2026-06-12T10:05:00.000Z";
+      await storage.upsert({
+        id: "agent-parent",
+        provider: "claude",
+        cwd,
+        workspaceId: "ws-1",
+        createdAt: now,
+        updatedAt: now,
+        archivedAt: null,
+        labels: {},
+        config: { provider: "claude", cwd, title: "Parent session" },
+        persistence: {
+          provider: "claude",
+          sessionId: parentId,
+          nativeHandle: parentId,
+          metadata: { provider: "claude", cwd },
+        },
+        lifecycle: "closed",
+        runtimeInfo: null,
+      });
+
+      const client = new ClaudeAgentClient({
+        logger: createTestLogger(),
+        runtimeSettings: { env: { CLAUDE_CONFIG_DIR: configDir } },
+      });
+
+      const listing = await listImportableProviderSessions({
+        request: {
+          type: "fetch_recent_provider_sessions_request",
+          requestId: "req-fork",
+          cwd,
+          providers: ["claude"],
+        },
+        agentManager: {
+          listAgents: () => [],
+          listImportableSessions: async (options) => ({
+            sessions: (await client.listImportableSessions(options)).map((session) =>
+              Object.assign(session, { provider: "claude" as const }),
+            ),
+            providerErrors: [],
+          }),
+        },
+        agentStorage: storage,
+        providerSnapshotManager: { getProviderLabel: () => "Claude" },
+      });
+
+      expect(listing.filteredAlreadyImportedCount).toBe(1);
+      expect(listing.entries).toEqual([
+        expect.objectContaining({
+          providerId: "claude",
+          providerHandleId: forkId,
+          cwd,
+          title: "Parent session (fork)",
+          firstPromptPreview: "Parent initial prompt",
+          lastPromptPreview: "Fork follow-up prompt",
+        }),
+      ]);
+    } finally {
+      await fs.rm(configDir, { recursive: true, force: true });
+      await fs.rm(storageRoot, { recursive: true, force: true });
+    }
+  });
+
+  test("imports a forked Claude session's own transcript rather than its unimported parent", async () => {
+    const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-fork-import-"));
+    try {
+      const cwd = "/tmp/paseo-claude-fork-import";
+      const parentId = "22222222-3333-4444-8555-666666666666";
+      const forkId = "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff";
+      const projectDir = claudeProjectDirSync(cwd, { configDir });
+      await fs.mkdir(projectDir, { recursive: true });
+
+      const parentFile = path.join(projectDir, `${parentId}.jsonl`);
+      await fs.writeFile(
+        parentFile,
+        [
+          {
+            type: "user",
+            isSidechain: false,
+            sessionId: parentId,
+            cwd,
+            message: { role: "user", content: "Shared parent prompt" },
+          },
+          {
+            type: "user",
+            isSidechain: false,
+            sessionId: parentId,
+            cwd,
+            message: { role: "user", content: "Parent-only later turn" },
+          },
+          {
+            type: "custom-title",
+            customTitle: "Parent session",
+            sessionId: parentId,
+          },
+        ]
+          .map((record) => JSON.stringify(record))
+          .join("\n") + "\n",
+      );
+
+      const forkFile = path.join(projectDir, `${forkId}.jsonl`);
+      await fs.writeFile(
+        forkFile,
+        [
+          {
+            type: "queue-operation",
+            operation: "enqueue",
+            timestamp: "2026-06-12T10:00:00.000Z",
+            sessionId: parentId,
+            content: "Shared parent prompt",
+          },
+          {
+            type: "user",
+            isSidechain: false,
+            sessionId: parentId,
+            cwd,
+            message: { role: "user", content: "Shared parent prompt" },
+          },
+          {
+            type: "user",
+            isSidechain: false,
+            sessionId: forkId,
+            cwd,
+            message: { role: "user", content: "Fork-specific prompt" },
+          },
+          {
+            type: "custom-title",
+            customTitle: "Forked session",
+            sessionId: forkId,
+          },
+        ]
+          .map((record) => JSON.stringify(record))
+          .join("\n") + "\n",
+      );
+
+      await fs.utimes(
+        parentFile,
+        new Date("2026-06-12T10:00:00.000Z"),
+        new Date("2026-06-12T10:00:00.000Z"),
+      );
+      await fs.utimes(
+        forkFile,
+        new Date("2026-06-12T11:00:00.000Z"),
+        new Date("2026-06-12T11:00:00.000Z"),
+      );
+
+      const client = new ClaudeAgentClient({
+        logger: createTestLogger(),
+        runtimeSettings: { env: { CLAUDE_CONFIG_DIR: configDir } },
+        resolveBinary: async () => "/test/claude/bin",
+      });
+
+      const sessions = await client.listImportableSessions({ cwd, limit: 10 });
+      const forkSession = sessions.find((session) => session.title === "Forked session");
+      expect(forkSession).toBeDefined();
+      expect(forkSession?.providerHandleId).toBe(forkId);
+
+      const imported = await client.importSession(
+        { providerHandleId: forkSession!.providerHandleId, cwd },
+        {
+          config: { provider: "claude", cwd },
+          storedConfig: { provider: "claude", cwd },
+        },
+      );
+
+      expect(imported.persistence?.sessionId).toBe(forkId);
+      expect(imported.config.title).toBe("Forked session");
+      const importedTexts = imported.timeline.map((entry) =>
+        entry.item.type === "user_message" ? entry.item.text : null,
+      );
+      expect(importedTexts).toContain("Fork-specific prompt");
+      expect(importedTexts).not.toContain("Parent-only later turn");
+    } finally {
+      await fs.rm(configDir, { recursive: true, force: true });
+    }
+  });
+
+  test("derives providerHandleId from UUID filename even when all transcript entries carry parent sessionId, and falls back on non-UUID filenames", async () => {
+    const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-fork-edge-"));
+    try {
+      const cwd = "/tmp/paseo-claude-fork-edge";
+      const parentId = "33333333-4444-4555-8666-777777777777";
+      const forkId = "cccccccc-dddd-4eee-8fff-000000000000";
+      const projectDir = claudeProjectDirSync(cwd, { configDir });
+      await fs.mkdir(projectDir, { recursive: true });
+
+      const uuidForkFile = path.join(projectDir, `${forkId}.jsonl`);
+      await fs.writeFile(
+        uuidForkFile,
+        [
+          {
+            type: "user",
+            isSidechain: false,
+            sessionId: parentId,
+            cwd,
+            message: { role: "user", content: "Copied parent prompt" },
+          },
+        ]
+          .map((record) => JSON.stringify(record))
+          .join("\n") + "\n",
+      );
+
+      const customForkFile = path.join(projectDir, "custom-fork.jsonl");
+      await fs.writeFile(
+        customForkFile,
+        [
+          {
+            type: "queue-operation",
+            operation: "enqueue",
+            sessionId: "custom-parent-id",
+          },
+          {
+            type: "user",
+            isSidechain: false,
+            sessionId: "custom-parent-id",
+            cwd,
+            message: { role: "user", content: "Custom fork prompt" },
+          },
+          {
+            type: "assistant",
+            isSidechain: false,
+            sessionId: "custom-fork-id",
+            cwd,
+            message: { role: "assistant", content: [{ type: "text", text: "Custom fork reply" }] },
+          },
+        ]
+          .map((record) => JSON.stringify(record))
+          .join("\n") + "\n",
+      );
+
+      await fs.utimes(
+        uuidForkFile,
+        new Date("2026-06-12T12:00:00.000Z"),
+        new Date("2026-06-12T12:00:00.000Z"),
+      );
+      await fs.utimes(
+        customForkFile,
+        new Date("2026-06-12T11:00:00.000Z"),
+        new Date("2026-06-12T11:00:00.000Z"),
+      );
+
+      const client = new ClaudeAgentClient({
+        logger: createTestLogger(),
+        runtimeSettings: { env: { CLAUDE_CONFIG_DIR: configDir } },
+      });
+
+      const sessions = await client.listImportableSessions({ cwd, limit: 10 });
+      expect(sessions.map((session) => session.providerHandleId)).toEqual([
+        forkId,
+        "custom-fork-id",
+      ]);
+    } finally {
+      await fs.rm(configDir, { recursive: true, force: true });
     }
   });
 });
@@ -5436,5 +5844,49 @@ describe("Claude import descriptor scheduling", () => {
     );
     reads.get("later")!.resolve("later descriptor");
     await expect(later).resolves.toEqual(["later descriptor"]);
+  });
+});
+
+describe("Claude history of messages sent with pictures", () => {
+  const picture = (data: string) => ({
+    type: "image",
+    source: { type: "base64", media_type: "image/png", data },
+  });
+  const images = [
+    { data: "Zmlyc3Q=", mimeType: "image/png" },
+    { data: "c2Vjb25k", mimeType: "image/png" },
+  ];
+  const blocks = images.map((image) => picture(image.data));
+
+  test("keeps a message of pictures alone that was steered into a running turn", async () => {
+    const entry = {
+      type: "attachment",
+      uuid: "attachment-row",
+      attachment: {
+        type: "queued_command",
+        commandMode: "prompt",
+        source_uuid: "steered-1",
+        prompt: blocks,
+      },
+    };
+
+    expect(await convertClaudeHistoryEntry(entry, () => [])).toEqual([
+      { type: "user_message", text: "", messageId: "steered-1", images },
+    ]);
+  });
+
+  test.each([
+    { name: "pictures alone", content: blocks, text: "" },
+    {
+      name: "text and pictures",
+      content: [{ type: "text", text: "Look at these" }, ...blocks],
+      text: "Look at these",
+    },
+  ])("replays the pictures of a message with $name", async ({ content, text }) => {
+    const entry = { type: "user", uuid: "sent-1", message: { role: "user", content } };
+
+    expect(await convertClaudeHistoryEntry(entry, () => [])).toEqual([
+      { type: "user_message", text, messageId: "sent-1", images },
+    ]);
   });
 });

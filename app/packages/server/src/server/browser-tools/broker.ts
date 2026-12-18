@@ -8,6 +8,7 @@ import {
   type BrowserAutomationExecuteRequest,
   type BrowserAutomationExecuteResponse,
 } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import type { GuardedPress } from "../../features/browser-access/press-guard/index.js";
 import type { BrowserAccessDecision } from "./access-policy.js";
 import { BrowserToolsDiagnostics, type BrowserToolsDiagnosticsSnapshot } from "./diagnostics.js";
 import {
@@ -123,6 +124,11 @@ export interface BrowserToolsBrokerOptions {
     caller: { agentId?: string; workspaceId?: string },
     command: string,
   ) => BrowserAccessDecision;
+  /**
+   * Holds an `agent-tool` press that would buy, send or delete until the person allows it. Null lets
+   * the command through; anything else is returned to the agent and nothing reaches the host.
+   */
+  guardPress?: (press: GuardedPress) => Promise<BrowserToolsResponsePayload | null>;
 }
 
 const DEFAULT_BROWSER_TOOLS_TIMEOUT_MS = 15_000;
@@ -157,6 +163,7 @@ export class BrowserToolsBroker {
   private readonly diagnostics = new BrowserToolsDiagnostics();
   private readonly maxTabsPerWorkspace: number;
   private readonly authorizeAgentTool: BrowserToolsBrokerOptions["authorizeAgentTool"];
+  private readonly guardPress: BrowserToolsBrokerOptions["guardPress"];
   private readonly hostIdKey = randomBytes(32);
   // Routing state is keyed by the stable browserHostId, never by a connection's own id.
   private readonly viewHostByTargetId = new Map<string, string>();
@@ -177,6 +184,7 @@ export class BrowserToolsBroker {
     this.onAvailabilityChanged = options.onAvailabilityChanged;
     this.maxTabsPerWorkspace = options.maxTabsPerWorkspace ?? 0;
     this.authorizeAgentTool = options.authorizeAgentTool;
+    this.guardPress = options.guardPress;
   }
 
   /** Redacted counts and recent failures: command names, outcome codes and durations only. */
@@ -453,11 +461,58 @@ export class BrowserToolsBroker {
       if (overLimit) return overLimit;
     }
 
-    return this.sendRequest({
-      host: host.value,
-      request: request.data,
-      timeoutMs,
+    return this.sendUnlessHeld(host.value, request.data, input, timeoutMs);
+  }
+
+  /** Only a call that can be held waits: every other command is sent in the same tick. */
+  private sendUnlessHeld(
+    host: RegisteredBrowserHost,
+    request: BrowserAutomationExecuteRequest,
+    input: BrowserToolsExecuteInput,
+    timeoutMs: number,
+  ): Promise<BrowserToolsResponsePayload> {
+    const send = () => this.sendRequest({ host, request, timeoutMs });
+    if (input.source !== "agent-tool" || !this.guardPress) return send();
+    const holding = this.holdPress(host, request, input, timeoutMs);
+    return (async () => (await holding) ?? send())();
+  }
+
+  private async holdPress(
+    host: RegisteredBrowserHost,
+    request: BrowserAutomationExecuteRequest,
+    input: BrowserToolsExecuteInput,
+    timeoutMs: number,
+  ): Promise<BrowserToolsResponsePayload | null> {
+    const { command, requestId } = request;
+    if (!this.guardPress || !("browserId" in command.args)) return null;
+    const browserId = String(command.args.browserId);
+    let looks = 0;
+    const held = await this.guardPress({
+      ...(input.agentId ? { agentId: input.agentId } : {}),
+      requestId,
+      command,
+      probe: async (pressInput) => {
+        const lookId = `${requestId}:press${++looks}`;
+        return (
+          this.unsupportedCommandFailure({ host, commandName: "probe_press", requestId: lookId }) ??
+          this.sendRequest({
+            host,
+            request: {
+              ...request,
+              requestId: lookId,
+              command: { command: "probe_press", args: { browserId, input: pressInput } },
+            },
+            rememberAffinity: false,
+            timeoutMs,
+          })
+        );
+      },
     });
+    if (held) return held;
+    // The person may have taken a while: the tab's host has to be the one that was asked about.
+    if (this.clients.get(host.target.browserHostId) !== host)
+      return this.strandedBrowserTabFailure({ requestId, browserId });
+    return null;
   }
 
   /**

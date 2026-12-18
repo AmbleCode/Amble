@@ -1,4 +1,3 @@
-import type { ThirdPartyAiProviderId } from "./providers";
 import type { DesktopDistribution } from "@/features/host-presence/host-distribution";
 
 /**
@@ -12,17 +11,4 @@ export function platformRequiresThirdPartyAiConsent(
   distribution: DesktopDistribution = "direct",
 ): boolean {
   return platform === "ios" || platform === "android" || distribution === "mac-app-store-host";
-}
-
-/**
- * Whether `id` may receive user data under a consent policy. A platform that does
- * not require the opt-in allows every provider; a platform that does require it
- * allows only the providers the user granted.
- */
-export function isProviderAllowedByConsentPolicy(
-  requiresConsent: boolean,
-  grantedProviderIds: readonly ThirdPartyAiProviderId[],
-  id: ThirdPartyAiProviderId,
-): boolean {
-  return requiresConsent ? grantedProviderIds.includes(id) : true;
 }

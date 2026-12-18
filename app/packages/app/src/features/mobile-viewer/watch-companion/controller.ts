@@ -1,14 +1,20 @@
+import type { createWatchRoutines } from "./routines-source";
 import {
   WATCH_FRESH_MS,
   WATCH_MAX_AGENTS,
+  WATCH_MAX_ASKS,
+  WATCH_MAX_BOT_NAME,
+  WATCH_MAX_BOTS,
   WATCH_MAX_BYTES,
   WATCH_ACCENT,
   WATCH_MAX_NOTE,
+  WATCH_MAX_REPLY,
   WATCH_VERSION,
   WATCH_VOICE_IDLE_MS,
   WatchRequestSchema,
   watchJsonBytes,
   type WatchAgent,
+  type WatchAsk,
   type WatchCapabilities,
   type WatchReply,
   type WatchRequest,
@@ -17,6 +23,8 @@ import {
 } from "./contract";
 import { WATCH_COMMAND_MAX_CHARS } from "./command";
 import { createWatchSendQueue } from "./queue";
+import type { WatchBotSource } from "./bots-source";
+import type { WatchAskSource } from "./requests-source";
 import type { WatchLiveCallController } from "./live-call";
 
 export interface WatchTarget {
@@ -30,6 +38,8 @@ export interface WatchTarget {
   status: WatchStatus;
   latestReply: string;
   updatedAt: number;
+  /** What the chat waits on, whether or not the wrist may answer it. */
+  pending?: { requestId: string; kind: string; count: number; summary: string };
   /** Only a plain, unambiguous tool request. Everything else is answered on the phone. */
   approval?: {
     requestId: string;
@@ -58,10 +68,24 @@ export interface WatchPorts {
   /** Resolves true only when the host confirmed this exact decision for this exact request. */
   respond?(target: WatchTarget, requestId: string, decision: "allow" | "deny"): Promise<boolean>;
   accent?(): string | undefined;
+  /** The phone's Bots for these targets, in list order. Absent until it has read them. */
+  readBots?(targets: readonly WatchTarget[]): WatchBotSource[] | undefined;
+  /** What the Bots wait on. Read with the Bots. */
+  readRequests?(targets: readonly WatchTarget[]): WatchAskSource[];
+  /** Reads what computers hold again, before the watch is shown it. */
+  refreshRequests?(): Promise<void>;
+  /** Resolves true only when the computer confirmed this exact answer. */
+  answer?(ask: WatchAskSource, decision: "allow" | "deny"): Promise<boolean>;
+  readQuickAsks?(): string[];
+  routines?: ReturnType<typeof createWatchRoutines>;
+  /** A ready pet picture as base64 PNG. */
+  picture?(rev: string): string | null;
   /** Readiness booleans and reason codes only; never a credential or conversation body. */
   capabilities?(): WatchCapabilities;
   /** Phone-relayed dictation to the target's computer. Audio is never stored. */
   voice?: {
+    /** Rechecked before every chunk and the finish. Absent means allowed. */
+    allowed?(): boolean;
     start(target: WatchTarget, voiceId: string): Promise<void>;
     chunk(voiceId: string, seq: number, audio: string): void;
     finish(voiceId: string, finalSeq: number): Promise<string>;
@@ -113,8 +137,13 @@ const WITHDRAWALS = new Set<WatchRequest["action"]>([
 /** Requests that start something on the computer. Away from the front they verify it first. */
 const CONNECTS = new Set<WatchRequest["action"]>([
   "refresh",
+  "bot",
+  "routines",
+  "routine",
+  "runRoutine",
   "send",
   "respond",
+  "answer",
   "voiceStart",
   "callStart",
   "callAnswer",
@@ -209,6 +238,10 @@ export function createWatchController(ports: WatchPorts) {
     if (disposed || !voiceLive()) {
       endVoice();
       return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+    }
+    if (port.allowed?.() === false) {
+      endVoice();
+      return { ok: false, code: "WATCH_CONSENT_REQUIRED" };
     }
     if (request.action === "voiceChunk") {
       if (request.seq !== voice.nextSeq) {
@@ -323,6 +356,211 @@ export function createWatchController(ports: WatchPorts) {
       ? { phoneActive: false as const, awayActions: true as const }
       : {};
 
+  function targetId(target: WatchTarget): string {
+    const previous = ids.get(key(target));
+    const id = previous?.identity === target.identity ? previous.id : ports.uuid();
+    ids.set(key(target), { identity: target.identity, id });
+    return id;
+  }
+
+  const botIds = new Map<string, string>();
+  /** The chat each listed Bot's screen reads, by this session's Bot id. */
+  let shownBots = new Map<string, string>();
+
+  const askIds = new Map<string, string>();
+  let shownAsks = new Map<string, { ask: WatchAskSource; expiresAt: number }>();
+
+  function askRow(ask: WatchAskSource, id: string): WatchAsk {
+    return {
+      id,
+      ...(ask.botKey ? { botKey: ask.botKey } : {}),
+      botName: bounded(ask.botName, WATCH_MAX_BOT_NAME),
+      kind: ask.kind,
+      title: bounded(ask.title, 80),
+      summary: bounded(ask.summary, 300),
+      ...(ask.command ? { command: bounded(ask.command, WATCH_COMMAND_MAX_CHARS) } : {}),
+      ...(ask.commandTruncated ? { commandTruncated: true } : {}),
+      ...(ask.commandRedacted ? { commandRedacted: true } : {}),
+      computer: bounded(ask.computer, 60),
+      ...(ask.project ? { project: bounded(ask.project, 60) } : {}),
+      askedAt: ask.askedAt,
+      ...(ask.expiresAt ? { expiresAt: ask.expiresAt } : {}),
+      allow: ask.allow && !!ports.answer,
+      deny: ask.deny && !!ports.answer,
+      ...(ask.blocked ? { blocked: ask.blocked } : {}),
+    };
+  }
+
+  function addRequests(result: WatchSnapshot, targets: readonly WatchTarget[]) {
+    shownAsks = new Map();
+    if (!result.bots || !ports.readRequests) return;
+    const asks = ports.readRequests(targets);
+    const present = new Set(asks.map((ask) => ask.key));
+    for (const known of askIds.keys()) if (!present.has(known)) askIds.delete(known);
+    result.requests = [];
+    result.requestsTotal = asks.length;
+    const fits = () => watchJsonBytes(JSON.stringify(result)) <= WATCH_MAX_BYTES;
+    for (const ask of asks.slice(0, WATCH_MAX_ASKS)) {
+      let id = askIds.get(ask.key);
+      if (!id) askIds.set(ask.key, (id = ports.uuid()));
+      let row = askRow(ask, id);
+      result.requests.push(row);
+      if (!fits() && row.command) {
+        // A command that cannot travel whole was not read whole, so it cannot be allowed.
+        const { command: _command, ...rest } = row;
+        row = { ...rest, commandTruncated: true, allow: false, blocked: "long" };
+        result.requests[result.requests.length - 1] = row;
+      }
+      if (!fits()) {
+        result.requests.pop();
+        break;
+      }
+      shownAsks.set(id, {
+        ask: { ...ask, allow: row.allow, deny: row.deny },
+        expiresAt: result.expiresAt,
+      });
+    }
+  }
+
+  /** The waiting note for a chat and what became of the last one. */
+  function queueState(targetKey: string, now: number) {
+    const waiting = queue.forTarget(targetKey);
+    const outcome = queueResults.get(targetKey);
+    return {
+      ...(waiting ? { pendingSend: { id: waiting.id, expiresAt: waiting.expiresAt } } : {}),
+      ...(outcome && now - outcome.at <= 60_000 ? { queueResult: outcome.result } : {}),
+    };
+  }
+
+  /** The pictures the list on the wrist names. */
+  let shownPictures = new Set<string>();
+
+  function picture(rev: string): WatchReply {
+    const data = shownPictures.has(rev) ? ports.picture?.(rev) : null;
+    if (!data) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+    return { ok: true, picture: { rev, data } };
+  }
+
+  /** Routines of a listed Bot, read from its computer now. */
+  async function routine(
+    request: Extract<WatchRequest, { action: "routines" | "routine" | "runRoutine" }>,
+  ): Promise<WatchReply> {
+    const unavailable: WatchReply = { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+    const botId = [...botIds].find(([, id]) => id === request.botId)?.[0];
+    const port = ports.routines;
+    if (!botId || !port) return unavailable;
+    try {
+      if (request.action === "routines") return { ok: true, routines: await port.list(botId) };
+      if (request.action === "routine") {
+        const detail = await port.detail(botId, request.routineId);
+        return detail ? { ok: true, routine: detail } : unavailable;
+      }
+      return await runRoutine(request, botId);
+    } catch {
+      return unavailable;
+    }
+  }
+
+  /** One Run now per message: a repeat of the same message gets the first answer. */
+  async function runRoutine(
+    request: Extract<WatchRequest, { action: "runRoutine" }>,
+    botId: string,
+  ): Promise<WatchReply> {
+    const fingerprint = JSON.stringify(request);
+    const previous = attempts.get(request.messageId);
+    if (previous)
+      return previous.fingerprint === fingerprint
+        ? previous.reply
+        : { ok: false, code: "WATCH_INVALID_REQUEST" };
+    if (attempts.size >= 256) return { ok: false, code: "WATCH_LIMIT_REACHED" };
+    const lock = JSON.stringify(["routine", botId, request.routineId]);
+    if (busy.has(lock)) return { ok: false, code: "WATCH_BUSY" };
+    busy.add(lock);
+    const reply: Promise<WatchReply> = Promise.resolve().then(async () => {
+      try {
+        const result = await ports.routines!.run(botId, request.routineId);
+        if (result === "started") return { ok: true, messageId: request.messageId };
+        if (result === "running") return { ok: false, code: "WATCH_ROUTINE_RUNNING" };
+        if (result === "unconfirmed") return { ok: false, code: "WATCH_DELIVERY_UNKNOWN" };
+        return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+      } catch {
+        return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+      } finally {
+        busy.delete(lock);
+      }
+    });
+    attempts.set(request.messageId, { fingerprint, reply });
+    return reply;
+  }
+
+  /** The latest reply of one listed Bot, read from the chat as it is now. */
+  function botDetail(botId: string): WatchReply {
+    const targetKey = shownBots.get(botId);
+    const live = targetKey && ports.readTargets().find((row) => key(row) === targetKey);
+    if (!live) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+    const reply = bounded(live.latestReply, WATCH_MAX_REPLY);
+    return {
+      ok: true,
+      bot: {
+        id: botId,
+        chatTitle: bounded(live.title, 100),
+        reply,
+        updatedAt: live.updatedAt,
+      },
+    };
+  }
+
+  function addBots(
+    result: WatchSnapshot,
+    targets: readonly WatchTarget[],
+    nextShown: Map<string, Shown>,
+  ) {
+    const bots = disposed ? undefined : ports.readBots?.(targets);
+    shownBots = new Map();
+    shownPictures = new Set();
+    if (!bots) return;
+    result.bots = [];
+    result.botsTotal = bots.length;
+    for (const bot of bots.slice(0, WATCH_MAX_BOTS)) {
+      let id = botIds.get(bot.botId);
+      if (!id) botIds.set(bot.botId, (id = ports.uuid()));
+      const target = bot.chat
+        ? targets.find(
+            (row) => row.serverId === bot.chat!.serverId && row.agentId === bot.chat!.agentId,
+          )
+        : undefined;
+      const chatId = target ? targetId(target) : undefined;
+      result.bots.push({
+        id,
+        key: bot.botId,
+        name: bounded(bot.name, WATCH_MAX_BOT_NAME),
+        look: bot.look,
+        state: bot.state,
+        waiting: bot.waiting,
+        computer: bounded(bot.computer, 60),
+        ...(target && chatId
+          ? {
+              chat: {
+                targetId: chatId,
+                conversationId: key(target),
+                ...queueState(key(target), result.updatedAt),
+              },
+            }
+          : {}),
+      });
+      if (watchJsonBytes(JSON.stringify(result)) > WATCH_MAX_BYTES) {
+        result.bots.pop();
+        break;
+      }
+      if (bot.look.kind === "pet") shownPictures.add(bot.look.rev);
+      // An agent row for the same chat replaces this and adds what may be answered.
+      if (target && chatId) {
+        nextShown.set(chatId, { target, expiresAt: result.expiresAt });
+        shownBots.set(id, key(target));
+      }
+    }
+  }
+
   function snapshot(): WatchSnapshot {
     const now = ports.now();
     for (const entry of queue.takeExpired())
@@ -350,10 +588,13 @@ export function createWatchController(ports: WatchPorts) {
       ...phoneState(),
       agents: [],
     };
+    const quickAsks = disposed ? [] : (ports.readQuickAsks?.() ?? []);
+    if (quickAsks.length) result.quickAsks = quickAsks;
+    // Bots go in first, so a long command can never push them out.
+    addBots(result, targets, nextShown);
+    addRequests(result, targets);
     for (const target of targets.slice(0, WATCH_MAX_AGENTS)) {
-      const previous = ids.get(key(target));
-      const id = previous?.identity === target.identity ? previous.id : ports.uuid();
-      ids.set(key(target), { identity: target.identity, id });
+      const id = targetId(target);
       const row: WatchAgent = {
         id,
         conversationId: key(target),
@@ -379,10 +620,7 @@ export function createWatchController(ports: WatchPorts) {
           ...(pending.commandRedacted ? { commandRedacted: true } : {}),
         };
       } else approvalIds.delete(key(target));
-      const waiting = queue.forTarget(key(target));
-      if (waiting) row.pendingSend = { id: waiting.id, expiresAt: waiting.expiresAt };
-      const outcome = queueResults.get(key(target));
-      if (outcome && now - outcome.at <= 60_000) row.queueResult = outcome.result;
+      Object.assign(row, queueState(key(target), now));
       result.agents.push(row);
       if (watchJsonBytes(JSON.stringify(result)) > WATCH_MAX_BYTES) {
         result.agents.pop();
@@ -391,7 +629,9 @@ export function createWatchController(ports: WatchPorts) {
       nextShown.set(id, { target, expiresAt: result.expiresAt, approvalId: row.approval?.id });
     }
     shown = nextShown;
-    return result;
+    // The message lists the Bots ahead of the agents, as they were budgeted.
+    const { agents, ...head } = result;
+    return { ...head, agents };
   }
 
   async function respond(
@@ -448,6 +688,60 @@ export function createWatchController(ports: WatchPorts) {
     return reply;
   }
 
+  async function answer(request: Extract<WatchRequest, { action: "answer" }>): Promise<WatchReply> {
+    const fingerprint = JSON.stringify(request);
+    const previous = attempts.get(request.messageId);
+    if (previous)
+      return previous.fingerprint === fingerprint
+        ? previous.reply
+        : { ok: false, code: "WATCH_INVALID_REQUEST" };
+    const unavailable: WatchReply = { ok: false, code: "WATCH_APPROVAL_UNAVAILABLE" };
+    const original = shownAsks.get(request.askId);
+    const offered = (ask: WatchAskSource) => (request.decision === "allow" ? ask.allow : ask.deny);
+    if (
+      !ports.answer ||
+      !ports.readRequests ||
+      !original ||
+      original.expiresAt <= ports.now() ||
+      !offered(original.ask)
+    )
+      return unavailable;
+    if (attempts.size >= 256) return { ok: false, code: "WATCH_LIMIT_REACHED" };
+    const { key: askKey, identity, route } = original.ask;
+    const lock =
+      route.type === "agent"
+        ? JSON.stringify([route.serverId, route.agentId])
+        : JSON.stringify(["owner", askKey]);
+    if (busy.has(lock)) return { ok: false, code: "WATCH_BUSY" };
+    busy.add(lock);
+    const reply: Promise<WatchReply> = Promise.resolve().then(async () => {
+      try {
+        // The exact request, under the same connection and access, must still be waiting.
+        const live = ports.readRequests!(ports.readTargets()).find(
+          (ask) => ask.key === askKey && ask.identity === identity,
+        );
+        if (disposed || !live || !offered(live)) return unavailable;
+        if (route.type === "agent") {
+          const target = ports
+            .readTargets()
+            .find((row) => row.serverId === route.serverId && row.agentId === route.agentId);
+          if (!target || !ports.canSend(target))
+            return { ok: false, code: "WATCH_CONSENT_REQUIRED" };
+        }
+        const confirmed = await ports.answer!(live, request.decision);
+        if (disposed || !confirmed) return { ok: false, code: "WATCH_DELIVERY_UNKNOWN" };
+        return { ok: true, messageId: request.messageId, resolved: request.decision };
+      } catch {
+        // Raw host errors can carry content. Never forward them.
+        return { ok: false, code: "WATCH_DELIVERY_UNKNOWN" };
+      } finally {
+        busy.delete(lock);
+      }
+    });
+    attempts.set(request.messageId, { fingerprint, reply });
+    return reply;
+  }
+
   /**
    * The refusal to send, or null to proceed. A phone that is not in front needs Apple's access
    * check to pass, then verifies the computer before anything new starts there.
@@ -487,6 +781,11 @@ export function createWatchController(ports: WatchPorts) {
     queue.clear();
     shown.clear();
     ids.clear();
+    botIds.clear();
+    shownBots.clear();
+    shownPictures.clear();
+    askIds.clear();
+    shownAsks.clear();
     approvalIds.clear();
     reportPending();
     return { version: WATCH_VERSION, sessionId, updatedAt: 0, expiresAt: 0, total: 0, agents: [] };
@@ -507,8 +806,23 @@ export function createWatchController(ports: WatchPorts) {
 
   /** Carries out a request that passed the gate. */
   async function act(request: WatchRequest): Promise<WatchReply> {
-    if (request.action === "refresh") return { ok: true, snapshot: snapshot() };
+    if (request.action === "refresh") {
+      // A computer that cannot be read must not hold up the status the watch asked for.
+      await ports.refreshRequests?.().catch(() => {});
+      return disposed
+        ? { ok: false, code: "WATCH_PHONE_UNAVAILABLE" }
+        : { ok: true, snapshot: snapshot() };
+    }
     if (request.sessionId !== sessionId) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+    if (request.action === "bot") return botDetail(request.botId);
+    if (
+      request.action === "routines" ||
+      request.action === "routine" ||
+      request.action === "runRoutine"
+    )
+      return routine(request);
+    if (request.action === "picture") return picture(request.rev);
+    if (request.action === "answer") return answer(request);
     if (request.action === "respond") return respond(request);
     if (request.action === "cancelQueued") {
       const cancelled = queue.cancel(request.queueId);
@@ -644,6 +958,11 @@ export function createWatchController(ports: WatchPorts) {
       reportPending();
       shown.clear();
       ids.clear();
+      botIds.clear();
+      shownBots.clear();
+      shownPictures.clear();
+      askIds.clear();
+      shownAsks.clear();
       approvalIds.clear();
       queue.clear();
       queueResults.clear();

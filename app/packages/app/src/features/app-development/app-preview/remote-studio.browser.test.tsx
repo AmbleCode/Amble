@@ -32,6 +32,23 @@ vi.mock("@/components/ui/button", () => ({
   ),
 }));
 
+const addHost = vi.hoisted(() => ({ open: vi.fn() }));
+vi.mock("@/hosts/add-host", () => ({ useAddHost: () => addHost.open }));
+const accountPairing = vi.hoisted(() => ({ offered: false, pair: vi.fn() }));
+vi.mock("./account-pairing", () => ({
+  useAccountPairing: (_serverId: string, enabled: boolean, onPaired?: () => void) =>
+    accountPairing.offered && enabled
+      ? {
+          pairing: false,
+          failure: null,
+          pair: () => {
+            accountPairing.pair();
+            onPaired?.();
+          },
+        }
+      : null,
+}));
+
 const target = { serverId: "host", workspaceId: "project", scriptName: "preview" };
 
 function createCountdownBridge(deadline: number) {
@@ -363,4 +380,82 @@ test("a failed idle stop keeps private Studio open and permits Keep running", as
     vi.unstubAllGlobals();
   }
   expect(idleBridge.close).toHaveBeenCalledWith({ viewerId: "idle-viewer" });
+});
+
+test.each([
+  ["PREVIEW_REMOTE_AUTHORITY_UNAVAILABLE", "Pair with the host computer"],
+  ["PREVIEW_FULL_ACCESS_REQUIRED", "Full Access needed"],
+  ["PREVIEW_PAIRING_REFUSED", "Pair again"],
+])("%s names its cause and opens pairing", async (code, heading) => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  addHost.open.mockClear();
+  const pairBridge = {
+    open: vi.fn().mockRejectedValue(new Error(`Error invoking remote method: Error: ${code}`)),
+    state: vi.fn(),
+    close: vi.fn().mockResolvedValue(undefined),
+  };
+  const browserId = useBrowserStore.getState().createBrowser({ initialUrl: "about:blank" });
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <RemoteStudioSession target={target} browserId={browserId} bridge={pairBridge}>
+          <div>App</div>
+        </RemoteStudioSession>,
+      ),
+    );
+    await expect.element(page.getByTestId("remote-studio-heading")).toHaveTextContent(heading);
+    await page.getByTestId("remote-studio-pair").click();
+    expect(addHost.open).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await page.getByTestId("remote-studio-retry").click();
+    });
+    expect(pairBridge.open).toHaveBeenCalledTimes(2);
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+    useBrowserStore.getState().removeBrowser(browserId);
+    vi.unstubAllGlobals();
+  }
+});
+
+test("a computer the account lists pairs from the preview with one button", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  accountPairing.offered = true;
+  accountPairing.pair.mockClear();
+  const pairBridge = {
+    open: vi
+      .fn()
+      .mockRejectedValueOnce(new Error("PREVIEW_REMOTE_AUTHORITY_UNAVAILABLE"))
+      .mockResolvedValue({ viewerId: "viewer", url: "about:blank", partition: "private" }),
+    state: vi.fn().mockResolvedValue({ state: "ready" }),
+    close: vi.fn().mockResolvedValue(undefined),
+  };
+  const browserId = useBrowserStore.getState().createBrowser({ initialUrl: "about:blank" });
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <RemoteStudioSession target={target} browserId={browserId} bridge={pairBridge}>
+          <div>Paired app</div>
+        </RemoteStudioSession>,
+      ),
+    );
+    await act(async () => {
+      await page.getByTestId("remote-studio-pair-account").click();
+    });
+    expect(accountPairing.pair).toHaveBeenCalledTimes(1);
+    await expect.element(page.getByText("Paired app")).toBeInTheDocument();
+    expect(pairBridge.open).toHaveBeenCalledTimes(2);
+  } finally {
+    accountPairing.offered = false;
+    await act(async () => root.unmount());
+    container.remove();
+    useBrowserStore.getState().removeBrowser(browserId);
+    vi.unstubAllGlobals();
+  }
 });

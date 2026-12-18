@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { heldQueueResources } from "./held-queue";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
 import { dependencyAlertsResources } from "./dependency-alerts";
@@ -8,6 +9,7 @@ import { pluginSettings } from "./plugin-settings";
 export const ja: TranslationResources = {
   dependencyAlerts: dependencyAlertsResources["ja"],
   publicLinks: publicLinkResources["ja"],
+  heldQueue: heldQueueResources.ja,
   pluginCombobox: {
     searching: "検索中…",
     empty: "結果がありません",
@@ -54,6 +56,7 @@ export const ja: TranslationResources = {
       search: "検索",
       select: "選択",
       selectAll: "すべて選択",
+      restart: "再起動",
     },
     placeholders: {
       search: "検索...",
@@ -224,6 +227,8 @@ export const ja: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "/{{command}} を実行するには添付ファイルを削除してください。",
       failedToSend: "メッセージの送信に失敗しました",
+      remoteAccountNeedsManagement:
+        "このコンピューターでそのアカウントを使うには、この端末にホスト管理の権限が必要です。Amble の「設定 > デバイス」で許可してください。",
       failedToCreateAgent: "エージェントの作成に失敗しました",
       noHostSelected: "ホストが選択されていません",
       initialPromptRequired: "初期プロンプトが必要です",
@@ -241,6 +246,7 @@ export const ja: TranslationResources = {
     clientCommands: {
       archiveAgent: "現在のエージェントをアーカイブ",
       freshDraft: "このエージェントをアーカイブして新しい下書きを開始",
+      sideQuestion: "この会話に追加せずに、ついでの質問をする",
       sendLater: "このメッセージを指定時刻または利用枠の回復時に送信",
     },
     github: {
@@ -585,8 +591,10 @@ export const ja: TranslationResources = {
     linkActions: {
       openInPaseo: "Amble で開く",
       openInDefaultBrowser: "既定のブラウザで開く",
+      openInExternalApp: "外部アプリで開く",
       copyLink: "リンクをコピー",
       linkCopiedLabel: "リンク",
+      openFailed: "リンクを開けませんでした",
     },
     fileActions: {
       revealInFiles: "ファイル一覧で表示",
@@ -1297,6 +1305,10 @@ export const ja: TranslationResources = {
         generic: "このホストで {{brand}} をセットアップすると、その機能を使えます。",
       },
     },
+    status: {
+      serviceRunning: "サービス {{name}} 実行中",
+      serviceUnhealthy: "サービス {{name}} 異常",
+    },
   },
   workspaceLabels: {
     title: "ラベル",
@@ -1353,6 +1365,13 @@ export const ja: TranslationResources = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "ワークスペース",
+      new: "新規",
+      more: "その他",
+      activity: "作業とアクティビティ",
+      manage: "管理",
+    },
     view: {
       failed: "サイドバーのビューを読み込めませんでした。",
       useDefault: "デフォルトのビューを使用",
@@ -1432,6 +1451,7 @@ export const ja: TranslationResources = {
       searchPlaceholder: "ホストを検索...",
     },
     actions: {
+      recentProjects: "最近のプロジェクト",
       addProject: "プロジェクトを追加",
       newWorkspace: "新しいワークスペース",
       hosts: "ホスト",
@@ -1488,6 +1508,8 @@ export const ja: TranslationResources = {
         updateHostToRemove: "プロジェクトを削除するにはホストを更新してください。",
       },
       empty: {
+        addProjectDescription: "フォルダまたはリポジトリを開く",
+        importSessionDescription: "過去のエージェントセッションを続行",
         title: "プロジェクトがまだありません",
         description: "始めるにはプロジェクトを追加してください",
       },
@@ -1683,7 +1705,7 @@ export const ja: TranslationResources = {
       fullStatus: {
         title: "詳細ステータス",
         modalTitle: "デーモンのステータス",
-        hint: "`paseo daemon status`を実行して出力を表示します",
+        hint: "`amble daemon status`を実行して出力を表示します",
         view: "ステータスを表示",
         copied: "ステータスをクリップボードにコピーしました。",
         fetchFailed: "デーモンのステータスの取得に失敗しました: {{message}}",
@@ -1809,7 +1831,7 @@ export const ja: TranslationResources = {
         installFailed: "Amble CLIをインストールできません。",
         uninstallFailed: "Amble CLI をアンインストールできません。",
         keptForeign:
-          "Ambleがインストールしていないpaseoコマンドは残しました。アンインストールするには手動で削除してください。",
+          "Ambleがインストールしていないambleコマンドは残しました。アンインストールするには手動で削除してください。",
       },
     },
   },
@@ -2048,6 +2070,10 @@ export const ja: TranslationResources = {
   devices: {
     title: "デバイス",
     waysToConnect: "接続方法",
+    addDevice: {
+      title: "デバイスを追加",
+      hint: "フルアクセスか共有アプリのみを選び、招待を送ります。",
+    },
     docs: "ドキュメント",
     docsAccessibility: "接続のドキュメントを開く",
     relay: { title: "リレー", hint: "設定不要、エンドツーエンド暗号化、QR コードをスキャン" },
@@ -2071,17 +2097,69 @@ export const ja: TranslationResources = {
       confirmMessage: "このデバイスは Tailscale 経由で接続しているため、ホストとの接続が切れます。",
       confirmAction: "オフにする",
     },
+    access: {
+      title: "アクセス",
+      passwordLabel: "パスワード",
+      passwordNotSetSummary: "未設定",
+      passwordNotSetHint: "ペアリングリンクを知る誰でも接続できます",
+      passwordSetSummary: "設定済み",
+      passwordSetHint: "リモート接続に必須",
+      passwordEnvSummary: "環境変数で設定",
+      passwordEnvHint: "このホストの AMBLE_PASSWORD で管理されています",
+    },
+    password: {
+      setTitle: "パスワードを設定",
+      changeTitle: "パスワードを変更",
+      removeTitle: "パスワードを削除",
+      setAction: "パスワードを設定",
+      setting: "設定中...",
+      saveAction: "パスワードを保存",
+      saving: "保存中...",
+      removeAction: "パスワードを削除",
+      removing: "削除中...",
+      show: "パスワードを表示",
+      hide: "パスワードを隠す",
+      setInfo:
+        "他のリモートデバイスは即座に切断され、このパスワードが必要になります。このデバイスは接続を維持します。",
+      changeInfo:
+        "他のリモートデバイスは即座に切断され、新しいパスワードが必要になります。このデバイスは接続を維持します。",
+      removeWarning:
+        "このパスワードでサインインしたデバイスは切断されます。ペアリング済みのデバイスは接続されたままです。",
+      fields: {
+        current: "現在のパスワード",
+        new: "新しいパスワード",
+        confirm: "パスワードの確認",
+        confirmNew: "新しいパスワードの確認",
+      },
+      errors: {
+        currentRequired: "現在のパスワードを入力してください。",
+        currentIncorrect: "現在のパスワードが正しくありません。",
+        tooShort: "8文字以上入力してください。",
+        tooLong: "パスワードは72バイト以下にしてください。",
+        mismatch: "パスワードが一致しません。",
+      },
+      toast: {
+        set: "パスワードを設定しました。",
+        setDisconnectedOne: "パスワードを設定しました。他の1台のデバイスを切断しました。",
+        setDisconnectedOther: "パスワードを設定しました。他の{{count}}台のデバイスを切断しました。",
+        updated: "パスワードを更新しました。",
+        updatedDisconnectedOne: "パスワードを更新しました。他の1台のデバイスを切断しました。",
+        updatedDisconnectedOther:
+          "パスワードを更新しました。他の{{count}}台のデバイスを切断しました。",
+        removed: "パスワードを削除しました。",
+      },
+    },
     connected: {
-      title: "接続中のクライアント",
+      title: "デバイス",
       thisDevice: "このデバイス",
-      loading: "接続中のクライアントを読み込み中...",
-      empty: "接続中のクライアントはありません",
-      unavailable: "接続中のクライアントを読み込めません",
-      updateTitle: "接続中のクライアントを表示するにはこのホストを更新してください",
-      updateHint: "このホストはまだ接続中のクライアントの報告に対応していません",
+      loading: "デバイスを読み込み中...",
+      empty: "接続中のデバイスはありません",
+      unavailable: "デバイスを読み込めません",
+      updateTitle: "接続中のデバイスを表示するにはこのホストを更新してください",
+      updateHint: "このホストはまだ接続中のデバイスの報告に対応していません",
       permissionTitle: "アクセス管理権限が必要です",
-      permissionHint: "このセッションには接続中のクライアントを表示する権限がありません",
-      errorTitle: "接続中のクライアントを読み込めませんでした",
+      permissionHint: "このセッションには接続中のデバイスを表示する権限がありません",
+      errorTitle: "デバイスを読み込めませんでした",
     },
     hosts: {
       title: "接続されたホスト",
@@ -2114,8 +2192,21 @@ export const ja: TranslationResources = {
       hub: "Hub",
       plugin: "プラグイン",
       client: "クライアント",
+      host: "ホスト",
+    },
+    auth: {
+      localMachine: "ローカルマシン",
+      password: "パスワード",
+      openAccess: "オープンアクセス",
+      hub: "Hub",
     },
     details: {
+      device: "デバイス",
+      app: "アプリ",
+      connection: "接続",
+      ipAddress: "IPアドレス",
+      auth: "認証",
+      access: "アクセス",
       permissions: "権限",
       connected: "接続時間",
       lastSeen: "最終オンライン",
@@ -2303,6 +2394,8 @@ export const ja: TranslationResources = {
       hint: "スマートフォンのAmbleでこのQRコードをスキャンするか、以下のリンクをコピーしてください。",
       securityWarning:
         "このペアリングリンクはパスワードと同様に扱ってください。リンクを知っている人は誰でもこのデーモンにアクセスできます。",
+      passwordProtected:
+        "パスワードが必要です。このコードをスキャンしたデバイスはこのホストのパスワードを入力します。",
       qrUnavailable: "QRコードが利用できません。",
       qrAccessibility: "ペアリング QR コード",
       retry: "再試行",
@@ -2357,6 +2450,7 @@ export const ja: TranslationResources = {
       backTo: "{{label}} に戻る",
       parentAgent: "親エージェント",
       openParent: "親を開く",
+      parentOnComputer: "{{computer}} の {{label}}",
     },
     title: "サブエージェント",
     pillLabelOne: "サブエージェント 1 件",
@@ -2372,6 +2466,10 @@ export const ja: TranslationResources = {
     archiveTooltip: "サブエージェントをアーカイブ",
     archiveFinishedAction: "完了したサブエージェントをアーカイブ",
     archiveFinishedRetry: "再試行 ({{failed}}/{{total}})",
+    crossHost: {
+      loading: "他のコンピューターのエージェントを読み込み中…",
+      settingsFor: "{{computer}} の設定を開く",
+    },
   },
   panels: {
     renderError: {
@@ -2397,6 +2495,7 @@ export const ja: TranslationResources = {
           html: "HTML",
           image: "画像",
           source: "ソース",
+          video: "動画",
         },
       },
       directoryMissing: "ワークスペースディレクトリが見つかりません。",
@@ -2849,13 +2948,6 @@ export const ja: TranslationResources = {
           "外観、プロバイダー、プロジェクト、スマートフォンのペアリングをもう一度設定します",
         action: "セットアップを再表示",
       },
-      botsLayout: {
-        label: "Bot のレイアウト",
-        description:
-          "「新」はボード、タイル、スペース、ツールを備えた新しいデザインの Bot です。「旧」は以前のレイアウトです。このデバイスにすぐ反映されます。",
-        new: "新",
-        legacy: "旧",
-      },
       pluginExecutionBypass: {
         label: "確認せずにプラグインを実行",
         description:
@@ -2864,6 +2956,15 @@ export const ja: TranslationResources = {
         confirmMessage:
           "接続中のどのホストも Amble 内でプラグインコードを実行し、接続中の他のホストにアクセスできます。接続するすべてのホストを信頼する場合にのみオンにしてください。",
         confirmAction: "オンにする",
+      },
+      externalAppLinks: {
+        label: "外部アプリリンク",
+        empty: "カスタムアプリリンクを開く前に確認する",
+        allowed: "常に許可: {{schemes}}",
+        reset: "リセット",
+        resetSuccess: "外部アプリリンクの許可をリセットしました",
+        loadFailed: "許可された外部アプリリンクを読み込めませんでした",
+        resetFailed: "許可された外部アプリリンクをリセットできませんでした",
       },
       browserData: {
         title: "ブラウザーデータ",
@@ -2936,6 +3037,10 @@ export const ja: TranslationResources = {
         description: "組み込みターミナルバッファに保持する行数",
         accessibilityLabel: "ターミナルスクロールバック行数",
       },
+      sidebarHaptics: {
+        label: "サイドバーの触覚フィードバック",
+        description: "サイドバーの開閉時に軽く振動します。",
+      },
       autoExpandReasoning: {
         label: "常に思考プロセスを展開",
         description: "デフォルトでAIのエージェント思考・推論ブロックを完全に展開して表示します",
@@ -2963,6 +3068,7 @@ export const ja: TranslationResources = {
           ptBR: "ブラジルポルトガル語",
           ru: "ロシア語",
           zhCN: "簡体字中国語",
+          uk: "ウクライナ語",
         },
       },
     },
@@ -3073,8 +3179,7 @@ export const ja: TranslationResources = {
         },
         footer: {
           title: "フッター",
-          description:
-            "サイドバー下部に表示する行とその順序を選択します。プロジェクトを追加とアイコンの行は常に表示されます",
+          description: "サイドバー下部に表示する行とその順序を選択します。",
         },
         moveUp: "上に移動",
         moveDown: "下に移動",
@@ -3583,6 +3688,7 @@ export const ja: TranslationResources = {
           localErrorMessage: "localhost接続を削除できません",
         },
       },
+      peerConsent: { inviteExpiresLabel: "有効期限：{{time}}" },
     },
     providers: {
       title: "プロバイダー",
@@ -3750,11 +3856,19 @@ export const ja: TranslationResources = {
         newScript: "新しいスクリプト",
         editScript: "{{name}}を編集",
         runAsService: "サービスとして実行",
-        serviceHint: "Ambleがプロセスを監督し、$PASEO_PORTを通じてポートを割り当てます",
+        serviceHint: "Ambleがプロセスを監督し、$AMBLE_PORTを通じてポートを割り当てます",
         actions: {
           add: "スクリプトを追加",
           edit: "編集",
           remove: "削除",
+        },
+        discovery: {
+          title: "このプロジェクトで見つかったスクリプト",
+          info: "プロジェクトのファイルにあるスクリプトを追加すると、Amble から実行できます。",
+          search: "スクリプトを検索",
+          empty: "追加できるスクリプトはありません",
+          addNamed: "スクリプト {{name}} を追加",
+          add: "追加",
         },
       },
       metadata: {
@@ -3782,6 +3896,7 @@ export const ja: TranslationResources = {
         cancel: "キャンセル",
       },
     },
+    chatContinuity: { performance: "パフォーマンス" },
   },
   workspaceSwitcher: {
     title: "最近のワークスペース",
@@ -3794,5 +3909,12 @@ export const ja: TranslationResources = {
       switch: "切り替え",
       cancel: "キャンセル",
     },
+  },
+  externalProtocolPrompt: {
+    title: "外部リンクを開く",
+    message: "「{{protocol}}」リンクを別のアプリで開きますか？",
+    destinationLabel: "リンク",
+    alwaysAllow: "{{protocol}} リンクを常に許可する",
+    open: "開く",
   },
 } as const;

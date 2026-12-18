@@ -155,6 +155,33 @@ for (const action of actions) {
       expect(client.pending).toEqual([]);
     });
 
+    it("changes nothing when an ID prefix names several requests", async () => {
+      const client = new PermissionClient();
+      await expect(
+        action.create(async () => client)(agentId, "permission-", options, new Command()),
+      ).rejects.toMatchObject({
+        code: "AMBIGUOUS_PERMISSION_ID",
+        details: `Matching requests: ${requests[0].id}, ${requests[1].id}`,
+      });
+      expect(client.responses.size).toBe(0);
+      expect(client.closed).toBe(true);
+      expect(client.pending).toEqual(requests);
+    });
+
+    it("answers the one request a prefix names", async () => {
+      const client = new PermissionClient();
+      const command = action.create(async () => client)(
+        agentId,
+        "permission-e",
+        options,
+        new Command(),
+      );
+      await client.waitForResponses(1);
+      client.confirm(requests[1].id);
+      await command;
+      expect([...client.responses.keys()]).toEqual([requests[1].id]);
+    });
+
     it("rejects an unconfirmed response without returning success", async () => {
       const client = new PermissionClient();
       const command = action.create(async () => client)(

@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import type { PluginListItem } from "@getpaseo/protocol/messages";
 import { isNative } from "@/constants/platform";
 import { confirmDialog } from "@/utils/confirm-dialog";
-import { pluginDirectoryEntries, type PluginDirectoryEntry } from "./model";
+import type { PluginDirectoryEntry } from "./model";
 import {
   directoryInstallationUnavailable,
   installedDirectoryIds,
@@ -22,6 +22,8 @@ interface DirectoryInstallationOptions {
   sourceSupported: boolean;
   config: { pluginsEnabled?: boolean } | null;
   plugins: readonly PluginListItem[] | undefined;
+  /** The entries whose installed state this reports. */
+  entries: readonly PluginDirectoryEntry[];
   busy: boolean;
   onStart(): void;
   onInstalled(plugin: PluginListItem): Promise<void>;
@@ -51,8 +53,8 @@ export function useDirectoryInstallation(options: DirectoryInstallationOptions) 
     [],
   );
   const installedIds = useMemo(
-    () => installedDirectoryIds(pluginDirectoryEntries, options.plugins ?? []),
-    [options.plugins],
+    () => installedDirectoryIds(options.entries, options.plugins ?? []),
+    [options.entries, options.plugins],
   );
   const unavailable =
     directoryInstallationUnavailable({

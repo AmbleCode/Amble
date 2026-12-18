@@ -1,5 +1,6 @@
 import { test, expect } from "../support/fixtures";
 import { seedWorkspace } from "../support/helpers/seed-client";
+import { gotoAppShell } from "../support/helpers/app";
 import { getServerId } from "../support/helpers/server-id";
 import { parseHostWorkspaceRouteFromPathname } from "../../src/utils/host-routes";
 
@@ -20,6 +21,9 @@ test("Activity preserves prompt titles beyond 60 characters and fits desktop and
       initialPrompt: prompt,
     });
     await workspace.client.waitForFinish(agent.id, 20_000);
+    // Load the app shell first so the host connects and the workspace list hydrates, as the other
+    // Activity specs do; a cold deep link can render the scoped list before the project is known.
+    await gotoAppShell(page);
     await page.goto(
       `/activity?serverId=${encodeURIComponent(getServerId())}&projectId=${encodeURIComponent(workspace.projectId)}`,
     );

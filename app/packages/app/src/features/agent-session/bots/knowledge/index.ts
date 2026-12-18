@@ -12,3 +12,4 @@ export {
 export { exportBotsKnowledge } from "./export";
 export type { BotsLearningPanelPorts } from "./learning";
 export { BOT_DISTILLATION_TASK } from "./learning";
+export { BotsKnowledgeModal } from "./modal";

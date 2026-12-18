@@ -1,6 +1,11 @@
 // Turning recognised speech into captions. Pure: no model, no browser.
 
-import { MAX_CUES_PER_OPERATION, MAX_SUBTITLE_CUES } from "../../shared/features/subtitles";
+import {
+  captionOperation,
+  type AddSubtitleOperation,
+  type CaptionCue,
+} from "../../shared/analysis-operations";
+import { MAX_SUBTITLE_CUES } from "../../shared/features/subtitles";
 import { sourceSpan } from "../../shared/features/speed";
 
 /** What the recogniser returns for each stretch of speech: seconds from the start of the audio it was given. */
@@ -9,11 +14,7 @@ export interface SpeechChunk {
   text: string;
 }
 
-export interface CaptionCue {
-  start: number;
-  end: number;
-  text: string;
-}
+export { captionOperation, type AddSubtitleOperation, type CaptionCue };
 
 export interface CaptionClipTiming {
   start: number;
@@ -96,25 +97,6 @@ export function chunksToCues(
     }
   }
   return out;
-}
-
-export interface AddSubtitleOperation {
-  type: "add_subtitle";
-  cues: CaptionCue[];
-}
-
-/** The edit for these cues: one add_subtitle, or a batch of them past 200 cues. One history step either way. */
-export function captionOperation(
-  cues: readonly CaptionCue[],
-): AddSubtitleOperation | { type: "batch"; operations: AddSubtitleOperation[] } {
-  const operations: AddSubtitleOperation[] = [];
-  for (let index = 0; index < cues.length; index += MAX_CUES_PER_OPERATION) {
-    operations.push({
-      type: "add_subtitle",
-      cues: cues.slice(index, index + MAX_CUES_PER_OPERATION) as CaptionCue[],
-    });
-  }
-  return operations.length === 1 ? operations[0]! : { type: "batch", operations };
 }
 
 /** How many cues can still be added (the project holds at most 2000). */

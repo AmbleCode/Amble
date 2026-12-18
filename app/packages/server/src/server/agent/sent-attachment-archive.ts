@@ -8,6 +8,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from "node:fs";
+import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { AgentTimelineItem } from "./agent-sdk-types.js";
 import { archivedBeyondAttachmentRetention } from "./attachment-retention.js";
@@ -133,17 +134,23 @@ export class SentAttachmentArchive {
         const { images: _images, attachments: _attachments, ...text } = message;
         return { ...text, removedAttachmentCount: record.removedAttachmentCount };
       }
-      if (message.images?.length || message.attachments?.length) return message;
+      // Provider history may replay the images and not the files, so fill each on its own.
       return {
         ...message,
-        ...(record.images?.length ? { images: record.images } : {}),
-        ...(record.attachments?.length ? { attachments: record.attachments } : {}),
-        ...(record.removedAttachmentCount
-          ? { removedAttachmentCount: record.removedAttachmentCount }
+        ...(!message.images?.length && record.images?.length ? { images: record.images } : {}),
+        ...(!message.attachments?.length && record.attachments?.length
+          ? { attachments: record.attachments }
           : {}),
       };
     }
     return message;
+  }
+
+  /** Drops every copy kept for a chat that is being deleted. */
+  async deleteAgent(agentId: string): Promise<void> {
+    this.providerIndexes.delete(agentId);
+    this.sweepCursors.delete(agentId);
+    await rm(this.agentDirectory(agentId), { recursive: true, force: true });
   }
 
   /** Called only under AgentManager's per-agent archive/unarchive lifecycle mutation. */

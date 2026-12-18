@@ -14,6 +14,13 @@ interface MarkdownToken {
   content: string;
   map?: [number, number] | null;
   markup?: string;
+  meta?: unknown;
+}
+
+/** Where an inline formula sits in the text of its block, delimiters included. */
+export interface MathSpan {
+  from: number;
+  to: number;
 }
 
 interface InlineState {
@@ -223,6 +230,7 @@ function pushMathToken(
   // Keep delimiter-inclusive source for rendering fallback and clipboard fidelity.
   token.content = content;
   token.markup = markup;
+  token.meta = { from: openPos, to: closePos + closeDelimiter.length } satisfies MathSpan;
 }
 
 function parseInlineMath(

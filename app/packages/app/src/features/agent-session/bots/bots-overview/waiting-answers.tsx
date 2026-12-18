@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { PendingInputAnswerInPlace } from "@/features/navigation/pending-input";
 import type { DotChat } from "../model";
 import type { HubItem } from "./hub-model";
@@ -11,7 +11,7 @@ import { waitingChats } from "./waiting-model";
  * gets a heading.
  */
 export function WaitingAnswers({ item, chats }: { item: HubItem; chats: readonly DotChat[] }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const waiting = useMemo(() => waitingChats(item, chats), [item, chats]);
   return (
     <>

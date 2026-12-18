@@ -10,6 +10,7 @@ import type {
   BrowserProxyStatusSnapshot,
 } from "@getpaseo/protocol/browser-proxy-status";
 import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
+import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
 import type { DesktopWindowChromeMode } from "./window/chrome.js";
 
 // This preload runs in Electron's sandbox and is tsc-compiled (not bundled), so it MUST
@@ -24,6 +25,8 @@ const PASEO_BROWSER_PROFILE_PARTITION = "persist:paseo-browser";
 const APP_VERSION_ARGUMENT_PREFIX = "--amble-app-version=";
 const DETACHED_TAB_ARGUMENT_PREFIX = "--paseo-detached-tab=";
 const PET_OVERLAY_ARGUMENT = "--amble-pet-overlay";
+// Inlined from features/navigation/background for the same reason.
+const QUICK_ASK_ARGUMENT = "--amble-quick-ask";
 
 type EventHandler = (payload: unknown) => void;
 
@@ -49,6 +52,7 @@ function readWindowChromeMode(): DesktopWindowChromeMode {
 
 interface AttachedBrowserRegistration {
   browserId: string;
+  serverId: string;
   workspaceId: string;
   webContentsId: number;
 }
@@ -77,7 +81,6 @@ const desktopBridge = {
     cloudWorkspaces: (input: unknown) => ipcRenderer.invoke("lyre:account:cloudWorkspaces", input),
     listSync: (input: unknown) => ipcRenderer.invoke("lyre:account:listSync", input),
     usage: () => ipcRenderer.invoke("lyre:account:usage"),
-    verificationRequired: () => ipcRenderer.invoke("lyre:account:verificationRequired"),
     teamsPeople: (input: unknown) => ipcRenderer.invoke("lyre:account:teamsPeople", input),
     organizations: (input: unknown) => ipcRenderer.invoke("lyre:account:organizations", input),
     teamProof: (input: unknown) => ipcRenderer.invoke("lyre:account:team-proof", input),
@@ -111,6 +114,8 @@ const desktopBridge = {
   extensions: {
     vscodium: (input: unknown) => ipcRenderer.invoke("lyre:extensions:vscodium", input),
     vscodiumView: (input: unknown) => ipcRenderer.invoke("lyre:extensions:vscodium:view", input),
+    vscodiumRemote: (input: unknown) =>
+      ipcRenderer.invoke("lyre:extensions:vscodium:remote", input),
   },
   safetyReporting: {
     request: (input: unknown) => ipcRenderer.invoke("lyre:safety-reporting:request", input),
@@ -206,6 +211,8 @@ const desktopBridge = {
     manageHost: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:manageHost", input),
     approve: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:approve", input),
     setToggles: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:setToggles", input),
+    setPermissions: (input: unknown) =>
+      ipcRenderer.invoke("lyre:remote-owner:setPermissions", input),
     revoke: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:revoke", input),
     enroll: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:enroll", input),
     setWake: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:setWake", input),
@@ -213,6 +220,8 @@ const desktopBridge = {
     webAccess: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:webAccess", input),
     browserAccess: (input?: unknown) =>
       ipcRenderer.invoke("lyre:remote-owner:browserAccess", input),
+    browserPressGuard: (input?: unknown) =>
+      ipcRenderer.invoke("lyre:remote-owner:browserPressGuard", input),
     computerUse: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:computerUse", input),
     computerUseApps: () => ipcRenderer.invoke("lyre:remote-owner:computerUseApps"),
     publicLinks: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:publicLinks", input),
@@ -233,8 +242,8 @@ const desktopBridge = {
         ipcRenderer.removeListener("lyre:remote-owner:discoveryUpdate", listener);
       };
     },
-    sendWake: (mac: string, broadcast: string) =>
-      ipcRenderer.invoke("lyre:remote-owner:sendWake", { mac, broadcast }),
+    sendWake: (mac: string, destinations: readonly string[]) =>
+      ipcRenderer.invoke("lyre:remote-owner:sendWake", { mac, destinations }),
   },
   // Channel names mirror features/remote-desktop/stream-relay/host-ipc.ts. This file may only
   // load "electron" at runtime, so the literals are inlined on purpose.
@@ -269,6 +278,8 @@ const desktopBridge = {
     },
   },
   platform: process.platform,
+  deviceName: readArgValue("--paseo-device-name="),
+  osVersion: readArgValue("--paseo-os-version="),
   windowChromeMode: readWindowChromeMode(),
   // TEMP-DIAG: renderer -> main log channel for close-churn diagnosis.
   logDiag: (message: string) => {
@@ -289,10 +300,7 @@ const desktopBridge = {
   },
   agentNavigation: {
     ready: () =>
-      ipcRenderer.invoke("paseo:agent-navigation:ready") as Promise<{
-        serverId: string;
-        agentId: string;
-      } | null>,
+      ipcRenderer.invoke("paseo:agent-navigation:ready") as Promise<PaseoInternalLinkTarget | null>,
   },
   events: {
     on: (event: string, handler: EventHandler): Promise<() => void> => {
@@ -324,6 +332,22 @@ const desktopBridge = {
       const listener = (_event: Electron.IpcRendererEvent, payload: unknown) => handler(payload);
       ipcRenderer.on("amble:pet-overlay:control", listener);
       return () => ipcRenderer.removeListener("amble:pet-overlay:control", listener);
+    },
+  },
+  quickAsk: {
+    isQuickAskWindow: process.argv.includes(QUICK_ASK_ARGUMENT),
+    status: () => ipcRenderer.invoke("amble:quick-ask:status"),
+    setShortcut: (accelerator: string | null) =>
+      ipcRenderer.invoke("amble:quick-ask:set-shortcut", accelerator),
+    captureShortcut: (capturing: boolean) =>
+      ipcRenderer.invoke("amble:quick-ask:capture", capturing),
+    submit: (text: string) => ipcRenderer.invoke("amble:quick-ask:submit", text),
+    hide: () => ipcRenderer.invoke("amble:quick-ask:hide"),
+    take: () => ipcRenderer.invoke("amble:quick-ask:take") as Promise<string | null>,
+    onShown: (handler: () => void): (() => void) => {
+      const listener = () => handler();
+      ipcRenderer.on("amble:quick-ask:shown", listener);
+      return () => ipcRenderer.removeListener("amble:quick-ask:shown", listener);
     },
   },
   window: {
@@ -398,6 +422,10 @@ const desktopBridge = {
   },
   opener: {
     openUrl: (url: string) => ipcRenderer.invoke("paseo:opener:openUrl", url),
+    listAllowedProtocols: () =>
+      ipcRenderer.invoke("paseo:opener:listAllowedProtocols") as Promise<string[]>,
+    resetAllowedProtocols: () =>
+      ipcRenderer.invoke("paseo:opener:resetAllowedProtocols") as Promise<void>,
   },
   editor: {
     listTargets: (input?: { workspacePath?: string }) =>
@@ -420,6 +448,8 @@ const desktopBridge = {
       ipcRenderer.invoke("paseo:menu:showContextMenu", input),
     setCapturingShortcut: (capturing: boolean) =>
       ipcRenderer.invoke("paseo:menu:set-capturing-shortcut", capturing),
+    setReserveCtrlR: (reserved: boolean) =>
+      ipcRenderer.invoke("paseo:menu:set-reserve-ctrl-r", reserved),
   },
   browser: {
     profiles: {
@@ -447,8 +477,11 @@ const desktopBridge = {
     },
     unregisterWorkspaceBrowser: (browserId: string) =>
       ipcRenderer.invoke("paseo:browser:unregister-workspace-browser", browserId),
-    setWorkspaceActiveBrowser: (input: { workspaceId: string; browserId: string | null }) =>
-      ipcRenderer.invoke("paseo:browser:set-workspace-active-browser", input),
+    setWorkspaceActiveBrowser: (input: {
+      serverId: string;
+      workspaceId: string;
+      browserId: string | null;
+    }) => ipcRenderer.invoke("paseo:browser:set-workspace-active-browser", input),
     setDisplayFeature: (input: Record<string, unknown>) =>
       ipcRenderer.invoke("paseo:browser:set-display-feature", input),
     setDeviceEmulation: (input: Record<string, unknown>) =>
@@ -474,8 +507,10 @@ const desktopBridge = {
       ipcRenderer.invoke("paseo:browser-proxy:release-host", serverId),
     deliverProxyTicket: (input: { requestId: string; ticket?: string; error?: string }) =>
       ipcRenderer.invoke("paseo:browser-proxy:deliver-ticket", input),
-    executeAutomationCommand: (request: Record<string, unknown>) =>
-      ipcRenderer.invoke("paseo:browser:execute-automation-command", request),
+    executeAutomationCommand: (
+      request: Record<string, unknown>,
+      context: { serverId: string; uploadRoot: string | null },
+    ) => ipcRenderer.invoke("paseo:browser:execute-automation-command", request, context),
     acknowledgeFocusGuard: (input: { token: string; composing: boolean }) =>
       ipcRenderer.send("paseo:browser:focus-guard-ready", input),
     captureElement: (

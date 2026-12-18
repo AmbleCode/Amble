@@ -24,7 +24,13 @@ export const useSidebarSyncStore = create<
     {
       name: "amble-sidebar-sync-v1",
       storage,
-      partialize: ({ sourceId, entries, hasSynced }) => ({ sourceId, entries, hasSynced }),
+      partialize: ({ sourceId, entries, hasSynced, listsOffered, copiedAccounts }) => ({
+        sourceId,
+        entries,
+        hasSynced,
+        listsOffered,
+        copiedAccounts,
+      }),
     },
   ),
 );

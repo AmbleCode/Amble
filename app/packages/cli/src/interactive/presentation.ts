@@ -1,3 +1,4 @@
+import { hideProductCodes } from "@getpaseo/protocol/visible-text";
 import { stripVTControlCharacters } from "node:util";
 import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
 
@@ -24,9 +25,9 @@ export function timelineLines(item: AgentTimelineItem): string[] {
         ...item.items.map((task) => `  ${task.completed ? "[x]" : "[ ]"} ${task.text}`),
       ];
     case "error":
-      return [`Error: ${item.message}`];
+      return [`Error: ${hideProductCodes(item.message)}`];
     case "notification":
-      return [`${item.level}: ${item.message}`];
+      return [`${item.level}: ${hideProductCodes(item.message)}`];
     case "compaction":
       return [
         item.status === "loading"

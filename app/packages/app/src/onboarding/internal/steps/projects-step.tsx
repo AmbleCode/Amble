@@ -1,8 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Check, FolderPlus } from "lucide-react-native";
+import { useSettingsCardStyle } from "@/components/settings/card-style";
 import { Button } from "@/components/ui/button";
 import { useOpenAddProject } from "@/hooks/use-open-add-project";
 import {
@@ -32,6 +34,7 @@ export function ProjectsStep({
 }) {
   const { t } = useTranslation();
   const openAddProject = useOpenAddProject();
+  const cardStyle = useSettingsCardStyle();
   const projectRootPaths = useProjectRootPaths(serverId);
   const handleAddProject = useCallback(() => openAddProject(serverId), [openAddProject, serverId]);
 
@@ -43,7 +46,7 @@ export function ProjectsStep({
         </Button>
       </View>
       {projectRootPaths.length > 0 ? (
-        <View style={settingsStyles.card}>
+        <View style={cardStyle}>
           {projectRootPaths.map((rootPath, index) => (
             <View
               key={rootPath}

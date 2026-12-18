@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
+import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import {
@@ -9,6 +10,13 @@ import {
 import { waitForWorkspaceTabsVisible } from "../support/helpers/workspace-tabs";
 import { getServerId } from "../support/helpers/server-id";
 import { buildHostWorkspaceRoute } from "../../src/utils/host-routes";
+
+// The header's script starts with its output open, so only a closed one is clicked.
+async function openScriptOutput(page: Page, name: string) {
+  const toggle = page.getByTestId(`script-output-toggle-${name}`);
+  await expect(toggle).toBeVisible({ timeout: 30000 });
+  if ((await toggle.getAttribute("aria-label"))?.startsWith("Show")) await toggle.click();
+}
 
 test.use({
   e2eDaemonConfig: {
@@ -41,12 +49,19 @@ test("failed service output remains visible and a retry replaces it", async ({ p
     await waitForWorkspaceTabsVisible(page);
     await openWorkspaceScriptsMenu(page);
     await startWorkspaceScriptFromMenu(page, "broken");
+    // Retained output is a disclosure that rests closed, showing its last line.
+    await openScriptOutput(page, "broken");
     await expect(page.getByTestId("script-output-broken")).toContainText("FIRST_FAILURE", {
       timeout: 30000,
     });
     await expect(page.getByTestId("workspace-scripts-item-broken")).toContainText("exit 23");
     await writeFile(filename, 'console.error("SECOND_FAILURE"); process.exit(24);');
     await startWorkspaceScriptFromMenu(page, "broken");
+    // A new exit closes the disclosure again, so open it once the retry has exited.
+    await expect(page.getByTestId("workspace-scripts-item-broken")).toContainText("exit 24", {
+      timeout: 30000,
+    });
+    await openScriptOutput(page, "broken");
     await expect(page.getByTestId("script-output-broken")).toContainText("SECOND_FAILURE", {
       timeout: 30000,
     });

@@ -9,6 +9,7 @@ const BUILTIN_PRESENTATION = {
   "builtin:html": { title: "html", icon: "FileCode" },
   "builtin:image": { title: "image", icon: "Image" },
   "builtin:pdf": { title: "pdf", icon: "FileText" },
+  "builtin:video": { title: "video", icon: "Film" },
   "builtin:office": { title: "office", icon: "FileText" },
   "builtin:apple": { title: "apple", icon: "FileText" },
   "builtin:spreadsheet": { title: "spreadsheet", icon: "FileSpreadsheet" },

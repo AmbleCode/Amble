@@ -25,7 +25,8 @@ vi.mock("react-i18next", () => ({
 }));
 // Saved chats are device storage. No computer runtime is mocked: the section must not need one.
 vi.mock("./guest-ports", () => ({
-  savedChats: { list: fixture.list, remove: fixture.remove },
+  savedChats: { list: fixture.list },
+  liveChats: { leave: fixture.remove },
 }));
 vi.mock("./intake", () => ({ useOpenJoinedChat: () => fixture.openChat }));
 vi.mock("./join-modal", () => ({

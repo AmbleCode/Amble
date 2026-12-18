@@ -1,10 +1,19 @@
 import { useEffect, useState } from "react";
+import { isSidebarListKey } from "@getpaseo/protocol/sidebar-sync";
+import { observeLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
+import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { useSidebarViewStore } from "@/stores/sidebar-view-store";
 import { useSidebarCollapsedSectionsStore } from "@/stores/sidebar-collapsed-sections-store";
 import { useProjectGroups } from "@/stores/project-groups-store";
+import { useSidebarOrderStore } from "@/stores/sidebar-order-store";
+import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
+import { isDetachedPanelWindow } from "@/workspace-tabs/window-mode";
 import { useAccountListSyncStore } from "../store";
+import { startAccountListCopy } from "./account-copy";
 import { startSidebarSync } from "./engine";
+import { isLocalListGrowth, readListPreferences } from "./lists";
+import { isOwnComputer } from "./own-computers";
 import {
   applySidebarPreferences,
   readSidebarPreferences,
@@ -21,6 +30,8 @@ export function SidebarSyncWatch() {
       useSidebarViewStore,
       useSidebarCollapsedSectionsStore,
       useProjectGroups,
+      useSidebarOrderStore,
+      useWorkspaceLayoutStore,
       useSidebarSyncStore,
     ];
     const check = () => setHydrated(stores.every((store) => store.persist.hasHydrated()));
@@ -29,31 +40,44 @@ export function SidebarSyncWatch() {
     return () => stops.forEach((stop) => stop());
   }, []);
   useEffect(() => {
+    if (!enabled) useAccountListSyncStore.setState({ phase: "disabled" });
     if (!enabled || !hydrated) return;
+    const localDaemon = observeLocalDaemonServerId();
     const engine = startSidebarSync({
       sourceId: useSidebarSyncStore.getState().sourceId,
       read: readSidebarPreferences,
       apply: applySidebarPreferences,
       entries: () => useSidebarSyncStore.getState().entries,
       save: (entries) => useSidebarSyncStore.getState().save(entries),
+      keepLocal: (key, before, after) =>
+        isSidebarListKey(key) && isLocalListGrowth(key, before, after),
       onSynchronized: () => {
         if (!useSidebarSyncStore.getState().hasSynced)
           useSidebarSyncStore.setState({ hasSynced: true });
       },
-      hosts: () =>
-        Object.fromEntries(
+      hosts: () => {
+        const local = localDaemon.get();
+        const localServerId = local.status === "resolved" ? local.serverId : null;
+        const saved = getHostRuntimeStore().getHosts();
+        return Object.fromEntries(
           Object.entries(useSessionStore.getState().sessions).map(([id, session]) => [
             id,
             {
               client: session.client,
               clientGeneration: session.clientGeneration,
               supported: session.serverInfo?.features?.sidebarSync === true,
+              lists:
+                session.serverInfo?.features?.sidebarSyncLists === true &&
+                isOwnComputer(id, localServerId, saved),
             },
           ]),
-        ),
+        );
+      },
       subscribe: subscribeSidebarPreferences,
-      subscribeHosts: (listener) =>
-        useSessionStore.subscribe((state, previous) => {
+      subscribeHosts: (listener) => {
+        const stopLocal = localDaemon.subscribe(listener);
+        const stopSaved = getHostRuntimeStore().subscribeHostList(listener);
+        const stopSessions = useSessionStore.subscribe((state, previous) => {
           const next = Object.entries(state.sessions);
           if (
             next.length !== Object.keys(previous.sessions).length ||
@@ -64,15 +88,48 @@ export function SidebarSyncWatch() {
                 session.client !== before.client ||
                 session.clientGeneration !== before.clientGeneration ||
                 session.serverInfo?.features?.sidebarSync !==
-                  before.serverInfo?.features?.sidebarSync
+                  before.serverInfo?.features?.sidebarSync ||
+                session.serverInfo?.features?.sidebarSyncLists !==
+                  before.serverInfo?.features?.sidebarSyncLists
               );
             })
           )
             listener();
-        }),
-      status: (phase) => useSidebarSyncStatus.setState({ phase }),
+        });
+        return () => {
+          stopLocal();
+          stopSaved();
+          stopSessions();
+        };
+      },
+      status: (phase) => {
+        useSidebarSyncStatus.setState({ phase });
+        useAccountListSyncStore.setState({ phase });
+      },
     });
-    return () => engine.close();
+    let stopCopy = () => {};
+    let stopChats = () => {};
+    if (!isDetachedPanelWindow()) {
+      if (!useSidebarSyncStore.getState().listsOffered) {
+        engine.offer(readListPreferences());
+        useSidebarSyncStore.setState({ listsOffered: true });
+      }
+      stopCopy = startAccountListCopy((values) => engine.offer(values));
+      // A synced pin waits until its chat appears in a host's list. Only directory changes matter.
+      stopChats = useSessionStore.subscribe((state, previous) => {
+        const next = Object.entries(state.sessions);
+        if (
+          next.length !== Object.keys(previous.sessions).length ||
+          next.some(([id, session]) => previous.sessions[id]?.agents !== session.agents)
+        )
+          engine.reapply();
+      });
+    }
+    return () => {
+      stopCopy();
+      stopChats();
+      engine.close();
+    };
   }, [enabled, hydrated]);
   return null;
 }

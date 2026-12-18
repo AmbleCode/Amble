@@ -21,6 +21,8 @@ export type CheckoutTierId = PaidTierId | "business";
 export type BillingTerm = "month" | "year";
 export interface CheckoutOptions {
   readonly interval?: BillingTerm;
+  /** The card showed the founding price; the server must charge it or refuse. */
+  readonly founding?: true;
   /** Whole seats, only for Business. */
   readonly seats?: number;
 }
@@ -41,6 +43,8 @@ const ERROR_MESSAGES: Record<string, string> = {
     "That plan or billing term is not for sale right now. Nothing has been charged.",
   BILLING_ALREADY_SUBSCRIBED:
     "You already have an active subscription for this plan. Manage your existing subscription instead.",
+  BILLING_FOUNDING_UNAVAILABLE:
+    "The founding price is no longer available. Check the price and try again.",
   BILLING_DOWNGRADE_NOT_ALLOWED:
     "Available when your current paid period ends. You cannot switch to a lower plan while the current plan is still active.",
   BILLING_CLOUD_INCLUDED:
@@ -293,6 +297,7 @@ export function useUpgrade(bridgeArg?: AccountBridge): UpgradeController {
             action: "checkout",
             interval: options.interval ?? "month",
             tier,
+            ...(options.founding ? { founding: true as const } : {}),
             // Seats exist only on a Business checkout; the server rejects them elsewhere.
             ...(tier === "business" && options.seats !== undefined ? { seats: options.seats } : {}),
           }),
@@ -300,6 +305,11 @@ export function useUpgrade(bridgeArg?: AccountBridge): UpgradeController {
         if (currentAttempt !== attempt.current) return null;
         applyStatus(result);
         if (result.code) refuse(result.code, messageFor(result.code, result.message));
+        if (result.code === "BILLING_FOUNDING_UNAVAILABLE") {
+          // The shown price is gone: read the status again so the card shows what is charged.
+          const next = publicBillingStatus(await bridge.billing({ action: "status" }));
+          if (currentAttempt === attempt.current && !next.code) applyStatus(next);
+        }
         return result;
       } catch {
         if (currentAttempt === attempt.current)

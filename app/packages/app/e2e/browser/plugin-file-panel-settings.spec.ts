@@ -134,20 +134,21 @@ test("Settings > Chat & panes hides file panels when no plugin adds one", async 
 test("Settings > Chat & panes offers Source in place of a panel no host has, and forgets it", async ({
   page,
 }) => {
+  // A key no built-in panel claims; .pdf has Amble's own panel, which leaves no room for Source.
   await page.addInitScript(() => {
     localStorage.setItem(
       "@paseo:app-settings",
-      JSON.stringify({ filePanelAssociations: { "ext:pdf": "plugin:none/none" } }),
+      JSON.stringify({ filePanelAssociations: { "ext:log": "plugin:none/none" } }),
     );
   });
   await page.goto("/settings/files");
-  const row = page.getByTestId("file-panel-settings-row-ext:pdf");
-  const dropdown = row.getByRole("button", { name: ".pdf: Not on a connected host" });
+  const row = page.getByTestId("file-panel-settings-row-ext:log");
+  const dropdown = row.getByRole("button", { name: ".log: Not on a connected host" });
   await expect(dropdown).toBeEnabled({ timeout: 30_000 });
   await dropdown.click();
   await expect(page.getByRole("menuitem", { name: SOURCE_OPTION })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menuitem", { name: SOURCE_OPTION })).toBeHidden();
-  await row.getByRole("button", { name: "Ask again for .pdf", exact: true }).click();
+  await row.getByRole("button", { name: "Ask again for .log", exact: true }).click();
   await expect(page.getByTestId("file-panel-settings")).toHaveCount(0);
 });

@@ -9,7 +9,7 @@ The panel resolves the file's local URL with `useFileUrl`, shows `Loading` until
 it to `DocumentFrame`. Where a platform cannot show a PDF inline (Android), `DocumentFrame` says so.
 The plugin does not construct daemon URLs.
 
-See the [file panel reference](https://paseo.sh/docs/plugins/reference#file-panels).
+See the [file panel reference](https://www.amblecode.com/docs/plugins.html).
 
 Inline PDF rendering needs a daemon from Amble 0.13.0 or later; see the
-[DocumentFrame reference](https://paseo.sh/docs/plugins/reference#documentframe).
+[DocumentFrame reference](https://www.amblecode.com/docs/plugins.html).

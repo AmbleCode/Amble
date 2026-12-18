@@ -1,3 +1,4 @@
+import { hideProductCodes } from "@getpaseo/protocol/visible-text";
 import {
   useCallback,
   useEffect,
@@ -62,7 +63,7 @@ function StateMessage({
       <Text style={styles.muted}>{t(`ambleRouting.state.${key}Body`)}</Text>
       {detail ? (
         <Text style={styles.muted} testID="amble-routing-state-detail">
-          {t("ambleRouting.state.detail", { detail })}
+          {t("ambleRouting.state.detail", { detail: hideProductCodes(detail) })}
         </Text>
       ) : null}
       {retryable ? (
@@ -153,8 +154,8 @@ export function AmbleRoutingPanel({
     );
   }
   if (state.load.phase === "error") {
-    const { kind, code, message } = state.load;
-    return <StateMessage kind={kind} detail={code ?? message} onRetry={retry} />;
+    const { kind, message } = state.load;
+    return <StateMessage kind={kind} detail={message} onRetry={retry} />;
   }
 
   // The host decides which subscription logins are manual-only; the page only reports it.
@@ -205,13 +206,13 @@ export function AmbleRoutingPanel({
           <View style={styles.diagnosticText}>
             <Text style={styles.stateTitle}>{t("ambleRouting.diagnostic.title")}</Text>
             <Text style={styles.muted}>{t("ambleRouting.diagnostic.body")}</Text>
-            <Text style={styles.muted}>
-              {t("ambleRouting.state.detail", {
-                detail: state.diagnostic.message
-                  ? `${state.diagnostic.code}: ${state.diagnostic.message}`
-                  : state.diagnostic.code,
-              })}
-            </Text>
+            {state.diagnostic.message ? (
+              <Text style={styles.muted}>
+                {t("ambleRouting.state.detail", {
+                  detail: hideProductCodes(state.diagnostic.message),
+                })}
+              </Text>
+            ) : null}
           </View>
         </View>
       ) : null}
@@ -220,10 +221,7 @@ export function AmbleRoutingPanel({
       </Text>
       {state.saveError ? (
         <View style={styles.alert} accessibilityRole="alert" testID="amble-routing-save-error">
-          <Text style={styles.alertText}>
-            {t(`ambleRouting.saveError.${state.saveError}`)}
-            {state.saveCode ? ` ${t("ambleRouting.state.detail", { detail: state.saveCode })}` : ""}
-          </Text>
+          <Text style={styles.alertText}>{t(`ambleRouting.saveError.${state.saveError}`)}</Text>
           <Button size="sm" variant="ghost" onPress={controller.dismissSaveError}>
             {t("ambleRouting.saveError.dismiss")}
           </Button>

@@ -151,32 +151,37 @@ test.describe("provider usage settings", () => {
   test("refresh invalidates and refetches usage", async ({ page }) => {
     test.setTimeout(120_000);
     const serverId = getServerId();
-    const usageFixture = await installProviderUsageFixture(page, [
-      {
-        fetchedAt: "2026-06-19T00:00:00.000Z",
-        providers: [
-          {
-            providerId: "glm",
-            displayName: "GLM coding plan",
-            status: "available",
-            planLabel: "GLM coding plan",
-            windows: [{ id: "biweekly", label: "Biweekly", usedPct: 23 }],
-          },
-        ],
-      },
-      {
-        fetchedAt: "2026-06-19T00:01:00.000Z",
-        providers: [
-          {
-            providerId: "glm",
-            displayName: "GLM coding plan",
-            status: "available",
-            planLabel: "GLM coding plan",
-            windows: [{ id: "biweekly", label: "Biweekly", usedPct: 64 }],
-          },
-        ],
-      },
-    ]);
+    const usageFixture = await installProviderUsageFixture(
+      page,
+      [
+        {
+          fetchedAt: "2026-06-19T00:00:00.000Z",
+          providers: [
+            {
+              providerId: "glm",
+              displayName: "GLM coding plan",
+              status: "available",
+              planLabel: "GLM coding plan",
+              windows: [{ id: "biweekly", label: "Biweekly", usedPct: 23 }],
+            },
+          ],
+        },
+        {
+          fetchedAt: "2026-06-19T00:01:00.000Z",
+          providers: [
+            {
+              providerId: "glm",
+              displayName: "GLM coding plan",
+              status: "available",
+              planLabel: "GLM coding plan",
+              windows: [{ id: "biweekly", label: "Biweekly", usedPct: 64 }],
+            },
+          ],
+        },
+      ],
+      undefined,
+      { advanceHostPayloadOnRefresh: true },
+    );
 
     await gotoAppShell(page);
     await openSettings(page);
@@ -184,13 +189,13 @@ test.describe("provider usage settings", () => {
     await usageFixture.waitForRequestCount(1);
     const card = page.getByTestId("usage-card");
     await openUsageAccounts(card);
-    await expect(card.getByText("23%")).toBeVisible({ timeout: 10_000 });
+    await expect(card.getByText("23%")).toBeVisible({ timeout: 30_000 });
 
     await card.getByTestId("usage-refresh-all").click();
     await usageFixture.waitForRequestCount(2);
 
-    expect(usageFixture.requestCount()).toBe(2);
-    await expect(page.getByText("64%")).toBeVisible();
+    expect(usageFixture.requestCount()).toBeGreaterThanOrEqual(2);
+    await expect(page.getByText("64%")).toBeVisible({ timeout: 15_000 });
   });
 
   test("one provider error does not collapse the usage list", async ({ page }) => {

@@ -18,6 +18,14 @@ const patchedPackages = [
     nodeModulesPath: "node_modules/expo",
     patchPrefix: "expo+",
   },
+  // Wait 1000 ms (react-navigation#13217) instead of 100 ms for browser popstate after
+  // history.go(n), and track the target entry id + replacement path so a late popstate settles
+  // in place instead of triggering the user-Back resetRoot listener (#9189, expo/expo#50374).
+  // Remove when the installed expo-router includes this fix.
+  {
+    nodeModulesPath: "node_modules/expo-router",
+    patchPrefix: "expo-router+",
+  },
   // Backport for expo-modules-core 57.0.23: https://github.com/expo/expo/pull/49634.
   // Also retain in-flight picker callbacks across same-process Activity recreation (#7557).
   // Remove when the installed Expo SDK includes both Activity recreation fixes.
@@ -39,6 +47,14 @@ const patchedPackages = [
   // Web stylesheet: backport of https://github.com/jpudysz/react-native-unistyles/pull/1354
   // (3.8.0). Classes are added and removed as CSSOM rules, not by rewriting the style tag, which
   // made the browser restyle the whole document. Remove the web/css hunks at >= 3.8.0.
+  // Family pinning: backport of https://github.com/jpudysz/react-native-unistyles/pull/1266 (3.4.0)
+  // with the 3.8/3.9 hardening. Registry entries and pending updates pin their ShadowNodeFamily,
+  // families no shadow tree owns are swept on link and on each dependency change, pins drop after
+  // the traffic lock is released, updates drain after each commit, and nativeProps_DEPRECATED is
+  // written under nativePropsMutex (React Native >= 0.86.1). A node removed under a suspended
+  // <Suspense> only gets suspend(), never unlink, and a theme change then wrote through its freed
+  // family (#12362). Remove the LinkedFamily, PinnedShadowLeafUpdate and mergeNativeProps hunks
+  // at >= 3.9.1.
   {
     nodeModulesPath: "node_modules/react-native-unistyles",
     patchPrefix: "react-native-unistyles+",
@@ -111,6 +127,8 @@ const patchedPackages = [
   // The native pixel regression is included in the patch; preserve the separate transform hunks.
   // Web: prepare() maps `accessible={false}` / `importantForAccessibility="no"` to aria-hidden
   // instead of forwarding the React Native props to the DOM <svg> (react-dom warns on them).
+  // Android lengths: retain until upstream ignores invalid lengths such as `-inf` instead of throwing.
+  // Android paths: retain until upstream stops at malformed path data instead of throwing.
   {
     nodeModulesPath: "packages/app/node_modules/react-native-svg",
     patchPrefix: "react-native-svg+",
@@ -140,6 +158,14 @@ const patchedPackages = [
     version: "11.16.1",
     cwd: "packages/app",
     required: true,
+  },
+  // Windows installer: the NSIS check for a running app counted a single matching process as none
+  // in Windows PowerShell 5.1, so a silent update installed over the running app and failed
+  // (getpaseo/paseo#13138). Wraps the process query in @(...).
+  // Remove when the installed electron-builder includes electron-userland/electron-builder#10454.
+  {
+    nodeModulesPath: "node_modules/app-builder-lib",
+    patchPrefix: "app-builder-lib+",
   },
   {
     nodeModulesPath: "packages/server/node_modules/@opencode-ai/sdk",

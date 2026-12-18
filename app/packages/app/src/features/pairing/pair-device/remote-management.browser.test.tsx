@@ -24,9 +24,13 @@ function safeAreaMetrics(width: number) {
 const fixture = vi.hoisted(() => ({ mode: "dark", state: "paired" }));
 const manage = vi.hoisted(() => vi.fn());
 vi.mock("@/hooks/use-is-local-daemon", () => ({
+  useIsLocalDaemon: () => true,
+  useLocalDaemonServerId: () => null,
   useLocalDaemonServerIdState: () => ({ status: "ready", serverId: null }),
 }));
 vi.mock("@/stores/session-store", () => ({
+  getSessionAgentBase: () => null,
+  selectAgentTimelineState: () => null,
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: {
@@ -54,7 +58,8 @@ vi.mock("@/desktop/host", async (importOriginal) => ({
   getDesktopHost: () => null,
   isElectronRuntime: () => false,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => null,
   useHostRuntimeSnapshot: () => null,
   useHostRuntimeIsConnected: () => true,
@@ -68,7 +73,11 @@ vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("@/features/remote-routes/remote-access/owner-invitation-qr", () => ({
   OwnerInvitationQr: () => null,
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@getpaseo/highlight")>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet: NativeStyleSheet } = await import("react-native");
   const { darkTheme, lightTheme } = await import("@/styles/theme");
@@ -192,15 +201,18 @@ test.each([320, 390, 1100])("legacy device list fits %ipx in both themes", async
       for (const key of ["owner:owner", "owner:self", "user:user"]) {
         await expect.element(page.getByTestId(`access-row-${key}`)).toBeVisible();
       }
+      await expect.element(page.getByTestId("access-row-user:user")).toBeVisible();
+      await expect.element(page.getByText(/^This device/)).toBeVisible();
+      await page.getByRole("button", { name: "Select", exact: true }).click();
       await expect
         .element(
           page.getByRole("checkbox", {
-            name: "Robinson's second laptop with a long computer name · owner",
+            name: "Select Robinson's second laptop with a long computer name · owner",
           }),
         )
         .toBeVisible();
-      await expect.element(page.getByRole("heading", { name: "Viewers" })).toBeVisible();
-      await expect.element(page.getByText("This device", { exact: true })).toBeVisible();
+      // The centre of a selectable row is its checkbox; press the leading edge to open the row.
+      await page.getByTestId("access-row-owner:owner-toggle").click({ position: { x: 8, y: 8 } });
       expect(page.getByRole("button", { name: "Add a device" }).elements()).toHaveLength(0);
       expect(page.getByRole("button", { name: "Create pairing link" }).elements()).toHaveLength(0);
       expect(page.getByRole("button", { name: "Change permissions" }).elements()).toHaveLength(0);
@@ -215,6 +227,7 @@ test.each([320, 390, 1100])("legacy device list fits %ipx in both themes", async
         path: `../../../../.vitest-screenshots/remote-devices-${mode}-${width}.png`,
         element: container,
       });
+      await expect.element(page.getByTestId("access-actions-owner:owner")).toBeVisible();
       const ownerActions = page
         .getByTestId("access-actions-owner:owner")
         .element()
@@ -268,7 +281,7 @@ test.each([320, 390, 1100])("legacy device list fits %ipx in both themes", async
       await expect.element(page.getByText("No devices paired yet", { exact: true })).toBeVisible();
       fixture.state = "failed";
       await render(`${mode}-failed`);
-      await expect.element(page.getByText(/OWNER_ACCOUNT_DENIED/)).toBeVisible();
+      await expect.element(page.getByText(/saved Full Access connection/)).toBeVisible();
       expect(page.getByText("No devices paired yet", { exact: true }).elements()).toHaveLength(0);
     }
   } finally {

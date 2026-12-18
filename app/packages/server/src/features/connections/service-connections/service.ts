@@ -5,9 +5,10 @@ import type {
   ServiceConnectionOAuthStartResult,
 } from "@getpaseo/protocol/messages";
 import { listIntegrationConnections } from "../integration-context/index.js";
+import { CONNECTIONS_PLAN_REQUIRED } from "../plan/index.js";
 import { OAUTH_SERVICES, TOKEN_SERVICES, findOAuthService } from "./catalog.js";
 import { ServiceConnectionError } from "./errors.js";
-import { findContentAdapter } from "./oauth/adapters.js";
+import { findContentAdapter, invalidParamsMessage } from "./oauth/adapters.js";
 import { loadOAuthClients, saveOAuthClients, type OAuthClients } from "./oauth/clients.js";
 import type { ConnectionsReadOutcome } from "./oauth/content.js";
 import { createOAuthFlow } from "./oauth/flow.js";
@@ -20,6 +21,13 @@ export interface ReadConnectionInput {
   params?: unknown;
   signal?: AbortSignal;
 }
+
+const ACCESS_TOKEN_ERROR_MESSAGES = {
+  not_connected: "Connect this service on the selected computer first.",
+  needs_reauth: "The saved sign-in expired. Reconnect on the selected computer.",
+  rate_limited: "The service is rate limiting requests. Try again shortly.",
+  failed: "The service could not be reached to renew the sign-in. Try again shortly.",
+} as const;
 
 /** A pasted access token has no refresh path; providers usually issue one hour. */
 const PASTED_TOKEN_TTL_MS = 55 * 60 * 1000;
@@ -46,6 +54,8 @@ function isObviouslyNotAccessToken(value: string): boolean {
 export interface CreateServiceConnectionsOptions {
   paseoHome: string;
   isAuthorized: () => boolean;
+  /** Whether the plan lets this computer connect a new service. */
+  planAllows?: () => boolean;
   clients?: OAuthClients;
   fetchImpl?: typeof fetch;
   now?: () => number;
@@ -82,17 +92,22 @@ export function createServiceConnectionsService(options: CreateServiceConnection
       // The same lookup `read` uses, so the sheet cannot disagree with the read tool.
       contentReadable: findContentAdapter(providerId) !== null,
     };
+    // Signing in again needs a client too, so say so instead of offering Reconnect.
+    const reauth = {
+      status: "needs_reauth" as const,
+      ...(clients()[service.family] ? {} : { unavailableReason: "oauth_not_configured" as const }),
+    };
     try {
       const credential = store.read(providerId);
       if (credential)
         return {
           ...base,
-          status: credential.expiresAt <= now() ? "needs_reauth" : "connected",
+          ...(credential.expiresAt <= now() ? reauth : { status: "connected" as const }),
           connectedAt: credential.connectedAt,
           ...(credential.accountLabel ? { accountLabel: credential.accountLabel } : {}),
         };
     } catch {
-      return { ...base, status: "needs_reauth" };
+      return { ...base, ...reauth };
     }
     return clients()[service.family]
       ? { ...base, status: "not_connected" }
@@ -132,6 +147,8 @@ export function createServiceConnectionsService(options: CreateServiceConnection
             : "unknown_provider",
           message: "OAuth is not available for this service.",
         };
+      if (options.planAllows?.() === false)
+        return { status: "error", code: "unsupported", message: CONNECTIONS_PLAN_REQUIRED };
       const result = await flow.start(service);
       assertAuthorized();
       return result;
@@ -141,7 +158,17 @@ export function createServiceConnectionsService(options: CreateServiceConnection
       const result = flow.status(attemptId);
       return {
         attemptStatus: result.attemptStatus,
-        ...(result.providerId ? { connection: summary(result.providerId) } : {}),
+        ...(result.providerId
+          ? {
+              connection: {
+                ...summary(result.providerId),
+                // The provider refused this computer's client, so the app can say why.
+                ...(result.clientRejected
+                  ? { unavailableReason: "oauth_not_configured" as const }
+                  : {}),
+              },
+            }
+          : {}),
       };
     },
     disconnect(providerId: string): ServiceConnectionSummary {
@@ -210,6 +237,8 @@ export function createServiceConnectionsService(options: CreateServiceConnection
           message: "OAuth is not available for this service.",
         };
       }
+      if (options.planAllows?.() === false)
+        return { status: "error", code: "unsupported", message: CONNECTIONS_PLAN_REQUIRED };
       const accessToken = input.accessToken.trim();
       if (!/^[\x21-\x7e]+$/.test(accessToken) || isObviouslyNotAccessToken(accessToken)) {
         return {
@@ -252,10 +281,7 @@ export function createServiceConnectionsService(options: CreateServiceConnection
         return {
           status: "error",
           code: token.code,
-          message:
-            token.code === "not_connected"
-              ? "Connect this service on the selected computer first."
-              : "The saved sign-in expired. Reconnect on the selected computer.",
+          message: ACCESS_TOKEN_ERROR_MESSAGES[token.code],
         };
       }
       assertAuthorized();
@@ -268,6 +294,15 @@ export function createServiceConnectionsService(options: CreateServiceConnection
         ...(input.signal ? { signal: input.signal } : {}),
       });
       assertAuthorized();
+      if (outcome.status === "error" && outcome.code === "invalid_input") {
+        const message = invalidParamsMessage(
+          adapter,
+          input.providerId,
+          input.operation,
+          input.params ?? {},
+        );
+        if (message) return { ...outcome, message };
+      }
       return outcome;
     },
     revoke() {

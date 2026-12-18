@@ -1,3 +1,4 @@
+import { settleComputerMoves } from "./computer-move/model";
 import type { DotsData } from "./model";
 
 export interface CompletedDotCreation {
@@ -28,5 +29,5 @@ export function bindDotChats(data: DotsData, creations: readonly CompletedDotCre
       agentId: match.agentId,
     };
   });
-  return changed ? { ...data, chats } : data;
+  return changed ? settleComputerMoves({ ...data, chats }) : data;
 }

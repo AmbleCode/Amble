@@ -62,7 +62,7 @@ const CORE_ENUMS: Record<string, readonly string[]> = {
   titlePositions: ["top", "middle", "bottom"],
   exportFormats: ["webm", "mp4"],
   exportPresets: EXPORT_PRESETS.map((preset) => preset.id),
-  // Speech models the panel can run locally (an agent cannot start recognition; see get_caption_status).
+  // Speech models the panel can run locally (see get_caption_status and start_video_analysis).
   localCaptionModels: [CAPTION_MODEL.id],
   // start_video_export fields; `range` renders only {in, out} seconds of the project.
   exportOptions: ["preset", "width", "height", "fps", "videoBitrate", "audioBitrate", "range"],

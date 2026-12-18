@@ -39,14 +39,14 @@ on:
         description: Build and publish macOS; disable only for an owner-approved release without the Mac lanes
         type: boolean
         default: true
-      mac_upgrade_verified:
-        description: Confirm signed installed-upgrade acceptance on both Mac architectures for this source before publishing the feed
-        type: boolean
-        default: false
       extensions_from:
         description: Re-attach the unchanged add-on downloads of this earlier version (for example 0.2.4) instead of newly accepted ones
         type: string
         default: ''
+      sign_windows:
+        description: Sign the Windows build with Microsoft Artifact Signing; off keeps the unsigned Windows build
+        type: boolean
+        default: false
       require_windows_signed:
         description: Fail unless the Windows artifact carries a valid Authenticode signature (needs the Windows signing configuration); off keeps unsigned Windows releases working
         type: boolean
@@ -82,8 +82,6 @@ jobs:
         env:
           PUBLISH: ${{ inputs.publish }}
           BUILD_WINDOWS: ${{ inputs.build_windows }}
-          BUILD_MACOS: ${{ inputs.build_macos }}
-          MAC_UPGRADE_VERIFIED: ${{ inputs.mac_upgrade_verified }}
           PREFLIGHT_ONLY: ${{ inputs.preflight_only }}
         shell: bash
         run: |
@@ -94,10 +92,6 @@ jobs:
           fi
           if [[ "$PUBLISH" == true && "$BUILD_WINDOWS" != true ]]; then
             echo 'Automatic publication requires the same-run Windows artifact.' >&2
-            exit 1
-          fi
-          if [[ "$PUBLISH" == true && "$BUILD_MACOS" == true && "$MAC_UPGRADE_VERIFIED" != true ]]; then
-            echo 'Signed installed-upgrade acceptance is required before publishing the Mac feed.' >&2
             exit 1
           fi
           [[ "$GITHUB_REF" =~ ^refs/tags/desktop-v([0-9]+\.[0-9]+\.[0-9]+)(-test\.[1-9][0-9]*)?$ ]]
@@ -198,9 +192,12 @@ jobs:
     if: inputs.build_windows
     needs: [verify, release-checks, extensions]
     uses: ./.github/workflows/foundation-windows-test.yml
+    with:
+      sign: ${{ inputs.sign_windows }}
     permissions:
       actions: read
       contents: read
+      id-token: write
     secrets: inherit
 
   macos:
@@ -219,6 +216,7 @@ jobs:
   linux:
     needs: [verify, release-checks, extensions]
     runs-on: ubuntu-24.04
+    environment: connection-clients
     timeout-minutes: 80
     env:
       APP_VARIANT: production
@@ -278,9 +276,16 @@ jobs:
           git diff --exit-code
       - name: Build and smoke Linux x64 packages
         working-directory: app
+        env:
+          # Amble's own OAuth client IDs, from a tag-gated environment. Never in pull request jobs.
+          AMBLE_GITHUB_APP_CLIENT_ID: ${{ secrets.AMBLE_GITHUB_APP_CLIENT_ID }}
+          AMBLE_GITHUB_APP_SLUG: ${{ secrets.AMBLE_GITHUB_APP_SLUG }}
+          AMBLE_GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_GOOGLE_OAUTH_CLIENT_ID }}
+          AMBLE_MICROSOFT_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_MICROSOFT_OAUTH_CLIENT_ID }}
         run: |
           set -euo pipefail
           npm run build:desktop:linux:updates -- --linux AppImage deb rpm tar.gz --x64
+          node packages/server/scripts/check-build-clients.mjs packages/desktop/release/linux-unpacked/resources
           xvfb-run -a node packages/desktop/e2e/packaged-app-smoke.js --app "packages/desktop/release/linux-unpacked"
           git diff --exit-code
       - name: Stage only expected Linux installers

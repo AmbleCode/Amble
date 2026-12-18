@@ -37,6 +37,20 @@ export const generativeParagraph = (max: number) =>
       message: "Use plain text",
     });
 
+/**
+ * A rule across fields. Zod skips these once any field has the wrong type, so a Bot would hear about
+ * them one retry at a time; this runs them regardless. A value too malformed to read passes here,
+ * because the field's own error already refuses it.
+ */
+function safe(check: () => boolean): boolean {
+  try {
+    return check();
+  } catch {
+    return true;
+  }
+}
+const always = () => true;
+
 export const GENERATIVE_NUMBER_LIMIT = 1e15;
 const figure = z.number().min(-GENERATIVE_NUMBER_LIMIT).max(GENERATIVE_NUMBER_LIMIT);
 
@@ -99,8 +113,12 @@ const titled = {
     .describe("One line under the title saying what the reader should take from it"),
 };
 const sourcedWhenRead = (value: { basis?: GenerativeBasis; sources?: unknown[] }) =>
-  value.basis !== "read" || (value.sources?.length ?? 0) > 0;
-const SOURCES_REQUIRED = { message: "Name the sources you read", path: ["sources"] };
+  safe(() => value.basis !== "read" || (value.sources?.length ?? 0) > 0);
+const SOURCES_REQUIRED = {
+  message: "Name the sources you read",
+  path: ["sources"],
+  when: always,
+};
 
 const PointSchema = z.strictObject({
   label: generativeLine(GENERATIVE_LABEL_MAX).describe("What this point is called"),
@@ -132,9 +150,10 @@ export const PieChartArgsSchema = z
       .describe("One slice per point. Values are summed to make the whole"),
   })
   .refine(sourcedWhenRead, SOURCES_REQUIRED)
-  .refine((chart) => chart.points.some((point) => point.value > 0), {
+  .refine((chart) => safe(() => chart.points.some((point) => point.value > 0)), {
     message: "At least one slice must be larger than zero",
     path: ["points"],
+    when: always,
   });
 
 export const GENERATIVE_LINE_LABELS_MAX = 60;
@@ -168,10 +187,15 @@ export const LineChartArgsSchema = z
       .describe("Fill the area under each line, for volume or accumulation rather than a rate"),
   })
   .refine(sourcedWhenRead, SOURCES_REQUIRED)
-  .refine((chart) => chart.series.every((series) => series.values.length === chart.labels.length), {
-    message: "Every series needs exactly one value per label",
-    path: ["series"],
-  });
+  .refine(
+    (chart) =>
+      safe(() => chart.series.every((series) => series.values.length === chart.labels.length)),
+    {
+      message: "Every series needs exactly one value per label",
+      path: ["series"],
+      when: always,
+    },
+  );
 
 export const GENERATIVE_PROGRESS_POINTS_MAX = 12;
 export const ProgressArgsSchema = z
@@ -220,26 +244,34 @@ export const TableArgsSchema = z
       .describe("One cell per column. Use numbers for quantities so sorting is numeric"),
   })
   .refine(sourcedWhenRead, SOURCES_REQUIRED)
-  .refine((table) => new Set(table.columns).size === table.columns.length, {
+  .refine((table) => safe(() => new Set(table.columns).size === table.columns.length), {
     message: "Column labels must be unique",
     path: ["columns"],
-  })
-  .refine((table) => table.rows.every((row) => row.cells.length === table.columns.length), {
-    message: "Every row needs exactly one cell per column",
-    path: ["rows"],
+    when: always,
   })
   .refine(
+    (table) => safe(() => table.rows.every((row) => row.cells.length === table.columns.length)),
+    { message: "Every row needs exactly one cell per column", path: ["rows"], when: always },
+  )
+  .refine(
     (table) =>
-      table.rows.reduce(
-        (total, row) =>
-          total +
-          row.cells.reduce<number>(
-            (sum, cell) => sum + (typeof cell === "string" ? cell.length : 0),
+      safe(
+        () =>
+          table.rows.reduce(
+            (total, row) =>
+              total +
+              row.cells.reduce<number>(
+                (sum, cell) => sum + (typeof cell === "string" ? cell.length : 0),
+                0,
+              ),
             0,
-          ),
-        0,
-      ) <= GENERATIVE_TABLE_TEXT_MAX,
-    { message: `Keep the table under ${GENERATIVE_TABLE_TEXT_MAX} characters`, path: ["rows"] },
+          ) <= GENERATIVE_TABLE_TEXT_MAX,
+      ),
+    {
+      message: `Keep the table under ${GENERATIVE_TABLE_TEXT_MAX} characters`,
+      path: ["rows"],
+      when: always,
+    },
   );
 
 export const GenerativeToneSchema = z
@@ -324,11 +356,113 @@ export const QuoteArgsSchema = z.strictObject({
   context: generativeLine(200).optional().describe("Where it is from, or why it matters here"),
 });
 
+/**
+ * A place a card names. The Bot supplies the facts it has; nothing here is looked up by the app,
+ * so a place without coordinates is still drawn, just without a map pin.
+ */
+export const GENERATIVE_PLACES_MAX = 8;
+export const GENERATIVE_PLACE_NAME_MAX = 120;
+export const GenerativePlaceSchema = z
+  .strictObject({
+    name: generativeLine(GENERATIVE_PLACE_NAME_MAX).describe(
+      "The place, named the way a person would",
+    ),
+    address: generativeLine(200).optional().describe("Its address, when you have it"),
+    lat: figure.min(-90).max(90).optional().describe("Latitude in degrees, with lon"),
+    lon: figure.min(-180).max(180).optional().describe("Longitude in degrees, with lat"),
+    note: generativeParagraph(400).optional().describe("Your own words about it"),
+    rating: z
+      .strictObject({
+        value: figure.min(0).max(10).describe("The score, on the source's own scale"),
+        count: z.number().int().min(0).max(1_000_000_000).optional().describe("How many ratings"),
+        source: generativeLine(80).describe("Where the rating comes from"),
+        url: z
+          .string()
+          .max(GENERATIVE_URL_MAX)
+          .refine(isPlainWebAddress, { message: "Use an http or https address" })
+          .optional()
+          .describe("The rating's page, when it has one"),
+      })
+      .optional(),
+    hours: generativeLine(160).optional().describe("Opening hours, as the source states them"),
+    price: generativeLine(80).optional().describe("A price or price range, already formatted"),
+  })
+  .refine((place) => safe(() => (place.lat === undefined) === (place.lon === undefined)), {
+    message: "Give both lat and lon, or neither",
+    path: ["lat"],
+    when: always,
+  });
+
+export const GenerativeTravelModeSchema = z
+  .enum(["driving", "walking", "transit", "cycling"])
+  .describe("How the person would travel");
+export type GenerativeTravelMode = z.infer<typeof GenerativeTravelModeSchema>;
+
+export const PlacesArgsSchema = z
+  .strictObject({
+    ...titled,
+    ...provenance,
+    places: z
+      .array(GenerativePlaceSchema)
+      .min(1)
+      .max(GENERATIVE_PLACES_MAX)
+      .describe("The places, in the order they should be read and numbered on the map"),
+    route: z
+      .strictObject({
+        from: z
+          .number()
+          .int()
+          .min(0)
+          .optional()
+          .describe(
+            "Index into places. Leave it out when the start is not one of these places; the card then draws no route line or directions",
+          ),
+        to: z.number().int().min(0).describe("Index into places"),
+        mode: GenerativeTravelModeSchema.optional(),
+      })
+      .optional()
+      .describe("A journey between two of the places. Nothing is routed or timed by the app"),
+  })
+  .refine(sourcedWhenRead, SOURCES_REQUIRED)
+  .refine((card) => safe(() => !card.route || card.route.to < card.places.length), {
+    message: "The route must name a place in places",
+    path: ["route", "to"],
+    when: always,
+  })
+  .refine(
+    (card) =>
+      safe(
+        () => !card.route || card.route.from === undefined || card.route.from < card.places.length,
+      ),
+    { message: "The route must name a place in places", path: ["route", "from"], when: always },
+  )
+  .refine(
+    (card) =>
+      safe(() => !card.route || card.route.from === undefined || card.route.from !== card.route.to),
+    { message: "The route needs two different places", path: ["route", "from"], when: always },
+  );
+
+/** A page the Bot already published, shown where the conversation is. */
+export const PageArgsSchema = z.strictObject({
+  artifactId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(200)
+    .regex(/^[A-Za-z0-9_:@.-]+$/, "Use the id publish_artifact returned")
+    .describe("The id publish_artifact returned for the page"),
+  caption: generativeParagraph(GENERATIVE_CAPTION_MAX)
+    .optional()
+    .describe("One line above the page saying what the reader should do with it"),
+});
+
 export const GENERATIVE_CHOICES_MAX = 8;
 export const ChoicesArgsSchema = z
   .strictObject({
     title: generativeLine(200).describe("The question being asked"),
     summary: generativeParagraph(600).optional().describe("Any context the person needs to choose"),
+    multiple: z.boolean().optional().describe("Let the person pick several options, then send"),
+    other: z.boolean().optional().describe("Add Other, where the person types their own answer"),
     options: z
       .array(
         z.strictObject({
@@ -340,9 +474,10 @@ export const ChoicesArgsSchema = z
       .max(GENERATIVE_CHOICES_MAX)
       .describe("The options, in the order they should be offered"),
   })
-  .refine((card) => unique(card.options.map((option) => option.label)), {
+  .refine((card) => safe(() => unique(card.options.map((option) => option.label))), {
     message: "Option labels must be unique",
     path: ["options"],
+    when: always,
   });
 
 /**
@@ -352,8 +487,31 @@ export const ChoicesArgsSchema = z
  */
 const SECRET_FIELD =
   /password|pass[-_ ]?phrase|secret|token|one.time|verification|credit.card|security.code|passcode|card.?(?:number|num|no)(?![a-z])|cardholder|card.?verification|(?:^|[^a-z])(?:cc-|(?:cvc|cvv|csc|pin|otp)(?![a-z]))|api[-_ ]?key|private[-_ ]?key|recovery[-_ ]?(?:code|phrase)|seed[-_ ]?phrase|\bssn\b|social[-_ ]?security|routing[-_ ]?number|account[-_ ]?number|\biban\b|\b2fa\b|\bmfa\b/i;
+/**
+ * Everyday phrases that contain token, secret, verification or pin and ask for nothing secret. They
+ * are taken out before `SECRET_FIELD` runs, so anything not listed here stays refused, and so does a
+ * listed phrase that goes on to say code, number or value. Separators are optional for field ids.
+ */
+const S = "[-_ ]*";
+const HARMLESS_PHRASE = new RegExp(
+  "(^|[^a-z])(?:" +
+    [
+      `tokens?${S}(?:budgets?|limits?|counts?|usage|costs?|window|allowance|cap|length|spend)`,
+      `(?:max|maximum|how${S}many|number${S}of|input|output|context)${S}tokens?`,
+      `secret${S}(?:santa|ingredients?|garden|sauce|menu|shopper)`,
+      `top${S}secret`,
+      `verification${S}(?:preferences?|status|frequency|checklist|date|deadline)`,
+      `pin${S}(?:colou?rs?|board|style|size|icon|shape)`,
+      `(?:map|enamel|lapel|hair|safety|push|drop${S}a)${S}pins?`,
+      `pin${S}(?:this|the|a)${S}(?:message|chat|note|post|page|tab)`,
+    ].join("|") +
+    `)(?![a-z])(?!${S}(?:codes?|numbers?|digits?|values?|keys?)(?![a-z]))`,
+  "gi",
+);
 export const asksForSecret = (...texts: readonly (string | undefined)[]): boolean =>
-  texts.some((text) => typeof text === "string" && SECRET_FIELD.test(text));
+  texts.some(
+    (text) => typeof text === "string" && SECRET_FIELD.test(text.replace(HARMLESS_PHRASE, "$1 ")),
+  );
 
 export const GENERATIVE_FORM_FIELDS_MAX = 8;
 export const GENERATIVE_FORM_ANSWER_MAX = 2000;
@@ -377,18 +535,21 @@ const FormFieldSchema = z
     min: figure.optional().describe("Minimum for a number field"),
     max: figure.optional().describe("Maximum for a number field"),
   })
-  .refine((field) => field.type !== "select" || Boolean(field.options?.length), {
+  .refine((field) => safe(() => field.type !== "select" || Boolean(field.options?.length)), {
     message: "A select field needs options",
     path: ["options"],
+    when: always,
   })
-  .refine((field) => !field.options || unique(field.options), {
+  .refine((field) => safe(() => !field.options || unique(field.options)), {
     message: "Options must be unique",
     path: ["options"],
+    when: always,
   })
-  .refine((field) => field.min === undefined || field.max === undefined || field.min <= field.max, {
-    message: "The minimum must not exceed the maximum",
-    path: ["min"],
-  });
+  .refine(
+    (field) =>
+      safe(() => field.min === undefined || field.max === undefined || field.min <= field.max),
+    { message: "The minimum must not exceed the maximum", path: ["min"], when: always },
+  );
 export type GenerativeFormField = z.infer<typeof FormFieldSchema>;
 
 export const FormArgsSchema = z
@@ -398,22 +559,31 @@ export const FormArgsSchema = z
     fields: z.array(FormFieldSchema).min(1).max(GENERATIVE_FORM_FIELDS_MAX),
     submitLabel: generativeLine(40).optional(),
   })
-  .refine((form) => unique(form.fields.map((field) => field.id)), {
+  .refine((form) => safe(() => unique(form.fields.map((field) => field.id))), {
     message: "Field ids must be unique",
     path: ["fields"],
+    when: always,
   })
   .refine(
-    (form) =>
-      !asksForSecret(
-        form.title,
-        form.description,
-        form.submitLabel,
-        ...form.fields.flatMap((field) => [field.id.replace(/_/g, " "), field.label, field.help]),
-      ),
+    // Read loosely, not through `rule`: one malformed field must not hide a credential in another.
+    (form) => {
+      const fields: unknown[] = Array.isArray(form?.fields) ? form.fields : [];
+      return !asksForSecret(
+        form?.title,
+        form?.description,
+        form?.submitLabel,
+        ...fields.flatMap((raw) => {
+          const field = (raw ?? {}) as Partial<GenerativeFormField>;
+          const id = typeof field.id === "string" ? field.id.replace(/_/g, " ") : undefined;
+          return [id, field.label, field.help];
+        }),
+      );
+    },
     {
       message:
         "A form must never ask for a password, code, key or card or account number. Use request_login so the person types it into the site themselves",
       path: ["fields"],
+      when: (payload) => typeof payload.value === "object" && payload.value !== null,
     },
   );
 
@@ -441,6 +611,8 @@ export type NoticeArgs = z.infer<typeof NoticeArgsSchema>;
 export type QuoteArgs = z.infer<typeof QuoteArgsSchema>;
 export type ChoicesArgs = z.infer<typeof ChoicesArgsSchema>;
 export type FormArgs = z.infer<typeof FormArgsSchema>;
+export type PlacesArgs = z.infer<typeof PlacesArgsSchema>;
+export type PageArgs = z.infer<typeof PageArgsSchema>;
 export type ActivityReportArgs = z.infer<typeof ActivityReportArgsSchema>;
 
 /**
@@ -460,6 +632,8 @@ export const GENERATIVE_RESULT_SCHEMAS = {
   show_quote: QuoteArgsSchema,
   show_choices: ChoicesArgsSchema,
   show_form: FormArgsSchema,
+  show_places: PlacesArgsSchema,
+  show_page: PageArgsSchema,
   show_activity_report: ActivityReportArgsSchema,
 } as const;
 export type GenerativeResultTool = keyof typeof GENERATIVE_RESULT_SCHEMAS;
@@ -479,6 +653,8 @@ export type GenerativeResult =
   | { component: "show_quote"; value: QuoteArgs }
   | { component: "show_choices"; value: ChoicesArgs }
   | { component: "show_form"; value: FormArgs }
+  | { component: "show_places"; value: PlacesArgs }
+  | { component: "show_page"; value: PageArgs }
   | { component: "show_activity_report"; value: ActivityReportArgs };
 
 /** What a drawing tool returns: the checked arguments, and a line for the Bot. */
@@ -487,6 +663,11 @@ export interface GenerativeResultEnvelope {
   type: typeof GENERATIVE_RESULT_SHOWN;
   component: GenerativeResultTool;
   value: unknown;
+  /**
+   * How show_choices is answered. Beside `value` rather than in it: an older app checks `value`
+   * strictly, and this way still draws the options as a pick-one question.
+   */
+  choice?: { multiple?: boolean; other?: boolean };
   note: string;
 }
 

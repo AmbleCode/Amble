@@ -51,12 +51,22 @@ import {
  * takes. A pill reads both instead of asking what device it is on — a phone with a short row and
  * a desktop pane squeezed beside Explorer are the same problem.
  */
-interface ComposerTrackFit {
+export interface ComposerTrackFit {
   viewportWidth: number | null;
   contentWidth: number | null;
+  /** Width the row's pinned queue controls reserve at the right edge. */
+  queueInset: number;
 }
 
 const ComposerTrackFitContext = createContext<ComposerTrackFit | null>(null);
+
+/**
+ * The width the rail measured around its pills, for a pill that needs to cap its own width. A
+ * pill mounted outside a rail gets `null` and keeps its natural size.
+ */
+export function useComposerTrackFit(): ComposerTrackFit | null {
+  return useContext(ComposerTrackFitContext);
+}
 
 /**
  * The strip of pills where a pane's ambient trackers and plugin actions live.
@@ -87,6 +97,8 @@ interface ComposerTrackBarProps {
    * on top of the list, so the host reserves no overlay clearance for it.
    */
   placement?: ComposerPillsPosition;
+  /** The rail's laid-out height, which the host reserves under the transcript. */
+  onHeightChange?: (height: number) => void;
 }
 interface ComposerTrackLayoutProps extends ComposerTrackBarProps {
   themeMeasureKey: string;
@@ -110,6 +122,7 @@ function ComposerTrackLayout({
   onTrailingVisibilityChange,
   trackViewportRef,
   placement = "bottom",
+  onHeightChange,
   themeMeasureKey,
   gap,
 }: ComposerTrackLayoutProps): ReactElement {
@@ -147,16 +160,21 @@ function ComposerTrackLayout({
     (event: LayoutChangeEvent) => setIntrinsic({ key, width: event.nativeEvent.layout.width }),
     [key],
   );
+  const handleBarLayout = useCallback(
+    (event: LayoutChangeEvent) => onHeightChange?.(event.nativeEvent.layout.height),
+    [onHeightChange],
+  );
   const scrollBoundary = useHorizontalScrollBoundary();
   const fit = useMemo<ComposerTrackFit>(
-    () => ({ viewportWidth: rail, contentWidth: leading }),
-    [leading, rail],
+    () => ({ viewportWidth: rail, contentWidth: leading, queueInset }),
+    [leading, rail, queueInset],
   );
   return (
     <View
       style={placement === "top" ? styles.barTop : styles.bar}
       dataSet={trackBarDataSet(placement)}
       pointerEvents="box-none"
+      onLayout={handleBarLayout}
     >
       <View
         ref={trackViewportRef}

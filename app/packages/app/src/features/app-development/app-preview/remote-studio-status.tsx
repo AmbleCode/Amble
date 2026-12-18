@@ -90,8 +90,24 @@ const copy: Record<string, StatusCopy> = {
     primary: false,
   },
   PREVIEW_REMOTE_AUTHORITY_UNAVAILABLE: {
+    title: "Pair with the host computer",
+    body: "App preview needs its own encrypted pairing, and this device has none for the host. Remote SSH or a direct connection doesn’t create one. With both computers signed in to your account, you can pair from this screen. Otherwise choose Pair a device with Full Access on the host, which replaces the saved connection here.",
+    action: "Try again",
+    badge: "locked",
+    tone: "warning",
+    primary: false,
+  },
+  PREVIEW_FULL_ACCESS_REQUIRED: {
     title: "Full Access needed",
-    body: "Reconnect this host with an owner invitation, then try again.",
+    body: "This device is paired as a Viewer, which can’t open a project preview. On the host, choose Pair a device with Full Access, then pair again.",
+    action: "Try again",
+    badge: "locked",
+    tone: "warning",
+    primary: false,
+  },
+  PREVIEW_PAIRING_REFUSED: {
+    title: "Pair again",
+    body: "The host didn’t accept this device’s saved pairing. It may have been removed there. On the host, choose Pair a device with Full Access, then pair again.",
     action: "Try again",
     badge: "locked",
     tone: "warning",
@@ -198,17 +214,41 @@ function StatusAction({
   status,
   allowance,
   onRetry,
+  onPairComputer,
+  onPairWithAccount,
 }: {
   loading: boolean;
   status: StatusCopy;
+  onPairWithAccount?: () => void;
   allowance?: Allowance | null;
   onRetry?: () => void;
+  onPairComputer?: () => void;
 }) {
   if (loading) return <ThemedSpinner size="small" uniProps={mutedMapping} />;
   const onUpgrade = allowance?.onUpgrade;
-  if (!onRetry && !onUpgrade) return null;
+  if (!onRetry && !onUpgrade && !onPairComputer) return null;
   return (
     <>
+      {onPairWithAccount ? (
+        <Button
+          variant="default"
+          onPress={onPairWithAccount}
+          style={styles.action}
+          testID="remote-studio-pair-account"
+        >
+          Pair with your account
+        </Button>
+      ) : null}
+      {onPairComputer ? (
+        <Button
+          variant={onPairWithAccount ? "secondary" : "default"}
+          onPress={onPairComputer}
+          style={styles.action}
+          testID="remote-studio-pair"
+        >
+          Pair computer
+        </Button>
+      ) : null}
       {onUpgrade ? (
         <Button
           variant="default"
@@ -247,6 +287,8 @@ export function RemoteStudioStatus({
   message,
   loadingMessage = "Connecting to the host computer.",
   onRetry,
+  onPairComputer,
+  accountPairing,
   allowance,
   testID = "remote-studio-status",
 }: {
@@ -257,6 +299,10 @@ export function RemoteStudioStatus({
   message: string;
   loadingMessage?: string;
   onRetry?: () => void;
+  /** Opens the host-approved pairing flow. Set only when a new pairing is what fixes this. */
+  onPairComputer?: () => void;
+  /** Set when the account can pair this device with the host directly, from this screen. */
+  accountPairing?: { failure: string | null; pair(): void } | null;
   /**
    * Replaces the title and body when the Free remote viewing allowance is why the host
    * refused. `onUpgrade` is set only when this device's account owns that allowance.
@@ -271,12 +317,21 @@ export function RemoteStudioStatus({
 }) {
   // Details collapse again whenever a different failure arrives.
   const [detailsFor, setDetailsFor] = useState<string | null>(null);
+  const accountOffered = !!accountPairing;
+  const accountFailure = accountPairing?.failure;
   const status = useMemo(() => {
-    const described = describe(code, message);
+    let described = describe(code, message);
+    if (accountOffered)
+      described = {
+        ...described,
+        body:
+          accountFailure ??
+          "You reach this computer another way, such as over Remote SSH, and app preview needs its own pairing. It’s on your account, so this device can pair with it directly. Your current connection stays.",
+      };
     return allowance
       ? { ...described, title: allowance.title, body: allowance.body, badge: "locked" as const }
       : described;
-  }, [code, message, allowance]);
+  }, [code, message, allowance, accountOffered, accountFailure]);
   const showDetails = !loading && !status.normal && code.length > 0;
   const detailsOpen = showDetails && detailsFor === code;
   let extraMessage = message && message !== status.body ? message : "";
@@ -289,7 +344,14 @@ export function RemoteStudioStatus({
   );
   const detailsState = useMemo(() => ({ expanded: detailsOpen }), [detailsOpen]);
   const action = (
-    <StatusAction loading={loading} status={status} allowance={allowance} onRetry={onRetry} />
+    <StatusAction
+      loading={loading}
+      status={status}
+      allowance={allowance}
+      onRetry={onRetry}
+      onPairComputer={onPairComputer}
+      onPairWithAccount={accountPairing?.pair}
+    />
   );
   return (
     <View style={styles.root} testID={testID} aria-busy={loading}>

@@ -29,6 +29,13 @@ export interface SkillCatalogItem {
   editable: boolean;
   removable: boolean;
   revision: string;
+  /** Present only on skill-library entries. */
+  library?: {
+    group: "built-in" | "optional";
+    category: string;
+    hasScripts: boolean;
+    needsHermes?: boolean;
+  };
 }
 
 export interface SkillCatalogDetail extends SkillCatalogItem {

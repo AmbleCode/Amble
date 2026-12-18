@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, expect, test } from "vitest";
 import {
   queuedItem,
@@ -140,6 +141,25 @@ test("optimistic promote marks the row dispatching, clears held, and rolls back 
   expect(await pending).toEqual({ promoted: false, reason: "already_dispatching" });
   expect(model.getSnapshot().held).toBe(true);
   expect(model.getSnapshot().items.find((item) => item.id === "b")?.state).toBe("queued");
+});
+
+test("shows a moved row in its new place at once and puts it back if refused", async () => {
+  const { daemon, model, rowIds } = await observeQueue(queueOf("a", "b", "c"));
+
+  daemon.holdCommands();
+  const moved = model.move("c", "a");
+  expect(rowIds()).toEqual(["c", "a", "b"]);
+  daemon.releaseCommands();
+  expect(await moved).toEqual({ moved: true });
+  await daemon.settle();
+  expect(rowIds()).toEqual(["c", "a", "b"]);
+  expect(daemon.commands()).toMatchObject([
+    { type: "agent.queue.move.request", messageId: "c", beforeMessageId: "a" },
+  ]);
+
+  daemon.refuseMoves("already_dispatching");
+  expect(await model.move("b", null)).toEqual({ moved: false, reason: "already_dispatching" });
+  expect(rowIds()).toEqual(["c", "a", "b"]);
 });
 
 test("keeps the row when the host already started sending it", async () => {

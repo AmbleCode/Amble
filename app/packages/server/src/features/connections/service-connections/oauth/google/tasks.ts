@@ -13,6 +13,8 @@ import {
 } from "./shared.js";
 
 const TASK_LISTS_API = "https://tasks.googleapis.com/tasks/v1/users/@me/lists";
+/** A list's tasks are not under `users/@me`. */
+const TASKS_API = "https://tasks.googleapis.com/tasks/v1/lists";
 
 const ListTasksParamsSchema = z.strictObject({
   taskListId: z.string().min(1).max(1024),
@@ -89,7 +91,7 @@ async function listTasks(context: GoogleExecuteContext): Promise<ConnectionsRead
     TasksSchema,
     await fetchJson(
       context.fetchImpl,
-      `${TASK_LISTS_API}/${encodeURIComponent(params.taskListId)}/tasks?${query.toString()}`,
+      `${TASKS_API}/${encodeURIComponent(params.taskListId)}/tasks?${query.toString()}`,
       context.accessToken,
       context.signal,
     ),

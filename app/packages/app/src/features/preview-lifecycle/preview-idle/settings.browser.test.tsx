@@ -13,11 +13,16 @@ const state = vi.hoisted(() => ({
   owner: true,
   patch: vi.fn(),
 }));
-vi.mock("@/hooks/use-daemon-config", () => ({
+vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDaemonConfig: () => ({ config: state.config, isLoading: false, patchConfig: state.patch }),
 }));
-vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeIsConnected: () => state.connected }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
+  useHostRuntimeIsConnected: () => state.connected,
+}));
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (
     selector: (value: {
       sessions: Record<string, { serverInfo: { permissions: string[] } }>;

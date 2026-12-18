@@ -50,11 +50,15 @@ vi.mock("react-native-unistyles", async (importOriginal) => {
       },
   };
 });
-vi.mock("@/hooks/use-settings", () => ({
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useAppSettings: () => ({ settings: fixture, updateSettings: fixture.updateSettings }),
 }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn() } }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 
 beforeEach(() => {
   fixture.showAccountHandoffMessages = false;

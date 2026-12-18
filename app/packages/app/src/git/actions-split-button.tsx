@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import { useCallback, useMemo, type ReactElement } from "react";
+import { useCallback, useMemo, type ReactElement, type ReactNode } from "react";
 import { View, Text, Pressable, type PressableStateCallbackType } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { ChevronDown, GitBranch, MoreVertical } from "lucide-react-native";
@@ -96,7 +96,14 @@ function orderedGitActions(gitActions: GitActions): GitAction[] {
 }
 
 /** The git actions as a flat list of menu rows, for overflow menus that reuse the same action model. */
-export function GitActionMenuItems({ gitActions }: { gitActions: GitActions }) {
+export function GitActionMenuItems({
+  gitActions,
+  footer,
+}: {
+  gitActions: GitActions;
+  /** Rendered after the rows, and only when there are rows. */
+  footer?: ReactNode;
+}) {
   const runGitAction = useGitActionRunner();
   const archiveShortcutKeys = useShortcutKeys("archive-workspace");
   const actions = useMemo(() => orderedGitActions(gitActions), [gitActions]);
@@ -119,6 +126,7 @@ export function GitActionMenuItems({ gitActions }: { gitActions: GitActions }) {
           }
         />
       ))}
+      {footer}
     </>
   );
 }

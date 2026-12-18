@@ -95,6 +95,7 @@ export default function SettingsSectionRoute() {
   const normalized = normalizeSettingsSectionSlug(rawSection);
   const section: SettingsSectionSlug = normalized ?? "general";
   const view = useMemo(() => ({ kind: "section" as const, section }), [section]);
+  const bootstrapState = useHostRuntimeBootstrapState();
 
   if (rawSection === "shared-apps") return <Redirect href="/viewer" />;
 
@@ -126,6 +127,10 @@ export default function SettingsSectionRoute() {
   if (normalized && !isSettingsSectionSlug(rawSection)) {
     return <Redirect href={buildSettingsSectionRoute(normalized)} />;
   }
+
+  // The built-in host is still starting: keep this section's address and show the splash.
+  if (bootstrapState.storeReady === false)
+    return <StartupSplashScreen bootstrapState={bootstrapState} />;
 
   return <SettingsScreen view={view} openAddHostIntent={openAddHostIntent} />;
 }

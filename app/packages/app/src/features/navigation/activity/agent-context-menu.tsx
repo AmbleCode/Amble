@@ -1,5 +1,5 @@
 import { useCallback, useMemo, type ComponentProps, type KeyboardEvent } from "react";
-import { Archive, Copy, Pencil, RotateCw } from "lucide-react-native";
+import { Archive, Copy, ExternalLink, Pencil, RotateCw } from "lucide-react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import {
@@ -20,11 +20,13 @@ const ThemedCopy = withUnistyles(Copy);
 const ThemedPencil = withUnistyles(Pencil);
 const ThemedRotateCw = withUnistyles(RotateCw);
 const ThemedArchive = withUnistyles(Archive);
+const ThemedExternalLink = withUnistyles(ExternalLink);
 const iconColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 const copyIcon = <ThemedCopy size={16} uniProps={iconColor} />;
 const renameIcon = <ThemedPencil size={16} uniProps={iconColor} />;
 const reloadIcon = <ThemedRotateCw size={16} uniProps={iconColor} />;
 const archiveIcon = <ThemedArchive size={16} uniProps={iconColor} />;
+const exportIcon = <ThemedExternalLink size={16} uniProps={iconColor} />;
 
 type TriggerProps = ComponentProps<typeof ContextMenuTrigger>;
 type Props = TriggerProps & {
@@ -41,6 +43,7 @@ export function ActivityAgentContextMenu({ item, onAction, ...triggerProps }: Pr
   const copyResume = useCallback(() => onAction(item, "copy-resume-command"), [item, onAction]);
   const copyId = useCallback(() => onAction(item, "copy-agent-id"), [item, onAction]);
   const rename = useCallback(() => onAction(item, "rename"), [item, onAction]);
+  const exportRow = useCallback(() => onAction(item, "export-chat"), [item, onAction]);
   const reload = useCallback(() => onAction(item, "reload"), [item, onAction]);
   const archive = useCallback(() => onAction(item, "archive"), [item, onAction]);
   return (
@@ -58,6 +61,9 @@ export function ActivityAgentContextMenu({ item, onAction, ...triggerProps }: Pr
         </ContextMenuItem>
         <ContextMenuItem onSelect={rename} leading={renameIcon}>
           {t("workspace.tabs.menu.rename")}
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={exportRow} leading={exportIcon}>
+          {t("chatExport.action")}
         </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem onSelect={reload} leading={reloadIcon}>

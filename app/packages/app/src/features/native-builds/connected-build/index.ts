@@ -6,4 +6,8 @@ export {
   type ConnectedBuildPublishInput,
 } from "./panel";
 export { createConnectedBuildModel, type ConnectedBuildModel } from "./model";
-export { useConnectedMacOffer } from "./runtime";
+export {
+  createRuntimeConnectedBuildModel,
+  describeConnectedBuildComputers,
+  useConnectedMacOffer,
+} from "./runtime";

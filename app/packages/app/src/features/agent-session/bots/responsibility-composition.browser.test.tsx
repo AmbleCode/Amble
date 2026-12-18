@@ -64,7 +64,8 @@ const environment = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeSnapshot: (serverId: string) => environment.runtimes.get(serverId),
   isHostRuntimeConnected: (runtime: Runtime | undefined) => runtime?.online === true,
   getHostRuntimeStore: () => ({
@@ -77,7 +78,8 @@ vi.mock("@/runtime/host-runtime", () => ({
       label: serverId === "computer-A" ? "Test computer A" : "Test computer B",
     })),
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: Object.assign(
     (selector: (state: { sessions: Record<string, Session> }) => unknown) =>
       selector({ sessions: environment.sessions }),
@@ -109,6 +111,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
   },
 }));
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
   useTranslation: () => ({
     t: (key: string, values: Record<string, string> = {}) =>
       key.replace(/\{\{(\w+)\}\}/gu, (_match, name: string) => values[name] ?? name),

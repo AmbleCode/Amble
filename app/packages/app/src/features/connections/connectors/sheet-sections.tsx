@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Theme } from "@/styles/theme";
+import { SignInCard, useContinueWithLabel, type SignInCardAction } from "./sign-in-card";
 import { openExternalUrl } from "@/utils/open-external-url";
 import {
   connectorHost,
@@ -35,6 +36,65 @@ const iconProps = (theme: Theme) => ({
   color: theme.colors.foregroundMuted,
 });
 
+const ThemedDrawerDown = withUnistyles(ChevronDown);
+const ThemedDrawerRight = withUnistyles(ChevronRight);
+
+/**
+ * Keeps the bring-your-own-client setup folded under Advanced. When not `enabled` it renders its
+ * children as they are.
+ */
+export function ConnectorAdvanced({
+  enabled,
+  open,
+  onToggle,
+  unavailable,
+  children,
+}: {
+  enabled: boolean;
+  open: boolean;
+  onToggle(): void;
+  /** There is no one-click sign-in to offer above the drawer, so say so. */
+  unavailable: boolean;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  if (!enabled) return children;
+  const Chevron = open ? ThemedDrawerDown : ThemedDrawerRight;
+  return (
+    <View style={advancedStyles.root}>
+      {unavailable && !open ? (
+        <Text style={advancedStyles.note}>{tx(t, "oneClickUnavailable")}</Text>
+      ) : null}
+      <View style={advancedStyles.row}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onPress={onToggle}
+          accessibilityState={open ? EXPANDED : COLLAPSED}
+          testID="connector-advanced"
+        >
+          {tx(t, "advanced")}
+        </Button>
+        <Chevron uniProps={iconProps} />
+      </View>
+      {open ? children : null}
+    </View>
+  );
+}
+
+const EXPANDED = { expanded: true };
+const COLLAPSED = { expanded: false };
+
+const advancedStyles = StyleSheet.create((theme) => ({
+  root: { gap: theme.spacing[3] },
+  row: { flexDirection: "row", alignItems: "center" },
+  note: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    lineHeight: 18,
+  },
+}));
+
 /** The sentence under the status for the app's current stage; none while it needs setup. */
 export function connectorHint(
   t: Translate,
@@ -47,7 +107,8 @@ export function connectorHint(
   },
 ): string | null {
   const { stage, account, reconnecting, name, computer } = input;
-  if (stage === "waiting") return reconnecting ? null : tx(t, "waitingHint", { computer });
+  if (stage === "waiting")
+    return reconnecting || account.deviceSignIn?.prompt ? null : tx(t, "waitingHint", { computer });
   if (stage === "reconnect") {
     return tx(t, account.authKind === "oauth2" ? "reconnectOauth" : "reconnectKey", { name });
   }
@@ -105,6 +166,74 @@ export function ConnectorFooter({
         onSelect={onMenuSelect}
       />
     </View>
+  );
+}
+
+/** The one-click sign-in of an app's agent tools, in whichever state it is. */
+export function ConnectorSignInCard({
+  definition,
+  stage,
+  primary,
+  badge,
+  message,
+  error,
+  primaryLabel,
+  primaryDisabled,
+  loading,
+  onPrimary,
+  onDisconnect,
+  disabled,
+}: {
+  definition: ConnectorDefinition;
+  stage: ConnectorStage;
+  primary: ConnectorPrimaryKind;
+  badge: { label: string; variant: "success" | "warning" | "muted" | "error" };
+  message: string | null;
+  error: string | null;
+  primaryLabel: string;
+  primaryDisabled: boolean;
+  loading: boolean;
+  onPrimary(): void;
+  onDisconnect(): void;
+  disabled: boolean;
+}) {
+  const { t } = useTranslation();
+  const continueWith = useContinueWithLabel(definition.name);
+  const signIn = primary === "connect-oauth" || primary === "sign-in-again";
+  const main: SignInCardAction | null =
+    primary === "none"
+      ? null
+      : {
+          label: signIn ? continueWith : primaryLabel,
+          onPress: onPrimary,
+          disabled: primaryDisabled,
+          loading,
+          testID: "connector-primary",
+        };
+  const connected = stage === "connected" && !signIn;
+  return (
+    <SignInCard
+      id={definition.id}
+      name={definition.name}
+      badge={badge}
+      access={definition.description}
+      message={message}
+      error={error}
+      primary={primary === "check" ? null : main}
+      secondary={
+        connected
+          ? {
+              label: tx(t, "disconnect"),
+              onPress: onDisconnect,
+              disabled,
+              testID: "connector-disconnect",
+            }
+          : primary === "check"
+            ? main
+            : null
+      }
+      destructive={connected}
+    />
   );
 }
 
