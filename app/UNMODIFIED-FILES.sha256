@@ -1579,7 +1579,6 @@ c41c88fc84e16c95c199b0e57e2788b162ea07b090a29f92a46fd8f768260529  app/packages/a
 f835e4ea76e11ad90a54c3b2f3e9da7b003e6d329a88e4f310e8a5239c63fc0d  app/packages/app/src/hooks/sidebar-status-view-model.test.ts
 05e6a1c9db580c130fc82a7c60efb2847d9895893510995b9c13d58f7ad91aa8  app/packages/app/src/hooks/sidebar-status-view-model.ts
 9aad9352decb5f356079f097b992ac171b8958897bf2f165cd7aaea35764d50b  app/packages/app/src/hooks/sidebar-workspaces-view-model.test.ts
-dba6c47b647bbdba36e868accb30b8fa18c374aea5445fc34c6945c390f97b05  app/packages/app/src/hooks/use-acp-provider-catalog.test.ts
 8dce19dfe523b65ad0bc9a2d617a176ea3792ac147095534c6a59818d8910bf6  app/packages/app/src/hooks/use-acp-provider-catalog.ts
 a4326eaf19cf89d5f489d620b6bf7b30841f37745f195b9e0823fc74f7bde188  app/packages/app/src/hooks/use-active-workspace-archive.ts
 2c6bab7ac238d4fc32b3b48d9afb801d20e026c7aa9353364cdc0ff4c707991d  app/packages/app/src/hooks/use-active-worktree-new-action.ts
