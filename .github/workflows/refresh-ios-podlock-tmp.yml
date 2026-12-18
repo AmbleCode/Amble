@@ -1,0 +1,94 @@
+name: Refresh iOS Podfile.lock (temporary)
+
+# One-off helper: regenerate config/apple/Podfile.lock from the current Podfile on a Mac runner
+# and upload the result. Not for main; delete this branch after the lock is captured.
+on:
+  push:
+    branches: [tmp/refresh-ios-podlock-20261218]
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      CI: '1'
+      APP_VARIANT: production
+      EXPO_PUBLIC_AMBLE_QA_PHONE_PREVIEW: '1'
+      EXPO_NO_TELEMETRY: '1'
+      COCOAPODS_DISABLE_STATS: 'true'
+      VERSION: '0.2.6'
+      LYRE_WATCH_COMPANION: '1'
+      LYRE_WIDGETS: ''
+      NODE_ENV: production
+      NODE_OPTIONS: '--max-old-space-size=4096'
+      BUNDLE_GEMFILE: ${{ github.workspace }}/config/apple/Gemfile
+      BUNDLE_FROZEN: 'true'
+      BUNDLE_PATH: ${{ runner.temp }}/amble-ruby-gems
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1
+        with:
+          ruby-version: '3.4.5'
+          bundler: '2.6.9'
+      - name: Prepare evidence directory and install CocoaPods
+        run: |
+          set -euo pipefail
+          export EVIDENCE="$RUNNER_TEMP/amble-ios-evidence"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          mkdir -p "$EVIDENCE"
+          bundle install --jobs 4 --retry 0 > "$EVIDENCE/ruby-install.log" 2>&1
+          bundle exec pod --version > "$EVIDENCE/pod-version.log" 2>&1
+      - name: Pin npm workspace installer
+        run: npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+      - name: Prepare locked app dependencies
+        working-directory: app
+        run: |
+          set -euo pipefail
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/install.log" 2>&1
+          npm run postinstall > "$EVIDENCE/patches.log" 2>&1
+          INIT_CWD="$PWD/packages/app" node packages/react-native-enriched-markdown/postinstall.mjs > "$EVIDENCE/grammars.log" 2>&1
+          node ../scripts/verify-prepared-grammars.mjs "$GITHUB_WORKSPACE" >> "$EVIDENCE/grammars.log" 2>&1
+          (cd packages/app && node "$(node -p 'require.resolve("@shopify/react-native-skia/scripts/install-libs.js")')") > "$EVIDENCE/skia-libs.log" 2>&1
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          NODE_OPTIONS=--max-old-space-size=6144 npm run build:app-deps > "$EVIDENCE/app-dependencies.log" 2>&1
+      - name: Generate Podfile.lock from the current Podfile
+        working-directory: app/packages/app
+        run: |
+          set -euo pipefail
+          npx --no-install expo prebuild --platform ios --clean --no-install > "$EVIDENCE/prebuild.log" 2>&1
+          cd ios
+          bundle exec pod install > "$EVIDENCE/pods.log" 2>&1
+          cp Podfile.lock "$GITHUB_WORKSPACE/config/apple/Podfile.lock"
+          node "$GITHUB_WORKSPACE/scripts/verify-foundation-ios-native-graph.mjs" . > "$EVIDENCE/native-graph.json"
+      - name: Verify the lock is stable in deployment mode
+        working-directory: app/packages/app/ios
+        run: |
+          set -euo pipefail
+          cp "$GITHUB_WORKSPACE/config/apple/Podfile.lock" Podfile.lock
+          bundle exec pod install --deployment > "$EVIDENCE/pods-verify.log" 2>&1
+          cmp Podfile.lock "$GITHUB_WORKSPACE/config/apple/Podfile.lock"
+      - name: Upload the refreshed lock and diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-podfile-lock
+          path: |
+            config/apple/Podfile.lock
+            ${{ runner.temp }}/amble-ios-evidence/*.log
+            ${{ runner.temp }}/amble-ios-evidence/*.json
+          if-no-files-found: warn
+          retention-days: 3
