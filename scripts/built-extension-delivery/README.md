@@ -126,6 +126,10 @@ To release version `X`:
 `node scripts/plugin-release.mjs newer <id> <version>` checks the version against the feed, the
 latest release manifest and the published release tags.
 
+The Video editor carries its recognition and segmentation models, so its archive and feed entry may
+be up to 150 MB and packages with deflate. Every other add-on stays at 50 MB stored. Apps and
+computers older than the desktop app that added 150 MB support refuse a larger archive.
+
 Design injects one fixed script into preview frames and the desktop admits it by hash. If a release
 changes that script, regenerate the digest with
 `node app/packages/app/scripts/build-design-overlay.mjs --source <unpacked>/client/comments/overlay-runtime.ts`

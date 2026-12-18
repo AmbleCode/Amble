@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
+  addonArchiveLimit,
   adopt,
   APP_CATALOG,
   assertNewer,
@@ -148,6 +149,21 @@ test('the feed gains a newer entry with an official artifact and a higher revisi
   assert.throws(() => nextFeed(second, reviewed, { version: '0.1.0', sha256, size: 10 }), /already offers/);
   assert.throws(() => nextFeed(second, reviewed, { version: '0.2.0', sha256: 'bad', size: 10 }));
   assert.throws(() => nextFeed(second, reviewed, { version: '0.2.0', sha256, size: 0 }));
+});
+
+test('only the Video editor can publish an archive larger than 50 MB', () => {
+  const video = { id: 'video-editor', category: 'addon', name: 'Video editor', license: 'Apache-2.0', summary: 's', reason: 'r', requirements: ['a'], setup: ['b'] };
+  const design = { ...video, id: 'amble-design', name: 'Amble Design' };
+  const sha256 = 'a'.repeat(64);
+  assert.equal(addonArchiveLimit('video-editor'), 150 * 1024 * 1024);
+  assert.equal(addonArchiveLimit('amble-design'), 50 * 1024 * 1024);
+  const empty = { schemaVersion: 1, revision: 1, addons: [] };
+  const videoFeed = nextFeed(empty, video, { version: '0.2.0', sha256, size: 150 * 1024 * 1024 });
+  assert.deepEqual(feedProblems(videoFeed), []);
+  assert.throws(() => nextFeed(empty, video, { version: '0.2.0', sha256, size: 150 * 1024 * 1024 + 1 }), /Invalid archive size/);
+  assert.throws(() => nextFeed(empty, design, { version: '0.2.0', sha256, size: 50 * 1024 * 1024 + 1 }), /Invalid archive size/);
+  const badDesign = { ...videoFeed, addons: videoFeed.addons.map((entry) => ({ ...entry, id: 'amble-design', name: 'Amble Design' })) };
+  assert.ok(feedProblems(badDesign).includes('entry amble-design: invalid size'));
 });
 
 test('the plugin list takes the reviewed entry', () => {
