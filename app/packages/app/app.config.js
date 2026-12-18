@@ -283,8 +283,6 @@ export default applyAmbleIdentity({
           },
           android: {
             minSdkVersion: 29,
-            enableMinifyInReleaseBuilds: appVariant === "production",
-            enableShrinkResourcesInReleaseBuilds: appVariant === "production",
             // Compile the reviewed Android compatibility fixes in React Native;
             // its prebuilt AAR does not consume patched Java/Kotlin source.
             buildReactNativeFromSource: appVariant === "production",
