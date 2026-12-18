@@ -39,6 +39,7 @@ async function fixture(
     failCleanup?: boolean;
     failCleanupOnce?: boolean;
     failReady?: boolean;
+    distinctBridges?: boolean;
   } = {},
 ) {
   const root = await mkdtemp(path.join(os.tmpdir(), "amble-xctest-helper-"));
@@ -76,6 +77,7 @@ async function fixture(
     return child;
   });
   const bridge = { sendInput: vi.fn(async () => undefined), stop: vi.fn(async () => undefined) };
+  const bridges: Array<typeof bridge> = options.distinctBridges ? [] : [bridge];
   const factory = createXCTestInputBridgeFactory({
     environment: {},
     ipcRoot,
@@ -100,9 +102,17 @@ async function fixture(
       remove: async () => {},
       readFrame: async () => new Uint8Array(),
     }),
-    createBridge: async () => bridge,
+    createBridge: async () => {
+      if (!options.distinctBridges) return bridge;
+      const next = {
+        sendInput: vi.fn(async () => undefined),
+        stop: vi.fn(async () => undefined),
+      };
+      bridges.push(next);
+      return next;
+    },
   });
-  return { root, factory, run, spawn, spawned, bridge, getReads: () => reads };
+  return { root, factory, run, spawn, spawned, bridge, bridges, getReads: () => reads };
 }
 
 test("denies unsupported host and invalid target before prepare", async () => {
@@ -152,15 +162,22 @@ test("takes no helper frame while an input action occupies the helper", async ()
   await rm(f.root, { recursive: true, force: true });
 });
 
-test("rejects a second bridge", async () => {
-  const f = await fixture();
+test("replaces a previous viewer's bridge without stopping the helper", async () => {
+  const f = await fixture({ distinctBridges: true });
   const prepared = await f.factory.prepare!(target());
+  expect(f.factory.isPrepared?.(target())).toBe(true);
   const first = await f.factory.start({ ...target(), session: session() });
-  await expect(f.factory.start({ ...target(), session: session() })).rejects.toThrow(
-    "NATIVE_TARGET_DENIED",
-  );
+  const second = await f.factory.start({ ...target(), session: session() });
+  expect(f.bridges[0]!.stop).toHaveBeenCalledOnce();
+  expect(f.spawned[0]!.stop).not.toHaveBeenCalled();
+  // The previous viewer's late disposal must not clear the replacement.
   await first.stop();
+  expect(f.bridges[0]!.stop).toHaveBeenCalledTimes(2);
+  await second.sendInput({});
+  expect(f.bridges[1]!.sendInput).toHaveBeenCalledOnce();
+  await second.stop();
   await prepared.stop();
+  expect(f.factory.isPrepared?.(target())).toBe(false);
   await rm(f.root, { recursive: true, force: true });
 });
 
@@ -180,8 +197,7 @@ test("helper exit revokes its runtime lease immediately", async () => {
 test("waits for the public XCTest readiness record before publishing", async () => {
   const f = await fixture({ readyAfter: 2 });
   const pending = f.factory.prepare!(target());
-  await new Promise((resolve) => setTimeout(resolve, 15));
-  expect(f.getReads()).toBeGreaterThan(0);
+  await vi.waitFor(() => expect(f.getReads()).toBeGreaterThan(0));
   const prepared = await pending;
   expect(f.getReads()).toBeGreaterThan(2);
   await prepared.stop();

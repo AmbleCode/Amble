@@ -76,7 +76,6 @@ const videoSender = pc.addTransceiver("video", { direction: "sendonly" }).sender
 const createAndroidDecoder = (${createAndroidVideoDecoder.toString()});
 let androidDecoder = null;
 let androidSource = null;
-let androidSequence = -1;
 let videoActive = false;
 const videoHeartbeat = setInterval(() => {
   if (videoActive && videoSender.track === videoTrack) videoTrack.requestFrame();
@@ -184,13 +183,15 @@ ipcRenderer.on("lyre:preview-rtc:command", (_event, input) => {
             if (!current()) return;
             videoActive = true;
             videoTrack.requestFrame();
-            send("video-painted", { sourceId: androidSource, sequence: androidSequence });
           },
           failed: () => send("ended", {}),
         });
       }
-      androidSequence = input.sequence;
-      if (!(await androidDecoder.submit(input))) send("ended", {});
+      const accepted = await androidDecoder.submit(input);
+      if (!accepted) { send("ended", {}); return; }
+      // A pre-keyframe delta is consumed without a paint; acknowledging it by
+      // sequence keeps the host paced while the PNG preview stays visible.
+      send("video-painted", { sourceId: androidSource, sequence: input.sequence });
     } catch { send("ended", {}); }
   } else if (input.kind === "video-stop") {
     videoActive = false;

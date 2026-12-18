@@ -107,6 +107,8 @@ Starting the service must not create, focus, reveal, or leave behind macOS Simul
 
 **Troubleshooting.** If `xcrun simctl` fails with `unable to find utility "simctl"`, the active developer directory is still the Command Line Tools even though Xcode is installed. Point it at Xcode: `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`, then confirm with `xcrun --find simctl`.
 
+The separate authenticated native-preview workflow (tap, streamed drag, long press, Unicode text, rotation, reconnect, fresh H.264 keyframes and PNG fallback) and its upstream/license record are in [remote-ios-simulator.md](remote-ios-simulator.md).
+
 ### Running the iOS app on a local simulator
 
 For fast, native, interactive iOS dev at the Mac — as opposed to the remote `/.sim` preview above — skip the service and build the dev client directly:

@@ -112,20 +112,41 @@ describe("bounded Android WebCodecs source runtime", () => {
   it.each([
     { width: 641 },
     { bytes: new Uint8Array(4 * 1024 * 1024 + 1) },
-    { keyframe: false },
     { codec: "vp8" },
     { timestampUs: NaN },
     { format: "avc" as never },
-  ])(
-    "fails closed for invalid dimensions, bounds or first configuration: %j",
-    async (overrides) => {
-      const f = fixture();
-      expect(await f.runtime.submit(unit(overrides))).toBe(false);
-      expect(f.failed).toHaveBeenCalledWith("NATIVE_FRAME_INVALID");
-      expect(f.decoders).toHaveLength(0);
-    },
-  );
-  it("requires an IDR on a gap or changed config and retires stale decoder callbacks", async () => {
+  ])("fails closed for invalid dimensions, bounds or configuration: %j", async (overrides) => {
+    const f = fixture();
+    expect(await f.runtime.submit(unit(overrides))).toBe(false);
+    expect(f.failed).toHaveBeenCalledWith("NATIVE_FRAME_INVALID");
+    expect(f.decoders).toHaveLength(0);
+  });
+  it("consumes deltas before the fresh keyframe without output or decoder creation", async () => {
+    const f = fixture();
+    for (const sequence of [0, 1]) {
+      expect(
+        await f.runtime.submit(
+          unit({
+            sequence,
+            timestampUs: sequence + 1,
+            keyframe: false,
+            discontinuity: sequence === 0,
+          }),
+        ),
+      ).toBe(true);
+    }
+    expect(f.decoders).toHaveLength(0);
+    expect(f.paint).not.toHaveBeenCalled();
+    expect(f.failed).not.toHaveBeenCalled();
+    const key = f.runtime.submit(
+      unit({ sequence: 2, timestampUs: 3, keyframe: true, discontinuity: false }),
+    );
+    expect(f.decoders).toHaveLength(1);
+    f.output(3);
+    expect(await key).toBe(true);
+    expect(f.paint).toHaveBeenCalledOnce();
+  });
+  it("requires a keyframe on a gap or changed config and retires stale decoder callbacks", async () => {
     const f = fixture();
     const first = f.runtime.submit(unit());
     f.output();
@@ -149,8 +170,15 @@ describe("bounded Android WebCodecs source runtime", () => {
       await g.runtime.submit(
         unit({ sequence: 2, timestampUs: 2, keyframe: false, discontinuity: false }),
       ),
-    ).toBe(false);
-    expect(g.failed).toHaveBeenCalledWith("NATIVE_FRAME_INVALID");
+    ).toBe(true);
+    expect(g.failed).not.toHaveBeenCalled();
+    expect(g.decoders[0]!.close).toHaveBeenCalledOnce();
+    const resumed = g.runtime.submit(
+      unit({ sequence: 3, timestampUs: 3, keyframe: true, discontinuity: false }),
+    );
+    expect(g.decoders).toHaveLength(2);
+    g.output(3, 640, 1);
+    expect(await resumed).toBe(true);
   });
   it("rejects decoded dimension/timestamp mismatch without painting", async () => {
     for (const [timestamp, width] of [

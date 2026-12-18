@@ -135,6 +135,45 @@ export const NativePreviewViewportSchema = z
 export type NativePreviewViewport = z.infer<typeof NativePreviewViewportSchema>;
 
 const Coordinate = z.number().int().min(0).max(16384);
+/** The existing text action retains its 4096 UTF-16 unit field limit. */
+export const NATIVE_PREVIEW_MAX_TEXT_CHARACTERS = 4096;
+/**
+ * The whole native-input envelope is capped at 16 KiB. Multi-byte text must fit
+ * alongside the session/grant identifiers, so the text payload has its own
+ * UTF-8 ceiling and the host never accepts characters it cannot encode.
+ */
+export const NATIVE_PREVIEW_MAX_TEXT_BYTES = 12 * 1024;
+const LONE_SURROGATE = /\p{Cs}/u;
+
+function utf8ByteLength(text: string): number {
+  let bytes = 0;
+  for (let index = 0; index < text.length; index++) {
+    const code = text.charCodeAt(index);
+    if (code < 0x80) bytes += 1;
+    else if (code < 0x800) bytes += 2;
+    else if (code >= 0xd800 && code <= 0xdbff && index + 1 < text.length) {
+      const low = text.charCodeAt(index + 1);
+      if (low >= 0xdc00 && low <= 0xdfff) {
+        bytes += 4;
+        index += 1;
+      } else bytes += 3;
+    } else bytes += 3;
+  }
+  return bytes;
+}
+/** Reject lone surrogates and text the bounded host envelope cannot carry. */
+export function nativePreviewTextTooLarge(text: string): boolean {
+  return (
+    LONE_SURROGATE.test(text) ||
+    text.length > NATIVE_PREVIEW_MAX_TEXT_CHARACTERS ||
+    utf8ByteLength(text) > NATIVE_PREVIEW_MAX_TEXT_BYTES
+  );
+}
+export const NativePreviewTextSchema = z
+  .string()
+  .min(1)
+  .max(NATIVE_PREVIEW_MAX_TEXT_CHARACTERS)
+  .refine((text) => !nativePreviewTextTooLarge(text));
 export const NativePreviewInputSchema = z.discriminatedUnion("kind", [
   z
     .object({
@@ -155,7 +194,7 @@ export const NativePreviewInputSchema = z.discriminatedUnion("kind", [
       durationMs: z.number().int().min(1).max(30_000),
     })
     .strict(),
-  z.object({ kind: z.literal("text"), text: z.string().min(1).max(4096) }).strict(),
+  z.object({ kind: z.literal("text"), text: NativePreviewTextSchema }).strict(),
   z.object({ kind: z.literal("orientation"), value: z.enum(["portrait", "landscape"]) }).strict(),
   // Sent only to hosts that advertise `features.nativePreviewDeviceInput`.
   z.object({ kind: z.literal("button"), value: z.enum(["home", "action"]) }).strict(),
