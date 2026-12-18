@@ -55,6 +55,8 @@ export interface AutocompleteOption {
   tag?: string;
   /** A Bot's id: the row shows that Bot's own look instead of the generic icon. */
   botId?: string;
+  /** The Bot's saved mascot choice, when it has one; without it the row draws the default character. */
+  botChoice?: string;
 }
 
 /** What the list shows in place of options. */
@@ -136,7 +138,12 @@ const AutocompleteRow = memo(function AutocompleteRow({
     >
       <View style={styles.itemIcon}>
         {option.botId ? (
-          <DotMascot identity={option.botId} size={BOT_ICON_SIZE} still />
+          <DotMascot
+            identity={option.botId}
+            choice={option.botChoice}
+            size={BOT_ICON_SIZE}
+            still
+          />
         ) : (
           <Icon size={ROW_ICON_SIZE} />
         )}

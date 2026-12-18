@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 import { emptyDotsData, type DotsData } from "../model";
 import { tagTargets } from "./targets";
 
-const dot = (id: string, name: string, composerDraftId?: string) => ({
+const dot = (id: string, name: string, composerDraftId?: string, mascot?: string) => ({
   id,
   name,
   instructions: "",
   spaceId: null,
   ...(composerDraftId ? { composerDraftId } : {}),
+  ...(mascot ? { mascot } : {}),
 });
 const chat = (dotId: string, agentId: string | null, createdAt: number, archivedAt?: number) => ({
   draftId: `draft-${agentId ?? createdAt}`,
@@ -22,7 +23,11 @@ const chat = (dotId: string, agentId: string | null, createdAt: number, archived
 });
 const data: DotsData = {
   ...emptyDotsData(),
-  dots: [dot("a", "Ada"), dot("n", "New", "draft-new"), dot("r", "RImuru")],
+  dots: [
+    dot("a", "Ada"),
+    dot("n", "New", "draft-new"),
+    dot("r", "RImuru", undefined, "mypet:rimuru"),
+  ],
   chats: [
     chat("r", "old", 1),
     chat("r", "latest", 2),
@@ -43,7 +48,12 @@ describe("tagTargets", () => {
     expect(tagTargets(data, workers, source)).toEqual([
       expect.objectContaining({ name: "Ada", agentId: "ada", kind: "bot" }),
       expect.objectContaining({ name: "New", agentId: null, serverId: null }),
-      expect.objectContaining({ name: "RImuru", agentId: "latest" }),
+      expect.objectContaining({
+        name: "RImuru",
+        agentId: "latest",
+        botId: "r",
+        mascot: "mypet:rimuru",
+      }),
       expect.objectContaining({ name: "Build worker", agentId: "w1", kind: "worker" }),
     ]);
   });
@@ -53,6 +63,12 @@ describe("tagTargets", () => {
       tagTargets(data, [], { serverId: "host", agentId }).map((row) => row.name);
     expect(named("latest")).toEqual(["Ada", "New"]);
     expect(named("draft-new")).toEqual(["Ada", "RImuru"]);
+  });
+
+  it("leaves the mascot off a Bot that has no saved choice", () => {
+    const ada = tagTargets(data, [], source).find((row) => row.botId === "a");
+    expect(ada).toBeDefined();
+    expect(ada?.mascot).toBeUndefined();
   });
 
   it("offers only workers before Bots have loaded", () => {

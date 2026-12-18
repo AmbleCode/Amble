@@ -13,6 +13,8 @@ export interface TagTarget {
   agentId: string | null;
   /** Set for Bots only. */
   botId?: string;
+  /** Set for Bots only: the saved mascot choice, so a list outside the Bots workspace draws it. */
+  mascot?: string;
 }
 
 export interface ActiveTag {
