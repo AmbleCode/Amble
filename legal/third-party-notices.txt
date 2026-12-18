@@ -5131,6 +5131,17 @@ app/packages/app/src/features/agent-session/bots/generative-results/review-card.
 model/row wiring) adapts the review-options design — Approve, Change or Skip each option,
 add notes, send once — and its cases from this project, changed for Amble's cards and
 ordinary-message answer flow. The MIT notice is reproduced below.
+HERMES CONDUIT ADAPTATIONS: REPORTS INBOX — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-notifier (revision e3a0af4,
+feed_store.py, feed_tool.py, feed_listener.py, dashboard/api/feeds.py and
+tests/test_feeds.py) and https://github.com/kaishi00/hermes-conduit-desktop
+(src/renderer/src/components/Feeds.tsx, Inbox.tsx and src/renderer/src/components/BotsHome.tsx)
+Copyright (c) 2026 Hermes Conduit
+Amble's Reports inbox (app/packages/server/src/features/agent-session/bots/reports/,
+the report_* actions in bot-knowledge.ts and reports-inbox.tsx) adapts the feed and
+report model, unread marks, control-character stripping and the bot_feeds read tool
+from this project, changed for Amble's host JSON store and ordinary cards. The MIT
+notice is reproduced below.
 
 MIT License
 

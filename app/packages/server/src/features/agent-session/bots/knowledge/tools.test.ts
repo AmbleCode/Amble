@@ -38,6 +38,7 @@ it("only exposes canonical scoped record/proposal tools, never owner approvals, 
     "recall_bot_memories",
     "propose_bot_learning",
     "read_bot_directory",
+    "bot_feeds",
     "read_bot_learning_evidence",
   ]);
   const forged = await tools.get("read_bot_knowledge")!.handler({ agentId: "foreign" }, {});

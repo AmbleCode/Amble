@@ -2214,6 +2214,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     ownerApprovals: createBotsOwnerApprovalsRpc(chordsOwnerApprovals),
     personMemory: botsPersonMemory,
     standingIntents: input.standingIntents,
+    reports: botsKnowledgeHost.reports,
     memorySource: botsMemorySource,
     ...(chordsMemory && chordsMemoryReview
       ? {

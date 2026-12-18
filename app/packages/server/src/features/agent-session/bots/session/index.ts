@@ -230,6 +230,8 @@ export interface BotsSessionServices {
   personMemory?: PersonMemory;
   /** Owner-only list and cancel of standing intents; rides `bot.knowledge.request` intent_* actions. */
   standingIntents?: StandingIntentsOwnerService;
+  /** Reports inbox feeds and reports; rides `bot.knowledge.request` report_* actions. */
+  reports?: import("../reports/service.js").FileBotsReportsStore;
   workflows?: BotsWorkflowsService;
   connections?: BotsConnectionsService;
   runtime?: BotsRuntimeService;
@@ -307,6 +309,19 @@ const isPersonMemoryRequest = (
   request: BotKnowledgeAnyRequest,
 ): request is BotPersonMemoryRequest =>
   PERSON_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
+const REPORT_ACTIONS = new Set([
+  "report_feeds",
+  "report_list",
+  "report_get",
+  "report_mark",
+  "report_mark_all_read",
+  "report_create_feed",
+  "report_post",
+]);
+const isReportRequest = (
+  request: BotKnowledgeAnyRequest,
+): request is import("@getpaseo/protocol/bot-knowledge").BotReportRequest =>
+  REPORT_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
 
 /**
  * COMPAT(botHostBrowser, botPetLibrary, botHandoffNote): older clients cannot parse a host-browser
@@ -1089,6 +1104,33 @@ export function createBotsSessionHandler(ports: {
                   requestId: message.requestId,
                   result: null,
                   error: failure(error, "BOT_KNOWLEDGE"),
+                },
+              });
+            return undefined;
+          },
+        );
+      }
+      if (message.type === "bot.knowledge.request" && isReportRequest(message.request)) {
+        // Owner session only; agents file and read reports through the bot_feeds tool.
+        const request = message.request;
+        if (!allows("reports")) return Promise.reject(new Error("BOT_REPORTS_DENIED"));
+        return ports.services!.reports!.execute(request).then(
+          (result) => {
+            if (!signal.aborted && allows("reports"))
+              ports.emit({
+                type: "bot.knowledge.response",
+                payload: { requestId: message.requestId, result, error: null },
+              });
+            return undefined;
+          },
+          (error: unknown) => {
+            if (!signal.aborted)
+              ports.emit({
+                type: "bot.knowledge.response",
+                payload: {
+                  requestId: message.requestId,
+                  result: null,
+                  error: failure(error, "BOT_REPORTS"),
                 },
               });
             return undefined;

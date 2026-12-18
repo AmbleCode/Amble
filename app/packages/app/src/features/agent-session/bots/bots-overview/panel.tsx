@@ -27,6 +27,7 @@ import { HomeStart } from "./home-start";
 import { BotsNavigationFooter, type BotsNavigationTools } from "../navigation";
 import { useBotsUnread } from "../use-bots-unread";
 import { BotDirectory } from "../bot-directory";
+import { ReportsInbox } from "../reports-inbox";
 
 const ThemedPlus = withUnistyles(Plus);
 const foregroundMapping = (theme: Theme) => ({ color: theme.colors.foreground });
@@ -35,6 +36,8 @@ const newBotIcon = <ThemedPlus size={controlIconSize.sm} uniProps={foregroundMap
 
 export interface BotsOverviewProps {
   data: DotsData;
+  /** The connected computer whose reports inbox is shown, when one is connected. */
+  hostId?: string | null;
   selectDot(id: string): void;
   editDot(id: string): void;
   viewWorkspace?(id: string): void;
@@ -84,6 +87,7 @@ function hubSubtitle(t: BotsT, needs: number, working: number): string {
  */
 export function BotsOverview({
   data,
+  hostId = null,
   selectDot,
   editDot,
   viewWorkspace,
@@ -244,6 +248,7 @@ export function BotsOverview({
       )}
       {openProject && <TeamChats teams={teams} open={openProject} unreadRoomIds={unreadRoomIds} />}
       <BotDirectory data={data} />
+      <ReportsInbox hostId={hostId} />
       {footer}
       {tools && <BotsNavigationFooter tools={tools} />}
     </View>

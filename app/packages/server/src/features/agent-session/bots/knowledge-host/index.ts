@@ -10,6 +10,7 @@ import {
   type BotsKnowledgePorts,
 } from "../knowledge/index.js";
 import type { BotsPagesService } from "../pages/index.js";
+import { FileBotsReportsStore } from "../reports/service.js";
 import type {
   OrchestrationSkills,
   SkillCatalogProject,
@@ -203,8 +204,10 @@ export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
       return stamp;
     },
   });
+  const reports = new FileBotsReportsStore(path.join(ports.directory, "reports"));
   const tools: BotsKnowledgeToolPort = {
     service,
+    reports,
     resolveAccess: async (agentId) =>
       (await ports.authorizeAgent(agentId))
         ? {
@@ -215,5 +218,5 @@ export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
           }
         : null,
   };
-  return { service, tools, skills };
+  return { service, tools, skills, reports };
 }
