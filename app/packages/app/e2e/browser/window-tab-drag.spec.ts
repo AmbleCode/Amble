@@ -167,6 +167,7 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
         .filter({ visible: true })
         .first();
       await expect(chip).toHaveAttribute("draggable", "true");
+      const pendingBefore = pending.size;
       const payload = await chip.evaluate((element, innerDragType) => {
         const dataTransfer = new DataTransfer();
         element.dispatchEvent(
@@ -175,6 +176,9 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
         return dataTransfer.getData(innerDragType);
       }, dragType);
       expect(payload).not.toBe("");
+      // The dragstart handler registers the transfer through the host asynchronously; keep the
+      // pointer on the tab until it has, as a real drag does.
+      await expect.poll(() => pending.size).toBeGreaterThan(pendingBefore);
       await destination
         .getByTestId("workspace-tabs-row")
         .filter({ visible: true })
