@@ -152,6 +152,56 @@ export interface DesktopFloatingLiveCardBridge {
   onState: (handler: (payload: unknown) => void) => () => void;
   onControl: (handler: (payload: unknown) => void) => () => void;
 }
+/** Work on this computer (#16): the laptop's switch, grants, active work and typed requests. */
+export interface DesktopWorkActiveOperation {
+  operationId: string;
+  serverId: string;
+  computerId: string;
+  computerLabel: string;
+  agentId?: string;
+  class: "read" | "change" | "command";
+  summary: string;
+  startedAt: number;
+}
+
+export interface DesktopWorkComputerStatus {
+  serverId: string;
+  label?: string;
+  enabled: boolean;
+  classes: { read: boolean; change: boolean; command: boolean };
+  computerId: string;
+  active: DesktopWorkActiveOperation[];
+}
+
+export interface DesktopWorkOnThisComputerBridge {
+  status: (serverId: string) => Promise<DesktopWorkComputerStatus>;
+  setEnabled: (input: {
+    serverId: string;
+    label?: string;
+    enabled: boolean;
+  }) => Promise<DesktopWorkComputerStatus>;
+  setClass: (input: {
+    serverId: string;
+    class: "read" | "change" | "command";
+    enabled: boolean;
+  }) => Promise<DesktopWorkComputerStatus>;
+  stop: (serverId: string) => Promise<DesktopWorkComputerStatus>;
+  cancelHost: (serverId: string) => Promise<{ ok: boolean }>;
+  cancelOperation: (operationId: string) => Promise<{ ok: boolean }>;
+  forget: (serverId: string) => Promise<{ ok: boolean }>;
+  execute: (input: {
+    serverId: string;
+    computerId: string;
+    operationId: string;
+    request: unknown;
+    agentId?: string;
+  }) => Promise<{
+    status: "ok" | "denied" | "unavailable" | "outcome_unknown" | "failed";
+    output?: unknown;
+    message?: string;
+  }>;
+  onStatus: (handler: (status: DesktopWorkComputerStatus) => void) => () => void;
+}
 
 export interface DesktopPetOverlayBridge {
   isOverlayWindow: boolean;
@@ -1105,6 +1155,8 @@ export interface DesktopHostBridge {
   petOverlay?: DesktopPetOverlayBridge;
   /** The floating live card window (desktop app only). */
   floatingLiveCard?: DesktopFloatingLiveCardBridge;
+  /** Work on this computer (#16), desktop app only. */
+  workOnThisComputer?: DesktopWorkOnThisComputerBridge;
   dialog?: DesktopDialogBridge;
   notification?: DesktopNotificationBridge;
   opener?: DesktopOpenerBridge;

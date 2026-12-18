@@ -415,6 +415,10 @@ import {
   isBotsHomeProject,
 } from "../features/workspaces/workspace-management/index.js";
 import { RemoteModelsSession } from "../features/models/remote-models/index.js";
+import {
+  WorkOnThisComputerSession,
+  type CrossHostComputerBroker,
+} from "../features/cross-host/work-on-this-computer/index.js";
 import { EngineeringWorkbench } from "./session/engineering-workbench.js";
 import {
   crossHostToolsAccessResponse,
@@ -918,6 +922,7 @@ export interface SessionOptions {
   /** True only for sessions of plugin code running inside this daemon. */
   computerCode?: boolean;
   browserToolsBroker?: BrowserToolsBroker | null;
+  workOnThisComputerBroker?: CrossHostComputerBroker | null;
   /** Remote-desktop control plane; absent on daemons without a stream engine. */
   streamControlPlane?: StreamControlPlane | null;
   /** Engine slot a local owner session registers into (bridge option (a)). */
@@ -2232,6 +2237,7 @@ export class Session {
   private readonly temporaryContainersSession: TemporaryContainersSession;
   private readonly localModelSession: LocalModelSession;
   private readonly remoteModelsSession: RemoteModelsSession;
+  private readonly workOnThisComputerSession: WorkOnThisComputerSession | null;
   private readonly workspaceManagementHost?: SessionOptions["workspaceManagement"];
   private workspaceManagementSession?: ReturnType<typeof createWorkspaceManagementSession>;
   private readonly botPages: SessionOptions["botPages"];
@@ -3078,6 +3084,13 @@ export class Session {
       options,
       providerSnapshotManager,
     );
+    this.workOnThisComputerSession = options.workOnThisComputerBroker
+      ? new WorkOnThisComputerSession({
+          broker: options.workOnThisComputerBroker,
+          delivery: this.delivery,
+          emit: (message) => this.emit(message),
+        })
+      : null;
     this.aiGatewaySession = new AiGatewaySession({
       host: { emit: (msg) => this.emit(msg) },
       logger: this.sessionLogger,
@@ -4796,6 +4809,7 @@ export class Session {
       this.serviceConnections.revoke();
       this.remoteModelsSession.revokeRoutes();
       this.remoteModelsSession.revoke();
+      this.workOnThisComputerSession?.revoke();
       this.nativePreviewSession.revoke();
       this.providerInstallation?.revoke(this.providerInstallOwner);
       this.providerCatalogSession.revokeSetup();
@@ -5248,6 +5262,8 @@ export class Session {
     if (harness) return harness;
     const remoteModels = this.remoteModelsSession.dispatch(msg, source);
     if (remoteModels) return remoteModels;
+    const workOnThisComputer = this.workOnThisComputerSession?.dispatch(msg, source);
+    if (workOnThisComputer) return workOnThisComputer;
     const nativePreview = this.nativePreviewSession.dispatch(msg);
     if (nativePreview) return nativePreview;
     if (msg.type === "browser.host.register.request") return this.registerBrowserHost(msg);

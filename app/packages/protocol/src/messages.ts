@@ -1240,6 +1240,13 @@ import {
   RemoteModelsCompletedSchema,
 } from "./remote-models.js";
 import {
+  CrossHostComputerRegisterRequestSchema,
+  CrossHostComputerRegisterResponseSchema,
+  CrossHostComputerExecuteSchema,
+  CrossHostComputerCancelSchema,
+  CrossHostComputerReplySchema,
+} from "./cross-host-computer.js";
+import {
   ModelLendingGetRequestSchema,
   ModelLendingSetRequestSchema,
   ModelLendingGetResponseSchema,
@@ -6221,6 +6228,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   RemoteModelsRegisterRequestSchema,
   RemoteModelsCompleteRequestSchema,
   RemoteModelsReplySchema,
+  CrossHostComputerRegisterRequestSchema,
+  CrossHostComputerReplySchema,
   OmniRouteManageRequestSchema,
   UsageResetReadRequestSchema,
   UsageResetConsumeRequestSchema,
@@ -6973,6 +6982,8 @@ export const ServerInfoStatusPayloadSchema = z
         omniRouteRuntimeUpdate: z.boolean().optional(),
         omniRouteRuntimeUpdateStatus: OmniRouteRuntimeUpdateStatusSchema.optional(),
         remoteModels: z.boolean().optional(),
+        // COMPAT(crossHostComputer): work on this computer (#16), added 2026-12-17.
+        crossHostComputer: z.boolean().optional(),
         ownerAccountTransfer: z.boolean().optional(),
         // COMPAT(remoteModelTerminalTools): execution-host terminal tools for borrowed
         // models. Older hosts omit this; source-host capabilities do not affect it.
@@ -12111,6 +12122,9 @@ type SessionOutboundMessageOptions = [
   typeof RemoteModelsExecuteSchema,
   typeof RemoteModelsCancelSchema,
   typeof RemoteModelsCompletedSchema,
+  typeof CrossHostComputerRegisterResponseSchema,
+  typeof CrossHostComputerExecuteSchema,
+  typeof CrossHostComputerCancelSchema,
   typeof OmniRouteManageResponseSchema,
   typeof UsageResetReadResponseSchema,
   typeof UsageResetConsumeResponseSchema,
@@ -12790,6 +12804,9 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   RemoteModelsExecuteSchema,
   RemoteModelsCancelSchema,
   RemoteModelsCompletedSchema,
+  CrossHostComputerRegisterResponseSchema,
+  CrossHostComputerExecuteSchema,
+  CrossHostComputerCancelSchema,
   OmniRouteManageResponseSchema,
   UsageResetReadResponseSchema,
   UsageResetConsumeResponseSchema,

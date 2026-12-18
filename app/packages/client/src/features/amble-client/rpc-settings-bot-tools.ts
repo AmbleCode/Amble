@@ -1000,6 +1000,21 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     }) => this.sendSessionMessageStrict({ type: "remote.models.reply", ...input }),
   };
 
+  /** Work on this computer (#16): offer this desktop app to a paired host and answer requests. */
+  readonly crossHostComputer = {
+    register: (input: { computerId: string; label: string }, options?: { signal?: AbortSignal }) =>
+      this.observe(
+        "cross.host.computer.register.response",
+        { type: "cross.host.computer.register.request", ...input },
+        options,
+      ),
+    reply: (input: {
+      subscriptionId: string;
+      operationId: string;
+      result: import("@getpaseo/protocol/cross-host-computer").CrossHostComputerResult;
+    }) => this.sendSessionMessageStrict({ type: "cross.host.computer.reply", ...input }),
+  };
+
   async localModels(
     input: import("@getpaseo/protocol/local-model-catalog").LocalModelCatalogInput,
   ) {

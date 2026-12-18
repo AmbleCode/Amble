@@ -130,6 +130,22 @@ describe("Paseo tool display", () => {
       expect(name).toMatch(/^[a-z_]+$/);
     }
   });
+
+  it("marks work-on-this-computer steps with On <computer>", () => {
+    expect(
+      display("mcp__amble__work_computer_read_file", { computer: "laptop-1", path: "~/notes.md" }),
+    ).toEqual({ displayName: "Read file", summary: "On laptop-1 · ~/notes.md" });
+    expect(
+      buildPaseoToolDisplay({
+        toolName: "mcp__amble__work_computer_run_command",
+        detail: {
+          type: "unknown",
+          input: { computer: "laptop-1", command: "ls" },
+          output: { structuredContent: { status: "ok", onComputer: "Jon's Laptop" } },
+        },
+      }),
+    ).toEqual({ displayName: "Run command", summary: "On Jon's Laptop · ls" });
+  });
 });
 
 describe("legacy agent notifications", () => {

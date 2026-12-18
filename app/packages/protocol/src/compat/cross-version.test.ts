@@ -238,6 +238,9 @@ describe("current -> previous release", () => {
   const NEW_INBOUND = [
     // Sent only when the host advertises features.externalBots.
     "external-bots.request",
+    // COMPAT(crossHostComputer): sent only to a host that advertises features.crossHostComputer.
+    "cross.host.computer.register.request",
+    "cross.host.computer.reply",
     // Sent only when the host advertises features.agentFormDrafts.
     "agent.form_draft.get.request",
     "agent.form_draft.set.request",
@@ -314,6 +317,10 @@ describe("current -> previous release", () => {
   const NEW_OUTBOUND = [
     // Answers external-bots.request, which 0.2.3 cannot send.
     "external-bots.response",
+    // COMPAT(crossHostComputer): sent only to a connection that registered to do the work.
+    "cross.host.computer.register.response",
+    "cross.host.computer.execute",
+    "cross.host.computer.cancel",
     // Answers to the form draft, chat shell and skill library requests, which 0.2.3 cannot send.
     "agent.form_draft.get.response",
     "agent.form_draft.set.response",

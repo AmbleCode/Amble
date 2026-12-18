@@ -308,6 +308,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.notifications.tone",
   // Added with the new worktree folder setting, present in all ten locales.
   "worktreeDirectory",
+  // Work on this computer: new strings in all ten locales.
+  "workOnThisComputer",
 ];
 
 interface Node {

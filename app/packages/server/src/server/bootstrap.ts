@@ -532,6 +532,7 @@ import {
 } from "../features/browser-access/press-guard/index.js";
 import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
 import { BrowserToolsBroker, DEFAULT_MAX_TABS_PER_WORKSPACE } from "./browser-tools/broker.js";
+import { CrossHostComputerBroker } from "../features/cross-host/work-on-this-computer/index.js";
 import { DaemonConfigBrowserToolsPolicy } from "./browser-tools/policy.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 import { resolveWorkspaceIdForPath } from "./resolve-workspace-id-for-path.js";
@@ -1259,6 +1260,7 @@ async function assemblePaseoDaemon({
     },
   });
   const headlessBrowserHost = headlessBrowser.start(browserToolsBroker);
+  const workOnThisComputerBroker = new CrossHostComputerBroker();
   // Filled in once the listeners exist; a tunnel can only be asked for after that.
   let amblePorts: () => number[] = () => [];
   const tunnelManager = new TunnelManager({
@@ -4285,6 +4287,7 @@ async function assemblePaseoDaemon({
     toolsConfig: getCurrentToolsConfig(),
     browserToolsEnabled: browserToolsPolicy.isEnabled(),
     browserToolsBroker,
+    workOnThisComputerBroker,
     paseoToolPolicy:
       runtime.paseoToolPolicy ??
       (runtime.callerAgentId ? agentManager.getPaseoToolPolicy(runtime.callerAgentId) : undefined),
@@ -4841,6 +4844,7 @@ async function assemblePaseoDaemon({
               tunnelManager,
               agentMessageQueueStore,
               voipRing,
+              workOnThisComputerBroker,
             );
             if (previewTestSecretFile)
               closePreviewTestSession = await mountPreviewTestSession({
@@ -5359,6 +5363,7 @@ async function assemblePaseoDaemon({
       unsubscribeObservedUsage();
       unsubscribeServiceTunnelStatus();
       await hubRelationships.stop();
+      workOnThisComputerBroker.close();
       workspaceReconciliation.dispose();
       managerShutdownRequested = true;
       multitaskTaskQueue?.stop();

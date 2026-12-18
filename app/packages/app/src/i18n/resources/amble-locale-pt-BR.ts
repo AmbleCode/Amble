@@ -20,6 +20,7 @@ import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
+import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
@@ -71,6 +72,7 @@ export const ptBRLocalePorted = {
   botsAppMemory: botsAppMemoryResources["pt-BR"],
   botsAskLog: botsAskLogResources["pt-BR"],
   botsGenerative: botsGenerativeResources["pt-BR"],
+  workOnThisComputer: workOnThisComputerResources["pt-BR"],
   botsRoomTranscript: botsRoomTranscriptResources["pt-BR"],
   botsHandoffRecovery: botsHandoffRecoveryResources["pt-BR"],
   botsLiveVoice: botsLiveVoiceResources["pt-BR"],

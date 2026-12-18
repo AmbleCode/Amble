@@ -58,6 +58,7 @@ import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
+import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
@@ -196,6 +197,7 @@ const ukBase = {
   botsAppMemory: botsAppMemoryResources["uk"],
   botsAskLog: botsAskLogResources["uk"],
   botsGenerative: botsGenerativeResources["uk"],
+  workOnThisComputer: workOnThisComputerResources["uk"],
   botsRoomTranscript: botsRoomTranscriptResources["uk"],
   botsHandoffRecovery: botsHandoffRecoveryResources["uk"],
   botsLiveVoice: botsLiveVoiceResources["uk"],

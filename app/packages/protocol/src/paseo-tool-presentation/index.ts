@@ -38,7 +38,7 @@ export function buildPaseoToolDisplay(input: PaseoToolDisplayInput): PaseoToolDi
 
   const toolInput = readToolInput(input.detail);
   const targetAgent = input.targetAgentTitle ?? readString(toolInput.agentId);
-  const summary = formatContext(entry.context?.(toolInput, targetAgent));
+  const summary = formatContext(entry.context?.(toolInput, targetAgent, input.detail.output));
   return { displayName: entry.label, ...(summary ? { summary } : {}) };
 }
 
