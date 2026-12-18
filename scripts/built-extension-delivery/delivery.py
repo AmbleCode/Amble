@@ -13,13 +13,19 @@ import subprocess
 import sys
 import time
 import uuid
-from zipfile import BadZipFile, ZIP_STORED, ZipFile, ZipInfo
+from zipfile import BadZipFile, ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DEFAULT_OUTPUT = ROOT / "output/built-extension-delivery-20261018"
 MAX_MEMBER = 20 * 1024 * 1024
 MAX_TOTAL = 50 * 1024 * 1024
+# A product with a built interface may ship larger files, compressed. LARGE_ARCHIVE is what the
+# installer accepts to download for it; every other archive stays within MAX_TOTAL.
+LARGE_MEMBER = 40 * 1024 * 1024
+LARGE_TOTAL = 200 * 1024 * 1024
+LARGE_ARCHIVE = 150 * 1024 * 1024
+MAX_ENTRIES = 4000
 STAMP = (2026, 10, 18, 0, 0, 0)
 IGNORED_DIRS = {"node_modules", ".git", "dist", "build", "output", "__pycache__"}
 HOST_INPUTS = [
@@ -87,11 +93,46 @@ def read_safe(root, name, limit=None):
     return content
 
 
-def capture(root, names):
+def limits(record):
+    """Member, expanded total and compression for a product or receipt."""
+    if record.get("compression") != "deflate":
+        return MAX_MEMBER, MAX_TOTAL, ZIP_STORED
+    return LARGE_MEMBER, LARGE_TOTAL, ZIP_DEFLATED
+
+
+def archive_limit(record):
+    return LARGE_ARCHIVE if record.get("compression") == "deflate" else MAX_TOTAL
+
+
+def built_names(directory, folder):
+    """Files of a generated folder, as its build manifest lists them; empty when not built."""
+    manifest = safe_name(folder) + "/manifest.json"
+    if not (directory / manifest).is_file():
+        return []
+    listed = json.loads(read_safe(directory, manifest))["files"]
+    for name, expected in listed.items():
+        content = read_safe(directory, folder + "/" + name, LARGE_MEMBER)
+        if len(content) != expected["bytes"] or digest(content) != expected["sha256"]:
+            raise DeliveryError("DELIVERY_GENERATED_CHANGED: " + folder + "/" + name)
+    return [manifest, *(folder + "/" + name for name in listed)]
+
+
+REMOTE_IMPORT = re.compile(rb"""(?:\bimport\s*\(\s*|\bfrom\s*|\bimportScripts\s*\(\s*)["'`]https?://""")
+
+
+def remote_imports(contents, names):
+    """Built files that load code from a server. The plugin import scan does not read built files."""
+    return [name for name in names
+            if name.endswith((".js", ".mjs", ".html")) and REMOTE_IMPORT.search(contents[name])]
+
+
+def capture(root, names, record=None):
+    member_limit, total_limit, _ = limits(record or {})
+    member_limit = MAX_MEMBER if record is None else member_limit
     if len({name.casefold() for name in names}) != len(names):
         raise DeliveryError("DELIVERY_DUPLICATE_MEMBER")
-    contents = {safe_name(name): read_safe(root, name) for name in sorted(names)}
-    if sum(map(len, contents.values())) > MAX_TOTAL:
+    contents = {safe_name(name): read_safe(root, name, member_limit) for name in sorted(names)}
+    if len(contents) > MAX_ENTRIES or sum(map(len, contents.values())) > total_limit:
         raise DeliveryError("DELIVERY_PACKAGE_OVERSIZED")
     return contents
 
@@ -102,12 +143,13 @@ def member_manifest(contents):
 
 def inspect_zip(archive, receipt):
     expected = receipt["members"]
+    member_limit, total_limit, compression = limits(receipt)
     names = [safe_name(member["path"]) for member in expected]
     if len(set(name.casefold() for name in names)) != len(names):
         raise DeliveryError("DELIVERY_DUPLICATE_MEMBER")
-    if sum(member["bytes"] for member in expected) > MAX_TOTAL:
+    if len(expected) > MAX_ENTRIES or sum(member["bytes"] for member in expected) > total_limit:
         raise DeliveryError("DELIVERY_PACKAGE_OVERSIZED")
-    if archive.stat().st_size > MAX_TOTAL:
+    if archive.stat().st_size > archive_limit(receipt):
         raise DeliveryError("DELIVERY_PACKAGE_OVERSIZED")
     if digest(archive.read_bytes()) != receipt["sha256"]:
         raise DeliveryError("DELIVERY_ARCHIVE_TAMPERED")
@@ -116,8 +158,8 @@ def inspect_zip(archive, receipt):
         if [info.filename for info in infos] != names or bundle.comment:
             raise DeliveryError("DELIVERY_ARCHIVE_MEMBERS_CHANGED")
         for info, member in zip(infos, expected):
-            if (info.file_size != member["bytes"] or info.file_size > MAX_MEMBER
-                    or info.compress_type != ZIP_STORED or info.date_time != STAMP or info.create_system != 3
+            if (info.file_size != member["bytes"] or info.file_size > member_limit
+                    or info.compress_type != compression or info.date_time != STAMP or info.create_system != 3
                     or info.external_attr >> 16 != 0o100644 or info.extra or info.comment
                     or info.flag_bits & 1):
                 raise DeliveryError("DELIVERY_ARCHIVE_METADATA_CHANGED")
@@ -126,13 +168,13 @@ def inspect_zip(archive, receipt):
     return {"result": "PASS", "sha256": receipt["sha256"], "members": len(expected)}
 
 
-def zip_bytes(product_id, contents):
+def zip_bytes(product_id, contents, compression=ZIP_STORED):
     buffer = BytesIO()
-    with ZipFile(buffer, "w", compression=ZIP_STORED) as bundle:
+    with ZipFile(buffer, "w", compression=compression) as bundle:
         for relative, data in sorted(contents.items()):
             info = ZipInfo(product_id + "/" + relative, date_time=STAMP)
             info.create_system = 3
-            info.compress_type = ZIP_STORED
+            info.compress_type = compression
             info.external_attr = 0o100644 << 16
             bundle.writestr(info, data)
     return buffer.getvalue()
@@ -143,8 +185,11 @@ def create_zip(output, product, contents):
     safe_name(product["version"])
     name = f"{product['id']}-{product['version']}.zip"
     archive = output / name
-    serialized = zip_bytes(product["id"], contents)
-    if serialized != zip_bytes(product["id"], contents):
+    compression = limits(product)[2]
+    serialized = zip_bytes(product["id"], contents, compression)
+    if len(serialized) > archive_limit(product):
+        raise DeliveryError("DELIVERY_PACKAGE_OVERSIZED")
+    if serialized != zip_bytes(product["id"], contents, compression):
         raise DeliveryError("DELIVERY_ARCHIVE_NONDETERMINISTIC")
     with archive.open("xb") as handle:
         handle.write(serialized)
@@ -154,7 +199,10 @@ def create_zip(output, product, contents):
         "compatibilityGaps": product.get("compatibilityGaps", []),
         "distributionGaps": product.get("distributionGaps", []),
         "sha256": digest(archive.read_bytes()),
-        "determinism": "Two serializations of the same snapshot are byte-identical; ZIP_STORED, fixed date/mode/order.",
+        **({"compression": "deflate"} if compression == ZIP_DEFLATED else {}),
+        "determinism": "Two serializations of the same snapshot are byte-identical; "
+                       + ("ZIP_DEFLATED" if compression == ZIP_DEFLATED else "ZIP_STORED")
+                       + ", fixed date/mode/order.",
         "members": [{**member, "path": product["id"] + "/" + member["path"]}
                     for member in member_manifest(contents)],
     }
@@ -216,6 +264,7 @@ def audit(root, policy, target):
     host_contents = capture(root, HOST_INPUTS)
     products = []
     snapshots = {}
+    bundled = {}
     notice_inputs = {}
     for product in policy["products"]:
         if "publishedFrom" in product:
@@ -229,7 +278,10 @@ def audit(root, policy, target):
         # Built by the release from pinned sources, so never tracked. Present only after that step.
         generated = product.get("generatedMembers", []) if product["members"] else []
         built = [name for name in generated if (directory / safe_name(name)).is_file()]
-        contents = capture(directory, [*names, *built])
+        folders = product.get("generatedFolders", []) if product["members"] else []
+        folder_files = {folder: built_names(directory, folder) for folder in folders}
+        inside = [name for listed in folder_files.values() for name in listed]
+        contents = capture(directory, [*names, *built, *inside], product)
         metadata = json.loads(contents["package.json"])
         manifest_name = "amble-plugin.json" if "amble-plugin.json" in contents else "paseo-plugin.json"
         manifest = json.loads(contents[manifest_name])
@@ -237,6 +289,7 @@ def audit(root, policy, target):
             raise DeliveryError("DELIVERY_IDENTITY_DRIFT: " + product["id"])
         blockers = list(product["blockers"])
         missing = [name for name in generated if name not in built]
+        missing += [folder for folder, listed in folder_files.items() if not listed]
         if missing:
             blockers.append({"code": "DELIVERY_GENERATED_MISSING", "files": missing})
         if metadata.get("license") != product["expectedLicense"]:
@@ -269,6 +322,9 @@ def audit(root, policy, target):
                 blockers.append({"code": "DELIVERY_REVIEWED_RUNTIME_MISSING", "file": name})
             elif hashlib.sha256(contents[name]).hexdigest() != reviewed["sha256"]:
                 blockers.append({"code": "DELIVERY_REVIEWED_RUNTIME_DRIFT", "file": name})
+        for name in remote_imports(contents, inside):
+            blockers.append({"code": "DELIVERY_REMOTE_IMPORT", "file": name})
+        bundled[product["id"]] = inside
         snapshots[product["id"]] = contents
         products.append({**product, "requirements": manifest.get("requirements", {}),
                          "members": member_manifest(contents), "blockers": blockers,
@@ -280,7 +336,8 @@ def audit(root, policy, target):
     helper_input = {"root": str(root), "target": target, "products": [
         {"id": p["id"], "directory": p["directory"], "requirements": p["requirements"],
          "members": [m["path"] for m in p["members"]] if p["delivery"] != "held" else [],
-         "reviewedRuntime": [entry["file"] for entry in p.get("reviewedRuntime", [])],
+         # Generated folders are browser bundles the host serves and never compiles.
+         "reviewedRuntime": [entry["file"] for entry in p.get("reviewedRuntime", [])] + bundled[p["id"]],
          "reviewedDynamicImports": [entry["file"] for entry in p.get("reviewedDynamicImports", [])]}
         for p in products]}
     result = subprocess.run(["node", str(HERE / "metadata.mjs")], input=json.dumps(helper_input),
@@ -302,7 +359,7 @@ def audit(root, policy, target):
     if notice_inputs != capture(root, notice_inputs.keys()):
         raise DeliveryError("DELIVERY_LEGAL_INPUT_CHANGED")
     for product in products:
-        if snapshots[product["id"]] != capture(root / product["directory"], snapshots[product["id"]].keys()):
+        if snapshots[product["id"]] != capture(root / product["directory"], snapshots[product["id"]].keys(), product):
             raise DeliveryError("DELIVERY_SOURCE_CHANGED: " + product["id"])
     return {"schemaVersion": 1, "target": target, "products": products,
             "hostInputs": member_manifest(host_contents), "metadataTool": metadata,
@@ -366,7 +423,7 @@ def run(args, output):
                 product["preparation"] = "BLOCKED"
                 continue
             # Metadata inspection is read-only; refuse changes during this run.
-            current = capture(ROOT / product["directory"], snapshots[product["id"]].keys())
+            current = capture(ROOT / product["directory"], snapshots[product["id"]].keys(), product)
             if current != snapshots[product["id"]]:
                 raise DeliveryError("DELIVERY_SOURCE_CHANGED: " + product["id"])
             archives.append(create_zip(output, product, current))
