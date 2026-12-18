@@ -107,6 +107,15 @@ export interface BotsSessionServices {
     ): Promise<import("@getpaseo/protocol/bot-room-transcript").BotRoomTranscriptResult>;
   };
   /**
+   * COMPAT(botRoom): the Owner's shared Project room. Owner-only; each Bot keeps its own access.
+   */
+  room?: {
+    execute(
+      access: { ownerAllowed(): boolean },
+      request: import("@getpaseo/protocol/bot-room").BotRoomRequest,
+    ): Promise<import("@getpaseo/protocol/bot-room").BotRoomResult>;
+  };
+  /**
    * COMPAT(eventTriggers, ADR-0184): the Owner's event triggers; present only when mounted; drives the
    * flag. The actor is always the Owner here: the session handler refuses anyone else.
    */
@@ -520,6 +529,21 @@ export function createBotsSessionHandler(ports: {
       (result, error) =>
         ports.emit({
           type: "bot.room-transcript.response",
+          payload: { requestId: message.requestId, result, error },
+        }),
+    );
+  }
+  /** COMPAT(botRoom): the Owner's shared Project room; a Viewer never reaches the service. */
+  function dispatchRoom(message: SessionInboundMessage): Promise<void> | undefined {
+    if (message.type !== "bot.room.request") return undefined;
+    return guarded(
+      "room",
+      "BOT_ROOM",
+      () =>
+        ports.services!.room!.execute({ ownerAllowed: () => access().current() }, message.request),
+      (result, error) =>
+        ports.emit({
+          type: "bot.room.response",
           payload: { requestId: message.requestId, result, error },
         }),
     );
@@ -1077,6 +1101,7 @@ export function createBotsSessionHandler(ports: {
     dispatch: (message: SessionInboundMessage) =>
       dispatchAgUi(message) ??
       dispatchRoomTranscript(message) ??
+      dispatchRoom(message) ??
       dispatchEventTriggers(message) ??
       botHandler.dispatch(message),
   };

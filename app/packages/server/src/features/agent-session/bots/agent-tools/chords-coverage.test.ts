@@ -85,6 +85,11 @@ const COVERAGE: Record<string, Coverage> = {
     reason:
       "The room transcript merges a project's Bots' own conversations for the Owner; no Bot has a path to it, because a Bot reading another Bot's conversation would widen its access (ADR-0186).",
   },
+  "bot.room.request": {
+    status: "owner-only",
+    reason:
+      "The shared room is the Owner's view: only the Owner message reaches each Bot's own conversation, and a Bot has no tool to send as the Owner or read another Bot's conversation.",
+  },
   "bot.bot-desktop.request": {
     status: "owner-only",
     reason:

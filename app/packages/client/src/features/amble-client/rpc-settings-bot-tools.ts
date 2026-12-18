@@ -1175,6 +1175,26 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotRoomTranscriptResultSchema.parse(response.result);
   }
 
+  async botRoom(
+    request: import("@getpaseo/protocol/bot-room").BotRoomRequest,
+  ): Promise<import("@getpaseo/protocol/bot-room").BotRoomResult> {
+    // COMPAT(botRoom): absent/false hosts keep no shared room.
+    if (this.getLastServerInfoMessage()?.features?.botRoom !== true)
+      throw new Error("BOT_ROOM_UNAVAILABLE");
+    const { BotRoomRequestSchema, BotRoomResultSchema } =
+      await import("@getpaseo/protocol/bot-room");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.room.response">({
+      message: {
+        type: "bot.room.request",
+        request: BotRoomRequestSchema.parse(request),
+      },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    if (!response.result) throw new Error("BOT_ROOM_UNAVAILABLE");
+    return BotRoomResultSchema.parse(response.result);
+  }
+
   async eventTriggers(
     request: import("@getpaseo/protocol/event-triggers").EventTriggersRequest,
   ): Promise<import("@getpaseo/protocol/event-triggers").EventTriggersResult> {

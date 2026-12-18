@@ -34,6 +34,13 @@ const cases = [
     sentType: "bot.room-transcript.request",
   },
   {
+    method: "botRoom",
+    flag: "botRoom",
+    unavailable: "BOT_ROOM_UNAVAILABLE",
+    request: { action: "read", projectId: "p" },
+    sentType: "bot.room.request",
+  },
+  {
     method: "eventTriggers",
     flag: "eventTriggers",
     unavailable: "EVENT_TRIGGER_UNAVAILABLE",
@@ -101,6 +108,19 @@ describe("requests reach a host that advertises the flag", () => {
     const { self } = fakeClient({ botRoomTranscript: true }, { error: null, result: null });
     await expect(proto.botRoomTranscript.call(self, TRANSCRIPT_REQUEST)).rejects.toThrow(
       "BOT_ROOM_TRANSCRIPT_UNAVAILABLE",
+    );
+  });
+
+  it("botRoom refuses an invalid request before sending", async () => {
+    const { self, send } = fakeClient({ botRoom: true });
+    await expect(proto.botRoom.call(self, { action: "read", projectId: "" })).rejects.toThrow();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("botRoom refuses an empty answer as unavailable", async () => {
+    const { self } = fakeClient({ botRoom: true }, { error: null, result: null });
+    await expect(proto.botRoom.call(self, { action: "read", projectId: "p" })).rejects.toThrow(
+      "BOT_ROOM_UNAVAILABLE",
     );
   });
 });

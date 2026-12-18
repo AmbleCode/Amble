@@ -248,6 +248,8 @@ describe("current -> previous release", () => {
     "checkout.history.write.request",
     "daemon.get_computer_stats.request",
     "daemon.get_reply_costs.request",
+    // COMPAT(botRoom): sent only to a host that advertises features.botRoom.
+    "bot.room.request",
     // COMPAT(archiveHeads, workspaceArchiveList): the Archived tab asks only hosts that advertise
     // them (app archived-agents and archived-workspaces).
     "agent.archive.sync.request",
@@ -306,6 +308,8 @@ describe("current -> previous release", () => {
     "agent.form_draft.set.response",
     "agent.shell.run.response",
     "agent.skills.catalog.install.response",
+    // COMPAT(botRoom): answers only a current client's bot.room.request.
+    "bot.room.response",
     // COMPAT(sidebarStatsAndGitHistory): answers to requests an older client never sends.
     "checkout.history.read.response",
     "checkout.history.write.response",
