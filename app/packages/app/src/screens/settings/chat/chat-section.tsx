@@ -15,6 +15,7 @@ import { ReasoningVisibilitySettings } from "@/features/conversations/reasoning-
 import { ReplySpeedSetting } from "@/features/agent-session/reply-speed";
 import { SuggestedRepliesSetting } from "@/features/suggested-replies";
 import { PromptCacheSetting } from "@/features/prompt-cache";
+import { DraftGuessesSetting } from "@/features/draft-guesses";
 
 const CHAT_DISPLAYS: readonly ChatDisplay[] = ["full", "collapseToolCalls", "collapseTurns"];
 
@@ -63,6 +64,7 @@ export function ChatSection() {
           <ReplySpeedSetting />
           <SuggestedRepliesSetting />
           <PromptCacheSetting />
+          <DraftGuessesSetting />
           <AccountHandoffSetting />
         </SettingsCard>
       </SettingsSection>

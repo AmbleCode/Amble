@@ -16,6 +16,7 @@ import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
 import { suggestedRepliesResources } from "./suggested-replies";
 import { promptCacheResources } from "./prompt-cache";
+import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
@@ -65,6 +66,7 @@ export const frLocalePorted = {
   quotes: quotesResources["fr"],
   suggestedReplies: suggestedRepliesResources["fr"],
   promptCache: promptCacheResources["fr"],
+  draftGuesses: draftGuessesResources["fr"],
   activityAnswer: activityAnswerResources["fr"],
   botsAppMemory: botsAppMemoryResources["fr"],
   botsAskLog: botsAskLogResources["fr"],

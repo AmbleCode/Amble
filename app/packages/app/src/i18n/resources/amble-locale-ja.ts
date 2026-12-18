@@ -16,6 +16,7 @@ import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
 import { suggestedRepliesResources } from "./suggested-replies";
 import { promptCacheResources } from "./prompt-cache";
+import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
@@ -65,6 +66,7 @@ export const jaLocalePorted = {
   quotes: quotesResources["ja"],
   suggestedReplies: suggestedRepliesResources["ja"],
   promptCache: promptCacheResources["ja"],
+  draftGuesses: draftGuessesResources["ja"],
   activityAnswer: activityAnswerResources["ja"],
   botsAppMemory: botsAppMemoryResources["ja"],
   botsAskLog: botsAskLogResources["ja"],

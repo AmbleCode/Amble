@@ -41,6 +41,11 @@ import { z } from "zod";
 import { APP_SETTINGS_KEY, LEGACY_SETTINGS_KEY } from "./keys";
 import { migrateAppSettings } from "./migrations";
 import {
+  DEFAULT_DRAFT_PAUSE_DELAY_MS,
+  normalizeDraftPauseDelayMs,
+  type DraftPauseDelayMs,
+} from "@/features/draft-guesses/model";
+import {
   createTerminalAppearanceSettingsSchema,
   type TerminalAppearanceSettings,
 } from "@/features/workspaces/terminal-appearance";
@@ -154,6 +159,10 @@ export interface AppSettings {
   suggestedRepliesEnabled: boolean;
   /** Device-local: show whether the chat's prompt cache is still warm beside the context meter. */
   promptCacheMark: boolean;
+  /** Device-local: predict short continuations and message completions when pausing mid-draft. */
+  draftGuessesEnabled: boolean;
+  /** Device-local: delay in ms after pausing typing before asking for draft guesses. */
+  draftGuessesDelayMs: DraftPauseDelayMs;
   vimKeybindings: boolean;
   /** Retained and ignored since 2026-11-15: Manager task mode no longer exists. */
   managerTaskModeEnabled: boolean;
@@ -237,6 +246,8 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   chatOutlineEnabled: true,
   suggestedRepliesEnabled: true,
   promptCacheMark: true,
+  draftGuessesEnabled: false,
+  draftGuessesDelayMs: DEFAULT_DRAFT_PAUSE_DELAY_MS,
   vimKeybindings: false,
   managerTaskModeEnabled: false,
   managerViewEnabled: false,
@@ -376,6 +387,11 @@ const StoredAppSettingsSchema = z
     chatOutlineEnabled: z.boolean().catch(true),
     suggestedRepliesEnabled: z.boolean().catch(true),
     promptCacheMark: z.boolean().catch(true),
+    draftGuessesEnabled: z.boolean().catch(false),
+    draftGuessesDelayMs: z
+      .number()
+      .transform((value) => normalizeDraftPauseDelayMs(value))
+      .catch(DEFAULT_DRAFT_PAUSE_DELAY_MS),
     vimKeybindings: z.boolean().catch(false),
     managerTaskModeEnabled: z.boolean().catch(false),
     managerViewEnabled: z.boolean().catch(false),

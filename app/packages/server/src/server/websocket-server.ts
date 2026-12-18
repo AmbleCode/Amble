@@ -4417,6 +4417,7 @@ export class VoiceAssistantWebSocketServer {
         agentMessageProvenance: true,
         sideQuestions: true,
         suggestedReplies: true,
+        draftGuesses: true,
         screenAsk: true,
         agentMessageBatching: true,
         // COMPAT(agentActiveTurnBehaviors): added in v0.17.2, remove gate after 2027-05-22.
