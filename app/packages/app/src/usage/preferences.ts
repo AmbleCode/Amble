@@ -7,9 +7,13 @@ import type { UsageReportEntry } from "./types";
 /** Whether percentages read as the share used or the share left. */
 export type UsageDisplayAs = "used" | "remaining";
 
-/** A window the user pinned to the sidebar Usage item. It matches every account of the source. */
+/**
+ * A window the user pinned to the sidebar Usage item. Pins saved before per-account selection have
+ * no `reportId` and still match every account of the source.
+ */
 export interface UsagePin {
   sourceId: string;
+  reportId?: string;
   windowId: string;
 }
 
@@ -39,7 +43,9 @@ export const DEFAULT_USAGE_PREFERENCES: UsagePreferences = {
   cardVisibility: {},
 };
 
-const pinsSchema = z.array(z.object({ sourceId: z.string(), windowId: z.string() }));
+const pinsSchema = z.array(
+  z.object({ sourceId: z.string(), reportId: z.string().optional(), windowId: z.string() }),
+);
 const reportIdsSchema = z.array(z.string()).optional().catch(undefined);
 const cardVisibilitySchema = z.record(z.string(), z.boolean()).optional().catch(undefined);
 
@@ -92,7 +98,29 @@ export const UsagePreferencesSchema = z
   .catch(DEFAULT_USAGE_PREFERENCES);
 
 function samePin(a: UsagePin, b: UsagePin): boolean {
-  return a.sourceId === b.sourceId && a.windowId === b.windowId;
+  return (
+    a.sourceId === b.sourceId &&
+    a.windowId === b.windowId &&
+    (a.reportId ?? null) === (b.reportId ?? null)
+  );
+}
+
+/** Whether a stored pin selects the requested window. A legacy pin matches every account. */
+function pinCovers(stored: UsagePin, requested: UsagePin): boolean {
+  if (stored.sourceId !== requested.sourceId || stored.windowId !== requested.windowId)
+    return false;
+  if (stored.reportId === undefined || requested.reportId === undefined) return true;
+  return stored.reportId === requested.reportId;
+}
+
+/** Whether a pin selects this report's window: specific pins match one account, legacy pins all. */
+export function pinMatchesReport(
+  pin: UsagePin,
+  report: Pick<UsageReportEntry, "id" | "sourceId">,
+): boolean {
+  return pin.reportId === undefined
+    ? pin.sourceId === report.sourceId
+    : pin.reportId === report.id && pin.sourceId === report.sourceId;
 }
 
 /** The only owner of default and customized pin selection, shared by every usage surface. */
@@ -110,7 +138,7 @@ export function effectiveUsagePins(
     );
     const marked = withPercent.filter((window) => window.summary);
     for (const window of marked.length > 0 ? marked : withPercent.slice(0, 1)) {
-      const pin = { sourceId: entry.sourceId, windowId: window.id };
+      const pin = { sourceId: entry.sourceId, reportId: entry.id, windowId: window.id };
       if (!pins.some((existing) => samePin(existing, pin))) pins.push(pin);
     }
   }
@@ -122,10 +150,14 @@ export function isUsagePinned(
   pin: UsagePin,
   reports: readonly UsageReportEntry[],
 ): boolean {
-  return effectiveUsagePins(preferences, reports).some((pinned) => samePin(pinned, pin));
+  return effectiveUsagePins(preferences, reports).some((pinned) => pinCovers(pinned, pin));
 }
 
-/** The first edit snapshots the displayed defaults before toggling one window. */
+/**
+ * The first edit snapshots the displayed defaults before toggling one window. A specific pin only
+ * changes its own account. If a legacy source-wide pin covered the row, the source's other accounts
+ * keep that window explicitly so only the pressed row changes.
+ */
 export function toggleUsagePin({
   preferences,
   pin,
@@ -136,9 +168,36 @@ export function toggleUsagePin({
   reports: readonly UsageReportEntry[];
 }): UsagePreferences {
   const selected = effectiveUsagePins(preferences, reports);
-  const pins = selected.some((existing) => samePin(existing, pin))
-    ? selected.filter((existing) => !samePin(existing, pin))
-    : [...selected, { sourceId: pin.sourceId, windowId: pin.windowId }];
+  const requested: UsagePin = {
+    sourceId: pin.sourceId,
+    ...(pin.reportId === undefined ? {} : { reportId: pin.reportId }),
+    windowId: pin.windowId,
+  };
+  if (!selected.some((existing) => pinCovers(existing, requested))) {
+    return { ...preferences, pins: [...selected, requested] };
+  }
+  const pins: UsagePin[] = [];
+  const addPin = (next: UsagePin) => {
+    if (!pins.some((existing) => samePin(existing, next))) pins.push(next);
+  };
+  for (const existing of selected) {
+    if (!pinCovers(existing, requested)) {
+      addPin(existing);
+      continue;
+    }
+    if (requested.reportId !== undefined && existing.reportId === undefined) {
+      for (const entry of reports) {
+        if (entry.id === requested.reportId || entry.sourceId !== existing.sourceId) continue;
+        const snapshot = resolveUsageSnapshot(entry);
+        if (!snapshot?.report.windows.some((window) => window.id === existing.windowId)) continue;
+        addPin({
+          sourceId: existing.sourceId,
+          reportId: entry.id,
+          windowId: existing.windowId,
+        });
+      }
+    }
+  }
   return { ...preferences, pins };
 }
 

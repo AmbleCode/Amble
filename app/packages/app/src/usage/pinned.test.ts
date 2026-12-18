@@ -97,7 +97,7 @@ describe("choosePinnedUsageLayout", () => {
 });
 
 describe("resolvePinnedUsage", () => {
-  it("defaults to source-wide pins collected from each account", () => {
+  it("defaults to each account's own summary windows", () => {
     const work = report({
       sourceId: "claude",
       sourceLabel: "Claude",
@@ -119,7 +119,6 @@ describe("resolvePinnedUsage", () => {
       ]),
     ).toEqual([
       ["claude:default/five-hour", "31%"],
-      ["claude:default/weekly", "80%"],
       ["claude:work/weekly", "90%"],
       ["codex:default/weekly", "12%"],
     ]);
@@ -327,7 +326,29 @@ describe("resolvePinnedUsage", () => {
     expect(items).toEqual([]);
   });
 
-  it("shows a pin once per account of the source", () => {
+  it("pins only the account named by a specific pin", () => {
+    const personal = report({
+      sourceId: "claude",
+      sourceLabel: "Claude",
+      account: "personal",
+      windows: [{ id: "weekly", label: "Weekly", usedPct: 10 }],
+    });
+    const work = report({
+      sourceId: "claude",
+      sourceLabel: "Claude",
+      account: "work",
+      windows: [{ id: "weekly", label: "Weekly", usedPct: 90 }],
+    });
+    const sources = resolvePinnedUsage(
+      [personal, work],
+      preferences([{ sourceId: "claude", reportId: "claude:personal", windowId: "weekly" }]),
+    );
+
+    expect(sources.map((source) => source.key)).toEqual(["claude:personal"]);
+    expect(sources[0]?.windows.map((item) => item.key)).toEqual(["claude:personal/weekly"]);
+  });
+
+  it("shows a legacy source-wide pin once per account of the source", () => {
     const personal = report({
       sourceId: "claude",
       sourceLabel: "Claude",

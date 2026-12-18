@@ -41,5 +41,7 @@ controls stay in the section header.
 
 ## Preferences
 
-`preferences.ts` is the shared shape plus `composerWindows`. The retired `sidebarResetDisplay` and
+`preferences.ts` is the shared shape plus `composerWindows`. Sidebar pins select one account's
+window by report ID; older saved pins without a report ID still match every account of the source
+and narrow to explicit account pins when one row is toggled. The retired `sidebarResetDisplay` and
 `sidebarBelowBar` fields are still parsed and kept when present, but nothing reads them.
