@@ -62,15 +62,21 @@ export type PaseoNodeEnv = "development" | "production" | "test";
 export type ProcessEnvRecord = Record<string, string | undefined>;
 export type ExternalProcessEnv = NodeJS.ProcessEnv & Record<string, string>;
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) end -= 1;
+  return value.slice(0, end);
+}
+
 function normalizeAppDir(rawAppDir: string | undefined): string | null {
   if (!rawAppDir) return null;
-  const normalized = path.posix.normalize(rawAppDir).replace(/\/+$/, "");
+  const normalized = stripTrailingSlashes(path.posix.normalize(rawAppDir));
   return normalized.startsWith("/") ? normalized : null;
 }
 
 function isAppDirPathSegment(segment: string, appDir: string): boolean {
   if (!segment.startsWith("/")) return false;
-  const normalized = path.posix.normalize(segment).replace(/\/+$/, "");
+  const normalized = stripTrailingSlashes(path.posix.normalize(segment));
   return normalized === appDir || normalized.startsWith(`${appDir}/`);
 }
 

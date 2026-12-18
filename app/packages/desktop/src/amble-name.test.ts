@@ -123,13 +123,23 @@ function hasFormerName(value: string): boolean {
   );
 }
 
+function stripHtmlComments(value: string): string {
+  let result = value;
+  for (;;) {
+    const start = result.indexOf("<!--");
+    if (start === -1) return result;
+    const end = result.indexOf("-->", start + 4);
+    result =
+      end === -1 ? result.slice(0, start) : `${result.slice(0, start)}${result.slice(end + 3)}`;
+  }
+}
+
 function visibleHits(file: string, matches: (value: string) => boolean): string[] {
   const source = readFileSync(file, "utf8");
   const name = relative(root, file).replaceAll("\\", "/");
   const hits: string[] = [];
   if (/\.(?:html|swift|yaml|md)$/.test(file)) {
-    source
-      .replace(/<!--[\s\S]*?-->/g, "")
+    stripHtmlComments(source)
       .split(/\r?\n/)
       .forEach((line, index) => {
         const comment = file.endsWith(".yaml") ? /^\s*#/ : /^\s*\/\//;

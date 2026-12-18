@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import { request } from "node:http";
 import { Server as NetServer } from "node:net";
+import { htmlToText } from "./content.js";
 import { createOAuthCredentialStore } from "./storage.js";
 import { connectionFixture, callbackFrom, tokenResponse } from "../test-fixtures.js";
 
@@ -306,5 +307,11 @@ describe("OAuth loopback connection", () => {
     } finally {
       binding.mockRestore();
     }
+  });
+});
+
+describe("htmlToText", () => {
+  it("decodes each HTML entity once", () => {
+    expect(htmlToText("<p>A &amp;lt; B &amp; C</p>")).toBe("A &lt; B & C");
   });
 });

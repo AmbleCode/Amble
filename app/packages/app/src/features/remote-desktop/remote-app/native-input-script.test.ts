@@ -45,7 +45,16 @@ function page() {
     ambleDesktopTrackpadClick: () => {},
     ambleDesktopTrackpadScroll: (_dx: number, _dy: number) => {},
   };
-  runInNewContext(nativePeerPage({ control: true }).match(/<script>([\s\S]*?)<\/script>/)![1], {
+  const source = nativePeerPage({ control: true });
+  const openTag = "<script>";
+  const closeTag = "</script>";
+  const scriptStart = source.indexOf(openTag);
+  const scriptEnd =
+    scriptStart === -1 ? -1 : source.indexOf(closeTag, scriptStart + openTag.length);
+  if (scriptStart === -1 || scriptEnd === -1) {
+    throw new Error("native peer page is missing its script");
+  }
+  runInNewContext(source.slice(scriptStart + openTag.length, scriptEnd), {
     video,
     document,
     window,

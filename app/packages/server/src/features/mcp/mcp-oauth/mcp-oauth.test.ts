@@ -144,7 +144,7 @@ describe("issuer and resource validation", () => {
     };
     const metadata = await discoverAuthorizationServer("https://a.example.com/mcp", fetch);
     expect(metadata.issuer).toBe("https://a.example.com");
-    expect(fetched.some((url) => url.includes("other.example.com"))).toBe(false);
+    expect(fetched.some((url) => new URL(url).hostname === "other.example.com")).toBe(false);
   });
 });
 

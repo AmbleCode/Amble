@@ -597,6 +597,21 @@ function describeProcess(pid) {
   return { pid, serverId: serverId ?? null, command };
 }
 
+const JS_CODE_STRING_ESCAPES = {
+  "<": "\\u003C",
+  ">": "\\u003E",
+  "/": "\\u002F",
+  "\u2028": "\\u2028",
+  "\u2029": "\\u2029",
+};
+
+function jsCodeString(value) {
+  return JSON.stringify(value).replace(
+    /[<>/\u2028\u2029]/g,
+    (character) => JS_CODE_STRING_ESCAPES[character] ?? character,
+  );
+}
+
 async function evaluateMainProcess(inspectorPort, expression) {
   const [target] = await (await fetch(`http://127.0.0.1:${inspectorPort}/json/list`)).json();
   const socket = new WebSocket(target.webSocketDebuggerUrl);
@@ -633,7 +648,7 @@ async function acceptNextDialog(inspect, label) {
   await inspect(`const { dialog } = electron; const show = dialog.showMessageBox;
     dialog.showMessageBox = async (owner, options) => {
       dialog.showMessageBox = show;
-      return { response: options.buttons.indexOf(${JSON.stringify(label)}), checkboxChecked: false };
+      return { response: options.buttons.indexOf(${jsCodeString(label)}), checkboxChecked: false };
     }; return true;`);
 }
 
@@ -722,7 +737,7 @@ async function verifyHostProxiedProfiles({
     `Expected Default and Work bound to the host proxy, got ${JSON.stringify(status)}`,
   );
   const resolvedProxy = await inspect(
-    `return await electron.session.fromPartition(${JSON.stringify(hostWorkPartition)}).resolveProxy("http://localhost:${targetServer.port}/");`,
+    `return await electron.session.fromPartition(${jsCodeString(hostWorkPartition)}).resolveProxy("http://localhost:${targetServer.port}/");`,
   );
   assert(
     resolvedProxy.includes(`SOCKS5 127.0.0.1:${status.socksPort}`),
@@ -845,7 +860,7 @@ async function verifyHostProxiedProfiles({
     `Expected recreated Work profile ("work-2") to bind while removed "work" stays purged, got ${JSON.stringify(statusAfterRebind)}`,
   );
   const reboundResolvedProxy = await inspect(
-    `return await electron.session.fromPartition(${JSON.stringify(hostWork2Partition)}).resolveProxy("http://localhost:${targetServer.port}/");`,
+    `return await electron.session.fromPartition(${jsCodeString(hostWork2Partition)}).resolveProxy("http://localhost:${targetServer.port}/");`,
   );
   assert(
     reboundResolvedProxy.includes(`SOCKS5 127.0.0.1:${statusAfterRebind.socksPort}`),

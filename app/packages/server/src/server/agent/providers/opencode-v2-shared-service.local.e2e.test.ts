@@ -97,13 +97,22 @@ async function startFixture(mode: Mode, options: FixtureOptions = {}): Promise<F
         : undefined,
   });
   const upstreamUrl = bridge.sharedV2Connection().baseUrl;
+  const upstreamBase = new URL(upstreamUrl);
   const { proxyFailureStatus } = options;
   const bridgeProxy =
     proxyFailureStatus !== undefined
       ? createServer((incoming, outgoing) => {
+          const requestPath = incoming.url ?? "/";
+          if (!requestPath.startsWith("/")) {
+            outgoing.writeHead(400).end();
+            return;
+          }
           const upstream = requestHttp(
-            new URL(incoming.url!, upstreamUrl),
             {
+              protocol: upstreamBase.protocol,
+              hostname: upstreamBase.hostname,
+              port: upstreamBase.port,
+              path: requestPath,
               method: incoming.method,
               headers: incoming.headers,
             },

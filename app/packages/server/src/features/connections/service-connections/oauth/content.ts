@@ -156,6 +156,15 @@ export async function fetchJson(
   }
 }
 
+const HTML_ENTITY_TEXT: Readonly<Record<string, string>> = {
+  nbsp: " ",
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  "#39": "'",
+};
+
 /** Plain text from provider HTML, bounded and without scripts or styles. */
 export function htmlToText(html: string): string {
   return html
@@ -163,12 +172,10 @@ export function htmlToText(html: string): string {
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/(p|div|li|tr|h[1-6])>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
+    .replace(
+      /&(nbsp|amp|lt|gt|quot|#39);/gi,
+      (entity, name: string) => HTML_ENTITY_TEXT[name.toLowerCase()] ?? entity,
+    )
     .replace(/[ \t]+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();

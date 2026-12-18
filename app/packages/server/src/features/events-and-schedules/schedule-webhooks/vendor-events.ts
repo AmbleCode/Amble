@@ -95,7 +95,8 @@ export function verifyVendorDelivery(
   headers: VendorHeaders,
   nowMs: number,
 ): VendorVerification {
-  if (body.length === 0 || body.length > VENDOR_BODY_LIMIT_BYTES)
+  if (!Buffer.isBuffer(body)) fail(400, "SCHEDULE_WEBHOOK_VENDOR_BODY_INVALID");
+  if (body.byteLength === 0 || body.byteLength > VENDOR_BODY_LIMIT_BYTES)
     fail(413, "SCHEDULE_WEBHOOK_VENDOR_BODY_INVALID");
   const signatureHeader = HEADERS[config.provider];
   if (headers[signatureHeader] === undefined)

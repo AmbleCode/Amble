@@ -248,12 +248,27 @@ const PRESS_PROBE = `function (el, input) {
   return done();
 }`;
 
+const JS_CODE_STRING_ESCAPES: Readonly<Record<string, string>> = {
+  "<": "\\u003C",
+  ">": "\\u003E",
+  "/": "\\u002F",
+  "\u2028": "\\u2028",
+  "\u2029": "\\u2029",
+};
+
+function serializePressProbeInput(input: BrowserAutomationPressInput): string {
+  return JSON.stringify(input).replace(
+    /[<>/\u2028\u2029]/g,
+    (character) => JS_CODE_STRING_ESCAPES[character] ?? character,
+  );
+}
+
 /** One page expression that probes `elementExpression` (an element, or "null") for `input`. */
 export function buildPressProbeExpression(
   elementExpression: string,
   input: BrowserAutomationPressInput,
 ): string {
-  return `(${PRESS_PROBE})(${elementExpression}, ${JSON.stringify(input)})`;
+  return `(${PRESS_PROBE})(${elementExpression}, ${serializePressProbeInput(input)})`;
 }
 
 export interface PressProbeAnswer {
