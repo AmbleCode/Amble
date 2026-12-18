@@ -112,10 +112,15 @@ function CostChart({ view, t }: { view: BotCostHistoryView; t: TFunction }) {
  * computer that runs it. Nothing is shown until the Owner turns it on and the host offers it.
  */
 export function BotCostSection({ botId, serverId }: { botId: string; serverId: string | null }) {
-  const { t } = useTranslation();
   const enabled = useAppSettings().settings.botCostHistory;
   const supported = useHostFeature(serverId, "botCostHistory");
-  const client = useHostRuntimeClient(serverId ?? "");
+  if (!enabled || !serverId || !supported) return null;
+  return <BotCostHistory botId={botId} serverId={serverId} />;
+}
+
+function BotCostHistory({ botId, serverId }: { botId: string; serverId: string }) {
+  const { t } = useTranslation();
+  const client = useHostRuntimeClient(serverId);
   const today = useLocalToday();
   const query = useFetchQuery({
     dataShape: "value",
@@ -128,11 +133,9 @@ export function BotCostSection({ botId, serverId }: { botId: string; serverId: s
         days: COST_HISTORY_DAYS,
         today,
       }),
-    enabled: Boolean(enabled && supported && serverId && client),
+    enabled: Boolean(client),
     refetchInterval: REFRESH_MS,
   });
-  if (!enabled || !serverId || !supported) return null;
-
   const view = query.data ? buildBotCostHistoryView(query.data.days, today) : null;
   const unavailable = !client || query.isError;
   return (

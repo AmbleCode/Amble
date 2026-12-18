@@ -40,7 +40,6 @@ export interface BotsOverviewProps {
   hostId?: string | null;
   selectDot(id: string): void;
   editDot(id: string): void;
-  viewWorkspace?(id: string): void;
   /** Adds the bot to a project or removes it. Grouping never changes the bot's Space access. */
   assignProject?(dotId: string, projectId: string, assigned: boolean): void;
   newDot(): void;
@@ -90,7 +89,6 @@ export function BotsOverview({
   hostId = null,
   selectDot,
   editDot,
-  viewWorkspace,
   assignProject,
   newDot,
   selectedDotId,
@@ -232,7 +230,6 @@ export function BotsOverview({
           unreadBotIds={unreadBotIds}
           selectDot={selectDot}
           editDot={editDot}
-          viewWorkspace={viewWorkspace}
           assignProject={assignProject}
           toggleSchedule={toggleSchedule}
           headingActions={headingActions}

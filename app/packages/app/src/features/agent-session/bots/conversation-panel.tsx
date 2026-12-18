@@ -43,6 +43,8 @@ import { useExecutionLocation } from "@/features/agent-session/execution-locatio
 import { ApprovalSpeech, ReplySpeechProvider } from "@/features/voice/reply-speech";
 import { useVoiceOptional } from "@/contexts/voice-context";
 import { BotSettingsToggle } from "./bot-settings-pane";
+import type { BotsCompanionView } from "./computer/companion-view";
+import { BotsFilesPane } from "./next/companion-files";
 import { styles } from "./styles";
 import {
   getHostRuntimeStore,
@@ -68,7 +70,8 @@ interface BotsConversationPanelProps {
   isCurrent(): boolean;
   onDestination(destination: NewWorkspaceConversationDestination): void;
   onClose(): void;
-  openWorkspace(destination: NewWorkspaceConversationDestination): void;
+  /** Opens one companion view beside this chat; never navigates to the workspace. */
+  openCompanion?(view: BotsCompanionView): void;
   openSupportingWorkspace?(open: () => void): void;
   /** A project Coordinator's chat: the composer leaves model choice to its project. */
   coordinated?: boolean;
@@ -80,13 +83,14 @@ interface BotsConversationPanelProps {
   botName?: string;
   /** The one header control that opens the bot's settings sidebar. */
   botSettings?: { open: boolean; toggle(): void };
-  /** The bot's running browser is shown inside this chat instead of a workspace tab. */
-  browserOpen?: boolean;
+  /** The companion view shown beside this chat (Computer/Browser, Terminal or Files), or none. */
+  companion?: BotsCompanionView | null;
   /** The workspace browser to show beside the chat when the host has no live view service. */
   deviceBrowser?: { browserId: string; serverId: string; workspaceId: string };
   /** The Bot has a browser; false opens the pane on its Terminal with the Screen tab greyed out. */
   hasBrowser?: boolean;
-  onCloseBrowser?(): void;
+  onCloseCompanion?(): void;
+  onCompanionTabChange?(tab: "screen" | "terminal"): void;
   /** Opens the Bot settings sidebar at its Computer section, where browser access is granted. */
   onOpenComputerSettings?(): void;
 }
@@ -157,6 +161,31 @@ function ChatColumn({
 /** Presentation only: canonical creation, drafts, transcript and host authority keep their owners. */
 /** While the person holds control the column has a fixed browser width; a drag does not save it. */
 function ignoreRailResize() {}
+
+/** The companion a workspace target asks for, when Bots has one; nothing else navigates away. */
+function companionForTarget(target: WorkspaceTabTarget): BotsCompanionView | null {
+  if (target.kind === "browser") return { kind: "computer", tab: "screen" };
+  if (target.kind === "files") return { kind: "files" };
+  if (target.kind === "terminal")
+    return { kind: "computer", tab: "terminal", terminalId: target.terminalId };
+  return null;
+}
+
+function companionRailWidth(input: {
+  kind: BotsCompanionView["kind"];
+  windowWidth: number;
+  takeover: boolean;
+  savedWidth: number | undefined;
+}): number {
+  const { kind, windowWidth, takeover, savedWidth } = input;
+  if (kind === "computer") {
+    const takeoverWidth = computerPaneRailWidth(takeover);
+    if (takeoverWidth !== undefined) return takeoverWidth;
+  }
+  if (savedWidth !== undefined) return savedWidth;
+  if (kind === "files") return Math.min(360, Math.max(260, Math.round(windowWidth * 0.3)));
+  return Math.max(480, Math.round(windowWidth * 0.5));
+}
 
 function BotsConversationBody(props: BotsConversationPanelProps & { tabId: string }) {
   const { selection, tabId } = props;
@@ -231,20 +260,22 @@ export function BotsConversationPanel(props: BotsConversationPanelProps) {
   );
 }
 
+// oxlint-disable-next-line complexity -- One owner for the chat, file modal, companion rail and timeline visibility.
 function BotsWorkspaceConversation({
   selection,
   active,
   isCurrent,
   onDestination,
   onClose,
-  openWorkspace,
+  openCompanion,
   openSupportingWorkspace,
   headerActions,
   headerNotice,
   botSettings,
-  browserOpen,
+  companion,
   deviceBrowser,
-  onCloseBrowser,
+  onCloseCompanion,
+  onCompanionTabChange,
   hasBrowser,
   onOpenComputerSettings,
   botName,
@@ -306,17 +337,32 @@ function BotsWorkspaceConversation({
         : null,
     [liveSupported, recorderSupported, agentId, selection.serverId],
   );
-  // The pane itself says what is missing (no browser, no live view), so it opens for a terminal alone.
-  const showBrowser = browserOpen === true;
+  // The companion pane and the Files sidebar share the side beside the chat, one at a time.
+  const showCompanion = companion != null;
+  const showComputer = companion?.kind === "computer";
+  const showFiles = companion?.kind === "files";
   // The Computer pane is a side column like the Explorer; it widens to browser size only while this
   // person holds control and goes back to the shared sidebar width when they hand back.
   const [takeover, setTakeover] = useState(false);
   // Side by side like the two-pane workspace: the browser takes half the window by default and the
   // person can drag it; the width is local to this chat and never changes the shared sidebar width.
   const { width: windowWidth } = useWindowDimensions();
-  const [splitWidth, setSplitWidth] = useState<number | undefined>(undefined);
-  const railWidth =
-    computerPaneRailWidth(takeover) ?? splitWidth ?? Math.max(480, Math.round(windowWidth * 0.5));
+  const [splitWidth, setSplitWidth] = useState<{
+    kind: "computer" | "files";
+    width: number;
+  } | null>(null);
+  const companionKind = companion?.kind ?? "computer";
+  const savedSplitWidth = splitWidth?.kind === companionKind ? splitWidth.width : undefined;
+  const railWidth = companionRailWidth({
+    kind: companionKind,
+    windowWidth,
+    takeover,
+    savedWidth: savedSplitWidth,
+  });
+  const setCompanionWidth = useCallback(
+    (width: number) => setSplitWidth({ kind: companionKind, width }),
+    [companionKind],
+  );
   const viewedTimelineSync = useSessionStore(
     (state) => state.sessions[selection.serverId]?.viewedTimelineSync ?? null,
   );
@@ -338,10 +384,12 @@ function BotsWorkspaceConversation({
   const importSession = useImportSession({ serverId: selection.serverId, workspaceId });
   const openTarget = useCallback(
     (nextTarget: WorkspaceTabTarget) => {
-      if (interactive && isCurrent())
-        openWorkspace({ serverId: selection.serverId, workspaceId, target: nextTarget });
+      if (!interactive || !isCurrent()) return;
+      const next = companionForTarget(nextTarget);
+      if (next) openCompanion?.(next);
+      // Other workspace tabs have no Bots companion; linked files open through the Bots file modal.
     },
-    [interactive, isCurrent, openWorkspace, selection.serverId, workspaceId],
+    [interactive, isCurrent, openCompanion],
   );
   const revealSupporting = useCallback(
     (open: () => void) => {
@@ -352,13 +400,15 @@ function BotsWorkspaceConversation({
   const retarget = useCallback(
     (nextTarget: WorkspaceTabTarget) => {
       if (!isCurrent()) return;
-      // Only canonical completion of this pending draft stays embedded. Advanced
-      // /clear replacement drafts retain their existing workspace creation owner.
-      if (target.kind === "draft" && nextTarget.kind === "agent")
+      // Completion of a draft and any replacement draft stay inside this Bots chat. Other targets
+      // open the matching companion view where one exists; nothing navigates to the workspace.
+      if (nextTarget.kind === "draft" || nextTarget.kind === "agent") {
         onDestination({ serverId: selection.serverId, workspaceId, target: nextTarget });
-      else openTarget(nextTarget);
+        return;
+      }
+      openTarget(nextTarget);
     },
-    [isCurrent, onDestination, openTarget, selection.serverId, target.kind, workspaceId],
+    [isCurrent, onDestination, openTarget, selection.serverId, workspaceId],
   );
   const basePane = useMemo<PaneContextValue>(
     () => ({
@@ -403,7 +453,7 @@ function BotsWorkspaceConversation({
       createPaneFocusContextValue({ isWorkspaceFocused: interactive, isPaneFocused: interactive }),
     [interactive],
   );
-  const browserView = showBrowser ? (
+  const companionView = showComputer ? (
     <BotsComputerPane
       dotId={selection.dotId}
       botName={botName || t("Bot")}
@@ -422,9 +472,19 @@ function BotsWorkspaceConversation({
       compact={compact}
       onscreen={interactive}
       focused={interactive && isCurrent()}
-      onClose={onCloseBrowser}
+      tab={companion?.kind === "computer" ? companion.tab : "screen"}
+      preferredTerminalId={companion?.kind === "computer" ? (companion.terminalId ?? null) : null}
+      onTabChange={onCompanionTabChange}
+      onClose={onCloseCompanion}
       onOpenSettings={onOpenComputerSettings}
       onControlChange={setTakeover}
+    />
+  ) : showFiles ? (
+    <BotsFilesPane
+      basePane={basePane}
+      openFile={fileModal.open}
+      focused={interactive && isCurrent()}
+      onClose={onCloseCompanion}
     />
   ) : null;
   const chatView = (
@@ -452,19 +512,25 @@ function BotsWorkspaceConversation({
         </View>
       </View>
       {headerNotice && <View style={styles.conversationNotice}>{headerNotice}</View>}
-      {showBrowser && !compact ? (
-        <TreeRail width={railWidth} onWidthChange={takeover ? ignoreRailResize : setSplitWidth}>
+      {showCompanion && !compact ? (
+        <TreeRail width={railWidth} onWidthChange={takeover ? ignoreRailResize : setCompanionWidth}>
           {chatView}
-          <View style={styles.conversationBrowserSide} testID="bot-conversation-browser">
-            {browserView}
+          <View
+            style={styles.conversationBrowserSide}
+            testID={showComputer ? "bot-conversation-browser" : "bot-conversation-files"}
+          >
+            {companionView}
           </View>
         </TreeRail>
       ) : (
         <View style={styles.conversationBodyStacked}>
           {chatView}
-          {showBrowser && (
-            <View style={styles.conversationBrowser} testID="bot-conversation-browser">
-              {browserView}
+          {showCompanion && (
+            <View
+              style={styles.conversationBrowser}
+              testID={showComputer ? "bot-conversation-browser" : "bot-conversation-files"}
+            >
+              {companionView}
             </View>
           )}
         </View>

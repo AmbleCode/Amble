@@ -18,6 +18,7 @@ import { BotConnectorEvents } from "../connector-events-panel";
 import { checkpointBotsOf } from "../hermes/checkpoint-bots";
 import { Icon, type KitIcon } from "../kit/components/icon";
 import { botsColor } from "../kit/tokens";
+import type { BotsCompanionView } from "../computer/companion-view";
 import type { Dot, DotChat, DotsData } from "../model";
 import { botPlaces, type UpkeepThing } from "./bot-panel-model";
 import { useFrameBotSettings, type FrameSettingsHost } from "./bot-settings-ports";
@@ -126,6 +127,8 @@ export interface BotPanelProps {
   compact: boolean;
   /** Something the frame shows above the form, such as Back to the chat. */
   top?: ReactNode;
+  /** Opens one companion view beside the Bot chat instead of navigating to the workspace. */
+  openCompanion?(view: BotsCompanionView): void;
 }
 
 export function BotPanel({
@@ -143,6 +146,7 @@ export function BotPanel({
   notify,
   compact,
   top,
+  openCompanion,
 }: BotPanelProps) {
   const { actions, tools } = useFrameBotSettings({
     data,
@@ -156,6 +160,7 @@ export function BotPanel({
     chatGone,
     showUpkeep,
     showRoutines,
+    openCompanion,
   });
   const places = usePlaceRows(data, dot, showRoutines, showUpkeep);
   // Checkpoints and import sit last: they are upkeep of this one Bot's work, and show only for

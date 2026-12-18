@@ -196,14 +196,12 @@ function ScheduleMenuItem({
 }
 
 /**
- * The per-Bot menu (R12, R11): View workspace, schedule pause or resume, Projects, Edit settings.
+ * The per-Bot menu (R12, R11): schedule pause or resume, Projects, Edit settings.
  * The same menu serves the hero, the grid cards and the compact list, so a Bot has one set of actions.
  */
 export function BotMenu({
   dotId,
   name,
-  canViewWorkspace,
-  viewWorkspace,
   editDot,
   facts,
   projects,
@@ -212,8 +210,6 @@ export function BotMenu({
 }: {
   dotId: string;
   name: string;
-  canViewWorkspace: boolean;
-  viewWorkspace?(id: string): void;
   editDot(id: string): void;
   facts?: BotRowFacts;
   projects?: readonly BotsProject[];
@@ -223,7 +219,6 @@ export function BotMenu({
   const styles = useChordsStyles();
   const { t } = useBotsStrings();
   const edit = useCallback(() => editDot(dotId), [editDot, dotId]);
-  const workspace = useCallback(() => viewWorkspace?.(dotId), [viewWorkspace, dotId]);
   const projectPages = useMemo((): MenuPageDefinition[] => {
     if (!assignProject || !projects?.length) return [];
     return [
@@ -246,11 +241,6 @@ export function BotMenu({
         {rowMenuIcon}
       </DropdownMenuTrigger>
       <DropdownMenuContent side="bottom" align="end" width={240} pages={projectPages}>
-        {canViewWorkspace && (
-          <DropdownMenuItem onSelect={workspace} disabled={!viewWorkspace}>
-            {t("View {{name}}'s workspace", { name })}
-          </DropdownMenuItem>
-        )}
         <ScheduleMenuItem dotId={dotId} name={name} facts={facts} onToggle={toggleSchedule} />
         {projectPages.length > 0 && (
           <DropdownMenuSubTrigger id={PROJECTS_PAGE_ID}>

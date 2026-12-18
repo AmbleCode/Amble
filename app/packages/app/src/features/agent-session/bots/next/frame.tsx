@@ -59,6 +59,7 @@ import { ChatsPlace } from "./chats-place";
 import { BotsHome, BotsHomePage, type BotsHomePageProps } from "./home";
 import { botsColor } from "../kit/tokens";
 import type { SpecialistSettingsGroup } from "../dot-home";
+import type { BotsCompanionRequest, BotsCompanionView } from "../computer/companion-view";
 import type { Dot, DotChat, DotsData } from "../model";
 import { BotSettingsSwipeSurface } from "../settings-swipe";
 import { BotPanel } from "./bot-panel";
@@ -322,15 +323,17 @@ function FrameBotPanel({
   hosts,
   shownDraftId,
   size,
+  openCompanion,
   ...rest
 }: Omit<
   ComponentProps<typeof BotPanel>,
-  "hosts" | "shownDraftId" | "group" | "groupKey" | "compact"
+  "hosts" | "shownDraftId" | "group" | "groupKey" | "compact" | "openCompanion"
 > & {
   open: { group?: SpecialistSettingsGroup; key: number } | null;
   hosts?: readonly FrameSettingsHost[];
   shownDraftId?: string | null;
   size: FrameWidth;
+  openCompanion?(view: BotsCompanionView): void;
 }) {
   if (!open) return null;
   return (
@@ -341,6 +344,7 @@ function FrameBotPanel({
       group={open.group}
       groupKey={open.key}
       compact={size === "compact"}
+      openCompanion={openCompanion}
     />
   );
 }
@@ -544,6 +548,9 @@ function FrameBody({
   }, []);
   /** The chat each Bot's place shows, so the panel's chat list and computer follow it. */
   const [shownDrafts, setShownDrafts] = useState<Readonly<Record<string, string | null>>>({});
+  /** A companion view the Bot panel or settings asked the chat beside it to show. */
+  const [companionRequest, setCompanionRequest] = useState<BotsCompanionRequest | null>(null);
+  const companionSequence = useRef(0);
   const dataRef = useRef(data);
   dataRef.current = data;
   useEffect(() => {
@@ -665,6 +672,25 @@ function FrameBody({
       sharedNavigation.reset(shared[0]);
     }
     setChatsOpen(false);
+  }, []);
+  const requestCompanion = useCallback(
+    (id: string, view: BotsCompanionView) => {
+      leaveRoutines();
+      setBotId(id);
+      setChatPushed(true);
+      setHome(null);
+      setPanel(null);
+      companionSequence.current += 1;
+      setCompanionRequest({
+        key: `companion:${companionSequence.current}`,
+        dotId: id,
+        view,
+      });
+    },
+    [leaveRoutines],
+  );
+  const consumeCompanionRequest = useCallback((key: string) => {
+    setCompanionRequest((current) => (current?.key === key ? null : current));
   }, []);
   const showBot = useCallback(
     (id: string) => {
@@ -905,6 +931,8 @@ function FrameBody({
       onShownChat={showShownChat}
       textRequest={textRequest?.dotId === target.id ? textRequest : undefined}
       onTextRequestApplied={consumeTextRequest}
+      companionRequest={companionRequest?.dotId === target.id ? companionRequest : undefined}
+      onCompanionRequestApplied={consumeCompanionRequest}
     />
   );
   // The shown Bot's panel: beside the chat on a wide window, else in its place with Back to chat.
@@ -924,6 +952,7 @@ function FrameBody({
       showUpkeep={showUpkeep}
       notify={setNotice}
       top={top}
+      openCompanion={(view) => requestCompanion(target.id, view)}
     />
   );
   const backToChat = <BackToChat onPress={closePanel} />;

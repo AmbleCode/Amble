@@ -60,6 +60,13 @@ Bots has three places. Put new things where they belong instead of adding a four
   closes the pane, and Delete bot is separate at the foot of the overview.
 - **The right pane shows one thing at a time:** the computer, the Bot panel or a detail. It follows
   the workspace pane width rule and keeps the chat readable. With nothing to show it is not drawn, and the chat takes the width.
+- **The chat has companion views, never a workspace jump.** Inside the chat's own place, beside the
+  conversation on a wide window and under it on a phone, the chat opens one companion at a time:
+  **Computer** (its screen/browser and terminal) or the Bot workspace's **Files** sidebar. They are
+  closed until asked for, toggled from the chat header, and the Files sidebar only opens when the
+  person chooses it. Choosing a browser, Files or terminal in the Bot's Computer settings opens the
+  companion there too. Linked files open over the chat in the Bots file viewer. No Bot action takes
+  the person to the Workspaces section just to see the Bot's workspace or its computer.
 
 ### The eight things a Bot has
 

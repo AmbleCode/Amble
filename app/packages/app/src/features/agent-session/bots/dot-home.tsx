@@ -10,7 +10,7 @@ import {
 } from "react";
 import { Text, View, type ScrollView as NativeScrollView } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Globe, MoreHorizontal, Trash2 } from "lucide-react-native";
+import { MoreHorizontal, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Button } from "@/components/ui/button";
@@ -49,7 +49,6 @@ import { BotSettingsPages, botSettingsPageFor, type BotSettingsPage } from "./se
 import { EditBotProjects } from "./project-headings/edit-bot-projects";
 import { BotComputerList } from "./computer-list";
 import { botsComputerSettingsKeys } from "./computer/computer-pane-keys";
-import { useWorkingAgentBrowserId } from "./agent-browser";
 import { BotConnectionSection } from "./settings/connection-section";
 import { useBotSettingsCapabilities, type BotSettingsHostPort } from "./settings/bot-settings-host";
 import { BotManageSection } from "./settings/manage-section";
@@ -63,7 +62,6 @@ import { modelSummaryOf, voiceSummary } from "./settings/summaries";
 import { keepsBotModelSetting } from "./model-selection";
 import {
   canUseBotsSpace,
-  botsWorkspaceTarget,
   type Dot,
   type DotChat,
   type DotsData,
@@ -177,8 +175,6 @@ export interface DotsWorkspaceActions {
   deleteChat?(chat: DotChat): Promise<void>;
   /** Archive the host agent and hide this saved chat; Amble history remains. */
   archiveChat?(chat: DotChat): Promise<boolean>;
-  /** Open the workspace this bot is working in. Hidden when the bot has no viewable workspace. */
-  viewWorkspace?(dotId: string, browserId?: string): void;
   selectSpecialist?(dotId: string): void;
   continuePageChat?(chat: DotChat, dot: Dot, page: Page, task: string): void;
   openSource?(source: BotsProvenance): void;
@@ -1090,9 +1086,7 @@ export function Specialists({
   const [pluginNotices, setPluginNotices] = useState<Record<string, string>>({});
   const dot = data.dots.find((item) => item.id === data.selectedDotId);
   const pluginScope = useChordsBotScope(dot, data.chats);
-  const workspace = dot ? botsWorkspaceTarget(data, dot) : null;
   const source = dot ? (data.taskSources?.[dot.id] ?? "") : "";
-  const browserId = useWorkingAgentBrowserId(workspace);
   const [creatingBot, setCreatingBot] = useState(false);
   const [createSession, setCreateSession] = useState(0);
   const newBot = useCallback(() => {
@@ -1119,9 +1113,6 @@ export function Specialists({
       openSettings: (group: SpecialistSettingsGroup) => {
         if (dot) edit(dot.id, group);
       },
-      viewBrowser: () => {
-        if (dot && workspace && browserId) actions.viewWorkspace?.(dot.id, browserId);
-      },
       task: (text: string) => {
         if (dot)
           actions.change((current) => ({
@@ -1137,7 +1128,7 @@ export function Specialists({
           }));
       },
     }),
-    [dot, edit, actions, workspace, browserId],
+    [dot, edit, actions],
   );
   const fillDraft = useCallback(
     (text: string) => {
@@ -1185,19 +1176,6 @@ export function Specialists({
           {dot.name.trim() || t("Unnamed bot")}
         </Text>
         <View style={styles.row}>
-          {browserId ? (
-            <Button
-              variant="ghost"
-              size={compact ? "md" : "sm"}
-              leftIcon={Globe}
-              accessibilityLabel={t("View {{name}}'s browser", {
-                name: dot.name || t("specialist"),
-              })}
-              onPress={handlers.viewBrowser}
-            >
-              {t("View browser")}
-            </Button>
-          ) : null}
           <Button
             variant="ghost"
             size={compact ? "md" : "sm"}

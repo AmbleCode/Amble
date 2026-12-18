@@ -12,7 +12,6 @@ const runtime = vi.hoisted(() => ({
   clients: new Map<string, unknown>(),
   hosts: [{ serverId: "host-a" }, { serverId: "host-b" }],
   push: vi.fn(),
-  navigate: vi.fn(),
   location: null as { kind: "local" | "cloud" } | null,
 }));
 const computerSheetHeader = { title: "Computer regression" };
@@ -51,9 +50,6 @@ vi.mock("@/stores/session-store", () => {
   };
 });
 vi.mock("expo-router", () => ({ router: { push: runtime.push } }));
-vi.mock("@/stores/navigation-active-workspace-store", () => ({
-  navigateToWorkspace: runtime.navigate,
-}));
 vi.mock("@/types/host-connection", () => ({
   hostDisplayName: (host: { serverId: string }) => host.serverId,
 }));
@@ -201,7 +197,6 @@ test.each(scenarios)(
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     await page.viewport(1440, 1000);
     runtime.push.mockClear();
-    runtime.navigate.mockClear();
     runtime.clients.clear();
     const oldDirectory = deferred<ReturnType<typeof directory>>();
     const oldEntered = deferred<void>();
@@ -246,6 +241,7 @@ test.each(scenarios)(
     };
     const save = vi.fn(async () => undefined);
     const close = vi.fn();
+    const openCompanion = vi.fn();
     const changed = vi.fn();
     function Fixture({ visible }: { visible: boolean }) {
       const getCurrentDot = useCallback(() => dot, []);
@@ -264,6 +260,7 @@ test.each(scenarios)(
             save={save}
             onChange={changed}
             onClose={close}
+            onOpenCompanion={openCompanion}
           />
         </AdaptiveModalSheet>
       );
@@ -310,7 +307,7 @@ test.each(scenarios)(
       await settleOld();
       expect(readCounts()).toEqual(beforeOldCompletion);
       expect(runtime.push).not.toHaveBeenCalled();
-      expect(runtime.navigate).not.toHaveBeenCalled();
+      expect(openCompanion).not.toHaveBeenCalled();
       expect(close).not.toHaveBeenCalled();
       expect(document.querySelector('[role="alert"]')).toBeNull();
       expect(retained!.textContent).not.toContain("Old result");
@@ -344,17 +341,12 @@ test.each(scenarios)(
       save.mockRejectedValueOnce(new Error("DOTS_SAVE_REQUIRED"));
       await openButton().click();
       await expect.element(page.getByRole("alert")).toHaveTextContent("Not saved yet");
-      expect(runtime.navigate).not.toHaveBeenCalled();
+      expect(openCompanion).not.toHaveBeenCalled();
       expect(close).not.toHaveBeenCalled();
       await expect.element(openButton()).toBeEnabled();
       await openButton().click();
-      await expect.poll(() => runtime.navigate.mock.calls.length).toBe(1);
-      expect(runtime.navigate).toHaveBeenCalledWith({
-        serverId: selectedHost,
-        workspaceId: `${selectedHost}-workspace`,
-        target: { kind: "browser", browserId: "browser" },
-        preserveFocusedTab: true,
-      });
+      await expect.poll(() => openCompanion.mock.calls.length).toBe(1);
+      expect(openCompanion).toHaveBeenCalledWith({ kind: "computer", tab: "screen" });
       expect(runtime.push).not.toHaveBeenCalled();
       expect(close).toHaveBeenCalledOnce();
       expect(changed).not.toHaveBeenCalled();

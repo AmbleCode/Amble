@@ -4,7 +4,7 @@ import { Text, View, type PressableStateCallbackType, type View as ViewType } fr
 import { useBotsStrings, type BotsT } from "../kit/strings";
 import { StatusIcon } from "@/components/status-icon";
 import { PressHighlight } from "@/components/ui/press-highlight";
-import { botsWorkspaceTarget, type DotsData } from "../model";
+import type { DotsData } from "../model";
 import { DotMascot } from "../mascot";
 import { UnreadDot } from "../unread-dot";
 import { botChatLabel } from "../project-board/model";
@@ -31,7 +31,6 @@ import { FactsRevealed, useRowHighlight } from "./row-highlight";
 export interface RosterHandlers {
   selectDot(id: string): void;
   editDot(id: string): void;
-  viewWorkspace?(id: string): void;
   assignProject?: AssignProject;
   toggleSchedule?(dotId: string, paused: boolean): void;
 }
@@ -204,8 +203,6 @@ function PetCard({
         <BotMenu
           dotId={dot.id}
           name={name}
-          canViewWorkspace={Boolean(botsWorkspaceTarget(data, dot))}
-          viewWorkspace={handlers.viewWorkspace}
           editDot={handlers.editDot}
           facts={facts}
           projects={data.projects}
@@ -339,7 +336,6 @@ export function PetsRoster({
   unreadBotIds = NO_UNREAD,
   selectDot,
   editDot,
-  viewWorkspace,
   assignProject,
   toggleSchedule,
   headingActions,
@@ -368,8 +364,8 @@ export function PetsRoster({
   const refs = useRef(new Map<string, ViewType | null>());
   const onKeyDown = useRosterKeys(slots, refs);
   const handlers = useMemo<RosterHandlers>(
-    () => ({ selectDot, editDot, viewWorkspace, assignProject, toggleSchedule }),
-    [selectDot, editDot, viewWorkspace, assignProject, toggleSchedule],
+    () => ({ selectDot, editDot, assignProject, toggleSchedule }),
+    [selectDot, editDot, assignProject, toggleSchedule],
   );
   const shared = { selectedDotId, unreadBotIds, facts, data, handlers, refs, onKeyDown };
   const total = hub.needs.length + hub.working.length + hub.ready.length;

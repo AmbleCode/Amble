@@ -16,6 +16,7 @@ import { deleteBotsChat } from "../chat-deletion";
 import { removeChatLinks } from "../composer-draft";
 import { BotComputerSettingsHost } from "../computer/settings-host";
 import { dotsRepository as repository } from "../device-store";
+import type { BotsCompanionView } from "../computer/companion-view";
 import type { BotSettingsTools, DotsWorkspaceActions } from "../dot-home";
 import type { BotsModelBinding, Dot, DotChat, DotsData } from "../model";
 import { selectBotsModel } from "../model-selection";
@@ -49,6 +50,8 @@ export interface FrameBotSettingsInput {
   showUpkeep(place: "memory", botId: string): void;
   /** Opens the routines place for this Bot: its schedules, check-ins, responsibilities and pages. */
   showRoutines(botId: string): void;
+  /** Opens one companion view beside the Bot chat instead of navigating to the workspace. */
+  openCompanion?(view: BotsCompanionView): void;
 }
 
 function client(serverId: string) {
@@ -91,7 +94,7 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
   tools: BotSettingsTools;
 } {
   const { data, dot, hosts, shownDraftId, active, compact, notify, openChat, chatGone } = input;
-  const { showUpkeep, showRoutines } = input;
+  const { showUpkeep, showRoutines, openCompanion } = input;
   const profileHost = useProfileHost(dot);
   const { profiles, isSupported: profilesSupported } = useAgentProfiles(profileHost.serverId);
   const modelScope = useRef({ dotId: dot.id, serverId: profileHost.serverId });
@@ -216,6 +219,7 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
           leaveToRoute={leaveToRoute}
           close={close}
           section={section}
+          onOpenCompanion={openCompanion}
         />
       ),
       renderConnected: ({ openSettings, active: settingsActive }) => {
@@ -269,6 +273,7 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
       hosts,
       leaveToRoute,
       openChat,
+      openCompanion,
       showRoutines,
       showUpkeep,
       shownDraftId,

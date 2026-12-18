@@ -4,6 +4,7 @@
 // guarded removal, and every place opens in one step.
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -229,6 +230,7 @@ async function mount(
   });
   document.body.append(container);
   const root = createRoot(container);
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const props = {
     close: vi.fn(),
     openChat: vi.fn(),
@@ -239,7 +241,7 @@ async function mount(
   };
   await act(async () =>
     root.render(
-      <>
+      <QueryClientProvider client={queryClient}>
         <ReducedMotionConfig mode={ReduceMotion.Always} />
         <BottomSheetModalProvider>
           <BotPanel
@@ -253,7 +255,7 @@ async function mount(
             {...props}
           />
         </BottomSheetModalProvider>
-      </>,
+      </QueryClientProvider>,
     ),
   );
   cleanup = async () => {

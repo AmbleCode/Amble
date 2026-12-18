@@ -21,7 +21,6 @@ import type { DotsData } from "../model";
 import type { BotsNavigationTools } from "../navigation";
 import { moveBotsProject } from "../project-headings/model";
 import { useNeedsYouCount } from "./answer-in-chat";
-import { viewBotWorkspace } from "./bot-tiles";
 import { HiddenBots } from "./hidden-bots";
 import { useDeviceRoster } from "./selector";
 
@@ -76,7 +75,6 @@ export function BotsHomePage({
   );
   const bots = useMemo(() => data.dots.map((dot) => ({ id: dot.id, name: dot.name })), [data.dots]);
   const router = useMemo<BotMentionRouter>(() => ({ bots, route: continueTo }), [bots, continueTo]);
-  const viewWorkspace = useCallback((id: string) => viewBotWorkspace(data, id), [data]);
   const assignProject = useCallback(
     (botId: string, projectId: string, assigned: boolean) => {
       try {
@@ -120,7 +118,6 @@ export function BotsHomePage({
           hostId={hostId}
           selectDot={showBot}
           editDot={editBot}
-          viewWorkspace={viewWorkspace}
           assignProject={assignProject}
           newDot={newBot}
           openProject={openRoom}
