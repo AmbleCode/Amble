@@ -2158,6 +2158,8 @@ async function assemblePaseoDaemon({
   const agentManager: AgentManager = new AgentManager({
     imageInputStaging: imageInput.owner,
     agentOwnerCheck: createAgentOwnerCheck(remoteOwner.access),
+    connectedAccountsCheck: (owner) =>
+      owner.kind !== "device" || remoteOwner.access.allowsConnectedAccounts(owner.principalId),
     idleRuntimeSettings: () => daemonConfigStore.get(),
     idleRuntimeHasExternalWork: (agent) => !chatUnloadWork || chatUnloadWork.hasWork(agent),
     deferGoalContinuation: (agentId) => contextHandoff?.isTransitioning(agentId) ?? false,
@@ -3624,6 +3626,7 @@ async function assemblePaseoDaemon({
     },
     isRemoteProvider: (provider) => agentManager.isRemoteModelProvider(provider as AgentProvider),
     requirePrincipal: (id) => remoteOwner.access.requirePrincipal(id),
+    allowsConnectedAccounts: (id) => remoteOwner.access.allowsConnectedAccounts(id),
     captureWorkspace: (id) => workspaceRegistry.capturePlacement?.(id) ?? Promise.resolve(null),
     captureProject: (id) => projectRegistry.capturePlacement?.(id) ?? Promise.resolve(null),
   });

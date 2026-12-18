@@ -3749,7 +3749,12 @@ export class VoiceAssistantWebSocketServer {
 
   private pairedDeviceFeatures(session: Session): NonNullable<ServerInfoStatusPayload["features"]> {
     return this.pairedDeviceManagement && session.allowsPairedDeviceManagement()
-      ? { pairedDeviceManagement: true, deviceToggles: true, devicePermissions: true }
+      ? {
+          pairedDeviceManagement: true,
+          deviceToggles: true,
+          devicePermissions: true,
+          deviceConnectedAccounts: true,
+        }
       : {};
   }
 

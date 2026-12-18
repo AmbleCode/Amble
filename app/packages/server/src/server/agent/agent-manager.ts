@@ -1,5 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PromptTaskMode } from "@getpaseo/protocol/messages";
+import {
+  CONNECTED_ACCOUNTS_CHAT_DENIED,
+  mayReachChat,
+  withoutHostAccountServers,
+} from "../../features/connections/device-access/index.js";
 import { createHostMetadataWriteGuard } from "../file-explorer/host-metadata-policy.js";
 import { providerRunOptions } from "../../features/agent-session/agent-run-options/index.js";
 import type { McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
@@ -894,6 +899,8 @@ export interface AgentManagerOptions {
   deferGoalContinuation?: (agentId: string) => boolean;
   /** Whether a stored agent owner is still an Owner of this computer. */
   agentOwnerCheck?: (owner: AgentOwner) => boolean;
+  /** Whether agents with this stored owner may use the computer's connected accounts. */
+  connectedAccountsCheck?: (owner: AgentOwner) => boolean;
   /** Host-only source evidence capture at actual foreground admission; never a provider option. */
   runEvidenceAdmission?: RunEvidenceAdmissionPort;
   pluginLifecycle?: PluginLifecycle;
@@ -1848,6 +1855,45 @@ export class AgentManager {
   >();
 
   private readonly agentOwnerCheck: AgentManagerOptions["agentOwnerCheck"];
+  private readonly connectedAccountsCheck: AgentManagerOptions["connectedAccountsCheck"];
+
+  /** No stored owner (this computer's own chats), or a device that has been given them. */
+  mayUseConnectedAccounts(owner: AgentOwner | undefined): boolean {
+    return !owner || (this.connectedAccountsCheck?.(owner) ?? true);
+  }
+
+  /** The same, for a running agent asking through a tool. An unknown caller is refused. */
+  agentMayUseConnectedAccounts(agentId: string): boolean {
+    const agent = this.agents.get(agentId);
+    return !!agent && this.mayUseConnectedAccounts(agent.owner);
+  }
+
+  /**
+   * Refuses a message, schedule run or approval from a device without the connected accounts when
+   * it is aimed at a chat that has them, loaded or not. `senders` are everyone it speaks for.
+   */
+  async assertMaySpeakInto(
+    senders: readonly (AgentOwner | undefined)[],
+    agentId: string,
+  ): Promise<void> {
+    if (senders.every((owner) => this.mayUseConnectedAccounts(owner))) return;
+    const chat = this.agents.get(agentId) ?? (await this.registry?.get(agentId));
+    if (chat) this.assertReachable(senders, chat.owner);
+  }
+
+  /** The same at a synchronous turn admission, where the chat is already loaded. */
+  assertMaySpeakIntoLoaded(senders: readonly (AgentOwner | undefined)[], agentId: string): void {
+    const chat = this.agents.get(agentId);
+    if (chat) this.assertReachable(senders, chat.owner);
+  }
+
+  private assertReachable(
+    senders: readonly (AgentOwner | undefined)[],
+    chat: AgentOwner | undefined,
+  ): void {
+    if (!mayReachChat((owner) => this.mayUseConnectedAccounts(owner), senders, chat))
+      throw new Error(CONNECTED_ACCOUNTS_CHAT_DENIED);
+  }
 
   /** No stored owner (this computer's own chats), or one verified as an Owner now. */
   isOwnerHeld(owner: AgentOwner | undefined): boolean {
@@ -1856,6 +1902,7 @@ export class AgentManager {
 
   constructor(options: AgentManagerOptions) {
     this.agentOwnerCheck = options.agentOwnerCheck;
+    this.connectedAccountsCheck = options.connectedAccountsCheck;
     this.imageValidator = options.imageValidator ?? new HostImageValidator();
     this.imageInputStaging = options.imageInputStaging ?? new InputImageStaging();
     this.pluginLifecycle = options.pluginLifecycle;
@@ -2455,6 +2502,11 @@ export class AgentManager {
     targetAgentId: string,
     actor?: OwnerConnectionActor,
   ): Promise<void> | undefined {
+    const source = this.agents.get(sourceAgentId);
+    if (source && !this.mayUseConnectedAccounts(source.owner))
+      return this.assertMaySpeakInto([source.owner], targetAgentId).then(() =>
+        this.agentMessageAuthority?.(sourceAgentId, targetAgentId, actor),
+      );
     return this.agentMessageAuthority?.(sourceAgentId, targetAgentId, actor);
   }
 
@@ -4018,7 +4070,11 @@ export class AgentManager {
         internal: storedConfig.internal === true,
       },
     );
-    const providerLaunchConfig = this.resolveProviderLaunchConfig(launchConfig, launchContext);
+    const providerLaunchConfig = this.resolveProviderLaunchConfig(
+      launchConfig,
+      launchContext,
+      options.owner,
+    );
     const createOptions = this.buildCreateSessionOptions(options);
     const launchedOptions = this.launchOptionsFor({ client, own: storedConfig.providerOptions });
     await this.admitInitialization(options.initializationAdmission, {
@@ -4174,7 +4230,11 @@ export class AgentManager {
         internal: (record ?? options)?.internal,
       },
     );
-    const providerLaunchConfig = this.resolveProviderLaunchConfig(launchConfig, launchContext);
+    const providerLaunchConfig = this.resolveProviderLaunchConfig(
+      launchConfig,
+      launchContext,
+      registerOptions.owner ?? record?.owner,
+    );
     const launchedOptions = this.launchOptionsFor({ client, own: storedConfig.providerOptions });
     await this.admitInitialization(initializationAdmission, {
       agentId: resolvedAgentId,
@@ -4275,7 +4335,11 @@ export class AgentManager {
         approveProjectResources: true,
       },
     );
-    const providerLaunchConfig = this.resolveProviderLaunchConfig(launchConfig, launchContext);
+    const providerLaunchConfig = this.resolveProviderLaunchConfig(
+      launchConfig,
+      launchContext,
+      undefined,
+    );
     const launchedOptions = this.launchOptionsFor({ client, own: storedConfig.providerOptions });
     const imported = await client.importSession(
       {
@@ -4782,7 +4846,11 @@ export class AgentManager {
           internal: source.internal,
         },
       );
-      const providerLaunchConfig = this.resolveProviderLaunchConfig(launchConfig, launchContext);
+      const providerLaunchConfig = this.resolveProviderLaunchConfig(
+        launchConfig,
+        launchContext,
+        source.owner,
+      );
       const launchedOptions = this.launchOptionsFor({
         client: targetClient,
         own: storedConfig.providerOptions,
@@ -5557,7 +5625,11 @@ export class AgentManager {
     launchContext: AgentLaunchContext,
     options?: { requireVoiceSpeak?: boolean },
   ): AgentSessionConfig {
-    const providerLaunchConfig = this.resolveProviderLaunchConfig(launchConfig, launchContext);
+    const providerLaunchConfig = this.resolveProviderLaunchConfig(
+      launchConfig,
+      launchContext,
+      existing.owner,
+    );
     const mcpServers = stripInternalPaseoMcpServer(providerLaunchConfig).mcpServers ?? {};
     if (
       Object.keys(mcpServers).length > 0 &&
@@ -13416,6 +13488,17 @@ export class AgentManager {
   }
 
   private resolveProviderLaunchConfig(
+    launchConfig: AgentSessionConfig,
+    launchContext: AgentLaunchContext,
+    owner: AgentOwner | undefined,
+  ): AgentSessionConfig {
+    const resolved = this.resolveUngatedProviderLaunchConfig(launchConfig, launchContext);
+    return this.mayUseConnectedAccounts(owner)
+      ? resolved
+      : withoutHostAccountServers(resolved, this.hostMcpServers);
+  }
+
+  private resolveUngatedProviderLaunchConfig(
     launchConfig: AgentSessionConfig,
     launchContext: AgentLaunchContext,
   ): AgentSessionConfig {

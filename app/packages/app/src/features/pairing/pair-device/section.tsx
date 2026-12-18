@@ -262,6 +262,7 @@ export function LocalPairDeviceAccessSection({
         wakeOnLan: principal.wakeOnLan === true,
         toggles: principal.toggles,
         permissions: principal.permissions,
+        connectedAccounts: (principal as { connectedAccounts?: boolean }).connectedAccounts,
         pairedBy: principal.pairedBy,
         pairedAt: principal.pairedAt,
         lastSeenAt: principal.lastSeenAt,

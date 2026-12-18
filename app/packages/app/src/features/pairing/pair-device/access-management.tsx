@@ -65,7 +65,11 @@ interface AccessManagementProps {
   /** Present when the computer can change what a limited device does. */
   setToggles?: (principalId: string, toggles: DeviceToggle[]) => Promise<unknown>;
   /** Present when the computer can change what a paired Owner device holds. */
-  setPermissions?: (principalId: string, permissions: string[]) => Promise<unknown>;
+  setPermissions?: (
+    principalId: string,
+    permissions: string[],
+    connectedAccounts?: boolean,
+  ) => Promise<unknown>;
   teams?: TeamListEntry[];
   loadTeamMembers?: (teamId: string) => Promise<TeamDrawerMember[]>;
   loadTeamBans?: (teamId: string) => Promise<TeamBanEntry[]>;
@@ -107,10 +111,10 @@ function useAccessManagement({
     [setToggles, run, refresh],
   );
   const savePermissions = useCallback(
-    async (id: string, permissions: string[]) => {
+    async (id: string, permissions: string[], connectedAccounts?: boolean) => {
       let saved = false;
       await run(async () => {
-        await setPermissions?.(id, permissions);
+        await setPermissions?.(id, permissions, connectedAccounts);
         saved = true;
         await refresh();
       });

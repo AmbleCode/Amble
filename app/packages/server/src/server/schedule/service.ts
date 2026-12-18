@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentOwner } from "../agent/agent-owner.js";
 import {
   INTERNAL_ACTOR,
   assertScheduleWithinCeiling,
@@ -456,6 +457,8 @@ type ScheduleAgentManager = Pick<
     | "setDaemonBackgroundWork"
     | "removeDaemonBackgroundWork"
   > & {
+    mayUseConnectedAccounts?: AgentManager["mayUseConnectedAccounts"];
+    assertMaySpeakInto?: AgentManager["assertMaySpeakInto"];
     steerAgentRun?: AgentRunController["steerAgentRun"];
     getCurrentForegroundRun?: AgentManager["getCurrentForegroundRun"];
     /** Explicit versioned host capability; an older method ignores admission callbacks. */
@@ -761,6 +764,7 @@ export class ScheduleService {
       expiresAt: input.expiresAt ?? null,
       maxRuns: normalizeMaxRuns(input.maxRuns),
       runs: [],
+      ...withDeviceOwner(undefined, input.deviceOwner),
     };
   }
 
@@ -799,6 +803,7 @@ export class ScheduleService {
         });
         return {
           ...current,
+          ...withDeviceOwner(current.deviceOwners, input.deviceOwner),
           ...(input.routingEntryBlocked !== undefined
             ? {
                 routingEntryBlocked:
@@ -1015,6 +1020,7 @@ export class ScheduleService {
         (input.prompt !== undefined || input.newAgentConfig !== undefined)
           ? { ...schedule, routingEntryBlocked: true }
           : schedule;
+      updated = { ...updated, ...withDeviceOwner(schedule.deviceOwners, input.deviceOwner) };
 
       if (input.prompt !== undefined || input.taskMode !== undefined) {
         updated = {
@@ -1941,6 +1947,11 @@ ${options.eventContext}`,
     attempt: ScheduleLiveRunAttempt,
     lease: ScheduleResponsibilityLease | undefined,
   ): Promise<StartAgentRunOptions> {
+    // A device that wrote this schedule may have lost the connected accounts since.
+    await this.agentManager.assertMaySpeakInto?.(
+      (schedule.deviceOwners ?? []).map((principalId) => ({ kind: "device", principalId })),
+      agent.id,
+    );
     const dispatchOptions = await this.botsCoordinator.existingAgentDispatchOptions(agent.id);
     const runOptions: AgentRunOptions = { ...scheduleRunOptions(schedule) };
     const assertCanRun = () => {
@@ -2186,6 +2197,17 @@ ${options.eventContext}`,
     }
   }
 
+  /** The most limited paired device that wrote this schedule owns the agents it starts. */
+  private scheduleRunOwner(schedule: StoredSchedule): AgentOwner | undefined {
+    const owners = (schedule.deviceOwners ?? []).map(
+      (principalId): AgentOwner => ({ kind: "device", principalId }),
+    );
+    return (
+      owners.find((owner) => this.agentManager.mayUseConnectedAccounts?.(owner) === false) ??
+      owners[0]
+    );
+  }
+
   private async executeSchedule(
     schedule: StoredSchedule,
     runId: string,
@@ -2233,6 +2255,7 @@ ${options.eventContext}`,
       };
       const created = await this.createAgent({
         kind: "mcp",
+        owner: this.scheduleRunOwner(schedule),
         // Authority was checked against the creator's ceiling just above.
         modeActor: INTERNAL_ACTOR,
         routingEntryOwner:
@@ -2414,4 +2437,12 @@ function formatScheduleProviderModel(
   config: Extract<ScheduleTarget, { type: "new-agent" }>["config"],
 ): string {
   return formatProviderModel(config.provider, config.model);
+}
+
+function withDeviceOwner(
+  current: readonly string[] | undefined,
+  added: string | undefined,
+): { deviceOwners?: string[] } {
+  if (!added) return current ? { deviceOwners: [...current] } : {};
+  return { deviceOwners: [...new Set([...(current ?? []), added])].slice(-64) };
 }

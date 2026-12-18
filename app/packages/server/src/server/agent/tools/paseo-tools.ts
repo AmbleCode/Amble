@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { pairedDeviceOwner } from "../agent-owner.js";
+import { guardConnectedAccountTools } from "../../../features/connections/device-access/index.js";
 import {
   hiddenMemoryToolNames,
   registerHostMemoryTool,
@@ -2206,7 +2208,11 @@ function createToolCatalog(
   }
 
   if (options.keyBroker && !options.voiceOnly) {
-    registerApiKeyTools({ registerTool, service: options.keyBroker, resolveCallerAgent });
+    registerApiKeyTools({
+      registerTool: guardConnectedAccountTools(registerTool, callerAgentId, agentManager),
+      service: options.keyBroker,
+      resolveCallerAgent,
+    });
   }
 
   registerTool(
@@ -2228,7 +2234,10 @@ function createToolCatalog(
     callerAgentId && agentManager.isManagerCoordinator?.(callerAgentId),
   );
   if (options.integrationContext && !options.voiceOnly && !managerCoordinator) {
-    registerIntegrationContextTools({ registerTool, service: options.integrationContext });
+    registerIntegrationContextTools({
+      registerTool: guardConnectedAccountTools(registerTool, callerAgentId, agentManager),
+      service: options.integrationContext,
+    });
   }
   if (!options.voiceOnly && !managerCoordinator)
     registerArtifactsTools({ registerTool, port: options.artifacts, callerAgentId });
@@ -4418,6 +4427,7 @@ function createToolCatalog(
       });
       const schedule = await scheduleService.createOrReplace({
         ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
+        deviceOwner: pairedDeviceOwner(resolveCallerAgent()?.owner)?.principalId,
         prompt: prompt.trim(),
         cadence: buildCronScheduleCadence({
           cron,
@@ -4961,7 +4971,10 @@ function createToolCatalog(
           : existing.target,
       );
       const schedule = await scheduleService.update(
-        updateInput,
+        {
+          ...updateInput,
+          deviceOwner: pairedDeviceOwner(resolveCallerAgent()?.owner)?.principalId,
+        },
         scope === "top-level" && !options.routingEntryOwner,
       );
 
@@ -5355,6 +5368,8 @@ function createToolCatalog(
     async ({ agentId: requestedAgentId, requestId, response }) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
       await protect.assertMayRespond(agentId, requestId, response);
+      if (callerAgentId && response.behavior !== "deny")
+        await agentManager.assertMaySpeakInto?.([resolveCallerAgent()?.owner], agentId);
       await respondToAgentPermission({
         agentManager,
         agentId,

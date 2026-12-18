@@ -43,6 +43,7 @@ function listedEntries(
           self: item.self,
           toggles: item.toggles,
           permissions: item.permissions,
+          connectedAccounts: item.connectedAccounts,
           pairedBy: item.pairedBy,
           pairedAt: item.pairedAt,
           lastSeenAt: item.lastSeenAt,
@@ -145,6 +146,9 @@ function RemotePairDeviceAccessForHost({
   const permissionsSupported = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.devicePermissions === true,
   );
+  const connectedAccountsSupported = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.deviceConnectedAccounts === true,
+  );
   const [message, setMessage] = useState("");
   const [messageIsError, setMessageIsError] = useState(false);
 
@@ -157,17 +161,31 @@ function RemotePairDeviceAccessForHost({
       includePairingFacts: true,
       ...(togglesSupported ? { includeToggles: true as const } : {}),
       ...(permissionsSupported ? { includePermissions: true as const } : {}),
+      ...(connectedAccountsSupported ? { includeConnectedAccounts: true as const } : {}),
     });
     if (generation.current !== current || refreshSequence.current !== sequence) return;
     if (result.action !== "list" || result.serverId !== serverId)
       throw new Error("CONNECTION_FAILED");
     setEntries(listedEntries(result).filter((entry) => includeUsers || entry.kind !== "user"));
     setLoadState("loaded");
-  }, [includeUsers, manage, permissionsSupported, serverId, togglesSupported]);
+  }, [
+    connectedAccountsSupported,
+    includeUsers,
+    manage,
+    permissionsSupported,
+    serverId,
+    togglesSupported,
+  ]);
 
   const setDevicePermissions = useCallback(
-    async (principalId: string, permissions: string[]) => {
-      await manage({ serverId, action: "set-permissions", principalId, permissions });
+    async (principalId: string, permissions: string[], connectedAccounts?: boolean) => {
+      await manage({
+        serverId,
+        action: "set-permissions",
+        principalId,
+        permissions,
+        ...(connectedAccounts === undefined ? {} : { connectedAccounts }),
+      });
     },
     [manage, serverId],
   );

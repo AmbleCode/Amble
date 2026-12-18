@@ -27,13 +27,23 @@ export function createRemotePairDeviceServices(
   const withToggles = async <P extends { id: string; label: string }>(principals: P[]) => {
     const features = useSessionStore.getState().sessions[serverId]?.serverInfo?.features;
     if (features?.deviceToggles !== true) return principals;
-    const listed = await managePairedOwnerHost({ serverId, action: "list", includeToggles: true });
+    const accounts = features.deviceConnectedAccounts === true;
+    const listed = await managePairedOwnerHost({
+      serverId,
+      action: "list",
+      includeToggles: true,
+      ...(accounts ? { includeConnectedAccounts: true as const } : {}),
+    });
     if (listed.action !== "list") throw new Error("OWNER_CONNECTION_UNAVAILABLE");
     return principals.map((principal) => {
       const item = listed.principals.find((entry) => entry.id === principal.id);
-      return item?.toggles
-        ? Object.assign({}, principal, { label: item.label, toggles: item.toggles })
-        : principal;
+      if (!item) return principal;
+      return Object.assign(
+        {},
+        principal,
+        item.toggles ? { label: item.label, toggles: item.toggles } : {},
+        accounts ? { connectedAccounts: item.connectedAccounts } : {},
+      );
     });
   };
   const state = async () => {

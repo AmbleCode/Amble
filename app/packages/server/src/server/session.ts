@@ -50,7 +50,7 @@ import {
 } from "../features/manager-suite/manager-host/index.js";
 import { createEventWorkflowPorts } from "../features/events-and-schedules/event-workflows/index.js";
 import { HostSettingsSession } from "./session/host-settings-session.js";
-import { SharedQueueSession } from "./session/shared-queue-session.js";
+import { SharedQueueSession, sharedQueuePromptTarget } from "./session/shared-queue-session.js";
 import { ScreenAskSession } from "../features/screen-ask/index.js";
 import { createConfiguredSourceWorker } from "../features/models/remote-models/index.js";
 import { PeerSession } from "./session/peer-session.js";
@@ -1634,13 +1634,28 @@ export class Session {
     );
   }
 
+  /** A paired device without the connected accounts stays out of chats that have them. */
+  private async assertDeviceMaySpeakInto(agentId: string): Promise<void> {
+    const sender = this.pairedDeviceStamp();
+    if (sender) await this.agentManager.assertMaySpeakInto?.([sender], agentId);
+  }
+
+  /** What `assertRemoteMessageAllowed` checks, for requests that put words into the chat. */
+  private async assertRemotePromptAllowed(agentId: string): Promise<void> {
+    await this.assertRemoteMessageAllowed(agentId);
+    await this.assertDeviceMaySpeakInto(agentId);
+  }
+
   /** Checked again at each turn start, so a retry or switch cannot outlive the sender's access. */
   private remoteTurnRunOptions(agentId: string, routingEntryBlocked: boolean): AgentRunOptions {
     if (!this.isRemote) return { routingEntryBlocked };
     return {
       routingEntryBlocked,
-      assertCanRun: () =>
-        this.assertRemoteTurnAllowed(this.agentManager.getAgent(agentId)?.config.provider),
+      assertCanRun: () => {
+        this.assertRemoteTurnAllowed(this.agentManager.getAgent(agentId)?.config.provider);
+        const sender = this.pairedDeviceStamp();
+        if (sender) this.agentManager.assertMaySpeakIntoLoaded?.([sender], agentId);
+      },
       // Restart recovery rechecks a paired sender; the host's own credential is not a pairing.
       ...(isLocalOwnerPrincipalId(this.principalId)
         ? { durableLocalOwner: true as const }
@@ -2826,13 +2841,14 @@ export class Session {
     });
     this.scheduleSession = new ScheduleSession({
       routingEntryBlocked: () => !this.isRoutingEntryOwner(),
+      deviceOwner: () => this.pairedDeviceStamp()?.principalId,
       supportsAt: () => this.supports(CLIENT_CAPS.scheduleAt),
       supportsAtReset: () => this.supports(CLIENT_CAPS.scheduleAtReset),
       captureRunCancellation: () => this.captureScheduleRunCancellation(),
       promptAuthority: () =>
         this.isRemote
           ? {
-              agent: (agentId) => this.assertRemoteMessageAllowed(agentId),
+              agent: (agentId) => this.assertRemotePromptAllowed(agentId),
               provider: (provider) => this.assertRemoteTurnAllowed(provider),
             }
           : null,
@@ -5315,7 +5331,23 @@ export class Session {
 
   private dispatchSharedQueueMessage(msg: SessionInboundMessage): Promise<void> | undefined {
     if (!SharedQueueSession.handles(msg.type)) return undefined;
-    return this.sharedQueueSession.handle(msg as Parameters<SharedQueueSession["handle"]>[0]);
+    const request = msg as Parameters<SharedQueueSession["handle"]>[0];
+    const target = sharedQueuePromptTarget(request);
+    if (!target) return this.sharedQueueSession.handle(request);
+    // The host sends a published or staged entry later, without this connection.
+    return this.assertDeviceMaySpeakInto(target).then(
+      () => this.sharedQueueSession.handle(request),
+      (error: unknown) =>
+        this.emit({
+          type: "rpc_error",
+          payload: {
+            requestType: request.type,
+            requestId: (request as { requestId: string }).requestId,
+            error: getErrorMessage(error),
+            code: "connected_accounts_denied",
+          },
+        }),
+    );
   }
 
   /** Sends one queued entry with this request's authority (explicit "send now"). */
@@ -5326,6 +5358,7 @@ export class Session {
     const { entry, prompt, activeTurnBehavior, signal } = input;
     this.admitLockedHostPrompt();
     this.assertAgentProviderAllowed(entry.agentId);
+    await this.assertDeviceMaySpeakInto(entry.agentId);
     const messageId = `shared:${entry.sourceId}:${entry.id}`;
     const send = async () => {
       const remoteRunOptions = this.remoteTurnRunOptions(entry.agentId, routingEntryBlocked);
@@ -6032,7 +6065,11 @@ export class Session {
     }
     if (msg.type !== "integrations.context.read.request") return undefined;
     const signal = this.delivery.requestSignal;
-    return readIntegrationContext(this.integrationContext, msg.url, signal).then((result) => {
+    const integrationContext =
+      this.agentManager.mayUseConnectedAccounts?.(this.pairedDeviceStamp()) === false
+        ? undefined
+        : this.integrationContext;
+    return readIntegrationContext(integrationContext, msg.url, signal).then((result) => {
       if (!signal.aborted && !this.isCleanedUp)
         this.emit({
           type: "integrations.context.read.response",
@@ -9492,7 +9529,7 @@ export class Session {
     const prompt = buildAgentPrompt(promptText, images, attachments);
 
     try {
-      await this.assertRemoteMessageAllowed(agentId);
+      await this.assertRemotePromptAllowed(agentId);
       this.noteBrowserRequester(agentId);
       const remoteRunOptions = this.remoteTurnRunOptions(agentId, routingEntryBlocked);
       const taskMode = runOptions?.taskMode;
@@ -11009,6 +11046,8 @@ export class Session {
     answeredBy,
   }: Extract<SessionInboundMessage, { type: "agent_permission_response" }>): Promise<void> {
     try {
+      // Approving, or answering a question, steers the chat like a message does. Denying is free.
+      if (response.behavior !== "deny") await this.assertDeviceMaySpeakInto(agentId);
       // Site sign-in prompts carry credentials in the response; they never reach the provider
       // path, logs or the echo below.
       const sitePrompt = await this.agentManager.respondSitePrompt(agentId, requestId, response, {
@@ -15419,6 +15458,7 @@ export class Session {
 
     const agentId = resolved.agentId;
     try {
+      await this.assertDeviceMaySpeakInto(agentId);
       const { prompt, uploadedImages } = await resolveAgentPrompt({
         paseoHome: this.paseoHome,
         text: msg.text,
@@ -15725,7 +15765,7 @@ export class Session {
       // Host-owned fail-closed gate: refuse a remote prompt to a locked host when the
       // opt-in is off, before building a prompt or touching a provider.
       this.admitLockedHostPrompt();
-      await this.assertRemoteMessageAllowed(agentId);
+      await this.assertRemotePromptAllowed(agentId);
       this.noteBrowserRequester(agentId, msg.sourceAgentId);
       // A follow-up from another agent carries no mode actor on this host; refusing it here
       // tells the sender instead of dropping the queued message at dispatch.

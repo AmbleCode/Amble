@@ -13,7 +13,7 @@ import { permissionItems } from "@/devices/permission-names";
 import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import { entryKey, type PairedEntry } from "./batch-access";
 import { AccessDetails, type AccessItem, type DeviceFact } from "./access-details";
-import { EditableAccess } from "./access-editor";
+import { connectedAccountsItems, EditableAccess } from "./access-editor";
 import { toggleStates } from "./device-toggles";
 import { EMPTY_STATUS_DOT, STATUS_DOTS, type StatusDotTone } from "./status-dot";
 
@@ -72,7 +72,11 @@ export interface PairedDeviceRowProps {
   change?: (entry: PairedEntry) => void;
   edit?: (entry: PairedEntry) => void;
   /** Resolves true once the computer has taken the change. */
-  savePermissions?: (principalId: string, permissions: string[]) => Promise<boolean>;
+  savePermissions?: (
+    principalId: string,
+    permissions: string[],
+    connectedAccounts?: boolean,
+  ) => Promise<boolean>;
 }
 
 function accessBadge(entry: PairedEntry, t: TFunction): string {
@@ -93,9 +97,10 @@ function accessItems(
 ): AccessItem[] {
   if (entry.kind === "user")
     return [{ label: `${t("deviceList.appOnly")} · ${entry.app}`, allowed: true }];
-  if (entry.toggles) return toggleStates(entry.toggles, t);
+  const accounts = connectedAccountsItems(entry.connectedAccounts, t);
+  if (entry.toggles) return [...toggleStates(entry.toggles, t), ...accounts];
   // A connected device reports what it holds; an offline Full Access one holds the owner set.
-  return permissionItems(heldPermissions(entry, sessions), t);
+  return [...permissionItems(heldPermissions(entry, sessions), t), ...accounts];
 }
 
 function heldPermissions(
@@ -246,6 +251,7 @@ export function PairedDeviceRow(props: PairedDeviceRowProps) {
           id={entry.id}
           name={entry.label}
           held={heldPermissions(entry, sessions)}
+          connectedAccounts={entry.connectedAccounts}
           busy={busy}
           save={props.savePermissions}
           facts={deviceFacts(entry, t)}
