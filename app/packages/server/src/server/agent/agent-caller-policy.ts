@@ -427,6 +427,7 @@ export function createAgentCallerPolicy(input: CreateAgentCallerPolicyInput): Ag
             provider: target.provider,
             cwd,
             modeId: ownerSelectedMode,
+            providerOptions: resolvedOptions,
             availableModes: target.availableModes,
           });
     await assertTargetWithinCeiling(

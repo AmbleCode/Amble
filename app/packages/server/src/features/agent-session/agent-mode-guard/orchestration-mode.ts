@@ -40,12 +40,19 @@ export function assertOrchestrationMode(input: {
   modeId?: string;
   modes?: readonly GuardMode[];
   unattended: boolean;
+  /** The provider keeps a hard approval/command floor in its unattended mode. */
+  unattendedCommandFloor?: boolean;
 }): void {
-  const tier =
-    input.modeId && input.modes?.some((mode) => mode.id === input.modeId)
-      ? input.unattended
-        ? 1
-        : requestedTier(input.modeId, input.modes)
+  // An option-carried unattended mode (for example OpenCode auto_accept with
+  // the Build agent) is effective tier 1 even when its mode id carries a less
+  // permissive declaration. It is only allowed at Full on a provider whose
+  // unattended runtime keeps the dangerous-command floor.
+  const tier = input.unattended
+    ? input.level === "full" && input.unattendedCommandFloor === true
+      ? 1
+      : 0
+    : input.modeId && input.modes?.some((mode) => mode.id === input.modeId)
+      ? requestedTier(input.modeId, input.modes)
       : 0;
   if (tier < MINIMUM_TIER[input.level])
     throw new Error(
