@@ -25,6 +25,7 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { useIntegrationConnections } from "@/desktop/hooks/use-integration-connections";
 import { ChannelAgentSection } from "@/features/chat-agents/channel-agent";
 import { A2ASection } from "@/features/chat-agents/a2a-channel";
+import { ExternalBotsSection } from "@/features/agent-session/bots/external-connector";
 import { SlackAgentSection } from "@/features/chat-agents/slack-agent";
 import {
   AppMarkTile,
@@ -1743,6 +1744,7 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
       <SlackAgentSection serverId={serverId} />
       <ChannelAgentSection serverId={serverId} />
       <A2ASection serverId={serverId} />
+      <ExternalBotsSection serverId={serverId} />
     </SettingsSection>
   );
 
