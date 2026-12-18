@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 package com.swmansion.enriched.markdown.spans
 
 import android.content.Context
@@ -20,6 +21,8 @@ class LinkSpan(
   val recognizedLink: Boolean = false,
   // Syntax context for recognized inline-code links is independent of typography.
   private val recognizedInlineCodeLink: Boolean = false,
+  // A code-only run keeps the code span's colour, font and background; only the tap stays.
+  private val preserveCodeStyle: Boolean = false,
 ) : ClickableSpan() {
   @Volatile
   private var longPressTriggered = false
@@ -45,6 +48,7 @@ class LinkSpan(
   }
 
   override fun updateDrawState(textPaint: TextPaint) {
+    if (preserveCodeStyle) return
     super.updateDrawState(textPaint)
 
     val variant = styleCache.resolvedVariantForUrl(url)
