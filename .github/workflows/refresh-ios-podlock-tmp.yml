@@ -46,8 +46,9 @@ jobs:
         run: |
           set -euo pipefail
           export EVIDENCE="$RUNNER_TEMP/amble-ios-evidence"
+          export BUNDLE_PATH="$RUNNER_TEMP/amble-ruby-gems"
           echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
-          echo "BUNDLE_PATH=$RUNNER_TEMP/amble-ruby-gems" >> "$GITHUB_ENV"
+          echo "BUNDLE_PATH=$BUNDLE_PATH" >> "$GITHUB_ENV"
           mkdir -p "$EVIDENCE"
           bundle install --jobs 4 --retry 0 > "$EVIDENCE/ruby-install.log" 2>&1
           bundle exec pod --version > "$EVIDENCE/pod-version.log" 2>&1
