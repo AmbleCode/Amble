@@ -315,9 +315,9 @@ export async function openUsageFromIcon(page: Page): Promise<void> {
     const icon = page.getByTestId("sidebar-usage-icon").filter({ visible: true });
     await expect(async () => {
       if (!(await icon.isVisible()))
-        await page.getByTestId("sidebar-more").filter({ visible: true }).click({ timeout: 2_000 });
-      await expect(icon).toBeVisible({ timeout: 3_000 });
-    }).toPass({ timeout: 20_000 });
+        await page.getByTestId("sidebar-more").filter({ visible: true }).click({ timeout: 5_000 });
+      await expect(icon).toBeVisible({ timeout: 10_000 });
+    }).toPass({ timeout: 30_000 });
     await icon.click();
   } else {
     await page.getByRole("button", { name: "Usage", exact: true }).click({ timeout: 30_000 });

@@ -329,6 +329,9 @@ test.describe("Workspace archive undo", () => {
     const worktree = await seedWorktree(page, "archive-undo-hold");
 
     await archiveFromRowButton(page, worktree.workspaceId);
+    // Freeze the six-second window before moving the pointer: on a loaded runner the real clock
+    // can otherwise expire the toast while Playwright is still hovering it.
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1);
     await page.getByTestId("workspace-archived-toast").hover({ position: { x: 8, y: 8 } });
     await undoButton(page).hover();
     await outlastUndoWindow(page);
