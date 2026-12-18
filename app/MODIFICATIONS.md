@@ -2330,6 +2330,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/terminal/agent-hooks/claude/claude.test.ts`
 - `packages/server/src/terminal/agent-hooks/codex/codex.test.ts`
 - `packages/server/src/terminal/agent-hooks/opencode/opencode-plugin.ts`
+- `packages/server/src/terminal/agent-hooks/provider-registry.test.ts`
+- `packages/server/src/terminal/agent-hooks/provider-registry.ts`
+- `packages/server/src/terminal/agent-hooks/terminal-agent-hook-setting.test.ts`
 - `packages/server/src/terminal/headless-terminal.ts`
 - `packages/server/src/terminal/paseo-cli-path.ts`
 - `packages/server/src/terminal/terminal-manager-factory.ts`

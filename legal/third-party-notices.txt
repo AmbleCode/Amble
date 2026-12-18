@@ -34,6 +34,16 @@ rendering and copy handling by derrickzhde (derrickzhde/paseo) are included unde
 Apache-2.0 and were changed by Amble. The Paseo copyright and Apache license
 reproduced below apply. No additional NOTICE file was identified for these paths.
 
+HERDR — Apache License, Version 2.0
+Source: https://github.com/herdrdev/herdr (v0.9.5, commit 2ecf19a92fc3a7fff75b6ce3655ef04f4625ec01)
+Agent detection manifests, rule engine logic and the Grok hook layout in
+app/packages/server/src/terminal/agent-detection/ and
+app/packages/server/src/terminal/agent-hooks/grok/ are copied from or adapted from Herdr and
+changed by Amble. The copied file list, changes and licence text are recorded in
+app/packages/server/src/terminal/agent-detection/herdr/NOTICE.md and
+app/packages/server/src/terminal/agent-detection/herdr/LICENSE-Apache-2.0.
+The Apache-2.0 license text is reproduced below under PASEO.
+
 GET-BB/BB — MIT License
 Source: https://github.com/get-bb/bb
 Revision: feac1ee3f2bd688486932c96b30e91faefe5bd5f
