@@ -1,13 +1,16 @@
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
+import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
 import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
+import { chatExportResources } from "./chat-export";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
@@ -22,13 +25,17 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
+import { browserPressGuardResources } from "./browser-press-guard";
+import { browserPageResources } from "./browser-page";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
 import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
+import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
 import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
@@ -42,8 +49,11 @@ export const esLocalePorted = {
   workspaceCleanup: workspaceCleanupResources["es"],
   botsPets: botsPetsResources["es"],
   chatHistory: chatHistoryResources["es"],
+  attachmentReader: attachmentReaderResources["es"],
   botsPersonMemory: botsPersonMemoryResources["es"],
   botsCheckIns: botsCheckInsResources["es"],
+  botsReviewDelegate: botsReviewDelegateResources["es"],
+  chatExport: chatExportResources["es"],
   activityAnswer: activityAnswerResources["es"],
   botsAppMemory: botsAppMemoryResources["es"],
   botsAskLog: botsAskLogResources["es"],
@@ -55,6 +65,7 @@ export const esLocalePorted = {
   botCurator: botsHermesResources["es"].curator,
   botImport: botsHermesResources["es"].import,
   scheduleRunOn: scheduleRunOnResources["es"],
+  setupWalkthrough: setupWalkthroughResources["es"],
   botsActions: botsActionsResources["es"],
   dependencyAlerts: dependencyAlertsResources["es"],
   publicLinks: publicLinkResources["es"],
@@ -65,7 +76,10 @@ export const esLocalePorted = {
   botsLearning: botsLearningResources["es"],
   botsTeach: botsTeachResources["es"],
   agentBrowserPreview: agentBrowserPreviewResources["es"],
+  agentDesktopPreview: agentDesktopPreviewResources["es"],
   browserAgentAccess: browserAgentAccessResources["es"],
+  browserPressGuard: browserPressGuardResources["es"],
+  browserPage: browserPageResources["es"],
   botsKnowledge: botsKnowledgeResources["es"],
   botsSettings: botsSettingsResources["es"],
   helpCenter: {
@@ -92,136 +106,6 @@ export const esLocalePorted = {
       recovery: "Solución de problemas y soporte",
     },
     articles: {
-      bot: {
-        title: "Inicia una conversación con un especialista de Bots",
-        text: "Bots son los agentes siempre activos de Amble: dale una tarea a un agente y repartirá el trabajo y lo gestionará automáticamente en segundo plano. La página Bots también es la vista de especialistas y documentos de Amble. Un especialista mantiene su identidad, instrucciones y referencias autorizadas separadas de la tarea que escribes.",
-        steps: [
-          "Abre Bots desde la navegación principal y elige un especialista en BOTS. Su compositor de inicio usa el equipo seleccionado y las opciones de modelo/perfil disponibles.",
-          "Usa el signo más de la fila del especialista o Nuevo chat en línea para iniciar el borrador de la siguiente conversación de ese especialista. El signo más junto al encabezado BOTS crea un especialista nuevo y abre sus ajustes.",
-          "Da un nombre a un especialista nuevo o sin nombre en sus ajustes antes de iniciar un chat. Revisa sus instrucciones, modelo y referencias sin descartar el borrador actual.",
-          "Escribe la solicitud y envíala explícitamente. Las sugerencias y las solicitudes de página preparadas son borradores hasta que las envíes. Chats recientes vuelve a las conversaciones existentes.",
-        ],
-        recovery:
-          "Si el modelo, el equipo o la concesión seleccionados no están disponibles, sigue su guía de configuración o acceso. Cambiar de especialista conserva los borradores y no detiene el trabajo que ya se ejecuta en el host.",
-      },
-      "bot-settings": {
-        title: "Configura un especialista y sus herramientas",
-        text: "Los ajustes del especialista definen la guía y los destinos preferidos. Las preferencias del dispositivo no son permisos del host, y elegir un modelo no lo ejecuta.",
-        steps: [
-          "Abre los ajustes del especialista para editar su nombre, instrucciones, Espacios autorizados y destino predeterminado. Comprueba el especialista seleccionado antes de guardar.",
-          "Elige un modelo/perfil directo disponible para ese especialista. Revisa la solicitud de concesión del primer mensaje al crear su conversación canónica.",
-          "En los controles de Herramientas de Bots, inspecciona las herramientas registradas y sus decisiones independientes de Activado y Preguntar primero. Gestionar herramientas registradas abre los ajustes de Herramientas existentes del equipo seleccionado.",
-        ],
-        recovery:
-          "La compatibilidad de las herramientas gestionadas depende del proveedor y de la sesión actual del host. Un interruptor guardado o una herramienta detectada no demuestran su aplicación ni establecen una suscripción a eventos. Los permisos normales de shell, red y escritorio del proveedor conservan sus propios controles.",
-      },
-      spaces: {
-        title: "Organiza Espacios y páginas",
-        text: "Los Espacios organizan las páginas de Bots y su jerarquía. Las notas locales son datos del dispositivo y permanecen independientes del inicio de sesión en la nube; no se comparten automáticamente con un equipo.",
-        steps: [
-          "Abre Espacios en Bots y selecciona un Espacio. Usa sus controles existentes de búsqueda, orden y cuadrícula/lista para encontrar una página, o crea una página en la jerarquía deseada.",
-          "Abre una página en el editor enfocado. Edita su contenido enriquecido o su código fuente con los controles disponibles, y conserva cualquier aviso de guardado o conflicto antes de salir.",
-          "Usa una conversación de página cuando quieras que un agente trabaje con esa página. Revisa las referencias seleccionadas y la solicitud preparada antes de enviar.",
-          "Usa la exportación Markdown de la página o la copia de seguridad/importación revisada del dispositivo en los ajustes de Bots cuando necesites una copia. Los datos importados del dispositivo no transmiten acceso al host.",
-        ],
-        recovery:
-          "Si falla el guardado, mantén el editor abierto y usa su reintento, exportación o recuperación de conflictos. Una página local visible no demuestra que un equipo la haya recibido.",
-      },
-      "bot-pages": {
-        title: "Vincula un Espacio y comparte una página",
-        text: "Vincular un Espacio crea metadatos vacíos del Espacio en el equipo seleccionado. Solo Compartir transfiere una página de forma explícita; después, los borradores locales y las versiones del equipo pueden diferir.",
-        steps: [
-          "Usa la acción de vinculación con el equipo del Espacio y verifica el equipo y el Espacio deseados. Las acciones del host requieren conexión y acceso actual.",
-          "Elige explícitamente la acción Compartir de la página cuando quieras transferirla. Revisa la página y cualquier concesión de lectura/escritura a través del propietario existente.",
-          "Cuando entren en conflicto las versiones del dispositivo y del equipo, abre la comparación, inspecciona ambos borradores y confirma la versión deseada. Conserva la revisión exacta y la asociación de Espacio que muestra la revisión.",
-          "Revisa las propuestas de página del agente antes de aprobar cambios. Una respuesta de revisión perdida o agotada debe inspeccionarse mediante su identidad de recuperación conservada, no reproducirse como una edición nueva.",
-        ],
-        recovery:
-          "Actualizar conserva los borradores locales sin guardar. Una lectura sin conexión o denegada no demuestra que se haya eliminado una página compartida. Vuelve a conectar o pregunta al propietario y, después, inspecciona las versiones actuales antes de sobrescribir.",
-      },
-      "bot-knowledge": {
-        title: "Revisa memorias y propuestas de aprendizaje",
-        text: "La utilidad Memoria e investigación de Bots muestra el conocimiento autorizado para la conversación seleccionada. Las memorias y las preferencias de aprendizaje son límites superiores; el host posee el acceso y la ejecución reales.",
-        steps: [
-          "Abre Memoria e investigación y selecciona el equipo, la conversación y el especialista deseados. Comprueba el contexto exacto antes de leer o editar una memoria.",
-          "Usa acciones explícitas de editar, guardar o recuperar memoria. Recuperar prepara una solicitud sin enviar; no envía un mensaje en silencio.",
-          "Revisa las pruebas de aprendizaje capturadas y la propuesta inmutable antes de aprobar una memoria o habilidad. Abrir un resumen de proyecto o una revisión de importación de habilidades no lo guarda ni lo instala.",
-          "Usa los controles existentes Guardar, Previsualizar y Aplicar del propietario del destino. Publicar una habilidad aprobada es una acción revisada distinta de recopilar pruebas.",
-        ],
-        recovery:
-          "Ante revisiones desactualizadas, pérdida de acceso o una escritura incierta, conserva el borrador e inspecciona el estado actual del host antes de reintentar. Activar el aprendizaje más tarde no incorpora retroactivamente el historial anterior.",
-      },
-      "bot-research": {
-        title: "Run or prepare Bots research",
-        text: "La investigación conserva la pregunta, los registros de fuentes citadas, las limitaciones y el resultado real junto con la conversación seleccionada. Abrir Investigación no inicia ningún modelo, servicio de búsqueda ni monitorización.",
-        steps: [
-          "Abre Memoria e investigación > Investigación. Escribe la pregunta y revisa las consultas públicas, las URL de origen y la aceptación de memoria.",
-          "Donde se admita el ejecutor dedicado, selecciona su modelo de investigación apto y un servicio de búsqueda registrado existente. Esta elección es independiente del modelo de chat habitual del especialista.",
-          "Usa Ejecutar explícitamente, o Preparar en el chat para preparar una solicitud sin enviar mediante la conversación existente. Gestionar servicio de búsqueda abre el propietario normal de configuración de Herramientas del host.",
-          "Lee el resumen capturado, los títulos/URL/extractos de las fuentes, las limitaciones y el resultado parcial, fallido o cancelado. Las referencias de fuentes son pruebas informadas, no una garantía independiente de que cada afirmación sea correcta.",
-        ],
-        recovery:
-          "Si la búsqueda nativa no está disponible, usa las URL públicas explícitas ofrecidas o la guía de configuración. La detección de herramientas por sí sola no crea una suscripción a eventos continua ni un servicio de monitorización. Los resultados desconocidos se inspeccionan; no se vuelven a ejecutar automáticamente en otro modelo.",
-      },
-      tools: {
-        title: "Elige Herramientas o Herramientas del espacio de trabajo",
-        text: "La superficie de ajustes Herramientas separa las herramientas MCP del ámbito del equipo de las Herramientas del espacio de trabajo nativas. Sus paneles con búsqueda tienen listas, búsqueda y expansión independientes.",
-        steps: [
-          "Abre Configuración > equipo seleccionado > IA y agentes > Herramientas. Revisa las herramientas registradas guardadas, el Diagnóstico de conexión y el Registro de herramientas del equipo encima de los paneles de detección.",
-          "Usa el panel Herramientas para una conexión MCP ofrecida o una configuración personalizada/pegada. Agregar abre el editor existente; revisa la configuración, la compatibilidad del proveedor y la confianza antes de guardar.",
-          "Usa Herramientas del espacio de trabajo para Tareas, Tablero, Entornos y Limpieza nativos donde el host los admita. Selecciona explícitamente un espacio de trabajo permitido; esta selección no cambia tu espacio de trabajo activo.",
-          "Busca o contrae cualquiera de los paneles de forma independiente. Agregar en Herramientas del espacio de trabajo abre su formulario existente de conexión, estado o receta; no guarda, ejecuta un comando ni concede acceso.",
-        ],
-        recovery:
-          "La configuración MCP del agente no establece una conexión nativa con Jira/Linear. Los hosts sin conexión, denegados y no compatibles tienen recuperaciones distintas; usa el estado que muestra la función real.",
-      },
-      tasks: {
-        title: "Usa Tareas de Jira o Linear",
-        text: "Tareas nativo usa las conexiones guardadas de Jira o Linear del equipo seleccionado. Es independiente de la configuración MCP de solo lectura de un agente, y la selección de proyecto/equipo del proveedor permanece dentro de Tareas.",
-        steps: [
-          "Abre Herramientas del espacio de trabajo > Tareas donde se ofrezca. Usa Agregar para abrir el formulario existente de conexión nativa y completa su configuración explícita y su flujo de guardado.",
-          "Cuando el host esté en línea, tu acceso de gestión/escritura cumpla los requisitos y haya una fuente nativa de Jira o Linear configurada, abre Tareas desde el menú + del espacio de trabajo o el panel de pestaña Nueva en cualquiera de los dos modos de interfaz.",
-          "Elige la fuente y el proyecto/equipo del proveedor en Tareas. Lee la lista de incidencias y sus detalles y, después, revisa cualquier acción de crear, editar, cambiar de estado o vincular incidencia antes de enviarla.",
-          "Para una operación pendiente o incierta del proveedor, inspecciona el diario de operaciones conservado y su recuperación. No crees incidencias ni conexiones duplicadas para sustituir un resultado desconocido.",
-        ],
-        recovery:
-          "Las fuentes tienen actualmente el ámbito del equipo; Amble no infiere una conexión de proyecto a gestor de tareas desde el espacio de trabajo actual. Si Tareas no aparece, comprueba los metadatos de la fuente nativa, la capacidad del host, la conexión y los permisos.",
-      },
-      board: {
-        title: "Planifica el trabajo con el Tablero del espacio de trabajo",
-        text: "El Tablero registra el estado de planificación manual del proyecto. El estado o la nota de progreso de una tarjeta no demuestran que un agente, script, test o tarea vinculada haya terminado.",
-        steps: [
-          "Abre Herramientas del espacio de trabajo > Tablero del espacio de trabajo para el espacio/proyecto deseado. Usa Agregar para enfocar el formulario existente Agregar estado cuando quieras una columna nueva.",
-          "Usa el estado de una tarjeta, Mover arriba/Mover abajo, la nota de progreso y los controles Abrir. Sin asignar conserva su nota de progreso guardada cuando una tarjeta no tiene columna de estado.",
-          "Usa las acciones explícitas Cambiar nombre, Mover a la izquierda/derecha o Eliminar columna. Eliminar un estado no vacío requiere seleccionar un estado de reemplazo.",
-          "Si se admite, activa Vincular actualizaciones de tareas y elige Comprobar tareas vinculadas. Elige una transición y confirma su revisión antes de Actualizar tarea vinculada; cambiar solo una columna del tablero no realiza esa transición del proveedor.",
-        ],
-        recovery:
-          "Si hay un conflicto de revisión, conserva tu nota local y revisa la instantánea actualizada del host antes de volver a guardar. Una actualización fallida de una tarea vinculada deja el estado del tablero sin cambios.",
-      },
-      environments: {
-        title: "Revisa y ejecuta una receta de entorno del espacio de trabajo",
-        text: "Entornos gestiona una receta explícita del espacio de trabajo y su tiempo de ejecución. Requiere la capacidad actual del host y autoridad de gestión/escritura; abrir el panel por sí solo no aprovisiona nada.",
-        steps: [
-          "Abre Herramientas del espacio de trabajo > Entorno de desarrollo para el equipo, proyecto y espacio de trabajo deseados. Agregar muestra el editor de recetas existente.",
-          "Edita y valida la receta JSON real, guárdala a través de su propietario y solicita una revisión del comando. Editar invalida la revisión anterior; un JSON no válido no puede enviar una receta válida anterior.",
-          "Lee el comando revisado exacto y usa Ejecutar comando revisado solo cuando quieras su efecto. La revisión en sí no ejecuta nada.",
-          "Usa las acciones explícitas Conectar o Abrir espacio de trabajo del entorno tras un resultado confirmado del tiempo de ejecución. Las conexiones guardadas de Amble y la revisión de autenticación/clave de host SSH conservan sus propietarios existentes.",
-        ],
-        recovery:
-          "Si se pierde la respuesta, Actualiza e inspecciona el tiempo de ejecución. Reintentar la entrega del comando revisado reutiliza la identidad de revisión/operación original cuando se ofrece; Destruir conserva su confirmación destructiva. No inicies automáticamente un Crear de reemplazo.",
-      },
-      cleanup: {
-        title: "Revisa la limpieza del espacio de trabajo",
-        text: "La limpieza del espacio de trabajo analiza y revisa candidatos a través de su propietario existente en el host. Una lista de candidatos no es permiso para archivar o eliminar trabajo activo.",
-        steps: [
-          "Abre Herramientas del espacio de trabajo > Limpieza del espacio de trabajo para el proyecto deseado. Comprueba el equipo, el proyecto y los motivos de protección actuales.",
-          "Ejecuta el análisis ofrecido, inspecciona los detalles de los candidatos y selecciona solo el trabajo que quieras limpiar.",
-          "Revisa los efectos propuestos exactos y completa la confirmación de archivo existente. Conserva el trabajo activo, los borradores y los recursos protegidos con sus propietarios existentes.",
-        ],
-        recovery:
-          "Si cambian el ámbito, el acceso o el estado de los candidatos, actualiza y revisa de nuevo. Limpieza tiene una acción Abrir en lugar de un formulario Agregar, y no es un flujo automático de fusión ni de eliminación de ramas.",
-      },
       overview: {
         title: "Cómo funciona Amble",
         text: "Amble conecta el trabajo del proyecto, las conversaciones con IA y las apps en vivo. Un equipo aloja los archivos y los procesos; un dispositivo conectado muestra el trabajo que su propietario te ha permitido usar.",
@@ -235,27 +119,27 @@ export const esLocalePorted = {
           "¿Eres nuevo en Amble? Abre el recorrido opcional de abajo. Puedes cerrarlo y volver a tu trabajo; las elecciones explícitas de configuración las gestionan sus ajustes existentes.",
       },
       navigation: {
-        title: "Oriéntate en Amble",
-        text: "Proyectos es el lugar para encontrar proyectos y apps compartidas. Actividad te ayuda a volver al trabajo que necesita atención. Configuración distingue este dispositivo de un equipo seleccionado.",
+        title: "Find your way around Amble",
+        text: "Projects is home for projects and shared apps. Activity shows work that needs attention, and Settings separates this device from each connected computer.",
         steps: [
-          "Usa la búsqueda de Proyectos y sus filtros de equipo o proyecto para encontrar trabajo. Si falta un elemento guardado, comprueba los filtros y la vista de trabajo archivado antes de crear otro proyecto.",
-          "Abre la conversación, la app o la pestaña de apoyo de un espacio de trabajo. En Simplificada, abre Herramientas de desarrollo para controles avanzados del espacio de trabajo; Completa mantiene más controles visibles.",
-          "En un teléfono, usa el menú principal para volver a Proyectos y las acciones Archivos o herramientas del espacio de trabajo para las vistas de apoyo. La vista previa de la app tiene su propio regreso a Agente.",
-          "Usa el menú ? para Ayuda, notas de la versión, diagnósticos y notificación de problemas. Los atajos de teclado aparecen en los dispositivos que los admiten.",
+          "Use Projects search and filters to find work. If something is missing, check the computer filter, Archived in the Projects header and archived work before creating another copy.",
+          "Open a workspace's conversation, app or supporting tab. Use the header and workspace menus for previews, scripts, Share app and other actions.",
+          "On a phone, the sidebar floats at the bottom with Home, Bots and More. More opens search, settings, help and other pages not shown in the bar.",
+          "Use the ? menu for Help & support, release notes, diagnostics and GitHub. Shared chats you joined appear under Shared in the sidebar while they are live.",
         ],
         recovery:
-          "Cambiar de vista no significa detener su trabajo. Usa la acción de detener propia de la app, el agente o el terminal cuando quieras terminarlo.",
+          "Switching a view does not stop its work. Use the app, agent or terminal's own Stop action when you intend to end it.",
       },
       interface: {
-        title: "Choose Simplified or Full",
-        text: "Configuración > Apariencia > Interfaz cambia cuánto detalle del espacio de trabajo se muestra en este dispositivo. No concede acceso de desarrollo ni cambia los permisos del equipo conectado.",
+        title: "Change appearance and layout",
+        text: "Settings > Appearance changes how Amble looks on this device: theme, fonts, text sizes, content width and where status pills sit.",
         steps: [
-          "Elige Simplificada para pasar de Proyectos a la conversación, la vista previa y el uso compartido, con las herramientas de desarrollo disponibles mediante un desplegable.",
-          "Elige Completa para el espacio de trabajo más denso y sus herramientas de apoyo visibles. Ambas presentaciones usan los mismos destinos de publicación compatibles con el host.",
-          "Usa Apariencia y Diseño para ajustar la interfaz, el ancho del contenido y las preferencias de paneles. Las elecciones guardadas pertenecen a sus controles de ajustes existentes.",
+          "Open Settings > Appearance and choose a theme such as Light, Dark, System or a named theme.",
+          "Adjust interface, content and code fonts and sizes. Use the preview to check reading size before you keep it.",
+          "In Layout, change content width and choose whether pills sit above the message box or at the top of the chat.",
         ],
         recovery:
-          "Una acción que falta puede requerir un equipo conectado, una capacidad aplicable o un permiso. Cambiar la Interfaz no puede suplir esos requisitos.",
+          "Appearance only changes this device. A missing control or one that needs a connected computer stays unavailable; connect the computer or check its settings instead.",
       },
       account: {
         title: "¿Necesito una cuenta de Amble?",
@@ -269,51 +153,87 @@ export const esLocalePorted = {
           "Los servicios respaldados por la cuenta pueden tener sus propios requisitos de inicio de sesión y plan. Si el servicio de cuenta no está disponible, usa el trabajo local compatible y la recuperación que muestre ese servicio.",
       },
       walkthrough: {
-        title: "Abre o cierra el recorrido opcional",
-        text: "El recorrido es una introducción y guía de configuración opcionales. Está disponible en Ayuda y en Configuración > Soporte > Acerca de > Abrir guía.",
+        title: "Open the setup walkthrough",
+        text: "The setup walkthrough is a full-window guide for this computer. It covers appearance, device name, providers, projects, orchestration, plugins and smartphone pairing on desktop.",
         steps: [
-          "Elige Recorrido opcional abajo cuando quieras orientación. La primera sesión en Proyectos también puede ofrecer ¿Necesitas una guía? Mostrar esa oferta no abre la guía.",
-          "Lee las lecciones a tu ritmo. La conexión, los permisos, el nombre del equipo y la configuración del agente usan sus controles existentes cuando corresponde.",
-          "Elige Saltar al vídeo para llegar a la lección final si se ofrece. La reproducción de vídeo es explícita y las instrucciones escritas siguen disponibles.",
-          "Elige Cerrar guía para salir, o Abrir Amble al final para volver mediante el inicio normal de Proyectos o del trabajo seleccionado.",
+          "On a fresh desktop install, setup can open automatically when there are no projects. Reopen it from Help & support > Optional walkthrough or Settings > Support > About > Open guide.",
+          "Name this device or computer when asked, or choose Keep current name. The name is how other devices see it when connecting.",
+          "Move through the steps with Continue, or choose Skip setup to close it. On desktop, open the step counter to jump to any step.",
+          "Choose Finish on the last step or close setup with its close button. Saved choices stay, and skipping setup does not undo them.",
         ],
         recovery:
-          "Si la guía no se puede cargar, usa su acción Reintentar o Cerrar guía. Cerrar no deshace las elecciones de configuración que guardaste explícitamente.",
+          "If setup cannot load, use Retry or close it. Skipping setup leaves your saved connections and projects unchanged, and you can reopen it later from Help or About.",
+      },
+      phone: {
+        title: "Use Amble on your phone",
+        text: "The phone app connects to your computers and adds phone-only controls. Its sidebar floats at the bottom with Home, Bots and More.",
+        steps: [
+          "Open Home or Bots to switch between computers and agents. Use More for search, settings, help and the pages not shown in the floating bar.",
+          "Use the camera to scan a pairing QR code or attach photos. Quote a message to reply to it, and copy a picture from chat when offered.",
+          "Open Settings > This device > General and turn on App lock to require Face ID, fingerprint or passcode after a minute away.",
+          "On supported phones, add the Amble widget for shortcuts and follow an agent's reply from the Lock Screen or Dynamic Island with Live Activity.",
+        ],
+        recovery:
+          "If the phone cannot connect, check that Amble is running on the computer, both devices have network access and the pairing is still allowed. Signing in again does not restore access that the owner revoked.",
+      },
+      desktop: {
+        title: "Use the desktop app in the tray",
+        text: "On desktop, Amble can keep running when its window is closed and offer Quick Ask from any app.",
+        steps: [
+          "In the selected computer's Settings, turn on Keep running when the window is closed. Amble stays in the tray or menu bar so notifications still arrive; quit from its icon.",
+          "Set or change the Quick Ask shortcut in the same desktop settings. Press it anywhere to ask a question; Enter asks and Esc closes the box.",
+          "Reopen Amble from its tray or menu bar icon. Windows you moved reopen where you left them.",
+        ],
+        recovery:
+          "If Quick Ask does not open, another app may use the shortcut; choose another one in settings. If the tray icon is missing, check whether keeping Amble running was turned off.",
       },
       connect: {
-        title: "Conecta un equipo",
-        text: "Conecta el equipo que tiene el proyecto o la app que quieres usar. Una entrada guardada de equipo es distinta de una conexión que funciona ahora.",
+        title: "Connect a computer",
+        text: "Connect the computer that owns the project or app you want to use. A saved computer entry is separate from a currently working connection.",
         steps: [
-          "En Proyectos, elige Conectar o Agregar un equipo. Elige uno de los métodos de conexión disponibles en este dispositivo.",
-          "Sigue el flujo de emparejamiento, dirección o invitación de ese método. Confirma el equipo deseado antes de aceptar un emparejamiento o una solicitud de acceso.",
-          "Después de conectar, elige un proyecto permitido o una app compartida. El emparejamiento por sí solo no concede edición de proyectos, terminales ni control de todo el escritorio.",
+          "In Projects, choose Connect or Add a computer. Pick a connection method that this device and the computer support.",
+          "Local network and Tailscale connections work on Free. Connecting through Amble's hosted relay needs Premium or above.",
+          "Follow that method's pairing, address or invitation flow. Confirm the intended computer before accepting a pairing or access request.",
+          "After connecting, choose an allowed project or shared app. Pairing alone does not grant project editing, terminals or whole-desktop control.",
         ],
         recovery:
-          "Si el equipo está desconectado, abre Amble allí y comprueba sus ajustes de conexión y su red. Mantén la conexión guardada mientras investigas; una desconexión temporal no exige eliminarla.",
+          "If the computer is offline, open Amble there and check its connection settings and network. Keep the saved connection while investigating; a temporary disconnect does not require deleting it.",
       },
       "connection-methods": {
-        title: "Elige un método de conexión",
-        text: "El flujo Conectar ofrece los métodos compatibles con tu dispositivo y el equipo seleccionado. La disponibilidad puede variar entre escritorio, teléfono y navegador.",
+        title: "Choose a connection method",
+        text: "The Connect flow offers methods supported by your device and the selected computer. Local network and Tailscale work on Free; Amble's hosted relay is paid-only.",
         steps: [
-          "Para un equipo cercano, usa el flujo ofrecido de detección en la red local o de dirección directa. Mantén ambos dispositivos en una red que les permita alcanzarse.",
-          "Para una invitación, abre el enlace proporcionado o escanea su código QR y completa la confirmación mostrada. Las invitaciones conceden solo el acceso que describe su propietario.",
-          "Para un equipo de la cuenta, inicia sesión en la cuenta deseada y selecciona los equipos que quieres emparejar. Un fallo de emparejamiento sigue disponible para reintentar.",
-          "Usa una opción avanzada de socket, tubería o SSH solo cuando el dispositivo actual la ofrezca y tengas el destino correcto. Son métodos de conexión, no concesiones de permisos.",
+          "For a nearby computer, use local-network discovery or its direct address. Both devices need to be on a network that lets them reach each other.",
+          "For an invitation, open the link or scan its QR code and confirm the computer. An invitation grants only the access its owner described.",
+          "For a remote computer through Amble's hosted relay, the computer needs Premium or above and must be signed in to its account. On Free, use the local network, Tailscale or your own connection.",
+          "Use advanced socket, pipe or SSH options only when offered and you know the destination. These are connection methods, not permission grants.",
         ],
         recovery:
-          "Un método de detección no compatible es distinto de una búsqueda que no encontró equipos. Sigue la limitación mostrada y elige otro método compatible.",
+          "An unsupported discovery method is different from a search that found no computers. Check the plan, network and computer capability, then choose another supported method.",
       },
       reconnect: {
-        title: "Reconecta un equipo desconectado",
-        text: "Un equipo desconectado no puede proporcionar datos actualizados del proyecto, vídeo de la app ni respuestas del agente. Las entradas guardadas pueden seguir mostrando su última información conocida.",
+        title: "Reconnect an offline computer",
+        text: "An offline computer cannot supply fresh project data, app video or agent replies. Saved entries may still show their last known information.",
         steps: [
-          "Comprueba el nombre del equipo y el estado de la conexión en Proyectos o en Configuración > Conexiones del equipo seleccionado.",
-          "Asegúrate de que Amble se ejecuta en el equipo, de que no está suspendido y de que ambos extremos tienen acceso a la red. Vuelve a conectar con la acción disponible de la conexión guardada.",
-          "Si cambió una red, una dirección o una ruta de retransmisión, revisa los detalles de la conexión guardada. Usa el reintento o la guía de conexión del error antes de crear otro emparejamiento.",
-          "Cuando vuelvas a conectar, actualiza la vista afectada y confirma su estado. Una conexión recuperada no demuestra por sí sola que una vista previa detenida o una tarea fallida se hayan reiniciado.",
+          "Check the computer name and connection status in Projects or the selected computer's Settings > Overview.",
+          "Make sure Amble is running on the computer and both ends have network access. If the computer is asleep on the same local network, you can wake it after Allow remote wake is turned on there.",
+          "On the computer, have someone with Full Access open Settings > Overview and turn on Allow remote wake. It works only on the same local network, with both ends signed in to an Amble account.",
+          "If a network, address or relay path changed, review the saved connection. Use the error's retry or connection guidance before creating another pairing.",
+          "When reconnected, refresh the affected view and confirm its status. A recovered connection does not prove a stopped preview or failed task restarted.",
         ],
         recovery:
-          "Si se revocó el acceso, reconectar no puede restaurarlo. Pide al propietario del equipo o de la app el nuevo acceso adecuado.",
+          "If access was revoked, reconnecting cannot restore it. Ask the computer or app owner for new access. Relay connections also need a paid plan on the computer.",
+      },
+      "remote-wake": {
+        title: "Wake a sleeping computer",
+        text: "Allow remote wake lets a device on the same local network wake a sleeping computer. It is off until someone with Full Access turns it on.",
+        steps: [
+          "On the computer, open Settings > Overview and turn on Allow remote wake. The computer must be signed in to an Amble account.",
+          "Keep the device you wake from on the same local network, signed in to the same Amble account. Wake does not work over the internet or another network.",
+          "In Projects, select the saved computer and choose Wake, then wait for it to reconnect. A sent wake packet does not prove the computer is awake yet.",
+        ],
+        recovery:
+          "If Wake fails, check the computer is powered and its network adapter is enabled, or wake it by hand and reconnect. You may need to update Amble on the computer for Allow remote wake to appear.",
       },
       viewer: {
         title: "¿Qué puede hacer un visor de solo app?",
@@ -384,17 +304,39 @@ export const esLocalePorted = {
         recovery:
           "Lee con atención las confirmaciones destructivas. Archivar no es una fusión de Git, una copia de seguridad del sistema de archivos ni permiso para eliminar una rama o el directorio del proyecto.",
       },
-      chat: {
-        title: "Pide un cambio a un agente",
-        text: "El equipo seleccionado ejecuta el agente de programación y proporciona los proveedores y modelos disponibles. Un mensaje puede compartir contenido seleccionado del proyecto con ese proveedor.",
+      "project-tasks": {
+        title: "Add a project's own scripts and tasks",
+        text: "Project settings can list tasks found in the project, such as package scripts, Make, Just or Task entries, so you can add them as scripts without typing commands.",
         steps: [
-          "Abre la conversación del proyecto deseado. Describe el resultado que quieres, el contexto relevante y cualquier restricción.",
-          "Elige un agente, un modelo y un modo de tarea disponibles. Configura los proveedores que falten en Configuración > IA y agentes del equipo seleccionado.",
-          "Revisa los archivos adjuntos y el contexto del proyecto y, después, envía explícitamente. Responde a cualquier solicitud de permiso o aprobación mediante sus controles mostrados.",
-          "Lee la respuesta final, inspecciona los archivos modificados y prueba el comportamiento afectado de la app. Un turno de agente completado no es un test superado ni una versión publicada.",
+          "Open the project's Project settings and find Scripts. Choose Add to see tasks and scripts found in the project, then pick the one you want.",
+          "Review the command and name, choose whether it runs as a service, then save the project settings.",
+          "Run saved scripts from the Scripts menu in the workspace header. A service can show a local link; plain scripts print in a terminal.",
         ],
         recovery:
-          "Si una solicitud falla, conserva la conversación y los detalles de diagnóstico. Comprueba la preparación del proveedor, la disponibilidad del modelo, la conexión y la cuota antes de reintentar.",
+          "If a task is missing, check the project folder has a recognizable task file and refresh. A task found in files is not run until you add it and start it.",
+      },
+      chat: {
+        title: "Ask an agent for a change",
+        text: "The selected computer runs the coding agent and supplies the available providers and models. A prompt may share selected project content with that provider.",
+        steps: [
+          "Open the intended project's conversation. Describe the result you want, the relevant context and any constraints.",
+          "Choose an available agent, model and task mode. Configure missing providers in the selected computer's Settings > AI & Agents.",
+          "Review attachments and project context, then send explicitly. A message sent while the agent is busy can wait in the queue; drag queued messages to reorder them.",
+          "Read the final response, inspect changed files and try the app. Formulas show in chat and Markdown, sent images appear on your devices, and a completed turn is not a passing test.",
+        ],
+        recovery:
+          "For a failed request, keep the conversation and diagnostic details. Check provider readiness, model availability, connection and quota before retrying. A chat's history loads from the computer's saved copy first.",
+      },
+      "queued-messages": {
+        title: "Queue and reorder messages",
+        text: "When an agent is busy, you can send a message to the queue. Queued messages are kept on the computer, so they survive a reload and appear on your other devices.",
+        steps: [
+          "Send a message while an agent is working and choose to queue it if asked. It waits in the message area until the turn ends.",
+          "Drag a queued message to change its order, or open its menu to edit, send it now or cancel it. Changes apply on the computer and show on your devices.",
+          "Use Steer or Interrupt instead when you want the current turn to react sooner. Queue simply waits for the turn to finish.",
+        ],
+        recovery:
+          "If a queued message disappears, check the computer is connected and the chat still exists. A dropped queued message is reported in the chat; copy the text before stopping or clearing work.",
       },
       ai: {
         title: "Elige software de IA y conexiones de modelos",
@@ -408,15 +350,15 @@ export const esLocalePorted = {
           "Una entrada del catálogo o una credencial guardada no demuestran que la inferencia esté lista. Sigue el error indicado de autenticación, instalación, capacidad o servicio.",
       },
       models: {
-        title: "Encuentra modelos y ajustes de enrutamiento",
-        text: "El compositor muestra los modelos que ponen a disposición el equipo y el proveedor seleccionados. Los controles de Enrutamiento avanzado pertenecen a los ajustes existentes de IA y agentes.",
+        title: "Find models and routing settings",
+        text: "The composer shows models made available by the selected computer and provider. Advanced Routing controls belong to the existing AI & Agents settings.",
         steps: [
-          "Abre el selector de modelos y busca en la lista disponible. Comprueba el proveedor, el modelo y cualquier opción de razonamiento o modo compatible antes de enviar.",
-          "Si falta un modelo, comprueba la conexión de su proveedor y la selección de modelos habilitados. Un nombre que aparece en un catálogo no establece acceso con tu cuenta.",
-          "En Completa, usa Enrutamiento para Proveedores y claves, Modelos y rutas, Actividad y Configuración. Conserva las selecciones explícitas al habilitar más modelos.",
+          "Open the model selector and search the available list. Check the selected provider, model and any supported reasoning or mode options before sending.",
+          "For a missing model, check its provider connection and enabled model selection. A name appearing in a catalog does not establish access under your account.",
+          "Open Settings > selected computer > AI & Agents > Routing for Providers & keys, Models & routes, Activity and Settings. Preserve explicit selections when enabling additional models.",
         ],
         recovery:
-          "Si falla una ruta o un modelo, usa su error real y sus controles de configuración. No reintentes agregando claves guardadas duplicadas ni publicando credenciales almacenadas.",
+          "If a route or model fails, use its actual error and setup controls. Do not retry by adding duplicate saved keys or posting stored credentials.",
       },
       permissions: {
         title: "Responde a las aprobaciones y permisos del agente",
@@ -442,26 +384,156 @@ export const esLocalePorted = {
           "Las elecciones guardadas y las conversaciones existentes se conservan. El host sigue decidiendo la capacidad, el permiso y la aprobación.",
       },
       subagents: {
-        title: "Follow subagent work",
-        text: "Subagentes muestra los hijos creados por el chat actual, incluidos los de otros equipos. No es un directorio de todos los agentes de todos los equipos.",
+        title: "Follow subagent work and replies",
+        text: "Subagents shows children created by the current chat, including cross-computer children. It is not a directory of every agent on every computer.",
         steps: [
-          "Abre Subagentes en la conversación actual y selecciona un hijo para leer su trabajo. Los equipos desconectados se omiten de esta lista.",
-          "Usa la conversación principal para enviar trabajo de seguimiento mediante el propietario de la asignación existente, en lugar de crear una asignación duplicada no relacionada.",
-          "Elige Cerrar para el panel de conversación abierto de un hijo cuando solo quieras cambiar el diseño. Elige Archivar para un hijo gestionado cuando quieras archivarlo, y sigue la confirmación de trabajo en ejecución.",
+          "Open Subagents in the current conversation and select a child to read its work. Offline computers are omitted from this list.",
+          "Use the parent conversation to send follow-up work through the existing assignment owner instead of creating an unrelated duplicate assignment.",
+          "Choose Close for a child's open conversation pane when you only want to change the layout. Choose Archive for a managed child when you intend to archive it, and follow the running-work confirmation.",
+          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
         ],
         recovery:
-          "Para un equipo desconectado, usa su conexión guardada y sus controles de recuperación. Cerrar el panel de conversación de un hijo no cancela su trabajo en curso.",
+          "For an offline computer, use its saved connection and recovery controls. Closing a child conversation pane does not cancel the child's ongoing work.",
       },
       usage: {
-        title: "Entiende el uso y las cuotas",
-        text: "Los informes de uso dependen del proveedor y del servicio de cuenta conectados. Los informes, saldos y recuentos de solicitudes restantes que faltan describen cosas distintas.",
+        title: "Understand usage and quotas",
+        text: "Usage reports depend on the connected provider and account service. Drag providers and accounts into the order you want; pins keep important cards first.",
         steps: [
-          "Abre Uso desde la barra lateral o desde los ajustes IA y agentes del equipo seleccionado. Comprueba a qué cuenta, proveedor y periodo de informe corresponde el valor mostrado.",
-          "Compara un plan o una asignación mostrados en Configuración con el uso indicado para la misma cuenta y periodo antes de cambiar de proveedor o modelo.",
-          "Si hay un error de cuota o autenticación, sigue la recuperación existente de la cuenta o del proveedor. Una solicitud fallida puede tener un resultado de admisión distinto de una completada.",
+          "Open Usage from the sidebar or the selected computer's Settings > AI & Agents > Usage. Check which account, provider and reporting period the value describes.",
+          "Drag a provider or account card by its handle to reorder cards. The saved order belongs to this device and applies to the cards shown here.",
+          "Compare a plan or allowance shown in Settings with the usage reported for the same account and period before changing providers or models.",
         ],
         recovery:
-          "Si los informes no están disponibles, vuelve a conectar o usa los controles de cuenta compatibles del proveedor. Nunca infieras la asignación restante a partir de una conversación antigua o de un servicio sin configurar.",
+          "For unavailable reports, reconnect or use the provider's supported account controls. Never infer remaining allowance from an old conversation or an unconfigured service.",
+      },
+      memory: {
+        title: "Turn memory on or off",
+        text: "Regular chats do not remember anything by default. Bots keep their own memory. Five memory switches live in the Bots memories page, with each computer named when there are several.",
+        steps: [
+          "Open Bots and choose Memories & research in the footer. There is no separate Memory settings page.",
+          "Find the Memory section for each computer and switch on only what you want: Agent notes, About you, Ask before saving, Review chats and Search past chats.",
+          "For Bots, open a Bot's Memories & research to read, add, edit, pin or remove its memories. A Bot's memory is separate and you approve proposals before they are saved.",
+          "Turn a switch off to stop that use; saved memories stay until you remove them, and turning memory on later does not capture past chats.",
+        ],
+        recovery:
+          "If memories are unavailable, the computer may be offline or running an older Amble. Connect and update it, then look under Bots > Memories & research. A saved memory is not used until a new chat starts.",
+      },
+      "agent-preview": {
+        title: "Watch an agent use a browser or app preview",
+        text: "While an agent works, a live picture can appear above the message box for the browser it is driving or the app it is controlling. Agents can also open, view and try app previews.",
+        steps: [
+          "Let the agent work in a chat. When it uses a browser or computer app, a live picture appears above the message box; choose Hide to remove it until the run ends.",
+          "Press the picture or Open tab for a browser; for a computer app choose Watch in Remote Desktop. Watching starts in View only, and Take control stops the agent first.",
+          "To ask about something on your screen, turn on Ask about your screen in Settings > selected computer > Tools & prompts, choose a shortcut and list apps it should never read.",
+        ],
+        recovery:
+          "If no live picture appears, the computer may be offline, too old, or the agent is not using a supported preview or computer tool. Update Amble on that computer or follow the error shown in chat. You review what Ask about your screen sends before it is sent.",
+      },
+      "browser-safety": {
+        title: "Browser and app safety for agents",
+        text: "Amble asks before an agent's browser action spends money, sends or deletes, and password managers ask before each saved login is used.",
+        steps: [
+          "Open Settings > selected computer > Tools & prompts and choose whether the browser asks for buying, sending and deleting, asks for every press, or never asks.",
+          "Sites you allow with Always allow appear in the Allowed sites list; remove one to make Amble ask again. Turned-off browser tools cannot be used by agents.",
+          "Under Settings > selected computer > Connections, Password managers shows detected 1Password or Bitwarden. Unlock one there; Amble asks before each saved login and the agent never sees the password.",
+          "Agents can call web services with keys saved on the computer without seeing the key. Review what each connection allows and keep change actions off until you allow them.",
+        ],
+        recovery:
+          "If a prompt is missing or an action is refused, check the computer and agent it came from, the tool switch and the connection status. Never paste keys or passwords into chat; enter them only in the provider's own field.",
+      },
+      bot: {
+        title: "Start a Bot conversation",
+        text: "Bots are Amble's always-on agents for a project or long-running work. Bots has a list of your Bots, their chats, Spaces, projects and scheduled work.",
+        steps: [
+          "Open Bots from the main navigation. Choose New bot, give it a name and look, and choose the computer it runs on. The Bot list sits beside its chat on desktop and in the Bots tab on a phone.",
+          "Open a Bot to see its home and message box. Use its chat header for New chat, Call, Watch computer or the Bot panel. A Bot can only send after it has a name.",
+          "Use the footer for Chats, Scheduled & activity and Memories & research, with Spaces and Bots settings under More. Each Bot's status icon shows if it is working, needs you or is idle.",
+          "Type a request and press Send. Suggested prompts and prepared page requests stay drafts until you send them; a Bot's memory and skills stay separate from your regular chats.",
+        ],
+        recovery:
+          "If a Bot cannot start, check the selected computer is online, its model is available and access is allowed. Switching Bots keeps drafts and does not stop work already running on a computer.",
+      },
+      "bot-settings": {
+        title: "Configure a Bot and its tools",
+        text: "A Bot's settings live in its panel and in Settings > selected computer > Bots. They hold its name, look, instructions, abilities, connections, computer, model and schedules.",
+        steps: [
+          "Open the Bot's chat and choose the Bot panel button, then Settings, or open Settings > selected computer > Bots and pick the Bot.",
+          "Edit its profile, role and instructions, look and voice. Under Abilities choose capability switches, computer rules, connections and knowledge; under Sharing and work choose Spaces, projects and sharing.",
+          "Under Runs on choose the computer, model or profile it uses. Use the Bot's chat header for New chat, Call and Watch; changes save through their own controls.",
+        ],
+        recovery:
+          "If a setting is unavailable, the computer may be offline, older or lack permission. Bots use the connections set on the computer they run on; allowed tools still ask first and change actions stay off until you allow them.",
+      },
+      spaces: {
+        title: "Organiza Espacios y páginas",
+        text: "Los Espacios organizan las páginas de Bots y su jerarquía. Las notas locales son datos del dispositivo y permanecen independientes del inicio de sesión en la nube; no se comparten automáticamente con un equipo.",
+        steps: [
+          "Abre Espacios en Bots y selecciona un Espacio. Usa sus controles existentes de búsqueda, orden y cuadrícula/lista para encontrar una página, o crea una página en la jerarquía deseada.",
+          "Abre una página en el editor enfocado. Edita su contenido enriquecido o su código fuente con los controles disponibles, y conserva cualquier aviso de guardado o conflicto antes de salir.",
+          "Usa una conversación de página cuando quieras que un agente trabaje con esa página. Revisa las referencias seleccionadas y la solicitud preparada antes de enviar.",
+          "Usa la exportación Markdown de la página o la copia de seguridad/importación revisada del dispositivo en los ajustes de Bots cuando necesites una copia. Los datos importados del dispositivo no transmiten acceso al host.",
+        ],
+        recovery:
+          "Si falla el guardado, mantén el editor abierto y usa su reintento, exportación o recuperación de conflictos. Una página local visible no demuestra que un equipo la haya recibido.",
+      },
+      "bot-pages": {
+        title: "Vincula un Espacio y comparte una página",
+        text: "Vincular un Espacio crea metadatos vacíos del Espacio en el equipo seleccionado. Solo Compartir transfiere una página de forma explícita; después, los borradores locales y las versiones del equipo pueden diferir.",
+        steps: [
+          "Usa la acción de vinculación con el equipo del Espacio y verifica el equipo y el Espacio deseados. Las acciones del host requieren conexión y acceso actual.",
+          "Elige explícitamente la acción Compartir de la página cuando quieras transferirla. Revisa la página y cualquier concesión de lectura/escritura a través del propietario existente.",
+          "Cuando entren en conflicto las versiones del dispositivo y del equipo, abre la comparación, inspecciona ambos borradores y confirma la versión deseada. Conserva la revisión exacta y la asociación de Espacio que muestra la revisión.",
+          "Revisa las propuestas de página del agente antes de aprobar cambios. Una respuesta de revisión perdida o agotada debe inspeccionarse mediante su identidad de recuperación conservada, no reproducirse como una edición nueva.",
+        ],
+        recovery:
+          "Actualizar conserva los borradores locales sin guardar. Una lectura sin conexión o denegada no demuestra que se haya eliminado una página compartida. Vuelve a conectar o pregunta al propietario y, después, inspecciona las versiones actuales antes de sobrescribir.",
+      },
+      "bot-knowledge": {
+        title: "Revisa memorias y propuestas de aprendizaje",
+        text: "La utilidad Memoria e investigación de Bots muestra el conocimiento autorizado para la conversación seleccionada. Las memorias y las preferencias de aprendizaje son límites superiores; el host posee el acceso y la ejecución reales.",
+        steps: [
+          "Abre Memoria e investigación y selecciona el equipo, la conversación y el especialista deseados. Comprueba el contexto exacto antes de leer o editar una memoria.",
+          "Usa acciones explícitas de editar, guardar o recuperar memoria. Recuperar prepara una solicitud sin enviar; no envía un mensaje en silencio.",
+          "Revisa las pruebas de aprendizaje capturadas y la propuesta inmutable antes de aprobar una memoria o habilidad. Abrir un resumen de proyecto o una revisión de importación de habilidades no lo guarda ni lo instala.",
+          "Usa los controles existentes Guardar, Previsualizar y Aplicar del propietario del destino. Publicar una habilidad aprobada es una acción revisada distinta de recopilar pruebas.",
+        ],
+        recovery:
+          "Ante revisiones desactualizadas, pérdida de acceso o una escritura incierta, conserva el borrador e inspecciona el estado actual del host antes de reintentar. Activar el aprendizaje más tarde no incorpora retroactivamente el historial anterior.",
+      },
+      "bot-research": {
+        title: "Run or prepare Bots research",
+        text: "La investigación conserva la pregunta, los registros de fuentes citadas, las limitaciones y el resultado real junto con la conversación seleccionada. Abrir Investigación no inicia ningún modelo, servicio de búsqueda ni monitorización.",
+        steps: [
+          "Abre Memoria e investigación > Investigación. Escribe la pregunta y revisa las consultas públicas, las URL de origen y la aceptación de memoria.",
+          "Donde se admita el ejecutor dedicado, selecciona su modelo de investigación apto y un servicio de búsqueda registrado existente. Esta elección es independiente del modelo de chat habitual del especialista.",
+          "Usa Ejecutar explícitamente, o Preparar en el chat para preparar una solicitud sin enviar mediante la conversación existente. Gestionar servicio de búsqueda abre el propietario normal de configuración de Herramientas del host.",
+          "Lee el resumen capturado, los títulos/URL/extractos de las fuentes, las limitaciones y el resultado parcial, fallido o cancelado. Las referencias de fuentes son pruebas informadas, no una garantía independiente de que cada afirmación sea correcta.",
+        ],
+        recovery:
+          "Si la búsqueda nativa no está disponible, usa las URL públicas explícitas ofrecidas o la guía de configuración. La detección de herramientas por sí sola no crea una suscripción a eventos continua ni un servicio de monitorización. Los resultados desconocidos se inspeccionan; no se vuelven a ejecutar automáticamente en otro modelo.",
+      },
+      "bot-call": {
+        title: "Call a Bot or watch its computer",
+        text: "A Bot's chat has Call and Watch buttons. Calls use the speech voice set up on the computer that runs the Bot; Amble's hosted voice has been removed.",
+        steps: [
+          "Open the Bot's chat and choose Call to start a live voice call. Choose New chat when you want a fresh conversation instead.",
+          "If the voice is installed only on this device or the computer cannot speak it live, the call uses the computer's own voice and tells you so.",
+          "Voice and dictation use the speech model or your own provider key on the connected computer. Amble does not offer hosted voice.",
+        ],
+        recovery:
+          "If Call is unavailable, check the computer is connected and its voice setup is ready in Settings > Voice. Update Amble on the computer if the button is not offered; text chat still works.",
+      },
+      triggers: {
+        title: "Wake a Bot from an event",
+        text: "Event triggers let GitHub, Linear, Sentry or a webhook wake a Bot when something happens. Each trigger belongs to one Bot and runs on its computer.",
+        steps: [
+          "Open the Bot's settings and find Event triggers, then choose New event trigger.",
+          "Give it a name and instruction, choose when it wakes (look only, or act with approvals) and choose the source: webhook, GitHub, Linear or Sentry.",
+          "For GitHub, Linear or Sentry add the signing secret and choose events and optional filters. Choose who can start it; events from anyone else are ignored.",
+          "Choose how long it stays on and save. Webhook details show once when created; keep them private, and pause or delete the trigger here when done.",
+        ],
+        recovery:
+          "If events do nothing, check the trigger is on and not expired, the secret matches at the sender and the chosen people include the sender. Triggers need the computer online and signed in to the account.",
       },
       preview: {
         title: "Inicia y usa una vista previa de la app",
@@ -498,17 +570,39 @@ export const esLocalePorted = {
         recovery:
           "Si la acción Compartir app no está disponible, comprueba la preparación de la vista previa, la conexión del equipo y el permiso de uso compartido. Si una invitación caducó, crea una nueva explícitamente.",
       },
-      publish: {
-        title: "Publica una app o crea una compilación local",
-        text: "La publicación prepara una versión para un destino compatible. Un enlace de vista previa, una invitación de app compartida y una versión publicada en tienda o web son resultados distintos.",
+      "shared-content": {
+        title: "Share content with someone",
+        text: "Shared Content shares a live app, a published build or a finished Video Editor video with selected devices. Video is watch only; app and build access is App-only.",
         steps: [
-          "Abre Publicar en la barra de herramientas del espacio de trabajo, o Más > Publicar en diseños compactos. Simplificada y Completa ofrecen los mismos destinos compatibles con el host.",
-          "Comprueba el proyecto, el equipo, el origen seleccionado y el destino. Usa Local para un flujo de compilación local disponible, o elige el destino compatible de tienda, escritorio, web o personalizado que quieras.",
-          "Completa la configuración que falte del destino, revisa el efecto de la versión y confirma su acción explícita de publicar o compilar. Los borradores guardados y la configuración del destino permanecen en ese flujo.",
-          "Al terminar, inspecciona el artefacto o destino resultante. Que un comando termine o devuelva una URL no verifica por sí solo la disponibilidad pública.",
+          "Open the workspace's Share app menu (or the ? menu on a compact screen) and choose Shared Content. Review what is available to share.",
+          "Choose the app, build or video, then create an invitation or QR code for the person or device. Links are single use and expire in five minutes.",
+          "Watch the paired devices list and revoke a device to remove its access. Remove or end sharing when you no longer want it.",
         ],
         recovery:
-          "Si el resultado es desconocido, inspecciona el estado de la versión existente y su recuperación antes de reintentar. Conserva las confirmaciones y los requisitos de permiso de publicación.",
+          "If Shared Content is unavailable, the computer may be offline, not support the feature or lack a plan for shared links. Update Amble on the computer or check its connection and permissions.",
+      },
+      "shared-chats": {
+        title: "Share or join a chat",
+        text: "Sharing a chat creates a link others can open in Amble to read the chat and, if allowed, send messages to its agent. Links live in the sidebar under Shared while active.",
+        steps: [
+          "Open the chat's menu and choose Share this chat. Read the warning, choose access (View only or Can send) and how long the link lasts, then create it.",
+          "Send the link privately. Recipients open it under Add computer > Join a shared chat in Amble, or in a browser; up to eight people can join at once.",
+          "Track joined people in the share panel and choose Stop sharing when done. Closing or archiving the chat also ends sharing.",
+        ],
+        recovery:
+          "Sharing a chat needs a paid plan on that computer and may need local network or remote access turned on. If a guest cannot join, check the link has not expired and the computer is online and allows access.",
+      },
+      publish: {
+        title: "Publish an app or create a local build",
+        text: "Publishing prepares a release for a supported destination. A preview link, shared-app invitation and published store or web release are different outcomes.",
+        steps: [
+          "Open the Explorer sidebar from the workspace header and choose the Publish tab. The same destinations appear for every supported computer.",
+          "Check the project, computer, selected source and destination. Use Local for an available local build workflow, or choose the supported store, desktop, web or custom destination you intend.",
+          "Complete the destination's missing setup, review the release effect and confirm its explicit publish or build action. A setup assistant can show missing requirements before you publish.",
+          "After completion, inspect the resulting artifact or destination. A command finishing or returning a URL does not by itself verify public availability.",
+        ],
+        recovery:
+          "If the result is unknown, inspect the existing release status and recovery before retrying. Preserve confirmations and publishing permission requirements.",
       },
       "remote-desktop": {
         title: "Ve o controla un escritorio remoto",
@@ -523,15 +617,15 @@ export const esLocalePorted = {
           "Si la captura se deniega o aparece en blanco, comprueba el permiso de captura de pantalla/entrada del host y el estado de la sesión. El control de todo el escritorio no amplía los permisos de otros proyectos o agentes.",
       },
       "remote-allowance": {
-        title: "Understand remote viewing limits",
-        text: "La visualización remota puede estar sujeta a límites de cuenta, tráfico y tiempo. Lee la asignación y la recuperación que indiquen el host y el servicio conectados.",
+        title: "Understand remote viewing plans and limits",
+        text: "Viewing apps on your local network has no time limit. Remote app previews and remote desktop away from your local network use Amble's paid relay and need Premium or above.",
         steps: [
-          "Comprueba si la sesión usa local/IPC, LAN directa o una ruta remota. La política actual de Free reserva tiempo ilimitado para la visualización local/IPC y de LAN directa.",
-          "Donde esté activa la asignación remota actualizada, Free incluye 30 minutos por cuenta y mes UTC para vistas previas remotas de apps. Las sesiones simultáneas suman su tiempo y el host debe iniciar sesión. El escritorio remoto fuera de la red local requiere Premium o superior, mientras que el escritorio local y de LAN directa sigue siendo ilimitado.",
-          "Los planes de pago eliminan ese límite de tiempo de Free y conservan sus demás cuotas. Comprueba el plan de cuenta real y la disponibilidad del servicio en los controles de membresía existentes.",
+          "Free and signed-out computers work on the local network and direct LAN, with no time limit. Amble's hosted relay is paid-only, so Free cannot connect through it.",
+          "Away from the local network, remote app previews and desktop need Amble Premium or above, and the computer must be signed in to its account. Check the plan in Account and usage in Settings.",
+          "Paid plans share monthly relay and backup-video allowances across the account. Data resets on the first of each month at 00:00 UTC; heavy traffic can reach a separate request limit first.",
         ],
         recovery:
-          "Agotar la asignación de visualización termina la visualización, no el emparejamiento, la mensajería ni el trabajo del agente en ejecución. Un host antiguo o un servicio no activado pueden indicar una disponibilidad distinta; sigue su estado real.",
+          "If remote viewing is unavailable, connect from the same local network or check the computer's sign-in and plan. An exhausted allowance ends viewing, not pairing, messaging or agent work.",
       },
       files: {
         title: "Explora y edita los archivos del proyecto",
@@ -545,15 +639,16 @@ export const esLocalePorted = {
           "Si un archivo no está disponible, comprueba la conexión, la autorización y el origen seleccionado. Una carpeta de función o un nombre de archivo visible no son permiso para acceder a rutas fuera del proyecto aprobado.",
       },
       changes: {
-        title: "Revisa cambios y conflictos",
-        text: "Cambios muestra los cambios de trabajo o preparados del espacio de trabajo seleccionado. Un conflicto requiere inspeccionar las versiones exactas antes de resolverlo.",
+        title: "Review changes and conflicts",
+        text: "Changes shows the selected workspace's working or staged changes. It also tracks review progress and suggested replacements without changing files.",
         steps: [
-          "Abre Cambios desde Explorador o la superficie de GitHub y selecciona el archivo y el lado de trabajo/preparado correspondientes.",
-          "Lee el diff antes de preparar, descartar o aplicar una resolución. Usa acciones de línea o fragmento solo cuando el host actual las admita y las ofrezca.",
-          "Si hay un conflicto, inspecciona las versiones disponibles en el editor de conflictos y guarda la resolución deseada. Conserva las confirmaciones existentes de sobrescritura y destructivas.",
+          "Open Changes from Explorer or the GitHub panel and select the relevant file and working or staged side.",
+          "Read the diff before staging, discarding or applying a resolution. Use Mark reviewed to track progress; a review mark clears when the file changes.",
+          "To suggest a change, turn a line comment into a replacement with replacement code and a note, then save the suggestion. It does not change files, and a suggestion becomes outdated when the code moves on.",
+          "For a conflict, inspect the available versions in the conflict editor and save the resolution. Keep the existing overwrite and destructive confirmations.",
         ],
         recovery:
-          "Si un diff está desactualizado, actualiza la vista del repositorio seleccionado y comprueba su origen. Actualizar no es necesariamente traer cambios del remoto de Git.",
+          "If a diff is stale, refresh the selected repository view and check its source. A refresh is not necessarily a fetch from the Git remote.",
       },
       github: {
         title: "Usa GitHub, ramas y árboles de trabajo",
@@ -623,27 +718,38 @@ export const esLocalePorted = {
         recovery:
           "Si falta un ajuste, comprueba la compatibilidad de la plataforma, la conexión, el acceso y el desplegable de Interfaz. La disponibilidad del servicio de cuenta no determina si se pueden usar las preferencias locales.",
       },
-      plugins: {
-        title: "Gestiona plugins y extensiones",
-        text: "Los Plugins ejecutables y las Extensiones solo de catálogo son distintos. Una entrada, vista previa o ilustración no demuestran que el código se haya instalado ni que pueda ejecutarse en esta plataforma.",
+      tools: {
+        title: "Choose Tools & prompts or Amble Tools",
+        text: "Tools & prompts in a computer's Settings holds saved MCP tools, Amble Tools, instructions and usage limits. App connections live on the computer's Connections page.",
         steps: [
-          "Abre los ajustes Plugins o Extensiones del equipo seleccionado para la capacidad que quieras gestionar.",
-          "Revisa el origen, la confianza, la compatibilidad y los requisitos de plataforma antes de usar una acción compatible de instalar o habilitar.",
-          "Abre los ajustes de un plugin instalado mediante su entrada existente. Usa los controles de su propietario para desactivarlo o quitarlo, conservando las preferencias retenidas que describa esa función.",
+          "Open Settings > selected computer > Tools & prompts. Add or edit saved tools, paste a config, or use Test a saved tool connection.",
+          "Below saved tools, Amble Tools holds cross-computer access, browser tools, computer use, metadata, instructions and skills. Open Connections for app connections (Premium) and read-only GitHub or Linear setup.",
+          "Use Ask about your screen here on the desktop app: turn it on, pick a shortcut and list apps it should never read. You review what will be sent before it is sent.",
         ],
         recovery:
-          "Los clientes de tienda nativos pueden restringir las extensiones ejecutables descargadas. Sigue la limitación real de la plataforma en lugar de tratar una ficha del catálogo como una vía de instalación.",
+          "A saved tool or discovered app does not prove access or sign-in. Offline, denied and unsupported computers show different recovery; follow the status shown by the actual control.",
       },
-      marketplace: {
-        title: "Explora apps y plantillas de Marketplace",
-        text: "Marketplace proporciona metadatos de catálogo, vistas previas y las acciones de instalación u origen compatibles con la plataforma actual. Una vista previa es distinta de tu propio proyecto.",
+      connections: {
+        title: "Connect apps in Connections",
+        text: "Settings > selected computer > Connections connects apps such as Google, Microsoft, Slack, GitHub, Linear, Notion and Figma so agents can read from them. Connections needs Amble Premium or above.",
         steps: [
-          "Abre Marketplace y usa sus controles de búsqueda y catálogo para encontrar una app o plantilla. Lee su información de origen y plataforma.",
-          "Usa la vista previa disponible para inspeccionar el ejemplo. Usa una acción compatible de agregar, descargar u origen cuando quieras crear tu propia copia.",
-          "Para crear un proyecto, elige el equipo y el destino deseados y completa la validación existente. Después, configura e inicia la vista previa de ese proyecto mediante su propietario normal.",
+          "Open Settings > selected computer > Connections. Below Premium the catalog is hidden; apps already connected stay listed so you can disconnect them.",
+          "Choose an app and finish its sign-in or key form. Google apps are not one-click: set up your own Google Cloud OAuth client (client ID and secret) or use a key where offered.",
+          "Under Password managers, unlock 1Password or Bitwarden to let agents ask before using saved logins. Every app action asks first, and change actions stay off until you allow them.",
         ],
         recovery:
-          "Si no se pueden cargar los datos del catálogo o las imágenes, comprueba la conectividad y el estado indicado. Una ficha visible sin conexión no demuestra que su vista previa remota o descarga esté disponible en ese momento.",
+          "This page is for app accounts; AI & Agents > Connections is for model providers. If an app is unavailable, check the computer's connection and plan, or update Amble on that computer. Read-only GitHub and Linear tool setup also appears here.",
+      },
+      plugins: {
+        title: "Manage plugins and extensions",
+        text: "Plugins and extensions add tools or screens. The selected computer's Settings > Plugins has Installed and Browse tabs; a listing does not mean code is installed.",
+        steps: [
+          "Open Settings > selected computer > Plugins. Use Installed to see what is installed on that computer and Browse to add more.",
+          "On the Installed tab, turn an installed plugin off and on again with its switch. Removing a plugin keeps saved preferences where that feature says so.",
+          "On a phone or a build with native restrictions, catalog entries may be downloads only or unavailable. Follow the platform's trust and compatibility guidance.",
+        ],
+        recovery:
+          "If a plugin is missing, check the selected computer and its connection or update Amble there. A catalog card or preview is not an installation.",
       },
       "terminal-appearance": {
         title: "Customize terminal appearance",
@@ -666,6 +772,17 @@ export const esLocalePorted = {
         ],
         recovery:
           "Si compartir no está disponible, elige Copiar enlace. Abrir una hoja de compartir no confirma la entrega; usa Compartir app en el proyecto para invitar a alguien a una app.",
+      },
+      sync: {
+        title: "Sync your sidebar lists",
+        text: "Pins and list order can follow you between your own computers and devices. Settings > This device > General has Sync chat and workspace lists, on by default.",
+        steps: [
+          "Open Settings > This device > General and find Sync chat and workspace lists. It is on by default and can be turned off for this device.",
+          "Pinned chats, projects and list order sync only between your own computers and devices signed in to your account. They are not shared with other people.",
+          "Turning sync off keeps the current lists on this device and does not affect your other devices. A local save warning means changes stay here until storage is available.",
+        ],
+        recovery:
+          "If sync says unavailable, check that your computer is connected and updated and that this device is signed in. Lists keep working on this device; reconnect and try again later.",
       },
       unavailable: {
         title: "¿Por qué no están disponibles la vista previa o Compartir app?",
@@ -1225,6 +1342,13 @@ export const esLocalePorted = {
       empty: "No hay instrucciones cargadas en esta conversación",
       noMatch: "No hay instrucciones que coincidan",
       hint: "Añade texto a tu borrador. No incluye los archivos adjuntos.",
+      star: "Destacar instrucción",
+      unstar: "Quitar de destacadas",
+      starDraft: "Destacar borrador",
+      scopeThread: "Chat",
+      scopeProject: "Proyecto",
+      scopeAll: "Todas",
+      loading: "Cargando instrucciones anteriores…",
     },
   },
   agentControls: {
@@ -1949,7 +2073,6 @@ export const esLocalePorted = {
       terminal: "Terminal",
       terminalDescription: "Ejecuta un comando o abre un shell vacío.",
     },
-    title: "Nuevo",
     titlePlaceholder: "Título (opcional)",
     errors: {
       hostDisconnected: "Host no está conectado",
@@ -2426,6 +2549,7 @@ export const esLocalePorted = {
           ebook: "Libro electrónico",
           archive: "Archivo comprimido",
           source: "Código fuente",
+          video: "Vídeo",
         },
       },
       directoryMissing: "No se encontró el directorio de Workspace.",
@@ -2583,6 +2707,25 @@ export const esLocalePorted = {
       },
       sound: {
         title: "Sonido y prueba",
+      },
+      tone: {
+        section: "Sonido",
+        label: "Sonido de notificación",
+        systemHint: "El sonido habitual de tu dispositivo.",
+        toneHint: "Amble lo reproduce, incluso en No molestar.",
+        mutedHint: "Activa Reproducir sonido para oírlo.",
+        system: "Sonido del sistema",
+        chime: "Carillón",
+        ding: "Ding",
+        bell: "Campana",
+        marimba: "Marimba",
+        bubble: "Burbuja",
+        soft: "Suave",
+      },
+      activeDeviceFirst: {
+        title: "Notificar primero al dispositivo que estás usando",
+        label: "Notificar primero al dispositivo que estás usando",
+        hint: "El dispositivo usado en los últimos dos minutos recibe el aviso al momento. Los demás esperan 90 segundos y solo reciben avisos de chats sin leer. Las solicitudes de permiso y las preguntas llegan a todos los dispositivos a la vez.",
       },
       delivery: {
         title: "Estado de entrega",
@@ -3424,7 +3567,7 @@ export const esLocalePorted = {
         nameAccessibility: "Nombre del guión",
         commandAccessibility: "Comando de guión",
         newScript: "Nuevo guión",
-        serviceHint: "Amble supervisa el proceso y asigna un puerto vía $PASEO_PORT",
+        serviceHint: "Amble supervisa el proceso y asigna un puerto vía $AMBLE_PORT",
         actions: {
           add: "Agregar guión",
         },
@@ -3725,14 +3868,12 @@ export const esLocalePorted = {
     rate: "Valorar Amble",
     rateHint: "Abre {{store}}.",
     ratingOpened: "Se solicitó abrir {{store}}. Valora Amble allí.",
-    ratingFailed:
-      "No se pudo abrir {{store}} (LYRE_PRODUCT_RATE_FAILED). Reinténtalo cuando la tienda esté disponible.",
+    ratingFailed: "No se pudo abrir {{store}}. Reinténtalo cuando la tienda esté disponible.",
     developerNoteTitle: "Una nota del desarrollador",
     developerNote:
       "Amble lo crea un solo desarrollador que trabaja para que desarrollar webs y aplicaciones sea un poco más fácil desde cualquier lugar. Te agradecería una valoración y comentarios sobre las mejoras que te gustaría ver.",
     sendComments: "Enviar comentarios",
-    feedbackFailed:
-      "No se pudo abrir Discord (LYRE_PRODUCT_FEEDBACK_FAILED). Revisa la conexión e inténtalo de nuevo.",
+    feedbackFailed: "No se pudo abrir Discord. Revisa la conexión e inténtalo de nuevo.",
     share: "Compartir Amble",
     shareHint: "Comparte nuestro sitio web o copia un mensaje y su enlace.",
     shareLink: "Compartir enlace",
@@ -3741,12 +3882,11 @@ export const esLocalePorted = {
     shareMessage:
       "Prueba Amble para trabajar en apps con agentes de IA y ver sus vistas previas en tus dispositivos.",
     copied: "Se copiaron el mensaje y el enlace de Amble.",
-    copyFailed: "No se pudo copiar (LYRE_PRODUCT_COPY_FAILED). Reinténtalo o usa Compartir Amble.",
+    copyFailed: "No se pudo copiar. Reinténtalo o usa Compartir Amble.",
     sharingCancelled: "Se canceló la acción de compartir. No se copió nada.",
     sharingUnavailable: "No se puede compartir aquí. En Compartir Amble, elige Copiar enlace.",
     sharingOpened: "Se abrió el panel para compartir. Amble no puede confirmar la entrega.",
-    sharingFailed:
-      "No se pudo compartir (LYRE_PRODUCT_SHARE_FAILED). Reinténtalo o elige Copiar enlace en Compartir Amble.",
+    sharingFailed: "No se pudo compartir. Reinténtalo o elige Copiar enlace en Compartir Amble.",
     overviewTitle: "Cómo funciona Amble",
     overviewText:
       "Tu computadora ejecuta la app. Conecta tus dispositivos para hacer y probar cambios.",

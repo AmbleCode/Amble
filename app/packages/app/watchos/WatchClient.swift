@@ -4,6 +4,7 @@ import AVFoundation
 import WatchConnectivity
 import WatchKit
 import WidgetKit
+import UIKit
 
 /// Where the watch app is. Wrist down leaves it `inactive`: still the frontmost app.
 enum WatchSceneState {
@@ -21,6 +22,24 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
 
   @Published private(set) var snapshot: WatchSnapshot?
   @Published private(set) var reachable = false
+  /// Requests answered from this watch, and those being answered.
+  @Published private(set) var askOutcomes: [String: WatchAskOutcome] = [:]
+  @Published private(set) var askSending: Set<String> = []
+  @Published private(set) var askFeedback: [String: String] = [:]
+  /// Routines of the Bots opened this session, by Bot key, and the ones opened by id.
+  @Published private(set) var routines: [String: [WatchRoutine]] = [:]
+  @Published private(set) var routineDetails: [String: WatchRoutineDetail] = [:]
+  @Published private(set) var routineRunning: Set<String> = []
+  @Published private(set) var routineUnconfirmed: Set<String> = []
+  @Published private(set) var routineFeedback: [String: String] = [:]
+  /// Pet pictures kept in Caches. The count changes when one arrives, so faces redraw.
+  let pictures = BotPictures()
+  @Published private(set) var picturesVersion = 0
+  private var fetchingPicture = false
+  /// Latest replies of the Bots that were opened, by Bot key.
+  @Published private(set) var botDetails: [String: WatchBotDetail] = [:]
+  /// The iPhone took back what it shared and has not shared again.
+  @Published private(set) var contentHidden = false
   @Published private(set) var refreshing = false
   @Published private(set) var sending: Set<String> = []
   @Published private(set) var feedback: [String: String] = [:]
@@ -54,8 +73,12 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   private var askingMicrophone = false
   private var problemBatches: Set<String> = []
   private var awaitedQueue: Set<String> = []
-  private var startingCall = false
-  private var callConversation: String?
+  /// The call being placed and the one that failed, for the call screen.
+  @Published private(set) var connectingCall: WatchCallAttempt?
+  @Published private(set) var failedCall: WatchCallAttempt?
+  /// The call screen is put away while the call goes on.
+  @Published var callHidden = false
+  @Published private(set) var callConversation: String?
   private var ringExpiry: DispatchWorkItem?
 
   private struct VoiceRun {
@@ -113,6 +136,38 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
 
   /// Whether this build can show counts on the watch face.
   var watchFaceCountsAvailable: Bool { glances != nil }
+  /// Off unless the person turns it on: a Bot's name and picture on the watch face.
+  @Published var showsBotOnFace = UserDefaults.standard.bool(forKey: "amble.watch.face.bot.v1") {
+    didSet {
+      UserDefaults.standard.set(showsBotOnFace, forKey: "amble.watch.face.bot.v1")
+      if updateGlanceFace() { WidgetCenter.shared.reloadAllTimelines() }
+    }
+  }
+
+  private func updateGlanceFace() -> Bool {
+    guard let glances else { return false }
+    guard showsBotOnFace, backgroundEnabled, !contentHidden,
+          let snapshot, snapshot.isRetained(), let bots = snapshot.bots else { return glances.writeFace(nil) }
+    let waiting = bots.filter { $0.state == "needsYou" }
+    guard let bot = waiting.first else { return glances.writeFace(nil) }
+    return glances.writeFace(WatchGlanceFace(name: bot.name, count: waiting.count, image: faceImage(bot)))
+  }
+
+  /// The Bot's picture at watch face size. Orb and missing pictures show the name alone.
+  private func faceImage(_ bot: WatchBot) -> Data? {
+    let pet = watchPictureRev(bot.look.rev).flatMap { BotPictures.image($0) }
+    guard bot.look.kind != "orb",
+          let image = pet ?? (bot.look.id ?? bot.look.fallback).flatMap({ UIImage(named: "face-\($0)") })
+    else { return nil }
+    let longest = max(image.size.width, image.size.height)
+    guard longest > 0 else { return nil }
+    let scale = min(1, WatchGlanceFace.maxPixels / longest)
+    let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+    UIGraphicsBeginImageContextWithOptions(size, false, 1)
+    defer { UIGraphicsEndImageContext() }
+    image.draw(in: CGRect(origin: .zero, size: size))
+    return UIGraphicsGetImageFromCurrentImageContext()?.pngData()
+  }
   @Published private(set) var speaking = false
   private let speaker = WatchSpeaker()
   private var awaitingReply: [String: (baseline: String, since: Date)] = [:]
@@ -287,14 +342,27 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       return
     case .clear:
       snapshot = nil
+      botDetails = [:]
+      connectingCall = nil
+      failedCall = nil
+      routines = [:]
+      routineDetails = [:]
+      routineUnconfirmed = []
+      routineFeedback = [:]
+      pictures.removeAll()
+      askOutcomes = [:]
+      askFeedback = [:]
+      contentHidden = true
       clearGlance()
     case .replace:
+      contentHidden = false
       if watchNewlyNeedsInput(previous: snapshot, next: value) { haptic(.notification) }
       snapshot = value
       problem("snapshot", count: value.agents.count)
       updateGlance(WatchGlance(value))
       checkQueues()
       checkReplies()
+      fetchPictures()
     }
   }
 
@@ -303,7 +371,9 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   /// Counts reach the watch face only while Run in background is on.
   private func updateGlance(_ value: WatchGlance) {
     guard backgroundEnabled, let glances else { return }
-    if glances.write(value) { WidgetCenter.shared.reloadAllTimelines() }
+    let counts = glances.write(value)
+    let face = updateGlanceFace()
+    if counts || face { WidgetCenter.shared.reloadAllTimelines() }
   }
 
   private func clearGlance() {
@@ -369,8 +439,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   private func checkQueues() {
     guard let snapshot, snapshot.isFresh() else { return }
     for conversation in awaitedQueue {
-      guard let agent = snapshot.agents.first(where: { $0.conversationId == conversation }),
-            agent.pendingSend == nil else { continue }
+      guard let agent = snapshot.conversation(conversation), agent.pendingSend == nil else { continue }
       awaitedQueue.remove(conversation)
       switch agent.queueResult {
       case "sent":
@@ -410,6 +479,88 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     }
   }
 
+  /// Asks for the pictures the list names and this watch does not have, one at a time.
+  private func fetchPictures(skipping: Set<String> = []) {
+    guard let snapshot, let bots = snapshot.bots else { return }
+    let used = Set(bots.compactMap { watchPictureRev($0.look.rev) })
+    pictures.prune(used: used)
+    guard reachable, !fetchingPicture,
+          let rev = used.subtracting(skipping).first(where: { !pictures.has($0) }) else { return }
+    fetchingPicture = true
+    request(["version": 1, "action": "picture", "sessionId": snapshot.sessionId, "rev": rev]) { [weak self] reply in
+      guard let self else { return }
+      self.fetchingPicture = false
+      if let reply, reply.ok, let picture = reply.picture, picture.rev == rev,
+         self.snapshot != nil, self.pictures.store(picture) {
+        self.picturesVersion += 1
+        if self.updateGlanceFace() { WidgetCenter.shared.reloadAllTimelines() }
+      }
+      self.fetchPictures(skipping: skipping.union([rev]))
+    }
+  }
+
+  private func listRoutines(_ bot: WatchBot) {
+    guard reachable, let snapshot else { return }
+    request(["version": 1, "action": "routines", "sessionId": snapshot.sessionId, "botId": bot.id]) { [weak self] reply in
+      guard let self, let reply, reply.ok, let list = reply.routines, list.count <= watchMaxRoutines,
+            self.snapshot?.bots?.contains(where: { $0.key == bot.key }) == true else { return }
+      self.routines[bot.key] = list
+    }
+  }
+
+  /// Reads one routine's last run. This is also the check an unconfirmed Run now waits for.
+  func openRoutine(_ bot: WatchBot, _ routineId: String) {
+    guard reachable, let snapshot else { return }
+    request(["version": 1, "action": "routine", "sessionId": snapshot.sessionId, "botId": bot.id,
+             "routineId": routineId]) { [weak self] reply in
+      guard let self else { return }
+      guard let reply, reply.ok, let detail = reply.routine, detail.id == routineId,
+            self.snapshot?.bots?.contains(where: { $0.key == bot.key }) == true else {
+        self.routineFeedback[routineId] = watchRecovery(reply?.code)
+        return
+      }
+      self.routineDetails[routineId] = detail
+      if self.routineUnconfirmed.remove(routineId) != nil { self.routineFeedback[routineId] = nil }
+    }
+  }
+
+  func runRoutine(_ bot: WatchBot, _ routineId: String) {
+    guard canAct, let snapshot, !routineRunning.contains(routineId),
+          !routineUnconfirmed.contains(routineId), routineDetails[routineId]?.running == false else { return }
+    let messageId = UUID().uuidString
+    routineRunning.insert(routineId)
+    routineFeedback[routineId] = nil
+    request(["version": 1, "action": "runRoutine", "sessionId": snapshot.sessionId, "botId": bot.id,
+             "routineId": routineId, "messageId": messageId]) { [weak self] reply in
+      guard let self else { return }
+      self.routineRunning.remove(routineId)
+      switch watchRunOutcome(reply: reply, messageId: messageId) {
+      case .started:
+        self.routineFeedback[routineId] = "Started."
+        self.haptic(.success)
+        self.openRoutine(bot, routineId)
+      case .unconfirmed:
+        self.routineUnconfirmed.insert(routineId)
+        self.routineFeedback[routineId] = "Not confirmed. Check the runs before running it again."
+        self.haptic(.failure)
+      case nil:
+        self.routineFeedback[routineId] = watchRecovery(reply?.code)
+        self.haptic(.failure)
+      }
+    }
+  }
+
+  /// Reads one Bot's latest reply. Nothing is kept on disk.
+  func openBot(_ bot: WatchBot) {
+    listRoutines(bot)
+    guard reachable, bot.chat != nil, let snapshot else { return }
+    request(["version": 1, "action": "bot", "sessionId": snapshot.sessionId, "botId": bot.id]) { [weak self] reply in
+      guard let self, let reply, reply.ok, let detail = reply.bot, detail.id == bot.id,
+            self.snapshot?.bots?.contains(where: { $0.key == bot.key }) == true else { return }
+      self.botDetails[bot.key] = detail
+    }
+  }
+
   /// Reading works from the last snapshot. Acting needs a fresh one from a reachable iPhone.
   var canAct: Bool {
     guard reachable, let snapshot else { return false }
@@ -420,7 +571,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     let conversation = agent.conversationId
     var note = draft(conversation)
     guard note.canSend, !sending.contains(conversation), canAct,
-          let snapshot, snapshot.agents.contains(where: { $0.id == agent.id }) else { return }
+          let snapshot, snapshot.holds(agent) else { return }
     // A request made during a call waits its turn when the chat is busy, and goes on waiting
     // after hang-up. Outside a call the person chooses to wait.
     let duringCall = call != nil && callConversation == conversation
@@ -519,19 +670,38 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     snapshot?.capabilities?.liveCalls.available == true
   }
 
-  func startCall(for agent: WatchAgent) {
-    guard call == nil, incomingCall == nil, canLiveCall, canAct,
-          let snapshot, snapshot.agents.contains(where: { $0.id == agent.id }) else { return }
-    startingCall = true
+  var hasCallScreen: Bool {
+    incomingCall != nil || connectingCall != nil || call != nil || failedCall != nil || endedCall != nil
+  }
+
+  func startCall(for agent: WatchAgent, botKey: String? = nil) {
+    guard call == nil, incomingCall == nil, connectingCall == nil, canLiveCall, canAct,
+          let snapshot, snapshot.holds(agent) else { return }
+    let attempt = WatchCallAttempt(conversation: agent.conversationId, title: agent.title, botKey: botKey)
+    connectingCall = attempt
+    callHidden = false
+    failedCall = nil
     failure = nil
     endedCall = nil
     problem("call", code: "START")
     request(["version": 1, "action": "callStart", "sessionId": snapshot.sessionId,
              "targetId": agent.id]) { [weak self] reply in
       guard let self else { return }
-      self.startingCall = false
+      // Cancelled while connecting: a call the iPhone did start is ended again.
+      guard self.connectingCall?.id == attempt.id else {
+        if let summary = reply?.call {
+          self.request(["version": 1, "action": "callEnd", "sessionId": self.snapshot?.sessionId ?? "",
+                        "callId": summary.id]) { _ in }
+          if self.call?.id == summary.id { self.call = nil }
+        }
+        return
+      }
+      self.connectingCall = nil
       guard let reply, reply.ok, let summary = reply.call else {
-        self.feedback[agent.conversationId] = watchRecovery(reply?.code)
+        var failed = attempt
+        failed.reason = watchRecovery(reply?.code)
+        self.failedCall = failed
+        self.call = nil
         self.haptic(.failure)
         self.problem("call", code: "FAILED")
         return
@@ -539,7 +709,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       let active = summary.state == "active"
       self.call = WatchCallInfo(id: summary.id, title: agent.title,
                                 state: active ? "active" : "ringing",
-                                startedAt: active ? Date().timeIntervalSince1970 * 1000 : 0)
+                                startedAt: active ? Date().timeIntervalSince1970 * 1000 : 0,
+                                botKey: botKey)
       self.callConversation = agent.conversationId
       if active {
         self.haptic(.start)
@@ -547,6 +718,13 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       }
     }
   }
+
+  func cancelConnecting() {
+    connectingCall = nil
+    call = nil
+  }
+
+  func dismissFailedCall() { failedCall = nil }
 
   func answerCall() {
     guard let incoming = incomingCall, canAct, let snapshot else { return }
@@ -563,8 +741,11 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       self.incomingCall = nil
       self.endedCall = nil
       self.call = WatchCallInfo(id: summary.id, title: incoming.title, state: "active",
-                                startedAt: Date().timeIntervalSince1970 * 1000)
-      self.callConversation = self.snapshot?.agents.first(where: { $0.title == incoming.title })?.conversationId
+                                startedAt: Date().timeIntervalSince1970 * 1000, botKey: incoming.botKey)
+      self.callHidden = false
+      self.callConversation = incoming.botKey.flatMap { key in
+        self.snapshot?.bots?.first { $0.key == key }?.chat?.conversationId
+      } ?? self.snapshot?.agents.first(where: { $0.title == incoming.title })?.conversationId
       self.haptic(.start)
       self.speaker.speak("Call connected.")
       self.problem("call", code: "ANSWERED")
@@ -586,6 +767,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     active.muted.toggle()
     call = active
     speaker.stop()
+    // Muted means the microphone is not used.
+    if active.muted { cancelVoice() }
   }
 
   /// Ends the call. A note the person already sent that is waiting for the chat stays waiting
@@ -604,7 +787,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     haptic(.stop)
     if let conversation = callConversation {
       awaitingReply[conversation] = nil
-      endedCall = WatchEndedCall(conversation: conversation, duration: duration,
+      endedCall = WatchEndedCall(who: active.title, botKey: active.botKey,
+                                 conversation: conversation, duration: duration,
                                  discardedRecording: recording)
     }
     callConversation = nil
@@ -619,10 +803,11 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
         problem("call", code: "RING_LATE")
         return
       }
-      if startingCall {
+      if connectingCall != nil {
         call = info
       } else if onScreen || backgroundEnabled {
         incomingCall = info
+        callHidden = false
         haptic(.notification)
         ringExpiry?.cancel()
         let expiry = DispatchWorkItem { [weak self] in
@@ -647,8 +832,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   // failure discards the recording and the person records again. The text only fills the draft.
 
   func startVoice(for agent: WatchAgent) {
-    guard !voiceState.isBusy, canAct, let snapshot,
-          snapshot.agents.contains(where: { $0.id == agent.id }),
+    guard !voiceState.isBusy, canAct, call?.muted != true, let snapshot, snapshot.holds(agent),
           !draft(agent.conversationId).attempted, !draft(agent.conversationId).sent else { return }
     // Talking over the reply: starting to record cuts the speech off first.
     speaker.stop()
@@ -840,6 +1024,32 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
           self.problem("approval", code: "UNCONFIRMED")
         }
       }
+    }
+  }
+
+  /// Answers one row of the inbox. An unconfirmed answer is never sent again.
+  func answer(_ ask: WatchAsk, decision: String) {
+    guard decision == "deny" ? ask.deny : decision == "allow" && ask.canAllow,
+          !askSending.contains(ask.id), askOutcomes[ask.id] == nil, !ask.isExpired(), canAct,
+          let snapshot, snapshot.requests?.contains(where: { $0.id == ask.id }) == true else { return }
+    let messageId = UUID().uuidString
+    askSending.insert(ask.id)
+    askFeedback[ask.id] = nil
+    request(["version": 1, "action": "answer", "sessionId": snapshot.sessionId, "askId": ask.id,
+             "messageId": messageId, "decision": decision]) { [weak self] reply in
+      guard let self else { return }
+      self.askSending.remove(ask.id)
+      if let outcome = watchAskOutcome(reply: reply, messageId: messageId, decision: decision) {
+        self.askOutcomes[ask.id] = outcome
+        self.haptic(outcome == .unconfirmed ? .failure : .success)
+        self.problem("approval", code: outcome == .unconfirmed ? "UNCONFIRMED"
+          : outcome == .allowed ? "ALLOWED_ONCE" : "DENIED")
+      } else {
+        self.askFeedback[ask.id] = watchRecovery(reply?.code)
+        self.haptic(.failure)
+        self.problem("approval", code: "REFUSED")
+      }
+      self.refresh()
     }
   }
 

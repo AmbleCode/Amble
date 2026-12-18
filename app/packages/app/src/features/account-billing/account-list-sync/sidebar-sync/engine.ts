@@ -1,7 +1,11 @@
 import {
   compareSidebarSyncEntries,
+  SIDEBAR_SYNC_MAX_BYTES,
+  SIDEBAR_SYNC_MAX_ENTRIES,
   SidebarSyncEntriesSchema,
+  withoutSidebarListEntries,
   type SidebarSyncEntries,
+  type SidebarSyncValue,
 } from "@getpaseo/protocol/sidebar-sync";
 import type { SidebarPreferences } from "./model";
 
@@ -25,10 +29,18 @@ export interface SidebarSyncHost {
     exchangeSidebarSync(
       changes: SidebarSyncEntries,
       seed?: SidebarSyncEntries,
-    ): Promise<{ entries: SidebarSyncEntries }>;
+      lists?: boolean,
+    ): Promise<{ entries: SidebarSyncEntries; lists?: boolean }>;
   } | null;
   clientGeneration: number;
   supported: boolean;
+  /** The computer is this person's own and keeps pins and order to its owner. */
+  lists: boolean;
+}
+/** A document as one computer may see it: pins and order only when every condition holds. */
+function listView(...conditions: Array<boolean | undefined>) {
+  const shared = conditions.every((condition) => condition === true);
+  return (entries: SidebarSyncEntries) => (shared ? entries : withoutSidebarListEntries(entries));
 }
 interface Dependencies {
   sourceId: string;
@@ -42,6 +54,15 @@ interface Dependencies {
   status(phase: "checking" | "syncing" | "synced" | "unavailable"): void;
   onSynchronized?(): void;
   now?(): number;
+  /** True for a local change that must stay on this device rather than be stamped. */
+  keepLocal?(key: string, before: SidebarSyncValue, after: SidebarSyncValue): boolean;
+}
+
+function fits(entries: SidebarSyncEntries): boolean {
+  return (
+    Object.keys(entries).length <= SIDEBAR_SYNC_MAX_ENTRIES &&
+    new TextEncoder().encode(JSON.stringify(entries)).byteLength <= SIDEBAR_SYNC_MAX_BYTES
+  );
 }
 
 /** One device owner; forwards existing stamps between Hosts without creating echo edits. */
@@ -71,6 +92,7 @@ export function startSidebarSync(deps: Dependencies) {
       next?.supported &&
       next.client === host.client &&
       next.clientGeneration === host.clientGeneration &&
+      next.lists === host.lists &&
       next.client?.isConnected
     );
   };
@@ -98,13 +120,20 @@ export function startSidebarSync(deps: Dependencies) {
         available = true;
         if (initial) deps.status("syncing");
         try {
-          const response = await host.client.exchangeSidebarSync(deps.entries(), seed);
+          const outgoing = listView(host.lists);
+          const response = await host.client.exchangeSidebarSync(
+            outgoing(deps.entries()),
+            outgoing(seed),
+            host.lists,
+          );
           if (!current(id, host)) continue;
-          const remote = SidebarSyncEntriesSchema.parse(response.entries);
+          // Pins and order are taken only from a computer they were also offered to.
+          const accepted = listView(host.lists, response.lists);
+          const remote = accepted(SidebarSyncEntriesSchema.parse(response.entries));
           deps.onSynchronized?.();
           // The current snapshot may contain a gesture made while this request was pending.
           const merged = mergeSidebarEntries(remote, deps.entries());
-          if (!entriesEqual(merged, remote)) pending = true;
+          if (!entriesEqual(accepted(merged), remote)) pending = true;
           if (!entriesEqual(merged, deps.entries())) deps.save(merged);
           applyEntries(merged);
         } catch {
@@ -138,7 +167,8 @@ export function startSidebarSync(deps: Dependencies) {
     let changed = false;
     for (const key of new Set([...Object.keys(baseline), ...Object.keys(next)])) {
       const value = next[key] ?? null;
-      if (!equal(baseline[key] ?? null, value)) {
+      const before = baseline[key] ?? null;
+      if (!equal(before, value) && !deps.keepLocal?.(key, before, value)) {
         entries[key] = { value, clock: ++clock, sourceId: deps.sourceId };
         changed = true;
       }
@@ -154,6 +184,34 @@ export function startSidebarSync(deps: Dependencies) {
   void flush();
   return {
     flush,
+    /**
+     * Offers values that predate their entry, at the lowest clock: any real change, from any
+     * device, beats them. Keys that already have an entry are left alone, and nothing is added
+     * that would push the shared document over the host's budget.
+     */
+    offer(values: SidebarPreferences) {
+      if (closed) return;
+      const entries = { ...deps.entries() };
+      let changed = false;
+      for (const [key, value] of Object.entries(values)) {
+        if (Object.hasOwn(entries, key)) continue;
+        const candidate = { ...entries, [key]: { value, clock: 0, sourceId: deps.sourceId } };
+        if (!fits(candidate)) continue;
+        entries[key] = candidate[key];
+        changed = true;
+      }
+      if (!changed) return;
+      deps.save(entries);
+      applied = undefined;
+      applyEntries(entries);
+      schedule(0);
+    },
+    /** Applies the same entries again, for values that were waiting on a host's chat list. */
+    reapply() {
+      if (closed) return;
+      applied = undefined;
+      applyEntries(deps.entries());
+    },
     close() {
       closed = true;
       clearTimeout(timer);

@@ -8,6 +8,8 @@ import { ProviderInstaller } from "./installer.js";
 import { createProviderInstallationHost, type ProviderInstallConfigStore } from "./host.js";
 import type { ProviderInstallSnapshot, ProviderInstallationHost } from "./types.js";
 import { LEGACY_OPENCODE_INSTALL_RECIPE, PROVIDER_INSTALL_RECIPES } from "./recipes.js";
+import { providerInstallFailure } from "./failures.js";
+import type { ManagedProviderCopies } from "../../../server/agent/provider-installation/provider-installations.js";
 import { usesLegacyOpenCodeUpdate } from "./update-policy.js";
 import {
   AUTOMATIC_UPDATE_OWNER,
@@ -37,6 +39,35 @@ function olderThan(installed: string | null, supported: string): boolean {
   }
   return false;
 }
+
+/** What Amble's pinned recipe offers an inspected installation. */
+function pinnedUpdate(
+  provider: string,
+  inspection: Inspection,
+  fallback: string,
+): { targetVersion: string; updateAvailable: boolean } {
+  const fixed = usesLegacyOpenCodeUpdate(provider, inspection.installedVersion)
+    ? LEGACY_OPENCODE_INSTALL_RECIPE
+    : PROVIDER_INSTALL_RECIPES.find((item) => item.id === provider);
+  const targetVersion = fixed?.version ?? fallback;
+  const revisionUpdate =
+    inspection.source === "managed" &&
+    inspection.installedVersion === targetVersion &&
+    fixed &&
+    "installationRevision" in fixed &&
+    (inspection.installedRevision ?? 0) < fixed.installationRevision;
+  return {
+    targetVersion,
+    updateAvailable:
+      inspection.source !== "custom" &&
+      (olderThan(inspection.installedVersion, targetVersion) ||
+        Boolean(revisionUpdate) ||
+        inspection.missing === true),
+  };
+}
+
+/** The job owner of a manual Update on Amble's own copy of a CLI. */
+const MANAGED_UPDATE_OWNER = "managed-provider-update";
 
 interface InspectionKey {
   config: unknown;
@@ -117,6 +148,58 @@ export class HostProviderInstallation {
         this.inspectUpdates(this.installer.get(AUTOMATIC_UPDATE_OWNER), { fresh: true }),
     });
   }
+  /**
+   * Amble's own copies move only to the pinned, verified version. A CLI's own updater treats such
+   * a copy as a global npm install: it fails, or installs elsewhere and breaks the copy.
+   */
+  managedCopies(): ManagedProviderCopies {
+    const find = async (provider: string) => {
+      const recipe = PROVIDER_INSTALL_RECIPES.find((item) => item.id === provider);
+      if (!recipe) return null;
+      const host = this.inspectHost();
+      try {
+        const inspection = await host.inspect!(provider);
+        if (inspection.source !== "managed") return null;
+        return {
+          label: recipe.label,
+          installedVersion: inspection.installedVersion,
+          ...pinnedUpdate(provider, inspection, recipe.version),
+        };
+      } finally {
+        await host.close();
+      }
+    };
+    return {
+      find,
+      update: async (provider, signal) => {
+        const copy = await find(provider);
+        if (!copy) throw new Error("PROVIDER_INSTALL_UNAVAILABLE");
+        if (!copy.updateAvailable)
+          return {
+            status: "succeeded",
+            message: `Amble's copy of ${copy.label} is up to date. Newer versions arrive with Amble updates.`,
+          };
+        const cancel = () => this.cancel(MANAGED_UPDATE_OWNER, provider);
+        try {
+          await this.start(MANAGED_UPDATE_OWNER, provider, true);
+          signal.addEventListener("abort", cancel, { once: true });
+          if (signal.aborted) cancel();
+          await this.installer.wait(MANAGED_UPDATE_OWNER);
+        } catch (error) {
+          return { status: "failed", message: providerInstallFailure(error, "check").message };
+        } finally {
+          signal.removeEventListener("abort", cancel);
+        }
+        const job = this.installer.get(MANAGED_UPDATE_OWNER).job;
+        return job?.phase === "installed"
+          ? {
+              status: "succeeded",
+              message: `${copy.label} is updated to ${copy.targetVersion}. New agents use it; running agents keep theirs until restarted.`,
+            }
+          : { status: "failed", message: job?.message ?? "The update did not finish." };
+      },
+    };
+  }
   status(owner: string): ProviderInstallSnapshot;
   status(owner: string, includeUpdates: true): Promise<ProviderInstallSnapshot>;
   status(
@@ -154,24 +237,17 @@ export class HostProviderInstallation {
     );
     const recipes = snapshot.recipes.map((recipe) => {
       const inspection = inspections.get(recipe.id)!;
-      const fixed = usesLegacyOpenCodeUpdate(recipe.id, inspection.installedVersion)
-        ? LEGACY_OPENCODE_INSTALL_RECIPE
-        : PROVIDER_INSTALL_RECIPES.find((item) => item.id === recipe.id);
-      const targetVersion = fixed?.version ?? recipe.version;
-      const revisionUpdate =
-        inspection.source === "managed" &&
-        inspection.installedVersion === targetVersion &&
-        fixed &&
-        "installationRevision" in fixed &&
-        (inspection.installedRevision ?? 0) < fixed.installationRevision;
+      const { targetVersion, updateAvailable } = pinnedUpdate(
+        recipe.id,
+        inspection,
+        recipe.version,
+      );
       return {
         ...recipe,
         version: targetVersion,
         installedVersion: inspection.installedVersion,
         source: inspection.source,
-        updateAvailable:
-          inspection.source !== "custom" &&
-          (olderThan(inspection.installedVersion, targetVersion) || Boolean(revisionUpdate)),
+        updateAvailable,
       };
     });
     return { ...snapshot, recipes };

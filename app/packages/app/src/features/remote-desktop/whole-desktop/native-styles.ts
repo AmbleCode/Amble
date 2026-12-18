@@ -3,6 +3,7 @@ import { CONTROL_HEIGHTS } from "@/components/ui/control-geometry";
 
 export const nativeStyles = StyleSheet.create((theme) => ({
   root: { flex: 1, backgroundColor: theme.colors.surface0 },
+  rootFullscreen: { backgroundColor: "#000" },
   hidden: { display: "none" },
   header: {
     gap: theme.spacing[1],

@@ -25,7 +25,13 @@ export const enWiringPorted = {
     },
   },
   workspace: {
-    header: { actions: { shareApp: "Share app", dependencyAlerts: "Dependency alerts" } },
+    header: {
+      actions: {
+        shareApp: "Share app",
+        dependencyAlerts: "Dependency alerts",
+        previews: "Previews",
+      },
+    },
   },
   settings: {
     hostGroups: { devices: "Computer", apps: "Work", extensions: "Extend" },
@@ -38,9 +44,7 @@ export const enWiringPorted = {
       title: "Amble Tools",
       description: "Built-in tools, instructions and skills for agents on this computer.",
       browserAccess: "Browser tools",
-      relatedSettings: "Related tooling",
       externalTools: "External tools (MCP)",
-      open: "Open",
     },
     aiAgents: {
       openToolsAndPrompts: "Open Tools & prompts",
@@ -272,7 +276,13 @@ export const arWiringPorted = {
     },
   },
   workspace: {
-    header: { actions: { shareApp: "مشاركة التطبيق", dependencyAlerts: "تنبيهات التبعيات" } },
+    header: {
+      actions: {
+        shareApp: "مشاركة التطبيق",
+        dependencyAlerts: "تنبيهات التبعيات",
+        previews: "المعاينات",
+      },
+    },
   },
   settings: {
     hostGroups: { devices: "الكمبيوتر", apps: "العمل", extensions: "توسيع" },
@@ -285,9 +295,7 @@ export const arWiringPorted = {
       title: "أدوات Amble",
       description: "أدوات مدمجة وتعليمات ومهارات للوكلاء على هذا الكمبيوتر.",
       browserAccess: "أدوات المتصفح",
-      relatedSettings: "أدوات ذات صلة",
       externalTools: "أدوات خارجية (MCP)",
-      open: "فتح",
     },
     aiAgents: {
       openToolsAndPrompts: "فتح الأدوات والمطالبات",
@@ -519,7 +527,13 @@ export const esWiringPorted = {
     },
   },
   workspace: {
-    header: { actions: { shareApp: "Compartir app", dependencyAlerts: "Alertas de dependencias" } },
+    header: {
+      actions: {
+        shareApp: "Compartir app",
+        dependencyAlerts: "Alertas de dependencias",
+        previews: "Vistas previas",
+      },
+    },
   },
   settings: {
     hostGroups: { devices: "Equipo", apps: "Trabajo", extensions: "Ampliar" },
@@ -533,9 +547,7 @@ export const esWiringPorted = {
       description:
         "Herramientas integradas, instrucciones y habilidades para los agentes de este equipo.",
       browserAccess: "Herramientas del navegador",
-      relatedSettings: "Herramientas relacionadas",
       externalTools: "Herramientas externas (MCP)",
-      open: "Abrir",
     },
     aiAgents: {
       openToolsAndPrompts: "Abrir Herramientas e indicaciones",
@@ -769,7 +781,11 @@ export const frWiringPorted = {
   },
   workspace: {
     header: {
-      actions: { shareApp: "Partager l’application", dependencyAlerts: "Alertes de dépendances" },
+      actions: {
+        shareApp: "Partager l’application",
+        dependencyAlerts: "Alertes de dépendances",
+        previews: "Aperçus",
+      },
     },
   },
   settings: {
@@ -783,9 +799,7 @@ export const frWiringPorted = {
       title: "Outils Amble",
       description: "Outils intégrés, instructions et compétences des agents sur cet ordinateur.",
       browserAccess: "Outils du navigateur",
-      relatedSettings: "Outils associés",
       externalTools: "Outils externes (MCP)",
-      open: "Ouvrir",
     },
     aiAgents: {
       openToolsAndPrompts: "Ouvrir Outils et invites",
@@ -1020,7 +1034,13 @@ export const jaWiringPorted = {
     },
   },
   workspace: {
-    header: { actions: { shareApp: "アプリを共有", dependencyAlerts: "依存関係アラート" } },
+    header: {
+      actions: {
+        shareApp: "アプリを共有",
+        dependencyAlerts: "依存関係アラート",
+        previews: "プレビュー",
+      },
+    },
   },
   settings: {
     hostGroups: { devices: "コンピューター", apps: "作業", extensions: "拡張" },
@@ -1033,9 +1053,7 @@ export const jaWiringPorted = {
       title: "Amble ツール",
       description: "このコンピューターのエージェント用の組み込みツール、指示、スキル。",
       browserAccess: "ブラウザーツール",
-      relatedSettings: "関連ツール",
       externalTools: "外部ツール (MCP)",
-      open: "開く",
     },
     aiAgents: {
       openToolsAndPrompts: "「ツールとプロンプト」を開く",
@@ -1269,7 +1287,11 @@ export const koWiringPorted = {
       done: "완료",
     },
   },
-  workspace: { header: { actions: { shareApp: "앱 공유", dependencyAlerts: "종속성 알림" } } },
+  workspace: {
+    header: {
+      actions: { shareApp: "앱 공유", dependencyAlerts: "종속성 알림", previews: "미리보기" },
+    },
+  },
   settings: {
     hostGroups: { devices: "컴퓨터", apps: "작업", extensions: "확장" },
     search: {
@@ -1281,9 +1303,7 @@ export const koWiringPorted = {
       title: "Amble 도구",
       description: "이 컴퓨터의 에이전트를 위한 기본 도구, 지침 및 스킬입니다.",
       browserAccess: "브라우저 도구",
-      relatedSettings: "관련 도구",
       externalTools: "외부 도구 (MCP)",
-      open: "열기",
     },
     aiAgents: {
       openToolsAndPrompts: "도구 및 프롬프트 열기",
@@ -1516,7 +1536,11 @@ export const ptBRWiringPorted = {
   },
   workspace: {
     header: {
-      actions: { shareApp: "Compartilhar app", dependencyAlerts: "Alertas de dependências" },
+      actions: {
+        shareApp: "Compartilhar app",
+        dependencyAlerts: "Alertas de dependências",
+        previews: "Prévias",
+      },
     },
   },
   settings: {
@@ -1530,9 +1554,7 @@ export const ptBRWiringPorted = {
       title: "Ferramentas do Amble",
       description: "Ferramentas integradas, instruções e habilidades dos agentes neste computador.",
       browserAccess: "Ferramentas do navegador",
-      relatedSettings: "Ferramentas relacionadas",
       externalTools: "Ferramentas externas (MCP)",
-      open: "Abrir",
     },
     aiAgents: {
       openToolsAndPrompts: "Abrir Ferramentas e prompts",
@@ -1770,6 +1792,7 @@ export const ruWiringPorted = {
       actions: {
         shareApp: "Поделиться приложением",
         dependencyAlerts: "Оповещения о зависимостях",
+        previews: "Предпросмотр",
       },
     },
   },
@@ -1784,9 +1807,7 @@ export const ruWiringPorted = {
       title: "Инструменты Amble",
       description: "Встроенные инструменты, инструкции и навыки агентов на этом компьютере.",
       browserAccess: "Инструменты браузера",
-      relatedSettings: "Связанные инструменты",
       externalTools: "Внешние инструменты (MCP)",
-      open: "Открыть",
     },
     aiAgents: {
       openToolsAndPrompts: "Открыть «Инструменты и промпты»",
@@ -2022,7 +2043,9 @@ export const zhCNWiringPorted = {
       done: "完成",
     },
   },
-  workspace: { header: { actions: { shareApp: "分享应用", dependencyAlerts: "依赖项警报" } } },
+  workspace: {
+    header: { actions: { shareApp: "分享应用", dependencyAlerts: "依赖项警报", previews: "预览" } },
+  },
   settings: {
     hostGroups: { devices: "计算机", apps: "工作", extensions: "扩展" },
     search: {
@@ -2034,9 +2057,7 @@ export const zhCNWiringPorted = {
       title: "Amble 工具",
       description: "此计算机上代理使用的内置工具、指令和技能。",
       browserAccess: "浏览器工具",
-      relatedSettings: "相关工具",
       externalTools: "外部工具 (MCP)",
-      open: "打开",
     },
     aiAgents: {
       openToolsAndPrompts: "打开“工具与提示词”",

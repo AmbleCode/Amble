@@ -43,3 +43,16 @@ export function describeBorrowedFailure(
       return `${computer}: ${remoteModelFailureMessage(code)}`;
   }
 }
+
+/**
+ * A message the host refused because this device lacks host management arrives as a bare code.
+ * Say what it means; any other text is shown as it came.
+ */
+export function describeSendFailure(
+  message: string | null | undefined,
+  t: (key: string) => string,
+): string | null | undefined {
+  if (message?.trim() === "REMOTE_MODEL_DENIED")
+    return t("composer.errors.remoteAccountNeedsManagement");
+  return message;
+}

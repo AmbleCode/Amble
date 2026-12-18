@@ -135,7 +135,10 @@ the transcript card, so the two never disagree. Where the Bot's tab is this comp
 control mounts that real webview; remote and phone use the `live_frame` and `live_input` stream, and the pane
 says when only screenshots are available. While a person holds control, the same view offers the editing and
 navigation keys (Backspace, Enter, Tab, Escape and arrows) on desktop and phone through the same input request;
-pressed and typed values are never logged or stored. Activity (`computer-activity.ts`) is derived from the conversation's
+pressed and typed values are never logged or stored. Reading who has control needs no
+computer grant but every screenshot does, so a screenshot refused with `BOT_LIVE_REVOKED` turns the Screen tab into
+the no access state with no Take control. While the agent is driving its own browser, the pane then shows that tab
+watch-only through `useAgentBrowserView` (ADR-0362), which needs no grant and adds none (owner, 2026-12-13). Activity (`computer-activity.ts`) is derived from the conversation's
 tool calls, never from a second store: browser actions, shell commands with exit code and file reads, newest
 first, bounded to 100, without typed text or URL queries. Pressing a row scrolls the conversation to its tool
 call (`message-scroll.ts`, registered by `agent-stream/view.tsx`; web and desktop). "Open Bot computer settings" is

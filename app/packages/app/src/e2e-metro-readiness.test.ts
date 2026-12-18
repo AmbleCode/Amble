@@ -5,6 +5,10 @@ import { afterEach, expect, test } from "vitest";
 import { waitForMetro, warmMetro } from "../e2e/support/global-setup";
 
 const VALIDATOR_CHUNK = "/packages/protocol/dist/validation/ws-outbound.bundle";
+const SETTINGS_ROUTE_CHUNK = "/packages/app/src/app/settings/[section].bundle";
+const SETTINGS_BODY_CHUNK = "/packages/app/src/screens/settings/settings-body.bundle";
+
+const chunkReference = (chunk: string) => JSON.stringify(`${chunk}?platform=web`);
 
 class MetroPort {
   private readonly responses = new Map<string, { status: number; body: string }>();
@@ -43,12 +47,18 @@ class MetroPort {
       status: 200,
       body: '<html><script src="/index.bundle?platform=web"></script></html>',
     });
-    // The app bundle names the protocol validator's async chunk, which warmup compiles too.
+    // The app bundle names the protocol validator's async chunk, which warmup compiles too, and
+    // the Settings route, which names the Settings body.
     this.responses.set("/index.bundle", {
       status: 200,
-      body: `compiled bundle ${JSON.stringify(VALIDATOR_CHUNK + "?platform=web")}`,
+      body: `compiled bundle ${chunkReference(VALIDATOR_CHUNK)} ${chunkReference(SETTINGS_ROUTE_CHUNK)}`,
     });
     this.responses.set(VALIDATOR_CHUNK, { status: 200, body: "compiled validator" });
+    this.responses.set(SETTINGS_ROUTE_CHUNK, {
+      status: 200,
+      body: `compiled route ${chunkReference(SETTINGS_BODY_CHUNK)}`,
+    });
+    this.responses.set(SETTINGS_BODY_CHUNK, { status: 200, body: "compiled body" });
   }
 
   async close(): Promise<void> {
@@ -90,5 +100,11 @@ test("Metro warmup compiles the document's same-origin scripts before tests star
 
   await warmMetro(endpoint.port);
 
-  expect(endpoint.requests).toEqual(["/", "/index.bundle", VALIDATOR_CHUNK]);
+  expect(endpoint.requests).toEqual([
+    "/",
+    "/index.bundle",
+    VALIDATOR_CHUNK,
+    SETTINGS_ROUTE_CHUNK,
+    SETTINGS_BODY_CHUNK,
+  ]);
 });

@@ -2,6 +2,7 @@
 import type { ProjectDescriptor, WorkspaceDescriptor } from "@/stores/session-store";
 import { projectDisplayNameFromProjectId } from "@/utils/project-display-name";
 import { compareNames, compareText } from "@/utils/collation";
+import { CHAT_PROJECT_VIEW_KEY, isManagedChatProject } from "./chat-project";
 
 export interface WorkspaceStructureHostPlacement {
   serverId: string;
@@ -127,6 +128,7 @@ function addProjectsToViews(input: {
   const allocatedViewKeys = new Set(
     projectEntries.flatMap(({ project }) => (project.projectKey ? [project.projectKey] : [])),
   );
+  allocatedViewKeys.add(CHAT_PROJECT_VIEW_KEY);
 
   // Projects that share a GitHub project key are one project in the sidebar, on a host and across
   // hosts: a repository's main checkout and its git worktrees (each registered as its own host
@@ -134,7 +136,7 @@ function addProjectsToViews(input: {
   const membersByServerKey = new Map<string, ProjectDescriptor[]>();
   for (const { serverId, project } of projectEntries) {
     const sharedKey = project.projectKey ?? null;
-    if (!sharedKey) continue;
+    if (!sharedKey || isManagedChatProject(project)) continue;
     getOrCreate(membersByServerKey, JSON.stringify([serverId, sharedKey]), () => []).push(project);
   }
   const handledGroups = new Set<string>();
@@ -142,7 +144,21 @@ function addProjectsToViews(input: {
   for (const { serverId, project } of projectEntries) {
     const sharedKey = project.projectKey ?? null;
     let viewKey: string;
-    if (sharedKey === null) {
+    if (isManagedChatProject(project)) {
+      // Each computer's managed Chats folder is its own project; they share one sidebar header.
+      viewKey = addProjectToView({
+        byProject,
+        allocatedViewKeys,
+        serverId,
+        project,
+        previousViewKeys: [
+          createProjectViewKey({ kind: "placement", serverId, projectId: project.projectId }),
+          ...(sharedKey ? [sharedKey] : []),
+        ],
+        customNameFallback: null,
+        mergedKey: CHAT_PROJECT_VIEW_KEY,
+      });
+    } else if (sharedKey === null) {
       viewKey = addProjectToView({
         byProject,
         allocatedViewKeys,

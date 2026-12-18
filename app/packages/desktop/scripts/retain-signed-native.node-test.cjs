@@ -19,7 +19,7 @@ const names = [
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "lyre-signed-retention-"));
   t.after(() => fs.rmSync(root, { recursive: true }));
-  const app = path.join(root, "build[1]", "Lyre Foundation.app");
+  const app = path.join(root, "build[1]", "Amble.app");
   const files = names.map((name) => {
     const bytes = Buffer.from("synthetic-test:" + name);
     return {

@@ -10,6 +10,13 @@ struct AmbleWatchApp: App {
   var body: some Scene {
     WindowGroup {
       AgentsView(client: client)
+        .fullScreenCover(isPresented: Binding(
+          get: { client.hasCallScreen && !client.callHidden },
+          // Only the screen's own controls put a call away.
+          set: { _ in }
+        )) {
+          CallView(client: client)
+        }
         .environment(\.watchTint, watchTintColor(client.snapshot?.accent))
         .tint(watchTintColor(client.snapshot?.accent))
         .task(id: scenePhase) {
@@ -39,30 +46,24 @@ struct AmbleWatchApp: App {
   }
 }
 
-/// A call's running time.
-private struct CallClock: View {
-  let call: WatchCallInfo
-
-  var body: some View {
-    if call.state == "active" && call.startedAt > 0 {
-      Text(Date(timeIntervalSince1970: call.startedAt / 1000), style: .timer)
-        .font(.caption.monospacedDigit())
-        .foregroundStyle(.secondary)
-        .accessibilityLabel("Call time")
-    }
-  }
-}
-
 /// Says why a shown snapshot can only be read.
-private struct SnapshotNotice: View {
+struct SnapshotNotice: View {
   let snapshot: WatchSnapshot
+  var reachable = true
 
   var body: some View {
-    if !snapshot.isFresh() {
+    if !reachable {
+      VStack(alignment: .leading, spacing: 2) {
+        Label("iPhone not connected", systemImage: "iphone.slash").font(.caption)
+        Text("Showing \(Date(timeIntervalSince1970: snapshot.updatedAt / 1000), style: .time). Read only.")
+          .font(.caption2).foregroundStyle(.secondary)
+      }
+      .foregroundStyle(Color.watchAttention)
+    } else if !snapshot.isFresh() {
       VStack(alignment: .leading, spacing: 2) {
         Text("Last update \(Date(timeIntervalSince1970: snapshot.updatedAt / 1000), style: .relative) ago")
           .font(.caption)
-        Text("Refresh to see what changed.").font(.caption2).foregroundStyle(.secondary)
+        Text("Refresh to act.").font(.caption2).foregroundStyle(.secondary)
       }
       .foregroundStyle(Color.watchAttention)
     } else if !snapshot.allowsActions {
@@ -79,50 +80,30 @@ private struct AgentsView: View {
     NavigationStack {
       TimelineView(.periodic(from: .now, by: 15)) { _ in
         List {
-          if let incoming = client.incomingCall {
-            Section("Incoming call") {
-              Text(incoming.title).font(.headline)
-              Button { client.answerCall() } label: { Label("Answer", systemImage: "phone.fill") }
-                .disabled(!client.canAct)
-              Button(role: .destructive) { client.declineCall() } label: { Label("Decline", systemImage: "phone.down.fill") }
-              if !client.canAct {
-                Text("Open Amble on your iPhone to answer.").font(.caption2).foregroundStyle(.secondary)
-              }
-            }
-          }
-          if let call = client.call {
-            Section("Call") {
-              Text(call.title).font(.headline)
-              Text(call.state == "active" ? "Connected" : "Ringing…").font(.caption)
-              CallClock(call: call)
-              Button(role: .destructive) { client.endCall() } label: { Label("End call", systemImage: "phone.down.fill") }
+          if client.hasCallScreen && client.callHidden {
+            Button { client.callHidden = false } label: {
+              Label("Return to call", systemImage: "phone.fill")
             }
           }
           if let snapshot = client.snapshot, snapshot.isRetained() {
-            SnapshotNotice(snapshot: snapshot)
-            if snapshot.agents.isEmpty {
-              Text("No agents available").font(.headline)
-              Text("Open Amble on your iPhone to check the connection and project access.").foregroundStyle(.secondary)
+            SnapshotNotice(snapshot: snapshot, reachable: client.reachable)
+            if let bots = snapshot.bots {
+              BotRows(bots: bots, total: snapshot.botsTotal ?? bots.count, agentCount: snapshot.agents.count,
+                      requestCount: snapshot.requests.map { _ in snapshot.requestsTotal ?? 0 })
             } else {
-              summaryStrip(snapshot.summary)
+              // An older iPhone app sends no Bots: the agent list is the home screen.
+              AgentRows(snapshot: snapshot)
             }
-            ForEach(snapshot.ordered) { agent in
-              NavigationLink(value: agent.conversationId) {
-                HStack(alignment: .top, spacing: 8) {
-                  Image(systemName: agent.symbol).foregroundStyle(Color.watchStatus(agent.status)).frame(width: 18)
-                  VStack(alignment: .leading, spacing: 3) {
-                    Text(agent.title).lineLimit(2)
-                    Text(agent.statusLabel).font(.caption).foregroundStyle(Color.watchStatus(agent.status))
-                    Text("\(agent.project) · \(agent.computer)").font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-                  }
-                }
-              }
-              .accessibilityLabel("\(agent.title), \(agent.statusLabel), \(agent.project), \(agent.computer)")
-            }
-            if snapshot.total > snapshot.agents.count {
-              Text("\(snapshot.agents.count) recent agents. See all \(snapshot.total) on iPhone.")
+          } else if client.contentHidden {
+            VStack(spacing: 6) {
+              Image(systemName: "iphone").font(.title2).foregroundStyle(Color.watchAccent)
+              Text("Open Amble on your iPhone").font(.headline)
+              Text("Your Bots are hidden on this watch until Amble can check access.")
                 .font(.footnote).foregroundStyle(.secondary)
             }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .listRowBackground(Color.clear)
           } else {
             Label("Connect your iPhone", systemImage: "iphone")
             Text("Open Amble on your iPhone and connect to your computer, then refresh.")
@@ -130,13 +111,17 @@ private struct AgentsView: View {
           }
           if let error = client.refreshError { Text(error).font(.footnote).foregroundStyle(Color.watchAttention) }
           Button { client.refresh() } label: {
-            Label(client.refreshing ? "Refreshing…" : "Refresh agents", systemImage: "arrow.clockwise")
+            Label(client.refreshing ? "Refreshing…" : "Refresh", systemImage: "arrow.clockwise")
           }
           .disabled(client.refreshing)
           .doubleTapPrimary()
+          if let snapshot = client.snapshot, snapshot.isRetained(), snapshot.bots != nil {
+            Text("Updated \(Date(timeIntervalSince1970: snapshot.updatedAt / 1000), style: .time)")
+              .font(.caption2).foregroundStyle(.secondary).listRowBackground(Color.clear)
+          }
         }
       }
-      .navigationTitle("Amble")
+      .navigationTitle(client.snapshot?.bots == nil ? "Amble" : "Bots")
       .watchBackdrop()
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
@@ -147,6 +132,49 @@ private struct AgentsView: View {
       .navigationDestination(for: String.self) { conversation in
         AgentView(client: client, conversation: conversation)
       }
+      .navigationDestination(for: WatchRoute.self) { route in
+        switch route {
+        case .bot(let botKey):
+          BotView(client: client, botKey: botKey)
+        case .requests:
+          RequestsView(client: client)
+        case .request(let id):
+          RequestDetailView(client: client, askId: id)
+        case .agents:
+          AgentListView(client: client)
+        }
+      }
+    }
+  }
+}
+
+/// The agent rows: the whole home with an older iPhone app, "Other agents" otherwise.
+private struct AgentRows: View {
+  let snapshot: WatchSnapshot
+
+  var body: some View {
+    if snapshot.agents.isEmpty {
+      Text("No agents available").font(.headline)
+      Text("Open Amble on your iPhone to check the connection and project access.").foregroundStyle(.secondary)
+    } else {
+      summaryStrip(snapshot.summary)
+    }
+    ForEach(snapshot.ordered) { agent in
+      NavigationLink(value: agent.conversationId) {
+        HStack(alignment: .top, spacing: 8) {
+          Image(systemName: agent.symbol).foregroundStyle(Color.watchStatus(agent.status)).frame(width: 18)
+          VStack(alignment: .leading, spacing: 3) {
+            Text(agent.title).lineLimit(2)
+            Text(agent.statusLabel).font(.caption).foregroundStyle(Color.watchStatus(agent.status))
+            Text("\(agent.project) · \(agent.computer)").font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+          }
+        }
+      }
+      .accessibilityLabel("\(agent.title), \(agent.statusLabel), \(agent.project), \(agent.computer)")
+    }
+    if snapshot.total > snapshot.agents.count {
+      Text("\(snapshot.agents.count) recent agents. See all \(snapshot.total) on iPhone.")
+        .font(.footnote).foregroundStyle(.secondary)
     }
   }
 
@@ -161,11 +189,30 @@ private struct AgentsView: View {
   }
 }
 
+private struct AgentListView: View {
+  @ObservedObject var client: WatchClient
+
+  var body: some View {
+    TimelineView(.periodic(from: .now, by: 15)) { _ in
+      List {
+        if let snapshot = client.snapshot, snapshot.isRetained() {
+          SnapshotNotice(snapshot: snapshot, reachable: client.reachable)
+          AgentRows(snapshot: snapshot)
+        }
+      }
+    }
+    .navigationTitle("Agents")
+    .watchBackdrop()
+  }
+}
+
 private struct AgentView: View {
   @ObservedObject var client: WatchClient
   let conversation: String
   @State private var confirmDiscard = false
   @State private var confirmAllow = false
+  /// Requests whose command has been on screen to its end.
+  @State private var seenEnd: Set<String> = []
 
   /// Record on the watch, transcribe on the iPhone, then review. Nothing is sent from here.
   @ViewBuilder private func voiceControl(_ agent: WatchAgent) -> some View {
@@ -212,17 +259,7 @@ private struct AgentView: View {
       if agent.status == "needsInput" && agent.approval == nil {
         Text("Review this request on your iPhone.").font(.footnote)
       }
-      if client.call == nil && client.incomingCall == nil { callOffer(agent, snapshot) }
-      if let call = client.call {
-        Text(call.state == "active" ? "On a call" : "Ringing…").font(.caption)
-        CallClock(call: call)
-        Button { client.toggleMute() } label: {
-          Label(call.muted ? "Unmute" : "Mute", systemImage: call.muted ? "mic.slash" : "mic")
-        }
-        Button(role: .destructive) { client.endCall() } label: {
-          Label("End call", systemImage: "phone.down.fill")
-        }
-      }
+      if !client.hasCallScreen { callOffer(agent, snapshot) }
     }
   }
 
@@ -243,13 +280,14 @@ private struct AgentView: View {
     Section("Approval needed") {
       Text(approval.title).font(.headline)
       if let command = approval.command {
-        ScrollView(.vertical) {
-          Text(command)
-            .font(.system(.caption, design: .monospaced))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .privacySensitive()
-        }
-        .frame(maxHeight: 150)
+        Text(command)
+          .font(.system(.caption, design: .monospaced))
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .privacySensitive()
+        Color.clear
+          .frame(height: 1)
+          .listRowBackground(Color.clear)
+          .onAppear { seenEnd.insert(approval.id) }
         if approval.commandRedacted {
           Text("Secrets are hidden.").font(.caption2).foregroundStyle(.secondary)
         }
@@ -275,7 +313,8 @@ private struct AgentView: View {
     Button { confirmAllow = true } label: {
       Label(busy ? "Sending…" : "Allow once", systemImage: "checkmark.circle")
     }
-    .disabled(locked || busy || !client.canAct || approval.commandTruncated)
+    .disabled(locked || busy || !client.canAct || approval.commandTruncated ||
+              (approval.command != nil && !seenEnd.contains(approval.id)))
     Button(role: .destructive) { client.respond(to: agent, decision: "deny") } label: {
       Label("Deny", systemImage: "xmark.circle")
     }
@@ -286,7 +325,7 @@ private struct AgentView: View {
     }
   }
 
-  /// A failed recording, an ended call and an audio interruption, each with its next step.
+  /// A failed recording and an audio interruption, each with its next step.
   @ViewBuilder private func endedSections(_ agent: WatchAgent, _ draft: WatchDraft) -> some View {
     if let failure = client.failure, failure.conversation == conversation {
       Section("Recording ended") {
@@ -296,21 +335,6 @@ private struct AgentView: View {
           Label("Try again", systemImage: "arrow.clockwise")
         }
         .disabled(!client.canAct || client.voiceState.isBusy)
-      }
-    }
-    if let ended = client.endedCall, ended.conversation == conversation {
-      Section("Call ended") {
-        Text(ended.title).font(.headline)
-        if ended.discardedRecording {
-          Text("The recording in progress was discarded.").font(.footnote).foregroundStyle(.secondary)
-        }
-        if agent.pendingSend != nil {
-          Text("Your note is still waiting for the chat. It goes when the chat is free, for up to 10 minutes.")
-            .font(.footnote)
-        } else if draft.canSend {
-          Text("Your note has not been sent. Review it below, then send.").font(.footnote)
-        }
-        Button("Done") { client.dismissEndedCall() }
       }
     }
     if client.talkMode, let notice = client.audioNotice {
@@ -438,9 +462,16 @@ private struct SettingsView: View {
         VStack(alignment: .leading, spacing: 4) {
           Text("Lets this watch refresh agent status, receive calls and deliver its problem log while the app is closed. watchOS decides how often that happens. A closed app cannot sound or vibrate for a call.")
           if client.watchFaceCountsAvailable {
-            Text("The Amble watch face shows counts only, for up to 30 minutes after an update.")
+            Text("The Amble watch face shows counts, for up to 30 minutes after an update.")
           }
           Text("Off by default; turning it off stops that work at once. Recording and speech only run while the app is in front.")
+        }
+      }
+      if client.watchFaceCountsAvailable && client.backgroundEnabled {
+        Section {
+          Toggle("Bot on watch face", isOn: $client.showsBotOnFace)
+        } footer: {
+          Text("Shows the name and picture of a Bot that needs you. Off shows only a count.")
         }
       }
       Section {

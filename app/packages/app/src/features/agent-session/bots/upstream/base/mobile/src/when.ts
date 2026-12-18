@@ -5,7 +5,8 @@
 export function shortWhen(iso: string | null | undefined, now = new Date()) {
   if (!iso) return "";
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
+  // A zero time is a missing date, not 1 January 1970 (which shows as Dec 31, 1969 west of UTC).
+  if (Number.isNaN(date.getTime()) || date.getTime() <= 0) return "";
   const days = dayDifference(date, now);
   if (days === 0)
     return date.toLocaleTimeString(undefined, {

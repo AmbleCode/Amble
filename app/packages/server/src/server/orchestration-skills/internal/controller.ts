@@ -14,6 +14,13 @@ import {
   coerceSkillSelection,
   type SkillSelectionStore,
 } from "./selection-store.js";
+import {
+  installLibrarySkill,
+  isLibrarySkillId,
+  listLibrarySkills,
+  readLibrarySkill,
+  removeLibrarySkill,
+} from "./library.js";
 import { beginSkillsTransaction, recoverInterruptedSkillTransactions } from "./transaction.js";
 import {
   listSkillCatalog,
@@ -51,7 +58,14 @@ export interface SkillsController {
     imported: boolean;
     selection: SkillSelection;
   }>;
-  listCatalog(projects?: readonly SkillCatalogProject[]): Promise<SkillCatalogItem[]>;
+  listCatalog(
+    projects?: readonly SkillCatalogProject[],
+    includeLibrary?: boolean,
+  ): Promise<SkillCatalogItem[]>;
+  installCatalog(id: string): Promise<{
+    status: "installed" | "conflict";
+    detail: SkillCatalogDetail | null;
+  }>;
   readCatalog(id: string, project?: SkillCatalogProject): Promise<SkillCatalogDetail | null>;
   readCatalogConfiguration(
     id: string,
@@ -203,15 +217,23 @@ export function createSkillsController({
     save: (selection) => serialize(() => saveSelection(selection)),
     importLegacySelectionIfUnset: (selection) =>
       serialize(() => importLegacySelectionIfUnset(selection)),
-    listCatalog: (projects = []) =>
+    listCatalog: (projects = [], includeLibrary = false) =>
       serialize(async () => {
         const targets = resolveTargets();
+        if (includeLibrary) return listLibrarySkills(targets);
         const status = await getSkillsStatus(targets, await selectionStore.get());
         return listSkillCatalog(targets, status.installed, projects);
+      }),
+    installCatalog: (id) =>
+      serialize(async () => {
+        const targets = resolveTargets();
+        const status = await installLibrarySkill(targets, id);
+        return { status, detail: await readLibrarySkill(targets, id) };
       }),
     readCatalog: (id, project) =>
       serialize(async () => {
         const targets = resolveTargets();
+        if (!project && isLibrarySkillId(id)) return readLibrarySkill(targets, id);
         const status = await getSkillsStatus(targets, await selectionStore.get());
         return readSkillCatalogEntry(targets, id, status.installed, project);
       }),
@@ -232,6 +254,10 @@ export function createSkillsController({
     removeCatalog: (id, expectedRevision, project) =>
       serialize(async () => {
         const targets = resolveTargets();
+        if (!project && isLibrarySkillId(id)) {
+          const status = await removeLibrarySkill(targets, id, expectedRevision);
+          return { status, detail: await readLibrarySkill(targets, id) };
+        }
         const status = await removeSkillCatalogEntry(targets, id, expectedRevision, project);
         const installed = (await getSkillsStatus(targets, await selectionStore.get())).installed;
         return { status, detail: await readSkillCatalogEntry(targets, id, installed, project) };

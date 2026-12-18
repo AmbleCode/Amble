@@ -4,7 +4,8 @@
  * original Amble sidebar; the assertions pin the ordering, grouping and states they show.
  *
  * The phone sidebar carries the header rows and the full footer. A wide window keeps those in the
- * Quick Access Bar and account menu, so its sidebar is New Chat, Projects and Add project.
+ * Quick Access Bar and account menu, so its sidebar is New
+ * Chat and Projects, with Add project in the Projects header.
  */
 import { createElement, type ElementType } from "react";
 import { flushSync } from "react-dom";
@@ -13,6 +14,10 @@ import { afterAll, afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { PortalProvider } from "@gorhom/portal";
+import { SheetHostScope } from "@/components/ui/isolated-bottom-sheet-modal";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { WindowLayoutProvider } from "@/window-layout";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
@@ -111,6 +116,7 @@ vi.mock("expo-router", () => ({
   useRouter: () => ({ push: fixture.push }),
   usePathname: () => fixture.pathname,
   useLocalSearchParams: () => ({}),
+  useGlobalSearchParams: () => ({}),
 }));
 vi.mock("@/mobile-panels/presentation", async () => {
   const { View } = await import("react-native");
@@ -137,6 +143,7 @@ vi.mock("@/mobile-panels/gestures", async () => {
     FileExplorerCloseGestureContext: createContext(null),
   };
 });
+vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 vi.mock("@/components/sidebar-callout-slot", () => ({ SidebarCalloutSlot: () => null }));
 vi.mock("@/hosts/add-host", () => ({ useAddHost: () => () => {} }));
 vi.mock("@/plugins/registry", { spy: true });
@@ -241,6 +248,22 @@ document.body.append(container);
 const root = createRoot(container);
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
+function SidebarSurface() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <PortalProvider>
+        <BottomSheetModalProvider>
+          <SheetHostScope enabled>
+            <SidebarModelProvider>
+              <LeftSidebar active desktopOverlay={false} />
+            </SidebarModelProvider>
+          </SheetHostScope>
+        </BottomSheetModalProvider>
+      </PortalProvider>
+    </GestureHandlerRootView>
+  );
+}
+
 async function render(width: number, theme: "dark" | "light") {
   fixture.theme = theme;
   const background =
@@ -255,9 +278,7 @@ async function render(width: number, theme: "dark" | "light") {
           <QueryClientProvider client={queryClient}>
             <KeyboardActionDispatcherProvider>
               <ToastProvider>
-                <SidebarModelProvider>
-                  <LeftSidebar active desktopOverlay={false} />
-                </SidebarModelProvider>
+                <SidebarSurface />
               </ToastProvider>
             </KeyboardActionDispatcherProvider>
           </QueryClientProvider>
@@ -270,6 +291,12 @@ async function render(width: number, theme: "dark" | "light") {
 }
 
 const PHONE = 390;
+
+async function openMore() {
+  const trigger = page.getByTestId("sidebar-more");
+  await trigger.click();
+  await expect.element(page.getByTestId("sidebar-more-display")).toBeVisible();
+}
 
 function navOrder(): string[] {
   return [...container.querySelectorAll('[data-testid^="sidebar-"]')]
@@ -313,18 +340,13 @@ afterAll(() => {
 
 test("the sidebar leads with Amble's navigation order and names", async () => {
   await render(PHONE, "dark");
-  // First install leads with the short default set; the rest stay hidden until chosen.
-  expect(navOrder()).toEqual([
-    "sidebar-search",
-    "sidebar-global-new-workspace",
-    "sidebar-library",
-    "sidebar-schedules",
-    "sidebar-dots",
-  ]);
-  await expect.element(page.getByTestId("sidebar-library")).toHaveTextContent("Projects");
+  // The phone leads with Home and Bots, then the dock's Search and New; the rest of the short default set
+  // is on the More sheet.
+  expect(navOrder()).toEqual(["sidebar-dots", "sidebar-search", "sidebar-global-new-workspace"]);
   await expect.element(page.getByTestId("sidebar-dots")).toHaveTextContent("Bots");
-  // The current destination reads as selected, not only as a colour.
-  expect(page.getByTestId("sidebar-library").element().getAttribute("aria-current")).toBe("page");
+  await openMore();
+  await expect.element(page.getByTestId("sidebar-library")).toHaveTextContent("Projects");
+  await expect.element(page.getByTestId("sidebar-schedules")).toBeVisible();
   expect(page.getByTestId("sidebar-search").element().getAttribute("aria-current")).toBeNull();
 });
 
@@ -334,31 +356,38 @@ test("the attention count rides the Activity row only, in the accent pill", asyn
     { key: "activity", visible: true },
   ];
   await render(PHONE, "dark");
-  await expect.element(page.getByTestId("sidebar-activity-badge")).toHaveTextContent("3");
-  expect(page.getByTestId("sidebar-library-badge").query()).toBeNull();
+  await openMore();
+  await expect.element(page.getByTestId("sidebar-activity")).toHaveTextContent("3");
+  expect(page.getByTestId("sidebar-library").element().textContent).not.toMatch(/\d/);
 });
 
-test("footer keeps Add project, the computer card, Settings, More, Usage and Help reachable", async () => {
+test("the phone keeps Add project, the computer card, Settings, More, Usage and Help in view", async () => {
   await render(PHONE, "dark");
-  for (const id of [
-    "sidebar-add-project",
-    "sidebar-hosts-trigger",
-    "sidebar-settings",
-    "sidebar-more",
-  ]) {
+  // Settings and More stay on the sidebar; the rest sit on the More sheet.
+  for (const id of ["sidebar-settings", "sidebar-more"]) {
     await expect.element(page.getByTestId(id)).toBeVisible();
   }
-  await expect.element(page.getByTestId("sidebar-host-connection-status")).toBeVisible();
-  // Usage and Help sit behind the caret at this width.
-  await page.getByTestId("sidebar-footer-overflow").click();
-  await expect.element(page.getByRole("menuitem", { name: "Usage" })).toBeVisible();
-  await expect.element(page.getByRole("menuitem", { name: "Help and support" })).toBeVisible();
+  await openMore();
+  for (const id of [
+    "sidebar-more-add-project",
+    "sidebar-hosts-trigger",
+    "sidebar-usage-icon",
+    "sidebar-help",
+  ]) {
+    // The Projects header has its own Add project button; the sheet row comes last.
+    await expect.element(page.getByTestId(id).last()).toBeVisible();
+  }
 });
 
-test("a wide window's sidebar is New Chat, Projects and Add project", async () => {
+test("a wide window's sidebar is New Chat and Projects with Add project", async () => {
   fixture.settings.sidebarNavItems = [{ key: "activity", visible: true }];
   await render(1440, "dark");
   expect(navOrder()).toEqual(["sidebar-global-new-workspace", "sidebar-library"]);
+  // New sits on the sidebar like its neighbours, with no fill until hovered or pressed.
+  const newButton = page.getByTestId("sidebar-global-new-workspace").element();
+  for (const layer of [newButton, newButton.parentElement!]) {
+    expect(getComputedStyle(layer).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  }
   await expect.element(page.getByTestId("sidebar-library")).toHaveTextContent("Projects");
   expect(page.getByTestId("sidebar-library").element().getAttribute("aria-current")).toBe("page");
   await expect.element(page.getByTestId("sidebar-add-project")).toBeVisible();
@@ -371,8 +400,15 @@ test("shared apps appear only when this device has saved some, with a quiet coun
   fixture.sharedApps = { available: true, count: 4 };
   fixture.settings.sidebarNavItems = [{ key: "shared-apps", visible: true }];
   await render(PHONE, "dark");
-  await expect.element(page.getByTestId("sidebar-shared-apps-count")).toHaveTextContent("4");
+  await openMore();
+  await expect.element(page.getByTestId("sidebar-shared-apps")).toBeVisible();
   expect(page.getByTestId("sidebar-shared-apps-badge").query()).toBeNull();
+
+  fixture.sharedApps = { available: false, count: 0 };
+  flushSync(() => root.render(null));
+  await render(PHONE, "dark");
+  await openMore();
+  expect(page.getByTestId("sidebar-shared-apps").query()).toBeNull();
 });
 
 test("saved order and visibility keep working", async () => {
@@ -383,10 +419,11 @@ test("saved order and visibility keep working", async () => {
     { key: "dots", visible: false },
   ];
   await render(PHONE, "dark");
-  const order = navOrder();
-  expect(order.slice(0, 2)).toEqual(["sidebar-sessions", "sidebar-search"]);
-  expect(order).not.toContain("sidebar-library");
-  expect(order).not.toContain("sidebar-dots");
+  expect(navOrder()).toEqual(["sidebar-search", "sidebar-global-new-workspace"]);
+  await openMore();
+  await expect.element(page.getByTestId("sidebar-sessions")).toBeVisible();
+  expect(page.getByTestId("sidebar-library").query()).toBeNull();
+  expect(page.getByTestId("sidebar-dots").query()).toBeNull();
 });
 
 async function renderBar() {

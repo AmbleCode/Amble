@@ -43,6 +43,8 @@ function operationSchemas(
 export const GOOGLE_ADAPTER: OAuthContentAdapter = {
   providerIds: GOOGLE_SERVICES.map((service) => service.providerId),
   operations: operationSchemas(GOOGLE_SERVICES),
+  operationsFor: (providerId) =>
+    operationSchemas(GOOGLE_SERVICES.filter((service) => service.providerId === providerId)),
   async read(request: ContentRequest): Promise<ConnectionsReadOutcome> {
     try {
       const service = GOOGLE_SERVICES.find(

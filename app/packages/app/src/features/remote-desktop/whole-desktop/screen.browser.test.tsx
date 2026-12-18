@@ -35,10 +35,12 @@ const fixture = vi.hoisted(() => ({
 }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));
 // Host idle preferences keep their defaults; this chooser fixture has no app-root query provider.
-vi.mock("@/hooks/use-daemon-config", () => ({
+vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDaemonConfig: () => ({ config: null }),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => [
     { serverId: "host-1", label: fixture.hostName, platform: fixture.hostPlatform },
     { serverId: "host-windows", label: "Windows workstation", platform: "windows" },
@@ -66,7 +68,8 @@ vi.mock("@/projects/host-projects", () => ({
     serverId: string,
   ) => project.hosts.find((host) => host.serverId === serverId)?.projectId ?? null,
 }));
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useHostFeature: (_serverId: string, feature: string) =>
     feature === "streamWholeDesktop" || fixture.supported,
 }));
@@ -111,7 +114,8 @@ vi.mock("lucide-react-native", async () => {
     Folder: projectFolder.default,
   };
 });
-vi.mock("react-native-svg", () => ({
+vi.mock("react-native-svg", async () => ({
+  ...(await import("../../../../test-stubs/react-native-svg-elements")),
   // Project the real Lucide geometry onto browser SVG primitives in this fixture.
   // Platform marks (the chooser's computer header) import the default export.
   default: (props: Record<string, unknown>) => createElement("svg", props),

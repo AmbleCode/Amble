@@ -4,13 +4,11 @@ Public entry: `index.ts`. `BotsProjectRoom` is the room's header: overlapping av
 that are working now (`working.ts`, read from the live session; with none working, the Coordinator
 stands in), the project name and the Coordinator's current task title. Its main area is the
 project's **Coordinator**. The right-hand **project sidebar** (`settings-sidebar.tsx`, opened with
-the header's **Project settings** toggle) holds a **Pages** row, the **Members** list (role, access
-state, opens a bot) and the existing project settings (name, Space, org chart, removal). There is
-no separate Manage project button.
+the header's **Project settings** toggle) holds the existing project settings (org chart, a
+**Space** row, name, Space choice, removal). There is no separate Manage project button.
 
-**Model.** A Coordinator's composer hides the provider/model picker
-(`ComposerPurposeProvider hideModelControls`). Its model changes like any bot's: from the Bot panel
-once it has a conversation, or Specialist settings before. The saved selection still applies.
+**Model.** A Coordinator's composer is the same as any chat's, with the provider/model picker. Its
+model can also be changed from the Bot panel or Specialist settings.
 
 **Coordinator.** An ordinary bot (`coordinator.ts`), created the first time a project is opened and
 identified only by the id `coordinator-<projectId>`. Nothing is added to the saved document, so
@@ -23,11 +21,10 @@ page for a piece that needs one (`create_space_page`) and hand the piece over
 bots first, proposes up to five additional roles and asks the person to approve before any bot is created. The host keeps each tool's own authorization, including the handoff
 allowlist, depth and per-run caps. Do not build a second orchestration path here.
 
-**Pages.** `pages-sidebar.tsx` is the sidebar's second view: the Pages row opens the project
-Space's pages and its Back button (top left) returns to settings. The sidebar opens as a sheet
-below 1200px and starts closed there. Opening a page shows it in the main area until its Back
-returns to the Coordinator. It is shown in the room and while the Coordinator, or a bot opened from
-the project, has a conversation open.
+**Space row.** The project's pages live in its Space, so the row shows the Space's page count and
+opens the Space: a modal over the room in the new layout, the Space view in the previous one. A
+project without a Space gets the Project Space choices from the row. There is no separate pages
+list. The sidebar opens as a sheet below 1200px and starts closed there.
 
 **Room transcript (Stage 9, ADR-0186).** On a host that advertises `botRoomTranscript`, an Owner session sees a Room transcript button in the top row of the Coordinator conversation (`conversation-header-controls.tsx`, shown only for a Bot that coordinates a project). It opens the transcript as a panel, like Memories or Workflows, and Back returns to the chat (`room-transcript.tsx`, `transcript-access.ts`, `use-room-transcript.ts`, `transcript-model.ts`). This replaced a switch under the room header on 2026-11-23 because that switch was unreachable once the Coordinator had a conversation. The transcript is every room Bot's replies, the Owner's own messages to them, hand-offs between them and refused hand-offs in one list, each entry named ("Research Bot: ..."). The host merges the room's own Bots' conversations on demand (`server/features/agent-session/bots/room`): only Bots of this room, only conversations the Owner holds, a bounded newest window of each, one page per request with a cursor, nothing stored, and no Bot has a path to it. It reads when shown, on Refresh and for older pages, with no timer. The chat is never replaced, so a draft survives. Membership still grants nothing. A host without the flag, or a Viewer, sees the room as before. Not built: live updates, rooms across computers (the Coordinator's newest conversation's computer is read), search and tool activity.
 
@@ -36,8 +33,7 @@ access is told, in its standing context, to use `list_space_pages` and `read_spa
 `chatProject` therefore attributes a chat to a project through its Coordinator as well as
 through an included page; older page-based links keep working.
 
-Verification: `coordinator.test.ts` and the project room case in
-`../sidebar-board.browser.test.tsx`. Whether a handoff reaches a bot depends on the host wiring
+Verification: `coordinator.test.ts`. Whether a handoff reaches a bot depends on the host wiring
 `createChordsBotHardening`; that was not exercised here.
 
 ## Opening the room (2026-11-22)

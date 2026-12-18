@@ -9,7 +9,6 @@ import { isNative } from "@/constants/platform";
 import { useToast } from "@/contexts/toast-context";
 import { useVoiceOptional } from "@/contexts/voice-context";
 import { useAgeAssuranceAccess } from "@/features/account-billing/age-assurance";
-import { useThirdPartyAiAllowed } from "@/features/safety/third-party-ai-consent";
 import { liveCallVoiceFor } from "@/features/voice/reply-speech";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
@@ -58,7 +57,6 @@ function readCallingAgents(): IncomingCallAgent[] {
 export function IncomingBotCalls() {
   const { t } = useTranslation();
   const admitted = useAgeAssuranceAccess();
-  const consent = useThirdPartyAiAllowed("managed-voice");
   const voice = useVoiceOptional();
   const toast = useToast();
   const bots = useSyncExternalStore(dotsRepository.subscribe, dotsRepository.getSnapshot);
@@ -94,7 +92,6 @@ export function IncomingBotCalls() {
     const allowed = mayRing({
       appActive: AppState.currentState === "active",
       admitted,
-      consent,
       voiceAvailable: !!voice,
       activeCall: !!voice && voice.phase !== "disabled",
       computerConnected:
@@ -105,7 +102,7 @@ export function IncomingBotCalls() {
       }),
     });
     return allowed ? call : null;
-  }, [hasAnyEnabled, bots, settings, admitted, consent, voice]);
+  }, [hasAnyEnabled, bots, settings, admitted, voice]);
 
   // Ring, or stop ringing when the call expired, was handled elsewhere or a check fails.
   useEffect(() => {

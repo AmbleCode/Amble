@@ -1,6 +1,8 @@
 import { fileSearchResources } from "./file-search";
+import { heldQueueResources } from "./held-queue";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
+import { attachmentReaderResources } from "./attachment-reader";
 import { extensionDemoResources } from "./extension-demo";
 import { subscriptionStatusResources } from "./subscription-status";
 import { purchaseHostNoteResources } from "./purchase-host-note";
@@ -20,20 +22,31 @@ import { watchCompanionResources } from "./watch-companion";
 import { voicePreviewResources } from "./voice-preview";
 import { botsHeadingsResources } from "./bots-headings";
 import { replySpeedResources } from "./reply-speed";
+import { failedReplyResources } from "./failed-reply";
+import { builtInToolsResources } from "./built-in-tools";
+import { agentLimitResources } from "./agent-limit";
+import { secureKeysResources } from "./secure-keys";
+import { agentReplyDeliveryResources } from "./agent-reply-delivery";
 import { connectionUsageResources } from "./connection-usage";
+import { deviceListResources } from "./device-list";
 import { cloudUsageResources } from "./cloud-usage";
 import { quickAccessResources } from "./quick-access";
 import { modelCatalogueResources } from "./model-catalogue";
 import { messageReactionsResources } from "./message-reactions";
+import { phoneActionsResources } from "./phone-actions";
 import { computerControlResources } from "./computer-control";
 import { appBadgeResources } from "./app-badge";
+import { desktopBackgroundResources } from "./desktop-background";
+import { appBackgroundResources } from "./app-background";
 import { desktopKeyBarResources } from "./desktop-key-bar";
 import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
+import { chatExportResources } from "./chat-export";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
@@ -48,17 +61,24 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
+import { browserPressGuardResources } from "./browser-press-guard";
+import { browserPageResources } from "./browser-page";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { scheduleRunOnResources } from "./schedule-run-on";
+import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
 import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { credentialPoolResources } from "./credential-pool";
 import { heartbeatTimingResources } from "./heartbeat-timing";
 import { documentToolsResources } from "./document-tools";
+import { sideChatResources } from "./side-chat";
 import { dangerousCommandsResources } from "./dangerous-commands";
+import { agentMemoryResources } from "./agent-memory";
+import { sandboxToolsResources } from "./sandbox-tools";
 import { agentProtectionsResources } from "./agent-protections";
 import { projectRemovalSchedulesResources } from "./project-removal-schedules";
 import { botsStandingResources } from "./bots-standing";
@@ -79,6 +99,7 @@ import {
 } from "./uk-catalog-gaps";
 import { ukPaseo019Gaps } from "./uk-paseo-019-gaps";
 import { helpCenterForLocale } from "./help-center";
+import { archivedViewResources } from "./archived-view";
 
 const ukrainianHelp = helpCenterForLocale("uk");
 
@@ -87,6 +108,7 @@ const ukBase = {
   mobileSubscriptionRead: subscriptionStatusResources["uk"],
   remoteViewingAllowance: remoteViewingAllowanceResources["uk"],
   desktopKeyBar: desktopKeyBarResources.uk,
+  appBackground: appBackgroundResources.uk,
   purchaseHostNote: purchaseHostNoteResources["uk"],
   retiredHostedModel: retiredHostedModelResources["uk"],
   multiAccountNotice: multiAccountNoticeResources["uk"],
@@ -127,12 +149,19 @@ const ukBase = {
   ambleCloud: ambleCloudResources["uk"],
   botsHeadings: botsHeadingsResources.uk,
   replySpeed: replySpeedResources.uk,
+  failedReply: failedReplyResources.uk,
+  builtInTools: builtInToolsResources.uk,
+  agentLimit: agentLimitResources.uk,
+  secureKeys: secureKeysResources.uk,
+  agentReplyDelivery: agentReplyDeliveryResources.uk,
   connectionUsage: connectionUsageResources.uk,
+  deviceList: deviceListResources.uk,
   cloudUsage: cloudUsageResources.uk,
   quickAccess: quickAccessResources.uk,
   modelCatalogue: modelCatalogueResources.uk,
   reactions: messageReactionsResources.uk,
   computerControl: computerControlResources.uk,
+  phone: phoneActionsResources.uk,
   botsComputerPane: botsComputerPaneResources["uk"],
   computerUseBots: computerUseBotsResources["uk"],
   botsApprovalCard: botsApprovalCardResources["uk"],
@@ -141,8 +170,11 @@ const ukBase = {
   workspaceCleanup: workspaceCleanupResources["uk"],
   botsPets: botsPetsResources["uk"],
   chatHistory: chatHistoryResources["uk"],
+  attachmentReader: attachmentReaderResources["uk"],
   botsPersonMemory: botsPersonMemoryResources["uk"],
   botsCheckIns: botsCheckInsResources["uk"],
+  botsReviewDelegate: botsReviewDelegateResources["uk"],
+  chatExport: chatExportResources["uk"],
   activityAnswer: activityAnswerResources["uk"],
   botsAppMemory: botsAppMemoryResources["uk"],
   botsAskLog: botsAskLogResources["uk"],
@@ -154,9 +186,11 @@ const ukBase = {
   botCurator: botsHermesResources["uk"].curator,
   botImport: botsHermesResources["uk"].import,
   scheduleRunOn: scheduleRunOnResources["uk"],
+  setupWalkthrough: setupWalkthroughResources["uk"],
   botsActions: botsActionsResources["uk"],
   dependencyAlerts: dependencyAlertsResources["uk"],
   publicLinks: publicLinkResources["uk"],
+  heldQueue: heldQueueResources.uk,
   agUiSettings: agUiSettingsResources["uk"],
   eventTriggers: eventTriggersResources["uk"],
   botsPresets: botsPresetsResources["uk"],
@@ -164,14 +198,20 @@ const ukBase = {
   botsLearning: botsLearningResources["uk"],
   botsTeach: botsTeachResources["uk"],
   agentBrowserPreview: agentBrowserPreviewResources["uk"],
+  agentDesktopPreview: agentDesktopPreviewResources["uk"],
   browserAgentAccess: browserAgentAccessResources["uk"],
+  browserPressGuard: browserPressGuardResources["uk"],
+  browserPage: browserPageResources["uk"],
   botsKnowledge: botsKnowledgeResources["uk"],
   botsSettings: botsSettingsResources["uk"],
   credentialPool: credentialPoolResources["uk"],
   heartbeatTiming: heartbeatTimingResources.uk,
   documentTools: documentToolsResources.uk,
+  sideChat: sideChatResources.uk,
   dangerousCommands: dangerousCommandsResources["uk"],
+  sandboxTools: sandboxToolsResources["uk"],
   agentProtections: agentProtectionsResources["uk"],
+  agentMemory: agentMemoryResources["uk"],
   projectRemovalSchedules: projectRemovalSchedulesResources["uk"],
   executionLocation: executionLocationResources["uk"],
   ambleRouting: ambleRoutingResources["uk"],
@@ -295,30 +335,79 @@ const ukBase = {
       "Частину докладних посібників ще не перекладено з англійської. Наявні переклади доступні нижче.",
     articles: {
       ...ukrainianHelp.articles,
-      bot: {
-        ...ukrainianHelp.articles["bot"],
-        title: "Почніть розмову зі спеціалістом Bots",
-        text: "Bots — це подання спеціалістів і документів у Amble. Ім’я спеціаліста, його інструкції та дозволені джерела зберігаються окремо від завдання, яке ви вводите.",
+      "remote-wake": {
+        ...ukrainianHelp.articles["remote-wake"],
+        title: "Пробудження комп’ютера зі сну",
+        text: "Функція «Дозволити віддалене пробудження» дає змогу пристрою в тій самій локальній мережі пробудити комп’ютер. Вона вимкнена, доки її не ввімкне людина з повним доступом.",
         steps: [
-          "Відкрийте Bots у головній навігації та виберіть спеціаліста в BOTS. Поле запиту на його початковій сторінці використовує вибраний комп’ютер і доступні моделі та профілі.",
-          "Натисніть плюс у рядку спеціаліста або «Новий чат» у цьому рядку, щоб підготувати наступну розмову з ним. Плюс біля заголовка BOTS створює нового спеціаліста й відкриває його налаштування.",
-          "Перед початком чату задайте новому або безіменному спеціалісту ім’я в його налаштуваннях. Перегляньте інструкції, модель і джерела, зберігаючи поточну чернетку.",
-          "Введіть запит і натисніть «Надіслати». Пропоновані запити й підготовлені запити до сторінок залишаються чернетками, доки ви їх не надішлете. «Нещодавні чати» повертає до наявних розмов.",
+          "На комп’ютері відкрийте Налаштування → Огляд і ввімкніть «Дозволити віддалене пробудження». Комп’ютер має бути в обліковому записі Amble.",
+          "Пристрій, з якого ви будите комп’ютер, має бути в тій самій локальній мережі та в тому самому обліковому записі Amble. Пробудження не працює через інтернет чи з іншої мережі.",
+          "У розділі проєктів виберіть збережений комп’ютер, натисніть команду пробудження та дочекайтеся повторного з’єднання. Надісланий пакет ще не доводить, що комп’ютер прокинувся.",
         ],
         recovery:
-          "Якщо вибрана модель, комп’ютер або дозвіл недоступні, дотримуйтеся вказівок із налаштування чи отримання доступу. Перемикання спеціалістів зберігає чернетки й не зупиняє роботу, яка вже виконується на комп’ютері.",
+          "Якщо пробудити не вдається, перевірте живлення комп’ютера й чи ввімкнено мережевий адаптер, або розбудіть його вручну та з’єднайтеся знову. Щоб цей параметр з’явився, може знадобитися оновити Amble на комп’ютері.",
       },
-      "bot-settings": {
-        ...ukrainianHelp.articles["bot-settings"],
-        title: "Налаштуйте спеціаліста та його інструменти",
-        text: "Налаштування спеціаліста визначають його інструкції та бажані місця роботи. Параметри пристрою не надають дозволів на комп’ютері, а вибір моделі не запускає її.",
+      "queued-messages": {
+        ...ukrainianHelp.articles["queued-messages"],
+        title: "Черга повідомлень і зміна порядку",
+        text: "Коли агент зайнятий, повідомлення можна поставити в чергу. Черга зберігається на комп’ютері, тому переживає перезавантаження й видна на інших ваших пристроях.",
         steps: [
-          "Відкрийте налаштування спеціаліста, щоб змінити його ім’я, інструкції, дозволені Spaces і місце роботи за замовчуванням. Перед збереженням перевірте, якого спеціаліста вибрано.",
-          "Виберіть доступну пряму модель або профіль для цього спеціаліста. Створюючи його основну розмову, перегляньте запит на дозвіл для першого повідомлення.",
-          "В інструментах Bots перегляньте зареєстровані інструменти та окремі параметри «Увімкнено» й «Спочатку запитувати». Керування зареєстрованими інструментами відкриває наявні налаштування інструментів вибраного комп’ютера.",
+          "Надішліть повідомлення, поки агент працює, і за запитом виберіть чергу. Воно чекатиме біля поля повідомлення, доки не завершиться поточний хід.",
+          "Перетягніть повідомлення в черзі, щоб змінити порядок, або відкрийте його меню, щоб відредагувати, надіслати зараз чи скасувати. Зміни застосовуються на комп’ютері й видні на ваших пристроях.",
+          "Якщо потрібно, щоб поточний хід відреагував швидше, спрямуйте або перервіть його. Черга просто чекає завершення ходу.",
         ],
         recovery:
-          "Підтримка керованих інструментів залежить від провайдера й поточного сеансу на комп’ютері. Збережений перемикач або знайдений інструмент не доводять, що обмеження діють, і не створюють підписку на події. Звичайні дозволи провайдера на оболонку, мережу й робочий стіл мають окремі засоби керування.",
+          "Якщо повідомлення з черги зникло, перевірте, чи з’єднаний комп’ютер і чи існує чат. Про відкинуте повідомлення повідомляється в чаті; скопіюйте текст, перш ніж зупиняти чи очищати роботу.",
+      },
+      memory: {
+        ...ukrainianHelp.articles["memory"],
+        title: "Увімкнення та вимкнення пам’яті",
+        text: "Звичайні чати типово нічого не запам’ятовують. Боти мають власну пам’ять. П’ять перемикачів пам’яті розташовані на сторінці спогадів Bots, і кожен комп’ютер названо, якщо їх кілька.",
+        steps: [
+          "Відкрийте Bots і виберіть спогади та дослідження внизу. Окремої сторінки налаштувань пам’яті немає.",
+          "Знайдіть розділ пам’яті кожного комп’ютера та ввімкніть лише потрібне: нотатки агента, відомості про вас, запит перед збереженням, перегляд чатів і пошук у минулих чатах.",
+          "Для ботів відкрийте спогади та дослідження бота, щоб читати, додавати, редагувати, закріплювати чи видаляти його спогади. Пам’ять бота окрема, і ви схвалюєте пропозиції перед збереженням.",
+          "Вимкніть перемикач, щоб припинити це використання. Збережені спогади залишаються, доки ви їх не видалите, а пізніше ввімкнення не зберігає минулі чати.",
+        ],
+        recovery:
+          "Якщо спогади недоступні, комп’ютер може бути не в мережі або мати стару версію Amble. З’єднайте й оновіть його, а потім знову відкрийте спогади в Bots. Збережений спогад використовується лише з нового чату.",
+      },
+      sync: {
+        ...ukrainianHelp.articles["sync"],
+        title: "Синхронізація списків бічної панелі",
+        text: "Закріплення та порядок списків можуть переноситися між вашими комп’ютерами й пристроями. У Налаштуваннях → Цей пристрій → Загальні є синхронізація списків чатів і робочих просторів, типово ввімкнена.",
+        steps: [
+          "Відкрийте Налаштування → Цей пристрій → Загальні та знайдіть синхронізацію списків чатів і робочих просторів. Вона типово ввімкнена, і її можна вимкнути на цьому пристрої.",
+          "Закріплені чати, проєкти й порядок списків синхронізуються лише між вашими комп’ютерами та пристроями, що увійшли у ваш обліковий запис. Інші люди їх не отримують.",
+          "Після вимкнення поточні списки залишаються на цьому пристрої, а інші пристрої не змінюються. Попередження про локальне збереження означає, що зміни залишаються тут, доки сховище не стане доступним.",
+        ],
+        recovery:
+          "Якщо синхронізація недоступна, перевірте, чи комп’ютер з’єднаний та оновлений і чи цей пристрій увійшов в обліковий запис. Списки на цьому пристрої працюють далі; з’єднайтеся знову й спробуйте пізніше.",
+      },
+      "shared-chats": {
+        ...ukrainianHelp.articles["shared-chats"],
+        title: "Поширення чату та приєднання до нього",
+        text: "Поширення чату створює посилання, за яким інші можуть відкрити його в Amble, читати й, якщо дозволено, писати агенту. Поки посилання діє, воно видно в бічній панелі серед спільних.",
+        steps: [
+          "Відкрийте меню чату й виберіть поширення цього чату. Прочитайте попередження, виберіть доступ (лише перегляд або з надсиланням) і термін дії, а потім створіть посилання.",
+          "Надішліть посилання приватно. Одержувачі відкривають його через додавання комп’ютера та приєднання до спільного чату в Amble або в браузері; одночасно можуть приєднатися до восьми людей.",
+          "Стежте за учасниками на панелі поширення та припиніть його, коли закінчите. Закриття чи архівування чату також припиняє поширення.",
+        ],
+        recovery:
+          "Для поширення чату на цьому комп’ютері потрібен платний план і, можливо, ввімкнений доступ із локальної мережі чи віддалений доступ. Якщо гість не може приєднатися, перевірте, чи посилання ще діє, а комп’ютер у мережі й дозволяє доступ.",
+      },
+      phone: {
+        ...ukrainianHelp.articles["phone"],
+        title: "Amble на телефоні",
+        text: "Застосунок для телефона з’єднується з вашими комп’ютерами та додає функції саме для телефона. Його бічна панель плаває внизу: головна, Bots і «більше».",
+        steps: [
+          "Відкривайте головну або Bots, щоб перемикатися між комп’ютерами й агентами. Через «більше» доступні пошук, налаштування, довідка та сторінки, яких немає на плаваючій панелі.",
+          "Камерою скануйте QR-код пов’язування або додавайте фото. Цитуйте повідомлення, щоб відповісти на нього, і копіюйте зображення з чату, коли це пропонується.",
+          "Відкрийте Налаштування → Цей пристрій → Загальні й увімкніть блокування застосунку, щоб після хвилини відсутності вимагати Face ID, відбиток пальця чи код.",
+          "На підтримуваних телефонах додайте віджет Amble для швидкого доступу та стежте за відповіддю агента з екрана блокування чи Dynamic Island.",
+        ],
+        recovery:
+          "Якщо телефон не з’єднується, перевірте, чи Amble запущено на комп’ютері, чи обидва пристрої мають мережу та чи пов’язування досі дозволене. Повторний вхід не відновлює доступ, який скасував власник.",
       },
       spaces: {
         ...ukrainianHelp.articles["spaces"],
@@ -372,26 +461,6 @@ const ukBase = {
         recovery:
           "Якщо вбудований пошук недоступний, скористайтеся запропонованими явними публічними адресами або вказівками з налаштування. Знаходження інструментів саме по собі не створює постійної підписки на події чи служби моніторингу. Невідомі результати перевіряють, а не автоматично повторюють на іншій моделі.",
       },
-      tools: {
-        ...ukrainianHelp.articles["tools"],
-        title: "Виберіть інструменти або інструменти робочого простору",
-      },
-      tasks: {
-        ...ukrainianHelp.articles["tasks"],
-        title: "Користуйтеся завданнями Jira або Linear",
-      },
-      board: {
-        ...ukrainianHelp.articles["board"],
-        title: "Плануйте роботу на дошці робочого простору",
-      },
-      environments: {
-        ...ukrainianHelp.articles["environments"],
-        title: "Перевірте й запустіть рецепт середовища робочого простору",
-      },
-      cleanup: {
-        ...ukrainianHelp.articles["cleanup"],
-        title: "Перевірте очищення робочого простору",
-      },
       overview: {
         ...ukrainianHelp.articles["overview"],
         title: "Як працює Amble",
@@ -405,23 +474,6 @@ const ukBase = {
         recovery:
           "Уперше користуєтеся Amble? Відкрийте необов’язковий огляд нижче. Ви можете закрити його й повернутися до роботи; явні налаштування виконуються у відповідних розділах.",
       },
-      navigation: {
-        ...ukrainianHelp.articles["navigation"],
-        title: "Орієнтуйтеся в Amble",
-        text: "У проєктах можна знайти проєкти й поширені застосунки. Активність допомагає повернутися до роботи, що потребує уваги. У налаштуваннях розрізняються цей пристрій і вибраний комп’ютер.",
-        steps: [
-          "Користуйтеся пошуком у проєктах і фільтрами комп’ютерів та проєктів. Якщо збережений елемент зник, перевірте фільтри й архівну роботу перед створенням іншого проєкту.",
-          "Відкрийте розмову, застосунок або допоміжну вкладку робочого простору. У спрощеному інтерфейсі додаткові дії доступні в інструментах розробника; повний інтерфейс показує більше елементів керування.",
-          "На телефоні поверніться до проєктів через головне меню, а допоміжні подання відкривайте через файли чи інструменти робочого простору. Попередній перегляд застосунку має окрему дію повернення до агента.",
-          "У меню ? доступні довідка, примітки до випуску, діагностика й повідомлення про проблеми. Комбінації клавіш показуються на пристроях, що їх підтримують.",
-        ],
-        recovery:
-          "Перемикання подання не означає зупинення роботи. Щоб завершити застосунок, агента чи термінал, використовуйте його власну дію зупинення.",
-      },
-      interface: {
-        ...ukrainianHelp.articles["interface"],
-        title: "Виберіть спрощений або повний інтерфейс",
-      },
       account: {
         ...ukrainianHelp.articles["account"],
         title: "Чи потрібен мені обліковий запис Amble?",
@@ -433,39 +485,6 @@ const ukBase = {
         ],
         recovery:
           "Служби облікового запису можуть мати власні вимоги до входу й тарифу. Якщо така служба недоступна, продовжуйте підтримувану локальну роботу й дотримуйтеся її вказівок із відновлення.",
-      },
-      walkthrough: {
-        ...ukrainianHelp.articles["walkthrough"],
-        title: "Відкрийте або закрийте необов’язковий огляд",
-      },
-      connect: {
-        ...ukrainianHelp.articles["connect"],
-        title: "Під’єднайте комп’ютер",
-        text: "Під’єднайте комп’ютер, на якому розміщено потрібний проєкт або застосунок. Збережений запис комп’ютера не означає, що з’єднання зараз працює.",
-        steps: [
-          "У проєктах виберіть під’єднання або додавання комп’ютера. Виберіть один зі способів з’єднання, доступних на цьому пристрої.",
-          "Дотримуйтеся вибраного способу з’єднання, введення адреси чи запрошення. Перед прийняттям з’єднання або запиту на доступ перевірте, що це потрібний комп’ютер.",
-          "Після під’єднання виберіть дозволений проєкт або поширений застосунок. Саме з’єднання не надає права редагувати проєкти, користуватися терміналами чи керувати всім робочим столом.",
-        ],
-        recovery:
-          "Якщо комп’ютер не в мережі, відкрийте на ньому Amble й перевірте налаштування з’єднань та мережу. Збережіть наявне з’єднання під час перевірки; тимчасове від’єднання не потребує його видалення.",
-      },
-      "connection-methods": {
-        ...ukrainianHelp.articles["connection-methods"],
-        title: "Виберіть спосіб з’єднання",
-      },
-      reconnect: {
-        ...ukrainianHelp.articles["reconnect"],
-        title: "Відновіть з’єднання з комп’ютером",
-        text: "Комп’ютер не в мережі не може надати свіжі дані проєкту, відео застосунку чи відповіді агента. Збережені записи можуть показувати останні відомі дані.",
-        steps: [
-          "Перевірте назву комп’ютера й стан з’єднання в проєктах або в розділі Налаштування > З’єднання вибраного комп’ютера.",
-          "Переконайтеся, що на комп’ютері працює Amble, комп’ютер не спить, а обидві сторони мають доступ до мережі. Відновіть з’єднання доступною дією збереженого запису.",
-          "Якщо змінилася мережа, адреса або шлях через ретранслятор, перевірте дані збереженого з’єднання. Перед створенням нового з’єднання скористайтеся повторною спробою або вказівками в повідомленні про помилку.",
-          "Після відновлення з’єднання оновіть відповідне подання й перевірте його стан. Саме відновлення з’єднання не доводить, що зупинений попередній перегляд або невдале завдання перезапустилися.",
-        ],
-        recovery:
-          "Якщо доступ відкликано, повторне під’єднання його не відновить. Попросіть власника комп’ютера або застосунку надати потрібний новий доступ.",
       },
       viewer: {
         ...ukrainianHelp.articles["viewer"],
@@ -534,17 +553,9 @@ const ukBase = {
         ...ukrainianHelp.articles["archive"],
         title: "Закрийте або архівуйте роботу",
       },
-      chat: {
-        ...ukrainianHelp.articles["chat"],
-        title: "Попросіть агента внести зміни",
-      },
       ai: {
         ...ukrainianHelp.articles["ai"],
         title: "Виберіть програмне забезпечення ШІ й підключення моделей",
-      },
-      models: {
-        ...ukrainianHelp.articles["models"],
-        title: "Знайдіть моделі й налаштування маршрутизації",
       },
       permissions: {
         ...ukrainianHelp.articles["permissions"],
@@ -553,14 +564,6 @@ const ukBase = {
       "task-modes": {
         ...ukrainianHelp.articles["task-modes"],
         title: "Виберіть режим завдання",
-      },
-      subagents: {
-        ...ukrainianHelp.articles["subagents"],
-        title: "Стежте за роботою субагентів",
-      },
-      usage: {
-        ...ukrainianHelp.articles["usage"],
-        title: "Розберіться з використанням і квотами",
       },
       preview: {
         ...ukrainianHelp.articles["preview"],
@@ -574,25 +577,13 @@ const ukBase = {
         ...ukrainianHelp.articles["sharing"],
         title: "Поділіться запрошенням до застосунку",
       },
-      publish: {
-        ...ukrainianHelp.articles["publish"],
-        title: "Опублікуйте застосунок або створіть локальну збірку",
-      },
       "remote-desktop": {
         ...ukrainianHelp.articles["remote-desktop"],
         title: "Переглядайте віддалений робочий стіл або керуйте ним",
       },
-      "remote-allowance": {
-        ...ukrainianHelp.articles["remote-allowance"],
-        title: "Розберіться з обмеженнями віддаленого перегляду",
-      },
       files: {
         ...ukrainianHelp.articles["files"],
         title: "Переглядайте й редагуйте файли проєкту",
-      },
-      changes: {
-        ...ukrainianHelp.articles["changes"],
-        title: "Перевірте зміни й конфлікти",
       },
       github: {
         ...ukrainianHelp.articles["github"],
@@ -617,14 +608,6 @@ const ukBase = {
       "settings-search": {
         ...ukrainianHelp.articles["settings-search"],
         title: "Знайдіть параметр і перевірте область його дії",
-      },
-      plugins: {
-        ...ukrainianHelp.articles["plugins"],
-        title: "Керуйте плагінами й розширеннями",
-      },
-      marketplace: {
-        ...ukrainianHelp.articles["marketplace"],
-        title: "Перегляньте застосунки й шаблони Marketplace",
       },
       "terminal-appearance": {
         ...ukrainianHelp.articles["terminal-appearance"],
@@ -685,14 +668,12 @@ const ukBase = {
     rate: "Оцінити Amble",
     rateHint: "Відкриває {{store}}.",
     ratingOpened: "Надіслано запит на відкриття {{store}}. Оцініть Amble там.",
-    ratingFailed:
-      "Не вдалося відкрити {{store}} (LYRE_PRODUCT_RATE_FAILED). Повторіть спробу, коли магазин буде доступний.",
+    ratingFailed: "Не вдалося відкрити {{store}}. Повторіть спробу, коли магазин буде доступний.",
     developerNoteTitle: "Слово від розробника",
     developerNote:
       "Amble створює один розробник, який хоче, щоб розробляти сайти й застосунки в дорозі було трохи легше. Буду вдячний за оцінку та коментарі про те, що ви хотіли б покращити.",
     sendComments: "Надіслати відгук",
-    feedbackFailed:
-      "Не вдалося відкрити Discord (LYRE_PRODUCT_FEEDBACK_FAILED). Перевірте з’єднання та повторіть спробу.",
+    feedbackFailed: "Не вдалося відкрити Discord. Перевірте з’єднання та повторіть спробу.",
     share: "Поділитися Amble",
     shareHint: "Поділіться нашим сайтом або скопіюйте повідомлення й посилання.",
     shareLink: "Поділитися посиланням",
@@ -702,13 +683,13 @@ const ukBase = {
       "Спробуйте Amble, щоб працювати над застосунками з ШІ-агентами й переглядати результат на своїх пристроях.",
     copied: "Повідомлення й посилання на Amble скопійовано.",
     copyFailed:
-      "Не вдалося скопіювати (LYRE_PRODUCT_COPY_FAILED). Повторіть спробу або скористайтеся дією «Поділитися Amble».",
+      "Не вдалося скопіювати. Повторіть спробу або скористайтеся дією «Поділитися Amble».",
     sharingCancelled: "Поширення скасовано. Нічого не скопійовано.",
     sharingUnavailable:
       "Поширення тут недоступне. У вікні «Поділитися Amble» виберіть «Копіювати посилання».",
     sharingOpened: "Відкрито вікно поширення. Amble не може підтвердити доставку.",
     sharingFailed:
-      "Не вдалося поділитися (LYRE_PRODUCT_SHARE_FAILED). Повторіть спробу або виберіть «Копіювати посилання» у вікні «Поділитися Amble».",
+      "Не вдалося поділитися. Повторіть спробу або виберіть «Копіювати посилання» у вікні «Поділитися Amble».",
     overviewTitle: "Як працює Amble",
     overviewText:
       "Застосунок працює на вашому комп’ютері. Під’єднайте свої пристрої, щоб вносити й випробовувати зміни.",
@@ -957,6 +938,7 @@ const ukBase = {
       selectAll: "Вибрати все",
       save: "Зберегти",
       details: "Подробиці",
+      restart: "Перезапустити",
     },
     placeholders: {
       search: "Пошук...",
@@ -1094,6 +1076,8 @@ const ukBase = {
     },
     errors: {
       failedToSend: "Не вдалося надіслати повідомлення",
+      remoteAccountNeedsManagement:
+        "Щоб користуватися цим обліковим записом на цьому комп’ютері, пристрою потрібне керування хостом. Дозвольте його в Amble: Налаштування > Пристрої.",
       failedToCreateAgent: "Не вдалося створити агента",
       noHostSelected: "Хост не вибрано",
       initialPromptRequired: "Потрібен початковий промпт",
@@ -1107,10 +1091,13 @@ const ukBase = {
     clientCommands: {
       archiveAgent: "Архівувати поточного агента",
       freshDraft: "Архівувати цього агента й почати нову чернетку",
+      sideQuestion: "Поставити побічне запитання, не додаючи його до цієї розмови",
       sendLater: "Надіслати це повідомлення у вибраний час або коли повернеться ліміт",
       orchestration:
         "Виконати одне завдання за допомогою моделей цього комп’ютера та інших ваших пристроїв",
       togglePet: "Показати або сховати плаваючого улюбленця",
+      skillLibrary: "Переглянути готові навички й додати їх агентам",
+      delegate: "Передати цей чат іншому боту",
       hatchPet: "Вивести нового улюбленця за описом",
     },
     github: {
@@ -1127,6 +1114,13 @@ const ukBase = {
       empty: "У цій розмові немає завантажених запитів",
       noMatch: "Запитів не знайдено",
       hint: "Додає текст до чернетки. Вкладення не додаються.",
+      star: "Додати до вибраного",
+      unstar: "Видалити з вибраного",
+      starDraft: "Зберегти чернетку у вибране",
+      scopeThread: "Чат",
+      scopeProject: "Проєкт",
+      scopeAll: "Усі",
+      loading: "Завантаження старіших запитів…",
     },
   },
   agentControls: {
@@ -2286,6 +2280,10 @@ const ukBase = {
         generic: "Налаштуйте {{brand}} на цьому хості, щоб користуватися його функціями.",
       },
     },
+    status: {
+      serviceRunning: "Служба {{name}} працює",
+      serviceUnhealthy: "Служба {{name}} несправна",
+    },
   },
   workspaceLabels: {
     title: "Мітки",
@@ -2349,6 +2347,13 @@ const ukBase = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "Робочі простори",
+      new: "Нове",
+      more: "Більше",
+      activity: "Робота й активність",
+      manage: "Керування",
+    },
     display: {
       trigger: "Параметри відображення",
       heading: "Відображення",
@@ -2422,6 +2427,7 @@ const ukBase = {
       },
     },
     actions: {
+      recentProjects: "Нещодавні проєкти",
       customize: "Налаштувати бічну панель",
       addProject: "Додати проєкт",
       newWorkspace: "Створити",
@@ -2453,7 +2459,7 @@ const ukBase = {
       search: "Пошук",
       schedules: "Розклади",
       activity: "Активність",
-      sharedApps: "Спільні застосунки",
+      sharedApps: "Спільний вміст",
       yourProjects: "Ваші проєкти",
       backToProjects: "Повернутися до своїх проєктів",
     },
@@ -2482,6 +2488,8 @@ const ukBase = {
         updateHostToRemove: "Оновіть хост, щоб вилучати проєкти.",
       },
       empty: {
+        addProjectDescription: "Відкрити теку або репозиторій",
+        importSessionDescription: "Продовжити попередній сеанс агента",
         title: "Ще немає проєктів",
         description: "Додайте проєкт, щоб почати",
       },
@@ -3246,6 +3254,10 @@ const ukBase = {
   devices: {
     title: "Пристрої",
     waysToConnect: "Способи підключення",
+    addDevice: {
+      title: "Додати пристрій",
+      hint: "Виберіть повний доступ або лише спільні застосунки та надішліть запрошення.",
+    },
     docs: "Документація",
     docsAccessibility: "Відкрити документацію про підключення",
     relay: {
@@ -3352,6 +3364,7 @@ const ukBase = {
       parent: "Батьківський",
       parentAgent: "Батьківський агент",
       openParent: "Відкрити батьківського",
+      parentOnComputer: "{{label}} на {{computer}}",
     },
     title: "Субагенти",
     pillLabelOne: "1 субагент",
@@ -3379,6 +3392,10 @@ const ukBase = {
     rowModelAccessibility: "модель {{model}}",
     parentSubagentAction: "До батьківського субагента",
     parentAgentAction: "До батьківської розмови",
+    crossHost: {
+      loading: "Завантаження агентів на інших комп’ютерах…",
+      settingsFor: "Відкрити налаштування {{computer}}",
+    },
   },
   panels: {
     draft: {
@@ -3410,6 +3427,7 @@ const ukBase = {
           ebook: "Електронна книга",
           archive: "Архів",
           source: "Джерело",
+          video: "Відео",
         },
       },
       noPreview: "Попередній перегляд недоступний",
@@ -4856,9 +4874,7 @@ const ukBase = {
       title: "Інструменти Amble",
       description: "Вбудовані інструменти, інструкції та навички для агентів на цьому комп’ютері.",
       browserAccess: "Інструменти браузера",
-      relatedSettings: "Пов’язані засоби",
       externalTools: "Зовнішні інструменти (MCP)",
-      open: "Відкрити",
       computerUse: {
         label: "Керування комп’ютером",
         hint: "Агенти можуть читати програми цього комп’ютера й керувати ними. У Windows список програм їх не обмежує.",
@@ -5028,7 +5044,26 @@ const ukBase = {
       sound: {
         title: "Звук і перевірка",
       },
+      tone: {
+        section: "Звук",
+        label: "Звук сповіщень",
+        systemHint: "Звичайний звук вашого пристрою.",
+        toneHint: "Amble відтворює його навіть у режимі «Не турбувати».",
+        mutedHint: "Увімкніть «Відтворювати звук», щоб почути.",
+        system: "Системний звук",
+        chime: "Передзвін",
+        ding: "Дзень",
+        bell: "Дзвін",
+        marimba: "Марімба",
+        bubble: "Бульбашка",
+        soft: "М’який",
+      },
       permissionsLink: "Відкрити дозволи",
+      activeDeviceFirst: {
+        title: "Спершу сповіщати пристрій, яким ви користуєтеся",
+        label: "Спершу сповіщати пристрій, яким ви користуєтеся",
+        hint: "Пристрій, використаний за останні дві хвилини, отримує сповіщення одразу. Інші чекають 90 секунд і отримують сповіщення, лише якщо чат усе ще не прочитано. Запити дозволів і запитання надходять на всі пристрої одночасно.",
+      },
       delivery: {
         title: "Стан доставки",
         disconnected: "Підключіться до цього комп’ютера знову, щоб застосувати зміни сповіщень.",
@@ -5257,6 +5292,10 @@ const ukBase = {
         accessibilityLabel: "Кількість рядків буфера прокрутки терміналу",
         error: "Введіть цілу кількість рядків від {{min}} до {{max}}.",
       },
+      sidebarHaptics: {
+        label: "Тактильний відгук бічної панелі",
+        description: "Легкий відгук під час відкриття та закриття бічної панелі.",
+      },
       autoExpandReasoning: {
         label: "Завжди розгортати міркування",
         description:
@@ -5286,6 +5325,7 @@ const ukBase = {
           ptBR: "Бразильська португальська",
           ru: "Російська",
           zhCN: "Спрощена китайська",
+          uk: "Українська",
         },
       },
     },
@@ -5462,8 +5502,7 @@ const ukBase = {
         },
         footer: {
           title: "Нижня частина",
-          description:
-            "Показуйте, приховуйте й змінюйте порядок нижніх рядків. Кнопка додавання проєкту та рядок значків завжди видимі.",
+          description: "Показуйте, приховуйте й змінюйте порядок нижніх рядків.",
         },
         moveUp: "Перемістити вгору",
         moveDown: "Перемістити вниз",
@@ -5882,6 +5921,27 @@ const ukBase = {
           update: "Оновити навичку",
           delete: "Видалити навичку",
         },
+        library: {
+          title: "Бібліотека навичок",
+          intro: "Готові навички для ваших агентів. Жодна не ввімкнена, доки ви її не додасте.",
+          builtIn: "Вбудовані",
+          optional: "Додаткові",
+          add: "Додати",
+          view: "Переглянути",
+          hide: "Сховати",
+          needsHermes: "Потрібен встановлений Hermes Agent.",
+          confirmTitle: "Додати {{name}}?",
+          confirmMessage:
+            "Ваші агенти на {{computer}} зможуть використовувати цю навичку. Доки її не використано, завантажуються лише назва й опис.",
+          confirmScripts: "Містить скрипти, які ваші агенти можуть запускати.",
+          conflict: "У вас уже є навичка {{name}}. Нічого не змінено.",
+          addedToast: "{{name}} додано. Почніть новий чат і введіть /{{name}}.",
+          addFailed: "Не вдалося додати {{name}}.",
+          removeMessage:
+            "Ваші агенти більше не бачитимуть цю навичку. Файли, які ви змінили, збережуться.",
+          removeFailed: "Не вдалося видалити {{name}}.",
+          loadFailed: "Не вдалося завантажити бібліотеку навичок.",
+        },
         catalog: {
           title: "Навички",
           scope:
@@ -6281,6 +6341,7 @@ const ukBase = {
         auditEmpty: "Активності інших комп’ютерів ще немає.",
         offline: "Цей комп’ютер не в мережі.",
         failed: "Комп’ютер відхилив запит.",
+        inviteExpiresLabel: "Діє до {{time}}",
       },
       modelOrchestration: {
         sectionTitle: "Оркестрація моделей",
@@ -6613,6 +6674,14 @@ const ukBase = {
           remove: "Вилучити",
         },
         nameDuplicate: "Скрипт із такою назвою вже існує.",
+        discovery: {
+          title: "Скрипти, знайдені в проєкті",
+          info: "Додайте скрипт із файлів проєкту, щоб запускати його з Amble.",
+          search: "Пошук скриптів",
+          empty: "Немає скриптів для додавання",
+          addNamed: "Додати скрипт {{name}}",
+          add: "Додати",
+        },
       },
       metadata: {
         title: "Генерування метаданих",
@@ -6988,6 +7057,7 @@ const ukBase = {
         },
       },
     },
+    chatContinuity: { performance: "Продуктивність" },
   },
   artifactsLibrary: {
     published: "Опубліковані",
@@ -7079,6 +7149,8 @@ const ukBase = {
     publishedOutsideTimeFrame:
       "Старіших публікацій поза цим періодом: {{count}}. Виберіть «За весь час», щоб побачити їх.",
     publishedOpenFailed: "Не вдалося відкрити цей опублікований матеріал.",
+    pageReload: "Перезавантажити",
+    pageReadOnly: "Лише читання",
     publishedNoReply: "Комп’ютер не відповів. Перевірте цей матеріал перед повторною спробою.",
   },
   designContext: {
@@ -7869,7 +7941,7 @@ const ukBase = {
   },
 };
 
-export const uk = mergeResources(
+const ukMerged = mergeResources(
   mergeResources(mergeResources(ukBase, ukCurrent), ukCatalogGaps),
   mergeResources(
     mergeResources(
@@ -7880,7 +7952,37 @@ export const uk = mergeResources(
       watchCompanion: watchCompanionResources.uk,
       voicePreview: voicePreviewResources.uk,
       appBadge: appBadgeResources.uk,
+      desktopBackground: desktopBackgroundResources.uk,
       recoveredDatabase: recoveredDatabaseResources.uk,
+      workspace: {
+        linkActions: {
+          openInExternalApp: "Відкрити в зовнішній програмі",
+          openFailed: "Не вдалося відкрити посилання",
+        },
+      },
+      settings: {
+        general: {
+          externalAppLinks: {
+            label: "Посилання на зовнішні програми",
+            empty: "Запитувати перед відкриттям посилань сторонніх програм",
+            allowed: "Завжди дозволено: {{schemes}}",
+            reset: "Скинути",
+            resetSuccess: "Дозволи для посилань на зовнішні програми скинуто",
+            loadFailed: "Не вдалося завантажити дозволені посилання на зовнішні програми",
+            resetFailed: "Не вдалося скинути дозволені посилання на зовнішні програми",
+          },
+        },
+      },
+      externalProtocolPrompt: {
+        title: "Відкрити зовнішнє посилання",
+        message: "Відкрити посилання «{{protocol}}» в іншій програмі?",
+        destinationLabel: "Посилання",
+        alwaysAllow: "Завжди дозволяти посилання {{protocol}}",
+        open: "Відкрити",
+      },
     },
   ),
 );
+
+// Merged (not spread) so the archived-view `settings` branch is kept beside the other `settings` keys.
+export const uk = mergeResources(ukMerged, archivedViewResources.uk);

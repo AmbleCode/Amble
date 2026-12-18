@@ -59,6 +59,23 @@ function hasCopy(t: TFunction, key: string): boolean {
   return typeof text === "string" && text.length > 0 && text !== key;
 }
 
+/** "Layout" was its own page; its controls are Chat & panes' Open location rows now. */
+function layoutSearchTargets(input: BuildSettingsSearchIndexInput) {
+  const chat = input.appDestinations.find((item) => item.id === "chat");
+  if (!chat || input.isNative || !input.isDesktopApp) return [];
+  const label = input.t(chat.labelKey);
+  return [
+    {
+      kind: "app" as const,
+      id: chat.id,
+      label,
+      matchText: input.t("settings.layout.openInSidePane.sources.explorerFiles.label"),
+      path: `${input.appScopeLabel} > ${label}`,
+      aliases: [input.t("settings.sections.layout")],
+    },
+  ];
+}
+
 /**
  * Assemble the searchable Settings index from the destination metadata and the
  * row keys the sections own. Keys that have no copy in the active language are
@@ -107,12 +124,8 @@ export function buildSettingsSearchIndex(
     }
   }
 
-  // Metadata generation is part of Tools & prompts; the old Metadata slug stays findable.
-  if (hasAi && !hostDestinations.some((item) => item.id === "metadata")) {
-    hostDestinations.push({ id: "metadata", labelKey: "settings.hostSections.metadata" });
-  }
-
   return {
+    targets: layoutSearchTargets(input),
     appSections: input.appDestinations.map((item) => ({ id: item.id, label: t(item.labelKey) })),
     hostSections: hostDestinations.map((item) => ({ id: item.id, label: t(item.labelKey) })),
     hosts: input.hosts.map((host) => ({ serverId: host.serverId, label: host.label })),

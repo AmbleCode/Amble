@@ -44,7 +44,10 @@ export function createViewFocusHandler(options: Options) {
   ): Promise<Payload> {
     const targets: ViewFocusTarget[] = listDesktopFocusViews(serverId, workspaceId);
     if (execute) {
-      const listed = await execute({ ...request, command: { command: "list_tabs", args: {} } });
+      const listed = await execute(
+        { ...request, command: { command: "list_tabs", args: {} } },
+        { serverId, uploadRoot: null },
+      );
       if (!listed.ok) return listed;
       if (!options.active())
         return failure(request.requestId, "browser_denied", "The view connection ended.");
@@ -94,7 +97,10 @@ export function createViewFocusHandler(options: Options) {
       globalThis.location?.href === location &&
       find()?.tabId === initialTab.tabId &&
       useWorkspaceLayoutStore.getState().layoutByWorkspace[initialTab.workspaceKey] === layout;
-    const admitted = await execute({ ...request, command: { command: "list_tabs", args: {} } });
+    const admitted = await execute(
+      { ...request, command: { command: "list_tabs", args: {} } },
+      { serverId, uploadRoot: null },
+    );
     if (!admitted.ok) return admitted;
     if (
       admitted.result.command !== "list_tabs" ||
@@ -112,20 +118,23 @@ export function createViewFocusHandler(options: Options) {
         "The view changed while the focus request was pending.",
       );
     if (args.url || args.ref) {
-      const result = await execute({
-        ...request,
-        command: args.url
-          ? { command: "navigate", args: { browserId, url: args.url } }
-          : {
-              command: "evaluate",
-              args: {
-                browserId,
-                ref: args.ref,
-                function:
-                  "(element) => { element.scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'}); return true; }",
+      const result = await execute(
+        {
+          ...request,
+          command: args.url
+            ? { command: "navigate", args: { browserId, url: args.url } }
+            : {
+                command: "evaluate",
+                args: {
+                  browserId,
+                  ref: args.ref,
+                  function:
+                    "(element) => { element.scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'}); return true; }",
+                },
               },
-            },
-      });
+        },
+        { serverId, uploadRoot: null },
+      );
       if (!result.ok) return result;
       const expected = args.url ? "navigate" : "evaluate";
       if (result.result.command !== expected)

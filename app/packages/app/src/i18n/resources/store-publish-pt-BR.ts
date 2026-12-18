@@ -1,5 +1,6 @@
 /** Brazilian Portuguese translation of the mobile (Google Play / App Store) Publish workflow. */
 export const storePublishPtBr = {
+  loadingLocal: "Carregando opções de build local…",
   title: "Publicar",
   unavailable:
     "Publicar não está disponível para esta conexão. Peça ao proprietário do computador para permitir Publicar.",

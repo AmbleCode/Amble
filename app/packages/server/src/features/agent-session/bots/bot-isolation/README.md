@@ -62,3 +62,16 @@ host. A host record is re-placed at each start; only isolated placements are reu
 6. Advertise `server_info.features.botBotIsolation: true` (optional, additive; constant
    `BOT_ISOLATION_FEATURE`). Older clients ignore it; older hosts omit it and the
    Performance switch should be hidden or disabled with an explanation.
+
+## A Bot using its desktop (0.2.7)
+
+- The `bot_browser_desktop` tool (`../computer-actions/desktop-tool.ts`) lets a Bot with the owner's
+  computer grant start its desktop, take screenshots and send clicks, text, keys and scrolling. The
+  desktop is the one the app shows under that Bot.
+- Input travels as the `act` request. It needs a desktop image and a control service that know it;
+  older ones refuse it and the tool says the input did not reach the desktop.
+- On an Amble Cloud computer there is no signed-in account. The daemon asks
+  `POST /v1/cloud-runtime/:computerId/bot-desktops` with its runtime token, and the control service
+  uses the account that owns the computer.
+- `{"mode":"open"}` is the public-internet policy for paying accounts. Only the control service
+  selects it. Internal ranges, metadata addresses and mail-sending ports stay closed.

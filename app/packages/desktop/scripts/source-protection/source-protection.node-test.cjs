@@ -118,6 +118,15 @@ test("minification preserves exported values, names and private map positions", 
   assert.ok(JSON.parse(transformed.map).sourcesContent.includes(source));
 });
 
+test("a hashbang stays on the first line with exact private map positions", async () => {
+  const source = "#!/usr/bin/env node\nexport const answer = 42;\n";
+  const transformed = await transformJavascript(source, { name: "cli.mjs" });
+  assert.match(transformed.code, /^#!\/usr\/bin\/env node\n\/\/ Modified by Amble/);
+  await esbuild.transform(transformed.code, { loader: "js", format: "esm" });
+  const map = JSON.parse(transformed.map);
+  assert.ok(map.mappings.startsWith(";;"));
+});
+
 test("source secrets are denied before string obfuscation without echoing their value", async () => {
   const secret = "ghp_" + "x".repeat(36);
   await assert.rejects(

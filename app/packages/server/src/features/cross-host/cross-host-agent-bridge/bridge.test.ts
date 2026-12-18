@@ -196,6 +196,41 @@ describe("cross-host agent bridge", () => {
       bridge.close();
     }
   });
+  it("links a created child to its creator and ignores a tool-supplied parent", async () => {
+    const bridge = new CrossHostAgentBridge(
+      undefined,
+      async () => "owner",
+      undefined,
+      undefined,
+      "srv_source",
+    );
+    const token = "d".repeat(32);
+    bridge.register(token);
+    const caller = { agentId: "parent", workspaceId: "source" };
+    try {
+      const forged = { serverId: "other", agentId: "someone" };
+      const create = request({
+        operation: "create",
+        agentId: undefined,
+        provider: "codex",
+        prompt: "Work",
+        parent: forged,
+      });
+      const creating = bridge.requestAgent(create, caller);
+      expect(await bridge.poll(token)).toMatchObject({
+        operation: "create",
+        parent: { serverId: "srv_source", agentId: "parent" },
+      });
+      bridge.close();
+      await creating;
+      // Only a create may name a parent; any other operation is refused outright.
+      await expect(bridge.requestAgent(request({ parent: forged }), caller)).rejects.toThrow(
+        "parent requires create",
+      );
+    } finally {
+      bridge.close();
+    }
+  });
   it("records only the initiating chat's successful creations and keeps replay idempotent", async () => {
     const remember = vi.fn(async () => {});
     const bridge = new CrossHostAgentBridge(undefined, async () => "owner", undefined, remember);

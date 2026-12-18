@@ -507,6 +507,22 @@ export class ProjectStore {
     return null;
   }
 
+  /** Finished exports of every video project in the workspace, newest first. Read only. */
+  async listCompletedExports(scope: VideoEditorProjectScope) {
+    const index = await this.readIndex(scope);
+    const completed = [];
+    for (const id of index.order) {
+      const project = await this.peek(scope, id);
+      if (!project) continue;
+      for (const job of project.jobs) {
+        if (job.status !== "completed" || !job.output) continue;
+        if (!(await this.exists(job.output.key))) continue;
+        completed.push({ job, output: job.output, title: project.document.title });
+      }
+    }
+    return completed.sort((left, right) => (left.job.updatedAt < right.job.updatedAt ? 1 : -1));
+  }
+
   async listVideoProjects(
     scope: VideoEditorProjectScope,
   ): Promise<{ active: string; projects: VideoProjectSummary[] }> {

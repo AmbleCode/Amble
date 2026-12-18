@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -17,11 +18,18 @@ const CallToolResultSchema = z.object({
   structuredContent: z.object({ agentId: z.string() }),
 });
 
-async function createAgentAs(port: number, callerAgentId: string, args: Record<string, unknown>) {
+async function createAgentAs(
+  port: number,
+  authorization: string,
+  callerAgentId: string,
+  args: Record<string, unknown>,
+) {
   const url = new URL(`http://127.0.0.1:${port}/mcp/agents`);
   url.searchParams.set("callerAgentId", callerAgentId);
   const mcp = await experimental_createMCPClient({
-    transport: new StreamableHTTPClientTransport(url),
+    transport: new StreamableHTTPClientTransport(url, {
+      requestInit: { headers: { Authorization: authorization } },
+    }),
   });
   try {
     const callTool = Reflect.get(mcp, "callTool").bind(mcp);
@@ -70,20 +78,25 @@ describe("daemon E2E (real claude) - finish notification across a background wak
         title: "Finish caller",
         modeId: "full-access",
       });
-      const childId = await createAgentAs(daemon.port, caller.id, {
-        relationship: { kind: "subagent" },
-        workspace: { kind: "current" },
-        provider: "claude/haiku",
-        title: "Background child",
-        notifyOnFinish: true,
-        settings: { modeId: "bypassPermissions" },
-        initialPrompt: [
-          "Use the Bash tool with run_in_background: true to run exactly: sleep 20",
-          "Do not wait or poll for it.",
-          "Reply immediately with exactly: SPAWNED",
-          `When the background task completes later, reply with exactly: ${token}`,
-        ].join(" "),
-      });
+      const childId = await createAgentAs(
+        daemon.port,
+        daemon.mcpAuthorization(caller.id),
+        caller.id,
+        {
+          relationship: { kind: "subagent" },
+          workspace: { kind: "current" },
+          provider: "claude/haiku",
+          title: "Background child",
+          notifyOnFinish: true,
+          settings: { modeId: "bypassPermissions" },
+          initialPrompt: [
+            "Use the Bash tool with run_in_background: true to run exactly: sleep 20",
+            "Do not wait or poll for it.",
+            "Reply immediately with exactly: SPAWNED",
+            `When the background task completes later, reply with exactly: ${token}`,
+          ].join(" "),
+        },
+      );
 
       await vi.waitFor(() => expect(callerPrompts).toHaveLength(2), {
         timeout: 360_000,

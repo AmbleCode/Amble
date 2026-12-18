@@ -1,6 +1,7 @@
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { expect, test } from "../support/fixtures";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
+import { expectFailedReply } from "../support/helpers/failed-reply";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 
 for (const width of [1440, 390]) {
@@ -35,9 +36,10 @@ for (const width of [1440, 390]) {
         archivedAt: null,
         lastError: "Requested mock provider failure",
       });
-      await expect(
-        page.getByText("Requested mock provider failure", { exact: false }).first(),
-      ).toBeVisible();
+      await expectFailedReply(
+        page.getByTestId("failed-reply-card"),
+        "Requested mock provider failure",
+      );
       await page.goto("/activity");
       await expect(page.getByTestId("activity-empty")).toBeVisible();
       await expect(failedRow).toHaveCount(0);

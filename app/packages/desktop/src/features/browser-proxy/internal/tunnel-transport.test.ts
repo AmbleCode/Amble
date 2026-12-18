@@ -56,6 +56,8 @@ async function client(connection: string, password?: string): Promise<DaemonClie
   const result = createHostClient(connection, {
     clientId: crypto.randomUUID(),
     reconnect: { enabled: false },
+    // The first connection to a cold daemon on a loaded runner can outlast the default.
+    connectTimeoutMs: 30_000,
     ...(password ? { password } : {}),
   });
   cleanup.push(() => result.close());

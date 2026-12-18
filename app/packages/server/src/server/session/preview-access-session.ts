@@ -1,5 +1,8 @@
 import type { PreviewAccessRequest } from "@getpaseo/protocol/preview-access";
-import type { PreviewAccessManagement } from "../../features/mobile-viewer/client-preview/index.js";
+import {
+  isSharedItemTarget,
+  type PreviewAccessManagement,
+} from "../../features/mobile-viewer/client-preview/index.js";
 import type { SessionOutboundMessage } from "../messages.js";
 
 export class PreviewAccessSession {
@@ -17,11 +20,17 @@ export class PreviewAccessSession {
       const canManage = this.options.canManage();
       const canShare = this.options.canShare?.() ?? canManage;
       const allowed =
-        input.type === "preview.access.revoke.request"
+        input.type === "preview.access.revoke.request" ||
+        input.type === "preview.access.content.request"
           ? canManage
           : canShare || (input.type === "preview.access.state.request" && canManage);
       if (!allowed) throw new Error("PREVIEW_ACCESS_DENIED");
-      if (input.type === "preview.access.approve.request" && input.streamScope && !canManage)
+      // Sharing a desktop stream or a single item such as a video is the owner's alone.
+      if (
+        input.type === "preview.access.approve.request" &&
+        (input.streamScope || isSharedItemTarget(input)) &&
+        !canManage
+      )
         throw new Error("PREVIEW_ACCESS_DENIED");
     };
     try {
@@ -37,6 +46,15 @@ export class PreviewAccessSession {
           this.options.emit({
             type: "preview.access.state.response",
             payload: { requestId: input.requestId, state },
+          });
+          break;
+        }
+        case "preview.access.content.request": {
+          const items = await service.content(input.workspaceId, assertAuthorized);
+          assertAuthorized();
+          this.options.emit({
+            type: "preview.access.content.response",
+            payload: { requestId: input.requestId, items },
           });
           break;
         }

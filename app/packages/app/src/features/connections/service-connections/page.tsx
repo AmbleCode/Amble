@@ -1,3 +1,4 @@
+import { serviceSignInIsOneClick } from "./model";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import type { LayoutChangeEvent, PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
@@ -28,12 +29,19 @@ import { SlackAgentSection } from "@/features/chat-agents/slack-agent";
 import {
   AppMarkTile,
   ConnectorSheet,
+  SignInCard,
+  useContinueWithLabel,
   connectorStatus,
   connectorText,
   useAgentApps,
   type AgentApps,
 } from "@/features/connections/connectors";
+import { AccessOverview } from "./access-overview";
+import { ConnectedList } from "./connected-list";
+import { useConnectedItems, type ConnectedItems } from "./use-connected-items";
+import { connectedEmptyKey, useConnectedView } from "./use-connected-view";
 import { SavedSignIns } from "./saved-sign-ins";
+import { ApiKeys } from "./api-keys";
 import { PasswordManagers } from "./password-managers";
 import type { Theme } from "@/styles/theme";
 import { useSessionStore } from "@/stores/session-store";
@@ -97,6 +105,8 @@ function oauthFailureKey(code: string): string {
       return "serviceConnections.oauth.expired";
     case "failed":
       return "serviceConnections.oauth.failed";
+    case "client_rejected":
+      return "serviceConnections.oauth.clientRejected";
     case "open_failed":
       return "serviceConnections.oauth.openFailed";
     default:
@@ -354,7 +364,8 @@ function ConnectionFooterAction({
   const { t } = useTranslation();
   if (hidden) return null;
   if (installed) {
-    return (
+    const id = `service-connection-${connection.providerId}`;
+    const disconnect = (
       <Button
         variant="outline"
         size={controlSize}
@@ -366,6 +377,28 @@ function ConnectionFooterAction({
       >
         {t("serviceConnections.actions.disconnect")}
       </Button>
+    );
+    if (connection.authKind !== "oauth") return disconnect;
+    return (
+      <>
+        {waiting ? (
+          <Button size={controlSize} variant="outline" onPress={onReopen} testID={`${id}-action`}>
+            {t("serviceConnections.actions.openSignIn")}
+          </Button>
+        ) : (
+          <Button
+            size={controlSize}
+            variant="outline"
+            loading={starting}
+            disabled={busy || starting || !canStartOAuthOnThisDevice}
+            onPress={onConnect}
+            testID={`${id}-switch-account`}
+          >
+            {t("serviceConnections.actions.switchAccount")}
+          </Button>
+        )}
+        {disconnect}
+      </>
     );
   }
   if (connection.authKind === "token") {
@@ -407,6 +440,111 @@ function ConnectionFooterAction({
         ? t("serviceConnections.actions.reconnect")
         : t("serviceConnections.actions.connect")}
     </Button>
+  );
+}
+
+interface AccountSignInCardProps {
+  connection: ServiceConnectionSummary;
+  pending: ServiceConnectionAttempt | null;
+  error: string | null;
+  busy: boolean;
+  starting: boolean;
+  canStartOAuthOnThisDevice: boolean;
+  onRemove: () => void;
+  onReopen: () => void;
+  onConnect: () => void;
+}
+
+function accountSignInError(
+  t: ReturnType<typeof useTranslation>["t"],
+  pending: ServiceConnectionAttempt | null,
+  error: string | null,
+): string | null {
+  if (pending?.kind === "failed") return t(oauthFailureKey(pending.code));
+  if (pending?.kind === "waiting" && pending.openFailed)
+    return t("serviceConnections.oauth.openFailed");
+  return error;
+}
+
+/** The account sign-in of one service: connect, wait, try again, or see who is connected. */
+function AccountSignInCard({
+  connection,
+  pending,
+  error,
+  busy,
+  starting,
+  canStartOAuthOnThisDevice,
+  onRemove,
+  onReopen,
+  onConnect,
+}: AccountSignInCardProps) {
+  const { t } = useTranslation();
+  const id = connection.providerId;
+  const vendor = connectedApplicationVendor(id);
+  const continueWith = useContinueWithLabel(vendor ?? connection.displayName);
+  const installed = isInstalledConnection(connection);
+  const waiting = pending?.kind === "waiting";
+  const badge = serviceConnectionBadge(connection.status, waiting);
+  const notes = [
+    connection.contentReadable === false ? t("serviceConnections.sheet.authorizationOnly") : null,
+    connection.status === "needs_reauth" ? t("serviceConnections.hints.needsReauth") : null,
+  ].filter(Boolean);
+  let secondary = null;
+  if (installed) {
+    secondary = {
+      label: t("serviceConnections.actions.disconnect"),
+      onPress: onRemove,
+      disabled: busy,
+      loading: busy,
+      testID: `service-connection-${id}-disconnect`,
+    };
+  } else if (waiting) {
+    secondary = {
+      label: t("serviceConnections.actions.openSignIn"),
+      onPress: onReopen,
+      testID: `service-connection-${id}-action`,
+    };
+  }
+  return (
+    <SignInCard
+      id={id}
+      name={connection.displayName}
+      caption={vendor ? t("serviceConnections.card.vendorBy", { vendor }) : null}
+      badge={{ label: t(badge.labelKey), variant: badge.variant }}
+      access={t(connectedApplicationDescriptionKey(id), { service: connection.displayName })}
+      account={
+        connection.accountLabel
+          ? t("serviceConnections.hints.account", { account: connection.accountLabel })
+          : null
+      }
+      message={notes.length > 0 ? notes.join(" ") : null}
+      error={accountSignInError(t, pending, error)}
+      primary={
+        installed || waiting
+          ? null
+          : {
+              label: continueWith,
+              onPress: onConnect,
+              disabled: !canStartOAuthOnThisDevice || starting,
+              loading: starting,
+              testID: `service-connection-${id}-action`,
+            }
+      }
+      secondary={secondary}
+      destructive={installed}
+    >
+      {installed && !waiting ? (
+        <Button
+          variant="outline"
+          loading={starting}
+          disabled={busy || starting || !canStartOAuthOnThisDevice}
+          onPress={onConnect}
+          testID={`service-connection-${id}-switch-account`}
+        >
+          {t("serviceConnections.actions.switchAccount")}
+        </Button>
+      ) : null}
+    </SignInCard>
   );
 }
 
@@ -754,6 +892,48 @@ function SheetIdentity({
   );
 }
 
+function usesSignInCard(connection: ServiceConnectionSummary): boolean {
+  return (
+    connection.authKind === "oauth" &&
+    !needsOAuthClientSetup(connection) &&
+    serviceConnectionAction(connection) !== "unavailable"
+  );
+}
+
+/** The top of a service's sheet: its sign-in card, or its identity and what is blocking it. */
+function AccountSheetHead({
+  card,
+  errorShownInForm,
+  signInAction,
+  ...props
+}: AccountSignInCardProps & {
+  card: boolean;
+  errorShownInForm: boolean;
+  signInAction: ReactNode;
+}) {
+  const { t } = useTranslation();
+  if (card) return <AccountSignInCard {...props} />;
+  const { connection, pending, error } = props;
+  return (
+    <>
+      <SheetIdentity connection={connection} waiting={pending?.kind === "waiting"} />
+      <ConnectionSheetNotes
+        connection={connection}
+        description={t(connectedApplicationDescriptionKey(connection.providerId), {
+          service: connection.displayName,
+        })}
+        action={serviceConnectionAction(connection)}
+        pending={pending}
+        waiting={pending?.kind === "waiting"}
+        openFailed={pending?.kind === "waiting" && Boolean(pending.openFailed)}
+        unavailableReason={serviceConnectionUnavailableReasonKey(connection.unavailableReason)}
+      />
+      {signInAction}
+      {error && !errorShownInForm ? <Text style={styles.sheetError}>{error}</Text> : null}
+    </>
+  );
+}
+
 function ConnectionSheet({
   onOpenAgentTools,
   connection,
@@ -782,11 +962,6 @@ function ConnectionSheet({
   const installed = isInstalledConnection(connection);
   const pending = pendingAttempt(attempt, connection.providerId);
   const waiting = pending?.kind === "waiting";
-  const openFailed = pending?.kind === "waiting" && pending.openFailed;
-  const description = t(connectedApplicationDescriptionKey(connection.providerId), {
-    service: connection.displayName,
-  });
-  const unavailableReason = serviceConnectionUnavailableReasonKey(connection.unavailableReason);
   const provider = toIntegrationConnectionProvider(connection.providerId);
   const canEditToken = connection.authKind === "token" && tokenEditorAvailable && provider !== null;
   const tokenCopy = connectedApplicationTokenCopy(connection.providerId);
@@ -795,6 +970,7 @@ function ConnectionSheet({
   const needsClient = needsOAuthClientSetup(connection);
   // Sign-in sits in the body, above the manual token. A pinned footer would put it below.
   const signingIn = connection.authKind === "oauth" && !installed;
+  const signInCard = usesSignInCard(connection);
 
   const save = useCallback(async () => {
     if (busy || token.trim().length === 0) return;
@@ -914,7 +1090,7 @@ function ConnectionSheet({
       header={header}
       visible
       onClose={onClose}
-      footer={signingIn ? undefined : footer}
+      footer={signingIn || signInCard ? undefined : footer}
       desktopMaxWidth={520}
       testID={`service-connection-sheet-${connection.providerId}`}
     >
@@ -922,18 +1098,20 @@ function ConnectionSheet({
         {signingIn && !canStartOAuthOnThisDevice ? (
           <RemoteSignInWarning providerId={connection.providerId} route={signInRoute} />
         ) : null}
-        <SheetIdentity connection={connection} waiting={waiting} />
-        <ConnectionSheetNotes
+        <AccountSheetHead
+          card={signInCard}
           connection={connection}
-          description={description}
-          action={action}
           pending={pending}
-          waiting={waiting}
-          openFailed={openFailed}
-          unavailableReason={unavailableReason}
+          error={error}
+          errorShownInForm={canEditToken}
+          busy={busy}
+          starting={startingProviderId === connection.providerId}
+          canStartOAuthOnThisDevice={canStartOAuthOnThisDevice}
+          onRemove={handleRemovePress}
+          onReopen={handleReopenPress}
+          onConnect={handleConnectPress}
+          signInAction={signingIn ? footer : null}
         />
-        {signingIn ? footer : null}
-        {error && !canEditToken ? <Text style={styles.sheetError}>{error}</Text> : null}
         <OAuthClientSetup
           connection={connection}
           controlSize={controlSize}
@@ -1017,19 +1195,49 @@ function ConnectionViewButton({
   );
 }
 
-export function ServiceConnectionsPage({ serverId }: { serverId: string }) {
-  const hostTier = useSessionStore(
-    (state) => state.sessions[serverId]?.serverInfo?.hostTier ?? null,
-  );
-  if (hostTier === "free") return <ServiceConnectionsGate serverId={serverId} />;
-  return <ServiceConnectionsContent serverId={serverId} />;
+export function ServiceConnectionsPage({
+  serverId,
+  setup,
+}: {
+  serverId: string;
+  /** Setup sections composed by Settings; listed under All connections only. */
+  setup?: ReactNode;
+}) {
+  // The host decides; its tier also reads "free" on a computer that never learned a plan.
+  const blocked = useSessionStore((state) => {
+    const info = state.sessions[serverId]?.serverInfo;
+    const included = info?.features?.connectionsIncluded;
+    return included === undefined ? info?.hostTier === "free" : !included;
+  });
+  const [view, setView] = useState<ConnectionView>("all");
+  const Content = blocked ? ServiceConnectionsGate : ServiceConnectionsContent;
+  return <Content serverId={serverId} view={view} onView={setView} setup={setup} />;
 }
 
-/** Account connections are paid. Apps that agents use are not, so they stay listed. */
-function ServiceConnectionsGate({ serverId }: { serverId: string }) {
+interface ServiceConnectionsViewProps {
+  serverId: string;
+  view: ConnectionView;
+  onView: (view: ConnectionView) => void;
+  setup: ReactNode;
+}
+
+/** Hidden rather than unmounted, so a half-filled form survives a look at Connected. */
+function AllOnly({ view, children }: { view: ConnectionView; children: ReactNode }) {
+  return <View style={view === "all" ? undefined : styles.hidden}>{children}</View>;
+}
+
+/** Connections are paid. Below Premium only apps already connected are listed, to disconnect. */
+function ServiceConnectionsGate({ serverId, view, onView }: ServiceConnectionsViewProps) {
   const { t } = useTranslation();
   const router = useRouter();
-  const agentApps = useAgentApps(serverId);
+  const allAgentApps = useAgentApps(serverId);
+  const agentApps = useMemo(
+    () => ({
+      ...allAgentApps,
+      rows: allAgentApps.rows.filter((row) => row.account.state !== "not-connected"),
+    }),
+    [allAgentApps],
+  );
   const openAccount = useCallback(
     () => router.push(buildSettingsSectionRoute("account")),
     [router],
@@ -1056,7 +1264,14 @@ function ServiceConnectionsGate({ serverId }: { serverId: string }) {
           </SettingsRow>
         </SettingsCard>
       </SettingsSection>
-      <AppDirectory connections={NO_CONNECTIONS} agentApps={agentApps} />
+      {agentApps.rows.length > 0 ? (
+        <AppDirectory
+          view={view}
+          onView={onView}
+          connections={NO_CONNECTIONS}
+          agentApps={agentApps}
+        />
+      ) : null}
     </View>
   );
 }
@@ -1082,9 +1297,11 @@ function DirectoryToolbar({
   onQuery: (query: string) => void;
   view: ConnectionView;
   onView: (view: ConnectionView) => void;
-  installedCount: number;
+  /** Null until every source has answered, so no short count is shown. */
+  installedCount: number | null;
 }) {
   const { t } = useTranslation();
+  const connectedLabel = t("serviceConnections.filters.connected");
   return (
     <View style={styles.toolbar}>
       {searchable ? (
@@ -1110,7 +1327,7 @@ function DirectoryToolbar({
             selected={view === candidate}
             label={
               candidate === "connected"
-                ? `${t("serviceConnections.filters.connected")} · ${installedCount}`
+                ? [connectedLabel, installedCount].filter((part) => part !== null).join(" · ")
                 : t("serviceConnections.filters.all")
             }
             onSelect={onView}
@@ -1142,11 +1359,13 @@ function AgentSheet({
   agentApps,
   onClose,
   onOpenAccount,
+  accountOneClick,
 }: {
   row: NonNullable<ConnectionEntry["agentApp"]>;
   agentApps: AgentApps;
   onClose: () => void;
   onOpenAccount?: () => void;
+  accountOneClick: boolean;
 }) {
   const { manage, feedback } = agentApps;
   const handleManage = useCallback(
@@ -1166,6 +1385,7 @@ function AgentSheet({
       onManage={handleManage}
       onRecheck={agentApps.refresh}
       onOpenAccount={onOpenAccount}
+      accountOneClick={accountOneClick}
     />
   );
 }
@@ -1194,30 +1414,23 @@ function PopularRow({
 
 function DirectoryGroups({
   groups,
-  hasEntries,
-  nothingConnected,
+  emptyText,
   collapsible,
   onOpen,
 }: {
   groups: readonly ConnectionEntryGroup[];
-  hasEntries: boolean;
-  nothingConnected: boolean;
+  /** Shown instead of the groups when the view has nothing at all to list. */
+  emptyText: string | null;
   /** False while searching or filtering: every match is shown. */
   collapsible: boolean;
   onOpen: (entry: ConnectionEntry) => void;
 }) {
   const { t } = useTranslation();
-  if (hasEntries && groups.length === 0) {
+  if (emptyText !== null) {
     return (
       <SettingsSection title={t("serviceConnections.title")} heading={false}>
-        <SettingsCard>
-          <SettingsRow
-            label={
-              nothingConnected
-                ? t("serviceConnections.noInstalled")
-                : t("serviceConnections.noSearchResults")
-            }
-          />
+        <SettingsCard testID="service-connections-no-results">
+          <SettingsRow label={emptyText} />
         </SettingsCard>
       </SettingsSection>
     );
@@ -1293,6 +1506,7 @@ function SelectedSheet({
         agentApps={agentApps}
         onClose={onClose}
         onOpenAccount={connection && renderAccountSheet ? onShowAccount : undefined}
+        accountOneClick={connection !== null && serviceSignInIsOneClick(connection)}
       />
     ) : null;
   }
@@ -1304,34 +1518,11 @@ function SelectedSheet({
   });
 }
 
-/** The one app list: search, filter, categories and whichever sheet the selected app needs. */
-function AppDirectory({
-  connections,
-  agentApps,
-  renderAccountSheet,
-}: {
-  connections: readonly ServiceConnectionSummary[];
-  agentApps: AgentApps;
-  renderAccountSheet?: (input: AccountSheetInput) => ReactNode;
-}) {
-  const [query, setQuery] = useState("");
-  const [view, setView] = useState<ConnectionView>("all");
+/** Which app's sheet is open, and on which of its two surfaces. */
+function useSheetSelection() {
   const [selection, setSelection] = useState<{ id: string; surface: "agent" | "account" } | null>(
     null,
   );
-
-  const entries = useMemo(
-    () => mergeConnectionEntries(connections, agentApps.rows),
-    [connections, agentApps.rows],
-  );
-  const installedCount = useMemo(() => entries.filter(isInstalledEntry).length, [entries]);
-  const groups = useMemo(
-    () => groupConnectionEntries(filterConnectionEntries(entries, view, query)),
-    [entries, query, view],
-  );
-  const popular = useMemo(() => popularEntries(entries), [entries]);
-  const selected = selection ? (entries.find((entry) => entry.id === selection.id) ?? null) : null;
-
   const open = useCallback((entry: ConnectionEntry) => {
     setSelection({ id: entry.id, surface: initialSurface(entry) });
   }, []);
@@ -1344,21 +1535,102 @@ function AppDirectory({
     () => setSelection((current) => (current ? { ...current, surface: "account" } : current)),
     [],
   );
+  return { selection, open, close, showAgent, showAccount };
+}
+
+/** What to say instead of the list; null when there is something to show. */
+function emptyListKey(input: {
+  listed: number;
+  total: number;
+  view: ConnectionView;
+  installedCount: number;
+  checking: boolean;
+  unchecked: boolean;
+}): string | null {
+  if (input.listed > 0) return null;
+  if (input.view === "connected" && input.installedCount === 0) {
+    return connectedEmptyKey(input.checking, input.unchecked);
+  }
+  return input.total > 0 ? "serviceConnections.noSearchResults" : null;
+}
+
+/** The one app list: search, filter, categories and whichever sheet the selected app needs. */
+function AppDirectory({
+  connections,
+  agentApps,
+  renderAccountSheet,
+  view,
+  onView,
+  others,
+  accountChecking = false,
+  accountUnchecked = false,
+}: {
+  connections: readonly ServiceConnectionSummary[];
+  agentApps: AgentApps;
+  renderAccountSheet?: (input: AccountSheetInput) => ReactNode;
+  view: ConnectionView;
+  onView: (view: ConnectionView) => void;
+  /** What is connected besides apps; absent where the page holds nothing else. */
+  others?: ConnectedItems;
+  accountChecking?: boolean;
+  accountUnchecked?: boolean;
+}) {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState("");
+  const { selection, open, close, showAgent, showAccount } = useSheetSelection();
+
+  const entries = useMemo(
+    () => mergeConnectionEntries(connections, agentApps.rows),
+    [connections, agentApps.rows],
+  );
+  const installedApps = useMemo(() => entries.filter(isInstalledEntry).length, [entries]);
+  const { items, shownItems, installedCount, checking, unchecked, selectView, manage } =
+    useConnectedView({
+      installedApps,
+      view,
+      onView,
+      query,
+      agentApps,
+      others,
+      accountChecking,
+      accountUnchecked,
+    });
+  const groups = useMemo(
+    () => groupConnectionEntries(filterConnectionEntries(entries, view, query)),
+    [entries, query, view],
+  );
+  const popular = useMemo(() => popularEntries(entries), [entries]);
+  const selected = selection ? (entries.find((entry) => entry.id === selection.id) ?? null) : null;
+
+  const emptyKey = emptyListKey({
+    listed: groups.length + shownItems.length,
+    total: entries.length + items.length,
+    view,
+    installedCount,
+    checking,
+    unchecked,
+  });
 
   return (
     <>
-      {entries.length > 0 ? (
+      {entries.length > 0 || items.length > 0 ? (
         <DirectoryToolbar
-          searchable={entries.length > SERVICE_CONNECTION_SEARCH_THRESHOLD}
+          searchable={entries.length + items.length > SERVICE_CONNECTION_SEARCH_THRESHOLD}
           query={query}
           onQuery={setQuery}
           view={view}
-          onView={setView}
-          installedCount={installedCount}
+          onView={selectView}
+          installedCount={checking ? null : installedCount}
         />
       ) : null}
 
       {agentApps.notice ? <AgentAppsNotice notice={agentApps.notice} /> : null}
+
+      {view === "connected" && unchecked && !checking && installedCount > 0 ? (
+        <SettingsCard testID="service-connections-unchecked">
+          <SettingsRow label={t("serviceConnections.connected.unchecked")} />
+        </SettingsCard>
+      ) : null}
 
       {view === "all" && !query.trim() && installedCount === 0 ? (
         <PopularRow entries={popular} onOpen={open} />
@@ -1366,11 +1638,12 @@ function AppDirectory({
 
       <DirectoryGroups
         groups={groups}
-        hasEntries={entries.length > 0}
-        nothingConnected={view === "connected" && installedCount === 0}
+        emptyText={emptyKey ? t(emptyKey) : null}
         collapsible={view === "all" && !query.trim()}
         onOpen={open}
       />
+
+      <ConnectedList items={shownItems} onManage={manage} />
 
       {selected && selection ? (
         <SelectedSheet
@@ -1387,7 +1660,7 @@ function AppDirectory({
   );
 }
 
-function ServiceConnectionsContent({ serverId }: { serverId: string }) {
+function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceConnectionsViewProps) {
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
   const controlSize = isCompact ? "md" : "sm";
@@ -1410,6 +1683,7 @@ function ServiceConnectionsContent({ serverId }: { serverId: string }) {
   } = useServiceConnections(serverId);
   const tokenConnections = useIntegrationConnections(serverId);
   const agentApps = useAgentApps(serverId);
+  const others = useConnectedItems(serverId);
   const all = useMemo(() => connections ?? [], [connections]);
 
   const saveToken = useCallback(
@@ -1564,23 +1838,42 @@ function ServiceConnectionsContent({ serverId }: { serverId: string }) {
     );
   }
 
+  // Connected keeps only the notices that explain a missing answer.
+  const accountNotice = view === "all" || isLoading || isError || !isConnected;
+
   return (
     <View testID="service-connections-page">
-      {accountState}
+      <AllOnly view={view}>
+        <AccessOverview
+          serverId={serverId}
+          connections={supported && !isLoading && !isError && isConnected ? all : null}
+          agentApps={agentApps}
+        />
+      </AllOnly>
+      {accountNotice ? accountState : null}
       <AppDirectory
+        view={view}
+        onView={onView}
         connections={accountState ? NO_CONNECTIONS : all}
         agentApps={agentApps}
         renderAccountSheet={renderAccountSheet}
+        others={others}
+        accountChecking={supported && isLoading}
+        accountUnchecked={supported && (isError || !isConnected)}
       />
 
-      {chatApps}
+      <AllOnly view={view}>
+        {chatApps}
 
-      {accountState ? null : (
-        <>
-          <PasswordManagers serverId={serverId} />
-          <SavedSignIns serverId={serverId} />
-        </>
-      )}
+        {accountState ? null : (
+          <>
+            <PasswordManagers serverId={serverId} />
+            <SavedSignIns serverId={serverId} />
+            <ApiKeys serverId={serverId} />
+          </>
+        )}
+        {setup}
+      </AllOnly>
     </View>
   );
 }
@@ -1614,6 +1907,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
     marginLeft: "auto",
   },
+  hidden: { display: "none" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: CARD_GRID_GAP },
   card: {
     flexDirection: "row",

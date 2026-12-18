@@ -25,7 +25,6 @@ export function PairedDevicesPage({ serverId }: { serverId: string }) {
     return (
       <Text accessibilityRole="alert" style={settingsStyles.rowError}>
         This device&apos;s built-in host could not be identified. Reopen Settings to try again.
-        (PAIR_DEVICE_HOST_UNAVAILABLE)
       </Text>
     );
   }

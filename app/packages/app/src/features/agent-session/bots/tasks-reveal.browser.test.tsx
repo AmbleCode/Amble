@@ -269,5 +269,7 @@ test("opening settings for something else leaves the panel at the top", async ()
     ),
   );
   await pause(1600);
-  expect(scroller().scrollTop).toBe(0);
+  // Nothing was asked for, so the panel opens on its four rows, not on the tasks.
+  await expect.element(page.getByRole("button", { name: "Profile", exact: true })).toBeVisible();
+  expect(taskList()).toBeNull();
 });

@@ -91,6 +91,24 @@ export const BotSpecialistMemorySchema = z.strictObject({
   origin: BotKnowledgeOriginSchema,
   updatedAt: revision,
 });
+export const BotMemorySnapshotSchema = z.object({
+  title: z.string().max(160),
+  text: z.string().max(4000),
+  enabled: z.boolean(),
+  deleted: z.boolean(),
+});
+export const BotMemoryHistoryEntrySchema = z.object({
+  id: z.string().min(1).max(120),
+  memoryId: z.string().min(1).max(200),
+  actor: z.enum(["owner", "bot"]),
+  action: z.enum(["create", "edit", "delete", "approve"]),
+  at: z.number(),
+  before: BotMemorySnapshotSchema.nullable(),
+  after: BotMemorySnapshotSchema.nullable(),
+  undoneAt: z.number().nullable(),
+});
+export type BotMemorySnapshot = z.infer<typeof BotMemorySnapshotSchema>;
+export type BotMemoryHistoryEntry = z.infer<typeof BotMemoryHistoryEntrySchema>;
 export const BotLearningProposalSchema = z.strictObject({
   id,
   requestId: id,
@@ -170,6 +188,13 @@ export const BotKnowledgeRequestSchema = z.discriminatedUnion("action", [
     memoryId: id,
     expectedRevision: revision,
   }),
+  /** Owner-only: recent memory changes, newest first, with before/after snapshots. */
+  z.object({ action: z.literal("list_memory_history"), agentId: id }),
+  z.object({
+    action: z.literal("undo_memory_change"),
+    agentId: id,
+    historyId: id,
+  }),
   z.strictObject({
     action: z.literal("propose_learning"),
     agentId: id,
@@ -205,6 +230,34 @@ export const BotKnowledgeRequestSchema = z.discriminatedUnion("action", [
     skillId: z.string().min(1).max(150),
     projectId: id.optional(),
     enabled: z.boolean(),
+  }),
+  /**
+   * Owner-only memory curation: which memories are pinned or archived. A host that predates this
+   * rejects both actions.
+   */
+  /** Owner-only playbooks: short how-to guides loaded only when the first message matches a trigger. */
+  z.object({ action: z.literal("list_playbooks"), agentId: id }),
+  z.object({
+    action: z.literal("save_playbook"),
+    agentId: id,
+    playbookId: id.optional(),
+    name: z.string().trim().min(1).max(100),
+    triggers: z.array(z.string().trim().min(2).max(80)).min(1).max(20),
+    instructions: z.string().trim().min(1).max(8000),
+  }),
+  z.object({
+    action: z.literal("delete_playbook"),
+    agentId: id,
+    playbookId: id,
+  }),
+  z.object({ action: z.literal("list_memory_marks"), agentId: id }),
+  z.object({
+    action: z.literal("set_memory_mark"),
+    agentId: id,
+    memoryId: id,
+    expectedRevision: revision,
+    pinned: z.boolean().optional(),
+    archived: z.boolean().optional(),
   }),
   z.strictObject({
     action: z.literal("apply_skill"),
@@ -261,6 +314,28 @@ export const BotPersonMemoryRequestSchema = z.discriminatedUnion("action", [
     expectedRevision: z.string().min(1).max(200),
   }),
 ]);
+/** An event-conditioned reminder ("when X comes up, remind me of Y"). Owner list only. */
+export const BotStandingIntentSchema = z.strictObject({
+  id,
+  description: z.string().min(1).max(500),
+  triggerKeywords: z.array(z.string().min(1).max(120)).max(24),
+  /** The chat it applies to: one conversation, one connection, or every chat of its Bot. */
+  scope: z.enum(["conversation", "channel", "anywhere"]),
+  senderScope: z.enum(["sender", "anyone"]),
+  status: z.enum(["pending", "armed", "fired", "done", "cancelled", "expired"]),
+  expiresAt: z.number().int(),
+  maxFires: z.number().int().positive(),
+  fireCount: z.number().int().nonnegative(),
+  cooldownSeconds: z.number().int().nonnegative(),
+  lastFiredAt: z.number().int().nullable(),
+  createdAt: z.number().int(),
+  /** The Bot it belongs to, or null for a chat connection that no Bot answers. */
+  botId: z.string().min(1).max(300).nullable(),
+});
+export const BotStandingIntentRequestSchema = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("intent_list") }),
+  z.strictObject({ action: z.literal("intent_cancel"), intentId: id }),
+]);
 export const BotKnowledgeSkillSchema = z.strictObject({
   id: z.string().min(1).max(150),
   projectId: id.optional(),
@@ -270,18 +345,44 @@ export const BotKnowledgeSkillSchema = z.strictObject({
 export const BotKnowledgeSkillGrantSchema = BotKnowledgeSkillSchema.omit({
   revision: true,
 })
-  .extend({ enabled: z.boolean() })
+  .extend({
+    enabled: z.boolean(),
+    /** On, but the skill text changed since it was approved. Switch it on again to review it. */
+    needsReview: z.boolean().optional(),
+  })
   .strip();
+/** Carried beside the memories, never on them: an earlier app refuses a memory with extra fields. */
+export const BotPlaybookSchema = z.object({
+  id: z.string().min(1).max(120),
+  name: z.string().min(1).max(100),
+  triggers: z.array(z.string().min(1).max(80)).min(1).max(20),
+  instructions: z.string().min(1).max(8000),
+});
+export type BotPlaybook = z.infer<typeof BotPlaybookSchema>;
+export const BotMemoryMarkSchema = z.object({
+  memoryId: id,
+  pinned: z.boolean(),
+  archived: z.boolean(),
+});
 export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("snapshot"), snapshot: BotKnowledgeSnapshotSchema }),
   z.strictObject({ type: z.literal("binding"), binding: BotKnowledgeBindingSchema }),
   z.strictObject({ type: z.literal("capture"), capture: BotResearchCaptureSchema }),
   z.strictObject({ type: z.literal("memory"), memory: BotSpecialistMemorySchema }),
+  z.object({
+    type: z.literal("memory-history"),
+    entries: z.array(BotMemoryHistoryEntrySchema).max(200),
+  }),
   z.strictObject({ type: z.literal("proposal"), proposal: BotLearningProposalSchema }),
   z.strictObject({ type: z.literal("skills"), skills: z.array(BotKnowledgeSkillSchema).max(256) }),
+  z.object({ type: z.literal("memory-marks"), marks: z.array(BotMemoryMarkSchema).max(128) }),
   z.object({
     type: z.literal("skill-grants"),
     skills: z.array(BotKnowledgeSkillGrantSchema).max(256),
+  }),
+  z.object({
+    type: z.literal("playbooks"),
+    playbooks: z.array(BotPlaybookSchema).max(32),
   }),
   z.strictObject({
     type: z.literal("skill"),
@@ -301,11 +402,16 @@ export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
     facts: z.array(BotPersonFactSchema).max(40),
     limit: z.number().int().positive().max(40),
   }),
+  z.strictObject({
+    type: z.literal("standing-intents"),
+    intents: z.array(BotStandingIntentSchema).max(1024),
+  }),
 ]);
 /** Everything `bot.knowledge.request` accepts: Bot-scoped knowledge and person-level facts. */
 export const BotKnowledgeAnyRequestSchema = z.discriminatedUnion("action", [
   ...BotKnowledgeRequestSchema.options,
   ...BotPersonMemoryRequestSchema.options,
+  ...BotStandingIntentRequestSchema.options,
 ]);
 export const BotKnowledgeSessionRequestSchema = z.strictObject({
   type: z.literal("bot.knowledge.request"),
@@ -326,10 +432,13 @@ export type BotKnowledgeOrigin = z.infer<typeof BotKnowledgeOriginSchema>;
 export type BotResearchDraft = z.infer<typeof BotResearchDraftSchema>;
 export type BotResearchCapture = z.infer<typeof BotResearchCaptureSchema>;
 export type BotSpecialistMemory = z.infer<typeof BotSpecialistMemorySchema>;
+export type BotMemoryMark = z.infer<typeof BotMemoryMarkSchema>;
 export type BotLearningProposal = z.infer<typeof BotLearningProposalSchema>;
 export type BotKnowledgeSnapshot = z.infer<typeof BotKnowledgeSnapshotSchema>;
 export type BotKnowledgeRequest = z.infer<typeof BotKnowledgeRequestSchema>;
 export type BotPersonFact = z.infer<typeof BotPersonFactSchema>;
+export type BotStandingIntent = z.infer<typeof BotStandingIntentSchema>;
+export type BotStandingIntentRequest = z.infer<typeof BotStandingIntentRequestSchema>;
 export type BotPersonMemoryRequest = z.infer<typeof BotPersonMemoryRequestSchema>;
 export type BotKnowledgeAnyRequest = z.infer<typeof BotKnowledgeAnyRequestSchema>;
 export type BotKnowledgeResult = z.infer<typeof BotKnowledgeResultSchema>;

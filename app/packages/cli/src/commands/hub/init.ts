@@ -667,7 +667,12 @@ async function readCommandValue(
   cwd?: string,
 ): Promise<string | undefined> {
   try {
-    const { stdout } = await execFileAsync(command, [...args], { encoding: "utf8", cwd });
+    const { stdout } = await execFileAsync(command, [...args], {
+      encoding: "utf8",
+      cwd,
+      // Amble: avoid allocating a console window on Windows.
+      windowsHide: true,
+    });
     return stdout.trim() || undefined;
   } catch {
     return undefined;

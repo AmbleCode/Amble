@@ -4,21 +4,13 @@ import type { MediaClip } from "../../shared/editor";
 import { MAX_MARKERS } from "../../shared/features/markers";
 import { SectionHeader, Slider } from "../audio/controls";
 import { getWaveformSource } from "../audio/waveform";
-import { decodeUrl } from "../audio/decode";
 import { errorCode, friendlyError } from "../format";
 import { silenceBlocker } from "../silence/analyze";
 import type { EditorApi } from "../state";
 import { useEditorTheme, useStyles } from "../theme";
 import { Action } from "../ui";
-import {
-  BEAT_DEFAULTS,
-  BEAT_RANGES,
-  beatOperations,
-  detectClipBeats,
-  type BeatSettings,
-} from "./detect";
-
-const BEAT_ANALYSIS_RATE = 16_000;
+import { analyzeClipBeats } from "./analyze";
+import { BEAT_DEFAULTS, BEAT_RANGES, beatOperations, type BeatSettings } from "./detect";
 
 const clipKeyOf = (clip: MediaClip) =>
   `${clip.id}|${clip.start}|${clip.duration}|${clip.inPoint}|${clip.speed ?? 1}|${clip.assetId}`;
@@ -61,18 +53,9 @@ export function BeatsSection({
     setScanning(true);
     setError(null);
     try {
-      const url = await source.resolve(asset);
-      const buffer = await decodeUrl(source.browser, url, BEAT_ANALYSIS_RATE);
+      const times = await analyzeClipBeats({ source, asset, clip, settings, limit: room });
       if (run.current !== mine) return;
-      const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel) =>
-        buffer.getChannelData(channel),
-      );
-      if (channels.length === 0 || buffer.length === 0)
-        throw new Error("VIDEO_EDITOR_SILENCE_NO_AUDIO");
-      setFound({
-        clipKey: clipKeyOf(clip),
-        times: detectClipBeats(channels, buffer.sampleRate, clip, settings, room),
-      });
+      setFound({ clipKey: clipKeyOf(clip), times });
     } catch (failure) {
       if (run.current !== mine) return;
       setFound(null);

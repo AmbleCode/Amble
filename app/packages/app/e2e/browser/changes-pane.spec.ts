@@ -1593,8 +1593,12 @@ test("a pinned file header hides the review affordance of the line it covers", a
   const x = headerBounds.x + headerBounds.width - 32;
   const affordance = page.getByRole("button", { name: "Add review comment" });
 
-  await page.mouse.move(x, headerBounds.y + headerBounds.height + 20);
-  await expect(affordance).toBeVisible();
+  // A move made before the scrolled rows are drawn finds no line, so move again until one is there.
+  await expect(async () => {
+    await page.mouse.move(x, headerBounds.y + headerBounds.height + 40);
+    await page.mouse.move(x, headerBounds.y + headerBounds.height + 20);
+    await expect(affordance).toBeVisible({ timeout: 1_000 });
+  }).toPass();
   await page.mouse.move(x, headerBounds.y + headerBounds.height / 2);
   await expect(affordance).toHaveCount(0);
   await page.mouse.move(x, headerBounds.y + headerBounds.height + 20);
@@ -3223,7 +3227,9 @@ async function longPressFileHeader(page: Page, header: Locator): Promise<void> {
   if (!bounds) throw new Error("File header has no bounds");
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.down();
-  await page.waitForTimeout(600);
+  // Release only once the long press has selected the file. A fixed hold races the app's long
+  // press timer on a loaded runner and ends as a click, which toggles the file.
+  await expect(header).toHaveAttribute("aria-selected", "true");
   await page.mouse.up();
 }
 

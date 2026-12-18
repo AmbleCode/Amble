@@ -89,6 +89,10 @@ export const BotSchema = z.strictObject({
   // COMPAT(botPetLibrary): additive icon choice (`pet:<slug>` or `mypet:<id>`); older peers reject
   // the unknown key, so it is projected away for them with `downgradeMascots`.
   mascot: z.string().min(1).max(200).optional(),
+  // COMPAT(botHandoffNote): one line saying what to hand this Bot. Older peers reject the unknown
+  // key, so it is projected away for them with `downgradeHandoffNotes`; the note is then this
+  // device's alone until a host that advertises `botHandoffNote` is connected.
+  handoffNote: z.string().max(120).optional(),
 });
 /**
  * COMPAT(botHostBrowser): peers that predate the host-browser source reject the whole bot list.
@@ -122,6 +126,19 @@ export function downgradeMascots<T extends { bots: Array<{ mascot?: unknown }> }
     ...document,
     bots: document.bots.map((bot) => {
       const { mascot: _mascot, ...rest } = bot;
+      return rest;
+    }),
+  };
+}
+/** COMPAT(botHandoffNote): peers that predate the hand-off note reject a bot carrying it. */
+export function downgradeHandoffNotes<T extends { bots: Array<{ handoffNote?: unknown }> }>(
+  document: T,
+): T {
+  if (!document.bots.some((bot) => bot.handoffNote !== undefined)) return document;
+  return {
+    ...document,
+    bots: document.bots.map((bot) => {
+      const { handoffNote: _handoffNote, ...rest } = bot;
       return rest;
     }),
   };

@@ -1,21 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PluginListItem } from "@getpaseo/protocol/messages";
-import { pluginDirectoryEntries } from "./model";
+import { gitFixtureEntry, npmFixtureEntry } from "./fixtures.test-support";
 import {
   directoryInstallationUnavailable,
   installedDirectoryIds,
   runDirectoryInstallation,
 } from "./installation";
 
-const checkedEntry = (id: string) => {
-  const entry = pluginDirectoryEntries.find((candidate) => candidate.id === id)!;
-  return {
-    ...entry,
-    verification: { ...entry.verification, status: "static-check-passed" as const },
-  };
-};
-const npmEntry = checkedEntry("oliexe/bots");
-const gitEntry = checkedEntry("a31521424/host-monitor");
+const npmEntry = npmFixtureEntry;
+const gitEntry = gitFixtureEntry;
 const plugin = (installation: PluginListItem["installation"]): PluginListItem => ({
   id: "different-runtime-id",
   path: "/plugins/fixture",
@@ -31,7 +24,7 @@ describe("directory installation", () => {
         [npmEntry],
         [
           plugin({
-            identity: { kind: "npm", packageName: "@oliexe/paseo-bots", pluginPath: "." },
+            identity: { kind: "npm", packageName: "@example/bots-plugin", pluginPath: "." },
             currentRevision: "0.1.0",
           }),
         ],
@@ -47,7 +40,7 @@ describe("directory installation", () => {
         id: "fixture/other",
         installInput: {
           ...gitEntry.installInput,
-          source: "github:a31521424/paseo-kit:plugins/other",
+          source: "github:example/plugin-kit:plugins/other",
         },
       },
     ];
@@ -56,7 +49,7 @@ describe("directory installation", () => {
         plugin({
           identity: {
             kind: "git",
-            remote: "git@github.com:a31521424/paseo-kit.git",
+            remote: "git@github.com:example/plugin-kit.git",
             pluginPath: "plugins/host-monitor",
           },
         }),
@@ -68,9 +61,9 @@ describe("directory installation", () => {
   });
 
   it.each([
-    "ssh://github.com/a31521424/paseo-kit.git",
-    "ssh://git@github.com/a31521424/paseo-kit.git",
-    "git://github.com/a31521424/paseo-kit.git",
+    "ssh://github.com/example/plugin-kit.git",
+    "ssh://git@github.com/example/plugin-kit.git",
+    "git://github.com/example/plugin-kit.git",
   ])("recognizes existing GitHub source identity %s", (remote) => {
     expect(
       installedDirectoryIds(
@@ -88,7 +81,7 @@ describe("directory installation", () => {
           plugin({
             identity: {
               kind: "git",
-              remote: "https://github.com.example.org/a31521424/paseo-kit.git",
+              remote: "https://github.com.example.org/example/plugin-kit.git",
               pluginPath: "plugins/host-monitor",
             },
           }),
@@ -102,7 +95,7 @@ describe("directory installation", () => {
           plugin({
             identity: {
               kind: "git",
-              remote: "ssh://github.com/a31521424/paseo-kit.git",
+              remote: "ssh://github.com/example/plugin-kit.git",
               pluginPath: ".",
             },
           }),

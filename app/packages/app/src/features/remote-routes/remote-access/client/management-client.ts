@@ -11,7 +11,7 @@ type WithoutAuthority<T> = T extends Request
   ? Omit<T, "type" | "credential" | "accessToken" | "includePairingFacts" | "includeToggles"> & {
       serverId: string;
     } & (T extends { action: "list" }
-        ? { includePairingFacts?: true; includeToggles?: true }
+        ? { includePairingFacts?: boolean; includeToggles?: boolean }
         : unknown)
   : never;
 export type OwnerHostManagementInput = WithoutAuthority<Request>;

@@ -1,7 +1,11 @@
 import { expect, it, vi } from "vitest";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import type { BotComputerActionResult } from "@getpaseo/protocol/bot-computer";
-import { hideBotBrowserToolsFromOrdinaryAgent, registerBotsComputerToolsInScope } from "./tools.js";
+import {
+  callableToolNames,
+  hideBotBrowserToolsFromOrdinaryAgent,
+  registerBotsComputerToolsInScope,
+} from "./tools.js";
 const target = { serverId: "host", agentId: "agent", dotId: "dot", workspaceId: "workspace" };
 const output: BotComputerActionResult = {
   type: "bot_computer_action",
@@ -129,4 +133,22 @@ it("keeps the Bot browser tools for a Bot specialist, the schema manifest and un
     [undefined, "no-port"],
   ] as const)
     expect(await hideBotBrowserToolsFromOrdinaryAgent(catalog, port, caller)).toBe(catalog);
+});
+
+it("reports only the tool names the caller can load", async () => {
+  const names = ["bot_browser_snapshot", "desktop_click"];
+  expect(
+    await callableToolNames(
+      names,
+      portFor(async () => false),
+      "ordinary",
+    ),
+  ).toEqual(["desktop_click"]);
+  for (const [port, caller] of [
+    [portFor(async () => true), "specialist"],
+    [portFor(async () => false), undefined],
+    [portFor(async () => Promise.reject(new Error("pages unavailable"))), "unknown"],
+    [undefined, "no-port"],
+  ] as const)
+    expect(await callableToolNames(names, port, caller)).toEqual(names);
 });

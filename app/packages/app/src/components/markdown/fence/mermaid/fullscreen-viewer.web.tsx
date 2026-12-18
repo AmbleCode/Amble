@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Modal } from "@/components/ui/modal";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { View } from "react-native";
@@ -7,7 +8,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ZoomableViewport } from "@/components/zoomable-viewport";
 import { SPACING } from "@/styles/theme";
-import { WindowChromeRootRegion } from "@/utils/desktop-window";
+import { WindowChromeRootRegion, WindowChromeSafeArea } from "@/utils/desktop-window";
 import { WindowSafeArea } from "@/window-layout";
 import { MermaidIframeRuntime, type MermaidRenderedMessage } from "./iframe-runtime.web";
 import type { DiagramColorScheme } from "./render-model";
@@ -112,6 +113,8 @@ function MermaidFullscreenContent({ source, colorScheme, onClose }: MermaidFulls
       <View style={styles.root}>
         <View style={styles.backdrop} />
         <View style={contentLayerStyle}>
+          {/* Close and the zoom buttons sit in the top-right corner: start below the window buttons. */}
+          <WindowChromeSafeArea placement="below" pointerEvents="none" />
           {/* biome-ignore lint/a11y/noNoninteractiveTabindex: focus holder for the Escape shortcut */}
           <div ref={contentLayerRef} style={focusLayerDomStyle} tabIndex={-1}>
             <ZoomableViewport
@@ -141,7 +144,7 @@ function MermaidFullscreenContent({ source, colorScheme, onClose }: MermaidFulls
 const focusLayerDomStyle: React.CSSProperties = {
   display: "flex",
   flexDirection: "column",
-  height: "100%",
+  flex: 1,
   minHeight: 0,
   outline: "none",
 };

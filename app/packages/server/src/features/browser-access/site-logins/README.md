@@ -5,6 +5,7 @@ Amble browser tab. The person answers in a private card; the host fills the page
 
 - **The model never sees credentials.** The tool returns only a status. Events to clients
   (`SiteLoginEvent`) carry no secret. The secret is only an argument to broker `fill` commands.
+- **Password manager logins ask first.** See [password-managers](../password-managers/README.md).
 - **Origin lock.** `fill.ts` re-reads the tab URL from a fresh snapshot before every fill and
   refuses unless its canonical origin equals the requested one (`origin.ts`: https, or http on
   loopback only; no embedded credentials).

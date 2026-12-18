@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { TIMELINE_FETCH_PAGE_SIZE } from "@/timeline/timeline-fetch-policy";
 
 export interface TimelineSyncCursor {
@@ -7,6 +8,8 @@ export interface TimelineSyncCursor {
 
 export interface ProjectedTimelineTailFetchPlan {
   direction: "tail";
+  /** Accept the host's saved snapshot first; it is never treated as current. */
+  preferCached?: boolean;
   limit: number;
   projection: "projected";
   wholeTurns: true;
@@ -61,7 +64,7 @@ export function planTimelineResumeFetch(
 ): ProjectedTimelineForwardFetchPlan {
   return range
     ? planTimelineCatchUpAfter({ epoch: range.epoch, seq: range.endSeq })
-    : planTimelineTailFetch();
+    : { ...planTimelineTailFetch(), preferCached: true };
 }
 
 /**
@@ -114,10 +117,11 @@ export function isTimelineCatchUpComplete(input: {
 }
 
 export function isTimelineResumeSnapshotAuthoritative(input: {
+  cached?: boolean;
   direction: "tail" | "before" | "after";
   hasNewer: boolean;
   error: string | null;
 }): boolean {
-  if (input.error || input.direction === "before") return false;
+  if (input.cached || input.error || input.direction === "before") return false;
   return input.direction === "tail" || !input.hasNewer;
 }

@@ -1,4 +1,6 @@
 import { useCallback, useMemo } from "react";
+import { Text, View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import { SelectField } from "@/components/ui/select-field";
 import { useWorkspace } from "@/stores/session-store-hooks";
 import {
@@ -63,23 +65,41 @@ export function ProjectPreviewChoice({
     [disabled, services, setDefault, onChoose],
   );
   return (
-    <SelectField
-      label="Project app preview"
-      value={preview?.scriptName ?? null}
-      selectedDisplay={selectedDisplay}
-      options={options}
-      onChange={choose}
-      placeholder="Choose a preview"
-      emptyText="No visual previews"
-      disabled={disabled}
-      hint={hint}
-      size="md"
-      compactMode="popover"
-      searchable
-      searchInTrigger
-      searchPlaceholder="Search previews"
-      testID="project-preview-choice"
-      triggerTestID="project-preview-choice-trigger"
-    />
+    <View style={styles.field}>
+      <Text style={styles.label}>Project app preview</Text>
+      <SelectField
+        field={false}
+        label="Project app preview"
+        value={preview?.scriptName ?? null}
+        selectedDisplay={selectedDisplay}
+        options={options}
+        onChange={choose}
+        placeholder="Choose a preview"
+        emptyText="No visual previews"
+        disabled={disabled}
+        size="md"
+        compactMode="popover"
+        searchable
+        searchInTrigger
+        searchPlaceholder="Search previews"
+        testID="project-preview-choice"
+        triggerTestID="project-preview-choice-trigger"
+      />
+      {hint ? (
+        <Text style={styles.hint} testID="project-preview-choice-hint">
+          {hint}
+        </Text>
+      ) : null}
+    </View>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  field: { gap: theme.spacing[2] },
+  label: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.semibold,
+  },
+  hint: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+}));

@@ -12,24 +12,37 @@ import { ru as paseoRu } from "@/i18n/resources/ru";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentMemoryResources } from "@/i18n/resources/agent-memory";
+import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
 import { documentToolsResources } from "@/i18n/resources/document-tools";
+import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { failedReplyResources } from "@/i18n/resources/failed-reply";
+import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { secureKeysResources } from "@/i18n/resources/secure-keys";
+import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { deviceListResources } from "@/i18n/resources/device-list";
 import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
 import { quickAccessResources } from "@/i18n/resources/quick-access";
 import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
+import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -40,22 +53,34 @@ export const ruDelta = {
   voicePreview: voicePreviewResources.ru,
   botsHeadings: botsHeadingsResources.ru,
   replySpeed: replySpeedResources.ru,
+  failedReply: failedReplyResources.ru,
+  builtInTools: builtInToolsResources.ru,
+  agentLimit: agentLimitResources.ru,
+  secureKeys: secureKeysResources.ru,
+  agentReplyDelivery: agentReplyDeliveryResources.ru,
   connectionUsage: connectionUsageResources.ru,
+  deviceList: deviceListResources.ru,
   quickAccess: quickAccessResources.ru,
   cloudUsage: cloudUsageResources.ru,
   modelCatalogue: modelCatalogueResources.ru,
   reactions: messageReactionsResources.ru,
   computerControl: computerControlResources.ru,
+  phone: phoneActionsResources.ru,
   appBadge: appBadgeResources.ru,
+  desktopBackground: desktopBackgroundResources.ru,
   desktopKeyBar: desktopKeyBarResources.ru,
+  appBackground: appBackgroundResources.ru,
   recoveredDatabase: recoveredDatabaseResources.ru,
   shareIn: shareInResources["ru"],
   sharedChat: sharedChatResources["ru"],
   dangerousCommands: dangerousCommandsResources["ru"],
+  sandboxTools: sandboxToolsResources["ru"],
   agentProtections: agentProtectionsResources["ru"],
+  agentMemory: agentMemoryResources["ru"],
   credentialPool: credentialPoolResources["ru"],
   heartbeatTiming: heartbeatTimingResources.ru,
   documentTools: documentToolsResources.ru,
+  sideChat: sideChatResources.ru,
   projectRemovalSchedules: projectRemovalSchedulesResources["ru"],
   devices: {
     relayPaidHint:
@@ -64,6 +89,8 @@ export const ruDelta = {
   composer: {
     clientCommands: {
       togglePet: "Показать или скрыть плавающего питомца",
+      skillLibrary: "Найти готовые навыки и добавить их агентам",
+      delegate: "Передать этот чат другому боту",
       hatchPet: "Вывести нового питомца по описанию",
     },
   },
@@ -140,21 +167,24 @@ const ruBase = mergeResources(paseoRu, ruDelta);
 export const ru: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(ruBase, ruLocalePorted), ruPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      ruNavPorted,
       mergeResources(
-        ruWiringPorted,
+        mergeResources(mergeResources(ruBase, ruLocalePorted), ruPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        ruNavPorted,
         mergeResources(
-          mergeResources(ruRestored, {
-            settings: { host: { orchestration: ruOrchestrationPorted } },
-          }),
-          ruRepositoryPorted,
+          ruWiringPorted,
+          mergeResources(
+            mergeResources(ruRestored, {
+              settings: { host: { orchestration: ruOrchestrationPorted } },
+            }),
+            ruRepositoryPorted,
+          ),
         ),
       ),
     ),
+    archivedViewResources.ru,
   ),
 );
 

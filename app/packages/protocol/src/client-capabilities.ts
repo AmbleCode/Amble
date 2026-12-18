@@ -16,6 +16,9 @@ export const CLIENT_CAPS = {
   botHostBrowser: "bot_host_browser_v1",
   // COMPAT(botPetLibrary): older clients reject a bot carrying `mascot`; hosts project it away.
   botPetLibrary: "bot_pet_library_v1",
+  // COMPAT(botHandoffNote): older clients reject a bot carrying `handoffNote`; hosts project it
+  // away. The note then stays on the device that wrote it. Retain while older peers are supported.
+  botHandoffNote: "bot_handoff_note_v1",
   // COMPAT(botPetsChanged, ADR-0189): the host sends `bot.pets.changed` only to clients that
   // understand it. Retain while older peers are supported.
   botPetsChanged: "bot_pets_changed_v1",

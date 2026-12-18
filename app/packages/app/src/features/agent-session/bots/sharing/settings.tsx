@@ -52,9 +52,7 @@ export function BotsSpecialistSharing({
   return (
     <View style={styles.section}>
       <Text style={styles.title}>{t("Other connected users")}</Text>
-      <Text style={styles.muted}>
-        {t("Sharing with other connected users is separate from your account sharing.")}
-      </Text>
+      <Text style={styles.muted}>{t("Separate from account sharing.")}</Text>
       <SelectField
         label={t("Share on computer")}
         value={state.serverId}
@@ -67,9 +65,7 @@ export function BotsSpecialistSharing({
       {!!state.serverId && (
         <>
           {!state.available ? (
-            <Text style={styles.muted}>
-              {t("This computer is unavailable. Reconnect before changing sharing.")}
-            </Text>
+            <Text style={styles.muted}>{t("Reconnect to change sharing.")}</Text>
           ) : (
             <>
               <Text style={styles.muted}>

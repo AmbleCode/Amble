@@ -1,8 +1,9 @@
 /** @vitest-environment jsdom */
 import React from "react";
 import { requestAddDevice } from "./add-device-request";
-import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n/i18next";
 import { RemotePairDeviceAccessSection } from "./remote-management";
 
 const manage = vi.hoisted(() => vi.fn());
@@ -22,7 +23,8 @@ const hostList = vi.hoisted(() => ({
     { serverId: "other-pc", label: "Studio Mac" },
   ],
 }));
-vi.mock("@/desktop/host", () => ({
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
   getDesktopHost: () => ({ remoteOwner: { manageHost: manage } }),
   isElectronRuntime: () => false,
 }));
@@ -100,6 +102,8 @@ afterEach(() => {
   refreshSavedPairings.mockReset().mockResolvedValue(null);
 });
 
+void i18n;
+
 it("preserves the device-name draft and retires an invitation when its host changes", async () => {
   let finishApprove!: (result: unknown) => void;
   manage.mockImplementation(async ({ serverId, action }) =>
@@ -161,11 +165,16 @@ it("keeps the modern selection and review while protecting the current device", 
   );
   const view = render(<RemotePairDeviceAccessSection serverId="remote-pc" />);
   expect(viewerGrants).not.toHaveBeenCalled();
-  await view.findByText("This device");
+  await view.findByText(/^This device/);
   expect(view.queryByRole("checkbox", { name: /This laptop/ })).toBeNull();
   expect(view.queryByRole("button", { name: "Revoke This laptop" })).toBeNull();
   expect(view.queryByRole("button", { name: "Change permissions" })).toBeNull();
   expect(view.queryByRole("button", { name: /wake for/ })).toBeNull();
+  fireEvent.click(
+    within(view.getByTestId("access-row-owner:self-toggle")).getAllByRole("button")[0]!,
+  );
+  expect(view.queryByRole("button", { name: "Revoke This laptop" })).toBeNull();
+  fireEvent.click(view.getByRole("button", { name: "Select" }));
   fireEvent.click(view.getByRole("button", { name: "Select all" }));
   expect(view.getByText("2 selected")).toBeTruthy();
   fireEvent.click(view.getByRole("button", { name: "Revoke selected" }));
@@ -220,13 +229,14 @@ it("stops queued revocations after selection changes during the first request", 
     };
   });
   const view = render(<RemotePairDeviceAccessSection serverId="remote-pc" />);
-  await view.findByRole("checkbox", { name: "Old phone · a" });
+  await view.findByTestId("access-row-owner:a");
+  fireEvent.click(view.getByRole("button", { name: "Select" }));
   fireEvent.click(view.getByRole("button", { name: "Select all" }));
   fireEvent.click(view.getByRole("button", { name: "Revoke selected" }));
   fireEvent.click(view.getByRole("button", { name: "Revoke 2 grants" }));
   await waitFor(() => expect(finishRevoke).toBeTypeOf("function"));
   view.rerender(<RemotePairDeviceAccessSection serverId="other-pc" />);
-  await view.findByRole("checkbox", { name: "New phone · c" });
+  await view.findByTestId("access-row-owner:c");
   await act(async () => finishRevoke({ action: "revoke", ok: true }));
   expect(manage.mock.calls.filter(([input]) => input.action === "revoke")).toHaveLength(1);
   expect(view.queryByText("Requests finished.")).toBeNull();
@@ -244,10 +254,13 @@ it("groups devices and hides facts an older host did not record", async () => {
     users: [],
   });
   const view = render(<RemotePairDeviceAccessSection serverId="remote-pc" />);
-  await view.findByRole("checkbox", { name: "Owner phone · owner" });
-  expect(view.getByRole("heading", { name: "Full Access devices" })).toBeTruthy();
-  expect(view.getByText("Paired by This computer")).toBeTruthy();
-  expect(view.getAllByText(/Paired by/)).toHaveLength(1);
+  await view.findByTestId("access-row-owner:owner");
+  expect(view.getByText("Full access", { exact: true })).toBeTruthy();
+  fireEvent.click(
+    within(view.getByTestId("access-row-owner:owner-toggle")).getAllByRole("button")[0]!,
+  );
+  expect(view.getByText("This computer")).toBeTruthy();
+  expect(view.getAllByText("Paired by")).toHaveLength(1);
 });
 
 it("loads the selected PC, issues its pairing code and removes one device after review", async () => {
@@ -281,7 +294,7 @@ it("loads the selected PC, issues its pairing code and removes one device after 
     return { type: "lyre.owner.managed", action: "revoke", ok: true };
   });
   const view = render(<RemotePairDeviceAccessSection serverId="remote-pc" />);
-  await view.findByRole("checkbox", { name: "Tablet · p1" });
+  await view.findByTestId("access-row-owner:p1");
   expect(view.queryByRole("textbox", { name: "Full Access device name" })).toBeNull();
   act(() => requestAddDevice());
   expect(manage).not.toHaveBeenCalledWith(expect.objectContaining({ action: "approve" }));
@@ -291,6 +304,9 @@ it("loads the selected PC, issues its pairing code and removes one device after 
   fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
   await waitFor(() => expect(view.getByText("Pairing code: 123456")).toBeTruthy());
   fireEvent.click(view.getByRole("button", { name: "Close sheet" }));
+  fireEvent.click(
+    within(view.getByTestId("access-row-owner:p1-toggle")).getAllByRole("button")[0]!,
+  );
   fireEvent.click(view.getByRole("button", { name: "Revoke Tablet" }));
   expect(manage).not.toHaveBeenCalledWith(expect.objectContaining({ action: "revoke" }));
   fireEvent.click(view.getByRole("button", { name: "Revoke 1 grant" }));
@@ -315,6 +331,7 @@ it.each([
   expect(alert.textContent).toContain("Robinson's PC");
   expect(alert.textContent).toContain(expected);
   expect(alert.textContent).not.toContain("unexpected private detail");
+  expect(alert.textContent).not.toMatch(/\([A-Z][A-Z_]+\)/);
   expect(view.queryByText("No devices paired yet")).toBeNull();
 });
 
@@ -327,10 +344,10 @@ it("retires the old host list and labels when the selected computer changes", as
     users: [],
   }));
   const view = render(<RemotePairDeviceAccessSection serverId="remote-pc" />);
-  await view.findByRole("checkbox", { name: "Old device · remote-p" });
+  await view.findByTestId("access-row-owner:remote-pc");
   view.rerender(<RemotePairDeviceAccessSection serverId="other-pc" />);
   expect(view.queryByRole("checkbox", { name: "Old device · remote-p" })).toBeNull();
-  await view.findByRole("checkbox", { name: "New device · other-pc" });
+  await view.findByTestId("access-row-owner:other-pc");
   expect(manage).toHaveBeenCalledWith(
     expect.objectContaining({ serverId: "other-pc", action: "list" }),
   );

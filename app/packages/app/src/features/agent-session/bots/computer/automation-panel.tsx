@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
@@ -7,7 +7,8 @@ import type {
   BotComputerStatus,
   BotComputerTarget as BotsComputerTarget,
 } from "@getpaseo/protocol/bot-computer";
-import { Button } from "@/components/ui/button";
+import { SettingsCard, SettingsDetailRow } from "@/components/settings";
+import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { styles } from "../styles";
@@ -117,15 +118,17 @@ export function BotsComputerAutomationPanel({
   }, [run]);
   const disabled = !active || pending?.epoch === epoch;
   const supported = !!target && ports.supports(target.serverId);
+  // Reading the status grants nothing, so it happens whenever this is shown.
+  const load = useRef(refresh);
+  load.current = refresh;
+  useEffect(() => {
+    if (active && supported) load.current();
+  }, [active, supported, epoch]);
   return (
     <View style={styles.section} testID="bot-computer-automation">
       <Text style={styles.title}>{t("Browser automation")}</Text>
       {!target && (
-        <Text style={styles.muted}>
-          {t(
-            "Choose a saved conversation on this specialist’s selected computer and workspace first.",
-          )}
-        </Text>
+        <Text style={styles.muted}>{t("Choose a saved chat on this computer first.")}</Text>
       )}
       {target && !supported && (
         <Text style={styles.muted}>{t(botsComputerSettingsKeys.grantsUnsupported)}</Text>
@@ -133,13 +136,8 @@ export function BotsComputerAutomationPanel({
       {supported && (
         <>
           <Text style={styles.muted}>
-            {t(
-              "Grant this conversation access to the exact selected Amble browser tab. Native desktop, app control, files and terminals keep their existing permissions.",
-            )}
+            {t("This chat, selected tab only. Other permissions stay the same.")}
           </Text>
-          <Button variant="secondary" disabled={disabled} onPress={refresh}>
-            {t("Refresh browser permission and activity")}
-          </Button>
           {status && (
             <>
               <BrowserPermission
@@ -157,14 +155,20 @@ export function BotsComputerAutomationPanel({
             <Text style={styles.error} accessibilityRole="alert">
               {failure.code === "BOT_COMPUTER_HOST_BROWSER_UNAVAILABLE"
                 ? t("bots.hostBrowserUnavailable", {
-                    defaultValue:
-                      "The browser on this computer could not start. Retry, or check that the computer is running and has its browser installed.",
+                    defaultValue: "Browser did not start. Check the computer, then retry.",
                   })
-                : t(
-                    "Browser permission could not be updated. Refresh to check its current state before retrying.",
-                  )}{" "}
+                : t("Not updated. Refresh before retrying.")}{" "}
               {failure.code}
             </Text>
+          )}
+          {failure?.identity === identity && (
+            <SettingsCard>
+              <SettingsDetailRow
+                label={t("Refresh browser permission and activity")}
+                disabled={disabled}
+                onPress={refresh}
+              />
+            </SettingsCard>
           )}
         </>
       )}
@@ -198,42 +202,38 @@ function BrowserPermission({
         )}
       </Text>
       {!status.browserToolsEnabled && (
-        <Text style={styles.muted}>
-          {t(
-            "Browser tools are disabled on this computer. Enable them in its existing Tools settings before granting access.",
-          )}
-        </Text>
+        <Text style={styles.muted}>{t("Browser tools are off.")}</Text>
       )}
       {hostBrowser && (
         <Text style={styles.muted}>
           {t("bots.hostBrowserHint", {
-            defaultValue:
-              "This specialist uses the browser on its own computer. Allowing it opens a browser tab there.",
+            defaultValue: "Allowing it opens a tab on its computer.",
           })}
         </Text>
       )}
       {!browserId && !hostBrowser && (
-        <Text style={styles.muted}>
-          {t("Select an existing Amble browser tab above to grant browser automation.")}
-        </Text>
+        <Text style={styles.muted}>{t("Select a browser tab first.")}</Text>
       )}
-      <View style={styles.row}>
-        <Button
+      <SettingsCard>
+        <SettingsDetailRow
+          label={
+            hostBrowser
+              ? t("bots.hostBrowserAllow", {
+                  defaultValue: "Allow automation of this computer’s browser",
+                })
+              : t("Allow automation of selected tab")
+          }
           disabled={disabled || (!browserId && !hostBrowser) || !status.browserToolsEnabled}
           onPress={onGrant}
-        >
-          {hostBrowser
-            ? t("bots.hostBrowserAllow", {
-                defaultValue: "Allow automation of this computer’s browser",
-              })
-            : t("Allow automation of selected tab")}
-        </Button>
-        {status.grant?.enabled && (
-          <Button variant="outline" disabled={disabled} onPress={onRevoke}>
-            {t("Revoke browser automation")}
-          </Button>
-        )}
-      </View>
+        />
+        {status.grant?.enabled ? (
+          <SettingsDetailRow
+            label={t("Revoke browser automation")}
+            disabled={disabled}
+            onPress={onRevoke}
+          />
+        ) : null}
+      </SettingsCard>
     </>
   );
 }
@@ -241,34 +241,39 @@ function BrowserPermission({
 function ComputerJournal({ journal }: { journal: BotComputerStatus["journal"] }) {
   const { t } = useTranslation();
   return (
-    <>
-      <Text style={styles.title}>{t("Computer activity")}</Text>
-      <Text style={styles.muted}>
-        {t(
-          "Latest 200 actions on this computer. Typed text, page content, addresses and commands are excluded.",
+    <SettingsCard>
+      <SettingsDisclosureRow title={t("Computer activity")}>
+        <Text style={styles.muted}>
+          {t("Last 200. No typed text, pages, addresses or commands.")}
+        </Text>
+        {!journal.length ? (
+          <Text style={styles.muted}>
+            {t("No computer actions recorded for this conversation.")}
+          </Text>
+        ) : (
+          <ScrollView
+            style={journalStyles.scroll}
+            testID="bot-computer-journal"
+            nestedScrollEnabled
+          >
+            <View style={styles.section}>
+              {journal.toReversed().map((entry) => (
+                <View key={entry.id} style={styles.section}>
+                  <Text style={styles.text}>
+                    {t(botsComputerActionLabel(entry.action))} ·{" "}
+                    {t(botsComputerStatusLabel(entry.status))}
+                  </Text>
+                  <Text style={styles.muted}>
+                    {t(entry.actor === "agent" ? "Specialist" : "You")} ·{" "}
+                    {new Date(entry.createdAt).toLocaleString()}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </ScrollView>
         )}
-      </Text>
-      {!journal.length ? (
-        <Text style={styles.muted}>{t("No computer actions recorded for this conversation.")}</Text>
-      ) : (
-        <ScrollView style={journalStyles.scroll} testID="bot-computer-journal" nestedScrollEnabled>
-          <View style={styles.section}>
-            {journal.toReversed().map((entry) => (
-              <View key={entry.id} style={styles.section}>
-                <Text style={styles.text}>
-                  {t(botsComputerActionLabel(entry.action))} ·{" "}
-                  {t(botsComputerStatusLabel(entry.status))}
-                </Text>
-                <Text style={styles.muted}>
-                  {t(entry.actor === "agent" ? "Specialist" : "You")} ·{" "}
-                  {new Date(entry.createdAt).toLocaleString()}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </ScrollView>
-      )}
-    </>
+      </SettingsDisclosureRow>
+    </SettingsCard>
   );
 }
 

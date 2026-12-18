@@ -19,6 +19,14 @@ on:
         required: false
       VSCE_PAT:
         required: false
+      AMBLE_GITHUB_APP_CLIENT_ID:
+        required: false
+      AMBLE_GITHUB_APP_SLUG:
+        required: false
+      AMBLE_GOOGLE_OAUTH_CLIENT_ID:
+        required: false
+      AMBLE_MICROSOFT_OAUTH_CLIENT_ID:
+        required: false
 
 permissions:
   contents: read
@@ -69,6 +77,12 @@ jobs:
           node packages/app/node_modules/esbuild/install.js
           node packages/server/node_modules/esbuild/install.js
       - name: Compile the existing CLI and runtime graph
+        env:
+          # Amble's own OAuth client IDs, from a tag-gated environment. Never in pull request jobs.
+          AMBLE_GITHUB_APP_CLIENT_ID: ${{ secrets.AMBLE_GITHUB_APP_CLIENT_ID }}
+          AMBLE_GITHUB_APP_SLUG: ${{ secrets.AMBLE_GITHUB_APP_SLUG }}
+          AMBLE_GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_GOOGLE_OAUTH_CLIENT_ID }}
+          AMBLE_MICROSOFT_OAUTH_CLIENT_ID: ${{ secrets.AMBLE_MICROSOFT_OAUTH_CLIENT_ID }}
         run: npm --prefix app run build:server:clean
       - name: Prepare or reuse the strictly qualified daemon web UI before npm staging
         run: node scripts/prepare-foundation-cli-web-ui.mjs --foundation app --output "$RUNNER_TEMP/npm-cli-web-ui"

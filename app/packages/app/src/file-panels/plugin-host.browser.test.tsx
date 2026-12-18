@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createPaseoApi } from "@getpaseo/client";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { PluginFilePanelProps } from "@getpaseo/plugin/client";
@@ -118,6 +119,7 @@ function createPluginFilePanel(
     clientSlashCommands: [],
     attachmentSources: [],
     themes: [],
+    chatFooterItems: [],
     timelineTransformers: [],
     timelineRenderers: [],
     notificationOpenHandlers: [],

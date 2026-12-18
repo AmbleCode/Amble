@@ -55,8 +55,10 @@ hidden without creating a transport. Other Settings/response content, navigation
 draft lifecycle, account/token custody and retry IDs keep their existing owners.
 Enabled fixtures verify the dormant review, send, receipt and draft paths.
 
-The public `index.ts` exports `SafetyReportButton` for completed AI responses and
-Shared-app About. Settings → About no longer has a "Report a safety concern" section. The response footer supplies its
+The public `index.ts` exports `ResponseReportButton` for completed AI responses and
+`SafetyReportButton` for Shared-app About. Chat replies show the report control only in the
+iOS and Android apps (`response-report-button.native.tsx`), where Google Play requires it;
+desktop and web replies have none. Settings → About no longer has a "Report a safety concern" section. The response footer supplies its
 existing response collector: only `assistant_message` text from that response,
 excluding tool results, user messages and unrelated turns. Nothing is submitted
 when the button opens. The editable form limits the excerpt to 8,000 characters,

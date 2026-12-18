@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ComposerAttachment, WorkspaceComposerAttachment } from "@/attachments/types";
 import { useWorkspaceAttachmentsStore } from "@/attachments/workspace-attachments-store";
 import { isPullRequestContextAttachment } from "@/attachments/workspace-attachment-utils";
@@ -13,6 +14,9 @@ export function getAttachmentKey(attachment: WorkspaceComposerAttachment): strin
       html: attachment.attachment.outerHTML,
       comment: attachment.attachment.comment ?? null,
     });
+  }
+  if (attachment.kind === "browser_page") {
+    return JSON.stringify({ type: "browser_page", ...attachment.attachment });
   }
   if (isPullRequestContextAttachment(attachment)) {
     return JSON.stringify({
@@ -58,6 +62,7 @@ function isSentContextAttachment(
 ): attachment is WorkspaceComposerAttachment {
   return (
     attachment.kind === "browser_element" ||
+    attachment.kind === "browser_page" ||
     attachment.kind === "chat_history" ||
     isPullRequestContextAttachment(attachment)
   );

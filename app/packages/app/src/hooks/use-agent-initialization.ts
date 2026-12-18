@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
@@ -70,10 +71,18 @@ export function ensureAgentIsInitialized(input: EnsureAgentIsInitializedInput): 
     return deferred.promise;
   }
 
-  input.runtime.fetchAgentTimeline(serverId, agentId, timelineRequest).catch((error) => {
-    setAgentInitializing(agentId, false);
-    rejectInitDeferred(key, error instanceof Error ? error : new Error(String(error)));
-  });
+  input.runtime
+    .fetchAgentTimeline(serverId, agentId, timelineRequest)
+    .then((page) => {
+      // A saved snapshot never finishes initialization, so ask for the current history too.
+      if (!page?.cached) return page;
+      const current = { ...timelineRequest, preferCached: false };
+      return input.runtime.fetchAgentTimeline(serverId, agentId, current);
+    })
+    .catch((error) => {
+      setAgentInitializing(agentId, false);
+      rejectInitDeferred(key, error instanceof Error ? error : new Error(String(error)));
+    });
 
   return deferred.promise;
 }

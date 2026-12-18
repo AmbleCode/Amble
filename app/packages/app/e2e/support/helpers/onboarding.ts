@@ -11,6 +11,7 @@ import type {
 } from "@getpaseo/protocol/messages";
 import { addProjectFlow, addProjectFlowInput, expectAddProjectTab } from "./add-project-flow";
 import { connectDaemonClient } from "./daemon-client-loader";
+import { wsRoutePatternForPort } from "./daemon-port";
 import { buildCreateAgentPreferences, buildSeededHost } from "./daemon-registry";
 import { startIsolatedHostDaemon, type IsolatedHostDaemonOptions } from "./isolated-host-daemon";
 import { openSidebarSettings } from "./quick-access";
@@ -51,6 +52,11 @@ interface FirstLaunchRecord {
  */
 export async function recordFirstLaunch(page: Page): Promise<void> {
   await page.addInitScript(() => {
+    // Startup stops waiting for a slow host after three seconds and shows the app. A loaded
+    // runner can take longer, so hold that one deadline to see the order it is meant to have.
+    const schedule = window.setTimeout.bind(window);
+    window.setTimeout = ((handler: TimerHandler, delay?: number, ...args: unknown[]) =>
+      schedule(handler, delay === 3_000 ? 30_000 : delay, ...args)) as typeof window.setTimeout;
     const record: FirstLaunchRecord = { appBeforeSetup: false, setupOpacityOnArrival: null };
     Object.assign(window, { __firstLaunch: record });
     const observer = new MutationObserver(() => {
@@ -93,7 +99,10 @@ export function setupModal(page: Page): Locator {
 }
 
 /** A sheet opened from a setup step, which should sit exactly on the setup card. */
-export function setupSheet(page: Page, testID: "provider-settings-sheet" | "add-provider-sheet") {
+export function setupSheet(
+  page: Page,
+  testID: "provider-settings-sheet" | "host-page-add-provider-card",
+) {
   return page.getByTestId(testID).getByRole("dialog");
 }
 
@@ -119,6 +128,27 @@ export async function continueSetup(page: Page): Promise<void> {
   await setupModal(page).getByRole("button", { name: "Continue", exact: true }).click();
 }
 
+/**
+ * Leaves the Add-ons step without downloading anything: an add-on switched off is skipped. The
+ * button reads Finish where the step is the last one.
+ */
+export async function leaveAddonsStep(
+  scope: Page | Locator,
+  button: "Continue" | "Finish",
+): Promise<void> {
+  for (const name of ["Amble Design", "Video Editor"]) {
+    const addon = scope.getByRole("switch", { name, exact: true });
+    await addon.click();
+    await expect(addon).not.toBeChecked();
+  }
+  await scope.getByRole("button", { name: button, exact: true }).click();
+}
+
+/** Leaves the device name step without renaming the host. */
+export async function keepDeviceName(page: Page): Promise<void> {
+  await setupModal(page).getByRole("button", { name: "Keep current name", exact: true }).click();
+}
+
 export async function skipSetup(page: Page): Promise<void> {
   await setupModal(page).getByRole("button", { name: "Skip setup", exact: true }).click();
   await expect(setupModal(page)).toHaveCount(0);
@@ -136,11 +166,13 @@ export async function addProjectFromSetup(page: Page, projectPath: string): Prom
 
 export async function showSetupAgainFromSettings(page: Page): Promise<void> {
   await openSidebarSettings(page);
-  await page.getByRole("button", { name: "Show", exact: true }).click();
+  await page.getByRole("button", { name: "Show setup again", exact: true }).click();
 }
 
+/** Jumps straight to a step through the desktop step menu. */
 export async function goToSetupStep(page: Page, label: string): Promise<void> {
-  await setupModal(page).getByRole("tab", { name: label, exact: true }).click();
+  await setupModal(page).getByTestId("onboarding-step-menu").click();
+  await page.getByRole("menuitem", { name: label, exact: true }).click();
 }
 
 export function paseoToolsSwitch(scope: Page | Locator): Locator {
@@ -194,6 +226,29 @@ export async function finishSetup(page: Page): Promise<void> {
   await expect(setupModal(page)).toHaveCount(0);
 }
 
+/**
+ * Has the host report a paid plan. The test host is signed out, so it reads as Free, where setup
+ * disables the Relay row; only the reported plan changes, the host and its pairing offer are real.
+ * Call before the app opens.
+ */
+export async function reportPaidPlan(page: Page, host: { port: number }): Promise<void> {
+  await page.routeWebSocket(wsRoutePatternForPort(String(host.port)), (ws) => {
+    const server = ws.connectToServer();
+    server.onMessage((message) => ws.send(withPaidPlan(message)));
+  });
+}
+
+function withPaidPlan(message: string | Buffer): string | Buffer {
+  if (typeof message !== "string" || !message.includes('"server_info"')) return message;
+  const envelope = JSON.parse(message) as {
+    message?: { payload?: { status?: unknown; hostTier?: string } };
+  };
+  const payload = envelope.message?.payload;
+  if (payload?.status !== "server_info") return message;
+  payload.hostTier = "premium";
+  return JSON.stringify(envelope);
+}
+
 /** Opens the Phone step's Relay row: the pair device modal, over setup. */
 export async function openRelayPairingFromSetup(page: Page): Promise<Locator> {
   await setupModal(page).getByRole("button", { name: "Relay", exact: true }).click();
@@ -207,9 +262,11 @@ export async function closeRelayPairing(pairing: Locator): Promise<void> {
   await expect(pairing).toHaveCount(0);
 }
 
-export async function expectTailscaleSwitchDisabled(page: Page): Promise<void> {
+// Amble leaves the Tailscale switch out: it opens a raw TCP listener, which Amble does not allow.
+export async function expectNoTailscaleSwitch(page: Page): Promise<void> {
   const setup = setupModal(page);
-  await expect(setup.getByRole("switch", { name: "Tailscale", exact: true })).toBeDisabled();
+  await expect(setup.getByTestId("devices-relay")).toBeVisible();
+  await expect(setup.getByRole("switch", { name: "Tailscale", exact: true })).toHaveCount(0);
 }
 
 export interface SetupHost {

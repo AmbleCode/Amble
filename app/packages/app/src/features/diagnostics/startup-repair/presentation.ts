@@ -3,6 +3,7 @@
  * prose: it stays in machine form so a report stays usable, and it never carries file
  * contents — only paths, codes and endpoint states.
  */
+import { hideProductCodes } from "@getpaseo/protocol/visible-text";
 import { i18n } from "@/i18n/i18next";
 import type { DesktopStartupFileRepairCode } from "@/desktop/daemon/desktop-daemon";
 import type { StartupRepairReport } from "./model";
@@ -69,7 +70,7 @@ function resultTone(report: StartupRepairReport): StartupRepairTone {
 function technicalDetail(report: StartupRepairReport): string | null {
   if (report.status === "unavailable") {
     const lines = [`repair=unavailable reason=${report.reason}`];
-    if (report.error) lines.push(`error=${report.error}`);
+    if (report.error) lines.push(`error=${hideProductCodes(report.error)}`);
     return lines.join("\n");
   }
   const repair = report.repair;
@@ -82,8 +83,9 @@ function technicalDetail(report: StartupRepairReport): string | null {
   lines.push(`ownership=${repair.ownership.evidence}${reason}`);
   if (repair.ownership.pid !== null) lines.push(`ownerPid=${repair.ownership.pid}`);
   for (const probe of repair.ownership.probes) lines.push(`probe=${probe.listen} ${probe.state}`);
-  if (repair.error) lines.push(`detail=${repair.error}`);
-  if (report.status === "not-started" && report.error) lines.push(`startError=${report.error}`);
+  if (repair.error) lines.push(`detail=${hideProductCodes(repair.error)}`);
+  if (report.status === "not-started" && report.error)
+    lines.push(`startError=${hideProductCodes(report.error)}`);
   return lines.join("\n");
 }
 

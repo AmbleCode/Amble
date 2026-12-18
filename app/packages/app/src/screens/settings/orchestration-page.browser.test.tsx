@@ -4,7 +4,6 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { router } from "expo-router";
 
 vi.mock("expo-router", () => ({
   router: { push: vi.fn(), replace: vi.fn() },
@@ -417,7 +416,7 @@ function ambleTools(focused = true, serverId = "host") {
   );
 }
 
-test("Amble tools exposes existing controls and links without enabling anything on open", async () => {
+test("Amble tools exposes existing controls without enabling anything on open", async () => {
   await page.viewport(1280, 1000);
   render(ambleTools());
   await expect.element(page.getByTestId("autoContextHandoff-switch")).toBeVisible();
@@ -431,10 +430,6 @@ test("Amble tools exposes existing controls and links without enabling anything 
   ])
     expect(document.querySelector(`[data-testid="${testID}"]`)).toBeNull();
   expect(fixture.patchConfig).not.toHaveBeenCalled();
-  for (const section of ["skills", "terminals"]) {
-    await page.getByTestId(`amble-tools-open-${section}`).click();
-    expect(router.push).toHaveBeenLastCalledWith(`/settings/hosts/host/${section}`);
-  }
 });
 
 test("Amble tools owns the cross-computer access switches", async () => {
@@ -523,8 +518,6 @@ test("Amble tools explains offline and unknown computers without editing control
   fixture.connected = false;
   const view = render(ambleTools());
   await expect.element(page.getByTestId("amble-tools-offline")).toBeVisible();
-  await page.getByTestId("amble-tools-open-skills").click();
-  expect(router.push).toHaveBeenLastCalledWith("/settings/hosts/host/skills");
   view.rerender(ambleTools(true, "unknown-host"));
   expect(document.querySelector('[data-testid="amble-tools-settings-page"]')).toBeNull();
   expect(fixture.patchConfig).not.toHaveBeenCalled();
@@ -544,7 +537,6 @@ for (const [width, scheme] of [
     ).colors.surface0;
     render(ambleTools());
     await expect.element(page.getByTestId("host-remote-access-models")).toBeVisible();
-    await expect.element(page.getByTestId("amble-tools-open-terminals")).toBeVisible();
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
     await page.screenshot({
       path: `../../../output/amble-tools-settings-20261016/${scheme}-${width}.png`,

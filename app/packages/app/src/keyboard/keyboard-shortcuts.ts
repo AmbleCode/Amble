@@ -125,6 +125,8 @@ interface ShortcutBinding {
 
 export interface ParsedShortcutBinding extends ShortcutBinding {
   parsedChord: KeyCombo[];
+  /** The user chose this combo, so it wins over a shipped default on the same keys. */
+  overridden?: true;
 }
 
 export interface ChordState {
@@ -170,6 +172,7 @@ export const SHORTCUT_HELP_ROW_ORDER: Record<ShortcutSectionId, readonly string[
   general: [
     "toggle-command-center",
     "search-files",
+    "show-archived",
     "show-shortcuts",
     "toggle-settings",
     "cycle-theme",
@@ -262,6 +265,7 @@ const SHORTCUT_HELP_LABEL_KEYS: Record<string, string> = {
   "workspace-pane-close": "settings.shortcuts.help.closePane",
   "workspace-terminal-new": "settings.shortcuts.help.newTerminal",
   "search-files": "settings.shortcuts.help.searchFiles",
+  "show-archived": "settings.shortcuts.help.showArchived",
   "toggle-command-center": "settings.shortcuts.help.toggleCommandCenter",
   "show-shortcuts": "settings.shortcuts.help.showKeyboardShortcuts",
   "toggle-left-sidebar": "settings.shortcuts.help.toggleLeftSidebar",
@@ -388,6 +392,30 @@ const SHORTCUT_BINDINGS: readonly ShortcutBinding[] = [
       id: "search-files",
       section: "general",
       label: "Search files",
+    },
+  },
+
+  // --- Show archived: opens Command Center on Archived, or switches the open one to it ---
+  {
+    id: "command-center-archived-cmd-y-mac",
+    action: "command-center.archived",
+    combo: "Cmd+Y",
+    when: { mac: true },
+    help: {
+      id: "show-archived",
+      section: "general",
+      label: "Show archived",
+    },
+  },
+  {
+    id: "command-center-archived-ctrl-y-non-mac",
+    action: "command-center.archived",
+    combo: "Ctrl+Y",
+    when: { mac: false, terminal: false },
+    help: {
+      id: "show-archived",
+      section: "general",
+      label: "Show archived",
     },
   },
 
@@ -1535,10 +1563,10 @@ export function buildEffectiveBindings(overrides: ShortcutOverrides): ParsedShor
     }
     const when = withoutDefaultComboGuard(binding.when);
     if (!binding.help?.defaultDisplayKeys) {
-      return { ...binding, combo: override, parsedChord, when };
+      return { ...binding, combo: override, parsedChord, when, overridden: true };
     }
     const { defaultDisplayKeys: _defaultDisplayKeys, ...help } = binding.help;
-    return { ...binding, combo: override, parsedChord, when, help };
+    return { ...binding, combo: override, parsedChord, when, help, overridden: true };
   });
 }
 
@@ -1731,6 +1759,7 @@ function resolveInitialChordStep(input: {
   const { event, context, chordState, onChordReset, bindings } = input;
   const advancingCandidateIndices: number[] = [];
   let singleComboMatch: KeyboardShortcutMatch | null = null;
+  let singleComboOverridden = false;
 
   for (const [index, binding] of bindings.entries()) {
     if (binding.owner !== context.owner) continue;
@@ -1748,8 +1777,9 @@ function resolveInitialChordStep(input: {
       advancingCandidateIndices.push(index);
       continue;
     }
-    if (!singleComboMatch) {
+    if (!singleComboMatch || (binding.overridden && !singleComboOverridden)) {
       singleComboMatch = buildMatchFromBinding(binding, event);
+      singleComboOverridden = binding.overridden === true;
     }
   }
 

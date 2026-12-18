@@ -9,7 +9,11 @@ export function desktopAppCandidates(input: {
 }): string[] {
   const name = "Lyre Foundation";
   if (input.platform === "darwin") {
+    // Amble.app from 0.2.7 (and a Homebrew install of any version); an install updated in
+    // place, or dragged from an earlier disk image, is still Lyre Foundation.app.
     return [
+      "/Applications/Amble.app",
+      path.posix.join(input.home, "Applications", "Amble.app"),
       `/Applications/${name}.app`,
       path.posix.join(input.home, "Applications", `${name}.app`),
     ];

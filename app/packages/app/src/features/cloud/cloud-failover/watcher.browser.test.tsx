@@ -35,13 +35,16 @@ vi.mock("expo-router", () => ({
   router: { replace: fixture.replace },
 }));
 vi.mock("expo-crypto", () => ({ randomUUID: () => "request-id" }));
-vi.mock("@/contexts/toast-api-context", () => ({
-  useToast: () => ({
-    show: fixture.toastShow,
-    copied: vi.fn(),
-    error: vi.fn(),
-  }),
-}));
+vi.mock("@/contexts/toast-api-context", () => {
+  const toastMock = {
+    useToast: () => ({
+      show: fixture.toastShow,
+      copied: vi.fn(),
+      error: vi.fn(),
+    }),
+  };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/hosts/add-host/internal/pair-link-modal", () => ({ PairLinkModal: () => null }));
 vi.mock("@/features/account-billing/account", () => ({ pairAccountHostOffer: vi.fn() }));
 vi.mock("@/features/account-billing/account/session/index", () => ({

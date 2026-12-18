@@ -3,10 +3,10 @@
 import { useCallback } from "react";
 import { useRouter } from "expo-router";
 import { WORKSPACE_SHARE_LINK_PREFIX } from "@getpaseo/protocol/workspace-share";
+import { liveChats } from "./guest-ports";
 import type { SavedSharedChat } from "./saved-chats";
 
 let pending: string | null = null;
-let pendingChat: SavedSharedChat | null = null;
 
 export function takePendingLink(): string | null {
   const link = pending;
@@ -14,20 +14,15 @@ export function takePendingLink(): string | null {
   return link;
 }
 
-/** The chat just joined from Add computer, which the Shared chat page opens on arrival. */
-export function takePendingChat(): SavedSharedChat | null {
-  const chat = pendingChat;
-  pendingChat = null;
-  return chat;
-}
-
-/** Opens a chat joined from the Join a shared chat dialog in Add computer. */
+/** Connects a joined chat and shows it. Only its share id is in the route, never the secret. */
 export function useOpenJoinedChat() {
   const router = useRouter();
   return useCallback(
     (chat: SavedSharedChat) => {
-      pendingChat = chat;
-      router.push("/shared-chat");
+      // Already connected: keep that connection and what has been typed.
+      const live = liveChats.snapshot().chats;
+      if (!live.some((entry) => entry.shareId === chat.shareId)) liveChats.open(chat);
+      router.navigate({ pathname: "/shared-chat", params: { chat: chat.shareId } });
     },
     [router],
   );

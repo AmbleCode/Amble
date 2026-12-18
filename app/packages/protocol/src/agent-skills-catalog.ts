@@ -17,6 +17,15 @@ export const AgentSkillCatalogItemSchema = z.object({
   editable: z.boolean(),
   removable: z.boolean(),
   revision: z.string().regex(/^[a-f0-9]{64}$/u),
+  // COMPAT(skillLibrary): only sent for `includeLibrary` requests.
+  library: z
+    .object({
+      group: z.enum(["built-in", "optional"]),
+      category: z.string().max(100),
+      hasScripts: z.boolean(),
+      needsHermes: z.boolean().optional(),
+    })
+    .optional(),
 });
 export type AgentSkillCatalogItem = z.infer<typeof AgentSkillCatalogItemSchema>;
 export const AgentSkillCatalogDetailSchema = AgentSkillCatalogItemSchema.extend({
@@ -29,6 +38,13 @@ export const AgentSkillsCatalogListRequestSchema = z.object({
   requestId: z.string(),
   // Older clients omit this and continue to receive only computer-wide entries.
   includeProjectSkills: z.boolean().optional(),
+  // Lists the shipped skill library instead of installed skills. Gated by `skillLibrary`.
+  includeLibrary: z.boolean().optional(),
+});
+export const AgentSkillsCatalogInstallRequestSchema = z.object({
+  type: z.literal("agent.skills.catalog.install.request"),
+  requestId: z.string(),
+  id: z.string().max(150),
 });
 export const AgentSkillsCatalogReadRequestSchema = z.object({
   type: z.literal("agent.skills.catalog.read.request"),
@@ -68,6 +84,14 @@ export const AgentSkillsCatalogSaveResponseSchema = z.object({
   payload: z.object({
     requestId: z.string(),
     status: z.enum(["saved", "conflict"]),
+    detail: AgentSkillCatalogDetailSchema.nullable(),
+  }),
+});
+export const AgentSkillsCatalogInstallResponseSchema = z.object({
+  type: z.literal("agent.skills.catalog.install.response"),
+  payload: z.object({
+    requestId: z.string(),
+    status: z.enum(["installed", "conflict"]),
     detail: AgentSkillCatalogDetailSchema.nullable(),
   }),
 });

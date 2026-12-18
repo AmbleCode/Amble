@@ -11,3 +11,10 @@ export class ServiceConnectionError extends Error {
     this.name = "ServiceConnectionError";
   }
 }
+
+/** The provider refused Amble's own client ID or secret. Trying again cannot help. */
+export class OAuthClientRejectedError extends ServiceConnectionError {
+  constructor() {
+    super("CONNECTIONS_OAUTH_FAILED");
+  }
+}

@@ -9,6 +9,10 @@ import {
   type PreparedImage,
 } from "./image-preparation";
 
+const MAX_LONG_SIDE = 2000;
+/** Tried before shrinking further, so a detailed image keeps as much size as its bytes allow. */
+const SECOND_LONG_SIDE = 1536;
+
 /** Decode a bounded source and encode a model rendition without source metadata. */
 export async function sanitizeImageForSend(
   input: PreparedImage,
@@ -29,19 +33,21 @@ export async function sanitizeImageForSend(
     });
     checkImageDimensions(bitmap.width, bitmap.height);
     canvas = document.createElement("canvas");
-    const scale = Math.min(1, 1536 / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, MAX_LONG_SIDE / Math.max(bitmap.width, bitmap.height));
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     const context = canvas.getContext("2d");
     if (!context) throw imagePreparationError();
-    for (let attempt = 0; attempt < 6; attempt++) {
+    for (let attempt = 0; attempt < 7; attempt++) {
       context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       const encoded = canvas.toDataURL("image/png");
       if (!encoded.startsWith("data:image/png;base64,")) throw imagePreparationError();
       const data = encoded.slice("data:image/png;base64,".length);
       if (data.length <= Math.ceil(maxBytes / 3) * 4) return checkImageOutput(data, maxBytes);
-      canvas.width = Math.max(1, Math.floor(canvas.width * 0.6));
-      canvas.height = Math.max(1, Math.floor(canvas.height * 0.6));
+      const longSide = Math.max(canvas.width, canvas.height);
+      const shrink = longSide > SECOND_LONG_SIDE ? SECOND_LONG_SIDE / longSide : 0.6;
+      canvas.width = Math.max(1, Math.floor(canvas.width * shrink));
+      canvas.height = Math.max(1, Math.floor(canvas.height * shrink));
     }
     throw imagePreparationError();
   } catch {

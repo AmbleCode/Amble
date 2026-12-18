@@ -41,6 +41,26 @@ export function looksLikeCredentialFile(name: string): boolean {
   );
 }
 
+type BotImportPackage = ReturnType<typeof BotImportPackageSchema.parse>;
+
+function draftConnections(pkg: BotImportPackage) {
+  const rows =
+    pkg.schema === "amble.bot-package/2" ? pkg.toolSettings?.connections : pkg.connections;
+  return (rows ?? []).map((connection) => ({
+    provider: connection.provider,
+    name: connection.name ?? null,
+  }));
+}
+
+function draftShareFields(pkg: BotImportPackage) {
+  if (pkg.schema !== "amble.bot-package/2") return {};
+  return {
+    ...(pkg.team ? { team: pkg.team } : {}),
+    ...(pkg.memory ? { memory: pkg.memory } : {}),
+    ...(pkg.toolSettings ? { toolSettings: pkg.toolSettings } : {}),
+  };
+}
+
 /**
  * ADR-0319 preview. Parses bounded JSON text into a draft that is paused, with every schedule
  * disabled, every skill pending review and credential-looking filenames excluded. It creates no
@@ -59,10 +79,11 @@ export class BotsImportService {
     const parsed = BotImportPackageSchema.safeParse(raw);
     if (!parsed.success) throw new BotImportError("BOT_IMPORT_INVALID");
     const pkg = parsed.data;
+    const v1 = pkg.schema === "amble.bot-package/1" ? pkg : null;
     const draft: BotImportDraft = {
       name: pkg.bot.name,
       instructions: pkg.bot.instructions ?? "",
-      schedules: (pkg.schedules ?? []).map((schedule) => ({
+      schedules: (v1?.schedules ?? []).map((schedule) => ({
         name: schedule.name,
         cron: schedule.cron,
         timezone: schedule.timezone ?? null,
@@ -71,17 +92,15 @@ export class BotsImportService {
       skills: (pkg.skills ?? [])
         .filter((skill) => !looksLikeCredentialFile(skill.name))
         .map((skill) => ({ name: skill.name, status: "pending_review" })),
-      connections: (pkg.connections ?? []).map((connection) => ({
-        provider: connection.provider,
-        name: connection.name ?? null,
-      })),
+      connections: draftConnections(pkg),
       files: [],
       excluded: [],
+      ...draftShareFields(pkg),
     };
     for (const skill of pkg.skills ?? [])
       if (looksLikeCredentialFile(skill.name))
         draft.excluded.push({ name: skill.name, reason: "credential_looking_filename" });
-    for (const file of pkg.files ?? []) {
+    for (const file of v1?.files ?? []) {
       if (looksLikeCredentialFile(file.path))
         draft.excluded.push({ name: file.path, reason: "credential_looking_filename" });
       else draft.files.push(file.path);

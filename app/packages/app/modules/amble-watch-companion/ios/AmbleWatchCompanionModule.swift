@@ -230,12 +230,17 @@ private final class PhoneWatchSession: NSObject, WCSessionDelegate {
           let agents = value["agents"] as? [[String: Any]] else { return }
     func count(_ status: String) -> Int { agents.filter { $0["status"] as? String == status }.count }
     let counts = [count("needsInput"), count("ready"), count("working"), count("error")]
-    let key = counts.map(String.init).joined(separator: ",") + (updatedAt.int64Value == 0 ? ":cleared" : "")
+    // With Bots, the face counts the Bots that need the person. A count only, never which.
+    let bots = value["bots"] as? [[String: Any]] ?? []
+    let needYou = bots.isEmpty ? nil : bots.filter { $0["state"] as? String == "needsYou" }.count
+    let key = counts.map(String.init).joined(separator: ",") + (needYou.map { ",\($0)" } ?? "")
+      + (updatedAt.int64Value == 0 ? ":cleared" : "")
     guard key != lastGlance else { return }
-    let glance: [String: Any] = [
+    var glance: [String: Any] = [
       "needsInput": counts[0], "ready": counts[1], "working": counts[2], "attention": counts[3],
       "updatedAt": updatedAt,
     ]
+    if let needYou { glance["botsNeedYou"] = needYou }
     guard let encoded = try? JSONSerialization.data(withJSONObject: glance),
           let text = String(data: encoded, encoding: .utf8) else { return }
     lastGlance = key

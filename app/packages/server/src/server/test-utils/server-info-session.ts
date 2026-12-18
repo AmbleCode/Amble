@@ -19,3 +19,8 @@ export function createServerInfoSessionStub<T extends object>(overrides: T) {
     },
   }) as typeof known;
 }
+
+/** The status payload takes the connection, not the bare session; it reads only `session` and `authMethod`. */
+export function createServerInfoConnectionStub<T extends object>(overrides: T) {
+  return { session: createServerInfoSessionStub(overrides) };
+}

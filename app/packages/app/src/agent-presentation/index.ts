@@ -1,7 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useShallow } from "zustand/shallow";
 import { useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/i18next";
 import { useProviderIcon } from "@/components/provider-icons";
+import { readSideChatSourceAgentId } from "@/features/conversations/side-chat/model";
 import type { PanelDescriptor } from "@/panels/panel-registry";
 import { resolveAgentLabel } from "@/panels/tab-labels";
 import { useSessionStore, selectAgentTurnPresentation, type Agent } from "@/stores/session-store";
@@ -20,6 +22,33 @@ function formatProviderLabel(provider: Agent["provider"]): string {
     .join(" ");
 }
 
+function projectAgentDescriptorFields(agent: Agent | null, isTurnActive: boolean) {
+  if (!agent) {
+    return {
+      provider: "codex" as Agent["provider"],
+      title: null,
+      status: null,
+      backgroundWork: undefined,
+      pendingPermissionCount: 0,
+      requiresAttention: false,
+      attentionReason: null,
+      isTurnActive,
+      isSideChat: false,
+    };
+  }
+  return {
+    provider: agent.provider ?? "codex",
+    title: agent.title ?? null,
+    status: agent.status ?? null,
+    backgroundWork: agent.backgroundWork,
+    pendingPermissionCount: agent.pendingPermissions.length,
+    requiresAttention: agent.requiresAttention ?? false,
+    attentionReason: agent.attentionReason ?? null,
+    isTurnActive,
+    isSideChat: Boolean(readSideChatSourceAgentId(agent.labels)),
+  };
+}
+
 export function useAgentDescriptor(
   target: { kind: "agent"; agentId: string },
   context: { serverId: string },
@@ -30,16 +59,10 @@ export function useAgentDescriptor(
       const session = state.sessions[context.serverId];
       const agent =
         session?.agents?.get(target.agentId) ?? session?.agentDetails?.get(target.agentId) ?? null;
-      return {
-        provider: agent?.provider ?? "codex",
-        title: agent?.title ?? null,
-        status: agent?.status ?? null,
-        backgroundWork: agent?.backgroundWork,
-        pendingPermissionCount: agent?.pendingPermissions.length ?? 0,
-        requiresAttention: agent?.requiresAttention ?? false,
-        attentionReason: agent?.attentionReason ?? null,
-        isTurnActive: selectAgentTurnPresentation(session, target.agentId).isActive,
-      };
+      return projectAgentDescriptorFields(
+        agent,
+        selectAgentTurnPresentation(session, target.agentId).isActive,
+      );
     }),
   );
   const icon = useProviderIcon(descriptorState.provider, context.serverId);
@@ -56,9 +79,12 @@ export function buildAgentDescriptor(input: {
   attentionReason: Agent["attentionReason"];
   isTurnActive: boolean;
   icon: PanelDescriptor["icon"];
+  isSideChat?: boolean;
 }): PanelDescriptor {
   const provider = input.provider;
-  const label = resolveAgentLabel(input.title);
+  const resolvedLabel = resolveAgentLabel(input.title);
+  const sideChatLabel = input.isSideChat ? i18n.t("sideChat.tabTitle") : null;
+  const label = resolvedLabel ?? sideChatLabel ?? "";
   const statusBucket = input.status
     ? deriveSidebarStateBucket({
         status: input.isTurnActive ? "running" : input.status,
@@ -70,13 +96,13 @@ export function buildAgentDescriptor(input: {
     : null;
 
   return {
-    label: label ?? "",
+    label,
     subtitle:
       statusBucket === "running" && !input.isTurnActive && input.status !== "running"
         ? i18n.t("message.backgroundWork.running")
-        : `${formatProviderLabel(provider)} agent`,
-    tooltip: label ?? `${formatProviderLabel(provider)} agent`,
-    titleState: label ? "ready" : "loading",
+        : (sideChatLabel ?? `${formatProviderLabel(provider)} agent`),
+    tooltip: resolvedLabel ?? sideChatLabel ?? `${formatProviderLabel(provider)} agent`,
+    titleState: resolvedLabel || sideChatLabel ? "ready" : "loading",
     icon: input.icon,
     statusBucket,
   };

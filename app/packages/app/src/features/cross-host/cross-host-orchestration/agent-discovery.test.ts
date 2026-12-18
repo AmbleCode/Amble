@@ -323,3 +323,101 @@ describe("cross-host candidate discovery", () => {
     ]);
   });
 });
+describe("cross-host Bot listing", () => {
+  const chat = (serverId: string, agentId: string, dotId: string) => ({
+    draftId: `chat-${agentId}`,
+    dotId,
+    pageId: null,
+    title: "Hello",
+    createdAt: 1,
+    serverId,
+    workspaceId: "workspace",
+    agentId,
+  });
+  const listed = (id: string, labels: Record<string, string> = {}) => ({
+    project: { projectKey: "project-key" },
+    agent: { id, workspaceId: "workspace", title: null, status: "idle", labels },
+  });
+  const descriptor = {
+    version: 1,
+    dotId: "dot-jett",
+    name: "Jett",
+    instructions: "Research token=secret",
+    createdAt: 1,
+  };
+  function withBots(client: ReturnType<typeof target>, serverId: string) {
+    client.getLastServerInfoMessage.mockReturnValue({
+      serverId,
+      permissions: DAEMON_PERMISSIONS,
+      features: { botSync: true },
+    } as never);
+    client.fetchAgents.mockResolvedValue({
+      entries: [
+        listed("sora-chat"),
+        listed("jett-chat", { "lyre.song.agent.v1": JSON.stringify(descriptor) }),
+        listed("lead"),
+        listed("ordinary"),
+      ],
+      pageInfo: { hasMore: false, nextCursor: null },
+    } as never);
+    const bots = vi.fn(async () => ({
+      type: "document",
+      document: {
+        version: 1,
+        bots: [
+          { id: "dot-sora", name: "Sora", instructions: "Market" },
+          { id: "coordinator-project", name: "Lead", instructions: "Coordinate" },
+        ],
+        spaces: [],
+        projects: [],
+        chats: [
+          chat(serverId, "sora-chat", "dot-sora"),
+          chat(serverId, "lead", "coordinator-project"),
+          // Saved on this computer about another one: not this computer's Bot.
+          chat("elsewhere", "ordinary", "dot-sora"),
+        ],
+      },
+    }));
+    Object.assign(client, { bots });
+    return bots;
+  }
+
+  it("lists labelled and app-made Bots on every computer, and nothing else", async () => {
+    const { run, mac, windows } = fixture();
+    withBots(mac, "mac");
+    withBots(windows, "windows");
+    const result = await run(request({ bots: true }));
+    const bots = [
+      {
+        agentId: "jett-chat",
+        name: "Jett",
+        role: "Research token=[redacted]",
+        projectId: "project",
+        workspaceId: "workspace",
+        status: "idle",
+      },
+      { agentId: "sora-chat", name: "Sora", role: "Market", projectId: "project" },
+    ];
+    expect(result).toMatchObject({
+      status: "ok",
+      hosts: [
+        { serverId: "mac", status: "ok", workspaces: [], agents: [], bots },
+        { serverId: "windows", status: "ok", bots },
+      ],
+    });
+    expect((result as { hosts: { bots: unknown[] }[] }).hosts[0]!.bots).toHaveLength(2);
+    expect(mac.fetchWorkspaces).not.toHaveBeenCalled();
+  });
+
+  it("still lists labelled Bots on a computer without a saved Bots document", async () => {
+    const { run, mac } = fixture();
+    const bots = withBots(mac, "mac");
+    mac.getLastServerInfoMessage.mockReturnValue({
+      serverId: "mac",
+      permissions: DAEMON_PERMISSIONS,
+    });
+    const result = await run(request({ bots: true, serverId: "mac" }));
+    expect(result).toMatchObject({ hosts: [{ bots: [{ agentId: "jett-chat" }] }] });
+    expect(bots).not.toHaveBeenCalled();
+  });
+});

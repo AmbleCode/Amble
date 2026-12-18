@@ -1,5 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createContext, useCallback, useContext } from "react";
+import { useTranslation } from "react-i18next";
+import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
+import { hostDisplayName } from "@/hosts/host-display-name";
+import { useHosts } from "@/runtime/host-runtime";
 import { useAgentDescriptor } from "@/agent-presentation";
 import type { PanelDescriptor } from "@/panels/panel-registry";
 import { useLeaveSheet } from "@/screens/workspace/sheet-pane";
@@ -29,8 +33,31 @@ export function useParentAgentId(serverId: string, agentId: string): string | nu
   return hidden ? null : parentId;
 }
 
+/**
+ * Where the parent lives. A child another computer started carries that computer's server id in
+ * its labels; a same-computer child carries none and shares the child's server.
+ */
+export function useParentAgentAddress(
+  serverId: string,
+  agentId: string,
+): { serverId: string; agentId: string | null } {
+  const parentServerId = useSessionStore((state) => {
+    const session = state.sessions[serverId];
+    const agent = session?.agents.get(agentId) ?? session?.agentDetails.get(agentId);
+    return getParentAddressFromLabels(agent?.labels, serverId)?.serverId ?? serverId;
+  });
+  return { serverId: parentServerId, agentId: useParentAgentId(serverId, agentId) };
+}
+
 /** The parent as its own tab presents it, and the way back to it. */
-export function useParentAgent(serverId: string, parentAgentId: string): ParentAgent {
+export function useParentAgent(
+  serverId: string,
+  parentAgentId: string,
+  /** The child's own computer; a parent on another one is named with its computer. */
+  childServerId: string = serverId,
+): ParentAgent {
+  const { t } = useTranslation();
+  const hosts = useHosts();
   const descriptor = useAgentDescriptor({ kind: "agent", agentId: parentAgentId }, { serverId });
   const leaveSheet = useLeaveSheet();
   // Going back to the parent leaves the sheet the child is shown in. When the child was chosen
@@ -40,8 +67,20 @@ export function useParentAgent(serverId: string, parentAgentId: string): ParentA
     if (leaveSheet({ kind: "agent", agentId: parentAgentId })) return;
     navigateToAgent({ serverId, agentId: parentAgentId });
   }, [leaveSheet, parentAgentId, serverId]);
+  // A parent on another computer reads "<title> on <computer>", with no error when that computer
+  // is offline: the title is simply the generic name until it is known.
+  const baseLabel = descriptor.label || null;
+  const label =
+    serverId === childServerId
+      ? baseLabel
+      : t("subagents.parent.parentOnComputer", {
+          label: baseLabel ?? t("subagents.parent.parentAgent"),
+          computer: hostDisplayName(
+            hosts.find((host) => host.serverId === serverId) ?? { serverId },
+          ),
+        });
   return {
-    label: descriptor.label || null,
+    label,
     icon: descriptor.icon,
     statusBucket: descriptor.statusBucket,
     open,

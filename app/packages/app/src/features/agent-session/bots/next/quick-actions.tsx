@@ -1,6 +1,6 @@
-// What an installed extension adds under a Bot's start composer, in the new layout: its quick
+// What an installed extension adds under a Bot's start composer: its quick
 // actions. One only fills the draft (never sends); a draft over 16,000 characters is refused and
-// says so, and the person's current draft stays. It is the current layout's own extension slot.
+// says so, and the person's current draft stays. It is Bots' own extension slot.
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";

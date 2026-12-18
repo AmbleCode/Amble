@@ -23,10 +23,39 @@ import { createIdeHandler } from "./handlers.js";
 import { createIdeRuntime } from "./runtime.js";
 import { currentIdeViewOrigin, IDE_VIEW_PARTITION, IdeViewRuntime } from "./view.js";
 import { createIdeViewHandler } from "./view-handlers.js";
+import { RemoteIdeViews, type RemoteIdeViewDeps } from "./remote-view.js";
+import { openPreviewChannel } from "../../mobile-viewer/client-preview/transport.js";
+import { exchange } from "../../../daemon/encrypted-relay.js";
 import { createRemoteIdeHost, setRemoteIdeHost } from "./remote-host.js";
 import { isIdeNavigation } from "./window.js";
 
-export function registerVscodiumIpc(trusted: (event: IpcMainInvokeEvent) => boolean) {
+function registerRemoteIdeViewIpc(
+  trusted: (event: IpcMainInvokeEvent) => boolean,
+  connection: RemoteIdeViewDeps["connection"],
+) {
+  const views = new RemoteIdeViews({
+    connection,
+    ports: {
+      openChannel: async (offer, signal) => (await openPreviewChannel(offer, signal)).channel,
+      exchange: (channel, value) => exchange(channel as Parameters<typeof exchange>[0], value),
+    },
+  });
+  ipcMain.handle("lyre:extensions:vscodium:remote", (event, input: unknown) => {
+    if (!trusted(event)) throw new Error("PREVIEW_IPC_DENIED");
+    return views.handle(input);
+  });
+  return async () => {
+    ipcMain.removeHandler("lyre:extensions:vscodium:remote");
+    await views.closeViewers();
+  };
+}
+
+export function registerVscodiumIpc(
+  trusted: (event: IpcMainInvokeEvent) => boolean,
+  remoteConnection: RemoteIdeViewDeps["connection"],
+) {
+  // Viewing another computer's IDE needs no engine here, so every edition has it.
+  const closeRemoteViews = registerRemoteIdeViewIpc(trusted, remoteConnection);
   if (desktopHostDistribution().edition === "mac-app-store-host") {
     ipcMain.handle("lyre:extensions:vscodium", (event) => {
       if (!trusted(event)) throw new Error("PREVIEW_IPC_DENIED");
@@ -39,6 +68,7 @@ export function registerVscodiumIpc(trusted: (event: IpcMainInvokeEvent) => bool
     return async () => {
       ipcMain.removeHandler("lyre:extensions:vscodium");
       ipcMain.removeHandler("lyre:extensions:vscodium:view");
+      await closeRemoteViews();
     };
   }
   const artifact = ideArtifact(process.platform, process.arch);
@@ -168,6 +198,7 @@ export function registerVscodiumIpc(trusted: (event: IpcMainInvokeEvent) => bool
   });
   return async () => {
     setRemoteIdeHost(null);
+    await closeRemoteViews();
     ipcMain.removeHandler("lyre:extensions:vscodium");
     ipcMain.removeHandler("lyre:extensions:vscodium:view");
     await viewRuntime.stop().catch(() => {});

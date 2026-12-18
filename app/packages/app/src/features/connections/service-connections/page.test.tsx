@@ -28,6 +28,12 @@ const fixture = vi.hoisted(() => ({
     code?: string;
   } | null,
   confirm: true,
+  others: {
+    items: [] as import("./connected-model").ConnectedItem[],
+    checking: false,
+    unchecked: false,
+    refresh: vi.fn(),
+  },
   startOAuth: vi.fn(async () => undefined),
   reopenSignIn: vi.fn(async () => undefined),
   disconnect: vi.fn(async (_connection: ServiceConnectionSummary) => undefined),
@@ -44,6 +50,7 @@ const fixture = vi.hoisted(() => ({
   })),
 }));
 
+vi.mock("./access-overview", () => ({ AccessOverview: () => null }));
 vi.mock("@/features/connections/connectors/use-connectors", () => ({
   useConnectorsPort: () => ({}),
 }));
@@ -59,7 +66,11 @@ vi.mock("@/features/connections/connectors/use-agent-apps", () => ({
     refresh: vi.fn(),
   }),
 }));
-vi.mock("./password-managers", () => ({ PasswordManagers: () => null }));
+vi.mock("./api-keys", () => ({ ApiKeys: () => null }));
+vi.mock("./password-managers", () => ({
+  PasswordManagers: () => <div data-testid="password-managers" />,
+}));
+vi.mock("./use-connected-items", () => ({ useConnectedItems: () => fixture.others }));
 vi.mock("./saved-sign-ins", () => ({ SavedSignIns: () => null }));
 vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: () => undefined },
@@ -72,10 +83,25 @@ vi.mock("react-native", async (importOriginal) => {
     (tag: string) =>
     ({ children, testID }: { children?: React.ReactNode; testID?: string }) =>
       ReactModule.createElement(tag, { "data-testid": testID }, children);
+  // The Connected tab hides setup with a style, so the test DOM has to carry it.
+  const view = ({
+    children,
+    testID,
+    style,
+  }: {
+    children?: React.ReactNode;
+    testID?: string;
+    style?: { display?: string };
+  }) =>
+    ReactModule.createElement(
+      "div",
+      { "data-testid": testID, hidden: style?.display === "none" },
+      children,
+    );
   return {
     ...actual,
     Platform: { OS: "web", select: (spec: Record<string, unknown>) => spec.web ?? spec.default },
-    View: passthrough("div"),
+    View: view,
     Text: passthrough("span"),
     Pressable: ({
       children,
@@ -140,10 +166,22 @@ vi.mock("@/components/settings", () => ({
   SettingsCard: ({ testID, children }: { testID?: string; children?: React.ReactNode }) => (
     <div data-testid={testID}>{children}</div>
   ),
-  SettingsRow: ({ label, hint }: { label: string; hint?: string }) => (
+  SettingsRow: ({
+    label,
+    hint,
+    labelAccessory,
+    children,
+  }: {
+    label: string;
+    hint?: string;
+    labelAccessory?: React.ReactNode;
+    children?: React.ReactNode;
+  }) => (
     <div>
       <span>{label}</span>
+      {labelAccessory}
       {hint ? <span>{hint}</span> : null}
+      {children}
     </div>
   ),
 }));
@@ -392,6 +430,10 @@ beforeEach(() => {
   fixture.startingProviderId = null;
   fixture.attempt = null;
   fixture.confirm = true;
+  fixture.others.items = [];
+  fixture.others.checking = false;
+  fixture.others.unchecked = false;
+  fixture.others.refresh.mockReset();
   fixture.startOAuth.mockReset();
   fixture.reopenSignIn.mockReset();
   fixture.disconnect.mockReset();
@@ -634,6 +676,26 @@ describe("ServiceConnectionsPage", () => {
     expect(view.getByText("serviceConnections.oauth.denied")).toBeTruthy();
   });
 
+  test.each([
+    ["ready", "not_connected", null, "action", "serviceConnections.actions.continueWith"],
+    ["waiting", "not_connected", "waiting", "action", "serviceConnections.actions.openSignIn"],
+    ["failed", "not_connected", "failed", "action", "serviceConnections.actions.continueWith"],
+    ["expired", "needs_reauth", null, "action", "serviceConnections.actions.continueWith"],
+    ["connected", "connected", null, "disconnect", "serviceConnections.actions.disconnect"],
+  ] as const)("the sign-in card when %s", (_name, status, kind, action, label) => {
+    fixture.connections = [
+      connection({ providerId: "gmail", displayName: "Gmail", category: "email", status }),
+    ];
+    fixture.attempt = kind ? { kind, providerId: "gmail", code: "denied" } : null;
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-gmail"));
+    const card = within(view.getByTestId("sign-in-card"));
+    expect(card.getByTestId(`service-connection-gmail-${action}`).textContent).toBe(label);
+    if (kind === "failed") {
+      expect(card.getByText("serviceConnections.oauth.denied")).toBeTruthy();
+    }
+  });
+
   test("a token service saves its access token inline and refreshes the list", async () => {
     const view = render(<ServiceConnectionsPage serverId="host" />);
     fireEvent.click(view.getByTestId("service-connection-github"));
@@ -677,6 +739,14 @@ describe("ServiceConnectionsPage", () => {
     await Promise.resolve();
     expect(fixture.disconnect).not.toHaveBeenCalled();
     expect(fixture.removeToken).not.toHaveBeenCalled();
+  });
+
+  test("an installed OAuth service can switch to another account", async () => {
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-google-drive"));
+    fireEvent.click(view.getByTestId("service-connection-google-drive-switch-account"));
+    await vi.waitFor(() => expect(fixture.startOAuth).toHaveBeenCalledWith("google-drive"));
+    expect(fixture.disconnect).not.toHaveBeenCalled();
   });
 
   test("an installed OAuth service disconnects through the connections RPC", async () => {
@@ -791,6 +861,30 @@ describe("one app list", () => {
     expect(view.getByTestId("connector-sheet-github")).toBeTruthy();
   });
 
+  test("opens a one-click account sign-in first, with agent tools behind a button", () => {
+    const row = agentApp("gmail", "Gmail", "Communication");
+    fixture.agentRows = [
+      { ...row, definition: { ...row.definition, requiresOwnOAuthClient: true } },
+    ];
+    fixture.connections = [
+      connection({
+        providerId: "gmail",
+        displayName: "Gmail",
+        category: "email",
+        authKind: "oauth",
+        status: "not_connected",
+      }),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getAllByTestId("service-connection-gmail")[0]);
+    const sheet = view.getByTestId("service-connection-sheet-gmail");
+    expect(within(sheet).getByTestId("service-connection-gmail-action")).toBeTruthy();
+    expect(within(sheet).queryByTestId("service-connection-gmail-client-form")).toBeNull();
+    expect(view.queryByTestId("connector-sheet-gmail")).toBeNull();
+    fireEvent.click(within(sheet).getByText("connectors.openAgentTools"));
+    expect(view.getByTestId("connector-sheet-gmail")).toBeTruthy();
+  });
+
   test("opens the account connection first when only it is in use", () => {
     fixture.connections = [
       connection({ providerId: "github", displayName: "GitHub", status: "connected" }),
@@ -866,13 +960,97 @@ describe("one app list", () => {
     expect(view.getByTestId("service-connections-view-connected").textContent).toContain("1");
   });
 
-  test("keeps agent apps listed on the free plan, without account connections", () => {
+  test("lists only already connected apps on the free plan", () => {
+    fixture.agentRows = [
+      agentApp("gmail", "Gmail", "Communication"),
+      agentApp("stripe", "Stripe", "Finance", "connected"),
+    ];
     useSessionStore.setState({
       sessions: { free: { serverInfo: { hostTier: "free" } } },
     } as never);
     const view = render(<ServiceConnectionsPage serverId="free" />);
     expect(view.getByTestId("service-connections-paid-required")).toBeTruthy();
     expect(view.getByTestId("service-connection-stripe")).toBeTruthy();
+    expect(view.queryByTestId("service-connection-gmail")).toBeNull();
     expect(view.queryByTestId("service-connection-slack")).toBeNull();
+    expect(view.queryByTestId("service-connections-popular")).toBeNull();
+  });
+
+  test.each([
+    ["a computer that never learned a plan", true, false],
+    ["a computer that knows the account is Free", false, true],
+  ])("follows the host over its tier: %s", (_name, connectionsIncluded, gated) => {
+    useSessionStore.setState({
+      sessions: {
+        "plan-host": { serverInfo: { hostTier: "free", features: { connectionsIncluded } } },
+      },
+    } as never);
+    const view = render(<ServiceConnectionsPage serverId="plan-host" />);
+    expect(view.queryByTestId("service-connections-paid-required") !== null).toBe(gated);
+  });
+});
+
+const toolSetup = <div data-testid="tool-setup" />;
+
+describe("what the Connected tab holds", () => {
+  const bitwarden = {
+    key: "password-manager-bitwarden",
+    group: "passwordManagers" as const,
+    name: "Bitwarden",
+    detail: { kind: "unlocked" as "unlocked" | "locked" },
+  };
+
+  const hidden = (element: HTMLElement) => element.closest("[hidden]") !== null;
+  const count = (view: ReturnType<typeof render>) =>
+    view.getByTestId("service-connections-view-connected").textContent;
+
+  test("counts and lists what has no app card, beside the connected apps", () => {
+    fixture.others.items = [bitwarden];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(count(view)).toContain("3");
+    fireEvent.click(view.getByTestId("service-connections-view-connected"));
+    expect(fixture.others.refresh).toHaveBeenCalled();
+    expect(view.getByText("Bitwarden")).toBeTruthy();
+  });
+
+  test("tags a locked password manager, and Manage leads to its unlock", () => {
+    fixture.others.items = [{ ...bitwarden, detail: { kind: "locked" } }];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(count(view)).toContain("3");
+    fireEvent.click(view.getByTestId("service-connections-view-connected"));
+    expect(view.getByText("serviceConnections.connected.lockedTag")).toBeTruthy();
+    fireEvent.click(view.getByLabelText("serviceConnections.connected.manage Bitwarden"));
+    expect(hidden(view.getByTestId("password-managers"))).toBe(false);
+  });
+
+  test("leaves every setup section to All connections", () => {
+    const view = render(<ServiceConnectionsPage serverId="host" setup={toolSetup} />);
+    const setup = ["slack-agent", "channel-agent", "password-managers", "tool-setup"];
+    expect(setup.map((id) => hidden(view.getByTestId(id)))).toEqual([false, false, false, false]);
+    fireEvent.click(view.getByTestId("service-connections-view-connected"));
+    expect(setup.map((id) => hidden(view.getByTestId(id)))).toEqual([true, true, true, true]);
+  });
+
+  test("does not say there is nothing when only other connections exist", () => {
+    fixture.connections = [connection({ providerId: "gmail", displayName: "Gmail" })];
+    fixture.others.items = [bitwarden];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connections-view-connected"));
+    expect(view.queryByText("serviceConnections.noInstalled")).toBeNull();
+  });
+
+  test("shows no count until every source has answered", () => {
+    fixture.others.checking = true;
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(count(view)).toBe("serviceConnections.filters.connected");
+  });
+
+  test("says what could not be read instead of claiming there is nothing", () => {
+    fixture.connections = [connection({ providerId: "gmail", displayName: "Gmail" })];
+    fixture.others.unchecked = true;
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connections-view-connected"));
+    expect(view.getByText("serviceConnections.connected.unchecked")).toBeTruthy();
+    expect(view.queryByText("serviceConnections.noInstalled")).toBeNull();
   });
 });

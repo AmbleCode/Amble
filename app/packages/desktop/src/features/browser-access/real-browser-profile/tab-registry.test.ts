@@ -51,13 +51,20 @@ describe("RealTabRegistry", () => {
     const browser = await fakeBrowser();
     const registry = new RealTabRegistry();
     const browserId = await registry.open({
+      serverId: "srv1",
       workspaceId: "ws1",
       url: "https://example.com/",
       httpUrl: browser.httpUrl,
     });
-    expect(registry.listRegisteredBrowserIdsForWorkspace("ws1")).toEqual([browserId]);
-    expect(registry.listRegisteredBrowserIdsForWorkspace("other")).toEqual([]);
-    expect(registry.getWorkspaceActiveBrowserId("ws1")).toBe(browserId);
+    const scope = { serverId: "srv1", workspaceId: "ws1" };
+    expect(registry.listRegisteredBrowserIdsForWorkspace(scope)).toEqual([browserId]);
+    expect(
+      registry.listRegisteredBrowserIdsForWorkspace({ serverId: "srv1", workspaceId: "other" }),
+    ).toEqual([]);
+    expect(
+      registry.listRegisteredBrowserIdsForWorkspace({ serverId: "srv2", workspaceId: "ws1" }),
+    ).toEqual([]);
+    expect(registry.getWorkspaceActiveBrowserId(scope)).toBe(browserId);
 
     const payload = await executeAutomationCommand(
       {
@@ -69,6 +76,7 @@ describe("RealTabRegistry", () => {
         command: { command: "list_tabs", args: {} },
       } as never,
       registry,
+      { serverId: "srv1", uploadRoot: null },
     );
     expect(payload).toMatchObject({ ok: true });
     expect(JSON.stringify(payload)).toContain("https://example.com/");
@@ -90,14 +98,16 @@ describe("RealTabRegistry", () => {
     const browser = await fakeBrowser();
     const real = new RealTabRegistry();
     const id = await real.open({
+      serverId: "srv1",
       workspaceId: "ws1",
       url: "https://a.test/",
       httpUrl: browser.httpUrl,
     });
     const other = new RealTabRegistry();
     const combined = combineRegistries(other, real);
-    expect(combined.listRegisteredBrowserIds()).toEqual([id]);
-    expect(combined.getWorkspaceActiveBrowserId("ws1")).toBe(id);
+    const scope = { serverId: "srv1", workspaceId: "ws1" };
+    expect(combined.listRegisteredBrowserIdsForWorkspace(scope)).toEqual([id]);
+    expect(combined.getWorkspaceActiveBrowserId(scope)).toBe(id);
     expect(combined.getTabContents(id)).not.toBeNull();
     await real.closeAll();
   });

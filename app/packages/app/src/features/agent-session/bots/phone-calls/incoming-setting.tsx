@@ -38,9 +38,7 @@ export function IncomingCallSettingField({ botId }: { botId: string }) {
         emptyText={selected.label}
         options={options}
         onChange={change}
-        hint={t(
-          "Rings on this device only while Amble is open. The microphone turns on only if you tap Answer.",
-        )}
+        hint={t("Amble must be open. Mic off until Answer.")}
       />
     </View>
   );

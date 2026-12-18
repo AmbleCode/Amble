@@ -12,24 +12,37 @@ import { ja as paseoJa } from "@/i18n/resources/ja";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentMemoryResources } from "@/i18n/resources/agent-memory";
+import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
 import { documentToolsResources } from "@/i18n/resources/document-tools";
+import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { failedReplyResources } from "@/i18n/resources/failed-reply";
+import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { secureKeysResources } from "@/i18n/resources/secure-keys";
+import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { deviceListResources } from "@/i18n/resources/device-list";
 import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
 import { quickAccessResources } from "@/i18n/resources/quick-access";
 import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
+import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -40,22 +53,34 @@ export const jaDelta = {
   voicePreview: voicePreviewResources.ja,
   botsHeadings: botsHeadingsResources.ja,
   replySpeed: replySpeedResources.ja,
+  failedReply: failedReplyResources.ja,
+  builtInTools: builtInToolsResources.ja,
+  agentLimit: agentLimitResources.ja,
+  secureKeys: secureKeysResources.ja,
+  agentReplyDelivery: agentReplyDeliveryResources.ja,
   connectionUsage: connectionUsageResources.ja,
+  deviceList: deviceListResources.ja,
   quickAccess: quickAccessResources.ja,
   cloudUsage: cloudUsageResources.ja,
   modelCatalogue: modelCatalogueResources.ja,
   reactions: messageReactionsResources.ja,
   computerControl: computerControlResources.ja,
+  phone: phoneActionsResources.ja,
   appBadge: appBadgeResources.ja,
+  desktopBackground: desktopBackgroundResources.ja,
   desktopKeyBar: desktopKeyBarResources.ja,
+  appBackground: appBackgroundResources.ja,
   recoveredDatabase: recoveredDatabaseResources.ja,
   shareIn: shareInResources["ja"],
   sharedChat: sharedChatResources["ja"],
   dangerousCommands: dangerousCommandsResources["ja"],
+  sandboxTools: sandboxToolsResources["ja"],
   agentProtections: agentProtectionsResources["ja"],
+  agentMemory: agentMemoryResources["ja"],
   credentialPool: credentialPoolResources["ja"],
   heartbeatTiming: heartbeatTimingResources.ja,
   documentTools: documentToolsResources.ja,
+  sideChat: sideChatResources.ja,
   projectRemovalSchedules: projectRemovalSchedulesResources["ja"],
   devices: {
     relayPaidHint: "Premium 以上。Free はローカルネットワークまたは Tailscale 経由で接続します。",
@@ -63,6 +88,8 @@ export const jaDelta = {
   composer: {
     clientCommands: {
       togglePet: "フローティングペットを表示または非表示にする",
+      skillLibrary: "すぐ使えるスキルを探してエージェントに追加",
+      delegate: "このチャットを別のBotに任せる",
       hatchPet: "説明から新しいペットを孵化させる",
     },
   },
@@ -116,6 +143,27 @@ export const jaDelta = {
       skills: {
         uninstallMessage:
           "~/.agents、~/.claude、~/.codexからすべてのAmbleオーケストレーションスキルを削除します。",
+        library: {
+          title: "スキルライブラリ",
+          intro: "エージェント用のすぐ使えるスキルです。追加するまでオフです。",
+          builtIn: "標準",
+          optional: "オプション",
+          add: "追加",
+          view: "表示",
+          hide: "隠す",
+          needsHermes: "Hermes Agent のインストールが必要です。",
+          confirmTitle: "{{name}} を追加しますか？",
+          confirmMessage:
+            "{{computer}} のエージェントがこのスキルを使えるようになります。使われるまでは名前と説明だけが読み込まれます。",
+          confirmScripts: "エージェントが実行できるスクリプトを含みます。",
+          conflict: "{{name}} という名前のスキルがすでにあります。何も変更していません。",
+          addedToast: "{{name}} を追加しました。新しいチャットで /{{name}} と入力してください。",
+          addFailed: "{{name}} を追加できませんでした。",
+          removeMessage:
+            "エージェントはこのスキルを参照しなくなります。編集したファイルは残ります。",
+          removeFailed: "{{name}} を削除できませんでした。",
+          loadFailed: "スキルライブラリを読み込めませんでした。",
+        },
         catalog: {
           title: "Skills",
           scope:
@@ -194,21 +242,24 @@ const jaBase = mergeResources(paseoJa, jaDelta);
 export const ja: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(jaBase, jaLocalePorted), jaPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      jaNavPorted,
       mergeResources(
-        jaWiringPorted,
+        mergeResources(mergeResources(jaBase, jaLocalePorted), jaPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        jaNavPorted,
         mergeResources(
-          mergeResources(jaRestored, {
-            settings: { host: { orchestration: jaOrchestrationPorted } },
-          }),
-          jaRepositoryPorted,
+          jaWiringPorted,
+          mergeResources(
+            mergeResources(jaRestored, {
+              settings: { host: { orchestration: jaOrchestrationPorted } },
+            }),
+            jaRepositoryPorted,
+          ),
         ),
       ),
     ),
+    archivedViewResources.ja,
   ),
 );
 

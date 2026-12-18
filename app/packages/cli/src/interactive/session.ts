@@ -286,7 +286,7 @@ export async function runInteractive(
         watermark = history.window.maxSeq;
         epoch = history.epoch;
         transcript = history.hasOlder
-          ? ["Showing the latest 200 timeline entries. Full history: lyre logs <id>."]
+          ? ["Showing the latest 200 timeline entries. Full history: amble logs <id>."]
           : [];
         lastTimelineItem = undefined;
         history.entries.forEach((entry) => appendTimeline(entry.item));

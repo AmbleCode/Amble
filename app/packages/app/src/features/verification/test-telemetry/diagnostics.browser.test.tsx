@@ -24,7 +24,8 @@ vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => false,
 }));
-vi.mock("@/features/file-previews/device-file-save", () => ({
+vi.mock("@/features/file-previews/device-file-save", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   saveFileToDevice: vi.fn(async (bytes: Uint8Array) => {
     fixture.exports.push(new TextDecoder().decode(bytes));
     return "browser";

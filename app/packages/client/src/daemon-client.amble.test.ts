@@ -3,7 +3,6 @@ import {
   DaemonClient,
   AgentMessageRejectedError,
   isRelayQuotaReason,
-  resolveReconnectDelayMs,
   supportsUsageAgentScope,
 } from "./daemon-client";
 import {
@@ -2482,41 +2481,6 @@ test("relay quota refusals are recognised from transport reasons only", () => {
   expect(isRelayQuotaReason(undefined)).toBe(false);
 });
 
-test("a quota window parks reconnects past the exponential backoff", () => {
-  expect(
-    resolveReconnectDelayMs({
-      attempt: 0,
-      baseDelayMs: 1500,
-      maxDelayMs: 30_000,
-      quotaRemainingMs: 0,
-    }),
-  ).toBe(1500);
-  expect(
-    resolveReconnectDelayMs({
-      attempt: 1,
-      baseDelayMs: 1500,
-      maxDelayMs: 30_000,
-      quotaRemainingMs: 0,
-    }),
-  ).toBe(3000);
-  expect(
-    resolveReconnectDelayMs({
-      attempt: 1,
-      baseDelayMs: 1500,
-      maxDelayMs: 30_000,
-      quotaRemainingMs: 12 * 60_000,
-    }),
-  ).toBe(12 * 60_000);
-  expect(
-    resolveReconnectDelayMs({
-      attempt: 20,
-      baseDelayMs: 1500,
-      maxDelayMs: 30_000,
-      quotaRemainingMs: -5,
-    }),
-  ).toBe(30_000);
-});
-
 test("sendStreamInput correlates the namespaced input request and reports acceptance", async () => {
   const mock = createMockTransport();
   const client = new DaemonClient({
@@ -3982,4 +3946,77 @@ test("usage request timeout detaches its update listener", async () => {
   } finally {
     vi.useRealTimers();
   }
+});
+
+test("an error text loses its product code and the error keeps it off screen", async () => {
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "visible-errors",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+  const connected = client.connect();
+  mock.triggerOpen({ features: { speechSettings: true } });
+  await connected;
+  const updating = client.updateSpeechSettings({ dictation: { enabled: false } });
+  await vi.waitFor(() =>
+    expect(parseSentFrame(mock.sent.at(-1)!).type).toBe("speech.settings.update.request"),
+  );
+  const request = parseSentFrame(mock.sent.at(-1)!);
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "rpc_error",
+      payload: {
+        requestId: request.requestId,
+        requestType: request.type,
+        code: "LYRE_ROUTING_UNAVAILABLE",
+        error: "LYRE_ROUTING_MODE_UNMAPPED: Switch it yourself.",
+      },
+    }),
+  );
+  const error = await updating.then(
+    () => null,
+    (reason: Error & { code?: string }) => reason,
+  );
+  expect(error?.code).toBe("LYRE_ROUTING_UNAVAILABLE");
+  expect(error?.message).toContain("Switch it yourself.");
+  expect(error?.message).not.toContain("LYRE_");
+});
+
+test("an error text keeps a code that an add-on reads from it", async () => {
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "matched-errors",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+  const connected = client.connect();
+  mock.triggerOpen({ features: { speechSettings: true } });
+  await connected;
+  const updating = client.updateSpeechSettings({ dictation: { enabled: false } });
+  await vi.waitFor(() =>
+    expect(parseSentFrame(mock.sent.at(-1)!).type).toBe("speech.settings.update.request"),
+  );
+  const request = parseSentFrame(mock.sent.at(-1)!);
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "rpc_error",
+      payload: {
+        requestId: request.requestId,
+        requestType: request.type,
+        error: "LYRE_DESIGN_PRESET_FILE_NOT_FOUND: Unknown preset file.",
+      },
+    }),
+  );
+  const error = await updating.then(
+    () => null,
+    (reason: Error & { code?: string }) => reason,
+  );
+  expect(error?.message).toContain("LYRE_DESIGN_PRESET_FILE_NOT_FOUND");
 });

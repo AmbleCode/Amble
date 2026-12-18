@@ -1,3 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { homedir, userInfo } from "node:os";
 import { isAbsolute as isPosixAbsolute } from "node:path/posix";
 import { isAbsolute as isWindowsAbsolute } from "node:path/win32";
 import { resolve } from "node:path";
@@ -33,8 +35,20 @@ export function isSameOrDescendantPath(basePath: string, candidatePath: string):
   );
 }
 
-/** Shorten home directory in path */
-export function shortenHomePath(path: string, home = process.env.HOME): string {
+function systemHomeDirectory(): string {
+  if (process.env.HOME) return process.env.HOME;
+  // Some Node builds return "" from homedir() when HOME is set but empty; ask the account database.
+  const fromOs = homedir();
+  if (fromOs) return fromOs;
+  try {
+    return userInfo().homedir;
+  } catch {
+    return "";
+  }
+}
+
+/** Shorten home directory in path. `HOME` is usually unset on Windows, so ask the system too. */
+export function shortenHomePath(path: string, home = systemHomeDirectory()): string {
   if (!home) return path;
   const windows = process.platform === "win32";
   const base = home.replace(windows ? /[\\/]+$/ : /\/+$/, "");

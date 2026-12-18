@@ -1,3 +1,4 @@
+import type { BotDesktopInput } from "@getpaseo/protocol/bot-desktop";
 import { createHash } from "node:crypto";
 import type {
   BotDesktopEnsureResult,
@@ -399,6 +400,33 @@ export function createFlyBotDesktopSession(deps: FlyDesktopSessionDeps): BotDesk
       return { ok: true, sessionId: machineName(botId), url, expiresAtMs };
     },
 
+    async act(botId, input): Promise<boolean> {
+      if (await blocked(botId)) return false;
+      const send = async (path: string, body: unknown) => {
+        const response = await fetcher(`${baseUrl(botId)}${path}`, {
+          method: "POST",
+          redirect: "error",
+          credentials: "omit",
+          signal: AbortSignal.timeout(10_000),
+          headers: {
+            authorization: `Bearer ${token(botId)}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify(body),
+        });
+        return response.ok;
+      };
+      try {
+        for (const [path, body] of agentRequests(input)) {
+          if (!(await send(path, body))) return false;
+        }
+        touch(botId);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
     async preview(botId): Promise<BotDesktopFrame | null> {
       if (await blocked(botId)) return null;
       try {
@@ -488,4 +516,25 @@ export function createFlyBotDesktopSession(deps: FlyDesktopSessionDeps): BotDesk
       }
     },
   };
+}
+
+/** The desktop agent's own requests for one input. A click is a press and a release. */
+function agentRequests(input: BotDesktopInput): Array<[string, unknown]> {
+  switch (input.type) {
+    case "launch":
+      return [["/v1/launch", { url: input.url }]];
+    case "click": {
+      const at = { type: "mouse", button: input.button, x: input.x, y: input.y };
+      return [
+        ["/v1/input", { ...at, action: "down" }],
+        ["/v1/input", { ...at, action: "up" }],
+      ];
+    }
+    case "text":
+      return [["/v1/input", { type: "text", text: input.text }]];
+    case "key":
+      return [["/v1/input", { type: "key", key: input.key }]];
+    case "scroll":
+      return [["/v1/input", { type: "wheel", deltaY: input.deltaY, x: input.x, y: input.y }]];
+  }
 }

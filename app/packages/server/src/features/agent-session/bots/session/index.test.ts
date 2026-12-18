@@ -571,6 +571,47 @@ test("projects the bot mascot away for clients without the pet library", async (
   expect((await run(true)).mascot).toBe("mypet:abc");
 });
 
+// COMPAT(botHandoffNote): a bot's hand-off note is projected away for clients that predate it.
+test("projects the bot hand-off note away for clients without it", async () => {
+  const document = {
+    version: 1,
+    bots: [
+      {
+        id: "b",
+        name: "B",
+        instructions: "",
+        spaceId: null,
+        handoffNote: "Draft launches",
+      },
+    ],
+    spaces: [],
+    projects: [],
+    chats: [],
+  };
+  const run = async (supported: boolean) => {
+    const emit = vi.fn();
+    const handler = createBotsSessionHandler({
+      services: {
+        bots: { execute: async () => ({ type: "document", generation: 1, document }) },
+      } as unknown as BotsSessionServices,
+      ownerAllowed: () => true,
+      supports: (feature) => feature === "botHandoffNote" && supported,
+      callerId: () => "owner-device",
+      authorizeAgent: async () => true,
+      signal: () => new AbortController().signal,
+      emit,
+    });
+    await handler.dispatch({
+      type: "bot.bots.request",
+      requestId: "r",
+      request: { action: "get" },
+    } as SessionInboundMessage);
+    return emit.mock.calls[0]![0].payload.result.document.bots[0];
+  };
+  expect(await run(false)).not.toHaveProperty("handoffNote");
+  expect((await run(true)).handoffNote).toBe("Draft launches");
+});
+
 test("the pet library is owner only and answers with a typed error", async () => {
   const emit = vi.fn();
   const execute = vi.fn(async () => ({ type: "list", pets: [] }));
@@ -702,6 +743,59 @@ test("person-level facts: a service failure is reported with its diagnostic code
     type: "bot.knowledge.response",
     payload: { requestId: "x", result: null, error: "BOT_KNOWLEDGE_CONFLICT" },
   });
+});
+
+test("standing intents: a non-Owner session is denied before the service, an Owner is served, a failure carries its code", async () => {
+  let allowed = false;
+  const execute = vi.fn(async (_access: unknown, intentRequest: { action: string }) => {
+    if (intentRequest.action === "intent_cancel") throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
+    return { type: "standing-intents", intents: [] };
+  });
+  const knowledge = vi.fn();
+  const personMemory = vi.fn();
+  const emit = vi.fn();
+  const handler = createBotsSessionHandler({
+    services: {
+      standingIntents: { execute },
+      personMemory: { execute: personMemory },
+      knowledge: { execute: knowledge },
+    } as unknown as BotsSessionServices,
+    ownerAllowed: () => allowed,
+    callerId: () => "device",
+    authorizeAgent: async () => true,
+    signal: () => new AbortController().signal,
+    emit,
+  });
+  const list = {
+    type: "bot.knowledge.request",
+    requestId: "intents",
+    request: { action: "intent_list" },
+  } as const;
+  expect(handler.allows("standingIntents")).toBe(false);
+  await expect(handler.dispatch(list)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
+  expect(execute).not.toHaveBeenCalled();
+  allowed = true;
+  await handler.dispatch(list);
+  expect(emit).toHaveBeenCalledWith({
+    type: "bot.knowledge.response",
+    payload: {
+      requestId: "intents",
+      result: { type: "standing-intents", intents: [] },
+      error: null,
+    },
+  });
+  await handler.dispatch({
+    type: "bot.knowledge.request",
+    requestId: "cancel",
+    request: { action: "intent_cancel", intentId: "i1" },
+  });
+  expect(emit).toHaveBeenLastCalledWith({
+    type: "bot.knowledge.response",
+    payload: { requestId: "cancel", result: null, error: "BOT_KNOWLEDGE_UNAVAILABLE" },
+  });
+  // Neither person facts nor Bot-scoped knowledge ever sees an intent request.
+  expect(personMemory).not.toHaveBeenCalled();
+  expect(knowledge).not.toHaveBeenCalled();
 });
 
 // COMPAT(botTracking, ADR-0179): Trackings are Owner only; a Viewer session never reaches the service.

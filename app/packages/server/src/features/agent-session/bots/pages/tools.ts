@@ -1,3 +1,4 @@
+import { SPACE_LINK_HINT } from "./access-hint.js";
 import { z } from "zod";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsPagesError, BotsPagesReviewWaitError, type BotsPagesAccess } from "./contracts.js";
@@ -13,10 +14,10 @@ export interface BotsPageToolPort {
   resolveAccess(callerAgentId: string): Promise<BotsPagesAccess | null>;
 }
 
+const NO_SPACES_NOTE = `No Space is granted to this conversation. ${SPACE_LINK_HINT}`;
 const NO_DEFAULT_SPACE =
   "this conversation has no default Space. Pass spaceId from list_authorized_spaces.";
-const NO_PAGE_ACCESS =
-  "this conversation does not have the Space page access this call needs. The owner grants it by approving a Space request for this conversation (assign_bot prepares one), or with Allow reading/editing shared pages in a Space page's Page conversation panel, which covers that page chat only. Ticking a Space in the Bot's settings does not by itself give an existing conversation access.";
+const NO_PAGE_ACCESS = `this conversation does not have the Space page access this call needs. The owner grants it by ticking the Space in the Bot's settings, by approving a Space request for this conversation (assign_bot prepares one), or with Allow reading/editing shared pages in a Space page's Page conversation panel, which covers that page chat only. ${SPACE_LINK_HINT}`;
 
 /** Only canonical agent catalogs receive these tools. Human review/authority is never agent-callable. */
 export function registerBotsPageToolsInScope(
@@ -137,10 +138,10 @@ export function registerBotsPageToolsInScope(
             );
             structuredContent = { type: "review", review };
           }
-          return {
-            content: [{ type: "text", text: JSON.stringify(structuredContent) }],
-            structuredContent,
-          };
+          const content = [{ type: "text", text: JSON.stringify(structuredContent) }];
+          if (structuredContent.type === "spaces" && structuredContent.spaces.length === 0)
+            content.push({ type: "text", text: NO_SPACES_NOTE });
+          return { content, structuredContent };
         } catch (error) {
           const code = error instanceof BotsPagesError ? error.code : "BOT_PAGES_UNAVAILABLE";
           const structuredContent =

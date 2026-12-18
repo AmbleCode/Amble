@@ -129,7 +129,10 @@ test.each([
         goalTurnAdmission: () => ({}),
         captureScreeningConsent: () => undefined,
         captureScreeningOrigin: () => undefined,
-        authorization: { allowsPermission: () => false },
+        allowsAppAction: () => true,
+        authorization: { allowsPermission: () => false, allowsInbound: () => false },
+        assertRemotePromptAllowed: async () => {},
+        localOwnerRequest: () => ({}),
         agentManager: {
           getAgent: () => ({ provider: "codex" }),
           isRemoteModelProvider: () => false,
@@ -137,6 +140,8 @@ test.each([
           auditPrompt: vi.fn(async () => {}),
         },
         agentStorage: {},
+        // Under the agent limit, so a person's message starts at once.
+        agentMessages: { mustWaitForSlot: () => false },
         sessionLogger: { trace: vi.fn() },
         handleAgentRunError: vi.fn(),
         emit: (message: SessionOutboundMessage) => emitted.push(message),

@@ -146,6 +146,8 @@ export function selectHostBadges(input: {
   enabled: boolean;
   /** Only computers whose badge the person chose, where an automatic badge would say nothing. */
   chosenOnly?: boolean;
+  /** Label this computer like the others, for a list that mixes chats from several computers. */
+  labelThisComputer?: boolean;
 }): ReadonlyMap<string, HostBadgeModel> {
   const badges = new Map<string, HostBadgeModel>();
   if (!input.enabled) {
@@ -155,7 +157,7 @@ export function selectHostBadges(input: {
     if (input.chosenOnly && !host.appearance.badgeDisplay) continue;
     const display = resolveHostBadgeDisplay({
       appearance: host.appearance,
-      isLocalHost: host.serverId === input.localServerId,
+      isLocalHost: !input.labelThisComputer && host.serverId === input.localServerId,
       localHostResolutionPending: input.localHostResolutionPending,
     });
     if (display === null || display === "hidden") {

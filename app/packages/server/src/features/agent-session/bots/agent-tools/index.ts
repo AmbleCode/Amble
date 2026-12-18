@@ -15,6 +15,7 @@ export type {
   BotAssignmentStore,
 } from "./management.js";
 export { registerBotsAgentToolsInScope, botsAssistantSystemPrompt } from "./tools.js";
+export { listBotsElsewhere } from "./other-computers.js";
 export type { BotsAgentToolsPort } from "./tools.js";
 export { redactBotsAgentDiscovery } from "./redaction.js";
 export {
@@ -33,6 +34,7 @@ export { createGrantSpaceApplier } from "./space-grant.js";
 export { createFileSpaceCreatorStore, type SpaceCreatorStore } from "./space-creators.js";
 export { createPageBindingSync, type PageBindingSync } from "./page-binding-sync.js";
 export { createSpaceAccessFollow, watchTurnEnds } from "./space-access-follow.js";
+export { readRecordedBots } from "./recorded-bots.js";
 export {
   applyChatRunSchedule,
   ensureAlwaysOn,

@@ -59,6 +59,7 @@ vi.mock("react-native-unistyles", async () => {
 // The runtime mock below loads the app's real module graph, so each module mock here must also
 // provide the names the rest of that graph imports.
 vi.mock("react-native-svg", async () => ({
+  ...(await import("../../../test-stubs/react-native-svg-elements")),
   // @ts-expect-error Upstream exposes this web implementation without subpath declarations.
   ...(await import("react-native-svg/lib/module/elements.web.js")),
   SvgXml: () => null,
@@ -69,17 +70,20 @@ vi.mock("lucide-react-native", async () => ({
   Summary: () => null,
 }));
 vi.mock("@/components/rename-modal", () => ({ AdaptiveRenameModal: () => null }));
-vi.mock("@/contexts/toast-context", () => ({
+vi.mock("@/contexts/toast-context", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => ({ error: fixture.error }),
   ToastApiProvider: () => null,
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: null }),
   useLocalDaemonServerId: () => null,
   useIsLocalDaemon: () => false,
   primeLocalDaemonServerId: () => {},
 }));
-vi.mock("@/hooks/use-daemon-config", () => ({
+vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDaemonConfig: () => ({ config: { displayName: "Laptop" }, patchConfig: vi.fn() }),
 }));
 // Keep the runtime's real module graph intact without an importOriginal factory cycle.
@@ -433,7 +437,7 @@ test("a failed save keeps the preview's OS icon and reports the error", async ()
   const before = previewSvg()?.outerHTML;
   await pick("Auto (Windows)", "Laptop");
   await expect.poll(() => fixture.error.mock.calls.length).toBe(1);
-  expect(fixture.error).toHaveBeenCalledWith(i18n.t("errors.unableToSave"));
+  expect(fixture.error).toHaveBeenCalledWith(i18n.t("common.errors.unableToSave"));
   expect(previewSvg()?.outerHTML).toBe(before);
 });
 

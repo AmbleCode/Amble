@@ -22,6 +22,8 @@ export interface CloudRuntimeAssemblyHost {
     admission: CheckpointRestoreAuthority,
   ): Promise<CheckpointRestoreAuthority | null>;
   workload(): Promise<CloudRuntimeHeartbeat["workload"] & { trustworthy: boolean }>;
+  /** When the next active schedule is due, or null when there is none. */
+  nextWakeAt?(): Promise<string | null>;
   stopActive(signal: AbortSignal): Promise<void>;
   flush(): Promise<void>;
   connectionOffer(): HostDirectoryOffer;
@@ -234,10 +236,12 @@ export async function createCloudRuntimeAssembly(deps: {
           activePreviews: value.activePreviews,
           lastActivityAt: value.lastActivityAt,
         };
+        const nextWakeAt = (await deps.host.nextWakeAt?.()) ?? null;
         return {
           hostId: deps.hostId,
           healthy: !closed && trustworthy && status.healthy && !gate.quiesced,
           workload,
+          ...(nextWakeAt ? { nextWakeAt } : {}),
           connectionOffer: deps.host.connectionOffer(),
           // Only an actually materialized revision with a known time may claim import.
           ...(status.importedRevision && status.importedAt

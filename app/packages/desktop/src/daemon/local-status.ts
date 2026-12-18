@@ -161,6 +161,12 @@ export async function readLocalDaemonStatus(home: string): Promise<Record<string
   return {
     ...instance,
     serverId: info.serverId,
+    // Agent count is omitted by older daemons; absence means nothing is running here.
+    ...(typeof info.runningAgentCount === "number" &&
+    Number.isFinite(info.runningAgentCount) &&
+    info.runningAgentCount >= 0
+      ? { runningAgentCount: Math.floor(info.runningAgentCount) }
+      : {}),
     daemonVersion: info.version,
     localDaemon: "running",
   };

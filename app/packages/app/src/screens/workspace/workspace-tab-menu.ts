@@ -2,6 +2,7 @@
 import type { BrowserTabAudioControl } from "@/desktop/browser/audio";
 import type { WorkspaceTabDescriptor } from "@/screens/workspace/workspace-tabs-types";
 import { i18n } from "@/i18n/i18next";
+import { chatExportMenuEntry } from "@/features/conversations/chat-export/menu-entry";
 import { encodeFilePathForPathSegment, encodeWorkspaceIdForPathSegment } from "@/utils/host-routes";
 import { buildDeterministicWorkspaceTabId } from "@/workspace-tabs/identity";
 
@@ -205,6 +206,7 @@ function getCloseButtonTestId(tab: WorkspaceTabDescriptor): string {
     tab.target.kind === "pull_request" ||
     tab.target.kind === "publish" ||
     tab.target.kind === "repository" ||
+    tab.target.kind === "git_history" ||
     tab.target.kind === "workspace_attention" ||
     tab.target.kind === "remote_desktop"
   ) {
@@ -283,6 +285,7 @@ export function buildWorkspaceTabMenuEntries(
         void onCopyAgentId(agentId);
       },
     });
+    entries.push(chatExportMenuEntry(agentId, menuTestIDBase));
   }
 
   if (tab.target.kind === "terminal") {

@@ -1,4 +1,4 @@
-import type { PreviewRatingOutcome } from "@/features/navigation/product-help/rating-prompt/use-preview-rating";
+import type { PreviewRatingOutcome } from "@/features/navigation/product-help/rating-prompt/index";
 
 /** What the rating prompt may count: only a viewer that reported the app ready. */
 export function viewerRatingOutcome(state: {

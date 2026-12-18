@@ -9,3 +9,13 @@
 e9a2c98809cc04cbc020dc69665431501fe7af68:app/packages/server/src/server/bootstrap-host-wiring.test.ts:generic-api-key:250
 # Reviewed false positive: a synthetic push-encryption test key (32 consecutive bytes) in a shared test vector. One fingerprint only.
 d6b49786e8bbd7b6ecf4d12b68a1306abf66ec6c:app/packages/protocol/src/push-encryption.vector.json:generic-api-key:4
+# Reviewed false positive: a made-up API key in a test that checks such values are refused. One fingerprint only.
+2a29192c36f4aa85026181145e38e7fdabe490fc:app/packages/server/src/features/store-publishing/publish-setup/publish-setup.test.ts:generic-api-key:247
+# Reviewed false positives: the made-up password "hunter2" in tests that check approval cards never show it. Two single fingerprints.
+f8e4af90dde0cdf41a78e3af88f04693416d756b:app/packages/server/src/features/chat-agents/channel-agent/execution-adapter.test.ts:curl-auth-user:344
+b08a7b98f5381989a7a53627a4404de591de8854:app/packages/server/src/features/chat-agents/slack-agent/execution-adapter.test.ts:curl-auth-user:420
+# Reviewed false positives: a made-up key in a test that checks Bot exports leave keys out, and the name of a localStorage key. Two single fingerprints.
+3d931a5bdb18ff35b68c3d07f1da7a0704c280e9:app/packages/app/src/features/agent-session/bots/roster-menu/export-bot.test.ts:generic-api-key:59
+9267a7904d91ecaa068f0a1ba4eade94c9cf6126:app/packages/app/src/features/navigation/notifications/sound/choice.ts:generic-api-key:11
+# Reviewed 2026-12-16: a made-up password in a daemon test, on the branch of PR #302.
+1ad57105585415affe9f1bff3984440a1dcf2e28:app/packages/server/src/server/websocket-server.daemon-password.test.ts:generic-api-key:439

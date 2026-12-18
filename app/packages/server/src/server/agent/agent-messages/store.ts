@@ -65,6 +65,11 @@ export type WithdrawStoreResult =
   | { status: "not_found" }
   | { status: "already_dispatching" };
 
+export type MoveStoreResult =
+  | { status: "moved" }
+  | { status: "not_found" }
+  | { status: "already_dispatching" };
+
 /**
  * Durable persistence boundary for per-recipient queued messages.
  * Implementations serialize mutations per recipient and own sequence assignment,
@@ -81,6 +86,7 @@ export interface AgentMessageQueueStore {
   ): Promise<PersistedQueuedMessage[]>;
   revertDispatching(recipientId: string, ids: readonly string[]): Promise<void>;
   markHeld(recipientId: string): Promise<PersistedQueuedMessage[]>;
+  clearHeld(recipientId: string): Promise<void>;
   clearUrgency(recipientId: string, ids: readonly string[]): Promise<void>;
   promote(
     recipientId: string,
@@ -88,6 +94,11 @@ export interface AgentMessageQueueStore {
     urgency: QueuedMessageUrgency,
   ): Promise<PromoteStoreResult>;
   withdraw(recipientId: string, id: string): Promise<WithdrawStoreResult>;
+  /**
+   * Puts a queued item immediately before another, or last when `beforeId` is null. It never
+   * goes ahead of an item already dispatching.
+   */
+  move(recipientId: string, id: string, beforeId: string | null): Promise<MoveStoreResult>;
   remove(recipientId: string, ids: readonly string[]): Promise<void>;
   clearRecipient(recipientId: string): Promise<PersistedQueuedMessage[]>;
 }

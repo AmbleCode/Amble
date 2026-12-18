@@ -65,8 +65,7 @@ import type { PluginAction } from "./actions";
 import { InstallPluginSheet } from "./install-sheet";
 import { pluginErrorText } from "./error-text";
 
-const SUBMIT_PLUGIN_URL =
-  "https://github.com/getpaseo/plugins/issues/new?template=submit-plugin.yml";
+const SUBMIT_PLUGIN_URL = "https://github.com/AmbleCode/extensions/blob/main/CONTRIBUTING.md";
 const ThemedMore = withUnistyles(MoreHorizontal);
 const dangerIconMapping = (theme: Theme) => ({ color: theme.colors.statusDanger });
 const ThemedPackagePlus = withUnistyles(PackagePlus);
@@ -151,7 +150,7 @@ function MenuTrigger({ label, testID }: { label: string; testID: string }) {
   );
 }
 
-/** The page's occasional actions: install from a source and submit a plugin. */
+/** The page's occasional actions: install from a source and submit a plugin. Add-ons are always on, so there is no host-wide switch. */
 export function PluginGalleryMenu({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   // COMPAT(pluginSourceInstallation): added in v0.8.0; remove gate after 2027-03-16.

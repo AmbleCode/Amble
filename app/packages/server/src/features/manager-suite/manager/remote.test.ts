@@ -82,6 +82,7 @@ async function fixture(targetPrincipalId = "human-B", sourcePrincipalId = "human
   const resumes: ManagerRemoteResumeInput[] = [];
   let reviewerNativeClone: string | undefined;
   const events = new Set<(event: { taskId: string; proposalRevision: number }) => void>();
+  const targetEventsMuted = { value: false };
   const targetPrincipals = new Map<string, ManagerAuthority>();
   const authorities = (
     hostId: string,
@@ -577,7 +578,7 @@ async function fixture(targetPrincipalId = "human-B", sourcePrincipalId = "human
   target.service.getQueueHooks()!.onTransition = (batch) => {
     original(batch);
     const graph = target.store.execution.byGraph(batch.parentId, batch.tasks);
-    if (graph) {
+    if (graph && !targetEventsMuted.value) {
       const association = target.store.getTask(graph.taskId, "owner")!.delegation!;
       for (const listener of events)
         listener({
@@ -695,6 +696,7 @@ async function fixture(targetPrincipalId = "human-B", sourcePrincipalId = "human
     dropNextResumeReceipt() {
       dropResumeReceipt = true;
     },
+    targetEventsMuted,
     changed(taskId: string) {
       for (const listener of events)
         listener({
@@ -3048,6 +3050,55 @@ test.each([
     }
   },
 );
+
+test("a review finishing between the producer and reviewer reads of one target still completes", async () => {
+  const f = await fixture();
+  const prepared = await prepareRemoteReviewer(f);
+  f.source.ports.execution!.remote!.qualifyReview = async (input, snapshot) => ({
+    attemptId: snapshot.reviewerWitness!.queueTaskId,
+    resultRevision: input.task.resultRevision,
+    status: "passed",
+    turnId: snapshot.reviewerWitness!.turnId,
+    itemId: snapshot.reviewerWitness!.assistant.itemId,
+    evidenceDigest: managerDigest(snapshot.reviewerWitness),
+    outputDigests: input.task.deliverables.map((output) => output.digest),
+    summary: "Controller read-ordering fixture",
+  });
+  f.source.ports.execution!.verifyOutcome = async () => {};
+  f.source.ports.execution!.assertOutcomeCurrent = async () => {};
+  let finishDuringRead = false;
+  const read = f.source.ports.execution!.remote!.read;
+  f.source.ports.execution!.remote!.read = async (input, authority) => {
+    const current = await read(input, authority);
+    if (finishDuringRead && input.stepIds.length) {
+      finishDuringRead = false;
+      expect(current?.snapshot.reviewerWitness).toBeUndefined();
+      f.runs[1].finish();
+      await f.target.service.settled();
+    }
+    return current;
+  };
+  try {
+    const taskId = await f.create([{ id: "b1", hostId: "B", deps: [] }], null, "B");
+    f.target.queue.start();
+    await vi.waitFor(() => expect(f.runs).toHaveLength(1));
+    f.runs[0].finish();
+    await vi.waitFor(() => expect(f.runs).toHaveLength(2));
+    await f.source.service.settled();
+    // No event follows this one, as when the reconcile's own reads already saw the last change.
+    f.targetEventsMuted.value = true;
+    finishDuringRead = true;
+    f.changed(taskId);
+    await vi.waitFor(() => expect(finishDuringRead).toBe(false));
+    await f.source.service.settled();
+    const task = f.source.store.getTask(taskId, "owner")!.task;
+    expect(task.failure).toBeUndefined();
+    expect(task.state).toBe("complete");
+  } finally {
+    prepared.reader.close();
+    await prepared.reader.settled();
+  }
+});
 
 test.each(["cancel", "revoke", "stale-result"] as const)(
   "%s while final reviewer read is held cannot restore review or enter native qualification",

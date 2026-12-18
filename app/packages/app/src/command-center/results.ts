@@ -1,10 +1,12 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   type MatchClass,
   scoreMatch,
   textFieldsMatchClass,
   tokenizeQuery,
 } from "@getpaseo/protocol/search/text-match";
-import type { CommandCenterContribution } from "./contributions";
+import type { ShortcutKey } from "@/utils/format-shortcut";
+import type { CommandCenterContribution, CommandCenterIcon } from "./contributions";
 import type { CommandCenterListMetrics } from "./list-metrics";
 
 /** Sections pinned above every contribution section. */
@@ -13,6 +15,8 @@ export const LEADING_SECTION_BAND = -1;
 export const CONTRIBUTION_SECTION_BAND = 0;
 /** Sections pinned below every contribution section regardless of match quality. */
 export const PINNED_SECTION_BAND = 1;
+/** Archived results, strictly below all local sections in the order they were placed. */
+export const REMOTE_SECTION_BAND = 2;
 
 /** Every query token matched something the user can read on the row. */
 const VISIBLE_FIELD_RANK = 0;
@@ -98,6 +102,8 @@ export interface CommandCenterWorkspaceResult {
   run(): void;
   /** Opens the workspace on this agent's tab. */
   openAgent(agentId: string): void;
+  /** Restores an archived workspace without opening it. Present for archived rows. */
+  unarchive?(): Promise<void>;
 }
 
 export interface CommandCenterFileResult {
@@ -106,6 +112,29 @@ export interface CommandCenterFileResult {
   filePath: string;
   title: string;
   subtitle: string;
+  run(): void;
+}
+
+export interface CommandCenterArchivedAgentResult {
+  kind: "archived-agent";
+  id: string;
+  serverId: string;
+  workspaceId: string;
+  agentId: string;
+  provider: string;
+  title: string;
+  activityAt: Date;
+  run(): void;
+}
+
+/** A row that shows more of the archive. Selecting it changes the list and keeps it open. */
+export interface CommandCenterShowAllResult {
+  kind: "show-all";
+  id: string;
+  title: string;
+  icon: CommandCenterIcon;
+  shortcutKeys?: ShortcutKey[][];
+  testId: string;
   run(): void;
 }
 
@@ -121,7 +150,9 @@ export interface CommandCenterContributionResult {
 export type CommandCenterResult =
   | CommandCenterWorkspaceResult
   | CommandCenterFileResult
-  | CommandCenterContributionResult;
+  | CommandCenterArchivedAgentResult
+  | CommandCenterContributionResult
+  | CommandCenterShowAllResult;
 
 export interface CommandCenterResultSection {
   id: string;
@@ -247,7 +278,8 @@ function contributionSearchFields(
 /** How many lines of text the row draws, which decides its height. */
 function resultLineCount(result: CommandCenterResult): 1 | 2 | 3 {
   if (result.kind === "workspace") return result.matchedAgent ? 3 : 2;
-  if (result.kind === "file") return 1;
+  if (result.kind === "archived-agent") return 2;
+  if (result.kind === "file" || result.kind === "show-all") return 1;
   const presentation = result.contribution.presentation;
   return presentation.kind === "action" && presentation.subtitle ? 2 : 1;
 }

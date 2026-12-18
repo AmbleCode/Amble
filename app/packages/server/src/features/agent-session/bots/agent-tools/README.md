@@ -14,6 +14,14 @@ used only when the user explicitly provides it. Use ordinary agent tools with th
 returned agent ID for updates, follow-ups, status, activity, cancellation, closure
 and archiving.
 
+`list_bots` also returns `otherComputers`: the Bots on the owner's other connected computers
+(`other-computers.ts`). It asks as the calling agent through the cross-computer bridge
+(`features/cross-host`), so the desktop app must be open, the other computer connected, and the
+`cross_host_agent` tool enabled. The desktop app reads each computer's Bot labels and saved Bots
+document; project Coordinators are not listed. Work goes to a listed Bot with `cross_host_agent`
+send; `handoff_to_bot` and the other Bot tools stay on this computer. A computer that could not be
+read is reported as unavailable, never as having no Bots.
+
 `list_bot_assignments`, `assign_bot` and `remove_bot` manage Chords
 metadata through the host-owned `bot.bots` document (`../bot-sync`).
 Assignment only references Projects, Spaces and bots that already exist there and
@@ -30,6 +38,12 @@ changes only the icon, never access. `petId: null` clears it. The same generatio
 write as assignment applies, and `mascot` is already projected away for peers without the
 pet library (`downgradeMascots`).
 
+Only `create_bot` writes the descriptor label. A Bot made in the app has none, so the host reads
+which chats are Bots from this computer's runtime enrollment and the owner-made chats in the Bots
+document (`recorded-bots.ts`, the same rule `space-access-follow.ts` uses). Those chats are listed,
+may use the Bot-only tools and are refused the owner-only ones; a listed Bot shows once. A Bot kept
+on another computer is never listed: each computer has its own Bots document.
+
 A project Coordinator started from the Bots screen is an ordinary agent without the descriptor label; the host
 knows it from the owner's Bots document (`../coordinator`) and treats it as a Bot caller: the Bot-only tools accept it,
 owner-only tools and `create_bot` refuse it, and `get_project_team` reads its own project's team. See
@@ -38,7 +52,7 @@ owner-only tools and `create_bot` refuse it, and `get_project_team` reads its ow
 Projects are grouping metadata, not access (ADR-0118). `manage_bots_project`,
 `manage_bots_project_members` and `get_bots_project` let a Bot create a project,
 manage one it belongs to, add or remove Bots it can already access, and read project
-status. A Bot sees only projects it belongs to. A creator joins its own project.
+status. A Bot sees only projects it belongs to (a Coordinator also reads the one it coordinates). A creator joins its own project.
 Space creation, a project's Space association and Space authorization stay owner-only
 and owner-approved; `manage_bots_space` and any Space field on `assign_bot` are
 refused for a Bot. `manage_bots_space` has a `delete` action: it removes the

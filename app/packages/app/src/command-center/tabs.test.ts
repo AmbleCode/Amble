@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   availableCommandCenterTabs,
@@ -18,21 +19,35 @@ function walk(available: readonly CommandCenterTab[], direction: "next" | "previ
 }
 
 describe("command center tabs", () => {
-  it("walks All, Workspaces, Files, Actions in a workspace and wraps", () => {
-    expect(walk(IN_WORKSPACE, "next")).toEqual(["all", "workspaces", "files", "actions", "all"]);
+  it("walks All, Workspaces, Archived, Files, Actions in a workspace and wraps", () => {
+    expect(walk(IN_WORKSPACE, "next")).toEqual([
+      "all",
+      "workspaces",
+      "archived",
+      "files",
+      "actions",
+      "all",
+    ]);
     expect(walk(IN_WORKSPACE, "previous")).toEqual([
       "all",
       "actions",
       "files",
+      "archived",
       "workspaces",
       "all",
     ]);
   });
 
   it("offers no Files tab outside a workspace, and Tab skips it", () => {
-    expect(NO_WORKSPACE).toEqual(["all", "workspaces", "actions"]);
-    expect(walk(NO_WORKSPACE, "next")).toEqual(["all", "workspaces", "actions", "all"]);
-    expect(walk(NO_WORKSPACE, "previous")).toEqual(["all", "actions", "workspaces", "all"]);
+    expect(NO_WORKSPACE).toEqual(["all", "workspaces", "archived", "actions"]);
+    expect(walk(NO_WORKSPACE, "next")).toEqual(["all", "workspaces", "archived", "actions", "all"]);
+    expect(walk(NO_WORKSPACE, "previous")).toEqual([
+      "all",
+      "actions",
+      "archived",
+      "workspaces",
+      "all",
+    ]);
   });
 
   it("opens a requested tab only when it is on offer", () => {

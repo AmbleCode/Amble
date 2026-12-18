@@ -9,6 +9,8 @@ import type {
 } from "@getpaseo/protocol/bot-owner-approvals";
 import { Button } from "@/components/ui/button";
 import { ApprovalAnswerGroup, type ApprovalAnswer } from "./answer-group";
+import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
+import { approvalArrivalGuard, useApprovalArmed } from "@/features/safety/approval-arrival";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import type { Theme } from "@/styles/theme";
 import { requestBotsOwnerApprovals, supportsBotsOwnerApprovals } from "../host-capabilities";
@@ -39,9 +41,10 @@ const sharedReads = new Map<
 function readApprovals(serverId: string): Promise<readonly BotOwnerApprovalRow[]> {
   const cached = sharedReads.get(serverId);
   if (cached && Date.now() - cached.at < SHARED_READ_MS) return cached.read;
-  const read = requestBotsOwnerApprovals(serverId, { action: "list" }).then(
-    (result) => result.approvals,
-  );
+  const read = requestBotsOwnerApprovals(serverId, { action: "list" }).then((result) => {
+    for (const row of result.approvals) approvalArrivalGuard.noteKnown(`bot-approval:${row.id}`);
+    return result.approvals;
+  });
   sharedReads.set(serverId, { at: Date.now(), read });
   // A failed read must not be served again.
   read.catch(() => {
@@ -109,6 +112,9 @@ export function OwnerApprovalCard({
   const state = resolveOwnerApprovalState({ request, intent, rows, readFailed, decided, now });
   const pendingId = state.kind === "pending" ? state.row.id : null;
   const polling = active && ownerApprovalNeedsPolling(state);
+  const armed = useApprovalArmed(pendingId ? `bot-approval:${pendingId}` : null, {
+    surface: `owner-card:${serverId}:${cardKey}`,
+  });
 
   useEffect(() => {
     if (!supportsBotsOwnerApprovals(serverId)) {
@@ -126,7 +132,7 @@ export function OwnerApprovalCard({
 
   const decide = useCallback(
     async (decision: "approve" | "decline", answer?: BotOwnerApprovalAnswer) => {
-      if (!pendingId) return;
+      if (!pendingId || !armed) return;
       setBusy(true);
       setError(null);
       try {
@@ -141,6 +147,7 @@ export function OwnerApprovalCard({
         setRows(result.approvals);
         setAnswerChoice(answer ?? null);
         setDecided(result.outcome === "approved" ? "approved" : "declined");
+        void dismissChatNotifications({ serverId, agentId });
       } catch (caught) {
         setError(failureCode(caught, "BOT_OWNER_APPROVAL_UNAVAILABLE"));
         // A stale or expired request is gone from the host; show what it says now.
@@ -149,7 +156,7 @@ export function OwnerApprovalCard({
         setBusy(false);
       }
     },
-    [serverId, pendingId, refresh],
+    [serverId, agentId, pendingId, armed, refresh],
   );
   const approve = useCallback(() => void decide("approve", "once"), [decide]);
   const decline = useCallback(() => void decide("decline"), [decide]);
@@ -238,6 +245,7 @@ export function OwnerApprovalCard({
               <ApprovalAnswerGroup
                 choices={offered}
                 busy={busy}
+                held={!armed}
                 onAnswer={pick}
                 testIdPrefix="owner-approval-answer"
                 hints={false}
@@ -245,10 +253,10 @@ export function OwnerApprovalCard({
               />
             ) : (
               <>
-                <Button size="sm" disabled={busy} onPress={approve}>
+                <Button size="sm" disabled={busy || !armed} onPress={approve}>
                   {t("botsActions.approve")}
                 </Button>
-                <Button size="sm" variant="secondary" disabled={busy} onPress={decline}>
+                <Button size="sm" variant="secondary" disabled={busy || !armed} onPress={decline}>
                   {t("botsActions.decline")}
                 </Button>
               </>

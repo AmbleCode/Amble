@@ -72,7 +72,11 @@ test("preview and startup output share a tab row with the site selected", async 
   try {
     await page.goto(buildHostWorkspaceRoute(getServerId(), workspace.workspaceId));
     await waitForWorkspaceTabsVisible(page);
-    await page.getByTestId("workspace-preview-picker").click();
+    // A workspace opens on a blank New tab, which the preview would replace. Start the chat the
+    // preview sits beside.
+    await page.getByTestId("workspace-new-tab-agent").filter({ visible: true }).first().click();
+    await page.getByTestId("workspace-header-menu-trigger").click();
+    await page.getByTestId("workspace-header-previews").click();
     await page.getByRole("button", { name: "Development", exact: true }).click();
     await page.getByRole("button", { name: "Run set", exact: true }).click();
     await expect(page.getByTestId("preview-starting").filter({ visible: true })).toBeVisible({
@@ -85,7 +89,8 @@ test("preview and startup output share a tab row with the site selected", async 
       .locator('[data-testid^="workspace-tab-browser_"]')
       .filter({ visible: true });
     await expect(loadingTabs).toHaveCount(2);
-    // The preview is on the left before any healthy app document exists.
+    // The preview opens as an ordinary tab beside the chat's tab, with no split, before any
+    // healthy app document exists.
     const previewRow = loadingTabs
       .first()
       .locator('xpath=ancestor::*[@data-testid="workspace-tabs-row"]')
@@ -102,7 +107,8 @@ test("preview and startup output share a tab row with the site selected", async 
     const conversationBounds = await conversationRow.boundingBox();
     expect(previewBounds).not.toBeNull();
     expect(conversationBounds).not.toBeNull();
-    expect(previewBounds!.x + previewBounds!.width).toBeLessThanOrEqual(conversationBounds!.x + 2);
+    expect(previewBounds).toEqual(conversationBounds);
+    await expect(page.getByTestId("workspace-tabs-row").filter({ visible: true })).toHaveCount(1);
     await page.screenshot({ path: testInfo.outputPath("desktop-preview-loading.png") });
     const startingScripts = (await workspace.client.listWorkspaceScripts(workspace.workspaceId))
       .scripts!;

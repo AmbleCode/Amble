@@ -12,24 +12,37 @@ import { ar as paseoAr } from "@/i18n/resources/ar";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentMemoryResources } from "@/i18n/resources/agent-memory";
+import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
 import { documentToolsResources } from "@/i18n/resources/document-tools";
+import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { failedReplyResources } from "@/i18n/resources/failed-reply";
+import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { secureKeysResources } from "@/i18n/resources/secure-keys";
+import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { deviceListResources } from "@/i18n/resources/device-list";
 import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
 import { quickAccessResources } from "@/i18n/resources/quick-access";
 import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
+import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -40,22 +53,34 @@ export const arDelta = {
   voicePreview: voicePreviewResources.ar,
   botsHeadings: botsHeadingsResources.ar,
   replySpeed: replySpeedResources.ar,
+  failedReply: failedReplyResources.ar,
+  builtInTools: builtInToolsResources.ar,
+  agentLimit: agentLimitResources.ar,
+  secureKeys: secureKeysResources.ar,
+  agentReplyDelivery: agentReplyDeliveryResources.ar,
   connectionUsage: connectionUsageResources.ar,
+  deviceList: deviceListResources.ar,
   quickAccess: quickAccessResources.ar,
   cloudUsage: cloudUsageResources.ar,
   modelCatalogue: modelCatalogueResources.ar,
   reactions: messageReactionsResources.ar,
   computerControl: computerControlResources.ar,
+  phone: phoneActionsResources.ar,
   appBadge: appBadgeResources.ar,
+  desktopBackground: desktopBackgroundResources.ar,
   desktopKeyBar: desktopKeyBarResources.ar,
+  appBackground: appBackgroundResources.ar,
   recoveredDatabase: recoveredDatabaseResources.ar,
   shareIn: shareInResources["ar"],
   sharedChat: sharedChatResources["ar"],
   dangerousCommands: dangerousCommandsResources["ar"],
+  sandboxTools: sandboxToolsResources["ar"],
   agentProtections: agentProtectionsResources["ar"],
+  agentMemory: agentMemoryResources["ar"],
   credentialPool: credentialPoolResources["ar"],
   heartbeatTiming: heartbeatTimingResources.ar,
   documentTools: documentToolsResources.ar,
+  sideChat: sideChatResources.ar,
   projectRemovalSchedules: projectRemovalSchedulesResources["ar"],
   devices: {
     relayPaidHint: "بريميوم وما فوق. تتصل الخطة المجانية عبر شبكتك المحلية أو Tailscale.",
@@ -63,6 +88,8 @@ export const arDelta = {
   composer: {
     clientCommands: {
       togglePet: "إظهار الحيوان الأليف العائم أو إخفاؤه",
+      skillLibrary: "تصفح المهارات الجاهزة وأضفها إلى وكلائك",
+      delegate: "سلّم هذه الدردشة إلى بوت آخر",
       hatchPet: "استنساخ حيوان أليف جديد من وصف",
     },
   },
@@ -115,6 +142,26 @@ export const arDelta = {
     host: {
       skills: {
         uninstallMessage: "يزيل جميع مهارات تنسيق Amble من ~/.agents ، ~/.claude ، ~/.codex.",
+        library: {
+          title: "مكتبة المهارات",
+          intro: "مهارات جاهزة لوكلائك. لا تعمل أي مهارة حتى تضيفها.",
+          builtIn: "مدمجة",
+          optional: "اختيارية",
+          add: "إضافة",
+          view: "عرض",
+          hide: "إخفاء",
+          needsHermes: "تتطلب تثبيت Hermes Agent.",
+          confirmTitle: "إضافة {{name}}؟",
+          confirmMessage:
+            "سيتمكن وكلاؤك على {{computer}} من استخدام هذه المهارة. لا يُحمَّل سوى اسمها ووصفها حتى تُستخدم.",
+          confirmScripts: "تتضمن سكربتات يمكن لوكلائك تشغيلها.",
+          conflict: "لديك بالفعل مهارة باسم {{name}}. لم يتغير شيء.",
+          addedToast: "تمت إضافة {{name}}. ابدأ محادثة جديدة واكتب ‎/{{name}}.",
+          addFailed: "تعذرت إضافة {{name}}.",
+          removeMessage: "لن يرى وكلاؤك هذه المهارة. تبقى الملفات التي عدلتها.",
+          removeFailed: "تعذرت إزالة {{name}}.",
+          loadFailed: "تعذر تحميل مكتبة المهارات.",
+        },
         catalog: {
           title: "Skills",
           scope:
@@ -193,21 +240,24 @@ const arBase = mergeResources(paseoAr, arDelta);
 export const ar: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(arBase, arLocalePorted), arPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      arNavPorted,
       mergeResources(
-        arWiringPorted,
+        mergeResources(mergeResources(arBase, arLocalePorted), arPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        arNavPorted,
         mergeResources(
-          mergeResources(arRestored, {
-            settings: { host: { orchestration: arOrchestrationPorted } },
-          }),
-          arRepositoryPorted,
+          arWiringPorted,
+          mergeResources(
+            mergeResources(arRestored, {
+              settings: { host: { orchestration: arOrchestrationPorted } },
+            }),
+            arRepositoryPorted,
+          ),
         ),
       ),
     ),
+    archivedViewResources.ar,
   ),
 );
 

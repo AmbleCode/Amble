@@ -22,6 +22,7 @@ import {
   isConnectorListed,
   isSafeConnectorUrl,
 } from "./catalog.js";
+import { deviceSignInFromEnv, type DeviceSignInLookup } from "./device-sign-in.js";
 import type { ConnectorAccountRecord, ConnectorAccountStore } from "./store.js";
 import {
   ConnectorToolsError,
@@ -61,10 +62,14 @@ export interface ConnectorsServiceDeps {
   registry: ConnectorsRegistryPort;
   /** Absent when the host cannot sign in to remote servers; OAuth connectors then fail closed. */
   oauth?: Pick<McpOauthService, "start" | "status" | "disconnect" | "authorizationHeader"> &
-    Partial<Pick<McpOauthService, "hasClient">>;
+    Partial<Pick<McpOauthService, "hasClient" | "startDevice" | "devicePrompt">>;
+  /** Injected in tests. The default reads Amble's own registrations. */
+  deviceSignIn?: DeviceSignInLookup;
   /** Injected in tests. The default is the ADR-0150 guarded fetch (https, pinned address). */
   fetch?: ConnectorsFetch;
   now?: () => number;
+  /** Whether the plan lets this computer connect a new app. */
+  planAllows?: () => boolean;
   /** The agent manager's captured launches (ADR-0333). Absent: agent apps are unavailable. */
   agents?: ConnectorAgentManagerView;
   /** Injected in tests. The default is the reviewed `tools/list` reader (ADR-0334). */
@@ -80,6 +85,8 @@ export interface ConnectorConnectInput {
   callbackPort?: number;
   /** Sign in with the client this host kept, instead of a typed one. */
   reuseClient?: boolean;
+  /** Sign in with a short code against Amble's own app registration. */
+  deviceSignIn?: boolean;
 }
 
 export interface ConnectorActionResult {
@@ -137,12 +144,14 @@ export class ConnectorsService {
   private readonly now: () => number;
   private readonly fetch: ConnectorsFetch;
   private readonly listTools: ConnectorToolLister;
+  private readonly deviceSignIn: DeviceSignInLookup;
   private toolListings = 0;
 
   constructor(private readonly deps: ConnectorsServiceDeps) {
     this.now = deps.now ?? Date.now;
     this.fetch = deps.fetch ?? (guardedFetch as unknown as ConnectorsFetch);
     this.listTools = deps.listTools ?? readConnectorTools;
+    this.deviceSignIn = deps.deviceSignIn ?? deviceSignInFromEnv(process.env);
   }
 
   /** The listed apps, and any hidden app this computer still holds a connection to. */
@@ -227,6 +236,7 @@ export class ConnectorsService {
    * sign-in is used as the agent would use it and never returned.
    */
   async tools(connectorId: string): Promise<{ tools: ConnectorToolSummary[]; partial: boolean }> {
+    this.assertPlan();
     const definition = this.definition(connectorId);
     const record = await this.requireRecord(connectorId);
     const name = record.managedServerName;
@@ -240,17 +250,20 @@ export class ConnectorsService {
     // The reviewed reader speaks streamable HTTP only.
     if (entry.type !== "http") throw new ConnectorToolsError(codes.TOOLS_UNSUPPORTED);
     const headers: Record<string, string> = { ...entry.headers };
+    this.assertPlan();
     if (record.authKind === "oauth2") {
       const header = await this.deps.oauth?.authorizationHeader(name, undefined, entry.url);
       if (!header) throw new ConnectorToolsError(codes.TOOLS_AUTHENTICATION);
       headers.Authorization = header;
     }
+    this.assertPlan();
     if (this.toolListings >= 2) throw new ConnectorToolsError(codes.TOOLS_LIMIT);
     this.toolListings += 1;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10_000);
     try {
       const result = await this.listTools({ url: entry.url, headers }, controller.signal);
+      this.assertPlan();
       return summarizeConnectorTools({ ...result, secrets: Object.values(headers) });
     } finally {
       clearTimeout(timer);
@@ -259,8 +272,13 @@ export class ConnectorsService {
     }
   }
 
+  private assertPlan(): void {
+    if (this.deps.planAllows?.() === false) throw new ConnectorsError(codes.PLAN_REQUIRED);
+  }
+
   async connect(input: ConnectorConnectInput): Promise<ConnectorActionResult> {
     const definition = this.definition(input.connectorId);
+    this.assertPlan();
     // A hidden app takes no new connection; a saved one can still sign in or replace its key.
     if (
       !isConnectorListed(definition.id) &&
@@ -274,8 +292,10 @@ export class ConnectorsService {
   }
 
   async test(connectorId: string): Promise<ConnectorActionResult> {
+    this.assertPlan();
     const definition = this.definition(connectorId);
     const record = await this.requireRecord(connectorId);
+    this.assertPlan();
     if (record.authKind === "oauth2") {
       const status = await this.oauthStatus(definition, record);
       const verified = status.state === "connected";
@@ -333,8 +353,10 @@ export class ConnectorsService {
 
   /** Force an OAuth refresh now. Key-auth accounts have nothing to refresh. */
   async refresh(connectorId: string): Promise<ConnectorActionResult> {
+    this.assertPlan();
     const definition = this.definition(connectorId);
     const record = await this.requireRecord(connectorId);
+    this.assertPlan();
     if (record.authKind !== "oauth2") {
       const next = { ...record, lastTestedAt: this.now() };
       await this.deps.accounts.set(next);
@@ -428,20 +450,18 @@ export class ConnectorsService {
     const serverUrl = definition.endpoint.url;
     // A typed client wins; `reuseClient` asks for the one the OAuth service kept.
     const reuse = !input.clientId && input.reuseClient === true;
-    if (definition.requiresOwnOAuthClient && !input.clientId) {
-      const kept = reuse && (await oauth.hasClient?.(name, serverUrl));
-      if (!kept) throw new ConnectorsError(codes.OAUTH_CLIENT_REQUIRED);
-    }
+    const startDevice = input.deviceSignIn ? this.deviceStart(definition, name, serverUrl) : null;
+    if (!startDevice) await this.assertOauthClient(definition, input, name, serverUrl);
     const previous = await this.deps.accounts.get(definition.id);
     const clientId = input.clientId ?? (reuse ? previous?.clientId : undefined);
-    this.ensureManagedServer(definition, name);
-    let status: McpOauthStatus;
-    try {
-      status = await oauth.start(oauthStartInput(name, serverUrl, definition.scopes, input, reuse));
-    } catch (error) {
-      if (!previous?.managedServerName) this.deps.registry.write({ removeServers: [name] });
-      throw error;
-    }
+    const status = await this.startManagedOauth(
+      definition,
+      serverUrl,
+      input,
+      reuse,
+      previous,
+      startDevice,
+    );
     const record: ConnectorAccountRecord = {
       connectorId: definition.id,
       authKind: "oauth2",
@@ -458,6 +478,64 @@ export class ConnectorsService {
       ok: status.state !== "failed",
       ...(status.state === "failed" ? { diagnostic: this.oauthDiagnostic(status) } : {}),
     };
+  }
+
+  private async assertOauthClient(
+    definition: ConnectorDefinition,
+    input: ConnectorConnectInput,
+    name: string,
+    serverUrl: string,
+  ): Promise<void> {
+    if (!definition.requiresOwnOAuthClient || input.clientId) return;
+    const kept =
+      input.reuseClient === true && (await this.deps.oauth?.hasClient?.(name, serverUrl));
+    if (!kept) throw new ConnectorsError(codes.OAUTH_CLIENT_REQUIRED);
+  }
+
+  /** A short-code sign-in for this app, or a refusal when the host has no registration for it. */
+  private deviceStart(
+    definition: ConnectorDefinition,
+    name: string,
+    serverUrl: string,
+  ): () => Promise<McpOauthStatus> {
+    const oauth = this.deps.oauth;
+    const device = this.deviceSignIn(definition.id);
+    if (!device || !oauth?.startDevice) throw new ConnectorsError(codes.OAUTH_UNAVAILABLE);
+    const start = oauth.startDevice.bind(oauth);
+    return () => start({ name, serverUrl, client: device.client });
+  }
+
+  private async startManagedOauth(
+    definition: ConnectorDefinition,
+    serverUrl: string,
+    input: ConnectorConnectInput,
+    reuse: boolean,
+    previous: ConnectorAccountRecord | null | undefined,
+    startDevice: (() => Promise<McpOauthStatus>) | null,
+  ): Promise<McpOauthStatus> {
+    const oauth = this.deps.oauth;
+    if (!oauth) throw new ConnectorsError(codes.OAUTH_UNAVAILABLE);
+    const name = managedServerName(definition.id);
+    // A saved key header would win over the sign-in token at launch, so it goes with the key.
+    const replacedKey =
+      previous?.authKind === "api-key" || previous?.authKind === "bearer-token" ? previous : null;
+    this.ensureManagedServer(
+      definition,
+      name,
+      undefined,
+      undefined,
+      replacedKey ? keyHeaderName(definition) : undefined,
+    );
+    try {
+      return await (startDevice
+        ? startDevice()
+        : oauth.start(oauthStartInput(name, serverUrl, definition.scopes, input, reuse)));
+    } catch (error) {
+      if (!previous?.managedServerName) this.deps.registry.write({ removeServers: [name] });
+      else if (replacedKey?.key)
+        this.ensureManagedServer(definition, name, replacedKey.key, replacedKey.authKind);
+      throw error;
+    }
   }
 
   private async connectWithKey(
@@ -500,6 +578,7 @@ export class ConnectorsService {
     name: string,
     key?: string,
     authKind?: ConnectorAuthKind,
+    dropHeader?: string,
   ): void {
     if (definition.endpoint.kind !== "mcp") throw new ConnectorsError(codes.UNAVAILABLE);
     const registry = this.deps.registry.read();
@@ -514,6 +593,12 @@ export class ConnectorsService {
       resolvedHeaders = { [keyHeaderName(definition)]: headerValue(definition, key) };
     } else if (existing && (existing.type === "http" || existing.type === "sse")) {
       resolvedHeaders = existing.headers;
+      if (resolvedHeaders && dropHeader) {
+        const kept = Object.entries(resolvedHeaders).filter(
+          ([header]) => header.toLowerCase() !== dropHeader.toLowerCase(),
+        );
+        resolvedHeaders = kept.length > 0 ? Object.fromEntries(kept) : undefined;
+      }
     }
     const result = this.deps.registry.write({
       servers: {
@@ -587,6 +672,7 @@ export class ConnectorsService {
         verified: false,
         keySaved: false,
         managedServer: false,
+        ...this.deviceSummary(definition, null),
       };
     }
     let state = record.state;
@@ -617,6 +703,25 @@ export class ConnectorsService {
       ...(record.clientId ? { clientId: record.clientId } : {}),
       ...(clientReusable !== undefined ? { clientReusable } : {}),
       ...(record.callbackPort !== undefined ? { callbackPort: record.callbackPort } : {}),
+      ...this.deviceSummary(definition, record),
+    };
+  }
+
+  /** Nothing at all for an app without a configured registration, so the option stays hidden. */
+  private deviceSummary(
+    definition: ConnectorDefinition,
+    record: ConnectorAccountRecord | null,
+  ): Partial<ConnectorAccountSummary> {
+    const device = this.deps.oauth?.startDevice ? this.deviceSignIn(definition.id) : null;
+    if (!device) return {};
+    const prompt = record?.managedServerName
+      ? this.deps.oauth?.devicePrompt?.(record.managedServerName)
+      : null;
+    return {
+      deviceSignIn: {
+        ...(device.installUrl ? { installUrl: device.installUrl } : {}),
+        ...(prompt ? { prompt } : {}),
+      },
     };
   }
 }

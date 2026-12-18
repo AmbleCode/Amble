@@ -76,15 +76,6 @@ export function BotsUtilityPage({
       }),
     [back, openConnections],
   );
-  const manageConnections = useMemo(
-    () =>
-      actions.computerConnections &&
-      (() => {
-        back();
-        actions.computerConnections?.();
-      }),
-    [back, actions],
-  );
   return (
     <AdaptiveModalSheet
       visible
@@ -120,7 +111,6 @@ export function BotsUtilityPage({
             actions={actions}
             active={active}
             onOpenConnections={chooseConnections}
-            onManageConnections={manageConnections}
             onClearChatLinks={clearChatLinks}
           />
         )}

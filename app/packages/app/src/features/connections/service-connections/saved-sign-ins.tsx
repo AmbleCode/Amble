@@ -39,19 +39,13 @@ function SavedSignInRow({ login, onForget }: SavedSignInRowProps) {
   );
 }
 
-/**
- * Sign-ins the person chose to remember when an agent asked them to sign in to a site.
- * Passwords never leave the host; this list shows the site and username only.
- */
-export function SavedSignIns({ serverId }: { serverId: string }) {
+/** The computer's saved sign-ins: site and username only. Shared with the Connected list. */
+export function useSiteLogins(serverId: string) {
   const { t } = useTranslation();
   const visible = usePanelVisible();
   const client = useHostRuntimeClient(serverId);
   const isConnected = useHostRuntimeIsConnected(serverId);
   const supported = useHostFeature(serverId, "siteLogins");
-  const queryClient = useQueryClient();
-  const [failed, setFailed] = useState(false);
-
   const query = useFetchQuery({
     queryKey: savedSignInsQueryKey(serverId),
     enabled: Boolean(visible && client && isConnected && supported),
@@ -62,6 +56,18 @@ export function SavedSignIns({ serverId }: { serverId: string }) {
       return (await client.listSiteLogins()).logins;
     },
   });
+  return { client, supported, query };
+}
+
+/**
+ * Sign-ins the person chose to remember when an agent asked them to sign in to a site.
+ * Passwords never leave the host; this list shows the site and username only.
+ */
+export function SavedSignIns({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
+  const { client, supported, query } = useSiteLogins(serverId);
+  const queryClient = useQueryClient();
+  const [failed, setFailed] = useState(false);
 
   const forget = useCallback(
     async (origin: string) => {

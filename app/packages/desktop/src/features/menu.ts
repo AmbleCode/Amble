@@ -109,6 +109,7 @@ export function buildApplicationMenuTemplate(
   options: ApplicationMenuOptions,
   capturing: boolean,
   platform = process.platform,
+  reserveCtrlR = false,
 ): Electron.MenuItemConstructorOptions[] {
   const isMac = platform === "darwin";
   const zoomEnabled = !capturing;
@@ -189,7 +190,7 @@ export function buildApplicationMenuTemplate(
         { type: "separator" },
         {
           label: "Reload",
-          accelerator: "CmdOrCtrl+R",
+          ...(!isMac && reserveCtrlR ? {} : { accelerator: "CmdOrCtrl+R" }),
           click: withBrowserWindow((win) => {
             reloadActiveBrowserOrWindow({
               win,
@@ -237,11 +238,17 @@ export function buildApplicationMenuTemplate(
 
 let applicationMenuOptions: ApplicationMenuOptions | null = null;
 let capturingShortcut = false;
+let reserveCtrlR = false;
 
 function rebuildApplicationMenu(): void {
   if (!applicationMenuOptions) return;
   const menu = Menu.buildFromTemplate(
-    buildApplicationMenuTemplate(applicationMenuOptions, capturingShortcut),
+    buildApplicationMenuTemplate(
+      applicationMenuOptions,
+      capturingShortcut,
+      process.platform,
+      reserveCtrlR,
+    ),
   );
   Menu.setApplicationMenu(menu);
 }
@@ -291,6 +298,14 @@ export function setupApplicationMenu(options: ApplicationMenuOptions): void {
     rebuildApplicationMenu();
   });
 
+  ipcMain.handle("paseo:menu:set-reserve-ctrl-r", (event, reserved?: boolean) => {
+    if (!options.isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
+    const next = reserved === true;
+    if (reserveCtrlR === next) return;
+    reserveCtrlR = next;
+    rebuildApplicationMenu();
+  });
+
   // If the renderer reloads mid-capture (e.g. Cmd+R) the renderer-side effect
   // never gets to send `false`, so reset the flag from the main process when a
   // main window finishes loading. Workspace browser webviews are not
@@ -301,8 +316,9 @@ export function setupApplicationMenu(options: ApplicationMenuOptions): void {
     if (win.webContents.isOffscreen()) return;
     win.webContents.on("did-finish-load", () => {
       void syncHostInterfaceZoom(win);
-      if (!capturingShortcut) return;
+      if (!capturingShortcut && !reserveCtrlR) return;
       capturingShortcut = false;
+      reserveCtrlR = false;
       rebuildApplicationMenu();
     });
   });

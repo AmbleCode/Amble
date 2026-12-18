@@ -1,7 +1,11 @@
 import { expect, test } from "vitest";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
+import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import type { ServerInfoStatusPayload } from "./websocket-server.js";
-import { createServerInfoSessionStub } from "./test-utils/server-info-session.js";
+import {
+  createServerInfoConnectionStub,
+  createServerInfoSessionStub,
+} from "./test-utils/server-info-session.js";
 
 const lanOffer = {
   kind: "amble-owner-lan-v1" as const,
@@ -15,17 +19,18 @@ function serverInfo(): ServerInfoStatusPayload {
   stub.serverId = "server-test";
   stub.daemonVersion = "0.0.0-test";
   stub.daemonConfigStore = { get: () => ({}) };
+  stub.passwordStore = new DaemonPasswordStore();
   stub.serverCapabilities = {};
   stub.sharedQueueStaging = { available: true, imagesAvailable: false };
   stub.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   stub.authenticatedRoutes = () => ({ authenticatedLanOffer: lanOffer });
   return (
     VoiceAssistantWebSocketServer.prototype as unknown as {
-      buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
+      buildServerInfoStatusPayload(connection: unknown): ServerInfoStatusPayload;
     }
   ).buildServerInfoStatusPayload.call(
     stub,
-    createServerInfoSessionStub({
+    createServerInfoConnectionStub({
       getPermissions: () => ["daemon.manage"],
       allowsPermission: (permission: string) => permission === "daemon.manage",
     }),
@@ -49,6 +54,7 @@ test.each([
     stub.serverId = "server-test";
     stub.daemonVersion = "0.0.0-test";
     stub.daemonConfigStore = { get: () => ({}) };
+    stub.passwordStore = new DaemonPasswordStore();
     stub.serverCapabilities = {};
     stub.sharedQueueStaging = { available: true, imagesAvailable: false };
     stub.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
@@ -57,9 +63,9 @@ test.each([
     const build = (session: unknown) =>
       (
         VoiceAssistantWebSocketServer.prototype as unknown as {
-          buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
+          buildServerInfoStatusPayload(connection: unknown): ServerInfoStatusPayload;
         }
-      ).buildServerInfoStatusPayload.call(stub, session);
+      ).buildServerInfoStatusPayload.call(stub, { session });
     const session = createServerInfoSessionStub({
       getPermissions: () => permissions as never,
       allowsPermission: (permission: string) => permissions.includes(permission),
@@ -95,17 +101,18 @@ test.each([
       stub.serverId = "server-test";
       stub.daemonVersion = "0.0.0-test";
       stub.daemonConfigStore = { get: () => ({}) };
+      stub.passwordStore = new DaemonPasswordStore();
       stub.serverCapabilities = {};
       stub.sharedQueueStaging = { available: true, imagesAvailable: false };
       stub.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
       stub.recoveredDatabase = notice;
       return (
         VoiceAssistantWebSocketServer.prototype as unknown as {
-          buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
+          buildServerInfoStatusPayload(connection: unknown): ServerInfoStatusPayload;
         }
       ).buildServerInfoStatusPayload.call(
         stub,
-        createServerInfoSessionStub({
+        createServerInfoConnectionStub({
           getPermissions: () => permissions as never,
           allowsPermission: (permission: string) => permissions.includes(permission),
         }),

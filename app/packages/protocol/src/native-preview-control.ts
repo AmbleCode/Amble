@@ -179,6 +179,14 @@ export const NativePreviewRequirementSchema = z
     detail: z.string().max(512),
   })
   .strict();
+export const NativePreviewDeviceSchema = z
+  .object({
+    id: boundedId,
+    platform,
+    label: boundedText,
+  })
+  .strict();
+export type NativePreviewDevice = z.infer<typeof NativePreviewDeviceSchema>;
 export const NativePreviewPhaseSchema = z.enum([
   "preparing",
   "downloading",
@@ -491,6 +499,7 @@ export const NativePreviewControlRequestSchema = z
       z.object({ kind: z.literal("project-prepare"), platform }).strict(),
       z.object({ kind: z.literal("project-status") }).strict(),
       z.object({ kind: z.literal("project-cancel") }).strict(),
+      z.object({ kind: z.literal("devices") }).strict(),
       z.object({ kind: z.literal("status") }).strict(),
       z.object({ kind: z.literal("stop") }).strict(),
       z.object({ kind: z.literal("close") }).strict(),
@@ -544,6 +553,7 @@ const successResult = z
       })
       .strict()
       .optional(),
+    devices: z.array(NativePreviewDeviceSchema).max(32).optional(),
   })
   .strict();
 export const NativePreviewControlResponseSchema = z

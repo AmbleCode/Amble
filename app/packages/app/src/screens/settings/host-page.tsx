@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { AgentLimitRow } from "@/features/queueing/agent-limit/settings-row";
 import {
   ArrowDown,
   ArrowUp,
@@ -12,7 +13,7 @@ import {
   ChevronRight,
 } from "lucide-react-native";
 import type { TFunction } from "i18next";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { Alert, Pressable, Text, View } from "react-native";
@@ -63,7 +64,6 @@ import {
 import { RoutingSection, usePluginRoutingTabs } from "@/features/routing/amble-routing";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { HostUsageSection } from "@/usage";
-import { MetadataGenerationPage } from "@/screens/settings/metadata-generation-page";
 import { useSessionStore } from "@/stores/session-store";
 import { settingsStyles } from "@/styles/settings";
 import type { HostConnection, HostProfile } from "@/types/host-connection";
@@ -76,6 +76,7 @@ import type { Theme } from "@/styles/theme";
 import { HostAgentToolsRow } from "./agent-tools-row";
 import { RestartRecoveryRow } from "./restart-recovery-card";
 import { IdleRuntimeCleanupRow } from "./idle-runtime-cleanup-card";
+import { CodeSafetyWarningsRow } from "./code-safety-warnings-row";
 import { RepairConnectionCard } from "@/features/host-presence/hosts";
 import { restartDaemonFromSettings, updateDaemonFromSettings } from "./daemon-lifecycle";
 
@@ -267,14 +268,25 @@ export function HostRemoteDesktopPage({
   );
 }
 
-export function HostDevicesPage({ serverId }: { serverId: string }) {
+export function HostDevicesPage({
+  serverId,
+  children,
+}: {
+  serverId: string;
+  children?: ReactNode;
+}) {
   const host = useHostProfile(serverId);
 
   if (!host) {
     return <HostNotFound />;
   }
 
-  return <ConnectedDevicesView serverId={serverId} />;
+  return (
+    <View>
+      <HostConnectionError serverId={serverId} />
+      <ConnectedDevicesView serverId={serverId}>{children}</ConnectedDevicesView>
+    </View>
+  );
 }
 
 export function HostToolsPage({ serverId }: { serverId: string }) {
@@ -344,6 +356,10 @@ export function HostAgentProfilesPage({
   );
 }
 
+/**
+ * The Workspaces settings a project list does not own. Metadata generation is a host model
+ * setting, so it mounts once on Tools & prompts (Amble Tools) and is not repeated here.
+ */
 export function HostWorkspacesPage({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const host = useHostProfile(serverId);
@@ -357,12 +373,9 @@ export function HostWorkspacesPage({ serverId }: { serverId: string }) {
     <View>
       <HostConnectionError serverId={serverId} />
       {isConnected ? (
-        <>
-          <SettingsSection title={t("settings.hostSections.workspaces")}>
-            <AutoArchiveMergedWorkspacesCard serverId={serverId} />
-          </SettingsSection>
-          <MetadataGenerationPage serverId={serverId} />
-        </>
+        <SettingsSection title={t("settings.hostSections.workspaces")}>
+          <AutoArchiveMergedWorkspacesCard serverId={serverId} />
+        </SettingsSection>
       ) : (
         <View style={[settingsStyles.card, styles.emptyCard]}>
           <Text style={styles.emptyText}>{t("settings.host.workspaces.unavailable")}</Text>
@@ -454,7 +467,13 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
   const supportsIdleCleanup = useHostFeature(serverId, "idleRuntimeCleanupSetting");
   const { config } = useDaemonConfig(serverId);
 
-  if (!isConnected || !config || (!supportsResume && !supportsIdleCleanup)) {
+  const supportsCodeSafety = config?.codeWarnings !== undefined;
+  const supportsAgentLimit = typeof config?.maxRunningAgents === "number";
+  if (
+    !isConnected ||
+    !config ||
+    !(supportsResume || supportsIdleCleanup || supportsCodeSafety || supportsAgentLimit)
+  ) {
     return null;
   }
 
@@ -462,7 +481,9 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
     <SettingsSection title={t("settings.host.daemon.runtimeTitle")}>
       <SettingsCard>
         {supportsResume ? <RestartRecoveryRow serverId={serverId} /> : null}
+        <AgentLimitRow serverId={serverId} />
         {supportsIdleCleanup ? <IdleRuntimeCleanupRow serverId={serverId} /> : null}
+        {supportsCodeSafety ? <CodeSafetyWarningsRow serverId={serverId} /> : null}
       </SettingsCard>
     </SettingsSection>
   );

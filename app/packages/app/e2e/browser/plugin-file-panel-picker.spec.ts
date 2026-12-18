@@ -73,7 +73,8 @@ test("opens Markdown with the built-in panel and its Preview and Source without 
     await gotoWorkspace(page, workspace.workspaceId);
     await openFileExplorer(page);
     await openMarkdown(page, "notes.md");
-    await expectBuiltinMarkdown(page, "notes heading");
+    // The first Markdown render on a cold dev bundle compiles the renderer.
+    await expectBuiltinMarkdown(page, "notes heading", { timeout: 60_000 });
     await expect(viewControl(page).getByRole("button")).toHaveText(["Preview", "Source"]);
     await expect(filePanelPicker(page)).toBeHidden();
     await expectNoOpenWith(page, "notes.md");

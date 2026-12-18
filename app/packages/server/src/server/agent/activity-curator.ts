@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hideProductCodes } from "@getpaseo/protocol/visible-text";
 import type { AgentTimelineItem, ToolCallTimelineItem } from "./agent-sdk-types.js";
 import type { AgentAttachment } from "@getpaseo/protocol/messages";
 import type { AgentTimelineRow } from "./agent-timeline-store-types.js";
@@ -192,7 +193,7 @@ export function curateProjectedActivityEntries(
         }
         break;
       case "error":
-        entries.push(activityEntry(`[Error] ${item.message}`));
+        entries.push(activityEntry(`[Error] ${hideProductCodes(item.message)}`));
         break;
       case "compaction":
         // A compaction opens a marker when it starts and closes it when it ends.
@@ -282,7 +283,9 @@ function selectForkContextRows(input: {
   const boundaryIndex = boundaryCursor
     ? projectedRows.findIndex((row) => row.seqEnd === boundaryCursor.seq)
     : projectedRows.findLastIndex(
-        (row) => row.item.type === "assistant_message" && row.item.messageId === boundaryMessageId,
+        (row) =>
+          (row.item.type === "assistant_message" || row.item.type === "user_message") &&
+          row.item.messageId === boundaryMessageId,
       );
   if (boundaryIndex < 0) {
     throw new Error(

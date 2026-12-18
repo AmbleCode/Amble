@@ -3,8 +3,8 @@ import { Buffer } from "buffer";
 import type { AgentStreamEventPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import type { BotLiveVoice } from "@getpaseo/protocol/bot-live-voice";
 import {
+  hostUsesAccountVoice,
   managedVoiceAllowed,
-  managedVoiceDaily,
   managedVoiceUsage,
 } from "@/features/voice/managed-voice";
 import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
@@ -12,6 +12,8 @@ import type { DaemonServerInfo } from "@/stores/session-store";
 import type { AudioEngine } from "@/audio";
 import type { ThinkingCue } from "@/voice/thinking-cue";
 
+const THIRD_PARTY_AI_MESSAGE =
+  "Voice mode sends audio to Groq. Turn on Groq in Settings > AI & Agents > Connections.";
 const PCM_MIME_TYPE = "audio/pcm;rate=16000;bits=16";
 const KEEP_AWAKE_TAG = "paseo:voice";
 const THINKING_TONE_REPEAT_GAP_MS = 350;
@@ -89,6 +91,8 @@ export interface VoiceSessionAdapter {
 export interface VoiceRuntimeDeps {
   engine: AudioEngine;
   getServerInfo(serverId: string): DaemonServerInfo | null;
+  /** The person's third-party AI switch for hosted voice. Re-read before audio leaves. */
+  isThirdPartyAiAllowed(): boolean;
   activateKeepAwake(tag: string): Promise<void>;
   deactivateKeepAwake(tag: string): Promise<void>;
   loadThinkingCue(): Promise<ThinkingCue>;
@@ -617,6 +621,22 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
     resetToDisabledState();
   }
 
+  // Account voice transcribes at Groq; a `guest` allowance is the computer's own speech model.
+  // A computer that advertises account voice without a current tier counts as Groq.
+  function consentMissing(serverId: string): boolean {
+    if (deps.isThirdPartyAiAllowed()) return false;
+    const info = deps.getServerInfo(serverId);
+    const capabilities = info?.capabilities;
+    if (!capabilities || !("ambleVoice" in capabilities)) return false;
+    return managedVoiceUsage(info)?.tier !== "guest";
+  }
+
+  function stopWithoutConsent(serverId: string): boolean {
+    if (!consentMissing(serverId)) return false;
+    void api.stopVoice().catch(() => undefined);
+    return true;
+  }
+
   async function resyncVoiceMode(serverId: string): Promise<void> {
     if (
       !state.snapshot.isVoiceMode ||
@@ -627,7 +647,7 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
     }
 
     const activeSession = getActiveSession();
-    if (!activeSession || !activeSession.connected) {
+    if (!activeSession || !activeSession.connected || stopWithoutConsent(serverId)) {
       return;
     }
 
@@ -649,15 +669,16 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
   // (local speech) is never blocked here.
   function managedInputBlocked(serverId: string): boolean {
     const info = deps.getServerInfo(serverId);
-    const advertised = managedVoiceUsage(info) !== null || managedVoiceDaily(info) !== null;
+    const advertised = hostUsesAccountVoice(info) || managedVoiceUsage(info) !== null;
     return advertised && !managedVoiceAllowed(info);
   }
 
   const api: VoiceRuntime = {
     refreshAccess() {
       const serverId = state.snapshot.activeServerId;
-      if (!serverId || !state.snapshot.isVoiceMode || inputPaused) return;
-      if (!managedInputBlocked(serverId)) return;
+      if (!serverId || !state.snapshot.isVoiceMode) return;
+      if (state.transportReady && stopWithoutConsent(serverId)) return;
+      if (inputPaused || !managedInputBlocked(serverId)) return;
       // Let the last accepted transcript and response finish; stop only new input.
       inputPaused = true;
       uploader.reset();
@@ -723,7 +744,9 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
       if (!state.snapshot.isVoiceMode || state.snapshot.isMuted) {
         return;
       }
-      if (state.snapshot.activeServerId && managedInputBlocked(state.snapshot.activeServerId)) {
+      const serverId = state.snapshot.activeServerId;
+      if (serverId && state.transportReady && stopWithoutConsent(serverId)) return;
+      if (serverId && managedInputBlocked(serverId)) {
         api.refreshAccess();
         return;
       }
@@ -811,6 +834,9 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
       });
       if (unavailableMessage) {
         throw new Error(unavailableMessage);
+      }
+      if (consentMissing(serverId)) {
+        throw new Error(THIRD_PARTY_AI_MESSAGE);
       }
 
       const previousServerId = state.snapshot.activeServerId;

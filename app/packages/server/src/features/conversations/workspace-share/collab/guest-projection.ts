@@ -1,6 +1,7 @@
 // Copied from bendavid/paseo-collab bc58ca1bdd, server/guest-projection.ts.
 // MIT License, Copyright (c) 2026 Josh Bendavid.
 // Modified for Amble: Amble's timeline and stream types; the plugin SDK's gap and error events are left out.
+import { hideProductCodes } from "@getpaseo/protocol/visible-text";
 import path from "node:path";
 import type {
   GuestAgentStatus,
@@ -276,9 +277,9 @@ export function toGuestItem(item: TimelineItem, context: ProjectionContext): Gue
         items: item.items.map(({ text, completed }) => ({ text, completed })),
       };
     case "error":
-      return { type: "notice", level: "error", message: item.message };
+      return { type: "notice", level: "error", message: hideProductCodes(item.message) };
     case "notification":
-      return { type: "notice", level: item.level, message: item.message };
+      return { type: "notice", level: item.level, message: hideProductCodes(item.message) };
     default:
       return null;
   }

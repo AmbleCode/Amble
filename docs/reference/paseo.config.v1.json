@@ -831,6 +831,13 @@
         "autoArchiveFinishedSubagents": {
           "type": "boolean"
         },
+        "cleanUpAgentScratchFiles": {
+          "type": "boolean"
+        },
+        "agentReplyDelivery": {
+          "type": "string",
+          "enum": ["steer", "interrupt", "queue"]
+        },
         "chatArtifactRetentionDays": {
           "type": "integer",
           "minimum": 0,
@@ -860,6 +867,17 @@
         },
         "autoRestart": {
           "type": "boolean"
+        },
+        "codeWarnings": {
+          "type": "boolean"
+        },
+        "notifyActiveClientFirst": {
+          "type": "boolean"
+        },
+        "maxRunningAgents": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
         },
         "whenUsageRunsOut": {
           "type": "object",
@@ -928,6 +946,8 @@
               "autoUpdateProviderClis",
               "autoContextHandoff",
               "autoArchiveFinishedSubagents",
+              "cleanUpAgentScratchFiles",
+              "agentReplyDelivery",
               "chatArtifactRetentionDays",
               "loadOnlyVisibleChats",
               "botsBotsOnOwnComputer",
@@ -936,6 +956,9 @@
               "unloadChatsUnderMemoryPressure",
               "idleChatUnloadAfterMinutes",
               "autoRestart",
+              "codeWarnings",
+              "notifyActiveClientFirst",
+              "maxRunningAgents",
               "whenUsageRunsOut",
               "auth"
             ]

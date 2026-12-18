@@ -276,3 +276,53 @@ test("a skill that cannot be read leaves the turn running without it", async () 
   settled.finish();
   turn.dispose();
 });
+
+test("playbooks attach only when trigger words match the first message", async () => {
+  const f = fixture();
+  const playbooks = vi.fn(async () => [
+    {
+      id: "refund",
+      dotId: "dot",
+      name: "Refund request",
+      triggers: ["refund"],
+      instructions: "Ask for the order number first.",
+    },
+  ]);
+  const turn = createBotsTurnAdmission({ ...f.ports, playbooks });
+  const first = deferred();
+  const prompt = await turn.admission.prepare(
+    "agent",
+    "run-1",
+    "Please handle this refund",
+    first.promise,
+    () => true,
+  );
+  expect(playbooks).toHaveBeenCalledWith("agent");
+  expect(prompt).toContain("Ask for the order number first.");
+  expect(prompt).toContain("grant no tools or permissions");
+  first.finish();
+
+  const second = deferred();
+  expect(
+    await turn.admission.prepare("agent", "run-2", "another refund", second.promise, () => true),
+  ).toBe("another refund");
+  expect(playbooks).toHaveBeenCalledTimes(1);
+  second.finish();
+  turn.dispose();
+});
+
+test("the first message hook runs once after a turn is admitted", async () => {
+  const f = fixture();
+  const firstMessage = vi.fn();
+  const turn = createBotsTurnAdmission({ ...f.ports, firstMessage });
+  const first = deferred();
+  await turn.admission.prepare("agent", "run-1", "hello", first.promise, () => true);
+  expect(firstMessage).toHaveBeenCalledWith("agent", "hello");
+  first.finish();
+
+  const second = deferred();
+  await turn.admission.prepare("agent", "run-2", "again", second.promise, () => true);
+  expect(firstMessage).toHaveBeenCalledTimes(1);
+  second.finish();
+  turn.dispose();
+});

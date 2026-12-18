@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PetState } from "@/features/agent-session/bots/pets";
 import type { BotsProject, Dot, DotChat, DotsData } from "../model";
 import { projectCoordinatorId } from "../project-board/model";
-import { teamChats } from "./team-chats-model";
+import { chatDateLabel, teamChats } from "./team-chats-model";
 
 const dot = (id: string) => ({ id, name: id, instructions: "" }) as Dot;
 const project = (id: string, dotIds: string[]) =>
@@ -65,5 +65,20 @@ describe("teamChats", () => {
 
   it("has no cards when there are no projects", () => {
     expect(teamChats({ ...data, projects: undefined }, new Map(), new Map())).toEqual([]);
+  });
+});
+
+describe("chatDateLabel", () => {
+  it("shows no date for a zero, negative, missing or non-finite time", () => {
+    expect(chatDateLabel(0)).toBeNull();
+    expect(chatDateLabel(-5)).toBeNull();
+    expect(chatDateLabel(Number.NaN)).toBeNull();
+    expect(chatDateLabel(undefined)).toBeNull();
+    expect(chatDateLabel(null)).toBeNull();
+  });
+
+  it("shows the local date for a real time", () => {
+    const at = Date.UTC(2026, 11, 1, 12);
+    expect(chatDateLabel(at)).toBe(new Date(at).toLocaleDateString());
   });
 });

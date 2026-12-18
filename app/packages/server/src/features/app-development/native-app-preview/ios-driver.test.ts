@@ -115,6 +115,25 @@ function macFixtureDriver(root: string, runtimeVersion = "27.0", watchEnabled = 
 }
 
 describe("system iOS preview driver", () => {
+  it("lists simulator destinations as host devices, never physical devices", async () => {
+    const f = await fixture();
+    const { ios, run } = macFixtureDriver(f.root);
+    const devices = await ios.inspectDevices!({
+      root: f.source,
+      signal: new AbortController().signal,
+      authorize: () => true,
+    });
+    expect(devices.devices).toEqual([
+      {
+        id: expect.stringMatching(/^[a-f0-9]{20}$/u),
+        platform: "ios",
+        label: "iPhone 16 / iOS 27.0",
+      },
+    ]);
+    expect(run.mock.calls.some(([, args]) => args.join(" ").includes("devices"))).toBe(false);
+    expect(run.mock.calls.some(([, args]) => args.join(" ").includes("devicetypes"))).toBe(true);
+  });
+
   it("resolves exact project and scheme for export when no simulator runtime is installed", async () => {
     const f = await fixture();
     const { ios, run, launch } = macFixtureDriver(f.root);

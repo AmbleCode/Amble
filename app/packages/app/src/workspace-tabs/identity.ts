@@ -90,6 +90,7 @@ function normalizeSimpleWorkspaceTabTarget(value: WorkspaceTabTarget): Workspace
     case "pull_request":
     case "publish":
     case "repository":
+    case "git_history":
     case "workspace_attention":
       return { kind: value.kind };
     case "setup": {
@@ -120,6 +121,12 @@ export function normalizeWorkspaceDraftTabSetup(
   const systemPrompt = trimOptionalString(
     typeof record.systemPrompt === "string" ? record.systemPrompt : null,
   );
+  const sideChatRecord = isPlainRecord(record.sideChat) ? record.sideChat : null;
+  const sideChatSourceAgentId = sideChatRecord
+    ? trimNonEmpty(
+        typeof sideChatRecord.sourceAgentId === "string" ? sideChatRecord.sourceAgentId : null,
+      )
+    : null;
   return {
     provider,
     cwd,
@@ -130,6 +137,7 @@ export function normalizeWorkspaceDraftTabSetup(
     ),
     providerOptions: isPlainRecord(record.providerOptions) ? { ...record.providerOptions } : {},
     ...(systemPrompt ? { systemPrompt } : {}),
+    ...(sideChatSourceAgentId ? { sideChat: { sourceAgentId: sideChatSourceAgentId } } : {}),
   };
 }
 
@@ -219,6 +227,9 @@ function secondaryWorkspaceTabTargetsEqual(
   if (left.kind === "repository" && right.kind === "repository") {
     return true;
   }
+  if (left.kind === "git_history" && right.kind === "git_history") {
+    return true;
+  }
   if (left.kind === "workspace_attention" && right.kind === "workspace_attention") {
     return true;
   }
@@ -245,6 +256,7 @@ function workspaceDraftTabSetupsEqual(
     left.model === right.model &&
     left.thinkingOptionId === right.thinkingOptionId &&
     (left.systemPrompt ?? null) === (right.systemPrompt ?? null) &&
+    (left.sideChat?.sourceAgentId ?? null) === (right.sideChat?.sourceAgentId ?? null) &&
     recordsShallowEqual(left.providerOptions, right.providerOptions)
   );
 }
@@ -311,6 +323,7 @@ export function buildDeterministicWorkspaceTabId(target: WorkspaceTabTarget): st
     target.kind === "pull_request" ||
     target.kind === "publish" ||
     target.kind === "repository" ||
+    target.kind === "git_history" ||
     target.kind === "workspace_attention"
   ) {
     return target.kind;

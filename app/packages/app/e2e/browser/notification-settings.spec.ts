@@ -10,6 +10,7 @@ import {
   expectRecordedAgentNotifications,
   expectRecordedPluginNotifications,
   installBrowserNotificationRecorder,
+  loadAndWaitForDevicePresence,
   openNotificationSettings,
   readRecordedBrowserNotifications,
   reloadAndWaitForDevicePresence,
@@ -63,7 +64,7 @@ test.describe("Settings → Notifications and OS notification filtering", () => 
     let installedPlugin = false;
 
     try {
-      await gotoAppShell(page);
+      await loadAndWaitForDevicePresence(page, () => gotoAppShell(page));
       await openSettings(page);
       await openNotificationSettings(page);
 

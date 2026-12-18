@@ -115,6 +115,14 @@ export function supportsBotsKnowledge(serverId: string) {
     client.getLastServerInfoMessage()?.features?.botKnowledge === true
   );
 }
+/** COMPAT(botMemoryCuration): the computer keeps which memories are pinned and archived. */
+export function supportsBotsMemoryCuration(serverId: string) {
+  return (
+    supportsBotsKnowledge(serverId) &&
+    getHostRuntimeStore().getClient(serverId)?.getLastServerInfoMessage()?.features
+      ?.botMemoryCuration === true
+  );
+}
 export function supportsBotsConnections(serverId: string) {
   const runtime = getHostRuntimeStore();
   const client = runtime.getClient(serverId);

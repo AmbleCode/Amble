@@ -92,13 +92,13 @@ function isRefreshAgentRequestMessage(message: string): boolean {
   }
 }
 
-async function isSidebarFooterHitTestable(page: Page): Promise<boolean> {
+async function isSidebarDockHitTestable(page: Page): Promise<boolean> {
   return page.evaluate(() => {
-    const footer = document.querySelector('[data-testid="sidebar-footer"]');
-    if (!(footer instanceof HTMLElement)) return false;
-    const rect = footer.getBoundingClientRect();
+    const settings = document.querySelector('[data-testid="sidebar-settings"]');
+    if (!(settings instanceof HTMLElement)) return false;
+    const rect = settings.getBoundingClientRect();
     const topEl = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    return Boolean(topEl && footer.contains(topEl));
+    return Boolean(topEl && settings.contains(topEl));
   });
 }
 
@@ -224,12 +224,14 @@ test.describe("Workspace archive undo", () => {
       expect(settled.listBottom - settledBottom).toBeCloseTo(restingEndGap, 0);
 
       // The last row moves through an intermediate position without reversing direction.
+      // The scroll offset snaps to whole device pixels while the padding it follows animates
+      // fractionally, so a frame may step back by one pixel; a real jump or reversal is larger.
       const startBottom = bottoms[0]!;
       expect(bottoms.some((bottom) => bottom > startBottom && bottom < settledBottom)).toBe(true);
       const steps = [...bottoms, settledBottom]
         .slice(1)
         .map((bottom, index) => bottom - bottoms[index]!);
-      expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
+      expect(Math.min(...steps)).toBeGreaterThanOrEqual(-1);
     } finally {
       for (const projectId of fillerProjectIds) {
         await client.removeProject(projectId).catch(() => undefined);
@@ -327,6 +329,9 @@ test.describe("Workspace archive undo", () => {
     const worktree = await seedWorktree(page, "archive-undo-hold");
 
     await archiveFromRowButton(page, worktree.workspaceId);
+    // Freeze the six-second window before moving the pointer: on a loaded runner the real clock
+    // can otherwise expire the toast while Playwright is still hovering it.
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1);
     await page.getByTestId("workspace-archived-toast").hover({ position: { x: 8, y: 8 } });
     await undoButton(page).hover();
     await outlastUndoWindow(page);
@@ -528,9 +533,8 @@ test.describe("Workspace archive undo", () => {
       const desktopViewport = page.viewportSize() ?? { width: 1280, height: 720 };
       await page.setViewportSize({ width: 390, height: 720 });
       await page.getByRole("button", { name: "Open menu", exact: true }).first().click();
-      const sidebarFooter = page.getByTestId("sidebar-footer").first();
-      await expect(sidebarFooter).toBeVisible();
-      await expect.poll(() => isSidebarFooterHitTestable(page)).toBe(true);
+      await expect(page.getByTestId("sidebar-settings").first()).toBeVisible();
+      await expect.poll(() => isSidebarDockHitTestable(page)).toBe(true);
       await page.setViewportSize(desktopViewport);
       await expect(page.getByTestId("workspace-recovery-action")).toBeVisible();
 

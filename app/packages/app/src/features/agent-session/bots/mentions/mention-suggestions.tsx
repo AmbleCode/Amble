@@ -1,7 +1,7 @@
 import { memo, useCallback } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { DotMascot } from "../mascot";
 import type { MentionBot } from "./parse";
@@ -13,7 +13,7 @@ const Suggestion = memo(function Suggestion({
   bot: MentionBot;
   pick(bot: MentionBot): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const press = useCallback(() => pick(bot), [pick, bot]);
   return (
     <PressHighlight
@@ -23,7 +23,7 @@ const Suggestion = memo(function Suggestion({
       style={styles.row}
       testID={`bot-mention-option-${bot.id}`}
     >
-      <DotMascot identity={bot.id} small />
+      <DotMascot identity={bot.id} small still />
       <Text style={styles.name} numberOfLines={1}>
         {bot.name.trim()}
       </Text>
@@ -42,7 +42,7 @@ export function MentionSuggestions({
   bots: readonly MentionBot[];
   pick(bot: MentionBot): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   if (!bots.length) return null;
   return (
     <View

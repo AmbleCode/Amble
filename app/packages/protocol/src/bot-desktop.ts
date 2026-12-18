@@ -20,7 +20,32 @@ export const BotDesktopReasonSchema = z.enum([
 ]);
 export type BotDesktopReason = z.infer<typeof BotDesktopReasonSchema>;
 
+// COMPAT(botCloudDesktopAct): a Bot's own input to its desktop. Sent by a host to the Cloud control
+// service; a control service without it rejects the request and the host reports unavailable.
+const Coordinate = z.number().int().min(0).max(10_000);
+const Button = z.enum(["left", "middle", "right"]);
+export const BotDesktopInputSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("launch"), url: z.string().min(1).max(2048) }),
+  z.object({ type: z.literal("click"), x: Coordinate, y: Coordinate, button: Button }),
+  z.object({ type: z.literal("text"), text: z.string().min(1).max(2000) }),
+  z.object({
+    type: z.literal("key"),
+    key: z
+      .string()
+      .max(64)
+      .regex(/^[A-Za-z0-9_]+(\+[A-Za-z0-9_]+)*$/),
+  }),
+  z.object({
+    type: z.literal("scroll"),
+    x: Coordinate,
+    y: Coordinate,
+    deltaY: z.number().int().min(-10_000).max(10_000),
+  }),
+]);
+export type BotDesktopInput = z.infer<typeof BotDesktopInputSchema>;
+
 export const BotDesktopRequestSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("act"), botId: Id, input: BotDesktopInputSchema }),
   z.strictObject({ action: z.literal("ensure"), botId: Id }),
   z.strictObject({ action: z.literal("status"), botId: Id }),
   z.strictObject({ action: z.literal("open"), botId: Id }),
@@ -58,6 +83,7 @@ export const BotDesktopResultSchema = z.union([
     ok: z.literal(false),
     reason: z.union([BotDesktopReasonSchema, z.literal("NOT_RUNNING")]),
   }),
+  z.object({ kind: z.literal("act"), ok: z.boolean() }),
   z.strictObject({
     kind: z.literal("preview"),
     frame: z

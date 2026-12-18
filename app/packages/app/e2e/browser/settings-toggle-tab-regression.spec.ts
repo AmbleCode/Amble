@@ -193,6 +193,8 @@ test.describe("Settings toggle tab regression", () => {
       });
       await openWorkspaceWithAgents(page, [firstAgent, secondAgent]);
       await waitForTabBar(page);
+      // The deep link can reveal the pinned tab before its deferred focus is applied.
+      await expectAgentTabActive(page, secondAgent.id);
 
       await openComposerTab(page, firstAgent.id);
       await openComposerTab(page, secondAgent.id);
@@ -298,8 +300,11 @@ async function sendDraftWithShortcut(
 ) {
   const composer = page.getByRole("textbox", { name: "Message agent..." });
   await composer.fill(draft);
-  await composer.press(shortcut);
-  await expect(composer).toHaveValue("");
+  // A key press while the previous message is still being sent is ignored, so press again.
+  await expect(async () => {
+    if ((await composer.inputValue()) !== "") await composer.press(shortcut);
+    await expect(composer).toHaveValue("", { timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
   await expect(page.getByText(draft, { exact: true })).toBeVisible();
 }
 

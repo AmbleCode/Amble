@@ -42,7 +42,8 @@ vi.mock("expo-router", () => {
 });
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn(async () => {}) }));
 vi.mock("expo-asset", () => ({ Asset: { fromModule: () => ({ uri: "" }) } }));
-vi.mock("@/contexts/toast-context", () => ({
+vi.mock("@/contexts/toast-context", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => ({ copied: vi.fn(), error: vi.fn(), show: vi.fn() }),
 }));
 

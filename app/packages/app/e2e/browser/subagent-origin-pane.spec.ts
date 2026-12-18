@@ -22,7 +22,10 @@ const SETTINGS_KEY = "@paseo:app-settings";
 async function openParentInRightPane(page: Page, parentId: string, workspaceId: string) {
   await page.setViewportSize({ width: 1400, height: 900 });
   await openAgentRoute(page, { workspaceId, agentId: parentId });
-  await expect(page.getByTestId(`workspace-tab-agent_${parentId}`)).toBeVisible();
+  // A cold worker bundles the app and loads the workspace after the route commits.
+  await expect(page.getByTestId(`workspace-tab-agent_${parentId}`)).toBeVisible({
+    timeout: 45_000,
+  });
   await page.getByTestId("workspace-pane-main").getByTestId("workspace-new-tab-button").click();
   await page.getByTestId("workspace-new-tab-menu-agent").click();
   await page.getByTestId(`workspace-tab-agent_${parentId}`).click();
@@ -56,7 +59,7 @@ test.beforeEach(async ({ page }) => {
 
 test("a subagent opened from a right-pane parent stays with its parent when left has focus", async ({
   page,
-}) => {
+}, testInfo) => {
   const workspace = await seedWorkspace({ repoPrefix: "subagent-origin-pane-" });
   try {
     const pair = await seedParentWithSubagent(workspace, {
@@ -69,6 +72,12 @@ test("a subagent opened from a right-pane parent stays with its parent when left
 
     await expect(right.getByTestId(`workspace-tab-agent_${pair.child.id}`)).toBeVisible();
     await expect(left.getByTestId(`workspace-tab-agent_${pair.child.id}`)).toHaveCount(0);
+  } catch (error) {
+    await testInfo.attach("manual-before-cleanup", {
+      body: await page.screenshot(),
+      contentType: "image/png",
+    });
+    throw error;
   } finally {
     await workspace.cleanup();
   }
@@ -189,6 +198,8 @@ test("a preferred chat file link still opens beside its right-pane agent", async
 test("MCP delegates to self and B and opens both qualified children in ordinary conversations", async ({
   page,
 }) => {
+  // Starts two computers and three agents, then closes them all.
+  test.slow();
   const fleet = await delegateFleetThroughMcp();
   let appSockets = 0;
   let routeOpens = 0;
@@ -215,11 +226,8 @@ test("MCP delegates to self and B and opens both qualified children in ordinary 
     });
   });
   try {
-    await openAgentRoute(page, {
-      workspaceId: fleet.workspace.workspaceId,
-      agentId: fleet.parent.id,
-    });
-    await openSubagentsTrack(page);
+    // The app reaches B only with its own connection to B, never through A.
+    await openFleetParentWithDirectB(page, fleet);
     await expect(page.getByTestId(`subagents-track-row-${fleet.local.agentId}`)).toContainText(
       "MCP child on A",
     );
@@ -271,10 +279,10 @@ test("MCP delegates to self and B and opens both qualified children in ordinary 
         };
       });
     });
+    expect(routeOpens).toBe(0);
     console.log("Fleet ordinary route counts", {
       appSockets,
       activeDaemonSockets: activeDaemonSockets.size,
-      routeOpens,
       owners,
       observationRequests,
     });

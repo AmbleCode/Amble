@@ -302,6 +302,8 @@ const okManage = () =>
     account: account({ connectorId: input.connectorId, state: "pending" }),
   }));
 
+const openAdvanced = () => fireEvent.click(screen.getByTestId("connector-advanced"));
+
 const type = (label: string | RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
@@ -393,6 +395,7 @@ describe("sign-in options from a newer host (connectorOauthOptions)", () => {
   it("an invalid port disables the main action and says why; clearing it lets the host pick", async () => {
     hostState.oauthOptions = true;
     const manage = await openGmail(okManage(), account({ connectorId: "gmail" }));
+    openAdvanced();
     expect(screen.getByText(/type Desktop app/)).toBeTruthy();
     expect(screen.queryByTestId("connector-redirect-address")).toBeNull();
     type("OAuth client ID", "typed");
@@ -432,6 +435,7 @@ describe("sign-in options from a newer host (connectorOauthOptions)", () => {
       }),
     );
     fireEvent.click(await screen.findByText("Open Gmail"));
+    openAdvanced();
     fireEvent.click(screen.getByTestId("connector-console"));
     expect(openExternalUrl).toHaveBeenCalledWith(consoleUrl);
   });
@@ -447,6 +451,10 @@ describe("setup: one main action and guided steps", () => {
       }),
     );
     fireEvent.click(await screen.findByText("Open Gmail"));
+    // The bring-your-own-client steps are folded, with no main button that could not work.
+    expect(screen.queryByText("Create an OAuth client")).toBeNull();
+    expect(screen.queryByTestId("connector-primary")).toBeNull();
+    openAdvanced();
     // Four ordered steps, from the catalogue.
     for (const title of [
       "Check what the vendor requires",
@@ -502,6 +510,7 @@ describe("setup: one main action and guided steps", () => {
       }),
     );
     fireEvent.click(await screen.findByText("Open GitHub"));
+    openAdvanced();
     expect(screen.getByTestId("connector-redirect-address").textContent).toBe(
       "http://127.0.0.1/callback",
     );
@@ -618,7 +627,9 @@ describe("a stuck account always has a way forward", () => {
     );
     fireEvent.click(await screen.findByText("Open GitHub"));
     expect(screen.getByText(/Your sign-in to GitHub ended or failed/)).toBeTruthy();
-    expect(screen.getByTestId("connector-primary").textContent).toBe("Sign in again");
+    expect(screen.getByTestId("connector-primary").textContent).toBe(
+      "serviceConnections.actions.continueWith",
+    );
     fireEvent.click(screen.getByTestId("connector-primary"));
     await waitFor(() =>
       expect(manage).toHaveBeenCalledWith({ connectorId: "github", action: "connect" }),
@@ -691,7 +702,9 @@ describe("a stuck account always has a way forward", () => {
     );
     fireEvent.click(await screen.findByText("Open GitHub"));
     fireEvent.click(screen.getByTestId("connector-menu-start-over"));
-    expect(screen.getByTestId("connector-primary").textContent).toBe("Sign in again");
+    expect(screen.getByTestId("connector-primary").textContent).toBe(
+      "serviceConnections.actions.continueWith",
+    );
     fireEvent.click(screen.getByTestId("connector-primary"));
     await waitFor(() =>
       expect(manage).toHaveBeenCalledWith({ connectorId: "github", action: "connect" }),

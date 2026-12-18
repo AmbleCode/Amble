@@ -3,11 +3,42 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { BotKnowledgeCleanupPreview } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
-import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 import type { BotsKnowledgeModel, BotsKnowledgeTarget } from "./model";
 import type { BotsKnowledgePanelPorts } from "./panel";
 import { exportBotsKnowledge } from "./export";
 import { styles } from "./styles";
+import { useBotsKnowledgeText } from "./strings";
+
+/** The records a cleanup would remove, as a person tells them apart. */
+function cleanupRows(preview: BotKnowledgeCleanupPreview) {
+  return [
+    ...preview.memories.map((row) => ({
+      id: row.id,
+      kind: "cleanupMemory" as const,
+      title: row.title,
+      text: row.text,
+      dotId: row.origin.dotId,
+      at: row.updatedAt,
+    })),
+    ...preview.proposals.map((row) => ({
+      id: row.id,
+      kind: "cleanupProposal" as const,
+      title: row.title,
+      text: row.content,
+      dotId: row.origin.dotId,
+      at: row.decidedAt ?? row.origin.createdAt,
+    })),
+    ...preview.captures.map((row) => ({
+      id: row.id,
+      kind: "cleanupResearch" as const,
+      title: row.draft.title,
+      text: row.draft.brief,
+      dotId: row.origin.dotId,
+      at: row.origin.createdAt,
+    })),
+  ];
+}
 
 /** Explicit metadata retirement. Project files/skills are never a cleanup destination. */
 export function BotsKnowledgeCleanup({
@@ -16,7 +47,10 @@ export function BotsKnowledgeCleanup({
   ports,
   disabled,
   notify,
+  botName,
 }: {
+  /** What the person calls the Bot a record belongs to. */
+  botName?(dotId: string): string | undefined;
   target: BotsKnowledgeTarget;
   model: BotsKnowledgeModel;
   ports: BotsKnowledgePanelPorts;
@@ -24,6 +58,8 @@ export function BotsKnowledgeCleanup({
   notify(message: string): void;
 }) {
   const { t } = useTranslation();
+  const k = useBotsKnowledgeText();
+  const computer = ports.computerName?.(target.serverId) ?? k("computerSaved");
   const [preview, setPreview] = useState<BotKnowledgeCleanupPreview | null>(null);
   const [details, setDetails] = useState(false);
   const total = preview
@@ -69,61 +105,72 @@ export function BotsKnowledgeCleanup({
     }
   }, [preview, ports, t, model, target.agentId, notify]);
   return (
-    <SettingsSection title={t("Record storage")}>
-      <Button size="sm" variant="outline" disabled={disabled} onPress={review}>
-        {t("Review closed-record cleanup")}
-      </Button>
-      {preview && (
-        <View style={styles.section}>
-          <Text style={styles.muted}>
-            {t("Computer")}: {target.serverId} · {t("All your Bots specialists on this computer")} ·{" "}
-            {t("Request generation")}: {preview.generation}
-          </Text>
-          <Text style={styles.text}>
-            {t("Deleted memory records")}: {preview.memories.length} ·{" "}
-            {t("Closed proposal records")}: {preview.proposals.length} ·{" "}
-            {t("Older unarchived captures")}: {preview.captures.length}
-          </Text>
-          <Text style={styles.muted}>
-            {t("Pending reviews retained")}: {preview.retainedPending} ·{" "}
-            {t("Approved skills awaiting confirmed application retained")}:{" "}
-            {preview.retainedUnappliedSkills}
-          </Text>
-          <Text style={styles.muted}>
-            {t(
-              "Cleanup removes the reviewed Bots metadata and retires older creation requests. Active memories, archived/latest evidence, pending reviews, and unconfirmed skill applications remain. Existing pages, project briefs and installed skill files keep their own owners.",
-            )}
-          </Text>
-          {[...preview.memories, ...preview.proposals, ...preview.captures].map((row) => (
-            <Text selectable key={row.id} style={styles.text}>
-              {"draft" in row ? row.draft.title : row.title} · {row.id} · {row.origin.dotId}
+    // Collapsed: housekeeping, not what a tab is about.
+    <SettingsDisclosureRow title={t("Record storage")} testID="bot-record-storage">
+      <View style={styles.accessBody}>
+        <Button size="sm" variant="outline" disabled={disabled} onPress={review}>
+          {t("Review closed-record cleanup")}
+        </Button>
+        {preview && (
+          <View style={styles.section}>
+            <Text style={styles.muted}>
+              {t("Computer")}: {computer} · {t("All your Bots specialists on this computer")}
             </Text>
-          ))}
-          <View style={styles.row}>
-            <Button size="sm" variant="outline" onPress={toggleDetails}>
-              {details ? t("Hide exact records") : t("Show exact records")}
-            </Button>
-            <Button size="sm" variant="outline" onPress={exportRecords}>
-              {t("Export cleanup records")}
-            </Button>
-          </View>
-          {details && (
-            <Text selectable style={styles.text}>
-              {JSON.stringify(preview, null, 2)}
+            <Text style={styles.text}>
+              {t("Deleted memory records")}: {preview.memories.length} ·{" "}
+              {t("Closed proposal records")}: {preview.proposals.length} ·{" "}
+              {t("Older unarchived captures")}: {preview.captures.length}
             </Text>
-          )}
-          <Button variant="outline" disabled={disabled || total === 0} onPress={remove}>
-            {t("Remove reviewed closed records")}
-          </Button>
-          {total === 0 && (
+            <Text style={styles.muted}>
+              {t("Pending reviews retained")}: {preview.retainedPending} ·{" "}
+              {t("Approved skills awaiting confirmed application retained")}:{" "}
+              {preview.retainedUnappliedSkills}
+            </Text>
             <Text style={styles.muted}>
               {t(
-                "No closed records can be removed. Pending and unconfirmed work retains its identity.",
+                "Cleanup removes the reviewed Bots metadata and retires older creation requests. Active memories, archived/latest evidence, pending reviews, and unconfirmed skill applications remain. Existing pages, project briefs and installed skill files keep their own owners.",
               )}
             </Text>
-          )}
-        </View>
-      )}
-    </SettingsSection>
+            {cleanupRows(preview).map((row) => {
+              const bot = botName?.(row.dotId);
+              return (
+                <View key={row.id} style={styles.record} testID="cleanup-record">
+                  <Text selectable style={styles.text}>
+                    {k(row.kind)} · {row.title}
+                  </Text>
+                  <Text selectable style={styles.muted}>
+                    {bot ? `${bot} · ` : ""}
+                    {new Date(row.at).toLocaleString()}
+                  </Text>
+                  {details && (
+                    <Text selectable style={styles.text}>
+                      {row.text}
+                    </Text>
+                  )}
+                </View>
+              );
+            })}
+            <View style={styles.row}>
+              <Button size="sm" variant="outline" onPress={toggleDetails}>
+                {details ? t("Hide exact records") : t("Show exact records")}
+              </Button>
+              <Button size="sm" variant="outline" onPress={exportRecords}>
+                {t("Export cleanup records")}
+              </Button>
+            </View>
+            <Button variant="outline" disabled={disabled || total === 0} onPress={remove}>
+              {t("Remove reviewed closed records")}
+            </Button>
+            {total === 0 && (
+              <Text style={styles.muted}>
+                {t(
+                  "No closed records can be removed. Pending and unconfirmed work retains its identity.",
+                )}
+              </Text>
+            )}
+          </View>
+        )}
+      </View>
+    </SettingsDisclosureRow>
   );
 }

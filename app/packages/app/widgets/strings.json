@@ -1,0 +1,62 @@
+{
+  "en": {
+    "newChat": "New chat",
+    "open": "Open",
+    "bots": "Bots",
+    "description": "Start a new chat, open Amble or go to your Bots."
+  },
+  "ar": {
+    "newChat": "محادثة جديدة",
+    "open": "فتح",
+    "bots": "الروبوتات",
+    "description": "ابدأ محادثة جديدة أو افتح Amble أو انتقل إلى روبوتاتك."
+  },
+  "es": {
+    "newChat": "Nuevo chat",
+    "open": "Abrir",
+    "bots": "Bots",
+    "description": "Empieza un chat, abre Amble o ve a tus Bots."
+  },
+  "fr": {
+    "newChat": "Nouveau chat",
+    "open": "Ouvrir",
+    "bots": "Bots",
+    "description": "Démarrez un chat, ouvrez Amble ou accédez à vos Bots."
+  },
+  "ja": {
+    "newChat": "新しいチャット",
+    "open": "開く",
+    "bots": "ボット",
+    "description": "新しいチャットの開始、Amble やボットの表示ができます。"
+  },
+  "ko": {
+    "newChat": "새 채팅",
+    "open": "열기",
+    "bots": "봇",
+    "description": "새 채팅을 시작하거나 Amble 또는 봇을 엽니다."
+  },
+  "pt-BR": {
+    "newChat": "Nova conversa",
+    "open": "Abrir",
+    "bots": "Bots",
+    "description": "Comece uma conversa, abra o Amble ou vá para seus Bots."
+  },
+  "ru": {
+    "newChat": "Новый чат",
+    "open": "Открыть",
+    "bots": "Боты",
+    "description": "Начните новый чат, откройте Amble или перейдите к ботам."
+  },
+  "uk": {
+    "newChat": "Новий чат",
+    "open": "Відкрити",
+    "bots": "Боти",
+    "description": "Почніть новий чат, відкрийте Amble або перейдіть до ботів."
+  },
+  "zh-CN": {
+    "newChat": "新对话",
+    "open": "打开",
+    "bots": "机器人",
+    "description": "发起新对话、打开 Amble 或查看你的机器人。"
+  }
+}

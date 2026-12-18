@@ -15,9 +15,13 @@ export function createArtifactsPorts(serverId: string): ArtifactsPorts {
         ?.sessions ?? {};
     const info = (sessions[serverId] as { serverInfo?: { features?: unknown } } | undefined)
       ?.serverInfo;
+    const features = info?.features as
+      | { artifacts?: boolean; artifactPageData?: boolean }
+      | undefined;
     return {
       client: runtime?.connectionStatus === "online" ? runtime.client : null,
-      supported: (info?.features as { artifacts?: boolean } | undefined)?.artifacts === true,
+      supported: features?.artifacts === true,
+      pageData: features?.artifactPageData === true,
     };
   };
   return {
@@ -25,6 +29,7 @@ export function createArtifactsPorts(serverId: string): ArtifactsPorts {
       const host = read();
       return host.supported && isArtifactsClient(host.client);
     },
+    supportsPageData: () => read().pageData,
     async request(request) {
       const { client } = read();
       if (!isArtifactsClient(client)) throw new Error("ARTIFACTS_UNAVAILABLE");

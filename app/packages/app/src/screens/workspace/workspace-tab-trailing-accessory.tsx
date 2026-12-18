@@ -4,12 +4,14 @@ import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
+  Archive,
   ArrowLeftToLine,
   ArrowRightToLine,
   Copy,
   CopyX,
   Ellipsis,
   Pencil,
+  Power,
   RotateCw,
   X,
   ExternalLink,
@@ -26,6 +28,8 @@ import type { WorkspaceTabMenuEntry } from "@/screens/workspace/workspace-tab-me
 import type { Theme } from "@/styles/theme";
 
 const ThemedEllipsis = withUnistyles(Ellipsis);
+const ThemedArchive = withUnistyles(Archive);
+const ThemedPower = withUnistyles(Power);
 const ThemedCopy = withUnistyles(Copy);
 const ThemedRotateCw = withUnistyles(RotateCw);
 const ThemedArrowLeftToLine = withUnistyles(ArrowLeftToLine);
@@ -51,6 +55,10 @@ function MobileTabDropdownMenuItem({
 }) {
   const leading = useMemo(() => {
     switch (entry.icon) {
+      case "archive":
+        return <ThemedArchive size={16} uniProps={mutedColorMapping} />;
+      case "power":
+        return <ThemedPower size={16} uniProps={mutedColorMapping} />;
       case "copy":
         return <ThemedCopy size={16} uniProps={mutedColorMapping} />;
       case "rotate-cw":

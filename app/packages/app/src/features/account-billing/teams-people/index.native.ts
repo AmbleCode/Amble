@@ -4,6 +4,7 @@ import type { PluginPeopleAccount } from "@lyre/plugin/client";
 export const supportsPeopleClient = false;
 const unavailable: PluginPeopleAccount = {
   phase: "unavailable",
+  reason: "unsupported-device",
   userId: null,
   scope: null,
   active: false,

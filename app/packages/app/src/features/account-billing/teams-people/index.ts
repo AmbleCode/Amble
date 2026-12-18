@@ -7,7 +7,7 @@ import {
   isAccountSessionCurrent,
   subscribeAccountSession,
 } from "@/features/account-billing/account";
-import { createPeopleSession } from "./session";
+import { createPeopleSession, PeopleUnavailable } from "./session";
 import { exchangePeople } from "./transport";
 import { supportsPeopleClient } from "./availability";
 export { supportsPeopleClient } from "./availability";
@@ -31,13 +31,15 @@ export function createPeopleClient(lifetime: AbortSignal) {
               return globalThis.crypto.randomUUID();
             },
             async read() {
-              if (!supportsPeopleClient) throw new Error("TEAMS_PEOPLE_UNAVAILABLE");
+              if (!supportsPeopleClient) throw new PeopleUnavailable("client-outdated");
               const bridge = getAccountBridge();
-              if (!bridge) throw new Error("TEAMS_PEOPLE_UNAVAILABLE");
+              if (!bridge) throw new PeopleUnavailable("client-outdated");
               const status = await bridge.request({ action: "status" });
               if (status.phase === "signed-out") return null;
+              if (status.phase === "unconfigured") throw new PeopleUnavailable("not-configured");
+              if (status.phase === "signing-in") throw new PeopleUnavailable("signing-in");
               if (status.phase !== "connected" || !status.userId)
-                throw new Error("TEAMS_PEOPLE_UNAVAILABLE");
+                throw new PeopleUnavailable("unreachable");
               const generation = getAccountSessionGeneration();
               if (!isAccountSessionCurrent(status.userId, generation))
                 throw new Error("ACCOUNT_AUTH_REQUIRED");

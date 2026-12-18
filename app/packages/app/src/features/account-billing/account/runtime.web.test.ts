@@ -205,36 +205,6 @@ describe("plain-browser web account bridge", () => {
     }
   });
 
-  it.each([true, false])(
-    "reads the current account's server bot-check flag (%s)",
-    async (required) => {
-      installWindow();
-      const fetcher = vi.fn(async (url: string, input?: RequestInit) => {
-        if (url.includes("/auth/v1/token"))
-          return Response.json({
-            access_token: "web-access",
-            refresh_token: "web-refresh",
-            expires_in: 3600,
-            user: { id: fixtureUser },
-          });
-        expect(url).toBe(
-          "https://abcdefghijklmnopqrst.supabase.co/rest/v1/rpc/lyre_voice_verification_status",
-        );
-        expect(input?.body).toBe("{}");
-        expect(new Headers(input?.headers).get("Authorization")).toBe("Bearer web-access");
-        return Response.json({ required, verifiedUntil: null });
-      });
-      vi.stubGlobal("fetch", fetcher);
-      const bridge = (await import("./runtime.web")).getAccountBridge();
-      await expect(bridge.verificationRequired!()).rejects.toThrow("ACCOUNT_AUTH_REQUIRED");
-      expect(fetcher).not.toHaveBeenCalled();
-      await bridge.signInWithPassword!({
-        email: "user@example.test",
-        password: "fixture-password",
-      });
-      expect(await bridge.verificationRequired!()).toBe(required);
-    },
-  );
   it("embedded Studio completes PKCE without navigating or sharing its verifier", async () => {
     const { assigned } = installWindow();
     const startProvider = vi.fn(async () => fixtureCode);

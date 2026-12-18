@@ -42,6 +42,8 @@ export function createBotDesktopService(port: BotDesktopSessionPort) {
             ? { kind: "open", ok: true, url: result.url, expiresAtMs: result.expiresAtMs }
             : { kind: "open", ok: false, reason: result.reason };
         }
+        case "act":
+          return { kind: "act", ok: (await port.act?.(request.botId, request.input)) ?? false };
         case "preview":
           return { kind: "preview", frame: await port.preview(request.botId) };
         case "stop":

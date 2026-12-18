@@ -61,8 +61,12 @@ export async function openMarkdown(page: Page, name: string): Promise<void> {
   await expectFileTabOpen(page, name);
 }
 
-export async function expectBuiltinMarkdown(page: Page, heading: string): Promise<void> {
-  await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+export async function expectBuiltinMarkdown(
+  page: Page,
+  heading: string,
+  options: { timeout?: number } = {},
+): Promise<void> {
+  await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible(options);
 }
 
 export async function expectPluginMarkdown(page: Page, name: string): Promise<void> {

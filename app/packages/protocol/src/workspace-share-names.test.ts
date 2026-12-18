@@ -11,12 +11,14 @@ describe("guest names", () => {
     expect(normalizeGuestName("x".repeat(100))).toHaveLength(40);
   });
 
-  it("numbers a name another guest holds, and never hands out Host or You", () => {
+  it("numbers a name another guest holds, and never hands out a label the app uses", () => {
     expect(uniqueGuestName("Alice", ["Bob"])).toBe("Alice");
     expect(uniqueGuestName("alice", ["Alice"])).toBe("alice 2");
     expect(uniqueGuestName("Alice", ["Alice", "alice 2"])).toBe("Alice 3");
     expect(uniqueGuestName("Host", [])).toBe("Host 2");
     expect(uniqueGuestName("YOU", [])).toBe("YOU 2");
+    expect(uniqueGuestName("Owner", [])).toBe("Owner 2");
+    expect(uniqueGuestName("agent", [])).toBe("agent 2");
     expect(uniqueGuestName("y".repeat(40), ["y".repeat(40)])).toHaveLength(40);
   });
 });

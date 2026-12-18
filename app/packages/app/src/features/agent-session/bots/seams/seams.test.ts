@@ -65,7 +65,7 @@ import { kindsForPush, liveOptions, POLL_MS } from "./live";
 import { orderBots } from "./order";
 import { principal } from "./principal";
 import { queries } from "./queries";
-import { parseRoster, parseUi, setKeyStoreForTests, UI_KEY, writeRoster, writeUi } from "./storage";
+import { parseRoster, setKeyStoreForTests, writeRoster } from "./storage";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const AGENT_A = "11111111-1111-4111-8111-111111111111";
@@ -801,6 +801,8 @@ describe("memories", () => {
       ["m-1", "person", "Keep it plain."],
       ["m-2", "person", "Keep it plain."],
     ]);
+    // Who it came from is the person or the Bot, never the memory's own title.
+    expect(memories.map((memory) => memory.provenance)).toEqual(["You", "You"]);
     expect(calls).toContain(`botKnowledge:snapshot:${AGENT_A}`);
   });
 
@@ -881,30 +883,6 @@ describe("freshness", () => {
       hidden: [],
     });
     await expect(writeRoster({ version: 1, pinned: [""], hidden: [] })).rejects.toThrow();
-  });
-
-  it("keep the layout choice under its own key, the new layout unless one is saved", async () => {
-    expect(parseUi(null)).toEqual({ version: 1, layout: "next" });
-    expect(parseUi("not json")).toEqual({ version: 1, layout: "next" });
-    expect(parseUi(JSON.stringify({ version: 1, layout: "sideways" }))).toEqual({
-      version: 1,
-      layout: "next",
-    });
-    // A layout this device saved still wins over the default.
-    expect(parseUi(JSON.stringify({ version: 1, layout: "current" }))).toEqual({
-      version: 1,
-      layout: "current",
-    });
-    const written: [string, string][] = [];
-    setKeyStoreForTests({
-      getItem: async () => null,
-      setItem: async (key, value) => {
-        written.push([key, value]);
-      },
-    });
-    await writeUi({ version: 1, layout: "next" });
-    expect(written).toEqual([[UI_KEY, JSON.stringify({ version: 1, layout: "next" })]]);
-    expect(UI_KEY).toBe("amble-bots-ui-v1");
   });
 });
 

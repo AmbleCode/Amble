@@ -1,4 +1,4 @@
-export { createChordsRunRecall } from "./service.js";
+export { createChordsRunRecall, createRunRecallBotAuthority } from "./service.js";
 export type { ChordsRunRecall, ChordsRunRecallDeps } from "./service.js";
 export {
   ChordsRunRecallError,

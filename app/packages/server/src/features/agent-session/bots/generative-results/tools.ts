@@ -1,6 +1,7 @@
 import {
   GENERATIVE_RESULT_SCHEMAS,
   GENERATIVE_RESULT_SHOWN,
+  type ChoicesArgs,
   type GenerativeResultEnvelope,
   type GenerativeResultTool,
 } from "@getpaseo/protocol/bot-generative-results";
@@ -13,7 +14,7 @@ import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.j
  * the result after checking it again.
  */
 export const GENERATIVE_RESULT_INVALID = "BOT_GENERATIVE_RESULT_INVALID";
-const DETAIL_MAX = 400;
+const DETAIL_MAX = 1500;
 
 type Register = (
   name: string,
@@ -87,7 +88,7 @@ export const GENERATIVE_RESULT_TOOL_TEXT: Record<GenerativeResultTool, ToolText>
   show_choices: {
     title: "Ask the person to choose",
     description:
-      "Offer two to eight options as buttons in this conversation. Use only when the options lead to materially different work and nothing you can read settles it. This does not wait: the person's pick arrives as their next message, so end your turn after showing it. It approves nothing; permissions are still asked as usual.",
+      "Offer two to eight options as buttons in this conversation. Set multiple when several can be right, and other when the person may need to type their own answer. Use only when the options lead to materially different work and nothing you can read settles it. This does not wait: the person's pick arrives as their next message, so end your turn after showing it. It approves nothing; permissions are still asked as usual.",
     shown:
       "The choices are on screen. The person's answer arrives as their next message; end your turn now.",
   },
@@ -105,29 +106,49 @@ export const GENERATIVE_RESULT_TOOL_TEXT: Record<GenerativeResultTool, ToolText>
     shown:
       "The report card is on screen. The app fills it for the owner from this computer's activity record. You were not given the figures.",
   },
+  show_places: {
+    title: "Show places and a map",
+    description: `Show one to eight places in this conversation, with the address, your own note, and ratings, hours or prices you found, each with its source. Give lat and lon for every place you can locate so the card can draw them; never guess coordinates. Add a route to offer directions between two of them. The app draws a map only after the person asks for one. ${NEVER_INVENT}`,
+    shown: "The places are on screen. A map opens only if the person taps Show map.",
+  },
+  show_page: {
+    title: "Show a published page in the conversation",
+    description:
+      "Show a page you already published with publish_artifact, inside this conversation, so the person can use it without leaving the chat. Publish first and pass the id it returned as artifactId. The page runs in the same sandbox as the artifacts gallery: no network and no app access, and it keeps its own saved data. Use this for an interactive page, not for an ordinary reply.",
+    shown:
+      "The page is on screen in the conversation. It runs sandboxed and cannot reach the network or the app.",
+  },
 };
 
-/** The first problem with the arguments, in words the Bot can act on. */
-function describeProblem(issues: readonly { path: PropertyKey[]; message: string }[]): string {
-  const issue = issues[0];
-  if (!issue) return "";
-  const where = issue.path.map(String).join(".");
-  return (where ? `${where}: ${issue.message}` : issue.message).slice(0, DETAIL_MAX);
+/** Every problem with the arguments, in words the Bot can act on, so one retry can fix them all. */
+function describeProblems(issues: readonly { path: PropertyKey[]; message: string }[]): string {
+  const lines = issues.map((issue) => {
+    const where = issue.path.map(String).join(".");
+    return where ? `${where}: ${issue.message}` : issue.message;
+  });
+  return [...new Set(lines)].join("; ").slice(0, DETAIL_MAX);
 }
 
-/** Checks one component's arguments. Throws the diagnostic code with the first problem. */
+/** Checks one component's arguments. Throws the diagnostic code with every problem. */
 export function showGenerativeResult(
   component: GenerativeResultTool,
   raw: unknown,
 ): GenerativeResultEnvelope {
   const parsed = GENERATIVE_RESULT_SCHEMAS[component].safeParse(raw);
   if (!parsed.success)
-    throw new Error(`${GENERATIVE_RESULT_INVALID}: ${describeProblem(parsed.error.issues)}`);
-  return {
+    throw new Error(`${GENERATIVE_RESULT_INVALID}: ${describeProblems(parsed.error.issues)}`);
+  const shown = {
     type: GENERATIVE_RESULT_SHOWN,
     component,
-    value: parsed.data,
     note: GENERATIVE_RESULT_TOOL_TEXT[component].shown,
+  } as const;
+  if (component !== "show_choices") return { ...shown, value: parsed.data };
+  const { multiple, other, ...value } = parsed.data as ChoicesArgs;
+  if (!multiple && !other) return { ...shown, value };
+  return {
+    ...shown,
+    value,
+    choice: { ...(multiple ? { multiple } : {}), ...(other ? { other } : {}) },
   };
 }
 

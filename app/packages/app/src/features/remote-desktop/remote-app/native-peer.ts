@@ -228,7 +228,7 @@ export function nativePeerPage(options: NativePeerPageOptions): string {
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 html,body{width:100%;height:100%;margin:0;background:#000;overflow:hidden}
-video{width:100%;height:100%;object-fit:${fit};background:#000;touch-action:none;transform-origin:center center}
+video{width:100%;height:100%;object-fit:${fit};background:#000;touch-action:none;transform-origin:center center;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>

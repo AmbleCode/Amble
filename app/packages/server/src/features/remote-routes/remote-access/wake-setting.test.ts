@@ -63,7 +63,7 @@ test("an unknown principal cannot be opted in and never wakes", () => {
   }
 });
 
-test("host wake level uses live roles, replaces device flags, and denies revoked or unknown principals", () => {
+test("an explicit host wake rule admits live owners and disabled denies them", () => {
   const { home, access, restart, store } = fixture();
   try {
     const ownerInvite = access.approve({ permissions: [...OWNER_PERMISSIONS] });
@@ -77,23 +77,27 @@ test("host wake level uses live roles, replaces device flags, and denies revoked
     });
     const owners = { wake: { enabled: true, minimumRole: "owner" as const } };
     const developers = { wake: { enabled: true, minimumRole: "developer" as const } };
+    const disabled = { wake: { enabled: false, minimumRole: "owner" as const } };
+
+    // This is the Overview switch's documented behavior: without a legacy per-device flag,
+    // enabling the saved rule must admit live Owners on both device and restart.
+    expect(access.wakeAllowed(owner.principalId, owners)).toBe(true);
+    expect(access.wakeAllowed(other.principalId, owners)).toBe(true);
+    expect(restart().wakeAllowed(owner.principalId, owners)).toBe(true);
+    expect(access.wakeAllowed(owner.principalId, developers)).toBe(true);
+    expect(access.wakeAllowed(owner.principalId, disabled)).toBe(false);
+    // A disabled rule overrides an old per-device opt-in; no rule keeps the legacy flag.
     access.setWakeEnabled(owner.principalId, true);
-    // Each device's own flag is the only gate; no host rule widens it to other devices.
+    expect(access.wakeAllowed(owner.principalId, disabled)).toBe(false);
     expect(access.wakeAllowed(owner.principalId)).toBe(true);
     expect(access.wakeAllowed(other.principalId)).toBe(false);
-    expect(access.wakeAllowed(developer.principalId)).toBe(false);
-    expect(access.wakeAllowed(other.principalId, owners)).toBe(false);
-    expect(access.requirePrincipal(developer.principalId).viewer).toBe(true);
+    // Viewers, converted Developers, revoked and unknown principals never wake.
     expect(access.wakeAllowed(developer.principalId, owners)).toBe(false);
-    expect(access.wakeAllowed(owner.principalId, developers)).toBe(true);
-    expect(restart().wakeAllowed(developer.principalId, developers)).toBe(false);
-    // A retired saved rule cannot disable a device that opted in.
-    expect(
-      access.wakeAllowed(owner.principalId, { wake: { ...developers.wake, enabled: false } }),
-    ).toBe(true);
-    expect(access.wakeAllowed("missing", developers)).toBe(false);
-    access.revoke(developer.principalId);
     expect(access.wakeAllowed(developer.principalId, developers)).toBe(false);
+    expect(access.requirePrincipal(developer.principalId).viewer).toBe(true);
+    expect(access.wakeAllowed("missing", owners)).toBe(false);
+    access.revoke(owner.principalId);
+    expect(access.wakeAllowed(owner.principalId, owners)).toBe(false);
     expect(allowsHostCapability(developers, "wake", "viewer")).toBe(false);
   } finally {
     closeTestSnapshots();

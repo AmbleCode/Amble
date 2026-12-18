@@ -74,6 +74,7 @@ export interface AgentUsageLookup {
 }
 
 interface DiscoverOptions {
+  forceRefresh?: boolean;
   scope: UsageScope;
   /** When set, dispatch ONLY to usage sources whose declared `providers` includes this ID. */
   matchProvider?: string;
@@ -106,6 +107,7 @@ export interface UsageObservation {
 const ERROR_RETRY_MS = 30_000;
 // A cached-only read waits this long for an account still being placed, then answers without it.
 const CACHED_LOOKUP_WAIT_MS = 1_000;
+const DISCOVERY_CACHE_MAX = 256;
 
 export interface ListUsageReportsOptions {
   forceRefresh?: boolean;
@@ -151,7 +153,14 @@ export class UsageSourceRegistry {
   private readonly sources = new Map<string, UsageSource>();
   private readonly known = new Map<string, KnownReport>();
   private readonly sessionReferences = new Map<string, KnownReport>();
-  private pendingDiscovery: Promise<string[]> | null = null;
+  private pendingDiscovery: { forced: boolean; request: Promise<string[]> } | null = null;
+  private discoveryGeneration = 0;
+  // Accounts a source reported for a scope, kept briefly so repeated reads do not spawn it again.
+  private readonly discoveryCache = new Map<string, { expiresAtMs: number; accounts: unknown }>();
+  private readonly discoveryInFlight = new Map<
+    string,
+    { forced: boolean; promise: Promise<unknown> }
+  >();
   private sourceRevision = 0;
   private defaults = new Map<string, KnownReport>();
   private defaultsByScope = new Map<string, Map<string, KnownReport>>();
@@ -176,7 +185,21 @@ export class UsageSourceRegistry {
     private readonly deadlineMs = 20_000,
     /** A forced refresh this soon after a good report is answered by that report. */
     private readonly forcedMinIntervalMs = 0,
+    /** How long discovered accounts are reused; 0 probes the source every time. */
+    private readonly discoveryTtlMs = 0,
   ) {}
+
+  /** Forget discovered accounts, for one source or all, so the next read probes again. */
+  invalidateDiscovery(sourceId?: string): void {
+    if (sourceId === undefined) {
+      this.discoveryCache.clear();
+      this.discoveryInFlight.clear();
+      return;
+    }
+    const prefix = `${sourceId}\0`;
+    deletePrefixed(this.discoveryCache, prefix);
+    deletePrefixed(this.discoveryInFlight, prefix);
+  }
 
   register(source: UsageSource): void {
     if (this.sources.has(source.id)) throw new Error(`Duplicate usage source: ${source.id}`);
@@ -188,6 +211,7 @@ export class UsageSourceRegistry {
   unregister(id: string): void {
     const prefix = `${id}:`;
     this.sources.delete(id);
+    this.invalidateDiscovery(id);
     this.sourceRevision++;
     this.pendingDiscovery = null;
     deletePrefixed(this.sessionReferences, prefix);
@@ -374,13 +398,13 @@ export class UsageSourceRegistry {
     if (options.agentId !== undefined) {
       if (!this.agents.hasAgent(options.agentId))
         throw new Error(`Unknown agent: ${options.agentId}`);
-      reports = await this.discoverAgent(options.agentId);
+      reports = await this.discoverAgent(options.agentId, options.forceRefresh === true);
       this.mergeKnown();
       ids = [...reports.keys()];
     } else if (options.reportIds !== undefined) {
       ids = options.reportIds;
     } else {
-      ids = await this.discoverReportIds();
+      ids = await this.discoverReportIds(options.forceRefresh === true);
     }
     const uniqueIds = [...new Set(ids)];
     const checkProvider =
@@ -426,12 +450,23 @@ export class UsageSourceRegistry {
     );
   }
 
-  private discoverReportIds(): Promise<string[]> {
-    if (this.pendingDiscovery) return this.pendingDiscovery;
+  private discoverReportIds(forceRefresh = false): Promise<string[]> {
+    const pending = this.pendingDiscovery;
+    if (pending && (!forceRefresh || pending.forced)) return pending.request;
     const revision = this.sourceRevision;
-    const request = (async () => {
-      const defaults = await this.discoverHost();
+    const generation = ++this.discoveryGeneration;
+    const request: Promise<string[]> = (async () => {
+      const defaultsByScope = await this.discoverHost(forceRefresh);
       if (revision !== this.sourceRevision) return [];
+      // A forced discovery started after this one; its answer replaces this older one.
+      if (generation !== this.discoveryGeneration) {
+        return this.pendingDiscovery?.request ?? [...this.known.keys()];
+      }
+      this.defaultsByScope = defaultsByScope;
+      const defaults = new Map<string, KnownReport>();
+      for (const scoped of defaultsByScope.values()) {
+        mergeReports({ into: defaults, reports: scoped });
+      }
       for (const [id, known] of this.sessionReferences) {
         try {
           const current = known.referenceScope
@@ -454,9 +489,9 @@ export class UsageSourceRegistry {
       this.mergeKnown();
       return [...this.known.keys()];
     })();
-    this.pendingDiscovery = request;
+    this.pendingDiscovery = { forced: forceRefresh, request };
     const clear = () => {
-      if (this.pendingDiscovery === request) this.pendingDiscovery = null;
+      if (this.pendingDiscovery?.request === request) this.pendingDiscovery = null;
     };
     void request.then(clear, clear);
     return request;
@@ -511,7 +546,9 @@ export class UsageSourceRegistry {
     return scopes;
   }
 
-  private async discoverHost(): Promise<Map<string, KnownReport>> {
+  private async discoverHost(
+    forceRefresh: boolean,
+  ): Promise<Map<string, Map<string, KnownReport>>> {
     // A configured provider's own locator env can name a login the daemon's default env doesn't,
     // so discover it before any of its agents run. The host's global logins come first in each
     // account's fallback order. Configured-provider scopes are dispatched ONLY to sources whose
@@ -531,15 +568,13 @@ export class UsageSourceRegistry {
     const settled = await Promise.all(
       [...unique].map(
         async ([key, entry]) =>
-          [key, await this.discover({ ...entry, previous: previous.get(key) })] as const,
+          [
+            key,
+            await this.discover({ ...entry, forceRefresh, previous: previous.get(key) }),
+          ] as const,
       ),
     );
-    this.defaultsByScope = new Map(settled);
-    const defaults = new Map<string, KnownReport>();
-    for (const scoped of this.defaultsByScope.values()) {
-      mergeReports({ into: defaults, reports: scoped });
-    }
-    return defaults;
+    return new Map(settled);
   }
 
   private hintedProviders(known: KnownReport): string[] {
@@ -588,7 +623,10 @@ export class UsageSourceRegistry {
     this.mergeKnown();
   }
 
-  private async discoverAgent(agentId: string): Promise<Map<string, KnownReport>> {
+  private async discoverAgent(
+    agentId: string,
+    forceRefresh = false,
+  ): Promise<Map<string, KnownReport>> {
     const session = this.agents.usageSession(agentId);
     if (!session) {
       this.byAgent.delete(agentId);
@@ -597,6 +635,7 @@ export class UsageSourceRegistry {
     const previous = this.byAgent.get(agentId);
     const revision = this.sourceRevision;
     const reports = await this.discover({
+      forceRefresh,
       scope: {
         kind: "session",
         provider: session.provider,
@@ -663,6 +702,7 @@ export class UsageSourceRegistry {
     matchProvider,
     harness,
     previous = new Map(),
+    forceRefresh = false,
   }: DiscoverOptions): Promise<Map<string, KnownReport>> {
     const targets = matchProvider
       ? [...this.sources.values()].filter((source) => source.providers?.includes(matchProvider))
@@ -671,7 +711,7 @@ export class UsageSourceRegistry {
       targets.map(async (source) => {
         const reports = new Map<string, KnownReport>();
         try {
-          const sourceAccounts = await this.discoverSourceAccounts(source, scope);
+          const sourceAccounts = await this.cachedSourceAccounts(source, scope, forceRefresh);
           if (this.sources.get(source.id) !== source) return reports;
           const accounts = z
             .array(
@@ -723,6 +763,38 @@ export class UsageSourceRegistry {
     return merged;
   }
 
+  private cachedSourceAccounts(
+    source: UsageSource,
+    scope: UsageScope,
+    forceRefresh: boolean,
+  ): Promise<unknown> {
+    const key = `${source.id}\0${canonicalJson(scope)}`;
+    const cached = this.discoveryCache.get(key);
+    if (!forceRefresh && cached && this.now() < cached.expiresAtMs)
+      return Promise.resolve(cached.accounts);
+    const running = this.discoveryInFlight.get(key);
+    if (running && (!forceRefresh || running.forced)) return running.promise;
+
+    const promise: Promise<unknown> = this.discoverSourceAccounts(source, scope)
+      .then((accounts) => {
+        // Only the newest probe for this key may fill the cache.
+        if (this.discoveryInFlight.get(key)?.promise !== promise || this.discoveryTtlMs <= 0)
+          return accounts;
+        if (!this.discoveryCache.has(key) && this.discoveryCache.size >= DISCOVERY_CACHE_MAX) {
+          const oldest = this.discoveryCache.keys().next().value;
+          if (oldest !== undefined) this.discoveryCache.delete(oldest);
+        }
+        this.discoveryCache.set(key, { expiresAtMs: this.now() + this.discoveryTtlMs, accounts });
+        return accounts;
+      })
+      .finally(() => {
+        if (this.discoveryInFlight.get(key)?.promise === promise)
+          this.discoveryInFlight.delete(key);
+      });
+    this.discoveryInFlight.set(key, { forced: forceRefresh, promise });
+    return promise;
+  }
+
   private async discoverSourceAccounts(source: UsageSource, scope: UsageScope): Promise<unknown> {
     const inputs = await source.discover(scope);
     if (this.sources.get(source.id) !== source) return [];
@@ -749,7 +821,7 @@ export class UsageSourceRegistry {
     const known = this.known.get(id);
     if (!known?.source.resets || this.sources.get(known.source.id) !== known.source)
       throw new UsageResetError("usage_reset_unavailable", "unsupported");
-    await this.discoverReportIds();
+    await this.discoverReportIds(true);
     const account = known.source.identify
       ? await known.source.identify(known.input)
       : { key: this.known.get(id)?.accountKey };

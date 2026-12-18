@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { createSessionMetricsReporter } from "./metrics.js";
 import {
@@ -27,6 +28,8 @@ describe("measured turn metrics", () => {
     ).toEqual([
       { label: "Model", value: "claude-sonnet" },
       { label: "Speed", value: "~250 tok/s" },
+      // The same 500 tokens over the 1.6s after the first one.
+      { label: "Decode", value: "~313 tok/s" },
       { label: "Elapsed", value: "2.5s" },
       { label: "Model time", value: "2.0s" },
       { label: "TTFT", value: "0.4s" },
@@ -50,6 +53,8 @@ describe("measured turn metrics", () => {
       { label: "Model", value: "second" },
       // 1,000 output tokens over 5s of requests.
       { label: "Speed", value: "~200 tok/s" },
+      // The same tokens over 1.8s + 2.4s of answering.
+      { label: "Decode", value: "~238 tok/s" },
       { label: "Elapsed", value: "9.0s" },
       { label: "Model time", value: "5.0s" },
       { label: "Tool time", value: "3.5s" },
@@ -84,6 +89,16 @@ describe("measured turn metrics", () => {
       toolMs: null,
     });
     expect(metrics.find((metric) => metric.label === "Speed")).toBeUndefined();
+  });
+
+  test.each([
+    ["a request has no first-token time", [step(), step({ ttftMs: null })]],
+    ["a first token is later than its request's end", [step({ ttftMs: 2_100 })]],
+    ["the answering time is under 500ms", [step({ ttftMs: 1_600 })]],
+  ])("no decode speed when %s", (_name, steps) => {
+    const metrics = measuredTurnMetrics({ steps, startedAt: null, endedAt: null, toolMs: null });
+    expect(metrics.find((metric) => metric.label === "Speed")).toBeDefined();
+    expect(metrics.find((metric) => metric.label === "Decode")).toBeUndefined();
   });
 
   test("a turn without steps reports nothing", () => {
@@ -177,6 +192,7 @@ describe("replayed turns", () => {
         values: [
           "first",
           "~250 tok/s",
+          "~313 tok/s",
           "2.0s",
           "4.0s",
           "1.0s",

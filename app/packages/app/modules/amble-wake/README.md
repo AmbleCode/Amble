@@ -11,13 +11,17 @@ the client-preview and account features and is deliberately not carried over.
 ## Contract
 
 `send` validates its arguments on the native side and throws `WAKE_SEND_FAILED`
-for anything else. There is no arbitrary payload or port.
+for anything else. There is no arbitrary payload, port or public destination.
 
 - `mac` must be `xx:xx:xx:xx:xx:xx`, non-zero and unicast (the multicast bit is clear).
-- `broadcast` must be a private or link-local IPv4 address (`10/8`, `172.16/12`,
-  `192.168/16`, `169.254/16`).
+- `destinations` is a bounded list (1–32) of private or link-local IPv4 addresses
+  (`10/8`, `172.16/12`, `192.168/16`, `169.254/16`), the limited broadcast
+  `255.255.255.255`, or `ff02::1`.
 - The packet is always 102 bytes: six `0xFF` bytes followed by the MAC repeated
-  sixteen times, sent three times to UDP port `9` with broadcast enabled.
+  sixteen times, sent to the fixed UDP ports `9` and `7`. The native side expands
+  each call to the sending device's current non-loopback interface broadcasts
+  and `ff02::1` per interface. One failed destination does not fail the call;
+  success means at least one datagram went out.
 
 Android uses a `DatagramSocket` with broadcast enabled. iOS uses a UDP socket
 with `SO_BROADCAST`. Expo autolinking resolves the module on Android and Apple;

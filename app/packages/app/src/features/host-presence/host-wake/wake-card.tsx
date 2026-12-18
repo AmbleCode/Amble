@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { SettingsBlock } from "@/components/settings/headings/settings-section";
 import { settingsStyles } from "@/styles/settings";
 import { useHostWakeAction } from "./use-host-wake";
+import { HOST_WAKE_NO_RESPONSE_MESSAGE } from "./trigger";
 import { useHostFeature } from "@/runtime/host-features";
 import { WakeSetup } from "./wake-setup";
 
@@ -16,6 +17,7 @@ function wakeMessage(input: {
 }): string {
   if (input.status.status === "waking") return "Sending wake request…";
   if (input.status.status === "sent") return "Wake request sent. Try connecting in a moment.";
+  if (input.status.status === "no-response") return HOST_WAKE_NO_RESPONSE_MESSAGE;
   if (input.status.status === "denied") return input.status.message;
   return input.idle;
 }
@@ -51,7 +53,7 @@ function EnabledHostWakeCard({
 }: HostWakeCardProps & { legacy: boolean }) {
   const { t } = useTranslation();
   const compact = useWindowDimensions().width < 600;
-  const { status, wake } = useHostWakeAction(serverId);
+  const { status, wake } = useHostWakeAction(serverId, isConnected);
   const message = wakeMessage({ status, idle: t("settings.host.wake.description") });
   const handleWake = useCallback(() => void wake(), [wake]);
   return (

@@ -92,7 +92,8 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeSnapshot: () => ({ activeConnection: { type: "directTcp" } }),
@@ -106,10 +107,12 @@ vi.mock("@/features/host-presence/update-notices/standing", async (importOrigina
   ...(await importOriginal<typeof import("@/features/host-presence/update-notices/standing")>()),
   useHostOutdatedFor: () => false,
 }));
-vi.mock("@/hooks/use-daemon-config", () => ({
+vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDaemonConfig: () => ({ config: fixture.config, isLoading: false, patchConfig: vi.fn() }),
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (selector: (state: unknown) => unknown) =>
     selector({
       sessions: { host: { serverInfo: { permissions: ["daemon.manage"] } } },
@@ -168,6 +171,7 @@ vi.mock("lucide-react-native", async () => {
 vi.mock("react-i18next", async () => {
   const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
   return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
     useTranslation: () => ({
       t: (key: string) =>
         key
@@ -256,7 +260,7 @@ for (const scheme of ["light", "dark"] as const) {
           .toBeVisible();
         await expect
           .element(page.getByRole("button", { name: "Open Remote Desktop" }))
-          .toBeVisible();
+          .not.toBeInTheDocument();
         await expect.element(page.getByTestId("remote-desktop-app-add-button")).toBeVisible();
         await expect.element(page.getByTestId("remote-desktop-app-edit-github")).toBeVisible();
         // Amble's per-capability role selectors (Who can view/control: Full Access, Developer,

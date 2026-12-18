@@ -2,7 +2,10 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { page } from "vitest/browser";
 import { expect, it, vi } from "vitest";
+import { i18n } from "@/i18n/i18next";
 import { PairingLinkQr } from "./invitation-qr.web";
+
+void i18n;
 
 const INVITATION = "https://lyrestudio.net/connect?offer=" + "a".repeat(180);
 it("keeps the complete pairing QR visible inside a 320px tile", async () => {

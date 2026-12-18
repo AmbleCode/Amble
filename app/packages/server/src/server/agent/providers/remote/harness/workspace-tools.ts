@@ -44,6 +44,8 @@ export const HARNESS_WRITE_TOOLS = new Set([
   "create_terminal",
   "send_terminal_keys",
   "kill_terminal",
+  // Runs in the agent's sandbox container; still a write-class tool that needs approval.
+  "sandbox_exec",
 ]);
 
 function pathOutsideRoot(root: string, target: string): boolean {

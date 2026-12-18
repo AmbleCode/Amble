@@ -62,28 +62,111 @@ export function parseGenerativeCard(
   if (status !== "completed" || detail?.type !== "unknown") return null;
   const envelope = findEnvelope(detail.output);
   if (!envelope || envelope.component !== component) return null;
-  return parseGenerativeResult(component, envelope.value);
+  return parseGenerativeResult(component, withChoice(envelope));
 }
 
-/** Whether the person has written anything since this call, on any device. */
-export function repliedAfter(
-  items: ReadonlyArray<{ kind: string; payload?: unknown }>,
-  detail: unknown,
-): boolean {
+/** How a question is answered travels beside its value, so older apps still draw the question. */
+function withChoice(envelope: Record<string, unknown>): unknown {
+  const { value, choice } = envelope;
+  if (envelope.component !== "show_choices" || typeof choice !== "object" || choice === null)
+    return value;
+  if (typeof value !== "object" || value === null) return value;
+  const { multiple, other } = choice as Record<string, unknown>;
+  return {
+    ...value,
+    ...(multiple === true ? { multiple } : {}),
+    ...(other === true ? { other } : {}),
+  };
+}
+
+interface StreamEntry {
+  kind: string;
+  payload?: unknown;
+  text?: unknown;
+}
+
+function userTextsAfter(items: ReadonlyArray<StreamEntry>, detail: unknown): string[] {
+  const texts: string[] = [];
   let seen = false;
   for (const item of items) {
     if (!seen) {
       if (item.kind !== "tool_call") continue;
       const payload = item.payload as { data?: { detail?: unknown } } | undefined;
       seen = payload?.data?.detail === detail;
-    } else if (item.kind === "user_message") return true;
+    } else if (item.kind === "user_message") {
+      texts.push(typeof item.text === "string" ? item.text : "");
+    }
   }
-  return false;
+  return texts;
 }
 
-/** The message a picked option sends. The question travels with it so the answer reads on its own. */
-export function choiceAnswer(card: ChoicesArgs, label: string): string {
-  return `My answer to "${card.title}": ${label}`;
+/** Whether the person has written anything since this call, on any device. */
+export function repliedAfter(items: ReadonlyArray<StreamEntry>, detail: unknown): boolean {
+  return userTextsAfter(items, detail).length > 0;
+}
+
+type Question =
+  | { component: "show_choices"; value: ChoicesArgs }
+  | { component: "show_form"; value: FormArgs };
+
+/** The first message since this call that answers this question, on any device. */
+export function answerAfter(
+  items: ReadonlyArray<StreamEntry>,
+  detail: unknown,
+  question: Question,
+): string | null {
+  const answers = (text: string) =>
+    question.component === "show_choices"
+      ? readChoiceAnswer(question.value, text) !== null
+      : readFormAnswer(question.value, text) !== null;
+  return userTextsAfter(items, detail).find(answers) ?? null;
+}
+
+/**
+ * The message a pick sends. The question travels with it so the answer reads on its own. One pick
+ * is a line; a pick-several answer is a list.
+ */
+export function choiceAnswer(card: ChoicesArgs, picked: string | readonly string[]): string {
+  if (typeof picked === "string") return `My answer to "${card.title}": ${picked}`;
+  return [`My answers to "${card.title}":`, ...picked.map((label) => `- ${label}`)].join("\n");
+}
+
+/** What a sent message picked on this card, or null when it is not an answer to it. */
+export function readChoiceAnswer(card: ChoicesArgs, text: string): string[] | null {
+  let picked: string[];
+  if (card.multiple) {
+    const header = `My answers to "${card.title}":\n`;
+    if (!text.startsWith(header)) return null;
+    const lines = text.slice(header.length).trimEnd().split("\n");
+    if (!lines.every((line) => line.startsWith("- "))) return null;
+    picked = lines.map((line) => line.slice(2));
+  } else {
+    const header = `My answer to "${card.title}": `;
+    if (!text.startsWith(header)) return null;
+    picked = [text.slice(header.length).trimEnd()];
+  }
+  const listed = (label: string) => card.options.some((option) => option.label === label);
+  return card.other || picked.every(listed) ? picked : null;
+}
+
+/** The values a sent message gave this form, by field id, or null when it is not its answer. */
+export function readFormAnswer(form: FormArgs, text: string): Map<string, string> | null {
+  const header = `My answers to "${form.title}":\n`;
+  if (!text.startsWith(header)) return null;
+  const body = text.slice(header.length).trimEnd();
+  const values = new Map<string, string>();
+  if (body === "- (left blank)") return values;
+  let next = 0;
+  for (const line of body.split(/\n(?=- )/)) {
+    const index = form.fields.findIndex(
+      (field, at) => at >= next && line.startsWith(`- ${field.label}: `),
+    );
+    const field = form.fields[index];
+    if (!field) return null;
+    values.set(field.id, line.slice(field.label.length + 4).replace(/\n {2}/g, "\n"));
+    next = index + 1;
+  }
+  return values;
 }
 
 export type FormProblem = "required" | "tooLong" | "email" | "option" | "number" | "min" | "max";

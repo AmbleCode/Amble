@@ -32,7 +32,10 @@ vi.mock("@/hooks/use-file-picker", () => ({
 vi.mock("@/hooks/use-is-local-daemon", () => ({
   useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: fixture.localServerId }),
 }));
-vi.mock("@/contexts/toast-context", () => ({ useToast: () => fixture.toast }));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = { useToast: () => fixture.toast };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 
 vi.mock("@/hooks/use-projects", () => ({
   useProjects: () => ({

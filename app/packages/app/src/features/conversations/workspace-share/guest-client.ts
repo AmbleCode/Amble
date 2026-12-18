@@ -24,8 +24,11 @@ export interface GuestChannel {
 }
 
 export interface GuestPorts {
-  /** Opens an encrypted channel that only the computer named by the route can answer. */
-  open(route: ShareRoute): Promise<GuestChannel>;
+  /**
+   * Opens an encrypted channel that only the computer named by the route can answer. `secret` is
+   * the link's, used to prove it to a local network that a browser cannot reach otherwise.
+   */
+  open(route: ShareRoute, secret?: string): Promise<GuestChannel>;
   timeoutMs?: number;
   pingMs?: number;
 }
@@ -58,11 +61,11 @@ export function isFinalShareCode(code: string | undefined): boolean {
 }
 
 /** The local network first, then the relay. Nothing secret is sent before the channel is pinned. */
-async function openRoute(ports: GuestPorts, routes: ShareRoutes): Promise<GuestChannel> {
+async function openRoute(ports: GuestPorts, routes: ShareAccess): Promise<GuestChannel> {
   for (const route of [routes.lan, routes.relay]) {
     if (!route) continue;
     try {
-      return await ports.open(route);
+      return await ports.open(route, routes.secret);
     } catch {
       // Try the next route.
     }

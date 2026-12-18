@@ -5,6 +5,7 @@ export {
   reattachWorkspaceTabs,
   receiveReattachedWorkspaceTabs,
 } from "./detach";
+export { removeMovedTab } from "./move-source";
 export { isDetachedPanelWindow, shouldShowWindowAppChrome } from "./window-mode";
 export { DetachedPanelsReturnButton, ReattachedPanelsListener } from "./detached-panels";
 export { DetachedPanelsTitlebar, DetachedPanelsContentRegion } from "./detached-titlebar";

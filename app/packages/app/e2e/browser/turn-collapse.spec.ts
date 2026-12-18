@@ -708,6 +708,8 @@ test("loads complete long turns and preserves expansion while revealing older hi
 });
 
 test("reasoning follows Expand thinking when opening its turn", async ({ page }) => {
+  // Two settings, each with its own reloads.
+  test.slow();
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.addInitScript(() => {
     const initialSettings = { autoExpandReasoning: false, chatDisplay: "collapseToolCalls" };
@@ -764,10 +766,15 @@ async function openOneToolOutput(page: Page) {
     .getByTestId("tool-call-badge")
     .filter({ hasText: "node scripts/simulate-stream-burst.mjs" })
     .first();
-  await command.getByRole("button").first().click();
-  await expect(output.first()).toBeVisible();
-  await command.getByRole("button").first().click();
-  await expect(output).toHaveCount(0);
+  // The turn is still laying out when it opens, and a press during that is lost.
+  await expect(async () => {
+    if ((await output.count()) === 0) await command.getByRole("button").first().click();
+    await expect(output.first()).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(async () => {
+    if ((await output.count()) !== 0) await command.getByRole("button").first().click();
+    await expect(output).toHaveCount(0, { timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
 }
 
 async function expectThinkingPresentation(page: Page, autoExpandReasoning: boolean) {

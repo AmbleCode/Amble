@@ -105,6 +105,10 @@ describe("current -> previous release", () => {
   // Differences from 0.2.3 that exist in the schema but are kept off the wire for that peer.
   // Every entry names its gate; adding one without a gate is a compatibility defect.
   const GATED_INBOUND = {
+    // COMPAT(botDesktopAct): no app sends the `act` action. The host forwards a Bot's desktop
+    // input to the Amble Cloud desktop broker with it.
+    "bot.bot-desktop.request":
+      "COMPAT(botDesktopAct): server bot-isolation/desktop-broker-client.ts is the only sender",
     // COMPAT(scheduleAtReset): the "atReset" cadence is new. The client refuses to send it to a
     // host that does not advertise the feature.
     "schedule/create":
@@ -121,14 +125,51 @@ describe("current -> previous release", () => {
       "COMPAT(botSkillGrants): bots/seams/api/bot-grants.ts treats a refused list_skill_grants as no switched-on skills",
     "bot.live-browser.request":
       "COMPAT(botLiveBrowserHelpCancel): bots/timeline/row.tsx helpCancelSupported requires the feature",
+    // COMPAT(botHandoffNote): the app sends a bot's hand-off note only to a host that advertises
+    // features.botHandoffNote (client rpc-settings-bot-tools.ts downgrades the document otherwise).
+    "bot.bots.request":
+      "COMPAT(botHandoffNote): client rpc-settings-bot-tools.ts downgradeHandoffNotes unless features.botHandoffNote",
     // COMPAT(browserDeviceEmulation): the app registers `emulate_device` only on a host that
     // advertises features.browserDeviceEmulation, and answers it only when that host asks.
     "browser.host.register.request":
       "COMPAT(browserDeviceEmulation): app desktop/browser/automation/handler.ts requires the feature",
     "browser.automation.execute.response":
       "COMPAT(browserDeviceEmulation): the emulate_device result only answers an emulate_device request",
+    // COMPAT(eventTriggerSenders): the client refuses to send a sender limit to a host that does
+    // not advertise features.eventTriggerSenders.
+    "event.triggers.manage.request":
+      "COMPAT(eventTriggerSenders): client/features/amble-client/rpc-settings-bot-tools.ts refuses senders without the feature",
+    // COMPAT(archivedAgentsFilter): the app sorts by `archived_at` only on a host that advertises
+    // features.archivedAgentsFilter.
+    fetch_agents_request:
+      "COMPAT(archivedAgentsFilter): app archived-agents/internal/source.ts canList requires the feature",
+    fetch_agent_history_request:
+      "COMPAT(archivedAgentsFilter): app archived-agents/internal/source.ts canList requires the feature",
+    // COMPAT(artifactPageData): the data.* ops are sent only to a host that advertises
+    // features.artifactPageData.
+    "artifacts.request":
+      "COMPAT(artifactPageData): app features/agent-session/artifacts/ports.ts pageData requires the feature",
+    // COMPAT(nativePreviewHostDevices): the devices action is sent only to a host that advertises
+    // features.nativePreviewHostDevices; older native preview tabs keep inspect/start as before.
+    "native.preview.control.request":
+      "COMPAT(nativePreviewHostDevices): app native-host-targets.ts gates devices on features.nativePreviewHostDevices",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(botDesktopAct): the `act` result answers only the `act` action, which no app sends.
+    "bot.bot-desktop.response":
+      "COMPAT(botDesktopAct): the act result answers only an act request, which 0.2.3 clients never send",
+    // COMPAT(botPackageV2): team, memory and tool settings appear in a draft only for an
+    // amble.bot-package/2 file, a format that did not exist in 0.2.3.
+    "bot.bot-import.response":
+      "COMPAT(botPackageV2): the new draft fields appear only when previewing an amble.bot-package/2 file",
+    // COMPAT(artifactPageData): the data result kinds answer only the data.* ops, which a 0.2.3
+    // client never sends.
+    "artifacts.response":
+      "COMPAT(artifactPageData): data results answer only data.* ops, which 0.2.3 clients never send",
+    // COMPAT(botHandoffNote): the host projects a bot's hand-off note away for a client that does
+    // not advertise the capability (server bots/session/index.ts projectBotsResult).
+    "bot.bots.response":
+      "COMPAT(botHandoffNote): server bots/session/index.ts projectBotsResult without the capability",
     // COMPAT(botSkillGrants): the `skill-grants` result answers only the new list action, which a
     // 0.2.3 client never sends.
     "bot.knowledge.response":
@@ -187,23 +228,72 @@ describe("current -> previous release", () => {
     // Manager capability, so no 0.2.3 client can make one and none receives the new code.
     "manager.response":
       "COMPAT(managerReviewUnavailable): sent only in answer to a Manager request, which 0.2.3 clients cannot make",
+    // COMPAT(nativePreviewHostDevices): the devices result answers only the gated devices action,
+    // which a 0.2.3 client cannot send.
+    "native.preview.control.response":
+      "COMPAT(nativePreviewHostDevices): host answers devices only after a devices request, which a 0.2.3 client cannot make",
   };
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
   const NEW_INBOUND = [
+    // Sent only when the host advertises features.agentFormDrafts.
+    "agent.form_draft.get.request",
+    "agent.form_draft.set.request",
+    // Sent only when the host advertises features.chatShell.
+    "agent.shell.run.request",
+    // Sent only for a skill library entry, which only a current host lists.
+    "agent.skills.catalog.install.request",
+    // COMPAT(sidebarStatsAndGitHistory): sent only to a host that advertises the feature.
+    "checkout.history.read.request",
+    "checkout.history.write.request",
+    "daemon.get_computer_stats.request",
+    "daemon.get_reply_costs.request",
+    // COMPAT(archiveHeads, workspaceArchiveList): the Archived tab asks only hosts that advertise
+    // them (app archived-agents and archived-workspaces).
+    "agent.archive.sync.request",
+    "workspace.archive.list.request",
+    "workspace.archive.sync.request",
+    // COMPAT(agentSetupImport): the client refuses to send it without the feature.
+    "agent.setup.scan.request",
+    // COMPAT(sharedContent): the client sends it only to a host that advertises the feature.
+    "preview.access.content.request",
     // Sent only when the host advertises features.teamMemberAccess.
     "team.member_access.request",
+    // Sent only when the host advertises features.agentMemory.
+    "agent_memory.apply_change.request",
+    "agent_memory.get_state.request",
     "agent.artifacts.delete.request",
     "agent.artifacts.list.request",
     // Sent only when the host advertises features.agentProtections.
     "agent.protections.get.request",
     "agent.protections.set.request",
+    // COMPAT(promptHistory): sent only when the host advertises features.promptHistory.
+    "agent.prompts.history.request",
     "agent.provider.switch.request",
+    // Sent only to a host that advertises features.queuedMessageDetails (host-queue/images.tsx).
+    "agent.queue.image.request",
+    // COMPAT(agentQueueReorder): sent only to a host that advertises features.agentQueueReorder
+    // (app composer/queue/track.tsx).
+    "agent.queue.move.request",
     "agent.queue.promote.request",
     "agent.queue.sync.request",
     "agent.queue.withdraw.request",
+    "api_keys.manage.request",
+    // COMPAT(computerDesktopPreview): sent only to a host that advertises
+    // features.computerDesktopPreview (app agent-desktop-preview).
+    "computer.control.preview.request",
+    // COMPAT(daemonPasswordManagement): sent only to a host that advertises
+    // features.daemonPasswordManagement (client/daemon-client-core.ts
+    // requireDaemonPasswordManagementSupport).
+    "daemon.auth.password.set.request",
     "daemon.clients.list.request",
     "plugin.trust.request",
+    // Sent only when the host advertises features.sandboxTools.
+    "sandbox.tools.get.request",
+    "sandbox.tools.set.request",
+    // Sent only when the host advertises features.screenAsk.
+    "screen_ask.ask.request",
+    "screen_ask.targets.list.request",
     "workspace.script.tunnel.close.request",
     "workspace.script.tunnel.open.request",
   ];
@@ -211,33 +301,65 @@ describe("current -> previous release", () => {
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
+    // Answers to the form draft, chat shell and skill library requests, which 0.2.3 cannot send.
+    "agent.form_draft.get.response",
+    "agent.form_draft.set.response",
+    "agent.shell.run.response",
+    "agent.skills.catalog.install.response",
+    // COMPAT(sidebarStatsAndGitHistory): answers to requests an older client never sends.
+    "checkout.history.read.response",
+    "checkout.history.write.response",
+    "daemon.get_computer_stats.response",
+    "daemon.get_reply_costs.response",
+    "agent.archive.sync.response",
+    "agent.archive.update",
+    "agent.setup.scan.response",
+    "preview.access.content.response",
+    "workspace.archive.list.response",
+    "workspace.archive.sync.response",
+    "workspace.archive.update",
     "team.member_access.response",
+    "agent_memory.apply_change.response",
+    "agent_memory.get_state.response",
     "agent.artifacts.delete.response",
     "agent.artifacts.list.response",
     "agent.protections.get.response",
     "agent.protections.set.response",
+    "agent.prompts.history.response",
     "agent.provider.switch.response",
+    "agent.queue.image.response",
+    "agent.queue.move.response",
     "agent.queue.promote.response",
     "agent.queue.sync.response",
     "agent.queue.update",
     "agent.queue.withdraw.response",
+    "api_keys.manage.response",
     "agent.timeline.rewind",
+    "computer.control.preview.response",
+    "daemon.auth.password.set.response",
     "daemon.clients.changed",
     "daemon.clients.list.response",
     "plugin.trust.response",
+    "sandbox.tools.get.response",
+    "sandbox.tools.set.response",
+    "screen_ask.ask.response",
+    "screen_ask.targets.list.response",
     "workspace.script.tunnel.close.response",
     "workspace.script.tunnel.open.response",
   ];
 
-  test("the browser messages differ from the previous release only by device emulation", () => {
-    // Drop just the new command: its request and result branches and its name in the registered
-    // command list. Listing a message type above must not hide any other difference in it.
+  test("the browser messages differ from the previous release only by device emulation and the press probe", () => {
+    // Drop just the new commands: their request and result branches and their names in the
+    // registered command list. The app registers each only on a host that advertises its feature
+    // (browserDeviceEmulation, browserPressGuard). Listing a message type above must not hide any other difference in it.
     const withoutEmulateDevice = (schema: unknown) =>
       JSON.parse(JSON.stringify(schema), (_key, value) =>
         Array.isArray(value)
           ? value.filter(
               (item) =>
-                item !== "emulate_device" && item?.properties?.command?.const !== "emulate_device",
+                !["emulate_device", "probe_press"].includes(
+                  item?.properties?.command?.const ?? item,
+                ),
             )
           : value,
       );

@@ -2,6 +2,15 @@ import type { StateStorage } from "zustand/middleware";
 
 export const DETACHED_RECOVERY_PREFIX = "paseo.detached-window-recovery.v1:";
 
+function readMirrored(recordKey: string, name: string): string | null {
+  try {
+    const value = JSON.parse(window.localStorage.getItem(recordKey) ?? "null")?.stores?.[name];
+    return typeof value === "string" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Isolated live state, with a durable copy for return after the window disappears. */
 export function getDetachedWindowStorage(): StateStorage | null {
   if (
@@ -38,7 +47,8 @@ export function getDetachedWindowStorage(): StateStorage | null {
     );
   };
   return {
-    getItem: (name) => window.sessionStorage.getItem(name),
+    // A window reopened after a restart has no session yet; its durable copy is the state.
+    getItem: (name) => window.sessionStorage.getItem(name) ?? readMirrored(recordKey, name),
     setItem: (name, value) => {
       mirror(name, value);
       window.sessionStorage.setItem(name, value);

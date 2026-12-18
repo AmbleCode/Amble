@@ -5,7 +5,8 @@ import React, { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { WindowChromeProvider } from "@/utils/desktop-window";
+import { WindowControlsStrip } from "@/components/desktop/window-controls-strip";
+import { WindowChromeProvider, WindowChromeRegion } from "@/utils/desktop-window";
 import { emptyDotsData, type DotsData } from "../model";
 import { SettingsSidebarShell } from "../settings-sidebar-shell";
 import { BotsProjectRoom } from "./room";
@@ -134,5 +135,31 @@ describe("Bots headers under the desktop window controls", () => {
       </BotsProjectRoom>,
     );
     expect(box("bot-project-settings-toggle").right).toBeGreaterThan(1200 - CONTROLS);
+  });
+});
+
+describe("the strip above a screen with no shared header", () => {
+  it("pushes the screen's top-right buttons below the window controls", async () => {
+    await mount(
+      1200,
+      <div style={{ width: "100%" }}>
+        <WindowControlsStrip testID="strip" />
+        <button type="button" data-testid="first-control">
+          New
+        </button>
+      </div>,
+    );
+    expect(box("strip").height).toBe(32);
+    expect(box("first-control").top).toBeGreaterThanOrEqual(32);
+  });
+
+  it("draws nothing for a screen that does not reach the top-right corner", async () => {
+    await mount(
+      1200,
+      <WindowChromeRegion corners="top-left">
+        <WindowControlsStrip testID="strip" />
+      </WindowChromeRegion>,
+    );
+    expect(document.querySelector('[data-testid="strip"]')).toBeNull();
   });
 });

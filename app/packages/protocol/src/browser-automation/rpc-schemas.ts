@@ -14,6 +14,10 @@ import {
   ListViewTargetsResultSchema,
   FocusViewResultSchema,
 } from "./view-focus.js";
+import {
+  BrowserAutomationPressInputSchema,
+  BrowserAutomationProbePressResultFields,
+} from "./press-guard.js";
 
 export const BrowserAutomationErrorCodeSchema = z.enum([
   "browser_disabled",
@@ -68,6 +72,8 @@ export const BROWSER_AUTOMATION_COMMAND_NAMES = [
   // COMPAT(botLiveBrowser): daemon-issued only (never an agent tool); older hosts omit them.
   "live_frame",
   "live_input",
+  // COMPAT(browserPressGuard): added in v0.2.6, daemon-issued only (never an agent tool).
+  "probe_press",
 ] as const;
 
 export const BrowserAutomationCommandNameSchema = z.enum(BROWSER_AUTOMATION_COMMAND_NAMES);
@@ -300,6 +306,11 @@ export const BrowserAutomationCloseTabCommandSchema = z.object({
   args: BrowserAutomationTabTargetSchema,
 });
 
+export const BrowserAutomationProbePressCommandSchema = z.object({
+  command: z.literal("probe_press"),
+  args: BrowserAutomationTabTargetSchema.extend({ input: BrowserAutomationPressInputSchema }),
+});
+
 export const BrowserAutomationCommandSchema = z.discriminatedUnion("command", [
   ListWorkflowTargetsCommandSchema,
   OpenWorkflowCommandSchema,
@@ -328,6 +339,7 @@ export const BrowserAutomationCommandSchema = z.discriminatedUnion("command", [
   BrowserAutomationScrollCommandSchema,
   BrowserAutomationResizeCommandSchema,
   BrowserAutomationCloseTabCommandSchema,
+  BrowserAutomationProbePressCommandSchema,
   BrowserAutomationEmulateDeviceCommandSchema,
   BrowserAutomationLiveFrameCommandSchema,
   BrowserAutomationLiveInputCommandSchema,
@@ -562,6 +574,12 @@ export const BrowserAutomationCloseTabResultSchema = z.object({
   browserId: BrowserAutomationBrowserIdSchema,
 });
 
+export const BrowserAutomationProbePressResultSchema = z.object({
+  command: z.literal("probe_press"),
+  browserId: BrowserAutomationBrowserIdSchema,
+  ...BrowserAutomationProbePressResultFields,
+});
+
 export const BrowserAutomationResultSchema = z.discriminatedUnion("command", [
   ListWorkflowTargetsResultSchema,
   OpenWorkflowResultSchema,
@@ -593,6 +611,7 @@ export const BrowserAutomationResultSchema = z.discriminatedUnion("command", [
   BrowserAutomationEmulateDeviceResultSchema,
   BrowserAutomationLiveFrameResultSchema,
   BrowserAutomationLiveInputResultSchema,
+  BrowserAutomationProbePressResultSchema,
 ]);
 
 export const BrowserAutomationErrorSchema = z.object({

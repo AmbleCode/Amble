@@ -76,12 +76,9 @@ describe("plugin source references", () => {
 });
 
 it("addresses default and private registries without treating explicit sources as registry IDs", () => {
-  // Shorthand resolves against the default registry;
-  // a blank configured registry still resolves nothing.
-  expect(parsePluginRegistryReference("omercnet/dracula")).toEqual({
-    url: "https://plugins.paseo.sh",
-    id: "omercnet/dracula",
-  });
+  // Shorthand resolves against the registry the person configured. Amble has no default one, so
+  // without it (or with a blank one) nothing resolves.
+  expect(parsePluginRegistryReference("omercnet/dracula")).toBeNull();
   expect(parsePluginRegistryReference("omercnet/dracula", "  ")).toBeNull();
   expect(parsePluginRegistryReference("acme/plugin", "https://internal.example/registry/")).toEqual(
     { url: "https://internal.example/registry", id: "acme/plugin" },

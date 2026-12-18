@@ -10,7 +10,6 @@ import { resolveBotsSettingsServerId } from "./computer/resolve-computer";
 import { BotsHermesSection } from "./hermes";
 import { checkpointBotsOf } from "./hermes/checkpoint-bots";
 import type { DotsData } from "./model";
-import { BotsLayoutPreviewRow } from "./next/preview-setting";
 import { BotsAdvancedRows, BotsConnectionsBlock } from "./settings-blocks";
 import { useChordsStyles } from "./styles";
 
@@ -19,14 +18,12 @@ export function BotsSettingsContent({
   actions,
   active,
   onOpenConnections,
-  onManageConnections,
   onClearChatLinks,
 }: {
   data: DotsData;
   actions: DotsWorkspaceActions;
   active: boolean;
   onOpenConnections?(): void;
-  onManageConnections?(): void;
   onClearChatLinks?(): void;
 }) {
   const styles = useChordsStyles();
@@ -57,7 +54,7 @@ export function BotsSettingsContent({
       {hermesServerId ? (
         <BotsHermesSection serverId={hermesServerId} bots={checkpointBots} />
       ) : null}
-      <BotsConnectionsBlock onManage={onManageConnections} onChoose={onOpenConnections} />
+      <BotsConnectionsBlock onChoose={onOpenConnections} />
       <ChordsExtensionSlot {...scope} visible={scope.visible && active} slot="settings" />
       {showAdvanced && (
         <SettingsDisclosureRow
@@ -66,7 +63,6 @@ export function BotsSettingsContent({
           testID="chords-settings-advanced"
         >
           <View style={styles.section}>
-            <BotsLayoutPreviewRow />
             <BotsAdvancedRows
               hosts={actions.hosts}
               restoreControls={actions.renderRestoreControls?.(active)}

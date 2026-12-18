@@ -30,7 +30,14 @@ export interface OrchestrationSkills {
     selection: AgentSkillSelection;
   }>;
   autoUpdate(): Promise<SkillsSnapshot>;
-  listCatalog(projects?: readonly SkillCatalogProject[]): Promise<SkillCatalogItem[]>;
+  listCatalog(
+    projects?: readonly SkillCatalogProject[],
+    includeLibrary?: boolean,
+  ): Promise<SkillCatalogItem[]>;
+  installCatalog(id: string): Promise<{
+    status: "installed" | "conflict";
+    detail: SkillCatalogDetail | null;
+  }>;
   readCatalog(id: string, project?: SkillCatalogProject): Promise<SkillCatalogDetail | null>;
   readCatalogConfiguration(
     id: string,
@@ -72,7 +79,8 @@ export function createOrchestrationSkills(
       controller.save({ ...selection, confirmedRemovals }),
     importLegacySelectionIfUnset: (selection) => controller.importLegacySelectionIfUnset(selection),
     autoUpdate: () => controller.autoUpdate(),
-    listCatalog: (projects) => controller.listCatalog(projects),
+    listCatalog: (projects, includeLibrary) => controller.listCatalog(projects, includeLibrary),
+    installCatalog: (id) => controller.installCatalog(id),
     readCatalog: (id, project) => controller.readCatalog(id, project),
     readCatalogConfiguration: (id, project, authorize) =>
       controller.readCatalogConfiguration(id, project, authorize),

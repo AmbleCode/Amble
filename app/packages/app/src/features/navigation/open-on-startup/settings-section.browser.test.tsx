@@ -25,7 +25,8 @@ vi.mock("@/constants/platform", async (original) => ({
   getIsElectron: () => fixture.electron,
 }));
 vi.mock("@/desktop/electron/invoke", () => ({ invokeDesktopCommand: fixture.invoke }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useIsLocalDaemon: (serverId: string) => serverId === "local",
 }));
 vi.mock("@react-navigation/native", () => ({ useIsFocused: () => true }));
@@ -48,7 +49,11 @@ vi.mock("@/features/host-presence/host-wake", () => ({
   HostWakeSettingsSection: ({ renderRows }: { renderRows: (rows: null) => React.ReactNode }) =>
     renderRows(null),
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet: NativeStyleSheet } = await import("react-native");

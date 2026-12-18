@@ -12,7 +12,11 @@ export type PlacementFallbackReason =
   | "REVOKED"
   | "BACKEND_ERROR";
 
-export type EgressPolicy = { mode: "deny-all" } | { mode: "allow-list"; hosts: readonly string[] };
+export type EgressPolicy =
+  | { mode: "deny-all" }
+  | { mode: "allow-list"; hosts: readonly string[] }
+  /** Public internet, without private ranges, metadata addresses or mail-sending ports. */
+  | { mode: "open" };
 
 /** Default-deny until the owner (or the bot's setup) sets an allow-list. */
 export const DEFAULT_EGRESS_POLICY: EgressPolicy = { mode: "deny-all" };

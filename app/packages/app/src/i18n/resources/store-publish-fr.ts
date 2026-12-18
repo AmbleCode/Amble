@@ -1,5 +1,6 @@
 /** French translation of the mobile (Google Play / App Store) Publish workflow. */
 export const storePublishFr = {
+  loadingLocal: "Chargement des options de build local…",
   title: "Publier",
   unavailable:
     "La publication n'est pas disponible pour cette connexion. Demandez au propriétaire de l'ordinateur d'autoriser Publier.",

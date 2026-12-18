@@ -10,6 +10,40 @@ export interface ScheduleTemplate {
 
 /** Draft starters only. Integrations and execution remain with the selected host. */
 export const SCHEDULE_TEMPLATES: readonly ScheduleTemplate[] = [
+  // The first four are adapted from Hermes Agent's starter automations
+  // (cron/suggestion_catalog.py at f62d4c15), MIT, Copyright (c) 2025 Nous Research.
+  {
+    id: "daily-briefing",
+    name: "Daily briefing",
+    description: "Today's calendar and anything urgent.",
+    prompt:
+      "Prepare a short morning briefing: today's calendar events and anything urgent waiting on me, such as important unread mail or tasks that are due. Use only the sources connected here and say which ones were unavailable. Do not send messages or change files.",
+    expression: "0 8 * * *",
+  },
+  {
+    id: "important-mail",
+    name: "Important mail watcher",
+    description: "Only the mail that needs you today.",
+    prompt:
+      "Check my inbox for mail from the last hour. Report only messages that need a reply today, come from someone I work with closely, or mention a deadline. Skip newsletters and notifications. If nothing qualifies, reply with one line saying so. If no mail source is connected, say how to connect one and stop. Do not reply to, move or delete mail.",
+    expression: "0 8-18 * * 1-5",
+  },
+  {
+    id: "weekly-review",
+    name: "Weekly review",
+    description: "What got done, what's open, what's next.",
+    prompt:
+      "Prepare a brief review of my week: what got done, what is still open, and what is coming next week. Use this project's history and any connected calendar or task tools, and say which were unavailable. Do not send messages or change files.",
+    expression: "0 18 * * 0",
+  },
+  {
+    id: "standup-reminder",
+    name: "Stand-up reminder",
+    description: "Yesterday, today and blockers, ready to read out.",
+    prompt:
+      "Draft my stand-up update from this project's recent commits, open work and notes: what was done since the last working day, what is planned today, and any blockers. Keep it under ten lines. Do not post it or change files.",
+    expression: "45 8 * * 1-5",
+  },
   {
     id: "project-briefing",
     name: "Project briefing",

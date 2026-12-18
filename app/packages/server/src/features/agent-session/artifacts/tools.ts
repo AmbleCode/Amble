@@ -37,10 +37,34 @@ const INPUT = {
   path: z.string().trim().min(1).describe("Path of the document you wrote, inside your workspace."),
   title: z.string().trim().min(1).max(200).describe("Title shown in the artifacts gallery."),
   kind: z.enum(["markdown", "html", "diagram"]).describe("How the document is rendered."),
+  artifactId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(200)
+    .optional()
+    .describe("The id an earlier publish returned. Adds a new version to that item."),
 };
 
 function fail(message: string): never {
   throw new PaseoToolInputError(`ARTIFACTS_INVALID: ${message}`);
+}
+
+/** The source file is gone (deleted outside Amble or already removed). */
+class ArtifactFileRemovedError extends Error {
+  constructor() {
+    super("This file is no longer available.");
+    this.name = "ArtifactFileRemovedError";
+  }
+}
+
+function isMissingPathError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error.code === "ENOENT" || error.code === "ENOTDIR")
+  );
 }
 
 function isInside(root: string, target: string): boolean {
@@ -50,16 +74,23 @@ function isInside(root: string, target: string): boolean {
 
 /** Resolves symlinks on both sides, then re-checks containment, so a link cannot escape cwd. */
 async function readContained(cwd: string, requested: string): Promise<string> {
+  const lexicalRoot = resolve(cwd);
+  const lexicalTarget = resolve(cwd, requested);
+  if (!isInside(lexicalRoot, lexicalTarget)) return fail("The file must be inside your workspace.");
   let root: string;
   let real: string;
   try {
     root = await realpath(cwd);
-    real = await realpath(resolve(cwd, requested));
-  } catch {
+    real = await realpath(lexicalTarget);
+  } catch (error) {
+    if (isMissingPathError(error)) throw new ArtifactFileRemovedError();
     return fail("The file could not be found inside your workspace.");
   }
   if (!isInside(root, real)) return fail("The file must be inside your workspace.");
-  const handle = await open(real, "r").catch(() => fail("The file could not be read."));
+  const handle = await open(real, "r").catch((error: unknown) => {
+    if (isMissingPathError(error)) throw new ArtifactFileRemovedError();
+    return fail("The file could not be read.");
+  });
   try {
     const stat = await handle.stat();
     if (!stat.isFile()) return fail("The path is not a file.");
@@ -85,11 +116,16 @@ export function registerArtifactsTools(options: RegisterArtifactsToolsOptions): 
     {
       title: "Publish artifact",
       description:
-        "Publish a document you wrote (markdown, html or diagram) so it opens in the artifacts gallery. The file must be inside your workspace and at most 2 MiB.",
+        "Publish a document you wrote (markdown, html or diagram) so it opens in the artifacts gallery. The file must be inside your workspace and at most 2 MiB. To keep a published item up to date, pass the id it returned as artifactId; earlier versions are kept. An html page runs sandboxed with no network, so inline its scripts, styles and images. It can keep its own data across versions with window.amble.storage: get(key), set(key, jsonValue), remove(key) and keys(), each returning a Promise (256 KiB per value, 1 MiB per page).",
       inputSchema: INPUT,
     },
     async (
-      input: { path: string; title: string; kind: "markdown" | "html" | "diagram" },
+      input: {
+        path: string;
+        title: string;
+        kind: "markdown" | "html" | "diagram";
+        artifactId?: string;
+      },
       context: PaseoToolExecutionContext,
     ) => {
       const access = await port.resolveAccess(callerAgentId);
@@ -102,14 +138,47 @@ export function registerArtifactsTools(options: RegisterArtifactsToolsOptions): 
         assertCurrent,
         ...(context.signal ? { signal: context.signal } : {}),
       };
-      const content = await readContained(access.cwd, input.path);
+      let content: string;
+      try {
+        content = await readContained(access.cwd, input.path);
+      } catch (error) {
+        if (error instanceof ArtifactFileRemovedError) {
+          const summary = {
+            removed: true,
+            code: "ARTIFACT_FILE_MISSING",
+            message: error.message,
+          };
+          return {
+            content: [{ type: "text", text: JSON.stringify(summary) }],
+            structuredContent: ensureValidJson(summary),
+          };
+        }
+        throw error;
+      }
       const result = await port.service.handle(
         {
           requestId: randomUUID(),
-          action: { op: "publish", kind: input.kind, title: input.title, content },
+          action: {
+            op: "publish",
+            kind: input.kind,
+            title: input.title,
+            content,
+            ...(input.artifactId ? { artifactId: input.artifactId } : {}),
+          },
         },
         authority,
       );
+      if (result.kind === "error" && result.code === "ARTIFACTS_NOT_FOUND") {
+        const summary = {
+          removed: true,
+          code: result.code,
+          message: "This artifact is no longer available.",
+        };
+        return {
+          content: [{ type: "text", text: JSON.stringify(summary) }],
+          structuredContent: ensureValidJson(summary),
+        };
+      }
       if (result.kind !== "published") {
         return {
           content: [

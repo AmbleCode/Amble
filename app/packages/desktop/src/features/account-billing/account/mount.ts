@@ -7,7 +7,6 @@ import { createAccountUsageHandler } from "./usage-handler.js";
 import { createAccountCloudWorkspacesHandler } from "./cloud-workspaces-handler.js";
 import { createCloudWorkspacesTransport } from "@getpaseo/client/cloud-workspaces";
 import { resolveCloudControlOrigin } from "./cloud-control-origin.js";
-import { createAccountVerificationHandler } from "./verification-handler.js";
 import { createPeopleHandler } from "./teams-people-handler.js";
 import { createOrganizationHandler } from "./organization-handler.js";
 import { createTeamProofHandler } from "./team-proof-handler.js";
@@ -31,12 +30,10 @@ import {
   createTeamProofIssuer,
   createAccountListSyncTransport,
   createAccountUsageTransport,
-  createAccountVerificationTransport,
   createAccountDeletionTransport,
   createAccountHostProofIssuer,
   createBillingTransport,
   createHostDirectoryTransport,
-  createManagedVoiceTransport,
   type SupabaseAuthClient,
 } from "../../../integrations/supabase/index.js";
 import { AccountController } from "./controller.js";
@@ -58,12 +55,12 @@ import { registerSafetyReportingIpc } from "../../safety/safety-reporting/index.
 import { createHostAccountBindingSync } from "./host-binding.js";
 import { createAccountDeviceRemovalWatch } from "./device-removal.js";
 import { createPendingSignOutStore } from "./pending-sign-out.js";
+import { createPlanDelivery } from "./plan-delivery.js";
 import { createHostDirectorySync } from "./directory-sync.js";
 import { createHostDirectoryReader } from "./directory-reader.js";
 import { createHostDirectoryHandler } from "./directory-handler.js";
 import { createAccountHostAdmission } from "./host-admission.js";
 import { hostDirectoryEnabled } from "./host-directory-config.js";
-import { createManagedVoiceSync } from "./managed-voice.js";
 import { createManagedAiAuthorizationSync } from "./managed-ai.js";
 import { createAccountEncryption } from "./electron-encryption.js";
 
@@ -257,9 +254,9 @@ export function registerAccountIpc(
     isTrustedRequest,
     () => {
       // Capture the current lease and credential before sign-out retires them.
+      deliverPlan.free();
       void directory?.withdrawCurrent();
       void hostBinding?.signOut();
-      void managedVoice?.retire();
       void managedAi.retire();
       return options.onSignOut?.();
     },
@@ -302,6 +299,7 @@ export function registerAccountIpc(
         authorize: () => controller.deletionAuthorization(),
         clear: (identity) => {
           if (controller.isBindingAuthorizationCurrent(identity)) {
+            deliverPlan.free();
             void directory?.withdrawCurrent();
             void hostBinding?.signOut();
           }
@@ -321,50 +319,32 @@ export function registerAccountIpc(
   // Track whether the daemon has acknowledged the account's entitlement (a paid lease or
   // the signed-in Free state). Only an unacknowledged delivery is worth forcing.
   let entitlementDelivered = false;
+  const deliverPlan = createPlanDelivery({
+    pendingFree: createPendingSignOutStore(app.getPath("userData"), "account-plan-free-pending"),
+    signedIn: () => controller.hostAuthorization() !== null,
+    post: (body) =>
+      deliverWithRetry(() => requestLocalOwner("client-preview", "/entitlement", body)),
+  });
   const previewEntitlement = createPreviewEntitlementSync({
     client,
     reconcileAppleSubscription: bindAppleSubscriptionReconciliation(client),
     authorization: () => controller.hostAuthorization(),
+    onFree: () => deliverPlan.free(),
     deliver: async (lease) => {
       try {
-        await deliverWithRetry(() =>
-          requestLocalOwner("client-preview", "/entitlement", lease ?? {}),
-        );
+        await deliverPlan.deliver(lease);
         entitlementDelivered = true;
       } catch {
         entitlementDelivered = false;
       }
     },
   });
-  let managedVoice: ReturnType<typeof createManagedVoiceSync> | null = null;
-  if (deletionConfig) {
-    try {
-      managedVoice = createManagedVoiceSync({
-        ...createManagedVoiceTransport(deletionConfig),
-        authorization: () => {
-          const identity = bindingAuthorization();
-          const host = controller.hostAuthorization();
-          return identity && host && identity.accessToken === host.accessToken
-            ? { ...identity, hostId: host.hostId }
-            : null;
-        },
-        // Admission reuses a live lease; forcing a claim would duplicate the background
-        // heartbeat the account refresh already runs.
-        admit: () => previewEntitlement.sync(),
-        localRequest: (route, body, signal) =>
-          requestLocalOwner("managed-voice", route, body, signal),
-      });
-    } catch {
-      /* Voice setup cannot prevent account or local text use. */
-    }
-  }
   ipcMain.handle("lyre:account:request", async (event, input) => {
     const result = await handler(event, input);
     // The Settings screen polls local status. Reading it must never renew a cloud lease.
     if (input.action !== "status") {
       syncHostDirectory(true);
       await previewEntitlement.sync(true);
-      void managedVoice?.sync(true).finally(() => background.reschedule());
       void managedAi.sync(true).finally(() => background.reschedule());
       background.reschedule();
     }
@@ -375,18 +355,6 @@ export function registerAccountIpc(
     return Object.freeze({ ...status, awaitingSignOut: true });
   });
   const listSync = deletionConfig ? createAccountListSyncTransport(deletionConfig) : null;
-  ipcMain.handle(
-    "lyre:account:verificationRequired",
-    createAccountVerificationHandler({
-      trusted: isTrustedRequest,
-      identity: async () => {
-        await controller.deletionAuthorization();
-        return controller.bindingAuthorization();
-      },
-      current: (identity) => controller.isBindingAuthorizationCurrent(identity),
-      read: deletionConfig ? createAccountVerificationTransport(deletionConfig) : null,
-    }),
-  );
   ipcMain.handle(
     "lyre:account:usage",
     createAccountUsageHandler({
@@ -476,7 +444,6 @@ export function registerAccountIpc(
     // lease and managed services immediately instead of waiting for the poll.
     syncHostDirectory(true);
     await previewEntitlement.sync(true);
-    void managedVoice?.sync(true).finally(() => background.reschedule());
     void managedAi.sync(true).finally(() => background.reschedule());
     background.reschedule();
     return result;
@@ -498,7 +465,6 @@ export function registerAccountIpc(
           void directory?.withdrawCurrent();
           deletionBindingBlock = requestIdentity.userId;
           void hostBinding?.signOut();
-          void managedVoice?.retire();
           void managedAi.retire();
           directoryReader.status();
         }
@@ -541,29 +507,38 @@ export function registerAccountIpc(
       if (phase !== "signing-in" && phase !== "unconfigured") await controller.refresh();
       syncHostDirectory();
       await previewEntitlement.sync();
-      await managedVoice?.sync();
       await managedAi.sync();
     },
     nextDelayMs: () =>
       Math.min(
         controller.nextRefreshDelayMs(),
         previewEntitlement.nextRefreshDelayMs(),
-        managedVoice?.nextRefreshDelayMs() ?? Infinity,
         managedAi.nextRefreshDelayMs(),
         hostBinding?.nextRefreshDelayMs() ?? Infinity,
         directory?.nextRefreshDelayMs() ?? Infinity,
       ),
   });
-  // As the app and its project load, re-check the signed-in account and force the lease
-  // into the daemon while it has not been acknowledged. This is the deterministic version
-  // of "activate Amble AI on load", instead of waiting for the background cadence.
+  // As the app and its project load, make sure the saved account is restored and its
+  // entitlement reached the daemon. This is the deterministic version of "activate Amble AI
+  // on load", instead of waiting for the background cadence: a restore that failed or was
+  // slow otherwise leaves the signed-out answer standing for five to ten minutes.
+  // The account whose entitlement these checks have already confirmed with the daemon.
+  let confirmedToken: string | null = null;
   const resync = async () => {
-    if (entitlementDelivered || !controller.hostAuthorization()) return;
-    await previewEntitlement.sync(true).catch(() => {});
-    await managedAi.sync(true).catch(() => {});
+    const { phase } = controller.status();
+    if (phase === "signing-in" || phase === "unconfigured") return;
+    if (!controller.hostAuthorization()) await controller.refresh().catch(() => {});
+    const token = controller.hostAuthorization()?.accessToken;
+    if (!token || (entitlementDelivered && token === confirmedToken)) return;
+    // Unforced, this still asks again when the account differs from the last answer, so an
+    // acknowledged signed-out delivery does not count for the account restored after it.
+    const unacknowledged = !entitlementDelivered;
+    await previewEntitlement.sync(unacknowledged).catch(() => {});
+    await managedAi.sync(unacknowledged).catch(() => {});
+    confirmedToken = token;
     background.reschedule();
   };
-  const startupTimers = [1_500, 4_000, 10_000, 20_000].map((delay) =>
+  const startupTimers = [1_500, 4_000, 10_000, 20_000, 45_000, 90_000].map((delay) =>
     setTimeout(() => void resync(), delay),
   );
   for (const timer of startupTimers) timer.unref?.();
@@ -576,7 +551,6 @@ export function registerAccountIpc(
     background.close();
     for (const timer of startupTimers) clearTimeout(timer);
     void previewEntitlement.close();
-    void managedVoice?.close();
     void managedAi.close();
     void controller.dispose();
     ipcMain.removeHandler("lyre:account:request");
@@ -587,7 +561,6 @@ export function registerAccountIpc(
     ipcMain.removeHandler("lyre:account:listSync");
     ipcMain.removeHandler("lyre:account:usage");
     ipcMain.removeHandler("lyre:account:cloudWorkspaces");
-    ipcMain.removeHandler("lyre:account:verificationRequired");
     ipcMain.removeHandler("lyre:account:teamsPeople");
     ipcMain.removeHandler("lyre:account:organizations");
     ipcMain.removeHandler("lyre:account:team-proof");

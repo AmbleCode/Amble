@@ -173,12 +173,10 @@ export function BotConnectionsSection({
   availability,
   state,
   model,
-  onManage,
 }: {
   availability: BotAccessAvailability;
   state: BotAccessState;
   model: BotAccessModel;
-  onManage(): void;
 }) {
   const { t } = useTranslation();
   const setMode = useCallback(
@@ -216,14 +214,6 @@ export function BotConnectionsSection({
             model={model}
           />
         ))}
-        <SettingsRow
-          label={t("botsSettings.manageConnections")}
-          hint={access && !access.connections.length ? t("botsSettings.noConnections") : undefined}
-        >
-          <Button variant="outline" onPress={onManage} testID="bots-manage-connections">
-            {t("botsSettings.open")}
-          </Button>
-        </SettingsRow>
         {/* What these switches do not cover is said here, never only in a tooltip. */}
         <View style={styles.note}>
           <Text style={settingsStyles.rowHint} testID="bots-settings-scope-note">

@@ -8,6 +8,14 @@ import { BotsMemoriesPage } from "../utility-pages/memories-page";
 import { emptyDotsData, readDotsData } from "../model";
 import { BotsPersonFacts, type BotsPersonFactsPort } from "./panel";
 
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../../test-stubs/host-runtime")),
+  useHosts: () => [],
+}));
+vi.mock("@/features/knowledge-and-memory/agent-memory", () => ({
+  AgentMemoryControls: () => null,
+}));
+
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 vi.mock("react-i18next", () => {
   const t = (key: string, values?: Record<string, unknown>) =>
@@ -36,7 +44,11 @@ vi.mock("react-native-svg", async () => {
     },
   );
   const components = { ...Object.fromEntries(entries), SvgXml: () => null };
-  return { ...components, default: components.Svg };
+  return {
+    ...(await import("../../../../../test-stubs/react-native-svg-elements")),
+    ...components,
+    default: components.Svg,
+  };
 });
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");

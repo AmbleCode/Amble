@@ -379,6 +379,15 @@ function reconcileCheckoutDiffSubscriptions(input: {
       snapshot: (state) => {
         if (input.active.get(key) !== registration) return;
         const snapshot = checkoutDiffSnapshot(desired.cwd, state);
+        // The stream reads a chosen comparison branch as a plain revision. Say what the
+        // JSON diff route says when that branch is gone, so the reader knows what to do.
+        if (comparisonBaseRef && snapshot.error?.code === "REF_NOT_FOUND") {
+          snapshot.error = {
+            ...snapshot.error,
+            message:
+              "The comparison branch is unavailable. Choose another base or use the workspace base.",
+          };
+        }
         setCheckoutDiffPayload({
           activeCheckoutDiffSubscriptions: input.active,
           queryClient: input.queryClient,

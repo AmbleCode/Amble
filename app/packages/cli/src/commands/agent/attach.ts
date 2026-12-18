@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hideProductCodes } from "@getpaseo/protocol/visible-text";
 import type { Command } from "commander";
 
 export function addAttachOptions(cmd: Command): Command {
@@ -53,7 +54,7 @@ function printTimelineItem(item: AgentTimelineItem): void {
     }
 
     case "error":
-      console.error(`\n[Error] ${item.message}`);
+      console.error(`\n[Error] ${hideProductCodes(item.message)}`);
       break;
 
     case "user_message":

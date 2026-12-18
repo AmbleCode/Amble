@@ -1,6 +1,6 @@
 import type { StoredAgentRecord } from "../agent-storage.js";
 import type { AgentInitializationAdmission } from "../agent-manager.js";
-import { RESTART_RECOVERY_FAILED } from "./contracts.js";
+import { mustNotResume, RESTART_RECOVERY_FAILED } from "./contracts.js";
 import type { RestartRecoveryGuard } from "./authorization.js";
 import { createRestartRecoveryInitialization } from "./composition.js";
 import { denyRestartPlacement } from "./placement.js";
@@ -12,13 +12,22 @@ export interface RestartRecoveryAdmission {
 }
 
 export interface RestartRecoveryDependencies {
+  /** The host's "Resume agents after restart" setting. */
+  enabled(): boolean;
+  /**
+   * Persist that one resume is being attempted, before anything starts, so a turn that takes the
+   * daemon down with it is not retried forever. Null when the record changed underneath.
+   */
+  claim(id: string): Promise<StoredAgentRecord | null>;
+  /** Forget an unfinished turn that will not be continued. */
+  abandon(id: string): Promise<void>;
   list(): Promise<StoredAgentRecord[]>;
   get(id: string): Promise<StoredAgentRecord | null>;
   isRunning(id: string): boolean;
   restore(id: string, initializationAdmission: AgentInitializationAdmission): Promise<void>;
   authorize(record: StoredAgentRecord): Promise<RestartRecoveryGuard>;
   /** The prompt to continue with, read when each agent continues so a changed setting applies. */
-  prompt(): string;
+  prompt(id: string): string | Promise<string>;
   continue(id: string, prompt: string, admission: RestartRecoveryAdmission): Promise<void>;
   failed(id: string, code: string): Promise<void>;
   warn(id: string, code: string): void;
@@ -70,10 +79,11 @@ export class AgentRestartRecovery {
         while (!this.stopped && cursor < candidates.length) {
           const candidate = candidates[cursor++];
           const intent = JSON.stringify(candidate.restartRecovery ?? {});
+          const turnId = candidate.restartRecovery?.turnId;
           try {
             await this.recoverAgent(candidate, intent);
           } catch {
-            await this.reportFailure(candidate, intent);
+            await this.reportFailure(candidate.id, turnId);
           }
         }
       }),
@@ -81,8 +91,14 @@ export class AgentRestartRecovery {
   }
 
   private async recoverAgent(candidate: StoredAgentRecord, intent: string): Promise<void> {
-    const current = await this.current(candidate.id);
-    if (!current || !sameIntent(current, intent)) return;
+    const found = await this.current(candidate.id);
+    if (!found || !sameIntent(found, intent)) return;
+    if (!this.dependencies.enabled() || mustNotResume(found.restartRecovery)) {
+      await this.dependencies.abandon(candidate.id);
+      return;
+    }
+    const current = await this.dependencies.claim(candidate.id);
+    if (!current) return;
     const pinnedIntent = JSON.stringify(current.restartRecovery ?? {});
     const originalGuard = await this.dependencies.authorize(current);
     const assertCanRun = () => {
@@ -117,7 +133,9 @@ export class AgentRestartRecovery {
       latestGuard();
     };
     assertCurrent();
-    await this.dependencies.continue(candidate.id, this.dependencies.prompt(), {
+    const prompt = await this.dependencies.prompt(candidate.id);
+    assertCurrent();
+    await this.dependencies.continue(candidate.id, prompt, {
       assertCanRun: assertCurrent,
       assertAdmissionCurrent: async () => {
         assertCurrent();
@@ -137,13 +155,14 @@ export class AgentRestartRecovery {
     });
   }
 
-  private async reportFailure(candidate: StoredAgentRecord, intent: string): Promise<void> {
+  private async reportFailure(id: string, turnId: string | undefined): Promise<void> {
     if (this.stopped) return;
-    this.dependencies.warn(candidate.id, RESTART_RECOVERY_FAILED);
-    const latest = await this.current(candidate.id);
-    if (!latest || !sameIntent(latest, intent)) return;
-    await this.dependencies.failed(candidate.id, RESTART_RECOVERY_FAILED).catch(() => {
-      this.dependencies.warn(candidate.id, RESTART_RECOVERY_FAILED);
+    this.dependencies.warn(id, RESTART_RECOVERY_FAILED);
+    const latest = await this.current(id);
+    // The claim changed the stored intent; only a different turn makes this failure stale.
+    if (!latest || latest.restartRecovery?.turnId !== turnId) return;
+    await this.dependencies.failed(id, RESTART_RECOVERY_FAILED).catch(() => {
+      this.dependencies.warn(id, RESTART_RECOVERY_FAILED);
     });
   }
 }

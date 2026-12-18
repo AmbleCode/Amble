@@ -52,7 +52,7 @@ const test = base.extend<{}, { importFixtures: ImportFixtures }>({
       providers: {
         // The chats are read from the fixture's history, but Claude must be installed to import
         // them, and the runner has no Claude CLI.
-        claude: { command: [process.execPath] },
+        claude: { command: [process.execPath, path.resolve("e2e/fixtures/idle-claude.mjs")] },
         codex: { enabled: false },
         copilot: { enabled: false },
         omp: { enabled: false },
@@ -248,7 +248,7 @@ test.describe("Import a conversation completed journeys", () => {
       await expect(archivedNotice).toBeVisible();
       await expectTranscript(page, archived);
       expect((await client.fetchAgent(original.id))?.agent.archivedAt).toBeTruthy();
-      await page.getByTestId("user-message").filter({ visible: true }).screenshot();
+      await expect(page.getByTestId("user-message").filter({ visible: true })).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath("retained-archived-transcript.png") });
     } catch (error) {
       await attachImportSurface(page, testInfo);
@@ -284,7 +284,7 @@ test.describe("Import a conversation completed journeys", () => {
       expect(saved[0].agent.cwd).toBe(native.cwd);
       await page.reload();
       await expectTranscript(page, native);
-      await page.getByTestId("user-message").filter({ visible: true }).screenshot();
+      await expect(page.getByTestId("user-message").filter({ visible: true })).toBeVisible();
       await page.screenshot({
         path: testInfo.outputPath("individual-native-transcript-phone.png"),
       });
@@ -386,7 +386,7 @@ test.describe("Import a conversation completed journeys", () => {
       await expect(page.getByTestId("user-message").filter({ visible: true })).toContainText(
         prompt!,
       );
-      await page.getByTestId("user-message").filter({ visible: true }).screenshot();
+      await expect(page.getByTestId("user-message").filter({ visible: true })).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath("reviewed-context-transcript.png") });
     } finally {
       await cleanProjects(client, importFixtures);
@@ -401,7 +401,13 @@ test.describe("Import a conversation completed journeys", () => {
     const secondary = await startIsolatedHostDaemon("import-validation-secondary", {
       environment: { NODE_ENV: "test", CLAUDE_CONFIG_DIR: importFixtures.claudeHome },
       // It does the importing, so it needs the stand-in CLI too.
-      config: { agents: { providers: { claude: { command: [process.execPath] } } } },
+      config: {
+        agents: {
+          providers: {
+            claude: { command: [process.execPath, path.resolve("e2e/fixtures/idle-claude.mjs")] },
+          },
+        },
+      },
     });
     const local = await connectDaemonClient<DaemonClient>({ clientIdPrefix: "import-local-check" });
     const remote = await connectDaemonClient<DaemonClient>({
@@ -450,7 +456,7 @@ test.describe("Import a conversation completed journeys", () => {
       });
       await page.reload();
       await expectTranscript(page, native);
-      await page.getByTestId("user-message").filter({ visible: true }).screenshot();
+      await expect(page.getByTestId("user-message").filter({ visible: true })).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath("chosen-device-transcript.png") });
     } finally {
       await cleanProjects(remote, importFixtures);

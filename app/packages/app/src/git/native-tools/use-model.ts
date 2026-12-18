@@ -5,6 +5,7 @@ import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { invalidateCheckoutGitQueriesForClient } from "@/git/query-keys";
+import { useCheckoutStatusCacheOnly } from "@/git/use-status-query";
 import { openGitToolsModel, type GitToolsPort } from "./model";
 import { commitScopeKey, type CommitDraft } from "./commit-model";
 
@@ -102,6 +103,16 @@ export function useNativeGitModel({
     discardSupported,
   ]);
   useEffect(() => () => model.close(), [model]);
+  // A branch switch, stash or restore made outside this view must not leave its old files listed.
+  const status = useCheckoutStatusCacheOnly({ serverId, cwd }).data;
+  const checkout = status?.isGit ? `${status.currentBranch ?? ""}:${status.isDirty}` : null;
+  const seenCheckout = useRef(checkout);
+  useEffect(() => {
+    const previous = seenCheckout.current;
+    seenCheckout.current = checkout;
+    // The first status describes what the first snapshot already read.
+    if (previous !== null && checkout !== null && previous !== checkout) void model.refresh();
+  }, [model, checkout]);
   const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
   return { model, state, active, connected, supported };
 }

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useSessionStore } from "@/stores/session-store";
 import { TIMELINE_FETCH_PAGE_SIZE } from "@/timeline/timeline-fetch-policy";
@@ -49,6 +50,28 @@ afterEach(() => {
 });
 
 describe("ensureAgentIsInitialized", () => {
+  it("asks for the current history when the host answers with its saved copy", async () => {
+    const client = new FakeDaemonClient();
+    const runtime = new FakeTimelineRuntime();
+    const requests: unknown[] = [];
+    runtime.fetchAgentTimeline = async (_serverId, _agentId, request) => {
+      requests.push(request);
+      return { cached: requests.length === 1 } as never;
+    };
+    useSessionStore.getState().initializeSession(serverId, client as never);
+
+    void ensureAgentIsInitialized({
+      serverId,
+      agentId,
+      client: client as never,
+      runtime,
+      setAgentInitializing: bindSetAgentInitializing(),
+    });
+    await vi.waitFor(() => expect(requests).toHaveLength(2));
+
+    expect(requests).toMatchObject([{ preferCached: true }, { preferCached: false }]);
+  });
+
   it("catches up after loaded authoritative history", () => {
     const client = new FakeDaemonClient();
     const runtime = new FakeTimelineRuntime();
@@ -104,6 +127,7 @@ describe("ensureAgentIsInitialized", () => {
         agentId,
         request: {
           direction: "tail",
+          preferCached: true,
           limit: TIMELINE_FETCH_PAGE_SIZE,
           projection: "projected",
           wholeTurns: true,
@@ -148,6 +172,7 @@ describe("ensureAgentIsInitialized", () => {
         agentId,
         request: {
           direction: "tail",
+          preferCached: true,
           limit: TIMELINE_FETCH_PAGE_SIZE,
           projection: "projected",
           wholeTurns: true,

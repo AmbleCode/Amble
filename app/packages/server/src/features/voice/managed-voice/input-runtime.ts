@@ -1,72 +1,53 @@
+import type { ManagedVoiceCapability } from "@getpaseo/protocol/managed-voice";
+import type { ManagedVoiceDaily } from "@getpaseo/protocol/managed-voice-daily";
 import type { Logger } from "pino";
-import type { ManagedVoiceRuntime } from "./runtime.js";
 import { createGuestVoiceRuntime, type GuestVoiceInput } from "./guest-runtime.js";
 
-/** Cloud leases keep their existing authority; a guest allowance never replenishes them. */
+export interface ManagedVoiceRuntime {
+  status(): ManagedVoiceCapability;
+  allowed(): boolean;
+  daily(): ManagedVoiceDaily | null;
+  prepare?(): Promise<boolean>;
+  trackDemand?(): () => void;
+  onChange(listener: () => void): () => void;
+  onRetire(listener: () => void): () => void;
+  transcribe(
+    wav: Buffer,
+    options: { language?: string; prompt?: string },
+    signal: AbortSignal,
+  ): Promise<{ text: string; publishUsage: () => void }>;
+  close(): void;
+}
+
+/**
+ * Voice input is transcribed by this computer's own speech model. The status keeps the published
+ * `ambleVoice` shape with the `guest` tier, which is what older apps read before they record.
+ */
 export function createVoiceInputRuntime(deps: {
-  managed: ManagedVoiceRuntime;
-  home: string;
   local: GuestVoiceInput;
   logger?: Logger;
 }): ManagedVoiceRuntime {
-  const managed = deps.managed;
   const guest = createGuestVoiceRuntime({
-    home: deps.home,
     input: deps.local,
     logger: deps.logger,
   });
-  let cloud = managed.status().usage !== null;
-  const listeners = new Set<() => void>();
   const retireListeners = new Set<() => void>();
-  const retire = () => {
-    guest.retire();
-    for (const listener of retireListeners) listener();
-  };
-  const changed = () => {
-    const next = managed.status().usage !== null;
-    if (next !== cloud) {
-      cloud = next;
-      retire();
-    }
-    for (const listener of listeners) listener();
-  };
-  const dispose = [managed.onChange(changed), managed.onRetire(retire), guest.onChange(changed)];
-  const status = () => (managed.status().usage !== null ? managed.status() : guest.status());
-  const onCloud = () => managed.status().usage !== null;
   return {
-    status,
-    // The finite daily allowance only exists for the cloud path; a guest host has none.
-    allowed: () => (onCloud() ? managed.allowed() : status().usage?.allowed === true),
-    daily: () => (onCloud() ? managed.daily() : null),
-    prepare: () =>
-      onCloud()
-        ? (managed.prepare?.() ?? Promise.resolve(managed.allowed()))
-        : Promise.resolve(status().usage?.allowed === true),
-    trackDemand: () => (onCloud() ? (managed.trackDemand?.() ?? (() => {})) : () => {}),
-    onChange(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    status: guest.status,
+    allowed: () => guest.status().usage?.allowed === true,
+    daily: () => null,
+    onChange: guest.onChange,
     onRetire(listener) {
       retireListeners.add(listener);
       return () => {
         retireListeners.delete(listener);
       };
     },
-    install: managed.install,
-    clear: managed.clear,
-    transcribe: (wav, options, signal) =>
-      managed.status().usage !== null
-        ? managed.transcribe(wav, options, signal)
-        : guest.transcribe(wav, options, signal),
+    transcribe: guest.transcribe,
     close() {
-      for (const unsubscribe of dispose) unsubscribe();
-      retire();
+      guest.retire();
+      for (const listener of retireListeners) listener();
       guest.close();
-      managed.close();
-      listeners.clear();
       retireListeners.clear();
     },
   };

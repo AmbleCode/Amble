@@ -23,9 +23,7 @@ export function ConnectionStatus({ view }: SectionProps) {
       !snapshot?.binding ||
       !(await confirm({
         title: t("Use the current reviewed Space grants?"),
-        message: t(
-          "The conversation’s Space access changed. Rebinding stops current connection work and invalidates earlier pending requests. Existing host grants remain authoritative.",
-        ),
+        message: t("Space access changed. Rebinding stops current work and pending requests."),
         confirmLabel: t("Use current grants"),
       }))
     )
@@ -43,9 +41,7 @@ export function ConnectionStatus({ view }: SectionProps) {
         {t("Conversation")}: {target.agentId}
       </Text>
       <Text style={styles.muted}>
-        {t(
-          "Credentials stay in this computer’s Tools settings. These controls govern Bots-mediated MCP calls; they do not restrict arbitrary provider shell or network access.",
-        )}
+        {t("Credentials stay in Tools settings. Shell and network access aren't restricted.")}
       </Text>
       {active && !snapshot && !state.error && (
         <Text accessibilityLiveRegion="polite" style={styles.muted}>
@@ -54,16 +50,12 @@ export function ConnectionStatus({ view }: SectionProps) {
       )}
       {snapshot && !snapshot.nativeMcpSuppressed && (
         <Text accessibilityRole="alert" style={styles.muted}>
-          {t(
-            "Managed connections are unavailable for this provider or native session. It has no enforced Bots MCP boundary. Ordinary Bots chat remains available; existing native tools are not governed by these switches.",
-          )}
+          {t("Unavailable for this provider. These switches don't govern its own tools.")}
         </Text>
       )}
       {snapshot && !snapshot.binding && (
         <Text accessibilityRole="alert" style={styles.muted}>
-          {t(
-            "This conversation is not enrolled for managed connections. Enabling a preference does not enroll it or change its native tools.",
-          )}
+          {t("This chat isn't enrolled. Switches here don't change its own tools.")}
         </Text>
       )}
       {snapshot?.binding &&
@@ -88,7 +80,7 @@ export function ConnectionPolicies({ view }: SectionProps) {
         !(await confirm({
           title: t("Allow Bots connections?"),
           message: t(
-            "This permits reviewed Bots tools on this computer for managed conversations. Only selected registered servers and enabled tools can run. Provider shell, network and desktop permissions remain separate.",
+            "Only selected servers and tools can run. Shell, network and desktop permissions are separate.",
           ),
           confirmLabel: t("Allow connections"),
         }))
@@ -168,7 +160,7 @@ export function ConnectionFeedback({ view }: SectionProps) {
       {state.pending && !state.error && (
         <View style={styles.section}>
           <Text accessibilityRole="alert" style={styles.muted}>
-            {t("Recover the exact stored action before making another decision.")}
+            {t("Recover the stored action first.")}
           </Text>
           <Button variant="outline" disabled={disabled} onPress={retryDecision}>
             {t("Recover exact action")}
@@ -203,9 +195,7 @@ export function ConnectionRecovery({ view }: SectionProps) {
       !cleanup ||
       !(await confirm({
         title: t("Clear this revoked conversation’s connection grants?"),
-        message: t(
-          "This removes only the reviewed revoked binding and unused tool settings. The computer rechecks that it has not been regranted or replaced. Saved native MCP protection and action history remain.",
-        ),
+        message: t("Removes revoked settings only. History and MCP protection stay."),
         confirmLabel: t("Clear revoked grants"),
         destructive: true,
       }))
@@ -223,15 +213,9 @@ export function ConnectionRecovery({ view }: SectionProps) {
       <Button variant="outline" disabled={!active || state.busy} onPress={recoverBinding}>
         {t("Review revoked connection grants")}
       </Button>
-      <Text style={styles.muted}>
-        {t("Review also restores saved connection settings after an interrupted cleanup.")}
-      </Text>
+      <Text style={styles.muted}>{t("Also restores interrupted cleanups.")}</Text>
       {state.recovery && !cleanup && (
-        <Text style={styles.muted}>
-          {t(
-            "No revoked connection grants are available to clear. Active grants remain in their current review.",
-          )}
-        </Text>
+        <Text style={styles.muted}>{t("Nothing revoked to clear.")}</Text>
       )}
       {cleanup && (
         <>
@@ -319,17 +303,13 @@ export function ConnectionServer({ view }: SectionProps) {
             </View>
           </View>
           {!server.supported ? (
-            <Text style={styles.muted}>
-              {t(
-                "Bots mediates registered HTTP tools. Native stdio and SSE remain in their existing Tools owner; this panel does not execute them.",
-              )}
-            </Text>
+            <Text style={styles.muted}>{t("HTTP tools only. stdio and SSE stay in Tools.")}</Text>
           ) : (
             <>
               <Text style={styles.muted}>
                 {server.stale
-                  ? t("Discover the current catalog before enabling tools.")
-                  : t("Catalog loaded. Server read-only hints do not grant authority.")}
+                  ? t("Load the tool list first.")
+                  : t("Loaded. Read-only hints grant nothing.")}
               </Text>
               <Button variant="outline" disabled={disabled || !enabled} onPress={refresh}>
                 {t("Discover / refresh tools")}
@@ -348,9 +328,7 @@ export function ConnectionServer({ view }: SectionProps) {
                 <>
                   <Text style={styles.muted}>
                     {server.capabilities.status === "supported"
-                      ? t(
-                          "Exact HTTP tools and resources are supported with registered authentication. OAuth, resource templates, subscriptions and device events are unavailable.",
-                        )
+                      ? t("HTTP only. No OAuth, templates, subscriptions or device events.")
                       : t("This transport or authentication is unqualified for Bots sources")}
                   </Text>
                   {server.capabilities.resources &&
@@ -432,9 +410,7 @@ function ConnectionTools({ view }: SectionProps) {
     <>
       {catalog?.partial && (
         <Text accessibilityRole="alert" style={styles.muted}>
-          {t(
-            "Catalog is partial. Unsupported, oversized or unsafe schemas were excluded; excluded tools cannot run.",
-          )}
+          {t("Partial list. Excluded tools can't run.")}
         </Text>
       )}
       {catalog && !catalog.tools.length && (
@@ -477,9 +453,7 @@ function ConnectionTool({
         !value &&
         !(await confirm({
           title: t("Allow this tool without asking?"),
-          message: t(
-            "This tool will run from saved arguments when the specialist requests it. A read-only hint is not a guarantee.",
-          ),
+          message: t("Runs with saved inputs. Read-only is not guaranteed."),
           confirmLabel: t("Allow without asking"),
         }))
       )
@@ -504,7 +478,7 @@ function ConnectionTool({
       </Text>
       <Text style={styles.muted}>
         {tool.readOnlyHint
-          ? t("Server hints read-only; inspect the action before granting access.")
+          ? t("Says read-only. Check before allowing.")
           : t("Server does not claim this tool is read-only.")}
       </Text>
       <View style={styles.row}>
@@ -597,9 +571,7 @@ function ConnectionActionReview({ view, action }: SectionProps & { action: BotCo
     if (
       !(await confirm({
         title: t("Run this stored action?"),
-        message: t(
-          "Only the displayed stored arguments and reviewed schema will be used. Completed external effects cannot be undone.",
-        ),
+        message: t("Uses the inputs shown. External effects can't be undone."),
         confirmLabel: t("Approve and run"),
       }))
     )
@@ -692,16 +664,12 @@ function ConnectionActionResult({ action }: { action: BotConnectionAction }) {
       )}
       {action.status === "unknown" && (
         <Text accessibilityRole="alert" style={styles.muted}>
-          {t(
-            "The service may already have completed this action. Inspect its real account before deciding what to do next. This action cannot run again.",
-          )}
+          {t("It may have run. Check the account. It can't run again.")}
         </Text>
       )}
       {action.status === "running" && (
         <Text accessibilityLiveRegion="polite" style={styles.muted}>
-          {t(
-            "The stored action is running. Reopening recovers its status; it does not start another request.",
-          )}
+          {t("Running. Reopening won't start it again.")}
         </Text>
       )}
       {action.result && (
@@ -713,15 +681,11 @@ function ConnectionActionResult({ action }: { action: BotConnectionAction }) {
             {action.result.text}
           </Text>
           {action.result.truncated && (
-            <Text style={styles.muted}>
-              {t(
-                "The response was shortened. Inspect the original source before relying on full coverage.",
-              )}
-            </Text>
+            <Text style={styles.muted}>{t("Response shortened. Check the source.")}</Text>
           )}
           {action.result.incomplete && (
             <Text accessibilityRole="alert" style={styles.muted}>
-              {t("This response is incomplete and cannot establish full source coverage")}
+              {t("Incomplete response")}
             </Text>
           )}
         </>
@@ -738,9 +702,7 @@ export function ConnectionRecords({ view }: SectionProps) {
     if (
       !(await confirm({
         title: t("Clear reviewed action records?"),
-        message: t(
-          "This clears finished, declined, expired and unknown records for this conversation. Unknown actions may have completed externally. Cleared IDs remain permanently blocked from replay.",
-        ),
+        message: t("Clears ended records. Unknown ones may have run. None can replay."),
         confirmLabel: t("Clear records"),
         destructive: true,
       }))
@@ -761,7 +723,7 @@ export function ConnectionRecords({ view }: SectionProps) {
       ...closed.filter((row) => row.sequence < firstOpen).map((row) => row.sequence),
     );
     if (!throughSequence) {
-      setNotice(t("Decline or wait for earlier unresolved actions before clearing these records."));
+      setNotice(t("Resolve open actions first."));
       return;
     }
     await model.execute({ action: "retire_actions", target: scope, throughSequence });
@@ -772,7 +734,7 @@ export function ConnectionRecords({ view }: SectionProps) {
       !(await confirm({
         title: t("Remove this conversation’s Bots connection grants?"),
         message: t(
-          "This stops current mediated work and removes its active connection binding. Saved managed-launch protection remains; native external MCP is not restored. Other conversations retain their own grants.",
+          "Stops this chat's connection work. Native MCP stays off. Other chats keep theirs.",
         ),
         confirmLabel: t("Remove grants"),
         destructive: true,
@@ -797,11 +759,7 @@ export function ConnectionRecords({ view }: SectionProps) {
       >
         {t("Clear reviewed records")}
       </Button>
-      <Text style={styles.muted}>
-        {t(
-          "Clearing records never removes managed-launch reservations or restores native MCP access.",
-        )}
-      </Text>
+      <Text style={styles.muted}>{t("Never restores native MCP access.")}</Text>
       {snapshot?.binding && (
         <Button variant="outline" disabled={disabled} onPress={remove}>
           {t("Remove conversation grants")}

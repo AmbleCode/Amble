@@ -11,6 +11,7 @@ import { randomUUID } from "node:crypto";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 
 import { AgentManager } from "./agent-manager.js";
+import { SentAttachmentArchive } from "./sent-attachment-archive.js";
 
 import { getOpenAgentTabLabel } from "@getpaseo/protocol/agent-labels";
 
@@ -934,3 +935,74 @@ class SteeringTestSession extends TestAgentSession {
     }
   }
 }
+
+test("pictures steered into a running turn survive a host restart", async () => {
+  const workdir = mkdtempSync(join(tmpdir(), "agent-sent-images-"));
+  const root = join(workdir, "sent-attachments");
+  const prompt: AgentPromptInput = [
+    { type: "image", data: IMAGE_VALIDATION_PNG, mimeType: "image/png" },
+  ];
+  const images = [{ data: IMAGE_VALIDATION_PNG, mimeType: "image/png" }];
+  // What a provider replays for that message: its ids and no pictures.
+  class ReplayingSession extends SteeringTestSession {
+    override async *streamHistory(): AsyncGenerator<AgentStreamEvent> {
+      yield {
+        type: "timeline",
+        provider: "codex",
+        item: {
+          type: "user_message",
+          text: "",
+          messageId: "native-1",
+          clientMessageId: "phone-1",
+        },
+      };
+    }
+  }
+  const boot = async () => {
+    const session = new ReplayingSession({ provider: "codex", cwd: workdir });
+    const client = new (class extends TestAgentClient {
+      override async createSession(): Promise<AgentSession> {
+        return session;
+      }
+      override async resumeSession(): Promise<AgentSession> {
+        return session;
+      }
+    })();
+    const manager = new AgentManager({
+      clients: { codex: client },
+      imageValidator: new HostImageValidator({ validate: async () => undefined }),
+      sentAttachmentArchive: new SentAttachmentArchive(root),
+      logger,
+    });
+    return { manager, session };
+  };
+  const sentImages = async (manager: AgentManager, agentId: string) =>
+    (await manager.getTimeline(agentId)).flatMap((item) =>
+      item.type === "user_message" && item.clientMessageId === "phone-1" ? [item.images] : [],
+    );
+  const agentId = randomUUID();
+  try {
+    const first = await boot();
+    await first.manager.createAgent({ provider: "codex", cwd: workdir }, agentId, {
+      workspaceId: undefined,
+    });
+    const run = drainAsyncGenerator(first.manager.streamAgent(agentId, "initial text"));
+    void run.catch(() => undefined);
+    await first.manager.waitForAgentRunStart(agentId);
+    await first.manager.steerAgentRun(agentId, prompt, { clientMessageId: "phone-1" });
+    expect(await sentImages(first.manager, agentId)).toEqual([images]);
+    first.manager.prepareForShutdown();
+    await first.manager.closeAgent(agentId);
+    await first.manager.flushForShutdown();
+
+    const handle = first.session.describePersistence()!;
+    const restarted = await boot();
+    await restarted.manager.resumeAgentFromPersistence(handle, { cwd: workdir }, agentId);
+    await restarted.manager.hydrateTimelineFromProvider(agentId, { force: true });
+    expect(await sentImages(restarted.manager, agentId)).toEqual([images]);
+    await restarted.manager.closeAgent(agentId);
+    await restarted.manager.flushForShutdown();
+  } finally {
+    rmSync(workdir, { recursive: true, force: true });
+  }
+});

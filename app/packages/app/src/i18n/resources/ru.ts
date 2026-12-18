@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { heldQueueResources } from "./held-queue";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
 import { dependencyAlertsResources } from "./dependency-alerts";
@@ -8,6 +9,7 @@ import { pluginSettings } from "./plugin-settings";
 export const ru: TranslationResources = {
   dependencyAlerts: dependencyAlertsResources["ru"],
   publicLinks: publicLinkResources["ru"],
+  heldQueue: heldQueueResources.ru,
   pluginCombobox: {
     searching: "Поиск…",
     empty: "Нет результатов",
@@ -54,6 +56,7 @@ export const ru: TranslationResources = {
       search: "Поиск",
       select: "Выбрать",
       selectAll: "Выбрать все",
+      restart: "Перезапустить",
     },
     placeholders: {
       search: "Поиск...",
@@ -224,6 +227,8 @@ export const ru: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "Чтобы выполнить /{{command}}, удалите вложения.",
       failedToSend: "Не удалось отправить сообщение",
+      remoteAccountNeedsManagement:
+        "Чтобы использовать эту учётную запись на этом компьютере, устройству нужно управление хостом. Разрешите его в Amble: Настройки > Устройства.",
       failedToCreateAgent: "Не удалось создать агента.",
       noHostSelected: "Хост не выбран",
       initialPromptRequired: "Необходим инициализирующий промпт",
@@ -241,6 +246,7 @@ export const ru: TranslationResources = {
     clientCommands: {
       archiveAgent: "Архивировать текущего агента",
       freshDraft: "Архивировать этого агента и создать новый черновик",
+      sideQuestion: "Задать побочный вопрос, не добавляя его в этот разговор",
       sendLater: "Отправить это сообщение в заданное время или когда вернётся лимит",
     },
     github: {
@@ -587,8 +593,10 @@ export const ru: TranslationResources = {
     linkActions: {
       openInPaseo: "Открыть в Amble",
       openInDefaultBrowser: "Открыть в браузере по умолчанию",
+      openInExternalApp: "Открыть во внешнем приложении",
       copyLink: "Копировать ссылку",
       linkCopiedLabel: "Ссылка",
+      openFailed: "Не удалось открыть ссылку",
     },
     fileActions: {
       revealInFiles: "Показать в «Файлах»",
@@ -1304,6 +1312,10 @@ export const ru: TranslationResources = {
         generic: "Настройте {{brand}} на этом хосте, чтобы использовать его функции.",
       },
     },
+    status: {
+      serviceRunning: "Служба {{name}} работает",
+      serviceUnhealthy: "Служба {{name}} неисправна",
+    },
   },
   workspaceLabels: {
     title: "Метки",
@@ -1360,6 +1372,13 @@ export const ru: TranslationResources = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "Рабочие пространства",
+      new: "Новый",
+      more: "Ещё",
+      activity: "Работа и активность",
+      manage: "Управление",
+    },
     view: {
       failed: "Не удалось загрузить вид боковой панели.",
       useDefault: "Использовать стандартный вид",
@@ -1439,6 +1458,7 @@ export const ru: TranslationResources = {
       searchPlaceholder: "Поиск хостов...",
     },
     actions: {
+      recentProjects: "Недавние проекты",
       addProject: "Добавить проект",
       newWorkspace: "Новое рабочее пространство",
       hosts: "Хосты",
@@ -1495,6 +1515,8 @@ export const ru: TranslationResources = {
         updateHostToRemove: "Обновите хост, чтобы удалять проекты.",
       },
       empty: {
+        addProjectDescription: "Открыть папку или репозиторий",
+        importSessionDescription: "Продолжить прошлую сессию агента",
         title: "Пока нет проектов",
         description: "Добавьте проект, чтобы начать работу",
       },
@@ -1691,7 +1713,7 @@ export const ru: TranslationResources = {
       fullStatus: {
         title: "Полный статус",
         modalTitle: "Статус демона",
-        hint: "Выполняет команду `paseo daemon status` и показывает результат",
+        hint: "Выполняет команду `amble daemon status` и показывает результат",
         view: "Посмотреть статус",
         copied: "Статус скопирован в буфер обмена.",
         fetchFailed: "Не удалось получить статус демона: {{message}}",
@@ -1823,7 +1845,7 @@ export const ru: TranslationResources = {
         installFailed: "Не удалось установить Amble CLI.",
         uninstallFailed: "Не удалось удалить Amble CLI.",
         keptForeign:
-          "Команда paseo, установленная не Amble, оставлена. Чтобы удалить её, сделайте это вручную.",
+          "Команда amble, установленная не Amble, оставлена. Чтобы удалить её, сделайте это вручную.",
       },
     },
   },
@@ -2063,6 +2085,10 @@ export const ru: TranslationResources = {
   devices: {
     title: "Устройства",
     waysToConnect: "Способы подключения",
+    addDevice: {
+      title: "Добавить устройство",
+      hint: "Выберите полный доступ или только общие приложения и отправьте приглашение.",
+    },
     docs: "Документация",
     docsAccessibility: "Открыть документацию по подключению",
     relay: {
@@ -2089,17 +2115,68 @@ export const ru: TranslationResources = {
       confirmMessage: "Это устройство подключено через Tailscale и потеряет соединение с хостом.",
       confirmAction: "Выключить",
     },
+    access: {
+      title: "Доступ",
+      passwordLabel: "Пароль",
+      passwordNotSetSummary: "Не задан",
+      passwordNotSetHint: "Подключиться может любой, у кого есть ссылка для сопряжения",
+      passwordSetSummary: "Задан",
+      passwordSetHint: "Требуется для удалённых подключений",
+      passwordEnvSummary: "Задан через окружение",
+      passwordEnvHint: "Управляется переменной AMBLE_PASSWORD на этом хосте",
+    },
+    password: {
+      setTitle: "Задать пароль",
+      changeTitle: "Изменить пароль",
+      removeTitle: "Удалить пароль",
+      setAction: "Задать пароль",
+      setting: "Сохранение...",
+      saveAction: "Сохранить пароль",
+      saving: "Сохранение...",
+      removeAction: "Удалить пароль",
+      removing: "Удаление...",
+      show: "Показать пароль",
+      hide: "Скрыть пароль",
+      setInfo:
+        "Другие удалённые устройства немедленно отключатся и потребуют этот пароль. Это устройство останется подключённым.",
+      changeInfo:
+        "Другие удалённые устройства немедленно отключатся и потребуют новый пароль. Это устройство останется подключённым.",
+      removeWarning:
+        "Устройства, вошедшие с этим паролем, будут отключены. Сопряжённые устройства останутся подключены.",
+      fields: {
+        current: "Текущий пароль",
+        new: "Новый пароль",
+        confirm: "Подтвердите пароль",
+        confirmNew: "Подтвердите новый пароль",
+      },
+      errors: {
+        currentRequired: "Введите текущий пароль.",
+        currentIncorrect: "Неверный текущий пароль.",
+        tooShort: "Используйте не менее 8 символов.",
+        tooLong: "Пароль должен быть не длиннее 72 байт.",
+        mismatch: "Пароли не совпадают.",
+      },
+      toast: {
+        set: "Пароль задан.",
+        setDisconnectedOne: "Пароль задан. Отключено 1 другое устройство.",
+        setDisconnectedOther: "Пароль задан. Отключено других устройств: {{count}}.",
+        updated: "Пароль обновлён.",
+        updatedDisconnectedOne: "Пароль обновлён. Отключено 1 другое устройство.",
+        updatedDisconnectedOther: "Пароль обновлён. Отключено других устройств: {{count}}.",
+        removed: "Пароль удалён.",
+      },
+    },
     connected: {
-      title: "Подключённые клиенты",
+      title: "Устройства",
       thisDevice: "Это устройство",
-      loading: "Загрузка подключённых клиентов...",
-      empty: "Нет подключённых клиентов",
-      unavailable: "Не удалось загрузить подключённых клиентов",
-      updateTitle: "Обновите этот хост, чтобы видеть подключённых клиентов",
-      updateHint: "Этот хост ещё не передаёт список подключённых клиентов",
+      loading: "Загрузка устройств...",
+      empty: "Нет подключённых устройств",
+      unavailable: "Не удалось загрузить устройства",
+      updateTitle: "Обновите этот хост, чтобы видеть подключённые устройства",
+      updateHint: "Этот хост ещё не передаёт список подключённых устройств",
       permissionTitle: "Требуются права управления доступом",
-      permissionHint: "У текущей сессии нет прав для просмотра подключённых клиентов",
-      errorTitle: "Не удалось загрузить подключённых клиентов",
+      permissionHint: "У текущей сессии нет прав для просмотра подключённых устройств",
+      errorTitle: "Не удалось загрузить устройства",
     },
     hosts: {
       title: "Подключённые хосты",
@@ -2132,8 +2209,21 @@ export const ru: TranslationResources = {
       hub: "Hub",
       plugin: "Плагин",
       client: "Клиент",
+      host: "Хост",
+    },
+    auth: {
+      localMachine: "Локальная машина",
+      password: "Пароль",
+      openAccess: "Открытый доступ",
+      hub: "Hub",
     },
     details: {
+      device: "Устройство",
+      app: "Приложение",
+      connection: "Подключение",
+      ipAddress: "IP-адрес",
+      auth: "Аутентификация",
+      access: "Доступ",
       permissions: "Разрешения",
       connected: "Подключено",
       lastSeen: "Последний раз в сети",
@@ -2322,6 +2412,8 @@ export const ru: TranslationResources = {
       hint: "Отсканируйте этот QR-код с помощью Amble на телефоне или скопируйте ссылку ниже.",
       securityWarning:
         "Обращайтесь с этой ссылкой для сопряжения как с паролем. Любой, у кого она есть, может получить доступ к этому демону.",
+      passwordProtected:
+        "Требуется пароль. Устройства, сканирующие этот код, должны будут ввести пароль этого хоста.",
       qrUnavailable: "QR-код недоступен.",
       qrAccessibility: "QR-код сопряжения",
       retry: "Повторить попытку",
@@ -2376,6 +2468,7 @@ export const ru: TranslationResources = {
       backTo: "Назад к {{label}}",
       parentAgent: "Родительский агент",
       openParent: "Открыть родителя",
+      parentOnComputer: "{{label}} на {{computer}}",
     },
     title: "Субагенты",
     pillLabelOne: "1 субагент",
@@ -2391,6 +2484,10 @@ export const ru: TranslationResources = {
     archiveTooltip: "Архивировать субагента",
     archiveFinishedAction: "Архивировать завершенные субагенты",
     archiveFinishedRetry: "Повторить ({{failed}}/{{total}})",
+    crossHost: {
+      loading: "Загрузка агентов на других компьютерах…",
+      settingsFor: "Открыть настройки {{computer}}",
+    },
   },
   panels: {
     renderError: {
@@ -2416,6 +2513,7 @@ export const ru: TranslationResources = {
           html: "HTML",
           image: "Изображение",
           source: "Исходный текст",
+          video: "Видео",
         },
       },
       directoryMissing: "Каталог рабочего пространства не найден.",
@@ -2870,13 +2968,6 @@ export const ru: TranslationResources = {
         description: "Снова пройти оформление, провайдеры, проекты и привязку телефона",
         action: "Показать настройку снова",
       },
-      botsLayout: {
-        label: "Макет ботов",
-        description:
-          "«Новый» — переработанные боты с досками, плитками, пространствами и инструментами. «Старый» — прежний макет. Применяется сразу на этом устройстве.",
-        new: "Новый",
-        legacy: "Старый",
-      },
       pluginExecutionBypass: {
         label: "Запускать плагины без запроса",
         description:
@@ -2885,6 +2976,15 @@ export const ru: TranslationResources = {
         confirmMessage:
           "Любой подключённый хост может выполнять код плагинов в Amble и обращаться к другим подключённым хостам. Включайте эту настройку, только если доверяете каждому хосту, к которому подключаетесь.",
         confirmAction: "Включить",
+      },
+      externalAppLinks: {
+        label: "Ссылки на внешние приложения",
+        empty: "Спрашивать перед открытием ссылок пользовательских приложений",
+        allowed: "Всегда разрешены: {{schemes}}",
+        reset: "Сбросить",
+        resetSuccess: "Разрешения для ссылок на внешние приложения сброшены",
+        loadFailed: "Не удалось загрузить разрешённые ссылки на внешние приложения",
+        resetFailed: "Не удалось сбросить разрешённые ссылки на внешние приложения",
       },
       browserData: {
         title: "Данные браузера",
@@ -2962,6 +3062,10 @@ export const ru: TranslationResources = {
         description: "Количество строк, сохраняемых во встроенном буфере терминала",
         accessibilityLabel: "Количество строк в буфере прокрутки терминала",
       },
+      sidebarHaptics: {
+        label: "Тактильный отклик боковой панели",
+        description: "Лёгкий отклик при открытии и закрытии боковой панели.",
+      },
       autoExpandReasoning: {
         label: "Всегда разворачивать размышления",
         description:
@@ -2990,6 +3094,7 @@ export const ru: TranslationResources = {
           ptBR: "Português brasileiro",
           ru: "Русский",
           zhCN: "简体中文",
+          uk: "Украинский",
         },
       },
     },
@@ -3103,7 +3208,7 @@ export const ru: TranslationResources = {
         footer: {
           title: "Низ",
           description:
-            "Выберите, какие строки отображаются внизу боковой панели и в каком порядке. «Добавить проект» и ряд значков видны всегда",
+            "Выберите, какие строки отображаются внизу боковой панели и в каком порядке.",
         },
         moveUp: "Переместить вверх",
         moveDown: "Переместить вниз",
@@ -3612,6 +3717,7 @@ export const ru: TranslationResources = {
           localErrorMessage: "Не удалось удалить подключение к localhost",
         },
       },
+      peerConsent: { inviteExpiresLabel: "Действует до {{time}}" },
     },
     providers: {
       title: "Провайдеры",
@@ -3781,11 +3887,19 @@ export const ru: TranslationResources = {
         newScript: "Новый скрипт",
         editScript: "Изменить {{name}}",
         runAsService: "Запускать как сервис",
-        serviceHint: "Amble управляет процессом и назначает порт через переменную $PASEO_PORT.",
+        serviceHint: "Amble управляет процессом и назначает порт через переменную $AMBLE_PORT.",
         actions: {
           add: "Добавить скрипт",
           edit: "Редактировать",
           remove: "Удалить",
+        },
+        discovery: {
+          title: "Скрипты, найденные в проекте",
+          info: "Добавьте скрипт из файлов проекта, чтобы запускать его из Amble.",
+          search: "Поиск скриптов",
+          empty: "Нет скриптов для добавления",
+          addNamed: "Добавить скрипт {{name}}",
+          add: "Добавить",
         },
       },
       metadata: {
@@ -3815,6 +3929,7 @@ export const ru: TranslationResources = {
         cancel: "Отмена",
       },
     },
+    chatContinuity: { performance: "Производительность" },
   },
   workspaceSwitcher: {
     title: "Недавние рабочие пространства",
@@ -3827,5 +3942,12 @@ export const ru: TranslationResources = {
       switch: "открыть",
       cancel: "отмена",
     },
+  },
+  externalProtocolPrompt: {
+    title: "Открыть внешнюю ссылку",
+    message: "Открыть ссылку «{{protocol}}» в другом приложении?",
+    destinationLabel: "Ссылка",
+    alwaysAllow: "Всегда разрешать ссылки {{protocol}}",
+    open: "Открыть",
   },
 };

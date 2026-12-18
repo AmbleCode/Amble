@@ -3,11 +3,12 @@ import type {
   ServiceConnectionCategory,
   ServiceConnectionSummary,
 } from "@getpaseo/protocol/messages";
-import { filterConnectorRows } from "@/features/connections/connectors";
+import { connectorSignInIsOneClick, filterConnectorRows } from "@/features/connections/connectors";
 import {
   SERVICE_CONNECTION_CATEGORY_ORDER,
   filterServiceConnections,
   isInstalledConnection,
+  serviceSignInIsOneClick,
   type ConnectionView,
 } from "./model";
 
@@ -66,12 +67,25 @@ export function isInstalledEntry(entry: ConnectionEntry): boolean {
   );
 }
 
-/** Which of an app's two surfaces a card opens first: the one that already has something. */
+/**
+ * Which of an app's two surfaces a card opens first. The one that already has something wins.
+ * With neither in use it is the one-click sign-in, the account's before the agent tools'; a form
+ * opens first only when neither side has one.
+ */
 export function initialSurface(entry: ConnectionEntry): "agent" | "account" {
   if (!entry.agentApp) return "account";
   if (!entry.connection || entry.agentApp.account.state !== "not-connected") return "agent";
   const { status } = entry.connection;
-  return status === "connected" || status === "needs_reauth" ? "account" : "agent";
+  if (status === "connected" || status === "needs_reauth") return "account";
+  return serviceSignInIsOneClick(entry.connection) ? "account" : "agent";
+}
+
+/** True when the app has any way to connect that needs nothing typed. */
+export function entryHasOneClick(entry: ConnectionEntry): boolean {
+  return (
+    (entry.connection !== null && serviceSignInIsOneClick(entry.connection)) ||
+    (entry.agentApp !== null && connectorSignInIsOneClick(entry.agentApp.definition))
+  );
 }
 
 export function filterConnectionEntries(
@@ -90,11 +104,16 @@ export function filterConnectionEntries(
   });
 }
 
-/** In use first, then needing attention, then available, then unavailable. */
+/** A connection the person has to act on: it exists, but its authorisation lapsed. */
+export function needsAttention(entry: ConnectionEntry): boolean {
+  return entry.connection?.status === "needs_reauth";
+}
+
+/** Needs attention first, then in use, then available, then unavailable. */
 function rank(entry: ConnectionEntry): number {
-  if (isInstalledEntry(entry)) return 0;
+  if (needsAttention(entry)) return 0;
+  if (isInstalledEntry(entry)) return 1;
   const agentState = entry.agentApp?.account.state;
-  if (entry.connection?.status === "needs_reauth") return 1;
   if (agentState && agentState !== "not-connected") return 1;
   return !entry.agentApp && entry.connection?.status === "unavailable" ? 3 : 2;
 }
@@ -108,8 +127,9 @@ function compareEntries(left: ConnectionEntry, right: ConnectionEntry): number {
 }
 
 /**
- * The page's fixed categories first, then any other catalogue category by name. A category with a
- * connected app leads and empty categories are omitted.
+ * The page's fixed categories first, then any other catalogue category by name. A category holding
+ * a connection that needs re-authorising leads, then a category in use; empty categories are
+ * omitted.
  */
 export function groupConnectionEntries(
   entries: readonly ConnectionEntry[],
@@ -130,6 +150,9 @@ export function groupConnectionEntries(
   return [...groups.values()]
     .map((group) => Object.assign(group, { entries: [...group.entries].sort(compareEntries) }))
     .sort((left, right) => {
+      const leftAttention = left.entries.some(needsAttention);
+      const rightAttention = right.entries.some(needsAttention);
+      if (leftAttention !== rightAttention) return leftAttention ? -1 : 1;
       const leftUsed = left.entries.some(isInstalledEntry);
       const rightUsed = right.entries.some(isInstalledEntry);
       if (leftUsed !== rightUsed) return leftUsed ? -1 : 1;

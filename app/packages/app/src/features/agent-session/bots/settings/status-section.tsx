@@ -48,8 +48,8 @@ export function BotStatusSection({
             label={t("Active")}
             hint={
               pause.paused
-                ? t("Paused. Nothing runs for you until you turn it back on.")
-                : t("Works on its goals, routines, hand-offs and follow-ups for you.")
+                ? t("Nothing runs until you turn it on.")
+                : t("Runs goals, routines, hand-offs and follow-ups.")
             }
             error={pause.failure ?? undefined}
             testID="bot-settings-active"

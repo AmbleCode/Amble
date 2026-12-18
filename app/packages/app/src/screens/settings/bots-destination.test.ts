@@ -38,9 +38,9 @@ describe("Settings > Bots", () => {
     ["a Viewer", ["workspace.read"]],
     ["a project writer", ["workspace.read", "workspace.write"]],
     ["an unknown grant", undefined],
-  ])("is never listed or opened for %s", (_who, permissions) => {
-    expect(listed(permissions)).not.toContain("bots");
-    expect(allowsHostSettingsDestination(permissions, "bots")).toBe(false);
+  ])("is listed and opens for %s", (_who, permissions) => {
+    expect(listed(permissions)).toContain("bots");
+    expect(allowsHostSettingsDestination(permissions, "bots")).toBe(true);
   });
 
   it("has its own link", () => {

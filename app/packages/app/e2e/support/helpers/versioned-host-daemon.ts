@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm } from "node:fs/promises";
 import net from "node:net";
 import { tmpdir } from "node:os";
@@ -10,7 +11,11 @@ const VERSIONED_DAEMON_ENTRYPOINT = path.resolve(
   "../../../../server/src/server/test-utils/versioned-daemon.ts",
 );
 
-const READY_TIMEOUT_MS = 30_000;
+// The daemon reports ready over IPC, and a failed start exits (which rejects at once), so this is
+// only the ceiling for a start that is slow, not a wait the test depends on. A cold tsx start of
+// the daemon on a shared CI runner with several workers, Metro and browsers running has taken
+// longer than 30 seconds without printing anything.
+const READY_TIMEOUT_MS = 90_000;
 
 // A host daemon that can be replaced by a daemon reporting another version under the same
 // endpoint and serverId, the way an upgraded host comes back.

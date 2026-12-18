@@ -3,7 +3,6 @@ export { useInviteToChatAction } from "./context";
 export { ChatSharingProviders } from "./sharing-providers";
 export { confirmSharedChatClose } from "./confirm-close";
 export { useSharedChatIntake } from "./intake";
-export { SharedChatScreen } from "./guest-screen";
 export { guestPorts, savedChats } from "./guest-ports";
 export { joinSharedChat } from "./guest-controller";
 export { useOpenJoinedChat } from "./intake";

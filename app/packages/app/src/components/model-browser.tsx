@@ -1886,7 +1886,7 @@ function ModelRowList({
       <IndependentModelList
         rows={rows}
         selectedIndex={
-          header || isCompact
+          header
             ? null
             : rows.findIndex(
                 (row) => row.provider === selectedProvider && row.modelId === selectedModel,

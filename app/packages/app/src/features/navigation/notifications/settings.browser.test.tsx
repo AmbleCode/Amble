@@ -1,6 +1,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { page, userEvent } from "vitest/browser";
 import type { DesktopPermissionStatus } from "@/desktop/permissions/desktop-permissions";
 import type { TestNotificationState } from "@/desktop/permissions/use-desktop-permissions";
@@ -33,8 +34,24 @@ const TRANSLATIONS: Record<string, string> = {
     "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
   "settings.notifications.digest.interval.label": "Send summary every",
   "settings.notifications.digest.interval.option": "Every {{minutes}} minutes",
+  "settings.notifications.activeDeviceFirst.title": "Notify the device you're using first",
+  "settings.notifications.activeDeviceFirst.label": "Notify the device you're using first",
+  "settings.notifications.activeDeviceFirst.hint":
+    "The device used in the last two minutes is notified at once. Others wait 90 seconds and only hear about unread chats. Permission requests and questions go to all devices at once.",
   "settings.notifications.sound.title": "Sound & test",
   "settings.notifications.permissionsLink": "Open Permissions",
+  "settings.notifications.tone.section": "Sound",
+  "settings.notifications.tone.label": "Notification sound",
+  "settings.notifications.tone.system": "System sound",
+  "settings.notifications.tone.chime": "Chime",
+  "settings.notifications.tone.ding": "Ding",
+  "settings.notifications.tone.bell": "Bell",
+  "settings.notifications.tone.marimba": "Marimba",
+  "settings.notifications.tone.bubble": "Bubble",
+  "settings.notifications.tone.soft": "Soft",
+  "settings.notifications.tone.systemHint": "Your device's usual sound.",
+  "settings.notifications.tone.toneHint": "Amble plays this, even in Do Not Disturb.",
+  "settings.notifications.tone.mutedHint": "Turn on Play sound to hear it.",
   "settings.notifications.delivery.title": "Delivery status",
   "settings.notifications.delivery.disconnected":
     "Reconnect this computer to apply notification changes.",
@@ -94,7 +111,8 @@ const appSettings = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/hooks/use-settings", () => ({
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useAppSettings: () => appSettings.current,
 }));
 
@@ -108,7 +126,8 @@ const desktopSettings = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/desktop/settings/desktop-settings", () => ({
+vi.mock("@/desktop/settings/desktop-settings", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDesktopSettings: () => desktopSettings.current,
 }));
 
@@ -120,13 +139,25 @@ const hostRuntime = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/runtime/host-runtime", () => ({
-  useHostRuntimeClient: () => {
-    throw new Error("Retired ntfy settings must not load a host client");
-  },
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
+  useHostRuntimeClient: () => null,
   useHostRuntimeConnectionStatus: () => "online",
   useHosts: () => hostRuntime.current.hosts,
   useHostRuntimeConnectionStatuses: () => hostRuntime.current.statuses,
+}));
+
+const activeDeviceConfig = vi.hoisted(() => ({
+  current: {
+    config: { notifyActiveClientFirst: false } as { notifyActiveClientFirst?: boolean } | null,
+    patchConfig: vi.fn(async (patch: { notifyActiveClientFirst?: boolean }) => ({
+      notifyActiveClientFirst: patch.notifyActiveClientFirst === true,
+    })),
+  },
+}));
+
+vi.mock("@/hooks/use-daemon-config", () => ({
+  useDaemonConfig: () => activeDeviceConfig.current,
 }));
 
 vi.mock("@/runtime/host-features", () => ({
@@ -136,8 +167,14 @@ vi.mock("@/runtime/host-features", () => ({
 }));
 
 const routerPush = vi.hoisted(() => vi.fn());
-vi.mock("expo-router", () => ({ useRouter: () => ({ push: routerPush }) }));
-vi.mock("@/utils/host-routes", () => ({
+vi.mock("expo-router", () => ({
+  router: { push: routerPush },
+  useLocalSearchParams: () => ({}),
+  usePathname: () => "/",
+  useRouter: () => ({ push: routerPush }),
+}));
+vi.mock("@/utils/host-routes", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   buildSettingsSectionRoute: (section: string) => `/settings/${section}`,
 }));
 vi.mock("@react-native-async-storage/async-storage", () => ({
@@ -166,7 +203,11 @@ vi.mock("react-native-reanimated", async (importOriginal) => {
     withTiming: (value: unknown) => value,
   };
 });
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme } = await import("@/styles/theme");
   return {
@@ -198,7 +239,11 @@ async function mount(): Promise<{ container: HTMLDivElement; root: Root }> {
   document.body.append(container);
   const root = createRoot(container);
   await act(async () => {
-    root.render(<NotificationSettings />);
+    root.render(
+      <QueryClientProvider client={new QueryClient()}>
+        <NotificationSettings />
+      </QueryClientProvider>,
+    );
   });
   return { container, root };
 }
@@ -238,6 +283,8 @@ beforeEach(async () => {
   hostRuntime.current.hosts = [{ serverId: "host", label: "Home Mac" }];
   hostRuntime.current.statuses = new Map([["host", "online"]]);
   hostRuntime.current.features = new Map([["host", true]]);
+  activeDeviceConfig.current.config = { notifyActiveClientFirst: false };
+  activeDeviceConfig.current.patchConfig.mockClear();
   routerPush.mockClear();
   await vi.waitFor(() => expect(useNotificationPreferences.persist.hasHydrated()).toBe(true));
   useNotificationPreferences.getState().setMode("all");
@@ -395,6 +442,34 @@ test("notify-about radio rows rove with arrow/Home/End and keep one tab stop", a
   }
 });
 
+test("the active-device-first row updates the host setting", async () => {
+  await page.viewport(390, 844);
+  const { container, root } = await mount();
+  try {
+    // The section heading repeats this sentence, so read it from the host's row.
+    await expect
+      .element(
+        page
+          .getByTestId("notification-active-device-first-host")
+          .getByText("Notify the device you're using first", { exact: true }),
+      )
+      .toBeVisible();
+    const toggle = page.getByRole("switch", {
+      name: "Notify the device you're using first",
+      exact: true,
+    });
+    await expect.element(toggle).toHaveAttribute("aria-checked", "false");
+    await toggle.click();
+    await vi.waitFor(() =>
+      expect(activeDeviceConfig.current.patchConfig).toHaveBeenCalledWith({
+        notifyActiveClientFirst: true,
+      }),
+    );
+  } finally {
+    await unmount(container, root);
+  }
+});
+
 test("desktop rows keep the sound toggle and test action in the behavior section", async () => {
   desktop.current.isDesktopApp = true;
   desktop.current.snapshot = { checkedAt: 1, notifications: GRANTED, microphone: GRANTED };
@@ -424,6 +499,48 @@ test("desktop rows keep the sound toggle and test action in the behavior section
     expect(page.getByText("Delivery status", { exact: true }).elements()).toHaveLength(0);
 
     expect(container.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
+  } finally {
+    await unmount(container, root);
+  }
+});
+
+test.each([
+  ["browser", false, 390],
+  ["desktop app", true, 1024],
+])("the %s offers the notification sounds and keeps the pick", async (_name, isApp, width) => {
+  await page.viewport(width, 844);
+  localStorage.removeItem("amble-notification-sound-v1");
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  desktop.current.isDesktopApp = isApp;
+  desktop.current.snapshot = { checkedAt: 1, notifications: GRANTED, microphone: GRANTED };
+  const { container, root } = await mount();
+  try {
+    await page.getByRole("button", { name: "Notification sound: System sound" }).click();
+    for (const name of ["Chime", "Ding", "Bell", "Marimba", "Bubble", "Soft"]) {
+      await expect.element(page.getByText(name, { exact: true })).toBeVisible();
+    }
+    await page.getByText("Marimba", { exact: true }).click();
+    await expect
+      .element(page.getByRole("button", { name: "Notification sound: Marimba" }))
+      .toBeVisible();
+    expect(localStorage.getItem("amble-notification-sound-v1")).toBe("marimba");
+    expect(play).toHaveBeenCalledTimes(1);
+  } finally {
+    play.mockRestore();
+    localStorage.removeItem("amble-notification-sound-v1");
+    await unmount(container, root);
+  }
+});
+
+test("the sound can still be picked while Play sound is off, with a note that it is muted", async () => {
+  desktop.current.isDesktopApp = true;
+  desktopSettings.current.settings.notifications.playSound = false;
+  const { container, root } = await mount();
+  try {
+    await expect.element(page.getByText("Turn on Play sound to hear it.")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Notification sound: System sound" }))
+      .toBeEnabled();
   } finally {
     await unmount(container, root);
   }

@@ -1,5 +1,9 @@
 # Compare implementations
 
+**Development builds only (owner decision for 0.2.6).** `availability.ts` hides the settings
+switch and workspace menu entry, and the direct route redirects, in every other build. The rest
+of this page describes a development build.
+
 Device-local, default-off experiment on Settings > Extend > Experiments.
 Workspace More > Try two ways opens the current computer/project/workspace's
 comparison. Turning it off hides new starts and leaves Saved comparisons

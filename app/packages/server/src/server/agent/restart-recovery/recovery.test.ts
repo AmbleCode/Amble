@@ -43,7 +43,15 @@ function harness(records = [record()]) {
   const running = new Set<string>();
   // Stands in for the live daemon config store that bootstrap reads at continue time.
   const config: { resumePrompt?: string } = {};
+  const setting = { enabled: true };
   const deps = {
+    enabled: () => setting.enabled,
+    claim: vi.fn(async (id: string) => {
+      const found = records.find((item) => item.id === id);
+      if (found) found.restartRecovery = { ...found.restartRecovery, resumed: true };
+      return found ?? null;
+    }),
+    abandon: vi.fn(async (_id: string) => {}),
     prompt: () => resolveRestartRecoveryPrompt(config.resumePrompt),
     list: vi.fn(async () => records),
     get: vi.fn(async (id: string) => records.find((item) => item.id === id) ?? null),
@@ -57,7 +65,7 @@ function harness(records = [record()]) {
     failed: vi.fn(async (_id: string, _code: string) => {}),
     warn: vi.fn(),
   };
-  return { deps, running, config, recovery: new AgentRestartRecovery(deps) };
+  return { deps, running, config, setting, recovery: new AgentRestartRecovery(deps) };
 }
 
 function sentPrompts(h: ReturnType<typeof harness>): string[] {
@@ -147,7 +155,6 @@ test("recovers legacy crash records whose last status was running", async () => 
   const saved = record({ lastStatus: "running", restartRecovery: undefined });
   const h = harness([saved]);
   h.deps.restore.mockImplementation(async () => {
-    saved.restartRecovery = {};
     saved.lastStatus = "idle";
   });
   await h.recovery.start();

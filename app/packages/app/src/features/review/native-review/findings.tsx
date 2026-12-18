@@ -29,6 +29,11 @@ export function NativeReviewFindingsPanel(props: NativeReviewFindingsProps) {
     />
   );
 }
+function reviewedCompare(report: NativeReviewReport, remoteBase: boolean) {
+  if (report.target.type !== "baseBranch") return { mode: "uncommitted" as const };
+  const prefix = remoteBase ? "refs/remotes" : "refs/heads";
+  return { mode: "base" as const, comparisonBaseRef: `${prefix}/${report.target.branch}` };
+}
 function ScopedFindings({
   report,
   client,
@@ -45,6 +50,8 @@ function ScopedFindings({
   const [pending, setPending] = useState(false);
   const [drafted, setDrafted] = useState(false);
   const [draftFailed, setDraftFailed] = useState(false);
+  // A branch target is a short name; the diff reader takes the full local or remote ref.
+  const [remoteBase, setRemoteBase] = useState(false);
   const actionPending = useRef(false);
   const observationVersion = useRef(0);
   const identity = useMemo(
@@ -89,14 +96,13 @@ function ScopedFindings({
       return;
     let disposed = false;
     try {
-      const observation = client.observeCheckoutDiff(
-        cwd,
-        report.target.type === "baseBranch"
-          ? { mode: "base", comparisonBaseRef: report.target.branch }
-          : { mode: "uncommitted" },
-      );
+      const observation = client.observeCheckoutDiff(cwd, reviewedCompare(report, remoteBase));
       const apply = (snapshot: Parameters<typeof matches>[0]) => {
         if (!disposed && current.current === identity && isCurrent()) {
+          if (snapshot.error && report.target.type === "baseBranch" && !remoteBase) {
+            setRemoteBase(true);
+            return;
+          }
           observationVersion.current++;
           setFreshness(matches(snapshot));
         }
@@ -124,7 +130,7 @@ function ScopedFindings({
     } catch {
       setFreshness("unavailable");
     }
-  }, [active, client, report, cwd, identity, isCurrent, matches]);
+  }, [active, client, report, cwd, identity, isCurrent, matches, remoteBase]);
   const canAct = active && freshness === "current" && report.state === "reported";
   const exactCommit =
     active &&
@@ -143,12 +149,9 @@ function ScopedFindings({
     const version = observationVersion.current;
     setFreshness("checking");
     try {
-      const snapshot = await client.getCheckoutDiff(
-        cwd,
-        report.target.type === "baseBranch"
-          ? { mode: "base", comparisonBaseRef: report.target.branch }
-          : { mode: "uncommitted" },
-      );
+      let snapshot = await client.getCheckoutDiff(cwd, reviewedCompare(report, false));
+      if (snapshot.error && report.target.type === "baseBranch")
+        snapshot = await client.getCheckoutDiff(cwd, reviewedCompare(report, true));
       if (current.current !== identity || !isCurrent() || version !== observationVersion.current)
         return false;
       const result = matches(snapshot);

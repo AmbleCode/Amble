@@ -3,7 +3,7 @@ import { deviceVoiceFailure, type ReplySpeechFailure } from "./failure";
 
 /**
  * Browser/Electron speech synthesis. Only an on-device voice is used: a network voice would send
- * the reply text to a third party, which the managed-voice consent gate owns.
+ * the reply text to a third party, which Amble does not do.
  */
 export function createDeviceSpeechPort(
   getVoice?: () => string | undefined,

@@ -1,7 +1,7 @@
 import { test, expect } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import { gotoWorkspace } from "../support/helpers/launcher";
-import { openMobileAgentSidebar } from "../support/helpers/sidebar";
+import { openMobileAgentSidebar, revealSidebarAction } from "../support/helpers/sidebar";
 import { getServerId } from "../support/helpers/server-id";
 import {
   addProjectFlow,
@@ -9,9 +9,9 @@ import {
   expectAddProjectTab,
 } from "../support/helpers/add-project-flow";
 
-for (const mode of ["guided", "developer"] as const) {
+for (const mode of ["developer"] as const) {
   for (const width of [1440, 390]) {
-    test(`creation access with legacy ${mode} settings at ${width}px survives reload`, async ({
+    test(`creation access with ${mode} settings at ${width}px survives reload`, async ({
       page,
       withWorkspace,
     }, testInfo) => {
@@ -46,7 +46,7 @@ for (const mode of ["guided", "developer"] as const) {
       );
       if (width === 390) await openMobileAgentSidebar(page);
 
-      await page.getByTestId("sidebar-add-project").click();
+      await (await revealSidebarAction(page, "sidebar-add-project")).click();
       await expect(addProjectFlow(page)).toBeVisible();
       await expectAddProjectTab(page, "existing");
       await page.screenshot({ path: testInfo.outputPath(`project-first-${mode}-${width}.png`) });
@@ -59,7 +59,7 @@ for (const mode of ["guided", "developer"] as const) {
 
       await page.reload();
       if (width === 390) await openMobileAgentSidebar(page);
-      await page.getByTestId("sidebar-add-project").click();
+      await (await revealSidebarAction(page, "sidebar-add-project")).click();
       await expectAddProjectTab(page, "existing");
     });
   }

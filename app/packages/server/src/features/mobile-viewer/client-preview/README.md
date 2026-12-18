@@ -331,6 +331,21 @@ while the current grant remains authorized. See
 [ADR-0050](../../../../../../docs/adr/0050-viewer-app-selection.md) and the
 [validation record](../../../../../../docs/implementation/viewer-app-choice-20261003.md).
 
+## Shared Content items (watch only)
+
+An add-on can offer finished items, today completed Video Editor exports. Each is one more
+app-only target, `lyre-shared-item:<addon>:<item>`, so invitations, relay links, revocation and
+viewing time work as for an app. `shared-content.ts` serves only a watch page and byte ranges of
+that one file on a loopback port.
+
+- Data: `preview.access.content.request` `{ workspaceId }` lists items (`title`, `kind`, `bytes`,
+  `durationSeconds`, `createdAt`). Apps and published builds stay in `preview.access.state`.
+- Actions: the ordinary approve (by `workspaceId` and `scriptName`) and revoke requests.
+- Owner only. Hosts advertise `server_info.features.sharedContent`.
+- Turning the add-on off or archiving the workspace ends viewers; the grant stays until revoked.
+- Another add-on joins by being added to `SHARED_CONTENT_ADDONS` and answering
+  `shared_content_list`. Its items must be files inside its own data directory.
+
 ## Integration still required
 
 Plain-browser enrollment/storage UI and an isolated private HTTP/assets/WebSocket delivery

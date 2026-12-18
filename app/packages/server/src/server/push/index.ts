@@ -10,7 +10,7 @@ import {
 } from "@getpaseo/protocol/notification-preferences";
 
 import { PushService, type PushPayload } from "./push-service.js";
-import { PushTokenStore } from "./token-store.js";
+import { PushTokenStore, type PushTokenSubscription } from "./token-store.js";
 import type { PushSubscriberIdentity } from "./token-store.js";
 import { shouldDeliverNotification as shouldDeliverForMode } from "@getpaseo/protocol/agent-attention-notification";
 import {
@@ -21,8 +21,18 @@ import {
   pushBadges,
   type HostAppBadgeCounter,
 } from "../../features/navigation/notifications/badges/index.js";
+import {
+  ACTIVE_DEVICE_HANDOFF_MS,
+  isActiveDeviceFirstKind,
+  pushDeviceKey,
+} from "./active-device-first.js";
 
 export type { PushPayload };
+export {
+  ACTIVE_DEVICE_HANDOFF_MS,
+  ACTIVE_DEVICE_WINDOW_MS,
+  pushDeviceKey,
+} from "./active-device-first.js";
 
 const PUSH_TOKEN_LEASE_MS = 48 * 60 * 60 * 1000;
 
@@ -45,6 +55,26 @@ const LEGACY_PUSH_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   },
 };
 
+export interface PushSendOptions {
+  /** Device keys already notified in-app for this event; never push them twice. */
+  readonly alreadyNotifiedDevices?: readonly string[];
+}
+
+export interface PushNotificationCoordination {
+  /** Off by default host setting; read at send time so changes apply live. */
+  readonly isActiveDeviceFirstEnabled?: () => boolean | Promise<boolean>;
+  /** Connected clients touched within the active window, as `pushDeviceKey` values. */
+  readonly listActiveDevices?: (
+    nowMs: number,
+  ) => ReadonlySet<string> | Promise<ReadonlySet<string>>;
+  /** Checked when a delayed delivery fires; false drops the notification. */
+  readonly isChatStillUnread?: (input: {
+    readonly payload: PushPayload;
+    readonly kind?: NotificationKind;
+  }) => boolean | Promise<boolean>;
+  readonly handoffDelayMs?: number;
+}
+
 export interface PushNotifications {
   dispose(): void;
   renew(
@@ -58,23 +88,87 @@ export interface PushNotifications {
     payload: PushPayload,
     kind?: NotificationKind,
     sources?: readonly PromptNotificationSource[],
+    options?: PushSendOptions,
   ): Promise<void>;
 }
 
 export type PushNotificationSender = Pick<PushNotifications, "send">;
 
-export function createPushNotifications(options: {
-  logger: pino.Logger;
-  filePath: string;
-  now?: () => number;
-  deliver?: (
-    tokens: string[],
-    payload: PushPayload,
-    badges?: ReadonlyMap<string, number>,
-  ) => Promise<void>;
-  countAppBadge?: HostAppBadgeCounter;
-}): PushNotifications {
+function agentHoldKey(payload: PushPayload): string | null {
+  const agentId = payload.data?.agentId;
+  return typeof agentId === "string" && agentId.length > 0 ? agentId : null;
+}
+
+function allowedByPreferences(
+  stored: NotificationPreferences | undefined,
+  kind: NotificationKind | undefined,
+): boolean {
+  const preferences =
+    stored !== undefined
+      ? normalizeNotificationPreferences(stored)
+      : LEGACY_PUSH_NOTIFICATION_PREFERENCES;
+  return kind ? shouldDeliverNotification(preferences, kind) : preferences.enabled;
+}
+
+function subscriptionAllowed(
+  subscriber: PushTokenSubscription,
+  payload: PushPayload,
+  kind: NotificationKind | undefined,
+  sources: readonly PromptNotificationSource[],
+  nowMs: number,
+): boolean {
+  return (
+    allowedByPreferences(subscriber.preferences, kind) &&
+    shouldDeliverForMode(
+      subscriber.mode ?? "all",
+      isOwnPrompt(sources, subscriber.principalId ?? "", subscriber.clientId ?? ""),
+    ) &&
+    !isWorkspaceNotificationMuted(
+      subscriber.workspaceNotificationMutes,
+      payload.data?.workspaceId,
+      nowMs,
+    )
+  );
+}
+
+function isSkippedSubscriber(
+  subscriber: PushTokenSubscription,
+  skipped: ReadonlySet<string>,
+): boolean {
+  if (skipped.size === 0) return false;
+  const key = pushDeviceKey(subscriber.principalId, subscriber.clientId);
+  return key !== null && skipped.has(key);
+}
+
+function partitionSubscribers(
+  subscribers: readonly PushTokenSubscription[],
+  activeDevices: ReadonlySet<string>,
+): { active: PushTokenSubscription[]; other: PushTokenSubscription[] } {
+  const active: PushTokenSubscription[] = [];
+  const other: PushTokenSubscription[] = [];
+  for (const subscriber of subscribers) {
+    const key = pushDeviceKey(subscriber.principalId, subscriber.clientId);
+    if (key && activeDevices.has(key)) active.push(subscriber);
+    else other.push(subscriber);
+  }
+  return { active, other };
+}
+
+export function createPushNotifications(
+  options: {
+    logger: pino.Logger;
+    filePath: string;
+    now?: () => number;
+    deliver?: (
+      tokens: string[],
+      payload: PushPayload,
+      badges?: ReadonlyMap<string, number>,
+    ) => Promise<void>;
+    countAppBadge?: HostAppBadgeCounter;
+  } & PushNotificationCoordination,
+): PushNotifications {
   const now = options.now ?? Date.now;
+  const handoffDelayMs = options.handoffDelayMs ?? ACTIVE_DEVICE_HANDOFF_MS;
   const store = new PushTokenStore(options.logger, options.filePath, now, PUSH_TOKEN_LEASE_MS);
   const service = new PushService({
     logger: options.logger,
@@ -83,10 +177,143 @@ export function createPushNotifications(options: {
     captureRevocation: (token) => store.captureRevocation(token),
   });
   let disposed = false;
+  interface PendingDelay {
+    readonly key: string | null;
+    readonly timer: ReturnType<typeof setTimeout>;
+  }
+  const pendingDelays = new Set<PendingDelay>();
+  const cancelDelay = (entry: PendingDelay) => {
+    clearTimeout(entry.timer);
+    pendingDelays.delete(entry);
+  };
+  const cancelDelaysForAgent = (key: string | null) => {
+    if (key === null) return;
+    for (const entry of pendingDelays) {
+      if (entry.key === key) cancelDelay(entry);
+    }
+  };
+
+  const eligibleSubscribers = (
+    payload: PushPayload,
+    kind: NotificationKind | undefined,
+    sources: readonly PromptNotificationSource[],
+  ): PushTokenSubscription[] => {
+    const nowMs = now();
+    return store
+      .getActiveSubscribers()
+      .filter((subscriber) => subscriptionAllowed(subscriber, payload, kind, sources, nowMs));
+  };
+
+  const deliverSubscribers = async (
+    subscribers: readonly PushTokenSubscription[],
+    payload: PushPayload,
+    kind: NotificationKind | undefined,
+    sources: readonly PromptNotificationSource[],
+  ): Promise<void> => {
+    if (subscribers.length === 0 || disposed) return;
+    const tokens = subscribers.map(({ token }) => token);
+    options.logger.info({ tokenCount: tokens.length, kind }, "Sending push notification");
+    const counting = pushBadges(subscribers, options.countAppBadge, () =>
+      options.logger.warn({ category: "app_badge" }, "App icon number unavailable"),
+    );
+    const badges = counting && (await counting);
+    if (counting && disposed) return;
+    if (options.deliver) {
+      await options.deliver(tokens, payload, badges);
+      return;
+    }
+    const identities = new Map(subscribers.map((subscriber) => [subscriber.token, subscriber]));
+    await service.sendPush(
+      tokens,
+      payload,
+      () =>
+        new Set(
+          eligibleSubscribers(payload, kind, sources)
+            .filter((subscriber) => {
+              const original = identities.get(subscriber.token);
+              return (
+                original &&
+                subscriber.principalId === original.principalId &&
+                subscriber.clientId === original.clientId
+              );
+            })
+            .map(({ token }) => token),
+        ),
+      badges,
+    );
+  };
+
+  const isActiveFirstEnabled = async (kind: NotificationKind | undefined): Promise<boolean> => {
+    if (!isActiveDeviceFirstKind(kind) || !options.isActiveDeviceFirstEnabled) return false;
+    try {
+      return (await options.isActiveDeviceFirstEnabled()) === true;
+    } catch (error) {
+      options.logger.warn({ err: error }, "Failed to read active-device-first setting");
+      return false;
+    }
+  };
+
+  const readActiveDevices = async (nowMs: number): Promise<ReadonlySet<string>> => {
+    if (!options.listActiveDevices) return new Set();
+    try {
+      return await options.listActiveDevices(nowMs);
+    } catch (error) {
+      options.logger.warn({ err: error }, "Failed to read active devices for push delivery");
+      return new Set();
+    }
+  };
+
+  const scheduleDelayed = (input: {
+    readonly holdKey: string | null;
+    readonly subscribers: readonly PushTokenSubscription[];
+    readonly payload: PushPayload;
+    readonly kind: NotificationKind | undefined;
+    readonly sources: readonly PromptNotificationSource[];
+  }) => {
+    const delayedIdentities = new Map(
+      input.subscribers.map((subscriber) => [
+        subscriber.token,
+        { principalId: subscriber.principalId, clientId: subscriber.clientId },
+      ]),
+    );
+    let entry: PendingDelay | null = null;
+    const timer = setTimeout(() => {
+      if (entry) pendingDelays.delete(entry);
+      void (async () => {
+        if (disposed) return;
+        if (options.isChatStillUnread) {
+          try {
+            if ((await options.isChatStillUnread(input)) !== true) return;
+          } catch (error) {
+            options.logger.warn({ err: error }, "Failed to check unread state for push delivery");
+            return;
+          }
+        }
+        if (disposed) return;
+        const current = eligibleSubscribers(input.payload, input.kind, input.sources).filter(
+          (subscriber) => {
+            const original = delayedIdentities.get(subscriber.token);
+            return (
+              original !== undefined &&
+              subscriber.principalId === original.principalId &&
+              subscriber.clientId === original.clientId
+            );
+          },
+        );
+        await deliverSubscribers(current, input.payload, input.kind, input.sources);
+      })().catch((error) => {
+        options.logger.warn({ err: error }, "Failed to deliver delayed push notification");
+      });
+    }, handoffDelayMs);
+    timer.unref?.();
+    entry = { key: input.holdKey, timer };
+    pendingDelays.add(entry);
+  };
 
   return {
     dispose() {
       disposed = true;
+      for (const entry of pendingDelays) cancelDelay(entry);
       service.dispose();
     },
     renew(token, preferences, subscriber) {
@@ -98,64 +325,38 @@ export function createPushNotifications(options: {
     revokePrincipal(principalId) {
       store.revokePrincipal(principalId);
     },
-    async send(payload, kind, sources = []) {
+    async send(payload, kind, sources = [], sendOptions) {
       if (disposed) return;
-      const allowedByPreferences = (stored: NotificationPreferences | undefined) => {
-        const preferences =
-          stored !== undefined
-            ? normalizeNotificationPreferences(stored)
-            : LEGACY_PUSH_NOTIFICATION_PREFERENCES;
-        return kind ? shouldDeliverNotification(preferences, kind) : preferences.enabled;
-      };
-      // COMPAT(notificationPreferences): v0.8.1, keep legacy All leases until the old host floor expires (2027-03-14).
-      const eligibleSubscribers = () =>
-        store
-          .getActiveSubscribers()
-          .filter(
-            (subscriber) =>
-              allowedByPreferences(subscriber.preferences) &&
-              shouldDeliverForMode(
-                subscriber.mode ?? "all",
-                isOwnPrompt(sources, subscriber.principalId ?? "", subscriber.clientId ?? ""),
-              ) &&
-              !isWorkspaceNotificationMuted(
-                subscriber.workspaceNotificationMutes,
-                payload.data?.workspaceId,
-                now(),
-              ),
-          );
-      const subscribers = eligibleSubscribers();
-      const tokens = subscribers.map(({ token }) => token);
-      options.logger.info({ tokenCount: tokens.length, kind }, "Sending push notification");
-      if (tokens.length === 0) return;
-      const counting = pushBadges(subscribers, options.countAppBadge, () =>
-        options.logger.warn({ category: "app_badge" }, "App icon number unavailable"),
+      const holdKey = agentHoldKey(payload);
+      cancelDelaysForAgent(holdKey);
+      const skippedDevices = sendOptions?.alreadyNotifiedDevices ?? [];
+      const skipped = new Set(skippedDevices);
+      const subscribers = eligibleSubscribers(payload, kind, sources).filter(
+        (subscriber) => !isSkippedSubscriber(subscriber, skipped),
       );
-      const badges = counting && (await counting);
-      if (counting && disposed) return;
-      if (options.deliver) {
-        await options.deliver(tokens, payload, badges);
-      } else {
-        const identities = new Map(subscribers.map((subscriber) => [subscriber.token, subscriber]));
-        await service.sendPush(
-          tokens,
-          payload,
-          () =>
-            new Set(
-              eligibleSubscribers()
-                .filter((subscriber) => {
-                  const original = identities.get(subscriber.token);
-                  return (
-                    original &&
-                    subscriber.principalId === original?.principalId &&
-                    subscriber.clientId === original?.clientId
-                  );
-                })
-                .map(({ token }) => token),
-            ),
-          badges,
-        );
+      if (subscribers.length === 0) return;
+
+      if (!(await isActiveFirstEnabled(kind))) {
+        await deliverSubscribers(subscribers, payload, kind, sources);
+        return;
       }
+
+      const activeDevices = await readActiveDevices(now());
+      const { active, other } = partitionSubscribers(subscribers, activeDevices);
+      // No recently used device, or an active device neither push-targeted nor notified in-app:
+      // waiting would notify nobody first, so tell every device at once.
+      if (
+        activeDevices.size === 0 ||
+        other.length === 0 ||
+        (active.length === 0 && skippedDevices.length === 0)
+      ) {
+        await deliverSubscribers(subscribers, payload, kind, sources);
+        return;
+      }
+
+      await deliverSubscribers(active, payload, kind, sources);
+      if (disposed || other.length === 0) return;
+      scheduleDelayed({ holdKey, subscribers: other, payload, kind, sources });
     },
   };
 }

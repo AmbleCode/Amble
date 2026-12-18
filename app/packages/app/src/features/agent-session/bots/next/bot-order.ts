@@ -1,5 +1,5 @@
 // Dragging a Bot among the others in the new Bots list. The order is the device's own Bots order
-// (the saved `messageOrder` the current layout's board also keeps), so one drag is seen by both
+// (the saved `messageOrder` older releases also keep), so one drag is seen by both
 // layouts. Pinned Bots stay above the rest, in the order they were pinned.
 import { setMessageOrder } from "../actions";
 import { boardEntries, boardEntryKeys } from "../board-list-model";

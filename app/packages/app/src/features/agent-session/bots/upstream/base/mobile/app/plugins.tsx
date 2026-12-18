@@ -40,7 +40,14 @@ export default function PluginsScreen() {
           : [],
       ),
       skills: grants.flatMap((grant) =>
-        grant.kind === "skill" && grant.skill ? [grant.skill] : [],
+        grant.kind === "skill" && grant.skill
+          ? [
+              {
+                ...grant.skill,
+                needsReview: Boolean((grant as { needsReview?: boolean }).needsReview),
+              },
+            ]
+          : [],
       ),
     };
   }, [botId]);
@@ -101,10 +108,15 @@ export default function PluginsScreen() {
                 key={skill.slug}
                 title={skill.title}
                 description={skill.summary || `/${skill.slug}`}
+                alert={
+                  (skill as { needsReview?: boolean }).needsReview
+                    ? "Changed since you approved it. Turn on to review it again."
+                    : undefined
+                }
                 trailing={
                   <Toggle
                     label={`Use ${skill.title}`}
-                    value={on.has(skill.slug)}
+                    value={on.has(skill.slug) && !(skill as { needsReview?: boolean }).needsReview}
                     disabled={Boolean(action.busy) || !granted.data}
                     onValueChange={(enabled) => {
                       void setSkill(skill.slug, enabled);

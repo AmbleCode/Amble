@@ -207,7 +207,8 @@ for (const mode of ["dark", "light"]) {
       });
       flushSync(() => root.render(<ChatMediaViewerHost />));
       const video = document.querySelector("video")!;
-      await expect.poll(() => video.videoWidth).toBe(dimensions[0]);
+      // Reading a 4K video can take more than the default second on a busy machine.
+      await expect.poll(() => video.videoWidth, { timeout: 15_000 }).toBe(dimensions[0]);
       expect(video.videoHeight).toBe(dimensions[1]);
       video.muted = true;
       video.loop = true;

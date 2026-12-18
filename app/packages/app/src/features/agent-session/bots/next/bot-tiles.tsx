@@ -1,16 +1,16 @@
-// What the new layout adds to each Bot tile the shared Bots list draws: its status line and dot
+// What Bots adds to each Bot tile the shared Bots list draws: its status line and dot
 // (`bot-status.ts`), and the roster menu Amble's list already has (right click and More), with
 // Pin and Hide kept on this device. Every action calls an owner that already exists.
 import { useQueryClient } from "@tanstack/react-query";
 import { useFetchQuery } from "@/data/query";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { useBotsStrings } from "../kit/strings";
-import { useShallow } from "zustand/react/shallow";
-import { useSessionStore } from "@/stores/session-store";
+import { useTranslation } from "react-i18next";
+import { getStatusBucketLabel } from "@/hooks/sidebar-status-view-model";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { dotsRepository as repository } from "../device-store";
 import { BotTileDetails, type BotTileDetail } from "../kit/components/bot-tile";
-import type { DotChat, DotsData } from "../model";
+import type { DotsData } from "../model";
 import { FactsText } from "../bots-overview/roster-parts";
 import type { BotRowFacts } from "../bots-overview/row-facts-model";
 import { useBotRowFacts } from "../bots-overview/use-row-facts";
@@ -23,21 +23,11 @@ import { ORGANIZATION_ID } from "../seams/principal";
 import { queries } from "../seams/queries";
 import { assignProjectBot } from "../actions";
 import { deleteBotLikeSettings } from "./bot-removal";
-import { botStatusOf, type BotWaiting } from "./bot-status";
-
-/** The agents with a turn running right now, as `serverId:agentId`, from every loaded host. */
-function useRunningAgents(): ReadonlySet<string> {
-  const running = useSessionStore(
-    useShallow((state) =>
-      Object.entries(state.sessions).flatMap(([serverId, session]) =>
-        [...session.agents.values()]
-          .filter((agent) => agent.status === "running")
-          .map((agent) => `${serverId}:${agent.id}`),
-      ),
-    ),
-  );
-  return useMemo(() => new Set(running), [running]);
-}
+import { useHostRuntimeConnectionStatuses, useHosts } from "@/runtime/host-runtime";
+import { botIsOffline, botStatusOf, type BotWaiting } from "./bot-status";
+import { useChatBuckets } from "./use-agent-buckets";
+import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
+import { botsWorkspaceTarget } from "../model";
 
 /** What waits on the person, per Bot, from the host's Needs you. */
 function useWaiting(enabled: boolean): ReadonlyMap<string, BotWaiting> {
@@ -65,6 +55,26 @@ function rowFacts(facts: BotRowFacts | undefined): BotRowFacts | undefined {
   return facts ? { ...facts, project: null } : undefined;
 }
 
+function workspaceOf(data: DotsData, botId: string) {
+  const dot = data.dots.find((row) => row.id === botId);
+  return dot ? botsWorkspaceTarget(data, dot) : null;
+}
+
+/** Goes to the workspace of a Bot's chat, when it has one. */
+export function viewBotWorkspace(data: DotsData, botId: string): void {
+  const target = workspaceOf(data, botId);
+  if (!target) return;
+  const { serverId, workspaceId, agentId } = target;
+  void repository.flush().then(() =>
+    navigateToWorkspace({
+      serverId,
+      workspaceId,
+      target: agentId ? { kind: "agent", agentId } : undefined,
+      preserveFocusedTab: true,
+    }),
+  );
+}
+
 export function BotTilesProvider({
   data,
   hostId,
@@ -90,8 +100,13 @@ export function BotTilesProvider({
 }) {
   const { t } = useBotsStrings();
   const client = useQueryClient();
-  const running = useRunningAgents();
+  const bucketOf = useChatBuckets();
+  const { t: appT } = useTranslation();
   const waiting = useWaiting(Boolean(hostId) && !loading);
+  const hosts = useHosts();
+  const connections = useHostRuntimeConnectionStatuses(
+    useMemo(() => hosts.map((host) => host.serverId), [hosts]),
+  );
   const { facts, setSchedulePaused } = useBotRowFacts(data);
   const listed = useFetchQuery({
     dataShape: "list",
@@ -131,6 +146,8 @@ export function BotTilesProvider({
   const actions = useMemo<BotRosterActions>(
     () => ({
       ...roster,
+      hasWorkspace: (id) => workspaceOf(data, id) !== null,
+      viewWorkspace: (id) => viewBotWorkspace(data, id),
       isPinned: (id) => pinned.has(id),
       togglePin: (id) =>
         onRoster(
@@ -163,26 +180,35 @@ export function BotTilesProvider({
           "Could not hide this Bot on this device. DOTS_ROSTER_UNSAVED",
         ),
     }),
-    [data.projects, facts, notify, onRoster, owners, pinned, roster, setSchedulePaused],
+    [data, facts, notify, onRoster, owners, pinned, roster, setSchedulePaused],
   );
   const detailOf = useCallback(
     (botId: string): BotTileDetail | undefined => {
       const dot = data.dots.find((row) => row.id === botId);
-      const isRunning = (chat: DotChat) =>
-        Boolean(chat.serverId && chat.agentId && running.has(`${chat.serverId}:${chat.agentId}`));
       const status = loading
-        ? { line: t("Loading…"), bucket: null }
+        ? {
+            line: t("Loading…"),
+            note: t("Loading…"),
+            workingChat: null,
+            bucket: null,
+          }
         : botStatusOf({
             botId,
             name: dot?.name ?? "",
             waiting: waiting.get(botId),
             chats: data.chats,
-            running: isRunning,
+            bucketOf,
+            offline: !!dot && botIsOffline(data, dot, connections),
           });
+      // A failed or finished chat has no words of its own in the line, so it is named.
+      const unsaid = !status.note && status.bucket && status.bucket !== "running";
       return {
-        status: status.line,
+        status: status.note ?? undefined,
+        statusLabel:
+          unsaid && status.bucket ? getStatusBucketLabel(status.bucket, appT) : status.line,
+        workingChat: status.workingChat ?? undefined,
         bucket: status.bucket,
-        // Badges an installed extension adds to the Bot's row, as the current layout draws them.
+        // Badges an installed extension adds to the Bot's row.
         extra: dot ? (
           <>
             <FactsText dotId={botId} facts={rowFacts(facts.get(botId))} />
@@ -203,7 +229,7 @@ export function BotTilesProvider({
           : undefined,
       };
     },
-    [actions, data.chats, data.dots, facts, loading, running, t, waiting],
+    [actions, appT, bucketOf, connections, data, facts, loading, t, waiting],
   );
   return <BotTileDetails.Provider value={detailOf}>{children}</BotTileDetails.Provider>;
 }

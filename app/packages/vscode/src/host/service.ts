@@ -1,3 +1,4 @@
+import { hideProductCodes } from "@getpaseo/protocol/visible-text";
 import { createPaseoClient } from "@getpaseo/client";
 import type {
   PaseoClient,
@@ -359,7 +360,7 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
         text = "The agent reported an error. Review it in Amble.";
         break;
       case "notification":
-        text = item.message;
+        text = hideProductCodes(item.message);
         break;
       case "compaction":
         text = `Context compaction: ${item.status}`;

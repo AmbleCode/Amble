@@ -15,6 +15,8 @@ for (const width of [1280, 390]) {
   test(`computer Permissions and Paired Devices have separate destinations at ${width}px`, async ({
     page,
   }, testInfo) => {
+    // Eleven full navigations, each of which waits for the host socket to reconnect.
+    test.setTimeout(180_000);
     await page.setViewportSize({ width, height: 900 });
     await gotoAppShell(page);
     await page.evaluate(
@@ -22,7 +24,7 @@ for (const width of [1280, 390]) {
         const saved = JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}");
         localStorage.setItem(
           "@paseo:app-settings",
-          JSON.stringify({ ...saved, theme, experienceMode: "guided" }),
+          JSON.stringify({ ...saved, theme, experienceMode: "developer" }),
         );
       },
       width > 600 ? "dark" : "light",
@@ -96,15 +98,30 @@ for (const width of [1280, 390]) {
     ]) {
       await expect(page.getByRole("button", { name: removed, exact: true })).toHaveCount(0);
     }
-    await page.goto(buildSettingsHostSectionRoute(serverId, "tools"));
+    // Models across computers is under AI & agents, Orchestration, Remote agent.
+    await page.goto(buildSettingsHostSectionRoute(serverId, "ai"));
+    if (width > 600) {
+      await page.getByTestId("ai-agents-tab-orchestration").click();
+    } else {
+      await page.getByTestId("ai-agents-page-chooser").click();
+      await page.getByTestId("ai-agents-chooser-orchestration").click();
+    }
+    await page.getByTestId("orchestration-nav-remote-agent").click();
     await expect(page.getByTestId("remote-models-section")).toBeVisible();
     await expect(page.getByTestId("host-permissions-open")).toBeVisible();
     await page.getByTestId("host-permissions-open").click();
-    if (width > 600) await expectSettingsHeader(page, "Tools & prompts");
-    await expect(page.getByTestId("host-remote-access-enabled-models")).toBeVisible();
+    // The page the link was pressed on stays mounted, hidden, underneath the one it opens.
+    if (width > 600) {
+      await expect(page.getByTestId("page-title").filter({ visible: true })).toHaveText(
+        "Tools & prompts",
+      );
+    }
+    await expect(
+      page.getByTestId("host-remote-access-enabled-models").filter({ visible: true }),
+    ).toBeVisible();
 
     await page.goto(buildSettingsHostSectionRoute(serverId, "devices"));
-    await expect(page.getByTestId("host-pair-device-page")).toBeVisible();
+    await expect(page.getByTestId("pair-device-paired-list")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("host-remote-access-enabled-models")).toHaveCount(0);
     if (width > 600) {
       await expectSettingsHeader(page, "Devices");
@@ -118,20 +135,16 @@ for (const width of [1280, 390]) {
       ).toBeVisible();
     }
     await expect(page.getByTestId("remote-paired-device-access")).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Refresh devices and apps", exact: true }),
-    ).toBeVisible();
-    await expect(page.getByTestId("pair-device-empty")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Refresh devices", exact: true })).toBeVisible();
+    await expect(page.getByTestId("pair-device-paired-list")).toContainText("This device");
+    await expect(page.getByTestId("devices-connected-clients-card")).toHaveCount(0);
     await expect(page.getByTestId("connection-settings-panel")).toBeVisible();
     await expect(
       page.getByRole("switch", { name: "Enable nearby full host access" }),
     ).toBeEnabled();
-    await expect(
-      page.getByText(
-        "This connection can't manage viewer desktop access. Use a Full Access connection. (OWNER_ACCOUNT_DENIED)",
-        { exact: true },
-      ),
-    ).toBeVisible();
+    // Viewers never control a computer's screens (ADR-0031), so no grant control is offered.
+    await expect(page.getByTestId("viewer-desktop-grants")).toHaveCount(0);
+    await expect(page.getByRole("switch", { name: /desktop access/i })).toHaveCount(0);
     await expect(page.getByTestId("host-remote-access-enabled-models")).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -141,15 +154,20 @@ for (const width of [1280, 390]) {
       fullPage: true,
     });
 
+    await page.getByTestId("devices-pair-button").click();
     await page.getByTestId("pair-device-add").click();
     await expect(page.getByTestId("pair-device-type-owner")).toBeVisible();
     await expect(page.getByTestId("pair-device-type-viewer")).toBeVisible();
     await page.getByTestId("pair-device-type-owner").click();
-    const ownerName = page.getByRole("textbox", { name: "Owner device name" });
+    const ownerName = page.getByRole("textbox", { name: "Full Access device name" });
     await expect(ownerName).toBeVisible();
     await ownerName.fill("Browser Owner invitation");
     await page.getByTestId("pair-device-owner-create").click();
-    await expect(page.getByRole("alert").filter({ hasText: "OWNER_ACCOUNT_DENIED" })).toBeVisible();
+    await expect(
+      page
+        .getByRole("alert")
+        .filter({ hasText: "This connection can't create Full Access invitations" }),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: "Copy pairing link" })).toHaveCount(0);
     await page.screenshot({
       path: testInfo.outputPath(`owner-sign-in-required-${width}.png`),
@@ -178,26 +196,24 @@ for (const width of [1280, 390]) {
     await expect(page.getByText("Network settings saved.", { exact: true })).toBeVisible();
 
     if (width > 600) {
-      await page.getByTestId("settings-host-section-permissions").click();
+      await page.getByTestId("settings-host-section-tools").click();
     } else {
       await goBackInSettings(page);
-      if (!(await page.getByTestId("settings-host-section-permissions").isVisible())) {
+      if (!(await page.getByTestId("settings-host-section-tools").isVisible())) {
         await page.getByTestId("settings-scope-computer").click();
       }
-      await page.getByTestId("settings-host-section-permissions").click();
+      await page.getByTestId("settings-host-section-tools").click();
     }
-    await expect(page.getByTestId("host-permissions-page")).toBeVisible();
+    await expect(page.getByTestId("host-remote-access-enabled-models")).toBeVisible();
     await expect(page.getByTestId("remote-app-access")).toHaveCount(0);
     if (width < 600) {
       await goBackInSettings(page);
-      if (!(await page.getByTestId("settings-host-section-pair-device").isVisible())) {
+      if (!(await page.getByTestId("settings-host-section-devices").isVisible())) {
         await page.getByTestId("settings-scope-computer").click();
       }
     }
-    await page.getByTestId("settings-host-section-pair-device").click();
-    await expect(page.getByTestId("host-pair-device-page")).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Refresh devices and apps", exact: true }),
-    ).toBeVisible();
+    await page.getByTestId("settings-host-section-devices").click();
+    await expect(page.getByTestId("pair-device-paired-list")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Refresh devices", exact: true })).toBeVisible();
   });
 }

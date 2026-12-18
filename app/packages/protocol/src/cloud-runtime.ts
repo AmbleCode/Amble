@@ -106,6 +106,10 @@ export const CloudRuntimeHeartbeatSchema = z
         lastActivityAt: instant,
       })
       .strict(),
+    // COMPAT(cloudScheduledWake): added in v0.2.7, keep optional through 2027-12-31.
+    // When the next active schedule on this computer is due, so control can start it in time.
+    // Sent only after the control service advertises support. No schedule content crosses.
+    nextWakeAt: instant.optional(),
     connectionOffer: HostDirectoryOfferSchema.optional(),
     commandResults: z.array(CloudRuntimeCommandResultSchema).max(32).optional(),
   })

@@ -1,8 +1,12 @@
+import { createHash, createHmac } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { WORKSPACE_SHARE_LINK_TTL_MS } from "@getpaseo/protocol/workspace-share";
 import type { GuestItem } from "@getpaseo/protocol/workspace-share-guest";
-import { parseWorkspaceShareLink } from "@getpaseo/protocol/workspace-share";
+import {
+  parseWorkspaceShareLink,
+  workspaceShareLanProofMessage,
+} from "@getpaseo/protocol/workspace-share";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parseGuestPrompt } from "./collab/guest-envelope.js";
 import { AGENT, guestPort, settled, shareFixture, type ShareFixture } from "./fixtures.js";
@@ -641,4 +645,28 @@ it("removing a teammate while their message is joining a running turn still stop
   release();
   await sending;
   await settled(() => f.state.stopped.some((stop) => stop.steered));
+});
+
+describe("a browser guest's local-network proof", () => {
+  const proofFor = (secret: string, serverId = "host") =>
+    createHmac("sha256", createHash("sha256").update(secret).digest())
+      .update(workspaceShareLanProofMessage(serverId))
+      .digest("base64url");
+
+  it("is accepted only for a link that can still be joined, on the computer it names", async () => {
+    const { parsed } = await f.invite();
+    const proof = proofFor(parsed.secret);
+    expect(f.service.allowsLanProof(proof, "host")).toBe(true);
+    expect(f.service.allowsLanProof(proof, "other-computer")).toBe(false);
+    expect(f.service.allowsLanProof(proofFor("w".repeat(43)), "host")).toBe(false);
+    expect(f.service.allowsLanProof("", "host")).toBe(false);
+    await f.service.revoke(parsed.shareId);
+    expect(f.service.allowsLanProof(proof, "host")).toBe(false);
+  });
+
+  it("stops working when the link expires", async () => {
+    const { parsed } = await f.invite();
+    f.clock.now = parsed.expiresAt;
+    expect(f.service.allowsLanProof(proofFor(parsed.secret), "host")).toBe(false);
+  });
 });

@@ -20,6 +20,8 @@ export interface MountHostAccountOptions {
   accountAccess?: { projectUrl: string; publishableKey: string };
   /** Receives the verified paid lease, or null; wired to the preview entitlement. */
   applyLease(lease: HostAccountLease | null): void;
+  /** The account service answered that the account is Free. */
+  applyFree?(): void;
   /** In-process holder of the host owner account's bearer (never a client or agent value). */
   tokens: HostAccountTokenSink;
   logger?: { warn(bindings: Record<string, unknown>, message: string): void };
@@ -47,6 +49,7 @@ export function mountHostAccount(options: MountHostAccountOptions): HostAccountR
     client,
     hostId: getOrCreateHostAccountId(options.paseoHome),
     apply: options.applyLease,
+    applyFree: options.applyFree,
     authorize(access) {
       if (access === null) options.tokens.clear();
       else if (!options.tokens.install(access)) options.tokens.clear();

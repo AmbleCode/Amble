@@ -54,15 +54,15 @@ vi.mock("@/components/ui/button", () => ({
   ),
 }));
 vi.mock("@/constants/platform", () => ({ isNative: false }));
-vi.mock("@/contexts/toast-context", () => ({ useToast: () => ({ error: () => {} }) }));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = { useToast: () => ({ error: () => {} }) };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/contexts/voice-context", () => {
   const voice = { phase: "disabled", startVoice: f.startVoice };
   return { useVoiceOptional: () => voice };
 });
 vi.mock("@/features/account-billing/age-assurance", () => ({ useAgeAssuranceAccess: () => true }));
-vi.mock("@/features/safety/third-party-ai-consent", () => ({
-  useThirdPartyAiAllowed: () => true,
-}));
 vi.mock("@/features/voice/reply-speech", () => ({
   liveCallVoiceFor: () => ({ voice: undefined }),
 }));

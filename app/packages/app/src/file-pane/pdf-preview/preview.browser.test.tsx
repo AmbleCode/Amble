@@ -45,7 +45,6 @@ vi.mock("@/stores/session-store", async () => {
     agents: new Map(),
     projects: new Map(),
     workspaceAgentActivity: new Map(),
-    queuedMessages: new Map(),
     agentStreamTail: new Map(),
     agentStreamHead: new Map(),
   };
@@ -68,7 +67,10 @@ vi.mock("@/stores/session-store", async () => {
     }),
   };
 });
-vi.mock("@/hooks/use-app-visible", () => ({ useAppActivelyVisible: () => true }));
+vi.mock("@/hooks/use-app-visible", () => ({
+  useAppVisible: () => true,
+  useAppActivelyVisible: () => true,
+}));
 vi.mock("@/plugins/registry", () => ({
   pluginRegistry: { getSnapshot: () => [], subscribe: () => () => undefined },
   useInstalledPlugins: () => [],

@@ -47,6 +47,13 @@ export const PrincipalSchema = z.object({
    * does not know give nothing.
    */
   toggles: z.array(z.string().max(40)).max(32).optional(),
+  /**
+   * Whether agents this device starts may use the owner's connected accounts. Absent means the
+   * default: on for Full Access, off for a limited device.
+   *
+   * COMPAT(deviceConnectedAccounts): added in v0.2.7. An older daemon drops the field.
+   */
+  connectedAccounts: z.boolean().optional(),
   // Account this principal was enrolled through, when it was. Optional so pairing
   // storage written by an older daemon still parses; a manually paired owner has
   // no account link and is never retired by an account switch.

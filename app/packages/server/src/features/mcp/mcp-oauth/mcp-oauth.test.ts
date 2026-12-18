@@ -21,6 +21,7 @@ describe("network policy", () => {
     "172.31.255.255",
     "192.168.1.1",
     "169.254.169.254",
+    "168.63.129.16",
     "100.64.0.1",
     "0.0.0.0",
     "224.0.0.1",
@@ -143,7 +144,7 @@ describe("issuer and resource validation", () => {
     };
     const metadata = await discoverAuthorizationServer("https://a.example.com/mcp", fetch);
     expect(metadata.issuer).toBe("https://a.example.com");
-    expect(fetched.some((url) => url.includes("other.example.com"))).toBe(false);
+    expect(fetched.some((url) => new URL(url).hostname === "other.example.com")).toBe(false);
   });
 });
 

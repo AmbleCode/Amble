@@ -149,10 +149,8 @@ export function engineeringEnvironment(options, ambient = process.env) {
   const googleSignIn =
     options.distribution === 'play'
       ? googleSignInConfig.googleSignInConfiguration({
-          EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID:
-            ambient.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim() ||
-            JSON.parse(readFileSync(join(repository, appPath, 'eas.json'), 'utf8')).build.production
-              .env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+          // Not committed. The release job supplies it from an environment secret.
+          EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ambient.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
         })
       : null;
   return {

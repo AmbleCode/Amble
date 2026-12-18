@@ -1,6 +1,5 @@
-import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { readFile } from "node:fs/promises";
+import { writePrivateFileAtomicSync } from "../../../server/private-files.js";
 import type { ConnectorAccountState, ConnectorAuthKind } from "@getpaseo/protocol/connectors";
 
 /**
@@ -36,7 +35,7 @@ export class ConnectorStoreError extends Error {
   }
 }
 
-/** Host-private JSON file, mode 0600, atomic replace. Malformed bytes are never reset. */
+/** Host-private JSON file, readable only by its owner, atomic replace. Malformed bytes are never reset. */
 export class ConnectorAccountStore {
   private tail: Promise<unknown> = Promise.resolve();
   constructor(private readonly file: string) {}
@@ -92,13 +91,10 @@ export class ConnectorAccountStore {
   }
 
   private async write(all: Record<string, ConnectorAccountRecord>): Promise<void> {
-    const temp = `${this.file}.${randomUUID()}.tmp`;
     try {
-      await mkdir(path.dirname(this.file), { recursive: true, mode: 0o700 });
-      await writeFile(temp, JSON.stringify(all), { mode: 0o600 });
-      await rename(temp, this.file);
+      // Owner-only on Windows too, where the file mode alone does nothing.
+      writePrivateFileAtomicSync(this.file, JSON.stringify(all), { ownerOnlyAcl: true });
     } catch {
-      await rm(temp, { force: true }).catch(() => undefined);
       throw new ConnectorStoreError();
     }
   }

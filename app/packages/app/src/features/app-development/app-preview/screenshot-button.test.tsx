@@ -47,9 +47,12 @@ vi.mock("@/panels/pane-context", () => ({
 vi.mock("@/desktop/host", () => ({
   getDesktopHost: () => ({ browser: { captureElement: mocks.capture } }),
 }));
-vi.mock("@/contexts/toast-context", () => ({
-  useToast: () => ({ show: mocks.show, error: mocks.error }),
-}));
+vi.mock("@/contexts/toast-context", () => {
+  const toastMock = {
+    useToast: () => ({ show: mocks.show, error: mocks.error }),
+  };
+  return { ...toastMock, useOptionalToast: toastMock.useToast };
+});
 vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => false }));
 vi.mock("@/components/ui/tooltip", () => ({
   Tooltip: ({ children }: React.PropsWithChildren) => children,

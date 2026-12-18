@@ -12,24 +12,37 @@ import { fr as paseoFr } from "@/i18n/resources/fr";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentMemoryResources } from "@/i18n/resources/agent-memory";
+import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
 import { documentToolsResources } from "@/i18n/resources/document-tools";
+import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { failedReplyResources } from "@/i18n/resources/failed-reply";
+import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { secureKeysResources } from "@/i18n/resources/secure-keys";
+import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { deviceListResources } from "@/i18n/resources/device-list";
 import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
 import { quickAccessResources } from "@/i18n/resources/quick-access";
 import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
+import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -40,22 +53,34 @@ export const frDelta = {
   voicePreview: voicePreviewResources.fr,
   botsHeadings: botsHeadingsResources.fr,
   replySpeed: replySpeedResources.fr,
+  failedReply: failedReplyResources.fr,
+  builtInTools: builtInToolsResources.fr,
+  agentLimit: agentLimitResources.fr,
+  secureKeys: secureKeysResources.fr,
+  agentReplyDelivery: agentReplyDeliveryResources.fr,
   connectionUsage: connectionUsageResources.fr,
+  deviceList: deviceListResources.fr,
   quickAccess: quickAccessResources.fr,
   cloudUsage: cloudUsageResources.fr,
   modelCatalogue: modelCatalogueResources.fr,
   reactions: messageReactionsResources.fr,
   computerControl: computerControlResources.fr,
+  phone: phoneActionsResources.fr,
   appBadge: appBadgeResources.fr,
+  desktopBackground: desktopBackgroundResources.fr,
   desktopKeyBar: desktopKeyBarResources.fr,
+  appBackground: appBackgroundResources.fr,
   recoveredDatabase: recoveredDatabaseResources.fr,
   shareIn: shareInResources["fr"],
   sharedChat: sharedChatResources["fr"],
   dangerousCommands: dangerousCommandsResources["fr"],
+  sandboxTools: sandboxToolsResources["fr"],
   agentProtections: agentProtectionsResources["fr"],
+  agentMemory: agentMemoryResources["fr"],
   credentialPool: credentialPoolResources["fr"],
   heartbeatTiming: heartbeatTimingResources.fr,
   documentTools: documentToolsResources.fr,
+  sideChat: sideChatResources.fr,
   projectRemovalSchedules: projectRemovalSchedulesResources["fr"],
   devices: {
     relayPaidHint:
@@ -64,6 +89,8 @@ export const frDelta = {
   composer: {
     clientCommands: {
       togglePet: "Afficher ou masquer l'animal flottant",
+      skillLibrary: "Parcourez les compétences prêtes et ajoutez-les à vos agents",
+      delegate: "Confier ce chat à un autre Bot",
       hatchPet: "Faire éclore un nouvel animal à partir d'une description",
     },
   },
@@ -126,6 +153,28 @@ export const frDelta = {
       skills: {
         uninstallMessage:
           "Supprime tous les skills d’orchestration Amble de ~/.agents, ~/.claude et ~/.codex sur cet hôte.",
+        library: {
+          title: "Bibliothèque de compétences",
+          intro:
+            "Des compétences prêtes pour vos agents. Aucune n’est active tant que vous ne l’ajoutez pas.",
+          builtIn: "Intégrées",
+          optional: "Facultatives",
+          add: "Ajouter",
+          view: "Voir",
+          hide: "Masquer",
+          needsHermes: "Nécessite Hermes Agent.",
+          confirmTitle: "Ajouter {{name}} ?",
+          confirmMessage:
+            "Vos agents sur {{computer}} pourront utiliser cette compétence. Seuls son nom et sa description sont chargés tant qu’elle n’est pas utilisée.",
+          confirmScripts: "Elle contient des scripts que vos agents peuvent exécuter.",
+          conflict: "Vous avez déjà une compétence nommée {{name}}. Rien n’a été modifié.",
+          addedToast: "{{name}} ajoutée. Ouvrez une nouvelle discussion et tapez /{{name}}.",
+          addFailed: "Impossible d’ajouter {{name}}.",
+          removeMessage:
+            "Vos agents ne verront plus cette compétence. Les fichiers que vous avez modifiés sont conservés.",
+          removeFailed: "Impossible de retirer {{name}}.",
+          loadFailed: "Impossible de charger la bibliothèque de compétences.",
+        },
         catalog: {
           title: "Skills",
           scope:
@@ -204,21 +253,24 @@ const frBase = mergeResources(paseoFr, frDelta);
 export const fr: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(frBase, frLocalePorted), frPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      frNavPorted,
       mergeResources(
-        frWiringPorted,
+        mergeResources(mergeResources(frBase, frLocalePorted), frPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        frNavPorted,
         mergeResources(
-          mergeResources(frRestored, {
-            settings: { host: { orchestration: frOrchestrationPorted } },
-          }),
-          frRepositoryPorted,
+          frWiringPorted,
+          mergeResources(
+            mergeResources(frRestored, {
+              settings: { host: { orchestration: frOrchestrationPorted } },
+            }),
+            frRepositoryPorted,
+          ),
         ),
       ),
     ),
+    archivedViewResources.fr,
   ),
 );
 

@@ -1,5 +1,14 @@
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { NativeReviewTarget } from "@getpaseo/protocol/native-review";
+import {
+  NativeReviewSourceSchema,
+  type NativeReviewSource,
+} from "@getpaseo/protocol/provider-workbench";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
+import type {
+  CheckoutDiffCompareInput,
+  CheckoutDiffSnapshotPayload,
+} from "../../../server/checkout-diff-manager.js";
 
 /** What the native-review request needs from its Session. */
 export interface NativeReviewSessionContext {
@@ -11,19 +20,51 @@ export interface NativeReviewSessionContext {
   actor(): object;
   agentManager(): Pick<AgentManager, "getAgent" | "inspectNativeReview" | "startNativeReview">;
   emit(message: SessionOutboundMessage): void;
+  readDiff(cwd: string, compare: CheckoutDiffCompareInput): Promise<CheckoutDiffSnapshotPayload>;
+  isRepositoryRoot(cwd: string): Promise<boolean>;
+}
+
+/** The diff reader takes full refs only; the review target is a short local or remote name. */
+async function readTargetDiff(
+  ctx: NativeReviewSessionContext,
+  cwd: string,
+  target: Exclude<NativeReviewTarget, { type: "commit" }>,
+): Promise<CheckoutDiffSnapshotPayload> {
+  if (target.type === "uncommittedChanges") return ctx.readDiff(cwd, { mode: "uncommitted" });
+  const local = await ctx.readDiff(cwd, {
+    mode: "base",
+    comparisonBaseRef: `refs/heads/${target.branch}`,
+  });
+  if (!local.error) return local;
+  return ctx.readDiff(cwd, { mode: "base", comparisonBaseRef: `refs/remotes/${target.branch}` });
 }
 
 /**
- * A commit target pins its revision. The checkout diff snapshot on this host carries no
- * per-file content revisions yet, so branch and uncommitted targets run without a pinned
- * source and the provider reviews the working tree it finds.
+ * Records what a review looked at, so its findings can later be matched against the current diff
+ * before they are opened or added to a draft. A commit target pins its revision. Branch and
+ * uncommitted targets pin the same diff identity the app reads; without one (binary files, a
+ * workspace below the repository root, a failed read) the review runs without a source.
  */
 async function readNativeReviewSource(
-  _cwd: string,
-  target: import("@getpaseo/protocol/native-review").NativeReviewTarget,
-): Promise<import("@getpaseo/protocol/provider-workbench").NativeReviewSource | undefined> {
+  ctx: NativeReviewSessionContext,
+  cwd: string,
+  target: NativeReviewTarget,
+): Promise<NativeReviewSource | undefined> {
   if (target.type === "commit") return { revision: target.sha, branch: null, files: [] };
-  return undefined;
+  try {
+    // Diff paths are relative to the repository root; findings are relative to the workspace.
+    if (!(await ctx.isRepositoryRoot(cwd))) return undefined;
+    const snapshot = await readTargetDiff(ctx, cwd, target);
+    if (snapshot.error || !snapshot.reviewContext) return undefined;
+    const source = NativeReviewSourceSchema.safeParse({
+      revision: snapshot.reviewContext.revision,
+      branch: snapshot.reviewContext.branch,
+      files: snapshot.files.map((file) => ({ path: file.path, revision: file.contentRevision })),
+    });
+    return source.success ? source.data : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export async function handleNativeReviewRequest(
@@ -53,7 +94,7 @@ export async function handleNativeReviewRequest(
       assertCurrent();
     } else {
       if (!msg.target || !msg.token) throw new Error("NATIVE_REVIEW_TARGET_INVALID");
-      const source = await readNativeReviewSource(msg.cwd, msg.target);
+      const source = await readNativeReviewSource(ctx, msg.cwd, msg.target);
       assertCurrent();
       turnId = await ctx.agentManager().startNativeReview({
         agentId: msg.agentId,

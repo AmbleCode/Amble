@@ -25,6 +25,7 @@ import {
 } from "../support/helpers/command-center-scroll";
 import { expectFileTabOpen } from "../support/helpers/file-explorer";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import { expectMobileAgentSidebarVisible } from "../support/helpers/sidebar";
 import { getServerId } from "../support/helpers/server-id";
 import { seedWorkspace, type SeededWorkspace } from "../support/helpers/seed-client";
 
@@ -134,6 +135,8 @@ test("command center tabs rotate with Tab and never move the header", async ({ p
       await page.keyboard.press("Tab");
       await expectCommandCenterTab(panel, "Workspaces");
       await page.keyboard.press("Tab");
+      await expectCommandCenterTab(panel, "Archived");
+      await page.keyboard.press("Tab");
       await expectCommandCenterTab(panel, "Files");
       await page.keyboard.press("Tab");
       await expectCommandCenterTab(panel, "Actions");
@@ -171,7 +174,7 @@ test("command center tabs rotate with Tab and never move the header", async ({ p
     });
 
     await test.step("in a workspace every tab is offered", async () => {
-      await expectCommandCenterTabs(panel, ["All", "Workspaces", "Files", "Actions"]);
+      await expectCommandCenterTabs(panel, ["All", "Workspaces", "Archived", "Files", "Actions"]);
     });
 
     await test.step("outside a workspace there is no Files tab, and Tab skips it", async () => {
@@ -180,9 +183,11 @@ test("command center tabs rotate with Tab and never move the header", async ({ p
       await openSettings(page);
       await page.keyboard.press("Meta+K");
       await expectCommandCenterTab(panel, "All", outside);
-      await expectCommandCenterTabs(panel, ["All", "Workspaces", "Actions"]);
+      await expectCommandCenterTabs(panel, ["All", "Workspaces", "Archived", "Actions"]);
       await page.keyboard.press("Tab");
       await expectCommandCenterTab(panel, "Workspaces", outside);
+      await page.keyboard.press("Tab");
+      await expectCommandCenterTab(panel, "Archived", outside);
       await page.keyboard.press("Tab");
       await expectCommandCenterTab(panel, "Actions", outside);
       await page.keyboard.press("Tab");
@@ -301,10 +306,7 @@ test.describe("Compact file search context", () => {
         .getByRole("button", { name: "Close", exact: true })
         .click();
       await expect(page.getByTestId("sheet-tab-body")).not.toBeVisible();
-      await expect(page.getByRole("button", { name: "Close menu", exact: true })).toHaveAttribute(
-        "aria-expanded",
-        "true",
-      );
+      await expectMobileAgentSidebarVisible(page);
       await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible();
     } finally {
       await seeded.cleanup();

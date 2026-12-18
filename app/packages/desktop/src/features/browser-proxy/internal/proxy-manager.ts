@@ -59,6 +59,8 @@ export interface BrowserProxyManager {
   getHostProxyStatus(serverId: string): BrowserProxyStatusSnapshot | null;
   isAllowedHostPartition(partition: string): boolean;
   isProxiedSession(session: object): boolean;
+  /** True when the session is one this computer's proxy bound, not another computer's. */
+  isProxiedSessionForServer(session: object, serverId: string): boolean;
   listKnownPartitions(): string[];
   releaseProfile(profileSlug: string): void;
   releaseHostProxy(serverId: string): Promise<void>;
@@ -510,6 +512,15 @@ export function createBrowserProxyManager(deps: BrowserProxyManagerDeps): Browse
     return proxiedSessions.has(session);
   }
 
+  function isProxiedSessionForServer(session: object, serverId: string): boolean {
+    const entry = entriesByServerId.get(serverId.trim());
+    if (!entry || entry.disposed) return false;
+    for (const bound of entry.boundPartitions.values()) {
+      if (bound.session === session) return true;
+    }
+    return false;
+  }
+
   function listKnownPartitions(): string[] {
     return [...knownPartitions];
   }
@@ -588,6 +599,7 @@ export function createBrowserProxyManager(deps: BrowserProxyManagerDeps): Browse
     getHostProxyStatus,
     isAllowedHostPartition,
     isProxiedSession,
+    isProxiedSessionForServer,
     listKnownPartitions,
     releaseProfile,
     releaseHostProxy,

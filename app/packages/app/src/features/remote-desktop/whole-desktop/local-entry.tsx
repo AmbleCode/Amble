@@ -16,11 +16,13 @@ export function DesktopSurfaceEntry({
   autoOpen,
   panelInstanceId,
   embedded = false,
+  watchAgentId,
 }: {
   serverId: string;
   autoOpen?: AutoOpenTarget;
   panelInstanceId?: string;
   embedded?: boolean;
+  watchAgentId?: string;
 }) {
   const entry = decideRemoteDesktopEntry({
     serverId,
@@ -34,6 +36,7 @@ export function DesktopSurfaceEntry({
       serverId={serverId}
       embedded={embedded}
       panelInstanceId={panelInstanceId}
+      watchAgentId={watchAgentId}
       {...(entry.kind === "explicit-stream" ? { autoOpen: entry.streamIntent } : {})}
     />
   );

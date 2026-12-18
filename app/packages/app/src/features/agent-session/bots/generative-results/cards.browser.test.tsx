@@ -148,3 +148,56 @@ test("the report is read for the person and refuses plainly", async () => {
   expect(read).toHaveBeenCalledTimes(1);
   expect(container.textContent).toContain("Only the owner of this computer");
 });
+
+test("a sent choice stays marked, including one sent from another device", async () => {
+  const answer = 'My answer to "Which?": Production';
+  const { byId } = await mount(
+    <ChoicesCard value={choices} port={port({ replied: true, answer })} />,
+  );
+  expect(byId("bot-generative-choice-1").textContent).toContain("✓ Production");
+  expect(byId("bot-generative-choice-0").textContent).not.toContain("✓");
+});
+
+test("pick-several waits for Send and sends every pick", async () => {
+  const send = vi.fn(async () => undefined);
+  const { click } = await mount(
+    <ChoicesCard value={{ ...choices, multiple: true }} port={port({ send })} />,
+  );
+  await click("bot-generative-choice-0");
+  await click("bot-generative-choice-1");
+  expect(send).not.toHaveBeenCalled();
+  await click("bot-generative-choice-send");
+  expect(send).toHaveBeenCalledWith('My answers to "Which?":\n- Staging\n- Production');
+});
+
+test("Other opens a text box, and a typed answer is shown once sent", async () => {
+  const value = { ...choices, other: true };
+  const answer = 'My answer to "Which?": A new box';
+  const sent = await mount(<ChoicesCard value={value} port={port({ replied: true, answer })} />);
+  expect(sent.container.textContent).toContain("✓ A new box");
+  const open = await mount(<ChoicesCard value={value} port={port()} />);
+  await open.click("bot-generative-choice-other");
+  expect(open.byId("bot-generative-choice-other-input")).not.toBeNull();
+});
+
+test("an answered form shows what was sent", async () => {
+  const value: FormArgs = { title: "Trip", fields: [{ id: "city", label: "City", type: "text" }] };
+  const answer = 'My answers to "Trip":\n- City: Vienna';
+  const { byId } = await mount(<FormCard value={value} port={port({ replied: true, answer })} />);
+  expect(byId("bot-generative-form-answers").textContent).toContain("Vienna");
+  expect(byId("bot-generative-submit")).toBeNull();
+});
+
+test("a form opens with its saved draft and clears it once answered", async () => {
+  const value: FormArgs = { title: "Trip", fields: [{ id: "city", label: "City", type: "text" }] };
+  const drafts = {
+    peek: () => null,
+    load: vi.fn(async () => ({ values: { city: "Graz" }, at: Date.now() })),
+    save: vi.fn(),
+    flush: vi.fn(),
+  };
+  const { container } = await mount(<FormCard value={value} port={port({ drafts })} />);
+  await vi.waitFor(() => expect(container.querySelector("input")?.value).toBe("Graz"));
+  await mount(<FormCard value={value} port={port({ drafts, replied: true })} />);
+  expect(drafts.save).toHaveBeenCalledWith(null);
+});

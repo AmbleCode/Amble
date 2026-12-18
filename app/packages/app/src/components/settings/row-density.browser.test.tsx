@@ -1,6 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, describe, expect, it } from "vitest";
+import { View } from "react-native";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Button } from "@/components/ui/button";
 import {
   SettingsCard,
@@ -9,6 +11,13 @@ import {
   SettingsRow,
   SettingsSwitch,
 } from "@/components/settings";
+
+vi.mock("lucide-react-native", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("lucide-react-native")>()),
+  ChevronRight: ({ size }: { size: number }) => (
+    <span data-testid="settings-chevron" style={{ display: "block", width: size, height: size }} />
+  ),
+}));
 
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
@@ -54,6 +63,12 @@ function mountRows() {
       </SettingsCard>,
     ),
   );
+}
+
+function chevronOf(testID: string): DOMRect {
+  const chevron = element(testID).querySelector('[data-testid="settings-chevron"]');
+  if (!chevron) throw new Error(`Missing chevron in ${testID}`);
+  return chevron.getBoundingClientRect();
 }
 
 function element(testID: string): HTMLElement {
@@ -155,4 +170,66 @@ describe("settings row density", () => {
       titleFontSize("short-summary", "Speech to text"),
     );
   });
+
+  it("keeps unhinted label wrappers non-growing so native Yoga does not reserve 75% and crush summaries", () => {
+    container = document.createElement("div");
+    container.style.width = "360px";
+    document.body.appendChild(container);
+    root = createRoot(container);
+    const modelSummary = "GPT-6.3-Astra-Preview";
+    act(() =>
+      root?.render(
+        <SettingsCard>
+          <SettingsDetailRow
+            label="Model"
+            summary={modelSummary}
+            summaryLeading={SUMMARY_GLYPH}
+            onPress={openNothing}
+            testID="model-row"
+          />
+          <SettingsDetailRow
+            label="Customize agent settings and defaults for new workspaces"
+            summary="Local"
+            onPress={openNothing}
+            testID="long-label-row"
+          />
+        </SettingsCard>,
+      ),
+    );
+
+    const rowEl = element("model-row");
+    const labelTextEl = textNode("model-row", "Model");
+    // Walk from the label text up to the PressRow content wrapper (direct child of the row).
+    // A growing label wrapper can reserve the full 75% cap under native Yoga.
+    const ancestors: HTMLElement[] = [];
+    let current = labelTextEl.parentElement;
+    while (current && current !== rowEl) {
+      ancestors.push(current);
+      current = current.parentElement;
+    }
+    expect(ancestors.length).toBeGreaterThanOrEqual(2);
+    for (const ancestor of ancestors) {
+      expect(getComputedStyle(ancestor).flexGrow).toBe("0");
+    }
+
+    const rowRect = rowEl.getBoundingClientRect();
+    const rail = rowRect.right - Number.parseFloat(getComputedStyle(rowEl).paddingRight);
+    const summaryRect = textNode("model-row", modelSummary).getBoundingClientRect();
+    const glyphRect = element("summary-glyph").getBoundingClientRect();
+    expect(glyphRect.width).toBe(16);
+    expect(summaryRect.width).toBeGreaterThan(rowRect.width * 0.35);
+    expect(Math.abs(chevronOf("model-row").right - rail)).toBeLessThanOrEqual(4);
+
+    // A long label still wraps inside the 75% cap while keeping the short summary on the rail.
+    const longRowEl = element("long-label-row");
+    const longRowRect = longRowEl.getBoundingClientRect();
+    const longRail =
+      longRowRect.right - Number.parseFloat(getComputedStyle(longRowEl).paddingRight);
+    const shortSummaryRect = textNode("long-label-row", "Local").getBoundingClientRect();
+    expect(shortSummaryRect.width).toBeGreaterThan(20);
+    expect(Math.abs(chevronOf("long-label-row").right - longRail)).toBeLessThanOrEqual(4);
+  });
 });
+
+const SUMMARY_ICON_STYLE = { width: 16, height: 16 } as const;
+const SUMMARY_GLYPH = <View style={SUMMARY_ICON_STYLE} testID="summary-glyph" />;

@@ -23,6 +23,9 @@ vi.mock("../host-capabilities", () => ({
   supportsBotsOwnerApprovals: () => false,
   requestBotsConnections: vi.fn(),
   supportsBotsHostBrowser: () => false,
+  // The proposal card is imported with the row; these cases hold no proposal.
+  requestBotsKnowledge: vi.fn(),
+  supportsBotsKnowledge: () => false,
 }));
 vi.mock("../host-pages", () => ({
   requestBotsPages: (...args: unknown[]) => state.request(...args),

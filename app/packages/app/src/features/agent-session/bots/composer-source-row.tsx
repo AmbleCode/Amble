@@ -1,13 +1,26 @@
 // The optional Source page row above a Bot's composer: a complete http(s) URL the chat is about,
 // or nothing. Kept apart from the settings screen so a chat can show it without loading settings.
 import { useCallback, useMemo, useState } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import { Link2, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { validBotsSource } from "./composer-source";
 import { useChordsStyles } from "./styles";
+
+/** Why sending is off: the Source row holds something that is not a complete web address. */
+export function BotsComposerSourceError({ value }: { value: string }) {
+  const styles = useChordsStyles();
+  const { t } = useTranslation();
+  if (validBotsSource(value)) return null;
+  return (
+    <Text accessibilityRole="alert" style={styles.error}>
+      {t("Enter a complete http or https source URL.")}
+    </Text>
+  );
+}
 
 export function BotsComposerSource({
   value,

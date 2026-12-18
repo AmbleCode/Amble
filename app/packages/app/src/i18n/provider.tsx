@@ -26,7 +26,8 @@ export function I18nProvider({ children }: I18nProviderProps) {
   const systemLocales = useMemo(() => getSystemLocales(), []);
   const locale = resolveSupportedLocale(settings.language, systemLocales);
 
-  ensureI18nLanguageForRender(locale, i18n);
+  // Until stored settings load, "system" is only a placeholder; its catalog must not win the race.
+  if (!isLoading) ensureI18nLanguageForRender(locale, i18n);
 
   // Wait for stored settings so the default locale cannot clear a saved Arabic direction.
   useEffect(() => {

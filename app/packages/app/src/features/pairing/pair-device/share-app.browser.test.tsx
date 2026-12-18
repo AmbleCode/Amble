@@ -28,6 +28,10 @@ const fixture = vi.hoisted(() => ({
   selectViewerApp: vi.fn(),
   openPreview: vi.fn(),
   approve: vi.fn(),
+  revoke: vi.fn(),
+  getItems: vi.fn(),
+  streamSources: vi.fn(),
+  inventory: false,
 }));
 vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
@@ -73,12 +77,21 @@ vi.mock("@/hooks/use-is-local-daemon", () => ({
   useIsLocalDaemon: () => false,
   useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: null }),
   useLocalDaemonServerId: () => "local",
+  observeLocalDaemonServerId: () => ({
+    get: () => ({ status: "resolved", serverId: null }),
+    subscribe: () => () => {},
+  }),
 }));
 vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),
-  useHostRuntimeClient: () => null,
+  useHostRuntimeClient: () => (fixture.inventory ? inventoryClient : null),
   useHostRuntimeIsConnected: () => true,
 }));
+const inventoryClient = {
+  getPreviewSharedContent: fixture.getItems,
+  getPreviewAccessState: fixture.hostState,
+  approvePreviewAccess: fixture.approve,
+};
 vi.mock("@/stores/session-store-hooks", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/stores/session-store-hooks")>()),
   useWorkspaceFields: () => null,
@@ -88,10 +101,18 @@ vi.mock("@/stores/session-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/stores/session-store")>()),
   useSessionStore: (select: (state: unknown) => unknown) => {
     // The workspace has an app: Share app renders only for one the host reports.
-    const workspaces = new Map([["ws-1", { scripts: [{ scriptName: "web", type: "service" }] }]]);
+    const workspaces = new Map([
+      ["ws-1", { name: "bookshelf-app", scripts: [{ scriptName: "web", type: "service" }] }],
+    ]);
     return select({
       sessions: {
-        local: { workspaces, serverInfo: { features: { shareAppAllowed: fixture.shareAllowed } } },
+        local: {
+          workspaces,
+          serverInfo: {
+            permissions: fixture.inventory ? ["access.manage"] : undefined,
+            features: { shareAppAllowed: fixture.shareAllowed, sharedContent: fixture.inventory },
+          },
+        },
         remote: {
           workspaces,
           serverInfo: {
@@ -105,7 +126,8 @@ vi.mock("@/stores/session-store", async (importOriginal) => ({
 }));
 vi.mock("@/features/pairing/invitation-link/relay-link", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/pairing/invitation-link/relay-link")>()),
-  shareableInvitationLink: () => "",
+  shareableInvitationLink: () =>
+    fixture.inventory ? "https://app.amblecode.com/join#invite=example" : "",
 }));
 vi.mock("expo-router", () => ({
   useFocusEffect: () => undefined,
@@ -132,6 +154,7 @@ vi.mock("expo-router", () => ({
   router: { push: () => undefined },
 }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: async () => undefined }));
+vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: async () => true }));
 vi.mock("./invitation-qr", () => ({ PairingLinkQr: () => null }));
 vi.mock("react-native-safe-area-context", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-native-safe-area-context")>()),
@@ -210,6 +233,8 @@ function ShareButtonHarness({ serverId = "local" }: { serverId?: string }) {
 
 beforeEach(() => {
   fixture.shareAllowed = true;
+  fixture.inventory = false;
+  fixture.streamSources.mockResolvedValue([]);
 });
 
 test.each([320, 1200])("Share app is absent without permission at %ipx", async (width) => {
@@ -260,8 +285,13 @@ function ShareMoreHarness() {
   );
 }
 
-function ShareRefusalHarness() {
-  const share = useShareAppSheet({ serverId: "local", workspaceId: "ws-1" });
+function ShareRefusalHarness({ sharedContent = false }: { sharedContent?: boolean }) {
+  const share = useShareAppSheet({
+    serverId: "local",
+    workspaceId: "ws-1",
+    hostName: "Studio computer",
+    sharedContent,
+  });
   const rootStyle = React.useMemo(() => ({ height: window.innerHeight }), []);
   return (
     <GestureHandlerRootView style={rootStyle}>
@@ -274,6 +304,115 @@ function ShareRefusalHarness() {
     </GestureHandlerRootView>
   );
 }
+
+async function captureSharingState(frame: string) {
+  await expect
+    .poll(
+      () =>
+        document.getAnimations().filter((animation) => animation.playState === "running").length,
+    )
+    .toBe(0);
+  await page.screenshot({ path: `../../../../.vitest-screenshots/shared-content-${frame}.png` });
+}
+
+test.each([
+  { width: 1440, mode: "dark", slug: "desktop-dark" },
+  { width: 1440, mode: "light", slug: "desktop-light" },
+  { width: 390, mode: "dark", slug: "phone" },
+])(
+  "Shared Content lists items and keeps unavailable grants at $slug",
+  async ({ width, mode, slug }) => {
+    await i18n.changeLanguage("en");
+    await page.viewport(width, 900);
+    fixture.mode = mode;
+    fixture.compact = width < 500;
+    fixture.inventory = true;
+    const live = { ...target, title: "Bookshelf" };
+    const video = {
+      workspaceId: "ws-1",
+      scriptName: "opaque-video-key",
+      addonId: "video-editor",
+      title: "Bookshelf walkthrough",
+      kind: "video",
+      bytes: 3300,
+      durationSeconds: 102,
+    };
+    fixture.hostState.mockResolvedValue({
+      targets: [
+        live,
+        { ...live, scriptName: "published", title: "Bookshelf 1.4.0", publishedBuild: true },
+      ],
+      devices: [
+        { ...live, id: "app-device", label: "Sam’s Mac" },
+        { ...video, id: "video-device", label: "Alex’s iPad" },
+        {
+          workspaceId: "ws-1",
+          scriptName: "opaque-missing-key",
+          id: "missing-device",
+          label: "Casey’s phone",
+        },
+      ],
+      remotePreview: true,
+    });
+    fixture.viewerApps.mockResolvedValue({ selections: [live] });
+    fixture.getItems.mockReset().mockResolvedValue([video]);
+    fixture.streamSources.mockResolvedValue([
+      { id: "bookshelf-stream", displayLabel: "Bookshelf window" },
+    ]);
+    fixture.approve.mockReset().mockResolvedValue({ code: "test-invitation", offer: {} });
+    fixture.revoke.mockReset().mockResolvedValue(undefined);
+    const container = document.createElement("div");
+    container.style.background = mode === "dark" ? "#141618" : "#fafafa";
+    document.body.append(container);
+    const root = createRoot(container);
+    try {
+      // Capture the existing production sheet before switching to the same workspace inventory.
+      await act(async () => root.render(<ShareRefusalHarness key="before" />));
+      await page.getByRole("button", { name: "Open share" }).click();
+      await expect.element(page.getByTestId("workspace-share-app-label")).toBeVisible();
+      await captureSharingState(`before-${slug}`);
+      await act(async () => root.render(<ShareRefusalHarness key="after" sharedContent />));
+      await page.getByRole("button", { name: "Open share" }).click();
+      const sheet = page.getByTestId("workspace-share-app-sheet");
+      const videoRow = sheet.getByRole("button", { name: "Bookshelf walkthrough", exact: true });
+      await expect.element(videoRow).toBeVisible();
+      await expect
+        .element(sheet.getByRole("button", { name: "Bookshelf 1.4.0", exact: true }))
+        .toBeVisible();
+      await expect.element(sheet.getByTestId("shared-content-unavailable")).toBeVisible();
+      expect(sheet.element().textContent).not.toContain("opaque-");
+      expect(fixture.approve).not.toHaveBeenCalled();
+      if (slug === "desktop-dark") {
+        await videoRow.click();
+        await expect.element(sheet.getByText("Alex’s iPad", { exact: true })).toBeVisible();
+        await sheet.getByTestId("workspace-share-app-label").fill("Maya");
+        await sheet.getByTestId("workspace-share-app-create").click();
+        await expect.element(sheet.getByTestId("workspace-share-app-copy")).toBeVisible();
+        expect(fixture.approve).toHaveBeenCalledWith({
+          workspaceId: "ws-1",
+          scriptName: video.scriptName,
+          label: "Maya",
+        });
+      } else if (slug === "desktop-light") {
+        await sheet.getByTestId("workspace-share-app-label").fill("Jordan’s laptop");
+      }
+      await captureSharingState(`after-${slug}`);
+      await sheet.getByTestId("shared-content-unavailable").click();
+      await expect.element(sheet.getByText("Casey’s phone", { exact: true })).toBeVisible();
+      await expect
+        .element(sheet.getByText("Invitations unavailable", { exact: true }))
+        .toBeVisible();
+      await sheet.getByRole("button", { name: "Revoke", exact: true }).click();
+      await expect
+        .poll(() => fixture.revoke.mock.calls)
+        .toEqual([[{ deviceId: "missing-device" }]]);
+      await expect.element(sheet.getByTestId("shared-content-unavailable")).not.toBeInTheDocument();
+    } finally {
+      await act(async () => root.unmount());
+      container.remove();
+    }
+  },
+);
 
 test.each([
   { width: 320, mode: "dark" },

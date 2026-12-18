@@ -25,7 +25,7 @@ import { ViewerRecoveryNotice } from "./viewer-recovery";
 import { ViewerErrorHistorySection } from "@/features/diagnostics/error-history";
 import { useForgetSavedApp } from "./forget-saved-app";
 import { viewerRatingOutcome } from "./viewer-rating-outcome";
-import { usePreviewRating } from "@/features/navigation/product-help/rating-prompt/use-preview-rating";
+import { usePreviewRating } from "@/features/navigation/product-help/rating-prompt/index";
 
 /** An `open` request naming a connection this device no longer saves opens nothing. */
 export const UNKNOWN_OPEN_REQUEST_MESSAGE = "That app is no longer saved on this device.";

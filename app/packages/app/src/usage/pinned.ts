@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TFunction } from "i18next";
 import { i18n } from "@/i18n/i18next";
 import {
@@ -35,8 +36,8 @@ export interface PinnedUsageSource {
   windows: PinnedUsageWindow[];
 }
 
-/** How much of each window the one-line summary has room for. */
-export type PinnedUsageLayout = "meters" | "labels" | "compact" | "percents";
+/** How much of each window the summary has room for; "wrapped" takes as many lines as it needs. */
+export type PinnedUsageLayout = "meters" | "labels" | "compact" | "percents" | "wrapped";
 
 // A meter narrower than this is a sliver that reads as noise rather than a share.
 export const MIN_METER_WIDTH = 16;
@@ -75,6 +76,7 @@ function compactShortLabel(shortLabel: string): string {
 /**
  * The richest layout that fits on one line: every window's meter, else its short label, else its
  * bare period shorthand, else its percent alone. Meters are all or none; a line never mixes them.
+ * When even the percents overflow, the accounts wrap onto further lines.
  * Until the widths are known it shows labels, which never flashes meters that turn out not to fit.
  */
 export function choosePinnedUsageLayout(input: {
@@ -96,6 +98,7 @@ export function choosePinnedUsageLayout(input: {
   if (labelsWidth + windowCount * (MIN_METER_WIDTH + METER_GAP) <= available) return "meters";
   if (labelsWidth <= available) return "labels";
   if (compactWidth <= available && compactWidth > percentsWidth) return "compact";
+  if (percentsWidth > available) return "wrapped";
   return percentsWidth < labelsWidth ? "percents" : "labels";
 }
 

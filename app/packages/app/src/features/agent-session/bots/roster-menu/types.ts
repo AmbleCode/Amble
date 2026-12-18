@@ -7,6 +7,9 @@ export interface BotRosterActions {
   /** Opens the bot on a fresh composer instead of its latest chat. */
   newTask(dotId: string): void;
   rename(dotId: string, name: string): void;
+  /** Whether the bot's chat has a workspace to open. With `viewWorkspace`, the menu offers it. */
+  hasWorkspace?(dotId: string): boolean;
+  viewWorkspace?(dotId: string): void;
   /** Opens the bot's settings, where the existing mascot picker lives. */
   changePet(dotId: string): void;
   exportBot(dotId: string): void;

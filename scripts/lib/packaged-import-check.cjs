@@ -10,6 +10,10 @@ const { posix } = path;
 // First-party compiled output only: third-party packages carry optional and guarded requires.
 const FIRST_PARTY = /^(?:dist|node_modules\/@getpaseo\/[^/]+\/dist)\/.*\.[cm]?js$/;
 
+// Shipped as content, not run by the app: the web UI bundle, and library skills whose scripts
+// import files the person creates when they use the skill.
+const CONTENT = ['/server/web-ui/', '/server/skill-library/'];
+
 const SUFFIXES = ['', '.js', '.cjs', '.mjs', '.json', '/index.js', '/index.cjs'];
 
 /** Parsed, so module paths quoted in comments or code templates are not mistaken for imports. */
@@ -40,7 +44,7 @@ function findMissingImports(archive, asar, ts = require('typescript')) {
   );
   const missing = [];
   for (const name of entries) {
-    if (!FIRST_PARTY.test(name) || name.includes('/server/web-ui/')) continue;
+    if (!FIRST_PARTY.test(name) || CONTENT.some((folder) => name.includes(folder))) continue;
     const source = asar.extractFile(archive, name.split('/').join(path.sep)).toString('utf8');
     for (const specifier of relativeImports(name, source, ts)) {
       const target = posix.normalize(posix.join(posix.dirname(name), specifier.split(/[?#]/)[0]));

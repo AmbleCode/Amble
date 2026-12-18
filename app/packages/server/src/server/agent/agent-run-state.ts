@@ -17,6 +17,10 @@ type ForegroundRunStart =
   | { status: "failed"; error: string; stale?: true };
 
 export interface PendingForegroundRun {
+  /** A person's own message started this turn and nothing automatic has been steered into it. */
+  personRequest?: boolean;
+  /** This computer's owner started this turn and nothing from anyone else has been steered in. */
+  localOwnerRequest?: boolean;
   suppressRoutineCompletion?: boolean;
   deferSystemNotifications?: boolean;
   notificationSources?: import("../../features/navigation/notifications/index.js").PromptNotificationSource[];

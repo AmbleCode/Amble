@@ -14,11 +14,11 @@ export const PROVIDER_INSTALL_RECIPES = [
     id: "claude",
     label: "Claude Code",
     package: "@anthropic-ai/claude-code",
-    version: "2.1.287",
+    version: "2.1.326",
     binary: "claude",
     runtime: "node",
     dependencies: {
-      "@anthropic-ai/claude-code": "2.1.287",
+      "@anthropic-ai/claude-code": "2.1.326",
     },
   },
   {

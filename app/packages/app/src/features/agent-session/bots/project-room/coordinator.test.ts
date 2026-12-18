@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { addDot, addBotsProject, addSpace, editBotsProject } from "../actions";
 import { buildDotContext, emptyDotsData, readDotsData } from "../model";
 import { coordinatedProject, projectCoordinatorId, chatProject } from "../project-board/model";
-import { COORDINATOR_INSTRUCTIONS, projectPages, selectProjectCoordinator } from "./coordinator";
+import { COORDINATOR_INSTRUCTIONS, selectProjectCoordinator } from "./coordinator";
 import { instructionsFingerprint, isFormerDefaultInstructions } from "./former-instructions";
 
 function fixture() {
@@ -159,34 +159,4 @@ test("the Coordinator keeps its id, Space-only grant and no host grants", () => 
   expect(Object.keys(coordinator ?? {}).sort()).toEqual(
     ["authorizedSpaceIds", "id", "instructions", "name", "spaceId"].sort(),
   );
-});
-
-test("sidebar pages are exactly the project's Space pages", () => {
-  const data = fixture();
-  const withPages = {
-    ...data,
-    spaces: [...data.spaces, { id: "other", name: "Other", description: "" }],
-    pages: [
-      {
-        id: "a",
-        spaceId: "space",
-        parentId: null,
-        title: "A",
-        content: "",
-        revision: 1,
-        updatedAt: 1,
-      },
-      {
-        id: "b",
-        spaceId: "other",
-        parentId: null,
-        title: "B",
-        content: "",
-        revision: 1,
-        updatedAt: 1,
-      },
-    ],
-  };
-  expect(projectPages(withPages, withPages.projects![0]).map((page) => page.id)).toEqual(["a"]);
-  expect(projectPages(withPages, { ...withPages.projects![0], spaceId: null })).toEqual([]);
 });

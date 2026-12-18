@@ -79,12 +79,6 @@ describe("settings search index", () => {
     expect(language[0]?.matchText).toBeTruthy();
   });
 
-  it("finds the Bots layout setting by its name, its choices and what it changes", () => {
-    for (const query of ["Bots layout", "redesigned", "previous layout"]) {
-      expect(searchSettings(build(), query)[0]).toMatchObject({ kind: "app", id: "general" });
-    }
-  });
-
   it("finds browser profile settings only in the desktop app", () => {
     const appDestinations = [{ id: "chat", labelKey: "settings.sections.chat" }];
     const desktop = build({ appDestinations, isDesktopApp: true });
@@ -120,7 +114,17 @@ describe("settings search index", () => {
     expect(ids("Tools & prompts")).toContain("tools");
     expect(ids("Tools & prompts")).not.toContain("mcp");
     expect(ids("computer use")).toContain("tools");
-    expect(ids("metadata")).toContain("metadata");
+    // Metadata generation mounts on Tools & prompts; its row opens that page.
+    expect(ids("metadata")).toContain("tools");
+    expect(ids("metadata")).not.toContain("metadata");
+  });
+
+  it("finds the agent configuration rows on Tools & prompts", () => {
+    const ids = (query: string) => searchSettings(build(), query).map((result) => result.id);
+    // The composed page's agent configuration rows are findable by their own names.
+    expect(ids("Instructions")).toContain("tools");
+    expect(ids("Agent tools")).toContain("tools");
+    expect(ids("skills")).toContain("tools");
   });
 
   it("leaves the native-excluded interface font out on native only", () => {

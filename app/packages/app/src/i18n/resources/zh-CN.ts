@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { heldQueueResources } from "./held-queue";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
 import { dependencyAlertsResources } from "./dependency-alerts";
@@ -8,6 +9,7 @@ import { pluginSettings } from "./plugin-settings";
 export const zhCN: TranslationResources = {
   dependencyAlerts: dependencyAlertsResources["zh-CN"],
   publicLinks: publicLinkResources["zh-CN"],
+  heldQueue: heldQueueResources["zh-CN"],
   pluginCombobox: {
     searching: "搜索中…",
     empty: "无结果",
@@ -53,6 +55,7 @@ export const zhCN: TranslationResources = {
       search: "搜索",
       select: "选择",
       selectAll: "全选",
+      restart: "重启",
     },
     placeholders: {
       search: "搜索...",
@@ -223,6 +226,8 @@ export const zhCN: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "请先移除附件，再运行 /{{command}}。",
       failedToSend: "发送消息失败",
+      remoteAccountNeedsManagement:
+        "此设备需要主机管理权限，才能在这台电脑上使用该账户。请在 Amble 的“设置 > 设备”中授予。",
       failedToCreateAgent: "创建 Agent 失败",
       noHostSelected: "未选择 Host",
       initialPromptRequired: "初始 prompt 必填",
@@ -239,6 +244,7 @@ export const zhCN: TranslationResources = {
     clientCommands: {
       archiveAgent: "归档当前 Agent",
       freshDraft: "归档此 Agent 并开始新的草稿",
+      sideQuestion: "提一个顺带的问题，且不把它加入当前对话",
       sendLater: "按指定时间或用量恢复时发送此消息",
     },
     github: {
@@ -579,8 +585,10 @@ export const zhCN: TranslationResources = {
     linkActions: {
       openInPaseo: "在 Amble 中打开",
       openInDefaultBrowser: "在默认浏览器中打开",
+      openInExternalApp: "在外部应用中打开",
       copyLink: "复制链接",
       linkCopiedLabel: "链接",
+      openFailed: "无法打开链接",
     },
     fileActions: {
       revealInFiles: "在文件中显示",
@@ -1275,6 +1283,7 @@ export const zhCN: TranslationResources = {
         generic: "在此主机上设置 {{brand}} 以使用其功能。",
       },
     },
+    status: { serviceRunning: "服务 {{name}} 运行中", serviceUnhealthy: "服务 {{name}} 异常" },
   },
   workspaceLabels: {
     title: "标签",
@@ -1331,6 +1340,13 @@ export const zhCN: TranslationResources = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "工作区",
+      new: "新建",
+      more: "更多",
+      activity: "工作与动态",
+      manage: "管理",
+    },
     view: {
       failed: "无法加载侧边栏视图。",
       useDefault: "使用默认视图",
@@ -1409,6 +1425,7 @@ export const zhCN: TranslationResources = {
       searchPlaceholder: "搜索 Hosts...",
     },
     actions: {
+      recentProjects: "最近的项目",
       addProject: "添加 project",
       newWorkspace: "新建工作区",
       hosts: "Hosts",
@@ -1463,6 +1480,8 @@ export const zhCN: TranslationResources = {
         updateHostToRemove: "更新 host 以移除 projects。",
       },
       empty: {
+        addProjectDescription: "打开文件夹或仓库",
+        importSessionDescription: "继续过去的智能体会话",
         title: "还没有 projects",
         description: "添加 project 以开始",
       },
@@ -1532,7 +1551,7 @@ export const zhCN: TranslationResources = {
     },
   },
   newWorkspace: {
-    title: "新建 workspace",
+    title: "新建工作区",
     create: "创建",
     isolation: {
       local: "项目目录",
@@ -1656,7 +1675,7 @@ export const zhCN: TranslationResources = {
       fullStatus: {
         title: "完整状态",
         modalTitle: "Daemon 状态",
-        hint: "运行 `paseo daemon status` 并显示输出",
+        hint: "运行 `amble daemon status` 并显示输出",
         view: "查看状态",
         copied: "状态已复制到剪贴板。",
         fetchFailed: "获取 daemon 状态失败：{{message}}",
@@ -1774,7 +1793,7 @@ export const zhCN: TranslationResources = {
         statusFailed: "无法检查 CLI 安装状态。",
         installFailed: "无法安装 Amble CLI。",
         uninstallFailed: "无法卸载 Amble CLI。",
-        keptForeign: "已保留一个不是由 Amble 安装的 paseo 命令。如需卸载，请手动删除。",
+        keptForeign: "已保留一个不是由 Amble 安装的 amble 命令。如需卸载，请手动删除。",
       },
     },
   },
@@ -2009,6 +2028,7 @@ export const zhCN: TranslationResources = {
   devices: {
     title: "设备",
     waysToConnect: "连接方式",
+    addDevice: { title: "添加设备", hint: "选择完全访问或仅共享应用，然后发送邀请。" },
     docs: "文档",
     docsAccessibility: "打开连接文档",
     relay: { title: "中继", hint: "无需配置，端到端加密，扫描二维码" },
@@ -2032,17 +2052,65 @@ export const zhCN: TranslationResources = {
       confirmMessage: "此设备通过 Tailscale 连接，关闭后将与主机断开连接。",
       confirmAction: "关闭",
     },
+    access: {
+      title: "访问",
+      passwordLabel: "密码",
+      passwordNotSetSummary: "未设置",
+      passwordNotSetHint: "任何拥有配对链接的人都可以连接",
+      passwordSetSummary: "已设置",
+      passwordSetHint: "远程连接必填",
+      passwordEnvSummary: "由环境变量设置",
+      passwordEnvHint: "由此主机上的 AMBLE_PASSWORD 控制",
+    },
+    password: {
+      setTitle: "设置密码",
+      changeTitle: "更改密码",
+      removeTitle: "移除密码",
+      setAction: "设置密码",
+      setting: "正在设置...",
+      saveAction: "保存密码",
+      saving: "正在保存...",
+      removeAction: "移除密码",
+      removing: "正在移除...",
+      show: "显示密码",
+      hide: "隐藏密码",
+      setInfo: "其他远程设备会立即断开连接，并需要输入此密码。当前设备保持连接。",
+      changeInfo: "其他远程设备会立即断开连接，并需要输入新密码。当前设备保持连接。",
+      removeWarning: "使用此密码登录的设备将被断开连接。已配对的设备会保持连接。",
+      fields: {
+        current: "当前密码",
+        new: "新密码",
+        confirm: "确认密码",
+        confirmNew: "确认新密码",
+      },
+      errors: {
+        currentRequired: "请输入当前密码。",
+        currentIncorrect: "当前密码不正确。",
+        tooShort: "请至少使用 8 个字符。",
+        tooLong: "密码不能超过 72 字节。",
+        mismatch: "两次输入的密码不一致。",
+      },
+      toast: {
+        set: "密码已设置。",
+        setDisconnectedOne: "密码已设置。已断开 1 台其他设备。",
+        setDisconnectedOther: "密码已设置。已断开 {{count}} 台其他设备。",
+        updated: "密码已更新。",
+        updatedDisconnectedOne: "密码已更新。已断开 1 台其他设备。",
+        updatedDisconnectedOther: "密码已更新。已断开 {{count}} 台其他设备。",
+        removed: "密码已移除。",
+      },
+    },
     connected: {
-      title: "已连接的客户端",
+      title: "设备",
       thisDevice: "此设备",
-      loading: "正在加载已连接的客户端...",
-      empty: "没有已连接的客户端",
-      unavailable: "无法加载已连接的客户端",
-      updateTitle: "更新此主机以查看已连接的客户端",
-      updateHint: "此主机暂不支持报告已连接的客户端",
+      loading: "正在加载设备...",
+      empty: "没有已连接的设备",
+      unavailable: "无法加载设备",
+      updateTitle: "更新此主机以查看已连接的设备",
+      updateHint: "此主机暂不支持报告已连接的设备",
       permissionTitle: "需要访问管理权限",
-      permissionHint: "当前会话无权查看已连接的客户端",
-      errorTitle: "无法加载已连接的客户端",
+      permissionHint: "当前会话无权查看已连接的设备",
+      errorTitle: "无法加载设备",
     },
     hosts: {
       title: "已连接的主机",
@@ -2075,8 +2143,21 @@ export const zhCN: TranslationResources = {
       hub: "Hub",
       plugin: "插件",
       client: "客户端",
+      host: "主机",
+    },
+    auth: {
+      localMachine: "本机",
+      password: "密码",
+      openAccess: "开放访问",
+      hub: "Hub",
     },
     details: {
+      device: "设备",
+      app: "应用",
+      connection: "连接",
+      ipAddress: "IP 地址",
+      auth: "认证",
+      access: "访问权限",
       permissions: "权限",
       connected: "连接时间",
       lastSeen: "上次在线",
@@ -2256,6 +2337,7 @@ export const zhCN: TranslationResources = {
       unavailable: "配对 offer 不可用。",
       hint: "用手机上的 Amble 扫描此二维码，或复制下方链接。",
       securityWarning: "请像保管密码一样保管此配对链接。任何获得此链接的人都可以访问此守护进程。",
+      passwordProtected: "需要密码。扫描此二维码的设备将输入此主机的密码。",
       qrUnavailable: "二维码不可用。",
       qrAccessibility: "配对二维码",
       retry: "重试",
@@ -2310,6 +2392,7 @@ export const zhCN: TranslationResources = {
       backTo: "返回 {{label}}",
       parentAgent: "父代理",
       openParent: "打开父代理",
+      parentOnComputer: "{{computer}} 上的 {{label}}",
     },
     title: "Subagent",
     pillLabelOne: "1 个 subagent",
@@ -2325,6 +2408,7 @@ export const zhCN: TranslationResources = {
     archiveTooltip: "归档 subagent",
     archiveFinishedAction: "归档已完成的 subagent",
     archiveFinishedRetry: "重试 ({{failed}}/{{total}})",
+    crossHost: { loading: "正在加载其他电脑上的 Agent…", settingsFor: "打开 {{computer}} 的设置" },
   },
   panels: {
     renderError: {
@@ -2350,6 +2434,7 @@ export const zhCN: TranslationResources = {
           html: "HTML",
           image: "图片",
           source: "源代码",
+          video: "视频",
         },
       },
       directoryMissing: "未找到 workspace 目录。",
@@ -2795,13 +2880,6 @@ export const zhCN: TranslationResources = {
         description: "重新设置外观、提供方、项目和手机配对",
         action: "再次显示设置",
       },
-      botsLayout: {
-        label: "Bot 布局",
-        description:
-          "“新版”是重新设计的 Bot，包含看板、磁贴、空间和工具。“旧版”是之前的布局。在此设备上立即生效。",
-        new: "新版",
-        legacy: "旧版",
-      },
       pluginExecutionBypass: {
         label: "无需询问直接运行插件",
         description: "任何已连接的主机都可以在 Amble 内运行插件代码，并访问您的其他主机",
@@ -2809,6 +2887,15 @@ export const zhCN: TranslationResources = {
         confirmMessage:
           "任何已连接的主机都可以在 Amble 内运行插件代码，并访问您连接的其他主机。仅在信任您连接的每个主机时开启此选项。",
         confirmAction: "开启",
+      },
+      externalAppLinks: {
+        label: "外部应用链接",
+        empty: "打开自定义应用链接前先询问",
+        allowed: "始终允许：{{schemes}}",
+        reset: "重置",
+        resetSuccess: "已重置外部应用链接授权",
+        loadFailed: "无法加载已允许的外部应用链接",
+        resetFailed: "无法重置已允许的外部应用链接",
       },
       browserData: {
         title: "浏览器数据",
@@ -2877,6 +2964,10 @@ export const zhCN: TranslationResources = {
         description: "内置终端缓冲区保留的行数",
         accessibilityLabel: "终端回滚行数",
       },
+      sidebarHaptics: {
+        label: "侧边栏触感反馈",
+        description: "打开或关闭侧边栏时轻微振动。",
+      },
       autoExpandReasoning: {
         label: "始终展开推理过程",
         description: "默认情况下完全展开 AI 的思考和推理过程",
@@ -2904,6 +2995,7 @@ export const zhCN: TranslationResources = {
           ptBR: "Português brasileiro",
           ru: "Русский",
           zhCN: "简体中文",
+          uk: "Українська",
         },
       },
     },
@@ -3013,7 +3105,7 @@ export const zhCN: TranslationResources = {
         },
         footer: {
           title: "底部",
-          description: "选择侧边栏底部显示的行及其顺序。添加项目和图标行始终显示",
+          description: "选择侧边栏底部显示的行及其顺序。",
         },
         moveUp: "上移",
         moveDown: "下移",
@@ -3250,8 +3342,8 @@ export const zhCN: TranslationResources = {
         title: "编排 skills",
         description: "教你的代理如何使用 Amble 工具",
         updateAvailable: "有更新可用",
-        updateTitle: "更新 Paseo skills？",
-        uninstallTitle: "卸载 Paseo skills？",
+        updateTitle: "更新 Amble skills？",
+        uninstallTitle: "卸载 Amble skills？",
         uninstallMessage:
           "会从 ~/.agents、~/.claude、~/.codex、~/.gemini/config 移除所有 Amble 编排 skills。",
         choose: "选择 skills",
@@ -3504,6 +3596,7 @@ export const zhCN: TranslationResources = {
           localErrorMessage: "无法移除 localhost 连接",
         },
       },
+      peerConsent: { inviteExpiresLabel: "过期时间：{{time}}" },
     },
     providers: {
       title: "Providers",
@@ -3669,11 +3762,19 @@ export const zhCN: TranslationResources = {
         newScript: "新建 script",
         editScript: "编辑 {{name}}",
         runAsService: "作为服务运行",
-        serviceHint: "Amble 会监管该进程，并通过 $PASEO_PORT 分配端口",
+        serviceHint: "Amble 会监管该进程，并通过 $AMBLE_PORT 分配端口",
         actions: {
           add: "添加 script",
           edit: "编辑",
           remove: "移除",
+        },
+        discovery: {
+          title: "在此项目中找到的脚本",
+          info: "添加项目文件中的脚本后即可从 Amble 运行。",
+          search: "搜索脚本",
+          empty: "没有可添加的脚本",
+          addNamed: "添加脚本 {{name}}",
+          add: "添加",
         },
       },
       metadata: {
@@ -3701,6 +3802,7 @@ export const zhCN: TranslationResources = {
         cancel: "取消",
       },
     },
+    chatContinuity: { performance: "性能" },
   },
   workspaceSwitcher: {
     title: "最近 workspace",
@@ -3713,5 +3815,12 @@ export const zhCN: TranslationResources = {
       switch: "打开",
       cancel: "取消",
     },
+  },
+  externalProtocolPrompt: {
+    title: "打开外部链接",
+    message: "要在其他应用中打开“{{protocol}}”链接吗？",
+    destinationLabel: "链接",
+    alwaysAllow: "始终允许 {{protocol}} 链接",
+    open: "打开",
   },
 };

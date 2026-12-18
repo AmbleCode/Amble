@@ -5,7 +5,7 @@ import type { DirectKeySource } from "@getpaseo/protocol/direct-key-sources";
 import type { NativeAccountSetup, NativeAccountSetupInput } from "./native-account.js";
 import { openNativeLoginUrl } from "./open-url.js";
 import { NativeAccountController } from "./native-controller.js";
-import { startProviderDefaults } from "./initial-defaults.js";
+import { cloudPreinstalledProviders, startProviderDefaults } from "./initial-defaults.js";
 import { isHostedCloudComputer, withoutHostedLogin } from "./hosted-login-policy.js";
 export type {
   NativeAccountSetup,
@@ -56,6 +56,7 @@ export function startInitialProviderChecks(
 ) {
   const setup = new ProviderSetup(options.resolve);
   return startProviderDefaults({
+    preinstalled: cloudPreinstalledProviders(process.env),
     ...options,
     check: (provider) => setup.execute(provider, "check"),
     disposeSetup: () => setup.dispose(),

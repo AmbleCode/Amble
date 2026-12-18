@@ -58,6 +58,11 @@ is no Discovered/Published switch. Opening one shows the item sheet with its ver
 content, Archive, Restore and Delete (with confirmation); those actions are owned by
 `../artifacts/detail.tsx` and are unchanged from the old Published view.
 
+- A published HTML item is a live page. The sheet runs it (`../artifacts/page/`) with
+  scripts in an opaque sandbox: no network, no app access, no way to send a prompt. Its only
+  message to the app asks for its own saved data, which the computer keeps and bounds
+  (`window.amble.storage`). Older versions and archived pages are read-only. Reload reads the
+  newest version and saved data again. An older computer runs the page without storage.
 - `published.ts` reads each computer's own store (`artifacts.request` `list`, archived
   included) through `../artifacts/client.ts`. Every computer loads and fails on its own: an
   older computer without `features.artifacts` contributes nothing, and a refusal, damaged

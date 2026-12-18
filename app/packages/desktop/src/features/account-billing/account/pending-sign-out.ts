@@ -12,8 +12,11 @@ export interface PendingSignOut {
  * The directory is supplied by the trusted desktop profile owner. Written synchronously, so a
  * quit that follows a sign-out at once cannot lose it.
  */
-export function createPendingSignOutStore(directory: string): PendingSignOut {
-  const target = join(directory, "account-sign-out-pending");
+export function createPendingSignOutStore(
+  directory: string,
+  name = "account-sign-out-pending",
+): PendingSignOut {
+  const target = join(directory, name);
   let unsaved = false;
   return {
     pending: () => unsaved || existsSync(target),

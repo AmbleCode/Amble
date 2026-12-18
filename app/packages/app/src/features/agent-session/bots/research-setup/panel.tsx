@@ -216,7 +216,6 @@ function ResearchForm({
   ].every(Boolean);
   return (
     <View style={styles.root} testID="bot-research-setup">
-      <Text style={styles.title}>{t("Research model and search")}</Text>
       <Text style={styles.muted}>
         {t(
           "Choose a separate research model and a configured Parallel search service. Run research sends the question and public queries to these services. Your specialist’s chat model stays selected.",
@@ -249,57 +248,61 @@ function ResearchForm({
           disabled={!active || busy}
         />
       )}
-      <Field label={t("Research question")}>
-        <FormTextInput
-          accessibilityLabel={t("Research question")}
-          initialValue={topic}
-          onChangeText={setTopic}
-          maxLength={4000}
-          multiline
-        />
-      </Field>
-      <Field label={t("Topic queries (one to three)")}>
-        <FormTextInput
-          accessibilityLabel={t("Research topic queries")}
-          initialValue={queries}
-          onChangeText={setQueries}
-          maxLength={604}
-          multiline
-        />
-      </Field>
-      <Field label={t("Public source URLs (optional, up to five)")}>
-        <FormTextInput
-          accessibilityLabel={t("Research public source URLs")}
-          initialValue={urls}
-          onChangeText={setUrls}
-          maxLength={20500}
-          multiline
-        />
-      </Field>
-      <View style={styles.row}>
-        <Text style={styles.text}>{t("Include enabled specialist memories")}</Text>
-        <Switch
-          accessibilityLabel={t("Include enabled specialist memories")}
-          value={includeMemories}
-          onValueChange={setIncludeMemories}
-          disabled={!active || busy || !status?.memoryAllowed}
-        />
-      </View>
-      <Text style={styles.muted}>
-        {t(
-          "Memories are shared only with the research model when selected. Parallel receives only the question, queries and public URLs.",
-        )}
-      </Text>
-      <View style={styles.row}>
-        <Button disabled={!runnable} onPress={run}>
-          {pending === "run" ? t("Researching…") : t("Run research")}
-        </Button>
-        {pending === "run" && (
-          <Button variant="secondary" onPress={cancel}>
-            {t("Cancel research")}
-          </Button>
-        )}
-      </View>
+      {status && (
+        <>
+          <Field label={t("Research question")}>
+            <FormTextInput
+              accessibilityLabel={t("Research question")}
+              initialValue={topic}
+              onChangeText={setTopic}
+              maxLength={4000}
+              multiline
+            />
+          </Field>
+          <Field label={t("Topic queries (one to three)")}>
+            <FormTextInput
+              accessibilityLabel={t("Research topic queries")}
+              initialValue={queries}
+              onChangeText={setQueries}
+              maxLength={604}
+              multiline
+            />
+          </Field>
+          <Field label={t("Public source URLs (optional, up to five)")}>
+            <FormTextInput
+              accessibilityLabel={t("Research public source URLs")}
+              initialValue={urls}
+              onChangeText={setUrls}
+              maxLength={20500}
+              multiline
+            />
+          </Field>
+          <View style={styles.row}>
+            <Text style={styles.text}>{t("Include enabled specialist memories")}</Text>
+            <Switch
+              accessibilityLabel={t("Include enabled specialist memories")}
+              value={includeMemories}
+              onValueChange={setIncludeMemories}
+              disabled={!active || busy || !status?.memoryAllowed}
+            />
+          </View>
+          <Text style={styles.muted}>
+            {t(
+              "Memories are shared only with the research model when selected. Parallel receives only the question, queries and public URLs.",
+            )}
+          </Text>
+          <View style={styles.row}>
+            <Button disabled={!runnable} onPress={run}>
+              {pending === "run" ? t("Researching…") : t("Run research")}
+            </Button>
+            {pending === "run" && (
+              <Button variant="secondary" onPress={cancel}>
+                {t("Cancel research")}
+              </Button>
+            )}
+          </View>
+        </>
+      )}
       {failure && (
         <Text style={styles.error} accessibilityRole="alert">
           {t(

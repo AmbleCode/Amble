@@ -18,6 +18,7 @@ import { useAgentSkills, type AgentSkillsController } from "./use-agent-skills";
 
 export { useAgentSkills, type AgentSkillsController } from "./use-agent-skills";
 export { SkillCatalogSection } from "./catalog";
+export { SkillLibrarySection } from "./library";
 
 const OP_KIND_ORDER: Record<AgentSkillOperation["kind"], number> = {
   add: 0,

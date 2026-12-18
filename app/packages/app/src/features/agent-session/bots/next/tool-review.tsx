@@ -1,6 +1,6 @@
 // Each tool of a Bot's connections, in the new Bots layout: Enabled, Ask first, the prepared actions
 // waiting for an answer, receipts and the Slack tools review. It is Amble's own connections panel
-// (the one the current layout mounts), fed by the same host requests and the same Connections
+// (the one Bots has always mounted), fed by the same host requests and the same Connections
 // settings, so a tool is switched and answered for exactly as it is everywhere else in Amble.
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef } from "react";
@@ -14,7 +14,8 @@ import type { Dot, DotChat, DotsData } from "../model";
 export interface ToolReviewProps {
   data: DotsData;
   bot: Dot;
-  /** Back to the Bot's apps. */
+  /** The computer whose Settings page this is. Nothing on another computer is shown or changed. */
+  serverId: string;
   close(): void;
   notify(message: string): void;
 }
@@ -29,7 +30,16 @@ export function newestLinkedChat(data: DotsData, botId: string): DotChat | null 
   );
 }
 
-export function ToolReview({ data, bot, close, notify }: ToolReviewProps) {
+export function ToolReview({ data, bot, serverId, close, notify }: ToolReviewProps) {
+  // The panel picks its target from these chats and its Slack association from the Bot's binding.
+  const scoped = useMemo(
+    () => ({
+      data: { ...data, chats: data.chats.filter((chat) => chat.serverId === serverId) },
+      bot:
+        bot.computerBinding?.serverId === serverId ? bot : { ...bot, computerBinding: undefined },
+    }),
+    [data, bot, serverId],
+  );
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -40,10 +50,10 @@ export function ToolReview({ data, bot, close, notify }: ToolReviewProps) {
   const ports = useMemo(
     () =>
       buildConnectionsPanelPorts({
-        manageTools: (serverId) => {
+        manageTools: (hostId) => {
           close();
           // The computer's Connections page owns the one app list.
-          router.push(buildSettingsHostSectionRoute(serverId, "integrations"));
+          router.push(buildSettingsHostSectionRoute(hostId, "integrations"));
         },
         addContext: stageIntoUnsentMessage(() => alive.current),
         say: notify,
@@ -54,9 +64,9 @@ export function ToolReview({ data, bot, close, notify }: ToolReviewProps) {
     <ScrollView style={styles.fill} contentContainerStyle={styles.content}>
       <View testID="bots-next-tool-review">
         <BotsConnectionsPanel
-          data={data}
-          dot={bot}
-          chat={newestLinkedChat(data, bot.id)}
+          data={scoped.data}
+          dot={scoped.bot}
+          chat={newestLinkedChat(scoped.data, bot.id)}
           ports={ports}
           onClose={close}
         />

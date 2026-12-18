@@ -7,8 +7,12 @@ import { Alert, Pressable, View } from "@/features/agent-session/bots/kit/compat
 import { ME, type Memory, ORGANIZATION_ID } from "../src/api";
 import {
   createMemory,
+  type CuratedMemoryRow,
   deleteMemory,
   listMemories,
+  markMemory,
+  MEMORY_VIEWS,
+  type MemoryView,
   updateMemory,
 } from "../src/api/generated/memory/memory";
 import type { UpdateMemoryRequest } from "../src/api/generated/model";
@@ -51,6 +55,14 @@ function origin(memory: Memory) {
   }
 }
 
+const VIEW_LABELS: Record<MemoryView, string> = {
+  all: "All",
+  pinned: "Pinned",
+  written: "Written by you",
+  learned: "Learned",
+  archived: "Archived",
+};
+
 /**
  * What your Bots remember about you: read, add, edit, switch off and delete. The memories are one
  * card of rows, each its words, where it came from, and a switch for whether the Bots use it. A new
@@ -63,12 +75,21 @@ export default function MemoryScreen() {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState<{ id: string; content: string }>();
+  const [view, setView] = useState<MemoryView>("all");
+  const [shelf, setShelf] = useState<{
+    counts?: Record<MemoryView, number>;
+    curates?: boolean;
+  }>({});
   // A page at a time: what the Bots remember only grows.
   const memories = useLoadPages(
     {
-      queryKey: ["memories"],
+      queryKey: ["memories", view],
       readPage: async (page) => {
-        const answer = await listMemories(ORGANIZATION_ID, ME, page);
+        const answer = await listMemories(ORGANIZATION_ID, ME, {
+          ...page,
+          view,
+        });
+        setShelf({ counts: answer.counts, curates: answer.curates });
         return { items: answer.memories, nextCursor: answer.nextCursor };
       },
     },
@@ -83,6 +104,15 @@ export default function MemoryScreen() {
     action.run(id, async () => {
       await updateMemory(ORGANIZATION_ID, ME, id, body);
       await memories.refresh();
+    });
+  const mark = (
+    id: string,
+    change: { pinned?: boolean; archived?: boolean },
+  ) =>
+    action.run(id, async () => {
+      await markMemory(ORGANIZATION_ID, ME, id, change);
+      await memories.refresh();
+      setEditing(undefined);
     });
   const add = () => {
     setEditing(undefined);
@@ -108,6 +138,11 @@ export default function MemoryScreen() {
     ]);
 
   const list = memories.data;
+  // Every memory there is, archived ones too: with none at all there is nothing to narrow.
+  const total = shelf.counts ? shelf.counts.all + shelf.counts.archived : 0;
+  const views = MEMORY_VIEWS.filter(
+    (name) => shelf.curates || (name !== "pinned" && name !== "archived"),
+  );
   return (
     <ScrollScreen refreshing={pull.refreshing} onRefresh={pull.onRefresh}>
       <Stack.Screen
@@ -146,7 +181,30 @@ export default function MemoryScreen() {
           />
         </Section>
       ) : null}
-      {list?.length === 0 && !adding ? (
+      {total > 0 ? (
+        <View className="flex-row flex-wrap gap-1">
+          {views.map((name) => (
+            <Button
+              key={name}
+              size="sm"
+              variant={name === view ? "secondary" : "ghost"}
+              selected={name === view}
+              onPress={() => {
+                setEditing(undefined);
+                setView(name);
+              }}
+            >
+              {`${VIEW_LABELS[name]} · ${shelf.counts?.[name] ?? 0}`}
+            </Button>
+          ))}
+        </View>
+      ) : null}
+      {list?.length === 0 && total > 0 && !adding ? (
+        <Text variant="caption" tone="muted" className="px-1">
+          No memories in this view.
+        </Text>
+      ) : null}
+      {list?.length === 0 && total === 0 && !adding ? (
         <EmptyState
           icon={IconBrain}
           title="No memories yet"
@@ -181,6 +239,13 @@ export default function MemoryScreen() {
                       });
                     }}
                     onDelete={() => remove(memory)}
+                    pinned={memory.pinned}
+                    archived={memory.archived}
+                    onMark={
+                      shelf.curates
+                        ? (change) => void mark(memory.id, change)
+                        : undefined
+                    }
                   />
                 </View>
               ) : (
@@ -227,7 +292,7 @@ function MemoryRow({
   onUse,
   onConfirm,
 }: {
-  memory: Memory;
+  memory: CuratedMemoryRow;
   busy: boolean;
   onEdit: () => void;
   onUse: (enabled: boolean) => void;
@@ -250,6 +315,11 @@ function MemoryRow({
         <Text variant="caption" tone="muted">
           {origin(memory)}
         </Text>
+        {memory.pinned || memory.archived ? (
+          <Text variant="caption" tone="muted">
+            {memory.archived ? "Archived" : "Pinned"}
+          </Text>
+        ) : null}
         {unreviewed ? (
           <View className="mt-1.5 flex-row items-center gap-3">
             <Text variant="caption" tone="warning" className="flex-1">
@@ -266,12 +336,14 @@ function MemoryRow({
           </View>
         ) : null}
       </Pressable>
-      <Toggle
-        label="Use this memory"
-        value={memory.enabled}
-        disabled={busy}
-        onValueChange={onUse}
-      />
+      {memory.archived ? null : (
+        <Toggle
+          label="Use this memory"
+          value={memory.enabled}
+          disabled={busy}
+          onValueChange={onUse}
+        />
+      )}
     </View>
   );
 }
@@ -290,6 +362,9 @@ function Editor({
   onCancel,
   onSave,
   onDelete,
+  pinned,
+  archived,
+  onMark,
 }: {
   label: string;
   placeholder?: string;
@@ -300,6 +375,9 @@ function Editor({
   onCancel: () => void;
   onSave: () => void;
   onDelete?: () => void;
+  pinned?: boolean;
+  archived?: boolean;
+  onMark?: (change: { pinned?: boolean; archived?: boolean }) => void;
 }) {
   return (
     <View className="gap-3">
@@ -313,6 +391,28 @@ function Editor({
           autoFocus
         />
       </TextField>
+      {onMark ? (
+        <View className="flex-row items-center gap-2">
+          {archived ? null : (
+            <Button
+              size="sm"
+              variant="secondary"
+              isDisabled={busy}
+              onPress={() => onMark({ pinned: !pinned })}
+            >
+              {pinned ? "Unpin" : "Pin"}
+            </Button>
+          )}
+          <Button
+            size="sm"
+            variant="secondary"
+            isDisabled={busy}
+            onPress={() => onMark({ archived: !archived })}
+          >
+            {archived ? "Restore" : "Archive"}
+          </Button>
+        </View>
+      ) : null}
       <View className="flex-row items-center gap-2">
         {onDelete ? (
           <Button

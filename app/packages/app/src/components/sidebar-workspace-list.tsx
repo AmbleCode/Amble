@@ -69,6 +69,7 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { useRevealsWithoutHover } from "@/hooks/hover-reveal";
 import {
   useSplitWorkspaceRowDrags,
+  useWorkspaceRowBesideDraggable,
   useWorkspaceRowPairDrag,
   WorkspaceRowReorderHandle,
 } from "@/components/sidebar/workspace-row-drag-handles";
@@ -206,6 +207,7 @@ import { OpenInFileManagerMenuItem } from "@/workspace/open-in-file-manager/menu
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import type { HostBadgeModel } from "@/hosts/appearance";
 import { useHostBadges } from "@/hosts/use-host-badges";
+import { CHAT_PROJECT_VIEW_KEY } from "@/projects/chat-project";
 import { useSidebarRowItems } from "@/components/sidebar/display-preferences/model";
 import { PullRequestStateIcon } from "@/git/pull-request-state-icon";
 import { bySizing } from "@/components/ui/control-geometry";
@@ -280,7 +282,6 @@ interface SidebarWorkspaceListProps {
   projects: SidebarProjectEntry[];
   hasProjectsBeforeFilter: boolean;
   /** Whether a project filter is actually being applied — the resolved list, not the stored one. */
-  hasActiveProjectFilter: boolean;
   workspaceEntriesByKey: ReadonlyMap<string, SidebarWorkspaceEntry>;
   collapsedProjectKeys: ReadonlySet<string>;
   onToggleProjectCollapsed: (projectViewKey: string) => void;
@@ -1280,7 +1281,23 @@ function WorkspaceRowInner({
     ...dragAttributes
   } = dragHandleProps?.attributes ?? {};
 
-  const { onPress: handleNavigatePress, feedback } = useWorkspaceRowPress({
+  const isEditingTitle = titleEditor !== null;
+  const disableDrag = isEditingTitle || isSelectionMode;
+  // Amble: wide web layouts reorder from a grip so the row body can open the workspace beside.
+  const splitDrags = useSplitWorkspaceRowDrags();
+  const pairDragInput = {
+    enabled: splitDrags && !disableDrag,
+    serverId: workspace.serverId,
+    workspaceId: workspace.workspaceId,
+  };
+  const besideDraggable = useWorkspaceRowBesideDraggable(pairDragInput);
+
+  const {
+    onPress: handleNavigatePress,
+    onPressIn: handleNavigatePressIn,
+    delayPressIn,
+    feedback,
+  } = useWorkspaceRowPress({
     didLongPressRef: interaction.didLongPressRef,
     onPress,
     selected,
@@ -1289,6 +1306,9 @@ function WorkspaceRowInner({
   const { onPress: handleRowPress, onPressIn: handleRowPressIn } = useWorkspaceSelectionPress({
     workspaceKey: workspace.workspaceKey,
     onNavigate: handleNavigatePress,
+    // A row that is the open-beside drag source opens on release, so a press that becomes a drag
+    // does not first swap the workspace under the pointer.
+    onNavigatePressIn: besideDraggable ? undefined : handleNavigatePressIn,
     onPressIn: interaction.handlePressIn,
   });
 
@@ -1297,15 +1317,7 @@ function WorkspaceRowInner({
     () => (isSelectionMode ? { checked: isBulkSelected } : { selected }),
     [isSelectionMode, isBulkSelected, selected],
   );
-  const isEditingTitle = titleEditor !== null;
-  const disableDrag = isEditingTitle || isSelectionMode;
-  // Amble: wide web layouts reorder from a grip so the row body can open the workspace beside.
-  const splitDrags = useSplitWorkspaceRowDrags();
-  const pairDragRef = useWorkspaceRowPairDrag({
-    enabled: splitDrags && !disableDrag,
-    serverId: workspace.serverId,
-    workspaceId: workspace.workspaceId,
-  });
+  const pairDragRef = useWorkspaceRowPairDrag(pairDragInput);
   const containerDragProps = splitDrags
     ? null
     : { ...dragAttributes, ...(disableDrag ? null : dragHandleProps?.listeners) };
@@ -1383,6 +1395,7 @@ function WorkspaceRowInner({
               style={workspaceRowStyle}
               highlightStyle={isEditingTitle ? undefined : styles.workspaceRowPressed}
               onHighlightChange={setIsHighlighted}
+              delayPressIn={delayPressIn}
               onPressIn={isEditingTitle ? undefined : handleRowPressIn}
               onTouchMove={disableDrag ? undefined : interaction.handleTouchMove}
               onPressOut={disableDrag ? undefined : interaction.handlePressOut}
@@ -2288,7 +2301,6 @@ export function SidebarWorkspaceList({
   pinnedGroups,
   projects,
   hasProjectsBeforeFilter,
-  hasActiveProjectFilter,
   workspaceEntriesByKey,
   collapsedProjectKeys,
   onToggleProjectCollapsed,
@@ -2375,6 +2387,7 @@ export function SidebarWorkspaceList({
         onToggleWorkspacePin={onToggleWorkspacePin}
         onPinnedWorkspaceReorder={handlePinnedWorkspaceReorder}
         listHeaderComponent={listHeaderComponent}
+        listFooterComponent={listFooterComponent}
         sidebarFilterEmpty={sidebarFilterEmpty}
         parentGestureRef={parentGestureRef}
         dragGestureHostActive={dragGestureHostActive}
@@ -2394,7 +2407,6 @@ export function SidebarWorkspaceList({
         listFooterComponent={listFooterComponent}
         listHeaderComponent={listHeaderComponent}
         sidebarFilterEmpty={sidebarFilterEmpty}
-        hasActiveProjectFilter={hasActiveProjectFilter}
         parentGestureRef={parentGestureRef}
         dragGestureHostActive={dragGestureHostActive}
         pathname={pathname}
@@ -2427,6 +2439,7 @@ function SidebarGroupedModeList({
   onToggleWorkspacePin,
   onPinnedWorkspaceReorder,
   listHeaderComponent,
+  listFooterComponent,
   sidebarFilterEmpty,
   parentGestureRef,
   dragGestureHostActive,
@@ -2442,6 +2455,7 @@ function SidebarGroupedModeList({
   onToggleWorkspacePin: ToggleSidebarWorkspacePin;
   onPinnedWorkspaceReorder: (workspaces: SidebarWorkspacePlacement[]) => void;
   listHeaderComponent?: ReactElement | null;
+  listFooterComponent?: ReactElement | null;
   sidebarFilterEmpty: boolean;
   parentGestureRef?: MutableRefObject<GestureType | undefined>;
   dragGestureHostActive?: boolean;
@@ -2469,6 +2483,7 @@ function SidebarGroupedModeList({
       onToggleWorkspacePin={onToggleWorkspacePin}
       onPinnedWorkspaceReorder={onPinnedWorkspaceReorder}
       listHeaderComponent={listHeaderComponent}
+      listFooterComponent={listFooterComponent}
       sidebarFilterEmpty={sidebarFilterEmpty}
       parentGestureRef={parentGestureRef}
       dragGestureHostActive={dragGestureHostActive}
@@ -2490,7 +2505,6 @@ function ProjectModeList({
   listFooterComponent,
   listHeaderComponent,
   sidebarFilterEmpty,
-  hasActiveProjectFilter,
   parentGestureRef,
   dragGestureHostActive,
   pathname,
@@ -2519,7 +2533,6 @@ function ProjectModeList({
   onPinnedWorkspaceReorder: (workspaces: SidebarWorkspacePlacement[]) => void;
 }) {
   const { t } = useTranslation();
-  const hasActiveHostFilter = useSidebarViewStore((state) => state.hostFilters.length > 0);
   const [creatingWorkspaceIds, setCreatingWorkspaceIds] = useState<Set<string>>(() => new Set());
   const creatingWorkspaceTimeoutsRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
     new Map(),
@@ -2776,6 +2789,16 @@ function ProjectModeList({
     );
   }, []);
 
+  // The shared Chats group mixes computers, so this one is named there like the others.
+  const rowItems = useSidebarRowItems();
+  const chatsSpanComputers = projects.some(
+    (project) => project.viewKey === CHAT_PROJECT_VIEW_KEY && project.hosts.length > 1,
+  );
+  const chatHostBadgeByServerId = useHostBadges({
+    enabled: rowItems.host && chatsSpanComputers,
+    labelThisComputer: true,
+  });
+
   const renderProjectBlock = useCallback(
     (
       item: SidebarProjectEntry,
@@ -2811,7 +2834,11 @@ function ProjectModeList({
           dragHandleProps={dragState.dragHandleProps}
           creatingWorkspaceIds={creatingWorkspaceIds}
           activeWorkspaceSelection={activeWorkspaceSelection}
-          hostBadgeByServerId={hostBadgeByServerId}
+          hostBadgeByServerId={
+            item.viewKey === CHAT_PROJECT_VIEW_KEY && chatsSpanComputers
+              ? chatHostBadgeByServerId
+              : hostBadgeByServerId
+          }
           supportsMultiplicityByServerId={supportsMultiplicityByServerId}
           supportsPinningByServerId={supportsPinningByServerId}
           onToggleWorkspacePin={onToggleWorkspacePin}
@@ -2829,6 +2856,8 @@ function ProjectModeList({
       dragGestureHostActive,
       handleWorkspaceReorder,
       hostBadgeByServerId,
+      chatHostBadgeByServerId,
+      chatsSpanComputers,
       supportsMultiplicityByServerId,
       supportsPinningByServerId,
       onToggleWorkspacePin,
@@ -3009,18 +3038,9 @@ function ProjectModeList({
           )}
         </View>
       ) : null}
-      {/* The header carries the display menu, which is the only way back out of a filter, so it
-        stays for as long as a filter is what emptied the list. It is absent only when the
-        sidebar is genuinely empty, where a section heading would sit over nothing.
-        Every filter that can empty this branch needs a term here: a project filter pinned to a
-        project whose chats are all pinned leaves `unpinnedProjects` empty, and without its term
-        the header would go with it, taking the only route back to the filter page. */}
-      {unpinnedProjects.length > 0 ||
-      hasActiveHostFilter ||
-      hasActiveProjectFilter ||
-      sidebarFilterEmpty
-        ? listHeaderComponent
-        : null}
+      {/* The header carries Add project and the display menu, the only way back out of a filter,
+        so it stays whatever the list below it holds. */}
+      {listHeaderComponent}
       {sidebarFilterEmpty ? <SidebarFilterEmptyState /> : projectBody}
       {listFooterComponent}
       <SidebarToastClearance />
@@ -3054,11 +3074,15 @@ function ProjectModeList({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  // minHeight 0 lets the list shrink to the space the sidebar gives it and scroll, instead of
+  // growing to its content and running past the window.
   container: {
     flex: 1,
+    minHeight: 0,
   },
   list: {
     flex: 1,
+    minHeight: 0,
   },
   listContent: {
     paddingHorizontal: theme.spacing[2],

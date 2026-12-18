@@ -56,6 +56,12 @@ import {
 import { openWorkspaceChanges } from "@/workspace-tabs/open-supporting-view";
 import { useSettings } from "@/hooks/use-settings";
 import { draftCreationKey } from "@/composer/draft/creation-key";
+import {
+  buildSideChatLabels,
+  buildSideChatQuoteAttachment,
+  useSideChatDraftStore,
+} from "@/features/conversations/side-chat";
+import { useHostMayHaveFeature } from "@/features/host-presence/update-notices";
 import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import { loadLockedBotsCreation } from "@/features/agent-session/bots/draft-policy/index";
 
@@ -147,6 +153,32 @@ function resolveDraftCreateConfig(input: {
   });
 }
 
+function resolveSideChatCreateExtras(input: {
+  draftId: string;
+  sideChat?: WorkspaceDraftTabSetup["sideChat"];
+  supportsBackgroundAgents?: boolean;
+  keyLabels: Record<string, string> | undefined;
+}): {
+  background?: boolean;
+  labels?: Record<string, string>;
+  quoteAttachment: ReturnType<typeof buildSideChatQuoteAttachment>;
+} {
+  if (!input.sideChat) {
+    return { labels: input.keyLabels, quoteAttachment: null };
+  }
+  const sideChatDraft = useSideChatDraftStore.getState().getSideChatDraft(input.draftId);
+  const anchorText = sideChatDraft?.anchorText ?? "";
+  const sideChatLabels = buildSideChatLabels({
+    sourceAgentId: sideChatDraft?.sourceAgentId ?? input.sideChat.sourceAgentId,
+    anchorText,
+  });
+  return {
+    ...(input.supportsBackgroundAgents ? { background: true } : {}),
+    labels: { ...input.keyLabels, ...sideChatLabels },
+    quoteAttachment: buildSideChatQuoteAttachment(anchorText),
+  };
+}
+
 async function submitDraftCreateRequest(input: {
   draftId: string;
   attempt: { clientMessageId: string; taskMode?: PromptTaskMode };
@@ -176,6 +208,8 @@ async function submitDraftCreateRequest(input: {
   selectModelMessage: string;
   /** A Bot chat's locked request (ADR-0360); absent for every other chat. */
   bot?: BotCreationIntent;
+  sideChat?: WorkspaceDraftTabSetup["sideChat"];
+  supportsBackgroundAgents?: boolean;
 }): Promise<{ agentId: string | null; result: AgentSnapshotPayload }> {
   const {
     attempt,
@@ -208,14 +242,24 @@ async function submitDraftCreateRequest(input: {
   });
 
   const attachmentsArray = Array.isArray(attachments) ? attachments : [];
+  const sideChatExtras = resolveSideChatCreateExtras({
+    draftId: input.draftId,
+    sideChat: input.sideChat,
+    supportsBackgroundAgents: input.supportsBackgroundAgents,
+    keyLabels: resolveDraftKeyLabels(composerState),
+  });
   const imagePayload = await prepareImageAttachmentsForSend({ client, images });
-  const mergedAttachments = [...attachmentsArray, ...(imagePayload.attachments ?? [])];
-  const keyLabels = resolveDraftKeyLabels(composerState);
+  const mergedAttachments = [
+    ...attachmentsArray,
+    ...(sideChatExtras.quoteAttachment ? [sideChatExtras.quoteAttachment] : []),
+    ...(imagePayload.attachments ?? []),
+  ];
   const request = {
     ...(input.bot ? { bot: input.bot } : {}),
     config,
     workspaceId,
-    ...(keyLabels ? { labels: keyLabels } : {}),
+    ...(sideChatExtras.background ? { background: true } : {}),
+    ...(sideChatExtras.labels ? { labels: sideChatExtras.labels } : {}),
     initialPrompt: text,
     ...(attempt.taskMode ? { taskMode: attempt.taskMode } : {}),
     clientMessageId: attempt.clientMessageId,
@@ -361,6 +405,7 @@ export function WorkspaceDraftComposer({
   const { t } = useTranslation();
   const client = useHostRuntimeClient(serverId);
   const isConnected = useHostRuntimeIsConnected(serverId);
+  const supportsBackgroundAgents = useHostMayHaveFeature(serverId, "backgroundAgents");
   const workspaceFields = useWorkspaceFields(serverId, workspaceId, (w) => ({
     workspaceDirectory: w.workspaceDirectory,
     id: w.id,
@@ -524,11 +569,14 @@ export function WorkspaceDraftComposer({
           composerState,
           hostDisconnectedMessage: t("workspace.terminal.hostDisconnected"),
           selectModelMessage: t("workspaceSetup.errors.selectModel"),
+          sideChat: initialSetup?.sideChat,
+          supportsBackgroundAgents,
         });
       },
       onCreateSuccess: ({ result }) => {
         clearDraftInput("sent");
         clearWorkspaceAttachments({ scopeKey: draftAttachmentScopeKey });
+        useSideChatDraftStore.getState().clearSideChatDraft(draftId);
         useWorkspaceDraftSubmissionStore.getState().clearDraftSetup({ draftId });
         onCreated(result);
       },

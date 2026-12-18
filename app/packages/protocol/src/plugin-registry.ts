@@ -329,8 +329,6 @@ export type PublishedPlugin = z.infer<typeof PublishedPluginSchema>;
 export type PublishedPluginDetail = z.infer<typeof PublishedPluginDetailSchema>;
 export type PluginRegistryIndex = z.infer<typeof PluginRegistryIndexSchema>;
 
-export const DEFAULT_PLUGIN_REGISTRY_URL = "https://plugins.paseo.sh";
-
 export type PluginMeterTone = "success" | "warning" | "danger";
 
 export type KnownPluginHealthGrade = "excellent" | "good" | "fair" | "low";
@@ -705,14 +703,13 @@ export function pluginRevisions(
 }
 
 /**
- * `owner/name` shorthand resolves against `defaultUrl`, which is the public plugin registry
- * (the owner keeps it until Amble has its own) unless the person configured another one. A blank
- * `defaultUrl` means no lookup is sent. A full `host/owner/name` reference always names its own
- * registry.
+ * `owner/name` shorthand resolves against `defaultUrl`, the registry the person configured. Amble
+ * has no default registry, so without one no lookup is sent. A full `host/owner/name` reference
+ * always names its own registry.
  */
 export function parsePluginRegistryReference(
   source: string,
-  defaultUrl = DEFAULT_PLUGIN_REGISTRY_URL,
+  defaultUrl?: string,
 ): PluginRegistryIdentity | null {
   const segments = source.split("/");
   if (segments.length === 2 && PluginRegistryIdSchema.safeParse(source).success) {

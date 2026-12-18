@@ -15,7 +15,6 @@ const heldFiles = new Map([
   ],
   ["features/account-billing/legal/legal-text.generated.ts", "third-party notices and legal text"],
   ["features/account-billing/legal/documents.generated.ts", "third-party attribution labels"],
-  ["features/plugin-inventory/plugin-directory/catalog.json", "upstream plugin catalogue names"],
 ]);
 
 // Executable, storage and API identifiers keep the upstream token. Renaming them would

@@ -694,6 +694,8 @@ test.describe("Composer autocomplete", () => {
       const allCommands = await visiblePopoverBox(page);
 
       await input.fill("/tdd");
+      // `/tdd` is already on screen in the unfiltered list, so wait for the others to leave.
+      await expect(popover.getByText("/help", { exact: true })).toHaveCount(0);
       await expect(popover.getByText("/tdd", { exact: true }).first()).toBeVisible({
         timeout: 30_000,
       });

@@ -514,7 +514,7 @@ it("shows pre-dispatch host unavailability without issuing an invitation", async
   fireEvent.click(view.getByTestId("workspace-share-app-create"));
   expect(fixture.preview.approve).not.toHaveBeenCalled();
   expect(view.getByTestId("workspace-share-app-status").textContent).toContain(
-    "PAIR_DEVICE_HOST_UNAVAILABLE",
+    "Reconnect it before creating an invitation.",
   );
 });
 

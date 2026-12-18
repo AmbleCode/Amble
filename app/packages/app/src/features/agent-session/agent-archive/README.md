@@ -7,7 +7,7 @@ Every selection uses the existing platform `confirmDialog` before invoking
 are ignored while confirmation or archive is pending; availability is rechecked
 after confirmation. Archive failures use the existing toast owner.
 
-The `/exit` (`/quit`) and `/clear` commands do not use this owner: as in Paseo, they
+The `/exit` (`/quit`) and `/clear` commands do not use this owner: they
 archive immediately without this question. Shared chats keep their own warning.
 
 The existing daemon owns shared archive, runtime shutdown and child handling.

@@ -2637,7 +2637,7 @@ test.each(["hidden", "background"])(
   },
 );
 
-test("embedded viewer omits top safe-area inset while standalone viewer keeps it", async () => {
+test("embedded viewer omits top and bottom safe-area insets while standalone viewer keeps them", async () => {
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -2651,7 +2651,7 @@ test("embedded viewer omits top safe-area inset while standalone viewer keeps it
     );
     const viewer = page.getByTestId("whole-desktop-native-viewer").element() as HTMLElement;
     expect(parseFloat(getComputedStyle(viewer).paddingTop)).toBe(0);
-    expect(parseFloat(getComputedStyle(viewer).paddingBottom)).toBe(34);
+    expect(parseFloat(getComputedStyle(viewer).paddingBottom)).toBe(0);
 
     await act(async () =>
       root.render(

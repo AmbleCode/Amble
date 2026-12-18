@@ -3,7 +3,9 @@ import type { ProjectSuggestionsController } from "@/project-suggestions";
 import type { OnboardingStepId } from "../model";
 import type { OrchestrationSetupController } from "../orchestration-setup";
 import type { PluginsSetupController } from "@/features/plugin-inventory/complimentary-plugins";
+import type { DeviceNameSetupController } from "../device-name-setup";
 import { AppearanceStep } from "./appearance-step";
+import { DeviceNameStep } from "./device-name-step";
 import { OrchestrationStep } from "./orchestration-step";
 import { PluginsStep } from "@/features/plugin-inventory/complimentary-plugins";
 import { PhoneStep } from "./phone-step";
@@ -16,16 +18,31 @@ export function OnboardingStepContent({
   projectSuggestions,
   orchestration,
   plugins,
+  deviceName,
+  onSaveDeviceName,
+  onKeepDeviceName,
 }: {
   step: OnboardingStepId;
   serverId: string;
   projectSuggestions: ProjectSuggestionsController;
   orchestration: OrchestrationSetupController;
   plugins: PluginsSetupController;
+  deviceName: DeviceNameSetupController;
+  onSaveDeviceName: () => void;
+  onKeepDeviceName?: () => void;
 }) {
   switch (step) {
     case "appearance":
       return <AppearanceStep />;
+    case "device":
+      return (
+        <DeviceNameStep
+          serverId={serverId}
+          setup={deviceName}
+          onSubmit={onSaveDeviceName}
+          onKeep={onKeepDeviceName}
+        />
+      );
     case "providers":
       return <ProvidersStep serverId={serverId} />;
     case "projects":
