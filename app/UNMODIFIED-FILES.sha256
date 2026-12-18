@@ -4964,7 +4964,6 @@ af6dacb33957c93c35c8402faa6bde09963a6d1d78b45b6d9a8c9e7a4a90d681  app/packages/s
 9e16db2a4809499acaaf8b2f60406b0a8b68d51fdc4bd1421862c96e4c08f185  app/packages/server/src/server/session/speech/speech-models-session.test.ts
 87216ae7b67d01f187382762d4b5d567a92ed8c1b7d89eed3eacccd4c2ea7547  app/packages/server/src/server/session/speech/speech-models-session.ts
 d0a742a20226ea35c924891e36940a783006232e36b6d9fcfc67dcf0d84d8fc5  app/packages/server/src/server/session/voice/index.test.ts
-306fb4c8ba46d2286d4857ad7784ec4a6e005ddf3668727b20778e2db7ed6651  app/packages/server/src/server/session/voice/voice-session.test.ts
 783b86339af81532d81517d3b923ae6cce7e29c8c2cd738ad9b1188735092bda  app/packages/server/src/server/session/voice/voice-turn-controller.test.ts
 cd806558677cfb78191f5b7499e23397e1013e36aa92748a8c73648c8a732410  app/packages/server/src/server/session/voice/voice-turn-controller.ts
 3a5186322d1bf50f4c86aa186a47ae22a7a127ed266a15013607ccad394dfbe4  app/packages/server/src/server/session/workspace-git-observer/workspace-git-observer-service.test.ts

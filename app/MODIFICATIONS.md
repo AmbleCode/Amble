@@ -1969,6 +1969,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session/usage/usage-session.test.ts`
 - `packages/server/src/server/session/usage/usage-session.ts`
 - `packages/server/src/server/session/voice/index.ts`
+- `packages/server/src/server/session/voice/voice-session.test.ts`
 - `packages/server/src/server/session/voice/voice-session.ts`
 - `packages/server/src/server/session/workspace-base-branch/service.ts`
 - `packages/server/src/server/session/workspace-git-observer/workspace-git-observer-service.ts`
