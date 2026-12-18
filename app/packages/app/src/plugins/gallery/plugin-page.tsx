@@ -56,6 +56,7 @@ import {
   listingAuthor,
   listingAuthorAvatar,
   listingImages,
+  listingOverview,
   listingText,
 } from "./listing";
 import { PluginActionsMenu } from "./menus";
@@ -364,10 +365,6 @@ function usePluginPageSettings(
 
 function subjectId(subject: PluginPageSubject): string {
   return subject.kind === "listing" ? subject.listingId : subject.pluginId;
-}
-
-function listingOverview(listing: PluginListingDetail, language: string): string {
-  return (listing.overviewTranslations?.[language] ?? listing.readme).trim();
 }
 
 function failedError(operation: PluginOperation | undefined): string | undefined {

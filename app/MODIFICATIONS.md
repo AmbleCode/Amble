@@ -1504,6 +1504,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/paseo-tool-presentation/index.test.ts`
 - `packages/protocol/src/paseo-tool-presentation/index.ts`
 - `packages/protocol/src/plugin-config.ts`
+- `packages/protocol/src/plugin-registry.test.ts`
 - `packages/protocol/src/plugin-registry.ts`
 - `packages/protocol/src/plugin-requirements.test.ts`
 - `packages/protocol/src/plugin-requirements.ts`
