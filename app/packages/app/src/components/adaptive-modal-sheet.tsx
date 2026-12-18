@@ -725,6 +725,7 @@ function CompactSheetBody({
   scrollable,
   bodyStyle,
   contentStyle,
+  scopeRef,
   children,
 }: {
   header?: SheetHeader;
@@ -735,6 +736,7 @@ function CompactSheetBody({
   scrollable: boolean;
   bodyStyle?: StyleProp<ViewStyle>;
   contentStyle?: StyleProp<ViewStyle>;
+  scopeRef?: (node: unknown) => void;
   children: ReactNode;
 }) {
   // Safe-area clearance is owned on the UI thread in lockstep with `SheetVisibleFrame`'s keyboard
@@ -743,7 +745,11 @@ function CompactSheetBody({
   // system bar and still clear it at rest.
   const bodyClearanceStyle = useBottomSheetSafeAreaPaddingStyle(scrollable && !footer);
   return (
-    <SheetVisibleFrame footer={footer} safeAreaInset={scrollable ? "footer" : "frame"}>
+    <SheetVisibleFrame
+      footer={footer}
+      safeAreaInset={scrollable ? "footer" : "frame"}
+      scopeRef={scopeRef}
+    >
       {header ? (
         <SheetHeaderView
           header={header}
@@ -1055,6 +1061,7 @@ function AdaptiveModalSheetPresentation({
             scrollable={scrollable}
             bodyStyle={bodyStyle}
             contentStyle={contentStyle}
+            scopeRef={setOverlayScope}
           >
             {retainedChildren}
           </CompactSheetBody>

@@ -2,7 +2,7 @@
 // chat, and a Coordinator's room transcript. Each is Amble's own control or panel over its existing
 // owner and host checks; this file only places them in the chat's header.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { View, type StyleProp, type ViewStyle } from "react-native";
 import { router } from "expo-router";
 import { BookOpen, ScrollText } from "lucide-react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -85,9 +85,11 @@ export function useChatExport({
   openChat,
   hideExportLabel,
   onMenuOpen,
+  menuRowStyle,
 }: Omit<ChatToolsProps, "startChat"> & {
   hideExportLabel?: boolean;
   onMenuOpen?: () => void;
+  menuRowStyle?: StyleProp<ViewStyle>;
 }) {
   const { t } = useBotsStrings();
   const toast = useOptionalToast();
@@ -155,6 +157,8 @@ export function useChatExport({
       dialogOnly?: boolean;
       renderDialog?: boolean;
       onBeforeOpen?: () => void;
+      size?: "sm" | "md";
+      style?: StyleProp<ViewStyle>;
     },
   ): ReactNode =>
     chat ? (
@@ -172,6 +176,8 @@ export function useChatExport({
         dialogOnly={options?.dialogOnly}
         renderDialog={options?.renderDialog}
         onBeforeOpen={options?.onBeforeOpen}
+        size={options?.size}
+        style={options?.style}
       />
     ) : null;
   const space = spaceOpen ? (
@@ -200,6 +206,8 @@ export function useChatExport({
       showLabel: true,
       renderDialog: false,
       onBeforeOpen: onMenuOpen,
+      size: "md",
+      style: menuRowStyle,
     }),
     // The sheet lives beside the chat, not inside another sheet's portal, so it can present over it.
     dialog: control("action", { dialogOnly: true }),
@@ -215,22 +223,36 @@ export function ChatHeaderTools({
   dot,
   chat,
   showLabels = false,
+  size = "sm",
+  rowStyle,
   onOpenLearning,
   onOpenTranscript,
 }: Pick<ChatToolsProps, "data" | "dot" | "chat"> & {
   action: ReactNode;
   showLabels?: boolean;
+  /** Control size for the buttons; menu rows pass `md`. */
+  size?: "sm" | "md";
+  /** Row layout override, used to align menu rows with the sheet's left rail. */
+  rowStyle?: StyleProp<ViewStyle>;
   onOpenLearning(): void;
   onOpenTranscript(): void;
 }) {
   return (
     <>
       {action}
-      <ChatLearningButton chat={chat} showLabel={showLabels} onPress={onOpenLearning} />
+      <ChatLearningButton
+        chat={chat}
+        showLabel={showLabels}
+        size={size}
+        style={rowStyle}
+        onPress={onOpenLearning}
+      />
       <ChatTranscriptButton
         data={data}
         dot={dot}
         showLabel={showLabels}
+        size={size}
+        style={rowStyle}
         onPress={onOpenTranscript}
       />
     </>
@@ -241,18 +263,23 @@ export function ChatHeaderTools({
 export function ChatLearningButton({
   chat,
   showLabel = false,
+  size = "sm",
+  style,
   onPress,
 }: {
   chat: DotChat | null;
   showLabel?: boolean;
+  size?: "sm" | "md";
+  style?: StyleProp<ViewStyle>;
   onPress(): void;
 }) {
   const { t } = useBotsStrings();
   if (!chat) return null;
   return (
     <Button
-      size="sm"
+      size={size}
       variant="ghost"
+      style={style}
       leftIcon={LearningIcon}
       onPress={onPress}
       accessibilityLabel={t("Skills & learning")}
@@ -325,17 +352,22 @@ export function ChatTranscriptButton({
   data,
   dot,
   showLabel = false,
+  size = "sm",
+  style,
   onPress,
 }: Pick<ChatToolsProps, "data" | "dot"> & {
   showLabel?: boolean;
+  size?: "sm" | "md";
+  style?: StyleProp<ViewStyle>;
   onPress(): void;
 }) {
   const { project, serverId, visible, label } = useRoomTranscript(data, dot);
   if (!project || !serverId || !visible) return null;
   return (
     <Button
-      size="sm"
+      size={size}
       variant="ghost"
+      style={style}
       leftIcon={TranscriptIcon}
       onPress={onPress}
       accessibilityLabel={label}

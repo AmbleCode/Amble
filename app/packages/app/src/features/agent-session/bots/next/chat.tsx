@@ -15,7 +15,7 @@ import {
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useBotsStrings } from "../kit/strings";
-import { View } from "react-native";
+import { View, type StyleProp, type ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useFetchQuery } from "@/data/query";
 import { WindowControlsStrip } from "@/components/desktop/window-controls-strip";
@@ -445,6 +445,7 @@ function useChatExtras({
   setSelection,
   hideExportLabel,
   onMenuOpen,
+  menuRowStyle,
 }: {
   data: DotsData;
   dot: Dot;
@@ -453,6 +454,7 @@ function useChatExtras({
   setSelection(next: BotsConversationSelection): void;
   hideExportLabel?: boolean;
   onMenuOpen?: () => void;
+  menuRowStyle?: StyleProp<ViewStyle>;
 }) {
   const linkedChat = selection ? linkedChatOf(data, selection) : null;
   const showChat = useCallback(
@@ -470,6 +472,7 @@ function useChatExtras({
     openChat: showChat,
     hideExportLabel,
     onMenuOpen,
+    menuRowStyle,
   });
   // A Coordinator's model is the project's, not picked per chat.
   const coordinator = Boolean(coordinatedProject(data, dot.id));
@@ -523,6 +526,7 @@ function ChatMoreSheet({
           <Button
             size="md"
             variant="ghost"
+            style={styles.moreAction}
             leftIcon={WatchIcon}
             onPress={() => {
               watch.toggle();
@@ -539,6 +543,7 @@ function ChatMoreSheet({
           <Button
             size="md"
             variant="ghost"
+            style={styles.moreAction}
             leftIcon={FilesIcon}
             onPress={() => {
               watch.toggleFiles();
@@ -557,6 +562,8 @@ function ChatMoreSheet({
           dot={dot}
           chat={chat}
           showLabels
+          size="md"
+          rowStyle={styles.moreAction}
           onOpenLearning={onOpenLearning}
           onOpenTranscript={onOpenTranscript}
         />
@@ -850,6 +857,7 @@ export function BotsChat({
     setSelection,
     hideExportLabel: hideInlineLabels,
     onMenuOpen: closeMore,
+    menuRowStyle: styles.moreAction,
   });
   // A chat's pages belong to its own conversation; switching chats closes the sheets they opened.
   const linkedDraftId = linkedChat?.draftId ?? null;
@@ -1027,7 +1035,9 @@ const styles = StyleSheet.create((theme) => ({
   startDock: { marginTop: "auto" },
   // The Source row keeps clear space above the docked composer card.
   sourceHeader: { paddingBottom: theme.spacing[2] },
-  moreSheet: { gap: theme.spacing[2], padding: theme.spacing[3], alignItems: "flex-start" },
+  moreSheet: { gap: theme.spacing[2], alignItems: "flex-start" },
+  // Menu rows start on the sheet's content rail, like the visible header and the Workspace actions menu.
+  moreAction: { paddingHorizontal: 0 },
   nameNeeded: {
     flexDirection: "row",
     flexWrap: "wrap",

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { View, StyleSheet } from "react-native";
 import { KEYBOARD_STATUS, useBottomSheetInternal } from "@gorhom/bottom-sheet";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
@@ -40,6 +40,7 @@ export function SheetVisibleFrame({
   children,
   footer,
   safeAreaInset = "footer",
+  scopeRef,
 }: {
   children: ReactNode;
   footer?: ReactNode;
@@ -50,6 +51,8 @@ export function SheetVisibleFrame({
    * - `"none"`: caller owns safe-area clearance.
    */
   safeAreaInset?: "footer" | "frame" | "none";
+  /** The node that carries the sheet's web focus scope, covering its header and body. */
+  scopeRef?: Ref<View>;
 }) {
   const { bottom: safeAreaBottom } = useSafeAreaInsets();
   const { animatedDetentsState, animatedKeyboardState, animatedLayoutState, animatedPosition } =
@@ -86,7 +89,9 @@ export function SheetVisibleFrame({
   ]);
   return (
     <Animated.View style={[styles.frame, visibleStyle]}>
-      <View style={styles.body}>{children}</View>
+      <View ref={scopeRef} style={styles.body}>
+        {children}
+      </View>
       {footer}
     </Animated.View>
   );

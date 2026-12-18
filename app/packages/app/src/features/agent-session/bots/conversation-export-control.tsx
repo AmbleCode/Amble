@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { Text, View } from "react-native";
+import { Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { FilePlus2, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
@@ -8,9 +8,12 @@ import { useRetainedPanelActive } from "@/components/retained-panel";
 import { SelectField } from "@/components/ui/select-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useStableEvent } from "@/hooks/use-stable-event";
+import { buttonGlyph } from "./kit/components/icon";
 import type { DotChat } from "./model";
 import type { BotsConversationExportModel } from "./conversation-export";
 import { styles } from "./styles";
+
+const ExportIcon = buttonGlyph(FilePlus2);
 
 function exportLabel(
   text: string,
@@ -34,6 +37,8 @@ export function BotsConversationExportControl({
   openLibrary,
   showLabel,
   hideLabel,
+  size = "sm",
+  style,
   dialogOnly = false,
   renderDialog = true,
   onBeforeOpen,
@@ -50,6 +55,10 @@ export function BotsConversationExportControl({
   showLabel?: boolean;
   /** Hide the text label where the header has no room for it. */
   hideLabel?: boolean;
+  /** Control size; menu rows use `md` to line up with the rest of the sheet's actions. */
+  size?: "sm" | "md";
+  /** Button style override; menu rows remove the button's own horizontal padding. */
+  style?: StyleProp<ViewStyle>;
   /** Render only the sheet, for an always-mounted dialog host. */
   dialogOnly?: boolean;
   /** Leave the sheet to a separate dialog host when this is a menu button. */
@@ -271,9 +280,10 @@ export function BotsConversationExportControl({
   return (
     <>
       <Button
-        size="sm"
+        size={size}
         variant="ghost"
-        leftIcon={FilePlus2}
+        style={style}
+        leftIcon={ExportIcon}
         accessibilityLabel={t("Save to Space")}
         accessibilityHint={t("Prepares a page proposal for review")}
         disabled={!interactive}
