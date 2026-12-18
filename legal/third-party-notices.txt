@@ -5086,6 +5086,17 @@ adapt the device-local read marks and test cases from the desktop app, and
 unread-dot.tsx, use-bots-unread.ts and the Bots home faces show the dots and count
 them in the app badge. All are changed for Amble's Bot and project room ids. The MIT
 notice is reproduced below.
+HERMES CONDUIT ADAPTATIONS: BOT DIRECTORY — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-notifier (directory_store.py,
+directory_tool.py, dashboard/api/directory.py and tests/test_directory.py) and
+https://github.com/kaishi00/hermes-conduit-desktop (src/renderer/src/components/BotDirectoryPage.tsx,
+BotHolds.tsx, src/renderer/src/state/botDirectory.ts)
+Copyright (c) 2026 Hermes Conduit
+Amble's Bot directory follows the idea of a directory of what each Bot keeps, for
+people and for other Bots, from this project. Amble's implementation only lists
+titles and counts of what a Bot keeps, leaves out Hermes' who-can-see-it settings
+(ADR-0435 #9), and uses Amble's own knowledge store rather than a separate Conduit
+directory store. The MIT notice is reproduced below.
 
 MIT License
 
