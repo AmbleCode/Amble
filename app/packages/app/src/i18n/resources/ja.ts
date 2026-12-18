@@ -3121,7 +3121,7 @@ export const ja: TranslationResources = {
           off: "オフ",
         },
         descriptions: {
-          automatic: "バックグラウンドで更新を確認してダウンロードします",
+          automatic: "更新を確認し、ダウンロードとインストールを自動で行います",
           notify: "更新を確認しますが、選択したときだけダウンロードします",
           off: "自動で更新を確認しません。「確認」をクリックしたときだけ確認します",
         },

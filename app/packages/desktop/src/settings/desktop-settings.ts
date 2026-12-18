@@ -71,7 +71,7 @@ export interface DesktopSettingsStore {
 export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   releaseChannel: "stable",
   updates: {
-    // Default: download in the background, install only when the person chooses.
+    // Default: download in the background and install automatically when ready.
     mode: "automatic",
   },
   notifications: {

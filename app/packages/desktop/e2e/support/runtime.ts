@@ -120,6 +120,7 @@ declare global {
     __capturedDialogCall: ConfirmDialogCall | undefined;
     __capturedDialogOpenCalls: Array<Record<string, unknown> | undefined>;
     __capturedUpdateChecks?: Array<{ intent: unknown; releaseChannel: unknown }>;
+    __capturedUpdateInstalls?: Array<{ releaseChannel: unknown }>;
     __recordDesktopEditorOpen?: (input: DesktopEditorOpenRecord) => Promise<void>;
     __desktopDaemonStartRequested?: boolean;
   }
@@ -158,6 +159,7 @@ export async function installDesktopRuntime(
     const eventListeners = new Map<string, Set<(payload: unknown) => void>>();
     window.__desktopDaemonStartRequested = false;
     window.__capturedUpdateChecks = [];
+    window.__capturedUpdateInstalls = [];
 
     function emitDesktopEvent(event: string, payload: unknown) {
       const listeners = eventListeners.get(event);
@@ -321,6 +323,7 @@ export async function installDesktopRuntime(
         }
 
         if (command === "install_app_update") {
+          window.__capturedUpdateInstalls?.push({ releaseChannel: args?.releaseChannel });
           return installAppUpdate();
         }
 
@@ -451,20 +454,18 @@ export async function expectPendingUpdateCheckResult(page: Page, version: string
   await expect(page.getByRole("button", { name: "Update" })).toBeDisabled();
 }
 
-export async function expectReadyUpdateCheckResult(page: Page, version: string): Promise<void> {
-  const normalizedVersion = `v${version.replace(/^v/i, "")}`;
-  await expect(page.getByText(`Ready to install: ${normalizedVersion}`)).toBeVisible({
-    timeout: 15_000,
-  });
-  await expect(page.getByRole("button", { name: `Update to ${normalizedVersion}` })).toBeEnabled();
-}
-
 export async function clickInstallUpdate(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Install & restart" }).click();
 }
 
 export async function expectInstallInProgress(page: Page): Promise<void> {
   await expect(page.getByRole("button", { name: "Installing..." })).toBeVisible();
+}
+
+export async function expectUpdateInstalled(page: Page, timeout = 10_000): Promise<void> {
+  await expect
+    .poll(() => page.evaluate(() => window.__capturedUpdateInstalls?.length ?? 0), { timeout })
+    .toBe(1);
 }
 
 /**

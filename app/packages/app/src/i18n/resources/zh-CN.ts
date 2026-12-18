@@ -3048,7 +3048,7 @@ export const zhCN: TranslationResources = {
           off: "关闭",
         },
         descriptions: {
-          automatic: "在后台检查并下载更新",
+          automatic: "检查、下载并自动安装更新",
           notify: "检查更新，但仅在你选择时才下载",
           off: "从不自动检查，仅在点击检查时检查更新",
         },

@@ -3246,7 +3246,7 @@ export const en = {
           off: "Off",
         },
         descriptions: {
-          automatic: "Check and download updates in the background",
+          automatic: "Check, download, and install updates automatically",
           notify: "Check for updates, but only download when you choose",
           off: "Never check automatically. Only check when you click Check",
         },

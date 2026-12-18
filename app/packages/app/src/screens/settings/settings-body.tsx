@@ -581,7 +581,7 @@ function HostVersionRow({
   } else if (normalizedHost) {
     valueText = formatVersionWithPrefix(normalizedHost);
   } else {
-    valueText = "â€”";
+    valueText = "—";
   }
   return (
     <View style={[settingsStyles.row, showBorder && settingsStyles.rowBorder]}>

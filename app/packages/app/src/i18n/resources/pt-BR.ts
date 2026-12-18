@@ -3141,7 +3141,7 @@ export const ptBR: TranslationResources = {
           off: "Desativado",
         },
         descriptions: {
-          automatic: "Verificar e baixar atualizações em segundo plano",
+          automatic: "Verificar, baixar e instalar atualizações automaticamente",
           notify: "Verificar atualizações, mas baixar apenas quando você escolher",
           off: "Nunca verificar automaticamente. Verificar apenas ao clicar em Verificar",
         },

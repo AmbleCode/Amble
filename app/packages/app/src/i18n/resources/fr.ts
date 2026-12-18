@@ -3162,7 +3162,7 @@ export const fr: TranslationResources = {
           off: "Désactivé",
         },
         descriptions: {
-          automatic: "Vérifier et télécharger les mises à jour en arrière-plan",
+          automatic: "Vérifier, télécharger et installer automatiquement les mises à jour",
           notify: "Vérifier les mises à jour, mais ne télécharger que lorsque vous choisissez",
           off: "Ne jamais vérifier automatiquement. Vérifier uniquement sur clic sur Vérifier",
         },
