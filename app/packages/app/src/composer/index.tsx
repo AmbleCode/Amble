@@ -2341,7 +2341,7 @@ function ComposerContentImpl({
     (text: string, outgoingAttachments: ComposerAttachment[]) =>
       tags.intercept({
         text,
-        hasAttachments: outgoingAttachments.length > 0,
+        attachments: outgoingAttachments,
         acceptDraft: captureDraftAcceptance(text, outgoingAttachments),
         setError: setSendError,
         setSending: setIsProcessing,

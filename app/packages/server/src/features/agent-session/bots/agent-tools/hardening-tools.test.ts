@@ -1,8 +1,9 @@
 import { expect, test, vi } from "vitest";
-import { mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { createChordsBotHardening } from "./hardening.js";
 import { BotsAgentSetupService } from "./setup.js";
@@ -60,6 +61,8 @@ function fixture(
   let currentRun: (agentId: string) => string = () => "run-1";
   const raised: string[] = [];
   const sent: string[] = [];
+  const sentAttachments: Array<readonly UploadedFileAttachment[]> = [];
+  const paseoHome = mkdtempSync(path.join(tmpdir(), "chords-hardening-"));
   const notices: {
     caller: string;
     child: string;
@@ -87,7 +90,7 @@ function fixture(
     },
   );
   const hardening = createChordsBotHardening({
-    paseoHome: mkdtempSync(path.join(tmpdir(), "chords-hardening-")),
+    paseoHome,
     env,
     readIsolationPreference: async () => undefined,
     provisionHostWorkspace: async ({ botId }) => ({ workspaceId: `ws-${botId}` }),
@@ -108,9 +111,10 @@ function fixture(
       raised.push(request.question);
     },
     currentRunId: (id) => currentRun(id),
-    sendPrompt: async ({ prompt }) => {
+    sendPrompt: async ({ prompt, attachments }) => {
       if (options.failSend) throw new Error("dispatch failed");
       sent.push(prompt);
+      sentAttachments.push(attachments ?? []);
     },
     ...(options.noNotice ? {} : { subscribeFinish }),
     announce: async () => {},
@@ -162,6 +166,8 @@ function fixture(
     hardening,
     raised,
     sent,
+    sentAttachments,
+    paseoHome,
     notices,
     subscribeFinish,
     register,
@@ -302,6 +308,99 @@ test("handoff delivers within host caps and refuses past the per-run cap", async
   await expect(handoff.handler({ targetAgentId: "bot-b", task: "Four" }, {})).rejects.toThrow(
     "BOT_HANDOFF_RUN_CAP_EXCEEDED",
   );
+});
+
+test("handoff carries Bot-supplied files into the addressed conversation", async () => {
+  const f = fixture();
+  const handoff = f.register({ callerAgentId: "bot-a", agentSchemas: true }).get("handoff_to_bot")!;
+  const png = Buffer.from("iVBORw0KGgo=", "base64");
+  const result = await handoff.handler(
+    {
+      targetAgentId: "bot-b",
+      task: "Review the attached report and screenshot",
+      attachments: [
+        {
+          fileName: "report.md",
+          mimeType: "text/markdown",
+          content: "# Report\nAll good.",
+        },
+        {
+          fileName: "screen shot.png",
+          mimeType: "image/png",
+          encoding: "base64",
+          content: png.toString("base64"),
+        },
+      ],
+    },
+    {},
+  );
+  expect(result.structuredContent).toMatchObject({ outcome: "handed_off" });
+  expect(f.sent[0]).toContain("Attachments: report.md, screen shot.png");
+  const files = f.sentAttachments[0]!;
+  expect(files).toHaveLength(2);
+  expect(files[0]).toMatchObject({
+    type: "uploaded_file",
+    fileName: "report.md",
+    mimeType: "text/markdown",
+    size: 18,
+  });
+  expect(files[1]).toMatchObject({
+    type: "uploaded_file",
+    role: "image",
+    fileName: "screen shot.png",
+    mimeType: "image/png",
+    size: png.byteLength,
+  });
+  for (const file of files) {
+    expect(file.path.startsWith(path.join(f.paseoHome, "uploads"))).toBe(true);
+    expect(existsSync(file.path)).toBe(true);
+  }
+  expect(readFileSync(files[0]!.path, "utf8")).toBe("# Report\nAll good.");
+  expect(readFileSync(files[1]!.path).equals(png)).toBe(true);
+});
+
+test("handoff refuses an unsupported or invalid attachment without sending or counting a hop", async () => {
+  const f = fixture();
+  const handoff = f.register({ callerAgentId: "bot-a", agentSchemas: true }).get("handoff_to_bot")!;
+  await expect(
+    handoff.handler(
+      {
+        targetAgentId: "bot-b",
+        task: "Take this",
+        attachments: [{ fileName: "script.svg", mimeType: "image/svg+xml", content: "<svg/>" }],
+      },
+      {},
+    ),
+  ).rejects.toThrow("BOT_HANDOFF_ATTACHMENT_REJECTED");
+  await expect(
+    handoff.handler(
+      {
+        targetAgentId: "bot-b",
+        task: "Take this",
+        attachments: [
+          {
+            fileName: "bad.bin",
+            mimeType: "text/plain",
+            encoding: "base64",
+            content: "not base64!",
+          },
+        ],
+      },
+      {},
+    ),
+  ).rejects.toThrow("BOT_HANDOFF_ATTACHMENT_REJECTED");
+  expect(f.sent).toEqual([]);
+  // Nothing was delivered, so the allowed hop was not consumed and a valid retry succeeds.
+  const ok = await handoff.handler(
+    {
+      targetAgentId: "bot-b",
+      task: "Take this",
+      attachments: [{ fileName: "notes.txt", mimeType: "text/plain", content: "ok" }],
+    },
+    {},
+  );
+  expect(ok.structuredContent).toMatchObject({ outcome: "handed_off" });
+  expect(f.sent).toHaveLength(1);
 });
 
 test("BOT_HANDOFF_MAX_DEPTH=0 disables handoff", async () => {

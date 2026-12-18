@@ -359,6 +359,8 @@ function projectAgentMessage(
             ...(source.title ? { title: source.title } : {}),
           },
           text: message.text,
+          ...(item.images?.length ? { images: item.images } : {}),
+          ...(item.attachments?.length ? { attachments: item.attachments } : {}),
         },
         name: "agent_message",
         status: "completed",

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { InitialPromptHold } from "../../features/queueing/agent-limit/index.js";
-import type { PromptTaskMode } from "@getpaseo/protocol/messages";
+import type { AgentAttachment, PromptTaskMode } from "@getpaseo/protocol/messages";
 import {
   CONNECTED_ACCOUNTS_CHAT_DENIED,
   mayReachChat,
@@ -7501,6 +7501,7 @@ export class AgentManager {
       await this.recordSubmittedPrompt(agent, prompt, options.clientMessageId, "accepted", {
         taskMode: options.taskMode,
         uploadedImages: options.uploadedImages,
+        submittedAttachments: options.submittedAttachments,
       });
       this.emitState(agent);
     }
@@ -7740,6 +7741,7 @@ export class AgentManager {
                 messageId: options.clientMessageId,
                 taskMode: options.taskMode,
                 uploadedImages: options.uploadedImages,
+                submittedAttachments: options.submittedAttachments,
               },
             );
           }
@@ -7802,6 +7804,7 @@ export class AgentManager {
             {
               messageId: options.clientMessageId,
               uploadedImages: options.uploadedImages,
+              submittedAttachments: options.submittedAttachments,
             },
           );
         }
@@ -8398,6 +8401,7 @@ export class AgentManager {
             turnId,
             taskMode: options.taskMode,
             uploadedImages: options.uploadedImages,
+            submittedAttachments: options.submittedAttachments,
             providerMessageId:
               stagedSubmittedPromptEcho?.item.type === "user_message"
                 ? stagedSubmittedPromptEcho.item.messageId
@@ -8634,6 +8638,7 @@ export class AgentManager {
             admission.providerMessageId,
             options?.taskMode,
             options?.uploadedImages,
+            options?.submittedAttachments,
           );
           await this.persistSnapshot(agent);
         }
@@ -8807,6 +8812,7 @@ export class AgentManager {
                 admission.providerMessageId,
                 options?.taskMode,
                 options?.uploadedImages,
+                options?.submittedAttachments,
               );
             }
             return admission;
@@ -9042,6 +9048,7 @@ export class AgentManager {
     providerMessageId: string | undefined,
     taskMode?: PromptTaskMode,
     uploadedImages?: readonly UploadedImage[],
+    submittedAttachments?: readonly AgentAttachment[],
   ): Promise<void> {
     if (!clientMessageId) {
       return;
@@ -9052,6 +9059,7 @@ export class AgentManager {
       turnId: expectedTurnId,
       ...(providerMessageId ? { providerMessageId } : {}),
       ...(uploadedImages?.length ? { uploadedImages } : {}),
+      ...(submittedAttachments?.length ? { submittedAttachments } : {}),
     });
     this.emitState(agent);
   }
@@ -12663,6 +12671,7 @@ export class AgentManager {
       turnId?: string;
       taskMode?: PromptTaskMode;
       uploadedImages?: readonly UploadedImage[];
+      submittedAttachments?: readonly AgentAttachment[];
     },
   ): Promise<void> {
     // The row shows the prompt's own inline images, with the uploaded file's identity when known.
@@ -12679,7 +12688,7 @@ export class AgentManager {
         : image;
     });
     // Prompt blocks carry exactly the attachment shapes a user row records.
-    const attachments = (
+    const promptAttachments = (
       typeof prompt === "string"
         ? []
         : prompt.filter(
@@ -12687,6 +12696,18 @@ export class AgentManager {
               block.type !== "image" && "mimeType" in block && !isProviderSwitchHandoff(block),
           )
     ) as Extract<AgentTimelineItem, { type: "user_message" }>["attachments"];
+    const submitted = options?.submittedAttachments ?? [];
+    const attachments =
+      submitted.length > 0
+        ? [
+            ...new Map(
+              [...(promptAttachments ?? []), ...submitted].map((attachment) => [
+                JSON.stringify(attachment),
+                attachment,
+              ]),
+            ).values(),
+          ]
+        : promptAttachments;
     const items = projectAgentMessages({
       type: "user_message",
       text: submittedPromptText(prompt),

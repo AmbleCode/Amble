@@ -2976,7 +2976,6 @@ edc341b9f0d1033790b6d171409f281098c30dc43c8de8b07af7a677d5a61508  app/packages/p
 e641ef28f724978c1a81a6fe70952c369f052703862add0c15cc88fb8a74ec82  app/packages/protocol/src/addresses.ts
 79a11ac7b7d3f0ef9a1991bd570428d9ba89ad9eb2a62b30d73e5df3a6d1fb9f  app/packages/protocol/src/agent-feature-schemas.test.ts
 f36ea26a5c64c9fa8848fc1ce65cecdb4e29f37480e3c70cc31e5468f1a600c0  app/packages/protocol/src/agent-lifecycle.ts
-66ffdf899d2863c021416d43234954e8f54a31e40ce5c6b1bd6af37d2a86288b  app/packages/protocol/src/agent-message.ts
 3d3fccbc6b2477af0d7b59587da513d637840949deaa57b6aafb020d627b4778  app/packages/protocol/src/agent-profile.ts
 8dfb6cac504aea88706aed33367e517739dcf5ac770d5d7740564875008e4ee2  app/packages/protocol/src/agent-state-bucket.ts
 4f892d73b3f3c1f80e1e78711f9cffd792fcf262afb3c0ea40e3e0ce163e5ebc  app/packages/protocol/src/agent-title-limits.ts

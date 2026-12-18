@@ -21,6 +21,9 @@ describe("handing a chat to another Bot", () => {
       "(I handed this over from another chat.)\n\nDraft it",
     );
     expect(handoffMessage("x", "  space   here  ")).toContain('"space here"');
+    expect(handoffMessage("", "Launch chat")).toBe(
+      '(I handed this over from my chat "Launch chat".)',
+    );
   });
 
   it("shows a note as one line, or nothing", () => {
@@ -33,18 +36,22 @@ describe("handing a chat to another Bot", () => {
   });
 
   it("refuses what cannot be handed off, with the reason", () => {
-    expect(handoffRefusal({ text: "x", hasAttachments: true, targetName: "Ada" })).toEqual({
-      key: "delegateAttachments",
-    });
     expect(handoffRefusal({ text: "   ", hasAttachments: false, targetName: "Ada" })).toEqual({
       key: "delegateNeedsBody",
     });
+    expect(handoffRefusal({ text: "   ", hasAttachments: true, targetName: "Ada" })).toBeNull();
     expect(handoffRefusal({ text: "for @Ada", hasAttachments: false, targetName: "Ada" })).toEqual({
       key: "delegateTags",
       name: "Ada",
     });
     expect(
       handoffRefusal({ text: "Draft it", hasAttachments: false, targetName: "Ada" }),
+    ).toBeNull();
+  });
+
+  it("allows handoffs with attachments", () => {
+    expect(
+      handoffRefusal({ text: "Draft it", hasAttachments: true, targetName: "Ada" }),
     ).toBeNull();
   });
 });

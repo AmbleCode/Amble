@@ -17,7 +17,11 @@ notification and Activity "Needs your input" owners. It records `escalated` or
 
 ## Handoff (`handoff-policy.ts`, `handoff-service.ts`)
 
-Model supplies `{targetAgentId, task, constraints?, expectedAnswerShape?}` only. The host owns:
+Model supplies `{targetAgentId, task, constraints?, expectedAnswerShape?, attachments?}` only. The
+optional files are inline content (text or base64): up to eight accepted image, PDF, Office or
+text files, 8 MB each and 16 MB total, stored under the host's uploads root and delivered as the
+addressed bot's message attachments. The host never reads a path on the sender's computer for a
+handoff. The host owns:
 the target allowlist (`BotHandoffPolicy.allowedTargetAgentIds`), `maxDepth`
 (`BOT_HANDOFF_MAX_DEPTH`, 0 disables, parse with `parseBotHandoffMaxDepth`), `maxPerRun`,
 asker identity (stamped into `BotHandoffEnvelope`), depth, and reply location (the addressed

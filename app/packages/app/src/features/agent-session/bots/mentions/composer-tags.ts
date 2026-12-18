@@ -9,6 +9,7 @@ import { create } from "zustand";
 import { useShallow } from "zustand/shallow";
 import { useTranslation } from "react-i18next";
 import { generateMessageId } from "@/types/stream";
+import type { ComposerAttachment } from "@/attachments/types";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { dotsRepository } from "../device-store";
@@ -16,7 +17,7 @@ import { tx } from "../review-delegate";
 import { useBotMentions } from "./context";
 import { handoffMessage, handoffRefusal } from "./delegate";
 import { clearDelegateTarget, readDelegateTarget } from "./delegate-store";
-import { deliverTags, taggedMessage, type TagDelivery } from "./deliver";
+import { deliverTags, taggedMessage, type TagClient, type TagDelivery } from "./deliver";
 import { botOfSource, tagTargets, type TagAgent, type TagSource } from "./targets";
 import { extractTags, type TagTarget } from "./tags";
 
@@ -134,11 +135,26 @@ function chatTitle(source: TagSource): string | null {
 
 export interface TaggedSubmit {
   text: string;
-  hasAttachments: boolean;
+  /** Attachments chosen in this composer, sent with the handoff under the person's own host authority. */
+  attachments: readonly ComposerAttachment[];
   /** Clears exactly the submitted draft, once every tagged chat has it. */
   acceptDraft(): void;
   setError(message: string | null): void;
   setSending(sending: boolean): void;
+}
+
+/** A short line for a receipt or a message with no text but with attachments. */
+function attachmentSummary(attachments: readonly ComposerAttachment[]): string {
+  const nameOf = (attachment: ComposerAttachment): string | null => {
+    if (attachment.kind === "image") return attachment.metadata.fileName ?? null;
+    if (attachment.kind === "file") return attachment.attachment.fileName;
+    if (attachment.kind === "workspace_file") return attachment.path.split(/[\\/]/).pop() ?? null;
+    if (attachment.kind === "agent_attachment" && attachment.attachment.type === "uploaded_file")
+      return attachment.attachment.fileName;
+    return null;
+  };
+  const names = attachments.map(nameOf).filter((name): name is string => Boolean(name));
+  return names.length === 1 ? names[0]! : `${attachments.length} attachments`;
 }
 
 /**
@@ -160,6 +176,7 @@ export function useComposerTags(input: TagSource & { enabled: boolean }) {
       shown: string,
       via: TagReceipt["via"],
       submit: TaggedSubmit,
+      attachments: readonly ComposerAttachment[],
       onSent?: () => void,
     ) => {
       if (inFlight.current) return;
@@ -169,7 +186,9 @@ export function useComposerTags(input: TagSource & { enabled: boolean }) {
       void deliverTags({
         targets,
         text,
-        getClient: (id) => getHostRuntimeStore().getClient(id),
+        attachments,
+        sourceServerId: source.serverId,
+        getClient: (id) => getHostRuntimeStore().getClient(id) as TagClient | null | undefined,
         messageId: (target) => {
           const key = `${target.serverId}:${target.agentId}\n${text}`;
           const id = messageIds.current.get(key) ?? generateMessageId();
@@ -198,44 +217,59 @@ export function useComposerTags(input: TagSource & { enabled: boolean }) {
     },
     [],
   );
-  const intercept = useCallback(
-    (submit: TaggedSubmit): boolean => {
-      if (!enabled) return false;
-      const source = { serverId, agentId };
-      // A chosen hand-off target sends this exactly once, to that Bot, as the person's message.
-      const delegate = readDelegateTarget(source);
-      if (delegate) {
-        const refusal = handoffRefusal({
-          text: submit.text,
-          hasAttachments: submit.hasAttachments,
-          targetName: delegate.name,
-        });
-        if (refusal) {
-          submit.setError(tx(t, refusal.key, refusal.name ? { name: refusal.name } : undefined));
-          return true;
-        }
-        if (delegate.serverId && delegate.agentId) {
-          deliver(
-            source,
-            [{ ...delegate, serverId: delegate.serverId, agentId: delegate.agentId }],
-            handoffMessage(submit.text.trim(), chatTitle(source)),
-            submit.text.trim(),
-            "delegate",
-            submit,
-            () => clearDelegateTarget(source),
-          );
-          return true;
-        }
-        // In Bots, a Bot without a chat opens its own composer with the message ready.
-        if (router && delegate.botId) {
-          submit.setError(null);
-          submit.acceptDraft();
-          router.route(delegate.botId, submit.text.trim());
-          return true;
-        }
-        submit.setError(tx(t, "delegateNoChat", { name: delegate.name }));
+  const interceptDelegate = useCallback(
+    (
+      source: TagSource,
+      delegate: NonNullable<ReturnType<typeof readDelegateTarget>>,
+      submit: TaggedSubmit,
+      attachments: readonly ComposerAttachment[],
+    ): boolean => {
+      const hasAttachments = attachments.length > 0;
+      const refusal = handoffRefusal({
+        text: submit.text,
+        hasAttachments,
+        targetName: delegate.name,
+      });
+      if (refusal) {
+        submit.setError(tx(t, refusal.key, refusal.name ? { name: refusal.name } : undefined));
         return true;
       }
+      if (delegate.serverId && delegate.agentId) {
+        deliver(
+          source,
+          [{ ...delegate, serverId: delegate.serverId, agentId: delegate.agentId }],
+          handoffMessage(submit.text.trim(), chatTitle(source)),
+          submit.text.trim() || attachmentSummary(attachments),
+          "delegate",
+          submit,
+          attachments,
+          () => clearDelegateTarget(source),
+        );
+        return true;
+      }
+      // In Bots, a Bot without a chat opens its own composer with the message ready.
+      if (router && delegate.botId && !hasAttachments) {
+        submit.setError(null);
+        submit.acceptDraft();
+        router.route(delegate.botId, submit.text.trim());
+        return true;
+      }
+      submit.setError(
+        hasAttachments
+          ? `${delegate.name} has no chat yet. Open ${delegate.name} in Bots, send a first message, then hand off with attachments.`
+          : tx(t, "delegateNoChat", { name: delegate.name }),
+      );
+      return true;
+    },
+    [deliver, router, t],
+  );
+
+  const interceptTags = useCallback(
+    (
+      source: TagSource,
+      submit: TaggedSubmit,
+      attachments: readonly ComposerAttachment[],
+    ): boolean => {
       if (!submit.text.includes("@")) return false;
       const found = extractTags(submit.text, readTagTargets(source));
       if (found.ambiguous) {
@@ -246,13 +280,7 @@ export function useComposerTags(input: TagSource & { enabled: boolean }) {
       }
       if (!found.tags.length) return false;
       const names = found.tags.map((tag) => tag.name).join(", ");
-      if (submit.hasAttachments) {
-        submit.setError(
-          `Tagged messages are text only. Remove the attachments to send to ${names}. Nothing was sent.`,
-        );
-        return true;
-      }
-      if (!found.body) {
+      if (!found.body && attachments.length === 0) {
         submit.setError(`Add a message for ${names}. Nothing was sent.`);
         return true;
       }
@@ -264,7 +292,7 @@ export function useComposerTags(input: TagSource & { enabled: boolean }) {
       if (ready.length !== found.tags.length) {
         const waiting = found.tags.find((tag) => !tag.agentId)!;
         // In Bots, one Bot without a chat opens its own composer with the message ready.
-        if (router && found.tags.length === 1 && waiting.botId) {
+        if (router && found.tags.length === 1 && waiting.botId && attachments.length === 0) {
           submit.setError(null);
           submit.acceptDraft();
           router.route(waiting.botId, found.body);
@@ -279,13 +307,26 @@ export function useComposerTags(input: TagSource & { enabled: boolean }) {
         source,
         ready,
         taggedMessage(found.body, chatTitle(source)),
-        found.body,
+        found.body || attachmentSummary(attachments),
         "tag",
         submit,
+        attachments,
       );
       return true;
     },
-    [enabled, serverId, agentId, router, t, deliver],
+    [deliver, router],
+  );
+
+  const intercept = useCallback(
+    (submit: TaggedSubmit): boolean => {
+      if (!enabled) return false;
+      const source = { serverId, agentId };
+      // A chosen hand-off target sends this exactly once, to that Bot, as the person's message.
+      const delegate = readDelegateTarget(source);
+      if (delegate) return interceptDelegate(source, delegate, submit, submit.attachments);
+      return interceptTags(source, submit, submit.attachments);
+    },
+    [enabled, serverId, agentId, interceptDelegate, interceptTags],
   );
   return { intercept };
 }

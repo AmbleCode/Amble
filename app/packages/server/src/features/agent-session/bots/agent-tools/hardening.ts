@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
 import {
   BotEscalationService,
   BotHandoffChain,
@@ -24,6 +25,7 @@ import {
 } from "../bot-isolation/index.js";
 import { FileBotsRunAuditPersistence, BotsRunAuditService } from "../run-audit/index.js";
 import { BotCallRequestService } from "../call-request/index.js";
+import { writeUploadedFile } from "../../../../server/file-upload/index.js";
 
 /** Default hops allowed in one handoff chain. `BOT_HANDOFF_MAX_DEPTH=0` turns handoff off. */
 export const DEFAULT_BOT_HANDOFF_MAX_DEPTH = 1;
@@ -112,7 +114,13 @@ export interface ChordsBotHardeningDeps {
     task: string;
   }): Promise<unknown>;
   /** Existing agent-send path (`sendPromptToAgent`). */
-  sendPrompt(input: { askerAgentId: string; targetAgentId: string; prompt: string }): Promise<void>;
+  sendPrompt(input: {
+    askerAgentId: string;
+    targetAgentId: string;
+    prompt: string;
+    /** Files already stored in the host upload store for this handoff. */
+    attachments?: readonly UploadedFileAttachment[];
+  }): Promise<void>;
   /**
    * Optional durable completion notice for a handoff. The host supplies it from the existing
    * finish-subscription owner, so the asking bot gets the target's result instead of polling.
@@ -181,11 +189,17 @@ const NO_RUNTIME: BotComputeRuntimePort = {
 };
 
 function formatHandoffPrompt(envelope: BotHandoffEnvelope): string {
+  const files = envelope.attachments ?? [];
   return [
     `Handoff from ${envelope.askerName ?? "another Bot"} (agent ${envelope.askerAgentId}, hop ${envelope.depth}).`,
     `Task: ${envelope.task}`,
     ...(envelope.constraints ? [`Constraints: ${envelope.constraints}`] : []),
     ...(envelope.expectedAnswerShape ? [`Answer as: ${envelope.expectedAnswerShape}`] : []),
+    ...(files.length > 0
+      ? [
+          `Attachments: ${files.map((file) => file.fileName).join(", ")} (attached to this message).`,
+        ]
+      : []),
     "Reply in your own conversation. Ask the person if you are unsure.",
   ].join("\n");
 }
@@ -363,6 +377,18 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
       return assignments.get(assignmentKey(asker, target)) ?? null;
     },
     async deliver(targetAgentId, envelope, reuse) {
+      const attachments: UploadedFileAttachment[] = [];
+      for (const attachment of envelope.attachments ?? []) {
+        attachments.push(
+          await writeUploadedFile({
+            paseoHome: deps.paseoHome,
+            fileName: attachment.fileName,
+            mimeType: attachment.mimeType,
+            bytes: attachment.bytes,
+            ...(attachment.mimeType.startsWith("image/") ? { role: "image" as const } : {}),
+          }),
+        );
+      }
       const auditRunId = await audit.startRun({
         botId: targetAgentId,
         initiator: { kind: "handoff", sourceId: envelope.askerAgentId },
@@ -396,6 +422,7 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
           askerAgentId: envelope.askerAgentId,
           targetAgentId,
           prompt: formatHandoffPrompt(envelope),
+          ...(attachments.length > 0 ? { attachments } : {}),
         });
       } catch (error) {
         await finish?.reject().catch(() => undefined);
