@@ -5143,6 +5143,17 @@ the report_* actions in bot-knowledge.ts and reports-inbox.tsx) adapts the feed 
 report model, unread marks, control-character stripping and the bot_feeds read tool
 from this project, changed for Amble's host JSON store and ordinary cards. The MIT
 notice is reproduced below.
+HERMES CONDUIT ADAPTATIONS: CONNECTOR EVENTS IN A BOT CHAT — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-notifier (revision e3a0af4,
+event_routes.py, event_routes_store.py, event_routes_tool.py and
+tests/test_event_routes.py) and https://github.com/kaishi00/hermes-conduit-desktop
+(src/renderer/src/components/BotEvents.tsx and state/connectorEvents.ts)
+Copyright (c) 2026 Hermes Conduit
+Amble's connector events in a Bot chat (app/packages/server/src/features/agent-session/bots/connector-events/,
+the connector_* actions in bot-knowledge.ts, connector_event_rules in knowledge/tools.ts,
+and connector-events-panel.tsx) adapts the rule store, untrusted outside-content framing,
+deduplication, rate limit and Edit Bot > Events panel from this project, changed for Amble's
+host JSON store and channel/Slack admission. The MIT notice is reproduced below.
 
 MIT License
 

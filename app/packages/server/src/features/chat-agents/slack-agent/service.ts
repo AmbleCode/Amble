@@ -60,6 +60,8 @@ export interface SlackAgentDependencies {
    * prompt is offered and the turn runs exactly as before.
    */
   prompts?: { broker: ChannelPromptBroker; apps: SlackPromptApps };
+  /** Called once when a non-stop inbound Slack message job is admitted. Never blocks a reply. */
+  onAdmittedMessage?(job: SlackInboundJob): void;
 }
 interface Active {
   connectionId: string;
@@ -710,6 +712,9 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
       let conversation = (await store.load()).conversations[threadKey];
       if (await handleJobControl(connection, revision, job, identity, threadKey, run, conversation))
         return;
+      if (deps.onAdmittedMessage) {
+        Promise.resolve(deps.onAdmittedMessage(job)).catch(() => undefined);
+      }
       if (!conversation) {
         if (Object.keys((await store.load()).conversations).length >= MAX_SLACK_CONVERSATIONS)
           throw new SlackHostError("SLACK_CONVERSATION_LIMIT");

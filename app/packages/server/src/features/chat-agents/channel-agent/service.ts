@@ -310,6 +310,8 @@ export function createChannelAgentService(rawDeps: {
       botSender: boolean;
     }): Promise<{ context: string | undefined; end(): void }>;
   };
+  /** Called once when a non-stop inbound message is admitted. Never blocks a reply. */
+  onAdmittedMessage?(message: ChannelInboundMessage): void;
 }) {
   // A diagnostic is a fixed code by design; the shared redactor is the backstop so a future
   // caller that passes text cannot leak a credential into the host log.
@@ -995,6 +997,9 @@ ${withIntents.text}`,
     if (isStop) {
       await stopActiveRun(threadKey, receiptKey, message.userId);
       return;
+    }
+    if (deps.onAdmittedMessage) {
+      Promise.resolve(deps.onAdmittedMessage(message)).catch(() => undefined);
     }
     queued++;
     const previous = tails.get(threadKey) ?? Promise.resolve();
