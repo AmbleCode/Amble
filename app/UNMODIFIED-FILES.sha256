@@ -1984,11 +1984,11 @@ ccfd02407072ed8e160917ccdaf1bd21fb0aa2eafa2c580fa2c928373a2c119d  app/packages/a
 fb4ba914cf4da6896e6b990644511690306b2234d47e984c85b5eefea00185d1  app/packages/app/src/plugins/command-center/contributions.test.ts
 73603613e4d4eda2af28cc345a96dccd0040585325f31477a6612002a651d8e9  app/packages/app/src/plugins/command-center/contributions.ts
 8172f9bd28bf4097ad3c0013fbc41787fadf9dd6718baee0377f20bc2bc47680  app/packages/app/src/plugins/command-center/registration.tsx
+794fc95969c8a54448242756cde41db9f4a8b2083f8641970bfb8cf7e589b945  app/packages/app/src/plugins/composer-items/index.browser.test.tsx
 188135c18b4eb2cb1cd5f2b76f405f2766128ed400bc3c4bd54cfe5d20cae5e1  app/packages/app/src/plugins/composer-items/index.tsx
 9e2cb383915739a6b45be9c33d9d51aa72233a2f6ccf6fd351b7d85970e57ab9  app/packages/app/src/plugins/composer-items/model.test.ts
-8b1da262585cefd612af4c1666fab4193188478d67b0613da4c2c8cce162bebe  app/packages/app/src/plugins/composer-items/model.ts
+d1aed4d19e552a9e8b460d9a3e8c5bbb285334bf194efc30ad76ff41f679b961  app/packages/app/src/plugins/composer-items/model.ts
 4792834540757f57aebc7e2b8dc520183dce6e25d997fcef5aa69a99188475cd  app/packages/app/src/plugins/composer-items/source.test.ts
-ebe29a1e10d0bf28cad5b95a8ca4c5c070efa37a2f948dc8fad9af6ae30e87f5  app/packages/app/src/plugins/composer-items/source.ts
 f287132e74ce633822b2be27cc7c580f804b7334b19623e2ee4d54b9109dba48  app/packages/app/src/plugins/composer-pill-items/frame.ts
 f81d6694d1a24942e57cbd26dfdb0fa4d464f4156c49ef2eed76c691c26c5dc9  app/packages/app/src/plugins/composer-pill-items/index.tsx
 5bd16c55ae9d651f131a6faa7a0c81e691d2897e6f502ba420095d0db2b3c0ec  app/packages/app/src/plugins/composer-pill-items/kit.tsx
