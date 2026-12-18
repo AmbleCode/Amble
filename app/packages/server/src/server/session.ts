@@ -12292,13 +12292,18 @@ export class Session {
   private async createPaseoWorktree(
     input: CreatePaseoWorktreeInput,
   ): Promise<CreatePaseoWorktreeResult> {
-    const result = await createPaseoWorktree(input, {
-      lifecycle: this.pluginRuntime,
-      worktreeManagers: this.pluginRuntime,
-      github: this.github,
-      workspaceGitService: this.workspaceGitService,
-      workspaceProvisioning: this.workspaceProvisioning,
-    });
+    const configuredDirectory = this.daemonConfigStore.get().worktreeDirectory?.trim() || undefined;
+    const worktreeDirectory = input.worktreeDirectory ?? configuredDirectory;
+    const result = await createPaseoWorktree(
+      worktreeDirectory ? { ...input, worktreeDirectory } : input,
+      {
+        lifecycle: this.pluginRuntime,
+        worktreeManagers: this.pluginRuntime,
+        github: this.github,
+        workspaceGitService: this.workspaceGitService,
+        workspaceProvisioning: this.workspaceProvisioning,
+      },
+    );
     void Promise.all([
       this.gitMutation.notifyGitMutation(input.cwd, "create-worktree"),
       this.gitMutation.notifyGitMutation(result.worktree.worktreePath, "create-worktree"),
@@ -13569,6 +13574,9 @@ export class Session {
       title: request.title,
       metadata: request.metadata,
       ...(await this.workspaceBackgroundIntent(request.background, request.callerAgentId)),
+      ...(this.daemonConfigStore.get().worktreeDirectory?.trim()
+        ? { worktreeDirectory: this.daemonConfigStore.get().worktreeDirectory }
+        : {}),
     });
 
     const descriptor = await this.describeCreatedWorktreeWorkspace(result);

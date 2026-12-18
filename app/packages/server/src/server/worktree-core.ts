@@ -58,6 +58,7 @@ export interface CreateWorktreeCoreInput {
   firstAgentContext?: FirstAgentContext;
   paseoHome?: string;
   worktreesRoot?: string;
+  worktreeDirectory?: string;
 }
 
 export interface CreateWorktreeCoreDeps {
@@ -142,6 +143,7 @@ async function createWorktreeAtRepositoryRoot(
     paseoHome: input.paseoHome,
     worktreesRoot: input.worktreesRoot,
     worktreeSlug: normalizedSlug,
+    worktreeDirectory: input.worktreeDirectory,
   });
   const { stdout: sourceRoot } = await runGitCommand(["rev-parse", "--show-toplevel"], {
     cwd: input.cwd,
@@ -182,6 +184,7 @@ async function createWorktreeAtRepositoryRoot(
       preparedBranchOff,
       paseoHome: input.paseoHome,
       worktreesRoot: input.worktreesRoot,
+      worktreeDirectory: input.worktreeDirectory,
     }));
   if (untrustedSource) {
     await setPaseoWorktreeUntrustedSource(createdWorktree.worktreePath, untrustedSource);
