@@ -162,6 +162,7 @@ import {
   createComputerUseRoutes,
   createBotComputerAccess,
   listBotComputerChoices,
+  TalkService,
   type AppAccessEvent,
 } from "../features/safety/computer-use/index.js";
 import {
@@ -1341,6 +1342,7 @@ async function assemblePaseoDaemon({
     agentRecords: () => ({ live: agentManager, saved: agentStorage }),
     logger,
   });
+  const computerUseTalk = new TalkService({ service: computerUse });
 
   const downloadTokenTtlMs = config.downloadTokenTtlMs ?? 60000;
 
@@ -1893,6 +1895,7 @@ async function assemblePaseoDaemon({
         }),
       onBotSwitchedOff: (agentId) => computerUse.withdrawAgentAccess(agentId),
       saveSettings: (settings) => daemonConfigStore.saveComputerUse(settings),
+      talk: computerUseTalk,
     }),
   );
   app.use(

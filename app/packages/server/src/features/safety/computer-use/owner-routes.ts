@@ -5,6 +5,7 @@ import { discoverInstalledApps } from "./app-discovery.js";
 import { MAX_ALLOWED_APPS, MAX_APP_NAME_LENGTH, normalizeComputerUseSettings } from "./settings.js";
 import type { ComputerUseService } from "./service.js";
 import type { BotComputerAccess, BotComputerChoice } from "./bot-access.js";
+import type { TalkMode, TalkService } from "./talk.js";
 
 const SetComputerUseSchema = z
   .object({
@@ -18,6 +19,18 @@ const SetComputerUseSchema = z
 
 const SetBotSchema = z
   .object({ agentId: z.string().min(1).max(160), enabled: z.boolean() })
+  .strict();
+
+const TalkRequestSchema = z
+  .object({
+    command: z.string().max(2100),
+    app: z.string().max(120),
+    mode: z.enum(["dry-run", "live"]),
+  })
+  .strict();
+
+const TalkConfirmSchema = z
+  .object({ token: z.string().min(1).max(120), approve: z.boolean() })
   .strict();
 
 export const COMPUTER_USE_BOT_SAVE_FAILED = "COMPUTER_USE_BOT_SAVE_FAILED";
@@ -40,6 +53,8 @@ export interface ComputerUseRouteDependencies {
    * answerable. The next request from that Bot is refused before it reaches the prompt.
    */
   onBotSwitchedOff?: (agentId: string) => void;
+  /** Talk, it clicks; absent on a composition without it. */
+  talk?: TalkService;
 }
 
 /**
@@ -98,6 +113,55 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
         return sendBots(res, botAgentIds);
       })
       .catch(() => res.status(500).json({ code: COMPUTER_USE_BOT_SAVE_FAILED }));
+  });
+  router.post("/talk", (req, res, next) => {
+    const parsed = TalkRequestSchema.safeParse(req.body);
+    if (!parsed.success || !dependencies.talk) {
+      res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
+      return;
+    }
+    const talk = dependencies.talk;
+    void (async () => {
+      try {
+        const result = await talk.request({
+          command: parsed.data.command,
+          app: parsed.data.app,
+          mode: parsed.data.mode as TalkMode,
+        });
+        res.json(result);
+      } catch (error) {
+        next(error);
+      }
+    })();
+  });
+  router.post("/talk/confirm", (req, res, next) => {
+    const parsed = TalkConfirmSchema.safeParse(req.body);
+    if (!parsed.success || !dependencies.talk) {
+      res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
+      return;
+    }
+    const talk = dependencies.talk;
+    void (async () => {
+      try {
+        res.json(await talk.confirm(parsed.data.token, parsed.data.approve));
+      } catch (error) {
+        next(error);
+      }
+    })();
+  });
+  router.post("/talk/stop", (_req, res, next) => {
+    if (!dependencies.talk) {
+      res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
+      return;
+    }
+    const talk = dependencies.talk;
+    void (async () => {
+      try {
+        res.json(await talk.stop());
+      } catch (error) {
+        next(error);
+      }
+    })();
   });
   router.post("/", (req, res) => {
     const parsed = SetComputerUseSchema.safeParse(req.body);

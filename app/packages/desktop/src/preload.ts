@@ -214,6 +214,8 @@ const desktopBridge = {
       ipcRenderer.invoke("lyre:remote-owner:browserPressGuard", input),
     computerUse: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:computerUse", input),
     computerUseApps: () => ipcRenderer.invoke("lyre:remote-owner:computerUseApps"),
+    computerUseTalk: (input?: unknown) =>
+      ipcRenderer.invoke("lyre:remote-owner:computerUseTalk", input),
     publicLinks: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:publicLinks", input),
     enrollAccount: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:enrollAccount", input),
     connections: () => ipcRenderer.invoke("lyre:remote-owner:connections"),
