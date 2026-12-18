@@ -142,6 +142,17 @@ export interface DesktopWindowChromeUpdate {
   trafficLightOffsetY?: number;
 }
 
+/** The floating live card window (desktop app only). */
+export interface DesktopFloatingLiveCardBridge {
+  isOverlayWindow: boolean;
+  open: (state: unknown) => Promise<{ ok: boolean }>;
+  close: () => Promise<{ ok: boolean }>;
+  sendState: (state: unknown) => void;
+  sendControl: (control: unknown) => void;
+  onState: (handler: (payload: unknown) => void) => () => void;
+  onControl: (handler: (payload: unknown) => void) => () => void;
+}
+
 export interface DesktopPetOverlayBridge {
   isOverlayWindow: boolean;
   open: (request: {
@@ -1092,6 +1103,8 @@ export interface DesktopHostBridge {
   window?: DesktopWindowModuleBridge;
   /** The pop-out pet window (desktop app only). */
   petOverlay?: DesktopPetOverlayBridge;
+  /** The floating live card window (desktop app only). */
+  floatingLiveCard?: DesktopFloatingLiveCardBridge;
   dialog?: DesktopDialogBridge;
   notification?: DesktopNotificationBridge;
   opener?: DesktopOpenerBridge;

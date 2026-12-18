@@ -161,6 +161,7 @@ import {
 import { createPoppedOutWindowStore } from "./features/navigation/background/popped-out-windows.js";
 import { registerScreenAsk } from "./features/screen-ask/index.js";
 import { registerDesktopPetOverlay } from "./features/agent-session/pet-overlay/index.js";
+import { registerDesktopFloatingLiveCard } from "./features/agent-session/floating-live-card/index.js";
 import { installWebsitePermissions } from "./features/browser-access/website-permissions/index.js";
 import {
   parseInvitationDeepLink,
@@ -1883,6 +1884,17 @@ async function bootstrap(): Promise<void> {
 
   app.once("will-quit", registerScreenAsk());
   registerDesktopPetOverlay({
+    preloadPath: getPreloadPath,
+    additionalArguments: () => [
+      `--amble-host-edition=${hostDistribution.edition}`,
+      windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
+      appVersionArgument(resolveDesktopAppVersion()),
+    ],
+    appUrl: app.isPackaged ? `${APP_SCHEME}://app/` : DEV_SERVER_URL,
+    requireAppRequest,
+    isQuitting: () => desktopRecovery.isQuitting(),
+  });
+  registerDesktopFloatingLiveCard({
     preloadPath: getPreloadPath,
     additionalArguments: () => [
       `--amble-host-edition=${hostDistribution.edition}`,

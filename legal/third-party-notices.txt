@@ -4993,6 +4993,21 @@ schedule-controls.tsx shows the outcome beside each saved run. All are changed. 
 keeps the outcome on its own schedule run record; the notifier's separate store, relay
 and dashboard route are not copied. The MIT notice is reproduced below.
 
+==============================================================================
+Hermes Conduit (floating live cards) - MIT
+https://github.com/kaishi00/hermes-conduit, adapted. Source files:
+ios/Conduit/Cards/FloatingLiveCardThrottle.swift,
+ios/Conduit/Cards/FloatingLiveCardController.swift,
+ios/Conduit/Cards/FloatingLiveCardOverlay.swift and
+ios/ConduitTests/RichCardTests+Floating.swift
+Copyright (c) 2026 Hermes Conduit
+
+The floating live card's controller, throttled live updates, corner snapping, float button
+and overlay are adapted into:
+app/packages/app/src/features/agent-session/bots/floating-live-card, the card row in
+app/packages/app/src/features/agent-session/bots/generative-results/row.tsx, and the
+desktop window in app/packages/desktop/src/features/agent-session/floating-live-card.
+
 MIT License
 
 Copyright (c) 2026 Hermes Conduit

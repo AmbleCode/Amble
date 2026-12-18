@@ -6,6 +6,11 @@ import { isHostLinkCancelled } from "@/runtime/host-confirmation";
 import { startConnectionRecovery } from "@/features/host-presence/connection-recovery";
 import { PetOverlayRoot, isPetOverlayWindow } from "@/features/agent-session/bots/shell/index";
 import {
+  FloatingLiveCardHost,
+  FloatingLiveCardOverlayRoot,
+  isFloatingLiveCardWindow,
+} from "@/features/agent-session/bots/floating-live-card";
+import {
   isQuickAskWindow,
   QuickAskListener,
   QuickAskWindow,
@@ -1146,6 +1151,7 @@ function AppShell() {
             <OpenProjectListener />
             <AgentNavigationListener />
             <QuickAskListener />
+            <FloatingLiveCardHost />
           </>
         ) : null}
         <ReattachedPanelsListener />
@@ -1257,6 +1263,14 @@ const sharedSnapshotStackOptions = { headerShown: false };
 
 export default function RootLayout() {
   const pathname = usePathname();
+  if (isFloatingLiveCardWindow()) {
+    // The floating card window draws one card: no host connection, providers or routes.
+    return (
+      <AppearanceProvider>
+        <FloatingLiveCardOverlayRoot />
+      </AppearanceProvider>
+    );
+  }
   if (isQuickAskWindow()) {
     // The Quick Ask window is one field: no host connection or routes.
     return (
