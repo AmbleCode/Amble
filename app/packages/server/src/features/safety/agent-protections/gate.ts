@@ -298,6 +298,8 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
   }
 
   return {
+    useDestinationModeForFork: (labels: Labels) =>
+      Boolean(callerAgentId) && (!on("limitHelperFreedom") || !labels[PARENT_AGENT_ID_LABEL]),
     assertLabels,
     assertHelperFreedom,
     assertMayManage,

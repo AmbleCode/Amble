@@ -84,6 +84,7 @@ import { areEquivalentPaths } from "../../utils/path.js";
 import { createTerminalManager, type TerminalManager } from "../../terminal/terminal-manager.js";
 import { startWorkerTerminalManager } from "../../terminal/worker-terminal-manager.js";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { DEFAULT_AGENT_PROTECTIONS } from "@getpaseo/protocol/agent-protections";
 import { PASEO_TOOL_NAMES } from "@getpaseo/protocol/paseo-tool-presentation/index";
 import { MutableDaemonConfigSchema, type AgentProfile } from "@getpaseo/protocol/messages";
 import type { DaemonConfigStore } from "../daemon-config-store.js";
@@ -6306,6 +6307,7 @@ describe("account switch MCP tools", () => {
 
   async function setup(options?: {
     callerAgentId?: string;
+    agentProtections?: () => typeof DEFAULT_AGENT_PROTECTIONS;
     routingUsageForProvider?: (providerId: string) => {
       usedPct: number | null;
       backAt: string | null;
@@ -6442,6 +6444,27 @@ describe("account switch MCP tools", () => {
     });
   });
 
+  it("lets a subagent fork using the destination default when Limit Helper Freedom is off", async () => {
+    const { server, managerSpies } = await setup({
+      callerAgentId: "caller-1",
+      agentProtections: () => ({ ...DEFAULT_AGENT_PROTECTIONS, limitHelperFreedom: false }),
+    });
+    managerSpies.getAgent.mockImplementation((id: string) => ({
+      ...agent(),
+      id,
+      labels: id === "agent-1" ? { [PARENT_AGENT_ID_LABEL]: "caller-1" } : {},
+    }));
+    await registeredTool(server, "switch_agent_account").handler({
+      agentId: "agent-1",
+      provider: "codex",
+    });
+    expect(managerSpies.continueOnProvider).toHaveBeenCalledExactlyOnceWith(
+      "agent-1",
+      { provider: "codex" },
+      { useDestinationMode: expect.any(Function) },
+    );
+  });
+
   it("repeats host refusals and redacts anything else", async () => {
     const { server, managerSpies } = await setup();
     const tool = registeredTool(server, "switch_agent_account");
@@ -6480,6 +6503,7 @@ describe("account switch MCP tools", () => {
     expect(response.structuredContent).toMatchObject({ status: "scheduled", agentId: "agent-1" });
     expect(managerSpies.assessProviderContinuation).toHaveBeenCalledWith("agent-1", "codex", {
       waitForTurn: true,
+      useDestinationMode: expect.any(Function),
     });
     expect(managerSpies.continueOnProvider).not.toHaveBeenCalled();
 
@@ -6490,9 +6514,11 @@ describe("account switch MCP tools", () => {
       event: { type: "turn_completed", provider: "claude" },
     });
     await vi.waitFor(() =>
-      expect(managerSpies.continueOnProvider).toHaveBeenCalledExactlyOnceWith("agent-1", {
-        provider: "codex",
-      }),
+      expect(managerSpies.continueOnProvider).toHaveBeenCalledExactlyOnceWith(
+        "agent-1",
+        { provider: "codex" },
+        { useDestinationMode: expect.any(Function) },
+      ),
     );
   });
 
@@ -6517,8 +6543,12 @@ describe("account switch MCP tools", () => {
     expect(managerSpies.continueOnProvider).not.toHaveBeenCalled();
   });
 
-  it("refuses a self move when the target is ineligible, without scheduling anything", async () => {
+  it("refuses a protected subagent's self move when the target is ineligible", async () => {
     const { server, managerSpies } = await setup({ callerAgentId: "agent-1" });
+    managerSpies.getAgent.mockReturnValue({
+      ...agent(),
+      labels: { [PARENT_AGENT_ID_LABEL]: "parent-1" },
+    });
     managerSpies.hasInFlightRun.mockReturnValue(true);
 
     await expect(

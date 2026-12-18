@@ -16,9 +16,9 @@ import {
 /**
  * Agent-callable form of the same-chat account Fork. Both tools sit on the host operation the
  * `agent.provider.continue.request` route already uses (`AgentManager.continueOnProvider`), so a
- * tool call and a person's click share one set of refusals, one history builder (the Fork context
+ * tool call and a person's click share the same history builder (the Fork context
  * bounded to 100,000 characters) and one result: the same agent id, timeline, workspace, labels,
- * mode and Goal authority, a fresh provider session, no inference and no new tab.
+ * and Goal authority, a fresh provider session, no inference and no new tab.
  */
 
 export const ACCOUNT_SWITCH_GUIDANCE =
@@ -59,6 +59,7 @@ export interface AgentAccountSwitchOptions {
   callerAgentId?: string;
   /** Refuses a target the caller may not manage. */
   assertMayManage?: (agentId: string) => Promise<void>;
+  useDestinationMode?: (agentId: string) => boolean;
   ensureLoaded(agentId: string): Promise<AccountSwitchTarget>;
   listProviders(): Promise<AccountSwitchProvider[]>;
   /** Recorded usage for a saved connection, if the host has any. Never fetches. */
@@ -110,9 +111,10 @@ function switchWhenReplyEnds(input: {
   agentId: string;
   provider: string;
   model?: string;
+  useDestinationMode?: (() => boolean) | undefined;
   logger: pino.Logger;
 }): void {
-  const { manager, agentId, provider, model, logger } = input;
+  const { manager, agentId, provider, model, logger, useDestinationMode } = input;
   const registry = pendingSelfSwitches.get(manager) ?? new Map<string, () => void>();
   pendingSelfSwitches.set(manager, registry);
   registry.get(agentId)?.();
@@ -128,7 +130,12 @@ function switchWhenReplyEnds(input: {
     while (manager.hasInFlightRun(agentId) && Date.now() < deadline)
       await sleep(SELF_SWITCH_POLL_MS);
     try {
-      await manager.continueOnProvider(agentId, { provider, ...(model ? { model } : {}) });
+      const target = { provider, ...(model ? { model } : {}) };
+      if (useDestinationMode?.()) {
+        await manager.continueOnProvider(agentId, target, { useDestinationMode });
+      } else {
+        await manager.continueOnProvider(agentId, target);
+      }
     } catch (error) {
       const message = hostDiagnostic(error) ?? keySwitchErrorDiagnostic(error).errorMessage;
       logger.warn({ agentId, provider, err: message }, "agent.account_switch.deferred_failed");
@@ -188,7 +195,7 @@ export function registerAgentAccountSwitchTools(options: AgentAccountSwitchOptio
     "list_agent_switch_targets",
     {
       title: "List account switch targets",
-      description: `List every connected key, account and provider an agent could be moved to with switch_agent_account, and for each whether it is eligible now (with the reason when it is not: busy, disabled, unavailable, already current, or no permission mode as strict as the chat's). Omit agentId for yourself. Read-only: nothing is switched, sent or loaded into a provider. ${ACCOUNT_SWITCH_GUIDANCE}`,
+      description: `List every connected key, account and provider an agent could be moved to with switch_agent_account, and for each whether it is eligible now (with the reason when it is not: busy, disabled, unavailable, already current, or no equally restrictive mode for a protected subagent). Omit agentId for yourself. Read-only: nothing is switched, sent or loaded into a provider. ${ACCOUNT_SWITCH_GUIDANCE}`,
       inputSchema: {
         agentId: z.string().optional().describe("Agent to inspect. Omit for yourself."),
       },
@@ -219,6 +226,9 @@ export function registerAgentAccountSwitchTools(options: AgentAccountSwitchOptio
                 }
               : await manager.assessProviderContinuation(agentId, entry.provider, {
                   waitForTurn: selfTurn,
+                  ...(options.useDestinationMode?.(agentId)
+                    ? { useDestinationMode: () => options.useDestinationMode?.(agentId) === true }
+                    : {}),
                 });
           const usage = targetUsage(options.usageForProvider?.(entry.provider));
           return {
@@ -252,7 +262,7 @@ export function registerAgentAccountSwitchTools(options: AgentAccountSwitchOptio
     "switch_agent_account",
     {
       title: "Switch agent account",
-      description: `Move an agent (another one, or yourself by omitting agentId) to a different connected key, account, provider or model through the same-chat account Fork. The agent keeps its id, timeline, workspace, labels, title, permission mode and Goal; its history is rebuilt (bounded to 100,000 characters, tool activity summarized) into a fresh provider session on the target with no inference during the switch and no new tab. Moving yourself waits for your current reply to finish and then switches; end your turn normally. Refused, with a reason and no change, when the agent is busy with another agent's request, has a permission waiting, is already on that provider, the target is disabled or unavailable, or the target has no permission mode as strict as the agent's. Use update_agent settings.model to change only the model on the current provider. Automatic key failover is a separate per-chat opt-in and is not changed. ${ACCOUNT_SWITCH_GUIDANCE}`,
+      description: `Move an agent (another one, or yourself by omitting agentId) to a different connected key, account, provider or model through the same-chat account Fork. The agent keeps its id, timeline, workspace, labels, title and Goal; its history is rebuilt (bounded to 100,000 characters, tool activity summarized) into a fresh provider session on the target with no inference during the switch and no new tab. Moving yourself waits for your current reply to finish and then switches; end your turn normally. Refused, with a reason and no change, when the agent is busy with another agent's request, has a permission waiting, is already on that provider, the target is disabled or unavailable, or a protected subagent has no equally restrictive target mode. Other forks use the destination’s default mode. Use update_agent settings.model to change only the model on the current provider. Automatic key failover is a separate per-chat opt-in and is not changed. ${ACCOUNT_SWITCH_GUIDANCE}`,
       inputSchema: {
         agentId: z.string().optional().describe("Agent to move. Omit to move yourself."),
         provider: z
@@ -288,14 +298,16 @@ export function registerAgentAccountSwitchTools(options: AgentAccountSwitchOptio
       const agentId = resolveTarget(requested);
       await options.assertMayManage?.(agentId);
       await options.ensureLoaded(agentId);
+      const useDestinationMode = () => options.useDestinationMode?.(agentId) === true;
       try {
         if (agentId === callerAgentId && manager.hasInFlightRun(agentId)) {
           const assessment = await manager.assessProviderContinuation(agentId, provider, {
             waitForTurn: true,
+            ...(useDestinationMode() ? { useDestinationMode } : {}),
           });
           if (!assessment.eligible)
             throw new PaseoToolInputError(`${assessment.code}: ${assessment.reason}`);
-          switchWhenReplyEnds({ manager, agentId, provider, model, logger });
+          switchWhenReplyEnds({ manager, agentId, provider, model, logger, useDestinationMode });
           return {
             content: [],
             structuredContent: {
@@ -309,7 +321,12 @@ export function registerAgentAccountSwitchTools(options: AgentAccountSwitchOptio
             },
           };
         }
-        await manager.continueOnProvider(agentId, { provider, ...(model ? { model } : {}) });
+        const target = { provider, ...(model ? { model } : {}) };
+        if (useDestinationMode()) {
+          await manager.continueOnProvider(agentId, target, { useDestinationMode });
+        } else {
+          await manager.continueOnProvider(agentId, target);
+        }
       } catch (error) {
         if (error instanceof PaseoToolInputError) throw error;
         throw refusal(error);

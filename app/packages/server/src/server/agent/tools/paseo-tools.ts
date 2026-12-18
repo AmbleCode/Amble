@@ -3802,6 +3802,10 @@ function createToolCatalog(
     callerAgentId,
     logger: childLogger,
     assertMayManage: (id) => protect.assertMayManage(id, "move"),
+    useDestinationMode: (id) => {
+      const target = agentManager.getAgent(id);
+      return !!target && protect.useDestinationModeForFork(target.labels ?? {});
+    },
     ensureLoaded: (id) =>
       ensureAgentLoaded(id, { agentManager, agentStorage, logger: childLogger }),
     listProviders: async () =>

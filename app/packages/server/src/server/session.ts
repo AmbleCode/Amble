@@ -2993,6 +2993,7 @@ export class Session {
             agentId,
             { provider, model: modelId },
             {
+              useDestinationMode: () => this.isRoutingEntryOwner(),
               resumeCutOffTurn: this.cutOffTurnRunOptions(agentId),
               directKeyAdmission: () => this.assertRemoteProviderAllowed(provider),
               initializationAdmission: this.remoteProviderInitializationAdmission(),

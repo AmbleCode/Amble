@@ -580,6 +580,25 @@ test("a chat that used Amble Routing leaves it when the person picks a provider"
   expect(f.live()?.provider).toBe("p2");
 });
 
+test("an explicit fork can use the destination default without mapping the source mode", async () => {
+  const f = await fixture({
+    currentMode: "main-coding",
+    modes: { p0: [{ id: "main-coding" }], p2: [{ id: "auto" }, { id: "full-access" }] },
+  });
+  await f.send("Keep the conversation history");
+  const options = { useDestinationMode: () => true };
+
+  expect(await f.manager.assessProviderContinuation(f.agent.id, "p2", options)).toEqual({
+    eligible: true,
+  });
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2", model: "gpt-6.2-sol" }, options);
+
+  expect(f.live()?.provider).toBe("p2");
+  expect(f.creates[1].config.model).toBe("gpt-6.2-sol");
+  expect(f.creates[1].config.modeId).toBeUndefined();
+  expect(f.creates[1].config.accountForkContext).toContain("Keep the conversation history");
+});
+
 test("a refused move does not take a routed chat out of Amble Routing", async () => {
   const f = await fixture({ routed: true });
   await expect(f.manager.continueOnProvider(f.agent.id, { provider: "p0" })).rejects.toThrow(

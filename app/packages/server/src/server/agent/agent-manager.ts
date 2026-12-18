@@ -4950,7 +4950,7 @@ export class AgentManager {
   async assessProviderContinuation(
     agentId: string,
     provider: string,
-    options?: { waitForTurn?: boolean },
+    options?: Pick<PersonSwitchOptions, "useDestinationMode"> & { waitForTurn?: boolean },
   ): Promise<ProviderContinuationAssessment> {
     return this.accountSwitch.assessProviderContinuation(agentId, provider, options);
   }

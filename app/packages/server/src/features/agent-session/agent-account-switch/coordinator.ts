@@ -243,6 +243,8 @@ export type PersonSwitchOptions = Pick<
    * checks: the ones a message from the same person would run with. Absent starts no turn.
    */
   resumeCutOffTurn?: AgentRunOptions;
+  /** Trusted host policy for an explicit fork that uses the destination's default mode. */
+  useDestinationMode?: () => boolean;
 };
 
 const PICKING_UP = " Picking up the interrupted work.";
@@ -317,20 +319,20 @@ export class AccountSwitchCoordinator {
    * model service, so the caller owns telling the person that the history goes there.
    *
    * Every refusal that can be decided up front happens before the chat leaves Amble Routing or
-   * loses its session: a busy chat, the same provider, a disabled or unavailable target, and a
-   * target with no permission mode as strict as the chat's. A reload that fails later is retained
-   * like any other failed reload.
+   * loses its session. A protected move must also preserve the source mode's restrictions.
+   * A reload that fails later is retained like any other failed reload.
    */
   async continueOnProvider(
     agentId: string,
     target: { provider: string; model?: string },
     options?: PersonSwitchOptions,
   ): Promise<void> {
-    const { resumeCutOffTurn, ...admission } = options ?? {};
+    const { resumeCutOffTurn, useDestinationMode, ...admission } = options ?? {};
     const existing = this.host.requireSessionAgent(agentId);
     const { provider, safeMode } = await this.preflightProviderContinuation(
       existing,
       target.provider,
+      { useDestinationMode },
     );
     const model = target.model?.trim();
     await this.moveThenCarryOn(agentId, resumeCutOffTurn, (cutOff) =>
@@ -596,7 +598,11 @@ export class AccountSwitchCoordinator {
   async preflightProviderContinuation(
     existing: ActiveManagedAgent,
     selected: string,
-    options?: { waitForTurn?: boolean; routingModeId?: string | undefined },
+    options?: {
+      waitForTurn?: boolean;
+      routingModeId?: string | undefined;
+      useDestinationMode?: (() => boolean) | undefined;
+    },
   ): Promise<{
     provider: string;
     safeMode: Awaited<ReturnType<AccountSwitchCoordinator["safeModeChoice"]>>;
@@ -612,6 +618,7 @@ export class AccountSwitchCoordinator {
         "PROVIDER_UNAVAILABLE",
         `“${this.connectionName(provider)}” is not available on this computer.`,
       );
+    if (options?.useDestinationMode?.()) return { provider, safeMode: { kind: "keep" } };
     const safeMode = await this.safeModeChoice(existing, provider, {
       savedMode: options?.routingModeId,
     });
@@ -633,7 +640,7 @@ export class AccountSwitchCoordinator {
   async assessProviderContinuation(
     agentId: string,
     provider: string,
-    options?: { waitForTurn?: boolean },
+    options?: Pick<PersonSwitchOptions, "useDestinationMode"> & { waitForTurn?: boolean },
   ): Promise<ProviderContinuationAssessment> {
     try {
       const existing = this.host.requireSessionAgent(agentId);
