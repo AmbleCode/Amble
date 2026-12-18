@@ -1,7 +1,11 @@
+import type { BrowserProfileColor } from "../../browser-profile.js";
+
 /** Desktop-local contract. Never exposed through the remote host protocol. */
 export interface BrowserIdentity {
   id: string;
   name: string;
+  /** Null only for Default, which is the neutral partition. */
+  color: BrowserProfileColor | null;
   partition: string;
   activeTabs: number;
 }
@@ -22,8 +26,8 @@ export interface CookieImportReview {
 export type BrowserProfilesRequest =
   | { action: "list" }
   | { action: "resolve"; profileId: string }
-  | { action: "create"; name: string }
-  | { action: "rename"; profileId: string; name: string }
+  | { action: "create"; name: string; color?: BrowserProfileColor }
+  | { action: "rename"; profileId: string; name: string; color?: BrowserProfileColor }
   | { action: "clone"; profileId: string; name: string; confirmCookiesOnly: true }
   | { action: "delete"; profileId: string; confirm: true }
   | { action: "review-import"; profileId: string }

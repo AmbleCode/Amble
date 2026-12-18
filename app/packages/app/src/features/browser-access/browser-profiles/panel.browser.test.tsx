@@ -130,10 +130,17 @@ afterEach(() => {
   confirmations.review.mockReset().mockResolvedValue(true);
 });
 const initial: BrowserIdentity[] = [
-  { id: "default", name: "Default", partition: "persist:paseo-browser", activeTabs: 0 },
+  {
+    id: "default",
+    name: "Default",
+    color: null,
+    partition: "persist:paseo-browser",
+    activeTabs: 0,
+  },
   {
     id: "customer",
     name: "Customer account with a long descriptive name for staging",
+    color: "sky",
     partition: "persist:customer",
     activeTabs: 0,
   },
@@ -167,10 +174,18 @@ function fixture() {
       const profile = {
         id: "created",
         name: input.name,
+        color: input.color ?? "violet",
         partition: "persist:created",
         activeTabs: 0,
       };
       profiles = [...profiles, profile];
+      return { ok: true, data: { kind: "profile", profile } };
+    }
+    if (input.action === "rename") {
+      const current = profiles.find((profile) => profile.id === input.profileId);
+      if (!current) return { ok: false, code: "NOT_FOUND", message: "Not found." };
+      const profile = { ...current, name: input.name, color: input.color ?? current.color ?? null };
+      profiles = profiles.map((item) => (item.id === profile.id ? profile : item));
       return { ok: true, data: { kind: "profile", profile } };
     }
     if (input.action === "review-import")
@@ -238,20 +253,53 @@ it("shows an honest unavailable state outside the supported desktop bridge", asy
   await expect.element(page.getByRole("button", { name: "New profile" })).not.toBeInTheDocument();
 });
 
-it("keeps the draft through a failed create and creates an identity through the real controls", async () => {
+it("keeps the draft through a failed create and creates a coloured identity through the Paseo editor", async () => {
   const test = fixture();
   test.fail();
   const view = render(<BrowserProfilesPanel bridge={test.bridge} scopeKey="local" />);
   fireEvent.click(await waitFor(() => view.getByRole("button", { name: "New profile" })));
-  const input = view.getByLabelText("New profile name");
+  const input = view.getByTestId("settings-browser-profile-name-input");
+  expect(input.getAttribute("placeholder")).toBe("Profile name");
   fireEvent.change(input, { target: { value: "Customer draft" } });
-  fireEvent.click(view.getByRole("button", { name: "Create profile" }));
-  await waitFor(() => expect(view.getByRole("alert").textContent).toContain("could not be saved"));
+  fireEvent.click(view.getByTestId("workspace-label-swatch-emerald"));
+  fireEvent.click(view.getByTestId("settings-browser-profile-modal-submit"));
+  await waitFor(() =>
+    expect(view.getByTestId("settings-browser-profile-name-field-error").textContent).toContain(
+      "could not be saved",
+    ),
+  );
   expect((input as HTMLInputElement).value).toBe("Customer draft");
   test.recover();
-  fireEvent.click(view.getByRole("button", { name: "Create profile" }));
+  fireEvent.click(view.getByTestId("settings-browser-profile-modal-submit"));
   await waitFor(() => expect(view.getByText("Created Customer draft.")).toBeTruthy());
-  expect(view.queryByLabelText("New profile name")).toBeNull();
+  await waitFor(() => expect(view.queryByTestId("settings-browser-profile-name-input")).toBeNull());
+  expect(test.request).toHaveBeenCalledWith(
+    expect.objectContaining({ action: "create", name: "Customer draft", color: "emerald" }),
+  );
+});
+
+it("edits a profile name and colour through the Paseo editor", async () => {
+  const test = fixture();
+  const view = render(<BrowserProfilesPanel bridge={test.bridge} scopeKey="edit-color" />);
+  await chooseAction(view, "customer", "rename");
+  const input = await waitFor(() => view.getByTestId("settings-browser-profile-name-input"));
+  expect((input as HTMLInputElement).value).toBe(
+    "Customer account with a long descriptive name for staging",
+  );
+  fireEvent.change(input, { target: { value: "Customer renamed" } });
+  fireEvent.click(view.getByTestId("workspace-label-swatch-pink"));
+  fireEvent.click(view.getByTestId("settings-browser-profile-modal-submit"));
+  await waitFor(() =>
+    expect(test.request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "rename",
+        profileId: "customer",
+        name: "Customer renamed",
+        color: "pink",
+      }),
+    ),
+  );
+  await waitFor(() => expect(view.getByText("Customer renamed")).toBeTruthy());
 });
 
 it("offers each profile only what it allows and says how to free an open one", async () => {
@@ -339,7 +387,7 @@ it.each(["confirmation", "resolve"] as const)(
       return node;
     });
     fireEvent.click(view.getByRole("button", { name: "New profile" }));
-    fireEvent.change(view.getByLabelText("New profile name"), {
+    fireEvent.change(view.getByTestId("settings-browser-profile-name-input"), {
       target: { value: "Retained identity draft" },
     });
     fireEvent.click(use);
@@ -353,13 +401,17 @@ it.each(["confirmation", "resolve"] as const)(
     if (phase === "confirmation") releaseConfirmation(true);
     else releaseResolve({ ok: true, data: { kind: "profile", profile: initial[1] } });
     await waitFor(() =>
-      expect(view.getByRole("alert").textContent).toContain("BROWSER_PROFILE_SWITCH_STALE"),
+      expect(view.getByTestId("settings-browser-profile-name-field-error").textContent).toContain(
+        "BROWSER_PROFILE_SWITCH_STALE",
+      ),
     );
     expect(replaceGuest).not.toHaveBeenCalled();
     if (phase === "confirmation")
       expect(test.request.mock.calls.some(([input]) => input.action === "resolve")).toBe(false);
-    expect((view.getByLabelText("New profile name") as HTMLInputElement).value).toBe(
-      "Retained identity draft",
+    await waitFor(() =>
+      expect(
+        (view.getByTestId("settings-browser-profile-name-input") as HTMLInputElement).value,
+      ).toBe("Retained identity draft"),
     );
   },
 );
