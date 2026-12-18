@@ -52,6 +52,7 @@ import { formatDuration, formatMessageTimestamp } from "@/utils/time";
 import { useReplySpeechOptional } from "@/features/voice/reply-speech";
 import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
 import { useAttachmentPreviewUrl } from "@/attachments/use-attachment-preview-url";
+import { parseVoiceMessage } from "@/features/voice-messages";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -687,6 +688,7 @@ export const UserMessage = memo(function UserMessage({
   // Strip exact generated guidance from saved history; no mode indicator is shown.
   // COMPAT(taskMode): older messages carry task-mode guidance until 2027-03-25.
   const taskPrompt = useMemo(() => parseTaskModePrompt(message), [message]);
+  const voiceMessage = useMemo(() => parseVoiceMessage(taskPrompt.text), [taskPrompt.text]);
   const hasText = taskPrompt.text.trim().length > 0;
   // Chats switched before the host stopped storing the handoff still carry it on a message.
   const attachments = storedAttachments.filter((entry) => !isProviderSwitchHandoff(entry));
@@ -779,7 +781,14 @@ export const UserMessage = memo(function UserMessage({
             />
             {hasText ? (
               <AppearanceText selectable style={userMessageStylesheet.text} dataSet={textDataSet}>
-                {taskPrompt.text}
+                {voiceMessage
+                  ? [
+                      t("voiceMessages.label", { duration: voiceMessage.duration }),
+                      voiceMessage.transcript,
+                    ]
+                      .filter(Boolean)
+                      .join("\n")
+                  : taskPrompt.text}
               </AppearanceText>
             ) : null}
           </MessagePreview>
