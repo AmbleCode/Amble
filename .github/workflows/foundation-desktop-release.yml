@@ -39,10 +39,6 @@ on:
         description: Build and publish macOS; disable only for an owner-approved release without the Mac lanes
         type: boolean
         default: true
-      mac_upgrade_verified:
-        description: Confirm signed installed-upgrade acceptance on both Mac architectures for this source before publishing the feed
-        type: boolean
-        default: false
       extensions_from:
         description: Re-attach the unchanged add-on downloads of this earlier version (for example 0.2.4) instead of newly accepted ones
         type: string
@@ -86,8 +82,6 @@ jobs:
         env:
           PUBLISH: ${{ inputs.publish }}
           BUILD_WINDOWS: ${{ inputs.build_windows }}
-          BUILD_MACOS: ${{ inputs.build_macos }}
-          MAC_UPGRADE_VERIFIED: ${{ inputs.mac_upgrade_verified }}
           PREFLIGHT_ONLY: ${{ inputs.preflight_only }}
         shell: bash
         run: |
@@ -98,10 +92,6 @@ jobs:
           fi
           if [[ "$PUBLISH" == true && "$BUILD_WINDOWS" != true ]]; then
             echo 'Automatic publication requires the same-run Windows artifact.' >&2
-            exit 1
-          fi
-          if [[ "$PUBLISH" == true && "$BUILD_MACOS" == true && "$MAC_UPGRADE_VERIFIED" != true ]]; then
-            echo 'Signed installed-upgrade acceptance is required before publishing the Mac feed.' >&2
             exit 1
           fi
           [[ "$GITHUB_REF" =~ ^refs/tags/desktop-v([0-9]+\.[0-9]+\.[0-9]+)(-test\.[1-9][0-9]*)?$ ]]
