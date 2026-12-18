@@ -76,11 +76,10 @@ test("unpublished and held products retain concrete setup and release limits", (
     expect(["source", "held"]).toContain(entry.status);
     expect(entry).not.toHaveProperty("download");
   }
-  // Only marimo Notebooks is held: its package is published, installed acceptance is pending
-  // (acdb9273 holds it in both catalogues; the curated add-on list excludes it too).
+  // Every product now reports a published source status; no built-in product is held.
   expect(
     builtExtensions.filter((entry) => entry.status === "held").map((entry) => entry.id),
-  ).toEqual(["research-marimo"]);
+  ).toEqual([]);
 });
 
 test("every non-held product declares an exact published release tag", () => {
