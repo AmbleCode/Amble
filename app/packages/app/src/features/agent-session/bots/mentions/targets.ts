@@ -49,6 +49,7 @@ export function tagTargets(
       name: bot.name.trim(),
       kind: "bot",
       botId: bot.id,
+      ...(bot.mascot ? { mascot: bot.mascot } : {}),
       serverId: chat?.serverId ?? null,
       agentId: chat?.agentId ?? null,
     });
