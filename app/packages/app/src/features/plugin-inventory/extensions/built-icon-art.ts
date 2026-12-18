@@ -9,6 +9,7 @@ import notebooks from "./assets/amble-notebooks.png";
 import craftAnything from "./assets/craft-anything.png";
 import organization from "./assets/amble-organization.png";
 import codeSafety from "./assets/code-safety.png";
+import computerHealth from "./assets/computer-health.png";
 import vscodium from "./assets/vscodium.png";
 
 const icons: Record<string, number> = {
@@ -23,6 +24,7 @@ const icons: Record<string, number> = {
   "craft-anything": craftAnything,
   "amble-organization": organization,
   "code-safety": codeSafety,
+  "computer-health": computerHealth,
   "vscodium-ide": vscodium,
 };
 

@@ -135,7 +135,7 @@
     "release:reconcile": "node scripts/reconcile-release.mjs",
     "build:document-readers": "npm run build --workspace=@getpaseo/document-readers",
     "build:document-readers:clean": "npm run build:clean --workspace=@getpaseo/document-readers",
-    "test:extensions": "vitest run --root extensions/amble-context && vitest run --root extensions/amble-notebooks && vitest run --root extensions/amble-organization && vitest run --root extensions/amble-teams && vitest run --root extensions/craft-anything && vitest run --root extensions/code-safety",
+    "test:extensions": "vitest run --root extensions/amble-context && vitest run --root extensions/amble-notebooks && vitest run --root extensions/amble-organization && vitest run --root extensions/amble-teams && vitest run --root extensions/craft-anything && vitest run --root extensions/code-safety && vitest run --root extensions/computer-health",
     "build:desktop:mac:updates": "node scripts/check-desktop-build-prerequisites.mjs && npm run build:app-deps:clean && node scripts/export-desktop.mjs && npm run build:mac:updates --workspace=@getpaseo/desktop --",
     "build:desktop:win:updates": "node scripts/check-desktop-build-prerequisites.mjs && npm run build:app-deps:clean && node scripts/export-desktop.mjs && npm run build:win:updates --workspace=@getpaseo/desktop --",
     "build:desktop:linux:updates": "node scripts/check-desktop-build-prerequisites.mjs && npm run build:app-deps:clean && node scripts/export-desktop.mjs && npm run build:linux:updates --workspace=@getpaseo/desktop --"

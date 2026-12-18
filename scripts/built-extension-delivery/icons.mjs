@@ -21,6 +21,7 @@ const icons = [
   'craft-anything',
   'amble-organization',
   'code-safety',
+  'computer-health',
   'research-marimo',
 ];
 assert.deepEqual(icons.slice().sort(), products.map((p) => p.id).sort());
