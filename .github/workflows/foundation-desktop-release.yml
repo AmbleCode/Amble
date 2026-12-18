@@ -550,4 +550,7 @@ jobs:
       publish: true
       npm: ${{ inputs.update_npm }}
       vscode: ${{ inputs.update_vscode }}
+    permissions:
+      contents: read
+      id-token: write
     secrets: inherit

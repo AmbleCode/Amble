@@ -1,0 +1,83 @@
+name: Foundation npm and Microsoft extension release
+
+on:
+  workflow_dispatch:
+    inputs:
+      protocol_base:
+        description: Exact previous qualified source commit for protocol compatibility
+        type: string
+        required: true
+      publish:
+        description: Publish reviewed packages (false builds and verifies candidates only)
+        type: boolean
+        default: false
+      npm:
+        description: Prepare or update the eight Amble npm packages
+        type: boolean
+        default: true
+      vscode:
+        description: Verify the VSIX files; Marketplace publication requires AMBLE_VSCODE_RELEASE_READY
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-distribution-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'AmbleCode/Amble'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require a reviewed source tag for publication
+        env:
+          PUBLISH: ${{ inputs.publish }}
+          NPM: ${{ inputs.npm }}
+          VSCODE: ${{ inputs.vscode }}
+          VSCODE_READY: ${{ vars.AMBLE_VSCODE_RELEASE_READY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$PUBLISH" == true ]]; then
+            if ! [[ "$GITHUB_REF" =~ ^refs/tags/(desktop|distribution)-v[0-9]+\.[0-9]+\.[0-9]+(-test\.[1-9][0-9]*)?$ ]]; then
+              echo 'Package publication requires a reviewed desktop or distribution tag.' >&2
+              exit 1
+            fi
+          fi
+          if [[ "$NPM" != true && "$VSCODE" != true ]]; then
+            echo 'Select npm or VS Code distribution.' >&2
+            exit 1
+          fi
+          if [[ "$PUBLISH" == true && "$VSCODE" == true && "$VSCODE_READY" != true ]]; then
+            echo 'Microsoft extension distribution is withheld: readiness is false/unset.' >> "$GITHUB_STEP_SUMMARY"
+            if [[ "$NPM" != true ]]; then
+              echo 'The selected VS Code producer is not ready.' >&2
+              exit 1
+            fi
+          fi
+
+  release-checks:
+    needs: verify
+    uses: ./.github/workflows/release-checks.yml
+    with:
+      protocol_base: ${{ inputs.protocol_base }}
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+  distribution:
+    needs: [verify, release-checks]
+    uses: ./.github/workflows/foundation-distribution-artifacts.yml
+    with:
+      publish: ${{ inputs.publish }}
+      npm: ${{ inputs.npm }}
+      vscode: ${{ inputs.vscode }}
+    permissions:
+      contents: read
+      id-token: write
+    secrets: inherit
