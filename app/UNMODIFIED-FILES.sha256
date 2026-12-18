@@ -2768,7 +2768,7 @@ f43c7fb0306441018898fd03bd0e2b6539053cf8caab915de26e8bbbc40290b4  app/packages/c
 b053c80a2e0d956ff399bbdee91887cd4b7afb77a2d50d5feb61362c8d249ff5  app/packages/cli/src/commands/daemon/runtime-toolchain.ts
 af6cd38cb213dc0b96dd3259a1f9764da67b4b72a768a88d8849619c92d09761  app/packages/cli/src/commands/daemon/stop.test.ts
 6a66b51b2911cb455fda5ab7b848b298fa371c9a16a46aedf3d5ece4fb456448  app/packages/cli/src/commands/daemon/stop.ts
-1a729cb25d8f0d30b2022c4f030dc4113cbb7779005b190fed067a42ccd63cd7  app/packages/cli/src/commands/hooks.test.ts
+983e47f9c90a5d6d21f066e12e6115987aff040d78da0f3b04e3c4247c5dbdbc  app/packages/cli/src/commands/hooks.test.ts
 1e4b4432d22d6570dce9e2f4ec60deacf3df30fa06a9a42252eaf5c90d7be90e  app/packages/cli/src/commands/host/index.ts
 1a35f6dfd01ce6a866515506d2ad0b4f2ccde39bd7b02fe2a6e9708f07a17eb5  app/packages/cli/src/commands/hub/daemon-client.ts
 5f26f92d63b83f25a85d8bd2a2d322b2b3b57025d4f2225423af290ac592261f  app/packages/cli/src/commands/hub/deploy-bundle.test.ts
@@ -5114,8 +5114,8 @@ aec41fc18531a70e2ddb1153c04a626a1ad02b26c22bb135a9edff281b87be07  app/packages/s
 55e28ef9d70e997e661276962fed1af06e2154af6ab03d0dc02eabbf7f2621fa  app/packages/server/src/terminal/activity/terminal-activity-tracker.test.ts
 c0919706a29e968b302f5b118225f47ac71c1d6028c9bac91d61d33783aaeac1  app/packages/server/src/terminal/activity/terminal-activity-tracker.ts
 586d6e97cda731f8c019d8632f305326e17954d335aef82386d4212c726cde44  app/packages/server/src/terminal/agent-hooks/claude/claude-settings.ts
-d511c61a26a7034ded34100d0677fc2fc82568cf2fd542a33b17ff3869ae192e  app/packages/server/src/terminal/agent-hooks/claude/claude.real.e2e.test.ts
-baad13705a55749946e1fd5b2cef1434acbc8c3a38f4b23b2c73235a96712136  app/packages/server/src/terminal/agent-hooks/claude/claude.ts
+fc574a43c10619b8b38fcc08bbc4bf9b2ef6263772716fa4ca219e4776864c58  app/packages/server/src/terminal/agent-hooks/claude/claude.real.e2e.test.ts
+a6f21bdc3aebd13a1d39e864728decab64054099523a7f780129fb1ce368c1f1  app/packages/server/src/terminal/agent-hooks/claude/claude.ts
 2f2acfeef4d618eaf5f9515f611198c36cb37b5a5ca2ab0b50fb18f4b229d16a  app/packages/server/src/terminal/agent-hooks/codex/codex-settings.ts
 3ce051ea79ea4a7096698afcd86d238368af15f6658a9c7c3a26eb2e86927766  app/packages/server/src/terminal/agent-hooks/codex/codex.ts
 de6b38114e94f376342908b99f7f409f69c1666d8d7293730b1982a9f8a1204c  app/packages/server/src/terminal/agent-hooks/opencode/opencode.test.ts
