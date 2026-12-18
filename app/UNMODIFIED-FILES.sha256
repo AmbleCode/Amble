@@ -4928,8 +4928,8 @@ a74525352d4ab3dec142ae19d0855b84b241a11a2fa1107ed26fcbf3db3b96f7  app/packages/s
 a80c3996ca2bd8e341e5d2b967b6676e6a5c02736c0e8f136893322ac4f0f471  app/packages/server/src/server/project-directory-service.test.ts
 1bd71419550f349c89ae33547d3c10893544b7cbb99fe194ac584b39f42e325c  app/packages/server/src/server/project-key.test.ts
 90615fa83f51eed070537239db7fb71dc32d53ed15843e63123596922c24f190  app/packages/server/src/server/project-key.ts
-56c69991f43f1941403412f872b903c9490c85210ed0cfe472ed29152ee81c3f  app/packages/server/src/server/project-suggestions.test.ts
-2e7efb51d73192ecc974aef7322c0a696cc84c3684158104373386a4c9c30561  app/packages/server/src/server/project-suggestions.ts
+fe85f75e2bfc6f8130cbc709cdb5dd7a25ff8a58cf3553891496cebb46e2caa0  app/packages/server/src/server/project-suggestions.test.ts
+0611b405ad9978c9bffc439ee86b536e7e70de432b931c78a90b1541e801b7be  app/packages/server/src/server/project-suggestions.ts
 4f9da5f54dcd285c1d950e39cea9274de2d6de2d7f68a3cddcecd2940cb906a5  app/packages/server/src/server/provider-switching.e2e.test.ts
 d394ee41aa3165aca0f5956119cba146c61ff198fedc522826f4f5d1862d85ae  app/packages/server/src/server/push/push-service.test.ts
 8c40219fa05f3fa2a0992e2df1b03fe11c7aeb873d5d9d8a3222edbfd1724f9f  app/packages/server/src/server/push/token-store.test.ts
