@@ -383,6 +383,7 @@ const INBOUND_PERMISSION = {
   "bot.run-reflection.request": "daemon.manage",
   // ADR-0319: Owner-only Bot checkpoints, curator and import preview.
   "bot.bot-checkpoints.request": "daemon.manage",
+  "bot.cost-history.request": "daemon.manage",
   "bot.bot-memory-source.request": "daemon.manage",
   "bot.bot-curator.request": "daemon.manage",
   "bot.bot-import.request": "daemon.manage",
@@ -1049,6 +1050,7 @@ const OUTBOUND_PERMISSION = {
   "bot.run-reflection.response": "daemon.manage",
   // ADR-0319: Owner-only Bot checkpoints, curator and import preview.
   "bot.bot-checkpoints.response": "daemon.manage",
+  "bot.cost-history.response": "daemon.manage",
   "bot.bot-memory-source.response": "daemon.manage",
   "bot.bot-curator.response": "daemon.manage",
   "bot.bot-import.response": "daemon.manage",

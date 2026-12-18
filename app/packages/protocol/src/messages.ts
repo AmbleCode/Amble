@@ -392,6 +392,11 @@ import {
   BotCheckpointsSessionRequestSchema,
   BotCheckpointsSessionResponseSchema,
 } from "./bot-checkpoints.js";
+// COMPAT(botCostHistory): additive owner-only per-Bot daily cost totals.
+import {
+  BotCostHistorySessionRequestSchema,
+  BotCostHistorySessionResponseSchema,
+} from "./bot-cost-history.js";
 import {
   BotMemorySourceSessionRequestSchema,
   BotMemorySourceSessionResponseSchema,
@@ -5748,6 +5753,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   EventTriggersSessionRequestSchema,
   BotRunAuditSessionRequestSchema,
   BotCheckpointsSessionRequestSchema, // COMPAT(botCheckpoints, ADR-0319)
+  BotCostHistorySessionRequestSchema, // COMPAT(botCostHistory)
   BotMemorySourceSessionRequestSchema, // COMPAT(botMemorySource, ADR-0349)
   BotCuratorSessionRequestSchema, // COMPAT(botCurator, ADR-0319)
   BotImportSessionRequestSchema, // COMPAT(botImport, ADR-0319)
@@ -6697,6 +6703,8 @@ export const ServerInfoStatusPayloadSchema = z
         botCurator: z.boolean().optional(),
         // COMPAT(botImport, ADR-0319): optional; absent hosts cannot preview a Bot package.
         botImport: z.boolean().optional(),
+        // COMPAT(botCostHistory): optional owner-only per-Bot daily cost totals.
+        botCostHistory: z.boolean().optional(),
         // COMPAT(botLiveBrowser): optional; absent hosts keep the static screenshot card (ADR-0103).
         botLiveBrowser: z.boolean().optional(),
         // COMPAT(botLiveBrowserHelpCancel): optional; absent hosts cannot end a waiting help
@@ -11594,6 +11602,7 @@ type SessionOutboundMessageOptions = [
   typeof EventTriggersSessionResponseSchema,
   typeof BotRunAuditSessionResponseSchema,
   typeof BotCheckpointsSessionResponseSchema,
+  typeof BotCostHistorySessionResponseSchema,
   typeof BotMemorySourceSessionResponseSchema,
   typeof BotCuratorSessionResponseSchema,
   typeof BotImportSessionResponseSchema,
@@ -12270,6 +12279,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   EventTriggersSessionResponseSchema,
   BotRunAuditSessionResponseSchema,
   BotCheckpointsSessionResponseSchema, // COMPAT(botCheckpoints, ADR-0319)
+  BotCostHistorySessionResponseSchema, // COMPAT(botCostHistory)
   BotMemorySourceSessionResponseSchema, // COMPAT(botMemorySource, ADR-0349)
   BotCuratorSessionResponseSchema, // COMPAT(botCurator, ADR-0319)
   BotImportSessionResponseSchema, // COMPAT(botImport, ADR-0319)

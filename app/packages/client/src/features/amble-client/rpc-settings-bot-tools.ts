@@ -1311,6 +1311,27 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotCheckpointsResultSchema.parse(response.result);
   }
 
+  async botCostHistory(
+    request: import("@getpaseo/protocol/bot-cost-history").BotCostHistoryRequest,
+  ): Promise<import("@getpaseo/protocol/bot-cost-history").BotCostHistory> {
+    // COMPAT(botCostHistory): absent hosts keep no per-Bot cost history.
+    if (this.getLastServerInfoMessage()?.features?.botCostHistory !== true)
+      throw new Error("BOT_COST_HISTORY_UNAVAILABLE");
+    const { BotCostHistoryRequestSchema, BotCostHistorySchema } =
+      await import("@getpaseo/protocol/bot-cost-history");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.cost-history.response">(
+      {
+        message: {
+          type: "bot.cost-history.request",
+          request: BotCostHistoryRequestSchema.parse(request),
+        },
+        timeout: 30000,
+      },
+    );
+    if (response.error) throw new Error(response.error);
+    return BotCostHistorySchema.parse(response.result);
+  }
+
   async botMemorySource(
     request: import("@getpaseo/protocol/bot-memory-source").BotMemorySourceRequest,
   ): Promise<import("@getpaseo/protocol/bot-memory-source").BotMemorySourceResult> {

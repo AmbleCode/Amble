@@ -61,7 +61,9 @@ import {
 import type { ChannelPromptBroker } from "../../../chat-agents/channel-prompts/index.js";
 import { createSlackHostTransport } from "../../../../integrations/slack/index.js";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
-import { coordinatorHandoffScope } from "../bot-escalation/index.js";
+import { COORDINATOR_DOT_PREFIX, coordinatorHandoffScope } from "../bot-escalation/index.js";
+import { createBotCostHistoryStore } from "../../../work-tracking/reply-costs/bot-history.js";
+import { startBotCostHistory } from "../../../work-tracking/reply-costs/bot-history-recorder.js";
 import { createCoordinatorHost } from "../coordinator/index.js";
 import { createBotChatCheck } from "../chat-membership/index.js";
 import {
@@ -1600,6 +1602,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     deleteForAgent: (agentId) => scheduleService.deleteForAgent(agentId),
     listAgents: () => agentStorage.listAll(),
   });
+  const botsCostHistory = createBotCostHistoryStore(
+    path.join(config.paseoHome, "reply-costs", "bots"),
+  );
   const botsBotsService = new BotsService(
     new FileBotsPersistence(path.join(config.paseoHome, "bot", "bots")),
     {
@@ -1609,7 +1614,20 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         return botsScheduleRemoval.deleteForDot(dotId);
       },
     },
-    (previous, next) => botSpaceAccess.afterOwnerSave(previous.document, next.document),
+    async (previous, next) => {
+      const kept = new Set(next.document.bots.map((bot) => bot.id));
+      const removed = previous.document.bots
+        .map((bot) => bot.id)
+        .filter((botId) => !kept.has(botId));
+      for (const botId of removed) {
+        try {
+          await botsCostHistory.remove(botId);
+        } catch (error) {
+          logger.warn({ err: error, botId }, "Could not delete Bot cost history");
+        }
+      }
+      await botSpaceAccess.afterOwnerSave(previous.document, next.document);
+    },
   );
   // The global look follows this computer, beside its Bots document in the same feature directory.
   const botsBotLookService = new BotLookService(
@@ -1655,6 +1673,22 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       return { type: "saved", generation: result.generation, document: result.document };
     },
   };
+  const recordedBotDotId = createRecordedBotLookup({
+    serverId,
+    enrolledDotId: (agentId) => botsRuntime.enrolledDotId(agentId),
+    document: async () => (await chordsBotAssignmentStore.read()).document,
+  });
+  const stopBotCostHistory = startBotCostHistory({
+    store: botsCostHistory,
+    agentManager,
+    resolveBotId: async (agentId) => {
+      const labelled = readBotAgentDescriptor(agentManager.getAgent(agentId)?.labels)?.dotId;
+      if (labelled && !labelled.startsWith(COORDINATOR_DOT_PREFIX)) return labelled;
+      const dotId = await recordedBotDotId(agentId);
+      return dotId && !dotId.startsWith(COORDINATOR_DOT_PREFIX) ? dotId : null;
+    },
+    warn: (error, message) => logger.warn({ err: error }, message),
+  });
   const chordsSpaceCreators = createFileSpaceCreatorStore(
     path.join(config.paseoHome, "bot", "space-creators.json"),
   );
@@ -2132,6 +2166,15 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     botLook: botsBotLookService,
     botRunSchedules: botsRunSchedules,
     botHandoffRules: botsHandoffRules,
+    costHistory: {
+      read: async (access, request) => {
+        if (!access.ownerAllowed()) throw new Error("BOT_COST_HISTORY_DENIED");
+        return botsCostHistory.read(request.botId, {
+          days: request.days,
+          today: request.today,
+        });
+      },
+    },
     roomTranscript: botsRoomTranscript,
     room: botsRoom,
     handoffRecovery: handoffRecoveryService,
@@ -2268,6 +2311,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     stopChordsBusyTracking();
     stopReplyHandoff();
     stopHandoffTargetWatch();
+    stopBotCostHistory();
     stopChordsIsolationSweeper();
     chordsMemoryLifetime.abort();
     chordsMemory?.dispose();

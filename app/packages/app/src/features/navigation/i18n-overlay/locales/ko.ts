@@ -26,6 +26,7 @@ import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
@@ -55,6 +56,7 @@ export const koDelta = {
   replySpeed: replySpeedResources.ko,
   failedReply: failedReplyResources.ko,
   builtInTools: builtInToolsResources.ko,
+  botCostHistory: botCostHistoryResources["ko"],
   agentLimit: agentLimitResources.ko,
   secureKeys: secureKeysResources.ko,
   agentReplyDelivery: agentReplyDeliveryResources.ko,

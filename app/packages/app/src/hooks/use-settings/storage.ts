@@ -146,6 +146,8 @@ export interface AppSettings {
   sidebarComputerStats: boolean;
   sidebarReplyCosts: boolean;
   gitHistory: boolean;
+  /** Device-local opt-in for cost history in a Bot's details. Off by default. */
+  botCostHistory: boolean;
   chatDisplay: ChatDisplay;
   chatOutlineEnabled: boolean;
   vimKeybindings: boolean;
@@ -226,6 +228,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   sidebarComputerStats: true,
   sidebarReplyCosts: true,
   gitHistory: true,
+  botCostHistory: false,
   chatDisplay: "collapseTurns",
   chatOutlineEnabled: true,
   vimKeybindings: false,
@@ -354,6 +357,7 @@ const StoredAppSettingsSchema = z
     sidebarComputerStats: z.boolean().catch(true),
     sidebarReplyCosts: z.boolean().catch(true),
     gitHistory: z.boolean().catch(true),
+    botCostHistory: z.boolean().catch(false),
     chatDisplay: z.enum(["full", "collapseToolCalls", "collapseTurns"]).optional().catch("full"),
     // COMPAT(toolCallDetailLevel): replaced by chatDisplay in v0.13, remove after 2027-04-24.
     toolCallDetailLevel: z
