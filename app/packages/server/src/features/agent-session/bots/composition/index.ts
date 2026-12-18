@@ -43,6 +43,7 @@ import {
 } from "../schedule-guard/index.js";
 import { classifyProviderAccountFailure } from "../../../../server/agent/providers/account-switching/index.js";
 import { FileBotsWorkflowsPersistence, BotsWorkflowsService } from "../workflows/index.js";
+import { createChannelRoomStore } from "../../../chat-agents/channel-rooms/index.js";
 import {
   FileBotsPlaybooksPersistence,
   FileBotsMemoryHistoryPersistence,
@@ -589,6 +590,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     runtime: botsRuntime,
     persistence: new FileBotsWorkflowsPersistence(path.join(config.paseoHome, "bot", "workflows")),
     listSlackConnections: () => botsSlackConnections(),
+    // Read-only here; the chat service that answers the Owner's RPC writes this file.
+    rooms: createChannelRoomStore(path.join(config.paseoHome, "channel-agent")),
   });
   const slackEndpoint =
     config.accountAccess &&

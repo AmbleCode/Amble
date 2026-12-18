@@ -212,7 +212,7 @@ const bind = {
   expectedRevision: 0,
   specialist: { dotId: "dot", name: "Writer", instructions: "Be concise." },
 };
-function fixture(runtime?: BotsWorkflowsPorts["runtime"]) {
+function fixture(runtime?: BotsWorkflowsPorts["runtime"], rooms?: BotsWorkflowsPorts["rooms"]) {
   let disk: BotsWorkflowsState | null = null;
   const retired = new Map<string, BotsSlackRetirement>();
   const persistence = {
@@ -239,6 +239,7 @@ function fixture(runtime?: BotsWorkflowsPorts["runtime"]) {
     persistence,
     listSlackConnections,
     runtime,
+    rooms,
     now: () => 123,
   });
   const base: SlackExecution = {
@@ -424,6 +425,32 @@ test("mapped private Slack thread receives only the reviewed specialist snapshot
   expect(await restored.wrapSlackExecution(f.base).authorize(connection, job, conversation)).toBe(
     true,
   );
+});
+
+test("an added Bot answers when named, says so, and a tools review keeps one Bot", async () => {
+  const f = fixture(undefined, {
+    get: async () => ({
+      bots: [{ name: "Sales", instructions: "Sell things." }],
+      defaultBot: null,
+      shared: false,
+    }),
+  });
+  await f.service.execute(owner, bind);
+  const execution = f.service.wrapSlackExecution(f.base);
+  const signal = new AbortController().signal;
+  const conversation = await execution.create(connection, job, "creation", signal);
+  const named = await execution.run(
+    connection,
+    { ...job, text: "<@U1> Sales how are we doing?" },
+    conversation,
+    signal,
+    () => {},
+  );
+  expect(named.text).toBe("Sales: answer");
+  expect(vi.mocked(f.base.run).mock.calls[0]?.[1].text).toContain("Sell things.");
+  const unnamed = await execution.run(connection, job, conversation, signal, () => {});
+  expect(unnamed.text).toBe(`${bind.specialist.name}: answer`);
+  expect(vi.mocked(f.base.run).mock.calls[1]?.[1].text).toContain("Be concise.");
 });
 
 test("association cannot attach an existing web or pre-association Slack conversation", async () => {
