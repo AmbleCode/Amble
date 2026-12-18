@@ -123,9 +123,9 @@ test.each([
     expect(request).not.toHaveBeenCalled();
     await act(async () => root.render(<BotsPersonaStatus {...props} />));
     await expect.element(page.getByText("Idle", { exact: true })).toBeVisible();
-    const image = container.querySelector("img")!;
-    await vi.waitFor(() => expect(image.naturalWidth).toBeGreaterThan(0));
-    const artwork = image.src;
+    await vi.waitFor(() =>
+      expect(container.querySelector('[data-testid="bot-gradient-ball"]')).not.toBeNull(),
+    );
     await act(async () => {
       host = { ...host, agents: ["working"] };
       for (const listener of listeners) listener();
@@ -157,7 +157,7 @@ test.each([
       element: container,
     });
     await act(async () => root.render(<BotsPersonaStatus {...props} compact showName={false} />));
-    expect(container.querySelector("img")?.src).toBe(artwork);
+    expect(container.querySelector('[data-testid="bot-gradient-ball"]')).not.toBeNull();
     await act(async () => {
       host = { ...host, online: false };
       for (const listener of listeners) listener();
@@ -238,7 +238,9 @@ test.each([
   await act(async () => render());
   await expect.element(page.getByText("Idle", { exact: true })).toBeVisible();
   await expect.element(page.getByText("Amble Research", { exact: true })).toBeVisible();
-  await vi.waitFor(() => expect(container.querySelector("img")!.naturalWidth).toBeGreaterThan(0));
+  await vi.waitFor(() =>
+    expect(container.querySelector('[data-testid="bot-gradient-ball"]')).not.toBeNull(),
+  );
   const checkCentered = () => {
     const bounds = container.getBoundingClientRect();
     const identity = container

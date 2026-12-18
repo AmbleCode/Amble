@@ -295,7 +295,7 @@ final class WatchModelsTests: XCTestCase {
     XCTAssertNil(try JSONDecoder().decode(WatchSnapshot.self, from: Data(older.utf8)).bots)
     let newer = """
     {"version":1,"sessionId":"\(session)","updatedAt":1,"expiresAt":2,"total":0,"botsTotal":30,"agents":[],
-     "bots":[{"id":"a","key":"bot-a","name":"Scout","look":{"kind":"character","id":"mint"},"state":"needsYou",
+     "bots":[{"id":"a","key":"bot-a","name":"Scout","look":{"kind":"orb","color":1,"colors":["#85ECCE","#23D5A2","#7480F1"]},"state":"needsYou",
               "waiting":1,"computer":"Mac","chat":{"targetId":"t","conversationId":"c"}},
              {"id":"b","key":"bot-b","name":"","look":{"kind":"later","extra":true},"state":"later",
               "waiting":0,"computer":""}]}

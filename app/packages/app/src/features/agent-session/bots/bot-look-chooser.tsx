@@ -7,57 +7,49 @@ import { ChoiceCard } from "@/components/ui/choice-card";
 import { useBotLook, useLookPreference } from "@/features/agent-session/bots/pets";
 
 /**
- * The global look: how every Bot is drawn for this computer (Pet or Orb). It lives in Bots settings
- * because it is one choice for all Bots, unlike the floating-pet switches, which belong to a Bot's
- * own pet. The computer stores it, so every device paired with that computer shows the same look.
+ * The global look: how every Bot is drawn for this computer (Each Bot, or Ball). It lives in Bots
+ * settings because it is one choice for all Bots, unlike each Bot's own look, which belongs to that
+ * Bot. The computer stores it, so every device paired with that computer shows the same look.
  * Choosing writes through the `LookPreference` only; a saved id this build does not draw is shown
- * as Pet and stays as saved until the person picks one.
+ * as Each Bot and stays as saved until the person picks one.
  */
 export function BotLookChooser() {
   const { t } = useTranslation();
   const look = useBotLook();
   const preference = useLookPreference();
-  const choosePet = useCallback(() => preference.set("pet"), [preference]);
-  const chooseOrb = useCallback(() => preference.set("orb"), [preference]);
+  const chooseEach = useCallback(() => preference.set("pet"), [preference]);
+  const chooseBall = useCallback(() => preference.set("orb"), [preference]);
   return (
     <View style={styles.root} testID="bot-look-chooser">
       <Text accessibilityRole="header" style={styles.title}>
-        {t("botsPets.look.title", { defaultValue: "How Bots look" })}
+        {t("How Bots look")}
       </Text>
       <Text style={styles.hint}>
-        {t("botsPets.look.hint", {
-          defaultValue:
-            "One look for every Bot on this computer. A Bot keeps its own pet and picks it back up when the look is Pet.",
-        })}
+        {t("One setting for every Bot on this device. Each Bot keeps its own ball or pet.")}
       </Text>
       <View accessibilityRole="radiogroup" style={styles.choices}>
         <ChoiceCard
-          title={t("botsPets.look.pet", { defaultValue: "Pet" })}
-          description={t("botsPets.look.petHint", {
-            defaultValue: "Each Bot shows its pet or character.",
-          })}
+          title={t("Each Bot")}
+          description={t("Each Bot shows its own ball or pet.")}
           Icon={Bot}
           selected={look.id === "pet"}
-          onPress={choosePet}
+          onPress={chooseEach}
           testID="bot-look-pet"
         />
         <ChoiceCard
-          title={t("botsPets.look.orb", { defaultValue: "Orb" })}
-          description={t("botsPets.look.orbHint", {
-            defaultValue: "Each Bot shows a coloured orb that stays the same for that Bot.",
-          })}
+          title={t("Ball")}
+          description={t("Every Bot shows its ball.")}
           Icon={Circle}
           selected={look.id === "orb"}
-          onPress={chooseOrb}
+          onPress={chooseBall}
           testID="bot-look-orb"
         />
       </View>
       {look.raw !== null && !look.drawn ? (
         <Text style={styles.hint} testID="bot-look-unknown">
-          {t("botsPets.look.unknown", {
-            defaultValue:
-              "A look saved by another version of Amble is not available here. Bots show as Pet until you choose one.",
-          })}
+          {t(
+            "A look saved by another version of Amble is not available here. Each Bot shows its own look until you choose one.",
+          )}
         </Text>
       ) : null}
     </View>

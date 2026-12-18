@@ -1,11 +1,9 @@
 import { useMemo } from "react";
-import { Image } from "react-native";
-import { mascotAssetForIdentity } from "./mascot-characters";
 import { useMascotChoice } from "./mascot-choice";
 import { useMascotState } from "./mascot-status";
 import {
   AnimatedPet,
-  OrbMascot,
+  GradientBall,
   useBotLookSource,
   type DrawableBotLookId,
 } from "@/features/agent-session/bots/pets";
@@ -26,11 +24,11 @@ export function DotMascot({
   identity: string;
   small?: boolean;
   size?: number;
-  /** An explicit character id; otherwise the bot's saved choice, then the automatic pick. */
+  /** An explicit saved choice; otherwise the bot's saved choice, then its default ball. */
   choice?: string;
-  /** Draw with this look instead of the global one (the picker previews pets, never orbs). */
+  /** Draw with this look instead of the global one (the picker previews the Bot's own look). */
   look?: DrawableBotLookId;
-  /** Hold the pet's idle frame: for small icons in long lists. Orbs and dots are already still. */
+  /** Hold the resting frame: for small icons in long lists. */
   still?: boolean;
 }) {
   const saved = useMascotChoice(identity);
@@ -49,19 +47,5 @@ export function DotMascot({
       />
     );
   }
-  if (source.kind === "orb") {
-    return <OrbMascot paletteIndex={source.paletteIndex} size={style.width} state={petState} />;
-  }
-  return (
-    <Image
-      source={mascotAssetForIdentity(
-        identity,
-        source.kind === "character" ? source.choice : undefined,
-      )}
-      resizeMode="contain"
-      style={style}
-      accessibilityElementsHidden
-      importantForAccessibility="no"
-    />
-  );
+  return <GradientBall colors={source.colors} size={style.width} state={petState} still={still} />;
 }
