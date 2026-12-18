@@ -409,6 +409,34 @@ export class RemoteOwnerAdmission {
       this.release(socket);
     });
     socket.on("error", () => socket.close(4003, "OWNER_CONNECTION_FAILED"));
+    const approveManaged = async (input: {
+      label: string;
+      toggles?: string[];
+      permissions?: string[];
+    }) => {
+      if (!this.invitationOffer) throw new Error("OWNER_ACCOUNT_DENIED");
+      const invitationOffer = this.invitationOffer();
+      const issued = input.toggles
+        ? this.access.approveLimited({ label: input.label, toggles: input.toggles })
+        : this.access.approve({
+            label: input.label,
+            permissions: input.permissions ?? OWNER_PERMISSIONS,
+          });
+      // The invitation keeps its old shape: the saved record, not the link, carries toggles.
+      const { code, permissions } = issued;
+      await socket.send(
+        JSON.stringify({
+          type: "lyre.owner.managed",
+          action: "approve",
+          invitation: {
+            kind: OWNER_V1_EMIT,
+            code,
+            permissions,
+            offer: invitationOffer,
+          },
+        }),
+      );
+    };
     const manage = async (input: z.infer<typeof OwnerManagementRequestSchema>) => {
       const manager = this.access.requireAccountManager(input.credential);
       if (input.action === "list") {
@@ -510,28 +538,7 @@ export class RemoteOwnerAdmission {
           }),
         );
       } else if (input.action === "approve") {
-        if (!this.invitationOffer) throw new Error("OWNER_ACCOUNT_DENIED");
-        const invitationOffer = this.invitationOffer();
-        const issued = input.toggles
-          ? this.access.approveLimited({ label: input.label, toggles: input.toggles })
-          : this.access.approve({
-              label: input.label,
-              permissions: input.permissions ?? OWNER_PERMISSIONS,
-            });
-        // The invitation keeps its old shape: the saved record, not the link, carries toggles.
-        const { code, permissions } = issued;
-        await socket.send(
-          JSON.stringify({
-            type: "lyre.owner.managed",
-            action: "approve",
-            invitation: {
-              kind: OWNER_V1_EMIT,
-              code,
-              permissions,
-              offer: invitationOffer,
-            },
-          }),
-        );
+        await approveManaged(input);
       } else {
         if (input.kind === "owner" && input.principalId === manager.principalId)
           throw new Error("OWNER_ACCOUNT_DENIED");

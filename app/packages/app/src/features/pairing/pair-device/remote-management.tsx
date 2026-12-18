@@ -318,6 +318,7 @@ function RemotePairDeviceAccessForHost({
     void manage({ serverId, action: "permissions" })
       .then((result) => {
         if (active && result.action === "permissions") setAvailablePermissions(result.permissions);
+        return undefined;
       })
       .catch(() => undefined);
     return () => {
