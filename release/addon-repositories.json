@@ -3,28 +3,11 @@
   "addons": {
     "amble-design": {
       "repository": "AmbleCode/amble-design",
-      "keep": [
-        ".github/**",
-        ".gitignore",
-        "CONTRIBUTING.md",
-        "SECURITY.md",
-        "NOTICE",
-        "docs/FEATURES.md",
-        "docs/open-codesign-ui-port.md"
-      ]
+      "releasesItself": true
     },
     "video-editor": {
       "repository": "AmbleCode/amble-video-editor",
-      "keep": [
-        ".github/**",
-        ".gitignore",
-        "CONTRIBUTING.md",
-        "SECURITY.md",
-        "NOTICE",
-        "THIRD-PARTY-NOTICES.md",
-        "docs/FEATURES.md",
-        "vendor/LICENSE-eigen-MPL-2.0.txt"
-      ]
+      "releasesItself": true
     },
     "amble-teams": {
       "repository": "AmbleCode/amble-teams",

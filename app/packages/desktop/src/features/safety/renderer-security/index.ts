@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { pdfRuntimeScriptHash } from "./pdf-runtime-digest.gen.js";
 import { viewportBridgeHash } from "./layout-viewport-digest.gen.js";
 import { designOverlayHash } from "./design-overlay-digest.gen.js";
+import { addonWebFrameSources } from "../../plugin-inventory/addon-web/index.js";
 
 /**
  * The renderer's nonce global. The app's plugin loader reads this to run a
@@ -37,7 +38,8 @@ export function rendererContentSecurityPolicy(html: string, nonce?: string): str
     // user-configured. CSP restricts code loading, not these connection owners.
     "connect-src 'self' https: http: wss: ws:",
     "worker-src 'self' blob:",
-    "frame-src 'self' https: http: blob:",
+    // Add-on interfaces run on their own origins; see plugin-inventory/addon-web.
+    `frame-src 'self' https: http: blob: ${addonWebFrameSources("paseo").join(" ")}`,
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",

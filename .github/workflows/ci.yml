@@ -70,6 +70,16 @@ jobs:
           node node_modules/esbuild/install.js
           node packages/app/node_modules/esbuild/install.js
           node packages/server/node_modules/esbuild/install.js
+      # The release lanes run these again; here a change to them is tested before it merges.
+      - name: Add-on release tooling tests
+        working-directory: .
+        run: |
+          set -euo pipefail
+          node scripts/check-built-extension-catalog.mjs
+          node app/packages/app/scripts/build-design-overlay.mjs --check
+          python3 -B scripts/built-extension-delivery/test_delivery.py
+          python3 -B scripts/built-extension-delivery/test_release.py
+          node --test scripts/plugin-release.test.mjs
       - name: Build
         # The default 2 GiB compiler heap is too small for the declaration builds.
         env:

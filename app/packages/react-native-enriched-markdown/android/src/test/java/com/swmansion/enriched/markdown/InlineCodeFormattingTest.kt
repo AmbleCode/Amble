@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 package com.swmansion.enriched.markdown
 
 import android.text.TextPaint
@@ -66,6 +67,29 @@ class InlineCodeFormattingTest {
     assertEquals(16f, paint.textSize, 0f)
     assertTrue(paint.typeface.isBold)
     assertTrue(paint.typeface.isItalic)
+  }
+
+  @Test fun aLinkOverInlineCodeKeepsCodeColorAndUnderline() {
+    val cache = cache()
+    val block = BlockStyle(28f, "", "normal", -16777216)
+    val paint = TextPaint().apply { textSize = 16f }
+    CodeSpan(cache, block).updateDrawState(paint)
+    val codeColor = paint.color
+    val codeSize = paint.textSize
+    com.swmansion.enriched.markdown.spans.LinkSpan(
+      "https://example.com",
+      null,
+      null,
+      cache,
+      block,
+      RuntimeEnvironment.getApplication(),
+      recognizedLink = true,
+      recognizedInlineCodeLink = true,
+      preserveCodeStyle = true,
+    ).updateDrawState(paint)
+    assertEquals(codeColor, paint.color)
+    assertEquals(codeSize, paint.textSize)
+    assertFalse(paint.isUnderlineText)
   }
 
   @Test fun linksPreserveCodeAndEmphasizedProseFonts() {

@@ -94,3 +94,53 @@ must permit test execution before running it. Actual plugin compilation,
 registration/cleanup, installed desktop/paired-client behavior, external tools and
 public delivery remain separately qualified. See the
 [implementation record](../../docs/implementation/built-extension-delivery-20261018.md).
+
+## Add-ons released from their own repository
+
+Amble Design (`AmbleCode/amble-design`) and Video Editor (`AmbleCode/amble-video-editor`) have
+their own repository as the only source. Their entries in `inventory.json` carry `publishedFrom`
+(release tag, SHA-256, size and source commit) instead of a file list. `delivery.py` neither audits
+nor packages them; `release.py prepare`, `check` and `carry` take the pinned archive from
+`AmbleCode/amble-releases`, refuse any other bytes and check its contents. Their folders under
+`app/extensions` are no longer read by any release step.
+
+To release version `X`:
+
+1. In the add-on repository, raise the version in `package.json` and in its own file list
+   (`.github/package/product.json` for Design, `tools/package/inventory-entry.json` for Video
+   Editor), write `.github/release-notes.md` naming `X`, and merge to `main`. `X` must be newer
+   than everything already offered: an installed copy is never replaced by the same version.
+2. Run that repository's **Release** workflow. It is rehearsal-only by default; publishing needs
+   the approval phrase and the `release` environment. It uses no secrets.
+3. Here, download the published ZIP and run
+   `node scripts/plugin-release.mjs adopt <id> X --zip <zip> --commit <released commit>`.
+   Copy any new required notices and reviewed runtime files from the add-on's file list into the
+   inventory entry, and update the catalog entry if operations or description changed. Merging this
+   pull request is Amble's review of the bytes that will ship.
+4. Run **Plugin release** with `rehearse` on the branch (`plugin` and `version` inputs). It takes
+   the archive, checks the pin, the build attestation and the package, and publishes nothing.
+5. Tag the merged commit `plugins/<id>-vX`, run **Plugin release** from the tag and approve the
+   `plugin-release` environment. It copies the same bytes to `AmbleCode/amble-releases` and updates
+   the add-on feed and plugin list.
+
+`node scripts/plugin-release.mjs newer <id> <version>` checks the version against the feed, the
+latest release manifest and the published release tags.
+
+The Video editor carries its recognition and segmentation models, so its archive and feed entry may
+be up to 150 MB and packages with deflate. Every other add-on stays at 50 MB stored. Apps and
+computers older than the desktop app that added 150 MB support refuse a larger archive.
+
+Design injects one fixed script into preview frames and the desktop admits it by hash. If a release
+changes that script, regenerate the digest with
+`node app/packages/app/scripts/build-design-overlay.mjs --source <unpacked>/client/comments/overlay-runtime.ts`
+and ship a desktop release before, or together with, requiring it: older desktops block a new script.
+
+### Removing the old folders later
+
+Deleting `app/extensions/amble-design` and `video-editor` does not affect packaging or release
+checks. In the same change, move or delete what still imports them: the browser tests in
+`app/packages/app/src/features/plugin-inventory/extensions/`, the Design picker test in
+`app/packages/desktop/src/features/safety/renderer-security/index.test.ts`,
+`app/packages/server/src/server/plugins/amble-design.e2e.test.ts`, the per-directory check in
+`demo.test.ts`, their entries in `app/oxlint-baseline.json`, the `.gitleaks.toml` allowlist line and
+`build-design-overlay.mjs`'s fallback path.

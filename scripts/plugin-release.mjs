@@ -9,13 +9,22 @@
 //       list changes so the pull request shows what the release will ship.
 //   node scripts/plugin-release.mjs check <id> <version>
 //       Every pin agrees with <version>, the release tag matches, and the plugin may be listed.
+//   node scripts/plugin-release.mjs adopt <id> <version> --zip <zip> --commit <sha>
+//       For an add-on released from its own repository (release/addon-repositories.json: Amble
+//       Design, Video Editor) instead of `bump`: pins the exact published bytes and sets the
+//       catalogue versions. Merging that pull request is the review of what will ship.
+//   node scripts/plugin-release.mjs published <id>
+//       Prints where such a release comes from (nothing for add-ons released from here).
+//   node scripts/plugin-release.mjs newer <id> <version>
+//       Fails unless <version> is newer than every version of <id> already offered to apps.
 //   node scripts/plugin-release.mjs feed --file <addons.json> --id <id> --version <v> --zip <zip>
 //       Writes the next revision of the public add-on feed (AmbleCode/extensions) with this release.
 //   node scripts/plugin-release.mjs catalogue --file <addons.json> --id <id>
 //       Copies the reviewed catalogue entry into the plugin list (AmbleCode/amble-plugins).
 //   node scripts/plugin-release.mjs standalone --id <id> [--dir <checkout>]
-//       Add-ons split into their own repository (release/addon-repositories.json: Amble Design,
-//       Video Editor): prints the repository, or with --dir makes that checkout mirror the add-on.
+//       Add-ons mirrored to their own repository (release/addon-repositories.json): prints the
+//       repository, or with --dir makes that checkout mirror the add-on. Never an add-on that is
+//       released from that repository: it is the only source.
 //
 // Tags: the source tag in AmbleCode/Amble is `plugins/<id>-v<version>`; the published release on
 // AmbleCode/amble-releases is `<id>-v<version>` with `<id>-<version>.zip` and `SHA256SUMS-<id>.txt`,
@@ -36,6 +45,9 @@ export const RELEASES = 'AmbleCode/amble-releases';
 const DOWNLOAD = `https://github.com/${RELEASES}/releases/download/`;
 const ID = /^[a-z][a-z0-9-]{0,79}$/u;
 const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/u;
+export const LARGEST_ADDON_ARCHIVE_BYTES = 150 * 1024 * 1024;
+/** The feed and installer accept larger archives only for the Video editor, which carries its models. */
+export const addonArchiveLimit = (id) => (id === 'video-editor' ? LARGEST_ADDON_ARCHIVE_BYTES : 50 * 1024 * 1024);
 // Files a plugin keeps in its folder but never ships.
 const NOT_SHIPPED =
   /(^|\/)(tests?|__tests__|screenshots|e2e)\/|^scripts\/|^tools\/|^upstream\/|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)(vitest|vite)(\.[\w-]+)?\.config\.[cm]?[jt]s$|(^|\/)(tsconfig(\.[\w-]+)?\.json|package-lock\.json)$|(^|\/)\.(oxfmtignore|gitignore)$|(^|\/)(VERIFICATION|PARALLEL-WORK)\.md$/u;
@@ -99,34 +111,41 @@ function locate(root, id) {
   const inventory = read(root, INVENTORY);
   const product = inventory.products.find((entry) => entry.id === id);
   assert.ok(product, `${id} is not a reviewed product in ${INVENTORY}.`);
+  // Released from its own repository: there is no source here, only the pinned published bytes.
+  const external = standaloneOf(root, id)?.releasesItself === true;
   const packageFile = `${product.directory}/package.json`;
   const app = entries(read(root, APP_CATALOG)).find((entry) => entry.id === id);
   const server = entries(read(root, SERVER_CATALOG)).find((entry) => entry.id === id);
   assert.ok(app, `${id} is missing from ${APP_CATALOG}.`);
   assert.ok(server, `${id} is missing from ${SERVER_CATALOG}.`);
-  return { inventory, product, packageFile, pkg: read(root, packageFile), app, server };
+  return { inventory, product, external, packageFile, pkg: external ? null : read(root, packageFile), app, server };
 }
 
 /** Every pin agrees with the release, and the plugin may be listed. Returns the reviewed entry. */
 export function check(root, id, version) {
   assert.match(version, VERSION, 'Invalid version.');
-  const { product, packageFile, pkg, app, server } = locate(root, id);
+  const { product, external, packageFile, pkg, app, server } = locate(root, id);
   const tag = releaseTag(id, version);
   const pins = {
-    [packageFile]: pkg.version,
+    ...(external ? {} : { [packageFile]: pkg.version }),
     [`${INVENTORY} (${id})`]: product.version,
     [`${APP_CATALOG} (${id})`]: app.version,
     [`${SERVER_CATALOG} (${id})`]: server.version,
   };
   for (const [where, value] of Object.entries(pins))
-    assert.equal(value, version, `${where} is ${value}, not ${version}. Run: node scripts/plugin-release.mjs bump ${id} ${version}`);
+    assert.equal(value, version, `${where} is ${value}, not ${version}. Run: node scripts/plugin-release.mjs ${external ? 'adopt' : 'bump'} ${id} ${version}`);
   for (const [where, entry] of [[APP_CATALOG, app], [SERVER_CATALOG, server]]) {
     assert.equal(entry.releaseTag, tag, `${where} (${id}) must pin release tag ${tag}.`);
     assert.notEqual(entry.status, 'held', `${id} is held in ${where}.`);
     assert.ok(isPermissive(entry.license), `${id} is ${entry.license}; only MIT or Apache-2.0 plugins are released here.`);
   }
-  assert.ok(isPermissive(pkg.license), `${packageFile} declares ${pkg.license}.`);
-  assert.equal(product.expectedLicense, pkg.license, `${INVENTORY} expects ${product.expectedLicense} for ${id}.`);
+  if (external) {
+    assert.ok(isPermissive(product.expectedLicense), `${INVENTORY} expects ${product.expectedLicense} for ${id}.`);
+    assert.match(product.publishedFrom?.sha256 ?? '', /^[a-f0-9]{64}$/u, `${id} has no pinned package.`);
+  } else {
+    assert.ok(isPermissive(pkg.license), `${packageFile} declares ${pkg.license}.`);
+    assert.equal(product.expectedLicense, pkg.license, `${INVENTORY} expects ${product.expectedLicense} for ${id}.`);
+  }
   assert.deepEqual(product.blockers ?? [], [], `${id} has reviewed blockers in ${INVENTORY}.`);
   return { product, app, server };
 }
@@ -200,7 +219,8 @@ function topLevelOnly(entry) {
 /** Sets every pin to `version` and refreshes the reviewed file list. */
 export function bump(root, id, version) {
   assert.match(version, VERSION, 'Invalid version.');
-  const { inventory, product, packageFile, pkg } = locate(root, id);
+  const { inventory, product, external, packageFile, pkg } = locate(root, id);
+  assert.ok(!external, `${id} is released from its own repository: bump it there, then use adopt here.`);
   assert.ok(
     compareVersions(version, pkg.version) > 0,
     `${version} must be newer than the current ${pkg.version}.`,
@@ -221,7 +241,12 @@ export function bump(root, id, version) {
   pkg.version = version;
   write(root, INVENTORY, inventory);
   write(root, packageFile, pkg);
-  // The catalogues are formatter-styled: change the two values in place, not the whole file.
+  setCatalogueVersion(root, id, version);
+  return { added, removed };
+}
+
+// The catalogues are formatter-styled: change the two values in place, not the whole file.
+function setCatalogueVersion(root, id, version) {
   for (const file of [APP_CATALOG, SERVER_CATALOG]) {
     let text = readFileSync(path.join(root, file), 'utf8');
     text = setEntryField(text, id, 'version', version, file);
@@ -230,7 +255,76 @@ export function bump(root, id, version) {
     assert.ok(entry.version === version && entry.releaseTag === releaseTag(id, version), `Could not update ${file}.`);
     writeFileSync(path.join(root, file), text, 'utf8');
   }
-  return { added, removed };
+}
+
+/** Pins the package an add-on repository published and points the catalogues at it. */
+export function adopt(root, id, version, { zip, commit }) {
+  assert.match(version, VERSION, 'Invalid version.');
+  const { inventory, product, external } = locate(root, id);
+  assert.ok(external, `${id} is released from here: use bump.`);
+  assert.ok(
+    compareVersions(version, product.version) > 0,
+    `${version} must be newer than the current ${product.version}.`,
+  );
+  assert.match(commit, /^[a-f0-9]{40}$/u, 'Pass the full commit the add-on repository released.');
+  const bytes = readFileSync(zip);
+  assert.ok(bytes.length > 0 && bytes.length <= addonArchiveLimit(id), 'Invalid archive size.');
+  product.version = version;
+  product.publishedFrom = {
+    tag: releaseTag(id, version),
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+    bytes: bytes.length,
+    commit,
+  };
+  write(root, INVENTORY, inventory);
+  setCatalogueVersion(root, id, version);
+  return product.publishedFrom;
+}
+
+/** Where an add-on released from its own repository comes from, or null. */
+export function publishedSource(root, id) {
+  const { product, external } = locate(root, id);
+  if (!external) return null;
+  const { repository } = standaloneOf(root, id);
+  const { sha256, commit } = product.publishedFrom;
+  return { repository, tag: `v${product.version}`, sha256, commit: commit ?? '' };
+}
+
+const FEED = 'https://raw.githubusercontent.com/AmbleCode/extensions/main/addons.json';
+const RELEASE_API = `https://api.github.com/repos/${RELEASES}/releases`;
+
+/** Every version of this add-on that apps are already offered: hosts never replace an equal one. */
+export async function offeredVersions(root, id, fetcher = fetch) {
+  const json = async (url) => {
+    const token = process.env.GH_TOKEN;
+    const headers = url.startsWith('https://api.github.com/') && token ? { authorization: `Bearer ${token}` } : {};
+    const response = await fetcher(url, { headers });
+    // Unknown is not "nothing published": refuse.
+    assert.ok(response.ok, `Could not read ${url}: ${response.status}`);
+    return response.json();
+  };
+  const versions = [locate(root, id).product.version];
+  for (const entry of (await json(FEED)).addons) if (entry.id === id) versions.push(entry.version);
+  const latest = await json(`${RELEASE_API}/latest`);
+  const manifest = latest.assets.find((asset) => asset.name === 'amble-extensions.json');
+  assert.ok(manifest, 'The latest Amble release lists no extensions.');
+  for (const entry of (await json(manifest.browser_download_url)).extensions)
+    if (entry.id === id) versions.push(entry.version);
+  for (let page = 1; ; page += 1) {
+    const releases = await json(`${RELEASE_API}?per_page=100&page=${page}`);
+    for (const { tag_name: tag } of releases)
+      if (tag.startsWith(`${id}-v`) && VERSION.test(tag.slice(id.length + 2))) versions.push(tag.slice(id.length + 2));
+    if (releases.length < 100) return versions;
+  }
+}
+
+export async function assertNewer(root, id, version, fetcher) {
+  assert.match(version, VERSION, 'Invalid version.');
+  for (const offered of await offeredVersions(root, id, fetcher))
+    assert.ok(
+      compareVersions(version, offered) > 0,
+      `${id} ${offered} is already offered; ${version} would not replace an installed copy.`,
+    );
 }
 
 /**
@@ -255,7 +349,7 @@ export function feedProblems(feed) {
         problems.push(`${where}: artifact ${key} is not on ${RELEASES}`);
     if (!/^[a-f0-9]{64}$/u.test(entry?.artifact?.sha256 ?? '')) problems.push(`${where}: invalid sha256`);
     const size = entry?.artifact?.size;
-    if (!Number.isSafeInteger(size) || size <= 0 || size > 50 * 1024 * 1024) problems.push(`${where}: invalid size`);
+    if (!Number.isSafeInteger(size) || size <= 0 || size > addonArchiveLimit(entry?.id)) problems.push(`${where}: invalid size`);
     for (const key of ['requirements', 'setup'])
       if (!Array.isArray(entry?.[key]) || entry[key].length < 1 || entry[key].length > 10) problems.push(`${where}: ${key} must list 1 to 10 items`);
   }
@@ -272,7 +366,7 @@ export function nextFeed(feed, reviewed, { version, sha256, size }) {
     assert.ok(compareVersions(version, previous.version) > 0, `The feed already offers ${id} ${previous.version}.`);
   assert.ok(['plugin', 'addon'].includes(reviewed.category), `Unknown category for ${id}.`);
   assert.match(sha256, /^[a-f0-9]{64}$/u);
-  assert.ok(Number.isSafeInteger(size) && size > 0 && size <= 50 * 1024 * 1024, 'Invalid archive size.');
+  assert.ok(Number.isSafeInteger(size) && size > 0 && size <= addonArchiveLimit(id), 'Invalid archive size.');
   const base = `${DOWNLOAD}${releaseTag(id, version)}/`;
   const entry = {
     id,
@@ -353,6 +447,16 @@ export function main(args = process.argv.slice(2), root = ROOT) {
     for (const name of added) console.log(`  + ${name}`);
     for (const name of removed) console.log(`  - ${name}`);
     console.log(`After review and merge, tag the exported public commit ${sourceTag(id, version)}.`);
+  } else if (command === 'adopt') {
+    const pin = adopt(root, id, version, { zip: option(args, 'zip'), commit: option(args, 'commit') });
+    console.log(`${id} ${version} pinned to ${pin.sha256} (${pin.bytes} bytes); release tag ${releaseTag(id, version)}.`);
+    console.log(`After review and merge, tag that commit on main ${sourceTag(id, version)}.`);
+  } else if (command === 'published') {
+    const source = publishedSource(root, id);
+    if (source) for (const [key, value] of Object.entries(source)) console.log(`${key}=${value}`);
+    else console.log('repository=');
+  } else if (command === 'newer') {
+    return assertNewer(root, id, version).then(() => console.log(`${id} ${version} is newer than anything offered.`));
   } else if (command === 'check') {
     check(root, id, version);
     console.log(`${id} ${version} is ready to release as ${releaseTag(id, version)}.`);
@@ -378,10 +482,12 @@ export function main(args = process.argv.slice(2), root = ROOT) {
   } else if (command === 'standalone') {
     const pluginId = option(args, 'id');
     const standalone = standaloneOf(root, pluginId);
-    if (!standalone) {
+    // An add-on that releases itself is the only source: it is never written from here.
+    if (!standalone || (standalone.releasesItself && !args.includes('--dir'))) {
       console.log('repository=');
       return;
     }
+    assert.ok(!standalone.releasesItself, `${pluginId} is released from ${standalone.repository}; nothing is mirrored into it.`);
     if (!args.includes('--dir')) {
       console.log(`repository=${standalone.repository}`);
       return;
@@ -399,13 +505,13 @@ export function main(args = process.argv.slice(2), root = ROOT) {
     console.log(`copied=${result.copied.length}\nremoved=${result.removed.length}`);
     for (const name of result.removed) console.log(`  - ${name}`);
   } else {
-    throw new Error('Use bump, check, feed, catalogue or standalone. See the header of scripts/plugin-release.mjs.');
+    throw new Error('Use bump, adopt, check, published, newer, feed, catalogue or standalone. See the header of scripts/plugin-release.mjs.');
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   try {
-    main();
+    await main();
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

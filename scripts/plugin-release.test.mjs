@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
+  addonArchiveLimit,
+  adopt,
   APP_CATALOG,
+  assertNewer,
   bump,
   check,
   compareVersions,
@@ -14,7 +19,9 @@ import {
   isPermissive,
   nextCatalogue,
   nextFeed,
+  main,
   parseSourceRef,
+  publishedSource,
   SERVER_CATALOG,
 } from './plugin-release.mjs';
 
@@ -57,6 +64,7 @@ function fixture(t) {
   put(`${dir}/LICENSE`, 'MIT');
   put(`${dir}/index.client.tsx`, 'export {};');
   put(`${dir}/old.ts`, 'export {};');
+  put('release/addon-repositories.json', { schemaVersion: 1, addons: {} });
   put(INVENTORY, {
     products: [
       {
@@ -143,6 +151,21 @@ test('the feed gains a newer entry with an official artifact and a higher revisi
   assert.throws(() => nextFeed(second, reviewed, { version: '0.2.0', sha256, size: 0 }));
 });
 
+test('only the Video editor can publish an archive larger than 50 MB', () => {
+  const video = { id: 'video-editor', category: 'addon', name: 'Video editor', license: 'Apache-2.0', summary: 's', reason: 'r', requirements: ['a'], setup: ['b'] };
+  const design = { ...video, id: 'amble-design', name: 'Amble Design' };
+  const sha256 = 'a'.repeat(64);
+  assert.equal(addonArchiveLimit('video-editor'), 150 * 1024 * 1024);
+  assert.equal(addonArchiveLimit('amble-design'), 50 * 1024 * 1024);
+  const empty = { schemaVersion: 1, revision: 1, addons: [] };
+  const videoFeed = nextFeed(empty, video, { version: '0.2.0', sha256, size: 150 * 1024 * 1024 });
+  assert.deepEqual(feedProblems(videoFeed), []);
+  assert.throws(() => nextFeed(empty, video, { version: '0.2.0', sha256, size: 150 * 1024 * 1024 + 1 }), /Invalid archive size/);
+  assert.throws(() => nextFeed(empty, design, { version: '0.2.0', sha256, size: 50 * 1024 * 1024 + 1 }), /Invalid archive size/);
+  const badDesign = { ...videoFeed, addons: videoFeed.addons.map((entry) => ({ ...entry, id: 'amble-design', name: 'Amble Design' })) };
+  assert.ok(feedProblems(badDesign).includes('entry amble-design: invalid size'));
+});
+
 test('the plugin list takes the reviewed entry', () => {
   const list = [{ id: 'a', version: '1' }, { id: 'demo', version: '0.1.0' }];
   assert.deepEqual(nextCatalogue(list, { id: 'demo', version: '0.2.0' }), [{ id: 'a', version: '1' }, { id: 'demo', version: '0.2.0' }]);
@@ -214,4 +237,64 @@ test('catalogue edits find fields before the id and ignore nested ones', async (
   assert.equal(parsed[0].demo.license, 'nested');
   assert.equal(parsed[1].license, 'MIT');
   assert.equal(next, text.replace('"license": "MIT",\n    "id": "org"', '"license": "Apache-2.0",\n    "id": "org"'));
+});
+
+// Turns the fixture's plugin into one released from its own repository, with no source here.
+function releasedElsewhere(t) {
+  const { root, dir, put } = fixture(t);
+  put('release/addon-repositories.json', { schemaVersion: 1, addons: { demo: { repository: 'AmbleCode/demo', releasesItself: true } } });
+  const inventory = JSON.parse(readFileSync(join(root, INVENTORY), 'utf8'));
+  delete inventory.products[0].members;
+  inventory.products[0].publishedFrom = { tag: 'v9.9.9', sha256: 'a'.repeat(64), bytes: 1 };
+  put(INVENTORY, inventory);
+  rmSync(join(root, dir), { recursive: true });
+  return { root, put };
+}
+
+const commit = 'b'.repeat(40);
+
+test('an add-on with its own repository is pinned by its published bytes, without source here', (t) => {
+  const { root, put } = releasedElsewhere(t);
+  assert.doesNotThrow(() => check(root, 'demo', '0.1.0'));
+  assert.throws(() => bump(root, 'demo', '0.2.0'), /its own repository/);
+  put('demo.zip', 'published bytes');
+  const zip = join(root, 'demo.zip');
+  assert.throws(() => adopt(root, 'demo', '0.1.0', { zip, commit }), /newer/);
+  assert.throws(() => adopt(root, 'demo', '0.2.0', { zip, commit: 'main' }), /full commit/);
+  const pin = adopt(root, 'demo', '0.2.0', { zip, commit });
+  assert.deepEqual(pin, {
+    tag: 'demo-v0.2.0',
+    sha256: createHash('sha256').update('published bytes').digest('hex'),
+    bytes: 15,
+    commit,
+  });
+  assert.equal(check(root, 'demo', '0.2.0').server.releaseTag, 'demo-v0.2.0');
+  assert.deepEqual(publishedSource(root, 'demo'), { repository: 'AmbleCode/demo', tag: 'v0.2.0', sha256: pin.sha256, commit });
+});
+
+test('an add-on with its own repository is never written from here', (t) => {
+  const { root } = releasedElsewhere(t);
+  assert.throws(() => main(['standalone', '--id', 'demo', '--dir', root], root), /nothing is mirrored/);
+  const real = fileURLToPath(new URL('..', import.meta.url));
+  for (const id of ['amble-design', 'video-editor']) {
+    assert.equal(publishedSource(real, id).repository, `AmbleCode/amble-${id === 'video-editor' ? id : 'design'}`);
+  }
+  assert.equal(publishedSource(real, 'github-panel'), null);
+});
+
+test('a version already offered to apps is refused, and so is an unreadable feed', async (t) => {
+  const { root } = fixture(t);
+  const answer = (body) => ({ ok: true, status: 200, json: async () => body });
+  const world = (feed, tags, latest) => async (url) => {
+    if (url.endsWith('addons.json')) return answer({ addons: feed });
+    if (url.endsWith('/releases/latest')) return answer({ assets: [{ name: 'amble-extensions.json', browser_download_url: 'manifest' }] });
+    if (url === 'manifest') return answer({ extensions: latest });
+    return answer(tags.map((tag_name) => ({ tag_name })));
+  };
+  await assert.doesNotReject(assertNewer(root, 'demo', '0.2.0', world([], ['demo-v0.1.0', 'other-v9.0.0'], [])));
+  await assert.rejects(assertNewer(root, 'demo', '0.1.0', world([], [], [])), /already offered/);
+  await assert.rejects(assertNewer(root, 'demo', '0.2.0', world([{ id: 'demo', version: '0.2.0' }], [], [])), /already offered/);
+  await assert.rejects(assertNewer(root, 'demo', '0.2.0', world([], ['demo-v0.3.0'], [])), /already offered/);
+  await assert.rejects(assertNewer(root, 'demo', '0.2.0', world([], [], [{ id: 'demo', version: '0.2.0' }])), /already offered/);
+  await assert.rejects(assertNewer(root, 'demo', '0.2.0', async () => ({ ok: false, status: 503 })), /Could not read/);
 });

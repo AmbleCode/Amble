@@ -297,5 +297,136 @@ class ReleaseTests(unittest.TestCase):
         self.assertFalse(release.host_accepts(root, {}, target))
 
 
+class PublishedElsewhereTests(unittest.TestCase):
+    """Add-ons released from their own repository: Amble holds the pin, not the source."""
+
+    def setUp(self):
+        parent = delivery.ROOT / "output/extension-downloads-20261019/fixtures"
+        parent.mkdir(parents=True, exist_ok=True)
+        self.temporary = tempfile.TemporaryDirectory(dir=parent)
+        self.root = Path(self.temporary.name)
+        self.files = {"amble-plugin.json": json.dumps({"id": "own", "requirements": {"paseo": "<1.0.0"}}).encode(),
+                      "package.json": json.dumps({"version": "2.0.0", "license": "Apache-2.0"}).encode(),
+                      "LICENSE": b"Fixture license"}
+        self.pin()
+        self.write("app/packages/server/package.json", {"version": "0.11.2"})
+        self.write("app/packages/desktop/package.json", {"version": "0.1.8"})
+        self.audit = patch.object(delivery, "audit", side_effect=lambda *_: (
+            {"products": [], "hostInputs": [], "noticeInputs": []}, {}))
+        self.audit.start()
+
+    def tearDown(self):
+        self.audit.stop()
+        self.temporary.cleanup()
+
+    def write(self, name, value):
+        target = self.root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(value))
+
+    def pin(self, **changes):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as archive:
+            for name, content in self.files.items():
+                info = zipfile.ZipInfo(name if name.startswith("../") else "own/" + name)
+                info.external_attr = 0o100644 << 16
+                archive.writestr(info, content)
+        self.content = buffer.getvalue()
+        self.product = {"id": "own", "directory": "app/extensions/own", "version": "2.0.0",
+                        "delivery": "candidate", "blockers": [], "expectedLicense": "Apache-2.0",
+                        "requiredNotices": ["LICENSE"], "publishedFrom": {
+                            "tag": "own-v2.0.0", "sha256": delivery.digest(self.content),
+                            "bytes": len(self.content)}, **changes}
+        self.write(release.CATALOG, [{"id": "own", "version": "2.0.0"}])
+        self.write("scripts/built-extension-delivery/inventory.json", {"products": [self.product]})
+
+    def fetch(self, url):
+        self.assertEqual(url, "https://github.com/AmbleCode/amble-releases/releases/download/own-v2.0.0/own-2.0.0.zip")
+        return self.content
+
+    def prepare(self):
+        return release.prepare(self.root, self.root / "prepared", "0.1.8", self.fetch, lambda *_: True)
+
+    def accept(self, plan):
+        (self.root / "evidence.md").write_bytes(b"Recorded")
+        evidence = [{"path": "evidence.md", "sha256": delivery.digest(b"Recorded")}]
+        self.write("acceptance.json", {"schemaVersion": 1, "releaseVersion": "0.1.8",
+                                       "inputSha256": plan["inputSha256"], "products": {"own": {
+                                           "sha256": delivery.digest(self.content),
+                                           "checks": {name: evidence for name in release.CHECKS}}}})
+
+    def check(self):
+        return release.check(self.root, self.root / "prepared", self.root / "acceptance.json", "0.1.8",
+                             lambda *_: True)
+
+    def test_release_ships_the_pinned_bytes_and_still_needs_acceptance(self):
+        plan = self.prepare()
+        with self.assertRaisesRegex(delivery.DeliveryError, "acceptance is missing"):
+            self.check()
+        self.accept(plan)
+        self.check()
+        self.assertEqual((self.root / "prepared/packages/own-2.0.0.zip").read_bytes(), self.content)
+        (self.root / "prepared/packages/own-2.0.0.zip").write_bytes(b"swapped")
+        with self.assertRaisesRegex(delivery.DeliveryError, "differs from its pin"):
+            self.check()
+
+    def test_a_changed_pin_after_preparation_is_denied(self):
+        self.accept(self.prepare())
+        self.product["publishedFrom"]["tag"] = "own-v2.0.1"
+        self.write("scripts/built-extension-delivery/inventory.json", {"products": [self.product]})
+        with self.assertRaisesRegex(delivery.DeliveryError, "pins changed"):
+            self.check()
+
+    def test_different_published_bytes_are_denied(self):
+        self.content += b"x"
+        with self.assertRaisesRegex(delivery.DeliveryError, "differs from its pin"):
+            self.prepare()
+
+    def test_package_contents_are_checked(self):
+        cases = [("../escape", b"x", "outside the package folder"), ("LICENSE", b"", "Required notice"),
+                 ("package.json", json.dumps({"version": "2.0.0", "license": "GPL-3.0"}).encode(), "licence"),
+                 ("package.json", json.dumps({"version": "2.0.0", "license": "Apache-2.0",
+                                              "dependencies": {"a": "1"}}).encode(), "preparation"),
+                 ("package.json", json.dumps({"version": "1.0.0", "license": "Apache-2.0"}).encode(), "identity")]
+        original = dict(self.files)
+        for name, content, message in cases:
+            with self.subTest(message=message):
+                self.files = {**original, name: content}
+                self.pin()
+                with self.assertRaisesRegex(delivery.DeliveryError, message):
+                    release.published_files(self.root, self.content, self.product, {}, lambda *_: True)
+        self.files = original
+        self.pin(reviewedRuntime=[{"file": "LICENSE", "sha256": "0" * 64}])
+        with self.assertRaisesRegex(delivery.DeliveryError, "Reviewed runtime"):
+            release.published_files(self.root, self.content, self.product, {}, lambda *_: True)
+        self.pin()
+        with self.assertRaisesRegex(delivery.DeliveryError, "does not accept this release"):
+            release.published_files(self.root, self.content, self.product, {}, lambda *_: False)
+
+    def test_carry_takes_the_pin_and_not_the_earlier_download(self):
+        def fetch(url):
+            if url.startswith("https://api.github.com/"):
+                return json.dumps({"tag_name": "v0.1.7", "draft": False}).encode()
+            if url.endswith("amble-extensions.json"):
+                return json.dumps({"schemaVersion": 1, "releaseVersion": "0.1.7",
+                                   "extensions": [{"id": "own", "version": "1.0.0"}]}).encode()
+            return self.fetch(url)
+        output = self.root / "public"
+        release.carry(self.root, output, "0.1.8", "0.1.7", fetch, lambda *_: True)
+        self.assertEqual((output / "own-2.0.0.zip").read_bytes(), self.content)
+        manifest = json.loads((output / "amble-extensions.json").read_text())["extensions"]
+        self.assertEqual([(item["id"], item["version"]) for item in manifest], [("own", "2.0.0")])
+
+    def test_verify_addon_requires_the_pinned_bytes(self):
+        archive = self.root / "own-2.0.0.zip"
+        archive.write_bytes(self.content)
+        with patch("builtins.print"):
+            release.verify_addon(self.root, "own", archive, self.root / "unpacked", accepts=lambda *_: True)
+        self.assertEqual((self.root / "unpacked/LICENSE").read_bytes(), b"Fixture license")
+        archive.write_bytes(self.content + b"x")
+        with self.assertRaisesRegex(delivery.DeliveryError, "differs from its pin"):
+            release.verify_addon(self.root, "own", archive, self.root / "again", accepts=lambda *_: True)
+
+
 if __name__ == "__main__":
     unittest.main()

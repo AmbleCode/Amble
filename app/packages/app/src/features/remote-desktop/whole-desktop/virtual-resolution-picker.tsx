@@ -139,7 +139,7 @@ function ResolutionCard({
           selected={choice.selected}
           automatic={choice.automatic}
         />
-        <View style={styles.cardCopy}>
+        <View style={[styles.cardCopy, !choice.wide && styles.cardCopyTile]}>
           <Text style={styles.cardTitle} numberOfLines={2}>
             {choice.title}
           </Text>
@@ -406,6 +406,9 @@ const styles = StyleSheet.create((theme) => ({
   },
   cardColumn: { gap: theme.spacing[2], paddingRight: 0 },
   cardCopy: { flexShrink: 1, flexGrow: 1, flexBasis: 0, minWidth: 96, gap: 2 },
+  // In a tile the copy stacks under the screen shape: it must take its own height, not a
+  // zero-height row share that lets the title and detail spill out of the card.
+  cardCopyTile: { flexGrow: 0, flexBasis: "auto", minWidth: 0 },
   cardTitle: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,

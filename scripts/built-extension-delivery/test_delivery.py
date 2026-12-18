@@ -142,6 +142,19 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaisesRegex(delivery.DeliveryError, "DELIVERY_INVENTORY_DUPLICATE"):
             delivery.check_classification(self.root, policy)
 
+    def test_a_product_published_elsewhere_needs_no_source_folder(self):
+        (self.root / "app/extensions").mkdir(parents=True)
+        (self.root / "app/plugin-examples").mkdir(parents=True)
+        policy = {"products": [{"id": "own", "directory": "app/extensions/own", "publishedFrom": {}}],
+                  "authorRecipes": [], "withdrawn": []}
+        delivery.check_classification(self.root, policy)
+        (self.root / "app/extensions/own").mkdir()
+        delivery.check_classification(self.root, policy)
+        del policy["products"][0]["publishedFrom"]
+        (self.root / "app/extensions/own").rmdir()
+        with self.assertRaisesRegex(delivery.DeliveryError, "DELIVERY_INVENTORY_DRIFT"):
+            delivery.check_classification(self.root, policy)
+
     def test_license_failure_and_held_state_never_create_an_archive(self):
         for state, blockers in [("blocked", [{"code": "DELIVERY_LICENSE_INCOMPLETE"}]), ("held", [])]:
             target = self.output / state
@@ -157,6 +170,15 @@ class DeliveryTests(unittest.TestCase):
                     patch("builtins.print"):
                 self.assertEqual(delivery.run(args, target), 2)
                 create_zip.assert_not_called()
+
+    def test_built_files_that_load_remote_code_are_named(self):
+        contents = {
+            "web/a.js": b'await import("https://example.invalid/x.js")',
+            "web/b.mjs": b'export * from "http://example.invalid/x.js"',
+            "web/c.js": b'importScripts(\'https://example.invalid/x.js\')',
+            "web/d.js": b'import("./local.js"); fetch("https://example.invalid/data"); const u = "https://example.invalid"',
+        }
+        self.assertEqual(delivery.remote_imports(contents, list(contents)), ["web/a.js", "web/b.mjs", "web/c.js"])
 
     def test_repository_inventory_classifies_every_package_directory(self):
         policy = json.loads((delivery.HERE / "inventory.json").read_text(encoding="utf-8"))
