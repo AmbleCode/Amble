@@ -49,6 +49,7 @@ import { FrameRoom, RoomPane, useFrameRoom } from "./room";
 import { readKindsAgain } from "../seams/live";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
 import { HandoffRecoveryBoard } from "../handoff-recovery";
+import { useMarkBotsSeen } from "../use-bots-unread";
 import { useLinkedChat, type LinkedChat } from "./linked-chat";
 import { AmbleTools, type AmbleToolOpeners, type AmbleToolRequest } from "./amble-tools";
 import { BotGroups } from "./bot-groups";
@@ -738,6 +739,7 @@ function FrameBody({
     panel,
     uncover: closePanel,
   });
+  useMarkBotsSeen(data, home ? null : shownDotId, room.project?.id ?? null);
   const openRoom = useCallback(
     (projectId: string) => showChatRoute({ kind: "open-room", projectId }),
     [showChatRoute],
