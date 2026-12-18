@@ -8,6 +8,7 @@ import { FileFreshnessPanel } from "@/features/file-previews/file-freshness";
 import type { ComposerTextSource } from "./text-source";
 import { ComposerQuotePreview } from "./quote-preview";
 import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
+import { VoiceMessageBar, VoiceMessageButton, useVoiceMessage } from "@/features/voice-messages";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { useStore } from "zustand";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
@@ -2269,6 +2270,18 @@ function ComposerContentImpl({
     ],
   );
 
+  const voiceMessage = useVoiceMessage({
+    serverId,
+    agentId,
+    client,
+    enabled: hasAgent && !readOnly && !isComposerLocked && !isAgentRunning,
+    onSend: async (text, voiceAttachments) => {
+      const draft = textSource.getSnapshot();
+      await sendMessageWithContent(text, voiceAttachments, false);
+      if (draft.trim()) replaceUserInput(draft);
+    },
+  });
+
   // Mode 1 is not a second submission route: it reuses this path with the multitask framing
   // and, when the run chose different helper models, the framing that carries them.
   submitOrchestrationRef.current = (run: OrchestrateLocalRun) => {
@@ -2934,6 +2947,10 @@ function ComposerContentImpl({
               disabled={isSubmitLoading}
             />
           ) : null}
+          <VoiceMessageButton
+            controller={voiceMessage}
+            enabled={hasAgent && !readOnly && !isAgentRunning && !isComposerLocked}
+          />
           <View style={styles.contextWindowMeterRing}>
             <UsageComposerPill serverId={serverId} agentId={agentId} context={usageContext} />
           </View>
@@ -2952,6 +2969,9 @@ function ComposerContentImpl({
       activeSendBehavior,
       handleSendBehaviorChange,
       isSubmitLoading,
+      voiceMessage,
+      isAgentRunning,
+      isComposerLocked,
       t,
     ],
   );
@@ -3613,6 +3633,7 @@ function ComposerContentImpl({
                 </AttachmentFrame>
               </View>
             ) : null}
+            <VoiceMessageBar controller={voiceMessage} />
             <ComposerQuotePreview compact={isCompactLayout} />
             {shellConfirmCard}
             {!isFullscreen && shellRun.value ? (

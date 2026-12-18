@@ -421,6 +421,15 @@ Copyright (c) 2026 Hermes Conduit
 Quoting several messages with a note under each is adapted from these files and
 changed by Amble. Each adapted file says what it took and changed.
 
+HERMES CONDUIT, VOICE MESSAGES â€” MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-desktop at 400e2399,
+src/renderer/src/state/voice.ts and src/renderer/src/components/Composer.tsx;
+https://github.com/kaishi00/hermes-conduit at ac64adba,
+Conduit/Voice/VoiceMessageRecorder.swift and Conduit/Voice/KeptVoiceMessageStore.swift
+Copyright (c) 2026 Hermes Conduit
+Recording a voice message, its prompt text and naming are adapted from these files
+and changed by Amble.
+
 MIT License
 
 Copyright (c) 2026 Hermes Conduit

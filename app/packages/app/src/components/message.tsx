@@ -54,6 +54,7 @@ import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
 import { useAttachmentPreviewUrl } from "@/attachments/use-attachment-preview-url";
 import { parseQuotedMessage } from "@/composer/quote";
 import { QuotedParts } from "@/composer/quote-parts";
+import { parseVoiceMessage } from "@/features/voice-messages";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -691,6 +692,7 @@ export const UserMessage = memo(function UserMessage({
   const taskPrompt = useMemo(() => parseTaskModePrompt(message), [message]);
   const quoted = useMemo(() => parseQuotedMessage(taskPrompt.text), [taskPrompt.text]);
   const bodyText = quoted ? quoted.message : taskPrompt.text;
+  const voiceMessage = useMemo(() => parseVoiceMessage(bodyText), [bodyText]);
   const hasText = taskPrompt.text.trim().length > 0;
   const hasQuoted = Boolean(quoted && quoted.parts.length > 0);
   // Chats switched before the host stopped storing the handoff still carry it on a message.
@@ -786,7 +788,14 @@ export const UserMessage = memo(function UserMessage({
             {hasQuoted && quoted ? <QuotedParts parts={quoted.parts} /> : null}
             {hasText && bodyText.trim().length > 0 ? (
               <AppearanceText selectable style={userMessageStylesheet.text} dataSet={textDataSet}>
-                {bodyText}
+                {voiceMessage
+                  ? [
+                      t("voiceMessages.label", { duration: voiceMessage.duration }),
+                      voiceMessage.transcript,
+                    ]
+                      .filter(Boolean)
+                      .join("\n")
+                  : bodyText}
               </AppearanceText>
             ) : null}
           </MessagePreview>
