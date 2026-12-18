@@ -1455,6 +1455,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/tests/46-daemon-terminal-worker-upgrade.test.ts`
 - `packages/cli/tests/47-hub-run.test.ts`
 - `packages/cli/tests/e2e/plugin-lifecycle.test.ts`
+- `packages/cli/tests/helpers/local-cli.ts`
 - `packages/cli/tests/helpers/network.ts`
 - `packages/cli/tests/helpers/test-daemon.ts`
 - `packages/cli/tests/run-all.ts`
@@ -2337,6 +2338,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/terminal/terminal-manager.ts`
 - `packages/server/src/terminal/terminal-session-controller.test.ts`
 - `packages/server/src/terminal/terminal-session-controller.ts`
+- `packages/server/src/terminal/terminal-worker-launch.ts`
 - `packages/server/src/terminal/terminal-worker-ownership.test.ts`
 - `packages/server/src/terminal/terminal-worker-ownership.ts`
 - `packages/server/src/terminal/terminal-worker-pool.ts`
@@ -2347,6 +2349,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/terminal/terminal-worker-reaper.test.ts`
 - `packages/server/src/terminal/terminal-worker-reaper.ts`
 - `packages/server/src/terminal/terminal-worker-record.ts`
+- `packages/server/src/terminal/terminal-worker-runtime.test.ts`
+- `packages/server/src/terminal/terminal-worker-runtime.ts`
 - `packages/server/src/terminal/terminal.ts`
 - `packages/server/src/terminal/worker-terminal-manager.test.ts`
 - `packages/server/src/terminal/worker-terminal-manager.ts`

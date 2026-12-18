@@ -536,7 +536,7 @@ import { WorkspaceArchiveOperations } from "./workspace-archive-operations.js";
 import { setupAutoArchiveOnMerge } from "./auto-archive-on-merge/index.js";
 import { wrapSessionMessage, type SessionOutboundMessage } from "./messages.js";
 import type { TerminalManager } from "../terminal/terminal-manager.js";
-import { startWorkerTerminalManager } from "../terminal/worker-terminal-manager.js";
+import { createConfiguredTerminalManager } from "../terminal/terminal-manager-factory.js";
 import { withTerminalCreateHook } from "../terminal/terminal-create-hook.js";
 import { applyTerminalAgentHookSetting } from "../terminal/agent-hooks/terminal-agent-hook-setting.js";
 import { daemonKeyFingerprint, loadOrCreateDaemonKeyPair } from "./daemon-keypair.js";
@@ -770,6 +770,8 @@ export interface PaseoDaemonConfig {
   };
   autoArchiveAfterMerge?: boolean;
   enableTerminalAgentHooks?: boolean;
+  /** Absent means on. Off runs terminals in-process and closes them on every stop. */
+  terminalSurvival?: boolean;
   appendSystemPrompt?: string;
   terminalProfiles?: TerminalProfile[];
   agentProfiles?: AgentProfile[];
@@ -1368,12 +1370,13 @@ async function assemblePaseoDaemon({
   let loopbackAgentEndpoint: LoopbackAgentEndpoint | null = null;
   let workspaceRegistry: FileBackedWorkspaceRegistry | null = null;
   const terminalManager = withTerminalCreateHook(
-    await startWorkerTerminalManager({
+    await createConfiguredTerminalManager({
       paseoHome: config.paseoHome,
       paseoVersion: daemonVersion,
       logger,
       getTerminalActivityUrl: () => loopbackAgentEndpoint?.getTerminalActivityUrl() ?? null,
       eagerLaunch: !dependencies.lazyTerminalWorker,
+      terminalSurvival: config.terminalSurvival,
     }),
     pluginRuntime,
   );
@@ -5277,7 +5280,7 @@ async function assemblePaseoDaemon({
       mcpOauth.dispose();
       autoRestart.dispose();
       credentialPool.runtime.dispose();
-      const keepTerminals = options?.keepTerminals === true;
+      const keepTerminals = options?.keepTerminals === true && config.terminalSurvival !== false;
       let terminalShutdownError: unknown = null;
       localCredential = null;
       await deleteLocalCredential(config.paseoHome);

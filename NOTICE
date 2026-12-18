@@ -27,5 +27,14 @@ Copyright (c) Microsoft Corporation
 This software contains code derived from the Puppeteer project (https://github.com/puppeteer/puppeteer),
 available under the Apache 2.0 license (https://github.com/puppeteer/puppeteer/blob/master/LICENSE).
 
+Herdr (terminal-worker live handoff design)
+Copyright 2026 Herdr contributors
+
+The terminal worker's detached-owner live handoff design adapts the handoff
+model from https://github.com/herdrdev/herdr (v0.9.5 or later), licensed under
+the Apache License, Version 2.0. Amble's implementation is a separate process
+holder and socket protocol, not a copy of Herdr's file-descriptor handoff.
+The licence text is in legal/licenses/herdr-Apache-2.0.txt.
+
 Other third-party components remain under their own licences. See
 legal/third-party-notices.txt and legal/licenses/.

@@ -509,6 +509,9 @@ export const PersistedConfigSchema = z
         // host-local owner route, never the client-mutable daemon config.
         computerUse: FeatureComputerUseSchema.optional(),
         enableTerminalAgentHooks: z.boolean().optional(),
+        // Absent means on. Off runs terminals inside the daemon and closes them on every stop,
+        // the behaviour before the detached terminal worker. Changed only at daemon start.
+        terminalSurvival: z.boolean().optional(),
         // Chat performance preferences edited from Settings > Performance. Absent uses the
         // defaults in daemon-config-store's HOST_PREFERENCE_DEFAULTS.
         chordsBotsOnOwnComputer: z.boolean().optional(),

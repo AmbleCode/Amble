@@ -1087,6 +1087,18 @@ The licence text is in legal/licenses/openmausbot-Apache-2.0.txt and is the Apac
 
 
 ==============================================================================
+Herdr (terminal-worker live handoff design) — Apache-2.0
+Copyright 2026 Herdr contributors
+Source: https://github.com/herdrdev/herdr (v0.9.5 or later; relicensed to
+Apache-2.0 on 2026-07-22). The detached-owner live handoff design in Amble's
+terminal worker adapts Herdr's live handoff model (`src/server/handoff.rs` and
+the session-state docs). Amble uses a long-lived holder process and an
+authenticated local socket instead of transferring PTY file descriptors.
+The licence text is in legal/licenses/herdr-Apache-2.0.txt and is the Apache
+License, Version 2.0.
+
+
+==============================================================================
 PACKAGES WHOSE LICENCE TEXT THE DEPENDENCY INVENTORY DOES NOT CARRY, AND LATER ADDITIONS
 
 These notices add to the generated dependency attribution. Versions are those in

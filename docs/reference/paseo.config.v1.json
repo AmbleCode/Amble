@@ -406,6 +406,9 @@
         "enableTerminalAgentHooks": {
           "type": "boolean"
         },
+        "terminalSurvival": {
+          "type": "boolean"
+        },
         "chordsBotsOnOwnComputer": {
           "type": "boolean"
         },
@@ -934,6 +937,7 @@
               "webAccess",
               "computerUse",
               "enableTerminalAgentHooks",
+              "terminalSurvival",
               "chordsBotsOnOwnComputer",
               "appendSystemPrompt",
               "terminalProfiles",
