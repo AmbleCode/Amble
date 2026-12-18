@@ -125,7 +125,7 @@
     {
       "id": "video-editor",
       "directory": "app/extensions/video-editor",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -155,9 +155,10 @@
         }
       ],
       "publishedFrom": {
-        "tag": "v0.2.5",
-        "sha256": "2047a6c0c65aa739ee282110fda5de7b0651c2ee8460c358b2276d3eefd03908",
-        "bytes": 17497425
+        "tag": "video-editor-v0.2.0",
+        "sha256": "f69a1dc5128d7b31d2f528523026e71ed05014730e8bd734ce3fdefe91e54d0e",
+        "bytes": 101530258,
+        "commit": "eed87f4fecc0038e662a0d92cc34dbeeaf7c1cd2"
       }
     },
     {
@@ -210,7 +211,7 @@
     {
       "id": "amble-design",
       "directory": "app/extensions/amble-design",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -223,9 +224,10 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "v0.2.5",
-        "sha256": "06a8f4726ac02d591cf9da838c051ed447ae806f6f8cf731e9228268c6f0dd41",
-        "bytes": 43698808
+        "tag": "amble-design-v0.2.0",
+        "sha256": "d03d3ed7b0be834cdcdfd396cf5dd7b0d531a14aad88ca23cb1684427ac472fc",
+        "bytes": 18880369,
+        "commit": "7c66f5c022572a755c8d06cb2675ccd5b425efa5"
       }
     },
     {
