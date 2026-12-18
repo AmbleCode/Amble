@@ -22,6 +22,7 @@ function harness(
     url?: string;
     snapshot?: string;
     loginSource?: NonNullable<ConstructorParameters<typeof SiteLogins>[0]["loginSource"]>;
+    now?: () => number;
   } = {},
 ) {
   const home = mkdtempSync(path.join(tmpdir(), "amble-site-logins-"));
@@ -74,6 +75,7 @@ function harness(
     store,
     emit: (_a, e) => events.push(e),
     ...(options.loginSource ? { loginSource: options.loginSource } : {}),
+    ...(options.now ? { now: options.now } : {}),
   });
   const context = { agentId: "agent-1", cwd: "/repo", browserId: BROWSER_ID };
   const fills = () =>
@@ -148,6 +150,70 @@ describe("SiteLogins", () => {
       identifierFilled: false,
     });
     expect(h.events).toEqual([]);
+  });
+
+  test("remembering an authenticator key stores it encrypted and uses it for later codes", async () => {
+    const h = harness({
+      now: () => 59_000,
+    });
+    const first = h.service.request({ context: h.context, url: h.state.url });
+    await Promise.resolve();
+    const requestId = (h.events[0] as { requestId: string }).requestId;
+    await h.service.submit({ agentId: "agent-1", requestId, username: "a@b.co", password: SECRET });
+    await first;
+
+    expect(
+      h.service.decideRemember("agent-1", requestId, true, "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"),
+    ).toBe(true);
+    expect(h.service.list()).toEqual([
+      expect.objectContaining({ origin: "https://crm.acme.com", hasTotp: true }),
+    ]);
+    const dir = path.join(h.home, "site-logins");
+    for (const name of readdirSync(dir))
+      expect(readFileSync(path.join(dir, name)).toString("latin1")).not.toContain(
+        "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      );
+
+    h.events.length = 0;
+    h.calls.length = 0;
+    h.state.snapshot = '- textbox "Verification code" [ref=@e3]';
+    const result = await h.service.requestCode({ context: h.context, url: h.state.url });
+    expect(result).toEqual({ status: "code_entered", origin: "https://crm.acme.com", via: "saved" });
+    // RFC 6238 SHA-1 vector at 59 s, last six digits of 94287082.
+    expect(h.fills()).toEqual([expect.objectContaining({ ref: "@e3", value: "287082" })]);
+    expect(h.events).toEqual([]);
+  });
+
+  test("a malformed authenticator key saves nothing and keeps the remember offer", async () => {
+    const h = harness();
+    const first = h.service.request({ context: h.context, url: h.state.url });
+    await Promise.resolve();
+    const requestId = (h.events[0] as { requestId: string }).requestId;
+    await h.service.submit({ agentId: "agent-1", requestId, username: "a@b.co", password: SECRET });
+    await first;
+
+    expect(h.service.decideRemember("agent-1", requestId, true, "not a totp key")).toBe(false);
+    expect(h.store.list()).toEqual([]);
+    expect(h.service.decideRemember("agent-1", requestId, true)).toBe(true);
+  });
+
+  test("requestCode ignores a saved authenticator when ignoreSaved is set", async () => {
+    const h = harness({ snapshot: '- textbox "Verification code" [ref=@e3]' });
+    h.store.write("https://crm.acme.com", {
+      username: "a@b.co",
+      password: SECRET,
+      totpSecret: "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+    });
+    const pending = h.service.requestCode({
+      context: h.context,
+      url: h.state.url,
+      ignoreSaved: true,
+    });
+    await Promise.resolve();
+    expect(h.events[0]).toMatchObject({ type: "requested", kind: "code" });
+    const requestId = (h.events[0] as { requestId: string }).requestId;
+    await h.service.submitCode({ agentId: "agent-1", requestId, code: "111111" });
+    await expect(pending).resolves.toEqual({ status: "code_entered", origin: "https://crm.acme.com", via: "app" });
   });
 
   const managerLogin: NonNullable<Parameters<typeof harness>[0]>["loginSource"] = {

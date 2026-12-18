@@ -60,6 +60,8 @@ function areNotificationPreferencesEqual(
   }
   if (left.plugins.enabled !== right.plugins.enabled) return false;
   if (left.plugins.muted.length !== right.plugins.muted.length) return false;
+  if (left.quietHours?.start !== right.quietHours?.start) return false;
+  if (left.quietHours?.end !== right.quietHours?.end) return false;
   return left.plugins.muted.every((pluginId, index) => pluginId === right.plugins.muted[index]);
 }
 

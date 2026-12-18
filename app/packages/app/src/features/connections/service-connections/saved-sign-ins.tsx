@@ -15,7 +15,7 @@ function savedSignInsQueryKey(serverId: string) {
 }
 
 interface SavedSignInRowProps {
-  login: { origin: string; username: string };
+  login: { origin: string; username: string; hasTotp?: boolean };
   onForget: (origin: string) => Promise<void>;
 }
 
@@ -23,8 +23,11 @@ function SavedSignInRow({ login, onForget }: SavedSignInRowProps) {
   const { t } = useTranslation();
   const host = new URL(login.origin).host;
   const handlePress = useCallback(() => void onForget(login.origin), [login.origin, onForget]);
+  const hint = login.hasTotp
+    ? `${login.username} · ${t("siteLogin.saved.authenticator", { defaultValue: "Authenticator saved" })}`
+    : login.username;
   return (
-    <SettingsRow label={host} hint={login.username} testID={`saved-sign-in-${host}`}>
+    <SettingsRow label={host} hint={hint} testID={`saved-sign-in-${host}`}>
       <Button
         variant="outline"
         accessibilityLabel={t("siteLogin.forget.title", {

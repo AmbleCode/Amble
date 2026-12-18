@@ -91,13 +91,76 @@ describe("RemoteAccess.setPermissions", () => {
   });
 
   it.each([
-    ["a Viewer", { viewer: true, permissions: ["daemon.read"] }],
-    ["a limited device", { viewer: true, permissions: ["daemon.read"], toggles: ["chats.read"] }],
     ["a revoked device", { revoked: true }],
+    ["a project-scoped record", { projectIds: ["project"], permissions: ["workspace.read"] }],
   ])("refuses %s", (_name, extra) => {
     const { snapshot, access } = setup();
     seed(snapshot, "other", extra);
     expect(() => access.setPermissions("other", ["daemon.manage"])).toThrow("OWNER_ACCOUNT_DENIED");
+  });
+
+  it("upgrades a limited device to the chosen Full Access permissions and clears its toggles", () => {
+    const { snapshot, access, changed } = setup();
+    seed(snapshot, "tablet", {
+      viewer: true,
+      permissions: ["daemon.read"],
+      toggles: ["chats.read"],
+      connectedAccounts: false,
+    });
+    // What it can currently do is reported as effective permissions.
+    expect(access.list().find((item) => item.id === "tablet")).toMatchObject({
+      permissions: ["workspace.read"],
+      toggles: ["chats.read"],
+    });
+
+    const granted = access.setPermissions("tablet", [
+      "daemon.read",
+      "daemon.manage",
+      "workspace.read",
+    ]);
+
+    expect(granted).toEqual(["daemon.read", "daemon.manage", "workspace.read"]);
+    expect(access.requirePrincipal("tablet")).toEqual({
+      principalId: "tablet",
+      permissions: ["daemon.read", "daemon.manage", "workspace.read"],
+    });
+    expect(access.list().find((item) => item.id === "tablet")).not.toHaveProperty("viewer");
+    expect(access.list().find((item) => item.id === "tablet")).not.toHaveProperty("toggles");
+    expect(access.list().find((item) => item.id === "tablet")?.permissions).toEqual([
+      "daemon.read",
+      "daemon.manage",
+      "workspace.read",
+    ]);
+    // It is no longer a limited device to edit through the toggles door.
+    expect(() => access.setToggles("tablet", ["chats.read"])).toThrow("OWNER_ACCOUNT_DENIED");
+    expect(changed).toHaveBeenCalledWith(
+      "tablet",
+      ["daemon.read", "daemon.manage", "workspace.read"],
+      false,
+    );
+  });
+
+  it("upgrades a converted Viewer and keeps connected accounts off unless asked", () => {
+    const { snapshot, access } = setup();
+    seed(snapshot, "viewer", { viewer: true, permissions: ["daemon.read"] });
+    expect(access.list().find((item) => item.id === "viewer")?.permissions).toEqual([]);
+    access.setPermissions("viewer", ["daemon.manage", "workspace.read"]);
+    expect(access.requirePrincipal("viewer").permissions).toEqual([
+      "daemon.manage",
+      "workspace.read",
+    ]);
+    expect(access.allowsConnectedAccounts("viewer")).toBe(false);
+  });
+
+  it("lets the owner switch connected accounts on while upgrading a restricted device", () => {
+    const { snapshot, access } = setup();
+    seed(snapshot, "tablet", {
+      viewer: true,
+      permissions: ["daemon.read"],
+      toggles: ["chats.read"],
+    });
+    access.setPermissions("tablet", ["daemon.manage", "workspace.read"], true);
+    expect(access.allowsConnectedAccounts("tablet")).toBe(true);
   });
 });
 
@@ -215,7 +278,7 @@ describe("owner management", () => {
     expect(result.manager).toEqual(["access.manage"]);
   });
 
-  it("lists permissions only for an app that asks", async () => {
+  it("lists effective permissions for Viewer and limited records only when asked", async () => {
     const asked = await manage(["access.manage"], { action: "list", includePermissions: true });
     expect(asked.reply).toMatchObject({
       principals: [{ id: "manager", permissions: ["access.manage"] }, { id: "phone" }],

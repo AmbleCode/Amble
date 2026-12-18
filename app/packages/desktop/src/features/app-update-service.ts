@@ -788,7 +788,10 @@ export function createAppUpdateService(deps: AppUpdateServiceDeps): AppUpdateSer
       return false;
     }
 
-    const result = await installCachedUpdate(currentVersion, { signal, restart: false });
+    // The update runs while the app is quitting, but the updated app must come
+    // back on its own: unattended hosts and headless systems have nobody to
+    // reopen it after the installer finishes.
+    const result = await installCachedUpdate(currentVersion, { signal, restart: true });
     return result.installed;
   }
 

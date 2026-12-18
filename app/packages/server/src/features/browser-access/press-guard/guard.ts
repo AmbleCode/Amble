@@ -109,11 +109,26 @@ interface Asking {
   used: boolean;
 }
 
+export interface PressTrustCheck {
+  check(input: {
+    agentId: string;
+    kind: GuardKind;
+    probe: BrowserAutomationPressProbe;
+    detail?: string;
+  }): Promise<boolean>;
+}
+
 export interface PressGuardOptions {
   book: PressGuardBook;
   prompts: Pick<PressPrompts, "ask">;
   /** Whether the agent is still working: an answer after Stop presses nothing. */
   isLive(agentId: string): boolean;
+  /**
+   * Optional owner-words check (adapted from n8n-io/nod): when it proves the person's own recent
+   * messages cover this exact press, a held "ask" press goes ahead without another card. Any
+   * error, doubt, unread target or script falls back to asking.
+   */
+  trust?: PressTrustCheck;
   waitMs?: number;
 }
 
@@ -140,6 +155,22 @@ export class BrowserPressGuard {
     const sign = signOf(probe, kind, planned.detail ?? "");
     if (this.options.book.allowed(agentId, probe.site, kind)) return null;
     if (this.options.book.takeOnce(agentId, sign)) return null;
+    if (
+      level === "ask" &&
+      kind !== "script" &&
+      looked.outcome === "press" &&
+      probe.site &&
+      this.options.trust &&
+      (await this.options.trust
+        .check({
+          agentId,
+          kind,
+          probe,
+          ...(planned.detail ? { detail: planned.detail } : {}),
+        })
+        .catch(() => false))
+    )
+      return null;
 
     const entry = this.ask(agentId, sign, {
       probe,

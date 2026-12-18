@@ -548,6 +548,25 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
   }
 
+  async listCheckoutVault(): Promise<CorrelatedResponsePayload<"checkout_vault.list.response">> {
+    this.requireCheckoutVaultSupport();
+    return this.sendNamespacedCorrelatedSessionRequest<"checkout_vault.list.response">({
+      message: { type: "checkout_vault.list.request" },
+    });
+  }
+
+  async forgetCheckoutVaultItem(input: {
+    kind: "card" | "address";
+    id: string;
+    requestId?: string;
+  }): Promise<CorrelatedResponsePayload<"checkout_vault.forget.response">> {
+    this.requireCheckoutVaultSupport();
+    return this.sendNamespacedCorrelatedSessionRequest<"checkout_vault.forget.response">({
+      requestId: input.requestId,
+      message: { type: "checkout_vault.forget.request", kind: input.kind, id: input.id },
+    });
+  }
+
   async managePasswordManagers(input: {
     action: "status" | "unlock" | "lock" | "set_enabled";
     manager?: "1password" | "bitwarden";
@@ -588,6 +607,12 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     if (this.getLastServerInfoMessage()?.features?.siteLogins !== true) {
       throw new Error("SITE_LOGINS_UNAVAILABLE: Update the host to manage saved sign-ins.");
     }
+  }
+
+  protected requireCheckoutVaultSupport(): void {
+    // COMPAT(checkoutVault): absent on older hosts, which cannot list saved checkout details.
+    if (this.getLastServerInfoMessage()?.features?.checkoutVault === true) return;
+    throw new Error("CHECKOUT_VAULT_UNAVAILABLE: Update the host to manage saved checkout details.");
   }
 
   async openPeerConnection(input: {

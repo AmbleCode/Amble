@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AgentLimitRow } from "@/features/queueing/agent-limit/settings-row";
+import { MonthlySpendLimitRow } from "@/features/work-tracking/reply-costs/spend-limit-row";
 import {
   ArrowDown,
   ArrowUp,
@@ -469,10 +470,17 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
 
   const supportsCodeSafety = config?.codeWarnings !== undefined;
   const supportsAgentLimit = typeof config?.maxRunningAgents === "number";
+  const supportsMonthlyLimit = config?.monthlyApiLimitUsd !== undefined;
   if (
     !isConnected ||
     !config ||
-    !(supportsResume || supportsIdleCleanup || supportsCodeSafety || supportsAgentLimit)
+    !(
+      supportsResume ||
+      supportsIdleCleanup ||
+      supportsCodeSafety ||
+      supportsAgentLimit ||
+      supportsMonthlyLimit
+    )
   ) {
     return null;
   }
@@ -484,6 +492,7 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
         <AgentLimitRow serverId={serverId} />
         {supportsIdleCleanup ? <IdleRuntimeCleanupRow serverId={serverId} /> : null}
         {supportsCodeSafety ? <CodeSafetyWarningsRow serverId={serverId} /> : null}
+        {supportsMonthlyLimit ? <MonthlySpendLimitRow serverId={serverId} /> : null}
       </SettingsCard>
     </SettingsSection>
   );

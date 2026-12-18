@@ -23,8 +23,10 @@ import type {
   AgentPermissionResponse,
 } from "@getpaseo/protocol/agent-types";
 import { BrowserPressCard } from "@/features/browser-access/browser-press-guard/press-card";
-import { SiteLoginCredentialsCard } from "./site-login-card";
-import { parseSiteLoginCredentialsPrompt } from "./site-login";
+import { SiteLoginCredentialsCard, SiteLoginRememberCard } from "./site-login-card";
+import { parseSiteLoginCredentialsPrompt, parseSiteLoginRememberPrompt } from "./site-login";
+import { CheckoutVaultCard } from "./checkout-vault-card";
+import { parseCheckoutVaultPrompt } from "./checkout-vault";
 import { SecureKeysCard } from "./secure-keys-card";
 import { parseSecureKeysPrompt } from "./secure-keys";
 import {
@@ -49,9 +51,25 @@ function useCardArmed({ serverId, permission, place }: PermissionRequestCardProp
 }
 
 export function PermissionRequestCard(props: PermissionRequestCardProps) {
+  if (parseCheckoutVaultPrompt(props.permission.request)) {
+    return (
+      <CheckoutVaultRequestCard
+        key={pendingInputIdentity(props.serverId, props.permission)}
+        {...props}
+      />
+    );
+  }
   if (parseSiteLoginCredentialsPrompt(props.permission.request)) {
     return (
       <SiteLoginRequestCard
+        key={pendingInputIdentity(props.serverId, props.permission)}
+        {...props}
+      />
+    );
+  }
+  if (parseSiteLoginRememberPrompt(props.permission.request)) {
+    return (
+      <SiteLoginRememberRequestCard
         key={pendingInputIdentity(props.serverId, props.permission)}
         {...props}
       />
@@ -73,6 +91,24 @@ export function PermissionRequestCard(props: PermissionRequestCardProps) {
   );
 }
 
+function CheckoutVaultRequestCard(props: PermissionRequestCardProps) {
+  const { t } = useTranslation();
+  const { request } = props.permission;
+  const prompt = parseCheckoutVaultPrompt(request);
+  const { state, canRespond, waitingForSync, isResponding, handleResponse } =
+    usePendingInputResponse(props);
+  const armed = useCardArmed(props);
+  if (!prompt) return null;
+  return (
+    <CheckoutVaultCard
+      prompt={prompt}
+      disabled={isResponding || !armed}
+      feedback={resolvePermissionFeedback(canRespond, waitingForSync, state.response, t)}
+      onRespond={handleResponse}
+    />
+  );
+}
+
 function SiteLoginRequestCard(props: PermissionRequestCardProps) {
   const { t } = useTranslation();
   const { request } = props.permission;
@@ -88,6 +124,24 @@ function SiteLoginRequestCard(props: PermissionRequestCardProps) {
         request.description ??
         t("siteLogin.reason", { defaultValue: "This agent needs you to sign in to keep going." })
       }
+      disabled={isResponding || !armed}
+      feedback={resolvePermissionFeedback(canRespond, waitingForSync, state.response, t)}
+      onRespond={handleResponse}
+    />
+  );
+}
+
+function SiteLoginRememberRequestCard(props: PermissionRequestCardProps) {
+  const { t } = useTranslation();
+  const { request } = props.permission;
+  const prompt = parseSiteLoginRememberPrompt(request);
+  const { state, canRespond, waitingForSync, isResponding, handleResponse } =
+    usePendingInputResponse(props);
+  const armed = useCardArmed(props);
+  if (!prompt) return null;
+  return (
+    <SiteLoginRememberCard
+      prompt={prompt}
       disabled={isResponding || !armed}
       feedback={resolvePermissionFeedback(canRespond, waitingForSync, state.response, t)}
       onRespond={handleResponse}

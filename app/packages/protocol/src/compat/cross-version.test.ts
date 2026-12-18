@@ -248,6 +248,9 @@ describe("current -> previous release", () => {
     "checkout.history.write.request",
     "daemon.get_computer_stats.request",
     "daemon.get_reply_costs.request",
+    // COMPAT(checkoutVault): sent only to a host that advertises features.checkoutVault.
+    "checkout_vault.list.request",
+    "checkout_vault.forget.request",
     // COMPAT(archiveHeads, workspaceArchiveList): the Archived tab asks only hosts that advertise
     // them (app archived-agents and archived-workspaces).
     "agent.archive.sync.request",
@@ -311,6 +314,9 @@ describe("current -> previous release", () => {
     "checkout.history.write.response",
     "daemon.get_computer_stats.response",
     "daemon.get_reply_costs.response",
+    // COMPAT(checkoutVault): answers to requests an older client never sends.
+    "checkout_vault.list.response",
+    "checkout_vault.forget.response",
     "agent.archive.sync.response",
     "agent.archive.update",
     "agent.setup.scan.response",

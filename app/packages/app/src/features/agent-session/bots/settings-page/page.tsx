@@ -17,6 +17,7 @@ import { useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 import { PasswordManagers } from "@/features/connections/service-connections/password-managers";
 import { SavedSignIns } from "@/features/connections/service-connections/saved-sign-ins";
+import { SavedCheckoutVault } from "@/features/connections/service-connections/saved-checkout-vault";
 import { BotLookChooser } from "../bot-look-chooser";
 import { dotsRepository } from "../device-store";
 import { BotsPolicyControls, type BotsPolicyActions } from "../capability-controls";
@@ -179,6 +180,7 @@ function ComputerBotsSettings({
         <>
           <PasswordManagers serverId={serverId} />
           <SavedSignIns serverId={serverId} />
+          <SavedCheckoutVault serverId={serverId} />
         </>
       )}
       {ready ? <BotsAdvancedSection data={data} hosts={importHosts} /> : null}

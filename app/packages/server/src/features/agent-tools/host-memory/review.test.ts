@@ -68,6 +68,9 @@ test("saves what the review proposes, from what was said only, when enabled", as
   expect(prompts[0]).toContain("Always answer in French.");
   expect(prompts[0]).not.toContain("private thought");
   expect(prompts[0]).not.toContain("helper finished");
+  // Only the person's own words are a memory source.
+  expect(prompts[0]).not.toContain("ASSISTANT");
+  expect(prompts[0]).not.toContain("D'accord.");
 });
 
 test("runs only every tenth message, with the switch on, for a chat with memory", async () => {
