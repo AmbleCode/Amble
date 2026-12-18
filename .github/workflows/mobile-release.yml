@@ -33,6 +33,10 @@ on:
         description: Release Android only; no iOS build, TestFlight or store submission
         type: boolean
         default: false
+      skip_ios_review:
+        description: Keep iOS on TestFlight without submitting to App Review
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -530,11 +534,12 @@ jobs:
         run: |
           test "$NOTES" = true ||
             { echo "Add release/notes/$VERSION.md (first line '# Version $VERSION') and run this workflow again."; exit 1; }
-      # Off unless the repository variable IOS_APP_REVIEW is 'submit': ios-submit writes the English
-      # release notes into What's New in every App Store language, replacing the translations.
-      # Otherwise iOS stays on TestFlight and is submitted by hand in App Store Connect.
+      # Off unless the repository variable IOS_APP_REVIEW is 'submit' and the dispatch did not skip
+      # it: ios-submit writes the English release notes into TestFlight and the en-US App Store
+      # localization, leaving other App Store translations alone. Otherwise iOS stays on TestFlight
+      # and is submitted by hand in App Store Connect.
       - name: Submit the TestFlight build for App Review
-        if: vars.IOS_APP_REVIEW == 'submit'
+        if: vars.IOS_APP_REVIEW == 'submit' && inputs.skip_ios_review != true
         env:
           ASC_API_KEY_BASE64: ${{ secrets.ASC_API_KEY_BASE64 }}
           ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
