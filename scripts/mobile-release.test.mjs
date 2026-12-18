@@ -74,8 +74,10 @@ test('iOS submission waits for processing, attaches the build, sets What\'s New 
         polls += 1;
         return [{ id: 'b1', attributes: { version: '18000050', processingState: polls < 2 ? 'PROCESSING' : 'VALID' } }];
       }
+      if (url.includes('/betaBuildLocalizations')) return [];
       if (url.includes('/appStoreVersions?')) return [];
-      if (url.includes('appStoreVersionLocalizations')) return [{ id: 'l1' }, { id: 'l2' }];
+      if (url.includes('appStoreVersionLocalizations'))
+        return [{ id: 'l1', attributes: { locale: 'en-US' } }, { id: 'l2', attributes: { locale: 'fr-FR' } }];
       throw new Error(url);
     },
     api: (method, url) => {
@@ -88,14 +90,20 @@ test('iOS submission waits for processing, attaches the build, sets What\'s New 
   assert.deepEqual(result, { storeVersion: 'v1', build: 'b1', submission: 's1' });
   const writes = client.calls.filter(([method]) => method !== 'LIST').map(([method, url]) => `${method} ${url}`);
   assert.deepEqual(writes, [
+    'POST /v1/betaBuildLocalizations',
     'POST /v1/appStoreVersions',
     'PATCH /v1/appStoreVersions/v1/relationships/build',
     'PATCH /v1/appStoreVersionLocalizations/l1',
-    'PATCH /v1/appStoreVersionLocalizations/l2',
     'POST /v1/reviewSubmissions',
     'POST /v1/reviewSubmissionItems',
     'PATCH /v1/reviewSubmissions/s1',
   ]);
+  const betaNotes = client.calls.find(([method, url]) => method === 'POST' && url === '/v1/betaBuildLocalizations');
+  assert.deepEqual(betaNotes[2].data, {
+    type: 'betaBuildLocalizations',
+    attributes: { locale: 'en-US', whatsNew: 'New' },
+    relationships: { build: { data: { type: 'builds', id: 'b1' } } },
+  });
   const submitted = client.calls.find(([method, url]) => method === 'PATCH' && url === '/v1/reviewSubmissions/s1');
   assert.equal(submitted[2].data.attributes.submitted, true);
 });

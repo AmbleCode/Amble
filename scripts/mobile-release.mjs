@@ -154,6 +154,22 @@ export async function submitIos(client, { version, build, whatsNew, wait = sleep
     await wait(30_000);
   }
   assert.equal(found?.attributes?.processingState, 'VALID', `Build ${build} did not finish processing.`);
+  const betaNotes = await client.list(`/v1/builds/${found.id}/betaBuildLocalizations?limit=50`);
+  const englishBetaNotes = betaNotes.find((localization) => localization.attributes?.locale === 'en-US');
+  if (englishBetaNotes) {
+    await client.api('PATCH', `/v1/betaBuildLocalizations/${englishBetaNotes.id}`, {
+      data: { type: 'betaBuildLocalizations', id: englishBetaNotes.id, attributes: { whatsNew } },
+    });
+  } else {
+    await client.api('POST', '/v1/betaBuildLocalizations', {
+      data: {
+        type: 'betaBuildLocalizations',
+        attributes: { locale: 'en-US', whatsNew },
+        relationships: { build: { data: { type: 'builds', id: found.id } } },
+      },
+    });
+  }
+
   const versions = await client.list(
     `/v1/apps/${app}/appStoreVersions?filter%5BversionString%5D=${version}&filter%5Bplatform%5D=IOS&limit=5`,
   );
@@ -173,11 +189,11 @@ export async function submitIos(client, { version, build, whatsNew, wait = sleep
     data: { type: 'builds', id: found.id },
   });
   const localizations = await client.list(`/v1/appStoreVersions/${storeVersion.id}/appStoreVersionLocalizations?limit=50`);
-  assert.ok(localizations.length > 0, 'The App Store version has no localizations to describe the update.');
-  for (const localization of localizations)
-    await client.api('PATCH', `/v1/appStoreVersionLocalizations/${localization.id}`, {
-      data: { type: 'appStoreVersionLocalizations', id: localization.id, attributes: { whatsNew } },
-    });
+  const englishStoreNotes = localizations.find((localization) => localization.attributes?.locale === 'en-US');
+  assert.ok(englishStoreNotes, 'The App Store version has no en-US localization for the English release notes.');
+  await client.api('PATCH', `/v1/appStoreVersionLocalizations/${englishStoreNotes.id}`, {
+    data: { type: 'appStoreVersionLocalizations', id: englishStoreNotes.id, attributes: { whatsNew } },
+  });
   const submission = (
     await client.api('POST', '/v1/reviewSubmissions', {
       data: {
