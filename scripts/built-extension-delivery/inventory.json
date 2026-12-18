@@ -54,7 +54,7 @@
     {
       "id": "terminal-appearance",
       "directory": "app/extensions/terminal-appearance",
-      "version": "0.1.0-preview.2",
+      "version": "0.1.0-preview.3",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -67,6 +67,7 @@
         "README.md",
         "THIRD_PARTY_NOTICES.md",
         "assets/ICONS-LICENSE.txt",
+        "assets/demo/panel.png",
         "assets/icon.png",
         "client/editor.ts",
         "client/ghostty-import.ts",
@@ -84,7 +85,7 @@
     {
       "id": "research-marimo",
       "directory": "app/plugin-examples/research-marimo",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -130,7 +131,14 @@
         "LICENSE",
         "NOTICE.md",
         "assets/ICONS-LICENSE.txt",
-        "LICENSE-openreel"
+        "LICENSE-openreel",
+        "THIRD-PARTY-NOTICES.md",
+        "editor-web/LICENSE.txt",
+        "editor-web/THIRD-PARTY-NOTICES.txt"
+      ],
+      "compression": "deflate",
+      "generatedFolders": [
+        "editor-web"
       ],
       "blockers": [],
       "expectedLicense": "Apache-2.0",
@@ -155,7 +163,7 @@
     {
       "id": "github-panel",
       "directory": "app/extensions/github-panel",
-      "version": "0.1.0-preview.1",
+      "version": "0.1.0-preview.2",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -223,7 +231,7 @@
     {
       "id": "amble-notebooks",
       "directory": "app/extensions/amble-notebooks",
-      "version": "0.1.0-preview.1",
+      "version": "0.1.0-preview.2",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -266,7 +274,7 @@
     {
       "id": "amble-organization",
       "directory": "app/extensions/amble-organization",
-      "version": "0.1.0-preview.1",
+      "version": "0.1.0-preview.2",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE"
@@ -296,7 +304,7 @@
     {
       "id": "craft-anything",
       "directory": "app/extensions/craft-anything",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",

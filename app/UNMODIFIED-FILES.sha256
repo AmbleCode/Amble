@@ -1660,7 +1660,6 @@ ccbef6be35650656ad8b486555b7ea3a091f49f677b79ccb9d216495968471d5  app/packages/a
 75022d379c5fec885cb95c46961833d86bd97b02f30eda899b11ecd6cae18f5a  app/packages/app/src/html-frame/domains.ts
 59a9c153de5c86af9795fd94811c7f38aa62324639143dfb7a5bb8f534bbe92d  app/packages/app/src/html-frame/index.browser.test.tsx
 97f6922f5b8658bb473a34ed95f2efc36b7a7ea7d7dbcc0f45819d06aabc54c7  app/packages/app/src/html-frame/index.tsx
-7321d87011f36bb2575f4789f1f0b61cc78ca75f62386ca96b76ad8f6262f348  app/packages/app/src/html-frame/index.web.tsx
 bfd41baf3c98aeae35f9921548c8786636d6ff5c03460a80f92b4151f0d04895  app/packages/app/src/html-frame/messages.test.ts
 072e3213df345dfd2784bba9d0eaaaf5429c8af4caacb2463be13e02aa764463  app/packages/app/src/html-frame/messages.ts
 090725a9f236778886045073c47a1e65a0674261e84659f2f78081d46dfc0c5a  app/packages/app/src/html-frame/outbox.test.ts
@@ -3207,7 +3206,6 @@ c6d5627ad08dbaa7c71e1c2f91c0cbede845c862a6635bb62ffa616ec971c125  app/packages/r
 c25eb0e3ee26740948e1932d242c0d9240791c146e68f70584ca2750d015f90c  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/renderer/HighlightRenderer.kt
 4e36ec04b1346e17b8cbfebecd07f44490244ba5241612cdbae1eee7711002d0  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/renderer/ImageRenderer.kt
 1cd856c360771041f450de6859ae2112c29141090bd710cfd5f26503b7151d00  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/renderer/LineBreakRenderer.kt
-07f3cf3b68fc5e5437fb5dfb2fc308efa6a07b7ecad8725f36dc5362d41de67d  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/renderer/LinkRenderer.kt
 8fc6e8b7d7b41a5a487e61b2388ed328e16be96ef2ac353ed709c49c4e534669  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/renderer/ListContextManager.kt
 1f0ea8475c59ef002f5bbd5f6532705cd06bd49fef69eac2e710578d2ebf686a  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/renderer/ListItemRenderer.kt
 af113d17f0f0297be0177fd04974b53ee806189a385173cc7c1b700a13474357  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/renderer/ListRenderer.kt
@@ -3251,7 +3249,6 @@ b4b36195d3fb2b8f2fccf606779ffdd9462403086e866d675792a5ad29b51876  app/packages/r
 fd8de6b620aa4b78e3cb683b4a799c8131920b58502eacaec4ac6bd110f3cbe1  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/spans/LineHeightSpan.kt
 7ad3204bc70dd04a5425ceec546d19fadb2f8db95c81cd86a2fbaae3982987e7  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/spans/LinkPillIconCache.kt
 0d00b0b9081d06a1af483241ecb4f2e0f5f6f6ac3c92652643e2983cf4f1b10a  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/spans/LinkPillSpan.kt
-b5109875307b1ac14502c31bfb064005cdc217c7e66572be3f5a93206698a5af  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/spans/LinkSpan.kt
 83fd365c126252bf9670e2d543d51440f8fb03f0e6ca3c3e02ca64a5785faa07  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/spans/ListItemSpacingSpan.kt
 a281fbb6c7db383396009646f0db87a1e554291cc6e0ad4a66864fe4cc5257f4  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/spans/ListMarkerAnchorSpan.kt
 4c4b420e5ca674cf3a1d2a03ec4dde0b78477c097ac6f94fab6bef5d99bbb2f6  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/spans/MarginBottomSpan.kt
@@ -3379,7 +3376,6 @@ e9f458c7958d44d841de5b8e27f84f84042d90fb7d521a0b20f40d6350150753  app/packages/r
 b242b058e149a9238ceacab21595b5a1b5cb9f81eaedcd39193768d64f9773bc  app/packages/react-native-enriched-markdown/android/src/math/java/com/swmansion/enriched/markdown/spans/MathMeasureHelper.kt
 f79e851c94b12a2480b104c776b4db6801ca412d254b559741cfed41440a5f69  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/BlockquoteCopyTest.kt
 ce3cd5dfaf724026fda9f118d8ab204ddf321cdff10d1a7fe0e92e7595301e27  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/CodeBlockCopyButtonConstructionTest.kt
-e0ec0914253172259314dbf891f8ae50c2bb224b01fe17c2aae3fb5662bd9bf8  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/InlineCodeFormattingTest.kt
 b74a5ce9e0f96dd61e3df537f493b0e0f9bea1ccdc64c37370e709a4fa8a8ece  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/ListBlockquoteMeasurementTest.kt
 d586c0feb4053827f6ad56b8c2dd679decd885a5c566c7a39243408798a22e0d  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/ListRenderingTest.kt
 709a2792a34528f9760df10885d57ee45cb1fd2c047a66f76f396505376c3ed4  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/MarkdownRenderDispatchTest.kt
@@ -3581,7 +3577,6 @@ b21d5c0aef22cc9bd6e1ab066946649e6b2511d99fe77794d5cd5354bcd702e2  app/packages/r
 17b132fd66bae11a7b9342e00d0e3eb0612218d2d3aa38669a6086415e082f06  app/packages/react-native-enriched-markdown/ios/renderer/HighlightRenderer.h
 5512cf2f86a4e6c8ad817680825e9a72995d7cbb62947171162abbeba229cf33  app/packages/react-native-enriched-markdown/ios/renderer/HighlightRenderer.m
 556b49ccc773cd1809687ba7d19f2822201ab370a3933ffc6578b0701a9e0984  app/packages/react-native-enriched-markdown/ios/renderer/LinkRenderer.h
-5cf3b68c626b332fbb9facc6a1c97d02cf4dd107a612e8755ff1c544b27a2af9  app/packages/react-native-enriched-markdown/ios/renderer/LinkRenderer.m
 005bb146184c4c2ed9a2b4608436bd8f9e84eac89b7b40faf59963ccb562d25c  app/packages/react-native-enriched-markdown/ios/renderer/ListItemRenderer.h
 2cbef75468f417855e94d6133ce28c7ee976ca6b4ad4d1eb2616db5e347f613a  app/packages/react-native-enriched-markdown/ios/renderer/ListItemRenderer.m
 5ca64fafa53643e8d1e350f61bc8d7db4ce190529db049f2b5276384d4542af1  app/packages/react-native-enriched-markdown/ios/renderer/ListRenderer.h
@@ -3817,7 +3812,6 @@ c0d67d5af6489719119b04613e7ca928c07c00d70df2c67bbeb810f2fcf222ea  app/packages/r
 69366653885fa981c91ad6a363eefae33b65b17d236ecbe1c1e2bc4bb7fee25a  app/packages/react-native-enriched-markdown/lib/module/web/recognizeTextLinks.js
 ccc1c364db8a835bda3c5edd648b254787038759848e5848a5abe4a8769e4602  app/packages/react-native-enriched-markdown/lib/module/web/recognizeTextLinks.js.map
 61918d4de74d0e3926199ecd3b7910b049d8b472cf40ff1aa40005a4174a30d8  app/packages/react-native-enriched-markdown/lib/module/web/renderers/BlockRenderers.js.map
-0eabcc85ae3ecdcb9cabacc82e6237a086951b71f803db30cb94b3329bbd3313  app/packages/react-native-enriched-markdown/lib/module/web/renderers/InlineRenderers.js
 97b413983c96eb072bb5d47bdebc9cb464800e502b38be4a466e7d64c6a191ad  app/packages/react-native-enriched-markdown/lib/module/web/renderers/InlineRenderers.js.map
 16d0d5365db6424ccb50facfcc9013de7de1053a16de3accd62cd458367d187e  app/packages/react-native-enriched-markdown/lib/module/web/renderers/KaTeXRenderer.js
 17b1a9a6b3c2d159adbad5993abd2e8d95f0f287b237bb8c7486a43d0b65ec4f  app/packages/react-native-enriched-markdown/lib/module/web/renderers/KaTeXRenderer.js.map
@@ -3971,7 +3965,6 @@ c00b22f8ce96646366e7489e0d31d38c0735f83d869f9e4ce45da21538a39761  app/packages/r
 1d3a0172cb1eaf88584ea87e7a4f573ccf2301adb4a910fcaf2295dc502d5a29  app/packages/react-native-enriched-markdown/src/web/nativeProps.ts
 ae976091d6e02be9dcab4a1ad09f2a300921b9af4b49b1f5c1469f2e8b88b804  app/packages/react-native-enriched-markdown/src/web/parseMarkdown.ts
 9f28e29cad28885c96cff15cabb88741d02e5b1bd88c7a2baaed0587917c0473  app/packages/react-native-enriched-markdown/src/web/recognizeTextLinks.ts
-3c2c1682b2fd690483174f421fb3ea3b5d4b083b04bf5b3bfc3848970aab3bac  app/packages/react-native-enriched-markdown/src/web/renderers/InlineRenderers.tsx
 e0179e7dedcb682a3512828f2c686b1beb4f5cd81e8485b8de7b4b9df357cd07  app/packages/react-native-enriched-markdown/src/web/renderers/KaTeXRenderer.tsx
 2692969ae72dd018bb82fe13480ed3e34f89eac7abca91bb43b6646896dca4f9  app/packages/react-native-enriched-markdown/src/web/renderers/ListRenderers.tsx
 c083d8943b36b49f3e05a55b6f09a44b7ca127cf583fbf36cdd171042613f138  app/packages/react-native-enriched-markdown/src/web/renderers/TableRenderers.tsx

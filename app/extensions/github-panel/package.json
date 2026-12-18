@@ -1,6 +1,6 @@
 {
   "name": "@amble/github-panel",
-  "version": "0.1.0-preview.1",
+  "version": "0.1.0-preview.2",
   "private": true,
   "description": "The GitHub panel and Git tools for the Amble workspace Explorer.",
   "license": "Apache-2.0",

@@ -10,7 +10,6 @@ import {
 } from "@/components/draggable-list";
 import { extraMutedIconColorMapping } from "@/components/ui/icon-button-chrome";
 import { isNative } from "@/constants/platform";
-import { useRevealsWithoutHover } from "@/hooks/hover-reveal";
 
 const ThemedGripVertical = withUnistyles(GripVertical);
 const GRIP_SIZE = 14;
@@ -102,13 +101,11 @@ export function QueueReorderList<T extends { id: string }>({
 }
 
 /**
- * The grip in a queued row's leading padding. It shows while the row is hovered, focused or
- * dragged, and always where there is no hover. Web reorders by keyboard through it; a native
- * screen reader, which cannot hold and drag, gets Move up and Move down actions.
+ * The always-visible grip in a queued row's leading padding. Web reorders by keyboard through
+ * it; a native screen reader, which cannot hold and drag, gets Move up and Move down actions.
  */
-export function QueueGrip({ place, revealed }: { place: QueuePlace; revealed: boolean }) {
+export function QueueGrip({ place }: { place: QueuePlace }) {
   const { t } = useTranslation();
-  const revealsWithoutHover = useRevealsWithoutHover();
   const { position, count, step } = place;
   const label = t("heldQueue.reorder", { position: position + 1, count });
   const actions = useMemo(
@@ -126,7 +123,7 @@ export function QueueGrip({ place, revealed }: { place: QueuePlace; revealed: bo
   return (
     <DraggableListHandle
       accessibilityLabel={label}
-      style={revealed || revealsWithoutHover ? styles.grip : styles.gripHidden}
+      style={styles.grip}
       testID="queue-reorder-handle"
     >
       {isNative ? (
@@ -159,7 +156,6 @@ const styles = StyleSheet.create((theme) => {
   } as const;
   return {
     grip,
-    gripHidden: { ...grip, opacity: 0 },
     target: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
     list: { flexGrow: 0 },
     rows: { gap: theme.spacing[2] },

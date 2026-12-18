@@ -14,6 +14,8 @@ const mocks = vi.hoisted(() => ({
   permissions: ["workspace.write"] as string[],
   withdraw: vi.fn(),
   text: "",
+  second: null as string | null,
+  features: {} as Record<string, boolean>,
 }));
 
 vi.mock("@/agent-queue", () => {
@@ -25,7 +27,12 @@ vi.mock("@/agent-queue", () => {
         status: "ready",
         held: false,
         busy: new Set<string>(),
-        items: [{ id: "queued", text: mocks.text, sender: { kind: "user" }, state: "queued" }],
+        items: [
+          { id: "queued", text: mocks.text, sender: { kind: "user" }, state: "queued" },
+          ...(mocks.second === null
+            ? []
+            : [{ id: "second", text: mocks.second, sender: { kind: "user" }, state: "queued" }]),
+        ],
       },
     }),
   };
@@ -34,7 +41,7 @@ vi.mock("@/stores/session-store", () => {
   const state = () => ({
     sessions: {
       server: {
-        serverInfo: { permissions: mocks.permissions, features: {} },
+        serverInfo: { permissions: mocks.permissions, features: mocks.features },
         agents: new Map(),
         agentDetails: new Map(),
       },
@@ -75,7 +82,12 @@ function image(id: string): AttachmentMetadata {
 }
 
 async function withQueue(
-  options: { imageId: string; permissions?: string[] },
+  options: {
+    imageId: string;
+    permissions?: string[];
+    second?: string;
+    features?: Record<string, boolean>;
+  },
   assert: () => Promise<void>,
 ) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -83,6 +95,8 @@ async function withQueue(
   await i18n.changeLanguage("en");
   mocks.permissions = options.permissions ?? ["workspace.write"];
   mocks.text = LONG_TEXT;
+  mocks.second = options.second ?? null;
+  mocks.features = options.features ?? {};
   mocks.withdraw.mockClear();
   useQueuedImages.setState({ images: new Map([["queued", [image(options.imageId)]]]) });
   const container = document.createElement("div");
@@ -160,4 +174,19 @@ test("write access offers the queued message's controls", async () => {
     await page.getByRole("button", { name: "Cancel queued message" }).click();
     expect(mocks.withdraw).toHaveBeenCalledWith("queued", { optimistic: true });
   });
+});
+
+test("reorderable queued rows show their drag handles without hovering", async () => {
+  await withQueue(
+    { imageId: "shot", second: "Second queued", features: { agentQueueReorder: true } },
+    async () => {
+      const handles = page.getByTestId("queue-reorder-handle").elements();
+      expect(handles).toHaveLength(2);
+      for (const handle of handles) {
+        const element = handle as HTMLElement;
+        expect(getComputedStyle(element).opacity).toBe("1");
+        expect(element.getBoundingClientRect().width).toBeGreaterThan(0);
+      }
+    },
+  );
 });

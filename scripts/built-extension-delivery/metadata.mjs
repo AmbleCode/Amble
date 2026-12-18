@@ -209,7 +209,7 @@ function inspect(product) {
   const requirements = product.requirements ?? {};
   const productRangeCompatible =
     !requirements.lyre || semver.satisfies(request.target.ambleVersion, requirements.lyre);
-  const foundationRange = requirements.paseo ?? '<0.8.0';
+  const foundationRange = requirements.amble ?? requirements.paseo ?? '<0.8.0';
   const foundation = semver.parse(request.target.foundationVersion);
   const foundationRangeCompatible =
     !!foundation &&

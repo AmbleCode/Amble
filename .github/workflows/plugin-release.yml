@@ -176,10 +176,12 @@ jobs:
           mkdir "$RUNNER_TEMP/upload"
           name="$ID-$VERSION.zip"
           cp "$DELIVERY_RUN/$name" "$RUNNER_TEMP/upload/$name"
-          # Installed apps reject the whole add-on feed when one entry is over 50 MB, and the feed
-          # step runs after publishing: refuse here, before anything is public.
-          (( $(stat -c %s "$RUNNER_TEMP/upload/$name") <= 50 * 1024 * 1024 )) ||
-            { echo "REFUSED: $name is over 50 MB, which the public add-on feed cannot carry"; exit 1; }
+          # Installed apps reject the whole add-on feed when an entry is over the archive limit for
+          # its id: 50 MB except the Video editor's 150 MB. The feed step runs after publishing, so
+          # refuse here, before anything is public.
+          if [[ "$ID" == "video-editor" ]]; then limit=$((150 * 1024 * 1024)); else limit=$((50 * 1024 * 1024)); fi
+          (( $(stat -c %s "$RUNNER_TEMP/upload/$name") <= limit )) ||
+            { echo "REFUSED: $name is over the archive limit for $ID, which the public add-on feed cannot carry"; exit 1; }
           cd "$RUNNER_TEMP/upload"
           sha256sum "$name" > "SHA256SUMS-$ID.txt"
           echo "sha256=$(cut -d' ' -f1 "SHA256SUMS-$ID.txt")" >> "$GITHUB_OUTPUT"

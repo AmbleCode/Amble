@@ -895,6 +895,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hosts/host-chooser.tsx`
 - `packages/app/src/hosts/host-icon-glyph.tsx`
 - `packages/app/src/hosts/use-host-badges.ts`
+- `packages/app/src/html-frame/index.web.tsx`
 - `packages/app/src/i18n/i18next.startup.test.ts`
 - `packages/app/src/i18n/i18next.ts`
 - `packages/app/src/i18n/locales.test.ts`
@@ -1725,13 +1726,19 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/tsconfig.json`
 - `packages/react-native-enriched-markdown/android/consumer-rules.pro`
 - `packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/EnrichedMarkdown.kt`
+- `packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/renderer/LinkRenderer.kt`
 - `packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/segments/SegmentViewCreators.kt`
 - `packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/segments/TableContainerView.kt`
+- `packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/spans/LinkSpan.kt`
+- `packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/InlineCodeFormattingTest.kt`
 - `packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/LongPressSelectionInterceptTest.kt`
 - `packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json`
 - `packages/react-native-enriched-markdown/cpp/md4c/md4c.c`
+- `packages/react-native-enriched-markdown/ios/renderer/LinkRenderer.m`
 - `packages/react-native-enriched-markdown/lib/module/web/renderers/BlockRenderers.js`
+- `packages/react-native-enriched-markdown/lib/module/web/renderers/InlineRenderers.js`
 - `packages/react-native-enriched-markdown/src/web/renderers/BlockRenderers.tsx`
+- `packages/react-native-enriched-markdown/src/web/renderers/InlineRenderers.tsx`
 - `packages/react-native-enriched-markdown/vendor-grammars.mjs`
 - `packages/relay/package.json`
 - `packages/relay/src/crypto.ts`
