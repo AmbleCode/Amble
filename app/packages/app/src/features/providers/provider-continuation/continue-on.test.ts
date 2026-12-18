@@ -69,8 +69,19 @@ describe("explainContinueError", () => {
       /isn't available.*pick another/,
     );
     expect(explainContinueError(HOST.PROVIDER_UNAVAILABLE)).toContain(HOST.PROVIDER_UNAVAILABLE);
-    expect(explainContinueError(HOST.MODE_UNMAPPED)).toMatch(/permission mode.*then switch/);
+    expect(explainContinueError(HOST.MODE_UNMAPPED)).toMatch(
+      /could not verify a compatible permission mode/,
+    );
     expect(explainContinueError(HOST.MODE_UNMAPPED)).toContain(HOST.MODE_UNMAPPED);
+  });
+
+  test("shows the host's reason for refusing an unclassified source mode", () => {
+    const detail =
+      "Amble could not verify the approval restrictions for this chat’s “main-coding” mode.";
+    const error = Object.assign(new Error(`${HOST.MODE_UNMAPPED}: ${detail}`), {
+      code: HOST.MODE_UNMAPPED,
+    });
+    expect(explainContinueError(error)).toBe(`${detail} (${HOST.MODE_UNMAPPED})`);
   });
 
   test("reads the code from a thrown error's code or its prefixed message", () => {

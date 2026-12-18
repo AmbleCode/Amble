@@ -127,7 +127,10 @@ type RoutingContinuationAdmission = Pick<
   "directKeyAdmission" | "initializationAdmission" | "routingEntryBlocked"
 >;
 
-type RoutingModeChoice = ReturnType<typeof chooseSafeMode> & { modeless?: true };
+type RoutingModeChoice = ReturnType<typeof chooseSafeMode> & {
+  modeless?: true;
+  unclassifiedSourceMode?: string;
+};
 
 interface RoutingModeOptions {
   acceptModeless?: boolean;
@@ -615,9 +618,9 @@ export class AccountSwitchCoordinator {
     if (safeMode.kind === "unmapped")
       throw providerContinuationError(
         "MODE_UNMAPPED",
-        `“${this.connectionName(
-          provider,
-        )}” has no permission mode as strict as this chat's. Change the permission mode first.`,
+        safeMode.unclassifiedSourceMode
+          ? `Amble could not verify the approval restrictions for this chat’s “${safeMode.unclassifiedSourceMode}” mode. Select a source mode with known approval restrictions and retry, or start a new chat on the target connection.`
+          : `“${this.connectionName(provider)}” has no permission mode as strict as this chat's. Pick another connection or review the current permission mode before retrying.`,
       );
     return { provider, safeMode };
   }
@@ -1693,7 +1696,10 @@ export class AccountSwitchCoordinator {
     }
     // The owner's per-entry opt-in requires a successful read that found no modes.
     if (options.acceptModeless && available?.length === 0) return { kind: "keep", modeless: true };
-    return chooseSafeMode(current, available ?? []);
+    const choice = chooseSafeMode(current, available ?? []);
+    if (choice.kind === "unmapped" && rank === null)
+      return { ...choice, unclassifiedSourceMode: currentId };
+    return choice;
   }
 
   private async modeForModelessRoutingChat(

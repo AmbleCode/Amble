@@ -50,7 +50,7 @@ const PROVIDERS: Record<
 async function fixture(
   options: {
     currentMode?: string;
-    modes?: Record<string, { id: string; colorTier?: string }[]>;
+    modes?: Record<string, { id: string; colorTier?: string; description?: string }[]>;
     routed?: boolean;
     startSavedMode?: string;
     nextEntry?: { provider: string; savedMode?: string };
@@ -542,6 +542,31 @@ test("a target with no mode as strict as the chat's is refused before anything c
   expect(f.live()?.provider).toBe("p0");
   expect(f.creates).toHaveLength(1);
   expect(f.closes).toEqual([]);
+});
+
+test("a custom OpenCode mode with display metadata cannot map to the saved Codex catalog", async () => {
+  const f = await fixture({
+    currentMode: "main-coding",
+    modes: {
+      p0: [
+        { id: "main-coding", description: "Full-access primary coding agent", colorTier: "#ff0000" },
+      ],
+      p2: [{ id: "auto" }, { id: "auto-review" }, { id: "full-access" }],
+    },
+  });
+  expect(await f.manager.assessProviderContinuation(f.agent.id, "p2")).toMatchObject({
+    eligible: false,
+    code: "AGENT_PROVIDER_CONTINUATION_MODE_UNMAPPED",
+    reason: expect.stringMatching(/could not verify.*main-coding/),
+  });
+  await expect(
+    f.manager.continueOnProvider(f.agent.id, { provider: "p2", model: "gpt-6.2-sol" }),
+  ).rejects.toThrow(/^AGENT_PROVIDER_CONTINUATION_MODE_UNMAPPED:.*could not verify.*main-coding/);
+  expect(f.live()?.config.modeId).toBe("main-coding");
+  expect(f.live()?.provider).toBe("p0");
+  expect(f.creates).toHaveLength(1);
+  expect(f.closes).toEqual([]);
+  expect(await f.notices()).toEqual([]);
 });
 
 test("a chat that used Amble Routing leaves it when the person picks a provider", async () => {
