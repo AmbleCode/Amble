@@ -6715,6 +6715,9 @@ export const ServerInfoStatusPayloadSchema = z
         // by `bot` before its first prompt and creates its chosen run schedule. Hosts that advertise
         // only `botCreation` drop `bot`, so clients send it only with this flag.
         botChatCreation: z.boolean().optional(),
+        // COMPAT(botHandoffRules): added in v0.2.7. The host keeps and enforces each Bot's
+        // "Can hand work to" rule.
+        botHandoffRules: z.boolean().optional(),
         // COMPAT(Bot parity): never send these RPCs without the peer's individual flag.
         botRuntime: z.boolean().optional(),
         botLearning: z.boolean().optional(),

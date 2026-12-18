@@ -1,5 +1,10 @@
 import { z } from "zod";
 import { BotRunScheduleSchema } from "./bot-creation.js";
+import {
+  BotHandoffRuleRequestSchema,
+  BotHandoffRuleResultSchema,
+  BotHandoffRuleSetRequestSchema,
+} from "./bot-handoff-rules.js";
 
 const id = z.string().min(1).max(120);
 const generation = z.number().int().safe().nonnegative();
@@ -225,6 +230,10 @@ export const BotsRequestSchema = z.discriminatedUnion("action", [
     botId: id,
     saved: BotRunScheduleSettingsSchema,
   }),
+  // COMPAT(botHandoffRules): an older host rejects the unknown action, so the app asks only after
+  // `features.botHandoffRules`.
+  BotHandoffRuleRequestSchema,
+  BotHandoffRuleSetRequestSchema,
 ]);
 export const BotsResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("document"), generation, document: BotDocumentSchema }),
@@ -244,6 +253,8 @@ export const BotsResultSchema = z.discriminatedUnion("type", [
     botId: id,
     saved: BotRunScheduleSettingsSchema.nullable(),
   }),
+  // COMPAT(botHandoffRules): sent only in answer to the two handoff rule actions.
+  BotHandoffRuleResultSchema,
 ]);
 export const BotsSessionRequestSchema = z.strictObject({
   type: z.literal("bot.bots.request"),
