@@ -328,6 +328,12 @@ export const PASEO_TOOL_CATALOG = {
     context: field("terminalId"),
     detail: { inputOrder: ["terminalId"] },
   },
+  explain_terminal_activity: {
+    label: "Explain terminal",
+    completedLabel: "Explained terminal",
+    context: field("terminalId"),
+    detail: { inputOrder: ["terminalId"] },
+  },
 
   subscribe_change_request: {
     label: "Watch change request",
