@@ -44,6 +44,11 @@ import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
 import { TerminalInputModeTracker } from "@getpaseo/protocol/terminal-input-mode";
 import { TerminalActivityTracker } from "./activity/terminal-activity-tracker.js";
 import { resolveDefaultTerminalShell } from "./default-terminal-shell.js";
+import {
+  TerminalAgentDetector,
+  type ScreenActivityEvent,
+} from "./agent-detection/terminal-agent-detector.js";
+import type { TerminalAgentDetectionExplain } from "./agent-detection/terminal-agent-detector.js";
 import type { TerminalActivity, TerminalActivityState } from "@getpaseo/protocol/terminal-activity";
 import {
   formatColorSchemeModeReport,
@@ -119,6 +124,7 @@ export interface TerminalSession {
   getTitle(): string | undefined;
   getActivity(): TerminalActivity | null;
   setActivity(state: TerminalActivityState): void;
+  explainAgentDetection?(): TerminalAgentDetectionExplain;
   clearActivityAttention(): boolean;
   setTitle(title: string): void;
   getExitInfo(): TerminalExitInfo | null;
@@ -744,6 +750,11 @@ export async function createTerminal(
   const activityTracker = new TerminalActivityTracker();
   const activityChangeListeners = new Set<(transition: TerminalActivityTransition) => void>();
   let titleChangeSubscription: { dispose(): void } | null = null;
+  let oscTitle = "";
+  let oscProgress = "";
+  let hookActivityAuthority = false;
+  let screenActivitySource = false;
+  let agentDetector: TerminalAgentDetector | null = null;
 
   const terminal = createHeadlessTerminal({ rows, cols, scrollback: 10000 });
 
@@ -774,6 +785,68 @@ export async function createTerminal(
     rows,
     cwd,
     env: terminalEnv,
+  });
+
+  function readScreenTailForDetection(): string {
+    const buffer = terminal.buffer.active;
+    const start = Math.max(0, buffer.length - 200);
+    const lines: string[] = [];
+    for (let row = start; row < buffer.length; row += 1) {
+      lines.push(buffer.getLine(row)?.translateToString(true) ?? "");
+    }
+    while (lines.length > 0 && lines[lines.length - 1]!.trim().length === 0) {
+      lines.pop();
+    }
+    return lines.join("\n");
+  }
+
+  function handleScreenActivity(event: ScreenActivityEvent): void {
+    if (disposed || killed) return;
+    if (event.reason !== "screen") {
+      hookActivityAuthority = false;
+      if (screenActivitySource) {
+        activityTracker.set("idle");
+        screenActivitySource = false;
+      } else {
+        const snapshot = activityTracker.getSnapshot();
+        if (snapshot.state === "working" || snapshot.attentionReason === "needs_input") {
+          activityTracker.set("idle");
+        }
+      }
+      return;
+    }
+    if (event.state === null) return;
+    if (hookActivityAuthority && event.state !== "attention") return;
+    screenActivitySource = true;
+    activityTracker.set(event.state);
+  }
+
+  agentDetector = new TerminalAgentDetector({
+    getPid: () => ptyProcess.pid,
+    getScreen: readScreenTailForDetection,
+    getOscTitle: () => oscTitle,
+    getOscProgress: () => oscProgress,
+    onScreenActivity: handleScreenActivity,
+    initialCommand: command ? [command, ...args].join(" ") : null,
+  });
+  agentDetector.start();
+
+  const disposeOscTitleSubscription = terminal.parser.registerOscHandler(0, (data) => {
+    oscTitle = data;
+    agentDetector?.notifyOscChanged();
+    return false;
+  });
+  const disposeOscTitle2Subscription = terminal.parser.registerOscHandler(2, (data) => {
+    oscTitle = data;
+    agentDetector?.notifyOscChanged();
+    return false;
+  });
+  const disposeOscProgressSubscription = terminal.parser.registerOscHandler(9, (data) => {
+    if (data.startsWith("4;")) {
+      oscProgress = data;
+      agentDetector?.notifyOscChanged();
+    }
+    return false;
   });
 
   function emitTitleChange(nextTitle: string | undefined): void {
@@ -1006,6 +1079,11 @@ export async function createTerminal(
     clearPendingTitleChange();
     disposeTitleChangeSubscription();
     disposeCommandLifecycleSubscription.dispose();
+    disposeOscTitleSubscription.dispose();
+    disposeOscTitle2Subscription.dispose();
+    disposeOscProgressSubscription.dispose();
+    agentDetector?.dispose();
+    agentDetector = null;
     activityTracker.dispose();
     terminal.dispose();
     listeners.clear();
@@ -1028,6 +1106,7 @@ export async function createTerminal(
       for (const listener of listeners) {
         listener({ type: "output", data, revision: stateRevision });
       }
+      agentDetector?.notifyScreenChanged();
     });
   }
 
@@ -1147,6 +1226,7 @@ export async function createTerminal(
       case "input": {
         if (isTerminalActivityInterruptInput(msg.data)) {
           activityTracker.interrupt();
+          screenActivitySource = false;
         }
         pendingInput += msg.data;
         scheduleInputFlush();
@@ -1279,7 +1359,19 @@ export async function createTerminal(
   }
 
   function setActivity(state: TerminalActivityState): void {
+    hookActivityAuthority = true;
+    screenActivitySource = false;
     activityTracker.set(state);
+  }
+
+  function explainAgentDetection(): TerminalAgentDetectionExplain {
+    return (
+      agentDetector?.explainLive() ?? {
+        agent: null,
+        foregroundProcess: null,
+        detection: null,
+      }
+    );
   }
 
   function clearActivityAttention(): boolean {
@@ -1417,6 +1509,7 @@ export async function createTerminal(
     getTitle,
     getActivity,
     setActivity,
+    explainAgentDetection,
     clearActivityAttention,
     setTitle,
     getExitInfo,

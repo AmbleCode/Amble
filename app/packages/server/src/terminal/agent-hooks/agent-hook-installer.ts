@@ -134,16 +134,16 @@ function resolveAgentHookInstallPath<TConfig>(
   return path.join(configDir, install.configFile);
 }
 
-export function buildAgentHookShellCommand<TConfig>(
-  provider: AgentHookProvider<TConfig>,
+export function buildAgentHookShellCommand(
+  provider: Pick<AgentHookProvider, "id">,
   event: AgentHookEventDefinition,
 ): string {
   const hookCommand = `"\${LYRE_HOOK_CLI:-\${PASEO_HOOK_CLI:-paseo}}" hooks ${shellToken(provider.id)} ${shellToken(event.event)}`;
   return `if [ -n "$LYRE_TERMINAL_ID" ] || [ -n "$PASEO_TERMINAL_ID" ]; then ${hookCommand}; fi`;
 }
 
-export function buildAgentHookWindowsCommand<TConfig>(
-  provider: AgentHookProvider<TConfig>,
+export function buildAgentHookWindowsCommand(
+  provider: Pick<AgentHookProvider, "id">,
   event: AgentHookEventDefinition,
 ): string {
   const hookArgs = `hooks ${windowsToken(provider.id)} ${windowsToken(event.event)}`;

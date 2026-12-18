@@ -4834,9 +4834,6 @@ baad13705a55749946e1fd5b2cef1434acbc8c3a38f4b23b2c73235a96712136  app/packages/s
 3ce051ea79ea4a7096698afcd86d238368af15f6658a9c7c3a26eb2e86927766  app/packages/server/src/terminal/agent-hooks/codex/codex.ts
 de6b38114e94f376342908b99f7f409f69c1666d8d7293730b1982a9f8a1204c  app/packages/server/src/terminal/agent-hooks/opencode/opencode.test.ts
 ee0999c9bf6d6851b935026e1c86003537cb1ded988795db5ed1ce5610628f5e  app/packages/server/src/terminal/agent-hooks/opencode/opencode.ts
-ba57cec5500ebff36ec1c39a90c81da6a27b0dd9e27ade72647f47019eb1f9c7  app/packages/server/src/terminal/agent-hooks/provider-registry.test.ts
-fd0faca41a61668ce35402dc572d23568a8e13fb9fb33ef140ec6b2fd812b4c3  app/packages/server/src/terminal/agent-hooks/provider-registry.ts
-10722905a55082fde8b4e30ee539f54e5728163742a4a37321688992f214e85b  app/packages/server/src/terminal/agent-hooks/terminal-agent-hook-setting.test.ts
 f4ebe910905980f7a1dee02168af7b6b8f4c0567f8e257883f3b465e31a435bb  app/packages/server/src/terminal/agent-hooks/terminal-agent-hook-setting.ts
 3ad7b65265cfee61f13e9f363f2a03dcb6d32bf4364e9fe49f39dbac5a6fbcd8  app/packages/server/src/terminal/default-terminal-shell.ts
 4aa71607f591c5e710f0b4b279e57ca30176bcf7d66d1c07e2089c16f54fee9e  app/packages/server/src/terminal/headless-terminal.test.ts
