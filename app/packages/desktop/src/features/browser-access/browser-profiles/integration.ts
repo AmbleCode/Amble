@@ -1,15 +1,17 @@
 import { z } from "zod";
+import { BROWSER_PROFILE_COLORS } from "../../browser-profile.js";
 import { BrowserProfilesError, type BrowserProfilesResponse } from "./contracts.js";
 import type { BrowserProfilesManager } from "./manager.js";
 
 export const BROWSER_PROFILES_CHANNEL = "paseo:browser:profiles";
 const id = z.string().min(1).max(64);
 const name = z.string().min(1).max(128);
+const color = z.enum(BROWSER_PROFILE_COLORS);
 const requestSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("list") }),
   z.strictObject({ action: z.literal("resolve"), profileId: id }),
-  z.strictObject({ action: z.literal("create"), name }),
-  z.strictObject({ action: z.literal("rename"), profileId: id, name }),
+  z.strictObject({ action: z.literal("create"), name, color: color.optional() }),
+  z.strictObject({ action: z.literal("rename"), profileId: id, name, color: color.optional() }),
   z.strictObject({
     action: z.literal("clone"),
     profileId: id,
@@ -75,14 +77,22 @@ export function installBrowserProfilesIpc<Event>(
           case "create":
             return {
               ok: true,
-              data: { kind: "profile", profile: await manager.create(request.name, authorize) },
+              data: {
+                kind: "profile",
+                profile: await manager.create(request.name, request.color, authorize),
+              },
             };
           case "rename":
             return {
               ok: true,
               data: {
                 kind: "profile",
-                profile: await manager.rename(request.profileId, request.name, authorize),
+                profile: await manager.rename(
+                  request.profileId,
+                  request.name,
+                  request.color,
+                  authorize,
+                ),
               },
             };
           case "clone":
