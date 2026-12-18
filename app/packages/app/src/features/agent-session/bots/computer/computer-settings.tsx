@@ -516,7 +516,11 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
             />
           )}
           {desktopServerId && props.autoReviewPort && (
-            <BotAutoReview port={props.autoReviewPort(desktopServerId)} active={model.active} />
+            <BotAutoReview
+              serverId={desktopServerId}
+              port={props.autoReviewPort(desktopServerId)}
+              active={model.active}
+            />
           )}
           {staleBinding && (
             <Text accessibilityRole="alert" style={styles.muted}>
