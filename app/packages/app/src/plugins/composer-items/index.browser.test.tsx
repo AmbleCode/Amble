@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { agentComposer } from "@/composer/agent-composer";
 import { ComposerModelProvider } from "@/composer/model";
 import { ToastProvider } from "@/contexts/toast-context";
-import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { getHostRuntimeStore, type HostRuntimeController } from "@/runtime/host-runtime";
 import { useSessionStore, type Agent } from "@/stores/session-store";
 import { seedSessionHosts } from "@/test/seed-session";
@@ -146,13 +145,11 @@ describe("a plugin composer item reading its composer two ways", () => {
     root = createRoot(container);
     act(() =>
       root?.render(
-        <CoreRegistriesProvider>
-          <ToastProvider>
-            <ComposerModelProvider value={agentComposer(SERVER_ID, AGENT_ID)}>
-              <PluginComposerItems serverId={SERVER_ID} surface="toolbar" />
-            </ComposerModelProvider>
-          </ToastProvider>
-        </CoreRegistriesProvider>,
+        <ToastProvider>
+          <ComposerModelProvider value={agentComposer(SERVER_ID, AGENT_ID)}>
+            <PluginComposerItems serverId={SERVER_ID} surface="toolbar" />
+          </ComposerModelProvider>
+        </ToastProvider>,
       ),
     );
 
