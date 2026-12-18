@@ -8,6 +8,7 @@ import {
   requestJson,
   splitPlain,
   stripMarkdown,
+  survivesStripMarkdown,
   text,
   type ExtraPlatformFactory,
 } from "./extra-common.js";
@@ -40,7 +41,7 @@ export const createLineTransport: ExtraPlatformFactory = (options, deps) => {
   const credentials: Extract<typeof rawCredentials, { platform: "line" }> = rawCredentials;
   const fetchImpl = deps.fetch ?? fetch;
   const now = deps.now ?? Date.now;
-  const life = createLifecycle(options);
+  const life = createLifecycle(options, { shows: survivesStripMarkdown });
   let started = false;
   const ok = () => new Response(null, { status: 200 });
 

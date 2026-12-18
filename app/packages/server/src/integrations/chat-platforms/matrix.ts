@@ -88,7 +88,7 @@ export const createMatrixTransport: ExtraPlatformFactory = (options, deps) => {
         card.detail || "The agent is asking to continue.",
         ...(card.denyOnly
           ? [
-              `Too long to show in full, so it can only be denied here. Open Amble to review it. React with ${REACTIONS.deny} to deny.`,
+              `This request can only be denied here. Open Amble to review it. React with ${REACTIONS.deny} to deny.`,
             ]
           : [
               "React to answer:",

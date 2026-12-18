@@ -91,6 +91,8 @@ export interface SlackRunInteraction {
   requestApproval(input: {
     title: string;
     detail: string;
+    /** The detail leaves something out, so this request can only be denied from chat. */
+    denyOnly?: boolean;
     scopes?: readonly ApprovalScope[];
     stillPending?: () => boolean;
   }): Promise<ApprovalPromptStatus>;
