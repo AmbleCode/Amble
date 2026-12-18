@@ -57,6 +57,7 @@ const moduleOutputRoots = new Set([
   `${appPath}/modules/paseo-display-metrics/android/build`,
   `${appPath}/modules/paseo-hardware-keyboard/android/build`,
   `${appPath}/modules/paseo-press-feedback/android/build`,
+  `${appPath}/modules/paseo-saved-state/android/build`,
   `${appPath}/modules/paseo-terminal/android/build`,
   'app/packages/react-native-enriched-markdown/android/build',
 ]);

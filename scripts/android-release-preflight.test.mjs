@@ -415,6 +415,7 @@ test("post-build verification admits exactly the reviewed native module output f
     "paseo-hardware-keyboard/build",
     "paseo-native-trace/build",
     "paseo-press-feedback/build",
+    "paseo-saved-state/build",
     "paseo-scroll/build",
     "paseo-terminal/build",
     "react-native-enriched-markdown/build",
