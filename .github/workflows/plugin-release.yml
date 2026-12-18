@@ -10,10 +10,27 @@ name: Plugin release
 # AmbleCode/amble-releases (never marked Latest, so desktop updates are untouched), checks the public
 # download anonymously, then adds the release to the public add-on feed that apps read
 # (AmbleCode/extensions) and opens a pull request on the plugin list (AmbleCode/amble-plugins).
+#
+# Amble Design and Video Editor are released from their own repositories, which are their only
+# source. For them step 1 is: run that repository's Release workflow, then here
+# `node scripts/plugin-release.mjs adopt <id> <version> --zip <zip> --commit <sha>`, review and merge.
+# Nothing is rebuilt: the workflow takes the exact pinned archive from that repository, verifies its
+# signed build provenance and contents, and publishes it the same way as any other plugin.
+#
+# `rehearse` runs the package job only, from any branch, and publishes nothing.
 # Runs only in the public repository, on free standard hosted runners; secrets live in the
 # `plugin-release` environment, which requires approval and accepts only plugins/* tags.
 on:
   workflow_dispatch:
+    inputs:
+      rehearse:
+        description: Package and check only; publish nothing
+        type: boolean
+        default: false
+      plugin:
+        description: 'Rehearsal from a branch: plugin ID'
+      version:
+        description: 'Rehearsal from a branch: version'
 
 permissions:
   contents: read
@@ -34,6 +51,8 @@ jobs:
       version: ${{ steps.release.outputs.version }}
       tag: ${{ steps.release.outputs.tag }}
       name: ${{ steps.pins.outputs.name }}
+      source_repository: ${{ steps.source.outputs.repository }}
+      source_commit: ${{ steps.source.outputs.commit }}
       sha256: ${{ steps.stage.outputs.sha256 }}
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
     steps:
@@ -48,11 +67,17 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - name: Read the release from its tag
         id: release
+        env:
+          REHEARSE_ID: ${{ inputs.rehearse && inputs.plugin || '' }}
+          REHEARSE_VERSION: ${{ inputs.rehearse && inputs.version || '' }}
         run: |
           set -euo pipefail
           node --input-type=module -e '
             import { parseSourceRef, releaseTag } from "./scripts/plugin-release.mjs";
-            const { id, version } = parseSourceRef(process.env.GITHUB_REF);
+            const { REHEARSE_ID, REHEARSE_VERSION, GITHUB_REF } = process.env;
+            const { id, version } = REHEARSE_ID
+              ? parseSourceRef(`refs/tags/plugins/${REHEARSE_ID}-v${REHEARSE_VERSION}`)
+              : parseSourceRef(GITHUB_REF);
             console.log(`id=${id}\nversion=${version}\ntag=${releaseTag(id, version)}`);
           ' >> "$GITHUB_OUTPUT"
       - name: Require every pin, the licence and a reviewed tag on main
@@ -60,31 +85,55 @@ jobs:
         env:
           ID: ${{ steps.release.outputs.id }}
           VERSION: ${{ steps.release.outputs.version }}
+          REHEARSE: ${{ inputs.rehearse }}
         run: |
           set -euo pipefail
           node scripts/plugin-release.mjs check "$ID" "$VERSION"
-          git merge-base --is-ancestor HEAD origin/main ||
+          [[ "$REHEARSE" == true ]] || git merge-base --is-ancestor HEAD origin/main ||
             { echo "REFUSED: the plugin tag must point at a commit on main"; exit 1; }
           name="$(node -p "require('./app/packages/app/src/features/plugin-inventory/extensions/built-catalog.json').find((e) => e.id === process.env.ID).name")"
           echo "name=$name" >> "$GITHUB_OUTPUT"
       - name: Install the host compiler the packager reads (no install scripts)
         working-directory: app
         run: npm ci --ignore-scripts --no-audit --no-fund
-      # Amble Design's interface is built here from a pinned upstream commit; it is never committed.
-      - name: Build Amble Design's interface
-        if: steps.release.outputs.id == 'amble-design'
+      - name: Find where the package comes from
+        id: source
+        env:
+          ID: ${{ steps.release.outputs.id }}
+        run: node scripts/plugin-release.mjs published "$ID" >> "$GITHUB_OUTPUT"
+      - name: Take the pinned package from the add-on's repository and verify it
+        if: steps.source.outputs.repository != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.release.outputs.id }}
+          VERSION: ${{ steps.release.outputs.version }}
+          REPOSITORY: ${{ steps.source.outputs.repository }}
+          SOURCE_TAG: ${{ steps.source.outputs.tag }}
+          PINNED: ${{ steps.source.outputs.sha256 }}
+          COMMIT: ${{ steps.source.outputs.commit }}
         run: |
           set -euo pipefail
-          tool=app/extensions/amble-design/tools/codesign-ui
-          repository="$(node -p "require('./$tool/upstream.json').repository")"
-          commit="$(node -p "require('./$tool/upstream.json').commit")"
-          git init --quiet "$RUNNER_TEMP/upstream"
-          git -C "$RUNNER_TEMP/upstream" fetch --quiet --depth 1 "https://github.com/$repository" "$commit"
-          git -C "$RUNNER_TEMP/upstream" checkout --quiet --detach FETCH_HEAD
-          test "$(git -C "$RUNNER_TEMP/upstream" rev-parse HEAD)" = "$commit"
-          npm ci --prefix "$tool" --workspaces=false --ignore-scripts --no-audit --no-fund
-          node "$tool/build.mjs" --upstream "$RUNNER_TEMP/upstream" --esbuild "$PWD/app/node_modules/esbuild/lib/main.js"
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "REFUSED: no released commit is pinned; run adopt"; exit 1; }
+          state="$(gh release view "$SOURCE_TAG" --repo "$REPOSITORY" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"')"
+          [[ "$state" == "false false" ]] || { echo "REFUSED: $SOURCE_TAG is a draft or pre-release"; exit 1; }
+          on_main="$(gh api "repos/$REPOSITORY/compare/main...$COMMIT" --jq .status)"
+          [[ "$on_main" == behind || "$on_main" == identical ]] ||
+            { echo "REFUSED: $COMMIT is not on $REPOSITORY main"; exit 1; }
+          run="$RUNNER_TEMP/published"
+          archive="$run/$ID-$VERSION.zip"
+          gh release download "$SOURCE_TAG" --repo "$REPOSITORY" --pattern "$ID-$VERSION.zip" --dir "$run"
+          echo "$PINNED  $archive" | sha256sum --check
+          # Signed by GitHub: this archive was built by that repository's release workflow, from
+          # that commit of its main branch, on a hosted runner.
+          gh attestation verify "$archive" --repo "$REPOSITORY" \
+            --signer-workflow "$REPOSITORY/.github/workflows/release.yml" \
+            --source-ref refs/heads/main --source-digest "$COMMIT" --deny-self-hosted-runners
+          python3 -B scripts/built-extension-delivery/release.py verify-addon --id "$ID" \
+            --archive "$archive" --extract "$RUNNER_TEMP/unpacked"
+          node scripts/check-built-extension-catalog.mjs --package "$ID" "$RUNNER_TEMP/unpacked"
+          echo "DELIVERY_RUN=$run" >> "$GITHUB_ENV"
       - name: Package from the reviewed file list
+        if: steps.source.outputs.repository == ''
         env:
           ID: ${{ steps.release.outputs.id }}
         run: |
@@ -107,6 +156,7 @@ jobs:
           ' "$run/inventory.json"
           echo "DELIVERY_RUN=$run" >> "$GITHUB_ENV"
       - name: Inspect the exact archive
+        if: steps.source.outputs.repository == ''
         env:
           ID: ${{ steps.release.outputs.id }}
           VERSION: ${{ steps.release.outputs.version }}
@@ -126,6 +176,10 @@ jobs:
           mkdir "$RUNNER_TEMP/upload"
           name="$ID-$VERSION.zip"
           cp "$DELIVERY_RUN/$name" "$RUNNER_TEMP/upload/$name"
+          # Installed apps reject the whole add-on feed when one entry is over 50 MB, and the feed
+          # step runs after publishing: refuse here, before anything is public.
+          (( $(stat -c %s "$RUNNER_TEMP/upload/$name") <= 50 * 1024 * 1024 )) ||
+            { echo "REFUSED: $name is over 50 MB, which the public add-on feed cannot carry"; exit 1; }
           cd "$RUNNER_TEMP/upload"
           sha256sum "$name" > "SHA256SUMS-$ID.txt"
           echo "sha256=$(cut -d' ' -f1 "SHA256SUMS-$ID.txt")" >> "$GITHUB_OUTPUT"
@@ -140,6 +194,7 @@ jobs:
   publish:
     name: Publish and update the catalogues
     needs: package
+    if: ${{ !inputs.rehearse }}
     runs-on: ubuntu-24.04
     environment: plugin-release
     timeout-minutes: 20
@@ -149,6 +204,8 @@ jobs:
       TAG: ${{ needs.package.outputs.tag }}
       NAME: ${{ needs.package.outputs.name }}
       SHA256: ${{ needs.package.outputs.sha256 }}
+      SOURCE_REPOSITORY: ${{ needs.package.outputs.source_repository }}
+      SOURCE_COMMIT: ${{ needs.package.outputs.source_commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -178,7 +235,9 @@ jobs:
           if gh release view "$TAG" --repo AmbleCode/amble-releases > /dev/null 2>&1; then
             echo "REFUSED: $TAG already exists on AmbleCode/amble-releases; bump the version"; exit 1
           fi
-          notes="Amble $NAME $VERSION. Verify $ID-$VERSION.zip against SHA256SUMS-$ID.txt (SHA-256 $SHA256), then install or update it from Settings > Plugins. Source: https://github.com/AmbleCode/Amble/tree/$GITHUB_SHA"
+          source="https://github.com/AmbleCode/Amble/tree/$GITHUB_SHA"
+          [[ -z "$SOURCE_REPOSITORY" ]] || source="https://github.com/$SOURCE_REPOSITORY/tree/$SOURCE_COMMIT"
+          notes="Amble $NAME $VERSION. Verify $ID-$VERSION.zip against SHA256SUMS-$ID.txt (SHA-256 $SHA256), then install or update it from Settings > Plugins. Source: $source"
           gh release create "$TAG" "$RUNNER_TEMP/upload/$ID-$VERSION.zip" "$RUNNER_TEMP/upload/SHA256SUMS-$ID.txt" \
             --repo AmbleCode/amble-releases --target main --latest=false \
             --title "$NAME $VERSION" --notes "$notes"
@@ -247,8 +306,8 @@ jobs:
           token: ${{ secrets.STANDALONE_ADDONS_TOKEN }}
           path: standalone
           fetch-depth: 0
-      # Amble Design and Video Editor are also published as their own repositories, split from
-      # app/extensions. A sync commit carries a Synced-From trailer; when the repository's latest non-merge
+      # Add-ons with a mirror repository are split from app/extensions. Amble Design and Video Editor
+      # release themselves and are never written here. A sync commit carries a Synced-From trailer; when the repository's latest non-merge
       # commit has none (someone committed there directly), the update becomes a pull request
       # instead of overwriting it.
       - name: Publish the add-on to its standalone repository

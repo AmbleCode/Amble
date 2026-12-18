@@ -166,10 +166,14 @@ def create_zip(output, product, contents):
 
 
 def check_classification(root, policy):
+    # A product released from its own repository is verified as a published archive (release.py).
+    # Its earlier folder here may stay for now or be removed.
     for product in policy["products"]:
         if product["id"] == "research-perspective" and (product["delivery"] != "held" or product["members"]):
             raise DeliveryError("DELIVERY_HELD_POLICY_CHANGED")
-    expected = {product["directory"] for product in policy["products"]}
+    absent = {product["directory"] for product in policy["products"]
+              if "publishedFrom" in product and not (root / product["directory"]).is_dir()}
+    expected = {product["directory"] for product in policy["products"]} - absent
     expected.update(policy["authorRecipes"])
     non_shipped = set(policy.get("nonShippedExamples", []))
     expected.update(non_shipped)
@@ -190,7 +194,7 @@ def check_classification(root, policy):
         raise DeliveryError("DELIVERY_INVENTORY_DRIFT: " + json.dumps({
             "unclassified": sorted(actual - expected), "missing": sorted(expected - actual)}))
     ids = [product["id"] for product in policy["products"]]
-    if len(set(ids)) != len(ids) or len(expected) != len(policy["products"]) + len(policy["authorRecipes"]) + len(non_shipped) + len(prepared_elsewhere) + len(withdrawn):
+    if len(set(ids)) != len(ids) or len(expected) != len(policy["products"]) - len(absent) + len(policy["authorRecipes"]) + len(non_shipped) + len(prepared_elsewhere) + len(withdrawn):
         raise DeliveryError("DELIVERY_INVENTORY_DUPLICATE")
 
 
@@ -214,6 +218,8 @@ def audit(root, policy, target):
     snapshots = {}
     notice_inputs = {}
     for product in policy["products"]:
+        if "publishedFrom" in product:
+            continue
         if not re.fullmatch(r"[a-z][a-z0-9-]*", product["id"]):
             raise DeliveryError("DELIVERY_IDENTITY_INVALID")
         safe_name(product["version"])
@@ -348,6 +354,9 @@ def run(args, output):
     archives = []
     if args.command == "prepare":
         selected = args.ids or [product["id"] for product in report["products"]]
+        elsewhere = {product["id"] for product in policy["products"] if "publishedFrom" in product}
+        if set(selected) & elsewhere:
+            raise DeliveryError("DELIVERY_PUBLISHED_ELSEWHERE: " + ", ".join(sorted(set(selected) & elsewhere)))
         if set(selected) - set(snapshots):
             raise DeliveryError("DELIVERY_UNKNOWN_PRODUCT")
         for product in report["products"]:
