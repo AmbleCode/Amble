@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { ACP_PROVIDER_CATALOG } from "@/data/acp-provider-catalog";
 import { buildAcpProviderConfigPatch, getAcpProviderCatalog } from "./use-acp-provider-catalog";
@@ -68,6 +69,16 @@ describe("ACP provider catalog", () => {
       command: ["npx", "-y", "-p", "@minimax-ai/code@0.6.13", "mcode", "acp"],
     });
     expect(findProvider("minimax-code").iconSvg).toContain("<svg");
+  });
+
+  it("offers Mistral Vibe through its official vibe-acp ACP entry point", () => {
+    expect(findProvider("mistral-vibe")).toMatchObject({
+      title: "Mistral Vibe",
+      version: "3.2.4",
+      command: ["vibe-acp"],
+      installLink: "https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides",
+    });
+    expect(findProvider("mistral-vibe").iconSvg).toContain("<svg");
   });
 
   it("offers Hoplite through its local ACP bridge with the Hoplite mark", () => {
