@@ -52,6 +52,7 @@ const mockState = vi.hoisted(() => {
         env?: Record<string, string>;
         providerId?: string;
         label?: string;
+        prepareInstructions?: unknown;
       }>,
     },
     isCommandAvailable: vi.fn(async (_command: string) => false),
@@ -310,6 +311,7 @@ vi.mock("./providers/generic-acp-agent.js", () => ({
       env?: Record<string, string>;
       providerId?: string;
       label?: string;
+      prepareInstructions?: unknown;
     }) {
       this.runtimeSettings = {
         command: {
@@ -323,6 +325,9 @@ vi.mock("./providers/generic-acp-agent.js", () => ({
         env: options.env,
         providerId: options.providerId,
         label: options.label,
+        ...(options.prepareInstructions
+          ? { prepareInstructions: options.prepareInstructions }
+          : {}),
       });
     }
 
@@ -735,6 +740,35 @@ test("new provider extending acp uses GenericACPAgentClient", () => {
       label: "My Agent",
     },
   ]);
+});
+
+test("native Grok ACP provider receives the documented session-meta instruction channel", () => {
+  const registry = buildProviderRegistry(logger, {
+    providerOverrides: {
+      grok: {
+        extends: "acp",
+        label: "Grok",
+        command: ["grok", "agent", "stdio"],
+      },
+      grokWrapped: {
+        extends: "acp",
+        label: "Wrapped Grok",
+        command: ["npx", "grok", "agent", "stdio"],
+      },
+    },
+  });
+
+  registry.grok.createClient(logger);
+  registry.grokWrapped.createClient(logger);
+  const entries = mockState.constructorArgs.genericAcp.filter(
+    (entry) => entry.providerId === "grok" || entry.providerId === "grokWrapped",
+  );
+  expect(entries.find((entry) => entry.providerId === "grok")?.prepareInstructions).toEqual(
+    expect.any(Function),
+  );
+  expect(
+    entries.find((entry) => entry.providerId === "grokWrapped")?.prepareInstructions,
+  ).toBeUndefined();
 });
 
 test("Hub E2E ACP provider applies exact grants for its injected MCP server", () => {

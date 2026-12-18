@@ -2245,6 +2245,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
         this.connection!.newSession({
           cwd: this.config.cwd,
           mcpServers: this.acpMcpServers(),
+          ...this.acpSessionMeta(),
         }),
       );
       this.sessionId = response.sessionId;
@@ -2296,6 +2297,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
             sessionId: handle.sessionId,
             cwd: this.config.cwd,
             mcpServers: this.acpMcpServers(),
+            ...this.acpSessionMeta(),
           }),
         );
         this.deliverTranslatedEvents(this.flushPendingUserMessage());
@@ -2308,6 +2310,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
             sessionId: handle.sessionId,
             cwd: this.config.cwd,
             mcpServers: this.acpMcpServers(),
+            ...this.acpSessionMeta(),
           }),
         );
         this.applySessionState(response);
@@ -3703,6 +3706,11 @@ export class ACPAgentSession implements AgentSession, ACPClient {
     } catch (error) {
       throw toACPRequestError(error);
     }
+  }
+
+  private acpSessionMeta(): { _meta?: Record<string, unknown> } {
+    const meta = this.instructions.sessionMeta;
+    return meta && Object.keys(meta).length > 0 ? { _meta: { ...meta } } : {};
   }
 
   private acpMcpServers(): McpServer[] {
