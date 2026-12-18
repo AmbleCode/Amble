@@ -9,7 +9,10 @@ const bridge = vi.hoisted(() => ({
   current: undefined as
     | undefined
     | {
-        create: (html: string, options?: { network?: boolean }) => Promise<string | null>;
+        create: (
+          html: string,
+          options?: { network?: boolean },
+        ) => Promise<{ url: string; partition: string } | null>;
         release: (url: string) => Promise<void>;
       },
 }));
@@ -39,19 +42,23 @@ describe("useFrameSource", () => {
     expect(source()).toEqual({ srcDoc: "<p>a</p>" });
   });
 
-  it("frames the desktop address, closed to web requests by default, and releases it", async () => {
+  it("shows the desktop address in its web view, closed to web requests by default, and releases it", async () => {
     const release = vi.fn(async () => {});
-    const create = vi.fn(async () => "paseo://app/isolated-frame/one");
+    const ticket = { url: "paseo://app/isolated-frame-host/one", partition: "closed-session" };
+    const create = vi.fn(async () => ticket);
     bridge.current = { create, release };
     const { root, source } = await mount("<p>a</p>");
-    expect(source()).toEqual({ src: "paseo://app/isolated-frame/one" });
+    expect(source()).toEqual({ webview: { src: ticket.url, partition: ticket.partition } });
     expect(create).toHaveBeenCalledWith("<p>a</p>", { network: false });
     await act(async () => root.unmount());
-    expect(release).toHaveBeenCalledWith("paseo://app/isolated-frame/one");
+    expect(release).toHaveBeenCalledWith(ticket.url);
   });
 
   it("asks for the network when the plugin declared domains", async () => {
-    const create = vi.fn(async () => "paseo://app/isolated-frame/two");
+    const create = vi.fn(async () => ({
+      url: "paseo://app/isolated-frame-host/two",
+      partition: "network-session",
+    }));
     bridge.current = { create, release: async () => {} };
     await mount("<p>c</p>", { csp: { resourceDomains: ["https://example.com"] } });
     expect(create).toHaveBeenCalledWith("<p>c</p>", { network: true });

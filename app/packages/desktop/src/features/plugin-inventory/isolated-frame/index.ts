@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { BlockList, isIP } from "node:net";
 
 /**
@@ -6,18 +6,34 @@ import { BlockList, isIP } from "node:net";
  *
  * A `srcdoc` or `blob:` frame inherits the app's content policy, which admits no inline script.
  * A document served by the protocol handler carries its own policy instead. The window registers
- * a document, gets an unguessable address, and frames it. The response sandboxes itself, so the
- * page has an opaque origin and, by default, no web, WebSocket or local-network requests wherever it
- * is loaded, whatever the frame's attributes say. WebRTC is not blocked: see the decision record.
- * The app's own policy is not changed. See app/docs/decisions/isolated-plugin-frame.md.
+ * a document and gets an unguessable address. The address is not framed inside the app's own page:
+ * it is shown in a separate web view (an Electron `<webview>` guest) that has an in-memory session
+ * of its own, a small host page that frames the document, and WebRTC switched off by the main
+ * process. The response sandboxes itself, so the page has an opaque origin and, by default, no
+ * web, WebSocket or local-network requests wherever it is loaded. The app's own policy is not
+ * changed.
+ * See app/docs/decisions/isolated-plugin-frame.md.
  */
 
 export const ISOLATED_FRAME_PREFIX = "/isolated-frame/";
+/** The host page a web view loads. It frames the document at `ISOLATED_FRAME_PREFIX`. */
+export const ISOLATED_FRAME_HOST_PREFIX = "/isolated-frame-host/";
+
+/** One in-memory session each, so a document that has the internet shares nothing with one that has not. */
+export const ISOLATED_FRAME_PARTITIONS = {
+  closed: "amble-isolated-frame-closed",
+  network: "amble-isolated-frame-network",
+} as const;
 
 export const PLUGIN_FRAME_TOO_LARGE = "PLUGIN_FRAME_TOO_LARGE";
 export const PLUGIN_FRAME_REFUSED = "PLUGIN_FRAME_REFUSED";
 export const PLUGIN_FRAME_NAVIGATION_BLOCKED = "PLUGIN_FRAME_NAVIGATION_BLOCKED";
 export const PLUGIN_FRAME_REQUEST_BLOCKED = "PLUGIN_FRAME_REQUEST_BLOCKED";
+export const PLUGIN_FRAME_TUNNEL_BLOCKED = "PLUGIN_FRAME_TUNNEL_BLOCKED";
+
+/** Channels between the host page's preload and the app's web view element. */
+export const ISOLATED_FRAME_MESSAGE_CHANNEL = "lyre:isolated-frame:message";
+export const ISOLATED_FRAME_LOADED_CHANNEL = "lyre:isolated-frame:loaded";
 
 const SHARED = [
   // An opaque origin whatever the frame element says: no parent, storage or cookies.
@@ -28,8 +44,6 @@ const SHARED = [
   // Chromium then treats the page as a public site, and asks permission before it may reach this
   // computer or its network. The app refuses that permission to every subframe.
   "treat-as-public-address",
-  // Asked for, but not every Chromium enforces it.
-  "webrtc 'block'",
 ];
 
 /** The default: no source list names a network scheme, so nothing can be requested. */
@@ -111,10 +125,36 @@ export function isPublicAddress(address: string, localSubnets: readonly string[]
   return GLOBAL_V6.check(address, "ipv6") && !WRAPPED_V6.check(address, "ipv6");
 }
 
+const REFUSED_NAME = /(?:^localhost$|\.(?:localhost|local|internal|home\.arpa)$)/u;
+
+/**
+ * The addresses a name or literal address resolves to, or null when any is not on the public
+ * internet (every one must be: a name that also answers with a local address is refused).
+ */
+export async function resolvePublicHost(
+  hostname: string,
+  input: {
+    resolve: (host: string) => Promise<readonly string[]>;
+    localSubnets: () => readonly string[];
+  },
+): Promise<string[] | null> {
+  const host = hostname.replace(/^\[|\]$/gu, "").replace(/\.$/u, "");
+  if (!host || REFUSED_NAME.test(host)) return null;
+  try {
+    const addresses = isIP(host) ? [host] : await input.resolve(host);
+    const subnets = input.localSubnets();
+    return addresses.length > 0 && addresses.every((found) => isPublicAddress(found, subnets))
+      ? [...addresses]
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Whether a request from an isolated frame may leave. Called for every request and every redirect
- * hop, so a public address cannot hand the frame on to a private one. `resolve` must be the
- * resolver the request itself will use.
+ * hop, so a public address cannot hand the frame on to a private one. This is the second layer:
+ * the web view's proxy checks again, at the connection, with the address it then connects to.
  */
 export async function isAllowedFrameRequest(
   url: string,
@@ -125,7 +165,12 @@ export async function isAllowedFrameRequest(
     localSubnets: () => readonly string[];
   },
 ): Promise<boolean> {
-  if (url.startsWith(`${input.appOrigin}${ISOLATED_FRAME_PREFIX}`)) return true;
+  if (
+    url.startsWith(`${input.appOrigin}${ISOLATED_FRAME_PREFIX}`) ||
+    url.startsWith(`${input.appOrigin}${ISOLATED_FRAME_HOST_PREFIX}`)
+  ) {
+    return true;
+  }
   let parsed: URL;
   try {
     parsed = new URL(url);
@@ -136,16 +181,7 @@ export async function isAllowedFrameRequest(
   if (!input.networked || (parsed.protocol !== "https:" && parsed.protocol !== "wss:")) {
     return false;
   }
-  const host = parsed.hostname.replace(/^\[|\]$/gu, "").replace(/\.$/u, "");
-  if (host === "localhost" || /\.(?:localhost|local|internal|home\.arpa)$/u.test(host))
-    return false;
-  try {
-    const addresses = isIP(host) ? [host] : await input.resolve(host);
-    const subnets = input.localSubnets();
-    return addresses.length > 0 && addresses.every((found) => isPublicAddress(found, subnets));
-  } catch {
-    return false;
-  }
+  return (await resolvePublicHost(parsed.hostname, input)) !== null;
 }
 
 export interface IsolatedFrameLimits {
@@ -165,10 +201,14 @@ export interface IsolatedFrameStore {
   create(owner: number, html: unknown, network?: boolean): string;
   /** Whether the document at this path was registered with network access. */
   isNetworked(pathname: string): boolean;
+  /** Who registered the document at this address (or its host page address), if anyone. */
+  ownerOf(pathname: string): number | null;
   release(owner: number, path: unknown): void;
   releaseOwner(owner: number): void;
   /** A response for a frame address, or null when the path is not one. */
   respond(pathname: string): Response | null;
+  /** The host page for a registered document, or null when the path is not a host page address. */
+  respondHost(pathname: string, appOrigin: string): Response | null;
 }
 
 export function createIsolatedFrameStore(
@@ -207,6 +247,9 @@ export function createIsolatedFrameStore(
     isNetworked(pathname) {
       return documents.get(pathname.slice(pathname.lastIndexOf("/") + 1))?.network === true;
     },
+    ownerOf(pathname) {
+      return documents.get(pathname.slice(pathname.lastIndexOf("/") + 1))?.owner ?? null;
+    },
     release(owner, path) {
       if (typeof path !== "string") return;
       const id = path.slice(path.lastIndexOf("/") + 1);
@@ -233,7 +276,67 @@ export function createIsolatedFrameStore(
         ? new Response(found.html, { headers })
         : new Response("", { status: 404, headers });
     },
+    respondHost(pathname, appOrigin) {
+      if (!pathname.startsWith(ISOLATED_FRAME_HOST_PREFIX)) return null;
+      const id = pathname.slice(ISOLATED_FRAME_HOST_PREFIX.length);
+      const found = documents.get(id);
+      const headers = {
+        "Content-Security-Policy": hostPagePolicy(appOrigin),
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+      };
+      return found
+        ? new Response(hostPage(id), { headers })
+        : new Response("", { status: 404, headers });
+    },
   };
+}
+
+/**
+ * What the host page does, and all it does: tell the app when the document has loaded, pass the
+ * document's messages to the app and the app's to the document. It runs in the web view's main
+ * frame, where the preload's relay is. The document runs in a frame inside it, which gets neither
+ * the relay nor any other bridge.
+ */
+const HOST_PAGE_SCRIPT = `(() => {
+  const relay = window.ambleFrameRelay;
+  const frame = document.getElementById("document");
+  if (!relay || !frame) return;
+  frame.addEventListener("load", () => relay.loaded());
+  window.addEventListener("message", (event) => {
+    if (event.source !== frame.contentWindow) return;
+    let text;
+    try { text = JSON.stringify(event.data); } catch { return; }
+    if (typeof text === "string") relay.toHost(text);
+  });
+  relay.onHostMessage((text) => {
+    try { frame.contentWindow.postMessage(JSON.parse(text), "*"); } catch {}
+  });
+})();`;
+
+export const HOST_PAGE_SCRIPT_HASH = `sha256-${createHash("sha256").update(HOST_PAGE_SCRIPT).digest("base64")}`;
+
+export function hostPagePolicy(appOrigin: string): string {
+  return [
+    "default-src 'none'",
+    `script-src '${HOST_PAGE_SCRIPT_HASH}'`,
+    "style-src 'unsafe-inline'",
+    // Wide on purpose. A navigation this policy blocks replaces the document with an error page;
+    // one the main process cancels (`will-frame-navigate`) leaves it as it was. The main process,
+    // the request check and the proxy are what refuse; see `isRefusedFrameNavigation`.
+    `frame-src ${appOrigin}${ISOLATED_FRAME_PREFIX} * data: blob: ${new URL(appOrigin).protocol}`,
+    "base-uri 'none'",
+    "form-action 'none'",
+    "object-src 'none'",
+  ].join("; ");
+}
+
+/** The ids are random UUIDs, but the page is built from the id, so it is checked again here. */
+export function hostPage(id: string): string {
+  const safe = /^[\da-f-]{8,64}$/u.test(id) ? id : "invalid";
+  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}iframe{display:block;border:0;width:100%;height:100%;color-scheme:normal;background:transparent}</style></head><body><iframe id="document" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" src="${ISOLATED_FRAME_PREFIX}${safe}"></iframe><script>${HOST_PAGE_SCRIPT}</script></body></html>`;
 }
 
 /** The slice of an Electron frame the navigation rule reads. */

@@ -94,11 +94,14 @@ const desktopBridge = {
   },
   /**
    * A sandboxed frame for documents whose scripts must run. It has no network unless `network` is
-   * set, and then only public https and wss. `create` returns the address to frame, or null where
-   * a `srcdoc` frame already runs scripts.
+   * set, and then only public https and wss. `create` returns where to load the document in a web view
+   * (its address and session), or null where a `srcdoc` frame already runs scripts.
    */
   isolatedFrame: {
-    create: (html: string, options?: { network?: boolean }): Promise<string | null> =>
+    create: (
+      html: string,
+      options?: { network?: boolean },
+    ): Promise<{ url: string; partition: string } | null> =>
       ipcRenderer.invoke("lyre:isolated-frame:create", html, options),
     release: (url: string): Promise<void> => ipcRenderer.invoke("lyre:isolated-frame:release", url),
   },

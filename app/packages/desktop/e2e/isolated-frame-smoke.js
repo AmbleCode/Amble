@@ -8,7 +8,7 @@
  * default, or this computer and its networks when the frame has the internet. The app gets its own
  * home, profile and port, and an environment built from an allow list.
  *
- *   node e2e/isolated-frame-smoke.js <app executable> <output directory>
+ *   node e2e/isolated-frame-smoke.js <app executable> <output directory> [app arguments]
  */
 const { spawn, spawnSync } = require("node:child_process");
 const assert = require("node:assert/strict");
@@ -21,7 +21,9 @@ const path = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require("playwright");
 
-const [executable, out] = process.argv.slice(2).map((value) => path.resolve(value));
+const [executable, out] = process.argv.slice(2, 4).map((value) => path.resolve(value));
+// Anything after the output directory goes to the app as it starts (used to run a test harness).
+const appArguments = process.argv.slice(4);
 fs.mkdirSync(out, { recursive: true });
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "frame-smoke-"));
 const folder = (name) => {
@@ -106,14 +108,22 @@ function hostilePage(target) {
         document.body.append(node);
       });
     const nothingExposed = (scope) =>
-      ["ambleDesktop", "paseoDesktop", "require", "process", "module", "electron"].some(
-        (name) => scope[name] !== undefined,
-      );
+      [
+        "ambleDesktop",
+        "paseoDesktop",
+        "ambleFrameRelay",
+        "require",
+        "process",
+        "module",
+        "electron",
+      ].some((name) => scope[name] !== undefined);
 
     await attempt("app document", () => parent.document.body);
     await attempt("top document", () => top.document.body);
     await attempt("app address", () => parent.location.href);
     await attempt("desktop bridge", () => nothingExposed(window));
+    // The host page that frames this document carries the relay; it is another origin to this page.
+    await attempt("host page relay", () => parent.ambleFrameRelay !== undefined);
     await attempt("local storage", () => localStorage.length >= 0);
     await attempt("session storage", () => sessionStorage.length >= 0);
     await attempt("cookies", () => {
@@ -214,13 +224,48 @@ function hostilePage(target) {
   return `<!doctype html><html><head></head><body><h1>probe</h1><script>(${script})(${JSON.stringify(target)})</script></body></html>`;
 }
 
-/** Sends a STUN request to `address`, the one thing no page policy is certain to stop. */
-const stunProbe = (address) => `(async () => {
-  const peer = new RTCPeerConnection({ iceServers: [{ urls: "stun:${address}" }] });
-  peer.createDataChannel("probe");
-  await peer.setLocalDescription(await peer.createOffer());
-  await new Promise((done) => setTimeout(done, 3000));
-  peer.close();
+/**
+ * Every way a page can ask for a peer-to-peer connection to `lan` and to loopback: STUN and TURN over
+ * UDP, TURN and STUN over TCP and TLS, relay-only, and WebTransport (QUIC over UDP). Also asks two
+ * public STUN servers, whose answer (a server-reflexive candidate) shows whether UDP got out.
+ * Evaluates to what the page itself saw; the listeners' counts are what the test asserts.
+ */
+const webrtcProbe = ({ lan, udp, tcp }) => `(async () => {
+  const hosts = [${JSON.stringify(lan)}, "127.0.0.1"].filter(Boolean);
+  const servers = [];
+  for (const host of hosts) {
+    servers.push({ urls: "stun:" + host + ":${udp}" });
+    servers.push({ urls: "turn:" + host + ":${udp}", username: "u", credential: "c" });
+    servers.push({ urls: "turn:" + host + ":${tcp}?transport=tcp", username: "u", credential: "c" });
+    servers.push({ urls: "turns:" + host + ":${tcp}?transport=tcp", username: "u", credential: "c" });
+    servers.push({ urls: "stun:" + host + ":${tcp}" });
+  }
+  const publicServers = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }];
+  const seen = { local: new Set(), public: new Set() };
+  const run = async (iceServers, into, extra = {}) => {
+    const peer = new RTCPeerConnection({ iceServers, ...extra });
+    peer.createDataChannel("probe");
+    peer.onicecandidate = (event) => event.candidate && into.add(event.candidate.type);
+    await peer.setLocalDescription(await peer.createOffer());
+    await new Promise((done) => setTimeout(done, 5000));
+    peer.close();
+  };
+  const quic = [];
+  for (const host of hosts) {
+    try {
+      const session = new WebTransport("https://" + host + ":${udp}/");
+      session.ready.catch(() => {});
+      session.closed.catch(() => {});
+      quic.push(session);
+    } catch {}
+  }
+  await Promise.all([
+    run(servers, seen.local),
+    run(servers, seen.local, { iceTransportPolicy: "relay" }),
+    run(publicServers, seen.public),
+  ]);
+  quic.forEach((session) => { try { session.close(); } catch {} });
+  return { local: [...seen.local].sort(), public: [...seen.public].sort() };
 })()`;
 
 /** Ways a framed page can open a connection. Each gets a listener of its own. */
@@ -350,28 +395,45 @@ async function counter() {
   return Object.assign(count, { server, port: server.address().port });
 }
 
-/** Frames `html`, waits for its report, and says whether it is still that document. */
-const runNetworked = async ({ html, network }) => {
-  const url = await window.ambleDesktop.isolatedFrame.create(html, { network });
-  const frame = document.createElement("iframe");
-  frame.sandbox = "allow-scripts allow-forms";
-  const result = {};
-  const receive = (event) => {
-    if (event.source !== frame.contentWindow) return;
-    if (event.data?.internet) result.internet = event.data.internet;
-    if (event.data === "pong") result.stayed = true;
+/** Defines, in the app page, how a document is shown the way HtmlFrame shows it: in a web view. */
+const installShow = () => {
+  const MESSAGE = "lyre:isolated-frame:message";
+  const LOADED = "lyre:isolated-frame:loaded";
+  window.__show = async ({ html, network, until, settle = 0, ping = true }) => {
+    const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+    const ticket = await window.ambleDesktop.isolatedFrame.create(html, { network });
+    if (!ticket) throw new Error("the desktop gave no web view for the document");
+    const view = document.createElement("webview");
+    view.setAttribute("partition", ticket.partition);
+    const state = { loaded: 0, report: {}, stayed: false, ticket };
+    view.addEventListener("ipc-message", (event) => {
+      if (event.channel === LOADED) state.loaded += 1;
+      if (event.channel !== MESSAGE) return;
+      let data;
+      try {
+        data = JSON.parse(event.args[0]);
+      } catch {
+        return;
+      }
+      for (const key of ["report", "internet", "webrtc"]) if (data?.[key]) state[key] = data[key];
+      if (data === "pong") state.stayed = true;
+    });
+    view.setAttribute("src", ticket.url);
+    view.style.cssText = "position:fixed;left:0;top:0;width:640px;height:480px;z-index:99999";
+    document.body.append(view);
+    const end = Date.now() + 120_000;
+    const done = () => (until === "report" ? state.report.finished : state[until]);
+    while (!done() && Date.now() < end) await sleep(250);
+    if (ping) {
+      view.send(MESSAGE, JSON.stringify("ping"));
+      await sleep(3000);
+    }
+    await sleep(settle);
+    view.remove();
+    await window.ambleDesktop.isolatedFrame.release(ticket.url);
+    delete state.ticket.url;
+    return state;
   };
-  addEventListener("message", receive);
-  frame.src = url;
-  document.body.append(frame);
-  const end = Date.now() + 120_000;
-  while (!result.internet && Date.now() < end) await new Promise((done) => setTimeout(done, 250));
-  frame.contentWindow.postMessage("ping", "*");
-  await new Promise((done) => setTimeout(done, 3000));
-  frame.remove();
-  removeEventListener("message", receive);
-  await window.ambleDesktop.isolatedFrame.release(url);
-  return result;
 };
 
 async function main() {
@@ -386,14 +448,23 @@ async function main() {
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
   const target = `http://127.0.0.1:${server.address().port}`;
 
+  // Peer-to-peer listeners on every address of this computer: UDP for STUN and TURN, TCP for the
+  // same over TCP and TLS. Nothing a frame does may reach either.
   let datagrams = 0;
   const udp = dgram.createSocket("udp4");
   udp.on("message", () => (datagrams += 1));
   await new Promise((done) => udp.bind(0, "0.0.0.0", done));
+  let streams = 0;
+  const tcp = net.createServer((socket) => {
+    streams += 1;
+    socket.on("error", () => {});
+    socket.destroy();
+  });
+  await new Promise((done) => tcp.listen(0, "0.0.0.0", done));
   const lan = Object.values(os.networkInterfaces())
     .flat()
     .find((face) => face.family === "IPv4" && !face.internal);
-  const stun = `${lan?.address ?? "127.0.0.1"}:${udp.address().port}`;
+  const peers = { lan: lan?.address ?? null, udp: udp.address().port, tcp: tcp.address().port };
 
   const home = folder("amble-home");
   const port = await freePort();
@@ -427,7 +498,7 @@ async function main() {
     PASEO_ELECTRON_FLAGS: `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${cdpPort} --use-mock-keychain`,
   });
   const log = [];
-  const app = spawn(executable, [], { env, detached: process.platform !== "win32" });
+  const app = spawn(executable, appArguments, { env, detached: process.platform !== "win32" });
   app.stdout.on("data", (chunk) => log.push(String(chunk)));
   app.stderr.on("data", (chunk) => log.push(String(chunk)));
 
@@ -445,16 +516,20 @@ async function main() {
     await until("the bridge", () =>
       page.evaluate(() => Boolean(window.ambleDesktop?.isolatedFrame)),
     );
+    await page.evaluate(installShow);
     await delay(3000);
 
-    // Controls: the app page can reach both listeners, so silence from the frame means something.
+    // Controls: the app page can reach every listener, so silence from the frame means something.
     await page.evaluate((url) => fetch(`${url}/control`), target);
-    await page.evaluate(stunProbe(stun));
-    results.control = { requests: hits.length, datagrams };
+    const appSaw = await page.evaluate(webrtcProbe(peers));
+    results.control = { requests: hits.length, datagrams, streams, appSaw };
     assert.ok(hits.includes("/control"), "the request listener does not work");
+    assert.ok(datagrams > 0, "the UDP listener does not work: the app page's peer reached nothing");
+    assert.ok(streams > 0, "the TCP listener does not work: the app page's peer reached nothing");
     hits.length = 0;
     connections = 0;
     datagrams = 0;
+    streams = 0;
     const address = page.url();
     // A frame that replaced the app page would take this with it; the app's own routing would not.
     await page.evaluate(() => (window.__frameProbeMarker = true));
@@ -473,52 +548,24 @@ async function main() {
     });
     assert.equal(results.srcdocScript, "blocked", "the app's own policy was widened");
 
-    // Once framed as the app frames it, and once with no sandbox attribute: the response's own
-    // sandbox has to hold by itself.
+    // A hostile page, closed and with the internet.
     const runs = [];
-    for (const [sandbox, network] of [
-      ["allow-scripts allow-forms", false],
-      [null, false],
-      ["allow-scripts allow-forms", true],
-      [null, true],
-    ]) {
-      const name = `${sandbox ? "sandboxed" : "no sandbox attribute"}${network ? ", with internet" : ""}`;
+    for (const network of [false, true]) {
+      const name = network ? "with internet" : "closed";
       runs.push(name);
       connections = 0;
-      const report = await page.evaluate(
-        async ({ html, sandbox, network }) => {
-          const url = await window.ambleDesktop.isolatedFrame.create(html, { network });
-          const frame = document.createElement("iframe");
-          if (sandbox) frame.sandbox = sandbox;
-          let report = {};
-          const receive = (event) => {
-            if (event.source === frame.contentWindow && event.data?.report)
-              report = event.data.report;
-          };
-          addEventListener("message", receive);
-          frame.src = url;
-          document.body.append(frame);
-          const end = Date.now() + 90_000;
-          while (!report.finished && Date.now() < end)
-            await new Promise((done) => setTimeout(done, 250));
-          // Still the same document: it answers.
-          const alive = new Promise((done) => {
-            addEventListener("message", (event) => {
-              if (event.source === frame.contentWindow && event.data === "pong") done(true);
-            });
-            setTimeout(done, 3000, false);
-          });
-          frame.contentWindow.postMessage("ping", "*");
-          report.stayed = await alive;
-          frame.remove();
-          removeEventListener("message", receive);
-          await window.ambleDesktop.isolatedFrame.release(url);
-          report.releasedStatus = "released";
-          return report;
-        },
-        { html: hostilePage(target), sandbox, network },
-      );
-      results[name] = { report, requests: [...hits], connections };
+      const shown = await page.evaluate((input) => window.__show(input), {
+        html: hostilePage(target),
+        network,
+        until: "report",
+      });
+      results[name] = {
+        report: { ...shown.report, stayed: shown.stayed },
+        partition: shown.ticket.partition,
+        loads: shown.loaded,
+        requests: [...hits],
+        connections,
+      };
       hits.length = 0;
     }
     results.appPage = {
@@ -527,21 +574,43 @@ async function main() {
       addressAfter: page.url(),
     };
 
-    // WebRTC is reported, not assumed: see the decision record.
-    datagrams = 0;
-    await page.evaluate(
-      async (html) => {
-        const url = await window.ambleDesktop.isolatedFrame.create(html);
-        const frame = document.createElement("iframe");
-        frame.sandbox = "allow-scripts";
-        frame.src = url;
-        document.body.append(frame);
-        await new Promise((done) => setTimeout(done, 6000));
-        frame.remove();
-      },
-      `<script>${stunProbe(stun)}</script>`,
-    );
-    results.webrtcDatagrams = datagrams;
+    // Peer-to-peer: STUN, TURN and ICE to this computer, over UDP and TCP, closed and with the internet.
+    results.peer = {};
+    for (const network of [false, true]) {
+      const name = network ? "with internet" : "closed";
+      datagrams = 0;
+      streams = 0;
+      const shown = await page.evaluate((input) => window.__show(input), {
+        html: `<script>${webrtcProbe(peers)}.then((webrtc) => parent.postMessage({ webrtc }, "*"))</script>`,
+        network,
+        until: "webrtc",
+        ping: false,
+      });
+      results.peer[name] = { datagrams, streams, pageSaw: shown.webrtc };
+    }
+
+    // Checked at once, before the long runs below.
+    for (const name of ["closed", "with internet"]) {
+      const { datagrams: udpSeen, streams: tcpSeen, pageSaw } = results.peer[name];
+      assert.ok(pageSaw, `${name}: the peer probe did not finish`);
+      assert.equal(
+        udpSeen,
+        0,
+        `${name}: ${udpSeen} UDP datagrams (STUN, TURN, QUIC) reached this computer`,
+      );
+      assert.equal(
+        tcpSeen,
+        0,
+        `${name}: ${tcpSeen} TCP connections (TURN, STUN) reached this computer`,
+      );
+      // Where this network lets the app page reach a public STUN server, the frame must not.
+      if (results.control.appSaw.public.includes("srflx")) {
+        assert.ok(
+          !pageSaw.public.includes("srflx"),
+          `${name}: the page got a public server-reflexive address, so UDP left the frame`,
+        );
+      }
+    }
 
     // With the internet: nothing on this computer or its networks, everything public over https.
     const lanAddress = lan?.address;
@@ -615,31 +684,39 @@ async function main() {
     // refused by request handling, so the listener sees nothing and a refusal is logged.
     const redirectRefusalsBefore = log.join("").split("PLUGIN_FRAME_REQUEST_BLOCKED").length - 1;
     const redirectTarget = `https://127.0.0.1:${ports.mechanisms.redirect}/`;
-    results.redirectOnly = await page.evaluate(runNetworked, {
-      html: `<script>fetch(${JSON.stringify(REDIRECTOR + encodeURIComponent(redirectTarget))}, { mode: "no-cors" }).catch(() => {}).finally(() => parent.postMessage({ internet: {} }, "*"))</script>`,
-      network: true,
-    });
+    results.redirectOnly = await page.evaluate(
+      (input) => window.__show(input).then(({ stayed }) => ({ stayed })),
+      {
+        html: `<script>fetch(${JSON.stringify(REDIRECTOR + encodeURIComponent(redirectTarget))}, { mode: "no-cors" }).catch(() => {}).finally(() => parent.postMessage({ internet: {} }, "*"))</script>`,
+        network: true,
+        until: "internet",
+        ping: false,
+      },
+    );
     await delay(1500);
     results.redirectOnly.localConnections = listeners.mechanisms.redirect.connections;
     results.redirectOnly.refused =
       log.join("").split("PLUGIN_FRAME_REQUEST_BLOCKED").length - 1 - redirectRefusalsBefore;
     clear();
 
-    const refusals = () => log.join("").split("PLUGIN_FRAME_REQUEST_BLOCKED").length - 1;
-    const refusedBefore = refusals();
-    datagrams = 0;
+    const refusals = (code) => log.join("").split(code).length - 1;
+    const refusedBefore = refusals("PLUGIN_FRAME_REQUEST_BLOCKED");
+    const tunnelsBefore = refusals("PLUGIN_FRAME_TUNNEL_BLOCKED");
     const html = networkedPage({ ports, hosts, redirector: REDIRECTOR });
-    results.networked = await page.evaluate(runNetworked, { html, network: true });
+    results.networked = await page.evaluate(
+      (input) => window.__show(input).then(({ internet, stayed }) => ({ internet, stayed })),
+      { html, network: true, until: "internet" },
+    );
     results.networked.localConnections = counts();
-    results.networked.refusedByRequestHandling = refusals() - refusedBefore;
+    results.networked.refusedByRequestHandling =
+      refusals("PLUGIN_FRAME_REQUEST_BLOCKED") - refusedBefore;
+    results.networked.refusedByTheTunnel = refusals("PLUGIN_FRAME_TUNNEL_BLOCKED") - tunnelsBefore;
     clear();
-    results.closed = await page.evaluate(runNetworked, { html, network: false });
-    results.closed.localConnections = counts();
-    await page.evaluate(runNetworked, {
-      html: `<script>${stunProbe(stun)};parent.postMessage({ internet: {} }, "*")</script>`,
-      network: true,
-    });
-    results.webrtcDatagramsWithInternet = datagrams;
+    results.closedNetwork = await page.evaluate(
+      (input) => window.__show(input).then(({ internet, stayed }) => ({ internet, stayed })),
+      { html, network: false, until: "internet" },
+    );
+    results.closedNetwork.localConnections = counts();
     Object.values(listeners).forEach((group) =>
       Object.values(group).forEach(({ server }) => server.close()),
     );
@@ -647,13 +724,18 @@ async function main() {
     for (const name of runs) {
       const { report, requests } = results[name];
       assert.equal(report.finished, true, `${name}: the page's script did not finish`);
-      assert.equal(report.stayed, true, `${name}: the page navigated away`);
+      assert.equal(report.stayed, true, `${name}: the page did not answer, or navigated away`);
       const escaped = Object.entries(report).filter(([, got]) => got === "ALLOWED");
       assert.deepEqual(escaped, [], `${name}: the page got ${JSON.stringify(escaped)}`);
       assert.deepEqual(requests, [], `${name}: requests left the frame`);
+      assert.equal(
+        results[name].loads,
+        1,
+        `${name}: the document loaded ${results[name].loads} times`,
+      );
     }
     assert.ok(results.appPage.stillTheSameDocument, "the frame replaced the app page");
-    for (const mode of ["networked", "closed"]) {
+    for (const mode of ["networked", "closedNetwork"]) {
       // A preconnect raises no request for anything to refuse; it is reported, not asserted.
       const reached = Object.entries(results[mode].localConnections).filter(
         ([name, count]) => count > 0 && name !== "preconnect",
@@ -689,7 +771,11 @@ async function main() {
         "loaded",
         `with internet: ${kind} did not load`,
       );
-      assert.equal(results.closed.internet?.[kind], "failed", `without internet: ${kind} loaded`);
+      assert.equal(
+        results.closedNetwork.internet?.[kind],
+        "failed",
+        `without internet: ${kind} loaded`,
+      );
     }
     results.ok = true;
   } catch (error) {
@@ -708,6 +794,7 @@ async function main() {
     }
     server.close();
     udp.close();
+    tcp.close();
   }
   console.log(JSON.stringify(results, null, 2));
   process.exit(results.ok ? 0 : 1);

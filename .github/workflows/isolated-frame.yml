@@ -103,8 +103,8 @@ jobs:
         working-directory: app/packages
         run: |
           set -euo pipefail
-          (cd desktop && npx --no-install vitest run src/features/plugin-inventory/isolated-frame/index.test.ts src/features/safety/renderer-security/index.test.ts --maxWorkers=1)
-          (cd app && npx --no-install vitest run src/html-frame/frame-source.test.tsx --maxWorkers=1)
+          (cd desktop && npx --no-install vitest run src/features/plugin-inventory/isolated-frame src/features/safety/renderer-security/index.test.ts --maxWorkers=1)
+          (cd app && npx --no-install vitest run src/html-frame/frame-source.test.tsx src/html-frame/desktop-frame.test.tsx --maxWorkers=1)
       - name: Run a hostile page in the app
         working-directory: app/packages/desktop
         run: |
