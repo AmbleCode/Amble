@@ -43,6 +43,12 @@ export async function discoverSession(
   install?: OpenCodeInstall,
 ): Promise<UsageAccount[]> {
   if (scope.provider !== "opencode" || !scope.model?.startsWith("opencode-go/")) return [];
+  // A chat on an Amble-saved key spends that key, not the OpenCode CLI login on the host.
+  if (scope.env.LYRE_DIRECT_OPENCODE_PROVIDER) {
+    const apiKey = scope.env[scope.env.LYRE_DIRECT_OPENCODE_KEY_ENV ?? ""];
+    const account = apiKey ? await identify({ apiKey }) : null;
+    return account ? [account] : [];
+  }
   const target = install ?? installedOpenCode(scope.env);
   const accounts = await discover(target);
   if (!accounts.length || install) return accounts;
