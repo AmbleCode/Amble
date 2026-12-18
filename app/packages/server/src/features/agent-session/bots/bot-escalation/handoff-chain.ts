@@ -69,7 +69,12 @@ export class BotHandoffChain {
    * Checks one handoff from the chain rooted at `rootAgentId` and, when it is allowed, reserves
    * its hop and its ask. The reservation stands unless `release()` is called.
    */
-  admit(rootAgentId: string, targetAgentId: string, task: string): BotHandoffChainAdmission {
+  admit(
+    rootAgentId: string,
+    targetAgentId: string,
+    task: string,
+    options?: { allowDuplicate?: boolean },
+  ): BotHandoffChainAdmission {
     const at = this.now();
     this.sweep(at);
     let chain = this.chains.get(rootAgentId);
@@ -80,7 +85,8 @@ export class BotHandoffChain {
     if (chain.hops >= this.options.maxHops)
       return { type: "refuse", code: "BOT_HANDOFF_CHAIN_EXCEEDED" };
     const ask = askKey(targetAgentId, task);
-    if (chain.asks.has(ask)) return { type: "refuse", code: "BOT_HANDOFF_DUPLICATE" };
+    if (chain.asks.has(ask) && options?.allowDuplicate !== true)
+      return { type: "refuse", code: "BOT_HANDOFF_DUPLICATE" };
     chain.hops += 1;
     chain.asks.add(ask);
     chain.updatedAt = at;

@@ -29,6 +29,8 @@ export function botsSessionFeatureFlags(session: {
     botRoomTranscript: session.allowsBotCapability("roomTranscript"),
     // COMPAT(botRoom): the host runs the shared Project room with per-Bot delivery and status.
     botRoom: session.allowsBotCapability("room"),
+    // COMPAT(botHandoffRecovery): the host keeps the handoff ledger and Owner recovery actions.
+    botHandoffRecovery: session.allowsBotCapability("handoffRecovery"),
     // COMPAT(eventTriggers, ADR-0184): the host manages the Owner's event triggers.
     eventTriggers: session.allowsBotCapability("eventTriggers"),
     // COMPAT(eventTriggerSenders): added in 0.2.6. The same service holds and enforces the list.

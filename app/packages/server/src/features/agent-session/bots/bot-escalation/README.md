@@ -88,6 +88,15 @@ Do not register `ask_person` or the handoff tool outside that function.
 
 Tests: `npx vitest run src/features/agent-session/bots/bot-escalation/escalation.test.ts` and `handoff.test.ts`.
 
+## Owner handoff recovery
+
+Every delivered or failed handoff is recorded in the host's handoff ledger
+(`../handoff-recovery/`), and the Owner gets a waiting list with **Retry**, **Pause/Continue** and
+**Give to another Bot**. Retry and reassign call `ChordsBotHardening.recoverHandoff`, which applies
+the same allowlist, Coordinator scope, authorization, depth and exchange cap; the Owner must
+acknowledge work the target already ran. A repeated action id or a stale revision never sends
+twice.
+
 ## `@Name` in a reply (Stage 9, ADR-0186)
 
 `ChordsBotHardening.handoffFromReply(caller, runId, request)` runs this same service for a reply that has already finished, with the reply's own run

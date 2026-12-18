@@ -90,6 +90,11 @@ const COVERAGE: Record<string, Coverage> = {
     reason:
       "The shared room is the Owner's view: only the Owner message reaches each Bot's own conversation, and a Bot has no tool to send as the Owner or read another Bot's conversation.",
   },
+  "bot.handoff-recovery.request": {
+    status: "owner-only",
+    reason:
+      "Retrying, pausing or giving a stuck handoff to another Bot is the Owner's own recovery action; retry/reassign go through the existing handoff limits, and no agent tool reaches this request.",
+  },
   "bot.bot-desktop.request": {
     status: "owner-only",
     reason:

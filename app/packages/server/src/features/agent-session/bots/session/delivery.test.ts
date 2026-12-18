@@ -134,6 +134,7 @@ test.each([false, true])(
       agUiProviders: false,
       botRoomTranscript: false,
       botRoom: false,
+      botHandoffRecovery: false,
       eventTriggers: false,
       eventTriggerSenders: false,
       botSpecialists: false,

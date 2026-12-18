@@ -29,6 +29,7 @@ const files = [
   "project-room/room-items.browser.test.tsx",
   "project-room/window-controls.browser.test.tsx",
   "project-room/room-transcript.browser.test.tsx",
+  "handoff-recovery/board.browser.test.tsx",
   // The workflows page was retired: its Slack association moved to Connections and its
   // schedule rows to the Schedules panel, whose tests replace the old panel suite.
   "connections/slack-association.browser.test.tsx",

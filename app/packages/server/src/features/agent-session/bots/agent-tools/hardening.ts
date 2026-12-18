@@ -5,6 +5,7 @@ import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
 import {
   BotEscalationService,
   BotHandoffChain,
+  BotHandoffError,
   BotHandoffService,
   COORDINATOR_DOT_PREFIX,
   DEFAULT_BOT_HANDOFF_MAX_CHAIN,
@@ -16,6 +17,7 @@ import {
   type NeedsInputRequest,
 } from "../bot-escalation/index.js";
 import type { BotHandoffGate } from "../handoff-rules/index.js";
+import type { HandoffRecoveryDeliveryRequest } from "../handoff-recovery/service.js";
 import {
   createCloudBackend,
   createHostBackend,
@@ -113,6 +115,23 @@ export interface ChordsBotHardeningDeps {
     assignmentId: string;
     task: string;
   }): Promise<unknown>;
+  /**
+   * Host ledger events for the Owner's handoff recovery view. Absent: no ledger is kept. A
+   * failure here never fails the handoff itself.
+   */
+  handoffLedger?: {
+    delivered(input: {
+      assignmentId: string;
+      targetAgentId: string;
+      envelope: BotHandoffEnvelope;
+      reused: boolean;
+    }): Promise<void>;
+    failed(input: {
+      assignmentId: string;
+      targetAgentId: string;
+      envelope: BotHandoffEnvelope;
+    }): Promise<void>;
+  };
   /** Existing agent-send path (`sendPromptToAgent`). */
   sendPrompt(input: {
     askerAgentId: string;
@@ -162,6 +181,17 @@ export interface ChordsBotHardening {
     runId: string,
     request: { targetAgentId: string; task: string },
   ): ReturnType<BotHandoffService["handoff"]>;
+  /** Bots the asker may still hand work to, excluding `currentTargetAgentId`. */
+  handoffTargets(
+    askerAgentId: string,
+    currentTargetAgentId: string,
+  ): Promise<Array<{ agentId: string; botId: string | null; name: string }>>;
+  /**
+   * Owner recovery delivery. Uses the same allowlist, Coordinator scope, authorization, depth and
+   * exchange cap as `handoff`; the caller is the Owner, never the model, and the request is
+   * checked here. Never calls the model-facing handoff service or the automatic ledger hook.
+   */
+  recoverHandoff(input: HandoffRecoveryDeliveryRequest): Promise<void>;
   /** Starts the idle-suspend sweep and reconciles survivors. Returns its disposer. */
   /** Host reports a bot's current run; binds or retires its handoff depth stamp. */
   noteRun(agentId: string, runId: string): void;
@@ -323,6 +353,97 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
     return allowed;
   }
 
+  /** Who the caller is and which Bots it may currently address, outside any one run. */
+  async function scopedCaller(callerAgentId: string) {
+    const bots = await deps.listBots();
+    const caller = bots.find((bot) => bot.agentId === callerAgentId && !bot.archived);
+    const callerDescriptor = caller ? readBotAgentDescriptor(caller.labels) : null;
+    const callerDotId =
+      callerDescriptor?.dotId ??
+      (caller ? await deps.coordinatorDotId?.(callerAgentId).catch(() => null) : null);
+    if (!caller || !callerDotId) return null;
+    // A project Coordinator only delegates to its teammates. Fail closed if membership is unreadable.
+    const teammates = deps.coordinatorHandoffScope
+      ? await deps.coordinatorHandoffScope(callerDotId).catch(() => new Set<string>())
+      : null;
+    // Per-call allowlist: the Chords bots the owner currently authorizes this caller to address.
+    const allowed = await allowedHandoffTargets(callerAgentId, bots, teammates);
+    return { bots, caller, callerDotId, allowed };
+  }
+
+  async function deliverAttempt(
+    targetAgentId: string,
+    envelope: BotHandoffEnvelope,
+    ref: BotHandoffAssignmentRef,
+  ): Promise<BotHandoffAssignmentRef> {
+    const attachments: UploadedFileAttachment[] = [];
+    for (const attachment of envelope.attachments ?? []) {
+      attachments.push(
+        await writeUploadedFile({
+          paseoHome: deps.paseoHome,
+          fileName: attachment.fileName,
+          mimeType: attachment.mimeType,
+          bytes: attachment.bytes,
+          ...(attachment.mimeType.startsWith("image/") ? { role: "image" as const } : {}),
+        }),
+      );
+    }
+    const auditRunId = await audit.startRun({
+      botId: targetAgentId,
+      initiator: { kind: "handoff", sourceId: envelope.askerAgentId },
+      action: "handoff.deliver",
+    });
+    // Stamp before delivery so the addressed bot cannot start its run and see depth 0.
+    const previousStamp = depthStamps.get(targetAgentId);
+    depthStamps.set(targetAgentId, {
+      depth: envelope.depth,
+      runId: null,
+      expiresAt: now() + HANDOFF_DEPTH_TTL_MS,
+      askerAgentId: envelope.askerAgentId,
+      rootAgentId: envelope.rootAgentId,
+    });
+    // Register before the prompt so a fast finish is not missed. A notice failure is not a
+    // delivery failure: the handoff still happened, and polling stays available.
+    let finish: BotHandoffFinishNotice | undefined;
+    try {
+      finish = await deps.subscribeFinish?.({
+        callerAgentId: envelope.askerAgentId,
+        childAgentId: targetAgentId,
+      });
+    } catch (error) {
+      deps.log(
+        { code: "CHORDS_BOT_HANDOFF_NOTICE_FAILED" },
+        `Handoff notice unavailable: ${String(error)}`,
+      );
+    }
+    try {
+      await deps.sendPrompt({
+        askerAgentId: envelope.askerAgentId,
+        targetAgentId,
+        prompt: formatHandoffPrompt(envelope),
+        ...(attachments.length > 0 ? { attachments } : {}),
+      });
+    } catch (error) {
+      await finish?.reject().catch(() => undefined);
+      if (previousStamp) depthStamps.set(targetAgentId, previousStamp);
+      else depthStamps.delete(targetAgentId);
+      await audit.failRun(auditRunId, error).catch(() => undefined);
+      throw error;
+    }
+    finish?.accept();
+    // The addressed bot's own conversation is the reply location; a follow-up reuses it.
+    assignments.set(assignmentKey(envelope.askerAgentId, targetAgentId), ref);
+    await deps
+      .onHandoffDelivered?.({
+        askerAgentId: envelope.askerAgentId,
+        targetAgentId,
+        assignmentId: ref.assignmentId,
+        task: envelope.task,
+      })
+      .catch(() => undefined);
+    return ref;
+  }
+
   const handoff = new BotHandoffService({
     policy: (_callerAgentId, context): BotHandoffPolicy => ({
       allowedTargetAgentIds: context.allowedTargetAgentIds ?? new Set(),
@@ -331,19 +452,9 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
     }),
     authorize: deps.authorize,
     async context(callerAgentId) {
-      const bots = await deps.listBots();
-      const caller = bots.find((bot) => bot.agentId === callerAgentId && !bot.archived);
-      const callerDescriptor = caller ? readBotAgentDescriptor(caller.labels) : null;
-      const callerDotId =
-        callerDescriptor?.dotId ??
-        (caller ? await deps.coordinatorDotId?.(callerAgentId).catch(() => null) : null);
-      if (!caller || !callerDotId) return null;
-      // A project Coordinator only delegates to its teammates. Fail closed if membership is unreadable.
-      const teammates = deps.coordinatorHandoffScope
-        ? await deps.coordinatorHandoffScope(callerDotId).catch(() => new Set<string>())
-        : null;
-      // Per-call allowlist: the Chords bots the owner currently authorizes this caller to address.
-      const allowed = await allowedHandoffTargets(callerAgentId, bots, teammates);
+      const scope = await scopedCaller(callerAgentId);
+      if (!scope) return null;
+      const { allowed } = scope;
       // A handoff always happens inside a run; without one there is nothing to count against.
       const runId = replyRuns.get(callerAgentId) ?? deps.currentRunId(callerAgentId);
       if (!runId) return null;
@@ -377,76 +488,37 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
       return assignments.get(assignmentKey(asker, target)) ?? null;
     },
     async deliver(targetAgentId, envelope, reuse) {
-      const attachments: UploadedFileAttachment[] = [];
-      for (const attachment of envelope.attachments ?? []) {
-        attachments.push(
-          await writeUploadedFile({
-            paseoHome: deps.paseoHome,
-            fileName: attachment.fileName,
-            mimeType: attachment.mimeType,
-            bytes: attachment.bytes,
-            ...(attachment.mimeType.startsWith("image/") ? { role: "image" as const } : {}),
-          }),
-        );
-      }
-      const auditRunId = await audit.startRun({
-        botId: targetAgentId,
-        initiator: { kind: "handoff", sourceId: envelope.askerAgentId },
-        action: "handoff.deliver",
-      });
-      // Stamp before delivery so the addressed bot cannot start its run and see depth 0.
-      const previousStamp = depthStamps.get(targetAgentId);
-      depthStamps.set(targetAgentId, {
-        depth: envelope.depth,
-        runId: null,
-        expiresAt: now() + HANDOFF_DEPTH_TTL_MS,
-        askerAgentId: envelope.askerAgentId,
-        rootAgentId: envelope.rootAgentId,
-      });
-      // Register before the prompt so a fast finish is not missed. A notice failure is not a
-      // delivery failure: the handoff still happened, and polling stays available.
-      let finish: BotHandoffFinishNotice | undefined;
-      try {
-        finish = await deps.subscribeFinish?.({
-          callerAgentId: envelope.askerAgentId,
-          childAgentId: targetAgentId,
-        });
-      } catch (error) {
-        deps.log(
-          { code: "CHORDS_BOT_HANDOFF_NOTICE_FAILED" },
-          `Handoff notice unavailable: ${String(error)}`,
-        );
-      }
-      try {
-        await deps.sendPrompt({
-          askerAgentId: envelope.askerAgentId,
-          targetAgentId,
-          prompt: formatHandoffPrompt(envelope),
-          ...(attachments.length > 0 ? { attachments } : {}),
-        });
-      } catch (error) {
-        await finish?.reject().catch(() => undefined);
-        if (previousStamp) depthStamps.set(targetAgentId, previousStamp);
-        else depthStamps.delete(targetAgentId);
-        await audit.failRun(auditRunId, error).catch(() => undefined);
-        throw error;
-      }
-      finish?.accept();
-      // The addressed bot's own conversation is the reply location; a follow-up reuses it.
       const ref: BotHandoffAssignmentRef = reuse ?? {
         assignmentId: `handoff-${randomUUID()}`,
         conversationId: targetAgentId,
       };
-      assignments.set(assignmentKey(envelope.askerAgentId, targetAgentId), ref);
-      await deps
-        .onHandoffDelivered?.({
-          askerAgentId: envelope.askerAgentId,
-          targetAgentId,
-          assignmentId: ref.assignmentId,
-          task: envelope.task,
-        })
-        .catch(() => undefined);
-      return ref;
+      try {
+        const delivered = await deliverAttempt(targetAgentId, envelope, ref);
+        await deps.handoffLedger
+          ?.delivered({
+            assignmentId: delivered.assignmentId,
+            targetAgentId,
+            envelope,
+            reused: reuse !== null,
+          })
+          .catch((error) =>
+            deps.log(
+              { code: "CHORDS_BOT_HANDOFF_LEDGER_FAILED", error: String(error) },
+              "Delivered handoff was not recorded",
+            ),
+          );
+        return delivered;
+      } catch (error) {
+        await deps.handoffLedger
+          ?.failed({ assignmentId: ref.assignmentId, targetAgentId, envelope })
+          .catch((ledgerError) =>
+            deps.log(
+              { code: "CHORDS_BOT_HANDOFF_LEDGER_FAILED", error: String(ledgerError) },
+              "Failed handoff was not recorded",
+            ),
+          );
+        throw error;
+      }
     },
     async recordHop(runId) {
       hopsByRun.set(runId, (hopsByRun.get(runId) ?? 0) + 1);
@@ -512,6 +584,72 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
         .catch(() => undefined)
         .then(() => replyChain.get(callerAgentId) === result && replyChain.delete(callerAgentId));
       return result;
+    },
+    async handoffTargets(askerAgentId, currentTargetAgentId) {
+      try {
+        const scope = await scopedCaller(askerAgentId);
+        if (!scope) return [];
+        const targets: Array<{ agentId: string; botId: string | null; name: string }> = [];
+        for (const bot of scope.bots) {
+          if (!scope.allowed.has(bot.agentId) || bot.agentId === currentTargetAgentId) continue;
+          const botId = await handoffTargetDotId(bot);
+          if (!botId) continue;
+          targets.push({
+            agentId: bot.agentId,
+            botId,
+            name: bot.title?.trim() || "Bot",
+          });
+        }
+        return targets;
+      } catch {
+        return [];
+      }
+    },
+    async recoverHandoff(input) {
+      const scope = await scopedCaller(input.askerAgentId);
+      if (!scope) throw new BotHandoffError("BOT_HANDOFF_DENIED");
+      if (maxDepth <= 0) throw new BotHandoffError("BOT_HANDOFF_DISABLED");
+      if (input.targetAgentId === input.askerAgentId) throw new BotHandoffError("BOT_HANDOFF_SELF");
+      if (!scope.allowed.has(input.targetAgentId))
+        throw new BotHandoffError("BOT_HANDOFF_TARGET_NOT_ALLOWED");
+      if (input.depth > maxDepth) throw new BotHandoffError("BOT_HANDOFF_DEPTH_EXCEEDED");
+      const admission = chain.admit(input.rootAgentId, input.targetAgentId, input.task, {
+        allowDuplicate: true,
+      });
+      if (admission.type === "refuse") throw new BotHandoffError(admission.code);
+      const envelope: BotHandoffEnvelope = {
+        askerAgentId: input.askerAgentId,
+        askerName: input.askerName,
+        runId: `owner-handoff-${input.handoffId}`.slice(0, 120),
+        depth: input.depth,
+        rootAgentId: input.rootAgentId,
+        task: input.task,
+        ...(input.constraints !== undefined ? { constraints: input.constraints } : {}),
+        ...(input.expectedAnswerShape !== undefined
+          ? { expectedAnswerShape: input.expectedAnswerShape }
+          : {}),
+      };
+      const ref: BotHandoffAssignmentRef = {
+        assignmentId: input.handoffId,
+        conversationId: input.targetAgentId,
+      };
+      try {
+        await deliverAttempt(input.targetAgentId, envelope, ref);
+        if (input.previousTargetAgentId && input.previousTargetAgentId !== input.targetAgentId) {
+          const previousKey = assignmentKey(input.askerAgentId, input.previousTargetAgentId);
+          if (assignments.get(previousKey)?.assignmentId === input.handoffId)
+            assignments.delete(previousKey);
+        }
+      } catch {
+        admission.release();
+        await deps
+          .announce(
+            input.askerAgentId,
+            "Handoff failed: the other bot could not be reached. Nothing was started.",
+          )
+          .catch(() => undefined);
+        throw new BotHandoffError("BOT_HANDOFF_DELIVERY_FAILED");
+      }
     },
     startIsolationSweeper(options) {
       const intervalMs = options?.intervalMs ?? DEFAULT_ISOLATION_SWEEP_MS;

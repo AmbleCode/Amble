@@ -257,6 +257,9 @@ describe("current -> previous release", () => {
     "workspace.archive.sync.request",
     // COMPAT(agentSetupImport): the client refuses to send it without the feature.
     "agent.setup.scan.request",
+    // COMPAT(botHandoffRecovery): sent only to a host that advertises features.botHandoffRecovery
+    // (client rpc-settings-bot-tools.ts botHandoffRecovery).
+    "bot.handoff-recovery.request",
     // COMPAT(sharedContent): the client sends it only to a host that advertises the feature.
     "preview.access.content.request",
     // Sent only when the host advertises features.teamMemberAccess.
@@ -312,6 +315,9 @@ describe("current -> previous release", () => {
     "agent.skills.catalog.install.response",
     // COMPAT(botRoom): answers only a current client's bot.room.request.
     "bot.room.response",
+    // COMPAT(botHandoffRecovery): answers only a request gated on features.botHandoffRecovery,
+    // which an older client never sends.
+    "bot.handoff-recovery.response",
     // COMPAT(sidebarStatsAndGitHistory): answers to requests an older client never sends.
     "checkout.history.read.response",
     "checkout.history.write.response",

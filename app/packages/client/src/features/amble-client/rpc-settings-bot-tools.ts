@@ -1195,6 +1195,27 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotRoomResultSchema.parse(response.result);
   }
 
+  async botHandoffRecovery(
+    request: import("@getpaseo/protocol/bot-handoff-recovery").BotHandoffRecoveryRequest,
+  ): Promise<import("@getpaseo/protocol/bot-handoff-recovery").BotHandoffRecoveryResult> {
+    // COMPAT(botHandoffRecovery): absent/false hosts keep no Owner handoff recovery view.
+    if (this.getLastServerInfoMessage()?.features?.botHandoffRecovery !== true)
+      throw new Error("BOT_HANDOFF_RECOVERY_UNAVAILABLE");
+    const { BotHandoffRecoveryRequestSchema, BotHandoffRecoveryResultSchema } =
+      await import("@getpaseo/protocol/bot-handoff-recovery");
+    const response =
+      await this.sendNamespacedCorrelatedSessionRequest<"bot.handoff-recovery.response">({
+        message: {
+          type: "bot.handoff-recovery.request",
+          request: BotHandoffRecoveryRequestSchema.parse(request),
+        },
+        timeout: 30000,
+      });
+    if (response.error) throw new Error(response.error);
+    if (!response.result) throw new Error("BOT_HANDOFF_RECOVERY_UNAVAILABLE");
+    return BotHandoffRecoveryResultSchema.parse(response.result);
+  }
+
   async eventTriggers(
     request: import("@getpaseo/protocol/event-triggers").EventTriggersRequest,
   ): Promise<import("@getpaseo/protocol/event-triggers").EventTriggersResult> {
