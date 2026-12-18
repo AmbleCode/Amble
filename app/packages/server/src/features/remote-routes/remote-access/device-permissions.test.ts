@@ -1,4 +1,5 @@
 import { mkdtempSync, rmSync } from "node:fs";
+import { EventEmitter } from "node:events";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { AddressInfo } from "node:net";
@@ -8,8 +9,10 @@ import {
   OwnerManagementRequestSchema,
   OwnerManagementResponseSchema,
 } from "@getpaseo/protocol/remote-access";
+import { OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { PairingSnapshot } from "../../pairing/client-identity/index.js";
+import { enrollTest } from "../../pairing/client-identity/testing.js";
 import { RemoteAccess } from "./access.js";
 import { createRemoteOwnerRoutes, RemoteOwnerAdmission } from "./index.js";
 
@@ -130,9 +133,22 @@ describe("host-local /permissions route", () => {
 });
 
 describe("owner management", () => {
+  const offer = {
+    serverId: "host",
+    daemonPublicKeyB64: "key",
+    relayEndpoint: "relay.example:443",
+    relayUseTls: true,
+  };
   async function manage(permissions: readonly string[], message: object) {
     const snapshot = store();
-    const admission = new RemoteOwnerAdmission(snapshot, "host");
+    const admission = new RemoteOwnerAdmission(
+      snapshot,
+      "host",
+      undefined,
+      null,
+      undefined,
+      () => offer,
+    );
     seed(snapshot, "manager", { permissions });
     seed(snapshot, "phone");
     const owners = admission.access as unknown as {
@@ -222,5 +238,99 @@ describe("owner management", () => {
     });
     const older = await manage(["access.manage"], { action: "list" });
     expect(JSON.stringify(older.reply)).not.toContain("permissions");
+  });
+
+  it("lists the permissions this host can grant a new device", async () => {
+    const listed = await manage(["access.manage"], { action: "permissions" });
+    expect(listed.reply).toEqual({
+      type: "lyre.owner.managed",
+      action: "permissions",
+      permissions: [...OWNER_PERMISSIONS],
+    });
+  });
+
+  it("issues an invitation with the chosen permission set and keeps it on the device", async () => {
+    const chosen = ["workspace.read", "daemon.read", "publish.manage"];
+    const issued = await manage(["access.manage"], {
+      action: "approve",
+      label: "Laptop",
+      permissions: chosen,
+    });
+    // Canonical host order, not the order the app sent.
+    expect(issued.reply).toMatchObject({
+      type: "lyre.owner.managed",
+      action: "approve",
+      invitation: {
+        kind: OWNER_V1_EMIT,
+        permissions: ["daemon.read", "workspace.read", "publish.manage"],
+      },
+    });
+  });
+
+  it.each([
+    ["an empty set", []],
+    ["a name outside the owner set", ["daemon.read", "app.share"]],
+  ])("refuses a new device with %s", async (_name, permissions) => {
+    const refused = await manage(["access.manage"], {
+      action: "approve",
+      label: "Laptop",
+      permissions,
+    });
+    expect(refused.reply.type).toBe("lyre.identity.denied");
+  });
+});
+
+describe("chosen permissions reach the connected device", () => {
+  const offer = {
+    serverId: "host",
+    daemonPublicKeyB64: "key",
+    relayEndpoint: "relay.example:443",
+    relayUseTls: true,
+  };
+
+  it("stores, admits and reports exactly the permissions an invitation granted", async () => {
+    const snapshot = store();
+    const admission = new RemoteOwnerAdmission(
+      snapshot,
+      "host",
+      undefined,
+      null,
+      undefined,
+      () => offer,
+    );
+    const chosen = ["daemon.read", "workspace.read", "workspace.write"];
+    const invitation = admission.access.approve({ label: "Laptop", permissions: chosen });
+    expect(invitation.permissions).toEqual(chosen);
+    const enrolled = enrollTest(admission.access, invitation.code);
+    expect(enrolled.permissions).toEqual(chosen);
+    expect(admission.access.requirePrincipal(enrolled.principalId).permissions).toEqual(chosen);
+
+    const socket = Object.assign(new EventEmitter(), {
+      send: vi.fn(async (_data: string) => {}),
+      close: vi.fn(),
+    });
+    const accept = vi.fn(async () => {});
+    admission.attach(socket, accept, vi.fn(), undefined, () => offer);
+    socket.emit(
+      "message",
+      JSON.stringify({ type: "lyre.owner.admit", credential: enrolled.credential }),
+    );
+    await vi.waitFor(() => expect(accept).toHaveBeenCalledOnce());
+    expect(accept.mock.calls[0]?.[0]).toMatchObject({
+      principalId: enrolled.principalId,
+      permissions: chosen,
+    });
+    admission.close();
+    socket.emit("close");
+  });
+
+  it("refuses an invitation with an empty or foreign permission set", () => {
+    const snapshot = store();
+    const access = new RemoteAccess(snapshot, () => undefined);
+    expect(() => access.approve({ label: "Laptop", permissions: [] })).toThrow();
+    expect(() => access.approve({ label: "Laptop", permissions: ["app.share"] })).toThrow(
+      "OWNER_PERMISSION_REVIEW_REQUIRED",
+    );
+    expect(() => access.approve({ label: "Laptop", permissions: ["made.up"] })).toThrow();
   });
 });

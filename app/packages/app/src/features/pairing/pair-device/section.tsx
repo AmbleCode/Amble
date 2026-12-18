@@ -29,6 +29,8 @@ import { ConnectionSettingsPanel } from "./connection-settings";
 import { usePairDeviceAccessAvailable } from "./availability";
 import { AccessManagement, type RunAccessAction } from "./access-management";
 import { OwnerDeviceInvitationForm } from "./access-overview";
+import { PairingPermissions } from "./pairing-permissions";
+import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import { PairingLinkQr } from "./invitation-qr";
 import { SelfHostedRemoteLink } from "./self-hosted-link";
 import {
@@ -173,6 +175,22 @@ export function LocalPairDeviceAccessSection({
   const deviceToggles = useDeviceToggleSupport(serverId, remoteOwner ?? null);
   const setDevicePermissions = useDevicePermissionSupport(serverId, remoteOwner ?? null);
   const [ownerPermissions, setOwnerPermissions] = useState<DaemonPermission[]>([]);
+  /** Null until the person changes the choice; then it holds exactly what they ticked. */
+  const [selectedPermissions, setSelectedPermissions] = useState<string[] | null>(null);
+  const availablePermissions = useMemo(
+    () => (ownerPermissions.length ? ownerPermissions : FULL_ACCESS_PERMISSIONS),
+    [ownerPermissions],
+  );
+  const effectivePermissions = useMemo(
+    () =>
+      selectedPermissions === null
+        ? [...availablePermissions]
+        : availablePermissions.filter((permission) => selectedPermissions.includes(permission)),
+    [availablePermissions, selectedPermissions],
+  );
+  const allPermissionsChosen =
+    availablePermissions.length > 0 &&
+    availablePermissions.every((permission) => effectivePermissions.includes(permission));
   const negotiatedBuilds = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.localPublish === true,
   );
@@ -283,7 +301,7 @@ export function LocalPairDeviceAccessSection({
     ];
     setPaired(entries);
     setLoadState("loaded");
-    setOwnerPermissions(ownerState.permissions);
+    setOwnerPermissions(ownerState.permissions ?? []);
     setTargets(previewState.targets);
     setBuildDownloadsSupported(previewState.buildDownloadsSupported === true);
     setTeamEntries(teamState?.teams ?? []);
@@ -327,12 +345,12 @@ export function LocalPairDeviceAccessSection({
   const approveOwner = useCallback(() => {
     const label = ownerLabel.trim();
     if (!remoteOwner || !label) return;
+    if (addMode !== "limited" && !effectivePermissions.length) return;
     void run(async (publish) => {
-      const permissions = ownerPermissions.length
-        ? ownerPermissions
-        : (await remoteOwner.hostState()).permissions;
       const offer = await remoteOwner.approve(
-        addMode === "limited" ? { label, toggles: limitedToggles } : { label, permissions },
+        addMode === "limited"
+          ? { label, toggles: limitedToggles }
+          : { label, permissions: effectivePermissions },
       );
       const baseline = new Set(paired.map((entry) => `${entry.kind}:${entry.id}`));
       publish(() => {
@@ -343,7 +361,7 @@ export function LocalPairDeviceAccessSection({
         );
       });
     });
-  }, [run, remoteOwner, ownerPermissions, paired, ownerLabel, addMode, limitedToggles, t]);
+  }, [run, remoteOwner, effectivePermissions, paired, ownerLabel, addMode, limitedToggles, t]);
 
   const copyOwnerLink = useCallback(() => {
     void run(async (publish) => {
@@ -526,6 +544,12 @@ export function LocalPairDeviceAccessSection({
     setIssued("");
     setStatus("");
   }, []);
+  // A permission change needs a new invitation, so the one on screen goes.
+  const changeOwnerPermissions = useCallback((next: string[]) => {
+    setSelectedPermissions(next);
+    setIssued("");
+    setStatus("");
+  }, []);
   const copyViewerLink = useCallback(
     (link: string) => {
       void run(async (publish) => {
@@ -620,13 +644,25 @@ export function LocalPairDeviceAccessSection({
           />
 
           {addMode === "owner" ? (
-            <OwnerDeviceInvitationForm
-              label={ownerLabel}
-              onLabel={setOwnerLabel}
-              busy={busy}
-              issued={!!issued}
-              onApprove={approveOwner}
-            />
+            <>
+              <PairingPermissions
+                available={availablePermissions}
+                selected={effectivePermissions}
+                disabled={busy}
+                onChange={changeOwnerPermissions}
+              />
+              <OwnerDeviceInvitationForm
+                label={ownerLabel}
+                onLabel={setOwnerLabel}
+                busy={busy}
+                issued={!!issued}
+                onApprove={approveOwner}
+                disabled={!effectivePermissions.length}
+                description={
+                  allPermissionsChosen ? undefined : t("deviceList.pairingPermissions.custom")
+                }
+              />
+            </>
           ) : null}
 
           <LimitedStep

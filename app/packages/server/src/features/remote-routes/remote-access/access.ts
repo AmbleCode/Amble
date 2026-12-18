@@ -164,14 +164,16 @@ export class RemoteAccess {
     }
     return false;
   }
-  /** Validate Owner review without issuing or consuming an invitation. */
+  /**
+   * Validate an Owner approval without issuing or consuming an invitation. The owner
+   * chooses any non-empty subset of the host's owner set; names outside that set (or
+   * an empty choice) are refused. Stored in the host's canonical order.
+   */
   validateOwnerApproval(raw: unknown) {
     const input = OwnerApprovalSchema.parse(raw);
-    const permissions = [...new Set(input.permissions)];
-    if (
-      permissions.length !== OWNER_PERMISSIONS.length ||
-      OWNER_PERMISSIONS.some((p) => !permissions.includes(p))
-    )
+    const requested = new Set(input.permissions);
+    const permissions = OWNER_PERMISSIONS.filter((permission) => requested.has(permission));
+    if (permissions.length !== requested.size || permissions.length === 0)
       throw new Error("OWNER_PERMISSION_REVIEW_REQUIRED");
     return { ...input, permissions };
   }
