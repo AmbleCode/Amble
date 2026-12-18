@@ -76,7 +76,7 @@ const exportModel = createBotsConversationExport({
   isCurrent: (chat) => shown === chat.draftId,
 });
 
-/** Save to Space for the shown chat: the button and, below the header, its receipt. */
+/** Save to Space for the shown chat: the button, its always-mounted sheet host, and its receipt. */
 export function useChatExport({
   data,
   dot,
@@ -84,7 +84,11 @@ export function useChatExport({
   showBotPanel,
   openChat,
   hideExportLabel,
-}: Omit<ChatToolsProps, "startChat"> & { hideExportLabel?: boolean }) {
+  onMenuOpen,
+}: Omit<ChatToolsProps, "startChat"> & {
+  hideExportLabel?: boolean;
+  onMenuOpen?: () => void;
+}) {
   const { t } = useBotsStrings();
   const toast = useOptionalToast();
   const shownDraftId = chat?.draftId ?? null;
@@ -145,7 +149,13 @@ export function useChatExport({
     spaceHosts.find((host) => host.serverId === chat?.serverId)?.label || t("Saved computer");
   const control = (
     part: "action" | "notice",
-    options?: { showLabel?: boolean; hideLabel?: boolean },
+    options?: {
+      showLabel?: boolean;
+      hideLabel?: boolean;
+      dialogOnly?: boolean;
+      renderDialog?: boolean;
+      onBeforeOpen?: () => void;
+    },
   ): ReactNode =>
     chat ? (
       <BotsConversationExportControl
@@ -159,6 +169,9 @@ export function useChatExport({
         openLibrary={openLibrary}
         showLabel={options?.showLabel}
         hideLabel={options?.hideLabel}
+        dialogOnly={options?.dialogOnly}
+        renderDialog={options?.renderDialog}
+        onBeforeOpen={options?.onBeforeOpen}
       />
     ) : null;
   const space = spaceOpen ? (
@@ -182,143 +195,182 @@ export function useChatExport({
     </AdaptiveModalSheet>
   ) : null;
   return {
-    action: control("action", { hideLabel: hideExportLabel }),
-    menuAction: control("action", { showLabel: true }),
+    action: control("action", { hideLabel: hideExportLabel, renderDialog: false }),
+    menuAction: control("action", {
+      showLabel: true,
+      renderDialog: false,
+      onBeforeOpen: onMenuOpen,
+    }),
+    // The sheet lives beside the chat, not inside another sheet's portal, so it can present over it.
+    dialog: control("action", { dialogOnly: true }),
     notice: control("notice"),
     space,
   };
 }
 
-/** Save to Space (`action`), Skills & learning and the room transcript, in the chat's header. */
+/** Save to Space, Skills & learning and the room transcript, as actions in a chat's header or menu. */
 export function ChatHeaderTools({
   action,
   data,
   dot,
   chat,
-  startChat,
   showLabels = false,
-}: Pick<ChatToolsProps, "data" | "dot" | "chat" | "startChat"> & {
+  onOpenLearning,
+  onOpenTranscript,
+}: Pick<ChatToolsProps, "data" | "dot" | "chat"> & {
   action: ReactNode;
   showLabels?: boolean;
+  onOpenLearning(): void;
+  onOpenTranscript(): void;
 }) {
   return (
     <>
       {action}
-      <ChatLearningButton
-        key={chat?.draftId}
+      <ChatLearningButton chat={chat} showLabel={showLabels} onPress={onOpenLearning} />
+      <ChatTranscriptButton
         data={data}
         dot={dot}
-        chat={chat}
-        startChat={startChat}
         showLabel={showLabels}
+        onPress={onOpenTranscript}
       />
-      <RoomTranscriptButton key={dot.id} data={data} dot={dot} showLabel={showLabels} />
     </>
   );
 }
 
 /** Skills & learning for the shown chat: review captured work and prepare a reusable skill. */
-function ChatLearningButton({
+export function ChatLearningButton({
+  chat,
+  showLabel = false,
+  onPress,
+}: {
+  chat: DotChat | null;
+  showLabel?: boolean;
+  onPress(): void;
+}) {
+  const { t } = useBotsStrings();
+  if (!chat) return null;
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      leftIcon={LearningIcon}
+      onPress={onPress}
+      accessibilityLabel={t("Skills & learning")}
+      testID="bot-learn-skill"
+    >
+      {showLabel ? t("Skills & learning") : undefined}
+    </Button>
+  );
+}
+
+/** The Skills & learning sheet, hosted by the chat so it is not presented from inside another sheet. */
+export function ChatLearningSheet({
+  visible,
+  onClose,
   data,
   dot,
   chat,
   startChat,
-  showLabel = false,
-}: Pick<ChatToolsProps, "data" | "dot" | "chat" | "startChat"> & { showLabel?: boolean }) {
+}: Pick<ChatToolsProps, "data" | "dot" | "chat" | "startChat"> & {
+  visible: boolean;
+  onClose(): void;
+}) {
   const { t } = useBotsStrings();
   const toast = useOptionalToast();
-  const [open, setOpen] = useState(false);
-  const show = useCallback(() => setOpen(true), []);
-  const close = useCallback(() => setOpen(false), []);
   const say = useCallback((message: string) => toast?.show(message), [toast]);
   const start = useCallback(() => {
-    setOpen(false);
+    onClose();
     startChat();
-  }, [startChat]);
+  }, [onClose, startChat]);
   const header = useMemo(() => ({ title: t("Skills & learning") }), [t]);
-  if (!chat) return null;
+  if (!visible || !chat) return null;
   return (
-    <>
-      <Button
-        size="sm"
-        variant="ghost"
-        leftIcon={LearningIcon}
-        onPress={show}
-        accessibilityLabel={t("Skills & learning")}
-        testID="bot-learn-skill"
-      >
-        {showLabel ? t("Skills & learning") : undefined}
-      </Button>
-      {open ? (
-        <AdaptiveModalSheet
-          visible
-          onClose={close}
-          header={header}
-          desktopMaxWidth={720}
-          desktopHeight="90%"
-          snapPoints={SNAP_POINTS}
-          testID="bots-next-chat-learning"
-        >
-          <View style={styles.sheet}>
-            <KnowledgePlace
-              data={data}
-              bot={dot}
-              chat={chat}
-              tab="learning"
-              close={close}
-              notify={say}
-              startChat={start}
-            />
-          </View>
-        </AdaptiveModalSheet>
-      ) : null}
-    </>
+    <AdaptiveModalSheet
+      visible
+      onClose={onClose}
+      header={header}
+      desktopMaxWidth={720}
+      desktopHeight="90%"
+      snapPoints={SNAP_POINTS}
+      testID="bots-next-chat-learning"
+    >
+      <View style={styles.sheet}>
+        <KnowledgePlace
+          data={data}
+          bot={dot}
+          chat={chat}
+          tab="learning"
+          close={onClose}
+          notify={say}
+          startChat={start}
+        />
+      </View>
+    </AdaptiveModalSheet>
   );
 }
 
-/** A Coordinator's room transcript; absent for any other Bot and where the computer refuses it. */
-function RoomTranscriptButton({
-  data,
-  dot,
-  showLabel = false,
-}: Pick<ChatToolsProps, "data" | "dot"> & { showLabel?: boolean }) {
+/** A Coordinator's room transcript, with the name and availability its button and sheet share. */
+export function useRoomTranscript(data: DotsData, dot: Dot) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const show = useCallback(() => setOpen(true), []);
-  const close = useCallback(() => setOpen(false), []);
   const project = coordinatedProject(data, dot.id);
   const serverId = project ? roomServerId(data, project) : null;
   const available = useRoomTranscriptAvailable(serverId);
   const shared = useRoomSharedAvailable(serverId);
   const label = shared ? roomText(t, "viewShared") : roomText(t, "viewTranscript");
-  const header = useMemo(() => ({ title: label }), [label]);
-  if (!project || !serverId || (!available && !shared)) return null;
+  return { project, serverId, visible: available || shared, label };
+}
+
+/** A Coordinator's room transcript; absent for any other Bot and where the computer refuses it. */
+export function ChatTranscriptButton({
+  data,
+  dot,
+  showLabel = false,
+  onPress,
+}: Pick<ChatToolsProps, "data" | "dot"> & {
+  showLabel?: boolean;
+  onPress(): void;
+}) {
+  const { project, serverId, visible, label } = useRoomTranscript(data, dot);
+  if (!project || !serverId || !visible) return null;
   return (
-    <>
-      <Button
-        size="sm"
-        variant="ghost"
-        leftIcon={TranscriptIcon}
-        onPress={show}
-        accessibilityLabel={label}
-        testID="bot-header-transcript"
-      >
-        {showLabel ? label : undefined}
-      </Button>
-      {open ? (
-        <AdaptiveModalSheet
-          visible
-          onClose={close}
-          header={header}
-          desktopMaxWidth={820}
-          desktopHeight="90%"
-          snapPoints={SNAP_POINTS}
-          testID="bot-panel-transcript"
-        >
-          <BotsRoomTranscriptPanel data={data} dotId={dot.id} active />
-        </AdaptiveModalSheet>
-      ) : null}
-    </>
+    <Button
+      size="sm"
+      variant="ghost"
+      leftIcon={TranscriptIcon}
+      onPress={onPress}
+      accessibilityLabel={label}
+      testID="bot-header-transcript"
+    >
+      {showLabel ? label : undefined}
+    </Button>
+  );
+}
+
+/** The room transcript sheet, hosted by the chat so it is not presented from inside another sheet. */
+export function ChatTranscriptSheet({
+  visible,
+  onClose,
+  data,
+  dot,
+}: Pick<ChatToolsProps, "data" | "dot"> & {
+  visible: boolean;
+  onClose(): void;
+}) {
+  const transcript = useRoomTranscript(data, dot);
+  const header = useMemo(() => ({ title: transcript.label }), [transcript.label]);
+  if (!visible || !transcript.project || !transcript.serverId || !transcript.visible) return null;
+  return (
+    <AdaptiveModalSheet
+      visible
+      onClose={onClose}
+      header={header}
+      desktopMaxWidth={820}
+      desktopHeight="90%"
+      snapPoints={SNAP_POINTS}
+      testID="bot-panel-transcript"
+    >
+      <BotsRoomTranscriptPanel data={data} dotId={dot.id} active />
+    </AdaptiveModalSheet>
   );
 }
 

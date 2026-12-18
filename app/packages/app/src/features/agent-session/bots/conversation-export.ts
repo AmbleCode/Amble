@@ -91,8 +91,8 @@ export function createBotsConversationExport(ports: BotsExportPorts) {
       };
     },
     getState: () => forms,
-    view(chat: DotChat) {
-      const form = forms[botsChatTargetKey(chat)];
+    view(chat: DotChat, state: Readonly<Record<string, BotsExportForm>> = forms) {
+      const form = state[botsChatTargetKey(chat)];
       const destinations = botsExportDestinations(ports.getData(), chat);
       const blockedReason = () => {
         if (!current(chat)) return "target-changed";

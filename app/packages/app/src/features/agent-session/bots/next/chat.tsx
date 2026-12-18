@@ -4,9 +4,16 @@
 // conversation exists, it is the canonical agent panel with the app's queue, Stop and transcript.
 // The chat body, drafts, creation, recovery and host authority keep their existing owners.
 import { BotsBrowserPanelContext } from "../browser-panel";
-import { ArrowLeft, Ellipsis, FolderOpen, MonitorPlay, PanelRight, Plus } from "lucide-react-native";
+import {
+  ArrowLeft,
+  Ellipsis,
+  FolderOpen,
+  MonitorPlay,
+  PanelRight,
+  Plus,
+} from "lucide-react-native";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -60,7 +67,13 @@ import { botIsOffline, botStatusOf, type BotStatus, type BotWaiting } from "./bo
 import { useChatBuckets } from "./use-agent-buckets";
 import { resolveDotComputerServerId } from "../computer/resolve-computer";
 import type { FrameWidth } from "./frame-model";
-import { ChatHeaderTools, useChatExport } from "./chat-tools";
+import {
+  ChatHeaderTools,
+  ChatLearningSheet,
+  ChatTranscriptSheet,
+  useChatExport,
+  useRoomTranscript,
+} from "./chat-tools";
 import { coordinatedProject } from "../project-board/model";
 import type { BotsCompanionRequest } from "../computer/companion-view";
 
@@ -431,6 +444,7 @@ function useChatExtras({
   showBotPanel,
   setSelection,
   hideExportLabel,
+  onMenuOpen,
 }: {
   data: DotsData;
   dot: Dot;
@@ -438,6 +452,7 @@ function useChatExtras({
   showBotPanel: BotsChatProps["showBotPanel"];
   setSelection(next: BotsConversationSelection): void;
   hideExportLabel?: boolean;
+  onMenuOpen?: () => void;
 }) {
   const linkedChat = selection ? linkedChatOf(data, selection) : null;
   const showChat = useCallback(
@@ -454,6 +469,7 @@ function useChatExtras({
     showBotPanel,
     openChat: showChat,
     hideExportLabel,
+    onMenuOpen,
   });
   // A Coordinator's model is the project's, not picked per chat.
   const coordinator = Boolean(coordinatedProject(data, dot.id));
@@ -468,6 +484,192 @@ function useChatExtras({
     showChat,
   });
   return { linkedChat, chatExport, coordinator, coordinated, move };
+}
+
+/** Phone overflow for a Bot's chat: Watch, Files, Save to Space, learning and transcript. */
+function ChatMoreSheet({
+  visible,
+  onClose,
+  watch,
+  data,
+  dot,
+  chat,
+  menuAction,
+  onOpenLearning,
+  onOpenTranscript,
+}: {
+  visible: boolean;
+  onClose(): void;
+  watch: ReturnType<typeof useChatCompanion>;
+  data: DotsData;
+  dot: Dot;
+  chat: DotChat | null;
+  menuAction: ReactNode;
+  onOpenLearning(): void;
+  onOpenTranscript(): void;
+}) {
+  const { t } = useBotsStrings();
+  const header = useMemo(() => ({ title: t("More") }), [t]);
+  if (!visible) return null;
+  return (
+    <AdaptiveModalSheet
+      visible
+      onClose={onClose}
+      header={header}
+      testID="bots-next-chat-more-sheet"
+    >
+      <View style={styles.moreSheet} testID="bots-next-chat-more-actions">
+        {watch.started ? (
+          <Button
+            size="md"
+            variant="ghost"
+            leftIcon={WatchIcon}
+            onPress={() => {
+              watch.toggle();
+              onClose();
+            }}
+            accessibilityLabel={watch.open ? t("Hide computer view") : t("Watch computer")}
+            accessibilityState={watch.state}
+            testID="bots-next-chat-watch"
+          >
+            {watch.open ? t("Hide computer view") : t("Watch computer")}
+          </Button>
+        ) : null}
+        {watch.hasWorkspace ? (
+          <Button
+            size="md"
+            variant="ghost"
+            leftIcon={FilesIcon}
+            onPress={() => {
+              watch.toggleFiles();
+              onClose();
+            }}
+            accessibilityLabel={watch.filesOpen ? t("Hide files") : t("Files")}
+            accessibilityState={watch.filesState}
+            testID="bots-next-chat-files"
+          >
+            {watch.filesOpen ? t("Hide files") : t("Files")}
+          </Button>
+        ) : null}
+        <ChatHeaderTools
+          action={menuAction}
+          data={data}
+          dot={dot}
+          chat={chat}
+          showLabels
+          onOpenLearning={onOpenLearning}
+          onOpenTranscript={onOpenTranscript}
+        />
+      </View>
+    </AdaptiveModalSheet>
+  );
+}
+
+/** Whether this chat has actions the phone's More sheet holds beyond the header buttons. */
+function chatHasMenu(
+  watch: ReturnType<typeof useChatCompanion>,
+  chat: DotChat | null,
+  transcript: boolean,
+): boolean {
+  return Boolean(chat) || watch.started || watch.hasWorkspace || transcript;
+}
+
+/** Inline button labels need a wide header without the Bot panel sharing its width. */
+function inlineHeaderLabels(size: FrameWidth, panelOpen: boolean): boolean {
+  return size === "wide" && !panelOpen;
+}
+
+function chatMoreVisible(size: FrameWidth, moreOpen: boolean, hasMenu: boolean): boolean {
+  return size === "compact" && moreOpen && hasMenu;
+}
+
+/** The chat header's right side: New chat, Call, companion and overflow actions, and Bot settings. */
+function ChatHeaderActions({
+  data,
+  dot,
+  size,
+  selection,
+  watch,
+  chat,
+  chatExport,
+  panelOpen,
+  hideLabels,
+  hasMenuActions,
+  moreOpen,
+  onOpenMore,
+  onNewChat,
+  onTogglePanel,
+  onOpenLearning,
+  onOpenTranscript,
+}: {
+  data: DotsData;
+  dot: Dot;
+  size: FrameWidth;
+  selection: BotsConversationSelection | null;
+  watch: ReturnType<typeof useChatCompanion>;
+  chat: DotChat | null;
+  chatExport: ReturnType<typeof useChatExport>;
+  panelOpen: boolean;
+  hideLabels: boolean;
+  hasMenuActions: boolean;
+  moreOpen: boolean;
+  onOpenMore(): void;
+  onNewChat(): void;
+  onTogglePanel(): void;
+  onOpenLearning(): void;
+  onOpenTranscript(): void;
+}) {
+  const { t } = useBotsStrings();
+  const panelState = useMemo(() => ({ expanded: panelOpen }), [panelOpen]);
+  return (
+    <View style={styles.actions} testID="bots-next-chat-actions">
+      <Button
+        size="sm"
+        variant="ghost"
+        leftIcon={Plus}
+        onPress={onNewChat}
+        accessibilityLabel={t("New chat")}
+        testID="bots-next-chat-new"
+      >
+        {hideLabels ? null : t("New chat")}
+      </Button>
+      <ChatCallButton dot={dot} selection={selection} size={size} hideLabel={hideLabels} />
+      {size === "compact" ? (
+        hasMenuActions ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            leftIcon={MoreIcon}
+            onPress={onOpenMore}
+            accessibilityLabel={t("More")}
+            accessibilityState={{ expanded: moreOpen }}
+            testID="bots-next-chat-more"
+          />
+        ) : null
+      ) : (
+        <>
+          <ChatCompanionButtons watch={watch} />
+          <ChatHeaderTools
+            action={chatExport.action}
+            data={data}
+            dot={dot}
+            chat={chat}
+            onOpenLearning={onOpenLearning}
+            onOpenTranscript={onOpenTranscript}
+          />
+        </>
+      )}
+      <Button
+        size="sm"
+        variant="ghost"
+        leftIcon={SettingsIcon}
+        onPress={onTogglePanel}
+        accessibilityLabel={t("Bot settings")}
+        accessibilityState={panelState}
+        testID="bots-next-chat-settings"
+      />
+    </View>
+  );
 }
 
 /**
@@ -494,6 +696,8 @@ export function BotsChat({
 }: BotsChatProps) {
   const { t } = useBotsStrings();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [learningOpen, setLearningOpen] = useState(false);
+  const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [selection, setSelection] = useState<BotsConversationSelection | null>(() =>
     selectionOf(data, dot.id),
   );
@@ -573,6 +777,7 @@ export function BotsChat({
   // Watch: the Bot's computer (its screen, terminal and what it did), and workspace Files, beside
   // this chat, inside this chat. Hidden until asked for; one companion view at a time.
   const watch = useChatCompanion(data, dot, selection);
+  const transcript = useRoomTranscript(data, dot);
   const { openView } = watch;
   useEffect(() => {
     if (!companionRequest || companionRequest.dotId !== dot.id) return;
@@ -591,7 +796,6 @@ export function BotsChat({
     [dot.id, showBotPanel],
   );
   const togglePanel = useCallback(() => showBotPanel(dot.id), [dot.id, showBotPanel]);
-  const panelState = useMemo(() => ({ expanded: panelOpen }), [panelOpen]);
   const newChat = useCallback(() => setSelection(null), []);
   const receiveStartDestination = useCallback(
     (dotId: string, draftId: string, destination: NewWorkspaceConversationDestination) => {
@@ -625,7 +829,19 @@ export function BotsChat({
     [],
   );
   const closeChat = useCallback(() => setSelection(null), []);
-  const hideInlineLabels = size !== "wide" || panelOpen;
+  const closeMore = useCallback(() => setMoreOpen(false), []);
+  const openLearning = useCallback(() => {
+    setMoreOpen(false);
+    setLearningOpen(true);
+  }, []);
+  const openTranscript = useCallback(() => {
+    setMoreOpen(false);
+    setTranscriptOpen(true);
+  }, []);
+  const closeLearning = useCallback(() => setLearningOpen(false), []);
+  const closeTranscript = useCallback(() => setTranscriptOpen(false), []);
+  const openMore = useCallback(() => setMoreOpen(true), []);
+  const hideInlineLabels = !inlineHeaderLabels(size, panelOpen);
   const { linkedChat, chatExport, coordinated, move } = useChatExtras({
     data,
     dot,
@@ -633,9 +849,16 @@ export function BotsChat({
     showBotPanel,
     setSelection,
     hideExportLabel: hideInlineLabels,
+    onMenuOpen: closeMore,
   });
+  // A chat's pages belong to its own conversation; switching chats closes the sheets they opened.
+  const linkedDraftId = linkedChat?.draftId ?? null;
+  useEffect(() => {
+    setLearningOpen(false);
+    setTranscriptOpen(false);
+  }, [linkedDraftId, dot.id]);
   const shownSelection = move.conversationOf(selection);
-  const moreHeader = useMemo(() => ({ title: t("More") }), [t]);
+  const hasMoreActions = chatHasMenu(watch, linkedChat, transcript.visible);
   const header = useMemo(
     () => (
       <View style={styles.sourceHeader}>
@@ -666,107 +889,51 @@ export function BotsChat({
           </Text>
           <ChatNote note={status.note} />
         </View>
-        <View style={styles.actions} testID="bots-next-chat-actions">
-          <Button
-            size="sm"
-            variant="ghost"
-            leftIcon={Plus}
-            onPress={newChat}
-            accessibilityLabel={t("New chat")}
-            testID="bots-next-chat-new"
-          >
-            {hideInlineLabels ? null : t("New chat")}
-          </Button>
-          <ChatCallButton
-            dot={dot}
-            selection={selection}
-            size={size}
-            hideLabel={hideInlineLabels}
-          />
-          {size === "compact" ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              leftIcon={MoreIcon}
-              onPress={() => setMoreOpen(true)}
-              accessibilityLabel={t("More")}
-              accessibilityState={{ expanded: moreOpen }}
-              testID="bots-next-chat-more"
-            />
-          ) : (
-            <>
-              <ChatCompanionButtons watch={watch} />
-              <ChatHeaderTools
-                action={chatExport.action}
-                data={data}
-                dot={dot}
-                chat={linkedChat}
-                startChat={newChat}
-              />
-            </>
-          )}
-          <Button
-            size="sm"
-            variant="ghost"
-            leftIcon={SettingsIcon}
-            onPress={togglePanel}
-            accessibilityLabel={t("Bot settings")}
-            accessibilityState={panelState}
-            testID="bots-next-chat-settings"
-          />
-        </View>
+        <ChatHeaderActions
+          data={data}
+          dot={dot}
+          size={size}
+          selection={selection}
+          watch={watch}
+          chat={linkedChat}
+          chatExport={chatExport}
+          panelOpen={panelOpen}
+          hideLabels={hideInlineLabels}
+          hasMenuActions={hasMoreActions}
+          moreOpen={moreOpen}
+          onOpenMore={openMore}
+          onNewChat={newChat}
+          onTogglePanel={togglePanel}
+          onOpenLearning={openLearning}
+          onOpenTranscript={openTranscript}
+        />
       </View>
-      {size === "compact" && moreOpen ? (
-        <AdaptiveModalSheet
-          visible
-          onClose={() => setMoreOpen(false)}
-          header={moreHeader}
-          testID="bots-next-chat-more-sheet"
-        >
-          <View style={styles.moreSheet} testID="bots-next-chat-more-actions">
-            {watch.started ? (
-              <Button
-                size="md"
-                variant="ghost"
-                leftIcon={WatchIcon}
-                onPress={() => {
-                  watch.toggle();
-                  setMoreOpen(false);
-                }}
-                accessibilityLabel={watch.open ? t("Hide computer view") : t("Watch computer")}
-                accessibilityState={watch.state}
-                testID="bots-next-chat-watch"
-              >
-                {watch.open ? t("Hide computer view") : t("Watch computer")}
-              </Button>
-            ) : null}
-            {watch.hasWorkspace ? (
-              <Button
-                size="md"
-                variant="ghost"
-                leftIcon={FilesIcon}
-                onPress={() => {
-                  watch.toggleFiles();
-                  setMoreOpen(false);
-                }}
-                accessibilityLabel={watch.filesOpen ? t("Hide files") : t("Files")}
-                accessibilityState={watch.filesState}
-                testID="bots-next-chat-files"
-              >
-                {watch.filesOpen ? t("Hide files") : t("Files")}
-              </Button>
-            ) : null}
-            <ChatHeaderTools
-              action={chatExport.menuAction}
-              data={data}
-              dot={dot}
-              chat={linkedChat}
-              startChat={newChat}
-              showLabels
-            />
-          </View>
-        </AdaptiveModalSheet>
-      ) : null}
+      <ChatMoreSheet
+        visible={chatMoreVisible(size, moreOpen, hasMoreActions)}
+        onClose={closeMore}
+        watch={watch}
+        data={data}
+        dot={dot}
+        chat={linkedChat}
+        menuAction={chatExport.menuAction}
+        onOpenLearning={openLearning}
+        onOpenTranscript={openTranscript}
+      />
+      <ChatLearningSheet
+        visible={learningOpen}
+        onClose={closeLearning}
+        data={data}
+        dot={dot}
+        chat={linkedChat}
+        startChat={newChat}
+      />
+      <ChatTranscriptSheet
+        visible={transcriptOpen}
+        onClose={closeTranscript}
+        data={data}
+        dot={dot}
+      />
+      {chatExport.dialog}
       {chatExport.notice}
       {chatExport.space}
       {move.notice}

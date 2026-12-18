@@ -454,6 +454,44 @@ function SidebarScopeHeader({
   );
 }
 
+function accountGroupLabel(
+  t: (key: string) => string,
+  items: readonly { labelKey: string }[],
+): string | undefined {
+  const label = t("settings.sections.account");
+  return shouldShowGroupLabel(
+    label,
+    items.map((item) => t(item.labelKey)),
+  )
+    ? label
+    : undefined;
+}
+
+/** A host group's heading, or nothing when the host picker or a row already names it. */
+function HostGroupHeading({
+  group,
+}: {
+  group: {
+    id: string;
+    labelKey: string;
+    items: readonly { id: string; labelKey: string }[];
+  };
+}) {
+  const { t } = useTranslation();
+  // The Computer group sits directly under the host picker, which already says which computer
+  // these rows are for; its heading would be a third "computer" line.
+  if (group.id === "computer") return null;
+  const label = t(group.labelKey);
+  if (
+    !shouldShowGroupLabel(
+      label,
+      group.items.map((item) => t(item.labelKey)),
+    )
+  )
+    return null;
+  return <Text style={sidebarStyles.groupLabel}>{label}</Text>;
+}
+
 interface SettingsSidebarProps {
   view: SettingsView;
   onSelectSection: (section: SettingsSectionSlug) => void;
@@ -682,17 +720,7 @@ function SettingsSidebar({
               </View>
               {hostGroups.map((group) => (
                 <View key={group.id} style={sidebarStyles.hostSectionGroup}>
-                  {/* A group heading that repeats one of its own destination labels names the
-                      same thing twice; the row already names it, so the heading is omitted. The
-                      Computer group sits directly under the host picker, which already says which
-                      computer these rows are for; its heading would be a third "computer" line. */}
-                  {group.id !== "computer" &&
-                  shouldShowGroupLabel(
-                    t(group.labelKey),
-                    group.items.map((item) => t(item.labelKey)),
-                  ) ? (
-                    <Text style={sidebarStyles.groupLabel}>{t(group.labelKey)}</Text>
-                  ) : null}
+                  <HostGroupHeading group={group} />
                   <View style={sidebarStyles.island}>
                     {group.items.map((item) => (
                       <SidebarHostSectionButton
@@ -751,16 +779,7 @@ function SettingsSidebar({
       {railItems.account.length > 0 ? (
         <>
           <SidebarSeparator />
-          <SidebarGroup
-            label={
-              shouldShowGroupLabel(
-                t("settings.sections.account"),
-                railItems.account.map((item) => t(item.labelKey)),
-              )
-                ? t("settings.sections.account")
-                : undefined
-            }
-          >
+          <SidebarGroup label={accountGroupLabel(t, railItems.account)}>
             {renderAppButtons(railItems.account)}
           </SidebarGroup>
         </>

@@ -3,7 +3,7 @@
 // proposal content, secret values or credentials. Visibility policy settings are
 // deliberately left out (ADR-0435 #9). No Conduit code is used.
 import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
-import type { DotsData } from "./model";
+import type { DotsData, Dot } from "./model";
 
 export interface BotDirectoryKeeps {
   memories: string[];
@@ -22,6 +22,14 @@ export interface BotDirectoryEntry {
   id: string;
   name: string;
   keeps: BotDirectoryKeeps;
+}
+
+function bindingComputerLabel(
+  binding: Dot["computerBinding"] | undefined,
+  hostLabel?: (serverId: string) => string | null | undefined,
+): string | null {
+  if (!binding) return null;
+  return hostLabel ? (hostLabel(binding.serverId) ?? null) : binding.serverId;
 }
 
 export function buildBotDirectory(
@@ -44,11 +52,7 @@ export function buildBotDirectory(
     for (const id of dot.authorizedSpaceIds ?? []) pageSpaces.add(id);
     const pages = data.pages.filter((page) => pageSpaces.has(page.spaceId)).length;
     const binding = dot.computerBinding;
-    const computer = binding
-      ? hostLabel
-        ? (hostLabel(binding.serverId) ?? null)
-        : binding.serverId
-      : null;
+    const computer = bindingComputerLabel(binding, hostLabel);
     return {
       id: dot.id,
       name: dot.name.trim() || "Unnamed bot",

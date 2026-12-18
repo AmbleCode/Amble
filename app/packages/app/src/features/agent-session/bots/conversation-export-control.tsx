@@ -12,6 +12,17 @@ import type { DotChat } from "./model";
 import type { BotsConversationExportModel } from "./conversation-export";
 import { styles } from "./styles";
 
+function exportLabel(
+  text: string,
+  compact: boolean,
+  showLabel?: boolean,
+  hideLabel?: boolean,
+): string | undefined {
+  if (showLabel) return text;
+  if (compact || hideLabel) return undefined;
+  return text;
+}
+
 export function BotsConversationExportControl({
   model,
   chat,
@@ -23,6 +34,9 @@ export function BotsConversationExportControl({
   openLibrary,
   showLabel,
   hideLabel,
+  dialogOnly = false,
+  renderDialog = true,
+  onBeforeOpen,
 }: {
   model: BotsConversationExportModel;
   chat: DotChat;
@@ -36,18 +50,27 @@ export function BotsConversationExportControl({
   showLabel?: boolean;
   /** Hide the text label where the header has no room for it. */
   hideLabel?: boolean;
+  /** Render only the sheet, for an always-mounted dialog host. */
+  dialogOnly?: boolean;
+  /** Leave the sheet to a separate dialog host when this is a menu button. */
+  renderDialog?: boolean;
+  /** Runs as a menu button opens the sheet, so the menu can close first. */
+  onBeforeOpen?: () => void;
 }) {
   const { t } = useTranslation();
   const compact = useIsCompactFormFactor();
   const retainedActive = useRetainedPanelActive();
   const interactive = active && retainedActive;
   const isInteractive = useStableEvent(() => interactive);
-  useSyncExternalStore(model.subscribe, model.getState);
-  const { form, destinations, reason, canPrepare, canOpenSpace } = model.view(chat);
+  const state = useSyncExternalStore(model.subscribe, model.getState);
+  const { form, destinations, reason, canPrepare, canOpenSpace } = model.view(chat, state);
   const handlers = useMemo(
     () => ({
       open: () => {
-        if (interactive) model.open(chat);
+        if (interactive) {
+          onBeforeOpen?.();
+          model.open(chat);
+        }
       },
       close: () => model.closeForm(chat),
       select: (id: string) => model.select(chat, id),
@@ -74,7 +97,7 @@ export function BotsConversationExportControl({
         }
       },
     }),
-    [model, chat, selectSpace, manageSpaces, openLibrary, interactive, isInteractive],
+    [model, chat, selectSpace, manageSpaces, openLibrary, interactive, isInteractive, onBeforeOpen],
   );
   const header = useMemo(() => ({ title: t("Save to Space") }), [t]);
   const options = useMemo(
@@ -195,6 +218,56 @@ export function BotsConversationExportControl({
       </Text>
     );
   }
+  const label = exportLabel(t("Save to Space"), compact, showLabel, hideLabel);
+  const dialog = (
+    <AdaptiveModalSheet
+      visible={interactive && !!form?.open}
+      onClose={handlers.close}
+      header={header}
+      footer={footer}
+    >
+      {receipt || (
+        <View style={styles.section}>
+          <Text style={styles.muted}>{t("Prepare a page for review in")}</Text>
+          {!!destinations.length && (
+            <SelectField
+              label={t("Space")}
+              placeholder={t("Choose a Space")}
+              emptyText={t("No allowed Spaces")}
+              value={form?.selected?.id ?? ""}
+              selectedDisplay={display}
+              options={options}
+              onChange={handlers.select}
+              disabled={form?.phase === "pending"}
+            />
+          )}
+          {!!unavailable && (
+            <Text accessibilityRole="alert" style={styles.muted}>
+              {unavailable}
+            </Text>
+          )}
+          {reason === "offline" && (
+            <View style={styles.section}>
+              <Text style={styles.muted}>
+                {t("Reconnect {{computer}} in Library, then return here.", {
+                  computer: computerName,
+                })}
+              </Text>
+              <Button variant="outline" onPress={handlers.library} disabled={!interactive}>
+                {t("Open Library")}
+              </Button>
+            </View>
+          )}
+          {reason === "no-spaces" || reason === "destination-changed" ? (
+            <Button variant="outline" onPress={handlers.manage}>
+              {t("Manage Spaces")}
+            </Button>
+          ) : null}
+        </View>
+      )}
+    </AdaptiveModalSheet>
+  );
+  if (dialogOnly) return dialog;
   return (
     <>
       <Button
@@ -206,54 +279,9 @@ export function BotsConversationExportControl({
         disabled={!interactive}
         onPress={handlers.open}
       >
-        {showLabel || (!compact && !hideLabel) ? t("Save to Space") : undefined}
+        {label}
       </Button>
-      <AdaptiveModalSheet
-        visible={interactive && !!form?.open}
-        onClose={handlers.close}
-        header={header}
-        footer={footer}
-      >
-        {receipt || (
-          <View style={styles.section}>
-            <Text style={styles.muted}>{t("Prepare a page for review in")}</Text>
-            {!!destinations.length && (
-              <SelectField
-                label={t("Space")}
-                placeholder={t("Choose a Space")}
-                emptyText={t("No allowed Spaces")}
-                value={form?.selected?.id ?? ""}
-                selectedDisplay={display}
-                options={options}
-                onChange={handlers.select}
-                disabled={form?.phase === "pending"}
-              />
-            )}
-            {!!unavailable && (
-              <Text accessibilityRole="alert" style={styles.muted}>
-                {unavailable}
-              </Text>
-            )}
-            {reason === "offline" && (
-              <View style={styles.section}>
-                <Text style={styles.muted}>
-                  {t("Reconnect {{computer}} in Library, then return here.", {
-                    computer: computerName,
-                  })}
-                </Text>
-                <Button variant="outline" onPress={handlers.library} disabled={!interactive}>
-                  {t("Open Library")}
-                </Button>
-              </View>
-            )}
-            {reason === "no-spaces" || reason === "destination-changed" ? (
-              <Button variant="outline" onPress={handlers.manage}>
-                {t("Manage Spaces")}
-              </Button>
-            ) : null}
-          </View>
-        )}
-      </AdaptiveModalSheet>
+      {renderDialog ? dialog : null}
     </>
   );
 }
