@@ -1314,7 +1314,6 @@ f6713f985c642855a1b1ec3126ed6db307d3b5026c18cf38c3c299cb9e222997  app/packages/a
 f07ca22e94cbe6d7c56a31910810c95eb92e50067219326a7bc91eb3db89a2d3  app/packages/app/src/desktop/browser/pane/element-selector.electron.test.ts
 27325b33fcd8d8b84fb665bbce97799d2cc2ef62090d12ace4284f5193b318dc  app/packages/app/src/desktop/browser/pane/element-selector.electron.ts
 17bd2ab6f47d75599d6ccc2221c3d783570fab33531b2c7c22821aece9fa5861  app/packages/app/src/desktop/browser/profiles.test.ts
-69ea36538a3dd9baf390bc94ec1d1f53a26e27d6dffb50e643c408b10da0654f  app/packages/app/src/desktop/browser/profiles.ts
 5aa9b2d38d08d16876cb24ba28cdd303f778eb7d0b9b720999274f4e67d66c90  app/packages/app/src/desktop/browser/proxy/index.ts
 dc02f8a22b7bcda8f5a76912ab8096bc14e37bf071a04f0ade6228daf05c79cd  app/packages/app/src/desktop/browser/proxy/internal/use-host-browser-proxy.test.ts
 058c873674356481c6a5cea2f1616b3e35409ac3c84852e099a0d462da13b635  app/packages/app/src/desktop/browser/proxy/internal/use-host-browser-proxy.ts
@@ -1340,7 +1339,6 @@ d89c874002961c235bebd1e01e3e721a9222570a6dfd56967dc790c69129595c  app/packages/a
 b23b6fa7f800f2101093bcea05a3f90cb85c2abebbed6517aca05d1e7da32f1c  app/packages/app/src/desktop/updates/resolve-update-callout.test.ts
 2b1a407959b216925543a752c3db98b9a02f5607b7c903f456365647a968b771  app/packages/app/src/desktop/updates/resolve-update-callout.ts
 4431f7ace104909d0eed915978540902966c9a08689bed5d48e230165ed5e806  app/packages/app/src/desktop/updates/test-utils/fake-desktop-app-updater-port.ts
-d42fadacc042b9829352de8a74f77efc5995c9499f790a0b5ccef53b8c52251e  app/packages/app/src/desktop/updates/update-callout-source.tsx
 884b1e0f6a5e5f64e2510644f8325f84c325a96cb50b7e20b9a759e62f948d3a  app/packages/app/src/desktop/window-chrome-presentation.ts
 01ada66f944e9afa4773388e145bd04fab8097c36a68fcd421df328337b84448  app/packages/app/src/devices/index.tsx
 97b3782d912256eeb0e4fd15dde5dc8ed75dd611e1c7f4ee8d21685f6a13c882  app/packages/app/src/devices/tailscale-hint.test.ts
@@ -1715,7 +1713,6 @@ f6948f80249746a1dbcc537986537eb36748b0c64ad465352559f87c34cd2da1  app/packages/a
 417752b1577e913a57a687ebb7f3ed65ae7da0089b12b7d6f1bb30c12232e38d  app/packages/app/src/keyboard/shift/internal/provider.ts
 82a8e61fced29383c114e6b8d1c793040276ee66e4d0ca1bbdbf6e545b69dfea  app/packages/app/src/keyboard/shift/internal/settled-height.ts
 9011ebc4a3f076e6fb1e029862ecd69f20c043241097ad6b8abbb31314afb2c5  app/packages/app/src/keyboard/shift/internal/translate.android.tsx
-cb1d96d37656425ba5f5aca7a6428562c5b3a99f2e9c70497b6afb64d4c8013c  app/packages/app/src/keyboard/shift/internal/translate.ios.tsx
 de50cb92af720c10658411348f86f3730e93dca54508fe87a080014e4f8da416  app/packages/app/src/keyboard/shift/internal/translate.tsx
 393bef55b3daa92e3277839443facf4cec4262706ced6bedee2c0f6a319da140  app/packages/app/src/keyboard/shortcut-override-store.test.ts
 b4d706f3695a0d476ea524bafcee1032d4937b20f1921314ee487cdf30b7b372  app/packages/app/src/keyboard/shortcut-override-store.ts
@@ -3018,8 +3015,6 @@ a54b6228d9cbe7207ba5206f7310289c450e84daa46c0613a0fb64064e9ad75d  app/packages/p
 526fafaddd6e30685e928e65e30fa456b881f229e93b81f4d8ffd27c04cf0229  app/packages/protocol/src/network-tunnel/codec.test.ts
 169feeed13ea456763c37ecb61b1a6f6f3bf1c4a09fce7934570553d1e5dd651  app/packages/protocol/src/network-tunnel/index.ts
 ace8491261130dac6d6fc5b4976f673b1e2d74bab922a2a9d9b9e3de595b5e5a  app/packages/protocol/src/network-tunnel/internal/codec.ts
-7a7e73ded85daf931c29d7f6453b54b8cdcf1ffb8a207b37a2b188a3e11ed8e0  app/packages/protocol/src/notification-preferences.test.ts
-2e20e5d025939cbce5e46aeb50fc90eedde13843855fa216539b11d3be18a654  app/packages/protocol/src/notification-preferences.ts
 673443199454a4a73d09fd926761f5ced905b1faf44caed0710e3ea009b0e424  app/packages/protocol/src/option-controls.ts
 324d890482f4e98f523ea041da2bf93929f0a9268a7d2890400319e1c6744cb1  app/packages/protocol/src/paseo-tool-call-detail.ts
 2c4629fa4c77729df34202420e47eeee940e06822f09edb28ad0a43cf72eae89  app/packages/protocol/src/paseo-tool-policy-config.test.ts

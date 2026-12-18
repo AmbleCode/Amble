@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Gift } from "lucide-react-native";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { View } from "react-native";

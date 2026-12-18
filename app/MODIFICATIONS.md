@@ -708,6 +708,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/desktop/browser/pane/index.web.tsx`
 - `packages/app/src/desktop/browser/pane/profile-selector.electron.tsx`
 - `packages/app/src/desktop/browser/panel.tsx`
+- `packages/app/src/desktop/browser/profiles.ts`
 - `packages/app/src/desktop/browser/proxy/internal/bridge.ts`
 - `packages/app/src/desktop/browser/proxy/internal/classify.test.ts`
 - `packages/app/src/desktop/browser/proxy/internal/classify.ts`
@@ -736,6 +737,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/desktop/updates/desktop-updates.test.ts`
 - `packages/app/src/desktop/updates/desktop-updates.ts`
 - `packages/app/src/desktop/updates/rosetta-callout-source.tsx`
+- `packages/app/src/desktop/updates/update-callout-source.tsx`
 - `packages/app/src/desktop/updates/use-desktop-app-updater.ts`
 - `packages/app/src/devices/client-info.native.ts`
 - `packages/app/src/devices/client-info.ts`
@@ -930,6 +932,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/keyboard/native-shortcuts.test.ts`
 - `packages/app/src/keyboard/route-shortcut.test.ts`
 - `packages/app/src/keyboard/route-shortcut.ts`
+- `packages/app/src/keyboard/shift/internal/translate.ios.tsx`
 - `packages/app/src/keyboard/shortcut-help-search.test.ts`
 - `packages/app/src/keyboard/shortcut-help-search.ts`
 - `packages/app/src/keyboard/use-shortcuts.ts`
@@ -1696,6 +1699,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/messages.test.ts`
 - `packages/protocol/src/messages.ts`
 - `packages/protocol/src/messages.wire-compat.test.ts`
+- `packages/protocol/src/notification-preferences.test.ts`
+- `packages/protocol/src/notification-preferences.ts`
 - `packages/protocol/src/paseo-config-schema.test.ts`
 - `packages/protocol/src/paseo-config-schema.ts`
 - `packages/protocol/src/paseo-tool-call-detail.test.ts`

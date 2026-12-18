@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useContext, useEffect, useMemo, useRef, type ReactNode, type Ref } from "react";
 import { Animated, useAnimatedValue, View, type ViewProps } from "react-native";
 import { useKeyboardAnimation } from "react-native-keyboard-controller";
