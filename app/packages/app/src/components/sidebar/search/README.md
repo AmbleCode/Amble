@@ -24,7 +24,7 @@ pure ranking model and its types.
 - Projects and chats come from the existing sidebar projection (`useSidebarModel().allProjects`
   plus hydrated entries). Ranking puts visible title/subtitle matches above hidden keywords such
   as the on-disk path, branch or prompt preview.
-- Settings use `screens/settings/settings-destinations.ts` and `settings-search-build.ts`, the
+- Settings use `screens/settings/settings-catalog.ts`, `task-groups.ts` and `settings-search-build.ts`, the
   same index the Settings rail searches. A result navigates to its destination and, for a
   row-level match, requests the same reveal anchor the Settings search uses. Host sections scope
   to the active computer; other computers match as computer rows.
