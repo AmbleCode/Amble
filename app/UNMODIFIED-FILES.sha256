@@ -321,6 +321,8 @@ f32c9f83e8d52ba280c776bfd7726bbf3d6a848529da90ba2820b75ccc8128cc  app/packages/a
 5e1421edc43dae8f3d8c6a3e078e7fa82f3ee5a7ea087dd4767837d431bd0390  app/packages/app/e2e/mobile/terminal-rendering/overhang.mjs
 5d7d39ad566f03117b335a99e386f52a60c94cfda67e8f19df512bdb71ef8318  app/packages/app/e2e/mobile/terminal-rendering/reattach.mjs
 7756a5835eaaaf76dc2fdaa90cefb0050807149fb8a0c5140555f7e2dd09b69e  app/packages/app/e2e/mobile/timeline-status/placement.mjs
+a4211e2ada4564ae8c381839cc63eae8c302863a3c81e97334281c1cd002d566  app/packages/app/e2e/mobile/tool-call-sheet/README.md
+a70bb8c7f55994455656fa93852c0c403b0455458bc9256e847541ab67015f2d  app/packages/app/e2e/mobile/tool-call-sheet/assert-bottom-clear.mjs
 1a68143ca49e5083de0d773299cc0bb3657c67956df594ac39858d0d4f627451  app/packages/app/e2e/mobile/usage-drag/README.md
 03e58cb81d2a7634d3efbe0318d0bfae0ea20863d7563e4d9b94d7c23bbe4fec  app/packages/app/e2e/mobile/usage-drag/android.mjs
 9b583d8d40b717118992b00d20c01c803ae1c9b563f51c9335583f0f95d530f9  app/packages/app/e2e/mobile/usage-drag/frames.py
@@ -1153,7 +1155,6 @@ e36741bc0de1e3ec5ae89d08c5f2d02fed0434a67e47a4cbe22dd3a629c652d6  app/packages/a
 54b4a261cff73c255632f234b308c2fb9b526fc5b4ec224933dad7727f6313f9  app/packages/app/src/components/toast-host.test.tsx
 c3091641d48f72d72c7323f8a55730ff7757c0203794f63f030bca8f48050400  app/packages/app/src/components/toast-host.tsx
 2b73ecf34e255105d17c812fe06b94f320c04bd08be2c93251d39beb090cecf3  app/packages/app/src/components/tool-call-details.tsx
-7a714a912b5d751de5f08e4b9b4c1042ec988027665b6dd9e686af7939f7b8cb  app/packages/app/src/components/tool-call-sheet.tsx
 bab9983ae7f426330d3ad02a9bc877e810f25727a672fbf3f73b22cf0abcd45e  app/packages/app/src/components/tree-primitives.test.ts
 aa6a264f4b59a7a3d6319de41ebd28fcd193226a50778cb86eecc469433440c5  app/packages/app/src/components/tree-primitives.tsx
 c1cc4294c830b743c5ca8ab77483711a297ee30f8f1dfb83aacb03bb3c18a4b4  app/packages/app/src/components/tree-rail-layout.test.ts

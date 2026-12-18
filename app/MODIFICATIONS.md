@@ -490,6 +490,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/split-drop-zone.tsx`
 - `packages/app/src/components/terminal-pane.tsx`
 - `packages/app/src/components/terminal-profile-icon.tsx`
+- `packages/app/src/components/tool-call-sheet.tsx`
 - `packages/app/src/components/ui/autocomplete.tsx`
 - `packages/app/src/components/ui/button.tsx`
 - `packages/app/src/components/ui/choice-card.tsx`
