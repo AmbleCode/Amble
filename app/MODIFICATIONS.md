@@ -2367,6 +2367,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/utils/run-git-command.ts`
 - `packages/server/src/utils/spawn.test.ts`
 - `packages/server/src/utils/spawn.ts`
+- `packages/server/src/utils/string-command-shell.test.ts`
 - `packages/server/src/utils/tree-kill.ts`
 - `packages/server/src/utils/worktree-base-ref.test.ts`
 - `packages/server/src/utils/worktree-base-ref.ts`

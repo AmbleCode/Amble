@@ -4909,7 +4909,6 @@ d9767ed8507c34277313aadc211c626c3ec318bb121e2ef2c29c44eccc366bef  app/packages/s
 207369922a15c3fcbbd44e16e60d12869ae2f8e3ea07634072f050a583a2190c  app/packages/server/src/utils/spawn.launch-regression.test.ts
 95b5df6edc7eef8c4ad628d37face04b560759e56d27fa81b9cd0606a1b7bb67  app/packages/server/src/utils/spawn.percent-escape.test.ts
 49e1b7508a01482c0f23d6c17be3f7b9be778dcb6ded495b1142ef1a31cf26d6  app/packages/server/src/utils/ssh-hostname.ts
-0261aab23c3d96d0894b6545e49f3750aa8f5a915eac2e73a2897d0580f33638  app/packages/server/src/utils/string-command-shell.test.ts
 27de2a6523ed1daf9fc98c3ef2c5f2c6bfdbdfef37dad19be8e8857a3e2ba79c  app/packages/server/src/utils/string-command-shell.ts
 728a2785a75d448b519768672dbbecf8b2e925031f1f4d1586bba9e31e9cacad  app/packages/server/src/utils/test-fixtures/config-responsiveness.ts
 075c8dad2db0343531f80b39c9e7915f20496b14827ec7e30fe44ccf70cc991e  app/packages/server/src/utils/tool-call-parsers.test.ts
