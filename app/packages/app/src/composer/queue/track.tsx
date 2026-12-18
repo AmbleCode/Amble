@@ -145,7 +145,7 @@ export function ComposerQueueTrack({
     [model, onAlreadySending, onError],
   );
   const renderRow = useCallback(
-    (row: QueueRowView, place: QueuePlace, isDragging: boolean) => (
+    (row: QueueRowView, place: QueuePlace) => (
       <QueueRow
         key={row.id}
         serverId={serverId}
@@ -153,7 +153,6 @@ export function ComposerQueueTrack({
         row={row}
         // A row on its way to the agent stays put, and older hosts cannot move any.
         place={canControl && canReorder && row.movable ? place : null}
-        isDragging={isDragging}
         canControl={canControl}
         onEdit={handleEdit}
         onCancel={handleCancel}
@@ -246,7 +245,6 @@ function QueueRow({
   agentId,
   row,
   place,
-  isDragging,
   canControl,
   onEdit,
   onCancel,
@@ -256,7 +254,6 @@ function QueueRow({
   agentId: string;
   row: QueueRowView;
   place: QueuePlace | null;
-  isDragging?: boolean;
   canControl: boolean;
   onEdit: (messageId: string) => void;
   onCancel: (messageId: string) => void;
@@ -270,7 +267,7 @@ function QueueRow({
   const handleSendNow = useCallback(() => onSendNow(row.id), [onSendNow, row.id]);
 
   return (
-    <QueueCard place={place} isDragging={isDragging} style={styles.row}>
+    <QueueCard place={place} style={styles.row}>
       <View style={styles.body}>
         {row.label ? (
           <View style={styles.meta}>
