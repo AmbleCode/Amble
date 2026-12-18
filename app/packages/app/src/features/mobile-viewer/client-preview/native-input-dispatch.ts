@@ -1,4 +1,9 @@
-import type { NativePreviewInput } from "@getpaseo/protocol/native-preview";
+import {
+  NATIVE_PREVIEW_MAX_TEXT_BYTES,
+  NATIVE_PREVIEW_MAX_TEXT_CHARACTERS,
+  nativePreviewTextTooLarge,
+  type NativePreviewInput,
+} from "@getpaseo/protocol/native-preview";
 
 /**
  * Browser-to-target mapping for native preview input.
@@ -36,7 +41,8 @@ export const NATIVE_TAP_SLOP_PX = 8;
 export const NATIVE_MAX_GESTURE_MS = 30_000;
 /** A still press held this long is a long press, not a tap. */
 export const NATIVE_LONG_PRESS_MS = 500;
-export const NATIVE_MAX_TEXT = 4096;
+export const NATIVE_MAX_TEXT = NATIVE_PREVIEW_MAX_TEXT_CHARACTERS;
+export const NATIVE_MAX_TEXT_BYTES = NATIVE_PREVIEW_MAX_TEXT_BYTES;
 /** A wheel notch smaller than this is a stray trackpad pixel, not a scroll. */
 const NATIVE_MIN_WHEEL_DELTA = 24;
 /** How much of the frame one wheel notch travels. */
@@ -86,7 +92,7 @@ export type NativeKeyIntent =
   | { outcome: "unsupported"; key: string }
   | { outcome: "ignored" };
 
-export type NativeTextRefusal = "empty" | "too-long";
+export type NativeTextRefusal = "empty" | "too-long" | "invalid";
 
 function validFrame(frame: NativeFrameSize): boolean {
   return (
@@ -253,9 +259,14 @@ export function nativeKeyIntent(event: NativeKeyEventLike): NativeKeyIntent {
   return { outcome: "unsupported", key: event.key };
 }
 
-/** Reject text the host would refuse, so the viewer can explain before dispatch. */
+/**
+ * Reject text the host would refuse, so the viewer can explain before dispatch.
+ * The byte ceiling keeps multi-byte Unicode within the native-input envelope
+ * even when the UTF-16 unit ceiling alone would admit it.
+ */
 export function nativeTextRefusal(text: string): NativeTextRefusal | null {
   if (typeof text !== "string" || text.length === 0) return "empty";
-  if (text.length > NATIVE_MAX_TEXT) return "too-long";
+  if (/\p{Cs}/u.test(text)) return "invalid";
+  if (nativePreviewTextTooLarge(text)) return "too-long";
   return null;
 }

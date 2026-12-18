@@ -457,3 +457,22 @@ Explicit stop, workspace revocation, last-viewer cleanup and background limits
 retain their original owners. The v4 numeric Keep running acknowledgment may be
 zero when no inactivity deadline exists, preserving its existing nonnegative wire
 shape without an SDK or protocol change.
+
+### Remote iOS workflow and upstream record
+
+Pointer input now streams press, moves and release through the existing native
+touch schema; the XCTest helper turns one completed pointer sequence into a
+bounded tap, drag or press-and-hold and discards held state when the viewer
+session ends. Same-app reconnects re-admit the viewer with a fresh binding; when
+a disconnected viewer's pending action terminated the helper, the host prepares
+a fresh helper for the same leased simulator and bundle without rebuilding or
+relaunching the app. Multi-byte Unicode is validated against the bounded
+16 KiB input envelope before dispatch. Encoded video consumes pre-keyframe
+deltas until a fresh keyframe and PNG capture remains independent.
+
+The host's public XCTest API applies a drag when it completes; incremental
+in-app drag requires a lower-level HID backend. `idb_companion` was evaluated
+and is not bundled or launched. See
+[remote-ios-simulator.md](../../../../../../docs/remote-ios-simulator.md) for the
+pinned `serve-sim` and `sim-remote` references, licenses and remaining real-host
+validation.
