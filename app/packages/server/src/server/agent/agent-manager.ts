@@ -7597,7 +7597,7 @@ export class AgentManager {
       throw new Error("Timeline item belongs to a rewound turn");
     }
     this.reportUnpublished(agentId, result);
-    this.rememberTurnRow(agentId, result.row);
+    if (agent) this.rememberTurnRow(agentId, result.row);
     if (agent) {
       await this.persistSnapshot(agent);
     } else if (stored) {
@@ -13302,6 +13302,7 @@ export class AgentManager {
         !this.hostMcpServers.lyre &&
         !this.hostMcpServers.amble &&
         !config.remoteInference &&
+        !config.internal &&
         !!(this.mcpBaseUrl || (this.mcpSocketPath && this.mcpAuthToken)) &&
         this.shouldInjectRuntimeMcp(
           this.isRemoteModelProvider(config.provider),

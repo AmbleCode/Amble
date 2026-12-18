@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 package com.swmansion.enriched.markdown
 
 import android.content.Context
@@ -262,6 +263,9 @@ class EnrichedMarkdown(
     segmentViews.filterIsInstance<EnrichedMarkdownInternalText>().forEach {
       it.setIsSelectable(value)
     }
+    segmentViews.filterIsInstance<TableContainerView>().forEach {
+      it.setIsSelectable(value)
+    }
   }
 
   fun setSelectionColor(color: Int?) {
@@ -293,6 +297,9 @@ class EnrichedMarkdown(
   private fun applySelectionColorsToSegments() {
     segmentViews.filterIsInstance<EnrichedMarkdownInternalText>().forEach {
       it.applySelectionColors(selectionColor, selectionHandleColor)
+    }
+    segmentViews.filterIsInstance<TableContainerView>().forEach {
+      it.setSelectionColors(selectionColor, selectionHandleColor)
     }
   }
 
@@ -339,6 +346,9 @@ class EnrichedMarkdown(
     segmentViews.filterIsInstance<EnrichedMarkdownInternalText>().forEach {
       it.setContextMenuItems(items, ::forwardContextMenuItemPress)
     }
+    segmentViews.filterIsInstance<TableContainerView>().forEach {
+      it.setContextMenuItems(items, ::forwardContextMenuItemPress)
+    }
   }
 
   fun setSelectionMenuConfig(config: SelectionMenuConfig) {
@@ -348,6 +358,9 @@ class EnrichedMarkdown(
     dynamicProps.copyAsMarkdownLabel = config.copyAsMarkdownLabel
     syncChildCopyLabels()
     segmentViews.filterIsInstance<EnrichedMarkdownInternalText>().forEach {
+      it.selectionMenuConfig = config
+    }
+    segmentViews.filterIsInstance<TableContainerView>().forEach {
       it.selectionMenuConfig = config
     }
   }
