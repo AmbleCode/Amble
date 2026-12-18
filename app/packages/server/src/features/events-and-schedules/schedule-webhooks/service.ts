@@ -358,7 +358,13 @@ export class ScheduleWebhookService {
       this.activeSchedules.has(binding.scheduleId)
     )
       throw new ScheduleWebhookError(429, "SCHEDULE_WEBHOOK_CAPACITY");
-    const receipt = { bindingId: id, deliveryId, payloadHash, state: "accepted" as const };
+    const receipt = {
+      bindingId: id,
+      deliveryId,
+      payloadHash,
+      state: "accepted" as const,
+      receivedAt: new Date(this.ports.now?.() ?? Date.now()).toISOString(),
+    };
     this.ports.save({ ...state, receipts: [...state.receipts, receipt] });
     this.activeSchedules.add(binding.scheduleId);
     // The scheduler owns execution and shutdown. Receipt commits before any execution request.
@@ -428,6 +434,8 @@ export class ScheduleWebhookService {
                   deliveryId: entry.deliveryId,
                   payloadHash: entry.payloadHash,
                   state: result,
+                  ...(entry.receivedAt ? { receivedAt: entry.receivedAt } : {}),
+                  settledAt: new Date(now()).toISOString(),
                 },
                 result === `settled` ? {} : { code },
               )

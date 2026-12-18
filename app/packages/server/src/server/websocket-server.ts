@@ -1263,6 +1263,7 @@ export class VoiceAssistantWebSocketServer {
       }),
       onClearedMessageIdsPurged: (agentId, purgedIds) =>
         agentManager.removeArchivedQueueIds(agentId, purgedIds),
+      onRestored: (agentId, records) => queueRetry.resumed(agentId, records),
       readHistory: readQueueHistory,
       onDelivered: async ({ recipientId, id, fingerprint }) => {
         if (fingerprint)

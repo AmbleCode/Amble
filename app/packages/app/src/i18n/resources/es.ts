@@ -184,6 +184,10 @@ export const es: TranslationResources = {
       interruptBeforeVoice: "Interrumpir al agente antes de iniciar el modo de voz.",
     },
     queue: {
+      retryAt: "Se reintentará a las {{time}}",
+      retryExhausted: "Te necesita: no se pudo enviar tras 3 intentos",
+      retryUnclear: "Te necesita: no se pudo confirmar si se envió",
+      retryApproval: "Te necesita: retíralo y vuelve a enviarlo",
       title: "Mensajes en cola",
       edit: "Editar mensaje en cola",
       sendNow: "Enviar ahora el mensaje en cola",

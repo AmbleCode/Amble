@@ -183,6 +183,10 @@ export const zhCN: TranslationResources = {
       interruptBeforeVoice: "启动语音模式前请先中断 Agent",
     },
     queue: {
+      retryAt: "将在 {{time}} 重试",
+      retryExhausted: "需要你处理：尝试 3 次后仍无法发送",
+      retryUnclear: "需要你处理：无法确认是否已发送",
+      retryApproval: "需要你处理：撤回后重新发送",
       title: "排队消息",
       edit: "编辑排队消息",
       sendNow: "立即发送排队消息",

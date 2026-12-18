@@ -183,6 +183,10 @@ export const ko: TranslationResources = {
       interruptBeforeVoice: "음성 모드를 시작하기 전에 에이전트를 중단하세요",
     },
     queue: {
+      retryAt: "{{time}}에 다시 시도합니다",
+      retryExhausted: "확인이 필요합니다: 3번 시도 후에도 보내지 못했습니다",
+      retryUnclear: "확인이 필요합니다: 전송 여부를 확인하지 못했습니다",
+      retryApproval: "확인이 필요합니다: 취소하고 다시 보내세요",
       title: "대기 중인 메시지",
       edit: "대기 중인 메시지 편집",
       sendNow: "대기 중인 메시지 지금 보내기",
