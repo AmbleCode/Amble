@@ -5778,7 +5778,7 @@ describe("ACP session/load invariant — cwd and mcpServers always passed", () =
       {
         type: "timeline",
         provider: session.provider,
-        item: { type: "user_message", text: "Hello" },
+        item: { type: "user_message", text: "Hello", messageId: "session-1:prompt:0" },
       },
     ]);
   });
