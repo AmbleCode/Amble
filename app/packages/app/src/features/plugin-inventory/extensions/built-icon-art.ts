@@ -12,6 +12,7 @@ import codeSafety from "./assets/code-safety.png";
 import computerHealth from "./assets/computer-health.png";
 
 import replyCosts from "./assets/reply-costs.png";
+import gitHistory from "./assets/git-history.png";
 import vscodium from "./assets/vscodium.png";
 
 const icons: Record<string, number> = {
@@ -29,6 +30,7 @@ const icons: Record<string, number> = {
   "computer-health": computerHealth,
 
   "reply-costs": replyCosts,
+  "git-history": gitHistory,
   "vscodium-ide": vscodium,
 };
 
