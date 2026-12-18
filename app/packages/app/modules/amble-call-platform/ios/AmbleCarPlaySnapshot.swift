@@ -1,0 +1,140 @@
+import Foundation
+
+/// The rows and voice state the phone publishes for the car. Built by the app's JavaScript
+/// CarPlay model and validated here before a template sees it.
+///
+/// Portions Copyright (c) 2026 kaishi00 (MIT). See legal/third-party-notices.txt.
+struct AmbleCarPlaySnapshot: Codable {
+  struct Host: Codable {
+    let id: String
+    let name: String
+    let online: Bool
+  }
+
+  struct Bot: Codable {
+    let id: String
+    let name: String
+    let serverId: String
+    let agentId: String
+    let hostName: String
+    let detail: String?
+  }
+
+  struct Chat: Codable {
+    let id: String
+    let title: String
+    let detail: String?
+    let botId: String
+    let serverId: String
+    let agentId: String
+  }
+
+  struct Voice: Codable {
+    let state: String
+    let muted: Bool
+    let canStopReply: Bool
+    let activeBotName: String?
+    let chatTitle: String?
+    let errorTitleVariants: [String]?
+  }
+
+  let hosts: [Host]
+  let bots: [Bot]
+  let pinnedChats: [Chat]
+  let recentChats: [Chat]
+  let selectedHostId: String?
+  let selectedBotId: String?
+  let activeChatId: String?
+  let placeholder: String?
+  let voice: Voice
+
+  static let empty = AmbleCarPlaySnapshot(
+    hosts: [],
+    bots: [],
+    pinnedChats: [],
+    recentChats: [],
+    selectedHostId: nil,
+    selectedBotId: nil,
+    activeChatId: nil,
+    placeholder: "Loading…",
+    voice: Voice(
+      state: "ready", muted: false, canStopReply: false, activeBotName: nil, chatTitle: nil,
+      errorTitleVariants: []))
+
+  /// Decodes the JSON string from JavaScript, clamped to CarPlay's driving limits.
+  static func decode(_ json: String) -> AmbleCarPlaySnapshot? {
+    guard let data = json.data(using: .utf8), data.count <= 200_000,
+      let raw = try? JSONDecoder().decode(AmbleCarPlaySnapshot.self, from: data)
+    else { return nil }
+    return sanitized(raw)
+  }
+
+  private static func clean(_ value: String, max: Int = 80) -> String {
+    let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard trimmed.count > max else { return trimmed }
+    return String(trimmed.prefix(max - 1)).trimmingCharacters(in: .whitespaces) + "…"
+  }
+
+  private static func validId(_ value: String) -> String? {
+    let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+    return !trimmed.isEmpty && trimmed.count <= 200 ? trimmed : nil
+  }
+
+  private static func sanitized(_ raw: AmbleCarPlaySnapshot) -> AmbleCarPlaySnapshot {
+    let hosts = raw.hosts.compactMap { host -> Host? in
+      guard let id = validId(host.id) else { return nil }
+      let name = clean(host.name)
+      return Host(id: id, name: name.isEmpty ? "Computer" : name, online: host.online)
+    }.prefix(12)
+    let bots = raw.bots.compactMap { bot -> Bot? in
+      guard let id = validId(bot.id), let serverId = validId(bot.serverId),
+        let agentId = validId(bot.agentId)
+      else { return nil }
+      let name = clean(bot.name)
+      let hostName = clean(bot.hostName)
+      return Bot(
+        id: id, name: name.isEmpty ? "Bot" : name, serverId: serverId, agentId: agentId,
+        hostName: hostName.isEmpty ? "Computer" : hostName,
+        detail: clean(bot.detail ?? hostName))
+    }.prefix(12)
+    func chats(_ rows: [Chat]) -> [Chat] {
+      Array(
+        rows.compactMap { chat -> Chat? in
+          guard let id = validId(chat.id), let botId = validId(chat.botId),
+            let serverId = validId(chat.serverId), let agentId = validId(chat.agentId)
+          else { return nil }
+          let title = clean(chat.title)
+          return Chat(
+            id: id, title: title.isEmpty ? "New chat" : title,
+            detail: chat.detail.map { clean($0) }, botId: botId, serverId: serverId,
+            agentId: agentId)
+        }.prefix(11))
+    }
+    let voice = raw.voice
+    let errorTitles = (voice.errorTitleVariants ?? []).compactMap { title -> String? in
+      let cleaned = clean(title, max: 120)
+      return cleaned.isEmpty ? nil : cleaned
+    }.prefix(3)
+    return AmbleCarPlaySnapshot(
+      hosts: Array(hosts), bots: Array(bots), pinnedChats: chats(raw.pinnedChats),
+      recentChats: chats(raw.recentChats),
+      selectedHostId: raw.selectedHostId.flatMap(validId),
+      selectedBotId: raw.selectedBotId.flatMap(validId),
+      activeChatId: raw.activeChatId.flatMap(validId),
+      placeholder: raw.placeholder.flatMap { value -> String? in
+        let cleaned = clean(value)
+        return cleaned.isEmpty ? nil : cleaned
+      },
+      voice: Voice(
+        state: voice.state, muted: voice.muted, canStopReply: voice.canStopReply,
+        activeBotName: voice.activeBotName.flatMap { value -> String? in
+          let cleaned = clean(value)
+          return cleaned.isEmpty ? nil : cleaned
+        },
+        chatTitle: voice.chatTitle.flatMap { value -> String? in
+          let cleaned = clean(value)
+          return cleaned.isEmpty ? nil : cleaned
+        },
+        errorTitleVariants: Array(errorTitles)))
+  }
+}

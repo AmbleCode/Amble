@@ -25,6 +25,7 @@ import { SidebarNavSection } from "@/screens/settings/sidebar/sidebar-nav-sectio
 import { SendingSection } from "@/screens/settings/general/sending-section";
 import { SharedChatsSettingsSection } from "@/features/conversations/workspace-share/saved-chats-section";
 import { WatchSettingsSection } from "@/features/mobile-viewer/watch-companion/settings/index";
+import { CarPlaySettingsSection } from "@/features/carplay";
 import { KeyboardShortcutsSection } from "@/screens/settings/keyboard-shortcuts-section";
 import { EditorSection } from "@/screens/settings/editor-section";
 import { FilesSection } from "@/screens/settings/files-section";
@@ -258,6 +259,7 @@ function GeneralSection({ settings, handleLanguageChange }: GeneralSectionProps)
           <AccountListSyncSetting />
         </View>
       </SettingsSection>
+      <CarPlaySettingsSection />
     </>
   );
 }

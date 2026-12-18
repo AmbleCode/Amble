@@ -1,0 +1,363 @@
+// Adapted from Hermes Conduit (Conduit/CarPlay/CarPlayBrowseTemplates.swift) for Amble.
+// Portions Copyright (c) 2026 kaishi00 (MIT). See legal/third-party-notices.txt.
+//
+// The home the voice screen takes turns with: four tabs, Talk (New voice call, the chat Listen
+// continues, and shortcuts), Chats, Jobs and Voice (computers and Bots). The two take turns as
+// the root template, so nothing goes deeper than two levels (CarPlay allows voice apps three).
+// Rows carry titles, status and an icon only, never a reply: answers are always spoken.
+//
+// The row models are the snapshot's validated rows; the factory turns them into CarPlay
+// templates. Amble has one host voice mode, so the Voice tab lists the computers and Bots that
+// a call can target, and Jobs shows the empty state until background voice jobs exist.
+
+import CarPlay
+import UIKit
+
+@MainActor
+struct CarPlayBrowseHandlers {
+  var openChat: (AmbleCarPlaySnapshot.Chat) -> Void = { _ in }
+  var newCall: () -> Void = {}
+  var selectBot: (String) -> Void = { _ in }
+  var selectHost: (String) -> Void = { _ in }
+}
+
+enum CarPlayHomeTab: Int, CaseIterable, Equatable {
+  case talk
+  case chats
+  case jobs
+  case voice
+
+  var title: String {
+    switch self {
+    case .talk: return "Talk"
+    case .chats: return "Chats"
+    case .jobs: return "Jobs"
+    case .voice: return "Voice"
+    }
+  }
+
+  var symbol: String {
+    switch self {
+    case .talk: return "mic.fill"
+    case .chats: return "bubble.left.and.bubble.right.fill"
+    case .jobs: return "checklist"
+    case .voice: return "waveform.circle.fill"
+    }
+  }
+}
+
+/// Tells the coordinator which tab the car shows, so a tab the driver picks is never overridden
+/// by one Amble was about to select.
+final class CarPlayTabBarObserver: NSObject, CPTabBarTemplateDelegate {
+  private let onSelect: @MainActor (CPTemplate) -> Void
+
+  init(onSelect: @escaping @MainActor (CPTemplate) -> Void) {
+    self.onSelect = onSelect
+  }
+
+  func tabBarTemplate(_ tabBarTemplate: CPTabBarTemplate, didSelect selectedTemplate: CPTemplate) {
+    let onSelect = onSelect
+    CarPlayMainThread.run { onSelect(selectedTemplate) }
+  }
+}
+
+/// The home's tab bar and the list on each tab, which the coordinator keeps current.
+@MainActor
+struct CarPlayHome {
+  let tabBar: CPTabBarTemplate
+  let talk: CPListTemplate
+  let chats: CPListTemplate
+  let jobs: CPListTemplate
+  let voice: CPListTemplate
+
+  /// CarPlay opens a tab bar made root on its first tab, so with Choose a chat first on, Chats
+  /// leads and Browse/End land on it without showing Talk first.
+  static func order(chatsFirst: Bool) -> [CarPlayHomeTab] {
+    chatsFirst ? [.chats, .talk, .jobs, .voice] : CarPlayHomeTab.allCases
+  }
+
+  func templates(chatsFirst: Bool) -> [CPTemplate] {
+    Self.order(chatsFirst: chatsFirst).map { list(for: $0) }
+  }
+
+  func list(for tab: CarPlayHomeTab) -> CPListTemplate {
+    switch tab {
+    case .talk: return talk
+    case .chats: return chats
+    case .jobs: return jobs
+    case .voice: return voice
+    }
+  }
+}
+
+@MainActor
+enum CarPlayBrowseTemplateFactory {
+  /// CarPlay's driving list limit: at most 12 rows per list template.
+  static let maximumListItems = 12
+  static let maximumChats = 11
+
+  @MainActor
+  static var drivingItemCap: Int {
+    let systemLimit = CPListTemplate.maximumItemCount
+    return systemLimit > 0 ? min(systemLimit, maximumListItems) : maximumListItems
+  }
+
+  static func homeTemplate(chatsFirst: Bool = false) -> CarPlayHome {
+    func tab(_ tab: CarPlayHomeTab) -> CPListTemplate {
+      let list = CPListTemplate(title: tab.title, sections: [])
+      list.tabTitle = tab.title
+      list.tabImage = symbolImage(tab.symbol)
+      return list
+    }
+    let talk = tab(.talk)
+    let chats = tab(.chats)
+    let jobs = jobsTemplate(handlers: CarPlayBrowseHandlers())
+    jobs.tabTitle = CarPlayHomeTab.jobs.title
+    jobs.tabImage = symbolImage(CarPlayHomeTab.jobs.symbol)
+    let voice = tab(.voice)
+    let tabs = CarPlayHome.order(chatsFirst: chatsFirst).map { tab -> CPTemplate in
+      switch tab {
+      case .talk: return talk
+      case .chats: return chats
+      case .jobs: return jobs
+      case .voice: return voice
+      }
+    }
+    let tabBar = CPTabBarTemplate(templates: tabs)
+    return CarPlayHome(tabBar: tabBar, talk: talk, chats: chats, jobs: jobs, voice: voice)
+  }
+
+  /// The Talk tab: New voice call and the chat Listen continues, then the shortcuts hint.
+  static func talkSections(
+    continuing chat: AmbleCarPlaySnapshot.Chat?,
+    handlers: CarPlayBrowseHandlers
+  ) -> [CPListSection] {
+    var items = [newVoiceCallItem(handlers: handlers)]
+    if let chat {
+      let item = CPListItem(
+        text: chat.title,
+        detailText: "Continue",
+        image: symbolImage("bubble.left.fill")
+      )
+      item.handler = { _, completion in
+        CarPlayMainThread.run {
+          handlers.openChat(chat)
+          completion()
+        }
+      }
+      items.append(item)
+    }
+    let hint = CPListItem(
+      text: "No shortcuts yet",
+      detailText: "Shortcuts aren't available in Amble yet.",
+      image: symbolImage("bolt.fill")
+    )
+    hint.isEnabled = false
+    return [
+      CPListSection(items: items),
+      CPListSection(items: [hint], header: "Shortcuts", sectionIndexTitle: nil),
+    ]
+  }
+
+  private static func newVoiceCallItem(handlers: CarPlayBrowseHandlers) -> CPListItem {
+    let item = CPListItem(
+      text: "New voice call",
+      detailText: nil,
+      image: symbolImage("plus.bubble.fill")
+    )
+    item.handler = { _, completion in
+      CarPlayMainThread.run {
+        handlers.newCall()
+        completion()
+      }
+    }
+    return item
+  }
+
+  /// The car screen's appearance at connect. Icons start in its colours.
+  static var carStyle: UIUserInterfaceStyle = .unspecified
+
+  /// A list icon that reads on the car's light and dark screens. CarPlay draws a plain SF Symbol
+  /// black whatever its appearance, so the symbol is drawn black and white as bitmaps and both
+  /// go in one image asset, which lets the car swap them when its appearance changes.
+  static func symbolImage(_ name: String) -> UIImage {
+    let light = UITraitCollection(userInterfaceStyle: .light)
+    let dark = UITraitCollection(userInterfaceStyle: .dark)
+    let asset = symbolAssets[name] ?? {
+      let configuration = UIImage.SymbolConfiguration(pointSize: 44)
+      let symbol = UIImage(systemName: name, withConfiguration: configuration)
+        ?? UIImage(systemName: "circle.fill", withConfiguration: configuration) ?? UIImage()
+      let asset = UIImageAsset()
+      asset.register(drawn(symbol, color: .black), with: light)
+      asset.register(drawn(symbol, color: .white), with: dark)
+      symbolAssets[name] = asset
+      return asset
+    }()
+    return asset.image(with: carStyle == .light ? light : dark)
+  }
+
+  private static var symbolAssets: [String: UIImageAsset] = [:]
+
+  private static func drawn(_ symbol: UIImage, color: UIColor) -> UIImage {
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 3
+    let tinted = symbol.withTintColor(color, renderingMode: .alwaysOriginal)
+    return UIGraphicsImageRenderer(size: symbol.size, format: format)
+      .image { _ in tinted.draw(in: CGRect(origin: .zero, size: symbol.size)) }
+      .withRenderingMode(.alwaysOriginal)
+  }
+
+  /// New voice call, then pinned and recent chats. `placeholder` stands in for the chats while
+  /// none are listed because the phone is still loading, signed out or offline. `attachedChatID`
+  /// is the chat Listen talks in, which the list marks like what is playing.
+  static func chatSections(
+    chats: AmbleCarPlaySnapshot,
+    placeholder: String?,
+    attachedChatID: String?,
+    handlers: CarPlayBrowseHandlers
+  ) -> [CPListSection] {
+    var sections = [CPListSection(items: [newVoiceCallItem(handlers: handlers)])]
+    if !chats.pinnedChats.isEmpty {
+      sections.append(
+        CPListSection(
+          items: chatItems(chats.pinnedChats, attachedChatID: attachedChatID, handlers: handlers),
+          header: "Pinned",
+          sectionIndexTitle: nil
+        ))
+    }
+    if !chats.recentChats.isEmpty {
+      sections.append(
+        CPListSection(
+          items: chatItems(chats.recentChats, attachedChatID: attachedChatID, handlers: handlers),
+          header: "Recent",
+          sectionIndexTitle: nil
+        ))
+    }
+    if let placeholder, chats.pinnedChats.isEmpty, chats.recentChats.isEmpty {
+      let waiting = CPListItem(text: placeholder, detailText: nil)
+      waiting.isEnabled = false
+      sections.append(CPListSection(items: [waiting]))
+    }
+    return sections
+  }
+
+  private static func chatItems(
+    _ rows: [AmbleCarPlaySnapshot.Chat],
+    attachedChatID: String?,
+    handlers: CarPlayBrowseHandlers
+  ) -> [CPListItem] {
+    rows.map { row in
+      let item = CPListItem(
+        text: row.title,
+        detailText: row.detail?.isEmpty == false ? row.detail : nil,
+        image: symbolImage("bubble.left.fill")
+      )
+      if row.id == attachedChatID {
+        item.isPlaying = true
+        item.playingIndicatorLocation = .trailing
+      }
+      item.handler = { _, completion in
+        CarPlayMainThread.run {
+          handlers.openChat(row)
+          completion()
+        }
+      }
+      return item
+    }
+  }
+
+  static func jobsTemplate(handlers: CarPlayBrowseHandlers) -> CPListTemplate {
+    let template = CPListTemplate(title: "Voice Jobs", sections: [])
+    template.emptyViewTitleVariants = ["No Voice Jobs"]
+    template.emptyViewSubtitleVariants = ["Voice jobs aren't available in Amble yet."]
+    return template
+  }
+
+  /// The Voice tab: computers, then Bots, capped so total items stay within CarPlay's driving
+  /// limit while keeping the currently selected row visible.
+  static func voiceSections(
+    hosts: [AmbleCarPlaySnapshot.Host],
+    bots: [AmbleCarPlaySnapshot.Bot],
+    selectedHostId: String?,
+    selectedBotId: String?,
+    handlers: CarPlayBrowseHandlers,
+    limit: Int? = nil
+  ) -> [CPListSection] {
+    let cap = max(0, limit ?? drivingItemCap)
+    let hostBudget = hosts.isEmpty
+      ? 0
+      : min(hosts.count, max(1, min(6, cap - (bots.isEmpty ? 0 : 1))))
+    let visibleHosts = visibleIndices(hosts, cap: hostBudget) { $0.id == selectedHostId }
+    let botBudget = max(0, cap - visibleHosts.count)
+    let visibleBots = visibleIndices(bots, cap: botBudget) { $0.id == selectedBotId }
+    var sections: [CPListSection] = []
+    if !visibleHosts.isEmpty {
+      sections.append(
+        CPListSection(
+          items: visibleHosts.map { index in
+            let host = hosts[index]
+            return optionItem(
+              title: host.name,
+              detail: host.online ? "Online" : "Offline",
+              symbol: "desktopcomputer",
+              isSelected: host.id == selectedHostId
+            ) { handlers.selectHost(host.id) }
+          },
+          header: "Computers",
+          sectionIndexTitle: nil
+        ))
+    }
+    if !visibleBots.isEmpty {
+      sections.append(
+        CPListSection(
+          items: visibleBots.map { index in
+            let bot = bots[index]
+            return optionItem(
+              title: bot.name,
+              detail: bot.detail ?? bot.hostName,
+              symbol: "person.crop.circle.fill",
+              isSelected: bot.id == selectedBotId
+            ) { handlers.selectBot(bot.id) }
+          },
+          header: "Bots",
+          sectionIndexTitle: nil
+        ))
+    }
+    return sections
+  }
+
+  private static func visibleIndices<Row>(
+    _ rows: [Row], cap: Int, isSelected: (Row) -> Bool
+  ) -> [Int] {
+    guard cap > 0 else { return [] }
+    if rows.count <= cap { return Array(rows.indices) }
+    var chosen = Array(0..<cap)
+    if let selected = rows.firstIndex(where: isSelected), !chosen.contains(selected) {
+      chosen[cap - 1] = selected
+    }
+    return chosen.sorted()
+  }
+
+  private static func optionItem(
+    title: String,
+    detail: String?,
+    symbol: String,
+    isSelected: Bool,
+    select: @escaping () -> Void
+  ) -> CPListItem {
+    let item = CPListItem(
+      text: title,
+      detailText: detail,
+      image: symbolImage(symbol),
+      accessoryImage: isSelected ? symbolImage("checkmark") : nil,
+      accessoryType: .none
+    )
+    item.handler = { _, completion in
+      CarPlayMainThread.run {
+        select()
+        completion()
+      }
+    }
+    return item
+  }
+}

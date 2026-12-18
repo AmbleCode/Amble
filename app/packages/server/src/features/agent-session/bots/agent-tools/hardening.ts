@@ -152,6 +152,15 @@ export interface ChordsBotHardeningDeps {
   announce(conversationId: string, text: string): Promise<void>;
   /** Writes the call-request label on a Bot's conversation (`request_call`). Absent: no tool. */
   writeCallRequestLabel?(conversationId: string, value: string): Promise<void>;
+  /** Rings the Owner's closed phone for the same request; absent: open apps only. */
+  ringPhone?(input: {
+    requestId: string;
+    expiresAt: number;
+    conversationId: string;
+    agentId: string;
+    botId: string;
+    name: string;
+  }): Promise<void>;
   /**
    * The Bot this computer enrolled a conversation as (the Bots runtime), or null. Absent: only a
    * Coordinator can ask to call.
@@ -550,12 +559,32 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
   }
 
   const writeCallRequestLabel = deps.writeCallRequestLabel;
+  const ringPhone = deps.ringPhone;
   const callRequest = writeCallRequestLabel
     ? new BotCallRequestService({
         authorize: async (callerAgentId) =>
           (await deps.authorize(callerAgentId)) && (await isHostBot(callerAgentId)),
         resolveConversation: (agentId) => deps.resolveConversation(agentId),
         writeLabel: writeCallRequestLabel,
+        ...(ringPhone
+          ? {
+              ring: async ({ requestId, expiresAt, conversationId, agentId }) => {
+                // The phone shows the Bot's name and published id, both host-resolved.
+                const record = (await deps.listBots()).find(
+                  (bot) => bot.agentId === agentId && !bot.archived,
+                );
+                const published = record ? readBotAgentDescriptor(record.labels)?.dotId : null;
+                await ringPhone({
+                  requestId,
+                  expiresAt,
+                  conversationId,
+                  agentId,
+                  botId: published ?? agentId,
+                  name: record?.title?.trim() || "A Bot",
+                });
+              },
+            }
+          : {}),
         notice: (conversationId, text) => (deps.notice ?? deps.announce)(conversationId, text),
         now,
       })

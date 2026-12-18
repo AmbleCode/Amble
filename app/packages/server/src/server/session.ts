@@ -535,6 +535,7 @@ import { HubExecutionController } from "./hub/execution-controller.js";
 import type { HubExecutionAgents } from "./hub/daemon-executions.js";
 import { DownloadTokenStore } from "./file-download/token-store.js";
 import type { PushNotifications } from "./push/index.js";
+import type { VoipRingService } from "./push/voip-ring.js";
 import {
   archivePersistedWorkspaceRecord,
   archiveWorkspaceContents,
@@ -972,6 +973,8 @@ export interface SessionOptions {
     expiresAtMs: number;
   };
   pushNotifications: PushNotifications;
+  /** PushKit tokens for a Bot's incoming call; absent: no incoming call push. */
+  voipRing?: VoipRingService;
   paseoHome: string;
   worktreesRoot?: string;
   agentManager: AgentManager;
@@ -1519,6 +1522,7 @@ export class Session {
   private readonly daemonConfigStore: DaemonConfigStore;
   private readonly sharedConfiguration: SharedConfigurationService;
   private readonly pushNotifications: PushNotifications;
+  private readonly voipRing: VoipRingService | undefined;
   private readonly pluginRuntime: SessionOptions["pluginRuntime"];
   // What worktree setup and teardown commands run through: the plugins' hooks, or none.
   private get commandLifecycle(): NonNullable<SessionOptions["pluginRuntime"]> | null {
@@ -2145,6 +2149,8 @@ export class Session {
       appVersion: string | null;
       activity: ClientActivity | null;
       pushToken: string | null;
+      /** PushKit token for incoming calls, when the phone sent one. */
+      voipToken?: string | null;
       workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
       // Amble notification modes (Mine / All / Off), sent with registration and heartbeats.
       notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
@@ -2392,6 +2398,7 @@ export class Session {
     this.onWorkspaceArchiveUpdate = options.publishWorkspaceArchiveUpdates;
     this.onWorkspaceRecovered = onWorkspaceRecovered ?? null;
     this.pushNotifications = pushNotifications;
+    this.voipRing = options.voipRing;
     this.paseoHome = paseoHome;
     this.messageReceipts = options.messageReceipts;
     this.agentMessages = options.agentMessages;
@@ -3450,6 +3457,7 @@ export class Session {
         appVersion,
         activity: this.clientSources.get(source)?.activity ?? null,
         pushToken: this.clientSources.get(source)?.pushToken ?? null,
+        voipToken: this.clientSources.get(source)?.voipToken ?? null,
         appBadge: this.clientSources.get(source)?.appBadge,
         notificationSound: this.clientSources.get(source)?.notificationSound,
       });
@@ -3815,6 +3823,7 @@ export class Session {
         appVersion: this.appVersion,
         activity: null,
         pushToken: null,
+        voipToken: null,
       };
       this.clientSources.set(source, metadata);
     }
@@ -8632,12 +8641,18 @@ export class Session {
           msg.notificationMode,
           msg.appBadge,
           msg.notificationSound,
+          msg.voipToken,
         );
         return;
       case "push.unregister.request":
         this.pushNotifications.revoke(msg.token);
         if (this.currentClientMetadata().pushToken?.trim() === msg.token.trim()) {
           this.currentClientMetadata().pushToken = null;
+        }
+        // The PushKit token belongs to the same registration; revoke it with the push token.
+        if (this.currentClientMetadata().voipToken) {
+          this.voipRing?.revoke(this.currentClientMetadata().voipToken);
+          this.currentClientMetadata().voipToken = null;
         }
         this.emit({
           type: "push.unregister.response",
@@ -11043,6 +11058,7 @@ export class Session {
     notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode,
     appBadge?: import("@getpaseo/protocol/app-badge").PushAppBadge,
     notificationSound?: import("@getpaseo/protocol/notification-sound").NotificationSoundId,
+    voipToken?: string,
   ): void {
     const metadata = this.currentClientMetadata();
     metadata.pushToken = token;
@@ -11052,6 +11068,15 @@ export class Session {
     metadata.notificationSound = notificationSound;
     if (workspaceNotificationMutes !== undefined)
       metadata.workspaceNotificationMutes = workspaceNotificationMutes;
+    // Only a build with incoming call push sends this; an older or normal phone leaves it out and
+    // its previous token (if any) keeps its lease.
+    if (voipToken !== undefined) {
+      this.voipRing?.register(voipToken, {
+        principalId: this.principalId,
+        clientId: this.clientId,
+      });
+      metadata.voipToken = voipToken;
+    }
     this.renewPushSubscription(metadata, preferences);
     this.sessionLogger.info("Registered push token");
   }

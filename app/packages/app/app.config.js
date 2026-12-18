@@ -166,6 +166,11 @@ export default applyAmbleIdentity({
       // Apple's approval. See docs/agents/wake-on-lan.md.
       entitlements: {
         ...appleAgeAssurance.entitlement,
+        // Apple granted CarPlay voice-based conversation for the production App ID
+        // (net.lyrestudio.lyre). The matching scene is added by with-call-platform.
+        ...(appVariant === "production" && process.env.LYRE_CARPLAY !== "0"
+          ? { "com.apple.developer.carplay-voice-based-conversation": true }
+          : {}),
         ...(process.env.EXPO_PUBLIC_LYRE_DISABLE_REMOTE_WAKE === "1"
           ? {}
           : { "com.apple.developer.networking.multicast": true }),

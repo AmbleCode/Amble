@@ -543,6 +543,7 @@ import { daemonKeyFingerprint, loadOrCreateDaemonKeyPair } from "./daemon-keypai
 import { createRelayRuntime, type RelayRuntime } from "./relay-runtime.js";
 import { admitSecuredRelaySocket } from "./websocket/secure-relay-ingress.js";
 import type { PushNotifications, PushNotificationSender } from "./push/index.js";
+import { VoipRingService, type VoipPushSender } from "./push/voip-ring.js";
 import { getOrCreateServerId } from "./server-id.js";
 import { createChatUnloadWork, type ChatUnloadWork } from "./chat-unload-work.js";
 import { resolveDaemonFoundationVersion, resolveDaemonVersion } from "./daemon-version.js";
@@ -834,6 +835,8 @@ export interface PaseoDaemonConfig {
   log?: PersistedConfig["log"];
   onLifecycleIntent?: (intent: DaemonLifecycleIntent) => void;
   pushNotificationSender?: PushNotificationSender;
+  /** Relay-owned APNs sender for a Bot's incoming call push; absent: open apps ring only. */
+  voipPushSender?: VoipPushSender;
   pushNotifications?: PushNotifications;
   managedProcesses?: ManagedProcessRegistry;
   configReload?: {
@@ -3113,6 +3116,12 @@ async function assemblePaseoDaemon({
     agentStorage,
     logger,
   });
+  // A Bot's request to call may ring a closed phone. The relay supplies the APNs sender; without
+  // one, nothing is pushed and the open-app ring is the only path (see docs and the lane report).
+  const voipRing = new VoipRingService({
+    logger,
+    ...(config.voipPushSender ? { sender: config.voipPushSender } : {}),
+  });
   const hostMemory = new HostMemory(path.join(config.paseoHome, "memory"));
   agentManager.setHostMemory(hostMemory, {
     isOwnerDevice: (principalId) =>
@@ -3251,6 +3260,8 @@ async function assemblePaseoDaemon({
     },
     // ADR-0319: assigned after the reviewed skill authoring host is created below.
     skillAuthoring: () => skillAuthoringService,
+    // `request_call` also rings a closed phone when this build registered a PushKit token.
+    ringPhone: (request) => voipRing.ring(request),
   });
   shareBotChats.bind(isBotChat);
   // Composition has installed Bot admission, the wake observer and the Chords schedule guard.
@@ -4778,6 +4789,7 @@ async function assemblePaseoDaemon({
               config.pushNotifications,
               tunnelManager,
               agentMessageQueueStore,
+              voipRing,
             );
             if (previewTestSecretFile)
               closePreviewTestSession = await mountPreviewTestSession({
