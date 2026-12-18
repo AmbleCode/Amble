@@ -5088,12 +5088,12 @@ fc8004cdffd75be2babe7968791a8249d3bf3399e394b6640a6c90f491e68f6e  app/packages/s
 ab68cdf0fafe283173a82df6b74fddf3ca715b69eb121302fbbc930c5f81db1f  app/packages/server/src/services/change-request-router.ts
 28ab1b0d183684698b9584ee20ddff686fb5f20d4f17302c255658ac99b981de  app/packages/server/src/services/change-request-source.ts
 a625d630c42446c637e38112728118d3a6e07ec1eb049a3faf553590f246bed8  app/packages/server/src/services/forge-cli-command.test.ts
-ca220ce49a9c71bb72eceb0f15d2d229736ef5bc3801c86eb1c56cc09bf9400a  app/packages/server/src/services/forge-cli-command.ts
+963744bda565df76aabca29c78edd126472eb0f5444ab6648de4a31d8c2f487a  app/packages/server/src/services/forge-cli-command.ts
 9efce60b5ccdb16914926ff64f7d4e11e43c9c1cbb0af0317ac2b1c4189dc803  app/packages/server/src/services/forge-registry.test.ts
 300756297c557307860230f6b65fff86dc28849b9079812d60f73b678679d7d1  app/packages/server/src/services/forge-registry.ts
 fd94331b6ac628919fc08624cfd85b50707969ab9771184dbe6e767a540c0d30  app/packages/server/src/services/forge-service.ts
-9a5210f7d4316e08d92b974dab154c079be0e10c7846e2427bcacfea4d58d03d  app/packages/server/src/services/gitea-change-requests.test.ts
-2dd961aa6d8a7efc01c24dfcb4c001d08917c9c3be80af4bbc492749c5a3b5a7  app/packages/server/src/services/gitea-change-requests.ts
+fc973f5cf1077c2420ed5932281886cf3d992786901af78a560ec6e97eff6016  app/packages/server/src/services/gitea-change-requests.test.ts
+e5b770752cb30beaa6671932a2ede31b0fcef02dc70a8e200138145f816ffb27  app/packages/server/src/services/gitea-change-requests.ts
 8531de42d78812ee96c8a1d46ac4c5a91bdc44ae1ad7623191375ac881673dff  app/packages/server/src/services/gitea-checks.ts
 40d51e8e9a0465a6b4332b5e1a30130ca1f46e02fbdd99229ba6b56c2bb684b2  app/packages/server/src/services/gitea-facts.ts
 5e78a93d100767387a2c1e6393ffaf6886a06e975537b912a4ad9ae5eb634d13  app/packages/server/src/services/gitea-service.test.ts
@@ -5102,7 +5102,7 @@ a6c3bacef240f5fdb9c548c8870d699b055a88a2067b31520634fa9012cbc920  app/packages/s
 baa4f2dd127e077279cfc31349f749157b72917d3241e93c88e9539caddbbc85  app/packages/server/src/services/github-facts.ts
 b93a899362f618b69a9cbdcb847392b184dbe4e92e6edd7f98f3450a18eff32c  app/packages/server/src/services/github-repository-search.test.ts
 940320be576b2577ba6e64c2fb616630c13ac1a5b850fe2c2ccffd2f3909564b  app/packages/server/src/services/gitlab-change-requests.test.ts
-a9e02695aaa7854afeda6d71c38b96fa83217f9a98edbe03ab89671fa234fa67  app/packages/server/src/services/gitlab-change-requests.ts
+d6051b9fc4b7a3b619ef598943dbbef81af97f1e3bdab364cc28d17087d15f77  app/packages/server/src/services/gitlab-change-requests.ts
 97b2bfef93ecf36029049214974ac2987f58c733c19320f71b3c2b54ed2f32ff  app/packages/server/src/services/gitlab-facts.ts
 f77540073b812b3664ef38a34434ab80fb60b10d176cb0d1d3b4d1c78752b8ae  app/packages/server/src/tasks/execution-order.test.ts
 1a567c270f93095d059ffe1d437dc5e1d01946fa1e8ab61d6e0c58cdf6106a7a  app/packages/server/src/tasks/execution-order.ts
