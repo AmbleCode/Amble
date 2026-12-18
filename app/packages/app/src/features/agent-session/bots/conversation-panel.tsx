@@ -65,6 +65,8 @@ export interface BotsConversationSelection {
 interface BotsConversationPanelProps {
   headerActions?: ReactNode;
   headerNotice?: ReactNode;
+  /** The computer switcher in the header, replacing its plain computer name when there is one to pick. */
+  computerSelector?: ReactNode;
   selection: BotsConversationSelection;
   active: boolean;
   isCurrent(): boolean;
@@ -154,6 +156,50 @@ function ChatColumn({
           </HideParentReturnContext>
         </PaneFocusProvider>
       </PaneProvider>
+    </View>
+  );
+}
+
+/** The chat's computer in its conversation header, or the plain name when no switcher is given. */
+function ConversationHeaderComputer({
+  computerSelector,
+  compact,
+  computerName,
+}: {
+  computerSelector?: ReactNode;
+  compact: boolean;
+  computerName: string;
+}): ReactNode {
+  if (computerSelector) return computerSelector;
+  if (compact) return null;
+  return (
+    <Text style={[styles.muted, styles.conversationHeaderName]} numberOfLines={1}>
+      {computerName}
+    </Text>
+  );
+}
+
+function ConversationHeader({
+  computerSelector,
+  compact,
+  computerName,
+  headerActions,
+  botSettings,
+}: Pick<BotsConversationPanelProps, "headerActions" | "computerSelector" | "botSettings"> & {
+  compact: boolean;
+  computerName: string;
+}) {
+  return (
+    <View style={styles.conversationHeader}>
+      <ConversationHeaderComputer
+        computerSelector={computerSelector}
+        compact={compact}
+        computerName={computerName}
+      />
+      <View style={[styles.row, styles.conversationHeaderActions]}>
+        {headerActions}
+        {botSettings && <BotSettingsToggle open={botSettings.open} toggle={botSettings.toggle} />}
+      </View>
     </View>
   );
 }
@@ -271,6 +317,7 @@ function BotsWorkspaceConversation({
   openSupportingWorkspace,
   headerActions,
   headerNotice,
+  computerSelector,
   botSettings,
   companion,
   deviceBrowser,
@@ -499,18 +546,13 @@ function BotsWorkspaceConversation({
   );
   return (
     <>
-      <View style={styles.conversationHeader}>
-        {/* Compact layouts drop the computer name (the sidebar shows it) so the controls sit higher. */}
-        {!compact && (
-          <Text style={[styles.muted, styles.conversationHeaderName]} numberOfLines={1}>
-            {computerName}
-          </Text>
-        )}
-        <View style={[styles.row, styles.conversationHeaderActions]}>
-          {headerActions}
-          {botSettings && <BotSettingsToggle open={botSettings.open} toggle={botSettings.toggle} />}
-        </View>
-      </View>
+      <ConversationHeader
+        computerSelector={computerSelector}
+        compact={compact}
+        computerName={computerName}
+        headerActions={headerActions}
+        botSettings={botSettings}
+      />
       {headerNotice && <View style={styles.conversationNotice}>{headerNotice}</View>}
       {showCompanion && !compact ? (
         <TreeRail width={railWidth} onWidthChange={takeover ? ignoreRailResize : setCompanionWidth}>

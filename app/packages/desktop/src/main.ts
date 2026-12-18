@@ -196,6 +196,7 @@ import {
   type BrowserLinkHost,
 } from "./features/browser-access/browser-webviews/link-requests.js";
 import { secureRendererResponse } from "./features/safety/renderer-security/index.js";
+import { setupIsolatedFrames } from "./features/plugin-inventory/isolated-frame/electron.js";
 import {
   bundledAddonsDirectory,
   configuredPluginFolder,
@@ -1000,6 +1001,21 @@ protocol.registerSchemesAsPrivileged([
     privileges: { standard: true, secure: true, supportFetchAPI: true },
   },
 ]);
+const isolatedFrames = setupIsolatedFrames({
+  ipcMain,
+  app,
+  appOrigin: `${APP_SCHEME}://app`,
+  warn: (message) => log.warn(message),
+  guestPreloadPath: path.join(
+    __dirname,
+    "features",
+    "plugin-inventory",
+    "isolated-frame",
+    "guest-preload.js",
+  ),
+});
+// The WebRTC policy of a preview frame's web view must be in force before it first navigates.
+app.on("web-contents-created", (_event, contents) => isolatedFrames.configureGuest(contents));
 
 // ---------------------------------------------------------------------------
 // Window creation
@@ -1132,8 +1148,17 @@ function applyMainWindowWebviewAttachPolicy(input: {
   params: Record<string, string>;
   isAllowedBrowserPartition(partition: string): boolean;
   allowPrivatePreview(params: Record<string, string>): boolean;
+  /** A preview document's own web view: replaces whatever the page asked for, and nothing else runs. */
+  isolatedFrame: {
+    allow(params: Record<string, string>): boolean;
+    configure(webPreferences: Electron.WebPreferences, params: Record<string, string>): void;
+  };
 }): void {
   const { event, webPreferences, params } = input;
+  if (input.isolatedFrame.allow(params)) {
+    input.isolatedFrame.configure(webPreferences, params);
+    return;
+  }
   const ideAttach = isAllowedIdeViewAttach(params);
   if (
     !ideAttach &&
@@ -1257,6 +1282,7 @@ async function createWindow(
       ? new URL(options.initialRoute, `${DEV_SERVER_URL}/`).toString()
       : DEV_SERVER_URL;
   const recovery = desktopRecovery.attachWindow(mainWindow, initialUrl);
+  isolatedFrames.attach(mainWindow.webContents);
 
   const webContentsId = mainWindow.webContents.id;
   const untrackWindow = trackAppWindow(mainWindow, Boolean(options.detachedTabToken));
@@ -1355,9 +1381,14 @@ async function createWindow(
         browserProxy.manager.isAllowedHostPartition(partition),
       allowPrivatePreview: (candidate) =>
         allowPrivatePreviewAttach(mainWindow.webContents.id, candidate),
+      isolatedFrame: {
+        allow: (candidate) => isolatedFrames.allowAttach(mainWindow.webContents.id, candidate),
+        configure: (prefs, candidate) => isolatedFrames.configureAttach(prefs, candidate),
+      },
     });
   });
   mainWindow.webContents.on("did-attach-webview", (_event, contents) => {
+    if (isolatedFrames.isGuest(contents)) return;
     if (isIdeViewGuest(contents)) {
       configureIdeViewGuest(contents);
       return;
@@ -1728,6 +1759,7 @@ async function bootstrap(): Promise<void> {
     pluginFolder,
     ancestors: app.isPackaged ? [`${APP_SCHEME}:`] : [new URL(DEV_SERVER_URL).origin],
   });
+  await isolatedFrames.prepareSessions((partition) => session.fromPartition(partition));
   protocol.handle(APP_SCHEME, (request) => {
     const url = new URL(request.url);
     const addonPage = addonWeb.respond(url);

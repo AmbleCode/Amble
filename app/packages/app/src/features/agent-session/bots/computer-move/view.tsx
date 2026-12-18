@@ -1,5 +1,5 @@
-// The computer selector under a Bot's chat, and the lines that say what a move carries. The list
-// is the one Bot settings use.
+// The computer selector in a Bot's chat header, and the lines that say what a move carries. The
+// list is the one Bot settings use.
 import { useCallback, useMemo, useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -35,13 +35,16 @@ export function ChatComputerSelector({
   const header = useMemo(() => ({ title: t("Computer") }), [t]);
   const label = hosts.find((host) => host.serverId === serverId)?.label ?? t("Choose a computer");
   return (
-    <View style={styles.row}>
+    <View style={styles.header}>
       <Button
         size="sm"
         variant="ghost"
         leftIcon={Monitor}
         onPress={show}
         disabled={disabled}
+        numberOfLines={1}
+        style={styles.headerTrigger}
+        textStyle={styles.headerTriggerText}
         accessibilityLabel={t("Computer: {{name}}", { name: label })}
         testID="bot-chat-computer"
       >
@@ -96,12 +99,14 @@ export function ComputerMoveProblemLine({ message }: { message: string }) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  row: {
+  header: {
     flexDirection: "row",
-    justifyContent: "center",
-    paddingHorizontal: theme.spacing[3],
-    paddingBottom: theme.spacing[2],
+    alignItems: "center",
+    flexShrink: 1,
+    minWidth: 0,
   },
+  headerTrigger: { flexShrink: 1, minWidth: 0, maxWidth: "100%" },
+  headerTriggerText: { flexShrink: 1, minWidth: 0 },
   notice: {
     gap: theme.spacing[1],
     margin: theme.spacing[3],

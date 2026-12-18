@@ -54,7 +54,7 @@
     {
       "id": "terminal-appearance",
       "directory": "app/extensions/terminal-appearance",
-      "version": "0.1.0-preview.2",
+      "version": "0.1.0-preview.3",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -67,6 +67,7 @@
         "README.md",
         "THIRD_PARTY_NOTICES.md",
         "assets/ICONS-LICENSE.txt",
+        "assets/demo/panel.png",
         "assets/icon.png",
         "client/editor.ts",
         "client/ghostty-import.ts",
@@ -84,7 +85,7 @@
     {
       "id": "research-marimo",
       "directory": "app/plugin-examples/research-marimo",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -162,7 +163,7 @@
     {
       "id": "github-panel",
       "directory": "app/extensions/github-panel",
-      "version": "0.1.0-preview.1",
+      "version": "0.1.0-preview.2",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -230,7 +231,7 @@
     {
       "id": "amble-notebooks",
       "directory": "app/extensions/amble-notebooks",
-      "version": "0.1.0-preview.1",
+      "version": "0.1.0-preview.2",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -273,7 +274,7 @@
     {
       "id": "amble-organization",
       "directory": "app/extensions/amble-organization",
-      "version": "0.1.0-preview.1",
+      "version": "0.1.0-preview.2",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE"

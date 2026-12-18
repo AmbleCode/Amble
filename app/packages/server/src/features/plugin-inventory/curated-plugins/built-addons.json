@@ -53,9 +53,9 @@
     "id": "terminal-appearance",
     "category": "plugin",
     "name": "Terminal Appearance",
-    "version": "0.1.0-preview.2",
+    "version": "0.1.0-preview.3",
     "directory": "extensions/terminal-appearance",
-    "releaseTag": "terminal-appearance-v0.1.0-preview.2",
+    "releaseTag": "terminal-appearance-v0.1.0-preview.3",
     "license": "Apache-2.0",
     "summary": "Customize terminal fonts and colors, preview changes and import a Ghostty appearance.",
     "overview": [
@@ -70,7 +70,7 @@
       "Includes material adapted from SilentHacks/paseo-plus (Silent Hacks, Apache-2.0): the Ghostty import and the appearance preview. Amble adds bounded, reviewed imports, strict color and font validation, device-local persistence, searchable font selectors and cross-platform rendering."
     ],
     "status": "source",
-    "reason": "The package download is published; installed-build acceptance is pending.",
+    "reason": "Release 0.1.0-preview.3 is prepared from the current source; the plugin release lane provides its package and checksum. Installed-build acceptance is pending.",
     "requirements": [
       "Requires Amble >=0.1.8-test <0.3.0 or the 0.2.0-test prerelease, foundation >=0.11.2 <0.12.0 and terminal-appearance-v1 on both client and host.",
       "Appearance changes apply to this viewing device, even when the extension is installed on another computer.",
@@ -104,9 +104,9 @@
     "id": "github-panel",
     "category": "plugin",
     "name": "GitHub panel",
-    "version": "0.1.0-preview.1",
+    "version": "0.1.0-preview.2",
     "directory": "extensions/github-panel",
-    "releaseTag": "github-panel-v0.1.0-preview.1",
+    "releaseTag": "github-panel-v0.1.0-preview.2",
     "license": "Apache-2.0",
     "summary": "Worktree changes, history, branches, compare and Git tools in the workspace Explorer.",
     "overview": [
@@ -121,7 +121,7 @@
     ],
     "status": "source",
     "manualSteps": 2,
-    "reason": "Activation plugin: the panel code is bundled in the Amble client until plugin panel hosting ships. The package is prepared as github-panel-v0.1.0-preview.1 and ready to publish; installed-build acceptance is pending.",
+    "reason": "Activation plugin: the panel code is bundled in the Amble client until plugin panel hosting ships. Release 0.1.0-preview.2 is prepared from the current source; installed-build acceptance is pending.",
     "requirements": [
       "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease and a host that supports plugin management and source installation.",
       "Plugins must be enabled on the selected computer. Install, enable and trust review use Settings > Plugins."
@@ -154,14 +154,14 @@
     ],
     "status": "source",
     "manualSteps": 2,
-    "reason": "Activation plugin. The package is prepared as vscodium-ide-0.1.0-preview.1 with release tag vscodium-ide-v0.1.0-preview.1; the tag and download are not published yet, so the existing installed-IDE detection keeps showing the surface until they are.",
+    "reason": "Activation plugin. The package download and release tag vscodium-ide-v0.1.0-preview.1 are published. Amble offers VSCodium when the plugin is enabled or the desktop IDE is already installed; enabling the plugin does not install the IDE.",
     "requirements": [
       "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease and a host that supports plugin management and source installation.",
       "Plugins must be enabled on the selected computer. Install, enable and trust review use Settings > Plugins.",
       "The VSCodium desktop IDE must be installed on the selected computer before the panel can open it."
     ],
     "setup": [
-      "Download the package when it is published, then install its extracted folder through Settings > Plugins on the selected computer. Plugins run trusted code, so review the source first.",
+      "Download the package from this entry, then install its extracted folder through Settings > Plugins on the selected computer. Plugins run trusted code, so review the source first.",
       "Use the existing explicit enablement control. Nothing is installed automatically.",
       "The workspace launcher then offers VSCodium. Without the plugin, an installed VSCodium IDE still shows the surface through the existing detection."
     ],
@@ -171,9 +171,9 @@
     "id": "research-marimo",
     "category": "plugin",
     "name": "marimo Notebooks",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "directory": "plugin-examples/research-marimo",
-    "releaseTag": "research-marimo-v0.1.1",
+    "releaseTag": "research-marimo-v0.1.2",
     "license": "Apache-2.0",
     "summary": "Find reactive Python notebooks and open the marimo editor on the host desktop.",
     "overview": [
@@ -188,8 +188,8 @@
       "Opens the editor from marimo (marimo-team/marimo), an independent project that you install separately. No marimo or Python code is included.",
       "Includes inherited foundation material under Apache-2.0, Copyright (c) 2025-present Mohamed Boudra; the licence text is kept in LICENSE-PASEO.txt. The Amble integration code is covered by the Amble licence."
     ],
-    "status": "held",
-    "reason": "The package download is published; installed Amble acceptance is pending. The editor is limited to the same computer's desktop.",
+    "status": "source",
+    "reason": "Release 0.1.2 is prepared from the Apache-2.0 source; the plugin release lane provides its package and checksum. Installed Amble acceptance is pending. The editor is limited to the same computer's desktop.",
     "requirements": [
       "Requires foundation >=0.11.2 <0.12.0, the public workspace-files API and Owner access.",
       "Install a compatible Python and marimo on the host yourself. The plugin neither installs them nor changes PATH. Paired phones can control notebooks but cannot open this editor."
@@ -763,9 +763,9 @@
     "demoUnavailable": "No demo available yet",
     "id": "amble-notebooks",
     "name": "Amble Notebooks",
-    "version": "0.1.0-preview.1",
+    "version": "0.1.0-preview.2",
     "directory": "extensions/amble-notebooks",
-    "releaseTag": "amble-notebooks-v0.1.0-preview.1",
+    "releaseTag": "amble-notebooks-v0.1.0-preview.2",
     "summary": "Write local Markdown notes in a workspace panel and reference them from your Amble agents.",
     "overview": [
       "A local notebook for thoughts, plans and reference material you want your Amble agents to read. Open it from a workspace's panel picker or Command Center, or use /notebooks in the composer, and keep it beside a conversation.",
@@ -778,7 +778,7 @@
     "credits": [
       "The note model, storage, toolbar and layouts are original Amble code. Markdown parsing uses Marked 16.4.2 (MIT). Memos (usememos/memos, MIT) was reviewed for quiet note organization; no source, assets or styling were copied."
     ],
-    "reason": "Download published as the amble-notebooks-v0.1.0-preview.1 release with a ZIP and checksum. The ZIP carries its one parser dependency (Marked 16.4.2, MIT) vendored, so it installs with no dependency step; both entries were bundled from an extracted copy with no node_modules and the add-on's own 27 tests pass. Installed-host, browser-panel and compact-layout acceptance are pending.",
+    "reason": "Release 0.1.0-preview.2 is prepared from the current source. It carries its one parser dependency (Marked 16.4.2, MIT) vendored, so it installs with no dependency step. Installed-host, browser-panel and compact-layout acceptance are pending.",
     "requirements": [
       "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease. Agent tools require a host advertising Amble extension tools.",
       "Owner access to the selected host is required to install, enable and use it. Notes stay on the selected computer, project and workspace."
@@ -874,9 +874,9 @@
     "demoUnavailable": "No demo available yet",
     "id": "amble-organization",
     "name": "Amble Organization",
-    "version": "0.1.0-preview.1",
+    "version": "0.1.0-preview.2",
     "directory": "extensions/amble-organization",
-    "releaseTag": "amble-organization-v0.1.0-preview.1",
+    "releaseTag": "amble-organization-v0.1.0-preview.2",
     "summary": "Give your Bots a company structure: a CEO, coordinators and workers with goals and advisory budgets.",
     "overview": [
       "Gives your Bots a company structure: one CEO, coordinators under it and workers under them. Each role is an existing Bot, with goals and an advisory monthly token budget per role.",
@@ -889,7 +889,7 @@
     "credits": [
       "Built by Amble. See ADR-0158 for the design."
     ],
-    "reason": "Download published as the amble-organization-v0.1.0-preview.1 release with a ZIP and checksum. The ZIP has no dependencies and was installed and run from an extracted copy with no node_modules; the add-on's own 26 tests pass. Tools were verified on Claude; OpenCode, a real scheduled wake, live usage recording and compact-layout acceptance are pending.",
+    "reason": "Release 0.1.0-preview.2 is prepared from the current source. Tools were verified on Claude; OpenCode, a real scheduled wake, live usage recording and compact-layout acceptance are pending.",
     "requirements": [
       "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease. Agent tools require a host advertising Amble extension tools and a provider with Amble tools enabled.",
       "Owner access to the selected host is required to install, enable and use it. Roles and goals stay on that computer and grant no permissions."
