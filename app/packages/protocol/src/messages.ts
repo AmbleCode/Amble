@@ -3203,6 +3203,8 @@ export const PluginSourceInstallRequestSchema = z.object({
   source: z.string().min(1),
   id: PluginIdSchema.optional(),
   ref: z.string().min(1).optional(),
+  // COMPAT(pluginInstallDisabled): added in v0.2.7; `false` installs a Git or npm plugin turned off.
+  enabled: z.boolean().optional(),
   // COMPAT(plugin-source-path): accepted for v0.7 clients; remove after 2027-09-01.
   pluginPath: z.string().min(1).optional(),
 });
@@ -7281,6 +7283,8 @@ export const ServerInfoStatusPayloadSchema = z
         pluginRegistry: z.boolean().optional(),
         // COMPAT(pluginRegistryScorecards): added in v0.18.2, remove gate after 2027-06-01.
         pluginRegistryScorecards: z.boolean().optional(),
+        // COMPAT(pluginInstallDisabled): added in v0.2.7, remove gate after 2027-12-17.
+        pluginInstallDisabled: z.boolean().optional(),
         // COMPAT(pluginThemes): added in v0.5.0, remove gate after 2027-08-20.
         // A daemon that predates this flag keeps `addTheme` in the server bundle it compiles,
         // so a theme plugin cannot start there at all.
