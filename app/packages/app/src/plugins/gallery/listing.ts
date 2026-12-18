@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginListItem } from "@getpaseo/protocol/messages";
 import {
   pluginFirstMediaImage,

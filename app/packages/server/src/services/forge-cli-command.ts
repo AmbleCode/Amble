@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { access } from "node:fs/promises";
 import { z } from "zod";
 import { findExecutable } from "../executable-resolution/executable-resolution.js";

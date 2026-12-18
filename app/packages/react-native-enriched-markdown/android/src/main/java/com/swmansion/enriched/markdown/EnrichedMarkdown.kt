@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 package com.swmansion.enriched.markdown
 
 import android.content.Context

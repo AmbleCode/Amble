@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ModelInfo, TokenUsageInfo } from "@opencode/client";
 import { describe, expect, test } from "vitest";
 import { OpenCodeV2AgentClient } from "./agent.js";

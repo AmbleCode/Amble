@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ModelRef, OpenCodeEvent, SessionInfo, TokenUsageInfo } from "@opencode/client";
 import type { AgentStreamEvent } from "../../../agent-sdk-types.js";
 import type { V2Api } from "./api.js";

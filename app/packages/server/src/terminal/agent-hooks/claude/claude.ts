@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentHookActivityState, AgentHookProvider } from "../agent-hook-installer.js";
 import { type ClaudeSettings, claudeSettingsFormat } from "./claude-settings.js";
 
