@@ -391,8 +391,10 @@ Amble includes code and images adapted from these projects and changed. Copies o
 OpenBot's mobile app screens and logic at revision
 1b112a31ca066f6e3145ede693f7cc7408a87de9, changed for Amble, are kept under
 app/packages/app/src/features/agent-session/bots/upstream/base/ with the OpenBot MIT
-notice beside them. The three MIT notices are reproduced below. No upstream name, logo
-or brand asset is used as Amble branding.
+notice beside them. Amble's Bot templates
+(app/packages/app/src/features/agent-session/bots/next/bot-templates.ts) adapt OpenBot's
+Bot Templates and are changed for Amble. The three MIT notices are reproduced below. No
+upstream name, logo or brand asset is used as Amble branding.
 
 OPENCLAW — MIT License
 Source: https://github.com/openclaw/openclaw, tag v2026.12.11

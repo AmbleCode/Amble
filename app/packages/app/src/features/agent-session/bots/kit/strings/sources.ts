@@ -543,6 +543,22 @@ export const SOURCES = [
   'No bot is named "{0}". Pick a bot from the list after typing @, or remove the @. Nothing was sent. DOTS_MENTION_UNKNOWN',
   '"{0}" matches {1} bots. Type more of the name. Nothing was sent. DOTS_MENTION_AMBIGUOUS',
   "Add a message after @{0}. Nothing was sent. DOTS_MENTION_EMPTY",
+  // Bot templates in New Bot
+  "Templates",
+  "Browse templates",
+  "Change template",
+  "Start from scratch",
+  "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.",
+  "Business Intelligence",
+  "Plan My Day",
+  "Meeting Briefing",
+  "Status Update",
+  "Deep Research",
+  "Watches competitors and your market, and reports what changed.",
+  "Turns your calendar, tasks and messages into a clear plan for the day.",
+  "Prepares a short briefing before a meeting so you walk in ready.",
+  "Drafts a clear status update from the work you have shared.",
+  "Researches a question across sources and returns cited findings.",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

@@ -622,4 +622,25 @@ export const ko: Readonly<Record<Source, string>> = {
     '"{0}"과(와) 일치하는 Bot이 {1}개입니다. 이름을 더 입력하세요. 전송된 것은 없습니다. DOTS_MENTION_AMBIGUOUS',
   "Add a message after @{0}. Nothing was sent. DOTS_MENTION_EMPTY":
     "@{0} 뒤에 메시지를 입력하세요. 전송된 것은 없습니다. DOTS_MENTION_EMPTY",
+  Templates: "템플릿",
+  "Browse templates": "템플릿 둘러보기",
+  "Change template": "템플릿 변경",
+  "Start from scratch": "처음부터 만들기",
+  "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
+    "템플릿을 선택하면 Bot의 이름, 하는 일, 지침이 채워집니다. 만들기 전에 수정할 수 있습니다.",
+  "Business Intelligence": "비즈니스 인텔리전스",
+  "Plan My Day": "하루 계획",
+  "Meeting Briefing": "회의 브리핑",
+  "Status Update": "상태 업데이트",
+  "Deep Research": "심층 리서치",
+  "Watches competitors and your market, and reports what changed.":
+    "경쟁사와 시장을 지켜보고 달라진 점을 보고합니다.",
+  "Turns your calendar, tasks and messages into a clear plan for the day.":
+    "캘린더, 할 일, 메시지를 바탕으로 오늘의 명확한 계획을 세웁니다.",
+  "Prepares a short briefing before a meeting so you walk in ready.":
+    "회의 전에 짧은 브리핑을 준비해 바로 들어갈 수 있게 합니다.",
+  "Drafts a clear status update from the work you have shared.":
+    "공유한 작업을 바탕으로 명확한 상태 업데이트를 작성합니다.",
+  "Researches a question across sources and returns cited findings.":
+    "여러 출처에서 질문을 조사하고 인용된 결과를 반환합니다.",
 };

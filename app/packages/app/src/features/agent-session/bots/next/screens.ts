@@ -7,7 +7,6 @@ import Connections from "../upstream/base/mobile/app/connections";
 import Bots from "../upstream/base/mobile/app/(tabs)/(bots)/bots";
 import Conversations from "../upstream/base/mobile/app/(tabs)/(conversations)/index";
 import Memory from "../upstream/base/mobile/app/memory";
-import NewBot from "../upstream/base/mobile/app/new-bot";
 import NewConversation from "../upstream/base/mobile/app/new-conversation";
 import Plugins from "../upstream/base/mobile/app/plugins";
 import Routine from "../upstream/base/mobile/app/routine";
@@ -15,11 +14,13 @@ import Routines from "../upstream/base/mobile/app/routines";
 import Skill from "../upstream/base/mobile/app/skill";
 import Skills from "../upstream/base/mobile/app/skills";
 import Notifications from "../upstream/base/mobile/app/(tabs)/(notifications)/notifications";
+import NewBotScreen from "./new-bot-screen";
 
 export const SHARED_SCREENS: Partial<Record<SharedView, ComponentType>> = {
   bots: Bots,
-  // New Bot: a name, what it does and how it should work, naming the Bot the frame started.
-  "new-bot": NewBot,
+  // New Bot: Amble's template-aware form, a name, what it does and how it should work, naming the
+  // Bot the frame started.
+  "new-bot": NewBotScreen,
   // Chats: every chat a Bot has and every team chat (a project's room), newest first, and the
   // choice of whom to talk to for a new one (see `chats.tsx`).
   conversations: Conversations,

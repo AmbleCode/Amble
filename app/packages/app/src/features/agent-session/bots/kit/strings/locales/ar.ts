@@ -612,4 +612,25 @@ export const ar: Readonly<Record<Source, string>> = {
     '"{0}" يطابق {1} من Bots. اكتب جزءاً أكبر من الاسم. لم يُرسَل شيء. DOTS_MENTION_AMBIGUOUS',
   "Add a message after @{0}. Nothing was sent. DOTS_MENTION_EMPTY":
     "أضف رسالة بعد @{0}. لم يُرسَل شيء. DOTS_MENTION_EMPTY",
+  Templates: "القوالب",
+  "Browse templates": "تصفّح القوالب",
+  "Change template": "تغيير القالب",
+  "Start from scratch": "ابدأ من الصفر",
+  "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
+    "اختر قالبًا لملء اسم الـ Bot وما يفعله وتعليماته. يمكنك تعديلها قبل إنشائه.",
+  "Business Intelligence": "ذكاء الأعمال",
+  "Plan My Day": "خطّط يومي",
+  "Meeting Briefing": "إحاطة الاجتماع",
+  "Status Update": "تحديث الحالة",
+  "Deep Research": "بحث معمّق",
+  "Watches competitors and your market, and reports what changed.":
+    "يراقب المنافسين والسوق التي تهمّك، ويخبرك بما تغيّر.",
+  "Turns your calendar, tasks and messages into a clear plan for the day.":
+    "يحوّل تقويمك ومهامك ورسائلك إلى خطة واضحة ليومك.",
+  "Prepares a short briefing before a meeting so you walk in ready.":
+    "يعدّ إحاطة موجزة قبل الاجتماع لتكون مستعدًّا عند حضوره.",
+  "Drafts a clear status update from the work you have shared.":
+    "يصوغ تحديث حالة واضحًا من العمل الذي شاركته.",
+  "Researches a question across sources and returns cited findings.":
+    "يبحث في سؤال عبر المصادر ويعيد نتائج موثّقة بالمصادر.",
 };
