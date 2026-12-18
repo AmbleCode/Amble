@@ -39,6 +39,7 @@ import type { WorkspaceGitService } from "./workspace-git-service.js";
 import { runWithRepositoryRoot } from "../utils/git-repository-discovery.js";
 import { runGitCommand, runWithGitCommandPriority } from "../utils/run-git-command.js";
 import { setPaseoWorktreeUntrustedSource } from "../utils/worktree-metadata.js";
+import { assertWorktreeDiskSpace } from "../utils/worktree-disk-space.js";
 
 import type { UntrustedWorkspaceSource } from "./workspace-automation-gate.js";
 
@@ -59,6 +60,8 @@ export interface CreateWorktreeCoreInput {
   paseoHome?: string;
   worktreesRoot?: string;
   worktreeDirectory?: string;
+  /** The person chose to continue when the destination volume is nearly full. */
+  allowLowDisk?: boolean;
 }
 
 export interface CreateWorktreeCoreDeps {
@@ -161,6 +164,10 @@ async function createWorktreeAtRepositoryRoot(
   const originalUntrustedSource = worktreeUntrustedSource(intent);
   normalizedSlug = validateWorktreeSlug(transformed.slug);
   intent = creationIntentFromRequest(transformed, intent);
+  await assertWorktreeDiskSpace({
+    path: transformed.path,
+    allowLowDisk: input.allowLowDisk,
+  });
   const untrustedSource =
     originalUntrustedSource ??
     worktreeUntrustedSource(intent) ??

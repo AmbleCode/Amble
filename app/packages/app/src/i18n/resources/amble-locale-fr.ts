@@ -15,6 +15,9 @@ import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
 import { suggestedRepliesResources } from "./suggested-replies";
+import { promptSuggestionsResources } from "./prompt-suggestions";
+import { restartRecoveryResources } from "./restart-recovery";
+import { turnWorkLogResources } from "./turn-work-log";
 import { promptCacheResources } from "./prompt-cache";
 import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
@@ -66,6 +69,9 @@ export const frLocalePorted = {
   chatExport: chatExportResources["fr"],
   quotes: quotesResources["fr"],
   suggestedReplies: suggestedRepliesResources["fr"],
+  promptSuggestions: promptSuggestionsResources["fr"],
+  restartRecovery: restartRecoveryResources["fr"],
+  turnWorkLog: turnWorkLogResources["fr"],
   promptCache: promptCacheResources["fr"],
   draftGuesses: draftGuessesResources["fr"],
   activityAnswer: activityAnswerResources["fr"],
@@ -2441,6 +2447,8 @@ export const frLocalePorted = {
     errors: {
       hostDisconnected: "L’hôte n’est pas connecté",
       createWorktreeFailed: "Impossible de créer le worktree",
+      lowDiskBlocked: "Pas assez d?espace disque libre pour un nouveau worktree. Lib?rez de l?espace ou cr?ez-le quand m?me.",
+      createAnyway: "Cr?er quand m?me",
       composerStateRequired: "L’état de la zone de saisie est requis",
       selectModel: "Sélectionnez un modèle",
     },

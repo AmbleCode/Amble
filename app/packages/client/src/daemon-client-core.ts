@@ -728,6 +728,7 @@ export interface CreatePaseoWorktreeInput extends Pick<
   | "action"
   | "checkoutSource"
   | "githubPrNumber"
+  | "allowLowDisk"
 > {}
 
 type CheckoutStatusPayload = CheckoutStatusResponse["payload"];
@@ -6607,6 +6608,7 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(input.action !== undefined ? { action: input.action } : {}),
         ...(input.checkoutSource !== undefined ? { checkoutSource: input.checkoutSource } : {}),
         ...(input.githubPrNumber !== undefined ? { githubPrNumber: input.githubPrNumber } : {}),
+        ...(input.allowLowDisk === true ? { allowLowDisk: true } : {}),
       },
       responseType: "create_paseo_worktree_response",
       // Every daemon stage (before hooks, shared 120s manager budget, Git, after hooks) enforces

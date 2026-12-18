@@ -408,6 +408,31 @@ describe("ProviderOverrideSchema", () => {
     expect(parsed.order).toBe(2);
   });
 
+  test("accepts OpenRouter provider routing with per-model overrides", () => {
+    const parsed = ProviderOverrideSchema.parse({
+      extends: "pi",
+      env: { OPENROUTER_API_KEY: "secret" },
+      openRouterRouting: {
+        sort: { by: "throughput", partition: "model" },
+        only: ["anthropic", "amazon-bedrock"],
+        ignore: ["friendli"],
+        order: ["anthropic", "amazon-bedrock"],
+        require_parameters: true,
+        data_collection: "deny",
+        models: { "openrouter/anthropic/claude-sonnet-4.5": { data_collection: "deny" } },
+      },
+    });
+    expect(parsed.openRouterRouting).toEqual({
+      sort: { by: "throughput", partition: "model" },
+      only: ["anthropic", "amazon-bedrock"],
+      ignore: ["friendli"],
+      order: ["anthropic", "amazon-bedrock"],
+      require_parameters: true,
+      data_collection: "deny",
+      models: { "openrouter/anthropic/claude-sonnet-4.5": { data_collection: "deny" } },
+    });
+  });
+
   test("accepts models with thinking options", () => {
     const parsed = ProviderOverrideSchema.parse({
       models: [

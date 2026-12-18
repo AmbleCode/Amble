@@ -370,10 +370,7 @@ import { toNodeHandler } from "@modelcontextprotocol/node";
 import type { Logger } from "pino";
 import { migrateLegacyBotsData } from "../features/agent-session/bots/legacy-data-migration.js";
 import { createBotsComposition } from "../features/agent-session/bots/composition/index.js";
-import {
-  agentsAtWork,
-  moveBotFoldersAtStartup,
-} from "../features/agent-session/bots/folder-move/index.js";
+import { moveBotFoldersAtStartup } from "../features/agent-session/bots/folder-move/index.js";
 import { createHostMessageReactions } from "../features/agent-session/message-reactions/index.js";
 import {
   chatArtifactsSchema,
@@ -2414,7 +2411,25 @@ async function assemblePaseoDaemon({
     },
     report: (agentId, err) => logger.error({ agentId, err }, "Agent restart recovery failed"),
   });
-  const atWorkWhenStopped = await agentsAtWork(agentStorage);
+  // Read before restart recovery closes running records: a cut-off turn still belongs in the
+  // notice and in the Bots folder move guard.
+  const atWorkRecords = (await agentStorage.listAll()).filter(
+    (record) =>
+      !record.archivedAt &&
+      (record.lastStatus === "running" || record.lastStatus === "initializing"),
+  );
+  const atWorkWhenStopped = new Set(atWorkRecords.map((record) => record.id));
+  const restartRecoveryNotice =
+    atWorkRecords.length > 0
+      ? {
+          recoveredAt: new Date().toISOString(),
+          total: atWorkRecords.length,
+          agents: atWorkRecords.slice(0, 20).map((record) => ({
+            id: record.id,
+            title: (record.title ?? "").trim().slice(0, 300),
+          })),
+        }
+      : undefined;
   await restartRecovery.prepareStartup();
   logger.info({ elapsed: elapsed() }, "Agent storage initialized");
   await bootstrapWorkspaceRegistries({
@@ -4865,6 +4880,7 @@ async function assemblePaseoDaemon({
                 relayConfig: dependencies.serverFeatureOverrides?.relayConfig,
                 lockedHost,
                 recoveredDatabase,
+                restartRecovery: restartRecoveryNotice,
                 webAccess,
                 computerUse,
                 messageReactions,

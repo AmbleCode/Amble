@@ -13,16 +13,16 @@ interface SuggestedRepliesClient {
   ): Promise<unknown>;
 }
 
-interface SettledReply {
+export interface SettledAssistantReply {
   id: string;
   text: string;
 }
 
-function selectSettledAssistantReply(
+export function selectSettledAssistantReply(
   state: ReturnType<typeof useSessionStore.getState>,
   serverId: string,
   agentId: string,
-): SettledReply | null {
+): SettledAssistantReply | null {
   const session = state.sessions[serverId];
   const agent = session?.agents.get(agentId) ?? session?.agentDetails.get(agentId);
   if (!session || !agent) return null;

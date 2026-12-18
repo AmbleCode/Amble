@@ -15,6 +15,9 @@ import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
 import { suggestedRepliesResources } from "./suggested-replies";
+import { promptSuggestionsResources } from "./prompt-suggestions";
+import { restartRecoveryResources } from "./restart-recovery";
+import { turnWorkLogResources } from "./turn-work-log";
 import { promptCacheResources } from "./prompt-cache";
 import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
@@ -66,6 +69,9 @@ export const jaLocalePorted = {
   chatExport: chatExportResources["ja"],
   quotes: quotesResources["ja"],
   suggestedReplies: suggestedRepliesResources["ja"],
+  promptSuggestions: promptSuggestionsResources["ja"],
+  restartRecovery: restartRecoveryResources["ja"],
+  turnWorkLog: turnWorkLogResources["ja"],
   promptCache: promptCacheResources["ja"],
   draftGuesses: draftGuessesResources["ja"],
   activityAnswer: activityAnswerResources["ja"],
@@ -2827,6 +2833,8 @@ export const jaLocalePorted = {
     errors: {
       hostDisconnected: "ホストが接続されていません",
       createWorktreeFailed: "ワークツリーの作成に失敗しました",
+      lowDiskBlocked: "???????????????????????????????????????????????????????",
+      createAnyway: "??????",
       composerStateRequired: "コンポーザーの状態が必要です",
       selectModel: "モデルを選択してください",
     },

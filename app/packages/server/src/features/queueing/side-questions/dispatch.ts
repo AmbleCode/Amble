@@ -3,6 +3,7 @@ import { BusyBehaviorSchema } from "./preferences.js";
 import { parseSideQuestion } from "./commands.js";
 import { isSuggestedRepliesRequest } from "../suggested-replies/index.js";
 import { parseDraftGuessesRequest } from "../draft-guesses/index.js";
+import { isPromptSuggestionsRequest } from "../prompt-suggestions/index.js";
 import {
   prepareAgentMessage,
   type AgentPromptSource,
@@ -31,6 +32,7 @@ export function shouldDispatchAgentAssist(params: SendPromptToAgentParams): bool
   )
     return true;
   if (isSuggestedRepliesRequest(params.prompt)) return true;
+  if (isPromptSuggestionsRequest(params.prompt)) return true;
   const run = params.runOptions;
   return Boolean(
     params.agentManager.agentAssists?.hasBusyPreferences &&
@@ -66,6 +68,24 @@ export async function dispatchAgentAssist(
   if (isSuggestedRepliesRequest(params.prompt)) {
     await assertAuthority();
     const result = await params.agentManager.agentAssists.suggestReplies(
+      params.agentId,
+      params.runOptions,
+      promptSourceAgentId(params.source),
+      params.signal,
+    );
+    params.onDispatch?.("out_of_band");
+    return {
+      handled: true,
+      result: {
+        disposition: "out_of_band",
+        answer: result.answer,
+        assertOutputCurrent: result.assertCurrent,
+      },
+    };
+  }
+  if (isPromptSuggestionsRequest(params.prompt)) {
+    await assertAuthority();
+    const result = await params.agentManager.agentAssists.suggestPrompt(
       params.agentId,
       params.runOptions,
       promptSourceAgentId(params.source),

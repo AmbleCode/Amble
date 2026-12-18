@@ -1614,6 +1614,8 @@ export const ptBR: TranslationResources = {
     errors: {
       hostDisconnected: "Host não está conectado",
       createWorktreeFailed: "Falha ao criar worktree",
+      lowDiskBlocked: "N?o h? espa?o livre suficiente em disco para um novo worktree. Libere espa?o ou crie mesmo assim.",
+      createAnyway: "Criar mesmo assim",
       composerStateRequired: "O estado do composer é obrigatório",
       selectModel: "Selecione um modelo",
       branchInProjectDirectory:

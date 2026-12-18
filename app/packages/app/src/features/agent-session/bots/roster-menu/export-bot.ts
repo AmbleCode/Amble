@@ -1,6 +1,15 @@
 import { BOT_IMPORT_MAX_BYTES } from "@getpaseo/protocol/bot-import";
+import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
 import { saveFileToDevice } from "@/features/file-previews/device-file-save";
-import { requestBotsKnowledge, supportsBotsKnowledge } from "../host-capabilities";
+import {
+  requestBotsConnections,
+  requestBotRunSchedule,
+  requestBotsKnowledge,
+  supportsBotsConnections,
+  supportsBotsKnowledge,
+  supportsBotsRuntime,
+} from "../host-capabilities";
+import { botRunSchedules } from "../run-schedule";
 import type { Dot, DotsData } from "../model";
 
 /** A bot package is a small hand-readable note, never a backup of grants or bindings. */
@@ -69,6 +78,28 @@ export function botExportMarkdown(dot: Pick<Dot, "name" | "instructions">): stri
 export interface BotShareContents {
   skills?: Array<{ name: string; content?: string }>;
   memory?: Array<{ title: string; text: string }>;
+  runSchedule?: BotRunSchedule;
+  connections?: Array<{ provider: string; name?: string }>;
+}
+
+function shareSchedules(runSchedule: BotRunSchedule | undefined) {
+  if (!runSchedule || runSchedule.type === "off") return [];
+  if (runSchedule.type === "hourly") return [{ name: "Run schedule", cron: "0 * * * *" }];
+  return [
+    {
+      name: "Run schedule",
+      cron: runSchedule.expression,
+      ...(runSchedule.timezone ? { timezone: runSchedule.timezone } : {}),
+    },
+  ];
+}
+
+function shareLook(dot: Dot) {
+  const look = {
+    ...(dot.avatar?.emoji ? { avatarEmoji: dot.avatar.emoji } : {}),
+    ...(dot.avatar?.color ? { avatarColor: dot.avatar.color } : {}),
+  };
+  return Object.keys(look).length > 0 ? look : undefined;
 }
 
 function cleanSkills(contents?: BotShareContents) {
@@ -115,6 +146,7 @@ export function botSharePackage(
     instructions: redactSecrets(dot.instructions.trim()).slice(0, 16_000),
     ...(dot.identity ? { identity: redactSecrets(dot.identity.trim()).slice(0, 2000) } : {}),
     ...(dot.mascot ? { mascot: dot.mascot.slice(0, 200) } : {}),
+    ...(shareLook(dot) ? { look: shareLook(dot) } : {}),
   };
   const team = (data?.projects ?? [])
     .filter((project) => project.dotIds.includes(dot.id))
@@ -133,10 +165,25 @@ export function botSharePackage(
     title: redactSecrets(row.title).slice(0, 160),
     text: redactSecrets(row.text).slice(0, 4000),
   }));
-  const toolSettings = dot.policy ? { policy: { ...dot.policy } } : undefined;
+  const schedules = shareSchedules(contents?.runSchedule);
+  const connections = (contents?.connections ?? [])
+    .slice(0, 32)
+    .map((connection) => ({
+      provider: redactSecrets(connection.provider.trim()).slice(0, 120),
+      ...(connection.name ? { name: redactSecrets(connection.name.trim()).slice(0, 160) } : {}),
+    }))
+    .filter((connection) => connection.provider.length > 0);
+  const toolSettings =
+    dot.policy || connections.length
+      ? {
+          ...(dot.policy ? { policy: { ...dot.policy } } : {}),
+          ...(connections.length ? { connections } : {}),
+        }
+      : undefined;
   const pkg = {
     schema: "amble.bot-package/2" as const,
     bot,
+    ...(schedules.length ? { schedules } : {}),
     ...(team.length ? { team } : {}),
     ...(skills.length ? { skills } : {}),
     ...(toolSettings ? { toolSettings } : {}),
@@ -156,40 +203,69 @@ async function hostShareContents(
   const chat = data?.chats
     .filter((row) => row.dotId === dot.id && row.serverId && row.agentId)
     .sort((a, b) => b.createdAt - a.createdAt)[0];
-  if (!chat?.serverId || !chat.agentId || !supportsBotsKnowledge(chat.serverId))
-    return { skills: [], memory: [] };
-  const serverId = chat.serverId;
-  const agentId = chat.agentId;
-  const snapshot = await requestBotsKnowledge(serverId, {
-    action: "snapshot",
-    agentId,
-  }).catch(() => null);
-  const memory =
-    snapshot?.type === "snapshot"
-      ? snapshot.snapshot.memories
-          .filter((row) => !row.deleted && row.origin.dotId === dot.id)
-          .map((row) => ({ title: row.title, text: row.text }))
-      : [];
-  const listed = await requestBotsKnowledge(serverId, {
-    action: "list_skills",
-    agentId,
-  }).catch(() => null);
-  const skills: Array<{ name: string; content?: string }> = [];
-  if (listed?.type === "skills") {
-    for (const skill of listed.skills.slice(0, 32)) {
-      const detail = await requestBotsKnowledge(serverId, {
-        action: "read_skill",
-        agentId,
-        skillId: skill.id,
-        ...(skill.projectId ? { projectId: skill.projectId } : {}),
-      }).catch(() => null);
-      skills.push({
-        name: skill.name || skill.id,
-        ...(detail?.type === "skill" ? { content: detail.skill.content } : {}),
-      });
+  const localSchedule = await botRunSchedules.load(dot.id).catch(() => null);
+  let runSchedule = localSchedule?.runSchedule;
+  let connections: Array<{ provider: string }> = [];
+  if (chat?.serverId && chat.agentId && supportsBotsKnowledge(chat.serverId)) {
+    const serverId = chat.serverId;
+    const agentId = chat.agentId;
+    if (supportsBotsRuntime(serverId)) {
+      runSchedule =
+        (await requestBotRunSchedule(serverId, dot.id).catch(() => null)) ?? runSchedule;
     }
+    if (chat.workspaceId && supportsBotsConnections(serverId)) {
+      const snapshot = await requestBotsConnections(serverId, {
+        action: "snapshot",
+        target: { agentId, dotId: dot.id, workspaceId: chat.workspaceId },
+      }).catch(() => null);
+      if (snapshot?.type === "snapshot") {
+        connections = snapshot.snapshot.servers
+          .filter((server) => server.enabled)
+          .slice(0, 32)
+          .map((server) => ({ provider: server.name }));
+      }
+    }
+    const snapshot = await requestBotsKnowledge(serverId, {
+      action: "snapshot",
+      agentId,
+    }).catch(() => null);
+    const memory =
+      snapshot?.type === "snapshot"
+        ? snapshot.snapshot.memories
+            .filter((row) => !row.deleted && row.origin.dotId === dot.id)
+            .map((row) => ({ title: row.title, text: row.text }))
+        : [];
+    const listed = await requestBotsKnowledge(serverId, {
+      action: "list_skills",
+      agentId,
+    }).catch(() => null);
+    const skills: Array<{ name: string; content?: string }> = [];
+    if (listed?.type === "skills") {
+      for (const skill of listed.skills.slice(0, 32)) {
+        const detail = await requestBotsKnowledge(serverId, {
+          action: "read_skill",
+          agentId,
+          skillId: skill.id,
+          ...(skill.projectId ? { projectId: skill.projectId } : {}),
+        }).catch(() => null);
+        skills.push({
+          name: skill.name || skill.id,
+          ...(detail?.type === "skill" ? { content: detail.skill.content } : {}),
+        });
+      }
+    }
+    return {
+      skills,
+      memory,
+      ...(runSchedule ? { runSchedule } : {}),
+      ...(connections.length ? { connections } : {}),
+    };
   }
-  return { skills, memory };
+  return {
+    skills: [],
+    memory: [],
+    ...(runSchedule ? { runSchedule } : {}),
+  };
 }
 
 export async function exportBotPackage(

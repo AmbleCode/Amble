@@ -157,6 +157,8 @@ export interface AppSettings {
   chatOutlineEnabled: boolean;
   /** Device-local: show suggested replies after a settled answer (one small model call per answer). */
   suggestedRepliesEnabled: boolean;
+  /** Device-local: after a settled answer, show ghost text for the next prompt and complete past prompts inline. Replaces suggested-reply chips while on. */
+  promptSuggestionsEnabled: boolean;
   /** Device-local: show whether the chat's prompt cache is still warm beside the context meter. */
   promptCacheMark: boolean;
   /** Device-local: predict short continuations and message completions when pausing mid-draft. */
@@ -245,6 +247,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   chatDisplay: "collapseTurns",
   chatOutlineEnabled: true,
   suggestedRepliesEnabled: true,
+  promptSuggestionsEnabled: false,
   promptCacheMark: true,
   draftGuessesEnabled: false,
   draftGuessesDelayMs: DEFAULT_DRAFT_PAUSE_DELAY_MS,
@@ -386,6 +389,7 @@ const StoredAppSettingsSchema = z
     compactToolCalls: z.boolean().optional().catch(undefined),
     chatOutlineEnabled: z.boolean().catch(true),
     suggestedRepliesEnabled: z.boolean().catch(true),
+    promptSuggestionsEnabled: z.boolean().catch(false),
     promptCacheMark: z.boolean().catch(true),
     draftGuessesEnabled: z.boolean().catch(false),
     draftGuessesDelayMs: z

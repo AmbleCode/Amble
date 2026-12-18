@@ -12,6 +12,7 @@ import { VoiceMessageBar, VoiceMessageButton, useVoiceMessage } from "@/features
 import { SuggestedRepliesRow, useSuggestedReplies } from "@/features/suggested-replies";
 import { PromptCacheChip } from "@/features/prompt-cache";
 import { DraftGuessesRow, useDraftGuesses } from "@/features/draft-guesses";
+import { findPromptHistoryCompletion, usePromptSuggestion } from "@/features/prompt-suggestions";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { useStore } from "zustand";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
@@ -1522,6 +1523,11 @@ function ComposerContentImpl({
     () => textSource.getSnapshot().trim().length > 0,
     () => textSource.getSnapshot().trim().length > 0,
   );
+  const inputDraft = useSyncExternalStore(
+    textSource.subscribe,
+    textSource.getSnapshot,
+    textSource.getSnapshot,
+  );
   const { commands: providerCommands } = useAgentCommandsQuery({
     serverId,
     agentId,
@@ -1582,6 +1588,7 @@ function ComposerContentImpl({
     ],
   );
   const cursor = useMemo(() => createStore<number>(() => 0), []);
+  const caretIndex = useStore(cursor);
   const cursorPublication = useMemo(
     () => new AfterPaintPublication<number>((position) => cursor.setState(position)),
     [cursor],
@@ -2286,10 +2293,15 @@ function ComposerContentImpl({
       if (draft.trim()) replaceUserInput(draft);
     },
   });
+  const promptSuggestionsSupported = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.promptSuggestions === true,
+  );
+  const promptSuggestionsEnabled =
+    appSettings.promptSuggestionsEnabled && promptSuggestionsSupported;
   const suggestedReplies = useSuggestedReplies({
     serverId,
     agentId,
-    enabled: appSettings.suggestedRepliesEnabled,
+    enabled: appSettings.suggestedRepliesEnabled && !promptSuggestionsEnabled,
     client,
   });
   const draftGuessesBlocked =
@@ -2307,6 +2319,56 @@ function ComposerContentImpl({
     textSource,
     client,
   });
+  const promptSuggestion = usePromptSuggestion({
+    serverId,
+    agentId,
+    enabled: promptSuggestionsEnabled,
+    blocked: draftGuessesBlocked || appSettings.draftGuessesEnabled,
+    client,
+  });
+  const historyCompletion = useMemo(
+    () =>
+      !promptSuggestionsEnabled || draftGuessesBlocked || caretIndex !== inputDraft.length
+        ? null
+        : findPromptHistoryCompletion(
+            inputDraft,
+            selectAgentSentMessages(useSessionStore.getState().sessions[serverId], agentId),
+          ),
+    [agentId, caretIndex, draftGuessesBlocked, inputDraft, promptSuggestionsEnabled, serverId],
+  );
+  const ghostSuggestionText =
+    promptSuggestionsEnabled && !draftGuessesBlocked && inputDraft.length === 0
+      ? promptSuggestion.suggestion
+      : null;
+  const ghostSuffix = ghostSuggestionText ?? historyCompletion;
+  const ghostKind = ghostSuggestionText
+    ? "suggestion"
+    : historyCompletion
+      ? "completion"
+      : undefined;
+  const acceptGhost = useCallback(() => {
+    if (ghostSuggestionText) {
+      promptSuggestion.accept();
+      replaceUserInput(ghostSuggestionText, {
+        start: ghostSuggestionText.length,
+        end: ghostSuggestionText.length,
+      });
+      focusInput();
+      return;
+    }
+    if (historyCompletion && inputDraft) {
+      const completed = inputDraft + historyCompletion;
+      replaceUserInput(completed, { start: completed.length, end: completed.length });
+      focusInput();
+    }
+  }, [
+    focusInput,
+    ghostSuggestionText,
+    historyCompletion,
+    inputDraft,
+    promptSuggestion,
+    replaceUserInput,
+  ]);
 
   // Mode 1 is not a second submission route: it reuses this path with the multitask framing
   // and, when the run chose different helper models, the framing that carries them.
@@ -3149,6 +3211,21 @@ function ComposerContentImpl({
   const handleCommandKeyPress = useCallback(
     (event: ComposerKeyPressEvent) => {
       if (autocompleteRef.current?.onKeyPress(event)) return true;
+      if (ghostSuffix) {
+        if (event.key === "Escape" && ghostSuggestionText) {
+          event.preventDefault();
+          promptSuggestion.dismiss();
+          return true;
+        }
+        const atEnd =
+          event.input.selection.start === event.input.selection.end &&
+          event.input.selection.start === event.input.text.length;
+        if (atEnd && !event.hasModifier && (event.key === "Tab" || event.key === "ArrowRight")) {
+          event.preventDefault();
+          acceptGhost();
+          return true;
+        }
+      }
       if (isPromptSearchShortcut(event)) {
         if (!recentPromptsController.canOpen) return false;
         event.preventDefault();
@@ -3165,8 +3242,12 @@ function ComposerContentImpl({
       return true;
     },
     [
+      acceptGhost,
       agentId,
+      ghostSuggestionText,
+      ghostSuffix,
       openRecentPrompts,
+      promptSuggestion,
       recall,
       recentPromptsController.canOpen,
       replaceUserInput,
@@ -3766,6 +3847,14 @@ function ComposerContentImpl({
                   client={client}
                   isReadyForDictation={isDictationReady}
                   placeholder={messagePlaceholder}
+                  ghostSuffix={ghostSuffix ?? undefined}
+                  ghostKind={ghostKind}
+                  onGhostAccept={acceptGhost}
+                  ghostAccessibilityLabel={
+                    ghostKind === "suggestion" && ghostSuffix
+                      ? t("promptSuggestions.acceptLabel", { suggestion: ghostSuffix })
+                      : undefined
+                  }
                   autoFocus={messageInputAutoFocus}
                   autoFocusKey={`${serverId}:${agentId}:${autoFocusKey ?? ""}`}
                   disabled={isSubmitLoading}

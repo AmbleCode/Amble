@@ -4786,6 +4786,8 @@ export const CreatePaseoWorktreeRequestSchema = z.object({
   // checkoutSource shipped in v0.2.0-beta.1. Remove after 2027-01-17 once the
   // supported client floor is >= v0.2.0.
   githubPrNumber: z.number().int().positive().optional(),
+  // COMPAT(allowLowDisk): added 2026-12-18; retry after a low-disk refusal.
+  allowLowDisk: z.boolean().optional(),
   requestId: z.string(),
 });
 
@@ -4936,6 +4938,8 @@ export const WorkspaceCreateRequestSchema = z.object({
       // the supported client floor is >= v0.2.0.
       githubPrNumber: z.number().int().positive().optional(),
       worktreeSlug: z.string().optional(),
+      // COMPAT(allowLowDisk): added 2026-12-18; older hosts ignore the retry and refuse low disk.
+      allowLowDisk: z.boolean().optional(),
     }),
   ]),
 });
@@ -6461,6 +6465,25 @@ export const RecoveredDatabaseNoticeSchema = z
   .strict();
 export type RecoveredDatabaseNotice = z.infer<typeof RecoveredDatabaseNoticeSchema>;
 
+/** Chats that were working when the host last stopped; shown once after an unexpected restart. */
+export const RestartRecoveryNoticeSchema = z
+  .object({
+    recoveredAt: z.string().min(1).max(40),
+    total: z.number().int().nonnegative(),
+    agents: z
+      .array(
+        z
+          .object({
+            id: z.string().min(1).max(200),
+            title: z.string().max(300),
+          })
+          .strict(),
+      )
+      .max(50),
+  })
+  .strict();
+export type RestartRecoveryNotice = z.infer<typeof RestartRecoveryNoticeSchema>;
+
 export const ServerInfoStatusPayloadSchema = z
   .object({
     status: z.literal("server_info"),
@@ -6501,6 +6524,10 @@ export const ServerInfoStatusPayloadSchema = z
     // parsing. Present only after this daemon replaced an unreadable host database; sent to managing
     // sessions only because it names a folder. Remove the optional parsing after 2027-12-07.
     recoveredDatabase: RecoveredDatabaseNoticeSchema.optional(),
+    // COMPAT(restartRecovery): added 2026-12-18, optional so older daemons and clients keep parsing.
+    // Names chats working when the host last stopped; sent to managing sessions only.
+    // Remove the optional parsing after 2027-12-18.
+    restartRecovery: RestartRecoveryNoticeSchema.optional(),
     // COMPAT(studioLocalPreview): authenticated public metadata; the fixed IPC
     // route still requires a fresh target-bound proof. Older hosts omit it.
     studioLocalPreview: z
@@ -7084,6 +7111,8 @@ export const ServerInfoStatusPayloadSchema = z
         suggestedReplies: z.boolean().optional(),
         // COMPAT(draftGuesses): added 2026-12-17; /guess-draft replies ride send_agent_message_response.sideAnswer. Remove gate after 2027-12-17.
         draftGuesses: z.boolean().optional(),
+        // COMPAT(promptSuggestions): added 2026-12-18; /suggest-prompt answers out of band. Remove gate after 2027-12-18.
+        promptSuggestions: z.boolean().optional(),
         // COMPAT(screenAsk): added 2026-12-13; remove gate after 2027-12-13.
         screenAsk: z.boolean().optional(),
         temporaryContainers: z.boolean().optional(),

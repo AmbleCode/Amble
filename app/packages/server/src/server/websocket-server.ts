@@ -138,6 +138,7 @@ import {
 } from "./daemon-config-store.js";
 import {
   type RecoveredDatabaseNotice,
+  type RestartRecoveryNotice,
   type ServerInfoStatusPayload,
   type ScriptStatusUpdateMessage,
   type SessionOutboundMessage,
@@ -403,6 +404,8 @@ interface WebSocketServerConfig {
   storageDiagnostics?: () => { agents: number; schedules: number; managedProcesses: number };
   /** Set when this run replaced an unreadable host database; shown to managing sessions only. */
   recoveredDatabase?: RecoveredDatabaseNotice;
+  /** Chats that were working when the host last stopped; shown to managing sessions only. */
+  restartRecovery?: RestartRecoveryNotice;
   /** Daemon-scoped peer coordination state; every session shares one runtime. */
   peerRuntime?: PeerRuntime;
   monotonicNow?: () => number;
@@ -970,6 +973,7 @@ export class VoiceAssistantWebSocketServer {
   private readonly chatArtifacts: WebSocketServerConfig["chatArtifacts"];
   private readonly authenticatedRoutes: (() => OwnerRoutes) | undefined;
   private readonly recoveredDatabase: RecoveredDatabaseNotice | undefined;
+  private readonly restartRecovery: RestartRecoveryNotice | undefined;
   private readonly storageDiagnostics:
     | (() => { agents: number; schedules: number; managedProcesses: number })
     | undefined;
@@ -1173,6 +1177,7 @@ export class VoiceAssistantWebSocketServer {
     this.authenticatedRoutes = wsConfig.authenticatedRoutes;
     this.storageDiagnostics = wsConfig.storageDiagnostics;
     this.recoveredDatabase = wsConfig.recoveredDatabase;
+    this.restartRecovery = wsConfig.restartRecovery;
     this.peerRuntime = wsConfig.peerRuntime;
     this.connectionLifecycle = wsConfig.startPaused === true ? "starting" : "accepting";
     this.monotonicNow = resolveMonotonicNow(wsConfig);
@@ -3833,6 +3838,13 @@ export class VoiceAssistantWebSocketServer {
       : {};
   }
 
+  /** COMPAT(restartRecovery): names chats, so it goes to managing sessions only. */
+  private restartRecoveryFor(session: Session): { restartRecovery?: RestartRecoveryNotice } {
+    return this.restartRecovery && isManagingSession(session)
+      ? { restartRecovery: this.restartRecovery }
+      : {};
+  }
+
   private buildServerInfoStatusPayload(connection: SessionConnection): ServerInfoStatusPayload {
     const session = connection.session;
     const passwordStatus = this.passwordStore.getStatus();
@@ -3860,6 +3872,7 @@ export class VoiceAssistantWebSocketServer {
       ...this.authenticatedRoutes?.(),
       ...this.storageDiagnosticsFor(session),
       ...this.recoveredDatabaseFor(session),
+      ...this.restartRecoveryFor(session),
       // COMPAT(desktopManaged): added in v0.1.X, remove optional parsing after 2027-01-16.
       desktopManaged: this.daemonRuntimeConfig?.desktopManaged === true,
       // COMPAT(cloud-location): added in v0.1.9, remove after 2027-06-30. Display-only.
@@ -4443,6 +4456,7 @@ export class VoiceAssistantWebSocketServer {
         sideQuestions: true,
         suggestedReplies: true,
         draftGuesses: true,
+        promptSuggestions: true,
         screenAsk: true,
         agentMessageBatching: true,
         // COMPAT(agentActiveTurnBehaviors): added in v0.17.2, remove gate after 2027-05-22.

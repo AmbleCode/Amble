@@ -4,6 +4,7 @@ import { HostMemorySession } from "../features/agent-tools/host-memory/index.js"
 import { parseSideQuestion } from "../features/queueing/side-questions/index.js";
 import { isSuggestedRepliesRequest } from "../features/queueing/suggested-replies/index.js";
 import { parseDraftGuessesRequest } from "../features/queueing/draft-guesses/index.js";
+import { isPromptSuggestionsRequest } from "../features/queueing/prompt-suggestions/index.js";
 import { ChatShellSession } from "../features/agent-session/chat-shell/index.js";
 import type { QueuedMessageDetailsStore } from "../features/queueing/host-queue/details.js";
 import type { QueuedTurnOptions } from "../features/queueing/host-queue/turn-options.js";
@@ -13664,6 +13665,7 @@ export class Session {
       branchName: source.branchName,
       checkoutSource: source.checkoutSource,
       githubPrNumber: source.githubPrNumber,
+      allowLowDisk: source.allowLowDisk,
       firstAgentContext: request.firstAgentContext,
       title: request.title,
       metadata: request.metadata,
@@ -16315,11 +16317,12 @@ export class Session {
         });
       };
       const send = async (beforeDispatch: () => Promise<void>): Promise<"queued" | void> => {
-        // A side question, suggested-replies or draft-guess request must not load or retitle the target conversation.
+        // A side question, suggested-replies, prompt-suggestion or draft-guess request must not load or retitle the target conversation.
         if (
           !msg.sourceAgentId &&
           parseSideQuestion(msg.text) === undefined &&
           !isSuggestedRepliesRequest(msg.text) &&
+          !isPromptSuggestionsRequest(msg.text) &&
           parseDraftGuessesRequest(msg.text) === undefined
         ) {
           await this.prepareAgentMessage(agentId, msg.text);
@@ -16410,6 +16413,7 @@ export class Session {
         requested !== "queue" &&
         parseSideQuestion(msg.text) === undefined &&
         !isSuggestedRepliesRequest(msg.text) &&
+        !isPromptSuggestionsRequest(msg.text) &&
         parseDraftGuessesRequest(msg.text) === undefined &&
         this.agentMessages.mustWaitForSlot(agentId, msg.text);
       if (msg.sourceAgentId || requested === "queue" || waitsForSlot) {

@@ -10,6 +10,7 @@ import type { SourceWorkerDependencies } from "../../models/remote-models/index.
 import { SideQuestions } from "./service.js";
 import { SuggestedReplies } from "../suggested-replies/index.js";
 import { DraftGuesses } from "../draft-guesses/index.js";
+import { PromptSuggestions } from "../prompt-suggestions/index.js";
 import type { BusyBehaviorStore } from "./preferences.js";
 
 export interface AgentAssistsOptions {
@@ -57,6 +58,11 @@ export function createAgentAssists(
     recent: recentAssistRows,
   });
   const draftGuesses = new DraftGuesses({
+    source,
+    read: readAssistAgent,
+    recent: recentAssistRows,
+  });
+  const promptSuggestions = new PromptSuggestions({
     source,
     read: readAssistAgent,
     recent: recentAssistRows,
@@ -146,6 +152,7 @@ export function createAgentAssists(
       sideQuestions.close();
       suggestedReplies.close();
       draftGuesses.close();
+      promptSuggestions.close();
     },
     async suggestReplies(
       agentId: string,
@@ -194,6 +201,33 @@ export function createAgentAssists(
       return draftGuesses.guess({
         agentId,
         draft,
+        principalId: pid,
+        assertCurrent,
+        assertCurrentSync: () => {
+          admission?.assertCanRun?.();
+          guard.assertCanRun?.();
+        },
+        signal,
+      });
+    },
+    async suggestPrompt(
+      agentId: string,
+      admission?: AgentRunOptions,
+      callerAgentId?: string,
+      signal?: AbortSignal,
+    ) {
+      const pid = principalId(callerAgentId, admission?.restartPrincipalId);
+      const target = manager.getAgent(agentId);
+      if (!target || !options.authorizeGoal) throw new Error("PROMPT_SUGGESTIONS_UNAVAILABLE");
+      const guard = await options.authorizeGoal(target, pid);
+      const original = authority(agentId, callerAgentId, admission);
+      const assertCurrent = async () => {
+        await original();
+        await guard.assertAdmissionCurrent?.();
+        guard.assertCanRun?.();
+      };
+      return promptSuggestions.suggest({
+        agentId,
         principalId: pid,
         assertCurrent,
         assertCurrentSync: () => {

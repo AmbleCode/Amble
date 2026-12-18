@@ -1573,6 +1573,8 @@ export const zhCN: TranslationResources = {
     errors: {
       hostDisconnected: "Host 未连接",
       createWorktreeFailed: "创建 worktree 失败",
+      lowDiskBlocked: "?????????????????????????????",
+      createAnyway: "????",
       composerStateRequired: "Composer 状态必填",
       selectModel: "请选择模型",
       branchInProjectDirectory:

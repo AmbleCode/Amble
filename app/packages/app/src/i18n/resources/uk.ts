@@ -55,6 +55,9 @@ import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
 import { suggestedRepliesResources } from "./suggested-replies";
+import { promptSuggestionsResources } from "./prompt-suggestions";
+import { restartRecoveryResources } from "./restart-recovery";
+import { turnWorkLogResources } from "./turn-work-log";
 import { promptCacheResources } from "./prompt-cache";
 import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
@@ -195,6 +198,9 @@ const ukBase = {
   chatExport: chatExportResources["uk"],
   quotes: quotesResources["uk"],
   suggestedReplies: suggestedRepliesResources["uk"],
+  promptSuggestions: promptSuggestionsResources["uk"],
+  restartRecovery: restartRecoveryResources["uk"],
+  turnWorkLog: turnWorkLogResources["uk"],
   promptCache: promptCacheResources["uk"],
   draftGuesses: draftGuessesResources["uk"],
   activityAnswer: activityAnswerResources["uk"],
@@ -2633,6 +2639,8 @@ const ukBase = {
     errors: {
       hostDisconnected: "Хост не під'єднано",
       createWorktreeFailed: "Не вдалося створити worktree",
+      lowDiskBlocked: "??????????? ???????? ????? ?? ????? ??? ?????? worktree. ????????? ????? ??? ???????? ??? ????.",
+      createAnyway: "??? ???? ????????",
       composerStateRequired: "Потрібен стан поля повідомлення",
       selectModel: "Виберіть модель",
       requestKeyConflict:

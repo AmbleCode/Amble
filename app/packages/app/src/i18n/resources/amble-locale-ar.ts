@@ -15,6 +15,9 @@ import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
 import { suggestedRepliesResources } from "./suggested-replies";
+import { promptSuggestionsResources } from "./prompt-suggestions";
+import { restartRecoveryResources } from "./restart-recovery";
+import { turnWorkLogResources } from "./turn-work-log";
 import { promptCacheResources } from "./prompt-cache";
 import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
@@ -66,6 +69,9 @@ export const arLocalePorted = {
   chatExport: chatExportResources["ar"],
   quotes: quotesResources["ar"],
   suggestedReplies: suggestedRepliesResources["ar"],
+  promptSuggestions: promptSuggestionsResources["ar"],
+  restartRecovery: restartRecoveryResources["ar"],
+  turnWorkLog: turnWorkLogResources["ar"],
   promptCache: promptCacheResources["ar"],
   draftGuesses: draftGuessesResources["ar"],
   activityAnswer: activityAnswerResources["ar"],
@@ -2781,6 +2787,8 @@ export const arLocalePorted = {
     errors: {
       hostDisconnected: "Host غير متصل",
       createWorktreeFailed: "فشل في إنشاء شجرة العمل",
+      lowDiskBlocked: "?? ???? ????? ??? ??? ????? ????? ??? ?????. ???? ??? ???????? ?? ?????? ??? ?? ???.",
+      createAnyway: "????? ??? ?? ???",
       composerStateRequired: "حالة الملحن مطلوبة",
       selectModel: "اختر نموذجا",
     },

@@ -43,6 +43,10 @@ import type {
   ProviderProfileModel,
   ProviderRuntimeSettings,
 } from "./provider-launch-config.js";
+import {
+  OPENROUTER_ROUTING_ENV,
+  normalizeOpenRouterRoutingConfig,
+} from "@getpaseo/protocol/provider-config";
 import { ClaudeAgentClient, type ClaudeContinuationResolver } from "./providers/claude/index.js";
 import { CodexAppServerAgentClient } from "./providers/codex-app-server-agent.js";
 import type { CopilotContinuationResolver } from "./providers/copilot/index.js";
@@ -444,7 +448,12 @@ function getProviderClientFactory(provider: string): ProviderClientFactory {
 }
 
 function toRuntimeSettings(override?: ProviderOverride): ProviderRuntimeSettings | undefined {
-  if (!override?.command && !override?.env && !override?.disallowedTools) {
+  if (
+    !override?.command &&
+    !override?.env &&
+    !override?.disallowedTools &&
+    !override?.openRouterRouting
+  ) {
     return undefined;
   }
 
@@ -455,7 +464,19 @@ function toRuntimeSettings(override?: ProviderOverride): ProviderRuntimeSettings
           argv: override.command,
         }
       : undefined,
-    env: override.env,
+    env:
+      override.env || override.openRouterRouting
+        ? {
+            ...override.env,
+            ...(override.openRouterRouting
+              ? {
+                  [OPENROUTER_ROUTING_ENV]: JSON.stringify(
+                    normalizeOpenRouterRoutingConfig(override.openRouterRouting),
+                  ),
+                }
+              : {}),
+          }
+        : undefined,
     disallowedTools: override.disallowedTools,
   };
 }

@@ -15,6 +15,9 @@ import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
 import { suggestedRepliesResources } from "./suggested-replies";
+import { promptSuggestionsResources } from "./prompt-suggestions";
+import { restartRecoveryResources } from "./restart-recovery";
+import { turnWorkLogResources } from "./turn-work-log";
 import { promptCacheResources } from "./prompt-cache";
 import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
@@ -66,6 +69,9 @@ export const esLocalePorted = {
   chatExport: chatExportResources["es"],
   quotes: quotesResources["es"],
   suggestedReplies: suggestedRepliesResources["es"],
+  promptSuggestions: promptSuggestionsResources["es"],
+  restartRecovery: restartRecoveryResources["es"],
+  turnWorkLog: turnWorkLogResources["es"],
   promptCache: promptCacheResources["es"],
   draftGuesses: draftGuessesResources["es"],
   activityAnswer: activityAnswerResources["es"],
@@ -2093,6 +2099,8 @@ export const esLocalePorted = {
     errors: {
       hostDisconnected: "Host no está conectado",
       createWorktreeFailed: "No se pudo crear el árbol de trabajo",
+      lowDiskBlocked: "No hay suficiente espacio libre en disco para un nuevo ?rbol de trabajo. Libera espacio o cr?alo de todos modos.",
+      createAnyway: "Crear de todos modos",
     },
     tooltips: {
       startingRef: "Elige por dónde empezar",

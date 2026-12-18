@@ -15,6 +15,9 @@ import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
 import { suggestedRepliesResources } from "./suggested-replies";
+import { promptSuggestionsResources } from "./prompt-suggestions";
+import { restartRecoveryResources } from "./restart-recovery";
+import { turnWorkLogResources } from "./turn-work-log";
 import { promptCacheResources } from "./prompt-cache";
 import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
@@ -66,6 +69,9 @@ export const ruLocalePorted = {
   chatExport: chatExportResources["ru"],
   quotes: quotesResources["ru"],
   suggestedReplies: suggestedRepliesResources["ru"],
+  promptSuggestions: promptSuggestionsResources["ru"],
+  restartRecovery: restartRecoveryResources["ru"],
+  turnWorkLog: turnWorkLogResources["ru"],
   promptCache: promptCacheResources["ru"],
   draftGuesses: draftGuessesResources["ru"],
   activityAnswer: activityAnswerResources["ru"],
@@ -2839,6 +2845,8 @@ export const ruLocalePorted = {
     errors: {
       hostDisconnected: "Хост не подключён",
       createWorktreeFailed: "Не удалось создать worktree.",
+      lowDiskBlocked: "???????????? ?????????? ????? ?? ????? ??? ?????? worktree. ?????????? ????? ??? ???????? ??? ?????.",
+      createAnyway: "??? ????? ???????",
       composerStateRequired: "Редактор сообщения ещё не готов.",
       selectModel: "Выберите модель",
     },

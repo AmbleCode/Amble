@@ -15,6 +15,9 @@ import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
 import { suggestedRepliesResources } from "./suggested-replies";
+import { promptSuggestionsResources } from "./prompt-suggestions";
+import { restartRecoveryResources } from "./restart-recovery";
+import { turnWorkLogResources } from "./turn-work-log";
 import { promptCacheResources } from "./prompt-cache";
 import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
@@ -66,6 +69,9 @@ export const zhCNLocalePorted = {
   chatExport: chatExportResources["zh-CN"],
   quotes: quotesResources["zh-CN"],
   suggestedReplies: suggestedRepliesResources["zh-CN"],
+  promptSuggestions: promptSuggestionsResources["zh-CN"],
+  restartRecovery: restartRecoveryResources["zh-CN"],
+  turnWorkLog: turnWorkLogResources["zh-CN"],
   promptCache: promptCacheResources["zh-CN"],
   draftGuesses: draftGuessesResources["zh-CN"],
   activityAnswer: activityAnswerResources["zh-CN"],
@@ -2713,6 +2719,8 @@ export const zhCNLocalePorted = {
     errors: {
       hostDisconnected: "Host 未连接",
       createWorktreeFailed: "创建 worktree 失败",
+      lowDiskBlocked: "?????????????????????????????",
+      createAnyway: "????",
       composerStateRequired: "Composer 状态必填",
       selectModel: "请选择模型",
     },

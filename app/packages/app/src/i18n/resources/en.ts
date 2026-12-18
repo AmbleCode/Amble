@@ -1598,6 +1598,8 @@ export const en = {
     errors: {
       hostDisconnected: "Host is not connected",
       createWorktreeFailed: "Failed to create worktree",
+      lowDiskBlocked: "Not enough free disk space for a new worktree. Free some space, or create it anyway.",
+      createAnyway: "Create anyway",
       composerStateRequired: "Composer state is required",
       selectModel: "Select a model",
       branchInProjectDirectory:

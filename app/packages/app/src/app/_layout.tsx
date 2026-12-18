@@ -64,6 +64,7 @@ import { PluginCommandCenterActions } from "@/plugins/command-center/registratio
 import { AddProjectFlowHost } from "@/components/add-project-flow-host";
 import { WorktreeSetupCalloutSource } from "@/components/worktree-setup-callout-source";
 import { RecoveredDatabaseCalloutSource } from "@/components/recovered-database-callout-source";
+import { RestartRecoveryCalloutSource } from "@/components/restart-recovery-callout-source";
 import { OlderRelayDeviceCalloutSource } from "@/components/older-relay-device-callout-source";
 import { DownloadToast } from "@/components/download-toast";
 import { AccountListSyncWatch } from "@/features/account-billing/account-list-sync";
@@ -694,6 +695,7 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         <LegacyAgentSkillsMigration />
         <WorktreeSetupCalloutSource />
         <RecoveredDatabaseCalloutSource />
+        <RestartRecoveryCalloutSource />
         <OlderRelayDeviceCalloutSource />
         <CommandCenterRootActions />
         <CommandCenterWorkspaceActions />
