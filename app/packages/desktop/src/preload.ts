@@ -331,11 +331,23 @@ const desktopBridge = {
       ipcRenderer.invoke("amble:quick-ask:set-shortcut", accelerator),
     captureShortcut: (capturing: boolean) =>
       ipcRenderer.invoke("amble:quick-ask:capture", capturing),
+    askBot: (botId: string, botTitle?: string) =>
+      ipcRenderer.invoke("amble:quick-ask:ask-bot", {
+        botId,
+        ...(botTitle ? { botTitle } : {}),
+      }),
     submit: (text: string) => ipcRenderer.invoke("amble:quick-ask:submit", text),
     hide: () => ipcRenderer.invoke("amble:quick-ask:hide"),
     take: () => ipcRenderer.invoke("amble:quick-ask:take") as Promise<string | null>,
-    onShown: (handler: () => void): (() => void) => {
-      const listener = () => handler();
+    takeBotAsk: () =>
+      ipcRenderer.invoke("amble:quick-ask:take-bot-ask") as Promise<{
+        text: string;
+        botId: string;
+        botTitle?: string;
+      } | null>,
+    onShown: (handler: (payload?: { botTitle?: string }) => void): (() => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, payload?: { botTitle?: string }) =>
+        handler(payload);
       ipcRenderer.on("amble:quick-ask:shown", listener);
       return () => ipcRenderer.removeListener("amble:quick-ask:shown", listener);
     },
