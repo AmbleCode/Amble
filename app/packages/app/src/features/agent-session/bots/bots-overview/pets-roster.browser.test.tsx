@@ -119,7 +119,7 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 
-// The real mascot draws the real characters and the orb, so the screenshots show what ships.
+// The real mascot draws the real gradient ball and pets, so the screenshots show what ships.
 vi.mock("../mascot-status", () => ({
   useMascotStates: () => live.states,
   useMascotState: (id: string) => live.states.get(id) ?? "idle",
@@ -438,7 +438,7 @@ test("a card shows the status its row in the Bots list has", async () => {
   expect(container.querySelector('[data-testid="bot-b1"]')?.textContent).toContain("Offline");
 });
 
-test("reduced motion: the roster itself runs no animation, and the orb is a still shape", async () => {
+test("reduced motion: the roster itself runs no animation, and the ball is a still shape", async () => {
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: query.includes("prefers-reduced-motion"),
     media: query,
@@ -460,12 +460,18 @@ test("reduced motion: the roster itself runs no animation, and the orb is a stil
   await shot("roster-orb-1440", 1440);
 });
 
-test("the orb look draws an orb for every Bot and a pet look draws the characters", async () => {
+test("the ball look draws a ball for every Bot, and the pet look draws a seeded ball by default", async () => {
   const orb = await mount(1024, makeData(3), {}, "orb");
   expect(orb.container.querySelector("img")).toBeNull();
+  expect(
+    orb.container.querySelectorAll('[data-testid="bot-gradient-ball"]').length,
+  ).toBeGreaterThan(0);
   await act(async () => orb.root.unmount());
   const pet = await mount(1024, makeData(3), {}, "pet");
-  expect(pet.container.querySelectorAll("img").length).toBeGreaterThan(0);
+  expect(pet.container.querySelector("img")).toBeNull();
+  expect(
+    pet.container.querySelectorAll('[data-testid="bot-gradient-ball"]').length,
+  ).toBeGreaterThan(0);
   await shot("roster-pet-1024", 1024);
 });
 
@@ -544,7 +550,7 @@ test("the look chooser reads the saved look, writes only on choice, and keeps an
     ),
   );
   try {
-    // "face" is reserved: drawn as Pet, shown as Pet, kept as saved, explained in words.
+    // "face" is reserved: drawn as the default (Each Bot), kept as saved, explained in words.
     expect(preference.set).not.toHaveBeenCalled();
     await expect.element(page.getByTestId("bot-look-unknown")).toBeVisible();
     expect(

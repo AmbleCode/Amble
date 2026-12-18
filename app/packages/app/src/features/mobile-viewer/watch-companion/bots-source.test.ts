@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import characters from "../../../../plugins/watch-characters.json";
-import { MASCOT_CHOICES } from "@/features/agent-session/bots/mascot-characters";
 import {
   emptyDotsData,
   type Dot,
@@ -8,7 +6,7 @@ import {
   type DotsData,
 } from "@/features/agent-session/bots/model";
 import { orbPaletteIndex } from "@/features/agent-session/bots/pets/look/bot-look";
-import { readWatchBots, watchBotCharacter, type WatchBotsInput, watchCallBot } from "./bots-source";
+import { readWatchBots, type WatchBotsInput, watchCallBot } from "./bots-source";
 import { WATCH_MAX_BOTS, WATCH_MAX_BYTES, watchJsonBytes, type WatchSnapshot } from "./contract";
 import { createWatchController, type WatchTarget } from "./controller";
 
@@ -120,28 +118,39 @@ describe("watch Bot list", () => {
     expect(byId.get("new")).toMatchObject({ state: "noChat", computer: "" });
   });
 
-  it("sends the bundled character the phone draws, or the orb colour", () => {
+  it("sends the ball palette or custom stops, and a pet picture with a ball fallback", () => {
     const data = { dots: [dot("auto"), dot("picked", { mascot: "office-rose" })] };
     const faces = readWatchBots(input(data))!.map((row) => row.look);
     expect(faces).toEqual([
-      { kind: "character", id: watchBotCharacter("auto", undefined) },
-      { kind: "character", id: "office-rose" },
+      { kind: "orb", color: orbPaletteIndex("auto") },
+      { kind: "orb", color: orbPaletteIndex("office-rose") },
     ]);
     expect(readWatchBots(input(data, { rawLook: () => "orb" }))![0].look).toEqual({
       kind: "orb",
       color: orbPaletteIndex("auto"),
+    });
+    const custom = {
+      dots: [dot("auto", { mascot: "ball:#85ECCE,#23D5A2" })],
+    };
+    expect(readWatchBots(input(custom))![0].look).toEqual({
+      kind: "orb",
+      color: orbPaletteIndex("auto"),
+      colors: ["#85ECCE", "#23D5A2"],
     });
     const pets = { dots: [dot("auto", { mascot: "pet:cat" })] };
     const picture = () => ({ rev: "abcdef0123456789", credit: "Pet by someone" });
     expect(readWatchBots(input(pets, { picture }))![0].look).toEqual({
       kind: "pet",
       rev: "abcdef0123456789",
-      fallback: watchBotCharacter("auto", undefined),
+      color: orbPaletteIndex("auto"),
       credit: "Pet by someone",
     });
     expect(readWatchBots(input(pets, { picture, rawLook: () => "orb" }))![0].look.kind).toBe("orb");
-    // A pet the phone has not sent a picture for shows the automatic character.
-    expect(watchBotCharacter("auto", "petdex:cat")).toBe(watchBotCharacter("auto", undefined));
+    // A pet the phone has not sent a picture for shows the Bot's ball.
+    expect(readWatchBots(input(pets))![0].look).toEqual({
+      kind: "orb",
+      color: orbPaletteIndex("auto"),
+    });
   });
 });
 
@@ -313,7 +322,7 @@ describe("watch snapshot with Bots", () => {
         {
           botId: "bot",
           name: "Bot",
-          look: { kind: "pet", rev: "abcdef0123456789", fallback: "mint" },
+          look: { kind: "pet", rev: "abcdef0123456789", color: 1 },
           state: "noChat",
           waiting: 0,
           computer: "",
@@ -348,12 +357,6 @@ describe("watch snapshot with Bots", () => {
     });
     expect(controller.snapshot()).not.toHaveProperty("bots");
     expect(controller.wipe()).not.toHaveProperty("bots");
-  });
-});
-
-describe("watch app faces", () => {
-  it("ships a picture for every character the phone can send", () => {
-    expect(Object.keys(characters).sort()).toEqual(MASCOT_CHOICES.map((entry) => entry.id).sort());
   });
 });
 

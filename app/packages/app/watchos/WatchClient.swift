@@ -153,12 +153,10 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     return glances.writeFace(WatchGlanceFace(name: bot.name, count: waiting.count, image: faceImage(bot)))
   }
 
-  /// The Bot's picture at watch face size. Orb and missing pictures show the name alone.
+  /// The Bot's picture at watch face size. A ball and missing pictures show the name alone.
   private func faceImage(_ bot: WatchBot) -> Data? {
     let pet = watchPictureRev(bot.look.rev).flatMap { BotPictures.image($0) }
-    guard bot.look.kind != "orb",
-          let image = pet ?? (bot.look.id ?? bot.look.fallback).flatMap({ UIImage(named: "face-\($0)") })
-    else { return nil }
+    guard bot.look.kind != "orb", let image = pet else { return nil }
     let longest = max(image.size.width, image.size.height)
     guard longest > 0 else { return nil }
     let scale = min(1, WatchGlanceFace.maxPixels / longest)

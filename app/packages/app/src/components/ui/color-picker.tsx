@@ -3,11 +3,12 @@
 // src/components/common/{ColorPicker,Saturation,Hue}.tsx and src/utils/convert.ts.
 // Copyright (c) 2020 Vlad Shilov
 // Changes for Amble: React Native views, PanResponder and react-native-svg instead of DOM and CSS.
+// Shared by Settings > Appearance and the Bot look picker.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PanResponder, View, type LayoutChangeEvent } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { StyleSheet } from "react-native-unistyles";
-import { hexToHsv, hsvToHex, type Hsv } from "./color-math";
+import { hexToHsv, hsvToHex, type Hsv } from "@/utils/color-hsv";
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -60,6 +61,8 @@ export function ColorPicker(props: {
   label: string;
   value: string;
   onChange: (hex: string) => void;
+  /** Test id prefix and SVG gradient id prefix; defaults to `color-picker-${id}`. */
+  testID?: string;
 }) {
   const { value, onChange } = props;
   // Held here so the hue survives a trip through grey or black, which a hex cannot carry.
@@ -90,7 +93,7 @@ export function ColorPicker(props: {
   const areaSize = useSize();
   const hueSize = useSize();
   const pure = hsvToHex({ h: hsv.h, s: 1, v: 1 });
-  const id = `app-background-${props.id}`;
+  const id = props.testID ?? `color-picker-${props.id}`;
   return (
     <View style={styles.picker} testID={`${id}-picker`}>
       <View
