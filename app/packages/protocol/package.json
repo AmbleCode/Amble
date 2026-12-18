@@ -40,7 +40,7 @@
     "pretest": "npm run generate:validators"
   },
   "dependencies": {
-    "semver": "^7.8.5",
+    "semver": "^7.8.6",
     "zod": "^4.4.3"
   },
   "devDependencies": {
