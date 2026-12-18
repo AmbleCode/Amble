@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   forwardRef,
   useCallback,
@@ -8,7 +9,9 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { routePageMessage } from "./messages";
+import { useFrameSource } from "./frame-source";
+import { DesktopFrame, type DesktopFrameHandle } from "./desktop-frame";
+import { routeNativePageText, routePageMessage } from "./messages";
 import { PageOutbox } from "./outbox";
 import type { HtmlFrameHandle, HtmlFrameProps } from "./types";
 import { useHtmlFrameState } from "./use-html-frame-state";
@@ -29,6 +32,7 @@ export const HtmlFrame = forwardRef<HtmlFrameHandle, HtmlFrameProps>(
     const { t } = useTranslation();
     const { document, token, sizing, handleRouted, callbacks } = useHtmlFrameState(props, "web");
     const iframe = useRef<HTMLIFrameElement | null>(null);
+    const desktopFrame = useRef<DesktopFrameHandle | null>(null);
     const [navigated, setNavigated] = useState<string | null>(null);
     const loads = useRef(0);
     const verified = useRef(false);
@@ -38,13 +42,17 @@ export const HtmlFrame = forwardRef<HtmlFrameHandle, HtmlFrameProps>(
     if (active && sizing.height !== null) lastHeight.current = sizing.height;
 
     const refused = navigated === document;
+    const source = useFrameSource(refused || !active ? null : document, callbacks);
     const refusedRef = useRef(refused);
     refusedRef.current = refused;
 
     const outbox = useRef<PageOutbox | null>(null);
     if (outbox.current === null) {
       outbox.current = new PageOutbox(
-        (text) => iframe.current?.contentWindow?.postMessage(JSON.parse(text), "*"),
+        (text) => {
+          if (desktopFrame.current) desktopFrame.current.send(text);
+          else iframe.current?.contentWindow?.postMessage(JSON.parse(text), "*");
+        },
         (message) =>
           callbacks.current.onError?.({
             type: "message",
@@ -114,6 +122,15 @@ export const HtmlFrame = forwardRef<HtmlFrameHandle, HtmlFrameProps>(
       return () => window.removeEventListener("message", receive);
     }, [active, refused, handleRouted, handleReadyToken]);
 
+    // The desktop's isolated web view hands over the page's messages as text.
+    const receiveText = useCallback(
+      (text: string) => {
+        if (refusedRef.current) return;
+        handleRouted(routeNativePageText(text), handleReadyToken);
+      },
+      [handleRouted, handleReadyToken],
+    );
+
     const onLoad = useCallback(() => {
       if (refusedRef.current) return;
       loads.current += 1;
@@ -151,8 +168,22 @@ export const HtmlFrame = forwardRef<HtmlFrameHandle, HtmlFrameProps>(
       [sizing.fill, placeholderHeight],
     );
 
-    if (!active) {
+    if (!active || (!refused && source === null)) {
       return <div data-testid={props.testID} style={placeholderStyle} />;
+    }
+    if (!refused && source?.webview) {
+      return (
+        <DesktopFrame
+          key={document}
+          ref={desktopFrame}
+          src={source.webview.src}
+          partition={source.webview.partition}
+          testID={props.testID}
+          style={style}
+          onLoad={onLoad}
+          onMessage={receiveText}
+        />
+      );
     }
     return (
       // Keyed by document so a changed page loads in a fresh frame (see html-preview.web.tsx).
@@ -161,7 +192,8 @@ export const HtmlFrame = forwardRef<HtmlFrameHandle, HtmlFrameProps>(
         ref={iframe}
         data-testid={props.testID}
         title={t("panels.file.filePanels.builtin.html")}
-        srcDoc={refused ? BLANK_DOCUMENT : document}
+        src={refused ? undefined : source?.src}
+        srcDoc={refused ? BLANK_DOCUMENT : source?.srcDoc}
         sandbox={SANDBOX}
         referrerPolicy="no-referrer"
         scrolling={sizing.scrollEnabled ? "yes" : "no"}
