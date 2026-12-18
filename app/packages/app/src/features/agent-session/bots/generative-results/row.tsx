@@ -21,6 +21,7 @@ import {
 } from "./cards";
 import { createFormDraftJournal, type FormDraftRemote } from "./drafts";
 import { answerAfter, repliedAfter } from "./model";
+import { ImageCard } from "./image";
 import { PageCard } from "./page";
 import { PlacesCard } from "./places/card";
 import { ChoicesCard, FormCard, type AnswerPort } from "./questions";
@@ -201,6 +202,8 @@ function renderCard(props: GenerativeRowProps) {
       return <PlacesCard value={result.value} />;
     case "show_page":
       return <PageCard value={result.value} serverId={props.serverId} readOnly={props.readOnly} />;
+    case "show_image":
+      return <ImageCard value={result.value} serverId={props.serverId} />;
     case "show_activity_report":
       return <Report value={result.value} serverId={props.serverId} readOnly={props.readOnly} />;
   }
