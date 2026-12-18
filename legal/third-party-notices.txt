@@ -5110,6 +5110,17 @@ adapted into:
 app/packages/server/src/features/agent-session/bots/generative-results/image-card.ts and
 tools.ts, with the shared card schema in
 app/packages/protocol/src/bot-generative-results.ts.
+HERMES CONDUIT ADAPTATIONS: REVIEW CARDS — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit (revision 1442b62, Conduit/Cards/RichReviewCard.swift,
+Conduit/Cards/RichReviewCardViews.swift and their tests) and
+https://github.com/kaishi00/hermes-conduit-notifier (revision e3a0af4, card_schema.py, card_templates.py,
+cards/card-schema.json, tests/test_review_cards.py and tests/test_composed_cards.py)
+Copyright (c) 2026 Hermes Conduit
+Amble's show_review card (app/packages/protocol/src/bot-generative-results.ts,
+app/packages/app/src/features/agent-session/bots/generative-results/review-card.tsx and the
+model/row wiring) adapts the review-options design — Approve, Change or Skip each option,
+add notes, send once — and its cases from this project, changed for Amble's cards and
+ordinary-message answer flow. The MIT notice is reproduced below.
 
 MIT License
 

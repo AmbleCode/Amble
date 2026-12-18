@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { FormArgs } from "@getpaseo/protocol/bot-generative-results";
+import type { FormArgs, ReviewArgs } from "@getpaseo/protocol/bot-generative-results";
 import type { BotRunAuditEntry } from "@getpaseo/protocol/bot-run-audit";
 import { isGroupableToolCall } from "@/tool-calls/detail-level/grouping";
 import type { StreamItem } from "@/types/stream";
@@ -8,6 +8,8 @@ import {
   choiceAnswer,
   readChoiceAnswer,
   readFormAnswer,
+  readReviewAnswer,
+  reviewAnswer,
   formAnswer,
   formProblems,
   lineRange,
@@ -263,6 +265,33 @@ describe("drawing", () => {
       [0, 40],
       [100, 0],
     ]);
+  });
+
+  it("reads and writes a review card's one batched answer", () => {
+    const card: ReviewArgs = {
+      title: "Logo ideas",
+      options: [{ label: "Mark" }, { label: "Wordmark" }, { label: "Badge" }],
+    };
+    const message = reviewAnswer(card, {
+      Mark: { decision: "approve" },
+      Wordmark: { decision: "change", note: "Make it shorter" },
+      Badge: { decision: "skip" },
+    });
+    expect(message).toBe(
+      'My review of "Logo ideas":\n- Mark: Approve\n- Wordmark: Change — Make it shorter\n- Badge: Skip',
+    );
+    expect(readReviewAnswer(card, message)).toEqual(
+      new Map([
+        ["Mark", { decision: "approve" }],
+        ["Wordmark", { decision: "change", note: "Make it shorter" }],
+        ["Badge", { decision: "skip" }],
+      ]),
+    );
+    expect(readReviewAnswer(card, 'My review of "Other":\n- Mark: Approve')).toBeNull();
+    expect(readReviewAnswer(card, 'My review of "Logo ideas":\n- Unknown: Approve')).toBeNull();
+    expect(
+      parseGenerativeCard("show_review", "completed", done(envelope("show_review", card))),
+    ).toEqual({ component: "show_review", value: card });
   });
 
   it("counts runs per Bot inside the period", () => {
