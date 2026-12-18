@@ -10,6 +10,10 @@ import {
   WorkspaceNotificationMutesSchema,
   type WorkspaceNotificationMutes,
 } from "@getpaseo/protocol/workspace-notifications";
+import {
+  AgentNotificationMutesSchema,
+  type AgentNotificationMutes,
+} from "@getpaseo/protocol/agent-notifications";
 
 /** Offered cadences, in minutes. Shortest first; a lone completion waits at most this long. */
 export const COMPLETION_DIGEST_INTERVAL_MINUTES = [5, 15, 30] as const;
@@ -39,15 +43,19 @@ export type CompletionDigestPreferences = z.infer<typeof CompletionDigestSchema>
 const schema = z.object({
   mode: z.enum(["mine", "all", "off"]),
   workspaceMutes: z.record(z.string(), WorkspaceNotificationMutesSchema).default({}),
+  agentMutes: z.record(z.string(), AgentNotificationMutesSchema).default({}),
   completionDigest: CompletionDigestSchema.default(DEFAULT_COMPLETION_DIGEST),
 });
 interface NotificationPreferences {
   mode: NotificationMode;
   workspaceMutes: Record<string, WorkspaceNotificationMutes>;
+  agentMutes: Record<string, AgentNotificationMutes>;
   completionDigest: CompletionDigestPreferences;
   setMode(mode: NotificationMode): void;
   muteWorkspace(serverId: string, workspaceId: string, until: number | null): void;
   resumeWorkspace(serverId: string, workspaceId: string): void;
+  muteAgent(serverId: string, agentId: string, until: number | null): void;
+  resumeAgent(serverId: string, agentId: string): void;
   setCompletionDigestEnabled(enabled: boolean): void;
   setCompletionDigestIntervalMinutes(intervalMinutes: number): void;
 }
@@ -57,6 +65,7 @@ export function createNotificationPreferences(storage: StateStorage) {
       (set) => ({
         mode: "all",
         workspaceMutes: {},
+        agentMutes: {},
         completionDigest: DEFAULT_COMPLETION_DIGEST,
         setMode: (mode) => set({ mode: schema.parse({ mode }).mode }),
         muteWorkspace: (serverId, workspaceId, until) =>
@@ -74,6 +83,22 @@ export function createNotificationPreferences(storage: StateStorage) {
             const mutes = { ...state.workspaceMutes[serverId] };
             delete mutes[workspaceId];
             return { workspaceMutes: { ...state.workspaceMutes, [serverId]: mutes } };
+          }),
+        muteAgent: (serverId, agentId, until) =>
+          set((state) => ({
+            agentMutes: {
+              ...state.agentMutes,
+              [serverId]: AgentNotificationMutesSchema.parse({
+                ...state.agentMutes[serverId],
+                [agentId]: until,
+              }),
+            },
+          })),
+        resumeAgent: (serverId, agentId) =>
+          set((state) => {
+            const mutes = { ...state.agentMutes[serverId] };
+            delete mutes[agentId];
+            return { agentMutes: { ...state.agentMutes, [serverId]: mutes } };
           }),
         setCompletionDigestEnabled: (enabled) =>
           set((state) => ({
@@ -93,9 +118,10 @@ export function createNotificationPreferences(storage: StateStorage) {
       {
         name: "amble-notifications-v1",
         storage: createValidatedPersistStorage(storage, schema),
-        partialize: ({ mode, workspaceMutes, completionDigest }) => ({
+        partialize: ({ mode, workspaceMutes, agentMutes, completionDigest }) => ({
           mode,
           workspaceMutes,
+          agentMutes,
           completionDigest,
         }),
         merge: (saved, current) => {

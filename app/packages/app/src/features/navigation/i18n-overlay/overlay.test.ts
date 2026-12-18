@@ -310,6 +310,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "worktreeDirectory",
   // Work on this computer: new strings in all ten locales.
   "workOnThisComputer",
+  // Added with per-agent notification controls, present in all ten locales.
+  "agentNotifications",
 ];
 
 interface Node {

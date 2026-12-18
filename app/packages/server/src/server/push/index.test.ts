@@ -392,6 +392,48 @@ describe("push notifications", () => {
     expect(deliveries).toEqual([]);
   });
 
+  test("agent deadlines filter persisted push leases across restart and resume", async () => {
+    const home = mkdtempSync(path.join(tmpdir(), "amble-agent-mute-"));
+    homes.push(home);
+    let now = 1000;
+    const deliveries: string[][] = [];
+    const options = {
+      logger: createLogger(),
+      filePath: path.join(home, "push-tokens.json"),
+      now: () => now,
+      deliver: async (tokens: string[]) => {
+        deliveries.push(tokens);
+      },
+    };
+    const notifications = createPushNotifications(options);
+    const identity = { mode: "all" as const, principalId: "owner", clientId: "phone" };
+    notifications.renew("phone", undefined, {
+      ...identity,
+      agentNotificationMutes: { muted: 2000, off: null },
+    });
+    notifications.renew("other-device", undefined, { ...identity, clientId: "desktop" });
+    const restarted = createPushNotifications(options);
+    const payload = (agentId: string) => ({
+      title: "Needs attention",
+      body: "Done",
+      data: { agentId },
+    });
+    await restarted.send(payload("muted"));
+    expect(deliveries.pop()).toEqual(["other-device"]);
+    await restarted.send(payload("unrelated"));
+    expect(deliveries.pop()).toEqual(["phone", "other-device"]);
+    now = 2000;
+    await restarted.send(payload("muted"));
+    expect(deliveries.pop()).toEqual(["phone", "other-device"]);
+    await restarted.send(payload("off"));
+    expect(deliveries.pop()).toEqual(["other-device"]);
+    // A preference update must persist even though the existing lease is still fresh.
+    restarted.renew("phone", undefined, { ...identity, agentNotificationMutes: {} });
+    const resumed = createPushNotifications(options);
+    await resumed.send(payload("off"));
+    expect(deliveries.pop()).toEqual(["phone", "other-device"]);
+  });
+
   test("tokens registered without preferences retain legacy push filtering while explicit defaults apply new defaults", async () => {
     const home = mkdtempSync(path.join(tmpdir(), "paseo-push-notifications-"));
     homes.push(home);

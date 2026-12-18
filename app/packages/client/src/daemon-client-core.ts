@@ -3057,6 +3057,17 @@ export class DaemonClientCore extends AmbleClientHost {
     }
   }
 
+  async markAgentUnread(agentId: string, requestId?: string): Promise<void> {
+    const response =
+      await this.sendNamespacedCorrelatedSessionRequest<"agent.mark_unread.response">({
+        requestId,
+        message: { type: "agent.mark_unread.request", agentId },
+      });
+    if (!response.success) {
+      throw new Error(response.error ?? "Failed to mark agent unread");
+    }
+  }
+
   sendHeartbeat(params: {
     deviceType: "web" | "mobile";
     focusedAgentId: string | null;
@@ -3066,6 +3077,7 @@ export class DaemonClientCore extends AmbleClientHost {
     appVisible: boolean;
     appVisibilityChangedAt?: string;
     workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
+    agentNotificationMutes?: import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes;
     notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
   }): void {
     this.sendSessionMessage({
@@ -3079,6 +3091,7 @@ export class DaemonClientCore extends AmbleClientHost {
       appVisibilityChangedAt: params.appVisibilityChangedAt,
       notificationMode: params.notificationMode,
       workspaceNotificationMutes: params.workspaceNotificationMutes,
+      agentNotificationMutes: params.agentNotificationMutes,
     });
   }
   async unregisterPushToken(token: string): Promise<void> {

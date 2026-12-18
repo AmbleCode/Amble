@@ -2162,6 +2162,7 @@ export class Session {
       /** PushKit token for incoming calls, when the phone sent one. */
       voipToken?: string | null;
       workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
+      agentNotificationMutes?: import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes;
       // Amble notification modes (Mine / All / Off), sent with registration and heartbeats.
       notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
       appBadge?: import("@getpaseo/protocol/app-badge").PushAppBadge;
@@ -8396,6 +8397,8 @@ export class Session {
         return this.handleWorkspaceClearAttentionRequest(msg);
       case "workspace.mark_unread.request":
         return this.handleWorkspaceMarkUnreadRequest(msg);
+      case "agent.mark_unread.request":
+        return this.handleAgentMarkUnreadRequest(msg);
       default:
         return undefined;
     }
@@ -8671,6 +8674,7 @@ export class Session {
           msg.appBadge,
           msg.notificationSound,
           msg.voipToken,
+          msg.agentNotificationMutes,
         );
         return;
       case "push.unregister.request":
@@ -11019,6 +11023,7 @@ export class Session {
     appVisible: boolean;
     appVisibilityChangedAt?: string;
     workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
+    agentNotificationMutes?: import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes;
     notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
   }): void {
     const focusedTerminalId = msg.focusedTerminalId?.trim() || null;
@@ -11039,6 +11044,8 @@ export class Session {
     }
     if (msg.workspaceNotificationMutes !== undefined)
       metadata.workspaceNotificationMutes = msg.workspaceNotificationMutes;
+    if (msg.agentNotificationMutes !== undefined)
+      metadata.agentNotificationMutes = msg.agentNotificationMutes;
     if (msg.notificationMode !== undefined) metadata.notificationMode = msg.notificationMode;
     if (metadata.pushToken) this.renewPushSubscription(metadata);
   }
@@ -11060,6 +11067,7 @@ export class Session {
     metadata: {
       pushToken: string | null;
       workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
+      agentNotificationMutes?: import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes;
       notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
       appBadge?: import("@getpaseo/protocol/app-badge").PushAppBadge;
       notificationSound?: import("@getpaseo/protocol/notification-sound").NotificationSoundId;
@@ -11072,6 +11080,7 @@ export class Session {
       ...promptNotificationSource({ clientId: this.clientId, principalId: this.principalId }),
       mode: metadata.notificationMode ?? "all",
       workspaceNotificationMutes: metadata.workspaceNotificationMutes,
+      agentNotificationMutes: metadata.agentNotificationMutes,
       appBadge: metadata.appBadge,
       notificationSound: metadata.notificationSound,
     });
@@ -11088,6 +11097,7 @@ export class Session {
     appBadge?: import("@getpaseo/protocol/app-badge").PushAppBadge,
     notificationSound?: import("@getpaseo/protocol/notification-sound").NotificationSoundId,
     voipToken?: string,
+    agentNotificationMutes?: import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes,
   ): void {
     const metadata = this.currentClientMetadata();
     metadata.pushToken = token;
@@ -11106,6 +11116,8 @@ export class Session {
       });
       metadata.voipToken = voipToken;
     }
+    if (agentNotificationMutes !== undefined)
+      metadata.agentNotificationMutes = agentNotificationMutes;
     this.renewPushSubscription(metadata, preferences);
     this.sessionLogger.info("Registered push token");
   }
@@ -14683,6 +14695,40 @@ export class Session {
           requestId,
           workspaceId,
           markedAgentId,
+          success: false,
+          error: message,
+        },
+      });
+    }
+  }
+
+  private async handleAgentMarkUnreadRequest(
+    request: Extract<SessionInboundMessage, { type: "agent.mark_unread.request" }>,
+  ): Promise<void> {
+    const { requestId, agentId } = request;
+    try {
+      const stored = await this.agentStorage.get(agentId);
+      if (!stored) {
+        throw new Error(`Agent not found: ${agentId}`);
+      }
+      await this.agentManager.markAgentUnread(agentId);
+      this.emit({
+        type: "agent.mark_unread.response",
+        payload: {
+          requestId,
+          agentId,
+          success: true,
+          error: null,
+        },
+      });
+    } catch (error) {
+      const message = getErrorMessage(error);
+      this.sessionLogger.error({ err: error, agentId }, "Failed to mark agent unread");
+      this.emit({
+        type: "agent.mark_unread.response",
+        payload: {
+          requestId,
+          agentId,
           success: false,
           error: message,
         },

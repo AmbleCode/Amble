@@ -18,3 +18,10 @@ export {
   WorkspaceNotificationMenuTrigger,
   useWorkspaceNotificationMenuPages,
 } from "./workspace-menu";
+export {
+  AGENT_NOTIFICATIONS_PAGE_ID,
+  AGENT_SOUND_PAGE_ID,
+  AgentNotificationMenuTrigger,
+  useAgentNotificationMenuPages,
+} from "./agent-notifications-menu";
+export { useAgentMute } from "./use-agent-mute";

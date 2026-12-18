@@ -12,6 +12,7 @@ export interface HeartbeatPayload {
   appVisible: boolean;
   appVisibilityChangedAt?: string;
   workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
+  agentNotificationMutes?: import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes;
   notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
 }
 
@@ -29,6 +30,7 @@ export interface ClientActivityTrackerInput {
   now: () => number;
   onAppResumed?: (awayMs: number) => void;
   getWorkspaceNotificationMutes?: () => import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
+  getAgentNotificationMutes?: () => import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes;
   getNotificationMode?: () => import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
   /** Chats the person is still working in (unsent draft or attachments). */
   getInUseAgentIds?: () => string[];
@@ -69,6 +71,9 @@ export function createClientActivityTracker(
       appVisibilityChangedAt: new Date(appVisibilityChangedAtMs).toISOString(),
       ...(input.getWorkspaceNotificationMutes
         ? { workspaceNotificationMutes: input.getWorkspaceNotificationMutes() }
+        : {}),
+      ...(input.getAgentNotificationMutes
+        ? { agentNotificationMutes: input.getAgentNotificationMutes() }
         : {}),
       ...(input.getNotificationMode ? { notificationMode: input.getNotificationMode() } : {}),
     });

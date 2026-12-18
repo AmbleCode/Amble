@@ -1,5 +1,12 @@
 # Notifications
 
+## Per-agent attention
+
+An agent tab menu (and the Activity agent menu) can mark the agent unread, mute its
+notifications, or give it its own notification sound. Mute and sound are choices of this
+device, stored with the other notification preferences; muted agents are also sent with the
+push registration so the host skips them. Mark unread is host state.
+
 ## Native response consumption (2026-10-14)
 
 The UI-free `responses/index.ts` entry owns the native response listener and

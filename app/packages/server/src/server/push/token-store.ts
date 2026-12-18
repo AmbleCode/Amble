@@ -15,6 +15,10 @@ import {
   WorkspaceNotificationMutesSchema,
   type WorkspaceNotificationMutes,
 } from "@getpaseo/protocol/workspace-notifications";
+import {
+  AgentNotificationMutesSchema,
+  type AgentNotificationMutes,
+} from "@getpaseo/protocol/agent-notifications";
 import { PushAppBadgeSchema, type PushAppBadge } from "@getpaseo/protocol/app-badge";
 import {
   NotificationSoundSchema,
@@ -25,6 +29,7 @@ export interface PushSubscriberIdentity {
   appBadge?: PushAppBadge;
   notificationSound?: NotificationSoundId;
   workspaceNotificationMutes?: WorkspaceNotificationMutes;
+  agentNotificationMutes?: AgentNotificationMutes;
   clientId?: string;
   principalId?: string;
   mode?: NotificationMode;
@@ -37,6 +42,7 @@ export interface PushSubscriber extends PushSubscriberIdentity {
 
 const StoredSubscriberIdentitySchema = z.object({
   workspaceNotificationMutes: WorkspaceNotificationMutesSchema.optional(),
+  agentNotificationMutes: AgentNotificationMutesSchema.optional(),
   clientId: z.string().optional(),
   principalId: z.string().optional(),
   mode: z.enum(["mine", "all", "off"]).optional(),
@@ -155,7 +161,9 @@ export class PushTokenStore {
       JSON.stringify(current.appBadge) === JSON.stringify(details.appBadge) &&
       current.notificationSound === details.notificationSound &&
       JSON.stringify(current.workspaceNotificationMutes) ===
-        JSON.stringify(details.workspaceNotificationMutes)
+        JSON.stringify(details.workspaceNotificationMutes) &&
+      JSON.stringify(current.agentNotificationMutes) ===
+        JSON.stringify(details.agentNotificationMutes)
     ) {
       return;
     }
@@ -167,6 +175,7 @@ export class PushTokenStore {
       appBadge: details.appBadge,
       notificationSound: details.notificationSound,
       workspaceNotificationMutes: details.workspaceNotificationMutes,
+      agentNotificationMutes: details.agentNotificationMutes,
       expiresAt: now + this.leaseMs,
       ...(nextPreferences !== undefined ? { preferences: nextPreferences } : {}),
     });

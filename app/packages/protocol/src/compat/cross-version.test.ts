@@ -241,6 +241,8 @@ describe("current -> previous release", () => {
     // COMPAT(crossHostComputer): sent only to a host that advertises features.crossHostComputer.
     "cross.host.computer.register.request",
     "cross.host.computer.reply",
+    // Sent only when the host advertises features.agentMarkUnread.
+    "agent.mark_unread.request",
     // Sent only when the host advertises features.agentFormDrafts.
     "agent.form_draft.get.request",
     "agent.form_draft.set.request",
@@ -321,6 +323,8 @@ describe("current -> previous release", () => {
     "cross.host.computer.register.response",
     "cross.host.computer.execute",
     "cross.host.computer.cancel",
+    // Sent only when the host advertises features.agentMarkUnread.
+    "agent.mark_unread.response",
     // Answers to the form draft, chat shell and skill library requests, which 0.2.3 cannot send.
     "agent.form_draft.get.response",
     "agent.form_draft.set.response",
