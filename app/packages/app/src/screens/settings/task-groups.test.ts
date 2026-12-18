@@ -16,6 +16,7 @@ import {
   orderRailItems,
   shouldShowGroupLabel,
 } from "./task-groups";
+import { HOST_SECTION_ITEMS, SIDEBAR_SECTION_ITEMS } from "./settings-catalog";
 
 const APP_SCOPE_SLUGS = [
   ...APP_RAIL_ORDER,
@@ -26,6 +27,19 @@ const APP_SCOPE_SLUGS = [
 const GROUPED_HOST_SLUGS = HOST_TASK_GROUPS.flatMap((group) => group.ids);
 
 describe("settings task groups", () => {
+  it("defines one unique catalog entry for every device and computer row", () => {
+    expect(new Set(SETTINGS_SECTION_SLUGS).size).toBe(SETTINGS_SECTION_SLUGS.length);
+    expect(new Set(HOST_SECTION_SLUGS).size).toBe(HOST_SECTION_SLUGS.length);
+    const appIds = SIDEBAR_SECTION_ITEMS.map((item) => item.id);
+    expect(new Set(appIds).size).toBe(appIds.length);
+    const hostIds = HOST_SECTION_ITEMS.map((item) => item.id);
+    expect(new Set(hostIds).size).toBe(hostIds.length);
+    for (const id of appIds) expect(SETTINGS_SECTION_SLUGS).toContain(id);
+    for (const id of hostIds) expect(HOST_SECTION_SLUGS).toContain(id);
+    for (const id of APP_SCOPE_SLUGS) expect(appIds).toContain(id);
+    for (const id of GROUPED_HOST_SLUGS) expect(hostIds).toContain(id);
+  });
+
   it("places every app destination in exactly one rail scope, or marks it removed", () => {
     expect(new Set(APP_SCOPE_SLUGS).size).toBe(APP_SCOPE_SLUGS.length);
     expect([...APP_SCOPE_SLUGS, ...APP_RAIL_HIDDEN_IDS].sort()).toEqual(

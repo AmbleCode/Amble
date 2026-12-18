@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { addonArchiveLimit, LARGEST_ADDON_ARCHIVE_BYTES } from "./archive-limit";
 import type { BuiltExtension, AgentOperation } from "./built-catalog";
 import type { ExtensionDownloads, ReleasedExtension } from "./release-downloads";
 import { catalogDemoSchema } from "./demo";
@@ -17,7 +18,6 @@ export const PUBLIC_ADDONS_URL =
 const ARTIFACT_BASE = "https://github.com/AmbleCode/amble-releases/releases/download/";
 const MAX_BYTES = 256 * 1024;
 const MAX_ARTIFACTS = 50;
-const MAX_ARTIFACT_BYTES = 50 * 1024 * 1024;
 
 const text = (maximum: number) =>
   z
@@ -54,11 +54,15 @@ const addonSchema = z
         url: z.string().refine(officialUrl, "Expected an official release artifact URL"),
         checksums: z.string().refine(officialUrl, "Expected an official checksum URL"),
         sha256: z.string().regex(/^[a-f0-9]{64}$/u),
-        size: z.number().int().positive().max(MAX_ARTIFACT_BYTES),
+        size: z.number().int().positive().max(LARGEST_ADDON_ARCHIVE_BYTES),
       })
       .strict(),
   })
-  .strict();
+  .strict()
+  .refine((addon) => addon.artifact.size <= addonArchiveLimit(addon.id), {
+    message: "The add-on download is too large",
+    path: ["artifact", "size"],
+  });
 
 const feedSchema = z
   .strictObject({

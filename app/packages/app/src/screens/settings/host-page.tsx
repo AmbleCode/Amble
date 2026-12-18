@@ -28,6 +28,7 @@ import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-moda
 import { PageLayout } from "@/components/page-layout";
 import { SettingsBlock, SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { SettingsTextAreaCard } from "@/components/settings-textarea";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { AgentSkillsSection } from "@/agent-skills";
 import { Alert as InlineAlert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -993,6 +994,7 @@ function AppendSystemPromptRow({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const isConnected = useHostRuntimeIsConnected(serverId);
   const { config, patchConfig } = useDaemonConfig(serverId);
+  const input = useRef<EditingTextInputHandle>(null);
   const persistedPrompt = config?.appendSystemPrompt ?? "";
   const [draft, setDraft] = useState(persistedPrompt);
   const [isEditing, setIsEditing] = useState(false);
@@ -1034,6 +1036,7 @@ function AppendSystemPromptRow({ serverId }: { serverId: string }) {
 
   const handleReset = useCallback(() => {
     setDraft(persistedPrompt);
+    input.current?.replaceText(persistedPrompt);
   }, [persistedPrompt]);
 
   if (!isConnected) return null;
@@ -1059,6 +1062,7 @@ function AppendSystemPromptRow({ serverId }: { serverId: string }) {
           desktopMaxWidth={560}
         >
           <SettingsTextAreaCard
+            inputRef={input}
             testID="host-page-append-system-prompt-input"
             accessibilityLabel={t("settings.host.orchestration.systemPrompt.accessibilityLabel")}
             value={draft}

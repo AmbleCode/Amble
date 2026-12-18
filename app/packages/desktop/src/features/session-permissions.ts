@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { BrowserWindow, Session, WebContents } from "electron";
 import type { ExternalProtocolPolicy } from "./external-protocol-policy.js";
+import type { AddonCapture } from "./plugin-inventory/addon-capture/index.js";
 
 /**
  * Subset of Electron's `Session` surface needed to enforce permission handlers.
@@ -52,6 +53,8 @@ interface AppSessionPermissionOptions {
   camera?: boolean;
   subframe?: readonly string[];
   externalSchemes?: readonly string[];
+  /** Add-on frames with their own consent rules; see plugin-inventory/addon-capture. */
+  addonFrames?: AddonCapture;
   externalProtocolPolicy?: Pick<ExternalProtocolPolicy, "authorize">;
   resolveParentWindow?: (webContents: WebContents) => BrowserWindow | null;
 }
@@ -186,6 +189,8 @@ export function installAppSessionPermissions(
   const externalSchemes = new Set<string>(options.externalSchemes);
 
   targetSession.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) => {
+    const addon = options.addonFrames?.check(webContents, permission, requestingOrigin, details);
+    if (typeof addon === "boolean") return addon;
     if (!details.isMainFrame) {
       return (
         subframe.has(permission) &&
@@ -214,6 +219,7 @@ export function installAppSessionPermissions(
 
   targetSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
     const mediaDetails = details as { securityOrigin?: string; mediaTypes?: unknown };
+    if (options.addonFrames?.request(webContents, permission, callback, details)) return;
     if (!details.isMainFrame) {
       callback(
         subframe.has(permission) &&

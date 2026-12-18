@@ -18,15 +18,7 @@ export function orchestrationSectionForAnchor(
     anchor === "cross-host-open-task"
   )
     return "cross-host";
-  if (
-    anchor &&
-    [
-      "orchestration-section",
-      "host-page-inject-mcp-card",
-      "host-page-append-system-prompt-edit",
-      "host-agent-skills-card",
-    ].includes(anchor)
-  )
+  if (anchor && ["orchestration-section", "agent-reply-delivery-card"].includes(anchor))
     return "local";
   return null;
 }

@@ -270,7 +270,7 @@ jobs:
           npm run build:desktop:mac:updates -- --mac dmg zip --"$EXPECTED_ARCH" -c.mac.notarize=false 2>&1 | tee "$EVIDENCE/build.log"
           app_directory=mac
           if [[ "$EXPECTED_ARCH" == arm64 ]]; then app_directory=mac-arm64; fi
-          node packages/server/scripts/check-build-clients.mjs "packages/desktop/release/$app_directory/Lyre Foundation.app/Contents/Resources"
+          node packages/server/scripts/check-build-clients.mjs "packages/desktop/release/$app_directory/Amble.app/Contents/Resources"
           git diff --exit-code
 
       - name: Notarize, staple and verify the deliverables, then rebuild blockmaps

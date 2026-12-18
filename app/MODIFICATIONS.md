@@ -541,6 +541,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/schedules/schedule-form-sheet.tsx`
 - `packages/app/src/components/schedules/schedule-row.tsx`
 - `packages/app/src/components/schedules/schedules-table.tsx`
+- `packages/app/src/components/settings-textarea.tsx`
 - `packages/app/src/components/settings/headings/settings-section.tsx`
 - `packages/app/src/components/settings/index.tsx`
 - `packages/app/src/components/settings/notifications-section.tsx`
@@ -1104,7 +1105,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/settings/appearance/appearance-preview.tsx`
 - `packages/app/src/screens/settings/appearance/appearance-section.tsx`
 - `packages/app/src/screens/settings/appearance/preview-snippet.ts`
-- `packages/app/src/screens/settings/browser-tools-config.ts`
 - `packages/app/src/screens/settings/chat/chat-section.tsx`
 - `packages/app/src/screens/settings/client-hosts-page.tsx`
 - `packages/app/src/screens/settings/editor-section.tsx`
@@ -1507,6 +1507,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/desktop/assets/icon.png`
 - `packages/desktop/bin/paseo`
 - `packages/desktop/bin/paseo.cmd`
+- `packages/desktop/build/entitlements.mac.inherit.plist`
+- `packages/desktop/build/entitlements.mac.plist`
 - `packages/desktop/capture-harness/bright.html`
 - `packages/desktop/capture-harness/delayed-bright.html`
 - `packages/desktop/capture-harness/index.html`

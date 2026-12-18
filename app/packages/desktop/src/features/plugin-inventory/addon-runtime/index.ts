@@ -95,11 +95,30 @@ export async function newestAddonDownload(
   return best ? path.join(downloadsDirectory, best.folder) : null;
 }
 
+/**
+ * The folder an installed plugin runs from, as the daemon records it in `config.json`. Git,
+ * directory and listed installs are all recorded there, so an interface is served from the code
+ * that is actually installed.
+ */
+export async function configuredPluginFolder(home: string, id: string): Promise<string | null> {
+  try {
+    const config = JSON.parse(await readFile(path.join(home, "config.json"), "utf8")) as {
+      plugins?: Record<string, { path?: unknown } | undefined>;
+    };
+    const folder = config.plugins?.[id]?.path;
+    return typeof folder === "string" && path.isAbsolute(folder) ? folder : null;
+  } catch {
+    return null;
+  }
+}
+
 export function createAddonRuntimeServer(input: {
   /** A copy beside the app: an older installer's `resources/addons`, or the source folder. */
   addonsDirectory: string;
   /** Official add-on downloads, `<home>/addons`; preferred when one is present. */
   downloadsDirectory?: string;
+  /** Where the installed plugin of this id runs from; tried before any download. */
+  pluginFolder?: (addon: string) => Promise<string | null>;
   warn?: (message: string) => void;
 }): AddonRuntimeServer {
   const warn = input.warn ?? ((message: string) => console.warn(message));
@@ -110,7 +129,10 @@ export function createAddonRuntimeServer(input: {
     const downloaded = input.downloadsDirectory
       ? await newestAddonDownload(input.downloadsDirectory, addon)
       : null;
-    return [...(downloaded ? [downloaded] : []), path.join(input.addonsDirectory, addon)];
+    const installed = await input.pluginFolder?.(addon);
+    return [installed, downloaded, path.join(input.addonsDirectory, addon)].filter(
+      (folder): folder is string => Boolean(folder),
+    );
   }
 
   async function check(folder: string, addon: string, name: string): Promise<Checked> {
