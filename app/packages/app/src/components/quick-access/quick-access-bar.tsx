@@ -11,6 +11,8 @@ import {
   useSidebarNavActions,
   type SidebarNavAction,
 } from "@/components/sidebar/use-sidebar-nav-actions";
+import { useSharedAppsNavState } from "@/components/sidebar/use-shared-apps-nav";
+import { useActivityCounts } from "@/features/navigation/activity/hooks";
 import { PluginSidebarItem } from "@/plugins/sidebar-items";
 import {
   builtinSidebarNavLabelKey,
@@ -34,9 +36,13 @@ const BAR_TEST_IDS: Partial<Record<SidebarNavAction["id"], string>> = {
 
 function DestinationButton({
   action,
+  badge,
+  trailingCount,
   onBeforeNavigate,
 }: {
   action: SidebarNavAction;
+  badge?: number;
+  trailingCount?: number;
   onBeforeNavigate: () => void;
 }) {
   const { t } = useTranslation();
@@ -51,6 +57,8 @@ function DestinationButton({
       tooltip={t(`sidebar.tooltips.${action.id}`)}
       onPress={handlePress}
       isActive={action.isActive}
+      badge={badge}
+      trailingCount={trailingCount}
       testID={BAR_TEST_IDS[action.id] ?? action.testID}
       variant="compact"
     />
@@ -84,6 +92,8 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const actions = useSidebarNavActions();
+  const activity = useActivityCounts();
+  const sharedApps = useSharedAppsNavState();
   const newChatRoute = useNewChatRoute();
   // The bar is the desktop sidebar's top row list, so Settings > Sidebar decides what it shows.
   const navItems = useVisibleSidebarNavItems();
@@ -154,6 +164,8 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
               <DestinationButton
                 key={item.key}
                 action={actions[item.id]}
+                badge={item.id === "activity" ? activity.total : undefined}
+                trailingCount={item.id === "shared-apps" ? sharedApps.count : undefined}
                 onBeforeNavigate={closeOverlay}
               />
             ))}

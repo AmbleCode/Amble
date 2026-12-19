@@ -463,23 +463,26 @@ test("a wide window keeps computers, Usage, Settings and Help on the bar", async
   await expect.element(page.getByTestId("sidebar-help")).toBeVisible();
 });
 
-test("a wide window marks work needing attention on the account button and counts it", async () => {
+test("a wide window marks work needing attention on the Activity icon, not in the menu", async () => {
   fixture.settings.sidebarNavItems = [{ key: "activity", visible: true }];
   await renderBar();
-  await expect.element(page.getByTestId("sidebar-account-attention")).toBeVisible();
+  await expect.element(page.getByTestId("sidebar-activity-badge")).toBeVisible();
   await openBarAccountMenu();
-  // A visible Activity row has its own button on the bar too; the count is in the account menu.
+  expect(
+    page.getByTestId("quick-access-account-menu").getByTestId("sidebar-activity").query(),
+  ).toBeNull();
+});
+
+test("a wide window lists Activity and its count in the menu with the row off", async () => {
+  await renderBar();
+  expect(page.getByTestId("sidebar-activity-badge").query()).toBeNull();
+  await openBarAccountMenu();
   await expect
     .element(page.getByTestId("quick-access-account-menu").getByTestId("sidebar-activity"))
     .toHaveTextContent("3");
 });
 
-test("a wide window shows no attention mark with the Activity row off", async () => {
-  await renderBar();
-  expect(page.getByTestId("sidebar-account-attention").query()).toBeNull();
-});
-
-test("a wide window lists shared apps with their count only when some are saved", async () => {
+test("a wide window lists shared apps in the menu with their count only when some are saved", async () => {
   fixture.sharedApps = { available: true, count: 4 };
   await renderBar();
   await openBarAccountMenu();
