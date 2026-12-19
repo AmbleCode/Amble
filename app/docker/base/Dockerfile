@@ -14,10 +14,18 @@ ENV ONNXRUNTIME_NODE_INSTALL=skip
 # The packed server runs the web UI build (prepack), which shells out to git.
 RUN apt-get update     && apt-get install -y --no-install-recommends git ca-certificates     && rm -rf /var/lib/apt/lists/*
 
+# The build context is the repository root: the web UI build reads tracked files with git from one
+# level above app/. A headless build (INCLUDE_WEB_UI=false) may also use app/ as its context.
 WORKDIR /tmp/paseo-src
 COPY . .
 
 RUN set -eux; \
+    if [ -f app/package.json ]; then app_dir=app; else app_dir=.; fi; \
+    ln -s "/tmp/paseo-src/$app_dir" /tmp/paseo-app; \
+    cp -r "$app_dir/docker/base/rootfs" /tmp/rootfs
+
+RUN set -eux; \
+    cd -P /tmp/paseo-app; \
     if [ -n "${PASEO_VERSION:-}" ]; then \
       test "$(node -p "require('./package.json').version")" = "${PASEO_VERSION}"; \
     fi; \
@@ -27,6 +35,7 @@ RUN set -eux; \
 # The monorepo server compile exceeds Node's default heap (exit 134 at pack). Keep this above the compile peak.
 ENV NODE_OPTIONS=--max-old-space-size=8192
 RUN set -eux; \
+    cd -P /tmp/paseo-app; \
     mkdir -p /tmp/paseo-packs; \
     npm pack --workspace=@getpaseo/highlight --pack-destination /tmp/paseo-packs; \
     npm pack --workspace=@getpaseo/relay --pack-destination /tmp/paseo-packs; \
@@ -107,7 +116,7 @@ RUN set -eux; \
       "$XDG_CACHE_HOME"; \
     chown -R paseo:paseo /home/paseo /workspace
 
-COPY docker/base/rootfs/ /
+COPY --from=source-pack /tmp/rootfs/ /
 RUN chmod +x /usr/local/bin/paseo-docker-entrypoint
 
 WORKDIR /workspace

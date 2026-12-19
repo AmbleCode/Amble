@@ -1,0 +1,22 @@
+# One-click Render deployment of the published Amble image.
+services:
+  - type: web
+    name: amble
+    runtime: image
+    image:
+      url: ghcr.io/amblecode/amble:latest-agents
+    plan: standard
+    healthCheckPath: /api/health
+    envVars:
+      - key: AMBLE_PASSWORD
+        generateValue: true
+      - key: AMBLE_HOSTNAMES
+        value: .onrender.com
+      - key: AMBLE_TRUSTED_PROXIES
+        value: uniquelocal
+      - key: PORT
+        value: "6767"
+    disk:
+      name: amble-home
+      mountPath: /home/paseo
+      sizeGB: 10
