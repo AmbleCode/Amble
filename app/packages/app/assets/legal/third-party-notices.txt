@@ -58,7 +58,13 @@ app/packages/server/src/terminal/agent-detection/herdr/NOTICE.md and
 app/packages/server/src/terminal/agent-detection/herdr/LICENSE-Apache-2.0.
 The Apache-2.0 license text is reproduced below under PASEO.
 
-GET-BB/BB — MIT License
+GET-BB/BAGUETTE — Apache License 2.0
+Source: https://github.com/tddworks/baguette (v0.6.0)
+The Apple silicon Mac desktop app carries the upstream release binary, unmodified,
+to preview CarPlay from an iOS Simulator. The release's CarPlay accessory
+identity, device models and plugins are removed before packaging. The package's
+LICENSE file holds the Apache License 2.0 text, and the upstream MIT notice for
+the code it adapts from idb is kept beside that component.
 
 GET-BB/BB — MIT License
 Source: https://github.com/get-bb/bb

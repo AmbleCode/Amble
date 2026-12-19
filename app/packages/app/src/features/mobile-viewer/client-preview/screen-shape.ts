@@ -19,6 +19,8 @@ export function deviceControlsFor(targetLabel: string | undefined) {
   const device = targetLabel ? deviceFrom(targetLabel) : undefined;
   const watch = device?.startsWith("Apple Watch") ?? false;
   return {
+    /** A car screen has no keyboard, rotation or hardware buttons. */
+    car: / \/ CarPlay on [^/]+ \/ iOS [\d.]+$/u.test(targetLabel ?? ""),
     watch,
     home: Boolean(device) && !watch,
     action: /^(?:iPhone (?:15 Pro|1[6-9]|Air|Duo)|Apple Watch Ultra)/u.test(device ?? ""),

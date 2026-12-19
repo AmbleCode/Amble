@@ -130,7 +130,7 @@ export function NativePreviewToolbar({
         <Text style={styles.status} accessibilityLiveRegion="polite" testID="simulator-status">
           {controls.status}
         </Text>
-        <NativeScreenButtons watch={device.watch} controls={controls} size={size} />
+        <NativeScreenButtons hidden={device.watch || device.car} controls={controls} size={size} />
         <NativeDeviceButtons serverId={serverId} device={device} controls={controls} size={size} />
         <PreviewActionHint label="Rebuild and restart app">
           <Button
@@ -276,15 +276,15 @@ export function NativePreviewToolbar({
 }
 
 function NativeScreenButtons({
-  watch,
+  hidden,
   controls,
   size,
 }: {
-  watch: boolean;
+  hidden: boolean;
   controls: SimulatorViewControls;
   size: "md" | "sm";
 }) {
-  if (watch) return null;
+  if (hidden) return null;
   const keyboardLabel = controls.keyboardOpen ? "Hide keyboard" : "Show keyboard";
   return (
     <>
