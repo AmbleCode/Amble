@@ -23,7 +23,10 @@ import {
  */
 export function checkpointFiles(files: Readonly<Record<string, string>>): Record<string, string> {
   if (files === null || typeof files !== "object" || Array.isArray(files)) {
-    throw new ComputerHomeError("INVALID_INPUT", "Home files must be a record of relative paths to text.");
+    throw new ComputerHomeError(
+      "INVALID_INPUT",
+      "Home files must be a record of relative paths to text.",
+    );
   }
   const entries = Object.entries(files);
   if (entries.length > MAX_HOME_FILES) {

@@ -76,7 +76,7 @@ export function createRoutineWatchStore(directory: string): RoutineWatchStore {
         fileStat = await stat(filePath);
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-       throw unavailable("Routine watch state could not be read.");
+        throw unavailable("Routine watch state could not be read.");
       }
       if (!fileStat.isFile()) {
         throw new RoutineWatchStoreError(
@@ -107,10 +107,7 @@ export function createRoutineWatchStore(directory: string): RoutineWatchStore {
       try {
         json = JSON.parse(raw);
       } catch {
-        throw new RoutineWatchStoreError(
-          "CORRUPT_STATE",
-          "Routine watch state is not valid JSON.",
-        );
+        throw new RoutineWatchStoreError("CORRUPT_STATE", "Routine watch state is not valid JSON.");
       }
       const parsed = WatchStateSchema.safeParse(json);
       if (!parsed.success) {
@@ -141,10 +138,7 @@ export function createRoutineWatchStore(directory: string): RoutineWatchStore {
       let temporary: string | undefined;
       try {
         await ensurePrivateDirectory(directory);
-        temporary = join(
-          directory,
-          `.${basename(filePath)}.${process.pid}.${randomUUID()}.tmp`,
-        );
+        temporary = join(directory, `.${basename(filePath)}.${process.pid}.${randomUUID()}.tmp`);
         const handle = await open(temporary, "wx", 0o600);
         try {
           await handle.writeFile(body, "utf8");
@@ -156,7 +150,7 @@ export function createRoutineWatchStore(directory: string): RoutineWatchStore {
         temporary = undefined;
         if (process.platform !== "win32") await chmod(filePath, 0o600).catch(() => undefined);
       } catch (error) {
-         if (error instanceof RoutineWatchStoreError) throw error;
+        if (error instanceof RoutineWatchStoreError) throw error;
         throw unavailable("Routine watch state could not be written.");
       } finally {
         if (temporary !== undefined) await rm(temporary, { force: true }).catch(() => undefined);

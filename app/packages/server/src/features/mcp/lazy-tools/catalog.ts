@@ -57,7 +57,10 @@ function cloneDefinition(definition: ToolDefinition): ToolDefinition {
 export function normalizeToolDefinition(input: unknown): ToolDefinition {
   const parsed = ToolDefinitionSchema.safeParse(input);
   if (!parsed.success) {
-    throw new LazyToolError("INVALID_ARGS", `Invalid tool definition: ${formatIssues(parsed.error)}`);
+    throw new LazyToolError(
+      "INVALID_ARGS",
+      `Invalid tool definition: ${formatIssues(parsed.error)}`,
+    );
   }
   const value = parsed.data;
   const normalized: ToolDefinition = {
@@ -113,7 +116,10 @@ function serializedChars(definition: ToolDefinition): number {
 function resolveVisibleOptions(options: CatalogBuildOptionsInput | undefined) {
   const parsed = CatalogBuildOptionsSchema.safeParse(options ?? {});
   if (!parsed.success) {
-    throw new LazyToolError("INVALID_ARGS", `Invalid catalog options: ${formatIssues(parsed.error)}`);
+    throw new LazyToolError(
+      "INVALID_ARGS",
+      `Invalid catalog options: ${formatIssues(parsed.error)}`,
+    );
   }
   return parsed.data;
 }
@@ -121,7 +127,10 @@ function resolveVisibleOptions(options: CatalogBuildOptionsInput | undefined) {
 function resolveSearchOptions(options: ToolSearchOptionsInput | undefined) {
   const parsed = ToolSearchOptionsSchema.safeParse(options ?? {});
   if (!parsed.success) {
-    throw new LazyToolError("INVALID_ARGS", `Invalid search options: ${formatIssues(parsed.error)}`);
+    throw new LazyToolError(
+      "INVALID_ARGS",
+      `Invalid search options: ${formatIssues(parsed.error)}`,
+    );
   }
   return parsed.data;
 }

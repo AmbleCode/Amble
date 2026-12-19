@@ -59,11 +59,17 @@ export function createComputerHomeStore(directory: string): ComputerHomeStore {
           throw new ComputerHomeError("INVALID_CHECKPOINT", parsed.error.message);
         }
         if (parsed.data.homeId !== id) {
-          throw new ComputerHomeError("HOME_MISMATCH", "Checkpoint homeId must match the saved homeId");
+          throw new ComputerHomeError(
+            "HOME_MISMATCH",
+            "Checkpoint homeId must match the saved homeId",
+          );
         }
         const serialized = JSON.stringify(parsed.data);
         if (Buffer.byteLength(serialized, "utf8") > COMPUTER_HOME_STORE_MAX_BYTES) {
-          throw new ComputerHomeError("CHECKPOINT_TOO_LARGE", "Serialized checkpoint exceeds the store bound");
+          throw new ComputerHomeError(
+            "CHECKPOINT_TOO_LARGE",
+            "Serialized checkpoint exceeds the store bound",
+          );
         }
         const name = fileNameForHome(id);
         const target = path.join(directory, name);
@@ -85,7 +91,11 @@ export function createComputerHomeStore(directory: string): ComputerHomeStore {
         const target = fileFor(id);
         try {
           const stat = await lstat(target);
-          if (!stat.isFile() || stat.isSymbolicLink() || stat.size > COMPUTER_HOME_STORE_MAX_BYTES) {
+          if (
+            !stat.isFile() ||
+            stat.isSymbolicLink() ||
+            stat.size > COMPUTER_HOME_STORE_MAX_BYTES
+          ) {
             return null;
           }
           const raw = JSON.parse(await readFile(target, "utf8")) as unknown;

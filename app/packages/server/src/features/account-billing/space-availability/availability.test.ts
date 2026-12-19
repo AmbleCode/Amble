@@ -38,11 +38,7 @@ describe("space availability", () => {
       false,
     );
     expect(narrowed).toEqual({ allSpaces: true, spaceIds: ["work"] });
-    const added = toggleSpaceAvailability(
-      { allSpaces: false, spaceIds: ["work"] },
-      "home",
-      true,
-    );
+    const added = toggleSpaceAvailability({ allSpaces: false, spaceIds: ["work"] }, "home", true);
     expect(added).toEqual({ allSpaces: false, spaceIds: ["work", "home"] });
     expect(toggleSpaceAvailability(added, "home", false)).toEqual({
       allSpaces: false,
@@ -67,9 +63,9 @@ describe("space availability", () => {
       { id: "c" },
     ];
     expect(filterAvailableInSpace(items, "home").map((item) => item.id)).toEqual(["a", "c"]);
-    expect(
-      reachesOtherSpaces({ allSpaces: false, spaceIds: ["work", "home"] }, ["work"]),
-    ).toBe(true);
+    expect(reachesOtherSpaces({ allSpaces: false, spaceIds: ["work", "home"] }, ["work"])).toBe(
+      true,
+    );
     expect(reachesOtherSpaces({ allSpaces: false, spaceIds: ["work"] }, ["work"])).toBe(false);
   });
 

@@ -14,7 +14,7 @@ This module is **not yet wired to the schedule runner** or RPC/UI.
   `equals` is a case-insensitive whole-text match after trimming. When both are present, both
   must pass. `matchesWatchFilter(null, text)` matches everything.
 - If the filter rejects the snapshot, the result is `{ shouldRunModel: false, reason:
-  "filtered-out" }` and the previous snapshot is left untouched.
+"filtered-out" }` and the previous snapshot is left untouched.
 - An unchanged snapshot returns `reason: "unchanged"` with no model call.
 - The first non-empty snapshot returns `reason: "first-run"` with all items and records them.
 - A changed snapshot reports only items whose SHA-256 fingerprint is not already tracked within

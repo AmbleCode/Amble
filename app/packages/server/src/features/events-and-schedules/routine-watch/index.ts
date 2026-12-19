@@ -36,11 +36,10 @@ const EvaluateInputSchema = z.strictObject({
   filter: WatchFilterSchema.nullish(),
 });
 
-export function createRoutineWatchService(options: RoutineWatchServiceOptions): RoutineWatchService {
-  if (
-    options.ttlMs !== undefined &&
-    (!Number.isFinite(options.ttlMs) || options.ttlMs < 0)
-  ) {
+export function createRoutineWatchService(
+  options: RoutineWatchServiceOptions,
+): RoutineWatchService {
+  if (options.ttlMs !== undefined && (!Number.isFinite(options.ttlMs) || options.ttlMs < 0)) {
     throw new RangeError("Routine watch ttlMs must be a non-negative finite number.");
   }
   const clock = options.now ?? Date.now;
@@ -79,7 +78,7 @@ export function createRoutineWatchService(options: RoutineWatchServiceOptions): 
         () => undefined,
         () => undefined,
       );
-       queues.set(watchId, settled);
+      queues.set(watchId, settled);
       void settled.finally(() => {
         if (queues.get(watchId) === settled) queues.delete(watchId);
       });

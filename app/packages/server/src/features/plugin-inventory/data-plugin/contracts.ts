@@ -64,11 +64,29 @@ export function parsePinnedCommit(value: unknown): string {
   return value;
 }
 
-export const DATA_PLUGIN_MANIFEST_KEYS = ["name", "description", "version", "skills", "mcp"] as const;
+export const DATA_PLUGIN_MANIFEST_KEYS = [
+  "name",
+  "description",
+  "version",
+  "skills",
+  "mcp",
+] as const;
 export type DataPluginManifestKey = (typeof DATA_PLUGIN_MANIFEST_KEYS)[number];
 
-export const DATA_PLUGIN_DANGEROUS_KEYS = ["hooks", "scripts", "commands", "lifecycle", "lsp"] as const;
-export const DANGEROUS_MANIFEST_KEYS = ["hooks", "scripts", "commands", "lifecycle", "lsp"] as const;
+export const DATA_PLUGIN_DANGEROUS_KEYS = [
+  "hooks",
+  "scripts",
+  "commands",
+  "lifecycle",
+  "lsp",
+] as const;
+export const DANGEROUS_MANIFEST_KEYS = [
+  "hooks",
+  "scripts",
+  "commands",
+  "lifecycle",
+  "lsp",
+] as const;
 export const DANGEROUS_MCP_FIELDS = ["command", "args", "env", "stdio", "lsp"] as const;
 
 const MAX_PATH_LENGTH = 512;
@@ -88,7 +106,10 @@ function validatePathSegment(segment: string): void {
     throw new DataPluginError("DATA_PLUGIN_PATH", "Path segments must not end with a space or dot");
   }
   if (segment !== segment.trim()) {
-    throw new DataPluginError("DATA_PLUGIN_PATH", "Path segments must not have leading or trailing whitespace");
+    throw new DataPluginError(
+      "DATA_PLUGIN_PATH",
+      "Path segments must not have leading or trailing whitespace",
+    );
   }
 }
 
@@ -97,7 +118,10 @@ function validatePathInput(input: unknown): string {
     throw new DataPluginError("DATA_PLUGIN_PATH", "Path must be a string");
   }
   if (input.length === 0 || input.length > MAX_PATH_LENGTH) {
-    throw new DataPluginError("DATA_PLUGIN_PATH", `Path must be between 1 and ${MAX_PATH_LENGTH} characters`);
+    throw new DataPluginError(
+      "DATA_PLUGIN_PATH",
+      `Path must be between 1 and ${MAX_PATH_LENGTH} characters`,
+    );
   }
   if (/\p{Cc}/u.test(input)) {
     throw new DataPluginError("DATA_PLUGIN_PATH", "Path contains control characters");
@@ -112,10 +136,16 @@ function validatePathInput(input: unknown): string {
     throw new DataPluginError("DATA_PLUGIN_PATH", "Path must not start with '~'");
   }
   if (input.includes(":")) {
-    throw new DataPluginError("DATA_PLUGIN_PATH", "Path must not contain ':' (drive letters and streams are rejected)");
+    throw new DataPluginError(
+      "DATA_PLUGIN_PATH",
+      "Path must not contain ':' (drive letters and streams are rejected)",
+    );
   }
   if (input !== input.trim()) {
-    throw new DataPluginError("DATA_PLUGIN_PATH", "Path must not have leading or trailing whitespace");
+    throw new DataPluginError(
+      "DATA_PLUGIN_PATH",
+      "Path must not have leading or trailing whitespace",
+    );
   }
   return input;
 }
@@ -180,9 +210,7 @@ export const SafeRelativePathSchema = z.string().transform((value, ctx) => {
   }
 });
 
-export type RemoteHttpsUrlValidation =
-  | { ok: true; url: string }
-  | { ok: false; reason: string };
+export type RemoteHttpsUrlValidation = { ok: true; url: string } | { ok: false; reason: string };
 
 const CREDENTIAL_QUERY_KEY_PATTERN =
   /(token|secret|passw|api[-_]?key|^key$|auth|credential|signature|^sig$)/i;
@@ -257,7 +285,12 @@ function inspectHostname(hostname: string): string | null {
     if (a === 127 || a === 0) {
       return "MCP URL must point to a remote public host, not a loopback address";
     }
-    if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127)) {
+    if (
+      a === 10 ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 100 && b >= 64 && b <= 127)
+    ) {
       return "MCP URL must point to a remote public host, not a private address";
     }
     if (a === 169 && b === 254) {
@@ -460,7 +493,9 @@ function githubUrlError(message: string): never {
 // eslint-disable-next-line complexity -- one canonical GitHub URL grammar keeps the rejection reasons local.
 export function parseGithubPluginUrl(rawUrl: string): GithubPluginRepo {
   if (typeof rawUrl !== "string" || rawUrl.length === 0 || rawUrl.length > 512) {
-    return githubUrlError("GitHub plugin URL must be a non-empty https://github.com/owner/repo URL");
+    return githubUrlError(
+      "GitHub plugin URL must be a non-empty https://github.com/owner/repo URL",
+    );
   }
   if (rawUrl !== rawUrl.trim() || /\s/.test(rawUrl)) {
     return githubUrlError("GitHub plugin URL must not contain whitespace");
@@ -493,7 +528,9 @@ export function parseGithubPluginUrl(rawUrl: string): GithubPluginRepo {
     return githubUrlError("GitHub plugin URL has an invalid path");
   }
   if (segments.length !== 3) {
-    return githubUrlError("GitHub plugin URL must be https://github.com/owner/repo with no extra path; pass the pinned commit separately");
+    return githubUrlError(
+      "GitHub plugin URL must be https://github.com/owner/repo with no extra path; pass the pinned commit separately",
+    );
   }
   const owner = segments[1];
   let repo = segments[2];

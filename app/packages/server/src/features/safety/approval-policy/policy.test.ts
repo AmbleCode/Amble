@@ -60,14 +60,29 @@ afterEach(async () => {
 describe("evaluateApproval", () => {
   it("handles ask, auto, and never modes", () => {
     const request = { toolName: "Bash" };
-    const ask = evaluateApproval({ settings: settings({ mode: "ask" }), request, context: attended(), now: NOW });
+    const ask = evaluateApproval({
+      settings: settings({ mode: "ask" }),
+      request,
+      context: attended(),
+      now: NOW,
+    });
     expect(ask).toMatchObject({ decision: "ask", reason: "mode_ask", expired: false });
     expect(ask.expiresAt).toBeUndefined();
 
-    const auto = evaluateApproval({ settings: settings({ mode: "auto" }), request, context: attended(), now: NOW });
+    const auto = evaluateApproval({
+      settings: settings({ mode: "auto" }),
+      request,
+      context: attended(),
+      now: NOW,
+    });
     expect(auto).toMatchObject({ decision: "allow", reason: "mode_auto" });
 
-    const never = evaluateApproval({ settings: settings({ mode: "never" }), request, context: attended(), now: NOW });
+    const never = evaluateApproval({
+      settings: settings({ mode: "never" }),
+      request,
+      context: attended(),
+      now: NOW,
+    });
     expect(never).toMatchObject({ decision: "allow", reason: "mode_never" });
   });
 
@@ -82,7 +97,11 @@ describe("evaluateApproval", () => {
         context: attended(),
         now: NOW,
       });
-      expect(result).toMatchObject({ decision: "block", reason: "block_rule", matchedRuleId: "block-bash" });
+      expect(result).toMatchObject({
+        decision: "block",
+        reason: "block_rule",
+        matchedRuleId: "block-bash",
+      });
     }
   });
 
@@ -95,7 +114,11 @@ describe("evaluateApproval", () => {
       context: attended(),
       now: NOW,
     });
-    expect(allow).toMatchObject({ decision: "allow", reason: "allow_rule", matchedRuleId: "allow-bash" });
+    expect(allow).toMatchObject({
+      decision: "allow",
+      reason: "allow_rule",
+      matchedRuleId: "allow-bash",
+    });
 
     for (const toolName of ["bash", "Bash ", "Bash:*", "BashExtra"]) {
       const result = evaluateApproval({
@@ -113,7 +136,11 @@ describe("evaluateApproval", () => {
       context: attended(),
       now: NOW,
     });
-    expect(site).toMatchObject({ decision: "allow", reason: "allow_rule", matchedRuleId: "allow-site" });
+    expect(site).toMatchObject({
+      decision: "allow",
+      reason: "allow_rule",
+      matchedRuleId: "allow-site",
+    });
 
     for (const host of ["sub.example.com", "example.com.evil", "notexample.com"]) {
       const result = evaluateApproval({
@@ -168,11 +195,23 @@ describe("evaluateApproval", () => {
     expect(isApprovalExpired(NOW, NOW + ASK_TTL_MS)).toBe(true);
     expect(isApprovalExpired(Number.NaN, NOW)).toBe(true);
 
-    const existing = evaluateApproval({ settings: settings({ mode: "ask" }), request, context: unattended(), now: NOW + 60_000, askedAt: NOW });
+    const existing = evaluateApproval({
+      settings: settings({ mode: "ask" }),
+      request,
+      context: unattended(),
+      now: NOW + 60_000,
+      askedAt: NOW,
+    });
     expect(existing).toMatchObject({ decision: "ask", expired: false });
     expect(existing.expiresAt).toBe(NOW + ASK_TTL_MS);
 
-    const expired = evaluateApproval({ settings: settings({ mode: "ask" }), request, context: unattended(), now: NOW + ASK_TTL_MS, askedAt: NOW });
+    const expired = evaluateApproval({
+      settings: settings({ mode: "ask" }),
+      request,
+      context: unattended(),
+      now: NOW + ASK_TTL_MS,
+      askedAt: NOW,
+    });
     expect(expired).toMatchObject({ decision: "ask", expired: true });
     expect(expired.expiresAt).toBe(NOW + ASK_TTL_MS + ASK_TTL_MS);
   });
@@ -183,7 +222,18 @@ describe("rules", () => {
     expect(normalizeSite("HTTPS://Example.COM:8443/path")).toBe("example.com");
     expect(normalizeSite(" Example.com/path ")).toBe("example.com");
     expect(normalizeSite("example.com:8080")).toBe("example.com");
-    for (const bad of ["*.example.com", "example?.com", "example.com?", "a(b|c).com", "[a-z].com", "example.*", "https://example.com/?q=1", "ftp://example.com", "", "exa mple.com"]) {
+    for (const bad of [
+      "*.example.com",
+      "example?.com",
+      "example.com?",
+      "a(b|c).com",
+      "[a-z].com",
+      "example.*",
+      "https://example.com/?q=1",
+      "ftp://example.com",
+      "",
+      "exa mple.com",
+    ]) {
       expect(normalizeSite(bad)).toBeNull();
     }
   });
@@ -207,24 +257,78 @@ describe("rules", () => {
   });
 
   it("creates canonical allow/block rules from decisions", () => {
-    const created = ruleFromDecision({ kind: "site", value: "HTTPS://Example.COM/path", decision: "allow", createdAt: NOW });
-    expect(created).toMatchObject({ kind: "site", value: "example.com", decision: "allow", createdAt: NOW });
+    const created = ruleFromDecision({
+      kind: "site",
+      value: "HTTPS://Example.COM/path",
+      decision: "allow",
+      createdAt: NOW,
+    });
+    expect(created).toMatchObject({
+      kind: "site",
+      value: "example.com",
+      decision: "allow",
+      createdAt: NOW,
+    });
     expect(created.id).toMatch(/^rule_[a-f0-9]{32}$/);
-    expect(ruleFromDecision({ kind: "site", value: "HTTPS://Example.COM/path", decision: "allow", createdAt: NOW }).id).toBe(created.id);
+    expect(
+      ruleFromDecision({
+        kind: "site",
+        value: "HTTPS://Example.COM/path",
+        decision: "allow",
+        createdAt: NOW,
+      }).id,
+    ).toBe(created.id);
 
-    const block = ruleFromDecision({ kind: "tool", value: "Bash", decision: "block", id: "custom-block", now: NOW });
-    expect(block).toEqual({ id: "custom-block", kind: "tool", value: "Bash", decision: "block", createdAt: NOW });
+    const block = ruleFromDecision({
+      kind: "tool",
+      value: "Bash",
+      decision: "block",
+      id: "custom-block",
+      now: NOW,
+    });
+    expect(block).toEqual({
+      id: "custom-block",
+      kind: "tool",
+      value: "Bash",
+      decision: "block",
+      createdAt: NOW,
+    });
 
-    expect(() => ruleFromDecision({ kind: "tool", value: "Ba*", decision: "allow", createdAt: NOW })).toThrow(ApprovalPolicyError);
-    expect(() => ruleFromDecision({ kind: "site", value: "example.com", decision: "allow", id: "bad id", createdAt: NOW })).toThrow(ApprovalPolicyError);
+    expect(() =>
+      ruleFromDecision({ kind: "tool", value: "Ba*", decision: "allow", createdAt: NOW }),
+    ).toThrow(ApprovalPolicyError);
+    expect(() =>
+      ruleFromDecision({
+        kind: "site",
+        value: "example.com",
+        decision: "allow",
+        id: "bad id",
+        createdAt: NOW,
+      }),
+    ).toThrow(ApprovalPolicyError);
   });
 
   it("enforces rule bounds in the strict settings schema", () => {
     const rules = Array.from({ length: MAX_RULES_PER_DECISION + 1 }, (_, index) =>
       rule("tool", "Tool" + index, "allow", "id" + index),
     );
-    expect(ApprovalPolicySettingsSchema.safeParse({ mode: "ask", allow: rules, block: [], revision: BASE.revision }).success).toBe(false);
-    expect(ApprovalPolicySettingsSchema.safeParse({ mode: "ask", allow: [], block: [], revision: BASE.revision, extra: true }).success).toBe(false);
+    expect(
+      ApprovalPolicySettingsSchema.safeParse({
+        mode: "ask",
+        allow: rules,
+        block: [],
+        revision: BASE.revision,
+      }).success,
+    ).toBe(false);
+    expect(
+      ApprovalPolicySettingsSchema.safeParse({
+        mode: "ask",
+        allow: [],
+        block: [],
+        revision: BASE.revision,
+        extra: true,
+      }).success,
+    ).toBe(false);
   });
 });
 
@@ -242,7 +346,9 @@ describe("approval policy service and store", () => {
     expect(initial.allow).toEqual([]);
     expect(initial.block).toEqual([]);
     expect(initial.revision).toMatch(/^[a-f0-9]{64}$/);
-    await expect(service.addRule({ kind: "site", value: "*.example.com", decision: "allow" })).rejects.toMatchObject({
+    await expect(
+      service.addRule({ kind: "site", value: "*.example.com", decision: "allow" }),
+    ).rejects.toMatchObject({
       code: "APPROVAL_POLICY_INVALID",
     });
 
@@ -253,12 +359,25 @@ describe("approval policy service and store", () => {
     clock += 1000;
     const withAllow = await service.addRule({ kind: "tool", value: "Bash", decision: "allow" });
     expect(withAllow.allow).toHaveLength(1);
-    expect(withAllow.allow[0]).toMatchObject({ kind: "tool", value: "Bash", decision: "allow", createdAt: NOW + 1000 });
+    expect(withAllow.allow[0]).toMatchObject({
+      kind: "tool",
+      value: "Bash",
+      decision: "allow",
+      createdAt: NOW + 1000,
+    });
     expect(withAllow.revision).not.toBe(auto.revision);
 
     clock += 1000;
-    const withBlock = await service.addRule({ kind: "site", value: "Example.COM", decision: "block" });
-    expect(withBlock.block[0]).toMatchObject({ kind: "site", value: "example.com", decision: "block" });
+    const withBlock = await service.addRule({
+      kind: "site",
+      value: "Example.COM",
+      decision: "block",
+    });
+    expect(withBlock.block[0]).toMatchObject({
+      kind: "site",
+      value: "example.com",
+      decision: "block",
+    });
     expect(withBlock.revision).not.toBe(withAllow.revision);
 
     const duplicate = await service.addRule({ kind: "tool", value: "Bash", decision: "allow" });
@@ -286,7 +405,9 @@ describe("approval policy service and store", () => {
     expect(removed.allow).toHaveLength(1);
     expect(removed.revision).not.toBe(withBlock.revision);
 
-    const persisted = JSON.parse(await readFile(path.join(directory, "approval-policy.json"), "utf8"));
+    const persisted = JSON.parse(
+      await readFile(path.join(directory, "approval-policy.json"), "utf8"),
+    );
     expect(persisted).toEqual(removed);
   });
 
@@ -324,6 +445,8 @@ describe("approval policy service and store", () => {
     await expect(store.read()).rejects.toMatchObject({ code: "APPROVAL_POLICY_UNAVAILABLE" });
 
     const service = createApprovalPolicyService({ store });
-    await expect(service.setMode("auto")).rejects.toMatchObject({ code: "APPROVAL_POLICY_UNAVAILABLE" });
+    await expect(service.setMode("auto")).rejects.toMatchObject({
+      code: "APPROVAL_POLICY_UNAVAILABLE",
+    });
   });
 });

@@ -51,7 +51,9 @@ export function filterAvailableInSpace<T extends { availability?: SpaceAvailabil
   items: readonly T[],
   spaceId: string,
 ): T[] {
-  return items.filter((item) => !item.availability || isAvailableInSpace(item.availability, spaceId));
+  return items.filter(
+    (item) => !item.availability || isAvailableInSpace(item.availability, spaceId),
+  );
 }
 
 /**
@@ -77,7 +79,10 @@ export function toggleSpaceAvailability(
   return normalizeSpaceAvailability({ allSpaces: false, spaceIds: next });
 }
 
-export function chooseAllSpaces(availability: SpaceAvailability, allSpaces: boolean): SpaceAvailability {
+export function chooseAllSpaces(
+  availability: SpaceAvailability,
+  allSpaces: boolean,
+): SpaceAvailability {
   if (allSpaces) return { allSpaces: true, spaceIds: availability.spaceIds };
   return availability.spaceIds.length > 0
     ? { allSpaces: false, spaceIds: availability.spaceIds }

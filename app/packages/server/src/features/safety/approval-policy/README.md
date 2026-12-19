@@ -21,7 +21,7 @@ original Amble code. See root `NOTICE` and `legal/licenses/rakazo-Apache-2.0.txt
   mismatched rule decisions fail closed with `APPROVAL_POLICY_UNAVAILABLE` and are not
   overwritten.
 - `index.ts`: re-exports the module and provides `createApprovalPolicyService({ store,
-  now? })` with `read()`, `setMode(mode)`, `addRule({ kind, value, decision })`,
+now? })` with `read()`, `setMode(mode)`, `addRule({ kind, value, decision })`,
   `removeRule(id)` and `evaluate(input)`. Every accepted mutation returns the updated
   snapshot and replaces `revision` with a new opaque SHA-256 digest.
 

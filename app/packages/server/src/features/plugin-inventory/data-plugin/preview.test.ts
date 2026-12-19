@@ -5,11 +5,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import {
-  DataPluginError,
-  parseGithubPluginUrl,
-  previewDataPlugin,
-} from "./index.js";
+import { DataPluginError, parseGithubPluginUrl, previewDataPlugin } from "./index.js";
 
 const COMMIT = "0123456789abcdef0123456789abcdef01234567";
 
@@ -96,18 +92,32 @@ describe("previewDataPlugin", () => {
         }),
       },
     });
-    expect(result.accepted.mcpServers).toEqual([{ name: "secure", url: "https://mcp.example.com/mcp" }]);
+    expect(result.accepted.mcpServers).toEqual([
+      { name: "secure", url: "https://mcp.example.com/mcp" },
+    ]);
     expect(result.skipped).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ part: "mcp[insecure]", reason: expect.stringMatching(/https/i) }),
-        expect.objectContaining({ part: "mcp[local]", reason: expect.stringMatching(/remote public host|local/i) }),
+        expect.objectContaining({
+          part: "mcp[local]",
+          reason: expect.stringMatching(/remote public host|local/i),
+        }),
         expect.objectContaining({
           part: "mcp[private]",
           reason: expect.stringMatching(/remote public host|local|private/i),
         }),
-        expect.objectContaining({ part: "mcp[credentialed]", reason: expect.stringMatching(/credential/i) }),
-        expect.objectContaining({ part: "mcp[local-stdio]", reason: expect.stringMatching(/local\/stdio/i) }),
-        expect.objectContaining({ part: "mcp[with-headers]", reason: expect.stringMatching(/header|credential/i) }),
+        expect.objectContaining({
+          part: "mcp[credentialed]",
+          reason: expect.stringMatching(/credential/i),
+        }),
+        expect.objectContaining({
+          part: "mcp[local-stdio]",
+          reason: expect.stringMatching(/local\/stdio/i),
+        }),
+        expect.objectContaining({
+          part: "mcp[with-headers]",
+          reason: expect.stringMatching(/header|credential/i),
+        }),
       ]),
     );
     expect(result.skipped).toHaveLength(6);
@@ -221,7 +231,10 @@ describe("previewDataPlugin", () => {
     });
     expect(result.accepted.skills.map((skill) => skill.path)).toEqual(["skills/small/SKILL.md"]);
     expect(result.skipped).toEqual([
-      { part: "skills/big/SKILL.md", reason: expect.stringMatching(/exceeding the 10-byte limit/i) },
+      {
+        part: "skills/big/SKILL.md",
+        reason: expect.stringMatching(/exceeding the 10-byte limit/i),
+      },
     ]);
 
     expect(
@@ -293,7 +306,9 @@ describe("previewDataPlugin", () => {
     { label: "missing version", files: { "plugin.json": JSON.stringify({ name: "x" }) } },
     {
       label: "invalid skills type",
-      files: { "plugin.json": JSON.stringify({ name: "x", version: "1.0.0", skills: "skills/a/SKILL.md" }) },
+      files: {
+        "plugin.json": JSON.stringify({ name: "x", version: "1.0.0", skills: "skills/a/SKILL.md" }),
+      },
     },
     {
       label: "invalid mcp type",
@@ -301,10 +316,18 @@ describe("previewDataPlugin", () => {
     },
     {
       label: "invalid mcp entry",
-      files: { "plugin.json": JSON.stringify({ name: "x", version: "1.0.0", mcp: [{ name: "only-name" }] }) },
+      files: {
+        "plugin.json": JSON.stringify({
+          name: "x",
+          version: "1.0.0",
+          mcp: [{ name: "only-name" }],
+        }),
+      },
     },
   ])("rejects invalid manifest ($label)", ({ files }) => {
-    expect(errorCode(() => previewDataPlugin({ commit: COMMIT, files }))).toBe("DATA_PLUGIN_INVALID");
+    expect(errorCode(() => previewDataPlugin({ commit: COMMIT, files }))).toBe(
+      "DATA_PLUGIN_INVALID",
+    );
   });
 
   it("supports cancellation through AbortSignal", () => {

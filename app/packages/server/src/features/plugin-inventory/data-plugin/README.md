@@ -75,13 +75,13 @@ folder.
 
 ## Limits
 
-| Limit | Default |
-| --- | --- |
-| Files in snapshot | 500 |
-| `plugin.json` bytes | 64 KiB |
-| Skill bytes | 64 KiB |
-| MCP servers | 32 |
-| Skills | 64 |
+| Limit               | Default |
+| ------------------- | ------- |
+| Files in snapshot   | 500     |
+| `plugin.json` bytes | 64 KiB  |
+| Skill bytes         | 64 KiB  |
+| MCP servers         | 32      |
+| Skills              | 64      |
 
 ## Integration hooks (not mounted yet)
 

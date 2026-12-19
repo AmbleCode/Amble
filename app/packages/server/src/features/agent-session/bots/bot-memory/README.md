@@ -44,6 +44,7 @@ created with mode `0700` where the platform honours POSIX modes.
 fact text.
 
 `createBotMemoryService({ store, now?, newId? })`:
+
 - `remember({ botId, spaceId, scope, text, source? })` creates and saves a fact, deduping exact
   trimmed active text.
 - `edit(...)`, `archive(...)`, `restore(...)`, `forget(...)` target a fact by `id`.

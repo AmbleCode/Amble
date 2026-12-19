@@ -20,7 +20,7 @@ process or UI calls it yet. It ships no new dependencies and changes no existing
   checkpoints for the same `homeId` (and the same `botId` when supplied). A team home only
   restores team checkpoints.
 - **Browser carryover with generation fencing**: `browserProfileKeyForHome(homeId, mode,
-  botId?)` is deterministic. `acceptBrowserCheckpoint(current, incoming)` accepts an
+botId?)` is deterministic. `acceptBrowserCheckpoint(current, incoming)` accepts an
   incoming browser identity only when the `homeId` and `profileKey` match, the generation
   matches, and `checkpointVersion` is strictly greater. Older generations, mismatched
   generations, and replayed or stale checkpoint versions are refused with a reason.
@@ -43,14 +43,14 @@ process or UI calls it yet. It ships no new dependencies and changes no existing
 
 ## Files
 
-| File | Contents |
-| --- | --- |
-| `contracts.ts` | Zod schemas and types, path validation, profile key derivation, browser checkpoint generation fence, error codes. |
-| `home.ts` | `checkpointFiles`, `createHomeCheckpoint`, `restoreHomeCheckpoint`. |
-| `lease.ts` | Screen lease state, `acquireBot`, `takeOverByUser`, `assertBotScreenAction`, `releaseUser`, `markBotReobserved`, `expireIdleUser`, `renewUser`. |
-| `store.ts` | `createComputerHomeStore` atomic JSON store. |
-| `index.ts` | Public exports. |
-| `home.test.ts` | Unit coverage for paths, bounds, mode isolation, fencing, lease transitions and store round-trip. |
+| File           | Contents                                                                                                                                        |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contracts.ts` | Zod schemas and types, path validation, profile key derivation, browser checkpoint generation fence, error codes.                               |
+| `home.ts`      | `checkpointFiles`, `createHomeCheckpoint`, `restoreHomeCheckpoint`.                                                                             |
+| `lease.ts`     | Screen lease state, `acquireBot`, `takeOverByUser`, `assertBotScreenAction`, `releaseUser`, `markBotReobserved`, `expireIdleUser`, `renewUser`. |
+| `store.ts`     | `createComputerHomeStore` atomic JSON store.                                                                                                    |
+| `index.ts`     | Public exports.                                                                                                                                 |
+| `home.test.ts` | Unit coverage for paths, bounds, mode isolation, fencing, lease transitions and store round-trip.                                               |
 
 ## Integration hooks (future work)
 

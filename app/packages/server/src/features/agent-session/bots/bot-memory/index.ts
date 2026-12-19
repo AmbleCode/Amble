@@ -116,11 +116,7 @@ export class BotMemoryServiceError extends Error {
   }
 }
 
-function identityKey(input: {
-  botId: string;
-  spaceId: string | null;
-  scope: MemoryScope;
-}): string {
+function identityKey(input: { botId: string; spaceId: string | null; scope: MemoryScope }): string {
   const { botId, spaceId, scope } = input;
   if (
     typeof botId !== "string" ||

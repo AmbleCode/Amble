@@ -7,9 +7,9 @@ export const SPACE_AVAILABILITY_MAX_ID_LENGTH = 200;
 export const SpaceAvailabilitySchema = z
   .strictObject({
     allSpaces: z.boolean(),
-    spaceIds: z.array(z.string().min(1).max(SPACE_AVAILABILITY_MAX_ID_LENGTH)).max(
-      SPACE_AVAILABILITY_MAX_SPACES,
-    ),
+    spaceIds: z
+      .array(z.string().min(1).max(SPACE_AVAILABILITY_MAX_ID_LENGTH))
+      .max(SPACE_AVAILABILITY_MAX_SPACES),
   })
   .refine((value) => value.allSpaces || value.spaceIds.length > 0, {
     message: "Choose at least one Space or make the item available everywhere.",

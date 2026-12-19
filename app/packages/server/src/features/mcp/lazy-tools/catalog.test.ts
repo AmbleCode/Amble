@@ -10,7 +10,11 @@ import {
   type ToolDefinition,
 } from "./index.js";
 
-function tool(name: string, description = `Tool ${name}`, extra: Partial<ToolDefinition> = {}): ToolDefinition {
+function tool(
+  name: string,
+  description = `Tool ${name}`,
+  extra: Partial<ToolDefinition> = {},
+): ToolDefinition {
   return { name, description, ...extra };
 }
 
@@ -53,13 +57,17 @@ describe("tool definition normalization", () => {
       alwaysLoad: false,
     });
 
-    expect(() => normalizeToolDefinition({ name: "bad name!", description: "x" })).toThrow(/Invalid tool definition/);
+    expect(() => normalizeToolDefinition({ name: "bad name!", description: "x" })).toThrow(
+      /Invalid tool definition/,
+    );
     expect(() => normalizeToolDefinition({ name: "ok", description: "x", extra: true })).toThrow();
     expect(() => normalizeToolDefinition({ name: "ok", description: "x".repeat(2001) })).toThrow();
   });
 
   test("rejects duplicate names in a catalog", () => {
-    expect(() => normalizeToolCatalog([tool("a"), tool("a", "different")])).toThrow(/Duplicate tool name/);
+    expect(() => normalizeToolCatalog([tool("a"), tool("a", "different")])).toThrow(
+      /Duplicate tool name/,
+    );
     expect(() => normalizeToolCatalog("not-an-array")).toThrow(/must be an array/);
   });
 });
@@ -88,7 +96,10 @@ describe("visible catalog building", () => {
     expect(all.deferred).toEqual([]);
     expect(all.overBudget).toBe(false);
 
-    const firstThree = buildVisibleCatalog(sampleTools, { budgetChars: 100_000, maxVisibleTools: 3 });
+    const firstThree = buildVisibleCatalog(sampleTools, {
+      budgetChars: 100_000,
+      maxVisibleTools: 3,
+    });
     expect(firstThree.visible.map((definition) => definition.name)).toEqual([
       "browser_navigate",
       "browser_click",
@@ -230,9 +241,10 @@ describe("lazy tool gateway", () => {
       invoke: (_name, args) => args,
     });
 
-    await expect(
-      gateway.call("browser_click", { nested: { value: 1 } }),
-    ).resolves.toEqual({ ok: true, result: { nested: { value: 1 } } });
+    await expect(gateway.call("browser_click", { nested: { value: 1 } })).resolves.toEqual({
+      ok: true,
+      result: { nested: { value: 1 } },
+    });
     expect(seen).toEqual([{ nested: { value: 1 } }]);
 
     expect(gateway.visible({ budgetChars: 100_000 }).visible).toHaveLength(4);

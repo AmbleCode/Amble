@@ -105,7 +105,11 @@ export function acquireBot(state: ScreenLeaseState, botId: string, now: number):
  * The user takes control from any Bot or from an idle screen. Any displaced Bot is added to
  * the re-observe set, so it must observe once after the user releases before acting again.
  */
-export function takeOverByUser(state: ScreenLeaseState, userId: string, now: number): ScreenLeaseState {
+export function takeOverByUser(
+  state: ScreenLeaseState,
+  userId: string,
+  now: number,
+): ScreenLeaseState {
   assertId(userId, "userId");
   assertTime(now, "now");
   const reobserve = state.actor?.kind === "bot" ? [state.actor.botId] : [];
@@ -127,7 +131,10 @@ export function releaseUser(
   const requested = options.reobserveBotIds ?? [];
   for (const botId of requested) assertId(botId, "reobserveBotIds");
   if (state.actor?.kind === "bot") {
-    throw new ScreenLeaseError("NOT_USER", "A Bot holds the screen; there is no user lease to release.");
+    throw new ScreenLeaseError(
+      "NOT_USER",
+      "A Bot holds the screen; there is no user lease to release.",
+    );
   }
   const mustReobserve = addReobserve(state.mustReobserve, requested);
   if (state.actor?.kind !== "user") {

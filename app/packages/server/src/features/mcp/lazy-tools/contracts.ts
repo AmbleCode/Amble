@@ -134,13 +134,13 @@ export const ToolDefinitionSchema = z.strictObject({
 export type ToolDefinition = z.infer<typeof ToolDefinitionSchema>;
 
 export const CatalogBuildOptionsSchema = z.strictObject({
-  budgetChars: z
+  budgetChars: z.number().int().min(0).max(MAX_CATALOG_BUDGET_CHARS).default(DEFAULT_BUDGET_CHARS),
+  maxVisibleTools: z
     .number()
     .int()
     .min(0)
-    .max(MAX_CATALOG_BUDGET_CHARS)
-    .default(DEFAULT_BUDGET_CHARS),
-  maxVisibleTools: z.number().int().min(0).max(MAX_TOOL_DEFINITIONS).default(DEFAULT_MAX_VISIBLE_TOOLS),
+    .max(MAX_TOOL_DEFINITIONS)
+    .default(DEFAULT_MAX_VISIBLE_TOOLS),
   alwaysLoadNames: z.array(ToolNameSchema).max(MAX_TOOL_DEFINITIONS).default([]),
 });
 export type CatalogBuildOptions = z.infer<typeof CatalogBuildOptionsSchema>;

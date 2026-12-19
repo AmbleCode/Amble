@@ -192,12 +192,14 @@ describe("team and private homes", () => {
       }),
     ).toEqual({ accepted: true });
 
-    expect(
-      acceptBrowserCheckpoint(base, { ...base, checkpointVersion: 3 }),
-    ).toEqual({ accepted: false, reason: "STALE_CHECKPOINT" });
-    expect(
-      acceptBrowserCheckpoint(base, { ...base, checkpointVersion: 2 }),
-    ).toEqual({ accepted: false, reason: "STALE_CHECKPOINT" });
+    expect(acceptBrowserCheckpoint(base, { ...base, checkpointVersion: 3 })).toEqual({
+      accepted: false,
+      reason: "STALE_CHECKPOINT",
+    });
+    expect(acceptBrowserCheckpoint(base, { ...base, checkpointVersion: 2 })).toEqual({
+      accepted: false,
+      reason: "STALE_CHECKPOINT",
+    });
     expect(
       acceptBrowserCheckpoint(base, {
         ...base,
@@ -241,7 +243,9 @@ describe("screen lease", () => {
     expect(renewed.lastActivityAt).toBe(2_000);
 
     expect(() => acquireBot(held, "bot-b", 2_000)).toThrow(/Another Bot currently controls/);
-    expect(() => assertBotScreenAction(held, "bot-b", 2_000)).toThrow(/Another Bot currently controls/);
+    expect(() => assertBotScreenAction(held, "bot-b", 2_000)).toThrow(
+      /Another Bot currently controls/,
+    );
     expect(() => assertBotScreenAction(initial, "bot-a", 2_000)).toThrow(/does not hold/);
   });
 
@@ -251,12 +255,16 @@ describe("screen lease", () => {
     expect(userHeld.actor).toEqual({ kind: "user", userId: "user-1" });
     expect(userHeld.mustReobserve).toEqual(["bot-a"]);
     expect(() => acquireBot(userHeld, "bot-a", 3_000)).toThrow(/user currently controls/);
-    expect(() => assertBotScreenAction(userHeld, "bot-a", 3_000)).toThrow(/user currently controls/);
+    expect(() => assertBotScreenAction(userHeld, "bot-a", 3_000)).toThrow(
+      /user currently controls/,
+    );
 
     const released = releaseUser(userHeld);
     expect(released.actor).toBeNull();
     expect(released.mustReobserve).toContain("bot-a");
-    expect(() => assertBotScreenAction(userHeld, "bot-a", 3_000)).toThrow(/user currently controls/);
+    expect(() => assertBotScreenAction(userHeld, "bot-a", 3_000)).toThrow(
+      /user currently controls/,
+    );
 
     const reacquired = acquireBot(released, "bot-a", 4_000);
     expect(() => assertBotScreenAction(reacquired, "bot-a", 4_000)).toThrow(

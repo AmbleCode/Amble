@@ -71,7 +71,10 @@ function resolveLimits(overrides: Partial<DataPluginLimits> | undefined): DataPl
     const value = (overrides as Record<string, unknown>)[key];
     if (value === undefined) continue;
     if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
-      throw new DataPluginError("DATA_PLUGIN_INVALID", `Preview limit '${key}' must be a non-negative integer`);
+      throw new DataPluginError(
+        "DATA_PLUGIN_INVALID",
+        `Preview limit '${key}' must be a non-negative integer`,
+      );
     }
     (resolved as Record<string, number>)[key] = value;
   }
@@ -95,7 +98,10 @@ function mcpLabel(entry: Record<string, unknown>, index: number): string {
 // eslint-disable-next-line complexity -- one bounded preview pipeline keeps accepted and skipped parts together.
 export function previewDataPlugin(input: PreviewDataPluginInput): DataPluginPreview {
   if (!isPlainObject(input)) {
-    throw new DataPluginError("DATA_PLUGIN_INVALID", "Preview input must be an object with files and commit");
+    throw new DataPluginError(
+      "DATA_PLUGIN_INVALID",
+      "Preview input must be an object with files and commit",
+    );
   }
   const commit = parsePinnedCommit(input.commit);
   const limits = resolveLimits(input.limits);
@@ -125,7 +131,10 @@ export function previewDataPlugin(input: PreviewDataPluginInput): DataPluginPrev
   }
   const manifestText = files.get(DATA_PLUGIN_MANIFEST_PATH);
   if (manifestText === undefined) {
-    throw new DataPluginError("DATA_PLUGIN_INVALID", "plugin.json is missing from the plugin snapshot root");
+    throw new DataPluginError(
+      "DATA_PLUGIN_INVALID",
+      "plugin.json is missing from the plugin snapshot root",
+    );
   }
   const manifestBytes = utf8ByteLength(manifestText);
   if (manifestBytes > limits.maxManifestBytes) {
@@ -164,7 +173,10 @@ export function previewDataPlugin(input: PreviewDataPluginInput): DataPluginPrev
   }
   const parsedCore = DataPluginManifestCoreSchema.safeParse(coreInput);
   if (!parsedCore.success) {
-    throw new DataPluginError("DATA_PLUGIN_INVALID", `plugin.json is invalid: ${formatIssues(parsedCore.error)}`);
+    throw new DataPluginError(
+      "DATA_PLUGIN_INVALID",
+      `plugin.json is invalid: ${formatIssues(parsedCore.error)}`,
+    );
   }
   const core = parsedCore.data;
   const manifest: DataPluginManifestSummary = {
@@ -184,7 +196,10 @@ export function previewDataPlugin(input: PreviewDataPluginInput): DataPluginPrev
   rawMcp.forEach((rawEntry, index) => {
     throwIfAborted(signal);
     if (!isPlainObject(rawEntry)) {
-      throw new DataPluginError("DATA_PLUGIN_INVALID", `plugin.json mcp[${index}] must be an object`);
+      throw new DataPluginError(
+        "DATA_PLUGIN_INVALID",
+        `plugin.json mcp[${index}] must be an object`,
+      );
     }
     const label = mcpLabel(rawEntry, index);
     const unsupportedFields = Object.keys(rawEntry)
@@ -195,7 +210,9 @@ export function previewDataPlugin(input: PreviewDataPluginInput): DataPluginPrev
         unsupportedFields.some((field) => LOCAL_OR_STDIO_MCP_FIELDS.has(field)) ||
         rawEntry.type === "stdio" ||
         rawEntry.transport === "stdio";
-      const hasCredentialField = unsupportedFields.some((field) => CREDENTIAL_MCP_FIELDS.has(field));
+      const hasCredentialField = unsupportedFields.some((field) =>
+        CREDENTIAL_MCP_FIELDS.has(field),
+      );
       let reason: string;
       if (hasLocalOrStdio) {
         reason = `Local/stdio MCP servers are not supported; only remote HTTPS MCP servers are accepted (unsupported fields: ${unsupportedFields.join(", ")})`;
@@ -272,7 +289,10 @@ export function previewDataPlugin(input: PreviewDataPluginInput): DataPluginPrev
       return;
     }
     if (content.includes("\u0000")) {
-      skipped.push({ part: path, reason: "Skill file contains NUL characters and is not valid markdown text" });
+      skipped.push({
+        part: path,
+        reason: "Skill file contains NUL characters and is not valid markdown text",
+      });
       return;
     }
     const bytes = utf8ByteLength(content);

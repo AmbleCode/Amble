@@ -1,23 +1,9 @@
 // Adapted from Rakazo (elie222/rakazo), Apache-2.0. See NOTICE.
 import { createHash, randomUUID } from "node:crypto";
 import type { Dirent, Stats } from "node:fs";
-import {
-  chmod,
-  lstat,
-  mkdir,
-  readFile,
-  readdir,
-  rename,
-  rm,
-  writeFile,
-} from "node:fs/promises";
+import { chmod, lstat, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import {
-  MemoryDocSchema,
-  docKey,
-  type MemoryDoc,
-  type MemoryScope,
-} from "./contracts.js";
+import { MemoryDocSchema, docKey, type MemoryDoc, type MemoryScope } from "./contracts.js";
 
 /** Enough for 1,000 maximum-length facts with JSON escaping. */
 export const MEMORY_DOC_MAX_FILE_BYTES = 16 * 1024 * 1024;
@@ -170,10 +156,7 @@ export function createBotMemoryStore(directory: string): BotMemoryStore {
       }
       const name = fileNameFor(key);
       const target = path.join(directory, name);
-      const temporary = path.join(
-        directory,
-        `.${name}.${process.pid}.${randomUUID()}.tmp`,
-      );
+      const temporary = path.join(directory, `.${name}.${process.pid}.${randomUUID()}.tmp`);
       try {
         await writeFile(temporary, serialized, {
           encoding: "utf8",

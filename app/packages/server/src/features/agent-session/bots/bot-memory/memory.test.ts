@@ -110,18 +110,17 @@ describe("memory contracts", () => {
     const facts = Array.from({ length: 500 }, (_, i) => memoryFact(`f${i}`, `fact ${i}`, i));
     expect(MemoryDocSchema.safeParse(memoryDoc({ facts })).success).toBe(true);
     expect(
-      MemoryDocSchema.safeParse(
-        memoryDoc({ facts: [...facts, memoryFact("f500", "extra", 500)] }),
-      ).success,
+      MemoryDocSchema.safeParse(memoryDoc({ facts: [...facts, memoryFact("f500", "extra", 500)] }))
+        .success,
     ).toBe(false);
     expect(
       MemoryDocSchema.safeParse(
         memoryDoc({ archived: [...facts, memoryFact("a500", "extra", 500)] }),
       ).success,
     ).toBe(false);
-    expect(
-      MemoryDocSchema.safeParse(memoryDoc({ scope: "shared", spaceId: null })).success,
-    ).toBe(false);
+    expect(MemoryDocSchema.safeParse(memoryDoc({ scope: "shared", spaceId: null })).success).toBe(
+      false,
+    );
     expect(MemoryDocSchema.safeParse({ ...memoryDoc(), unexpected: true }).success).toBe(false);
   });
 });

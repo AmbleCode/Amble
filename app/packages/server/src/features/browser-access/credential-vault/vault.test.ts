@@ -1,13 +1,6 @@
 // Adapted from Rakazo (elie222/rakazo), Apache-2.0. See NOTICE.
 import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
@@ -198,7 +191,13 @@ describe("credential vault", () => {
     expect(summaries).toHaveLength(3);
     expect(summaries.map((item) => item.kind).sort()).toEqual(["api-key", "card", "totp"]);
     const serialized = JSON.stringify(summaries);
-    for (const secret of [apiSecret, RFC_SHA1_SEED, cardNumber, "4242424242424242", "Ada Lovelace"]) {
+    for (const secret of [
+      apiSecret,
+      RFC_SHA1_SEED,
+      cardNumber,
+      "4242424242424242",
+      "Ada Lovelace",
+    ]) {
       expect(serialized).not.toContain(secret);
     }
     for (const summary of summaries) {

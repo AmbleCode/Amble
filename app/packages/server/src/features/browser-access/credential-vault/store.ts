@@ -1,11 +1,5 @@
 // Adapted from Rakazo (elie222/rakazo), Apache-2.0. See NOTICE.
-import {
-  createCipheriv,
-  createDecipheriv,
-  createHash,
-  randomBytes,
-  randomUUID,
-} from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from "node:crypto";
 // Mirrors the existing origin-locked site-login store: small owner-only credential records are
 // read and written synchronously at this local boundary.
 // oxlint-disable-next-line paseo/no-sync-io

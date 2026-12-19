@@ -51,8 +51,12 @@ describe("watch snapshot normalization and filters", () => {
     const filter = { contains: ["invoice", "receipt"] };
     expect(matchesWatchFilter(filter, "New RECEIPT arrived")).toBe(true);
     expect(matchesWatchFilter(filter, "Weekly digest")).toBe(false);
-    expect(matchesWatchFilter({ contains: ["invoice"], equals: "invoice ready" }, "Invoice ready")).toBe(true);
-    expect(matchesWatchFilter({ contains: ["invoice"], equals: "invoice ready" }, "invoice ready now")).toBe(false);
+    expect(
+      matchesWatchFilter({ contains: ["invoice"], equals: "invoice ready" }, "Invoice ready"),
+    ).toBe(true);
+    expect(
+      matchesWatchFilter({ contains: ["invoice"], equals: "invoice ready" }, "invoice ready now"),
+    ).toBe(false);
     expect(matchesWatchFilter(null, "anything")).toBe(true);
   });
 
