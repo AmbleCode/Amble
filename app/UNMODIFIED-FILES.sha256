@@ -4225,7 +4225,7 @@ ad9221a984dceb069aee39c04aeda3fc7c24d90fb820e80c080e154fbf52930c  app/packages/s
 5efc5fb197ca790f3ab642d8b3951d64f40080dc208d396e8e0cbf8d6c4e8a89  app/packages/server/src/server/agent/providers/omp/advisor-message.ts
 b4b2ce6cf53f4b3261385bbdf7a68492527331fd5a93c3da8b242dc2a932d1f7  app/packages/server/src/server/agent/providers/omp/agent.diagnostic.test.ts
 b264e0ac4e98376e9545e64c3d4fd1353fd0f800a54b5fbf27f0fecd8955936c  app/packages/server/src/server/agent/providers/omp/agent.history-purpose.test.ts
-7c84aa72cc8bd9483bb4db4294ce431ba0cd5dd1322cb83a0947bf637bc9a584  app/packages/server/src/server/agent/providers/omp/ask.test.ts
+e9d78d3837c4d7b9bc97fc0884fdfdfa93bf1442da39f80f684c52d55e9cc5ab  app/packages/server/src/server/agent/providers/omp/ask.test.ts
 035acef748558ca4356ebee53a030f406a70f2ab47e941150c968a54d48de35c  app/packages/server/src/server/agent/providers/omp/cli-runtime.test.ts
 9c807c6fc6b672c04ff6073160316e33d84b5963bfa5ce9a4580799b6dbaeb5b  app/packages/server/src/server/agent/providers/omp/commands.test.ts
 989c47416df6a9f532ba7ec3a0222faa718e3d00d5ea4aff5f9594271a440fed  app/packages/server/src/server/agent/providers/omp/commands.ts
@@ -4258,7 +4258,7 @@ abb688f8010a357b0304085dac0e124de3160e027a6d562ece67772ef6d83d22  app/packages/s
 75c8dc906e501e69d060d8aff6e08ba619a18daf329b8be71cabba9088e21c3d  app/packages/server/src/server/agent/providers/omp/system-notice.ts
 473d8aba805235275f0312e10f179fef0622f8a844d1170f0645e5787e9c401f  app/packages/server/src/server/agent/providers/omp/test-utils/echo-mcp-server.mjs
 43772748045f0a904246d8deb7485217e95b57cd49bdb372dcb9da6a78bea630  app/packages/server/src/server/agent/providers/omp/test-utils/fake-omp.ts
-672773348c1b3c0bc3b26297a952e0c089172e2412e90cfb1b3cce618f056cbf  app/packages/server/src/server/agent/providers/omp/test-utils/omp-harness.ts
+39b1383ca03fe545204b8d0a4163082f740c817f3e133cb26e0ae554464169db  app/packages/server/src/server/agent/providers/omp/test-utils/omp-harness.ts
 651fa5a37d4f20652fa1d5cd99ab099c0ab3fbdea85546cda9f366b23ed713c6  app/packages/server/src/server/agent/providers/omp/todo-mapper.test.ts
 e618152797c916de3636db42e33012a593fa5f78d5346da2d5df9876799f3487  app/packages/server/src/server/agent/providers/omp/todo-mapper.ts
 a7bb9253918824105d12ee42422265e5c0ba200c17a7a2c3bbdefff1cdcf0c72  app/packages/server/src/server/agent/providers/omp/tool-call-id.test.ts
