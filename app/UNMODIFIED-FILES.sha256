@@ -4326,8 +4326,8 @@ d00e0279b6e5565bfc851239411960f67c7238666d34fe67bbe97a130b0d6d58  app/packages/s
 932f5b310eb796c5c045b5a6f161d418377a1794dfa857b851fe71ddc067015f  app/packages/server/src/server/agent/providers/pi/extensions/gotgenes-pi-subagents/fixtures/child-session.jsonl
 98b61981c3274f4d069d9870e6e7f10e1ed669ab9001c5d803082c9fa82f61de  app/packages/server/src/server/agent/providers/pi/extensions/gotgenes-pi-subagents/fixtures/foreground.json
 699e262c44219d53ef65b996d16599d134e9fc11eef61c04af59c501e78b5cf9  app/packages/server/src/server/agent/providers/pi/extensions/gotgenes-pi-subagents/fixtures/refused-resume.json
-19fb9ccd90d5b68507c68984c0efe4985a8685b69df506f3a27569554995db50  app/packages/server/src/server/agent/providers/pi/extensions/gotgenes-pi-subagents/index.test.ts
-d713a1bebdd589290926f0ff94fccb55ab8789d4762548bbc7a4a33f89b2dd3a  app/packages/server/src/server/agent/providers/pi/extensions/gotgenes-pi-subagents/index.ts
+25442f653964b26c32f699dbb889fc49ac38579aa5bbeb613f318560bf4f7b10  app/packages/server/src/server/agent/providers/pi/extensions/gotgenes-pi-subagents/index.test.ts
+46ef419237a34fc0ee327b98fc467ada9461a1f90731e42367e3276c08df4b6d  app/packages/server/src/server/agent/providers/pi/extensions/gotgenes-pi-subagents/index.ts
 ecc344a352b12f0d259062b0e749c9d73ad69870a7082572eac2039fa1e6abe1  app/packages/server/src/server/agent/providers/pi/extensions/gotgenes-pi-subagents/runtime-bridge.ts
 51c69c929c71e8f866c6a7b9cbe60a4989788a51daa64a3d37c0bedda43150d8  app/packages/server/src/server/agent/providers/pi/extensions/host.ts
 c91077e8928f60fcde1436c66c8b5af04ca382c3212f90b409e8d53174352f91  app/packages/server/src/server/agent/providers/pi/extensions/index.test.ts
