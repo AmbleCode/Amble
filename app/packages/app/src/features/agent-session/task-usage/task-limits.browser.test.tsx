@@ -49,13 +49,14 @@ vi.mock("@/components/adaptive-modal-sheet", async () => {
     SHEET_HORIZONTAL_PADDING_SCALE: 6,
   };
 });
+// Its own feature with its own tests; it brings most of the app with it.
+vi.mock("@/features/prompt-cache", () => ({ PromptCacheStatus: () => null }));
 vi.mock("@/usage", () => ({
   AgentUsage: () => (
     <div style={fixture.accountStyle}>
       <button type="button">Account refresh and reset owner</button>
     </div>
   ),
-  useHostReportsUsage: () => true,
 }));
 vi.mock("@/components/details-sheet", () => ({
   DetailsSheet: ({

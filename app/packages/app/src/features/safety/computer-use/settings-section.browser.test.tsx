@@ -18,8 +18,12 @@ const fixture = vi.hoisted(() => ({
 
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));
 
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => fixture.local }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/hooks/use-is-local-daemon", () => ({
+  useIsLocalDaemon: () => fixture.local,
+  useLocalDaemonServerId: () => null,
+}));
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useSessionStore: () => ({ enabled: fixture.enabled }),
 }));
 vi.mock("@/desktop/electron/host", () => ({
@@ -31,7 +35,8 @@ vi.mock("@/desktop/electron/host", () => ({
 vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   // @ts-expect-error Upstream web entry has no subpath declarations.
-  return import("react-native-svg/lib/module/elements.web.js");
+  const web = await import("react-native-svg/lib/module/elements.web.js");
+  return { ...(await import("../../../../test-stubs/react-native-svg-elements")), ...web };
 });
 vi.mock("react-native-unistyles", async () => {
   const themes = await import("@/styles/theme");
