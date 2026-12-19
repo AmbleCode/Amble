@@ -3404,6 +3404,8 @@ export class Session {
               ...reloadOptions,
               initializationAdmission: this.remoteProviderInitializationAdmission(),
             }),
+          rewriteClosedAgentConfig: (rewrite) =>
+            this.agentManager.rewriteClosedAgentConfig(rewrite),
           sendSpokenInput: async (agentId, text) => {
             await this.handleSendAgentMessage(
               agentId,
