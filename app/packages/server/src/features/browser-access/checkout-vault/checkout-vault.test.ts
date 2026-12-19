@@ -183,6 +183,27 @@ describe("checkout vault store", () => {
   });
 });
 
+function expectSubmittedCardClaim(
+  home: string,
+  details: { merchant?: string; amountUsd?: number } = {},
+) {
+  const claimsFile = path.join(home, "checkout-vault", "claims.json");
+  expect(JSON.parse(readFileSync(claimsFile, "utf8"))).toEqual({
+    claims: [
+      {
+        id: expect.any(String),
+        kind: "card",
+        agentId: "agent-1",
+        origin: "https://shop.example.com",
+        status: "submitted",
+        createdAt: expect.any(String),
+        updatedAt: expect.any(String),
+        ...details,
+      },
+    ],
+  });
+}
+
 describe("checkout vault service", () => {
   test("a saved card fills the checkout fields and records a submitted one-use claim", async () => {
     const h = harness({ now: () => new Date(2026, 11, 18) });
@@ -229,9 +250,7 @@ describe("checkout vault service", () => {
     expect((h.events.find((event) => event.type === "resolved") as { state: string }).state).toBe(
       "filled",
     );
-    const claimsFile = path.join(h.home, "checkout-vault", "claims.json");
-    expect(readFileSync(claimsFile, "utf8")).toContain('"status":"submitted"');
-    expect(readFileSync(claimsFile, "utf8")).not.toContain("123");
+    expectSubmittedCardClaim(h.home, { merchant: "Acme", amountUsd: 42 });
   });
 
   test("a newly entered card can be saved without its CVV, and is encrypted", async () => {
@@ -249,11 +268,15 @@ describe("checkout vault service", () => {
     });
     await expect(pending).resolves.toEqual(result);
     expect(result).toMatchObject({ status: "filled", via: "new" });
-    expect(await h.store.listCards()).toHaveLength(1);
+    const cards = await h.store.listCards();
+    expect(cards).toHaveLength(1);
+    const savedCard = await h.store.readCard(cards[0]!.id);
+    expect(savedCard).toMatchObject({ number: CARD, holder: "Ada Lovelace" });
+    expect(savedCard).not.toHaveProperty("cvv");
+    expectSubmittedCardClaim(h.home);
     for (const file of readdirSync(path.join(h.home, "checkout-vault"))) {
       const bytes = readFileSync(path.join(h.home, "checkout-vault", file)).toString("latin1");
       expect(bytes).not.toContain(CARD);
-      expect(bytes).not.toContain("987");
     }
   });
 
