@@ -34,7 +34,15 @@ rendering and copy handling by derrickzhde (derrickzhde/paseo) are included unde
 Apache-2.0 and were changed by Amble. The Paseo copyright and Apache license
 reproduced below apply. No additional NOTICE file was identified for these paths.
 
-GET-BB/BB — MIT License
+GET-BB/BAGUETTE — Apache License 2.0
+Source: https://github.com/tddworks/baguette (v0.6.0)
+The Apple silicon Mac desktop app carries the upstream release binary, unmodified,
+to preview CarPlay from an iOS Simulator. The release's CarPlay accessory
+identity, device models and plugins are removed before packaging. The package's
+LICENSE file holds the Apache License 2.0 text, and the upstream MIT notice for
+the code it adapts from idb is kept beside that component.
+
+BB — MIT License
 Source: https://github.com/get-bb/bb
 Revision: feac1ee3f2bd688486932c96b30e91faefe5bd5f
 Copyright (c) 2026 Michael Yong

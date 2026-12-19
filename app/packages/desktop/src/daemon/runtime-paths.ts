@@ -54,6 +54,13 @@ export function resolvePackagedFastlaneToolchainDir(): string | null {
   return existsSync(path.join(dir, "bin")) ? dir : null;
 }
 
+/** The bundled CarPlay Simulator helper; absent when unpackaged and on Intel Macs. */
+export function resolvePackagedBaguetteDir(): string | null {
+  if (!app.isPackaged) return null;
+  const dir = path.join(process.resourcesPath, "baguette");
+  return existsSync(path.join(dir, "Baguette")) ? dir : null;
+}
+
 export function resolveDaemonRunnerEntrypoint(): NodeEntrypointSpec {
   if (app.isPackaged) {
     return {

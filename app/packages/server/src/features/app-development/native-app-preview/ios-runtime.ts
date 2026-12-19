@@ -3,6 +3,7 @@ import { NativePreviewViewportSchema } from "@getpaseo/protocol/native-preview";
 import type { NativeInteractionSession } from "./interaction.js";
 import { createSystemIosCaptureOperations } from "./ios-capture-system.js";
 import { createIosCaptureAdapter } from "./ios-capture.js";
+import type { CarPlayScreen } from "./carplay.js";
 import { preferHelperFrames, type XCTestFrameSource } from "./xctest-capture.js";
 import {
   createIosPreviewAdapter,
@@ -67,6 +68,8 @@ export interface SystemIosPreviewSelection {
   deviceType: string;
   simulatorPlatform?: "ios" | "watchos";
   companion?: { runtime: string; deviceType: string };
+  /** Preview the CarPlay screen of this iPhone Simulator instead of the phone. */
+  carPlay?: CarPlayScreen;
   artifactRoot: string;
   bundleJavaScript?: boolean;
   scratchRoot: string;
@@ -131,7 +134,24 @@ async function createSelectedAppleTarget(
   return target;
 }
 
+/** For a CarPlay preview, attaches the car first: it is the screen captured and touched. */
+async function selectScreenInput(
+  options: SystemIosPreviewSelection,
+  simulatorId: string,
+  signal: AbortSignal,
+) {
+  if (!options.carPlay) return options.inputBridge;
+  await options.carPlay.attach({
+    simulatorId,
+    scratchRoot: options.scratchRoot,
+    signal,
+    timeoutMs: Math.min(options.timeoutMs ?? 120_000, 120_000),
+  });
+  return options.carPlay.input;
+}
+
 async function prepareSelectedInput(options: SystemIosPreviewSelection, target: IosInputTarget) {
+  if (options.carPlay) return undefined;
   if (options.simulatorPlatform !== "watchos") return options.inputBridge.prepare?.(target);
   // A watch preview that cannot take input still shows its picture.
   return options.inputBridge.prepare?.(target).catch(() => undefined);
@@ -340,6 +360,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
       artifactRoot: options.artifactRoot,
       bundleJavaScript: options.bundleJavaScript,
       simulatorPlatform: options.simulatorPlatform,
+      carPlay: Boolean(options.carPlay),
       signal: buildController.signal,
       timeoutMs,
       phase: options.phase,
@@ -362,12 +383,14 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
     }
     buildPending = false;
     assertAllowed(options, signal);
+    const inputFactory = await selectScreenInput(options, simulatorId, signal);
     const captureOperations = await (
       options.captureOperationsFactory ?? createSystemIosCaptureOperations
     )({
       scratchRoot: options.scratchRoot,
       env: options.env,
       platform,
+      external: Boolean(options.carPlay),
     });
     reportStep({ step: "first-frame", phase: "started" });
     const initial = await captureOperations.screenshot(simulatorId, {
@@ -400,7 +423,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
       session.assertAuthorized("input");
       if (bridges.size >= 8) throw new Error("NATIVE_PREVIEW_BUSY");
       const bridgeSignal = AbortSignal.any([signal, session.signal]);
-      const pending = options.inputBridge.start({
+      const pending = inputFactory.start({
         ...(watch ? { platform: "watchos" as const } : {}),
         simulatorId,
         projectRoot: options.projectRoot,
@@ -477,7 +500,8 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
           const bridge = await getBridge(session);
           session.assertAuthorized("input");
           await bridge.sendInput(envelope);
-          rotate(screen, envelope);
+          // A car screen never turns.
+          if (!options.carPlay) rotate(screen, envelope);
           session.assertAuthorized("input");
         }),
       stop,
