@@ -927,6 +927,7 @@ a4888b8eab3b02cdd4344c54a7aa0fa1751e0554828a688c2d24706ab91ee9ea  app/packages/a
 68c1bf49566e0192acb5b716462d4cd4fef9ad430b33dc2e267fcc2dd5b9cde7  app/packages/app/src/components/markdown/fence/mermaid/use-render-model.ts
 db8a38e2c92c428ebf1e82d70edd173890fde65d8374ec8372a41d67805c7642  app/packages/app/src/components/markdown/html.ts
 96a434a00ddb635a45ea7431a57e00721eed71369987277d7dd1f2997709a2e3  app/packages/app/src/components/markdown/image-decoding.ts
+5c9c5c7eb27e1282ac1148f081214960049cfe832e0446ee1be7e53f9806be42  app/packages/app/src/components/markdown/list-items.browser.test.tsx
 1a746ec0e7181bec62e5f9642d1e92631387296368b8ee853fef44c4a2ec9188  app/packages/app/src/components/markdown/parser-ready.ts
 da69ed22600832d16de5ffe78c15697b30dd6d775b57621628a6bb2fdd666b73  app/packages/app/src/components/markdown/quote-block.web.tsx
 7e421c3f5eea3645f577d7323347702815ccb6f85e2216b5eb56483567c03e88  app/packages/app/src/components/markdown/renderers.tsx
@@ -3832,7 +3833,7 @@ ccc1c364db8a835bda3c5edd648b254787038759848e5848a5abe4a8769e4602  app/packages/r
 97b413983c96eb072bb5d47bdebc9cb464800e502b38be4a466e7d64c6a191ad  app/packages/react-native-enriched-markdown/lib/module/web/renderers/InlineRenderers.js.map
 16d0d5365db6424ccb50facfcc9013de7de1053a16de3accd62cd458367d187e  app/packages/react-native-enriched-markdown/lib/module/web/renderers/KaTeXRenderer.js
 17b1a9a6b3c2d159adbad5993abd2e8d95f0f287b237bb8c7486a43d0b65ec4f  app/packages/react-native-enriched-markdown/lib/module/web/renderers/KaTeXRenderer.js.map
-549f6e11983c09ce483918125601f1b8aa9ea87a2eaa25d969cafe4964c3fb31  app/packages/react-native-enriched-markdown/lib/module/web/renderers/ListRenderers.js
+92479f00161d9987c2658adc9633182bf43f8571fb9029d92e349bb68df00269  app/packages/react-native-enriched-markdown/lib/module/web/renderers/ListRenderers.js
 26b81edc058c9ec5fcfb52f6a421e5b378df6a89cb5091244e7fb008fe7bcaac  app/packages/react-native-enriched-markdown/lib/module/web/renderers/ListRenderers.js.map
 c990d5c058de92732fabe218e82895605f78e8a6e5dcba26221de54f4927dc3a  app/packages/react-native-enriched-markdown/lib/module/web/renderers/TableRenderers.js
 42e02bfbaf8accfe59783451ec43bbbfdfcf3d4da7ff86603bceeb3239296e54  app/packages/react-native-enriched-markdown/lib/module/web/renderers/TableRenderers.js.map
@@ -3840,7 +3841,7 @@ c990d5c058de92732fabe218e82895605f78e8a6e5dcba26221de54f4927dc3a  app/packages/r
 109d7d57f8fe3f962025fb9485dc0e74504682f021aa206a4039fd69f68f471e  app/packages/react-native-enriched-markdown/lib/module/web/renderers/admonitionIcons.js.map
 3b6eacdd3e0928a890d424a592f3c9a18b4c9c6fdef590bbd370a67dbcbd682d  app/packages/react-native-enriched-markdown/lib/module/web/renderers/index.js
 2032369768e78358732d6fe90d977665131c6697e5f944177e62ea8e0eaa0c83  app/packages/react-native-enriched-markdown/lib/module/web/renderers/index.js.map
-6a99cb8fdfbcb6565b9ee64af7c4691c878debda0b515d718226b6cb588b30e2  app/packages/react-native-enriched-markdown/lib/module/web/styles.js
+3b5f28439bc9bdc40ef43adfef1d6d4ecca52dbee687cccea7be35329e017d67  app/packages/react-native-enriched-markdown/lib/module/web/styles.js
 9a1f9a3deaabe09cbbbe9bf7cfd123db17e7a3a101e2a25af86363ba625f1508  app/packages/react-native-enriched-markdown/lib/module/web/styles.js.map
 c95a65648718088acee19da2b3a85c8056e8a1d2bffdf1253e4be2f6af697288  app/packages/react-native-enriched-markdown/lib/module/web/types.js
 80ca8ee41f2bd9f7fe647eb96f3bc8661289f5c1f9105ddd96e63643941099e3  app/packages/react-native-enriched-markdown/lib/module/web/types.js.map
@@ -3936,7 +3937,7 @@ f79b208d03562c227ce8ad37c4dd7b18a7248a25e86d1da5711ce4bf431d3f9f  app/packages/r
 50579ea930ae04a3f153a862cac62038ee4058125d84a00ef9684b0e19918bc4  app/packages/react-native-enriched-markdown/lib/typescript/src/web/renderers/admonitionIcons.d.ts.map
 97e87fabf8641222eb75fff4ac5145269dbe510b4be41d93dac67aa90e5e44dd  app/packages/react-native-enriched-markdown/lib/typescript/src/web/renderers/index.d.ts
 4503b87f9242dc992329c0bf634daff8a46c93f13319fe5bd9d9056031019b7d  app/packages/react-native-enriched-markdown/lib/typescript/src/web/renderers/index.d.ts.map
-37e2c672ee5055c586ae986a4658a4965d317d0509bcb571b1469945bc6c4bc6  app/packages/react-native-enriched-markdown/lib/typescript/src/web/styles.d.ts
+494bd1d4203c60c42ef43db733429b9d45b78e6459160ed4088509b1ab569647  app/packages/react-native-enriched-markdown/lib/typescript/src/web/styles.d.ts
 1fa65945906dbb5f66f4c52400986e136f79559d50516aa01f639cb0ad6cacd2  app/packages/react-native-enriched-markdown/lib/typescript/src/web/styles.d.ts.map
 8b1f38b94ccabc5d0ea1a537ff366c7cfca8837bdb568e3435ee4f4789435769  app/packages/react-native-enriched-markdown/lib/typescript/src/web/types.d.ts
 fe3d0415bfc92c5563e37a4c3a30f6f3a46e1bba65d9dc3ac4d9eed87f12afe2  app/packages/react-native-enriched-markdown/lib/typescript/src/web/types.d.ts.map
@@ -3983,11 +3984,11 @@ c00b22f8ce96646366e7489e0d31d38c0735f83d869f9e4ce45da21538a39761  app/packages/r
 ae976091d6e02be9dcab4a1ad09f2a300921b9af4b49b1f5c1469f2e8b88b804  app/packages/react-native-enriched-markdown/src/web/parseMarkdown.ts
 9f28e29cad28885c96cff15cabb88741d02e5b1bd88c7a2baaed0587917c0473  app/packages/react-native-enriched-markdown/src/web/recognizeTextLinks.ts
 e0179e7dedcb682a3512828f2c686b1beb4f5cd81e8485b8de7b4b9df357cd07  app/packages/react-native-enriched-markdown/src/web/renderers/KaTeXRenderer.tsx
-2692969ae72dd018bb82fe13480ed3e34f89eac7abca91bb43b6646896dca4f9  app/packages/react-native-enriched-markdown/src/web/renderers/ListRenderers.tsx
+5e1e8d99b4e258a1d82cd6d3bde9b8a083c0a8f35bbb560631633e0381ed6a5a  app/packages/react-native-enriched-markdown/src/web/renderers/ListRenderers.tsx
 c083d8943b36b49f3e05a55b6f09a44b7ca127cf583fbf36cdd171042613f138  app/packages/react-native-enriched-markdown/src/web/renderers/TableRenderers.tsx
 8ceac29da251f82c823e50205e9c430b9280b1c443969e5fa32d242fac357732  app/packages/react-native-enriched-markdown/src/web/renderers/admonitionIcons.ts
 bbcdf03e251d2fb454bc4ead49b27c9f762f5f8433191a31bbbda5057621ee99  app/packages/react-native-enriched-markdown/src/web/renderers/index.tsx
-6cf58b4420798f1bd6e820079ba6eaa1526ed520d3f7134b78615864adb8c508  app/packages/react-native-enriched-markdown/src/web/styles.ts
+897e417eb847538027ce178d09f7f617a2ca36b706eab503ac99fdb337c56658  app/packages/react-native-enriched-markdown/src/web/styles.ts
 5c8a580654f85ddea3aa424c9de3fdb5b8112066bebfb41458e73f067a33784f  app/packages/react-native-enriched-markdown/src/web/types.ts
 1ff734034d1328fdc390709b34c8c1f8335406e0cb5649c69151edb24952ccd3  app/packages/react-native-enriched-markdown/src/web/utils.ts
 4e56f35e90572d1669e7dfa792b813e07a49bca346600cb37f377ae6d9a63fdb  app/packages/react-native-enriched-markdown/src/web/wasm/md4c.d.ts
