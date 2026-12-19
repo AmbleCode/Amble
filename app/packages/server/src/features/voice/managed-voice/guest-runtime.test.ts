@@ -153,3 +153,25 @@ test("a host without a ready speech model logs a typed reason once and stays una
     "Signed-out voice unavailable; guest input stays disabled",
   );
 });
+test("becomes ready as soon as the local model is available without waiting for the timer", () => {
+  let available = false;
+  const runtime = createGuestVoiceRuntime({
+    input: { available: () => available, transcribe: vi.fn(async () => "local") },
+  });
+  cleanup.push(() => runtime.close());
+  const changed = vi.fn();
+  runtime.onChange(() => {
+    changed();
+    runtime.status();
+  });
+  expect(runtime.status().usage).toBeNull();
+  expect(changed).not.toHaveBeenCalled();
+  available = true;
+  expect(runtime.status()).toMatchObject({
+    code: "ready",
+    usage: { tier: "guest", allowed: true },
+  });
+  expect(changed).toHaveBeenCalledTimes(1);
+  runtime.status();
+  expect(changed).toHaveBeenCalledTimes(1);
+});

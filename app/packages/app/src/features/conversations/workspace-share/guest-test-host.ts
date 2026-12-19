@@ -28,6 +28,8 @@ interface Answers {
   expiresAt?: number;
   /** What the welcome says about the link; older computers say nothing. */
   mode?: "view" | "send";
+  /** The computer's display name; null stands for an older computer that names none. */
+  computerName?: string | null;
   refuse?: () => string | undefined;
   reject?: () => string | undefined;
 }
@@ -59,10 +61,13 @@ export function stand(answers: Answers = {}) {
             push({ type: "amble.workspace-share.closed", code: refused });
             return;
           }
+          const computerName =
+            answers.computerName === null ? undefined : (answers.computerName ?? "Studio Mac");
           const welcome = WorkspaceShareHostFrameSchema.parse({
             type: "amble.workspace-share.welcome",
             workspaceLabel: "My app",
             title: "Login fix",
+            ...(computerName ? { computerName } : {}),
             status: "idle",
             expiresAt: answers.expiresAt ?? Date.now() + 60_000,
             guestName: frame.name ?? "Guest 1",

@@ -141,10 +141,10 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
       "workspace-new-tab-terminal",
       "workspace-new-tab-diff",
       "workspace-new-tab-browser",
-      "workspace-new-tab-preview",
       "workspace-new-tab-native-preview",
       "workspace-new-tab-remote-desktop",
       "workspace-new-tab-plugin:launcher-plugin:decision",
+      "workspace-new-tab-terminal-profile:claude",
     ]);
 
     const box = (selector: string) => {
@@ -156,7 +156,6 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
     const agentBox = box('[data-testid="workspace-new-tab-agent"]');
     const terminalBox = box('[data-testid="workspace-new-tab-terminal"]');
     const browserBox = box('[data-testid="workspace-new-tab-browser"]');
-    const webPreviewBox = box('[data-testid="workspace-new-tab-preview"]');
     const previewBox = box('[data-testid="workspace-new-tab-native-preview"]');
     const desktopBox = box('[data-testid="workspace-new-tab-remote-desktop"]');
     const decisionBox = box('[data-testid="workspace-new-tab-plugin:launcher-plugin:decision"]');
@@ -168,8 +167,7 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
     const profileHeaderBox = profileLabel!.parentElement!.getBoundingClientRect();
 
     expect(Math.round(terminalBox.top - agentBox.bottom)).toBe(4);
-    expect(Math.round(webPreviewBox.top - browserBox.bottom)).toBe(4);
-    expect(Math.round(previewBox.top - webPreviewBox.bottom)).toBe(4);
+    expect(Math.round(previewBox.top - browserBox.bottom)).toBe(4);
     expect(Math.round(desktopBox.top - previewBox.bottom)).toBe(4);
     expect(Math.round(decisionBox.top - desktopBox.bottom)).toBe(4);
     expect(Math.round(profileHeaderBox.top - decisionBox.bottom)).toBe(32);

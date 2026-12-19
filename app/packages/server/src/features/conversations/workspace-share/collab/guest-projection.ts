@@ -1,8 +1,10 @@
 // Copied from bendavid/paseo-collab bc58ca1bdd, server/guest-projection.ts.
 // MIT License, Copyright (c) 2026 Josh Bendavid.
-// Modified for Amble: Amble's timeline and stream types; the plugin SDK's gap and error events are left out.
+// Modified for Amble: Amble's timeline and stream types; the plugin SDK's gap and error events are
+// left out; credentials and secret-looking search lines are scrubbed before anything is shared.
 import { hideProductCodes } from "@getpaseo/protocol/visible-text";
 import path from "node:path";
+import { redactForArchive } from "../../../safety/secret-redaction/index.js";
 import type {
   GuestAgentStatus,
   GuestItem,
@@ -44,19 +46,46 @@ function clip(text: string, limit = FIELD_LIMIT): string {
 }
 
 function oneLine(text: string): string {
-  return clip(text.replace(/\s+/g, " ").trim(), SUMMARY_LIMIT);
+  return clip(scrub(text).replace(/\s+/g, " ").trim(), SUMMARY_LIMIT);
+}
+
+/** Credentials and registered secret values never reach a guest. */
+function scrub(text: string): string {
+  return redactForArchive(text);
+}
+
+function clipScrubbed(text: string, limit = FIELD_LIMIT): string {
+  return clip(scrub(text), limit);
+}
+
+/** Files whose names say they hold credentials; their search matches are withheld. */
+const SECRET_FILE_NAME =
+  /^(?:\.env(?:\.[^/\\]+)?|\.npmrc|\.yarnrc\.yml|\.pypirc|\.netrc|_netrc|\.git-credentials|id_(?:rsa|dsa|ecdsa|ed25519)(?:\.pub)?|credentials(?:\..*)?|secrets?(?:\..*)?|[^/\\]+\.(?:pem|key|p12|pfx|jks|keystore))$/i;
+
+function isSecretLookingPath(filePath: string): boolean {
+  const base = filePath.split(/[\\/]/).pop() ?? filePath;
+  return SECRET_FILE_NAME.test(base);
+}
+
+/** The file a search result line starts with, when it names one. */
+function searchResultPath(line: string): string | null {
+  const match = /^(.+?)(?::\d+(?::|-)|-\d+-)/.exec(line);
+  return match?.[1] ?? null;
 }
 
 /** Relative to the agent's directory when inside it, otherwise with the home directory as ~. */
 export function displayPath(filePath: string, context: ProjectionContext): string {
+  let shown = filePath;
   if (context.cwd && path.isAbsolute(filePath)) {
     const relative = path.relative(context.cwd, filePath);
-    if (relative && !relative.startsWith("..") && !path.isAbsolute(relative)) return relative;
+    if (relative && !relative.startsWith("..") && !path.isAbsolute(relative)) shown = relative;
   }
-  if (filePath === context.home || filePath.startsWith(`${context.home}${path.sep}`)) {
-    return `~${filePath.slice(context.home.length)}`;
+  if (shown === filePath) {
+    if (filePath === context.home || filePath.startsWith(`${context.home}${path.sep}`)) {
+      shown = `~${filePath.slice(context.home.length)}`;
+    }
   }
-  return filePath;
+  return scrub(shown);
 }
 
 function splitLines(text: string): string[] {
@@ -65,7 +94,10 @@ function splitLines(text: string): string[] {
   return lines;
 }
 
-/** Lines within the field limit. Command output keeps its end, where results and errors are. */
+/**
+ * Lines within the field limit, scrubbed as one block so a multi-line secret (a PEM key) is
+ * masked whole before it is split. Command output keeps its end, where results and errors are.
+ */
 function shownLines(lines: string[], keep: "head" | "tail" = "head"): GuestLines {
   const ordered = keep === "head" ? lines : lines.toReversed();
   const kept: string[] = [];
@@ -83,7 +115,23 @@ function shownLines(lines: string[], keep: "head" | "tail" = "head"): GuestLines
 }
 
 function textLines(text: string, keep: "head" | "tail" = "head"): GuestLines {
-  return shownLines(splitLines(text), keep);
+  return shownLines(splitLines(scrub(text)), keep);
+}
+
+/** Scrubs a list of lines as one block, so multi-line secrets stay hidden. */
+function scrubbedLines(lines: string[]): string[] {
+  return splitLines(scrub(lines.join("\n")));
+}
+
+/** Search output with matches from secret-looking files withheld, then scrubbed. */
+function searchLines(text: string): GuestLines {
+  const lines = splitLines(text);
+  const kept = lines.filter((line) => {
+    const file = searchResultPath(line);
+    return !file || !isSecretLookingPath(file);
+  });
+  const shown = shownLines(scrubbedLines(kept));
+  return { ...shown, truncated: shown.truncated || kept.length < lines.length };
 }
 
 /** Tool inputs and outputs as text: strings as they are, anything else as indented JSON. */
@@ -114,7 +162,7 @@ function projectDetail(detail: ToolDetail, context: ProjectionContext): GuestToo
     case "shell":
       return {
         kind: "shell",
-        command: clip(detail.command),
+        command: clipScrubbed(detail.command),
         ...(detail.cwd ? { cwd: displayPath(detail.cwd, context) } : {}),
         ...(detail.exitCode !== undefined ? { exitCode: detail.exitCode } : {}),
         ...(detail.output ? { output: textLines(detail.output, "tail") } : {}),
@@ -134,59 +182,72 @@ function projectDetail(detail: ToolDetail, context: ProjectionContext): GuestToo
             ...splitLines(detail.oldString ?? "").map((line) => `-${line}`),
             ...splitLines(detail.newString ?? "").map((line) => `+${line}`),
           ];
-      return { kind: "edit", path: displayPath(detail.filePath, context), diff: shownLines(lines) };
+      return {
+        kind: "edit",
+        path: displayPath(detail.filePath, context),
+        diff: shownLines(scrubbedLines(lines)),
+      };
     }
     case "write":
       return {
         kind: "write",
         path: displayPath(detail.filePath, context),
-        diff: shownLines(splitLines(detail.content ?? "").map((line) => `+${line}`)),
+        diff: shownLines(scrubbedLines(splitLines(detail.content ?? "").map((line) => `+${line}`))),
       };
     case "search":
       return {
         kind: "search",
-        query: clip(detail.query),
-        ...(detail.toolName ? { tool: detail.toolName } : {}),
+        query: clipScrubbed(detail.query),
+        ...(detail.toolName ? { tool: scrub(detail.toolName) } : {}),
         ...(detail.filePaths
-          ? { files: detail.filePaths.map((file) => displayPath(file, context)) }
+          ? {
+              files: detail.filePaths
+                .map((file) => displayPath(file, context))
+                .filter((file) => !isSecretLookingPath(file)),
+            }
           : {}),
         ...(detail.numFiles !== undefined ? { numFiles: detail.numFiles } : {}),
         ...(detail.numMatches !== undefined ? { numMatches: detail.numMatches } : {}),
         ...(detail.webResults
-          ? { web: detail.webResults.map(({ title, url }) => ({ title, url })) }
+          ? {
+              web: detail.webResults.map(({ title, url }) => ({
+                title: scrub(title),
+                url: scrub(url),
+              })),
+            }
           : {}),
-        ...(detail.content ? { content: textLines(detail.content) } : {}),
+        ...(detail.content ? { content: searchLines(detail.content) } : {}),
       };
     case "fetch":
       return {
         kind: "fetch",
-        url: detail.url,
-        ...(detail.prompt ? { prompt: clip(detail.prompt) } : {}),
+        url: scrub(detail.url),
+        ...(detail.prompt ? { prompt: clipScrubbed(detail.prompt) } : {}),
         ...(detail.code !== undefined ? { status: detail.code } : {}),
-        ...(detail.codeText ? { statusText: detail.codeText } : {}),
+        ...(detail.codeText ? { statusText: scrub(detail.codeText) } : {}),
         ...(detail.bytes !== undefined ? { bytes: detail.bytes } : {}),
         ...(detail.result ? { result: textLines(detail.result) } : {}),
       };
     case "sub_agent":
       return {
         kind: "task",
-        ...(detail.subAgentType ? { agentType: detail.subAgentType } : {}),
-        ...(detail.description ? { description: clip(detail.description) } : {}),
+        ...(detail.subAgentType ? { agentType: scrub(detail.subAgentType) } : {}),
+        ...(detail.description ? { description: clipScrubbed(detail.description) } : {}),
       };
     case "plain_text":
       return {
         kind: "text",
-        ...(detail.label ? { label: clip(detail.label, SUMMARY_LIMIT) } : {}),
-        ...(detail.text ? { text: clip(detail.text) } : {}),
+        ...(detail.label ? { label: clipScrubbed(detail.label, SUMMARY_LIMIT) } : {}),
+        ...(detail.text ? { text: clipScrubbed(detail.text) } : {}),
       };
     case "plan":
-      return { kind: "plan", text: clip(detail.text) };
+      return { kind: "plan", text: clipScrubbed(detail.text) };
     case "worktree_setup":
       return {
         kind: "worktree",
-        branch: detail.branchName,
+        branch: scrub(detail.branchName),
         commands: detail.commands.map((command) => ({
-          command: clip(command.command),
+          command: clipScrubbed(command.command),
           status: command.status,
           exitCode: command.exitCode,
         })),
@@ -229,13 +290,13 @@ function summarize(detail: GuestToolDetail): string {
 
 function errorMessage(error: unknown): string | undefined {
   if (error === undefined || error === null) return undefined;
-  if (typeof error === "string") return clip(error);
+  if (typeof error === "string") return clipScrubbed(error);
   const message = typeof error === "object" ? Reflect.get(error, "message") : undefined;
-  if (typeof message === "string") return clip(message);
+  if (typeof message === "string") return clipScrubbed(message);
   try {
-    return clip(JSON.stringify(error));
+    return clipScrubbed(JSON.stringify(error));
   } catch {
-    return clip(String(error));
+    return clipScrubbed(String(error));
   }
 }
 
@@ -245,7 +306,7 @@ export function projectTool(item: ToolCallItem, context: ProjectionContext): Gue
   return {
     type: "tool",
     callId: item.callId,
-    name: item.name,
+    name: scrub(item.name),
     status: item.status,
     summary: summarize(detail),
     detail,
@@ -260,26 +321,26 @@ export function toGuestItem(item: TimelineItem, context: ProjectionContext): Gue
       const guest = parseGuestPrompt(item.text);
       return {
         type: "user_message",
-        text: clip(guest?.text ?? item.text),
+        text: clipScrubbed(guest?.text ?? item.text),
         ...(item.messageId ? { messageId: item.messageId } : {}),
         ...(guest ? { sender: guest.sender } : {}),
       };
     }
     case "assistant_message":
-      return { type: "assistant_message", text: item.text };
+      return { type: "assistant_message", text: scrub(item.text) };
     case "reasoning":
-      return { type: "reasoning", text: item.text };
+      return { type: "reasoning", text: scrub(item.text) };
     case "tool_call":
       return projectTool(item, context);
     case "todo":
       return {
         type: "todo",
-        items: item.items.map(({ text, completed }) => ({ text, completed })),
+        items: item.items.map(({ text, completed }) => ({ text: scrub(text), completed })),
       };
     case "error":
-      return { type: "notice", level: "error", message: hideProductCodes(item.message) };
+      return { type: "notice", level: "error", message: scrub(hideProductCodes(item.message)) };
     case "notification":
-      return { type: "notice", level: item.level, message: hideProductCodes(item.message) };
+      return { type: "notice", level: item.level, message: scrub(hideProductCodes(item.message)) };
     default:
       return null;
   }

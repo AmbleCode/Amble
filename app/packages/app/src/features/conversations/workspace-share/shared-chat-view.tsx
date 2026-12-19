@@ -11,25 +11,36 @@ import {
   type NativeSyntheticEvent,
 } from "react-native";
 import Animated from "react-native-reanimated";
-import { ArrowUp } from "lucide-react-native";
+import { ArrowUp, Lock } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { WORKSPACE_SHARE_MAX_PROMPT_CHARS } from "@getpaseo/protocol/workspace-share";
 import type { GuestItem } from "@getpaseo/protocol/workspace-share-guest";
+import { CHAT_COLUMN_RAIL_DATASET } from "@/chat-rail";
 import { CompactHeader } from "@/components/headers/compact-header";
 import { ScreenHeader } from "@/components/headers/screen-header";
 import { ScreenTitle } from "@/components/headers/screen-title";
 import { SidebarMenuToggle } from "@/components/headers/sidebar-menu-toggle";
+import { MessageOuterSpacingProvider } from "@/components/message";
+import { StatusIcon } from "@/components/status-icon";
 import { ToolCallSheetProvider } from "@/components/tool-call-sheet";
 import { Button } from "@/components/ui/button";
+import { TOOLBAR_CONTROL_HEIGHT, TOOLBAR_DISC_SIZE } from "@/components/ui/control-geometry";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import {
+  COMPOSER_CORNER_RADIUS,
+  COMPOSER_PADDING_BOTTOM,
+  COMPOSER_PADDING_HORIZONTAL,
+  COMPOSER_PADDING_TOP,
+} from "@/composer/input/toolbar-rails";
 import {
   useAgentUserMessageExpansion,
   UserMessageExpansionContext,
 } from "@/components/user-message/expansion-context";
-import { useIsCompactFormFactor } from "@/constants/layout";
+import { FOOTER_HEIGHT, useIsCompactFormFactor } from "@/constants/layout";
 import type { SharedChatKey } from "@/i18n/resources/shared-chat";
 import { useKeyboardShiftStyle } from "@/keyboard/shift";
+import { SPACING } from "@/styles/theme";
 import {
   ToolCallExpansionContext,
   useAgentToolCallExpansion,
@@ -109,6 +120,20 @@ const rowKey = (item: GuestItem, index: number) => {
   return `${item.type}:${index}`;
 };
 
+const isWorkRow = (item?: GuestItem | null) =>
+  item?.type === "tool" || item?.type === "reasoning" || item?.type === "todo";
+
+/** Standard chat spacing: stacked prompts tighten, and work rows form one block. */
+function guestRowGap(item: GuestItem | undefined, below: GuestItem | undefined): number {
+  if (!item || !below) return 0;
+  if (item.type === "user_message" && below.type === "user_message") return SPACING[1];
+  if (item.type === "user_message") return SPACING[4];
+  if (isWorkRow(item) && isWorkRow(below)) return 0;
+  if (item.type === "assistant_message" && isWorkRow(below)) return SPACING[1];
+  if (isWorkRow(item) && below.type === "assistant_message") return SPACING[1];
+  return SPACING[4];
+}
+
 /** The history, following new rows while the guest is reading the end of it. */
 function Messages({ shareId, items, me }: { shareId: string; items: GuestItem[]; me: string }) {
   const list = useRef<FlatList<GuestItem>>(null);
@@ -122,9 +147,11 @@ function Messages({ shareId, items, me }: { shareId: string; items: GuestItem[];
   }, []);
   const row = useCallback(
     ({ item, index }: ListRenderItemInfo<GuestItem>) => (
-      <GuestRow item={item} me={me} id={`shared:${shareId}:${rowKey(item, index)}`} />
+      <View style={[styles.row, { paddingBottom: guestRowGap(item, items[index + 1]) }]}>
+        <GuestRow item={item} me={me} id={`shared:${shareId}:${rowKey(item, index)}`} />
+      </View>
     ),
-    [me, shareId],
+    [items, me, shareId],
   );
   return (
     <FlatList
@@ -143,9 +170,38 @@ function Messages({ shareId, items, me }: { shareId: string; items: GuestItem[];
 }
 
 const ThemedArrowUp = withUnistyles(ArrowUp);
+const ThemedLock = withUnistyles(Lock);
 const sendIconColor = (theme: { colors: { accentForeground: string } }) => ({
   color: theme.colors.accentForeground,
 });
+const foregroundColorMapping = (theme: { colors: { foreground: string } }) => ({
+  color: theme.colors.foreground,
+});
+
+/** Stands in the composer's place on a view-only link, like the parent callout on a subagent. */
+function ViewOnlyCallout({ state }: { state: GuestChatState }) {
+  const { t } = useTranslation();
+  const source = state.computerName
+    ? t("sharedChat.fromComputer", { source: t("sharedChat.owner"), computer: state.computerName })
+    : t("sharedChat.fromSource", { source: t("sharedChat.owner") });
+  return (
+    <View style={styles.viewRail} dataSet={CHAT_COLUMN_RAIL_DATASET}>
+      <View style={styles.callout} testID="shared-chat-view-only">
+        <StatusIcon statusBucket={null} size={16} backdrop="surface1">
+          <ThemedLock size={16} uniProps={foregroundColorMapping} />
+        </StatusIcon>
+        <View style={styles.calloutText}>
+          <Text style={styles.calloutTitle} numberOfLines={1} testID="shared-chat-source">
+            {source}
+          </Text>
+          <Text style={styles.calloutSubtitle} testID="shared-chat-view-only-notice">
+            {t("sharedChat.viewOnlyNotice")}
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
+}
 
 function Composer({ shareId, state }: { shareId: string; state: GuestChatState }) {
   const { t } = useTranslation();
@@ -170,7 +226,7 @@ function Composer({ shareId, state }: { shareId: string; state: GuestChatState }
   const problemKey = state.problem ? SEND_ERRORS[state.problem] : undefined;
   const ending = draft.trim().length > 0 && state.expiresAt - Date.now() <= DRAFT_WARNING_MS;
   return (
-    <>
+    <View style={styles.composerRail} dataSet={CHAT_COLUMN_RAIL_DATASET}>
       {state.problem ? (
         <Text style={shared.error} accessibilityRole="alert">
           {problemKey
@@ -195,24 +251,56 @@ function Composer({ shareId, state }: { shareId: string; state: GuestChatState }
           style={styles.input}
           testID="shared-chat-message-input"
         />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("sharedChat.send")}
-          accessibilityState={{ disabled }}
-          disabled={disabled}
-          onPress={send}
-          style={[styles.send, disabled && styles.sendDisabled]}
-          testID="shared-chat-send"
-        >
-          <ThemedArrowUp size={18} uniProps={sendIconColor} />
-        </Pressable>
+        <View style={styles.composerToolbar}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("sharedChat.send")}
+            accessibilityState={{ disabled }}
+            disabled={disabled}
+            onPress={send}
+            style={[styles.send, disabled && styles.sendDisabled]}
+            testID="shared-chat-send"
+          >
+            <ThemedArrowUp size={18} uniProps={sendIconColor} />
+          </Pressable>
+        </View>
       </View>
-    </>
+    </View>
+  );
+}
+
+/** The state line under the header: like a subagent pane's subtitle, plus who is here. */
+function ContextBar({
+  state,
+  status,
+  onRename,
+}: {
+  state: GuestChatState;
+  status: string;
+  onRename: (name: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  return (
+    <View style={styles.contextBar}>
+      <View style={styles.statusRow}>
+        <Text style={shared.body} testID="shared-chat-agent-status">
+          {status}
+        </Text>
+        {endingSoon(state.expiresAt, Date.now()) ? (
+          <Text style={shared.error} accessibilityRole="alert" testID="shared-chat-ending">
+            {t("sharedChat.guestEnding", {
+              time: formatShareTime(state.expiresAt, i18n.language),
+            })}
+          </Text>
+        ) : null}
+      </View>
+      <People state={state} onRename={onRename} />
+    </View>
   );
 }
 
 export function SharedChatView({ shareId, state }: { shareId: string; state: GuestChatState }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const compact = useIsCompactFormFactor();
   const [, setNow] = useState(() => Date.now());
   const toolExpansion = useAgentToolCallExpansion(shareId);
@@ -271,25 +359,13 @@ export function SharedChatView({ shareId, state }: { shareId: string; state: Gue
         <ToolCallExpansionContext.Provider value={toolExpansion}>
           <UserMessageExpansionContext.Provider value={messageExpansion}>
             <Animated.View style={[styles.body, keyboardStyle]}>
-              <View style={styles.status}>
-                {endingSoon(state.expiresAt, Date.now()) ? (
-                  <Text style={shared.error} accessibilityRole="alert" testID="shared-chat-ending">
-                    {t("sharedChat.guestEnding", {
-                      time: formatShareTime(state.expiresAt, i18n.language),
-                    })}
-                  </Text>
-                ) : null}
-                <People state={state} onRename={rename} />
-              </View>
-              <Messages shareId={shareId} items={state.items} me={state.name} />
+              <ContextBar state={state} status={status} onRename={rename} />
+              <MessageOuterSpacingProvider disableOuterSpacing>
+                <Messages shareId={shareId} items={state.items} me={state.name} />
+              </MessageOuterSpacingProvider>
               <View style={styles.footer}>
-                <Text style={shared.body} testID="shared-chat-agent-status">
-                  {status}
-                </Text>
                 {state.viewOnly ? (
-                  <Text style={shared.body} testID="shared-chat-view-only">
-                    {t("sharedChat.viewOnlyNotice")}
-                  </Text>
+                  <ViewOnlyCallout state={state} />
                 ) : (
                   <Composer key={shareId} shareId={shareId} state={state} />
                 )}
@@ -306,21 +382,21 @@ const styles = StyleSheet.create((theme) => ({
   screen: { flex: 1, backgroundColor: theme.colors.surface0 },
   headerLeft: { gap: theme.spacing[2] },
   body: { flex: 1 },
-  column: {
+  contextBar: {
     width: "100%",
-    maxWidth: 820,
+    maxWidth: theme.contentMaxWidth,
     alignSelf: "center",
     paddingHorizontal: theme.spacing[4],
-    paddingVertical: theme.spacing[3],
-    gap: theme.spacing[2],
-  },
-  status: {
-    width: "100%",
-    maxWidth: 820,
-    alignSelf: "center",
-    paddingHorizontal: theme.spacing[4],
-    paddingTop: theme.spacing[2],
+    paddingVertical: theme.spacing[1],
+    borderBottomWidth: theme.borderWidth[1],
+    borderBottomColor: theme.colors.border,
     gap: theme.spacing[1],
+  },
+  statusRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing[2],
   },
   people: {
     flexDirection: "row",
@@ -328,37 +404,96 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.spacing[2],
   },
+  column: {
+    paddingHorizontal: {
+      xs: theme.spacing[3],
+      md: theme.spacing[4],
+    },
+    paddingVertical: theme.spacing[4],
+    flexGrow: 1,
+  },
+  row: {
+    width: "100%",
+    maxWidth: theme.contentMaxWidth,
+    alignSelf: "center",
+    paddingHorizontal: theme.spacing[2],
+  },
   messages: { flex: 1 },
   footer: {
     width: "100%",
-    maxWidth: 820,
+    alignSelf: "center",
+  },
+  composerRail: {
+    width: "100%",
+    maxWidth: theme.contentMaxWidth,
     alignSelf: "center",
     paddingHorizontal: theme.spacing[4],
     paddingBottom: theme.spacing[4],
     gap: theme.spacing[2],
   },
-  composer: {
+  viewRail: {
+    width: "100%",
+    minHeight: FOOTER_HEIGHT,
+    alignItems: "center",
+    paddingHorizontal: theme.spacing[4],
+    paddingBottom: theme.spacing[4],
+  },
+  callout: {
+    width: "100%",
+    maxWidth: theme.contentMaxWidth,
     flexDirection: "row",
-    alignItems: "flex-end",
-    gap: theme.spacing[2],
-    padding: theme.spacing[2],
-    borderRadius: theme.borderRadius.xl,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface2,
+    alignItems: "center",
+    gap: theme.spacing[3],
+    backgroundColor: theme.colors.surface1,
+    borderWidth: theme.borderWidth[1],
+    borderColor: theme.colors.borderAccent,
+    borderRadius: theme.borderRadius["2xl"],
+    padding: theme.spacing[3],
+    paddingRight: { xs: theme.spacing[3], md: theme.spacing[4] },
+  },
+  calloutText: {
+    flex: 1,
+    minWidth: 0,
+    gap: theme.spacing[0.5],
+  },
+  calloutTitle: {
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.medium,
+    color: theme.colors.foreground,
+  },
+  calloutSubtitle: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.foregroundMuted,
+  },
+  // The standard chat composer surface: one bordered card with its controls below the text.
+  composer: {
+    flexShrink: 1,
+    gap: theme.spacing[3],
+    backgroundColor: theme.colors.surface1,
+    borderWidth: theme.borderWidth[1],
+    borderColor: theme.colors.borderAccent,
+    borderRadius: COMPOSER_CORNER_RADIUS,
+    paddingTop: COMPOSER_PADDING_TOP,
+    paddingBottom: COMPOSER_PADDING_BOTTOM,
+    paddingHorizontal: COMPOSER_PADDING_HORIZONTAL,
+  },
+  composerToolbar: {
+    minHeight: TOOLBAR_CONTROL_HEIGHT,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
   },
   input: {
-    flex: 1,
+    width: "100%",
     color: theme.colors.foreground,
     fontFamily: theme.fontFamily.ui,
-    fontSize: theme.fontSize.base,
-    paddingHorizontal: theme.spacing[2],
-    paddingVertical: theme.spacing[2],
-    maxHeight: 160,
+    fontSize: theme.fontSize.content,
+    padding: 0,
+    maxHeight: 200,
   },
   send: {
-    width: 32,
-    height: 32,
+    width: TOOLBAR_DISC_SIZE,
+    height: TOOLBAR_DISC_SIZE,
     borderRadius: theme.borderRadius.full,
     alignItems: "center",
     justifyContent: "center",

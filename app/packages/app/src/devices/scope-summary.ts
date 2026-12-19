@@ -28,6 +28,17 @@ export function summarizePermissions(permissions: readonly DaemonPermission[]): 
   return { kind: "count", count: unique.size };
 }
 
+/**
+ * Whether this app's connection may change another device's permissions. Older hosts do not
+ * report a permission list; they keep their earlier rule, while a host that reports its list
+ * requires the dedicated `permissions.manage` grant for this device.
+ */
+export function canChangeDevicePermissions(
+  permissions: readonly string[] | null | undefined,
+): boolean {
+  return permissions == null || permissions.includes("permissions.manage");
+}
+
 export function formatConnectedDuration(
   isoTimestamp: string,
   nowMs = Date.now(),

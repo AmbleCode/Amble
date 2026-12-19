@@ -696,12 +696,16 @@ function buildServerCapabilities(params: {
     },
   };
   if (params.managedVoice && !params.managedVoice.usage?.allowed && capabilities.voice) {
-    // A mode the host already reports as off keeps its readable reason; the managed code
-    // only names why an otherwise-available mode is held back.
+    // A mode the host already reports as unavailable keeps its readable reason (missing or
+    // downloading models, disabled); the managed code only names why a ready mode is held back.
     const reason = params.managedVoice.code;
     const { dictation, voice } = capabilities.voice;
-    capabilities.voice.dictation = dictation.enabled ? { enabled: false, reason } : dictation;
-    capabilities.voice.voice = voice.enabled ? { enabled: false, reason } : voice;
+    capabilities.voice.dictation =
+      dictation.enabled && dictation.reason.trim().length === 0
+        ? { enabled: false, reason }
+        : dictation;
+    capabilities.voice.voice =
+      voice.enabled && voice.reason.trim().length === 0 ? { enabled: false, reason } : voice;
   }
   return capabilities;
 }

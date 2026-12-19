@@ -165,6 +165,43 @@ describe("RemoteAccess.setPermissions", () => {
     access.setPermissions("tablet", ["daemon.manage", "workspace.read"], true);
     expect(access.allowsConnectedAccounts("tablet")).toBe(true);
   });
+
+  it("keeps permissions.manage for a full-access device stored before it existed", () => {
+    const { snapshot, access } = setup();
+    const legacyFullAccess = OWNER_PERMISSIONS.filter(
+      (permission) => permission !== "permissions.manage",
+    );
+    seed(snapshot, "legacy", { permissions: legacyFullAccess });
+    seed(snapshot, "restricted", { permissions: ["access.manage", "daemon.manage"] });
+    expect(access.requirePrincipal("legacy").permissions).toContain("permissions.manage");
+    expect(access.list().find((item) => item.id === "legacy")?.permissions).toEqual(
+      expect.arrayContaining([...OWNER_PERMISSIONS]),
+    );
+    // A device that was never full access does not gain the new permission.
+    expect(access.requirePrincipal("restricted").permissions).not.toContain("permissions.manage");
+  });
+
+  it("keeps permissions.manage removed after an explicit edit, across a reload", () => {
+    const { snapshot, access } = setup();
+    const legacyFullAccess = OWNER_PERMISSIONS.filter(
+      (permission) => permission !== "permissions.manage",
+    );
+    seed(snapshot, "legacy", { permissions: legacyFullAccess });
+    access.setPermissions("legacy", ["access.manage", "daemon.manage"]);
+    expect(access.requirePrincipal("legacy").permissions).toEqual([
+      "daemon.manage",
+      "access.manage",
+    ]);
+    const reloaded = new RemoteAccess(snapshot, () => undefined);
+    expect(reloaded.requirePrincipal("legacy").permissions).toEqual([
+      "daemon.manage",
+      "access.manage",
+    ]);
+    expect(reloaded.list().find((item) => item.id === "legacy")?.permissions).toEqual([
+      "daemon.manage",
+      "access.manage",
+    ]);
+  });
 });
 
 describe("host-local /permissions route", () => {
@@ -202,7 +239,11 @@ describe("owner management", () => {
     relayEndpoint: "relay.example:443",
     relayUseTls: true,
   };
-  async function manage(permissions: readonly string[], message: object) {
+  async function manage(
+    permissions: readonly string[],
+    message: object,
+    setup?: (snapshot: PairingSnapshot) => void,
+  ) {
     const snapshot = store();
     const admission = new RemoteOwnerAdmission(
       snapshot,
@@ -214,6 +255,7 @@ describe("owner management", () => {
     );
     seed(snapshot, "manager", { permissions });
     seed(snapshot, "phone");
+    setup?.(snapshot);
     const owners = admission.access as unknown as {
       authenticate(credential: string): unknown;
     };
@@ -236,7 +278,7 @@ describe("owner management", () => {
     await vi.waitFor(() => expect(sent).toHaveLength(1));
     admission.close();
     return {
-      reply: JSON.parse(sent[0]!) as { type: string },
+      reply: JSON.parse(sent[0]!) as { type: string; code?: string },
       phone: admission.access.requirePrincipal("phone").permissions,
       manager: admission.access.requirePrincipal("manager").permissions,
     };
@@ -264,8 +306,11 @@ describe("owner management", () => {
     ).toBe(true);
   });
 
-  it("lets a device with access.manage edit another device", async () => {
-    const result = await manage(["access.manage"], edit("phone", ["daemon.read"]));
+  it("lets a device with permissions.manage edit another device", async () => {
+    const result = await manage(
+      ["access.manage", "permissions.manage"],
+      edit("phone", ["daemon.read"]),
+    );
     expect(result.reply).toEqual({
       type: "lyre.owner.managed",
       action: "set-permissions",
@@ -274,9 +319,19 @@ describe("owner management", () => {
     expect(result.phone).toEqual(["daemon.read"]);
   });
 
-  it("refuses a device without access.manage", async () => {
+  it("refuses a device without permissions.manage", async () => {
     const result = await manage(
-      ["daemon.manage", "workspace.write"],
+      ["access.manage", "daemon.manage", "workspace.write"],
+      edit("phone", ["daemon.read"]),
+    );
+    expect(result.reply.type).toBe("lyre.identity.denied");
+    expect(result.reply.code).toBe("OWNER_PERMISSIONS_DENIED");
+    expect(result.phone).toEqual([...OWNER_PERMISSIONS]);
+  });
+
+  it("refuses a device without access.manage even when it has permissions.manage", async () => {
+    const result = await manage(
+      ["daemon.manage", "workspace.write", "permissions.manage"],
       edit("phone", ["daemon.read"]),
     );
     expect(result.reply.type).toBe("lyre.identity.denied");
@@ -289,9 +344,57 @@ describe("owner management", () => {
     expect(result.manager).toEqual([...OWNER_PERMISSIONS]);
   });
 
-  it("lets a device narrow itself while keeping access.manage", async () => {
-    const result = await manage([...OWNER_PERMISSIONS], edit("manager", ["access.manage"]));
-    expect(result.manager).toEqual(["access.manage"]);
+  it("refuses a device removing permissions.manage from itself", async () => {
+    const result = await manage(
+      [...OWNER_PERMISSIONS],
+      edit(
+        "manager",
+        OWNER_PERMISSIONS.filter((permission) => permission !== "permissions.manage"),
+      ),
+    );
+    expect(result.reply.type).toBe("lyre.identity.denied");
+    expect(result.manager).toEqual([...OWNER_PERMISSIONS]);
+  });
+
+  it("lets a device narrow itself while keeping both management permissions", async () => {
+    const result = await manage(
+      [...OWNER_PERMISSIONS],
+      edit("manager", ["access.manage", "permissions.manage"]),
+    );
+    expect(result.manager).toEqual(["access.manage", "permissions.manage"]);
+  });
+
+  it("refuses set-toggles without permissions.manage", async () => {
+    const result = await manage(
+      ["access.manage", "daemon.manage"],
+      { action: "set-toggles", principalId: "limited", toggles: ["files.read"] },
+      (snapshot) =>
+        seed(snapshot, "limited", {
+          viewer: true,
+          permissions: ["daemon.read"],
+          toggles: ["chats.read"],
+        }),
+    );
+    expect(result.reply.type).toBe("lyre.identity.denied");
+    expect(result.reply.code).toBe("OWNER_PERMISSIONS_DENIED");
+  });
+
+  it("lets a device with permissions.manage change toggles", async () => {
+    const result = await manage(
+      ["access.manage", "permissions.manage"],
+      { action: "set-toggles", principalId: "limited", toggles: ["files.read"] },
+      (snapshot) =>
+        seed(snapshot, "limited", {
+          viewer: true,
+          permissions: ["daemon.read"],
+          toggles: ["chats.read"],
+        }),
+    );
+    expect(result.reply).toEqual({
+      type: "lyre.owner.managed",
+      action: "set-toggles",
+      ok: true,
+    });
   });
 
   it("lists effective permissions for Viewer and limited records only when asked", async () => {
@@ -312,9 +415,19 @@ describe("owner management", () => {
     });
   });
 
+  it("refuses a new device from a device without permissions.manage", async () => {
+    const refused = await manage(["access.manage", "daemon.manage"], {
+      action: "approve",
+      label: "Laptop",
+      permissions: ["daemon.read"],
+    });
+    expect(refused.reply.type).toBe("lyre.identity.denied");
+    expect(refused.reply.code).toBe("OWNER_PERMISSIONS_DENIED");
+  });
+
   it("issues an invitation with the chosen permission set and keeps it on the device", async () => {
     const chosen = ["workspace.read", "daemon.read", "publish.manage"];
-    const issued = await manage(["access.manage"], {
+    const issued = await manage(["access.manage", "permissions.manage"], {
       action: "approve",
       label: "Laptop",
       permissions: chosen,
@@ -334,7 +447,7 @@ describe("owner management", () => {
     ["an empty set", []],
     ["a name outside the owner set", ["daemon.read", "app.share"]],
   ])("refuses a new device with %s", async (_name, permissions) => {
-    const refused = await manage(["access.manage"], {
+    const refused = await manage(["access.manage", "permissions.manage"], {
       action: "approve",
       label: "Laptop",
       permissions,
@@ -395,5 +508,15 @@ describe("chosen permissions reach the connected device", () => {
       "OWNER_PERMISSION_REVIEW_REQUIRED",
     );
     expect(() => access.approve({ label: "Laptop", permissions: ["made.up"] })).toThrow();
+  });
+
+  it("does not backfill permissions.manage into a new invitation chosen without it", () => {
+    const snapshot = store();
+    const access = new RemoteAccess(snapshot, () => undefined);
+    const chosen = OWNER_PERMISSIONS.filter((permission) => permission !== "permissions.manage");
+    const invitation = access.approve({ label: "Laptop", permissions: chosen });
+    const enrolled = enrollTest(access, invitation.code);
+    expect(enrolled.permissions).toEqual(chosen);
+    expect(access.requirePrincipal(enrolled.principalId).permissions).toEqual(chosen);
   });
 });

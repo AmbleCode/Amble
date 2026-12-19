@@ -38,9 +38,12 @@ routes to the computer. The computer stores only a digest of the secret.
 What a guest can see:
 
 - **SL-1 One chat only.** A guest sees the shared chat's history and live rows, the chat's title,
-  the workspace's name, whether the agent is working or waiting, and the names of the people
-  connected. Nothing from any other chat, file, terminal, setting, computer or project is sent,
-  and a row from another chat is never passed on.
+  the workspace's name, the sharing computer's display name when the computer sends it, whether
+  the agent is working or waiting, and the names of the people connected. Credentials and
+  secret-looking search matches are masked or withheld before content is sent; this is best-effort
+  pattern redaction, so the dialog still warns that history may contain secrets. Nothing from any
+  other chat, file, terminal, setting, computer or project is sent, and a row from another chat is
+  never passed on.
 
 What a guest can do:
 
@@ -130,7 +133,7 @@ rules in more depth.
 
 | Rule                         | Tests                                                                                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| SL-1, SL-2, SL-3, SL-5, SL-6 | `spec-contract.test.ts`, `door.test.ts` (crafted messages), `service.test.ts`                                                               |
+| SL-1, SL-2, SL-3, SL-5, SL-6 | `spec-contract.test.ts`, `door.test.ts` (crafted messages), `service.test.ts`, `collab/guest-projection.test.ts` (redaction)                |
 | SL-4                         | `host-enforcement.test.ts` (the real agent manager: "lets only the Owner allow a command"), `owner-answer.test.ts`, `spec-contract.test.ts` |
 | SL-7, SL-8, SL-9             | `spec-contract.test.ts`, `service.test.ts` ("ending"), `host-enforcement.test.ts`                                                           |
 | SL-10, SL-11, SL-12          | `spec-contract.test.ts`, `service.test.ts` ("joining", "saved record")                                                                      |
@@ -145,7 +148,8 @@ All additions are optional fields. An older app talking to a newer computer sees
 send unless it asks otherwise; a view-only guest on an older app is shown a composer, but the
 computer refuses and closes the connection if it tries to send. A newer app asks for view only
 only when the computer says (`workspaceShareViewOnly`) that it enforces it, and revokes at once
-any link it made that did not come back as view only.
+any link it made that did not come back as view only. The welcome's `computerName` is optional;
+an older computer omits it and the app shows the source without a device name.
 
 ## Retired: the chat code
 

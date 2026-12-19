@@ -1,3 +1,4 @@
+import type { SharedValue } from "react-native-reanimated";
 import { useMascotChoice } from "./mascot-choice";
 import { useMascotState } from "./mascot-status";
 import {
@@ -14,6 +15,7 @@ export function DotMascot({
   choice,
   look,
   still = false,
+  voiceLevel,
 }: {
   identity: string;
   small?: boolean;
@@ -24,6 +26,8 @@ export function DotMascot({
   look?: DrawableBotLookId;
   /** Hold the resting frame: for small icons in long lists. */
   still?: boolean;
+  /** Live voice amplitude (0–1) during a call, forwarded to the gradient ball. */
+  voiceLevel?: SharedValue<number>;
 }) {
   const saved = useMascotChoice(identity);
   const chosen = choice ?? saved;
@@ -41,5 +45,14 @@ export function DotMascot({
       />
     );
   }
-  return <GradientBall colors={source.colors} size={dimension} state={petState} still={still} />;
+  return (
+    <GradientBall
+      colors={source.colors}
+      size={dimension}
+      seed={source.seed}
+      state={petState}
+      still={still}
+      voiceLevel={voiceLevel}
+    />
+  );
 }

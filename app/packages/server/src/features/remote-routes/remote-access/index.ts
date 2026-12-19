@@ -79,6 +79,7 @@ const ADMISSION_DENIALS = new Set([
   "PAIRING_REAPPROVAL_REQUIRED",
   "OWNER_ACCESS_LIMIT",
   "OWNER_ACCOUNT_DENIED",
+  "OWNER_PERMISSIONS_DENIED",
   "OWNER_ACCOUNT_TIMEOUT",
   "ACCOUNT_CLIENT_LIMIT",
   "PREVIEW_ACCESS_DENIED",
@@ -439,6 +440,12 @@ export class RemoteOwnerAdmission {
     };
     const manage = async (input: z.infer<typeof OwnerManagementRequestSchema>) => {
       const manager = this.access.requireAccountManager(input.credential);
+      // Handing out or editing a device's permissions is its own authority. A device that
+      // only manages connections or settings must not grant or reduce another device's access.
+      const requirePermissionManagement = () => {
+        if (!manager.permissions.includes("permissions.manage"))
+          throw new Error("OWNER_PERMISSIONS_DENIED");
+      };
       if (input.action === "list") {
         await socket.send(
           JSON.stringify({
@@ -514,16 +521,19 @@ export class RemoteOwnerAdmission {
           JSON.stringify({ type: "lyre.owner.managed", action: "desktop-access", ok: true }),
         );
       } else if (input.action === "set-toggles") {
+        requirePermissionManagement();
         this.access.setToggles(input.principalId, input.toggles);
         await socket.send(
           JSON.stringify({ type: "lyre.owner.managed", action: "set-toggles", ok: true }),
         );
       } else if (input.action === "set-permissions") {
+        requirePermissionManagement();
         // A device cannot take device management away from itself: nobody could give it back
         // from there.
         if (
           input.principalId === manager.principalId &&
-          !input.permissions.includes("access.manage")
+          (!input.permissions.includes("access.manage") ||
+            !input.permissions.includes("permissions.manage"))
         )
           throw new Error("OWNER_ACCOUNT_DENIED");
         this.access.setPermissions(input.principalId, input.permissions, input.connectedAccounts);
@@ -541,6 +551,7 @@ export class RemoteOwnerAdmission {
           }),
         );
       } else if (input.action === "approve") {
+        requirePermissionManagement();
         await approveManaged(input);
       } else {
         if (input.kind === "owner" && input.principalId === manager.principalId)

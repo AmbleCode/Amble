@@ -21,7 +21,9 @@ available. Canonical project/workspace roots, stored and live Mock configuration
 secret and plugin state are revalidated. Rotation or fixture invalidation closes
 active connections. Real-provider accounts/catalogs, usage and host settings are not
 returned. Files, Git execution, scripts, terminals, schedules, desktop control,
-attachments and arbitrary agent creation are outside this sample session.
+attachments and arbitrary agent creation are outside this sample session. The sample
+composer may use host-local dictation: its audio goes only to this computer's speech
+model, not to a provider account, and debug-recording paths stay on the host.
 
 `catalog.ts` serves the existing provider RPC shapes from the injected built-in
 Mock client catalog. It advertises `providersSnapshot`, exposes the six selectable

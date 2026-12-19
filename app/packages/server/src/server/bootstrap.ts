@@ -3164,6 +3164,8 @@ async function assemblePaseoDaemon({
       isOwnerPrincipal: ownerPrincipals(remoteOwner.access),
       // The preview entitlement is composed below; these run only for owner and guest requests.
       paid: () => isPaidTier(connectionHostTier?.() ?? "free"),
+      computerName: () =>
+        resolveDaemonHostDisplayName(undefined, daemonConfigStore.get().displayName),
       routes: () => {
         const relay = ownerRelayOffer();
         const lan = ownerLanOffer();
