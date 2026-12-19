@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
-import { SettingsRow } from "@/components/settings";
+import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { settingsStyles } from "@/styles/settings";
@@ -23,6 +23,7 @@ export function BotManageSection({
   port,
   onDuplicate,
   duplicateResult,
+  flat = false,
 }: {
   dot: Dot;
   preferences: Pick<BotsRosterPreferencesState, "pinned" | "hidden" | "setPinned" | "setHidden">;
@@ -31,6 +32,8 @@ export function BotManageSection({
   onDuplicate(): void;
   /** The copy's name after a duplicate, so the row says what happened. */
   duplicateResult: string | null;
+  /** On its own page the rows show in a card; elsewhere they open under one row. */
+  flat?: boolean;
 }) {
   const { t } = useTranslation();
   const pinned = Boolean(preferences.pinned[dot.id]);
@@ -76,63 +79,76 @@ export function BotManageSection({
     });
   }, [reset, dot.name, t]);
 
+  const rows = [
+    <SettingsRow
+      key="pinned"
+      label={t("Pinned")}
+      hint={
+        pinned ? t("At the top of your Bots list.") : t("Keep it at the top of your Bots list.")
+      }
+      testID="bot-settings-pinned"
+    >
+      <Switch accessibilityLabel={t("Pinned")} value={pinned} onValueChange={setPinned} />
+    </SettingsRow>,
+    <SettingsRow
+      key="hidden"
+      label={t("Hidden")}
+      hint={hidden ? t("Under Hidden. Chats stay readable.") : t("Nothing is deleted.")}
+      testID="bot-settings-hidden"
+    >
+      <Switch accessibilityLabel={t("Hidden")} value={hidden} onValueChange={setHidden} />
+    </SettingsRow>,
+    <SettingsRow
+      key="duplicate"
+      label={t("Duplicate")}
+      hint={
+        duplicateResult
+          ? t("Created {{name}}. No grants, model or chats.", {
+              name: duplicateResult,
+            })
+          : t("Grants and chats aren't copied.")
+      }
+      testID="bot-settings-duplicate"
+    >
+      <Button variant="outline" onPress={onDuplicate}>
+        {t("Duplicate")}
+      </Button>
+    </SettingsRow>,
+    reset ? (
+      <SettingsRow
+        key="reset"
+        label={t("Reset")}
+        hint={planText ?? t("Deletes your chats and its scheduled work.")}
+        error={reset.failure ?? undefined}
+        layout="stacked"
+        testID="bot-settings-reset"
+      >
+        <Button variant="outline" disabled={reset.pending} onPress={review}>
+          {reset.plan ? t("Delete and reset") : t("Review what it deletes")}
+        </Button>
+        {reset.plan?.conversationsKept ? (
+          <Text style={settingsStyles.rowHint}>
+            {t("{{count}} shared conversations are kept.", {
+              count: reset.plan.conversationsKept,
+            })}
+          </Text>
+        ) : null}
+      </SettingsRow>
+    ) : null,
+  ];
+  if (flat)
+    return (
+      <SettingsSection title={t("Manage")} testID="bot-settings-manage">
+        <SettingsCard>{rows}</SettingsCard>
+      </SettingsSection>
+    );
   return (
     <SettingsDisclosureRow
       title={t("Manage")}
       description={summary || t("Pin, hide, duplicate or reset this Bot")}
       testID="bot-settings-manage"
     >
-      <SettingsRow
-        label={t("Pinned")}
-        hint={
-          pinned ? t("At the top of your Bots list.") : t("Keep it at the top of your Bots list.")
-        }
-        testID="bot-settings-pinned"
-      >
-        <Switch accessibilityLabel={t("Pinned")} value={pinned} onValueChange={setPinned} />
-      </SettingsRow>
-      <SettingsRow
-        label={t("Hidden")}
-        hint={hidden ? t("Under Hidden. Chats stay readable.") : t("Nothing is deleted.")}
-        testID="bot-settings-hidden"
-      >
-        <Switch accessibilityLabel={t("Hidden")} value={hidden} onValueChange={setHidden} />
-      </SettingsRow>
-      <SettingsRow
-        label={t("Duplicate")}
-        hint={
-          duplicateResult
-            ? t("Created {{name}}. No grants, model or chats.", {
-                name: duplicateResult,
-              })
-            : t("Grants and chats aren't copied.")
-        }
-        testID="bot-settings-duplicate"
-      >
-        <Button variant="outline" onPress={onDuplicate}>
-          {t("Duplicate")}
-        </Button>
-      </SettingsRow>
-      {reset ? (
-        <SettingsRow
-          label={t("Reset")}
-          hint={planText ?? t("Deletes your chats and its scheduled work.")}
-          error={reset.failure ?? undefined}
-          layout="stacked"
-          testID="bot-settings-reset"
-        >
-          <Button variant="outline" disabled={reset.pending} onPress={review}>
-            {reset.plan ? t("Delete and reset") : t("Review what it deletes")}
-          </Button>
-          {reset.plan?.conversationsKept ? (
-            <Text style={settingsStyles.rowHint}>
-              {t("{{count}} shared conversations are kept.", {
-                count: reset.plan.conversationsKept,
-              })}
-            </Text>
-          ) : null}
-        </SettingsRow>
-      ) : null}
+      {rows}
     </SettingsDisclosureRow>
   );
 }

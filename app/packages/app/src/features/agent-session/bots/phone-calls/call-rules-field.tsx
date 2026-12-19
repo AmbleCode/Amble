@@ -1,10 +1,12 @@
 import { useCallback, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { useSessionStore } from "@/stores/session-store";
 import { FormTextInput } from "@/components/ui/form-field";
+import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { PaneInset, PaneNote } from "../settings/pane-fields";
 
 const MAX_RULES = 10;
 const NO_RULES: readonly string[] = [];
@@ -38,31 +40,34 @@ export function CallRulesField({
   }, [draft, rules, onChange]);
   if (!supported) return null;
   return (
-    <View style={styles.section} testID="bot-settings-call-rules">
-      <Text style={styles.title}>{t("Call me when")}</Text>
-      <Text style={styles.hint}>{t("You can also just tell the Bot in chat.")}</Text>
-      {rules.map((rule) => (
-        <CallRuleRow key={rule} rule={rule} rules={rules} onChange={onChange} />
-      ))}
-      {rules.length < MAX_RULES ? (
-        <View style={styles.row}>
-          <View style={styles.grow}>
-            <FormTextInput
-              key={draftKey}
-              accessibilityLabel={t("Call me when")}
-              placeholder={t("the nightly build fails")}
-              initialValue=""
-              maxLength={200}
-              onChangeText={setDraft}
-              onSubmitEditing={add}
-            />
-          </View>
-          <Button variant="secondary" onPress={add} disabled={!draft.trim()}>
-            {t("Add")}
-          </Button>
-        </View>
-      ) : null}
-    </View>
+    <SettingsSection title={t("Call me when")} testID="bot-settings-call-rules">
+      <SettingsCard>
+        <PaneNote>{t("You can also just tell the Bot in chat.")}</PaneNote>
+        {rules.map((rule) => (
+          <CallRuleRow key={rule} rule={rule} rules={rules} onChange={onChange} />
+        ))}
+        {rules.length < MAX_RULES ? (
+          <PaneInset>
+            <View style={styles.row}>
+              <View style={styles.grow}>
+                <FormTextInput
+                  key={draftKey}
+                  accessibilityLabel={t("Call me when")}
+                  placeholder={t("the nightly build fails")}
+                  initialValue=""
+                  maxLength={200}
+                  onChangeText={setDraft}
+                  onSubmitEditing={add}
+                />
+              </View>
+              <Button variant="secondary" onPress={add} disabled={!draft.trim()}>
+                {t("Add")}
+              </Button>
+            </View>
+          </PaneInset>
+        ) : null}
+      </SettingsCard>
+    </SettingsSection>
   );
 }
 
@@ -81,8 +86,7 @@ function CallRuleRow({
     [rule, rules, onChange],
   );
   return (
-    <View style={styles.row}>
-      <Text style={styles.rule}>{rule}</Text>
+    <SettingsRow label={rule}>
       <Button
         variant="ghost"
         onPress={remove}
@@ -90,15 +94,11 @@ function CallRuleRow({
       >
         {t("Remove")}
       </Button>
-    </View>
+    </SettingsRow>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  section: { gap: theme.spacing[2] },
-  title: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
-  hint: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   row: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   grow: { flex: 1 },
-  rule: { flex: 1, color: theme.colors.foreground, fontSize: theme.fontSize.sm },
 }));

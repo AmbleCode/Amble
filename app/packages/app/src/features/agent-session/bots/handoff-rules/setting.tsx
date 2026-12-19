@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Text, View } from "react-native";
+import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import type { BotHandoffRule } from "@getpaseo/protocol/bot-handoff-rules";
@@ -10,6 +10,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useHostFeature } from "@/runtime/host-features";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
+import { PaneInset } from "../settings/pane-fields";
 import { readHandoffRule, saveHandoffRule } from "./sync";
 
 interface Choice {
@@ -112,25 +113,41 @@ function Rule({
 
   return (
     <SettingsSection title={t("botsHandoffRules.title")} testID="bot-settings-handoff-rule">
-      <View style={styles.stack}>
-        {rule ? (
-          <>
-            <SegmentedControl options={options} value={rule.mode} onValueChange={changeMode} wrap />
-            <Text style={styles.note}>{t(`botsHandoffRules.${rule.mode}Hint`)}</Text>
-            {rule.mode === "default" ? null : (
-              <Text style={styles.note}>{t("botsHandoffRules.limits")}</Text>
-            )}
-          </>
-        ) : null}
-        {!rule && !problem ? (
-          <Text style={styles.note}>{t("botsHandoffRules.loading")}</Text>
-        ) : null}
-        {rule?.mode === "only" && others.length === 0 ? (
-          <Text style={styles.note}>{t("botsHandoffRules.noBots")}</Text>
-        ) : null}
-        {rule?.mode === "only" && others.length > 0 ? (
-          <SettingsCard>
-            {others.map((bot) => (
+      <SettingsCard>
+        <PaneInset>
+          {rule ? (
+            <>
+              <SegmentedControl
+                options={options}
+                value={rule.mode}
+                onValueChange={changeMode}
+                wrap
+              />
+              <Text style={styles.note}>{t(`botsHandoffRules.${rule.mode}Hint`)}</Text>
+              {rule.mode === "default" ? null : (
+                <Text style={styles.note}>{t("botsHandoffRules.limits")}</Text>
+              )}
+            </>
+          ) : null}
+          {!rule && !problem ? (
+            <Text style={styles.note}>{t("botsHandoffRules.loading")}</Text>
+          ) : null}
+          {rule?.mode === "only" && others.length === 0 ? (
+            <Text style={styles.note}>{t("botsHandoffRules.noBots")}</Text>
+          ) : null}
+          {problem ? (
+            <>
+              <Text accessibilityRole="alert" style={styles.note}>
+                {t(`botsHandoffRules.${problem}`, { code: "BOT_HANDOFF_RULES_UNAVAILABLE" })}
+              </Text>
+              <Button variant="outline" size="sm" onPress={load}>
+                {t("botsHandoffRules.retry")}
+              </Button>
+            </>
+          ) : null}
+        </PaneInset>
+        {rule?.mode === "only"
+          ? others.map((bot) => (
               <ChoiceRow
                 key={bot.id}
                 id={bot.id}
@@ -139,20 +156,9 @@ function Rule({
                 disabled={saving}
                 onToggle={toggle}
               />
-            ))}
-          </SettingsCard>
-        ) : null}
-        {problem ? (
-          <>
-            <Text accessibilityRole="alert" style={styles.note}>
-              {t(`botsHandoffRules.${problem}`, { code: "BOT_HANDOFF_RULES_UNAVAILABLE" })}
-            </Text>
-            <Button variant="outline" size="sm" onPress={load}>
-              {t("botsHandoffRules.retry")}
-            </Button>
-          </>
-        ) : null}
-      </View>
+            ))
+          : null}
+      </SettingsCard>
     </SettingsSection>
   );
 }
@@ -188,14 +194,13 @@ function ChoiceRow({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  stack: { gap: theme.spacing[2] },
   note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[2],
     minHeight: 44,
-    paddingHorizontal: theme.spacing[3],
+    paddingHorizontal: theme.spacing[4],
   },
   name: { flexShrink: 1, color: theme.colors.foreground, fontSize: theme.fontSize.sm },
 }));

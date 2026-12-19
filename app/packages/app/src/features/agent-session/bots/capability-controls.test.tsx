@@ -13,6 +13,18 @@ vi.mock("react-native", () => ({
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("./styles", () => ({ useChordsStyles: () => ({}) }));
+vi.mock("@/components/settings", () => ({
+  SettingsCard: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+  SettingsRow: ({ label, children }: { label: string; children?: ReactNode }) => (
+    <div>
+      <span>{label}</span>
+      {children}
+    </div>
+  ),
+}));
+vi.mock("./settings/pane-fields", () => ({
+  PaneNote: ({ children }: { children: string }) => <span>{children}</span>,
+}));
 vi.mock("@/components/ui/switch", () => ({
   Switch: (props: {
     accessibilityLabel: string;

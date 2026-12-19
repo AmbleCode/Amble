@@ -113,6 +113,15 @@ export function SpaceElsewhereRow({
   );
 }
 
+/** Whether a ticked Space has anything left to say, so a caller can leave no gap when it has not. */
+export function spaceNeedsReach(
+  space: { hostBinding?: { serverId: string } | null },
+  serverId: string | null,
+): boolean {
+  const home = space.hostBinding?.serverId;
+  return !home || (serverId !== null && serverId !== "" && home !== serverId);
+}
+
 /** What a ticked Space still needs before this Bot's chats can open it; nothing when it is ready. */
 export function SpaceReachRow({
   space,
@@ -126,6 +135,6 @@ export function SpaceReachRow({
 }) {
   const home = space.hostBinding?.serverId;
   if (!home) return <SpaceLinkRow spaceId={space.id} serverId={serverId} actions={actions} />;
-  if (!serverId || home === serverId) return null;
+  if (!spaceNeedsReach(space, serverId)) return null;
   return <SpaceElsewhereRow serverId={home} hosts={actions.hosts} />;
 }

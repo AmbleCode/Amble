@@ -11,6 +11,7 @@ import { SettingsCard, SettingsDetailRow } from "@/components/settings";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { useRetainedPanelActive } from "@/components/retained-panel";
+import { settingsStyles } from "@/styles/settings";
 import { styles } from "../styles";
 import { botsComputerActionLabel, botsComputerStatusLabel } from "./labels";
 import { botsComputerSettingsKeys } from "./computer-pane-keys";
@@ -126,7 +127,9 @@ export function BotsComputerAutomationPanel({
   }, [active, supported, epoch]);
   return (
     <View style={styles.section} testID="bot-computer-automation">
-      <Text style={styles.title}>{t("Browser automation")}</Text>
+      <Text accessibilityRole="header" style={settingsStyles.sectionHeaderTitle}>
+        {t("Browser automation")}
+      </Text>
       {!target && (
         <Text style={styles.muted}>{t("Choose a saved chat on this computer first.")}</Text>
       )}
