@@ -22,8 +22,6 @@ const icons = [
   'amble-organization',
   'code-safety',
   'computer-health',
-
-  'reply-costs',
   'git-history',
   'research-marimo',
 ];

@@ -367,38 +367,6 @@
       "expectedLicense": "Apache-2.0"
     },
     {
-      "id": "reply-costs",
-      "directory": "app/extensions/reply-costs",
-      "version": "0.1.0",
-      "delivery": "candidate",
-      "requiredNotices": [
-        "LICENSE",
-        "THIRD_PARTY_NOTICES.md",
-        "assets/ICONS-LICENSE.txt"
-      ],
-      "members": [
-        "LICENSE",
-        "README.md",
-        "THIRD_PARTY_NOTICES.md",
-        "assets/ICONS-LICENSE.txt",
-        "assets/icon.png",
-        "client/day.ts",
-        "client/label.ts",
-        "client/sidebar.tsx",
-        "index.client.tsx",
-        "index.server.ts",
-        "package.json",
-        "paseo-plugin.json",
-        "server/reply.ts",
-        "server/store.ts",
-        "shared/ledger.ts",
-        "tsconfig.json"
-      ],
-      "inspectionOnly": [],
-      "blockers": [],
-      "expectedLicense": "Apache-2.0"
-    },
-    {
       "id": "git-history",
       "directory": "app/extensions/git-history",
       "version": "0.1.0",
