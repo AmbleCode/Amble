@@ -2,6 +2,8 @@
 
 pub mod automation;
 pub mod connect;
+pub mod elevated;
 pub mod js;
 pub mod screen;
+pub mod terminal;
 pub mod transport;

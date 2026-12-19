@@ -9,6 +9,7 @@ pub mod endpoints;
 pub mod image_consent;
 pub mod notifications;
 pub mod offer;
+pub mod owner;
 pub mod preview;
 pub mod remote;
 pub mod switching;

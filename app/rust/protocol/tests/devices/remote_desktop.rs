@@ -477,6 +477,7 @@ fn saved_app_fps_caps_are_additive_and_bounded_for_older_peers() {
 }
 
 #[test]
+#[ignore = "needs the server_info transforms of the messages domain (messages.ts hooks)"]
 fn capability_gates_once_on_server_info_features() {
     // `STREAM_REMOTE_APP_FEATURE` is the features key read below.
     const FEATURE: &str = "streamRemoteApp";

@@ -32,9 +32,9 @@ fn canonical_outbound_clipboard_validation_retains_unicode_and_byte_refinements(
     rejects(schema, &envelope("\0"));
     assert_undecodable("\\uD800");
     rejects(schema, &envelope(&"😀".repeat(16_385)));
-    // The engine request is not an outbound message, whatever its text. With the lone surrogate
-    // of the TypeScript case the frame does not even decode.
-    assert_undecodable("\\uD800");
+    // The daemon sends engine requests too, so this frame is refused for its text alone. With
+    // the lone surrogate of the TypeScript case it does not even decode (asserted above); NUL
+    // reaches the same refinement.
     rejects(
         schema,
         &json!({
@@ -45,7 +45,7 @@ fn canonical_outbound_clipboard_validation_retains_unicode_and_byte_refinements(
                 "sessionId": "session",
                 "operation": "write",
                 "authorized": true,
-                "text": "",
+                "text": "\0",
             },
         }),
     );

@@ -328,7 +328,7 @@ impl ChunkedTransport {
     /// The result of `write` once it is over; `None` while it still waits.
     fn advance(&mut self, write: &mut Write) -> Option<Result<(), String>> {
         if let Stage::Waiting { after, .. } = &write.stage {
-            after.state()?;
+            let _ = after.state()?;
             let empty = Stage::Writing {
                 drain: None,
                 chunks: None,
