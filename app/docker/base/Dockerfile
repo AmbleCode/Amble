@@ -14,6 +14,9 @@ ENV ONNXRUNTIME_NODE_INSTALL=skip
 # The packed server runs the web UI build (prepack), which shells out to git.
 RUN apt-get update     && apt-get install -y --no-install-recommends git ca-certificates     && rm -rf /var/lib/apt/lists/*
 
+# The lockfile is written and checked with this npm (NPM_VERSION in ci.yml); older npm rejects it.
+RUN npm install -g npm@11.18.0 --ignore-scripts --no-audit --no-fund
+
 # The build context is the repository root: the web UI build reads tracked files with git from one
 # level above app/. A headless build (INCLUDE_WEB_UI=false) may also use app/ as its context.
 WORKDIR /tmp/paseo-src
