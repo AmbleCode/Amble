@@ -1,8 +1,32 @@
-//! Ports for the devices domain.
+//! Ports for the devices domain: connections, pairing, previews, remote access.
 
 use url::Url;
 
 use super::js::decode_uri_component;
+
+mod direct_keys;
+pub mod endpoints;
+pub mod image_consent;
+pub mod notifications;
+pub mod offer;
+pub mod preview;
+pub mod remote;
+pub mod switching;
+
+/// The characters JavaScript's `trim` and `\s` treat as white space.
+pub(crate) fn is_js_space(c: char) -> bool {
+    c == '\u{feff}' || (c != '\u{85}' && c.is_whitespace())
+}
+
+/// `String.prototype.trim`.
+pub(crate) fn js_trim(text: &str) -> &str {
+    text.trim_matches(is_js_space)
+}
+
+/// `left < right` on JavaScript strings, which compare UTF-16 units.
+pub(crate) fn js_cmp(left: &str, right: &str) -> std::cmp::Ordering {
+    left.encode_utf16().cmp(right.encode_utf16())
+}
 
 /// The four octets of a canonical dotted IPv4 address.
 pub fn ipv4_octets(value: &str) -> Option<[u16; 4]> {
