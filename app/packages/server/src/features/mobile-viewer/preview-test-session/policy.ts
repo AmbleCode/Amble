@@ -23,6 +23,20 @@ const reads = new Set([
   "session.events.set_subscription.request",
   "subscription.release.request",
 ]);
+/** Host-local dictation: the sample computer transcribes with its own speech model. */
+const dictationRequests = new Set([
+  "dictation_stream_start",
+  "dictation_stream_chunk",
+  "dictation_stream_finish",
+  "dictation_stream_cancel",
+]);
+const dictationResponses = new Set([
+  "dictation_stream_ack",
+  "dictation_stream_finish_accepted",
+  "dictation_stream_partial",
+  "dictation_stream_final",
+  "dictation_stream_error",
+]);
 const agentReads = new Set([
   "fetch_agent_request",
   "fetch_agent_timeline_request",
@@ -55,7 +69,9 @@ const outbound = new Set([
   "agent_status",
   "agent_attention_required",
   "agent.timeline.replacement",
+  ...dictationResponses,
 ]);
+const voiceCapabilityKeys = ["voice", "ambleVoice", "ambleVoiceDaily"] as const;
 type JsonObject = Record<string, unknown>;
 export function record(value: unknown): JsonObject {
   return value !== null && typeof value === "object" && !Array.isArray(value)
@@ -77,6 +93,7 @@ export function fixtureRequestAllowed(
 ): boolean {
   const input = record(value);
   if (reads.has(String(input.type))) return true;
+  if (dictationRequests.has(String(input.type))) return true;
   if (input.type === "agent.timeline.set_subscription.request")
     return (
       Array.isArray(input.agentIds) &&
@@ -106,6 +123,16 @@ export function fixtureRequestAllowed(
   );
 }
 
+/** Voice readiness and the guest allowance carry no account, route or host identity. */
+function voiceCapabilities(value: unknown): JsonObject {
+  const capabilities = record(value);
+  const projected: JsonObject = {};
+  for (const key of voiceCapabilityKeys) {
+    if (capabilities[key] !== undefined) projected[key] = capabilities[key];
+  }
+  return projected;
+}
+
 function serverInfo(payload: JsonObject): FixtureFrame {
   return {
     type: "session",
@@ -118,7 +145,10 @@ function serverInfo(payload: JsonObject): FixtureFrame {
         hostname: "Amble sample computer",
         version: payload.version,
         permissions: [...fixturePermissions],
-        capabilities: { terminals: { enabled: false, reason: "PREVIEW_TEST_SCOPE" } },
+        capabilities: {
+          ...voiceCapabilities(payload.capabilities),
+          terminals: { enabled: false, reason: "PREVIEW_TEST_SCOPE" },
+        },
         features: {
           stableProjectIdentity: true,
           providersSnapshot: true,
@@ -151,6 +181,12 @@ function projectDirectories(type: string, payload: JsonObject): boolean {
   }
   return true;
 }
+/** Debug recordings and their host paths stay on the computer. */
+function fixturePayload(type: string, payload: JsonObject): JsonObject {
+  if (!dictationResponses.has(type) || !("debugRecordingPath" in payload)) return payload;
+  const { debugRecordingPath: _debugRecordingPath, ...withoutPath } = payload;
+  return withoutPath;
+}
 /** Last outgoing gate also covers broadcasts, server_info and binary traffic. */
 export function projectFixtureFrame(value: unknown): FixtureFrame | null {
   const frame = record(value);
@@ -163,5 +199,6 @@ export function projectFixtureFrame(value: unknown): FixtureFrame | null {
   if (!outbound.has(type)) return null;
   if (payload.agentId && !fixtureAgentIds.has(String(payload.agentId))) return null;
   if (payload.agent && !fixtureAgentIds.has(String(record(payload.agent).id))) return null;
-  return projectDirectories(type, payload) ? { type: "session", message: { type, payload } } : null;
+  if (!projectDirectories(type, payload)) return null;
+  return { type: "session", message: { type, payload: fixturePayload(type, payload) } };
 }

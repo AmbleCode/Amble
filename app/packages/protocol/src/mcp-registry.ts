@@ -7,12 +7,44 @@ import { z } from "zod";
  * The hand-written `McpServerConfig` interface in `agent-types.ts` mirrors these;
  * the two must stay structurally identical, which `mcp-registry.test.ts` checks.
  */
+/**
+ * Optional per-server tool visibility. `include` keeps matching tool names, `exclude` removes
+ * matching names, and `*` is a wildcard. Names match the MCP server's own tool names.
+ */
+export const McpToolFilterSchema = z.object({
+  include: z.array(z.string().min(1).max(100)).max(64).optional(),
+  exclude: z.array(z.string().min(1).max(100)).max(64).optional(),
+});
+export type McpToolFilter = z.infer<typeof McpToolFilterSchema>;
+
+/** Whether a tool name matches one include/exclude pattern; `*` is the only wildcard. */
+export function mcpToolMatchesPattern(toolName: string, pattern: string): boolean {
+  const expression = pattern
+    .split("*")
+    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
+    .join(".*");
+  return new RegExp(`^${expression}$`).test(toolName);
+}
+
+export function mcpToolFilterAllows(filter: McpToolFilter | undefined, toolName: string): boolean {
+  if (!filter) return true;
+  const includes = filter.include ?? [];
+  if (
+    includes.length > 0 &&
+    !includes.some((pattern) => mcpToolMatchesPattern(toolName, pattern))
+  ) {
+    return false;
+  }
+  return !(filter.exclude ?? []).some((pattern) => mcpToolMatchesPattern(toolName, pattern));
+}
+
 export const McpStdioServerConfigSchema = z.object({
   type: z.literal("stdio"),
   command: z.string(),
   args: z.array(z.string()).optional(),
   env: z.record(z.string(), z.string()).optional(),
   alwaysLoad: z.boolean().optional(),
+  toolFilter: McpToolFilterSchema.optional(),
 });
 
 export const McpHttpServerConfigSchema = z.object({
@@ -20,6 +52,7 @@ export const McpHttpServerConfigSchema = z.object({
   url: z.string(),
   headers: z.record(z.string(), z.string()).optional(),
   alwaysLoad: z.boolean().optional(),
+  toolFilter: McpToolFilterSchema.optional(),
 });
 
 export const McpSseServerConfigSchema = z.object({
@@ -27,6 +60,7 @@ export const McpSseServerConfigSchema = z.object({
   url: z.string(),
   headers: z.record(z.string(), z.string()).optional(),
   alwaysLoad: z.boolean().optional(),
+  toolFilter: McpToolFilterSchema.optional(),
 });
 
 export const McpServerConfigSchema = z.discriminatedUnion("type", [
@@ -71,6 +105,8 @@ export const McpServerSummarySchema = z.object({
    */
   url: z.string().max(2000).nullable(),
   alwaysLoad: z.boolean(),
+  /** Per-server include/exclude patterns, omitting a filter when both lists are absent. */
+  toolFilter: McpToolFilterSchema.optional(),
   /** Secret names with values masked, so the client can show what is stored. */
   envNames: z.array(z.string().max(200)).max(100),
   headerNames: z.array(z.string().max(200)).max(100),

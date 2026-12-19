@@ -923,6 +923,64 @@ ${row.content}`) === key,
     }
   }
 
+  /**
+   * What each Bot keeps, for the Bot directory and for other Bots: titles and
+   * counts only, never memory text, research briefs, proposal content, secret
+   * values or credentials. Finding an entry grants nothing; another Bot still
+   * has to ask the Bot that keeps it. Visibility policy settings are not here.
+   */
+  async directory(
+    access: BotsKnowledgeAccess,
+    signal?: AbortSignal,
+  ): Promise<{
+    entries: Array<{
+      dotId: string;
+      memories: Array<{ id: string; title: string }>;
+      research: Array<{ id: string; title: string; status: string }>;
+      proposals: Array<{ id: string; title: string; kind: string; decision: string }>;
+      hasPages: boolean;
+    }>;
+  }> {
+    await this.check(access, signal);
+    const state = await this.load(access, signal);
+    const entries = new Map<
+      string,
+      {
+        dotId: string;
+        memories: Array<{ id: string; title: string }>;
+        research: Array<{ id: string; title: string; status: string }>;
+        proposals: Array<{ id: string; title: string; kind: string; decision: string }>;
+        hasPages: boolean;
+      }
+    >();
+    const entry = (dotId: string) => {
+      let found = entries.get(dotId);
+      if (!found) {
+        found = { dotId, memories: [], research: [], proposals: [], hasPages: false };
+        entries.set(dotId, found);
+      }
+      return found;
+    };
+    for (const binding of state.bindings) entry(binding.dotId).hasPages = true;
+    for (const memory of state.memories)
+      if (memory.enabled && !memory.deleted)
+        entry(memory.origin.dotId).memories.push({ id: memory.id, title: memory.title });
+    for (const capture of state.captures)
+      entry(capture.origin.dotId).research.push({
+        id: capture.id,
+        title: capture.draft.title,
+        status: capture.draft.status,
+      });
+    for (const proposal of state.proposals)
+      entry(proposal.origin.dotId).proposals.push({
+        id: proposal.id,
+        title: proposal.title,
+        kind: proposal.kind,
+        decision: proposal.decision,
+      });
+    return { entries: [...entries.values()].sort((a, b) => a.dotId.localeCompare(b.dotId)) };
+  }
+
   /** Canonical configured learner reads only explicitly archived, originally enrolled same-Dot evidence. */
   readLearningEvidence(access: BotsKnowledgeAccess, agentId: string, signal?: AbortSignal) {
     const operation = this.tail.then(async () => {

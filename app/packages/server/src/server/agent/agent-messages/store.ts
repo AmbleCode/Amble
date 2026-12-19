@@ -8,6 +8,24 @@ export const MAX_AGENT_QUEUE_DEPTH = 100;
 
 export type QueuedMessageState = "queued" | "dispatching";
 export type QueuedMessageUrgency = "steer" | "interrupt";
+/** Why automatic delivery attempts stopped and the message waits for the person. */
+export type QueuedMessageRetryNeedsReview =
+  | "attempts_exhausted"
+  | "acceptance_unclear"
+  | "approval_needed";
+
+/**
+ * The automatic retry state saved beside a held message, so a daemon restart keeps the wait.
+ * `attempt` counts the attempts scheduled so far (0 before the first failure). `nextAt` is
+ * when the next attempt is due; absent once the message waits for the person.
+ */
+export interface QueuedMessageRetry {
+  attempt: number;
+  nextAt?: string;
+  needsReview?: QueuedMessageRetryNeedsReview;
+  /** The provider refused the turn start, so its rejected history row is not delivery. */
+  refused?: boolean;
+}
 
 export interface PersistedQueuedMessage {
   routingEntryBlocked?: boolean | undefined;
@@ -33,11 +51,13 @@ export interface PersistedQueuedMessage {
   state: QueuedMessageState;
   dispatchAttemptedAt?: string;
   fingerprint?: string;
+  /** Automatic retry state; absent for a message that has not failed delivery. */
+  retry?: QueuedMessageRetry | undefined;
 }
 
 export type EnqueueStoreInput = Omit<
   PersistedQueuedMessage,
-  "seq" | "state" | "dispatchAttemptedAt"
+  "seq" | "state" | "dispatchAttemptedAt" | "retry"
 > & {
   /** Insert immediately before this queued item when present, preserving its position. */
   insertBeforeId?: string;
@@ -101,4 +121,10 @@ export interface AgentMessageQueueStore {
   move(recipientId: string, id: string, beforeId: string | null): Promise<MoveStoreResult>;
   remove(recipientId: string, ids: readonly string[]): Promise<void>;
   clearRecipient(recipientId: string): Promise<PersistedQueuedMessage[]>;
+  /** Saves or clears the automatic retry state of queued messages. */
+  setRetry(
+    recipientId: string,
+    ids: readonly string[],
+    retry: QueuedMessageRetry | null,
+  ): Promise<void>;
 }

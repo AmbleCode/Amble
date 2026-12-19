@@ -8,12 +8,20 @@ export type {
   NeedsInputRequest,
 } from "./escalation.js";
 export {
+  BOT_HANDOFF_ATTACHMENTS_MAX_BYTES,
+  BOT_HANDOFF_ATTACHMENT_MAX_BYTES,
+  BOT_HANDOFF_MAX_ATTACHMENTS,
+  BotHandoffAttachmentSchema,
   BotHandoffError,
   BotHandoffRequestSchema,
+  HANDOFF_ATTACHMENT_MIME_TYPES,
+  decodeBotHandoffAttachments,
   evaluateBotHandoff,
   parseBotHandoffMaxDepth,
 } from "./handoff-policy.js";
 export type {
+  BotHandoffAttachment,
+  BotHandoffAttachmentInput,
   BotHandoffDecision,
   BotHandoffPolicy,
   BotHandoffRefusalCode,

@@ -227,6 +227,8 @@ const desktopBridge = {
       ipcRenderer.invoke("lyre:remote-owner:browserPressGuard", input),
     computerUse: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:computerUse", input),
     computerUseApps: () => ipcRenderer.invoke("lyre:remote-owner:computerUseApps"),
+    computerUseTalk: (input?: unknown) =>
+      ipcRenderer.invoke("lyre:remote-owner:computerUseTalk", input),
     publicLinks: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:publicLinks", input),
     enrollAccount: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:enrollAccount", input),
     connections: () => ipcRenderer.invoke("lyre:remote-owner:connections"),
@@ -316,6 +318,50 @@ const desktopBridge = {
       });
     },
   },
+  // The floating live card window. Main validates every message and who sent it.
+  floatingLiveCard: {
+    isOverlayWindow: process.argv.includes("--amble-floating-live-card"),
+    open: (state: unknown) => ipcRenderer.invoke("amble:floating-live-card:open", state),
+    close: () => ipcRenderer.invoke("amble:floating-live-card:close"),
+    sendState: (state: unknown) => ipcRenderer.send("amble:floating-live-card:state", state),
+    sendControl: (control: unknown) =>
+      ipcRenderer.send("amble:floating-live-card:control", control),
+    onState: (handler: EventHandler): (() => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, payload: unknown) => handler(payload);
+      ipcRenderer.on("amble:floating-live-card:state", listener);
+      return () => ipcRenderer.removeListener("amble:floating-live-card:state", listener);
+    },
+    onControl: (handler: EventHandler): (() => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, payload: unknown) => handler(payload);
+      ipcRenderer.on("amble:floating-live-card:control", listener);
+      return () => ipcRenderer.removeListener("amble:floating-live-card:control", listener);
+    },
+  },
+  // Work on this computer (#16): main owns the switch, grants, approval and runner.
+  workOnThisComputer: {
+    status: (serverId: string) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:status", { serverId }),
+    setEnabled: (input: unknown) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:set-enabled", input),
+    setClass: (input: unknown) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:set-class", input),
+    setAgentMode: (input: unknown) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:set-agent-mode", input),
+    stop: (serverId: string) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:stop", { serverId }),
+    cancelHost: (serverId: string) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:cancel-host", { serverId }),
+    cancelOperation: (operationId: string) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:cancel-operation", { operationId }),
+    forget: (serverId: string) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:forget", { serverId }),
+    execute: (input: unknown) => ipcRenderer.invoke("amble:work-on-this-computer:execute", input),
+    onStatus: (handler: EventHandler): (() => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, payload: unknown) => handler(payload);
+      ipcRenderer.on("amble:work-on-this-computer:changed", listener);
+      return () => ipcRenderer.removeListener("amble:work-on-this-computer:changed", listener);
+    },
+  },
   // The pop-out pet window. Main validates every message and who sent it.
   petOverlay: {
     isOverlayWindow: process.argv.includes(PET_OVERLAY_ARGUMENT),
@@ -344,11 +390,23 @@ const desktopBridge = {
       ipcRenderer.invoke("amble:quick-ask:set-shortcut", accelerator),
     captureShortcut: (capturing: boolean) =>
       ipcRenderer.invoke("amble:quick-ask:capture", capturing),
+    askBot: (botId: string, botTitle?: string) =>
+      ipcRenderer.invoke("amble:quick-ask:ask-bot", {
+        botId,
+        ...(botTitle ? { botTitle } : {}),
+      }),
     submit: (text: string) => ipcRenderer.invoke("amble:quick-ask:submit", text),
     hide: () => ipcRenderer.invoke("amble:quick-ask:hide"),
     take: () => ipcRenderer.invoke("amble:quick-ask:take") as Promise<string | null>,
-    onShown: (handler: () => void): (() => void) => {
-      const listener = () => handler();
+    takeBotAsk: () =>
+      ipcRenderer.invoke("amble:quick-ask:take-bot-ask") as Promise<{
+        text: string;
+        botId: string;
+        botTitle?: string;
+      } | null>,
+    onShown: (handler: (payload?: { botTitle?: string }) => void): (() => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, payload?: { botTitle?: string }) =>
+        handler(payload);
       ipcRenderer.on("amble:quick-ask:shown", listener);
       return () => ipcRenderer.removeListener("amble:quick-ask:shown", listener);
     },

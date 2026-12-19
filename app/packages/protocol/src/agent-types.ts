@@ -22,6 +22,11 @@ export type AgentProviderNotice =
   | { type: "warning"; message: string }
   | { type: "error"; message: string };
 
+export interface McpToolFilter {
+  include?: string[];
+  exclude?: string[];
+}
+
 /**
  * Stdio-based MCP server (spawns a subprocess).
  */
@@ -35,6 +40,8 @@ export interface McpStdioServerConfig {
    * and never deferred behind tool search. Honored by the Claude provider.
    */
   alwaysLoad?: boolean;
+  /** Optional tool-name globs; include keeps matching tools, exclude removes matching tools. */
+  toolFilter?: McpToolFilter;
 }
 
 /**
@@ -49,6 +56,8 @@ export interface McpHttpServerConfig {
    * and never deferred behind tool search. Honored by the Claude provider.
    */
   alwaysLoad?: boolean;
+  /** Optional tool-name globs; include keeps matching tools, exclude removes matching tools. */
+  toolFilter?: McpToolFilter;
 }
 
 /**
@@ -63,6 +72,8 @@ export interface McpSseServerConfig {
    * and never deferred behind tool search. Honored by the Claude provider.
    */
   alwaysLoad?: boolean;
+  /** Optional tool-name globs; include keeps matching tools, exclude removes matching tools. */
+  toolFilter?: McpToolFilter;
 }
 
 /**
@@ -292,6 +303,11 @@ export interface AgentUsage {
   totalCostUsd?: number;
   contextWindowMaxTokens?: number;
   contextWindowUsedTokens?: number;
+  /**
+   * Epoch seconds until which the provider's prompt cache holds this chat's prompt
+   * (0 when known cold). Absent while the host has not reported a deadline.
+   */
+  promptCacheWarmUntil?: number;
 }
 
 export type AgentMetricTone = "default" | "ok" | "warning" | "danger";

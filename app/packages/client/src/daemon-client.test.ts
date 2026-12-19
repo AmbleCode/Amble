@@ -1359,6 +1359,7 @@ test("advertises client capabilities in hello", async () => {
       bot_responsibilities_v1: true,
       bot_connections_v2: true,
       bot_handoff_note_v1: true,
+      bot_call_rules_v1: true,
       bot_approval_answers_v1: true,
       bot_space_grant_hold_v1: true,
       bot_pets_changed_v1: true,
@@ -1372,6 +1373,7 @@ test("advertises client capabilities in hello", async () => {
       channel_agent_webhook_channels_v1: true,
       chat_bot_target_v1: true,
       amble_provider_ids_v1: true,
+      permissions_manage_v1: true,
       agent_active_turn_behaviors: true,
       all_providers: true,
       selective_agent_timeline: true,
@@ -4434,6 +4436,44 @@ test("marks a workspace unread through the dotted RPC", async () => {
   await expect(markPromise).resolves.toBeUndefined();
 });
 
+test("marks an agent unread through the dotted RPC", async () => {
+  const logger = createMockLogger();
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_test",
+    logger,
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+
+  const connectPromise = client.connect();
+  mock.triggerOpen();
+  await connectPromise;
+
+  const markPromise = client.markAgentUnread("agent-1", "req-mark-agent-unread");
+  expect(parseSentFrame(mock.sent[0])).toEqual({
+    type: "agent.mark_unread.request",
+    agentId: "agent-1",
+    requestId: "req-mark-agent-unread",
+  });
+
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "agent.mark_unread.response",
+      payload: {
+        requestId: "req-mark-agent-unread",
+        agentId: "agent-1",
+        success: true,
+        error: null,
+      },
+    }),
+  );
+
+  await expect(markPromise).resolves.toBeUndefined();
+});
+
 test("searches GitHub repositories through the dotted RPC", async () => {
   const logger = createMockLogger();
   const mock = createMockTransport();
@@ -5072,6 +5112,38 @@ test("closing a client while subscription releases are in flight reports only th
   expect(statuses).toEqual(["disposed"]);
   expect(client.lastError).toBeNull();
   expect(transportsCreated).toBe(1);
+});
+
+test("transitions out of connected synchronously when close() starts", async () => {
+  const logger = createMockLogger();
+  const mock = createMockTransport();
+
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_test",
+    logger,
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+
+  const connectPromise = client.connect();
+  mock.triggerOpen();
+  await connectPromise;
+  expect(client.isConnected).toBe(true);
+
+  const closePromise = client.close();
+
+  // Synchronously — before awaiting close() — connectionState must no longer report "connected"
+  // while the transport is already disposed.
+  expect(client.isConnected).toBe(false);
+  expect(client.getConnectionState()).toEqual({ status: "disposed" });
+
+  const observed: string[] = [];
+  client.subscribeConnectionStatus((state) => observed.push(state.status));
+  expect(observed).toEqual(["disposed"]);
+
+  await closePromise;
 });
 
 test("subscribes to checkout diff updates via RPC handshake", async () => {

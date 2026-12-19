@@ -1,8 +1,10 @@
 // Adapted from Hermes Conduit (MIT), github.com/kaishi00/hermes-conduit-desktop,
 // src/renderer/src/state/background.ts at snapshot fdc72271.
 // Copyright (c) 2026 Hermes Conduit
-// Changes for Amble: one pick per device (no per-bot picks), glow has its own colour, the picture
-// is a data URL on the device, dim and blur take 0 to 100, and drawing lives in layer.tsx.
+// Changes for Amble: one background pick per device, glow has its own colour plus an optional
+// colour per Bot (falling back to the Bot's avatar colour, then the app-wide glow; adapted from
+// Hermes Conduit's GlowColors.tsx/glowColors.ts), the picture is a data URL on the device, dim and
+// blur take 0 to 100, and drawing lives in layer.tsx.
 
 /**
  * Settings > Appearance > Background: what's behind the app on this device. It keeps the choice,
@@ -58,6 +60,8 @@ export interface PicturePick {
 export interface Background {
   kind: BackgroundKind;
   glow: Hex;
+  /** Optional glow colour picked for one Bot; absent falls back to its avatar or `glow`. */
+  botGlows: Record<string, Hex>;
   solid: Record<Mode, SolidPick>;
   gradient: Record<Mode, GradientPick>;
   picture: PicturePick;
@@ -66,6 +70,7 @@ export interface Background {
 export const DEFAULT_BACKGROUND: Background = {
   kind: "none",
   glow: "#7048E8",
+  botGlows: {},
   solid: {
     dark: { color: "#1D2540", acceptedLowContrast: false },
     light: { color: "#E9EDF7", acceptedLowContrast: false },
@@ -143,6 +148,16 @@ function picturePick(value: unknown): PicturePick {
 }
 
 /** Whatever was stored, as a Background: bad fields take their defaults, numbers are held to their ranges. */
+function botGlows(value: unknown): Record<string, Hex> {
+  const raw = record(value);
+  const result: Record<string, Hex> = {};
+  for (const [id, hex] of Object.entries(raw)) {
+    if (!id || id.length > 120 || Object.keys(result).length >= 64) continue;
+    if (typeof hex === "string" && isHex(hex)) result[id] = hex.toUpperCase() as Hex;
+  }
+  return result;
+}
+
 export function normalizeBackground(value: unknown): Background {
   const raw = record(value);
   const solid = record(raw.solid);
@@ -150,6 +165,7 @@ export function normalizeBackground(value: unknown): Background {
   return {
     kind: BACKGROUND_KINDS.find((k) => k === raw.kind) ?? "none",
     glow: color(raw.glow, DEFAULT_BACKGROUND.glow),
+    botGlows: botGlows(raw.botGlows),
     solid: { dark: solidPick(solid.dark, "dark"), light: solidPick(solid.light, "light") },
     gradient: {
       dark: gradientPick(gradient.dark, "dark"),
@@ -196,6 +212,40 @@ export const setKind = (background: Background, kind: BackgroundKind): Backgroun
 
 export function setGlow(background: Background, value: string): Background {
   return isHex(value) ? { ...background, glow: value.toUpperCase() as Hex } : background;
+}
+
+/** Picks a glow for one Bot, or clears it with null to go back to automatic. */
+export function setBotGlow(
+  background: Background,
+  botId: string,
+  value: string | null,
+): Background {
+  if (!botId || botId.length > 120) return background;
+  if (value === null) {
+    if (!Object.hasOwn(background.botGlows, botId)) return background;
+    const next = { ...background.botGlows };
+    delete next[botId];
+    return { ...background, botGlows: next };
+  }
+  if (!isHex(value)) return background;
+  const next = value.toUpperCase() as Hex;
+  if (background.botGlows[botId] === next) return background;
+  const entries = Object.entries(background.botGlows);
+  if (!Object.hasOwn(background.botGlows, botId) && entries.length >= 64) return background;
+  return { ...background, botGlows: { ...background.botGlows, [botId]: next } };
+}
+
+/** A Bot's glow: its picked colour, else its avatar colour, else the app-wide glow. */
+export function glowForBot(
+  background: Background,
+  bot: { id: string; avatar?: { color?: string } } | null | undefined,
+): Hex {
+  if (!bot) return background.glow;
+  const picked = background.botGlows[bot.id];
+  if (picked) return picked;
+  const avatar = bot.avatar?.color;
+  if (typeof avatar === "string" && isHex(avatar)) return avatar.toUpperCase() as Hex;
+  return background.glow;
 }
 
 export function setSolid(background: Background, mode: Mode, value: string): Background {

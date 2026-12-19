@@ -119,9 +119,11 @@ test("management tools require an assignment store and the same caller schema sc
     "show_notice",
     "show_quote",
     "show_choices",
+    "show_review",
     "show_form",
     "show_places",
     "show_page",
+    "show_image",
     "show_activity_report",
     "manage_bots_project",
     "manage_bots_project_members",
@@ -146,9 +148,11 @@ test("management tools require an assignment store and the same caller schema sc
     "show_notice",
     "show_quote",
     "show_choices",
+    "show_review",
     "show_form",
     "show_places",
     "show_page",
+    "show_image",
     "show_activity_report",
   ]);
   expect([

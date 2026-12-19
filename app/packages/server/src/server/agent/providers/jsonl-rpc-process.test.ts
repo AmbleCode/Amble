@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { readFile } from "node:fs/promises";
@@ -92,6 +93,7 @@ interface InMemoryChildProcess extends ChildProcessWithoutNullStreams {
 interface StartProcessOptions {
   child?: ChildProcessWithoutNullStreams;
   defaultRequestTimeoutMs?: number;
+  gracefulSignalScope?: "tree" | "process";
   source?: string;
 }
 
@@ -121,6 +123,7 @@ function startProcess(options: StartProcessOptions = {}): JsonlRpcProcess {
     },
     logger: pino({ level: "silent" }),
     defaultRequestTimeoutMs: options.defaultRequestTimeoutMs,
+    ...(options.gracefulSignalScope ? { gracefulSignalScope: options.gracefulSignalScope } : {}),
     ...(child ? { spawn: () => child } : {}),
   });
 }
@@ -326,10 +329,13 @@ describe("JsonlRpcProcess", () => {
     }
   });
 
-  test.skipIf(process.platform !== "linux")(
-    "Stop timeout ends a detached tool that ignores SIGTERM",
-    async () => {
-      const transport = startProcess({ source: TOOL_CHILD_SOURCE });
+  test.skipIf(process.platform !== "linux").each(["tree", "process"] as const)(
+    "Stop timeout ends a detached tool that ignores SIGTERM (%s)",
+    async (gracefulSignalScope) => {
+      const transport = startProcess({
+        source: TOOL_CHILD_SOURCE,
+        gracefulSignalScope,
+      });
       let toolPid: number | undefined;
       try {
         toolPid = Number(await transport.request({ type: "tool_pid" }, 5_000));

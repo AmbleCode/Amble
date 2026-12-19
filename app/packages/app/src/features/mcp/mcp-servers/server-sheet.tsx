@@ -29,6 +29,8 @@ import {
   issueFor,
   parseArgumentLines,
   validateMcpServerDraft,
+  diffMcpServerLaunch,
+  type McpLaunchDiffChange,
   type McpServerDraft,
   type SecretDraft,
   type McpValidationCode,
@@ -39,6 +41,84 @@ export type McpSheetTarget =
   | { mode: "add" }
   | { mode: "add"; duplicateOf: McpServerSummary; suggestedName: string }
   | { mode: "edit"; server: McpServerSummary };
+
+function describeLaunchChange(
+  change: McpLaunchDiffChange,
+  t: (key: string, values?: Record<string, string>) => string,
+): string {
+  switch (change.kind) {
+    case "transport":
+      return t("settings.aiAgents.tools.launchDiff.transport", {
+        defaultValue: "Connection type: {{before}} -> {{after}}",
+        before: change.before,
+        after: change.after,
+      });
+    case "command":
+      return t("settings.aiAgents.tools.launchDiff.command", {
+        defaultValue: "Command: {{before}} -> {{after}}",
+        before: change.before || "none",
+        after: change.after || "none",
+      });
+    case "url":
+      return t("settings.aiAgents.tools.launchDiff.url", {
+        defaultValue: "Server URL: {{before}} -> {{after}}",
+        before: change.before || "none",
+        after: change.after || "none",
+      });
+    case "alwaysLoad":
+      return t("settings.aiAgents.tools.launchDiff.alwaysLoad", {
+        defaultValue: "Always load: {{before}} -> {{after}}",
+        before: String(change.before),
+        after: String(change.after),
+      });
+    case "toolFilter":
+      return t("settings.aiAgents.tools.launchDiff.toolFilter", {
+        defaultValue: "Tool filter: {{before}} -> {{after}}",
+        before: change.before || "all tools",
+        after: change.after || "all tools",
+      });
+    case "secret":
+      return t("settings.aiAgents.tools.launchDiff.secret", {
+        defaultValue: "{{action}} {{field}}: {{name}}",
+        action: change.action,
+        field: change.field,
+        name: change.name,
+      });
+  }
+}
+
+function LaunchDiffNotice({
+  target,
+  next,
+}: {
+  target: McpSheetTarget;
+  next: McpServerConfig | null;
+}) {
+  const { t } = useTranslation();
+  if (target.mode !== "edit") return null;
+  const launchDiff = diffMcpServerLaunch(target.server, next);
+  if (!launchDiff.changed) return null;
+  return (
+    <View style={styles.launchDiff} testID="mcp-sheet-launch-diff">
+      <Text style={styles.launchDiffTitle}>
+        {t("settings.aiAgents.tools.launchDiff.title", {
+          defaultValue: "This changes how the next launch connects",
+        })}
+      </Text>
+      <Text style={styles.launchDiffHint}>
+        {t("settings.aiAgents.tools.launchDiff.hint", {
+          defaultValue:
+            "Saved servers and agents already running keep their current connection until the next launch.",
+        })}
+      </Text>
+      {launchDiff.changes.map((change) => (
+        <Text key={JSON.stringify(change)} style={styles.launchDiffLine}>
+          {describeLaunchChange(change, t)}
+        </Text>
+      ))}
+    </View>
+  );
+}
 
 export type McpSaveResult =
   | { ok: true }
@@ -65,6 +145,7 @@ const VALIDATION_KEYS: Record<McpValidationCode, string> = {
   urlInvalid: "urlInvalid",
   secretKeyInvalid: "secretKeyInvalid",
   secretValueRequired: "secretValueRequired",
+  toolFilterInvalid: "toolFilterInvalid",
 };
 
 function issueMessage(
@@ -437,6 +518,15 @@ export function McpServerSheet({
     [draft.headers, patch],
   );
   const changeAlwaysLoad = useCallback((alwaysLoad: boolean) => patch({ alwaysLoad }), [patch]);
+  const changeToolFilterInclude = useCallback(
+    (toolFilterInclude: string) => patch({ toolFilterInclude }),
+    [patch],
+  );
+  const changeToolFilterExclude = useCallback(
+    (toolFilterExclude: string) => patch({ toolFilterExclude }),
+    [patch],
+  );
+  const toolFilterError = submitAttempted ? issueFor(validation, "toolFilter") : null;
 
   const submit = useCallback(async () => {
     if (saving || !visible) return;
@@ -653,6 +743,55 @@ export function McpServerSheet({
           </>
         )}
 
+        <Field
+          label={t("settings.aiAgents.tools.field.toolFilterInclude", {
+            defaultValue: "Only include tools (optional)",
+          })}
+          hint={t("settings.aiAgents.tools.field.toolFilterHint", {
+            defaultValue:
+              "One tool name or glob per line, up to 64 patterns. Use * as a wildcard, for example search_*.",
+          })}
+          error={toolFilterError ? issueMessage(toolFilterError, t, draft.name.trim()) : null}
+          testID="mcp-sheet-field-tool-filter-include"
+        >
+          <FormTextInput
+            initialValue={draft.toolFilterInclude}
+            onChangeText={changeToolFilterInclude}
+            placeholder={t("settings.aiAgents.tools.field.toolFilterPlaceholder", {
+              defaultValue: "search_*\nread_file",
+            })}
+            autoCapitalize="none"
+            autoCorrect={false}
+            multiline
+            numberOfLines={2}
+            style={styles.mono}
+            testID="mcp-sheet-tool-filter-include"
+          />
+        </Field>
+        <Field
+          label={t("settings.aiAgents.tools.field.toolFilterExclude", {
+            defaultValue: "Exclude tools (optional)",
+          })}
+          hint={t("settings.aiAgents.tools.field.toolFilterExcludeHint", {
+            defaultValue: "Excluded tools stay hidden even when they match the include list.",
+          })}
+          testID="mcp-sheet-field-tool-filter-exclude"
+        >
+          <FormTextInput
+            initialValue={draft.toolFilterExclude}
+            onChangeText={changeToolFilterExclude}
+            placeholder={t("settings.aiAgents.tools.field.toolFilterPlaceholder", {
+              defaultValue: "search_*\nread_file",
+            })}
+            autoCapitalize="none"
+            autoCorrect={false}
+            multiline
+            numberOfLines={2}
+            style={styles.mono}
+            testID="mcp-sheet-tool-filter-exclude"
+          />
+        </Field>
+
         <SettingsDisclosureRow
           title={t("settings.aiAgents.tools.advanced.title")}
           initiallyOpen={draft.advancedOpen}
@@ -675,6 +814,8 @@ export function McpServerSheet({
             />
           </View>
         </SettingsDisclosureRow>
+
+        <LaunchDiffNotice target={target} next={validation.config} />
 
         {/* The trust note is specific to running a program on this computer, so it
             belongs to the local type only. Repeating it on the remote form would restate
@@ -709,6 +850,27 @@ const styles = StyleSheet.create((theme: Theme) => ({
   },
   footerError: {
     color: theme.colors.destructive,
+    fontSize: theme.fontSize.sm,
+  },
+  launchDiff: {
+    gap: theme.spacing[1],
+    padding: theme.spacing[3],
+    borderRadius: theme.borderRadius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface1,
+  },
+  launchDiffTitle: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+  },
+  launchDiffHint: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+  },
+  launchDiffLine: {
+    color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
   },
   footerActions: {

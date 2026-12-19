@@ -101,17 +101,17 @@ old sheet; the preview owner cancels obsolete reads.
   Windows image and file links include Markdown-encoded drive paths (`C:%5C...`), as well
   as ordinary paths and file URIs. These resolve to the same artifact identity and authorized
   preview/download target, including when restored from chat history.
-- `view.tsx` renders each bucket as a heading with its count over plain list rows, on the
-  sheet's own content inset: no card inside the sheet. A row is a 48px preview, the file
-  name, and one line of type, size and time. Image artifacts resolve through the host
-  download-token path and render as thumbnails; screenshots open the attachment lightbox,
-  while other files, recordings and non-image documents show a file-type icon and open
-  `upload-viewer.tsx`. The sheet header already names the surface, so the view renders no
-  second title.
-- `row-details.ts` is pure. It splits a name so a long one is shortened before its
-  extension, and builds the detail line only from what the conversation already carries:
-  no host call. Shared uploads carry no time, generated files no size; missing parts are
-  left out.
+- `view.tsx` renders a search field and sort menu over each bucket as a heading, a count
+  and a grid of tiles: four columns, two on a phone. A tile is a preview, the file name on up
+  to two lines (the tooltip has it in full), and its type and time. Image artifacts resolve
+  through the host download-token path and render as thumbnails; screenshots open the
+  attachment lightbox, while other files, recordings and non-image documents show a file-type
+  icon and open `upload-viewer.tsx`. The sheet header already names the surface, so the view
+  renders no second title.
+- `sort.ts` filters by name, orders each section (newest, oldest or name; the choice is
+  remembered on the device) and shortens a long name before its extension.
+- `row-details.ts` is pure. It builds the detail line only from what the conversation already
+  carries: no host call. Shared uploads carry no time; missing parts are left out.
 - `download.ts` sends both agent-created tiers through the existing workspace download-token
   API; uploads use the separate `uploadDownload` capability. A refusal never falls back between
   authorities. Provider images saved outside the workspace use the same read target as chat

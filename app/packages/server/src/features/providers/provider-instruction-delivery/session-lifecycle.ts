@@ -28,6 +28,10 @@ export class ProviderInstructionSessionLifecycle {
     return this.prepared?.env;
   }
 
+  get sessionMeta(): Readonly<Record<string, unknown>> | undefined {
+    return this.prepared?.sessionMeta;
+  }
+
   get report(): ProviderInstructionDelivery {
     return (
       this.prepared?.report ??

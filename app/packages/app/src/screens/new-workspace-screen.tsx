@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { useIsFocused } from "expo-router/react-navigation";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { createNameId } from "mnemonic-id";
@@ -403,6 +404,8 @@ async function createMultiplicityWorkspace(input: {
   branchName: string | null;
   /** Stored on the created workspace. */
   metadata: Readonly<Record<string, JsonValue>>;
+  /** The person chose to retry a worktree creation on a nearly full disk. */
+  allowLowDisk?: boolean;
   withInitialAgent: boolean;
   agent?: CreateWorkspaceRequestOptions["agent"];
   onEvent?: (snapshot: CreationSnapshot) => void;
@@ -430,6 +433,7 @@ async function createMultiplicityWorkspace(input: {
           cwd: input.sourceDirectory,
           projectId,
           worktreeSlug: input.worktreeSlug,
+          ...(input.allowLowDisk ? { allowLowDisk: true } : {}),
           ...input.checkoutRequest,
           ...(input.branchName && startsNewBranch(input.checkoutRequest)
             ? { branchName: input.branchName }
@@ -1095,6 +1099,9 @@ export function NewWorkspaceScreen({
     worktreeSlug: createNameId(),
   }));
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [lowDiskBlocked, setLowDiskBlocked] = useState(false);
+  const allowLowDiskRef = useRef(false);
+  const lastSubmitPayloadRef = useRef<MessagePayload | null>(null);
   const [creationResult, setCreationResult] = useState<
     WorkspaceCreationResult | { workspace: null }
   >({ workspace: null });
@@ -1544,6 +1551,7 @@ export function NewWorkspaceScreen({
         mergeWorkspaces,
         serverId: selectedServerId,
         createFailedMessage: t("newWorkspace.errors.createWorktreeFailed"),
+        allowLowDisk: allowLowDiskRef.current,
       });
       setCreationResult(normalizedWorkspace);
       return normalizedWorkspace;
@@ -1571,10 +1579,12 @@ export function NewWorkspaceScreen({
 
   const handleSubmitNewWorkspace = useCallback(
     async (payload: MessagePayload) => {
+      lastSubmitPayloadRef.current = payload;
       try {
         if (composerSubmitDisabled) return;
         onSubmissionStart?.();
         setErrorMessage(null);
+        setLowDiskBlocked(false);
         if (beforeSubmit) {
           if (!isStillOnCreateScreen()) return;
           await beforeSubmit(payload);
@@ -1646,10 +1656,12 @@ export function NewWorkspaceScreen({
         if (outcome === "background") {
           setPendingAction(null);
         }
+        allowLowDiskRef.current = false;
       } catch (error) {
         setPendingAction(null);
         const message = toErrorMessage(error);
         setErrorMessage(message);
+        setLowDiskBlocked(message.includes("Not enough free disk space"));
         if (!isStillOnCreateScreen()) {
           toast.error(message);
         }
@@ -1681,6 +1693,14 @@ export function NewWorkspaceScreen({
       withConnectedClient,
     ],
   );
+
+  const retryLowDisk = useCallback(() => {
+    const payload = lastSubmitPayloadRef.current;
+    if (!payload) return;
+    allowLowDiskRef.current = true;
+    setLowDiskBlocked(false);
+    void handleSubmitNewWorkspace(payload);
+  }, [handleSubmitNewWorkspace]);
 
   const handleSubmitTerminalLaunch = useCallback(async () => {
     try {
@@ -1978,6 +1998,7 @@ export function NewWorkspaceScreen({
   if (presentation === "library-chat") {
     return (
       <LibraryChatComposer fullscreen={isComposerFullscreen} errorMessage={errorMessage}>
+        <LowDiskOverrideBanner visible={lowDiskBlocked} onRetry={retryLowDisk} />
         {composerHeader}
         {launchChoice.render(composerState)}
         {botsChat.render(allHosts, isPending)}
@@ -1994,6 +2015,7 @@ export function NewWorkspaceScreen({
         formStack={formStack}
         onImportSession={importSession.open}
       >
+        <LowDiskOverrideBanner visible={lowDiskBlocked} onRetry={retryLowDisk} />
         {composerHeader}
         {launchChoice.render(composerState)}
         {botsChat.render(allHosts, isPending)}
@@ -2001,6 +2023,25 @@ export function NewWorkspaceScreen({
       </NewWorkspaceLayout>
       {importSession.sheet}
     </FileDropZone>
+  );
+}
+
+/** Explicit override offered after the host refuses a new worktree for low disk space. */
+function LowDiskOverrideBanner({ visible, onRetry }: { visible: boolean; onRetry: () => void }) {
+  const { t } = useTranslation();
+  if (!visible) return null;
+  return (
+    <View style={styles.lowDiskBanner} testID="new-workspace-low-disk">
+      <Text style={styles.errorText}>{t("newWorkspace.errors.lowDiskBlocked")}</Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onRetry}
+        style={styles.lowDiskButton}
+        testID="new-workspace-low-disk-create-anyway"
+      >
+        <Text style={styles.lowDiskButtonLabel}>{t("newWorkspace.errors.createAnyway")}</Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -2178,6 +2219,23 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
     paddingHorizontal: theme.spacing[4],
     paddingVertical: theme.spacing[3],
+  },
+  lowDiskBanner: {
+    gap: theme.spacing[2],
+    alignItems: "flex-start",
+  },
+  lowDiskButton: {
+    marginHorizontal: theme.spacing[4],
+    paddingHorizontal: theme.spacing[3],
+    paddingVertical: theme.spacing[2],
+    borderRadius: theme.borderRadius.md,
+    borderWidth: theme.borderWidth[1],
+    borderColor: theme.colors.borderAccent,
+    backgroundColor: theme.colors.surface2,
+  },
+  lowDiskButtonLabel: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.sm,
   },
   container: {
     flex: 1,

@@ -216,6 +216,8 @@ export interface VoiceRuntime {
   startVoice(serverId: string, agentId: string, options?: VoiceRuntimeStartOptions): Promise<void>;
   stopVoice(): Promise<void>;
   destroy(): Promise<void>;
+  /** Stops the assistant's spoken reply and goes back to listening. */
+  stopReply(): void;
   toggleMute(): void;
   toggleOutputMute(): void;
   isVoiceModeForAgent(serverId: string, agentId: string): boolean;
@@ -950,6 +952,22 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
       listeners.clear();
       telemetryListeners.clear();
       sessions.clear();
+    },
+
+    stopReply() {
+      if (!state.snapshot.isVoiceMode) return;
+      if (state.snapshot.phase !== "playing" && playback.groups.size === 0) return;
+      const activeSession = getActiveSession();
+      stopCue();
+      resetPlaybackState();
+      deps.engine.stop();
+      deps.engine.clearQueue();
+      activeSession?.adapter.setAssistantAudioPlaying(false);
+      state.turnInProgress = false;
+      if (state.snapshot.phase === "playing") {
+        patchSnapshot((prev) => ({ ...prev, phase: "listening" }));
+      }
+      void activeSession?.adapter.abortRequest().catch(() => undefined);
     },
 
     toggleMute() {

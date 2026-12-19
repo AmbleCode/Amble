@@ -35,6 +35,7 @@ test.each([
       [false, false],
     ]) {
       const session = createServerInfoSessionStub({
+        supports: () => true,
         getPermissions: () => (write ? ["workspace.write"] : []),
         allowsPermission: (permission: string) => permission === "workspace.write" && write,
       });

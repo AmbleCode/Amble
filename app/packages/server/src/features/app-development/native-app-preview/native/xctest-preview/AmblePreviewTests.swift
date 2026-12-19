@@ -227,7 +227,10 @@ final class AmblePreviewTests: XCTestCase {
     }
     // False means nothing was typed, so the viewer can say so.
     private func text(_ input: [String: Any]) throws -> Bool {
-        guard let value = input["text"] as? String, value.count <= 4096 else { throw NSError(domain: "AmblePreview", code: 5) }
+        // The Node bridge caps the whole request at 16 KiB; retain the same
+        // 12 KiB UTF-8 text ceiling so CJK and emoji never overflow the helper.
+        guard let value = input["text"] as? String, value.count <= 4096,
+              value.utf8.count <= 12 * 1024 else { throw NSError(domain: "AmblePreview", code: 5) }
         // Typing with no focused field (or behind the home screen, or on a watch) fails the whole
         // test run, which would end the preview. XCTest makes this same focus check before failing.
         #if !os(watchOS)

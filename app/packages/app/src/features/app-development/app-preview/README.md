@@ -672,16 +672,16 @@ desktop and Android acceptance scripts still require an authorized assembled run
 the toolbar that composes them. The root entry retains its existing exports.
 
 The desktop Studio side pane uses the ordinary workspace tab row and its New tab
-menu for agents, files, and app previews. Choosing Preview on a local Electron host
-opens a Studio tab on the Script/Native chooser. Web and Electron Preview
-entries, including New workspace's Open preview action, use `openDeferredPreview`
-on local and remote hosts. Opening, selecting a script, or switching to Native
-does not start an app. Start preview and Start native preview retain their explicit
-lifecycle owners, cancellation and retry. An explicit Script start opens the local
-guest or the selected host's authorized private viewer as appropriate.
-`launchWorkspacePreview` remains the start-then-open path for native app launches and
-the header's Open app action. The
-header's Open app action keeps reusing an existing panel. The redundant Agent/Files
+menu for agents, files, and app previews. The single Preview entry opens the
+unified preview tab on the Script/Native/Both chooser without starting anything.
+Web Open preview actions, including New workspace's Open preview action, use
+`openDeferredPreview` on local and remote hosts. Opening, selecting a script, or
+switching to Native does not start an app. Start preview and Start native preview
+retain their explicit lifecycle owners, cancellation and retry. An explicit Script
+start opens the local guest or the selected host's authorized private viewer as
+appropriate. `launchWorkspacePreview` remains the start-then-open path for native
+app launches and the header's Open app action. The header's Open app action keeps
+reusing an existing panel. The redundant Agent/Files
 header was removed; pane retention, draft state, and corner-preview space ownership are
 unchanged.
 

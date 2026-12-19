@@ -28,6 +28,8 @@ export {
   type MoveStoreResult,
   type PersistedQueuedMessage,
   type PromoteStoreResult,
+  type QueuedMessageRetry,
+  type QueuedMessageRetryNeedsReview,
   type QueuedMessageState,
   type QueuedMessageUrgency,
   type WithdrawStoreResult,

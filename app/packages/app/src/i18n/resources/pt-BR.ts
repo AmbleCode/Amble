@@ -184,6 +184,10 @@ export const ptBR: TranslationResources = {
       interruptBeforeVoice: "Interrompa o agente antes de iniciar o modo de voz",
     },
     queue: {
+      retryAt: "Tentando novamente às {{time}}",
+      retryExhausted: "Precisa de você: não foi possível enviar após 3 tentativas",
+      retryUnclear: "Precisa de você: não foi possível confirmar se foi enviada",
+      retryApproval: "Precisa de você: retire e envie novamente",
       title: "Mensagens na fila",
       edit: "Editar mensagem na fila",
       sendNow: "Enviar agora a mensagem na fila",
@@ -1610,6 +1614,9 @@ export const ptBR: TranslationResources = {
     errors: {
       hostDisconnected: "Host não está conectado",
       createWorktreeFailed: "Falha ao criar worktree",
+      lowDiskBlocked:
+        "N?o h? espa?o livre suficiente em disco para um novo worktree. Libere espa?o ou crie mesmo assim.",
+      createAnyway: "Criar mesmo assim",
       composerStateRequired: "O estado do composer é obrigatório",
       selectModel: "Selecione um modelo",
       branchInProjectDirectory:
@@ -3137,7 +3144,7 @@ export const ptBR: TranslationResources = {
           off: "Desativado",
         },
         descriptions: {
-          automatic: "Verificar e baixar atualizações em segundo plano",
+          automatic: "Verificar, baixar e instalar atualizações automaticamente",
           notify: "Verificar atualizações, mas baixar apenas quando você escolher",
           off: "Nunca verificar automaticamente. Verificar apenas ao clicar em Verificar",
         },

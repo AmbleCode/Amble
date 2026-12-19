@@ -278,6 +278,25 @@ describe("voice runtime", () => {
     expect(adapter.setAssistantAudioPlaying).toHaveBeenCalledWith(true);
   });
 
+  it("Stop ends the spoken reply, aborts the turn and listens again", async () => {
+    const adapter = createSessionAdapter();
+    const { runtime, engine } = createRuntime();
+    runtime.registerSession(adapter);
+
+    await runtime.startVoice("server-1", "agent-1");
+    runtime.onAssistantAudioStarted("server-1");
+    vi.mocked(adapter.setAssistantAudioPlaying).mockClear();
+
+    runtime.stopReply();
+
+    expect(runtime.getSnapshot().phase).toBe("listening");
+    expect(engine.stop).toHaveBeenCalled();
+    expect(engine.clearQueue).toHaveBeenCalled();
+    expect(adapter.setAssistantAudioPlaying).toHaveBeenCalledWith(false);
+    expect(adapter.abortRequest).toHaveBeenCalledTimes(1);
+    expect(runtime.getSnapshot().isVoiceMode).toBe(true);
+  });
+
   it("starts playback on the first chunk before isLastChunk arrives", async () => {
     const adapter = createSessionAdapter();
     let resolvePlay!: (duration: number) => void;

@@ -15,9 +15,9 @@ import {
   expectUpdateBanner,
   clickCheckForUpdates,
   expectPendingUpdateCheckResult,
-  expectReadyUpdateCheckResult,
   clickInstallUpdate,
   expectInstallInProgress,
+  expectUpdateInstalled,
   interceptDaemonManagementConfirmDialog,
   interceptDaemonStopConfirmDialog,
   toggleDaemonManagement,
@@ -53,7 +53,9 @@ test.describe("Desktop updates", () => {
   test("clicking install shows the installing state on the callout", async ({ page }) => {
     await installDesktopRuntime(page, {
       serverId: getServerId(),
+      updateMode: "notify",
       updateAvailable: true,
+      updateReadyToInstall: true,
       latestVersion: "1.2.3",
       slowInstall: true,
     });
@@ -62,6 +64,18 @@ test.describe("Desktop updates", () => {
     await expectUpdateBanner(page, "1.2.3");
     await clickInstallUpdate(page);
     await expectInstallInProgress(page);
+  });
+
+  test("automatic mode installs a ready update without a click", async ({ page }) => {
+    await installDesktopRuntime(page, {
+      serverId: getServerId(),
+      updateMode: "automatic",
+      updateAvailable: true,
+      latestVersion: "1.2.3",
+    });
+    await gotoAppShell(page);
+
+    await expectUpdateInstalled(page);
   });
 
   test("manual check reports a found update while it downloads", async ({ page }) => {
@@ -79,7 +93,9 @@ test.describe("Desktop updates", () => {
     await expectPendingUpdateCheckResult(page, "1.2.3");
   });
 
-  test("manual update remains available after the automatic rollout recheck", async ({ page }) => {
+  test("manual update remains available to automatic install after rollout recheck", async ({
+    page,
+  }) => {
     await installDesktopRuntime(page, {
       serverId: getServerId(),
       latestVersion: "1.2.3",
@@ -90,7 +106,7 @@ test.describe("Desktop updates", () => {
 
     await clickCheckForUpdates(page);
     await expectPendingUpdateCheckResult(page, "1.2.3");
-    await expectReadyUpdateCheckResult(page, "1.2.3");
+    await expectUpdateInstalled(page, 20_000);
   });
 
   test("off mode skips automatic update checks until Check is clicked", async ({ page }) => {

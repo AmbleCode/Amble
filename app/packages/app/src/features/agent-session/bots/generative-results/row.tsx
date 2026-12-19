@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
 import { pendingDraftHash } from "@/features/navigation/pending-input/drafts/persistence";
@@ -19,10 +21,14 @@ import {
 } from "./cards";
 import { createFormDraftJournal, type FormDraftRemote } from "./drafts";
 import { answerAfter, repliedAfter } from "./model";
+import { ImageCard } from "./image";
 import { PageCard } from "./page";
 import { PlacesCard } from "./places/card";
 import { ChoicesCard, FormCard, type AnswerPort } from "./questions";
+import { ReviewCard } from "./review-card";
 import { ActivityReportCard, type ActivityReportPort } from "./report-card";
+import { FloatCardButton } from "../floating-live-card/float-button";
+import { isFloatEligible } from "../floating-live-card/model";
 
 export interface GenerativeRowProps {
   result: GenerativeResult;
@@ -34,7 +40,10 @@ export interface GenerativeRowProps {
   detail: unknown;
 }
 
-type QuestionResult = Extract<GenerativeResult, { component: "show_choices" | "show_form" }>;
+type QuestionResult = Extract<
+  GenerativeResult,
+  { component: "show_choices" | "show_review" | "show_form" }
+>;
 
 const formDrafts = createFormDraftJournal(AsyncStorage);
 
@@ -104,11 +113,11 @@ function Question({ result, serverId, agentId, active, readOnly, detail }: Gener
     }),
     [readOnly, active, client, replied, answer, drafts, send],
   );
-  return question.component === "show_choices" ? (
-    <ChoicesCard value={question.value} port={port} />
-  ) : (
-    <FormCard value={question.value} port={port} />
-  );
+  if (question.component === "show_choices")
+    return <ChoicesCard value={question.value} port={port} />;
+  if (question.component === "show_review")
+    return <ReviewCard value={question.value} port={port} />;
+  return <FormCard value={question.value} port={port} />;
 }
 
 const now = () => Date.now();
@@ -156,6 +165,18 @@ function Report({
  * answered only in the live conversation, and the report is read with the person's own authority.
  */
 export function GenerativeResultCard(props: GenerativeRowProps) {
+  const { result, serverId, agentId } = props;
+  const card = renderCard(props);
+  if (!isFloatEligible(result) || !serverId) return card;
+  return (
+    <View style={styles.floatable}>
+      {card}
+      <FloatCardButton result={result} source={{ serverId, agentId }} />
+    </View>
+  );
+}
+
+function renderCard(props: GenerativeRowProps) {
   const { result } = props;
   switch (result.component) {
     case "show_bar_chart":
@@ -179,13 +200,20 @@ export function GenerativeResultCard(props: GenerativeRowProps) {
     case "show_quote":
       return <QuoteCard value={result.value} />;
     case "show_choices":
+    case "show_review":
     case "show_form":
       return <Question {...props} />;
     case "show_places":
       return <PlacesCard value={result.value} />;
     case "show_page":
       return <PageCard value={result.value} serverId={props.serverId} readOnly={props.readOnly} />;
+    case "show_image":
+      return <ImageCard value={result.value} serverId={props.serverId} />;
     case "show_activity_report":
       return <Report value={result.value} serverId={props.serverId} readOnly={props.readOnly} />;
   }
 }
+
+const styles = StyleSheet.create(() => ({
+  floatable: { position: "relative" },
+}));

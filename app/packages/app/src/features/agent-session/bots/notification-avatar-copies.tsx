@@ -9,24 +9,20 @@ import {
   storeNotificationAvatar,
   type NotificationPictureSource,
 } from "@/features/navigation/notification-avatars";
-import { mascotAssetForIdentity } from "./mascot-characters";
 import type { Dot } from "./model";
 import { useBotLookSource } from "./pets";
 
 type BotLookSource = ReturnType<typeof useBotLookSource>;
 
 /**
- * What a Bot's notification picture is drawn from. A character and a pet sheet held by the person's
- * own computers or this device give a picture; a catalog pet (drawn from a public pet site) and an
- * orb (drawn in code) give none, and those notifications keep the app icon.
+ * What a Bot's notification picture is drawn from. A pet sheet held by the person's own computers
+ * or this device gives a picture; a catalog pet (drawn from a public pet site) and a gradient ball
+ * (drawn in code) give none, and those notifications keep the app icon.
  */
 export function notificationPictureSource(
-  botId: string,
+  _botId: string,
   source: BotLookSource,
 ): NotificationPictureSource {
-  if (source.kind === "character") {
-    return { kind: "asset", module: mascotAssetForIdentity(botId, source.choice) };
-  }
   if (source.kind === "sheet") return { kind: "sheet", uri: source.pet.spritesheetUrl };
   return { kind: "none" };
 }

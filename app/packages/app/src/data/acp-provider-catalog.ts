@@ -323,10 +323,10 @@ const CATALOG_DATA = [
   {
     id: "mistral-vibe",
     title: "Mistral Vibe",
-    description: "Mistral's open-source coding assistant",
-    version: "2.9.3",
+    description: "Mistral's open-source coding assistant, through its ACP agent",
+    version: "3.2.4",
     iconId: "mistral-vibe",
-    installLink: "https://github.com/mistralai/mistral-vibe",
+    installLink: "https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides",
     command: ["vibe-acp"],
   },
   {

@@ -43,6 +43,8 @@ interface Resource {
   stop(): Promise<void>;
   bridge?: XCTestInputBridge;
   bridgeStarting?: Promise<XCTestInputBridge>;
+  /** The viewer session that owns the active bridge, if any. */
+  bridgeSession?: unknown;
   /** An XCTest action occupies the helper until it returns. */
   inputPending: boolean;
   signal: AbortSignal;
@@ -322,22 +324,42 @@ export function createXCTestInputBridgeFactory(
       preparing.delete(input.simulatorId);
     }
   };
+  /** A same-app reconnect may need a fresh helper after a revoked viewer killed the old one. */
+  const isPrepared = (input: IosInputTarget): boolean => {
+    const resource = resources.get(input.simulatorId);
+    return (
+      !!resource &&
+      !resource.signal.aborted &&
+      sameTarget(resource.target, { ...resource.target, ...input })
+    );
+  };
+  /** The single IPC directory belongs to one bridge; retire an older viewer's owner first. */
+  const retireBridge = async (resource: Resource): Promise<void> => {
+    if (!resource.bridge && !resource.bridgeStarting) return;
+    const previous = resource.bridge ?? (await resource.bridgeStarting?.catch(() => undefined));
+    if (previous) await previous.stop().catch(() => undefined);
+    if (resource.bridge === previous) resource.bridge = undefined;
+    resource.bridgeSession = undefined;
+    resource.inputPending = false;
+  };
   return {
     prepare,
     dispose,
+    isPrepared,
     async start(input) {
       const resource = resources.get(input.simulatorId);
       if (
         !resource ||
         resource.signal.aborted ||
         !sameTarget(resource.target, input) ||
-        resource.bridge ||
-        resource.bridgeStarting ||
         !input.authorize() ||
         input.signal.aborted ||
         !(await input.verifyTarget(input.signal))
       )
         throw fail("NATIVE_TARGET_DENIED");
+      // A reconnect replaces a previous viewer's bridge; serialize the handoff
+      // so the single IPC directory always has one owner.
+      await retireBridge(resource);
       const filesystem = await createFilesystem({
         root: options.ipcRoot,
         directory: resource.ipcDirectory,
@@ -366,6 +388,7 @@ export function createXCTestInputBridgeFactory(
         resource.bridgeStarting = undefined;
       }
       resource.bridge = bridge;
+      resource.bridgeSession = input.session;
       if (
         resource.signal.aborted ||
         input.signal.aborted ||
@@ -373,12 +396,14 @@ export function createXCTestInputBridgeFactory(
         resources.get(input.simulatorId) !== resource
       ) {
         await bridge.stop();
-        resource.bridge = undefined;
+        if (resource.bridge === bridge) resource.bridge = undefined;
+        if (resource.bridgeSession === input.session) resource.bridgeSession = undefined;
         throw fail("NATIVE_TARGET_DENIED");
       }
       return {
         sendInput: async (envelope) => {
-          if (resource.inputPending || resource.signal.aborted) throw fail("NATIVE_TARGET_DENIED");
+          if (resource.bridge !== bridge || resource.inputPending || resource.signal.aborted)
+            throw fail("NATIVE_TARGET_DENIED");
           resource.inputPending = true;
           try {
             await bridge.sendInput(envelope);
@@ -387,6 +412,12 @@ export function createXCTestInputBridgeFactory(
           }
         },
         stop: async () => {
+          // A newer viewer may already own the helper bridge. The old viewer's
+          // late disposal must never clear or terminate that replacement.
+          if (resource.bridge !== bridge) {
+            await bridge.stop().catch(() => undefined);
+            return;
+          }
           // A running XCTest action cannot be withdrawn by deleting its request file.
           // Terminate that helper and revoke the target lease before admitting new input.
           if (resource.inputPending) {
@@ -394,7 +425,8 @@ export function createXCTestInputBridgeFactory(
             return;
           }
           await bridge.stop();
-          resource.bridge = undefined;
+          if (resource.bridge === bridge) resource.bridge = undefined;
+          if (resource.bridgeSession === input.session) resource.bridgeSession = undefined;
         },
       };
     },

@@ -77,6 +77,32 @@ export async function readUploadedImageFile(input: {
   }
 }
 
+/** Saves a file a Bot hands to another Bot under the uploads root, as an uploaded_file attachment. */
+export async function writeUploadedFile(input: {
+  paseoHome: string;
+  fileName: string;
+  mimeType: string;
+  bytes: Buffer | Uint8Array;
+  role?: "image";
+}): Promise<UploadedFileAttachment> {
+  const bytes = Buffer.isBuffer(input.bytes) ? input.bytes : Buffer.from(input.bytes);
+  const id = `upload_${randomUUID()}`;
+  const fileName = sanitizeFileName(input.fileName);
+  const directory = join(input.paseoHome, "uploads", id);
+  const path = join(directory, fileName);
+  await mkdir(directory, { recursive: true });
+  await writeFile(path, bytes);
+  return {
+    type: "uploaded_file",
+    id,
+    fileName,
+    mimeType: input.mimeType,
+    size: bytes.byteLength,
+    path,
+    ...(input.role ? { role: input.role } : {}),
+  };
+}
+
 /** Saves an image a client sent inline, so records can name the file instead of its bytes. */
 export async function writeUploadedImage(input: {
   paseoHome: string;

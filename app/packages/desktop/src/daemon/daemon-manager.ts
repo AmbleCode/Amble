@@ -44,6 +44,7 @@ import {
 import {
   createNodeEntrypointInvocation,
   resolveDaemonRunnerEntrypoint,
+  resolvePackagedBaguetteDir,
   resolvePackagedFastlaneToolchainDir,
 } from "./runtime-paths.js";
 import { accountAccessLaunchEnvironment } from "./account-access-config.js";
@@ -564,6 +565,7 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
 
   const home = getPaseoHome();
   const fastlaneToolchainDir = resolvePackagedFastlaneToolchainDir();
+  const baguetteDir = resolvePackagedBaguetteDir();
   const invocation = createNodeEntrypointInvocation({
     entrypoint: resolveDaemonRunnerEntrypoint(),
     argvMode: "node-script",
@@ -593,6 +595,7 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
         AMBLE_DESKTOP_PID: String(process.pid),
         AMBLE_DESKTOP_EXE: process.execPath,
         ...(fastlaneToolchainDir ? { LYRE_TOOLCHAIN_DIR: fastlaneToolchainDir } : {}),
+        ...(baguetteDir ? { LYRE_BAGUETTE_DIR: baguetteDir } : {}),
       },
       mode: "managed",
       desktopManaged: true,
@@ -883,15 +886,15 @@ export async function stopCapturedDaemon(input: StopCapturedDaemonInput): Promis
 
 /**
  * Whether a desktop stop keeps the daemon's terminals running for the daemon that replaces it.
- * Only when one comes straight back (an app update, a version-mismatch restart), and never on
- * Windows: a surviving terminal worker runs Paseo.exe and would lock the install folder the
- * update replaces. Quit, Settings, host removal and manual stops close terminals.
+ * Only when one comes straight back (an app update, a version-mismatch restart). Quit, Settings,
+ * host removal and manual stops close terminals. On Windows the worker runs from a copy of the
+ * executable in the home's terminal-worker runtime directory, so it does not lock the install
+ * folder the NSIS update replaces.
  */
 export function keepsTerminalsOnStop(
   reason: DesktopDaemonStopReason,
-  platform: NodeJS.Platform,
+  _platform: NodeJS.Platform,
 ): boolean {
-  if (platform === "win32") return false;
   return isReplacement(reason);
 }
 

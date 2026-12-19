@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 
 import { OmpHarness } from "./test-utils/omp-harness.js";
@@ -699,6 +700,22 @@ describe("OMP 19.1 HTML form ask", () => {
 
     expect(questions(omp)).toMatchObject([
       { question: "Pick one", header: "pick", options: [{ label: "A" }, { label: "B" }] },
+    ]);
+  });
+
+  test("answers an HTML request it cannot render as unavailable instead of leaving OMP waiting", async () => {
+    const omp = new OmpHarness();
+    await omp.start();
+    omp.emit({
+      type: "extension_ui_request",
+      id: "form-future",
+      method: "form_v2",
+      html: '<form><input name="pick" value="a"></form>',
+    });
+
+    expect(omp.pendingPermissions()).toEqual([]);
+    expect(omp.extensionUiResponses()).toEqual([
+      { id: "form-future", response: { cancelled: true } },
     ]);
   });
 

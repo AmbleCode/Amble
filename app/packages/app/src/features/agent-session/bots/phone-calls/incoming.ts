@@ -10,13 +10,24 @@ export const INCOMING_CALL_MAX_RING_MS = 60_000;
 
 export const INCOMING_CALL_SETTINGS = ["off", "ring"] as const;
 /**
- * Per Bot, on this device only. Off until the person chooses. There is deliberately no automatic
+ * Per Bot, on this device only. Off until the person chooses or gives the Bot a call rule. There is deliberately no automatic
  * answer (owner decision 2026-11-30): the microphone turns on only when the person taps Answer.
  */
 export type IncomingCallSetting = (typeof INCOMING_CALL_SETTINGS)[number];
 
 export function isIncomingCallSetting(value: unknown): value is IncomingCallSetting {
   return typeof value === "string" && (INCOMING_CALL_SETTINGS as readonly string[]).includes(value);
+}
+
+/** The saved choice; without one, a Bot the person gave "call me when" rules rings. */
+export function incomingCallSettingFor(
+  settings: Readonly<Record<string, IncomingCallSetting>>,
+  bot: { id: string; callRules?: readonly string[] },
+): IncomingCallSetting {
+  const saved = settings[bot.id];
+  if (saved === undefined) return bot.callRules?.length ? "ring" : "off";
+  // Anything but Ring, including a value this version does not know, is Off.
+  return saved === "ring" ? "ring" : "off";
 }
 
 export interface CallRequestLabel {
@@ -77,8 +88,7 @@ export function findIncomingCall(input: {
     );
     const dot = chat ? input.data.dots.find((row) => row.id === chat.dotId) : undefined;
     if (!dot) continue;
-    // Anything but Ring, including a value this version does not know, is Off.
-    if (input.settings[dot.id] !== "ring") continue;
+    if (incomingCallSettingFor(input.settings, dot) !== "ring") continue;
     if (best && best.expiresAt <= request.expiresAt) continue;
     best = {
       requestId: request.requestId,
@@ -101,6 +111,8 @@ export interface IncomingCallGate {
   voiceAvailable: boolean;
   /** A call is already active on this device. */
   activeCall: boolean;
+  /** A system (CallKit) call is ringing for this request already. */
+  systemRinging?: boolean;
   computerConnected: boolean;
   /** The computer's reason voice cannot start, or null when it can. */
   voiceReadiness: string | null;
@@ -112,6 +124,7 @@ export function mayRing(gate: IncomingCallGate): boolean {
     gate.admitted &&
     gate.voiceAvailable &&
     !gate.activeCall &&
+    !gate.systemRinging &&
     gate.computerConnected &&
     gate.voiceReadiness === null
   );

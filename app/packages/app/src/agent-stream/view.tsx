@@ -135,6 +135,7 @@ import { useLocalWebPreviewLinks } from "@/features/app-development/app-preview/
 import { recordRenderProfileReasons } from "@/utils/render-profiler";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useStreamHistoryWindow } from "./use-stream-history-window";
+import { deriveTurnActivity } from "./turn-activity";
 import { PluginTimelineItemView, useInstalledTimelineTransform } from "@/plugins/timeline";
 import { PluginChatFooterItems, useInsidePluginChatFooter } from "@/plugins/chat-footer-items";
 import { useInstalledPlugins } from "@/plugins/registry";
@@ -1271,12 +1272,20 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
         }),
       [client, pendingPermissionItems, resolvedServerId],
     );
+    const activeTurnActivity = useMemo(
+      () =>
+        isTurnActive
+          ? deriveTurnActivity([...baseRenderModel.history, ...baseRenderModel.segments.liveHead])
+          : null,
+      [baseRenderModel.history, baseRenderModel.segments.liveHead, isTurnActive],
+    );
     const turnFooterNode = useMemo(
       () =>
         isTurnActive || bottomTurnFooterHost ? (
           <TurnFooter
             isRunning={isTurnActive}
             inFlightTurnStartedAt={baseRenderModel.turnTiming.runningStartedAt}
+            activity={activeTurnActivity}
             host={bottomTurnFooterHost}
             strategy={streamRenderStrategy}
             supportsTimelineCursor={supportsAgentForkContextCursor}
@@ -1294,6 +1303,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
         handleSideChatInFlightTurn,
         forkAllowed,
         isTurnActive,
+        activeTurnActivity,
         baseRenderModel.turnTiming.runningStartedAt,
         bottomTurnFooterHost,
         sendToMainChat,

@@ -17,6 +17,8 @@ import { describeConnectionFailure } from "@/utils/connection-failure";
 import { updateSavedPairings } from "@/features/pairing/client-identity/ui";
 import { AccessManagement, type RunAccessAction } from "./access-management";
 import { OwnerDeviceInvitationForm } from "./access-overview";
+import { PairingPermissions } from "./pairing-permissions";
+import { FULL_ACCESS_PERMISSIONS, canChangeDevicePermissions } from "@/devices/scope-summary";
 import type { PairedEntry, UserTarget } from "./batch-access";
 import { managePairedOwnerHost } from "./owner-host-manager";
 import {
@@ -63,12 +65,44 @@ function listedEntries(
   ];
 }
 
+function permissionManagementActions(
+  canChangePermissions: boolean,
+  togglesSupported: boolean,
+  permissionsSupported: boolean,
+) {
+  return {
+    toggles: togglesSupported && canChangePermissions,
+    permissions: permissionsSupported && canChangePermissions,
+  };
+}
+
+function ownerInvitationFormState(input: {
+  t: TFunction;
+  canChangePermissions: boolean;
+  invitationPermissionsSupported: boolean;
+  hasPermissions: boolean;
+  allPermissionsChosen: boolean;
+}): { disabled: boolean; description?: string } {
+  return {
+    disabled:
+      !input.canChangePermissions ||
+      (input.invitationPermissionsSupported && !input.hasPermissions),
+    description: !input.canChangePermissions
+      ? input.t("deviceList.error.permissionsDenied")
+      : input.invitationPermissionsSupported && !input.allPermissionsChosen
+        ? input.t("deviceList.pairingPermissions.custom")
+        : undefined,
+  };
+}
+
 function managementFailure(error: unknown, host: string, t: TFunction): string {
   const failure = describeConnectionFailure(error instanceof Error ? error.message : error);
   console.warn(`[pair-device] device management failed: ${failure?.code ?? "CONNECTION_FAILED"}`);
   switch (failure?.code) {
     case "OWNER_ACCOUNT_DENIED":
       return t("deviceList.error.accountDenied", { host });
+    case "OWNER_PERMISSIONS_DENIED":
+      return t("deviceList.error.permissionsDenied");
     case "OWNER_LOCAL_APPROVAL_REQUIRED":
       return t("deviceList.error.localApproval", { host });
     case "OWNER_CONNECTION_UNAVAILABLE":
@@ -146,9 +180,42 @@ function RemotePairDeviceAccessForHost({
   const permissionsSupported = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.devicePermissions === true,
   );
+  const canChangePermissions = useSessionStore((state) =>
+    canChangeDevicePermissions(state.sessions[serverId]?.serverInfo?.permissions),
+  );
+  const invitationPermissionsSupported = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.deviceInvitationPermissions === true,
+  );
   const connectedAccountsSupported = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.deviceConnectedAccounts === true,
   );
+  const [availablePermissions, setAvailablePermissions] = useState<string[]>([
+    ...FULL_ACCESS_PERMISSIONS,
+  ]);
+  /** Null until the person changes the choice; then it holds exactly what they ticked. */
+  const [selectedPermissions, setSelectedPermissions] = useState<string[] | null>(null);
+  const effectivePermissions = useMemo(
+    () =>
+      selectedPermissions === null
+        ? availablePermissions
+        : availablePermissions.filter((permission) => selectedPermissions.includes(permission)),
+    [availablePermissions, selectedPermissions],
+  );
+  const allPermissionsChosen =
+    availablePermissions.length > 0 &&
+    availablePermissions.every((permission) => effectivePermissions.includes(permission));
+  const permissionActions = permissionManagementActions(
+    canChangePermissions,
+    togglesSupported,
+    permissionsSupported,
+  );
+  const ownerFormState = ownerInvitationFormState({
+    t,
+    canChangePermissions,
+    invitationPermissionsSupported,
+    hasPermissions: effectivePermissions.length > 0,
+    allPermissionsChosen,
+  });
   const [message, setMessage] = useState("");
   const [messageIsError, setMessageIsError] = useState(false);
 
@@ -269,8 +336,19 @@ function RemotePairDeviceAccessForHost({
   }, [refresh, run, t]);
 
   const approveOwner = useCallback(() => {
+    if (!canChangePermissions) {
+      setMessageIsError(true);
+      setMessage(t("deviceList.error.permissionsDenied"));
+      return;
+    }
+    if (invitationPermissionsSupported && !effectivePermissions.length) return;
     void run(async (publish) => {
-      const result = await manage({ serverId, action: "approve", label: label.trim() });
+      const result = await manage({
+        serverId,
+        action: "approve",
+        label: label.trim(),
+        ...(invitationPermissionsSupported ? { permissions: effectivePermissions } : {}),
+      });
       if (result.action !== "approve" || result.invitation.offer.serverId !== serverId)
         throw new Error("CONNECTION_FAILED");
       publish(() => {
@@ -278,7 +356,36 @@ function RemotePairDeviceAccessForHost({
         setMessage(t("deviceList.add.codeReady"));
       });
     });
-  }, [label, manage, run, serverId, t]);
+  }, [
+    canChangePermissions,
+    effectivePermissions,
+    invitationPermissionsSupported,
+    label,
+    manage,
+    run,
+    serverId,
+    t,
+  ]);
+  const changePermissions = useCallback((next: string[]) => {
+    setSelectedPermissions(next);
+    setInvitation(null);
+    setMessage("");
+    setMessageIsError(false);
+  }, []);
+  // The host lists the permissions it can grant, so this app never offers one it lacks.
+  useEffect(() => {
+    if (!visible || !invitationPermissionsSupported) return;
+    let active = true;
+    void manage({ serverId, action: "permissions" })
+      .then((result) => {
+        if (active && result.action === "permissions") setAvailablePermissions(result.permissions);
+        return undefined;
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [invitationPermissionsSupported, manage, serverId, visible]);
 
   const revoke = useCallback(
     async (entry: PairedEntry) => {
@@ -331,12 +438,22 @@ function RemotePairDeviceAccessForHost({
       >
         <View style={styles.container}>
           <Text style={styles.heading}>{t("deviceList.add.stepOwner")}</Text>
+          {invitationPermissionsSupported ? (
+            <PairingPermissions
+              available={availablePermissions}
+              selected={effectivePermissions}
+              disabled={busy}
+              onChange={changePermissions}
+            />
+          ) : null}
           <OwnerDeviceInvitationForm
             label={label}
             onLabel={setLabel}
             busy={busy}
             issued={!!invitation}
             onApprove={approveOwner}
+            disabled={ownerFormState.disabled}
+            description={ownerFormState.description}
           />
           {invitation && link ? (
             <View style={styles.container}>
@@ -369,8 +486,8 @@ function RemotePairDeviceAccessForHost({
         run={run}
         refresh={refresh}
         revoke={revoke}
-        setToggles={togglesSupported ? setDeviceToggles : undefined}
-        setPermissions={permissionsSupported ? setDevicePermissions : undefined}
+        setToggles={permissionActions.toggles ? setDeviceToggles : undefined}
+        setPermissions={permissionActions.permissions ? setDevicePermissions : undefined}
         loadState={loadState}
         refreshing={refreshing}
         onRefresh={refreshPressed}

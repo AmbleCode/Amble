@@ -1053,6 +1053,12 @@ export class ProviderSnapshotManager {
    * How much freedom a mode and its options give, for the agent caller policy. Everything here is
    * read only by that policy: how create settings are resolved is unchanged.
    */
+  /** Adapters with an execution hook or an approval intercept in their unattended mode. */
+  supportsUnattendedCommandFloor(provider: AgentProvider): boolean {
+    const adapter = this.generation.definitions[provider]?.derivedFromProviderId ?? provider;
+    return adapter === "claude" || adapter === "opencode";
+  }
+
   classifyMode(input: {
     provider: AgentProvider;
     cwd: string;

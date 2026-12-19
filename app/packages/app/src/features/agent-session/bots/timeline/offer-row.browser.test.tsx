@@ -15,6 +15,7 @@ vi.mock("../access", () => ({ useDotsAccess: () => state.allowed }));
 vi.mock("../host-capabilities", () =>
   Object.fromEntries(
     [
+      "requestBotRunSchedule",
       "supportsBotsLearning",
       "supportsBotsComputer",
       "supportsBotsLiveBrowser",

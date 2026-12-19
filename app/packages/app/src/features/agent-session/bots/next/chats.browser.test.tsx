@@ -94,7 +94,9 @@ vi.mock("../conversation-panel", () => ({
     ),
 }));
 // The Bot panel and the run audit have their own suites; neither is part of the Chats places.
-vi.mock("./bot-panel", () => ({ BotPanel: () => null }));
+vi.mock("./bot-panel", () => ({
+  BotPanel: () => React.createElement("div", { "data-testid": "fake-bot-panel" }, "Bot settings"),
+}));
 vi.mock("../run-audit", () => ({ RunAuditSection: () => null }));
 vi.mock("@/runtime/host-runtime", () => ({
   getHostRuntimeStore: () => ({
@@ -526,9 +528,18 @@ describe("a project's room", () => {
     await expect.element(page.getByTestId("bot-project-space-row")).toBeInTheDocument();
     await expect.element(page.getByText("Reply to Dana")).toBeInTheDocument();
     await expect.element(page.getByTestId("fake-conversation")).toBeVisible();
-    // The pane closes fully and the header's button brings it back.
-    await page.getByTestId("bot-project-sidebar-close").click();
+    // The project settings header has no X: the chat header's sidebar button closes it instead.
+    expect(testId("bot-project-sidebar-close")).toBeNull();
+    await page.getByTestId("bots-next-chat-settings").click();
     await expect.element(page.getByTestId("bots-next-room-pane")).not.toBeInTheDocument();
+    expect(testId("bots-next-right")).toBeNull();
+    // With no sidebar open, the same button opens Bot settings; closing it leaves both closed.
+    await page.getByTestId("bots-next-chat-settings").click();
+    await expect.element(page.getByTestId("fake-bot-panel")).toBeVisible();
+    await page.getByTestId("bots-next-chat-settings").click();
+    expect(testId("fake-bot-panel")).toBeNull();
+    expect(testId("bots-next-room-pane")).toBeNull();
+    // The room header's Project settings button brings its pane back.
     await page.getByTestId("bot-project-settings-toggle").click();
     await expect.element(page.getByTestId("bots-next-room-pane")).toBeVisible();
     expect(writes()).toEqual([]);
@@ -545,12 +556,20 @@ describe("a project's room", () => {
     await expect.element(page.getByTestId("bots-next-room-pane")).toBeVisible();
     await expect.element(page.getByText("Reply to Dana")).toBeInTheDocument();
     await expect.element(page.getByTestId("fake-conversation")).not.toBeVisible();
-    await page.getByTestId("bot-project-sidebar-close").click();
+    expect(testId("bot-project-sidebar-close")).toBeNull();
+    await page.getByTestId("bots-next-room-back").click();
     await expect.element(page.getByTestId("fake-conversation")).toBeVisible();
     // The chat stayed mounted, so a draft in it would still be there.
     expect(testId("fake-conversation")).toBe(chatNode);
     expect(writes()).toEqual([]);
   });
+
+  /** The sheet's own Close button: the place inside it has none. */
+  const closeSpaceSheet = async () => {
+    const sheet = page.getByTestId("bots-next-room-space");
+    // This suite loads the Bots words only, so the sheet shows its key.
+    await sheet.getByRole("button", { name: "common.actions.close" }).click();
+  };
 
   for (const width of [1440, 390]) {
     it(`${width}px: the Space row opens the Space over the room, and closing returns`, async () => {
@@ -567,7 +586,7 @@ describe("a project's room", () => {
       await page.getByTestId("bot-project-space-row").click();
       await expect.element(page.getByTestId("bots-next-room-space")).toBeVisible();
       await expect.element(page.getByTestId("bots-next-spaces")).toBeVisible();
-      await page.getByTestId("bots-next-spaces-close").click();
+      await closeSpaceSheet();
       await expect.element(page.getByTestId("bots-next-room-space")).not.toBeInTheDocument();
       await expect.element(page.getByTestId("bots-next-room-pane")).toBeVisible();
       // The Space row carries the Space's page count and opens the same modal.
@@ -576,7 +595,7 @@ describe("a project's room", () => {
       await row.click();
       await expect.element(page.getByTestId("bots-next-room-space")).toBeVisible();
       await shot(`space-modal-${width}`);
-      await page.getByTestId("bots-next-spaces-close").click();
+      await closeSpaceSheet();
       await expect.element(page.getByTestId("bots-next-room-space")).not.toBeInTheDocument();
       await shot(`space-row-${width}`);
     });

@@ -9,6 +9,7 @@ import type {
   BotPersonFact,
 } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
@@ -247,6 +248,8 @@ function PersonFactsLive({
   const { t } = useTranslation();
   const { model, state } = usePersonFacts(serverId, port, active);
   const failureText = useFailureText();
+  // A phone has no room for this button beside the heading, so it sits under the facts.
+  const compact = useIsCompactFormFactor();
   // `null` closed, "new" adding, otherwise the id of the fact being edited.
   const [editing, setEditing] = useState<string | null>(null);
   const ready = state.status === "ready";
@@ -281,6 +284,20 @@ function PersonFactsLive({
   );
   const forget = useCallback((fact: BotPersonFact) => void model.remove(fact), [model]);
   const reload = useCallback(() => void model.load(), [model]);
+  const addButton = useMemo(
+    () => (
+      <Button
+        size={compact ? undefined : "sm"}
+        leftIcon={Plus}
+        onPress={startAdd}
+        disabled={!ready || state.busy || full}
+        testID="person-fact-add"
+      >
+        {t("botsPersonMemory.add", { defaultValue: "Remember a fact" })}
+      </Button>
+    ),
+    [t, compact, startAdd, ready, state.busy, full],
+  );
   const trailing = useMemo(
     () => (
       <View style={styles.headerActions}>
@@ -292,18 +309,10 @@ function PersonFactsLive({
           onPress={reload}
           disabled={state.busy}
         />
-        <Button
-          size="sm"
-          leftIcon={Plus}
-          onPress={startAdd}
-          disabled={!ready || state.busy || full}
-          testID="person-fact-add"
-        >
-          {t("botsPersonMemory.add", { defaultValue: "Remember a fact" })}
-        </Button>
+        {compact ? null : addButton}
       </View>
     ),
-    [t, reload, startAdd, ready, state.busy, full],
+    [t, reload, state.busy, compact, addButton],
   );
   const note = stateNote(state, t);
   const title = computerName
@@ -367,6 +376,7 @@ function PersonFactsLive({
           </View>
         ) : null}
       </View>
+      {compact && editing !== "new" ? addButton : null}
       {ready && state.facts.length ? (
         <Text style={settingsStyles.rowHint} testID="person-facts-count">
           {t("botsPersonMemory.count", {

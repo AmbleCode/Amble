@@ -7,6 +7,8 @@ import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Button } from "@/components/ui/button";
 import { settingsStyles } from "@/styles/settings";
 import { checksKeyCredentials, type KeySetupAgent } from "./key-sources";
+import { OpenRouterRoutingSection } from "./open-router-routing-section";
+import type { OpenRouterRoutingFormState } from "./open-router-routing-model";
 
 interface KeyFormProps {
   initialProvider?: KeySetupAgent;
@@ -32,6 +34,10 @@ interface KeyFormProps {
   onKey: (value: string) => void;
   onSave: () => void;
   onCancel: () => void;
+  /** Present for an OpenRouter key; absent for every other provider. */
+  openRouterRouting?: OpenRouterRoutingFormState | null;
+  onOpenRouterRoutingChange?: (next: OpenRouterRoutingFormState) => void;
+  openRouterRoutingError?: string | null;
 }
 
 function saveLabel(checking: boolean, editing: boolean, source: string | null): string {
@@ -140,6 +146,28 @@ function KeySourcePicker({
   );
 }
 
+function KeyFormRoutingField({
+  routing,
+  onChange,
+  error,
+  disabled,
+}: {
+  routing: OpenRouterRoutingFormState | null | undefined;
+  onChange: ((next: OpenRouterRoutingFormState) => void) | undefined;
+  error: string | null | undefined;
+  disabled: boolean;
+}) {
+  if (!routing || !onChange) return null;
+  return (
+    <OpenRouterRoutingSection
+      value={routing}
+      onChange={onChange}
+      error={error ?? null}
+      disabled={disabled}
+    />
+  );
+}
+
 /** Presentation only: the Connections owner retains drafts, saves and host authority. */
 export function KeyForm(props: KeyFormProps) {
   const {
@@ -219,6 +247,12 @@ export function KeyForm(props: KeyFormProps) {
         />
       </Field>
       <Text style={styles.muted}>Saved on this computer. The key will not appear here again.</Text>
+      <KeyFormRoutingField
+        routing={props.openRouterRouting}
+        onChange={props.onOpenRouterRoutingChange}
+        error={props.openRouterRoutingError}
+        disabled={locked}
+      />
       <KeyCheckNotice focused={!!initialProvider} provider={provider} unverified={unverified} />
       {error ? (
         <Text accessibilityRole="alert" style={styles.error}>

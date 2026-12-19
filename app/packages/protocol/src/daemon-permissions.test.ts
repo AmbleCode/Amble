@@ -26,6 +26,7 @@ test("permission membership and ordering retain the established policy", () => {
     "peer.manage",
     "deploy.manage",
     "deploy.admin",
+    "permissions.manage",
   ]);
   for (const permission of permissions.DAEMON_PERMISSIONS) {
     expect(permissions.DaemonPermissionSchema.parse(permission)).toBe(permission);
@@ -34,6 +35,10 @@ test("permission membership and ordering retain the established policy", () => {
   expect(RemotePermissionsSchema.parse([...permissions.DAEMON_PERMISSIONS])).toEqual(
     permissions.DAEMON_PERMISSIONS,
   );
+  expect(permissions.FULL_ACCESS_PERMISSIONS).toEqual(
+    permissions.DAEMON_PERMISSIONS.filter((permission) => permission !== "app.share"),
+  );
+  expect(permissions.FULL_ACCESS_PERMISSIONS).not.toContain("app.share");
 });
 
 test.each(["", "unknown", "desktop.manage", "daemon.read ", null, 1])(

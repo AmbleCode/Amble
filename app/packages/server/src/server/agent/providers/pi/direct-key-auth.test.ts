@@ -34,6 +34,69 @@ test("named Pi key takes priority through isolated auth without changing global 
   await expect(readFile(join(isolated, "auth.json"))).rejects.toThrow();
 });
 
+test("OpenRouter routing isolates Pi models.json while keeping existing providers and settings", async () => {
+  const base = await mkdtemp(join(tmpdir(), "amble-pi-base-"));
+  created.push(base);
+  await writeFile(join(base, "settings.json"), '{"theme":"dark"}');
+  await writeFile(
+    join(base, "models.json"),
+    JSON.stringify({
+      providers: {
+        ollama: { baseUrl: "http://localhost:11434/v1", models: [{ id: "llama" }] },
+        openrouter: { headers: { "x-keep": "yes" } },
+      },
+    }),
+  );
+  const result = await preparePiDirectKeyAuth({
+    PI_CODING_AGENT_DIR: base,
+    LYRE_DIRECT_PI_PROVIDER: "openrouter",
+    LYRE_DIRECT_PI_KEY_ENV: "OPENROUTER_API_KEY",
+    OPENROUTER_API_KEY: "secret",
+    LYRE_OPENROUTER_ROUTING: JSON.stringify({
+      sort: "price",
+      data_collection: "deny",
+      models: { "openrouter/anthropic/claude-sonnet-4.5": { only: ["amazon-bedrock"] } },
+    }),
+  });
+  const isolated = result.env.PI_CODING_AGENT_DIR;
+  expect(isolated).not.toBe(base);
+  expect(JSON.parse(await readFile(join(isolated, "models.json"), "utf8"))).toEqual({
+    providers: {
+      ollama: { baseUrl: "http://localhost:11434/v1", models: [{ id: "llama" }] },
+      openrouter: {
+        headers: { "x-keep": "yes" },
+        compat: {
+          openRouterRouting: { sort: "price", data_collection: "deny" },
+        },
+        modelOverrides: {
+          "anthropic/claude-sonnet-4.5": {
+            compat: {
+              openRouterRouting: {
+                sort: "price",
+                data_collection: "deny",
+                only: ["amazon-bedrock"],
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+  await result.cleanup();
+
+  const routingOnly = await preparePiDirectKeyAuth({
+    PI_CODING_AGENT_DIR: base,
+    LYRE_OPENROUTER_ROUTING: JSON.stringify({ data_collection: "deny" }),
+  });
+  expect(routingOnly.env.PI_CODING_AGENT_DIR).not.toBe(base);
+  await expect(readFile(join(routingOnly.env.PI_CODING_AGENT_DIR, "auth.json"))).rejects.toThrow();
+  expect(
+    JSON.parse(await readFile(join(routingOnly.env.PI_CODING_AGENT_DIR, "models.json"), "utf8"))
+      .providers.openrouter.compat.openRouterRouting,
+  ).toEqual({ data_collection: "deny" });
+  await routingOnly.cleanup();
+});
+
 test("Windows-style file symlink denial uses a hard link and failed linking cleans up", async () => {
   const base = await mkdtemp(join(tmpdir(), "amble-pi-base-"));
   created.push(base);

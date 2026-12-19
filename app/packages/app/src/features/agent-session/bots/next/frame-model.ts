@@ -7,12 +7,14 @@ import { roomProjectOf } from "../seams/room-id";
 export type FrameWidth = "wide" | "medium" | "compact";
 
 /** At least this wide, the right pane sits beside the chat. */
-export const WIDE_MIN_WIDTH = 1100;
+export const WIDE_MIN_WIDTH = 1020;
+/** Below this width the selector would leave the chat too narrow; use the compact layout instead. */
+export const SELECTOR_MIN_WIDTH = 700;
 /** The right pane's width beside the chat. */
 export const RIGHT_PANE_WIDTH = 360;
 
 export function frameWidth(width: number, compact: boolean): FrameWidth {
-  if (compact) return "compact";
+  if (compact || width < SELECTOR_MIN_WIDTH) return "compact";
   return width >= WIDE_MIN_WIDTH ? "wide" : "medium";
 }
 

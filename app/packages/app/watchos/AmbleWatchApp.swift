@@ -7,6 +7,13 @@ struct AmbleWatchApp: App {
   @StateObject private var client = WatchClient.shared
   @Environment(\.scenePhase) private var scenePhase
 
+  init() {
+    // App Intents run in the app: Siri, the Shortcuts app and watchOS 26 controls ask here.
+    WatchCallRequests.handler = { source in
+      DispatchQueue.main.async { WatchClient.shared.requestCall(source: source) }
+    }
+  }
+
   var body: some Scene {
     WindowGroup {
       AgentsView(client: client)
@@ -19,6 +26,12 @@ struct AmbleWatchApp: App {
         }
         .environment(\.watchTint, watchTintColor(client.snapshot?.accent))
         .tint(watchTintColor(client.snapshot?.accent))
+        .onOpenURL { url in
+          // A watch face complication opens the app on a call.
+          if url.scheme == "amble-watch", url.host == "talk" {
+            client.requestCall(source: "complication")
+          }
+        }
         .task(id: scenePhase) {
           // A recording never continues once the app is not in front. Work while the app is not
           // open needs the watch's own Run in background switch.
@@ -76,6 +89,11 @@ struct SnapshotNotice: View {
 private struct AgentsView: View {
   @ObservedObject var client: WatchClient
 
+  private var callTarget: WatchAgent? {
+    guard let snapshot = client.snapshot, snapshot.isRetained() else { return nil }
+    return snapshot.ordered.first(where: { snapshot.holds($0) })
+  }
+
   var body: some View {
     NavigationStack {
       TimelineView(.periodic(from: .now, by: 15)) { _ in
@@ -87,6 +105,13 @@ private struct AgentsView: View {
           }
           if let snapshot = client.snapshot, snapshot.isRetained() {
             SnapshotNotice(snapshot: snapshot, reachable: client.reachable)
+            if !client.hasCallScreen, client.canLiveCall, let agent = callTarget {
+              Button { client.startCall(for: agent) } label: {
+                Label("Call \(agent.title)", systemImage: "phone.fill")
+                  .frame(maxWidth: .infinity)
+              }
+              .disabled(!client.canAct)
+            }
             if let bots = snapshot.bots {
               BotRows(bots: bots, total: snapshot.botsTotal ?? bots.count, agentCount: snapshot.agents.count,
                       requestCount: snapshot.requests.map { _ in snapshot.requestsTotal ?? 0 })
@@ -110,6 +135,9 @@ private struct AgentsView: View {
               .font(.footnote).foregroundStyle(.secondary)
           }
           if let error = client.refreshError { Text(error).font(.footnote).foregroundStyle(Color.watchAttention) }
+          if let notice = client.callNotice {
+            Text(notice).font(.footnote).foregroundStyle(Color.watchAttention)
+          }
           Button { client.refresh() } label: {
             Label(client.refreshing ? "Refreshing…" : "Refresh", systemImage: "arrow.clockwise")
           }
@@ -455,6 +483,21 @@ private struct SettingsView: View {
         Toggle("Talk mode", isOn: $client.talkMode)
       } footer: {
         Text("Reads agent replies aloud on this watch and lets double tap dictate, stop and send. Nothing is sent without your tap. Replies are shortened to what fits here; see the full reply on your iPhone.")
+      }
+      Section {
+        Toggle("Call on open", isOn: $client.startsOnOpen)
+        NavigationLink {
+          CallVoiceView(client: client)
+        } label: {
+          Label("Voice", systemImage: "waveform")
+        }
+        NavigationLink {
+          CallLogView(client: client)
+        } label: {
+          Label("Call log", systemImage: "list.bullet.rectangle")
+        }
+      } footer: {
+        Text("Call on open starts a call with your first agent when Amble opens. It needs a current connection and permission to act, and stays off until you turn it on.")
       }
       Section {
         Toggle("Run in background", isOn: $client.backgroundEnabled)

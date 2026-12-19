@@ -36,6 +36,9 @@ function setup(
       height: 600,
       capturedAtMs: 1_000,
     }),
+    controlEnabled: () => false,
+    controlAvailable: () => false,
+    sendInput: async () => ({ status: "applied" }),
     audit: () => undefined,
   });
   const bindings = createAgentRemoteDesktopToolBindings({
@@ -50,10 +53,11 @@ function setup(
 }
 
 describe("agent remote desktop tools", () => {
-  it("registers exactly the five view tools, none of them an input tool", () => {
+  it("registers the view and control tools", () => {
     const { bindings } = setup();
-    expect(bindings.map((b) => b.name)).toEqual([...AGENT_REMOTE_DESKTOP_TOOL_NAMES]);
-    expect(bindings.map((b) => b.name).join(" ")).not.toMatch(/click|type|key|scroll/);
+    expect(bindings.map((b) => b.name).toSorted()).toEqual(
+      [...AGENT_REMOTE_DESKTOP_TOOL_NAMES].toSorted(),
+    );
   });
 
   it("refuses without a proven calling agent, or when the host cannot resolve one", async () => {
@@ -169,6 +173,9 @@ describe("agent remote desktop tools", () => {
         desktopAccessAllowed: () => true,
         listScreens: () => [],
         capture: async () => ({ status: "unavailable", reason: "failed" }),
+        controlEnabled: () => false,
+        controlAvailable: () => false,
+        sendInput: async () => ({ status: "applied" }),
         audit: () => undefined,
       });
       const uses: string[] = [];

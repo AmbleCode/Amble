@@ -1,6 +1,7 @@
 export { canonicalOrigin } from "./origin.js";
 export { fillCode } from "./fill.js";
 export { createSiteLoginStore, type SiteLoginStore, type SavedLoginSummary } from "./store.js";
+export { generateTotp, normalizeTotpInput, parseTotpConfig } from "./totp.js";
 export {
   SiteLogins,
   REQUEST_TTL_MS,

@@ -5,7 +5,12 @@ import { Files, Trash2 } from "lucide-react-native";
 import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attachment-lightbox";
 import { AttachmentThumbnail } from "@/components/attachment-pill";
 import { MaterialFileIcon } from "@/components/material-file-icon";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { DropdownTrigger } from "@/components/ui/dropdown-trigger";
 import { PressHighlight } from "@/components/ui/press-highlight";
+import { SearchField } from "@/components/ui/search-field";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { useSessionStore } from "@/stores/session-store";
 import type { Theme } from "@/styles/theme";
 import type { WorkspaceFileOpenRequest } from "@/workspace/file-open";
@@ -19,7 +24,15 @@ import {
   type AgentArtifactBucket,
   type AgentArtifactItem,
 } from "./projection";
-import { artifactDetails, splitArtifactName } from "./row-details";
+import { artifactDetails } from "./row-details";
+import {
+  ARTIFACT_SORT_LABELS,
+  ARTIFACT_SORTS,
+  arrangeArtifacts,
+  clampArtifactName,
+  useArtifactSort,
+  type ArtifactSort,
+} from "./sort";
 import { collectLinkedArtifacts } from "./sources";
 import { classifyUploadPreview } from "./upload-preview";
 import { useHostArtifacts } from "./use-host-artifacts";
@@ -28,7 +41,9 @@ import { AgentArtifactUploadSheet, type UploadArtifact } from "./upload-viewer";
 
 type ScreenshotItem = Extract<AgentArtifactItem, { kind: "screenshot" }>;
 
-const THUMBNAIL_SIZE = 48;
+const THUMBNAIL_SIZE = 40;
+// Two lines of a tile at its narrowest, ellipsis and extension included.
+const NAME_LENGTH = 28;
 const DELETE_ICON_SIZE = 16;
 const ICON_SIZE = 24;
 const EMPTY_ICON_SIZE = 32;
@@ -37,58 +52,57 @@ const ThemedFiles = withUnistyles(Files);
 const ThemedTrash = withUnistyles(Trash2);
 const mutedColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 
-interface ArtifactRowProps {
+interface ArtifactTileProps {
   item: AgentArtifactItem;
   onPress: () => void;
   onDelete?: (item: AgentArtifactItem) => void;
   children: ReactNode;
 }
 
-/** One list row: preview, then the file name over its type, size and time. */
-function ArtifactRow({ item, onPress, onDelete, children }: ArtifactRowProps) {
-  const { stem, extension } = splitArtifactName(item.label);
+/** One grid tile: preview, then the file name over its type and time. */
+function ArtifactTile({ item, onPress, onDelete, children }: ArtifactTileProps) {
+  const compact = useIsCompactFormFactor();
   const details = artifactDetails(item);
   const handleDelete = useCallback(() => onDelete?.(item), [item, onDelete]);
-  const row = (
-    <PressHighlight
-      accessibilityRole="button"
-      accessibilityLabel={`Open ${AGENT_ARTIFACT_KIND_LABELS[item.kind]} ${item.label}`}
-      onPress={onPress}
-      style={onDelete ? styles.rowBesideAction : styles.row}
-      highlightStyle={styles.rowPressed}
-      testID={`agent-artifact-${item.kind}-${item.id}`}
-    >
-      <View style={styles.thumbnail}>{children}</View>
-      <View style={styles.copy}>
-        {/* The stem gives way first, so a long name still ends in its extension. */}
-        <View style={styles.nameLine}>
-          <Text style={styles.nameStem} numberOfLines={1}>
-            {stem}
-          </Text>
-          {extension ? <Text style={styles.nameExtension}>{extension}</Text> : null}
-        </View>
-        {details ? (
-          <Text style={styles.meta} numberOfLines={1}>
-            {details}
-          </Text>
-        ) : null}
-      </View>
-    </PressHighlight>
-  );
-  if (!onDelete) return row;
   return (
-    <View style={styles.actionLine}>
-      {row}
-      <PressHighlight
-        accessibilityRole="button"
-        accessibilityLabel={`Delete ${item.label} from artifacts`}
-        onPress={handleDelete}
-        style={styles.action}
-        highlightStyle={styles.rowPressed}
-        testID={`agent-artifact-delete-${item.id}`}
-      >
-        <ThemedTrash size={DELETE_ICON_SIZE} uniProps={mutedColor} />
-      </PressHighlight>
+    <View style={compact ? styles.cellCompact : styles.cell}>
+      <Tooltip delayDuration={300}>
+        <TooltipTrigger asChild>
+          <PressHighlight
+            accessibilityRole="button"
+            accessibilityLabel={`Open ${AGENT_ARTIFACT_KIND_LABELS[item.kind]} ${item.label}`}
+            onPress={onPress}
+            style={styles.tile}
+            highlightStyle={styles.pressed}
+            testID={`agent-artifact-${item.kind}-${item.id}`}
+          >
+            <View style={styles.thumbnail}>{children}</View>
+            <Text style={styles.name} numberOfLines={2}>
+              {clampArtifactName(item.label, NAME_LENGTH)}
+            </Text>
+            {details ? (
+              <Text style={styles.meta} numberOfLines={1}>
+                {details}
+              </Text>
+            ) : null}
+          </PressHighlight>
+        </TooltipTrigger>
+        <TooltipContent>
+          <Text style={styles.tooltipText}>{item.label}</Text>
+        </TooltipContent>
+      </Tooltip>
+      {onDelete ? (
+        <PressHighlight
+          accessibilityRole="button"
+          accessibilityLabel={`Delete ${item.label} from artifacts`}
+          onPress={handleDelete}
+          style={styles.action}
+          highlightStyle={styles.pressed}
+          testID={`agent-artifact-delete-${item.id}`}
+        >
+          <ThemedTrash size={DELETE_ICON_SIZE} uniProps={mutedColor} />
+        </PressHighlight>
+      ) : null}
     </View>
   );
 }
@@ -98,7 +112,7 @@ function ArtifactRow({ item, onPress, onDelete, children }: ArtifactRowProps) {
  * attachment lightbox the message image already uses. Inline daemon images have no local
  * metadata to resolve, so they render from their data URI.
  */
-function ScreenshotRow({
+function ScreenshotTile({
   item,
   onOpen,
 }: {
@@ -135,9 +149,9 @@ function ScreenshotRow({
     }
   }
   return (
-    <ArtifactRow item={item} onPress={handlePress}>
+    <ArtifactTile item={item} onPress={handlePress}>
       {preview}
-    </ArtifactRow>
+    </ArtifactTile>
   );
 }
 
@@ -146,7 +160,7 @@ function ScreenshotRow({
  * render as thumbnails; every other type shows the file-type placeholder icon. Tapping the
  * row opens the upload viewer, which asks the host for a bounded download token.
  */
-function UploadRow({
+function UploadTile({
   serverId,
   item,
   uploadsSupported,
@@ -179,7 +193,7 @@ function UploadRow({
     setImageFailed(false);
   }, [uri]);
   return (
-    <ArtifactRow item={item} onPress={handlePress} onDelete={onDelete}>
+    <ArtifactTile item={item} onPress={handlePress} onDelete={onDelete}>
       {uri && !imageFailed ? (
         <Image source={imageSource} style={styles.thumbnailImage} onError={handleImageError} />
       ) : (
@@ -187,7 +201,28 @@ function UploadRow({
           <MaterialFileIcon fileName={item.label} size={ICON_SIZE} />
         </View>
       )}
-    </ArtifactRow>
+    </ArtifactTile>
+  );
+}
+
+function SortOption({
+  value,
+  selected,
+  onSelect,
+}: {
+  value: ArtifactSort;
+  selected: boolean;
+  onSelect: (value: ArtifactSort) => void;
+}) {
+  const handleSelect = useCallback(() => onSelect(value), [onSelect, value]);
+  return (
+    <DropdownMenuItem
+      selected={selected}
+      onSelect={handleSelect}
+      testID={`agent-artifacts-sort-${value}`}
+    >
+      {ARTIFACT_SORT_LABELS[value]}
+    </DropdownMenuItem>
   );
 }
 
@@ -217,6 +252,9 @@ export function AgentArtifactsList({
   const uploadsSupported = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.uploadDownload === true,
   );
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useArtifactSort();
+  const shown = useMemo(() => arrangeArtifacts(buckets, query, sort), [buckets, query, sort]);
   const closeScreenshot = useCallback(() => setScreenshot(null), []);
   const closeUpload = useCallback(() => setUpload(null), []);
   const openScreenshot = useCallback((item: ScreenshotItem) => setScreenshot(item), []);
@@ -249,23 +287,52 @@ export function AgentArtifactsList({
             No files, recordings or screenshots have been shared or created in this conversation.
           </Text>
         </View>
+      ) : (
+        <View style={styles.toolbar}>
+          <SearchField
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search artifacts"
+            clearAccessibilityLabel="Clear search"
+            style={styles.search}
+            testID="agent-artifacts-search"
+          />
+          <DropdownMenu>
+            <DropdownTrigger accessibilityLabel="Sort artifacts" testID="agent-artifacts-sort">
+              {ARTIFACT_SORT_LABELS[sort]}
+            </DropdownTrigger>
+            <DropdownMenuContent side="bottom" align="end" width={180}>
+              {ARTIFACT_SORTS.map((value) => (
+                <SortOption
+                  key={value}
+                  value={value}
+                  selected={value === sort}
+                  onSelect={setSort}
+                />
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </View>
+      )}
+      {buckets.length > 0 && shown.length === 0 ? (
+        <Text style={styles.noMatch}>No artifacts match your search.</Text>
       ) : null}
-      {buckets.map((bucket) => (
+      {shown.map((bucket) => (
         <View key={bucket.kind} testID={`agent-artifacts-${bucket.kind}`}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{AGENT_ARTIFACT_KIND_LABELS[bucket.kind]}</Text>
             <Text style={styles.meta}>{String(bucket.items.length)}</Text>
           </View>
-          <View>
+          <View style={styles.grid}>
             {bucket.items.map((item) =>
               item.kind === "screenshot" ? (
-                <ScreenshotRow
+                <ScreenshotTile
                   key={`${item.kind}:${item.id}`}
                   item={item}
                   onOpen={openScreenshot}
                 />
               ) : (
-                <UploadRow
+                <UploadTile
                   key={`${item.kind}:${item.id}`}
                   serverId={serverId}
                   item={item}
@@ -388,36 +455,35 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
     fontWeight: theme.fontWeight.medium,
   },
-  // The row hangs into the sheet's gutter so its preview stays on the heading's rail.
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[3],
-    marginHorizontal: -theme.spacing[2],
-    paddingHorizontal: theme.spacing[2],
-    paddingVertical: theme.spacing[2],
-    borderRadius: theme.borderRadius.lg,
+  toolbar: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  search: { maxWidth: "100%" },
+  noMatch: {
+    textAlign: "center",
+    paddingVertical: theme.spacing[8],
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.base,
   },
-  rowPressed: { backgroundColor: theme.colors.interactionHighlight },
-  actionLine: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
-  rowBesideAction: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[3],
-    marginLeft: -theme.spacing[2],
-    paddingHorizontal: theme.spacing[2],
-    paddingVertical: theme.spacing[2],
+  // Cells carry half the gap each; the grid gives the outer half back.
+  grid: { flexDirection: "row", flexWrap: "wrap", margin: -theme.spacing[1] },
+  cell: { width: "25%", padding: theme.spacing[1] },
+  cellCompact: { width: "50%", padding: theme.spacing[1] },
+  tile: {
+    flexGrow: 1,
+    gap: theme.spacing[2],
+    padding: theme.spacing[3],
     borderRadius: theme.borderRadius.lg,
+    backgroundColor: theme.colors.surface1,
   },
-  // A full touch target, hung into the sheet's gutter like the row.
+  pressed: { backgroundColor: theme.colors.interactionHighlight },
+  // A full touch target over the tile's top-right corner.
   action: {
+    position: "absolute",
+    top: theme.spacing[1],
+    right: theme.spacing[1],
     width: 44,
     height: 44,
     alignItems: "center",
     justifyContent: "center",
-    marginRight: -theme.spacing[2],
     borderRadius: theme.borderRadius.lg,
   },
   thumbnail: {
@@ -430,18 +496,7 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.surface2,
   },
   thumbnailImage: { width: "100%", height: "100%" },
-  copy: { flex: 1, minWidth: 0, gap: theme.spacing[1] },
-  nameLine: { flexDirection: "row", minWidth: 0 },
-  nameStem: {
-    flexShrink: 1,
-    minWidth: 0,
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.base,
-  },
-  nameExtension: {
-    flexShrink: 0,
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.base,
-  },
+  name: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
+  tooltipText: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.sm },
   meta: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
 }));

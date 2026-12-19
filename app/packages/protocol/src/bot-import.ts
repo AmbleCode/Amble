@@ -9,6 +9,19 @@ export const BOT_IMPORT_MAX_BYTES = 400 * 1024;
 
 const Name = z.string().min(1).max(160);
 const Provider = z.string().min(1).max(120);
+const BotImportScheduleSchema = z.strictObject({
+  name: Name,
+  cron: z.string().min(1).max(200),
+  timezone: z.string().min(1).max(100).optional(),
+  /** Accepted for round-tripping an exported package; the draft always disables it. */
+  enabled: z.boolean().optional(),
+});
+/** Portable look fields from `Dot.avatar`; images and URLs stay on the exporting device. */
+const BotImportLookSchema = z.strictObject({
+  avatarEmoji: z.string().min(1).max(100).optional(),
+  avatarColor: z.string().min(1).max(100).optional(),
+});
+export type BotImportLook = z.infer<typeof BotImportLookSchema>;
 
 /** The package format is strict: unknown keys are rejected rather than guessed at. */
 const BotImportPackageV1Schema = z.strictObject({
@@ -18,19 +31,9 @@ const BotImportPackageV1Schema = z.strictObject({
     instructions: z.string().max(16_000).optional(),
     identity: z.string().max(2_000).optional(),
     mascot: z.string().min(1).max(200).optional(),
+    look: BotImportLookSchema.optional(),
   }),
-  schedules: z
-    .array(
-      z.strictObject({
-        name: Name,
-        cron: z.string().min(1).max(200),
-        timezone: z.string().min(1).max(100).optional(),
-        /** Accepted for round-tripping an exported package; the draft always disables it. */
-        enabled: z.boolean().optional(),
-      }),
-    )
-    .max(32)
-    .optional(),
+  schedules: z.array(BotImportScheduleSchema).max(32).optional(),
   skills: z
     .array(
       z.strictObject({
@@ -95,7 +98,9 @@ const BotImportPackageV2Schema = z.strictObject({
     instructions: z.string().max(16_000).optional(),
     identity: z.string().max(2_000).optional(),
     mascot: z.string().min(1).max(200).optional(),
+    look: BotImportLookSchema.optional(),
   }),
+  schedules: z.array(BotImportScheduleSchema).max(32).optional(),
   team: z
     .array(
       z.strictObject({
@@ -177,6 +182,7 @@ export const BotImportDraftSchema = z.strictObject({
     .array(z.object({ title: Name, text: z.string().max(4000) }))
     .max(128)
     .optional(),
+  look: z.object(BotImportLookSchema.shape).optional(),
   // The package format above is strict; what the host sends back must accept newer keys.
   toolSettings: z
     .object({

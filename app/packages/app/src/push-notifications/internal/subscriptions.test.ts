@@ -7,6 +7,7 @@ import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { revokeSubscription, startSubscription } from "./subscriptions";
 import { useNotificationPreferences } from "@/features/navigation/notifications/state";
 import { useAppBadgeStore } from "@/features/navigation/app-badge/store";
+import { saveNotificationSound } from "@/features/navigation/notifications/sound/choice";
 
 const fixture = vi.hoisted(() => ({
   storage: new Map<string, string>(),
@@ -551,7 +552,12 @@ function host(
   connected = true,
   supported = true,
   serverId = "host",
-  options: { pushPreferences?: boolean; appBadge?: boolean; queryClient?: QueryClient } = {},
+  options: {
+    pushPreferences?: boolean;
+    appBadge?: boolean;
+    notificationSound?: boolean;
+    queryClient?: QueryClient;
+  } = {},
 ) {
   const wire = vi.fn();
   const callbacks = new Set<(state: { status: string }) => void>();
@@ -569,6 +575,7 @@ function host(
         notificationPreferences: client.supported,
         pushNotificationPreferences: options.pushPreferences === true,
         pushAppBadge: options.appBadge === true,
+        pushNotificationSound: options.notificationSound === true,
         pushTokenRevocation: client.revocation,
       },
     }),
@@ -738,6 +745,26 @@ test("push renewal sends only this host's latest workspace mutes, including reco
   );
 });
 
+test("agent mute changes re-register the push subscription and resume clears them", async () => {
+  const { wire } = host();
+  await vi.waitFor(() => expect(wire).toHaveBeenCalled());
+  wire.mockClear();
+  useNotificationPreferences.getState().muteAgent("host", "agent-1", null);
+  await vi.waitFor(() => expect(wire).toHaveBeenCalled());
+  expect(wire).toHaveBeenLastCalledWith(
+    "ExponentPushToken[phone]",
+    undefined,
+    expect.objectContaining({ agentNotificationMutes: { "agent-1": null } }),
+  );
+  useNotificationPreferences.getState().resumeAgent("host", "agent-1");
+  await vi.waitFor(() => expect(wire).toHaveBeenCalledTimes(2));
+  expect(wire).toHaveBeenLastCalledWith(
+    "ExponentPushToken[phone]",
+    undefined,
+    expect.objectContaining({ agentNotificationMutes: {} }),
+  );
+});
+
 test("workspace mute set during token resolution takes effect before first registration", async () => {
   let resolve!: (value: { data: string }) => void;
   fixture.token.mockImplementationOnce(
@@ -772,7 +799,7 @@ test("a host with notification preferences receives them beside the device mode"
     expect(wire).toHaveBeenLastCalledWith(
       "ExponentPushToken[phone]",
       DEFAULT_NOTIFICATION_PREFERENCES,
-      { notificationMode: "all", workspaceNotificationMutes: {} },
+      { notificationMode: "all", workspaceNotificationMutes: {}, agentNotificationMutes: {} },
     ),
   );
   const changed = {
@@ -784,6 +811,7 @@ test("a host with notification preferences receives them beside the device mode"
     expect(wire).toHaveBeenLastCalledWith("ExponentPushToken[phone]", changed, {
       notificationMode: "all",
       workspaceNotificationMutes: {},
+      agentNotificationMutes: {},
     }),
   );
 });
@@ -796,6 +824,7 @@ test("a host that shows an app icon number is told the choice and what waits els
     expect(wire).toHaveBeenLastCalledWith("ExponentPushToken[phone]", undefined, {
       notificationMode: "all",
       workspaceNotificationMutes: {},
+      agentNotificationMutes: {},
       appBadge: { mode: "unread", otherComputers: 0 },
     }),
   );
@@ -809,12 +838,14 @@ test("a host that shows an app icon number is told the choice and what waits els
   expect(wire).toHaveBeenLastCalledWith("ExponentPushToken[phone]", undefined, {
     notificationMode: "all",
     workspaceNotificationMutes: {},
+    agentNotificationMutes: {},
     appBadge: { mode: "unread", otherComputers: 1 },
   });
   useAppBadgeStore.getState().setMode("off");
   expect(wire).toHaveBeenLastCalledWith("ExponentPushToken[phone]", undefined, {
     notificationMode: "all",
     workspaceNotificationMutes: {},
+    agentNotificationMutes: {},
     appBadge: { mode: "off", otherComputers: 0 },
   });
   useAppBadgeStore.setState({ mode: "unread", chats: null, ledger: {} });
@@ -826,6 +857,37 @@ test("a host without notification preferences receives only the device mode", as
     expect(wire).toHaveBeenLastCalledWith("ExponentPushToken[phone]", undefined, {
       notificationMode: "all",
       workspaceNotificationMutes: {},
+      agentNotificationMutes: {},
     }),
   );
+});
+
+test("the phone's notification sound registers and updates when the pick changes", async () => {
+  const stored = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, value: string) => void stored.set(key, value),
+    removeItem: (key: string) => void stored.delete(key),
+  });
+  try {
+    const { wire } = host(true, true, "host", { notificationSound: true });
+    await vi.waitFor(() =>
+      expect(wire).toHaveBeenLastCalledWith(
+        "ExponentPushToken[phone]",
+        undefined,
+        expect.objectContaining({ notificationSound: "system" }),
+      ),
+    );
+    saveNotificationSound("chime");
+    await vi.waitFor(() =>
+      expect(wire).toHaveBeenLastCalledWith(
+        "ExponentPushToken[phone]",
+        undefined,
+        expect.objectContaining({ notificationSound: "chime" }),
+      ),
+    );
+    saveNotificationSound("system");
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

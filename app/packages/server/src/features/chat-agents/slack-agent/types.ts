@@ -22,7 +22,15 @@ export const SlackInboundJobSchema = z
     mode: z.enum(["chat", "project"]),
     projectId: Id.nullable(),
     text: z.string().max(40000),
-    operation: z.enum(["message", "stop"]),
+    operation: z.enum(["message", "stop", "steer"]),
+    /**
+     * Trusted relay metadata. Absent keeps the original behavior: a direct message event
+     * from a person. Reactions, edited history and Bot/app authors must never drive a turn.
+     */
+    source: z.enum(["message", "reaction", "edit"]).optional(),
+    actorKind: z.enum(["user", "bot", "app"]).optional(),
+    /** False when the relay saw an unmentioned channel message. Absent keeps old behavior. */
+    mentioned: z.boolean().optional(),
     expiresAt: z.string().datetime({ offset: true }),
   })
   .strict();
@@ -91,10 +99,18 @@ export interface SlackRunInteraction {
   requestApproval(input: {
     title: string;
     detail: string;
+    /** The detail leaves something out, so this request can only be denied from chat. */
+    denyOnly?: boolean;
     scopes?: readonly ApprovalScope[];
     stillPending?: () => boolean;
   }): Promise<ApprovalPromptStatus>;
 }
+export type SlackSteerOutcome =
+  | "steered"
+  | "inactive"
+  | "busy"
+  | "pending_permission"
+  | "unsupported";
 export interface SlackExecution {
   supportsChat(provider: string): boolean;
   /** True when the provider is a subscription sign-in that must not answer other people. */
@@ -121,6 +137,28 @@ export interface SlackExecution {
     interaction?: SlackRunInteraction,
   ): Promise<{ status: "completed" | "needs_input" | "canceled"; text: string }>;
   cancel(conversation: SlackConversation, expectedJobId?: string): Promise<void>;
+  /**
+   * Redirect the exact active turn started by `targetJobId`. Optional for older adapters: a
+   * missing implementation fails closed and never starts a new turn. Never approves permissions.
+   */
+  steer?(
+    connection: SlackAgentConnectionConfig,
+    job: SlackInboundJob,
+    conversation: SlackConversation,
+    targetJobId: string,
+    signal: AbortSignal,
+    assertLive: () => void,
+  ): Promise<SlackSteerOutcome>;
+  /**
+   * Whether this authorized message should start a turn. Called before any "working" output.
+   * Missing means reply as before; an implementation must fail closed (false) on any error.
+   */
+  shouldReply?(
+    connection: SlackAgentConnectionConfig,
+    job: SlackInboundJob,
+    conversation: SlackConversation,
+    signal: AbortSignal,
+  ): Promise<boolean>;
 }
 export class SlackHostError extends Error {
   constructor(readonly code: string) {

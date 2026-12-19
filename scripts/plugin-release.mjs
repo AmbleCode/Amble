@@ -50,7 +50,7 @@ export const LARGEST_ADDON_ARCHIVE_BYTES = 150 * 1024 * 1024;
 export const addonArchiveLimit = (id) => (id === 'video-editor' ? LARGEST_ADDON_ARCHIVE_BYTES : 50 * 1024 * 1024);
 // Files a plugin keeps in its folder but never ships.
 const NOT_SHIPPED =
-  /(^|\/)(tests?|__tests__|screenshots|e2e)\/|^scripts\/|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)(vitest|vite)(\.[\w-]+)?\.config\.[cm]?[jt]s$|(^|\/)tsconfig(\.[\w-]+)?\.json$|(^|\/)\.(oxfmtignore|gitignore)$|(^|\/)(VERIFICATION|PARALLEL-WORK)\.md$/u;
+  /(^|\/)(tests?|__tests__|screenshots|e2e)\/|^scripts\/|^tools\/|^upstream\/|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)(vitest|vite)(\.[\w-]+)?\.config\.[cm]?[jt]s$|(^|\/)(tsconfig(\.[\w-]+)?\.json|package-lock\.json)$|(^|\/)\.(oxfmtignore|gitignore)$|(^|\/)(VERIFICATION|PARALLEL-WORK)\.md$/u;
 const NOTICE = /^(LICENSE[\w.-]*|NOTICE(\.md)?|THIRD_PARTY_NOTICES\.md|licenses\/.+|assets\/ICONS-LICENSE\.txt)$/u;
 
 export const releaseTag = (id, version) => `${id}-v${version}`;

@@ -10,9 +10,27 @@ import {
   toggleUsagePin,
   UsagePreferencesSchema,
 } from "./preferences";
+import type { UsageReportEntry } from "./types";
 
 const claudeFiveHour = { sourceId: "claude", windowId: "five-hour" };
 const codexWeekly = { sourceId: "codex", windowId: "weekly" };
+
+function claudeAccount(id: string, label: string): UsageReportEntry {
+  return {
+    id,
+    sourceId: "claude",
+    sourceLabel: "Claude",
+    account: { label },
+    fetchedAt: "2026-10-02T00:00:00Z",
+    report: {
+      status: "available",
+      windows: [
+        { id: "five_hour", label: "5-hour", summary: true, usedPct: 31 },
+        { id: "weekly", label: "Weekly", summary: true, usedPct: 54 },
+      ],
+    },
+  };
+}
 
 describe("usage preferences", () => {
   it("discards malformed composer selections without losing sidebar choices", () => {
@@ -129,6 +147,58 @@ it("default sidebar windows are pinned on cards and the first toggle removes onl
   });
   const restored = UsagePreferencesSchema.parse(JSON.parse(JSON.stringify(empty)));
   for (const pin of pins) expect(isUsagePinned(restored, pin, reports)).toBe(false);
+});
+
+it("pins one account's window without changing the same window on another account", () => {
+  const reports = [
+    claudeAccount("claude:jonathan", "Jonathan"),
+    claudeAccount("claude:work", "Work"),
+  ];
+  const weeklyJonathan = { sourceId: "claude", reportId: "claude:jonathan", windowId: "weekly" };
+  const weeklyWork = { sourceId: "claude", reportId: "claude:work", windowId: "weekly" };
+  expect(isUsagePinned(DEFAULT_USAGE_PREFERENCES, weeklyJonathan, reports)).toBe(true);
+  expect(isUsagePinned(DEFAULT_USAGE_PREFERENCES, weeklyWork, reports)).toBe(true);
+
+  const changed = toggleUsagePin({
+    preferences: DEFAULT_USAGE_PREFERENCES,
+    pin: weeklyJonathan,
+    reports,
+  });
+  expect(isUsagePinned(changed, weeklyJonathan, reports)).toBe(false);
+  expect(isUsagePinned(changed, weeklyWork, reports)).toBe(true);
+  expect(
+    isUsagePinned(
+      changed,
+      { sourceId: "claude", reportId: "claude:jonathan", windowId: "five_hour" },
+      reports,
+    ),
+  ).toBe(true);
+
+  const restored = toggleUsagePin({ preferences: changed, pin: weeklyJonathan, reports });
+  expect(isUsagePinned(restored, weeklyJonathan, reports)).toBe(true);
+  expect(isUsagePinned(restored, weeklyWork, reports)).toBe(true);
+});
+
+it("keeps old source-wide pins across accounts and narrows them when one account is edited", () => {
+  const reports = [
+    claudeAccount("claude:jonathan", "Jonathan"),
+    claudeAccount("claude:work", "Work"),
+  ];
+  const legacy = {
+    ...DEFAULT_USAGE_PREFERENCES,
+    pins: [{ sourceId: "claude", windowId: "weekly" }],
+  };
+  const weeklyJonathan = { sourceId: "claude", reportId: "claude:jonathan", windowId: "weekly" };
+  const weeklyWork = { sourceId: "claude", reportId: "claude:work", windowId: "weekly" };
+  expect(isUsagePinned(legacy, weeklyJonathan, reports)).toBe(true);
+  expect(isUsagePinned(legacy, weeklyWork, reports)).toBe(true);
+
+  const edited = toggleUsagePin({ preferences: legacy, pin: weeklyJonathan, reports });
+  expect(isUsagePinned(edited, weeklyJonathan, reports)).toBe(false);
+  expect(isUsagePinned(edited, weeklyWork, reports)).toBe(true);
+  expect(edited.pins).toEqual([
+    { sourceId: "claude", reportId: "claude:work", windowId: "weekly" },
+  ]);
 });
 
 it("reads old selections without losing display or host and preserves an explicit empty selection", () => {

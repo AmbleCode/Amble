@@ -80,7 +80,10 @@ export function SettingsSection({
           <View style={styles.titleRow}>
             {leading}
             {heading ? (
-              <Text accessibilityRole="header" style={settingsStyles.sectionHeaderTitle}>
+              <Text
+                accessibilityRole="header"
+                style={[settingsStyles.sectionHeaderTitle, styles.title]}
+              >
                 {title}
               </Text>
             ) : null}
@@ -122,9 +125,14 @@ const styles = StyleSheet.create((theme) => ({
     marginRight: theme.spacing[1],
   },
   titleRow: {
+    flexShrink: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[2],
+  },
+  title: {
+    flexShrink: 1,
   },
   content: {
     gap: theme.spacing[3],

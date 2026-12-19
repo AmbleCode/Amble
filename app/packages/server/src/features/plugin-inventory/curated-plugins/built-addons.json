@@ -18,10 +18,10 @@
     ],
     "credits": ["Built by Amble. Original Amble code under the Apache-2.0 licence."],
     "status": "source",
-    "reason": "People tasks preview.6 and agent Teams preview.3 are published. The package download is available; installed-build and service acceptance remain pending.",
+    "reason": "Release 0.1.0-preview.6 is published from AmbleCode/amble-teams with recorded source, installed-host and viewing-client checks. External People tasks (deployed account service) and two-account acceptance are not verified.",
     "requirements": [
-      "Published preview.3 requires Amble >=0.1.6 <0.2.0 and teams-storage-v1 on both client and host. Its product range excludes 0.1.8-test.",
-      "People preview.5 also targets the specific 0.1.8-test and 0.2.0-test prereleases and stable 0.2.x, and requires teams-people-v1, the client capability and the deployed account service. Changing a version label does not add support."
+      "Requires Amble >=0.1.6 <1.0.0 (or the 0.1.8-test or 0.2.0-test prerelease) and foundation >=0.11.0-beta.3 <1.0.0, with teams-storage-v1 on both client and host.",
+      "People tasks require teams-people-v1 on the host and viewing client and the deployed account service. Changing a version label alone does not add support."
     ],
     "setup": [
       "Download the package from this entry, verify its SHA-256 using the release's SHA256SUMS, then extract it into a permanent folder on the host computer.",
@@ -817,33 +817,51 @@
     "category": "plugin",
     "license": "Apache-2.0",
     "status": "source",
-    "demoUnavailable": "No demo available yet",
+    "demoUnavailable": "Full-app panel demo capture is pending a native build and installed-host run in GitHub Actions.",
     "id": "craft-anything",
     "name": "Amble Craft Anything",
-    "version": "0.1.1",
+    "version": "0.2.7",
     "directory": "extensions/craft-anything",
-    "releaseTag": "craft-anything-v0.1.1",
-    "summary": "Study how a website, app or game works with real inspection tools, then have your connected agent build your own version.",
+    "releaseTag": "craft-anything-v0.2.7",
+    "summary": "Study how software works with the real Craft Anything inspection workbench in a workspace panel while Amble agents drive the same project with tools.",
     "overview": [
-      "Study how a website, app or game works with real inspection tools, then have the agent you already connected build your own version. Pick an agent, a kind, a target and a request; the panel starts a conversation with a Study, Build, Check, Ready prompt.",
-      "The agent you pick is the builder. Craft Anything's own builder and desktop app are not used."
+      "Amble Craft Anything embeds the actual Craft Anything Rust application from storytold/craft-anything (pinned commit aa1e775e20ccd618ba176ff62dddbe74534615c4): its egui inspection workbench (targets, functions, strings, imports, sections, classes, modules, resources, saved findings, evidence, unknowns, jobs and log) runs inside the workspace panel. Upstream's own AI, builder, chat and model-key layer is removed; your Amble workspace agent uses Craft Anything tools against the same craft-anything.cany project the panel shows.",
+      "Clean room is the default; Deep mode is explicit. It is optional: Amble works normally without it."
     ],
     "dataAccess": [
-      "Nothing is downloaded until you press Install. The plugin then downloads the pinned Craft Anything release for this computer, checks its SHA-256 and unpacks it into the plugin's data folder. A craft-anything-cli already on your PATH is used when nothing is installed.",
-      "Clean room is the default and tools that run code or change a device stay off until you allow them. Clean room limits what the tools offer; it is not an operating-system sandbox, and the agent still acts with its own permissions. Use it only on software you own or may examine."
+      "The add-on downloads the pinned Amble-built Craft Anything panel archive for this computer only after you press Download and install, checks its SHA-256 and unpacks it into the plugin's data folder. A craft-anything-panel already on PATH is used as a fallback.",
+      "Projects live in craft-anything.cany inside the workspace. Tools that run code or change a device keep upstream's consent behaviour and are refused unless the project/person allows them. Clean room limits what tools read; it is not an OS sandbox, and the agent still acts with its own permissions. Use it only on software you own or may examine."
     ],
     "credits": [
-      "Wraps Craft Anything (storytold/craft-anything, Copyright (c) 2026 ArtCraft Team and the Craft Anything contributors; MIT or Apache-2.0). This add-on contains no Craft Anything code: it downloads an unmodified release on request. The ArtCraft name and logos are trademarks of the ArtCraft Team."
+      "Embeds the actual Craft Anything source (storytold/craft-anything, commit aa1e775e20ccd618ba176ff62dddbe74534615c4, workspace 0.7.0; Copyright (c) 2026 ArtCraft Team and contributors; MIT OR Apache-2.0). Amble's build-time changes remove crates/ai and the builder/chat/model-key UI, add the native panel bridge and use Amble wording. The ArtCraft name, wordmark and logos are trademarks and are not displayed in Amble.",
+      "Upstream bundles third-party material under its own licences (fonts OFL-1.1, Lucide ISC, Rust crates in Cargo.lock); see upstream/NOTICE, upstream/ATTRIBUTION.md and the package NOTICE.md."
     ],
-    "reason": "Release 0.1.1 is prepared from the current source. The add-on wraps Craft Anything (MIT OR Apache-2.0); its own installer downloads a pinned Craft Anything release only after you press Install. Installed-host and panel acceptance are pending.",
+    "reason": "Release 0.2.7 is prepared for Amble 0.2.7 but not published, tagged or merged. Upstream 0.7.0 source is pinned in the add-on with its baseline/changes record (UPSTREAM.md); the stripped native panel still requires GitHub Actions compile and rendering verification, real platform checksums are pending, and installed-host acceptance has not been run. No 0.2.6 release is touched.",
     "requirements": [
-      "Requires foundation >=0.11.2 and a host advertising Amble extension tools.",
-      "Owner access to the selected host is required. The add-on downloads the pinned Craft Anything release for this computer and checks its SHA-256 only when you press Install."
+      "Requires Amble with add-on support and native plugin tools (foundation >=0.11.2). The panel runs in Amble desktop or a browser on the computer that runs the plugin host; phone clients show an availability state. This release is prepared for 0.2.7 and does not target 0.2.6.",
+      "Owner access to the selected host is required to install, enable and use it. The panel archive is built for Windows x64/arm64, macOS universal and Linux x64/arm64."
     ],
     "setup": [
-      "Choose Install from this entry, or verify the ZIP's SHA-256 against the release's SHA256SUMS and install the extracted folder through Settings > Plugins. Review the source first: plugins run trusted code.",
-      "Enable it, open its panel and press Install to fetch the Craft Anything runtime. Nothing is downloaded before that.",
-      "The agent you pick is the builder. Machine-acting tools stay off unless you allow them in the panel's settings."
+      "Download the craft-anything-0.2.7.zip add-on package when published, verify its SHA-256, extract it into a permanent folder on the host computer and install it through Settings > Plugins. Review the source first: plugins run trusted, unsandboxed code.",
+      "Open Amble Craft Anything from workspace panels or Open Craft Anything in Command Center and press Download and install to fetch the verified panel for this computer.",
+      "Your workspace agents discover get_craft_anything_project, open_craft_anything_target and run_craft_anything_tool and edit the same craft-anything.cany project shown in the panel."
+    ],
+    "agentOperations": [
+      {
+        "method": "get_craft_anything_project",
+        "title": "Inspect the Craft Anything project",
+        "description": "Read the workspace's shared Craft Anything project: targets, evidence, unknowns and saved findings."
+      },
+      {
+        "method": "open_craft_anything_target",
+        "title": "Open a Craft Anything target",
+        "description": "Open a local file, folder, installed app or web address in the shared project (clean room by default; deep only when allowed)."
+      },
+      {
+        "method": "run_craft_anything_tool",
+        "title": "Run a Craft Anything inspection tool",
+        "description": "Call one registered inspection engine tool by id against the workspace's shared project; params is the tool's JSON input."
+      }
     ]
   },
   {
@@ -876,5 +894,85 @@
       "Enable it, then open Amble Organization from the Command Center. Create an Organization and give an existing Bot the CEO role by its Bot id.",
       "Add coordinators and workers under it. The CEO and coordinators get tools to read the chart, set goals and report; every Bot keeps its own computer, tools and grants."
     ]
+  },
+  {
+    "category": "plugin",
+    "license": "Apache-2.0",
+    "status": "source",
+    "demoUnavailable": "No demo available yet",
+    "id": "code-safety",
+    "name": "Code Safety Warnings",
+    "summary": "Warns an agent when it writes risky code, so it can fix it in the same reply.",
+    "overview": [
+      "When an agent writes code with a known risky pattern, such as eval, shell injection, unsafe loading or turned-off certificate checks, Amble tells the agent so it can fix it.",
+      "Providers that accept messages mid-reply get the warning in the same reply. Others get it when the reply ends."
+    ],
+    "dataAccess": [
+      "Reads the file edits your agents make on this computer and matches them against 25 local rules. No model call to check and no network requests; acting on a warning uses tokens like any message.",
+      "It never blocks or changes a write. Warnings can be false positives, and edits made through shell commands are not seen."
+    ],
+    "credits": [
+      "Rules from Anthropic's claude-plugins-official security-guidance plugin (Apache-2.0), via Nous Research's Hermes Agent (MIT). See the package's THIRD_PARTY_NOTICES.md."
+    ],
+    "reason": "New in 0.2.7. The download appears once the plugin release is published; installed-build acceptance is pending.",
+    "requirements": ["Requires Amble 0.2.7 or later on the computer running the agents."],
+    "setup": [
+      "Choose Install from this entry and enable the plugin. There is nothing to configure."
+    ],
+    "version": "0.1.0",
+    "directory": "extensions/code-safety",
+    "releaseTag": "code-safety-v0.1.0"
+  },
+  {
+    "category": "plugin",
+    "license": "Apache-2.0",
+    "status": "source",
+    "demoUnavailable": "No demo available yet",
+    "id": "computer-health",
+    "name": "Computer Health",
+    "summary": "CPU, memory and disk use of the computer your agents run on, in the sidebar.",
+    "overview": [
+      "A line at the bottom of the sidebar shows how busy the computer running your agents is. Press it for short graphs and space used per disk."
+    ],
+    "dataAccess": [
+      "Reads CPU, memory and disk figures, the computer's name and its uptime on that computer. No network requests."
+    ],
+    "credits": [
+      "Adapted from host-monitor in a31521424/paseo-kit (Apache-2.0, Copyright (c) 2026-present banbxio). See the package's THIRD_PARTY_NOTICES.md."
+    ],
+    "reason": "New in 0.2.7. The download appears once the plugin release is published; installed-build acceptance is pending.",
+    "requirements": ["Requires Amble 0.2.7 or later on the computer running the agents."],
+    "setup": [
+      "Choose Install from this entry and enable the plugin. The readout appears at the bottom of the sidebar."
+    ],
+    "version": "0.1.0",
+    "directory": "extensions/computer-health",
+    "releaseTag": "computer-health-v0.1.0"
+  },
+  {
+    "category": "plugin",
+    "license": "Apache-2.0",
+    "status": "source",
+    "demoUnavailable": "No demo available yet",
+    "id": "git-history",
+    "name": "Git History",
+    "summary": "The project's commit graph in a workspace tab, with diffs and branch actions.",
+    "overview": [
+      "Open Git History in a workspace to see its branches and commits as a graph, read what each commit changed, compare two commits, and check out, create, merge, pull or push branches."
+    ],
+    "dataAccess": [
+      "Runs git in open workspaces on the computer running your agents. Pull and push contact the repository's remotes."
+    ],
+    "credits": [
+      "Adapted from ZFhuang/paseo-git-tree (MIT, Copyright (c) 2025 Zifeng Huang). See the package's THIRD_PARTY_NOTICES.md."
+    ],
+    "reason": "New in 0.2.7. The download appears once the plugin release is published; installed-build acceptance is pending.",
+    "requirements": ["Requires Amble 0.2.7 or later and git on the computer running the agents."],
+    "setup": [
+      "Choose Install from this entry and enable the plugin. Open Git History from a workspace's new-tab menu."
+    ],
+    "version": "0.1.0",
+    "directory": "extensions/git-history",
+    "releaseTag": "git-history-v0.1.0"
   }
 ]

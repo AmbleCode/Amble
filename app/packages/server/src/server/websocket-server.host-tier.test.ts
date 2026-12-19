@@ -20,6 +20,7 @@ function payloadFor(getHostTier: (() => string | null) | undefined): { hostTier?
   return server.buildServerInfoStatusPayload(
     createServerInfoConnectionStub({
       isDeveloperSession: false,
+      supports: () => true,
       getPermissions: () => [],
       allowsPermission: () => false,
     }),

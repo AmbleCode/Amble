@@ -5,6 +5,7 @@ import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   applyChordsBotAssignment,
+  applyBotCallRules,
   applyChordsBotMascot,
   ChordsBotAssignmentError,
   ChordsBotAssignmentInputSchema,
@@ -24,6 +25,10 @@ import {
 import { RequestBrowserHelpInputSchema, type LiveHelpResult } from "../live-browser/index.js";
 import { CHECK_IN_OFFER_TOOL, CheckInOfferInputSchema, offerCheckIn } from "./check-in-offer.js";
 import {
+  CALL_RULES_DESCRIPTION,
+  CALL_RULES_TOOL,
+  CallRulesInputSchema,
+  changeCallRules,
   REQUEST_CALL_TOOL,
   RequestCallInputSchema,
   type BotCallRequestService,
@@ -400,7 +405,7 @@ export function registerBotsAgentToolsInScope(
       {
         title: "Hand off to another Bot",
         description:
-          "Ask another Bot to do part of the work. Only the target, task and optional constraints are yours to set; the host decides which bots are allowed, the chain depth and per-run limits, and the reply arrives in the addressed bot's own conversation (replyConversationId). Refusals return a typed code and are announced in your conversation; nothing is truncated or retried.",
+          'Ask another Bot to do part of the work. Only the target, task, optional constraints and files you supply are yours to set; the host decides which bots are allowed, the chain depth and per-run limits, and the reply arrives in the addressed bot\'s own conversation (replyConversationId). Pass files you made, such as a report, screenshot or draft, in `attachments`: each needs fileName, mimeType, encoding "text" or "base64", and whole content. Up to 8 accepted image, PDF, Office or text files, 8 MB each and 16 MB total; only bytes you supply are stored on the other Bot\'s message, never a path from your computer. Refusals return a typed code and are announced in your conversation; nothing is truncated or retried.',
         inputSchema: BotHandoffRequestSchema,
       },
       async (raw) => {
@@ -803,6 +808,43 @@ export function registerBotsAgentToolsInScope(
             mascot: saved.document.bots.find((row) => row.id === dotId)?.mascot ?? null,
           },
         };
+      },
+    );
+  }
+  if (port.callRequest) {
+    register(
+      CALL_RULES_TOOL,
+      {
+        title: "Call me when",
+        description: CALL_RULES_DESCRIPTION,
+        inputSchema: CallRulesInputSchema,
+      },
+      async (raw) => {
+        const input = CallRulesInputSchema.parse(raw);
+        // A Bot changes only its own rules.
+        const source = await requireBotCaller();
+        const { dotId, target } = await resolveBot(source, source);
+        const rulesOf = (document: BotDocument) =>
+          document.bots.find((row) => row.id === dotId)?.callRules ?? [];
+        if (input.action === "list") {
+          const { document } = await assignmentStore().read();
+          return { content: [], structuredContent: { rules: rulesOf(document) } };
+        }
+        const action = input.action;
+        const descriptor = botDescriptor(target)!;
+        const saved = await writeAssignment(source, source, (document) => {
+          const seeded = ensureChordsBotRow(document, {
+            id: descriptor.dotId,
+            name: descriptor.name,
+            instructions: descriptor.instructions,
+          });
+          return applyBotCallRules(
+            seeded,
+            dotId,
+            changeCallRules(rulesOf(seeded), action, input.rule),
+          );
+        });
+        return { content: [], structuredContent: { rules: rulesOf(saved.document) } };
       },
     );
   }

@@ -122,17 +122,25 @@ import { mergeResources } from "./merge";
 // request), which deleted its four strings in every locale. No other string changed.
 // Re-pinned 2026-12-17 for all ten locales: the Help & support guides were rewritten for 0.2.6. Only
 // helpCenter strings changed.
+// Re-pinned 2026-12-19 on the merged 0.2.7 tree after the post-2026-12-17 merges: new Amble groups
+// promptSuggestions, restartRecovery and turnWorkLog, queue retry waits, the low-disk worktree guard,
+// device permission choices, OpenRouter routing, tool filters and the MCP launch diff (all excluded
+// above), plus the reviewed updates wording in settings.about.autoUpdate.descriptions.automatic
+// ("Check, download, and install updates automatically"). No other existing string changed.
+// Re-pinned 2026-12-19 after merging origin/main into the 0.2.7 branch: origin/main removed
+// appBackground.deviceOnly ("This device only") from all ten locales with the appearance hint
+// removal (also removed from the navigation/app-background section). Only that key changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "b5186d931232d856bbe3c7a38c6887c173b281e18204f982d3822080d3d867c3",
-  en: "264929e7a22f96259c285146fd0dc759e15bdd4ee9fdbd53cc648a0f8e776a5c",
-  es: "7fd70e9e8e756f332b80f8406159ffb283e449968fde8f49bb97615fc2a954f4",
-  fr: "05997a4dcdc8d1b4aad7d9cf7e0af0febcc52e221858950c54dd47ece383d174",
-  ja: "7b143b14c4a92687ff9beb4c4a9cd873f6695ad723be12f461cb7251024b77c7",
-  ko: "76bfcb03e07eaea2ebd0a10504d8d2e695e561843dae5934d2083817f83cfba6",
-  "pt-BR": "9b8690f5ff84e62864ee216040e55c31d75da591a2a24c0f4e36bca5b00469b4",
-  ru: "19d0cc70434bd935ac15096c1feb59eab98ea43ce888328a1b74d3c0dbfb99d9",
-  "zh-CN": "b08b3da233659367507b249f463452dcf6fdf8ac383e5b710b0191aa04bb6a79",
-  uk: "0996af1c55ad8e55863f03545aa13ed25994083694f4795c69c0223ac9736e86",
+  ar: "04f847d64782ad3aed1fda0315405b517a5dca62674ee26a077575bc3a59c1c9",
+  en: "b0d8616945068bd6f49fdcb6841f4ee6d07e936ca14c3422fda4471c7c56712b",
+  es: "f63b5f09f8b43f42577a410c33bb1b16c30285ca9a98f8aa3fa72cdd2adb8444",
+  fr: "3649cc7a9bb66a0bb9761da312f093420844b5cd0a3ea5728706fd9675bc4a73",
+  ja: "706c3ddc19684b1f8cd7dbe38eaaf6e482e0091159468f247bfc7095cd2c3488",
+  ko: "0d40fb08777b9e63041aa0d83fa4f37304dab841c079e2031927caf229c1ca72",
+  "pt-BR": "a92290cd92c6c0a00df21471b4afc1a9db82d9fcbf0e8ab6f4e02bc002f87410",
+  ru: "3b1a14d428af515a58e3432b50c0906ee3179317cc984c50763242a5d223e59f",
+  "zh-CN": "5b968edda65e50375c771eb4ed55467a29753001893af31595aca7199f15e2f2",
+  uk: "3276cde4b29fe2ee153d9193603c0a58f43da5c4e71486a5ef0eec67cb707d24",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -274,6 +282,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "storePublish.prereq.moreDetail",
   "storePublish.prereq.lessDetail",
   "agentReplyDelivery",
+  "orchestrationWorkerPermissions",
   "agentDesktopPreview",
   "botsReviewDelegate",
   "deviceList",
@@ -306,6 +315,35 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "agentMemory.info",
   // Added with the notification sound picker, present in all ten locales.
   "settings.notifications.tone",
+  // Added with the new worktree folder setting, present in all ten locales.
+  "worktreeDirectory",
+  // Work on this computer: new strings in all ten locales.
+  "workOnThisComputer",
+  // Added with per-agent notification controls, present in all ten locales.
+  "agentNotifications",
+  // Added with the 0.2.7 Hermes audit features: prompt suggestions, restart recovery, turn work log,
+  // queue retry waits, low-disk worktree guard, device permission choices, OpenRouter routing,
+  // tool filters and the launch connection diff, present in all ten locales.
+  "promptSuggestions",
+  "restartRecovery",
+  "turnWorkLog",
+  "composer.queue.retryAt",
+  "composer.queue.retryExhausted",
+  "composer.queue.retryUnclear",
+  "composer.queue.retryApproval",
+  "newWorkspace.errors.lowDiskBlocked",
+  "newWorkspace.errors.createAnyway",
+  "settings.aiAgents.connections.openRouterRouting",
+  "settings.aiAgents.tools.row.toolFilter",
+  "settings.aiAgents.tools.row.toolFilterInclude",
+  "settings.aiAgents.tools.row.toolFilterExclude",
+  "settings.aiAgents.tools.field.toolFilterInclude",
+  "settings.aiAgents.tools.field.toolFilterExclude",
+  "settings.aiAgents.tools.field.toolFilterHint",
+  "settings.aiAgents.tools.field.toolFilterExcludeHint",
+  "settings.aiAgents.tools.field.toolFilterPlaceholder",
+  "settings.aiAgents.tools.launchDiff",
+  "settings.aiAgents.tools.validation.toolFilterInvalid",
 ];
 
 interface Node {

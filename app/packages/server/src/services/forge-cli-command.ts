@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { access } from "node:fs/promises";
 import { z } from "zod";
 import { findExecutable } from "../executable-resolution/executable-resolution.js";
@@ -34,12 +35,7 @@ interface NormalizeCliCommandErrorOptions {
   isAuthFailureText: (text: string) => boolean;
   createAuthError: (stderr: string) => Error;
   createMissingError: () => Error;
-  createCommandError: (params: {
-    args: string[];
-    cwd: string;
-    exitCode: number | null;
-    stderr: string;
-  }) => Error;
+  createCommandError: (params: ForgeCommandFailureParams) => Error;
 }
 
 interface ParseCliJsonOutputOptions<T> {
@@ -226,6 +222,7 @@ export interface ForgeCommandFailureParams {
   cwd: string;
   exitCode: number | null;
   stderr: string;
+  responseProblem?: string;
   /**
    * Whatever the failing command printed to stdout. GraphQL batch callers use
    * this to salvage partial `data` when one aliased sub-query errors but the
@@ -243,7 +240,11 @@ export class ForgeCommandError extends Error {
   readonly stdout?: string;
 
   constructor(label: { brand: string; binary: string }, params: ForgeCommandFailureParams) {
-    super(`${label.brand} CLI command failed: ${label.binary} ${params.args.join(" ")}`);
+    super(
+      params.responseProblem
+        ? `Could not read ${label.binary} response: ${params.responseProblem}`
+        : `${label.brand} CLI command failed: ${label.binary} ${params.args.join(" ")}`,
+    );
     this.args = [...params.args];
     this.cwd = params.cwd;
     this.exitCode = params.exitCode;
@@ -397,15 +398,18 @@ export function parseCliJsonOutput<T>(options: ParseCliJsonOutputOptions<T>): T 
       args: options.args,
       cwd: options.cwd,
       exitCode: null,
+      responseProblem: "invalid JSON",
       stderr: `${options.commandName} did not return valid JSON (${options.stdout.length} bytes)`,
     });
   }
   const parsed = options.schema.safeParse(data);
   if (!parsed.success) {
+    const path = z.core.toDotPath(parsed.error.issues[0].path);
     throw options.createCommandError({
       args: options.args,
       cwd: options.cwd,
       exitCode: null,
+      responseProblem: path ? `unexpected value at ${path}` : "unexpected response format",
       stderr: `${options.commandName} JSON did not match the expected schema: ${parsed.error.message}`,
     });
   }

@@ -12,16 +12,16 @@ The feature audit
 and completion record
 distinguish source implementation, pending checks and live acceptance.
 
-Dot mascots keep the four original MIT characters as the active pool.
-`MASCOT_POOL` in `mascot-pick.ts` is the single selection switch: `opendots-only`
-uses the original identity hash and disables rare picks; `all` restores the 24 Amble
-plush characters and eight rare `creature-*` characters at `RARE_ODDS`. Artwork and
-both retained lists stay in `mascot-characters.ts`; `COMMON_COUNT` / `RARE_COUNT`
-validate the active lists. The 32 Amble characters are owner-supplied AI artwork from
-2026-11-03, not upstream assets. Selecting the original pool visibly remaps existing
-bot ids that previously picked an Amble character, without changing those ids or saved
-work. See the Chords UI/UX record
-for the decision and current browser evidence.
+A Bot's default look is an animated gradient ball (0.2.7, owner decision). The eight
+seeded palettes and the ball drawing are adapted from OpenBot's MIT orb; the seed is
+the Bot's id. At larger sizes the ball breathes, its inner colour currents drift, and
+a soft halo pulses; during a live call the currents swell with the voice level. Reduced
+motion and small list icons hold still. A Bot can switch
+to a pet or save two or three custom gradient colours in its existing `mascot` field
+as `ball:#RRGGBB,#RRGGBB[,#RRGGBB]`. The built-in 2D character images were removed;
+saved character ids stay untouched and seed a stable ball. `pets/look/bot-look.ts`
+owns the look resolution, `pets/look/gradient-ball.tsx` draws the ball, and
+`bot-look-picker.tsx` is the picker. See the Bots design guide for the picker rules.
 
 The landing uses Amble's canonical composer exclusively: `screen.tsx` supplies
 `BotsStartComposer`, which composes `NewWorkspaceScreen` and the shared Composer.
@@ -32,9 +32,6 @@ lifecycle stay with Amble. Quick-action chips fill that live draft through
 `insertComposerText`; they never submit it. Layout-only test fixtures explicitly
 use `testing/composer-test-double.tsx`; composer acceptance and current landing
 captures use the real composer with isolated host/storage edges.
-
-Owner confirmation (November 6): the source projects ship the same four original
-mascots. Keep the blue, mint, orange and purple pool as selected above.
 
 Optional `chords-v1` plugins are wired into the inherited presentation:
 draft-only landing actions, settings sections before Advanced, supplemental
@@ -404,7 +401,12 @@ voice runtime's; nothing here changes who may call.
 
 ## Calls a Bot asks for
 
-With **When this Bot calls** set to Ring (Don't ring by default), a Bot's `request_call` rings an open
+**Call me when** (Bot settings, or tell the Bot, which uses `call_rules`) saves sentences the Bot is
+reminded of each turn and calls about. A Bot with rules rings unless **When this Bot calls** was set
+to Don't ring. Rules do not watch anything by themselves. A Bot's call rings the phone or other
+open app, not the watch.
+
+With **When this Bot calls** set to Ring (Don't ring by default without rules), a Bot's `request_call` rings an open
 app. The microphone turns on only when the person taps **Answer**, which works 1 second after the ring
 screen appears; Decline works at once. There is no automatic answer (declined by the owner,
 2026-11-30). The one exception to the Answer tap is **Call a Bot** from Siri or Shortcuts, which the

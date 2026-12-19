@@ -183,6 +183,10 @@ export const zhCN: TranslationResources = {
       interruptBeforeVoice: "启动语音模式前请先中断 Agent",
     },
     queue: {
+      retryAt: "将在 {{time}} 重试",
+      retryExhausted: "需要你处理：尝试 3 次后仍无法发送",
+      retryUnclear: "需要你处理：无法确认是否已发送",
+      retryApproval: "需要你处理：撤回后重新发送",
       title: "排队消息",
       edit: "编辑排队消息",
       sendNow: "立即发送排队消息",
@@ -1569,6 +1573,8 @@ export const zhCN: TranslationResources = {
     errors: {
       hostDisconnected: "Host 未连接",
       createWorktreeFailed: "创建 worktree 失败",
+      lowDiskBlocked: "磁盘可用空间不足，无法创建新的 worktree。请释放一些空间，或仍然创建。",
+      createAnyway: "仍然创建",
       composerStateRequired: "Composer 状态必填",
       selectModel: "请选择模型",
       branchInProjectDirectory:
@@ -3044,7 +3050,7 @@ export const zhCN: TranslationResources = {
           off: "关闭",
         },
         descriptions: {
-          automatic: "在后台检查并下载更新",
+          automatic: "检查、下载并自动安装更新",
           notify: "检查更新，但仅在你选择时才下载",
           off: "从不自动检查，仅在点击检查时检查更新",
         },

@@ -181,14 +181,31 @@ export function createAndroidVideoDecoder(
         fail("NATIVE_FRAME_INVALID");
         return Promise.resolve(false);
       }
-      const changed = generation !== unit.configurationGeneration || codec !== unit.codec;
-      const restart = !decoder || changed || unit.discontinuity || unit.sequence !== sequence + 1;
-      if (generation > unit.configurationGeneration || (restart && !unit.keyframe)) {
+      const changed =
+        generation !== 0 && (generation !== unit.configurationGeneration || codec !== unit.codec);
+      const gap = unit.sequence !== sequence + 1 || unit.discontinuity;
+      const restart = !decoder || changed || gap;
+      if (generation > unit.configurationGeneration) {
         fail("NATIVE_FRAME_INVALID");
         return Promise.resolve(false);
       }
       sequence = unit.sequence;
       timestamp = unit.timestampUs;
+      // A fresh viewer can attach mid-stream. Deltas before the first keyframe
+      // reference pictures it never saw, so consume them without output and
+      // wait for the fresh keyframe. PNG preview remains live meanwhile.
+      if (restart && !unit.keyframe) {
+        if (decoder && (changed || gap)) {
+          epoch++;
+          try {
+            decoder.close();
+          } catch {
+            /* WebCodecs may already be closed after error. */
+          }
+          decoder = undefined;
+        }
+        return Promise.resolve(true);
+      }
       try {
         if (restart) {
           epoch++;

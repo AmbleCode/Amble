@@ -13,6 +13,8 @@ export interface TagTarget {
   agentId: string | null;
   /** Set for Bots only. */
   botId?: string;
+  /** Set for Bots only: the saved mascot choice, so a list outside the Bots workspace draws it. */
+  mascot?: string;
 }
 
 export interface ActiveTag {
@@ -104,9 +106,10 @@ function removeSpans(text: string, spans: readonly Span[]): string {
  */
 export function extractTags(text: string, targets: readonly TagTarget[]): ExtractedTags {
   const masked = text.replace(CODE_OR_QUOTE, (match) => match.replace(/[^\n]/g, " "));
+  // Hermes has no `toSorted`; filter already returns a fresh array to sort in place.
   const byLength = targets
     .filter((target) => target.name.trim())
-    .toSorted((a, b) => b.name.trim().length - a.name.trim().length);
+    .sort((a, b) => b.name.trim().length - a.name.trim().length);
   const tags = new Map<string, TagTarget>();
   const spans: Span[] = [];
   for (let at = masked.indexOf("@"); at >= 0; at = masked.indexOf("@", at + 1)) {

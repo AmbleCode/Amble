@@ -1,21 +1,33 @@
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
+import { talkControlResources } from "./talk-control";
+import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
 import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
+import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
+import { quotesResources } from "./quotes";
+import { promptSuggestionsResources } from "./prompt-suggestions";
+import { restartRecoveryResources } from "./restart-recovery";
+import { turnWorkLogResources } from "./turn-work-log";
+import { promptCacheResources } from "./prompt-cache";
+import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
+import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
+import { voiceMessagesResources } from "./voice-messages";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
+import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -33,7 +45,7 @@ import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
 import { workspaceCleanupResources } from "./workspace-cleanup";
-import { byocEnglish } from "./amble-cloud";
+import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
@@ -43,8 +55,11 @@ import { publicLinkResources } from "./public-links";
 export const ruLocalePorted = {
   botsComputerPane: botsComputerPaneResources["ru"],
   computerUseBots: computerUseBotsResources["ru"],
+  talkControl: talkControlResources["ru"],
+  agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ru"],
   botsApprovalCard: botsApprovalCardResources["ru"],
   botsHandoffCard: botsHandoffCardResources["ru"],
+  botsHandoffRules: botsHandoffRulesResources["ru"],
   botsStanding: botsStandingResources["ru"],
   workspaceCleanup: workspaceCleanupResources["ru"],
   botsPets: botsPetsResources["ru"],
@@ -54,12 +69,21 @@ export const ruLocalePorted = {
   botsCheckIns: botsCheckInsResources["ru"],
   botsReviewDelegate: botsReviewDelegateResources["ru"],
   chatExport: chatExportResources["ru"],
+  quotes: quotesResources["ru"],
+  promptSuggestions: promptSuggestionsResources["ru"],
+  restartRecovery: restartRecoveryResources["ru"],
+  turnWorkLog: turnWorkLogResources["ru"],
+  promptCache: promptCacheResources["ru"],
+  draftGuesses: draftGuessesResources["ru"],
   activityAnswer: activityAnswerResources["ru"],
   botsAppMemory: botsAppMemoryResources["ru"],
   botsAskLog: botsAskLogResources["ru"],
   botsGenerative: botsGenerativeResources["ru"],
+  workOnThisComputer: workOnThisComputerResources["ru"],
   botsRoomTranscript: botsRoomTranscriptResources["ru"],
+  botsHandoffRecovery: botsHandoffRecoveryResources["ru"],
   botsLiveVoice: botsLiveVoiceResources["ru"],
+  voiceMessages: voiceMessagesResources["ru"],
   botsTracking: botsTrackingResources["ru"],
   botCheckpoints: botsHermesResources["ru"].checkpoints,
   botCurator: botsHermesResources["ru"].curator,
@@ -1086,21 +1110,15 @@ export const ruLocalePorted = {
     },
   },
   ambleCloud: {
-    byoc: byocEnglish,
+    ...cloudUntranslated,
     executionLocation: "Amble Cloud: {{name}}",
     title: "Amble Cloud",
-    upgradeRequired: "Upgrade to use Amble Cloud",
-    upgradeRequiredHint:
-      "Hosted Amble Cloud computers are included with Amble Pro and above. You can still set up your own cloud below.",
     webAccessRequired: "Для Amble Cloud необходим веб-доступ",
     webAccessHint:
       "На этом компьютере откройте Настройки > Компьютер > Разрешения и включите веб-доступ, затем проверьте снова.",
     checkWebAccess: "Проверить веб-доступ",
     instances: "Облачные экземпляры",
     subscription: "Облачная подписка",
-    allowance:
-      "100 часов работы и 10 ГиБ хранилища за оплаченный период (скользящее окно в 31 день); исходящие данные измеряются честно, лимит объявим, когда появится учёт.",
-    includedInPro: "Входит в Amble Pro и выше.",
     planName: "Amble Cloud",
     upgradeToPro: "Перейти на Amble Pro",
     opening: "Открываем…",
@@ -2823,6 +2841,9 @@ export const ruLocalePorted = {
     errors: {
       hostDisconnected: "Хост не подключён",
       createWorktreeFailed: "Не удалось создать worktree.",
+      lowDiskBlocked:
+        "Недостаточно свободного места на диске для нового worktree. Освободите место или всё равно создайте его.",
+      createAnyway: "Всё равно создать",
       composerStateRequired: "Редактор сообщения ещё не готов.",
       selectModel: "Выберите модель",
     },

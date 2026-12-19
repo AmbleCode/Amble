@@ -4,6 +4,7 @@ import {
   useRemoteModelFailures,
 } from "@/features/models/remote-models/runtime";
 import { mountHostWakeSync } from "@/features/host-presence/host-wake/runtime/index";
+import { mountWorkOnThisComputerBridge } from "@/features/work-on-this-computer/runtime";
 import { useSessionStore } from "@/stores/session-store";
 
 export interface HostSyncMountOptions {
@@ -53,8 +54,14 @@ export function mountHostSyncModules({
     client,
     capability: () => features()?.hostWakeGrant === true,
   });
+  const unmountWorkOnThisComputer = mountWorkOnThisComputerBridge({
+    serverId,
+    client,
+    subscribeRuntime,
+  });
   return () => {
     unmountRemoteModels();
     unmountWake();
+    unmountWorkOnThisComputer();
   };
 }

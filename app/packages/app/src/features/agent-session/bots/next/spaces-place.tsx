@@ -4,10 +4,11 @@
 // pages are created, saved, shared, synced between computers and exported exactly as before.
 import * as Clipboard from "expo-clipboard";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, View } from "react-native";
-import { Plus, X } from "lucide-react-native";
+import { View } from "react-native";
+import { Plus } from "lucide-react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { generateDraftId } from "@/stores/draft-keys";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { useHostRuntimeConnectionStatuses } from "@/runtime/host-runtime";
@@ -35,7 +36,6 @@ export interface SpacesPlaceProps {
   notify(message: string): void;
   /** Shows a chat in its Bot's place beside the column. */
   openChat(chat: DotChat): void;
-  close(): void;
 }
 
 /** What a page chat that cannot start or continue tells the person; each is a kit phrase. */
@@ -116,6 +116,7 @@ function SpaceBody({
   actions,
   settings,
   closeEditing,
+  compact,
 }: {
   space: Space;
   page: Page | undefined;
@@ -124,6 +125,7 @@ function SpaceBody({
   actions: DotsWorkspaceActions;
   settings(): void;
   closeEditing(): void;
+  compact: boolean;
 }) {
   if (editing)
     return (
@@ -136,15 +138,18 @@ function SpaceBody({
       />
     );
   if (page)
-    return <PageDocument key={page.id} page={page} data={data} actions={actions} compact={false} />;
+    return (
+      <PageDocument key={page.id} page={page} data={data} actions={actions} compact={compact} />
+    );
   return (
     <SpaceLibrary key={space.id} space={space} data={data} actions={actions} settings={settings} />
   );
 }
 
-export function SpacesPlace({ data, hosts, notify, openChat, close }: SpacesPlaceProps) {
+export function SpacesPlace({ data, hosts, notify, openChat }: SpacesPlaceProps) {
   const { t } = useBotsStrings();
   const styles = useChordsStyles();
+  const compact = useIsCompactFormFactor();
   const [editing, setEditing] = useState<string | null>(null);
   const statuses = useHostRuntimeConnectionStatuses(hosts.map((host) => host.serverId));
   const space = data.spaces.find((entry) => entry.id === data.selectedSpaceId) ?? data.spaces[0];
@@ -272,7 +277,6 @@ export function SpacesPlace({ data, hosts, notify, openChat, close }: SpacesPlac
           ))}
         </View>
         <View style={local.actions} testID="bots-next-space-actions">
-          <View style={local.divider} />
           <Button
             size="sm"
             variant="outline"
@@ -282,19 +286,10 @@ export function SpacesPlace({ data, hosts, notify, openChat, close }: SpacesPlac
           >
             {t("New Space")}
           </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            leftIcon={X}
-            onPress={close}
-            accessibilityLabel={t("Close Spaces")}
-            testID="bots-next-spaces-close"
-          >
-            {t("Close")}
-          </Button>
         </View>
       </View>
-      <ScrollView style={local.fill} contentContainerStyle={local.content}>
+      {/* The sheet around this place scrolls it and has the one Close button. */}
+      <View style={[local.content, compact && local.contentCompact]}>
         {space ? (
           <View style={styles.section}>
             <BotsPageSyncStatus active actions={actions} target={syncTarget} />
@@ -306,27 +301,34 @@ export function SpacesPlace({ data, hosts, notify, openChat, close }: SpacesPlac
               actions={actions}
               settings={settings}
               closeEditing={closeEditing}
+              compact={compact}
             />
           </View>
         ) : null}
-      </ScrollView>
+      </View>
     </View>
   );
 }
 
 const local = StyleSheet.create((theme) => ({
-  root: { flex: 1, minHeight: 0, backgroundColor: botsColor(theme, "background") },
+  root: { flexGrow: 1, backgroundColor: botsColor(theme, "background") },
   bar: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     gap: theme.spacing[2],
-    padding: theme.spacing[2],
+    paddingBottom: theme.spacing[2],
     borderBottomWidth: theme.borderWidth[1],
     borderBottomColor: botsColor(theme, "border"),
   },
-  tabs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[1] },
+  tabs: {
+    flexShrink: 1,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing[1],
+  },
   // Right-aligned, and still right-aligned when it wraps below the tabs.
   actions: {
     flexDirection: "row",
@@ -334,11 +336,7 @@ const local = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
     marginLeft: "auto",
   },
-  divider: {
-    alignSelf: "stretch",
-    width: theme.borderWidth[1],
-    backgroundColor: botsColor(theme, "border"),
-  },
-  fill: { flex: 1, minHeight: 0 },
   content: { padding: theme.spacing[3] },
+  // The sheet already insets its body, so a phone keeps the width for the pages.
+  contentCompact: { paddingHorizontal: 0 },
 }));

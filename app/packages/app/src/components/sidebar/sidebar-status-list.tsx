@@ -1273,7 +1273,8 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
   },
   listContent: {
-    paddingHorizontal: theme.spacing[2],
+    paddingLeft: { xs: 0, md: theme.spacing[2] },
+    paddingRight: theme.spacing[2],
     // Keep status mode's Pinned/Workspaces boundary identical to project mode.
     paddingTop: 2,
     // Room for the sidebar toast comes from SidebarToastClearance at the end of the content.

@@ -1,12 +1,10 @@
 import { Suspense, lazy, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SettingsDetailRow, SettingsRow, SettingsSection } from "@/components/settings";
+import { SettingsCard, SettingsDetailRow, SettingsSection } from "@/components/settings";
 import { useAgUiProviders } from "@/features/providers/ag-ui-settings";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import type { Dot } from "../model";
-import { PaneRows } from "./pane-rows";
-import { connectionSummary } from "./summaries";
 
 // Loaded only when a person opens the key editor, so the sheet's module graph stays out of every
 // screen that never asks for a key.
@@ -14,7 +12,7 @@ const BotKeySheet = lazy(() => import("./key-sheet"));
 
 /**
  * A connected Bot's address and key, as OpenBot's Setup > Connection and Key pages show them. The
- * endpoint's host is read-only here (it is set up in Settings > AI & agents); the key is write-only,
+ * endpoint's host names the key's row (it is set up in Settings > AI & agents); the key is write-only,
  * so the field always starts empty and saved keys are never drawn. Only the Owner of the computer
  * sees it, and only for a Bot that runs on an AG-UI endpoint.
  */
@@ -52,19 +50,15 @@ function ConnectedConnection({
   const saved = provider.hasCredential;
   return (
     <SettingsSection title={t("Connection")} testID="bot-settings-connection">
-      <PaneRows>
-        <SettingsRow
-          label={t("Endpoint")}
-          hint={connectionSummary({ host: provider.host, hasKey: saved })}
-          testID="bot-settings-endpoint"
-        />
+      <SettingsCard>
         <SettingsDetailRow
           label={t("Key")}
+          hint={provider.host}
           summary={saved ? t("A key is set") : t("No key is set")}
           onPress={openKey}
           testID="bot-settings-key"
         />
-      </PaneRows>
+      </SettingsCard>
       {open ? (
         <Suspense fallback={null}>
           <BotKeySheet provider={provider} model={model} onClose={close} />

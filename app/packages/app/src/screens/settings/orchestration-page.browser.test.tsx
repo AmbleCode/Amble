@@ -71,6 +71,8 @@ const fixture = vi.hoisted(() => ({
   showConnectedComputersBoundary: true,
   config: {
     mcp: { injectIntoAgents: true },
+    // COMPAT(agentReplyDelivery): absent on older hosts; set by reply-delivery tests.
+    agentReplyDelivery: undefined as "steer" | "interrupt" | "queue" | undefined,
     browserTools: { enabled: false },
     autoContextHandoff: false,
     metadataGeneration: { providers: [] as { provider: string; model?: string }[] },
@@ -423,8 +425,8 @@ test("Amble tools exposes existing controls without enabling anything on open", 
   await expect.element(page.getByTestId("metadata-generation-settings")).toBeVisible();
   // The rows above this section on Tools & prompts own these; they are not repeated here.
   for (const testID of [
-    "orchestration-tools-switch",
-    "host-page-browser-tools-switch",
+    "host-page-tools-row",
+    "host-page-browser-tools-card",
     "host-agent-skills-card",
     "host-page-append-system-prompt-edit",
   ])
@@ -544,21 +546,21 @@ for (const [width, scheme] of [
     });
   });
 }
-test("the tab composes editable orchestration, tools, skills and shared models", async () => {
+test("the tab composes editable orchestration and shared models", async () => {
   await open();
   await expect.element(page.getByRole("tab", { name: "Orchestration", exact: true })).toBeVisible();
   await expect.element(page.getByTestId("orchestration-enabled-switch")).toBeVisible();
-  await expect.element(page.getByTestId("orchestration-tools-switch")).toBeVisible();
-  await expect.element(page.getByTestId("host-page-append-system-prompt-edit")).toBeVisible();
+  // Tools and instructions are owned once on Tools & prompts; this tab keeps orchestration.
+  expect(document.querySelector('[data-testid="host-page-tools-row"]')).toBeNull();
+  expect(document.querySelector('[data-testid="host-page-append-system-prompt-edit"]')).toBeNull();
   // Skills has its own tab and its own suite (`agent-skills/catalog.browser.test.tsx`); this page's
-  // tab composition is covered here by orchestration, tools and shared models.
+  // tab composition is covered here by orchestration and shared models.
   expect(document.querySelector('[data-testid="remote-models-section"]')).toBeNull();
   await page.getByTestId("orchestration-nav-remote-agent").click();
   await expect.element(page.getByTestId("remote-models-section")).toBeVisible();
   expect(fixture.patchConfig).not.toHaveBeenCalled();
   await page.getByTestId("orchestration-nav-local").click();
-  await page.getByTestId("orchestration-tools-switch").click();
-  expect(fixture.patchConfig).toHaveBeenCalledWith({ mcp: { injectIntoAgents: false } });
+  await expect.element(page.getByTestId("orchestration-enabled-switch")).toBeVisible();
 });
 
 test("model choices lead the task and cross-computer access links to Permissions", async () => {
@@ -568,7 +570,6 @@ test("model choices lead the task and cross-computer access links to Permissions
     page.getByTestId("orchestration-clear-orchestrator").element(),
     page.getByTestId("orchestration-sub-agent-claude-opus-very-long-helper-model-name").element(),
     page.getByTestId("orchestration-worker-limit").element(),
-    page.getByTestId("host-page-inject-mcp-card").element(),
   ];
   for (let index = 1; index < nodes.length; index++) {
     expect(
@@ -608,23 +609,23 @@ test("inbound policy keeps its save error across disconnect and reconnect", asyn
     features: { remoteAccess: { orchestration: { enabled: false, minimumRole: "owner" } } },
   });
 });
-test("the instruction editor saves the text and Reset restores the current saved value", async () => {
+test("submenu search reveals the owning section", async () => {
   await open();
-  await page.getByTestId("host-page-append-system-prompt-edit").click();
-  const input = page.getByTestId("host-page-append-system-prompt-input");
-  await input.fill("Delegate independent tasks, then review results.");
-  await page.getByTestId("host-page-append-system-prompt-reset").click();
-  await expect.element(input).toHaveValue(savedConfig.appendSystemPrompt);
-  await input.fill("Delegate independent tasks, then review results.");
-  await page.getByTestId("host-page-append-system-prompt-save").click();
-  expect(fixture.patchConfig).toHaveBeenCalledWith({
-    appendSystemPrompt: "Delegate independent tasks, then review results.",
+  requestSettingsReveal({
+    kind: "host-section",
+    section: "orchestration",
+    serverId: "host",
+    anchor: "orchestration-across-computers",
   });
-  await waitFor(() =>
-    expect(
-      document.querySelector('[data-testid="host-page-append-system-prompt-sheet"]'),
-    ).toBeNull(),
-  );
+  await expect.element(page.getByTestId("connected-computers-owner")).toBeVisible();
+  requestSettingsReveal({
+    kind: "host-section",
+    section: "orchestration",
+    serverId: "host",
+    anchor: "remote-models-section",
+  });
+  await expect.element(page.getByTestId("remote-models-section")).toBeVisible();
+  expect(fixture.patchConfig).not.toHaveBeenCalled();
 });
 
 test("submenu keyboard navigation selects and focuses the matching card", async () => {
@@ -642,45 +643,6 @@ test("submenu keyboard navigation selects and focuses the matching card", async 
   });
   await expect.element(page.getByTestId("orchestration-nav-local")).toHaveFocus();
   await expect.element(page.getByTestId("orchestration-enabled-switch")).toBeVisible();
-  expect(fixture.patchConfig).not.toHaveBeenCalled();
-});
-
-test("submenu search reveals the owner and retains instruction drafts", async () => {
-  await open();
-  await page.getByTestId("host-page-append-system-prompt-edit").click();
-  await page
-    .getByTestId("host-page-append-system-prompt-input")
-    .fill("Preserve this draft between sections");
-  requestSettingsReveal({
-    kind: "host-section",
-    section: "orchestration",
-    serverId: "host",
-    anchor: "orchestration-across-computers",
-  });
-  await expect.element(page.getByTestId("connected-computers-owner")).toBeVisible();
-  await waitFor(() =>
-    expect(
-      document.querySelector('[data-testid="host-page-append-system-prompt-sheet"]'),
-    ).toBeNull(),
-  );
-  requestSettingsReveal({
-    kind: "host-section",
-    section: "orchestration",
-    serverId: "host",
-    anchor: "remote-models-section",
-  });
-  await expect.element(page.getByTestId("remote-models-section")).toBeVisible();
-  const remotePanel = page.getByTestId("remote-models-section").element();
-  requestSettingsReveal({
-    kind: "host-section",
-    section: "orchestration",
-    serverId: "host",
-    anchor: "host-page-append-system-prompt-edit",
-  });
-  await expect
-    .element(page.getByTestId("host-page-append-system-prompt-input"))
-    .toHaveValue("Preserve this draft between sections");
-  expect(page.getByTestId("remote-models-section").element()).toBe(remotePanel);
   expect(fixture.patchConfig).not.toHaveBeenCalled();
 });
 
@@ -738,70 +700,20 @@ test("an inactive page leaves search pending until its host and route are active
     .toHaveAttribute("aria-selected", "true");
   expect(fixture.patchConfig).not.toHaveBeenCalled();
 });
-test("a denied tools change shows the saved value and allows retry", async () => {
-  fixture.patchConfig.mockRejectedValueOnce(new Error("permission denied"));
+test("a change to the subagent reply setting keeps its section mounted", async () => {
+  fixture.config.agentReplyDelivery = "steer";
   await open();
-  await page.getByTestId("orchestration-tools-switch").click();
-  await expect
-    .element(page.getByTestId("orchestration-tools-save-error"))
-    .toHaveTextContent("Unable to save orchestration settings");
-  await expect
-    .element(page.getByTestId("orchestration-tools-switch"))
-    .toHaveAttribute("aria-checked", "true");
-  await page.getByTestId("orchestration-tools-switch").click();
-  expect(fixture.patchConfig).toHaveBeenLastCalledWith({ mcp: { injectIntoAgents: false } });
-});
-test("tab changes and background configuration preserve the open instruction draft", async () => {
-  const view = await open();
-  await page.getByTestId("host-page-append-system-prompt-edit").click();
-  await page
-    .getByTestId("host-page-append-system-prompt-input")
-    .fill("My unsaved orchestration instructions");
-  fixture.config = { ...fixture.config, appendSystemPrompt: "Changed in the background" };
-  view.rerender(
-    <div style={pageStyle}>
-      <HostAiAgentsPage serverId="host" initialTab="orchestration" />
-    </div>,
-  );
-  await expect
-    .element(page.getByTestId("host-page-append-system-prompt-input"))
-    .toHaveValue("My unsaved orchestration instructions");
-  // The sheet is a portal. Route-driven selection must hide it with its owner.
-  view.rerender(
-    <div style={pageStyle}>
-      <HostAiAgentsPage serverId="host" initialTab="connections" />
-    </div>,
-  );
-  await waitFor(() =>
-    expect(
-      document.querySelector('[data-testid="host-page-append-system-prompt-sheet"]'),
-    ).toBeNull(),
-  );
-  await page.getByRole("tab", { name: "Orchestration", exact: true }).click();
-  await expect
-    .element(page.getByTestId("host-page-append-system-prompt-input"))
-    .toHaveValue("My unsaved orchestration instructions");
-});
-test("a denied save retains the draft and offers an explicit retry", async () => {
-  fixture.patchConfig.mockRejectedValueOnce(new Error("permission denied"));
-  await open();
-  await page.getByTestId("host-page-append-system-prompt-edit").click();
-  await page
-    .getByTestId("host-page-append-system-prompt-input")
-    .fill("Keep this failed-save draft");
-  await page.getByTestId("host-page-append-system-prompt-save").click();
-  await expect.element(page.getByTestId("orchestration-prompt-save-error")).toBeVisible();
-  await expect
-    .element(page.getByTestId("host-page-append-system-prompt-input"))
-    .toHaveValue("Keep this failed-save draft");
-  await page.getByTestId("host-page-append-system-prompt-save").click();
-  expect(fixture.patchConfig).toHaveBeenCalledTimes(2);
+  fireEvent.click(page.getByTestId("orchestration-nav-cross-host").element());
+  await expect.element(page.getByTestId("connected-computers-owner")).toBeVisible();
+  fireEvent.click(page.getByTestId("orchestration-nav-local").element());
+  await expect.element(page.getByTestId("agent-reply-delivery-card")).toBeVisible();
+  expect(fixture.patchConfig).not.toHaveBeenCalled();
 });
 for (const scheme of ["light", "dark"] as const) {
   for (const width of [1280, 390, 320]) {
     test(`integrated Orchestration fits ${width}px in ${scheme}`, async () => {
       await open(width, scheme);
-      await expect.element(page.getByTestId("orchestration-tools-switch")).toBeVisible();
+      await expect.element(page.getByTestId("orchestration-enabled-switch")).toBeVisible();
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width + 1);
       await page.screenshot({
         path: `../../../output/orchestration-sections-20261008/${scheme}-${width}.png`,
@@ -831,33 +743,13 @@ for (const scheme of ["light", "dark"] as const) {
       await page.getByTestId("orchestration-across-computers").screenshot({
         path: `../../../output/orchestration-sections-20261008/${scheme}-${width}-across.png`,
       });
-      await page.getByTestId("orchestration-nav-local").click();
-      await page.getByTestId("host-page-inject-mcp-card").screenshot({
-        path: `../../../output/orchestration-sections-20261008/${scheme}-${width}-tools.png`,
-      });
-      // The browser harness stubs the native compact sheet. Capture the real web
-      // editor on desktop; compact panel reachability is verified above.
-      if (width === 1280) {
-        await page.getByTestId("host-page-append-system-prompt-edit").click();
-        await expect
-          .element(page.getByTestId("host-page-append-system-prompt-input"))
-          .toBeVisible();
-        await page
-          .getByTestId("host-page-append-system-prompt-input")
-          .fill("Delegate independent tasks and review each result before integrating.");
-        await page.getByRole("dialog").screenshot({
-          path: `../../../output/orchestration-sections-20261008/${scheme}-${width}-editor.png`,
-        });
-      }
     });
   }
 }
-test("offline retains each owner's recovery and hides editing actions", async () => {
+test("offline retains each owner's recovery", async () => {
   fixture.connected = false;
   await open(320, "dark");
   await expect.element(page.getByTestId("orchestration-unavailable")).toBeVisible();
-  expect(document.querySelector('[data-testid="host-page-append-system-prompt-edit"]')).toBeNull();
-  expect(document.querySelector('[data-testid="orchestration-tools-switch"]')).toBeNull();
   await page.getByTestId("orchestration-nav-remote-agent").click();
   await expect.element(page.getByTestId("remote-models-section")).toBeVisible();
   await page.getByTestId("orchestration-nav-cross-host").click();

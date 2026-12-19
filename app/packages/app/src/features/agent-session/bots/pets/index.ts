@@ -21,12 +21,21 @@ export {
   useLookPreference,
 } from "./look/bot-look-context";
 export { useHostLookPreference, type LookPreference } from "./look/look-preference";
-export { OrbMascot } from "./look/orb-mascot";
+export { GradientBall } from "./look/gradient-ball";
 export {
+  BALL_CHOICE_PREFIX,
   BOT_LOOK_IDS,
+  ballChoiceId,
+  ballSeedColors,
+  isBallChoice,
+  type BallColors,
   type DrawableBotLookId,
   DEFAULT_BOT_LOOK_ID,
   DRAWABLE_BOT_LOOK_IDS,
+  ORB_PALETTE_COUNT,
+  ORB_PALETTES,
+  orbPaletteIndex,
+  parseBallChoice,
   readBotLook,
   resolveBotLookSource,
   type BotLookId,

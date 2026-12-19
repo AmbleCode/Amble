@@ -3,6 +3,8 @@
 import { z } from "zod";
 import { OrchestrationModelRefSchema } from "./host-settings.js";
 
+const WorkerPermissionLevelSchema = z.enum(["ask", "auto", "full"]);
+
 export const MutableOrchestrationConfigSchema = z
   .object({
     enabled: z.boolean().default(false),
@@ -16,6 +18,8 @@ export const MutableOrchestrationConfigSchema = z
       .optional(),
     /** Opt-in, off when absent: the orchestrating model picks a model per subtask. */
     autoSelectModels: z.boolean().optional(),
+    // Null switches the startup override off. Older hosts omit the field.
+    workerPermissionLevel: WorkerPermissionLevelSchema.nullable().optional(),
     orchestrator: OrchestrationModelRefSchema.nullable().optional(),
     subAgents: z.array(OrchestrationModelRefSchema).default([]),
   })
@@ -31,6 +35,7 @@ export type MutableOrchestrationConfig = z.infer<typeof MutableOrchestrationConf
  */
 export const OrchestrationConfigPatchSchema = z
   .object({
+    workerPermissionLevel: WorkerPermissionLevelSchema.nullable().optional(),
     enabled: z.boolean().optional(),
     maxWorkers: z.number().int().min(1).max(10).optional(),
     maxConcurrentWorkers: z

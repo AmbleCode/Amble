@@ -226,18 +226,20 @@ async function main() {
   };
 
   const handleLifecycleIntent = (intent: DaemonLifecycleIntent) => {
+    // With terminal survival switched off, a keep-terminals request still closes terminals.
+    const keepTerminals = intent.keepTerminals && config.terminalSurvival !== false;
     const fields = {
       clientId: intent.clientId,
       requestId: intent.requestId,
       reason: intent.reason,
-      keepTerminals: intent.keepTerminals,
+      keepTerminals,
     };
     if (intent.type === "shutdown") {
       logger.warn(fields, "Shutdown requested via websocket");
       const sent = sendSupervisorLifecycleMessage({
         type: "paseo:shutdown",
         reason: intent.reason,
-        keepTerminals: intent.keepTerminals,
+        keepTerminals,
       });
       recordLifecycleIntentDispatched(intent.type, fields);
       if (sent) {
@@ -245,7 +247,7 @@ async function main() {
       }
       beginShutdown("shutdown lifecycle intent", {
         reason: intent.reason,
-        keepTerminals: intent.keepTerminals,
+        keepTerminals,
       });
       return;
     }
@@ -254,7 +256,7 @@ async function main() {
     const sent = sendSupervisorLifecycleMessage({
       type: "paseo:restart",
       ...(intent.reason ? { reason: intent.reason } : {}),
-      keepTerminals: intent.keepTerminals,
+      keepTerminals,
     });
     recordLifecycleIntentDispatched(intent.type, fields);
     if (sent) {
@@ -263,7 +265,7 @@ async function main() {
     beginShutdown("restart lifecycle intent", {
       reason: intent.reason,
       successExitCode: 0,
-      keepTerminals: intent.keepTerminals,
+      keepTerminals,
     });
   };
 
@@ -315,7 +317,7 @@ async function main() {
         const { reason, keepTerminals } = message as { reason?: unknown; keepTerminals?: unknown };
         beginShutdown("Supervisor shutdown request", {
           reason: typeof reason === "string" ? reason : "supervisor_requested_shutdown",
-          keepTerminals: keepTerminals === true,
+          keepTerminals: keepTerminals === true && config.terminalSurvival !== false,
         });
       }
     });

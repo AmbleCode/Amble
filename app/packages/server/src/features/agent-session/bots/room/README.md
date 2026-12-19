@@ -12,5 +12,11 @@ Public entry: `index.ts`. Stage 9, ADR-0186. Two Amble-owned pieces that share o
   the same room. The watcher is a third subscriber on the agent manager, started from `../composition`; it reads only the turn that
   finished and only a turn the host saw start. The parser ignores code, quotes and block quotes. The dispatcher adds the same-room
   filter and its own bounds and calls `ChordsBotHardening.handoffFromReply`; it has no handle on permissions, modes or grants.
+- `prompt.ts`, `shared.ts`: the shared Project room (`bot.room.request`). One Owner message goes to each member Bot's own
+  conversation, at most `ROOM_RECIPIENTS_MAX` per message and `ROOM_SEND_RATE_MAX` sends per project per minute. Each target is
+  authorized again and receives only the Owner text plus a fixed room frame; other Bots' replies, memories, connected accounts and
+  budgets are never included. A reply of exactly `PASS` is a pass. Replies never trigger another room send; Bot-to-Bot work keeps
+  the existing capped hand-off path. The same transcript reader reports each Bot's status (`answered`, `passed`, `working`, `idle`,
+  `unavailable`, `failed`). Owner-only; a Viewer is refused before reading or sending. Tests: `shared.test.ts`, `shared-session.test.ts`.
 
 Tests: `npx vitest run src/features/agent-session/bots/room --maxWorkers=1`.

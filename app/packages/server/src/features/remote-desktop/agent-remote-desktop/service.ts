@@ -1,14 +1,20 @@
+import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
 import type {
+  AgentDesktopAction,
+  NativeAgentInputResult,
   NativeSnapshotResult,
   NativeSnapshotUnavailableReason,
 } from "@getpaseo/protocol/whole-desktop";
+import { toInputEvents, type ScreenshotSize } from "./actions.js";
 
 /**
- * Agent view of a paired computer's desktop (ADR-0158, view scope only).
+ * Agent view and control of a paired computer's desktop (ADR-0158, ADR-0165).
  *
- * An agent session is an Owner-approved record on the host that owns the screen. It opens no WebRTC capture:
- * stills come from the engine's snapshot command, and people watch the same screen in an ordinary Remote
- * Desktop session. Everything the host must enforce lives here, with no ambient dependencies, so each refusal
+ * An agent session is a record on the host that owns the screen. It opens no WebRTC capture: stills come from
+ * the engine's snapshot command, input goes through the engine's agent input command, and people watch the
+ * same screen in an ordinary Remote Desktop session. With the host's control switch off, a session is view only
+ * and a person approves each one. With it on, a session starts at once and may click and type: the switch is
+ * the approval (owner, 2026-12-19). Everything the host must enforce lives here, with no ambient dependencies, so each refusal
  * is testable: caller identity, plan, live desktop policy, per-session Owner approval, one outstanding capture,
  * a rate limit, a deadline with no retry, a size cap, late-result suppression and audit.
  */
@@ -31,15 +37,21 @@ export type AgentRemoteDesktopCode =
   | "ARD_BUSY"
   | "ARD_RATE_LIMITED"
   | "ARD_SNAPSHOT_UNAVAILABLE"
-  | "ARD_TOO_LARGE";
+  | "ARD_TOO_LARGE"
+  | "ARD_CONTROL_OFF"
+  | "ARD_SCREENSHOT_FIRST"
+  | "ARD_INPUT_INVALID"
+  | "ARD_INPUT_UNAVAILABLE";
+
+type InputUnavailableReason = Extract<NativeAgentInputResult, { status: "unavailable" }>["reason"];
 
 export interface AgentRemoteDesktopFailure {
   ok: false;
   code: AgentRemoteDesktopCode;
   /** Present for `ARD_RATE_LIMITED`. */
   retryAfterMs?: number;
-  /** Present for `ARD_SNAPSHOT_UNAVAILABLE`. */
-  reason?: NativeSnapshotUnavailableReason;
+  /** Present for `ARD_SNAPSHOT_UNAVAILABLE` and `ARD_INPUT_UNAVAILABLE`. */
+  reason?: NativeSnapshotUnavailableReason | InputUnavailableReason;
 }
 
 /** The calling agent as proven by the host's MCP catalog, never by tool arguments. */
@@ -97,6 +109,16 @@ export type AgentRemoteDesktopAudit =
       atMs: number;
     }
   | {
+      /** The kind of action only; never the text, keys or coordinates. */
+      event: "input";
+      sessionId: string;
+      agentId: string;
+      screenId: string;
+      kind: AgentDesktopAction["action"];
+      outcome: string;
+      atMs: number;
+    }
+  | {
       event: "ended";
       sessionId: string;
       agentId: string;
@@ -110,6 +132,7 @@ export interface AgentRemoteDesktopLimits {
   sessionMaxMs: number;
   minSnapshotIntervalMs: number;
   snapshotDeadlineMs: number;
+  inputDeadlineMs: number;
   maxBase64Bytes: number;
   maxDimension: number;
   quality: number;
@@ -120,6 +143,7 @@ export const DEFAULT_AGENT_REMOTE_DESKTOP_LIMITS: AgentRemoteDesktopLimits = {
   sessionMaxMs: 30 * 60_000,
   minSnapshotIntervalMs: 1_000,
   snapshotDeadlineMs: 5_000,
+  inputDeadlineMs: 15_000,
   maxBase64Bytes: 1_500_000,
   maxDimension: 1568,
   quality: 70,
@@ -143,6 +167,11 @@ export interface AgentRemoteDesktopDependencies {
   desktopAccessAllowed(): boolean;
   listScreens(): readonly AgentRemoteDesktopScreen[];
   capture(request: SnapshotRequest): Promise<NativeSnapshotResult>;
+  /** The host's "let agents control this computer" switch. Off by default. */
+  controlEnabled(): boolean;
+  /** False when this computer's engine cannot apply agent input. */
+  controlAvailable(): boolean;
+  sendInput(screenId: string, events: StreamInputEvent[]): Promise<NativeAgentInputResult>;
   audit(entry: AgentRemoteDesktopAudit): void;
   /** Called when the set of pending or active sessions changes, so clients can show the banner. */
   changed?(): void;
@@ -170,14 +199,31 @@ interface Session {
   endReason?: EndReason;
   lastSnapshotAtMs?: number;
   busy: boolean;
+  /** May click and type. Set when the session becomes active with the switch on. */
+  control?: boolean;
+  inputBusy?: boolean;
+  /** Size of the last frame this agent received; its coordinates refer to that. */
+  lastImage?: ScreenshotSize;
 }
 
 export type RequestResult =
-  | { ok: true; sessionId: string; state: "pending"; expiresAtMs: number }
+  | {
+      ok: true;
+      sessionId: string;
+      state: "pending" | "active";
+      expiresAtMs: number;
+      control?: boolean;
+    }
   | AgentRemoteDesktopFailure;
 export type DecideResult = { ok: true; state: "active" | "ended" } | AgentRemoteDesktopFailure;
 export type StatusResult =
-  | { ok: true; state: "pending" | "active"; screenId: string; expiresAtMs: number }
+  | {
+      ok: true;
+      state: "pending" | "active";
+      screenId: string;
+      expiresAtMs: number;
+      control?: boolean;
+    }
   | AgentRemoteDesktopFailure;
 export type SnapshotResult =
   | {
@@ -193,6 +239,8 @@ export interface ActiveAgentSession {
   screenId: string;
   state: "pending" | "active";
   requestedAtMs: number;
+  /** Active: may click and type. Pending: approving it would allow that. */
+  control?: boolean;
 }
 
 const fail = (
@@ -207,6 +255,8 @@ const fail = (
 export class AgentRemoteDesktopService {
   private readonly sessions = new Map<string, Session>();
   private readonly limits: AgentRemoteDesktopLimits;
+  /** Agents a person pressed Stop on. Their next request waits for Allow even with the switch on. */
+  private readonly stopped = new Set<string>();
 
   constructor(private readonly deps: AgentRemoteDesktopDependencies) {
     this.limits = { ...DEFAULT_AGENT_REMOTE_DESKTOP_LIMITS, ...deps.limits };
@@ -229,22 +279,25 @@ export class AgentRemoteDesktopService {
       return fail("ARD_UNKNOWN_SCREEN");
     }
     const now = this.deps.nowMs();
+    const automatic = this.controlOn() && !this.stopped.has(caller.agentId);
     for (const existing of this.sessions.values()) {
       this.settle(existing, now);
       if (
-        existing.state !== "ended" &&
-        existing.agentId === caller.agentId &&
-        existing.screenId === input.screenId
-      ) {
-        return existing.state === "pending"
-          ? {
-              ok: true,
-              sessionId: existing.id,
-              state: "pending",
-              expiresAtMs: existing.expiresAtMs,
-            }
-          : fail("ARD_APPROVAL_PENDING");
+        existing.state === "ended" ||
+        existing.agentId !== caller.agentId ||
+        existing.screenId !== input.screenId
+      )
+        continue;
+      if (automatic) {
+        // The switch was turned on after this agent asked, or while it was only viewing.
+        if (!existing.control) {
+          if (caller.remote === true) existing.relayed = true;
+          this.activate(existing, "control-setting", now);
+        }
+        return this.requested(existing);
       }
+      if (existing.state === "pending" || existing.control) return this.requested(existing);
+      return fail("ARD_APPROVAL_PENDING");
     }
     const session: Session = {
       id: this.deps.newId(),
@@ -264,8 +317,38 @@ export class AgentRemoteDesktopService {
       screenId: session.screenId,
       atMs: now,
     });
+    if (automatic) this.activate(session, "control-setting", now);
+    else this.deps.changed?.();
+    return this.requested(session);
+  }
+
+  private requested(session: Session): RequestResult {
+    return {
+      ok: true,
+      sessionId: session.id,
+      state: session.state === "active" ? "active" : "pending",
+      expiresAtMs: session.expiresAtMs,
+      ...(session.control ? { control: true } : {}),
+    };
+  }
+
+  private controlOn(): boolean {
+    return this.deps.controlEnabled() && this.deps.controlAvailable();
+  }
+
+  private activate(session: Session, byDevice: string, now: number): void {
+    session.state = "active";
+    session.expiresAtMs = now + this.limits.sessionMaxMs;
+    session.control = this.controlOn();
+    this.deps.audit({
+      event: "approved",
+      sessionId: session.id,
+      agentId: session.agentId,
+      screenId: session.screenId,
+      byDevice,
+      atMs: now,
+    });
     this.deps.changed?.();
-    return { ok: true, sessionId: session.id, state: "pending", expiresAtMs: session.expiresAtMs };
   }
 
   /** An Owner-level principal approves or denies one pending session. An agent can never call this. */
@@ -297,17 +380,8 @@ export class AgentRemoteDesktopService {
     const live = this.liveRefusal(relayed);
     if (live) return live;
     session.relayed = relayed;
-    session.state = "active";
-    session.expiresAtMs = now + this.limits.sessionMaxMs;
-    this.deps.audit({
-      event: "approved",
-      sessionId,
-      agentId: session.agentId,
-      screenId: session.screenId,
-      byDevice: principal.deviceId,
-      atMs: now,
-    });
-    this.deps.changed?.();
+    this.stopped.delete(session.agentId);
+    this.activate(session, principal.deviceId, now);
     return { ok: true, state: "active" };
   }
 
@@ -321,6 +395,7 @@ export class AgentRemoteDesktopService {
       state: session.state,
       screenId: session.screenId,
       expiresAtMs: session.expiresAtMs,
+      ...(session.control ? { control: true } : {}),
     };
   }
 
@@ -380,7 +455,7 @@ export class AgentRemoteDesktopService {
     session.lastSnapshotAtMs = now;
     let result: NativeSnapshotResult;
     try {
-      result = await this.withDeadline(this.deps.capture(request));
+      result = await this.withDeadline(this.deps.capture(request), this.limits.snapshotDeadlineMs);
     } catch {
       result = { status: "unavailable", reason: "failed" };
     } finally {
@@ -402,6 +477,7 @@ export class AgentRemoteDesktopService {
     }
     if (result.base64.length > this.limits.maxBase64Bytes)
       return outcome(fail("ARD_TOO_LARGE"), "too-large");
+    session.lastImage = { width: result.width, height: result.height };
     return outcome(
       {
         ok: true,
@@ -415,6 +491,72 @@ export class AgentRemoteDesktopService {
         notice: UNTRUSTED_SCREEN_NOTICE,
       },
       "image",
+    );
+  }
+
+  /** One click, drag, scroll, key chord or piece of text on a session that has control. */
+  async input(
+    caller: AgentCaller,
+    sessionId: string,
+    action: AgentDesktopAction,
+  ): Promise<{ ok: true } | AgentRemoteDesktopFailure> {
+    const session = this.ownSession(caller, sessionId);
+    if ("ok" in session) return session;
+    const outcome = (
+      result: { ok: true } | AgentRemoteDesktopFailure,
+      label: string,
+    ): { ok: true } | AgentRemoteDesktopFailure => {
+      this.deps.audit({
+        event: "input",
+        sessionId,
+        agentId: session.agentId,
+        screenId: session.screenId,
+        kind: action.action,
+        outcome: label,
+        atMs: this.deps.nowMs(),
+      });
+      return result;
+    };
+    const now = this.deps.nowMs();
+    this.settle(session, now);
+    if (session.state === "ended")
+      return outcome(fail(this.endedCode(session)), "refused-" + session.endReason);
+    if (session.state === "pending")
+      return outcome(fail("ARD_APPROVAL_PENDING"), "refused-pending");
+    const callerCheck = this.callerRefusal(caller);
+    if (callerCheck) return outcome(callerCheck, "refused-caller");
+    const live =
+      this.liveRefusal(session.relayed === true) ??
+      (this.screenGone(session) ? fail("ARD_SESSION_REVOKED") : undefined);
+    if (live) {
+      this.end(session, "revoked", now);
+      return outcome(fail("ARD_SESSION_REVOKED"), "refused-revoked");
+    }
+    if (!session.control) return outcome(fail("ARD_CONTROL_OFF"), "refused-view-only");
+    if (!this.deps.controlAvailable()) return outcome(fail("ARD_NOT_AVAILABLE"), "unavailable");
+    if (session.inputBusy) return outcome(fail("ARD_BUSY"), "refused-busy");
+    const built = toInputEvents(action, session.lastImage);
+    if (!built.ok) {
+      const code = built.reason === "invalid" ? "ARD_INPUT_INVALID" : "ARD_SCREENSHOT_FIRST";
+      return outcome(fail(code), built.reason);
+    }
+    session.inputBusy = true;
+    let result: NativeAgentInputResult;
+    try {
+      result = await this.withDeadline(
+        this.deps.sendInput(session.screenId, built.events),
+        this.limits.inputDeadlineMs,
+      );
+    } catch {
+      result = { status: "unavailable", reason: "failed" };
+    } finally {
+      session.inputBusy = false;
+    }
+    if (result.status === "applied") return outcome({ ok: true }, "applied");
+    if (result.reason === "busy") return outcome(fail("ARD_BUSY"), "refused-busy");
+    return outcome(
+      fail("ARD_INPUT_UNAVAILABLE", { reason: result.reason }),
+      "unavailable-" + result.reason,
     );
   }
 
@@ -434,6 +576,7 @@ export class AgentRemoteDesktopService {
     if (!principal.ownerLevel) return fail("ARD_NOT_OWNER");
     const session = this.sessions.get(sessionId);
     if (!session) return fail("ARD_NO_SUCH_SESSION");
+    this.stopped.add(session.agentId);
     this.end(session, "ended-by-owner");
     return { ok: true };
   }
@@ -472,6 +615,9 @@ export class AgentRemoteDesktopService {
         screenId: session.screenId,
         state: session.state,
         requestedAtMs: session.requestedAtMs,
+        ...((session.state === "active" ? session.control : this.controlOn())
+          ? { control: true }
+          : {}),
       });
     }
     return rows;
@@ -508,7 +654,13 @@ export class AgentRemoteDesktopService {
   }
 
   private settle(session: Session, now: number): void {
-    if (session.state === "ended" || now < session.expiresAtMs) return;
+    if (session.state === "ended") return;
+    // Turning the switch off ends every session that could click and type.
+    if (session.control && !this.deps.controlEnabled()) {
+      this.end(session, "revoked", now);
+      return;
+    }
+    if (now < session.expiresAtMs) return;
     this.end(session, session.state === "pending" ? "expired" : "max-duration", now);
   }
 
@@ -531,12 +683,9 @@ export class AgentRemoteDesktopService {
     return Math.min(max, Math.max(160, Math.floor(value)));
   }
 
-  private withDeadline<T>(work: Promise<T>): Promise<T> {
+  private withDeadline<T>(work: Promise<T>, deadlineMs: number): Promise<T> {
     return new Promise<T>((resolve, reject) => {
-      const timer = setTimeout(
-        () => reject(new Error("snapshot deadline")),
-        this.limits.snapshotDeadlineMs,
-      );
+      const timer = setTimeout(() => reject(new Error("engine deadline")), deadlineMs);
       work.then(
         (value) => {
           clearTimeout(timer);

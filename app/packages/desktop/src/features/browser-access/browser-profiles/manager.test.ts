@@ -41,6 +41,30 @@ describe("named browser identities", () => {
       code: "BROWSER_PROFILE_NAME_EXISTS",
     });
   });
+  it("persists, migrates and edits identity colours", async () => {
+    const env = fixture();
+    const manager = await BrowserProfilesManager.open(env.deps);
+    expect(manager.getProfile("default").color).toBeNull();
+    const first = await manager.create("Alpha", "teal");
+    const second = await manager.create("Beta");
+    expect(first.color).toBe("teal");
+    expect(second.color).toBe("violet");
+    expect(env.metadata()).toMatchObject({
+      profiles: [
+        { id: first.id, color: "teal" },
+        { id: second.id, color: "violet" },
+      ],
+    });
+    expect((await manager.rename(first.id, "Alpha renamed", "pink")).color).toBe("pink");
+    const reopened = await BrowserProfilesManager.open(env.deps);
+    expect(reopened.getProfile(first.id).color).toBe("pink");
+    expect(reopened.getProfile(second.id).color).toBe("violet");
+    const legacyId = "11111111-1111-4111-8111-111111111111";
+    const legacy = await BrowserProfilesManager.open(
+      fixture({ version: 1, profiles: [{ id: legacyId, name: "Legacy" }] }).deps,
+    );
+    expect(legacy.getProfile(legacyId).color).toBe("violet");
+  });
   it("retains current sign-ins and does not publish failed catalog writes", async () => {
     const env = fixture();
     const manager = await BrowserProfilesManager.open(env.deps);

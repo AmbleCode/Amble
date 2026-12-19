@@ -15,6 +15,7 @@ import {
   promoteInQueue,
   removeFromQueue,
   revertDispatchingInQueue,
+  setRetryInQueue,
   sortAllQueuedMessages,
   withdrawFromQueue,
   type RecipientQueueState,
@@ -74,6 +75,8 @@ export function createMemoryAgentMessageQueueStore(): AgentMessageQueueStore {
     move: (recipientId, id, beforeId) =>
       mutate(recipientId, (current) => moveInQueue(current, id, beforeId)),
     remove: (recipientId, ids) => mutate(recipientId, (current) => removeFromQueue(current, ids)),
+    setRetry: (recipientId, ids, retry) =>
+      mutate(recipientId, (current) => setRetryInQueue(current, ids, retry)),
     clearRecipient: (recipientId) => mutate(recipientId, (current) => clearQueue(current)),
   };
 }

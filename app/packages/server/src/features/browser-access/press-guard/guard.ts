@@ -109,11 +109,26 @@ interface Asking {
   used: boolean;
 }
 
+export interface PressTrustCheck {
+  check(input: {
+    agentId: string;
+    kind: GuardKind;
+    probe: BrowserAutomationPressProbe;
+    detail?: string;
+  }): Promise<boolean>;
+}
+
 export interface PressGuardOptions {
   book: PressGuardBook;
   prompts: Pick<PressPrompts, "ask">;
   /** Whether the agent is still working: an answer after Stop presses nothing. */
   isLive(agentId: string): boolean;
+  /**
+   * Optional owner-words check (adapted from n8n-io/nod): when it proves the person's own recent
+   * messages cover this exact press, a held "ask" press goes ahead without another card. Any
+   * error, doubt, unread target or script falls back to asking.
+   */
+  trust?: PressTrustCheck;
   waitMs?: number;
 }
 
@@ -138,8 +153,7 @@ export class BrowserPressGuard {
     if (!agentId) return refuse(press, COULD_NOT_ASK);
     // A script or a set of files is allowed as itself: "once" for one is not "once" for another.
     const sign = signOf(probe, kind, planned.detail ?? "");
-    if (this.options.book.allowed(agentId, probe.site, kind)) return null;
-    if (this.options.book.takeOnce(agentId, sign)) return null;
+    if (await this.alreadyAllowed({ agentId, sign, level, kind, looked, planned })) return null;
 
     const entry = this.ask(agentId, sign, {
       probe,
@@ -161,6 +175,26 @@ export class BrowserPressGuard {
     const again = await this.look(press, planned.input);
     if ("ok" in again) return again;
     return samePress(looked, again) ? null : refuse(press, PAGE_CHANGED);
+  }
+
+  /** Allowed earlier, or covered by the person's own words: no card is needed. */
+  private async alreadyAllowed(input: {
+    agentId: string;
+    sign: string;
+    level: GuardLevel;
+    kind: GuardKind;
+    looked: Look;
+    planned: Planned;
+  }): Promise<boolean> {
+    const { agentId, kind, planned } = input;
+    const { probe, outcome } = input.looked;
+    if (this.options.book.allowed(agentId, probe.site, kind)) return true;
+    if (this.options.book.takeOnce(agentId, input.sign)) return true;
+    const trust = this.options.trust;
+    if (input.level !== "ask" || kind === "script" || outcome !== "press" || !probe.site || !trust)
+      return false;
+    const detail = planned.detail ? { detail: planned.detail } : {};
+    return trust.check({ agentId, kind, probe, ...detail }).catch(() => false);
   }
 
   private async wait(entry: Asking): Promise<GuardChoice | null | "late" | "unasked"> {

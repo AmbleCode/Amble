@@ -374,6 +374,7 @@ test("remote model edits the execution project and controls only its owned termi
       agentId: "execution-agent",
       workspaceId: "execution-workspace",
       cwd: root,
+      permission: "workspace.write",
     });
     for (const config of sourceConfigs) {
       expect(config.cwd).not.toBe(root);

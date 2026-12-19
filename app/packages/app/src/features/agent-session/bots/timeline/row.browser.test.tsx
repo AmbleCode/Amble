@@ -17,7 +17,10 @@ const state = vi.hoisted(() => ({
 vi.mock("../access", () => ({ useDotsAccess: () => state.allowed }));
 // COMPAT(botLiveBrowser): this host does not advertise the live view, so the static card renders.
 vi.mock("../host-capabilities", () => ({
+  supportsBotsRuntime: () => false,
+  supportsBotsConnections: () => false,
   requestBotsLiveBrowser: vi.fn(),
+  requestBotRunSchedule: vi.fn(),
   // The approval cards are imported with the row; these cases never reach it.
   requestBotsOwnerApprovals: vi.fn(),
   supportsBotsOwnerApprovals: () => false,

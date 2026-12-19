@@ -212,7 +212,11 @@ const bind = {
   expectedRevision: 0,
   specialist: { dotId: "dot", name: "Writer", instructions: "Be concise." },
 };
-function fixture(runtime?: BotsWorkflowsPorts["runtime"]) {
+function fixture(
+  runtime?: BotsWorkflowsPorts["runtime"],
+  rooms?: BotsWorkflowsPorts["rooms"],
+  classifyReply?: BotsWorkflowsPorts["classifyReply"],
+) {
   let disk: BotsWorkflowsState | null = null;
   const retired = new Map<string, BotsSlackRetirement>();
   const persistence = {
@@ -239,6 +243,8 @@ function fixture(runtime?: BotsWorkflowsPorts["runtime"]) {
     persistence,
     listSlackConnections,
     runtime,
+    rooms,
+    classifyReply,
     now: () => 123,
   });
   const base: SlackExecution = {
@@ -247,6 +253,7 @@ function fixture(runtime?: BotsWorkflowsPorts["runtime"]) {
     create: vi.fn(async () => ({ agentId: "agent", workspaceId: "workspace" })),
     run: vi.fn(async () => ({ status: "completed", text: "answer" })),
     cancel: vi.fn(async () => {}),
+    steer: vi.fn(async () => "steered"),
   };
   return { service, persistence, listSlackConnections, base, disk: () => disk };
 }
@@ -424,6 +431,116 @@ test("mapped private Slack thread receives only the reviewed specialist snapshot
   expect(await restored.wrapSlackExecution(f.base).authorize(connection, job, conversation)).toBe(
     true,
   );
+});
+
+test("an added Bot answers when named, says so, and a tools review keeps one Bot", async () => {
+  const f = fixture(undefined, {
+    get: async () => ({
+      bots: [{ name: "Sales", instructions: "Sell things." }],
+      defaultBot: null,
+      shared: false,
+    }),
+  });
+  await f.service.execute(owner, bind);
+  const execution = f.service.wrapSlackExecution(f.base);
+  const signal = new AbortController().signal;
+  const conversation = await execution.create(connection, job, "creation", signal);
+  const named = await execution.run(
+    connection,
+    { ...job, text: "<@U1> Sales how are we doing?" },
+    conversation,
+    signal,
+    () => {},
+  );
+  expect(named.text).toBe("Sales: answer");
+  expect(vi.mocked(f.base.run).mock.calls[0]?.[1].text).toContain("Sell things.");
+  const unnamed = await execution.run(connection, job, conversation, signal, () => {});
+  expect(unnamed.text).toBe(`${bind.specialist.name}: answer`);
+  expect(vi.mocked(f.base.run).mock.calls[1]?.[1].text).toContain("Be concise.");
+});
+
+test("when-to-speak is off by default, fails closed, and never classifies other senders or Bots", async () => {
+  const signal = new AbortController().signal;
+  const room = {
+    bots: [],
+    defaultBot: null,
+    shared: false,
+    whenToSpeak: { mode: "when-needed" as const, guidance: "Answer release questions." },
+  };
+  const classify = vi.fn(async () => true);
+  const off = fixture(
+    undefined,
+    { get: async () => ({ ...room, whenToSpeak: undefined }) },
+    classify,
+  );
+  await off.service.execute(owner, bind);
+  const offExecution = off.service.wrapSlackExecution(off.base);
+  const offConversation = await offExecution.create(connection, job, "creation", signal);
+  await expect(
+    offExecution.shouldReply!(connection, { ...job, mentioned: false }, offConversation, signal),
+  ).resolves.toBe(false);
+  await expect(offExecution.shouldReply!(connection, job, offConversation, signal)).resolves.toBe(
+    true,
+  );
+  expect(classify).not.toHaveBeenCalled();
+
+  const on = fixture(undefined, { get: async () => room }, classify);
+  await on.service.execute(owner, bind);
+  const execution = on.service.wrapSlackExecution(on.base);
+  const conversation = await execution.create(connection, job, "creation", signal);
+  const unmentioned = { ...job, id: "unmentioned", mentioned: false, text: "What shipped?" };
+  await expect(execution.shouldReply!(connection, unmentioned, conversation, signal)).resolves.toBe(
+    true,
+  );
+  expect(classify).toHaveBeenCalledWith(
+    expect.objectContaining({
+      agentId: conversation.agentId,
+      botName: bind.specialist.name,
+      text: "What shipped?",
+      guidance: "Answer release questions.",
+      providerHint: "claude",
+    }),
+  );
+  const passed = JSON.stringify(classify.mock.calls[0]);
+  expect(passed).not.toContain(connection.connectionToken);
+  expect(passed).not.toContain("connectionToken");
+
+  // Unauthorised senders, Bot authors and classifier errors all produce no reply.
+  await expect(
+    execution.shouldReply!(connection, { ...unmentioned, userId: "UOTHER" }, conversation, signal),
+  ).resolves.toBe(false);
+  await expect(
+    execution.shouldReply!(connection, { ...unmentioned, actorKind: "bot" }, conversation, signal),
+  ).resolves.toBe(false);
+  expect(classify).toHaveBeenCalledTimes(1);
+  classify.mockRejectedValueOnce(new Error("model offline"));
+  await expect(execution.shouldReply!(connection, unmentioned, conversation, signal)).resolves.toBe(
+    false,
+  );
+  const missing = fixture(undefined, { get: async () => room });
+  await missing.service.execute(owner, bind);
+  const missingExecution = missing.service.wrapSlackExecution(missing.base);
+  const missingConversation = await missingExecution.create(connection, job, "creation", signal);
+  await expect(
+    missingExecution.shouldReply!(connection, unmentioned, missingConversation, signal),
+  ).resolves.toBe(false);
+});
+
+test("steering an unmapped Slack turn retains the base check and mapped steering requires the live association", async () => {
+  const signal = new AbortController().signal;
+  const steerJob = { ...job, id: "steer-1", operation: "steer" as const, text: "redirect" };
+  const f = fixture();
+  const unmapped = f.service.wrapSlackExecution(f.base);
+  const plainConversation = await unmapped.create(connection, job, "creation", signal);
+  await expect(
+    unmapped.steer!(connection, steerJob, plainConversation, job.id, signal, () => {}),
+  ).resolves.toBe("steered");
+  await f.service.execute(owner, bind);
+  const execution = f.service.wrapSlackExecution(f.base);
+  const conversation = await execution.create(connection, job, "creation", signal);
+  await expect(
+    execution.steer!(connection, steerJob, conversation, job.id, signal, () => {}),
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_THREAD_CHANGED");
 });
 
 test("association cannot attach an existing web or pre-association Slack conversation", async () => {

@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ChannelPromptBroker, MAX_LIVE_PROMPTS, PROMPT_TTL_MS } from "./broker.js";
+import {
+  APPROVAL_IN_AMBLE_NOTE,
+  ChannelPromptBroker,
+  MAX_LIVE_PROMPTS,
+  PROMPT_TTL_MS,
+} from "./broker.js";
 import type { ChannelPromptSurface, CodePromptRequest, ApprovalPromptRequest } from "./types.js";
 
 interface Harness {
@@ -429,6 +434,40 @@ describe("ChannelPromptBroker deny-only cards and settling", () => {
     expect(h.broker.decide({ token: request.token, ...author, approve: false })).toBe("accepted");
     expect(await status).toBe("denied");
     expect(settled).toEqual([{ kind: "approval", status: "denied" }]);
+  });
+
+  it("honours a caller's deny-only request and points to Amble on the card", async () => {
+    const h = harness();
+    h.broker.beginTurn({ agentId: "a1", ...author, surface: h.surface });
+    const status = h.broker.requestApproval({
+      agentId: "a1",
+      title: "Run",
+      detail: "cat > notes.txt",
+      scopes: ["always"],
+      denyOnly: true,
+    });
+    await Promise.resolve();
+    const card = h.approval[0]!;
+    expect(card.denyOnly).toBe(true);
+    expect(card.scopes).toEqual(["once"]);
+    expect(card.detail).toBe(`cat > notes.txt\n\n${APPROVAL_IN_AMBLE_NOTE}`);
+    for (const scope of ["once", "always"] as const)
+      expect(h.broker.decide({ token: card.token, ...author, approve: true, scope })).toBe(
+        "scope_unavailable",
+      );
+    expect(h.broker.decide({ token: card.token, ...author, approve: false })).toBe("accepted");
+    expect(await status).toBe("denied");
+  });
+
+  it.each([
+    [false, true],
+    [true, undefined],
+  ])("when the platform shows the whole text: %s, deny-only is %s", async (shows, denyOnly) => {
+    const h = harness({ showsWhole: () => shows });
+    h.broker.beginTurn({ agentId: "a1", ...author, surface: h.surface });
+    void h.broker.requestApproval({ agentId: "a1", title: "Run", detail: "ls" });
+    await Promise.resolve();
+    expect(h.approval[0]!.denyOnly).toBe(denyOnly);
   });
 
   it("leaves a card that fits as a normal card", async () => {

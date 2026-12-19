@@ -33,6 +33,8 @@ export interface ChannelInboundMessage {
   chatKind?: "dm" | "group" | "unknown";
   /** Pictures sent with the message; `text` is then the caption, or a short placeholder. */
   images?: ChannelInboundImage[];
+  /** Set by the host, never by a transport: this message joins the thread's group conversation. */
+  sharedRoom?: boolean;
 }
 export interface ChannelDelivery {
   message: ChannelInboundMessage;
@@ -112,6 +114,8 @@ export interface ChannelRunInteraction {
   requestApproval(input: {
     title: string;
     detail: string;
+    /** The detail leaves something out, so this request can only be denied from chat. */
+    denyOnly?: boolean;
     scopes?: readonly ApprovalScope[];
     stillPending?: () => boolean;
   }): Promise<ApprovalPromptStatus>;

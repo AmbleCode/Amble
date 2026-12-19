@@ -73,7 +73,7 @@ function SharedRow({ chat, selected }: { chat: LiveChat; selected: boolean }) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  section: { paddingHorizontal: theme.spacing[2] },
+  section: { paddingLeft: { xs: 0, md: theme.spacing[2] }, paddingRight: theme.spacing[2] },
   list: { flexGrow: 0, maxHeight: 220 },
   row: {
     minHeight: density.rowHeight,

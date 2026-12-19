@@ -41,6 +41,28 @@ describe("summarizeMcpServer", () => {
     expect(JSON.stringify(summary)).not.toContain("user:token");
   });
 
+  test("reports tool filter patterns, never a saved secret value", () => {
+    const summary = summarizeMcpServer("github", {
+      type: "stdio",
+      command: "npx",
+      args: ["-y", "server-github"],
+      env: { GITHUB_TOKEN: "ghp_secret" },
+      toolFilter: { include: ["search_*"], exclude: ["delete_*"] },
+    });
+
+    expect(summary.toolFilter).toEqual({ include: ["search_*"], exclude: ["delete_*"] });
+    expect(JSON.stringify(summary)).not.toContain("ghp_secret");
+  });
+
+  test("omits an empty tool filter from the summary", () => {
+    const summary = summarizeMcpServer("github", {
+      type: "stdio",
+      command: "npx",
+      toolFilter: { include: [] },
+    });
+    expect(summary.toolFilter).toBeUndefined();
+  });
+
   test("omits a URL it cannot parse rather than echoing a string that may hold a token", () => {
     const summary = summarizeMcpServer("broken", {
       type: "http",
@@ -189,6 +211,56 @@ describe("applyMcpRegistryWrite", () => {
     });
 
     expect(result.ok).toBe(true);
+  });
+
+  test("rejects a tool filter with too many or overlong patterns", () => {
+    const tooMany = applyMcpRegistryWrite({
+      current: {},
+      write: {
+        servers: {
+          many: {
+            ...localServer,
+            toolFilter: { include: Array.from({ length: 65 }, (_, index) => `tool_${index}`) },
+          },
+        },
+      },
+    });
+    expect(tooMany).toEqual({ ok: false, code: "INVALID_CONFIG", name: "many" });
+    const tooLong = applyMcpRegistryWrite({
+      current: {},
+      write: {
+        servers: {
+          long: { ...localServer, toolFilter: { exclude: ["x".repeat(101)] } },
+        },
+      },
+    });
+    expect(tooLong).toEqual({ ok: false, code: "INVALID_CONFIG", name: "long" });
+  });
+
+  test("keeps the stored tool filter when a masked secret edit omits nothing", () => {
+    const current = {
+      github: {
+        type: "stdio" as const,
+        command: "npx",
+        env: { TOKEN: "real-secret" },
+        toolFilter: { exclude: ["delete_*"] },
+      },
+    };
+    const result = applyMcpRegistryWrite({
+      current,
+      write: {
+        servers: {
+          github: {
+            type: "stdio",
+            command: "npx",
+            env: { TOKEN: SAVED_SECRET_PLACEHOLDER },
+            toolFilter: { include: ["read_*"] },
+          },
+        },
+      },
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.snapshot.servers[0]?.toolFilter).toEqual({ include: ["read_*"] });
   });
 
   test("a mask with nothing stored behind it is rejected rather than persisted", () => {

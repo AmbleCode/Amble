@@ -153,10 +153,11 @@ function StreamAppsSection({
         size="sm"
         leftIcon={addRemoteDesktopIcon}
         onPress={handleAddOpen}
+        accessibilityLabel={t("settings.host.remoteDesktop.apps.addTitle")}
         testID="remote-desktop-app-add-button"
       />
     ),
-    [handleAddOpen],
+    [handleAddOpen, t],
   );
 
   const handleCloseSheet = useCallback(() => setSheetKey(null), []);

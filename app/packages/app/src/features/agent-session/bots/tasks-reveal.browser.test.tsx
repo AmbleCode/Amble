@@ -23,7 +23,7 @@ vi.mock("react-native-svg", async () => {
   // Every name the settings tree imports must exist, drawn or not.
   const names = [
     ..."Svg SvgXml Path Circle G Line Rect Polyline Polygon Ellipse".split(" "),
-    ..."Defs LinearGradient Stop".split(" "),
+    ..."Defs LinearGradient RadialGradient Stop".split(" "),
   ];
   const components = Object.fromEntries(
     names.map((name) => [
@@ -75,6 +75,10 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/hooks/use-aggregated-agents", () => ({
   useAggregatedAgents: () => ({ agents: [] }),
+}));
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-settings")>()),
+  useAppSettings: () => ({ settings: { botCostHistory: false }, updateSettings: vi.fn() }),
 }));
 // The run controls below the task list have their own tests; here they only take up height.
 vi.mock("./check-ins", () => ({

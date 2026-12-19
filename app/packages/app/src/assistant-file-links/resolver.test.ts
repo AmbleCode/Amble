@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import MarkdownIt from "markdown-it";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -14,6 +15,7 @@ import {
   type DirectorySuggestionResult,
   type GetDirectorySuggestions,
 } from "./resolver";
+import { classifyAssistantFileLink } from "./parse";
 
 const CONTEXT: AssistantFileLinkContext = {
   workspaceRoot: "/Users/test/project",
@@ -44,6 +46,27 @@ it.each([
     ).toMatchObject({
       kind: "resolved",
       value: { kind: "file", target: { path: expected } },
+    });
+  },
+);
+
+it.each([
+  ["sandbox:/tmp/paseo-link-repro/guide.md", "/tmp/paseo-link-repro/guide.md"],
+  ["sandbox:/tmp/paseo-link-repro/my%20guide.md", "/tmp/paseo-link-repro/my guide.md"],
+  ["sandbox:/repo/src/app.ts#L12", "/repo/src/app.ts"],
+])("opens the absolute path behind the Codex link %s", (href, expected) => {
+  expect(classifyForResolution({ href }, { workspaceRoot: "/repo" })).toMatchObject({
+    kind: "resolved",
+    value: { kind: "file", target: { path: expected } },
+  });
+});
+
+it.each(["sandbox:relative/guide.md", "sandbox://host/guide.md"])(
+  "keeps %s external because it is not sandbox:/ plus an absolute path",
+  (href) => {
+    expect(classifyForResolution({ href }, { workspaceRoot: "/repo" })).toMatchObject({
+      kind: "resolved",
+      value: { kind: "external", url: href },
     });
   },
 );
@@ -432,6 +455,25 @@ describe("resolveMissingNestedRelativeFile", () => {
     lineStart: 12,
     lineEnd: 14,
   };
+
+  it("does not search for a suffix behind a classified sandbox:/ link", async () => {
+    const { getDirectorySuggestions, searches } = suggestionsFromMap({
+      "schema/x.md": [{ path: "repo-a/schema/x.md", kind: "file" }],
+    });
+    const classified = classifyAssistantFileLink("sandbox:/Users/test/project/schema/x.md", {
+      workspaceRoot: "/Users/test/project",
+    });
+    if (classified?.kind !== "directFile") throw new Error("expected a direct file");
+
+    const result = await resolveMissingNestedRelativeFile({
+      target: classified.target,
+      workspaceRoot: "/Users/test/project",
+      getDirectorySuggestions,
+    });
+
+    expect(searches).toEqual([]);
+    expect(result).toEqual(classified.target);
+  });
 
   it("opens a nested-repo suffix when the workspace-root path is missing", async () => {
     const { getDirectorySuggestions, searches } = suggestionsFromMap({

@@ -10,6 +10,7 @@ export const rosterStyles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.md,
   },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[3] },
+  faceWrap: { position: "relative" },
   cardFrame: { flexGrow: 1, flexShrink: 1, flexBasis: 220, minWidth: 0, maxWidth: 360 },
   card: {
     flex: 1,

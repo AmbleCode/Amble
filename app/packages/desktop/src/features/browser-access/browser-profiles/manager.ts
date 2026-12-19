@@ -3,6 +3,7 @@
 // Copyright (c) 2026 Lovecast Inc. MIT; full notice in legal/licenses/orca-6ed5a93-MIT.txt.
 import { randomUUID } from "node:crypto";
 import { PASEO_BROWSER_PROFILE_PARTITION } from "../../browser-partition.js";
+import { BROWSER_PROFILE_COLORS, type BrowserProfileColor } from "../../browser-profile.js";
 import {
   profileError,
   type BrowserIdentity,
@@ -28,6 +29,12 @@ export interface ProfileSession {
 export interface SavedIdentity {
   id: string;
   name: string;
+  color?: BrowserProfileColor;
+}
+interface ProfileRecord {
+  id: string;
+  name: string;
+  color: BrowserProfileColor | null;
 }
 export interface ProfilesMetadata {
   version: 1;
@@ -64,6 +71,84 @@ const MAX_PROFILES = 50;
 const MAX_REVIEWS = 8;
 const REVIEW_LIFETIME = 5 * 60 * 1000;
 
+function isProfileColor(value: unknown): value is BrowserProfileColor {
+  return typeof value === "string" && (BROWSER_PROFILE_COLORS as readonly string[]).includes(value);
+}
+
+function parseProfileColor(value: unknown): BrowserProfileColor {
+  if (isProfileColor(value)) return value;
+  return profileError("BROWSER_PROFILE_COLOR_INVALID", "Choose a valid profile color.");
+}
+
+function storedProfileColor(value: unknown): BrowserProfileColor | null {
+  if (value === undefined) return null;
+  if (isProfileColor(value)) return value;
+  return profileError(
+    "BROWSER_PROFILE_STORAGE_INVALID",
+    "Browser profiles could not be loaded. Restore the profile catalog before creating profiles.",
+  );
+}
+
+function nextBrowserProfileColor(profiles: Iterable<ProfileRecord>): BrowserProfileColor {
+  const used = new Set<BrowserProfileColor>();
+  let namedCount = 0;
+  for (const profile of profiles) {
+    if (profile.id !== "default") namedCount++;
+    if (profile.color !== null) used.add(profile.color);
+  }
+  for (const color of BROWSER_PROFILE_COLORS) {
+    if (!used.has(color)) return color;
+  }
+  return BROWSER_PROFILE_COLORS[namedCount % BROWSER_PROFILE_COLORS.length]!;
+}
+
+function emptyProfileCatalog(): Map<string, ProfileRecord> {
+  return new Map([["default", { id: "default", name: "Default", color: null }]]);
+}
+
+function readSavedCatalog(saved: unknown): {
+  loaded: boolean;
+  profiles: Map<string, ProfileRecord>;
+} {
+  if (saved === null || saved === undefined) {
+    return { loaded: false, profiles: emptyProfileCatalog() };
+  }
+  if (
+    typeof saved !== "object" ||
+    !("version" in saved) ||
+    saved.version !== 1 ||
+    !("profiles" in saved) ||
+    !Array.isArray(saved.profiles) ||
+    saved.profiles.length > MAX_PROFILES
+  ) {
+    return profileError(
+      "BROWSER_PROFILE_STORAGE_INVALID",
+      "Browser profiles could not be loaded. Restore the profile catalog before creating profiles.",
+    );
+  }
+  const profiles = emptyProfileCatalog();
+  for (const item of saved.profiles) {
+    if (typeof item !== "object" || item === null || !UUID.test(item.id) || profiles.has(item.id)) {
+      return profileError(
+        "BROWSER_PROFILE_STORAGE_INVALID",
+        "Browser profiles could not be loaded. Restore the profile catalog before creating profiles.",
+      );
+    }
+    profiles.set(item.id, {
+      id: item.id,
+      name: validName(item.name),
+      color: storedProfileColor((item as { color?: unknown }).color),
+    });
+  }
+  // Older catalogs predate profile colours. Assign the first unused identity colour.
+  for (const profile of profiles.values()) {
+    if (profile.id !== "default" && profile.color === null) {
+      profile.color = nextBrowserProfileColor(profiles.values());
+    }
+  }
+  return { loaded: true, profiles };
+}
+
 function validName(value: unknown): string {
   if (
     typeof value !== "string" ||
@@ -90,9 +175,7 @@ function partitionForId(id: string, directoryExists?: (name: string) => boolean)
 }
 
 export class BrowserProfilesManager {
-  private profiles = new Map<string, SavedIdentity>([
-    ["default", { id: "default", name: "Default" }],
-  ]);
+  private profiles = emptyProfileCatalog();
   private blocked = new Set<string>();
   private queue: Promise<unknown> = Promise.resolve();
   private reviews = new Map<
@@ -121,37 +204,9 @@ export class BrowserProfilesManager {
 
   static async open(deps: BrowserProfilesDependencies): Promise<BrowserProfilesManager> {
     const manager = new BrowserProfilesManager(deps);
-    const saved = await deps.store.load();
-    if (saved !== null && saved !== undefined) {
-      if (
-        typeof saved !== "object" ||
-        !("version" in saved) ||
-        saved.version !== 1 ||
-        !("profiles" in saved) ||
-        !Array.isArray(saved.profiles) ||
-        saved.profiles.length > MAX_PROFILES
-      ) {
-        return profileError(
-          "BROWSER_PROFILE_STORAGE_INVALID",
-          "Browser profiles could not be loaded. Restore the profile catalog before creating profiles.",
-        );
-      }
-      for (const item of saved.profiles) {
-        if (
-          typeof item !== "object" ||
-          item === null ||
-          !UUID.test(item.id) ||
-          manager.profiles.has(item.id)
-        ) {
-          return profileError(
-            "BROWSER_PROFILE_STORAGE_INVALID",
-            "Browser profiles could not be loaded. Restore the profile catalog before creating profiles.",
-          );
-        }
-        manager.profiles.set(item.id, { id: item.id, name: validName(item.name) });
-      }
-    }
-    if (saved !== null && saved !== undefined)
+    const catalog = readSavedCatalog(await deps.store.load());
+    manager.profiles = catalog.profiles;
+    if (catalog.loaded)
       await deps.removeOrphanPartitions?.(new Set(manager.profiles.keys())).catch(() => {});
     for (const profile of manager.profiles.values())
       await deps.initializePartition(manager.partitionFor(profile.id));
@@ -189,14 +244,20 @@ export class BrowserProfilesManager {
   }
 
   private async save(
-    profiles: Map<string, SavedIdentity>,
+    profiles: Map<string, ProfileRecord>,
     authorize: () => void = () => {},
   ): Promise<void> {
     authorize();
     try {
       await this.deps.store.save({
         version: 1,
-        profiles: [...profiles.values()].filter((item) => item.id !== "default"),
+        profiles: [...profiles.values()]
+          .filter((item) => item.id !== "default")
+          .map((item) =>
+            item.color
+              ? { id: item.id, name: item.name, color: item.color }
+              : { id: item.id, name: item.name },
+          ),
       });
     } catch {
       return profileError(
@@ -241,11 +302,16 @@ export class BrowserProfilesManager {
 
   private async createInternal(
     name: string,
+    color: BrowserProfileColor | undefined,
     plan: CookiePlan | undefined,
     authorize: () => void,
   ): Promise<BrowserIdentity> {
     authorize();
     const normalizedName = validName(name);
+    const chosenColor =
+      color === undefined
+        ? nextBrowserProfileColor(this.profiles.values())
+        : parseProfileColor(color);
     if (
       [...this.profiles.values()].some(
         (item) => item.name.toLowerCase() === normalizedName.toLowerCase(),
@@ -278,7 +344,10 @@ export class BrowserProfilesManager {
           [...new Set(plan.cookies.map((cookie) => normalizeCookieDomain(cookie.domain)!))],
           authorize,
         );
-      await this.save(new Map([...this.profiles, [id, { id, name: normalizedName }]]), authorize);
+      await this.save(
+        new Map([...this.profiles, [id, { id, name: normalizedName, color: chosenColor }]]),
+        authorize,
+      );
     } catch (error) {
       // Never publish a failed candidate, and never reuse its random partition.
       await this.deps
@@ -290,16 +359,31 @@ export class BrowserProfilesManager {
     return this.getProfile(id);
   }
 
-  create(name: string, authorize: () => void = () => {}): Promise<BrowserIdentity> {
+  create(
+    name: string,
+    colorOrAuthorize?: BrowserProfileColor | (() => void),
+    authorize?: () => void,
+  ): Promise<BrowserIdentity> {
+    const color = typeof colorOrAuthorize === "function" ? undefined : colorOrAuthorize;
+    const gate =
+      typeof colorOrAuthorize === "function" ? colorOrAuthorize : (authorize ?? (() => {}));
     return this.serial(
-      (assertCurrent) => this.createInternal(name, undefined, assertCurrent),
-      authorize,
+      (assertCurrent) => this.createInternal(name, color, undefined, assertCurrent),
+      gate,
     );
   }
 
-  rename(id: string, name: string, authorize: () => void = () => {}): Promise<BrowserIdentity> {
+  rename(
+    id: string,
+    name: string,
+    colorOrAuthorize?: BrowserProfileColor | (() => void),
+    authorize?: () => void,
+  ): Promise<BrowserIdentity> {
+    const color = typeof colorOrAuthorize === "function" ? undefined : colorOrAuthorize;
+    const gate =
+      typeof colorOrAuthorize === "function" ? colorOrAuthorize : (authorize ?? (() => {}));
     return this.serial(async (assertCurrent) => {
-      this.getProfile(id);
+      const existing = this.getProfile(id);
       if (id === "default")
         return profileError(
           "BROWSER_PROFILE_DEFAULT",
@@ -315,9 +399,16 @@ export class BrowserProfilesManager {
           "BROWSER_PROFILE_NAME_EXISTS",
           "A browser profile already uses this name.",
         );
-      await this.save(new Map([...this.profiles, [id, { id, name: normalized }]]), assertCurrent);
+      const updatedColor =
+        color === undefined
+          ? (existing.color ?? nextBrowserProfileColor(this.profiles.values()))
+          : parseProfileColor(color);
+      await this.save(
+        new Map([...this.profiles, [id, { id, name: normalized, color: updatedColor }]]),
+        assertCurrent,
+      );
       return this.getProfile(id);
-    }, authorize);
+    }, gate);
   }
 
   clone(
@@ -335,7 +426,7 @@ export class BrowserProfilesManager {
         const plan = cookies.length
           ? parseCookieFile(JSON.stringify(cookies), this.now())
           : { cookies: [], omissions: [] };
-        const profile = await this.createInternal(name, plan, assertCurrent);
+        const profile = await this.createInternal(name, undefined, plan, assertCurrent);
         return {
           profile,
           omissions: [

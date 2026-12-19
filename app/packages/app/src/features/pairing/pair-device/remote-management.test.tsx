@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-libra
 import { afterEach, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { RemotePairDeviceAccessSection } from "./remote-management";
+import { useSessionStore } from "@/stores/session-store";
 
 const manage = vi.hoisted(() => vi.fn());
 const refreshSavedPairings = vi.hoisted(() => vi.fn());
@@ -333,6 +334,67 @@ it.each([
   expect(alert.textContent).not.toContain("unexpected private detail");
   expect(alert.textContent).not.toMatch(/\([A-Z][A-Z_]+\)/);
   expect(view.queryByText("No devices paired yet")).toBeNull();
+});
+
+it("lets an updated host list the permissions it can grant and receive the chosen set", async () => {
+  const offered = ["daemon.read", "workspace.read", "workspace.write", "future.thing"];
+  useSessionStore.getState().initializeSession("remote-pc", null);
+  useSessionStore.getState().updateSessionServerInfo("remote-pc", {
+    serverId: "remote-pc",
+    features: { deviceInvitationPermissions: true },
+  } as never);
+  manage.mockImplementation(async (input: { action: string }) => {
+    if (input.action === "permissions")
+      return { type: "lyre.owner.managed", action: "permissions", permissions: offered };
+    if (input.action === "list")
+      return {
+        type: "lyre.owner.managed",
+        action: "list",
+        serverId: "remote-pc",
+        principals: [],
+        users: [],
+      };
+    if (input.action === "approve")
+      return {
+        type: "lyre.owner.managed",
+        action: "approve",
+        invitation: {
+          kind: "amble-owner-v1",
+          code: "123456",
+          permissions: ["daemon.read", "workspace.read"],
+          offer: {
+            serverId: "remote-pc",
+            daemonPublicKeyB64: "key",
+            relayEndpoint: "relay.example:443",
+            relayUseTls: true,
+          },
+        },
+      };
+    return { type: "lyre.owner.managed", action: input.action, ok: true };
+  });
+  try {
+    const view = render(<RemotePairDeviceAccessSection serverId="remote-pc" />);
+    await view.findByText("No devices paired yet");
+    act(() => requestAddDevice());
+    // The host's list is shown as it came, including a name this app does not know yet.
+    await waitFor(() => expect(view.getByTestId("access-cell-future.thing")).toBeTruthy());
+    expect(view.queryByTestId("access-cell-publish.manage")).toBeNull();
+    fireEvent.click(view.getByRole("checkbox", { name: "Change files" }));
+    fireEvent.change(view.getByRole("textbox", { name: "Full Access device name" }), {
+      target: { value: "Laptop" },
+    });
+    fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
+    await waitFor(() =>
+      expect(manage).toHaveBeenCalledWith({
+        serverId: "remote-pc",
+        action: "approve",
+        label: "Laptop",
+        permissions: ["daemon.read", "workspace.read", "future.thing"],
+      }),
+    );
+  } finally {
+    useSessionStore.getState().clearSession("remote-pc");
+  }
 });
 
 it("retires the old host list and labels when the selected computer changes", async () => {

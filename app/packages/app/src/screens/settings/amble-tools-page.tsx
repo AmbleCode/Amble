@@ -6,6 +6,8 @@ import { AgUiProvidersSection } from "@/features/providers/ag-ui-settings";
 import { ContextHandoffSettings } from "@/features/conversations/context-handoff";
 import { ArtifactRetentionSettings } from "@/features/agent-session/agent-artifacts";
 import { ComputerUseSettingsSection } from "@/features/safety/computer-use";
+import { WorkOnThisComputerSettingsSection } from "@/features/work-on-this-computer";
+import { AgentRemoteDesktopSetting } from "@/features/remote-desktop/agent-remote-desktop/setting";
 import { HostRemoteAccessPolicy } from "@/features/remote-routes/host-remote-access-policy";
 import {
   CROSS_COMPUTER_CAPABILITIES,
@@ -56,9 +58,11 @@ export function HostAmbleToolsSection({ serverId }: { serverId: string }) {
           <View style={settingsStyles.section}>
             <ScreenAskCard />
           </View>
+          <WorkOnThisComputerSettingsSection serverId={serverId} />
           <View style={settingsStyles.section}>
             <ComputerUseSettingsSection serverId={serverId} />
           </View>
+          <AgentRemoteDesktopSetting serverId={serverId} />
           <ContextHandoffSettings serverId={serverId} />
           <ArtifactRetentionSettings serverId={serverId} />
           <AgUiProvidersSection serverId={serverId} />

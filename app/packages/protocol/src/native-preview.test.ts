@@ -9,6 +9,7 @@ import {
   NativePreviewOpenedAnySchema,
   NativePreviewFrameSameSchema,
   NativePreviewInputAckSchema,
+  NativePreviewInputSchema,
   NativePreviewFrameSchema,
   NATIVE_PREVIEW_CHANNEL_VERSION,
   NATIVE_PREVIEW_FRAME_CHUNK_BYTES,
@@ -40,6 +41,32 @@ test("native channel is explicitly versioned and carries no executable or destin
     { grant: "developer" },
   ])
     expect(NativePreviewOpenSchema.safeParse({ ...open, ...change }).success).toBe(false);
+});
+
+test("native text keeps Unicode inside the bounded input envelope", () => {
+  for (const text of ["Hello", "你好", "café", "e\u0301", "👩🏽‍💻", "\uF700"]) {
+    expect(NativePreviewInputSchema.safeParse({ kind: "text", text }).success).toBe(true);
+  }
+  expect(NativePreviewInputSchema.safeParse({ kind: "text", text: "a".repeat(4096) }).success).toBe(
+    true,
+  );
+  expect(NativePreviewInputSchema.safeParse({ kind: "text", text: "a".repeat(4097) }).success).toBe(
+    false,
+  );
+  // 4096 UTF-16 units is also the tightest text that can reach 12 KiB UTF-8.
+  expect(
+    NativePreviewInputSchema.safeParse({ kind: "text", text: "你".repeat(4096) }).success,
+  ).toBe(true);
+  expect(
+    NativePreviewInputSchema.safeParse({ kind: "text", text: "😀".repeat(2048) }).success,
+  ).toBe(true);
+  expect(
+    NativePreviewInputSchema.safeParse({ kind: "text", text: "你".repeat(4097) }).success,
+  ).toBe(false);
+  expect(
+    NativePreviewInputSchema.safeParse({ kind: "text", text: "😀".repeat(2049) }).success,
+  ).toBe(false);
+  expect(NativePreviewInputSchema.safeParse({ kind: "text", text: "\ud800" }).success).toBe(false);
 });
 
 test("native replies require versioned admission and complete replay bindings", () => {

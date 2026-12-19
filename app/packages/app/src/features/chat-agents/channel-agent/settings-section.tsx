@@ -18,6 +18,7 @@ import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";
 import { SelectField } from "@/components/ui/select-field";
 import { ChannelBotFields } from "./bot-fields";
+import { ChannelRoomsPanel } from "./rooms-panel";
 import { loadChannelBotChoices } from "./bot-choices";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
@@ -281,6 +282,7 @@ export function ChannelAgentSection({ serverId }: { serverId: string | null }) {
   return (
     <ConnectedChannelSettings
       key={serverId}
+      serverId={serverId}
       deps={deps}
       online={online}
       providerLabels={providerLabels}
@@ -289,10 +291,12 @@ export function ChannelAgentSection({ serverId }: { serverId: string | null }) {
 }
 
 function ConnectedChannelSettings({
+  serverId,
   deps,
   online,
   providerLabels,
 }: {
+  serverId: string | null;
   deps: ChannelSetupDependencies;
   online: boolean;
   providerLabels: Record<string, string>;
@@ -310,13 +314,17 @@ function ConnectedChannelSettings({
     model.setOnline(online);
     if (online) void model.refresh();
   }, [model, online]);
-  return <ChannelAgentSettingsForm model={model} providerLabels={providerLabels} />;
+  return (
+    <ChannelAgentSettingsForm serverId={serverId} model={model} providerLabels={providerLabels} />
+  );
 }
 
 export function ChannelAgentSettingsForm({
+  serverId = null,
   model,
   providerLabels,
 }: {
+  serverId?: string | null;
   model: ChannelSetupForm;
   providerLabels?: Record<string, string>;
 }) {
@@ -377,6 +385,7 @@ export function ChannelAgentSettingsForm({
       {state.connections.map((connection) => (
         <SavedChannelConnection
           key={connection.connectionId}
+          serverId={serverId}
           connection={connection}
           model={model}
         />
@@ -405,9 +414,11 @@ export function ChannelAgentSettingsForm({
 }
 
 function SavedChannelConnection({
+  serverId,
   connection,
   model,
 }: {
+  serverId: string | null;
   connection: ChannelAgentConnectionStatus;
   model: ChannelSetupForm;
 }) {
@@ -473,6 +484,9 @@ function SavedChannelConnection({
           </Button>
         </View>
       </SettingsRow>
+      {serverId ? (
+        <ChannelRoomsPanel serverId={serverId} connection={connection} disabled={disabled} />
+      ) : null}
       {pairingEnabled ? (
         <SettingsRow
           label={channelPlatformName(connection.platform) + " pairing requests"}

@@ -429,8 +429,8 @@ describe("checkForAppUpdate", () => {
     nativeUpdater.emit("before-quit-for-update");
     await expect(restartInstall).resolves.toEqual({ started: true });
 
-    // Quit-time install (isForceRunAfter: false) returns immediately so
-    // quit-lifecycle owns its separate handoff deadline.
+    // A no-relaunch install (isForceRunAfter: false) returns immediately so the
+    // caller's quit lifecycle owns its separate handoff deadline.
     await expect(
       runElectronQuitAndInstall({
         platform: "darwin",

@@ -54,6 +54,14 @@ export const PrincipalSchema = z.object({
    * COMPAT(deviceConnectedAccounts): added in v0.2.7. An older daemon drops the field.
    */
   connectedAccounts: z.boolean().optional(),
+  /**
+   * Marks a stored Owner permission list as chosen explicitly after `permissions.manage`
+   * existed, so startup projection never backfills that permission into a list the owner
+   * narrowed. Absent on records from earlier versions.
+   *
+   * COMPAT(permissionsManage): added in v0.2.7. An older daemon drops the field.
+   */
+  permissionSetExplicit: z.literal(true).optional(),
   // Account this principal was enrolled through, when it was. Optional so pairing
   // storage written by an older daemon still parses; a manually paired owner has
   // no account link and is never retired by an account switch.

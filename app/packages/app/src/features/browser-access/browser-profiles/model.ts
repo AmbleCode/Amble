@@ -1,6 +1,7 @@
 import {
   BrowserProfilesError,
   type BrowserIdentity,
+  type BrowserProfileColor,
   type BrowserProfilesBridge,
   type BrowserProfilesData,
   type BrowserProfilesRequest,
@@ -64,6 +65,8 @@ export interface BrowserProfilesFormState {
   profiles: BrowserIdentity[];
   selectedId: string;
   name: string;
+  /** Selected identity colour for the open create or edit form. */
+  color: BrowserProfileColor | null;
   /** Bumped when the name field is cleared after a successful create/clone. */
   nameKey: number;
   loading: boolean;
@@ -89,6 +92,7 @@ export function openBrowserProfilesForm(
     profiles: [],
     selectedId: initialProfileId,
     name: "",
+    color: null,
     nameKey: 0,
     loading: true,
     busy: false,
@@ -159,6 +163,9 @@ export function openBrowserProfilesForm(
     setName(name: string) {
       publish({ name });
     },
+    setColor(color: BrowserProfileColor | null) {
+      publish({ color });
+    },
     selectProfile(selectedId: string) {
       revision++;
       publish({ selectedId, review: null, domains: [], error: null, status: null });
@@ -177,12 +184,18 @@ export function openBrowserProfilesForm(
     create() {
       return run(async () => {
         const name = state.name;
-        const data = await requestBrowserProfiles(bridge, { action: "create", name });
+        const color = state.color;
+        const data = await requestBrowserProfiles(bridge, {
+          action: "create",
+          name,
+          ...(color ? { color } : {}),
+        });
         if (data.kind !== "profile") throw new Error("Unexpected response");
         revision++;
         publish({
           selectedId: data.profile.id,
           name: "",
+          color: null,
           nameKey: state.nameKey + 1,
           status: `Created ${data.profile.name}.`,
           review: null,
@@ -194,10 +207,12 @@ export function openBrowserProfilesForm(
     rename() {
       return run(async () => {
         const selectedId = state.selectedId;
+        const color = state.color;
         const data = await requestBrowserProfiles(bridge, {
           action: "rename",
           profileId: selectedId,
           name: state.name,
+          ...(color ? { color } : {}),
         });
         if (data.kind !== "profile") throw new Error("Unexpected response");
         publish({ status: `Renamed ${data.profile.name}.` });

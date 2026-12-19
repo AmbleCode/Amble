@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   OmpRuntime,
   OmpRuntimeLaunch,
@@ -11,6 +12,8 @@ import type {
   OmpRpcHostToolResult,
   OmpRpcHostToolUpdate,
   OmpAgentMessage,
+  OmpEventFilter,
+  OmpEventFilterResult,
   OmpModel,
   OmpPromptAck,
   OmpRpcSlashCommand,
@@ -157,6 +160,9 @@ export class FakeOmpSession implements OmpRuntimeSession {
   readonly compactRequests: Array<{ customInstructions?: string }> = [];
   readonly setAutoCompactionRequests: boolean[] = [];
   readonly subagentSubscriptionRequests: FakeOmpSubagentSubscriptionLevel[] = [];
+  readonly eventFilterRequests: OmpEventFilter[] = [];
+  eventFilterResult: OmpEventFilterResult = { events: null, messageUpdates: "delta" };
+  eventFilterError: Error | null = null;
   readonly subagentMessageRequests: FakeOmpSubagentMessagesSelector[] = [];
   readonly setModelRequests: Array<{ provider: string; modelId: string }> = [];
   readonly setThinkingLevelRequests: OmpThinkingLevel[] = [];
@@ -212,6 +218,7 @@ export class FakeOmpSession implements OmpRuntimeSession {
   private readonly hostToolResultWaiters: Array<(result: OmpRpcHostToolResult) => void> = [];
   private readonly promptWaiters: Array<() => void> = [];
   private readonly subscriptionWaiters: Array<{ count: number; resolve: () => void }> = [];
+  private readonly eventFilterWaiters: Array<{ count: number; resolve: () => void }> = [];
   private readonly subagentMessageResults = new Map<string, FakeOmpSubagentMessagesResult[]>();
   private nextHeldPrompt: { promise: Promise<void>; reject: (error: Error) => void } | null = null;
   private activeHeldPrompt: { promise: Promise<void>; reject: (error: Error) => void } | null =
@@ -420,6 +427,25 @@ export class FakeOmpSession implements OmpRuntimeSession {
   waitForSubagentSubscriptions(count: number): Promise<void> {
     if (this.subagentSubscriptionRequests.length >= count) return Promise.resolve();
     return new Promise((resolve) => this.subscriptionWaiters.push({ count, resolve }));
+  }
+
+  async setEventFilter(filter: OmpEventFilter): Promise<OmpEventFilterResult> {
+    this.eventFilterRequests.push(filter);
+    for (const waiter of this.eventFilterWaiters.splice(0)) {
+      if (this.eventFilterRequests.length >= waiter.count) waiter.resolve();
+      else this.eventFilterWaiters.push(waiter);
+    }
+    if (this.eventFilterError) {
+      throw this.eventFilterError;
+    }
+    return this.eventFilterResult;
+  }
+
+  waitForEventFilters(count: number): Promise<void> {
+    if (this.eventFilterRequests.length >= count) return Promise.resolve();
+    const { promise, resolve } = Promise.withResolvers<void>();
+    this.eventFilterWaiters.push({ count, resolve });
+    return promise;
   }
 
   async setHostTools(tools: OmpRpcHostToolDefinition[]): Promise<string[]> {

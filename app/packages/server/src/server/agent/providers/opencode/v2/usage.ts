@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ModelRef, OpenCodeEvent, SessionInfo, TokenUsageInfo } from "@opencode/client";
 import type { AgentStreamEvent } from "../../../agent-sdk-types.js";
 import type { V2Api } from "./api.js";
@@ -21,8 +22,9 @@ export class SessionUsage {
   private reports: Promise<void> = Promise.resolve();
   constructor(private readonly options: UsageOptions) {}
   observe(event: OpenCodeEvent) {
-    if (event.type !== "session.step.ended") return;
+    if (event.type !== "session.step.ended" && event.type !== "session.step.failed") return;
     const { tokens } = event.data;
+    if (!tokens) return;
     // Reports stay in step order while a model's context limit is still being looked up.
     this.reports = this.reports
       .then(() => this.report(tokens))
@@ -30,7 +32,13 @@ export class SessionUsage {
   }
   private async report(tokens: TokenUsageInfo) {
     const model = this.options.info().model;
-    const contextWindowMaxTokens = model ? await this.contextLimit(model) : undefined;
+    // A missing limit must not discard the step's observed token counts.
+    const contextWindowMaxTokens = model
+      ? await this.contextLimit(model).catch((error: unknown) => {
+          this.options.reportError(error);
+          return undefined;
+        })
+      : undefined;
     this.options.emit({
       type: "usage_updated",
       provider: "opencode",

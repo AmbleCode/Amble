@@ -22,15 +22,19 @@ on:
         type: boolean
         default: true
       home_widgets:
-        description: Include the iPhone home screen widgets and reply Live Activity in the iOS build
+        description: Include the iPhone home screen widgets and reply Live Activity in the iOS build (a version bump on main always includes them)
         type: boolean
-        default: false
+        default: true
       android_key_only:
         description: Only open the Android release key with the stored inputs; build, sign and upload nothing
         type: boolean
         default: false
       android_only:
         description: Release Android only; no iOS build, TestFlight or store submission
+        type: boolean
+        default: false
+      skip_ios_review:
+        description: Keep iOS on TestFlight without submitting to App Review
         type: boolean
         default: false
 
@@ -193,8 +197,14 @@ jobs:
       # Read by prebuild, signing, configure and both iOS checks. On for a version bump, because the
       # App Store app has had the Watch app since 0.2.5; a run by hand can turn it off.
       LYRE_WATCH_COMPANION: ${{ (github.event_name == 'push' || inputs.watch_companion) && '1' || '' }}
-      # Read by prebuild, signing, configure and both iOS checks. Empty unless asked for by hand.
-      LYRE_WIDGETS: ${{ inputs.home_widgets && '1' || '' }}
+      # Read by prebuild, signing, configure and both iOS checks. On for a version bump, because
+      # the App Store app ships the widgets and Live Activity; a run by hand can turn them off.
+      LYRE_WIDGETS: ${{ (github.event_name == 'push' || inputs.home_widgets) && '1' || '' }}
+      # Siri "Call a Bot" intent (plain app voice call). CallKit and the voip/audio background modes
+      # stay off: App Review may refuse them under 2.5.4, and CallKit is unavailable in China's store.
+      LYRE_BOT_CALLS: '1'
+      # Text, links, images and files shared into Amble from other apps.
+      LYRE_SHARE_IN: '1'
       # Xcode 27.2 is pinned; the repository variable can select another installed compiler.
       # The iPhoneOS SDK gates below are mandatory either way.
       AMBLE_IOS_DEVELOPER_DIR: ${{ vars.AMBLE_IOS_DEVELOPER_DIR || '/Applications/Xcode_27.2.app/Contents/Developer' }}
@@ -241,7 +251,8 @@ jobs:
           IOS_APP_STORE_PROFILE_BASE64: ${{ secrets.IOS_APP_STORE_PROFILE_BASE64 }}
           IOS_WATCH_APP_STORE_PROFILE_BASE64: ${{ env.LYRE_WATCH_COMPANION == '1' && secrets.IOS_WATCH_APP_STORE_PROFILE_BASE64 || '' }}
           IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ env.LYRE_WATCH_COMPANION == '1' && secrets.IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}
-          IOS_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ inputs.home_widgets && secrets.IOS_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}
+          IOS_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ (github.event_name == 'push' || inputs.home_widgets) && secrets.IOS_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}
+          IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64: ${{ env.LYRE_SHARE_IN == '1' && secrets.IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64 || '' }}
         run: python3 scripts/apple-signing.py install
       - name: Install the locked CocoaPods toolchain outside source
         run: |
@@ -302,6 +313,10 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/amble-ios-derived" \
             -archivePath "$RUNNER_TEMP/Amble.xcarchive" -jobs 4 \
             ENTRY_FILE="$app_root/index.ts" archive > "$EVIDENCE/archive.log" 2>&1
+          # Expo FileSystem resolves shared containers from the entitlement baked into this provider.
+          grep -qE '"appGroups":[[:space:]]*\[[^]]*"group\.net\.lyrestudio\.lyre"' \
+            "$app_root/ios/Pods/Target Support Files/Pods-Amble/ExpoModulesProvider.swift" ||
+            { echo "The archived app's Expo modules provider is missing the Amble App Group."; exit 1; }
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Amble.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/amble-apple-signing/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/amble-ios-export" > "$EVIDENCE/export.log" 2>&1
@@ -519,11 +534,12 @@ jobs:
         run: |
           test "$NOTES" = true ||
             { echo "Add release/notes/$VERSION.md (first line '# Version $VERSION') and run this workflow again."; exit 1; }
-      # Off unless the repository variable IOS_APP_REVIEW is 'submit': ios-submit writes the English
-      # release notes into What's New in every App Store language, replacing the translations.
-      # Otherwise iOS stays on TestFlight and is submitted by hand in App Store Connect.
+      # Off unless the repository variable IOS_APP_REVIEW is 'submit' and the dispatch did not skip
+      # it: ios-submit writes the English release notes into TestFlight and the en-US App Store
+      # localization, leaving other App Store translations alone. Otherwise iOS stays on TestFlight
+      # and is submitted by hand in App Store Connect.
       - name: Submit the TestFlight build for App Review
-        if: vars.IOS_APP_REVIEW == 'submit'
+        if: vars.IOS_APP_REVIEW == 'submit' && inputs.skip_ios_review != true
         env:
           ASC_API_KEY_BASE64: ${{ secrets.ASC_API_KEY_BASE64 }}
           ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}

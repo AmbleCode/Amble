@@ -2,7 +2,7 @@
 // in this browser's local database and copied to the person's own computers that keep a pet
 // library, so their other devices show it too (never bundled, never sent to another service). They
 // are the person's own responsibility for licence, and only the web and desktop renderer can draw
-// them. With no copy reachable, a bot that chose one shows its normal character.
+// them. With no copy reachable, a bot that chose one shows its default ball.
 import { FRAME_H, FRAME_W } from "./pet-sheet";
 
 export const CUSTOM_CHOICE_PREFIX = "mypet:";

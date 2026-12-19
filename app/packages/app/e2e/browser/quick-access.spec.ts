@@ -138,12 +138,16 @@ test("the keyboard reaches every bar control in order and keeps focus on the acc
   await expect(page.getByTestId("sidebar-account-menu")).toBeFocused();
 });
 
-test("with no projects, the Projects page is still reachable from the account menu", async ({
+test("with no projects, the Projects page is reachable from the bar, not repeated in the menu", async ({
   page,
 }) => {
   await gotoAppShell(page);
   await openAccountMenu(page);
-  await page.getByTestId("quick-access-account-menu").getByTestId("sidebar-library").click();
+  await expect(
+    page.getByTestId("quick-access-account-menu").getByTestId("sidebar-library"),
+  ).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByTestId("quick-access-library").click();
   await expect(page).toHaveURL(/\/open-project$/);
 });
 
@@ -194,8 +198,8 @@ test("the bar gives way to the phone navigation below the breakpoint", async ({ 
   await expect(bar).toBeVisible();
 });
 
-// Settings > Sidebar on a wide window: a row switched off leaves the bar, and the account menu keeps
-// the destinations the bar gives no button of their own, in the saved order.
+// Settings > Sidebar on a wide window: a row switched off leaves the bar, and the account menu lists
+// it instead, in the saved order.
 test("hiding rows takes them off the bar; the account menu keeps its destinations in order", async ({
   page,
 }) => {

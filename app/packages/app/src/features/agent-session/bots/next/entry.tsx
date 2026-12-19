@@ -19,9 +19,8 @@ import {
 import { useSessionStore } from "@/stores/session-store";
 import { resolveBotsSurfaceServerId } from "../computer";
 import { dotsRepository as repository } from "../device-store";
-import { ChordsExtensionEnvironment, ChordsTheme } from "../extensions/index";
+import { BotsStyleScope } from "../style-scope";
 import { readSharedLocation, sharedNavigation } from "../kit/compat/expo-router";
-import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { NextBotsHostSync } from "./host-sync-mount";
 import { LookPreferenceProvider, PetLibraryHosts, useHostLookPreference } from "../pets";
 import { NotificationAvatarCopies } from "../notification-avatar-copies";
@@ -207,47 +206,33 @@ export function NextBotsScreen() {
   const linkedPage = link?.kind === "bots" && "spaceId" in link.location ? link.location : null;
 
   const showBotsSettings = useCallback(() => appRouter.push("/settings/bots"), []);
-  // Extension slots (`chords-v1`) and their theme.
-  const themeScope = useMemo(
-    () => ({
-      access: "allowed" as const,
-      visible,
-      serverId: lookHost,
-      selection: {},
-    }),
-    [lookHost, visible],
-  );
   return (
-    <ChordsExtensionEnvironment access="allowed" visible={visible}>
-      <ChordsTheme scope={themeScope}>
-        <HostBotLookProvider host={lookHost} active={visible}>
-          <LookPreferenceProvider preference={lookPreference}>
-            <PetLibraryHosts />
-            <NotificationAvatarCopies dots={snapshot.data.dots} ready={snapshot.ready} />
-            <NextBotsHostSync />
-            <BotsSafeArea>
-              <BotsSaveRecovery
-                snapshot={snapshot}
-                retry={recovery.retry}
-                copyBackup={recovery.copyBackup}
-                reloadSaved={recovery.reloadSaved}
-              />
-              <SharedScreenTheme>
-                <BotsFrame
-                  data={snapshot.data}
-                  hostId={serverId}
-                  loading={loading}
-                  hosts={createHosts}
-                  linkedBotId={linkedBot}
-                  linkedPage={linkedPage}
-                  linkedChat={linkedChat}
-                  showBotsSettings={showBotsSettings}
-                />
-              </SharedScreenTheme>
-            </BotsSafeArea>
-          </LookPreferenceProvider>
-        </HostBotLookProvider>
-      </ChordsTheme>
-    </ChordsExtensionEnvironment>
+    <BotsStyleScope access="allowed" visible={visible} serverId={lookHost}>
+      <HostBotLookProvider host={lookHost} active={visible}>
+        <LookPreferenceProvider preference={lookPreference}>
+          <PetLibraryHosts />
+          <NotificationAvatarCopies dots={snapshot.data.dots} ready={snapshot.ready} />
+          <NextBotsHostSync />
+          <BotsSafeArea>
+            <BotsSaveRecovery
+              snapshot={snapshot}
+              retry={recovery.retry}
+              copyBackup={recovery.copyBackup}
+              reloadSaved={recovery.reloadSaved}
+            />
+            <BotsFrame
+              data={snapshot.data}
+              hostId={serverId}
+              loading={loading}
+              hosts={createHosts}
+              linkedBotId={linkedBot}
+              linkedPage={linkedPage}
+              linkedChat={linkedChat}
+              showBotsSettings={showBotsSettings}
+            />
+          </BotsSafeArea>
+        </LookPreferenceProvider>
+      </HostBotLookProvider>
+    </BotsStyleScope>
   );
 }

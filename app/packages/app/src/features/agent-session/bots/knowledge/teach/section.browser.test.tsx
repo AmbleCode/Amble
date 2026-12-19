@@ -288,3 +288,12 @@ test("renders nothing without a staging port, such as where the Owner composer i
   const { container } = await mount(1440, "light", { addContext: undefined });
   expect(container.textContent).not.toContain("Teach this Bot");
 });
+
+test("every teaching choice stays on screen on a small phone", async () => {
+  await mount(320, "light");
+  await expect.element(page.getByText("An instruction", { exact: true })).toBeVisible();
+  for (const choice of ["Let the Bot decide", "A fact", "A skill", "An instruction"]) {
+    const box = page.getByText(choice, { exact: true }).element().getBoundingClientRect();
+    expect(box.right).toBeLessThanOrEqual(312);
+  }
+});

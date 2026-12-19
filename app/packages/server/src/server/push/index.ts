@@ -1,15 +1,18 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isWorkspaceNotificationMuted } from "@getpaseo/protocol/workspace-notifications";
+import { isAgentNotificationMuted } from "@getpaseo/protocol/agent-notifications";
 import type pino from "pino";
 import {
   normalizeNotificationPreferences,
+  normalizeQuietHours,
   shouldDeliverNotification,
   type NotificationKind,
   type NotificationPreferences,
   type NotificationPreferencesInput,
+  type QuietHours,
 } from "@getpaseo/protocol/notification-preferences";
 
-import { PushService, type PushPayload } from "./push-service.js";
+import { PushService, type PushDeliverySummary, type PushPayload } from "./push-service.js";
 import { PushTokenStore, type PushTokenSubscription } from "./token-store.js";
 import type { PushSubscriberIdentity } from "./token-store.js";
 import { shouldDeliverNotification as shouldDeliverForMode } from "@getpaseo/protocol/agent-attention-notification";
@@ -26,6 +29,11 @@ import {
   isActiveDeviceFirstKind,
   pushDeviceKey,
 } from "./active-device-first.js";
+import type { ScheduleRunPushOutcome } from "@getpaseo/protocol/schedule/types";
+
+export type PushSendOutcome = ScheduleRunPushOutcome & {
+  devices?: Readonly<Record<string, number>>;
+};
 
 export type { PushPayload };
 export {
@@ -77,6 +85,8 @@ export interface PushNotificationCoordination {
 
 export interface PushNotifications {
   dispose(): void;
+  /** The quiet-hours range an active device set, or null when none is configured. */
+  quietHours(): QuietHours | null;
   renew(
     token: string,
     preferences?: NotificationPreferencesInput,
@@ -89,10 +99,17 @@ export interface PushNotifications {
     kind?: NotificationKind,
     sources?: readonly PromptNotificationSource[],
     options?: PushSendOptions,
-  ): Promise<void>;
+  ): Promise<PushSendOutcome>;
 }
 
-export type PushNotificationSender = Pick<PushNotifications, "send">;
+export interface PushNotificationSender {
+  send(
+    payload: PushPayload,
+    kind?: NotificationKind,
+    sources?: readonly PromptNotificationSource[],
+    options?: PushSendOptions,
+  ): Promise<PushSendOutcome | void>;
+}
 
 function agentHoldKey(payload: PushPayload): string | null {
   const agentId = payload.data?.agentId;
@@ -102,12 +119,13 @@ function agentHoldKey(payload: PushPayload): string | null {
 function allowedByPreferences(
   stored: NotificationPreferences | undefined,
   kind: NotificationKind | undefined,
+  nowMs: number,
 ): boolean {
   const preferences =
     stored !== undefined
       ? normalizeNotificationPreferences(stored)
       : LEGACY_PUSH_NOTIFICATION_PREFERENCES;
-  return kind ? shouldDeliverNotification(preferences, kind) : preferences.enabled;
+  return kind ? shouldDeliverNotification(preferences, kind, new Date(nowMs)) : preferences.enabled;
 }
 
 function subscriptionAllowed(
@@ -118,7 +136,7 @@ function subscriptionAllowed(
   nowMs: number,
 ): boolean {
   return (
-    allowedByPreferences(subscriber.preferences, kind) &&
+    allowedByPreferences(subscriber.preferences, kind, nowMs) &&
     shouldDeliverForMode(
       subscriber.mode ?? "all",
       isOwnPrompt(sources, subscriber.principalId ?? "", subscriber.clientId ?? ""),
@@ -127,7 +145,8 @@ function subscriptionAllowed(
       subscriber.workspaceNotificationMutes,
       payload.data?.workspaceId,
       nowMs,
-    )
+    ) &&
+    !isAgentNotificationMuted(subscriber.agentNotificationMutes, payload.data?.agentId, nowMs)
   );
 }
 
@@ -152,6 +171,27 @@ function partitionSubscribers(
     else other.push(subscriber);
   }
   return { active, other };
+}
+
+function outcomeKind(summary: PushDeliverySummary): PushSendOutcome["outcome"] {
+  if (summary.delivered) return "delivered";
+  if (summary.uncertain) return "uncertain";
+  if (summary.muted) return "muted";
+  return summary.failed ? "failed" : "muted";
+}
+
+function outcomeFromSummary(summary: PushDeliverySummary): PushSendOutcome {
+  const devices: Record<string, number> = {};
+  if (summary.delivered) devices.delivered = summary.delivered;
+  if (summary.muted) devices.muted = summary.muted;
+  if (summary.failed) devices.failed = summary.failed;
+  if (summary.uncertain) devices.uncertain = summary.uncertain;
+  const outcome = outcomeKind(summary);
+  const reason =
+    outcome === "delivered"
+      ? undefined
+      : (summary.reason ?? (outcome === "muted" ? "notifications_off" : undefined));
+  return reason ? { outcome, reason, devices } : { outcome, devices };
 }
 
 export function createPushNotifications(
@@ -209,21 +249,31 @@ export function createPushNotifications(
     payload: PushPayload,
     kind: NotificationKind | undefined,
     sources: readonly PromptNotificationSource[],
-  ): Promise<void> => {
-    if (subscribers.length === 0 || disposed) return;
+  ): Promise<PushSendOutcome> => {
+    if (subscribers.length === 0 || disposed)
+      return {
+        outcome: disposed ? "uncertain" : "muted",
+        reason: disposed ? "host_stopped" : "notifications_off",
+      };
     const tokens = subscribers.map(({ token }) => token);
     options.logger.info({ tokenCount: tokens.length, kind }, "Sending push notification");
     const counting = pushBadges(subscribers, options.countAppBadge, () =>
       options.logger.warn({ category: "app_badge" }, "App icon number unavailable"),
     );
     const badges = counting && (await counting);
-    if (counting && disposed) return;
+    if (counting && disposed) return { outcome: "uncertain", reason: "host_stopped" };
     if (options.deliver) {
       await options.deliver(tokens, payload, badges);
-      return;
+      return { outcome: "delivered", devices: { delivered: tokens.length } };
     }
     const identities = new Map(subscribers.map((subscriber) => [subscriber.token, subscriber]));
-    await service.sendPush(
+    const sounds = new Map(
+      subscribers.map((subscriber) => [
+        subscriber.token,
+        subscriber.notificationSound ?? ("system" as const),
+      ]),
+    );
+    const summary = await service.sendPush(
       tokens,
       payload,
       () =>
@@ -240,7 +290,9 @@ export function createPushNotifications(
             .map(({ token }) => token),
         ),
       badges,
+      sounds,
     );
+    return outcomeFromSummary(summary);
   };
 
   const isActiveFirstEnabled = async (kind: NotificationKind | undefined): Promise<boolean> => {
@@ -316,6 +368,13 @@ export function createPushNotifications(
       for (const entry of pendingDelays) cancelDelay(entry);
       service.dispose();
     },
+    quietHours() {
+      for (const subscriber of store.getActiveSubscribers()) {
+        const range = normalizeQuietHours(subscriber.preferences?.quietHours);
+        if (range) return range;
+      }
+      return null;
+    },
     renew(token, preferences, subscriber) {
       store.renewToken(token, preferences, subscriber);
     },
@@ -326,7 +385,7 @@ export function createPushNotifications(
       store.revokePrincipal(principalId);
     },
     async send(payload, kind, sources = [], sendOptions) {
-      if (disposed) return;
+      if (disposed) return { outcome: "uncertain", reason: "host_stopped" };
       const holdKey = agentHoldKey(payload);
       cancelDelaysForAgent(holdKey);
       const skippedDevices = sendOptions?.alreadyNotifiedDevices ?? [];
@@ -334,11 +393,16 @@ export function createPushNotifications(
       const subscribers = eligibleSubscribers(payload, kind, sources).filter(
         (subscriber) => !isSkippedSubscriber(subscriber, skipped),
       );
-      if (subscribers.length === 0) return;
+      if (subscribers.length === 0) {
+        return {
+          outcome: "muted",
+          reason:
+            store.getActiveSubscribers().length === 0 ? "no_paired_device" : "notifications_off",
+        };
+      }
 
       if (!(await isActiveFirstEnabled(kind))) {
-        await deliverSubscribers(subscribers, payload, kind, sources);
-        return;
+        return deliverSubscribers(subscribers, payload, kind, sources);
       }
 
       const activeDevices = await readActiveDevices(now());
@@ -350,13 +414,14 @@ export function createPushNotifications(
         other.length === 0 ||
         (active.length === 0 && skippedDevices.length === 0)
       ) {
-        await deliverSubscribers(subscribers, payload, kind, sources);
-        return;
+        return deliverSubscribers(subscribers, payload, kind, sources);
       }
 
-      await deliverSubscribers(active, payload, kind, sources);
-      if (disposed || other.length === 0) return;
+      const immediate = await deliverSubscribers(active, payload, kind, sources);
+      if (disposed || other.length === 0) return immediate;
       scheduleDelayed({ holdKey, subscribers: other, payload, kind, sources });
+      if (immediate.outcome === "delivered") return immediate;
+      return { ...immediate, outcome: "pending" };
     },
   };
 }

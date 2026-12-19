@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Gift } from "lucide-react-native";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { View } from "react-native";
@@ -69,6 +70,7 @@ export function UpdateCalloutSource() {
     isInstalling,
   } = useDesktopAppUpdater();
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const autoInstallAttemptedVersionRef = useRef<string | null>(null);
 
   const install = useStableEvent(() => {
     void installUpdate();
@@ -91,6 +93,30 @@ export function UpdateCalloutSource() {
       }
     };
   }, [isDesktopApp, isLoadingSettings, updateMode, checkForUpdates]);
+
+  // Auto mode updates without waiting for a click. The attempted-version guard
+  // stops a failed installer from retrying in a loop; switching modes or
+  // restarting the app allows a fresh attempt.
+  useEffect(() => {
+    if (!isDesktopApp || isLoadingSettings || updateMode !== "automatic") {
+      autoInstallAttemptedVersionRef.current = null;
+      return;
+    }
+    if (status !== "available" || isInstalling) return;
+    if (availableUpdate?.readyToInstall !== true) return;
+    const version = availableUpdate.latestVersion ?? "unknown";
+    if (autoInstallAttemptedVersionRef.current === version) return;
+    autoInstallAttemptedVersionRef.current = version;
+    void installUpdate();
+  }, [
+    availableUpdate,
+    installUpdate,
+    isDesktopApp,
+    isLoadingSettings,
+    isInstalling,
+    status,
+    updateMode,
+  ]);
 
   useEffect(() => {
     const descriptor = resolveUpdateCalloutDescriptor({

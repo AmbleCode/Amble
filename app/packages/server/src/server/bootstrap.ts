@@ -62,6 +62,14 @@ import {
   createA2AService,
   DEFAULT_A2A_PROVIDER,
 } from "../features/chat-agents/a2a-channel/index.js";
+import {
+  createExternalConnectorRoutes,
+  createExternalConnectorWellKnownRoutes,
+} from "../features/agent-session/bots/external-connector/http.js";
+import {
+  ExternalConnectorService,
+  type ExternalConnectorService as ExternalConnectorServiceType,
+} from "../features/agent-session/bots/external-connector/service.js";
 import { ChannelPromptBroker } from "../features/chat-agents/channel-prompts/index.js";
 import { createChatPlatformTransportFactory } from "../integrations/chat-platforms/index.js";
 import {
@@ -162,6 +170,7 @@ import {
   createComputerUseRoutes,
   createBotComputerAccess,
   listBotComputerChoices,
+  TalkService,
   type AppAccessEvent,
 } from "../features/safety/computer-use/index.js";
 import {
@@ -258,10 +267,19 @@ import {
   handleSitePromptResponse,
 } from "../features/browser-access/site-logins/index.js";
 import {
+  CheckoutVault,
+  createCheckoutPromptBridge,
+  createCheckoutVaultStore,
+  createClaimLedger,
+  handleCheckoutPromptResponse,
+} from "../features/browser-access/checkout-vault/index.js";
+import {
   PasswordManagers,
   PasswordManagerService,
   createNodeExec,
 } from "../features/browser-access/password-managers/index.js";
+import { HostRequestTrust } from "../features/safety/request-trust/index.js";
+import { ProactiveNudges } from "../features/work-tracking/proactive-nudges/index.js";
 import { createKeyBroker } from "../features/connections/api-keys/index.js";
 import {
   createShareStore,
@@ -347,15 +365,13 @@ import {
 } from "../features/models/remote-models/index.js";
 import { toStoredAgentRecord } from "./agent/agent-projections.js";
 import { SentAttachmentArchive } from "./agent/sent-attachment-archive.js";
+import { readUploadedImageFile } from "./file-upload/index.js";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { toNodeHandler } from "@modelcontextprotocol/node";
 import type { Logger } from "pino";
 import { migrateLegacyBotsData } from "../features/agent-session/bots/legacy-data-migration.js";
 import { createBotsComposition } from "../features/agent-session/bots/composition/index.js";
-import {
-  agentsAtWork,
-  moveBotFoldersAtStartup,
-} from "../features/agent-session/bots/folder-move/index.js";
+import { moveBotFoldersAtStartup } from "../features/agent-session/bots/folder-move/index.js";
 import { createHostMessageReactions } from "../features/agent-session/message-reactions/index.js";
 import {
   chatArtifactsSchema,
@@ -523,6 +539,7 @@ import {
 } from "../features/browser-access/press-guard/index.js";
 import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
 import { BrowserToolsBroker, DEFAULT_MAX_TABS_PER_WORKSPACE } from "./browser-tools/broker.js";
+import { CrossHostComputerBroker } from "../features/cross-host/work-on-this-computer/index.js";
 import { DaemonConfigBrowserToolsPolicy } from "./browser-tools/policy.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 import { resolveWorkspaceIdForPath } from "./resolve-workspace-id-for-path.js";
@@ -536,13 +553,14 @@ import { WorkspaceArchiveOperations } from "./workspace-archive-operations.js";
 import { setupAutoArchiveOnMerge } from "./auto-archive-on-merge/index.js";
 import { wrapSessionMessage, type SessionOutboundMessage } from "./messages.js";
 import type { TerminalManager } from "../terminal/terminal-manager.js";
-import { startWorkerTerminalManager } from "../terminal/worker-terminal-manager.js";
+import { createConfiguredTerminalManager } from "../terminal/terminal-manager-factory.js";
 import { withTerminalCreateHook } from "../terminal/terminal-create-hook.js";
 import { applyTerminalAgentHookSetting } from "../terminal/agent-hooks/terminal-agent-hook-setting.js";
 import { daemonKeyFingerprint, loadOrCreateDaemonKeyPair } from "./daemon-keypair.js";
 import { createRelayRuntime, type RelayRuntime } from "./relay-runtime.js";
 import { admitSecuredRelaySocket } from "./websocket/secure-relay-ingress.js";
 import type { PushNotifications, PushNotificationSender } from "./push/index.js";
+import { VoipRingService, type VoipPushSender } from "./push/voip-ring.js";
 import { getOrCreateServerId } from "./server-id.js";
 import { createChatUnloadWork, type ChatUnloadWork } from "./chat-unload-work.js";
 import { resolveDaemonFoundationVersion, resolveDaemonVersion } from "./daemon-version.js";
@@ -771,6 +789,8 @@ export interface PaseoDaemonConfig {
   };
   autoArchiveAfterMerge?: boolean;
   enableTerminalAgentHooks?: boolean;
+  /** Absent means on. Off runs terminals in-process and closes them on every stop. */
+  terminalSurvival?: boolean;
   appendSystemPrompt?: string;
   terminalProfiles?: TerminalProfile[];
   agentProfiles?: AgentProfile[];
@@ -833,6 +853,8 @@ export interface PaseoDaemonConfig {
   log?: PersistedConfig["log"];
   onLifecycleIntent?: (intent: DaemonLifecycleIntent) => void;
   pushNotificationSender?: PushNotificationSender;
+  /** Relay-owned APNs sender for a Bot's incoming call push; absent: open apps ring only. */
+  voipPushSender?: VoipPushSender;
   pushNotifications?: PushNotifications;
   managedProcesses?: ManagedProcessRegistry;
   configReload?: {
@@ -1224,10 +1246,25 @@ async function assemblePaseoDaemon({
   // agent manager, which is built later; until then nothing can be asked and held presses are refused.
   let pressPrompts: PressPrompts | null = null;
   let isAgentRunning: (agentId: string) => boolean = () => false;
+  // Filled once the agent manager exists. Until then a held press always asks.
+  let requestTrust: HostRequestTrust | null = null;
   const browserPressGuard = new BrowserPressGuard({
     book: pressGuardBook,
     prompts: { ask: async (agentId, card) => pressPrompts?.ask(agentId, card) ?? null },
     isLive: (agentId) => isAgentRunning(agentId),
+    trust: {
+      check: async (input) => {
+        if (!requestTrust) return false;
+        const decision = await requestTrust.check(input.agentId, {
+          kind: input.kind,
+          site: input.probe.site,
+          label: input.probe.label,
+          url: input.probe.url,
+          ...(input.detail ? { detail: input.detail } : {}),
+        });
+        return decision.covered;
+      },
+    },
   });
   const browserToolsBroker = new BrowserToolsBroker({
     preferredHostKind: headlessBrowser.preferredHostKind,
@@ -1246,6 +1283,7 @@ async function assemblePaseoDaemon({
     },
   });
   const headlessBrowserHost = headlessBrowser.start(browserToolsBroker);
+  const workOnThisComputerBroker = new CrossHostComputerBroker();
   // Filled in once the listeners exist; a tunnel can only be asked for after that.
   let amblePorts: () => number[] = () => [];
   const tunnelManager = new TunnelManager({
@@ -1342,6 +1380,7 @@ async function assemblePaseoDaemon({
     agentRecords: () => ({ live: agentManager, saved: agentStorage }),
     logger,
   });
+  const computerUseTalk = new TalkService({ service: computerUse });
 
   const downloadTokenTtlMs = config.downloadTokenTtlMs ?? 60000;
 
@@ -1369,12 +1408,13 @@ async function assemblePaseoDaemon({
   let loopbackAgentEndpoint: LoopbackAgentEndpoint | null = null;
   let workspaceRegistry: FileBackedWorkspaceRegistry | null = null;
   const terminalManager = withTerminalCreateHook(
-    await startWorkerTerminalManager({
+    await createConfiguredTerminalManager({
       paseoHome: config.paseoHome,
       paseoVersion: daemonVersion,
       logger,
       getTerminalActivityUrl: () => loopbackAgentEndpoint?.getTerminalActivityUrl() ?? null,
       eagerLaunch: !dependencies.lazyTerminalWorker,
+      terminalSurvival: config.terminalSurvival,
     }),
     pluginRuntime,
   );
@@ -1545,6 +1585,9 @@ async function assemblePaseoDaemon({
 
   // Local, harmless, and token-gated; deliberately skips daemon auth.
   app.post("/api/terminal-activity", express.json(), handleTerminalActivityRequest);
+
+  let externalBotsService: ExternalConnectorServiceType | undefined;
+  app.use(createExternalConnectorWellKnownRoutes(() => externalBotsService));
 
   // Serve the bundled browser web UI when enabled. Mounted after host/CORS
   // handling, but before daemon bearer auth, so static app files load without
@@ -1752,6 +1795,12 @@ async function assemblePaseoDaemon({
     "/api/a2a",
     createA2ARoutes(() => a2aService),
   );
+  // External hosted-agent connector. Off by default; every route self-authenticates with a
+  // per-Bot connector token or OAuth token, and no daemon owner credential is accepted here.
+  app.use(
+    "/api/external-bots",
+    createExternalConnectorRoutes(() => externalBotsService),
+  );
   // Holds the owner account's bearer for the Cloud entitlement gate (Cloud is a Pro feature). It
   // used to double as the removed Amble AI lease holder; only the Cloud gate reads it now.
   const hostAccountAuthorization = createHostAccountAuthorization();
@@ -1894,6 +1943,12 @@ async function assemblePaseoDaemon({
         }),
       onBotSwitchedOff: (agentId) => computerUse.withdrawAgentAccess(agentId),
       saveSettings: (settings) => daemonConfigStore.saveComputerUse(settings),
+      talk: computerUseTalk,
+      remoteDesktop: {
+        enabled: () => daemonConfigStore.getAgentDesktopControl(),
+        available: () => streamEngineRegistry.nativeAgentInputAvailable(),
+        save: (enabled) => daemonConfigStore.saveAgentDesktopControl(enabled),
+      },
     }),
   );
   app.use(
@@ -2178,6 +2233,10 @@ async function assemblePaseoDaemon({
     sentAttachmentArchive: new SentAttachmentArchive(
       path.join(config.paseoHome, "sent-attachments"),
     ),
+    readUploadedImage: async (uploadedImage) =>
+      (await readUploadedImageFile({ paseoHome: config.paseoHome, uploadedImage })).bytes.toString(
+        "base64",
+      ),
     pluginLifecycle: pluginRuntime,
     pluginSessions: pluginRuntime,
     clients: initialAgentManagerState.clients,
@@ -2242,6 +2301,72 @@ async function assemblePaseoDaemon({
     },
     logger,
   });
+  requestTrust = new HostRequestTrust({
+    messages: async (agentId) => {
+      const page = await agentManager.fetchTimeline(agentId, { direction: "tail", limit: 200 });
+      return page.rows.flatMap((row) =>
+        row.item.type === "user_message" && !/^\s*<(paseo|amble|lyre)-/.test(row.item.text)
+          ? [{ text: row.item.text, at: row.timestamp }]
+          : [],
+      );
+    },
+    model: (agentId) => {
+      const agent = agentManager.getAgent(agentId);
+      const model = agent?.config.model ?? agent?.runtimeInfo?.model;
+      return agent && !agent.internal && model ? { provider: agent.provider, model } : null;
+    },
+    complete: async ({ provider, model, system, user, signal }) => {
+      const result = await completeSourceInference(
+        {
+          provider,
+          model,
+          signal,
+          input: {
+            tools: [],
+            messages: [
+              { role: "system", content: system },
+              { role: "user", content: user },
+            ],
+          },
+        },
+        createConfiguredSourceWorker({
+          providers: providerSnapshotManager,
+          store: daemonConfigStore,
+          owner: () => true,
+          assertAuthorized: () => assertCloudNewWork(),
+        }),
+      );
+      if (result.toolCalls?.length || !result.text) throw new Error("REQUEST_TRUST_NO_ANSWER");
+      return result.text;
+    },
+  });
+  const proactiveNudges = new ProactiveNudges({
+    home: config.paseoHome,
+    appendNotification: async (agentId, title, body) => {
+      await agentManager.appendTimelineItem(agentId, {
+        type: "notification",
+        level: "info",
+        message: `Nudge: ${title}\n${body}`,
+      });
+    },
+    quietHours: () => wsServer?.quietHours() ?? null,
+  });
+  agentManager.subscribe(
+    (event) => {
+      if (
+        event.type === "agent_stream" &&
+        event.event.type === "timeline" &&
+        event.event.item.type === "user_message" &&
+        !/^\s*<(paseo|amble|lyre)-/.test(event.event.item.text)
+      )
+        void proactiveNudges
+          .personSpoke(event.agentId, event.event.item.text)
+          .catch((error: unknown) =>
+            logger.warn({ err: error, agentId: event.agentId }, "Failed to record nudge reply"),
+          );
+    },
+    { replayState: false },
+  );
   const finishedSubagentCleanup = new FinishedSubagentCleanup({
     manager: agentManager,
     enabled: () => daemonConfigStore.get().autoArchiveFinishedSubagents === true,
@@ -2301,7 +2426,25 @@ async function assemblePaseoDaemon({
     },
     report: (agentId, err) => logger.error({ agentId, err }, "Agent restart recovery failed"),
   });
-  const atWorkWhenStopped = await agentsAtWork(agentStorage);
+  // Read before restart recovery closes running records: a cut-off turn still belongs in the
+  // notice and in the Bots folder move guard.
+  const atWorkRecords = (await agentStorage.listAll()).filter(
+    (record) =>
+      !record.archivedAt &&
+      (record.lastStatus === "running" || record.lastStatus === "initializing"),
+  );
+  const atWorkWhenStopped = new Set(atWorkRecords.map((record) => record.id));
+  const restartRecoveryNotice =
+    atWorkRecords.length > 0
+      ? {
+          recoveredAt: new Date().toISOString(),
+          total: atWorkRecords.length,
+          agents: atWorkRecords.slice(0, 20).map((record) => ({
+            id: record.id,
+            title: (record.title ?? "").trim().slice(0, 300),
+          })),
+        }
+      : undefined;
   await restartRecovery.prepareStartup();
   logger.info({ elapsed: elapsed() }, "Agent storage initialized");
   await bootstrapWorkspaceRegistries({
@@ -2831,6 +2974,16 @@ async function assemblePaseoDaemon({
     onDiagnostic: (code) => logger.warn({ code }, "Standing intents"),
   });
   agentManager.setStandingIntents(standingIntentHost);
+  let ingestConnectorEvent:
+    | ((event: {
+        platform: string;
+        messageId?: string;
+        senderId?: string;
+        chatId?: string;
+        threadId?: string;
+        text: string;
+      }) => Promise<unknown>)
+    | undefined;
   channelAgentService = createChannelAgentService({
     senderSchedules,
     standingIntents: standingIntentHost,
@@ -2839,6 +2992,16 @@ async function assemblePaseoDaemon({
     execution: channelExecution,
     transportFactory: createChatPlatformTransportFactory(),
     onDiagnostic: (code) => logger.warn({ code }, "Channel integration requires attention"),
+    onAdmittedMessage: (message) => {
+      void ingestConnectorEvent?.({
+        platform: message.platform,
+        messageId: message.eventId,
+        senderId: message.userId,
+        chatId: message.channelId,
+        threadId: message.threadId,
+        text: message.text,
+      }).catch(() => undefined);
+    },
     requestRestart: lifecycleRestartRequester(config.onLifecycleIntent, randomUUID, logger),
   });
   a2aService = createA2AService({
@@ -2847,6 +3010,15 @@ async function assemblePaseoDaemon({
     defaultProvider: DEFAULT_A2A_PROVIDER,
     routePath: "/api/a2a",
     onDiagnostic: (code) => logger.warn({ code }, "A2A requires attention"),
+  });
+  externalBotsService = new ExternalConnectorService({
+    directory: path.join(config.paseoHome, "external-bots"),
+    logger,
+    onQuestion: (question) =>
+      logger.info(
+        { questionId: question.id, botId: question.botId },
+        "External Bot question needs the person",
+      ),
   });
   // Started after the Bots composition installs schedule admission and the Chords guard, so the
   // first sweep already uses the intended policy. Nothing before that point dispatches a due run.
@@ -3007,6 +3179,8 @@ async function assemblePaseoDaemon({
       isOwnerPrincipal: ownerPrincipals(remoteOwner.access),
       // The preview entitlement is composed below; these run only for owner and guest requests.
       paid: () => isPaidTier(connectionHostTier?.() ?? "free"),
+      computerName: () =>
+        resolveDaemonHostDisplayName(undefined, daemonConfigStore.get().displayName),
       routes: () => {
         const relay = ownerRelayOffer();
         const lan = ownerLanOffer();
@@ -3111,6 +3285,12 @@ async function assemblePaseoDaemon({
     agentStorage,
     logger,
   });
+  // A Bot's request to call may ring a closed phone. The relay supplies the APNs sender; without
+  // one, nothing is pushed and the open-app ring is the only path (see docs and the lane report).
+  const voipRing = new VoipRingService({
+    logger,
+    ...(config.voipPushSender ? { sender: config.voipPushSender } : {}),
+  });
   const hostMemory = new HostMemory(path.join(config.paseoHome, "memory"));
   agentManager.setHostMemory(hostMemory, {
     isOwnerDevice: (principalId) =>
@@ -3187,7 +3367,9 @@ async function assemblePaseoDaemon({
     botsCoordinator,
     botsRecordedChats,
     isBotChat,
+    ingestConnectorEvent: assignConnectorEventIngest,
     botsLiveBrowser,
+    assertBotHandoffRule,
     botsComputerPolicy,
     botsComputerHost,
     botsResearchConfiguration,
@@ -3248,7 +3430,10 @@ async function assemblePaseoDaemon({
     },
     // ADR-0319: assigned after the reviewed skill authoring host is created below.
     skillAuthoring: () => skillAuthoringService,
+    // `request_call` also rings a closed phone when this build registered a PushKit token.
+    ringPhone: (request) => voipRing.ring(request),
   });
+  ingestConnectorEvent = assignConnectorEventIngest;
   shareBotChats.bind(isBotChat);
   // Composition has installed Bot admission, the wake observer and the Chords schedule guard.
   await scheduleService.start();
@@ -3468,6 +3653,14 @@ async function assemblePaseoDaemon({
     lock: (id) => passwordManagers.lock(id),
     setEnabled: (id, enabled) => passwordManagers.setEnabled(id, enabled),
   });
+  // Saved payment cards (CVV never stored) and delivery addresses for checkout forms. Values go
+  // only from the private card to the page's own fields; see features/browser-access/checkout-vault/.
+  const checkoutVault = new CheckoutVault({
+    broker: browserToolsBroker,
+    store: createCheckoutVaultStore(config.paseoHome),
+    claims: createClaimLedger(config.paseoHome),
+    emit: createCheckoutPromptBridge(agentManager),
+  });
   // Keys a person types into a chat card and the host writes to a dotenv file; see
   // features/safety/secure-key-entry/README.md.
   const secureKeys = createSecureKeyEntry({
@@ -3481,6 +3674,12 @@ async function assemblePaseoDaemon({
   agentManager.setSiteLoginAdmin({
     list: () => siteLogins.list(),
     forget: (origin) => siteLogins.forget(origin),
+  });
+  agentManager.setCheckoutVaultAdmin({
+    listCards: () => checkoutVault.listCards(),
+    listAddresses: () => checkoutVault.listAddresses(),
+    forgetCard: (id) => checkoutVault.forgetCard(id),
+    forgetAddress: (id) => checkoutVault.forgetAddress(id),
   });
   const browserPressPrompts = new PressPrompts(agentManager);
   pressPrompts = browserPressPrompts;
@@ -3496,6 +3695,7 @@ async function assemblePaseoDaemon({
       (await publishSetupApprovals.respond(agentId, requestId, response, responder)) ??
       browserPressPrompts.respond(agentId, requestId, response, responder) ??
       keyBroker.approvals.respond(agentId, requestId, response, responder) ??
+      handleCheckoutPromptResponse({ service: checkoutVault }, agentId, requestId, response) ??
       handleSitePromptResponse(
         { manager: agentManager, service: siteLogins },
         agentId,
@@ -3608,7 +3808,16 @@ async function assemblePaseoDaemon({
       projects: projectRegistry,
       workspaces: workspaceRegistry,
       queue: managerQueue,
-      stage: (input) => stageQueuedAgentCommand(createAgentCommandDependencies, input),
+      stage: (input) =>
+        stageQueuedAgentCommand(
+          {
+            ...createAgentCommandDependencies,
+            workerPermissionLevel: input.config?.managerCoordinator
+              ? undefined
+              : (daemonConfigStore.get().orchestration?.workerPermissionLevel ?? undefined),
+          },
+          input,
+        ),
       createChat: () =>
         workspaceProvisioning.createChatWorkspace(config.paseoHome, {
           expectsInitialAgent: true,
@@ -3940,6 +4149,7 @@ async function assemblePaseoDaemon({
   wholeDesktopService.agentDesktop = createAgentRemoteDesktopService({
     engine: streamEngineRegistry,
     planAllows: () => privatePreview.entitlement.allows(),
+    controlEnabled: () => daemonConfigStore.getAgentDesktopControl(),
     logger,
   });
   const syncStreamGrants = () => {
@@ -4088,6 +4298,7 @@ async function assemblePaseoDaemon({
     // Also the Bot terminal lock: a Bot's terminal input is refused while a person holds the computer.
     assertBotResponsibilityToolDispatch: async (agentId, name, input) => {
       await botsLiveBrowser.assertTerminalInput(agentId, name);
+      await assertBotHandoffRule(agentId, name, input);
       await assertBotsResponsibilityToolDispatch(botsResponsibilitiesReady, agentId, name, input);
     },
     botComputer: botsComputerHost.tools,
@@ -4144,6 +4355,8 @@ async function assemblePaseoDaemon({
     manager: managerHost?.tools,
     terminalManager,
     agentTerminals,
+    callerPrincipalPermissions: (principalId) =>
+      remoteOwner.access.requirePrincipal(principalId).permissions,
     getDaemonTcpPort: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
     scheduleService: senderSchedules.recording(scheduleService, runtime.callerAgentId),
     // `get_usage_status` answers from what the usage registry already holds; it never fetches.
@@ -4217,6 +4430,7 @@ async function assemblePaseoDaemon({
     toolsConfig: getCurrentToolsConfig(),
     browserToolsEnabled: browserToolsPolicy.isEnabled(),
     browserToolsBroker,
+    workOnThisComputerBroker,
     paseoToolPolicy:
       runtime.paseoToolPolicy ??
       (runtime.callerAgentId ? agentManager.getPaseoToolPolicy(runtime.callerAgentId) : undefined),
@@ -4229,6 +4443,8 @@ async function assemblePaseoDaemon({
     serviceConnections: serviceConnectionTools,
     multitaskTaskQueue,
     siteLogins,
+    checkoutVault,
+    proactiveNudges,
     keyBroker: keyBroker.keys,
     secureKeys,
     agentExtensions: {
@@ -4682,6 +4898,7 @@ async function assemblePaseoDaemon({
                 relayConfig: dependencies.serverFeatureOverrides?.relayConfig,
                 lockedHost,
                 recoveredDatabase,
+                restartRecovery: restartRecoveryNotice,
                 webAccess,
                 computerUse,
                 messageReactions,
@@ -4772,6 +4989,8 @@ async function assemblePaseoDaemon({
               config.pushNotifications,
               tunnelManager,
               agentMessageQueueStore,
+              voipRing,
+              workOnThisComputerBroker,
             );
             if (previewTestSecretFile)
               closePreviewTestSession = await mountPreviewTestSession({
@@ -4811,9 +5030,11 @@ async function assemblePaseoDaemon({
             wsServer.setSkillProposals(skillAuthoring.service);
             wsServer.setChannelAgent(channelAgentService);
             wsServer.setA2A(a2aService);
+            wsServer.setExternalBots(externalBotsService);
             await channelAgentService?.start();
             void senderSchedules.resume();
             await a2aService?.start();
+            await externalBotsService?.start();
             await slackAgentService?.start();
             wsServer.setBotPages(botsPagesHost);
             wsServer.setBotCapabilities(
@@ -5276,7 +5497,7 @@ async function assemblePaseoDaemon({
       mcpOauth.dispose();
       autoRestart.dispose();
       credentialPool.runtime.dispose();
-      const keepTerminals = options?.keepTerminals === true;
+      const keepTerminals = options?.keepTerminals === true && config.terminalSurvival !== false;
       let terminalShutdownError: unknown = null;
       localCredential = null;
       await deleteLocalCredential(config.paseoHome);
@@ -5288,6 +5509,7 @@ async function assemblePaseoDaemon({
       unsubscribeObservedUsage();
       unsubscribeServiceTunnelStatus();
       await hubRelationships.stop();
+      workOnThisComputerBroker.close();
       workspaceReconciliation.dispose();
       managerShutdownRequested = true;
       multitaskTaskQueue?.stop();
@@ -5420,6 +5642,7 @@ async function assemblePaseoDaemon({
       scheduleWebhooks?.close();
       await channelAgentService?.dispose();
       await a2aService?.dispose();
+      await externalBotsService?.dispose();
       await slackAgentService?.dispose();
       await workspaceManagement?.dispose();
       await harnessExperiments.dispose();

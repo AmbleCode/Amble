@@ -1,10 +1,10 @@
 import { boardEntries } from "@/features/agent-session/bots/board-list-model";
-import {
-  MASCOT_CHOICES,
-  mascotAssetForIdentity,
-} from "@/features/agent-session/bots/mascot-characters";
 import type { Dot, DotChat, DotsData } from "@/features/agent-session/bots/model";
-import { orbPaletteIndex, readBotLook } from "@/features/agent-session/bots/pets/look/bot-look";
+import {
+  orbPaletteIndex,
+  parseBallChoice,
+  readBotLook,
+} from "@/features/agent-session/bots/pets/look/bot-look";
 import { customIdOfChoice } from "@/features/agent-session/bots/pets/custom-pets";
 import { petSlugOfChoice } from "@/features/agent-session/bots/pets/petdex";
 import type { WatchBotLook, WatchBotState } from "./contract";
@@ -40,22 +40,33 @@ export interface WatchBotsInput {
   rawLook(serverId: string | null): string | null;
 }
 
-/** The bundled character the phone draws for a Bot: the chosen one, else its automatic pick. */
-export function watchBotCharacter(botId: string, choice: string | undefined): string {
-  const asset = mascotAssetForIdentity(botId, choice);
-  return MASCOT_CHOICES.find((entry) => entry.asset === asset)!.id;
+function isPet(choice: string | undefined): boolean {
+  return petSlugOfChoice(choice) !== null || customIdOfChoice(choice) !== null;
+}
+
+/** The ball the phone draws for a Bot: its custom stops, else its seeded palette. */
+function ballLook(botId: string, choice: string | undefined): WatchBotLook {
+  const custom = parseBallChoice(choice);
+  if (custom) return { kind: "orb", color: orbPaletteIndex(botId), colors: [...custom] };
+  const legacy = choice && !isPet(choice) ? choice : botId;
+  return { kind: "orb", color: orbPaletteIndex(legacy) };
 }
 
 function lookFor(dot: Dot, raw: string | null, picture: WatchBotsInput["picture"]): WatchBotLook {
-  if (readBotLook(raw).id === "orb") return { kind: "orb", color: orbPaletteIndex(dot.id) };
   const choice = dot.mascot;
-  const pet = petSlugOfChoice(choice) !== null || customIdOfChoice(choice) !== null;
-  // A pet choice is not a character id: the automatic character stands in until the picture is ready.
-  const character = watchBotCharacter(dot.id, pet ? undefined : choice);
-  const still = pet ? picture?.(choice!) : null;
-  if (!still) return { kind: "character", id: character };
+  const custom = parseBallChoice(choice);
+  if (custom) return ballLook(dot.id, choice);
+  if (readBotLook(raw).id === "orb") return ballLook(dot.id, undefined);
+  if (!isPet(choice)) return ballLook(dot.id, choice);
+  const still = picture?.(choice!);
+  if (!still) return ballLook(dot.id, choice);
   const { rev, credit } = still;
-  return { kind: "pet", rev, fallback: character, ...(credit ? { credit } : {}) };
+  return {
+    kind: "pet",
+    rev,
+    color: orbPaletteIndex(dot.id),
+    ...(credit ? { credit } : {}),
+  };
 }
 
 function stateOf(rows: readonly WatchTarget[], newest: WatchTarget): WatchBotState {
@@ -71,7 +82,7 @@ function stateOf(rows: readonly WatchTarget[], newest: WatchTarget): WatchBotSta
  * saved list has been read, so the watch is never told there are no Bots when nobody looked yet.
  */
 export function readWatchBots(input: WatchBotsInput): WatchBotSource[] | undefined {
-  const { data, roster } = input;
+  const { data } = input;
   if (!data) return undefined;
   const targets = new Map(
     input.targets.map((row) => [JSON.stringify([row.serverId, row.agentId]), row]),
@@ -85,8 +96,8 @@ export function readWatchBots(input: WatchBotsInput): WatchBotSource[] | undefin
     else chats.set(chat.dotId, [chat]);
   }
   const entries = boardEntries(data, {
-    pinned: new Set(roster.pinned),
-    hidden: new Set(roster.hidden),
+    pinned: new Set(input.roster.pinned),
+    hidden: new Set(input.roster.hidden),
   });
   const bots = entries.flatMap((entry): WatchBotSource[] => {
     if (entry.kind !== "bot") return [];
@@ -120,7 +131,7 @@ export function readWatchBots(input: WatchBotsInput): WatchBotSource[] | undefin
   return bots.sort((a, b) => needsFirst(a) - needsFirst(b));
 }
 
-/** The Bot whose chat a call's target is, if it is a Bot's chat. */
+/** The Bot whose chat a call's target is, if it's a Bot's chat. */
 export function watchCallBot(
   chats: readonly { dotId: string; serverId?: string | null; agentId?: string | null }[],
   targetKey: string,

@@ -184,6 +184,10 @@ export const ru: TranslationResources = {
       interruptBeforeVoice: "Остановите агента перед запуском голосового режима",
     },
     queue: {
+      retryAt: "Повторная попытка в {{time}}",
+      retryExhausted: "Нужно ваше действие: не удалось отправить после 3 попыток",
+      retryUnclear: "Нужно ваше действие: не удалось подтвердить отправку",
+      retryApproval: "Нужно ваше действие: отзовите и отправьте снова",
       title: "Сообщения в очереди",
       edit: "Изменить сообщение в очереди",
       sendNow: "Отправить сообщение из очереди сейчас",
@@ -1605,6 +1609,9 @@ export const ru: TranslationResources = {
     errors: {
       hostDisconnected: "Хост не подключён",
       createWorktreeFailed: "Не удалось создать worktree.",
+      lowDiskBlocked:
+        "Недостаточно свободного места на диске для нового worktree. Освободите место или всё равно создайте его.",
+      createAnyway: "Всё равно создать",
       composerStateRequired: "Редактор сообщения ещё не готов.",
       selectModel: "Выберите модель",
       branchInProjectDirectory:
@@ -3145,7 +3152,7 @@ export const ru: TranslationResources = {
           off: "Выкл.",
         },
         descriptions: {
-          automatic: "Проверять и загружать обновления в фоновом режиме",
+          automatic: "Проверять, загружать и автоматически устанавливать обновления",
           notify: "Проверять обновления, но загружать только по вашему выбору",
           off: "Не проверять автоматически. Проверять только по нажатию кнопки Проверить",
         },

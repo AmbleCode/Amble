@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, it } from "vitest";
 import {
   chmodSync,
@@ -77,13 +78,24 @@ function recordNaming(runtime: string | null, pid = 4242): TerminalWorkerRecord 
   };
 }
 
+// Gives back the write access a test took from a copy. Prune can have renamed the copy, so this
+// walks every directory under the terminal-worker root.
+function restoreWriteAccess(directory: string): void {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const child = path.join(directory, entry.name);
+    chmodSync(child, 0o755);
+    restoreWriteAccess(child);
+  }
+}
+
 // Inside the 3 s delete retry window, and well past one delete attempt on a small copy.
 const DELETABLE_AGAIN_AFTER_MS = 300;
 
 describe("terminal worker runtime copy", () => {
-  it("copies the bundle, its shell integration and this platform's node-pty into the home", () => {
+  it("copies the bundle, its shell integration and this platform's node-pty into the home", async () => {
     const home = makeDir("tw-runtime-home-");
-    const entry = prepareTerminalWorkerRuntime({
+    const entry = await prepareTerminalWorkerRuntime({
       paseoHome: home,
       paseoVersion: "1.0.0-beta.1",
       ...makeSources(),
@@ -105,10 +117,43 @@ describe("terminal worker runtime copy", () => {
     }
   });
 
-  it("reuses a finished copy of the same content and makes a new one for a different build", () => {
+  it("copies the worker executable and the files it needs into the runtime copy", async () => {
+    const home = makeDir("tw-runtime-home-");
+    const executableSource = path.join(makeDir("tw-executable-"), "Amble.exe");
+    writeFileSync(executableSource, "the installed executable");
+    const companions = ["icudtl.dat", "snapshot_blob.bin", "v8_context_snapshot.bin"];
+    for (const name of companions) {
+      writeFileSync(path.join(path.dirname(executableSource), name), name);
+    }
+    const entry = await prepareTerminalWorkerRuntime({
+      paseoHome: home,
+      paseoVersion: "1.0.0",
+      ...makeSources(),
+      executableSource,
+    });
+
+    const directory = path.join(terminalWorkerDirectory(home), entry.runtime!);
+    expect(entry.executablePath).toBe(path.join(directory, "Amble.exe"));
+    expect(readFileSync(entry.executablePath!, "utf8")).toBe("the installed executable");
+    for (const name of companions) {
+      expect(readFileSync(path.join(directory, name), "utf8")).toBe(name);
+    }
+    // A copy missing one of those files is completed rather than reused.
+    rmSync(path.join(directory, "icudtl.dat"));
+    const repaired = await prepareTerminalWorkerRuntime({
+      paseoHome: home,
+      paseoVersion: "1.0.0",
+      ...makeSources(),
+      executableSource,
+    });
+    expect(repaired.executablePath).toBe(entry.executablePath);
+    expect(readFileSync(path.join(directory, "icudtl.dat"), "utf8")).toBe("icudtl.dat");
+  });
+
+  it("reuses a finished copy of the same content and makes a new one for a different build", async () => {
     const home = makeDir("tw-runtime-home-");
     const sources = makeSources();
-    const first = prepareTerminalWorkerRuntime({
+    const first = await prepareTerminalWorkerRuntime({
       paseoHome: home,
       paseoVersion: "1.0.0",
       ...sources,
@@ -116,12 +161,12 @@ describe("terminal worker runtime copy", () => {
     const marker = path.join(terminalWorkerDirectory(home), first.runtime!, "terminal-worker.mjs");
     writeFileSync(marker, "// the running copy\n");
 
-    const again = prepareTerminalWorkerRuntime({
+    const again = await prepareTerminalWorkerRuntime({
       paseoHome: home,
       paseoVersion: "1.0.0",
       ...sources,
     });
-    const rebuilt = prepareTerminalWorkerRuntime({
+    const rebuilt = await prepareTerminalWorkerRuntime({
       paseoHome: home,
       paseoVersion: "1.0.0",
       ...makeSources("export const rebuilt = true;\n"),
@@ -132,10 +177,10 @@ describe("terminal worker runtime copy", () => {
     expect(rebuilt.runtime).not.toBe(first.runtime);
   });
 
-  it("replaces a copy an earlier run left unfinished", () => {
+  it("replaces a copy an earlier run left unfinished", async () => {
     const home = makeDir("tw-runtime-home-");
     const sources = makeSources();
-    const first = prepareTerminalWorkerRuntime({
+    const first = await prepareTerminalWorkerRuntime({
       paseoHome: home,
       paseoVersion: "1.0.0",
       ...sources,
@@ -144,30 +189,30 @@ describe("terminal worker runtime copy", () => {
     rmSync(directory, { recursive: true });
     mkdirSync(directory);
 
-    prepareTerminalWorkerRuntime({ paseoHome: home, paseoVersion: "1.0.0", ...sources });
+    await prepareTerminalWorkerRuntime({ paseoHome: home, paseoVersion: "1.0.0", ...sources });
 
     expect(existsSync(path.join(directory, "terminal-worker.mjs"))).toBe(true);
   });
 
-  it("fails before copying anything when node-pty has no native build for this platform", () => {
+  it("fails before copying anything when node-pty has no native build for this platform", async () => {
     const home = makeDir("tw-runtime-home-");
     const sources = makeSources();
     rmSync(path.join(sources.nodePtyDirectory, "prebuilds"), { recursive: true });
 
-    expect(() =>
+    await expect(
       prepareTerminalWorkerRuntime({ paseoHome: home, paseoVersion: "1.0.0", ...sources }),
-    ).toThrow(TerminalWorkerRuntimeError);
+    ).rejects.toThrow(TerminalWorkerRuntimeError);
     expect(readdirSync(terminalWorkerDirectory(home))).toEqual([]);
   });
 
   it("removes only copies no worker record names", async () => {
     const home = makeDir("tw-runtime-home-");
-    const used = prepareTerminalWorkerRuntime({
+    const used = await prepareTerminalWorkerRuntime({
       paseoHome: home,
       paseoVersion: "1.0.0",
       ...makeSources(),
     });
-    const unused = prepareTerminalWorkerRuntime({
+    const unused = await prepareTerminalWorkerRuntime({
       paseoHome: home,
       paseoVersion: "0.9.0",
       ...makeSources(),
@@ -183,9 +228,24 @@ describe("terminal worker runtime copy", () => {
     expect(existsSync(socketDirectory)).toBe(true);
   });
 
+  it("leaves a copy that is still being written", async () => {
+    const home = makeDir("tw-runtime-home-");
+    const executableSource = path.join(makeDir("tw-executable-"), "Amble.exe");
+    writeFileSync(executableSource, "the installed executable");
+    const copying = prepareTerminalWorkerRuntime({
+      paseoHome: home,
+      paseoVersion: "1.0.0",
+      ...makeSources(),
+      executableSource,
+    });
+
+    expect((await pruneTerminalWorkerRuntimes(home)).removed).toEqual([]);
+    expect(existsSync((await copying).executablePath!)).toBe(true);
+  });
+
   it("removes nothing while a record cannot be read", async () => {
     const home = makeDir("tw-runtime-home-");
-    const copy = prepareTerminalWorkerRuntime({
+    const copy = await prepareTerminalWorkerRuntime({
       paseoHome: home,
       paseoVersion: "1.0.0",
       ...makeSources(),
@@ -196,6 +256,71 @@ describe("terminal worker runtime copy", () => {
     expect(existsSync(copy.scriptPath)).toBe(true);
   });
 
+  it("allows overlapping prunes of the same unused copy", async () => {
+    const home = makeDir("tw-runtime-home-");
+    const copy = prepareTerminalWorkerRuntime({
+      paseoHome: home,
+      paseoVersion: "1.0.0",
+      ...makeSources(),
+    });
+
+    const results = await Promise.all([
+      pruneTerminalWorkerRuntimes(home),
+      pruneTerminalWorkerRuntimes(home),
+    ]);
+
+    expect(results.flatMap((result) => result.failed)).toEqual([]);
+    expect(readdirSync(terminalWorkerDirectory(home))).toEqual([]);
+    expect(existsSync(copy.scriptPath)).toBe(false);
+  });
+
+  // A delete can fail partway: rm removes the marker in the copy root, then stops at a file it
+  // cannot delete deeper down (node-pty's .node held open on Windows). A read-only directory
+  // stands in for that file here. chmod cannot stop root, and Windows has no read-only directories.
+  it.skipIf(isPlatform("win32") || process.getuid?.() === 0)(
+    "removes a copy on the next prune after its delete failed partway",
+    async () => {
+      const home = makeDir("tw-runtime-home-");
+      const used = await prepareTerminalWorkerRuntime({
+        paseoHome: home,
+        paseoVersion: "1.0.0",
+        ...makeSources(),
+      });
+      const unused = await prepareTerminalWorkerRuntime({
+        paseoHome: home,
+        paseoVersion: "0.9.0",
+        ...makeSources(),
+      });
+      writeTerminalWorkerRecord(home, recordNaming(used.runtime));
+      const root = terminalWorkerDirectory(home);
+      const locked = path.join(
+        path.dirname(unused.scriptPath),
+        "node_modules",
+        "node-pty",
+        "prebuilds",
+        `${process.platform}-${process.arch}`,
+      );
+      chmodSync(locked, 0o555);
+      let first: Awaited<ReturnType<typeof pruneTerminalWorkerRuntimes>>;
+      try {
+        first = await pruneTerminalWorkerRuntimes(home);
+      } finally {
+        restoreWriteAccess(root);
+      }
+
+      expect(first.removed).toEqual([]);
+      expect(first.failed).toHaveLength(1);
+      expect(first.failed[0]?.error).toMatch(/EACCES/);
+
+      const second = await pruneTerminalWorkerRuntimes(home);
+
+      expect(second.failed).toEqual([]);
+      expect(second.removed).toHaveLength(1);
+      expect(readdirSync(root).sort()).toEqual([used.runtime!, "4242.json"].sort());
+      expect(existsSync(used.scriptPath)).toBe(true);
+    },
+  );
+
   // On Linux and macOS, EACCES on a copy means the daemon user cannot delete it (a copy left by a
   // daemon that ran under sudo, say), so the delete fails at once. This copy turns deletable again
   // after a moment: a delete that waited for it would remove it. chmod cannot stop root from
@@ -204,14 +329,15 @@ describe("terminal worker runtime copy", () => {
     "fails at once on a copy the daemon cannot delete",
     async () => {
       const home = makeDir("tw-runtime-home-");
-      const copy = prepareTerminalWorkerRuntime({
+      const copy = await prepareTerminalWorkerRuntime({
         paseoHome: home,
         paseoVersion: "1.0.0",
         ...makeSources(),
       });
+      const root = terminalWorkerDirectory(home);
       const directory = path.dirname(copy.scriptPath);
       chmodSync(directory, 0o555);
-      const restore = setTimeout(() => chmodSync(directory, 0o755), DELETABLE_AGAIN_AFTER_MS);
+      const restore = setTimeout(() => restoreWriteAccess(root), DELETABLE_AGAIN_AFTER_MS);
       try {
         const result = await pruneTerminalWorkerRuntimes(home);
 
@@ -220,7 +346,7 @@ describe("terminal worker runtime copy", () => {
         expect(result.failed[0]?.error).toMatch(/EACCES/);
       } finally {
         clearTimeout(restore);
-        if (existsSync(directory)) chmodSync(directory, 0o755);
+        restoreWriteAccess(root);
       }
     },
   );

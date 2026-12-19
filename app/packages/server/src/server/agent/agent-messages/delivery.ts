@@ -31,6 +31,7 @@ import type {
   EnqueueStoreInput,
   MoveStoreResult,
   PersistedQueuedMessage,
+  QueuedMessageRetry,
   QueuedMessageUrgency,
   WithdrawStoreResult,
 } from "./store.js";
@@ -139,6 +140,8 @@ interface DispatchRequest {
   messageIds: readonly string[];
   prompt: AgentPromptInput;
   uploadedImages: readonly UploadedImage[];
+  /** File attachments of agent-authored messages, kept for the recipient's timeline. */
+  submittedAttachments?: readonly AgentAttachment[];
   activeTurnBehavior: "steer" | "interrupt";
   idleOnly: boolean;
   /** True when this batch may interrupt/replace an active turn if steering is unavailable. */
@@ -220,6 +223,8 @@ interface Dependencies {
   recipientStatus?: (recipientId: string) => Promise<RecipientStartupStatus>;
   /** Called after startup recovery confirms durable removal of `clearedMessageIds` rows. */
   onClearedMessageIdsPurged?: (recipientId: string, ids: readonly string[]) => Promise<void> | void;
+  /** Restored messages whose delivery had a retry state saved, once the recipient may move again. */
+  onRestored?: (recipientId: string, records: readonly PersistedQueuedMessage[]) => void;
   /**
    * Whether the actor saved with a restored message may still ask for its mode change. Checked
    * before the message dispatches. Absent: only the owner and the host itself are accepted, and
@@ -316,6 +321,12 @@ export interface AgentMessageDelivery {
   ): Promise<"promoted" | "not_found" | "already_dispatching">;
   /** Drop the recipient's queue because the recipient is archived or deleted. */
   clearRecipient(recipientId: string, reason: RecipientClosureReason): Promise<void>;
+  /** Saves or clears the automatic retry state of queued messages. */
+  setRetry(
+    recipientId: string,
+    ids: readonly string[],
+    retry: QueuedMessageRetry | null,
+  ): Promise<void>;
   /** Message IDs currently queued in memory or awaiting startup purge after a failed clear. */
   pendingMessageIds(recipientId: string): string[];
   /** Message IDs whose durable clear failed and still require startup purge. */
@@ -664,6 +675,12 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     const resolvedBehavior =
       activeTurnBehavior ??
       (messages.some((message) => message.urgency === "interrupt") ? "interrupt" : "steer");
+    const submittedAttachments = messages
+      .filter((message) => message.source)
+      .flatMap((message) => message.attachments)
+      .filter(
+        (attachment) => !(attachment.type === "uploaded_file" && attachment.role === "image"),
+      );
     return {
       recipientId,
       idleOnly,
@@ -678,6 +695,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         : {}),
       prompt: formatBatch(batch),
       uploadedImages: uploadedImagesOf(batch),
+      ...(submittedAttachments.length > 0 ? { submittedAttachments } : {}),
       // A batch that waited for the turn to end is dispatched idle-only, so it never steers.
       activeTurnBehavior: resolvedBehavior,
       replaceRunning: !idleOnly && (resolvedBehavior === "interrupt" || allowReplace),
@@ -1443,8 +1461,9 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     const admitted = new Set(existing?.messages.map((message) => message.id));
     const saved = records.filter((record) => !admitted.has(record.id));
     if (!saved.length) return;
+    const retrying = saved.filter((record) => record.retry !== undefined);
     const restored = saved.map(
-      ({ seq: _seq, state: _state, dispatchAttemptedAt: _at, ...record }) => {
+      ({ seq: _seq, state: _state, dispatchAttemptedAt: _at, retry: _retry, ...record }) => {
         const item = createAdmitted(
           record,
           { urgency: record.urgency, held: record.held },
@@ -1466,7 +1485,11 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     if (interrupted.length) run(recipientId, () => reconcile(recipientId, interrupted));
     void Promise.resolve(waitForResume?.(recipientId))
       .catch((error) => report(error, recipientId))
-      .then(() => releaseRestored(recipientId, inbox));
+      .then(() => {
+        if (retrying.length) dependencies.onRestored?.(recipientId, retrying);
+        releaseRestored(recipientId, inbox);
+        return undefined;
+      });
   }
 
   const unsubscribe = dependencies.subscribe?.((recipientId) => {
@@ -1817,6 +1840,11 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
           for (const id of removedIds) await announceWithdrawn(recipientId, id, reason);
         }
       }
+    },
+    async setRetry(recipientId, ids, retry) {
+      if (ids.length === 0) return;
+      await store.setRetry(recipientId, ids, retry);
+      changed(recipientId);
     },
     pendingMessageIds(recipientId) {
       const ids = new Set<string>(unclearedIds.get(recipientId));

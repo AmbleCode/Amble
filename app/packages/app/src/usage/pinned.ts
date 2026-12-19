@@ -8,7 +8,12 @@ import {
   formatUsageAccountName,
 } from "./format";
 import { displayPercent, resolveUsageSnapshot } from "./model";
-import { effectiveUsagePins, usageReportsOn, type UsagePreferences } from "./preferences";
+import {
+  effectiveUsagePins,
+  pinMatchesReport,
+  usageReportsOn,
+  type UsagePreferences,
+} from "./preferences";
 import { windowTone } from "./tone";
 import type { UsageReportEntry, UsageTone } from "./types";
 
@@ -123,7 +128,7 @@ export function resolvePinnedUsage(
       .filter(
         (window) =>
           displayPercent(window, preferences.displayAs) !== null &&
-          pins.some((pin) => pin.sourceId === entry.sourceId && pin.windowId === window.id),
+          pins.some((pin) => pin.windowId === window.id && pinMatchesReport(pin, entry)),
       )
       .map((window) => {
         const percent = displayPercent(window, preferences.displayAs) ?? 0;

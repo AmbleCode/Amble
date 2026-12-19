@@ -356,6 +356,103 @@ test("scopes a drag to the exact leased target and bounds its duration", async (
   await bridge.stop();
 });
 
+test("streams press and moves without writing, then completes one bounded drag", async () => {
+  const f = fixture();
+  const bridge = await createXCTestInputBridge({
+    ipcDirectory: "/ipc",
+    token,
+    session: f.session,
+    filesystem: f.filesystem,
+    viewport: { width: 320, height: 640 },
+    verifyTarget: f.verify,
+  });
+  await bridge.sendInput(env(0, { kind: "touch", action: "down", pointerId: 0, x: 10, y: 20 }));
+  await bridge.sendInput(env(1, { kind: "touch", action: "move", pointerId: 0, x: 40, y: 50 }));
+  await bridge.sendInput(env(2, { kind: "touch", action: "move", pointerId: 0, x: 70, y: 80 }));
+  expect(f.filesystem.writeAtomic).not.toHaveBeenCalled();
+  await bridge.sendInput(env(3, { kind: "touch", action: "up", pointerId: 0, x: 90, y: 100 }));
+  expect(f.filesystem.writeAtomic).toHaveBeenCalledOnce();
+  expect(JSON.parse(f.files.get(path.join("/ipc", "request.json"))!).input).toMatchObject({
+    kind: "swipe",
+    x1: 10,
+    y1: 20,
+    x2: 90,
+    y2: 100,
+    width: 320,
+    height: 640,
+  });
+  await bridge.stop();
+});
+
+test("a still press becomes a tap, or a bounded press-and-hold after 500 ms", async () => {
+  const f = fixture();
+  let clock = 1_000;
+  const bridge = await createXCTestInputBridge({
+    ipcDirectory: "/ipc",
+    token,
+    session: f.session,
+    filesystem: f.filesystem,
+    viewport: { width: 320, height: 640 },
+    verifyTarget: f.verify,
+    now: () => clock,
+  });
+  const press = async (start: number, duration: number, sequence: number) => {
+    clock = start;
+    await bridge.sendInput(
+      env(sequence, { kind: "touch", action: "down", pointerId: 0, x: 120, y: 240 }),
+    );
+    clock = start + duration;
+    await bridge.sendInput(
+      env(sequence + 1, { kind: "touch", action: "up", pointerId: 0, x: 120, y: 240 }),
+    );
+    return JSON.parse(f.files.get(path.join("/ipc", "request.json"))!).input;
+  };
+  expect(await press(1_000, 120, 0)).toMatchObject({ kind: "tap", x: 120, y: 240 });
+  expect(await press(2_000, 500, 2)).toEqual({
+    kind: "swipe",
+    x1: 120,
+    y1: 240,
+    x2: 120,
+    y2: 240,
+    width: 320,
+    height: 640,
+    durationMs: 500,
+  });
+  expect(await press(4_000, 90_000, 4)).toMatchObject({ kind: "swipe", durationMs: 30_000 });
+  await bridge.stop();
+});
+
+test("sends Unicode text byte-for-byte within the bounded envelope", async () => {
+  const f = fixture();
+  const bridge = await createXCTestInputBridge({
+    ipcDirectory: "/ipc",
+    token,
+    session: f.session,
+    filesystem: f.filesystem,
+    viewport: { width: 320, height: 640 },
+    verifyTarget: f.verify,
+  });
+  const text = "你好 👩🏽‍💻 café e\u0301";
+  await bridge.sendInput(env(0, { kind: "text", text }));
+  expect(JSON.parse(f.files.get(path.join("/ipc", "request.json"))!).input).toEqual({
+    kind: "text",
+    text,
+  });
+  await expect(bridge.sendInput(env(1, { kind: "text", text: "broken \ud800" }))).rejects.toThrow(
+    "NATIVE_INPUT_INVALID",
+  );
+  await expect(bridge.sendInput(env(2, { kind: "text", text: "你".repeat(4097) }))).rejects.toThrow(
+    "NATIVE_INPUT_INVALID",
+  );
+  const longest = "你".repeat(4096);
+  await bridge.sendInput(env(3, { kind: "text", text: longest }));
+  expect(JSON.parse(f.files.get(path.join("/ipc", "request.json"))!).input).toEqual({
+    kind: "text",
+    text: longest,
+  });
+  await bridge.stop();
+});
+
 test("refuses a move without a press and a point outside the leased viewport", async () => {
   const f = fixture();
   const bridge = await createXCTestInputBridge({

@@ -147,6 +147,8 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.botHostBrowser]: true,
   [CLIENT_CAPS.botPetLibrary]: true,
   [CLIENT_CAPS.botHandoffNote]: true,
+  [CLIENT_CAPS.botCallRules]: true,
+  [CLIENT_CAPS.permissionsManage]: true,
   [CLIENT_CAPS.botPetsChanged]: true,
   [CLIENT_CAPS.botLiveBrowserGeneration]: true,
   [CLIENT_CAPS.botTeachRecorder]: true,

@@ -208,9 +208,9 @@ export function runElectronQuitAndInstall({
   isForceRunAfter: boolean;
   timeoutMs?: number;
 }): Promise<AppUpdateInstallLaunchResult> {
-  // Only await macOS Squirrel preparation for explicit Download / Restart Now
-  // installs (isForceRunAfter === true). Quit-time installs (isForceRunAfter === false)
-  // return immediately so quit-lifecycle owns its separate handoff deadline.
+  // Only await macOS Squirrel preparation when the install is meant to reopen the app
+  // (isForceRunAfter === true). A no-relaunch install returns immediately so the
+  // caller's quit lifecycle owns its separate handoff deadline.
   if (platform !== "darwin" || !isForceRunAfter || typeof nativeUpdater?.on !== "function") {
     let launchError: unknown = null;
     const captureLaunchError = (error: unknown) => {

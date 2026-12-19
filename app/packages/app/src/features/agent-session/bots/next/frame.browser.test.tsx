@@ -101,12 +101,18 @@ vi.mock("../start-composer", () => ({
 vi.mock("../conversation-panel", () => ({
   BotsConversationPanel: (props: {
     selection: { draftId: string; target: { kind: string } | null };
+    companion?: { kind: string } | null;
   }) =>
     React.createElement(
       "div",
       { "data-testid": "fake-conversation-panel" },
       React.createElement("span", { "data-testid": "fake-panel-draft" }, props.selection.draftId),
       props.selection.target?.kind ?? "none",
+      React.createElement(
+        "span",
+        { "data-testid": "fake-panel-companion" },
+        props.companion?.kind ?? "none",
+      ),
     ),
 }));
 // The Bot panel (Amble's long settings form) is proved by its own suite; here only where the frame
@@ -120,6 +126,7 @@ vi.mock("./bot-panel", () => ({
     close(): void;
     openChat(chat: object): void;
     chatGone(dotId: string, draftId: string): void;
+    openCompanion?(view: { kind: string; tab?: string; terminalId?: string }): void;
   }) =>
     React.createElement(
       "div",
@@ -160,6 +167,15 @@ vi.mock("./bot-panel", () => ({
           onClick: () => props.chatGone("writer", "older"),
         },
         "Delete older",
+      ),
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-testid": "fake-bot-panel-companion",
+          onClick: () => props.openCompanion?.({ kind: "files" }),
+        },
+        "Open files",
       ),
     ),
 }));
@@ -385,6 +401,32 @@ describe("the new Bots layout", () => {
     await expect.element(page.getByTestId("bots-next-home")).toBeVisible();
     expect(testId("bots-next-right")).toBeNull();
     expect(rightEdge("bots-next-home")).toBeCloseTo(window.innerWidth, 0);
+  });
+
+  it("a Bot panel's companion request shows Files beside the chat and closes the panel", async () => {
+    const data = saved({
+      selectedDotId: "writer",
+      dots: [{ id: "writer", name: "Writer", instructions: "", spaceId: null }],
+      chats: [
+        {
+          draftId: "chat",
+          dotId: "writer",
+          pageId: null,
+          title: "Writer",
+          createdAt: 1,
+          serverId: "host",
+          workspaceId: "workspace",
+          agentId: "agent-1",
+        },
+      ],
+    });
+    await mount({ data }, 1440);
+    await expect.element(page.getByTestId("fake-panel-companion")).toHaveTextContent("none");
+    await page.getByTestId("bots-next-chat-settings").click();
+    await expect.element(page.getByTestId("fake-bot-panel")).toBeVisible();
+    await page.getByTestId("fake-bot-panel-companion").click();
+    expect(testId("fake-bot-panel")).toBeNull();
+    await expect.element(page.getByTestId("fake-panel-companion")).toHaveTextContent("files");
   });
 
   it("1440px: the right pane comes and goes with the Bot panel without remounting the chat", async () => {

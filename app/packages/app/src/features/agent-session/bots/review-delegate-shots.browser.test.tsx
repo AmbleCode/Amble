@@ -47,6 +47,10 @@ vi.mock("./mentions/composer-tags", () => ({
   useComposerTags: () => ({ intercept: () => false }),
 }));
 vi.mock("./host-capabilities", () => ({
+  supportsBotsRuntime: () => false,
+  supportsBotsConnections: () => false,
+  requestBotsConnections: () => null,
+  requestBotRunSchedule: () => null,
   supportsBotsKnowledge: () => true,
   requestBotsKnowledge: async () => ({ type: "snapshot", snapshot: null }),
 }));

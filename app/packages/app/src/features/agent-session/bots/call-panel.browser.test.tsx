@@ -159,7 +159,7 @@ test.each([
     ...voiceState.value,
     phase,
     isMuted: false,
-    callStartedAt: phase === "disabled" ? null : 1_000,
+    callStartedAt: phase === "disabled" || phase === "starting" ? null : 1_000,
   };
   const view = await render(390, 800);
   try {
@@ -167,6 +167,37 @@ test.each([
     expect(status?.textContent).toContain(label);
     expect(status?.getAttribute("aria-live")).toBe("polite");
     expect(status?.getAttribute("role")).toBe("status");
+    expect(view.container.querySelector('[data-testid="bot-call-panel-timer"]') !== null).toBe(
+      phase !== "disabled" && phase !== "starting",
+    );
+  } finally {
+    view.cleanup();
+  }
+});
+
+test("names the Bot above the orb while the call is placed and once it is live", async () => {
+  voiceState.value = {
+    ...voiceState.value,
+    phase: "starting",
+    isMuted: false,
+    callStartedAt: null,
+  };
+  let view = await render(390, 800);
+  try {
+    const heading = view.container.querySelector('[role="heading"]');
+    expect(heading?.textContent).toBe("Calling Outreach…");
+    const orb = view.container.querySelector('[data-testid="bot-call-orb-connecting"]');
+    expect(orb).not.toBeNull();
+    // The live call's title sits above the orb, like the phone call screen.
+    expect(heading!.compareDocumentPosition(orb!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(view.container.querySelector('[data-testid="bot-call-panel-timer"]')).toBeNull();
+  } finally {
+    view.cleanup();
+  }
+  voiceState.value = { ...voiceState.value, phase: "listening", callStartedAt: 1_000 };
+  view = await render(390, 800);
+  try {
+    expect(view.container.querySelector('[role="heading"]')?.textContent).toBe("Outreach");
     expect(view.container.querySelector('[data-testid="bot-call-panel-timer"]')).not.toBeNull();
   } finally {
     view.cleanup();
@@ -276,6 +307,7 @@ test("reduced motion is honoured by the orb and the level meter", async () => {
     const bars = view.container.querySelectorAll('[data-testid="bot-call-level"] > div');
     expect(bars.length).toBe(5);
     for (const bar of bars) expect(Math.round(bar.getBoundingClientRect().height)).toBe(4);
+    expect(view.container.querySelector('[data-testid="bot-gradient-ball-flow"]')).toBeNull();
   } finally {
     view.cleanup();
     motion.reduced = false;
@@ -298,6 +330,14 @@ test("full motion drives the level meter from the voice level", async () => {
     ).toBe("full");
     const bars = view.container.querySelectorAll('[data-testid="bot-call-level"] > div');
     expect(Math.round(bars[2]!.getBoundingClientRect().height)).toBeGreaterThan(4);
+    const flow = view.container.querySelector<HTMLElement>(
+      '[data-testid="bot-gradient-ball-flow"]',
+    );
+    expect(flow).not.toBeNull();
+    await vi.waitFor(() => {
+      const matrix = new DOMMatrix(getComputedStyle(flow!).transform);
+      expect(Math.hypot(matrix.a, matrix.b)).toBeGreaterThan(1.1);
+    });
   } finally {
     view.cleanup();
   }

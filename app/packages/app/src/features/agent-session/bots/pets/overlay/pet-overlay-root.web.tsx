@@ -35,12 +35,19 @@ const BUBBLE_STYLE = {
   borderRadius: 10,
   fontSize: 11,
   fontWeight: 500,
-  whiteSpace: "nowrap" as const,
+  lineHeight: "14px",
+  maxWidth: 200,
+  whiteSpace: "normal" as const,
+  wordBreak: "break-word" as const,
+  textAlign: "center" as const,
   pointerEvents: "none" as const,
   background: "rgba(30,30,34,0.92)",
   color: "#f2f2f4",
   border: "1px solid rgba(255,255,255,0.14)",
 };
+
+/** A click waits this long to see whether it is the first of a double click. */
+const DOUBLE_CLICK_MS = 260;
 
 function currentBounds(): ScreenBounds {
   return {
@@ -62,6 +69,8 @@ export function PetOverlayRoot(): ReactElement | null {
     moved: boolean;
   } | null>(null);
   const ignoring = useRef(false);
+  const clickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(clickTimer.current), []);
 
   // The window is transparent: nothing of the page may paint behind the pet.
   // The page paints an opaque themed background (public/index.html's dark-mode rule, the root
@@ -180,12 +189,19 @@ export function PetOverlayRoot(): ReactElement | null {
     if (!active || !bridge) return;
     if (active.moved) {
       bridge.sendControl({ type: "bounds", bounds: currentBounds() });
-    } else if (state?.line) {
-      // A click on a pet that is speaking opens the app, where the news is.
-      bridge.sendControl({ type: "open-app" });
+      return;
     }
-  }, [bridge, state?.line]);
-  const onDoubleClick = useCallback(() => bridge?.sendControl({ type: "toggle-app" }), [bridge]);
+    clearTimeout(clickTimer.current);
+    clickTimer.current = setTimeout(() => {
+      clickTimer.current = undefined;
+      bridge.sendControl({ type: "ask" });
+    }, DOUBLE_CLICK_MS);
+  }, [bridge]);
+  const onDoubleClick = useCallback(() => {
+    clearTimeout(clickTimer.current);
+    clickTimer.current = undefined;
+    bridge?.sendControl({ type: "toggle-app" });
+  }, [bridge]);
 
   const petBox = useMemo(() => ({ position: "relative" as const, height: size ?? 0 }), [size]);
   const frame = useMemo(

@@ -75,6 +75,12 @@
       "tools": ["add_pet", "set_bot_pet"]
     },
     {
+      "id": "bot-calls",
+      "intent": "Have a Bot call the person when something happens, and save or remove those 'call me when' rules.",
+      "availability": "Bot and Coordinator callers on a host that can ask to call. call_rules changes only the calling Bot's own rules; a rule does not watch anything by itself, so a schedule or event responsibility must start the turn. The phone rings only if Amble can reach it and the person has not set that Bot to Don't ring.",
+      "tools": ["call_rules", "request_call"]
+    },
+    {
       "id": "chords-runtime-control",
       "intent": "Read whether Bots are paused, pause them, or ask the owner to resume them; read, revoke or ask the owner to grant a Bot browser access; read or set a Bot's computer allow/deny rules and dry-run mode.",
       "availability": "Owner-origin agents only; never a Bot, and a bot can never read or change its own runtime or grant. Pausing and revoking apply at once. Resuming and granting are prepared and wait for the owner to approve them in Bots settings each time (10 minute expiry); no agent tool approves. Needs a host that advertises owner approvals.",
@@ -463,15 +469,21 @@
       "availability": "Off by default; present only when the owner enables Computer use for this computer. Each call must name an app on the allowlist; desktop_request_app_access asks the person to allow one more. The person can Stop your control from the chat: the call returns COMPUTER_USE_STOPPED, and your next desktop action asks them again. Separate from the Bot computer_* browser tools; not Bot or remote-desktop authority."
     },
     {
-      "id": "remote-desktop-view",
+      "id": "remote-desktop",
       "tools": [
         "remote_desktop_list_screens",
         "remote_desktop_request_session",
         "remote_desktop_status",
         "remote_desktop_screenshot",
-        "remote_desktop_end_session"
+        "remote_desktop_end_session",
+        "remote_desktop_click",
+        "remote_desktop_move",
+        "remote_desktop_drag",
+        "remote_desktop_scroll",
+        "remote_desktop_type",
+        "remote_desktop_key"
       ],
-      "availability": "View only, as still images of this computer's screen. Present when the host built the agent viewing service; each session needs the person's approval in the app, an Owner-level conversation and a paid plan, and Bots are refused. No click or type tools exist. Separate from desktop_* (app control) and browser_*."
+      "availability": "Sees this or a paired computer's screen as still images, and can click and type when that computer's owner has turned on agent control (Settings, Amble tools, \"Agents can control this computer\"); a session then starts without a prompt. With it off, sessions are view only and each needs the person's approval. Owner-level conversations only, Bots are refused, and a relayed session needs a paid plan. Separate from desktop_* (app control) and browser_*."
     }
   ]
 }

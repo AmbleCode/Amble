@@ -79,6 +79,7 @@ beforeEach(async () => {
   useNotificationPreferences.setState({
     mode: "all",
     workspaceMutes: {},
+    agentMutes: {},
     completionDigest: { enabled: false, intervalMinutes: 5 },
   });
   sendOsNotification.mockClear();
@@ -193,6 +194,35 @@ test("a completion muted before it arrives is left to the ordinary mute check", 
   expect(pendingCompletionDigestCount()).toBe(0);
   expect(vi.getTimerCount()).toBe(0);
   expect(sendOsNotification).toHaveBeenCalledTimes(1);
+});
+
+test("an agent muted before or after queueing is not announced", () => {
+  useNotificationPreferences.getState().setCompletionDigestEnabled(true);
+  useNotificationPreferences.getState().muteAgent(SERVER_ID, "a1", null);
+  deliverAttentionNotification({ reason: "finished", payload: finished("a1", "w1") });
+  deliverAttentionNotification({ reason: "error", payload: finished("a1", "w1") });
+  expect(sendOsNotification).not.toHaveBeenCalled();
+  expect(pendingCompletionDigestCount()).toBe(0);
+
+  deliverAttentionNotification({ reason: "finished", payload: finished("a2", "w2") });
+  useNotificationPreferences.getState().muteAgent(SERVER_ID, "a2", null);
+  vi.advanceTimersByTime(5 * 60_000);
+  expect(sendOsNotification).not.toHaveBeenCalled();
+  expect(pendingCompletionDigestCount()).toBe(0);
+});
+
+test("an agent muted after queueing is dropped while other completions still summarize", () => {
+  useNotificationPreferences.getState().setCompletionDigestEnabled(true);
+  deliverAttentionNotification({ reason: "finished", payload: finished("a1", "w1") });
+  deliverAttentionNotification({ reason: "finished", payload: finished("a2", "w2") });
+  useNotificationPreferences.getState().muteAgent(SERVER_ID, "a1", null);
+  vi.advanceTimersByTime(5 * 60_000);
+  expect(sendOsNotification).toHaveBeenCalledTimes(1);
+  expect(sendOsNotification).toHaveBeenCalledWith({
+    title: "Agent finished",
+    body: "a2 is done",
+    data: { serverId: SERVER_ID, workspaceId: "w2", agentId: "a2", reason: "finished" },
+  });
 });
 
 test("a conversation focused while the digest waits is not announced again", () => {

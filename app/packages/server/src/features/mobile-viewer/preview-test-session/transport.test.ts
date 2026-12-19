@@ -230,3 +230,27 @@ it("enforces a fixed daily send budget through the sample socket", async () => {
   expect((await closed)[0]).toBe(4003);
   expect(forwarded).toHaveBeenCalledTimes(200);
 }, 60_000);
+it("forwards host-local dictation frames through the sample socket", async () => {
+  const forwarded = vi.fn();
+  const f = await fixture((socket) => socket.on("message", forwarded));
+  const socket = new WebSocket(f.url, { headers: { Authorization: `Bearer ${f.secret}` } });
+  await once(socket, "open");
+  socket.send(
+    JSON.stringify({
+      type: "hello",
+      clientId: "dictation",
+      clientType: "browser",
+      protocolVersion: 1,
+    }),
+  );
+  await vi.waitFor(() => expect(forwarded).toHaveBeenCalledTimes(1));
+  const message = {
+    type: "dictation_stream_start",
+    dictationId: "sample-dictation",
+    format: "audio/pcm;rate=16000;bits=16",
+  };
+  socket.send(JSON.stringify({ type: "session", message }));
+  await vi.waitFor(() => expect(forwarded).toHaveBeenCalledTimes(2));
+  expect(JSON.parse(String(forwarded.mock.calls[1]?.[0]))).toEqual({ type: "session", message });
+  socket.terminate();
+});

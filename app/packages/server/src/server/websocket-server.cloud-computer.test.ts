@@ -25,6 +25,7 @@ function payloadFor(cloudComputerId: string | null, displayName?: string): Paylo
   return server.buildServerInfoStatusPayload(
     createServerInfoConnectionStub({
       isDeveloperSession: false,
+      supports: () => true,
       getPermissions: () => [],
       allowsPermission: () => false,
     }),

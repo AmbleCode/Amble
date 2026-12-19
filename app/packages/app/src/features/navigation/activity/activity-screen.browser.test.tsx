@@ -40,7 +40,8 @@ const hiddenActivity = vi.hoisted(() => ({
   settings: { sidebarNavItems: [{ key: "activity", visible: false }] },
   update: vi.fn(),
 }));
-vi.mock("@/hooks/use-settings", () => ({
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useAppSettings: () => ({
     settings: hiddenActivity.settings,
     updateSettings: hiddenActivity.update,
@@ -238,6 +239,7 @@ vi.mock("@/runtime/host-runtime", async () => {
           },
   };
   return {
+    isHostRuntimeConnected: () => false,
     getHostRuntimeStore: () => store,
     useHosts: () => runtime.hosts as unknown as HostProfile[],
     useHostRuntimeConnectionStatuses: (serverIds: readonly string[]) => {
@@ -249,6 +251,9 @@ vi.mock("@/runtime/host-runtime", async () => {
     },
     useHostRuntimeConnectionStatus: () => "online",
     useHostRuntimeSnapshot: () => null,
+    useHostRuntimeIsConnected: () => true,
+    useHostRuntimeClient: (serverId: string) =>
+      useSessionStore.getState().sessions[serverId]?.client ?? null,
   };
 });
 

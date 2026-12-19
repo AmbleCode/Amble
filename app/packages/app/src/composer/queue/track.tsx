@@ -305,6 +305,16 @@ function QueueRow({
             </Text>
           </View>
         ) : null}
+        {row.retryLabel ? (
+          <View style={styles.meta}>
+            <LineIcon>
+              <ThemedClock size={ICON_SIZE.xs} uniProps={mutedIconColorMapping} />
+            </LineIcon>
+            <Text style={styles.metaText} numberOfLines={2}>
+              {row.retryLabel}
+            </Text>
+          </View>
+        ) : null}
       </View>
       {canControl ? (
         <View style={styles.actions}>

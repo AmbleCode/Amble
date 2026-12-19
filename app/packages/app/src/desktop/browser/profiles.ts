@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useFetchQuery } from "@/data/query";
 import {
   getDesktopHost,
@@ -27,10 +28,11 @@ export function getBrowserProfilePartition(slug: string): string {
   return `persist:${PASEO_BROWSER_NAMED_PROFILE_PREFIX}${slug}`;
 }
 
-export function pickNextBrowserProfileColor(
-  catalog: readonly BrowserProfileCatalogEntry[],
+export function pickNextBrowserProfileColor<T extends { color?: BrowserProfileColor | null }>(
+  catalog: readonly T[],
 ): BrowserProfileColor {
-  const used = new Set(catalog.map((profile) => profile.color));
+  const used = new Set<BrowserProfileColor>();
+  for (const profile of catalog) if (profile.color) used.add(profile.color);
   for (const color of BROWSER_PROFILE_COLORS) {
     if (!used.has(color)) return color;
   }
