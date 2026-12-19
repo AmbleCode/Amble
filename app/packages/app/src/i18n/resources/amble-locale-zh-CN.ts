@@ -14,7 +14,6 @@ import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
-import { suggestedRepliesResources } from "./suggested-replies";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -68,7 +67,6 @@ export const zhCNLocalePorted = {
   botsReviewDelegate: botsReviewDelegateResources["zh-CN"],
   chatExport: chatExportResources["zh-CN"],
   quotes: quotesResources["zh-CN"],
-  suggestedReplies: suggestedRepliesResources["zh-CN"],
   promptSuggestions: promptSuggestionsResources["zh-CN"],
   restartRecovery: restartRecoveryResources["zh-CN"],
   turnWorkLog: turnWorkLogResources["zh-CN"],

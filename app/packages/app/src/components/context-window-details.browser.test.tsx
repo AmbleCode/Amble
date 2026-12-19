@@ -28,7 +28,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderDetails(sessionMetrics: AgentMetric[], { withAgent = true } = {}): void {
+function renderDetails(
+  sessionMetrics: AgentMetric[],
+  { withAgent = true, promptCacheWarmUntil = undefined as number | undefined } = {},
+): void {
   act(() =>
     root.render(
       <QueryClientProvider client={new QueryClient()}>
@@ -38,6 +41,7 @@ function renderDetails(sessionMetrics: AgentMetric[], { withAgent = true } = {})
           context={CONTEXT}
           sessionCost="$1.20"
           sessionMetrics={sessionMetrics}
+          promptCacheWarmUntil={promptCacheWarmUntil}
           showTitle
           refreshable={false}
         />
@@ -80,4 +84,15 @@ it("leaves the cost to the provider when it reports one", async () => {
 
   await expect.element(page.getByText("$1.25")).toBeVisible();
   expect(page.getByText("Session cost $1.20").elements()).toHaveLength(0);
+});
+
+it("says whether the prompt cache is live, and nothing when the host has not reported it", async () => {
+  renderDetails([], { promptCacheWarmUntil: Date.now() / 1000 + 180 });
+  await expect.element(page.getByText(/Cache live/)).toBeVisible();
+
+  renderDetails([], { promptCacheWarmUntil: Date.now() / 1000 - 1 });
+  await expect.element(page.getByText("Cache cold")).toBeVisible();
+
+  renderDetails([]);
+  expect(page.getByTestId("prompt-cache-status").elements()).toHaveLength(0);
 });
