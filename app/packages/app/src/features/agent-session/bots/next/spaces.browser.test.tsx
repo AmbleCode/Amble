@@ -187,7 +187,12 @@ async function mount(width = 960) {
   store.snapshot = null;
   const calls = { openChat: vi.fn(), notify: vi.fn() };
   const container = document.createElement("div");
-  Object.assign(container.style, { height: "900px", width: `${width}px`, display: "flex" });
+  Object.assign(container.style, {
+    height: "900px",
+    width: `${width}px`,
+    display: "flex",
+    flexDirection: "column",
+  });
   document.body.append(container);
   const root = createRoot(container);
   await act(async () =>
