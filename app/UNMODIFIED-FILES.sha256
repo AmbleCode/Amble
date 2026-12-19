@@ -4233,7 +4233,7 @@ ad9221a984dceb069aee39c04aeda3fc7c24d90fb820e80c080e154fbf52930c  app/packages/s
 b4b2ce6cf53f4b3261385bbdf7a68492527331fd5a93c3da8b242dc2a932d1f7  app/packages/server/src/server/agent/providers/omp/agent.diagnostic.test.ts
 b264e0ac4e98376e9545e64c3d4fd1353fd0f800a54b5fbf27f0fecd8955936c  app/packages/server/src/server/agent/providers/omp/agent.history-purpose.test.ts
 e9d78d3837c4d7b9bc97fc0884fdfdfa93bf1442da39f80f684c52d55e9cc5ab  app/packages/server/src/server/agent/providers/omp/ask.test.ts
-035acef748558ca4356ebee53a030f406a70f2ab47e941150c968a54d48de35c  app/packages/server/src/server/agent/providers/omp/cli-runtime.test.ts
+6cda156c97a37df1536f5a8943a53c2886f10045500b01797567d524bb485eb4  app/packages/server/src/server/agent/providers/omp/cli-runtime.test.ts
 9c807c6fc6b672c04ff6073160316e33d84b5963bfa5ce9a4580799b6dbaeb5b  app/packages/server/src/server/agent/providers/omp/commands.test.ts
 989c47416df6a9f532ba7ec3a0222faa718e3d00d5ea4aff5f9594271a440fed  app/packages/server/src/server/agent/providers/omp/commands.ts
 0dbf3d230b6ee216d14ccf97e51283662456a6703549cfe288892aa86838b98f  app/packages/server/src/server/agent/providers/omp/custom-message.ts
@@ -4245,8 +4245,8 @@ be80e2158512fc043bcc8dcf4d90366a6ed2dbba42b3e3a8f5e0b11edc6f6dc0  app/packages/s
 9ca148c51b25cb0b0292e65d488a22675e23da9aee88ebe9b2a597e102e66737  app/packages/server/src/server/agent/providers/omp/host-tools.test.ts
 6118917cb69a07d58d8e85e7e6363777bb4412111846b196cb680f5a51b31e38  app/packages/server/src/server/agent/providers/omp/installation.ts
 ce8360118969e76a5f060d25f6b475b43deb66580bcbdb319b371b08ff20c94a  app/packages/server/src/server/agent/providers/omp/integration-extension.test.ts
-2d079600f22851a35687f9aa902682ff31f245b09c73a3697a4c87c01fe4d647  app/packages/server/src/server/agent/providers/omp/map-omp-model.test.ts
-b19e88b74c67285efd254f651873651ede55b1db127fb7dbaa5791ed97cec3a8  app/packages/server/src/server/agent/providers/omp/map-omp-model.ts
+3186a91950c77e0c4de1054a191ac8b1dc936818cf83878d57c7543b6bc4b425  app/packages/server/src/server/agent/providers/omp/map-omp-model.test.ts
+42bac8350a4a99ddb0bc7002f9a8743d4b8fe282cd1c70da39ea46525dc82f03  app/packages/server/src/server/agent/providers/omp/map-omp-model.ts
 20730465606cd569825e952bd302cc23876d78ecfab3dd68b6bada90e851b6b3  app/packages/server/src/server/agent/providers/omp/mcp-bridge.test.ts
 4d65941ae7b12c5a2c35d7e12ed1a95580708d8da11ea9f46400c0372d84bafe  app/packages/server/src/server/agent/providers/omp/message-history.ts
 b63391e11b565ff336289043fc8673a1b79e01675b9b66f05b64df467af594dc  app/packages/server/src/server/agent/providers/omp/metrics.ts
