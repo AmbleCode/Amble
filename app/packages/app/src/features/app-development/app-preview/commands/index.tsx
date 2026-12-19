@@ -156,8 +156,6 @@ const styles = StyleSheet.create((theme) => ({
     width: theme.spacing[8],
     alignItems: "center",
     justifyContent: "center",
-    borderLeftWidth: 1,
-    borderLeftColor: theme.colors.borderAccent,
   },
   arrowActive: { backgroundColor: theme.colors.interactionHighlight },
 }));
