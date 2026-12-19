@@ -2443,6 +2443,8 @@ Paths are relative to `app/`. Keep this list current with
 - `plugins/antigravity-provider/server/provider.ts`
 - `plugins/antigravity-provider/server/tool-calls.ts`
 - `plugins/antigravity-provider/server/usage.ts`
+- `plugins/claude-usage-source/server/usage.test.ts`
+- `plugins/claude-usage-source/server/usage.ts`
 - `plugins/fx-provider/server/file-tools.ts`
 - `plugins/hermes-provider/server/provider.ts`
 - `plugins/hermes-provider/server/terminal-command.ts`

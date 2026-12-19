@@ -5085,8 +5085,6 @@ fc3207827c0c6736e16037500c5a5d747ac80de8546e4e9e445a801cbfb97990  app/plugins/cl
 cc495573810299518939255a1466ed31f9612f132d9ad65cf78727cfc2b1e4dc  app/plugins/claude-usage-source/server/rate-limit.ts
 052b1219cf0a2ab469b4157c60f7d7edec9af808a45deda28792dbd00f7a6caf  app/plugins/claude-usage-source/server/stores.test.ts
 7029b1bc86a14573fcbb65029be0bc54481d768fbad5e2790b1a7e7d38d8afbf  app/plugins/claude-usage-source/server/stores.ts
-be75d6cdd8768512d8598b107b342e76b88f8de05741f22ba16c85d7755f3b1f  app/plugins/claude-usage-source/server/usage.test.ts
-24360727b9fbb6c5edb338e7aa5b43388b6b0e43482ac383dba103fc37090bd8  app/plugins/claude-usage-source/server/usage.ts
 8c83b1f80271f9e8945dc5b5ee6af55e86bd19d7ab30628e3a2a2a436c4d8ece  app/plugins/claude-usage-source/shared/input.ts
 e337f06211305d91997f810458c63895b2b6305252cf30ebd533925ea021b1c8  app/plugins/cloudflared-tunnel/index.server.ts
 3f470290492484dd47ee66d47eab0d5219276319aab18a74f0c3b5bc0ff2da4b  app/plugins/cloudflared-tunnel/server/cloudflared.ts
