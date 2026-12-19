@@ -130,17 +130,19 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-19 after merging origin/main into the 0.2.7 branch: origin/main removed
 // appBackground.deviceOnly ("This device only") from all ten locales with the appearance hint
 // removal (also removed from the navigation/app-background section). Only that key changed.
+// Re-pinned 2026-12-19 for all ten locales: the voice message strings went with the second composer
+// microphone (owner request), and browserPressGuard gained its two Bypass/Full Access strings.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "04f847d64782ad3aed1fda0315405b517a5dca62674ee26a077575bc3a59c1c9",
-  en: "b0d8616945068bd6f49fdcb6841f4ee6d07e936ca14c3422fda4471c7c56712b",
-  es: "f63b5f09f8b43f42577a410c33bb1b16c30285ca9a98f8aa3fa72cdd2adb8444",
-  fr: "3649cc7a9bb66a0bb9761da312f093420844b5cd0a3ea5728706fd9675bc4a73",
-  ja: "706c3ddc19684b1f8cd7dbe38eaaf6e482e0091159468f247bfc7095cd2c3488",
-  ko: "0d40fb08777b9e63041aa0d83fa4f37304dab841c079e2031927caf229c1ca72",
-  "pt-BR": "a92290cd92c6c0a00df21471b4afc1a9db82d9fcbf0e8ab6f4e02bc002f87410",
-  ru: "3b1a14d428af515a58e3432b50c0906ee3179317cc984c50763242a5d223e59f",
-  "zh-CN": "5b968edda65e50375c771eb4ed55467a29753001893af31595aca7199f15e2f2",
-  uk: "3276cde4b29fe2ee153d9193603c0a58f43da5c4e71486a5ef0eec67cb707d24",
+  ar: "0c8010256ecd95ce71718cafca0f609cb25751589ee8f9bc20fb8f4cc5ac6eb6",
+  en: "dc473409b82d57745a985035466f631080ce0895e10ac4464238d2397dc34fbe",
+  es: "c47e7322ef9e077b59e6563548483c74d852f7495ddf65c3fb8a5674ccab8840",
+  fr: "958566dc5a86beb9948fcc33b9dada64dd6ed0712cab0b1167b8672f7ef693d5",
+  ja: "8f00ac26cc14e0ee50d27d580b7531025433338bb069124a0b4f6d1e43b3dc56",
+  ko: "1244d5aa706f19a12eb530d2f43d32562cfe1fc7d4b018758318c69b1b91bcbb",
+  "pt-BR": "01e379124e68aedd4a5db76177bb5cb70e3b0784118e1672dbd6ae5d62b6eab9",
+  ru: "a9b48c82f084f66f6f4a1e7ad99ef717110d9f6c2b9b585fab5ae9a1d8d2f65d",
+  "zh-CN": "176cc12c4f4a16d8ab73164e2a2be2e9a02c04bce6afc6a1bf57f68de872aa61",
+  uk: "bb68ecbc346db4a54267e7d5e6a280c2eb266e9d3897ecf83c60794f45a5aaa4",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
