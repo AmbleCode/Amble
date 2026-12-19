@@ -162,13 +162,7 @@ export function useChatExport({
       snapPoints={SNAP_POINTS}
       testID="bots-next-export-space"
     >
-      <SpacesPlace
-        data={data}
-        hosts={spaceHosts}
-        notify={notify}
-        openChat={openSpaceChat}
-        close={closeSpace}
-      />
+      <SpacesPlace data={data} hosts={spaceHosts} notify={notify} openChat={openSpaceChat} />
     </AdaptiveModalSheet>
   ) : null;
   return { action: control("action"), notice: control("notice"), space };

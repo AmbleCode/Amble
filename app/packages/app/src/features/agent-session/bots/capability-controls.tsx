@@ -66,8 +66,8 @@ export function BotsPolicyControls({
     <View style={styles.section}>
       {!dot && heading && <Text style={styles.title}>{t("Capabilities")}</Text>}
       {BOT_CAPABILITIES.map((key) => (
-        <View key={key} style={styles.between}>
-          <Text style={styles.text}>{t(capabilityLabels[key])}</Text>
+        <View key={key} style={styles.switchRow}>
+          <Text style={[styles.text, styles.switchLabel]}>{t(capabilityLabels[key])}</Text>
           <Switch
             accessibilityLabel={t(`${dot ? "Specialist" : "Bots"} ${capabilityLabels[key]}`)}
             value={policy[key]}

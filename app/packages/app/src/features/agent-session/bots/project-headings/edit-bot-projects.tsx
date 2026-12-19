@@ -71,7 +71,6 @@ function NewProject({ full, create }: { full: boolean; create(name: string): boo
         </Field>
       </View>
       <Button
-        size="sm"
         variant="outline"
         onPress={submit}
         disabled={!name.trim()}
@@ -161,8 +160,8 @@ const styles = StyleSheet.create((theme) => ({
     justifyContent: "space-between",
     gap: theme.spacing[3],
   },
-  name: { flexShrink: 1, color: theme.colors.foreground, fontSize: theme.fontSize.base },
+  name: { flex: 1, minWidth: 0, color: theme.colors.foreground, fontSize: theme.fontSize.base },
   muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  add: { flexDirection: "row", alignItems: "flex-end", gap: theme.spacing[2], flexWrap: "wrap" },
-  addField: { flexGrow: 1, flexBasis: 200, minWidth: 0 },
+  add: { flexDirection: "row", alignItems: "flex-end", gap: theme.spacing[2] },
+  addField: { flex: 1, minWidth: 0 },
 }));

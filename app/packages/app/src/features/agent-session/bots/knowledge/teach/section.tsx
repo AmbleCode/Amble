@@ -196,9 +196,9 @@ export function BotsTeachSection({
         disabled={disabled}
         notify={notify}
       />
-      <SegmentedControl value={draft.mode} onValueChange={setMode} options={modeOptions} />
+      <SegmentedControl wrap value={draft.mode} onValueChange={setMode} options={modeOptions} />
       <Field label={t("botsTeach.wantLabel", { defaultValue: "What should it become?" })}>
-        <SegmentedControl value={draft.want} onValueChange={setWant} options={wantOptions} />
+        <SegmentedControl wrap value={draft.want} onValueChange={setWant} options={wantOptions} />
       </Field>
       <Field label={t("botsTeach.titleLabel", { defaultValue: "Name (optional)" })}>
         <FormTextInput
