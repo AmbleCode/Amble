@@ -1319,7 +1319,7 @@ f6b0c7f8a0f85544632155adb946d0be329dcfb82e1a818a0309a30f5b87f4bf  app/packages/a
 f6713f985c642855a1b1ec3126ed6db307d3b5026c18cf38c3c299cb9e222997  app/packages/app/src/desktop/browser/automation/focus-guard.browser.test.ts
 034e76c68fcc00c72752e36642badb93f931cc4dd3c8b0c4eb6a6aaf603257f0  app/packages/app/src/desktop/browser/automation/focus-guard.ts
 f07ca22e94cbe6d7c56a31910810c95eb92e50067219326a7bc91eb3db89a2d3  app/packages/app/src/desktop/browser/pane/element-selector.electron.test.ts
-27325b33fcd8d8b84fb665bbce97799d2cc2ef62090d12ace4284f5193b318dc  app/packages/app/src/desktop/browser/pane/element-selector.electron.ts
+a26a9de63d443f5e6384edc38d2650ff12c4b85a21152f55aff1c83679fe2d25  app/packages/app/src/desktop/browser/pane/element-selector.electron.ts
 17bd2ab6f47d75599d6ccc2221c3d783570fab33531b2c7c22821aece9fa5861  app/packages/app/src/desktop/browser/profiles.test.ts
 69ea36538a3dd9baf390bc94ec1d1f53a26e27d6dffb50e643c408b10da0654f  app/packages/app/src/desktop/browser/profiles.ts
 5aa9b2d38d08d16876cb24ba28cdd303f778eb7d0b9b720999274f4e67d66c90  app/packages/app/src/desktop/browser/proxy/index.ts
