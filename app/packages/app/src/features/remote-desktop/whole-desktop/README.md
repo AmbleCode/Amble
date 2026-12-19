@@ -313,7 +313,8 @@ It uses the existing confirmation: **Keep viewing** preserves the session;
 confirming ends only the current screen-sharing session through its existing
 owner. Stop remains available before **Start viewing** and during connection
 recovery. **Agent** retains the **Return to Agent** accessible name and hides
-and retains the desktop session. Control, zoom and **Full screen** share a separate
+and retains the desktop session. **Back** before a desktop session has opened discards the
+viewer instead, so the next visit shows the screen chooser. Control, zoom and **Full screen** share a separate
 row after consent. Controls retain their 44px touch targets;
 **Desktop options** retains the secondary viewing actions without a duplicate
 Stop entry. See [retention and validation](../../../../../../../docs/implementation/native-desktop-header-20261012.md).
