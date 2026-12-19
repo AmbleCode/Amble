@@ -106,8 +106,7 @@ export class HostRequestTrust {
           `Fingerprint: ${fingerprint({ agentId, action, messages: fresh })}`,
           "Owner messages (newest last):",
           ...fresh.map(
-            (message, index) =>
-              `[${index}] ${message.text.slice(0, MAX_MESSAGE_CHARS)}`,
+            (message, index) => `[${index}] ${message.text.slice(0, MAX_MESSAGE_CHARS)}`,
           ),
         ].join("\n"),
         signal: AbortSignal.timeout(this.ports.timeoutMs ?? DEFAULT_TIMEOUT_MS),
@@ -118,9 +117,7 @@ export class HostRequestTrust {
       const quote = parsed.quote.trim();
       if (quote.length < 3 || quote.length > 500) return { covered: false };
       const needle = normalizeWhitespace(quote);
-      const found = fresh.some((message) =>
-        normalizeWhitespace(message.text).includes(needle),
-      );
+      const found = fresh.some((message) => normalizeWhitespace(message.text).includes(needle));
       // A quote that is not in the owner's own words is not evidence, however sure the model is.
       return found ? { covered: true, quote } : { covered: false };
     } catch {

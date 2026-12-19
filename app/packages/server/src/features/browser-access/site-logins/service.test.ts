@@ -178,7 +178,11 @@ describe("SiteLogins", () => {
     h.calls.length = 0;
     h.state.snapshot = '- textbox "Verification code" [ref=@e3]';
     const result = await h.service.requestCode({ context: h.context, url: h.state.url });
-    expect(result).toEqual({ status: "code_entered", origin: "https://crm.acme.com", via: "saved" });
+    expect(result).toEqual({
+      status: "code_entered",
+      origin: "https://crm.acme.com",
+      via: "saved",
+    });
     // RFC 6238 SHA-1 vector at 59 s, last six digits of 94287082.
     expect(h.fills()).toEqual([expect.objectContaining({ ref: "@e3", value: "287082" })]);
     expect(h.events).toEqual([]);
@@ -213,7 +217,11 @@ describe("SiteLogins", () => {
     expect(h.events[0]).toMatchObject({ type: "requested", kind: "code" });
     const requestId = (h.events[0] as { requestId: string }).requestId;
     await h.service.submitCode({ agentId: "agent-1", requestId, code: "111111" });
-    await expect(pending).resolves.toEqual({ status: "code_entered", origin: "https://crm.acme.com", via: "app" });
+    await expect(pending).resolves.toEqual({
+      status: "code_entered",
+      origin: "https://crm.acme.com",
+      via: "app",
+    });
   });
 
   const managerLogin: NonNullable<Parameters<typeof harness>[0]>["loginSource"] = {

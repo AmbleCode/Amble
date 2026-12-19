@@ -107,7 +107,7 @@ function selectorServerId(
 
 function showsComputerSelector(
   enabled: boolean,
-  moving: ChatComputerMove | null,
+  moving: { draftId: string } | null,
   hostCount: number,
   current: string | null,
 ): boolean {
@@ -221,9 +221,15 @@ export function useChatComputerMove(input: {
   const current = selectorServerId(data, dot, shownDraftId, linkedChat);
   const showsSelector = showsComputerSelector(enabled, moving, hosts.length, current);
   const problemLine = moveProblemLine(problem, shownDraftId, showsSelector);
-  const selector = showsSelector ? (
-    <ChatComputerSelector hosts={hosts} serverId={current} disabled={checking} onSelect={select} />
-  ) : null;
+  const selector =
+    showsSelector && current !== null ? (
+      <ChatComputerSelector
+        hosts={hosts}
+        serverId={current}
+        disabled={checking}
+        onSelect={select}
+      />
+    ) : null;
 
   return {
     conversationOf: (selection) => (composing ? null : selection),

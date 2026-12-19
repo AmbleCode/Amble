@@ -36,7 +36,11 @@ function parseFields(snapshot: string): Field[] {
 
 type Broker = Pick<BrowserToolsBroker, "execute">;
 
-function runBroker(broker: Broker, context: FillContext, command: Parameters<Broker["execute"]>[0]["command"]) {
+function runBroker(
+  broker: Broker,
+  context: FillContext,
+  command: Parameters<Broker["execute"]>[0]["command"],
+) {
   return broker.execute({
     agentId: context.agentId,
     ...(context.cwd ? { cwd: context.cwd } : {}),
@@ -86,7 +90,8 @@ const CARD_NUMBER_LABEL =
   /card\s*(number|no\.?|num)|credit\s*card|debit\s*card|cc-?num|^number on card$/i;
 const CARD_EXPIRY_LABEL = /expir|valid.?thru|mm\s*\/\s*yy|mm\s*yy/i;
 const CARD_MONTH_LABEL = /(expir|expiry|expiration).*month|month.*(expir|expiry|expiration)|^mm$/i;
-const CARD_YEAR_LABEL = /(expir|expiry|expiration).*year|year.*(expir|expiry|expiration)|^yy(yy)?$/i;
+const CARD_YEAR_LABEL =
+  /(expir|expiry|expiration).*year|year.*(expir|expiry|expiration)|^yy(yy)?$/i;
 const CARD_CVC_LABEL = /cvv|cvc|csc|security\s*code|card\s*code/i;
 const CARD_HOLDER_LABEL = /name on card|card\s*holder|cardholder|holder name/i;
 
@@ -125,16 +130,21 @@ export async function fillCard(options: {
     return { ok: false, reason: "no_checkout_form", partial: false };
   }
   const monthText = String(card.expMonth).padStart(2, "0");
-  const entries: Array<{ field: Field; value: string }> = [
-    { field: number, value: card.number },
-  ];
+  const entries: Array<{ field: Field; value: string }> = [{ field: number, value: card.number }];
   if (month && year) {
     entries.push({ field: month, value: monthText });
     const yearLabel = year.label;
-    const yearValue = /^yy$/i.test(yearLabel.trim()) || (/\byy\b/i.test(yearLabel) && !/yyyy/i.test(yearLabel));
-    entries.push({ field: year, value: yearValue ? String(card.expYear % 100).padStart(2, "0") : String(card.expYear) });
+    const yearValue =
+      /^yy$/i.test(yearLabel.trim()) || (/\byy\b/i.test(yearLabel) && !/yyyy/i.test(yearLabel));
+    entries.push({
+      field: year,
+      value: yearValue ? String(card.expYear % 100).padStart(2, "0") : String(card.expYear),
+    });
   } else if (combined) {
-    entries.push({ field: combined, value: `${monthText}/${String(card.expYear % 100).padStart(2, "0")}` });
+    entries.push({
+      field: combined,
+      value: `${monthText}/${String(card.expYear % 100).padStart(2, "0")}`,
+    });
   }
   if (holder) entries.push({ field: holder, value: card.holder });
   entries.push({ field: cvc, value: cvv });
@@ -142,7 +152,8 @@ export async function fillCard(options: {
 }
 
 const ADDRESS_NAME_LABEL = /full name|recipient|ship to|^name$/i;
-const ADDRESS_LINE1_LABEL = /address\s*(line)?\s*1\b|^address$|^address line$|street(?:\s*address)?|^street$|^addr(ess)?$/i;
+const ADDRESS_LINE1_LABEL =
+  /address\s*(line)?\s*1\b|^address$|^address line$|street(?:\s*address)?|^street$|^addr(ess)?$/i;
 const ADDRESS_LINE2_LABEL = /address\s*(line)?\s*2\b|apt|apartment|suite|unit|floor/i;
 const ADDRESS_CITY_LABEL = /city|town|locality/i;
 const ADDRESS_REGION_LABEL = /state|province|region|county/i;

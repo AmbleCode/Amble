@@ -59,11 +59,7 @@ export type CheckoutVaultResult =
       status: "failed";
       kind: CheckoutKind;
       origin: string;
-      reason:
-        | CheckoutFillFailure
-        | "invalid_details"
-        | "claim_unavailable"
-        | "no_prompt";
+      reason: CheckoutFillFailure | "invalid_details" | "claim_unavailable" | "no_prompt";
     };
 
 /** What the card form sends back. CVV is only ever present here for one fill. */
@@ -144,7 +140,8 @@ export function readCheckoutSubmission(
 ): CheckoutSubmission | null {
   if (!input) return null;
   if (kind === "card") {
-    const cardId = typeof input.cardId === "string" && input.cardId.length > 0 ? input.cardId : undefined;
+    const cardId =
+      typeof input.cardId === "string" && input.cardId.length > 0 ? input.cardId : undefined;
     const cvv = typeof input.cvv === "string" ? input.cvv : undefined;
     if (cardId) return cvvValid(cvv) ? { kind: "card", cardId, cvv: cvv!.trim() } : null;
     if (
@@ -180,7 +177,9 @@ export function readCheckoutSubmission(
     return null;
   const save = input.save === true || input.save === "true";
   const optional = (key: string) =>
-    typeof input[key] === "string" && (input[key] as string).trim() ? (input[key] as string) : undefined;
+    typeof input[key] === "string" && (input[key] as string).trim()
+      ? (input[key] as string)
+      : undefined;
   return {
     kind: "address",
     name: input.name,
@@ -274,10 +273,7 @@ export class CheckoutVault {
     });
   }
 
-  private resolveDetails(
-    pending: Pending,
-    submission: CheckoutSubmission,
-  ): ResolvedDetails | null {
+  private resolveDetails(pending: Pending, submission: CheckoutSubmission): ResolvedDetails | null {
     if (submission.kind !== pending.kind) return null;
     if (submission.kind === "card") {
       const cvv = cvvValid(submission.cvv);

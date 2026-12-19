@@ -18,8 +18,7 @@ export interface RegisterProactiveNudgeToolOptions {
 }
 
 const MESSAGES: Record<NudgeOutcome["status"], string> = {
-  delivered:
-    "The nudge was shown in this chat. Wait for the person's reply; do not send it again.",
+  delivered: "The nudge was shown in this chat. Wait for the person's reply; do not send it again.",
   held: "Quiet hours are on, so the nudge is held until the quiet-hours end. Do not send a duplicate now.",
   awaiting_person:
     "This matter is already waiting for the person's reply. Do not repeat the nudge.",
@@ -33,7 +32,8 @@ const MESSAGES: Record<NudgeOutcome["status"], string> = {
 };
 
 function text(outcome: NudgeOutcome): PaseoToolResult {
-  const detail = "reason" in outcome ? outcome.reason : outcome.status === "held" ? outcome.until : "";
+  const detail =
+    "reason" in outcome ? outcome.reason : outcome.status === "held" ? outcome.until : "";
   return {
     content: [{ type: "text", text: `${MESSAGES[outcome.status]}${detail ? ` (${detail})` : ""}` }],
     structuredContent: { ok: outcome.status === "delivered", ...outcome },

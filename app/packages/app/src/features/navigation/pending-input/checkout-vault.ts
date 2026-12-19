@@ -46,7 +46,11 @@ export interface CheckoutVaultPrompt {
 
 const MAX_TEXT = 512;
 
-function readString(record: Record<string, unknown>, key: string, max = MAX_TEXT): string | undefined {
+function readString(
+  record: Record<string, unknown>,
+  key: string,
+  max = MAX_TEXT,
+): string | undefined {
   const value = record[key];
   if (typeof value !== "string") return undefined;
   const trimmed = value.trim();
@@ -120,7 +124,8 @@ export function parseCheckoutVaultPrompt(
   const meta = request.metadata?.[CHECKOUT_VAULT_METADATA_KEY];
   if (typeof meta !== "object" || meta === null) return null;
   const record = meta as Record<string, unknown>;
-  if (record.step !== "details" || (record.kind !== "card" && record.kind !== "address")) return null;
+  if (record.step !== "details" || (record.kind !== "card" && record.kind !== "address"))
+    return null;
   const host = readString(record, "host", 255);
   const origin = readString(record, "origin", 512);
   if (!host || !origin) return null;
@@ -170,9 +175,10 @@ function cvvOk(value: string): boolean {
   return /^\d{3,4}$/.test(value.trim());
 }
 
-export function buildSavedCardResponse(
-  input: { cardId: string; cvv: string },
-): AgentPermissionResponse | null {
+export function buildSavedCardResponse(input: {
+  cardId: string;
+  cvv: string;
+}): AgentPermissionResponse | null {
   if (!input.cardId || !cvvOk(input.cvv)) return null;
   return {
     behavior: "allow",
@@ -186,7 +192,12 @@ export function buildNewCardResponse(input: NewCardDetails): AgentPermissionResp
   const holder = input.holder.trim();
   const expMonth = input.expMonth.trim();
   const expYear = input.expYear.trim();
-  if (!/^\d{12,19}$/.test(number) || !holder || !/^\d{1,2}$/.test(expMonth) || !/^\d{2,4}$/.test(expYear))
+  if (
+    !/^\d{12,19}$/.test(number) ||
+    !holder ||
+    !/^\d{1,2}$/.test(expMonth) ||
+    !/^\d{2,4}$/.test(expYear)
+  )
     return null;
   if (!cvvOk(input.cvv)) return null;
   return {
@@ -213,13 +224,9 @@ export function buildSavedAddressResponse(input: { addressId: string }): AgentPe
 }
 
 export function buildNewAddressResponse(input: NewAddressDetails): AgentPermissionResponse | null {
-  const required = [
-    input.name,
-    input.line1,
-    input.city,
-    input.postalCode,
-    input.country,
-  ].map((value) => value.trim());
+  const required = [input.name, input.line1, input.city, input.postalCode, input.country].map(
+    (value) => value.trim(),
+  );
   if (required.some((value) => !value)) return null;
   const optional = (value: string | undefined) => (value?.trim() ? { value: value.trim() } : null);
   const line2 = optional(input.line2);

@@ -196,11 +196,7 @@ export function shouldDeliverNotification(
   if (!prefs.enabled) {
     return false;
   }
-  if (
-    prefs.quietHours &&
-    !breaksQuietHours(target) &&
-    isQuietHoursAt(prefs.quietHours, now)
-  ) {
+  if (prefs.quietHours && !breaksQuietHours(target) && isQuietHoursAt(prefs.quietHours, now)) {
     return false;
   }
 

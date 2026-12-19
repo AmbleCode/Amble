@@ -19,9 +19,9 @@ describe("mayActOnCallRequest", () => {
   });
 
   it("acts in the car only when call audio survives a locked screen", () => {
-    expect(
-      mayActOnCallRequest(window({ carPlayConnected: true, backgroundAudio: true })),
-    ).toBe(true);
+    expect(mayActOnCallRequest(window({ carPlayConnected: true, backgroundAudio: true }))).toBe(
+      true,
+    );
     expect(mayActOnCallRequest(window({ carPlayConnected: true }))).toBe(false);
     expect(mayActOnCallRequest(window({ backgroundAudio: true }))).toBe(false);
   });

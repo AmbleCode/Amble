@@ -995,7 +995,6 @@ ca67b0fdb53d9d71632a5127d6e2843563f4c4e58ffa24cbdc14f7c49570d16d  app/packages/a
 a4bd84d7f963e46f98bb29ea701f46f9e118fdb402c4a0e3dfa57e29bc170d88  app/packages/app/src/components/sidebar/display-preferences/row-items.ts
 06a0f68683f1430ccba310b01039cfad8889c03a3f7687d347a4c7accededf3e  app/packages/app/src/components/sidebar/sidebar-footer-icon-highlight.tsx
 72ca2d92ef2d9fd8a1c29197c1afc3f0564e5e20e18afed735a9257d8a73b210  app/packages/app/src/components/sidebar/sidebar-footer-menu-trigger.tsx
-6357b7bb1bfffa445936548606b79a99d716a7b6cf0c30a029f999b86f076fe4  app/packages/app/src/components/sidebar/sidebar-group-toggle-row.tsx
 b85c3c5eead9060780f94e019f76b644b84f5151027a970ccc70e27581420e57  app/packages/app/src/components/sidebar/sidebar-group-visibility.test.ts
 e8b367fe5c85cbfcdc4b84f64421c31d58fac86950a6cc10c02cb47bee5d492c  app/packages/app/src/components/sidebar/sidebar-group-visibility.ts
 f3b63057f0bb6f94f6decc12af57ec48ba0d71615ee8e57806354549db1d532f  app/packages/app/src/components/sidebar/sidebar-labels.test.ts

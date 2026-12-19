@@ -226,9 +226,7 @@ describe("RemoteDesktopSection app browsing", () => {
     const addButton = container.querySelector<HTMLButtonElement>(
       '[data-testid="remote-desktop-app-add-button"]',
     );
-    expect(addButton?.getAttribute("aria-label")).toBe(
-      "settings.host.remoteDesktop.apps.addTitle",
-    );
+    expect(addButton?.getAttribute("aria-label")).toBe("settings.host.remoteDesktop.apps.addTitle");
     await act(async () => addButton?.click());
   }
 

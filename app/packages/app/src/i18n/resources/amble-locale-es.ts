@@ -44,7 +44,7 @@ import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
 import { workspaceCleanupResources } from "./workspace-cleanup";
-import { byocEnglish } from "./amble-cloud";
+import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
@@ -1106,7 +1106,7 @@ export const esLocalePorted = {
     },
   },
   ambleCloud: {
-    byoc: byocEnglish,
+    ...cloudUntranslated,
     executionLocation: "Amble Cloud: {{name}}",
     title: "Amble Cloud",
     upgradeRequired: "Mejora tu plan para usar Amble Cloud",

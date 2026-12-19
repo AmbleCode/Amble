@@ -1617,7 +1617,8 @@ export const fr: TranslationResources = {
     errors: {
       hostDisconnected: "L’hôte n’est pas connecté",
       createWorktreeFailed: "Impossible de créer le worktree",
-      lowDiskBlocked: "Pas assez d?espace disque libre pour un nouveau worktree. Lib?rez de l?espace ou cr?ez-le quand m?me.",
+      lowDiskBlocked:
+        "Pas assez d?espace disque libre pour un nouveau worktree. Lib?rez de l?espace ou cr?ez-le quand m?me.",
       createAnyway: "Cr?er quand m?me",
       composerStateRequired: "L’état de la zone de saisie est requis",
       selectModel: "Sélectionnez un modèle",

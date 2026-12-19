@@ -105,9 +105,7 @@ export function SavedCheckoutVault({ serverId }: { serverId: string }) {
           >
             <Button
               variant="outline"
-              onPress={() =>
-                void forget("card", card.id, `${card.brand} ending ${card.last4}`)
-              }
+              onPress={() => void forget("card", card.id, `${card.brand} ending ${card.last4}`)}
             >
               {t("checkoutVault.forget.confirm", { defaultValue: "Forget" })}
             </Button>

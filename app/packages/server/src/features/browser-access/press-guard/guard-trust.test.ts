@@ -82,7 +82,11 @@ describe("request trust and browser presses", () => {
     expect(h.checks[0]).toMatchObject({
       agentId: "agent-1",
       kind: "spend",
-      probe: { site: "shop.example.com", label: "Place order", url: "https://shop.example.com/cart" },
+      probe: {
+        site: "shop.example.com",
+        label: "Place order",
+        url: "https://shop.example.com/cart",
+      },
     });
   });
 

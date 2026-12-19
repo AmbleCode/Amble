@@ -48,6 +48,13 @@ const businessEnglish = {
   notInBusinessHint: "You can still use your own cloud below.",
 };
 
+/** Setup copy that is still English in every language. */
+export const cloudUntranslated = {
+  byoc: byocEnglish,
+  setup: setupEnglish,
+  ...businessEnglish,
+};
+
 export const ambleCloudResources = {
   en: {
     executionLocation: "Amble Cloud: {{name}}",
@@ -87,6 +94,9 @@ export const ambleCloudResources = {
       "Bots started from a chat on this computer run here while it is running. A stopped computer does not run scheduled work.",
   },
   ar: {
+    byoc: byocEnglish,
+    setup: setupEnglish,
+    ...businessEnglish,
     executionLocation: "Amble Cloud: {{name}}",
     title: "Amble Cloud",
     webAccessRequired: "يتطلب Amble Cloud الوصول إلى الويب",

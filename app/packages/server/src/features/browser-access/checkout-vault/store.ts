@@ -127,7 +127,10 @@ export function cardBrand(number: string): string {
   return "Card";
 }
 
-export function normalizeCardInput(input: CardInput, now = new Date()): Omit<SavedCard, "id" | "savedAt"> {
+export function normalizeCardInput(
+  input: CardInput,
+  now = new Date(),
+): Omit<SavedCard, "id" | "savedAt"> {
   const number = digitsOnly(input.number);
   if (!luhnValid(number)) throw new CheckoutVaultError("card number is not valid");
   const holder = input.holder.trim();
@@ -261,10 +264,7 @@ export function createCheckoutVaultStore(ambleHome: string) {
     const iv = randomBytes(12);
     const cipher = createCipheriv("aes-256-gcm", key(true), iv);
     cipher.setAAD(aad(kind, id));
-    const encrypted = Buffer.concat([
-      cipher.update(JSON.stringify(value), "utf8"),
-      cipher.final(),
-    ]);
+    const encrypted = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
     writePrivateFileAtomicSync(
       fileFor(kind, id),
       Buffer.concat([iv, cipher.getAuthTag(), encrypted]),
@@ -459,7 +459,9 @@ export function createClaimLedger(ambleHome: string) {
 }
 export type ClaimLedger = ReturnType<typeof createClaimLedger>;
 // Kept for callers that want a stable digest of a card record without storing the number.
-export function cardFingerprint(card: Pick<SavedCard, "number" | "expMonth" | "expYear" | "holder">): string {
+export function cardFingerprint(
+  card: Pick<SavedCard, "number" | "expMonth" | "expYear" | "holder">,
+): string {
   return createHash("sha256")
     .update(`${card.number}|${card.expMonth}|${card.expYear}|${card.holder}`)
     .digest("hex");

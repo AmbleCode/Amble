@@ -9,14 +9,18 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-function setup(quietHours: { start: string; end: string } | null = null, now = new Date(2026, 11, 18, 12, 0)) {
+function setup(
+  quietHours: { start: string; end: string } | null = null,
+  now = new Date(2026, 11, 18, 12, 0),
+) {
   const home = mkdtempSync(path.join(tmpdir(), "amble-nudges-"));
   dirs.push(home);
   const notifications: Array<{ agentId: string; title: string; body: string }> = [];
   let clock = now;
   const nudges = new ProactiveNudges({
     home,
-    appendNotification: async (agentId, title, body) => void notifications.push({ agentId, title, body }),
+    appendNotification: async (agentId, title, body) =>
+      void notifications.push({ agentId, title, body }),
     quietHours: () => quietHours,
     now: () => clock,
   });
@@ -93,7 +97,9 @@ describe("ProactiveNudges", () => {
     const now = new Date(2026, 11, 18, 12, 0);
     const h = setup(null, now);
     await expect(
-      h.nudges.consider(input(now, { observedAt: new Date(now.getTime() - 30 * 60_000).toISOString() })),
+      h.nudges.consider(
+        input(now, { observedAt: new Date(now.getTime() - 30 * 60_000).toISOString() }),
+      ),
     ).resolves.toMatchObject({ status: "stale_evidence" });
     await expect(h.nudges.consider(input(now, { preparation: "  " }))).resolves.toMatchObject({
       status: "not_ready",
@@ -102,7 +108,9 @@ describe("ProactiveNudges", () => {
     expect(delivered.status).toBe("delivered");
     if (delivered.status !== "delivered") return;
     expect(h.nudges.dismiss("agent-1", delivered.matterId)).toBe(true);
-    await expect(h.nudges.consider(input(now, { title: "Invoice needs approval" }))).resolves.toMatchObject({
+    await expect(
+      h.nudges.consider(input(now, { title: "Invoice needs approval" })),
+    ).resolves.toMatchObject({
       status: "dismissed",
     });
     const reloaded = new ProactiveNudges({

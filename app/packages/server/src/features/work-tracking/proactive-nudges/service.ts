@@ -55,11 +55,7 @@ export interface ProactiveNudgePorts {
   maxEvidenceAgeMs?: number;
 }
 
-function fingerprintOf(
-  evidenceKey: string,
-  evidenceSummary: string,
-  preparation: string,
-): string {
+function fingerprintOf(evidenceKey: string, evidenceSummary: string, preparation: string): string {
   return createHash("sha256")
     .update(`${evidenceKey}\u0000${evidenceSummary}\u0000${preparation}`)
     .digest("hex");
@@ -219,9 +215,7 @@ export class ProactiveNudges {
   }
 
   dismiss(agentId: string, matterId: string): boolean {
-    const matter = this.matters.find(
-      (entry) => entry.id === matterId && entry.agentId === agentId,
-    );
+    const matter = this.matters.find((entry) => entry.id === matterId && entry.agentId === agentId);
     if (!matter) return false;
     matter.state = "dismissed";
     matter.updatedAt = this.now().toISOString();

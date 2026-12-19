@@ -1624,7 +1624,8 @@ export const es: TranslationResources = {
     errors: {
       hostDisconnected: "Hostno está conectado",
       createWorktreeFailed: "No se pudo crear el árbol de trabajo",
-      lowDiskBlocked: "No hay suficiente espacio libre en disco para un nuevo ?rbol de trabajo. Libera espacio o cr?alo de todos modos.",
+      lowDiskBlocked:
+        "No hay suficiente espacio libre en disco para un nuevo ?rbol de trabajo. Libera espacio o cr?alo de todos modos.",
       createAnyway: "Crear de todos modos",
       composerStateRequired: "Se requiere el estado del compositor",
       selectModel: "Selecciona un modelo",

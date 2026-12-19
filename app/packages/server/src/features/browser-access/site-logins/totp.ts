@@ -61,7 +61,12 @@ function parseAlgorithm(value: string | null): TotpAlgorithm | null {
   return null;
 }
 
-function parseInteger(value: string | null, fallback: number, low: number, high: number): number | null {
+function parseInteger(
+  value: string | null,
+  fallback: number,
+  low: number,
+  high: number,
+): number | null {
   if (!value) return fallback;
   if (!/^\d+$/.test(value.trim())) return null;
   const number = Number(value.trim());

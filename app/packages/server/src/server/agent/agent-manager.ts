@@ -9812,7 +9812,12 @@ export class AgentManager {
   }
 
   /** Saved site sign-ins for Settings. Never includes passwords. */
-  listSiteLogins(): Array<{ origin: string; username: string; savedAt: string; hasTotp?: boolean }> {
+  listSiteLogins(): Array<{
+    origin: string;
+    username: string;
+    savedAt: string;
+    hasTotp?: boolean;
+  }> {
     return this.siteLoginAdmin?.list() ?? [];
   }
 
@@ -9856,7 +9861,9 @@ export class AgentManager {
     cards: NonNullable<AgentManager["checkoutVaultAdmin"]>["listCards"] extends () => infer R
       ? R
       : never;
-    addresses: NonNullable<AgentManager["checkoutVaultAdmin"]>["listAddresses"] extends () => infer R
+    addresses: NonNullable<
+      AgentManager["checkoutVaultAdmin"]
+    >["listAddresses"] extends () => infer R
       ? R
       : never;
   } {

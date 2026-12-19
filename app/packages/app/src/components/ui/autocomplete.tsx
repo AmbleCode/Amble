@@ -138,12 +138,7 @@ const AutocompleteRow = memo(function AutocompleteRow({
     >
       <View style={styles.itemIcon}>
         {option.botId ? (
-          <DotMascot
-            identity={option.botId}
-            choice={option.botChoice}
-            size={BOT_ICON_SIZE}
-            still
-          />
+          <DotMascot identity={option.botId} choice={option.botChoice} size={BOT_ICON_SIZE} still />
         ) : (
           <Icon size={ROW_ICON_SIZE} />
         )}

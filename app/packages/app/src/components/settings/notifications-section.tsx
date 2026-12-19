@@ -4,7 +4,11 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { normalizeNotificationPreferences, normalizeQuietHours, type QuietHours } from "@getpaseo/protocol/notification-preferences";
+import {
+  normalizeNotificationPreferences,
+  normalizeQuietHours,
+  type QuietHours,
+} from "@getpaseo/protocol/notification-preferences";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import {
   collectNotificationPlugins,
@@ -383,11 +387,10 @@ function QuietHoursRow({
         onChange(undefined);
         return;
       }
-      const normalized =
-        normalizeQuietHours({ start: startRef.current, end: endRef.current }) ?? {
-          start: "22:00",
-          end: "08:00",
-        };
+      const normalized = normalizeQuietHours({ start: startRef.current, end: endRef.current }) ?? {
+        start: "22:00",
+        end: "08:00",
+      };
       startRef.current = normalized.start;
       endRef.current = normalized.end;
       setStart(normalized.start);

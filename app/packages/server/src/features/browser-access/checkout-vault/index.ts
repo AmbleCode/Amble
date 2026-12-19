@@ -15,7 +15,12 @@ export {
   type SavedCardSummary,
   type VaultClaim,
 } from "./store.js";
-export { fillAddress, fillCard, type CheckoutFillFailure, type CheckoutFillOutcome } from "./fill.js";
+export {
+  fillAddress,
+  fillCard,
+  type CheckoutFillFailure,
+  type CheckoutFillOutcome,
+} from "./fill.js";
 export {
   CheckoutVault,
   CHECKOUT_REQUEST_PREFIX,
@@ -34,7 +39,4 @@ export {
   type CheckoutPromptManager,
 } from "./host.js";
 export { registerCheckoutVaultTool, type RegisterCheckoutVaultToolOptions } from "./tool.js";
-export {
-  handleCheckoutVaultRequest,
-  type CheckoutVaultSessionContext,
-} from "./session-handler.js";
+export { handleCheckoutVaultRequest, type CheckoutVaultSessionContext } from "./session-handler.js";

@@ -561,6 +561,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/sidebar/empty-states.tsx`
 - `packages/app/src/components/sidebar/project-leading-visual.tsx`
 - `packages/app/src/components/sidebar/sidebar-footer-overflow-menu.tsx`
+- `packages/app/src/components/sidebar/sidebar-group-toggle-row.tsx`
 - `packages/app/src/components/sidebar/sidebar-header-row.tsx`
 - `packages/app/src/components/sidebar/sidebar-help-menu.tsx`
 - `packages/app/src/components/sidebar/sidebar-labels.ts`

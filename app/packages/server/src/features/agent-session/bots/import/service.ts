@@ -82,7 +82,7 @@ export class BotsImportService {
     const pkg = parsed.data;
     const v1 = pkg.schema === "amble.bot-package/1" ? pkg : null;
     const schedules =
-      pkg.schema === "amble.bot-package/2" ? pkg.schedules ?? [] : v1?.schedules ?? [];
+      pkg.schema === "amble.bot-package/2" ? (pkg.schedules ?? []) : (v1?.schedules ?? []);
     const draft: BotImportDraft = {
       name: pkg.bot.name,
       instructions: pkg.bot.instructions ?? "",

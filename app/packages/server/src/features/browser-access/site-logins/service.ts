@@ -455,12 +455,7 @@ export class SiteLogins {
   }
 
   /** Answer to "Remember this for future runs?". Unknown, expired or foreign offers do nothing. */
-  decideRemember(
-    agentId: string,
-    requestId: string,
-    save: boolean,
-    totpSecret?: string,
-  ): boolean {
+  decideRemember(agentId: string, requestId: string, save: boolean, totpSecret?: string): boolean {
     const offer = this.offers.get(requestId);
     if (!offer || offer.agentId !== agentId) return false;
     const normalized = save && totpSecret?.trim() ? normalizeTotpInput(totpSecret) : undefined;

@@ -549,7 +549,11 @@ test("a custom OpenCode mode with display metadata cannot map to the saved Codex
     currentMode: "main-coding",
     modes: {
       p0: [
-        { id: "main-coding", description: "Full-access primary coding agent", colorTier: "#ff0000" },
+        {
+          id: "main-coding",
+          description: "Full-access primary coding agent",
+          colorTier: "#ff0000",
+        },
       ],
       p2: [{ id: "auto" }, { id: "auto-review" }, { id: "full-access" }],
     },

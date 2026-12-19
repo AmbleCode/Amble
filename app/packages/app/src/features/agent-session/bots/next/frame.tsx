@@ -518,13 +518,10 @@ function FrameBody({
   // The app's own sidebar is not part of the frame's width. Measure the frame itself: a 800px
   // window with the docked Projects sidebar only gives Bots about 420px, not 800.
   const [frameWidthPx, setFrameWidthPx] = useState(windowWidth);
-  const onFrameLayout = useCallback(
-    (event: { nativeEvent: { layout: { width: number } } }) => {
-      const next = Math.round(event.nativeEvent.layout.width);
-      if (next > 0) setFrameWidthPx((current) => (Math.abs(current - next) > 0.5 ? next : current));
-    },
-    [],
-  );
+  const onFrameLayout = useCallback((event: { nativeEvent: { layout: { width: number } } }) => {
+    const next = Math.round(event.nativeEvent.layout.width);
+    if (next > 0) setFrameWidthPx((current) => (Math.abs(current - next) > 0.5 ? next : current));
+  }, []);
   const size: FrameWidth = frameWidth(frameWidthPx, compact);
   const { stack } = useSharedNavigation();
   const [botId, setBotId] = useState<string | null>(linkedBotId);

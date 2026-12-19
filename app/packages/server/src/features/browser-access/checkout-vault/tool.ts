@@ -57,8 +57,7 @@ const MESSAGES: Record<CheckoutVaultResult["status"], string> = {
 };
 
 function text(result: CheckoutVaultResult): PaseoToolResult {
-  const message =
-    result.status === "failed" ? reasonMessage(result) : MESSAGES[result.status];
+  const message = result.status === "failed" ? reasonMessage(result) : MESSAGES[result.status];
   return {
     content: [{ type: "text", text: message }],
     structuredContent: { ok: result.status === "filled", ...result },
@@ -108,7 +107,9 @@ export function registerCheckoutVaultTool(options: RegisterCheckoutVaultToolOpti
       });
       if (!url) {
         return {
-          content: [{ type: "text", text: "Could not read that browser tab. Use browser_list_tabs." }],
+          content: [
+            { type: "text", text: "Could not read that browser tab. Use browser_list_tabs." },
+          ],
           structuredContent: { ok: false, status: "failed", reason: "browser_unavailable" },
         };
       }
@@ -159,7 +160,9 @@ export function registerCheckoutVaultTool(options: RegisterCheckoutVaultToolOpti
       });
       if (!url) {
         return {
-          content: [{ type: "text", text: "Could not read that browser tab. Use browser_list_tabs." }],
+          content: [
+            { type: "text", text: "Could not read that browser tab. Use browser_list_tabs." },
+          ],
           structuredContent: { ok: false, status: "failed", reason: "browser_unavailable" },
         };
       }

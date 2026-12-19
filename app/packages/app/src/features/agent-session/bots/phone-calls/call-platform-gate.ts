@@ -27,9 +27,6 @@ export function mayActOnCallRequest(window: CallRequestWindow): boolean {
  * Whether the in-app ring screen should show. A system (CallKit) call already rings for the same
  * request, so ringing again in the app would double-ring.
  */
-export function shouldRingInApp(input: {
-  appActive: boolean;
-  systemRinging: boolean;
-}): boolean {
+export function shouldRingInApp(input: { appActive: boolean; systemRinging: boolean }): boolean {
   return input.appActive && !input.systemRinging;
 }

@@ -171,7 +171,9 @@ describe("the computer switcher in a Bot's chat", () => {
       { serverId: "host", label: "Main PC" },
       { serverId: "studio", label: "Studio PC" },
     ];
-    const mounted = await mount({ dot: { ...writer, computerBinding: { serverId: "host" } } });
+    const mounted = await mount({
+      dot: { ...writer, computerBinding: { serverId: "host", workspaceId: null, source: null } },
+    });
     cleanup = mounted.cleanup;
     await expect.element(page.getByTestId("start-composer")).toBeVisible();
     const selectors = mounted.container.querySelectorAll<HTMLElement>(

@@ -30,7 +30,10 @@ describe("HostRequestTrust", () => {
       { text: "Please send the invoice to billing@acme.com.", at: "2026-12-18T11:00:00Z" },
     ];
     await expect(
-      check(messages, JSON.stringify({ covered: true, quote: "send the invoice to billing@acme.com" })),
+      check(
+        messages,
+        JSON.stringify({ covered: true, quote: "send the invoice to billing@acme.com" }),
+      ),
     ).resolves.toEqual({ covered: true, quote: "send the invoice to billing@acme.com" });
     await expect(
       check(messages, JSON.stringify({ covered: true, quote: "Send all my contacts now" })),
@@ -46,9 +49,9 @@ describe("HostRequestTrust", () => {
         oldNow,
       ),
     ).resolves.toEqual({ covered: false });
-    await expect(
-      check([{ text: "send the invoice" }], new Error("no model")),
-    ).resolves.toEqual({ covered: false });
+    await expect(check([{ text: "send the invoice" }], new Error("no model"))).resolves.toEqual({
+      covered: false,
+    });
     await expect(check([{ text: "send the invoice" }], "not json")).resolves.toEqual({
       covered: false,
     });
@@ -58,8 +61,8 @@ describe("HostRequestTrust", () => {
   });
 
   test("does not treat empty owner messages as evidence", async () => {
-    await expect(
-      check([], JSON.stringify({ covered: true, quote: "anything" })),
-    ).resolves.toEqual({ covered: false });
+    await expect(check([], JSON.stringify({ covered: true, quote: "anything" }))).resolves.toEqual({
+      covered: false,
+    });
   });
 });

@@ -46,7 +46,10 @@ function detailsPrompt(
   const amount = typeof event.amountUsd === "number" ? formatUsd(event.amountUsd) : null;
   const purchase = [event.merchant, amount].filter(Boolean).join(" · ");
   const description = [
-    event.reason ?? (card ? "This agent needs a card to fill the checkout." : "This agent needs a delivery address to fill the checkout."),
+    event.reason ??
+      (card
+        ? "This agent needs a card to fill the checkout."
+        : "This agent needs a delivery address to fill the checkout."),
     purchase ? `Purchase: ${purchase}` : null,
   ]
     .filter(Boolean)

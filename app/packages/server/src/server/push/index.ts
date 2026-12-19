@@ -253,7 +253,6 @@ export function createPushNotifications(
       ]),
     );
     const summary = await service.sendPush(
-
       tokens,
       payload,
       () =>

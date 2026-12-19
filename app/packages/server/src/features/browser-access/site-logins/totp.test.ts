@@ -36,15 +36,9 @@ describe("TOTP", () => {
     expect(normalizeTotpInput("")).toBeNull();
     expect(normalizeTotpInput("not base32!")).toBeNull();
     expect(normalizeTotpInput("ABCD")).toBeNull();
-    expect(
-      normalizeTotpInput(`otpauth://totp/test?secret=${RFC_SECRET}&digits=9`),
-    ).toBeNull();
-    expect(
-      normalizeTotpInput(`otpauth://totp/test?secret=${RFC_SECRET}&period=5`),
-    ).toBeNull();
-    expect(
-      normalizeTotpInput(`otpauth://hotp/test?secret=${RFC_SECRET}`),
-    ).toBeNull();
+    expect(normalizeTotpInput(`otpauth://totp/test?secret=${RFC_SECRET}&digits=9`)).toBeNull();
+    expect(normalizeTotpInput(`otpauth://totp/test?secret=${RFC_SECRET}&period=5`)).toBeNull();
+    expect(normalizeTotpInput(`otpauth://hotp/test?secret=${RFC_SECRET}`)).toBeNull();
     expect(
       normalizeTotpInput(`otpauth://totp/test?secret=${RFC_SECRET}&algorithm=SHA3`),
     ).toBeNull();

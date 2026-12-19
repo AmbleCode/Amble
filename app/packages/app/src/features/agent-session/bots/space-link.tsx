@@ -119,7 +119,7 @@ export function SpaceReachRow({
   serverId,
   actions,
 }: {
-  space: { id: string; hostBinding?: { serverId: string } };
+  space: { id: string; hostBinding?: { serverId: string } | null };
   /** The computer the Bot runs on, when known. */
   serverId: string | null;
   actions: DotsWorkspaceActions;

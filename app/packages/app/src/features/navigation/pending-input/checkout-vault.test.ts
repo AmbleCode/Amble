@@ -53,8 +53,9 @@ describe("checkout vault prompts", () => {
     });
     expect(parseCheckoutVaultPrompt(base({ step: "details", kind: "card" }))).toBeNull();
     expect(
-      parseCheckoutVaultPrompt(base({ step: "details", kind: "address", host: "h", origin: "https://h" }))
-        ?.kind,
+      parseCheckoutVaultPrompt(
+        base({ step: "details", kind: "address", host: "h", origin: "https://h" }),
+      )?.kind,
     ).toBe("address");
   });
 

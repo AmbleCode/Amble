@@ -5,10 +5,10 @@ have their own flag. Background audio and VoIP push stay opt-in; CarPlay is on b
 for production because Apple granted the CarPlay voice-based conversation entitlement for
 the production App ID (`net.lyrestudio.lyre`).
 
-| Flag | What it adds | Apple side |
-| --- | --- | --- |
-| `LYRE_CALL_BACKGROUND_AUDIO=1` | Keeps a call's audio session alive while the screen is locked (`AmbleCallAudio`). | `audio` background mode. App Review may refuse it under 2.5.4; background audio was removed on purpose before. |
-| `LYRE_BOT_CALL_PUSH=1` | A Bot's `request_call` also rings a closed phone: PushKit token, CallKit incoming call, answer starts the ordinary voice call. | `voip` background mode, VoIP push key, CallKit, APNs topic ending `.voip`. CallKit is not offered in China's storefront, so the phone does not register there. |
+| Flag                                             | What it adds                                                                                                                                                                             | Apple side                                                                                                                                                                                                                                                           |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LYRE_CALL_BACKGROUND_AUDIO=1`                   | Keeps a call's audio session alive while the screen is locked (`AmbleCallAudio`).                                                                                                        | `audio` background mode. App Review may refuse it under 2.5.4; background audio was removed on purpose before.                                                                                                                                                       |
+| `LYRE_BOT_CALL_PUSH=1`                           | A Bot's `request_call` also rings a closed phone: PushKit token, CallKit incoming call, answer starts the ordinary voice call.                                                           | `voip` background mode, VoIP push key, CallKit, APNs topic ending `.voip`. CallKit is not offered in China's storefront, so the phone does not register there.                                                                                                       |
 | `LYRE_CARPLAY=0` (opt out) / `=1` (debug opt in) | Full CarPlay voice and browse surfaces (`AmbleCarPlay`, `CarPlayBrowseTemplates`, `CarPlayVoiceTemplateFactory`, the CarPlay model and bridge). Production builds include it by default. | `com.apple.developer.carplay-voice-based-conversation` entitlement, granted by Apple for `net.lyrestudio.lyre`, plus a `CPTemplateApplicationScene` scene in the scene manifest. Debug uses a separate App ID and stays opt-in until that App ID has the capability. |
 
 The native pieces live in `app/packages/app/modules/amble-call-platform`. They are compiled into
@@ -45,18 +45,18 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
     placeholders for access limited, loading, signed out, no computer, offline or loading chats),
     Jobs (empty state; Amble has no background voice jobs yet) and Voice (computers with
     Online/Offline status and Bots, each with a selected checkmark). Choosing `Choose a chat
-    first` opens on Chats first;
+first` opens on Chats first;
   - status sounds (a soft rise when a turn is sent and a low note on failure), synthesized on
     the device and controlled by `Status sounds` in Settings > General > CarPlay. Both CarPlay
     settings are stored on this device.
-  A tap goes to the phone through the same access, consent, host-connection, voice-readiness,
-  microphone and busy checks as the call button (`features/carplay/model.ts`). The car never
-  offers an approval or destructive action. Picking a chat opens it on the phone and starts the
-  ordinary voice call on that chat; New voice call calls the selected Bot; End stops the call
-  and CallKit call when one is active; an audio interruption shows Error and returns to the
-  live voice state when audio comes back with `shouldResume`. The phone's Siri “Call a Bot”
-  intent still starts the same call path and the car follows it. An optional CarPlay-only call
-  ends when the car disconnects and the phone screen is not in the foreground.
+    A tap goes to the phone through the same access, consent, host-connection, voice-readiness,
+    microphone and busy checks as the call button (`features/carplay/model.ts`). The car never
+    offers an approval or destructive action. Picking a chat opens it on the phone and starts the
+    ordinary voice call on that chat; New voice call calls the selected Bot; End stops the call
+    and CallKit call when one is active; an audio interruption shows Error and returns to the
+    live voice state when audio comes back with `shouldResume`. The phone's Siri “Call a Bot”
+    intent still starts the same call path and the car follows it. An optional CarPlay-only call
+    ends when the car disconnects and the phone screen is not in the foreground.
 
 ## Copied and adapted from Hermes Conduit (MIT)
 

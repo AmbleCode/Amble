@@ -190,12 +190,14 @@ describe("notification-preferences", () => {
     expect(normalizeQuietHours({ start: "7:00", end: "8:00" })).toBeUndefined();
     expect(normalizeQuietHours({ start: "22:00", end: "22:00" })).toBeUndefined();
     expect(normalizeQuietHours(null)).toBeUndefined();
-    expect(normalizeNotificationPreferences({ quietHours: { start: "22:00", end: "08:00" } })).toMatchObject({
+    expect(
+      normalizeNotificationPreferences({ quietHours: { start: "22:00", end: "08:00" } }),
+    ).toMatchObject({
       quietHours: { start: "22:00", end: "08:00" },
     });
-    expect(normalizeNotificationPreferences({ quietHours: { start: "bad", end: "08:00" } })).toEqual(
-      DEFAULT_NOTIFICATION_PREFERENCES,
-    );
+    expect(
+      normalizeNotificationPreferences({ quietHours: { start: "bad", end: "08:00" } }),
+    ).toEqual(DEFAULT_NOTIFICATION_PREFERENCES);
   });
 
   it("checks quiet hours across midnight and within the day", () => {
@@ -226,9 +228,9 @@ describe("notification-preferences", () => {
     expect(shouldDeliverNotification(prefs, { kind: "agent", reason: "finished" }, night)).toBe(
       false,
     );
-    expect(
-      shouldDeliverNotification(prefs, { kind: "terminal", reason: "finished" }, night),
-    ).toBe(false);
+    expect(shouldDeliverNotification(prefs, { kind: "terminal", reason: "finished" }, night)).toBe(
+      false,
+    );
     expect(shouldDeliverNotification(prefs, { kind: "plugin", pluginId: "bot" }, night)).toBe(
       false,
     );

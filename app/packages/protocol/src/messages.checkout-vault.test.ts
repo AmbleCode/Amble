@@ -16,8 +16,12 @@ describe("saved checkout vault messages", () => {
   test("forget validates kind and a bounded id", () => {
     const base = { type: "checkout_vault.forget.request", requestId: "r", kind: "card" };
     expect(SessionInboundMessageSchema.safeParse({ ...base, id: "" }).success).toBe(false);
-    expect(SessionInboundMessageSchema.safeParse({ ...base, id: "x".repeat(65) }).success).toBe(false);
-    expect(SessionInboundMessageSchema.safeParse({ ...base, kind: "all", id: "x" }).success).toBe(false);
+    expect(SessionInboundMessageSchema.safeParse({ ...base, id: "x".repeat(65) }).success).toBe(
+      false,
+    );
+    expect(SessionInboundMessageSchema.safeParse({ ...base, kind: "all", id: "x" }).success).toBe(
+      false,
+    );
   });
 
   test.each(["checkout_vault.list.response", "checkout_vault.forget.response"])(

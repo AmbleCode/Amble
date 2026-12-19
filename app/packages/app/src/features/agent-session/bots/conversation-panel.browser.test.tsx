@@ -519,7 +519,6 @@ test("the conversation header shows the computer switcher instead of the plain c
           isCurrent={isCurrent}
           onDestination={destination}
           onClose={close}
-          openWorkspace={open}
           computerSelector={conversationHeaderSelector}
         />,
       ),

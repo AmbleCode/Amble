@@ -154,7 +154,9 @@ function CardForm({
           />
           <View style={styles.row}>
             <EditingTextInput
-              accessibilityLabel={t("checkoutVault.expMonth", { defaultValue: "Expiry month (MM)" })}
+              accessibilityLabel={t("checkoutVault.expMonth", {
+                defaultValue: "Expiry month (MM)",
+              })}
               testID="checkout-card-exp-month"
               placeholder={t("checkoutVault.expMonth", { defaultValue: "MM" })}
               onChangeText={setExpMonth}
@@ -165,7 +167,9 @@ function CardForm({
               style={[styles.input, styles.rowInput]}
             />
             <EditingTextInput
-              accessibilityLabel={t("checkoutVault.expYear", { defaultValue: "Expiry year (YYYY)" })}
+              accessibilityLabel={t("checkoutVault.expYear", {
+                defaultValue: "Expiry year (YYYY)",
+              })}
               testID="checkout-card-exp-year"
               placeholder={t("checkoutVault.expYear", { defaultValue: "YYYY" })}
               onChangeText={setExpYear}
@@ -213,7 +217,12 @@ function CardForm({
           </View>
         </>
       )}
-      <Button variant="default" testID="checkout-card-submit" disabled={disabled || !response} onPress={submit}>
+      <Button
+        variant="default"
+        testID="checkout-card-submit"
+        disabled={disabled || !response}
+        onPress={submit}
+      >
         {t("checkoutVault.fill", { defaultValue: "Fill checkout" })}
       </Button>
     </>
@@ -257,7 +266,20 @@ function AddressForm({
       label,
       save,
     });
-  }, [city, country, label, line1, line2, name, phone, postalCode, region, save, saved, selectedId]);
+  }, [
+    city,
+    country,
+    label,
+    line1,
+    line2,
+    name,
+    phone,
+    postalCode,
+    region,
+    save,
+    saved,
+    selectedId,
+  ]);
   const submit = useCallback(() => {
     if (disabled || !response) return;
     onRespond(response);
@@ -312,9 +334,13 @@ function AddressForm({
             style={styles.input}
           />
           <EditingTextInput
-            accessibilityLabel={t("checkoutVault.addressLine2", { defaultValue: "Address line 2 (optional)" })}
+            accessibilityLabel={t("checkoutVault.addressLine2", {
+              defaultValue: "Address line 2 (optional)",
+            })}
             testID="checkout-address-line2"
-            placeholder={t("checkoutVault.addressLine2", { defaultValue: "Address line 2 (optional)" })}
+            placeholder={t("checkoutVault.addressLine2", {
+              defaultValue: "Address line 2 (optional)",
+            })}
             onChangeText={setLine2}
             autoComplete="address-line2"
             maxLength={200}
@@ -333,7 +359,9 @@ function AddressForm({
               style={[styles.input, styles.rowInput]}
             />
             <EditingTextInput
-              accessibilityLabel={t("checkoutVault.addressRegion", { defaultValue: "State / Province (optional)" })}
+              accessibilityLabel={t("checkoutVault.addressRegion", {
+                defaultValue: "State / Province (optional)",
+              })}
               testID="checkout-address-region"
               placeholder={t("checkoutVault.addressRegion", { defaultValue: "State / Region" })}
               onChangeText={setRegion}
@@ -366,7 +394,9 @@ function AddressForm({
             />
           </View>
           <EditingTextInput
-            accessibilityLabel={t("checkoutVault.addressPhone", { defaultValue: "Phone (optional)" })}
+            accessibilityLabel={t("checkoutVault.addressPhone", {
+              defaultValue: "Phone (optional)",
+            })}
             testID="checkout-address-phone"
             placeholder={t("checkoutVault.addressPhone", { defaultValue: "Phone (optional)" })}
             onChangeText={setPhone}
@@ -376,7 +406,9 @@ function AddressForm({
             style={styles.input}
           />
           <EditingTextInput
-            accessibilityLabel={t("checkoutVault.addressLabel", { defaultValue: "Label (optional)" })}
+            accessibilityLabel={t("checkoutVault.addressLabel", {
+              defaultValue: "Label (optional)",
+            })}
             testID="checkout-address-label"
             placeholder={t("checkoutVault.addressLabel", { defaultValue: "Label (optional)" })}
             onChangeText={setLabel}
@@ -386,7 +418,9 @@ function AddressForm({
           />
           <View style={styles.switchRow}>
             <Text style={styles.switchLabel}>
-              {t("checkoutVault.saveAddress", { defaultValue: "Save this address for future checkouts" })}
+              {t("checkoutVault.saveAddress", {
+                defaultValue: "Save this address for future checkouts",
+              })}
             </Text>
             <Switch
               value={save}
@@ -420,7 +454,10 @@ export function CheckoutVaultCard({
 }: CheckoutVaultCardProps) {
   const { t } = useTranslation();
   const [reasonLine] = useState(() => {
-    const parts = [prompt.merchant, typeof prompt.amountUsd === "number" ? formatUsd(prompt.amountUsd) : null]
+    const parts = [
+      prompt.merchant,
+      typeof prompt.amountUsd === "number" ? formatUsd(prompt.amountUsd) : null,
+    ]
       .filter(Boolean)
       .join(" · ");
     return parts;
@@ -435,8 +472,14 @@ export function CheckoutVaultCard({
         <View style={styles.headerText}>
           <Text style={styles.title}>
             {prompt.kind === "card"
-              ? t("checkoutVault.cardTitle", { defaultValue: "Use a card on {{host}}?", host: prompt.host })
-              : t("checkoutVault.addressTitle", { defaultValue: "Fill an address on {{host}}?", host: prompt.host })}
+              ? t("checkoutVault.cardTitle", {
+                  defaultValue: "Use a card on {{host}}?",
+                  host: prompt.host,
+                })
+              : t("checkoutVault.addressTitle", {
+                  defaultValue: "Fill an address on {{host}}?",
+                  host: prompt.host,
+                })}
           </Text>
           {prompt.reason ? <Text style={styles.subtitle}>{prompt.reason}</Text> : null}
           {reasonLine ? (

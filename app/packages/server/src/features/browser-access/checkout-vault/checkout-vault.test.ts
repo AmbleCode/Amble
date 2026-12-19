@@ -4,12 +4,11 @@ import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import type { BrowserToolsExecuteInput } from "../../../server/browser-tools/broker.js";
 import type { BrowserToolsResponsePayload } from "../../../server/browser-tools/errors.js";
-import type { AgentPermissionRequest, AgentPermissionResponse } from "@getpaseo/protocol/agent-types";
-import {
-  CHECKOUT_REQUEST_PREFIX,
-  CheckoutVault,
-  type CheckoutVaultEvent,
-} from "./service.js";
+import type {
+  AgentPermissionRequest,
+  AgentPermissionResponse,
+} from "@getpaseo/protocol/agent-types";
+import { CHECKOUT_REQUEST_PREFIX, CheckoutVault, type CheckoutVaultEvent } from "./service.js";
 import { createCheckoutPromptBridge, handleCheckoutPromptResponse } from "./host.js";
 import {
   createCheckoutVaultStore,
@@ -86,7 +85,11 @@ function harness(
       if (command.command === "fill") {
         fillIndex += 1;
         if (options.failFillAtIndex === fillIndex)
-          return { requestId: "r", ok: false, error: { code: "browser_failed", message: "no" } } as unknown as BrowserToolsResponsePayload;
+          return {
+            requestId: "r",
+            ok: false,
+            error: { code: "browser_failed", message: "no" },
+          } as unknown as BrowserToolsResponsePayload;
       }
       return {
         requestId: "r",
@@ -167,7 +170,11 @@ describe("checkout vault store", () => {
     expect(store.listCards()).toEqual([]);
 
     const address = store.saveAddress(ADDRESS);
-    expect(address).toMatchObject({ name: ADDRESS.name, city: ADDRESS.city, label: "Ada Lovelace, London" });
+    expect(address).toMatchObject({
+      name: ADDRESS.name,
+      city: ADDRESS.city,
+      label: "Ada Lovelace, London",
+    });
     expect(store.listAddresses()).toHaveLength(1);
     store.removeAddress(address.id);
     expect(store.listAddresses()).toEqual([]);
@@ -177,7 +184,12 @@ describe("checkout vault store", () => {
 describe("checkout vault service", () => {
   test("a saved card fills the checkout fields and records a submitted one-use claim", async () => {
     const h = harness({ now: () => new Date(2026, 11, 18) });
-    const card = h.store.saveCard({ number: CARD, holder: "Ada Lovelace", expMonth: 12, expYear: 2030 });
+    const card = h.store.saveCard({
+      number: CARD,
+      holder: "Ada Lovelace",
+      expMonth: 12,
+      expYear: 2030,
+    });
     const pending = h.service.request({
       context: h.context,
       kind: "card",
@@ -212,9 +224,9 @@ describe("checkout vault service", () => {
       "Ada Lovelace",
       "123",
     ]);
-    expect(
-      (h.events.find((event) => event.type === "resolved") as { state: string }).state,
-    ).toBe("filled");
+    expect((h.events.find((event) => event.type === "resolved") as { state: string }).state).toBe(
+      "filled",
+    );
     const claimsFile = path.join(h.home, "checkout-vault", "claims.json");
     expect(readFileSync(claimsFile, "utf8")).toContain('"status":"submitted"');
     expect(readFileSync(claimsFile, "utf8")).not.toContain("123");
@@ -245,7 +257,12 @@ describe("checkout vault service", () => {
 
   test("a partial fill is marked uncertain and never replayed", async () => {
     const h = harness({ failFillAtIndex: 2, now: () => new Date(2026, 11, 18) });
-    const card = h.store.saveCard({ number: CARD, holder: "Ada Lovelace", expMonth: 12, expYear: 2030 });
+    const card = h.store.saveCard({
+      number: CARD,
+      holder: "Ada Lovelace",
+      expMonth: 12,
+      expYear: 2030,
+    });
     const pending = h.service.request({ context: h.context, kind: "card", url: h.state.url });
     await Promise.resolve();
     const result = await h.service.submit("agent-1", h.requestId(), {
@@ -324,13 +341,22 @@ describe("checkout vault host prompt", () => {
       async publishSitePrompt(_agent: string, request: AgentPermissionRequest) {
         prompts.set(request.id, request);
       },
-      async resolveSitePrompt(_agent: string, requestId: string, resolution: AgentPermissionResponse) {
+      async resolveSitePrompt(
+        _agent: string,
+        requestId: string,
+        resolution: AgentPermissionResponse,
+      ) {
         prompts.delete(requestId);
         resolutions.push(resolution);
       },
     };
     const store = createCheckoutVaultStore(home);
-    const card = store.saveCard({ number: CARD, holder: "Ada Lovelace", expMonth: 12, expYear: 2030 });
+    const card = store.saveCard({
+      number: CARD,
+      holder: "Ada Lovelace",
+      expMonth: 12,
+      expYear: 2030,
+    });
     let fillCalls = 0;
     const broker = {
       async execute(input: BrowserToolsExecuteInput): Promise<BrowserToolsResponsePayload> {
@@ -338,10 +364,19 @@ describe("checkout vault host prompt", () => {
           return {
             requestId: "r",
             ok: true,
-            result: { command: "snapshot", browserId: BROWSER_ID, url: "https://shop.example.com/pay", snapshot: CARD_FORM },
+            result: {
+              command: "snapshot",
+              browserId: BROWSER_ID,
+              url: "https://shop.example.com/pay",
+              snapshot: CARD_FORM,
+            },
           } as BrowserToolsResponsePayload;
         fillCalls += 1;
-        return { requestId: "r", ok: true, result: { command: "fill", browserId: BROWSER_ID, ref: "@e1" } } as BrowserToolsResponsePayload;
+        return {
+          requestId: "r",
+          ok: true,
+          result: { command: "fill", browserId: BROWSER_ID, ref: "@e1" },
+        } as BrowserToolsResponsePayload;
       },
     };
     const service = new CheckoutVault({
@@ -360,8 +395,8 @@ describe("checkout vault host prompt", () => {
     const [requestId, prompt] = [...prompts.entries()][0]!;
     expect(requestId.startsWith(CHECKOUT_REQUEST_PREFIX)).toBe(true);
     expect(
-      (prompt.metadata?.ambleCheckoutVault as { savedCards: Array<{ last4: string }> }).savedCards[0]
-        ?.last4,
+      (prompt.metadata?.ambleCheckoutVault as { savedCards: Array<{ last4: string }> })
+        .savedCards[0]?.last4,
     ).toBe("4242");
     expect(JSON.stringify(prompt)).not.toContain(CARD);
 
