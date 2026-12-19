@@ -38,11 +38,10 @@ export function HeldQueueTrack(props: HeldQueueTrackProps): ReactElement | null 
     [agentId, serverId],
   );
   const renderRow = useCallback(
-    (message: HeldMessage, place: QueuePlace, isDragging: boolean) => (
+    (message: HeldMessage, place: QueuePlace) => (
       <HeldRow
         message={message}
         place={place}
-        isDragging={isDragging}
         serverId={serverId}
         agentId={agentId}
         online={online}
@@ -64,7 +63,6 @@ export function HeldQueueTrack(props: HeldQueueTrackProps): ReactElement | null 
 function HeldRow({
   message,
   place,
-  isDragging,
   online,
   onEdit,
   onSendNow,
@@ -72,7 +70,6 @@ function HeldRow({
 }: HeldQueueTrackProps & {
   message: HeldMessage;
   place: QueuePlace;
-  isDragging: boolean;
 }): ReactElement {
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
@@ -84,7 +81,7 @@ function HeldRow({
   if (message.error) status = t("heldQueue.failed", { error: message.error });
 
   return (
-    <QueueCard place={place} isDragging={isDragging} style={styles.row}>
+    <QueueCard place={place} style={styles.row}>
       <View style={styles.body}>
         <Text style={styles.status} numberOfLines={2}>
           {status}

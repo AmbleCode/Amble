@@ -2256,6 +2256,7 @@ test("multiple queued non-agent and agent messages preserve FIFO order and user 
     },
     dispatch: async (request) => {
       sent.push(request.prompt);
+      running = true;
       return "turn_started";
     },
     onError: (error) => {
@@ -2287,16 +2288,80 @@ test("multiple queued non-agent and agent messages preserve FIFO order and user 
   expect(delivery.withdrawPending("agent-1", () => true)).toBe(1);
   await expect(second.dispatched).rejects.toMatchObject({ name: "AbortError" });
 
+  // Each person's queued message is its own turn; the second waits for the first to end.
   running = false;
   for (const listener of listeners) listener("agent-1");
-  await Promise.all([first.dispatched, third.dispatched]);
-
+  await first.dispatched;
   expect(sent).toHaveLength(1);
-  expect(String(sent[0])).not.toContain('kind="agent-message"');
-  expect(parseAgentMessages(String(sent[0]))).toEqual([
-    { id: "user-1", source: null, text: "First user decision" },
-    { id: "user-2", source: null, text: "Second user decision" },
-  ]);
+  expect(sent[0]).toBe("First user decision");
+
+  running = false;
+  for (const listener of listeners) listener("agent-1");
+  await third.dispatched;
+  expect(sent).toHaveLength(2);
+  expect(sent[1]).toBe("Second user decision");
+  await delivery.close();
+});
+
+test("each queued message from a person starts its own turn with only its own attachments", async () => {
+  const clock = createClock();
+  let running = true;
+  const paseoHome = await mkdtemp(join(tmpdir(), "paseo-user-queue-images-"));
+  onTestFinished(() => rm(paseoHome, { recursive: true, force: true }));
+  const sent: Array<{ ids: readonly string[]; prompt: AgentPromptInput }> = [];
+  const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
+  const delivery = createAgentMessageDelivery({
+    store: createMemoryAgentMessageQueueStore(),
+    paseoHome,
+    schedule: clock.schedule,
+    isRunning: () => running,
+    canSteer: () => true,
+    dispatch: async (request) => {
+      sent.push({ ids: request.messageIds, prompt: request.prompt });
+      running = true;
+      return "turn_started";
+    },
+    onError: (error) => {
+      throw error;
+    },
+  });
+  const secondImage = await writeUploadedImage({
+    paseoHome,
+    type: "image",
+    data: "c2Vjb25k",
+    mimeType: "image/png",
+  });
+  const first = await delivery.enqueue({
+    recipientId: "parent",
+    messageId: "user-first",
+    text: "First without images",
+    activeTurnBehavior: "queue",
+  });
+  const second = await delivery.enqueue({
+    recipientId: "parent",
+    messageId: "user-second",
+    text: "Second with the image",
+    activeTurnBehavior: "queue",
+    attachments: [secondImage],
+  });
+
+  running = false;
+  clock.advance(2000);
+  await first.dispatched;
+  await settle();
+  expect(sent.map(({ ids }) => ids)).toEqual([["user-first"]]);
+  expect(sent[0]!.prompt).toBe("First without images");
+
+  running = false;
+  clock.advance(2000);
+  await second.dispatched;
+  expect(sent.map(({ ids }) => ids)).toEqual([["user-first"], ["user-second"]]);
+  const secondPrompt = sent[1]!.prompt;
+  expect(
+    Array.isArray(secondPrompt) && secondPrompt.some((block) => block.type === "image"),
+  ).toBe(true);
+  expect(JSON.stringify(secondPrompt)).not.toContain("First without images");
+  expect(JSON.stringify(sent[0]!.prompt)).not.toContain("Second with the image");
   await delivery.close();
 });
 
@@ -3351,15 +3416,29 @@ test.each(["steer", "interrupt"] as const)(
       ],
     });
 
-    // After the turn settles, the queued items dispatch normally in FIFO order.
+    // After the turn settles, the finish notice gives its own batch and the human message
+    // waits for the next turn in FIFO order.
     await recipient.endTurn();
-    await expect(Promise.all([finishNotice.dispatched, userQueued.dispatched])).resolves.toEqual([
-      "turn_started",
-      "turn_started",
-    ]);
+    await expect(finishNotice.dispatched).resolves.toBe("turn_started");
     expect(recipient.sent).toEqual([
       {
-        ids: ["notif-1", "user-q1"],
+        ids: ["notif-1"],
+        behavior: "steer",
+        idleOnly: true,
+        mode: undefined,
+      },
+    ]);
+    await recipient.endTurn();
+    await expect(userQueued.dispatched).resolves.toBe("turn_started");
+    expect(recipient.sent).toEqual([
+      {
+        ids: ["notif-1"],
+        behavior: "steer",
+        idleOnly: true,
+        mode: undefined,
+      },
+      {
+        ids: ["user-q1"],
         behavior: "steer",
         idleOnly: true,
         mode: undefined,
