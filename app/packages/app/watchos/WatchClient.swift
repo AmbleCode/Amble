@@ -887,15 +887,6 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     problem("call", code: "DECLINED")
   }
 
-  func toggleMute() {
-    guard var active = call else { return }
-    active.muted.toggle()
-    call = active
-    speaker.stop()
-    // Muted means the microphone is not used.
-    if active.muted { cancelVoice() }
-  }
-
   /// Ends the call. A note the person already sent that is waiting for the chat stays waiting
   /// on the iPhone. A note never sent stays in the draft: ending a call sends nothing new.
   func endCall() {
@@ -972,7 +963,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   // failure discards the recording and the person records again. The text only fills the draft.
 
   func startVoice(for agent: WatchAgent) {
-    guard !voiceState.isBusy, canAct, call?.muted != true, let snapshot, snapshot.holds(agent),
+    guard !voiceState.isBusy, canAct, let snapshot, snapshot.holds(agent),
           !draft(agent.conversationId).attempted, !draft(agent.conversationId).sent else { return }
     // Talking over the reply: starting to record cuts the speech off first.
     speaker.stop()

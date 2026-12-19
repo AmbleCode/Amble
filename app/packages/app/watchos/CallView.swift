@@ -200,10 +200,7 @@ private struct CallControlsPage: View {
     statusLine(call)
     if call.state == "active" {
       callActions(call)
-      HStack(spacing: 28) {
-        muteButton(call)
-        endButton
-      }
+      endButton
     } else {
       Button(role: .destructive) { client.endCall() } label: {
         Label("Cancel call", systemImage: "phone.down.fill")
@@ -267,9 +264,7 @@ private struct CallControlsPage: View {
   @ViewBuilder private func callActions(_ call: WatchCallInfo) -> some View {
     if let conversation = client.callConversation,
        let agent = snapshot?.conversation(conversation) {
-      if !call.muted {
-        WatchTalkButton(client: client, agent: agent, title: "Talk")
-      }
+      WatchTalkButton(client: client, agent: agent, title: "Talk")
       if !client.draft(conversation).text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
         Button("Review your note") { onReview() }
           .font(.footnote)
@@ -283,7 +278,6 @@ private struct CallControlsPage: View {
 
   private func statusText(_ call: WatchCallInfo) -> String {
     if call.state != "active" { return "Ringing..." }
-    if call.muted { return "Muted" }
     switch client.voiceState {
     case .recording: return "Listening..."
     case .starting: return "Starting..."
@@ -302,7 +296,6 @@ private struct CallControlsPage: View {
     if let failed = client.failedCall { return failed.reason ?? "Try again or review this on your iPhone." }
     guard let call = client.call else { return nil }
     if call.state != "active" { return "Waiting for the call to connect." }
-    if call.muted { return "Tap Mute to use the microphone again." }
     if let conversation = client.callConversation,
        client.snapshot?.conversation(conversation)?.pendingSend != nil {
       return nil
@@ -311,19 +304,6 @@ private struct CallControlsPage: View {
       return "Tap Talk to record a note, then review it before sending."
     }
     return nil
-  }
-
-  private func muteButton(_ call: WatchCallInfo) -> some View {
-    Button { client.toggleMute() } label: {
-      Image(systemName: call.muted ? "mic.slash.fill" : "mic.fill")
-        .font(.body.weight(.semibold))
-        .foregroundStyle(call.muted ? Color.black : Color.white)
-        .frame(width: 44, height: 44)
-        .background(Circle().fill(call.muted ? Color.white : Color.white.opacity(0.16)))
-        .overlay(Circle().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
-    }
-    .buttonStyle(.plain)
-    .accessibilityLabel(call.muted ? "Unmute" : "Mute")
   }
 
   private var endButton: some View {
