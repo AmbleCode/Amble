@@ -127,17 +127,20 @@ import { mergeResources } from "./merge";
 // device permission choices, OpenRouter routing, tool filters and the MCP launch diff (all excluded
 // above), plus the reviewed updates wording in settings.about.autoUpdate.descriptions.automatic
 // ("Check, download, and install updates automatically"). No other existing string changed.
+// Re-pinned 2026-12-19 after merging origin/main into the 0.2.7 branch: origin/main removed
+// appBackground.deviceOnly ("This device only") from all ten locales with the appearance hint
+// removal (also removed from the navigation/app-background section). Only that key changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "0f6e016e824866fa9a4be8aefe143d07d675d53d43d2ebbf88467ac983df0c10",
-  en: "732321b75b8434afb3622de68f04f0db11f654a5e85530131d2d1f7a5b5b0606",
-  es: "e1fe1a7be7abf0b467aa39de9dc32a975175ffa390080284ba658c8f924d5770",
-  fr: "05dcaedf2df48dbff6c67704c717799dc221283cd931e301c3e784a6f9d87e6c",
-  ja: "fcd0ae8d117fb724a2966ef06930071c96ac3738c9ff53a4da60b964d50421f3",
-  ko: "61ef47e021d3e043d3ab401f6dea977cf93baffa60f37069daa67ed99d86e5ae",
-  "pt-BR": "167927be0171d626bf14452d821c0d7fe7c187bfd9d425250f3ec0533ab7564f",
-  ru: "e6a8059823b851191dcbffef6fc931aa0808d6859247201cefdff04bb112dac8",
-  "zh-CN": "560e3d57aaf0eb15abeba80ee91ff80f4f289a4938e32b96eec7f4958a8dd294",
-  uk: "b53b593d699b465c8de85cceb2647156e4796510463bf47b58ae64519364a429",
+  ar: "0cc752472362943cf0fbd8904fdd9ea2485500768df5e3ad2429af5197543737",
+  en: "ce7c832d7dccb6f9865c93e5e268e21f2b522ef4bc35eebdbf5b171340d2b321",
+  es: "19595776464985b342338d9f01db5a20a3f2bc35a0ea63b55007996e76308052",
+  fr: "d88b0065d4de4f2554314f0b91b9bd4379b0e24ac938051157e3cf980bb4b7b7",
+  ja: "cb731bc69a4e63402845cbf830ab7d5aa86ae8e739d962bcc011d5130ff9961e",
+  ko: "ca5974711b7980d42358c0690297388fe4fcd75a44b961b65e43d452bb2b7453",
+  "pt-BR": "dd94b2f37c35af238e1ce82515772f7c7192daacd498a18cde4860774c21a9ca",
+  ru: "e6db162c5e3e618a1e674e5d33cf8b702ba5b3f51b348d00283c9f13429a9fb0",
+  "zh-CN": "e3fc0f4cb856f873948bcfcf5e4b54ce70098ce7105350deb58f7e0f42c590b9",
+  uk: "350d10e44a14c7ea9077349f0bfe6757dad890da4a1d2a88b8e98de6f6aeec5c",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

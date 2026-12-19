@@ -220,7 +220,8 @@
     ],
     "credits": [
       "The full desktop editor interface includes OpenReel v2.0.1 (MIT, Copyright (c) 2024-2026 Augustus Otu and Contributors), adapted for Amble. The editor includes mediabunny (MPL-2.0), @mediabunny/aac-encoder with FFmpeg's AAC encoder (LGPL-2.1-or-later), Eigen in WebAssembly (MPL-2.0) and other bundled packages and notices.",
-      "The previous editor, project model, history and Amble agent tools are original Amble code except where their NOTICE.md credits adapted MIT work. Full licences and source offers are in the package's THIRD-PARTY-NOTICES.md and NOTICE.md."
+      "The previous editor, project model, history and Amble agent tools are original Amble code except where their NOTICE.md credits adapted MIT work. Full licences and source offers are in the package's THIRD-PARTY-NOTICES.md and NOTICE.md.",
+      "Optional local auto-captions use a vendored browser build of Transformers.js (Hugging Face, Apache-2.0) and ONNX Runtime Web (Microsoft, MIT), running the Whisper tiny English model (OpenAI Whisper, converted by Xenova, Apache-2.0); the package's NOTICE.md carries every licence."
     ],
     "status": "source",
     "reason": "Release 0.2.1 is published from AmbleCode/amble-video-editor on OpenReel 2.0.2; package checks and packaged desktop tests on Linux, Windows and macOS pass. The full editor needs a desktop app that serves add-on interfaces; older apps keep the previous editor.",
