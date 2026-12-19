@@ -3102,13 +3102,7 @@ describe("Codex app-server provider", () => {
 
   test("asks to run an MCP tool by its server and tool", async () => {
     const appServer = createFakeCodexAppServer();
-    const session = new CodexAppServerAgentSession(
-      createConfig({ cwd: "/workspace/project" }),
-      null,
-      createTestLogger(),
-      async () => appServer.child,
-    );
-    await session.connect();
+    const { session } = await startPublicSteeringSession(appServer);
     const events: AgentStreamEvent[] = [];
     session.subscribe((event) => events.push(event));
     const mcp = { server: "test_mcp", tool: "echo_ping" };
@@ -8914,7 +8908,7 @@ describe("Codex app-server provider", () => {
             type: "tool_call",
             callId: "mcp-browser-screenshot",
             name: "lyre.browser_screenshot",
-            mcp: { server: "paseo", tool: "browser_screenshot" },
+            mcp: { server: "lyre", tool: "browser_screenshot" },
             status: "completed",
             error: null,
             metadata: {
