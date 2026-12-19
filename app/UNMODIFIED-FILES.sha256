@@ -4628,7 +4628,7 @@ cc1fcb22f4f00134bfc6ad0bda9db09d08899eb8bf29cac4ad17058cdfc68e42  app/packages/s
 c6360755a6d33d933ffb057e898cf1a61c26a5f90d9f1313a332d9d9c57cfd39  app/packages/server/src/server/plugins/managed-source/npm.ts
 e54550d93c4534dc66edcbf2a2cdca7606daf15376fe41c0aa3a0bf7a5221313  app/packages/server/src/server/plugins/plugin-process.test.ts
 5eab59c1c76b085c93133954a584f0b07a6c37e26fa5f59f7974294bae7ebced  app/packages/server/src/server/plugins/plugin-session-identity.ts
-ee901cf439523061eeeab38bca917761b9af1fed5b4e40ed7fee8142f5a0d19d  app/packages/server/src/server/plugins/plugin-subscriptions.e2e.test.ts
+81077b1c8c7357eb2e7da0fa0f047958c7743039696f30a2513d06e8b3020642  app/packages/server/src/server/plugins/plugin-subscriptions.e2e.test.ts
 572a4c2eabb8b6baea9682443d47523aaf9447ceeb46863ea2c133d2cc675a9e  app/packages/server/src/server/plugins/plugin-subscriptions.perf.e2e.test.ts
 16b7eb7403fe96194a2072fe84e85978b0df02ca88a187dde5183814107ed0d6  app/packages/server/src/server/plugins/preparation.ts
 d5c50f5261387a6bd38e9c96fffb2760d58dba71d0f8fb8de1551159b918b9c1  app/packages/server/src/server/plugins/provider-icon.test.ts
@@ -4640,7 +4640,7 @@ d5c50f5261387a6bd38e9c96fffb2760d58dba71d0f8fb8de1551159b918b9c1  app/packages/s
 cf3929c2d5f7e2fd64ded9d3e91413640336f8f5038403f0de4ca754c88e3d67  app/packages/server/src/server/plugins/settings.e2e.test.ts
 5ace27b1c853b97743b50ee78fe0acd6c235292b38fc4f39b044fa93d0dc6ce7  app/packages/server/src/server/plugins/settings/index.test.ts
 8bb627c0d7ca0c05e5dd86b3600f520026e1b3f51501506f05c82f25e908a67c  app/packages/server/src/server/plugins/settings/index.ts
-3f04feb983d190008833d575aa56757f9943e135b9e2a60482d2a74cb65732b8  app/packages/server/src/server/plugins/subscription-handlers.test.ts
+0c6dd8447a5616bf08d84defdde4e95a3ca969c41adeea520c6f1051ceda0fc7  app/packages/server/src/server/plugins/subscription-handlers.test.ts
 50441ffdd91c6649c70a70eef576d3f12e1862a826da714505e41800c6b84de8  app/packages/server/src/server/plugins/test-fixtures/compile-responsiveness.e2e.ts
 66a2ec8f864bc4d907ef90ee53483d889b97198c4bc5ae8cddd6b2812e080183  app/packages/server/src/server/plugins/test-fixtures/internal-seam/index.server.ts
 3ade64ec1acee39512e2ee170bc67b3b897f37c3126827db38713d35de7bbee4  app/packages/server/src/server/plugins/test-fixtures/internal-seam/paseo-plugin.json

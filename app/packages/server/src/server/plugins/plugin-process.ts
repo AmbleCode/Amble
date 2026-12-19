@@ -773,7 +773,7 @@ export function createPluginWorker(options: {
     stopIdleTasks = null;
     hooks.close();
     agentTools.close();
-    subscriptions.releaseAll();
+    const releaseSubscriptions = subscriptions.releaseAll();
     for (const pending of pendingProviderConnections.values()) pending.tombstoned = true;
     for (const request of installationRequests.values())
       request.abort(new Error("Plugin is stopping"));
@@ -800,6 +800,7 @@ export function createPluginWorker(options: {
       console.error("Plugin cleanup failed", error);
     }
     await Promise.all([...providerConnections.keys()].map(closeProviderConnection));
+    await releaseSubscriptions;
     await releaseApi;
     await daemonClient?.close().catch(() => undefined);
     await sendAndWait({ type: "paseo_close" });
