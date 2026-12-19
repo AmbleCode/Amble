@@ -407,7 +407,6 @@ export const ja: Readonly<Record<Source, string>> = {
     "Bot はスキルを提案することで学び、承認するか辞退するかはあなたが決めます。提案は、Bot が学んだことと一緒に確認します。",
   More: "その他",
   Spaces: "スペース",
-  "Close Spaces": "スペースを閉じる",
   Space: "スペース",
   "New Space": "新しいスペース",
   Projects: "プロジェクト",

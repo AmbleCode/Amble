@@ -1,7 +1,7 @@
 import { ChordsPanels, useChordsScope } from "./extensions/index";
 import { ChordsPageExports } from "./extensions/index";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { withUnistyles } from "react-native-unistyles";
 import {
@@ -15,6 +15,7 @@ import {
 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
 import { SearchField } from "@/components/ui/search-field";
@@ -207,6 +208,91 @@ export function SpaceSettings({
   );
 }
 
+interface LibraryToolsProps {
+  data: DotsData;
+  compact: boolean;
+  handlers: {
+    search(value: string): void;
+    sort(sort: DotsData["sort"]): void;
+    layout(layout: DotsData["layout"]): void;
+  };
+}
+
+/** Search, order and layout. On a phone search takes its own line, so nothing is squeezed. */
+function LibraryTools({ data, compact, handlers }: LibraryToolsProps) {
+  const styles = useChordsStyles();
+  const { t } = useTranslation();
+  const sortDisplay = useMemo(
+    () => ({ label: data.sort === "name" ? t("Name A–Z") : t("Recently edited") }),
+    [data.sort, t],
+  );
+  const sortOptions = useMemo(
+    () => [
+      { id: "recent", value: "recent" as const, label: t("Recently edited") },
+      { id: "name", value: "name" as const, label: t("Name A–Z") },
+    ],
+    [t],
+  );
+  const layoutOptions = useMemo(
+    () => [
+      { value: "grid" as const, label: t("Grid") },
+      { value: "list" as const, label: t("List") },
+    ],
+    [t],
+  );
+  return (
+    <View style={[styles.libraryTools, compact && styles.libraryToolsCompact]}>
+      <View style={compact ? styles.fullWidth : styles.search}>
+        <SearchField
+          value={data.query}
+          onChangeText={handlers.search}
+          placeholder={t("Search pages")}
+          clearAccessibilityLabel={t("Clear search")}
+          fullWidth={compact}
+          size={compact ? "md" : "sm"}
+        />
+      </View>
+      <View style={[styles.librarySort, compact && styles.fullWidth]}>
+        <View style={compact ? styles.flexOne : undefined}>
+          <SelectField
+            field={false}
+            label={t("Sort pages")}
+            value={data.sort}
+            selectedDisplay={sortDisplay}
+            placeholder={t("Sort pages")}
+            emptyText=""
+            options={sortOptions}
+            onChange={handlers.sort}
+            size="sm"
+          />
+        </View>
+        <SegmentedControl
+          size="sm"
+          value={data.layout}
+          onValueChange={handlers.layout}
+          options={layoutOptions}
+        />
+      </View>
+    </View>
+  );
+}
+
+function LibraryEmpty({ searching }: { searching: boolean }) {
+  const styles = useChordsStyles();
+  const { t } = useTranslation();
+  return (
+    <View style={styles.libraryEmpty}>
+      <MutedFileText size={30} />
+      <Text style={styles.heroTitle}>{searching ? t("No matching pages") : t("No pages yet")}</Text>
+      <Text style={[styles.muted, styles.centered]}>
+        {searching
+          ? t("Try a different title or phrase.")
+          : t("Create your first page to start organizing this Space.")}
+      </Text>
+    </View>
+  );
+}
+
 export function SpaceLibrary({
   space,
   data,
@@ -219,6 +305,7 @@ export function SpaceLibrary({
   settings(): void;
 }) {
   const styles = useChordsStyles();
+  const compact = useIsCompactFormFactor();
   const { t } = useTranslation();
   const pluginSelection = useMemo(
     () => ({ space: { id: space.id, name: space.name } }),
@@ -319,33 +406,17 @@ export function SpaceLibrary({
       ),
     [actions, pages],
   );
-  const sortDisplay = useMemo(
-    () => ({ label: data.sort === "name" ? t("Name A–Z") : t("Recently edited") }),
-    [data.sort, t],
-  );
-  const sortOptions = useMemo(
-    () => [
-      { id: "recent", value: "recent" as const, label: t("Recently edited") },
-      { id: "name", value: "name" as const, label: t("Name A–Z") },
-    ],
-    [t],
-  );
-  const layoutOptions = useMemo(
-    () => [
-      { value: "grid" as const, label: t("Grid") },
-      { value: "list" as const, label: t("List") },
-    ],
-    [t],
-  );
+  const gridCard = compact ? styles.pageGridCardCompact : styles.pageGridCard;
+  const cardStyle = [styles.pageCard, data.layout === "grid" && gridCard];
   return (
-    <View style={styles.library}>
-      <View style={styles.between}>
-        <View style={styles.section}>
-          <Text style={styles.navHeading}>{t("SPACE")}</Text>
+    <View style={[styles.library, compact && styles.libraryCompact]}>
+      <View style={styles.libraryHeader}>
+        <View style={styles.libraryHeading}>
+          {!compact && <Text style={styles.navHeading}>{t("SPACE")}</Text>}
           <Text style={styles.libraryTitle}>{space.name || t("Unnamed Space")}</Text>
           {!!space.description && <Text style={styles.muted}>{space.description}</Text>}
         </View>
-        <View style={styles.row}>
+        <View style={styles.libraryActions}>
           <Button
             size="sm"
             variant="ghost"
@@ -359,34 +430,7 @@ export function SpaceLibrary({
         </View>
       </View>
       <ChordsPanels scope={pluginScope} location="space" label={t("All pages")}>
-        <View style={styles.libraryTools}>
-          <View style={styles.search}>
-            <SearchField
-              value={data.query}
-              onChangeText={handlers.search}
-              placeholder={t("Search pages")}
-              clearAccessibilityLabel={t("Clear search")}
-              size="sm"
-            />
-          </View>
-          <SelectField
-            field={false}
-            label={t("Sort pages")}
-            value={data.sort}
-            selectedDisplay={sortDisplay}
-            placeholder={t("Sort pages")}
-            emptyText=""
-            options={sortOptions}
-            onChange={handlers.sort}
-            size="sm"
-          />
-          <SegmentedControl
-            size="sm"
-            value={data.layout}
-            onValueChange={handlers.layout}
-            options={layoutOptions}
-          />
-        </View>
+        <LibraryTools data={data} compact={compact} handlers={handlers} />
         <View style={styles.between}>
           <Text style={styles.title}>{query ? t("Search results") : t("All pages")}</Text>
           <Text style={styles.muted}>
@@ -402,7 +446,7 @@ export function SpaceLibrary({
                 title: page.title || t("Untitled page"),
               })}
               onPress={pageHandlers.get(page.id)}
-              style={[styles.pageCard, data.layout === "grid" && styles.pageGridCard]}
+              style={cardStyle}
             >
               <View style={data.layout === "grid" && styles.pageCardHeading}>
                 <View style={data.layout === "grid" && styles.pageIcon}>
@@ -434,19 +478,7 @@ export function SpaceLibrary({
             </Pressable>
           ))}
         </View>
-        {!filtered.length && (
-          <View style={styles.landing}>
-            <MutedFileText size={30} />
-            <Text style={styles.heroTitle}>
-              {query ? t("No matching pages") : t("No pages yet")}
-            </Text>
-            <Text style={styles.muted}>
-              {query
-                ? t("Try a different title or phrase.")
-                : t("Create your first page to start organizing this Space.")}
-            </Text>
-          </View>
-        )}
+        {!filtered.length && <LibraryEmpty searching={!!query} />}
         {space.hostBinding && (
           <View style={styles.section}>
             <Text style={styles.title}>{t("Computer pages")}</Text>
@@ -633,7 +665,13 @@ function usePageChat({ page, data, actions }: PageChatProps) {
   };
 }
 
-function PageChat({ page, data, actions, close }: PageChatProps) {
+function PageChat({
+  page,
+  data,
+  actions,
+  close,
+  style,
+}: PageChatProps & { style?: StyleProp<ViewStyle> }) {
   const styles = useChordsStyles();
   const {
     t,
@@ -649,7 +687,7 @@ function PageChat({ page, data, actions, close }: PageChatProps) {
     prepareLabel,
   } = usePageChat({ page, data, actions, close });
   return (
-    <View style={styles.pageChat}>
+    <View style={[styles.pageChat, style]}>
       <View style={styles.between}>
         <Text style={styles.title}>{t("Page conversation")}</Text>
         <Button variant="ghost" size="sm" onPress={close}>
@@ -1024,7 +1062,7 @@ export function PageDocument({ page, data, actions, compact, active = true }: Pa
       <ChordsPanels scope={pluginScope} location="page" label={t("Document")}>
         <View style={compact ? styles.stacked : styles.columns}>
           {outline && (
-            <View style={styles.outline}>
+            <View style={[styles.outline, compact && styles.pageAsideCompact]}>
               <View style={styles.between}>
                 <Text style={styles.title}>{t("Pages")}</Text>
                 <Button
@@ -1050,7 +1088,7 @@ export function PageDocument({ page, data, actions, compact, active = true }: Pa
               ))}
             </View>
           )}
-          <View style={[styles.documentArticle, compact && styles.fullWidth]}>
+          <View style={[styles.documentArticle, !compact && styles.documentArticleBeside]}>
             {move && (
               <SelectField
                 label={t("Move under")}
@@ -1081,7 +1119,13 @@ export function PageDocument({ page, data, actions, compact, active = true }: Pa
             />
           </View>
           {chat && (
-            <PageChat page={page} data={data} actions={actions} close={handlers.closeChat} />
+            <PageChat
+              page={page}
+              data={data}
+              actions={actions}
+              close={handlers.closeChat}
+              style={compact && styles.pageAsideCompact}
+            />
           )}
         </View>
       </ChordsPanels>

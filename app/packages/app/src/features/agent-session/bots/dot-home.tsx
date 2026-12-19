@@ -747,8 +747,10 @@ export function DotSettings({
         {/* eslint-disable react/jsx-max-depth -- the disclosure body keeps its activity wrapper, view and row together */}
         {data.spaces.map((item) => (
           <View key={item.id}>
-            <View style={styles.between}>
-              <Text style={styles.text}>{item.name || t("Unnamed Space")}</Text>
+            <View style={styles.switchRow}>
+              <Text style={[styles.text, styles.switchLabel]}>
+                {item.name || t("Unnamed Space")}
+              </Text>
               <Switch
                 accessibilityLabel={t("Allow Space: {{name}}", {
                   name: item.name || t("Unnamed Space"),
@@ -799,21 +801,20 @@ export function DotSettings({
   );
   const voiceFields = (
     <>
-      {" "}
-      <SettingsRow
-        label={t("Read answers aloud")}
-        hint={
-          speechAvailable ? t("On this device.") : t("Needs the Amble desktop app or a browser.")
-        }
-        testID="bot-settings-read-aloud"
-      >
-        <Switch
-          accessibilityLabel={t("Read answers aloud")}
-          disabled={!speechAvailable}
-          value={speechAvailable && dot.readAloud === true}
-          onValueChange={handlers.readAloud}
-        />
-      </SettingsRow>
+      {/* A device that cannot speak gets no switch it could never turn on. */}
+      {speechAvailable ? (
+        <SettingsRow
+          label={t("Read answers aloud")}
+          hint={t("On this device.")}
+          testID="bot-settings-read-aloud"
+        >
+          <Switch
+            accessibilityLabel={t("Read answers aloud")}
+            value={dot.readAloud === true}
+            onValueChange={handlers.readAloud}
+          />
+        </SettingsRow>
+      ) : null}
       {speechAvailable ? (
         <SelectField
           label={t("Voice")}
