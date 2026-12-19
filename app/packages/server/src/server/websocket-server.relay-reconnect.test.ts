@@ -554,6 +554,11 @@ async function waitForPairedHubStatus(session: {
   });
 }
 
+// A hello without the capability is an older app, which cannot read the newer permission name.
+const PERMISSIONS_FOR_OLDER_CLIENTS = OWNER_PERMISSIONS.filter(
+  (permission) => permission !== "permissions.manage",
+);
+
 describe("relay external socket reconnect behavior", () => {
   test("closes only a hello socket when post-admission setup throws", async () => {
     const server = createServer();
@@ -941,7 +946,7 @@ describe("relay external socket reconnect behavior", () => {
     const hubInfo = parseServerInfoStatusPayload(hubEnvelope.message?.payload);
 
     expect(sessionMock.instances).toHaveLength(2);
-    expect(ownerInfo.permissions).toEqual(OWNER_PERMISSIONS);
+    expect(ownerInfo.permissions).toEqual(PERMISSIONS_FOR_OLDER_CLIENTS);
     expect(hubInfo?.permissions).toEqual(["hub.execute"]);
     await server.close();
   });
@@ -1261,7 +1266,7 @@ describe("relay external socket reconnect behavior", () => {
     expect(serverInfo.features?.["terminal-grapheme-widths"]).toBe(true);
     expect(serverInfo.features?.agentMessageQueue).toBe(true);
     expect(serverInfo.features?.agentTurnIdentity).toBeUndefined();
-    expect(serverInfo.permissions).toEqual(OWNER_PERMISSIONS);
+    expect(serverInfo.permissions).toEqual(PERMISSIONS_FOR_OLDER_CLIENTS);
     await server.close();
   });
 

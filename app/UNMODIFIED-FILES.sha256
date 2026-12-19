@@ -111,7 +111,6 @@ dc5998844387bdf490fa28b929f3de700680304e7786a38159312922a59d99ec  app/packages/a
 df2a87645ae666b2960deb8fbef08904033647239a217223192a16cafa407df0  app/packages/app/e2e/browser/paseo-tool-call-details.codex.real.spec.ts
 d3afdcc825c2719a24121507cafcc640540ea8dae2b79e130ad784ddb2b3a531  app/packages/app/e2e/browser/permission-steer.real.spec.ts
 65f6ee29a91e597c4ef1569d1f54eb02c65ef9fed2a4b20413b2ee90229f650f  app/packages/app/e2e/browser/plan-approval.claude.real.spec.ts
-88061faeb97686381fda2a920bfd254163ed70712d375a04467e5c9fbb99527b  app/packages/app/e2e/browser/plan-card-markdown.spec.ts
 08623640f53175c2108929050d1ed6261d5f147e3d4166bbe48961346818523e  app/packages/app/e2e/browser/plugin-button-example.spec.ts
 41d185f16c799cac4039e13caf6a8223cf35a3e3d70a1837cfe269344cddf311  app/packages/app/e2e/browser/plugin-buttons.spec.ts
 c1d9d006badad8130d9108cb6754f304fb29c85e75a2a061e989db3c6449655e  app/packages/app/e2e/browser/plugin-clipboard.spec.ts

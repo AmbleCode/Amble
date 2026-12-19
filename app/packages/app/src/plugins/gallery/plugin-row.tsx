@@ -126,7 +126,12 @@ export function PluginRow({
   // The press target is an overlay so the trailing control (a Button or Switch) is a
   // sibling, never a nested <button> inside the row's <button> on web.
   return (
-    <View style={rowStyle} onPointerEnter={handlePointerEnter} onPointerLeave={handlePointerLeave}>
+    <View
+      style={rowStyle}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      testID={testID}
+    >
       <PressHighlight
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
@@ -135,7 +140,6 @@ export function PluginRow({
         onPressIn={onPrepareOpen}
         style={styles.pressTarget}
         highlightStyle={styles.pressed}
-        testID={testID}
       />
       <View style={styles.passThrough} {...HIDDEN_FROM_ASSISTIVE_TECH}>
         <PluginTile name={name} icon={icon} installedId={installedId} />

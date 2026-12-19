@@ -157,7 +157,7 @@ export async function expectNamedPluginRow(page: Page) {
   await expect(
     page.getByRole("switch", { name: `${TABBED_PLUGIN_NAME}: Disable`, exact: true }),
   ).toBeVisible();
-  await expect(row).toHaveAccessibleName(TABBED_PLUGIN_NAME);
+  await expect(row.getByRole("button", { name: TABBED_PLUGIN_NAME, exact: true })).toBeVisible();
 }
 /** The page names the plugin by its manifest name, with the ID beneath it. */
 export async function openTabbedSettings(page: Page) {

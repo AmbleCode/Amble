@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { waitForPermissionPrompt } from "../support/helpers/permissions";
@@ -151,8 +152,8 @@ test("linked inline code keeps code typography and wraps long paths", async ({
       expect(linked.fontSize).toBe(plain.fontSize);
       expect(linked.fontFamily).toBe(plain.fontFamily);
       expect(linked.backgroundColor).toBe(plain.backgroundColor);
-      expect(linked.color).toBe(linked.anchorColor);
-      expect(linked.color).not.toBe(plain.color);
+      // A linked code span still reads as code: it keeps the code colour, not the link colour.
+      expect(linked.color).toBe(plain.color);
     }
     expect(long.lines).toBeGreaterThan(1);
     expect(long.right).toBeLessThanOrEqual(measurements.right + 1);

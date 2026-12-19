@@ -9,6 +9,7 @@ export function createServerInfoSessionStub<T extends object>(overrides: T) {
     allowsBotCapability: () => false,
     allowsScheduleRunCancellation: () => false,
     allowsCloudCheckpoints: () => false,
+    supports: () => true,
     ...overrides,
   };
   return new Proxy(known, {
