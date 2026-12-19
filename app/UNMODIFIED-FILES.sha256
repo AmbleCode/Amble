@@ -4202,8 +4202,9 @@ adfab47456f77a81fc72a2cce4fe9e351a733ee0f85bb110be2702897e6f8bd2  app/packages/s
 807e9eea97e16b265159d805170af8e2266c1fe8b8f2a505b91e0c8c945ec775  app/packages/server/src/server/agent/providers/codex/rate-limit-usage.test.ts
 54aa5ed0be4ae7243cee27aabce21114b1219c21ea627115ebf3f8c487bdd3be  app/packages/server/src/server/agent/providers/codex/rate-limit-usage.ts
 08989b612698a0647c9d74b273e8066f73eee274bba6fb9f8865675d4de4eaac  app/packages/server/src/server/agent/providers/codex/rewind.test.ts
+08363815e5a5c6be22a77f6aeae45bcf9ccd48c8353e9864068daca1c3adf859  app/packages/server/src/server/agent/providers/codex/sleep-item.ts
 adaa5f5dac58307e9ca7c706cf97156862a8cb8dbf08cc71e62cf62760b403d6  app/packages/server/src/server/agent/providers/codex/thread-history.test.ts
-ef703157aef3111d0beaad222d343189c0c74b42ba48dd59a0845323fdb05407  app/packages/server/src/server/agent/providers/codex/thread-history.ts
+726aa21a5dbbb9b4f7f343853da80fcbd64fb3cf89f6183872b0839554032514  app/packages/server/src/server/agent/providers/codex/thread-history.ts
 b42846189dd42a66434058e11a7d16246687b9891e69e8f52f32202320857df8  app/packages/server/src/server/agent/providers/codex/tool-call-detail-parser.ts
 b23fbaa4e527aa23aab8cc9d3bf542fc22b3ce39dfd6fa63ecfa828379a9a64c  app/packages/server/src/server/agent/providers/cursor-acp-agent.test.ts
 dfdfbdf673765359f1a68b66e8f8c68c4debd35ac72786a908f9e3ae7bc54978  app/packages/server/src/server/agent/providers/cursor-acp-catalog.test.ts
