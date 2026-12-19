@@ -228,6 +228,25 @@ describe("CarPlay voice states", () => {
       activeBotName: "Keeper",
     });
   });
+
+  it("marks the starting phase and names the Bot being called", () => {
+    const starting = buildCarPlaySnapshot(
+      input({ voice: voice({ active: true, phase: "starting", activeBotId: "scout" }) }),
+    );
+    expect(starting.voice).toMatchObject({
+      state: "processing",
+      starting: true,
+      activeBotName: "Scout",
+    });
+    const thinking = buildCarPlaySnapshot(
+      input({ voice: voice({ active: true, phase: "waiting", activeBotId: "scout" }) }),
+    );
+    expect(thinking.voice).toMatchObject({
+      state: "processing",
+      starting: false,
+      activeBotName: "Scout",
+    });
+  });
 });
 
 describe("CarPlay start decisions", () => {

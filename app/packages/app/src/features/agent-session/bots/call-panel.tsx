@@ -103,6 +103,11 @@ export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): vo
   if (width >= 560) orbSize = 156;
   else if (width >= 400 || compactForm) orbSize = 132;
   const status = statusLine(t, voice, inCall);
+  const connecting = inCall && mode === "connecting";
+  // The live call names the Bot it is calling, the way the phone call screen does, with the
+  // reference's big centered orb underneath.
+  const headline = callHeadline(t, name, connecting);
+  const showTimer = timerVisible(inCall, voice?.callStartedAt, duration);
   const voiceChoice = useMemo(() => liveCallVoiceFor(dot?.voice), [dot?.voice]);
   const voiceNote = inCall
     ? liveCallVoiceNotice(voiceChoice, voice?.botVoiceStatus ?? "none")
@@ -110,16 +115,16 @@ export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): vo
 
   const [transcriptOpen, setTranscriptOpen] = useState(true);
   const toggleTranscript = useCallback(() => setTranscriptOpen((open) => !open), []);
-  const statusSentence = t("{{name}}: {{status}}", { name, status });
+  const statusSentence = callStatusSentence(t, connecting, headline, name, status);
 
   return (
     <View style={styles.root} testID="bot-call-panel" onLayout={onLayout}>
       <View style={styles.column}>
         <View style={styles.stage}>
-          <CallOrb mode={mode} size={orbSize} dot={dot} />
           <Text style={styles.name} numberOfLines={1} accessibilityRole="header">
-            {name}
+            {headline}
           </Text>
+          <CallOrb mode={mode} size={orbSize} dot={dot} />
           <View
             style={styles.statusRow}
             accessibilityLiveRegion="polite"
@@ -128,9 +133,11 @@ export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): vo
             testID="bot-call-panel-status"
           >
             <StatusBadge label={status} variant={badgeVariant(mode)} />
-            <Text style={styles.timer} testID="bot-call-panel-timer">
-              {duration}
-            </Text>
+            {showTimer ? (
+              <Text style={styles.timer} testID="bot-call-panel-timer">
+                {duration}
+              </Text>
+            ) : null}
           </View>
           {progress ? (
             <Text
@@ -174,6 +181,32 @@ function statusLine(t: (key: string) => string, voice: Voice | null, inCall: boo
   if (!voice || !inCall) return t("Call ended");
   if (voice.isMuted && voice.phase === "listening") return t("Microphone muted");
   return t(phaseLabels[voice.phase]);
+}
+
+function callHeadline(
+  t: ReturnType<typeof useTranslation>["t"],
+  name: string,
+  connecting: boolean,
+): string {
+  return connecting ? t("Calling {{name}}…", { name }) : name;
+}
+
+function callStatusSentence(
+  t: ReturnType<typeof useTranslation>["t"],
+  connecting: boolean,
+  headline: string,
+  name: string,
+  status: string,
+): string {
+  return connecting ? headline : t("{{name}}: {{status}}", { name, status });
+}
+
+function timerVisible(
+  inCall: boolean,
+  callStartedAt: number | null | undefined,
+  duration: string,
+): boolean {
+  return inCall ? callStartedAt != null : duration !== "0:00";
 }
 
 function badgeVariant(mode: OrbMode): StatusBadgeVariant {

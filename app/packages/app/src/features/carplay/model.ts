@@ -118,6 +118,7 @@ export interface CarPlaySnapshot {
     state: CarPlayVoiceState;
     muted: boolean;
     canStopReply: boolean;
+    starting: boolean;
     activeBotName: string | null;
     chatTitle: string | null;
     errorTitleVariants: string[];
@@ -354,6 +355,7 @@ export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot 
       state: voice.state,
       muted: input.voice.muted === true,
       canStopReply: input.voice.phase === "playing",
+      starting: input.voice.active === true && input.voice.phase === "starting",
       activeBotName,
       chatTitle,
       errorTitleVariants,

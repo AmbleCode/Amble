@@ -159,7 +159,7 @@ test.each([
     ...voiceState.value,
     phase,
     isMuted: false,
-    callStartedAt: phase === "disabled" ? null : 1_000,
+    callStartedAt: phase === "disabled" || phase === "starting" ? null : 1_000,
   };
   const view = await render(390, 800);
   try {
@@ -167,6 +167,37 @@ test.each([
     expect(status?.textContent).toContain(label);
     expect(status?.getAttribute("aria-live")).toBe("polite");
     expect(status?.getAttribute("role")).toBe("status");
+    expect(view.container.querySelector('[data-testid="bot-call-panel-timer"]') !== null).toBe(
+      phase !== "disabled" && phase !== "starting",
+    );
+  } finally {
+    view.cleanup();
+  }
+});
+
+test("names the Bot above the orb while the call is placed and once it is live", async () => {
+  voiceState.value = {
+    ...voiceState.value,
+    phase: "starting",
+    isMuted: false,
+    callStartedAt: null,
+  };
+  let view = await render(390, 800);
+  try {
+    const heading = view.container.querySelector('[role="heading"]');
+    expect(heading?.textContent).toBe("Calling Outreach…");
+    const orb = view.container.querySelector('[data-testid="bot-call-orb-connecting"]');
+    expect(orb).not.toBeNull();
+    // The live call's title sits above the orb, like the phone call screen.
+    expect(heading!.compareDocumentPosition(orb!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(view.container.querySelector('[data-testid="bot-call-panel-timer"]')).toBeNull();
+  } finally {
+    view.cleanup();
+  }
+  voiceState.value = { ...voiceState.value, phase: "listening", callStartedAt: 1_000 };
+  view = await render(390, 800);
+  try {
+    expect(view.container.querySelector('[role="heading"]')?.textContent).toBe("Outreach");
     expect(view.container.querySelector('[data-testid="bot-call-panel-timer"]')).not.toBeNull();
   } finally {
     view.cleanup();

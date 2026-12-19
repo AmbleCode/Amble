@@ -147,6 +147,8 @@ final class AmbleCarPlay {
       isMicrophoneMuted: snapshot.voice.muted,
       canStopReply: snapshot.voice.canStopReply,
       chatTitle: snapshot.voice.chatTitle,
+      activeBotName: snapshot.voice.activeBotName,
+      isStartingCall: snapshot.voice.starting == true,
       errorTitleVariants: snapshot.voice.errorTitleVariants ?? []
     )
   }

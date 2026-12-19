@@ -34,10 +34,12 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
   pinned and recent Bot chats, and voice state. The car shows:
   - a voice control template with five states (Ready, Listening…, Thinking…, Responding…, Error)
     and, on iOS 26.4+, Listen and Browse at Ready/Error, Mute or Unmute plus End while active,
-    and Stop plus End while Amble speaks. Ready names the chat Listen continues; Error names
-    the cause in plain words (access limited, sign in, no computer, computer offline, voice
-    unavailable, voice not set up, microphone not allowed, no Bots, call refused, audio
-    interrupted) and never shows raw failure details;
+    and Stop plus End while Amble speaks. Ready names the chat Listen continues; a live call
+    names the Bot it is talking to (for example, Calling Scout…, Listening to Scout…,
+    Scout is thinking… and Scout is speaking…); Error names the cause in plain words (access
+    limited, sign in, no computer, computer offline, voice unavailable, voice not set up,
+    microphone not allowed, no Bots, call refused, audio interrupted) and never shows raw
+    failure details;
   - a tab bar home that takes turns with the voice screen as the root template: Talk (New voice
     call, the continuing chat and a shortcuts hint), Chats (New voice call, Pinned, Recent, and
     placeholders for access limited, loading, signed out, no computer, offline or loading chats),

@@ -59,6 +59,10 @@ struct CarPlayVoiceControls: Equatable {
   var isMicrophoneMuted: Bool
   var canStopReply: Bool
   var chatTitle: String?
+  /// The Bot being called, named in the live call's title the way the phone names it.
+  var activeBotName: String? = nil
+  /// While the phone places the call, Processing reads "Calling <Bot>…" instead of thinking.
+  var isStartingCall: Bool = false
   var errorTitleVariants: [String] = []
 
   static let initial = CarPlayVoiceControls(
