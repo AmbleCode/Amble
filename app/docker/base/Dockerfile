@@ -33,7 +33,11 @@ RUN set -eux; \
       test "$(node -p "require('./package.json').version")" = "${PASEO_VERSION}"; \
     fi; \
     node -e 'const fs=require("node:fs"); const pkg=JSON.parse(fs.readFileSync("package.json","utf8")); delete pkg.scripts.prepare; fs.writeFileSync("package.json", `${JSON.stringify(pkg)}\n`);'; \
-    npm ci
+    npm ci --ignore-scripts; \
+    npm run postinstall; \
+    node node_modules/esbuild/install.js; \
+    node packages/app/node_modules/esbuild/install.js; \
+    node packages/server/node_modules/esbuild/install.js
 
 # The monorepo server compile exceeds Node's default heap (exit 134 at pack). Keep this above the compile peak.
 ENV NODE_OPTIONS=--max-old-space-size=8192
