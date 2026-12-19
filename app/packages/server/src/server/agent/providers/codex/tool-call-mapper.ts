@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 
-import type { ToolCallTimelineItem } from "../../agent-sdk-types.js";
+import type { McpToolIdentity, ToolCallTimelineItem } from "../../agent-sdk-types.js";
 import {
   extractCodexShellOutput,
   normalizeToolCallStatus,
@@ -33,6 +33,7 @@ const CodexToolCallEnvelopeParamsSchema = z
 interface CodexNormalizedToolCallEnvelope {
   callId: string;
   name: string;
+  mcp?: McpToolIdentity;
   input?: unknown;
   output?: unknown;
   status?: ToolCallTimelineItem["status"];
@@ -69,6 +70,7 @@ function resolveCodexToolKind(name: string): CodexToolKind {
 interface CodexResolvedToolCall {
   callId: string;
   name: string;
+  mcp?: McpToolIdentity;
   toolKind: CodexToolKind;
   input: unknown;
   output: unknown;
@@ -114,6 +116,7 @@ function toToolCallTimelineItem(envelope: CodexResolvedToolCall): ToolCallTimeli
       type: "tool_call",
       callId: envelope.callId,
       name,
+      ...(envelope.mcp ? { mcp: envelope.mcp } : {}),
       status: "failed",
       error: envelope.error ?? { message: exitMessage ?? "Tool call failed" },
       detail,
@@ -125,6 +128,7 @@ function toToolCallTimelineItem(envelope: CodexResolvedToolCall): ToolCallTimeli
     type: "tool_call",
     callId: envelope.callId,
     name,
+    ...(envelope.mcp ? { mcp: envelope.mcp } : {}),
     status: envelope.status,
     error: null,
     detail,
@@ -679,6 +683,7 @@ function toToolCallFromNormalizedEnvelope(
   return toToolCallTimelineItem({
     callId: envelope.callId,
     name: trimmedName,
+    ...(envelope.mcp ? { mcp: envelope.mcp } : {}),
     toolKind: resolveCodexToolKind(trimmedName),
     input: envelope.input ?? null,
     output: envelope.output ?? null,
@@ -1027,6 +1032,7 @@ function mapMcpToolCallItem(
     return null;
   }
   const name = buildMcpToolName(item.server, tool);
+  const server = item.server?.trim();
   const input = item.arguments ?? null;
   const { output } = splitCodexMcpToolResultImages(item.result ?? null);
   const error = item.error ?? null;
@@ -1035,6 +1041,7 @@ function mapMcpToolCallItem(
   return {
     callId: item.id,
     name,
+    ...(server ? { mcp: { server, tool } } : {}),
     input,
     output,
     status,

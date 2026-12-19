@@ -6,6 +6,7 @@ import {
   ChatMessageActions,
   SentMessageReactions,
 } from "@/features/agent-session/message-reactions";
+import { permissionRequestTitle } from "@/agent-stream/permission-title";
 import React, {
   forwardRef,
   memo,
@@ -1034,6 +1035,8 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
               active={isActive}
               readOnly={readOnly}
               toolName={data.name}
+              mcp={data.mcp}
+              error={data.error}
               status={data.status}
               detail={data.detail}
             >

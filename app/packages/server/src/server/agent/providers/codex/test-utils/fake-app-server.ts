@@ -148,6 +148,7 @@ export interface FakeCodexAppServer {
     requestedSchema: Record<string, unknown>;
     mode?: "form" | "openai/form" | "openaiForm" | "url";
     url?: string;
+    _meta?: Record<string, unknown>;
     elicitationId?: string;
   }): number;
   waitForMcpElicitationDecision(requestId?: number): Promise<unknown>;
@@ -762,6 +763,7 @@ export function createFakeCodexAppServer(
             ...params,
             mode: params.mode ?? "openai/form",
             _meta: null,
+            ...params,
           },
         })}\n`,
       );

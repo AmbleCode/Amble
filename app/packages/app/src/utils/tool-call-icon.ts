@@ -11,7 +11,7 @@ import {
   SquareTerminal,
   Wrench,
 } from "lucide-react-native";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail, McpToolIdentity } from "@getpaseo/protocol/agent-types";
 import { AmbleLogo } from "@/features/navigation/branding/logo";
 import { resolveToolCallIconName, type ToolCallIcon } from "./tool-call-icon-name";
 import { connectorToolCallIcon } from "@/features/connections/app-tool-calls";
@@ -38,9 +38,10 @@ export function componentForToolCallIcon(name: ToolCallIcon): ToolCallIconCompon
 export function resolveToolCallIcon(
   toolName: string,
   detail?: ToolCallDetail,
+  mcp?: McpToolIdentity,
 ): ToolCallIconComponent {
   return (
     connectorToolCallIcon(toolName, detail) ??
-    componentForToolCallIcon(resolveToolCallIconName(toolName, detail))
+    componentForToolCallIcon(resolveToolCallIconName(toolName, detail, mcp))
   );
 }

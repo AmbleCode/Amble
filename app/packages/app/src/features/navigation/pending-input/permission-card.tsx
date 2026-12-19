@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Extracted from agent-stream/view; existing provider actions and plan/tool presentation retained.
+import { permissionRequestTitle } from "@/agent-stream/permission-title";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { View, Text, type PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
@@ -286,7 +287,7 @@ function resolvePermissionTitle(
   t: ReturnType<typeof useTranslation>["t"],
 ): string {
   if (request.kind === "plan") return t("agentStream.permission.plan");
-  return request.title ?? request.name ?? t("agentStream.permission.required");
+  return permissionRequestTitle(request) ?? t("agentStream.permission.required");
 }
 
 function PermissionRequestCardContent(props: PermissionRequestCardProps) {

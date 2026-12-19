@@ -1,12 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isTurnTrigger, isTurnBoundary } from "@/agent-stream/turn-membership";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail, McpToolIdentity } from "@getpaseo/protocol/agent-types";
 import type { StreamItem, ToolCallItem, ThoughtItem } from "@/types/stream";
 import { isGenerativeToolName } from "@/features/agent-session/bots/generative-results/tool-names/index";
 
 export interface ToolCallDescriptor {
   detail: ToolCallDetail;
   name: string;
+  mcp?: McpToolIdentity;
   status: "executing" | "running" | "completed" | "failed" | "canceled";
   error: unknown;
   metadata?: Record<string, unknown>;
@@ -48,6 +49,7 @@ export function describeToolCall(item: ToolCallItem): ToolCallDescriptor {
     return {
       detail: data.detail,
       name: data.name,
+      mcp: data.mcp,
       status: data.status,
       error: data.error,
       metadata: data.metadata,

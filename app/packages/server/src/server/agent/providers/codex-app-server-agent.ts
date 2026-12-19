@@ -83,6 +83,7 @@ import {
   type McpServerConfig,
   type AgentPersistenceHandle,
   type AgentPermissionRequest,
+  type McpToolIdentity,
   type AgentPermissionResponse,
   type AgentPermissionResult,
   type AgentProviderNotice,
@@ -7400,6 +7401,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         type: "tool_call",
         callId: typeof itemId === "string" ? itemId : requestId,
         name: fallbackName,
+        ...(pendingRequest.mcp ? { mcp: pendingRequest.mcp } : {}),
         status: "failed",
         error,
         detail: pendingRequest.detail ?? {
@@ -10904,6 +10906,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         requestedSchema: z.unknown().optional(),
         url: z.string().optional(),
         elicitationId: z.string().max(200).optional(),
+        _meta: z.unknown().optional(),
       })
       .safeParse(params);
     const decline = () => Promise.resolve({ action: "decline", content: null, _meta: null });
@@ -10923,10 +10926,12 @@ export class CodexAppServerAgentSession implements AgentSession {
     );
     if (!form) return decline();
     const requestId = `permission-${randomUUID()}`;
+    const mcp = readCodexMcpToolApproval(parsed.serverName, parsed._meta);
     const request: AgentPermissionRequest = {
       id: requestId,
       provider: CODEX_PROVIDER,
-      name: "CodexMcpElicitation",
+      name: mcp ? `${mcp.server}.${mcp.tool}` : "CodexMcpElicitation",
+      ...(mcp ? { mcp } : {}),
       kind: form.fields.length ? "question" : "tool",
       title: `MCP approval: ${parsed.serverName}`,
       description: parsed.message,
@@ -10955,6 +10960,17 @@ export class CodexAppServerAgentSession implements AgentSession {
       this.emitEvent({ type: "permission_requested", provider: CODEX_PROVIDER, request });
     });
   }
+}
+
+const CodexMcpToolApprovalMetaSchema = z.object({
+  codex_approval_kind: z.literal("mcp_tool_call"),
+  tool_name: z.string().min(1),
+});
+
+/** Codex asks to approve an MCP tool call as an elicitation from that server. */
+function readCodexMcpToolApproval(server: string, meta: unknown): McpToolIdentity | undefined {
+  const approval = CodexMcpToolApprovalMetaSchema.safeParse(meta).data;
+  return approval ? { server, tool: approval.tool_name } : undefined;
 }
 
 const CODEX_INSTALL_URL = "https://developers.openai.com/codex/cli";

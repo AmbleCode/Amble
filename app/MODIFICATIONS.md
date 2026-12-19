@@ -578,6 +578,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/terminal-profile-icon.tsx`
 - `packages/app/src/components/toast-host.browser.test.tsx`
 - `packages/app/src/components/toast-host.tsx`
+- `packages/app/src/components/tool-call-details.tsx`
 - `packages/app/src/components/ui/autocomplete.tsx`
 - `packages/app/src/components/ui/button.tsx`
 - `packages/app/src/components/ui/choice-card.tsx`
