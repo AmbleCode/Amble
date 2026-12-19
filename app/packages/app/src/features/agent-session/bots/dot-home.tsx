@@ -42,6 +42,8 @@ import { CreateBotSheet, type CreateBotValues } from "./create-bot";
 import { BotLookPicker } from "./bot-look-picker";
 import { PetSettings } from "@/features/agent-session/bots/pets";
 // Not the folder's index: that also loads the call hosts, with the age gate and its startup art.
+import { CallRulesField } from "./phone-calls/call-rules-field";
+import { incomingCallSettingFor } from "./phone-calls/incoming";
 import { IncomingCallSettingField } from "./phone-calls/incoming-setting";
 import { useIncomingCallPrefsStore } from "./phone-calls/incoming-store";
 import { SettingsSidebarShell } from "./settings-sidebar-shell";
@@ -496,6 +498,8 @@ export function DotSettings({
     () => ({
       name: (name: string) => update({ name }),
       identity: (identity: string) => update({ identity }),
+      callRules: (callRules: string[]) =>
+        update({ callRules: callRules.length ? callRules : undefined }),
       handoffNote: (handoffNote: string) =>
         update({ handoffNote: handoffNote.trim() ? handoffNote : undefined }),
       instructions: (instructions: string) => update({ instructions }),
@@ -551,7 +555,9 @@ export function DotSettings({
   const costServerId = computerServerId ?? botServerId;
   const capabilities = useBotSettingsCapabilities(botServerId);
   const rosterPreferences = useBotsRosterPreferences();
-  const ring = useIncomingCallPrefsStore((state) => state.settings[dot.id] === "ring");
+  const ring = useIncomingCallPrefsStore(
+    (state) => incomingCallSettingFor(state.settings, dot) === "ring",
+  );
   const [duplicateResult, setDuplicateResult] = useState<string | null>(null);
   const duplicate = useCallback(() => {
     const id = actions.createId();
@@ -825,7 +831,12 @@ export function DotSettings({
           searchable
         />
       ) : null}
-      <IncomingCallSettingField botId={dot.id} />
+      <CallRulesField
+        serverId={computerServerId}
+        rules={dot.callRules}
+        onChange={handlers.callRules}
+      />
+      <IncomingCallSettingField botId={dot.id} callRules={dot.callRules} />
     </>
   );
   const voiceRow = grouped ? (

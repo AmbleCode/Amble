@@ -326,3 +326,15 @@ test("the first message hook runs once after a turn is admitted", async () => {
   second.finish();
   turn.dispose();
 });
+
+test("a Bot's call rules are added to every turn", async () => {
+  const f = fixture();
+  const turn = createBotsTurnAdmission({ ...f.ports, callRules: async () => "Call me rules" });
+  for (const run of ["run", "run-2"]) {
+    const settled = deferred();
+    const prompt = await turn.admission.prepare("agent", run, "hello", settled.promise, () => true);
+    expect(prompt).toContain("Call me rules");
+    settled.finish();
+  }
+  turn.dispose();
+});

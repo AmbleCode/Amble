@@ -401,7 +401,12 @@ voice runtime's; nothing here changes who may call.
 
 ## Calls a Bot asks for
 
-With **When this Bot calls** set to Ring (Don't ring by default), a Bot's `request_call` rings an open
+**Call me when** (Bot settings, or tell the Bot, which uses `call_rules`) saves sentences the Bot is
+reminded of each turn and calls about. A Bot with rules rings unless **When this Bot calls** was set
+to Don't ring. Rules do not watch anything by themselves. A Bot's call rings the phone or other
+open app, not the watch.
+
+With **When this Bot calls** set to Ring (Don't ring by default without rules), a Bot's `request_call` rings an open
 app. The microphone turns on only when the person taps **Answer**, which works 1 second after the ring
 screen appears; Decline works at once. There is no automatic answer (declined by the owner,
 2026-11-30). The one exception to the Answer tap is **Call a Bot** from Siri or Shortcuts, which the

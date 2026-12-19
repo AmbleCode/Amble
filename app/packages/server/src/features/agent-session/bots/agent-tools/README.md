@@ -30,6 +30,11 @@ Removing a bot drops its Chords row, conversation links and project references; 
 canonical agent, history, drafts and provider permissions are unchanged. A bot that
 exists only on another device is reported as unsynced rather than created here.
 
+`call_rules` lists, adds and removes a Bot's own "call me when" sentences (`callRules` on its
+document row, at most 10). It is offered with `request_call`. Saved rules are added to every turn
+of that Bot; nothing watches for them by itself, so a schedule or event responsibility still has to
+start the turn. A Bot cannot change another Bot's rules.
+
 `set_bot_pet` sets or clears a Bot's mascot (`mypet:<id>`) from the owner's pet library.
 It is registered only on a host with the library. An owner agent may set any Bot's pet; a
 Bot may set only its own, and an attempt on another Bot is refused. The pet must exist in the

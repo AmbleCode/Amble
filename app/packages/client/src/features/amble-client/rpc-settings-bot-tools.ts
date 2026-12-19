@@ -612,7 +612,9 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   protected requireCheckoutVaultSupport(): void {
     // COMPAT(checkoutVault): absent on older hosts, which cannot list saved checkout details.
     if (this.getLastServerInfoMessage()?.features?.checkoutVault === true) return;
-    throw new Error("CHECKOUT_VAULT_UNAVAILABLE: Update the host to manage saved checkout details.");
+    throw new Error(
+      "CHECKOUT_VAULT_UNAVAILABLE: Update the host to manage saved checkout details.",
+    );
   }
 
   async openPeerConnection(input: {
@@ -1109,6 +1111,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
       downgradeHostBrowserSources,
       downgradeMascots,
       downgradeHandoffNotes,
+      downgradeCallRules,
     } = await import("@getpaseo/protocol/bots");
     const features = this.getLastServerInfoMessage()?.features;
     // An older host refuses these actions, so they are never sent to one.
@@ -1123,6 +1126,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
         [features?.botHostBrowser, downgradeHostBrowserSources],
         [features?.botPetLibrary, downgradeMascots],
         [features?.botHandoffNote, downgradeHandoffNotes],
+        [features?.botCallRules, downgradeCallRules],
       ];
       for (const [supported, downgrade] of downgrades)
         if (supported !== true) document = downgrade(document);

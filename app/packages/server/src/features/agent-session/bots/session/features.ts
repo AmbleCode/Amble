@@ -21,6 +21,9 @@ export function botsSessionFeatureFlags(session: {
     botHandoffNote:
       session.allowsBotCapability("bots") &&
       session.supports?.(CLIENT_CAPS.botHandoffNote) === true,
+    // COMPAT(botCallRules): the host stores "call me when" rules and reminds the Bot of them.
+    botCallRules:
+      session.allowsBotCapability("bots") && session.supports?.(CLIENT_CAPS.botCallRules) === true,
     // COMPAT(botTracking, ADR-0179): the host keeps the Owner's page Trackings.
     botTracking: session.allowsBotCapability("tracking"),
     // COMPAT(agUiProviders, ADR-0183): the host manages the Owner's AG-UI agent endpoints.

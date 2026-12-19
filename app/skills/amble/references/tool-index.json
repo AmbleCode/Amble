@@ -75,6 +75,12 @@
       "tools": ["add_pet", "set_bot_pet"]
     },
     {
+      "id": "bot-calls",
+      "intent": "Have a Bot call the person when something happens, and save or remove those 'call me when' rules.",
+      "availability": "Bot and Coordinator callers on a host that can ask to call. call_rules changes only the calling Bot's own rules; a rule does not watch anything by itself, so a schedule or event responsibility must start the turn. The phone rings only if Amble can reach it and the person has not set that Bot to Don't ring.",
+      "tools": ["call_rules", "request_call"]
+    },
+    {
       "id": "chords-runtime-control",
       "intent": "Read whether Bots are paused, pause them, or ask the owner to resume them; read, revoke or ask the owner to grant a Bot browser access; read or set a Bot's computer allow/deny rules and dry-run mode.",
       "availability": "Owner-origin agents only; never a Bot, and a bot can never read or change its own runtime or grant. Pausing and revoking apply at once. Resuming and granting are prepared and wait for the owner to approve them in Bots settings each time (10 minute expiry); no agent tool approves. Needs a host that advertises owner approvals.",

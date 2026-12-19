@@ -5,6 +5,7 @@ import type {
 } from "../specialists/index.js";
 import { BotSpecialistsErrorSchema } from "@getpaseo/protocol/bot-specialists";
 import {
+  downgradeCallRules,
   downgradeHandoffNotes,
   downgradeHostBrowserSources,
   downgradeMascots,
@@ -355,13 +356,14 @@ function botsRequestOwner(
 
 function projectBotsResult<T extends { type: string } | null>(
   result: T,
-  support: { hostBrowser: boolean; petLibrary: boolean; handoffNote: boolean },
+  support: { hostBrowser: boolean; petLibrary: boolean; handoffNote: boolean; callRules: boolean },
 ): T {
   if (!result || result.type !== "document") return result;
   let document = (result as unknown as { document: never }).document;
   if (!support.hostBrowser) document = downgradeHostBrowserSources(document);
   if (!support.petLibrary) document = downgradeMascots(document);
   if (!support.handoffNote) document = downgradeHandoffNotes(document);
+  if (!support.callRules) document = downgradeCallRules(document);
   return { ...result, document };
 }
 
@@ -378,6 +380,7 @@ export function createBotsSessionHandler(ports: {
       | "botHostBrowser"
       | "botPetLibrary"
       | "botHandoffNote"
+      | "botCallRules"
       | "botPetsChanged"
       | "botLiveBrowserGeneration"
       | "botTeachRecorder"
@@ -664,6 +667,7 @@ export function createBotsSessionHandler(ports: {
                   hostBrowser: ports.supports?.("botHostBrowser") === true,
                   petLibrary: ports.supports?.("botPetLibrary") === true,
                   handoffNote: ports.supports?.("botHandoffNote") === true,
+                  callRules: ports.supports?.("botCallRules") === true,
                 }),
                 error: error as
                   | "BOTS_DENIED"

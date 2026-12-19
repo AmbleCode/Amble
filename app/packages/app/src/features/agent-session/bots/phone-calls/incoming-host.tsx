@@ -65,12 +65,17 @@ export function IncomingBotCalls() {
   const [tick, refresh] = useReducer((value: number) => value + 1, 0);
   const handled = useRef(new Set<string>());
   const [ringing, setRinging] = useState<IncomingCall | null>(null);
-  const hasAnyEnabled = Object.keys(settings).length > 0;
+  const hasAnyEnabled =
+    Object.values(settings).includes("ring") ||
+    (bots.ready && bots.data.dots.some((dot) => !!dot.callRules?.length));
 
   // The tick also finds new requests: the session store changes with every streamed word.
+  // Call rules live on the Bot, so the Bots are read before anything can be known to ring.
+  useEffect(() => {
+    void dotsRepository.load();
+  }, []);
   useEffect(() => {
     if (!hasAnyEnabled) return undefined;
-    void dotsRepository.load();
     const appState = AppState.addEventListener("change", refresh);
     const timer = setInterval(refresh, TICK_MS);
     return () => {
