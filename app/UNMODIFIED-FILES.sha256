@@ -2626,8 +2626,9 @@ f6b0ccf082261eb8f57c19b09f8833d51300db10762e8eea654db0c33f56d1f6  app/packages/c
 333f9994793939ea9e83b9a0ee38ca0db6f8e6f75532e6ffca5a26b664e10149  app/packages/cli/src/commands/schedule/pause.ts
 9512cc08ef6216d2bdb5ec5565c5cd881790212a670d05623a27cefcfcf3dbfb  app/packages/cli/src/commands/schedule/resume.ts
 1b5d72f5ce8742c8b410b90727f7f413184a9b435e09eb2cdac9d9f59ed4c52f  app/packages/cli/src/commands/schedule/run-once.ts
-75c943be7270287c41fc0b41a3d89d4928110b4691d86bc7b6b42b98bac1edf7  app/packages/cli/src/commands/schedule/schema.ts
-eaffc2b82fa219b49b339cf595ee1eaafb94888846d6e2f15e1097c55872ed06  app/packages/cli/src/commands/schedule/update.ts
+f2df37a248a3ca05db24fde595ff64384ab1744b5dc37940cec9da7abae1b76b  app/packages/cli/src/commands/schedule/schema.test.ts
+55c97d9e09a130edd1b97f39cf399b36e5f3bca81ba16e2dd5b5c544db5d97c2  app/packages/cli/src/commands/schedule/schema.ts
+21429330f35b2def64e94ef6d378a4e778f3460b2dcd974b969ffe5feef19dfd  app/packages/cli/src/commands/schedule/update.ts
 680e2ef393d6574d101056f56fcdf3a92fbad1c8f17e6422e93c0bb958e514c1  app/packages/cli/src/commands/script/index.ts
 37c73942457dbee664a11d26c3a486427d634e2b7c110d9a06be959bbb41760c  app/packages/cli/src/commands/script/ls.ts
 90dab0863ac2fea4d6eb2d20ad277999b0c04fb2c60500ca21136626e87adb5e  app/packages/cli/src/commands/script/schema.test.ts
@@ -2652,10 +2653,11 @@ a5c9eb5b6c600bac82c259557ad120a65a9e65424cd5659470c5b03f1cc022ee  app/packages/c
 4dffe01b283a733eac5eda2859c83b91d5883d5cbf0fbdeffd32c5ae2fa51733  app/packages/cli/src/commands/worktree/create.ts
 adceb7c1b02c72c57c38a3df3a6ae8904458171a816262c1793ad31c147565a0  app/packages/cli/src/commands/worktree/ls.ts
 fdcd1626caed9de99bbc39e501268c2dc546f715595339837c85848c1ea525eb  app/packages/cli/src/commands/worktree/repository-directory.ts
+edf751222b5afea9819a5f76ca11b94cd22584d82498696bb68dc468427ba2b1  app/packages/cli/src/output/inspect.ts
 f2bc537d755900c05e6717b3570affb6cbf4e2639f0b75248a8b17a45c1281ed  app/packages/cli/src/output/json.ts
 741184bdb08a9ad2cf3f093fdc40eb2f30b7191abd184fcb204b3edbc64eec5a  app/packages/cli/src/output/pairing.test.ts
 baf6b0a1651f0a8cd21cd2b228ec6274de12d15d97433af7373a22ceda26e05d  app/packages/cli/src/output/pairing.ts
-b38862d301e99f49364925b57a653915eca05181ecfa5beda0eb29879a56bad1  app/packages/cli/src/output/quiet.ts
+f6581309f4065ccc9a8eebc66399d3a93081fcc30821301e0e15860214c88200  app/packages/cli/src/output/quiet.ts
 f6b334ba4c22eeb45f8bcb34f792b88cf47c105f1ccb4a6baeeb8d2cc31fa425  app/packages/cli/src/output/render-async.ts
 97c6b8566a1a5e8bd0414ebb0599c7f36941cb562d44f1128f099f9143576cd3  app/packages/cli/src/output/render.ts
 b2c6c0055b9aa7ce14322225f4330c34f110b59d7b88f80f75a3286debef3dd9  app/packages/cli/src/output/table.ts
@@ -2699,7 +2701,7 @@ e43c3029d6a075afa2f58ee78d60c24e718afb24716470be638c4a7314606fbb  app/packages/c
 7183bfe9f2ef1f77f55dc4bf520490f90c9c08c0cd837ccf1ae646b6c5df981f  app/packages/cli/tests/42-agent-open.test.ts
 7e83b4aa981456cd4284002a51f37fd52c5371fe3fd3dd49f6f1fac9b2c856f6  app/packages/cli/tests/42-test-daemon-ephemeral-port.test.ts
 d64948849aa2c3f37edf8b0e0a4253eafd86289e8564c25c6c4aaf7ac9e5fd85  app/packages/cli/tests/45-daemon-terminals-survive.test.ts
-909b9179e17a79d8c1d8b7f27214a14751f0ba702aac8a80a856bf6b0b6e1f29  app/packages/cli/tests/48-cursor-inspect.test.ts
+12cf3ca5d8c01845a6157eb099232cc40ef45dfa33fc664cdcda3ce86dde99f2  app/packages/cli/tests/48-cursor-inspect.test.ts
 f4d157bc9cd6514b6763fe8eb40ef13b3299b45e5b450d7f4859d13096497177  app/packages/cli/tests/49-clone.test.ts
 f60b08c6bb49639d396281ce15b18ac48595c5fcbb363bb9383cba84d9d5c78d  app/packages/cli/tests/49-script-workspace.test.ts
 20cbf6c190e3214058503e37ab0c81d99bf396986211826fc5da8a17afd1327d  app/packages/cli/tests/e2e/agent-lifecycle.test.ts

@@ -52,6 +52,7 @@ export type {
 
 // Zero-dep renderers and lazy runtime renderers (avoid importing yaml/chalk on --json)
 export { renderJson, renderJsonLine } from "./json.js";
+export { inspectId, type InspectRow } from "./inspect.js";
 export { renderQuiet } from "./quiet.js";
 export {
   renderAsync,
