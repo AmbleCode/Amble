@@ -50,7 +50,7 @@ Free and open source. **[amblecode.com](https://amblecode.com)**
 </p>
 
 <p align="center">
-  <img src=".github/assets/workspace-agent-preview.webp" alt="An Amble workspace: an agent changes a demo restaurant site and runs its tests, with the live app preview beside the conversation" width="100%">
+  <img src=".github/assets/workspace-agent-preview.webp" alt="Two Amble windows showing a live web app preview and agent conversations across a Mac and a Windows PC" width="100%">
 </p>
 
 ## ✨ Features
