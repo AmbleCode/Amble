@@ -5,11 +5,6 @@ export const ukCatalogGaps = {
     empty: "Немає результатів",
     failed: "Не вдалося виконати пошук: {{message}}",
   },
-  ambleCloud: {
-    upgradeRequired: "Оновіть план, щоб користуватися Amble Cloud",
-    upgradeRequiredHint:
-      "Хмарні комп'ютери Amble Cloud входять до Amble Pro і вищих планів. Ви також можете налаштувати власну хмару нижче.",
-  },
   shell: {
     commandCenter: {
       placeholderWithoutFiles: "Пошук робочих просторів і дій...",

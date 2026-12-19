@@ -21,6 +21,7 @@ test.each([
     server.previewAccessManagement = mounted ? {} : undefined;
     const info = server.buildServerInfoStatusPayload(
       createServerInfoConnectionStub({
+        supports: () => true,
         getPermissions: () => (owner ? ["access.manage"] : []),
         allowsPermission: (permission: string) =>
           (owner && permission === "access.manage") ||

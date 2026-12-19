@@ -58,7 +58,9 @@ function withCallPlatformWhenEnabled(plugins, env, development) {
   };
   if (!options.backgroundAudio && !options.voipPush && !options.carplay) return plugins;
   const withCallPlatform = require("./plugins/with-call-platform");
-  return [...(plugins ?? []), [withCallPlatform, options]];
+  // First in the list, so its Info.plist mod runs last and adds the CarPlay scene to the scene
+  // manifest Expo writes. Run earlier, expo-build-properties refuses the manifest it finds.
+  return [[withCallPlatform, options], ...(plugins ?? [])];
 }
 
 // Android phone alerts need Amble's own Firebase file inside the app. Upstream's file never ships, so keep

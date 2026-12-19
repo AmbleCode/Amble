@@ -25,6 +25,7 @@ import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
 import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
+import { voiceMessagesResources } from "./voice-messages";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
@@ -82,6 +83,7 @@ export const ptBRLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["pt-BR"],
   botsHandoffRecovery: botsHandoffRecoveryResources["pt-BR"],
   botsLiveVoice: botsLiveVoiceResources["pt-BR"],
+  voiceMessages: voiceMessagesResources["pt-BR"],
   botsTracking: botsTrackingResources["pt-BR"],
   botCheckpoints: botsHermesResources["pt-BR"].checkpoints,
   botCurator: botsHermesResources["pt-BR"].curator,
@@ -1109,18 +1111,12 @@ export const ptBRLocalePorted = {
     ...cloudUntranslated,
     executionLocation: "Amble Cloud: {{name}}",
     title: "Amble Cloud",
-    upgradeRequired: "Upgrade to use Amble Cloud",
-    upgradeRequiredHint:
-      "Hosted Amble Cloud computers are included with Amble Pro and above. You can still set up your own cloud below.",
     webAccessRequired: "O Amble Cloud requer acesso à web",
     webAccessHint:
       "Neste computador, abra Configurações > Computador > Permissões e ative o acesso à web. Depois, verifique novamente.",
     checkWebAccess: "Verificar acesso à web",
     instances: "Instâncias na nuvem",
     subscription: "Assinatura da nuvem",
-    allowance:
-      "100 horas de execução por período pago (janela móvel de 31 dias) e 10 GiB de armazenamento; os dados de saída são medidos de forma justa (a franquia será anunciada quando a medição estiver disponível).",
-    includedInPro: "Incluído no Amble Pro e em planos superiores.",
     planName: "Amble Cloud",
     upgradeToPro: "Fazer upgrade para o Amble Pro",
     opening: "Abrindo…",

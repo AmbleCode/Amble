@@ -1594,8 +1594,9 @@ export const ko: TranslationResources = {
     errors: {
       hostDisconnected: "호스트가 연결되어 있지 않습니다",
       createWorktreeFailed: "워크트리를 생성하지 못했습니다",
-      lowDiskBlocked: "? ????? ?? ?? ??? ??? ?????. ??? ????? ??? ????.",
-      createAnyway: "??? ???",
+      lowDiskBlocked:
+        "새 worktree를 만들 디스크 여유 공간이 부족합니다. 공간을 확보하거나 그래도 만드세요.",
+      createAnyway: "그래도 만들기",
       composerStateRequired: "작성기 상태가 필요합니다",
       selectModel: "모델을 선택하세요",
       branchInProjectDirectory:

@@ -25,6 +25,7 @@ import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
 import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
+import { voiceMessagesResources } from "./voice-messages";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
@@ -82,6 +83,7 @@ export const ruLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["ru"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ru"],
   botsLiveVoice: botsLiveVoiceResources["ru"],
+  voiceMessages: voiceMessagesResources["ru"],
   botsTracking: botsTrackingResources["ru"],
   botCheckpoints: botsHermesResources["ru"].checkpoints,
   botCurator: botsHermesResources["ru"].curator,
@@ -1111,18 +1113,12 @@ export const ruLocalePorted = {
     ...cloudUntranslated,
     executionLocation: "Amble Cloud: {{name}}",
     title: "Amble Cloud",
-    upgradeRequired: "Upgrade to use Amble Cloud",
-    upgradeRequiredHint:
-      "Hosted Amble Cloud computers are included with Amble Pro and above. You can still set up your own cloud below.",
     webAccessRequired: "Для Amble Cloud необходим веб-доступ",
     webAccessHint:
       "На этом компьютере откройте Настройки > Компьютер > Разрешения и включите веб-доступ, затем проверьте снова.",
     checkWebAccess: "Проверить веб-доступ",
     instances: "Облачные экземпляры",
     subscription: "Облачная подписка",
-    allowance:
-      "100 часов работы и 10 ГиБ хранилища за оплаченный период (скользящее окно в 31 день); исходящие данные измеряются честно, лимит объявим, когда появится учёт.",
-    includedInPro: "Входит в Amble Pro и выше.",
     planName: "Amble Cloud",
     upgradeToPro: "Перейти на Amble Pro",
     opening: "Открываем…",
@@ -2846,8 +2842,8 @@ export const ruLocalePorted = {
       hostDisconnected: "Хост не подключён",
       createWorktreeFailed: "Не удалось создать worktree.",
       lowDiskBlocked:
-        "???????????? ?????????? ????? ?? ????? ??? ?????? worktree. ?????????? ????? ??? ???????? ??? ?????.",
-      createAnyway: "??? ????? ???????",
+        "Недостаточно свободного места на диске для нового worktree. Освободите место или всё равно создайте его.",
+      createAnyway: "Всё равно создать",
       composerStateRequired: "Редактор сообщения ещё не готов.",
       selectModel: "Выберите модель",
     },

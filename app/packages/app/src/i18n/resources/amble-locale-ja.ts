@@ -25,6 +25,7 @@ import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
 import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
+import { voiceMessagesResources } from "./voice-messages";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
@@ -82,6 +83,7 @@ export const jaLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["ja"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ja"],
   botsLiveVoice: botsLiveVoiceResources["ja"],
+  voiceMessages: voiceMessagesResources["ja"],
   botsTracking: botsTrackingResources["ja"],
   botCheckpoints: botsHermesResources["ja"].checkpoints,
   botCurator: botsHermesResources["ja"].curator,
@@ -1105,18 +1107,12 @@ export const jaLocalePorted = {
     ...cloudUntranslated,
     executionLocation: "Amble Cloud: {{name}}",
     title: "Amble Cloud",
-    upgradeRequired: "Upgrade to use Amble Cloud",
-    upgradeRequiredHint:
-      "Hosted Amble Cloud computers are included with Amble Pro and above. You can still set up your own cloud below.",
     webAccessRequired: "Amble Cloud には Web アクセスが必要です",
     webAccessHint:
       "このコンピューターで「設定 > コンピューター > 権限」を開いて Web アクセスを有効にし、もう一度確認してください。",
     checkWebAccess: "Web アクセスを確認",
     instances: "クラウドインスタンス",
     subscription: "クラウドのサブスクリプション",
-    allowance:
-      "支払い期間ごとに100時間の実行時間（直近31日間のローリング集計）と10 GiBのストレージが含まれます。送信データは公平に計測され、上限は計測開始時にお知らせします。",
-    includedInPro: "Amble Pro 以上に含まれます。",
     planName: "Amble Cloud",
     upgradeToPro: "Amble Proにアップグレード",
     opening: "開いています…",
@@ -2833,8 +2829,9 @@ export const jaLocalePorted = {
     errors: {
       hostDisconnected: "ホストが接続されていません",
       createWorktreeFailed: "ワークツリーの作成に失敗しました",
-      lowDiskBlocked: "???????????????????????????????????????????????????????",
-      createAnyway: "??????",
+      lowDiskBlocked:
+        "新しい worktree を作成するためのディスク空き容量が足りません。容量を空けるか、このまま作成してください。",
+      createAnyway: "このまま作成",
       composerStateRequired: "コンポーザーの状態が必要です",
       selectModel: "モデルを選択してください",
     },

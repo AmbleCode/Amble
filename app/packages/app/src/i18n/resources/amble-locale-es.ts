@@ -25,6 +25,7 @@ import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
 import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
+import { voiceMessagesResources } from "./voice-messages";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
@@ -82,6 +83,7 @@ export const esLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["es"],
   botsHandoffRecovery: botsHandoffRecoveryResources["es"],
   botsLiveVoice: botsLiveVoiceResources["es"],
+  voiceMessages: voiceMessagesResources["es"],
   botsTracking: botsTrackingResources["es"],
   botCheckpoints: botsHermesResources["es"].checkpoints,
   botCurator: botsHermesResources["es"].curator,
@@ -1109,18 +1111,12 @@ export const esLocalePorted = {
     ...cloudUntranslated,
     executionLocation: "Amble Cloud: {{name}}",
     title: "Amble Cloud",
-    upgradeRequired: "Mejora tu plan para usar Amble Cloud",
-    upgradeRequiredHint:
-      "Los equipos de Amble Cloud alojados están incluidos en Amble Pro y superiores. Aún puedes configurar tu propia nube abajo.",
     webAccessRequired: "Amble Cloud requiere acceso web",
     webAccessHint:
       "En este equipo, abre Ajustes > Equipo > Permisos y activa el acceso web. Después, vuelve a comprobar.",
     checkWebAccess: "Comprobar acceso web",
     instances: "Instancias en la nube",
     subscription: "Suscripción a la nube",
-    allowance:
-      "100 horas de ejecución por periodo de pago (ventana móvil de 31 días) y 10 GiB de almacenamiento; los datos salientes se miden de forma justa (la cuota se anunciará cuando llegue la medición).",
-    includedInPro: "Incluido con Amble Pro y planes superiores.",
     planName: "Amble Cloud",
     upgradeToPro: "Mejorar a Amble Pro",
     opening: "Abriendo…",

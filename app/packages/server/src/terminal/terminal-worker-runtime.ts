@@ -328,17 +328,18 @@ export async function pruneTerminalWorkerRuntimes(
   for (const name of names) {
     if (inUse.has(name) || copiesInProgress.has(name)) continue;
     const directory = path.join(root, name);
-    if (
-      !name.startsWith(TEMP_PREFIX) &&
-      !(await access(path.join(directory, RUNTIME_MARKER)).then(
-        () => true,
-        (error: NodeJS.ErrnoException) => {
-          if (error.code === "ENOENT" || error.code === "ENOTDIR") return false;
-          throw error;
-        },
-      ))
-    )
-      continue;
+    // A temporary copy can be renamed into place after it was listed, so look for it again.
+    const required = name.startsWith(TEMP_PREFIX)
+      ? directory
+      : path.join(directory, RUNTIME_MARKER);
+    const present = await access(required).then(
+      () => true,
+      (error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT" || error.code === "ENOTDIR") return false;
+        throw error;
+      },
+    );
+    if (!present) continue;
     try {
       await removeCopy(directory);
       result.removed.push(directory);

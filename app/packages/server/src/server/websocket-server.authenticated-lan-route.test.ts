@@ -31,6 +31,7 @@ function serverInfo(): ServerInfoStatusPayload {
   ).buildServerInfoStatusPayload.call(
     stub,
     createServerInfoConnectionStub({
+      supports: () => true,
       getPermissions: () => ["daemon.manage"],
       allowsPermission: (permission: string) => permission === "daemon.manage",
     }),
@@ -67,6 +68,7 @@ test.each([
         }
       ).buildServerInfoStatusPayload.call(stub, { session });
     const session = createServerInfoSessionStub({
+      supports: () => true,
       getPermissions: () => permissions as never,
       allowsPermission: (permission: string) => permissions.includes(permission),
     });
@@ -113,6 +115,7 @@ test.each([
       ).buildServerInfoStatusPayload.call(
         stub,
         createServerInfoConnectionStub({
+          supports: () => true,
           getPermissions: () => permissions as never,
           allowsPermission: (permission: string) => permissions.includes(permission),
         }),

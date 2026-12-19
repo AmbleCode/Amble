@@ -89,6 +89,9 @@ const AUTHORITY_DAEMON_KEYS = [
   "computerUse",
   // A cap on running agents is a restriction: an older host must not silently exceed it.
   "maxRunningAgents",
+  // A spending cap and agent control of a remote screen: an older host must not ignore either.
+  "monthlyApiLimitUsd",
+  "agentRemoteDesktop",
   "auth",
 ];
 const NON_AUTHORITY_DAEMON_KEYS = [
@@ -132,6 +135,8 @@ const NON_AUTHORITY_DAEMON_KEYS = [
   "agentProfiles",
   "previewIdle",
   "tools",
+  // Where new worktrees go; an older host uses its default folder.
+  "worktreeDirectory",
 ];
 
 function knownDaemonKeys(): string[] {

@@ -27,6 +27,7 @@ function serverInfo(
 const session = () =>
   createServerInfoSessionStub({
     isDeveloperSession: false,
+    supports: () => true,
     getPermissions: () => ["daemon.manage"],
     allowsPermission: (permission: string) => permission === "daemon.manage",
   });
@@ -76,6 +77,7 @@ test("storePublishWebConnections follows the publish and workspace gate and term
   const withPublish = (terminals: boolean, publish: boolean, write: boolean) => {
     const stub = createServerInfoSessionStub({
       isDeveloperSession: false,
+      supports: () => true,
       getPermissions: () => [],
       allowsPermission: (p: string) => p === "workspace.read" || (write && p === "workspace.write"),
       allowsAppAction: (a: string) => publish && a === "publish",
@@ -134,6 +136,7 @@ test("server_info advertises the Amble capabilities a rebuild once dropped", () 
 test("native development flags follow the composed native services", () => {
   const nativeSession = createServerInfoSessionStub({
     isDeveloperSession: false,
+    supports: () => true,
     getPermissions: () => ["daemon.manage"],
     allowsPermission: (permission: string) => permission === "daemon.manage",
     allowsConnectedBuild: () => true,
@@ -180,6 +183,7 @@ test("native development flags follow the composed native services", () => {
 test("workspace cleanup is advertised with workspace management", () => {
   const managed = createServerInfoSessionStub({
     isDeveloperSession: false,
+    supports: () => true,
     getPermissions: () => ["daemon.manage"],
     allowsPermission: (permission: string) => permission === "daemon.manage",
     allowsWorkspaceManagement: () => true,

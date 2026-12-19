@@ -281,12 +281,12 @@ describe("terminal worker runtime copy", () => {
     "removes a copy on the next prune after its delete failed partway",
     async () => {
       const home = makeDir("tw-runtime-home-");
-      const used = prepareTerminalWorkerRuntime({
+      const used = await prepareTerminalWorkerRuntime({
         paseoHome: home,
         paseoVersion: "1.0.0",
         ...makeSources(),
       });
-      const unused = prepareTerminalWorkerRuntime({
+      const unused = await prepareTerminalWorkerRuntime({
         paseoHome: home,
         paseoVersion: "0.9.0",
         ...makeSources(),

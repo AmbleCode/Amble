@@ -82,8 +82,8 @@ test("production wires CarPlay by default now the entitlement is granted; other 
   });
   const plain = applyAmbleIdentity(input(), {}).expo;
   assert.deepEqual(plain.plugins, [
-    "expo-router",
     [withCallPlatform, { backgroundAudio: false, voipPush: false, carplay: true }],
+    "expo-router",
   ]);
   assert.equal(plain.extra.ambleCallBackgroundAudio, false);
   assert.equal(plain.extra.ambleBotCallPush, false);
@@ -105,7 +105,7 @@ test("production wires CarPlay by default now the entitlement is granted; other 
     LYRE_BOT_CALL_PUSH: "1",
     LYRE_CARPLAY: "1",
   }).expo;
-  assert.deepEqual(all.plugins.at(-1), [
+  assert.deepEqual(all.plugins[0], [
     withCallPlatform,
     { backgroundAudio: true, voipPush: true, carplay: true },
   ]);

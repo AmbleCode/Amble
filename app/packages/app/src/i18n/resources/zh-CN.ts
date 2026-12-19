@@ -1573,8 +1573,8 @@ export const zhCN: TranslationResources = {
     errors: {
       hostDisconnected: "Host 未连接",
       createWorktreeFailed: "创建 worktree 失败",
-      lowDiskBlocked: "?????????????????????????????",
-      createAnyway: "????",
+      lowDiskBlocked: "磁盘可用空间不足，无法创建新的 worktree。请释放一些空间，或仍然创建。",
+      createAnyway: "仍然创建",
       composerStateRequired: "Composer 状态必填",
       selectModel: "请选择模型",
       branchInProjectDirectory:

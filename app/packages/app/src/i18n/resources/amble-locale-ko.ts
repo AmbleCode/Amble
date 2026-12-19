@@ -25,6 +25,7 @@ import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
 import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
+import { voiceMessagesResources } from "./voice-messages";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
@@ -82,6 +83,7 @@ export const koLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["ko"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ko"],
   botsLiveVoice: botsLiveVoiceResources["ko"],
+  voiceMessages: voiceMessagesResources["ko"],
   botsTracking: botsTrackingResources["ko"],
   botCheckpoints: botsHermesResources["ko"].checkpoints,
   botCurator: botsHermesResources["ko"].curator,
@@ -1102,17 +1104,11 @@ export const koLocalePorted = {
     ...cloudUntranslated,
     executionLocation: "Amble Cloud: {{name}}",
     title: "Amble Cloud",
-    upgradeRequired: "Upgrade to use Amble Cloud",
-    upgradeRequiredHint:
-      "Hosted Amble Cloud computers are included with Amble Pro and above. You can still set up your own cloud below.",
     webAccessRequired: "Amble Cloud를 사용하려면 웹 액세스가 필요합니다",
     webAccessHint: "이 컴퓨터에서 설정 > 컴퓨터 > 권한을 열고 웹 액세스를 켠 다음 다시 확인하세요.",
     checkWebAccess: "웹 액세스 확인",
     instances: "클라우드 인스턴스",
     subscription: "클라우드 구독",
-    allowance:
-      "결제 기간당 실행 100시간(최근 31일 기준)과 저장 공간 10GiB가 포함됩니다. 외부 전송 데이터는 공정하게 측정되며, 제공량은 측정이 시작될 때 안내됩니다.",
-    includedInPro: "Amble Pro 이상에 포함되어 있습니다.",
     planName: "Amble Cloud",
     upgradeToPro: "Amble Pro로 업그레이드",
     opening: "여는 중…",
@@ -2822,8 +2818,9 @@ export const koLocalePorted = {
     errors: {
       hostDisconnected: "호스트가 연결되어 있지 않습니다",
       createWorktreeFailed: "워크트리를 생성하지 못했습니다",
-      lowDiskBlocked: "? ????? ?? ?? ??? ??? ?????. ??? ????? ??? ????.",
-      createAnyway: "??? ???",
+      lowDiskBlocked:
+        "새 worktree를 만들 디스크 여유 공간이 부족합니다. 공간을 확보하거나 그래도 만드세요.",
+      createAnyway: "그래도 만들기",
       composerStateRequired: "작성기 상태가 필요합니다",
       selectModel: "모델을 선택하세요",
     },

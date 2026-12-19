@@ -39,15 +39,15 @@ describe("parseDraftGuessesText", () => {
 
 describe("DraftGuesses", () => {
   it("runs source inference with no tools and returns serialized continuations and replies", async () => {
-    const complete = vi.fn(async () => ({
-      text: '{"next":[{"text":" the build"}],"replies":[{"text":"Check the build logs"}]}',
-      toolCalls: [],
-    }));
-    const client = { complete };
+    const complete = vi.fn(
+      async () =>
+        '{"text":"{\\"next\\":[{\\"text\\":\\" the build\\"}],\\"replies\\":[{\\"text\\":\\"Check the build logs\\"}]}","toolCalls":[]}',
+    );
+    const client = { provider: "opencode" };
     const agent = {
       identity: {},
-      provider: "claude",
-      model: "claude-haiku",
+      provider: "opencode",
+      model: "local/qwen",
       workspaceId: "ws-1",
       cwd: "/tmp/ws",
     };
@@ -60,7 +60,18 @@ describe("DraftGuesses", () => {
       source: () => ({
         assertAuthorized: () => {},
         getClient: () => client as never,
-        inferModel: () => ({}) as never,
+        getCatalog: async () => [{ provider: "opencode", id: "local/qwen", label: "Qwen" }],
+        getInferenceConfig: () => ({
+          isolation: "openai-compatible" as const,
+          localModel: {
+            baseUrl: "http://127.0.0.1:11434/v1",
+            modelId: "qwen",
+            provider: "ollama" as const,
+            apiKey: "secret-key",
+            contextLength: 8192,
+          },
+        }),
+        completeLocalInference: complete,
       }),
     });
 
@@ -75,7 +86,6 @@ describe("DraftGuesses", () => {
       replies: [{ text: "Check the build logs" }],
     });
     expect(complete).toHaveBeenCalledTimes(1);
-    const callArg = complete.mock.calls[0]![0] as { input: { tools: unknown[] } };
-    expect(callArg.input.tools).toEqual([]);
+    expect(JSON.stringify(complete.mock.calls[0])).not.toContain('"tools":[{');
   });
 });

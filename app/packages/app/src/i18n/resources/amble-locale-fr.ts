@@ -25,6 +25,7 @@ import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
 import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
+import { voiceMessagesResources } from "./voice-messages";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
@@ -82,6 +83,7 @@ export const frLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["fr"],
   botsHandoffRecovery: botsHandoffRecoveryResources["fr"],
   botsLiveVoice: botsLiveVoiceResources["fr"],
+  voiceMessages: voiceMessagesResources["fr"],
   botsTracking: botsTrackingResources["fr"],
   botCheckpoints: botsHermesResources["fr"].checkpoints,
   botCurator: botsHermesResources["fr"].curator,
@@ -1109,18 +1111,12 @@ export const frLocalePorted = {
     ...cloudUntranslated,
     executionLocation: "Amble Cloud : {{name}}",
     title: "Amble Cloud",
-    upgradeRequired: "Upgrade to use Amble Cloud",
-    upgradeRequiredHint:
-      "Hosted Amble Cloud computers are included with Amble Pro and above. You can still set up your own cloud below.",
     webAccessRequired: "Amble Cloud nécessite l’accès web",
     webAccessHint:
       "Sur cet ordinateur, ouvrez Paramètres > Ordinateur > Autorisations et activez l’accès web, puis vérifiez à nouveau.",
     checkWebAccess: "Vérifier l’accès web",
     instances: "Instances cloud",
     subscription: "Abonnement cloud",
-    allowance:
-      "100 heures d’exécution et 10 Gio de stockage par période payée (fenêtre glissante de 31 jours) ; les données sortantes sont mesurées équitablement, le quota sera annoncé à l’arrivée de la mesure.",
-    includedInPro: "Inclus avec Amble Pro et les offres supérieures.",
     planName: "Amble Cloud",
     upgradeToPro: "Passer à Amble Pro",
     opening: "Ouverture…",

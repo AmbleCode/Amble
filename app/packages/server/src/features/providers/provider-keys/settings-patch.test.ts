@@ -57,8 +57,9 @@ describe("settings writes go through the endpoint-key guard", () => {
       "utf8",
     );
     const handler = session.slice(session.indexOf('case "set_daemon_config_request"'));
-    expect(handler.slice(0, 900)).toContain("patchDaemonConfigFromSettings(this.daemonConfigStore");
-    expect(handler.slice(0, 900)).not.toContain("this.daemonConfigStore.patch(");
+    const body = handler.slice(0, handler.indexOf('case "read_project_config_request"'));
+    expect(body).toMatch(/patchDaemonConfigFromSettings\(\s*\{/);
+    expect(body).not.toMatch(/(?:return|\?|:)\s*this\.daemonConfigStore\.patch\(/);
   });
 });
 

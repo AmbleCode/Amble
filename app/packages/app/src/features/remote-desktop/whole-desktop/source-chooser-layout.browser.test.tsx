@@ -62,6 +62,12 @@ function box(testId: string) {
   return page.getByTestId(testId).element().getBoundingClientRect();
 }
 
+// The breakpoint runtime is stubbed here, so read the width the test sets.
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useIsCompactFormFactor: () => window.innerWidth < 720,
+}));
+
 test("the header names the computer, its connection and the page's job", async () => {
   await page.viewport(1024, 800);
   renderChooser(twoScreens);

@@ -25,6 +25,7 @@ import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
 import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
+import { voiceMessagesResources } from "./voice-messages";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
@@ -82,6 +83,7 @@ export const arLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["ar"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ar"],
   botsLiveVoice: botsLiveVoiceResources["ar"],
+  voiceMessages: voiceMessagesResources["ar"],
   botsTracking: botsTrackingResources["ar"],
   botCheckpoints: botsHermesResources["ar"].checkpoints,
   botCurator: botsHermesResources["ar"].curator,
@@ -1097,18 +1099,12 @@ export const arLocalePorted = {
     ...cloudUntranslated,
     executionLocation: "Amble Cloud: {{name}}",
     title: "Amble Cloud",
-    upgradeRequired: "Upgrade to use Amble Cloud",
-    upgradeRequiredHint:
-      "Hosted Amble Cloud computers are included with Amble Pro and above. You can still set up your own cloud below.",
     webAccessRequired: "يتطلب Amble Cloud الوصول إلى الويب",
     webAccessHint:
       "على هذا الكمبيوتر، افتح الإعدادات > الكمبيوتر > الأذونات وفعّل الوصول إلى الويب، ثم تحقق مجددًا.",
     checkWebAccess: "التحقق من الوصول إلى الويب",
     instances: "الأجهزة السحابية",
     subscription: "الاشتراك السحابي",
-    allowance:
-      "100 ساعة تشغيل و10 غيغابايت تخزين لكل فترة دفع (نافذة متحركة مدتها 31 يومًا)، مع قياس البيانات الصادرة بإنصاف وسيُعلن عن الحصة عند بدء القياس.",
-    includedInPro: "مضمّن مع Amble Pro وما فوقه.",
     planName: "Amble Cloud",
     upgradeToPro: "الترقية إلى Amble Pro",
     opening: "جارٍ الفتح…",
@@ -2788,8 +2784,8 @@ export const arLocalePorted = {
       hostDisconnected: "Host غير متصل",
       createWorktreeFailed: "فشل في إنشاء شجرة العمل",
       lowDiskBlocked:
-        "?? ???? ????? ??? ??? ????? ????? ??? ?????. ???? ??? ???????? ?? ?????? ??? ?? ???.",
-      createAnyway: "????? ??? ?? ???",
+        "لا توجد مساحة خالية كافية على القرص لإنشاء worktree جديدة. حرّر بعض المساحة، أو أنشئها على أي حال.",
+      createAnyway: "الإنشاء على أي حال",
       composerStateRequired: "حالة الملحن مطلوبة",
       selectModel: "اختر نموذجا",
     },

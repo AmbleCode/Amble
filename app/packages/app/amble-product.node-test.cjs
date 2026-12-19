@@ -135,8 +135,8 @@ for (const development of [false, true]) {
     } else {
       const { withCallPlatform } = { withCallPlatform: require("./plugins/with-call-platform") };
       assert.deepEqual(result.plugins, [
-        ...plugins,
         [withCallPlatform, { backgroundAudio: false, voipPush: false, carplay: true }],
+        ...plugins,
       ]);
     }
     assert.equal(result.android.permissions, permissions);

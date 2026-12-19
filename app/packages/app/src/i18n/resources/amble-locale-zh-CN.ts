@@ -25,6 +25,7 @@ import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
 import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
+import { voiceMessagesResources } from "./voice-messages";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
@@ -82,6 +83,7 @@ export const zhCNLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["zh-CN"],
   botsHandoffRecovery: botsHandoffRecoveryResources["zh-CN"],
   botsLiveVoice: botsLiveVoiceResources["zh-CN"],
+  voiceMessages: voiceMessagesResources["zh-CN"],
   botsTracking: botsTrackingResources["zh-CN"],
   botCheckpoints: botsHermesResources["zh-CN"].checkpoints,
   botCurator: botsHermesResources["zh-CN"].curator,
@@ -1082,17 +1084,11 @@ export const zhCNLocalePorted = {
     ...cloudUntranslated,
     executionLocation: "Amble Cloud：{{name}}",
     title: "Amble Cloud",
-    upgradeRequired: "Upgrade to use Amble Cloud",
-    upgradeRequiredHint:
-      "Hosted Amble Cloud computers are included with Amble Pro and above. You can still set up your own cloud below.",
     webAccessRequired: "Amble Cloud 需要开启网页访问",
     webAccessHint: "在这台电脑上打开“设置 > 电脑 > 权限”，开启网页访问后再次检查。",
     checkWebAccess: "检查网页访问",
     instances: "云实例",
     subscription: "云订阅",
-    allowance:
-      "每个付费周期包含 100 小时运行时间（按最近 31 天滚动计算）和 10 GiB 存储空间。出站流量将公平计量，额度将在计量上线时公布。",
-    includedInPro: "包含在 Amble Pro 及更高套餐中。",
     planName: "Amble Cloud",
     upgradeToPro: "升级到 Amble Pro",
     opening: "正在打开…",
@@ -2719,8 +2715,8 @@ export const zhCNLocalePorted = {
     errors: {
       hostDisconnected: "Host 未连接",
       createWorktreeFailed: "创建 worktree 失败",
-      lowDiskBlocked: "?????????????????????????????",
-      createAnyway: "????",
+      lowDiskBlocked: "磁盘可用空间不足，无法创建新的 worktree。请释放一些空间，或仍然创建。",
+      createAnyway: "仍然创建",
       composerStateRequired: "Composer 状态必填",
       selectModel: "请选择模型",
     },
