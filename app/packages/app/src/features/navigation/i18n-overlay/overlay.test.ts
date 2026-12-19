@@ -131,16 +131,16 @@ import { mergeResources } from "./merge";
 // appBackground.deviceOnly ("This device only") from all ten locales with the appearance hint
 // removal (also removed from the navigation/app-background section). Only that key changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "0cc752472362943cf0fbd8904fdd9ea2485500768df5e3ad2429af5197543737",
-  en: "ce7c832d7dccb6f9865c93e5e268e21f2b522ef4bc35eebdbf5b171340d2b321",
-  es: "19595776464985b342338d9f01db5a20a3f2bc35a0ea63b55007996e76308052",
-  fr: "d88b0065d4de4f2554314f0b91b9bd4379b0e24ac938051157e3cf980bb4b7b7",
-  ja: "cb731bc69a4e63402845cbf830ab7d5aa86ae8e739d962bcc011d5130ff9961e",
-  ko: "ca5974711b7980d42358c0690297388fe4fcd75a44b961b65e43d452bb2b7453",
-  "pt-BR": "dd94b2f37c35af238e1ce82515772f7c7192daacd498a18cde4860774c21a9ca",
-  ru: "e6db162c5e3e618a1e674e5d33cf8b702ba5b3f51b348d00283c9f13429a9fb0",
-  "zh-CN": "e3fc0f4cb856f873948bcfcf5e4b54ce70098ce7105350deb58f7e0f42c590b9",
-  uk: "350d10e44a14c7ea9077349f0bfe6757dad890da4a1d2a88b8e98de6f6aeec5c",
+  ar: "597d95f4c55593d32c37166c52e98f80c945062e66afec18919c56e4f41903ee",
+  en: "14ee88cd53ac863338c97183e01b18afa08e265254caad2a4740c990819e8224",
+  es: "a0ec782a62f8a9553ab0cc67ba3bdff68685902fde14bc36f3a6c76ab77be257",
+  fr: "5943e46da69574003afae1ab3d6c8df099f2e7f5911f71eed5a44217517473ec",
+  ja: "0fca98c046de5d81e58f25cbb7e66f99b59593ee019568f3a378cfb3e0d55489",
+  ko: "20b4f49602a75f99ff5e9de84ab5379f8131d7eaf675c88b1f62c79ee59dbf81",
+  "pt-BR": "fd0ee9191f190325f15caa1236de0d8c59c0d94b10e485571d46d837d00dc207",
+  ru: "5ecd32b944e0f2e65462e2b8d7fe76fc5544ebf8244c1448d2de42ad8ee5bc58",
+  "zh-CN": "b8347d619e96193f58a9040b3f44dde675d4cf8d00f2a482a04355aab83f81fb",
+  uk: "55cb3198980c909aa5464ca0a4b1530d70a99b8ce56f9a67872201dfb091fa50",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
