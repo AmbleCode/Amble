@@ -154,3 +154,10 @@ targetRules = ["generic-api-key"]
 paths = [
   '''^app/rust/relay/fixtures/vectors\.json$''',
 ]
+
+[[allowlists]]
+description = "Reviewed: a generated validation pattern that matches a private key header, not a key"
+targetRules = ["private-key"]
+paths = [
+  '''^app/rust/protocol/src/generated/table\.rs$''',
+]
