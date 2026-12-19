@@ -130,6 +130,11 @@ export function createStreamPresentation() {
     if (isAgentToolCallItem(item)) {
       const message = item.payload.data.agentMessage;
       if (message?.event === "message") {
+        const inlineImages = message.images?.map((image, index) => ({
+          id: image.id ?? `${item.id}:image:${index}`,
+          mimeType: image.mimeType,
+          data: image.data,
+        }));
         return [
           {
             kind: "user_message",
@@ -139,6 +144,8 @@ export function createStreamPresentation() {
             timestamp: item.timestamp,
             text: message.text,
             sender: message.sender,
+            ...(inlineImages?.length ? { inlineImages } : {}),
+            ...(message.attachments?.length ? { attachments: message.attachments } : {}),
           },
         ];
       }

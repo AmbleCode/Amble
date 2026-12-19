@@ -75,10 +75,11 @@ export function createGuestVoiceRuntime(deps: {
     // "local input not ready" is expected startup state, not a fault.
     const initial = !primed;
     primed = true;
+    let next: ManagedVoiceCapability;
     if (deps.input.available()) {
       const at = now();
       const resetAt = (Math.floor(at / DAY_MS) + 1) * DAY_MS;
-      capability = {
+      next = {
         version: 1,
         code: "ready",
         usage: {
@@ -92,16 +93,21 @@ export function createGuestVoiceRuntime(deps: {
       };
     } else {
       if (!initial) logUnavailable("VOICE_LOCAL_INPUT_UNAVAILABLE");
-      capability = managedVoiceUnavailable("VOICE_UNAVAILABLE");
+      next = managedVoiceUnavailable("VOICE_UNAVAILABLE");
     }
-    for (const listener of listeners) listener();
+    // A still-unavailable probe must not redraw listeners that immediately re-read status.
+    const changed = JSON.stringify(next) !== JSON.stringify(capability);
+    capability = next;
+    if (changed) for (const listener of listeners) listener();
   }
   const timer = setInterval(refresh, 15_000);
   timer.unref?.();
   refresh();
   return {
     status: () => {
-      if (capability.usage && !isManagedVoiceUsageCurrent(capability.usage, now()) && !job)
+      // Probe again while unavailable so a locally ready model is admitted immediately
+      // instead of waiting for the next timer tick (or the first denied dictation).
+      if (!job && (!capability.usage || !isManagedVoiceUsageCurrent(capability.usage, now())))
         refresh();
       return capability;
     },

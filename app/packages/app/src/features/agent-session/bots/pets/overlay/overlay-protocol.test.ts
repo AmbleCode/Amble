@@ -47,6 +47,9 @@ describe("readOverlayControl", () => {
     const bounds = { x: 1, y: 2, width: 3, height: 4 };
     expect(readOverlayControl({ type: "bounds", bounds })).toEqual({ type: "bounds", bounds });
   });
+  it("accepts ask as a pet control", () => {
+    expect(readOverlayControl({ type: "ask" })).toEqual({ type: "ask" });
+  });
   it("drops the rest", () => {
     expect(readOverlayControl({ type: "scale", direction: 3 })).toBeNull();
     expect(readOverlayControl({ type: "bounds", bounds: { x: "a" } })).toBeNull();

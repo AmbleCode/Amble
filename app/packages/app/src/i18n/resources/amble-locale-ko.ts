@@ -1,21 +1,32 @@
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
+import { talkControlResources } from "./talk-control";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
 import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
+import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
+import { quotesResources } from "./quotes";
+import { suggestedRepliesResources } from "./suggested-replies";
+import { promptSuggestionsResources } from "./prompt-suggestions";
+import { restartRecoveryResources } from "./restart-recovery";
+import { turnWorkLogResources } from "./turn-work-log";
+import { promptCacheResources } from "./prompt-cache";
+import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
+import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
+import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -43,8 +54,10 @@ import { publicLinkResources } from "./public-links";
 export const koLocalePorted = {
   botsComputerPane: botsComputerPaneResources["ko"],
   computerUseBots: computerUseBotsResources["ko"],
+  talkControl: talkControlResources["ko"],
   botsApprovalCard: botsApprovalCardResources["ko"],
   botsHandoffCard: botsHandoffCardResources["ko"],
+  botsHandoffRules: botsHandoffRulesResources["ko"],
   botsStanding: botsStandingResources["ko"],
   workspaceCleanup: workspaceCleanupResources["ko"],
   botsPets: botsPetsResources["ko"],
@@ -54,11 +67,20 @@ export const koLocalePorted = {
   botsCheckIns: botsCheckInsResources["ko"],
   botsReviewDelegate: botsReviewDelegateResources["ko"],
   chatExport: chatExportResources["ko"],
+  quotes: quotesResources["ko"],
+  suggestedReplies: suggestedRepliesResources["ko"],
+  promptSuggestions: promptSuggestionsResources["ko"],
+  restartRecovery: restartRecoveryResources["ko"],
+  turnWorkLog: turnWorkLogResources["ko"],
+  promptCache: promptCacheResources["ko"],
+  draftGuesses: draftGuessesResources["ko"],
   activityAnswer: activityAnswerResources["ko"],
   botsAppMemory: botsAppMemoryResources["ko"],
   botsAskLog: botsAskLogResources["ko"],
   botsGenerative: botsGenerativeResources["ko"],
+  workOnThisComputer: workOnThisComputerResources["ko"],
   botsRoomTranscript: botsRoomTranscriptResources["ko"],
+  botsHandoffRecovery: botsHandoffRecoveryResources["ko"],
   botsLiveVoice: botsLiveVoiceResources["ko"],
   botsTracking: botsTrackingResources["ko"],
   botCheckpoints: botsHermesResources["ko"].checkpoints,
@@ -2800,6 +2822,8 @@ export const koLocalePorted = {
     errors: {
       hostDisconnected: "호스트가 연결되어 있지 않습니다",
       createWorktreeFailed: "워크트리를 생성하지 못했습니다",
+      lowDiskBlocked: "? ????? ?? ?? ??? ??? ?????. ??? ????? ??? ????.",
+      createAnyway: "??? ???",
       composerStateRequired: "작성기 상태가 필요합니다",
       selectModel: "모델을 선택하세요",
     },

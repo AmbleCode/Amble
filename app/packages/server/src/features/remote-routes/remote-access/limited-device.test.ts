@@ -1,8 +1,9 @@
-import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { EventEmitter } from "node:events";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   PairingSnapshot,
   closeTestSnapshots,
@@ -24,6 +25,7 @@ import {
 import { DEVICE_TOGGLE_RULES } from "@getpaseo/protocol/remote-access";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import { RemoteAccess } from "./access.js";
+import { RemoteOwnerAdmission } from "./index.js";
 
 let home: string;
 let access: RemoteAccess;
@@ -86,6 +88,62 @@ describe("a limited device in the pairing store", () => {
     access.revoke(paired.principalId);
     expect(() => access.requirePrincipal(paired.principalId)).toThrow("OWNER_CREDENTIAL_DENIED");
   });
+
+  test("a live admission switches to the chosen Owner permissions when upgraded", async () => {
+    const root = mkdtempSync(path.join(tmpdir(), "amble-limited-upgrade-"));
+    const snapshot = new PairingSnapshot(root);
+    const admission = new RemoteOwnerAdmission(snapshot, "host");
+    try {
+      const paired = enrollTest(
+        admission.access,
+        admission.access.approveLimited({ label: "Tablet", toggles: ["chats.read"] }).code,
+      );
+      const socket = Object.assign(new EventEmitter(), {
+        send: vi.fn(async (_data: string) => {}),
+        close: vi.fn(),
+      });
+      const accept = vi.fn(async () => {});
+      admission.attach(socket, accept, vi.fn());
+      socket.emit(
+        "message",
+        JSON.stringify({ type: "lyre.owner.admit", credential: paired.credential }),
+      );
+      await vi.waitFor(() => expect(accept).toHaveBeenCalledOnce());
+      const admitted = accept.mock.calls[0]![0] as {
+        permissions: readonly string[];
+        deviceToggles?: () => ReadonlySet<DeviceToggle> | null;
+      };
+      const before = new SessionAuthorization(
+        admitted.permissions,
+        false,
+        undefined,
+        admitted.deviceToggles,
+      );
+      expect(admitted.deviceToggles?.()?.has("chats.read")).toBe(true);
+      expect(before.allowsPermission("daemon.manage")).toBe(false);
+
+      admission.access.setPermissions(
+        paired.principalId,
+        ["daemon.manage", "workspace.read"],
+        true,
+      );
+
+      // The open connection reads its toggles live; null means it is now a full grant.
+      expect(admitted.deviceToggles?.()).toBeNull();
+      const after = new SessionAuthorization(
+        ["daemon.manage", "workspace.read"],
+        false,
+        undefined,
+        admitted.deviceToggles,
+      );
+      expect(after.allowsPermission("daemon.manage")).toBe(true);
+      expect(after.listPermissions()).toEqual(["daemon.manage", "workspace.read"]);
+    } finally {
+      admission.close();
+      (snapshot as unknown as { close?: () => void }).close?.();
+      rmSync(root, { recursive: true, force: true, maxRetries: 5 });
+    }
+  });
 });
 
 describe("what each toggle lets through", () => {
@@ -117,6 +175,18 @@ describe("what each toggle lets through", () => {
       const granted = new SessionAuthorization([], false, undefined, () => all);
       expect(granted.allowsInbound(request(type)), type).toBe(false);
     }
+  });
+
+  test("a limited paired device cannot enable worker permission overrides", () => {
+    const all = effectiveToggles(DEVICE_TOGGLES);
+    const session = new SessionAuthorization(OWNER_PERMISSIONS, false, undefined, () => all);
+    expect(
+      session.allowsInbound({
+        type: "set_daemon_config_request",
+        requestId: "orchestration",
+        config: { orchestration: { workerPermissionLevel: "full" } },
+      }),
+    ).toBe(false);
   });
 
   test("opens nothing once every toggle is gone", () => {

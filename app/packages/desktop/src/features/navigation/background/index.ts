@@ -48,7 +48,8 @@ export function createDesktopBackground(input: Dependencies): DesktopBackground 
   let keepRunning = false;
   let tray: Tray | null = null;
   let trayIcon: string | null = null;
-  let pendingQuestion: string | null = null;
+  let pendingQuestion: { text: string; targetBotId?: string; botTitle?: string } | null = null;
+  let askTarget: { botId: string; botTitle?: string } | null = null;
 
   const quickAsk = createQuickAskWindow({
     create: (options) => new BrowserWindow(options),
@@ -58,14 +59,18 @@ export function createDesktopBackground(input: Dependencies): DesktopBackground 
     preloadPath: input.preloadPath,
     additionalArguments: [...input.additionalArguments, QUICK_ASK_ARGUMENT],
   });
-  const hotkey = createGlobalHotkey(globalShortcut, () => quickAsk.toggle());
+  const openQuickAsk = () => {
+    askTarget = null;
+    quickAsk.toggle();
+  };
+  const hotkey = createGlobalHotkey(globalShortcut, openQuickAsk);
   const open = () => {
     void input.focusMainWindow().catch((error) => input.warn("[tray] failed to open", error));
   };
 
   /** One window answers, so two open main windows don't both start a chat. */
-  const tellMainWindow = async (channel: string) => {
-    await input.focusMainWindow();
+  const tellMainWindow = async (channel: string, focus = true) => {
+    if (focus) await input.focusMainWindow();
     const windows = input.mainWindows();
     (windows.find((window) => window.isFocused()) ?? windows[0])?.webContents.send(channel, {});
   };
@@ -81,7 +86,7 @@ export function createDesktopBackground(input: Dependencies): DesktopBackground 
     tray.setContextMenu(
       Menu.buildFromTemplate(
         trayMenuTemplate(
-          { open, newChat, quickAsk: () => quickAsk.toggle(), quit: () => app.quit() },
+          { open, newChat, quickAsk: openQuickAsk, quit: () => app.quit() },
           status.registered ? status.accelerator : null,
         ),
       ),
@@ -144,26 +149,68 @@ export function createDesktopBackground(input: Dependencies): DesktopBackground 
     input.requireAppRequest(event);
     if (quickAsk.owns(event.sender.id)) quickAsk.hide();
   });
+  const isMainWindow = (id: number) =>
+    input.mainWindows().some((window) => window.webContents.id === id);
+  ipcMain.handle("amble:quick-ask:ask-bot", (event, value: unknown) => {
+    input.requireAppRequest(event);
+    if (!isMainWindow(event.sender.id)) throw new Error("PREVIEW_IPC_DENIED");
+    const record =
+      typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
+    const botId = record.botId;
+    if (typeof botId !== "string" || !/^[A-Za-z0-9_.:-]{1,120}$/.test(botId)) {
+      throw new Error("ASK_BOT_INVALID");
+    }
+    const botTitle =
+      typeof record.botTitle === "string" && record.botTitle.trim()
+        ? record.botTitle.trim().slice(0, 160)
+        : undefined;
+    askTarget = { botId, ...(botTitle ? { botTitle } : {}) };
+    quickAsk.show(botTitle ? { botTitle } : undefined);
+  });
   ipcMain.handle("amble:quick-ask:submit", async (event, value: unknown) => {
     input.requireAppRequest(event);
     if (!quickAsk.owns(event.sender.id)) throw new Error("PREVIEW_IPC_DENIED");
     if (typeof value !== "string" || !value.trim() || value.length > MAX_QUICK_ASK_LENGTH) {
       throw new Error("Write a question first.");
     }
-    pendingQuestion = value.trim();
+    const target = askTarget;
+    askTarget = null;
+    pendingQuestion = {
+      text: value.trim(),
+      ...(target
+        ? { targetBotId: target.botId, ...(target.botTitle ? { botTitle: target.botTitle } : {}) }
+        : {}),
+    };
     quickAsk.hide();
+    if (target) {
+      // A pet's question goes to that Bot's existing chat, so the main window need not come forward.
+      await tellMainWindow(QUICK_ASK_EVENT, false);
+      return;
+    }
     if (process.platform === "darwin") app.focus({ steal: true });
     await tellMainWindow(QUICK_ASK_EVENT);
   });
   // Pulled by the main window, so a question asked while it was still loading is not lost.
   ipcMain.handle("amble:quick-ask:take", (event) => {
     input.requireAppRequest(event);
-    if (!input.mainWindows().some((window) => window.webContents.id === event.sender.id)) {
+    if (!isMainWindow(event.sender.id)) {
       return null;
     }
     const question = pendingQuestion;
     pendingQuestion = null;
-    return question;
+    return question && !question.targetBotId ? question.text : null;
+  });
+  ipcMain.handle("amble:quick-ask:take-bot-ask", (event) => {
+    input.requireAppRequest(event);
+    if (!isMainWindow(event.sender.id)) return null;
+    const question = pendingQuestion;
+    pendingQuestion = null;
+    if (!question?.targetBotId) return null;
+    return {
+      text: question.text,
+      botId: question.targetBotId,
+      ...(question.botTitle ? { botTitle: question.botTitle } : {}),
+    };
   });
 
   return {

@@ -19,7 +19,7 @@ vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const names = [
     ..."Svg SvgXml Path Circle G Line Rect Polyline Polygon Ellipse".split(" "),
-    ..."Defs LinearGradient Stop".split(" "),
+    ..."Defs LinearGradient RadialGradient Stop".split(" "),
   ];
   const components = Object.fromEntries(
     names.map((name) => [
@@ -85,6 +85,10 @@ vi.mock("../bot-dock/run-frequency-section", () => ({
 }));
 vi.mock("@/components/schedules/schedule-form-sheet", () => ({ ScheduleFormSheet: () => null }));
 vi.mock("@/hooks/use-aggregated-agents", () => ({ useAggregatedAgents: () => ({ agents: [] }) }));
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-settings")>()),
+  useAppSettings: () => ({ settings: { botCostHistory: false }, updateSettings: vi.fn() }),
+}));
 
 const dot: Dot = {
   id: "bot",

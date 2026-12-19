@@ -9,6 +9,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { assignProjectBot } from "../actions";
 import { BotsOverview } from "../bots-overview";
+import { HandoffRecoveryBoard } from "../handoff-recovery";
 import { dotsRepository as repository } from "../device-store";
 import { Notice } from "../kit/components";
 import { buttonGlyph } from "../kit/components/icon";
@@ -20,7 +21,6 @@ import type { DotsData } from "../model";
 import type { BotsNavigationTools } from "../navigation";
 import { moveBotsProject } from "../project-headings/model";
 import { useNeedsYouCount } from "./answer-in-chat";
-import { viewBotWorkspace } from "./bot-tiles";
 import { HiddenBots } from "./hidden-bots";
 import { useDeviceRoster } from "./selector";
 
@@ -75,7 +75,6 @@ export function BotsHomePage({
   );
   const bots = useMemo(() => data.dots.map((dot) => ({ id: dot.id, name: dot.name })), [data.dots]);
   const router = useMemo<BotMentionRouter>(() => ({ bots, route: continueTo }), [bots, continueTo]);
-  const viewWorkspace = useCallback((id: string) => viewBotWorkspace(data, id), [data]);
   const assignProject = useCallback(
     (botId: string, projectId: string, assigned: boolean) => {
       try {
@@ -95,6 +94,10 @@ export function BotsHomePage({
     () => (alone ? <HiddenBots enabled={Boolean(hostId)} notify={notify} /> : null),
     [alone, hostId, notify],
   );
+  const handoffs = useMemo(
+    () => <HandoffRecoveryBoard serverId={hostId} active={known} />,
+    [hostId, known],
+  );
   return (
     <ScrollView
       style={styles.fill}
@@ -112,9 +115,9 @@ export function BotsHomePage({
       <BotMentionProvider router={router}>
         <BotsOverview
           data={data}
+          hostId={hostId}
           selectDot={showBot}
           editDot={editBot}
-          viewWorkspace={viewWorkspace}
           assignProject={assignProject}
           newDot={newBot}
           openProject={openRoom}
@@ -124,6 +127,7 @@ export function BotsHomePage({
           hidden={hidden}
           known={known}
           approvals={approvals}
+          handoffs={handoffs}
           tools={tools}
           footer={footer}
         />

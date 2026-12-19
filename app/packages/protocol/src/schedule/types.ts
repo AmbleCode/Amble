@@ -81,6 +81,23 @@ export const ScheduleRunOnSchema = z.discriminatedUnion("type", [
 ]);
 export type ScheduleRunOn = z.infer<typeof ScheduleRunOnSchema>;
 
+export const ScheduleRunPushOutcomeKindSchema = z.enum([
+  "delivered",
+  "muted",
+  "failed",
+  "uncertain",
+  "pending",
+]);
+export type ScheduleRunPushOutcomeKind = z.infer<typeof ScheduleRunPushOutcomeKindSchema>;
+
+export const ScheduleRunPushOutcomeSchema = z.object({
+  outcome: ScheduleRunPushOutcomeKindSchema,
+  /** A short reason word or diagnostic, never message text or a device token. */
+  reason: z.string().trim().min(1).max(128).optional(),
+  at: z.iso.datetime({ offset: true }).optional(),
+});
+export type ScheduleRunPushOutcome = z.infer<typeof ScheduleRunPushOutcomeSchema>;
+
 export const ScheduleRunSchema = z.object({
   id: z.string(),
   scheduledFor: z.string(),
@@ -94,6 +111,9 @@ export const ScheduleRunSchema = z.object({
   // COMPAT(scheduleContextFrom): false only when the run is known to have read nothing from
   // outside this computer's files. Absent is treated as outside content.
   outsideContent: z.boolean().optional(),
+  // COMPAT(schedulePushOutcome): what this run's push notification came to. Absent on older
+  // hosts and for runs whose push was never observed.
+  pushOutcome: ScheduleRunPushOutcomeSchema.optional(),
 });
 export type ScheduleRun = z.infer<typeof ScheduleRunSchema>;
 

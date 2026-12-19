@@ -138,6 +138,7 @@ describe("mayRing", () => {
       { admitted: false },
       { voiceAvailable: false },
       { activeCall: true },
+      { systemRinging: true },
       { computerConnected: false },
       { voiceReadiness: "Voice is not set up on this computer." },
     ])

@@ -8,6 +8,10 @@ import { emptyDotsData } from "./model";
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 // The web build of the sheet; the native-only module draws nothing in a browser test.
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-settings")>()),
+  useAppSettings: () => ({ settings: { botCostHistory: false }, updateSettings: vi.fn() }),
+}));
 const OUT = "../../../../../../../output/bots-talk-back-20261116";
 function noop() {}
 

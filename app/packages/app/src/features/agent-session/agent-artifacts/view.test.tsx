@@ -268,12 +268,9 @@ describe("AgentArtifactsList", () => {
     );
     expect(screen.queryByTestId("lightbox")).toBeNull();
     expect(screen.getByTestId("thumb-shot-1")).toBeTruthy();
-    // The name renders as stem plus extension, so a long stem can be shortened alone.
     expect(screen.getByTestId("agent-artifact-screenshot-shot-1").textContent).toContain(
       "app-screenshot.png",
     );
-    expect(screen.getByText("app-screenshot")).toBeTruthy();
-    expect(screen.getByText(".png")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Open Screenshots app-screenshot.png" }));
     expect(screen.getByTestId("lightbox").textContent).toBe("shot-1");
   });
@@ -324,10 +321,8 @@ describe("AgentArtifactsList", () => {
     expect(screen.getByTestId("agent-artifact-placeholder-doc-1")).toBeTruthy();
     expect(screen.getByTestId("agent-artifact-recording-rec-1").textContent).toContain("clip.mp4");
     expect(screen.getByTestId("agent-artifact-placeholder-rec-1")).toBeTruthy();
-    expect(screen.getByTestId("agent-artifact-file-doc-1").textContent).toContain("PDF · 2.0 KB");
-    expect(screen.getByTestId("agent-artifact-recording-rec-1").textContent).toContain(
-      "MP4 · 3.0 MB",
-    );
+    expect(screen.getByTestId("agent-artifact-file-doc-1").textContent).toContain("PDF");
+    expect(screen.getByTestId("agent-artifact-recording-rec-1").textContent).toContain("MP4");
   });
 
   it("shows a calm no-longer-available row and does not open a deleted artifact", () => {

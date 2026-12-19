@@ -96,12 +96,44 @@ describe("SL-1 One chat only", () => {
     expect(everything).not.toContain('"other"');
   });
 
-  it("welcomes a guest with the chat's title and workspace name and no file paths or settings", async () => {
+  it("welcomes a guest with the chat's title, workspace name and computer name and no file paths or settings", async () => {
     const { port } = await f.join();
     const [welcome] = port.of("amble.workspace-share.welcome");
     expect(Object.keys(welcome!).sort()).toEqual(
-      ["expiresAt", "guestName", "mode", "status", "title", "type", "workspaceLabel"].sort(),
+      [
+        "computerName",
+        "expiresAt",
+        "guestName",
+        "mode",
+        "status",
+        "title",
+        "type",
+        "workspaceLabel",
+      ].sort(),
     );
+    expect(welcome!.computerName).toBe("Studio Mac");
+  });
+
+  it("scrubs credentials from the title and workspace name a guest is welcomed with", async () => {
+    const token = "ghp_abcdefghijklmnopqrstuvwxyz0123456789";
+    f.agents.set(AGENT, { ...f.view(AGENT), title: `Fix ${token}` });
+    f.state.workspace = { ...f.state.workspace!, label: `Repo ${token}` };
+    const { port } = await f.join();
+    const [welcome] = port.of("amble.workspace-share.welcome");
+    expect(welcome!.title).toBe("Fix [redacted]");
+    expect(welcome!.workspaceLabel).toBe("Repo [redacted]");
+    expect(JSON.stringify(welcome)).not.toContain(token);
+  });
+
+  it("omits the computer name when an older host does not name itself", async () => {
+    const computerName = f.host.computerName;
+    delete f.host.computerName;
+    try {
+      const { port } = await f.join();
+      expect(port.of("amble.workspace-share.welcome")[0]).not.toHaveProperty("computerName");
+    } finally {
+      f.host.computerName = computerName;
+    }
   });
 
   it("gives each link its own chat: a guest of link A never receives rows of link B's chat", async () => {

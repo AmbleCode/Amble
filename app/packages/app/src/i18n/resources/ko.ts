@@ -183,6 +183,10 @@ export const ko: TranslationResources = {
       interruptBeforeVoice: "음성 모드를 시작하기 전에 에이전트를 중단하세요",
     },
     queue: {
+      retryAt: "{{time}}에 다시 시도합니다",
+      retryExhausted: "확인이 필요합니다: 3번 시도 후에도 보내지 못했습니다",
+      retryUnclear: "확인이 필요합니다: 전송 여부를 확인하지 못했습니다",
+      retryApproval: "확인이 필요합니다: 취소하고 다시 보내세요",
       title: "대기 중인 메시지",
       edit: "대기 중인 메시지 편집",
       sendNow: "대기 중인 메시지 지금 보내기",
@@ -1590,6 +1594,8 @@ export const ko: TranslationResources = {
     errors: {
       hostDisconnected: "호스트가 연결되어 있지 않습니다",
       createWorktreeFailed: "워크트리를 생성하지 못했습니다",
+      lowDiskBlocked: "? ????? ?? ?? ??? ??? ?????. ??? ????? ??? ????.",
+      createAnyway: "??? ???",
       composerStateRequired: "작성기 상태가 필요합니다",
       selectModel: "모델을 선택하세요",
       branchInProjectDirectory:
@@ -3167,7 +3173,7 @@ export const ko: TranslationResources = {
           off: "끄기",
         },
         descriptions: {
-          automatic: "백그라운드에서 업데이트를 확인하고 다운로드합니다",
+          automatic: "업데이트를 확인하고 자동으로 다운로드 및 설치합니다",
           notify: "업데이트를 확인하지만 선택할 때만 다운로드합니다",
           off: "자동으로 확인하지 않습니다. 확인 버튼을 누를 때만 확인합니다",
         },

@@ -27,6 +27,7 @@ import { Switch } from "@/components/ui/switch";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { BuiltInToolsSection } from "./built-in-tools-section";
 import {
   builtinSidebarNavLabelKey,
   builtinSidebarNavShortcutAction,
@@ -212,6 +213,7 @@ export function SidebarNavSection(): ReactElement {
       <SidebarViewPicker />
       <SidebarItemsCard section="header" />
       <SidebarItemsCard section="footer" />
+      <BuiltInToolsSection />
     </>
   );
 }

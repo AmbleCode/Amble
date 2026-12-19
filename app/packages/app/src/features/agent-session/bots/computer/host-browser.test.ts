@@ -62,7 +62,7 @@ describe("host-browser source", () => {
       openSource: () => {
         throw new Error("must not open");
       },
-      openWorkspace: () => {},
+      openCompanion: () => {},
     } satisfies BotsComputerPorts);
     await expect(actions.openSource(target)).rejects.toThrow("BOT_COMPUTER_SOURCE_NOT_OPENABLE");
     expect((await actions.sources(target)).items).toHaveLength(1);

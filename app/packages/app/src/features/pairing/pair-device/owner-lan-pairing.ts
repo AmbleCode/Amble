@@ -1,6 +1,6 @@
 import { OWNER_LAN_ENROLLMENT_EMIT } from "@getpaseo/protocol/lyre-wire-names";
 import { parseOwnerLanPin, OwnerLanInvitationSchema } from "@getpaseo/protocol/owner-lan";
-import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
+import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import { normalizePairingCode } from "./pairing-code";
 
 /** pinText must come from the host's QR or a deliberate out-of-band copy, never discovery. */
@@ -14,6 +14,6 @@ export function prepareOwnerLanInvitation(endpoint: string, pinText: string, raw
     kind: OWNER_LAN_ENROLLMENT_EMIT,
     offer,
     code: normalizePairingCode(rawCode),
-    permissions: [...DAEMON_PERMISSIONS],
+    permissions: [...FULL_ACCESS_PERMISSIONS],
   });
 }

@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsConversationPanel, type BotsConversationSelection } from "./conversation-panel";
+import { ChatComputerSelector } from "./computer-move/view";
 import { useComposerPurpose } from "@/composer/purpose";
 import type { NewWorkspaceConversationDestination } from "@/screens/new-workspace-screen";
 import {
@@ -169,6 +170,15 @@ vi.mock("@/panels/agent-panel", async () => {
         () => pane.revealWorkspaceSupportingView?.(observed.supporting),
         [pane],
       );
+      const openBrowser = useCallback(
+        () => pane.openTab({ kind: "browser", browserId: "browser-1" }),
+        [pane],
+      );
+      const openFiles = useCallback(() => pane.openTab({ kind: "files" }), [pane]);
+      const openTerminal = useCallback(
+        () => pane.openTab({ kind: "terminal", terminalId: "terminal-1" }),
+        [pane],
+      );
       const closeTab = useCallback(() => pane.closeCurrentTab(), [pane]);
       return (
         <div data-composer-purpose={useComposerPurpose()}>
@@ -190,6 +200,15 @@ vi.mock("@/panels/agent-panel", async () => {
           </button>
           <button type="button" onClick={openReview}>
             Open review attachment
+          </button>
+          <button type="button" onClick={openBrowser}>
+            Open agent browser
+          </button>
+          <button type="button" onClick={openFiles}>
+            Open agent files
+          </button>
+          <button type="button" onClick={openTerminal}>
+            Open agent terminal
           </button>
           <button type="button" onClick={closeTab}>
             Canonical close
@@ -219,7 +238,7 @@ test("the app-owned editing registry retains caret and fullscreen across special
           isCurrent={isCurrent}
           onDestination={destination}
           onClose={close}
-          openWorkspace={open}
+          openCompanion={open}
         />
       </ComposerEditingSessionsProvider>
     );
@@ -302,7 +321,7 @@ test("Bots registers only the current visible chat and releases its exact host s
         isCurrent={isCurrent}
         onDestination={callback}
         onClose={callback}
-        openWorkspace={callback}
+        openCompanion={callback}
       />
     );
   }
@@ -383,7 +402,7 @@ test.each([1440, 390])(
     observed.import.mockClear();
     observed.supporting.mockClear();
     const revealSupporting = vi.fn((reveal: () => void) => reveal());
-    const openWorkspace = vi.fn();
+    const openCompanion = vi.fn();
     const closeCanonical = vi.fn();
     function Fixture({ active = true }: { active?: boolean }) {
       const [selection, setSelection] = useState(prepared);
@@ -401,7 +420,7 @@ test.each([1440, 390])(
           isCurrent={isActive}
           onDestination={receiveDestination}
           onClose={closeCanonical}
-          openWorkspace={openWorkspace}
+          openCompanion={openCompanion}
           openSupportingWorkspace={revealSupporting}
           headerActions={selection.target?.kind === "agent" ? conversationHeaderAction : undefined}
           headerNotice={selection.target?.kind === "agent" ? conversationHeaderNotice : undefined}
@@ -425,7 +444,7 @@ test.each([1440, 390])(
       await expect
         .element(page.getByText("host/workspace/agent/main", { exact: true }))
         .toBeVisible();
-      expect(openWorkspace).not.toHaveBeenCalled();
+      expect(openCompanion).not.toHaveBeenCalled();
       await expect
         .element(page.getByText("Conversation header action", { exact: true }))
         .toBeVisible();
@@ -443,7 +462,7 @@ test.each([1440, 390])(
       await expect
         .element(page.getByText("viewing /repo/result.md:7", { exact: true }))
         .toBeVisible();
-      expect(openWorkspace).not.toHaveBeenCalled();
+      expect(openCompanion).not.toHaveBeenCalled();
       await page.getByRole("button", { name: "Close file", exact: true }).click();
       await expect
         .element(page.getByText("viewing /repo/result.md:7", { exact: true }))
@@ -451,30 +470,18 @@ test.each([1440, 390])(
       await page.getByRole("button", { name: "Import session", exact: true }).click();
       expect(observed.import).toHaveBeenCalledOnce();
       await page.getByRole("button", { name: "Canonical clear", exact: true }).click();
-      expect(openWorkspace).toHaveBeenLastCalledWith({
-        serverId: "host",
-        workspaceId: "workspace",
-        target: {
-          kind: "draft",
-          draftId: "clear-draft",
-          setup: {
-            provider: "claude",
-            cwd: "/repo",
-            modeId: null,
-            model: null,
-            thinkingOptionId: null,
-            providerOptions: {},
-          },
-        },
-      });
+      // A replacement draft stays in the Bots conversation instead of navigating away.
+      await expect
+        .element(page.getByText("host/workspace/draft/main", { exact: true }))
+        .toBeVisible();
+      expect(openCompanion).not.toHaveBeenCalled();
       await page.getByRole("button", { name: "Canonical close", exact: true }).click();
       expect(closeCanonical).toHaveBeenCalledOnce();
       await act(async () => root.render(<Fixture active={false} />));
       await expect.element(page.getByText("Conversation hidden", { exact: true })).toBeVisible();
-      const previous = openWorkspace.mock.calls.length;
       await page.getByRole("button", { name: "Open review attachment", exact: true }).click();
       expect(observed.supporting).toHaveBeenCalledOnce();
-      expect(openWorkspace).toHaveBeenCalledTimes(previous);
+      expect(openCompanion).not.toHaveBeenCalled();
       expect(observed.prepare).toHaveBeenCalledOnce();
     } finally {
       await act(async () => root.unmount());
@@ -485,6 +492,45 @@ test.each([1440, 390])(
 
 const conversationHeaderAction = <span>Conversation header action</span>;
 const conversationHeaderNotice = <span>Conversation header notice</span>;
+const conversationHeaderComputers = [
+  { serverId: "host", label: "Main PC" },
+  { serverId: "studio", label: "Studio PC" },
+];
+const conversationHeaderSelector = (
+  <ChatComputerSelector
+    hosts={conversationHeaderComputers}
+    serverId="host"
+    disabled={false}
+    onSelect={ignore}
+  />
+);
+
+test("the conversation header shows the computer switcher instead of the plain computer name", async () => {
+  current = true;
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createFixtureRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <BotsConversationPanel
+          selection={agentFirstSelection}
+          active
+          isCurrent={isCurrent}
+          onDestination={destination}
+          onClose={close}
+          openWorkspace={open}
+          computerSelector={conversationHeaderSelector}
+        />,
+      ),
+    );
+    await expect.element(page.getByTestId("bot-chat-computer")).toHaveTextContent("Main PC");
+    expect(page.getByText("Test computer", { exact: true }).query()).toBeNull();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
 
 test("the bot browser opens inside its own chat and closes from the view", async () => {
   current = true;
@@ -497,9 +543,8 @@ test("the bot browser opens inside its own chat and closes from the view", async
         isCurrent={isCurrent}
         onDestination={destination}
         onClose={close}
-        openWorkspace={open}
-        browserOpen
-        onCloseBrowser={closeBrowser}
+        companion={{ kind: "computer", tab: "screen" }}
+        onCloseCompanion={closeBrowser}
       />
     );
   }
@@ -512,6 +557,71 @@ test("the bot browser opens inside its own chat and closes from the view", async
     expect(container.querySelector('[data-testid="bot-live-browser"]')).toBeTruthy();
     await page.getByRole("button", { name: "Close computer view", exact: true }).click();
     expect(closeBrowser).toHaveBeenCalledOnce();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
+test("the Files companion opens beside the chat and closes from its own view", async () => {
+  current = true;
+  const closeCompanion = vi.fn();
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createFixtureRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <BotsConversationPanel
+          selection={agentFirstSelection}
+          active
+          isCurrent={isCurrent}
+          onDestination={destination}
+          onClose={close}
+          companion={{ kind: "files" }}
+          onCloseCompanion={closeCompanion}
+        />,
+      ),
+    );
+    expect(container.querySelector('[data-testid="bot-conversation-files"]')).toBeTruthy();
+    await expect.element(page.getByTestId("bots-files-pane")).toBeVisible();
+    await page.getByTestId("bots-files-close").click();
+    expect(closeCompanion).toHaveBeenCalledOnce();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
+test("the canonical chat opens its browser, files and terminal inside Bots companions", async () => {
+  current = true;
+  const openCompanion = vi.fn();
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createFixtureRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <BotsConversationPanel
+          selection={agentFirstSelection}
+          active
+          isCurrent={isCurrent}
+          onDestination={destination}
+          onClose={close}
+          openCompanion={openCompanion}
+        />,
+      ),
+    );
+    await page.getByRole("button", { name: "Open agent browser", exact: true }).click();
+    expect(openCompanion).toHaveBeenLastCalledWith({ kind: "computer", tab: "screen" });
+    await page.getByRole("button", { name: "Open agent files", exact: true }).click();
+    expect(openCompanion).toHaveBeenLastCalledWith({ kind: "files" });
+    await page.getByRole("button", { name: "Open agent terminal", exact: true }).click();
+    expect(openCompanion).toHaveBeenLastCalledWith({
+      kind: "computer",
+      tab: "terminal",
+      terminalId: "terminal-1",
+    });
   } finally {
     await act(async () => root.unmount());
     container.remove();
@@ -539,7 +649,6 @@ test("a chat on a switched-off computer says it is offline and loads when the co
           isCurrent={isAlwaysCurrent}
           onDestination={ignore}
           onClose={ignore}
-          openWorkspace={ignore}
         />,
       );
     });

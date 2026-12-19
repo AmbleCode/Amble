@@ -109,6 +109,13 @@ test("main button opens the default app without opening the menu", async () => {
   await expect.element(page.getByTestId("command-menu")).not.toBeInTheDocument();
 });
 
+test("the run action and command drawer share one pill without a divider", async () => {
+  const runs = recordRuns();
+  render(runs);
+  const arrow = page.getByTestId("workspace-scripts-button").element();
+  expect(getComputedStyle(arrow).borderLeftWidth).toBe("0px");
+});
+
 test("arrow lists all commands; selection only changes the main action", async () => {
   const runs = recordRuns();
   render(runs);

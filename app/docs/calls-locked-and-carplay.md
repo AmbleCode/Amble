@@ -1,0 +1,111 @@
+# Calls with the screen locked, incoming calls, and CarPlay
+
+Native call capabilities each need an Apple capability, entitlement or review decision and
+have their own flag. Background audio and VoIP push stay opt-in; CarPlay is on by default
+for production because Apple granted the CarPlay voice-based conversation entitlement for
+the production App ID (`net.lyrestudio.lyre`).
+
+| Flag | What it adds | Apple side |
+| --- | --- | --- |
+| `LYRE_CALL_BACKGROUND_AUDIO=1` | Keeps a call's audio session alive while the screen is locked (`AmbleCallAudio`). | `audio` background mode. App Review may refuse it under 2.5.4; background audio was removed on purpose before. |
+| `LYRE_BOT_CALL_PUSH=1` | A Bot's `request_call` also rings a closed phone: PushKit token, CallKit incoming call, answer starts the ordinary voice call. | `voip` background mode, VoIP push key, CallKit, APNs topic ending `.voip`. CallKit is not offered in China's storefront, so the phone does not register there. |
+| `LYRE_CARPLAY=0` (opt out) / `=1` (debug opt in) | Full CarPlay voice and browse surfaces (`AmbleCarPlay`, `CarPlayBrowseTemplates`, `CarPlayVoiceTemplateFactory`, the CarPlay model and bridge). Production builds include it by default. | `com.apple.developer.carplay-voice-based-conversation` entitlement, granted by Apple for `net.lyrestudio.lyre`, plus a `CPTemplateApplicationScene` scene in the scene manifest. Debug uses a separate App ID and stays opt-in until that App ID has the capability. |
+
+The native pieces live in `app/packages/app/modules/amble-call-platform`. They are compiled into
+every iOS build but act only when the Info.plist `AmbleCallPlatform` dictionary (written by
+`plugins/with-call-platform.js`) says so. A build without the flags has no dictionary, no
+background modes, no scene and no entitlement, and the module's methods do nothing. The
+production `app.config.js` also declares the CarPlay entitlement directly for its App ID.
+
+## What each does
+
+- **Locked screen.** While voice is up, the keeper activates a call-policy audio session and
+  renders silence through its own engine. It does not record and does not touch the route; the
+  existing two-way audio engine keeps the microphone. When the call ends it releases the session
+  so the person's music comes back.
+- **Incoming call.** A VoIP push is reported to CallKit before the PushKit callback returns (iOS
+  stops delivering pushes to an app that does not). Answer writes a call request in the shape the
+  Siri intent uses (`botId`, `requestedAt`, `callId`), so the existing access, consent and voice
+  checks still run. Decline writes nothing. A call that is not answered within 45 seconds is
+  reported as missed. A push older than 90 seconds, or one that cannot be read, reports a short
+  call and ends at once. The in-app ring is suppressed while the system call rings, so a request
+  does not ring twice.
+- **CarPlay.** The phone publishes a validated snapshot of Amble's own computers, callable Bots,
+  pinned and recent Bot chats, and voice state. The car shows:
+  - a voice control template with five states (Ready, Listening…, Thinking…, Responding…, Error)
+    and, on iOS 26.4+, Listen and Browse at Ready/Error, Mute or Unmute plus End while active,
+    and Stop plus End while Amble speaks. Ready names the chat Listen continues; a live call
+    names the Bot it is talking to (for example, Calling Scout…, Listening to Scout…,
+    Scout is thinking… and Scout is speaking…); Error names the cause in plain words (access
+    limited, sign in, no computer, computer offline, voice unavailable, voice not set up,
+    microphone not allowed, no Bots, call refused, audio interrupted) and never shows raw
+    failure details;
+  - a tab bar home that takes turns with the voice screen as the root template: Talk (New voice
+    call, the continuing chat and a shortcuts hint), Chats (New voice call, Pinned, Recent, and
+    placeholders for access limited, loading, signed out, no computer, offline or loading chats),
+    Jobs (empty state; Amble has no background voice jobs yet) and Voice (computers with
+    Online/Offline status and Bots, each with a selected checkmark). Choosing `Choose a chat
+    first` opens on Chats first;
+  - status sounds (a soft rise when a turn is sent and a low note on failure), synthesized on
+    the device and controlled by `Status sounds` in Settings > General > CarPlay. Both CarPlay
+    settings are stored on this device.
+  A tap goes to the phone through the same access, consent, host-connection, voice-readiness,
+  microphone and busy checks as the call button (`features/carplay/model.ts`). The car never
+  offers an approval or destructive action. Picking a chat opens it on the phone and starts the
+  ordinary voice call on that chat; New voice call calls the selected Bot; End stops the call
+  and CallKit call when one is active; an audio interruption shows Error and returns to the
+  live voice state when audio comes back with `shouldResume`. The phone's Siri “Call a Bot”
+  intent still starts the same call path and the car follows it. An optional CarPlay-only call
+  ends when the car disconnects and the phone screen is not in the foreground.
+
+## Copied and adapted from Hermes Conduit (MIT)
+
+Hermes Conduit is MIT licensed; the notice is reproduced in `legal/third-party-notices.txt`
+and `legal/licenses/hermes-conduit-83d70cc-mit.txt`. The CarPlay implementation copies and
+adapts these files at revision `83d70cc`:
+
+- `Conduit/CarPlay/CarPlayBrowseTemplates.swift` -> `CarPlayBrowseTemplates.swift`
+- `Conduit/CarPlay/CarPlayEarcons.swift` -> `CarPlayEarcons.swift`
+- `Conduit/Voice/SynthesizedTone.swift` -> `CarPlaySynthesizedTone.swift`
+- `Conduit/CarPlay/CarPlayVoiceArtwork.swift` -> `CarPlayVoiceArtwork.swift` (copied,
+  with Amble header/notice)
+- `Conduit/CarPlay/CarPlayVoiceStateMapping.swift` -> `CarPlayVoiceStateMapping.swift`
+- `Conduit/CarPlay/CarPlayVoiceTemplateFactory.swift` -> `CarPlayVoiceTemplateFactory.swift`
+- `Conduit/CarPlay/CarPlayVoiceCoordinator.swift` and
+  `Conduit/CarPlay/CarPlayVoiceSceneDelegate.swift` -> `AmbleCarPlay.swift` (plus
+  `AmbleCarPlaySnapshot.swift` and `AmbleCarPlayPreferences.swift` for Amble's snapshot and
+  settings seam)
+
+The adapted files live in `app/packages/app/modules/amble-call-platform/ios/`; each names what
+it took and changed. Amble's own JavaScript model and bridge live in
+`app/packages/app/src/features/carplay/`.
+
+## Server side
+
+`register_push_token` gained an optional `voipToken` (the PushKit token). The host keeps those
+tokens in `server/push/voip-ring.ts`. When `request_call` is accepted, the host hands the phones a
+`{ requestId, expiresAt, botId, agentId, name, sentAt }` message.
+
+The APNs delivery itself belongs to the private relay: it holds the key, the topic and the retry
+policy. Without a `voipPushSender` in the daemon options, the host drops the push and logs once;
+an open app still rings from the label, so the feature degrades rather than fails. The relay
+contract is in the lane report.
+
+## Owner steps
+
+1. Decide on App Review risk for `LYRE_CALL_BACKGROUND_AUDIO` (2.5.4) and enable it only if
+   accepted. CarPlay audio in the foreground does not require that flag.
+2. Create a VoIP Services push key, enable the Push Notifications capability, and build with
+   `LYRE_BOT_CALL_PUSH=1`. Test on a device, not a simulator.
+3. CarPlay voice-based conversation (`com.apple.developer.carplay-voice-based-conversation`) is
+   granted for `net.lyrestudio.lyre` and wired into the production app config. If a provisioning
+   profile was issued before the grant, regenerate the App Store provisioning profile (or let
+   Xcode/EAS refresh credentials) so the profile contains the entitlement; the build will fail
+   to sign if the profile lacks it. If debug builds are wanted with CarPlay, enable the same
+   capability on the `net.lyrestudio.lyre.debug` App ID and its development profile, then build
+   with `LYRE_CARPLAY=1`. No Apple Developer portal login or change is performed by this
+   repository.
+4. Have the relay implement `voipPushSender` (APNs HTTP/2, `apns-push-type: voip`, topic
+   `<bundle id>.voip`, payload = the message above) and pass it to the daemon.
+5. Verify on a Mac with Xcode 26+, an iPhone simulator for layout/compile checks, and a real
+   CarPlay-equipped car or CarPlay simulator for voice audio, Siri, interruption and disconnect.

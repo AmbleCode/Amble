@@ -77,6 +77,21 @@ export interface BotsSessionServices {
       signal?: AbortSignal,
     ): Promise<import("@getpaseo/protocol/bots").BotsResult>;
   };
+  /** COMPAT(botCostHistory): owner-only per-Bot daily cost totals. */
+  costHistory?: {
+    read(
+      access: { ownerAllowed(): boolean },
+      request: import("@getpaseo/protocol/bot-cost-history").BotCostHistoryRequest,
+    ): Promise<import("@getpaseo/protocol/bot-cost-history").BotCostHistory>;
+  };
+  /** COMPAT(botHandoffRules): who each Bot may hand work to on this computer. */
+  botHandoffRules?: {
+    execute(
+      access: { actor: string; current(): boolean },
+      input: unknown,
+      signal?: AbortSignal,
+    ): Promise<import("@getpaseo/protocol/bots").BotsResult>;
+  };
   /** COMPAT(botPetLibrary): the owner's library of imported Bot sprite sheets. */
   pets?: import("../pet-library/index.js").BotsPetsService;
   /** COMPAT(botTracking, ADR-0179): the Owner's page Trackings; present only when mounted; drives the flag. */
@@ -105,6 +120,25 @@ export interface BotsSessionServices {
       access: { ownerAllowed(): boolean },
       request: import("@getpaseo/protocol/bot-room-transcript").BotRoomTranscriptRequest,
     ): Promise<import("@getpaseo/protocol/bot-room-transcript").BotRoomTranscriptResult>;
+  };
+  /**
+   * COMPAT(botRoom): the Owner's shared Project room. Owner-only; each Bot keeps its own access.
+   */
+  room?: {
+    execute(
+      access: { ownerAllowed(): boolean },
+      request: import("@getpaseo/protocol/bot-room").BotRoomRequest,
+    ): Promise<import("@getpaseo/protocol/bot-room").BotRoomResult>;
+  };
+  /**
+   * COMPAT(botHandoffRecovery): the Owner's view and recovery of Bot-to-Bot handoffs; present
+   * only when mounted; drives the flag. Owner-only: the session refuses anyone else first.
+   */
+  handoffRecovery?: {
+    execute(
+      access: { ownerAllowed(): boolean },
+      request: import("@getpaseo/protocol/bot-handoff-recovery").BotHandoffRecoveryRequest,
+    ): Promise<import("@getpaseo/protocol/bot-handoff-recovery").BotHandoffRecoveryResult>;
   };
   /**
    * COMPAT(eventTriggers, ADR-0184): the Owner's event triggers; present only when mounted; drives the
@@ -196,6 +230,10 @@ export interface BotsSessionServices {
   personMemory?: PersonMemory;
   /** Owner-only list and cancel of standing intents; rides `bot.knowledge.request` intent_* actions. */
   standingIntents?: StandingIntentsOwnerService;
+  /** Reports inbox feeds and reports; rides `bot.knowledge.request` report_* actions. */
+  reports?: import("../reports/service.js").FileBotsReportsStore;
+  /** Connector event rules and recent events; rides `bot.knowledge.request` connector_* actions. */
+  connectorEvents?: import("../connector-events/service.js").FileBotsConnectorEventsStore;
   workflows?: BotsWorkflowsService;
   connections?: BotsConnectionsService;
   runtime?: BotsRuntimeService;
@@ -273,6 +311,29 @@ const isPersonMemoryRequest = (
   request: BotKnowledgeAnyRequest,
 ): request is BotPersonMemoryRequest =>
   PERSON_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
+const REPORT_ACTIONS = new Set([
+  "report_feeds",
+  "report_list",
+  "report_get",
+  "report_mark",
+  "report_mark_all_read",
+  "report_create_feed",
+  "report_post",
+]);
+const isReportRequest = (
+  request: BotKnowledgeAnyRequest,
+): request is import("@getpaseo/protocol/bot-knowledge").BotReportRequest =>
+  REPORT_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
+const CONNECTOR_ACTIONS = new Set([
+  "connector_list",
+  "connector_save",
+  "connector_remove",
+  "connector_recent",
+]);
+const isConnectorEventRequest = (
+  request: BotKnowledgeAnyRequest,
+): request is import("@getpaseo/protocol/bot-knowledge").ConnectorEventRequest =>
+  CONNECTOR_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
 
 /**
  * COMPAT(botHostBrowser, botPetLibrary, botHandoffNote): older clients cannot parse a host-browser
@@ -283,7 +344,10 @@ const isPersonMemoryRequest = (
  * (COMPAT(botChatCreation)) ride the same request pair in their own stores. A host without one
  * refuses its actions; the client asks only after the matching feature flag.
  */
-function botsRequestOwner(action: string): "bots" | "botLook" | "botRunSchedules" {
+function botsRequestOwner(
+  action: string,
+): "bots" | "botLook" | "botRunSchedules" | "botHandoffRules" {
+  if (action === "handoff_rule" || action === "set_handoff_rule") return "botHandoffRules";
   if (action === "look" || action === "set_look") return "botLook";
   if (action === "run_schedule" || action === "set_run_schedule") return "botRunSchedules";
   return "bots";
@@ -520,6 +584,39 @@ export function createBotsSessionHandler(ports: {
       (result, error) =>
         ports.emit({
           type: "bot.room-transcript.response",
+          payload: { requestId: message.requestId, result, error },
+        }),
+    );
+  }
+  /** COMPAT(botRoom): the Owner's shared Project room; a Viewer never reaches the service. */
+  function dispatchRoom(message: SessionInboundMessage): Promise<void> | undefined {
+    if (message.type !== "bot.room.request") return undefined;
+    return guarded(
+      "room",
+      "BOT_ROOM",
+      () =>
+        ports.services!.room!.execute({ ownerAllowed: () => access().current() }, message.request),
+      (result, error) =>
+        ports.emit({
+          type: "bot.room.response",
+          payload: { requestId: message.requestId, result, error },
+        }),
+    );
+  }
+  /** COMPAT(botHandoffRecovery): the Owner's handoff recovery; a Viewer never reaches the service. */
+  function dispatchHandoffRecovery(message: SessionInboundMessage): Promise<void> | undefined {
+    if (message.type !== "bot.handoff-recovery.request") return undefined;
+    return guarded(
+      "handoffRecovery",
+      "BOT_HANDOFF_RECOVERY",
+      () =>
+        ports.services!.handoffRecovery!.execute(
+          { ownerAllowed: () => access().current() },
+          message.request,
+        ),
+      (result, error) =>
+        ports.emit({
+          type: "bot.handoff-recovery.response",
           payload: { requestId: message.requestId, result, error },
         }),
     );
@@ -767,6 +864,27 @@ export function createBotsSessionHandler(ports: {
               },
             }),
         );
+      if (message.type === "bot.cost-history.request")
+        return guarded(
+          "costHistory",
+          "BOT_COST_HISTORY",
+          () =>
+            ports.services!.costHistory!.read(
+              { ownerAllowed: () => access().current() },
+              message.request,
+            ),
+          (result, error) =>
+            ports.emit({
+              type: "bot.cost-history.response",
+              payload: {
+                requestId: message.requestId,
+                result,
+                error: error as
+                  | import("@getpaseo/protocol/bot-cost-history").BotCostHistoryError
+                  | null,
+              },
+            }),
+        );
       if (message.type === "bot.run-audit.request")
         return guarded(
           "runAudit",
@@ -1004,6 +1122,61 @@ export function createBotsSessionHandler(ports: {
           },
         );
       }
+      if (message.type === "bot.knowledge.request" && isReportRequest(message.request)) {
+        // Owner session only; agents file and read reports through the bot_feeds tool.
+        const request = message.request;
+        if (!allows("reports")) return Promise.reject(new Error("BOT_REPORTS_DENIED"));
+        return ports.services!.reports!.execute(request).then(
+          (result) => {
+            if (!signal.aborted && allows("reports"))
+              ports.emit({
+                type: "bot.knowledge.response",
+                payload: { requestId: message.requestId, result, error: null },
+              });
+            return undefined;
+          },
+          (error: unknown) => {
+            if (!signal.aborted)
+              ports.emit({
+                type: "bot.knowledge.response",
+                payload: {
+                  requestId: message.requestId,
+                  result: null,
+                  error: failure(error, "BOT_REPORTS"),
+                },
+              });
+            return undefined;
+          },
+        );
+      }
+      if (message.type === "bot.knowledge.request" && isConnectorEventRequest(message.request)) {
+        // Owner session only; agents manage rules through the connector_event_rules tool.
+        const request = message.request;
+        if (!allows("connectorEvents"))
+          return Promise.reject(new Error("BOT_CONNECTOR_EVENTS_DENIED"));
+        return ports.services!.connectorEvents!.execute(request).then(
+          (result) => {
+            if (!signal.aborted && allows("connectorEvents"))
+              ports.emit({
+                type: "bot.knowledge.response",
+                payload: { requestId: message.requestId, result, error: null },
+              });
+            return undefined;
+          },
+          (error: unknown) => {
+            if (!signal.aborted)
+              ports.emit({
+                type: "bot.knowledge.response",
+                payload: {
+                  requestId: message.requestId,
+                  result: null,
+                  error: failure(error, "BOT_CONNECTOR_EVENTS"),
+                },
+              });
+            return undefined;
+          },
+        );
+      }
       if (message.type === "bot.knowledge.request" && isPersonMemoryRequest(message.request)) {
         // Owner session only (Viewers fail `allows`); never reachable from an agent.
         const request = message.request;
@@ -1077,6 +1250,8 @@ export function createBotsSessionHandler(ports: {
     dispatch: (message: SessionInboundMessage) =>
       dispatchAgUi(message) ??
       dispatchRoomTranscript(message) ??
+      dispatchRoom(message) ??
+      dispatchHandoffRecovery(message) ??
       dispatchEventTriggers(message) ??
       botHandler.dispatch(message),
   };

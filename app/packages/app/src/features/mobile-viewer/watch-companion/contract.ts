@@ -228,12 +228,11 @@ export interface WatchCapability {
   available: boolean;
   reason?: WatchCapabilityReason;
 }
-/** How a Bot is drawn. Bundled characters ship inside the watch app; an orb is only a colour. */
+/** How a Bot is drawn. A ball is a palette index with optional custom hex stops. */
 export type WatchBotLook =
-  | { kind: "character"; id: string }
-  | { kind: "orb"; color: number }
-  /** A picture asked for by `rev`; `fallback` is the bundled character shown until it arrives. */
-  | { kind: "pet"; rev: string; fallback: string; credit?: string };
+  | { kind: "orb"; color: number; colors?: string[] }
+  /** A pet picture asked for by `rev`; `color` is the ball shown until it arrives. */
+  | { kind: "pet"; rev: string; color: number; credit?: string };
 export type WatchBotState =
   | "needsYou"
   | "attention"

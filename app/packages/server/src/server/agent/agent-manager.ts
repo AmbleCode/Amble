@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { InitialPromptHold } from "../../features/queueing/agent-limit/index.js";
-import type { PromptTaskMode } from "@getpaseo/protocol/messages";
+import type { AgentAttachment, PromptTaskMode } from "@getpaseo/protocol/messages";
 import {
   CONNECTED_ACCOUNTS_CHAT_DENIED,
   mayReachChat,
@@ -239,6 +239,7 @@ import {
 import { buildArchivedAgentRecord, type ArchivedStoredAgentRecord } from "./agent-archive.js";
 import type { JsonValue, ProviderOptions, UploadedImage } from "@getpaseo/protocol/agent-types";
 import { toStoredAgentRecord } from "./agent-projections.js";
+import { markPromptCacheCold, resolvePromptCacheWarmUntil } from "./prompt-cache.js";
 import { sanitizeAgentMetrics, withModelMetric } from "./agent-metrics.js";
 import {
   applyProviderOptionsPatch,
@@ -7501,6 +7502,7 @@ export class AgentManager {
       await this.recordSubmittedPrompt(agent, prompt, options.clientMessageId, "accepted", {
         taskMode: options.taskMode,
         uploadedImages: options.uploadedImages,
+        submittedAttachments: options.submittedAttachments,
       });
       this.emitState(agent);
     }
@@ -7595,7 +7597,7 @@ export class AgentManager {
       throw new Error("Timeline item belongs to a rewound turn");
     }
     this.reportUnpublished(agentId, result);
-    this.rememberTurnRow(agentId, result.row);
+    if (agent) this.rememberTurnRow(agentId, result.row);
     if (agent) {
       await this.persistSnapshot(agent);
     } else if (stored) {
@@ -7740,6 +7742,7 @@ export class AgentManager {
                 messageId: options.clientMessageId,
                 taskMode: options.taskMode,
                 uploadedImages: options.uploadedImages,
+                submittedAttachments: options.submittedAttachments,
               },
             );
           }
@@ -7802,6 +7805,7 @@ export class AgentManager {
             {
               messageId: options.clientMessageId,
               uploadedImages: options.uploadedImages,
+              submittedAttachments: options.submittedAttachments,
             },
           );
         }
@@ -8398,6 +8402,7 @@ export class AgentManager {
             turnId,
             taskMode: options.taskMode,
             uploadedImages: options.uploadedImages,
+            submittedAttachments: options.submittedAttachments,
             providerMessageId:
               stagedSubmittedPromptEcho?.item.type === "user_message"
                 ? stagedSubmittedPromptEcho.item.messageId
@@ -8634,6 +8639,7 @@ export class AgentManager {
             admission.providerMessageId,
             options?.taskMode,
             options?.uploadedImages,
+            options?.submittedAttachments,
           );
           await this.persistSnapshot(agent);
         }
@@ -8807,6 +8813,7 @@ export class AgentManager {
                 admission.providerMessageId,
                 options?.taskMode,
                 options?.uploadedImages,
+                options?.submittedAttachments,
               );
             }
             return admission;
@@ -9042,6 +9049,7 @@ export class AgentManager {
     providerMessageId: string | undefined,
     taskMode?: PromptTaskMode,
     uploadedImages?: readonly UploadedImage[],
+    submittedAttachments?: readonly AgentAttachment[],
   ): Promise<void> {
     if (!clientMessageId) {
       return;
@@ -9052,6 +9060,7 @@ export class AgentManager {
       turnId: expectedTurnId,
       ...(providerMessageId ? { providerMessageId } : {}),
       ...(uploadedImages?.length ? { uploadedImages } : {}),
+      ...(submittedAttachments?.length ? { submittedAttachments } : {}),
     });
     this.emitState(agent);
   }
@@ -9752,7 +9761,7 @@ export class AgentManager {
   }
 
   private siteLoginAdmin: {
-    list(): Array<{ origin: string; username: string; savedAt: string }>;
+    list(): Array<{ origin: string; username: string; savedAt: string; hasTotp?: boolean }>;
     forget(origin: string): void;
   } | null = null;
 
@@ -9761,12 +9770,63 @@ export class AgentManager {
   }
 
   /** Saved site sign-ins for Settings. Never includes passwords. */
-  listSiteLogins(): Array<{ origin: string; username: string; savedAt: string }> {
+  listSiteLogins(): Array<{ origin: string; username: string; savedAt: string; hasTotp?: boolean }> {
     return this.siteLoginAdmin?.list() ?? [];
   }
 
   forgetSiteLogin(origin: string): void {
     this.siteLoginAdmin?.forget(origin);
+  }
+
+  private checkoutVaultAdmin: {
+    listCards(): Array<{
+      id: string;
+      label: string;
+      brand: string;
+      holder: string;
+      last4: string;
+      expMonth: number;
+      expYear: number;
+      savedAt: string;
+    }>;
+    listAddresses(): Array<{
+      id: string;
+      label: string;
+      name: string;
+      line1: string;
+      line2?: string;
+      city: string;
+      region?: string;
+      postalCode: string;
+      country: string;
+      savedAt: string;
+    }>;
+    forgetCard(id: string): void;
+    forgetAddress(id: string): void;
+  } | null = null;
+
+  setCheckoutVaultAdmin(admin: AgentManager["checkoutVaultAdmin"]): void {
+    this.checkoutVaultAdmin = admin;
+  }
+
+  /** Saved cards (last 4 only) and delivery addresses for Settings. Never a full number or CVV. */
+  listCheckoutVault(): {
+    cards: NonNullable<AgentManager["checkoutVaultAdmin"]>["listCards"] extends () => infer R
+      ? R
+      : never;
+    addresses: NonNullable<AgentManager["checkoutVaultAdmin"]>["listAddresses"] extends () => infer R
+      ? R
+      : never;
+  } {
+    return {
+      cards: this.checkoutVaultAdmin?.listCards() ?? [],
+      addresses: this.checkoutVaultAdmin?.listAddresses() ?? [],
+    };
+  }
+
+  forgetCheckoutVaultItem(kind: "card" | "address", id: string): void {
+    if (kind === "card") this.checkoutVaultAdmin?.forgetCard(id);
+    else this.checkoutVaultAdmin?.forgetAddress(id);
   }
 
   private apiKeysAdmin: ApiKeys | null = null;
@@ -11882,8 +11942,10 @@ export class AgentManager {
     flags: StreamEventFlags;
   }): void {
     const { agent, patch, flags } = params;
+    const modelChanged = Object.prototype.hasOwnProperty.call(patch, "model");
     this.storeOptionsPatch({ agent, patch });
     this.updateEffectiveOptions({ agent, sent: {}, reported: patch });
+    if (modelChanged) agent.lastUsage = markPromptCacheCold(agent.lastUsage);
     flags.shouldDispatchEvent = false;
     this.emitState(agent);
   }
@@ -11938,10 +12000,19 @@ export class AgentManager {
       case "thread_started":
         this.onStreamThreadStarted(agent);
         return undefined;
-      case "usage_updated":
-        agent.lastUsage = event.usage;
+      case "usage_updated": {
+        const warmUntil = resolvePromptCacheWarmUntil({
+          provider: agent.provider,
+          usage: event.usage,
+          previous: agent.lastUsage?.promptCacheWarmUntil,
+        });
+        agent.lastUsage =
+          warmUntil === undefined
+            ? event.usage
+            : { ...event.usage, promptCacheWarmUntil: warmUntil };
         this.emitState(agent);
         return undefined;
+      }
       case "session_metrics_updated":
         // Clients read these from the agent snapshot; the event itself is not on the wire.
         agent.sessionMetrics = sanitizeAgentMetrics(event.metrics);
@@ -11971,6 +12042,7 @@ export class AgentManager {
           );
         }
         this.applyObservedMode(agent, event.runtimeInfo.modeId ?? agent.currentModeId);
+        agent.lastUsage = markPromptCacheCold(agent.lastUsage);
         flags.shouldDispatchEvent = false;
         this.emitState(agent);
         return undefined;
@@ -12110,7 +12182,16 @@ export class AgentManager {
     agent.restartRecovery = undefined;
     this.releaseImageInputs(agent.id, eventTurnId ?? agent.activeForegroundTurnId ?? undefined);
     if (event.usage) {
-      agent.lastUsage = { ...agent.lastUsage, ...event.usage };
+      const warmUntil = resolvePromptCacheWarmUntil({
+        provider: agent.provider,
+        usage: event.usage,
+        previous: agent.lastUsage?.promptCacheWarmUntil,
+      });
+      agent.lastUsage = {
+        ...agent.lastUsage,
+        ...event.usage,
+        ...(warmUntil === undefined ? {} : { promptCacheWarmUntil: warmUntil }),
+      };
     }
     // If no usage on turn_completed, keep lastUsage as-is so context window
     // data accumulated during streaming isn't lost when the provider omits
@@ -12663,6 +12744,7 @@ export class AgentManager {
       turnId?: string;
       taskMode?: PromptTaskMode;
       uploadedImages?: readonly UploadedImage[];
+      submittedAttachments?: readonly AgentAttachment[];
     },
   ): Promise<void> {
     // The row shows the prompt's own inline images, with the uploaded file's identity when known.
@@ -12679,7 +12761,7 @@ export class AgentManager {
         : image;
     });
     // Prompt blocks carry exactly the attachment shapes a user row records.
-    const attachments = (
+    const promptAttachments = (
       typeof prompt === "string"
         ? []
         : prompt.filter(
@@ -12687,6 +12769,18 @@ export class AgentManager {
               block.type !== "image" && "mimeType" in block && !isProviderSwitchHandoff(block),
           )
     ) as Extract<AgentTimelineItem, { type: "user_message" }>["attachments"];
+    const submitted = options?.submittedAttachments ?? [];
+    const attachments =
+      submitted.length > 0
+        ? [
+            ...new Map(
+              [...(promptAttachments ?? []), ...submitted].map((attachment) => [
+                JSON.stringify(attachment),
+                attachment,
+              ]),
+            ).values(),
+          ]
+        : promptAttachments;
     const items = projectAgentMessages({
       type: "user_message",
       text: submittedPromptText(prompt),
@@ -13208,6 +13302,7 @@ export class AgentManager {
         !this.hostMcpServers.lyre &&
         !this.hostMcpServers.amble &&
         !config.remoteInference &&
+        !config.internal &&
         !!(this.mcpBaseUrl || (this.mcpSocketPath && this.mcpAuthToken)) &&
         this.shouldInjectRuntimeMcp(
           this.isRemoteModelProvider(config.provider),

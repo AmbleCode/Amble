@@ -406,6 +406,9 @@
         "enableTerminalAgentHooks": {
           "type": "boolean"
         },
+        "terminalSurvival": {
+          "type": "boolean"
+        },
         "chordsBotsOnOwnComputer": {
           "type": "boolean"
         },
@@ -874,6 +877,18 @@
         "notifyActiveClientFirst": {
           "type": "boolean"
         },
+        "monthlyApiLimitUsd": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "maxRunningAgents": {
           "type": "integer",
           "minimum": 0,
@@ -934,6 +949,7 @@
               "webAccess",
               "computerUse",
               "enableTerminalAgentHooks",
+              "terminalSurvival",
               "chordsBotsOnOwnComputer",
               "appendSystemPrompt",
               "terminalProfiles",

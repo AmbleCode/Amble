@@ -30,8 +30,8 @@ const PROGRESS_WHEEL_SIZE = 12;
  * so the footer layout is unchanged when absent.
  *
  * The app-level updater owns checks and the automatic-download preference.
- * Installation runs only after the
- * user picks "Install & restart" in the sheet.
+ * Automatic mode installs a ready update itself; Notify waits for the person to
+ * pick "Install & restart" in the sheet.
  */
 export function SidebarUpdateButton({ showLabel = true }: { showLabel?: boolean }) {
   const { t } = useTranslation();

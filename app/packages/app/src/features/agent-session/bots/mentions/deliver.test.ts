@@ -63,5 +63,55 @@ describe("deliverTags", () => {
       '(I tagged you from my chat "Release plan".)\n\ndo it',
     );
     expect(taggedMessage("do it", null)).toBe("(I tagged you from another chat.)\n\ndo it");
+    expect(taggedMessage("", "Release plan")).toBe('(I tagged you from my chat "Release plan".)');
+  });
+
+  it("carries composer attachments in the same host message request", async () => {
+    const host = client({ "agent-Ada": "idle" });
+    const attachment = {
+      type: "uploaded_file" as const,
+      id: "upload_1",
+      fileName: "report.md",
+      mimeType: "text/markdown",
+      size: 12,
+      path: "/home/user/.amble/uploads/upload_1/report.md",
+    };
+    const result = await deliverTags({
+      targets: [target("Ada")],
+      text: "(I tagged you from another chat.)",
+      attachments: [{ kind: "file", attachment }],
+      sourceServerId: "host",
+      getClient: () => host,
+      messageId: () => "id-Ada",
+    });
+    expect(result.failed).toEqual([]);
+    expect(host.sendAgentMessage).toHaveBeenCalledWith(
+      "agent-Ada",
+      "(I tagged you from another chat.)",
+      { messageId: "id-Ada", activeTurnBehavior: "queue", attachments: [attachment] },
+    );
+  });
+
+  it("refuses attachments for a Bot on another computer", async () => {
+    const host = client({ "agent-Far": "idle" });
+    const result = await deliverTags({
+      targets: [target("Far", "other-computer")],
+      text: "(I tagged you from another chat.)",
+      attachments: [
+        {
+          kind: "workspace_file",
+          path: "report.md",
+          selection: { kind: "whole_file" },
+        },
+      ],
+      sourceServerId: "host",
+      getClient: () => host,
+      messageId: () => "id-Far",
+    });
+    expect(result.sent).toEqual([]);
+    expect(result.failed.map((row) => row.reason)).toEqual([
+      "attachments stay on the sending computer",
+    ]);
+    expect(host.sendAgentMessage).not.toHaveBeenCalled();
   });
 });

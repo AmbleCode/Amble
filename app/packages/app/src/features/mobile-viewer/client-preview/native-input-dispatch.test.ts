@@ -213,6 +213,14 @@ describe("nativeTextRefusal", () => {
     expect(nativeTextRefusal("x".repeat(NATIVE_MAX_TEXT))).toBeNull();
     expect(nativeTextRefusal("x".repeat(NATIVE_MAX_TEXT + 1))).toBe("too-long");
   });
+
+  test("accepts UTF-8 text that fits and refuses malformed Unicode before dispatch", () => {
+    for (const text of ["你好世界", "café", "e\u0301", "👩🏽‍💻", "A\uF700B"])
+      expect(nativeTextRefusal(text)).toBeNull();
+    expect(nativeTextRefusal("你".repeat(NATIVE_MAX_TEXT))).toBeNull();
+    expect(nativeTextRefusal("你".repeat(NATIVE_MAX_TEXT + 1))).toBe("too-long");
+    expect(nativeTextRefusal("broken \ud800 text")).toBe("invalid");
+  });
 });
 
 test("a still press held long enough is sent as a press and hold, not a tap", () => {

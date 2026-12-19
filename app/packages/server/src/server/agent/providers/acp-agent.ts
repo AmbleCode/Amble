@@ -616,7 +616,10 @@ class ACPImportHistoryCollector {
     if (!state) return;
     const update = params.update;
     if (isACPConversationUpdate(update)) state.hasConversation = true;
-    if (update.sessionUpdate !== "user_message_chunk") {
+    if (
+      update.sessionUpdate !== "user_message_chunk" ||
+      update._meta?.hideFromScrollback === true
+    ) {
       this.flushCurrent(state);
       return;
     }
@@ -2245,6 +2248,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
         this.connection!.newSession({
           cwd: this.config.cwd,
           mcpServers: this.acpMcpServers(),
+          ...this.acpSessionMeta(),
         }),
       );
       this.sessionId = response.sessionId;
@@ -2296,6 +2300,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
             sessionId: handle.sessionId,
             cwd: this.config.cwd,
             mcpServers: this.acpMcpServers(),
+            ...this.acpSessionMeta(),
           }),
         );
         this.deliverTranslatedEvents(this.flushPendingUserMessage());
@@ -2308,6 +2313,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
             sessionId: handle.sessionId,
             cwd: this.config.cwd,
             mcpServers: this.acpMcpServers(),
+            ...this.acpSessionMeta(),
           }),
         );
         this.applySessionState(response);
@@ -3705,6 +3711,11 @@ export class ACPAgentSession implements AgentSession, ACPClient {
     }
   }
 
+  private acpSessionMeta(): { _meta?: Record<string, unknown> } {
+    const meta = this.instructions.sessionMeta;
+    return meta && Object.keys(meta).length > 0 ? { _meta: { ...meta } } : {};
+  }
+
   private acpMcpServers(): McpServer[] {
     if (!this.baseCapabilities.supportsMcpServers) {
       return [];
@@ -3948,6 +3959,9 @@ export class ACPAgentSession implements AgentSession, ACPClient {
     update: Extract<SessionUpdate, { sessionUpdate: "user_message_chunk" }>,
   ): AgentStreamEvent[] {
     this.fallbackAssistantMessageId = null;
+    if (update._meta?.hideFromScrollback === true) {
+      return this.flushPendingUserMessage();
+    }
     if (
       this.activeForegroundTurnId &&
       this.submittedUserMessageTurnId === this.activeForegroundTurnId

@@ -24,6 +24,10 @@ export const ReceiptSchema = z.strictObject({
     .string()
     .regex(/^[A-Z0-9_]{1,80}$/u)
     .optional(),
+  // COMPAT(scheduleWebhookReceiptTimes): added in Amble 0.2.7. Optional so receipts saved by an
+  // older daemon still load; absent times read as unknown in the delivery timeline.
+  receivedAt: z.string().datetime().optional(),
+  settledAt: z.string().datetime().optional(),
 });
 export const StateSchema = z
   .strictObject({
@@ -43,6 +47,7 @@ export const StateSchema = z
     }
   });
 export type WebhookBinding = z.infer<typeof BindingSchema>;
+export type WebhookReceipt = z.infer<typeof ReceiptSchema>;
 export type WebhookState = z.infer<typeof StateSchema>;
 export interface ScheduleWebhookPorts {
   load(): WebhookState;

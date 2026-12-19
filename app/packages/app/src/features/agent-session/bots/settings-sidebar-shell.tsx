@@ -1,33 +1,27 @@
 import type { ReactNode, Ref } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { ChevronLeft, X } from "lucide-react-native";
+import { ChevronLeft } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
 import { WindowChromeSafeArea } from "@/utils/desktop-window";
 
 /**
  * The right-hand settings bar shared by a bot and a project: a centered title, a scrolling body and
- * an optional footer. The title row has a close button only when `close` is given: a bot's bar has
- * none, since its footer's Done is always in view. A bot's bar is its settings sections; a
- * project's bar adds the project's own sections (members, pages, Space, org chart) above its
- * Coordinator's bot settings, so the two stay one layout.
+ * an optional footer. The sidebar's own header button closes it, so the title row carries no close
+ * control. A bot's bar is its settings sections; a project's bar adds the project's own sections
+ * (members, pages, Space, org chart) above its Coordinator's bot settings, so the two stay one
+ * layout.
  */
 export function SettingsSidebarShell({
   title,
-  closeLabel,
   testID,
-  closeTestID,
-  close,
   back,
   footer,
   scrollRef,
   children,
 }: {
   title: string;
-  closeLabel?: string;
   testID: string;
-  closeTestID?: string;
-  close?(): void;
   back?: { label: string; onPress(): void };
   footer?: ReactNode;
   /** For an owner that scrolls the body to one of its sections. */
@@ -38,7 +32,7 @@ export function SettingsSidebarShell({
     <View style={styles.root} testID={testID}>
       {/* The bar can sit in the window's top-right corner, so the row stays clear of its controls. */}
       <WindowChromeSafeArea placement="inline" style={styles.header}>
-        {/* As wide as the close button's place, so the title stays centred between the two. */}
+        {/* The start and end keep the title centred without a close control on the right. */}
         <View style={styles.headerStart}>
           {back ? (
             <Button
@@ -54,18 +48,7 @@ export function SettingsSidebarShell({
         <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
           {title}
         </Text>
-        <View style={styles.headerEnd}>
-          {close ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              leftIcon={X}
-              accessibilityLabel={closeLabel}
-              onPress={close}
-              testID={closeTestID}
-            />
-          ) : null}
-        </View>
+        <View style={styles.headerEnd} />
       </WindowChromeSafeArea>
       <ScrollView
         ref={scrollRef}

@@ -3,8 +3,12 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { DotsData, Dot } from "../model";
+import { resolveDotComputerServerId } from "../computer/resolve-computer";
 import { dotsRepository } from "../device-store";
 import { useDotsAccess } from "../access";
+import { MascotChoiceProvider } from "../mascot-choice";
+import { HostBotLookProvider } from "../pets/look-store";
+import { BotsStyleScope } from "../style-scope";
 import { BotsPersonaStatus } from "../runtime/index";
 
 export function BotsDotPersona({
@@ -32,17 +36,24 @@ export function BotsDotPersona({
     }
     return [...hosts].map(([hostId, agentIds]) => ({ hostId, agentIds: [...agentIds] }));
   }, [data.chats, dot.id]);
+  const host = resolveDotComputerServerId(dot, data.chats) ?? dot.profileBinding?.serverId ?? null;
   return (
-    <BotsPersonaStatus
-      dotId={dot.id}
-      name={dot.name}
-      targets={targets}
-      active={active}
-      compact={compact}
-      showName={false}
-      showStatus={showStatus}
-      mascotSize={mascotSize}
-    />
+    <BotsStyleScope serverId={host}>
+      <HostBotLookProvider host={host} active={active}>
+        <MascotChoiceProvider dots={data.dots}>
+          <BotsPersonaStatus
+            dotId={dot.id}
+            name={dot.name}
+            targets={targets}
+            active={active}
+            compact={compact}
+            showName={false}
+            showStatus={showStatus}
+            mascotSize={mascotSize}
+          />
+        </MascotChoiceProvider>
+      </HostBotLookProvider>
+    </BotsStyleScope>
   );
 }
 export function BotsConversationPersona(props: {
@@ -85,9 +96,21 @@ function AllowedConversationPersona({
   const dot = snapshot.data.dots.find((row) => row.id === chat?.dotId);
   const targets = useMemo(() => [{ hostId: serverId, agentIds: [agentId] }], [serverId, agentId]);
   return snapshot.ready && dot ? (
-    <View style={styles.conversation} testID="bot-conversation-persona">
-      <BotsPersonaStatus dotId={dot.id} name={dot.name} targets={targets} active={active} compact />
-    </View>
+    <BotsStyleScope serverId={serverId}>
+      <HostBotLookProvider host={serverId} active={active}>
+        <MascotChoiceProvider dots={snapshot.data.dots}>
+          <View style={styles.conversation} testID="bot-conversation-persona">
+            <BotsPersonaStatus
+              dotId={dot.id}
+              name={dot.name}
+              targets={targets}
+              active={active}
+              compact
+            />
+          </View>
+        </MascotChoiceProvider>
+      </HostBotLookProvider>
+    </BotsStyleScope>
   ) : null;
 }
 

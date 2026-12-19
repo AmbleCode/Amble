@@ -1,6 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
-import { prepareAgyInstructions } from "../../features/providers/provider-instruction-delivery/index.js";
+import {
+  prepareAgyInstructions,
+  prepareGrokInstructions,
+} from "../../features/providers/provider-instruction-delivery/index.js";
+import { isGrokAcpCommand } from "./providers/grok-acp-command.js";
 import { DerivedAgentClient } from "./providers/derived-plugin-agent.js";
 import type { Logger } from "pino";
 import type { DerivableAdapter, ProviderDerivationState } from "@getpaseo/plugin/server/provider";
@@ -39,6 +43,10 @@ import type {
   ProviderProfileModel,
   ProviderRuntimeSettings,
 } from "./provider-launch-config.js";
+import {
+  OPENROUTER_ROUTING_ENV,
+  normalizeOpenRouterRoutingConfig,
+} from "@getpaseo/protocol/provider-config";
 import { ClaudeAgentClient, type ClaudeContinuationResolver } from "./providers/claude/index.js";
 import { CodexAppServerAgentClient } from "./providers/codex-app-server-agent.js";
 import type { CopilotContinuationResolver } from "./providers/copilot/index.js";
@@ -440,7 +448,12 @@ function getProviderClientFactory(provider: string): ProviderClientFactory {
 }
 
 function toRuntimeSettings(override?: ProviderOverride): ProviderRuntimeSettings | undefined {
-  if (!override?.command && !override?.env && !override?.disallowedTools) {
+  if (
+    !override?.command &&
+    !override?.env &&
+    !override?.disallowedTools &&
+    !override?.openRouterRouting
+  ) {
     return undefined;
   }
 
@@ -451,7 +464,19 @@ function toRuntimeSettings(override?: ProviderOverride): ProviderRuntimeSettings
           argv: override.command,
         }
       : undefined,
-    env: override.env,
+    env:
+      override.env || override.openRouterRouting
+        ? {
+            ...override.env,
+            ...(override.openRouterRouting
+              ? {
+                  [OPENROUTER_ROUTING_ENV]: JSON.stringify(
+                    normalizeOpenRouterRoutingConfig(override.openRouterRouting),
+                  ),
+                }
+              : {}),
+          }
+        : undefined,
     disallowedTools: override.disallowedTools,
   };
 }
@@ -1293,11 +1318,14 @@ function addDerivedProviders(
           const commandIsNative =
             /^(agy|agy\.exe)$/i.test(path.win32.basename(command[0])) &&
             command.slice(1).includes("acp");
+          const grokCommandIsNative = isGrokAcpCommand(command);
           return new GenericACPAgentClient({
             ...acpOptions,
             ...(commandIsNative
               ? { prepareInstructions: prepareAgyInstructions({ commandIsNative }) }
-              : {}),
+              : grokCommandIsNative
+                ? { prepareInstructions: prepareGrokInstructions({ commandIsNative: true }) }
+                : {}),
           });
         },
         contract:

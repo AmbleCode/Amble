@@ -105,8 +105,59 @@ export function repliedAfter(items: ReadonlyArray<StreamEntry>, detail: unknown)
   return userTextsAfter(items, detail).length > 0;
 }
 
+import type { ReviewArgs } from "@getpaseo/protocol/bot-generative-results";
+
+export type ReviewDecision = "approve" | "change" | "skip";
+export type ReviewChoice = { decision: ReviewDecision; note?: string };
+
+/** The message one review sends: every option once, with notes under the ones that have them. */
+export function reviewAnswer(
+  card: ReviewArgs,
+  choices: Readonly<Record<string, ReviewChoice>>,
+): string {
+  const lines = card.options.flatMap((option) => {
+    const choice = choices[option.label] ?? { decision: "skip" as const };
+    const word =
+      choice.decision === "approve" ? "Approve" : choice.decision === "change" ? "Change" : "Skip";
+    const note = choice.note?.trim();
+    return note ? [`- ${option.label}: ${word} — ${note}`] : [`- ${option.label}: ${word}`];
+  });
+  return [`My review of "${card.title}":`, ...lines].join("\n");
+}
+
+/** What a sent message decided for each option, or null when it is not a review answer. */
+export function readReviewAnswer(card: ReviewArgs, text: string): Map<string, ReviewChoice> | null {
+  const header = `My review of "${card.title}":\n`;
+  if (!text.startsWith(header)) return null;
+  const body = text.slice(header.length).trimEnd();
+  const decisions = new Map<string, ReviewChoice>();
+  for (const line of body.split("\n")) {
+    if (!line.startsWith("- ")) return null;
+    const colon = line.indexOf(": ");
+    if (colon < 2) return null;
+    const label = line.slice(2, colon);
+    if (!card.options.some((option) => option.label === label)) return null;
+    const rest = line.slice(colon + 2);
+    const separator = rest.indexOf(" — ");
+    const word = separator >= 0 ? rest.slice(0, separator) : rest;
+    const note = separator >= 0 ? rest.slice(separator + 3) : undefined;
+    const decision =
+      word === "Approve"
+        ? "approve"
+        : word === "Change"
+          ? "change"
+          : word === "Skip"
+            ? "skip"
+            : null;
+    if (!decision) return null;
+    decisions.set(label, note ? { decision, note } : { decision });
+  }
+  return decisions.size ? decisions : null;
+}
+
 type Question =
   | { component: "show_choices"; value: ChoicesArgs }
+  | { component: "show_review"; value: ReviewArgs }
   | { component: "show_form"; value: FormArgs };
 
 /** The first message since this call that answers this question, on any device. */
@@ -118,7 +169,9 @@ export function answerAfter(
   const answers = (text: string) =>
     question.component === "show_choices"
       ? readChoiceAnswer(question.value, text) !== null
-      : readFormAnswer(question.value, text) !== null;
+      : question.component === "show_review"
+        ? readReviewAnswer(question.value, text) !== null
+        : readFormAnswer(question.value, text) !== null;
   return userTextsAfter(items, detail).find(answers) ?? null;
 }
 

@@ -15,11 +15,21 @@ import {
   WorkspaceNotificationMutesSchema,
   type WorkspaceNotificationMutes,
 } from "@getpaseo/protocol/workspace-notifications";
+import {
+  AgentNotificationMutesSchema,
+  type AgentNotificationMutes,
+} from "@getpaseo/protocol/agent-notifications";
 import { PushAppBadgeSchema, type PushAppBadge } from "@getpaseo/protocol/app-badge";
+import {
+  NotificationSoundSchema,
+  type NotificationSoundId,
+} from "@getpaseo/protocol/notification-sound";
 
 export interface PushSubscriberIdentity {
   appBadge?: PushAppBadge;
+  notificationSound?: NotificationSoundId;
   workspaceNotificationMutes?: WorkspaceNotificationMutes;
+  agentNotificationMutes?: AgentNotificationMutes;
   clientId?: string;
   principalId?: string;
   mode?: NotificationMode;
@@ -32,10 +42,12 @@ export interface PushSubscriber extends PushSubscriberIdentity {
 
 const StoredSubscriberIdentitySchema = z.object({
   workspaceNotificationMutes: WorkspaceNotificationMutesSchema.optional(),
+  agentNotificationMutes: AgentNotificationMutesSchema.optional(),
   clientId: z.string().optional(),
   principalId: z.string().optional(),
   mode: z.enum(["mine", "all", "off"]).optional(),
   appBadge: PushAppBadgeSchema.optional(),
+  notificationSound: NotificationSoundSchema.optional(),
 });
 
 export interface PushTokenSubscription extends PushSubscriber {
@@ -60,6 +72,8 @@ function areNotificationPreferencesEqual(
   }
   if (left.plugins.enabled !== right.plugins.enabled) return false;
   if (left.plugins.muted.length !== right.plugins.muted.length) return false;
+  if (left.quietHours?.start !== right.quietHours?.start) return false;
+  if (left.quietHours?.end !== right.quietHours?.end) return false;
   return left.plugins.muted.every((pluginId, index) => pluginId === right.plugins.muted[index]);
 }
 
@@ -147,8 +161,11 @@ export class PushTokenStore {
       current.principalId === details.principalId &&
       current.mode === details.mode &&
       JSON.stringify(current.appBadge) === JSON.stringify(details.appBadge) &&
+      current.notificationSound === details.notificationSound &&
       JSON.stringify(current.workspaceNotificationMutes) ===
-        JSON.stringify(details.workspaceNotificationMutes)
+        JSON.stringify(details.workspaceNotificationMutes) &&
+      JSON.stringify(current.agentNotificationMutes) ===
+        JSON.stringify(details.agentNotificationMutes)
     ) {
       return;
     }
@@ -158,7 +175,9 @@ export class PushTokenStore {
       principalId: details.principalId,
       mode: details.mode,
       appBadge: details.appBadge,
+      notificationSound: details.notificationSound,
       workspaceNotificationMutes: details.workspaceNotificationMutes,
+      agentNotificationMutes: details.agentNotificationMutes,
       expiresAt: now + this.leaseMs,
       ...(nextPreferences !== undefined ? { preferences: nextPreferences } : {}),
     });

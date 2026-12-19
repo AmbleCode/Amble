@@ -12,7 +12,8 @@ export type DelegateTarget = TagTarget & { kind: "bot"; botId: string };
 export function handoffMessage(body: string, chatTitle: string | null): string {
   const title = chatTitle?.replace(/\s+/g, " ").trim().slice(0, 80);
   const from = title ? `my chat "${title}"` : "another chat";
-  return `(I handed this over from ${from}.)\n\n${body}`;
+  const note = `(I handed this over from ${from}.)`;
+  return body.trim() ? `${note}\n\n${body}` : note;
 }
 
 /** Bots only, this chat's own Bot excluded by `tagTargets`; a Bot without a chat is offered too. */
@@ -31,11 +32,10 @@ export function handoffNoteOf(note: string | undefined | null): string | null {
 /** Why this chat cannot be handed off as typed, or null when it can. */
 export function handoffRefusal(input: {
   text: string;
-  hasAttachments: boolean;
+  hasAttachments?: boolean;
   targetName: string;
-}): { key: "delegateAttachments" | "delegateNeedsBody" | "delegateTags"; name?: string } | null {
-  if (input.hasAttachments) return { key: "delegateAttachments" };
-  if (!input.text.trim()) return { key: "delegateNeedsBody" };
+}): { key: "delegateNeedsBody" | "delegateTags"; name?: string } | null {
+  if (!input.text.trim() && !input.hasAttachments) return { key: "delegateNeedsBody" };
   // A tagged message is already addressed; asking for a different Bot would send it twice.
   if (input.text.includes("@")) return { key: "delegateTags", name: input.targetName };
   return null;

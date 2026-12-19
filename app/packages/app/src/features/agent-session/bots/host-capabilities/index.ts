@@ -14,6 +14,7 @@ import type { BotOwnerApprovalsRequest } from "@getpaseo/protocol/bot-owner-appr
 import type { BotRuntimeRequest } from "@getpaseo/protocol/bot-runtime";
 import type { BotResearchRequest } from "@getpaseo/protocol/bot-research";
 import type { BotSlackToolsRequest } from "@getpaseo/protocol/bot-slack-tools";
+import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
 
 function supportsParity(
   serverId: string,
@@ -168,6 +169,17 @@ export async function requestBotsAppMemory(serverId: string, request: BotMemoryS
   if (runtime.getClient(serverId) !== client || !supportsBotsAppMemory(serverId))
     throw new Error("BOT_MEMORY_SOURCE_UNAVAILABLE");
   return result;
+}
+/** Reads the Bot's saved run schedule when the computer advertises Bot runtime support. */
+export async function requestBotRunSchedule(
+  serverId: string,
+  botId: string,
+): Promise<BotRunSchedule | null> {
+  const runtime = getHostRuntimeStore();
+  const client = runtime.getClient(serverId);
+  if (!client || !supportsBotsRuntime(serverId) || typeof client.bots !== "function") return null;
+  const result = await client.bots({ action: "run_schedule", botId });
+  return result.type === "run_schedule" ? (result.saved?.runSchedule ?? null) : null;
 }
 export async function requestBotsConnections(serverId: string, request: BotConnectionsRequest) {
   const runtime = getHostRuntimeStore();

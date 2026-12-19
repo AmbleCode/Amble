@@ -26,9 +26,13 @@ import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
+import { agentNotificationsResources } from "@/i18n/resources/agent-notifications";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
+import { orchestrationWorkerPermissionsResources } from "@/i18n/resources/orchestration-worker-permissions";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
 import { deviceListResources } from "@/i18n/resources/device-list";
 import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
@@ -55,9 +59,13 @@ export const frDelta = {
   replySpeed: replySpeedResources.fr,
   failedReply: failedReplyResources.fr,
   builtInTools: builtInToolsResources.fr,
+  botCostHistory: botCostHistoryResources["fr"],
   agentLimit: agentLimitResources.fr,
+  worktreeDirectory: worktreeDirectoryResources.fr,
+  agentNotifications: agentNotificationsResources.fr,
   secureKeys: secureKeysResources.fr,
   agentReplyDelivery: agentReplyDeliveryResources.fr,
+  orchestrationWorkerPermissions: orchestrationWorkerPermissionsResources.fr,
   connectionUsage: connectionUsageResources.fr,
   deviceList: deviceListResources.fr,
   quickAccess: quickAccessResources.fr,

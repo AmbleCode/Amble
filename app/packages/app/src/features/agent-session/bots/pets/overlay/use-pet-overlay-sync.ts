@@ -5,7 +5,9 @@ import { usePetPrefsStore } from "../pet-prefs-store";
 import type { PetState } from "../pet-sheet";
 import { nextScaleFromWheel, PET_BASE_SIZE } from "../pet-state";
 import { petSheetBlob } from "../pet-sheet-blobs";
+import { getQuickAskBridge } from "@/features/navigation/desktop-background/bridge";
 import { getPetOverlayBridge } from "./bridge";
+import { usePetAskLine } from "../ask/pet-ask";
 import { PET_OVERLAY_SHEET_UNREADABLE, usePetDesktopProblems } from "./pet-desktop-problems";
 import {
   overlayWindowSize,
@@ -97,6 +99,8 @@ export function usePetOverlaySync(botId: string, pet: PetEntry | null, state: Pe
   const setScale = usePetPrefsStore((s) => s.setScale);
   const setPinnedBounds = usePetPrefsStore((s) => s.setPinnedBounds);
   const { line, burst } = usePetBeats(state);
+  const askLine = usePetAskLine(botId);
+  const shownLine = askLine ?? line;
   const size = Math.round(PET_BASE_SIZE * scale);
   const sheet = useOverlaySheet(botId, pet, pinned);
   const problem = usePetDesktopProblems((s) => botId in s.problems);
@@ -106,9 +110,9 @@ export function usePetOverlaySync(botId: string, pet: PetEntry | null, state: Pe
   const latest = useRef<OverlayState | null>(null);
   const opened = useRef(false);
   useEffect(() => {
-    latest.current = sheet ? { spritesheetUrl: sheet, state, size, line, burst } : null;
+    latest.current = sheet ? { spritesheetUrl: sheet, state, size, line: shownLine, burst } : null;
     if (opened.current && latest.current) bridge?.sendState({ ...latest.current, petId: botId });
-  }, [bridge, botId, sheet, state, size, line, burst]);
+  }, [bridge, botId, sheet, state, size, shownLine, burst]);
 
   useEffect(() => {
     if (!wanted || !bridge) return;
@@ -136,6 +140,11 @@ export function usePetOverlaySync(botId: string, pet: PetEntry | null, state: Pe
       if (!control) return;
       if (control.type === "ready") {
         if (latest.current) bridge.sendState({ ...latest.current, petId: botId });
+      } else if (control.type === "ask") {
+        // A click on the pet asks this Bot a question in Quick Ask, aimed at its existing chat.
+        void getQuickAskBridge()
+          ?.askBot?.(botId)
+          .catch(() => undefined);
       } else if (control.type === "bounds") {
         setPinnedBounds(botId, control.bounds);
       } else if (control.type === "scale") {

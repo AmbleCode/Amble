@@ -53,6 +53,15 @@ export function toQueuedAgentMessagePayload(
     text: record.text,
     ...(record.attachments.length > 0 ? { attachments: record.attachments } : {}),
     ...(record.providerSwitch ? { providerSwitch: record.providerSwitch } : {}),
+    ...(record.retry
+      ? {
+          retry: {
+            attempt: record.retry.attempt,
+            ...(record.retry.nextAt ? { nextAt: record.retry.nextAt } : {}),
+            ...(record.retry.needsReview ? { needsReview: record.retry.needsReview } : {}),
+          },
+        }
+      : {}),
     sender: toQueuedMessageSender(record.source),
     held: record.held,
     state: record.state,

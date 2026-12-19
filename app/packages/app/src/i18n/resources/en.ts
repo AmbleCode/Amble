@@ -181,6 +181,10 @@ export const en = {
       interruptBeforeVoice: "Interrupt the agent before starting voice mode",
     },
     queue: {
+      retryAt: "Tries again at {{time}}",
+      retryExhausted: "Needs you — couldn't send after 3 tries",
+      retryUnclear: "Needs you — couldn't confirm whether it was sent",
+      retryApproval: "Needs you — withdraw it and send again",
       title: "Queued messages",
       edit: "Edit queued message",
       sendNow: "Send queued message now",
@@ -1594,6 +1598,8 @@ export const en = {
     errors: {
       hostDisconnected: "Host is not connected",
       createWorktreeFailed: "Failed to create worktree",
+      lowDiskBlocked: "Not enough free disk space for a new worktree. Free some space, or create it anyway.",
+      createAnyway: "Create anyway",
       composerStateRequired: "Composer state is required",
       selectModel: "Select a model",
       branchInProjectDirectory:
@@ -3242,7 +3248,7 @@ export const en = {
           off: "Off",
         },
         descriptions: {
-          automatic: "Check and download updates in the background",
+          automatic: "Check, download, and install updates automatically",
           notify: "Check for updates, but only download when you choose",
           off: "Never check automatically. Only check when you click Check",
         },

@@ -2,7 +2,7 @@
 // chat, and a Coordinator's room transcript. Each is Amble's own control or panel over its existing
 // owner and host checks; this file only places them in the chat's header.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { router } from "expo-router";
 import { BookOpen, ScrollText } from "lucide-react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -29,7 +29,10 @@ import type { Dot, DotChat, DotsData } from "../model";
 import { flushBotsPageBeforeLeaving } from "../page-sync";
 import { coordinatedProject } from "../project-board/model";
 import { BotsRoomTranscriptPanel } from "../project-room/room-transcript";
-import { useRoomTranscriptAvailable } from "../project-room/transcript-access";
+import {
+  useRoomSharedAvailable,
+  useRoomTranscriptAvailable,
+} from "../project-room/transcript-access";
 import { roomServerId } from "../project-room/transcript-model";
 import { tx as roomText } from "../project-room/transcript-access";
 import { framePageActions } from "./bot-removal";
@@ -80,7 +83,8 @@ export function useChatExport({
   chat,
   showBotPanel,
   openChat,
-}: Omit<ChatToolsProps, "startChat">) {
+  hideExportLabel,
+}: Omit<ChatToolsProps, "startChat"> & { hideExportLabel?: boolean }) {
   const { t } = useBotsStrings();
   const toast = useOptionalToast();
   const shownDraftId = chat?.draftId ?? null;
@@ -139,7 +143,10 @@ export function useChatExport({
   const header = useMemo(() => ({ title: t("Spaces") }), [t]);
   const computerName =
     spaceHosts.find((host) => host.serverId === chat?.serverId)?.label || t("Saved computer");
-  const control = (part: "action" | "notice") =>
+  const control = (
+    part: "action" | "notice",
+    options?: { showLabel?: boolean; hideLabel?: boolean },
+  ): ReactNode =>
     chat ? (
       <BotsConversationExportControl
         model={exportModel}
@@ -150,6 +157,8 @@ export function useChatExport({
         manageSpaces={manageSpaces}
         selectSpace={selectSpace}
         openLibrary={openLibrary}
+        showLabel={options?.showLabel}
+        hideLabel={options?.hideLabel}
       />
     ) : null;
   const space = spaceOpen ? (
@@ -157,6 +166,7 @@ export function useChatExport({
       visible
       onClose={closeSpace}
       header={header}
+      showCloseButton={false}
       desktopMaxWidth={960}
       desktopHeight="90%"
       snapPoints={SNAP_POINTS}
@@ -171,7 +181,12 @@ export function useChatExport({
       />
     </AdaptiveModalSheet>
   ) : null;
-  return { action: control("action"), notice: control("notice"), space };
+  return {
+    action: control("action", { hideLabel: hideExportLabel }),
+    menuAction: control("action", { showLabel: true }),
+    notice: control("notice"),
+    space,
+  };
 }
 
 /** Save to Space (`action`), Skills & learning and the room transcript, in the chat's header. */
@@ -181,7 +196,11 @@ export function ChatHeaderTools({
   dot,
   chat,
   startChat,
-}: Pick<ChatToolsProps, "data" | "dot" | "chat" | "startChat"> & { action: ReactNode }) {
+  showLabels = false,
+}: Pick<ChatToolsProps, "data" | "dot" | "chat" | "startChat"> & {
+  action: ReactNode;
+  showLabels?: boolean;
+}) {
   return (
     <>
       {action}
@@ -191,8 +210,9 @@ export function ChatHeaderTools({
         dot={dot}
         chat={chat}
         startChat={startChat}
+        showLabel={showLabels}
       />
-      <RoomTranscriptButton key={dot.id} data={data} dot={dot} />
+      <RoomTranscriptButton key={dot.id} data={data} dot={dot} showLabel={showLabels} />
     </>
   );
 }
@@ -203,7 +223,8 @@ function ChatLearningButton({
   dot,
   chat,
   startChat,
-}: Pick<ChatToolsProps, "data" | "dot" | "chat" | "startChat">) {
+  showLabel = false,
+}: Pick<ChatToolsProps, "data" | "dot" | "chat" | "startChat"> & { showLabel?: boolean }) {
   const { t } = useBotsStrings();
   const toast = useOptionalToast();
   const [open, setOpen] = useState(false);
@@ -225,7 +246,9 @@ function ChatLearningButton({
         onPress={show}
         accessibilityLabel={t("Skills & learning")}
         testID="bot-learn-skill"
-      />
+      >
+        {showLabel ? t("Skills & learning") : undefined}
+      </Button>
       {open ? (
         <AdaptiveModalSheet
           visible
@@ -254,7 +277,11 @@ function ChatLearningButton({
 }
 
 /** A Coordinator's room transcript; absent for any other Bot and where the computer refuses it. */
-function RoomTranscriptButton({ data, dot }: Pick<ChatToolsProps, "data" | "dot">) {
+function RoomTranscriptButton({
+  data,
+  dot,
+  showLabel = false,
+}: Pick<ChatToolsProps, "data" | "dot"> & { showLabel?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const show = useCallback(() => setOpen(true), []);
@@ -262,8 +289,10 @@ function RoomTranscriptButton({ data, dot }: Pick<ChatToolsProps, "data" | "dot"
   const project = coordinatedProject(data, dot.id);
   const serverId = project ? roomServerId(data, project) : null;
   const available = useRoomTranscriptAvailable(serverId);
-  const header = useMemo(() => ({ title: roomText(t, "viewTranscript") }), [t]);
-  if (!project || !serverId || !available) return null;
+  const shared = useRoomSharedAvailable(serverId);
+  const label = shared ? roomText(t, "viewShared") : roomText(t, "viewTranscript");
+  const header = useMemo(() => ({ title: label }), [label]);
+  if (!project || !serverId || (!available && !shared)) return null;
   return (
     <>
       <Button
@@ -271,9 +300,11 @@ function RoomTranscriptButton({ data, dot }: Pick<ChatToolsProps, "data" | "dot"
         variant="ghost"
         leftIcon={TranscriptIcon}
         onPress={show}
-        accessibilityLabel={roomText(t, "viewTranscript")}
+        accessibilityLabel={label}
         testID="bot-header-transcript"
-      />
+      >
+        {showLabel ? label : undefined}
+      </Button>
       {open ? (
         <AdaptiveModalSheet
           visible
@@ -284,9 +315,7 @@ function RoomTranscriptButton({ data, dot }: Pick<ChatToolsProps, "data" | "dot"
           snapPoints={SNAP_POINTS}
           testID="bot-panel-transcript"
         >
-          <ScrollView>
-            <BotsRoomTranscriptPanel data={data} dotId={dot.id} active />
-          </ScrollView>
+          <BotsRoomTranscriptPanel data={data} dotId={dot.id} active />
         </AdaptiveModalSheet>
       ) : null}
     </>

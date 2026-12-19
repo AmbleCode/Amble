@@ -9,6 +9,8 @@ import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
 export interface ApprovalCard {
   title: string;
   detail: string;
+  /** False when the detail leaves out part of a command: the card may then only be denied. */
+  complete: boolean;
 }
 
 export const SEE_FULL_REQUEST = "Open Amble to see the full request.";
@@ -44,14 +46,20 @@ const REDACTIONS: ReadonlyArray<readonly [RegExp, string]> = [
 // Heredocs and here-strings carry text for a file or a program, not the command itself.
 const INLINE_TEXT = /<<|@["']\s*\n/;
 
-function commandDetail(command: string): string {
+// Control, formatting and other invisible characters can make a command read differently from what runs.
+const UNSEEN = /(?![\t\n])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u;
+
+function commandDetail(command: string): { detail: string; complete: boolean } {
   const inline = INLINE_TEXT.exec(command);
   let shown = inline ? command.slice(0, inline.index) : command;
   // Redact before truncating, so a cut cannot leave half a secret unrecognisable.
   for (const [pattern, replacement] of REDACTIONS) shown = shown.replace(pattern, replacement);
-  const partial = Boolean(inline) || shown.length > COMMAND_LIMIT;
+  // A redaction hides part of the command as surely as a cut does.
+  const whole = !inline && shown === command && shown.length <= COMMAND_LIMIT;
+  const complete = whole && command.trim() !== "" && !UNSEEN.test(command.replaceAll("\r\n", "\n"));
   shown = shown.slice(0, COMMAND_LIMIT).trimEnd();
-  return partial ? [shown, SEE_FULL_REQUEST].filter(Boolean).join("\n\n") : shown;
+  const detail = complete ? shown : [shown, SEE_FULL_REQUEST].filter(Boolean).join("\n\n");
+  return { detail, complete };
 }
 
 /** Workspace-relative when inside the workspace, otherwise only the file's name. */
@@ -69,16 +77,24 @@ function toolName(name: string): string {
   return /^[\w.:-]{1,80}$/.test(name) ? name : "Tool request";
 }
 
+/** A request no adapter could describe as a shell command, but which carries one. */
+function hasCommand(value: unknown): boolean {
+  return typeof value === "object" && value !== null && "command" in value && !!value.command;
+}
+
 export function approvalCard(
-  request: Pick<AgentPermissionRequest, "name" | "detail">,
+  request: Pick<AgentPermissionRequest, "name" | "detail" | "input">,
   cwd: string | undefined,
 ): ApprovalCard {
   const title = toolName(request.name);
   const detail = request.detail;
-  if (detail?.type === "shell") return { title, detail: commandDetail(detail.command) };
+  if (detail?.type === "shell") return { title, ...commandDetail(detail.command) };
+  const complete = !(
+    hasCommand(request.input) || hasCommand(detail?.type === "unknown" ? detail.input : undefined)
+  );
   if (detail?.type === "read" || detail?.type === "edit" || detail?.type === "write") {
     const path = displayPath(detail.filePath, cwd);
-    if (path) return { title, detail: `${path}\n\n${SEE_FULL_REQUEST}` };
+    if (path) return { title, detail: `${path}\n\n${SEE_FULL_REQUEST}`, complete };
   }
-  return { title, detail: SEE_FULL_REQUEST };
+  return { title, detail: SEE_FULL_REQUEST, complete };
 }

@@ -27,7 +27,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Keyboard, RotateCwSquare } from "lucide-react-native";
 import { isWeb } from "@/constants/platform";
 import { attachNativeInputTarget, type NativeInputRefusal } from "./native-input-target";
-import { NATIVE_LONG_PRESS_MS, NATIVE_MAX_GESTURE_MS } from "./native-input-dispatch";
+import type { NativePreviewInput } from "@getpaseo/protocol/native-preview";
 import {
   delayBeforeNextCapture,
   INTERACTION_ACTIVE_WINDOW_MS,
@@ -115,6 +115,17 @@ interface Point {
   x: number;
   y: number;
 }
+interface QueuedOperation {
+  run: () => Promise<void>;
+  /** Adjacent moves collapse to the latest point so a drag cannot fill the queue. */
+  key?: "touch-move";
+  /** Completing an already-started press is allowed after control or focus is lost. */
+  release?: boolean;
+}
+interface ActiveTouch {
+  last: Point;
+  sent: Point;
+}
 function orientedViewport(
   viewport: { width: number; height: number } | null,
   orientation: "portrait" | "landscape",
@@ -127,6 +138,19 @@ function portraitViewport(viewport: { width: number; height: number }) {
   return viewport.width >= viewport.height
     ? { width: viewport.height, height: viewport.width }
     : { ...viewport };
+}
+function moveInputKey(inputs: NativePreviewInput[]): "touch-move" | undefined {
+  const first = inputs[0];
+  return inputs.length === 1 && first?.kind === "touch" && first.action === "move"
+    ? "touch-move"
+    : undefined;
+}
+function queuedEntry(run: () => Promise<void>, key: QueuedOperation["key"], release: boolean) {
+  return {
+    run,
+    ...(key ? { key } : {}),
+    ...(release ? { release: true as const } : {}),
+  };
 }
 
 /** The size a PNG frame declares, which is the shape the screen really has. */
@@ -183,10 +207,13 @@ function safeKeyName(key: string): string {
 }
 
 function inputRefusalNotice(refusal: NativeInputRefusal): string {
-  if (refusal.reason === "text")
-    return refusal.detail === "too-long"
-      ? "That text is longer than the preview can send to the app."
-      : "There was no text to send to the app.";
+  if (refusal.reason === "text") {
+    if (refusal.detail === "too-long")
+      return "That text is longer than the preview can send to the app.";
+    if (refusal.detail === "invalid")
+      return "That text contains characters the preview cannot send.";
+    return "There was no text to send to the app.";
+  }
   const name = safeKeyName(refusal.key);
   return name
     ? `Amble cannot send the ${name} key to a native app. Use the app's own on-screen keyboard.`
@@ -233,11 +260,10 @@ function useSimulatorView({
   const abortRef = useRef<AbortController | null>(null);
   const stoppedRef = useRef(false);
   const generationRef = useRef(0);
-  const queueRef = useRef<(() => Promise<void>)[]>([]);
+  const queueRef = useRef<QueuedOperation[]>([]);
   const wakeInputRef = useRef<(() => void) | null>(null);
   const activeRef = useRef(false);
-  const touchStartRef = useRef<Point | null>(null);
-  const touchStartedAtRef = useRef(0);
+  const touchRef = useRef<ActiveTouch | null>(null);
   const textInputRef = useRef<EditingTextInputHandle | null>(null);
   const textDraftRef = useRef(text);
   textDraftRef.current = text;
@@ -314,37 +340,29 @@ function useSimulatorView({
   );
 
   const enqueue = useCallback(
-    (operation: () => Promise<void>) => {
-      if (stoppedRef.current || queueRef.current.length >= MAX_INPUT_QUEUE) return;
-      previewActivity();
-      lastInteractionAtRef.current = Date.now();
-      queueRef.current.push(operation);
+    (operation: () => Promise<void>, release = false) => {
+      if ((!release && stoppedRef.current) || queueRef.current.length >= MAX_INPUT_QUEUE) return;
+      if (!release) {
+        previewActivity();
+        lastInteractionAtRef.current = Date.now();
+      }
+      queueRef.current.push({ run: operation, ...(release ? { release: true } : {}) });
       wakeInputRef.current?.();
     },
     [previewActivity],
   );
 
-  /**
-   * Desktop mouse and keyboard input arrive as DOM events on the frame, which
-   * a React Native responder cannot express: a drag, a wheel notch, a hardware
-   * key. Phone input keeps the existing responder path unchanged.
-   */
-  const attachViewport = useCallback((node: View | null) => {
-    viewportRef.current = node;
-    setViewportNode(node);
-  }, []);
-  useEffect(() => {
-    if (!isWeb || !viewportNode) return;
-    const element = viewportNode as unknown as HTMLElement;
-    if (typeof element.addEventListener !== "function") return;
-    return attachNativeInputTarget({
-      element,
-      canInteract: () => canInteractRef.current(),
-      frameSize: () => targetSizeRef.current,
-      dispatch: (inputs) => {
-        const generation = generationRef.current;
-        setInputNotice(null);
-        enqueue(async () => {
+  /** Input operations share one FIFO; adjacent pointer moves replace their predecessor. */
+  const enqueueNativeInputs = useCallback(
+    (
+      inputs: NativePreviewInput[],
+      options?: { release?: boolean },
+      boundGeneration = generationRef.current,
+    ) => {
+      if (inputs.length === 0) return;
+      const generation = boundGeneration;
+      const operation = queuedEntry(
+        async () => {
           for (const input of inputs) {
             const channel = channelRef.current;
             // A revoked grant or a replaced connection ends the sequence; the
@@ -352,11 +370,71 @@ function useSimulatorView({
             if (!channel || generation !== generationRef.current) return;
             await channel.input(input);
           }
-        });
+        },
+        moveInputKey(inputs),
+        options?.release === true,
+      );
+      const queue = queueRef.current;
+      const lastIndex = queue.length - 1;
+      const replace = operation.key !== undefined && queue[lastIndex]?.key === operation.key;
+      if (options?.release === true) {
+        // A cleanup release must not be blocked by a full queue or a stopped viewer.
+        if (replace) queue[lastIndex] = operation;
+        else queue.push(operation);
+        wakeInputRef.current?.();
+        return;
+      }
+      if (stoppedRef.current) return;
+      if (replace) queue[lastIndex] = operation;
+      else if (queue.length < MAX_INPUT_QUEUE) queue.push(operation);
+      else return;
+      previewActivity();
+      lastInteractionAtRef.current = Date.now();
+      wakeInputRef.current?.();
+    },
+    [previewActivity],
+  );
+
+  const releaseTouch = useCallback(
+    (options?: { release?: boolean }) => {
+      const active = touchRef.current;
+      touchRef.current = null;
+      if (!active) return;
+      const inputs: NativePreviewInput[] = [];
+      if (active.last.x !== active.sent.x || active.last.y !== active.sent.y)
+        inputs.push({ kind: "touch", action: "move", pointerId: 0, ...active.last });
+      inputs.push({ kind: "touch", action: "up", pointerId: 0, ...active.last });
+      enqueueNativeInputs(inputs, options);
+    },
+    [enqueueNativeInputs],
+  );
+
+  /**
+   * Desktop mouse and keyboard input arrive as DOM events on the frame, which
+   * a React Native responder cannot express: a drag, a wheel notch, a hardware
+   * key. Phone input keeps the responder path and streams the same touch
+   * down/move/up actions for pointer cleanup and host completion.
+   */
+  const attachViewport = useCallback((node: View | null) => {
+    viewportRef.current = node;
+    setViewportNode(node);
+  }, []);
+  useEffect(() => {
+    if (!isWeb || !viewportNode || status !== "connected") return;
+    const element = viewportNode as unknown as HTMLElement;
+    if (typeof element.addEventListener !== "function") return;
+    const generation = generationRef.current;
+    return attachNativeInputTarget({
+      element,
+      canInteract: () => canInteractRef.current(),
+      frameSize: () => targetSizeRef.current,
+      dispatch: (inputs, options) => {
+        if (options?.release !== true) setInputNotice(null);
+        enqueueNativeInputs(inputs, options, generation);
       },
       refuse: reportRefusal,
     });
-  }, [viewportNode, enqueue, reportRefusal]);
+  }, [viewportNode, enqueueNativeInputs, reportRefusal, status]);
 
   useEffect(() => {
     if (!panelActive || manuallyStopped.current) return;
@@ -375,7 +453,7 @@ function useSimulatorView({
     setViewport(null);
     setShownSize(null);
     frameDimensionsRef.current = { width: 1, height: 1 };
-    touchStartRef.current = null;
+    touchRef.current = null;
     setCanControl(false);
     queueRef.current = [];
     let alive = true;
@@ -417,18 +495,18 @@ function useSimulatorView({
           videoReadyRef.current = false;
           queueRef.current = [];
           stoppedRef.current = true;
-          touchStartRef.current = null;
+          touchRef.current = null;
           setCanControl(false);
           channelRef.current = null;
           channel.close();
           abort.abort();
           setStatus(nextStatus);
         };
-        const runQueuedOperation = async (operation: () => Promise<void>) => {
-          if (!isCurrent() || !canInteractRef.current()) return;
+        const runQueuedOperation = async (queued: QueuedOperation) => {
+          if (!isCurrent() || (queued.release !== true && !canInteractRef.current())) return;
           activeRef.current = true;
           try {
-            await operation();
+            await queued.run();
             if (!isCurrent()) return;
           } catch (error) {
             const refusal = inputRefusalMessage(error);
@@ -447,7 +525,7 @@ function useSimulatorView({
             setDiagnostic(errorCode(error));
             queueRef.current = [];
             stoppedRef.current = true;
-            touchStartRef.current = null;
+            touchRef.current = null;
             setCanControl(false);
             channelRef.current = null;
             channel.close();
@@ -575,7 +653,7 @@ function useSimulatorView({
       channelRef.current?.close();
       channelRef.current = null;
       queueRef.current = [];
-      touchStartRef.current = null;
+      touchRef.current = null;
       setImage(null);
       setVideo(null);
       videoReadyRef.current = false;
@@ -593,7 +671,7 @@ function useSimulatorView({
     channelRef.current?.close();
     channelRef.current = null;
     queueRef.current = [];
-    touchStartRef.current = null;
+    touchRef.current = null;
     setImage(null);
     setVideo(null);
     videoReadyRef.current = false;
@@ -634,57 +712,68 @@ function useSimulatorView({
     });
   }, [canControl, enqueue, text]);
 
-  const rememberTouchStart = useCallback((event: GestureResponderEvent) => {
-    touchStartedAtRef.current = Date.now();
-    touchStartRef.current = {
-      x: event.nativeEvent.locationX,
-      y: event.nativeEvent.locationY,
-    };
-  }, []);
+  const rememberTouchStart = useCallback(
+    (event: GestureResponderEvent) => {
+      // A new press never leaves the previous native touch held.
+      releaseTouch({ release: true });
+      if (!canControl || !canInteractRef.current()) return;
+      const down = mapPoint({
+        x: event.nativeEvent.locationX,
+        y: event.nativeEvent.locationY,
+      });
+      if (!down) return;
+      setInputNotice(null);
+      touchRef.current = { last: down, sent: down };
+      enqueueNativeInputs([{ kind: "touch", action: "down", pointerId: 0, ...down }]);
+    },
+    [canControl, enqueueNativeInputs, mapPoint, releaseTouch],
+  );
   const wantsResponder = useCallback(() => canControl, [canControl]);
-  const clearTouch = useCallback(() => {
-    touchStartRef.current = null;
-  }, []);
+  const clearTouch = useCallback(
+    (_event?: unknown) => {
+      releaseTouch({ release: true });
+    },
+    [releaseTouch],
+  );
+
+  const moveTouch = useCallback(
+    (event: GestureResponderEvent) => {
+      const active = touchRef.current;
+      if (!active || !canControl) return;
+      const point = mapPoint({
+        x: event.nativeEvent.locationX,
+        y: event.nativeEvent.locationY,
+      });
+      if (!point) return;
+      active.last = point;
+      if (point.x === active.sent.x && point.y === active.sent.y) return;
+      active.sent = point;
+      enqueueNativeInputs([{ kind: "touch", action: "move", pointerId: 0, ...point }]);
+    },
+    [canControl, enqueueNativeInputs, mapPoint],
+  );
 
   const sendTouch = useCallback(
     (event: GestureResponderEvent) => {
-      const start = touchStartRef.current;
-      touchStartRef.current = null;
-      if (!start || !channelRef.current || !canControl) return;
-      const end = mapPoint({ x: event.nativeEvent.locationX, y: event.nativeEvent.locationY });
-      const down = mapPoint(start);
-      if (!end || !down) return;
-      const heldMs = Date.now() - touchStartedAtRef.current;
-      const still = Math.abs(end.x - down.x) + Math.abs(end.y - down.y) < 6;
-      if (still && heldMs < NATIVE_LONG_PRESS_MS) {
-        enqueue(async () => {
-          const channel = channelRef.current;
-          if (channel)
-            await channel.input({ kind: "touch", action: "down", pointerId: 0, ...down });
-          if (channel) await channel.input({ kind: "touch", action: "up", pointerId: 0, ...down });
-        });
-      } else {
-        enqueue(async () => {
-          const channel = channelRef.current;
-          if (channel)
-            await channel.input({
-              kind: "swipe",
-              x1: down.x,
-              y1: down.y,
-              x2: still ? down.x : end.x,
-              y2: still ? down.y : end.y,
-              durationMs: still ? Math.min(heldMs, NATIVE_MAX_GESTURE_MS) : 200,
-            });
-        });
-      }
+      const active = touchRef.current;
+      if (!active) return;
+      // The release point completes the gesture even after leaving the frame.
+      const point = mapPoint({
+        x: event.nativeEvent.locationX,
+        y: event.nativeEvent.locationY,
+      });
+      if (point) active.last = point;
+      releaseTouch();
     },
-    [canControl, enqueue, mapPoint],
+    [mapPoint, releaseTouch],
   );
 
   const changeOrientation = useCallback(() => {
     if (!channelRef.current || !canControl) return;
     const next = orientation === "portrait" ? "landscape" : "portrait";
     const generation = generationRef.current;
+    // Orientation changes the point grid; finish a held press on the old grid first.
+    releaseTouch();
     enqueue(async () => {
       const channel = channelRef.current;
       if (!channel) return;
@@ -694,7 +783,7 @@ function useSimulatorView({
       setShownSize(null);
       setOrientation(next);
     });
-  }, [canControl, enqueue, orientation, viewport]);
+  }, [canControl, enqueue, orientation, releaseTouch, viewport]);
 
   const pressDevice = useCallback(
     (input: NativeDeviceInput) => {
@@ -804,6 +893,7 @@ function useSimulatorView({
     onLayout,
     wantsResponder,
     rememberTouchStart,
+    moveTouch,
     sendTouch,
     clearTouch,
     video,
@@ -847,6 +937,7 @@ function SimulatorViewSurface({ model }: { model: SimulatorViewModel }) {
     onLayout,
     wantsResponder,
     rememberTouchStart,
+    moveTouch,
     sendTouch,
     clearTouch,
   } = model;
@@ -952,6 +1043,7 @@ function SimulatorViewSurface({ model }: { model: SimulatorViewModel }) {
         onLayout={onLayout}
         onStartShouldSetResponder={isWeb ? undefined : wantsResponder}
         onResponderGrant={isWeb ? undefined : rememberTouchStart}
+        onResponderMove={isWeb ? undefined : moveTouch}
         onResponderRelease={isWeb ? undefined : sendTouch}
         onResponderTerminate={isWeb ? undefined : clearTouch}
         accessible

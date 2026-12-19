@@ -5,6 +5,8 @@ PODS:
     - ExpoModulesCore
   - AmbleLiveReply (0.1.0):
     - ExpoModulesCore
+  - AmbleUsageWidget (0.1.0):
+    - ExpoModulesCore
   - AmbleWake (0.1.0):
     - ExpoModulesCore
   - AmbleWatchCompanion (0.1.0):
@@ -2876,6 +2878,7 @@ DEPENDENCIES:
   - AmbleAgeAssurance (from `../modules/amble-age-assurance/ios`)
   - AmbleClientPreview (from `../modules/amble-client-preview/ios`)
   - AmbleLiveReply (from `../modules/amble-live-reply/ios`)
+  - AmbleUsageWidget (from `../modules/amble-usage-widget/ios`)
   - AmbleWake (from `../modules/amble-wake/ios`)
   - AmbleWatchCompanion (from `../modules/amble-watch-companion/ios`)
   - AppCheckCore
@@ -3051,6 +3054,8 @@ EXTERNAL SOURCES:
     :path: "../modules/amble-client-preview/ios"
   AmbleLiveReply:
     :path: "../modules/amble-live-reply/ios"
+  AmbleUsageWidget:
+    :path: "../modules/amble-usage-widget/ios"
   AmbleWake:
     :path: "../modules/amble-wake/ios"
   AmbleWatchCompanion:
@@ -3359,6 +3364,7 @@ SPEC CHECKSUMS:
   AmbleAgeAssurance: 9854d962bfcdda9dbae52b045ed1ceb0d7078880
   AmbleClientPreview: 336e9e57fbc01f30e0598b7dbd7ef80719d15a40
   AmbleLiveReply: d4d873065cd49eff3f2914e58a84b3c7aa40f44f
+  AmbleUsageWidget: ab6f9642063f2cca18bbdb5c2ab60f6d3f8a5453
   AmbleWake: 79b75c7ef44f2bccf79cbe3cee09294a58daae19
   AmbleWatchCompanion: 2b1862c807ddf0f7e78f7915ef659366bfa646bc
   AppAuth: 3a08d0739dfbebc98104f5baa69d23201122bfd9

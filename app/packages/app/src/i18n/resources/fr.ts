@@ -185,6 +185,10 @@ export const fr: TranslationResources = {
       interruptBeforeVoice: "Interrompez l’agent avant de démarrer le mode vocal",
     },
     queue: {
+      retryAt: "Nouvel essai à {{time}}",
+      retryExhausted: "À vous : impossible d’envoyer après 3 essais",
+      retryUnclear: "À vous : impossible de confirmer l’envoi",
+      retryApproval: "À vous : retirez-le et renvoyez-le",
       title: "Messages en attente",
       edit: "Modifier le message en attente",
       sendNow: "Envoyer maintenant le message en attente",
@@ -1613,6 +1617,8 @@ export const fr: TranslationResources = {
     errors: {
       hostDisconnected: "L’hôte n’est pas connecté",
       createWorktreeFailed: "Impossible de créer le worktree",
+      lowDiskBlocked: "Pas assez d?espace disque libre pour un nouveau worktree. Lib?rez de l?espace ou cr?ez-le quand m?me.",
+      createAnyway: "Cr?er quand m?me",
       composerStateRequired: "L’état de la zone de saisie est requis",
       selectModel: "Sélectionnez un modèle",
       branchInProjectDirectory:
@@ -3158,7 +3164,7 @@ export const fr: TranslationResources = {
           off: "Désactivé",
         },
         descriptions: {
-          automatic: "Vérifier et télécharger les mises à jour en arrière-plan",
+          automatic: "Vérifier, télécharger et installer automatiquement les mises à jour",
           notify: "Vérifier les mises à jour, mais ne télécharger que lorsque vous choisissez",
           off: "Ne jamais vérifier automatiquement. Vérifier uniquement sur clic sur Vérifier",
         },

@@ -204,7 +204,7 @@ test("dragging moves the window and reports where it was dropped", () => {
   expect(bridge.sendControl).toHaveBeenCalledWith(expect.objectContaining({ type: "bounds" }));
 });
 
-test("a tiny wobble is a click: it opens the app only when the pet has something to say", () => {
+test("a click asks the Bot a question; double-click hides or shows the app without asking", async () => {
   const bridge = fakeBridge(true);
   install(bridge);
   const { host } = mount(createElement(PetOverlayRoot));
@@ -217,10 +217,18 @@ test("a tiny wobble is a click: it opens the app only when the pet has something
     pointer("pointerup", { screenX: 401, screenY: 301 }, root);
   };
   click();
-  expect(bridge.sendControl).not.toHaveBeenCalledWith({ type: "open-app" });
-  pushState(bridge, state({ state: "waiting", line: "your turn" }));
+  expect(bridge.sendControl).not.toHaveBeenCalledWith({ type: "ask" });
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(bridge.sendControl).toHaveBeenCalledWith({ type: "ask" });
+  (bridge.sendControl as ReturnType<typeof vi.fn>).mockClear();
+  // A double click clears the pending ask, so only toggle-app is sent.
   click();
-  expect(bridge.sendControl).toHaveBeenCalledWith({ type: "open-app" });
+  act(() => {
+    root.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+  });
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(bridge.sendControl).toHaveBeenCalledWith({ type: "toggle-app" });
+  expect(bridge.sendControl).not.toHaveBeenCalledWith({ type: "ask" });
 });
 
 test("the transparent margins pass clicks through and the pet's pixels catch them", async () => {

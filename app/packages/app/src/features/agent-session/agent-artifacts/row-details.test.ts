@@ -21,10 +21,10 @@ describe("artifactDetails", () => {
   const now = new Date(2026, 11, 7, 18, 0);
   const time = formatMessageTimestamp(new Date(capturedAt), now);
 
-  it("lists type, size and time", () => {
+  it("lists type and time", () => {
     expect(
       artifactDetails({ ...upload, label: "notes.pdf", byteSize: 2048, capturedAt }, now),
-    ).toBe(`PDF · 2.0 KB · ${time}`);
+    ).toBe(`PDF · ${time}`);
   });
 
   it("leaves out what the conversation does not carry", () => {

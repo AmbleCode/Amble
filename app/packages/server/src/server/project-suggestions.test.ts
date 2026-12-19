@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -155,6 +156,44 @@ describe("listProjectSuggestions", () => {
     });
 
     expect(result.suggestions.map((suggestion) => suggestion.rootPath)).toEqual([removed, notes]);
+  });
+
+  test("counts a pruned worktree toward its repository and leaves out leftovers in the worktrees root", async () => {
+    const app = createRepo(root, "app");
+    const worktreesRoot = path.join(root, ".paseo", "worktrees");
+    const pruned = path.join(worktreesRoot, "a1b2", "hulking-robin");
+    git(app, "worktree", "add", "-b", "robin", pruned);
+    git(app, "worktree", "remove", "--force", pruned);
+    mkdirSync(pruned, { recursive: true });
+    writeFileSync(
+      path.join(pruned, ".git"),
+      `gitdir: ${path.join(app, ".git", "worktrees", "hulking-robin")}\n`,
+    );
+    const leftover = path.join(worktreesRoot, "a1b2", "busy-eagle");
+    mkdirSync(path.join(leftover, ".dev"), { recursive: true });
+    const notes = path.join(root, "notes");
+    mkdirSync(notes);
+
+    const result = await listProjectSuggestions({
+      request: {},
+      agentManager: agentHistory([
+        session("claude", app, daysAgo(3)),
+        session("claude", pruned, daysAgo(1)),
+        session("codex", leftover, daysAgo(1)),
+        session("claude", notes, daysAgo(2)),
+      ]),
+      projectRegistry: projects(),
+      workspaceGitService: gitService,
+      paseoWorktreesRoot: worktreesRoot,
+      now: NOW,
+    });
+
+    expect(
+      result.suggestions.map((suggestion) => [suggestion.rootPath, suggestion.sessionCount]),
+    ).toEqual([
+      [app, 2],
+      [notes, 1],
+    ]);
   });
 
   test("reads only the requested providers and reports the ones that failed", async () => {

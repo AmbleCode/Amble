@@ -53,7 +53,8 @@ Claude hook mapping:
 
 - `UserPromptSubmit` → `running`
 - `Stop`, `StopFailure`, `SessionEnd` → `idle`
-- `Notification` with `notification_type` equal to `idle_prompt` → `needs-input`
+- `PostToolUse` → `running`
+- `Notification` with `notification_type` equal to `idle_prompt` or `permission_prompt` → `needs-input`
 
 Claude does not run `Stop` when the user interrupts a turn. A standalone Ctrl-C or Escape input
 while terminal activity is working clears the activity without finished attention. The same
@@ -82,6 +83,75 @@ The plugin translates both event contracts into the existing Amble hook events. 
 
 The daemon maps hook states onto terminal activity like an agent lifecycle plus unread attention: `running` → `state: working`, `idle` → `state: idle`, and `needs-input` → `state: idle` with `attentionReason: needs_input`. A `working` → `idle` transition records `state: idle` with `attentionReason: finished` until the user focuses that terminal; plain idle terminals still contribute no workspace status.
 
+### Screen-manifest fallback for any CLI agent
+
+Hooks are not installed for every agent CLI. Each terminal also watches the
+program running in its foreground shell process and reads the live terminal
+tail and OSC title/progress. When it recognizes a supported agent CLI, bundled
+screen-detection manifests copied from Herdr v0.9.5 (Apache-2.0; see
+`app/packages/server/src/terminal/agent-detection/herdr/NOTICE.md`) decide
+whether the screen shows work in progress, a visible blocker (approval,
+permission or question dialog), or an idle prompt. The manifest set includes
+Grok CLI, Muse Code (including versioned `muse-bin-*` launchers) and the other
+common terminal agents: Claude, Codex, OpenCode, Copilot, Cursor, Gemini, Pi,
+OMP, Kilo, Kimi, Kiro, Hermes, Qoder, Qwen, Letta, Amp, Cline, Droid, Devin,
+Maki and Antigravity.
+
+The detector maps Herdr's states onto Amble's terminal activity:
+
+- `working` → `working`
+- `blocked` → `attention` with `attentionReason: "needs_input"`
+- `idle` → `idle`; a `working` → `idle` transition records finished attention
+- `unknown` rules with `skip_state_update` (transcript viewers, model pickers
+  and other overlays) leave the current activity unchanged
+
+A visible blocker from the screen takes precedence over hook-reported working
+or idle state. Otherwise a terminal that has received an Amble hook report
+keeps the hook state (hooks are authoritative for their agent), and terminals
+without hooks use the screen manifest. When the detected agent exits or another
+agent takes over, the screen-derived state is cleared; a working turn that ends
+this way becomes idle, matching the normal finish transition.
+
+The bundled manifests are generated into `bundled-manifests.ts` from the
+`agent-detection/manifests/*.toml` files so terminal workers carry them in
+their bundle. The same manifests accept an `explain` diagnostic (matched rule,
+manifest version, visibility flags, evaluated rules and region evidence) for
+debugging why a terminal shows a status.
+
+## Agent terminal access and explain
+
+Agents use the same workspace terminal manager through the orchestration tools:
+
+- `list_terminals`, `capture_terminal` and `explain_terminal_activity` require
+  workspace read authority. Agent-scoped calls see only terminals owned by the
+  caller's workspace (with a working directory inside that workspace); owner
+  sessions keep their existing scope.
+- `create_terminal`, `kill_terminal` and `send_terminal_keys` require workspace
+  write authority. A device-owned agent rechecks its live principal: a Viewer
+  may read terminals but gets `TERMINAL_VIEWER_READ_ONLY` on input or terminal
+  management. An agent in a planning/read-only mode gets
+  `TERMINAL_READ_ONLY_MODE` on input and terminal management while reads stay
+  available.
+- Typing is refused while the terminal is waiting on a human approval or
+  input (`attentionReason: "needs_input"` or legacy `state: "attention"`), or
+  while the live screen matches a blocked rule, with
+  `TERMINAL_WAITING_FOR_APPROVAL`. The screen check is needed because focusing a
+  terminal clears the flag while the prompt is still shown. A prompt reported
+  only by a hook, or one no manifest recognises, is not covered after that or at
+  all. Reading and explaining remain allowed so an
+  agent can see why it is blocked without answering the approval for the
+  person.
+- An agent cannot read, type into, kill or explain a terminal outside its own
+  workspace authority (`TERMINAL_WORKSPACE_DENIED`). Remote-model terminal
+  tools apply the same workspace and approval fence, and only their own
+  session-created terminals are cleaned up on interrupt or close.
+
+`explain_terminal_activity` (and the local `TerminalSession.explainActivity()`)
+returns the current activity and source (`hook`, `screen` or `none`), the
+detected agent and foreground process, and the full manifest `explain` object
+(matched rule, version, visibility flags, evaluated rules and region
+evidence).
+
 ## Focus clearing
 
 Client heartbeats include the focused terminal id. When a visible client focuses a terminal with an `attentionReason`, the daemon clears the attention and leaves the terminal idle. Plain idle terminal activity does not contribute to workspace status, so a workspace whose only attention source was that terminal rolls up from `needs_input` or `attention` back to `done`.
@@ -102,9 +172,17 @@ When enabled, Amble installs provider hooks globally:
 
 - Claude hooks are written to `~/.claude/settings.json` (or `CLAUDE_CONFIG_DIR/settings.json` when that override is set).
 - Codex hooks are written to `~/.codex/hooks.json` (or `CODEX_HOME/hooks.json` when that override is set). Codex supports a native `commandWindows`, so each Amble hook includes both POSIX and Windows commands. Non-managed Codex hooks are trust-gated by Codex; users may see Codex's hook review prompt before the hook runs.
+- Grok CLI gets a self-contained plugin-style hooks file at `~/.grok/hooks/paseo-terminal-activity.json` (or `GROK_HOME/hooks/paseo-terminal-activity.json` when `GROK_HOME` is set). Grok merges every `hooks/*.json` in its config directory, so Amble writes only its own file and never edits the user's other Grok hook files; disabling the setting removes it. The file adapts Herdr's Grok hook layout and Amble's `hooks grok <event>` command.
 - OpenCode gets a self-contained plugin at `$XDG_CONFIG_HOME/opencode/plugins/paseo-terminal-activity.js` (or `~/.config/opencode/plugins/paseo-terminal-activity.js` when XDG is unset; `OPENCODE_CONFIG_DIR` still wins when set).
 
 Installation is marker-based/idempotent for config hooks and exact-file/idempotent for the OpenCode plugin. Amble preserves user hooks, removes only its own marker-matched command hooks, and leaves hooks installed across daemon shutdown. Outside an Amble terminal they are inert because the command or plugin is gated on `PASEO_TERMINAL_ID`.
+
+Grok hook mapping (`hooks grok <event>`):
+
+- `UserPromptSubmit`, `PreToolUse`, `PostToolUse` → `running`
+- `PermissionRequest` → `needs-input`
+- `Stop`, `StopFailure`, `SessionEnd` → `idle`
+- `Notification` with `notification_type` `idle_prompt` or `permission_prompt` → `needs-input`
 
 Provider variation lives in `AGENT_HOOK_PROVIDERS`: provider id, installed events, config install metadata, and runtime event-to-activity resolution. The daemon calls `installRegisteredAgentHooks()` once; the CLI calls `resolveHookActivity(provider, event, input)`. Adding a provider should add one provider entry and register it in `AGENT_HOOK_PROVIDERS`, without editing the generic CLI command or daemon bootstrap.
 

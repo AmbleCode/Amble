@@ -7,6 +7,7 @@ import {
   type ChannelPromptInbox,
   type ChannelPromptSurface,
 } from "../../features/chat-agents/channel-prompts/index.js";
+import { DISCORD_APPROVAL_TEXT } from "./approval-text.js";
 
 export const DISCORD_CODE_ACTION = "amble-code";
 export const DISCORD_APPROVE_ACTION = "amble-ok";
@@ -41,9 +42,11 @@ export function createDiscordPromptSurface(options: {
   };
   return {
     capabilities: options.capabilities ?? { code: true, approval: true },
+    showsWhole: DISCORD_APPROVAL_TEXT.shows!,
     async sendText(value) {
       // A plain message before the card; mention syntax is defused so nobody is notified.
-      await options.thread.post(value.replaceAll("@", "@\u200b"));
+      // In a code block: spoilers, links and other markup would hide or change characters.
+      await options.thread.post(DISCORD_APPROVAL_TEXT.literal!(value.replaceAll("@", "@\u200b")));
     },
     async sendCodePrompt({ token, label }) {
       await post(
@@ -65,7 +68,9 @@ export function createDiscordPromptSurface(options: {
         Card({
           title,
           children: [
-            CardText(detail || "The agent is asking to continue."),
+            CardText(
+              detail ? DISCORD_APPROVAL_TEXT.literal!(detail) : "The agent is asking to continue.",
+            ),
             Actions([
               ...(denyOnly
                 ? []

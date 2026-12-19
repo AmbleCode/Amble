@@ -1,7 +1,13 @@
+import type { IdentityColorName } from "@/styles/identity-colors";
+
 /** Desktop-local contract. Never exposed through the remote host protocol. */
+export type BrowserProfileColor = IdentityColorName;
+
 export interface BrowserIdentity {
   id: string;
   name: string;
+  /** Named profiles carry an identity colour; Default and older hosts omit it. */
+  color?: BrowserProfileColor | null;
   partition: string;
   activeTabs: number;
 }
@@ -22,8 +28,8 @@ export interface CookieImportReview {
 export type BrowserProfilesRequest =
   | { action: "list" }
   | { action: "resolve"; profileId: string }
-  | { action: "create"; name: string }
-  | { action: "rename"; profileId: string; name: string }
+  | { action: "create"; name: string; color?: BrowserProfileColor }
+  | { action: "rename"; profileId: string; name: string; color?: BrowserProfileColor }
   | { action: "clone"; profileId: string; name: string; confirmCookiesOnly: true }
   | { action: "delete"; profileId: string; confirm: true }
   | { action: "review-import"; profileId: string }

@@ -2,6 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
 import { botsStandingResources } from "../../../../i18n/resources/bots-standing";
 import { BotAutoReview } from "./auto-review";
 import type { AutoReviewStatus, BotAutoReviewPort } from "./autoreview-model";
@@ -41,6 +42,7 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => {} },
   useTranslation: () => ({
     t: (key: string, values: Record<string, string | number> = {}) => {
       let value: unknown = { botsStanding: botsStandingResources.en };
@@ -50,6 +52,38 @@ vi.mock("react-i18next", () => ({
         String(values[name] ?? name),
       );
     },
+  }),
+}));
+
+vi.mock("@/hooks/use-providers-snapshot", () => ({
+  fetchProvidersSnapshot: async () => ({ entries: [] }),
+  providersSnapshotQueryKey: () => ["providers-snapshot"],
+  providersSnapshotQueryRoot: (serverId: string) => ["providers-snapshot", serverId],
+  refreshAndApplyProvidersSnapshot: async () => undefined,
+  useProvidersSnapshot: () => ({
+    entries: [
+      {
+        provider: "claude",
+        label: "Claude",
+        status: "ready",
+        enabled: true,
+        models: [{ provider: "claude", id: "claude-sonnet-4", label: "Sonnet 4" }],
+      },
+      {
+        provider: "local",
+        label: "Local",
+        status: "ready",
+        enabled: true,
+        models: [{ provider: "local", id: "qwen3", label: "Qwen 3" }],
+      },
+    ],
+    isLoading: false,
+    isFetching: false,
+    isRefreshing: false,
+    supportsSnapshot: true,
+    error: null,
+    refetchIfStale: () => undefined,
+    refresh: async () => undefined,
   }),
 }));
 
@@ -165,7 +199,13 @@ async function mount(port: BotAutoReviewPort | null, width: number) {
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
-  await act(async () => root.render(<BotAutoReview port={port} active />));
+  await act(async () =>
+    root.render(
+      <KeyboardActionDispatcherProvider>
+        <BotAutoReview serverId="host" port={port} active />
+      </KeyboardActionDispatcherProvider>,
+    ),
+  );
   return {
     container,
     unmount: async () => {
@@ -208,8 +248,13 @@ test("turning smart review on records the acknowledgement and shows the on state
   const view = await mount(port, 1440);
   try {
     await vi.waitFor(() => expect(present("auto-review")).toBe(true));
-    await page.getByTestId("auto-review-model").click();
-    await page.getByText("Claude · Sonnet 4").click();
+    expect(present("auto-review-model")).toBe(true);
+    await page.getByTestId("combined-model-selector").click();
+    const modelRow = page.getByTestId("model-row-claude-claude-sonnet-4");
+    if (modelRow.elements().length === 0) {
+      await page.getByTestId("model-provider-claude").click();
+    }
+    await modelRow.click();
     await expect.element(page.getByTestId("auto-review-on-button")).toBeEnabled();
     await page.getByTestId("auto-review-on-button").click();
     await vi.waitFor(() => expect(calls).toContain("enable"));

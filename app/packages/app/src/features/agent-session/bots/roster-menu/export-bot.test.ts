@@ -18,6 +18,7 @@ const dot: Dot = {
   name: "Researcher",
   instructions: "Find sources with token=supersecret123.",
   spaceId: null,
+  avatar: { emoji: "🦉", color: "#2255aa" },
   policy: { research: true, memory: true, connectedApps: false, learning: true },
 };
 
@@ -57,6 +58,8 @@ describe("bot export", () => {
       {
         skills: [{ name: "summarize", content: "Use password=hunter2 when asked." }],
         memory: [{ title: "Style", text: "Api key: abcdef123456" }],
+        runSchedule: { type: "cron", expression: "0 9 * * *", timezone: "UTC" },
+        connections: [{ provider: "github", name: "work" }],
       },
     );
     expect(json).not.toContain("supersecret123");
@@ -64,12 +67,20 @@ describe("bot export", () => {
     expect(json).not.toContain("abcdef123456");
     const pkg = JSON.parse(json) as {
       schema: string;
+      bot: { look?: { avatarEmoji?: string; avatarColor?: string } };
+      schedules: Array<{ name: string; cron: string; timezone?: string }>;
       team: unknown;
       skills: unknown;
-      toolSettings: { policy: { research: boolean } };
+      toolSettings: {
+        policy: { research: boolean };
+        connections: Array<{ provider: string; name?: string }>;
+      };
       memory: unknown;
     };
     expect(pkg.schema).toBe("amble.bot-package/2");
+    expect(pkg.bot.look).toEqual({ avatarEmoji: "🦉", avatarColor: "#2255aa" });
+    expect(pkg.schedules).toEqual([{ name: "Run schedule", cron: "0 9 * * *", timezone: "UTC" }]);
+    expect(pkg.toolSettings.connections).toEqual([{ provider: "github", name: "work" }]);
     expect(pkg.team).toEqual([{ project: "Launch", bots: ["Writer"] }]);
     expect(pkg.skills).toHaveLength(1);
     expect(pkg.toolSettings.policy.research).toBe(true);

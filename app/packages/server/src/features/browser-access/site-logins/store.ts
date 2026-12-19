@@ -14,15 +14,20 @@ import {
   ensurePrivateDirectory,
   writePrivateFileAtomicSync,
 } from "../../../server/private-files.js";
+import { normalizeTotpInput } from "./totp.js";
 
 const LoginSchema = z.object({
   origin: z.string().min(1).max(512),
   username: z.string().min(1).max(512),
   password: z.string().min(1).max(4096),
+  /** Canonical `otpauth://totp/...` value, encrypted with the login. */
+  totpSecret: z.string().min(1).max(512).optional(),
   savedAt: z.string().datetime(),
 });
 export type SavedLogin = z.infer<typeof LoginSchema>;
-export type SavedLoginSummary = Pick<SavedLogin, "origin" | "username" | "savedAt">;
+export type SavedLoginSummary = Pick<SavedLogin, "origin" | "username" | "savedAt"> & {
+  hasTotp: boolean;
+};
 
 /**
  * Host-local encrypted site logins, one owner-only file per origin. Same scheme as the service
@@ -81,8 +86,28 @@ export function createSiteLoginStore(ambleHome: string) {
         return null;
       }
     },
-    write(origin: string, login: { username: string; password: string }, now = new Date()): void {
-      const record = LoginSchema.parse({ origin, ...login, savedAt: now.toISOString() });
+    write(
+      origin: string,
+      login: { username: string; password: string; totpSecret?: string },
+      now = new Date(),
+    ): void {
+      let existing: SavedLogin | null = null;
+      try {
+        existing = decrypt(fileFor(origin));
+      } catch {
+        existing = null;
+      }
+      // A new sign-in can update the password without losing an existing authenticator key.
+      const requested = login.totpSecret === undefined ? existing?.totpSecret : login.totpSecret;
+      const totpSecret = requested ? normalizeTotpInput(requested) : undefined;
+      if (requested && !totpSecret) throw new Error("totp");
+      const record = LoginSchema.parse({
+        origin,
+        username: login.username,
+        password: login.password,
+        ...(totpSecret ? { totpSecret } : {}),
+        savedAt: now.toISOString(),
+      });
       const iv = randomBytes(12);
       const cipher = createCipheriv("aes-256-gcm", key(true), iv);
       cipher.setAAD(aad(digest(origin)));
@@ -110,7 +135,12 @@ export function createSiteLoginStore(ambleHome: string) {
         try {
           const login = decrypt(path.join(directory, name));
           if (login)
-            out.push({ origin: login.origin, username: login.username, savedAt: login.savedAt });
+            out.push({
+              origin: login.origin,
+              username: login.username,
+              savedAt: login.savedAt,
+              hasTotp: Boolean(login.totpSecret),
+            });
         } catch {
           // skip unreadable
         }

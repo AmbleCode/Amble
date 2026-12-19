@@ -72,6 +72,14 @@ import {
   registerSiteLoginTool,
   type SiteLogins,
 } from "../../../features/browser-access/site-logins/index.js";
+import {
+  registerProactiveNudgeTool,
+  type ProactiveNudges,
+} from "../../../features/work-tracking/proactive-nudges/index.js";
+import {
+  registerCheckoutVaultTool,
+  type CheckoutVault,
+} from "../../../features/browser-access/checkout-vault/index.js";
 import { registerApiKeyTools, type ApiKeys } from "../../../features/connections/api-keys/index.js";
 import {
   registerArtifactsTools,
@@ -142,7 +150,9 @@ import {
   assertActorMayChangeMode,
   assertActorMayCreateWith,
   ceilingForNewSchedule,
+  modeStateOfAgent,
 } from "../../../features/agent-session/agent-mode-guard/index.js";
+import { modeRestrictiveness } from "../../../features/routing/amble-routing/index.js";
 import type { ChangeRequestWatches } from "../change-request-watches/index.js";
 import { changeRequestStatusSchema } from "../../../services/change-request-source.js";
 import { registerPluginTools } from "./plugin-tools.js";
@@ -252,6 +262,14 @@ import type { FirstAgentContext } from "../../messages.js";
 import { everyMsToFiveFieldCron } from "@getpaseo/protocol/schedule/cadence";
 import { expandUserPath, isSameOrDescendantPath, resolvePathFromBase } from "../../path-utils.js";
 import type { TerminalManager } from "../../../terminal/terminal-manager.js";
+import {
+  TERMINAL_READ_ONLY_MODE,
+  TERMINAL_VIEWER_READ_ONLY,
+  TERMINAL_WORKSPACE_DENIED,
+  assertTerminalNotWaitingForHumanApproval,
+  assertTerminalWithinAgentWorkspace,
+  type TerminalAuthorityTarget,
+} from "../../../terminal/terminal-authority.js";
 import { encodeTerminalKeyInput } from "@getpaseo/protocol/terminal-key-input";
 import { TerminalInputModeTracker } from "@getpaseo/protocol/terminal-input-mode";
 import type { CreatePaseoWorktreeWorkflowFn } from "../../worktree-session.js";
@@ -317,6 +335,7 @@ import {
   createPaseoWorktreeCommand,
 } from "../../worktree/commands.js";
 import { registerBrowserTools } from "../../browser-tools/tools.js";
+import { registerWorkOnThisComputerTools } from "../../../features/cross-host/work-on-this-computer/index.js";
 import { registerAppBuildToolsInScope } from "../../../features/app-development/app-build/index.js";
 import {
   registerAgentPreviewTools,
@@ -415,6 +434,10 @@ export interface PaseoToolHostDependencies {
   multitaskTaskQueue?: TaskQueueService;
   /** Private sign-in prompt for browser tasks; needs the same browser tools. */
   siteLogins?: Pick<SiteLogins, "request" | "requestCode"> | null;
+  /** Private checkout cards and delivery addresses for browser checkout forms. */
+  checkoutVault?: Pick<CheckoutVault, "request"> | null;
+  /** Prepared nudges shown only after the host's change, quiet-hours and dedupe checks. */
+  proactiveNudges?: Pick<ProactiveNudges, "consider"> | null;
   /** Keys a person types into a private card, written to a dotenv file the agent names. */
   secureKeys?: Pick<SecureKeyEntry, "request" | "startedByLimitedDevice"> | null;
   /** API keys the agent may use without seeing; every call is approved by the owner. */
@@ -479,6 +502,8 @@ export interface PaseoToolHostDependencies {
   agentStorage: AgentStorage;
   terminalManager?: TerminalManager | null;
   agentTerminals?: AgentTerminalTracker;
+  /** Live principal permissions for an agent-scoped caller's stored device owner. */
+  callerPrincipalPermissions?: (principalId: string) => readonly string[];
   getDaemonTcpPort?: () => number | null;
   scheduleService?: ScheduleService | null;
   /**
@@ -529,6 +554,9 @@ export interface PaseoToolHostDependencies {
   // COMPAT(legacyBrowserToolsOption): added in v0.18.2, prefer toolsConfig.groups.browser.
   browserToolsEnabled?: boolean;
   browserToolsBroker?: BrowserToolsBroker | null;
+  workOnThisComputerBroker?:
+    | import("../../../features/cross-host/work-on-this-computer/index.js").CrossHostComputerBroker
+    | null;
   paseoToolPolicy?: ProviderPaseoToolsPolicy;
   paseoHome?: string;
   worktreesRoot?: string;
@@ -1620,6 +1648,79 @@ function createToolCatalog(
     return options.ensureWorkspaceForCreate(resolvedCwd);
   }
 
+  function assertCallerTerminalPermission(
+    caller: NonNullable<ReturnType<typeof resolveCallerAgent>>,
+    permission: "workspace.read" | "workspace.write",
+  ): void {
+    const owner = caller.owner;
+    if (owner?.kind !== "device" || !owner.principalId || !options.callerPrincipalPermissions) {
+      return;
+    }
+    let permissions: readonly string[];
+    try {
+      permissions = options.callerPrincipalPermissions(owner.principalId);
+    } catch {
+      throw new PaseoToolInputError(
+        `${TERMINAL_WORKSPACE_DENIED}: This agent's owner credential is no longer live.`,
+      );
+    }
+    if (!permissions.includes("workspace.read")) {
+      throw new PaseoToolInputError(
+        `${TERMINAL_WORKSPACE_DENIED}: This agent's owner has no terminal workspace authority.`,
+      );
+    }
+    if (permission === "workspace.write" && !permissions.includes("workspace.write")) {
+      throw new PaseoToolInputError(
+        `${TERMINAL_VIEWER_READ_ONLY}: A Viewer may read terminals but cannot type into or manage them.`,
+      );
+    }
+  }
+
+  function assertCallerTerminalWriteMode(
+    caller: NonNullable<ReturnType<typeof resolveCallerAgent>>,
+  ): void {
+    const state = modeStateOfAgent(caller);
+    const modeId = state.currentModeId;
+    if (!modeId) return;
+    const mode = state.modes?.find((entry) => entry.id === modeId);
+    const planning =
+      mode?.permissionTier === "planning" ||
+      modeRestrictiveness({ id: modeId, colorTier: mode?.colorTier }) === 4 ||
+      ["readonly", "planning"].includes(modeId.toLowerCase());
+    if (planning) {
+      throw new PaseoToolInputError(
+        `${TERMINAL_READ_ONLY_MODE}: The caller's permission mode (${modeId}) is read-only; terminal input is not allowed.`,
+      );
+    }
+  }
+
+  async function resolveCallerWorkspaceCwd(caller: {
+    workspaceId?: string | null;
+  }): Promise<string | null> {
+    if (!caller.workspaceId || !options.workspaceRegistry) return null;
+    const workspace = await options.workspaceRegistry.get(caller.workspaceId);
+    return workspace?.cwd ?? null;
+  }
+
+  async function assertTerminalAccessForCaller(
+    terminal: TerminalAuthorityTarget,
+    action: "read" | "write",
+  ): Promise<void> {
+    if (!callerAgentId) return;
+    const caller = resolveCallerAgent();
+    if (!caller) throw new PaseoToolInputError(`Parent agent ${callerAgentId} not found`);
+    assertCallerTerminalPermission(
+      caller,
+      action === "read" ? "workspace.read" : "workspace.write",
+    );
+    if (action === "write") assertCallerTerminalWriteMode(caller);
+    assertTerminalWithinAgentWorkspace({
+      terminal,
+      agent: caller,
+      workspaceCwd: await resolveCallerWorkspaceCwd(caller),
+    });
+  }
+
   function resolveWorkspaceIdForRename(requestedWorkspaceId?: string): string {
     const explicitWorkspaceId = requestedWorkspaceId?.trim();
     if (explicitWorkspaceId) {
@@ -2193,6 +2294,12 @@ function createToolCatalog(
     options.skillAuthoring,
     registerTool,
   );
+  if (options.workOnThisComputerBroker) {
+    registerWorkOnThisComputerTools(registerTool, {
+      broker: options.workOnThisComputerBroker,
+      ...(callerAgentId ? { callerAgentId } : {}),
+    });
+  }
   if (options.browserToolsEnabled && options.browserToolsBroker) {
     registerBrowserTools({
       registerTool,
@@ -2204,6 +2311,14 @@ function createToolCatalog(
       registerSiteLoginTool({
         registerTool,
         service: options.siteLogins,
+        resolveCallerAgent,
+        readTabUrl: createTabUrlReader(options.browserToolsBroker),
+      });
+    }
+    if (options.checkoutVault) {
+      registerCheckoutVaultTool({
+        registerTool,
+        service: options.checkoutVault,
         resolveCallerAgent,
         readTabUrl: createTabUrlReader(options.browserToolsBroker),
       });
@@ -2221,6 +2336,13 @@ function createToolCatalog(
   }
 
   registerSecureKeyToolInScope(options, { registerTool, agents: agentManager, resolveCallerAgent });
+  if (options.proactiveNudges && !options.voiceOnly) {
+    registerProactiveNudgeTool({
+      registerTool,
+      service: options.proactiveNudges,
+      resolveCallerAgent,
+    });
+  }
 
   if (options.keyBroker && !options.voiceOnly) {
     registerApiKeyTools({
@@ -2538,7 +2660,7 @@ function createToolCatalog(
     {
       title: "Create agent",
       description:
-        "Create an agent. Agent-scoped creation defaults to your workspace and creates your subagent asynchronously; omit background. Top-level creation without workspaceId creates a new local workspace and requires explicit provider/model (for example codex/gpt-5.4) and an initial prompt. For a different provider, set settings.modeId from inspect_provider, no freer than your own mode; while this computer's agent protections are on, omitting it or choosing a provider without modes requires an unattended caller. Agent-scoped provider-only calls select that provider's least busy saved helper; omitted provider selects among enabled saved helpers. With no enabled helpers, omitted or same-provider requests inherit your current provider/model. An unknown current model fails rather than guessing. There is no default worker cap. An explicitly saved orchestration.maxConcurrentWorkers (or legacy maxWorkers) bounds active children; parent label lyre.dispatch.max-workers may lower that cap. Honor the user's requested worker count; do not substitute a smaller count. labels[lyre.dispatch.ownership] is a JSON array of {kind: file|worktree|process|port, value: string} checked for active dispatch conflicts. Claims are scheduling metadata, not filesystem permissions. Amble Routing: set provider to amble-routing (optionally amble-routing/<mode>) to start the agent on the saved Amble Routing list, which switches connections when one is limited. Automatic switching: set automaticSwitching true to start on a key or account that fails over to another saved one for the same model service; the two cannot be combined. Do not guess; call list_providers and list_models first if uncertain.",
+        "Create an agent. Agent-scoped creation defaults to your workspace and creates your subagent asynchronously; omit background. Top-level creation without workspaceId creates a new local workspace and requires explicit provider/model (for example codex/gpt-5.4) and an initial prompt. If the owner set an orchestration permission level, the host selects a compatible mode within your ceiling. Otherwise, for a different provider, set settings.modeId from inspect_provider, no freer than your own mode; while this computer's agent protections are on, omitting it or choosing a provider without modes requires an unattended caller. Agent-scoped provider-only calls select that provider's least busy saved helper; omitted provider selects among enabled saved helpers. With no enabled helpers, omitted or same-provider requests inherit your current provider/model. An unknown current model fails rather than guessing. There is no default worker cap. An explicitly saved orchestration.maxConcurrentWorkers (or legacy maxWorkers) bounds active children; parent label lyre.dispatch.max-workers may lower that cap. Honor the user's requested worker count; do not substitute a smaller count. labels[lyre.dispatch.ownership] is a JSON array of {kind: file|worktree|process|port, value: string} checked for active dispatch conflicts. Claims are scheduling metadata, not filesystem permissions. Amble Routing: set provider to amble-routing (optionally amble-routing/<mode>) to start the agent on the saved Amble Routing list, which switches connections when one is limited. Automatic switching: set automaticSwitching true to start on a key or account that fails over to another saved one for the same model service; the two cannot be combined. Do not guess; call list_providers and list_models first if uncertain.",
       inputSchema: createAgentInputSchema,
       outputSchema: {
         agentId: z.string(),
@@ -2651,19 +2773,42 @@ function createToolCatalog(
         onCreated,
       });
       // A routed request is judged on the connection it will really start on.
-      await protect.assertHelperFreedom({
-        provider: resolveRequiredProviderModel(
-          routeMcpCreation({ provider: providerModel }, (strategy) =>
-            agentManager.resolveRoutingStart(strategy),
-          ).input.provider,
-        ).provider,
-        cwd: resolvedArgs.cwd,
-        modeId: parsedArgs.settings?.modeId,
-        inheritedProviderOptions: createConfig?.providerOptions,
-        providerOptions: parsedArgs.settings?.features,
-        inheritFromSameProvider: true,
-      });
+      const workerPermissionLevel =
+        callerAgentId || options.routingEntryOwner
+          ? daemonConfigStore?.get().orchestration?.workerPermissionLevel
+          : undefined;
+      if (!workerPermissionLevel)
+        await protect.assertHelperFreedom({
+          provider: resolveRequiredProviderModel(
+            routeMcpCreation({ provider: providerModel }, (strategy) =>
+              agentManager.resolveRoutingStart(strategy),
+            ).input.provider,
+          ).provider,
+          cwd: resolvedArgs.cwd,
+          modeId: parsedArgs.settings?.modeId,
+          inheritedProviderOptions: createConfig?.providerOptions,
+          providerOptions: parsedArgs.settings?.features,
+          inheritFromSameProvider: true,
+        });
+      const turn =
+        workerPermissionLevel && callerAgentId && !callerContext
+          ? agentManager.getLocalOwnerTurn(callerAgentId)
+          : null;
+      const ownerWorkerTurn =
+        turn &&
+        callerAgentId &&
+        !resolveCallerAgent()?.owner &&
+        !(await agentManager.isHostMetadataProtectedAgent(callerAgentId))
+          ? turn
+          : undefined;
       const commandDependencies = {
+        ...(workerPermissionLevel
+          ? {
+              workerPermissionLevel,
+              assertWorkerFreedom: protect.assertHelperFreedom,
+              ownerWorkerTurn,
+            }
+          : {}),
         agentManager,
         agentStorage,
         finishSubscriptions: options.finishSubscriptions?.(),
@@ -4180,6 +4325,41 @@ function createToolCatalog(
         throw new Error("Terminal manager is not configured");
       }
 
+      if (callerAgentId) {
+        const caller = resolveCallerAgent();
+        if (!caller) throw new PaseoToolInputError(`Parent agent ${callerAgentId} not found`);
+        assertCallerTerminalPermission(caller, "workspace.read");
+        if (all) {
+          throw new PaseoToolInputError(
+            "all is only available to the owner session; agent-scoped calls list their workspace terminals",
+          );
+        }
+        const resolvedCwd = resolveScopedCwd(cwd, { required: true });
+        const workspaceCwd = await resolveCallerWorkspaceCwd(caller);
+        const sessions = await terminalManager.getTerminals(
+          resolvedCwd,
+          caller.workspaceId ? { workspaceId: caller.workspaceId } : undefined,
+        );
+        const terminals = sessions
+          .filter((terminal) => {
+            try {
+              assertTerminalWithinAgentWorkspace({ terminal, agent: caller, workspaceCwd });
+              return true;
+            } catch {
+              return false;
+            }
+          })
+          .map((terminal) => ({
+            id: terminal.id,
+            name: terminal.name,
+            cwd: terminal.cwd,
+          }));
+        return {
+          content: [],
+          structuredContent: ensureValidJson({ terminals }),
+        };
+      }
+
       const terminals = all
         ? (
             await Promise.all(
@@ -4226,6 +4406,12 @@ function createToolCatalog(
         throw new Error("Terminal manager is not configured");
       }
 
+      if (callerAgentId) {
+        const caller = resolveCallerAgent();
+        if (!caller) throw new PaseoToolInputError(`Parent agent ${callerAgentId} not found`);
+        assertCallerTerminalPermission(caller, "workspace.write");
+        assertCallerTerminalWriteMode(caller);
+      }
       const resolvedCwd = resolveScopedCwd(cwd, { required: true });
       const workspaceId = await resolveTerminalWorkspaceId(resolvedCwd);
 
@@ -4271,6 +4457,7 @@ function createToolCatalog(
       if (!terminal) {
         throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
       }
+      await assertTerminalAccessForCaller(terminal, "write");
 
       agentTerminals?.untrack(terminalId);
       if (typeof terminalManager.killTerminalAndWait === "function") {
@@ -4309,9 +4496,11 @@ function createToolCatalog(
         throw new Error("Terminal manager is not configured");
       }
 
-      if (!terminalManager.getTerminal(terminalId)) {
+      const terminal = terminalManager.getTerminal(terminalId);
+      if (!terminal) {
         throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
       }
+      await assertTerminalAccessForCaller(terminal, "read");
 
       const capture = await terminalManager.captureTerminal(terminalId, {
         start: scrollback ? 0 : start,
@@ -4354,6 +4543,11 @@ function createToolCatalog(
       if (!terminal) {
         throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
       }
+      await assertTerminalAccessForCaller(terminal, "write");
+      const live =
+        (await terminalManager.explainTerminalActivity?.(terminalId)) ??
+        terminal.explainActivity?.();
+      assertTerminalNotWaitingForHumanApproval(terminal, live);
 
       terminal.send({
         type: "input",
@@ -4367,6 +4561,41 @@ function createToolCatalog(
       return {
         content: [],
         structuredContent: ensureValidJson({ success: true }),
+      };
+    },
+  );
+
+  registerTool(
+    "explain_terminal_activity",
+    {
+      title: "Explain terminal activity",
+      description:
+        "Explain how a workspace terminal's activity status was detected: current activity and source, detected agent CLI, foreground process, matched screen-manifest rule, manifest version, evaluated rules and screen region evidence. Use when a terminal shows an unexpected working, blocked or idle status.",
+      inputSchema: {
+        terminalId: z.string(),
+      },
+    },
+    async ({ terminalId }) => {
+      if (!terminalManager) {
+        throw new Error("Terminal manager is not configured");
+      }
+      const terminal = terminalManager.getTerminal(terminalId);
+      if (!terminal) {
+        throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
+      }
+      await assertTerminalAccessForCaller(terminal, "read");
+      const explain =
+        (await terminalManager.explainTerminalActivity?.(terminalId)) ??
+        terminal.explainActivity?.() ??
+        null;
+      if (!explain) {
+        throw new PaseoToolInputError(
+          `Terminal ${terminalId} activity explanation is unavailable from this terminal host`,
+        );
+      }
+      return {
+        content: [],
+        structuredContent: ensureValidJson(explain),
       };
     },
   );

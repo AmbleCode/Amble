@@ -26,6 +26,8 @@ const MESSAGES: Record<string, string> = {
   // Admission: the account is not this host's owner.
   OWNER_ACCOUNT_DENIED:
     "This Amble account does not own this computer. Sign in with the account that set it up, or ask someone with Full Access to pair this device.",
+  OWNER_PERMISSIONS_DENIED:
+    "This device cannot change another device's permissions. Use a device that has the Change permissions permission, or change them on the computer.",
   OWNER_ACCOUNT_TIMEOUT: "The account service did not answer. Check your connection and try again.",
   // Admission: host side refused or could not verify the device.
   OWNER_ADMISSION_DENIED:

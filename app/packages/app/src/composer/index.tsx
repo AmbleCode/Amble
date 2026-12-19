@@ -7,6 +7,12 @@ import {
 import { FileFreshnessPanel } from "@/features/file-previews/file-freshness";
 import type { ComposerTextSource } from "./text-source";
 import { ComposerQuotePreview } from "./quote-preview";
+import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
+import { VoiceMessageBar, VoiceMessageButton, useVoiceMessage } from "@/features/voice-messages";
+import { SuggestedRepliesRow, useSuggestedReplies } from "@/features/suggested-replies";
+import { PromptCacheChip } from "@/features/prompt-cache";
+import { DraftGuessesRow, useDraftGuesses } from "@/features/draft-guesses";
+import { findPromptHistoryCompletion, usePromptSuggestion } from "@/features/prompt-suggestions";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { useStore } from "zustand";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
@@ -366,6 +372,20 @@ function resolveGithubSearchEnabled(
   return isGithubPickerOpen && isConnected && cwd.trim().length > 0;
 }
 
+function prepareOutgoingMessage(
+  text: string,
+  composer: ReturnType<typeof useRewindComposerRestore>,
+): { text: string; afterSend: () => void } {
+  if (!composer?.wrapWithQuotes || text.trimStart().startsWith("/")) {
+    return { text, afterSend: () => {} };
+  }
+  const wrapped = composer.wrapWithQuotes(text);
+  return {
+    text: wrapped,
+    afterSend: composer.quotes.length > 0 ? composer.clearQuotes : () => {},
+  };
+}
+
 function resolveCheckoutRemoteUrl(
   checkoutStatus: ReturnType<typeof useCheckoutStatusQuery>["status"],
 ): string | null {
@@ -400,6 +420,7 @@ const EMPTY_AGENT_STATE = {
   totalCostUsd: null,
   sessionMetrics: EMPTY_METRICS,
   model: null,
+  promptCacheWarmUntil: null as number | null | undefined,
 };
 
 function buildAgentStateSelector(serverId: string, agentId: string) {
@@ -418,6 +439,7 @@ function buildAgentStateSelector(serverId: string, agentId: string) {
       totalCostUsd: usage?.totalCostUsd ?? null,
       sessionMetrics: agent.sessionMetrics ?? EMPTY_METRICS,
       model: agent.model ?? null,
+      promptCacheWarmUntil: usage?.promptCacheWarmUntil ?? null,
     };
   };
 }
@@ -1403,6 +1425,7 @@ function ComposerContentImpl({
   const mode = resolveComposerInputMode(inputMode);
   const { t } = useTranslation();
   const client = useHostRuntimeClient(serverId);
+  const quoteComposer = useRewindComposerRestore();
   const isConnected = useHostRuntimeIsConnected(serverId);
   const agentDirectoryStatus = useHostRuntimeAgentDirectoryStatus(serverId);
   const toast = useToast();
@@ -1500,6 +1523,11 @@ function ComposerContentImpl({
     () => textSource.getSnapshot().trim().length > 0,
     () => textSource.getSnapshot().trim().length > 0,
   );
+  const inputDraft = useSyncExternalStore(
+    textSource.subscribe,
+    textSource.getSnapshot,
+    textSource.getSnapshot,
+  );
   const { commands: providerCommands } = useAgentCommandsQuery({
     serverId,
     agentId,
@@ -1560,6 +1588,7 @@ function ComposerContentImpl({
     ],
   );
   const cursor = useMemo(() => createStore<number>(() => 0), []);
+  const caretIndex = useStore(cursor);
   const cursorPublication = useMemo(
     () => new AfterPaintPublication<number>((position) => cursor.setState(position)),
     [cursor],
@@ -2253,6 +2282,94 @@ function ComposerContentImpl({
     ],
   );
 
+  const voiceMessage = useVoiceMessage({
+    serverId,
+    agentId,
+    client,
+    enabled: hasAgent && !readOnly && !isComposerLocked && !isAgentRunning,
+    onSend: async (text, voiceAttachments) => {
+      const draft = textSource.getSnapshot();
+      await sendMessageWithContent(text, voiceAttachments, false);
+      if (draft.trim()) replaceUserInput(draft);
+    },
+  });
+  const promptSuggestionsSupported = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.promptSuggestions === true,
+  );
+  const promptSuggestionsEnabled =
+    appSettings.promptSuggestionsEnabled && promptSuggestionsSupported;
+  const suggestedReplies = useSuggestedReplies({
+    serverId,
+    agentId,
+    enabled: appSettings.suggestedRepliesEnabled && !promptSuggestionsEnabled,
+    client,
+  });
+  const draftGuessesBlocked =
+    isFullscreen ||
+    isComposerLocked ||
+    readOnly ||
+    selectedAttachments.length > 0 ||
+    isAgentRunning;
+  const draftGuesses = useDraftGuesses({
+    serverId,
+    agentId,
+    enabled: appSettings.draftGuessesEnabled,
+    delayMs: appSettings.draftGuessesDelayMs,
+    blocked: draftGuessesBlocked,
+    textSource,
+    client,
+  });
+  const promptSuggestion = usePromptSuggestion({
+    serverId,
+    agentId,
+    enabled: promptSuggestionsEnabled,
+    blocked: draftGuessesBlocked || appSettings.draftGuessesEnabled,
+    client,
+  });
+  const historyCompletion = useMemo(
+    () =>
+      !promptSuggestionsEnabled || draftGuessesBlocked || caretIndex !== inputDraft.length
+        ? null
+        : findPromptHistoryCompletion(
+            inputDraft,
+            selectAgentSentMessages(useSessionStore.getState().sessions[serverId], agentId),
+          ),
+    [agentId, caretIndex, draftGuessesBlocked, inputDraft, promptSuggestionsEnabled, serverId],
+  );
+  const ghostSuggestionText =
+    promptSuggestionsEnabled && !draftGuessesBlocked && inputDraft.length === 0
+      ? promptSuggestion.suggestion
+      : null;
+  const ghostSuffix = ghostSuggestionText ?? historyCompletion;
+  const ghostKind = ghostSuggestionText
+    ? "suggestion"
+    : historyCompletion
+      ? "completion"
+      : undefined;
+  const acceptGhost = useCallback(() => {
+    if (ghostSuggestionText) {
+      promptSuggestion.accept();
+      replaceUserInput(ghostSuggestionText, {
+        start: ghostSuggestionText.length,
+        end: ghostSuggestionText.length,
+      });
+      focusInput();
+      return;
+    }
+    if (historyCompletion && inputDraft) {
+      const completed = inputDraft + historyCompletion;
+      replaceUserInput(completed, { start: completed.length, end: completed.length });
+      focusInput();
+    }
+  }, [
+    focusInput,
+    ghostSuggestionText,
+    historyCompletion,
+    inputDraft,
+    promptSuggestion,
+    replaceUserInput,
+  ]);
+
   // Mode 1 is not a second submission route: it reuses this path with the multitask framing
   // and, when the run chose different helper models, the framing that carries them.
   submitOrchestrationRef.current = (run: OrchestrateLocalRun) => {
@@ -2341,7 +2458,7 @@ function ComposerContentImpl({
     (text: string, outgoingAttachments: ComposerAttachment[]) =>
       tags.intercept({
         text,
-        hasAttachments: outgoingAttachments.length > 0,
+        attachments: outgoingAttachments,
         acceptDraft: captureDraftAcceptance(text, outgoingAttachments),
         setError: setSendError,
         setSending: setIsProcessing,
@@ -2419,7 +2536,9 @@ function ComposerContentImpl({
         void sendMessageWithContent(payload.text, outgoingAttachments, true);
         return;
       }
-      void sendMessageWithContent(payload.text, outgoingAttachments, payload.forceSend);
+      const outgoing = prepareOutgoingMessage(payload.text, quoteComposer);
+      void sendMessageWithContent(outgoing.text, outgoingAttachments, payload.forceSend);
+      outgoing.afterSend();
     },
     [
       isSubmitDisabledByOwner,
@@ -2437,6 +2556,7 @@ function ComposerContentImpl({
       offerSendLater,
       sendLater,
       sendMessageWithContent,
+      quoteComposer,
     ],
   );
 
@@ -2915,6 +3035,13 @@ function ComposerContentImpl({
               disabled={isSubmitLoading}
             />
           ) : null}
+          <VoiceMessageButton
+            controller={voiceMessage}
+            enabled={hasAgent && !readOnly && !isAgentRunning && !isComposerLocked}
+          />
+          {appSettings.promptCacheMark && agentState.promptCacheWarmUntil != null ? (
+            <PromptCacheChip warmUntil={agentState.promptCacheWarmUntil} />
+          ) : null}
           <View style={styles.contextWindowMeterRing}>
             <UsageComposerPill serverId={serverId} agentId={agentId} context={usageContext} />
           </View>
@@ -2933,6 +3060,11 @@ function ComposerContentImpl({
       activeSendBehavior,
       handleSendBehaviorChange,
       isSubmitLoading,
+      voiceMessage,
+      isAgentRunning,
+      isComposerLocked,
+      appSettings.promptCacheMark,
+      agentState.promptCacheWarmUntil,
       t,
     ],
   );
@@ -3079,6 +3211,21 @@ function ComposerContentImpl({
   const handleCommandKeyPress = useCallback(
     (event: ComposerKeyPressEvent) => {
       if (autocompleteRef.current?.onKeyPress(event)) return true;
+      if (ghostSuffix) {
+        if (event.key === "Escape" && ghostSuggestionText) {
+          event.preventDefault();
+          promptSuggestion.dismiss();
+          return true;
+        }
+        const atEnd =
+          event.input.selection.start === event.input.selection.end &&
+          event.input.selection.start === event.input.text.length;
+        if (atEnd && !event.hasModifier && (event.key === "Tab" || event.key === "ArrowRight")) {
+          event.preventDefault();
+          acceptGhost();
+          return true;
+        }
+      }
       if (isPromptSearchShortcut(event)) {
         if (!recentPromptsController.canOpen) return false;
         event.preventDefault();
@@ -3095,8 +3242,12 @@ function ComposerContentImpl({
       return true;
     },
     [
+      acceptGhost,
       agentId,
+      ghostSuggestionText,
+      ghostSuffix,
       openRecentPrompts,
+      promptSuggestion,
       recall,
       recentPromptsController.canOpen,
       replaceUserInput,
@@ -3594,6 +3745,49 @@ function ComposerContentImpl({
                 </AttachmentFrame>
               </View>
             ) : null}
+            <VoiceMessageBar controller={voiceMessage} />
+            {!isFullscreen &&
+            !isComposerLocked &&
+            !readOnly &&
+            !hasText &&
+            selectedAttachments.length === 0 &&
+            !isAgentRunning &&
+            suggestedReplies.replies.length > 0 ? (
+              <SuggestedRepliesRow
+                replies={suggestedReplies.replies}
+                onSend={(reply) => {
+                  suggestedReplies.dismiss();
+                  void sendMessageWithContent(reply, [], false);
+                }}
+                onEdit={(reply) => {
+                  replaceUserInput(reply);
+                  focusInput();
+                  suggestedReplies.dismiss();
+                }}
+              />
+            ) : null}
+            {!draftGuessesBlocked &&
+            (draftGuesses.next.length > 0 || draftGuesses.replies.length > 0) ? (
+              <DraftGuessesRow
+                next={draftGuesses.next}
+                replies={draftGuesses.replies}
+                onAppend={(words) => {
+                  const nextText = `${draftGuesses.draft}${words}`;
+                  replaceUserInput(nextText, { start: nextText.length, end: nextText.length });
+                  focusInput();
+                  draftGuesses.dismiss();
+                }}
+                onSend={(reply) => {
+                  draftGuesses.dismiss();
+                  void sendMessageWithContent(reply, [], false);
+                }}
+                onEdit={(reply) => {
+                  replaceUserInput(reply, { start: reply.length, end: reply.length });
+                  focusInput();
+                  draftGuesses.dismiss();
+                }}
+              />
+            ) : null}
             <ComposerQuotePreview compact={isCompactLayout} />
             {shellConfirmCard}
             {!isFullscreen && shellRun.value ? (
@@ -3633,7 +3827,9 @@ function ComposerContentImpl({
                   value={textSource.getSnapshot()}
                   onChangeText={setUserInput}
                   onSubmit={handleSubmit}
-                  hasExternalContent={hasExternalContent}
+                  hasExternalContent={
+                    hasExternalContent || Boolean(quoteComposer && quoteComposer.quotes.length > 0)
+                  }
                   allowEmptySubmit={allowEmptySubmit}
                   submitButtonAccessibilityLabel={submitButtonAccessibilityLabel}
                   submitButtonTestID={submitButtonTestID}
@@ -3651,6 +3847,14 @@ function ComposerContentImpl({
                   client={client}
                   isReadyForDictation={isDictationReady}
                   placeholder={messagePlaceholder}
+                  ghostSuffix={ghostSuffix ?? undefined}
+                  ghostKind={ghostKind}
+                  onGhostAccept={acceptGhost}
+                  ghostAccessibilityLabel={
+                    ghostKind === "suggestion" && ghostSuffix
+                      ? t("promptSuggestions.acceptLabel", { suggestion: ghostSuffix })
+                      : undefined
+                  }
                   autoFocus={messageInputAutoFocus}
                   autoFocusKey={`${serverId}:${agentId}:${autoFocusKey ?? ""}`}
                   disabled={isSubmitLoading}

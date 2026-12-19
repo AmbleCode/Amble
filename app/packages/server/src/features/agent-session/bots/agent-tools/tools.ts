@@ -400,7 +400,7 @@ export function registerBotsAgentToolsInScope(
       {
         title: "Hand off to another Bot",
         description:
-          "Ask another Bot to do part of the work. Only the target, task and optional constraints are yours to set; the host decides which bots are allowed, the chain depth and per-run limits, and the reply arrives in the addressed bot's own conversation (replyConversationId). Refusals return a typed code and are announced in your conversation; nothing is truncated or retried.",
+          'Ask another Bot to do part of the work. Only the target, task, optional constraints and files you supply are yours to set; the host decides which bots are allowed, the chain depth and per-run limits, and the reply arrives in the addressed bot\'s own conversation (replyConversationId). Pass files you made, such as a report, screenshot or draft, in `attachments`: each needs fileName, mimeType, encoding "text" or "base64", and whole content. Up to 8 accepted image, PDF, Office or text files, 8 MB each and 16 MB total; only bytes you supply are stored on the other Bot\'s message, never a path from your computer. Refusals return a typed code and are announced in your conversation; nothing is truncated or retried.',
         inputSchema: BotHandoffRequestSchema,
       },
       async (raw) => {

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
-import { buildSiteLoginSubmit, parseSiteLoginCredentialsPrompt } from "./site-login";
+import {
+  buildSiteLoginRemember,
+  buildSiteLoginSubmit,
+  parseSiteLoginCredentialsPrompt,
+  parseSiteLoginRememberPrompt,
+} from "./site-login";
 
 function request(step: string, actions = true): AgentPermissionRequest {
   return {
@@ -29,6 +34,8 @@ describe("site login prompt", () => {
       dismiss: { id: "dismiss" },
     });
     expect(parseSiteLoginCredentialsPrompt(request("remember"))).toBeNull();
+    expect(parseSiteLoginRememberPrompt(request("remember"))).toBeNull();
+    expect(parseSiteLoginRememberPrompt(request("credentials"))).toBeNull();
     expect(parseSiteLoginCredentialsPrompt(request("credentials", false))).toBeNull();
     expect(
       parseSiteLoginCredentialsPrompt({ ...request("credentials"), metadata: undefined }),
@@ -42,6 +49,28 @@ describe("site login prompt", () => {
       behavior: "allow",
       selectedActionId: "submit",
       updatedInput: { username: "a@b.co", password: " pw " },
+    });
+  });
+
+  it("recognises the remember step and carries an optional authenticator setup key", () => {
+    const remember = {
+      ...request("remember"),
+      actions: [
+        { id: "remember", label: "Remember", behavior: "allow" as const },
+        { id: "not_now", label: "Not now", behavior: "deny" as const },
+      ],
+    };
+    expect(parseSiteLoginRememberPrompt(remember)).toMatchObject({
+      host: "crm.acme.com",
+      remember: { id: "remember" },
+      notNow: { id: "not_now" },
+    });
+    expect(parseSiteLoginRememberPrompt({ ...remember, actions: [] })).toBeNull();
+    expect(buildSiteLoginRemember({})).toEqual({ behavior: "allow", selectedActionId: "remember" });
+    expect(buildSiteLoginRemember({ totpSecret: "  GEZDGNBVGY3TQOJQ  " })).toEqual({
+      behavior: "allow",
+      selectedActionId: "remember",
+      updatedInput: { totpSecret: "GEZDGNBVGY3TQOJQ" },
     });
   });
 });

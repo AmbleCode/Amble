@@ -36,7 +36,7 @@ vi.mock("@/stores/session-store", () => ({
       sessions: {
         "remote-pc": {
           serverInfo: {
-            permissions: ["access.manage", "daemon.manage"],
+            permissions: ["access.manage", "daemon.manage", "permissions.manage"],
             features: { pairedDeviceManagement: false },
           },
         },

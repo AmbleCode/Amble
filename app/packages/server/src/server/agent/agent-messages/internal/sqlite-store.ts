@@ -11,6 +11,7 @@ import {
   type MoveStoreResult,
   type PersistedQueuedMessage,
   type PromoteStoreResult,
+  type QueuedMessageRetry,
   type QueuedMessageState,
   type QueuedMessageUrgency,
   type WithdrawStoreResult,
@@ -81,6 +82,9 @@ export const agentMessageQueueSchema: SchemaModule = {
       up: (sql) =>
         sql.exec("ALTER TABLE agent_message_queue_items ADD COLUMN routing_entry_blocked INTEGER"),
     },
+    {
+      up: (sql) => sql.exec("ALTER TABLE agent_message_queue_items ADD COLUMN retry_json TEXT"),
+    },
   ],
 };
 
@@ -103,12 +107,13 @@ interface QueueItemRow {
   state: QueuedMessageState;
   dispatch_attempted_at: string | null;
   fingerprint_json: string | null;
+  retry_json: string | null;
 }
 
 const ITEM_COLUMNS =
   "recipient_id, id_json, seq, enqueued_at, text_json, attachments_json, source_json, " +
   "session_mode_json, mode_actor_json, provider_switch_json, unarchive, clear_pending_permissions, urgency, held, " +
-  "state, dispatch_attempted_at, fingerprint_json, routing_entry_blocked";
+  "state, dispatch_attempted_at, fingerprint_json, routing_entry_blocked, retry_json";
 
 function encodeText(value: string): string {
   return JSON.stringify(value);
@@ -172,7 +177,39 @@ function deserializeRow(row: QueueItemRow): PersistedQueuedMessage {
   if (row.fingerprint_json !== null) {
     record.fingerprint = decodeText(row.fingerprint_json);
   }
+  if (row.retry_json !== null) {
+    const retry = decodeRetry(row.retry_json);
+    if (retry) record.retry = retry;
+  }
   return record;
+}
+
+/** A retry state that does not parse reads as none, so a bad value cannot skip a wait or a check. */
+function decodeRetry(value: string): QueuedMessageRetry | undefined {
+  try {
+    const parsed = JSON.parse(value) as {
+      attempt?: unknown;
+      nextAt?: unknown;
+      needsReview?: unknown;
+      refused?: unknown;
+    } | null;
+    if (!parsed || typeof parsed.attempt !== "number" || !Number.isInteger(parsed.attempt))
+      return undefined;
+    if (parsed.attempt < 0) return undefined;
+    const retry: QueuedMessageRetry = { attempt: parsed.attempt };
+    if (typeof parsed.nextAt === "string" && Number.isFinite(Date.parse(parsed.nextAt)))
+      retry.nextAt = parsed.nextAt;
+    if (
+      parsed.needsReview === "attempts_exhausted" ||
+      parsed.needsReview === "acceptance_unclear" ||
+      parsed.needsReview === "approval_needed"
+    )
+      retry.needsReview = parsed.needsReview;
+    if (parsed.refused === true) retry.refused = true;
+    return retry;
+  } catch {
+    return undefined;
+  }
 }
 
 function allocateSequence(input: {
@@ -268,7 +305,7 @@ function insertQueueRow(input: { sql: WriteSql; record: PersistedQueuedMessage }
   const { sql, record } = input;
   sql.run(
     `INSERT INTO agent_message_queue_items (${ITEM_COLUMNS}) ` +
-      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     record.recipientId,
     encodeText(record.id),
     record.seq,
@@ -287,6 +324,7 @@ function insertQueueRow(input: { sql: WriteSql; record: PersistedQueuedMessage }
     null,
     record.fingerprint === undefined ? null : encodeText(record.fingerprint),
     record.routingEntryBlocked ? 1 : 0,
+    null,
   );
 }
 
@@ -454,7 +492,8 @@ export function createSqliteAgentMessageQueueStore(
       assertValidRecipientId(recipientId);
       database.write((sql) => {
         sql.run(
-          "UPDATE agent_message_queue_items SET held = 0 WHERE recipient_id = ? AND held = 1",
+          "UPDATE agent_message_queue_items SET held = 0, retry_json = NULL " +
+            "WHERE recipient_id = ? AND (held = 1 OR retry_json IS NOT NULL)",
           recipientId,
         );
       });
@@ -500,7 +539,7 @@ export function createSqliteAgentMessageQueueStore(
         // dispatching stay in flight untouched while queued items are released.
         sql.run(
           "UPDATE agent_message_queue_items " +
-            "SET held = 0, urgency = ? " +
+            "SET held = 0, urgency = ?, retry_json = NULL " +
             "WHERE recipient_id = ? AND seq <= ? AND state = 'queued'",
           urgency,
           recipientId,
@@ -581,6 +620,29 @@ export function createSqliteAgentMessageQueueStore(
         for (const id of new Set(ids)) {
           sql.run(
             "DELETE FROM agent_message_queue_items WHERE recipient_id = ? AND id_json = ?",
+            recipientId,
+            encodeText(id),
+          );
+        }
+      });
+    },
+
+    async setRetry(
+      recipientId: string,
+      ids: readonly string[],
+      retry: QueuedMessageRetry | null,
+    ): Promise<void> {
+      assertValidRecipientId(recipientId);
+      if (ids.length === 0) {
+        return;
+      }
+      const encoded = retry === null ? null : JSON.stringify(retry);
+      database.write((sql) => {
+        for (const id of new Set(ids)) {
+          sql.run(
+            "UPDATE agent_message_queue_items SET retry_json = ? " +
+              "WHERE recipient_id = ? AND id_json = ? AND state = 'queued'",
+            encoded,
             recipientId,
             encodeText(id),
           );

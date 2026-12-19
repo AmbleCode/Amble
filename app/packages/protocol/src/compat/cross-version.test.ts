@@ -236,6 +236,13 @@ describe("current -> previous release", () => {
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
   const NEW_INBOUND = [
+    // Sent only when the host advertises features.externalBots.
+    "external-bots.request",
+    // COMPAT(crossHostComputer): sent only to a host that advertises features.crossHostComputer.
+    "cross.host.computer.register.request",
+    "cross.host.computer.reply",
+    // Sent only when the host advertises features.agentMarkUnread.
+    "agent.mark_unread.request",
     // Sent only when the host advertises features.agentFormDrafts.
     "agent.form_draft.get.request",
     "agent.form_draft.set.request",
@@ -248,6 +255,13 @@ describe("current -> previous release", () => {
     "checkout.history.write.request",
     "daemon.get_computer_stats.request",
     "daemon.get_reply_costs.request",
+    // COMPAT(botRoom): sent only to a host that advertises features.botRoom.
+    "bot.room.request",
+    // COMPAT(usageHistory): sent only when the host advertises features.usageHistory.
+    "usage.history.get.request",
+    // COMPAT(checkoutVault): sent only to a host that advertises features.checkoutVault.
+    "checkout_vault.list.request",
+    "checkout_vault.forget.request",
     // COMPAT(archiveHeads, workspaceArchiveList): the Archived tab asks only hosts that advertise
     // them (app archived-agents and archived-workspaces).
     "agent.archive.sync.request",
@@ -255,6 +269,9 @@ describe("current -> previous release", () => {
     "workspace.archive.sync.request",
     // COMPAT(agentSetupImport): the client refuses to send it without the feature.
     "agent.setup.scan.request",
+    // COMPAT(botHandoffRecovery): sent only to a host that advertises features.botHandoffRecovery
+    // (client rpc-settings-bot-tools.ts botHandoffRecovery).
+    "bot.handoff-recovery.request",
     // COMPAT(sharedContent): the client sends it only to a host that advertises the feature.
     "preview.access.content.request",
     // Sent only when the host advertises features.teamMemberAccess.
@@ -279,6 +296,8 @@ describe("current -> previous release", () => {
     "agent.queue.sync.request",
     "agent.queue.withdraw.request",
     "api_keys.manage.request",
+    // Sent only when the host advertises features.channelRooms.
+    "channel.agent.rooms.request",
     // COMPAT(computerDesktopPreview): sent only to a host that advertises
     // features.computerDesktopPreview (app agent-desktop-preview).
     "computer.control.preview.request",
@@ -296,21 +315,41 @@ describe("current -> previous release", () => {
     "screen_ask.targets.list.request",
     "workspace.script.tunnel.close.request",
     "workspace.script.tunnel.open.request",
+    // COMPAT(botCostHistory): sent only when the host advertises features.botCostHistory.
+    "bot.cost-history.request",
   ];
   // Replies and pushes follow a request 0.2.3 cannot send, or a queue/tunnel event only a current
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
+    // Answers external-bots.request, which 0.2.3 cannot send.
+    "external-bots.response",
+    // COMPAT(crossHostComputer): sent only to a connection that registered to do the work.
+    "cross.host.computer.register.response",
+    "cross.host.computer.execute",
+    "cross.host.computer.cancel",
+    // Sent only when the host advertises features.agentMarkUnread.
+    "agent.mark_unread.response",
     // Answers to the form draft, chat shell and skill library requests, which 0.2.3 cannot send.
     "agent.form_draft.get.response",
     "agent.form_draft.set.response",
     "agent.shell.run.response",
     "agent.skills.catalog.install.response",
+    // COMPAT(botRoom): answers only a current client's bot.room.request.
+    "bot.room.response",
+    // COMPAT(botHandoffRecovery): answers only a request gated on features.botHandoffRecovery,
+    // which an older client never sends.
+    "bot.handoff-recovery.response",
     // COMPAT(sidebarStatsAndGitHistory): answers to requests an older client never sends.
     "checkout.history.read.response",
     "checkout.history.write.response",
     "daemon.get_computer_stats.response",
     "daemon.get_reply_costs.response",
+    // COMPAT(usageHistory): answers a request an older client never sends.
+    "usage.history.get.response",
+    // COMPAT(checkoutVault): answers to requests an older client never sends.
+    "checkout_vault.list.response",
+    "checkout_vault.forget.response",
     "agent.archive.sync.response",
     "agent.archive.update",
     "agent.setup.scan.response",
@@ -334,6 +373,7 @@ describe("current -> previous release", () => {
     "agent.queue.update",
     "agent.queue.withdraw.response",
     "api_keys.manage.response",
+    "channel.agent.rooms.response",
     "agent.timeline.rewind",
     "computer.control.preview.response",
     "daemon.auth.password.set.response",
@@ -346,6 +386,8 @@ describe("current -> previous release", () => {
     "screen_ask.targets.list.response",
     "workspace.script.tunnel.close.response",
     "workspace.script.tunnel.open.response",
+    // COMPAT(botCostHistory): answers only the request gated on features.botCostHistory.
+    "bot.cost-history.response",
   ];
 
   test("the browser messages differ from the previous release only by device emulation and the press probe", () => {

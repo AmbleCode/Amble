@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { readNotificationSound, saveNotificationSound } from "./choice";
+import {
+  readAgentNotificationSound,
+  readNotificationSound,
+  saveAgentNotificationSound,
+  saveNotificationSound,
+} from "./choice";
 import { TONE_IDS, toneDataUrl } from "./tones";
 
 const stored = new Map<string, string>();
@@ -45,6 +50,30 @@ it("survives storage that throws", () => {
   });
   expect(() => saveNotificationSound("ding")).not.toThrow();
   expect(readNotificationSound()).toBe("system");
+});
+
+it("keeps agent overrides beside the device pick and isolates them by host and agent", () => {
+  saveNotificationSound("bell");
+  saveAgentNotificationSound("host-a", "agent", "marimba");
+  saveAgentNotificationSound("host-a", "other", "system");
+  saveAgentNotificationSound("host-b", "agent", "ding");
+  expect(readNotificationSound()).toBe("bell");
+  expect(readAgentNotificationSound("host-a", "agent")).toBe("marimba");
+  expect(readAgentNotificationSound("host-a", "other")).toBe("system");
+  expect(readAgentNotificationSound("host-b", "agent")).toBe("ding");
+  expect(readAgentNotificationSound("host-a", "missing")).toBeUndefined();
+
+  saveAgentNotificationSound("host-a", "agent", undefined);
+  expect(readAgentNotificationSound("host-a", "agent")).toBeUndefined();
+  expect(readAgentNotificationSound("host-a", "other")).toBe("system");
+});
+
+it("drops malformed agent override records instead of throwing", () => {
+  stored.set("amble-notification-sound-agents-v1", JSON.stringify({ a: "airhorn", b: "chime" }));
+  expect(readAgentNotificationSound("host", "a")).toBeUndefined();
+  expect(readAgentNotificationSound("host", "b")).toBeUndefined();
+  stored.set("amble-notification-sound-agents-v1", "{not json");
+  expect(readAgentNotificationSound("host", "a")).toBeUndefined();
 });
 
 it("synthesizes six different, audible, short WAV files", () => {

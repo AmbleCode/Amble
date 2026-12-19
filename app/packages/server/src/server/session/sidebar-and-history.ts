@@ -1,5 +1,7 @@
+import { USAGE_HISTORY_READ_FAILED } from "@getpaseo/protocol/usage-history";
 import { readComputerStats } from "../../features/diagnostics/computer-stats/index.js";
 import { readReplyCosts } from "../../features/work-tracking/reply-costs/index.js";
+import { readUsageHistorySummary } from "../../features/work-tracking/usage-history/index.js";
 import { runGitHistory } from "../../features/workspaces/git-history/index.js";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
 
@@ -9,6 +11,7 @@ type Request = Extract<
     type:
       | "daemon.get_computer_stats.request"
       | "daemon.get_reply_costs.request"
+      | "usage.history.get.request"
       | "checkout.history.read.request"
       | "checkout.history.write.request";
   }
@@ -53,6 +56,31 @@ export async function handleSidebarAndHistoryRequest(
       host.emit({
         type: "daemon.get_reply_costs.response",
         payload: { requestId, summary: null, error: errorText(error) },
+      });
+    }
+    return;
+  }
+  if (msg.type === "usage.history.get.request") {
+    try {
+      const summary = await readUsageHistorySummary(host.paseoHome, {
+        since: msg.since,
+        until: msg.until,
+        resolution: msg.resolution,
+        timeZone: msg.timeZone,
+        ...(msg.refresh === undefined ? {} : { refresh: msg.refresh }),
+      });
+      host.emit({
+        type: "usage.history.get.response",
+        payload: { requestId, summary, error: null },
+      });
+    } catch (error) {
+      host.emit({
+        type: "usage.history.get.response",
+        payload: {
+          requestId,
+          summary: null,
+          error: `${USAGE_HISTORY_READ_FAILED}: ${errorText(error)}`,
+        },
       });
     }
     return;

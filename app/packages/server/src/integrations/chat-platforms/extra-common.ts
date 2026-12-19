@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
+import { APPROVAL_TEXT, type ApprovalText } from "./approval-text.js";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
 import type {
   ChannelDelivery,
@@ -131,7 +132,7 @@ export function typedApprovalText(card: ApprovalCard): string {
   if (card.denyOnly)
     return `${card.title}
 ${card.detail || "The agent is asking to continue."}
-This request is too long to show in full, so it can only be denied here. Open Amble to review it. To deny, reply "deny ${card.reference}".`;
+This request can only be denied here. Open Amble to review it. To deny, reply "deny ${card.reference}".`;
   const choices = [
     `approve ${card.reference}`,
     ...(card.scopes.includes("session") ? [`approve session ${card.reference}`] : []),
@@ -153,9 +154,14 @@ Reply with one of: ${choices.map((entry) => `"${entry}"`).join(", ")}.`;
  * approvers. A one-time code is never taken this way: typing it into the chat would put it in the
  * conversation, so these platforms offer approvals only (ADR-0195, ADR-0200, ADR-0201).
  */
-export function createTextApprovals(options: ExtraTransportOptions, signal: AbortSignal) {
+export function createTextApprovals(
+  options: ExtraTransportOptions,
+  signal: AbortSignal,
+  rule?: ApprovalText,
+) {
   const prompts = options.prompts;
   const platform = options.connection.platform as ChannelPromptPlatform;
+  const { shows, literal } = rule ?? APPROVAL_TEXT[options.connection.platform];
   const references = new Map<string, string>();
   return {
     /** Returns true when the message was an approval answer and must not reach the agent. */
@@ -191,8 +197,10 @@ export function createTextApprovals(options: ExtraTransportOptions, signal: Abor
       const settlers = new Map<string, (text: string) => Promise<void>>();
       return {
         capabilities: { code: false, approval: true },
+        ...(shows ? { showsWhole: shows } : {}),
         async sendText(value) {
-          await delivery.reply(defuseMentions(value), signal);
+          const safe = defuseMentions(value);
+          await delivery.reply(literal ? literal(safe) : safe, signal);
         },
         async sendApprovalPrompt({ token, title, detail, scopes, denyOnly }) {
           const reference = token.slice(0, 8);
@@ -202,7 +210,7 @@ export function createTextApprovals(options: ExtraTransportOptions, signal: Abor
             token,
             reference,
             title,
-            detail,
+            detail: detail && literal ? literal(detail) : detail,
             scopes,
             denyOnly: denyOnly === true,
           };
@@ -240,14 +248,14 @@ export function createTextApprovals(options: ExtraTransportOptions, signal: Abor
 }
 
 /** Shared transport bookkeeping: state, abort lifetime, tracked background deliveries. */
-export function createLifecycle(options: ExtraTransportOptions) {
+export function createLifecycle(options: ExtraTransportOptions, rule?: ApprovalText) {
   const lifetime = new AbortController();
   const signal = AbortSignal.any([options.signal, lifetime.signal]);
   let closed = false;
   let state: ReturnType<ChannelTransport["status"]>["state"] = "starting";
   let diagnosticCode: string | undefined;
   const background = new Set<Promise<unknown>>();
-  const approvals = createTextApprovals(options, signal);
+  const approvals = createTextApprovals(options, signal, rule);
   const api = {
     signal,
     get closed() {
@@ -371,3 +379,5 @@ export function stripMarkdown(value: string): string {
     .replaceAll(/\n{3,}/gu, "\n\n")
     .trim();
 }
+/** True when {@link stripMarkdown} would take no characters out of this text. */
+export const survivesStripMarkdown = (value: string) => stripMarkdown(value) === value.trim();

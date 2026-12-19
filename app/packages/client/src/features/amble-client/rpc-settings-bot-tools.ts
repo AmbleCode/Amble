@@ -548,6 +548,25 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
   }
 
+  async listCheckoutVault(): Promise<CorrelatedResponsePayload<"checkout_vault.list.response">> {
+    this.requireCheckoutVaultSupport();
+    return this.sendNamespacedCorrelatedSessionRequest<"checkout_vault.list.response">({
+      message: { type: "checkout_vault.list.request" },
+    });
+  }
+
+  async forgetCheckoutVaultItem(input: {
+    kind: "card" | "address";
+    id: string;
+    requestId?: string;
+  }): Promise<CorrelatedResponsePayload<"checkout_vault.forget.response">> {
+    this.requireCheckoutVaultSupport();
+    return this.sendNamespacedCorrelatedSessionRequest<"checkout_vault.forget.response">({
+      requestId: input.requestId,
+      message: { type: "checkout_vault.forget.request", kind: input.kind, id: input.id },
+    });
+  }
+
   async managePasswordManagers(input: {
     action: "status" | "unlock" | "lock" | "set_enabled";
     manager?: "1password" | "bitwarden";
@@ -588,6 +607,12 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     if (this.getLastServerInfoMessage()?.features?.siteLogins !== true) {
       throw new Error("SITE_LOGINS_UNAVAILABLE: Update the host to manage saved sign-ins.");
     }
+  }
+
+  protected requireCheckoutVaultSupport(): void {
+    // COMPAT(checkoutVault): absent on older hosts, which cannot list saved checkout details.
+    if (this.getLastServerInfoMessage()?.features?.checkoutVault === true) return;
+    throw new Error("CHECKOUT_VAULT_UNAVAILABLE: Update the host to manage saved checkout details.");
   }
 
   async openPeerConnection(input: {
@@ -1000,6 +1025,21 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     }) => this.sendSessionMessageStrict({ type: "remote.models.reply", ...input }),
   };
 
+  /** Work on this computer (#16): offer this desktop app to a paired host and answer requests. */
+  readonly crossHostComputer = {
+    register: (input: { computerId: string; label: string }, options?: { signal?: AbortSignal }) =>
+      this.observe(
+        "cross.host.computer.register.response",
+        { type: "cross.host.computer.register.request", ...input },
+        options,
+      ),
+    reply: (input: {
+      subscriptionId: string;
+      operationId: string;
+      result: import("@getpaseo/protocol/cross-host-computer").CrossHostComputerResult;
+    }) => this.sendSessionMessageStrict({ type: "cross.host.computer.reply", ...input }),
+  };
+
   async localModels(
     input: import("@getpaseo/protocol/local-model-catalog").LocalModelCatalogInput,
   ) {
@@ -1175,6 +1215,47 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotRoomTranscriptResultSchema.parse(response.result);
   }
 
+  async botRoom(
+    request: import("@getpaseo/protocol/bot-room").BotRoomRequest,
+  ): Promise<import("@getpaseo/protocol/bot-room").BotRoomResult> {
+    // COMPAT(botRoom): absent/false hosts keep no shared room.
+    if (this.getLastServerInfoMessage()?.features?.botRoom !== true)
+      throw new Error("BOT_ROOM_UNAVAILABLE");
+    const { BotRoomRequestSchema, BotRoomResultSchema } =
+      await import("@getpaseo/protocol/bot-room");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.room.response">({
+      message: {
+        type: "bot.room.request",
+        request: BotRoomRequestSchema.parse(request),
+      },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    if (!response.result) throw new Error("BOT_ROOM_UNAVAILABLE");
+    return BotRoomResultSchema.parse(response.result);
+  }
+
+  async botHandoffRecovery(
+    request: import("@getpaseo/protocol/bot-handoff-recovery").BotHandoffRecoveryRequest,
+  ): Promise<import("@getpaseo/protocol/bot-handoff-recovery").BotHandoffRecoveryResult> {
+    // COMPAT(botHandoffRecovery): absent/false hosts keep no Owner handoff recovery view.
+    if (this.getLastServerInfoMessage()?.features?.botHandoffRecovery !== true)
+      throw new Error("BOT_HANDOFF_RECOVERY_UNAVAILABLE");
+    const { BotHandoffRecoveryRequestSchema, BotHandoffRecoveryResultSchema } =
+      await import("@getpaseo/protocol/bot-handoff-recovery");
+    const response =
+      await this.sendNamespacedCorrelatedSessionRequest<"bot.handoff-recovery.response">({
+        message: {
+          type: "bot.handoff-recovery.request",
+          request: BotHandoffRecoveryRequestSchema.parse(request),
+        },
+        timeout: 30000,
+      });
+    if (response.error) throw new Error(response.error);
+    if (!response.result) throw new Error("BOT_HANDOFF_RECOVERY_UNAVAILABLE");
+    return BotHandoffRecoveryResultSchema.parse(response.result);
+  }
+
   async eventTriggers(
     request: import("@getpaseo/protocol/event-triggers").EventTriggersRequest,
   ): Promise<import("@getpaseo/protocol/event-triggers").EventTriggersResult> {
@@ -1268,6 +1349,27 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
       });
     if (response.error) throw new Error(response.error);
     return BotCheckpointsResultSchema.parse(response.result);
+  }
+
+  async botCostHistory(
+    request: import("@getpaseo/protocol/bot-cost-history").BotCostHistoryRequest,
+  ): Promise<import("@getpaseo/protocol/bot-cost-history").BotCostHistory> {
+    // COMPAT(botCostHistory): absent hosts keep no per-Bot cost history.
+    if (this.getLastServerInfoMessage()?.features?.botCostHistory !== true)
+      throw new Error("BOT_COST_HISTORY_UNAVAILABLE");
+    const { BotCostHistoryRequestSchema, BotCostHistorySchema } =
+      await import("@getpaseo/protocol/bot-cost-history");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.cost-history.response">(
+      {
+        message: {
+          type: "bot.cost-history.request",
+          request: BotCostHistoryRequestSchema.parse(request),
+        },
+        timeout: 30000,
+      },
+    );
+    if (response.error) throw new Error(response.error);
+    return BotCostHistorySchema.parse(response.result);
   }
 
   async botMemorySource(

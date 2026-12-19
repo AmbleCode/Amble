@@ -4,8 +4,9 @@ import { Text, View, type PressableStateCallbackType, type View as ViewType } fr
 import { useBotsStrings, type BotsT } from "../kit/strings";
 import { StatusIcon } from "@/components/status-icon";
 import { PressHighlight } from "@/components/ui/press-highlight";
-import { botsWorkspaceTarget, type DotsData } from "../model";
+import type { DotsData } from "../model";
 import { DotMascot } from "../mascot";
+import { UnreadDot } from "../unread-dot";
 import { botChatLabel } from "../project-board/model";
 import { useBotHeadingFoldStore } from "../project-headings/folded-store";
 import { ProjectHeadingRow, type ProjectHeadingActions } from "../project-headings/heading-row";
@@ -30,7 +31,6 @@ import { FactsRevealed, useRowHighlight } from "./row-highlight";
 export interface RosterHandlers {
   selectDot(id: string): void;
   editDot(id: string): void;
-  viewWorkspace?(id: string): void;
   assignProject?: AssignProject;
   toggleSchedule?(dotId: string, paused: boolean): void;
 }
@@ -40,9 +40,12 @@ interface RosterProps extends RosterHandlers {
   hub: HubSummary;
   facts: ReadonlyMap<string, BotRowFacts>;
   selectedDotId?: string | null;
+  /** Bots whose chat moved on since last seen here. */
+  unreadBotIds?: ReadonlySet<string>;
   /** What a project heading can do; without it headings only fold. */
   headingActions?: ProjectHeadingActions;
 }
+const NO_UNREAD: ReadonlySet<string> = new Set();
 
 /**
  * One drawn pet. A bot in several projects is drawn under each, so a pet's place on screen, not its
@@ -112,6 +115,7 @@ function PetCard({
   slot,
   index,
   selected,
+  unread,
   facts,
   data,
   handlers,
@@ -122,6 +126,7 @@ function PetCard({
   slot: string;
   index: number;
   selected: boolean;
+  unread?: boolean;
   facts?: BotRowFacts;
   data: DotsData;
   handlers: RosterHandlers;
@@ -168,10 +173,11 @@ function PetCard({
         style={style}
         {...keys}
       >
-        <View testID={`bot-status-${dot.id}-${icon ?? "done"}`}>
+        <View testID={`bot-status-${dot.id}-${icon ?? "done"}`} style={rosterStyles.faceWrap}>
           <StatusIcon statusBucket={icon} size={48} backdrop="surface1">
             <DotMascot identity={dot.id} size={48} />
           </StatusIcon>
+          {unread ? <UnreadDot testID={`bot-unread-${dot.id}`} /> : null}
         </View>
         <View style={rosterStyles.cardBody}>
           <Text style={rosterStyles.cardName} numberOfLines={2} ellipsizeMode="tail">
@@ -197,8 +203,6 @@ function PetCard({
         <BotMenu
           dotId={dot.id}
           name={name}
-          canViewWorkspace={Boolean(botsWorkspaceTarget(data, dot))}
-          viewWorkspace={handlers.viewWorkspace}
           editDot={handlers.editDot}
           facts={facts}
           projects={data.projects}
@@ -220,6 +224,7 @@ function GridSection({
   folded,
   bare,
   selectedDotId,
+  unreadBotIds,
   facts,
   data,
   handlers,
@@ -237,6 +242,7 @@ function GridSection({
   /** No heading: the cards sit directly under the section's own title. */
   bare?: boolean;
   selectedDotId?: string | null;
+  unreadBotIds?: ReadonlySet<string>;
   facts: ReadonlyMap<string, BotRowFacts>;
   data: DotsData;
   handlers: RosterHandlers;
@@ -265,6 +271,7 @@ function GridSection({
               slot={slotKey(headingKey, item.dot.id)}
               index={offset + index}
               selected={item.dot.id === selectedDotId}
+              unread={unreadBotIds?.has(item.dot.id) ?? false}
               facts={facts.get(item.dot.id)}
               data={data}
               handlers={handlers}
@@ -326,9 +333,9 @@ export function PetsRoster({
   hub,
   facts,
   selectedDotId,
+  unreadBotIds = NO_UNREAD,
   selectDot,
   editDot,
-  viewWorkspace,
   assignProject,
   toggleSchedule,
   headingActions,
@@ -357,10 +364,10 @@ export function PetsRoster({
   const refs = useRef(new Map<string, ViewType | null>());
   const onKeyDown = useRosterKeys(slots, refs);
   const handlers = useMemo<RosterHandlers>(
-    () => ({ selectDot, editDot, viewWorkspace, assignProject, toggleSchedule }),
-    [selectDot, editDot, viewWorkspace, assignProject, toggleSchedule],
+    () => ({ selectDot, editDot, assignProject, toggleSchedule }),
+    [selectDot, editDot, assignProject, toggleSchedule],
   );
-  const shared = { selectedDotId, facts, data, handlers, refs, onKeyDown };
+  const shared = { selectedDotId, unreadBotIds, facts, data, handlers, refs, onKeyDown };
   const total = hub.needs.length + hub.working.length + hub.ready.length;
   return (
     <View style={rosterStyles.tray} testID="bot-roster">

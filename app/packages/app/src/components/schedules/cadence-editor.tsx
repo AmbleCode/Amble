@@ -22,6 +22,7 @@ import {
   resolveCronPresetId,
   resolveRepeatSelection,
 } from "@/schedules/schedule-cadence-options";
+import { scheduleClockPreview } from "@/features/events-and-schedules/schedules-ux/clock-change";
 import { buildTimeZoneOptions } from "@/schedules/schedule-timezone-options";
 import { getDeviceTimeZone } from "@/utils/device-timezone";
 import { describeCron, formatCadence, validateCron } from "@/utils/schedule-format";
@@ -75,6 +76,26 @@ function buildCronCadence(expression: string, timeZone: string): CronCadence {
   return { type: "cron", expression, timezone: timeZone };
 }
 
+interface CadenceClockPreview {
+  next: string[];
+  clockChange: string | null;
+}
+
+/** The next planned runs and clock change shown under the cadence controls. */
+function previewCadenceClock(input: {
+  expression: string;
+  timeZone: string;
+  unavailable: boolean;
+}): CadenceClockPreview {
+  if (input.unavailable || !input.expression) return { next: [], clockChange: null };
+  const preview = scheduleClockPreview({
+    expression: input.expression,
+    timeZone: input.timeZone,
+    now: new Date(),
+  });
+  return { next: preview.next, clockChange: preview.clockChange };
+}
+
 /**
  * Everything the cadence controls need to render, owned by `useCadenceController`. The sheet
  * renders the Repeat/Time/zone row and its description bar in the main body, then places the raw
@@ -105,6 +126,10 @@ export interface CadenceController {
   cronResetKey: number;
   /** Human description of the stored expression, or null while it is invalid. */
   preview: string | null;
+  /** The next few planned run times in the chosen time zone. */
+  nextRuns: string[];
+  /** What the next clock change does to the schedule, when one falls within the year. */
+  clockChange: string | null;
   /** Blocking message for the current cron expression (from the sheet or local validation). */
   error: string | null;
 }
@@ -162,6 +187,15 @@ export function useCadenceController({
     preview =
       describeCron({ type: "cron", expression: trimmedCron, timezone: timeZone }) ?? trimmedCron;
 
+  const clockPreview = useMemo(
+    () =>
+      previewCadenceClock({
+        expression: trimmedCron,
+        timeZone,
+        unavailable: isReset || Boolean(effectiveError),
+      }),
+    [effectiveError, isReset, timeZone, trimmedCron],
+  );
   const currentCadence = useMemo<CronCadence>(
     () => buildCronCadence(trimmedCron, timeZone),
     [timeZone, trimmedCron],
@@ -286,6 +320,8 @@ export function useCadenceController({
     onCronChange: handleCronChange,
     cronResetKey,
     preview,
+    nextRuns: clockPreview.next,
+    clockChange: clockPreview.clockChange,
     error: isReset ? null : effectiveError,
   };
 }
@@ -382,6 +418,21 @@ export function CadenceFields({
           {summaryText}
         </Text>
       </View>
+
+      {controller.nextRuns.length > 0 || controller.clockChange ? (
+        <View style={styles.previewBar} testID="schedule-cadence-preview">
+          {controller.nextRuns.length > 0 ? (
+            <Text style={styles.previewText} testID="schedule-cadence-next-runs">
+              {`Planned runs: ${controller.nextRuns.join(", ")}`}
+            </Text>
+          ) : null}
+          {controller.clockChange ? (
+            <Text style={styles.previewText} testID="schedule-cadence-clock-change">
+              {`At the clock change: ${controller.clockChange}`}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -473,6 +524,14 @@ const styles = StyleSheet.create((theme) => ({
   },
   summaryIcon: {
     color: theme.colors.foregroundMuted,
+  },
+  previewBar: {
+    gap: theme.spacing[1],
+    paddingHorizontal: theme.spacing[3],
+  },
+  previewText: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
   },
   summaryText: {
     flex: 1,

@@ -79,6 +79,7 @@ const ADMISSION_DENIALS = new Set([
   "PAIRING_REAPPROVAL_REQUIRED",
   "OWNER_ACCESS_LIMIT",
   "OWNER_ACCOUNT_DENIED",
+  "OWNER_PERMISSIONS_DENIED",
   "OWNER_ACCOUNT_TIMEOUT",
   "ACCOUNT_CLIENT_LIMIT",
   "PREVIEW_ACCESS_DENIED",
@@ -409,8 +410,42 @@ export class RemoteOwnerAdmission {
       this.release(socket);
     });
     socket.on("error", () => socket.close(4003, "OWNER_CONNECTION_FAILED"));
+    const approveManaged = async (input: {
+      label: string;
+      toggles?: string[];
+      permissions?: string[];
+    }) => {
+      if (!this.invitationOffer) throw new Error("OWNER_ACCOUNT_DENIED");
+      const invitationOffer = this.invitationOffer();
+      const issued = input.toggles
+        ? this.access.approveLimited({ label: input.label, toggles: input.toggles })
+        : this.access.approve({
+            label: input.label,
+            permissions: input.permissions ?? OWNER_PERMISSIONS,
+          });
+      // The invitation keeps its old shape: the saved record, not the link, carries toggles.
+      const { code, permissions } = issued;
+      await socket.send(
+        JSON.stringify({
+          type: "lyre.owner.managed",
+          action: "approve",
+          invitation: {
+            kind: OWNER_V1_EMIT,
+            code,
+            permissions,
+            offer: invitationOffer,
+          },
+        }),
+      );
+    };
     const manage = async (input: z.infer<typeof OwnerManagementRequestSchema>) => {
       const manager = this.access.requireAccountManager(input.credential);
+      // Handing out or editing a device's permissions is its own authority. A device that
+      // only manages connections or settings must not grant or reduce another device's access.
+      const requirePermissionManagement = () => {
+        if (!manager.permissions.includes("permissions.manage"))
+          throw new Error("OWNER_PERMISSIONS_DENIED");
+      };
       if (input.action === "list") {
         await socket.send(
           JSON.stringify({
@@ -436,7 +471,10 @@ export class RemoteOwnerAdmission {
               if (projectIds) item.projectIds = projectIds;
               if (id === manager.principalId) item.self = true;
               if (input.includeToggles && toggles) item.toggles = toggles;
-              if (input.includePermissions && !principal.viewer) item.permissions = permissions;
+              // The list reports effective permissions (none for a Viewer, the open toggles
+              // for a limited device) whenever an app asks, so it can edit every record
+              // truthfully instead of mistaking a restricted device for Full Access.
+              if (input.includePermissions) item.permissions = permissions;
               if (input.includeConnectedAccounts)
                 item.connectedAccounts = this.access.allowsConnectedAccounts(id);
               if (input.includePairingFacts) {
@@ -483,42 +521,38 @@ export class RemoteOwnerAdmission {
           JSON.stringify({ type: "lyre.owner.managed", action: "desktop-access", ok: true }),
         );
       } else if (input.action === "set-toggles") {
+        requirePermissionManagement();
         this.access.setToggles(input.principalId, input.toggles);
         await socket.send(
           JSON.stringify({ type: "lyre.owner.managed", action: "set-toggles", ok: true }),
         );
       } else if (input.action === "set-permissions") {
+        requirePermissionManagement();
         // A device cannot take device management away from itself: nobody could give it back
         // from there.
         if (
           input.principalId === manager.principalId &&
-          !input.permissions.includes("access.manage")
+          (!input.permissions.includes("access.manage") ||
+            !input.permissions.includes("permissions.manage"))
         )
           throw new Error("OWNER_ACCOUNT_DENIED");
         this.access.setPermissions(input.principalId, input.permissions, input.connectedAccounts);
         await socket.send(
           JSON.stringify({ type: "lyre.owner.managed", action: "set-permissions", ok: true }),
         );
-      } else if (input.action === "approve") {
-        if (!this.invitationOffer) throw new Error("OWNER_ACCOUNT_DENIED");
-        const invitationOffer = this.invitationOffer();
-        const issued = input.toggles
-          ? this.access.approveLimited({ label: input.label, toggles: input.toggles })
-          : this.access.approve({ label: input.label, permissions: OWNER_PERMISSIONS });
-        // The invitation keeps its old shape: the saved record, not the link, carries toggles.
-        const { code, permissions } = issued;
+      } else if (input.action === "permissions") {
+        // The owner set this host can grant a new device. Only advertised to apps that
+        // know `deviceInvitationPermissions`; an older app never asks.
         await socket.send(
           JSON.stringify({
             type: "lyre.owner.managed",
-            action: "approve",
-            invitation: {
-              kind: OWNER_V1_EMIT,
-              code,
-              permissions,
-              offer: invitationOffer,
-            },
+            action: "permissions",
+            permissions: [...OWNER_PERMISSIONS],
           }),
         );
+      } else if (input.action === "approve") {
+        requirePermissionManagement();
+        await approveManaged(input);
       } else {
         if (input.kind === "owner" && input.principalId === manager.principalId)
           throw new Error("OWNER_ACCOUNT_DENIED");
@@ -761,9 +795,15 @@ export class RemoteOwnerAdmission {
       isRemote: true,
       deviceToggles: () => {
         try {
-          return effectiveToggles(this.access.requirePrincipal(principalId).toggles ?? []);
+          const current = this.access.requirePrincipal(principalId);
+          // The owner may change this record while the device stays connected. A record
+          // that was upgraded to a full Owner grant returns null so the session falls
+          // back to the permission set updated by updatePrincipalPermissions(); a Viewer
+          // without toggles stays empty.
+          if (current.toggles) return effectiveToggles(current.toggles);
+          return current.viewer ? effectiveToggles([]) : null;
         } catch {
-          return new Set();
+          return effectiveToggles([]);
         }
       },
     };

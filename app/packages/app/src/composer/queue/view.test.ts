@@ -63,6 +63,7 @@ describe("presentQueue", () => {
         preview: "line one\nline two",
         attachmentLabel: "1 attachment",
         switchLabel: null,
+        retryLabel: null,
         canEdit: true,
         disabled: false,
         movable: true,
@@ -74,6 +75,23 @@ describe("presentQueue", () => {
     const [row] = present([item("a", { providerSwitch: { provider: "codex" } })]).rows;
 
     expect(row).toMatchObject({ switchLabel: "Switches to CODEX" });
+  });
+
+  it("shows when the host will try a failed message again, or why it waits for the person", () => {
+    const nextAt = new Date("2026-12-17T10:00:20.000Z").toISOString();
+    const rows = present([
+      item("retry", { retry: { attempt: 1, nextAt } }),
+      item("exhausted", { retry: { attempt: 3, needsReview: "attempts_exhausted" } }),
+      item("unclear", { retry: { attempt: 0, needsReview: "acceptance_unclear" } }),
+      item("approval", { retry: { attempt: 0, needsReview: "approval_needed" } }),
+    ]).rows;
+
+    expect(rows[0]?.retryLabel).toMatch(/^Tries again at /);
+    expect(rows.slice(1).map((row) => row.retryLabel)).toEqual([
+      "Needs you — couldn't send after 3 tries",
+      "Needs you — couldn't confirm whether it was sent",
+      "Needs you — withdraw it and send again",
+    ]);
   });
 
   it("names the agent that sent a message and does not offer Edit", () => {

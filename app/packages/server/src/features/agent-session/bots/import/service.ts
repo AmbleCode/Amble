@@ -58,6 +58,7 @@ function draftShareFields(pkg: BotImportPackage) {
     ...(pkg.team ? { team: pkg.team } : {}),
     ...(pkg.memory ? { memory: pkg.memory } : {}),
     ...(pkg.toolSettings ? { toolSettings: pkg.toolSettings } : {}),
+    ...(pkg.bot.look ? { look: pkg.bot.look } : {}),
   };
 }
 
@@ -80,10 +81,12 @@ export class BotsImportService {
     if (!parsed.success) throw new BotImportError("BOT_IMPORT_INVALID");
     const pkg = parsed.data;
     const v1 = pkg.schema === "amble.bot-package/1" ? pkg : null;
+    const schedules =
+      pkg.schema === "amble.bot-package/2" ? pkg.schedules ?? [] : v1?.schedules ?? [];
     const draft: BotImportDraft = {
       name: pkg.bot.name,
       instructions: pkg.bot.instructions ?? "",
-      schedules: (v1?.schedules ?? []).map((schedule) => ({
+      schedules: schedules.map((schedule) => ({
         name: schedule.name,
         cron: schedule.cron,
         timezone: schedule.timezone ?? null,
@@ -95,6 +98,7 @@ export class BotsImportService {
       connections: draftConnections(pkg),
       files: [],
       excluded: [],
+      ...(pkg.bot.look ? { look: pkg.bot.look } : {}),
       ...draftShareFields(pkg),
     };
     for (const skill of pkg.skills ?? [])

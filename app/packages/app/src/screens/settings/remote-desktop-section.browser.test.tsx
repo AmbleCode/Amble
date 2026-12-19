@@ -223,11 +223,13 @@ describe("RemoteDesktopSection app browsing", () => {
     await act(async () => {
       root.render(<RemoteDesktopSection serverId="host" />);
     });
-    await act(async () =>
-      container
-        .querySelector<HTMLButtonElement>('[data-testid="remote-desktop-app-add-button"]')
-        ?.click(),
+    const addButton = container.querySelector<HTMLButtonElement>(
+      '[data-testid="remote-desktop-app-add-button"]',
     );
+    expect(addButton?.getAttribute("aria-label")).toBe(
+      "settings.host.remoteDesktop.apps.addTitle",
+    );
+    await act(async () => addButton?.click());
   }
 
   it("fills Target and Label from the browsed app", async () => {

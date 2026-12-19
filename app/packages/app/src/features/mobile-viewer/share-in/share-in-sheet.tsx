@@ -7,12 +7,15 @@ import { Button } from "@/components/ui/button";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { useHosts } from "@/runtime/host-runtime";
 import type { ShareDestination } from "./destinations";
-import type { SharedImage } from "./model";
+import type { SharedDocument, SharedImage } from "./model";
 
 export interface ShareInSheetProps {
   images: readonly SharedImage[];
-  /** A new chat link's text, shown whole before the person picks where it goes. */
-  linkText: string | null;
+  documents: readonly SharedDocument[];
+  /** Shared text or a new chat link's text, shown whole before the person picks where it goes. */
+  text: string | null;
+  /** Whether this came from a new chat link, which has its own headings and errors. */
+  fromLink: boolean;
   /** A new chat link whose text was over the limit: nothing can be continued. */
   linkTooLong: boolean;
   skippedCount: number;
@@ -26,6 +29,16 @@ export interface ShareInSheetProps {
 function Thumb({ uri }: { uri: string }) {
   const source = useMemo(() => ({ uri }), [uri]);
   return <Image source={source} style={styles.thumb} />;
+}
+
+function DocumentName({ document }: { document: SharedDocument }) {
+  return (
+    <View style={styles.document}>
+      <Text style={styles.label} numberOfLines={1}>
+        {document.fileName || document.mimeType}
+      </Text>
+    </View>
+  );
 }
 
 function DestinationRow(props: {
@@ -96,9 +109,19 @@ function DestinationList(props: {
 
 /** Mounted only while a share is waiting. Opening it sends nothing. */
 export function ShareInSheet(props: ShareInSheetProps) {
-  const { images, linkText, linkTooLong, skippedCount, destinations, busy, failed } = props;
+  const {
+    images,
+    documents,
+    text,
+    fromLink,
+    linkTooLong,
+    skippedCount,
+    destinations,
+    busy,
+    failed,
+  } = props;
   const { onChoose, onClose } = props;
-  const fromLink = images.length === 0;
+  const attachmentCount = images.length + documents.length;
   const { t } = useTranslation();
   const header = useMemo(
     () => ({ title: t(fromLink ? "shareIn.linkTitle" : "shareIn.title") }),
@@ -118,11 +141,14 @@ export function ShareInSheet(props: ShareInSheetProps) {
           {images.map((image) => (
             <Thumb key={image.uri} uri={image.uri} />
           ))}
+          {documents.map((document) => (
+            <DocumentName key={`${document.uri}-${document.fileName ?? ""}`} document={document} />
+          ))}
         </View>
-        {linkText !== null ? (
+        {text !== null ? (
           <ScrollView style={styles.linkText} testID="share-in-link-text">
             <Text style={styles.label} selectable>
-              {linkText}
+              {text}
             </Text>
           </ScrollView>
         ) : null}
@@ -130,7 +156,9 @@ export function ShareInSheet(props: ShareInSheetProps) {
           <Text style={styles.error}>{t("shareIn.linkTooLong")}</Text>
         ) : (
           <Text style={styles.body}>
-            {fromLink ? t("shareIn.linkIntro") : t("shareIn.intro", { count: images.length })}
+            {fromLink || attachmentCount === 0
+              ? t("shareIn.linkIntro")
+              : t("shareIn.intro", { count: attachmentCount })}
           </Text>
         )}
         {skippedCount > 0 ? (
@@ -160,6 +188,14 @@ const styles = StyleSheet.create((theme) => ({
   content: { gap: theme.spacing[4] },
   thumbs: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   thumb: { width: 72, height: 72, borderRadius: theme.borderRadius.md },
+  document: {
+    maxWidth: 180,
+    minHeight: 40,
+    justifyContent: "center",
+    backgroundColor: theme.colors.surface2,
+    borderRadius: theme.borderRadius.md,
+    paddingHorizontal: theme.spacing[3],
+  },
   list: { gap: theme.spacing[2] },
   linkText: {
     maxHeight: 200,

@@ -217,6 +217,17 @@ final class WatchProblemLog {
     save()
   }
 
+  /// Removes every event of one kind, leaving the rest of the log as it was.
+  func clear(kind: String) {
+    entries.removeAll { entry in
+      guard
+        let event = try? JSONDecoder().decode(WatchProblemEvent.self, from: Data(entry.line.utf8))
+      else { return false }
+      return event.kind == kind
+    }
+    save()
+  }
+
   private func trim() {
     var bytes = entries.reduce(0) { $0 + $1.line.utf8.count + 1 }
     var dropped = 0

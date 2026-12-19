@@ -5,9 +5,11 @@ import {
   RESERVED_SERVER_NAME,
   SAVED_SECRET_PLACEHOLDER,
   createSecretDraft,
+  diffMcpServerLaunch,
   draftFromSummary,
   emptyMcpServerDraft,
   parseArgumentLines,
+  parseToolPatterns,
   validateMcpServerDraft,
   validateRemoteUrl,
   type McpServerDraft,
@@ -42,7 +44,12 @@ describe("parseArgumentLines", () => {
 describe("validateMcpServerDraft", () => {
   test("a complete local draft produces a stdio config", () => {
     const result = validateMcpServerDraft(
-      validLocal({ argsText: "-y\nserver-github", alwaysLoad: true }),
+      validLocal({
+        argsText: "-y\nserver-github",
+        alwaysLoad: true,
+        toolFilterInclude: "search_*\nread_file\nsearch_*",
+        toolFilterExclude: "delete_*",
+      }),
     );
 
     expect(result.config).toEqual({
@@ -50,8 +57,26 @@ describe("validateMcpServerDraft", () => {
       command: "npx",
       args: ["-y", "server-github"],
       alwaysLoad: true,
+      toolFilter: { include: ["search_*", "read_file"], exclude: ["delete_*"] },
     });
     expect(result.firstUnmet).toBeNull();
+  });
+
+  test("tool filter patterns must be short and free of whitespace, at most 64 per list", () => {
+    expect(parseToolPatterns("  search_* \n\nsearch_* \nread_file ")).toEqual([
+      "search_*",
+      "read_file",
+    ]);
+    expect(
+      validateMcpServerDraft(validLocal({ toolFilterInclude: "bad pattern" })).firstUnmet,
+    ).toEqual({
+      field: "toolFilter",
+      code: "toolFilterInvalid",
+    });
+    expect(
+      validateMcpServerDraft(validLocal({ toolFilterExclude: Array(65).fill("tool").join("\n") }))
+        .firstUnmet,
+    ).toEqual({ field: "toolFilter", code: "toolFilterInvalid" });
   });
 
   test("a complete remote draft produces an http config with headers", () => {
@@ -188,6 +213,20 @@ describe("draftFromSummary", () => {
     headerNames: [],
   };
 
+  test("saved tool filters reopen and round-trip", () => {
+    const withFilter = {
+      ...localSummary,
+      toolFilter: { include: ["search_*"], exclude: ["delete_*"] },
+    };
+    const draftState = draftFromSummary(withFilter);
+    expect(draftState.toolFilterInclude).toBe("search_*");
+    expect(draftState.toolFilterExclude).toBe("delete_*");
+    expect(draftState.advancedOpen).toBe(true);
+    expect(validateMcpServerDraft(draftState).config).toMatchObject({
+      toolFilter: { include: ["search_*"], exclude: ["delete_*"] },
+    });
+  });
+
   test("a saved local server reopens with its command and arguments split apart", () => {
     const result = draftFromSummary(localSummary);
 
@@ -236,5 +275,55 @@ describe("draftFromSummary", () => {
       args: ["-y", "server-github"],
       env: { GITHUB_TOKEN: SAVED_SECRET_PLACEHOLDER },
     });
+  });
+});
+
+describe("diffMcpServerLaunch", () => {
+  const previous = {
+    name: "github",
+    transport: "stdio" as const,
+    command: "npx -y old",
+    host: null,
+    url: null,
+    alwaysLoad: false,
+    envNames: ["TOKEN"],
+    headerNames: [],
+  };
+
+  test("names changed launch fields and lists secret edits without values", () => {
+    const diff = diffMcpServerLaunch(previous, {
+      type: "stdio",
+      command: "npx",
+      args: ["-y", "new"],
+      env: { TOKEN: "new-secret", EXTRA: SAVED_SECRET_PLACEHOLDER },
+      alwaysLoad: true,
+      toolFilter: { include: ["read_*"] },
+    });
+    expect(diff.changed).toBe(true);
+    expect(diff.changes).toEqual(
+      expect.arrayContaining([
+        { kind: "command", before: "npx -y old", after: "npx -y new" },
+        { kind: "alwaysLoad", before: false, after: true },
+        {
+          kind: "toolFilter",
+          before: "",
+          after: "include read_*",
+        },
+        { kind: "secret", field: "env", action: "replace", name: "TOKEN" },
+        { kind: "secret", field: "env", action: "add", name: "EXTRA" },
+      ]),
+    );
+    expect(JSON.stringify(diff)).not.toContain("new-secret");
+  });
+
+  test("an unchanged edit has no diff", () => {
+    expect(
+      diffMcpServerLaunch(previous, {
+        type: "stdio",
+        command: "npx",
+        args: ["-y", "old"],
+        env: { TOKEN: SAVED_SECRET_PLACEHOLDER },
+      }).changed,
+    ).toBe(false);
   });
 });

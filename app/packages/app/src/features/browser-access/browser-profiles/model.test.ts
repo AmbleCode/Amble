@@ -186,6 +186,44 @@ describe("browser identity switching and form lifetime", () => {
     );
     model.close();
   });
+  it("includes the chosen identity colour in create and rename requests", async () => {
+    const requests: BrowserProfilesRequest[] = [];
+    const api: BrowserProfilesBridge = {
+      request: async (input) => {
+        requests.push(input);
+        if (input.action === "list")
+          return { ok: true, data: { kind: "profiles", profiles: [profile] } };
+        if (input.action === "create")
+          return {
+            ok: true,
+            data: {
+              kind: "profile",
+              profile: { ...profile, id: "created", name: input.name, color: input.color },
+            },
+          };
+        return success;
+      },
+    };
+    const model = openBrowserProfilesForm(api, profile.id);
+    await model.refresh();
+    model.setName("Coloured");
+    model.setColor("emerald");
+    await model.create();
+    model.selectProfile(profile.id);
+    model.setName("Renamed");
+    model.setColor("blue");
+    await model.rename();
+    expect(requests.find((request) => request.action === "create")).toMatchObject({
+      name: "Coloured",
+      color: "emerald",
+    });
+    expect(requests.find((request) => request.action === "rename")).toMatchObject({
+      profileId: profile.id,
+      name: "Renamed",
+      color: "blue",
+    });
+    model.close();
+  });
   it("names the source profile and the new profile in the clone confirmation", async () => {
     const api: BrowserProfilesBridge = {
       request: async (input: BrowserProfilesRequest) =>

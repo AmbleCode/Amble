@@ -5,6 +5,10 @@ import { isFdroidBuild } from "@/constants/build-profile";
 import { selectActivityItems } from "@/features/navigation/activity/badge-source/index";
 import { getHostRuntimeStore, useHosts } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
+import {
+  readBotsRoomsBadgeCount,
+  subscribeBotsRoomsBadge,
+} from "@/features/agent-session/bots/use-bots-unread";
 import { createAppBadgeController, type AppBadgeSources } from "./controller";
 import type { DeliveredNotification } from "./model";
 import { useAppBadgeStore } from "./store";
@@ -36,7 +40,7 @@ function phoneSources(): AppBadgeSources {
     readItems: () => selectActivityItems(useSessionStore.getState().sessions),
     readDelivered: async () =>
       (await Notifications.getPresentedNotificationsAsync()).map(toDelivered),
-    show: (count) => Notifications.setBadgeCountAsync(count),
+    show: (count) => Notifications.setBadgeCountAsync(count + readBotsRoomsBadgeCount()),
   };
 }
 
@@ -77,6 +81,7 @@ export function useAppIconBadge(): void {
         if (state.mode !== previous.mode) controller.reapply();
       }),
       useAppBadgeStore.persist.onFinishHydration(() => controller.reapply()),
+      subscribeBotsRoomsBadge(() => controller.schedule()),
     ];
     // While the app was away a push may have set the number, so set it again on return.
     const appState = AppState.addEventListener("change", () => controller.reapply());

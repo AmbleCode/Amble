@@ -433,6 +433,8 @@ export interface DaemonServerInfo {
   cloudComputer?: ServerInfoStatusPayload["cloudComputer"];
   /** Present only after the host replaced an unreadable database; shown once until dismissed. */
   recoveredDatabase?: ServerInfoStatusPayload["recoveredDatabase"];
+  /** Chats that were working when the host last stopped; shown once until dismissed. */
+  restartRecovery?: ServerInfoStatusPayload["restartRecovery"];
   /** Display-only host OS, or null/absent when the daemon did not report one. */
   platform?: ServerInfoStatusPayload["platform"];
 }
@@ -461,6 +463,7 @@ export function toDaemonServerInfo(serverInfo: ServerInfoStatusPayload): DaemonS
     ...(serverInfo.hostTier ? { hostTier: serverInfo.hostTier } : {}),
     ...(serverInfo.cloudComputer ? { cloudComputer: serverInfo.cloudComputer } : {}),
     ...(serverInfo.recoveredDatabase ? { recoveredDatabase: serverInfo.recoveredDatabase } : {}),
+    ...(serverInfo.restartRecovery ? { restartRecovery: serverInfo.restartRecovery } : {}),
   };
 }
 
@@ -1032,6 +1035,7 @@ function isSessionServerInfoUnchanged(input: {
   nextPlatform: ServerInfoStatusPayload["platform"];
   nextCloudComputer: ServerInfoStatusPayload["cloudComputer"];
   nextRecoveredDatabase: ServerInfoStatusPayload["recoveredDatabase"];
+  nextRestartRecovery: ServerInfoStatusPayload["restartRecovery"];
   nextServerId: string;
 }): boolean {
   const { currentServerInfo, nextCapabilities, nextFeatures, nextPermissions, nextPlatform } =
@@ -1071,6 +1075,7 @@ function buildSessionServerInfo(
     ...(input.nextPlatform ? { platform: input.nextPlatform } : {}),
     ...(input.nextCloudComputer ? { cloudComputer: input.nextCloudComputer } : {}),
     ...(input.nextRecoveredDatabase ? { recoveredDatabase: input.nextRecoveredDatabase } : {}),
+    ...(input.nextRestartRecovery ? { restartRecovery: input.nextRestartRecovery } : {}),
   };
 }
 
@@ -1083,6 +1088,7 @@ function isServerInfoIdentityUnchanged(input: {
   nextHostTier: ServerInfoStatusPayload["hostTier"];
   nextCloudComputer: ServerInfoStatusPayload["cloudComputer"];
   nextRecoveredDatabase: ServerInfoStatusPayload["recoveredDatabase"];
+  nextRestartRecovery: ServerInfoStatusPayload["restartRecovery"];
   nextServerId: string;
 }): boolean {
   const { currentServerInfo } = input;
@@ -1102,12 +1108,15 @@ function areServerInfoNoticesUnchanged(input: {
   currentServerInfo: SessionState["serverInfo"] | undefined;
   nextCloudComputer: ServerInfoStatusPayload["cloudComputer"];
   nextRecoveredDatabase: ServerInfoStatusPayload["recoveredDatabase"];
+  nextRestartRecovery: ServerInfoStatusPayload["restartRecovery"];
 }): boolean {
-  const { currentServerInfo, nextCloudComputer, nextRecoveredDatabase } = input;
+  const { currentServerInfo, nextCloudComputer, nextRecoveredDatabase, nextRestartRecovery } =
+    input;
   return (
     currentServerInfo?.cloudComputer?.id === nextCloudComputer?.id &&
     currentServerInfo?.cloudComputer?.name === nextCloudComputer?.name &&
-    currentServerInfo?.recoveredDatabase?.recoveredAt === nextRecoveredDatabase?.recoveredAt
+    currentServerInfo?.recoveredDatabase?.recoveredAt === nextRecoveredDatabase?.recoveredAt &&
+    currentServerInfo?.restartRecovery?.recoveredAt === nextRestartRecovery?.recoveredAt
   );
 }
 
@@ -1256,6 +1265,7 @@ export const useSessionStore = create<SessionStore>()(
           const nextPlatform = info.platform ?? null;
           const nextCloudComputer = info.cloudComputer;
           const nextRecoveredDatabase = info.recoveredDatabase;
+          const nextRestartRecovery = info.restartRecovery;
 
           if (
             isSessionServerInfoUnchanged({
@@ -1274,6 +1284,7 @@ export const useSessionStore = create<SessionStore>()(
               nextPlatform,
               nextCloudComputer,
               nextRecoveredDatabase,
+              nextRestartRecovery,
               nextServerId: info.serverId,
             })
           ) {
@@ -1302,6 +1313,7 @@ export const useSessionStore = create<SessionStore>()(
                   nextPlatform,
                   nextCloudComputer,
                   nextRecoveredDatabase,
+                  nextRestartRecovery,
                 }),
               },
             },

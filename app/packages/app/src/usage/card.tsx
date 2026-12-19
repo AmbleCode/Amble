@@ -278,8 +278,8 @@ function CardWindowBar({
 }) {
   const { t } = useTranslation();
   const pin = useMemo(
-    () => ({ sourceId: entry.sourceId, windowId: window.id }),
-    [entry.sourceId, window.id],
+    () => ({ sourceId: entry.sourceId, reportId: entry.id, windowId: window.id }),
+    [entry.id, entry.sourceId, window.id],
   );
   const { togglePin } = display;
   const toggle = useCallback(() => togglePin(pin), [pin, togglePin]);

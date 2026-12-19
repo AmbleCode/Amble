@@ -4,7 +4,8 @@
 // conversation exists, it is the canonical agent panel with the app's queue, Stop and transcript.
 // The chat body, drafts, creation, recovery and host authority keep their existing owners.
 import { BotsBrowserPanelContext } from "../browser-panel";
-import { ArrowLeft, MonitorPlay, PanelRight, Plus } from "lucide-react-native";
+import { ArrowLeft, Ellipsis, FolderOpen, MonitorPlay, PanelRight, Plus } from "lucide-react-native";
+import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
@@ -60,12 +61,14 @@ import { useChatBuckets } from "./use-agent-buckets";
 import { resolveDotComputerServerId } from "../computer/resolve-computer";
 import type { FrameWidth } from "./frame-model";
 import { ChatHeaderTools, useChatExport } from "./chat-tools";
-import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { coordinatedProject } from "../project-board/model";
+import type { BotsCompanionRequest } from "../computer/companion-view";
 
 const BACK = buttonGlyph(ArrowLeft);
 const WatchIcon = buttonGlyph(MonitorPlay);
+const FilesIcon = buttonGlyph(FolderOpen);
 const SettingsIcon = buttonGlyph(PanelRight);
+const MoreIcon = buttonGlyph(Ellipsis);
 
 /** The Bot's face in the header, with the agent chats' status icon on it. */
 function ChatFace({ dot, status }: { dot: Dot; status: BotStatus }) {
@@ -129,12 +132,14 @@ function botName(dot: Dot, fallback: string): string {
 const WATCH_STATES = { open: { expanded: true }, closed: { expanded: false } } as const;
 
 /**
- * The Bot's computer beside its chat: whether the pane is open, whether the Bot has a browser to
- * show, and the toggle. It needs a chat that has started; the pane says what is missing.
+ * The Bot's companion pane beside its chat: Computer (screen/browser and terminal) or workspace
+ * Files. It needs a chat that has started for the computer and a workspace for Files; the pane
+ * says what is missing.
  */
-function useWatchComputer(data: DotsData, dot: Dot, selection: BotsConversationSelection | null) {
+function useChatCompanion(data: DotsData, dot: Dot, selection: BotsConversationSelection | null) {
   const view = useBotsBrowserView(selection);
   const started = selection?.target?.kind === "agent";
+  const hasWorkspace = Boolean(selection?.workspaceId);
   const found = selection
     ? findAgentBrowser(dot.id, agentBrowserPorts(dot.id, selection.draftId)) !== null
     : false;
@@ -151,14 +156,25 @@ function useWatchComputer(data: DotsData, dot: Dot, selection: BotsConversationS
       true,
     );
   }, [dot.id, selection, view]);
+  const toggleFiles = useCallback(() => {
+    if (!hasWorkspace) return;
+    view.toggleFiles(dot.id);
+  }, [dot.id, hasWorkspace, view]);
   return {
+    companion: view.view,
     open: view.open,
-    close: view.close,
-    show: view.show,
+    filesOpen: view.filesOpen,
+    openView: view.openView,
+    setTab: view.setTab,
     started,
+    hasWorkspace,
     hasBrowser,
     toggle,
+    toggleFiles,
+    close: view.close,
+    show: view.show,
     state: view.open ? WATCH_STATES.open : WATCH_STATES.closed,
+    filesState: view.filesOpen ? WATCH_STATES.open : WATCH_STATES.closed,
   };
 }
 
@@ -323,15 +339,48 @@ export type BotsChatRequest =
   /** Shows the Bot's empty start composer; nothing is sent. */
   | { key: string; action: "new" };
 
+/** The chat header's companion toggles: Computer (screen/browser and terminal) and Files. */
+function ChatCompanionButtons({ watch }: { watch: ReturnType<typeof useChatCompanion> }) {
+  const { t } = useBotsStrings();
+  return (
+    <>
+      {watch.started ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          leftIcon={WatchIcon}
+          onPress={watch.toggle}
+          accessibilityLabel={watch.open ? t("Hide computer view") : t("Watch computer")}
+          accessibilityState={watch.state}
+          testID="bots-next-chat-watch"
+        />
+      ) : null}
+      {watch.hasWorkspace ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          leftIcon={FilesIcon}
+          onPress={watch.toggleFiles}
+          accessibilityLabel={watch.filesOpen ? t("Hide files") : t("Files")}
+          accessibilityState={watch.filesState}
+          testID="bots-next-chat-files"
+        />
+      ) : null}
+    </>
+  );
+}
+
 /** Call, on the chat shown here; the start composer has no chat to call yet. */
 function ChatCallButton({
   dot,
   selection,
   size,
+  hideLabel = false,
 }: {
   dot: Dot;
   selection: BotsConversationSelection | null;
   size: FrameWidth;
+  hideLabel?: boolean;
 }) {
   const { t } = useBotsStrings();
   return (
@@ -339,7 +388,7 @@ function ChatCallButton({
       dot={dot}
       serverId={selection?.serverId ?? ""}
       agentId={selection?.target?.kind === "agent" ? selection.target.agentId : null}
-      label={size === "compact" ? null : t("Call")}
+      label={size === "compact" || hideLabel ? null : t("Call")}
       testID="bots-next-chat-call"
     />
   );
@@ -369,6 +418,9 @@ export interface BotsChatProps {
   /** Text Home asked to place in this Bot's composer, once, unsent. */
   textRequest?: { key: string; text: string };
   onTextRequestApplied?(key: string): void;
+  /** A companion view the Bot panel's settings asked the chat to show beside it. */
+  companionRequest?: BotsCompanionRequest;
+  onCompanionRequestApplied?(key: string): void;
 }
 
 /** What the shown chat adds around itself: its export, and what a project's Coordinator changes. */
@@ -378,12 +430,14 @@ function useChatExtras({
   selection,
   showBotPanel,
   setSelection,
+  hideExportLabel,
 }: {
   data: DotsData;
   dot: Dot;
   selection: BotsConversationSelection | null;
   showBotPanel: BotsChatProps["showBotPanel"];
   setSelection(next: BotsConversationSelection): void;
+  hideExportLabel?: boolean;
 }) {
   const linkedChat = selection ? linkedChatOf(data, selection) : null;
   const showChat = useCallback(
@@ -399,22 +453,11 @@ function useChatExtras({
     chat: linkedChat,
     showBotPanel,
     openChat: showChat,
+    hideExportLabel,
   });
   // A Coordinator's model is the project's, not picked per chat.
   const coordinator = Boolean(coordinatedProject(data, dot.id));
   const coordinated = coordinator && selection?.target?.kind === "agent";
-  const openSupportingWorkspace = useCallback(
-    (open: () => void) => {
-      if (!selection?.workspaceId) return;
-      const { serverId, workspaceId } = selection;
-      void repository.flush().then(() => {
-        open();
-        navigateToWorkspace({ serverId, workspaceId, preserveFocusedTab: true });
-        return undefined;
-      });
-    },
-    [selection],
-  );
   const move = useChatComputerMove({
     data,
     dot,
@@ -424,7 +467,7 @@ function useChatExtras({
     enabled: !coordinator,
     showChat,
   });
-  return { linkedChat, chatExport, coordinator, coordinated, openSupportingWorkspace, move };
+  return { linkedChat, chatExport, coordinator, coordinated, move };
 }
 
 /**
@@ -446,8 +489,11 @@ export function BotsChat({
   onShownChat,
   textRequest,
   onTextRequestApplied,
+  companionRequest,
+  onCompanionRequestApplied,
 }: BotsChatProps) {
   const { t } = useBotsStrings();
+  const [moreOpen, setMoreOpen] = useState(false);
   const [selection, setSelection] = useState<BotsConversationSelection | null>(() =>
     selectionOf(data, dot.id),
   );
@@ -524,9 +570,19 @@ export function BotsChat({
     (group?: SpecialistSettingsGroup) => showBotPanel(dot.id, group),
     [dot.id, showBotPanel],
   );
-  // Watch: the Bot's computer (its screen, terminal and what it did) beside this chat, inside
-  // this chat.
-  const watch = useWatchComputer(data, dot, selection);
+  // Watch: the Bot's computer (its screen, terminal and what it did), and workspace Files, beside
+  // this chat, inside this chat. Hidden until asked for; one companion view at a time.
+  const watch = useChatCompanion(data, dot, selection);
+  const { openView } = watch;
+  useEffect(() => {
+    if (!companionRequest || companionRequest.dotId !== dot.id) return;
+    if (companionRequest.view.kind === "files" && !selection?.workspaceId) {
+      onCompanionRequestApplied?.(companionRequest.key);
+      return;
+    }
+    openView(dot.id, companionRequest.view);
+    onCompanionRequestApplied?.(companionRequest.key);
+  }, [companionRequest, dot.id, onCompanionRequestApplied, openView, selection?.workspaceId]);
   // A transcript card that needs the person in the Bot's browser opens the side pane in place.
   const showWatch = watch.show;
   const browserPanel = useMemo(() => ({ show: () => showWatch(dot.id) }), [showWatch, dot.id]);
@@ -569,17 +625,17 @@ export function BotsChat({
     [],
   );
   const closeChat = useCallback(() => setSelection(null), []);
-  const openWorkspace = useCallback((destination: NewWorkspaceConversationDestination) => {
-    void repository.flush().then(() => navigateToWorkspace(destination));
-  }, []);
-  const { linkedChat, chatExport, coordinated, openSupportingWorkspace, move } = useChatExtras({
+  const hideInlineLabels = size !== "wide" || panelOpen;
+  const { linkedChat, chatExport, coordinated, move } = useChatExtras({
     data,
     dot,
     selection,
     showBotPanel,
     setSelection,
+    hideExportLabel: hideInlineLabels,
   });
   const shownSelection = move.conversationOf(selection);
+  const moreHeader = useMemo(() => ({ title: t("More") }), [t]);
   const header = useMemo(
     () => (
       <View style={styles.sourceHeader}>
@@ -619,27 +675,36 @@ export function BotsChat({
             accessibilityLabel={t("New chat")}
             testID="bots-next-chat-new"
           >
-            {size === "compact" ? null : t("New chat")}
+            {hideInlineLabels ? null : t("New chat")}
           </Button>
-          <ChatCallButton dot={dot} selection={selection} size={size} />
-          {watch.started ? (
+          <ChatCallButton
+            dot={dot}
+            selection={selection}
+            size={size}
+            hideLabel={hideInlineLabels}
+          />
+          {size === "compact" ? (
             <Button
               size="sm"
               variant="ghost"
-              leftIcon={WatchIcon}
-              onPress={watch.toggle}
-              accessibilityLabel={watch.open ? t("Hide computer view") : t("Watch computer")}
-              accessibilityState={watch.state}
-              testID="bots-next-chat-watch"
+              leftIcon={MoreIcon}
+              onPress={() => setMoreOpen(true)}
+              accessibilityLabel={t("More")}
+              accessibilityState={{ expanded: moreOpen }}
+              testID="bots-next-chat-more"
             />
-          ) : null}
-          <ChatHeaderTools
-            action={chatExport.action}
-            data={data}
-            dot={dot}
-            chat={linkedChat}
-            startChat={newChat}
-          />
+          ) : (
+            <>
+              <ChatCompanionButtons watch={watch} />
+              <ChatHeaderTools
+                action={chatExport.action}
+                data={data}
+                dot={dot}
+                chat={linkedChat}
+                startChat={newChat}
+              />
+            </>
+          )}
           <Button
             size="sm"
             variant="ghost"
@@ -651,9 +716,64 @@ export function BotsChat({
           />
         </View>
       </View>
+      {size === "compact" && moreOpen ? (
+        <AdaptiveModalSheet
+          visible
+          onClose={() => setMoreOpen(false)}
+          header={moreHeader}
+          testID="bots-next-chat-more-sheet"
+        >
+          <View style={styles.moreSheet} testID="bots-next-chat-more-actions">
+            {watch.started ? (
+              <Button
+                size="md"
+                variant="ghost"
+                leftIcon={WatchIcon}
+                onPress={() => {
+                  watch.toggle();
+                  setMoreOpen(false);
+                }}
+                accessibilityLabel={watch.open ? t("Hide computer view") : t("Watch computer")}
+                accessibilityState={watch.state}
+                testID="bots-next-chat-watch"
+              >
+                {watch.open ? t("Hide computer view") : t("Watch computer")}
+              </Button>
+            ) : null}
+            {watch.hasWorkspace ? (
+              <Button
+                size="md"
+                variant="ghost"
+                leftIcon={FilesIcon}
+                onPress={() => {
+                  watch.toggleFiles();
+                  setMoreOpen(false);
+                }}
+                accessibilityLabel={watch.filesOpen ? t("Hide files") : t("Files")}
+                accessibilityState={watch.filesState}
+                testID="bots-next-chat-files"
+              >
+                {watch.filesOpen ? t("Hide files") : t("Files")}
+              </Button>
+            ) : null}
+            <ChatHeaderTools
+              action={chatExport.menuAction}
+              data={data}
+              dot={dot}
+              chat={linkedChat}
+              startChat={newChat}
+              showLabels
+            />
+          </View>
+        </AdaptiveModalSheet>
+      ) : null}
       {chatExport.notice}
       {chatExport.space}
       {move.notice}
+      {move.problem}
+      {!shownSelection && move.selector ? (
+        <View style={styles.draftComputer}>{move.selector}</View>
+      ) : null}
       {shownSelection ? (
         <BotsBrowserPanelContext.Provider value={browserPanel}>
           <BotsConversationPanel
@@ -663,16 +783,17 @@ export function BotsChat({
             isCurrent={isCurrentChat}
             onDestination={receivePanelDestination}
             onClose={closeChat}
-            openWorkspace={openWorkspace}
-            openSupportingWorkspace={openSupportingWorkspace}
+            openCompanion={(view) => openView(dot.id, view)}
+            computerSelector={move.selector}
             coordinated={coordinated}
             botName={dot.name}
             readAloud={dot.readAloud === true}
             voice={dot.voice}
-            browserOpen={watch.open}
+            companion={watch.companion}
             deviceBrowser={deviceBrowserFor(dot)}
             hasBrowser={watch.hasBrowser}
-            onCloseBrowser={watch.close}
+            onCloseCompanion={watch.close}
+            onCompanionTabChange={watch.setTab}
             onOpenComputerSettings={openComputerSettings}
           />
         </BotsBrowserPanelContext.Provider>
@@ -715,7 +836,6 @@ export function BotsChat({
           </View>
         </View>
       )}
-      {move.selector}
     </View>
   );
 }
@@ -741,9 +861,16 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[1],
   },
   fill: { flex: 1, minHeight: 0 },
+  draftComputer: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: theme.spacing[3],
+    paddingVertical: theme.spacing[1],
+  },
   startDock: { marginTop: "auto" },
   // The Source row keeps clear space above the docked composer card.
   sourceHeader: { paddingBottom: theme.spacing[2] },
+  moreSheet: { gap: theme.spacing[2], padding: theme.spacing[3], alignItems: "flex-start" },
   nameNeeded: {
     flexDirection: "row",
     flexWrap: "wrap",

@@ -26,8 +26,6 @@ import { deleteBotLikeSettings } from "./bot-removal";
 import { useHostRuntimeConnectionStatuses, useHosts } from "@/runtime/host-runtime";
 import { botIsOffline, botStatusOf, type BotWaiting } from "./bot-status";
 import { useChatBuckets } from "./use-agent-buckets";
-import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
-import { botsWorkspaceTarget } from "../model";
 
 /** What waits on the person, per Bot, from the host's Needs you. */
 function useWaiting(enabled: boolean): ReadonlyMap<string, BotWaiting> {
@@ -53,26 +51,6 @@ function useWaiting(enabled: boolean): ReadonlyMap<string, BotWaiting> {
 /** The project's name is already the heading the Bot is listed under, so the line leaves it out. */
 function rowFacts(facts: BotRowFacts | undefined): BotRowFacts | undefined {
   return facts ? { ...facts, project: null } : undefined;
-}
-
-function workspaceOf(data: DotsData, botId: string) {
-  const dot = data.dots.find((row) => row.id === botId);
-  return dot ? botsWorkspaceTarget(data, dot) : null;
-}
-
-/** Goes to the workspace of a Bot's chat, when it has one. */
-export function viewBotWorkspace(data: DotsData, botId: string): void {
-  const target = workspaceOf(data, botId);
-  if (!target) return;
-  const { serverId, workspaceId, agentId } = target;
-  void repository.flush().then(() =>
-    navigateToWorkspace({
-      serverId,
-      workspaceId,
-      target: agentId ? { kind: "agent", agentId } : undefined,
-      preserveFocusedTab: true,
-    }),
-  );
 }
 
 export function BotTilesProvider({
@@ -146,8 +124,6 @@ export function BotTilesProvider({
   const actions = useMemo<BotRosterActions>(
     () => ({
       ...roster,
-      hasWorkspace: (id) => workspaceOf(data, id) !== null,
-      viewWorkspace: (id) => viewBotWorkspace(data, id),
       isPinned: (id) => pinned.has(id),
       togglePin: (id) =>
         onRoster(

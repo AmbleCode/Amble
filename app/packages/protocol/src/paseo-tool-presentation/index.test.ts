@@ -43,6 +43,7 @@ describe("Paseo tool display", () => {
     ],
     ["start_workspace_script", { scriptName: "web" }, "Start script", "web"],
     ["send_terminal_keys", { terminalId: "t1", keys: "npm test" }, "Send keys", "npm test"],
+    ["explain_terminal_activity", { terminalId: "t1" }, "Explain terminal", "t1"],
     ["create_schedule", { prompt: "Check CI", cron: "0 9 * * 1" }, "Create schedule", "0 9 * * 1"],
     ["browser_navigate", { url: "https://paseo.sh" }, "Navigate", "https://paseo.sh"],
     [
@@ -128,6 +129,22 @@ describe("Paseo tool display", () => {
     for (const name of PASEO_TOOL_NAMES) {
       expect(name).toMatch(/^[a-z_]+$/);
     }
+  });
+
+  it("marks work-on-this-computer steps with On <computer>", () => {
+    expect(
+      display("mcp__amble__work_computer_read_file", { computer: "laptop-1", path: "~/notes.md" }),
+    ).toEqual({ displayName: "Read file", summary: "On laptop-1 · ~/notes.md" });
+    expect(
+      buildPaseoToolDisplay({
+        toolName: "mcp__amble__work_computer_run_command",
+        detail: {
+          type: "unknown",
+          input: { computer: "laptop-1", command: "ls" },
+          output: { structuredContent: { status: "ok", onComputer: "Jon's Laptop" } },
+        },
+      }),
+    ).toEqual({ displayName: "Run command", summary: "On Jon's Laptop · ls" });
   });
 });
 

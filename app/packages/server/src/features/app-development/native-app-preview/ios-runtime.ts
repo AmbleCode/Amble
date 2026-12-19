@@ -51,6 +51,10 @@ export interface IosInputTarget {
 export interface IosTargetInputBridgeFactory {
   prepare?(input: IosInputTarget): Promise<PreparedIosInput>;
   dispose?(target: Pick<IosInputTarget, "simulatorId" | "projectRoot" | "bundleId">): Promise<void>;
+  /** False after a disconnected viewer's pending action retired the helper. */
+  isPrepared?(
+    target: Pick<IosInputTarget, "simulatorId" | "projectRoot" | "bundleId" | "viewport">,
+  ): boolean;
   start(
     input: IosInputTarget & { session: NativeInteractionSession },
   ): Promise<IosTargetInputBridge>;
@@ -394,25 +398,86 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
     preparedInput?.signal?.addEventListener("abort", abort, { once: true });
     if (preparedInput?.signal?.aborted) abort();
     assertAllowed(options, signal);
+    let preparingReplacement: Promise<void> | undefined;
+    const inputTargetHandle = () => ({
+      ...(watch ? { platform: "watchos" as const } : {}),
+      simulatorId,
+      projectRoot: options.projectRoot,
+      bundleId: adapterSession!.bundleId,
+      viewport,
+    });
+    /**
+     * A viewer whose action was still running when it disconnected terminates
+     * the old helper. Re-preparing the same target-scoped helper attaches to the
+     * running app again; it never launches, builds or consumes a new app lease.
+     */
+    const ensureInputPrepared = async (): Promise<void> => {
+      if (!options.inputBridge.isPrepared) return;
+      const handle = inputTargetHandle();
+      if (options.inputBridge.isPrepared(handle)) return;
+      if (!preparingReplacement) {
+        preparingReplacement = (async () => {
+          assertAllowed(options, signal);
+          const replacement = await prepareSelectedInput(options, {
+            ...inputTarget,
+            ...handle,
+            verifyTarget: (verificationSignal) => target.verifyOwnedTarget(verificationSignal),
+            signal,
+            authorize: () => options.authorize() && !signal.aborted,
+          });
+          if (!replacement) throw new Error("IOS_XCTEST_HELPER_UNAVAILABLE");
+          if (signal.aborted || !options.authorize()) {
+            await replacement.stop().catch(() => undefined);
+            throw new Error("NATIVE_TARGET_DENIED");
+          }
+          preparedInput = replacement;
+          preparedInput.signal?.addEventListener("abort", abort, { once: true });
+          if (preparedInput.signal?.aborted) abort();
+        })().finally(() => {
+          preparingReplacement = undefined;
+        });
+      }
+      await preparingReplacement;
+      assertAllowed(options, signal);
+      const handleNow = inputTargetHandle();
+      if (options.inputBridge.isPrepared(handleNow) === false)
+        throw new Error("IOS_XCTEST_HELPER_UNAVAILABLE");
+    };
     const getBridge = async (session: NativeInteractionSession) => {
       const existing = bridges.get(session);
       if (existing) return existing.pending;
       session.assertAuthorized("input");
       if (bridges.size >= 8) throw new Error("NATIVE_PREVIEW_BUSY");
       const bridgeSignal = AbortSignal.any([signal, session.signal]);
-      const pending = options.inputBridge.start({
-        ...(watch ? { platform: "watchos" as const } : {}),
-        simulatorId,
-        projectRoot: options.projectRoot,
-        bundleId: adapterSession!.bundleId,
-        viewport,
-        orientedViewport: { ...screen },
-        currentViewport: () => ({ ...screen }),
-        verifyTarget: (verificationSignal) => target.verifyOwnedTarget(verificationSignal),
-        session,
-        signal: bridgeSignal,
-        authorize: () => options.authorize() && !bridgeSignal.aborted,
-      });
+      const startInput = () =>
+        options.inputBridge.start({
+          ...inputTargetHandle(),
+          orientedViewport: { ...screen },
+          currentViewport: () => ({ ...screen }),
+          verifyTarget: (verificationSignal) => target.verifyOwnedTarget(verificationSignal),
+          session,
+          signal: bridgeSignal,
+          authorize: () => options.authorize() && !bridgeSignal.aborted,
+        });
+      const pending = (async () => {
+        await ensureInputPrepared();
+        try {
+          return await startInput();
+        } catch (error) {
+          // A concurrent revocation may have retired the helper between the
+          // readiness check and start. Reattach to the same app once.
+          if (
+            bridgeSignal.aborted ||
+            signal.aborted ||
+            !options.authorize() ||
+            !options.inputBridge.isPrepared ||
+            options.inputBridge.isPrepared(inputTargetHandle())
+          )
+            throw error;
+          await ensureInputPrepared();
+          return startInput();
+        }
+      })();
       let disposal: Promise<void> | undefined;
       const owner: BridgeOwner = {
         pending,

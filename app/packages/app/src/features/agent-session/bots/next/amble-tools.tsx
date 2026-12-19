@@ -204,6 +204,7 @@ export function AmbleTools({
           visible
           onClose={closeTool}
           header={spacesHeader}
+          showCloseButton={false}
           desktopMaxWidth={960}
           desktopHeight="90%"
           snapPoints={SNAP_POINTS}

@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { ChevronRight } from "lucide-react-native";
-import { useCallback, useMemo, type ReactNode } from "react";
-import { Image, Text, View, type PressableStateCallbackType } from "react-native";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { Image, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { builtExtensionIconSource } from "@/features/plugin-inventory/extensions/built-icon-art";
 import { foregroundIconColorMapping, mutedIconColorMapping } from "@/components/ui/icon-color";
@@ -10,7 +10,13 @@ import { settingsStyles } from "@/styles/settings";
 import { ICON_SIZE } from "@/styles/theme";
 
 const ThemedChevron = withUnistyles(ChevronRight);
-type HoverState = PressableStateCallbackType & { hovered?: boolean };
+
+/** Visual content is read through the row button's label, not as separate text nodes. */
+const HIDDEN_FROM_ASSISTIVE_TECH = {
+  accessibilityElementsHidden: true,
+  importantForAccessibility: "no-hide-descendants",
+  "aria-hidden": true,
+} as const;
 
 /**
  * A plugin's icon: the listing's, else the artwork bundled for an installed add-on of ours, else its
@@ -110,57 +116,65 @@ export function PluginRow({
   accessibilityLabel,
   testID,
 }: PluginRowProps) {
-  const rowStyle = useCallback(
-    ({ hovered }: HoverState) => [settingsStyles.row, styles.row, hovered && styles.hovered],
-    [],
+  const [pointerOver, setPointerOver] = useState(false);
+  const handlePointerEnter = useCallback(() => setPointerOver(true), []);
+  const handlePointerLeave = useCallback(() => setPointerOver(false), []);
+  const rowStyle = useMemo(
+    () => [settingsStyles.row, styles.row, pointerOver && styles.hovered],
+    [pointerOver],
   );
+  // The press target is an overlay so the trailing control (a Button or Switch) is a
+  // sibling, never a nested <button> inside the row's <button> on web.
   return (
-    <PressHighlight
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      onPress={onPress}
-      onHoverIn={onPrepareOpen}
-      onPressIn={onPrepareOpen}
+    <View
       style={rowStyle}
-      highlightStyle={styles.pressed}
-      testID={testID}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
     >
-      {({ hovered }: HoverState) => (
-        <>
-          <PluginTile name={name} icon={icon} installedId={installedId} />
-          <View style={styles.text}>
-            <View style={styles.titleRow}>
-              <Text style={styles.title} numberOfLines={1}>
-                {name}
-              </Text>
-              {badge}
-            </View>
-            {description ? (
-              <Text style={styles.description} numberOfLines={1}>
-                {description}
-              </Text>
-            ) : null}
-            {error ? (
-              <Text accessibilityRole="alert" style={styles.error} numberOfLines={2}>
-                {error}
-              </Text>
-            ) : null}
-            {meta && !error ? (
-              <View style={styles.meta}>
-                <PluginMeta text={meta} authorAvatar={authorAvatar} />
-              </View>
-            ) : null}
+      <PressHighlight
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        onPress={onPress}
+        onHoverIn={onPrepareOpen}
+        onPressIn={onPrepareOpen}
+        style={styles.pressTarget}
+        highlightStyle={styles.pressed}
+        testID={testID}
+      />
+      <View style={styles.passThrough} {...HIDDEN_FROM_ASSISTIVE_TECH}>
+        <PluginTile name={name} icon={icon} installedId={installedId} />
+      </View>
+      <View style={[styles.text, styles.passThrough]}>
+        <View style={styles.titleRow} {...HIDDEN_FROM_ASSISTIVE_TECH}>
+          <Text style={styles.title} numberOfLines={1}>
+            {name}
+          </Text>
+          {badge}
+        </View>
+        {description ? (
+          <Text style={styles.description} numberOfLines={1}>
+            {description}
+          </Text>
+        ) : null}
+        {error ? (
+          <Text accessibilityRole="alert" style={styles.error} numberOfLines={2}>
+            {error}
+          </Text>
+        ) : null}
+        {meta && !error ? (
+          <View style={styles.meta}>
+            <PluginMeta text={meta} authorAvatar={authorAvatar} />
           </View>
-          {children}
-          <View style={styles.chevron}>
-            <ThemedChevron
-              size={ICON_SIZE.sm}
-              uniProps={hovered ? foregroundIconColorMapping : mutedIconColorMapping}
-            />
-          </View>
-        </>
-      )}
-    </PressHighlight>
+        ) : null}
+      </View>
+      {children ? <View style={styles.control}>{children}</View> : null}
+      <View style={[styles.chevron, styles.passThrough]} {...HIDDEN_FROM_ASSISTIVE_TECH}>
+        <ThemedChevron
+          size={ICON_SIZE.sm}
+          uniProps={pointerOver ? foregroundIconColorMapping : mutedIconColorMapping}
+        />
+      </View>
+    </View>
   );
 }
 
@@ -168,6 +182,9 @@ const styles = StyleSheet.create((theme) => ({
   row: { gap: theme.spacing[3] },
   hovered: { backgroundColor: theme.colors.surface2 },
   pressed: { backgroundColor: theme.colors.surface3 },
+  pressTarget: { ...StyleSheet.absoluteFill },
+  passThrough: { pointerEvents: "none" },
+  control: { alignItems: "center", justifyContent: "center" },
   tile: {
     width: theme.spacing[8],
     height: theme.spacing[8],

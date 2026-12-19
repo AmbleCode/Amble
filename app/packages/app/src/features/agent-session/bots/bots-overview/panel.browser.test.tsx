@@ -236,27 +236,11 @@ test("the row menu pauses an active schedule and resumes a paused one", async ()
   }
 });
 
-test("the row menu views a Bot's workspace and edits its settings", async () => {
+test("the row menu edits a Bot's settings and never jumps to a workspace", async () => {
   appearance.mode = "light";
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(1200, 900);
   setFacts();
-  const withWorkspace = readDotsData({
-    ...data,
-    chats: [
-      {
-        draftId: "chat",
-        dotId: "a",
-        pageId: null,
-        title: "Saved",
-        createdAt: 1,
-        serverId: "host",
-        workspaceId: "workspace",
-        agentId: "agent",
-      },
-    ],
-  });
-  const viewWorkspace = vi.fn();
   const editDot = vi.fn();
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column";
@@ -264,26 +248,14 @@ test("the row menu views a Bot's workspace and edits its settings", async () => 
   const root = createRoot(container);
   try {
     await act(async () =>
-      root.render(
-        <BotsOverview
-          data={withWorkspace}
-          selectDot={noop}
-          editDot={editDot}
-          viewWorkspace={viewWorkspace}
-          newDot={noop}
-        />,
-      ),
+      root.render(<BotsOverview data={data} selectDot={noop} editDot={editDot} newDot={noop} />),
     );
-    await page.getByRole("button", { name: "More actions for Researcher" }).click();
-    await page.getByText("View Researcher's workspace").click();
-    expect(viewWorkspace).toHaveBeenCalledWith("a");
     await page.getByRole("button", { name: "More actions for Researcher" }).click();
     await page.getByText("Edit Researcher settings").click();
     expect(editDot).toHaveBeenCalledWith("a");
-    // A Bot with no conversation on a computer and no computer binding has no workspace to view.
-    await page.getByRole("button", { name: "More actions for Writer" }).click();
-    await expect.element(page.getByText("Edit Writer settings")).toBeVisible();
-    expect(page.getByText("View Writer's workspace").query()).toBeNull();
+    await page.getByRole("button", { name: "More actions for Researcher" }).click();
+    await expect.element(page.getByText("Edit Researcher settings")).toBeVisible();
+    expect(page.getByText("View Researcher's workspace").query()).toBeNull();
   } finally {
     await act(async () => root.unmount());
     container.remove();

@@ -96,6 +96,7 @@ export async function shareFixture() {
   }>();
   const host: WorkspaceShareHost = {
     paid: () => state.paid,
+    computerName: () => "Studio Mac",
     workspace: async (id) => (state.workspace?.id === id ? { ...state.workspace } : null),
     agent: async (id) => {
       const found = agents.get(id);

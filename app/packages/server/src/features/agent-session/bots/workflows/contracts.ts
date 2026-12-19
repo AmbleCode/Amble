@@ -4,8 +4,12 @@ import {
   BotSlackToolGrantSchema,
   type BotSlackToolGrant,
 } from "@getpaseo/protocol/bot-slack-tools";
-import type { SlackAgentConnectionStatus } from "../../../chat-agents/slack-agent/index.js";
+import type {
+  SlackAgentConnectionStatus,
+  SlackReplyClassifierInput,
+} from "../../../chat-agents/slack-agent/index.js";
 import type { BotsRuntimeLease } from "../runtime/index.js";
+import type { ChannelRoomStore } from "../../../chat-agents/channel-rooms/index.js";
 
 export const MAX_BOT_SLACK_ENROLLMENTS = 1024;
 const CreationId = z.string().regex(/^[a-f0-9]{64}$/);
@@ -106,6 +110,10 @@ export interface BotsWorkflowsAccess {
 export interface BotsWorkflowsPorts {
   persistence: BotsWorkflowsPersistence;
   listSlackConnections(): Promise<SlackAgentConnectionStatus[]>;
+  /** Extra Bots a channel answers as, next to its association. */
+  rooms?: Pick<ChannelRoomStore, "get">;
+  /** Tool-free classifier for channels that opted into replying when a message needs it. */
+  classifyReply?(input: SlackReplyClassifierInput): Promise<boolean>;
   runtime?: {
     assertOwnerRunning(ownerId: string): Promise<void>;
     beginAgentOperation(

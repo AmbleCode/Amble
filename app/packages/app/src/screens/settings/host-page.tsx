@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AgentLimitRow } from "@/features/queueing/agent-limit/settings-row";
+import { MonthlySpendLimitRow } from "@/features/work-tracking/reply-costs/spend-limit-row";
 import {
   ArrowDown,
   ArrowUp,
@@ -28,6 +29,7 @@ import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-moda
 import { PageLayout } from "@/components/page-layout";
 import { SettingsBlock, SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { SettingsTextAreaCard } from "@/components/settings-textarea";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { AgentSkillsSection } from "@/agent-skills";
 import { Alert as InlineAlert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -78,6 +80,7 @@ import { RestartRecoveryRow } from "./restart-recovery-card";
 import { IdleRuntimeCleanupRow } from "./idle-runtime-cleanup-card";
 import { CodeSafetyWarningsRow } from "./code-safety-warnings-row";
 import { RepairConnectionCard } from "@/features/host-presence/hosts";
+import { WorktreeDirectoryRow } from "@/features/workspaces/worktree-directory/settings-row";
 import { restartDaemonFromSettings, updateDaemonFromSettings } from "./daemon-lifecycle";
 
 const ThemedRestart = withUnistyles(RotateCw);
@@ -469,10 +472,19 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
 
   const supportsCodeSafety = config?.codeWarnings !== undefined;
   const supportsAgentLimit = typeof config?.maxRunningAgents === "number";
+  const supportsWorktreeDirectory = typeof config?.worktreeDirectory === "string";
+  const supportsMonthlyLimit = config?.monthlyApiLimitUsd !== undefined;
   if (
     !isConnected ||
     !config ||
-    !(supportsResume || supportsIdleCleanup || supportsCodeSafety || supportsAgentLimit)
+    !(
+      supportsResume ||
+      supportsIdleCleanup ||
+      supportsCodeSafety ||
+      supportsAgentLimit ||
+      supportsWorktreeDirectory ||
+      supportsMonthlyLimit
+    )
   ) {
     return null;
   }
@@ -484,6 +496,8 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
         <AgentLimitRow serverId={serverId} />
         {supportsIdleCleanup ? <IdleRuntimeCleanupRow serverId={serverId} /> : null}
         {supportsCodeSafety ? <CodeSafetyWarningsRow serverId={serverId} /> : null}
+        {supportsWorktreeDirectory ? <WorktreeDirectoryRow serverId={serverId} /> : null}
+        {supportsMonthlyLimit ? <MonthlySpendLimitRow serverId={serverId} /> : null}
       </SettingsCard>
     </SettingsSection>
   );
@@ -984,6 +998,7 @@ function AppendSystemPromptRow({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const isConnected = useHostRuntimeIsConnected(serverId);
   const { config, patchConfig } = useDaemonConfig(serverId);
+  const input = useRef<EditingTextInputHandle>(null);
   const persistedPrompt = config?.appendSystemPrompt ?? "";
   const [draft, setDraft] = useState(persistedPrompt);
   const [isEditing, setIsEditing] = useState(false);
@@ -1025,6 +1040,7 @@ function AppendSystemPromptRow({ serverId }: { serverId: string }) {
 
   const handleReset = useCallback(() => {
     setDraft(persistedPrompt);
+    input.current?.replaceText(persistedPrompt);
   }, [persistedPrompt]);
 
   if (!isConnected) return null;
@@ -1050,6 +1066,7 @@ function AppendSystemPromptRow({ serverId }: { serverId: string }) {
           desktopMaxWidth={560}
         >
           <SettingsTextAreaCard
+            inputRef={input}
             testID="host-page-append-system-prompt-input"
             accessibilityLabel={t("settings.host.orchestration.systemPrompt.accessibilityLabel")}
             value={draft}
@@ -1347,11 +1364,12 @@ function TerminalProfilesSection({ serverId }: { serverId: string }) {
           leftIcon={addProfileIcon}
           onPress={handleAddOpen}
           disabled={!isConnected || !profiles}
+          accessibilityLabel={t("settings.host.terminalProfiles.addProfileTitle")}
           testID="terminal-profiles-add-button"
         />
       </TerminalProfileCliActions>
     ),
-    [handleAddOpen, isConnected, profiles, serverId],
+    [handleAddOpen, isConnected, profiles, serverId, t],
   );
 
   if (!isConnected) {

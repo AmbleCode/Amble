@@ -1,7 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentMetric } from "@getpaseo/protocol/agent-types";
 import React, { memo, useCallback, useMemo, type ReactNode } from "react";
-import { View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { SPACING, type Theme } from "@/styles/theme";
 import type { TurnTiming } from "@/timeline/turn-time";
@@ -26,6 +27,7 @@ import { isNative } from "@/constants/platform";
 import { ResponseReportButton } from "@/features/safety/safety-reporting";
 import { ReplySpeedLabel } from "@/features/agent-session/reply-speed";
 import { ReplyReactions } from "@/features/agent-session/message-reactions";
+import type { TurnActivity } from "./turn-activity";
 
 const ThemedSyncedLoader = withUnistyles(SyncedLoader);
 const workingIndicatorColorMapping = (theme: Theme) => ({ color: theme.colors.foreground });
@@ -61,6 +63,7 @@ export type InFlightTurnForkHandler = (target: AssistantForkTarget) => Promise<v
 export const TurnFooter = memo(function TurnFooter({
   isRunning,
   inFlightTurnStartedAt,
+  activity,
   host,
   strategy,
   supportsTimelineCursor,
@@ -72,6 +75,7 @@ export const TurnFooter = memo(function TurnFooter({
 }: {
   isRunning: boolean;
   inFlightTurnStartedAt: Date | null;
+  activity?: TurnActivity | null;
   host: TurnFooterHost | null;
   strategy: TurnContentStrategy;
   supportsTimelineCursor: boolean;
@@ -86,6 +90,7 @@ export const TurnFooter = memo(function TurnFooter({
       <TurnFooterRow>
         <RunningTurnFooter
           inFlightTurnStartedAt={inFlightTurnStartedAt}
+          activity={activity}
           onForkInFlightTurn={onForkInFlightTurn}
           onSideChatInFlightTurn={onSideChatInFlightTurn}
         />
@@ -150,19 +155,32 @@ export const CompletedTurnFooterRow = memo(function CompletedTurnFooterRow({
 
 const WorkingIndicator = memo(function WorkingIndicator({
   inFlightTurnStartedAt = null,
+  activity = null,
   onForkInFlightTurn,
   onSideChatInFlightTurn,
 }: {
   inFlightTurnStartedAt?: Date | null;
+  activity?: TurnActivity | null;
   onForkInFlightTurn?: InFlightTurnForkHandler;
   onSideChatInFlightTurn?: InFlightTurnSideChatHandler;
 }) {
+  const { t } = useTranslation();
   const active = useRetainedPanelActive();
+  const activityLabel = activity
+    ? activity.kind === "tool"
+      ? t("turnWorkLog.tool", { name: activity.name })
+      : t(`turnWorkLog.${activity.kind}`)
+    : null;
   return (
     <View style={stylesheet.turnFooterContent}>
       <View style={stylesheet.workingLoader}>
         <ThemedSyncedLoader size={14} uniProps={workingIndicatorColorMapping} />
       </View>
+      {activityLabel ? (
+        <Text style={stylesheet.workLog} numberOfLines={1} testID="turn-working-activity">
+          {activityLabel}
+        </Text>
+      ) : null}
       {/* Match the completed-turn footer: actions precede timing metadata. */}
       {onForkInFlightTurn ? <AssistantForkMenu onFork={onForkInFlightTurn} /> : null}
       {onSideChatInFlightTurn ? (
@@ -186,10 +204,12 @@ const WorkingIndicator = memo(function WorkingIndicator({
 
 function RunningTurnFooter({
   inFlightTurnStartedAt,
+  activity,
   onForkInFlightTurn,
   onSideChatInFlightTurn,
 }: {
   inFlightTurnStartedAt: Date | null;
+  activity?: TurnActivity | null;
   onForkInFlightTurn?: InFlightTurnForkHandler;
   onSideChatInFlightTurn?: InFlightTurnSideChatHandler;
 }) {
@@ -197,6 +217,7 @@ function RunningTurnFooter({
     <View style={stylesheet.turnFooterSlot} testID="turn-working-indicator">
       <WorkingIndicator
         inFlightTurnStartedAt={inFlightTurnStartedAt}
+        activity={activity}
         onForkInFlightTurn={onForkInFlightTurn}
         onSideChatInFlightTurn={onSideChatInFlightTurn}
       />
@@ -327,6 +348,11 @@ const stylesheet = StyleSheet.create((theme) => ({
     color: theme.colors.foregroundMuted,
     fontSize: STREAM_METADATA_FONT_SIZE,
     fontVariant: ["tabular-nums"],
+  },
+  workLog: {
+    flexShrink: 1,
+    color: theme.colors.foregroundMuted,
+    fontSize: STREAM_METADATA_FONT_SIZE,
   },
   workingLoader: {
     marginLeft: -2,

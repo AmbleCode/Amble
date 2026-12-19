@@ -701,6 +701,34 @@ describe("ProviderCatalogSession", () => {
     subsystem.dispose();
   });
 
+  it("PUSH republishes the visible snapshot after the session's authority changes", () => {
+    let manager = false;
+    const { subsystem, emitted } = makeSubsystem({
+      visibleProviders: new Set(["codex", "claude"]),
+      snapshot: { getSnapshot: () => createProviderSnapshot(makeEntries()) },
+      host: {
+        authorizeProviderCatalog: (provider) => provider === "codex" || manager,
+      },
+    });
+    const pushed = () =>
+      emitted
+        .filter(
+          (
+            message,
+          ): message is Extract<SessionOutboundMessage, { type: "providers_snapshot_update" }> =>
+            message.type === "providers_snapshot_update",
+        )
+        .map((message) => message.payload.entries.map((entry) => entry.provider));
+
+    subsystem.start();
+    subsystem.refreshVisibility();
+    manager = true;
+    subsystem.refreshVisibility();
+
+    expect(pushed()).toEqual([["codex"], ["codex", "claude"]]);
+    subsystem.dispose();
+  });
+
   it("PUSH gates invisible providers and downgrades unknown mode icons for legacy clients", () => {
     const { subsystem, emitted, pushSnapshotChange } = makeSubsystem({
       visibleProviders: new Set(["codex"]),

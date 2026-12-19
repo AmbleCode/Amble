@@ -163,11 +163,10 @@ function useNativePreviewDescriptor(
     return typeof state.nativeLabel === "string" ? state.nativeLabel : undefined;
   });
   const parts = fullLabel?.split("/").map((part) => part.trim());
-  const label =
-    parts && parts.length > 2 ? parts.slice(-2).join(" / ") : fullLabel || "App Preview";
+  const label = parts && parts.length > 2 ? parts.slice(-2).join(" / ") : fullLabel || "Preview";
   return {
     label,
-    subtitle: "App Preview",
+    subtitle: "Preview",
     tooltip: fullLabel || label,
     titleState: "ready" as const,
     icon: MonitorPlay,
@@ -179,9 +178,9 @@ export const nativePreviewPanelRegistration = definePanel("native_preview", {
   component: NativePreviewTab,
   useDescriptor: useNativePreviewDescriptor,
   presentation: {
-    label: () => "App Preview",
+    label: () => "Preview",
     subtitle: () => "The app in a browser, a simulator or both",
-    tooltip: () => "App Preview",
+    tooltip: () => "Preview",
     icon: MonitorPlay,
   },
 });

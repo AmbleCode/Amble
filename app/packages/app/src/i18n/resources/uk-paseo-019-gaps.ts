@@ -22,6 +22,10 @@ export const ukPaseo019Gaps = {
       alreadySending: "Повідомлення вже надсилається",
       loadFailed: "Не вдалося завантажити чергу",
       retry: "Повторити",
+      retryAt: "Повторна спроба о {{time}}",
+      retryExhausted: "Потрібна ваша дія: не вдалося надіслати після 3 спроб",
+      retryUnclear: "Потрібна ваша дія: не вдалося підтвердити надсилання",
+      retryApproval: "Потрібна ваша дія: відкличте та надішліть знову",
     },
     attachments: {
       removeAttachment: "Вилучити вкладення",

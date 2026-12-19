@@ -6,6 +6,40 @@ The production broker transport lives in `integrations/slack/host-transport.ts`,
 
 Read [the implementation and verification record](../../../../../../docs/implementation/slack-host-20261007.md) and [factory/wire contract](../../../../../../docs/implementation/slack-host-contract-20261007.md) before changing authority or durability. General chat requires the qualified native Claude tool-free profile; project providers retain existing approvals. Stop text names its original job, and old delivery failures cannot interrupt a newer turn.
 
+## Stop and steer
+
+`operation: "stop"` still names its target job id in `text`. A whole-message stop command
+("stop", "please stop", "cancel this") from the already-authorised sender is handled the same
+way on the active turn in that thread (`slack-control.ts`). A follow-up message from that sender
+in the same thread while the turn is submitted steers the exact turn started by its original
+job (`operation: "steer"` does the same explicitly). Only the existing connection-owner and
+resource authorization checks admit a stop or steer; a different sender, Bot/app author,
+reaction event (`source: "reaction"`) or edited history (`source: "edit"`) is ignored before
+any store or execution change. Steering calls the provider's in-place steer with
+`allowReplace: false` and `clearPendingPermissions: false`; a pending approval is reported back,
+never answered by a Slack message. Providers that cannot steer fail closed with a notice.
+
+Reaction-based steering is not implemented: Slack does not deliver reaction events to the
+hosted relay contract or the current Socket Mode prompt app (its manifest has no `reactions:read`
+or reaction event subscription). A relay would have to send an authenticated `source: "reaction"`
+job with the actor; this host deliberately ignores those until a separately reviewed design
+authorizes them.
+
+## When to speak
+
+Per-channel `whenToSpeak` in `channel-rooms` is off by default. The hosted Slack relay contract
+must deliver an unmentioned channel message as a job with `mentioned: false` (and mark Bot/app
+authors with `actorKind` and reactions/edits with `source`). Without that relay field an
+unmentioned message never arrives, and this host does not subscribe to Slack message events
+itself. For an authorised unmentioned message in a channel with `mode: "when-needed"`,
+`BotsWorkflowsService.wrapSlackExecution` calls a separate tool-free classifier
+(`reply-classifier.ts`, `tools: []`, bounded JSON text as untrusted data, no connection
+credentials or conversation history). Any classifier error, missing model, malformed answer or
+tool request fails closed with no reply. Unauthorised senders, Bot/app authors, reactions and
+edited history never reach the classifier or start a run. The prompt app's Socket Mode socket
+handles interactive payloads only; receiving unmentioned Slack events would need its manifest to
+subscribe to message events (and the host to route them), so it is not used as a workaround.
+
 Focused tests use `vitest.config.ts` to avoid repository dotenv setup and live providers. Run from the repository root:
 
 ```powershell

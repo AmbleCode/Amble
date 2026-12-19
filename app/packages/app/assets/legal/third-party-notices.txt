@@ -5,7 +5,7 @@ This notice set covers identified components only. It is not a complete inventor
 Acknowledgments and scope
 
 AMBLE — THIRD-PARTY LICENSES AND ACKNOWLEDGMENTS
-Notice revision: 2026-12-13
+Notice revision: 2026-12-18
 
 The Amble code is licensed under the Apache License, Version 2.0 (see LICENSE
 and NOTICE in the source repository). The licenses below apply only to the
@@ -34,11 +34,31 @@ undici-types 7.18.2 (MIT License) are listed by npm with them and are not used a
 Likewise listed, and left out of the app package: electron@44.11.6, @electron/get@5.1.0 and
 env-paths@3.0.0 (MIT License), @electron-internal/extract-zip@1.0.5 (BSD-2-Clause).
 
+CENTAUR — Apache-2.0 OR MIT
+Source: https://github.com/paradigmxyz/centaur
+Revision: bb3bf2c4cfb7f64a6fedd4c42c2efb48eb0e1b2e
+Stop-command recognition in app/packages/server/src/features/chat-agents/slack-agent/
+slack-control.ts is adapted from services/slackbotv2/src/stop-command.ts and changed for Amble.
+The upstream licence statement and MIT text are reproduced in
+legal/licenses/centaur-bb3bf2c-Apache-2.0-OR-MIT.txt.
+
 CONTRIBUTIONS FROM APACHE-2.0 FORKS
 Notification reliability by MMMohebi (MrMohebi/paseo) and math parsing, SVG
 rendering and copy handling by derrickzhde (derrickzhde/paseo) are included under
 Apache-2.0 and were changed by Amble. The Paseo copyright and Apache license
 reproduced below apply. No additional NOTICE file was identified for these paths.
+
+HERDR — Apache License, Version 2.0
+Source: https://github.com/herdrdev/herdr (v0.9.5, commit 2ecf19a92fc3a7fff75b6ce3655ef04f4625ec01)
+Agent detection manifests, rule engine logic and the Grok hook layout in
+app/packages/server/src/terminal/agent-detection/ and
+app/packages/server/src/terminal/agent-hooks/grok/ are copied from or adapted from Herdr and
+changed by Amble. The copied file list, changes and licence text are recorded in
+app/packages/server/src/terminal/agent-detection/herdr/NOTICE.md and
+app/packages/server/src/terminal/agent-detection/herdr/LICENSE-Apache-2.0.
+The Apache-2.0 license text is reproduced below under PASEO.
+
+GET-BB/BB — MIT License
 
 GET-BB/BB — MIT License
 Source: https://github.com/get-bb/bb
@@ -389,6 +409,72 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 OPENBOT, OPENDOTS AND OPENFUSE — MIT License
+
+HERMES CONDUIT, SVG DRAWINGS IN REPLIES — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-desktop at 400e2399,
+src/renderer/src/state/svgReply.ts, and https://github.com/kaishi00/hermes-conduit
+at ac64adba, Conduit/Views/Components/SVGDiagram.swift
+Copyright (c) 2026 Hermes Conduit
+Drawing an agent's svg code block as a picture
+(app/packages/app/src/components/markdown/fence/svg/) is adapted from these files and
+changed by Amble. picture-source.ts says what it took and changed.
+
+HERMES CONDUIT, QUOTED PARTS WITH NOTES — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-desktop at 400e2399,
+src/renderer/src/state/quote.ts and src/renderer/src/components/Transcript.tsx;
+https://github.com/kaishi00/hermes-conduit at ac64adba, Conduit/Views/Components/ChatQuote.swift
+Copyright (c) 2026 Hermes Conduit
+Quoting several messages with a note under each is adapted from these files and
+changed by Amble. Each adapted file says what it took and changed.
+
+HERMES CONDUIT, VOICE MESSAGES — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-desktop at 400e2399,
+src/renderer/src/state/voice.ts and src/renderer/src/components/Composer.tsx;
+https://github.com/kaishi00/hermes-conduit at ac64adba,
+Conduit/Voice/VoiceMessageRecorder.swift and Conduit/Voice/KeptVoiceMessageStore.swift
+Copyright (c) 2026 Hermes Conduit
+Recording a voice message, its prompt text and naming are adapted from these files
+and changed by Amble.
+HERMES CONDUIT, SUGGESTED REPLIES — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-desktop at 400e2399,
+src/renderer/src/state/predictive.ts, src/renderer/src/state/usePredictions.ts and
+src/renderer/src/components/Composer.tsx; https://github.com/kaishi00/hermes-conduit-notifier
+at 490d2c26, predict.py
+Copyright (c) 2026 Hermes Conduit
+Suggested replies shown above the composer are adapted from these files and
+changed by Amble.
+HERMES CONDUIT, PROMPT CACHE MARK — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-desktop at 400e2399,
+src/renderer/src/state/promptCache.ts and src/renderer/src/state/usePromptCache.ts
+Copyright (c) 2026 Hermes Conduit
+The prompt cache mark and its countdown are adapted from these files and changed
+by Amble.
+
+MIT License
+
+Copyright (c) 2026 Hermes Conduit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+OPENBOT, OPENDOTS AND OPENFUSE - MIT License
+
+OPENBOT, OPENDOTS AND OPENFUSE — MIT License
 Sources: https://github.com/CopilotKit/OpenBot,
 https://github.com/CopilotKit/OpenDots and https://github.com/CopilotKit/openfuse
 Copyright (c) 2026 CopilotKit (OpenBot); Copyright (c) Atai Barkai (OpenDots);
@@ -397,8 +483,40 @@ Amble includes code and images adapted from these projects and changed. Copies o
 OpenBot's mobile app screens and logic at revision
 1b112a31ca066f6e3145ede693f7cc7408a87de9, changed for Amble, are kept under
 app/packages/app/src/features/agent-session/bots/upstream/base/ with the OpenBot MIT
-notice beside them. The three MIT notices are reproduced below. No upstream name, logo
+notice beside them. The Bot look picker layout (app/packages/app/src/features/agent-
+session/bots/bot-look-picker.tsx) and the gradient ball's seeded palettes and drawing
+(app/packages/app/src/features/agent-session/bots/pets/look/bot-look.ts and
+gradient-ball.tsx) are adapted from OpenBot's skin-picker, bot-orb, orb-palette and
+orb styles at revision 1348fc64834d249a711eb61d65c734ff38500386 and changed for
+Amble. The three MIT notices are reproduced below. No upstream name, logo
 or brand asset is used as Amble branding.
+
+OPENCLAW — MIT License
+REACT-COLORFUL - MIT License
+Source: https://github.com/omgovich/react-colorful
+Copyright (c) 2020 Vlad Shilov
+The saturation/brightness and hue picker used by Settings > Appearance and the Bot
+look colour editor (app/packages/app/src/components/ui/color-picker.tsx and
+app/packages/app/src/utils/color-hsv.ts) is adapted from react-colorful and changed
+for Amble. The MIT notice follows.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 OPENCLAW — MIT License
 Source: https://github.com/openclaw/openclaw, tag v2026.12.11
@@ -435,9 +553,20 @@ so. The MIT notice is reproduced below.
 HERMES CONDUIT ADAPTATIONS — MIT License
 Source: https://github.com/kaishi00/hermes-conduit
 Copyright (c) 2026 kaishi00
-The Apple Watch audio route, the call intent and CallKit code, and the Bot pictures on
+The Apple Watch audio route, the call intent and CallKit code, the incoming call push,
+CarPlay, and the Bot pictures on
 notifications (the iOS notification service extension, the Android code and the shared
-naming and lookup) are adapted from this project. So are quoting a message and copying
+naming and lookup) are adapted from this project. CarPlay is adapted from
+Conduit/CarPlay/CarPlayBrowseTemplates.swift, CarPlayEarcons.swift,
+CarPlayVoiceArtwork.swift, CarPlayVoiceStateMapping.swift,
+CarPlayVoiceTemplateFactory.swift, CarPlayVoiceCoordinator.swift,
+CarPlayVoiceSceneDelegate.swift and Conduit/Voice/SynthesizedTone.swift at revision
+83d70cc; the adapted copies are
+app/packages/app/modules/amble-call-platform/ios/CarPlayBrowseTemplates.swift,
+CarPlayEarcons.swift, CarPlaySynthesizedTone.swift, CarPlayVoiceArtwork.swift,
+CarPlayVoiceStateMapping.swift, CarPlayVoiceTemplateFactory.swift, AmbleCarPlay.swift
+and AmbleCarPlaySnapshot.swift, and the CarPlay model and bridge under
+app/packages/app/src/features/carplay/. So are quoting a message and copying
 a picture on phones, the app lock's unlock policy, and the phone's home screen widget
 and Live Activity (revision d5fb400cdcf6852d751c7ebe36990ca68271b9a8). Each file names
 what it took and changed. The composer quote preview adapts replyReferenceChip from
@@ -821,6 +950,20 @@ SOFTWARE.
 
 ---
 
+TRIGGER.DEV -- Apache License, Version 2.0 (schedule time and webhook delivery helpers)
+
+Source: https://github.com/triggerdotdev/trigger.dev (commit 33ff850594f2)
+Copyright Trigger.dev contributors
+Adapted source: apps/webapp/app/components/schedules/scheduleTime.ts,
+apps/webapp/app/v3/scheduleUpcoming.server.ts and
+apps/webapp/app/components/webhookDeliveries/v1/buildDeliveryTimelineItems.ts.
+Amble changed the adapted material: app/packages/app/src/features/events-and-schedules/
+schedules-ux/clock-change.ts and app/packages/server/src/features/events-and-schedules/
+schedule-webhooks/timeline.ts use Amble's schedule rules and receipt fields. The complete,
+unchanged license is in legal/licenses/trigger-dev-33ff850-Apache-2.0.txt. No upstream
+NOTICE file was present. Trigger.dev contributors do not endorse this integration.
+---
+
 HARNESS2 (Harness squared) -- Apache License, Version 2.0
 
 Source: https://github.com/google-research/harness2
@@ -1066,6 +1209,18 @@ OpenMausBot (parts of agent mode confirmation and MCP sign-in) — Apache-2.0
 Copyright 2026 Milind Soni and OpenMausBot contributors
 Copyright 2026 Supamaus Software Private Limited
 The licence text is in legal/licenses/openmausbot-Apache-2.0.txt and is the Apache License, Version 2.0.
+
+
+==============================================================================
+Herdr (terminal-worker live handoff design) — Apache-2.0
+Copyright 2026 Herdr contributors
+Source: https://github.com/herdrdev/herdr (v0.9.5 or later; relicensed to
+Apache-2.0 on 2026-07-22). The detached-owner live handoff design in Amble's
+terminal worker adapts Herdr's live handoff model (`src/server/handoff.rs` and
+the session-state docs). Amble uses a long-lived holder process and an
+authenticated local socket instead of transferring PTY file descriptors.
+The licence text is in legal/licenses/herdr-Apache-2.0.txt and is the Apache
+License, Version 2.0.
 
 
 ==============================================================================
@@ -4823,6 +4978,7 @@ test/background.test.ts -> src/features/navigation/app-background/background.her
 test/backgroundContrast.test.ts -> src/features/navigation/app-background/contrast.hermes.test.ts
 test/backgroundRules.test.ts -> src/features/navigation/app-background/rules.hermes.test.ts
 ios ConduitUITests/WindowBackgroundPictureUITests.swift -> e2e/browser/appearance-background-taps.spec.ts
+src/renderer/src/state/predictive.ts, usePredictions.ts, components/Composer.tsx, components/PredictiveSettings.tsx -> src/features/draft-guesses/*, app/packages/server/src/features/queueing/draft-guesses/*, and src/i18n/resources/draft-guesses.ts
 
 MIT License
 
@@ -4862,11 +5018,234 @@ REPLY COSTS, built into Amble
 Adapted in part from TokenLedger (https://github.com/stv1024/token-ledger, commit e898cc4),
 MIT License, Copyright (c) 2026 TokenLedger contributors.
 
+USAGE HISTORY, built into Amble
+Adapted from Token Tally (https://github.com/matchy233/paseo-token-tally,
+commit c364ba46), MIT License, Copyright (c) 2026 Matchy. Parts of the scanner, pricing and
+aggregation are in turn ported from T3 Code (https://github.com/pingdotgg/t3code), MIT License,
+Copyright (c) 2026 T3 Tools Inc.
+
 GIT HISTORY, built into Amble
 Adapted from paseo-git-tree (https://github.com/ZFhuang/paseo-git-tree, commit 8c99642),
 MIT License, Copyright (c) 2025 Zifeng Huang.
 
+SHARED PROJECT ROOM, built into Amble
+The room's side-by-side answers and status strip (answered, passed, working), its PASS marker
+and its room-wide send limit are adapted from the room designs in paseo-agent-room
+(https://github.com/NcityX/paseo-agent-room, commit e6f0d08), MIT License, Copyright (c) 2026
+NcityX; paseo-rooms (https://github.com/dmeledon/paseo-rooms, commit 26744fe), MIT License,
+Copyright (c) 2026 Damon Meledones; and Hermes Conduit
+(https://github.com/kaishi00/hermes-conduit, commit 7a6de43), MIT License, Copyright (c) 2026
+kaishi00. Amble's host room, per-Bot isolation and @Name caps are its own.
+EXTERNAL BOT CONNECTOR, built into Amble
+Adapted in part from uezo/dots-bridge (https://github.com/uezo/dots-bridge), MIT License,
+Copyright (c) 2026 uezo (MCP Events subscription/challenge state machine, Standard Webhooks
+delivery and DNS-pinned public HTTPS callback validation); KI7MT/agent-inbox
+(https://github.com/KI7MT/agent-inbox), MIT License, Copyright (c) 2026 Greg Beam (inbox and
+human-approval boundary); and robinAKL/agent-room (https://github.com/robinAKL/agent-room), MIT
+License, Copyright (c) 2026 Agent Room contributors (task board, handoff and result/evidence
+protocol). Amble rewrote and adapted these pieces for its TypeScript daemon and security model.
+See legal/licenses/dots-bridge-MIT.txt, legal/licenses/agent-inbox-MIT.txt and
+legal/licenses/agent-room-MIT.txt.
+
 The MIT-licensed material above is provided under these terms:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+ROOMS MAILBOX, part of Amble's host software
+The blind store-and-forward mailbox, its signed requests, the installation keys, the four-word
+check and the sealed envelopes under
+app/packages/server/src/features/agent-session/bots/room-mailbox/ are adapted from Hermes Conduit
+notifier (https://github.com/kaishi00/hermes-conduit-notifier, commit 490d2c26), MIT License,
+Copyright (c) 2026 Hermes Conduit: mailbox/, room_mailbox.py, room_identity.py, room_envelope.py
+and sealing.py, rewritten in TypeScript. words.ts is the BIP-39 English word list, as published in
+python-mnemonic (https://github.com/trezor/python-mnemonic), MIT License, Copyright (c) 2013
+Pavol Rusnak.
+
+The MIT-licensed material above is provided under these terms:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
+Hermes Conduit (ask a question from the desktop pet) - MIT
+https://github.com/kaishi00/hermes-conduit-desktop, adapted. Source files:
+src/renderer/src/components/PetWindow.tsx and src/main/petWindows.ts
+Copyright (c) 2026 Hermes Conduit
+
+The pet's click-to-ask, question-in-its-chat and answer-by-pet behaviour is adapted into:
+app/packages/app/src/features/agent-session/bots/pets/ask/pet-ask.ts and the pet overlay and
+Quick Ask wiring in app/packages/app and app/packages/desktop.
+
+==============================================================================
+Hermes Conduit (Talk, it clicks) - MIT
+https://github.com/kaishi00/hermes-conduit-desktop, adapted. Source files:
+src/shared/talkClick.ts, src/main/talkClick.ts, src/renderer/src/components/TalkControlSetting.tsx, src/renderer/src/state/talkCapture.ts
+Copyright (c) 2026 Hermes Conduit
+
+Talk, it clicks is adapted into app/packages/server/src/features/safety/computer-use/talk-click.ts,
+talk.ts and app/packages/app/src/features/safety/computer-use/talk-control.tsx.
+
+HERMES CONDUIT ADAPTATIONS: SCHEDULE PUSH OUTCOME — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-notifier (revision e3a0af4,
+cron_push_outcomes.py and tests/test_cron_push_outcomes.py) and
+https://github.com/kaishi00/hermes-conduit-desktop (revision 9670763,
+src/renderer/src/state/cron.ts and src/renderer/src/components/ScheduledJobs.tsx)
+Copyright (c) 2026 Hermes Conduit
+In app/packages/server/src/server/push/, outcome.ts and outcome.test.ts adapt the
+delivery-outcome precedence and its test cases from the notifier; in
+app/packages/app/src/features/agent-session/bots/utility-pages/, push-outcome.ts and
+push-outcome.test.ts adapt the outcome wording and cases from the desktop app, and
+schedule-controls.tsx shows the outcome beside each saved run. All are changed. Amble
+keeps the outcome on its own schedule run record; the notifier's separate store, relay
+and dashboard route are not copied. The MIT notice is reproduced below.
+
+==============================================================================
+Hermes Conduit (floating live cards) - MIT
+https://github.com/kaishi00/hermes-conduit, adapted. Source files:
+ios/Conduit/Cards/FloatingLiveCardThrottle.swift,
+ios/Conduit/Cards/FloatingLiveCardController.swift,
+ios/Conduit/Cards/FloatingLiveCardOverlay.swift and
+ios/ConduitTests/RichCardTests+Floating.swift
+Copyright (c) 2026 Hermes Conduit
+
+The floating live card's controller, throttled live updates, corner snapping, float button
+and overlay are adapted into:
+app/packages/app/src/features/agent-session/bots/floating-live-card, the card row in
+app/packages/app/src/features/agent-session/bots/generative-results/row.tsx, and the
+desktop window in app/packages/desktop/src/features/agent-session/floating-live-card.
+
+HERMES CONDUIT ADAPTATIONS: UNREAD DOTS ON BOTS AND ROOMS — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-desktop (revision 9670763,
+src/renderer/src/state/botsUnread.ts, src/renderer/src/components/BotsHome.tsx,
+RoomView.tsx, App.tsx and test/botsUnread.test.ts)
+Copyright (c) 2026 Hermes Conduit
+In app/packages/app/src/features/agent-session/bots/, unread.ts and unread.test.ts
+adapt the device-local read marks and test cases from the desktop app, and
+unread-dot.tsx, use-bots-unread.ts and the Bots home faces show the dots and count
+them in the app badge. All are changed for Amble's Bot and project room ids. The MIT
+notice is reproduced below.
+HERMES CONDUIT ADAPTATIONS: BOT DIRECTORY — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-notifier (directory_store.py,
+directory_tool.py, dashboard/api/directory.py and tests/test_directory.py) and
+https://github.com/kaishi00/hermes-conduit-desktop (src/renderer/src/components/BotDirectoryPage.tsx,
+BotHolds.tsx, src/renderer/src/state/botDirectory.ts)
+Copyright (c) 2026 Hermes Conduit
+Amble's Bot directory follows the idea of a directory of what each Bot keeps, for
+people and for other Bots, from this project. Amble's implementation only lists
+titles and counts of what a Bot keeps, leaves out Hermes' who-can-see-it settings
+(ADR-0435 #9), and uses Amble's own knowledge store rather than a separate Conduit
+directory store. The MIT notice is reproduced below.
+==============================================================================
+Hermes Conduit (image cards) - MIT
+https://github.com/kaishi00/hermes-conduit, adapted. Source files:
+notifier/card_schema.py (gateway-local media rules) and
+notifier/show_tool.py (local media validation)
+Copyright (c) 2026 Hermes Conduit
+
+The local-image checks for a show_image card (allowed folders, image extensions, size,
+regular-file and symlink-safe real path checks, mtime stamping and the error wording) are
+adapted into:
+app/packages/server/src/features/agent-session/bots/generative-results/image-card.ts and
+tools.ts, with the shared card schema in
+app/packages/protocol/src/bot-generative-results.ts.
+HERMES CONDUIT ADAPTATIONS: REVIEW CARDS — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit (revision 1442b62, Conduit/Cards/RichReviewCard.swift,
+Conduit/Cards/RichReviewCardViews.swift and their tests) and
+https://github.com/kaishi00/hermes-conduit-notifier (revision e3a0af4, card_schema.py, card_templates.py,
+cards/card-schema.json, tests/test_review_cards.py and tests/test_composed_cards.py)
+Copyright (c) 2026 Hermes Conduit
+Amble's show_review card (app/packages/protocol/src/bot-generative-results.ts,
+app/packages/app/src/features/agent-session/bots/generative-results/review-card.tsx and the
+model/row wiring) adapts the review-options design — Approve, Change or Skip each option,
+add notes, send once — and its cases from this project, changed for Amble's cards and
+ordinary-message answer flow. The MIT notice is reproduced below.
+HERMES CONDUIT ADAPTATIONS: REPORTS INBOX — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-notifier (revision e3a0af4,
+feed_store.py, feed_tool.py, feed_listener.py, dashboard/api/feeds.py and
+tests/test_feeds.py) and https://github.com/kaishi00/hermes-conduit-desktop
+(src/renderer/src/components/Feeds.tsx, Inbox.tsx and src/renderer/src/components/BotsHome.tsx)
+Copyright (c) 2026 Hermes Conduit
+Amble's Reports inbox (app/packages/server/src/features/agent-session/bots/reports/,
+the report_* actions in bot-knowledge.ts and reports-inbox.tsx) adapts the feed and
+report model, unread marks, control-character stripping and the bot_feeds read tool
+from this project, changed for Amble's host JSON store and ordinary cards. The MIT
+notice is reproduced below.
+HERMES CONDUIT ADAPTATIONS: CONNECTOR EVENTS IN A BOT CHAT — MIT License
+Sources: https://github.com/kaishi00/hermes-conduit-notifier (revision e3a0af4,
+event_routes.py, event_routes_store.py, event_routes_tool.py and
+tests/test_event_routes.py) and https://github.com/kaishi00/hermes-conduit-desktop
+(src/renderer/src/components/BotEvents.tsx and state/connectorEvents.ts)
+Copyright (c) 2026 Hermes Conduit
+Amble's connector events in a Bot chat (app/packages/server/src/features/agent-session/bots/connector-events/,
+the connector_* actions in bot-knowledge.ts, connector_event_rules in knowledge/tools.ts,
+and connector-events-panel.tsx) adapts the rule store, untrusted outside-content framing,
+deduplication, rate limit and Edit Bot > Events panel from this project, changed for Amble's
+host JSON store and channel/Slack admission. The MIT notice is reproduced below.
+
+MIT License
+
+Copyright (c) 2026 Hermes Conduit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
+Freefall (instant command grammar, safety gate and risky-word rules) - MIT
+https://github.com/walidboulanouar/freefall, src/freefall/instant.py, safety/gate.py, decide/local.py
+Copyright (c) 2026 Walid Boulanouar
+
+Adapted into app/packages/server/src/features/safety/computer-use/talk-click.ts through
+Hermes Conduit's talkClick.ts.
+
+MIT License
+
+Copyright (c) 2026 Walid Boulanouar
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

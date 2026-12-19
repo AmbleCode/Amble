@@ -287,6 +287,51 @@ test("retains a revoked bridge whose cleanup failed so runtime stop can retry", 
   expect(f.bridge.stop).toHaveBeenCalledTimes(2);
 });
 
+test("re-prepares the input helper for a same-app reconnect without relaunching", async () => {
+  const f = dependencies();
+  let prepared = false;
+  let preparations = 0;
+  f.base.inputBridge.isPrepared = vi.fn(() => prepared);
+  f.base.inputBridge.prepare = vi.fn(async () => {
+    preparations++;
+    prepared = true;
+    return {
+      stop: async () => {
+        prepared = false;
+      },
+    };
+  });
+  const runtime = await launchSystemIosPreview(f.base);
+  expect(preparations).toBe(1);
+  // A previous viewer with a pending action terminated its helper on disconnect.
+  prepared = false;
+  const session = createNativeInteractionSession({
+    projectId: "project",
+    workspaceId: "workspace",
+    targetId: "target",
+    deviceId: "device",
+    sessionId: "session-reconnect",
+    grantId: "grant",
+    grant: "control",
+    leaseSignal: runtime.leaseSignal,
+    authorization: { authorize: () => true },
+  });
+  await runtime.input?.({
+    session,
+    envelope: {
+      sessionId: "session-reconnect",
+      grantId: "grant",
+      generation: 1,
+      sequence: 0,
+      input: { kind: "text", text: "after reconnect" },
+    },
+  });
+  expect(preparations).toBe(2);
+  expect(f.bridge.sendInput).toHaveBeenCalledOnce();
+  expect(f.target.owner.acquire).toHaveBeenCalledOnce();
+  await runtime.stop();
+});
+
 test("a viewer opened after a rotation is told the rotated screen", async () => {
   const f = dependencies();
   const runtime = await launchSystemIosPreview(f.base);

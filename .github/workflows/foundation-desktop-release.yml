@@ -24,13 +24,13 @@ on:
         type: boolean
         default: false
       update_npm:
-        description: Update Amble npm packages after publication (needs the package lane; off until it moves)
+        description: Update Amble npm packages after publication
         type: boolean
-        default: false
+        default: true
       update_vscode:
-        description: Update Microsoft Marketplace after publication when AMBLE_VSCODE_RELEASE_READY is true (off until the package lane moves)
+        description: Update Microsoft Marketplace after publication when AMBLE_VSCODE_RELEASE_READY is true
         type: boolean
-        default: false
+        default: true
       build_windows:
         description: Build Windows in Actions (disable when validating the unsigned local Windows candidate)
         type: boolean
@@ -550,4 +550,7 @@ jobs:
       publish: true
       npm: ${{ inputs.update_npm }}
       vscode: ${{ inputs.update_vscode }}
+    permissions:
+      contents: read
+      id-token: write
     secrets: inherit

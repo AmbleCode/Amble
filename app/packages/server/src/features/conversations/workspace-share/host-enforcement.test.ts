@@ -227,7 +227,7 @@ describe("a shared chat on the host", () => {
     );
   });
 
-  it("shows a command and its output to the guest", async () => {
+  it("shows a command and scrubs a value its output marks as a secret", async () => {
     script = [
       init,
       {
@@ -252,7 +252,8 @@ describe("a shared chat on the host", () => {
     await vi.waitFor(() => {
       const shown = JSON.stringify(port.items());
       expect(shown).toContain("cat notes.txt");
-      expect(shown).toContain("TOKEN=visible");
+      expect(shown).toContain("TOKEN=[redacted]");
+      expect(shown).not.toContain("TOKEN=visible");
     });
   });
 

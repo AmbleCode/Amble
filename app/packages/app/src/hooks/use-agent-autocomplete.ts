@@ -342,6 +342,7 @@ function buildTagOptions(
     description: tagDescription(target, t),
     icon: "bot" as const,
     botId: target.botId,
+    botChoice: target.mascot,
     name: target.name,
   }));
 }

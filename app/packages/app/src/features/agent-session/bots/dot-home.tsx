@@ -10,7 +10,7 @@ import {
 } from "react";
 import { Text, View, type ScrollView as NativeScrollView } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Globe, MoreHorizontal, Trash2 } from "lucide-react-native";
+import { MoreHorizontal, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Button } from "@/components/ui/button";
@@ -35,6 +35,7 @@ import { Switch } from "@/components/ui/switch";
 import { addDot, setDefaultSpace, setBotSpaceAccess } from "./actions";
 import { PendingSpaceGrantActions, useSpaceGrants, type SpaceGrantPorts } from "./owner-approvals";
 import { BotRunScheduleSetting, rememberBotRunSchedule } from "./run-schedule";
+import { BotHandoffRuleSetting } from "./handoff-rules/setting";
 import { resolveDotComputerServerId } from "./computer/resolve-computer";
 import { DotMascot } from "./mascot";
 import { CreateBotSheet, type CreateBotValues } from "./create-bot";
@@ -48,7 +49,6 @@ import { BotSettingsPages, botSettingsPageFor, type BotSettingsPage } from "./se
 import { EditBotProjects } from "./project-headings/edit-bot-projects";
 import { BotComputerList } from "./computer-list";
 import { botsComputerSettingsKeys } from "./computer/computer-pane-keys";
-import { useWorkingAgentBrowserId } from "./agent-browser";
 import { BotConnectionSection } from "./settings/connection-section";
 import { useBotSettingsCapabilities, type BotSettingsHostPort } from "./settings/bot-settings-host";
 import { BotManageSection } from "./settings/manage-section";
@@ -56,12 +56,12 @@ import { duplicateBot, duplicateName } from "./settings/model";
 import { useBotsRosterPreferences } from "./settings/roster-preferences";
 import { BotStatusSection } from "./settings/status-section";
 import { BotPlaybooksSection } from "./settings/playbooks-section";
+import { BotCostSection } from "./cost-history/section";
 import { PaneRows, PaneSurfaceProvider } from "./settings/pane-rows";
 import { modelSummaryOf, voiceSummary } from "./settings/summaries";
 import { keepsBotModelSetting } from "./model-selection";
 import {
   canUseBotsSpace,
-  botsWorkspaceTarget,
   type Dot,
   type DotChat,
   type DotsData,
@@ -175,8 +175,6 @@ export interface DotsWorkspaceActions {
   deleteChat?(chat: DotChat): Promise<void>;
   /** Archive the host agent and hide this saved chat; Amble history remains. */
   archiveChat?(chat: DotChat): Promise<boolean>;
-  /** Open the workspace this bot is working in. Hidden when the bot has no viewable workspace. */
-  viewWorkspace?(dotId: string, browserId?: string): void;
   selectSpecialist?(dotId: string): void;
   continuePageChat?(chat: DotChat, dot: Dot, page: Page, task: string): void;
   openSource?(source: BotsProvenance): void;
@@ -550,6 +548,7 @@ export function DotSettings({
   const modelHostName = actions.hosts?.find((host) => host.serverId === modelHost)?.label;
   // The computer that answers for this Bot's own rows: the one its model runs on, else its computer.
   const botServerId = modelHost ?? dot.computerBinding?.serverId ?? computerServerId ?? null;
+  const costServerId = computerServerId ?? botServerId;
   const capabilities = useBotSettingsCapabilities(botServerId);
   const rosterPreferences = useBotsRosterPreferences();
   const ring = useIncomingCallPrefsStore((state) => state.settings[dot.id] === "ring");
@@ -856,7 +855,7 @@ export function DotSettings({
   ) : null;
   // A grouped page boxes its rows like the overview and the capability switches.
   const RowGroup = grouped ? SettingsCard : PaneRows;
-  const permissionsSection = (
+  const rulesSection = (
     <SettingsSection
       title={t(grouped ? "Capabilities" : "Permissions")}
       testID="bot-settings-permissions"
@@ -878,6 +877,12 @@ export function DotSettings({
         ) : null}
       </RowGroup>
     </SettingsSection>
+  );
+  const permissionsSection = (
+    <>
+      {rulesSection}
+      <BotHandoffRuleSetting botId={dot.id} serverId={botServerId ?? ""} bots={data.dots} />
+    </>
   );
   const routineSection = (
     <SettingsSection title={t("When it runs without you")} testID="bot-settings-routines">
@@ -924,6 +929,7 @@ export function DotSettings({
             {computerRow}
           </PaneRows>
         </SettingsSection>
+        <BotCostSection botId={dot.id} serverId={costServerId} />
         <BotConnectionSection dot={dot} serverId={botServerId} />
         <SettingsSection title={t("What it works on")} testID="bot-settings-context">
           <PaneRows>
@@ -1034,6 +1040,7 @@ export function DotSettings({
                 <>
                   {computerRow}
                   {modelsRow}
+                  <BotCostSection botId={dot.id} serverId={costServerId} />
                 </>
               ),
             }}
@@ -1079,9 +1086,7 @@ export function Specialists({
   const [pluginNotices, setPluginNotices] = useState<Record<string, string>>({});
   const dot = data.dots.find((item) => item.id === data.selectedDotId);
   const pluginScope = useChordsBotScope(dot, data.chats);
-  const workspace = dot ? botsWorkspaceTarget(data, dot) : null;
   const source = dot ? (data.taskSources?.[dot.id] ?? "") : "";
-  const browserId = useWorkingAgentBrowserId(workspace);
   const [creatingBot, setCreatingBot] = useState(false);
   const [createSession, setCreateSession] = useState(0);
   const newBot = useCallback(() => {
@@ -1108,9 +1113,6 @@ export function Specialists({
       openSettings: (group: SpecialistSettingsGroup) => {
         if (dot) edit(dot.id, group);
       },
-      viewBrowser: () => {
-        if (dot && workspace && browserId) actions.viewWorkspace?.(dot.id, browserId);
-      },
       task: (text: string) => {
         if (dot)
           actions.change((current) => ({
@@ -1126,7 +1128,7 @@ export function Specialists({
           }));
       },
     }),
-    [dot, edit, actions, workspace, browserId],
+    [dot, edit, actions],
   );
   const fillDraft = useCallback(
     (text: string) => {
@@ -1174,19 +1176,6 @@ export function Specialists({
           {dot.name.trim() || t("Unnamed bot")}
         </Text>
         <View style={styles.row}>
-          {browserId ? (
-            <Button
-              variant="ghost"
-              size={compact ? "md" : "sm"}
-              leftIcon={Globe}
-              accessibilityLabel={t("View {{name}}'s browser", {
-                name: dot.name || t("specialist"),
-              })}
-              onPress={handlers.viewBrowser}
-            >
-              {t("View browser")}
-            </Button>
-          ) : null}
           <Button
             variant="ghost"
             size={compact ? "md" : "sm"}

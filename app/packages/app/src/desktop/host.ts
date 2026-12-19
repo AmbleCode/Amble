@@ -142,6 +142,82 @@ export interface DesktopWindowChromeUpdate {
   trafficLightOffsetY?: number;
 }
 
+/** The floating live card window (desktop app only). */
+export interface DesktopFloatingLiveCardBridge {
+  isOverlayWindow: boolean;
+  open: (state: unknown) => Promise<{ ok: boolean }>;
+  close: () => Promise<{ ok: boolean }>;
+  sendState: (state: unknown) => void;
+  sendControl: (control: unknown) => void;
+  onState: (handler: (payload: unknown) => void) => () => void;
+  onControl: (handler: (payload: unknown) => void) => () => void;
+}
+/** Work on this computer (#16): the laptop's switch, grants, active work and typed requests. */
+export interface DesktopWorkActiveOperation {
+  operationId: string;
+  serverId: string;
+  computerId: string;
+  computerLabel: string;
+  agentId?: string;
+  class: "read" | "change" | "command";
+  summary: string;
+  startedAt: number;
+}
+
+export interface DesktopWorkComputerAgent {
+  agentId: string;
+  label?: string;
+  mode: "inherit" | "allow" | "deny";
+  updatedAt: number;
+}
+
+export interface DesktopWorkComputerStatus {
+  serverId: string;
+  label?: string;
+  enabled: boolean;
+  classes: { read: boolean; change: boolean; command: boolean };
+  agents: DesktopWorkComputerAgent[];
+  computerId: string;
+  active: DesktopWorkActiveOperation[];
+}
+
+export interface DesktopWorkOnThisComputerBridge {
+  status: (serverId: string) => Promise<DesktopWorkComputerStatus>;
+  setEnabled: (input: {
+    serverId: string;
+    label?: string;
+    enabled: boolean;
+  }) => Promise<DesktopWorkComputerStatus>;
+  setClass: (input: {
+    serverId: string;
+    class: "read" | "change" | "command";
+    enabled: boolean;
+  }) => Promise<DesktopWorkComputerStatus>;
+  setAgentMode: (input: {
+    serverId: string;
+    agentId: string;
+    mode: "inherit" | "allow" | "deny";
+    label?: string;
+  }) => Promise<DesktopWorkComputerStatus>;
+  stop: (serverId: string) => Promise<DesktopWorkComputerStatus>;
+  cancelHost: (serverId: string) => Promise<{ ok: boolean }>;
+  cancelOperation: (operationId: string) => Promise<{ ok: boolean }>;
+  forget: (serverId: string) => Promise<{ ok: boolean }>;
+  execute: (input: {
+    serverId: string;
+    computerId: string;
+    operationId: string;
+    request: unknown;
+    agentId?: string;
+    agentLabel?: string;
+  }) => Promise<{
+    status: "ok" | "denied" | "unavailable" | "outcome_unknown" | "failed";
+    output?: unknown;
+    message?: string;
+  }>;
+  onStatus: (handler: (status: DesktopWorkComputerStatus) => void) => () => void;
+}
+
 export interface DesktopPetOverlayBridge {
   isOverlayWindow: boolean;
   open: (request: {
@@ -870,10 +946,14 @@ export interface DesktopQuickAskBridge {
     accelerator: string | null,
   ) => Promise<DesktopShortcutStatus & { accepted: boolean }>;
   captureShortcut: (capturing: boolean) => Promise<void>;
+  /** Opens Quick Ask aimed at one Bot's existing chat (pet ask). */
+  askBot?: (botId: string, botTitle?: string) => Promise<void>;
   submit: (text: string) => Promise<void>;
   hide: () => Promise<void>;
   take: () => Promise<string | null>;
-  onShown: (handler: () => void) => () => void;
+  /** Takes a pet-asked question aimed at a Bot, instead of a new chat. */
+  takeBotAsk?: () => Promise<{ text: string; botId: string; botTitle?: string } | null>;
+  onShown: (handler: (payload?: { botTitle?: string }) => void) => () => void;
 }
 
 export interface DesktopHostBridge {
@@ -941,7 +1021,15 @@ export interface DesktopHostBridge {
             permissions: string[];
             connectedAccounts?: boolean;
           }
-        | { serverId: string; action: "approve"; label: string; toggles?: string[] }
+        | {
+            serverId: string;
+            action: "approve";
+            label: string;
+            toggles?: string[];
+            // COMPAT(deviceInvitationPermissions): sent only to a host that advertises it.
+            permissions?: string[];
+          }
+        | { serverId: string; action: "permissions" }
         | { serverId: string; action: "set-toggles"; principalId: string; toggles: string[] }
         | { serverId: string; action: "desktop-access"; principalId: string; enabled: boolean }
         | { serverId: string; action: "revoke"; principalId: string; kind: "owner" | "user" },
@@ -1024,6 +1112,13 @@ export interface DesktopHostBridge {
     }>;
     /** Installed applications on this computer, for browsing the allowlist. */
     computerUseApps?(): Promise<{ apps: string[] }>;
+    /** Talk, it clicks; host-local route, desktop only. */
+    computerUseTalk?(
+      input:
+        | { action: "request"; command: string; app: string; mode: "dry-run" | "live" }
+        | { action: "confirm"; token: string; approve: boolean }
+        | { action: "stop" },
+    ): Promise<import("@/features/safety/computer-use/talk-types").TalkResponse>;
     publicLinks?(input?: {
       action: "enable" | "copy" | "stop";
       workspaceId: string;
@@ -1089,6 +1184,10 @@ export interface DesktopHostBridge {
   window?: DesktopWindowModuleBridge;
   /** The pop-out pet window (desktop app only). */
   petOverlay?: DesktopPetOverlayBridge;
+  /** The floating live card window (desktop app only). */
+  floatingLiveCard?: DesktopFloatingLiveCardBridge;
+  /** Work on this computer (#16), desktop app only. */
+  workOnThisComputer?: DesktopWorkOnThisComputerBridge;
   dialog?: DesktopDialogBridge;
   notification?: DesktopNotificationBridge;
   opener?: DesktopOpenerBridge;

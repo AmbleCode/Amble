@@ -230,6 +230,66 @@ test("session create applies the resolved mode from the provider create config",
   );
 });
 
+test("remote session create activates option-carried Full for a floor provider", async () => {
+  const snapshot = {
+    id: "agent-opencode",
+    provider: "opencode",
+    cwd: "/tmp/paseo-create-test",
+    runtimeInfo: null,
+  } as ManagedAgent;
+  const createAgent = vi.fn(async () => snapshot);
+  const stub = createProviderSnapshotManagerStub();
+  stub.supportsUnattendedCommandFloor.mockReturnValue(true);
+  stub.classifyMode.mockReturnValue({
+    provider: "opencode",
+    explicitModeId: "build",
+    modeId: "build",
+    isUnattended: true,
+    rank: 4,
+  });
+  const modes = [
+    { id: "build", label: "Build", permissionTier: "moderate" as const },
+    { id: "plan", label: "Plan", permissionTier: "planning" as const },
+  ];
+  stub.resolveCreateConfig.mockImplementation(async (input) => ({
+    modeId: input.selectMode?.(modes) ?? input.requestedMode,
+    providerOptions: input.unattended ? { auto_accept: true } : input.providerOptions,
+  }));
+  const dependencies: Parameters<typeof createAgentCommand>[0] = {
+    workerPermissionLevel: "full",
+    agentManager: {
+      createAgent,
+      getAgent: vi.fn(() => snapshot),
+      effectiveOptionsFor: (_provider: string, options: object) => options ?? {},
+    } as unknown as Parameters<typeof createAgentCommand>[0]["agentManager"],
+    agentStorage: {} as Parameters<typeof createAgentCommand>[0]["agentStorage"],
+    logger: createTestLogger(),
+    providerSnapshotManager: stub.manager,
+  };
+
+  await createAgentCommand(dependencies, {
+    kind: "session",
+    crossHostOrchestration: true,
+    config: { provider: "opencode", cwd: "/tmp/paseo-create-test", modeId: "build" },
+    workspaceId: "ws-create-test",
+    labels: {},
+    provisionalTitle: null,
+    firstAgentContext: { attachments: [] },
+  });
+
+  expect(stub.resolveCreateConfig).toHaveBeenCalledWith(
+    expect.objectContaining({ provider: "opencode", unattended: true }),
+  );
+  expect(createAgent).toHaveBeenCalledWith(
+    expect.objectContaining({
+      modeId: "build",
+      providerOptions: { auto_accept: true },
+    }),
+    undefined,
+    expect.anything(),
+  );
+});
+
 test("mcp create accepts provider-only internal input and leaves model undefined", async () => {
   const snapshot = {
     id: "agent-1",
@@ -782,3 +842,102 @@ test.each([
     expect.anything(),
   );
 });
+
+test.each([
+  { level: undefined, local: true, mode: "default" },
+  { level: "ask", local: true, mode: "default" },
+  { level: "auto", local: true, mode: "auto" },
+  { level: "full", local: true, mode: "bypassPermissions" },
+  { level: "full", local: false, mode: "default" },
+  { level: "full", local: true, floor: false, mode: "auto" },
+] as const)(
+  "worker startup applies $level with owner turn $local and floor $floor",
+  async (scenario) => {
+    const provider = "claude";
+    const modes = [
+      { id: "default", label: "Ask", permissionTier: "safe" },
+      { id: "auto", label: "Auto", permissionTier: "moderate" },
+      { id: "bypassPermissions", label: "Bypass", permissionTier: "dangerous", isUnattended: true },
+    ] as const;
+    const turn = {};
+    const parent = {
+      id: "parent",
+      provider,
+      cwd: process.cwd(),
+      workspaceId: "ws",
+      currentModeId: "default",
+      config: { provider, cwd: process.cwd() },
+      availableModes: modes,
+      labels: {},
+    } as unknown as ManagedAgent;
+    const agents = new Map([[parent.id, parent]]);
+    const createAgent = vi.fn(async (config: ManagedAgent["config"]) => {
+      const agent = {
+        ...parent,
+        id: String(agents.size),
+        config,
+        currentModeId: config.modeId ?? null,
+      };
+      agents.set(agent.id, agent);
+      return agent;
+    });
+    const stub = createProviderSnapshotManagerStub();
+    stub.resolveCreateConfig.mockImplementation(async (input) => ({
+      modeId: input.selectMode
+        ? input.selectMode(modes)
+        : (input.requestedMode ?? input.parent?.currentModeId ?? undefined),
+      providerOptions: input.providerOptions,
+    }));
+    const dependencies: Parameters<typeof createAgentCommand>[0] = {
+      agentManager: {
+        getAgent: (id: string) => agents.get(id),
+        createAgent,
+        getLocalOwnerTurn: () => turn,
+        effectiveOptionsFor: (_provider: string, options: object) => options ?? {},
+      } as unknown as AgentManager,
+      agentStorage: {} as AgentStorage,
+      logger,
+      providerSnapshotManager: {
+        resolveCreateConfig: stub.resolveCreateConfig,
+        classifyMode: stub.classifyMode,
+        supportsUnattendedCommandFloor: () => !("floor" in scenario) || scenario.floor,
+      },
+      workerPermissionLevel: scenario.level,
+      ...(scenario.local ? { ownerWorkerTurn: turn } : {}),
+    };
+    const command = {
+      kind: "mcp",
+      provider,
+      title: "child",
+      notifyOnFinish: false,
+      callerAgentId: parent.id,
+    } as const;
+    const child = await createAgentCommand(dependencies, command);
+    expect(child.snapshot.config.modeId).toBe(scenario.mode);
+    if (scenario.level) {
+      // A descendant without an owner turn can retain its allowed level. Explicit
+      // agent-supplied mode IDs cannot raise the host's startup level.
+      const grandchild = await createAgentCommand(
+        { ...dependencies, ownerWorkerTurn: undefined },
+        { ...command, callerAgentId: child.snapshot.id, mode: "bypassPermissions" },
+      );
+      expect(grandchild.snapshot.config.modeId).toBe(scenario.mode);
+    } else {
+      await expect(
+        createAgentCommand(dependencies, {
+          ...command,
+          mode: "bypassPermissions",
+        }),
+      ).rejects.toThrow("AGENT_MODE_ESCALATION_DENIED");
+    }
+    if (scenario.level === "ask") {
+      stub.resolveCreateConfig.mockImplementation(async (request) => ({
+        modeId: request.selectMode?.([modes[2]]),
+        providerOptions: request.providerOptions,
+      }));
+      await expect(createAgentCommand(dependencies, command)).rejects.toThrow(
+        "No compatible orchestration permission mode",
+      );
+    }
+  },
+);

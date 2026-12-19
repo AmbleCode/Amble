@@ -449,7 +449,13 @@ export class SlackSocketPrompts {
         await this.api("chat.postMessage", this.options.botToken, {
           channel: target.channelId,
           ...(target.threadTs ? { thread_ts: target.threadTs } : {}),
-          text: value.replaceAll("@", "@\u200b"),
+          // Literal text: Slack markup would swallow characters of the command being approved.
+          text: value
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll("@", "@\u200b"),
+          mrkdwn: false,
           unfurl_links: false,
         });
       },
@@ -462,7 +468,15 @@ export class SlackSocketPrompts {
         ]),
       sendApprovalPrompt: ({ token, title, detail, scopes, denyOnly }) =>
         post(token, title, [
-          section(`*${title}*\n${detail || "The agent is asking to continue."}`),
+          section(`*${title}*`),
+          {
+            type: "section",
+            text: {
+              type: "plain_text",
+              text: detail || "The agent is asking to continue.",
+              emoji: false,
+            },
+          },
           {
             type: "actions",
             elements: [

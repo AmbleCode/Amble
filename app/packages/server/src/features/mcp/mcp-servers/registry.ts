@@ -71,6 +71,10 @@ export function validateMcpServerRegistry(input: McpServerRegistry): McpRegistry
     if (isAmbleMcpServerName(name)) return { ok: false, reason: "reserved-name", name };
     const parsed = McpServerRegistrySchema.safeParse({ [name]: server });
     if (!parsed.success) return { ok: false, reason: "invalid", name };
+    const patterns = [...(server.toolFilter?.include ?? []), ...(server.toolFilter?.exclude ?? [])];
+    if (patterns.some((pattern) => /\s/.test(pattern))) {
+      return { ok: false, reason: "invalid", name };
+    }
   }
   return { ok: true, servers: input };
 }

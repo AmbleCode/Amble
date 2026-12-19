@@ -25,7 +25,7 @@ function isSheetSource(value: string): boolean {
   return value.length <= MAX_IMPORTED_SHEET_CHARS && IMPORTED_SHEET.test(value);
 }
 const PET_STATES = new Set(["idle", "wave", "run", "failed", "review", "jump", "waiting"]);
-const MAX_LINE_LENGTH = 80;
+const MAX_LINE_LENGTH = 200;
 
 /** The pet a message is about: one pinned bot. A message without one addresses the legacy `default`. */
 export const DEFAULT_PET_ID = "default";
@@ -62,12 +62,21 @@ export function readOverlayState(value: unknown): PetOverlayState | null {
 export type PetOverlayControl =
   | { type: "toggle-app" }
   | { type: "open-app" }
+  | { type: "ask" }
   | { type: "bounds"; bounds: { x: number; y: number; width: number; height: number } }
   | { type: "scale"; direction: -1 | 1 }
   | { type: "closed" }
   | { type: "ready" };
 
-const CONTROL_TYPES = new Set(["toggle-app", "open-app", "bounds", "scale", "closed", "ready"]);
+const CONTROL_TYPES = new Set([
+  "toggle-app",
+  "open-app",
+  "ask",
+  "bounds",
+  "scale",
+  "closed",
+  "ready",
+]);
 
 /** Only the listed control types, with their fields checked; anything else is dropped. */
 export function readOverlayControl(

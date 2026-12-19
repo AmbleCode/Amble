@@ -99,7 +99,7 @@ function EditorScope({
         <Text style={styles.muted}>
           {query.isError
             ? "VIDEO_EDITOR_UNAVAILABLE: Check owner access and the workspace."
-            : "Loading the video projectâ€¦"}
+            : "Loading the video project…"}
         </Text>
         {query.isError ? (
           <Pressable style={styles.button} onPress={() => void query.refetch()}>

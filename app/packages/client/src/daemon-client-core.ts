@@ -728,6 +728,7 @@ export interface CreatePaseoWorktreeInput extends Pick<
   | "action"
   | "checkoutSource"
   | "githubPrNumber"
+  | "allowLowDisk"
 > {}
 
 type CheckoutStatusPayload = CheckoutStatusResponse["payload"];
@@ -3057,6 +3058,17 @@ export class DaemonClientCore extends AmbleClientHost {
     }
   }
 
+  async markAgentUnread(agentId: string, requestId?: string): Promise<void> {
+    const response =
+      await this.sendNamespacedCorrelatedSessionRequest<"agent.mark_unread.response">({
+        requestId,
+        message: { type: "agent.mark_unread.request", agentId },
+      });
+    if (!response.success) {
+      throw new Error(response.error ?? "Failed to mark agent unread");
+    }
+  }
+
   sendHeartbeat(params: {
     deviceType: "web" | "mobile";
     focusedAgentId: string | null;
@@ -3066,6 +3078,7 @@ export class DaemonClientCore extends AmbleClientHost {
     appVisible: boolean;
     appVisibilityChangedAt?: string;
     workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
+    agentNotificationMutes?: import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes;
     notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
   }): void {
     this.sendSessionMessage({
@@ -3079,6 +3092,7 @@ export class DaemonClientCore extends AmbleClientHost {
       appVisibilityChangedAt: params.appVisibilityChangedAt,
       notificationMode: params.notificationMode,
       workspaceNotificationMutes: params.workspaceNotificationMutes,
+      agentNotificationMutes: params.agentNotificationMutes,
     });
   }
   async unregisterPushToken(token: string): Promise<void> {
@@ -6224,6 +6238,25 @@ export class DaemonClientCore extends AmbleClientHost {
     return payload.stats;
   }
 
+  /** Local agent transcript usage history for the requested window, from this host. */
+  async getUsageHistory(input: {
+    since: string;
+    until: string;
+    resolution: "day" | "hour";
+    timeZone: string;
+    refresh?: boolean;
+  }) {
+    const payload = await this.sendNamespacedCorrelatedSessionRequest<"usage.history.get.response">(
+      {
+        message: { type: "usage.history.get.request", ...input },
+        timeout: 120000,
+      },
+    );
+    if (payload.error || !payload.summary)
+      throw new Error(payload.error ?? "No usage history available");
+    return payload.summary;
+  }
+
   /** What the host's agents' replies cost since `since` (ISO time), as providers reported it. */
   async getReplyCosts(since: string) {
     const payload =
@@ -6575,6 +6608,7 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(input.action !== undefined ? { action: input.action } : {}),
         ...(input.checkoutSource !== undefined ? { checkoutSource: input.checkoutSource } : {}),
         ...(input.githubPrNumber !== undefined ? { githubPrNumber: input.githubPrNumber } : {}),
+        ...(input.allowLowDisk === true ? { allowLowDisk: true } : {}),
       },
       responseType: "create_paseo_worktree_response",
       // Every daemon stage (before hooks, shared 120s manager budget, Git, after hooks) enforces
@@ -7880,6 +7914,7 @@ export class DaemonClientCore extends AmbleClientHost {
     source: string;
     id?: string;
     ref?: string;
+    enabled?: boolean;
   }): Promise<PluginListItem> {
     const requestId = this.createRequestId();
     // COMPAT(pluginSourceInstallation): added in v0.8.0; remove after 2027-03-16 once daemon floor supports source identifiers.
@@ -7894,6 +7929,7 @@ export class DaemonClientCore extends AmbleClientHost {
         source: input.source,
         ...(input.id ? { id: input.id } : {}),
         ...(input.ref ? { ref: input.ref } : {}),
+        ...(input.enabled === false ? { enabled: false } : {}),
       },
       responseType: "plugin.source.install.response",
       timeout: 5 * 60 * 1000,

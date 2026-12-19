@@ -1,21 +1,32 @@
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
+import { talkControlResources } from "./talk-control";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
 import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
+import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
+import { quotesResources } from "./quotes";
+import { suggestedRepliesResources } from "./suggested-replies";
+import { promptSuggestionsResources } from "./prompt-suggestions";
+import { restartRecoveryResources } from "./restart-recovery";
+import { turnWorkLogResources } from "./turn-work-log";
+import { promptCacheResources } from "./prompt-cache";
+import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
+import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
+import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -43,8 +54,10 @@ import { publicLinkResources } from "./public-links";
 export const ruLocalePorted = {
   botsComputerPane: botsComputerPaneResources["ru"],
   computerUseBots: computerUseBotsResources["ru"],
+  talkControl: talkControlResources["ru"],
   botsApprovalCard: botsApprovalCardResources["ru"],
   botsHandoffCard: botsHandoffCardResources["ru"],
+  botsHandoffRules: botsHandoffRulesResources["ru"],
   botsStanding: botsStandingResources["ru"],
   workspaceCleanup: workspaceCleanupResources["ru"],
   botsPets: botsPetsResources["ru"],
@@ -54,11 +67,20 @@ export const ruLocalePorted = {
   botsCheckIns: botsCheckInsResources["ru"],
   botsReviewDelegate: botsReviewDelegateResources["ru"],
   chatExport: chatExportResources["ru"],
+  quotes: quotesResources["ru"],
+  suggestedReplies: suggestedRepliesResources["ru"],
+  promptSuggestions: promptSuggestionsResources["ru"],
+  restartRecovery: restartRecoveryResources["ru"],
+  turnWorkLog: turnWorkLogResources["ru"],
+  promptCache: promptCacheResources["ru"],
+  draftGuesses: draftGuessesResources["ru"],
   activityAnswer: activityAnswerResources["ru"],
   botsAppMemory: botsAppMemoryResources["ru"],
   botsAskLog: botsAskLogResources["ru"],
   botsGenerative: botsGenerativeResources["ru"],
+  workOnThisComputer: workOnThisComputerResources["ru"],
   botsRoomTranscript: botsRoomTranscriptResources["ru"],
+  botsHandoffRecovery: botsHandoffRecoveryResources["ru"],
   botsLiveVoice: botsLiveVoiceResources["ru"],
   botsTracking: botsTrackingResources["ru"],
   botCheckpoints: botsHermesResources["ru"].checkpoints,
@@ -2823,6 +2845,8 @@ export const ruLocalePorted = {
     errors: {
       hostDisconnected: "Хост не подключён",
       createWorktreeFailed: "Не удалось создать worktree.",
+      lowDiskBlocked: "???????????? ?????????? ????? ?? ????? ??? ?????? worktree. ?????????? ????? ??? ???????? ??? ?????.",
+      createAnyway: "??? ????? ???????",
       composerStateRequired: "Редактор сообщения ещё не готов.",
       selectModel: "Выберите модель",
     },

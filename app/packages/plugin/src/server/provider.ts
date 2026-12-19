@@ -287,6 +287,11 @@ export interface ProviderPersistence {
   data: JsonValue;
 }
 
+export interface ProviderMcpToolFilter {
+  include?: string[];
+  exclude?: string[];
+}
+
 export type ProviderMcpServerConfig =
   | {
       type: "stdio";
@@ -294,12 +299,14 @@ export type ProviderMcpServerConfig =
       args?: string[];
       env?: Record<string, string>;
       alwaysLoad?: boolean;
+      toolFilter?: ProviderMcpToolFilter;
     }
   | {
       type: "http" | "sse";
       url: string;
       headers?: Record<string, string>;
       alwaysLoad?: boolean;
+      toolFilter?: ProviderMcpToolFilter;
     };
 
 export interface ProviderToolPolicy {
@@ -977,6 +984,12 @@ const providerErrorSchema = z
 const persistenceSchema = z
   .object({ version: z.number().int().nonnegative(), data: z.json() })
   .strip();
+const mcpToolFilterSchema = z
+  .object({
+    include: z.array(z.string()).optional(),
+    exclude: z.array(z.string()).optional(),
+  })
+  .strip();
 const mcpServerSchema = z.discriminatedUnion("type", [
   z
     .object({
@@ -985,6 +998,7 @@ const mcpServerSchema = z.discriminatedUnion("type", [
       args: z.array(z.string()).optional(),
       env: z.record(z.string(), z.string()).optional(),
       alwaysLoad: z.boolean().optional(),
+      toolFilter: mcpToolFilterSchema.optional(),
     })
     .strip(),
   z
@@ -993,6 +1007,7 @@ const mcpServerSchema = z.discriminatedUnion("type", [
       url: z.string(),
       headers: z.record(z.string(), z.string()).optional(),
       alwaysLoad: z.boolean().optional(),
+      toolFilter: mcpToolFilterSchema.optional(),
     })
     .strip(),
   z
@@ -1001,6 +1016,7 @@ const mcpServerSchema = z.discriminatedUnion("type", [
       url: z.string(),
       headers: z.record(z.string(), z.string()).optional(),
       alwaysLoad: z.boolean().optional(),
+      toolFilter: mcpToolFilterSchema.optional(),
     })
     .strip(),
 ]);

@@ -1,0 +1,208 @@
+import * as NodePath from "node:path";
+
+import type { AgentInfo } from "../agentDirectory.js";
+import type { ProjectInfo } from "./projectRoots.js";
+
+export interface AttributionSession {
+  readonly sessionId: string;
+  readonly cwd?: string;
+  readonly parentSessionId?: string;
+}
+
+export interface SessionAttribution {
+  readonly agent: string | null;
+  readonly project: string | null;
+  /**
+   * The agent owns an ancestor session, not this one (a Codex child thread, say). Claude subagent
+   * lines carry their parent's session id, so they never count here.
+   */
+  readonly inherited: boolean;
+}
+
+export interface AgentAttribution {
+  readonly title: string | null;
+  readonly provider: string;
+  readonly project: string | null;
+  readonly workspace: string | null;
+  readonly parentId: string | null;
+  readonly archived: boolean;
+}
+
+export interface AttributedProject {
+  readonly name: string;
+  readonly root: string | null;
+  readonly remote: string | null;
+}
+
+export interface AttributionResult {
+  readonly sessions: Map<string, SessionAttribution>;
+  readonly projects: Record<string, AttributedProject>;
+  readonly agents: Record<string, AgentAttribution>;
+}
+
+function containsPath(root: string, cwd: string): boolean {
+  const relative = NodePath.relative(root, cwd);
+  return (
+    relative !== ".." && !relative.startsWith(`..${NodePath.sep}`) && !NodePath.isAbsolute(relative)
+  );
+}
+
+function longestProjectRoot(cwd: string, roots: readonly string[]): string | null {
+  let longest: string | null = null;
+  for (const root of roots) {
+    if (containsPath(root, cwd) && (longest === null || root.length > longest.length)) {
+      longest = root;
+    }
+  }
+  return longest;
+}
+
+interface FoundAgent {
+  readonly agent: AgentInfo | null;
+  readonly inherited: boolean;
+}
+
+const NO_AGENT: FoundAgent = { agent: null, inherited: false };
+
+function findAgent(
+  session: AttributionSession,
+  sessions: ReadonlyMap<string, AttributionSession>,
+  directory: ReadonlyMap<string, AgentInfo>,
+): FoundAgent {
+  const visited = new Set<string>();
+  let sessionId = session.sessionId;
+  let parentId = session.parentSessionId;
+  for (let hops = 0; hops < 32; hops += 1) {
+    if (visited.has(sessionId)) return NO_AGENT;
+    visited.add(sessionId);
+    const agent = directory.get(sessionId);
+    if (agent !== undefined) return { agent, inherited: hops > 0 };
+    if (parentId === undefined) return NO_AGENT;
+    sessionId = parentId;
+    parentId = sessions.get(sessionId)?.parentSessionId;
+  }
+  return NO_AGENT;
+}
+
+function findProject(
+  session: AttributionSession,
+  agent: AgentInfo | null,
+  roots: readonly string[],
+  projectOf: (cwd: string) => ProjectInfo | null,
+): ProjectInfo | null {
+  if (agent !== null) return projectOf(agent.projectRoot);
+  if (!session.cwd) return null;
+  return projectOf(longestProjectRoot(session.cwd, roots) ?? session.cwd);
+}
+
+function recordAttribution(
+  session: AttributionSession,
+  inputSessions: ReadonlyMap<string, AttributionSession>,
+  directory: ReadonlyMap<string, AgentInfo>,
+  roots: readonly string[],
+  projectOf: (cwd: string) => ProjectInfo | null,
+  sessions: Map<string, SessionAttribution>,
+  projects: Map<string, AttributedProject>,
+  agents: Map<string, AgentAttribution>,
+): void {
+  const { agent, inherited } = findAgent(session, inputSessions, directory);
+  const project = findProject(session, agent, roots, projectOf);
+  sessions.set(session.sessionId, {
+    agent: agent?.id ?? null,
+    project: project?.key ?? null,
+    inherited,
+  });
+  if (project !== null) {
+    projects.set(project.key, { name: project.name, root: project.root, remote: project.remote });
+  }
+  if (agent !== null) {
+    agents.set(agent.id, {
+      title: agent.title,
+      provider: agent.provider,
+      project: project?.key ?? null,
+      workspace: agent.workspace,
+      parentId: agent.parentId,
+      archived: agent.archived,
+    });
+  }
+}
+
+export function attribute(
+  input: Iterable<AttributionSession>,
+  directory: ReadonlyMap<string, AgentInfo>,
+  projectOf: (cwd: string) => ProjectInfo | null,
+): AttributionResult {
+  const inputSessions = new Map([...input].map((session) => [session.sessionId, session]));
+  const sessions = new Map<string, SessionAttribution>();
+  const projects = new Map<string, AttributedProject>();
+  const agents = new Map<string, AgentAttribution>();
+  const roots = [...new Set([...directory.values()].map((info) => info.projectRoot))];
+  for (const session of inputSessions.values()) {
+    recordAttribution(
+      session,
+      inputSessions,
+      directory,
+      roots,
+      projectOf,
+      sessions,
+      projects,
+      agents,
+    );
+  }
+  return { sessions, projects: Object.fromEntries(projects), agents: Object.fromEntries(agents) };
+}
+
+export interface CountedProject extends AttributedProject {
+  readonly sessions: number;
+}
+
+export interface CountedAgent extends AgentAttribution {
+  readonly sessions: number;
+  readonly childSessions: number;
+}
+
+export interface SessionCounts {
+  readonly projects: Record<string, CountedProject>;
+  readonly agents: Record<string, CountedAgent>;
+  readonly outsideSessions: number;
+}
+
+/** Counts each attributed session id once; ids `attribute()` never saw count nowhere. */
+export function countSessions(
+  attributed: AttributionResult,
+  sessionIds: Iterable<string>,
+): SessionCounts {
+  const projectSessions = new Map<string, number>();
+  const agentSessions = new Map<string, { sessions: number; childSessions: number }>();
+  let outsideSessions = 0;
+  for (const sessionId of new Set(sessionIds)) {
+    const session = attributed.sessions.get(sessionId);
+    if (session === undefined) continue;
+    if (session.project !== null) {
+      projectSessions.set(session.project, (projectSessions.get(session.project) ?? 0) + 1);
+    }
+    if (session.agent === null) {
+      outsideSessions += 1;
+      continue;
+    }
+    const held = agentSessions.get(session.agent) ?? { sessions: 0, childSessions: 0 };
+    held.sessions += 1;
+    if (session.inherited) held.childSessions += 1;
+    agentSessions.set(session.agent, held);
+  }
+  return {
+    projects: Object.fromEntries(
+      Object.entries(attributed.projects).map(([key, project]) => [
+        key,
+        { ...project, sessions: projectSessions.get(key) ?? 0 },
+      ]),
+    ),
+    agents: Object.fromEntries(
+      Object.entries(attributed.agents).map(([id, agent]) => [
+        id,
+        { ...agent, sessions: 0, childSessions: 0, ...agentSessions.get(id) },
+      ]),
+    ),
+    outsideSessions,
+  };
+}

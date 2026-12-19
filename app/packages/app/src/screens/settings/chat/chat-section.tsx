@@ -13,6 +13,10 @@ import { useAppSettings, type ChatDisplay } from "@/hooks/use-settings";
 import { AccountHandoffSetting } from "@/features/providers/harness-experiments";
 import { ReasoningVisibilitySettings } from "@/features/conversations/reasoning-visibility/settings/index";
 import { ReplySpeedSetting } from "@/features/agent-session/reply-speed";
+import { SuggestedRepliesSetting } from "@/features/suggested-replies";
+import { PromptSuggestionsSetting } from "@/features/prompt-suggestions";
+import { PromptCacheSetting } from "@/features/prompt-cache";
+import { DraftGuessesSetting } from "@/features/draft-guesses";
 
 const CHAT_DISPLAYS: readonly ChatDisplay[] = ["full", "collapseToolCalls", "collapseTurns"];
 
@@ -59,6 +63,10 @@ export function ChatSection() {
             />
           )}
           <ReplySpeedSetting />
+          <SuggestedRepliesSetting />
+          <PromptSuggestionsSetting />
+          <PromptCacheSetting />
+          <DraftGuessesSetting />
           <AccountHandoffSetting />
         </SettingsCard>
       </SettingsSection>

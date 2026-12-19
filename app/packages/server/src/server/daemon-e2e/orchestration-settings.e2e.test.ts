@@ -27,9 +27,17 @@ test("the model orchestration switch and choices are saved by the running comput
     await client.connect();
     const turnedOn = await client.patchDaemonConfig({ orchestration: { enabled: true } });
     expect(turnedOn.config.orchestration?.enabled).toBe(true);
-    await client.patchDaemonConfig({ orchestration: { ...chosen, maxConcurrentWorkers: 3 } });
+    expect(turnedOn.config.orchestration?.workerPermissionLevel).toBeNull();
+    await client.patchDaemonConfig({
+      orchestration: { ...chosen, maxConcurrentWorkers: 3, workerPermissionLevel: "auto" },
+    });
 
-    const expected = { enabled: true, maxConcurrentWorkers: 3, ...chosen };
+    const expected = {
+      enabled: true,
+      maxConcurrentWorkers: 3,
+      workerPermissionLevel: "auto",
+      ...chosen,
+    };
     const { config } = await client.getDaemonConfig();
     expect(config.orchestration).toEqual(expected);
     // What the next start reads from the saved file.

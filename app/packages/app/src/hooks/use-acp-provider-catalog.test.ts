@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { ACP_PROVIDER_CATALOG } from "@/data/acp-provider-catalog";
 import { buildAcpProviderConfigPatch, getAcpProviderCatalog } from "./use-acp-provider-catalog";
@@ -45,6 +46,10 @@ describe("ACP provider catalog", () => {
     expect(ACP_PROVIDER_CATALOG.some((entry) => entry.id === "pi-acp")).toBe(false);
   });
 
+  it("#13414: does not offer Agoragentic, whose npm package the vendor withdrew", () => {
+    expect(ACP_PROVIDER_CATALOG.some((entry) => entry.id === "agoragentic-acp")).toBe(false);
+  });
+
   it("uses PATH commands for entries that were binary distributions upstream", () => {
     expect(findProvider("amp-acp").command).toEqual(["amp-acp"]);
     expect(findProvider("cursor").command).toEqual(["cursor-agent", "acp"]);
@@ -68,6 +73,16 @@ describe("ACP provider catalog", () => {
       command: ["npx", "-y", "-p", "@minimax-ai/code@0.6.13", "mcode", "acp"],
     });
     expect(findProvider("minimax-code").iconSvg).toContain("<svg");
+  });
+
+  it("offers Mistral Vibe through its official vibe-acp ACP entry point", () => {
+    expect(findProvider("mistral-vibe")).toMatchObject({
+      title: "Mistral Vibe",
+      version: "3.2.4",
+      command: ["vibe-acp"],
+      installLink: "https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides",
+    });
+    expect(findProvider("mistral-vibe").iconSvg).toContain("<svg");
   });
 
   it("offers Hoplite through its local ACP bridge with the Hoplite mark", () => {
