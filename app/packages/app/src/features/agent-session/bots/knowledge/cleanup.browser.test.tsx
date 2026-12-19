@@ -110,7 +110,9 @@ test("cleanup previews the exact records first and removes only after a confirma
   await page.getByTestId("bot-record-storage-toggle").click();
   await page.getByText("Review closed-record cleanup").click();
   expect(declined.execute).toHaveBeenCalledWith({ action: "preview_cleanup", agentId: "agent" });
-  await expect.element(page.getByText(/Tone · m1 · writer/)).toBeVisible();
+  // Told apart by kind, title and date, never by ids.
+  await expect.element(page.getByText(/(Deleted memory|cleanupMemory) · Tone/)).toBeVisible();
+  expect(document.body.textContent).not.toContain("m1");
   await page.getByText("Remove reviewed closed records").click();
   await vi.waitFor(() => expect(declined.confirm).toHaveBeenCalledTimes(1));
   // Declined: no removal request is sent.

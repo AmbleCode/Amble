@@ -537,7 +537,7 @@ test.each([
       expect(prepareResearch).not.toHaveBeenCalled();
       expect(addContext).not.toHaveBeenCalled();
       expect(container.textContent).toContain("The actual source excerpt is retained.");
-      expect(container.textContent).toContain("SOURCE_FAILED");
+      expect(container.textContent).toContain("A source could not be read.");
       await page
         .getByRole("textbox", { name: "Research question", exact: true })
         .fill("Keep this unsent research draft.");
@@ -575,7 +575,7 @@ test.each([
         reviewText.indexOf("Reviewed project skill"),
       );
       await page
-        .getByRole("button", { name: "Review evidence · capture", exact: true })
+        .getByRole("button", { name: /^Review evidence/ })
         .first()
         .click();
       await expect
