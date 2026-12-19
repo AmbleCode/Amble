@@ -4213,7 +4213,7 @@ ea1bec1e01810efff02d8ecb1e2eefffec298d63a5e73d9ea32c55230b653ff0  app/packages/s
 3b4f8bef52f5a34af2c308138a2614e5ab3e900d48670750291993053abd3530  app/packages/server/src/server/agent/providers/generic-acp-agent.test.ts
 aaefd5ddaa6344e1798254fd223e9ab1e46083b293c375ecd81dd71c51195447  app/packages/server/src/server/agent/providers/jsonl-frame-decoder.test.ts
 fc897818de63b7d48d120fb61b16b0ccd288dc362a3cc4ab7cdf65ca43fc4514  app/packages/server/src/server/agent/providers/jsonl-frame-decoder.ts
-bf5dc1655413674f40cf9547cc977e2456d3e90498886df5bfd0823742c05919  app/packages/server/src/server/agent/providers/jsonl-rpc-process.test.ts
+b7ec39f9894d4d9309564dcdff64c10d595c2f35bf90f9b2666a94eebd3431d6  app/packages/server/src/server/agent/providers/jsonl-rpc-process.test.ts
 d03d769b3170ef71bce0829e4629da1465a795a7bd63e0c96f881666b9aa400e  app/packages/server/src/server/agent/providers/kimi-acp-agent.test.ts
 6a34dab2aa849dbf7d9462e73ec069f465436eaac18da06cbdb9aca105363ac8  app/packages/server/src/server/agent/providers/kimi-acp-agent.ts
 8ac9f63c1322d9d4f18cce624c4229f4af9474ed9bd89246a0e4c46b9ed0a48b  app/packages/server/src/server/agent/providers/message-content-stream.test.ts
@@ -4227,7 +4227,7 @@ ad9221a984dceb069aee39c04aeda3fc7c24d90fb820e80c080e154fbf52930c  app/packages/s
 b4b2ce6cf53f4b3261385bbdf7a68492527331fd5a93c3da8b242dc2a932d1f7  app/packages/server/src/server/agent/providers/omp/agent.diagnostic.test.ts
 b264e0ac4e98376e9545e64c3d4fd1353fd0f800a54b5fbf27f0fecd8955936c  app/packages/server/src/server/agent/providers/omp/agent.history-purpose.test.ts
 7c84aa72cc8bd9483bb4db4294ce431ba0cd5dd1322cb83a0947bf637bc9a584  app/packages/server/src/server/agent/providers/omp/ask.test.ts
-dff0e03c871eff3bc583337ec2c92979e78c6b3ddb4f836e80a402db09500999  app/packages/server/src/server/agent/providers/omp/cli-runtime.test.ts
+035acef748558ca4356ebee53a030f406a70f2ab47e941150c968a54d48de35c  app/packages/server/src/server/agent/providers/omp/cli-runtime.test.ts
 9c807c6fc6b672c04ff6073160316e33d84b5963bfa5ce9a4580799b6dbaeb5b  app/packages/server/src/server/agent/providers/omp/commands.test.ts
 989c47416df6a9f532ba7ec3a0222faa718e3d00d5ea4aff5f9594271a440fed  app/packages/server/src/server/agent/providers/omp/commands.ts
 0dbf3d230b6ee216d14ccf97e51283662456a6703549cfe288892aa86838b98f  app/packages/server/src/server/agent/providers/omp/custom-message.ts
@@ -4904,7 +4904,7 @@ d9767ed8507c34277313aadc211c626c3ec318bb121e2ef2c29c44eccc366bef  app/packages/s
 728a2785a75d448b519768672dbbecf8b2e925031f1f4d1586bba9e31e9cacad  app/packages/server/src/utils/test-fixtures/config-responsiveness.ts
 075c8dad2db0343531f80b39c9e7915f20496b14827ec7e30fe44ccf70cc991e  app/packages/server/src/utils/tool-call-parsers.test.ts
 9228090a15a2bd0de62a467d3313934cf5ddc53ed39d122d56a0b931ae5c78df  app/packages/server/src/utils/tool-call-parsers.ts
-1146ea92020908e3fb25b1d59f08d0a060faaebec81aef654245af34b72cda0d  app/packages/server/src/utils/tree-kill.test.ts
+9299b2d2e610a796136536768835446989ce63b10f61a39048941e78fdb2dbae  app/packages/server/src/utils/tree-kill.test.ts
 2b84967ae249dd8f3f5257c8ed439f26cb50b8dec13eafea79a5956568ae3123  app/packages/server/src/utils/worktree-shell-selection.test.ts
 20b208c11a6a2d6e8c2f1b52af673d4fae32d260a3b9931046e0c0b6af97b7da  app/packages/server/tsconfig.scripts.json
 c84a90457ff6e4d72561149bcb1893b280a7d39ad191778c22e16342433bf1ae  app/packages/server/tsconfig.server.typecheck.json
