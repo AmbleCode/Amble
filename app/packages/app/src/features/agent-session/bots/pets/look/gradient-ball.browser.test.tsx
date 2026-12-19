@@ -2,6 +2,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { useSharedValue, type SharedValue } from "react-native-reanimated";
 import { ORB_PALETTES } from "./bot-look";
 import { GradientBall } from "./gradient-ball";
 
@@ -57,8 +58,17 @@ afterEach(async () => {
   if (root) await act(async () => root.unmount());
   container?.remove();
   motion.mode = "moving";
+  voice = undefined;
   vi.unstubAllGlobals();
 });
+
+let voice: SharedValue<number> | undefined;
+
+function VoiceBall() {
+  const level = useSharedValue(0);
+  voice = level;
+  return <GradientBall colors={ORB_PALETTES[0]!} size={68} seed="operations" voiceLevel={level} />;
+}
 
 test("draws a layered sphere with folds, rim and unique gradients per ball", async () => {
   mount(
@@ -123,6 +133,22 @@ test("a moving ball layers drifting inner currents and breathing", async () => {
     expect(ball.querySelectorAll('[data-testid="bot-gradient-ball-flow"]')).toHaveLength(1);
     expect(ball.querySelectorAll('[data-testid="bot-gradient-ball-halo"]')).toHaveLength(1);
   }
+});
+
+test("live voice level swells the inner currents", async () => {
+  mount(<VoiceBall />);
+  const flow = container.querySelector<HTMLElement>('[data-testid="bot-gradient-ball-flow"]')!;
+  expect(flow).not.toBeNull();
+  await vi.waitFor(() => expect(getComputedStyle(flow).transform).not.toBe("none"));
+  await act(async () => {
+    voice!.value = 1;
+  });
+  await vi.waitFor(() => {
+    const style = getComputedStyle(flow);
+    const matrix = new DOMMatrix(style.transform);
+    expect(Math.hypot(matrix.a, matrix.b)).toBeGreaterThan(1.1);
+    expect(Number(style.opacity)).toBeGreaterThan(0.9);
+  });
 });
 
 test("renders every palette at small and large sizes for visual review", async () => {

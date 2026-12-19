@@ -15,7 +15,8 @@ distinguish source implementation, pending checks and live acceptance.
 A Bot's default look is an animated gradient ball (0.2.7, owner decision). The eight
 seeded palettes and the ball drawing are adapted from OpenBot's MIT orb; the seed is
 the Bot's id. At larger sizes the ball breathes, its inner colour currents drift, and
-a soft halo pulses; reduced motion and small list icons hold still. A Bot can switch
+a soft halo pulses; during a live call the currents swell with the voice level. Reduced
+motion and small list icons hold still. A Bot can switch
 to a pet or save two or three custom gradient colours in its existing `mascot` field
 as `ball:#RRGGBB,#RRGGBB[,#RRGGBB]`. The built-in 2D character images were removed;
 saved character ids stay untouched and seed a stable ball. `pets/look/bot-look.ts`

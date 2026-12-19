@@ -281,6 +281,7 @@ function FlowLayer({
   deep,
   spin,
   breath,
+  voiceLevel,
 }: {
   id: string;
   size: number;
@@ -289,14 +290,18 @@ function FlowLayer({
   deep: string;
   spin: SharedValue<number>;
   breath: SharedValue<number>;
+  voiceLevel?: SharedValue<number>;
 }) {
-  const flowStyle = useAnimatedStyle(
-    () => ({
-      opacity: 0.78 + breath.value * 0.2,
-      transform: [{ rotate: `${spin.value * 360}deg` }, { scale: 1 + breath.value * 0.06 }],
-    }),
-    [spin, breath],
-  );
+  const flowStyle = useAnimatedStyle(() => {
+    const voice = Math.max(0, Math.min(1, voiceLevel?.value ?? 0));
+    return {
+      opacity: Math.min(1, 0.78 + breath.value * 0.2 + voice * 0.14),
+      transform: [
+        { rotate: `${spin.value * 360}deg` },
+        { scale: 1 + breath.value * 0.06 + voice * 0.18 },
+      ],
+    };
+  }, [spin, breath, voiceLevel]);
   return (
     <AnimatedView
       pointerEvents="none"
@@ -344,6 +349,7 @@ export function GradientBall({
   seed,
   state,
   still = false,
+  voiceLevel,
 }: {
   colors: BallColors;
   size: number;
@@ -352,6 +358,8 @@ export function GradientBall({
   state?: PetState;
   /** Hold the resting frame: picker tiles and small icons in long lists. */
   still?: boolean;
+  /** Live voice amplitude (0–1) during a call; swells the inner currents with speech. */
+  voiceLevel?: SharedValue<number>;
 }) {
   const motion = useIndicatorMotion();
   const stillState = state === "waiting" || state === "failed";
@@ -433,6 +441,7 @@ export function GradientBall({
               deep={deep}
               spin={spin}
               breath={breath}
+              voiceLevel={voiceLevel}
             />
             <Svg width={size} height={size} viewBox="0 0 100 100" style={StyleSheet.absoluteFill}>
               <Defs>

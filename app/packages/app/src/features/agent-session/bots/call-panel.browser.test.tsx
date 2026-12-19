@@ -307,6 +307,7 @@ test("reduced motion is honoured by the orb and the level meter", async () => {
     const bars = view.container.querySelectorAll('[data-testid="bot-call-level"] > div');
     expect(bars.length).toBe(5);
     for (const bar of bars) expect(Math.round(bar.getBoundingClientRect().height)).toBe(4);
+    expect(view.container.querySelector('[data-testid="bot-gradient-ball-flow"]')).toBeNull();
   } finally {
     view.cleanup();
     motion.reduced = false;
@@ -329,6 +330,14 @@ test("full motion drives the level meter from the voice level", async () => {
     ).toBe("full");
     const bars = view.container.querySelectorAll('[data-testid="bot-call-level"] > div');
     expect(Math.round(bars[2]!.getBoundingClientRect().height)).toBeGreaterThan(4);
+    const flow = view.container.querySelector<HTMLElement>(
+      '[data-testid="bot-gradient-ball-flow"]',
+    );
+    expect(flow).not.toBeNull();
+    await vi.waitFor(() => {
+      const matrix = new DOMMatrix(getComputedStyle(flow!).transform);
+      expect(Math.hypot(matrix.a, matrix.b)).toBeGreaterThan(1.1);
+    });
   } finally {
     view.cleanup();
   }

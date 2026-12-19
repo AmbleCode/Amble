@@ -381,7 +381,9 @@ function CallOrb({ mode, size, dot }: { mode: OrbMode; size: number; dot: Dot | 
         style={[styles.arc, { width: size + 18, height: size + 18, borderRadius: size }, arc]}
       />
       <View style={[styles.avatar, ring, mode === "ended" ? styles.avatarDim : null]}>
-        {dot ? <DotMascot identity={dot.id} size={Math.round(size * 0.78)} /> : null}
+        {dot ? (
+          <DotMascot identity={dot.id} size={Math.round(size * 0.78)} voiceLevel={level} />
+        ) : null}
       </View>
     </View>
   );
