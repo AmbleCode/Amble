@@ -2188,7 +2188,7 @@ eb6a18611bbd8e4756dfe7ce3b0bacf8477f71f641ca99da3c4e806923efad4c  app/packages/a
 3505ea86d6ec53d22faa9fff422fce47608ef8768bfdd3f982e3648e58051435  app/packages/app/src/subagents/open-tab-labels.test.ts
 834159d9999c71c30e6bddf4eb5655d559ec1cd218532223e8e0a0882369fab4  app/packages/app/src/subagents/open-tab-labels.ts
 58703ff4a532503d56dffd2a18343b467a11c91a7a9e60aa95d724380c488c4c  app/packages/app/src/subagents/policies.ts
-da4dae56207ca7e90ddac88afb393da8c71001c0b77d8d5272345cbca554ab8c  app/packages/app/src/subagents/provider-store.test.ts
+967f4d7ec43c65643d9e28e2e4dce56ba3b1729b40feabc1748e07da0e45b866  app/packages/app/src/subagents/provider-store.test.ts
 6b527e5e60c3c944c3540349b4d0186a22ae59371446b3200c101b97340201ec  app/packages/app/src/subagents/sheet-tab.test.tsx
 f93e751e69a1623d1ab4d32e9a0f9274e36d1af48ca1f2bf44e7ce8986ce1987  app/packages/app/src/subagents/sheet-tab.ts
 fc7d646f67c387bb85a8f753a4458c80635d4900e1adec1bc33670713a301367  app/packages/app/src/subagents/use-archive-finished.ts
