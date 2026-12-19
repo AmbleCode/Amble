@@ -4389,7 +4389,7 @@ fc044533b705e005f7421fbf4759b52f18674d490078529f064c13dd59d23934  app/packages/s
 cf7481b54c4cac1ef734e2e38f614d9037390da4072e5689aa93e363ae3bc8fa  app/packages/server/src/server/agent/providers/release-check.test.ts
 c86914414bc005cf09066d7990fae69e7f3b2c77bbca7250db2ba37f72e6a141  app/packages/server/src/server/agent/providers/release-check.ts
 750e9765f805aad02101a22b23580e8285204eac3de1f782d2737dd1d7bda745  app/packages/server/src/server/agent/providers/resume-process-cwd.ts
-e8c6b41e93a83a11615cc34c0ee2610cc10ee70d6c6b29606d79b5b04e79ea02  app/packages/server/src/server/agent/providers/test-utils/fake-acp-agent.mjs
+ffc32fe50670c2e86d4790a657b2803ed5edd3ad4ec3d05310833c0a59c24472  app/packages/server/src/server/agent/providers/test-utils/fake-acp-agent.mjs
 4b80ff900fefd4ffed1dcf33cc8e383aaf702e8fbea1def71361cd8ac6fba0dc  app/packages/server/src/server/agent/providers/test-utils/session-stream-adapter.ts
 f22b377286abc7c2724d7c0138b14bd62ea931651a72532487fe70ea09ea3666  app/packages/server/src/server/agent/providers/tool-call-args.test.ts
 2813ccbee96934f0bcf9655f226673b5a371c4a36190474997f42d834d7aba59  app/packages/server/src/server/agent/providers/tool-call-args.ts

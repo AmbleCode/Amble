@@ -507,6 +507,7 @@ interface ACPAgentClientOptions {
   providerModeWriter?: (
     context: ACPProviderModeWriterContext,
   ) => Promise<ACPProviderModeWriteResult>;
+  selectInitialModelExplicitly?: boolean;
   beforeModeWriter?: (context: ACPProviderModeWriterContext) => Promise<ACPBeforeModeWriteResult>;
   thinkingOptionWriter?: (
     connection: ClientSideConnection,
@@ -542,6 +543,7 @@ interface ACPAgentSessionOptions {
   providerModeWriter?: (
     context: ACPProviderModeWriterContext,
   ) => Promise<ACPProviderModeWriteResult>;
+  selectInitialModelExplicitly?: boolean;
   beforeModeWriter?: (context: ACPProviderModeWriterContext) => Promise<ACPBeforeModeWriteResult>;
   thinkingOptionWriter?: (
     connection: ClientSideConnection,
@@ -1099,6 +1101,7 @@ export class ACPAgentClient implements AgentClient {
   private readonly providerModeWriter?: (
     context: ACPProviderModeWriterContext,
   ) => Promise<ACPProviderModeWriteResult>;
+  private readonly selectInitialModelExplicitly: boolean;
   private readonly beforeModeWriter?: (
     context: ACPProviderModeWriterContext,
   ) => Promise<ACPBeforeModeWriteResult>;
@@ -1140,6 +1143,7 @@ export class ACPAgentClient implements AgentClient {
     this.modeIdTransformer = options.modeIdTransformer;
     this.toolSnapshotTransformer = options.toolSnapshotTransformer;
     this.providerModeWriter = options.providerModeWriter;
+    this.selectInitialModelExplicitly = options.selectInitialModelExplicitly ?? false;
     this.beforeModeWriter = options.beforeModeWriter;
     this.thinkingOptionWriter = options.thinkingOptionWriter;
     this.waitForInitialCommands = options.waitForInitialCommands ?? false;
@@ -1175,6 +1179,7 @@ export class ACPAgentClient implements AgentClient {
         modeIdTransformer: this.modeIdTransformer,
         toolSnapshotTransformer: this.toolSnapshotTransformer,
         providerModeWriter: this.providerModeWriter,
+        selectInitialModelExplicitly: this.selectInitialModelExplicitly,
         beforeModeWriter: this.beforeModeWriter,
         thinkingOptionWriter: this.thinkingOptionWriter,
         prepareInstructions: this.prepareInstructions,
@@ -2083,6 +2088,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
   private readonly providerModeWriter?: (
     context: ACPProviderModeWriterContext,
   ) => Promise<ACPProviderModeWriteResult>;
+  private readonly selectInitialModelExplicitly: boolean;
   private readonly beforeModeWriter?: (
     context: ACPProviderModeWriterContext,
   ) => Promise<ACPBeforeModeWriteResult>;
@@ -2181,6 +2187,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
     this.modeIdTransformer = options.modeIdTransformer;
     this.toolSnapshotTransformer = options.toolSnapshotTransformer;
     this.providerModeWriter = options.providerModeWriter;
+    this.selectInitialModelExplicitly = options.selectInitialModelExplicitly ?? false;
     this.beforeModeWriter = options.beforeModeWriter;
     this.thinkingOptionWriter = options.thinkingOptionWriter;
     this.availableModes = options.defaultModes;
@@ -3757,13 +3764,14 @@ export class ACPAgentSession implements AgentSession, ACPClient {
     }
     const configuredModelId = this.config.model;
     let switchedModel = false;
-    if (configuredModelId && configuredModelId !== this.currentModel) {
+    const differentModel = configuredModelId !== this.currentModel;
+    if (configuredModelId && (differentModel || this.selectInitialModelExplicitly)) {
       try {
         await this.setModelWithSelection({
           modelId: configuredModelId,
           selection: this.resolveModelSelection(configuredModelId),
         });
-        switchedModel = true;
+        switchedModel = differentModel;
       } catch (error) {
         if (!this.isModelSelectionUnavailableError(error)) {
           throw error;
