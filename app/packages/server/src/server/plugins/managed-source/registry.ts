@@ -44,13 +44,16 @@ function registryHeaders(url: string, options: RegistryOptions): Record<string, 
   return authorization ? { Authorization: authorization } : {};
 }
 
-/** Amble ships no hosted registry: the list is its own, unless the person configures a registry. */
+/** The reviewed registry Amble reads by default; a person may configure another. */
+export const AMBLE_PLUGINS_REGISTRY_URL =
+  "https://raw.githubusercontent.com/AmbleCode/amble-plugins/main";
+
 function defaultRegistryUrl(options: RegistryOptions): string | null {
   const configured = options.defaultUrl?.trim();
   return configured ? configured.replace(/\/+$/, "") : null;
 }
 
-const AMBLE_PLUGINS_HOME = "https://github.com/AmbleCode/amble-releases";
+const AMBLE_PLUGINS_HOME = AMBLE_PLUGINS_REGISTRY_URL;
 
 /** Reads a display document from the default registry; never used to choose what installs. */
 async function readRegistryDocument(options: RegistryOptions, path: string): Promise<unknown> {
@@ -117,6 +120,8 @@ export async function listRegistryPlugins(options: RegistryOptions): Promise<Plu
   return {
     schemaVersion: 1,
     registry: remote?.registry ?? { name: "Amble", url: configuredUrl ?? AMBLE_PLUGINS_HOME },
+    // The raw registry is the canonical default; when it is unreachable the bundled catalogue
+    // remains readable, and the caller still sees the registry that should have supplied it.
     categories,
     plugins,
     featured: (remote?.featured ?? []).filter((id) => listed.has(id)),
@@ -131,14 +136,23 @@ export async function getRegistryPlugin(
 ): Promise<PluginListingDetail> {
   const pluginId = PluginRegistryIdSchema.parse(id);
   const curated = getCuratedPlugin(pluginId);
-  if (curated) return curated;
-  if (!defaultRegistryUrl(options)) throw new Error(`Plugin ${pluginId} is not listed`);
-  const plugin = PublishedPluginDetailSchema.parse(
-    await readRegistryDocument(options, `plugins/${pluginId}.json`),
-  );
-  if (plugin.id !== pluginId) throw new Error("Registry returned a different plugin ID");
-  assertPermissiveLicense(plugin);
-  return plugin;
+  if (!defaultRegistryUrl(options)) {
+    if (curated) return curated;
+    throw new Error(`Plugin ${pluginId} is not listed`);
+  }
+  try {
+    const plugin = PublishedPluginDetailSchema.parse(
+      await readRegistryDocument(options, `plugins/${pluginId}.json`),
+    );
+    if (plugin.id !== pluginId) throw new Error("Registry returned a different plugin ID");
+    assertPermissiveLicense(plugin);
+    return plugin;
+  } catch (error) {
+    // The bundled catalogue keeps a recently released plugin readable while its registry record
+    // cannot be fetched. A listing present in neither place is not listed.
+    if (curated) return curated;
+    throw error;
+  }
 }
 
 function assertPermissiveLicense(plugin: { id: string; license?: string }): void {
@@ -203,6 +217,8 @@ export async function resolveRegistryPlugin(
 }
 
 function resolvedFromArtifact(_id: string, artifact: z.infer<typeof PluginRegistryArtifactSchema>) {
+  if (artifact.kind === "release")
+    throw new Error("Release artifacts install through the verified add-on download path");
   const target: PluginUpdateTarget =
     artifact.kind === "npm"
       ? {

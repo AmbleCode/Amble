@@ -381,8 +381,10 @@ import {
   type SidebarSyncHost,
 } from "../features/navigation/sidebar-sync/index.js";
 import { installAddonDownload } from "../features/plugin-inventory/addon-download/index.js";
+import type { AddonDownloadRequest } from "../features/plugin-inventory/addon-download/index.js";
 import { getCuratedRelease } from "../features/plugin-inventory/curated-plugins/index.js";
 import { resolveCuratedRelease } from "../features/plugin-inventory/curated-plugins/index.js";
+import type { PluginListingDetail } from "@getpaseo/protocol/plugin-registry";
 import {
   createProviderInstallSession,
   type HostProviderInstallation,
@@ -7556,39 +7558,60 @@ export class Session {
 
   private dispatchPluginDirectoryMessage(msg: SessionInboundMessage): Promise<void> | undefined {
     if (msg.type === "plugin.source.install.request") {
-      if (!this.pluginRuntime) throw new Error("Plugin service is unavailable");
-      // An Amble-released package installs from its verified release download, like add-ons did.
-      const release = getCuratedRelease(msg.source);
-      if (release) {
-        const pluginRuntime = this.pluginRuntime;
-        return resolveCuratedRelease(release).then((request) =>
-          installAddonDownload({
+      const pluginRuntime = this.pluginRuntime;
+      if (!pluginRuntime) throw new Error("Plugin service is unavailable");
+      const source = msg.source;
+      const install = async (): Promise<void> => {
+        // A registry listing of an Amble add-on pins the release in the add-on's own repository.
+        // Read the reviewed registry detail first; older hosts and cached bundles fall through to
+        // the curated compatibility path below.
+        if (/^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(source)) {
+          try {
+            const listing = await pluginRuntime.getRegistryPlugin(source);
+            const request = releaseDownloadFor(source, listing.artifact);
+            if (request) {
+              const plugin = await installAddonDownload({
+                request,
+                plugins: pluginRuntime,
+                home: this.paseoHome,
+              });
+              this.emit({
+                type: "plugin.source.install.response",
+                payload: { requestId: msg.requestId, plugin },
+              });
+              return;
+            }
+          } catch {
+            // A missing or unreachable registry record leaves the compatible path in control.
+          }
+        }
+        // An Amble-released package installs from its verified release download, like add-ons did.
+        const release = getCuratedRelease(source);
+        if (release) {
+          const request = await resolveCuratedRelease(release);
+          const plugin = await installAddonDownload({
             request,
             plugins: pluginRuntime,
             home: this.paseoHome,
-          }).then((plugin) => {
-            this.emit({
-              type: "plugin.source.install.response",
-              payload: { requestId: msg.requestId, plugin },
-            });
-            return undefined;
-          }),
-        );
-      }
-      return this.pluginRuntime
-        .installSource({
-          // COMPAT(plugin-source-path): accepted for v0.7 clients; remove after 2027-09-01.
-          source: formatPluginSourceReference(msg.source, msg.pluginPath),
-          ...(msg.id ? { id: msg.id } : {}),
-          ...(msg.ref ? { ref: msg.ref } : {}),
-        })
-        .then((plugin) => {
+          });
           this.emit({
             type: "plugin.source.install.response",
             payload: { requestId: msg.requestId, plugin },
           });
-          return undefined;
+          return;
+        }
+        const plugin = await pluginRuntime.installSource({
+          // COMPAT(plugin-source-path): accepted for v0.7 clients; remove after 2027-09-01.
+          source: formatPluginSourceReference(msg.source, msg.pluginPath),
+          ...(msg.id ? { id: msg.id } : {}),
+          ...(msg.ref ? { ref: msg.ref } : {}),
         });
+        this.emit({
+          type: "plugin.source.install.response",
+          payload: { requestId: msg.requestId, plugin },
+        });
+      };
+      return install();
     }
     if (msg.type === "plugin.addon.install.request") {
       const pluginRuntime = this.pluginRuntime;
@@ -16976,4 +16999,32 @@ function dedupeSlashCommands<T extends { name: string }>(commands: readonly T[])
     unique.push(command);
   }
   return unique;
+}
+
+/** A reviewed Amble registry release artifact as the host's verified add-on download request. */
+function releaseDownloadFor(
+  source: string,
+  artifact: PluginListingDetail["artifact"],
+): AddonDownloadRequest | null {
+  const id = source.split("/")[1];
+  if (
+    !id ||
+    artifact.kind !== "release" ||
+    !artifact.repository ||
+    !artifact.version ||
+    !artifact.tag ||
+    !artifact.asset ||
+    !artifact.checksums ||
+    !artifact.sha256
+  )
+    return null;
+  const base = `${artifact.repository}/releases/download/${artifact.tag}/`;
+  return {
+    id,
+    version: artifact.version,
+    url: `${base}${artifact.asset}`,
+    checksumsUrl: `${base}${artifact.checksums}`,
+    sha256: artifact.sha256,
+    repository: artifact.repository,
+  };
 }
