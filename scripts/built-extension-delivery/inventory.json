@@ -91,7 +91,7 @@
     {
       "id": "research-marimo",
       "directory": "app/plugin-examples/research-marimo",
-      "version": "0.1.2",
+      "version": "0.1.4",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -128,10 +128,10 @@
       },
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "research-marimo-v0.1.2",
-        "sha256": "01e1b486b903bea7bf359da556feeacde380ea2ee8f165414c85756edbf3be38",
-        "bytes": 99809,
-        "commit": "ec9da72572910c70facbc045b0688971615732d0"
+        "tag": "research-marimo-v0.1.4",
+        "sha256": "ab5aeeca3bf5a97181caa47a68e28a0375f0d0a7ed796be91272042096ad4e19",
+        "bytes": 652891,
+        "commit": "3229a17ff0bdbeb36c1c7c743ab514fb5ec75f0e"
       }
     },
     {

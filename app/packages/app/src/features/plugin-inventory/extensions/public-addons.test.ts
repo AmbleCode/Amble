@@ -166,14 +166,14 @@ describe("public add-on feed", () => {
 describe("updates to a bundled plugin", () => {
   const bundled = builtExtensions.find((candidate) => candidate.id === "amble-design")!;
   const NEW_BASE =
-    "https://github.com/AmbleCode/amble-releases/releases/download/amble-design-v0.2.0/";
+    "https://github.com/AmbleCode/amble-releases/releases/download/amble-design-v0.2.1/";
   const newer = {
     ...entry,
-    version: "0.2.0",
+    version: "0.2.1",
     name: "Amble Design 2",
     artifact: {
       ...entry.artifact,
-      url: `${NEW_BASE}amble-design-0.2.0.zip`,
+      url: `${NEW_BASE}amble-design-0.2.1.zip`,
       checksums: `${NEW_BASE}SHA256SUMS-amble-design.txt`,
       sha256: "c".repeat(64),
     },
@@ -185,9 +185,9 @@ describe("updates to a bundled plugin", () => {
     const merged = mergeAddonCatalog(builtExtensions, addons);
     const design = merged.filter((candidate) => candidate.id === "amble-design");
     expect(design).toHaveLength(1);
-    expect(design[0].version).toBe("0.2.0");
+    expect(design[0].version).toBe("0.2.1");
     expect(design[0].name).toBe("Amble Design 2");
-    expect(design[0].releaseTag).toBe("amble-design-v0.2.0");
+    expect(design[0].releaseTag).toBe("amble-design-v0.2.1");
     // What the feed does not carry stays as bundled.
     expect(design[0].overview).toEqual(bundled.overview);
     expect(design[0].credits).toEqual(bundled.credits);
@@ -199,23 +199,23 @@ describe("updates to a bundled plugin", () => {
       { "amble-design": { url: "release", sha256: "b".repeat(64), checksums: "release" } },
       builtExtensions,
     );
-    expect(downloads["amble-design"].url).toBe(`${NEW_BASE}amble-design-0.2.0.zip`);
+    expect(downloads["amble-design"].url).toBe(`${NEW_BASE}amble-design-0.2.1.zip`);
   });
 
   test("orders prereleases before the release they precede", () => {
     const preview = parse({
       ...newer,
-      version: "0.1.0-preview.9",
+      version: "0.2.0-preview.9",
       artifact: {
         ...newer.artifact,
-        url: `${NEW_BASE}amble-design-0.1.0-preview.9.zip`,
+        url: `${NEW_BASE}amble-design-0.2.0-preview.9.zip`,
       },
     });
     expect(acceptFeedUpdate(bundled, preview[0])).toBe(false);
     const patch = parse({
       ...newer,
-      version: "0.1.1-preview.1",
-      artifact: { ...newer.artifact, url: `${NEW_BASE}amble-design-0.1.1-preview.1.zip` },
+      version: "0.2.1-preview.1",
+      artifact: { ...newer.artifact, url: `${NEW_BASE}amble-design-0.2.1-preview.1.zip` },
     });
     expect(acceptFeedUpdate(bundled, patch[0])).toBe(true);
   });

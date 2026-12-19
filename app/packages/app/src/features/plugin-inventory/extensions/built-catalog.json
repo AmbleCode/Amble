@@ -167,9 +167,9 @@
     "id": "research-marimo",
     "category": "plugin",
     "name": "marimo Notebooks",
-    "version": "0.1.2",
+    "version": "0.1.4",
     "directory": "plugin-examples/research-marimo",
-    "releaseTag": "research-marimo-v0.1.2",
+    "releaseTag": "research-marimo-v0.1.4",
     "license": "Apache-2.0",
     "summary": "Find reactive Python notebooks and open the marimo editor on the host desktop.",
     "overview": [
@@ -185,9 +185,9 @@
       "Includes inherited foundation material under Apache-2.0, Copyright (c) 2025-present Mohamed Boudra; the licence text is kept in LICENSE-PASEO.txt. The Amble integration code is covered by the Amble licence."
     ],
     "status": "source",
-    "reason": "Release 0.1.2 is prepared from the Apache-2.0 source; the plugin release lane provides its package and checksum. Installed Amble acceptance is pending. The editor is limited to the same computer's desktop.",
+    "reason": "Release 0.1.4 is published from the add-on's own repository with its package and checksum. Installed Amble acceptance is pending. The editor is limited to the same computer's desktop.",
     "requirements": [
-      "Requires foundation >=0.11.2 <0.12.0, the public workspace-files API and Owner access.",
+      "Requires foundation >=0.11.2 <1.0.0, the public workspace-files API and Owner access.",
       "Install a compatible Python and marimo on the host yourself. The plugin neither installs them nor changes PATH. Paired phones can control notebooks but cannot open this editor."
     ],
     "setup": [
@@ -373,7 +373,8 @@
         }
       ],
       "agentUses": [
-        "Inspect clips and capabilities, apply timeline edits, undo or redo changes, and start or check an export while the editor is available."
+        "Inspect clips and capabilities, apply timeline edits, undo or redo changes, and start or check an export while the editor is available.",
+        "Detect captions, silences and beats in a clip from chat while the editor panel is open, then apply the result as one undoable edit."
       ]
     }
   },
