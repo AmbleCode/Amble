@@ -18,8 +18,8 @@ vi.mock("react-native", () => ({
   ),
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock("@/components/ui/select-field", () => ({
-  SelectField: (props: {
+vi.mock("../settings/pane-fields", () => ({
+  PaneSelect: (props: {
     label: string;
     value: string;
     hint: string;

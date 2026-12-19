@@ -3,8 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Field, FormTextInput } from "@/components/ui/form-field";
-import { SelectField } from "@/components/ui/select-field";
+import { SettingsCard } from "@/components/settings";
+import { PaneSelect, PaneText } from "../settings/pane-fields";
+import { settingsStyles } from "@/styles/settings";
 import { styles } from "../styles";
 import {
   AUTOREVIEW_ACK,
@@ -165,7 +166,7 @@ export function BotAutoReview({ port, active }: Props) {
       accessibilityLabel={t("botsStanding.autoReview.title")}
       testID="auto-review"
     >
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" style={settingsStyles.sectionHeaderTitle}>
         {t("botsStanding.autoReview.title")}
       </Text>
       <Text style={styles.muted}>{t("botsStanding.autoReview.hint")}</Text>
@@ -213,25 +214,26 @@ export function BotAutoReview({ port, active }: Props) {
               {t("botsStanding.autoReview.noModels")}
             </Text>
           )}
-          <SelectField
-            label={t("Model")}
-            hint={t("botsStanding.autoReview.modelHint")}
-            value={model ? `${provider}/${model}` : null}
-            selectedDisplay={selectedModel ? { label: selectedModel.label } : null}
-            options={[...unique].map(([id, row]) => ({ id, value: id, label: row.label }))}
-            placeholder={t("Model")}
-            emptyText={t("botsStanding.autoReview.noModels")}
-            searchable
-            disabled={busy}
-            onChange={(id) => {
-              const row = unique.get(id);
-              if (row) choose(row.provider, row.model);
-            }}
-            triggerTestID="auto-review-model"
-          />
-          <Field label={t("botsStanding.autoReview.guidanceLabel")}>
-            <FormTextInput
-              accessibilityLabel={t("botsStanding.autoReview.guidanceLabel")}
+          <SettingsCard>
+            <PaneSelect
+              label={t("Model")}
+              hint={t("botsStanding.autoReview.modelHint")}
+              value={model ? `${provider}/${model}` : null}
+              selectedDisplay={selectedModel ? { label: selectedModel.label } : null}
+              options={[...unique].map(([id, row]) => ({ id, value: id, label: row.label }))}
+              placeholder={t("Model")}
+              emptyText={t("botsStanding.autoReview.noModels")}
+              searchable
+              disabled={busy}
+              onChange={(id) => {
+                const row = unique.get(id);
+                if (row) choose(row.provider, row.model);
+              }}
+              triggerTestID="auto-review-model"
+            />
+            <PaneText
+              label={t("botsStanding.autoReview.guidanceLabel")}
+              hint={t("botsStanding.autoReview.guidanceHint")}
               onChangeText={(text) => {
                 setGuidance(text);
                 setChecked(null);
@@ -240,8 +242,7 @@ export function BotAutoReview({ port, active }: Props) {
               multiline
               editable={!busy}
             />
-          </Field>
-          <Text style={styles.muted}>{t("botsStanding.autoReview.guidanceHint")}</Text>
+          </SettingsCard>
           <View style={styles.row}>
             <Button variant="outline" disabled={busy || !guidance.trim()} onPress={check}>
               {t("botsStanding.autoReview.checkGuidance")}
@@ -294,7 +295,7 @@ export function BotAutoReview({ port, active }: Props) {
           {notice.text}
         </Text>
       )}
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" style={settingsStyles.sectionHeaderTitle}>
         {t("botsStanding.autoReview.replayTitle")}
       </Text>
       <Text style={styles.muted}>{t("botsStanding.autoReview.replayHint")}</Text>
@@ -333,7 +334,7 @@ export function BotAutoReview({ port, active }: Props) {
           ))}
         </View>
       )}
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" style={settingsStyles.sectionHeaderTitle}>
         {t("botsStanding.autoReview.recentTitle")}
       </Text>
       {status.recent.length === 0 ? (
