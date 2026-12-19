@@ -111,6 +111,27 @@ it("requires current exact workspace and project membership, including distinct 
     authorizeVerificationScope(asClient(host), verificationScope, () => false),
   ).rejects.toThrow();
 });
+it("matches a Windows folder whichever slash the host and the route use", async () => {
+  const host = client();
+  host.fetchWorkspaces.mockResolvedValueOnce({
+    entries: [
+      {
+        id: verificationScope.workspaceId,
+        workspaceDirectory: "C:\\work\\app",
+        projectId: "project",
+      },
+    ],
+    pageInfo: { hasMore: false },
+  } as never);
+  await expect(
+    authorizeVerificationScope(
+      asClient(host),
+      { ...verificationScope, cwd: "C:/work/app", projectId: "project" },
+      () => true,
+    ),
+  ).resolves.toMatchObject({ cwd: "C:/work/app", projectId: "project" });
+});
+
 it("rejects scope retirement during an awaited authorization and revocation after conversation lookup", async () => {
   const host = client();
   let current = true;
