@@ -1,6 +1,8 @@
 import {
   isValidNativeClipboardText,
   NativeSnapshotResultSchema,
+  NativeAgentInputResultSchema,
+  type NativeAgentInputResult,
   type NativeClipboardResult,
   type NativeSnapshotResult,
 } from "@getpaseo/protocol/whole-desktop";
@@ -8,6 +10,8 @@ import type {
   StreamEngineClipboardRequest,
   StreamEngineClipboardResponse,
   StreamEngineSnapshotResponse,
+  StreamEngineAgentInputRequest,
+  StreamEngineAgentInputResponse,
 } from "@getpaseo/protocol/stream-engine";
 import { randomBytes } from "node:crypto";
 import { normalizeStreamText } from "@getpaseo/protocol/remote-desktop";
@@ -82,6 +86,7 @@ export interface StreamEngineTransport {
     message:
       | StreamEngineClipboardRequest
       | StreamEngineSnapshotRequest
+      | StreamEngineAgentInputRequest
       | StreamEngineBitrateRequest
       | StreamEngineLaunchRequest
       | StreamEngineOpenRequest
@@ -132,6 +137,11 @@ export class RemoteStreamEngine implements StreamEngineHost {
       settle: (result: NativeSnapshotResult) => void;
       timer: ReturnType<typeof setTimeout>;
     }
+  >();
+  /** ADR-0165: at most one outstanding agent input batch, keyed by request id. */
+  private readonly agentInputPending = new Map<
+    string,
+    { settle: (result: NativeAgentInputResult) => void; timer: ReturnType<typeof setTimeout> }
   >();
   private readonly appLaunches: AppLaunchRequests;
   private readonly windowSizes: WindowSizeRequests;
@@ -353,6 +363,57 @@ export class RemoteStreamEngine implements StreamEngineHost {
     const pending = this.snapshotPending.get(requestId);
     if (!pending) return;
     this.snapshotPending.delete(requestId);
+    clearTimeout(pending.timer);
+    pending.settle(result);
+  }
+
+  nativeAgentInputAvailable(): boolean {
+    return this.capabilities.nativeAgentInput === true && this.desktopScreens.length > 0;
+  }
+
+  /** One agent action on a listed screen (ADR-0165). One at a time and no retry: a lost reply is a failure. */
+  agentInput(sourceId: string, events: StreamInputEvent[]): Promise<NativeAgentInputResult> {
+    const unavailable = (reason: "unsupported" | "no-source" | "busy" | "failed") =>
+      ({ status: "unavailable", reason }) as const;
+    if (this.capabilities.nativeAgentInput !== true)
+      return Promise.resolve(unavailable("unsupported"));
+    if (!this.desktopScreens.some((screen) => screen.id === sourceId))
+      return Promise.resolve(unavailable("no-source"));
+    if (this.agentInputPending.size > 0) return Promise.resolve(unavailable("busy"));
+    const requestId = `agent-input-${randomBytes(16).toString("hex")}`;
+    return new Promise((resolve) => {
+      const timer = setTimeout(
+        () => this.finishAgentInput(requestId, unavailable("failed")),
+        15_000,
+      );
+      timer.unref?.();
+      this.agentInputPending.set(requestId, { settle: resolve, timer });
+      try {
+        this.transport.send({
+          type: "stream.engine.agent-input.request",
+          requestId,
+          sourceId,
+          authorized: true,
+          events,
+        });
+      } catch {
+        this.finishAgentInput(requestId, unavailable("failed"));
+      }
+    });
+  }
+
+  handleAgentInputResponse(message: StreamEngineAgentInputResponse): void {
+    const parsed = NativeAgentInputResultSchema.safeParse(message.payload.result);
+    this.finishAgentInput(
+      message.payload.requestId,
+      parsed.success ? parsed.data : { status: "unavailable", reason: "failed" },
+    );
+  }
+
+  private finishAgentInput(requestId: string, result: NativeAgentInputResult): void {
+    const pending = this.agentInputPending.get(requestId);
+    if (!pending) return;
+    this.agentInputPending.delete(requestId);
     clearTimeout(pending.timer);
     pending.settle(result);
   }
@@ -728,6 +789,8 @@ export class RemoteStreamEngine implements StreamEngineHost {
   dispose(): void {
     for (const requestId of this.snapshotPending.keys())
       this.finishSnapshot(requestId, denied("STREAM_REVOKED"));
+    for (const requestId of this.agentInputPending.keys())
+      this.finishAgentInput(requestId, { status: "unavailable", reason: "failed" });
     this.appLaunches.dispose();
     this.timedOutVirtualCreates.clear();
     for (const requestId of this.virtualPending.keys())
@@ -910,6 +973,15 @@ export class StreamEngineRegistry implements StreamEngineHost {
     size: { maxWidth: number; maxHeight: number; quality: number },
   ): Promise<NativeSnapshotResult> {
     return this.engine?.snapshot(sourceId, size) ?? Promise.resolve(denied("STREAM_UNAVAILABLE"));
+  }
+  nativeAgentInputAvailable(): boolean {
+    return this.engine?.nativeAgentInputAvailable() ?? false;
+  }
+  agentInput(sourceId: string, events: StreamInputEvent[]): Promise<NativeAgentInputResult> {
+    return (
+      this.engine?.agentInput(sourceId, events) ??
+      Promise.resolve({ status: "unavailable", reason: "unsupported" })
+    );
   }
   listDesktopScreens(): StreamDesktopScreen[] {
     return this.engine?.listDesktopScreens() ?? [];

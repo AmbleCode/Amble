@@ -1,6 +1,7 @@
 import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
 import { computerUseBotsResources } from "./computer-use-bots";
+import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { extensionDemoResources } from "./extension-demo";
@@ -164,6 +165,7 @@ const ukBase = {
   phone: phoneActionsResources.uk,
   botsComputerPane: botsComputerPaneResources["uk"],
   computerUseBots: computerUseBotsResources["uk"],
+  agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["uk"],
   botsApprovalCard: botsApprovalCardResources["uk"],
   botsHandoffCard: botsHandoffCardResources["uk"],
   botsStanding: botsStandingResources["uk"],

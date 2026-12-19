@@ -8,6 +8,7 @@ import {
   NativeSnapshotResultSchema,
   type NativeClipboardResult,
   type NativeSnapshotResult,
+  type NativeAgentInputResult,
 } from "@getpaseo/protocol/whole-desktop";
 import { randomBytes } from "node:crypto";
 import {
@@ -125,6 +126,10 @@ export interface DesktopStreamEngineOptions {
       maxHeight: number;
       quality: number;
     }): Promise<NativeSnapshotResult>;
+  };
+  /** Keys and pointer for an agent that controls a listed screen (ADR-0165). */
+  agentInput?: {
+    apply(sourceId: string, events: readonly StreamInputEvent[]): Promise<NativeAgentInputResult>;
   };
   /** Final local lock and permission check before a still is taken. False reports "locked". */
   stillAllowed?: (sourceId: string) => boolean;
@@ -262,10 +267,28 @@ export class DesktopStreamEngine implements StreamEngineHost {
 
   private stillBusy = false;
 
+  /** One whole agent action. The daemon has already checked the switch, the session and the caller. */
+  async agentInput(input: {
+    sourceId: string;
+    authorized: boolean;
+    events: readonly StreamInputEvent[];
+  }): Promise<NativeAgentInputResult> {
+    if (input.authorized !== true || !this.options.agentInput || this.closed)
+      return { status: "unavailable", reason: "unsupported" };
+    if (!this.options.directory.has(input.sourceId))
+      return { status: "unavailable", reason: "no-source" };
+    try {
+      return await this.options.agentInput.apply(input.sourceId, input.events);
+    } catch {
+      return { status: "unavailable", reason: "failed" };
+    }
+  }
+
   getCapabilities(): StreamHostCapabilities {
     return {
       ...this.options.capabilities,
       ...(this.options.stills ? { nativeSnapshot: true } : {}),
+      ...(this.options.agentInput ? { nativeAgentInput: true } : {}),
       encoders: [...this.options.capabilities.encoders],
       ...(this.options.capabilities.videoPreferences
         ? { videoPreferences: [...this.options.capabilities.videoPreferences] }

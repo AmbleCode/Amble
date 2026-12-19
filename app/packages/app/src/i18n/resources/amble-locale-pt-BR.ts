@@ -1,5 +1,6 @@
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
+import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -43,6 +44,7 @@ import { publicLinkResources } from "./public-links";
 export const ptBRLocalePorted = {
   botsComputerPane: botsComputerPaneResources["pt-BR"],
   computerUseBots: computerUseBotsResources["pt-BR"],
+  agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["pt-BR"],
   botsApprovalCard: botsApprovalCardResources["pt-BR"],
   botsHandoffCard: botsHandoffCardResources["pt-BR"],
   botsStanding: botsStandingResources["pt-BR"],
