@@ -661,6 +661,38 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
     if (!stillAllowed) throw new SlackHostError("SLACK_RESOURCE_DENIED");
     return true;
   }
+  async function openConversation(
+    connection: SlackAgentConnectionConfig,
+    revision: string,
+    job: SlackInboundJob,
+    identity: string,
+    threadKey: string,
+    run: Active,
+  ): Promise<SlackConversation> {
+    if (Object.keys((await store.load()).conversations).length >= MAX_SLACK_CONVERSATIONS)
+      throw new SlackHostError("SLACK_CONVERSATION_LIMIT");
+    await store.update((state) => {
+      state.receipts[identity]!.phase = "creating";
+    });
+    assertActive(run);
+    if (!(await allowed(connection, revision, job)))
+      throw new SlackHostError("SLACK_GRANT_REVOKED");
+    const conversation = await deps.execution.create(
+      connection,
+      job,
+      threadKey,
+      run.controller.signal,
+    );
+    run.conversation = conversation;
+    assertActive(run);
+    if (!(await allowed(connection, revision, job, conversation)))
+      throw new SlackHostError("SLACK_RESOURCE_DENIED");
+    await store.update((state) => {
+      state.conversations[threadKey] = conversation;
+      state.receipts[identity]!.conversation = conversation;
+    });
+    return conversation;
+  }
   async function process(
     connection: SlackAgentConnectionConfig,
     revision: string,
@@ -715,30 +747,7 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
       if (deps.onAdmittedMessage) {
         Promise.resolve(deps.onAdmittedMessage(job)).catch(() => undefined);
       }
-      if (!conversation) {
-        if (Object.keys((await store.load()).conversations).length >= MAX_SLACK_CONVERSATIONS)
-          throw new SlackHostError("SLACK_CONVERSATION_LIMIT");
-        await store.update((state) => {
-          state.receipts[identity]!.phase = "creating";
-        });
-        assertActive(run);
-        if (!(await allowed(connection, revision, job)))
-          throw new SlackHostError("SLACK_GRANT_REVOKED");
-        conversation = await deps.execution.create(
-          connection,
-          job,
-          threadKey,
-          run.controller.signal,
-        );
-        run.conversation = conversation;
-        assertActive(run);
-        if (!(await allowed(connection, revision, job, conversation)))
-          throw new SlackHostError("SLACK_RESOURCE_DENIED");
-        await store.update((state) => {
-          state.conversations[threadKey] = conversation!;
-          state.receipts[identity]!.conversation = conversation;
-        });
-      }
+      conversation ??= await openConversation(connection, revision, job, identity, threadKey, run);
       run.conversation = conversation;
       assertActive(run);
       if (!(await allowed(connection, revision, job, conversation)))

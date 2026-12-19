@@ -14,6 +14,15 @@ import { chatDateLabel, type TeamChat } from "./team-chats-model";
 
 const SHOWN_MEMBERS = 7;
 
+function secondaryLine(
+  { coordinator, members, draft, chat }: TeamChat,
+  t: ReturnType<typeof useBotsStrings>["t"],
+): string {
+  if (draft) return t("Draft: {{text}}", { text: draft });
+  if (chat) return botChatLabel(chat.title, coordinator?.name.trim() ?? "", t);
+  return members.length ? t("Start a conversation") : t("No bots yet");
+}
+
 function TeamChatCard({
   team,
   open,
@@ -32,9 +41,7 @@ function TeamChatCard({
     [team, coordinator],
   );
   const reason = item ? reasonText(t, item) : null;
-  let secondary = members.length ? t("Start a conversation") : t("No bots yet");
-  if (draft) secondary = t("Draft: {{text}}", { text: draft });
-  else if (chat) secondary = botChatLabel(chat.title, coordinator?.name.trim() ?? "", t);
+  const secondary = secondaryLine(team, t);
   const time = team.bucket === "ready" && !draft && chat ? chatDateLabel(chat.createdAt) : null;
   const press = useCallback(() => open(project.id), [open, project.id]);
   const style = useCallback(

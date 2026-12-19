@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import type { BrowserToolsExecuteInput } from "../../../server/browser-tools/broker.js";
 import type { BrowserToolsResponsePayload } from "../../../server/browser-tools/errors.js";
 import type {
@@ -116,7 +116,9 @@ function harness(
   const requestId = (index = 0) =>
     (events.filter((event) => event.type === "requested")[index] as { requestId: string })
       .requestId;
-  return { home, state, service, store, claims, events, context, fills, requestId };
+  const requested = () =>
+    vi.waitFor(() => expect(events.some((event) => event.type === "requested")).toBe(true));
+  return { home, state, service, store, claims, events, context, fills, requestId, requested };
 }
 
 describe("checkout vault store", () => {
@@ -136,11 +138,11 @@ describe("checkout vault store", () => {
     ).toThrow();
   });
 
-  test("saves cards and addresses encrypted, deduplicates, lists safe summaries and removes", () => {
+  test("saves cards and addresses encrypted, deduplicates, lists safe summaries and removes", async () => {
     const home = mkdtempSync(path.join(tmpdir(), "amble-checkout-store-"));
     dirs.push(home);
     const store = createCheckoutVaultStore(home);
-    const summary = store.saveCard({
+    const summary = await store.saveCard({
       number: CARD,
       holder: "Ada Lovelace",
       expMonth: 12,
@@ -155,36 +157,36 @@ describe("checkout vault store", () => {
       expMonth: 12,
       expYear: 2030,
     });
-    expect(store.listCards()).toHaveLength(1);
+    expect(await store.listCards()).toHaveLength(1);
     // Re-saving the same card updates instead of adding a duplicate.
-    store.saveCard({ number: CARD, holder: "Ada Lovelace", expMonth: 12, expYear: 2030 });
-    expect(store.listCards()).toHaveLength(1);
+    await store.saveCard({ number: CARD, holder: "Ada Lovelace", expMonth: 12, expYear: 2030 });
+    expect(await store.listCards()).toHaveLength(1);
     const files = readdirSync(path.join(home, "checkout-vault"));
     for (const file of files) {
       const bytes = readFileSync(path.join(home, "checkout-vault", file)).toString("latin1");
       expect(bytes).not.toContain(CARD);
       expect(bytes).not.toContain("Ada Lovelace");
     }
-    expect(store.readCard(summary.id)?.number).toBe(CARD);
-    store.removeCard(summary.id);
-    expect(store.listCards()).toEqual([]);
+    expect((await store.readCard(summary.id))?.number).toBe(CARD);
+    await store.removeCard(summary.id);
+    expect(await store.listCards()).toEqual([]);
 
-    const address = store.saveAddress(ADDRESS);
+    const address = await store.saveAddress(ADDRESS);
     expect(address).toMatchObject({
       name: ADDRESS.name,
       city: ADDRESS.city,
       label: "Ada Lovelace, London",
     });
-    expect(store.listAddresses()).toHaveLength(1);
-    store.removeAddress(address.id);
-    expect(store.listAddresses()).toEqual([]);
+    expect(await store.listAddresses()).toHaveLength(1);
+    await store.removeAddress(address.id);
+    expect(await store.listAddresses()).toEqual([]);
   });
 });
 
 describe("checkout vault service", () => {
   test("a saved card fills the checkout fields and records a submitted one-use claim", async () => {
     const h = harness({ now: () => new Date(2026, 11, 18) });
-    const card = h.store.saveCard({
+    const card = await h.store.saveCard({
       number: CARD,
       holder: "Ada Lovelace",
       expMonth: 12,
@@ -198,7 +200,7 @@ describe("checkout vault service", () => {
       amountUsd: 42,
       reason: "to finish the order",
     });
-    await Promise.resolve();
+    await h.requested();
     const requested = h.events.find((event) => event.type === "requested")!;
     expect(requested).toMatchObject({
       type: "requested",
@@ -235,7 +237,7 @@ describe("checkout vault service", () => {
   test("a newly entered card can be saved without its CVV, and is encrypted", async () => {
     const h = harness({ now: () => new Date(2026, 11, 18) });
     const pending = h.service.request({ context: h.context, kind: "card", url: h.state.url });
-    await Promise.resolve();
+    await h.requested();
     const result = await h.service.submit("agent-1", h.requestId(), {
       kind: "card",
       number: CARD,
@@ -247,7 +249,7 @@ describe("checkout vault service", () => {
     });
     await expect(pending).resolves.toEqual(result);
     expect(result).toMatchObject({ status: "filled", via: "new" });
-    expect(h.store.listCards()).toHaveLength(1);
+    expect(await h.store.listCards()).toHaveLength(1);
     for (const file of readdirSync(path.join(h.home, "checkout-vault"))) {
       const bytes = readFileSync(path.join(h.home, "checkout-vault", file)).toString("latin1");
       expect(bytes).not.toContain(CARD);
@@ -257,14 +259,14 @@ describe("checkout vault service", () => {
 
   test("a partial fill is marked uncertain and never replayed", async () => {
     const h = harness({ failFillAtIndex: 2, now: () => new Date(2026, 11, 18) });
-    const card = h.store.saveCard({
+    const card = await h.store.saveCard({
       number: CARD,
       holder: "Ada Lovelace",
       expMonth: 12,
       expYear: 2030,
     });
     const pending = h.service.request({ context: h.context, kind: "card", url: h.state.url });
-    await Promise.resolve();
+    await h.requested();
     const result = await h.service.submit("agent-1", h.requestId(), {
       kind: "card",
       cardId: card.id,
@@ -282,9 +284,9 @@ describe("checkout vault service", () => {
 
   test("a saved address fills shipping fields", async () => {
     const h = harness({ snapshot: ADDRESS_FORM });
-    const address = h.store.saveAddress(ADDRESS);
+    const address = await h.store.saveAddress(ADDRESS);
     const pending = h.service.request({ context: h.context, kind: "address", url: h.state.url });
-    await Promise.resolve();
+    await h.requested();
     const result = await h.service.submit("agent-1", h.requestId(), {
       kind: "address",
       addressId: address.id,
@@ -304,10 +306,10 @@ describe("checkout vault service", () => {
 
   test("a moved tab or a missing form fails before anything is filled", async () => {
     const h = harness();
-    h.store.saveCard({ number: CARD, holder: "Ada Lovelace", expMonth: 12, expYear: 2030 });
+    await h.store.saveCard({ number: CARD, holder: "Ada Lovelace", expMonth: 12, expYear: 2030 });
     const pending = h.service.request({ context: h.context, kind: "card", url: h.state.url });
-    await Promise.resolve();
-    const card = h.store.listCards()[0]!;
+    await h.requested();
+    const card = (await h.store.listCards())[0]!;
     h.state.url = "https://other.example.com/checkout";
     const result = await h.service.submit("agent-1", h.requestId(), {
       kind: "card",
@@ -319,12 +321,56 @@ describe("checkout vault service", () => {
     expect(h.fills()).toEqual([]);
   });
 
+  test("a second answer while the first is in flight fills only once", async () => {
+    const h = harness({ now: () => new Date(2026, 11, 18) });
+    const card = await h.store.saveCard({
+      number: CARD,
+      holder: "Ada Lovelace",
+      expMonth: 12,
+      expYear: 2030,
+    });
+    const pending = h.service.request({ context: h.context, kind: "card", url: h.state.url });
+    await h.requested();
+    const answer = { kind: "card", cardId: card.id, cvv: "123" } as const;
+    const [first, second] = await Promise.all([
+      h.service.submit("agent-1", h.requestId(), answer),
+      h.service.submit("agent-1", h.requestId(), answer),
+    ]);
+    expect(first).toMatchObject({ status: "filled" });
+    expect(second).toBeNull();
+    await expect(pending).resolves.toEqual(first);
+    expect(h.fills()).toHaveLength(5);
+  });
+
+  test("dismissing while an answer is being read fills nothing", async () => {
+    const h = harness({ now: () => new Date(2026, 11, 18) });
+    const card = await h.store.saveCard({
+      number: CARD,
+      holder: "Ada Lovelace",
+      expMonth: 12,
+      expYear: 2030,
+    });
+    const pending = h.service.request({ context: h.context, kind: "card", url: h.state.url });
+    await h.requested();
+    const submitted = h.service.submit("agent-1", h.requestId(), {
+      kind: "card",
+      cardId: card.id,
+      cvv: "123",
+    });
+    await expect(h.service.cancel("agent-1", h.requestId())).resolves.toBe(true);
+    await expect(submitted).resolves.toBeNull();
+    await expect(pending).resolves.toMatchObject({ status: "cancelled" });
+    expect(h.fills()).toEqual([]);
+    const claimsFile = path.join(h.home, "checkout-vault", "claims.json");
+    expect(readFileSync(claimsFile, "utf8")).toContain('"status":"cancelled"');
+  });
+
   test("dismissing cancels without filling", async () => {
     const h = harness();
-    h.store.saveCard({ number: CARD, holder: "Ada Lovelace", expMonth: 12, expYear: 2030 });
+    await h.store.saveCard({ number: CARD, holder: "Ada Lovelace", expMonth: 12, expYear: 2030 });
     const pending = h.service.request({ context: h.context, kind: "card", url: h.state.url });
-    await Promise.resolve();
-    expect(h.service.cancel("agent-1", h.requestId())).toBe(true);
+    await h.requested();
+    await expect(h.service.cancel("agent-1", h.requestId())).resolves.toBe(true);
     await expect(pending).resolves.toMatchObject({ status: "cancelled" });
     expect(h.fills()).toEqual([]);
   });
@@ -351,7 +397,7 @@ describe("checkout vault host prompt", () => {
       },
     };
     const store = createCheckoutVaultStore(home);
-    const card = store.saveCard({
+    const card = await store.saveCard({
       number: CARD,
       holder: "Ada Lovelace",
       expMonth: 12,
@@ -391,12 +437,12 @@ describe("checkout vault host prompt", () => {
       kind: "card",
       url: "https://shop.example.com/pay",
     });
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await vi.waitFor(() => expect(prompts.size).toBe(1));
     const [requestId, prompt] = [...prompts.entries()][0]!;
     expect(requestId.startsWith(CHECKOUT_REQUEST_PREFIX)).toBe(true);
     expect(
-      (prompt.metadata?.ambleCheckoutVault as { savedCards: Array<{ last4: string }> })
-        .savedCards[0]?.last4,
+      (prompt.metadata as { ambleCheckoutVault: { savedCards: Array<{ last4: string }> } })
+        .ambleCheckoutVault.savedCards[0]?.last4,
     ).toBe("4242");
     expect(JSON.stringify(prompt)).not.toContain(CARD);
 

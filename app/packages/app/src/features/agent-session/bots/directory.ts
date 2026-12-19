@@ -24,6 +24,18 @@ export interface BotDirectoryEntry {
   keeps: BotDirectoryKeeps;
 }
 
+function modelName(binding: { model?: string | null; provider: string } | null | undefined) {
+  return binding ? binding.model || binding.provider : null;
+}
+
+function computerName(
+  serverId: string | undefined,
+  hostLabel: ((serverId: string) => string | null | undefined) | undefined,
+): string | null {
+  if (!serverId) return null;
+  return hostLabel ? (hostLabel(serverId) ?? null) : serverId;
+}
+
 export function buildBotDirectory(
   data: Pick<DotsData, "dots" | "spaces" | "pages" | "chats">,
   snapshots: ReadonlyMap<string, BotKnowledgeSnapshot>,
@@ -43,12 +55,7 @@ export function buildBotDirectory(
     if (dot.spaceId) pageSpaces.add(dot.spaceId);
     for (const id of dot.authorizedSpaceIds ?? []) pageSpaces.add(id);
     const pages = data.pages.filter((page) => pageSpaces.has(page.spaceId)).length;
-    const binding = dot.computerBinding;
-    const computer = binding
-      ? hostLabel
-        ? (hostLabel(binding.serverId) ?? null)
-        : binding.serverId
-      : null;
+    const computer = computerName(dot.computerBinding?.serverId, hostLabel);
     return {
       id: dot.id,
       name: dot.name.trim() || "Unnamed bot",
@@ -70,7 +77,7 @@ export function buildBotDirectory(
         pages,
         chats: data.chats.filter((chat) => chat.dotId === dot.id).length,
         computer,
-        model: dot.modelBinding ? dot.modelBinding.model || dot.modelBinding.provider : null,
+        model: modelName(dot.modelBinding),
         connectedApps: Boolean(dot.policy?.connectedApps),
         hasPages: Boolean(snapshot?.binding),
       },

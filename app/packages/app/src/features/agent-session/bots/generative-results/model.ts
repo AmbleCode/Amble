@@ -108,7 +108,10 @@ export function repliedAfter(items: ReadonlyArray<StreamEntry>, detail: unknown)
 import type { ReviewArgs } from "@getpaseo/protocol/bot-generative-results";
 
 export type ReviewDecision = "approve" | "change" | "skip";
-export type ReviewChoice = { decision: ReviewDecision; note?: string };
+export interface ReviewChoice {
+  decision: ReviewDecision;
+  note?: string;
+}
 
 /** The message one review sends: every option once, with notes under the ones that have them. */
 export function reviewAnswer(

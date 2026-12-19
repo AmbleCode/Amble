@@ -119,14 +119,8 @@ function useCapabilityDefaults({
   }, [client, epoch, repository, serverId]);
 }
 
-/** Decides what this device can do with one computer, and runs the sync when it can. */
-function HostLinkRunner({
-  repository,
-  serverId,
-}: {
-  repository: DotsRepository;
-  serverId: string;
-}) {
+/** What one computer's current connection allows. */
+function useHostLinkState(serverId: string) {
   const runtime = useHostRuntimeSnapshot(serverId);
   const session = useSessionStore((value) => value.sessions[serverId]);
   const client = runtime?.client ?? null;
@@ -136,6 +130,18 @@ function HostLinkRunner({
   const owner = info?.permissions?.includes("daemon.manage") === true;
   const supported = info?.features?.botSync === true && typeof client?.bots === "function";
   const linkable = !!client && online && owner && supported;
+  return { client, epoch, online, info, owner, linkable };
+}
+
+/** Decides what this device can do with one computer, and runs the sync when it can. */
+function HostLinkRunner({
+  repository,
+  serverId,
+}: {
+  repository: DotsRepository;
+  serverId: string;
+}) {
+  const { client, epoch, online, info, owner, linkable } = useHostLinkState(serverId);
 
   const controller = useMemo(() => {
     if (!linkable || !client) return null;

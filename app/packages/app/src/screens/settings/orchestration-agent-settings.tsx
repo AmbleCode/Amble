@@ -1,4 +1,4 @@
-﻿// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Extracted from host-page.tsx. Tools and instructions are owned by Tools & prompts.
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";

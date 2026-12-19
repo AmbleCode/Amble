@@ -7,7 +7,7 @@ export interface CheckoutVaultSessionContext {
   emit(message: SessionOutboundMessage): void;
 }
 
-export function handleCheckoutVaultRequest(
+export async function handleCheckoutVaultRequest(
   ctx: CheckoutVaultSessionContext,
   msg: Extract<
     SessionInboundMessage,
@@ -17,9 +17,9 @@ export function handleCheckoutVaultRequest(
   const allowed = ctx.allowsOwner();
   const manager = ctx.agentManager();
   if (allowed && msg.type === "checkout_vault.forget.request") {
-    manager.forgetCheckoutVaultItem(msg.kind, msg.id);
+    await manager.forgetCheckoutVaultItem(msg.kind, msg.id);
   }
-  const vault = allowed ? manager.listCheckoutVault() : { cards: [], addresses: [] };
+  const vault = allowed ? await manager.listCheckoutVault() : { cards: [], addresses: [] };
   ctx.emit({
     type:
       msg.type === "checkout_vault.list.request"
@@ -27,5 +27,4 @@ export function handleCheckoutVaultRequest(
         : "checkout_vault.forget.response",
     payload: { requestId: msg.requestId, ...vault },
   });
-  return Promise.resolve();
 }

@@ -48,6 +48,69 @@ interface AttemptResult {
   reason?: string;
 }
 
+/** Running totals for one batch across its attempts. */
+class BatchTally {
+  readonly summary: PushDeliverySummary = { delivered: 0, muted: 0, failed: 0, uncertain: 0 };
+  private readonly uncertain = new Set<string>();
+
+  noteReason(reason: string | undefined): void {
+    if (reason && !this.summary.reason) this.summary.reason = reason;
+  }
+
+  private markUncertain(token: string, reason: string): void {
+    if (this.uncertain.has(token)) return;
+    this.uncertain.add(token);
+    this.summary.uncertain += 1;
+    this.noteReason(reason);
+  }
+
+  stopped(messages: readonly ExpoPushMessage[]): void {
+    for (const message of messages) this.markUncertain(message.to, "host_stopped");
+  }
+
+  /** Returns the messages still allowed to be sent, counting the rest as muted. */
+  keepEligible(messages: ExpoPushMessage[], eligible: ReadonlySet<string>): ExpoPushMessage[] {
+    return messages.filter(({ to }) => {
+      if (eligible.has(to)) return true;
+      this.summary.muted += 1;
+      this.noteReason("device_preferences");
+      return false;
+    });
+  }
+
+  record(messages: readonly ExpoPushMessage[], result: AttemptResult): void {
+    for (const message of messages) {
+      if (result.uncertainTokens.has(message.to)) this.markUncertain(message.to, "timed_out");
+    }
+    for (const message of messages) {
+      const settled = result.outcomes.get(message.to);
+      if (!settled) continue;
+      if (settled.outcome === "delivered") {
+        this.summary.delivered += 1;
+        this.uncertain.delete(message.to);
+      } else if (settled.outcome === "muted") {
+        this.summary.muted += 1;
+        this.noteReason(settled.reason);
+      } else if (this.uncertain.has(message.to)) {
+        // A timed-out attempt may have reached the provider; its later sure
+        // failure does not make the earlier attempt go away.
+        this.noteReason("timed_out");
+      } else {
+        this.summary.failed += 1;
+        this.noteReason(settled.reason);
+      }
+    }
+  }
+
+  exhausted(messages: readonly ExpoPushMessage[], reason: string | undefined): void {
+    for (const message of messages) {
+      if (this.uncertain.has(message.to)) continue;
+      this.summary.failed += 1;
+      this.noteReason(reason ?? "retry_budget_exhausted");
+    }
+  }
+}
+
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 const MAX_BATCH_SIZE = 100;
 const MAX_ATTEMPTS = 5;
@@ -174,75 +237,22 @@ export class PushService {
     // Contains work by MrMohebi, Apache-2.0. Modified by Amble:
     // bounded backoff, transient errors and cancellation. Leases and
     // preferences remain owned by Amble and are checked before every attempt.
-    const summary: PushDeliverySummary = {
-      delivered: 0,
-      muted: 0,
-      failed: 0,
-      uncertain: 0,
-    };
-    const noteReason = (reason: string | undefined) => {
-      if (reason && !summary.reason) summary.reason = reason;
-    };
-    const uncertain = new Set<string>();
+    const tally = new BatchTally();
     let pending = messages;
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
       if (this.lifetime.signal.aborted) {
-        for (const message of pending) {
-          if (uncertain.has(message.to)) continue;
-          summary.uncertain += 1;
-          uncertain.add(message.to);
-          noteReason("host_stopped");
-        }
-        pending = [];
+        tally.stopped(pending);
         break;
       }
-      const eligible = getEligibleTokens();
-      for (const message of pending) {
-        if (eligible.has(message.to)) continue;
-        summary.muted += 1;
-        noteReason("device_preferences");
-      }
-      pending = pending.filter(({ to }) => eligible.has(to));
-      if (pending.length === 0) {
-        pending = [];
-        break;
-      }
+      pending = tally.keepEligible(pending, getEligibleTokens());
+      if (pending.length === 0) break;
       const result = await this.attempt(pending);
-      for (const message of pending) {
-        if (result.uncertainTokens.has(message.to) && !uncertain.has(message.to)) {
-          uncertain.add(message.to);
-          summary.uncertain += 1;
-          noteReason("timed_out");
-        }
-      }
-      for (const message of pending) {
-        const settled = result.outcomes.get(message.to);
-        if (!settled) continue;
-        if (settled.outcome === "delivered") {
-          summary.delivered += 1;
-          uncertain.delete(message.to);
-        } else if (settled.outcome === "muted") {
-          summary.muted += 1;
-          noteReason(settled.reason);
-        } else if (uncertain.has(message.to)) {
-          // A timed-out attempt may have reached the provider; its later sure
-          // failure does not make the earlier attempt go away.
-          noteReason("timed_out");
-        } else {
-          summary.failed += 1;
-          noteReason(settled.reason);
-        }
-      }
+      tally.record(pending, result);
       pending = result.retry;
       if (pending.length === 0 || this.lifetime.signal.aborted) break;
       if (attempt === MAX_ATTEMPTS) {
         this.logger.warn({ category: "retry_budget_exhausted" }, "Push delivery stopped");
-        for (const message of pending) {
-          if (uncertain.has(message.to)) continue;
-          summary.failed += 1;
-          noteReason(result.reason ?? "retry_budget_exhausted");
-        }
-        pending = [];
+        tally.exhausted(pending, result.reason);
         break;
       }
       const delayMs = Math.min(
@@ -251,7 +261,7 @@ export class PushService {
       );
       await this.wait(delayMs);
     }
-    return summary;
+    return tally.summary;
   }
 
   private async attempt(messages: ExpoPushMessage[]): Promise<AttemptResult> {
@@ -277,27 +287,7 @@ export class PushService {
         signal: AbortSignal.any([this.lifetime.signal, timeout.signal]),
       });
 
-      if (!response.ok) {
-        const retryable = response.status === 429 || response.status >= 500;
-        const retryAfter = response.headers.get("retry-after");
-        const seconds = retryAfter === null ? NaN : Number(retryAfter);
-        const delay = Number.isFinite(seconds)
-          ? seconds * 1000
-          : Date.parse(retryAfter ?? "") - (this.options.now ?? Date.now)();
-        await response.body?.cancel();
-        this.logger.warn({ category: "http", status: response.status }, "Expo push API error");
-        const reason = `http:${response.status}`;
-        if (!retryable) {
-          for (const message of messages) outcomes.set(message.to, { outcome: "failed", reason });
-        }
-        return {
-          retry: retryable ? messages : [],
-          retryAfterMs: Number.isFinite(delay) ? Math.max(0, delay) : 0,
-          outcomes,
-          uncertainTokens: new Set(),
-          reason,
-        };
-      }
+      if (!response.ok) return await this.httpFailure(response, messages);
 
       const result = z
         .object({ data: z.array(TicketSchema).length(messages.length) })
@@ -369,6 +359,32 @@ export class PushService {
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  private async httpFailure(
+    response: Response,
+    messages: ExpoPushMessage[],
+  ): Promise<AttemptResult> {
+    const retryable = response.status === 429 || response.status >= 500;
+    const retryAfter = response.headers.get("retry-after");
+    const seconds = retryAfter === null ? NaN : Number(retryAfter);
+    const delay = Number.isFinite(seconds)
+      ? seconds * 1000
+      : Date.parse(retryAfter ?? "") - (this.options.now ?? Date.now)();
+    await response.body?.cancel();
+    this.logger.warn({ category: "http", status: response.status }, "Expo push API error");
+    const reason = `http:${response.status}`;
+    const outcomes: AttemptResult["outcomes"] = new Map();
+    if (!retryable) {
+      for (const message of messages) outcomes.set(message.to, { outcome: "failed", reason });
+    }
+    return {
+      retry: retryable ? messages : [],
+      retryAfterMs: Number.isFinite(delay) ? Math.max(0, delay) : 0,
+      outcomes,
+      uncertainTokens: new Set(),
+      reason,
+    };
   }
 
   private wait(delayMs: number): Promise<void> {

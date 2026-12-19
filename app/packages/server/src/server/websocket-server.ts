@@ -5642,25 +5642,25 @@ export class VoiceAssistantWebSocketServer {
       return;
     }
     const alreadyNotifiedDevices = notifyPresent && presentKey ? [presentKey] : undefined;
-    void this.pushNotificationSender
-      .send(
-        input.payload,
-        input.kind,
-        input.sources,
-        alreadyNotifiedDevices ? { alreadyNotifiedDevices } : undefined,
-      )
-      .then((outcome) => {
+    void (async () => {
+      try {
+        const outcome = await this.pushNotificationSender.send(
+          input.payload,
+          input.kind,
+          input.sources,
+          alreadyNotifiedDevices ? { alreadyNotifiedDevices } : undefined,
+        );
         if (!outcome || !scheduledRun) return;
         record(
           outcome.reason
             ? { outcome: outcome.outcome, reason: outcome.reason }
             : { outcome: outcome.outcome },
         );
-      })
-      .catch((err) => {
+      } catch (err) {
         this.logger.warn({ err, agentId: input.agentId }, "Failed to send push notification");
         record({ outcome: "failed", reason: "send_error" });
-      });
+      }
+    })();
   }
 
   private async broadcastAgentAttention(params: {

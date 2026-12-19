@@ -4,14 +4,11 @@
  * never twice without a reply. A matter is one persistent record per agent and title.
  */
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { isQuietHoursAt, type QuietHours } from "@getpaseo/protocol/notification-preferences";
-import {
-  ensurePrivateDirectory,
-  writePrivateFileAtomicSync,
-} from "../../../server/private-files.js";
+import { writePrivateFileAtomic } from "../../../server/private-files.js";
 
 export const MAX_EVIDENCE_AGE_MS = 15 * 60_000;
 const MAX_MATTERS = 400;
@@ -70,50 +67,91 @@ function endOfQuietHours(range: QuietHours, now: Date): Date {
   return end;
 }
 
+export interface NudgeInput {
+  agentId: string;
+  title: string;
+  evidenceKey: string;
+  evidenceSummary: string;
+  preparation: string;
+  observedAt: string;
+  urgent?: boolean;
+}
+
+/** Why an earlier record of this matter means nothing more should be shown. */
+function alreadyHandled(
+  existing: ProactiveMatter | undefined,
+  fingerprint: string,
+): NudgeOutcome | null {
+  if (!existing) return null;
+  const matterId = existing.id;
+  if (existing.state === "dismissed") return { status: "dismissed", matterId };
+  if (existing.state === "answered" && existing.lastNudgedFingerprint === fingerprint) {
+    return { status: "unchanged", matterId };
+  }
+  if (existing.state === "open" && existing.lastNudgedAt) {
+    return { status: "awaiting_person", matterId };
+  }
+  return null;
+}
+
 export class ProactiveNudges {
   private readonly directory: string;
   private readonly file: string;
   private matters: ProactiveMatter[] = [];
 
+  private readonly loaded: Promise<void>;
+  private writes: Promise<unknown> = Promise.resolve();
+
   constructor(private readonly ports: ProactiveNudgePorts) {
     this.directory = path.join(ports.home, "proactive-nudges");
     this.file = path.join(this.directory, "matters.json");
-    this.load();
+    this.loaded = this.load();
   }
 
-  private load(): void {
-    if (!existsSync(this.file)) return;
+  private async load(): Promise<void> {
     try {
-      const parsed = FileSchema.parse(JSON.parse(readFileSync(this.file, "utf8")));
+      const parsed = FileSchema.parse(JSON.parse(await readFile(this.file, "utf8")));
       this.matters = parsed.matters;
     } catch {
-      // Keep the previous in-memory view; a later save replaces a damaged file.
+      // Missing or damaged: keep the in-memory view; a later save replaces the file.
     }
   }
 
-  private save(): void {
-    ensurePrivateDirectory(this.directory);
-    writePrivateFileAtomicSync(
-      this.file,
-      JSON.stringify({ matters: this.matters.slice(-MAX_MATTERS) }),
-      { ownerOnlyAcl: true },
-    );
+  /** Writes queue, and each takes the matters as they are when its turn comes. */
+  private save(): Promise<void> {
+    const write = () =>
+      writePrivateFileAtomic(
+        this.file,
+        JSON.stringify({ matters: this.matters.slice(-MAX_MATTERS) }),
+        { ownerOnlyAcl: true },
+      );
+    const next = this.writes.then(write, write);
+    this.writes = next;
+    return next;
   }
 
   private now(): Date {
     return this.ports.now?.() ?? new Date();
   }
 
+  private isFresh(observedAt: string, now: Date): boolean {
+    const observed = Date.parse(observedAt);
+    const maxAge = this.ports.maxEvidenceAgeMs ?? MAX_EVIDENCE_AGE_MS;
+    return (
+      Number.isFinite(observed) &&
+      now.getTime() - observed <= maxAge &&
+      observed - now.getTime() <= 60_000
+    );
+  }
+
+  private holdUntil(urgent: boolean | undefined, now: Date): string | null {
+    const quiet = urgent ? null : (this.ports.quietHours?.() ?? null);
+    return quiet && isQuietHoursAt(quiet, now) ? endOfQuietHours(quiet, now).toISOString() : null;
+  }
+
   /** One prepared check. Delivers at most one visible notification and records the matter. */
-  async consider(input: {
-    agentId: string;
-    title: string;
-    evidenceKey: string;
-    evidenceSummary: string;
-    preparation: string;
-    observedAt: string;
-    urgent?: boolean;
-  }): Promise<NudgeOutcome> {
+  async consider(input: NudgeInput): Promise<NudgeOutcome> {
+    await this.loaded;
     const title = input.title.trim().slice(0, MAX_TITLE);
     const evidenceKey = input.evidenceKey.trim();
     const evidenceSummary = input.evidenceSummary.trim();
@@ -125,13 +163,7 @@ export class ProactiveNudges {
       };
     }
     const now = this.now();
-    const observed = Date.parse(input.observedAt);
-    const maxAge = this.ports.maxEvidenceAgeMs ?? MAX_EVIDENCE_AGE_MS;
-    if (
-      !Number.isFinite(observed) ||
-      now.getTime() - observed > maxAge ||
-      observed - now.getTime() > 60_000
-    ) {
+    if (!this.isFresh(input.observedAt, now)) {
       return {
         status: "stale_evidence",
         reason: "check the current state again and pass its fresh observation time",
@@ -139,20 +171,14 @@ export class ProactiveNudges {
     }
     const key = `${input.agentId}\u0000${title.toLowerCase()}`;
     const existing = this.matters.find((matter) => matter.key === key);
-    if (existing?.state === "dismissed") return { status: "dismissed", matterId: existing.id };
     const fingerprint = fingerprintOf(evidenceKey, evidenceSummary, preparation);
-    if (existing?.state === "answered" && existing.lastNudgedFingerprint === fingerprint) {
-      return { status: "unchanged", matterId: existing.id };
-    }
-    if (existing?.state === "open" && existing.lastNudgedAt) {
-      return { status: "awaiting_person", matterId: existing.id };
-    }
-    const quiet = input.urgent ? null : (this.ports.quietHours?.() ?? null);
-    const heldUntil =
-      quiet && isQuietHoursAt(quiet, now) ? endOfQuietHours(quiet, now).toISOString() : null;
-    const id = existing?.id ?? randomUUID();
+    const handled = alreadyHandled(existing, fingerprint);
+    if (handled) return handled;
+    const heldUntil = this.holdUntil(input.urgent, now);
+    // The schema drops an unset heldUntil; earlier "last shown" fields carry over.
     const record: ProactiveMatter = MatterSchema.parse({
-      id,
+      ...existing,
+      id: existing?.id ?? randomUUID(),
       key,
       agentId: input.agentId,
       title,
@@ -161,43 +187,42 @@ export class ProactiveNudges {
       preparation,
       fingerprint,
       state: "open",
-      ...(existing?.lastNudgedAt ? { lastNudgedAt: existing.lastNudgedAt } : {}),
-      ...(existing?.lastNudgedFingerprint
-        ? { lastNudgedFingerprint: existing.lastNudgedFingerprint }
-        : {}),
-      ...(heldUntil ? { heldUntil } : {}),
+      heldUntil: heldUntil ?? undefined,
       createdAt: existing?.createdAt ?? now.toISOString(),
       updatedAt: now.toISOString(),
     });
     if (heldUntil) {
       this.upsert(record);
-      this.save();
-      return { status: "held", matterId: id, until: heldUntil };
+      await this.save();
+      return { status: "held", matterId: record.id, until: heldUntil };
     }
+    return this.deliver(record, now);
+  }
+
+  private async deliver(record: ProactiveMatter, now: Date): Promise<NudgeOutcome> {
     try {
       await this.ports.appendNotification(
-        input.agentId,
-        title,
-        `${evidenceSummary}\nPrepared: ${preparation}`,
+        record.agentId,
+        record.title,
+        `${record.evidenceSummary}\nPrepared: ${record.preparation}`,
       );
     } catch {
       return { status: "failed", reason: "the chat could not show the nudge" };
     }
-    const delivered: ProactiveMatter = {
+    this.upsert({
       ...record,
       lastNudgedAt: now.toISOString(),
-      lastNudgedFingerprint: fingerprint,
+      lastNudgedFingerprint: record.fingerprint,
       updatedAt: now.toISOString(),
-    };
-    delete delivered.heldUntil;
-    this.upsert(delivered);
-    this.save();
-    return { status: "delivered", matterId: id };
+    });
+    await this.save();
+    return { status: "delivered", matterId: record.id };
   }
 
   /** Any real message from the person answers nudges that were actually shown to them. */
-  personSpoke(agentId: string, text: string): void {
+  async personSpoke(agentId: string, text: string): Promise<void> {
     if (!text.trim()) return;
+    await this.loaded;
     let changed = false;
     for (const matter of this.matters) {
       if (matter.agentId !== agentId || matter.state !== "open" || !matter.lastNudgedAt) continue;
@@ -205,21 +230,23 @@ export class ProactiveNudges {
       matter.updatedAt = this.now().toISOString();
       changed = true;
     }
-    if (changed) this.save();
+    if (changed) await this.save();
   }
 
-  list(agentId?: string): ProactiveMatter[] {
+  async list(agentId?: string): Promise<ProactiveMatter[]> {
+    await this.loaded;
     return this.matters
       .filter((matter) => agentId === undefined || matter.agentId === agentId)
-      .map((matter) => ({ ...matter }));
+      .map((matter) => structuredClone(matter));
   }
 
-  dismiss(agentId: string, matterId: string): boolean {
+  async dismiss(agentId: string, matterId: string): Promise<boolean> {
+    await this.loaded;
     const matter = this.matters.find((entry) => entry.id === matterId && entry.agentId === agentId);
     if (!matter) return false;
     matter.state = "dismissed";
     matter.updatedAt = this.now().toISOString();
-    this.save();
+    await this.save();
     return true;
   }
 

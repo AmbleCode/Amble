@@ -1,19 +1,8 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from "node:crypto";
-import {
-  existsSync,
-  linkSync,
-  lstatSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  statSync,
-} from "node:fs";
+import { link, lstat, readFile, readdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import {
-  ensurePrivateDirectory,
-  writePrivateFileAtomicSync,
-} from "../../../server/private-files.js";
+import { writePrivateFileAtomic } from "../../../server/private-files.js";
 
 /**
  * Encrypted checkout details the agent never sees: payment cards (without CVV, which is never
@@ -35,7 +24,7 @@ const CardSchema = z
   })
   .strict();
 export type SavedCard = z.infer<typeof CardSchema>;
-export type SavedCardSummary = {
+export interface SavedCardSummary {
   id: string;
   label: string;
   brand: string;
@@ -44,7 +33,7 @@ export type SavedCardSummary = {
   expMonth: number;
   expYear: number;
   savedAt: string;
-};
+}
 
 const AddressSchema = z
   .object({
@@ -62,7 +51,7 @@ const AddressSchema = z
   })
   .strict();
 export type SavedAddress = z.infer<typeof AddressSchema>;
-export type SavedAddressSummary = {
+export interface SavedAddressSummary {
   id: string;
   label: string;
   name: string;
@@ -73,7 +62,7 @@ export type SavedAddressSummary = {
   postalCode: string;
   country: string;
   savedAt: string;
-};
+}
 
 export interface CardInput {
   holder: string;
@@ -119,7 +108,7 @@ export function luhnValid(number: string): boolean {
 }
 
 export function cardBrand(number: string): string {
-  if (/^4/.test(number)) return "Visa";
+  if (number.startsWith("4")) return "Visa";
   if (/^3[47]/.test(number)) return "Amex";
   if (/^5[1-5]/.test(number) || /^2(22[1-9]|2[3-9]\d|[3-6]\d\d|7[01]\d|720)/.test(number))
     return "Mastercard";
@@ -216,6 +205,16 @@ export function summarizeAddress(address: SavedAddress): SavedAddressSummary {
   };
 }
 
+/** Runs tasks one at a time, so a later write can never be overtaken by an earlier one. */
+function createQueue() {
+  let tail: Promise<unknown> = Promise.resolve();
+  return <T>(task: () => Promise<T>): Promise<T> => {
+    const next = tail.then(task, task);
+    tail = next;
+    return next;
+  };
+}
+
 export function createCheckoutVaultStore(ambleHome: string) {
   const directory = path.join(ambleHome, "checkout-vault");
   const keyPath = path.join(directory, "vault.key");
@@ -223,36 +222,48 @@ export function createCheckoutVaultStore(ambleHome: string) {
     Buffer.from(`amble-checkout-vault:v1:${kind}:${id}`);
   const fileFor = (kind: "card" | "address", id: string) =>
     path.join(directory, `${kind}-${id}.enc`);
+  // Saves and removals are serialized: a save deduplicates against what is on disk.
+  const exclusive = createQueue();
 
-  function readBounded(file: string, limit: number): Buffer {
-    if (lstatSync(file).isSymbolicLink() || statSync(file).size > limit) throw new Error("bounds");
-    return readFileSync(file);
+  const exists = (file: string): Promise<boolean> =>
+    stat(file).then(
+      () => true,
+      () => false,
+    );
+  async function readBounded(file: string, limit: number): Promise<Buffer> {
+    if ((await lstat(file)).isSymbolicLink() || (await stat(file)).size > limit)
+      throw new Error("bounds");
+    return readFile(file);
   }
-  function key(create: boolean): Buffer {
-    if (!existsSync(keyPath) && create) {
-      ensurePrivateDirectory(directory);
-      const temporary = path.join(directory, `.key-${randomUUID()}`);
+  async function createKey(): Promise<void> {
+    const temporary = path.join(directory, `.key-${randomUUID()}`);
+    try {
+      await writePrivateFileAtomic(temporary, randomBytes(32), { ownerOnlyAcl: true });
       try {
-        writePrivateFileAtomicSync(temporary, randomBytes(32), { ownerOnlyAcl: true });
-        try {
-          linkSync(temporary, keyPath);
-        } catch (error) {
-          if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-        }
-      } finally {
-        rmSync(temporary, { force: true });
+        await link(temporary, keyPath);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
       }
+    } finally {
+      await rm(temporary, { force: true });
     }
-    const bytes = readBounded(keyPath, 32);
+  }
+  async function key(create: boolean): Promise<Buffer> {
+    if (create && !(await exists(keyPath))) await createKey();
+    const bytes = await readBounded(keyPath, 32);
     if (bytes.length !== 32) throw new Error("key");
     return bytes;
   }
-  function decrypt<T>(kind: "card" | "address", id: string, schema: z.ZodType<T>): T | null {
+  async function decrypt<T>(
+    kind: "card" | "address",
+    id: string,
+    schema: z.ZodType<T>,
+  ): Promise<T | null> {
     const file = fileFor(kind, id);
-    if (!existsSync(file)) return null;
-    const bytes = readBounded(file, 32768);
+    if (!(await exists(file))) return null;
+    const bytes = await readBounded(file, 32768);
     if (bytes.length < 29) throw new Error("short");
-    const decipher = createDecipheriv("aes-256-gcm", key(false), bytes.subarray(0, 12));
+    const decipher = createDecipheriv("aes-256-gcm", await key(false), bytes.subarray(0, 12));
     decipher.setAAD(aad(kind, id));
     decipher.setAuthTag(bytes.subarray(12, 28));
     const plain = Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]);
@@ -260,120 +271,112 @@ export function createCheckoutVaultStore(ambleHome: string) {
     if ((parsed as { id?: string }).id !== id) throw new Error("id");
     return parsed;
   }
-  function encrypt(kind: "card" | "address", id: string, value: unknown): void {
+  async function encrypt(kind: "card" | "address", id: string, value: unknown): Promise<void> {
     const iv = randomBytes(12);
-    const cipher = createCipheriv("aes-256-gcm", key(true), iv);
+    const cipher = createCipheriv("aes-256-gcm", await key(true), iv);
     cipher.setAAD(aad(kind, id));
     const encrypted = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
-    writePrivateFileAtomicSync(
+    await writePrivateFileAtomic(
       fileFor(kind, id),
       Buffer.concat([iv, cipher.getAuthTag(), encrypted]),
       { ownerOnlyAcl: true },
     );
   }
-  function ids(kind: "card" | "address"): string[] {
-    if (!existsSync(directory)) return [];
+  async function ids(kind: "card" | "address"): Promise<string[]> {
+    if (!(await exists(directory))) return [];
     const prefix = `${kind}-`;
-    return readdirSync(directory)
+    return (await readdir(directory))
       .filter((name) => name.startsWith(prefix) && name.endsWith(".enc"))
       .map((name) => name.slice(prefix.length, -".enc".length));
   }
-  function readAllCards(): SavedCard[] {
-    const out: SavedCard[] = [];
-    for (const id of ids("card")) {
-      try {
-        const card = decrypt("card", id, CardSchema);
-        if (card) out.push(card);
-      } catch {
-        // Skip an unreadable record.
-      }
+  /** An unreadable record reads as absent. */
+  async function readRecord<T>(
+    kind: "card" | "address",
+    id: string,
+    schema: z.ZodType<T>,
+  ): Promise<T | null> {
+    try {
+      return await decrypt(kind, id, schema);
+    } catch {
+      return null;
     }
-    return out;
   }
-  function readAllAddresses(): SavedAddress[] {
-    const out: SavedAddress[] = [];
-    for (const id of ids("address")) {
-      try {
-        const address = decrypt("address", id, AddressSchema);
-        if (address) out.push(address);
-      } catch {
-        // Skip an unreadable record.
-      }
-    }
-    return out;
+  async function readAll<T>(kind: "card" | "address", schema: z.ZodType<T>): Promise<T[]> {
+    const records = await Promise.all((await ids(kind)).map((id) => readRecord(kind, id, schema)));
+    return records.filter((record): record is Awaited<T> => record !== null);
   }
+  const remove = (kind: "card" | "address", id: string): Promise<void> =>
+    exclusive(async () => {
+      if (/^[0-9a-f-]{36}$/i.test(id)) await rm(fileFor(kind, id), { force: true });
+    });
 
   return {
-    readCard(id: string): SavedCard | null {
+    async readCard(id: string): Promise<SavedCard | null> {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-      try {
-        return decrypt("card", id, CardSchema);
-      } catch {
-        return null;
-      }
+      return readRecord("card", id, CardSchema);
     },
-    readAddress(id: string): SavedAddress | null {
+    async readAddress(id: string): Promise<SavedAddress | null> {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-      try {
-        return decrypt("address", id, AddressSchema);
-      } catch {
-        return null;
-      }
+      return readRecord("address", id, AddressSchema);
     },
-    saveCard(input: CardInput, now = new Date()): SavedCardSummary {
+    async saveCard(input: CardInput, now = new Date()): Promise<SavedCardSummary> {
       const normalized = normalizeCardInput(input, now);
-      const existing = readAllCards().find(
-        (card) =>
-          card.number === normalized.number &&
-          card.expMonth === normalized.expMonth &&
-          card.expYear === normalized.expYear &&
-          card.holder === normalized.holder,
-      );
-      const id = existing?.id ?? randomUUID();
-      const record = CardSchema.parse({
-        id,
-        ...normalized,
-        savedAt: existing?.savedAt ?? now.toISOString(),
+      return exclusive(async () => {
+        const existing = (await readAll("card", CardSchema)).find(
+          (card) =>
+            card.number === normalized.number &&
+            card.expMonth === normalized.expMonth &&
+            card.expYear === normalized.expYear &&
+            card.holder === normalized.holder,
+        );
+        const id = existing?.id ?? randomUUID();
+        const record = CardSchema.parse({
+          id,
+          ...normalized,
+          savedAt: existing?.savedAt ?? now.toISOString(),
+        });
+        await encrypt("card", id, record);
+        return summarizeCard(record);
       });
-      encrypt("card", id, record);
-      return summarizeCard(record);
     },
-    saveAddress(input: AddressInput, now = new Date()): SavedAddressSummary {
+    async saveAddress(input: AddressInput, now = new Date()): Promise<SavedAddressSummary> {
       const normalized = normalizeAddressInput(input);
-      const existing = readAllAddresses().find(
-        (address) =>
-          address.name === normalized.name &&
-          address.line1 === normalized.line1 &&
-          address.line2 === normalized.line2 &&
-          address.city === normalized.city &&
-          address.region === normalized.region &&
-          address.postalCode === normalized.postalCode &&
-          address.country === normalized.country &&
-          address.phone === normalized.phone,
-      );
-      const id = existing?.id ?? randomUUID();
-      const record = AddressSchema.parse({
-        id,
-        ...normalized,
-        savedAt: existing?.savedAt ?? now.toISOString(),
+      return exclusive(async () => {
+        const existing = (await readAll("address", AddressSchema)).find(
+          (address) =>
+            address.name === normalized.name &&
+            address.line1 === normalized.line1 &&
+            address.line2 === normalized.line2 &&
+            address.city === normalized.city &&
+            address.region === normalized.region &&
+            address.postalCode === normalized.postalCode &&
+            address.country === normalized.country &&
+            address.phone === normalized.phone,
+        );
+        const id = existing?.id ?? randomUUID();
+        const record = AddressSchema.parse({
+          id,
+          ...normalized,
+          savedAt: existing?.savedAt ?? now.toISOString(),
+        });
+        await encrypt("address", id, record);
+        return summarizeAddress(record);
       });
-      encrypt("address", id, record);
-      return summarizeAddress(record);
     },
-    removeCard(id: string): void {
-      if (/^[0-9a-f-]{36}$/i.test(id)) rmSync(fileFor("card", id), { force: true });
+    removeCard(id: string): Promise<void> {
+      return remove("card", id);
     },
-    removeAddress(id: string): void {
-      if (/^[0-9a-f-]{36}$/i.test(id)) rmSync(fileFor("address", id), { force: true });
+    removeAddress(id: string): Promise<void> {
+      return remove("address", id);
     },
-    listCards(): SavedCardSummary[] {
-      return readAllCards()
+    async listCards(): Promise<SavedCardSummary[]> {
+      return (await readAll("card", CardSchema))
         .map(summarizeCard)
         .sort((a, b) => b.savedAt.localeCompare(a.savedAt))
         .slice(0, MAX_ENTRIES_PER_KIND);
     },
-    listAddresses(): SavedAddressSummary[] {
-      return readAllAddresses()
+    async listAddresses(): Promise<SavedAddressSummary[]> {
+      return (await readAll("address", AddressSchema))
         .map(summarizeAddress)
         .sort((a, b) => b.savedAt.localeCompare(a.savedAt))
         .slice(0, MAX_ENTRIES_PER_KIND);
@@ -401,31 +404,32 @@ export function createClaimLedger(ambleHome: string) {
   const directory = path.join(ambleHome, "checkout-vault");
   const filePath = path.join(directory, "claims.json");
   let claims: VaultClaim[] = [];
-  const load = () => {
+  const load = async () => {
     try {
-      claims = ClaimsFileSchema.parse(JSON.parse(readFileSync(filePath, "utf8"))).claims;
+      claims = ClaimsFileSchema.parse(JSON.parse(await readFile(filePath, "utf8"))).claims;
     } catch {
       claims = [];
     }
   };
-  const save = () => {
+  const save = async () => {
     const trimmed = claims.slice(-400);
-    ensurePrivateDirectory(directory);
-    writePrivateFileAtomicSync(filePath, JSON.stringify({ claims: trimmed }), {
+    await writePrivateFileAtomic(filePath, JSON.stringify({ claims: trimmed }), {
       ownerOnlyAcl: true,
     });
     claims = trimmed;
   };
-  load();
+  // Changes queue behind the initial load and each other, so writes land in order.
+  const exclusive = createQueue();
+  const loaded = exclusive(load);
   return {
-    create(input: {
+    async create(input: {
       kind: "card" | "address";
       agentId: string;
       origin: string;
       merchant?: string;
       amountUsd?: number;
       now?: Date;
-    }): VaultClaim {
+    }): Promise<VaultClaim> {
       const now = (input.now ?? new Date()).toISOString();
       const claim = ClaimSchema.parse({
         id: randomUUID(),
@@ -440,19 +444,24 @@ export function createClaimLedger(ambleHome: string) {
           ? { amountUsd: input.amountUsd }
           : {}),
       });
-      claims.push(claim);
-      save();
-      return claim;
+      return exclusive(async () => {
+        claims.push(claim);
+        await save();
+        return claim;
+      });
     },
-    transition(id: string, status: VaultClaim["status"]): VaultClaim | null {
-      const claim = claims.find((entry) => entry.id === id);
-      if (!claim) return null;
-      claim.status = status;
-      claim.updatedAt = new Date().toISOString();
-      save();
-      return claim;
+    transition(id: string, status: VaultClaim["status"]): Promise<VaultClaim | null> {
+      return exclusive(async () => {
+        const claim = claims.find((entry) => entry.id === id);
+        if (!claim) return null;
+        claim.status = status;
+        claim.updatedAt = new Date().toISOString();
+        await save();
+        return claim;
+      });
     },
-    get(id: string): VaultClaim | null {
+    async get(id: string): Promise<VaultClaim | null> {
+      await loaded;
       return claims.find((entry) => entry.id === id) ?? null;
     },
   };

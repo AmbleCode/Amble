@@ -398,7 +398,7 @@ function QuietHoursRow({
       setError(undefined);
       onChange(normalized);
     },
-    [end, onChange, start],
+    [onChange],
   );
   return (
     <View style={settingsStyles.row} testID="notifications-quiet-hours-row">

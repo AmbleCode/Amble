@@ -51,9 +51,9 @@ interface StoredState {
 
 const MAX_FEEDS = 500;
 const MAX_REPORTS = 5000;
-const CONTROL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]+/g;
-const CONTROL_LINES =
-  /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]+/g;
+// Control (\p{Cc}), zero-width and direction-override characters. The second keeps tabs and newlines.
+const CONTROL = /[\p{Cc}\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]+/gu;
+const CONTROL_LINES = /(?:(?![\t\n])[\p{Cc}\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff])+/gu;
 const clean = (value: string, limit: number, lines = false): string =>
   (lines
     ? value.replace(CONTROL_LINES, "").replace(/\r\n?/g, "\n")

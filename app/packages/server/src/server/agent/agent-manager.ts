@@ -9826,30 +9826,34 @@ export class AgentManager {
   }
 
   private checkoutVaultAdmin: {
-    listCards(): Array<{
-      id: string;
-      label: string;
-      brand: string;
-      holder: string;
-      last4: string;
-      expMonth: number;
-      expYear: number;
-      savedAt: string;
-    }>;
-    listAddresses(): Array<{
-      id: string;
-      label: string;
-      name: string;
-      line1: string;
-      line2?: string;
-      city: string;
-      region?: string;
-      postalCode: string;
-      country: string;
-      savedAt: string;
-    }>;
-    forgetCard(id: string): void;
-    forgetAddress(id: string): void;
+    listCards(): Promise<
+      Array<{
+        id: string;
+        label: string;
+        brand: string;
+        holder: string;
+        last4: string;
+        expMonth: number;
+        expYear: number;
+        savedAt: string;
+      }>
+    >;
+    listAddresses(): Promise<
+      Array<{
+        id: string;
+        label: string;
+        name: string;
+        line1: string;
+        line2?: string;
+        city: string;
+        region?: string;
+        postalCode: string;
+        country: string;
+        savedAt: string;
+      }>
+    >;
+    forgetCard(id: string): Promise<void>;
+    forgetAddress(id: string): Promise<void>;
   } | null = null;
 
   setCheckoutVaultAdmin(admin: AgentManager["checkoutVaultAdmin"]): void {
@@ -9857,25 +9861,18 @@ export class AgentManager {
   }
 
   /** Saved cards (last 4 only) and delivery addresses for Settings. Never a full number or CVV. */
-  listCheckoutVault(): {
-    cards: NonNullable<AgentManager["checkoutVaultAdmin"]>["listCards"] extends () => infer R
-      ? R
-      : never;
-    addresses: NonNullable<
-      AgentManager["checkoutVaultAdmin"]
-    >["listAddresses"] extends () => infer R
-      ? R
-      : never;
-  } {
-    return {
-      cards: this.checkoutVaultAdmin?.listCards() ?? [],
-      addresses: this.checkoutVaultAdmin?.listAddresses() ?? [],
-    };
+  async listCheckoutVault() {
+    const admin = this.checkoutVaultAdmin;
+    const [cards, addresses] = await Promise.all([
+      admin?.listCards() ?? [],
+      admin?.listAddresses() ?? [],
+    ]);
+    return { cards, addresses };
   }
 
-  forgetCheckoutVaultItem(kind: "card" | "address", id: string): void {
-    if (kind === "card") this.checkoutVaultAdmin?.forgetCard(id);
-    else this.checkoutVaultAdmin?.forgetAddress(id);
+  async forgetCheckoutVaultItem(kind: "card" | "address", id: string): Promise<void> {
+    if (kind === "card") await this.checkoutVaultAdmin?.forgetCard(id);
+    else await this.checkoutVaultAdmin?.forgetAddress(id);
   }
 
   private apiKeysAdmin: ApiKeys | null = null;

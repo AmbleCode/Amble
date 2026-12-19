@@ -25,6 +25,14 @@ export function pushReasonText(t: Translate, reason: string | undefined): string
       return t("Chat on screen");
     case "device_preferences":
       return t("Device settings");
+    default:
+      return deliveryReasonText(t, head);
+  }
+}
+
+/** Why a notification that should have gone out did not arrive. */
+function deliveryReasonText(t: Translate, head: string): string | null {
+  switch (head) {
     case "unreachable":
     case "certificate":
       return t("Host unreachable");

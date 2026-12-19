@@ -137,7 +137,7 @@ export async function handleCheckoutPromptResponse(
 ): Promise<AgentPermissionResponse | null> {
   if (!deps.service.isRequest(requestId)) return null;
   if (response.behavior === "deny" || response.selectedActionId === "dismiss") {
-    deps.service.cancel(agentId, requestId);
+    await deps.service.cancel(agentId, requestId);
     return { behavior: "deny", selectedActionId: "dismiss" };
   }
   const pending = deps.service.hasPending(agentId, requestId);

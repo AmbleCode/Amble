@@ -12,7 +12,7 @@ import {
   type QuietHours,
 } from "@getpaseo/protocol/notification-preferences";
 
-import { PushService, type PushPayload } from "./push-service.js";
+import { PushService, type PushDeliverySummary, type PushPayload } from "./push-service.js";
 import { PushTokenStore, type PushTokenSubscription } from "./token-store.js";
 import type { PushSubscriberIdentity } from "./token-store.js";
 import { shouldDeliverNotification as shouldDeliverForMode } from "@getpaseo/protocol/agent-attention-notification";
@@ -102,14 +102,14 @@ export interface PushNotifications {
   ): Promise<PushSendOutcome>;
 }
 
-export type PushNotificationSender = {
+export interface PushNotificationSender {
   send(
     payload: PushPayload,
     kind?: NotificationKind,
     sources?: readonly PromptNotificationSource[],
     options?: PushSendOptions,
   ): Promise<PushSendOutcome | void>;
-};
+}
 
 function agentHoldKey(payload: PushPayload): string | null {
   const agentId = payload.data?.agentId;
@@ -171,6 +171,27 @@ function partitionSubscribers(
     else other.push(subscriber);
   }
   return { active, other };
+}
+
+function outcomeKind(summary: PushDeliverySummary): PushSendOutcome["outcome"] {
+  if (summary.delivered) return "delivered";
+  if (summary.uncertain) return "uncertain";
+  if (summary.muted) return "muted";
+  return summary.failed ? "failed" : "muted";
+}
+
+function outcomeFromSummary(summary: PushDeliverySummary): PushSendOutcome {
+  const devices: Record<string, number> = {};
+  if (summary.delivered) devices.delivered = summary.delivered;
+  if (summary.muted) devices.muted = summary.muted;
+  if (summary.failed) devices.failed = summary.failed;
+  if (summary.uncertain) devices.uncertain = summary.uncertain;
+  const outcome = outcomeKind(summary);
+  const reason =
+    outcome === "delivered"
+      ? undefined
+      : (summary.reason ?? (outcome === "muted" ? "notifications_off" : undefined));
+  return reason ? { outcome, reason, devices } : { outcome, devices };
 }
 
 export function createPushNotifications(
@@ -271,25 +292,7 @@ export function createPushNotifications(
       badges,
       sounds,
     );
-    const devices: Record<string, number> = {};
-    if (summary.delivered) devices.delivered = summary.delivered;
-    if (summary.muted) devices.muted = summary.muted;
-    if (summary.failed) devices.failed = summary.failed;
-    if (summary.uncertain) devices.uncertain = summary.uncertain;
-    const outcome = summary.delivered
-      ? "delivered"
-      : summary.uncertain
-        ? "uncertain"
-        : summary.muted
-          ? "muted"
-          : summary.failed
-            ? "failed"
-            : "muted";
-    const reason =
-      outcome === "delivered"
-        ? undefined
-        : (summary.reason ?? (outcome === "muted" ? "notifications_off" : undefined));
-    return reason ? { outcome, reason, devices } : { outcome, devices };
+    return outcomeFromSummary(summary);
   };
 
   const isActiveFirstEnabled = async (kind: NotificationKind | undefined): Promise<boolean> => {

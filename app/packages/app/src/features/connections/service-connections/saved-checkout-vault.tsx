@@ -10,7 +10,7 @@ import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { confirmDialog } from "@/utils/confirm-dialog";
 
-type VaultData = {
+interface VaultData {
   cards: Array<{
     id: string;
     label: string;
@@ -31,7 +31,7 @@ type VaultData = {
     postalCode: string;
     country: string;
   }>;
-};
+}
 
 function vaultQueryKey(serverId: string) {
   return ["checkout-vault", serverId] as const;

@@ -13,7 +13,15 @@ import {
   Plus,
 } from "lucide-react-native";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -482,6 +490,141 @@ function useChatExtras({
  * the draft it shows, so a new chat starts from a clean editor while an
  * open chat keeps its own caret and fullscreen state.
  */
+/** The Bot panel's chats list opens one of this Bot's chats here, or leaves one it removed. */
+function useChatRequest(
+  dotId: string,
+  chatRequest: BotsChatProps["chatRequest"],
+  setSelection: Dispatch<SetStateAction<BotsConversationSelection | null>>,
+  onApplied: BotsChatProps["onChatRequestApplied"],
+) {
+  useEffect(() => {
+    if (!chatRequest) return;
+    if (chatRequest.action === "open") {
+      const next = selectionOfChat(chatRequest.chat);
+      if (next && next.dotId === dotId) setSelection(next);
+    } else if (chatRequest.action === "new") {
+      setSelection(null);
+    } else {
+      setSelection((current) => (current?.draftId === chatRequest.draftId ? null : current));
+    }
+    onApplied?.(chatRequest.key);
+  }, [chatRequest, dotId, onApplied, setSelection]);
+}
+
+function useCompanionRequest({
+  dotId,
+  request,
+  workspaceId,
+  openView,
+  onApplied,
+}: {
+  dotId: string;
+  request: BotsChatProps["companionRequest"];
+  workspaceId: string | null | undefined;
+  openView: ReturnType<typeof useChatCompanion>["openView"];
+  onApplied: BotsChatProps["onCompanionRequestApplied"];
+}) {
+  useEffect(() => {
+    if (!request || request.dotId !== dotId) return;
+    // Files needs a workspace; without one the request is only marked as handled.
+    if (request.view.kind !== "files" || workspaceId) openView(dotId, request.view);
+    onApplied?.(request.key);
+  }, [request, dotId, onApplied, openView, workspaceId]);
+}
+
+/** The chat's More menu on a narrow screen. */
+function ChatMoreSheet({
+  watch,
+  onClose,
+  children,
+}: {
+  watch: ReturnType<typeof useChatCompanion>;
+  onClose(): void;
+  children: ReactNode;
+}) {
+  const { t } = useBotsStrings();
+  const header = useMemo(() => ({ title: t("More") }), [t]);
+  return (
+    <AdaptiveModalSheet
+      visible
+      onClose={onClose}
+      header={header}
+      testID="bots-next-chat-more-sheet"
+    >
+      <View style={styles.moreSheet} testID="bots-next-chat-more-actions">
+        {watch.started ? (
+          <Button
+            size="md"
+            variant="ghost"
+            leftIcon={WatchIcon}
+            onPress={() => {
+              watch.toggle();
+              onClose();
+            }}
+            accessibilityLabel={watch.open ? t("Hide computer view") : t("Watch computer")}
+            accessibilityState={watch.state}
+            testID="bots-next-chat-watch"
+          >
+            {watch.open ? t("Hide computer view") : t("Watch computer")}
+          </Button>
+        ) : null}
+        {watch.hasWorkspace ? (
+          <Button
+            size="md"
+            variant="ghost"
+            leftIcon={FilesIcon}
+            onPress={() => {
+              watch.toggleFiles();
+              onClose();
+            }}
+            accessibilityLabel={watch.filesOpen ? t("Hide files") : t("Files")}
+            accessibilityState={watch.filesState}
+            testID="bots-next-chat-files"
+          >
+            {watch.filesOpen ? t("Hide files") : t("Files")}
+          </Button>
+        ) : null}
+        {children}
+      </View>
+    </AdaptiveModalSheet>
+  );
+}
+
+function ChatBackButton({ onBack }: { onBack: BotsChatProps["onBack"] }) {
+  const { t } = useBotsStrings();
+  if (!onBack) return null;
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      leftIcon={BACK}
+      onPress={onBack}
+      accessibilityLabel={t("Back")}
+      testID="bots-next-chat-back"
+    />
+  );
+}
+
+function NameNeeded({ panelOpen, onOpenSettings }: { panelOpen: boolean; onOpenSettings(): void }) {
+  const { t } = useBotsStrings();
+  return (
+    <View style={styles.nameNeeded} testID="bots-next-chat-name-needed">
+      <Text accessibilityRole="alert" tone="muted">
+        {t("Give this Bot a name before sending a message.")}
+      </Text>
+      {panelOpen ? null : (
+        <Button size="sm" variant="outline" onPress={onOpenSettings}>
+          {t("Bot settings")}
+        </Button>
+      )}
+    </View>
+  );
+}
+
+function composerDisabled(dot: Dot, data: DotsData, source: string): boolean {
+  return !dot.name.trim() || data.chats.length >= CHAT_LIMIT || !validBotsSource(source);
+}
+
 export function BotsChat({
   data,
   dot,
@@ -509,19 +652,7 @@ export function BotsChat({
   useEffect(() => {
     if (textRequest) setSelection(null);
   }, [textRequest]);
-  // The Bot panel's chats list opens one of this Bot's chats here, or leaves one it removed.
-  useEffect(() => {
-    if (!chatRequest) return;
-    if (chatRequest.action === "open") {
-      const next = selectionOfChat(chatRequest.chat);
-      if (next && next.dotId === dot.id) setSelection(next);
-    } else if (chatRequest.action === "new") {
-      setSelection(null);
-    } else {
-      setSelection((current) => (current?.draftId === chatRequest.draftId ? null : current));
-    }
-    onChatRequestApplied?.(chatRequest.key);
-  }, [chatRequest, dot.id, onChatRequestApplied]);
+  useChatRequest(dot.id, chatRequest, setSelection, onChatRequestApplied);
   const shownDraftId = selection?.draftId ?? null;
   useEffect(() => {
     onShownChat?.(dot.id, shownDraftId);
@@ -545,7 +676,7 @@ export function BotsChat({
       offline,
     });
   }, [bucketOf, data.chats, dot, offline, t, waiting]);
-  const disabled = !dot.name.trim() || data.chats.length >= CHAT_LIMIT || !validBotsSource(source);
+  const disabled = composerDisabled(dot, data, source);
   const isCurrentChat = useCallback(() => true, []);
   const getSnapshot = useCallback(() => repository.getSnapshot(), []);
   const saveBot = useCallback(() => repository.flush(), []);
@@ -581,15 +712,13 @@ export function BotsChat({
   // this chat, inside this chat. Hidden until asked for; one companion view at a time.
   const watch = useChatCompanion(data, dot, selection);
   const { openView } = watch;
-  useEffect(() => {
-    if (!companionRequest || companionRequest.dotId !== dot.id) return;
-    if (companionRequest.view.kind === "files" && !selection?.workspaceId) {
-      onCompanionRequestApplied?.(companionRequest.key);
-      return;
-    }
-    openView(dot.id, companionRequest.view);
-    onCompanionRequestApplied?.(companionRequest.key);
-  }, [companionRequest, dot.id, onCompanionRequestApplied, openView, selection?.workspaceId]);
+  useCompanionRequest({
+    dotId: dot.id,
+    request: companionRequest,
+    workspaceId: selection?.workspaceId,
+    openView,
+    onApplied: onCompanionRequestApplied,
+  });
   // A transcript card that needs the person in the Bot's browser opens the side pane in place.
   const showWatch = watch.show;
   const browserPanel = useMemo(() => ({ show: () => showWatch(dot.id) }), [showWatch, dot.id]);
@@ -632,6 +761,7 @@ export function BotsChat({
     [],
   );
   const closeChat = useCallback(() => setSelection(null), []);
+  const closeMore = useCallback(() => setMoreOpen(false), []);
   const hideInlineLabels = size !== "wide" || panelOpen;
   const { linkedChat, chatExport, coordinated, move } = useChatExtras({
     data,
@@ -642,7 +772,6 @@ export function BotsChat({
     hideExportLabel: hideInlineLabels,
   });
   const shownSelection = move.conversationOf(selection);
-  const moreHeader = useMemo(() => ({ title: t("More") }), [t]);
   const header = useMemo(
     () => (
       <View style={styles.sourceHeader}>
@@ -656,16 +785,7 @@ export function BotsChat({
     <View style={styles.root} testID="bots-next-chat">
       <WindowControlsStrip testID="bots-next-chat-window-strip" />
       <View style={styles.header} testID="bots-next-chat-header">
-        {onBack ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            leftIcon={BACK}
-            onPress={onBack}
-            accessibilityLabel={t("Back")}
-            testID="bots-next-chat-back"
-          />
-        ) : null}
+        <ChatBackButton onBack={onBack} />
         <ChatFace dot={dot} status={status} />
         <View style={styles.names}>
           <Text variant="heading" numberOfLines={1}>
@@ -724,55 +844,16 @@ export function BotsChat({
         </View>
       </View>
       {size === "compact" && moreOpen ? (
-        <AdaptiveModalSheet
-          visible
-          onClose={() => setMoreOpen(false)}
-          header={moreHeader}
-          testID="bots-next-chat-more-sheet"
-        >
-          <View style={styles.moreSheet} testID="bots-next-chat-more-actions">
-            {watch.started ? (
-              <Button
-                size="md"
-                variant="ghost"
-                leftIcon={WatchIcon}
-                onPress={() => {
-                  watch.toggle();
-                  setMoreOpen(false);
-                }}
-                accessibilityLabel={watch.open ? t("Hide computer view") : t("Watch computer")}
-                accessibilityState={watch.state}
-                testID="bots-next-chat-watch"
-              >
-                {watch.open ? t("Hide computer view") : t("Watch computer")}
-              </Button>
-            ) : null}
-            {watch.hasWorkspace ? (
-              <Button
-                size="md"
-                variant="ghost"
-                leftIcon={FilesIcon}
-                onPress={() => {
-                  watch.toggleFiles();
-                  setMoreOpen(false);
-                }}
-                accessibilityLabel={watch.filesOpen ? t("Hide files") : t("Files")}
-                accessibilityState={watch.filesState}
-                testID="bots-next-chat-files"
-              >
-                {watch.filesOpen ? t("Hide files") : t("Files")}
-              </Button>
-            ) : null}
-            <ChatHeaderTools
-              action={chatExport.menuAction}
-              data={data}
-              dot={dot}
-              chat={linkedChat}
-              startChat={newChat}
-              showLabels
-            />
-          </View>
-        </AdaptiveModalSheet>
+        <ChatMoreSheet watch={watch} onClose={closeMore}>
+          <ChatHeaderTools
+            action={chatExport.menuAction}
+            data={data}
+            dot={dot}
+            chat={linkedChat}
+            startChat={newChat}
+            showLabels
+          />
+        </ChatMoreSheet>
       ) : null}
       {chatExport.notice}
       {chatExport.space}
@@ -807,16 +888,7 @@ export function BotsChat({
       ) : (
         <View style={styles.fill}>
           {dot.name.trim() ? null : (
-            <View style={styles.nameNeeded} testID="bots-next-chat-name-needed">
-              <Text accessibilityRole="alert" tone="muted">
-                {t("Give this Bot a name before sending a message.")}
-              </Text>
-              {panelOpen ? null : (
-                <Button size="sm" variant="outline" onPress={togglePanel}>
-                  {t("Bot settings")}
-                </Button>
-              )}
-            </View>
+            <NameNeeded panelOpen={panelOpen} onOpenSettings={togglePanel} />
           )}
           {/* The composer and its quick actions sit at the bottom of the chat area, like any chat. */}
           <View style={styles.startDock}>

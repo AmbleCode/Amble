@@ -2359,7 +2359,11 @@ async function assemblePaseoDaemon({
         event.event.item.type === "user_message" &&
         !/^\s*<(paseo|amble|lyre)-/.test(event.event.item.text)
       )
-        proactiveNudges.personSpoke(event.agentId, event.event.item.text);
+        void proactiveNudges
+          .personSpoke(event.agentId, event.event.item.text)
+          .catch((error: unknown) =>
+            logger.warn({ err: error, agentId: event.agentId }, "Failed to record nudge reply"),
+          );
     },
     { replayState: false },
   );

@@ -84,8 +84,8 @@ describe("ProactiveNudges", () => {
     const now = new Date(2026, 11, 18, 12, 0);
     const h = setup(null, now);
     await h.nudges.consider(input(now));
-    h.nudges.personSpoke("agent-1", "Thanks, approved.");
-    expect(h.nudges.list("agent-1")[0]?.state).toBe("answered");
+    await h.nudges.personSpoke("agent-1", "Thanks, approved.");
+    expect((await h.nudges.list("agent-1"))[0]?.state).toBe("answered");
     // Same evidence stays quiet; changed evidence may nudge again.
     await expect(h.nudges.consider(input(now))).resolves.toMatchObject({ status: "unchanged" });
     await expect(
@@ -107,7 +107,7 @@ describe("ProactiveNudges", () => {
     const delivered = await h.nudges.consider(input(now));
     expect(delivered.status).toBe("delivered");
     if (delivered.status !== "delivered") return;
-    expect(h.nudges.dismiss("agent-1", delivered.matterId)).toBe(true);
+    await expect(h.nudges.dismiss("agent-1", delivered.matterId)).resolves.toBe(true);
     await expect(
       h.nudges.consider(input(now, { title: "Invoice needs approval" })),
     ).resolves.toMatchObject({
@@ -118,6 +118,6 @@ describe("ProactiveNudges", () => {
       appendNotification: async () => undefined,
       now: () => now,
     });
-    expect(reloaded.list("agent-1")[0]?.state).toBe("dismissed");
+    expect((await reloaded.list("agent-1"))[0]?.state).toBe("dismissed");
   });
 });

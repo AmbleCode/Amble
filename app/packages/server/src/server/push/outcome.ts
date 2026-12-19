@@ -16,7 +16,12 @@ export interface PushDeviceOutcome {
 
 export const PUSH_OUTCOME_STALE_MS = 10 * 60 * 1000;
 
-const FINAL: readonly ScheduleRunPushOutcomeKind[] = ["delivered", "muted", "failed", "uncertain"];
+const FINAL: ReadonlySet<ScheduleRunPushOutcomeKind> = new Set([
+  "delivered",
+  "muted",
+  "failed",
+  "uncertain",
+]);
 const PRECEDENCE: readonly ScheduleRunPushOutcomeKind[] = [
   "delivered",
   "pending",
@@ -56,5 +61,5 @@ export function combinePushDeviceOutcomes(
 }
 
 export function isFinalPushOutcome(outcome: ScheduleRunPushOutcomeKind): boolean {
-  return FINAL.includes(outcome);
+  return FINAL.has(outcome);
 }

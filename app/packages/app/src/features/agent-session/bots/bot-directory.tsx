@@ -14,7 +14,10 @@ import type { DotsData } from "./model";
 import { buildBotDirectory, directoryLines } from "./directory";
 import { requestBotsKnowledge, supportsBotsKnowledge } from "./host-capabilities";
 
-function newestAgent(data: DotsData, botId: string): { serverId: string; agentId: string } | null {
+function newestAgent(
+  data: Pick<DotsData, "chats">,
+  botId: string,
+): { serverId: string; agentId: string } | null {
   let latest: DotsData["chats"][number] | undefined;
   for (const row of data.chats) {
     if (row.dotId !== botId || !row.serverId || !row.agentId) continue;
@@ -35,9 +38,10 @@ export function BotDirectory({ data }: { data: DotsData }) {
     },
     [hosts],
   );
+  const { dots, chats } = data;
   const targets = useMemo(
-    () => data.dots.map((dot) => ({ dotId: dot.id, target: newestAgent(data, dot.id) })),
-    [data.dots, data.chats],
+    () => dots.map((dot) => ({ dotId: dot.id, target: newestAgent({ chats }, dot.id) })),
+    [dots, chats],
   );
   const [snapshots, setSnapshots] = useState<ReadonlyMap<string, BotKnowledgeSnapshot>>(new Map());
   const [busy, setBusy] = useState(false);
