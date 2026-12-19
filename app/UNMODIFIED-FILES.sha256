@@ -4054,8 +4054,6 @@ f1d1a91bc47802379e46127319a24f0a84925e7ebf977ad3cfe4d45f06e5d385  app/packages/s
 7eb95ed60a1a77ba70d55356b03d231c8d0b298d4cae30d7df2a1a16313c62b1  app/packages/server/src/server/agent/agent-sdk-capabilities.md
 db291f46494af58f83a4a1fde44fec47931279be6d1558d46b1bce1ed7d8e67b  app/packages/server/src/server/agent/agent-stream-coalescer.test.ts
 f1df05c69f33ee8a2f9e1c656cd350a17c96d7413804a277391b8ff3c3ee72a0  app/packages/server/src/server/agent/agent-stream-coalescer.ts
-cdce07ef6667b902ea43c5f0302f31ab2a1dc4aaa12abafc4c58a3dfbb4345a6  app/packages/server/src/server/agent/agent-timeline-content.test.ts
-cedc33344b621c1cdae243aa5d2d2fbf8e27f8f7bf1f8436d71824b5104693a9  app/packages/server/src/server/agent/agent-timeline-content.ts
 bc0068f6fd85040d405c9dc2900ce873f569f582238ccde60ce5622e4bd9292e  app/packages/server/src/server/agent/audio-utils.ts
 3a7c89b0ec902a90c861407bef37f75f11b27b04fa212da5aa7ee0d8a5e478e7  app/packages/server/src/server/agent/background-work/index.test.ts
 1f72f8303f586f4b5b2eabb803ff64f3b3e275522a6476e255e1f175d911e74c  app/packages/server/src/server/agent/chat-search/index.test.ts

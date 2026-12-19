@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentTimelineItem } from "./agent-sdk-types.js";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import { PluginIdSchema } from "@getpaseo/protocol/plugin-config";
@@ -14,6 +15,10 @@ const MARKER_COST = 32;
 // Ids, names, paths and queries stay whole, so an item keeps its identity across passes.
 const SHORT_STRING = 1024;
 const MAX_DEPTH = 64;
+// Base64 length of the 12 MiB of images one message may carry, so a page always has room for its
+// newest message's images and still fits in one relay frame.
+const PAGE_IMAGE_BUDGET = 16 * 1024 * 1024;
+const CUT_MARKER = /…\[truncated[^\]]*\]$/;
 
 // The app registers renderer kinds under the plugin ID rule, so stored kinds must use that format.
 export function assertPluginTimelineKind(kind: string): void {
@@ -135,8 +140,51 @@ function cut(value: unknown, depth: number, state: CutState): unknown {
   return value;
 }
 
-/** Returns the item itself when it fits its budget; otherwise a copy with its largest strings cut. */
+function withImageData<Image extends { data: string }>(image: Image, data: string): Image {
+  return Object.assign({}, image, { data });
+}
+
+/** Whether an image was cut like text by a host that did not yet keep sent images whole. */
+export function isCutImage(image: { data: string }): boolean {
+  return CUT_MARKER.test(image.data.slice(-64));
+}
+
+/**
+ * Returns the item itself when it fits its budget; otherwise a copy with its largest strings cut.
+ * A sent image is never cut, because part of one cannot be drawn. The host limits images when it
+ * accepts a message, and `limitTimelinePageImages` bounds what one page carries.
+ */
 export function limitAgentTimelineItemContent(item: AgentTimelineItem): AgentTimelineItem {
+  if (item.type !== "user_message" || !item.images?.length) return limitContent(item);
+  const { images } = item;
+  const withoutData = { ...item, images: images.map((image) => withImageData(image, "")) };
+  const limited = limitContent(withoutData);
+  if (limited === withoutData || limited.type !== "user_message") return item;
+  return {
+    ...limited,
+    images: limited.images?.map((image, index) => withImageData(image, images[index]!.data)),
+  };
+}
+
+/** Leaves out the image data of the oldest rows once a page holds more than one message can send. */
+export function limitTimelinePageImages<Row extends { item: AgentTimelineItem }>(
+  rows: readonly Row[],
+): Row[] {
+  let remaining = PAGE_IMAGE_BUDGET;
+  return rows
+    .toReversed()
+    .map((row) => {
+      const { item } = row;
+      if (item.type !== "user_message" || !item.images?.length) return row;
+      for (const image of item.images) remaining -= image.data.length;
+      if (remaining >= 0) return row;
+      const images = item.images.map((image) => withImageData(image, ""));
+      return Object.assign({}, row, { item: { ...item, images } });
+    })
+    .toReversed();
+}
+
+function limitContent(item: AgentTimelineItem): AgentTimelineItem {
   const budget = item.type === "tool_call" ? TOOL_CALL_BUDGET : ITEM_BUDGET;
   const size: ItemSize = { nodeCost: 0, stringLengths: [], tooDeep: false };
   measure(item, 0, size);

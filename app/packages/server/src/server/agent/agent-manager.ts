@@ -292,7 +292,11 @@ import {
   AGENT_STREAM_COALESCE_DEFAULT_WINDOW_MS,
   AgentStreamCoalescer,
 } from "./agent-stream-coalescer.js";
-import { limitAgentTimelineItemContent } from "./agent-timeline-content.js";
+import {
+  isCutImage,
+  limitAgentTimelineItemContent,
+  limitTimelinePageImages,
+} from "./agent-timeline-content.js";
 import {
   AgentRunState,
   type ForegroundPromptStart,
@@ -924,6 +928,8 @@ export interface AgentManagerOptions {
   onAgentClosedOrArchived?: (agentId: string) => Promise<void> | void;
   timeline?: AgentTimeline;
   sentAttachmentArchive?: SentAttachmentArchive;
+  /** Base64 of an image a client uploaded to this host. Rejects when the file is gone. */
+  readUploadedImage?: (image: UploadedImage) => Promise<string>;
   /** Regenerable chat snapshot sink; never delays the canonical timeline. */
   onTimelineSnapshot?: (agent: ManagedAgent, page: AgentTimelineFetchResult) => void;
   onTimelineInvalidated?: (agentId: string) => void;
@@ -1766,6 +1772,7 @@ export class AgentManager {
   private readonly managedGoals: ManagedGoalController;
   private readonly authorizeManagedGoal: AgentManagerOptions["authorizeManagedGoal"];
   private readonly sentAttachmentArchive?: SentAttachmentArchive;
+  private readonly readUploadedImage?: AgentManagerOptions["readUploadedImage"];
   private attachmentRetentionAgentCursor = 0;
   private agentStateDeletedListener?: (agentId: string) => Promise<void>;
   private readonly timelineGuarantees = new TimelineGuarantees();
@@ -1929,6 +1936,7 @@ export class AgentManager {
     this.idFactory = options.idFactory ?? (() => randomUUID());
     this.registry = options?.registry;
     this.sentAttachmentArchive = options?.sentAttachmentArchive;
+    this.readUploadedImage = options?.readUploadedImage;
     this.onTimelineSnapshot = options?.onTimelineSnapshot;
     this.onTimelineInvalidated = options?.onTimelineInvalidated;
     this.configureHostIntegrations(options);
@@ -3600,7 +3608,33 @@ export class AgentManager {
     options?: AgentTimelineFetchOptions,
   ): Promise<AgentTimelineFetchResult> {
     await this.requireHistory(id);
-    return await this.timeline.fetch({ agentId: id }, options);
+    const page = await this.timeline.fetch({ agentId: id }, options);
+    const rows: AgentTimelineFetchResult["rows"] = [];
+    for (const row of page.rows) {
+      const item = await this.withWholeSentImages(row.item);
+      rows.push(item === row.item ? row : { ...row, item });
+    }
+    return { ...page, rows: limitTimelinePageImages(rows) };
+  }
+
+  /**
+   * COMPAT(cutSentImages): hosts before 0.2.7 stored large sent images cut short. The uploaded file
+   * is still whole, so it replaces the cut copy. Remove after 2027-06-19.
+   */
+  private async withWholeSentImages(item: AgentTimelineItem): Promise<AgentTimelineItem> {
+    const read = this.readUploadedImage;
+    if (!read || item.type !== "user_message" || !item.images?.some(isCutImage)) return item;
+    const images: typeof item.images = [];
+    for (const image of item.images) {
+      const { id, fileName, mimeType, size, path } = image;
+      if (!isCutImage(image) || !id || !fileName || size === undefined || !path) {
+        images.push(image);
+        continue;
+      }
+      const data = await read({ id, fileName, mimeType, size, path }).catch(() => image.data);
+      images.push(Object.assign({}, image, { data }));
+    }
+    return { ...item, images };
   }
 
   getToolConnectionLaunch(agentId: string, name: string) {
