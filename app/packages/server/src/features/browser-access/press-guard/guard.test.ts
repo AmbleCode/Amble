@@ -123,6 +123,31 @@ describe("the hold", () => {
     await rm(directory, { recursive: true, force: true });
   });
 
+  it("asks nothing of an agent in a mode that skips prompts, unless every press is asked", async () => {
+    let skips = true;
+    guard = new BrowserPressGuard({
+      book,
+      prompts,
+      isLive: () => running,
+      skipsPrompts: () => skips,
+      waitMs: 2_000,
+    });
+    expect(await check()).toBeNull();
+    expect(cards).toHaveLength(0);
+
+    // Switching the mode back is felt by the very next press.
+    skips = false;
+    const held = check();
+    await answer("deny");
+    expect(message(await held)).toContain("did not allow");
+
+    skips = true;
+    await book.setLevel("every");
+    const every = check();
+    await answer("deny");
+    expect(message(await every)).toContain("did not allow");
+  });
+
   it("lets an ordinary click through without asking", async () => {
     seen = probe();
     expect(await check()).toBeNull();

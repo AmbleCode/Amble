@@ -8,7 +8,7 @@ export const browserPressGuardResources = {
     every: "Every press",
     never: "Never",
     hintAsk:
-      "Amble asks you in the chat before the agent's click or key buys, sends, deletes or runs a script.",
+      "Amble asks you in the chat before the agent's click or key buys, sends, deletes or runs a script. Agents in Bypass or Full Access aren’t asked.",
     hintEvery: "Amble asks you before every click and key the agent makes, allowed sites included.",
     hintNever: "The agent clicks, types and runs scripts without asking.",
     sitesTitle: "Allowed sites",
@@ -34,7 +34,7 @@ export const browserPressGuardResources = {
     every: "كل ضغطة",
     never: "أبدًا",
     hintAsk:
-      "يسألك Amble في المحادثة قبل أن تؤدي نقرة الوكيل أو ضغطه على مفتاح إلى شراء أو إرسال أو حذف أو تشغيل برنامج نصي.",
+      "يسألك Amble في المحادثة قبل أن تؤدي نقرة الوكيل أو ضغطه على مفتاح إلى شراء أو إرسال أو حذف أو تشغيل برنامج نصي. لا يُسأل الوكلاء في وضع Bypass أو Full Access.",
     hintEvery: "يسألك Amble قبل كل نقرة أو مفتاح من الوكيل، بما في ذلك المواقع المسموح بها.",
     hintNever: "ينقر الوكيل ويكتب ويشغّل البرامج النصية دون سؤال.",
     sitesTitle: "المواقع المسموح بها",
@@ -60,7 +60,7 @@ export const browserPressGuardResources = {
     every: "Cada pulsación",
     never: "Nunca",
     hintAsk:
-      "Amble te pregunta en el chat antes de que un clic o una tecla del agente compre, envíe, borre o ejecute un script.",
+      "Amble te pregunta en el chat antes de que un clic o una tecla del agente compre, envíe, borre o ejecute un script. A los agentes en Bypass o Full Access no se les pregunta.",
     hintEvery:
       "Amble te pregunta antes de cada clic y tecla del agente, también en los sitios permitidos.",
     hintNever: "El agente hace clic, escribe y ejecuta scripts sin preguntar.",
@@ -87,7 +87,7 @@ export const browserPressGuardResources = {
     every: "Chaque action",
     never: "Jamais",
     hintAsk:
-      "Amble vous demande dans la conversation avant qu’un clic ou une touche de l’agent achète, envoie, supprime ou exécute un script.",
+      "Amble vous demande dans la conversation avant qu’un clic ou une touche de l’agent achète, envoie, supprime ou exécute un script. Les agents en mode Bypass ou Full Access ne sont pas concernés.",
     hintEvery:
       "Amble vous demande avant chaque clic et chaque touche de l’agent, sites autorisés compris.",
     hintNever: "L’agent clique, saisit et exécute des scripts sans demander.",
@@ -114,7 +114,7 @@ export const browserPressGuardResources = {
     every: "すべての操作",
     never: "確認しない",
     hintAsk:
-      "エージェントのクリックやキー操作で購入、送信、削除、スクリプト実行が起きる前に、チャットで確認します。",
+      "エージェントのクリックやキー操作で購入、送信、削除、スクリプト実行が起きる前に、チャットで確認します。Bypass または Full Access のエージェントには確認しません。",
     hintEvery: "許可したサイトも含め、エージェントのすべてのクリックとキー操作の前に確認します。",
     hintNever: "エージェントは確認せずにクリック、入力、スクリプト実行を行います。",
     sitesTitle: "許可したサイト",
@@ -140,7 +140,7 @@ export const browserPressGuardResources = {
     every: "모든 누르기",
     never: "묻지 않음",
     hintAsk:
-      "에이전트의 클릭이나 키 입력이 구매, 전송, 삭제 또는 스크립트 실행을 하기 전에 채팅에서 묻습니다.",
+      "에이전트의 클릭이나 키 입력이 구매, 전송, 삭제 또는 스크립트 실행을 하기 전에 채팅에서 묻습니다. Bypass 또는 Full Access 상태의 에이전트에게는 묻지 않습니다.",
     hintEvery: "허용한 사이트를 포함해 에이전트의 모든 클릭과 키 입력 전에 묻습니다.",
     hintNever: "에이전트가 묻지 않고 클릭, 입력, 스크립트 실행을 합니다.",
     sitesTitle: "허용한 사이트",
@@ -166,7 +166,7 @@ export const browserPressGuardResources = {
     every: "Cada ação",
     never: "Nunca",
     hintAsk:
-      "O Amble pergunta na conversa antes que um clique ou uma tecla do agente compre, envie, exclua ou execute um script.",
+      "O Amble pergunta na conversa antes que um clique ou uma tecla do agente compre, envie, exclua ou execute um script. Agentes em Bypass ou Full Access não geram perguntas.",
     hintEvery:
       "O Amble pergunta antes de cada clique e tecla do agente, inclusive nos sites permitidos.",
     hintNever: "O agente clica, digita e executa scripts sem perguntar.",
@@ -193,7 +193,7 @@ export const browserPressGuardResources = {
     every: "Каждое действие",
     never: "Никогда",
     hintAsk:
-      "Amble спрашивает в чате, прежде чем щелчок или клавиша агента что-то купит, отправит, удалит или запустит скрипт.",
+      "Amble спрашивает в чате, прежде чем щелчок или клавиша агента что-то купит, отправит, удалит или запустит скрипт. Для агентов в режиме Bypass или Full Access вопросов нет.",
     hintEvery:
       "Amble спрашивает перед каждым щелчком и клавишей агента, включая разрешённые сайты.",
     hintNever: "Агент щёлкает, печатает и запускает скрипты без вопросов.",
@@ -220,7 +220,7 @@ export const browserPressGuardResources = {
     every: "Кожна дія",
     never: "Ніколи",
     hintAsk:
-      "Amble запитує в чаті, перш ніж клацання чи клавіша агента щось купить, надішле, видалить або запустить скрипт.",
+      "Amble запитує в чаті, перш ніж клацання чи клавіша агента щось купить, надішле, видалить або запустить скрипт. Для агентів у режимі Bypass або Full Access запитань немає.",
     hintEvery:
       "Amble запитує перед кожним клацанням і клавішею агента, зокрема на дозволених сайтах.",
     hintNever: "Агент клацає, друкує й запускає скрипти без запитань.",
@@ -246,7 +246,8 @@ export const browserPressGuardResources = {
     ask: "购买、发送、删除",
     every: "每次操作",
     never: "从不",
-    hintAsk: "当智能体的点击或按键会购买、发送、删除或运行脚本时，Amble 会先在对话中询问你。",
+    hintAsk:
+      "当智能体的点击或按键会购买、发送、删除或运行脚本时，Amble 会先在对话中询问你。处于 Bypass 或 Full Access 模式的智能体不会询问。",
     hintEvery: "智能体的每次点击和按键前都会询问，包括已允许的网站。",
     hintNever: "智能体点击、输入和运行脚本时不询问。",
     sitesTitle: "已允许的网站",
