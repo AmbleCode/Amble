@@ -4270,8 +4270,8 @@ abb688f8010a357b0304085dac0e124de3160e027a6d562ece67772ef6d83d22  app/packages/s
 e618152797c916de3636db42e33012a593fa5f78d5346da2d5df9876799f3487  app/packages/server/src/server/agent/providers/omp/todo-mapper.ts
 a7bb9253918824105d12ee42422265e5c0ba200c17a7a2c3bbdefff1cdcf0c72  app/packages/server/src/server/agent/providers/omp/tool-call-id.test.ts
 a61260ed17066c07a7f9eba5ae2fadc30064bf975f41419a37a8d81364fe2d89  app/packages/server/src/server/agent/providers/omp/tool-call-id.ts
-de0254af806bc30d45f70506112d26d39834b88a33004fdccdc6aac50ffea3c1  app/packages/server/src/server/agent/providers/omp/tool-call-mapper.test.ts
-655e36be4dd7e44db691c8fc3b44a80aa3744e74dda088474639222c97e8c10f  app/packages/server/src/server/agent/providers/omp/tool-call-mapper.ts
+c85cb82380f788461755a2e210b10a558f9ccd0a7c7f682851ed065cb896c9b0  app/packages/server/src/server/agent/providers/omp/tool-call-mapper.test.ts
+a0ff8c31438999ae8fb3d71614892cef14910110fbab7443a05b14eeb7237083  app/packages/server/src/server/agent/providers/omp/tool-call-mapper.ts
 221c78ffcbccd7238d75b7f4257908cc9e831a0214d96a1e9ef8fd46054e16a2  app/packages/server/src/server/agent/providers/omp/tool-result-images.ts
 42bb3f966b140b5ce2dfaa527b486f1e26934092c3534d9ef87e5c33cae65c9e  app/packages/server/src/server/agent/providers/omp/usage-poller.test.ts
 01e8f66600fa11f26dd6985e7c4fca42c12e9545b5eb03ac1ba607a90d7ab409  app/packages/server/src/server/agent/providers/omp/usage-poller.ts
