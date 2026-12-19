@@ -2466,7 +2466,7 @@ e05c1027c910f2c6269e7fec674ad83f5b9c48226dcc53abf6c9674b350018ba  app/packages/a
 b6db427eac0f433917a7487bb76b6872a2c7eec9eafb40a2611bc7a5cc2d2b59  app/packages/app/src/utils/workspace-directory.test.ts
 fede6400f5b0151cbd33e2cefd8e9fa42146519e1c9fae335d313fa824549f68  app/packages/app/src/utils/workspace-directory.ts
 f56ee932ea7746dcb8a27457daf9b6fbc47093d9adbb53b87eea0b0268e61b74  app/packages/app/src/utils/workspace-identity.test.ts
-b4909df0db99c317698c345630461e205e687fc0c1c129df56927561b4941240  app/packages/app/src/utils/workspace-identity.ts
+250006de250db5aa41388650665edd52f31d72c681d08172c34cec3077fa5191  app/packages/app/src/utils/workspace-identity.ts
 66011a396123d6e16e5d80501796ad94c260a813b0110064596021423f6ebd7d  app/packages/app/src/utils/workspace-navigation.test.ts
 4dbf8efbc49de2f3309b09aea9320b9e629ebf1f4f32798854a9b054db5827ce  app/packages/app/src/utils/workspace-navigation.ts
 6927975a43fbe82e267d128753b1f1435a0a2168847dfb7a386da2da60af540c  app/packages/app/src/utils/workspace-script-links.test.ts
