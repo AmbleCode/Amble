@@ -63,7 +63,10 @@ fn persistent_frames_are_optional_and_cannot_change_the_scoped_request_shape() {
     parsed(&REQUEST, &frame);
     parsed(&REQUEST, &with(&frame, json!({ "persistent": true })));
     rejects(&REQUEST, &with(&frame, json!({ "persistent": false })));
-    rejects(&REQUEST, &with(&frame, json!({ "url": "http://localhost" })));
+    rejects(
+        &REQUEST,
+        &with(&frame, json!({ "url": "http://localhost" })),
+    );
 }
 
 #[test]

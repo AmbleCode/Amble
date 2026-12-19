@@ -28,7 +28,10 @@ fn metadata_control_cannot_carry_a_target_enrollment_code_or_permission_escalati
 
 #[test]
 fn only_an_explicit_overlay_direct_opt_in_is_accepted_as_an_extra_routing_field() {
-    parsed(&REQUEST, &with(&request(), json!({ "overlayDirect": true })));
+    parsed(
+        &REQUEST,
+        &with(&request(), json!({ "overlayDirect": true })),
+    );
     for overlay_direct in [json!(false), json!("true"), json!(1)] {
         rejects(
             &REQUEST,

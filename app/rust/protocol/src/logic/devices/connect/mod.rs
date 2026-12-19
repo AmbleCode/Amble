@@ -89,9 +89,16 @@ pub fn is_preview_auth_origin(value: &str) -> bool {
     host.contains('.')
         && !host.bytes().all(|b| b.is_ascii_digit() || b == b'.')
         && !host.contains(':')
-        && ![".localhost", ".local", ".internal", ".lan", ".home", ".test"]
-            .iter()
-            .any(|suffix| host.ends_with(suffix))
+        && ![
+            ".localhost",
+            ".local",
+            ".internal",
+            ".lan",
+            ".home",
+            ".test",
+        ]
+        .iter()
+        .any(|suffix| host.ends_with(suffix))
         && !host.ends_with('.')
         && host
             .bytes()

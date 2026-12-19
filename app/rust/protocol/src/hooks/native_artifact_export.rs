@@ -6,9 +6,8 @@ use crate::Hook;
 
 fn is_plain_file_name(value: &Value) -> bool {
     value.as_str().is_some_and(|name| {
-        name.chars().all(|character| {
-            character >= ' ' && !matches!(character, '\u{7f}' | '/' | '\\')
-        })
+        name.chars()
+            .all(|character| character >= ' ' && !matches!(character, '\u{7f}' | '/' | '\\'))
     })
 }
 

@@ -12,7 +12,9 @@ fn is_not_reserved(value: &Value) -> bool {
 }
 
 fn is_bounded(entries: &mut Value) -> bool {
-    entries.as_object().is_some_and(|fields| fields.len() <= 2048)
+    entries
+        .as_object()
+        .is_some_and(|fields| fields.len() <= 2048)
         && json_bytes(entries) <= 256 * 1024
 }
 

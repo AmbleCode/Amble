@@ -24,7 +24,10 @@ fn older_status_reader(input: &Value) -> Option<Value> {
 fn passive_preview_context_carries_no_process_or_build_revision_claim() {
     assert_eq!(parsed(&CONTEXT, &context()), context());
     let status = json!({ "active": true, "reportContext": context() });
-    assert_eq!(older_status_reader(&status), Some(json!({ "active": true })));
+    assert_eq!(
+        older_status_reader(&status),
+        Some(json!({ "active": true }))
+    );
 }
 
 #[test]

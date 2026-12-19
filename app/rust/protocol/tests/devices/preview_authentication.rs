@@ -37,7 +37,10 @@ fn new_authentication_duration_is_optional_and_bounded() {
     parsed(&RESPONSE, &with(&reply, json!({ "remainingMs": 180000 })));
     // JSON cannot carry Infinity: `json!` turns that row into null, which is refused too.
     for remaining in [json!(-1), json!(180001), json!(0.5), json!(f64::INFINITY)] {
-        rejects(&RESPONSE, &with(&reply, json!({ "remainingMs": remaining })));
+        rejects(
+            &RESPONSE,
+            &with(&reply, json!({ "remainingMs": remaining })),
+        );
     }
 }
 

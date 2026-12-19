@@ -23,6 +23,7 @@ fn strings(values: &[&str]) -> Vec<String> {
 }
 
 /// TypeScript's `toBe`: the input itself came back.
+#[allow(clippy::ptr_arg)] // The variant is what is being checked.
 fn unchanged(resolved: &Cow<'_, TerminalProfile>, input: &TerminalProfile) -> bool {
     matches!(resolved, Cow::Borrowed(found) if std::ptr::eq(*found, input))
 }

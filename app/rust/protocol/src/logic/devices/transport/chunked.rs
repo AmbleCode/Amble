@@ -63,6 +63,9 @@ impl Promise {
 /// a synchronous throw.
 pub type Writer = Box<dyn FnMut(Frame, bool) -> Result<Option<Promise>, String>>;
 
+/// Told why the transport failed.
+pub type FailureListener = Box<dyn FnMut(&str)>;
+
 pub struct Io {
     pub frame_bytes: usize,
     pub supports_drain: bool,
@@ -71,7 +74,7 @@ pub struct Io {
     pub send: Writer,
     pub deliver: Box<dyn FnMut(Frame) -> Result<(), String>>,
     pub on_activity: Option<Box<dyn FnMut()>>,
-    pub on_failure: Option<Box<dyn FnMut(&str)>>,
+    pub on_failure: Option<FailureListener>,
 }
 
 impl Io {

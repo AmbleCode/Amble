@@ -10,7 +10,11 @@ use crate::client_preview::{parsed, rejects, with};
 #[test]
 fn preserves_the_page_query_and_fragment_under_the_admitted_origin() {
     assert_eq!(
-        resolve("http://private.localhost:4400", "/docs/a%20b.html?q=1#setup").as_deref(),
+        resolve(
+            "http://private.localhost:4400",
+            "/docs/a%20b.html?q=1#setup"
+        )
+        .as_deref(),
         Ok("http://private.localhost:4400/docs/a%20b.html?q=1#setup")
     );
 }

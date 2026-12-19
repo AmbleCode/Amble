@@ -63,7 +63,8 @@ fn strictly_refuses_arbitrary_paths_commands_unknown_providers_and_unbounded_ids
 
 #[test]
 fn bounds_account_metadata_and_uses_fixed_diagnostic_codes() {
-    let response = |payload: Value| json!({ "type": "owner.accounts.transfer.response", "payload": payload });
+    let response =
+        |payload: Value| json!({ "type": "owner.accounts.transfer.response", "payload": payload });
     parsed(
         &RESPONSE,
         &response(json!({ "requestId": "r", "accounts": [] })),

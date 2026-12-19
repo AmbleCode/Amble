@@ -38,7 +38,10 @@ fn strict_operations_cannot_issue_owner_invitations_or_accept_extra_authority() 
         &OPERATION,
         &json!({ "action": "network-state", "input": {}, "owner": true }),
     );
-    rejects(&OPERATION, &json!({ "action": "network-save", "input": {} }));
+    rejects(
+        &OPERATION,
+        &json!({ "action": "network-save", "input": {} }),
+    );
 }
 
 fn network_save(address: &str, port: Value) -> Value {

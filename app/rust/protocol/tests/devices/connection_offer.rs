@@ -18,7 +18,9 @@ fn encode_base64_url_no_pad(input: &str) -> String {
         block[1..=chunk.len()].copy_from_slice(chunk);
         let bits = u32::from_be_bytes(block);
         for index in 0..=chunk.len() {
-            out.push(char::from(ALPHABET[(bits >> (18 - 6 * index)) as usize & 63]));
+            out.push(char::from(
+                ALPHABET[(bits >> (18 - 6 * index)) as usize & 63],
+            ));
         }
     }
     out

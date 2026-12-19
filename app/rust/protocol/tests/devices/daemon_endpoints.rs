@@ -44,7 +44,10 @@ fn round_trips_an_ssl_enabled_tcp_host_and_port() {
 
 #[test]
 fn round_trips_an_ipv6_host() {
-    round_trips("tcp://[::1]:6767?ssl=true", connection("::1", 6767, true, true));
+    round_trips(
+        "tcp://[::1]:6767?ssl=true",
+        connection("::1", 6767, true, true),
+    );
 }
 
 #[test]
@@ -199,7 +202,9 @@ fn returns_true_for_the_hosted_paseo_relay_on_port_443() {
 
 #[test]
 fn returns_true_for_any_self_hosted_relay_on_port_443() {
-    assert!(should_use_tls_for_default_hosted_relay("relay.example.com:443"));
+    assert!(should_use_tls_for_default_hosted_relay(
+        "relay.example.com:443"
+    ));
 }
 
 #[test]
@@ -209,7 +214,9 @@ fn returns_true_for_an_ipv6_relay_on_port_443() {
 
 #[test]
 fn returns_false_for_a_relay_on_a_non_443_port() {
-    assert!(!should_use_tls_for_default_hosted_relay("relay.example.com:8080"));
+    assert!(!should_use_tls_for_default_hosted_relay(
+        "relay.example.com:8080"
+    ));
 }
 
 #[test]
@@ -277,9 +284,7 @@ fn omits_the_security_parameter_when_the_offer_has_no_minimum() {
 #[test]
 fn rejects_an_unknown_security_mode_instead_of_silently_downgrading() {
     assert_throws(
-        parse_relay_connection_uri(
-            "relay://relay.example.com:443/srv_test?key=k&security=legacy",
-        ),
+        parse_relay_connection_uri("relay://relay.example.com:443/srv_test?key=k&security=legacy"),
         "unsupported security mode",
     );
 }

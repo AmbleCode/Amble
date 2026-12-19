@@ -34,7 +34,11 @@ fn admits_bounded_configuration_without_caller_controlled_identity() {
 
 #[test]
 fn rejects_invalid_or_oversized_secrets() {
-    for token in ["\r\nInjected: value".to_owned(), "\0".to_owned(), "a".repeat(4097)] {
+    for token in [
+        "\r\nInjected: value".to_owned(),
+        "\0".to_owned(),
+        "a".repeat(4097),
+    ] {
         let auth = json!({ "action": "replace", "token": token });
         rejects(&UPDATE, &with(&update(), json!({ "auth": auth })));
     }

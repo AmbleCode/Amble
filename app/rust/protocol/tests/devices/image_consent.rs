@@ -35,7 +35,10 @@ fn review_preparation_is_strictly_metadata_only() {
 #[test]
 fn rejects_invalid_per_image_size() {
     for byte_size in [json!(0), json!(-1), json!(6 * 1024 * 1024 + 1), json!(1.5)] {
-        rejects(&IMAGES, &json!([with(&image(), json!({ "byteSize": byte_size }))]));
+        rejects(
+            &IMAGES,
+            &json!([with(&image(), json!({ "byteSize": byte_size }))]),
+        );
     }
 }
 

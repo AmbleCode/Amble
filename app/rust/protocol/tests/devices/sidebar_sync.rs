@@ -75,9 +75,7 @@ fn bounds_count_keys_arrays_and_canonical_utf8_byte_size() {
 
 #[test]
 fn uses_clock_then_code_unit_source_order_and_keeps_equal_stamps_equal() {
-    let stamp = |value: Value, clock: u32, source: &str| {
-        json!({ "value": value, "clock": clock, "sourceId": source })
-    };
+    let stamp = |value: Value, clock: u32, source: &str| json!({ "value": value, "clock": clock, "sourceId": source });
     assert_eq!(
         compare(&stamp(json!(null), 2, "a"), &stamp(json!(true), 1, "z")),
         Ordering::Greater

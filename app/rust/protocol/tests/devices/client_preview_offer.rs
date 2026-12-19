@@ -35,7 +35,10 @@ fn legacy_relay_offers_and_offline_v2_offers_retain_explicit_transport_semantics
 fn v2_accepts_a_lan_candidate_an_overlay_candidate_or_both_but_not_neither() {
     let overlay = json!({ "kind": "lan-e2ee-v1", "address": "100.101.102.103", "port": 6791 });
     parsed(&OFFER, &v2(json!({ "overlay": overlay })));
-    parsed(&OFFER, &v2(json!({ "direct": direct(), "overlay": overlay })));
+    parsed(
+        &OFFER,
+        &v2(json!({ "direct": direct(), "overlay": overlay })),
+    );
     rejects(&OFFER, &v2(json!({})));
 }
 

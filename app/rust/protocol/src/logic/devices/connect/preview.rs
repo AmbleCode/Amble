@@ -121,7 +121,8 @@ impl PreviewDirectFrames {
         }
         let body = &record[HEADER..];
         let result = if record[37] == 0 {
-            let text = std::str::from_utf8(body).map_err(|_| "ERR_ENCODING_INVALID_ENCODED_DATA")?;
+            let text =
+                std::str::from_utf8(body).map_err(|_| "ERR_ENCODING_INVALID_ENCODED_DATA")?;
             // `TextDecoder` drops a leading byte order mark.
             Frame::Text(text.strip_prefix('\u{feff}').unwrap_or(text).to_owned())
         } else {

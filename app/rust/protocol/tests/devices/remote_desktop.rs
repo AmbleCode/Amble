@@ -229,7 +229,9 @@ fn denial(code: &str) -> Value {
 #[track_caller]
 fn session_id(outcome: &Value) -> &str {
     assert_eq!(outcome["status"], "opened");
-    outcome["session"]["sessionId"].as_str().expect("session id")
+    outcome["session"]["sessionId"]
+        .as_str()
+        .expect("session id")
 }
 
 #[test]
@@ -271,9 +273,7 @@ fn project_document_launch_is_additive_strict_and_project_relative() {
     );
     rejects(
         &LAUNCH,
-        &launch(
-            json!({ "projectId": "cad", "relativePath": "a.blend", "args": ["--background"] }),
-        ),
+        &launch(json!({ "projectId": "cad", "relativePath": "a.blend", "args": ["--background"] })),
     );
 }
 
@@ -589,9 +589,8 @@ fn normalized_pointer_input_and_host_ice_servers_are_additive() {
         ),
     );
 
-    let mut host = MockHost::with_capabilities(
-        json!({ "encoders": ["nvenc"], "pointerSpace": "normalized" }),
-    );
+    let mut host =
+        MockHost::with_capabilities(json!({ "encoders": ["nvenc"], "pointerSpace": "normalized" }));
     let opened = host.open_session(open("phone", "unity-my-game", "control"));
     session_id(&opened);
     assert_eq!(opened["session"]["pointerSpace"], "normalized");
@@ -643,6 +642,9 @@ fn saved_project_associations_are_optional_and_bounded() {
         json!(vec!["game"; 101]),
         json!(["x".repeat(201)]),
     ] {
-        rejects(&STREAM_APP, &with(&app, json!({ "projectIds": project_ids })));
+        rejects(
+            &STREAM_APP,
+            &with(&app, json!({ "projectIds": project_ids })),
+        );
     }
 }

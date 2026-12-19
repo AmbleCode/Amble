@@ -63,7 +63,10 @@ fn accepts_a_finite_paid_allowance_beyond_the_v1_300_000_ms_bound() {
 fn rejects_an_allowance_above_the_paid_ceiling_inconsistent_allowed_or_extra_keys() {
     rejects(&DAILY, &daily(json!({ "limitMs": 18_000_001 })));
     rejects(&DAILY, &daily(json!({ "remainingMs": 0, "allowed": true })));
-    rejects(&DAILY, &daily(json!({ "remainingMs": 1, "allowed": false })));
+    rejects(
+        &DAILY,
+        &daily(json!({ "remainingMs": 1, "allowed": false })),
+    );
     rejects(&DAILY, &daily(json!({ "extra": 1 })));
 }
 
@@ -103,7 +106,10 @@ fn older_daily_parsers_can_ignore_five_hour_reporting_while_strict_v1_voice_stay
             },
             "ambleVoiceDaily": allowance(18_000_000),
         });
-        assert!(!old_daily_accepts(&capabilities["ambleVoiceDaily"], old_limit));
+        assert!(!old_daily_accepts(
+            &capabilities["ambleVoiceDaily"],
+            old_limit
+        ));
         parsed(&CAPABILITY, &capabilities["ambleVoice"]);
         parsed(&DAILY, &capabilities["ambleVoiceDaily"]);
         assert!(old_daily_accepts(&allowance(old_limit), old_limit));

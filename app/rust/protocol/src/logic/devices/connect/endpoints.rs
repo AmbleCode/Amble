@@ -219,9 +219,7 @@ pub fn parse_connection_uri(input: &str) -> Result<ConnectionUri, String> {
     if has_userinfo(&url) {
         return Err("Connection URI userinfo is not supported".into());
     }
-    let bracketed = hostname
-        .strip_prefix('[')
-        .and_then(|h| h.strip_suffix(']'));
+    let bracketed = hostname.strip_prefix('[').and_then(|h| h.strip_suffix(']'));
     Ok(ConnectionUri {
         host: bracketed.unwrap_or(hostname).to_owned(),
         port: parse_port(&port.to_string(), "Invalid connection URI")?,

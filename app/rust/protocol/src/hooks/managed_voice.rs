@@ -25,8 +25,7 @@ fn allowance_is_consistent(value: &Value) -> bool {
     if value["tier"] == "pro" {
         remaining.is_null() && value["allowed"] == true
     } else {
-        !remaining.is_null()
-            && value["allowed"].as_bool() == remaining.as_f64().map(|ms| ms > 0.0)
+        !remaining.is_null() && value["allowed"].as_bool() == remaining.as_f64().map(|ms| ms > 0.0)
     }
 }
 

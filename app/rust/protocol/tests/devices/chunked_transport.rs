@@ -130,7 +130,7 @@ fn preserves_binary_kind_and_leaves_legacy_frames_unchanged() {
     let (mut sender, frames) = piped(8, &peer);
     let data = chunk(&[5; 40]);
     assert!(fulfilled(&sender.send(data.clone()).unwrap()));
-    assert_eq!(*frames.borrow(), [data.clone()]);
+    assert_eq!(*frames.borrow(), std::slice::from_ref(&data));
     frames.borrow_mut().clear();
     sender.enabled = true;
     peer.borrow_mut().enabled = true;

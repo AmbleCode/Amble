@@ -34,5 +34,8 @@ pub(crate) static HOOKS: &[Hook] = &[
         "browser_automation_view_focus.refine.a0ac3210e8",
         at_most_one_target,
     ),
-    Hook::refine("browser_automation_view_focus.refine.c5a33fde1d", is_http_url),
+    Hook::refine(
+        "browser_automation_view_focus.refine.c5a33fde1d",
+        is_http_url,
+    ),
 ];

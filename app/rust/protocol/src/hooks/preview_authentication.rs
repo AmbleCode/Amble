@@ -32,7 +32,10 @@ fn is_path(value: &Value) -> bool {
 }
 
 pub(crate) static HOOKS: &[Hook] = &[
-    Hook::refine("preview_authentication.refine.7f06114751", has_unique_providers),
+    Hook::refine(
+        "preview_authentication.refine.7f06114751",
+        has_unique_providers,
+    ),
     Hook::refine("preview_authentication.refine.c78b255ea9", expires_in_time),
     Hook::refine("preview_authentication.refine.c8e34547f0", is_origin),
     Hook::refine("preview_authentication.refine.e826c9e2f5", is_path),

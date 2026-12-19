@@ -38,7 +38,10 @@ fn validates_the_entire_bounded_text_before_it_can_be_injected() {
     }
     let longest = "😀".repeat(128);
     assert_eq!(normalize(&json!(longest)), Some(longest.clone()));
-    rejects(&EVENT, &json!({ "kind": "text", "text": "valid", "down": true }));
+    rejects(
+        &EVENT,
+        &json!({ "kind": "text", "text": "valid", "down": true }),
+    );
 }
 
 #[test]

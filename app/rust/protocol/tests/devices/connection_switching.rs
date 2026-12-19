@@ -96,12 +96,8 @@ fn invalid_empty_and_foreign_combined_membership_never_broadens_eligibility() {
         Selection::Saved(&foreign),
     ] {
         let providers = providers();
-        let selected = select_connection_switching_providers(
-            &providers,
-            "connections:codex",
-            selection,
-            None,
-        );
+        let selected =
+            select_connection_switching_providers(&providers, "connections:codex", selection, None);
         assert!(selected.is_empty(), "{selection:?}");
     }
 }
