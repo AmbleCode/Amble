@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash } from "node:crypto";
+import { stat } from "node:fs/promises";
 import type { InitializeResponse } from "@agentclientprotocol/sdk";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type {
@@ -233,6 +234,14 @@ export function runAcpProvider(options: RunAcpProviderOptions): ProviderRegistra
       ? {}
       : {
           async getCatalogCacheKey(catalogOptions) {
+            // Command probes spawn in the workspace. Fail key resolution locally before
+            // a missing directory can turn a shared catalog into a launch error.
+            if (hasCommand && catalogOptions.scope === "workspace") {
+              const directory = await stat(catalogOptions.cwd);
+              if (!directory.isDirectory()) {
+                throw new Error(`Not a directory: ${catalogOptions.cwd}`);
+              }
+            }
             return buildDefaultAcpCatalogCacheKey(catalogOptions);
           },
         }),
