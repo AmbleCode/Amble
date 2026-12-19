@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { ToolbarButton } from "@/components/ui/pane-content-toolbar";
+import { paneContentToolbarIconSize, ToolbarButton } from "@/components/ui/pane-content-toolbar";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { pressedByPerson } from "../../seams/person";
 import { buttonGlyph, Icon, type KitIcon } from "./icon";
 import { translateLabel, useBotsLocale } from "../strings";
@@ -29,6 +30,7 @@ export function IconButton({
   testID?: string;
 }) {
   const locale = useBotsLocale();
+  const compact = useIsCompactFormFactor();
   const shown = translateLabel(label, locale);
   if (variant === "ghost") {
     return (
@@ -37,8 +39,9 @@ export function IconButton({
         onPress={pressedByPerson(onPress) ?? NOTHING}
         disabled={disabled}
         testID={testID}
+        compact={compact}
       >
-        <Icon icon={icon} size={16} color="foreground" />
+        <Icon icon={icon} size={paneContentToolbarIconSize(compact)} color="foreground" />
       </ToolbarButton>
     );
   }

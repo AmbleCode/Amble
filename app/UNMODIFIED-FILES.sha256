@@ -973,8 +973,6 @@ f29ed6ebf85b83b68ee0f006d96af5511fcfd249c6a89e1b7aadecc44ef2f12c  app/packages/a
 c801d6cf884a57332e1065cf0b99bcee20aa77d9d6b91293482e3a819fea2ab8  app/packages/app/src/components/settings/collapsible-row.tsx
 be74d6be16668343e41a07863de37a8eb41c260295a57d04481fe2f4c960f5bf  app/packages/app/src/components/settings/detail-header.tsx
 59d688948152dbef8fa7a0dd7faa165c9fedd00a5025cae941266b84ccb5f53b  app/packages/app/src/components/settings/detail-row.tsx
-4b940b43888c9620508f19660f6c6fd08535338a52c4cbe7ad6967292982a04b  app/packages/app/src/components/settings/headings/heading-trailing.tsx
-26e40bfe3b55d1f91c7d159522c3e143767384a7cc02c809e37e47ba483b87cb  app/packages/app/src/components/settings/headings/settings-group.tsx
 2ff55c00eadf3f04943736acda5eab3bfedf18b237fb87e7da88e5f2e6d2b37b  app/packages/app/src/components/settings/headings/settings-info-tip.tsx
 4df7b7d121eea9e70ccf73c106762a15f15f8698eb1270635d2dbec68cfe8825  app/packages/app/src/components/settings/notifications-model.test.ts
 3bea8aa61ca50a6dfacd020e0398a8410f640e0052610853231362a8bd0efb27  app/packages/app/src/components/settings/notifications-model.ts

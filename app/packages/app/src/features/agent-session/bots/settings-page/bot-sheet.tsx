@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
@@ -13,7 +13,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { BotsPolicyControls, type BotsPolicyActions } from "../capability-controls";
 import type { Dot, DotsData } from "../model";
-import { BotToolsAndSkills } from "./bot-tools";
+import { BotToolsAndSkills, type BotSheetPart } from "./bot-tools";
 import { BotAccessNotice, ConnectionModeControl, saveError } from "./connections";
 import type { BotAccessModel, BotAccessState, BotSettingsRow } from "./model";
 import type { BotAccessAvailability } from "./use-bot-access";
@@ -31,6 +31,7 @@ function BotConnectionRow({
   blocked,
   disabled,
   model,
+  onReview,
 }: {
   dotId: string;
   name: string;
@@ -39,6 +40,8 @@ function BotConnectionRow({
   blocked: boolean;
   disabled: boolean;
   model: BotAccessModel;
+  /** Opens this Bot's tool review, where a connection is set up. Absent: this device has no Bot. */
+  onReview?: () => void;
 }) {
   const { t } = useTranslation();
   const change = useCallback(
@@ -46,20 +49,28 @@ function BotConnectionRow({
       void model.change({ action: "access_set_bot_server", dotId, serverName: name, enabled }),
     [model, dotId, name],
   );
+  if (setUp === undefined && !blocked) {
+    if (!onReview) return null;
+    return (
+      <SettingsDetailRow
+        label={name}
+        hint={t("botsSettings.botServerNotSetUp")}
+        onPress={onReview}
+        testID={`bot-connection-${name}`}
+      />
+    );
+  }
   let hint = setUp ? "botsSettings.botServerOn" : "botsSettings.botServerOff";
-  if (setUp === undefined) hint = "botsSettings.botServerNotSetUp";
   if (blocked) hint = "botsSettings.blocked";
   return (
     <SettingsRow label={name} hint={t(hint)} testID={`bot-connection-${name}`}>
-      {setUp === undefined ? null : (
-        <Switch
-          value={setUp && !blocked}
-          onValueChange={change}
-          disabled={disabled || blocked}
-          accessibilityLabel={name}
-          testID={`bot-connection-${name}-switch`}
-        />
-      )}
+      <Switch
+        value={setUp === true && !blocked}
+        onValueChange={change}
+        disabled={disabled || blocked}
+        accessibilityLabel={name}
+        testID={`bot-connection-${name}-switch`}
+      />
     </SettingsRow>
   );
 }
@@ -69,11 +80,13 @@ function BotConnections({
   availability,
   state,
   model,
+  onReview,
 }: {
   row: BotSettingsRow;
   availability: BotAccessAvailability;
   state: BotAccessState;
   model: BotAccessModel;
+  onReview?: () => void;
 }) {
   const { t } = useTranslation();
   const { dotId } = row;
@@ -120,6 +133,7 @@ function BotConnections({
             blocked={!connection.allowed}
             disabled={saving || row.effective === "off"}
             model={model}
+            onReview={onReview}
           />
         ))}
       </SettingsCard>
@@ -159,14 +173,30 @@ export function BotOverridesSheet({
 }) {
   const { t } = useTranslation();
   const header = useMemo(() => ({ title }), [title]);
+  const [openPart, setOpenPart] = useState<BotSheetPart | null>(null);
+  const reviewTools = useCallback(() => setOpenPart("tools"), []);
   const openBot = useCallback(() => onOpenBot(row.dotId), [onOpenBot, row.dotId]);
   return (
     <AdaptiveModalSheet visible onClose={onClose} header={header} testID="bot-settings-sheet">
       <View>
         {admin ? (
-          <BotConnections row={row} availability={availability} state={state} model={model} />
+          <BotConnections
+            row={row}
+            availability={availability}
+            state={state}
+            model={model}
+            onReview={dot ? reviewTools : undefined}
+          />
         ) : null}
-        {dot ? <BotToolsAndSkills data={data} dot={dot} serverId={serverId} /> : null}
+        {dot ? (
+          <BotToolsAndSkills
+            data={data}
+            dot={dot}
+            serverId={serverId}
+            open={openPart}
+            setOpen={setOpenPart}
+          />
+        ) : null}
         {dot && admin ? (
           <SettingsSection title={t("botsSettings.newChats")}>
             <SettingsCard>

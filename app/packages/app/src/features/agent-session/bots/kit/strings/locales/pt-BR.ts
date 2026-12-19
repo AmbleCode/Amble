@@ -409,7 +409,6 @@ export const ptBR: Readonly<Record<Source, string>> = {
     "Um Bot aprende uma habilidade propondo-a, e cabe a você aprovar ou recusar. As propostas são revisadas junto com o que o Bot aprendeu.",
   More: "Mais",
   Spaces: "Espaços",
-  "Close Spaces": "Fechar Espaços",
   Space: "Espaço",
   "New Space": "Novo Espaço",
   Projects: "Projetos",

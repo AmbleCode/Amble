@@ -422,7 +422,7 @@ function KnowledgeContent({
       )}
       {/* Keep forms mounted across tabs and reads so nothing can discard a draft. */}
       <View style={state.snapshot ? styles.section : hiddenStyle}>
-        <SegmentedControl value={tab} onValueChange={setTab} options={tabOptions} />
+        <SegmentedControl wrap value={tab} onValueChange={setTab} options={tabOptions} />
         {feedback?.tab === tab && (
           <Text accessibilityLiveRegion="polite" style={styles.muted}>
             {feedback.text}

@@ -564,6 +564,13 @@ describe("a project's room", () => {
     expect(writes()).toEqual([]);
   });
 
+  /** The sheet's own Close button: the place inside it has none. */
+  const closeSpaceSheet = async () => {
+    const sheet = page.getByTestId("bots-next-room-space");
+    // This suite loads the Bots words only, so the sheet shows its key.
+    await sheet.getByRole("button", { name: "common.actions.close" }).click();
+  };
+
   for (const width of [1440, 390]) {
     it(`${width}px: the Space row opens the Space over the room, and closing returns`, async () => {
       const data: DotsData = {
@@ -579,7 +586,7 @@ describe("a project's room", () => {
       await page.getByTestId("bot-project-space-row").click();
       await expect.element(page.getByTestId("bots-next-room-space")).toBeVisible();
       await expect.element(page.getByTestId("bots-next-spaces")).toBeVisible();
-      await page.getByTestId("bots-next-spaces-close").click();
+      await closeSpaceSheet();
       await expect.element(page.getByTestId("bots-next-room-space")).not.toBeInTheDocument();
       await expect.element(page.getByTestId("bots-next-room-pane")).toBeVisible();
       // The Space row carries the Space's page count and opens the same modal.
@@ -588,7 +595,7 @@ describe("a project's room", () => {
       await row.click();
       await expect.element(page.getByTestId("bots-next-room-space")).toBeVisible();
       await shot(`space-modal-${width}`);
-      await page.getByTestId("bots-next-spaces-close").click();
+      await closeSpaceSheet();
       await expect.element(page.getByTestId("bots-next-room-space")).not.toBeInTheDocument();
       await shot(`space-row-${width}`);
     });

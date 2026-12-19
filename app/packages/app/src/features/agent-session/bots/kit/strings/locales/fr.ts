@@ -415,7 +415,6 @@ export const fr: Readonly<Record<Source, string>> = {
     "Un Bot apprend une compétence en la proposant, et c'est à vous de l'approuver ou de la refuser. Les propositions sont examinées avec ce que le Bot a appris.",
   More: "Plus",
   Spaces: "Espaces",
-  "Close Spaces": "Fermer les Espaces",
   Space: "Espace",
   "New Space": "Nouvel espace",
   Projects: "Projets",

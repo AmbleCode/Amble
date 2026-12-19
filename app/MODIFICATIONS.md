@@ -544,6 +544,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/schedules/schedule-row.tsx`
 - `packages/app/src/components/schedules/schedules-table.tsx`
 - `packages/app/src/components/settings-textarea.tsx`
+- `packages/app/src/components/settings/headings/heading-trailing.tsx`
+- `packages/app/src/components/settings/headings/settings-group.tsx`
 - `packages/app/src/components/settings/headings/settings-section.tsx`
 - `packages/app/src/components/settings/index.tsx`
 - `packages/app/src/components/settings/notifications-section.tsx`
