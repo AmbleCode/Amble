@@ -165,9 +165,10 @@ export class BrowserPressGuard {
     return samePress(looked, again) ? null : refuse(press, PAGE_CHANGED);
   }
 
-  /** A mode that asks for nothing covers these cards too, unless every press was asked for. */
+  /** A mode that asks for nothing covers these cards too, unless the owner chose otherwise. */
   private off(level: GuardLevel, agentId: string | undefined): boolean {
     if (level !== "ask") return level === "never";
+    if (this.options.book.askUnattended) return false;
     return agentId !== undefined && this.options.skipsPrompts?.(agentId) === true;
   }
 

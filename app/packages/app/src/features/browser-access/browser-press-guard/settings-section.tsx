@@ -4,6 +4,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Switch } from "@/components/ui/switch";
 import { getElectronHost } from "@/desktop/electron/host";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { settingsStyles } from "@/styles/settings";
@@ -97,6 +98,13 @@ function LocalSettings({
     [t],
   );
 
+  const changeAskUnattended = useCallback(
+    (askUnattended: boolean) => {
+      void apply({ askUnattended });
+    },
+    [apply],
+  );
+
   const forget = useCallback(
     (entry: BrowserPressAllowance) => {
       void apply({ forget: { site: entry.site, kind: entry.kind } });
@@ -131,6 +139,9 @@ function LocalSettings({
           </View>
         </View>
       </View>
+      {level === "ask" && settings?.askUnattended !== undefined ? (
+        <UnattendedRow value={settings.askUnattended} onChange={changeAskUnattended} />
+      ) : null}
       <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
         <View style={settingsStyles.rowContent}>
           <Text style={settingsStyles.rowTitle}>{t("browserPressGuard.sitesTitle")}</Text>
@@ -145,6 +156,24 @@ function LocalSettings({
     </View>
   );
   return renderRows?.(rows) ?? rows;
+}
+
+function UnattendedRow({ value, onChange }: { value: boolean; onChange(value: boolean): void }) {
+  const { t } = useTranslation();
+  return (
+    <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
+      <View style={settingsStyles.rowContent}>
+        <Text style={settingsStyles.rowTitle}>{t("browserPressGuard.unattendedTitle")}</Text>
+        <Text style={settingsStyles.rowHint}>{t("browserPressGuard.unattendedHint")}</Text>
+      </View>
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        accessibilityLabel={t("browserPressGuard.unattendedTitle")}
+        testID="browser-press-guard-unattended"
+      />
+    </View>
+  );
 }
 
 function AllowedSiteRow({

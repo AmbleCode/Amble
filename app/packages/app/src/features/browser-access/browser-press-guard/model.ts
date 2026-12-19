@@ -9,9 +9,12 @@ export interface BrowserPressAllowance {
 
 export interface BrowserPressGuardSettings {
   level: BrowserPressLevel;
+  /** Absent from a computer too old to skip the question in Bypass or Full Access. */
+  askUnattended?: boolean;
   always: BrowserPressAllowance[];
 }
 
 export type BrowserPressGuardChange =
   | { level: BrowserPressLevel }
+  | { askUnattended: boolean }
   | { forget: { site: string; kind: BrowserPressKind } };

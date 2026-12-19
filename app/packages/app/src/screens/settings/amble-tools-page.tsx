@@ -1,6 +1,8 @@
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { SettingsCard } from "@/components/settings";
+import { BrowserPressGuardSettingsSection } from "@/features/browser-access/browser-press-guard";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { AgUiProvidersSection } from "@/features/providers/ag-ui-settings";
 import { ContextHandoffSettings } from "@/features/conversations/context-handoff";
@@ -18,6 +20,14 @@ import { settingsStyles } from "@/styles/settings";
 import { RealBrowserProfileCard } from "./real-browser-profile-card";
 import { ScreenAskCard } from "./screen-ask-card";
 import { MetadataGenerationPage } from "./metadata-generation-page";
+
+function pressGuardCard(rows: ReactNode) {
+  return rows ? (
+    <View style={settingsStyles.section}>
+      <SettingsCard testID="amble-tools-press-guard">{rows}</SettingsCard>
+    </View>
+  ) : null;
+}
 
 /**
  * The Amble Tools part of Tools & prompts: cross-computer access switches and tool setup. Agent
@@ -59,6 +69,7 @@ export function HostAmbleToolsSection({ serverId }: { serverId: string }) {
           <View style={settingsStyles.section}>
             <ComputerUseSettingsSection serverId={serverId} />
           </View>
+          <BrowserPressGuardSettingsSection serverId={serverId} renderRows={pressGuardCard} />
           <ContextHandoffSettings serverId={serverId} />
           <ArtifactRetentionSettings serverId={serverId} />
           <AgUiProvidersSection serverId={serverId} />

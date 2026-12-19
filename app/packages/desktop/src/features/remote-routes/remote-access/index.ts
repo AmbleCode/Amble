@@ -434,6 +434,7 @@ export function registerRemoteOwnerIpc(
     const requested = z
       .union([
         z.object({ level: z.enum(["ask", "every", "never"]) }).strict(),
+        z.object({ askUnattended: z.boolean() }).strict(),
         z
           .object({
             forget: z

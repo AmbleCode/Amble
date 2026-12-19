@@ -123,7 +123,7 @@ describe("the hold", () => {
     await rm(directory, { recursive: true, force: true });
   });
 
-  it("asks nothing of an agent in a mode that skips prompts, unless every press is asked", async () => {
+  it("asks nothing of an agent in a mode that skips prompts, unless the owner chose to", async () => {
     let skips = true;
     guard = new BrowserPressGuard({
       book,
@@ -142,6 +142,15 @@ describe("the hold", () => {
     expect(message(await held)).toContain("did not allow");
 
     skips = true;
+    await book.setAskUnattended(true);
+    const chosen = check();
+    await answer("deny");
+    expect(message(await chosen)).toContain("did not allow");
+    const reloaded = new PressGuardBook(directory);
+    await reloaded.load();
+    expect(reloaded.get().askUnattended).toBe(true);
+
+    await book.setAskUnattended(false);
     await book.setLevel("every");
     const every = check();
     await answer("deny");
