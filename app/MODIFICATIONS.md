@@ -401,6 +401,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/assistant-file-links/parse.test.ts`
 - `packages/app/src/assistant-file-links/parse.ts`
 - `packages/app/src/assistant-file-links/provider.tsx`
+- `packages/app/src/assistant-file-links/resolver.test.ts`
 - `packages/app/src/assistant-file-links/resolver.ts`
 - `packages/app/src/assistant-file-links/use-file-link.test.tsx`
 - `packages/app/src/assistant-file-links/use-file-link.ts`

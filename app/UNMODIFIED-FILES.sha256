@@ -136,6 +136,7 @@ d40681f80a0b15c56a1e852c50cc0ca2c30e675607fa116f2a4ede4642b5798b  app/packages/a
 1a44896f9cbfcd736a40affa9ac5e633683b525895e646c701d4ff55296030a3  app/packages/app/e2e/browser/rewind-flow.shared.ts
 af779f753b949fdaf320392980ba53915b30e80d458f493cdfb79d1001a5cd00  app/packages/app/e2e/browser/running-indicators.spec.ts
 5f6ac4270ce8a803f106072e614d56b3016617eaf27c643583495a2be3bda186  app/packages/app/e2e/browser/same-directory-workspaces.spec.ts
+4c24390f4be5245cde0182d2f3ffbcb2cbe4e042425fb98f4e9a709e2cceab46  app/packages/app/e2e/browser/sandbox-file-links.spec.ts
 b2619862ad1b45fcc92b4451a716df2c1288194115215042ad1319884139535a  app/packages/app/e2e/browser/saved-host-registry.spec.ts
 5ada0e4aa4aa65044f0eb81f84b227380d2d97e6c58ba1811ce8907aab2ea408  app/packages/app/e2e/browser/schedules-relative-time.spec.ts
 a5fa4bd70a6e5c27ee09accc0c560c44449a9346aadff2e0766083da9c3399a1  app/packages/app/e2e/browser/settings-host-selection.spec.ts
@@ -720,7 +721,6 @@ d7e756984aecc54ae308559575b0056f145a8270e3ea7fac79bd60018c993fb9  app/packages/a
 c150264f519cc53a45195fcdfe5519b69d395839cee52ccc8a9ef0ad1a6eb386  app/packages/app/src/assistant-file-links/extensions.ts
 9fa554d5d90bbab2ffe30207cf716eb88f5dec34b5ff32a58e4908d2524e4daf  app/packages/app/src/assistant-file-links/path-open.test.ts
 e89b4afddbf2ed3b642f5eaaab5e2106bfa433d7049ca96674bcd9369c13fde9  app/packages/app/src/assistant-file-links/path-open.ts
-4be8535c68f46f93e3eec5c53e9545ddb68044ab2766650159a335f24a21e221  app/packages/app/src/assistant-file-links/resolver.test.ts
 8914e6ee5544c8d5b71b051ee3979bf16dc17234d660495330f556cfa9b48dd3  app/packages/app/src/assistant-file-links/tooltip-path.test.ts
 36cfbb7070082b15ec852e6bb830d4ab80520b34075740278e465e77d8886696  app/packages/app/src/assistant-file-links/tooltip-path.ts
 3afb630898765aad0eefa2644fa1ebba4d93ff124f124a4f77f0c4df07f2a221  app/packages/app/src/assistant-image/acquisition-cache.test.ts
