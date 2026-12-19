@@ -508,8 +508,8 @@ test.each([390, 1024])(
         expect(container.textContent).not.toContain("Available to download");
         expect(container.textContent).toContain("A compatible download is pending");
         // Requirements are part of the detail, not behind a disclosure.
-        expect(container.textContent).toContain("excludes 0.1.8-test");
-        expect(container.textContent).toContain("People tasks preview.6");
+        expect(container.textContent).toContain("teams-storage-v1");
+        expect(container.textContent).toContain("teams-people-v1");
         expect(container.scrollWidth).toBeLessThanOrEqual(width);
         await page.screenshot({
           path: `../../../../.vitest-screenshots/teams-test-release-${mode}-${width}.png`,
@@ -547,8 +547,8 @@ test.each([390, 1024])(
         expect(container.textContent).toContain("Available to download");
         expect(container.textContent).not.toContain("compatible download is pending");
         // Requirements are part of the detail, not behind a disclosure.
-        expect(container.textContent).toContain("excludes 0.1.8-test");
-        expect(container.textContent).toContain("People tasks preview.6");
+        expect(container.textContent).toContain("teams-storage-v1");
+        expect(container.textContent).toContain("teams-people-v1");
         expect(container.scrollWidth).toBeLessThanOrEqual(width);
         await page.screenshot({
           path: `../../../../.vitest-screenshots/teams-test-release-${mode}-${width}.png`,
