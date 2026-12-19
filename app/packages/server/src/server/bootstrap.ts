@@ -365,6 +365,7 @@ import {
 } from "../features/models/remote-models/index.js";
 import { toStoredAgentRecord } from "./agent/agent-projections.js";
 import { SentAttachmentArchive } from "./agent/sent-attachment-archive.js";
+import { readUploadedImageFile } from "./file-upload/index.js";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { toNodeHandler } from "@modelcontextprotocol/node";
 import type { Logger } from "pino";
@@ -2227,6 +2228,10 @@ async function assemblePaseoDaemon({
     sentAttachmentArchive: new SentAttachmentArchive(
       path.join(config.paseoHome, "sent-attachments"),
     ),
+    readUploadedImage: async (uploadedImage) =>
+      (await readUploadedImageFile({ paseoHome: config.paseoHome, uploadedImage })).bytes.toString(
+        "base64",
+      ),
     pluginLifecycle: pluginRuntime,
     pluginSessions: pluginRuntime,
     clients: initialAgentManagerState.clients,

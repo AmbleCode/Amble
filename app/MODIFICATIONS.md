@@ -1811,6 +1811,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/agent-sdk-types.ts`
 - `packages/server/src/server/agent/agent-storage.test.ts`
 - `packages/server/src/server/agent/agent-storage.ts`
+- `packages/server/src/server/agent/agent-timeline-content.test.ts`
+- `packages/server/src/server/agent/agent-timeline-content.ts`
 - `packages/server/src/server/agent/agent-timeline-store-types.ts`
 - `packages/server/src/server/agent/archive-discovery.e2e.test.ts`
 - `packages/server/src/server/agent/assistant-message.ts`
