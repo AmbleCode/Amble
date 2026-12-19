@@ -9,10 +9,12 @@
 FROM ghcr.io/amblecode/amble:latest
 
 USER root
-RUN npm install -g \
+# OpenCode writes to HOME while installing. Point HOME and the XDG folders elsewhere so no
+# root-owned files are left where the daemon user needs to write.
+RUN export HOME=/tmp/h XDG_CONFIG_HOME=/tmp/h XDG_DATA_HOME=/tmp/h XDG_STATE_HOME=/tmp/h XDG_CACHE_HOME=/tmp/h && npm install -g \
   @anthropic-ai/claude-code \
   @openai/codex \
-  opencode-ai
+  opencode-ai && rm -rf /tmp/h
 
 # Leave the image user as root. The base entrypoint prepares mounted volumes,
 # then drops the daemon and launched agents to the non-root `paseo` user.
