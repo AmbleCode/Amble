@@ -1364,11 +1364,12 @@ function TerminalProfilesSection({ serverId }: { serverId: string }) {
           leftIcon={addProfileIcon}
           onPress={handleAddOpen}
           disabled={!isConnected || !profiles}
+          accessibilityLabel={t("settings.host.terminalProfiles.addProfileTitle")}
           testID="terminal-profiles-add-button"
         />
       </TerminalProfileCliActions>
     ),
-    [handleAddOpen, isConnected, profiles, serverId],
+    [handleAddOpen, isConnected, profiles, serverId, t],
   );
 
   if (!isConnected) {
