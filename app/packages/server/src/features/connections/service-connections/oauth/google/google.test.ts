@@ -280,7 +280,7 @@ describe("Google read-only content adapter", () => {
 
   it("flattens a Google document into plain text", async () => {
     const { fetchImpl, requests } = fakeFetch((url) => {
-      if (url.endsWith("/documents/doc-1")) {
+      if (url.startsWith("https://docs.googleapis.com/v1/documents/doc-1")) {
         return Response.json({
           title: "Plan",
           body: {
@@ -299,7 +299,33 @@ describe("Google read-only content adapter", () => {
     const text = textOf(outcome);
     expect(outcome).toMatchObject({ status: "ok", title: "Plan" });
     expect(text).toBe("First line\nSecond line");
-    expect(requests[0]?.url).toBe("https://docs.googleapis.com/v1/documents/doc-1");
+    expect(requests[0]?.url).toBe(
+      "https://docs.googleapis.com/v1/documents/doc-1?fields=title%2Cbody(content(paragraph(elements(textRun(content)))))",
+    );
+  });
+
+  it("reports an oversized provider response instead of parsing truncated JSON", async () => {
+    const { fetchImpl } = fakeFetch((url) => {
+      if (url.startsWith("https://docs.googleapis.com/v1/documents/doc-large")) {
+        return new Response(`{"title":"${"x".repeat(1_100_000)}"}`, {
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return undefined;
+    });
+
+    const outcome = await read(
+      "google-docs",
+      "get_document",
+      { documentId: "doc-large" },
+      fetchImpl,
+    );
+
+    expect(outcome).toMatchObject({
+      status: "error",
+      code: "failed",
+      message: "The service response was too large.",
+    });
   });
 
   it("renders sheet rows as tab-separated lines", async () => {

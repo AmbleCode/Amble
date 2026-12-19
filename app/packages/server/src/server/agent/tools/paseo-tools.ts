@@ -2427,14 +2427,18 @@ function createToolCatalog(
                 // Provider selection is the most common launch failure; check it before a
                 // hidden workspace exists so a bad provider cannot leave an orphan.
                 const parent = resolveCallerAgent();
-                if (parent) {
-                  selectDispatchModel(
-                    input.provider,
-                    resolveOrchestrationSelection(daemonConfigStore?.get()).subAgents,
-                    agentManager.listAgents(),
-                    agentManager,
-                    parent,
-                  );
+                const providerModel = parent
+                  ? selectDispatchModel(
+                      input.provider,
+                      resolveOrchestrationSelection(daemonConfigStore?.get()).subAgents,
+                      agentManager.listAgents(),
+                      agentManager,
+                      parent,
+                    )
+                  : (input.provider ?? "");
+                const selectedProvider = resolveRequiredProviderModel(providerModel).provider;
+                if (!agentManager.isSongNativeMcpProviderQualified(selectedProvider)) {
+                  throw new Error("SONG_CONNECTIONS_PROVIDER_UNSUPPORTED");
                 }
                 const backgroundWorkspace = await port.provisionWorkspace?.(
                   descriptor.dotId,

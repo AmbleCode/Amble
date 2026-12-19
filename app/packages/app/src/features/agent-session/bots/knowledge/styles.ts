@@ -21,7 +21,7 @@ export const styles = StyleSheet.create((theme) => ({
   headerText: { flex: 1, minWidth: 0, gap: 2 },
   headerTitle: {
     color: theme.colors.foreground,
-    fontSize: theme.fontSize.lg,
+    fontSize: theme.fontSize.base,
     fontWeight: theme.fontWeight.medium,
   },
   accessBody: { gap: theme.spacing[3], padding: theme.spacing[3] },
@@ -30,6 +30,7 @@ export const styles = StyleSheet.create((theme) => ({
   muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   error: { color: theme.colors.destructive, fontSize: theme.fontSize.sm },
   editor: { minHeight: 120, textAlignVertical: "top" },
+  recordRow: { gap: theme.spacing[2], padding: theme.spacing[4] },
   record: {
     gap: theme.spacing[2],
     padding: theme.spacing[3],

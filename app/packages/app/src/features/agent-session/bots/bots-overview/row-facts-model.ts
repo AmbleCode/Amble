@@ -5,6 +5,7 @@ import {
   knownAmount,
   reportedAmount,
 } from "@/features/agent-session/task-usage";
+import { isCheckInSchedule } from "../check-ins/model";
 import type { Dot, DotChat, BotsProject } from "../model";
 
 /** The newest saved chat of each bot that is attached to an agent on a computer. */
@@ -32,11 +33,13 @@ export function scheduleFactForAgent(
   schedules: readonly ScheduleSummary[],
   agentId: string,
 ): BotScheduleFact {
+  // Check-ins are separate schedules on the same chat and are managed with the Bot's check-ins.
   const own = schedules.filter(
     (entry) =>
       entry.target.type === "agent" &&
       entry.target.agentId === agentId &&
-      entry.status !== "completed",
+      entry.status !== "completed" &&
+      !isCheckInSchedule(entry),
   );
   if (own.length === 0) return { kind: "none" };
   if (own.length > 1) return { kind: "multiple" };

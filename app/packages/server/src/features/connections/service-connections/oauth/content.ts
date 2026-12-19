@@ -94,22 +94,24 @@ export function statusError(status: number): ContentRequestError {
   return new ContentRequestError("failed", "The service request failed.");
 }
 
-async function boundedBody(response: Response): Promise<string> {
+async function boundedBody(response: Response): Promise<{ body: string; truncated: boolean }> {
   const reader = response.body?.getReader();
-  if (!reader) return "";
+  if (!reader) return { body: "", truncated: false };
   const chunks: Uint8Array[] = [];
   let total = 0;
+  let truncated = false;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
     total += value.byteLength;
     if (total > MAX_RESPONSE_BYTES) {
+      truncated = true;
       await reader.cancel();
       break;
     }
     chunks.push(value);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  return { body: Buffer.concat(chunks).toString("utf8"), truncated };
 }
 
 /**
@@ -137,7 +139,10 @@ export async function fetchJson(
       signal: controller.signal,
     });
     if (!response.ok) throw statusError(response.status);
-    const body = await boundedBody(response);
+    const { body, truncated } = await boundedBody(response);
+    if (truncated) {
+      throw new ContentRequestError("failed", "The service response was too large.");
+    }
     try {
       return JSON.parse(body) as unknown;
     } catch {

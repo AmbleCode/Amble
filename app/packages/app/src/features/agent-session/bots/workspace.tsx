@@ -12,6 +12,8 @@ import { ArrowLeft, Menu, PanelLeft, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { useBotScopeView, type BotScope } from "./use-bot-scope";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
+import { WINDOW_CONTENT_DATASET } from "@/components/desktop/titlebar-drag-region";
+import { restoredBotsChat } from "./startup-view";
 import { Button } from "@/components/ui/button";
 import { RetainedPanel, RetainedPanelActivity } from "@/components/retained-panel";
 import { BotsOverview } from "./bots-overview";
@@ -233,6 +235,7 @@ function useBotsOverview({
   conversationKey,
   conversation,
   tab,
+  selectedBot,
   roomHasConversation,
   closeNavigation,
 }: {
@@ -240,6 +243,7 @@ function useBotsOverview({
   conversationKey: string | null;
   conversation: ReactNode;
   tab: DotsData["tab"];
+  selectedBot: boolean;
   /** The project room's Coordinator has a conversation open; it shows instead of the room composer. */
   roomHasConversation: boolean;
   closeNavigation(): void;
@@ -258,6 +262,7 @@ function useBotsOverview({
     saved: overview,
     conversationKey,
     tab,
+    selectedBot,
     roomHasConversation,
   });
   const [workMounted, setWorkMounted] = useState(
@@ -380,6 +385,10 @@ export function DotsWorkspace({
     conversationKey,
     conversation,
     tab: snapshot.data.tab,
+    selectedBot:
+      snapshot.data.tab === "dots" &&
+      Boolean(snapshot.data.selectedDotId) &&
+      !snapshot.data.selectedPageId,
     roomHasConversation: roomHasCoordinatorConversation(snapshot.data, conversationKey),
     closeNavigation,
   });
@@ -458,7 +467,7 @@ export function DotsWorkspace({
       setNavOpen(false);
       if (actions.selectSpecialist) actions.selectSpecialist(selectedDotId);
       else {
-        const chat = data.chats.toReversed().find((entry) => entry.dotId === selectedDotId);
+        const chat = restoredBotsChat(data, selectedDotId);
         if (chat) actions.openChat?.(chat);
       }
     },
@@ -811,7 +820,7 @@ export function DotsWorkspace({
             kind: utility,
             data,
             actions,
-            active: active && !pagesOpen,
+            active,
             back: leaveUtility,
             openBot: handlers.selectDot,
             restoreBot: handlers.restoreBot,
@@ -1117,7 +1126,7 @@ function WorkspaceBody({
   const mainOpen = !pagesOpen || pagesBeside;
   return (
     ready && (
-      <View style={styles.body}>
+      <View style={styles.body} dataSet={WINDOW_CONTENT_DATASET}>
         {children}
         <RetainedPanel active={mainOpen} style={styles.bodyMain}>
           <RetainedPanelActivity active={active && mainOpen}>

@@ -6,6 +6,7 @@ import { selectPrHintFromStatus } from "@/git/pr-hint";
 import { type HostProjectListItem } from "@/projects/host-project-model";
 import type { PendingCreateAttempt } from "@/stores/create-flow-store";
 import type { WorkspaceDescriptor } from "@/stores/session-store";
+import { BOT_WORKSPACE_DOT_ID_KEY } from "@getpaseo/protocol/song-creation";
 import type {
   WorkspaceStructureHostPlacement,
   WorkspaceStructureProject,
@@ -58,6 +59,8 @@ export interface SidebarWorkspaceEntry extends SidebarStatusWorkspacePlacement {
   hasRunningScripts: boolean;
   // Latest user prompt, when the host projects one (Library list subtitle).
   lastPromptPreview?: string | null;
+  /** The Bot that owns this workspace, from host workspace metadata, when it names one. */
+  botId?: string | null;
 }
 
 export interface SidebarProjectEntry {
@@ -136,6 +139,11 @@ function projectNameForWorkspace(workspace: WorkspaceDescriptor): string {
   );
 }
 
+function workspaceBotDotId(metadata: WorkspaceDescriptor["metadata"]): string | null {
+  const value = metadata?.[BOT_WORKSPACE_DOT_ID_KEY];
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+
 function normalizeCurrentBranch(currentBranch: string | null | undefined): string | null {
   if (!currentBranch) {
     return null;
@@ -183,6 +191,7 @@ export function createSidebarWorkspaceEntry(input: {
     archiveUnpushedCommitCount: input.workspace.gitRuntime?.aheadOfOrigin ?? null,
     scripts: input.workspace.scripts,
     hasRunningScripts: input.workspace.scripts.some((script) => script.lifecycle === "running"),
+    botId: workspaceBotDotId(input.workspace.metadata),
   };
 }
 

@@ -3,6 +3,8 @@ import { ConnectorDefinitionSchema } from "@getpaseo/protocol/connectors";
 import {
   CONNECTORS,
   CONNECTORS_NOT_INCLUDED,
+  connectorAccessModes,
+  connectorReadOnlyVariant,
   findConnector,
   isConnectorListed,
   isSafeConnectorUrl,
@@ -123,6 +125,17 @@ describe("the connector catalogue is data, not a credential or permission store"
     expect(isConnectorListed("linear")).toBe(true);
     // An object's inherited names are not hidden apps.
     expect(isConnectorListed("constructor")).toBe(true);
+  });
+
+  test("read-only variants are safe and only narrow the catalogue's own scopes", () => {
+    for (const connector of CONNECTORS) {
+      const variant = connectorReadOnlyVariant(connector);
+      if (!variant) expect(connectorAccessModes(connector)).toEqual(["read-write"]);
+      else expect(connectorAccessModes(connector)).toEqual(["read-only", "read-write"]);
+      if (variant?.url) expect(isSafeConnectorUrl(variant.url), connector.id).toBe(true);
+      for (const scope of variant?.scopes ?? [])
+        expect(connector.scopes, connector.id).toContain(scope);
+    }
   });
 
   test("the catalogue module performs no network, environment or filesystem access", async () => {

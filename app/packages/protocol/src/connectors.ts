@@ -12,6 +12,11 @@ import { z } from "zod";
 
 const Id = z.string().min(1).max(200);
 
+// COMPAT(connectorReadOnly): added 2026-12-19. Optional on the wire; absent means read-write.
+// A host advertises read-only support per app through the catalogue's `accessModes`.
+export const ConnectorAccessSchema = z.enum(["read-only", "read-write"]);
+export type ConnectorAccess = z.infer<typeof ConnectorAccessSchema>;
+
 export const ConnectorAuthKindSchema = z.enum(["oauth2", "api-key", "bearer-token"]);
 export type ConnectorAuthKind = z.infer<typeof ConnectorAuthKindSchema>;
 
@@ -82,6 +87,8 @@ export const ConnectorDefinitionSchema = z.object({
   apiKey: ConnectorApiKeySchema.nullable(),
   /** Risk/kind hints for ADR-0160. A hint can only make a tool stricter, never safer. */
   kindHints: z.array(ConnectorRiskKindSchema).min(1).max(8),
+  /** Access modes this app's own server supports. Absent on an older host: read-write only. */
+  accessModes: z.array(ConnectorAccessSchema).min(1).max(2).optional(),
 });
 export type ConnectorDefinition = z.infer<typeof ConnectorDefinitionSchema>;
 
@@ -111,6 +118,8 @@ export const ConnectorAccountSummarySchema = z.object({
   keySaved: z.boolean(),
   /** True when the registry entry was created by this feature and may be removed on delete. */
   managedServer: z.boolean(),
+  /** COMPAT(connectorReadOnly): present when the connection was saved with a named access mode. */
+  access: ConnectorAccessSchema.optional(),
 });
 export type ConnectorAccountSummary = z.infer<typeof ConnectorAccountSummarySchema>;
 
@@ -167,6 +176,8 @@ export const ConnectorsAccountRequestSchema = z.object({
   /** Only for a connector whose vendor requires the client's own OAuth application. */
   clientId: z.string().min(1).max(500).optional(),
   clientSecret: z.string().min(1).max(2000).optional(),
+  /** COMPAT(connectorReadOnly): only connect honours this; absent means read-write. */
+  access: ConnectorAccessSchema.optional(),
 });
 
 export const ConnectorsAccountResponseSchema = z.object({

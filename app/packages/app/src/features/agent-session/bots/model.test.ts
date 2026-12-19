@@ -195,7 +195,9 @@ test("capability ceilings require both global and specialist opt in", () => {
 test("stable and retained page links resolve exact IDs and unavailable links preserve selection", () => {
   const data = fixture();
   const link = buildBotsPageLink("s", "child");
+  expect(link).toBe("/bots?space=s&page=child");
   expect(readBotsLocation(link)).toEqual({ spaceId: "s", pageId: "child" });
+  expect(readBotsLocation("/dots?space=s&page=child")).toEqual({ spaceId: "s", pageId: "child" });
   expect(readBotsLocation("/#/spaces/s/pages/child")).toEqual({ spaceId: "s", pageId: "child" });
   expect(readBotsLocation("/#/spaces/%E0%A4/pages/child")).toBeNull();
   expect(selectBotsLocation(data, { spaceId: "s", pageId: "child" })).toMatchObject({
@@ -286,6 +288,39 @@ test("a stale or duplicated Messages order is pruned instead of rejecting saved 
   expect(readDotsData(data).messageOrder).toEqual(["bot:one", "bot:two"]);
   expect(
     readDotsData({ ...emptyDotsData(), messageOrder: ["bot:removed"] }).messageOrder,
+  ).toBeUndefined();
+});
+
+test("remembered chats are pruned to live chats and removed bots", () => {
+  const data = {
+    ...addDot(addDot(emptyDotsData(), "one"), "two"),
+    chats: [
+      {
+        draftId: "c1",
+        dotId: "one",
+        pageId: null,
+        title: "Saved",
+        createdAt: 1,
+        serverId: null,
+        workspaceId: null,
+        agentId: null,
+      },
+    ],
+    lastChatByDot: { one: "c1", two: null },
+  };
+  expect(readDotsData(data).lastChatByDot).toEqual({ one: "c1", two: null });
+  expect(
+    readDotsData({
+      ...data,
+      lastChatByDot: { one: "gone", missing: "c1", two: null },
+    }).lastChatByDot,
+  ).toEqual({ two: null });
+  expect(
+    readDotsData({
+      ...data,
+      lastChatByDot: { one: "other-dot-chat" },
+      chats: [{ ...data.chats[0], dotId: "two" }],
+    }).lastChatByDot,
   ).toBeUndefined();
 });
 

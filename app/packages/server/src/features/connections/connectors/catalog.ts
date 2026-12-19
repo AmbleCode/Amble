@@ -10,7 +10,7 @@
  * Which entries the app list shows is decided in `catalog-hidden.ts`, from the evidence in
  * docs/research/connector-evidence-20261129.md.
  */
-import type { ConnectorDefinition } from "@getpaseo/protocol/connectors";
+import type { ConnectorAccess, ConnectorDefinition } from "@getpaseo/protocol/connectors";
 import { HIDDEN_CONNECTORS } from "./catalog-hidden.js";
 import { VENDOR_CONNECTORS } from "./catalog-vendor.js";
 
@@ -288,6 +288,97 @@ export function isConnectorListed(id: string): boolean {
   return !Object.hasOwn(HIDDEN_CONNECTORS, id);
 }
 
+export interface ConnectorReadOnlyVariant {
+  /** The vendor's documented read-only MCP address, when it has one. */
+  url?: string;
+  /** The vendor's read-only scopes, when its endpoint narrows by OAuth scope. */
+  scopes?: readonly string[];
+}
+
+/**
+ * Read-only ways a vendor documents for its own server (checked 2026-12-19). An app without a
+ * variant here offers read-write only; client-side filtering cannot make its server read-only.
+ */
+const READ_ONLY_VARIANTS: Readonly<Record<string, ConnectorReadOnlyVariant>> = {
+  github: { url: "https://api.githubcopilot.com/mcp/readonly" },
+  linear: { url: "https://mcp.linear.app/mcp/readonly" },
+  gmail: { scopes: ["https://www.googleapis.com/auth/gmail.readonly"] },
+  "google-calendar": {
+    scopes: [
+      "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+      "https://www.googleapis.com/auth/calendar.events.freebusy",
+      "https://www.googleapis.com/auth/calendar.events.readonly",
+    ],
+  },
+  "google-drive": { scopes: ["https://www.googleapis.com/auth/drive.readonly"] },
+  slack: {
+    scopes: [
+      "search:read.public",
+      "search:read.private",
+      "search:read.mpim",
+      "search:read.im",
+      "search:read.files",
+      "search:read.users",
+      "files:read",
+      "channels:history",
+      "groups:history",
+      "im:history",
+      "mpim:history",
+      "channels:read",
+      "groups:read",
+      "users:read",
+      "reactions:read",
+      "canvases:read",
+      "lists:read",
+    ],
+  },
+};
+
+/** The documented read-only variant, or null when the app has none. */
+export function connectorReadOnlyVariant(
+  definition: ConnectorDefinition,
+): ConnectorReadOnlyVariant | null {
+  const variant = READ_ONLY_VARIANTS[definition.id];
+  if (!variant) return null;
+  if (variant.url !== undefined) {
+    if (definition.endpoint.kind !== "mcp" || !isSafeConnectorUrl(variant.url)) return null;
+  }
+  if (variant.scopes !== undefined) {
+    if (!variant.scopes.every((scope) => definition.scopes.includes(scope))) return null;
+  }
+  return variant;
+}
+
+/** The access modes this app's own server supports. Read-write is always available. */
+export function connectorAccessModes(definition: ConnectorDefinition): ConnectorAccess[] {
+  return connectorReadOnlyVariant(definition) ? ["read-only", "read-write"] : ["read-write"];
+}
+
+/** The MCP address that carries the chosen access mode. Callers check `endpoint.kind` first. */
+export function connectorEndpointUrl(
+  definition: ConnectorDefinition,
+  access: ConnectorAccess,
+): string | null {
+  if (definition.endpoint.kind !== "mcp") return null;
+  if (access === "read-only") {
+    const variant = connectorReadOnlyVariant(definition);
+    if (variant?.url) return variant.url;
+  }
+  return definition.endpoint.url;
+}
+
+/** The OAuth scopes requested for the chosen access mode. */
+export function connectorScopes(
+  definition: ConnectorDefinition,
+  access: ConnectorAccess,
+): readonly string[] {
+  if (access === "read-only") {
+    const variant = connectorReadOnlyVariant(definition);
+    if (variant?.scopes) return variant.scopes;
+  }
+  return definition.scopes;
+}
+
 /**
  * Addresses an app was listed at in a released version. A saved server still at one is the one
  * this feature added, so it may be replaced or removed. New connections never use these.
@@ -300,8 +391,11 @@ const FORMER_ADDRESSES: Readonly<Record<string, readonly string[]>> = {
 /** True when a saved server address is one this catalogue entry has used. */
 export function isConnectorAddress(definition: ConnectorDefinition, url: string | null): boolean {
   if (definition.endpoint.kind !== "mcp" || url === null) return false;
+  const readOnlyUrl = connectorReadOnlyVariant(definition)?.url;
   return (
-    url === definition.endpoint.url || (FORMER_ADDRESSES[definition.id]?.includes(url) ?? false)
+    url === definition.endpoint.url ||
+    (readOnlyUrl !== undefined && url === readOnlyUrl) ||
+    (FORMER_ADDRESSES[definition.id]?.includes(url) ?? false)
   );
 }
 

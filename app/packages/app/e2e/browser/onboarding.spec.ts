@@ -11,6 +11,7 @@ import {
   finishSetup,
   goToSetupStep,
   hostGivesAgentsPaseoTools,
+  keepDeviceName,
   openAppAsNewUser,
   openRelayPairingFromSetup,
   closeRelayPairing,
@@ -66,7 +67,9 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
 
     await test.step("Providers shows the same provider list as Settings", async () => {
       await continueSetup(page);
-      await expectSetupStep(page, "Your providers");
+      await expectSetupStep(page, "Name this computer");
+      await keepDeviceName(page);
+      await expectSetupStep(page, "Your agents");
       await expect(setupModal(page).getByTestId("host-page-providers-card")).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath("2-providers.png") });
     });
@@ -85,7 +88,7 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
       await expectSheetCoversSetupCard(page, add);
       await page.keyboard.press("Escape");
       await expect(add).toHaveCount(0);
-      await expectSetupStep(page, "Your providers");
+      await expectSetupStep(page, "Your agents");
     });
 
     await test.step("with no agent history, Add project opens the regular flow and the folder shows as added", async () => {
@@ -137,7 +140,8 @@ test("a provider removed in setup can be added back and removed again", async ({
   try {
     await openAppAsNewUser(page, host);
     await continueSetup(page);
-    await expectSetupStep(page, "Your providers");
+    await keepDeviceName(page);
+    await expectSetupStep(page, "Your agents");
 
     await openAddProvider(page);
     await installAcpCatalogProvider(page, "Junie");
@@ -196,12 +200,15 @@ test("changing the theme keeps the setup window in place on every step", async (
 
     for (const title of [
       "Welcome to Amble",
+      "Name this computer",
       "Your agents",
       "Add your projects",
       "Let agents use Amble",
+      "Complimentary plugins",
       "Take your agents with you",
     ]) {
-      if (title !== "Welcome to Amble") await continueSetup(page);
+      if (title === "Your agents") await keepDeviceName(page);
+      else if (title !== "Welcome to Amble") await continueSetup(page);
       await expectSetupStep(page, title);
       const heading = setupModal(page).getByRole("heading", { name: title });
       const headingNode = await heading.elementHandle();
@@ -378,8 +385,9 @@ test("an existing user only sees setup when they ask for it", async ({ page }) =
 
     await showSetupAgainFromSettings(page);
     await expectSetupStep(page, "Welcome to Amble");
-    await expect(setupModal(page).getByRole("tab", { name: "Appearance" })).toHaveAttribute(
-      "aria-selected",
+    await setupModal(page).getByTestId("onboarding-step-menu").click();
+    await expect(page.getByTestId("onboarding-step-appearance")).toHaveAttribute(
+      "aria-checked",
       "true",
     );
   } finally {
@@ -467,7 +475,9 @@ test("in the compact layout, Finish on Orchestration applies its switches", asyn
     await openAppAsNewUser(page, host);
     await step("Welcome to Amble");
     await primary("Continue").click();
-    await step("Your providers");
+    await step("Name this computer");
+    await primary("Keep current name").click();
+    await step("Your agents");
     await primary("Continue").click();
     await step("Add your projects");
     await primary("Continue").click();

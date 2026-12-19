@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ConnectorAccountState, ConnectorAuthKind } from "@getpaseo/protocol/connectors";
+import type {
+  ConnectorAccountState,
+  ConnectorAuthKind,
+  ConnectorAccess,
+} from "@getpaseo/protocol/connectors";
 
 /**
  * Host-private record for one connected app (ADR-0161). An API key or bearer token lives here
@@ -19,6 +23,8 @@ export interface ConnectorAccountRecord {
   managedServerName?: string;
   /** Present only for api-key and bearer-token accounts. */
   key?: string;
+  /** Access mode requested at connect time. Absent on records written before read-only support. */
+  access?: ConnectorAccess;
 }
 
 export class ConnectorStoreError extends Error {

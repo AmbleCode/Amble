@@ -26,7 +26,6 @@ const files = [
   "timeline/offer-row.browser.test.tsx",
   "project-room/room-items.browser.test.tsx",
   "project-room/room-transcript.browser.test.tsx",
-  "lyre-workflows/panel.browser.test.tsx",
   "sidebar-board.browser.test.tsx",
   "roster-menu/roster-menu.browser.test.tsx",
   "owner-approvals/approvals-panel.browser.test.tsx",

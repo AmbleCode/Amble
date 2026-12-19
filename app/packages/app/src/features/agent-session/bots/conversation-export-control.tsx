@@ -36,8 +36,8 @@ export function BotsConversationExportControl({
   const retainedActive = useRetainedPanelActive();
   const interactive = active && retainedActive;
   const isInteractive = useStableEvent(() => interactive);
-  useSyncExternalStore(model.subscribe, model.getState);
-  const { form, destinations, reason, canPrepare, canOpenSpace } = model.view(chat);
+  const snapshot = useSyncExternalStore(model.subscribe, model.getState);
+  const { form, destinations, reason, canPrepare, canOpenSpace } = model.view(chat, snapshot);
   const handlers = useMemo(
     () => ({
       open: () => {

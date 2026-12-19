@@ -1,4 +1,5 @@
 import { RefreshCw } from "lucide-react-native";
+import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
@@ -39,19 +40,27 @@ export function OwnerDeviceInvitationForm({
   busy,
   issued,
   onApprove,
+  permissionSelection,
 }: {
   label: string;
   onLabel: (value: string) => void;
   busy: boolean;
   issued: boolean;
   onApprove: () => void;
+  permissionSelection?: ReactNode;
 }) {
   return (
     <View style={styles.stack}>
       <Text style={styles.text}>
-        Owners can use every project, agent, file, terminal and computer setting. This grants full
-        access to this computer.
+        Owner devices can use the projects, agents, files, terminals and computer settings you
+        choose. Pick permission groups to limit what this device can do on this computer.
       </Text>
+      {permissionSelection ? (
+        <View style={styles.stack}>
+          <Text style={styles.heading}>Permission groups</Text>
+          {permissionSelection}
+        </View>
+      ) : null}
       <Text style={styles.heading}>2 · Name the device</Text>
       <EditingTextInput
         accessibilityLabel="Full Access device name"

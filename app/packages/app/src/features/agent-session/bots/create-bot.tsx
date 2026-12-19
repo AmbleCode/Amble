@@ -1,5 +1,5 @@
 import { useHostOutdatedFor } from "@/features/host-presence/update-notices";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
@@ -74,6 +74,30 @@ export function CreateBotSheet({
   const [mascot, setMascot] = useState<string | undefined>(undefined);
   const [runSchedule, setRunSchedule] = useState<SongRunSchedule>(DEFAULT_RUN_SCHEDULE);
   const [scheduleProblem, setScheduleProblem] = useState<string | null>(null);
+  // Reopening the sheet starts a fresh Bot instead of showing the last cancelled attempt.
+  const defaultPolicyRef = useRef(defaultPolicy);
+  defaultPolicyRef.current = defaultPolicy;
+  const wasVisible = useRef(false);
+  useEffect(() => {
+    if (visible && !wasVisible.current) {
+      setName("");
+      setInstructions("");
+      setServerId("");
+      setSpaceId("");
+      setPolicy(
+        defaultPolicyRef.current ?? {
+          research: false,
+          memory: false,
+          connectedApps: false,
+          learning: false,
+        },
+      );
+      setMascot(undefined);
+      setRunSchedule(DEFAULT_RUN_SCHEDULE);
+      setScheduleProblem(null);
+    }
+    wasVisible.current = visible;
+  }, [visible]);
   const canSchedule = useHostFeature(serverId, "songChatCreation") === true;
   const scheduleNeedsUpdate = useHostOutdatedFor(serverId, "songChatCreation", "daemon.manage");
   const canCreate = name.trim().length > 0 && !(canSchedule && scheduleProblem);
@@ -99,6 +123,19 @@ export function CreateBotSheet({
   );
   const selectedSpace = spaceOptions.find((option) => option.value === spaceId);
   const selectedHost = hosts?.find((host) => host.serverId === serverId);
+  const selectedSpaceDisplay = useMemo(
+    () => (selectedSpace ? { label: selectedSpace.label } : null),
+    [selectedSpace],
+  );
+  const selectedHostDisplay = useMemo(
+    () => (selectedHost ? { label: selectedHost.label } : null),
+    [selectedHost],
+  );
+  const togglePolicy = useCallback(
+    (key: keyof BotsCapabilityPolicy, enabled: boolean) =>
+      setPolicy((current) => ({ ...current, [key]: enabled })),
+    [],
+  );
   const submit = useCallback(() => {
     if (!canCreate) return;
     create({
@@ -123,22 +160,25 @@ export function CreateBotSheet({
     spaceId,
   ]);
   const nameHint = name.trim() ? undefined : t("Give this bot a name to create it.");
+  const header = useMemo(() => ({ title: t("New bot") }), [t]);
+  // eslint-disable-next-line react-perf/jsx-no-jsx-as-prop -- fixed two-action sheet footer.
+  const footer = (
+    <View style={styles.footer}>
+      <Button variant="outline" onPress={onClose}>
+        {t("Cancel")}
+      </Button>
+      <Button disabled={!canCreate} onPress={submit} testID="song-create-bot-submit">
+        {t("Create")}
+      </Button>
+    </View>
+  );
   return (
     <AdaptiveModalSheet
       visible={visible}
       onClose={onClose}
-      header={{ title: t("New bot") }}
+      header={header}
       testID="song-create-bot"
-      footer={
-        <View style={styles.footer}>
-          <Button variant="outline" onPress={onClose}>
-            {t("Cancel")}
-          </Button>
-          <Button disabled={!canCreate} onPress={submit} testID="song-create-bot-submit">
-            {t("Create")}
-          </Button>
-        </View>
-      }
+      footer={footer}
     >
       <View style={styles.form}>
         <BotLookPicker dotId="new-bot-preview" choice={mascot} onChange={setMascot} />
@@ -152,86 +192,123 @@ export function CreateBotSheet({
             testID="song-create-bot-name"
           />
         </Field>
-        <Field
-          label={t("Role and instructions")}
-          hint={t("Optional. You can change this later.")}
-          testID="song-create-bot-instructions-field"
-        >
-          <FormTextInput
-            accessibilityLabel={t("What should this bot do?")}
-            initialValue={instructions}
-            maxLength={16000}
-            multiline
-            style={styles.instructions}
-            onChangeText={setInstructions}
-            testID="song-create-bot-instructions"
-          />
-        </Field>
-        {options.length > 0 && (
-          <SelectField
-            label={t("Host computer")}
-            value={serverId}
-            selectedDisplay={selectedHost ? { label: selectedHost.label } : null}
-            placeholder={t("Choose a computer")}
-            emptyText={t("No saved computers")}
-            options={options}
-            onChange={setServerId}
-          />
-        )}
-        <SelectField
-          label={t("Context (Space)")}
-          value={spaceId}
-          selectedDisplay={selectedSpace ? { label: selectedSpace.label } : null}
-          placeholder={t("No Space")}
-          emptyText={t("No Spaces")}
-          options={spaceOptions}
-          onChange={setSpaceId}
-        />
-        {canSchedule ? (
-          <RunScheduleField
-            value={runSchedule}
-            onChange={setRunSchedule}
-            onProblemChange={setScheduleProblem}
-          />
-        ) : (
-          <Text style={styles.scheduleNote} testID="bot-run-schedule-unavailable">
-            {selectedHost
-              ? t(
-                  scheduleNeedsUpdate
-                    ? "Update Amble on {{computer}} to set how often this Bot runs on its own."
-                    : "Connect to {{computer}} with Full Access to set how often this Bot runs on its own.",
-                  { computer: selectedHost.label },
-                )
-              : t("Choose a computer to set how often this Bot runs on its own.")}
-          </Text>
-        )}
-        <SettingsDisclosureRow
-          title={t("Advanced")}
-          description={t("Permissions")}
-          testID="song-create-bot-advanced"
-        >
-          {SONG_CAPABILITIES.map((key) => (
-            <View key={key} style={styles.permission}>
-              <Text style={styles.permissionLabel}>{t(capabilityLabels[key])}</Text>
-              <Switch
-                accessibilityLabel={t(capabilityLabels[key])}
-                value={policy[key]}
-                onValueChange={(enabled) =>
-                  setPolicy((current) => ({ ...current, [key]: enabled }))
-                }
+        <View style={[styles.pair, compact && styles.pairCompact]}>
+          <View style={styles.pairField}>
+            <SelectField
+              label={t("Space")}
+              value={spaceId}
+              selectedDisplay={selectedSpaceDisplay}
+              placeholder={t("No Space")}
+              emptyText={t("No Spaces")}
+              options={spaceOptions}
+              onChange={setSpaceId}
+            />
+          </View>
+          {options.length > 0 && (
+            <View style={styles.pairField}>
+              <SelectField
+                label={t("Computer")}
+                value={serverId}
+                selectedDisplay={selectedHostDisplay}
+                placeholder={t("Choose a computer")}
+                emptyText={t("No saved computers")}
+                options={options}
+                onChange={setServerId}
               />
             </View>
-          ))}
+          )}
+        </View>
+        <SettingsDisclosureRow
+          title={t("More options")}
+          description={t("Instructions, schedule, permissions")}
+          testID="song-create-bot-more"
+        >
+          <View style={styles.more}>
+            <Field
+              label={t("Role and instructions")}
+              hint={t("Optional. You can change this later.")}
+              testID="song-create-bot-instructions-field"
+            >
+              <FormTextInput
+                accessibilityLabel={t("What should this bot do?")}
+                initialValue={instructions}
+                maxLength={16000}
+                multiline
+                style={styles.instructions}
+                onChangeText={setInstructions}
+                testID="song-create-bot-instructions"
+              />
+            </Field>
+            {canSchedule ? (
+              <RunScheduleField
+                value={runSchedule}
+                onChange={setRunSchedule}
+                onProblemChange={setScheduleProblem}
+              />
+            ) : (
+              <Text style={styles.scheduleNote} testID="bot-run-schedule-unavailable">
+                {selectedHost
+                  ? t(
+                      scheduleNeedsUpdate
+                        ? "Update Amble on {{computer}} to set how often this Bot runs on its own."
+                        : "Connect to {{computer}} with Full Access to set how often this Bot runs on its own.",
+                      { computer: selectedHost.label },
+                    )
+                  : t("Choose a computer to set how often this Bot runs on its own.")}
+              </Text>
+            )}
+            {SONG_CAPABILITIES.map((key) => (
+              <CapabilitySwitch
+                key={key}
+                capabilityKey={key}
+                label={t(capabilityLabels[key])}
+                value={policy[key]}
+                onToggle={togglePolicy}
+              />
+            ))}
+          </View>
         </SettingsDisclosureRow>
       </View>
     </AdaptiveModalSheet>
   );
 }
 
+function CapabilitySwitch({
+  capabilityKey,
+  label,
+  value,
+  onToggle,
+}: {
+  capabilityKey: keyof BotsCapabilityPolicy;
+  label: string;
+  value: boolean;
+  onToggle(key: keyof BotsCapabilityPolicy, enabled: boolean): void;
+}) {
+  const change = useCallback(
+    (enabled: boolean) => onToggle(capabilityKey, enabled),
+    [capabilityKey, onToggle],
+  );
+  return (
+    <View style={styles.permission}>
+      <Text style={styles.permissionLabel}>{label}</Text>
+      <Switch accessibilityLabel={label} value={value} onValueChange={change} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create((theme) => ({
   form: { gap: theme.spacing[4] },
-  permission: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  permissionLabel: { color: theme.colors.foreground },
+  pair: { flexDirection: "row", alignItems: "flex-start", gap: theme.spacing[3] },
+  pairCompact: { flexDirection: "column", alignItems: "stretch" },
+  pairField: { flex: 1, minWidth: 0 },
+  more: { gap: theme.spacing[4] },
+  permission: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.spacing[3],
+  },
+  permissionLabel: { color: theme.colors.foreground, flexShrink: 1 },
   scheduleNote: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   instructions: { minHeight: 96, textAlignVertical: "top" },
   footer: {

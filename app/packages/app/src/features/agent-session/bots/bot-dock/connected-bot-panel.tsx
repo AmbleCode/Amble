@@ -46,6 +46,7 @@ export interface BotPanelActions {
   openActivity(kind: BotPanelActivityKind): void;
   /** Opens the existing Connections panel, where a provider is added. */
   openConnections?(): void;
+  openLearning?(): void;
   openChat(chat: DotChat): void;
   deleteChat?(chat: DotChat): void;
   archiveChat?(chat: DotChat): Promise<boolean>;
@@ -332,6 +333,8 @@ export function BotPanelContainer(props: BotPanelContainerProps) {
       activity={sections.activity}
       onOpenSettings={actions.openSettings}
       onOpenActivity={actions.openActivity}
+      onOpenLearning={actions.openLearning}
+      onOpenApps={actions.openConnections}
       onClearContext={clearContext}
       clearContextUnavailableReason={t("Needs a host update")}
       earlierChats={sections.earlier}

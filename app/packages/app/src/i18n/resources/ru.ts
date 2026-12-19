@@ -200,6 +200,8 @@ export const ru: TranslationResources = {
     },
     errors: {
       failedToSend: "Не удалось отправить сообщение",
+      remoteAccountNeedsManagement:
+        "Чтобы использовать эту учётную запись на этом компьютере, устройству нужно управление хостом. Разрешите его в Amble: Настройки > Устройства.",
       failedToCreateAgent: "Не удалось создать агента.",
       noHostSelected: "Хост не выбран",
       initialPromptRequired: "Необходим инициализирующий промпт",

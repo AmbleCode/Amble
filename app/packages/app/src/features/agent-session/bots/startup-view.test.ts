@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyDotsData, type DotChat, type DotsData } from "./model";
-import { resolveBotsStartup, botsRestoreKey } from "./startup-view";
+import { resolveBotsStartup, botsRestoreKey, restoredBotsChat } from "./startup-view";
 
 const chat: DotChat = {
   draftId: "d1",
@@ -75,5 +75,22 @@ describe("resolveSongStartup", () => {
   });
   it("is pending until saved data is ready", () => {
     expect(resolveBotsStartup({ ...base, ready: false, data: data([]) })).toBe("pending");
+  });
+  it("opens the chat the Bot was last showing instead of a newer one", () => {
+    const newer = { ...chat, draftId: "d2", createdAt: 2 };
+    const saved = data([chat, newer], { lastChatByDot: { writer: "d1" } });
+    expect(restoredBotsChat(saved, "writer")?.draftId).toBe("d1");
+    expect(
+      resolveBotsStartup({ ...base, data: saved, settled: new Set([botsRestoreKey(chat)]) }),
+    ).toBe("intro");
+  });
+  it("keeps an empty start composer after the person chose New chat", () => {
+    const saved = data([chat], { lastChatByDot: { writer: null } });
+    expect(restoredBotsChat(saved, "writer")).toBeNull();
+    expect(resolveBotsStartup({ ...base, data: saved })).toBe("intro");
+  });
+  it("falls back to the newest chat when the remembered one is gone", () => {
+    const saved = data([chat], { lastChatByDot: { writer: "missing" } });
+    expect(restoredBotsChat(saved, "writer")?.draftId).toBe("d1");
   });
 });

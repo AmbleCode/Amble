@@ -118,6 +118,7 @@ test("an owner connection opens management for the selected remote PC", async ()
       serverId: "remote-host",
       action: "list",
       includePairingFacts: true,
+      includePermissions: true,
     });
     expect(fixture.hostState).not.toHaveBeenCalled();
   } finally {

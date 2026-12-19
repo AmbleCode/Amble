@@ -101,6 +101,68 @@ describe("agent skills protocol", () => {
     ).toBe(true);
   });
 
+  it("parses skill library list, single install and install-all RPCs", () => {
+    const revision = "c".repeat(64);
+    expect(
+      SessionInboundMessageSchema.safeParse({
+        type: "agent.skills.catalog.list.request",
+        requestId: "library-list",
+        includeLibrary: true,
+      }).success,
+    ).toBe(true);
+    expect(
+      SessionInboundMessageSchema.safeParse({
+        type: "agent.skills.catalog.install.request",
+        requestId: "library-install",
+        id: "library:arxiv",
+      }).success,
+    ).toBe(true);
+    expect(
+      SessionInboundMessageSchema.safeParse({
+        type: "agent.skills.catalog.install_all.request",
+        requestId: "library-install-all",
+      }).success,
+    ).toBe(true);
+    expect(
+      SessionOutboundMessageSchema.safeParse({
+        type: "agent.skills.catalog.list.response",
+        payload: {
+          requestId: "library-list",
+          items: [
+            {
+              id: "library:arxiv",
+              name: "arxiv",
+              description: "Search arXiv",
+              source: "lyre",
+              scope: "computer",
+              providers: ["Supported agents"],
+              installed: false,
+              editable: false,
+              removable: false,
+              revision,
+              library: {
+                group: "built-in",
+                category: "research",
+                hasScripts: true,
+              },
+            },
+          ],
+        },
+      }).success,
+    ).toBe(true);
+    expect(
+      SessionOutboundMessageSchema.safeParse({
+        type: "agent.skills.catalog.install_all.response",
+        payload: {
+          requestId: "library-install-all",
+          installed: 177,
+          added: 177,
+          conflicts: ["pdf"],
+        },
+      }).success,
+    ).toBe(true);
+  });
+
   it("opts into project skills while old catalog requests stay computer-wide", () => {
     const revision = "b".repeat(64);
     const oldRequest = SessionInboundMessageSchema.parse({

@@ -161,6 +161,25 @@ describe("Connections catalog and authority", () => {
     expect(service.disconnect("gmail").status).toBe("unavailable");
     expect(store.read("gmail")).toBeNull();
   });
+  it("keeps a refreshable credential connected after its access token expires", () => {
+    const home = fixture.home();
+    const store = createOAuthCredentialStore(home);
+    store.write("gmail", {
+      accessToken: "expired",
+      refreshToken: "refresh",
+      expiresAt: 1,
+      scopes: [],
+      connectedAt: "2026-10-31T12:00:00.000Z",
+    });
+    const service = fixture.service({
+      paseoHome: home,
+      isAuthorized: () => true,
+      clients: { google: { clientId: "test", clientSecret: "secret" } },
+    });
+    expect(service.list().find((connection) => connection.providerId === "gmail")?.status).toBe(
+      "connected",
+    );
+  });
   it("requests one read-only scope set per service so a new row cannot change another row's consent", () => {
     const providerIds = OAUTH_SERVICES.map((service) => service.providerId);
     expect(new Set(providerIds).size).toBe(providerIds.length);

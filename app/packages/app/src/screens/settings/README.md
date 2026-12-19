@@ -104,10 +104,12 @@ to their messages and tracks the reading position on wide desktop/web panes.
 The `chatOutlineEnabled` preference, localization keys and native/width gates
 are unchanged; existing browser helpers use the new accessible name.
 **Tools & prompts** is one computer row. It shows `HostToolsPage` (Instructions, the
-Enable Amble tools switch, Browser tools and Orchestration skills), then Auto Restart, the saved
-MCP tools with **Test a saved tool connection**, then **Amble Tools**
+Enable Amble tools switch, Browser tools and Orchestration skills), then the saved MCP tools under
+**External tools (MCP)**, then **Amble Tools**
 (`HostToolsAndPromptsPage` in `amble-host-pages.tsx`, reached from `renderAmbleHostSection`, so
-that page stays a call site). AI & agents no longer has a Tools & Prompts tab.
+that page stays a call site). Auto Restart closes the page under Usage limits: it is the only
+block here that is not a tool, so it stays out of the cluster above it. AI & agents no longer has
+a Tools & Prompts tab.
 
 `amble-tools-page.tsx` exports `HostAmbleToolsSection`: the cross-computer access switches,
 real-browser profile, computer use, Conversation continuity, AG-UI providers and Metadata

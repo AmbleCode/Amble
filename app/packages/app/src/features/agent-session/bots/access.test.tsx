@@ -7,7 +7,7 @@ import { useDotsAccess } from "./access";
 const f = vi.hoisted(() => ({
   loaded: true,
   hosts: [] as object[],
-  path: "/dots",
+  path: "/bots",
   connections: vi.fn<() => Promise<object[]>>(),
   connectionListeners: new Set<() => void>(),
   accountListeners: new Set<() => void>(),
@@ -45,7 +45,7 @@ test("connection changes fail closed, stale reads cannot reallow Dots, and route
   const container = dom.window.document.getElementById("root")!;
   const root = createRoot(container);
   f.hosts = [];
-  f.path = "/dots";
+  f.path = "/bots";
   f.connections.mockResolvedValue([]);
   let state = "";
   function Fixture() {
@@ -115,7 +115,7 @@ test("no saved computer on a native phone mounts without the browser window even
   const root = createRoot(container);
   vi.stubGlobal("window", {});
   f.hosts = [];
-  f.path = "/dots";
+  f.path = "/bots";
   f.connections.mockResolvedValue([]);
   let state = "";
   function Fixture() {

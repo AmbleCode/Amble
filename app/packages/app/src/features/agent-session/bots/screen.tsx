@@ -93,7 +93,7 @@ import type { BotsKnowledgeTarget } from "./knowledge";
 import { BotsRestorePanel } from "./restore";
 import { flushBotsPageBeforeLeaving } from "./page-sync";
 import { useBotsRestoring } from "./use-song-restoring";
-import { botsRestoreKey } from "./startup-view";
+import { botsRestoreKey, restoredBotsChat } from "./startup-view";
 import { useBotsKnowledgeReviews } from "./knowledge-reviews";
 import { RetainedPanel } from "@/components/retained-panel";
 import {
@@ -368,7 +368,9 @@ function DotsScreenContent() {
   const profileHostId =
     profileHost?.dotId === selectedDot?.id
       ? (profileHost?.serverId ?? null)
-      : (selectedDot?.modelBinding?.serverId ?? selectedDot?.profileBinding?.serverId ?? null);
+      : (resolveDotComputerServerId(selectedDot, snapshot.data.chats, snapshot.data.runsOn) ??
+        selectedDot?.profileBinding?.serverId ??
+        null);
   const selectProfileHost = useCallback(
     (serverId: string) => {
       if (!selectedDot) return;
@@ -450,6 +452,10 @@ function DotsScreenContent() {
       tab: "dots",
       selectedDotId: selection.dotId,
       selectedPageId: null,
+      lastChatByDot: {
+        ...(data.lastChatByDot ?? {}),
+        [selection.dotId]: selection.draftId,
+      },
     }));
   }, []);
   const startComposerIsCurrent = useCallback((dotId: string) => {
@@ -473,6 +479,14 @@ function DotsScreenContent() {
       )
         return;
       selectConversation({ dotId, draftId, ...destination, target: destination.target });
+      // The task text moved to the conversation's composer; do not leave it as an unsent draft.
+      if (Object.hasOwn(data.tasks, dotId)) {
+        repository.change((current) => {
+          const tasks = { ...current.tasks };
+          delete tasks[dotId];
+          return { ...current, tasks };
+        });
+      }
     },
     [selectConversation, startComposerIsCurrent],
   );
@@ -483,6 +497,21 @@ function DotsScreenContent() {
     conversationsRef.current = next;
     setConversations(next);
   }, []);
+  const rememberClosedChat = useCallback((dotId: string) => {
+    if (repository.getSnapshot().data.lastChatByDot?.[dotId] === null) return;
+    repository.change((data) => ({
+      ...data,
+      lastChatByDot: { ...(data.lastChatByDot ?? {}), [dotId]: null },
+    }));
+  }, []);
+  /** New chat: show the empty composer now and remember it as where this Bot was left. */
+  const startNewChat = useCallback(
+    (dotId: string) => {
+      closeConversation(dotId);
+      rememberClosedChat(dotId);
+    },
+    [closeConversation, rememberClosedChat],
+  );
   const startNewConversation = useCallback(
     (dotId: string) => {
       closeConversation(dotId);
@@ -491,6 +520,7 @@ function DotsScreenContent() {
         tab: "dots",
         selectedDotId: dotId,
         selectedPageId: null,
+        lastChatByDot: { ...(data.lastChatByDot ?? {}), [dotId]: null },
       }));
     },
     [closeConversation],
@@ -538,24 +568,32 @@ function DotsScreenContent() {
     };
   }, []);
   const locationKey = JSON.stringify([params.space, params.page, params.specialist]);
+  const unavailableLocation = useRef("");
   useEffect(() => {
     if (!snapshot.ready || appliedLocation.current === locationKey) return;
-    appliedLocation.current = locationKey;
     const search = new URLSearchParams();
     if (typeof params.space === "string") search.set("space", params.space);
     if (typeof params.page === "string") search.set("page", params.page);
     if (typeof params.specialist === "string") search.set("specialist", params.specialist);
-    if (!search.toString()) return;
-    const location = readBotsLocation(`/dots?${search}`);
-    if (
-      !location ||
-      selectBotsLocation(repository.getSnapshot().data, location) === repository.getSnapshot().data
-    ) {
-      setFeedback("This Bots destination is not available on this device. DOTS_LINK_UNAVAILABLE");
+    if (!search.toString()) {
+      appliedLocation.current = locationKey;
       return;
     }
-    repository.change((data) => selectBotsLocation(data, location));
-  }, [snapshot.ready, locationKey, params.space, params.page, params.specialist]);
+    const location = readBotsLocation(`/bots?${search}`);
+    const data = snapshot.data;
+    const selected = location ? selectBotsLocation(data, location) : data;
+    if (!location || selected === data) {
+      // A Bot or Space may still be arriving from the computer's sync; try again when it lands.
+      if (unavailableLocation.current !== locationKey) {
+        unavailableLocation.current = locationKey;
+        setFeedback("This Bots destination is not available on this device. DOTS_LINK_UNAVAILABLE");
+      }
+      return;
+    }
+    appliedLocation.current = locationKey;
+    unavailableLocation.current = "";
+    repository.change(() => selected);
+  }, [snapshot.ready, snapshot.data, locationKey, params.space, params.page, params.specialist]);
   const say = useCallback((message: string) => {
     if (alive.current) setFeedback(message);
   }, []);
@@ -628,6 +666,14 @@ function DotsScreenContent() {
     },
     [],
   );
+  // A panel belongs to the Bot that opened it; switching Bot, Space or project closes it.
+  useEffect(() => {
+    if (!activePanel) return;
+    const panel = visitedPanels.find((entry) => entry.key === activePanel);
+    if (!panel) return;
+    const data = snapshot.data;
+    if (data.tab !== "dots" || panel.dotId !== data.selectedDotId) setActivePanel(null);
+  }, [activePanel, visitedPanels, snapshot.data]);
   // Dot-scoped footer owners keep the existing panels; the workspace decides the target.
   const footerActions = useMemo<BotsScopedFooterActions>(
     () => ({
@@ -788,7 +834,7 @@ function DotsScreenContent() {
       restoredConversations.current.has(dotId)
     )
       return;
-    const chat = data.chats.toReversed().find((entry) => entry.dotId === dotId);
+    const chat = restoredBotsChat(data, dotId);
     // Initial host connection must not consume this automatic restore attempt.
     if (chat?.agentId && chat.serverId && hostConnections.get(chat.serverId) !== "online") return;
     restoredConversations.current.add(dotId);
@@ -798,6 +844,7 @@ function DotsScreenContent() {
   // The notification and timeline deep link `?panel=computer&specialist=..&conversation=..` used to open
   // the standalone computer settings panel. It now opens that conversation with Bot settings at its Computer section.
   const openedPanelLocation = useRef("");
+  const reportedPanelUnavailable = useRef("");
   useEffect(() => {
     if (
       !snapshot.ready ||
@@ -808,21 +855,27 @@ function DotsScreenContent() {
       return;
     const key = JSON.stringify([params.specialist, params.conversation]);
     if (openedPanelLocation.current === key) return;
-    openedPanelLocation.current = key;
     const current = repository.getSnapshot().data;
     const chat = current.chats.find(
       (row) => row.dotId === params.specialist && row.draftId === params.conversation,
     );
     if (!chat?.serverId || !chat.agentId || !chat.workspaceId) {
-      setFeedback("This Bots conversation is unavailable on this device. DOTS_CHAT_UNAVAILABLE");
+      // The link may arrive before this computer has synced the conversation; keep waiting for it.
+      if (reportedPanelUnavailable.current !== key) {
+        reportedPanelUnavailable.current = key;
+        setFeedback("This Bots conversation is unavailable on this device. DOTS_CHAT_UNAVAILABLE");
+      }
       return;
     }
+    openedPanelLocation.current = key;
+    reportedPanelUnavailable.current = "";
     restoredConversations.current.add(chat.dotId);
     void openChat(chat)
       .then(() => requestBotSettings(chat.dotId, "computer"))
       .catch(() => say("Could not open the conversation. DOTS_CHAT_FAILED"));
   }, [
     snapshot.ready,
+    snapshot.data,
     params.panel,
     params.specialist,
     params.conversation,
@@ -960,8 +1013,7 @@ function DotsScreenContent() {
               removeChatLinks(current, (row) => row.draftId === draftId),
             ),
           close: (dotId, draftId) => {
-            if (conversationsRef.current[dotId]?.selection.draftId === draftId)
-              closeConversation(dotId);
+            if (conversationsRef.current[dotId]?.selection.draftId === draftId) startNewChat(dotId);
           },
           say,
         });
@@ -979,8 +1031,7 @@ function DotsScreenContent() {
               ),
             })),
           close: (dotId, draftId) => {
-            if (conversationsRef.current[dotId]?.selection.draftId === draftId)
-              closeConversation(dotId);
+            if (conversationsRef.current[dotId]?.selection.draftId === draftId) startNewChat(dotId);
           },
           say,
         }),
@@ -1032,9 +1083,9 @@ function DotsScreenContent() {
       knowledge: () => openPanel("knowledge"),
       connections: () => openPanel("connections"),
       // Connections live on the computer a Bot runs on; this opens that computer's page.
-      computerConnections: () => {
-        const serverId = profileHostId ?? hosts[0]?.serverId;
-        if (serverId) router.push(buildSettingsHostSectionRoute(serverId, "integrations"));
+      computerConnections: (serverId) => {
+        const target = serverId ?? profileHostId ?? hosts[0]?.serverId;
+        if (target) router.push(buildSettingsHostSectionRoute(target, "integrations"));
       },
       computer: (dotId) => {
         const target = dotId ?? repository.getSnapshot().data.selectedDotId;
@@ -1097,15 +1148,21 @@ function DotsScreenContent() {
           opening.current += 1;
           return;
         }
+        const data = repository.getSnapshot().data;
+        const remembered = data.lastChatByDot?.[dotId];
+        if (retained === undefined && remembered === null) {
+          opening.current += 1;
+          return;
+        }
         const chat = chatToOpen(
-          repository.getSnapshot().data.chats,
+          data.chats,
           dotId,
-          retained?.selection.draftId,
+          retained?.selection.draftId ?? remembered ?? undefined,
         );
         if (chat)
           void openChat(chat).catch(() => say("Could not open the conversation. DOTS_CHAT_FAILED"));
       },
-      newTask: closeConversation,
+      newTask: startNewChat,
       insertComposerText: (dotId, text) => {
         composerTextSequence.current += 1;
         setComposerTextRequest({ dotId, key: `${dotId}:${composerTextSequence.current}`, text });
@@ -1414,7 +1471,7 @@ function DotsScreenContent() {
       mobile,
       mainMenu,
       openChat,
-      closeConversation,
+      startNewChat,
       selectPreparedDraft,
       openSource,
       leaveToRoute,
@@ -1522,8 +1579,8 @@ function DotsScreenContent() {
     [conversation, conversationIsCurrent, selectConversation],
   );
   const closeSelectedConversation = useCallback(() => {
-    if (conversationIsCurrent() && conversation) closeConversation(conversation.selection.dotId);
-  }, [conversation, conversationIsCurrent, closeConversation]);
+    if (conversationIsCurrent() && conversation) startNewChat(conversation.selection.dotId);
+  }, [conversation, conversationIsCurrent, startNewChat]);
   const openConversationWorkspace = useCallback(
     (destination: NewWorkspaceConversationDestination) => {
       if (!conversationIsCurrent()) return;
@@ -1894,12 +1951,12 @@ interface VisitedBotsPanel {
 }
 const panelTitles = {
   knowledge: "Memories & research",
-  memories: "Memories & research",
-  learning: "Skills & learning",
+  memories: "Memory",
+  learning: "Skills",
   schedules: "Schedules",
   call: "Live call",
   transcript: "Room transcript",
-  connections: "Connections",
+  connections: "Apps",
   responsibilities: "Responsibilities",
 };
 interface RetainedBotsPanelProps {

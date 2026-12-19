@@ -17,13 +17,28 @@ const services = () =>
   createRemotePairDeviceServices("selected-host", client as unknown as DaemonClient);
 test("Owner invitations keep the existing account-verified authority", async () => {
   manage.mockRejectedValueOnce(new Error("OWNER_ACCOUNT_DENIED"));
-  await expect(services().owner.approve({ label: "Laptop", permissions: [] })).rejects.toThrow(
-    "OWNER_ACCOUNT_DENIED",
-  );
+  await expect(
+    services().owner.approve({ label: "Laptop", permissions: ["workspace.read"] }),
+  ).rejects.toThrow("OWNER_ACCOUNT_DENIED");
   expect(manage).toHaveBeenCalledWith({
     serverId: "selected-host",
     action: "approve",
     label: "Laptop",
+    permissions: ["workspace.read"],
+  });
+  expect(client.managePairedDevices).not.toHaveBeenCalled();
+});
+test("editing device permissions keeps the selected host authority", async () => {
+  manage.mockResolvedValueOnce({ action: "set-permissions", ok: true });
+  await services().owner.setPermissions!({
+    principalId: "device",
+    permissions: ["workspace.read"],
+  });
+  expect(manage).toHaveBeenCalledWith({
+    serverId: "selected-host",
+    action: "set-permissions",
+    principalId: "device",
+    permissions: ["workspace.read"],
   });
   expect(client.managePairedDevices).not.toHaveBeenCalled();
 });

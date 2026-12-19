@@ -350,7 +350,8 @@ export class WholeDesktopService {
     clipboardAllowed: boolean,
   ): StreamDesktopAvailability | null {
     if (screens.length === 0) return null;
-    const videoPreferences = this.nativeCaptureCapabilities()?.videoPreferences;
+    const capabilities = this.nativeCaptureCapabilities();
+    const videoPreferences = capabilities?.videoPreferences;
     return {
       available: true,
       protocol: "native",
@@ -360,14 +361,13 @@ export class WholeDesktopService {
       screens,
       ...virtualField,
       nativeHostState: hostState,
-      ...(this.nativeCaptureCapabilities()?.liveBitrateUpdate === true &&
+      ...(capabilities?.liveBitrateUpdate === true &&
       this.dependencies.native?.updateBitrate
         ? { liveBitrateUpdate: true as const }
         : {}),
       ...(clipboardAllowed && this.ownerClipboardSupported(kind) ? { nativeClipboard: true } : {}),
       systemAudio: true,
-      ...(this.nativeCaptureCapabilities()?.directInput === true &&
-      this.dependencies.native?.grantDirectInput
+      ...(capabilities?.directInput === true && this.dependencies.native?.grantDirectInput
         ? { directInput: true as const }
         : {}),
       quality: {
@@ -408,10 +408,14 @@ export class WholeDesktopService {
     const screens = this.dependencies.native?.listDesktopScreens() ?? [];
     const hostState = nativeHostState(this.dependencies.native?.hasEngine?.(), screens.length);
     const native = this.nativeAvailability(kind, screens, hostState, virtualField, canManage);
-    if (native)
-      return nativeAllowed?.() === false
-        ? { available: false, protocol: null, reason: "access-denied", nativeHostState: hostState }
-        : native;
+    if (native) {
+      if (nativeAllowed?.() === false)
+        return { available: false, protocol: null, reason: "access-denied", nativeHostState: hostState };
+      // Warm short-lived relay credentials while the chooser renders status so
+      // opening a screen does not wait for the TURN lookup.
+      if (this.dependencies.nativeIceServers) void this.relayIceServers();
+      return native;
+    }
     return this.legacyAvailability(hostState, virtualField);
   }
 

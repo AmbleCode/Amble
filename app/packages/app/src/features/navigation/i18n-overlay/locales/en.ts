@@ -21,6 +21,7 @@ import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
 import { ambleCloudResources } from "@/i18n/resources/amble-cloud";
 import { executionLocationResources } from "@/i18n/resources/execution-location";
 import { scheduleRunOnResources } from "@/i18n/resources/schedule-run-on";
+import { setupWalkthroughResources } from "@/i18n/resources/setup-walkthrough";
 import { botsActionsResources } from "@/i18n/resources/bots-actions";
 import { helpCenterEnglish } from "@/i18n/resources/help-center";
 import { enPorted } from "@/i18n/resources/amble-ported";
@@ -37,12 +38,14 @@ import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { skillLibraryResources } from "@/i18n/resources/skill-library";
 import { mergeResources, type Widen } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
 import type { TranslationResources as PaseoResources } from "@/i18n/resources/en";
 
 export const enDelta = {
+  skillLibrary: skillLibraryResources.en,
   watchCompanion: watchCompanionResources["en"],
   voicePreview: voicePreviewResources.en,
   botsHeadings: botsHeadingsResources.en,
@@ -67,6 +70,7 @@ export const enDelta = {
   ambleCloud: ambleCloudResources["en"],
   executionLocation: executionLocationResources["en"],
   scheduleRunOn: scheduleRunOnResources["en"],
+  setupWalkthrough: setupWalkthroughResources.en,
   botsActions: botsActionsResources["en"],
   extensionDemo: extensionDemoResources["en"],
   chatShare: chatShareResources["en"],
@@ -731,6 +735,11 @@ export const enDelta = {
           context: "Ring and number: context used.",
           usage: "Ring and number: selected account usage.",
         },
+      },
+      sendBehavior: {
+        title: "Send behavior",
+        label: "Composer buttons",
+        hint: "Show the Interrupt, Steer and Queue buttons beside the composer indicator.",
       },
       chatOutline: {
         title: "Chat Navigation",

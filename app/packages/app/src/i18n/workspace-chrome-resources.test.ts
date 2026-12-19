@@ -78,9 +78,6 @@ describe("workspace chrome locale composition", () => {
     expect(translate("workspaceChrome.chrome.workspaceTools")).toBe(
       workspaceChromeResources.es.chrome.workspaceTools,
     );
-    expect(
-      translate("workspaceChrome.review.structured.summary", { reviewed: 0, total: 2 }),
-    ).toContain("0");
     expect(i18n.getFixedT("en")("workspaceChrome.panels.repository.history")).toBe("History");
     expect(i18n.getFixedT("en")("workspaceChrome.composer.placeholders.mobile")).toBe(
       "Message, @files, /commands",

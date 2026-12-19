@@ -8,6 +8,20 @@ export function latestBotsChat(data: DotsData, dotId: string): DotChat | undefin
   return data.chats.toReversed().find((entry) => entry.dotId === dotId);
 }
 
+/**
+ * The chat returning to a specialist opens: the one the person last had open for it, else its
+ * most recent saved link. Null means the person left it on the empty start composer.
+ */
+export function restoredBotsChat(data: DotsData, dotId: string): DotChat | null {
+  const remembered = data.lastChatByDot?.[dotId];
+  if (remembered === null) return null;
+  if (remembered) {
+    const saved = data.chats.find((entry) => entry.dotId === dotId && entry.draftId === remembered);
+    if (saved) return saved;
+  }
+  return latestBotsChat(data, dotId) ?? null;
+}
+
 export function botsRestoreKey(chat: Pick<DotChat, "dotId" | "draftId">): string {
   return `${chat.dotId}:${chat.draftId}`;
 }
@@ -31,7 +45,7 @@ export function resolveBotsStartup(input: {
   if (data.tab !== "dots" || !data.selectedDotId || data.selectedPageId) return "intro";
   if (conversation) return "conversation";
   if (conversation === null) return "intro";
-  const chat = latestBotsChat(data, data.selectedDotId);
+  const chat = restoredBotsChat(data, data.selectedDotId);
   if (!chat || input.settled.has(botsRestoreKey(chat))) return "intro";
   if (chat.agentId && chat.serverId) {
     const status = input.hostStatus(chat.serverId);
@@ -49,6 +63,6 @@ export function isRestoringSavedBots(
 ): boolean {
   const dotId = input.data.selectedDotId;
   if (!input.ready || !dotId || input.data.selectedPageId) return false;
-  if (!latestBotsChat(input.data, dotId)) return false;
+  if (!restoredBotsChat(input.data, dotId)) return false;
   return resolveBotsStartup({ ...input, conversation: input.conversations[dotId] }) === "pending";
 }

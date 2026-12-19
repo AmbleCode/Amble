@@ -4,6 +4,7 @@ import {
   isPaidTier,
   isTierId,
   limitsForTier,
+  normalizeTierId,
   type TierId,
   type TierLimits,
 } from "../../account-billing/entitlements/tier-limits.js";
@@ -12,7 +13,7 @@ import {
 // This schema is never accepted on the encrypted preview or agent transports.
 export const PreviewEntitlementSchema = z
   .object({
-    tier: z.enum(["free", "premium", "business", "ai"]),
+    tier: z.enum(["free", "premium", "business", "ai", "pro"]),
     expiresAt: z.string().datetime({ offset: true }),
     membershipExpiresAt: z.string().datetime({ offset: true }).nullable(),
   })
@@ -80,15 +81,17 @@ export class PreviewEntitlement {
       const lease = Date.parse(parsed.data.expiresAt);
       const membership =
         parsed.data.membershipExpiresAt === null ? 0 : Date.parse(parsed.data.membershipExpiresAt);
+      const tierId = normalizeTierId(parsed.data.tier);
       // ADR 0142: the service issues ten-minute leases (90 seconds from a previous service).
       // The bound must match the desktop adapter's, or every current lease reads as Free.
       if (
-        isPaidTier(parsed.data.tier) &&
+        tierId &&
+        isPaidTier(tierId) &&
         lease > this.now() &&
         lease <= this.now() + ACCOUNT_LEASE_MAX_AHEAD_MS
       ) {
         until = Math.min(lease, membership);
-        tier = parsed.data.tier;
+        tier = tierId;
         membershipUntil = membership;
       }
     }

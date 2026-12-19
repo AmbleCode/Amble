@@ -134,16 +134,27 @@ const summary = ({
   expiresAt,
 });
 /**
- * Ask-first, unless the Owner turned it off. A tool recognized as paying, deleting, sending,
- * sharing, posting or changing a credential asks whatever that switch says (owner decision
- * 2026-11-25). The classifier only adds asking.
+ * A read by default: the server marks the tool read-only and its name reads as a read.
+ * Both, so a misleading annotation on a write tool never makes it silent. Reads run without
+ * asking (the common connector default); writes, sends, deletes and credential changes still ask.
+ */
+const readsWithoutAsking = (tool: { name?: string; readOnlyHint?: boolean }) =>
+  tool.readOnlyHint === true && tool.name !== undefined && isBotsReadActionName(tool.name);
+
+/**
+ * Ask-first unless the Owner reviewed the tool or it is a read. A tool recognized as paying,
+ * deleting, sending, sharing, posting or changing a credential asks whatever the switch says
+ * (owner decision 2026-11-25). The classifier only adds asking.
  */
 const needsApproval = (tool: {
   name?: string;
+  readOnlyHint?: boolean;
   requiresApproval: boolean;
   approvalReviewed?: boolean;
 }) => {
   const kind = tool.name ? classifyBotsActionKind(tool.name) : "other";
+  const defaultAsk =
+    tool.approvalReviewed === true ? tool.requiresApproval : !readsWithoutAsking(tool);
   const gated =
     evaluateBotApproval({
       surface: "connection",
@@ -151,13 +162,32 @@ const needsApproval = (tool: {
       host: null,
       deniedByPolicy: false,
       standing: null,
-      defaultAsk: tool.requiresApproval || tool.approvalReviewed !== true,
+      defaultAsk,
       ownerCanAnswer: true,
       standingAvailable: true,
     }).outcome !== "allow";
   // A credential an app's own tool rotates asks like the other kinds, even when Ask-first is off.
   return gated || kind === "credential_change";
 };
+/**
+ * The effective Ask-first answer for one connection tool. Unattended monitoring/memory keeps the
+ * stricter rule: even a default read only runs there after explicit Owner review.
+ */
+function requiresApprovalFor(
+  tool: {
+    name?: string;
+    readOnlyHint?: boolean;
+    requiresApproval: boolean;
+    approvalReviewed?: boolean;
+  },
+  asks: boolean,
+  monitor = false,
+  resource = false,
+): boolean {
+  return (
+    asks || (!resource && (needsApproval(tool) || (monitor && tool.approvalReviewed !== true)))
+  );
+}
 const catalogView = ({ dotId: _dot, tools, ...catalog }: StoredCatalog) => ({
   ...catalog,
   tools: tools.map(({ inputSchema: _schema, approvalReviewed: _reviewed, ...tool }) => ({
@@ -221,13 +251,14 @@ function discoveredCatalogTools(
       bytes += Buffer.byteLength(inputSchema);
       const prior = previous?.tools.find((row) => row.name === item.name);
       const readOnlyHint = item.annotations?.readOnlyHint === true;
+      const readOnlyDefault = readOnlyHint && isBotsReadActionName(item.name);
       tools.push({
         name: item.name,
         title,
         description,
         readOnlyHint,
         enabled: prior?.enabled ?? true,
-        requiresApproval: prior?.requiresApproval ?? true,
+        requiresApproval: prior?.requiresApproval ?? !readOnlyDefault,
         approvalReviewed: prior?.approvalReviewed === true,
         inputSchema,
       });
@@ -740,8 +771,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     });
   }
   /**
-   * An enabled resource, or a tool the server marks read-only, whose name reads as a read, and for
-   * which the Owner turned Ask first off. All three, so a server's own claim is never enough.
+   * An enabled resource, or a tool the server marks read-only, whose name reads as a read, and
+   * that the Owner explicitly reviewed with Ask first off. All four, so a server's own claim is
+   * never enough and an unreviewed read is never used for unattended monitoring or memory.
    */
   private assertUnattendedRead(
     state: BotsConnectionsState,
@@ -752,7 +784,12 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     const tool = this.catalog(state, source.target, source.serverName).tools.find(
       (row) => row.name === name,
     );
-    if (!tool?.readOnlyHint || !isBotsReadActionName(name) || needsApproval(tool))
+    if (
+      !tool?.readOnlyHint ||
+      !isBotsReadActionName(name) ||
+      tool.approvalReviewed !== true ||
+      needsApproval(tool)
+    )
       fail("SONG_CONNECTIONS_DENIED");
   }
   /** ADR-0349: one mediated read of a reviewed operation, rechecked before and after the call. */
@@ -1479,6 +1516,12 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           inputSchema: '{"type":"object","additionalProperties":false}',
         }
       : catalog.tools.find((entry) => entry.name === row.toolName);
+    const requiresApproval = requiresApprovalFor(
+      tool,
+      asks,
+      Boolean(access.monitor) || row.monitorEffect !== undefined,
+      row.resourceUri !== undefined,
+    );
     if (
       binding.revision !== row.bindingRevision ||
       binding.pageBindingRevision !== row.pageBindingRevision ||
@@ -1488,7 +1531,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       catalog.revision !== row.catalogRevision ||
       !catalog.enabled ||
       !tool?.enabled ||
-      (asks || (row.resourceUri ? false : needsApproval(tool))) !== row.requiresApproval ||
+      requiresApproval !== row.requiresApproval ||
       tool.inputSchema !== row.inputSchema ||
       current.revision !== row.configRevision ||
       catalog.configRevision !== row.configRevision
@@ -2601,6 +2644,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     state: BotsConnectionsState,
     request: Extract<SongConnectionsRequest, { action: "prepare_action" | "prepare_resource" }>,
     asks: boolean,
+    monitor = false,
   ) {
     const catalog = this.catalog(state, request.target, request.serverName);
     const selected = this.config(state, request.serverName);
@@ -2614,7 +2658,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         }
       : catalog.tools.find((row) => row.name === toolName);
     if (!catalog.enabled || !tool?.enabled) fail("SONG_CONNECTIONS_DENIED");
-    const requiresApproval = asks || (resourceUri ? false : needsApproval(tool));
+    // Unattended monitoring keeps the stricter rule: even a read only runs there after explicit
+    // Owner review; the ordinary conversation path lets default reads run without asking.
+    const requiresApproval = requiresApprovalFor(tool, asks, monitor, resourceUri !== undefined);
     if (
       catalog.revision !== request.expectedCatalogRevision ||
       selected.revision !== request.expectedConfigRevision ||
@@ -2717,7 +2763,12 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     const binding = await this.usable(access, state, request.target, signal);
     await this.assertServerAllowed(access.ownerId, request.serverName);
     const { catalog, selected, resourceUri, toolName, tool, requiresApproval, args } =
-      this.preparationInput(state, request, await this.asks(access.ownerId, request.target.dotId));
+      this.preparationInput(
+        state,
+        request,
+        await this.asks(access.ownerId, request.target.dotId),
+        Boolean(access.monitor),
+      );
     const source = await this.monitorSource(
       access,
       state,

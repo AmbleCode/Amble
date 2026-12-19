@@ -44,6 +44,8 @@ import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { scheduleRunOnResources } from "./schedule-run-on";
+import { setupWalkthroughResources } from "./setup-walkthrough";
+import { skillLibraryResources } from "./skill-library";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 import { credentialPoolResources } from "./credential-pool";
@@ -137,6 +139,8 @@ const ukBase = {
   botCurator: botsHermesResources["uk"].curator,
   botImport: botsHermesResources["uk"].import,
   scheduleRunOn: scheduleRunOnResources["uk"],
+  setupWalkthrough: setupWalkthroughResources["uk"],
+  skillLibrary: skillLibraryResources.uk,
   botsActions: botsActionsResources["uk"],
   publicLinks: publicLinkResources["uk"],
   agUiSettings: agUiSettingsResources["uk"],
@@ -1075,6 +1079,8 @@ const ukBase = {
     },
     errors: {
       failedToSend: "Не вдалося надіслати повідомлення",
+      remoteAccountNeedsManagement:
+        "Щоб користуватися цим обліковим записом на цьому комп’ютері, пристрою потрібне керування хостом. Дозвольте його в Amble: Налаштування > Пристрої.",
       failedToCreateAgent: "Не вдалося створити агента",
       noHostSelected: "Хост не вибрано",
       initialPromptRequired: "Потрібен початковий промпт",
@@ -5493,6 +5499,11 @@ const ukBase = {
           context: "Кільце й число: використаний контекст.",
           usage: "Кільце й число: вибраний показник використання облікового запису.",
         },
+      },
+      sendBehavior: {
+        title: "Поведінка надсилання",
+        label: "Кнопки поля введення",
+        hint: "Показувати кнопки «Перервати», «Скерувати» та «У чергу» поруч з індикатором поля введення.",
       },
       terminal: {
         title: "Термінал",

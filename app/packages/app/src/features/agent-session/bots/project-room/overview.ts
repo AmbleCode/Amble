@@ -22,12 +22,14 @@ export function shownOverviewDestination(input: {
   conversationKey: string | null;
   tab: DotsData["tab"];
   roomHasConversation: boolean;
+  /** A Bot (or its start composer) is selected on first mount and was not explicitly left for overview. */
+  selectedBot?: boolean;
 }): BotsOverviewDestination {
   const { saved } = input;
   if (
     input.restoring ||
     saved.conversationKey !== input.conversationKey ||
-    (!saved.explicit && input.tab === "spaces") ||
+    (!saved.explicit && (input.tab === "spaces" || input.selectedBot)) ||
     (saved.destination === "room" && input.roomHasConversation)
   )
     return null;

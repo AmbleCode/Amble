@@ -59,7 +59,10 @@ const TokensSchema = z.object({
 });
 
 const PlanSchema = z.object({
-  tier: z.enum(["free", "premium", "business", "ai"]),
+  // COMPAT(proTierId): Amble Pro travels as `ai`; newer services may send `pro`.
+  tier: z
+    .enum(["free", "premium", "business", "ai", "pro"])
+    .transform((tier): HostAccountTier => (tier === "pro" ? "ai" : tier)),
   // The tier's concurrent host capacity. It replaces the retired one-active-server
   // literal `1`; each host of an account holds its own lease.
   serverLimit: z.number().int().min(1),

@@ -65,6 +65,7 @@ import { chordsMemoryScopeKey } from "../features/agent-session/bots/memory-bind
 import { headlessBrowserFromEnvironment } from "./browser-tools/headless-host.js";
 import { assertBotsResponsibilityToolDispatch } from "../features/agent-session/bots/responsibilities/index.js";
 import { createBotRunTargetService } from "../features/agent-session/bots/run-target/index.js";
+import { extendBotsSessionServices } from "../features/agent-session/bots/session/index.js";
 import { createHarnessExperimentService } from "../features/providers/harness-experiments/index.js";
 import { createIntegrationContextService } from "../features/connections/integration-context/index.js";
 import { createServiceConnectionToolPort } from "../features/connections/service-connections/index.js";
@@ -1381,6 +1382,14 @@ export async function createPaseoDaemon(
     undefined,
     buildInvitationOffer,
   );
+  remoteOwner.access.onPermissionsChanged((principalId, permissions, removed) => {
+    if (removed) {
+      downloadTokenStore.revokeForPrincipal(principalId);
+      harnessExperiments.revokePrincipal(principalId);
+      streamRelayHost?.revokeDevice(principalId);
+    }
+    wsServer?.updatePrincipalPermissions(principalId, permissions);
+  });
   if (pairings.pendingAccountSweep())
     logger.warn({ code: "ACCOUNT_DEVICE_REMOVAL_INCOMPLETE" }, "Account devices remain refused");
   // Switching the bound owner account revokes owners enrolled under the previous account.
@@ -3021,6 +3030,7 @@ export async function createPaseoDaemon(
           entries: managerResourcePorts.entries,
           unavailableReason: (provider) =>
             agentManager.managerCoordinatorUnavailableReason(provider),
+          remote: () => managerPeer !== undefined,
         }),
       connectors: integrationContextService,
       connectionGeneration: (provider) =>
@@ -4072,11 +4082,12 @@ export async function createPaseoDaemon(
             await a2aService?.start();
             await slackAgentService?.start();
             wsServer.setSongPages(botsPagesHost);
-            wsServer.setSongCapabilities({
-              ...botsCapabilities,
-              agUi: agUiHost,
-              ...eventTriggerCapability(scheduleWebhooks, scheduleService),
-            });
+            wsServer.setSongCapabilities(
+              extendBotsSessionServices(botsCapabilities, {
+                agUi: agUiHost,
+                ...eventTriggerCapability(scheduleWebhooks, scheduleService),
+              }),
+            );
             wsServer.setLocalPublish(localPublish);
             if (workspaceManagement) wsServer.setWorkspaceManagement(workspaceManagement);
             wsServer.setMcpOauth(mcpOauth);

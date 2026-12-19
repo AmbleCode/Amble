@@ -376,7 +376,7 @@ test.each([1440, 390])(
       expect(observed.prepare).not.toHaveBeenCalled();
       expect(container.textContent).not.toContain("Conversation header action");
       await page.getByRole("button", { name: "Send prepared draft", exact: true }).click();
-      expect(observed.prepare).toHaveBeenCalledExactlyOnceWith("saved-draft", "/dots");
+      expect(observed.prepare).toHaveBeenCalledExactlyOnceWith("saved-draft", "/bots");
       await expect
         .element(page.getByText("host/workspace/draft/main", { exact: true }))
         .toBeVisible();

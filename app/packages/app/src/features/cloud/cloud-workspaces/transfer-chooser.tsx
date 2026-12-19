@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { getAccountSessionGeneration } from "@/features/account-billing/account/session/index";
+import { useWithoutBotsHome } from "@/features/agent-session/bots/home-project/index";
 import { useHostFeature } from "@/runtime/host-features";
 import {
   useHosts,
@@ -87,10 +88,11 @@ export function CloudTransferChooser({
   const hostIds = useMemo(() => hosts.map((host) => host.serverId), [hosts]);
   const statuses = useHostRuntimeConnectionStatuses(hostIds);
   const structure = useWorkspaceStructure(hostIds);
+  const visibleProjects = useWithoutBotsHome(structure.projects);
   const [source, setSource] = useState<SourceChoice | null>(null);
   const choices = useMemo(
-    () => sourceChoices(structure, hosts, statuses),
-    [structure, hosts, statuses],
+    () => sourceChoices({ ...structure, projects: visibleProjects }, hosts, statuses),
+    [structure, visibleProjects, hosts, statuses],
   );
   return (
     <View style={styles.form}>

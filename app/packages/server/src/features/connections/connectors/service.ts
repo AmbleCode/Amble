@@ -1,6 +1,7 @@
 import type { McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
 import { CONNECTOR_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import type {
+  ConnectorAccess,
   ConnectorAccountSummary,
   ConnectorAgentApp,
   ConnectorAuthKind,
@@ -9,10 +10,18 @@ import type {
   ConnectorToolSummary,
 } from "@getpaseo/protocol/connectors";
 import type { McpRegistryWrite, McpRegistryWriteResult } from "../../mcp/mcp-servers/index.js";
-import type { McpOauthService, McpOauthStatus } from "../../mcp/mcp-oauth/index.js";
+import type {
+  McpOauthService,
+  McpOauthStartInput,
+  McpOauthStatus,
+} from "../../mcp/mcp-oauth/index.js";
 import { guardedFetch } from "../../mcp/mcp-oauth/index.js";
 import {
   CONNECTORS,
+  connectorAccessModes,
+  connectorEndpointUrl,
+  connectorReadOnlyVariant,
+  connectorScopes,
   findConnector,
   isConnectorAddress,
   isConnectorListed,
@@ -56,7 +65,8 @@ export interface ConnectorsServiceDeps {
   accounts: ConnectorAccountStore;
   registry: ConnectorsRegistryPort;
   /** Absent when the host cannot sign in to remote servers; OAuth connectors then fail closed. */
-  oauth?: Pick<McpOauthService, "start" | "status" | "disconnect" | "authorizationHeader">;
+  oauth?: Pick<McpOauthService, "start" | "status" | "disconnect" | "authorizationHeader"> &
+    Partial<Pick<McpOauthService, "storedClient">>;
   /** Injected in tests. The default is the ADR-0150 guarded fetch (https, pinned address). */
   fetch?: ConnectorsFetch;
   now?: () => number;
@@ -71,6 +81,7 @@ export interface ConnectorConnectInput {
   key?: string;
   clientId?: string;
   clientSecret?: string;
+  access?: ConnectorAccess;
 }
 
 export interface ConnectorActionResult {
@@ -124,7 +135,10 @@ export class ConnectorsService {
     for (const definition of CONNECTORS) {
       const record = records[definition.id] ?? null;
       if (!isConnectorListed(definition.id) && !holdsConnection(record)) continue;
-      rows.push({ definition, account: await this.summary(definition, record) });
+      rows.push({
+        definition: { ...definition, accessModes: connectorAccessModes(definition) },
+        account: await this.summary(definition, record),
+      });
     }
     return rows;
   }
@@ -233,16 +247,20 @@ export class ConnectorsService {
 
   async connect(input: ConnectorConnectInput): Promise<ConnectorActionResult> {
     const definition = this.definition(input.connectorId);
+    const previous = await this.deps.accounts.get(definition.id);
     // A hidden app takes no new connection; a saved one can still sign in or replace its key.
-    if (
-      !isConnectorListed(definition.id) &&
-      !holdsConnection(await this.deps.accounts.get(definition.id))
-    )
+    if (!isConnectorListed(definition.id) && !holdsConnection(previous))
       throw new ConnectorsError(codes.UNAVAILABLE);
     this.assertExecutable(definition);
-    if (input.key !== undefined) return this.connectWithKey(definition, input.key);
+    const access = input.access ?? "read-write";
+    if (access === "read-only" && !connectorReadOnlyVariant(definition))
+      throw new ConnectorsError(codes.READ_ONLY_UNSUPPORTED);
+    if (input.key !== undefined) return this.connectWithKey(definition, input.key, access);
+    // Changing a saved key connection's access reuses the host-held key; nothing is returned.
+    if (input.access !== undefined && previous?.key)
+      return this.connectWithKey(definition, previous.key, access);
     if (!definition.authKinds.includes("oauth2")) throw new ConnectorsError(codes.KEY_REQUIRED);
-    return this.connectWithOauth(definition, input);
+    return this.connectWithOauth(definition, input, access);
   }
 
   async test(connectorId: string): Promise<ConnectorActionResult> {
@@ -392,29 +410,38 @@ export class ConnectorsService {
   private async connectWithOauth(
     definition: ConnectorDefinition,
     input: ConnectorConnectInput,
+    access: ConnectorAccess,
   ): Promise<ConnectorActionResult> {
     const oauth = this.deps.oauth;
     if (!oauth) throw new ConnectorsError(codes.OAUTH_UNAVAILABLE);
-    if (definition.requiresOwnOAuthClient && !input.clientId)
-      throw new ConnectorsError(codes.OAUTH_CLIENT_REQUIRED);
-    if (definition.endpoint.kind !== "mcp") throw new ConnectorsError(codes.UNAVAILABLE);
+    const serverUrl = connectorEndpointUrl(definition, access);
+    if (serverUrl === null) throw new ConnectorsError(codes.UNAVAILABLE);
+    const scopes = connectorScopes(definition, access);
     const name = managedServerName(definition.id);
     const previous = await this.deps.accounts.get(definition.id);
-    this.ensureManagedServer(definition, name);
+    let client: McpOauthStartInput["client"] | null = null;
+    if (input.clientId) {
+      client = {
+        clientId: input.clientId,
+        ...(input.clientSecret ? { clientSecret: input.clientSecret } : {}),
+      };
+    } else if (previous) {
+      client = (await oauth.storedClient?.(name).catch(() => null)) ?? null;
+    }
+    if (definition.requiresOwnOAuthClient && !client)
+      throw new ConnectorsError(codes.OAUTH_CLIENT_REQUIRED);
+    // A different access mode asks for a different grant; never keep a broader saved token.
+    if (previous && (previous.access ?? "read-write") !== access) {
+      await oauth.disconnect(name);
+    }
+    this.ensureManagedServer(definition, name, undefined, undefined, access);
     let status: McpOauthStatus;
     try {
       status = await oauth.start({
         name,
-        serverUrl: definition.endpoint.url,
-        ...(definition.scopes.length ? { scope: definition.scopes.join(" ") } : {}),
-        ...(input.clientId
-          ? {
-              client: {
-                clientId: input.clientId,
-                ...(input.clientSecret ? { clientSecret: input.clientSecret } : {}),
-              },
-            }
-          : {}),
+        serverUrl,
+        ...(scopes.length ? { scope: scopes.join(" ") } : {}),
+        ...(client ? { client } : {}),
       });
     } catch (error) {
       if (!previous?.managedServerName) this.deps.registry.write({ removeServers: [name] });
@@ -427,6 +454,7 @@ export class ConnectorsService {
       connectedAt: this.now(),
       verified: status.state === "connected",
       managedServerName: name,
+      access,
     };
     await this.deps.accounts.set(record);
     return {
@@ -439,6 +467,7 @@ export class ConnectorsService {
   private async connectWithKey(
     definition: ConnectorDefinition,
     key: string,
+    access: ConnectorAccess,
   ): Promise<ConnectorActionResult> {
     const trimmed = key.trim();
     if (!trimmed) throw new ConnectorsError(codes.KEY_REQUIRED);
@@ -461,8 +490,9 @@ export class ConnectorsService {
       verified: false,
       managedServerName: name,
       key: trimmed,
+      access,
     };
-    this.ensureManagedServer(definition, name, record.key, record.authKind);
+    this.ensureManagedServer(definition, name, record.key, record.authKind, access);
     await this.deps.accounts.set(record);
     return { account: await this.summary(definition, record), ok: true };
   }
@@ -476,8 +506,11 @@ export class ConnectorsService {
     name: string,
     key?: string,
     authKind?: ConnectorAuthKind,
+    access: ConnectorAccess = "read-write",
   ): void {
     if (definition.endpoint.kind !== "mcp") throw new ConnectorsError(codes.UNAVAILABLE);
+    const serverUrl = connectorEndpointUrl(definition, access);
+    if (serverUrl === null) throw new ConnectorsError(codes.UNAVAILABLE);
     const registry = this.deps.registry.read();
     const existing = registry[name];
     if (existing) {
@@ -495,7 +528,7 @@ export class ConnectorsService {
       servers: {
         [name]: {
           type: definition.endpoint.transport,
-          url: definition.endpoint.url,
+          url: serverUrl,
           ...(resolvedHeaders ? { headers: resolvedHeaders } : {}),
           alwaysLoad: false,
         },
@@ -580,6 +613,7 @@ export class ConnectorsService {
       ...(record.authKind ? { authKind: record.authKind } : {}),
       ...(record.connectedAt ? { connectedAt: record.connectedAt } : {}),
       ...(record.lastTestedAt ? { lastTestedAt: record.lastTestedAt } : {}),
+      ...(record.access ? { access: record.access } : {}),
       verified,
       keySaved: Boolean(record.key),
       managedServer: Boolean(record.managedServerName),

@@ -13,10 +13,9 @@ import {
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { DropdownTrigger } from "@/components/ui/dropdown-trigger";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
-import { SettingsCard, SettingsSelect } from "@/components/settings";
+import { SettingsCard, SettingsSelect, SettingsSwitch } from "@/components/settings";
 import { ThemePicker } from "@/appearance/theme-picker";
 import { AgentTelemetrySetting } from "@/features/agent-session/agent-telemetry";
-import { Button } from "@/components/ui/button";
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
 import {
   buildFontFamilyOptions,
@@ -36,7 +35,6 @@ import {
   MIN_CONTENT_FONT_SIZE,
   MIN_UI_BASE_FONT_SIZE,
   parseClampedFontSize,
-  sanitizeFontFamily,
   useAppSettings,
   type AppSettings,
   type ComposerIndicatorMode,
@@ -70,45 +68,32 @@ function sizeDraftToOverride(value: string): number | undefined {
 }
 
 // ---------------------------------------------------------------------------
-// Fonts: family text fields + numeric size fields (commit on blur/submit)
+// Fonts: family dropdowns and numeric size fields (commit on blur/submit)
 // ---------------------------------------------------------------------------
 
 interface FontFamilyRowProps {
   title: string;
   hint: string;
-  accessibilityLabel: string;
   placeholder: string;
   value: string;
-  draft: string;
   withBorder: boolean;
-  onChangeDraft: (value: string) => void;
-  onCommit: (value: string) => string;
-  /** Offers the common families for this kind as a picker above the free-text field. */
-  kind?: FontFamilyKind;
-  systemLabel?: string;
+  onCommit: (value: string) => void;
+  kind: FontFamilyKind;
+  systemLabel: string;
 }
 
 function FontFamilyRow({
   title,
   hint,
-  accessibilityLabel,
   placeholder,
   value,
-  draft,
   withBorder,
-  onChangeDraft,
   onCommit,
   kind,
-  systemLabel = "",
+  systemLabel,
 }: FontFamilyRowProps) {
-  const inputRef = useRef<EditingTextInputHandle>(null);
-  const handleCommit = useCallback(() => {
-    const committed = onCommit(draft);
-    inputRef.current?.replaceText(committed);
-  }, [draft, onCommit]);
-
-  const familyOptions = useMemo<FontFamilyOption[]>(
-    () => (kind ? buildFontFamilyOptions(kind, systemLabel) : []),
+  const familyOptions = useMemo(
+    () => buildFontFamilyOptions(kind, systemLabel),
     [kind, systemLabel],
   );
   const pickerOptions = useMemo<SelectFieldOption<FontFamilyOption>[]>(
@@ -122,16 +107,14 @@ function FontFamilyRow({
   );
   const selectedOptionId = matchFontFamilyOptionId(familyOptions, value);
   const selectedDisplay = useMemo(
-    () => (kind ? { label: resolveFontFamilyLabel(familyOptions, value) || systemLabel } : null),
-    [familyOptions, kind, systemLabel, value],
+    () => ({ label: resolveFontFamilyLabel(familyOptions, value) || systemLabel }),
+    [familyOptions, systemLabel, value],
   );
   const handlePick = useCallback(
     (option: FontFamilyOption) => {
-      onChangeDraft(option.value);
-      const committed = onCommit(option.value);
-      inputRef.current?.replaceText(committed);
+      onCommit(option.value);
     },
-    [onChangeDraft, onCommit],
+    [onCommit],
   );
   const renderPreview = useCallback(
     ({
@@ -158,14 +141,6 @@ function FontFamilyRow({
     [],
   );
 
-  // Resync from the committed value when it changes elsewhere.
-  useEffect(() => {
-    onChangeDraft(value);
-    inputRef.current?.replaceText(value);
-    // Only resync on external value changes, not on local keystrokes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
-
   return (
     <View style={withBorder ? styles.rowWithBorder : settingsStyles.row}>
       <View style={settingsStyles.rowContent}>
@@ -173,35 +148,19 @@ function FontFamilyRow({
         <Text style={settingsStyles.rowHint}>{hint}</Text>
       </View>
       <View style={styles.fontFamilyControls}>
-        {kind ? (
-          <SelectField
-            label={title}
-            value={pickerOptions.find((option) => option.id === selectedOptionId)?.value ?? null}
-            selectedDisplay={selectedDisplay}
-            options={pickerOptions}
-            onChange={handlePick}
-            placeholder={placeholder}
-            emptyText={placeholder}
-            getValueKey={(option) => option.id}
-            renderOption={renderPreview}
-            searchable
-            size="sm"
-            testID={`font-family-picker-${kind}`}
-          />
-        ) : null}
-        <TextInput
-          ref={inputRef}
-          initialValue={draft}
-          onChangeText={onChangeDraft}
-          onBlur={handleCommit}
-          onSubmitEditing={handleCommit}
+        <SelectField
+          label={title}
+          value={pickerOptions.find((option) => option.id === selectedOptionId)?.value ?? null}
+          selectedDisplay={selectedDisplay}
+          options={pickerOptions}
+          onChange={handlePick}
           placeholder={placeholder}
-          placeholderTextColor={styles.placeholderColor.color}
-          autoCapitalize="none"
-          autoCorrect={false}
-          spellCheck={false}
-          style={styles.fontFamilyInput}
-          accessibilityLabel={accessibilityLabel}
+          emptyText={placeholder}
+          getValueKey={(option) => option.id}
+          renderOption={renderPreview}
+          searchable
+          size="sm"
+          testID={`font-family-picker-${kind}`}
         />
       </View>
     </View>
@@ -305,8 +264,8 @@ function ContentWidthRow({
   const { t } = useTranslation();
 
   return (
-    <View style={styles.contentWidthRow}>
-      <View>
+    <View style={settingsStyles.row}>
+      <View style={settingsStyles.rowContent}>
         <Text style={settingsStyles.rowTitle}>{t("settings.appearance.layout.contentWidth")}</Text>
         <Text style={settingsStyles.rowHint}>
           {typeof value === "number"
@@ -316,6 +275,8 @@ function ContentWidthRow({
       </View>
       <SegmentedControl<ContentWidthPreset>
         testID="content-width-options"
+        wrap
+        style={styles.contentWidthOptions}
         value={typeof value === "number" ? null : value}
         onValueChange={onChange}
         options={[
@@ -407,8 +368,6 @@ export function AppearanceSection() {
   const uiFontPlaceholder = resolveDefaultStackPlaceholder(t, DEFAULT_UI_FONT_STACK);
   const monoFontPlaceholder = resolveDefaultStackPlaceholder(t, DEFAULT_MONO_FONT_STACK);
 
-  const [uiFontDraft, setUiFontDraft] = useState(settings.uiFontFamily);
-  const [monoFontDraft, setMonoFontDraft] = useState(settings.monoFontFamily);
   const [uiBaseSizeDraft, setUiBaseSizeDraft] = useState(String(settings.uiBaseFontSize));
   const [contentSizeDraft, setContentSizeDraft] = useState(String(settings.contentFontSize));
   const [codeSizeDraft, setCodeSizeDraft] = useState(String(settings.codeFontSize));
@@ -430,6 +389,12 @@ export function AppearanceSection() {
     },
     [updateSettings],
   );
+  const handleShowSendBehaviorControlsChange = useCallback(
+    (showSendBehaviorControls: boolean) => {
+      void updateSettings({ showSendBehaviorControls });
+    },
+    [updateSettings],
+  );
   const handleContentWidthChange = useCallback(
     (contentWidth: ContentWidthPreset) => {
       void updateSettings({ contentWidth });
@@ -445,33 +410,19 @@ export function AppearanceSection() {
   );
 
   const commitUiFontFamily = useCallback(
-    (value: string) => {
-      const sanitized = sanitizeFontFamily(value);
-      if (sanitized === null) {
-        setUiFontDraft(settings.uiFontFamily);
-        return settings.uiFontFamily;
+    (uiFontFamily: string) => {
+      if (uiFontFamily !== settings.uiFontFamily) {
+        void updateSettings({ uiFontFamily });
       }
-      setUiFontDraft(sanitized);
-      if (sanitized !== settings.uiFontFamily) {
-        void updateSettings({ uiFontFamily: sanitized });
-      }
-      return sanitized;
     },
     [settings.uiFontFamily, updateSettings],
   );
 
   const commitMonoFontFamily = useCallback(
-    (value: string) => {
-      const sanitized = sanitizeFontFamily(value);
-      if (sanitized === null) {
-        setMonoFontDraft(settings.monoFontFamily);
-        return settings.monoFontFamily;
+    (monoFontFamily: string) => {
+      if (monoFontFamily !== settings.monoFontFamily) {
+        void updateSettings({ monoFontFamily });
       }
-      setMonoFontDraft(sanitized);
-      if (sanitized !== settings.monoFontFamily) {
-        void updateSettings({ monoFontFamily: sanitized });
-      }
-      return sanitized;
     },
     [settings.monoFontFamily, updateSettings],
   );
@@ -533,10 +484,10 @@ export function AppearanceSection() {
   const previewOverrides = useMemo(
     () => ({
       contentFontSize: sizeDraftToOverride(contentSizeDraft),
-      monoFontFamily: monoFontDraft,
+      monoFontFamily: settings.monoFontFamily,
       codeFontSize: sizeDraftToOverride(codeSizeDraft),
     }),
-    [codeSizeDraft, contentSizeDraft, monoFontDraft],
+    [codeSizeDraft, contentSizeDraft, settings.monoFontFamily],
   );
 
   return (
@@ -557,6 +508,20 @@ export function AppearanceSection() {
           />
         </SettingsCard>
       </SettingsSection>
+      <SettingsSection
+        title={t("settings.appearance.sendBehavior.title")}
+        testID="settings-appearance-send-behavior"
+      >
+        <SettingsCard>
+          <SettingsSwitch
+            testID="appearance-send-behavior-controls"
+            label={t("settings.appearance.sendBehavior.label")}
+            hint={t("settings.appearance.sendBehavior.hint")}
+            value={settings.showSendBehaviorControls}
+            onValueChange={handleShowSendBehaviorControlsChange}
+          />
+        </SettingsCard>
+      </SettingsSection>
       <SettingsSection title={t("settings.appearance.layout.title")}>
         <View style={settingsStyles.card}>
           <ContentWidthRow value={settings.contentWidth} onChange={handleContentWidthChange} />
@@ -570,12 +535,9 @@ export function AppearanceSection() {
             <FontFamilyRow
               title={t("settings.appearance.fonts.interfaceFont")}
               hint={t("settings.appearance.fonts.interfaceFontHint")}
-              accessibilityLabel={t("settings.appearance.fonts.interfaceFontAccessibility")}
               placeholder={uiFontPlaceholder}
               value={settings.uiFontFamily}
-              draft={uiFontDraft}
               withBorder={false}
-              onChangeDraft={setUiFontDraft}
               onCommit={commitUiFontFamily}
               kind="interface"
               systemLabel={t("settings.appearance.fonts.systemDefault")}
@@ -601,12 +563,9 @@ export function AppearanceSection() {
           <FontFamilyRow
             title={t("settings.appearance.fonts.codeFont")}
             hint={t("settings.appearance.fonts.codeFontHint")}
-            accessibilityLabel={t("settings.appearance.fonts.codeFontAccessibility")}
             placeholder={monoFontPlaceholder}
             value={settings.monoFontFamily}
-            draft={monoFontDraft}
             withBorder
-            onChangeDraft={setMonoFontDraft}
             onCommit={commitMonoFontFamily}
             kind="code"
             systemLabel={t("settings.appearance.fonts.systemDefault")}
@@ -663,21 +622,6 @@ const styles = StyleSheet.create((theme) => ({
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,
   },
-  fontFamilyInput: {
-    flexGrow: 1,
-    flexShrink: 1,
-    maxWidth: 280,
-    minHeight: 36,
-    paddingVertical: theme.spacing[2],
-    paddingHorizontal: theme.spacing[3],
-    borderRadius: theme.borderRadius.md,
-    borderWidth: theme.borderWidth[1],
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface2,
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.base,
-    textAlign: "left",
-  },
   sizeField: {
     flexDirection: "row",
     alignItems: "center",
@@ -696,16 +640,12 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
     textAlign: "right",
   },
-  contentWidthRow: {
-    alignItems: "flex-start",
-    gap: theme.spacing[2],
-    padding: theme.spacing[4],
+  contentWidthOptions: {
+    maxWidth: "60%",
+    justifyContent: "flex-end",
   },
   unit: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.base,
-  },
-  placeholderColor: {
-    color: theme.colors.foregroundMuted,
   },
 }));

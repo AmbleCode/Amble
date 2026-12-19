@@ -263,7 +263,7 @@ export function HostRemoteDesktopPage({
 
   return (
     <View style={settingsStyles.section}>
-      <DesktopSettings serverId={serverId} showSummary />
+      <DesktopSettings serverId={serverId} showSummary showOpenButton={false} />
       {canManageHost ? <RemoteDesktopSection serverId={serverId} /> : null}
     </View>
   );

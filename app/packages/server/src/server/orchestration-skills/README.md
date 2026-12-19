@@ -7,6 +7,14 @@ computer roots and from `.agents/skills`, `.claude/skills`, and `.codex/skills` 
 active projects in `ProjectRegistry`, including `.github/skills` for project Copilot packages. It does not accept a client-supplied path or
 scan arbitrary directories.
 
+The shipped skill library (`app/skill-library/`, catalogued in `index.json`) is a
+separate, off-by-default set of ready-made skills. `listLibrarySkills`,
+`readLibrarySkill`, `installLibrarySkill`, `installAllLibrarySkills` and
+`removeLibrarySkill` install managed copies into the same agent folders; a folder
+Amble did not write is a conflict and is left untouched. Library skills are never
+part of the orchestration `all` selection. `skillLibrary` advertises the library
+catalog and install RPCs, whose library list uses `includeLibrary`.
+
 Catalog RPCs require `daemon.manage` in both directions. The opt-in
 `includeProjectSkills` request and `projectSkillCatalog` host feature keep older
 clients on the computer-wide response. Every project edit resolves the project ID

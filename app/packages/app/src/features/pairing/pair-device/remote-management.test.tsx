@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 import React from "react";
 import { requestAddDevice } from "./add-device-request";
+import { DEVICE_PERMISSIONS } from "@getpaseo/protocol/remote-access";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { RemotePairDeviceAccessSection } from "./remote-management";
@@ -13,7 +14,9 @@ const viewerGrants = vi.hoisted(() =>
     return null;
   }),
 );
-vi.mock("@/features/pairing/client-identity/ui", () => ({ updateSavedPairings: refreshSavedPairings }));
+vi.mock("@/features/pairing/client-identity/ui", () => ({
+  updateSavedPairings: refreshSavedPairings,
+}));
 const hostList = vi.hoisted(() => ({
   value: [
     { serverId: "remote-pc", label: "Robinson's PC" },
@@ -27,9 +30,13 @@ vi.mock("@/desktop/host", () => ({
 vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => hostList.value,
 }));
-vi.mock("@/features/remote-routes/host-remote-access-policy", () => ({ ViewerDesktopGrants: viewerGrants }));
+vi.mock("@/features/remote-routes/host-remote-access-policy", () => ({
+  ViewerDesktopGrants: viewerGrants,
+}));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
-vi.mock("@/features/remote-routes/remote-access/owner-invitation-qr", () => ({ OwnerInvitationQr: () => null }));
+vi.mock("@/features/remote-routes/remote-access/owner-invitation-qr", () => ({
+  OwnerInvitationQr: () => null,
+}));
 vi.mock("@/components/adaptive-modal-sheet", () => ({
   AdaptiveModalSheet: ({
     visible,
@@ -176,6 +183,51 @@ it("keeps the modern selection and review while protecting the current device", 
   ]);
 });
 
+it("edits an Owner device's permission groups through the selected host", async () => {
+  manage.mockImplementation(async ({ action }) => {
+    if (action === "list")
+      return {
+        type: "lyre.owner.managed",
+        action: "list",
+        serverId: "remote-pc",
+        principals: [
+          {
+            id: "tablet",
+            label: "Tablet",
+            permissions: [
+              "daemon.read",
+              "daemon.manage",
+              "workspace.read",
+              "workspace.write",
+              "workspace.manage",
+            ],
+          },
+        ],
+        users: [],
+      };
+    return { type: "lyre.owner.managed", action: "set-permissions", ok: true };
+  });
+  const view = render(<RemotePairDeviceAccessSection serverId="remote-pc" />);
+  await view.findByText("Computer settings · Chats & projects");
+  expect(manage).toHaveBeenCalledWith({
+    serverId: "remote-pc",
+    action: "list",
+    includePairingFacts: true,
+    includePermissions: true,
+  });
+  fireEvent.click(view.getByRole("button", { name: "Edit access for Tablet" }));
+  fireEvent.click(view.getByRole("checkbox", { name: "Chats & projects" }));
+  fireEvent.click(view.getByRole("button", { name: "Save permissions" }));
+  await waitFor(() =>
+    expect(manage).toHaveBeenCalledWith({
+      serverId: "remote-pc",
+      action: "set-permissions",
+      principalId: "tablet",
+      permissions: ["daemon.read", "daemon.manage"],
+    }),
+  );
+});
+
 it("refreshes saved pairings explicitly and retains partial failure feedback", async () => {
   refreshSavedPairings.mockResolvedValue(
     "A saved pairing needs reapproval. (PAIRING_REAPPROVAL_REQUIRED)",
@@ -284,6 +336,12 @@ it("loads the selected PC, issues its pairing code and removes one device after 
   });
   fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
   await waitFor(() => expect(view.getByText("Pairing code: 123456")).toBeTruthy());
+  expect(manage).toHaveBeenCalledWith({
+    serverId: "remote-pc",
+    action: "approve",
+    label: "Phone",
+    permissions: [...DEVICE_PERMISSIONS],
+  });
   fireEvent.click(view.getByRole("button", { name: "Close sheet" }));
   fireEvent.click(view.getByRole("button", { name: "Revoke Tablet" }));
   expect(manage).not.toHaveBeenCalledWith(expect.objectContaining({ action: "revoke" }));

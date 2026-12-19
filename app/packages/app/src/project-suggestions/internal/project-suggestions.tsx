@@ -1,7 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { type Animated, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import { useSettingsCardStyle } from "@/components/settings/card-style";
 import { SkeletonPulse, useSkeletonPulse } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useTimeAgo } from "@/hooks/use-time-ago";
@@ -33,6 +35,7 @@ export function ProjectSuggestionList({
 }) {
   const { t } = useTranslation();
   const { list } = suggestions;
+  const cardStyle = useSettingsCardStyle();
   if (list.status === "unsupported") return null;
   if (list.rows.length === 0 && !list.isReading) {
     return (
@@ -44,7 +47,7 @@ export function ProjectSuggestionList({
 
   return (
     <View
-      style={settingsStyles.card}
+      style={cardStyle}
       accessibilityLabel={
         list.isReading ? t("onboarding.setup.steps.projects.suggestions.loading") : undefined
       }

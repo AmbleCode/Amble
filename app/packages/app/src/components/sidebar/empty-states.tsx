@@ -6,6 +6,7 @@ import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { useSidebarViewStore } from "@/stores/sidebar-view-store";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import type { Theme } from "@/styles/theme";
 
 const ThemedFolderPlus = withUnistyles(FolderPlus);
@@ -28,10 +29,11 @@ function SidebarEmptyStateCard({
   stackActions?: boolean;
   children: ReactNode;
 }) {
+  const compact = useIsCompactFormFactor();
   return (
-    <View style={styles.card} testID={testID}>
+    <View style={compact ? styles.flat : styles.card} testID={testID}>
       <View style={styles.header}>
-        {showIcon ? (
+        {showIcon && !compact ? (
           <View style={styles.iconTile} testID={`${testID}-icon`}>
             <ThemedFolderPlus size={16} strokeWidth={1.75} uniProps={mutedIcon} />
           </View>
@@ -41,7 +43,9 @@ function SidebarEmptyStateCard({
           <Text style={styles.description}>{description}</Text>
         </View>
       </View>
-      <View style={stackActions ? styles.actionsStacked : styles.actions}>{children}</View>
+      <View style={stackActions && !compact ? styles.actionsStacked : styles.actions}>
+        {children}
+      </View>
     </View>
   );
 }
@@ -127,6 +131,7 @@ export function SidebarProjectEmptyState({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  flat: { paddingHorizontal: 6, paddingVertical: 12 },
   card: {
     marginTop: theme.spacing[3],
     padding: theme.spacing[4],

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { ownerLanPinLink } from "@getpaseo/protocol/owner-lan";
+import { DEVICE_PERMISSIONS } from "@getpaseo/protocol/remote-access";
 import { prepareOwnerLanInvitation } from "./owner-lan-pairing";
 const pin = {
   kind: "amble-owner-lan-v1",
@@ -18,6 +19,8 @@ test("host transferred pin binds enrollment endpoint and keeps code outside veri
   const invitation = prepareOwnerLanInvitation("192.168.1.2:6792", link, "123456");
   expect(invitation.offer).toEqual(pin);
   expect(invitation.code).toBe("123456");
+  expect(invitation.permissions).toEqual([...DEVICE_PERMISSIONS]);
+  expect(invitation.permissions).not.toContain("hub.execute");
   expect(() => prepareOwnerLanInvitation("192.168.1.3:6792", link, "123456")).toThrow(
     "OWNER_IDENTITY_DENIED",
   );

@@ -56,6 +56,9 @@ export function HomeStart({
   }, [chosen, text, bots]);
   const target = chosen ?? typed?.bot ?? null;
   const message = (typed ? typed.rest : text).trim();
+  // A typed `@mention` that did not resolve still needs a way to submit so the error can explain
+  // why, while ordinary text with no Bot chosen keeps Continue off.
+  const canValidateMention = !target && text.trimStart().startsWith("@");
   const suggestions = useMemo(() => {
     const query = mentionQuery(text);
     return query !== null ? suggestBots(query, bots) : [];
@@ -93,9 +96,9 @@ export function HomeStart({
       const native = event.nativeEvent as TextInputKeyPressEventData & { shiftKey?: boolean };
       if (native.key !== "Enter" || native.shiftKey) return;
       (event as { preventDefault?: () => void }).preventDefault?.();
-      if (target && message) submit();
+      if ((target && message) || canValidateMention) submit();
     },
-    [submit, target, message],
+    [submit, target, message, canValidateMention],
   );
   if (!mentions) return null;
   const targetName = target ? target.name.trim() || t("Unnamed bot") : null;
@@ -127,7 +130,7 @@ export function HomeStart({
           <Button
             size="sm"
             onPress={submit}
-            disabled={!target || !message}
+            disabled={(!target || !message) && !canValidateMention}
             testID="song-home-continue"
           >
             {t("Continue")}

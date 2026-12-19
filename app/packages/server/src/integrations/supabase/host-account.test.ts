@@ -73,6 +73,19 @@ test("claim posts the host identity over the verified RPC with the account beare
   });
 });
 
+test("a pro tier alias is returned as ai", async () => {
+  const client = createHostAccountClient(
+    config,
+    async () => Response.json({ ...paid(), tier: "pro" }),
+    now,
+  );
+  await expect(client.claim("a".repeat(24), "host-uuid", "claim")).resolves.toEqual({
+    tier: "ai",
+    expiresAt: paid().expiresAt,
+    membershipExpiresAt: paid().membershipExpiresAt,
+  });
+});
+
 test("a Free plan is returned as Free without pretending to be paid", async () => {
   const client = createHostAccountClient(
     config,

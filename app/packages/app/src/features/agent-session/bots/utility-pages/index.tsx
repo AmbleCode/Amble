@@ -6,6 +6,7 @@ import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import type { DotsWorkspaceActions } from "../dot-home";
 import type { DotsData } from "../model";
 import { BotsSettingsContent } from "../song-settings";
+import { resolveBotsSettingsServerId } from "../computer/resolve-computer";
 import { BotsActivityPage, type BotsScheduleLoader } from "./activity-page";
 import { BotsMemoriesPage, type BotsMemoryLoader } from "./memories-page";
 import type { BotsPersonFactsPort } from "../person-memory/panel";
@@ -67,6 +68,14 @@ export function BotsUtilityPage({
     },
     [back, openMemories],
   );
+  // Opening a Bot (or closing to its page) must not leave this popup in front of the Bot.
+  const openBotAndClose = useCallback(
+    (dotId: string) => {
+      back();
+      openBot(dotId);
+    },
+    [back, openBot],
+  );
   const chooseConnections = useMemo(
     () =>
       openConnections &&
@@ -76,14 +85,18 @@ export function BotsUtilityPage({
       }),
     [back, openConnections],
   );
+  const manageServerId = useMemo(
+    () => resolveBotsSettingsServerId(data, actions.profileHostId, actions.hosts),
+    [actions.hosts, actions.profileHostId, data],
+  );
   const manageConnections = useMemo(
     () =>
       actions.computerConnections &&
       (() => {
         back();
-        actions.computerConnections?.();
+        actions.computerConnections?.(manageServerId ?? undefined);
       }),
-    [back, actions],
+    [back, actions, manageServerId],
   );
   return (
     <AdaptiveModalSheet
@@ -100,7 +113,7 @@ export function BotsUtilityPage({
           <BotsActivityPage
             data={data}
             active={active}
-            openBot={openBot}
+            openBot={openBotAndClose}
             loadSchedules={loadSchedules}
           />
         )}

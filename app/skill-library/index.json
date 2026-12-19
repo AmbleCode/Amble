@@ -1,0 +1,1430 @@
+{
+  "source": "NousResearch/hermes-agent",
+  "commit": "e4fb6d8e082eca5f5dfd1d6d98914583e5b9fd9f",
+  "skills": [
+    {
+      "name": "1password",
+      "description": "Set up op CLI, sign in, and read or inject secrets.",
+      "group": "optional",
+      "category": "security",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "3-statement-model",
+      "description": "Build integrated IS/BS/CF financial workbooks in Excel.",
+      "group": "optional",
+      "category": "finance",
+      "license": "Apache-2.0",
+      "hasScripts": false
+    },
+    {
+      "name": "accelerate",
+      "description": "Run PyTorch training across GPUs with minimal changes.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "actual-setup",
+      "description": "Set up Actual Computer (actual.inc) inference in Amble.",
+      "group": "optional",
+      "category": "devops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "adversarial-ux-test",
+      "description": "Roleplay a hostile user to find and triage UX pain points.",
+      "group": "optional",
+      "category": "dogfood",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "agent-merge-conflict-arbiter",
+      "description": "Neutral arbiter for merge conflicts between two agents.",
+      "group": "optional",
+      "category": "autonomous-ai-agents",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "agentmail",
+      "description": "Use when an agent needs AgentMail CLI email inboxes.",
+      "group": "optional",
+      "category": "email",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "ai-presenter-video",
+      "description": "Make a verified AI presenter video from script + image.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "amble-docker",
+      "description": "Run Amble on a server in Docker, or fix an Amble container that won't work.",
+      "group": "optional",
+      "category": "devops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "amble-skill-authoring",
+      "description": "Write a new skill for Amble, or fix one that agents don't pick up.",
+      "group": "optional",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "anatomy",
+      "description": "Explain an idea as an interactive isometric machine figure.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "antigravity-cli",
+      "description": "Operate the Antigravity CLI (agy): plugins, auth, sandbox.",
+      "group": "optional",
+      "category": "autonomous-ai-agents",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "apple-notes",
+      "description": "Manage Apple Notes via memo CLI: create, search, edit.",
+      "group": "built-in",
+      "category": "apple",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "apple-reminders",
+      "description": "Apple Reminders via remindctl: add, list, complete.",
+      "group": "built-in",
+      "category": "apple",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "archify",
+      "description": "Validated interactive HTML diagrams, upstream-maintained.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "architecture-diagram",
+      "description": "Dark-themed SVG architecture/cloud/infra diagrams as HTML.",
+      "group": "built-in",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "arxiv",
+      "description": "Search arXiv papers by keyword, author, category, or ID.",
+      "group": "built-in",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "ascii-art",
+      "description": "ASCII art: pyfiglet, cowsay, boxes, image-to-ascii.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "ascii-video",
+      "description": "ASCII video: convert video/audio to colored ASCII MP4/GIF.",
+      "group": "built-in",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "ast-grep",
+      "description": "AST-aware structural code search and rewrite via ast-grep.",
+      "group": "optional",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "auteur",
+      "description": "Design and build cinematic, award-level web pages.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "axolotl",
+      "description": "Axolotl: YAML LLM fine-tuning (LoRA, DPO, GRPO).",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "baoyu-article-illustrator",
+      "description": "Article illustrations: type × style × palette consistency.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "baoyu-comic",
+      "description": "Knowledge comics (知识漫画): educational, biography, tutorial.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "baoyu-infographic",
+      "description": "Infographics: 21 layouts x 21 styles (信息图, 可视化).",
+      "group": "built-in",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "bioinformatics",
+      "description": "Gateway to 400+ genomics and computational biology skills.",
+      "group": "optional",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "blackbox",
+      "description": "Delegate coding tasks to the Blackbox AI multi-model CLI.",
+      "group": "optional",
+      "category": "autonomous-ai-agents",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "blocked-page-recovery",
+      "description": "Use when a fetch fails: 403/429, paywall, WAF, bot wall.",
+      "group": "built-in",
+      "category": "web",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "blogwatcher",
+      "description": "Monitor blogs and RSS/Atom feeds via blogwatcher-cli tool.",
+      "group": "optional",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "box",
+      "description": "Box manages cloud files, sharing, search, and metadata.",
+      "group": "optional",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "brag",
+      "description": "Project launch video via Hyperframes, upstream-maintained.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "brag-slim",
+      "description": "Launch video from a project or URL, upstream-maintained.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "canvas",
+      "description": "Fetch Canvas LMS courses and assignments via API token.",
+      "group": "optional",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "chroma",
+      "description": "Embedding database for RAG and semantic search.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "claude-code",
+      "description": "Delegate coding to Claude Code CLI (features, PRs).",
+      "group": "built-in",
+      "category": "autonomous-ai-agents",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "cloudflare-temporary-deploy",
+      "description": "Deploy a Worker live, no account, via wrangler --temporary.",
+      "group": "optional",
+      "category": "web-development",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "code-wiki",
+      "description": "Generate wiki docs + Mermaid diagrams for any codebase.",
+      "group": "optional",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "codebase-inspection",
+      "description": "Inspect codebases w/ pygount: LOC, languages, ratios.",
+      "group": "built-in",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "codex",
+      "description": "Delegate coding to OpenAI Codex CLI (features, PRs).",
+      "group": "built-in",
+      "category": "autonomous-ai-agents",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "comfyui",
+      "description": "Generate images, video, and audio via diffusion workflows.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "competitor-news-monitor",
+      "description": "Watch named companies for material news; cited digests.",
+      "group": "built-in",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "comps-analysis",
+      "description": "Build comparable-company valuation workbooks in Excel.",
+      "group": "optional",
+      "category": "finance",
+      "license": "Apache-2.0",
+      "hasScripts": false
+    },
+    {
+      "name": "computer-use",
+      "description": "Drive the desktop background-first; escalate on signal.",
+      "group": "built-in",
+      "category": "autonomous-ai-agents",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "concept-diagrams",
+      "description": "Generate flat, minimal educational SVG visuals as HTML.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "creative-ideation",
+      "description": "Generate ideas via named methods from creative practice.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "darwinian-evolver",
+      "description": "Evolve prompts/regex/SQL/code with Imbue's evolution loop.",
+      "group": "optional",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "dcf-model",
+      "description": "Build discounted cash flow valuation workbooks in Excel.",
+      "group": "optional",
+      "category": "finance",
+      "license": "Apache-2.0",
+      "hasScripts": true
+    },
+    {
+      "name": "decision-questionnaire",
+      "description": "Turn an unanswerable decision into a questionnaire doc.",
+      "group": "optional",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "design-md",
+      "description": "Author/validate/export Google's DESIGN.md token spec files.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "docker-management",
+      "description": "Manage Docker containers, images, volumes, and Compose.",
+      "group": "optional",
+      "category": "devops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "document-to-action-items",
+      "description": "Extract cited obligations, deadlines, tasks from documents.",
+      "group": "built-in",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "dogfood",
+      "description": "Exploratory QA of web apps: find bugs, evidence, reports.",
+      "group": "built-in",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "domain-intel",
+      "description": "Passive recon of subdomains, SSL certs, WHOIS, and DNS.",
+      "group": "optional",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "draw-your-font",
+      "description": "Turn a handwriting photo into an installable TTF font.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "dream-loop",
+      "description": "Build stunning 3D scenes via a concept-art fidelity loop.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "drug-discovery",
+      "description": "Drug discovery: ChEMBL search, drug-likeness, interactions.",
+      "group": "optional",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "dspy",
+      "description": "DSPy: declarative LM programs, auto-optimize prompts, RAG.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "dynamic-workflow",
+      "description": "Plan-in-code fan-outs, adversarial verification, waves.",
+      "group": "optional",
+      "category": "autonomous-ai-agents",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "email-inbox-triage",
+      "description": "Triage an inbox: prioritize threads, draft replies safely.",
+      "group": "built-in",
+      "category": "email",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "evaluating-llms-harness",
+      "description": "lm-eval-harness: benchmark LLMs (MMLU, GSM8K, etc.).",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "evm",
+      "description": "Read-only EVM client: wallets, tokens, gas across 8 chains.",
+      "group": "optional",
+      "category": "blockchain",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "excalidraw",
+      "description": "Hand-drawn Excalidraw JSON diagrams (arch, flow, seq).",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "excel-author",
+      "description": "Build auditable financial workbooks headless via openpyxl.",
+      "group": "optional",
+      "category": "finance",
+      "license": "Apache-2.0",
+      "hasScripts": true
+    },
+    {
+      "name": "faiss",
+      "description": "Fast vector similarity search at billion scale.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "fastmcp",
+      "description": "Build, test, and deploy Python MCP servers.",
+      "group": "optional",
+      "category": "mcp",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "findmy",
+      "description": "Track Apple devices/AirTags via FindMy.app on macOS.",
+      "group": "built-in",
+      "category": "apple",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "fitness-nutrition",
+      "description": "Workout planning, macros, and body metrics via wger/USDA.",
+      "group": "optional",
+      "category": "health",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "flash-attention",
+      "description": "Speed up long-sequence transformer training and inference.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "gif-search",
+      "description": "Search/download GIFs from Tenor via curl + jq.",
+      "group": "optional",
+      "category": "media",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "github",
+      "description": "GitHub via gh CLI: PRs, issues, reviews, repos, auth.",
+      "group": "built-in",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "gitnexus-explorer",
+      "description": "Serve an interactive codebase knowledge graph web UI.",
+      "group": "optional",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "google-workspace",
+      "description": "Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python.",
+      "group": "optional",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "grill-me",
+      "description": "Adversarial plan interview before implementation.",
+      "group": "optional",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "grok",
+      "description": "Delegate coding to xAI Grok Build CLI (features, PRs).",
+      "group": "optional",
+      "category": "autonomous-ai-agents",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "grounded-citations",
+      "description": "Ground answers and documents in cited, verifiable sources.",
+      "group": "built-in",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "har-derived-api-client",
+      "description": "Record a site's XHR into a HAR, derive an HTTP client.",
+      "group": "optional",
+      "category": "web-development",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "heartmula",
+      "description": "HeartMuLa: Suno-like song generation from lyrics + tags.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "here-now",
+      "description": "Publish sites to {slug}.here.now and store files in Drives.",
+      "group": "optional",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "himalaya",
+      "description": "Himalaya CLI: IMAP/SMTP email from terminal.",
+      "group": "built-in",
+      "category": "email",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "humanizer",
+      "description": "Humanize text: strip AI-isms and add real voice.",
+      "group": "built-in",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "hyperframes",
+      "description": "Render MP4/WebM videos from HTML compositions.",
+      "group": "optional",
+      "category": "creative",
+      "license": "Apache-2.0",
+      "hasScripts": true
+    },
+    {
+      "name": "hyperliquid",
+      "description": "Hyperliquid market data, account history, trade review.",
+      "group": "optional",
+      "category": "blockchain",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "imessage",
+      "description": "Send and receive iMessages/SMS via the imsg CLI on macOS.",
+      "group": "built-in",
+      "category": "apple",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "impeccable",
+      "description": "Frontend design guidance, upstream-maintained (impeccable).",
+      "group": "optional",
+      "category": "creative",
+      "license": "Apache-2.0",
+      "hasScripts": false
+    },
+    {
+      "name": "inference-sh-cli",
+      "description": "Run 150+ AI apps (image, video, LLM) via inference.sh CLI.",
+      "group": "optional",
+      "category": "devops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "inspecting-amble-desktop",
+      "description": "Read the live DOM and CSS of the Amble desktop app while developing it.",
+      "group": "optional",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "ip-as-logo",
+      "description": "Design minimal cute IP mascot marks readable at 32px.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "jupyter-notebook",
+      "description": "Iterative Python via live Jupyter kernel (hamelnb).",
+      "group": "optional",
+      "category": "data-science",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "lambda-labs",
+      "description": "On-demand GPU cloud instances for ML training.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "lbo-model",
+      "description": "Build leveraged buyout workbooks with IRR/MOIC in Excel.",
+      "group": "optional",
+      "category": "finance",
+      "license": "Apache-2.0",
+      "hasScripts": false
+    },
+    {
+      "name": "live-dashboard",
+      "description": "Build self-updating dashboards from live sources.",
+      "group": "optional",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "llama-cpp",
+      "description": "llama.cpp local GGUF inference + HF Hub model discovery.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "llm-wiki",
+      "description": "Karpathy's LLM Wiki: build/query interlinked markdown KB.",
+      "group": "optional",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "manim-video",
+      "description": "Manim CE animations: 3Blue1Brown math/algo videos.",
+      "group": "built-in",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "maps",
+      "description": "Geocode, POIs, routes, timezones via OpenStreetMap/OSRM.",
+      "group": "built-in",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "mcporter",
+      "description": "List, auth, and call MCP servers/tools from the terminal.",
+      "group": "optional",
+      "category": "mcp",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "meeting-action-items",
+      "description": "Turn meeting notes into cited decisions, owners, tickets.",
+      "group": "built-in",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "meme-generation",
+      "description": "Create meme PNGs from templates with Pillow text overlay.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "memento-flashcards",
+      "description": "Spaced-repetition flashcards: create, review, quiz, export.",
+      "group": "optional",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "merger-model",
+      "description": "Build M&A accretion/dilution workbooks in Excel.",
+      "group": "optional",
+      "category": "finance",
+      "license": "Apache-2.0",
+      "hasScripts": false
+    },
+    {
+      "name": "microsoft-office",
+      "description": "Create, read, and edit Word, PowerPoint, and Excel files.",
+      "group": "built-in",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "minecraft-modpack-server",
+      "description": "Host modded Minecraft servers (CurseForge, Modrinth).",
+      "group": "optional",
+      "category": "gaming",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "modal",
+      "description": "Serverless GPU cloud for ML jobs and model APIs.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "mono-color",
+      "description": "Generate one- or two-ink editorial print poster images.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "nemo-curator",
+      "description": "Curate LLM training data: dedupe, filter, PII redaction.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "neuroskill-bci",
+      "description": "Use live BCI cognitive and mood state from NeuroSkill.",
+      "group": "optional",
+      "category": "health",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "node-inspect-debugger",
+      "description": "Debug Node.js via --inspect + Chrome DevTools Protocol CLI.",
+      "group": "optional",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "obsidian",
+      "description": "Read, search, create, and edit notes in the Obsidian vault.",
+      "group": "built-in",
+      "category": "note-taking",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "one-three-one-rule",
+      "description": "1-3-1 decision briefs: problem, three options, one pick.",
+      "group": "optional",
+      "category": "communication",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "opencode",
+      "description": "Delegate coding to OpenCode CLI (features, PR review).",
+      "group": "optional",
+      "category": "autonomous-ai-agents",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "openhands",
+      "description": "Delegate coding to OpenHands CLI (model-agnostic, LiteLLM).",
+      "group": "optional",
+      "category": "autonomous-ai-agents",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "openhue",
+      "description": "Control Philips Hue lights, scenes, rooms via OpenHue CLI.",
+      "group": "optional",
+      "category": "smart-home",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "osint-investigation",
+      "description": "Follow the money via public records and sanctions data.",
+      "group": "optional",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "oss-forensics",
+      "description": "GitHub supply-chain forensics: recovery, IOCs, reporting.",
+      "group": "optional",
+      "category": "security",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "p5js",
+      "description": "p5.js sketches: gen art, shaders, interactive, 3D.",
+      "group": "built-in",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "page-agent",
+      "description": "Embed an in-page natural-language GUI copilot in web apps.",
+      "group": "optional",
+      "category": "web-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "parallel-cli",
+      "description": "Agent-native web search, deep research, and enrichment.",
+      "group": "optional",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "pdf",
+      "description": "PDF files: create, read, merge, fill, OCR, edit text.",
+      "group": "built-in",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "peft",
+      "description": "Fine-tune large LLMs with LoRA on limited GPU memory.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "pinggy-tunnel",
+      "description": "Zero-install localhost tunnels over SSH via Pinggy.",
+      "group": "optional",
+      "category": "devops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "pixel-art",
+      "description": "Pixel art w/ era palettes (NES, Game Boy, PICO-8).",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "pokemon-player",
+      "description": "Play Pokemon via headless emulator + RAM reads.",
+      "group": "optional",
+      "category": "gaming",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "polymarket",
+      "description": "Query Polymarket: markets, prices, orderbooks, history.",
+      "group": "optional",
+      "category": "finance",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "popular-web-designs",
+      "description": "54 real design systems (Stripe, Linear, Vercel) as HTML/CSS.",
+      "group": "built-in",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "pptx-author",
+      "description": "Build PowerPoint decks headless with python-pptx.",
+      "group": "optional",
+      "category": "finance",
+      "license": "Apache-2.0",
+      "hasScripts": false
+    },
+    {
+      "name": "pr-lens",
+      "description": "Draw code changes as animated architecture/data-flow SVGs.",
+      "group": "optional",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "pretext",
+      "description": "Build creative browser demos with DOM-free text layout.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "product-price-monitor",
+      "description": "Watch product, flight, or listing prices; alert on target.",
+      "group": "built-in",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "property-listings",
+      "description": "Present property and rental listings as desktop cards.",
+      "group": "optional",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "publish-site",
+      "description": "Versioned site deploys to GitHub/Cloudflare/Netlify Pages.",
+      "group": "optional",
+      "category": "web-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "python-debugpy",
+      "description": "Debug Python: pdb REPL + debugpy remote (DAP).",
+      "group": "optional",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "pytorch-fsdp",
+      "description": "Fully sharded data-parallel training for large models.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "pytorch-lightning",
+      "description": "Clean training loops with built-in distributed support.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "qmd",
+      "description": "Hybrid local search over notes, docs, and transcripts.",
+      "group": "optional",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "reddit-reading",
+      "description": "Read Reddit: subreddits, search, threads, users. No browser.",
+      "group": "optional",
+      "category": "social-media",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "requesting-code-review",
+      "description": "Pre-commit review: security scan, quality gates, auto-fix.",
+      "group": "built-in",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "research-paper-writing",
+      "description": "Write ML papers for NeurIPS/ICML/ICLR: design→submit.",
+      "group": "optional",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "rest-graphql-debug",
+      "description": "Debug REST/GraphQL APIs: status codes, auth, schemas, repro.",
+      "group": "optional",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "rss-feeds",
+      "description": "Read RSS, Atom, JSON feeds; discover feeds behind a page.",
+      "group": "optional",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "saelens",
+      "description": "Train sparse autoencoders to interpret model features.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "scrapling",
+      "description": "Scrape sites with stealth browsing and Cloudflare bypass.",
+      "group": "optional",
+      "category": "research",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "scrollcraft",
+      "description": "Premium scroll-driven landing pages; scroll = timeline.",
+      "group": "optional",
+      "category": "web-development",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "sdlc-review",
+      "description": "Review Kanban handoffs and route verified outcomes.",
+      "group": "built-in",
+      "category": "devops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "segment-anything-model",
+      "description": "SAM: zero-shot image segmentation via points, boxes, masks.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "serving-llms-vllm",
+      "description": "vLLM: high-throughput LLM serving, OpenAI API, quantization.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "setup-wizard-generator",
+      "description": "Generate a bash wizard guiding a human through manual setup.",
+      "group": "optional",
+      "category": "devops",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "sherlock",
+      "description": "Find accounts for a username across 400+ platforms.",
+      "group": "optional",
+      "category": "security",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "shop",
+      "description": "Shop catalog search, checkout, order tracking, returns.",
+      "group": "optional",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "simple-english",
+      "description": "Rewrite text to ASD-STE100 Simplified Technical English.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "simplify-code",
+      "description": "Parallel 4-agent cleanup of recent code changes.",
+      "group": "built-in",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "simpo",
+      "description": "Reference-free preference alignment, simpler than DPO.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "siyuan",
+      "description": "Query and edit a SiYuan knowledge base via its API.",
+      "group": "optional",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "sketch",
+      "description": "Throwaway HTML mockups: 2-3 design variants to compare.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "slime",
+      "description": "RL post-training for LLMs with Megatron and SGLang.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "social-media-content-calendar",
+      "description": "Plan multi-platform social campaigns: briefs to posting.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "solana",
+      "description": "Query Solana wallets, tokens, txs, and NFTs in USD.",
+      "group": "optional",
+      "category": "blockchain",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "songsee",
+      "description": "Audio spectrograms/features (mel, chroma, MFCC) via CLI.",
+      "group": "optional",
+      "category": "media",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "songwriting-and-ai-music",
+      "description": "Songwriting craft and Suno AI music prompts.",
+      "group": "built-in",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "spike",
+      "description": "Throwaway experiments to validate an idea before build.",
+      "group": "built-in",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "stocks",
+      "description": "Stock quotes, history, search, compare, crypto via Yahoo.",
+      "group": "optional",
+      "category": "finance",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "stripe-link-cli",
+      "description": "Agent payments via Stripe Link — cards, SPT, approvals.",
+      "group": "optional",
+      "category": "payments",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "stripe-projects",
+      "description": "Provision SaaS services + sync creds via Stripe Projects.",
+      "group": "optional",
+      "category": "payments",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "subagent-driven-development",
+      "description": "Execute plans via delegate_task subagents (2-stage review).",
+      "group": "optional",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "system-atlas",
+      "description": "Build explorable isometric architecture atlases as HTML.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "systematic-debugging",
+      "description": "4-phase root cause debugging: understand bugs before fixing.",
+      "group": "built-in",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "telephony",
+      "description": "Provision Twilio numbers, SMS/MMS, and AI outbound calls.",
+      "group": "optional",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "tensorrt-llm",
+      "description": "High-throughput LLM inference on NVIDIA GPUs.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "test-driven-development",
+      "description": "TDD: enforce RED-GREEN-REFACTOR, tests before code.",
+      "group": "built-in",
+      "category": "software-development",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "tldraw-offline",
+      "description": "Drive and script tldraw offline canvases with an agent.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "torchtitan",
+      "description": "Pretrain LLMs at scale with PyTorch 4D parallelism.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "unreal-mcp",
+      "description": "Automate Unreal Engine editor scenes, actors, and renders.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "unsloth",
+      "description": "Unsloth: 2-5x faster LoRA/QLoRA fine-tuning, less VRAM.",
+      "group": "optional",
+      "category": "mlops",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "video-production-team",
+      "description": "Plan a video and split the work across Amble agents: scenes, rendering, audio, final cut.",
+      "group": "optional",
+      "category": "creative",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "watchers",
+      "description": "Poll RSS, JSON APIs, and GitHub with watermark dedup.",
+      "group": "optional",
+      "category": "devops",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "web-pentest",
+      "description": "Authorized web pentest: recon, proof-based exploits, report.",
+      "group": "optional",
+      "category": "security",
+      "license": "MIT",
+      "hasScripts": true
+    },
+    {
+      "name": "weekly-review-planning",
+      "description": "Weekly reset: commitments, stalled work, next-week plan.",
+      "group": "built-in",
+      "category": "productivity",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "xurl",
+      "description": "X/Twitter via xurl CLI: raw post search, posting, DM, media.",
+      "group": "built-in",
+      "category": "social-media",
+      "license": "MIT",
+      "hasScripts": false
+    },
+    {
+      "name": "youtube-content",
+      "description": "YouTube transcripts to summaries, threads, blogs.",
+      "group": "built-in",
+      "category": "media",
+      "license": "MIT",
+      "hasScripts": true
+    }
+  ]
+}

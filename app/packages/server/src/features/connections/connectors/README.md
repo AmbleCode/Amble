@@ -13,6 +13,18 @@ Host-owned connector catalogue and connected-account lifecycle (ADR-0161, owner 
 - `service.ts` owns connect, test, refresh, disconnect and delete. Connect writes an ordinary MCP
   registry entry named `amble-connector-<id>`; tools then flow through `features/agent-session/bots/connections`
   (Ask first, prepared actions, run audit) with no new execution path.
+- Connect accepts an optional `access: "read-write" | "read-only"`; absent means read-write, matching
+  the vendor's default. Read-only uses the vendor's documented narrower address (GitHub
+  `api.githubcopilot.com/mcp/readonly`, Linear `mcp.linear.app/mcp/readonly`) or narrower OAuth
+  scopes (Gmail, Google Calendar, Google Drive, Slack) and saves the mode on the account record.
+  Apps without a documented read-only mode refuse read-only with `CONNECTOR_READ_ONLY_UNSUPPORTED`
+  rather than pretending client-side filtering made their server read-only. The catalogue advertises
+  each app's `accessModes`.
+- A connected app can switch access without disconnecting first: connect with the new `access`
+  starts a fresh OAuth flow using the saved OAuth client (`storedClient`), or reuses the host-held
+  API key for a keyed connection. A changed OAuth access mode drops the broader saved token before
+  asking for the narrower grant. Per-tool approvals and Ask first are unchanged either way; new
+  read-only tools run without asking while writes and sends still ask.
 - OAuth tokens stay in `mcp-oauth` (`<paseoHome>/mcp-oauth/tokens.json`). API keys stay in
   `<paseoHome>/connectors/accounts.json`, mode 0600. Neither is returned over the wire, logged or put
   in a prompt. Disconnect and delete remove the token/key and the managed registry entry.

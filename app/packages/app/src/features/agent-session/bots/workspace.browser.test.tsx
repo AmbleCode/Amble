@@ -352,7 +352,7 @@ test("the right-panel icon opens bot settings beside the chat and closes them", 
       .element(page.getByRole("textbox", { name: "Specialist name", exact: true }))
       .toHaveValue("Writer");
     await vi.waitFor(() => expect(settingsDot).toHaveBeenLastCalledWith("writer"));
-    for (const group of ["Context", "Permissions"])
+    for (const group of ["Context", "Sharing & permissions"])
       await expect.element(page.getByRole("heading", { name: group, exact: true })).toBeVisible();
     // Memories & research is one row that opens the combined panel.
     await page.getByTestId("song-settings-memories-open").click();

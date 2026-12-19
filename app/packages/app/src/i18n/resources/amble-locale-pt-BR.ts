@@ -27,6 +27,7 @@ import { botsStandingResources } from "./bots-standing";
 import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
+import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the pt-BR catalog, kept apart from the base resource
@@ -52,6 +53,7 @@ export const ptBRLocalePorted = {
   botCurator: botsHermesResources["pt-BR"].curator,
   botImport: botsHermesResources["pt-BR"].import,
   scheduleRunOn: scheduleRunOnResources["pt-BR"],
+  setupWalkthrough: setupWalkthroughResources["pt-BR"],
   botsActions: botsActionsResources["pt-BR"],
   publicLinks: publicLinkResources["pt-BR"],
   agUiSettings: agUiSettingsResources["pt-BR"],
@@ -1054,7 +1056,8 @@ export const ptBRLocalePorted = {
     snapshotHint: "Cópia somente leitura que você envia como código",
     inviteTitle: "Convidar para este chat",
     inviteHint: "Ao vivo: entram pelo Amble e participam",
-    chooserUnavailable: "Indisponível aqui: este chat não pode ser compartilhado assim, ou este computador precisa de atualização.",
+    chooserUnavailable:
+      "Indisponível aqui: este chat não pode ser compartilhado assim, ou este computador precisa de atualização.",
     title: "Compartilhar este chat",
     intro:
       "Permita que outro chat neste computador leia este. Ele vê apenas as mensagens e as respostas, não a saída de ferramentas, arquivos nem anexos. Somente leitura e termina sozinho.",
@@ -2892,6 +2895,11 @@ export const ptBRLocalePorted = {
           context: "O anel e o número mostram o contexto usado na conversa.",
           usage: "O anel e o número mostram o uso da conta selecionado.",
         },
+      },
+      sendBehavior: {
+        title: "Comportamento de envio",
+        label: "Botões do campo de mensagem",
+        hint: "Mostra os botões Interromper, Orientar e Enfileirar ao lado do indicador do campo de mensagem.",
       },
       detailLevel: {
         title: "Nível de detalhe",

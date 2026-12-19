@@ -406,25 +406,38 @@ export class RemoteOwnerAdmission {
             serverId: this.hostId,
             principals: this.access
               .list()
-              .map(({ id, label, projectIds, pairedBy, pairedAt, lastSeenAt }) => {
-                const item: {
-                  id: string;
-                  label: string;
-                  projectIds?: string[];
-                  self?: boolean;
-                  pairedBy?: string;
-                  pairedAt?: number;
-                  lastSeenAt?: number;
-                } = { id, label };
-                if (projectIds) item.projectIds = projectIds;
-                if (id === manager.principalId) item.self = true;
-                if (input.includePairingFacts) {
-                  item.pairedBy = pairedBy;
-                  item.pairedAt = pairedAt;
-                  item.lastSeenAt = lastSeenAt;
-                }
-                return item;
-              }),
+              .map(
+                ({
+                  id,
+                  label,
+                  permissions,
+                  projectIds,
+                  viewer,
+                  pairedBy,
+                  pairedAt,
+                  lastSeenAt,
+                }) => {
+                  const item: {
+                    id: string;
+                    label: string;
+                    projectIds?: string[];
+                    self?: boolean;
+                    permissions?: string[];
+                    pairedBy?: string;
+                    pairedAt?: number;
+                    lastSeenAt?: number;
+                  } = { id, label };
+                  if (projectIds) item.projectIds = projectIds;
+                  if (id === manager.principalId) item.self = true;
+                  if (input.includePermissions && !viewer) item.permissions = permissions;
+                  if (input.includePairingFacts) {
+                    item.pairedBy = pairedBy;
+                    item.pairedAt = pairedAt;
+                    item.lastSeenAt = lastSeenAt;
+                  }
+                  return item;
+                },
+              ),
             users:
               this.previewManagement
                 ?.list()
@@ -470,10 +483,25 @@ export class RemoteOwnerAdmission {
             action: "approve",
             invitation: {
               kind: OWNER_V1_EMIT,
-              ...this.access.approve({ label: input.label, permissions: OWNER_PERMISSIONS }),
+              ...this.access.approve({
+                label: input.label,
+                permissions: input.permissions ?? OWNER_PERMISSIONS,
+              }),
               offer: invitationOffer,
             },
           }),
+        );
+      } else if (input.action === "set-permissions") {
+        // A device cannot take device management away from itself: nobody could give it back
+        // from there.
+        if (
+          input.principalId === manager.principalId &&
+          !input.permissions.includes("access.manage")
+        )
+          throw new Error("OWNER_ACCOUNT_DENIED");
+        this.access.setPermissions(input.principalId, input.permissions);
+        await socket.send(
+          JSON.stringify({ type: "lyre.owner.managed", action: "set-permissions", ok: true }),
         );
       } else {
         if (input.kind === "owner" && input.principalId === manager.principalId)
@@ -878,6 +906,23 @@ export function createRemoteOwnerRoutes(
       res.json({ ok: true });
     } catch {
       res.status(403).json({ code: "OWNER_REVOCATION_DENIED" });
+    }
+  });
+  // Host-local owner route with the same loopback/local-IPC trust as /revoke: change
+  // what one paired Owner device may do.
+  router.post("/permissions", (req, res) => {
+    try {
+      const input = z
+        .object({
+          principalId: z.string().max(128),
+          permissions: z.array(z.string().min(1).max(80)).min(1).max(32),
+        })
+        .strict()
+        .parse(req.body);
+      access.setPermissions(input.principalId, input.permissions);
+      res.json({ ok: true });
+    } catch {
+      res.status(403).json({ code: "OWNER_APPROVAL_DENIED" });
     }
   });
   // Host-local owner route with the same loopback/local-IPC trust as /revoke: the

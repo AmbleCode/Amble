@@ -344,6 +344,7 @@ export function createHostSyncController(ports: {
     const local = deviceDocument(ports.repository.getSnapshot().data);
     const ids = documentIds(local);
     const named = namedHomes(local);
+    let trackedChanged = false;
     for (const key of collections) {
       // New here, or moved to this computer by the person.
       const arrived = ids[key].filter((id) => {
@@ -351,10 +352,19 @@ export function createHostSyncController(ports: {
         const moved = named.get(`${key}:${id}`) === ports.serverId && before !== ports.serverId;
         return !known[key].includes(id) || (before !== undefined && moved);
       });
+      if (arrived.length === 0) continue;
       cache.tracked[key] = [...new Set([...cache.tracked[key], ...arrived])];
+      trackedChanged = true;
     }
     known = ids;
     homes = named;
+    // Keep newly tracked rows even if the app closes before the next sync saves its cache.
+    if (trackedChanged) {
+      const tracked = Object.fromEntries(
+        collections.map((key) => [key, [...cache.tracked[key]]]),
+      ) as Tracked;
+      void ports.save({ ...cache, tracked }).catch(() => undefined);
+    }
     if (state.phase === "ready") schedule();
   };
   let stopRepository = () => {};

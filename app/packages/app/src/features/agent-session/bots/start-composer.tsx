@@ -232,7 +232,7 @@ export function BotsStartComposer({
           {offerStarters && <StarterTour disabled={disabled} pick={pickStarter} />}
           <NewWorkspaceScreen
             presentation="library-chat"
-            activePathname="/dots"
+            activePathname="/bots"
             isPresentationCurrent={current}
             onOpenConversation={receiveDestination}
             serverId={

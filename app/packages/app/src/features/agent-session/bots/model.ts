@@ -159,6 +159,8 @@ export const DotsDataSchema = z.strictObject({
   selectedSpaceId: id.nullable(),
   selectedDotId: id.nullable(),
   selectedPageId: id.nullable(),
+  /** Device-local: the chat each Bot was last showing; null means its empty start composer. */
+  lastChatByDot: z.record(id, id.nullable()).optional(),
   tasks: z.record(z.string(), z.string().max(16000)),
   taskSources: z.record(z.string(), z.string().max(2048)).optional(),
   query: z.string().max(1000),
@@ -308,6 +310,29 @@ function withoutLiveRemovedDots(data: DotsData): DotsData {
     : data;
 }
 
+/** Drop remembered chats for removed bots or chats this device no longer holds. */
+function withNormalizedLastChats(data: DotsData): DotsData {
+  if (!data.lastChatByDot) return data;
+  const dots = new Set(data.dots.map((dot) => dot.id));
+  const chatsByDot = new Map<string, Set<string>>();
+  for (const chat of data.chats) {
+    const known = chatsByDot.get(chat.dotId);
+    if (known) known.add(chat.draftId);
+    else chatsByDot.set(chat.dotId, new Set([chat.draftId]));
+  }
+  const lastChatByDot: Record<string, string | null> = {};
+  for (const [dotId, draftId] of Object.entries(data.lastChatByDot)) {
+    if (!dots.has(dotId)) continue;
+    if (draftId === null) lastChatByDot[dotId] = null;
+    else if (chatsByDot.get(dotId)?.has(draftId)) lastChatByDot[dotId] = draftId;
+  }
+  if (!Object.keys(lastChatByDot).length) {
+    const { lastChatByDot: _dropped, ...rest } = data;
+    return rest;
+  }
+  return { ...data, lastChatByDot };
+}
+
 /** Reject corrupt relationships as well as malformed scalar values. */
 export function readDotsData(value: unknown): DotsData {
   const data = DotsDataSchema.parse(value);
@@ -341,7 +366,7 @@ export function readDotsData(value: unknown): DotsData {
       parentId = parent.parentId;
     }
   }
-  const normalized = withoutLiveRemovedDots(data);
+  const normalized = withNormalizedLastChats(withoutLiveRemovedDots(data));
   if (!normalized.messageOrder) return normalized;
   return {
     ...normalized,
@@ -419,7 +444,7 @@ export function buildDotContext(
 }
 
 export type BotsLocation = { spaceId: string; pageId?: string } | { dotId: string };
-/** Both retained upstream in-document links and stable Amble /dots links resolve exact IDs. */
+/** Both retained upstream in-document links and stable Amble /bots links resolve exact IDs. */
 export function readBotsLocation(href: string): BotsLocation | null {
   try {
     const legacy = href.match(/^\/?#\/spaces\/([^/?#]+)(?:\/pages\/([^/?#]+))?$/);
@@ -429,7 +454,8 @@ export function readBotsLocation(href: string): BotsLocation | null {
         ...(legacy[2] ? { pageId: id.parse(decodeURIComponent(legacy[2])) } : {}),
       };
     const url = new URL(href, "https://song.invalid");
-    if (url.pathname !== "/dots") return null;
+    // COMPAT(dotsBotsRouteRedirect): old in-document /dots links keep resolving.
+    if (url.pathname !== "/bots" && url.pathname !== "/dots") return null;
     const spaceId = url.searchParams.get("space");
     const pageId = url.searchParams.get("page");
     const dotId = url.searchParams.get("specialist");
@@ -442,7 +468,7 @@ export function readBotsLocation(href: string): BotsLocation | null {
   return null;
 }
 export function buildBotsPageLink(spaceId: string, pageId: string): string {
-  return `/dots?space=${encodeURIComponent(spaceId)}&page=${encodeURIComponent(pageId)}`;
+  return `/bots?space=${encodeURIComponent(spaceId)}&page=${encodeURIComponent(pageId)}`;
 }
 export function selectBotsLocation(data: DotsData, location: BotsLocation): DotsData {
   if ("dotId" in location)
@@ -493,6 +519,7 @@ const KEPT_SCALARS = [
   "selectedSpaceId",
   "selectedDotId",
   "selectedPageId",
+  "lastChatByDot",
   "tasks",
   "taskSources",
   "query",

@@ -26,6 +26,8 @@ import { ConnectionSettingsPanel } from "./connection-settings";
 import { usePairDeviceAccessAvailable } from "./availability";
 import { AccessManagement, type RunAccessAction } from "./access-management";
 import { OwnerDeviceInvitationForm, PairedDevicesHeader } from "./access-overview";
+import { PermissionGroupPicker } from "./permission-group-picker";
+import { allPermissionGroupIds, permissionsForGroups } from "./permission-groups";
 import { PairingLinkQr } from "./invitation-qr";
 import { SelfHostedRemoteLink } from "./self-hosted-link";
 import {
@@ -34,6 +36,7 @@ import {
   type TeamInviteResult,
   type TeamStreamSourceState,
 } from "./use-team-access";
+import type { DevicePermissionGroupId } from "@getpaseo/protocol/remote-access";
 import type { PairedEntry, UserTarget } from "./batch-access";
 import { RefreshDevicesAndApps, updateSavedPairings } from "@/features/pairing/client-identity/ui";
 import { RemotePairDeviceAccessSection } from "./remote-management";
@@ -152,9 +155,7 @@ export function LocalPairDeviceAccessSection({
   >([]);
   const [paired, setPaired] = useState<PairedEntry[]>([]);
   const [viewerMode, setViewerMode] = useState<ViewerMode>("single");
-  const [ownerPermissions, setOwnerPermissions] = useState<
-    Parameters<NonNullable<typeof remoteOwner>["approve"]>[0]["permissions"]
-  >([]);
+  const [ownerGroups, setOwnerGroups] = useState<DevicePermissionGroupId[]>(allPermissionGroupIds);
   const negotiatedBuilds = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.localPublish === true,
   );
@@ -242,6 +243,7 @@ export function LocalPairDeviceAccessSection({
         label: principal.label,
         self: principal.id === services?.selfId,
         wakeOnLan: principal.wakeOnLan === true,
+        permissions: principal.permissions,
         pairedBy: principal.pairedBy,
         pairedAt: principal.pairedAt,
         lastSeenAt: principal.lastSeenAt,
@@ -261,7 +263,6 @@ export function LocalPairDeviceAccessSection({
       })),
     ];
     setPaired(entries);
-    setOwnerPermissions(ownerState.permissions);
     setTargets(previewState.targets);
     setBuildDownloadsSupported(previewState.buildDownloadsSupported === true);
     setTeamEntries(teamState?.teams ?? []);
@@ -305,19 +306,21 @@ export function LocalPairDeviceAccessSection({
   const approveOwner = useCallback(() => {
     const label = ownerLabel.trim();
     if (!remoteOwner || !label) return;
+    const permissions = permissionsForGroups(ownerGroups);
+    if (!permissions.length) {
+      setStatus("Select at least one permission group.");
+      return;
+    }
     void run(async (publish) => {
-      const permissions = ownerPermissions.length
-        ? ownerPermissions
-        : (await remoteOwner.hostState()).permissions;
       const offer = await remoteOwner.approve({ label, permissions });
       const baseline = new Set(paired.map((entry) => `${entry.kind}:${entry.id}`));
       publish(() => {
         pairingBaseline.current = baseline;
         setIssued(JSON.stringify(offer));
-        setStatus("Full Access pairing ready. Scan the QR code or open the pairing link.");
+        setStatus("Pairing ready. Scan the QR code or open the pairing link.");
       });
     });
-  }, [run, remoteOwner, ownerPermissions, paired, ownerLabel]);
+  }, [run, remoteOwner, ownerGroups, paired, ownerLabel]);
 
   const copyOwnerLink = useCallback(() => {
     void run(async (publish) => {
@@ -380,7 +383,7 @@ export function LocalPairDeviceAccessSection({
   );
 
   const inviteReplacement = useCallback(
-    async (entry: PairedEntry, target?: UserTarget) => {
+    async (entry: PairedEntry, target?: UserTarget, options?: { permissions?: string[] }) => {
       if (!remoteOwner || !clientPreview) throw new Error("PAIR_DEVICE_FAILED");
       if (target)
         return shareableInvitationLink(
@@ -392,18 +395,31 @@ export function LocalPairDeviceAccessSection({
             }),
           ),
         );
+      const permissions = options?.permissions?.length
+        ? (options.permissions as Parameters<
+            NonNullable<typeof remoteOwner>["approve"]
+          >[0]["permissions"])
+        : permissionsForGroups(ownerGroups);
       return shareableInvitationLink(
         ownerInvitationLink(
           JSON.stringify(
             await remoteOwner.approve({
               label: entry.label,
-              permissions: ownerPermissions,
+              permissions,
             }),
           ),
         ),
       );
     },
-    [remoteOwner, clientPreview, ownerPermissions],
+    [remoteOwner, clientPreview, ownerGroups],
+  );
+
+  const setPermissions = useCallback(
+    async (input: { principalId: string; permissions: string[] }) => {
+      if (!remoteOwner?.setPermissions) throw new Error("PAIR_DEVICE_FAILED");
+      await remoteOwner.setPermissions(input);
+    },
+    [remoteOwner],
   );
 
   useEffect(() => {
@@ -588,6 +604,14 @@ export function LocalPairDeviceAccessSection({
               busy={busy}
               issued={!!issued}
               onApprove={approveOwner}
+              permissionSelection={
+                <PermissionGroupPicker
+                  selected={ownerGroups}
+                  disabled={busy}
+                  onChange={setOwnerGroups}
+                  testIDPrefix="owner-permission-group"
+                />
+              }
             />
           ) : null}
 
@@ -667,6 +691,7 @@ export function LocalPairDeviceAccessSection({
         refresh={refresh}
         revoke={revoke}
         invite={inviteReplacement}
+        setPermissions={remoteOwner?.setPermissions ? setPermissions : undefined}
         teams={teams}
         loadTeamMembers={loadTeamMembers}
         loadTeamBans={loadTeamBans}

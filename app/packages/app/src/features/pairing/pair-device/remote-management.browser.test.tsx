@@ -1,4 +1,5 @@
 import { requestAddDevice } from "./add-device-request";
+import { DEVICE_PERMISSIONS } from "@getpaseo/protocol/remote-access";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { page } from "vitest/browser";
@@ -60,10 +61,14 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => true,
   useHosts: () => [{ serverId: "remote-pc", label: "Robinson's PC" }],
 }));
-vi.mock("@/features/remote-routes/host-remote-access-policy", () => ({ ViewerDesktopGrants: () => null }));
+vi.mock("@/features/remote-routes/host-remote-access-policy", () => ({
+  ViewerDesktopGrants: () => null,
+}));
 vi.mock("@/features/pairing/client-identity/ui", () => ({ updateSavedPairings: async () => null }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
-vi.mock("@/features/remote-routes/remote-access/owner-invitation-qr", () => ({ OwnerInvitationQr: () => null }));
+vi.mock("@/features/remote-routes/remote-access/owner-invitation-qr", () => ({
+  OwnerInvitationQr: () => null,
+}));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet: NativeStyleSheet } = await import("react-native");
@@ -253,6 +258,7 @@ test.each([320, 390, 1100])("legacy device list fits %ipx in both themes", async
           serverId: "remote-pc",
           action: "approve",
           label: "My phone",
+          permissions: [...DEVICE_PERMISSIONS],
         });
         await page.screenshot({
           path: `../../../../.vitest-screenshots/remote-owner-issued-${mode}-${width}.png`,

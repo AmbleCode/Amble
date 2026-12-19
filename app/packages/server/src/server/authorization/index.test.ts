@@ -139,15 +139,22 @@ describe("SessionAuthorization", () => {
     expect(owner.allowsOutbound(response)).toBe(false);
   });
 
-  test("owner authority covers every session operation", () => {
+  test("owner authority covers every session operation outside retired Hub execution", () => {
     const authorization = new SessionAuthorization(OWNER_PERMISSIONS);
 
     expect(
-      inboundOperationTypes().every((type) => authorization.allowsInbound(inboundMessage(type))),
+      inboundOperationTypes()
+        .filter((type) => !type.startsWith("hub.execution."))
+        .every((type) => authorization.allowsInbound(inboundMessage(type))),
     ).toBe(true);
     expect(
-      outboundOperationTypes().every((type) => authorization.allowsOutbound(outboundMessage(type))),
+      outboundOperationTypes()
+        .filter((type) => !type.startsWith("hub.execution."))
+        .every((type) => authorization.allowsOutbound(outboundMessage(type))),
     ).toBe(true);
+    expect(authorization.allowsInbound(inboundMessage("hub.execution.control.request"))).toBe(
+      false,
+    );
   });
 
   test("host wake grants need daemon.read and never workspace-only authority", () => {
@@ -234,6 +241,7 @@ describe("SessionAuthorization", () => {
     const authorization = new SessionAuthorization(["hub.execute"]);
     for (const type of [
       "create_agent_request",
+      "workspace.create.request",
       "workspace.title.set.request",
       "fetch_agents_request",
       "fetch_agent_request",
@@ -252,6 +260,8 @@ describe("SessionAuthorization", () => {
       "agent_stream",
       "workspace_update",
       "rpc_error",
+      "workspace.create.response",
+      "workspace.create.update",
       "workspace.title.set.response",
       "fetch_agents_response",
       "fetch_agent_response",
@@ -280,6 +290,23 @@ describe("SessionAuthorization", () => {
     authorization.replacePermissions([]);
     expect(authorization.allowsInbound(inboundMessage("send_agent_message_request"))).toBe(false);
     expect(authorization.allowsOutbound(outboundMessage("agent_update"))).toBe(false);
+  });
+
+  test("workspace creation is a management or Hub operation, not ordinary write", () => {
+    const writeOnly = new SessionAuthorization(["workspace.read", "workspace.write"]);
+    expect(writeOnly.allowsInbound(inboundMessage("workspace.create.request"))).toBe(false);
+    expect(writeOnly.allowsOutbound(outboundMessage("workspace.create.response"))).toBe(false);
+    expect(writeOnly.allowsOutbound(outboundMessage("workspace.create.update"))).toBe(false);
+
+    const manage = new SessionAuthorization(["workspace.manage"]);
+    expect(manage.allowsInbound(inboundMessage("workspace.create.request"))).toBe(true);
+    expect(manage.allowsOutbound(outboundMessage("workspace.create.response"))).toBe(true);
+    expect(manage.allowsOutbound(outboundMessage("workspace.create.update"))).toBe(true);
+
+    const hub = new SessionAuthorization(["hub.execute"]);
+    expect(hub.allowsInbound(inboundMessage("workspace.create.request"))).toBe(true);
+    expect(hub.allowsOutbound(outboundMessage("workspace.create.response"))).toBe(true);
+    expect(hub.allowsOutbound(outboundMessage("workspace.create.update"))).toBe(true);
   });
 
   test("correlated authorization errors can always be emitted", () => {

@@ -1417,8 +1417,8 @@ export function NewWorkspaceScreen({
       if (creationResult.workspace) {
         return creationResult;
       }
-      if (!selectedProject && presentation === "library-chat") {
-        // A bot chat has no project picker: it runs in the computer's own chat workspace.
+      if (input.agent?.song || (!selectedProject && presentation === "library-chat")) {
+        // A Bot chat runs in its Bot's host-owned Bots folder, never in Chats or a user project.
         if (!selectedServerId) throw new Error("Choose a computer for this bot");
         const connectedClient = withConnectedClient();
         const firstAgentContext = buildFirstAgentContext({

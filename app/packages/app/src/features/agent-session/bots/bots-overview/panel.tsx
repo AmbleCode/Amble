@@ -9,6 +9,7 @@ import { controlIconSize } from "@/components/ui/control-geometry";
 import type { Theme } from "@/styles/theme";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { DotsData } from "../model";
+import { DotMascot } from "../mascot";
 import { useMascotStates } from "../mascot-status";
 import { standaloneBots } from "../project-board/model";
 import { useChordsStyles } from "../styles";
@@ -140,7 +141,7 @@ export function BotsOverview({
           <Text accessibilityRole="header" style={styles.overviewTitle}>
             {t("Bots")}
           </Text>
-          {bots.length > 0 && (
+          {(bots.length > 0 || teams.length > 0) && (
             <Text style={hubStyles.subtitle} testID="song-hub-subtitle">
               {hubSubtitle(t, needs, working)}
             </Text>
@@ -189,7 +190,9 @@ export function BotsOverview({
         />
       ) : (
         <View style={rosterStyles.empty} testID="song-roster-empty">
-          <View style={rosterStyles.emptyPet} accessibilityElementsHidden />
+          <View style={rosterStyles.emptyPet} accessibilityElementsHidden>
+            <DotMascot identity="new-bot-preview" size={76} />
+          </View>
           <Text style={[styles.text, rosterStyles.centered]}>
             {t("Your bots will appear here.")}
           </Text>

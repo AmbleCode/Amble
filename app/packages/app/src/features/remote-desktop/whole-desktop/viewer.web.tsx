@@ -39,6 +39,7 @@ import type { StreamDesktopScreen } from "@getpaseo/protocol/whole-desktop";
 import { StreamDenialCodeSchema } from "@getpaseo/protocol/remote-desktop";
 import type { StreamVideoPreference } from "@getpaseo/protocol/remote-desktop";
 import { styles } from "./styles";
+import { takeFreshDesktopStatus } from "./desktop-status-cache";
 import { FullscreenExitEdges } from "./fullscreen-exit-edges";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { DesktopSource } from "./source-chooser";
@@ -1081,7 +1082,8 @@ function DesktopViewerForHost({
     const start = async () => {
       await priorStop;
       if (disposed || currentEffectOwner.current !== effectOwner) return;
-      const status = await client.getDesktopStatus();
+      const remembered = takeFreshDesktopStatus(client);
+      const status = remembered ? { availability: remembered } : await client.getDesktopStatus();
       if (disposed || currentEffectOwner.current !== effectOwner) return;
       const canControl = status.availability.grant !== "desktop-view";
       setControlAllowed(canControl);

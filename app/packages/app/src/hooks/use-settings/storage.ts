@@ -98,6 +98,8 @@ export interface AppSettings {
   experienceMode: "guided" | "developer" | "manager";
   /** Device-local choice of what the composer ring and percentage track. */
   composerIndicatorMode: ComposerIndicatorMode;
+  /** Device-local choice to show the Interrupt, Steer and Queue buttons in the composer. */
+  showSendBehaviorControls: boolean;
   theme: ThemePreference;
   /** Which contributed theme `theme: "plugin"` selects. */
   pluginThemeId: string | null;
@@ -194,6 +196,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   syntaxTheme: "one",
   experienceMode: "developer",
   composerIndicatorMode: "context-and-usage",
+  showSendBehaviorControls: true,
   workspaceTitleSource: "title",
   sidebarWorkspaceTrailing: "timestamp",
   sidebarRowItems: DEFAULT_SIDEBAR_ROW_ITEMS,
@@ -311,6 +314,7 @@ const StoredAppSettingsSchema = z
     composerIndicatorMode: z
       .enum(["context-and-usage", "context", "usage"])
       .catch("context-and-usage"),
+    showSendBehaviorControls: z.boolean().catch(true),
     workspaceTitleSource: z.enum(["title", "branch"]).catch("title"),
     sidebarWorkspaceTrailing: z.enum(["diff", "timestamp", "none"]).catch("timestamp"),
     sidebarRowItems: SidebarRowItemsSchema,

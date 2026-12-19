@@ -34,6 +34,7 @@ import {
   type ReactElement,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { describeSendFailure } from "@/features/models/remote-models/failure-state";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { CHAT_COLUMN_RAIL_DATASET } from "@/chat-rail";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -2755,7 +2756,7 @@ function ComposerContentImpl({
     () =>
       hasAgent ? (
         <View style={styles.contextWindowMeterSlot}>
-          {mode.showAgentControls && !readOnly ? (
+          {mode.showAgentControls && !readOnly && appSettings.showSendBehaviorControls ? (
             <SendBehaviorSelector
               value={activeSendBehavior}
               onChange={handleSendBehaviorChange}
@@ -2775,6 +2776,7 @@ function ComposerContentImpl({
       usageContext,
       mode.showAgentControls,
       readOnly,
+      appSettings.showSendBehaviorControls,
       activeSendBehavior,
       handleSendBehaviorChange,
       isSubmitLoading,
@@ -3193,7 +3195,7 @@ function ComposerContentImpl({
   // Focusing the composer on a touch screen raises the on-screen keyboard over the conversation.
   const messageInputAutoFocus = autoFocus && isDesktopWebBreakpoint && hasFinePointer;
   const submitLoadingPressHandler = isAgentRunning ? handleCancelAgent : undefined;
-  const displayError = externalError || sendError;
+  const displayError = describeSendFailure(externalError || sendError, t);
   const sendErrorNode = useMemo(
     () =>
       displayError ? (

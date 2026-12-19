@@ -1,4 +1,6 @@
 import { dirname } from "node:path";
+import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import { BOT_WORKSPACE_DOT_ID_KEY } from "@getpaseo/protocol/song-creation";
 
 import { provisionChatDirectory } from "../../../server/session/workspace-provisioning/chat-directory.js";
 import { provisionBotWorkspaceDirectory } from "../../../server/session/workspace-provisioning/song-bot-directory.js";
@@ -45,6 +47,7 @@ export function createAmbleWorkspaceProvisioning(deps: {
       expectsInitialAgent?: boolean;
       background?: boolean;
       origin?: "bot-run" | "automation-run";
+      metadata?: Record<string, JsonValue>;
     },
   ): Promise<PersistedWorkspaceRecord>;
 }): AmbleWorkspaceProvisioning {
@@ -128,10 +131,19 @@ export function createAmbleWorkspaceProvisioning(deps: {
         const workspaces = await workspaceRegistry.listAll();
         const existing = workspaces.find((workspace) => areEquivalentPaths(workspace.cwd, cwd));
         if (existing) {
+          const tagged =
+            existing.metadata?.[BOT_WORKSPACE_DOT_ID_KEY] === dotId && existing.background
+              ? existing
+              : {
+                  ...existing,
+                  background: true,
+                  metadata: { ...existing.metadata, [BOT_WORKSPACE_DOT_ID_KEY]: dotId },
+                  updatedAt: new Date().toISOString(),
+                };
           if (!(await projectRegistry.get(existing.projectId))) {
             const project = await botsProject(paseoHome, cwd);
             const repaired = {
-              ...existing,
+              ...tagged,
               projectId: project.projectId,
               updatedAt: new Date().toISOString(),
             };
@@ -139,8 +151,9 @@ export function createAmbleWorkspaceProvisioning(deps: {
             await nameBotsHomeProjects(paseoHome, projectRegistry);
             return ensureWorkspaceRecordUnarchived(repaired);
           }
+          if (tagged !== existing) await workspaceRegistry.upsert(tagged);
           await nameBotsHomeProjects(paseoHome, projectRegistry);
-          return ensureWorkspaceRecordUnarchived(existing);
+          return ensureWorkspaceRecordUnarchived(tagged);
         }
         const project = await botsProject(paseoHome, cwd);
         await nameBotsHomeProjects(paseoHome, projectRegistry);
@@ -150,6 +163,7 @@ export function createAmbleWorkspaceProvisioning(deps: {
           // This directory exists because a Bot run launched here. A reused
           // record keeps whatever origin it was created with.
           origin: "bot-run",
+          metadata: { [BOT_WORKSPACE_DOT_ID_KEY]: dotId },
         });
       },
       async (cwd) =>

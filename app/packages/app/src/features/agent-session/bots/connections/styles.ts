@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native-unistyles";
 export const styles = StyleSheet.create((theme) => ({
-  root: { width: "100%", gap: theme.spacing[4] },
+  root: { width: "100%", maxWidth: 720, alignSelf: "center", gap: theme.spacing[4] },
   section: { gap: theme.spacing[2] },
   hidden: { display: "none" },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },

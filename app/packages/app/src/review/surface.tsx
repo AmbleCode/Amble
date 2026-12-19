@@ -1,5 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-// Modified by Amble, 2026-10-16: compose Apache-2.0 Paseito review suggestions.
 import React, {
   useCallback,
   useEffect,
@@ -28,11 +27,6 @@ import {
 } from "@/components/ui/text-input";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { createReviewEditorScope } from "./editor";
-import {
-  captureReplacementSuggestion,
-  getSuggestionStatus,
-  type StructuredReviewSnapshot,
-} from "@/features/review/structured-review";
 import { isWeb } from "@/constants/platform";
 import { inlineUnistylesStyle } from "@/styles/unistyles-inline-style";
 import type { Theme } from "@/styles/theme";
@@ -127,15 +121,9 @@ const reviewEditors = createReviewEditorScope({
 export function useInlineReviewController(input: {
   reviewDraftKey: string;
   presentation?: string;
-  structuredSnapshot?: StructuredReviewSnapshot | null;
 }): InlineReviewActions & {
   sheetEditor: InlineReviewEditorState | null;
   onChangeEditorBody: (body: string) => void;
-  suggestionEditor: InlineReviewEditorState | null;
-  onChangeReplacement: (replacement: string) => void;
-  onChangeSuggestionEndLine: (endLine: string) => void;
-  onSaveSuggestion: () => void;
-  onEditSuggestion: (comment: ReviewDraftComment) => void;
 } {
   const isCompact = useIsCompactFormFactor();
   const reviewComments = useReviewDraftComments(input.reviewDraftKey);
@@ -151,61 +139,16 @@ export function useInlineReviewController(input: {
   return useMemo(
     () => ({
       commentsByTarget,
-      editor: isCompact || editor?.suggestion ? null : editor,
-      sheetEditor: isCompact && !editor?.suggestion ? editor : null,
-      suggestionEditor: editor?.suggestion ? editor : null,
-      onSuggestEditor: () => model.suggest(input.structuredSnapshot ?? null),
-      canSuggestEditor: Boolean(
-        editor &&
-        editor.reviewBinding?.scopeKey === input.structuredSnapshot?.scopeKey &&
-        editor.reviewBinding?.revision === input.structuredSnapshot?.revision &&
-        captureReplacementSuggestion({
-          snapshot: input.structuredSnapshot ?? null,
-          filePath: editor.target.filePath,
-          side: editor.target.side,
-          startLine: editor.target.lineNumber,
-          endLine: editor.target.lineNumber,
-          replacement: "",
-        })?.originalLines[0] === editor.target.content,
-      ),
-      onChangeReplacement: model.setReplacement,
-      onChangeSuggestionEndLine: (value: string) =>
-        model.setEndLine(value, input.structuredSnapshot ?? null),
-      onSaveSuggestion: () => model.saveSuggestion(input.structuredSnapshot ?? null),
-      onEditSuggestion: (comment: ReviewDraftComment) => {
-        const artifact = comment.suggestion;
-        if (!artifact) return;
-        model.edit(
-          {
-            key: buildReviewableDiffTargetKey(comment),
-            filePath: comment.filePath,
-            side: comment.side,
-            lineNumber: comment.lineNumber,
-            hunkHeader: "",
-            hunkIndex: 0,
-            lineIndex: 0,
-            oldLineNumber: null,
-            newLineNumber: comment.lineNumber,
-            lineType: "context",
-            content: artifact.originalLines[0] ?? "",
-          },
-          comment,
-        );
-      },
-      suggestionStatus: (comment: ReviewDraftComment) =>
-        comment.suggestion
-          ? getSuggestionStatus(comment.suggestion, input.structuredSnapshot ?? null)
-          : null,
+      editor: isCompact ? null : editor,
+      sheetEditor: isCompact ? editor : null,
       onChangeEditorBody: model.setBody,
-      onStartComment: (target: ReviewableDiffTarget) =>
-        model.start(target, input.structuredSnapshot),
-      onEditComment: (target: ReviewableDiffTarget, comment: ReviewDraftComment) =>
-        model.edit(target, comment, input.structuredSnapshot),
+      onStartComment: model.start,
+      onEditComment: model.edit,
       onCancelEditor: model.cancel,
       onSaveEditor: model.save,
       onDeleteComment: model.delete,
     }),
-    [commentsByTarget, editor, isCompact, model, input.structuredSnapshot],
+    [commentsByTarget, editor, isCompact, model],
   );
 }
 
@@ -348,8 +291,6 @@ export function InlineReviewThread({
       onCancel={reviewActions.onCancelEditor}
       onSave={reviewActions.onSaveEditor}
       testID="inline-review-editor"
-      onSuggest={reviewActions.onSuggestEditor}
-      canSuggest={reviewActions.canSuggestEditor}
     />
   ) : null;
 
@@ -375,7 +316,6 @@ export function InlineReviewThread({
             reviewTarget={reviewTarget}
             onEditComment={reviewActions.onEditComment}
             onDeleteComment={reviewActions.onDeleteComment}
-            suggestionStatus={reviewActions.suggestionStatus?.(comment) ?? null}
           />
         );
       })}
@@ -389,13 +329,11 @@ function CommentRow({
   reviewTarget,
   onEditComment,
   onDeleteComment,
-  suggestionStatus,
 }: {
   comment: ReviewDraftComment;
   reviewTarget: ReviewableDiffTarget;
   onEditComment: (target: ReviewableDiffTarget, comment: ReviewDraftComment) => void;
   onDeleteComment: (id: string) => void;
-  suggestionStatus: ReturnType<typeof getSuggestionStatus> | null;
 }) {
   const { t } = useTranslation();
   const handleEdit = useCallback(
@@ -411,7 +349,6 @@ function CommentRow({
   return (
     <View style={styles.commentBlock}>
       <Text style={styles.commentBody} numberOfLines={2}>
-        {suggestionStatus ? `${t(`workspaceChrome.review.structured.${suggestionStatus}`)} · ` : ""}
         {comment.body}
       </Text>
       <View style={styles.commentActions}>
@@ -462,16 +399,12 @@ export function InlineReviewEditor({
   onCancel,
   onSave,
   testID,
-  onSuggest,
-  canSuggest,
 }: {
   body: string;
   onChangeBody: (body: string) => void;
   onCancel: () => void;
   onSave: (body: string) => void;
   testID?: string;
-  onSuggest?: () => void;
-  canSuggest?: boolean;
 }) {
   const { t } = useTranslation();
   const inputRef = useRef<EditingTextInputHandle | null>(null);
@@ -546,11 +479,6 @@ export function InlineReviewEditor({
         style={inputStyle}
       />
       <View style={styles.editorActions}>
-        {onSuggest && canSuggest ? (
-          <Button size="sm" variant="ghost" onPress={onSuggest} testID="review-suggest-replacement">
-            {t("workspaceChrome.review.structured.suggest")}
-          </Button>
-        ) : null}
         <Button
           accessibilityLabel={t("review.comment.cancelAccessibility")}
           testID={testID ? `${testID}-cancel` : undefined}

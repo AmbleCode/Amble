@@ -11,6 +11,7 @@ import {
 } from "@/components/icons/platform-mark-icons";
 import { entryKey, type PairedEntry } from "./batch-access";
 import { devicePlatformFromLabel } from "./device-platform";
+import { describeDevicePermissions } from "./permission-groups";
 
 const DEVICE_ICONS = {
   android: AndroidMarkIcon,
@@ -20,7 +21,7 @@ const DEVICE_ICONS = {
 };
 
 function accessScope(entry: PairedEntry) {
-  if (entry.kind === "owner") return "Full Access";
+  if (entry.kind === "owner") return describeDevicePermissions(entry.permissions) ?? "Full Access";
   return `App only · ${entry.app}`;
 }
 

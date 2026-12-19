@@ -146,6 +146,13 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
       .getByRole("textbox", { name: "Research question", exact: true })
       .fill("Question belonging to A");
     await click("Memories");
+    const tab = page.getByRole("button", { name: "Memories", exact: true }).element();
+    const label = tab.firstElementChild!;
+    const center = (element: Element) => {
+      const rect = element.getBoundingClientRect();
+      return (rect.left + rect.right) / 2;
+    };
+    expect(Math.abs(center(tab) - center(label))).toBeLessThanOrEqual(1);
     await page.getByRole("textbox", { name: "Memory title", exact: true }).fill("Memory A");
     await page
       .getByRole("textbox", { name: "Memory text", exact: true })
@@ -157,7 +164,7 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
     const original = structuredClone(
       request.mock.calls.find(([, input]) => input.action === "save_memory")![1],
     );
-    await click("Bots conversation (Conversation A)");
+    await click("Conversation (Conversation A)");
     await click("Conversation B · computer-b");
     await page
       .getByRole("textbox", { name: "Research question", exact: true })
@@ -174,7 +181,7 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
       dot,
       expect.stringContaining("Question belonging to B"),
     );
-    await click("Bots conversation (Conversation B)");
+    await click("Conversation (Conversation B)");
     await click("Conversation A · computer-a");
     await expect
       .element(page.getByRole("textbox", { name: "Memory title", exact: true }))

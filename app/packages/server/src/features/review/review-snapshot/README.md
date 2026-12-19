@@ -20,8 +20,7 @@ Ordinary diffs remain available without claiming a stable review binding.
 Qualified files gain optional SHA-256 `contentRevision`; optional `reviewContext`
 contains branch and snapshot revision. These are comparison/diff identities, not
 full-file Git blob IDs or evidence of unchanged content outside the returned diff.
-The [app structured-review owner](../../../../app/src/features/review/structured-review/README.md)
-uses them with original-line hashes to reject stale suggestion export and progress.
+The app's native review findings use them to tell a current snapshot from a stale one.
 Existing checkout authorization remains ahead of these reads and outgoing data.
 
 `index.test.ts` covers qualification cases. There is no automatic file edit,

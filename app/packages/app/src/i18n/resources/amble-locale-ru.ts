@@ -27,6 +27,7 @@ import { botsStandingResources } from "./bots-standing";
 import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
+import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ru catalog, kept apart from the base resource
@@ -52,6 +53,7 @@ export const ruLocalePorted = {
   botCurator: botsHermesResources["ru"].curator,
   botImport: botsHermesResources["ru"].import,
   scheduleRunOn: scheduleRunOnResources["ru"],
+  setupWalkthrough: setupWalkthroughResources["ru"],
   botsActions: botsActionsResources["ru"],
   publicLinks: publicLinkResources["ru"],
   agUiSettings: agUiSettingsResources["ru"],
@@ -1055,7 +1057,8 @@ export const ruLocalePorted = {
     snapshotHint: "Копия только для чтения, которую вы отправляете кодом",
     inviteTitle: "Пригласить в этот чат",
     inviteHint: "В реальном времени: подключаются через Amble и участвуют",
-    chooserUnavailable: "Здесь недоступно: этим способом чат поделить нельзя, либо этому компьютеру нужно обновление.",
+    chooserUnavailable:
+      "Здесь недоступно: этим способом чат поделить нельзя, либо этому компьютеру нужно обновление.",
     title: "Поделиться этим чатом",
     intro:
       "Позвольте другому чату на этом компьютере прочитать этот. Он увидит только сообщения и ответы, без вывода инструментов, файлов и вложений. Только чтение, завершается автоматически.",
@@ -4209,6 +4212,11 @@ export const ruLocalePorted = {
           context: "Кольцо и число показывают использованную часть контекста разговора.",
           usage: "Кольцо и число показывают выбранный показатель использования аккаунта.",
         },
+      },
+      sendBehavior: {
+        title: "Поведение при отправке",
+        label: "Кнопки поля сообщения",
+        hint: "Показывать кнопки «Прерывать», «Направить» и «Поставить в очередь» рядом с индикатором поля сообщения.",
       },
       detailLevel: {
         title: "Уровень детализации",

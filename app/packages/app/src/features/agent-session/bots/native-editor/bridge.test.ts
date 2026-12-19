@@ -108,15 +108,18 @@ describe("offline Bots document bridge", () => {
   });
   it("allows only local page or explicit public URL link handoffs", () => {
     expect(editorLinkKind("/#/spaces/s/pages/p")).toBe("page");
+    expect(editorLinkKind("/bots?space=s&page=p")).toBe("page");
     expect(editorLinkKind("/dots?space=s&page=p")).toBe("page");
     expect(editorLinkKind("https://example.com/a?b=c")).toBe("external");
     for (const href of [
       "file:///private",
       "javascript:x",
       "data:text/html,x",
+      "//evil.test/bots?space=s",
       "//evil.test/dots?space=s",
       "https://name:secret@example.com",
       "https://example.com\n",
+      "/bots?space=",
       "/dots?space=",
     ])
       expect(editorLinkKind(href)).toBeNull();

@@ -254,6 +254,7 @@ it("insets an overlay sidebar's content by the left safe area and leaves the doc
 
 describe("isHostlessAppChromePathname", () => {
   it("keeps the sidebar mounted on the Bots route so its open-sidebar controls work", () => {
+    expect(isHostlessAppChromePathname("/bots")).toBe(true);
     expect(isHostlessAppChromePathname("/dots")).toBe(true);
     expect(isHostlessAppChromePathname("/activity")).toBe(true);
     expect(isHostlessAppChromePathname("/sessions")).toBe(true);

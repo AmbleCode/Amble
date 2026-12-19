@@ -22,6 +22,7 @@ async function fixture(options: { fetchOk?: boolean } = {}) {
   const disconnected: string[] = [];
   let state: McpOauthStatus = { state: "pending" };
   let refreshed = 0;
+  const storesClient = new Map<string, { clientId: string; clientSecret?: string }>();
   const oauth = {
     async start(input: {
       name: string;
@@ -35,7 +36,13 @@ async function fixture(options: { fetchOk?: boolean } = {}) {
         ...(input.scope ? { scope: input.scope } : {}),
         ...(input.client ? { clientId: input.client.clientId } : {}),
       });
+      if (input.client) storesClient.set(input.name, { ...input.client });
+      state = { state: "pending" };
       return state;
+    },
+    async storedClient(name: string) {
+      const client = storesClient.get(name);
+      return client ? { ...client } : null;
     },
     async status() {
       return state;
@@ -299,6 +306,128 @@ describe("API-key onboarding keeps the key write-only on the host", () => {
       code: "CONNECTOR_KEY_REQUIRED",
     });
     expect(f.writes).toEqual([]);
+  });
+});
+
+describe("read-only access asks the vendor's own server for less", () => {
+  test("Linear uses its documented read-only endpoint and saves that mode", async () => {
+    const f = await fixture();
+    const result = await f.service.connect({ connectorId: "linear", access: "read-only" });
+    expect(result.account).toMatchObject({ state: "pending", access: "read-only" });
+    expect(f.registry[managedServerName("linear")]).toMatchObject({
+      type: "http",
+      url: "https://mcp.linear.app/mcp/readonly",
+    });
+    expect(f.starts).toEqual([
+      { name: managedServerName("linear"), serverUrl: "https://mcp.linear.app/mcp/readonly" },
+    ]);
+  });
+
+  test("GitHub with a key uses its documented read-only endpoint", async () => {
+    const f = await fixture();
+    const result = await f.service.connect({
+      connectorId: "github",
+      key: "ghp_secret_value",
+      access: "read-only",
+    });
+    expect(result.account).toMatchObject({ state: "connected", access: "read-only" });
+    expect(f.registry[managedServerName("github")]).toMatchObject({
+      type: "http",
+      url: "https://api.githubcopilot.com/mcp/readonly",
+      headers: { Authorization: "Bearer ghp_secret_value" },
+    });
+  });
+
+  test("a scoped Google connector requests only its read-only scope", async () => {
+    const f = await fixture();
+    const result = await f.service.connect({
+      connectorId: "google-drive",
+      clientId: "client-id",
+      clientSecret: "client-secret",
+      access: "read-only",
+    });
+    expect(result.account).toMatchObject({ state: "pending", access: "read-only" });
+    expect(f.starts).toEqual([
+      {
+        name: managedServerName("google-drive"),
+        serverUrl: "https://drivemcp.googleapis.com/mcp/v1",
+        scope: "https://www.googleapis.com/auth/drive.readonly",
+        clientId: "client-id",
+      },
+    ]);
+  });
+
+  test("a connector without a documented read-only mode refuses the request before writing", async () => {
+    const f = await fixture();
+    await expect(
+      f.service.connect({ connectorId: "notion", access: "read-only" }),
+    ).rejects.toMatchObject({ code: "CONNECTOR_READ_ONLY_UNSUPPORTED" });
+    expect(f.registry).toEqual({});
+    expect(f.starts).toEqual([]);
+    expect(f.writes).toEqual([]);
+  });
+
+  test("the catalogue advertises which apps accept read-only access", async () => {
+    const f = await fixture();
+    const rows = await f.service.catalog();
+    const modes = (id: string) =>
+      rows.find((row) => row.definition.id === id)?.definition.accessModes;
+    expect(modes("linear")).toEqual(["read-only", "read-write"]);
+    expect(modes("github")).toEqual(["read-only", "read-write"]);
+    expect(modes("gmail")).toEqual(["read-only", "read-write"]);
+    expect(modes("notion")).toEqual(["read-write"]);
+  });
+
+  test("changing access replaces this feature's own managed entry", async () => {
+    const f = await fixture();
+    await f.service.connect({ connectorId: "linear" });
+    expect(f.registry[managedServerName("linear")]).toMatchObject({
+      url: "https://mcp.linear.app/mcp",
+    });
+    const result = await f.service.connect({ connectorId: "linear", access: "read-only" });
+    expect(result.account.access).toBe("read-only");
+    expect(f.registry[managedServerName("linear")]).toMatchObject({
+      url: "https://mcp.linear.app/mcp/readonly",
+    });
+  });
+
+  test("changing a key connection's access reuses the host-held key", async () => {
+    const f = await fixture();
+    await f.service.connect({ connectorId: "github", key: "ghp_secret_value" });
+    const result = await f.service.connect({ connectorId: "github", access: "read-only" });
+    expect(result.account).toMatchObject({ state: "connected", access: "read-only" });
+    expect(JSON.stringify(result)).not.toContain("ghp_secret_value");
+    expect(f.registry[managedServerName("github")]).toMatchObject({
+      url: "https://api.githubcopilot.com/mcp/readonly",
+      headers: { Authorization: "Bearer ghp_secret_value" },
+    });
+  });
+
+  test("changing an OAuth connection's access reuses the saved OAuth client", async () => {
+    const f = await fixture();
+    await f.service.connect({
+      connectorId: "google-drive",
+      clientId: "client-id",
+      clientSecret: "client-secret",
+    });
+    const result = await f.service.connect({ connectorId: "google-drive", access: "read-only" });
+    expect(result.account).toMatchObject({ state: "pending", access: "read-only" });
+    expect(f.starts).toEqual([
+      {
+        name: managedServerName("google-drive"),
+        serverUrl: "https://drivemcp.googleapis.com/mcp/v1",
+        scope:
+          "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file",
+        clientId: "client-id",
+      },
+      {
+        name: managedServerName("google-drive"),
+        serverUrl: "https://drivemcp.googleapis.com/mcp/v1",
+        scope: "https://www.googleapis.com/auth/drive.readonly",
+        clientId: "client-id",
+      },
+    ]);
+    expect(JSON.stringify(result)).not.toContain("client-secret");
   });
 });
 

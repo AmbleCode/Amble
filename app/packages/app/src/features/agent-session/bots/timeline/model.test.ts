@@ -54,7 +54,7 @@ const page: SongPage = {
 };
 it("computer links identify the exact local canonical conversation and selected source", () => {
   expect(botsTimelineComputerRoute(data(), context)).toBe(
-    "/dots?specialist=dot&panel=computer&conversation=draft",
+    "/bots?specialist=dot&panel=computer&conversation=draft",
   );
   for (const changed of [{ serverId: "other" }, { agentId: "other" }, { workspaceId: "other" }])
     expect(botsTimelineComputerRoute(data(), { ...context, ...changed })).toBeNull();
@@ -108,7 +108,7 @@ it("explicit Open freshly reads host content, imports through existing owner, sa
     title: "Saved research",
     sharedBase: { serverId: "host", revision: 2 },
   });
-  expect(navigate).toHaveBeenCalledWith("/dots?space=local-space&page=page");
+  expect(navigate).toHaveBeenCalledWith("/bots?space=local-space&page=page");
 });
 it("read completion after target switch cannot write or navigate", async () => {
   const current = data();

@@ -95,7 +95,9 @@ It observes a remaining post-commit approval-response conflict and follows the
 exact saved approval identity without reapproving. Installed peers remain unqualified.
 
 The renderer, live provider, installed-device and cross-computer acceptance scopes
-are distinct. Production still advertises `remoteSupported: false`. Source checks
+are distinct. Production advertises `remoteSupported: true` once the peer assembly is
+attached, so cross-computer coordination is offered to enrolled computers; installed
+peers remain unqualified. Source checks
 do not qualify remote background execution; broader Manager/peer/catalog aggregates
 retain failing cases.
 

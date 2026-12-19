@@ -66,6 +66,11 @@ import {
 import { useSidebarCollapsedSectionsStore } from "@/stores/sidebar-collapsed-sections-store";
 import { useHostFeatureMap } from "@/runtime/host-features";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import {
+  useSplitWorkspaceRowDrags,
+  useWorkspaceRowPairDrag,
+  WorkspaceRowReorderHandle,
+} from "@/components/sidebar/workspace-row-drag-handles";
 import { useProjectIcons } from "@/projects/icons";
 import {
   buildNewWorkspaceRoute,
@@ -1285,6 +1290,13 @@ function WorkspaceRowInner({
   );
   const isEditingTitle = titleEditor !== null;
   const disableDrag = isEditingTitle || isSelectionMode;
+  // Amble: wide web layouts reorder from a grip so the row body can open the workspace beside.
+  const splitDrags = useSplitWorkspaceRowDrags();
+  const pairDragRef = useWorkspaceRowPairDrag({
+    enabled: splitDrags && !disableDrag,
+    serverId: workspace.serverId,
+    workspaceId: workspace.workspaceId,
+  });
 
   return (
     <SidebarWorkspaceRowFrame
@@ -1309,12 +1321,23 @@ function WorkspaceRowInner({
         });
         return (
           <View
-            {...dragAttributes}
-            {...(disableDrag ? null : dragHandleProps?.listeners)}
-            ref={dragHandleProps?.setActivatorNodeRef as unknown as Ref<View>}
+            {...(splitDrags ? null : dragAttributes)}
+            {...(disableDrag || splitDrags ? null : dragHandleProps?.listeners)}
+            ref={
+              splitDrags
+                ? pairDragRef
+                : (dragHandleProps?.setActivatorNodeRef as unknown as Ref<View>)
+            }
             style={styles.workspaceRowContainer}
             {...hoverHandlers}
           >
+            {splitDrags && !disableDrag ? (
+              <WorkspaceRowReorderHandle
+                dragHandleProps={dragHandleProps}
+                workspaceName={workspace.name}
+                visible={isHovered || Boolean(isDragging)}
+              />
+            ) : null}
             <SidebarWorkspaceContextMenu
               contextMenuOpen={contextMenuOpen}
               onContextMenuOpenChange={onContextMenuOpenChange}
@@ -2333,6 +2356,7 @@ export function SidebarWorkspaceList({
         onToggleWorkspacePin={onToggleWorkspacePin}
         onPinnedWorkspaceReorder={handlePinnedWorkspaceReorder}
         listHeaderComponent={listHeaderComponent}
+        listFooterComponent={listFooterComponent}
         sidebarFilterEmpty={sidebarFilterEmpty}
         parentGestureRef={parentGestureRef}
         dragGestureHostActive={dragGestureHostActive}
@@ -2385,6 +2409,7 @@ function SidebarGroupedModeList({
   onToggleWorkspacePin,
   onPinnedWorkspaceReorder,
   listHeaderComponent,
+  listFooterComponent,
   sidebarFilterEmpty,
   parentGestureRef,
   dragGestureHostActive,
@@ -2400,6 +2425,7 @@ function SidebarGroupedModeList({
   onToggleWorkspacePin: ToggleSidebarWorkspacePin;
   onPinnedWorkspaceReorder: (workspaces: SidebarWorkspacePlacement[]) => void;
   listHeaderComponent?: ReactElement | null;
+  listFooterComponent?: ReactElement | null;
   sidebarFilterEmpty: boolean;
   parentGestureRef?: MutableRefObject<GestureType | undefined>;
   dragGestureHostActive?: boolean;
@@ -2427,6 +2453,7 @@ function SidebarGroupedModeList({
       onToggleWorkspacePin={onToggleWorkspacePin}
       onPinnedWorkspaceReorder={onPinnedWorkspaceReorder}
       listHeaderComponent={listHeaderComponent}
+      listFooterComponent={listFooterComponent}
       sidebarFilterEmpty={sidebarFilterEmpty}
       parentGestureRef={parentGestureRef}
       dragGestureHostActive={dragGestureHostActive}

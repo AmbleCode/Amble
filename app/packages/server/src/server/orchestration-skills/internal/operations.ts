@@ -45,6 +45,8 @@ export interface SkillTargets {
   installDirs: readonly string[];
   /** Legacy dedicated Codex root, retired on sync unless it aliases an install root. */
   codexDir: string;
+  /** Shipped skills that stay off until the owner adds one. Never part of `all`. */
+  libraryDir?: string;
 }
 
 // Names the bundle used to ship. They are never selectable, but every scan still

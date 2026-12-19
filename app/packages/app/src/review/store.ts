@@ -1,6 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-// Modified by Amble, 2026-10-16: Apache-2.0 Paseito 7ae97fcc/018d9cde
-// review artifacts; retain ordinary comment persistence and attachment transport.
 import { useMemo } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
@@ -24,12 +22,6 @@ import { generateMessageId } from "@/types/stream";
 import { buildNumberedDiffHunks, type NumberedDiffLine } from "@/utils/diff-layout";
 import type { AgentAttachment } from "@getpaseo/protocol/messages";
 import { createValidatedPersistStorage } from "@/storage/validated-persist-storage";
-import {
-  getSuggestionStatus,
-  markReviewProgress,
-  type StructuredReviewSnapshot,
-} from "@/features/review/structured-review";
-
 export type { ReviewDraftComment, ReviewDraftMode, ReviewDraftSide } from "@/review/state";
 
 // v2 dropped the legacy persisted activeModesByScope field.
@@ -59,7 +51,6 @@ export interface BuildReviewAttachmentSnapshotInput {
   baseRef?: string | null;
   comments: readonly ReviewDraftComment[];
   diffFiles: readonly ParsedDiffFile[];
-  structuredSnapshot?: StructuredReviewSnapshot | null;
 }
 
 export type ReviewDraftCommentInput = Omit<ReviewDraftComment, "id" | "createdAt" | "updatedAt"> &
@@ -70,16 +61,11 @@ interface ReviewDraftStoreActions {
   updateComment: (input: {
     key: string;
     id: string;
-    updates: Partial<Pick<ReviewDraftComment, "body" | "suggestion">>;
+    updates: Partial<Pick<ReviewDraftComment, "body">>;
     updatedAt?: string;
   }) => void;
   deleteComment: (input: { key: string; id: string }) => void;
   clearReview: (input: { key: string }) => void;
-  setFileReviewed: (input: {
-    snapshot: StructuredReviewSnapshot | null;
-    filePath: string;
-    reviewed: boolean;
-  }) => void;
 }
 
 type ReviewDraftStore = ReviewDraftStoreState & ReviewDraftStoreActions;
@@ -134,7 +120,6 @@ function createDraftComment(input: ReviewDraftCommentInput): ReviewDraftComment 
     body: input.body,
     createdAt: input.createdAt ?? now,
     updatedAt: input.updatedAt ?? input.createdAt ?? now,
-    ...(input.suggestion ? { suggestion: input.suggestion } : {}),
   };
 }
 
@@ -162,19 +147,6 @@ export const useReviewDraftStore = create<ReviewDraftStore>()(
       },
       clearReview: (input) => {
         set((state) => clearReviewInState(state, input));
-      },
-      setFileReviewed: (input) => {
-        set((state) => {
-          if (!input.snapshot) return state;
-          const records = markReviewProgress({
-            ...input,
-            now: new Date().toISOString(),
-            records: state.progress?.[input.snapshot.scopeKey] ?? {},
-          });
-          return records
-            ? { progress: { ...state.progress, [input.snapshot.scopeKey]: records } }
-            : state;
-        });
       },
     }),
     {
@@ -235,15 +207,6 @@ export function buildReviewAttachmentSnapshot(
   const comments: ReviewAttachment["comments"] = [];
 
   for (const draftComment of input.comments) {
-    if (
-      draftComment.suggestion &&
-      (draftComment.filePath !== draftComment.suggestion.filePath ||
-        draftComment.side !== draftComment.suggestion.side ||
-        draftComment.lineNumber !== draftComment.suggestion.startLine ||
-        getSuggestionStatus(draftComment.suggestion, input.structuredSnapshot ?? null) !==
-          "current")
-    )
-      continue;
     const target = findTarget({
       comment: draftComment,
       diffFiles: input.diffFiles,
@@ -318,7 +281,7 @@ export function getReviewDraftComments(key: string): ReviewDraftComment[] | unde
 }
 
 export function resetReviewDraftStore(): void {
-  useReviewDraftStore.setState({ drafts: {}, progress: {} });
+  useReviewDraftStore.setState({ drafts: {} });
 }
 
 export function useReviewDraftCommentsForAttachment(input: {
@@ -342,7 +305,6 @@ export function useReviewAttachmentSnapshot(input: {
   cwd: string;
   mode: ReviewDraftMode;
   baseRef?: string | null;
-  structuredSnapshot?: StructuredReviewSnapshot | null;
 }): ReviewComposerAttachment | null {
   const comments = useReviewDraftComments(input.key);
   return useMemo(
@@ -354,17 +316,8 @@ export function useReviewAttachmentSnapshot(input: {
         baseRef: input.baseRef,
         comments,
         diffFiles: input.diffFiles,
-        structuredSnapshot: input.structuredSnapshot,
       }),
-    [
-      comments,
-      input.key,
-      input.cwd,
-      input.mode,
-      input.baseRef,
-      input.diffFiles,
-      input.structuredSnapshot,
-    ],
+    [comments, input.key, input.cwd, input.mode, input.baseRef, input.diffFiles],
   );
 }
 
@@ -379,12 +332,7 @@ export function clearSentReviewDraftComments(input: {
     if (!current) return state;
     const remaining = current.filter((comment) => {
       const sent = sentById.get(comment.id);
-      return (
-        !sent ||
-        sent.updatedAt !== comment.updatedAt ||
-        sent.body !== comment.body ||
-        JSON.stringify(sent.suggestion) !== JSON.stringify(comment.suggestion)
-      );
+      return !sent || sent.updatedAt !== comment.updatedAt || sent.body !== comment.body;
     });
     if (remaining.length === current.length) return state;
     return { drafts: { ...state.drafts, [input.key]: remaining } };
@@ -395,14 +343,14 @@ export function clearSentReviewDraftComments(input: {
 export function saveReviewDraftComment(input: {
   key: string;
   id: string | null;
-  comment: Pick<ReviewDraftComment, "filePath" | "side" | "lineNumber" | "body" | "suggestion">;
+  comment: Pick<ReviewDraftComment, "filePath" | "side" | "lineNumber" | "body">;
 }): void {
   const store = useReviewDraftStore.getState();
   if (input.id && store.drafts[input.key]?.some((comment) => comment.id === input.id)) {
     store.updateComment({
       key: input.key,
       id: input.id,
-      updates: { body: input.comment.body, suggestion: input.comment.suggestion },
+      updates: { body: input.comment.body },
     });
   } else {
     store.addComment({
@@ -412,7 +360,6 @@ export function saveReviewDraftComment(input: {
         side: input.comment.side,
         lineNumber: input.comment.lineNumber,
         body: input.comment.body,
-        ...(input.comment.suggestion ? { suggestion: input.comment.suggestion } : {}),
       },
     });
   }

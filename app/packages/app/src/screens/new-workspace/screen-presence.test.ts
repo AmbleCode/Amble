@@ -23,11 +23,11 @@ describe("isNewWorkspaceScreenActive", () => {
 
   it("is active on the route an embedded presentation names", () => {
     expect(
-      isNewWorkspaceScreenActive({ isMounted: true, pathname: "/dots", activePathname: "/dots" }),
+      isNewWorkspaceScreenActive({ isMounted: true, pathname: "/bots", activePathname: "/bots" }),
     ).toBe(true);
   });
 
   it("is inactive on the embedded presentation's route when it expects /new", () => {
-    expect(isNewWorkspaceScreenActive({ isMounted: true, pathname: "/dots" })).toBe(false);
+    expect(isNewWorkspaceScreenActive({ isMounted: true, pathname: "/bots" })).toBe(false);
   });
 });

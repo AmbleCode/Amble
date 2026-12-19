@@ -20,7 +20,11 @@ export interface CloudSubscriptionEntitlement {
 const ReplySchema = z
   .object({
     active: z.boolean(),
-    source: z.enum(["ai", "addon"]).nullish(),
+    // COMPAT(cloudAddon): `pro` is the newer spelling of `ai`; remove after 2027-06-30.
+    source: z
+      .enum(["ai", "pro", "addon"])
+      .nullish()
+      .transform((source) => (source === "pro" ? "ai" : source)),
     validUntil: z.string().max(40).nullish(),
   })
   .passthrough();

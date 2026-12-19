@@ -1,6 +1,6 @@
 import AsyncStorage from "@/storage/legacy-key-storage";
 import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
-import { isIdentityOnlyBotsDraft } from "./model";
+import { botsSpacesElsewhere, isIdentityOnlyBotsDraft } from "./model";
 import type { BotsDraftPolicyStorage } from "./repository";
 import { createBotsSendReviews } from "./review-repository";
 import { assertBotsDraftSendable, type BotsDraftData } from "./standing";
@@ -29,7 +29,7 @@ export function createLockedBotsCreationLoader(
     if (!policy) return undefined;
     const review = await reviews.load(draftId, serverId);
     if (review?.locked) return review.intent;
-    if (isIdentityOnlyBotsDraft(policy)) return undefined;
+    if (isIdentityOnlyBotsDraft(policy) || botsSpacesElsewhere(policy, serverId)) return undefined;
     throw new Error("SONG_CREATION_REVIEW_REQUIRED");
   };
 }

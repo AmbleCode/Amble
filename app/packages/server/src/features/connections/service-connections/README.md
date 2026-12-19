@@ -29,7 +29,10 @@ Endpoints and scopes come from the reviewed catalog, never from wire arguments.
 
 Two connection paths exist for these services. The durable one is Amble sign-in:
 `oauth/default-clients.ts` carries the shipped client IDs (public identifiers, no
-secret), and the host file overrides them per vendor. The manual one is
+secret), and the host file overrides them per vendor. Google's Desktop client also
+requires its client secret during the token exchange, even with PKCE; the host
+supplies it through `oauth-clients.json` or the Connections OAuth-client setup, and
+a host with only the client ID fails after consent at the token exchange. The manual one is
 `connections.oauth.token.save.request`: the owner pastes an access token the provider
 issued, and it is stored encrypted with the provider's usual hour. A pasted token has
 no refresh path, so the row returns to `needs_reauth` when it lapses; the sheet says

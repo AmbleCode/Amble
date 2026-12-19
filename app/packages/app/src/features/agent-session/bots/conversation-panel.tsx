@@ -116,7 +116,7 @@ function BotsConversationBody(props: BotsConversationPanelProps & { tabId: strin
         <NewWorkspaceScreen
           key={selection.draftId}
           presentation="library-chat"
-          activePathname="/dots"
+          activePathname="/bots"
           isPresentationCurrent={props.isCurrent}
           onOpenConversation={props.onDestination}
           serverId={selection.serverId}

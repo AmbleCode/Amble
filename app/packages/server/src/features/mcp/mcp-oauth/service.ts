@@ -353,6 +353,20 @@ export class McpOauthService {
     return changed;
   }
 
+  /**
+   * The OAuth client already saved for this server name, for a host-owned reconnect or access
+   * change. Only the client registration is returned; tokens stay in the store.
+   */
+  async storedClient(name: string): Promise<OauthClient | null> {
+    const record = await this.deps.store.get(name).catch(() => null);
+    if (!record) return null;
+    return {
+      clientId: record.clientId,
+      ...(record.clientSecret ? { clientSecret: record.clientSecret } : {}),
+      ...(record.tokenAuthMethod ? { authMethod: record.tokenAuthMethod } : {}),
+    };
+  }
+
   async status(name: string, serverUrl?: string): Promise<McpOauthStatus> {
     if (this.flows.has(name)) return { state: "pending" };
     const record = await this.deps.store.get(name);

@@ -67,12 +67,13 @@ export function editorLinkKind(href: string): "page" | "external" | null {
   )
     return null;
   if (/^\/?#\/spaces\/[^/?#]+(?:\/pages\/[^/?#]+)?$/u.test(href)) return "page";
-  if (href.startsWith("/dots?")) {
+  // COMPAT(dotsBotsRouteRedirect): old saved page links may still carry /dots.
+  if (href.startsWith("/bots?") || href.startsWith("/dots?")) {
     try {
       const url = new URL(href, "https://song.invalid");
       if (
         url.origin === "https://song.invalid" &&
-        url.pathname === "/dots" &&
+        (url.pathname === "/bots" || url.pathname === "/dots") &&
         (url.searchParams.get("space") || url.searchParams.get("specialist"))
       )
         return "page";

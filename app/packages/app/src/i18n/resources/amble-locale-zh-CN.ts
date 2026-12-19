@@ -27,6 +27,7 @@ import { botsStandingResources } from "./bots-standing";
 import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
+import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the zh-CN catalog, kept apart from the base resource
@@ -52,6 +53,7 @@ export const zhCNLocalePorted = {
   botCurator: botsHermesResources["zh-CN"].curator,
   botImport: botsHermesResources["zh-CN"].import,
   scheduleRunOn: scheduleRunOnResources["zh-CN"],
+  setupWalkthrough: setupWalkthroughResources["zh-CN"],
   botsActions: botsActionsResources["zh-CN"],
   publicLinks: publicLinkResources["zh-CN"],
   agUiSettings: agUiSettingsResources["zh-CN"],
@@ -3973,6 +3975,11 @@ export const zhCNLocalePorted = {
           context: "圆环和数字显示对话已使用的上下文。",
           usage: "圆环和数字显示所选账户用量。",
         },
+      },
+      sendBehavior: {
+        title: "发送行为",
+        label: "消息输入框按钮",
+        hint: "在消息输入框指示器旁显示“中断”、“引导”和“排队”按钮。",
       },
       detailLevel: {
         title: "详细程度",

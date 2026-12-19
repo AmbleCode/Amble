@@ -34,10 +34,12 @@ service's mediated connections only, never a provider's own tools. A read nobody
   exact Spaces and connected-app permission at the canonical target boundary;
   generic global/specialist enablement cannot widen a channel that excluded it.
 - Global and specialist opt-in ceilings, server Enabled and tool Enabled all
-  apply. `requiresApproval` is independently configurable for every tool and
-  defaults to on for every newly discovered operation. A remote `readOnlyHint`
-  describes the tool and grants no unattended execution. Explicit saved owner
-  choices survive refresh.
+  apply. A newly discovered tool the server marks `readOnlyHint` whose name reads
+  as a read runs with Ask first off; other new tools default Ask first on. Writes,
+  sends, deleting, sharing, posting, paying and credential changes still ask
+  whatever Ask first says, and an unreviewed read is never used for unattended
+  monitoring or memory (`approvalReviewed` must be true there). Explicit saved
+  owner choices survive refresh.
 - Static canonical tools list/describe/prepare/run/recover. Preparation freezes
   arguments, schema, caller, target, revisions, one-hour expiry and digest. It
   makes no external call. Run consumes the server-issued ID/digest; a gated call

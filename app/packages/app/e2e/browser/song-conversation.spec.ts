@@ -48,7 +48,7 @@ async function waitForBotsHost(page: Page, serverId: string) {
 
 async function openBotsNavigation(page: Page, width: number) {
   if (width < 900) {
-    await page.getByRole("button", { name: "Toggle Music navigation", exact: true }).click();
+    await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
   }
 }
 
@@ -191,7 +191,7 @@ for (const [width, theme] of [
       { host: serverId, appearance: theme },
     );
     try {
-      await page.goto("/dots");
+      await page.goto("/bots");
       const composer = page
         .getByRole("textbox", { name: "Message agent...", exact: true })
         .filter({ visible: true });
@@ -243,7 +243,7 @@ for (const [width, theme] of [
         timeout: 45_000,
       });
       await expect(composer).toHaveValue(/Music continuity first request/, { timeout: 45_000 });
-      await expect(page).toHaveURL(/\/dots(?:\?|$)/);
+      await expect(page).toHaveURL(/\/bots(?:\?|$)/);
       await page.getByRole("button", { name: "Send message", exact: true }).click();
       const terminalMarker = page
         .getByTestId("assistant-message")
@@ -288,7 +288,7 @@ for (const [width, theme] of [
           },
         ],
       });
-      await expect(page).toHaveURL(/\/dots(?:\?|$)/);
+      await expect(page).toHaveURL(/\/bots(?:\?|$)/);
       await expect(page.getByTestId("song-conversation")).toBeVisible();
       await expect(page.getByTestId("task-mode-control").filter({ visible: true })).toHaveCount(0);
       await expect(page.getByText("What would you like to change?", { exact: true })).toHaveCount(
@@ -301,13 +301,11 @@ for (const [width, theme] of [
       });
 
       await openBotsNavigation(page, width);
-      await page.getByRole("button", { name: "Select specialist: Writer", exact: true }).click();
+      await page.getByRole("button", { name: "Open bot Writer", exact: true }).click();
       await expect(task).toBeVisible();
       await task.fill("Keep this separate writer task");
       await openBotsNavigation(page, width);
-      await page
-        .getByRole("button", { name: "Select specialist: Researcher", exact: true })
-        .click();
+      await page.getByRole("button", { name: "Open bot Researcher", exact: true }).click();
       await expect(composer).toHaveValue("Keep this unsent specialist draft");
 
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("amble-dots-v1")!));
@@ -317,7 +315,7 @@ for (const [width, theme] of [
 
       await page.reload();
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.getByRole("button", { name: "Toggle Music navigation", exact: true }).waitFor();
+      await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).waitFor();
       // Reload creates a new browser connection to the same isolated worker.
       // Let automatic restoration settle before explicitly reopening its link.
       await waitForBotsHost(page, serverId);
@@ -328,16 +326,17 @@ for (const [width, theme] of [
       );
       await expect(composer).toHaveValue("Keep this unsent specialist draft");
       await expect(page.getByText(/DOTS_CHAT_UNAVAILABLE/)).not.toBeVisible();
-      await expect(page).toHaveURL(/\/dots(?:\?|$)/);
+      await expect(page).toHaveURL(/\/bots(?:\?|$)/);
       await openBotsNavigation(page, width);
+      await page.getByTestId("song-header-tasks").filter({ visible: true }).click();
       const recent = page
-        .getByTestId("song-recent-chats")
-        .getByRole("button", { name: /^Open chat:/ })
+        .getByTestId("song-settings-chats")
+        .getByRole("button", { name: /^Open (current )?chat:/ })
         .filter({ visible: true });
       await expect(recent).toHaveCount(1);
       await recent.click();
       await expect(composer).toHaveValue("Keep this unsent specialist draft");
-      await expect(page).toHaveURL(/\/dots(?:\?|$)/);
+      await expect(page).toHaveURL(/\/bots(?:\?|$)/);
       await composer.fill("Music continuity follow-up request");
       await page
         .getByRole("button", { name: "Send message", exact: true })

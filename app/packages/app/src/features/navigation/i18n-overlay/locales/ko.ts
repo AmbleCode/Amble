@@ -22,12 +22,14 @@ import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { skillLibraryResources } from "@/i18n/resources/skill-library";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
 import type { AmbleOverride, AmbleResources } from "./en";
 
 export const koDelta = {
+  skillLibrary: skillLibraryResources.ko,
   watchCompanion: watchCompanionResources["ko"],
   voicePreview: voicePreviewResources.ko,
   botsHeadings: botsHeadingsResources.ko,

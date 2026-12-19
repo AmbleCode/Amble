@@ -71,6 +71,24 @@ describe("a project room does not hide an open Coordinator conversation", () => 
     expect(
       shownOverviewDestination({
         ...base,
+        saved: { destination: "bots", conversationKey: null, explicit: false },
+        conversationKey: null,
+        selectedBot: true,
+        roomHasConversation: false,
+      }),
+    ).toBeNull();
+    expect(
+      shownOverviewDestination({
+        ...base,
+        saved: { destination: "bots", conversationKey: null, explicit: false },
+        conversationKey: null,
+        selectedBot: false,
+        roomHasConversation: false,
+      }),
+    ).toBe("bots");
+    expect(
+      shownOverviewDestination({
+        ...base,
         saved: { ...bots, conversationKey: "other" },
         roomHasConversation: false,
       }),

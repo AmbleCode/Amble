@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { PluginListing } from "@getpaseo/protocol/plugin-registry";
+import { SkillPackSection } from "@/agent-skills/skill-pack-section";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SearchField } from "@/components/ui/search-field";
@@ -133,6 +134,7 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
           />
         </View>
       </View>
+      {tab === "browse" ? <SkillPackSection serverId={serverId} search={query} /> : null}
       {tab === "installed" ? <PluginsOffAlert serverId={serverId} /> : null}
       {content}
       {installTarget ? (

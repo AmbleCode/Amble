@@ -204,6 +204,8 @@ async function main() {
   const additionalInputs = [
     // Agent orchestration skill catalog loaded through filesystem paths
     "packages/server/dist/server/skills/**",
+    // Skills the owner can add from Settings; also read through filesystem paths
+    "packages/server/dist/server/skill-library/**",
     "packages/server/dist/server/builtin-plugins/**",
     // Shell integration scripts loaded by the terminal manager
     "packages/server/dist/server/terminal/shell-integration/**",

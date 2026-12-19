@@ -18,6 +18,8 @@ const HOSTLESS_APP_CHROME_PATHNAMES = new Set([
   "/activity",
   "/artifacts",
   "/customize",
+  "/bots",
+  // COMPAT(dotsBotsRouteRedirect): legacy route until old links are retired.
   "/dots",
   // The chooser opens before a computer is chosen, so it cannot be a host route.
   "/remote-desktop",

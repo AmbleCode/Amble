@@ -27,6 +27,7 @@ import { botsStandingResources } from "./bots-standing";
 import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
+import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the fr catalog, kept apart from the base resource
@@ -52,6 +53,7 @@ export const frLocalePorted = {
   botCurator: botsHermesResources["fr"].curator,
   botImport: botsHermesResources["fr"].import,
   scheduleRunOn: scheduleRunOnResources["fr"],
+  setupWalkthrough: setupWalkthroughResources["fr"],
   botsActions: botsActionsResources["fr"],
   publicLinks: publicLinkResources["fr"],
   agUiSettings: agUiSettingsResources["fr"],
@@ -1056,7 +1058,8 @@ export const frLocalePorted = {
     snapshotHint: "Copie en lecture seule que vous envoyez sous forme de code",
     inviteTitle: "Inviter dans cette discussion",
     inviteHint: "En direct : on la rejoint dans Amble et on y participe",
-    chooserUnavailable: "Indisponible ici : cette discussion ne peut pas être partagée ainsi, ou cet ordinateur doit être mis à jour.",
+    chooserUnavailable:
+      "Indisponible ici : cette discussion ne peut pas être partagée ainsi, ou cet ordinateur doit être mis à jour.",
     title: "Partager cette discussion",
     intro:
       "Laissez une autre discussion sur cet ordinateur lire celle-ci. Elle voit uniquement les messages et les réponses, pas la sortie des outils, les fichiers ni les pièces jointes. Lecture seule, avec fin automatique.",
@@ -3486,6 +3489,11 @@ export const frLocalePorted = {
           context: "L’anneau et le nombre indiquent le contexte utilisé dans la conversation.",
           usage: "L’anneau et le nombre indiquent l’utilisation du compte sélectionnée.",
         },
+      },
+      sendBehavior: {
+        title: "Comportement d’envoi",
+        label: "Boutons du champ de message",
+        hint: "Affiche les boutons Interrompre, Réorienter et Mettre en file d’attente à côté de l’indicateur du champ de message.",
       },
       detailLevel: {
         title: "Niveau de détail",

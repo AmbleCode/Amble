@@ -58,8 +58,9 @@ interface Props {
 }
 function pushBotsRoute(route: string) {
   const url = new URL(route, "https://song.invalid");
-  if (url.pathname !== "/dots") throw Error("DOTS_LINK_UNAVAILABLE");
-  router.push({ pathname: "/dots", params: Object.fromEntries(url.searchParams) });
+  // COMPAT(dotsBotsRouteRedirect): old saved page links may still carry /dots.
+  if (url.pathname !== "/bots" && url.pathname !== "/dots") throw Error("DOTS_LINK_UNAVAILABLE");
+  router.push({ pathname: "/bots", params: Object.fromEntries(url.searchParams) });
 }
 /**
  * A tool call that left a change waiting for the owner (ADR-0108) gets an approval card under it,

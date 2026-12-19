@@ -102,7 +102,7 @@ export function RunScheduleField({
       )}
       <Text style={styles.note} testID="bot-run-schedule-limits">
         {t(
-          "Scheduled runs use your account's usage limits, like messages you send. You can change or pause a Bot chat's schedule later in Schedules.",
+          "Scheduled runs use your account's usage limits, like messages you send. You can change or pause it later in Scheduled & activity.",
         )}
       </Text>
     </View>

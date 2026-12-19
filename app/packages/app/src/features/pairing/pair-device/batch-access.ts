@@ -1,3 +1,6 @@
+import type { DevicePermissionGroupId } from "@getpaseo/protocol/remote-access";
+import { permissionsForGroups } from "./permission-groups";
+
 interface PairingFacts {
   self?: boolean;
   pairedBy?: string;
@@ -6,7 +9,13 @@ interface PairingFacts {
 }
 export type PairedEntry = PairingFacts &
   (
-    | { kind: "owner"; id: string; label: string; wakeOnLan?: boolean }
+    | {
+        kind: "owner";
+        id: string;
+        label: string;
+        wakeOnLan?: boolean;
+        permissions?: string[];
+      }
     | { kind: "user"; id: string; label: string; app: string }
   );
 
@@ -26,7 +35,14 @@ export function pairedLabel(entry: PairedEntry) {
   return `${entry.label} · Viewer · ${entry.app}`;
 }
 
-export type AccessReplacement = { kind: "owner" } | { kind: "user"; targets: UserTarget[] };
+export type AccessReplacement =
+  | { kind: "owner"; groups?: DevicePermissionGroupId[] }
+  | { kind: "user"; targets: UserTarget[] };
+export type AccessInvite = (
+  entry: PairedEntry,
+  target?: UserTarget,
+  options?: { permissions?: string[] },
+) => Promise<string>;
 export interface AccessResult {
   entry: PairedEntry;
   revoked: boolean;
@@ -46,11 +62,15 @@ export async function applyAccessBatch({
   entries: PairedEntry[];
   replacement: AccessReplacement | null;
   revoke: (entry: PairedEntry) => Promise<unknown>;
-  invite?: (entry: PairedEntry, target?: UserTarget) => Promise<string>;
+  invite?: AccessInvite;
   isCurrent: () => boolean;
   publish: (results: AccessResult[]) => void;
 }) {
   if (replacement && !invite) return;
+  const ownerPermissions =
+    replacement?.kind === "owner" && replacement.groups?.length
+      ? permissionsForGroups(replacement.groups)
+      : undefined;
   const results: AccessResult[] = [];
   const update = () => {
     if (isCurrent())
@@ -76,7 +96,9 @@ export async function applyAccessBatch({
     for (const target of targets) {
       if (!isCurrent()) return;
       try {
-        const link = await invite(result.entry, target);
+        const link = ownerPermissions
+          ? await invite(result.entry, target, { permissions: ownerPermissions })
+          : await invite(result.entry, target);
         result.invitations.push({ title: target?.title ?? "Full Access", link });
       } catch {
         result.failedInvitations++;

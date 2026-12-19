@@ -164,13 +164,13 @@ export function selectWorkspaceStructureProjects(
     const session = state.sessions[serverId];
     const workspaces = session?.workspaces;
     const projects = session?.projects;
-    if (!projects || projects.size === 0) {
+    if ((!projects || projects.size === 0) && (!workspaces || workspaces.size === 0)) {
       continue;
     }
     sessions.push({
       serverId,
       workspaces: workspaces?.values() ?? [],
-      projects: projects.values(),
+      projects: projects?.values() ?? [],
     });
   }
 

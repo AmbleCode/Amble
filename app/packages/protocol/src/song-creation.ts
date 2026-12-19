@@ -51,6 +51,8 @@ export type SongCreationIntent = z.infer<typeof SongCreationIntentSchema>;
 
 /** Discovery metadata only. Labels never establish host grants or runtime membership. */
 export const SONG_AGENT_DESCRIPTOR_LABEL = "lyre.song.agent.v1";
+/** Workspace metadata key naming the Bot that owns a host-provisioned Bots workspace. */
+export const BOT_WORKSPACE_DOT_ID_KEY = "lyre.song.botDotId";
 export const SongAgentDescriptorSchema = z.strictObject({
   version: z.literal(1),
   dotId: id,

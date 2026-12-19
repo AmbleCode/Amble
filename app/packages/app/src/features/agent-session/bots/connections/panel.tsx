@@ -95,6 +95,9 @@ export function BotsConnectionsPanel({
   const parentActive = useRetainedPanelActive();
   const panelActive = active && parentActive;
   const [draftId, setDraftId] = useState(chat?.draftId ?? "");
+  useEffect(() => {
+    if (chat?.draftId) setDraftId(chat.draftId);
+  }, [chat?.draftId]);
   const dotId = dot?.id;
   const choices = useMemo(
     () =>
@@ -138,7 +141,6 @@ export function BotsConnectionsPanel({
       style={[styles.root, !panelActive && styles.hidden]}
       pointerEvents={panelActive ? "auto" : "none"}
     >
-      <Text style={styles.title}>{t("Connections")}</Text>
       {onResponsibilities && (
         <>
           <Button

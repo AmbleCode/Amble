@@ -61,19 +61,30 @@ export function createServiceConnectionsService(options: CreateServiceConnection
       category: service.category,
       authKind: "oauth" as const,
     };
+    const client = clients()[service.family];
+    // Google Desktop clients need their client secret to refresh. A credential
+    // with a refresh token stays connected through access-token expiry, since
+    // oauth/refresh.ts exchanges it on the next read. Only a credential with
+    // no refresh path is already expired, or a host that cannot refresh it,
+    // needs the person to sign in again.
+    const canRefresh = (credential: { refreshToken?: string }) =>
+      Boolean(
+        credential.refreshToken && client && (service.family !== "google" || client.clientSecret),
+      );
     try {
       const credential = store.read(providerId);
       if (credential)
         return {
           ...base,
-          status: credential.expiresAt <= now() ? "needs_reauth" : "connected",
+          status:
+            credential.expiresAt > now() || canRefresh(credential) ? "connected" : "needs_reauth",
           connectedAt: credential.connectedAt,
           ...(credential.accountLabel ? { accountLabel: credential.accountLabel } : {}),
         };
     } catch {
       return { ...base, status: "needs_reauth" };
     }
-    return clients()[service.family]
+    return client
       ? { ...base, status: "not_connected" }
       : { ...base, status: "unavailable", unavailableReason: "oauth_not_configured" };
   }
