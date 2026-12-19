@@ -8,7 +8,6 @@ import { FileFreshnessPanel } from "@/features/file-previews/file-freshness";
 import type { ComposerTextSource } from "./text-source";
 import { ComposerQuotePreview } from "./quote-preview";
 import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
-import { VoiceMessageBar, VoiceMessageButton, useVoiceMessage } from "@/features/voice-messages";
 import { DraftGuessesRow, useDraftGuesses } from "@/features/draft-guesses";
 import { findPromptHistoryCompletion, usePromptSuggestion } from "@/features/prompt-suggestions";
 import { createStore, type StoreApi } from "zustand/vanilla";
@@ -2279,18 +2278,6 @@ function ComposerContentImpl({
       textSource,
     ],
   );
-
-  const voiceMessage = useVoiceMessage({
-    serverId,
-    agentId,
-    client,
-    enabled: hasAgent && !readOnly && !isComposerLocked && !isAgentRunning,
-    onSend: async (text, voiceAttachments) => {
-      const draft = textSource.getSnapshot();
-      await sendMessageWithContent(text, voiceAttachments, false);
-      if (draft.trim()) replaceUserInput(draft);
-    },
-  });
   const promptSuggestionsSupported = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.promptSuggestions === true,
   );
@@ -3033,10 +3020,6 @@ function ComposerContentImpl({
               disabled={isSubmitLoading}
             />
           ) : null}
-          <VoiceMessageButton
-            controller={voiceMessage}
-            enabled={hasAgent && !readOnly && !isAgentRunning && !isComposerLocked}
-          />
           <View style={styles.contextWindowMeterRing}>
             <UsageComposerPill serverId={serverId} agentId={agentId} context={usageContext} />
           </View>
@@ -3055,9 +3038,6 @@ function ComposerContentImpl({
       activeSendBehavior,
       handleSendBehaviorChange,
       isSubmitLoading,
-      voiceMessage,
-      isAgentRunning,
-      isComposerLocked,
       t,
     ],
   );
@@ -3738,7 +3718,6 @@ function ComposerContentImpl({
                 </AttachmentFrame>
               </View>
             ) : null}
-            <VoiceMessageBar controller={voiceMessage} />
             {!draftGuessesBlocked &&
             (draftGuesses.next.length > 0 || draftGuesses.replies.length > 0) ? (
               <DraftGuessesRow

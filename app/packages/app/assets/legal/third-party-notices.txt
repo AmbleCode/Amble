@@ -433,51 +433,6 @@ Copyright (c) 2026 Hermes Conduit
 Quoting several messages with a note under each is adapted from these files and
 changed by Amble. Each adapted file says what it took and changed.
 
-HERMES CONDUIT, VOICE MESSAGES — MIT License
-Sources: https://github.com/kaishi00/hermes-conduit-desktop at 400e2399,
-src/renderer/src/state/voice.ts and src/renderer/src/components/Composer.tsx;
-https://github.com/kaishi00/hermes-conduit at ac64adba,
-Conduit/Voice/VoiceMessageRecorder.swift and Conduit/Voice/KeptVoiceMessageStore.swift
-Copyright (c) 2026 Hermes Conduit
-Recording a voice message, its prompt text and naming are adapted from these files
-and changed by Amble.
-HERMES CONDUIT, SUGGESTED REPLIES — MIT License
-Sources: https://github.com/kaishi00/hermes-conduit-desktop at 400e2399,
-src/renderer/src/state/predictive.ts, src/renderer/src/state/usePredictions.ts and
-src/renderer/src/components/Composer.tsx; https://github.com/kaishi00/hermes-conduit-notifier
-at 490d2c26, predict.py
-Copyright (c) 2026 Hermes Conduit
-Suggested replies shown above the composer are adapted from these files and
-changed by Amble.
-HERMES CONDUIT, PROMPT CACHE MARK — MIT License
-Sources: https://github.com/kaishi00/hermes-conduit-desktop at 400e2399,
-src/renderer/src/state/promptCache.ts and src/renderer/src/state/usePromptCache.ts
-Copyright (c) 2026 Hermes Conduit
-The prompt cache mark and its countdown are adapted from these files and changed
-by Amble.
-
-MIT License
-
-Copyright (c) 2026 Hermes Conduit
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
 OPENBOT, OPENDOTS AND OPENFUSE - MIT License
 
 OPENBOT, OPENDOTS AND OPENFUSE — MIT License
