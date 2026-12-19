@@ -1870,6 +1870,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/subagents/live-source.ts`
 - `packages/server/src/server/agent/providers/claude/subagents/replay-source.ts`
 - `packages/server/src/server/agent/providers/claude/tool-call-detail-parser.ts`
+- `packages/server/src/server/agent/providers/claude/tool-call-mapper.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.features.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.ts`
