@@ -27,6 +27,9 @@ const policy = z.strictObject({
   connectedApps: z.boolean(),
   learning: z.boolean(),
 });
+/** Which capabilities are on: for one Bot, or as the Bots defaults that limit every Bot. */
+export const BotCapabilityPolicySchema = policy;
+export type BotCapabilityPolicy = z.infer<typeof BotCapabilityPolicySchema>;
 const hostBinding = z.strictObject({
   serverId: id,
   spaceId: id.optional(),
@@ -225,6 +228,11 @@ export const BotsRequestSchema = z.discriminatedUnion("action", [
     botId: id,
     saved: BotRunScheduleSettingsSchema,
   }),
+  // COMPAT(botCapabilityDefaults): added in 0.2.7. The Bots defaults, saved beside the document so
+  // an older app cannot erase them. An older host rejects the unknown action, so the app sends them
+  // only after `features.botCapabilityDefaults`.
+  z.strictObject({ action: z.literal("capability_defaults") }),
+  z.strictObject({ action: z.literal("set_capability_defaults"), policy }),
 ]);
 export const BotsResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("document"), generation, document: BotDocumentSchema }),
@@ -244,6 +252,8 @@ export const BotsResultSchema = z.discriminatedUnion("type", [
     botId: id,
     saved: BotRunScheduleSettingsSchema.nullable(),
   }),
+  // COMPAT(botCapabilityDefaults): null until a device has sent them to this computer.
+  z.strictObject({ type: z.literal("capability_defaults"), policy: policy.nullable() }),
 ]);
 export const BotsSessionRequestSchema = z.strictObject({
   type: z.literal("bot.bots.request"),

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -16,7 +17,9 @@ const styles = StyleSheet.create({
   trailing: {
     height: 0,
     justifyContent: "center",
-    // A long trailing gives way to the title.
-    flexShrink: 1,
+    // Its controls cannot get narrower, so the title wraps beside them instead of pushing them off
+    // the screen. Long text still leaves the title its share.
+    flexShrink: 0,
+    maxWidth: "60%",
   },
 });

@@ -395,7 +395,6 @@ export const ar: Readonly<Record<Source, string>> = {
     "يتعلّم Bot مهارة بأن يقترحها، وأنت من يوافق أو يرفض. تُراجَع الاقتراحات مع ما تعلّمه Bot.",
   More: "المزيد",
   Spaces: "المساحات",
-  "Close Spaces": "إغلاق المساحات",
   Space: "مساحة",
   "New Space": "مساحة جديدة",
   Projects: "المشاريع",

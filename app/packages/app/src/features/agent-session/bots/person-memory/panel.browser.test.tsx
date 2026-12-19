@@ -234,6 +234,16 @@ test.each(WIDTHS)("add, edit, pause and forget a fact at %ipx", async (width) =>
   expect(text(container)).toContain("No shared facts yet.");
 });
 
+test("on a phone Remember a fact sits under the facts, whole and inside the screen", async () => {
+  const container = await mount(320, facts(host([row("a", "Short.")]).port));
+  await expect.element(page.getByTestId("person-fact-a")).toBeVisible();
+  const add = page.getByTestId("person-fact-add").element().getBoundingClientRect();
+  const card = page.getByTestId("person-fact-a").element().getBoundingClientRect();
+  expect(add.top).toBeGreaterThanOrEqual(card.bottom);
+  expect(add.right).toBeLessThanOrEqual(320);
+  noOverflow(container);
+});
+
 test.each(WIDTHS)("long facts wrap inside the card at %ipx", async (width) => {
   const container = await mount(
     width,

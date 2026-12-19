@@ -177,6 +177,8 @@ import { AmbleClientStreamsGitRpc } from "./rpc-streams-git-publish.js";
 function botsActionFeature(action: string) {
   if (action === "look" || action === "set_look") return "botLook" as const;
   if (action === "run_schedule" || action === "set_run_schedule") return "botChatCreation" as const;
+  if (action === "capability_defaults" || action === "set_capability_defaults")
+    return "botCapabilityDefaults" as const;
   return null;
 }
 

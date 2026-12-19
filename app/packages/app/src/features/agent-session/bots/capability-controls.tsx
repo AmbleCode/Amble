@@ -14,7 +14,7 @@ export interface BotsPolicyActions {
 function capabilityHelp(ready: boolean | undefined, specialist: boolean): string {
   if (!ready) return "Not available yet. Choices are kept.";
   return specialist
-    ? "New chats only. Bots defaults also apply."
+    ? "Applies to this bot's chats in its Spaces. Connected apps start with a new chat. Bots defaults also apply."
     : "Defaults for new bots. Each bot can be stricter.";
 }
 const capabilityLabels = {
@@ -66,8 +66,8 @@ export function BotsPolicyControls({
     <View style={styles.section}>
       {!dot && heading && <Text style={styles.title}>{t("Capabilities")}</Text>}
       {BOT_CAPABILITIES.map((key) => (
-        <View key={key} style={styles.between}>
-          <Text style={styles.text}>{t(capabilityLabels[key])}</Text>
+        <View key={key} style={styles.switchRow}>
+          <Text style={[styles.text, styles.switchLabel]}>{t(capabilityLabels[key])}</Text>
           <Switch
             accessibilityLabel={t(`${dot ? "Specialist" : "Bots"} ${capabilityLabels[key]}`)}
             value={policy[key]}

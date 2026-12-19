@@ -150,6 +150,7 @@ test.each([false, true])(
       botPetLibrary: false,
       botHandoffNote: false,
       botLook: false,
+      botCapabilityDefaults: false,
       botOwnerApprovals: false,
       botChordsMemory: false,
       botHostBrowser: false,

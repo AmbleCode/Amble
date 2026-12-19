@@ -77,6 +77,14 @@ export interface BotsSessionServices {
       signal?: AbortSignal,
     ): Promise<import("@getpaseo/protocol/bots").BotsResult>;
   };
+  /** COMPAT(botCapabilityDefaults): the Bots defaults; present only when mounted; drives the flag. */
+  botCapabilityDefaults?: {
+    execute(
+      access: { actor: string; current(): boolean },
+      input: unknown,
+      signal?: AbortSignal,
+    ): Promise<import("@getpaseo/protocol/bots").BotsResult>;
+  };
   /** COMPAT(botPetLibrary): the owner's library of imported Bot sprite sheets. */
   pets?: import("../pet-library/index.js").BotsPetsService;
   /** COMPAT(botTracking, ADR-0179): the Owner's page Trackings; present only when mounted; drives the flag. */
@@ -279,13 +287,18 @@ const isPersonMemoryRequest = (
  * computer source, a bot `mascot` or a bot `handoffNote`; all are projected away for them.
  */
 /**
- * Which store answers a Bots request. The look (COMPAT(botLook)) and the run schedules
- * (COMPAT(botChatCreation)) ride the same request pair in their own stores. A host without one
+ * Which store answers a Bots request. The look (COMPAT(botLook)), the run schedules
+ * (COMPAT(botChatCreation)) and the defaults (COMPAT(botCapabilityDefaults)) ride the same request
+ * pair in their own stores. A host without one
  * refuses its actions; the client asks only after the matching feature flag.
  */
-function botsRequestOwner(action: string): "bots" | "botLook" | "botRunSchedules" {
+function botsRequestOwner(
+  action: string,
+): "bots" | "botLook" | "botRunSchedules" | "botCapabilityDefaults" {
   if (action === "look" || action === "set_look") return "botLook";
   if (action === "run_schedule" || action === "set_run_schedule") return "botRunSchedules";
+  if (action === "capability_defaults" || action === "set_capability_defaults")
+    return "botCapabilityDefaults";
   return "bots";
 }
 

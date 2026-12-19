@@ -23,6 +23,8 @@ export const botsActionsResources = {
       "Could not revoke existing chat access or delete this specialist's schedules. Reconnect the linked computers and try again. DOTS_GRANT_FAILED",
     spaceNotLinked:
       "Not linked to a computer, so this Bot's chats can't open its pages yet. Open this Space's settings and choose Link Space. ({{code}})",
+    spaceElsewhere:
+      "Linked to a different computer from this Bot's, so this Bot's chats can't open its pages. ({{code}})",
     spaceWaiting: "Waiting for your approval",
     spaceRequested: "Requested in Bot settings. Approving applies it once.",
   },
@@ -45,6 +47,8 @@ export const botsActionsResources = {
       "تعذر إلغاء وصول المحادثات الحالية أو حذف جداول هذا الأخصائي. أعد توصيل الحواسيب المرتبطة ثم حاول مرة أخرى. DOTS_GRANT_FAILED",
     spaceNotLinked:
       "هذه المساحة غير مرتبطة بأي كمبيوتر، لذا لا يمكن لمحادثات هذا Bot فتح صفحاتها بعد. افتح إعدادات المساحة واختر ربط المساحة. ({{code}})",
+    spaceElsewhere:
+      "هذه المساحة مرتبطة بكمبيوتر غير كمبيوتر هذا Bot، لذا لا يمكن لمحادثاته فتح صفحاتها. ({{code}})",
     spaceWaiting: "في انتظار موافقتك",
     spaceRequested: "طُلب من إعدادات Bot. تؤدي الموافقة إلى تطبيقه مرة واحدة.",
   },
@@ -67,6 +71,8 @@ export const botsActionsResources = {
       "No se pudo revocar el acceso a los chats existentes ni eliminar las programaciones de este especialista. Vuelve a conectar los ordenadores vinculados e inténtalo de nuevo. DOTS_GRANT_FAILED",
     spaceNotLinked:
       "No está vinculado a ningún ordenador, así que los chats de este Bot aún no pueden abrir sus páginas. Abre los ajustes de este Space y elige vincularlo. ({{code}})",
+    spaceElsewhere:
+      "Está vinculado a un ordenador distinto del de este Bot, así que sus chats no pueden abrir sus páginas. ({{code}})",
     spaceWaiting: "Esperando tu aprobación",
     spaceRequested: "Solicitado en los ajustes del Bot. Al aprobarlo se aplica una vez.",
   },
@@ -89,6 +95,8 @@ export const botsActionsResources = {
       "Impossible de révoquer l’accès aux conversations existantes ou de supprimer les planifications de ce spécialiste. Reconnectez les ordinateurs liés et réessayez. DOTS_GRANT_FAILED",
     spaceNotLinked:
       "Cet espace n’est lié à aucun ordinateur : les discussions de ce Bot ne peuvent pas encore ouvrir ses pages. Ouvrez les réglages de l’espace et liez-le. ({{code}})",
+    spaceElsewhere:
+      "Cet espace est lié à un autre ordinateur que celui de ce Bot : ses discussions ne peuvent pas ouvrir ses pages. ({{code}})",
     spaceWaiting: "En attente de votre approbation",
     spaceRequested: "Demandé dans les réglages du Bot. L’approbation l’applique une seule fois.",
   },
@@ -111,6 +119,8 @@ export const botsActionsResources = {
       "既存のチャットアクセスを取り消せなかったか、このスペシャリストのスケジュールを削除できませんでした。リンクされたコンピューターを再接続して、もう一度お試しください。DOTS_GRANT_FAILED",
     spaceNotLinked:
       "どのコンピューターにもリンクされていないため、このBotのチャットはまだページを開けません。このスペースの設定を開いてリンクしてください。（{{code}}）",
+    spaceElsewhere:
+      "このBotとは別のコンピューターにリンクされているため、このBotのチャットはページを開けません。（{{code}}）",
     spaceWaiting: "承認待ち",
     spaceRequested: "Bot の設定からのリクエストです。承認すると一度だけ適用されます。",
   },
@@ -133,6 +143,8 @@ export const botsActionsResources = {
       "기존 채팅 액세스를 취소하거나 이 전문가의 일정을 삭제하지 못했습니다. 연결된 컴퓨터를 다시 연결한 후 다시 시도하세요. DOTS_GRANT_FAILED",
     spaceNotLinked:
       "연결된 컴퓨터가 없어 이 Bot의 채팅에서 아직 페이지를 열 수 없습니다. 이 스페이스의 설정을 열고 연결하세요. ({{code}})",
+    spaceElsewhere:
+      "이 Bot과 다른 컴퓨터에 연결되어 있어 이 Bot의 채팅에서 페이지를 열 수 없습니다. ({{code}})",
     spaceWaiting: "승인 대기 중",
     spaceRequested: "Bot 설정에서 요청했습니다. 승인하면 한 번 적용됩니다.",
   },
@@ -155,6 +167,8 @@ export const botsActionsResources = {
       "Não foi possível revogar o acesso aos chats existentes nem excluir as programações deste especialista. Reconecte os computadores vinculados e tente novamente. DOTS_GRANT_FAILED",
     spaceNotLinked:
       "Não está vinculado a um computador, então as conversas deste Bot ainda não podem abrir as páginas. Abra as configurações deste Space e vincule-o. ({{code}})",
+    spaceElsewhere:
+      "Está vinculado a um computador diferente do deste Bot, então as conversas dele não podem abrir as páginas. ({{code}})",
     spaceWaiting: "Aguardando sua aprovação",
     spaceRequested: "Solicitado nas configurações do Bot. A aprovação aplica uma única vez.",
   },
@@ -177,6 +191,8 @@ export const botsActionsResources = {
       "Не удалось отозвать доступ к существующим чатам или удалить расписания этого специалиста. Подключите связанные компьютеры заново и повторите попытку. DOTS_GRANT_FAILED",
     spaceNotLinked:
       "Пространство не привязано к компьютеру, поэтому чаты этого Bot пока не могут открывать его страницы. Откройте настройки пространства и привяжите его. ({{code}})",
+    spaceElsewhere:
+      "Пространство привязано не к тому компьютеру, на котором работает этот Bot, поэтому его чаты не могут открывать страницы. ({{code}})",
     spaceWaiting: "Ожидает вашего одобрения",
     spaceRequested: "Запрошено в настройках Bot. После одобрения применяется один раз.",
   },
@@ -199,6 +215,8 @@ export const botsActionsResources = {
       "Не вдалося скасувати доступ до наявних чатів або видалити розклади цього спеціаліста. Повторно підключіть пов’язані комп'ютери та спробуйте ще раз. DOTS_GRANT_FAILED",
     spaceNotLinked:
       "Простір не прив’язано до комп’ютера, тому чати цього Bot поки не можуть відкривати його сторінки. Відкрийте налаштування простору та прив’яжіть його. ({{code}})",
+    spaceElsewhere:
+      "Простір прив’язано не до того комп’ютера, на якому працює цей Bot, тому його чати не можуть відкривати сторінки. ({{code}})",
     spaceWaiting: "Очікує вашого схвалення",
     spaceRequested: "Запитано в налаштуваннях Bot. Після схвалення застосовується один раз.",
   },
@@ -221,6 +239,8 @@ export const botsActionsResources = {
       "无法撤销现有聊天访问权限或删除此专家的时间表。请重新连接已关联的电脑后重试。DOTS_GRANT_FAILED",
     spaceNotLinked:
       "未关联到任何电脑，因此此 Bot 的聊天还无法打开其中的页面。请打开该空间的设置并进行关联。（{{code}}）",
+    spaceElsewhere:
+      "该空间关联的电脑与此 Bot 所在的电脑不同，因此此 Bot 的聊天无法打开其中的页面。（{{code}}）",
     spaceWaiting: "等待你的批准",
     spaceRequested: "来自 Bot 设置的请求。批准后仅应用一次。",
   },
