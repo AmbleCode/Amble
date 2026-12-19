@@ -7,6 +7,7 @@ import type { PluginListing } from "@getpaseo/protocol/plugin-registry";
 import { preloadMarkdownParser } from "@/components/markdown/parser-ready";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { ExternalLink } from "@/components/ui/external-link";
 import { SearchField } from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useHostFeature } from "@/runtime/host-features";
@@ -22,6 +23,7 @@ import { installedByListing } from "./listing";
 import { PluginsOffAlert } from "./plugins-off-alert";
 import { useLivePluginList, usePluginDirectory } from "./queries";
 import { PluginRowsSkeleton } from "./skeletons";
+import { SUBMIT_PLUGIN_URL } from "./submit-plugin";
 import { pluginErrorText } from "./error-text";
 
 type GalleryTab = "installed" | "browse" | "community";
@@ -158,6 +160,13 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
           />
         </View>
       </View>
+      <View style={styles.submit}>
+        <ExternalLink
+          href={SUBMIT_PLUGIN_URL}
+          label={t("settings.plugins.gallery.actions.submit")}
+          testID="plugin-submit-link"
+        />
+      </View>
       {tab === "installed" ? <PluginsOffAlert serverId={serverId} /> : null}
       {content}
       {installTarget ? (
@@ -173,8 +182,9 @@ const styles = StyleSheet.create((theme) => ({
     flexWrap: "wrap",
     alignItems: "center",
     gap: theme.spacing[3],
-    marginBottom: theme.spacing[6],
+    marginBottom: theme.spacing[3],
   },
+  submit: { alignItems: "flex-end", marginBottom: theme.spacing[4] },
   // The search box sits at the end of the row, as on the website, and takes the whole row when the
   // tabs leave it too little room.
   search: { flexGrow: 1, flexBasis: 220, flexDirection: "row", justifyContent: "flex-end" },
