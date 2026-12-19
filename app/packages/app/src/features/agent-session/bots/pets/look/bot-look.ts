@@ -78,18 +78,19 @@ const FNV_PRIME = 0x01000193;
 
 /**
  * Eight gradient balls. Order is part of the contract: a seed's index here is its colour, so
- * reordering or inserting would recolour every seeded Bot. Colours are adapted from OpenBot's
- * orb-palette.ts (MIT): each stop is taken from its four-colour orb palettes, bright to deep.
+ * reordering or inserting would recolour every seeded Bot. Change a palette in its place instead.
+ * Colours are adapted from OpenBot's orb-palette.ts (MIT): each stop keeps the same hue family as
+ * its original, bright to deep, tuned so every palette stays distinct beside the others.
  */
 export const ORB_PALETTES: readonly BallColors[] = [
-  ["#85ECCE", "#23D5A2", "#7480F1"],
-  ["#A9AEF8", "#8DC1F1", "#4B4FB8"],
-  ["#A9AEF8", "#8DC1F1", "#686FDF"],
-  ["#A9C9F5", "#23D5A2", "#5E8FD9"],
-  ["#FFD36B", "#FFAC4D", "#E8894A"],
-  ["#FF9AA0", "#FA5F67", "#686FDF"],
-  ["#B3A6F5", "#9AA3FF", "#7480F1"],
-  ["#85ECCE", "#23D5A2", "#189370"],
+  ["#A8F5E3", "#17D6A8", "#5A66E8"],
+  ["#CBD5FF", "#7EA6FF", "#3F4BC7"],
+  ["#BDE8FF", "#4DA9FF", "#2E56C9"],
+  ["#B5FFF4", "#12D5D0", "#1973B8"],
+  ["#FFF0A1", "#FFB13D", "#D96B1F"],
+  ["#FFC6D3", "#FF6A86", "#9E2F6E"],
+  ["#E6CBFF", "#B97AFF", "#5A46D4"],
+  ["#D9F99D", "#47D98A", "#0E8B74"],
 ];
 
 export const ORB_PALETTE_COUNT = ORB_PALETTES.length;

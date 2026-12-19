@@ -47,5 +47,13 @@ export function DotMascot({
       />
     );
   }
-  return <GradientBall colors={source.colors} size={style.width} state={petState} still={still} />;
+  return (
+    <GradientBall
+      colors={source.colors}
+      size={style.width}
+      seed={source.seed}
+      state={petState}
+      still={still}
+    />
+  );
 }

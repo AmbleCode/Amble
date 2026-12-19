@@ -14,12 +14,13 @@ distinguish source implementation, pending checks and live acceptance.
 
 A Bot's default look is an animated gradient ball (0.2.7, owner decision). The eight
 seeded palettes and the ball drawing are adapted from OpenBot's MIT orb; the seed is
-the Bot's id. A Bot can switch to a pet or save two or three custom gradient colours in
-its existing `mascot` field as `ball:#RRGGBB,#RRGGBB[,#RRGGBB]`. The built-in 2D
-character images were removed; saved character ids stay untouched and seed a stable
-ball. `pets/look/bot-look.ts` owns the look resolution, `pets/look/gradient-ball.tsx`
-draws the ball, and `bot-look-picker.tsx` is the picker. See the Bots design guide for
-the picker rules.
+the Bot's id. At larger sizes the ball breathes, its inner colour currents drift, and
+a soft halo pulses; reduced motion and small list icons hold still. A Bot can switch
+to a pet or save two or three custom gradient colours in its existing `mascot` field
+as `ball:#RRGGBB,#RRGGBB[,#RRGGBB]`. The built-in 2D character images were removed;
+saved character ids stay untouched and seed a stable ball. `pets/look/bot-look.ts`
+owns the look resolution, `pets/look/gradient-ball.tsx` draws the ball, and
+`bot-look-picker.tsx` is the picker. See the Bots design guide for the picker rules.
 
 The landing uses Amble's canonical composer exclusively: `screen.tsx` supplies
 `BotsStartComposer`, which composes `NewWorkspaceScreen` and the shared Composer.
