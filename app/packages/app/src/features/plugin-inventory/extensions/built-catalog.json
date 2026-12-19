@@ -20,10 +20,10 @@
       "Built by Amble. Original Amble code under the Apache-2.0 licence."
     ],
     "status": "source",
-    "reason": "People tasks preview.6 and agent Teams preview.3 are published. The package download is available; installed-build and service acceptance remain pending.",
+    "reason": "Release 0.1.0-preview.6 is published from AmbleCode/amble-teams with recorded source, installed-host and viewing-client checks. External People tasks (deployed account service) and two-account acceptance are not verified.",
     "requirements": [
-      "Published preview.3 requires Amble >=0.1.6 <0.2.0 and teams-storage-v1 on both client and host. Its product range excludes 0.1.8-test.",
-      "People preview.5 also targets the specific 0.1.8-test and 0.2.0-test prereleases and stable 0.2.x, and requires teams-people-v1, the client capability and the deployed account service. Changing a version label does not add support."
+      "Requires Amble >=0.1.6 <1.0.0 (or the 0.1.8-test or 0.2.0-test prerelease) and foundation >=0.11.0-beta.3 <1.0.0, with teams-storage-v1 on both client and host.",
+      "People tasks require teams-people-v1 on the host and viewing client and the deployed account service. Changing a version label alone does not add support."
     ],
     "setup": [
       "Download the package from this entry, verify its SHA-256 using the release's SHA256SUMS, then extract it into a permanent folder on the host computer.",
