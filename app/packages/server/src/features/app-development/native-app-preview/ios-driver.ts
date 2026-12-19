@@ -307,7 +307,7 @@ export function createSystemIosPreviewDriver(
             buildSelectionKey: JSON.stringify([target.projectPath, scheme.scheme]),
             platform: simulatorPlatform,
             label:
-              `${target.displayName} / ${scheme.scheme}${carPlay ? " / CarPlay" : ""}${destination ? ` / ${destination.label}` : ""}`.slice(
+              `${target.displayName} / ${scheme.scheme}${destination ? ` / ${carPlay ? "CarPlay on " : ""}${destination.label}` : ""}`.slice(
                 0,
                 256,
               ),

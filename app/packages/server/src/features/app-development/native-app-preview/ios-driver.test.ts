@@ -249,7 +249,7 @@ describe("system iOS preview driver", () => {
     const { ios, launch } = macFixtureDriver(f.root, "27.0", false, carPlay);
     const context = { root: f.source, signal: new AbortController().signal, authorize: () => true };
     const { targets } = await ios.inspect(context);
-    const cars = targets.filter((target) => target.label.includes("/ CarPlay /"));
+    const cars = targets.filter((target) => target.label.includes("/ CarPlay on iPhone"));
     expect(cars).toHaveLength(2);
     expect(cars.every((target) => target.optional)).toBe(true);
     await ios.launch({

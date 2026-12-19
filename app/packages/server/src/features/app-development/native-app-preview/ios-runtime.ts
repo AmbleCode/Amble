@@ -500,7 +500,8 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
           const bridge = await getBridge(session);
           session.assertAuthorized("input");
           await bridge.sendInput(envelope);
-          rotate(screen, envelope);
+          // A car screen never turns.
+          if (!options.carPlay) rotate(screen, envelope);
           session.assertAuthorized("input");
         }),
       stop,
