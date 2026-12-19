@@ -1,3 +1,4 @@
+import type { CarPlayScreen } from "./carplay.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
@@ -21,7 +22,12 @@ async function fixture() {
   return { root, source };
 }
 
-function macFixtureDriver(root: string, runtimeVersion = "27.0", watchEnabled = false) {
+function macFixtureDriver(
+  root: string,
+  runtimeVersion = "27.0",
+  watchEnabled = false,
+  carPlay?: CarPlayScreen,
+) {
   const runtimeIdentifier = `com.apple.CoreSimulator.SimRuntime.iOS-${runtimeVersion.replaceAll(".", "-")}`;
   const deviceIdentifier = "com.apple.CoreSimulator.SimDeviceType.iPhone-16";
   const watchRuntime = "com.apple.CoreSimulator.SimRuntime.watchOS-27-0";
@@ -99,6 +105,7 @@ function macFixtureDriver(root: string, runtimeVersion = "27.0", watchEnabled = 
     selected: input,
   }));
   const ios = createSystemIosPreviewDriver({
+    carPlay,
     managedRoot: path.join(root, "managed"),
     environment: {},
     runtime: runtimeIdentifier,
@@ -235,6 +242,23 @@ describe("system iOS preview driver", () => {
     );
     expect(artifacts[0]).toBe(artifacts[2]);
     expect(artifacts[0]).not.toBe(artifacts[1]);
+  });
+  it("offers one optional CarPlay entry per scheme and launches it with the car", async () => {
+    const f = await fixture();
+    const carPlay = { attach: vi.fn(), input: { start: vi.fn() } };
+    const { ios, launch } = macFixtureDriver(f.root, "27.0", false, carPlay);
+    const context = { root: f.source, signal: new AbortController().signal, authorize: () => true };
+    const { targets } = await ios.inspect(context);
+    const cars = targets.filter((target) => target.label.includes("/ CarPlay /"));
+    expect(cars).toHaveLength(2);
+    expect(cars.every((target) => target.optional)).toBe(true);
+    await ios.launch({
+      ...context,
+      workspaceId: "workspace",
+      targetId: cars[0]!.id,
+      phase: () => undefined,
+    });
+    expect(launch).toHaveBeenCalledWith(expect.objectContaining({ carPlay }));
   });
   it("does not claim readiness on non-macOS hosts", async () => {
     const f = await fixture();

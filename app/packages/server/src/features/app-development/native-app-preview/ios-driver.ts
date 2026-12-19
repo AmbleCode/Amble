@@ -14,6 +14,7 @@ import { inspectNativeToolchains } from "./toolchains.js";
 import { resolveNativeArtifactLocation } from "./artifact-path.js";
 import type { NativeCommandResult } from "./types.js";
 import { inspectExpoProject } from "./expo-project.js";
+import type { CarPlayScreen } from "./carplay.js";
 import { listApplePreviewSelections } from "./apple-selections.js";
 import type { NativePreviewTarget } from "@getpaseo/protocol/native-preview-control";
 
@@ -23,6 +24,8 @@ export interface SystemIosPreviewDriverOptions {
   runtime?: string;
   deviceType?: string;
   inputBridge: IosTargetInputBridgeFactory;
+  /** Present where the bundled CarPlay helper can run. */
+  carPlay?: CarPlayScreen;
   /** Experimental watch targets are opt-in; iPhone behavior stays the default. */
   watchEnabled?: boolean;
   platform?: NodeJS.Platform;
@@ -180,6 +183,7 @@ export function createSystemIosPreviewDriver(
       targets: structure.targets,
       gateway,
       includeWatchos: Boolean(includeWatchos),
+      includeCarPlay: Boolean(options.carPlay),
       destinations,
       watchDestinations,
     });
@@ -296,20 +300,21 @@ export function createSystemIosPreviewDriver(
     async inspect(input) {
       const { selections, requirements } = await inventory(input);
       return {
-        targets: selections.map(({ id, target, scheme, destination, simulatorPlatform }) => {
+        targets: selections.map((selected) => {
+          const { id, target, scheme, destination, simulatorPlatform, carPlay } = selected;
           const entry: NativePreviewTarget & { buildSelectionKey: string; optional?: true } = {
             id,
             buildSelectionKey: JSON.stringify([target.projectPath, scheme.scheme]),
             platform: simulatorPlatform,
             label:
-              `${target.displayName} / ${scheme.scheme}${destination ? ` / ${destination.label}` : ""}`.slice(
+              `${target.displayName} / ${scheme.scheme}${carPlay ? " / CarPlay" : ""}${destination ? ` / ${destination.label}` : ""}`.slice(
                 0,
                 256,
               ),
             variants: [],
             schemes: [scheme.scheme],
           };
-          if (destination && isTablet(destination.deviceType)) entry.optional = true;
+          if (carPlay || (destination && isTablet(destination.deviceType))) entry.optional = true;
           return entry;
         }),
         requirements,
@@ -382,6 +387,7 @@ export function createSystemIosPreviewDriver(
         pathGateway:
           options.pathGateway ?? createSystemIosPathGateway(input.authorize, managedRoot),
         inputBridge: options.inputBridge,
+        ...(selected.carPlay ? { carPlay: options.carPlay } : {}),
         platform,
         timeoutMs: 30 * 60_000,
         phase: input.phase,
