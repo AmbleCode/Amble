@@ -38,14 +38,14 @@
 ## 📱 On your phone
 
 <p align="center">
-  <img src=".github/assets/phones-work.webp" alt="Four Amble phone screens: Projects, Activity, an agent chat and the changes diff" width="100%">
+  <img src=".github/assets/phones-work.webp" alt="Amble on a phone: agents running in parallel, two saved computers, a terminal and the Publish screen" width="100%">
 </p>
 
 <p align="center">
-  <img src=".github/assets/phones-tools.webp" alt="Four Amble phone screens: project files, commit and push, Bots and terminal profiles" width="100%">
+  <img src=".github/assets/phones-tools.webp" alt="Amble on a phone: a live app preview and Bots, next to Remote Desktop in the desktop app" width="100%">
 </p>
 
-<p align="center"><sub>The web app at phone size, with demo projects and Bots.</sub></p>
+<p align="center"><sub>Demo projects and Bots. Phone screens are from the iPhone app and the web app at phone size; Remote Desktop is shown in the desktop app.</sub></p>
 
 ## Why Amble
 
