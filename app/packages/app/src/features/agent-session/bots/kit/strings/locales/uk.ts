@@ -630,4 +630,25 @@ export const uk: Readonly<Record<Source, string>> = {
     '"{0}" відповідає ботам: {1}. Введіть ім’я точніше. Нічого не надіслано. DOTS_MENTION_AMBIGUOUS',
   "Add a message after @{0}. Nothing was sent. DOTS_MENTION_EMPTY":
     "Додайте повідомлення після @{0}. Нічого не надіслано. DOTS_MENTION_EMPTY",
+  Templates: "Шаблони",
+  "Browse templates": "Переглянути шаблони",
+  "Change template": "Змінити шаблон",
+  "Start from scratch": "Почати з нуля",
+  "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
+    "Виберіть шаблон, щоб заповнити ім'я Бота, його завдання та інструкції. Їх можна змінити перед створенням.",
+  "Business Intelligence": "Бізнес-аналітика",
+  "Plan My Day": "План на день",
+  "Meeting Briefing": "Брифінг до зустрічі",
+  "Status Update": "Оновлення статусу",
+  "Deep Research": "Глибоке дослідження",
+  "Watches competitors and your market, and reports what changed.":
+    "Стежить за конкурентами й вашим ринком і повідомляє, що змінилося.",
+  "Turns your calendar, tasks and messages into a clear plan for the day.":
+    "Перетворює ваш календар, завдання й повідомлення на чіткий план на день.",
+  "Prepares a short briefing before a meeting so you walk in ready.":
+    "Готує короткий брифінг перед зустріччю, щоб ви прийшли підготовленими.",
+  "Drafts a clear status update from the work you have shared.":
+    "Складає чітке оновлення статусу за роботою, якою ви поділилися.",
+  "Researches a question across sources and returns cited findings.":
+    "Досліджує питання за різними джерелами й повертає висновки з посиланнями.",
 };

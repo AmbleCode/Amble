@@ -597,4 +597,25 @@ export const zhCN: Readonly<Record<Source, string>> = {
     '"{0}" 匹配 {1} 个 Bot。请输入更完整的名称。未发送任何内容。DOTS_MENTION_AMBIGUOUS',
   "Add a message after @{0}. Nothing was sent. DOTS_MENTION_EMPTY":
     "请在 @{0} 后输入消息。未发送任何内容。DOTS_MENTION_EMPTY",
+  Templates: "模板",
+  "Browse templates": "浏览模板",
+  "Change template": "更换模板",
+  "Start from scratch": "从头开始",
+  "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
+    "选择一个模板即可填入 Bot 的名称、用途和指令。创建前可以随时修改。",
+  "Business Intelligence": "商业情报",
+  "Plan My Day": "规划我的一天",
+  "Meeting Briefing": "会议简报",
+  "Status Update": "状态更新",
+  "Deep Research": "深度研究",
+  "Watches competitors and your market, and reports what changed.":
+    "关注竞争对手和你的市场，并汇报有哪些变化。",
+  "Turns your calendar, tasks and messages into a clear plan for the day.":
+    "把你的日历、任务和消息整理成清晰的当日计划。",
+  "Prepares a short briefing before a meeting so you walk in ready.":
+    "在会前准备一份简短简报，让你有备而来。",
+  "Drafts a clear status update from the work you have shared.":
+    "根据你分享的工作起草清晰的状态更新。",
+  "Researches a question across sources and returns cited findings.":
+    "跨来源研究问题，并返回带有引用的发现。",
 };

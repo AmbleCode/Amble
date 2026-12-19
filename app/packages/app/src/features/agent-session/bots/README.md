@@ -391,6 +391,15 @@ the owner's decision and its date. `npm run bots:parity` reports the verdict and
 the security review closed, the full suites green, the end-to-end specs run with the switch on and
 off, and the owner's open questions answered.
 
+## Bot templates
+
+New Bot offers five starting templates in `next/bot-templates.ts`: Business Intelligence, Plan My
+Day, Meeting Briefing, Status Update and Deep Research. Choosing one fills the name, the line of
+what the Bot does and its instructions; the person can edit them before Create, or pick Start from
+scratch to clear the template's own words. A template gives no Space, computer, profile, capability
+or other access: it only writes the same fields the form already has. Its copy is adapted from
+OpenBot's Bot Templates (MIT; see `legal/third-party-notices.txt`).
+
 ## Live call voice
 
 The call button in the conversation header ("Talk with this bot live") opens the call panel and starts the existing realtime

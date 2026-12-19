@@ -628,4 +628,25 @@ export const ptBR: Readonly<Record<Source, string>> = {
     '"{0}" corresponde a {1} Bots. Digite mais do nome. Nada foi enviado. DOTS_MENTION_AMBIGUOUS',
   "Add a message after @{0}. Nothing was sent. DOTS_MENTION_EMPTY":
     "Adicione uma mensagem depois de @{0}. Nada foi enviado. DOTS_MENTION_EMPTY",
+  Templates: "Modelos",
+  "Browse templates": "Ver modelos",
+  "Change template": "Trocar modelo",
+  "Start from scratch": "Começar do zero",
+  "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
+    "Escolha um modelo para preencher o nome do Bot, o que ele faz e as instruções. Você pode alterá-los antes de criá-lo.",
+  "Business Intelligence": "Inteligência de negócios",
+  "Plan My Day": "Planejar meu dia",
+  "Meeting Briefing": "Briefing de reunião",
+  "Status Update": "Atualização de status",
+  "Deep Research": "Pesquisa aprofundada",
+  "Watches competitors and your market, and reports what changed.":
+    "Acompanha concorrentes e seu mercado e relata o que mudou.",
+  "Turns your calendar, tasks and messages into a clear plan for the day.":
+    "Transforma sua agenda, tarefas e mensagens em um plano claro para o dia.",
+  "Prepares a short briefing before a meeting so you walk in ready.":
+    "Prepara um breve briefing antes de uma reunião para você chegar pronto.",
+  "Drafts a clear status update from the work you have shared.":
+    "Redige uma atualização de status clara a partir do trabalho que você compartilhou.",
+  "Researches a question across sources and returns cited findings.":
+    "Pesquisa uma pergunta em várias fontes e retorna descobertas citadas.",
 };
