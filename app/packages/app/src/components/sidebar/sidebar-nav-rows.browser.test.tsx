@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -418,6 +418,36 @@ const closeMobileSidebar = () => {
 };
 const noOp = () => {};
 
+/** The phone sidebar's two halves share the More sheet's open state, as LeftSidebar holds it. */
+function MobileNavigationWithDock() {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const openMore = useCallback(() => setMoreOpen(true), []);
+  return (
+    <>
+      <MobileSidebarNavigation
+        theme={lightTheme}
+        closeSidebar={closeMobileSidebar}
+        target={mobileBlurTarget}
+        handleOpenProject={noOp}
+        handleImportSession={noOp}
+        handleAddHost={noOp}
+        handleOpenHostSettings={noOp}
+        hostsLabel="Computers"
+        moreOpen={moreOpen}
+        onMoreOpenChange={setMoreOpen}
+      />
+      <MobileSidebarDock
+        theme={lightTheme}
+        closeSidebar={closeMobileSidebar}
+        handleSettings={noOp}
+        settingsLabel="Settings"
+        target={mobileBlurTarget}
+        onOpenMore={openMore}
+      />
+    </>
+  );
+}
+
 test("mobile navigation opens More and launches New from the dock", async () => {
   await page.viewport(390, 844);
   const initialItems = mocks.items;
@@ -436,23 +466,7 @@ test("mobile navigation opens More and launches New from the dock", async () => 
           <SafeAreaProvider initialMetrics={mobileMetrics}>
             <ReducedMotionConfig mode={ReduceMotion.Always} />
             <div style={mobileFixtureStyle}>
-              <MobileSidebarNavigation
-                theme={lightTheme}
-                closeSidebar={closeMobileSidebar}
-                target={mobileBlurTarget}
-                handleOpenProject={noOp}
-                handleImportSession={noOp}
-                handleAddHost={noOp}
-                handleOpenHostSettings={noOp}
-                hostsLabel="Computers"
-              />
-              <MobileSidebarDock
-                theme={lightTheme}
-                closeSidebar={closeMobileSidebar}
-                handleSettings={noOp}
-                settingsLabel="Settings"
-                target={mobileBlurTarget}
-              />
+              <MobileNavigationWithDock />
             </div>
           </SafeAreaProvider>
         </QueryClientProvider>,
@@ -510,6 +524,7 @@ test("the phone dock paints the accent pill while its hidden retained sidebar wa
                   closeSidebar={closeMobileSidebar}
                   handleSettings={noOp}
                   settingsLabel="Settings"
+                  onOpenMore={noOp}
                   target={mobileBlurTarget}
                 />
               </div>

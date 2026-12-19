@@ -622,7 +622,7 @@ const styles = StyleSheet.create((theme) => ({
   workspaceRowMain: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: theme.spacing[2],
+    gap: { xs: 14, md: theme.spacing[2] },
     width: "100%",
   },
   leadingVisualWrapper: {

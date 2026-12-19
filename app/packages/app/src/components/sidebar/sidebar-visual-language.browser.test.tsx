@@ -504,3 +504,21 @@ for (const theme of ["dark", "light"] as const) {
     });
   }
 }
+
+test("phone project rows sit in the same column as Home and Bots", async () => {
+  await render(PHONE, "dark");
+  const box = (selector: string) => container.querySelector(selector)!.getBoundingClientRect();
+  const textLeft = (testId: string, text: string) =>
+    [...container.querySelectorAll(`[data-testid="${testId}"] div[dir]`)]
+      .find((element) => element.textContent === text)!
+      .getBoundingClientRect().left;
+  const homeIcon = box('[data-testid="sidebar-home"] svg');
+  const homeLabel = textLeft("sidebar-home", "Home");
+  const project = '[data-testid="sidebar-project-row-fieldnote"]';
+  expect(textLeft("sidebar-project-row-fieldnote", "Fieldnote")).toBe(homeLabel);
+  expect(textLeft("sidebar-view-library", "Projects")).toBe(homeIcon.left + 2);
+  expect(box('[data-testid="sidebar-workspace-title-main-computer:field-main"]').left).toBe(
+    homeLabel,
+  );
+  expect(box(project).left).toBe(box('[data-testid="sidebar-home"]').left);
+});
