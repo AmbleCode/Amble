@@ -137,7 +137,7 @@
     {
       "id": "video-editor",
       "directory": "app/extensions/video-editor",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -167,10 +167,10 @@
         }
       ],
       "publishedFrom": {
-        "tag": "video-editor-v0.2.0",
-        "sha256": "f69a1dc5128d7b31d2f528523026e71ed05014730e8bd734ce3fdefe91e54d0e",
-        "bytes": 101530258,
-        "commit": "eed87f4fecc0038e662a0d92cc34dbeeaf7c1cd2"
+        "tag": "video-editor-v0.2.1",
+        "sha256": "fe6356dd6fa3b6c9985b88c106110b80cf3d8a0f9f29d208aaa228eed2224549",
+        "bytes": 101530210,
+        "commit": "5c1f372be96b1ecfdbad25a52360d0ab51f713c2"
       }
     },
     {
