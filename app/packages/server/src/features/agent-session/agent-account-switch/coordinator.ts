@@ -19,6 +19,8 @@ import {
   stripRoutingLabels,
   switchFailedNotice,
   type AmbleRoutingCoordinator,
+  type FailoverInput,
+  type FailoverPlan,
   type LimitInfo,
   type ModeCandidate,
   type RoutingConnection,
@@ -34,6 +36,7 @@ import type {
 } from "../../routing/auto-restart/index.js";
 import { waitsOnLimit, type LimitPolicy } from "@getpaseo/protocol/limit-policy";
 import type { UsageResetResolver } from "../../providers/usage-resets/index.js";
+import { FailedStarts } from "./failed-starts.js";
 import { SWITCH_LOOP_LIMIT, SWITCH_LOOP_WINDOW_MS, SwitchLoopGuard } from "./switch-loop-guard.js";
 import {
   buildAccountForkContext,
@@ -127,6 +130,18 @@ type RoutingContinuationAdmission = Pick<
   "directKeyAdmission" | "initializationAdmission" | "routingEntryBlocked"
 >;
 
+type RoutingSwitchPlan = Extract<FailoverPlan, { kind: "switch" }>;
+
+/** One failed turn's walk down the routing list. */
+interface RoutingWalk {
+  agent: ActiveManagedAgent;
+  plan: RoutingSwitchPlan;
+  input: FailoverInput;
+  continuation: AccountContinuation;
+  options: AgentRunOptions | undefined;
+  assertCurrent: (released?: boolean) => void;
+}
+
 type RoutingModeChoice = ReturnType<typeof chooseSafeMode> & { modeless?: true };
 
 interface RoutingModeOptions {
@@ -195,6 +210,8 @@ export interface AccountSwitchHost {
     overrides?: Partial<AgentSessionConfig>,
     options?: AgentReloadOptions,
   ): Promise<ManagedAgent>;
+  /** The chat's live session, opened again from its saved record when a failed switch closed it. */
+  reopenAgent(agentId: string): Promise<ActiveManagedAgent>;
   requireAgent(id: string): ActiveManagedAgent;
   requireClient(provider: AgentProvider): AgentClient;
   requireEnabledProvider(provider: AgentProvider): void;
@@ -253,6 +270,7 @@ export class AccountSwitchCoordinator {
 
   /** Automatic account changes per chat across requests; in memory. */
   private readonly switchLoop = new SwitchLoopGuard(() => Date.now());
+  private readonly failedStarts = new FailedStarts();
 
   constructor(private readonly host: AccountSwitchHost) {}
 
@@ -1367,6 +1385,7 @@ export class AccountSwitchCoordinator {
     run: (write: () => Promise<unknown>) => Promise<unknown>,
   ): Promise<void> {
     if (!this.host.ambleRouting?.chats.leave(agentId)) return;
+    this.failedStarts.clear(agentId);
     this.retireAccountContinuation(agentId);
     // Not awaited: this can run inside the chat's lifecycle lane. Cancelling takes effect now.
     void this.host.autoRestart?.cancel(agentId);
@@ -1400,6 +1419,7 @@ export class AccountSwitchCoordinator {
     const backupEntryIds = parseRoutingBackupIds(agent.labels?.[LYRE_ROUTING_BACKUPS_LABEL]);
     return {
       ...chat,
+      pausedEntryIds: this.failedStarts.paused(agent.id, this.host.ambleRouting?.currentTime()),
       ...(backupEntryIds.length > 0 ? { backupEntryIds } : {}),
       ...(current ? { usedServices: new Set([...chat.usedServices, current]) } : {}),
     };
@@ -1426,19 +1446,17 @@ export class AccountSwitchCoordinator {
     const assertCurrent = await this.admitAccountFailover(agent, continuation, options);
     if (!assertCurrent) return null;
     const limit = await this.limitWithReset(agent, failure, signal);
-    const chat = this.routingChatState(agent);
-    const attempted = (continuation.routingAttempted ??= new Set<string>());
-    const limited = (continuation.routingLimited ??= new Set<string>());
-    const plan = routing.planFailover({
-      chat,
-      attempted,
-      limited,
+    const input: FailoverInput = {
+      chat: this.routingChatState(agent),
+      attempted: (continuation.routingAttempted ??= new Set<string>()),
+      limited: (continuation.routingLimited ??= new Set<string>()),
       failure: {
         message: failure,
         ...(signal ? { signal } : {}),
         ...(limit.resetsAt !== undefined ? { resetsAt: limit.resetsAt } : {}),
       },
-    });
+    };
+    const plan = routing.planFailover(input);
     if (plan.kind === "ignore") return null;
     this.switchLoop.noteLimit(agent.id, agent.provider, limit);
     if (plan.kind === "stop") {
@@ -1452,29 +1470,110 @@ export class AccountSwitchCoordinator {
       );
       return null;
     }
-    const targetProvider = plan.target.entry.providerId;
-    if (await this.stopSwitchLoop(agent, targetProvider, continuation, options, "routing"))
-      return null;
+    return this.walkRoutingEntries({ agent, plan, input, continuation, options, assertCurrent });
+  }
+
+  /** Try the planned entry, then each one after it, until one starts or none is left. */
+  private async walkRoutingEntries(walk: RoutingWalk): Promise<ActiveManagedAgent | null> {
+    const { input, continuation, options } = walk;
+    let { agent, plan, assertCurrent } = walk;
+    while (true) {
+      const targetProvider = plan.target.entry.providerId;
+      if (await this.stopSwitchLoop(agent, targetProvider, continuation, options, "routing"))
+        return null;
+      const result = await this.tryRoutingEntry({ ...walk, agent, plan, assertCurrent });
+      if (!result.failed) return result.agent;
+      input.attempted.add(plan.target.entry.id);
+      const canceled = this.isCanceled(assertCurrent);
+      // A person stopping the request says nothing about the connection.
+      if (!canceled) this.pauseRoutingEntry(agent.id, plan.target.entry.id);
+      const next = canceled ? null : this.host.ambleRouting?.planNextFailover(input);
+      const continuing = next?.kind === "switch";
+      await this.reportFailedRoutingSwitch(agent, plan, continuing);
+      if (!continuing) return null;
+      try {
+        // A switch that failed after closing the old session left none to switch from.
+        if (this.host.agents.get(agent.id) !== agent) {
+          assertCurrent();
+          continuation.switching = true;
+          agent = await this.host.reopenAgent(agent.id);
+          continuation.agent = agent;
+          assertCurrent = this.accountContinuationAdmission(agent, continuation, options);
+        }
+        await options?.assertAdmissionCurrent?.();
+        assertCurrent();
+      } catch (error) {
+        this.host.logger.warn(
+          { agentId: agent.id, ...keySwitchErrorDiagnostic(error) },
+          "agent.routing_reopen_failed",
+        );
+        return null;
+      } finally {
+        continuation.switching = false;
+      }
+      plan = next;
+    }
+  }
+
+  private isCanceled(assertCurrent: () => void): boolean {
+    try {
+      assertCurrent();
+      return false;
+    } catch {
+      return true;
+    }
+  }
+
+  private pauseRoutingEntry(agentId: string, entryId: string): void {
+    this.failedStarts.note(agentId, entryId, this.host.ambleRouting?.currentTime());
+  }
+
+  private async reportFailedRoutingSwitch(
+    agent: ActiveManagedAgent,
+    plan: RoutingSwitchPlan,
+    continuing: boolean,
+  ): Promise<void> {
+    if (!plan.failed) return;
+    await this.appendFailedFailoverNotice(agent, {
+      type: "notification",
+      level: "warning",
+      message: switchFailedNotice({ from: plan.failed, to: plan.target, continuing }),
+    }).catch(() => {});
+  }
+
+  private async tryRoutingEntry({
+    agent,
+    plan,
+    input,
+    continuation,
+    options,
+    assertCurrent,
+  }: RoutingWalk): Promise<{ failed: true } | { failed: false; agent: ActiveManagedAgent | null }> {
     const from = agent.provider;
+    const targetProvider = plan.target.entry.providerId;
+    const done = (replaced: ActiveManagedAgent | null) => ({
+      failed: false as const,
+      agent: replaced,
+    });
     try {
       assertCurrent();
       continuation.switching = true;
       const replacement = await this.switchToRoutingEntry(agent, plan.target, plan.mode, {
         assertCurrent,
         options,
-        usedServices: chat.usedServices,
+        usedServices: input.chat.usedServices,
       });
-      if (!replacement.session) return null;
+      if (!replacement.session) return done(null);
       this.switchLoop.record(agent.id, from, targetProvider);
       continuation.switching = false;
-      if (this.host.accountContinuations.get(agent.id) !== continuation) return null;
+      if (this.host.accountContinuations.get(agent.id) !== continuation) return done(null);
       if (plan.notice)
         await this.host.appendTimelineItem(agent.id, {
           type: "notification",
           level: "info",
           message: plan.notice,
         });
-      return this.host.requireSessionAgent(agent.id);
+      return done(this.host.requireSessionAgent(agent.id));
     } catch (error) {
       this.host.logger.warn(
         {
@@ -1484,20 +1583,7 @@ export class AccountSwitchCoordinator {
         },
         "agent.routing_switch_failed",
       );
-      if (plan.failed)
-        await this.appendFailedFailoverNotice(agent, {
-          type: "notification",
-          level: "warning",
-          message: switchFailedNotice({
-            from: plan.failed,
-            to: {
-              index: plan.target.index,
-              entry: plan.target.entry,
-              connection: plan.target.connection,
-            },
-          }),
-        }).catch(() => {});
-      return null;
+      return { failed: true };
     } finally {
       continuation.switching = false;
     }
@@ -1529,10 +1615,15 @@ export class AccountSwitchCoordinator {
     const replacement = await this.host.reloadAgentSession(
       agent.id,
       // The target's own model; never a model id from another service. A fork also drops the
-      // thinking option, which is a service-specific id.
+      // thinking option and the provider options, which are service-specific: another service
+      // refuses to start with options it does not know.
       {
         model: target.entry.modelId,
-        ...(mode === "fork" ? { modeId, thinkingOptionId: undefined } : modeId ? { modeId } : {}),
+        ...(mode === "fork"
+          ? { modeId, thinkingOptionId: undefined, providerOptions: undefined }
+          : modeId
+            ? { modeId }
+            : {}),
       },
       {
         directKeyProvider: providerId,
@@ -1554,8 +1645,10 @@ export class AccountSwitchCoordinator {
         },
       },
     );
-    if (replacement.session)
+    if (replacement.session) {
+      this.failedStarts.clear(agent.id, target.entry.id);
       await this.recordRoutingEntry(agent, target, context.usedServices, safeMode?.modeless);
+    }
     return replacement;
   }
 
@@ -1654,14 +1747,14 @@ export class AccountSwitchCoordinator {
     modeCeiling?: number,
   ) {
     try {
-      const catalog = await this.host.requireClient(provider).fetchCatalog({
-        scope: "workspace",
-        cwd: agent.cwd,
-        force: false,
-      });
+      const client = this.host.requireClient(provider);
+      // Discovery also lists models, which can start the provider and take seconds.
+      const modes =
+        client.fixedModes ??
+        (await client.fetchCatalog({ scope: "workspace", cwd: agent.cwd, force: false })).modes;
       return modeCeiling === undefined
-        ? catalog.modes
-        : catalog.modes.filter((mode) => requestedTier(mode.id, [mode]) >= modeCeiling);
+        ? modes
+        : modes.filter((mode) => requestedTier(mode.id, [mode]) >= modeCeiling);
     } catch {
       return undefined;
     }
@@ -2129,6 +2222,9 @@ export class AccountSwitchCoordinator {
         { agentId, code: "LYRE_ROUTING_SWITCH_FAILED", ...keySwitchErrorDiagnostic(error) },
         "agent.routing_return_failed",
       );
+      // Without a pause every request would close this chat's session to try the same entry again.
+      if (!this.isCanceled(() => options?.assertCanRun?.()))
+        this.pauseRoutingEntry(agentId, plan.target.entry.id);
     }
   }
 

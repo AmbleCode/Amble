@@ -2023,6 +2023,8 @@ export class ClaudeAgentClient implements AgentClient {
     }
   }
 
+  readonly fixedModes = DEFAULT_MODES;
+
   async getCatalogCacheKey(_options: FetchCatalogOptions): Promise<string> {
     // This client discovers through host configuration, independent of project cwd.
     return "host";
