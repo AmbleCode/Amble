@@ -42,11 +42,14 @@ const setupEnglish = {
   phoneHint: "Sign in to the same account on your phone to open it there.",
 };
 
+// Untranslated: every locale falls back to the English copy until translated.
+const businessEnglish = {
+  notInBusiness: "Amble Business doesn't include Amble Cloud",
+  notInBusinessHint: "You can still use your own cloud below.",
+};
+
 export const ambleCloudResources = {
   en: {
-    setup: setupEnglish,
-    notInBusiness: "Amble Business doesn't include Amble Cloud",
-    notInBusinessHint: "You can still use your own cloud below.",
     executionLocation: "Amble Cloud: {{name}}",
     title: "Amble Cloud",
     webAccessRequired: "Web Access is required for Amble Cloud",
@@ -54,6 +57,8 @@ export const ambleCloudResources = {
       "On this computer, open Settings > Computer > Permissions and turn on Web Access, then check again.",
     checkWebAccess: "Check Web Access",
     byoc: byocEnglish,
+    setup: setupEnglish,
+    ...businessEnglish,
     instances: "Cloud instances",
     subscription: "Cloud subscription",
     planName: "Amble Cloud",
@@ -115,6 +120,8 @@ export const ambleCloudResources = {
   es: {
     executionLocation: "Amble Cloud: {{name}}",
     byoc: byocEnglish,
+    setup: setupEnglish,
+    ...businessEnglish,
     title: "Amble Cloud",
     webAccessRequired: "Amble Cloud requiere acceso web",
     webAccessHint:
@@ -152,6 +159,8 @@ export const ambleCloudResources = {
   fr: {
     executionLocation: "Amble Cloud : {{name}}",
     byoc: byocEnglish,
+    setup: setupEnglish,
+    ...businessEnglish,
     title: "Amble Cloud",
     webAccessRequired: "Amble Cloud nécessite l’accès web",
     webAccessHint:
@@ -189,6 +198,8 @@ export const ambleCloudResources = {
   ja: {
     executionLocation: "Amble Cloud: {{name}}",
     byoc: byocEnglish,
+    setup: setupEnglish,
+    ...businessEnglish,
     title: "Amble Cloud",
     webAccessRequired: "Amble Cloud には Web アクセスが必要です",
     webAccessHint:
@@ -225,6 +236,8 @@ export const ambleCloudResources = {
   ko: {
     executionLocation: "Amble Cloud: {{name}}",
     byoc: byocEnglish,
+    setup: setupEnglish,
+    ...businessEnglish,
     title: "Amble Cloud",
     webAccessRequired: "Amble Cloud를 사용하려면 웹 액세스가 필요합니다",
     webAccessHint: "이 컴퓨터에서 설정 > 컴퓨터 > 권한을 열고 웹 액세스를 켠 다음 다시 확인하세요.",
@@ -259,6 +272,8 @@ export const ambleCloudResources = {
   "pt-BR": {
     executionLocation: "Amble Cloud: {{name}}",
     byoc: byocEnglish,
+    setup: setupEnglish,
+    ...businessEnglish,
     title: "Amble Cloud",
     webAccessRequired: "O Amble Cloud requer acesso à web",
     webAccessHint:
@@ -296,6 +311,8 @@ export const ambleCloudResources = {
   ru: {
     executionLocation: "Amble Cloud: {{name}}",
     byoc: byocEnglish,
+    setup: setupEnglish,
+    ...businessEnglish,
     title: "Amble Cloud",
     webAccessRequired: "Для Amble Cloud необходим веб-доступ",
     webAccessHint:
@@ -332,6 +349,8 @@ export const ambleCloudResources = {
   uk: {
     executionLocation: "Amble Cloud: {{name}}",
     byoc: byocEnglish,
+    setup: setupEnglish,
+    ...businessEnglish,
     title: "Amble Cloud",
     webAccessRequired: "Для Amble Cloud потрібен вебдоступ",
     webAccessHint:
@@ -368,6 +387,8 @@ export const ambleCloudResources = {
   "zh-CN": {
     executionLocation: "Amble Cloud：{{name}}",
     byoc: byocEnglish,
+    setup: setupEnglish,
+    ...businessEnglish,
     title: "Amble Cloud",
     webAccessRequired: "Amble Cloud 需要开启网页访问",
     webAccessHint: "在这台电脑上打开“设置 > 电脑 > 权限”，开启网页访问后再次检查。",
