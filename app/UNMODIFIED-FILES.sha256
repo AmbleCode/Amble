@@ -865,7 +865,7 @@ a3f6d359b3b4ffed35e48ac8c4d3e52b642cad14d73fa649da81fcf170e6ac8a  app/packages/a
 d876cd3bbc75478a14a82cd29676a63df44bb8337fbcac5c52d97e887b8a6d5b  app/packages/app/src/components/headers/header-toggle-button.tsx
 1de0d7b26c102b7539114b560cf12ee8a1950e29d6cdcd4a37692f7dcf2ad5cb  app/packages/app/src/components/headers/sidebar-close-button.tsx
 0a7cc46665d2fa9acf562bf523d00e75312ca7f50fcf63c00bce4ea006e23a49  app/packages/app/src/components/highlighted-code-block.test.ts
-928bcd65821d9ada31c0aaec64c73d13ae1f7e32b7dc1399f679d0c4d9ed4922  app/packages/app/src/components/highlighted-code-block.tsx
+137c3011c9ad3a6632b8004f06e537c7f8123e0b397e5a52b44dde5c1c5bc305  app/packages/app/src/components/highlighted-code-block.tsx
 62e4b4a2d7dcc193c83c24b0e7fd6aa72023e72ffb69c6695f8fa5502b50e895  app/packages/app/src/components/highlighted-content.tsx
 a30d88b575081f5a931f804adbbd3b4130db0cf707eef2b63a4ba08329583801  app/packages/app/src/components/host-route-bootstrap-boundary.tsx
 1fb0b74cb61947a9b2aede4282dadca1b70aea77d767ba5d232e859844249bbd  app/packages/app/src/components/host-status-dot.tsx
@@ -906,7 +906,6 @@ fd30ab71b4c2197130e674bafca9363adf6fb4c4919d6e0d93c677237525bd06  app/packages/a
 90ac4facb356c00b8bceb813f6ce2afc0015c6a8dda9931643419ee008127f31  app/packages/app/src/components/label-shimmer/sweep.test.ts
 bea9d3fc4a8b67399f34dcbf6c051c7f65a3a7d9f410fc39d225ab62f21536e0  app/packages/app/src/components/label-shimmer/sweep.ts
 f44c85c70153e55e84a0611868bfcd7a056902b71529bb883e551293dcaa2b18  app/packages/app/src/components/markdown/block-copy-button.browser.test.tsx
-4b54ff0810a0b5bd91b7e127d3f08de82a99070ef350602a0c3b9e07577ea500  app/packages/app/src/components/markdown/block-copy-button.tsx
 f61664e24d6aeb8da7f3be067b5567c29d5d3a48106d6467e6cba79eeacb32d1  app/packages/app/src/components/markdown/block-stack.tsx
 ec9ad18b7348838ecebfed4e0aae5b5ce9931bafab015224c0e74c5db6a8a7b3  app/packages/app/src/components/markdown/fence/mermaid/build-runtime.mjs
 56f7583a61084d10f3578580836aaeeab291992c8aec9b6b0f6cab3fb9c8e547  app/packages/app/src/components/markdown/fence/mermaid/fullscreen-viewer.browser.test.tsx
@@ -929,7 +928,7 @@ a4888b8eab3b02cdd4344c54a7aa0fa1751e0554828a688c2d24706ab91ee9ea  app/packages/a
 db8a38e2c92c428ebf1e82d70edd173890fde65d8374ec8372a41d67805c7642  app/packages/app/src/components/markdown/html.ts
 96a434a00ddb635a45ea7431a57e00721eed71369987277d7dd1f2997709a2e3  app/packages/app/src/components/markdown/image-decoding.ts
 1a746ec0e7181bec62e5f9642d1e92631387296368b8ee853fef44c4a2ec9188  app/packages/app/src/components/markdown/parser-ready.ts
-540cf371d1ac6a1e6abd07bd5f7ce8dcc2b67c9fad4d1eef19707124599c2233  app/packages/app/src/components/markdown/quote-block.web.tsx
+da69ed22600832d16de5ffe78c15697b30dd6d775b57621628a6bb2fdd666b73  app/packages/app/src/components/markdown/quote-block.web.tsx
 7e421c3f5eea3645f577d7323347702815ccb6f85e2216b5eb56483567c03e88  app/packages/app/src/components/markdown/renderers.tsx
 e8169fd779fd80fec6c077e84f9faf8304fd41ce08b9b76b370f352953a3636f  app/packages/app/src/components/markdown/streaming-context.ts
 567b9fb21a854595fbc04e94b4a4f5ceb0e0796f432e2faacf4dd4c624e7317b  app/packages/app/src/components/markdown/streaming-stabilize.ts
