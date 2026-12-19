@@ -115,6 +115,7 @@ d3afdcc825c2719a24121507cafcc640540ea8dae2b79e130ad784ddb2b3a531  app/packages/a
 88061faeb97686381fda2a920bfd254163ed70712d375a04467e5c9fbb99527b  app/packages/app/e2e/browser/plan-card-markdown.spec.ts
 08623640f53175c2108929050d1ed6261d5f147e3d4166bbe48961346818523e  app/packages/app/e2e/browser/plugin-button-example.spec.ts
 41d185f16c799cac4039e13caf6a8223cf35a3e3d70a1837cfe269344cddf311  app/packages/app/e2e/browser/plugin-buttons.spec.ts
+c1d9d006badad8130d9108cb6754f304fb29c85e75a2a061e989db3c6449655e  app/packages/app/e2e/browser/plugin-clipboard.spec.ts
 da1096a11261c5067e6980a19823a81445f00a0ca8614d570a84e75082d14709  app/packages/app/e2e/browser/plugin-composers-by-reference.spec.ts
 89e6afaaa2394aa4a3054cf2443c5dd7fc19cf41b83a686be90520c68b009a11  app/packages/app/e2e/browser/plugin-directory.spec.ts
 0429c6c1c108480bc436481847b69ea72186cf3e7667311f2835563baf97aed7  app/packages/app/e2e/browser/plugin-new-workspace-items.spec.ts
@@ -1875,7 +1876,7 @@ d22d398e85af6658a3280c95c7ddc9791c880dd83f63289e7442f5ea140f0c9b  app/packages/a
 a632f554ffaab8f4524a441d3b50b42dc736d1df032a7b2c1cee35f9f886b6b6  app/packages/app/src/plugins/plugin-list.ts
 30e639a16ab87a2da8ffa0cfcac4a45f739d18762ea43894b3f222fffbe16359  app/packages/app/src/plugins/popover.tsx
 26cc0bc4b5091a43673238420f29f7ef4b6cb3cdb380bac613a6c1f1578a1048  app/packages/app/src/plugins/react-native/clipboard.ts
-a25046f999750abaab0b0c3cff3a5b60f1629d6baa2bb4191c4d75df09532092  app/packages/app/src/plugins/react-native/clipboard.web.ts
+e852c935776a07ebb410aff51fb14de1699ff88c9c5635283222d7df382fd580  app/packages/app/src/plugins/react-native/clipboard.web.ts
 d19ddc9846c024991d76fa4b5203f2a64ce459b30ee4a0f1aea2df468140aa67  app/packages/app/src/plugins/react-native/composer-controls.browser.test.tsx
 8b046fd274fba1da27218ff7a7dfb3a73ce28c7042b036aea4c44ba49d6e6996  app/packages/app/src/plugins/react-native/composer-controls.tsx
 b610c6a97a3548476a0972227d96da93c3c40e2d27960062f0da790730f04b26  app/packages/app/src/plugins/react-native/markdown.tsx
