@@ -3548,9 +3548,7 @@ function createToolCatalog(
       if (callerAgentId || activeTurnBehavior === "queue") {
         // The queue delivers without a sender check, so the sender is admitted here.
         const receipt = await Promise.resolve(
-          callerAgentId
-            ? agentManager.authorizeAgentMessage?.(callerAgentId, agentId)
-            : undefined,
+          callerAgentId ? agentManager.authorizeAgentMessage?.(callerAgentId, agentId) : undefined,
         )
           .then(() =>
             agentMessages().enqueue({

@@ -5636,7 +5636,7 @@ export class VoiceAssistantWebSocketServer {
     // does not use up the one notification an unread finish gets.
     const silent = await this.finishedWithoutReply(params.agentId, params.reason, params.notice);
     const plan = silent
-      ? { inAppRecipientIndex: null, shouldPush: false }
+      ? { inAppRecipientIndex: null, shouldPush: false, suppressedByFocus: false }
       : this.planOncePerUnreadFinish(
           params,
           computeNotificationPlan({
@@ -5939,7 +5939,8 @@ function createWebSocketConnectionIdentity(
   metadata: ExternalSocketMetadata | undefined,
   admission?: SessionAdmission | null,
 ): WebSocketConnectionIdentity {
-  const peer = admission?.inheritedPeer ?? resolveConnectionPeer(request, requestMetadata, metadata);
+  const peer =
+    admission?.inheritedPeer ?? resolveConnectionPeer(request, requestMetadata, metadata);
   return {
     connectionId: `conn_${randomUUID().replaceAll("-", "")}`,
     transport: metadata?.transport ?? "direct",
