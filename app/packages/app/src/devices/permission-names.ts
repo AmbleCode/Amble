@@ -18,6 +18,7 @@ const KEYS: Record<DaemonPermission, string> = {
   "peer.manage": "peerManage",
   "deploy.manage": "deployManage",
   "deploy.admin": "deployAdmin",
+  "permissions.manage": "permissionsManage",
 };
 
 const KNOWN: ReadonlySet<string> = new Set(DAEMON_PERMISSIONS);

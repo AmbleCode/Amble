@@ -13,7 +13,7 @@ const fixture = vi.hoisted(() => ({
   openExternalUrl: vi.fn(async () => {}),
   sessions: [] as object[],
   serverInfo: {
-    permissions: ["access.manage", "daemon.manage"],
+    permissions: ["access.manage", "daemon.manage", "permissions.manage"],
     features: { connectedClients: true, connectedHosts: false, deviceToggles: true },
   },
   client: null as object | null,
@@ -344,6 +344,17 @@ describe("editing a paired device's access", () => {
     fixture.serverInfo.features = previous;
     const view = await open();
     expect(view.queryByRole("button", { name: "Edit access: Test iPad" })).toBeNull();
+  });
+
+  it("is not offered by a device without the Change permissions permission", async () => {
+    const permissions = fixture.serverInfo.permissions;
+    fixture.serverInfo.permissions = ["access.manage", "daemon.manage"];
+    try {
+      const view = await open();
+      expect(view.queryByRole("button", { name: "Edit access: Test iPad" })).toBeNull();
+    } finally {
+      fixture.serverInfo.permissions = permissions;
+    }
   });
 });
 

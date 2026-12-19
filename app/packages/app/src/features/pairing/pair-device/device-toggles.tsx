@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useSessionStore } from "@/stores/session-store";
 import { permissionItems } from "@/devices/permission-names";
-import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
+import { FULL_ACCESS_PERMISSIONS, canChangeDevicePermissions } from "@/devices/scope-summary";
 import { AccessDetails } from "./access-details";
 import { connectedAccountsItems } from "./access-editor";
 
@@ -288,13 +288,16 @@ export function useDeviceToggleSupport(
   const hostKnows = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.deviceToggles === true,
   );
+  const canChange = useSessionStore((state) =>
+    canChangeDevicePermissions(state.sessions[serverId]?.serverInfo?.permissions),
+  );
   const save = useCallback(
     async (principalId: string, toggles: DeviceToggle[]) => {
       await owner?.setToggles?.({ principalId, toggles });
     },
     [owner],
   );
-  const supported = hostKnows && !!owner?.setToggles;
+  const supported = hostKnows && canChange && !!owner?.setToggles;
   return { supported, save: supported ? save : undefined };
 }
 

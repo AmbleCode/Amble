@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { permissionItems } from "@/devices/permission-names";
-import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
+import { FULL_ACCESS_PERMISSIONS, canChangeDevicePermissions } from "@/devices/scope-summary";
 import { useSessionStore } from "@/stores/session-store";
 import type { TFunction } from "i18next";
 import { AccessDetails, type AccessItem, type DeviceFact } from "./access-details";
@@ -145,7 +145,10 @@ export function useDevicePermissionSupport(
     },
     [owner],
   );
-  return hostKnows && owner?.setPermissions ? save : undefined;
+  const canChange = useSessionStore((state) =>
+    canChangeDevicePermissions(state.sessions[serverId]?.serverInfo?.permissions),
+  );
+  return hostKnows && canChange && owner?.setPermissions ? save : undefined;
 }
 
 const styles = StyleSheet.create((theme) => ({
