@@ -4437,6 +4437,7 @@ c40fbbcf0a2081139ffe9c06bc6b873e9572ee756cdcf34d53eb61ef73d5f834  app/packages/s
 d86df0b4afb81695cb383eed0a504e79219c7866321bf08a140ea1ae51025a8f  app/packages/server/src/server/cli-run-workspace-precedence.e2e.test.ts
 902fb55ee63da29a878b835e7a0fe511c2ace079a0548e3e007ed009aee96a65  app/packages/server/src/server/client-message-id.test.ts
 da1899962dbcc8b63480f4239946027813602b7ec88ba1b4fc159a3bdc580433  app/packages/server/src/server/client-message-id.ts
+2ed3e424a679f0c6c4c34e468a1d4fb58c8cebc2636b9d5bc351d4edbc836a78  app/packages/server/src/server/clone-any-host.e2e.test.ts
 07326eb87a07a3b796efb8b53e403594bc62e90af6aeecef417486cd7a4d1b60  app/packages/server/src/server/command-run-hook.ts
 019c51498411d3578338622914bcb8d0c64e409e374868d87060ac566466b098  app/packages/server/src/server/config-browser-tools.test.ts
 20718ca50e1bbfdb1e159ccc7b58daf7d5606b1002de4518450d8c0a2fe94289  app/packages/server/src/server/config-environment.test.ts
@@ -4875,6 +4876,8 @@ e210c263140971e9d8a6e83116ba1607a4306a0383ba46330c5b70e6eed560c0  app/packages/s
 b53d3a21cdb46639e775ec41df10180fba84a7c7d80f5358e780762a68c216c6  app/packages/server/src/utils/build-metadata-prompt.ts
 918661eb60790d22bf5a90f14927455ab96d7519fcbc49b506be07a7c97132df  app/packages/server/src/utils/change-request-checkout.test.ts
 ef9f9627673e487aee39356c0f71af4de8ff9a390b6b3da8bbc847bd777da323  app/packages/server/src/utils/change-request-checkout.ts
+8b0ac8fa72130de630b741b3bd2544d3c1ab4c5a03490921c2e14b246dc48bf4  app/packages/server/src/utils/checkout-directory-name.test.ts
+25400c2b14cfd10416b815c32cd7a22a089103d53b5d0e561699246b340e66bb  app/packages/server/src/utils/checkout-directory-name.ts
 b539946e7bc20e8cef84aca674634ed7a787e25bedfbd8abc3b335e473e55e39  app/packages/server/src/utils/checkout-git-batching.test.ts
 b3650fd6fa26051713b7d2b129bc0fbe1c0932196e186ef5c6625c6713ec8ad5  app/packages/server/src/utils/checkout-git-identity.test.ts
 a5adcfce172946414fb2bcebb72e740e13ade98c9a39fc659fc76c2d067957d7  app/packages/server/src/utils/checkout-git-ref-derived.test.ts
