@@ -19,6 +19,19 @@ export const workOnThisComputerResources = {
     activeBy: "{{agent}} on {{computer}}",
     stop: "Stop",
     failed: "Couldn't change this setting. Try again.",
+    agentsTitle: "Agents from this computer",
+    agentsHint:
+      "Ask each agent the first time. Allow skips the per-request prompt; Block refuses this agent even when other agents are allowed.",
+    agentMode: {
+      ask: "Ask",
+      allow: "Allow",
+      block: "Block",
+    },
+    agentModeHint: {
+      inherit: "Asks using this computer's saved permissions.",
+      allow: "Allowed to work here without asking.",
+      deny: "Blocked from working here.",
+    },
   },
   es: {
     title: "Trabajar en este ordenador",
@@ -37,6 +50,15 @@ export const workOnThisComputerResources = {
     activeBy: "{{agent}} en {{computer}}",
     stop: "Detener",
     failed: "No se pudo cambiar este ajuste. Inténtalo de nuevo.",
+    agentsTitle: "Agents from this computer",
+    agentsHint:
+      "Ask each agent the first time. Allow skips the per-request prompt; Block refuses this agent even when other agents are allowed.",
+    agentMode: { ask: "Ask", allow: "Allow", block: "Block" },
+    agentModeHint: {
+      inherit: "Asks using this computer's saved permissions.",
+      allow: "Allowed to work here without asking.",
+      deny: "Blocked from working here.",
+    },
   },
   fr: {
     title: "Travailler sur cet ordinateur",
@@ -55,6 +77,15 @@ export const workOnThisComputerResources = {
     activeBy: "{{agent}} sur {{computer}}",
     stop: "Arrêter",
     failed: "Impossible de modifier ce réglage. Réessayez.",
+    agentsTitle: "Agents from this computer",
+    agentsHint:
+      "Ask each agent the first time. Allow skips the per-request prompt; Block refuses this agent even when other agents are allowed.",
+    agentMode: { ask: "Ask", allow: "Allow", block: "Block" },
+    agentModeHint: {
+      inherit: "Asks using this computer's saved permissions.",
+      allow: "Allowed to work here without asking.",
+      deny: "Blocked from working here.",
+    },
   },
   "pt-BR": {
     title: "Trabalhar neste computador",
@@ -72,6 +103,15 @@ export const workOnThisComputerResources = {
     activeBy: "{{agent}} em {{computer}}",
     stop: "Parar",
     failed: "Não foi possível alterar esta configuração. Tente novamente.",
+    agentsTitle: "Agents from this computer",
+    agentsHint:
+      "Ask each agent the first time. Allow skips the per-request prompt; Block refuses this agent even when other agents are allowed.",
+    agentMode: { ask: "Ask", allow: "Allow", block: "Block" },
+    agentModeHint: {
+      inherit: "Asks using this computer's saved permissions.",
+      allow: "Allowed to work here without asking.",
+      deny: "Blocked from working here.",
+    },
   },
   ru: {
     title: "Работа на этом компьютере",
@@ -90,6 +130,15 @@ export const workOnThisComputerResources = {
     activeBy: "{{agent}} на {{computer}}",
     stop: "Остановить",
     failed: "Не удалось изменить настройку. Попробуйте ещё раз.",
+    agentsTitle: "Agents from this computer",
+    agentsHint:
+      "Ask each agent the first time. Allow skips the per-request prompt; Block refuses this agent even when other agents are allowed.",
+    agentMode: { ask: "Ask", allow: "Allow", block: "Block" },
+    agentModeHint: {
+      inherit: "Asks using this computer's saved permissions.",
+      allow: "Allowed to work here without asking.",
+      deny: "Blocked from working here.",
+    },
   },
   uk: {
     title: "Робота на цьому комп'ютері",
@@ -107,6 +156,15 @@ export const workOnThisComputerResources = {
     activeBy: "{{agent}} на {{computer}}",
     stop: "Зупинити",
     failed: "Не вдалося змінити налаштування. Спробуйте ще раз.",
+    agentsTitle: "Agents from this computer",
+    agentsHint:
+      "Ask each agent the first time. Allow skips the per-request prompt; Block refuses this agent even when other agents are allowed.",
+    agentMode: { ask: "Ask", allow: "Allow", block: "Block" },
+    agentModeHint: {
+      inherit: "Asks using this computer's saved permissions.",
+      allow: "Allowed to work here without asking.",
+      deny: "Blocked from working here.",
+    },
   },
   ar: {
     title: "العمل على هذا الكمبيوتر",
@@ -124,6 +182,15 @@ export const workOnThisComputerResources = {
     activeBy: "{{agent}} على {{computer}}",
     stop: "إيقاف",
     failed: "تعذّر تغيير هذا الإعداد. حاول مرة أخرى.",
+    agentsTitle: "Agents from this computer",
+    agentsHint:
+      "Ask each agent the first time. Allow skips the per-request prompt; Block refuses this agent even when other agents are allowed.",
+    agentMode: { ask: "Ask", allow: "Allow", block: "Block" },
+    agentModeHint: {
+      inherit: "Asks using this computer's saved permissions.",
+      allow: "Allowed to work here without asking.",
+      deny: "Blocked from working here.",
+    },
   },
   ja: {
     title: "このコンピューターで作業",
@@ -142,6 +209,15 @@ export const workOnThisComputerResources = {
     activeBy: "{{computer}} の {{agent}}",
     stop: "停止",
     failed: "この設定を変更できませんでした。もう一度お試しください。",
+    agentsTitle: "Agents from this computer",
+    agentsHint:
+      "Ask each agent the first time. Allow skips the per-request prompt; Block refuses this agent even when other agents are allowed.",
+    agentMode: { ask: "Ask", allow: "Allow", block: "Block" },
+    agentModeHint: {
+      inherit: "Asks using this computer's saved permissions.",
+      allow: "Allowed to work here without asking.",
+      deny: "Blocked from working here.",
+    },
   },
   ko: {
     title: "이 컴퓨터에서 작업",
@@ -159,6 +235,15 @@ export const workOnThisComputerResources = {
     activeBy: "{{computer}}의 {{agent}}",
     stop: "중지",
     failed: "이 설정을 변경하지 못했습니다. 다시 시도하세요.",
+    agentsTitle: "Agents from this computer",
+    agentsHint:
+      "Ask each agent the first time. Allow skips the per-request prompt; Block refuses this agent even when other agents are allowed.",
+    agentMode: { ask: "Ask", allow: "Allow", block: "Block" },
+    agentModeHint: {
+      inherit: "Asks using this computer's saved permissions.",
+      allow: "Allowed to work here without asking.",
+      deny: "Blocked from working here.",
+    },
   },
   "zh-CN": {
     title: "在此电脑上工作",
@@ -176,5 +261,14 @@ export const workOnThisComputerResources = {
     activeBy: "{{computer}} 上的 {{agent}}",
     stop: "停止",
     failed: "无法更改此设置。请重试。",
+    agentsTitle: "Agents from this computer",
+    agentsHint:
+      "Ask each agent the first time. Allow skips the per-request prompt; Block refuses this agent even when other agents are allowed.",
+    agentMode: { ask: "Ask", allow: "Allow", block: "Block" },
+    agentModeHint: {
+      inherit: "Asks using this computer's saved permissions.",
+      allow: "Allowed to work here without asking.",
+      deny: "Blocked from working here.",
+    },
   },
 } as const;

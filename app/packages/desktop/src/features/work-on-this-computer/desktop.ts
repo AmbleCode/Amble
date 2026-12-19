@@ -19,6 +19,7 @@ export const WORK_ON_THIS_COMPUTER_CHANNELS = {
   status: "amble:work-on-this-computer:status",
   setEnabled: "amble:work-on-this-computer:set-enabled",
   setClass: "amble:work-on-this-computer:set-class",
+  setAgentMode: "amble:work-on-this-computer:set-agent-mode",
   stop: "amble:work-on-this-computer:stop",
   cancelHost: "amble:work-on-this-computer:cancel-host",
   cancelOperation: "amble:work-on-this-computer:cancel-operation",
@@ -114,6 +115,19 @@ export function registerDesktopWorkOnThisComputer(
       data.enabled === true,
     );
   });
+  handle(WORK_ON_THIS_COMPUTER_CHANNELS.setAgentMode, (_event, input) => {
+    const data = record(input);
+    const mode = data.mode;
+    if (mode !== "inherit" && mode !== "allow" && mode !== "deny") {
+      throw new Error("WORK_ON_THIS_COMPUTER_INVALID_AGENT_MODE");
+    }
+    const agentId = readId(data.agentId, "agent");
+    const label =
+      typeof data.label === "string" && data.label.trim()
+        ? data.label.trim().slice(0, 120)
+        : undefined;
+    return service.setAgentMode(readServerId(data.serverId), agentId, mode, label);
+  });
   handle(WORK_ON_THIS_COMPUTER_CHANNELS.stop, (_event, input) =>
     service.stop(readServerId(record(input).serverId)),
   );
@@ -139,6 +153,9 @@ export function registerDesktopWorkOnThisComputer(
       request: data.request,
       ...(typeof data.agentId === "string" && data.agentId.length <= 200
         ? { agentId: data.agentId }
+        : {}),
+      ...(typeof data.agentLabel === "string" && data.agentLabel.trim()
+        ? { agentLabel: data.agentLabel.trim().slice(0, 120) }
         : {}),
       parentWindow: BrowserWindow.fromWebContents(event.sender),
     });

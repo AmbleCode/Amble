@@ -22,6 +22,11 @@ export type AgentProviderNotice =
   | { type: "warning"; message: string }
   | { type: "error"; message: string };
 
+export interface McpToolFilter {
+  include?: string[];
+  exclude?: string[];
+}
+
 /**
  * Stdio-based MCP server (spawns a subprocess).
  */
@@ -35,6 +40,8 @@ export interface McpStdioServerConfig {
    * and never deferred behind tool search. Honored by the Claude provider.
    */
   alwaysLoad?: boolean;
+  /** Optional tool-name globs; include keeps matching tools, exclude removes matching tools. */
+  toolFilter?: McpToolFilter;
 }
 
 /**
@@ -49,6 +56,8 @@ export interface McpHttpServerConfig {
    * and never deferred behind tool search. Honored by the Claude provider.
    */
   alwaysLoad?: boolean;
+  /** Optional tool-name globs; include keeps matching tools, exclude removes matching tools. */
+  toolFilter?: McpToolFilter;
 }
 
 /**
@@ -63,6 +72,8 @@ export interface McpSseServerConfig {
    * and never deferred behind tool search. Honored by the Claude provider.
    */
   alwaysLoad?: boolean;
+  /** Optional tool-name globs; include keeps matching tools, exclude removes matching tools. */
+  toolFilter?: McpToolFilter;
 }
 
 /**

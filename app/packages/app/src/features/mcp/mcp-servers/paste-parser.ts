@@ -49,6 +49,27 @@ function asStringRecord(value: unknown): Record<string, string> | null {
   return out;
 }
 
+function asToolFilter(value: unknown): { include?: string[]; exclude?: string[] } | null {
+  if (value === undefined) return {};
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const raw = value as Record<string, unknown>;
+  if (Object.keys(raw).some((key) => key !== "include" && key !== "exclude")) return null;
+  const out: { include?: string[]; exclude?: string[] } = {};
+  for (const field of ["include", "exclude"] as const) {
+    if (raw[field] === undefined) continue;
+    const list = asStringArray(raw[field]);
+    if (
+      !list ||
+      list.length > 64 ||
+      list.some((pattern) => pattern.length === 0 || pattern.length > 100 || /\s/.test(pattern))
+    )
+      return null;
+    const unique = [...new Set(list)];
+    if (unique.length > 0) out[field] = unique;
+  }
+  return out;
+}
+
 function readServerConfig(raw: unknown): {
   config: McpServerConfig | null;
   issue: PasteIssueCode | null;
@@ -59,6 +80,9 @@ function readServerConfig(raw: unknown): {
   const entry = raw as Record<string, unknown>;
   const declaredType = typeof entry.type === "string" ? entry.type : null;
   const alwaysLoad = entry.alwaysLoad === true ? { alwaysLoad: true } : {};
+  const toolFilter = asToolFilter(entry.toolFilter);
+  if (toolFilter === null) return { config: null, issue: "unknownShape" };
+  const toolFilterConfig = toolFilter.include || toolFilter.exclude ? { toolFilter } : {};
 
   if (declaredType === "sse" || (declaredType === null && typeof entry.url === "string")) {
     if (typeof entry.url !== "string" || entry.url.trim().length === 0) {
@@ -74,6 +98,7 @@ function readServerConfig(raw: unknown): {
         url: entry.url.trim(),
         ...(headers && Object.keys(headers).length > 0 ? { headers } : {}),
         ...alwaysLoad,
+        ...toolFilterConfig,
       },
       issue: null,
     };
@@ -95,6 +120,7 @@ function readServerConfig(raw: unknown): {
         ...(args && args.length > 0 ? { args } : {}),
         ...(env && Object.keys(env).length > 0 ? { env } : {}),
         ...alwaysLoad,
+        ...toolFilterConfig,
       },
       issue: null,
     };

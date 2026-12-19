@@ -64,6 +64,39 @@ const ThemedCross = withUnistyles(X);
 const iconColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 const accentIconColor = (theme: Theme) => ({ color: theme.colors.accent });
 
+function summarizeToolFilter(
+  filter: NonNullable<McpServerSummary["toolFilter"]>,
+  t: (key: string, values?: Record<string, string>) => string,
+): string | null {
+  const parts: string[] = [];
+  if (filter.include?.length) {
+    const shown = filter.include.slice(0, 3).join(", ");
+    const more = filter.include.length > 3 ? ` +${filter.include.length - 3}` : "";
+    parts.push(
+      t("settings.aiAgents.tools.row.toolFilterInclude", {
+        defaultValue: "Only {{tools}}",
+        tools: `${shown}${more}`,
+      }),
+    );
+  }
+  if (filter.exclude?.length) {
+    const shown = filter.exclude.slice(0, 3).join(", ");
+    const more = filter.exclude.length > 3 ? ` +${filter.exclude.length - 3}` : "";
+    parts.push(
+      t("settings.aiAgents.tools.row.toolFilterExclude", {
+        defaultValue: "Excludes {{tools}}",
+        tools: `${shown}${more}`,
+      }),
+    );
+  }
+  return parts.length > 0
+    ? t("settings.aiAgents.tools.row.toolFilter", {
+        defaultValue: "Tools: {{filter}}",
+        filter: parts.join("; "),
+      })
+    : null;
+}
+
 /**
  * Row structure follows the canonical hover pattern: a plain outer View is the hover
  * target and a separate inner Pressable handles the press, so the row's own menu cannot
@@ -96,6 +129,7 @@ function ToolRow({
   const signIn = useCallback(() => oauth?.onSignIn(server), [oauth, server]);
   const signOut = useCallback(() => oauth?.onSignOut(server), [oauth, server]);
   const oauthText = oauthNote(t, server, oauth);
+  const toolFilterText = server.toolFilter ? summarizeToolFilter(server.toolFilter, t) : null;
   const rowStyle = useCallback(
     ({ pressed }: PressableStateCallbackType) => [
       styles.row,
@@ -142,6 +176,11 @@ function ToolRow({
           {rowNote ? (
             <Text style={styles.rowNote} testID={`mcp-tools-row-note-${server.name}`}>
               {t(rowNote)}
+            </Text>
+          ) : null}
+          {toolFilterText ? (
+            <Text style={styles.rowNote} testID={`mcp-tools-row-filter-${server.name}`}>
+              {toolFilterText}
             </Text>
           ) : null}
           {oauthText ? (

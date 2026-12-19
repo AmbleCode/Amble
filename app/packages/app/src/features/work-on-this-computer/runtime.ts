@@ -54,6 +54,13 @@ export function mountWorkOnThisComputerBridge(
           if (message.type === "cross.host.computer.execute") {
             const payload = message.payload;
             if (payload.computerId !== status.computerId) return;
+            const agent = payload.agentId
+              ? useSessionStore.getState().sessions[serverId]?.agents.get(payload.agentId)
+              : undefined;
+            const agentLabel =
+              typeof agent?.title === "string" && agent.title.trim()
+                ? agent.title.trim().slice(0, 120)
+                : undefined;
             void bridge
               .execute({
                 serverId,
@@ -61,6 +68,7 @@ export function mountWorkOnThisComputerBridge(
                 operationId: payload.operationId,
                 request: payload.request,
                 ...(payload.agentId ? { agentId: payload.agentId } : {}),
+                ...(agentLabel ? { agentLabel } : {}),
               })
               .then((result) => {
                 if (disposed) return undefined;

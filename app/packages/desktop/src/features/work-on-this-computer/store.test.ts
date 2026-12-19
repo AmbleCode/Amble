@@ -58,4 +58,23 @@ describe("work-on-this-computer store", () => {
     expect(store.get("host-a").enabled).toBe(false);
     expect(store.forget("host-a")).toBe(false);
   });
+
+  it("persists per-agent allow/deny beside the computer and resets allow when the switch is off", async () => {
+    const { store, file } = await tempStore();
+    store.setEnabled("host-a", "A", true);
+    store.touchAgent("host-a", "agent-1", "Research Bot");
+    store.setAgentMode("host-a", "agent-1", "allow", "Research Bot");
+    store.touchAgent("host-a", "agent-2", "Builder");
+    store.setAgentMode("host-a", "agent-2", "deny");
+    const reopened = new WorkOnThisComputerStore(file);
+    expect(reopened.get("host-a").agents["agent-1"]).toMatchObject({
+      label: "Research Bot",
+      mode: "allow",
+    });
+    expect(reopened.get("host-a").agents["agent-2"]).toMatchObject({ mode: "deny" });
+    // Off revokes every grant and block; on starts each known agent at Ask again.
+    reopened.setEnabled("host-a", "A", false);
+    expect(reopened.get("host-a").agents["agent-1"].mode).toBe("inherit");
+    expect(reopened.get("host-a").agents["agent-2"].mode).toBe("inherit");
+  });
 });

@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
 import { getDesktopHost, type DesktopWorkComputerStatus } from "@/desktop/host";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
@@ -123,6 +124,65 @@ export function WorkOnThisComputerSettingsSection({ serverId }: { serverId: stri
                     }
                   />
                 ))
+              : null}
+            {enabled && status && status.agents.length > 0 ? (
+              <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
+                <View style={settingsStyles.rowContent}>
+                  <Text style={settingsStyles.rowTitle}>{t("workOnThisComputer.agentsTitle")}</Text>
+                  <Text style={settingsStyles.rowHint}>{t("workOnThisComputer.agentsHint")}</Text>
+                </View>
+              </View>
+            ) : null}
+            {enabled && status
+              ? status.agents.map((agent) => {
+                  const agentName = agent.label?.trim() || agent.agentId;
+                  return (
+                    <View
+                      key={agent.agentId}
+                      style={[settingsStyles.row, settingsStyles.rowBorder]}
+                      testID={`work-on-this-computer-agent-${agent.agentId}`}
+                    >
+                      <View style={settingsStyles.rowContent}>
+                        <Text style={settingsStyles.rowTitle}>{agentName}</Text>
+                        <Text style={settingsStyles.rowHint}>
+                          {t(`workOnThisComputer.agentModeHint.${agent.mode}`)}
+                        </Text>
+                      </View>
+                      <SegmentedControl
+                        size="sm"
+                        value={agent.mode}
+                        onValueChange={(mode) =>
+                          void run(host.serverId, () =>
+                            bridge.setAgentMode({
+                              serverId: host.serverId,
+                              agentId: agent.agentId,
+                              mode,
+                              label: agentName,
+                            }),
+                          )
+                        }
+                        options={[
+                          {
+                            value: "inherit",
+                            label: t("workOnThisComputer.agentMode.ask"),
+                            testID: `work-on-this-computer-agent-ask-${agent.agentId}`,
+                          },
+                          {
+                            value: "allow",
+                            label: t("workOnThisComputer.agentMode.allow"),
+                            testID: `work-on-this-computer-agent-allow-${agent.agentId}`,
+                          },
+                          {
+                            value: "deny",
+                            label: t("workOnThisComputer.agentMode.block"),
+                            testID: `work-on-this-computer-agent-deny-${agent.agentId}`,
+                          },
+                        ]}
+                        testID={`work-on-this-computer-agent-mode-${agent.agentId}`}
+                      />
+                    </View>
+                  );
+                })
               : null}
             {enabled && status && status.active.length > 0 ? (
               <View style={[settingsStyles.row, settingsStyles.rowBorder]}>

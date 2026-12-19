@@ -14,11 +14,21 @@ export interface WorkComputerClassGrants {
   command: boolean;
 }
 
+export interface WorkComputerAgentRecord {
+  agentId: string;
+  label?: string;
+  /** `inherit` asks through the computer's saved class grants; `allow` trusts this agent; `deny` blocks it. */
+  mode: "inherit" | "allow" | "deny";
+  updatedAt: number;
+}
+
 export interface WorkComputerHostRecord {
   serverId: string;
   label?: string;
   enabled: boolean;
   classes: WorkComputerClassGrants;
+  /** Per-agent overrides under this computer's switch, keyed by the agent id on the other computer. */
+  agents: Record<string, WorkComputerAgentRecord>;
   updatedAt: number;
 }
 
@@ -34,6 +44,9 @@ const emptyClasses = (): WorkComputerClassGrants => ({
   command: false,
 });
 
+const validAgentMode = (value: unknown): WorkComputerAgentRecord["mode"] =>
+  value === "allow" || value === "deny" ? value : "inherit";
+
 const validClasses = (classes: unknown): WorkComputerClassGrants => {
   const record = (classes && typeof classes === "object" ? classes : {}) as Record<string, unknown>;
   return {
@@ -41,6 +54,29 @@ const validClasses = (classes: unknown): WorkComputerClassGrants => {
     change: record.change === true,
     command: record.command === true,
   };
+};
+
+const cloneAgents = (
+  agents: Record<string, WorkComputerAgentRecord>,
+): Record<string, WorkComputerAgentRecord> =>
+  Object.fromEntries(Object.entries(agents).map(([agentId, record]) => [agentId, { ...record }]));
+
+const validAgents = (value: unknown): Record<string, WorkComputerAgentRecord> => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const records: Record<string, WorkComputerAgentRecord> = {};
+  for (const [agentId, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (!agentId || agentId.length > 500 || !entry || typeof entry !== "object") continue;
+    const record = entry as Partial<WorkComputerAgentRecord>;
+    records[agentId] = {
+      agentId,
+      ...(typeof record.label === "string" && record.label.trim()
+        ? { label: record.label.trim().slice(0, 120) }
+        : {}),
+      mode: validAgentMode(record.mode),
+      updatedAt: typeof record.updatedAt === "number" ? record.updatedAt : Date.now(),
+    };
+  }
+  return records;
 };
 
 export class WorkOnThisComputerStore {
@@ -71,6 +107,7 @@ export class WorkOnThisComputerStore {
               : {}),
             enabled,
             classes: enabled ? validClasses(record.classes) : emptyClasses(),
+            agents: validAgents(record.agents),
             updatedAt: typeof record.updatedAt === "number" ? record.updatedAt : Date.now(),
           };
         }
@@ -104,8 +141,19 @@ export class WorkOnThisComputerStore {
   get(serverId: string): WorkComputerHostRecord {
     this.load();
     const existing = this.state.hosts[serverId];
-    if (existing) return { ...existing, classes: { ...existing.classes } };
-    return { serverId, enabled: false, classes: emptyClasses(), updatedAt: 0 };
+    if (existing)
+      return {
+        ...existing,
+        classes: { ...existing.classes },
+        agents: cloneAgents(existing.agents),
+      };
+    return {
+      serverId,
+      enabled: false,
+      classes: emptyClasses(),
+      agents: {},
+      updatedAt: 0,
+    };
   }
 
   setEnabled(
@@ -115,6 +163,14 @@ export class WorkOnThisComputerStore {
   ): WorkComputerHostRecord {
     this.load();
     const current = this.get(serverId);
+    const resetAgents = enabled
+      ? current.agents
+      : Object.fromEntries(
+          Object.entries(current.agents).map(([agentId, record]) => [
+            agentId,
+            { ...record, mode: "inherit" as const },
+          ]),
+        );
     const next: WorkComputerHostRecord = {
       serverId,
       ...(label?.trim()
@@ -124,11 +180,16 @@ export class WorkOnThisComputerStore {
           : {}),
       enabled,
       classes: enabled ? { ...current.classes } : emptyClasses(),
+      agents: resetAgents,
       updatedAt: Date.now(),
     };
     this.state.hosts[serverId] = next;
     this.save();
-    return { ...next, classes: { ...next.classes } };
+    return {
+      ...next,
+      classes: { ...next.classes },
+      agents: cloneAgents(next.agents),
+    };
   }
 
   setClass(
@@ -149,10 +210,68 @@ export class WorkOnThisComputerStore {
     };
     this.state.hosts[serverId] = next;
     this.save();
-    return { ...next, classes: { ...next.classes } };
+    return {
+      ...next,
+      classes: { ...next.classes },
+      agents: cloneAgents(next.agents),
+    };
   }
 
-  /** Unpairing clears the switch and classes; pairing again starts from asking. */
+  /** Remember an agent that reached for this computer, without changing consent. */
+  touchAgent(serverId: string, agentId: string, label?: string): WorkComputerAgentRecord {
+    this.load();
+    const current = this.get(serverId);
+    const existing = current.agents[agentId];
+    const trimmed = label?.trim().slice(0, 120);
+    const record: WorkComputerAgentRecord = {
+      agentId,
+      ...(trimmed ? { label: trimmed } : existing?.label ? { label: existing.label } : {}),
+      mode: existing?.mode ?? "inherit",
+      updatedAt: existing?.updatedAt ?? Date.now(),
+    };
+    const next: WorkComputerHostRecord = {
+      ...current,
+      agents: { ...current.agents, [agentId]: record },
+    };
+    this.state.hosts[serverId] = next;
+    this.save();
+    return { ...record };
+  }
+
+  setAgentMode(
+    serverId: string,
+    agentId: string,
+    mode: WorkComputerAgentRecord["mode"],
+    label?: string,
+  ): WorkComputerHostRecord {
+    this.load();
+    if (!agentId || agentId.length > 500) throw new Error("Invalid agent id");
+    if (mode !== "inherit" && mode !== "allow" && mode !== "deny") {
+      throw new Error("Invalid agent mode");
+    }
+    const current = this.get(serverId);
+    if (!current.enabled) return current;
+    const existing = current.agents[agentId];
+    const trimmed = label?.trim().slice(0, 120);
+    const record: WorkComputerAgentRecord = {
+      agentId,
+      ...(trimmed ? { label: trimmed } : existing?.label ? { label: existing.label } : {}),
+      mode,
+      updatedAt: Date.now(),
+    };
+    const next: WorkComputerHostRecord = {
+      ...current,
+      agents: { ...current.agents, [agentId]: record },
+    };
+    this.state.hosts[serverId] = next;
+    this.save();
+    return {
+      ...next,
+      classes: { ...next.classes },
+      agents: cloneAgents(next.agents),
+    };
+  }
+
   forget(serverId: string): boolean {
     this.load();
     if (!(serverId in this.state.hosts)) return false;

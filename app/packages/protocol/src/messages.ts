@@ -1918,12 +1918,18 @@ export const AgentMetricSchema: z.ZodType<AgentMetric> = z.object({
   tone: z.enum(["default", "ok", "warning", "danger"]).optional(),
 });
 
+const McpToolFilterSchema = z.object({
+  include: z.array(z.string().min(1).max(100)).max(64).optional(),
+  exclude: z.array(z.string().min(1).max(100)).max(64).optional(),
+});
+
 const McpStdioServerConfigSchema = z.object({
   type: z.literal("stdio"),
   command: z.string(),
   args: z.array(z.string()).optional(),
   env: z.record(z.string(), z.string()).optional(),
   alwaysLoad: z.boolean().optional(),
+  toolFilter: McpToolFilterSchema.optional(),
 });
 
 const McpHttpServerConfigSchema = z.object({
@@ -1931,6 +1937,7 @@ const McpHttpServerConfigSchema = z.object({
   url: z.string(),
   headers: z.record(z.string(), z.string()).optional(),
   alwaysLoad: z.boolean().optional(),
+  toolFilter: McpToolFilterSchema.optional(),
 });
 
 const McpSseServerConfigSchema = z.object({
@@ -1938,6 +1945,7 @@ const McpSseServerConfigSchema = z.object({
   url: z.string(),
   headers: z.record(z.string(), z.string()).optional(),
   alwaysLoad: z.boolean().optional(),
+  toolFilter: McpToolFilterSchema.optional(),
 });
 
 const McpServerConfigSchema = z.discriminatedUnion("type", [

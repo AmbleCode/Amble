@@ -65,18 +65,29 @@ export function describeWorkOperation(operation: CrossHostComputerOperation): st
 export function workApprovalPrompt(input: {
   computerLabel: string;
   agentId?: string;
+  agentLabel?: string;
+  firstUse?: boolean;
   operation: CrossHostComputerOperation;
   class: CrossHostComputerClass;
 }): WorkApprovalPrompt {
   const computer = input.computerLabel.trim() || "That computer";
-  const agent = input.agentId?.trim() ? input.agentId : "An agent";
+  const agent = input.agentLabel?.trim() || input.agentId?.trim() || "An agent";
   const action = describeWorkOperation(input.operation);
   return {
-    title: "Amble",
-    message: `Allow ${computer} to work on this computer?`,
+    title: input.firstUse ? "First use: allow this agent on this computer?" : "Amble",
+    message: input.firstUse
+      ? `Allow ${agent} on ${computer} to work on this computer?`
+      : `Allow ${computer} to work on this computer?`,
     detail: [
+      ...(input.firstUse
+        ? [
+            `First use by ${agent} (${input.agentId ?? "unknown agent"}) on ${computer}.`,
+            "Choose once, for this chat, or remember the permission for this computer. You can change each agent in Settings later.",
+            "",
+          ]
+        : []),
       `Asked by: ${computer}`,
-      `Agent: ${agent}`,
+      `Agent: ${agent}${input.agentLabel && input.agentId ? ` (${input.agentId})` : ""}`,
       `Permission: allow this agent to ${workClassLabel(input.class)} on this computer`,
       input.class === "command"
         ? "Running commands can also read and change files on this computer."

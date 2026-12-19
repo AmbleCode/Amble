@@ -345,6 +345,8 @@ const desktopBridge = {
       ipcRenderer.invoke("amble:work-on-this-computer:set-enabled", input),
     setClass: (input: unknown) =>
       ipcRenderer.invoke("amble:work-on-this-computer:set-class", input),
+    setAgentMode: (input: unknown) =>
+      ipcRenderer.invoke("amble:work-on-this-computer:set-agent-mode", input),
     stop: (serverId: string) =>
       ipcRenderer.invoke("amble:work-on-this-computer:stop", { serverId }),
     cancelHost: (serverId: string) =>

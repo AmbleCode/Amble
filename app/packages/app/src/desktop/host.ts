@@ -164,11 +164,19 @@ export interface DesktopWorkActiveOperation {
   startedAt: number;
 }
 
+export interface DesktopWorkComputerAgent {
+  agentId: string;
+  label?: string;
+  mode: "inherit" | "allow" | "deny";
+  updatedAt: number;
+}
+
 export interface DesktopWorkComputerStatus {
   serverId: string;
   label?: string;
   enabled: boolean;
   classes: { read: boolean; change: boolean; command: boolean };
+  agents: DesktopWorkComputerAgent[];
   computerId: string;
   active: DesktopWorkActiveOperation[];
 }
@@ -185,6 +193,12 @@ export interface DesktopWorkOnThisComputerBridge {
     class: "read" | "change" | "command";
     enabled: boolean;
   }) => Promise<DesktopWorkComputerStatus>;
+  setAgentMode: (input: {
+    serverId: string;
+    agentId: string;
+    mode: "inherit" | "allow" | "deny";
+    label?: string;
+  }) => Promise<DesktopWorkComputerStatus>;
   stop: (serverId: string) => Promise<DesktopWorkComputerStatus>;
   cancelHost: (serverId: string) => Promise<{ ok: boolean }>;
   cancelOperation: (operationId: string) => Promise<{ ok: boolean }>;
@@ -195,6 +209,7 @@ export interface DesktopWorkOnThisComputerBridge {
     operationId: string;
     request: unknown;
     agentId?: string;
+    agentLabel?: string;
   }) => Promise<{
     status: "ok" | "denied" | "unavailable" | "outcome_unknown" | "failed";
     output?: unknown;

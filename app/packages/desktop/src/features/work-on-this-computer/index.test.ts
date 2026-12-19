@@ -77,9 +77,54 @@ describe("work approval prompt", () => {
     expect(prompt.detail).toContain(long);
     expect(prompt.detail).toContain("Running commands can also read and change files");
   });
+
+  it("shows a first-use card naming the agent and computer without trusting the remote label", () => {
+    const prompt = workApprovalPrompt({
+      computerLabel: "Mac mini",
+      agentId: "agent-1",
+      agentLabel: "Research Bot",
+      firstUse: true,
+      operation: { kind: "read_file", path: "/tmp/secret.txt" },
+      class: "read",
+    });
+    expect(prompt.title).toContain("First use");
+    expect(prompt.message).toContain("Research Bot");
+    expect(prompt.message).toContain("Mac mini");
+    expect(prompt.detail).toContain("First use by Research Bot (agent-1) on Mac mini.");
+    expect(prompt.detail).toContain("Settings");
+  });
 });
 
 describe("work-on-this-computer service", () => {
+  it("asks with a first-use card once per agent, remembering the agent for later settings", async () => {
+    const { service, store, prompts } = await setup({ response: 0 });
+    store.setEnabled("host-a", "Mac mini", true);
+    await service.execute({ ...request("host-a", op(), "agent-1"), agentLabel: "Research Bot" });
+    expect(prompts).toHaveLength(1);
+    expect(prompts[0]?.prompt.detail).toContain("First use by Research Bot (agent-1)");
+    expect(service.status("host-a").agents).toEqual([
+      expect.objectContaining({ agentId: "agent-1", label: "Research Bot", mode: "inherit" }),
+    ]);
+    await service.execute(request("host-a", op(), "agent-1"));
+    expect(prompts[1]?.prompt.title).toBe("Amble");
+  });
+
+  it("allows an explicitly allowed agent without prompting and blocks an explicitly denied agent", async () => {
+    const { service, store, prompts, ran } = await setup({ response: 3 });
+    store.setEnabled("host-a", "Mac mini", true);
+    service.setAgentMode("host-a", "agent-1", "allow", "Research Bot");
+    await service.execute(request("host-a", op(), "agent-1"));
+    expect(prompts).toHaveLength(0);
+    expect(ran).toHaveLength(1);
+    service.setAgentMode("host-a", "agent-2", "deny");
+    const denied = await service.execute(request("host-a", op(), "agent-2"));
+    expect(denied.status).toBe("denied");
+    expect(denied.message).toContain("blocked this agent");
+    expect(prompts).toHaveLength(0);
+    expect(ran).toHaveLength(1);
+    service.setAgentMode("host-a", "agent-1", "deny");
+    expect((await service.execute(request("host-a", op(), "agent-1"))).status).toBe("denied");
+  });
   it("is off by default and refuses without asking or running", async () => {
     const { service, prompts, ran } = await setup();
     const result = await service.execute(request("host-a", op()));

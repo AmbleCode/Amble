@@ -33,6 +33,8 @@ import { ScrollView } from "@/components/ui/scroll-view";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useVoiceOptional, useVoiceTelemetryOptional } from "@/contexts/voice-context";
+import { useSessionStore } from "@/stores/session-store";
+import { deriveTurnActivity } from "@/agent-stream/turn-activity";
 import type { Dot } from "./model";
 import {
   liveCallVoiceFor,
@@ -90,6 +92,7 @@ export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): vo
   const inCall = !!voice && voice.phase !== "disabled";
   const mode = orbModeFor(voice, inCall);
   const turns = useCallTranscript(voice);
+  const progress = useCallProgressSummary(voice, inCall);
   const duration = useCallDuration(inCall ? (voice?.callStartedAt ?? null) : null);
   const name = dot?.name || t("Specialist");
   const onLayout = useCallback((event: LayoutChangeEvent) => {
@@ -129,6 +132,16 @@ export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): vo
               {duration}
             </Text>
           </View>
+          {progress ? (
+            <Text
+              style={styles.progress}
+              accessibilityLiveRegion="polite"
+              numberOfLines={2}
+              testID="bot-call-panel-progress"
+            >
+              {progress}
+            </Text>
+          ) : null}
           <LevelBars mode={mode} />
         </View>
         {voiceNote ? (
@@ -190,6 +203,55 @@ function useCallTranscript(voice: Voice | null): CallTurn[] {
       setTurns((current) => addCallTurn(current, "bot", assistantCaption, nextId));
   }, [assistantCaption]);
   return turns;
+}
+
+/**
+ * The running turn's latest work item as a short spoken/visible status note. It reads the
+ * canonical agent stream so a long tool run no longer feels silent while the call waits.
+ */
+function useCallProgressSummary(voice: Voice | null, inCall: boolean): string | null {
+  const { t } = useTranslation();
+  const serverId = inCall ? (voice?.activeServerId ?? null) : null;
+  const agentId = inCall ? (voice?.activeAgentId ?? null) : null;
+  const activityKey = useSessionStore((state) => {
+    if (!serverId || !agentId) return null;
+    const session = state.sessions[serverId];
+    if (!session) return null;
+    const items = [
+      ...(session.agentStreamTail.get(agentId) ?? []),
+      ...(session.agentStreamHead.get(agentId) ?? []),
+    ];
+    const activity = deriveTurnActivity(items);
+    if (!activity) return null;
+    return activity.kind === "tool" ? `tool:${activity.name}` : activity.kind;
+  });
+  if (!inCall || !activityKey) return null;
+  if (voice?.phase !== "waiting" && voice?.phase !== "submitting") {
+    if (voice?.phase !== "listening") return null;
+    return t("botsLiveVoice.progress.lastActivity", {
+      defaultValue: "Last activity: {{activity}}",
+      activity: activityKey.startsWith("tool:")
+        ? t("botsLiveVoice.progress.running", {
+            defaultValue: "Running {{tool}}",
+            tool: activityKey.slice(5),
+          })
+        : activityLabel(t, activityKey),
+    });
+  }
+  if (activityKey.startsWith("tool:")) {
+    return t("botsLiveVoice.progress.running", {
+      defaultValue: "Running {{tool}}",
+      tool: activityKey.slice(5),
+    });
+  }
+  return activityLabel(t, activityKey);
+}
+
+function activityLabel(t: (key: string, options: Record<string, string>) => string, key: string) {
+  if (key === "drafting") {
+    return t("botsLiveVoice.progress.writing", { defaultValue: "Writing the reply" });
+  }
+  return t("botsLiveVoice.progress.thinking", { defaultValue: "Thinking through the next step" });
 }
 
 function useCallDuration(startedAt: number | null): string {
@@ -603,6 +665,12 @@ const styles = StyleSheet.create((theme) => ({
     maxWidth: "100%",
   },
   statusRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  progress: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    textAlign: "center",
+    paddingHorizontal: theme.spacing[4],
+  },
   voiceNotice: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,

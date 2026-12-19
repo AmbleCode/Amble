@@ -1,7 +1,7 @@
 export { ReplySpeechProvider, useReplySpeechOptional, type ReplySpeechValue } from "./context";
 export { createReplySpeechController, type ReplySpeechPort } from "./controller";
 export { ApprovalSpeech } from "./approval-speech";
-export { replyToSpeechText } from "./speech-text";
+export { replyToSpeechText, replyToSpokenSummary } from "./speech-text";
 export { useHostKokoroVoices } from "./host-voices";
 export { liveCallVoiceFor, liveCallVoiceNotice, type LiveCallVoiceChoice } from "./live-call-voice";
 import { createDeviceSpeechPort } from "./port";

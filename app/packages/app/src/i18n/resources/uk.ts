@@ -2639,7 +2639,8 @@ const ukBase = {
     errors: {
       hostDisconnected: "Хост не під'єднано",
       createWorktreeFailed: "Не вдалося створити worktree",
-      lowDiskBlocked: "??????????? ???????? ????? ?? ????? ??? ?????? worktree. ????????? ????? ??? ???????? ??? ????.",
+      lowDiskBlocked:
+        "??????????? ???????? ????? ?? ????? ??? ?????? worktree. ????????? ????? ??? ???????? ??? ????.",
       createAnyway: "??? ???? ????????",
       composerStateRequired: "Потрібен стан поля повідомлення",
       selectModel: "Виберіть модель",
@@ -6791,6 +6792,33 @@ const ukBase = {
           "Не вдалося зберегти налаштування. Ваші зміни збережено в чернетці; спробуйте ще раз.",
       },
       connections: {
+        openRouterRouting: {
+          title: "OpenRouter routing",
+          hint: "Optional provider preferences and per-model pins saved with this key. Applied only to OpenRouter requests.",
+          sortBy: "Sort by",
+          default: "Default",
+          price: "Price",
+          throughput: "Throughput",
+          latency: "Latency",
+          partition: "Partition",
+          model: "Per model",
+          none: "No partition",
+          only: "Only use providers",
+          listHint: "One provider slug per line or comma separated.",
+          ignore: "Ignore providers",
+          order: "Provider order",
+          requireParameters: "Require provider parameters",
+          require: "Require",
+          doNotRequire: "Don't require",
+          dataCollection: "Data collection",
+          allow: "Allow",
+          deny: "Deny",
+          allowFallbacks: "Allow fallbacks",
+          doNotAllow: "Don't allow",
+          modelOverrides: "Per-model overrides (optional)",
+          modelOverridesHint:
+            "One model per line: model-id: only=provider; sort=price; data_collection=deny.",
+        },
         actions: "Дії для {{name}}",
         title: "З’єднання",
         description: "Підключіть облікові записи моделей, доступні агентам",
@@ -6823,6 +6851,9 @@ const ukBase = {
         saveError: "Не вдалося зберегти інструмент. {{diagnostic}}",
         retry: "Повторити",
         row: {
+          toolFilter: "Tools: {{filter}}",
+          toolFilterInclude: "Only {{tools}}",
+          toolFilterExclude: "Excludes {{tools}}",
           localSubtitle: "Локальна команда · {{command}}",
           remoteSubtitle: "Віддалений · {{host}}",
           local: "Локальна команда",
@@ -6848,6 +6879,13 @@ const ukBase = {
           remoteBody: "Підключається до URL (HTTP або SSE).",
         },
         field: {
+          toolFilterInclude: "Only include tools (optional)",
+          toolFilterExclude: "Exclude tools (optional)",
+          toolFilterHint:
+            "One tool name or glob per line, up to 64 patterns. Use * as a wildcard, for example search_*.",
+          toolFilterExcludeHint:
+            "Excluded tools stay hidden even when they match the include list.",
+          toolFilterPlaceholder: "search_*\nread_file",
           name: "Назва",
           nameHint: "Агенти бачать цю назву.",
           namePlaceholder: "github",
@@ -6880,6 +6918,16 @@ const ukBase = {
           alwaysLoadHint:
             "Лише Claude. Пропускає пошук інструментів і використовує більше контексту.",
         },
+        launchDiff: {
+          title: "This changes how the next launch connects",
+          hint: "Saved servers and agents already running keep their current connection until the next launch.",
+          transport: "Connection type: {{before}} -> {{after}}",
+          command: "Command: {{before}} -> {{after}}",
+          url: "Server URL: {{before}} -> {{after}}",
+          alwaysLoad: "Always load: {{before}} -> {{after}}",
+          toolFilter: "Tool filter: {{before}} -> {{after}}",
+          secret: "{{action}} {{field}}: {{name}}",
+        },
         trust: {
           local:
             "Ця команда запускається на {{computer}} від вашого облікового запису щоразу, коли запускається агент. Додавайте лише інструменти, яким довіряєте.",
@@ -6895,6 +6943,8 @@ const ukBase = {
           urlInsecure: "Використовуйте HTTPS. Звичайний HTTP дозволено лише для localhost.",
           secretKeyInvalid: "Введіть коректну назву для цього запису.",
           secretValueRequired: "Введіть значення або вилучіть рядок.",
+          toolFilterInvalid:
+            "Use one short tool name or glob per line, at most 64 lines and 100 characters each, with no spaces.",
         },
         actions: {
           add: "Додати інструмент",

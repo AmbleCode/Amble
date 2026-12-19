@@ -11,7 +11,11 @@ import {
 } from "@getpaseo/protocol/cross-host-computer";
 import { workApprovalPrompt, type WorkApprovalPrompt } from "./approval.js";
 import { OperationAbortedError, runWorkOperation } from "./runner.js";
-import type { WorkComputerClassGrants, WorkOnThisComputerStore } from "./store.js";
+import type {
+  WorkComputerAgentRecord,
+  WorkComputerClassGrants,
+  WorkOnThisComputerStore,
+} from "./store.js";
 
 export const WORK_APPROVAL_TIMEOUT_MS = 9 * 60 * 1000;
 const COMPLETED_RESULT_TTL_MS = 10 * 60 * 1000;
@@ -33,6 +37,13 @@ export interface WorkComputerStatus {
   label?: string;
   enabled: boolean;
   classes: WorkComputerClassGrants;
+  /** Agents seen from this computer and their per-agent access under the switch. */
+  agents: Array<{
+    agentId: string;
+    label?: string;
+    mode: WorkComputerAgentRecord["mode"];
+    updatedAt: number;
+  }>;
   computerId: string;
   active: WorkActiveOperation[];
 }
@@ -58,6 +69,7 @@ interface OperationEntry {
   class: CrossHostComputerClass;
   controller: AbortController;
   promise: Promise<CrossHostComputerResult>;
+  approvedByAgent?: "allow" | "prompt";
   activeInfo: WorkActiveOperation;
   settled: boolean;
   cleanup?: ReturnType<typeof setTimeout>;
@@ -115,9 +127,23 @@ export class WorkOnThisComputerService {
       ...(record.label ? { label: record.label } : {}),
       enabled: record.enabled,
       classes: { ...record.classes },
+      agents: this.statusAgents(record),
       computerId: this.store.computerId,
       active,
     };
+  }
+
+  private statusAgents(record: ReturnType<WorkOnThisComputerStore["get"]>) {
+    const agents: WorkComputerStatus["agents"] = [];
+    for (const agent of Object.values(record.agents)) {
+      agents.push({
+        agentId: agent.agentId,
+        ...(agent.label ? { label: agent.label } : {}),
+        mode: agent.mode,
+        updatedAt: agent.updatedAt,
+      });
+    }
+    return agents.sort((left, right) => right.updatedAt - left.updatedAt);
   }
 
   private emit(serverId: string): void {
@@ -149,6 +175,24 @@ export class WorkOnThisComputerService {
     this.store.setClass(serverId, klass, enabled);
     if (!enabled) {
       this.abortWhere((entry) => entry.serverId === serverId && entry.class === klass);
+    }
+    this.emit(serverId);
+    return this.status(serverId);
+  }
+
+  setAgentMode(
+    serverId: string,
+    agentId: string,
+    mode: WorkComputerAgentRecord["mode"],
+    label?: string,
+  ): WorkComputerStatus {
+    this.store.setAgentMode(serverId, agentId, mode, label);
+    if (mode === "deny") {
+      const prefix = `${serverId}\u0000${agentId}`;
+      this.sessionGrants.delete(prefix);
+      this.abortWhere(
+        (entry) => entry.serverId === serverId && entry.activeInfo.agentId === agentId,
+      );
     }
     this.emit(serverId);
     return this.status(serverId);
@@ -248,6 +292,7 @@ export class WorkOnThisComputerService {
     operationId: string;
     request: unknown;
     agentId?: string;
+    agentLabel?: string;
     parentWindow?: BrowserWindow | null;
   }): Promise<CrossHostComputerResult> {
     const existing = this.operations.get(input.operationId);
@@ -267,6 +312,8 @@ export class WorkOnThisComputerService {
     const operation = parsed.data;
     const klass = crossHostComputerClassFor(operation);
     const record = this.store.get(input.serverId);
+    const agentRecord = input.agentId ? record.agents[input.agentId] : undefined;
+    const firstUse = input.agentId !== undefined && agentRecord === undefined;
     const computerLabel = record.label ?? input.serverId;
     const controller = new AbortController();
     const entry: OperationEntry = {
@@ -287,7 +334,7 @@ export class WorkOnThisComputerService {
       },
       settled: false,
     };
-    entry.promise = this.perform(entry, operation, input).finally(() => {
+    entry.promise = this.perform(entry, operation, { ...input, firstUse }).finally(() => {
       this.rememberCompleted(entry);
       this.emit(input.serverId);
     });
@@ -302,15 +349,19 @@ export class WorkOnThisComputerService {
     input: {
       serverId: string;
       agentId?: string;
+      agentLabel?: string;
+      firstUse?: boolean;
       parentWindow?: BrowserWindow | null;
       computerLabel: string;
     },
   ): Promise<CrossHostComputerResult | null> {
-    const { serverId, agentId, computerLabel } = input;
+    const { serverId, agentId, agentLabel, computerLabel } = input;
     const klass = entry.class;
     const prompt = workApprovalPrompt({
       computerLabel,
       ...(agentId ? { agentId } : {}),
+      ...(agentLabel ? { agentLabel } : {}),
+      ...(input.firstUse ? { firstUse: true } : {}),
       operation,
       class: klass,
     });
@@ -360,16 +411,24 @@ export class WorkOnThisComputerService {
     return { status: "denied", message: "The owner denied this request." };
   }
 
-  private async perform(
+  private agentBlocked(): CrossHostComputerResult {
+    return {
+      status: "denied",
+      message: "The owner blocked this agent from working on this computer.",
+    };
+  }
+
+  private async preauthorize(
     entry: OperationEntry,
     operation: CrossHostComputerOperation,
     input: {
       serverId: string;
-      operationId: string;
       agentId?: string;
+      agentLabel?: string;
+      firstUse?: boolean;
       parentWindow?: BrowserWindow | null;
     },
-  ): Promise<CrossHostComputerResult> {
+  ): Promise<CrossHostComputerResult | null> {
     const { serverId, agentId } = input;
     const klass = entry.class;
     const record = this.store.get(serverId);
@@ -379,16 +438,52 @@ export class WorkOnThisComputerService {
         message: "This computer is not switched on to let agents on that computer work here.",
       };
     }
-    const granted = record.classes[klass] || this.hasSessionGrant(serverId, agentId, klass);
-    if (!granted) {
-      const denied = await this.authorize(entry, operation, {
-        serverId,
-        ...(agentId ? { agentId } : {}),
-        ...(input.parentWindow !== undefined ? { parentWindow: input.parentWindow } : {}),
-        computerLabel: record.label ?? serverId,
-      });
-      if (denied) return denied;
-    }
+    if (agentId) this.store.touchAgent(serverId, agentId, input.agentLabel);
+    const agentMode = agentId ? record.agents[agentId]?.mode : undefined;
+    if (agentMode === "deny") return this.agentBlocked();
+    const granted =
+      agentMode === "allow" ||
+      record.classes[klass] ||
+      this.hasSessionGrant(serverId, agentId, klass);
+    if (granted) return null;
+    const denied = await this.authorize(entry, operation, {
+      serverId,
+      ...(agentId ? { agentId } : {}),
+      ...(input.agentLabel ? { agentLabel: input.agentLabel } : {}),
+      ...(input.firstUse ? { firstUse: true } : {}),
+      ...(input.parentWindow !== undefined ? { parentWindow: input.parentWindow } : {}),
+      computerLabel: record.label ?? serverId,
+    });
+    if (denied) return denied;
+    const modeAfter = agentId ? this.store.get(serverId).agents[agentId]?.mode : undefined;
+    return modeAfter === "deny" ? this.agentBlocked() : null;
+  }
+
+  private stoppedRun(klass: OperationEntry["class"]): CrossHostComputerResult {
+    return {
+      status: "outcome_unknown",
+      message:
+        klass === "command"
+          ? "Stopped; the command may have partly run."
+          : "Stopped; the request may have partly run.",
+    };
+  }
+
+  private async perform(
+    entry: OperationEntry,
+    operation: CrossHostComputerOperation,
+    input: {
+      serverId: string;
+      operationId: string;
+      agentId?: string;
+      agentLabel?: string;
+      firstUse?: boolean;
+      parentWindow?: BrowserWindow | null;
+    },
+  ): Promise<CrossHostComputerResult> {
+    const klass = entry.class;
+    const denied = await this.preauthorize(entry, operation, input);
+    if (denied) return denied;
     if (entry.controller.signal.aborted) {
       return {
         status: "outcome_unknown",
@@ -397,25 +492,10 @@ export class WorkOnThisComputerService {
     }
     try {
       const output = await this.runOperation(operation, { signal: entry.controller.signal });
-      if (entry.controller.signal.aborted) {
-        return {
-          status: "outcome_unknown",
-          message:
-            klass === "command"
-              ? "Stopped; the command may have partly run."
-              : "Stopped; the request may have partly run.",
-        };
-      }
-      return { status: "ok", output };
+      return entry.controller.signal.aborted ? this.stoppedRun(klass) : { status: "ok", output };
     } catch (error) {
       if (error instanceof OperationAbortedError || entry.controller.signal.aborted) {
-        return {
-          status: "outcome_unknown",
-          message:
-            klass === "command"
-              ? "Stopped; the command may have partly run."
-              : "Stopped; the request may have partly run.",
-        };
+        return this.stoppedRun(klass);
       }
       const message = error instanceof Error ? error.message : "The request failed.";
       return { status: "failed", message: message.slice(0, 2000) };
