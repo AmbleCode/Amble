@@ -1333,6 +1333,51 @@ describe("relay external socket reconnect behavior", () => {
     await server.close();
   });
 
+  test("names missing local speech models in voice capabilities", async () => {
+    const server = createServer();
+    const socket = new MockSocket();
+    await attachRelayAndHello({
+      server,
+      socket,
+      clientId: "cid-server-info-missing-models",
+    });
+    expect(sentServerInfoEnvelopes(socket)).toHaveLength(1);
+
+    const ready = createReadySpeechReadinessSnapshot();
+    const missingModelIds = ["kokoro-en-v0_19"] as const;
+    server.publishSpeechReadiness({
+      ...ready,
+      requiredLocalModelIds: [...missingModelIds],
+      missingLocalModelIds: [...missingModelIds],
+      realtimeVoice: {
+        enabled: true,
+        available: false,
+        reasonCode: "models_missing",
+        message: "Realtime voice is unavailable: missing local models (kokoro-en-v0_19).",
+        retryable: true,
+        missingModelIds: [...missingModelIds],
+      },
+      voiceFeature: {
+        enabled: true,
+        available: false,
+        reasonCode: "models_missing",
+        message: "Voice features are unavailable: missing local models (kokoro-en-v0_19).",
+        retryable: true,
+        missingModelIds: [...missingModelIds],
+      },
+    });
+    expect(sentServerInfoEnvelopes(socket)).toHaveLength(2);
+
+    const envelope = sentServerInfoEnvelopes(socket)[1];
+    const payload = parseServerInfoStatusPayload(envelope.message?.payload);
+    expect(payload?.capabilities?.voice?.voice.enabled).toBe(true);
+    expect(payload?.capabilities?.voice?.voice.reason).toContain(
+      "missing local models (kokoro-en-v0_19)",
+    );
+
+    await server.close();
+  });
+
   test("routes inbound terminal frames to session.handleBinaryFrame", async () => {
     const server = createServer();
 

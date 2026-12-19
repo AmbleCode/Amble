@@ -43,6 +43,10 @@ export interface InitializedLocalSpeech {
   localModelConfig: {
     modelsDir: string;
     defaultModelIds: LocalSpeechModelId[];
+    /** Local models dictation needs; empty when dictation uses another provider. */
+    dictationModelIds?: LocalSpeechModelId[];
+    /** Local models realtime voice needs; empty for features using another provider. */
+    voiceModelIds?: LocalSpeechModelId[];
   } | null;
   availability: LocalSpeechAvailability;
   cleanup: () => void;
@@ -75,27 +79,47 @@ export function getLocalSpeechAvailability(
 function computeRequiredLocalModelIds(params: {
   providers: RequestedSpeechProviders;
   models: ResolvedLocalModels;
-}): LocalSpeechModelId[] {
-  const ids = new Set<LocalSpeechModelId>();
+  /** True when the voice input override transcribes with the local dictation model. */
+  voiceSttUsesLocalDictation?: boolean;
+}): {
+  dictation: LocalSpeechModelId[];
+  voice: LocalSpeechModelId[];
+  all: LocalSpeechModelId[];
+} {
+  const dictation: LocalSpeechModelId[] = [];
   if (
     params.providers.dictationStt.enabled !== false &&
     params.providers.dictationStt.provider === "local"
   ) {
-    ids.add(params.models.dictationLocalSttModel);
+    dictation.push(params.models.dictationLocalSttModel);
   }
+  const voice: LocalSpeechModelId[] = [];
   if (
     params.providers.voiceStt.enabled !== false &&
     params.providers.voiceStt.provider === "local"
   ) {
-    ids.add(params.models.voiceLocalSttModel);
+    voice.push(params.models.voiceLocalSttModel);
+  }
+  if (
+    params.voiceSttUsesLocalDictation &&
+    params.providers.dictationStt.enabled !== false &&
+    params.providers.dictationStt.provider === "local"
+  ) {
+    voice.push(params.models.dictationLocalSttModel);
   }
   if (
     params.providers.voiceTts.enabled !== false &&
     params.providers.voiceTts.provider === "local"
   ) {
-    ids.add(params.models.voiceLocalTtsModel);
+    voice.push(params.models.voiceLocalTtsModel);
   }
-  return Array.from(ids);
+  const dictationIds = Array.from(new Set(dictation));
+  const voiceIds = Array.from(new Set(voice));
+  return {
+    dictation: dictationIds,
+    voice: voiceIds,
+    all: Array.from(new Set([...dictationIds, ...voiceIds])),
+  };
 }
 
 function isLocalProviderEnabled(provider: { enabled?: boolean; provider: string }): boolean {
@@ -141,6 +165,7 @@ export async function initializeLocalSpeechServices(params: {
   providers: RequestedSpeechProviders;
   speechConfig: PaseoSpeechConfig | null;
   logger: Logger;
+  voiceSttUsesLocalDictation?: boolean;
 }): Promise<InitializedLocalSpeech> {
   const { providers, logger, speechConfig } = params;
   const localConfig = speechConfig?.local ?? null;
@@ -155,6 +180,7 @@ export async function initializeLocalSpeechServices(params: {
   const requiredLocalModelIds = computeRequiredLocalModelIds({
     providers,
     models: localModels,
+    voiceSttUsesLocalDictation: params.voiceSttUsesLocalDictation,
   });
 
   const workerClient = localConfig
@@ -224,7 +250,9 @@ export async function initializeLocalSpeechServices(params: {
     localModelConfig: localConfig
       ? {
           modelsDir: localConfig.modelsDir,
-          defaultModelIds: requiredLocalModelIds,
+          defaultModelIds: requiredLocalModelIds.all,
+          dictationModelIds: requiredLocalModelIds.dictation,
+          voiceModelIds: requiredLocalModelIds.voice,
         }
       : null,
     availability: getLocalSpeechAvailability(speechConfig),
