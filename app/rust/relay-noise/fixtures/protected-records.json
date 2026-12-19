@@ -1,0 +1,452 @@
+{
+  "lengths": [
+    [0, 24],
+    [1, 25],
+    [65512, 65536],
+    [65513, 65537],
+    [65514, 65562],
+    [131026, 131074],
+    [4294967295, 4296540735]
+  ],
+  "sessions": [
+    {
+      "startNonce": "0",
+      "records": [
+        {
+          "kind": "text",
+          "length": 0,
+          "recordLength": 24,
+          "sha256": "645bb04d7c18428c4c4193b5102d75a0b18b02ad6eb4a0f15e7e1d39168f4932",
+          "hex": "00166389d71667c28c3b9b65e6ed7d89b601ceab654d8b66"
+        },
+        {
+          "kind": "binary",
+          "length": 0,
+          "recordLength": 24,
+          "sha256": "a46e35ef382f1a83861d2cec6924c2e568cae3bfd288a19dd6a4c62b52d3f987",
+          "hex": "001661d64065138449545d8c9463a3a364fbeb5b14e152af"
+        },
+        {
+          "kind": "binary",
+          "length": 100,
+          "recordLength": 124,
+          "sha256": "a2ace193d03d2c38f2255f5c990cd429c6dab29a7f7a32eb0483197e26e3049f",
+          "hex": "007a696591383e27e60ebb89941d3a48f453af040f94445e886b901567a04fdfca2c0a2c4bbebadc2588be80975d07606b8b7c046047c02aef14e6b1c1f3b52dcbf7e3f7d0daa69362dbfe8755304fd8ba36b78b82353ef27ea95a8515c25dace60aaf96afa3ea7a9803d668b06ea732f32c1725ebbdb4fd391d74fe"
+        },
+        {
+          "kind": "text",
+          "length": 20,
+          "recordLength": 44,
+          "sha256": "24a208ac195f7bbd6aa0a4ca63fe766cdf1757e0b34253b6ab8f459a30b9736c",
+          "hex": "002a3cf048731df534cd5f930e007836b6718d54a36e390ec46a248ee0d319b99d0bd394ec69af18058f44f5"
+        }
+      ]
+    },
+    {
+      "startNonce": "0",
+      "records": [
+        {
+          "kind": "text",
+          "length": 65513,
+          "recordLength": 65537,
+          "sha256": "05b69bdd814b8068ef068bfbf8d8ec1adff51caec7bcb4d6c7140a334871ace8"
+        },
+        {
+          "kind": "binary",
+          "length": 65514,
+          "recordLength": 65562,
+          "sha256": "9e057600bd8472e569a67a6c2fd5031654098fd3673758bfce6a2bb3c5c26660"
+        },
+        {
+          "kind": "text",
+          "length": 196539,
+          "recordLength": 196611,
+          "sha256": "bcceed996872d134d667817841ef593ea35e67772fbd7fafe75017af9bae263f"
+        }
+      ]
+    },
+    {
+      "startNonce": "0",
+      "records": [
+        {
+          "kind": "binary",
+          "length": 196556,
+          "recordLength": 196652,
+          "sha256": "c263e321c14ddd98ef7456e906c739489a46a955bbcf5d55b35be3c57afea94f"
+        },
+        {
+          "kind": "text",
+          "length": 1,
+          "recordLength": 25,
+          "sha256": "c374fa47d79f0a5946abd452222d19b97691c1b8a97e775b00848c4a62bbfd86",
+          "hex": "0017ee2369e115497a28efeb18876a041ebba0e00c0a65196b"
+        }
+      ]
+    },
+    {
+      "startNonce": "72623859790382856",
+      "records": [
+        {
+          "kind": "binary",
+          "length": 33,
+          "recordLength": 57,
+          "sha256": "0d94d26fa0c168942e04a31a09c9040ba0105d40f9a1dfac42dda1213982bf11",
+          "hex": "00376d4be4286c8c0890a4c7c35a9a951fa7414197889ba4ce6e83287008b8467a8658d1ef1c1ca7f697670ccb039211217b8d64240fd5dfe2"
+        },
+        {
+          "kind": "text",
+          "length": 65522,
+          "recordLength": 65570,
+          "sha256": "cd13799152451391d8f14e11c3f16f51418a2b72cadce03e71be1322b71e245b"
+        }
+      ]
+    },
+    {
+      "startNonce": "18446744073709551613",
+      "records": [
+        {
+          "kind": "binary",
+          "length": 5,
+          "recordLength": 29,
+          "sha256": "f4ff8eac9259eb1086995103cfc1c7fa44125f77998c205de690c50d4cc3d1c2",
+          "hex": "001bd11864cebc27dc9af3ffd301babc1a6ed8948133f02ee75f1b1b59"
+        },
+        {
+          "kind": "binary",
+          "length": 6,
+          "recordLength": 30,
+          "sha256": "94084eb36d01cea5bc5984c9e22b21bbd6167221154c0efcf9ee983093adce6e",
+          "hex": "001ca580463dd589883105d95a5b5a53f0b2f9afd36e84802034a16ccd15"
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "name": "reserved flag",
+      "chunks": [
+        {
+          "kind": 0,
+          "flags": 7,
+          "total": 1,
+          "dataLength": 1
+        }
+      ],
+      "sha256": "a4b6f1cd0d386dba61a30610815053a79383fc3ca8fbff2b970d2cbe7ad70d00",
+      "error": "reserved flag set",
+      "receiverNonce": "1"
+    },
+    {
+      "name": "reserved flag before invalid kind",
+      "chunks": [
+        {
+          "kind": 2,
+          "flags": 7,
+          "total": 1,
+          "dataLength": 1
+        }
+      ],
+      "sha256": "ab058d76e0d781616c536c8556adcc802732270184e2bf24aba04cfa25e2c098",
+      "error": "reserved flag set",
+      "receiverNonce": "1"
+    },
+    {
+      "name": "invalid kind",
+      "chunks": [
+        {
+          "kind": 2,
+          "flags": 3,
+          "total": 1,
+          "dataLength": 1
+        }
+      ],
+      "sha256": "9f9676248b64eebae341988d9bf1ff19f70ec1ba3a55654f26a8e872f955c847",
+      "error": "invalid frame kind",
+      "receiverNonce": "1"
+    },
+    {
+      "name": "no first flag",
+      "chunks": [
+        {
+          "kind": 0,
+          "flags": 2,
+          "total": 1,
+          "dataLength": 1
+        }
+      ],
+      "sha256": "0e97007a7c6b82ba36a9a252384815b3402b85f7329ff91a44d19dabb498207f",
+      "error": "record does not start with FIRST",
+      "receiverNonce": "1"
+    },
+    {
+      "name": "length mismatch",
+      "chunks": [
+        {
+          "kind": 0,
+          "flags": 3,
+          "total": 2,
+          "dataLength": 1
+        }
+      ],
+      "sha256": "7d50a069e7702fcab2b3d3e58547712ef1256dd8e1254f1243ed5339f426449e",
+      "error": "record length mismatch",
+      "receiverNonce": "1"
+    },
+    {
+      "name": "huge claimed length",
+      "chunks": [
+        {
+          "kind": 1,
+          "flags": 1,
+          "total": 4294967295,
+          "dataLength": 1
+        }
+      ],
+      "sha256": "6847aef3e8784df9cae5a9c5c1cc1036dfaf8616a2983f6d532ba2def541d36d",
+      "error": "record length mismatch",
+      "receiverNonce": "1"
+    },
+    {
+      "name": "single chunk without final",
+      "chunks": [
+        {
+          "kind": 0,
+          "flags": 1,
+          "total": 1,
+          "dataLength": 1
+        }
+      ],
+      "sha256": "da48bd0fac6c3ae2cefa8a6db02e32227dfc9baae004a65cf112261f03adb898",
+      "error": "FINAL flag mismatch",
+      "receiverNonce": "1"
+    },
+    {
+      "name": "repeated first",
+      "chunks": [
+        {
+          "kind": 0,
+          "flags": 1,
+          "total": 65514,
+          "dataLength": 65513
+        },
+        {
+          "kind": 0,
+          "flags": 3,
+          "total": 65514,
+          "dataLength": 1
+        }
+      ],
+      "sha256": "f2d9e81c5f03350857083a09d6557999616a759638618ed736e82957c84860b2",
+      "error": "FIRST repeated inside record",
+      "receiverNonce": "2"
+    },
+    {
+      "name": "changed kind",
+      "chunks": [
+        {
+          "kind": 0,
+          "flags": 1,
+          "total": 65514,
+          "dataLength": 65513
+        },
+        {
+          "kind": 1,
+          "flags": 2,
+          "total": 65514,
+          "dataLength": 1
+        }
+      ],
+      "sha256": "37b4d73152c181007d3c74efa52ce76a721664373f549b2d1f27383be1165210",
+      "error": "frame kind changed inside record",
+      "receiverNonce": "2"
+    },
+    {
+      "name": "changed length",
+      "chunks": [
+        {
+          "kind": 0,
+          "flags": 1,
+          "total": 65514,
+          "dataLength": 65513
+        },
+        {
+          "kind": 0,
+          "flags": 2,
+          "total": 65515,
+          "dataLength": 2
+        }
+      ],
+      "sha256": "9549ca8ae29b1f9fea3401600a8e212509e8bca5aa75739b8adef92346ce12d2",
+      "error": "record length mismatch",
+      "receiverNonce": "1"
+    },
+    {
+      "name": "changed length, record size intact",
+      "chunks": [
+        {
+          "kind": 0,
+          "flags": 1,
+          "total": 65514,
+          "dataLength": 65513
+        },
+        {
+          "kind": 0,
+          "flags": 2,
+          "total": 65515,
+          "dataLength": 1
+        }
+      ],
+      "sha256": "fb58192fcc8770ae941a0518f371c363e55f73e56b4ff17dede44d4764e39581",
+      "error": "frame length changed inside record",
+      "receiverNonce": "2"
+    },
+    {
+      "name": "final missing on last",
+      "chunks": [
+        {
+          "kind": 0,
+          "flags": 1,
+          "total": 65514,
+          "dataLength": 65513
+        },
+        {
+          "kind": 0,
+          "flags": 0,
+          "total": 65514,
+          "dataLength": 1
+        }
+      ],
+      "sha256": "aaf86a0b8ede579fb7b7169638356a48aa5ef63af11bd0ca2f690293e8fdc235",
+      "error": "FINAL flag mismatch",
+      "receiverNonce": "2"
+    },
+    {
+      "name": "final set early",
+      "chunks": [
+        {
+          "kind": 0,
+          "flags": 3,
+          "total": 65514,
+          "dataLength": 65513
+        },
+        {
+          "kind": 0,
+          "flags": 2,
+          "total": 65514,
+          "dataLength": 1
+        }
+      ],
+      "sha256": "4b7c380c6335f5391076aa21863330d540f89bcd7757c452d0461bbec4e203c4",
+      "error": "FINAL flag mismatch",
+      "receiverNonce": "1"
+    },
+    {
+      "name": "short first chunk",
+      "chunks": [
+        {
+          "kind": 0,
+          "flags": 1,
+          "total": 65514,
+          "dataLength": 65512
+        },
+        {
+          "kind": 0,
+          "flags": 2,
+          "total": 65514,
+          "dataLength": 2
+        }
+      ],
+      "sha256": "5afea71c5aa61aad512dc1bb2d85369e2dd7bcc1193d82444c4591739a3fbaec",
+      "error": "chunk size mismatch",
+      "receiverNonce": "1"
+    },
+    {
+      "name": "chunk after final",
+      "chunks": [
+        {
+          "kind": 0,
+          "flags": 1,
+          "total": 65513,
+          "dataLength": 65513
+        },
+        {
+          "kind": 0,
+          "flags": 2,
+          "total": 65513,
+          "dataLength": 0
+        }
+      ],
+      "sha256": "377987b1aae31f28ae007cd865491d255713a5a1db421db3f1e029b199170989",
+      "error": "record length mismatch",
+      "receiverNonce": "1"
+    },
+    {
+      "name": "chunk after complete frame",
+      "chunks": [
+        {
+          "kind": 0,
+          "flags": 3,
+          "total": 30,
+          "dataLength": 30
+        },
+        {
+          "kind": 0,
+          "flags": 2,
+          "total": 30,
+          "dataLength": 0
+        }
+      ],
+      "sha256": "ae6f672e59d0edcb4bcf8dc4632f2a1eb178d63eabd63610f9f5ae4a2c1e0b02",
+      "error": "record length mismatch",
+      "receiverNonce": "1"
+    },
+    {
+      "name": "empty",
+      "hex": "",
+      "error": "empty record",
+      "receiverNonce": "0"
+    },
+    {
+      "name": "one byte",
+      "hex": "00",
+      "error": "record truncated",
+      "receiverNonce": "0"
+    },
+    {
+      "name": "chunk length too small",
+      "hex": "0015000000000000000000000000000000000000000000",
+      "error": "invalid chunk length",
+      "receiverNonce": "0"
+    },
+    {
+      "name": "chunk length zero",
+      "hex": "0000",
+      "error": "invalid chunk length",
+      "receiverNonce": "0"
+    },
+    {
+      "name": "chunk body truncated",
+      "hex": "00196389d71667c1aa338af7decdb868b3e9e9ae31d1f0c422cb",
+      "error": "record truncated",
+      "receiverNonce": "0"
+    },
+    {
+      "name": "trailing byte",
+      "hex": "00196389d71667c1aa338af7decdb868b3e9e9ae31d1f0c422cbaf00",
+      "error": "record length mismatch",
+      "receiverNonce": "1"
+    },
+    {
+      "name": "bad tag",
+      "hex": "00196389d71667c1aa338af7decdb868b3e9e9ae31d1f0c422cbae",
+      "error": "authentication failed",
+      "receiverNonce": "0"
+    },
+    {
+      "name": "two records",
+      "hex": "00196389d71667c1aa338af7decdb868b3e9e9ae31d1f0c422cbaf00196389d71667c1aa338af7decdb868b3e9e9ae31d1f0c422cbaf",
+      "error": "record length mismatch",
+      "receiverNonce": "1"
+    }
+  ]
+}

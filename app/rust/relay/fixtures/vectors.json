@@ -1,0 +1,445 @@
+{
+  "boxes": [
+    {
+      "secretKey": "ASA/Xn2cu9r5GDdWdZSz0vEQL05tjKvK6QgnRmWEo8I=",
+      "publicKey": "CAO886j0g5otPUlLkxNyXp49ycOBvzmCg2UWcjBjEQ0=",
+      "peerPublicKey": "QHHfnrbq0aaxdYrnYRP3ZV7vAfcCQvoUCpfw6pWw0BY=",
+      "sharedKey": "QhqIeOBN4Be16VonbVSJEF0L2v3gYEZPJ/qKwJwvB6k=",
+      "plaintext": "",
+      "bundle": "AJcuxVzziiG4T+Z9FKtC2XAHnjXMY/qRtErwo4JgFE9pc7wjZbgg3w=="
+    },
+    {
+      "secretKey": "AiFAX36dvNv6GThXdpW00/IRME9ujazL6gkoR2aFpMM=",
+      "publicKey": "FQW8RqJNPctoCUcBWa9nuAkOdi1dt/kc6j2u/QuGsUw=",
+      "peerPublicKey": "lRkLe+nRl6XzWugZsN+3pwfYUgdolmLHtl7FrabJql0=",
+      "sharedKey": "8BjEztdqJCXNTNWNO5u6B0SF59cuAB1W8HLvkpH7iyU=",
+      "plaintext": "AQ==",
+      "bundle": "KL9W7YQbskngdw6lPNNqAZgvxl30iyK5/X6WjOWVMS8gKdlt/qFJ+zQ="
+    },
+    {
+      "secretKey": "AyJBYH+evdz7GjlYd5a11PMSMVBvjq3M6wopSGeGpcQ=",
+      "publicKey": "ZKG9HDXzxK2W7I4MyA2tyrZWLCynDQAh05DDQejbNH4=",
+      "peerPublicKey": "dHfBvoqbrerRurR0RP2hbQoJ7vwuKFru555YzsHGxyU=",
+      "sharedKey": "sc14ossqnK31W2i5oEL/YIYt1zdZdiUNNVFv93lnIlQ=",
+      "plaintext": "AiFAX36d",
+      "bundle": "UOd+FaxD2nEInzbNZPuSKcBX7oUcs0rhHL21FlVf0LW5/iSdKOWkpCiF5A3Miw=="
+    },
+    {
+      "secretKey": "BCNCYYCfvt38GzpZeJe21fQTMlFwj67N7AsqSWiHpsU=",
+      "publicKey": "60MQPuxfoWdm4w2uDKlT40MRt/JTBashs6+4kYLI738=",
+      "peerPublicKey": "fjbyHk3eNML/5tJ0A2GfGYny+Xn80Bck5XyAFefeHmo=",
+      "sharedKey": "MfePcAXioVSky7ieaIgH1KYF3+fOya9G/1WYElSZxKM=",
+      "plaintext": "AyJBYH+evdz7GjlYd5a11PMSMVBvjq3M6wopSGeGpQ==",
+      "bundle": "eA+mPdRrApkwx171jCO6Ueh/Fq1E23IJLKQ5McQLbObLVZ+mg8fUJADyw4cmr10TWxzszB7yvbv2PqvnjeLXt+8K1KVeCrk="
+    },
+    {
+      "secretKey": "BSRDYoGgv979HDtaeZi31vUUM1JxkK/O7QwrSmmIp8Y=",
+      "publicKey": "pmuc3JxS+5dX9HKtAvLmAnmfs3R1UW76MMVUTPHZn3g=",
+      "peerPublicKey": "4FOAx5+v0SlY0+/WdeJ9dBHVVJ0qfWpk4b+pXar/1Rk=",
+      "sharedKey": "SBMVf1rhM408noxDr5zlFo2vTHqI7sbxg4RVrFjjrKk=",
+      "plaintext": "BCNCYYCfvt38GzpZeJe21fQTMlFwj67N7AsqSWiHpsU=",
+      "bundle": "oDfOZfyTKsFY74YdtEvieRCnPtVsA5oxrZXfze6YYVBgUJdTN0OQdBuFa27KI+0kkBiIPi7h1UZmjU1tnroSdQ85loiJVhhT"
+    },
+    {
+      "secretKey": "BiVEY4KhwN/+HTxbepm41/YVNFNykbDP7g0sS2qJqMc=",
+      "publicKey": "uP79gp9YSwjgYfjsco+Q5SRdXHjo0a+WkK3u33G5h2c=",
+      "peerPublicKey": "Ep+rnlcfnsHbAxR3n1OtfPZCL9PqhJ8xVCugDgVHYDo=",
+      "sharedKey": "nFcS/5jniQvcy1XYkhOhUQz3BXcw19VWqbwX15wCSGs=",
+      "plaintext": "BSRDYoGgv979HDtaeZi31vUUM1JxkK/O7QwrSmmIp8bl",
+      "bundle": "yF/2jSS7UumAF65F3HMKoTjPZv2UK8JZ7+OnAiNxhSijRq/lwLicN2NpuUuBS786gwwW4J3tr3udnHAyAaFoF3YaQYBwi8fXeA=="
+    },
+    {
+      "secretKey": "ByZFZIOiweD/Hj1ce5q52PcWNVRzkrHQ7w4tTGuKqcg=",
+      "publicKey": "aQ0zoCbEgEvuyDMPFaptO4MohiRMDDbyy0fPqOje1RI=",
+      "peerPublicKey": "WqgsddvlbVuaetRa0wv1pf3A0M09KaOG6SWmAl35ViU=",
+      "sharedKey": "dOotV9MJYAeatLqd0IKGKF6A1ctEv1jykGIe7H3y3DQ=",
+      "plaintext": "BiVEY4KhwN/+HTxbepm41/YVNFNykbDP7g0sS2qJqMfmBSRDYoGgv979HDtaeZi31vUUM1JxkK/O7QwrSmmIpw==",
+      "bundle": "8IcetUzjehGoP9ZtBJsyyWD3jiW8U+qB2c7akBEkudupidPG2TToSmVSidyO3XDNQGeG2IvfrgdqPqrZJQEML0fv8pyhgvz8SWtU9OSX0/vHD7K46Rp1A833GYGwKF+PQ40U2Btv14U="
+    },
+    {
+      "secretKey": "CCdGZYSjwuEAHz5dfJu62fgXNlV0k7LR8A8uTWyLqsk=",
+      "publicKey": "1Aup/qwTTLquTCu8LH5fR5IaDVng+cto6ONmW4DBr38=",
+      "peerPublicKey": "KMxhobtTemOfTuR4/EVYsUWpuQrYYnJYIQ/oCBEBwDg=",
+      "sharedKey": "3HkWh6cncXTJbwsBOrGmALUiuf1pNVUTZkhEZBV6ZxI=",
+      "plaintext": "ByZFZIOiweD/Hj1ce5q52PcWNVRzkrHQ7w4tTGuKqcjnBiVEY4KhwN/+HTxbepm41/YVNFNykbDP7g0sS2qJqMfmBSRDYoGgv979HDtaeZi31vUUM1JxkK/O7QwrSmmIp8blBCNCYYCfvt38GzpZeJe21fQTMlFwj67N7AsqSWiHpsXkAyJBYH+evdz7GjlYd5a11PMSMVBvjq3M6wopSGeGpcTjAiFAX36dvNv6GThXdpW00/IRME9ujazL6gkoR2aFpMPiASA/Xn2cu9r5GDdWdZSz0vEQL05tjKvK6QgnRmWEo8LhAB8+XXybutn4FzZVdJOy0fAPLk1si6rJ6AcmRWSDosHg/x49XHuaudj3FjVUc5Kx0O8OLUxriqnI5wYlRGOCocDf/h08W3qZuNf2FTRTcpGwz+4NLEtqiajH5gUkQ2KBoL/e/Rw7WnmYt9b1FDNScZCvzu0MK0ppiKfG5QQjQmGAn77d/Bs6WXiXttX0EzJRcI+uzewLKkloh6bF5AMiQWB/nr3c+xo5WHeWtdTzEjFQb46tzOsKKUhnhqXE4wIhQF9+nbzb+hk4V3aVtNPyETBPbo2sy+oJKEdmhaTD4gEgP159nLva+Rg3VnWUs9LxEC9ObYyryukIJ0ZlhKPC4QAfPl18m7rZ+Bc2VXSTstHwDy5NbIuqyegHJkVkg6LB4P8ePVx7mrnY9xY1VHOSsdDvDi1Ma4qpyOcGJURjgqHA3/4dPFt6mbjX9hU0U3KRsM/uDSxLaomox+YFJENigaC/3v0cO1p5mLfW9RQzUnGQr87tDCtKaYinxuUEI0JhgJ++3fwbOll4l7bV9BMyUXCPrs3sCypJaIemxeQDIkFgf5693PsaOVh3lrXU8xIxUG+OrczrCilIZ4alxOMCIUBffp282/oZOFd2lbTT8hEwT26NrMvqCShHZoWkw+IBID9efZy72vkYN1Z1lLPS8RAvTm2Mq8rpCCdGZYSjwuEAHz5dfJu62fgXNlV0k7LR8A8uTWyLqsnoByZFZIOiweD/Hj1ce5q52PcWNVRzkrHQ7w4tTGuKqcjnBiVEY4KhwN/+HTxbepm41/YVNFNykbDP7g0sS2qJqMfmBSRDYoGgv979HDtaeZi31vUUM1JxkK/O7QwrSmmIp8blBCNCYYCfvt38GzpZeJe21fQTMlFwj67N7AsqSWiHpsXkAyJBYH+evdz7GjlYd5a11PMSMVBvjq3M6wopSGeGpcTjAiFAX36dvNv6GThXdpW00/IRME9ujazL6gkoR2aFpMPiASA/Xn2cu9r5GDdWdZSz0vEQL05tjKvK6QgnRmWEo8LhAA==",
+      "bundle": "GK9G3XQLojnQZ/6VLMNa8Ygftk3kexKpczaGJl1aQE5nDTdMLNDmtLIIaFQaeQJBlyskIkP92Y34q3kyJ27guzenCys0Y5uhZYhahrWQ6+ySSzFKv/e8xbeIHFkaIx2tmvmKHVfWyHJV33k7sVwrqZx/i8mT7N91yCY9vPmnf00yU3g/06vxqiXybE6I0y1Eo3140AU3RS+rTQS1fNXo2klZFtyBxdiIjs8QRPQlnCE2b4YiCZVkgS8IRRncPekHdiS1i9g1W5TpzTyOx5Y/TeLWR46ZQmQIS1rLZH3UvvVpeHk/de1Pz/E9ra088OavW80iaNGocVZUcgZnp9V2JCuPH31dDSVvlVKpDsWycfNSfiqlXpT/0B2pTqxL5XkMiOF/y1R66z7b8oylffBkI8uB+EgPacsAcnnYxeJRlmqvRL01caYeqx0zont3VE2JQaE0jNTldIofkxZzKFPwQ4VkEh6ktB7fgF9hTp46QhJxYug2DdUlYyK+4pic8POoYBhJyvaSGDhs55TP8aYls2b2S5KrQ6wbznCMU1LcryTz/WEzrMui2SOeMbUfcMTDyeEgz2r3iP4Zvt2jbnKtuiXbw4A/qAaV579Sul1m5dFtGpudUN097mL6Nr6abVaqptxktb7Ih/LSiaHNwJpZuKUa37asYOe13++v7xKNr5I0BFakEs9rQkceRJ8iZ1yB+wrabIzx7HbgqKf0CZiNom0ZqC+6TOiGkSw/2khRms/ZrSzLzOUowkiP8SU9+wVSr1W2oT1GdTOBlVR+7wduzibs3sP6LfXeyCjufdi4rmzMZcRQ3p11UjWw1n4Z2/6LzBGsBvIvUqn9UxYIwamdCTe3coXc22bd9AWWCUp77yuYUF6ZiUEdfhzAch4AVHOgfB/+3M9lIvjNNA0nvgkTgLJX3NedS1X6n9+viUV8ukQbiHbolEl3uwogC0MaFctTyUMMofd8papbEBZnUfa7EO0fXfFRnsqItiPcUNTPBBCePZzL5T46VUsRzCwemFjIPhWhiZRbTv/z1VdOaOM50iDSBL53jtyR6KbZblySDgom7vX4Zb6dJyCIAB1RqOJ26cqMpXBnLjPHEqm+E22TzvfoWs0AauzdJVZ4Pv0lNgDlG+kjLBPH5w2WjMGVuz1w93ocIHzBoI8e787Ay2nXEQ9wDsordRRgajXZFEeJSQ0t3q8/cgtn/yyaproUUX9OF9S6EpR/DX9fSzpUdUishoYahSjpaR6pXRnmEXPRrRvcPtqXlwiHKH/KKjjDDkZuZY8sMrS+CSI2PUhf4wqMGI84HrTtrUYEHs4r2HJRUTmvL0XUMl1+nKIN7QdNc+x+RGx5d2B0Crwuwclye+oYXKOmCZCZy6rDGojNhKErstk="
+    }
+  ],
+  "base64": [
+    {
+      "input": "",
+      "ok": "",
+      "secretKey": {
+        "error": "Invalid secret key length (expected 32)"
+      }
+    },
+    {
+      "input": "AAAA",
+      "ok": "AAAA",
+      "secretKey": {
+        "error": "Invalid secret key length (expected 32)"
+      }
+    },
+    {
+      "input": "AAA",
+      "ok": "AAA=",
+      "secretKey": {
+        "error": "Invalid string. Length must be a multiple of 4"
+      }
+    },
+    {
+      "input": "AA",
+      "ok": "AA==",
+      "secretKey": {
+        "error": "Invalid string. Length must be a multiple of 4"
+      }
+    },
+    {
+      "input": "A",
+      "ok": "",
+      "secretKey": {
+        "error": "Invalid string. Length must be a multiple of 4"
+      }
+    },
+    {
+      "input": "AAAAA",
+      "ok": "AAAA",
+      "secretKey": {
+        "error": "Invalid string. Length must be a multiple of 4"
+      }
+    },
+    {
+      "input": "AAAAAA",
+      "ok": "AAAAAA==",
+      "secretKey": {
+        "error": "Invalid string. Length must be a multiple of 4"
+      }
+    },
+    {
+      "input": "  Zm9vYmE \n",
+      "ok": "Zm9vYmE=",
+      "secretKey": {
+        "error": "Invalid string. Length must be a multiple of 4"
+      }
+    },
+    {
+      "input": "-_-_",
+      "ok": "+/+/",
+      "secretKey": {
+        "error": "Invalid secret key length (expected 32)"
+      }
+    },
+    {
+      "input": "+/+/",
+      "ok": "+/+/",
+      "secretKey": {
+        "error": "Invalid secret key length (expected 32)"
+      }
+    },
+    {
+      "input": "Zm9v!mFy",
+      "ok": "Zm9vAmFy",
+      "secretKey": {
+        "error": "Invalid secret key length (expected 32)"
+      }
+    },
+    {
+      "input": "Zm 9v",
+      "ok": "ZmA9",
+      "secretKey": {
+        "error": "Invalid string. Length must be a multiple of 4"
+      }
+    },
+    {
+      "input": "Zg==",
+      "ok": "Zg==",
+      "secretKey": {
+        "error": "Invalid secret key length (expected 32)"
+      }
+    },
+    {
+      "input": "Zg=",
+      "ok": "Zg==",
+      "secretKey": {
+        "error": "Invalid string. Length must be a multiple of 4"
+      }
+    },
+    {
+      "input": "Zg==AAAA",
+      "ok": "Zg==",
+      "secretKey": {
+        "error": "Invalid secret key length (expected 32)"
+      }
+    },
+    {
+      "input": "Zm8=Zm8=",
+      "ok": "Zm8=",
+      "secretKey": {
+        "error": "Invalid secret key length (expected 32)"
+      }
+    },
+    {
+      "input": "=",
+      "error": "Invalid typed array length: -1",
+      "secretKey": {
+        "error": "Invalid string. Length must be a multiple of 4"
+      }
+    },
+    {
+      "input": "====",
+      "error": "Invalid typed array length: -1",
+      "secretKey": {
+        "error": "Invalid typed array length: -1"
+      }
+    },
+    {
+      "input": "==AA",
+      "error": "Invalid typed array length: -1",
+      "secretKey": {
+        "error": "Invalid typed array length: -1"
+      }
+    },
+    {
+      "input": "A===",
+      "ok": "",
+      "secretKey": {
+        "error": "Invalid secret key length (expected 32)"
+      }
+    },
+    {
+      "input": "AB==",
+      "ok": "AA==",
+      "secretKey": {
+        "error": "Invalid secret key length (expected 32)"
+      }
+    },
+    {
+      "input": "é€😀x",
+      "ok": "AAAA",
+      "secretKey": {
+        "error": "Invalid string. Length must be a multiple of 4"
+      }
+    },
+    {
+      "input": "{\"type\":\"x\"}",
+      "ok": "AAtypeAAAxAA",
+      "secretKey": {
+        "error": "Invalid secret key length (expected 32)"
+      }
+    },
+    {
+      "input": "﻿QUJD ",
+      "ok": "QUJD",
+      "secretKey": {
+        "error": "Invalid string. Length must be a multiple of 4"
+      }
+    },
+    {
+      "input": "QUJD",
+      "ok": "QUJD",
+      "secretKey": {
+        "error": "Invalid string. Length must be a multiple of 4"
+      }
+    }
+  ],
+  "recordKey": "rdIi5K0+2R2vBJfsetgv3vLgRcko2MURgJQPHcCBbOk=",
+  "records": [
+    {
+      "kind": 1,
+      "direction": 2,
+      "sequence": 0,
+      "payload": "CShHZoWkw+IBID9efZy72vkYN1Z1lLPS8RAvTm2Mq8o=",
+      "session": "AB8+XXybutn4FzZVdJOy0fAPLk1si6rJ6AcmRWSDosE=",
+      "bundle": "AJcuxVzziiG4T+Z9FKtC2XAHnjXMY/qRn+NpzayamEw/kGKTslX0c70ee96FGSwyVsFkTkkDJQUuAtRYUSIZcTS2oG9+mPSy5R16XkZfygYpO6alISniY6bilZsNl0tnsm1Q6v56Fku78seu9em1OwdCrxw="
+    },
+    {
+      "kind": 2,
+      "direction": 1,
+      "sequence": 0,
+      "payload": "",
+      "session": "ASA/Xn2cu9r5GDdWdZSz0vEQL05tjKvK6QgnRmWEo8I=",
+      "bundle": "KL9W7YQbskngdw6lPNNqAZgvxl30iyK5JVPIK3r/0x0Sswcr/aYfXYGF8qGp591L0tE/Jfw7y5Z3vm+uUERKz3gz9L2blZvA/Kdp0EbSLVp9qdUE"
+    },
+    {
+      "kind": 3,
+      "direction": 2,
+      "sequence": 0,
+      "payload": "",
+      "session": "AiFAX36dvNv6GThXdpW00/IRME9ujazL6gkoR2aFpMM=",
+      "bundle": "UOd+FaxD2nEInzbNZPuSKcBX7oUcs0rhLd4UYsrjjoYuY2LDxcxVlmCO3igWY4WO9eto0fIEysoH7uaL+FKk0lMCfxtg+MPpBnEl4oRhDYy40iLc"
+    },
+    {
+      "kind": 4,
+      "direction": 1,
+      "sequence": 1,
+      "payload": "DCtKaYg=",
+      "session": "AyJBYH+evdz7GjlYd5a11PMSMVBvjq3M6wopSGeGpcQ=",
+      "bundle": "eA+mPdRrApkwx171jCO6Ueh/Fq1E23IJMpuXy/JXs4tLW6Hk859To/fZY3PMdyC3FbMTTYMecz6y/N7NU4Nq781PBqjlw7puCqwXu/vCtZbKtvytAWULNtU="
+    },
+    {
+      "kind": 5,
+      "direction": 2,
+      "sequence": 4294967298,
+      "payload": "DSxL",
+      "session": "BCNCYYCfvt38GzpZeJe21fQTMlFwj67N7AsqSWiHpsU=",
+      "bundle": "oDfOZfyTKsFY74YdtEvieRCnPtVsA5oxJrktN0llYGKtewTrcAHvY/rEgqZeHEo+7kW+ZxqJArNng/YXf3OhqVyFm3vtE/Q4g1GM9lF/mO6DsE2S2ijh"
+    },
+    {
+      "kind": 4,
+      "direction": 1,
+      "sequence": 9007199254740991,
+      "payload": "Dg==",
+      "session": "BSRDYoGgv979HDtaeZi31vUUM1JxkK/O7QwrSmmIp8Y=",
+      "bundle": "yF/2jSS7UumAF65F3HMKoTjPZv2UK8JZYxKdEfR6p9YmY85QO0/voyNMO0LKlKeG5GJgBD+xm6po6u/hJqIyuvkKkKsDgj9ANRbtdlIzfqI7KBHOzA=="
+    }
+  ],
+  "daemonSecretKey": "yOcGJURjgqHA3/4dPFt6mbjX9hU0U3KRsM/uDSxLaok=",
+  "messages": [
+    {
+      "from": "client",
+      "text": "hello from client ✓ 🎉"
+    },
+    {
+      "from": "daemon",
+      "text": "{\"looks\":\"like json\"}"
+    },
+    {
+      "from": "client",
+      "binary": "AyJBYH+evdz7GjlYd5a11PMSMVBvjq3M6wopSGeGpcTjAiFAX36dvA=="
+    },
+    {
+      "from": "daemon",
+      "binary": "QVNDSUkgb3V0cHV0"
+    },
+    {
+      "from": "daemon",
+      "text": ""
+    }
+  ],
+  "v1": [
+    {
+      "from": "client",
+      "text": "{\"type\":\"e2ee_hello\",\"key\":\"if+O1EeoY9nnPK8z0tfvwlSE2HdZ34bh/C53NwwkbQY=\",\"capabilities\":{\"binaryCiphertext\":true}}"
+    },
+    {
+      "from": "daemon",
+      "text": "{\"type\":\"e2ee_ready\",\"capabilities\":{\"binaryCiphertext\":true}}"
+    },
+    {
+      "from": "client",
+      "text": "4HcOpTzTagGYL8Zd9IsiuVDnfhWsQ9pxHCsPKdCLJP1TB9+kojYu6GRhxVwr3h+RUYIHntVOz/56PA0CQZ4ip6n2"
+    },
+    {
+      "from": "daemon",
+      "text": "CJ82zWT7kinAV+6FHLNK4XgPpj3UawKZOP+gAemhFzyUyC7B4snXTqUhXBnjiqn25TEgUN5U2WtAqa0uXw=="
+    },
+    {
+      "from": "client",
+      "binary": "MMde9YwjulHofxatRNtyCaA3zmX8kyrB2zIHtrir2Gf1mSM6WmMR2aDSU4ZXV6g/q/aM8hoBmo638Ftw2vR9xowStsnhZVjUzxrcODjU/b0="
+    },
+    {
+      "from": "daemon",
+      "binary": "WO+GHbRL4nkQpz7VbAOaMchf9o0ku1Lpi/oGx1KEUCPTRNEbbXr+zEwhDfxcTtVZgWnDsw=="
+    },
+    {
+      "from": "daemon",
+      "text": "gBeuRdxzCqE4z2b9lCvCWfCHHrVM43oRIWwlQbIeK8oekcRp0olC8A=="
+    }
+  ],
+  "v2": [
+    {
+      "from": "client",
+      "text": "{\"type\":\"e2ee_hello\",\"version\":2,\"key\":\"if+O1EeoY9nnPK8z0tfvwlSE2HdZ34bh/C53NwwkbQY=\",\"nonce\":\"4HcOpTzTagGYL8Zd9IsiuVDnfhWsQ9pxCJ82zWT7kik=\"}"
+    },
+    {
+      "from": "daemon",
+      "text": "oDfOZfyTKsFY74YdtEvieRCnPtVsA5oxOvF/n6F0ni1oqBg6CT4bFLRbPfcEQs6NhZ238EeG2b83O0s+LkC5kaeiAciYQe4bOzqL20sK4yrHRbpaX/Jn7JIb4j3vCxK9Y3Cbzn10ORBmsZujKrvvb1wVE6g="
+    },
+    {
+      "from": "client",
+      "text": "yF/2jSS7UumAF65F3HMKoTjPZv2UK8JZvEkid/5bhxIO31+7QwZsh8/mMbpO3UyT8w99PA/Dw/1JbA6CYljUhgrGOxKgNVCHsecjBPEf7s+8mcEF"
+    },
+    {
+      "from": "daemon",
+      "text": "8IcetUzjehGoP9ZtBJsyyWD3jiW8U+qBl50OKxedtLZwVOELoYOXNU5qYNWNLxBV+LutsmYzH82CxKkVFc95mYOTsykXFS+2x8tn/0V3ioQL23fO"
+    },
+    {
+      "from": "client",
+      "text": "GK9G3XQLojnQZ/6VLMNa8Ygftk3kexKprAcmbYUvLFOzdJxkLgs03lzHNWgTM2d3wnOu2+jQhKxtrW3PXDcMsulr9wC8KD7C8olFEKnHPxA49wHDI0RNhQ1jpnFVf4WmFXTF7gO830WKUfHNcqo="
+    },
+    {
+      "from": "daemon",
+      "text": "QNduBZwzymH4jya9VOuCGbBH3nUMozrR0B3QroNnmWS2OD2/tc9U6SG9yKU8zARVAkJfEcng9x41/IfK/IM+kQC65Hpx5TheHI+2mI6+OHrQhLdziVCVp66FRrWWu+qQhXaZjhN/qUQB"
+    },
+    {
+      "from": "client",
+      "binary": "aP+WLcRb8okgt07lfBOqQdhvBp00y2L5nbaFXZGtWB225dWm+x8m1wr8zz7cAxpvlbO+L0Z6McEdco5hdeIMp3ueTKXA4vZZiFYtOjyGtcbKsLsA8XYUr/qH57NIe9SbbW+ozz2RxR/H5zSpCPIkb65WdeMneIBUOnaDAg=="
+    },
+    {
+      "from": "daemon",
+      "binary": "kCe+VeyDGrFI33YNpDvSaQGYL8Zd9IsiKHUGw6RmdxgWiEzYvOmQ7BsCKOp/CSGeQWXxjZSMFl+RwzQESLWkwhw76j7zIdxNdaVG/Zyqo0BwoRPEHMJ4awtJNeoEHkcV"
+    },
+    {
+      "from": "daemon",
+      "text": "uVDnfhWsQ9pxCJ82zWT7kinAV+6FHLNKpKcRlcsvRRm7z5+ikHl6OaxuLivQXYh+SdEc3YJcpIHLzFoEUQj8NllJjFYtLQQLUxrmWBBYfUdHzStw"
+    }
+  ],
+  "invalidHellos": [
+    {
+      "input": "{\"type\":\"invalid\"}",
+      "error": "Invalid hello message (receivedType=invalid, hasKey=false, preview=\"{\\\"type\\\":\\\"invalid\\\"}\")"
+    },
+    {
+      "input": "not json",
+      "error": "Invalid hello message (receivedType=undefined, hasKey=false, preview=\"not json\")"
+    },
+    {
+      "input": "[1]",
+      "error": "Invalid hello message (receivedType=undefined, hasKey=false, preview=\"[1]\")"
+    },
+    {
+      "input": "null",
+      "error": "Invalid hello message (receivedType=undefined, hasKey=false, preview=\"null\")"
+    },
+    {
+      "input": "{\"type\":5,\"key\":\"k\"}",
+      "error": "Invalid hello message (receivedType=number, hasKey=true, preview=\"{\\\"type\\\":5,\\\"key\\\":\\\"k\\\"}\")"
+    },
+    {
+      "input": "{\"type\":null}",
+      "error": "Invalid hello message (receivedType=object, hasKey=false, preview=\"{\\\"type\\\":null}\")"
+    },
+    {
+      "input": "{\"type\":true}",
+      "error": "Invalid hello message (receivedType=boolean, hasKey=false, preview=\"{\\\"type\\\":true}\")"
+    },
+    {
+      "input": "{\"type\":\"e2ee_hello\",\"key\":\"  \"}",
+      "error": "Invalid hello message (receivedType=e2ee_hello, hasKey=false, preview=\"{\\\"type\\\":\\\"e2ee_hello\\\",\\\"key\\\":\\\" \\\"}\")"
+    },
+    {
+      "input": "{\"type\":\"e2ee_hello\",\"key\":\"k\",\"capabilities\":null}",
+      "error": "Invalid hello message (receivedType=e2ee_hello, hasKey=true, preview=\"{\\\"type\\\":\\\"e2ee_hello\\\",\\\"key\\\":\\\"k\\\",\\\"capabilities\\\":null}\")"
+    },
+    {
+      "input": "  a\n\t\"b\"  \\ c\u0001 ",
+      "error": "Invalid hello message (receivedType=undefined, hasKey=false, preview=\"a \\\"b\\\" \\\\ c\\u0001\")"
+    },
+    {
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "error": "Invalid hello message (receivedType=undefined, hasKey=false, preview=\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...\")"
+    },
+    {
+      "input": "xx🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉",
+      "error": "Invalid hello message (receivedType=undefined, hasKey=false, preview=\"xx🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉\\ud83c...\")"
+    },
+    {
+      "input": "x🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉",
+      "error": "Invalid hello message (receivedType=undefined, hasKey=false, preview=\"x🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉...\")"
+    },
+    {
+      "input": "{\"type\":\"e2ee_hello\",\"key\":\"!!!!\"}",
+      "error": "Invalid public key encoding"
+    }
+  ]
+}
