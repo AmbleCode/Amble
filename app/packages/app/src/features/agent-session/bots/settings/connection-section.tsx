@@ -1,11 +1,15 @@
 import { Suspense, lazy, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SettingsDetailRow, SettingsRow, SettingsSection } from "@/components/settings";
+import {
+  SettingsCard,
+  SettingsDetailRow,
+  SettingsRow,
+  SettingsSection,
+} from "@/components/settings";
 import { useAgUiProviders } from "@/features/providers/ag-ui-settings";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import type { Dot } from "../model";
-import { PaneRows } from "./pane-rows";
 import { connectionSummary } from "./summaries";
 
 // Loaded only when a person opens the key editor, so the sheet's module graph stays out of every
@@ -52,7 +56,7 @@ function ConnectedConnection({
   const saved = provider.hasCredential;
   return (
     <SettingsSection title={t("Connection")} testID="bot-settings-connection">
-      <PaneRows>
+      <SettingsCard>
         <SettingsRow
           label={t("Endpoint")}
           hint={connectionSummary({ host: provider.host, hasKey: saved })}
@@ -64,7 +68,7 @@ function ConnectedConnection({
           onPress={openKey}
           testID="bot-settings-key"
         />
-      </PaneRows>
+      </SettingsCard>
       {open ? (
         <Suspense fallback={null}>
           <BotKeySheet provider={provider} model={model} onClose={close} />

@@ -163,6 +163,7 @@ async function renderPane(
     mode?: "dark" | "light";
     placement?: "bar" | "sheet";
     height?: number;
+    saved?: DotsData;
   } = {},
 ) {
   await mount(options.width ?? 1200, options.height ?? 900, options.mode ?? "dark");
@@ -171,7 +172,7 @@ async function renderPane(
       <Shell>
         <DotSettings
           dot={dot}
-          data={data}
+          data={options.saved ?? data}
           actions={paneActions}
           close={close}
           placement={options.placement ?? "bar"}
@@ -240,7 +241,6 @@ test("Title edits the stored identity field", async () => {
 test("Manage pins and hides this Bot on this device", async () => {
   await renderPane(actions());
   await openPage("Sharing and work");
-  await act(async () => page.getByTestId("bot-settings-manage-toggle").click());
   await act(async () => page.getByRole("switch", { name: "Pinned", exact: true }).click());
   expect(useBotsRosterPreferences.getState().pinned.bot).toBe(true);
   await act(async () => page.getByRole("switch", { name: "Hidden", exact: true }).click());
@@ -251,7 +251,6 @@ test("Duplicate adds a copy with no host-owned settings", async () => {
   const pane = actions();
   await renderPane(pane);
   await openPage("Sharing and work");
-  await act(async () => page.getByTestId("bot-settings-manage-toggle").click());
   await act(async () => page.getByRole("button", { name: "Duplicate", exact: true }).click());
   const updater = (pane.change as unknown as ReturnType<typeof vi.fn>).mock.calls.at(-1)?.[0] as (
     current: DotsData,
@@ -291,6 +290,86 @@ for (const mode of ["dark", "light"] as const) {
       await page.screenshot({
         path: `${REDESIGN_EVIDENCE}/bot-settings-${width}-${mode}.png`,
         fullPage: true,
+      });
+    });
+  }
+}
+
+// The layout rule from `pane-fields.tsx`, checked on every page so a new input cannot drift: each
+// one sits in a card as wide as the other cards, and text fields and pickers share its edges. The
+// screenshots it leaves are the gallery to look at when the rule passes but something seems off.
+const LAYOUT_EVIDENCE = ".vitest-screenshots/bot-settings-pages";
+const FIELDS = 'input, textarea, [role="switch"], [role="button"][aria-label*=" ("]';
+
+/** The nearest framed ancestor wider than any field: the card a control belongs to. */
+function cardOf(node: Element, paneWidth: number): DOMRect | null {
+  for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+    const box = parent.getBoundingClientRect();
+    if (getComputedStyle(parent).borderLeftWidth !== "0px" && box.width > paneWidth - 40)
+      return box;
+  }
+  return null;
+}
+
+/** A text input is drawn inside a padded frame; the frame is what a person sees. */
+function frameOf(node: Element): Element {
+  if (!node.matches("input, textarea")) return node;
+  let frame = node;
+  while (
+    frame.parentElement &&
+    frame.parentElement.getBoundingClientRect().width - frame.getBoundingClientRect().width < 28
+  )
+    frame = frame.parentElement;
+  return frame;
+}
+
+for (const width of [1200, 390]) {
+  for (const name of ["Profile", "Abilities", "Sharing and work", "Runs on"]) {
+    test(`${name} lines its fields up in cards at ${width}`, async () => {
+      await renderPane(
+        actions({
+          profiles: [{ serverId: "host", id: "careful", name: "Careful" }],
+          selectProfileHost: () => undefined,
+        }),
+        {
+          width,
+          height: 1400,
+          saved: {
+            ...data,
+            spaces: [{ id: "launch", name: "Launch", pages: [] }] as unknown as DotsData["spaces"],
+          },
+        },
+      );
+      await openPage(name);
+      const pane = page.getByTestId("bot-settings-pane").element();
+      const paneWidth = pane.getBoundingClientRect().width;
+      const fields = [...pane.querySelectorAll(FIELDS)].filter(
+        (node) => node.getClientRects().length > 0,
+      );
+      const cards = fields.map((node) => {
+        const card = cardOf(node, paneWidth);
+        expect(card, `${node.getAttribute("aria-label")} is not in a card`).not.toBeNull();
+        return card!;
+      });
+      const frames = [...new Set(cards.map((card) => `${card.left} ${card.width}`))];
+      expect(frames.length, `cards at ${frames.join(", ")}`).toBeLessThanOrEqual(1);
+      const stretched = fields.filter((node) => node.getAttribute("role") !== "switch");
+      const edges = stretched.map((node) => {
+        const card = cardOf(node, paneWidth)!;
+        const box = frameOf(node).getBoundingClientRect();
+        return {
+          left: Math.round(box.left - card.left),
+          right: Math.round(card.right - box.right),
+        };
+      });
+      const starts = new Set(edges.map((inset) => inset.left));
+      // A field that shares its line with a button stops short of the right edge.
+      const ends = new Set(edges.map((inset) => inset.right).filter((right) => right <= 40));
+      expect(starts.size, `left insets ${[...starts].join(", ")}`).toBeLessThanOrEqual(1);
+      expect(ends.size, `right insets ${[...ends].join(", ")}`).toBeLessThanOrEqual(1);
+      expect(pane.scrollWidth).toBeLessThanOrEqual(pane.clientWidth);
+      await page.screenshot({
+        path: `${LAYOUT_EVIDENCE}/${name.toLowerCase().replaceAll(" ", "-")}-${width}.png`,
       });
     });
   }

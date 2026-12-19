@@ -58,6 +58,11 @@ Bots has three places. Put new things where they belong instead of adding a four
   holds Spaces, projects, sharing, chats and schedules. Runs on holds the computer, model and
   profile. Each page shows its controls in one scroll body. Back returns to the overview, Done
   closes the pane, and Delete bot is separate at the foot of the overview.
+- **Every input in Bot settings is a row in a titled card.** A switch or button sits at the row's
+  end; a text field or picker sits under its label at the row's full width. Build from
+  `settings/pane-fields.tsx` and `@/components/settings`, never from a bare input or a hand-made row.
+  `settings/bot-settings-pane.browser.test.tsx` checks the edges on every page and leaves a
+  screenshot of each in `.vitest-screenshots/bot-settings-pages/`; look at them after a change.
 - **The right pane shows one thing at a time:** the computer, the Bot panel or a detail. It follows
   the workspace pane width rule and keeps the chat readable. With nothing to show it is not drawn, and the chat takes the width.
 
