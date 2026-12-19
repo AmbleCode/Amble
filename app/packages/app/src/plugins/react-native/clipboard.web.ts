@@ -1,4 +1,3 @@
-// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export async function copyText(text: string): Promise<void> {
   if (typeof navigator.clipboard?.writeText === "function") {
     // A denied write is a real failure; only a missing API falls back.

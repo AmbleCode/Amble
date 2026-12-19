@@ -403,6 +403,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/assistant-file-links/parse.test.ts`
 - `packages/app/src/assistant-file-links/parse.ts`
 - `packages/app/src/assistant-file-links/provider.tsx`
+- `packages/app/src/assistant-file-links/resolver.test.ts`
 - `packages/app/src/assistant-file-links/resolver.ts`
 - `packages/app/src/assistant-file-links/use-file-link.test.tsx`
 - `packages/app/src/assistant-file-links/use-file-link.ts`
@@ -488,7 +489,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/markdown-text.ios.tsx`
 - `packages/app/src/components/markdown-text.native.tsx`
 - `packages/app/src/components/markdown-text.web.tsx`
+- `packages/app/src/components/markdown/block-copy-button.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/fullscreen-viewer.web.tsx`
+- `packages/app/src/components/markdown/fence/mermaid/host.native.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/host.web.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/iframe-runtime.web.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/runtime/html.gen.ts`
@@ -1027,7 +1030,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/navigation.ts`
 - `packages/app/src/plugins/notification-open.test.ts`
 - `packages/app/src/plugins/platform.ts`
-- `packages/app/src/plugins/react-native/clipboard.web.ts`
 - `packages/app/src/plugins/react-native/markdown.browser.test.tsx`
 - `packages/app/src/plugins/react-native/ui.ts`
 - `packages/app/src/plugins/registry-lifecycle.test.ts`
@@ -2218,7 +2220,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/private-files.ts`
 - `packages/server/src/server/project-directory-service.ts`
 - `packages/server/src/server/project-suggestions.test.ts`
-- `packages/server/src/server/project-suggestions.ts`
 - `packages/server/src/server/push/index.test.ts`
 - `packages/server/src/server/push/index.ts`
 - `packages/server/src/server/push/push-service.test.ts`
@@ -2497,6 +2498,9 @@ Paths are relative to `app/`. Keep this list current with
 - `plugins/antigravity-provider/server/provider.test.ts`
 - `plugins/antigravity-provider/server/provider.ts`
 - `plugins/antigravity-provider/server/tool-calls.ts`
+- `plugins/antigravity-provider/server/usage.ts`
+- `plugins/claude-usage-source/server/usage.test.ts`
+- `plugins/claude-usage-source/server/usage.ts`
 - `plugins/fx-provider/server/file-tools.ts`
 - `plugins/hermes-provider/server/provider.ts`
 - `plugins/hermes-provider/server/terminal-command.ts`
