@@ -50,7 +50,6 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
     "watchCompanion.status.paired",
     "watchCompanion.status.installed",
     "watchCompanion.capabilities.title",
-    "watchCompanion.ring.title",
     "watchCompanion.runtime.title",
     "watchCompanion.log.title",
   ],

@@ -5,6 +5,7 @@ import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   applyChordsBotAssignment,
+  applyBotCallRules,
   applyChordsBotMascot,
   ChordsBotAssignmentError,
   ChordsBotAssignmentInputSchema,
@@ -24,6 +25,10 @@ import {
 import { RequestBrowserHelpInputSchema, type LiveHelpResult } from "../live-browser/index.js";
 import { CHECK_IN_OFFER_TOOL, CheckInOfferInputSchema, offerCheckIn } from "./check-in-offer.js";
 import {
+  CALL_RULES_DESCRIPTION,
+  CALL_RULES_TOOL,
+  CallRulesInputSchema,
+  changeCallRules,
   REQUEST_CALL_TOOL,
   RequestCallInputSchema,
   type BotCallRequestService,
@@ -803,6 +808,43 @@ export function registerBotsAgentToolsInScope(
             mascot: saved.document.bots.find((row) => row.id === dotId)?.mascot ?? null,
           },
         };
+      },
+    );
+  }
+  if (port.callRequest) {
+    register(
+      CALL_RULES_TOOL,
+      {
+        title: "Call me when",
+        description: CALL_RULES_DESCRIPTION,
+        inputSchema: CallRulesInputSchema,
+      },
+      async (raw) => {
+        const input = CallRulesInputSchema.parse(raw);
+        // A Bot changes only its own rules.
+        const source = await requireBotCaller();
+        const { dotId, target } = await resolveBot(source, source);
+        const rulesOf = (document: BotDocument) =>
+          document.bots.find((row) => row.id === dotId)?.callRules ?? [];
+        if (input.action === "list") {
+          const { document } = await assignmentStore().read();
+          return { content: [], structuredContent: { rules: rulesOf(document) } };
+        }
+        const action = input.action;
+        const descriptor = botDescriptor(target)!;
+        const saved = await writeAssignment(source, source, (document) => {
+          const seeded = ensureChordsBotRow(document, {
+            id: descriptor.dotId,
+            name: descriptor.name,
+            instructions: descriptor.instructions,
+          });
+          return applyBotCallRules(
+            seeded,
+            dotId,
+            changeCallRules(rulesOf(seeded), action, input.rule),
+          );
+        });
+        return { content: [], structuredContent: { rules: rulesOf(saved.document) } };
       },
     );
   }

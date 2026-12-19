@@ -23,6 +23,7 @@ const COVERAGE: Record<string, Coverage> = {
     status: "partial",
     tools: [
       "assign_bot",
+      "call_rules",
       "get_bots_project",
       "list_bot_assignments",
       "manage_bots_project",

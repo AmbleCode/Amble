@@ -6,7 +6,6 @@ import {
   SettingsInput,
   SettingsRow,
   SettingsSection,
-  SettingsSelect,
   SettingsSwitch,
 } from "@/components/settings";
 import { Button } from "@/components/ui/button";
@@ -15,7 +14,6 @@ import type { NativeWatchModule, NativeWatchStatus } from "./bridge";
 import { WATCH_MAX_QUICK_ASKS } from "./contract";
 import { useWatchQuickAsks } from "./quick-asks";
 import { summarizeWatchLog } from "./log";
-import { ringWatch, useWatchRing } from "./ring";
 import { useWatchLiveCallsSetting } from "./live-calls-setting";
 import { useToast } from "@/contexts/toast-context";
 import { confirmDialog } from "@/utils/confirm-dialog";
@@ -117,24 +115,6 @@ function WatchSettingsContent({ module }: { module: NativeWatchModule }) {
   const liveCalls = useWatchLiveCallsSetting((state) => state.enabled);
   const setLiveCalls = useWatchLiveCallsSetting((state) => state.setEnabled);
 
-  const ring = useWatchRing();
-  const [ringTargetKey, setRingTargetKey] = useState("");
-  useEffect(() => {
-    if (!ring.targets.some((target) => target.targetKey === ringTargetKey))
-      setRingTargetKey(ring.targets[0]?.targetKey ?? "");
-  }, [ring.targets, ringTargetKey]);
-  const ringOptions = ring.targets.map((target) => ({
-    value: target.targetKey,
-    label: target.label,
-  }));
-
-  const ringSelected = useCallback(() => {
-    const target = ring.targets.find((item) => item.targetKey === ringTargetKey);
-    if (!target) return;
-    if (ringWatch(target)) toast.show(t("watchCompanion.ring.sent", { title: target.title }));
-    else toast.show(t("watchCompanion.ring.failed"));
-  }, [ring.targets, ringTargetKey, t, toast]);
-
   const summary = useMemo(() => summarizeWatchLog(log), [log]);
   let connection = t("watchCompanion.connection.notNearby");
   if (status?.supported === false) connection = t("watchCompanion.status.unavailable");
@@ -210,30 +190,6 @@ function WatchSettingsContent({ module }: { module: NativeWatchModule }) {
         </SettingsCard>
       </SettingsSection>
       <QuickAsksSection />
-      {ring.ready && ring.available ? (
-        <SettingsSection title={t("watchCompanion.ring.title")} testID="watch-ring">
-          <SettingsCard>
-            {ring.targets.length === 0 ? (
-              <SettingsRow label={t("watchCompanion.ring.none")} />
-            ) : (
-              <>
-                <SettingsSelect
-                  label={t("watchCompanion.ring.agent")}
-                  hint={t("watchCompanion.ring.hint")}
-                  value={ringTargetKey}
-                  options={ringOptions}
-                  onValueChange={setRingTargetKey}
-                />
-                <SettingsRow label={t("watchCompanion.ring.action")}>
-                  <Button variant="secondary" onPress={ringSelected}>
-                    {t("watchCompanion.ring.action")}
-                  </Button>
-                </SettingsRow>
-              </>
-            )}
-          </SettingsCard>
-        </SettingsSection>
-      ) : null}
       {summary.events ? (
         <SettingsSection title={t("watchCompanion.log.title")} testID="watch-problem-log">
           <SettingsCard>
