@@ -263,11 +263,11 @@ function LibraryTools({ data, compact, handlers }: LibraryToolsProps) {
             emptyText=""
             options={sortOptions}
             onChange={handlers.sort}
-            size="sm"
+            size={compact ? "md" : "sm"}
           />
         </View>
         <SegmentedControl
-          size="sm"
+          size={compact ? "md" : "sm"}
           value={data.layout}
           onValueChange={handlers.layout}
           options={layoutOptions}

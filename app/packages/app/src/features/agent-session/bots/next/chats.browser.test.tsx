@@ -555,7 +555,8 @@ describe("a project's room", () => {
   /** The sheet's own Close button: the place inside it has none. */
   const closeSpaceSheet = async () => {
     const sheet = page.getByTestId("bots-next-room-space");
-    await sheet.getByRole("button", { name: "Close", exact: true }).click();
+    // This suite loads the Bots words only, so the sheet shows its key.
+    await sheet.getByRole("button", { name: "common.actions.close" }).click();
   };
 
   for (const width of [1440, 390]) {
