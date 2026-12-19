@@ -13,7 +13,6 @@ import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
-import { suggestedRepliesResources } from "./suggested-replies";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -62,7 +61,6 @@ export const enPorted = {
   botsReviewDelegate: botsReviewDelegateResources["en"],
   chatExport: chatExportResources["en"],
   quotes: quotesResources["en"],
-  suggestedReplies: suggestedRepliesResources["en"],
   promptSuggestions: promptSuggestionsResources["en"],
   restartRecovery: restartRecoveryResources["en"],
   turnWorkLog: turnWorkLogResources["en"],

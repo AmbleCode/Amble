@@ -1,4 +1,4 @@
-export { PromptCacheChip } from "./chip";
+export { PromptCacheStatus } from "./status";
 export { usePromptCacheState } from "./hook";
 export {
   applyPromptCache,

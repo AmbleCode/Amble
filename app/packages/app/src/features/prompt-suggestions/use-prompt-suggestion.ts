@@ -3,7 +3,7 @@ import { useShallow } from "zustand/shallow";
 import { generateMessageId } from "@/types/stream";
 import { readSideAnswer } from "@/composer/side-question";
 import { useSessionStore } from "@/stores/session-store";
-import { selectSettledAssistantReply } from "@/features/suggested-replies/use-suggested-replies";
+import { selectSettledAssistantReply } from "./settled-reply";
 import {
   PROMPT_SUGGESTION_BACKOFF_EVERY,
   PROMPT_SUGGESTION_MISS_THRESHOLD,
@@ -20,7 +20,7 @@ interface PromptSuggestionClient {
 
 /**
  * Asks the host for one next-prompt suggestion after a settled assistant answer, through the same
- * out-of-band side-answer path as suggested replies. Offerings the person did not use count as
+ * out-of-band side-answer path as draft guesses. Offerings the person did not use count as
  * misses; after 20 misses only every tenth eligible turn asks again.
  */
 export function usePromptSuggestion(input: {

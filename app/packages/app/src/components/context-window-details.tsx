@@ -7,6 +7,7 @@ import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { AgentMetric } from "@getpaseo/protocol/agent-types";
 import { AgentUsage, type ComposerUsageTracking } from "@/usage";
+import { PromptCacheStatus } from "@/features/prompt-cache";
 import { TaskLimits } from "@/features/agent-session/task-usage";
 import { formatTokenCount } from "./context-window-meter.utils";
 import { MetricsList } from "./metrics-list";
@@ -22,6 +23,7 @@ interface ContextWindowDetailsProps {
   sessionCost: string | null;
   /** What the provider reports about the session. A reported cost replaces `sessionCost`. */
   sessionMetrics: AgentMetric[];
+  promptCacheWarmUntil?: number;
   /** The hover card and tooltip title themselves; the sheet's header carries the title instead. */
   showTitle: boolean;
   /** Whether the usage cards have a Refresh button; without one they show their freshness. */
@@ -39,6 +41,7 @@ export function ContextWindowDetails({
   context,
   sessionCost,
   sessionMetrics,
+  promptCacheWarmUntil,
   showTitle,
   refreshable,
   tracking,
@@ -114,6 +117,7 @@ export function ContextWindowDetails({
           )}
         </View>
       </ContextTrackingSelection>
+      <PromptCacheStatus warmUntil={promptCacheWarmUntil} />
       {sessionMetrics.length > 0 ? <MetricsList metrics={sessionMetrics} /> : null}
       {(serverId && agentId) || (sessionCost && !providerReportsCost) ? (
         <View testID="context-window-usage" style={styles.usageSection}>

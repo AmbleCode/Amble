@@ -9,8 +9,6 @@ import type { ComposerTextSource } from "./text-source";
 import { ComposerQuotePreview } from "./quote-preview";
 import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
 import { VoiceMessageBar, VoiceMessageButton, useVoiceMessage } from "@/features/voice-messages";
-import { SuggestedRepliesRow, useSuggestedReplies } from "@/features/suggested-replies";
-import { PromptCacheChip } from "@/features/prompt-cache";
 import { DraftGuessesRow, useDraftGuesses } from "@/features/draft-guesses";
 import { findPromptHistoryCompletion, usePromptSuggestion } from "@/features/prompt-suggestions";
 import { createStore, type StoreApi } from "zustand/vanilla";
@@ -2298,12 +2296,6 @@ function ComposerContentImpl({
   );
   const promptSuggestionsEnabled =
     appSettings.promptSuggestionsEnabled && promptSuggestionsSupported;
-  const suggestedReplies = useSuggestedReplies({
-    serverId,
-    agentId,
-    enabled: appSettings.suggestedRepliesEnabled && !promptSuggestionsEnabled,
-    client,
-  });
   const draftGuessesBlocked =
     isFullscreen ||
     isComposerLocked ||
@@ -2999,6 +2991,9 @@ function ComposerContentImpl({
       usedTokens: agentState.contextWindowUsedTokens,
       totalCostUsd: agentState.totalCostUsd,
       sessionMetrics: agentState.sessionMetrics,
+      promptCacheWarmUntil: appSettings.promptCacheMark
+        ? (agentState.promptCacheWarmUntil ?? undefined)
+        : undefined,
       pending: agentState.status === "initializing" || isAgentRunning,
       toolbarRing: TOOLBAR_RINGS[controlSizing],
     }),
@@ -3007,6 +3002,9 @@ function ComposerContentImpl({
       agentState.contextWindowUsedTokens,
       agentState.status,
       agentState.totalCostUsd,
+      agentState.sessionMetrics,
+      agentState.promptCacheWarmUntil,
+      appSettings.promptCacheMark,
       controlSizing,
       isAgentRunning,
     ],
@@ -3039,9 +3037,6 @@ function ComposerContentImpl({
             controller={voiceMessage}
             enabled={hasAgent && !readOnly && !isAgentRunning && !isComposerLocked}
           />
-          {appSettings.promptCacheMark && agentState.promptCacheWarmUntil != null ? (
-            <PromptCacheChip warmUntil={agentState.promptCacheWarmUntil} />
-          ) : null}
           <View style={styles.contextWindowMeterRing}>
             <UsageComposerPill serverId={serverId} agentId={agentId} context={usageContext} />
           </View>
@@ -3063,8 +3058,6 @@ function ComposerContentImpl({
       voiceMessage,
       isAgentRunning,
       isComposerLocked,
-      appSettings.promptCacheMark,
-      agentState.promptCacheWarmUntil,
       t,
     ],
   );
@@ -3746,26 +3739,6 @@ function ComposerContentImpl({
               </View>
             ) : null}
             <VoiceMessageBar controller={voiceMessage} />
-            {!isFullscreen &&
-            !isComposerLocked &&
-            !readOnly &&
-            !hasText &&
-            selectedAttachments.length === 0 &&
-            !isAgentRunning &&
-            suggestedReplies.replies.length > 0 ? (
-              <SuggestedRepliesRow
-                replies={suggestedReplies.replies}
-                onSend={(reply) => {
-                  suggestedReplies.dismiss();
-                  void sendMessageWithContent(reply, [], false);
-                }}
-                onEdit={(reply) => {
-                  replaceUserInput(reply);
-                  focusInput();
-                  suggestedReplies.dismiss();
-                }}
-              />
-            ) : null}
             {!draftGuessesBlocked &&
             (draftGuesses.next.length > 0 || draftGuesses.replies.length > 0) ? (
               <DraftGuessesRow
