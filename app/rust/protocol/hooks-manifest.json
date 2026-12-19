@@ -1,0 +1,2099 @@
+{
+  "generatedBy": "app/rust/protocol/generate.mjs",
+  "totals": {
+    "exportedSchemas": 2977,
+    "nodes": 11773,
+    "hooks": 267,
+    "files": 95,
+    "schemasReachingAHook": 573
+  },
+  "schemaFactoriesNotGenerated": [
+    "browser-automation/press-guard.ts: readPressProbeAnswer",
+    "manager-peer-evidence.ts: createManagerPeerEvidencePacketSchema",
+    "manager-peer-evidence.ts: createManagerPeerReviewDispatchSchema",
+    "manager-peer-execution.ts: createManagerPeerExecutionDispatchSchema",
+    "manager-peer-execution.ts: createManagerPeerExecutionEvidenceSchema",
+    "manager-peer-execution.ts: createManagerPeerExecutionPlanSchema",
+    "manager-peer-execution.ts: createManagerPeerExecutionReviewDispatchSchema",
+    "manager-peer-execution.ts: createManagerPeerTerminalSchema",
+    "sync/schemas.ts: defineSyncCollectionSchemas",
+    "sync/schemas.ts: versionedItemSchema"
+  ],
+  "files": {
+    "a2a-channel.ts": [
+      {
+        "id": "a2a_channel.refine.4770430dce",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(value) => {\n    const url = new URL(value);\n    return url.protocol === \"https:\" && !url.username && !url.password && !url.search && !url.hash;\n}"
+      }
+    ],
+    "account-access.ts": [
+      {
+        "id": "account_access.refine.02cfe0bb95",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 4,
+        "source": "(value) => Number.isFinite(Date.parse(value))"
+      }
+    ],
+    "account-deletion.ts": [
+      {
+        "id": "account_deletion.refine.02cfe0bb95",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => Number.isFinite(Date.parse(value))"
+      },
+      {
+        "id": "account_deletion.refine.25b1856678",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => new Set(value).size === value.length"
+      },
+      {
+        "id": "account_deletion.refine.9ba51eab8d",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value) => [...value].every((character) => character.charCodeAt(0) >= 32)"
+      }
+    ],
+    "account-list-sync.ts": [
+      {
+        "id": "account_list_sync.refine.b6a76a4bf8",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 3,
+        "source": "(entries) => Object.entries(entries).every(([key, entry]) => key === accountListEntryKey(entry))"
+      },
+      {
+        "id": "account_list_sync.refine.bfbce1a521",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 3,
+        "source": "(entries) => Object.keys(entries).length <= 2048"
+      },
+      {
+        "id": "account_list_sync.refine.d62d726854",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 3,
+        "source": "(entries) => new TextEncoder().encode(JSON.stringify(entries)).length <= ACCOUNT_LIST_SYNC_MAX_BYTES"
+      }
+    ],
+    "account-usage.ts": [
+      {
+        "id": "account_usage.refine.0373c27ca5",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(meter) => meter.state !== \"available\" ||\n    (meter.used !== null &&\n        meter.limit !== null &&\n        meter.limit > 0 &&\n        meter.remaining !== null &&\n        meter.remaining <= meter.limit &&\n        meter.resetAt !== null)"
+      },
+      {
+        "id": "account_usage.refine.4cedfc2ae4",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(report) => [\"relay\", \"relay-requests\", \"video\", \"voice\"].every((id) => report.meters.some((meter) => meter.id === id))"
+      },
+      {
+        "id": "account_usage.refine.77354b9a03",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(meter) => meter.id === \"remote-viewing\" && meter.held === 0 && meter.state !== \"not-included\""
+      },
+      {
+        "id": "account_usage.refine.b736d62550",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(meter) => meter.period === periods[meter.id]"
+      },
+      {
+        "id": "account_usage.refine.dd34631ccf",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(meter) => meter.id === \"remote-viewing\" &&\n        meter.limit === 1800 &&\n        meter.held === 0 &&\n        meter.state !== \"not-included\""
+      },
+      {
+        "id": "account_usage.refine.ebef681cff",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(meter) => meter.id !== \"ai\" || meter.state !== \"available\" || meter.limit === 100"
+      }
+    ],
+    "agent-engineering-runtime.ts": [
+      {
+        "id": "agent_engineering_runtime.super_refine.4709793233",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 9,
+        "source": "(value, context) => {\n    if (new Set(value.capabilities.map((item) => item.capability)).size !== value.capabilities.length)\n        context.addIssue({\n            code: \"custom\",\n            path: [\"capabilities\"],\n            message: \"Duplicate provider capability\",\n        });\n    if (value.capabilities.reduce((count, item) => count + item.evidence.length, 0) > 160)\n        context.addIssue({\n            code: \"custom\",\n            path: [\"capabilities\"],\n            message: \"Provider evidence limit exceeded\",\n        });\n    for (const capability of value.capabilities) {\n        if (capability.evidence.some((item) => item.capability !== capability.capability ||\n            !sameScope(item.scope, value.scope) ||\n            !sameSource(item.source, value.source) ||\n            !value.runtime ||\n            JSON.stringify(item.runtime) !== JSON.stringify(value.runtime)))\n            context.addIssue({\n                code: \"custom\",\n                path: [\"capabilities\"],\n                message: \"Provider evidence identity mismatch\",\n            });\n        for (const stage of [\"configured\", \"delivered\", \"observed\"]) {\n            if (capability[stage] !== \"unknown\" &&\n                !capability.evidence.some((item) => item.stage === stage &&\n                    item.status === capability[stage] &&\n                    (stage !== \"observed\" ||\n                        (item.runtime.version !== null &&\n                            item.observedAt !== null &&\n                            item.origin !== \"instruction-transport\"))))\n                context.addIssue({\n                    code: \"custom\",\n                    path: [\"capabilities\"],\n                    message: \"Provider status lacks qualified evidence\",\n                });\n        }\n        if (!value.runtime && capability.diagnosticAvailable)\n            context.addIssue({\n                code: \"custom\",\n                path: [\"capabilities\"],\n                message: \"Diagnostic lacks runtime binding\",\n            });\n    }\n}"
+      },
+      {
+        "id": "agent_engineering_runtime.super_refine.560c9ee560",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(value, context) => {\n    if (value.historySize > value.historyLimit)\n        context.addIssue({\n            code: \"custom\",\n            path: [\"historySize\"],\n            message: \"History exceeds its bound\",\n        });\n    for (const advisory of value.advisories) {\n        if (!sameScope(advisory.scope, value.scope) ||\n            (advisory.state === \"active\" && !sameSource(advisory.source, value.source)))\n            context.addIssue({\n                code: \"custom\",\n                path: [\"advisories\"],\n                message: \"Progress evidence identity mismatch\",\n            });\n        if (new Set(advisory.eventIds).size !== advisory.eventIds.length ||\n            advisory.attempts !== advisory.eventIds.length)\n            context.addIssue({\n                code: \"custom\",\n                path: [\"advisories\"],\n                message: \"Progress attempts require distinct event evidence\",\n            });\n    }\n}"
+      },
+      {
+        "id": "agent_engineering_runtime.super_refine.c01f561733",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(value, context) => {\n    const facts = [\n        ...(value.run ? [value.run] : []),\n        ...value.checks,\n        ...value.reviews,\n        ...(value.usage ? [value.usage] : []),\n    ];\n    if (facts.some((item) => !sameScope(item.scope, value.scope)))\n        context.addIssue({ code: \"custom\", message: \"Run evidence scope mismatch\" });\n    if (facts.some((item) => \"freshness\" in item &&\n        item.freshness === \"current\" &&\n        !sameSource(item.source, value.currentSource)))\n        context.addIssue({ code: \"custom\", message: \"Current evidence source mismatch\" });\n}"
+      }
+    ],
+    "agent-engineering.ts": [
+      {
+        "id": "agent_engineering.refine.7b5fe946e1",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 12,
+        "source": "(value) => !value.startsWith(\"/\") &&\n    !Array.from(value).some((character) => character === \"\\\\\" ||\n        character === \":\" ||\n        character.charCodeAt(0) < 32 ||\n        character.charCodeAt(0) === 127) &&\n    value.split(\"/\").every((part) => part && part !== \".\" && part !== \"..\")"
+      }
+    ],
+    "agent-form-drafts.ts": [
+      {
+        "id": "agent_form_drafts.refine.9dc5b74c57",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(values) => Object.keys(values).length <= 8"
+      }
+    ],
+    "agent-goal.ts": [
+      {
+        "id": "agent_goal.refine.4c93a5d75e",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => Array.from(value).length <= 4000"
+      }
+    ],
+    "agent-setup-import.ts": [
+      {
+        "id": "agent_setup_import.refine.11788ba6b3",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(value) => !value.startsWith(\"/\") &&\n    !value.includes(\"\\\\\") &&\n    !/^[A-Za-z]:/u.test(value) &&\n    value.split(\"/\").every((part) => !!part && part !== \".\" && part !== \"..\")"
+      }
+    ],
+    "app-build.ts": [
+      {
+        "id": "app_build.super_refine.dd9f5114ab",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(state, context) => {\n    if (new Set(state.requirements.map((item) => item.id)).size !== state.requirements.length)\n        context.addIssue({ code: \"custom\", message: \"APP_BUILD_DUPLICATE_REQUIREMENT\" });\n    if (state.phase === \"review\" && !state.checkpoint)\n        context.addIssue({ code: \"custom\", message: \"APP_BUILD_CHECKPOINT_REQUIRED\" });\n    if (state.phase !== \"review\" && state.checkpoint)\n        context.addIssue({ code: \"custom\", message: \"APP_BUILD_UNEXPECTED_CHECKPOINT\" });\n    if (state.requirements.some((item) => item.status === \"verified\" && !item.evidence))\n        context.addIssue({ code: \"custom\", message: \"APP_BUILD_EVIDENCE_REQUIRED\" });\n    if (state.phase === \"ready-for-review\" &&\n        state.requirements.some((item) => item.status !== \"verified\" || !item.evidence))\n        context.addIssue({ code: \"custom\", message: \"APP_BUILD_CHECKS_REQUIRED\" });\n}"
+      }
+    ],
+    "automatic-key-selection.ts": [
+      {
+        "id": "automatic_key_selection.refine.2f17c0f9c0",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => Object.keys(value).length <= 100"
+      }
+    ],
+    "bot-computer.ts": [
+      {
+        "id": "bot_computer.refine.17656f0b92",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(url) => {\n            const value = new URL(url);\n            return [\"http:\", \"https:\"].includes(value.protocol) && !value.username && !value.password;\n        }"
+      }
+    ],
+    "bot-connections.ts": [
+      {
+        "id": "bot_connections.refine.d0edb21a97",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 29,
+        "source": "(name) => !isAmbleMcpServerName(name)"
+      }
+    ],
+    "bot-creation.ts": [
+      {
+        "id": "bot_creation.super_refine.8deb2d2ab4",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 9,
+        "source": "(intent, context) => {\n    if (new Set(intent.spaceIds).size !== intent.spaceIds.length)\n        context.addIssue({ code: \"custom\", path: [\"spaceIds\"], message: \"Spaces must be unique\" });\n    if (intent.defaultSpaceId && !intent.spaceIds.includes(intent.defaultSpaceId))\n        context.addIssue({\n            code: \"custom\",\n            path: [\"defaultSpaceId\"],\n            message: \"The default must be an authorized Space\",\n        });\n    if (!intent.spaceIds.length && Object.values(intent.policy).some(Boolean))\n        context.addIssue({\n            code: \"custom\",\n            path: [\"policy\"],\n            message: \"Link and authorize a Space before granting Bots capabilities\",\n        });\n}"
+      }
+    ],
+    "bot-generative-results.ts": [
+      {
+        "id": "bot_generative_results.refine.012667028b",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(table) => safe(() => new Set(table.columns).size === table.columns.length)\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.0457a29abf",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(table) => safe(() => table.rows.every((row) => row.cells.length === table.columns.length))\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.15c240bd17",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(chart) => safe(() => chart.points.some((point) => point.value > 0))\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.1c62d11acf",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(place) => safe(() => (place.lat === undefined) === (place.lon === undefined))\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.22a00343e1",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(card) => safe(() => !card.route || card.route.to < card.places.length)\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.28891aca3f",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(card) => safe(() => !card.route || card.route.from === undefined || card.route.from !== card.route.to)\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.310ce3c25d",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(table) => safe(() => table.rows.reduce((total, row) => total +\n    row.cells.reduce((sum, cell) => sum + (typeof cell === \"string\" ? cell.length : 0), 0), 0) <= GENERATIVE_TABLE_TEXT_MAX)\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.378438c121",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(field) => safe(() => !field.options || unique(field.options))\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.5969972210",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 7,
+        "schemasBlocked": 7,
+        "source": "(value) => safe(() => value.basis !== \"read\" || (value.sources?.length ?? 0) > 0)\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.74792cef34",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(chart) => safe(() => chart.series.every((series) => series.values.length === chart.labels.length))\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.7ead67b0ab",
+        "kind": "refine",
+        "instances": 2,
+        "schemasBlocked": 9,
+        "source": "function isPlainWebAddress(value) {\n    if (LINE_FORBIDDEN.test(value))\n        return false;\n    try {\n        const url = new URL(value);\n        return ((url.protocol === \"https:\" || url.protocol === \"http:\") && !url.username && !url.password);\n    }\n    catch {\n        return false;\n    }\n}"
+      },
+      {
+        "id": "bot_generative_results.refine.836d328bf2",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(field) => safe(() => field.type !== \"select\" || Boolean(field.options?.length))\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.8ea5cb0531",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(field) => safe(() => field.min === undefined || field.max === undefined || field.min <= field.max)\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.c1611ecc00",
+        "kind": "refine",
+        "instances": 10,
+        "schemasBlocked": 15,
+        "source": "(value) => value.trim().length > 0 && !PARAGRAPH_FORBIDDEN.test(value)"
+      },
+      {
+        "id": "bot_generative_results.refine.e99c09139c",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(form) => safe(() => unique(form.fields.map((field) => field.id)))\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.ed121b6b16",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(card) => safe(() => !card.route || card.route.from === undefined || card.route.from < card.places.length)\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.edaaf410ae",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(card) => safe(() => unique(card.options.map((option) => option.label)))\n// when:\n() => true"
+      },
+      {
+        "id": "bot_generative_results.refine.f118335e8a",
+        "kind": "refine",
+        "instances": 35,
+        "schemasBlocked": 16,
+        "source": "(value) => value.trim().length > 0 && !LINE_FORBIDDEN.test(value)"
+      },
+      {
+        "id": "bot_generative_results.refine.f848189538",
+        "kind": "refine",
+        "conditional": true,
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(form) => {\n    const fields = Array.isArray(form?.fields) ? form.fields : [];\n    return !asksForSecret(form?.title, form?.description, form?.submitLabel, ...fields.flatMap((raw) => {\n        const field = (raw ?? {});\n        const id = typeof field.id === \"string\" ? field.id.replace(/_/g, \" \") : undefined;\n        return [id, field.label, field.help];\n    }));\n}\n// when:\n(payload) => typeof payload.value === \"object\" && payload.value !== null"
+      }
+    ],
+    "bot-knowledge.ts": [
+      {
+        "id": "bot_knowledge.refine.feaf1f364c",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 18,
+        "source": "(value) => {\n        try {\n            const url = new URL(value);\n            return [\"http:\", \"https:\"].includes(url.protocol) && !url.username && !url.password;\n        }\n        catch {\n            return false;\n        }\n    }"
+      },
+      {
+        "id": "bot_knowledge.super_refine.d2b7e167c1",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 17,
+        "source": "(draft, ctx) => {\n    if (draft.status === \"complete\" &&\n        (!draft.brief.trim() || !draft.sources.length || draft.errorCode))\n        ctx.addIssue({ code: \"custom\", message: \"A complete capture requires a brief and sources\" });\n    if (draft.status === \"failed\" && !draft.errorCode)\n        ctx.addIssue({ code: \"custom\", message: \"A failed capture requires a diagnostic\" });\n}"
+      }
+    ],
+    "bot-learning.ts": [
+      {
+        "id": "bot_learning.refine.bd1e4bd9fc",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 15,
+        "source": "function plainText(value) {\n    for (let i = 0; i < value.length; i++) {\n        const code = value.charCodeAt(i);\n        if ((code < 32 && code !== 9 && code !== 10 && code !== 13) || code === 127)\n            return false;\n        if (code >= 0xd800 && code <= 0xdbff) {\n            const next = value.charCodeAt(++i);\n            if (!(next >= 0xdc00 && next <= 0xdfff))\n                return false;\n        }\n        else if (code >= 0xdc00 && code <= 0xdfff)\n            return false;\n    }\n    return new TextEncoder().encode(value).byteLength <= 24000;\n}"
+      }
+    ],
+    "bot-pages.ts": [
+      {
+        "id": "bot_pages.refine.c307d2d8cc",
+        "kind": "refine",
+        "instances": 2,
+        "schemasBlocked": 12,
+        "source": "(value) => value.trim().length > 0"
+      },
+      {
+        "id": "bot_pages.refine.ef51a68008",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(value) => value > 0"
+      }
+    ],
+    "bot-research.ts": [
+      {
+        "id": "bot_research.refine.d37d7f9152",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(value) => {\n        const url = new URL(value);\n        return [\"http:\", \"https:\"].includes(url.protocol) && !url.username && !url.password;\n    }"
+      }
+    ],
+    "bot-responsibilities.ts": [
+      {
+        "id": "bot_responsibilities.refine.e022c60f0e",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 13,
+        "source": "(rule) => rule.maxUnchangedEveryMs >= rule.everyMs"
+      }
+    ],
+    "bot-slack-tools.ts": [
+      {
+        "id": "bot_slack_tools.refine.56ca9284d4",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => value.dotId.length <= 120"
+      },
+      {
+        "id": "bot_slack_tools.super_refine.4d1c0dd93d",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 11,
+        "source": "(grant, context) => {\n    if (new Set(grant.spaceIds).size !== grant.spaceIds.length)\n        context.addIssue({ code: \"custom\", path: [\"spaceIds\"], message: \"Spaces must be unique\" });\n    if (grant.defaultSpaceId && !grant.spaceIds.includes(grant.defaultSpaceId))\n        context.addIssue({\n            code: \"custom\",\n            path: [\"defaultSpaceId\"],\n            message: \"Choose an authorized Space\",\n        });\n}"
+      }
+    ],
+    "bot-specialists.ts": [
+      {
+        "id": "bot_specialists.refine.ef51a68008",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(value) => value > 0"
+      }
+    ],
+    "bot-workflows.ts": [
+      {
+        "id": "bot_workflows.refine.c307d2d8cc",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 16,
+        "source": "(value) => value.trim().length > 0"
+      }
+    ],
+    "bots.ts": [
+      {
+        "id": "bots.refine.c457285601",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 12,
+        "source": "(binding) => (binding.source?.kind !== \"device-browser\" && binding.source?.kind !== \"host-browser\") ||\n        !!binding.workspaceId"
+      },
+      {
+        "id": "bots.super_refine.534b605e3c",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 11,
+        "source": "(document, context) => {\n    const invalid = () => context.addIssue({ code: \"custom\", message: \"BOTS_INVALID\" });\n    for (const rows of [document.bots, document.spaces, document.projects])\n        if (new Set(rows.map((row) => row.id)).size !== rows.length)\n            invalid();\n    if (new Set(document.chats.map((row) => row.draftId)).size !== document.chats.length)\n        invalid();\n    const spaces = new Set(document.spaces.map((row) => row.id));\n    const bots = new Set(document.bots.map((row) => row.id));\n    for (const bot of document.bots) {\n        const assigned = bot.authorizedSpaceIds ?? (bot.spaceId ? [bot.spaceId] : []);\n        if (new Set(assigned).size !== assigned.length ||\n            assigned.some((value) => !spaces.has(value)) ||\n            (bot.spaceId !== null && (!spaces.has(bot.spaceId) || !assigned.includes(bot.spaceId))))\n            invalid();\n    }\n    for (const project of document.projects)\n        if ((project.spaceId !== null && !spaces.has(project.spaceId)) ||\n            new Set(project.dotIds).size !== project.dotIds.length ||\n            project.dotIds.some((value) => !bots.has(value)))\n            invalid();\n    for (const chat of document.chats)\n        if (!bots.has(chat.dotId))\n            invalid();\n}"
+      }
+    ],
+    "browser-automation/capabilities.ts": [
+      {
+        "id": "browser_automation_capabilities.transform.5fb85ee598",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 3,
+        "source": "(commands, context) => {\n        const supportedCommands = [];\n        const seen = new Set();\n        for (const command of commands) {\n            if (!isKnownBrowserAutomationCommandName(command) || seen.has(command)) {\n                continue;\n            }\n            seen.add(command);\n            supportedCommands.push(command);\n        }\n        if (supportedCommands.length === 0) {\n            context.addIssue({\n                code: \"custom\",\n                message: \"supportedCommands must include at least one known browser automation command\",\n            });\n            return z.NEVER;\n        }\n        return supportedCommands;\n    }"
+      }
+    ],
+    "browser-automation/rpc-schemas.ts": [
+      {
+        "id": "browser_automation_rpc_schemas.refine.64425e0d07",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(args) => Number(Boolean(args.text)) + Number(Boolean(args.url)) === 1"
+      },
+      {
+        "id": "browser_automation_rpc_schemas.refine.c2c21b429a",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 7,
+        "source": "(value) => {\n    const protocol = new URL(value).protocol;\n    return protocol === \"http:\" || protocol === \"https:\";\n}"
+      }
+    ],
+    "browser-automation/view-focus.ts": [
+      {
+        "id": "browser_automation_view_focus.refine.6dcbd03919",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(r) => r.x + r.width <= 1 && r.y + r.height <= 1"
+      },
+      {
+        "id": "browser_automation_view_focus.refine.a0ac3210e8",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 7,
+        "source": "(args) => [args.url, args.ref, args.region].filter((value) => value !== undefined).length <= 1"
+      },
+      {
+        "id": "browser_automation_view_focus.refine.c5a33fde1d",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 7,
+        "source": "(value) => [\"http:\", \"https:\"].includes(new URL(value).protocol)"
+      }
+    ],
+    "browser-automation/workflows.ts": [
+      {
+        "id": "browser_automation_workflows.refine.5a636dc4f7",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(path) => !/^[\\\\/]/.test(path) &&\n    !path.includes(\":\") &&\n    !Array.from(path).some((char) => char.charCodeAt(0) <= 31) &&\n    !path.split(/[\\\\/]/).some((part) => part === \"..\" || part === \".\" || !part)"
+      }
+    ],
+    "channel-agent.ts": [
+      {
+        "id": "channel_agent.refine.08a09d66e6",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(value) => {\n    const url = new URL(value);\n    return (url.protocol === \"https:\" &&\n        !url.username &&\n        !url.password &&\n        !url.search &&\n        !url.hash &&\n        (url.pathname === \"/\" || /^\\/[A-Za-z0-9._~/-]{0,200}$/u.test(url.pathname)));\n}"
+      },
+      {
+        "id": "channel_agent.refine.a6399c6f7f",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(value) => {\n    const url = new URL(value);\n    return url.protocol === \"https:\" && !url.username && !url.password && !url.hash;\n}"
+      },
+      {
+        "id": "channel_agent.refine.f8593fbf6f",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 11,
+        "source": "(value) => {\n        const url = new URL(value);\n        return (url.protocol === \"https:\" && !url.username && !url.password && !url.search && !url.hash);\n    }"
+      },
+      {
+        "id": "channel_agent.super_refine.3ab38a8976",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value, ctx) => {\n    const issue = (path, message) => ctx.addIssue({ code: \"custom\", path: [path], message });\n    if (value.platform !== value.credentials.platform)\n        issue(\"credentials\", \"Choose credentials for this platform.\");\n    if (value.mode === \"project\" && !value.projectId)\n        issue(\"projectId\", \"Select a project.\");\n    if (value.mode === \"chat\" && value.projectId !== null)\n        issue(\"projectId\", \"General chat has no project grant.\");\n    if (value.bot && value.mode !== \"chat\")\n        issue(\"bot\", \"A Bot connection has no project grant.\");\n    // General chat provider qualification (tool-free Claude profile, not a subscription login)\n    // is enforced by the host; a v0.1.9 host still requires the bare provider id \"claude\".\n    for (const field of [\"allowedUserIds\", \"allowedChannelIds\"]) {\n        // Under pairing nobody is admitted until the owner approves a code, so an empty list is safe.\n        const optional = field === \"allowedChannelIds\" && CHANNEL_AGENT_DIRECT_ONLY_PLATFORMS.includes(value.platform);\n        if (value.enabled && value[field].length === 0 && value.dmPolicy !== \"pairing\" && !optional)\n            issue(field, \"Approve at least one explicit identifier.\");\n        if (new Set(value[field]).size !== value[field].length)\n            issue(field, \"Select each identifier once.\");\n    }\n    if (value.replyAnchor !== undefined && value.platform !== \"telegram\")\n        issue(\"replyAnchor\", \"Reply anchors are available for Telegram.\");\n    if (value.senderRules?.some((rule) => rule.topicId !== undefined) &&\n        value.platform !== \"telegram\")\n        issue(\"senderRules\", \"Topic rules are available for Telegram.\");\n    for (const id of value.homeChannelIds ?? [])\n        if (!(HOME_IS_PERSON.has(value.platform) || value.platform === \"email\"\n            ? value.allowedUserIds\n            : value.allowedChannelIds).includes(id))\n            issue(\"homeChannelIds\", \"A home channel must be an approved chat.\");\n    if (new Set(value.homeChannelIds ?? []).size !== (value.homeChannelIds ?? []).length)\n        issue(\"homeChannelIds\", \"Select each identifier once.\");\n    for (const id of value.botUserIds ?? [])\n        if (!value.allowedUserIds.includes(id))\n            issue(\"botUserIds\", \"A bot must also be an approved sender.\");\n    if (new Set(value.botUserIds ?? []).size !== (value.botUserIds ?? []).length)\n        issue(\"botUserIds\", \"Select each identifier once.\");\n    for (const id of value.ownerUserIds ?? []) {\n        if (!value.allowedUserIds.includes(id))\n            issue(\"ownerUserIds\", \"An owner must also be an approved sender.\");\n        if (value.botUserIds?.includes(id))\n            issue(\"ownerUserIds\", \"A bot cannot be an owner.\");\n    }\n    if (new Set(value.ownerUserIds ?? []).size !== (value.ownerUserIds ?? []).length)\n        issue(\"ownerUserIds\", \"Select each identifier once.\");\n    for (const id of value.approverUserIds ?? [])\n        if (!value.allowedUserIds.includes(id))\n            issue(\"approverUserIds\", \"An approver must also be an approved sender.\");\n    if (new Set(value.approverUserIds ?? []).size !== (value.approverUserIds ?? []).length)\n        issue(\"approverUserIds\", \"Select each identifier once.\");\n    const ruleKeys = new Set();\n    for (const rule of value.senderRules ?? []) {\n        const key = `${rule.channelId}\\u0000${rule.topicId ?? \"\"}`;\n        if (ruleKeys.has(key))\n            issue(\"senderRules\", \"Use one rule per chat or topic.\");\n        ruleKeys.add(key);\n        if (!value.allowedChannelIds.includes(rule.channelId))\n            issue(\"senderRules\", \"A rule must name an approved chat.\");\n        if (rule.userIds.some((id) => !value.allowedUserIds.includes(id)))\n            issue(\"senderRules\", \"A rule can only narrow the approved senders.\");\n        if (new Set(rule.userIds).size !== rule.userIds.length)\n            issue(\"senderRules\", \"Select each identifier once.\");\n    }\n    const webhook = channelAgentUsesCallback(value);\n    if (value.credentials.platform === \"feishu\" &&\n        value.credentials.connectionMode !== \"websocket\" &&\n        !(value.credentials.verificationToken && value.credentials.encryptKey))\n        issue(\"credentials\", \"Webhook mode needs the verification token and the encrypt key.\");\n    if (value.enabled && webhook && !value.publicWebhookUrl)\n        issue(\"publicWebhookUrl\", \"Configure the public HTTPS bot callback.\");\n    if (webhook &&\n        value.publicWebhookUrl &&\n        new URL(value.publicWebhookUrl).pathname !== `/api/channel-agent/${value.connectionId}`)\n        issue(\"publicWebhookUrl\", \"Use this connection's callback path.\");\n}"
+      }
+    ],
+    "client-preview.ts": [
+      {
+        "id": "client_preview.refine.3b66762fd6",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 11,
+        "source": "(value) => {\n        const parts = value.split(\".\");\n        return (parts.length === 4 &&\n            parts.every((part) => /^(0|[1-9][0-9]{0,2})$/.test(part) && Number(part) <= 255) &&\n            (parts[0] === \"10\" ||\n                (parts[0] === \"172\" && Number(parts[1]) >= 16 && Number(parts[1]) <= 31) ||\n                (parts[0] === \"192\" && parts[1] === \"168\") ||\n                // COMPAT(previewOverlayDirect): an owner overlay (Tailscale-style) address is\n                // offered only to clients that ask for it in the preview-offer request, so an\n                // older client never parses this range. Remove the ownership gate after\n                // 2027-05-31 and the supported previous-client floor understands it.\n                (parts[0] === \"100\" && Number(parts[1]) >= 64 && Number(parts[1]) <= 127)));\n    }"
+      },
+      {
+        "id": "client_preview.refine.6c7fa13645",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 10,
+        "source": "(value) => value.direct !== undefined || value.overlay !== undefined"
+      }
+    ],
+    "cloud-runtime.ts": [
+      {
+        "id": "cloud_runtime.refine.52aa19e185",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => {\n            const url = new URL(value);\n            return (url.protocol === \"https:\" &&\n                !url.username &&\n                !url.password &&\n                !url.search &&\n                !url.hash);\n        }"
+      }
+    ],
+    "cloud-workspace-checkpoints.ts": [
+      {
+        "id": "cloud_workspace_checkpoints.refine.7c296b1eb1",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 12,
+        "source": "(value) => !value.startsWith(\"/\") &&\n    !value.includes(\"\\\\\") &&\n    !value.includes(\":\") &&\n    !containsControlCharacter(value) &&\n    value.split(\"/\").every((part) => part !== \"\" && part !== \".\" && part !== \"..\")"
+      }
+    ],
+    "cloud-workspaces.ts": [
+      {
+        "id": "cloud_workspaces.refine.26e9c3d01f",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 4,
+        "source": "(items) => new Set(items.map((item) => item.directory.toLowerCase())).size === items.length"
+      },
+      {
+        "id": "cloud_workspaces.refine.7c296b1eb1",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(value) => !value.startsWith(\"/\") &&\n    !value.includes(\"\\\\\") &&\n    !value.includes(\":\") &&\n    !containsControlCharacter(value) &&\n    value.split(\"/\").every((part) => part !== \"\" && part !== \".\" && part !== \"..\")"
+      },
+      {
+        "id": "cloud_workspaces.refine.7d62286e60",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => {\n    const url = new URL(value);\n    return (url.protocol === \"https:\" &&\n        !url.username &&\n        !url.password &&\n        !url.search &&\n        !url.hash &&\n        [\"github.com\", \"gitlab.com\", \"bitbucket.org\"].includes(url.hostname));\n}"
+      },
+      {
+        "id": "cloud_workspaces.refine.85ed8d6051",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 4,
+        "source": "(items) => items.every((item) => item.directory !== \".\" && item.directory !== \"..\")"
+      },
+      {
+        "id": "cloud_workspaces.refine.8b4efda3b1",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 4,
+        "source": "(value) => ![\"__proto__\", \"constructor\", \"prototype\"].includes(value)"
+      },
+      {
+        "id": "cloud_workspaces.refine.9cda540f75",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 11,
+        "source": "(value) => !containsControlCharacter(value)"
+      },
+      {
+        "id": "cloud_workspaces.refine.a54bb60366",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => {\n        const url = new URL(value);\n        return (url.protocol === \"https:\" &&\n            url.hostname === \"github.com\" &&\n            !url.username &&\n            !url.password &&\n            /^\\/apps\\/[A-Za-z0-9-]{1,100}\\/installations\\/new$/u.test(url.pathname));\n    }"
+      },
+      {
+        "id": "cloud_workspaces.refine.c529546887",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 4,
+        "source": "(value) => Object.keys(value).length <= 50"
+      },
+      {
+        "id": "cloud_workspaces.refine.d0886b2e5a",
+        "kind": "refine",
+        "instances": 2,
+        "schemasBlocked": 5,
+        "source": "(value) => !value.includes(\"\\u0000\")"
+      },
+      {
+        "id": "cloud_workspaces.refine.f8593fbf6f",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value) => {\n        const url = new URL(value);\n        return (url.protocol === \"https:\" && !url.username && !url.password && !url.search && !url.hash);\n    }"
+      }
+    ],
+    "configuration-preflight.ts": [
+      {
+        "id": "configuration_preflight.refine.7b5fe946e1",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => !value.startsWith(\"/\") &&\n    !Array.from(value).some((character) => character === \"\\\\\" ||\n        character === \":\" ||\n        character.charCodeAt(0) < 32 ||\n        character.charCodeAt(0) === 127) &&\n    value.split(\"/\").every((part) => part && part !== \".\" && part !== \"..\")"
+      }
+    ],
+    "connection-offer.ts": [
+      {
+        "id": "connection_offer.transform.437f55a29f",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => (typeof value === \"number\" && Number.isInteger(value) ? String(value) : value)"
+      }
+    ],
+    "connectors.ts": [
+      {
+        "id": "connectors.refine.bcdcf8f7c9",
+        "kind": "refine",
+        "instances": 3,
+        "schemasBlocked": 8,
+        "source": "function isHttpsUrl(value) {\n    try {\n        const url = new URL(value);\n        return url.protocol === \"https:\" && !url.username && !url.password;\n    }\n    catch {\n        return false;\n    }\n}"
+      }
+    ],
+    "conversation-shares.ts": [
+      {
+        "id": "conversation_shares.refine.045a6f9615",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value) => {\n        try {\n            const u = new URL(value);\n            return ((u.origin === \"https://app.amblecode.com\" || u.origin === \"https://app.lyrestudio.net\") &&\n                !u.username &&\n                !u.password &&\n                !u.search &&\n                /^\\/share\\/[a-f0-9]{32}$/.test(u.pathname) &&\n                /^#[A-Za-z0-9_-]{43}$/.test(u.hash));\n        }\n        catch {\n            return false;\n        }\n    }"
+      },
+      {
+        "id": "conversation_shares.refine.69d846c49a",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value) => new URL(value.url).pathname === `/share/${value.id}`"
+      }
+    ],
+    "cross-host-agent-bridge.ts": [
+      {
+        "id": "cross_host_agent_bridge.refine.16ee868195",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 3,
+        "source": "(value) => Object.keys(value).length > 0 && Object.keys(value).length <= 32"
+      },
+      {
+        "id": "cross_host_agent_bridge.refine.31216dd443",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 3,
+        "source": "(value) => JSON.stringify(value).length <= 8192"
+      },
+      {
+        "id": "cross_host_agent_bridge.refine.797371b616",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => JSON.stringify(value).length <= 8100"
+      },
+      {
+        "id": "cross_host_agent_bridge.super_refine.6331697192",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value, ctx) => {\n    if ((value.projectId || value.workspaceCursor || value.agentCursor) && !value.serverId)\n        ctx.addIssue({ code: \"custom\", message: \"filters and cursors require serverId\" });\n    if (value.workspaceId && (!value.serverId || !value.projectId))\n        ctx.addIssue({ code: \"custom\", message: \"workspaceId requires serverId and projectId\" });\n    if (value.serverId && value.hostOffset !== undefined)\n        ctx.addIssue({ code: \"custom\", message: \"hostOffset requires an unfiltered host catalog\" });\n}"
+      },
+      {
+        "id": "cross_host_agent_bridge.super_refine.66ab0726d8",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value, ctx) => {\n    if (value.operation === \"respond\" && (!value.permissionRequestId || !value.response))\n        ctx.addIssue({\n            code: \"custom\",\n            message: \"respond requires permissionRequestId and response\",\n        });\n    if (value.operation !== \"respond\" &&\n        (value.permissionRequestId !== undefined || value.response !== undefined))\n        ctx.addIssue({ code: \"custom\", message: \"permissionRequestId and response require respond\" });\n}"
+      },
+      {
+        "id": "cross_host_agent_bridge.super_refine.7a1fee3229",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value, ctx) => {\n    const pendingFields = [\n        value.pendingRequests,\n        value.pendingRequestCount,\n        value.pendingRequestsTruncated,\n    ];\n    if (pendingFields.some((field) => field !== undefined) &&\n        (pendingFields.some((field) => field === undefined) ||\n            value.operation === \"discover\" ||\n            value.status !== \"ok\" ||\n            value.pendingRequestCount < value.pendingRequests.length ||\n            (!value.pendingRequestsTruncated &&\n                (value.pendingRequestCount !== value.pendingRequests.length ||\n                    value.pendingRequests.some((entry) => entry.truncated)))))\n        ctx.addIssue({ code: \"custom\", message: \"complete pending request read required\" });\n}"
+      },
+      {
+        "id": "cross_host_agent_bridge.super_refine.940a4d94dc",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value, ctx) => {\n    if (![\"create\", \"create_workspace\", \"send_file\"].includes(value.operation) && !value.agentId)\n        ctx.addIssue({ code: \"custom\", message: \"agentId required\" });\n    if ((value.operation === \"send\" || value.operation === \"create\") && !value.prompt)\n        ctx.addIssue({ code: \"custom\", message: \"prompt required\" });\n    if (value.operation === \"create\" && !value.provider)\n        ctx.addIssue({ code: \"custom\", message: \"provider required\" });\n}"
+      },
+      {
+        "id": "cross_host_agent_bridge.super_refine.acaca06616",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value, ctx) => {\n    const hasSourceFile = value.sourcePath !== undefined || value.fileName !== undefined || value.size !== undefined;\n    if (value.operation === \"send_file\") {\n        if (!value.sourcePath || !value.fileName || value.size === undefined)\n            ctx.addIssue({ code: \"custom\", message: \"source file required\" });\n        if (value.agentId || value.prompt || value.provider)\n            ctx.addIssue({ code: \"custom\", message: \"send_file accepts file fields only\" });\n    }\n    else if (hasSourceFile) {\n        ctx.addIssue({ code: \"custom\", message: \"source file requires send_file\" });\n    }\n}"
+      },
+      {
+        "id": "cross_host_agent_bridge.super_refine.c52c7f4197",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value, ctx) => {\n    if (value.permissionRequestId && (!value.agentId || value.operation === \"discover\"))\n        ctx.addIssue({ code: \"custom\", message: \"permission response requires exact target agent\" });\n}"
+      },
+      {
+        "id": "cross_host_agent_bridge.super_refine.e09cd1e09c",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value, ctx) => {\n    if (value.workspaceOptions && value.operation !== \"create_workspace\")\n        ctx.addIssue({ code: \"custom\", message: \"workspaceOptions require create_workspace\" });\n    if ((value.settings || value.title) && value.operation !== \"create\")\n        ctx.addIssue({ code: \"custom\", message: \"settings and title require create\" });\n    if (value.parent && value.operation !== \"create\")\n        ctx.addIssue({ code: \"custom\", message: \"parent requires create\" });\n    if (value.activeTurnBehavior && value.operation !== \"send\")\n        ctx.addIssue({ code: \"custom\", message: \"activeTurnBehavior requires send\" });\n    if (value.includeContext !== undefined && value.operation !== \"inspect\")\n        ctx.addIssue({ code: \"custom\", message: \"includeContext requires inspect\" });\n    if (value.includePendingRequests !== undefined && value.operation !== \"inspect\")\n        ctx.addIssue({ code: \"custom\", message: \"includePendingRequests requires inspect\" });\n}"
+      },
+      {
+        "id": "cross_host_agent_bridge.super_refine.fd2bdd42d8",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value, ctx) => {\n    if (value.operation !== \"discover\" &&\n        (!value.serverId || !value.projectId || !value.workspaceId))\n        ctx.addIssue({ code: \"custom\", message: \"target identity required\" });\n    if (value.operation !== \"discover\" &&\n        (value.hosts || value.hasMoreHosts !== undefined || value.nextHostOffset !== undefined))\n        ctx.addIssue({ code: \"custom\", message: \"host catalog requires discover\" });\n    if (value.operation === \"discover\" &&\n        value.status === \"ok\" &&\n        (!value.hosts || value.hasMoreHosts === undefined))\n        ctx.addIssue({ code: \"custom\", message: \"discovery catalog required\" });\n}"
+      }
+    ],
+    "deployment-target.ts": [
+      {
+        "id": "deployment_target.refine.9e8a858d30",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => !value.includes(\"\\r\") && !value.includes(\"\\n\") && !value.includes(\"\\0\")"
+      }
+    ],
+    "developer-access.ts": [
+      {
+        "id": "developer_access.refine.0ff861fb78",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(permissions) => permissions.length === DEVELOPER_PERMISSIONS.length &&\n    DEVELOPER_PERMISSIONS.every((permission) => permissions.includes(permission))"
+      }
+    ],
+    "file-git-status.ts": [
+      {
+        "id": "file_git_status.refine.6f51266dd3",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(value) => !value.includes(\"\\0\") &&\n    !value.startsWith(\"/\") &&\n    !/^[a-z]:/i.test(value) &&\n    !value.split(\"/\").some((part) => part === \".\" || part === \"..\")"
+      }
+    ],
+    "file-transfer.ts": [
+      {
+        "id": "file_transfer.refine.03e6afa379",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(value) => value === value.split(/[\\\\/]/).pop() &&\n    !Array.from(value).some((char) => char.charCodeAt(0) < 32)"
+      }
+    ],
+    "git-history-skills.ts": [
+      {
+        "id": "git_history_skills.refine.3daed36af8",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 14,
+        "source": "(value) => value.occurrences <= value.sample"
+      }
+    ],
+    "git-replay.ts": [
+      {
+        "id": "git_replay.refine.35f6d03381",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 13,
+        "source": "(value) => !!value.trim() && !/[\\r\\n]/.test(value) && !value.includes(\"\\0\")"
+      },
+      {
+        "id": "git_replay.refine.f3a97a8d1b",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 13,
+        "source": "(value) => !value.includes(\"\\0\")"
+      }
+    ],
+    "git-tools.ts": [
+      {
+        "id": "git_tools.refine.06740d2b47",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => {\n    if (value.action !== \"tagPublish\") {\n        let eligibility = \"ready\";\n        if (value.remoteOid === null)\n            eligibility =\n                value.action === \"remoteTagDelete\" ? \"remote-tag-absent\" : \"remote-branch-absent\";\n        return (value.ref.startsWith(value.action === \"remoteTagDelete\" ? \"refs/tags/\" : \"refs/heads/\") &&\n            value.localOid === null &&\n            value.eligibility === eligibility);\n    }\n    if (!value.ref.startsWith(\"refs/tags/\") || value.localOid === null)\n        return false;\n    if (value.remoteOid === null)\n        return value.eligibility === \"ready\";\n    return (value.eligibility ===\n        (value.remoteOid === value.localOid ? \"already-published\" : \"remote-tag-exists\"));\n}"
+      },
+      {
+        "id": "git_tools.refine.0838d553e0",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(fact) => (fact.attribute === \"lfs\") === (fact.reported === \"lfs\")"
+      },
+      {
+        "id": "git_tools.refine.0c5f1a4830",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => {\n    if (value.effect === \"deleted\")\n        return ((value.action === \"remoteBranchDelete\" || value.action === \"remoteTagDelete\") &&\n            value.ref.startsWith(value.action === \"remoteTagDelete\" ? \"refs/tags/\" : \"refs/heads/\") &&\n            value.localOid === null &&\n            value.selectedRemoteOid !== null &&\n            value.remoteOid === null);\n    return (value.action === \"tagPublish\" &&\n        value.ref.startsWith(\"refs/tags/\") &&\n        value.localOid !== null &&\n        value.remoteOid === value.localOid &&\n        (value.effect === \"published\"\n            ? value.selectedRemoteOid === null\n            : value.selectedRemoteOid === value.localOid));\n}"
+      },
+      {
+        "id": "git_tools.refine.179c838559",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(page) => page.totalCount >= page.rows.length &&\n    new Set(page.rows.map((row) => row.workspaceId)).size === page.rows.length"
+      },
+      {
+        "id": "git_tools.refine.189fafb7f1",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 7,
+        "source": "(items) => new Set(items.map((item) => item.key[4])).size === items.length"
+      },
+      {
+        "id": "git_tools.refine.24462e9459",
+        "kind": "refine",
+        "instances": 2,
+        "schemasBlocked": 5,
+        "source": "(s) => !s.includes(\"\\0\")"
+      },
+      {
+        "id": "git_tools.refine.257a0e2d10",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(fact) => fact.kind !== \"file\" ||\n    (lfsPointerFitsBytes(fact) &&\n        (fact.hashStatus === \"complete\"\n            ? fact.completeSha256 !== null &&\n                Number(fact.byteLength) <= 32 * 1024 * 1024 &&\n                (fact.byteLength !== \"0\" ||\n                    (fact.completeSha256 === emptyLfsSha256 && fact.pointer.kind === \"empty\"))\n            : fact.completeSha256 === null))"
+      },
+      {
+        "id": "git_tools.refine.3002540b83",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(row) => !row.missing || row.dirty === null"
+      },
+      {
+        "id": "git_tools.refine.3249d4c156",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(page) => new Set(page.rows.map((row) => row.path)).size === page.rows.length &&\n    page.rows.reduce((sum, row) => sum +\n        (row.working.kind === \"file\" && row.working.hashStatus === \"complete\"\n            ? Number(row.working.byteLength)\n            : 0), 0) <=\n        64 * 1024 * 1024"
+      },
+      {
+        "id": "git_tools.refine.32ee5765e8",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 24,
+        "source": "(ref) => ref.startsWith(\"refs/heads/\")"
+      },
+      {
+        "id": "git_tools.refine.36f12741db",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(page) => page.revision !== null || page.entries.length === 0"
+      },
+      {
+        "id": "git_tools.refine.3798d2a9f6",
+        "kind": "refine",
+        "instances": 4,
+        "schemasBlocked": 8,
+        "source": "(page) => (page.status === \"unknown\") === (page.revision === null)"
+      },
+      {
+        "id": "git_tools.refine.3bcc14e05a",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(result) => result.ref !== result.baseRef"
+      },
+      {
+        "id": "git_tools.refine.3bde953022",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(page) => (page.coverage === \"complete\"\n    ? page.stoppedBy === \"end\" && page.nextCursor === undefined\n    : page.stoppedBy !== \"end\") &&\n    page.scannedCount >= page.entries.length &&\n    new Set(page.entries.map((entry) => entry.candidateId)).size === page.entries.length"
+      },
+      {
+        "id": "git_tools.refine.3d09597f70",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(page) => (page.status === \"unknown\") === (page.revision === null) &&\n    (page.eligibility !== \"ready\" ||\n        (page.remoteOid !== null &&\n            page.baseOid !== null &&\n            page.ref !== page.baseRef &&\n            page.status === \"unprotected\" &&\n            page.revision !== null))"
+      },
+      {
+        "id": "git_tools.refine.473f492c04",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(s) => !hasControlCharacters(s)"
+      },
+      {
+        "id": "git_tools.refine.4978241447",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 20,
+        "source": "(p) => !p.startsWith(\"/\") &&\n    !p.startsWith(\"\\\\\") &&\n    !/^[A-Za-z]:/.test(p) &&\n    !hasControlCharacters(p) &&\n    !p.includes(\"\\\\\") &&\n    !p.split(\"/\").some((s) => s === \"..\" || s === \".\" || s.toLowerCase() === \".git\" || s === \"\")"
+      },
+      {
+        "id": "git_tools.refine.4984d4a94a",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 7,
+        "source": "(protection) => protection.status === \"unknown\"\n    ? protection.source === null && protection.revision === null\n    : protection.source !== null && protection.revision !== null"
+      },
+      {
+        "id": "git_tools.refine.516e7cd804",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(diff) => diff.basis.toOid !== null &&\n    (diff.side !== \"working\" || diff.basis.toOid === diff.oid) &&\n    diff.basis.comparison === (diff.side === \"untracked\" ? \"root\" : \"parent\") &&\n    (!diff.file ||\n        (diff.file.path === diff.path &&\n            (diff.file.oldPath === undefined || diff.file.oldPath === diff.originalPath)))"
+      },
+      {
+        "id": "git_tools.refine.538cbb6c8d",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(page) => page.totalObserved >= page.entries.length &&\n    new Set(page.entries.map((entry) => entry.entryId)).size === page.entries.length &&\n    new Set(page.entries.map((entry) => entry.selector)).size === page.entries.length &&\n    page.entries.every((entry) => entry.selector.startsWith(page.ref + \"@{\") &&\n        /^\\d+\\}$/.test(entry.selector.slice((page.ref + \"@{\").length)))"
+      },
+      {
+        "id": "git_tools.refine.589bfd7fe1",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 7,
+        "source": "(value) => value.length < 19 || value <= \"9223372036854775807\""
+      },
+      {
+        "id": "git_tools.refine.5ae353caee",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 11,
+        "source": "(subject) => {\n    if (hasControlCharacters(subject) || subject.includes(String.fromCharCode(127)))\n        return false;\n    for (const raw of subject.match(/[a-z][a-z0-9+.-]*:\\/\\/[^\\s]+/gi) ?? []) {\n        try {\n            const url = new URL(raw);\n            if (url.username || url.password || url.search || url.hash)\n                return false;\n        }\n        catch {\n            return false;\n        }\n    }\n    return true;\n}"
+      },
+      {
+        "id": "git_tools.refine.65774b79d3",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 13,
+        "source": "(value) => !/[\\s<>:/\\\\]/.test(value)"
+      },
+      {
+        "id": "git_tools.refine.70923d98b8",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 7,
+        "source": "(row) => {\n    const stages = new Set(row.index.map((entry) => entry.stage));\n    return (stages.size === row.index.length &&\n        (!stages.has(0) || stages.size === 1) &&\n        (row.name !== null || (row.configuredBranch === null && row.updateMode === null)) &&\n        row.indexConflicted === row.index.some((entry) => entry.stage !== 0) &&\n        (row.checkout === \"present\"\n            ? row.dirty !== null\n            : row.dirty === null && row.currentOid === null));\n}"
+      },
+      {
+        "id": "git_tools.refine.730502f813",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 11,
+        "source": "(ref) => !ref.startsWith(\"refs/tags/\")"
+      },
+      {
+        "id": "git_tools.refine.76de293276",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(paths) => new Set(paths).size === paths.length"
+      },
+      {
+        "id": "git_tools.refine.772fc30011",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(fact) => fact.kind !== \"blob\" || lfsPointerFitsBytes(fact)"
+      },
+      {
+        "id": "git_tools.refine.795b0887e1",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(page) => page.totalCount >= page.rows.length &&\n    new Set(page.rows.map((row) => row.moduleId)).size === page.rows.length &&\n    new Set(page.rows.map((row) => row.path)).size === page.rows.length"
+      },
+      {
+        "id": "git_tools.refine.7e649b9b11",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 14,
+        "source": "(value) => !!value.trim() && !/[\\p{Cc}\\p{Cs}\\p{Zl}\\p{Zp}]/u.test(value)"
+      },
+      {
+        "id": "git_tools.refine.851bf937c8",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(s) => !s.includes(\"\\r\") && !s.includes(\"\\n\") && !s.includes(\"\\0\") && !!s.trim()"
+      },
+      {
+        "id": "git_tools.refine.98b3eb869f",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 7,
+        "source": "(value) => value.length > 0"
+      },
+      {
+        "id": "git_tools.refine.9917a8b4e1",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 13,
+        "source": "(value) => !/[<>]|:\\/\\/|[^\\s:]+:[^\\s@]+@/.test(value)"
+      },
+      {
+        "id": "git_tools.refine.a76580ac29",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(page) => page.totalCount >= page.rows.length &&\n    new Set(page.rows.map((row) => row.ref)).size === page.rows.length &&\n    (page.base.oid !== null || page.rows.every((row) => row.comparison === null))"
+      },
+      {
+        "id": "git_tools.refine.aef3241348",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 40,
+        "source": "(ref) => /^(?:refs\\/heads\\/|refs\\/remotes\\/|refs\\/tags\\/)/.test(ref) &&\n    !Array.from(ref).some((character) => character.charCodeAt(0) <= 32 ||\n        character.charCodeAt(0) === 127 ||\n        forbiddenFullRefCharacters.has(character)) &&\n    !ref.includes(\"..\") &&\n    !ref.includes(\"@{\") &&\n    !ref.includes(\"//\") &&\n    !ref.endsWith(\"/\") &&\n    !ref.endsWith(\".\") &&\n    !ref.split(\"/\").some((part) => part.startsWith(\".\") || part.endsWith(\".lock\"))"
+      },
+      {
+        "id": "git_tools.refine.b2420a7ff5",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 13,
+        "source": "(s) => !s.includes(\"..\") &&\n    !s.includes(\"//\") &&\n    !s.endsWith(\"/\") &&\n    !s.endsWith(\".\") &&\n    !s.split(\"/\").some((part) => part.startsWith(\".\") || part.endsWith(\".lock\"))"
+      },
+      {
+        "id": "git_tools.refine.b373d42c10",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => !hasControlCharacters(value)"
+      },
+      {
+        "id": "git_tools.refine.b47571475b",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "function lfsContentMatches(row) {\n    if (row.content === \"unverified\")\n        return true;\n    if (row.content === \"hydrated\")\n        return lfsHydrationMatches(row);\n    if (row.content === \"missing\")\n        return row.attributes.index.attribute === \"lfs\" && row.working.kind === \"absent\";\n    const hasPointer = (row.index.kind === \"blob\" && row.index.pointer.kind === \"pointer\") ||\n        (row.working.kind === \"file\" && row.working.pointer.kind === \"pointer\");\n    if (row.content === \"ordinary\" || row.content === \"pointer-like\")\n        return (row.attributes.index.attribute === \"other\" &&\n            (row.content === \"pointer-like\" ? hasPointer : !hasPointer));\n    if (row.attributes.index.attribute !== \"lfs\" ||\n        row.index.kind !== \"blob\" ||\n        row.working.kind !== \"file\")\n        return false;\n    if (row.content === \"pointer\")\n        return lfsPointersMatch(row.index.pointer, row.working.pointer);\n    return lfsModifiedMatches(row);\n}"
+      },
+      {
+        "id": "git_tools.refine.b95ef2bf04",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(indices) => new Set(indices).size === indices.length"
+      },
+      {
+        "id": "git_tools.refine.cd776ad5a8",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 13,
+        "source": "(value) => GitToolsFullRefSchema.safeParse(`refs/heads/${value}`).success"
+      },
+      {
+        "id": "git_tools.refine.cdbbbc13dc",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 4,
+        "source": "(page) => page.revision !== null"
+      },
+      {
+        "id": "git_tools.refine.d2382325c7",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(s) => {\n    try {\n        const u = new URL(s);\n        return ([\"https:\", \"ssh:\"].includes(u.protocol) &&\n            !u.password &&\n            (u.protocol !== \"https:\" || !u.username) &&\n            !u.search &&\n            !u.hash);\n    }\n    catch {\n        return /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[A-Za-z0-9._/-]+$/.test(s) && !s.includes(\"..\");\n    }\n}"
+      },
+      {
+        "id": "git_tools.refine.d459341727",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 18,
+        "source": "(ref) => ref.startsWith(\"refs/tags/\")"
+      },
+      {
+        "id": "git_tools.refine.d6ae3b1220",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(page) => new Set(page.rows.map((row) => row.key)).size === 5 &&\n    (page.worktreeStatus === \"enabled\"\n        ? page.worktreeIncludes !== null && page.rows.every((row) => row.worktree !== null)\n        : page.worktreeIncludes === null && page.rows.every((row) => row.worktree === null))"
+      },
+      {
+        "id": "git_tools.refine.ecfdfaa195",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(basis) => basis.comparison === \"root\"\n    ? basis.fromOid === null\n    : basis.fromOid !== null && basis.toOid !== null"
+      },
+      {
+        "id": "git_tools.refine.f2af686408",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 11,
+        "source": "(entries) => new Set(entries.map((entry) => entry.ref)).size === entries.length"
+      },
+      {
+        "id": "git_tools.refine.f3fe447669",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(result) => result.membership.kind !== \"absent\""
+      },
+      {
+        "id": "git_tools.super_refine.6642d19f07",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(row, context) => {\n    const prefixes = { local: \"refs/heads/\", remote: \"refs/remotes/\", tag: \"refs/tags/\" };\n    const prefix = prefixes[row.kind];\n    if (!row.ref.startsWith(prefix))\n        context.addIssue({ code: \"custom\", message: \"Ref kind must match namespace\" });\n    if (row.objectType === \"commit\" && row.commitOid !== row.oid)\n        context.addIssue({ code: \"custom\", message: \"Commit identity is inconsistent\" });\n    if ((row.objectType === \"tree\" || row.objectType === \"blob\") && row.commitOid !== null)\n        context.addIssue({\n            code: \"custom\",\n            message: \"Noncommit object cannot supply a commit identity\",\n        });\n    if ((row.commitOid === null && row.comparison !== null) ||\n        (row.kind !== \"local\" && row.upstream !== null))\n        context.addIssue({ code: \"custom\", message: \"Unavailable or inapplicable ref facts\" });\n    if (row.upstream &&\n        (row.upstream.status === \"missing\"\n            ? row.upstream.oid !== null || row.upstream.ahead !== null || row.upstream.behind !== null\n            : row.upstream.oid === null || row.upstream.ahead === null || row.upstream.behind === null))\n        context.addIssue({ code: \"custom\", message: \"Upstream resolution facts are inconsistent\" });\n}"
+      },
+      {
+        "id": "git_tools.super_refine.f587aaf214",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(details, context) => {\n    const { parents } = details;\n    if (parents.workingOid !== details.oid)\n        context.addIssue({\n            code: \"custom\",\n            message: \"Working identity must match selected stash\",\n            path: [\"parents\", \"workingOid\"],\n        });\n    const sides = new Set(details.components.map((component) => component.side));\n    if (sides.size !== 3)\n        context.addIssue({\n            code: \"custom\",\n            message: \"Each stash component must occur once\",\n            path: [\"components\"],\n        });\n    details.components.forEach((component, index) => {\n        const untracked = component.side === \"untracked\";\n        const trackedFromOid = component.side === \"index\" ? parents.baseOid : parents.indexOid;\n        const trackedToOid = component.side === \"index\" ? parents.indexOid : parents.workingOid;\n        const fromOid = untracked ? null : trackedFromOid;\n        const toOid = untracked ? parents.untrackedOid : trackedToOid;\n        const absent = untracked && parents.untrackedOid === null;\n        if (component.basis.fromOid !== fromOid ||\n            component.basis.toOid !== toOid ||\n            component.basis.comparison !== (untracked ? \"root\" : \"parent\") ||\n            component.presence !== (absent ? \"absent\" : \"present\") ||\n            (absent && component.files.length !== 0))\n            context.addIssue({\n                code: \"custom\",\n                message: \"Stash component basis or presence is inconsistent\",\n                path: [\"components\", index],\n            });\n    });\n}"
+      }
+    ],
+    "harness-experiments.ts": [
+      {
+        "id": "harness_experiments.refine.7f41069167",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 4,
+        "source": "(request) => !request.harness || request.selectionVersion === 2"
+      }
+    ],
+    "host-config.ts": [
+      {
+        "id": "host_config.refine.a211bb3140",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 13,
+        "source": "(value) => {\n    if (!/^(?:0|[1-9]\\d{0,2})(?:\\.(?:0|[1-9]\\d{0,2})){3}$/.test(value))\n        return false;\n    const octets = value.split(\".\").map(Number);\n    return (octets.every((part) => part <= 255) &&\n        (octets[0] === 10 ||\n            (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) ||\n            (octets[0] === 192 && octets[1] === 168)));\n}"
+      }
+    ],
+    "host-directory.ts": [
+      {
+        "id": "host_directory.refine.02cfe0bb95",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(value) => Number.isFinite(Date.parse(value))"
+      },
+      {
+        "id": "host_directory.refine.1b4516b20a",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => value.code === statusCode[value.phase] &&\n    new Set(value.entries.map((entry) => JSON.stringify([entry.offer.serverId, entry.offer.daemonPublicKeyB64]))).size === value.entries.length &&\n    (value.userId !== null || value.entries.length === 0) &&\n    (![\"unconfigured\", \"signed-out\"].includes(value.phase) ||\n        (value.userId === null && value.entries.length === 0)) &&\n    (![\"idle\", \"loading\", \"available\"].includes(value.phase) || value.userId !== null)"
+      },
+      {
+        "id": "host_directory.refine.235eb96e2d",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => value.context.hostId === value.offer.serverId &&\n    value.context.daemonPublicKeyB64 === value.offer.daemonPublicKeyB64 &&\n    Date.parse(value.expiresAt) <= Date.parse(value.proofExpiresAt)"
+      },
+      {
+        "id": "host_directory.refine.45fb9d8759",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => new Set(value.entries.map((entry) => JSON.stringify([entry.offer.serverId, entry.offer.daemonPublicKeyB64]))).size === value.entries.length"
+      },
+      {
+        "id": "host_directory.refine.52b6e89e95",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => value.context.hostId === value.offer.serverId &&\n    value.context.daemonPublicKeyB64 === value.offer.daemonPublicKeyB64"
+      },
+      {
+        "id": "host_directory.refine.b373d42c10",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(value) => !hasControlCharacters(value)"
+      }
+    ],
+    "host-settings.ts": [
+      {
+        "id": "host_settings.super_refine.eaad60d79e",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 17,
+        "source": "(profile, context) => {\n    const required = profile.target === \"project\" ? \"{project}\" : \"{file}\";\n    if (!profile.arguments.includes(required))\n        context.addIssue({\n            code: \"custom\",\n            message: \"Include the target placeholder as a separate argument\",\n        });\n    if (profile.arguments.some((argument) => argument.includes(\"\\0\") ||\n        (/[{}]/.test(argument) && argument !== \"{project}\" && argument !== \"{file}\") ||\n        (profile.target === \"project\" && argument === \"{file}\")))\n        context.addIssue({ code: \"custom\", message: \"Use only exact project or file placeholders\" });\n}"
+      }
+    ],
+    "image-consent.ts": [
+      {
+        "id": "image_consent.refine.43fddbced1",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 10,
+        "source": "(images) => images.reduce((total, image) => total + image.byteSize, 0) <= 12 * 1024 * 1024"
+      },
+      {
+        "id": "image_consent.refine.f53dcadf23",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 7,
+        "source": "(value) => {\n        try {\n            const url = new URL(value);\n            return ([\"http:\", \"https:\"].includes(url.protocol) &&\n                url.origin === value &&\n                !url.username &&\n                !url.password);\n        }\n        catch {\n            return false;\n        }\n    }"
+      }
+    ],
+    "local-publish.ts": [
+      {
+        "id": "local_publish.refine.f3a97a8d1b",
+        "kind": "refine",
+        "instances": 5,
+        "schemasBlocked": 17,
+        "source": "(value) => !value.includes(\"\\0\")"
+      }
+    ],
+    "managed-voice-daily.ts": [
+      {
+        "id": "managed_voice_daily.refine.2538c66c45",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => value.allowed === value.remainingMs > 0"
+      }
+    ],
+    "managed-voice.ts": [
+      {
+        "id": "managed_voice.refine.3d304dec83",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => value.usage === null\n    ? value.code !== \"ready\" && value.code !== \"VOICE_QUOTA_EXHAUSTED\"\n    : value.code === (value.usage.allowed ? \"ready\" : \"VOICE_QUOTA_EXHAUSTED\")"
+      },
+      {
+        "id": "managed_voice.refine.7cf2aae1bb",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value) => value.tier === \"pro\"\n    ? value.remainingMs === null && value.allowed\n    : value.remainingMs !== null && value.allowed === value.remainingMs > 0"
+      },
+      {
+        "id": "managed_voice.refine.afd1d179de",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value) => ManagedVoiceUsageSchema.safeParse({\n    tier: value.tier,\n    remainingMs: value.remainingMs,\n    resetAt: value.resetAt,\n    expiresAt: value.expiresAt,\n    maxAudioMs: value.maxAudioMs,\n    allowed: value.allowed,\n}).success"
+      }
+    ],
+    "manager-peer-evidence.ts": [
+      {
+        "id": "manager_peer_evidence.refine.d2f3283503",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(ids) => new Set(ids).size === ids.length"
+      }
+    ],
+    "manager-peer-execution.ts": [
+      {
+        "id": "manager_peer_execution.refine.9322852adf",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(ids) => ids.length > 0"
+      },
+      {
+        "id": "manager_peer_execution.refine.d2f3283503",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(ids) => new Set(ids).size === ids.length"
+      }
+    ],
+    "manager-peer-wire.ts": [
+      {
+        "id": "manager_peer_wire.refine.177b403c2f",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(payload) => [\"acceptSubgraph\", \"resumeSubgraph\", \"applyExecutionPlan\", \"retireDelegation\"].includes(payload.operation) &&\n        payload.execution !== undefined &&\n        \"packetDigest\" in payload &&\n        payload.packetDigest !== undefined"
+      },
+      {
+        "id": "manager_peer_wire.refine.3b2bd9d6b4",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(payload) => payload.operation === \"acceptReview\" || payload.operation === \"resumeReview\""
+      }
+    ],
+    "manager-peer.ts": [
+      {
+        "id": "manager_peer.refine.63074467b2",
+        "kind": "refine",
+        "instances": 2,
+        "schemasBlocked": 25,
+        "source": "(value) => value.sourceHostId !== value.targetHostId"
+      },
+      {
+        "id": "manager_peer.refine.7d8d5c526a",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value) => (value.state === \"completed\") === (value.evidence !== undefined)"
+      },
+      {
+        "id": "manager_peer.refine.9322852adf",
+        "kind": "refine",
+        "instances": 2,
+        "schemasBlocked": 4,
+        "source": "(ids) => ids.length > 0"
+      },
+      {
+        "id": "manager_peer.refine.aded8143ad",
+        "kind": "refine",
+        "instances": 3,
+        "schemasBlocked": 4,
+        "source": "(ids) => ids.length > 0 && ids.length <= 12"
+      },
+      {
+        "id": "manager_peer.refine.b835556e15",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value) => value.expiresAt - value.issuedAt === MANAGER_PEER_CHALLENGE_MS"
+      },
+      {
+        "id": "manager_peer.refine.cc79f90c17",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 4,
+        "source": "(payload) => {\n    if (payload.operation !== \"acceptSubgraph\" && payload.operation !== \"resumeSubgraph\")\n        return true;\n    return (payload.execution === undefined) === (payload.packetDigest === undefined);\n}"
+      },
+      {
+        "id": "manager_peer.refine.d2f3283503",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 4,
+        "source": "(ids) => new Set(ids).size === ids.length"
+      },
+      {
+        "id": "manager_peer.refine.fadcd7a255",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 13,
+        "source": "(task) => task.approved.proposalRevision === task.proposal.revision &&\n    task.approved.proposalDigest === task.proposal.digest"
+      }
+    ],
+    "manager.ts": [
+      {
+        "id": "manager.refine.663054d431",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 37,
+        "source": "(value) => !/^(?:[a-z]:|[\\\\/])/i.test(value) &&\n    !value.includes(\"\\0\") &&\n    !value.replace(/\\\\/g, \"/\").split(\"/\").includes(\"..\")"
+      },
+      {
+        "id": "manager.refine.8c694ee754",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 34,
+        "source": "(value) => {\n            try {\n                const url = new URL(value);\n                return url.protocol === \"https:\" && !url.username && !url.password;\n            }\n            catch {\n                return false;\n            }\n        }"
+      }
+    ],
+    "messages.ts": [
+      {
+        "id": "messages.refine.dd7059d33b",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => value.comparisonBaseRef === undefined || value.mode === \"base\""
+      },
+      {
+        "id": "messages.transform.0dd6caa26f",
+        "kind": "transform",
+        "instances": 2,
+        "schemasBlocked": 1,
+        "source": "(value) => {\n    if (typeof value !== \"string\") {\n        return null;\n    }\n    const trimmed = value.trim();\n    return trimmed.length > 0 ? trimmed : null;\n}"
+      },
+      {
+        "id": "messages.transform.3e6937b660",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => {\n    if (!value || typeof value !== \"object\" || Array.isArray(value)) {\n        return value;\n    }\n    const item = value;\n    if (item.kind === \"review\" || item.kind === \"comment\") {\n        return item;\n    }\n    return { ...item, kind: \"comment\" };\n}"
+      },
+      {
+        "id": "messages.transform.5a8e7712f3",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 18,
+        "source": "({ contextKind, chatHistorySource, ...attachment }) => ({\n    ...attachment,\n    ...(contextKind === \"chat_history\"\n        ? { contextKind, ...(chatHistorySource ? { chatHistorySource } : {}) }\n        : {}),\n})"
+      },
+      {
+        "id": "messages.transform.6b5e4074cb",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => {\n    const parsed = HostPlatformSchema.safeParse(value);\n    return parsed.success ? parsed.data : null;\n}"
+      },
+      {
+        "id": "messages.transform.97112aa492",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 14,
+        "source": "(value) => value ?? null"
+      },
+      {
+        "id": "messages.transform.a0e4788433",
+        "kind": "transform",
+        "instances": 2,
+        "schemasBlocked": 22,
+        "source": "(value) => ({ ...value, worktreeRoot: value.worktreeRoot ?? value.cwd })"
+      },
+      {
+        "id": "messages.transform.af76e991b5",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 10,
+        "source": "function normalizeAgentAttachments(input) {\n    if (!Array.isArray(input)) {\n        return [];\n    }\n    const normalized = [];\n    for (const item of input) {\n        const parsed = AgentAttachmentSchema.safeParse(item);\n        if (parsed.success) {\n            normalized.push(parsed.data);\n        }\n    }\n    return normalized;\n}"
+      },
+      {
+        "id": "messages.transform.baa5afc8ab",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 14,
+        "source": "(workspace) => ({\n    ...workspace,\n    workspaceDirectory: workspace.workspaceDirectory ?? workspace.projectRootPath,\n})"
+      },
+      {
+        "id": "messages.transform.c9e215dc1f",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(payload) => ({\n    ...payload,\n    hostname: payload.hostname ?? null,\n    version: payload.version ?? null,\n})"
+      },
+      {
+        "id": "messages.transform.e1f64c7730",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 4,
+        "source": "(value) => {\n    if (!value || typeof value !== \"object\" || Array.isArray(value)) {\n        return { kind: \"unknown\", message: \"\" };\n    }\n    const error = value;\n    if (error.kind === \"not_found\" || error.kind === \"forbidden\" || error.kind === \"unknown\") {\n        return error;\n    }\n    return { ...error, kind: \"unknown\" };\n}"
+      },
+      {
+        "id": "messages.transform.e26e7c607b",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => {\n    if (value === undefined) {\n        return undefined;\n    }\n    const parsed = ServerCapabilitiesSchema.safeParse(value);\n    if (!parsed.success) {\n        return undefined;\n    }\n    return parsed.data;\n}"
+      },
+      {
+        "id": "messages.transform.ebff79d409",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 21,
+        "source": "(value) => ({ ...value, worktreeRoot: null })"
+      },
+      {
+        "id": "messages.unsupported.cf432065b7",
+        "kind": "unsupported",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "schema type date"
+      }
+    ],
+    "native-artifact-export.ts": [
+      {
+        "id": "native_artifact_export.refine.2ab0da6505",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 9,
+        "source": "(value) => Array.from(value).every((character) => {\n    const code = character.codePointAt(0);\n    return code >= 32 && code !== 127 && character !== \"/\" && character !== \"\\\\\";\n})"
+      }
+    ],
+    "native-browser-lan.ts": [
+      {
+        "id": "native_browser_lan.refine.5e4bee1b00",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => Array.from(value).every((character) => {\n    const code = character.charCodeAt(0);\n    return code >= 32 && code !== 127;\n})"
+      },
+      {
+        "id": "native_browser_lan.transform.22426b96ac",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => {\n    const [, deviceId = \"\", window = \"\", signature = \"\"] = value.split(\".\");\n    return { deviceId, window: Number(window), signature };\n}"
+      }
+    ],
+    "native-preview-control.ts": [
+      {
+        "id": "native_preview_control.refine.169e3deb4a",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(value) => !value.includes(\"\\\\\") &&\n            Array.from(value).every((character) => character.charCodeAt(0) >= 32 && character.charCodeAt(0) !== 127) &&\n            !/^(?:\\/|[A-Za-z]:)/u.test(value) &&\n            value.split(\"/\").every((part) => part !== \"\" && part !== \".\" && part !== \"..\")"
+      },
+      {
+        "id": "native_preview_control.refine.395195fe60",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(value) => new TextEncoder().encode(JSON.stringify(value)).byteLength <=\n    NATIVE_BUILD_DIAGNOSTICS_MAX_BYTES"
+      },
+      {
+        "id": "native_preview_control.refine.dab238c7db",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 9,
+        "source": "(value) => new TextEncoder().encode(JSON.stringify(value)).byteLength <= 16 * 1024"
+      },
+      {
+        "id": "native_preview_control.refine.f863ee326b",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(value) => new TextEncoder().encode(JSON.stringify(value)).byteLength <= 32 * 1024"
+      }
+    ],
+    "native-preview-video.ts": [
+      {
+        "id": "native_preview_video.refine.ffcee07d91",
+        "kind": "refine",
+        "instances": 3,
+        "schemasBlocked": 7,
+        "source": "(value) => value.width * value.height <= 4000000"
+      }
+    ],
+    "native-review.ts": [
+      {
+        "id": "native_review.refine.0b7716cc23",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(value) => !value.includes(\"..\") &&\n            !value.includes(\"//\") &&\n            !value.endsWith(\"/\") &&\n            !value.endsWith(\".lock\")"
+      }
+    ],
+    "owner-overlay-offer.ts": [
+      {
+        "id": "owner_overlay_offer.refine.9a67c43443",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 11,
+        "source": "(value) => {\n    const octets = ipv4Octets(value);\n    if (!octets)\n        return false;\n    return (isSharedRangeOverlayAddress(value) ||\n        octets[0] === 10 ||\n        (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) ||\n        (octets[0] === 192 && octets[1] === 168));\n}"
+      }
+    ],
+    "owner-route.ts": [
+      {
+        "id": "owner_route.refine.a211bb3140",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 19,
+        "source": "(value) => {\n    if (!/^(?:0|[1-9]\\d{0,2})(?:\\.(?:0|[1-9]\\d{0,2})){3}$/.test(value))\n        return false;\n    const octets = value.split(\".\").map(Number);\n    return (octets.every((part) => part <= 255) &&\n        (octets[0] === 10 ||\n            (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) ||\n            (octets[0] === 192 && octets[1] === 168)));\n}"
+      }
+    ],
+    "paired-devices.ts": [
+      {
+        "id": "paired_devices.refine.a3c1c0137d",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(v) => v.owner !== undefined || v.preview !== undefined"
+      }
+    ],
+    "paseo-config-schema.ts": [
+      {
+        "id": "paseo_config_schema.refine.1fea2c1ba3",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 14,
+        "source": "(value) => {\n    if (!value.range)\n        return true;\n    const match = TCP_PORT_RANGE_PATTERN.exec(value.range);\n    if (!match)\n        return false;\n    const start = Number(match[1]);\n    const end = Number(match[2]);\n    return start >= 1 && end <= 65535 && start <= end;\n}"
+      },
+      {
+        "id": "paseo_config_schema.refine.f06e927e5c",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 14,
+        "source": "(value) => value.range !== undefined || value.portScript !== undefined"
+      },
+      {
+        "id": "paseo_config_schema.transform.b7cb60e8d7",
+        "kind": "transform",
+        "instances": 2,
+        "schemasBlocked": 2,
+        "source": "function normalizeLifecycleCommands(commands) {\n    if (typeof commands === \"string\") {\n        return commands.trim().length > 0 ? [commands] : [];\n    }\n    if (!Array.isArray(commands)) {\n        return [];\n    }\n    return commands.filter((command) => {\n        return typeof command === \"string\" && command.trim().length > 0;\n    });\n}"
+      }
+    ],
+    "preview-authentication.ts": [
+      {
+        "id": "preview_authentication.refine.7f06114751",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 3,
+        "source": "(value) => new Set(value.providers.map((p) => p.id)).size === value.providers.length"
+      },
+      {
+        "id": "preview_authentication.refine.c78b255ea9",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(value) => value.expiresAt >= value.issuedAt &&\n    value.expiresAt - value.issuedAt <= PREVIEW_AUTH_TIMEOUT_MS"
+      },
+      {
+        "id": "preview_authentication.refine.c8e34547f0",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 3,
+        "source": "function isPreviewAuthOrigin(value) {\n    try {\n        const url = new URL(value);\n        if (url.protocol !== \"https:\" ||\n            url.origin !== value ||\n            url.username ||\n            url.password ||\n            url.port)\n            return false;\n        const host = url.hostname.toLowerCase();\n        // Only DNS public origins are declared. No address literal, single-label,\n        // loopback or local-network name can nominate a host service to the browser.\n        return (host.includes(\".\") &&\n            !/^[\\d.]+$/.test(host) &&\n            !host.includes(\":\") &&\n            !/\\.(localhost|local|internal|lan|home|test)$/.test(host) &&\n            !host.endsWith(\".\") &&\n            /^[a-z0-9.-]+$/.test(host));\n    }\n    catch {\n        return false;\n    }\n}"
+      },
+      {
+        "id": "preview_authentication.refine.e826c9e2f5",
+        "kind": "refine",
+        "instances": 2,
+        "schemasBlocked": 11,
+        "source": "function isPreviewAuthPath(value) {\n    if (!value.startsWith(\"/\") || value.startsWith(\"//\") || value.length > 512)\n        return false;\n    if (hasUnsafePathCharacter(value))\n        return false;\n    try {\n        const decoded = decodeURIComponent(value);\n        if (hasUnsafePathCharacter(decoded) || decoded.startsWith(\"//\"))\n            return false;\n        if (decoded.split(\"/\").some((part) => part === \".\" || part === \"..\"))\n            return false;\n        return new URL(value, \"https://preview.invalid\").pathname === value;\n    }\n    catch {\n        return false;\n    }\n}"
+      }
+    ],
+    "preview-navigation.ts": [
+      {
+        "id": "preview_navigation.refine.47ab8fedbc",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 11,
+        "source": "function isNavigablePath(value) {\n    if (!value.startsWith(\"/\") || value.startsWith(\"//\"))\n        return false;\n    return Array.from(value.slice(1)).every((character) => {\n        const code = character.charCodeAt(0);\n        return code > 0x20 && code !== 0x7f && character !== \"\\\\\";\n    });\n}"
+      }
+    ],
+    "project-memory.ts": [
+      {
+        "id": "project_memory.refine.dec0ed2862",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "function isKnowledgePath(path) {\n    return (path.length > 0 &&\n        path.length <= 500 &&\n        !/[\\\\:]/.test(path) &&\n        !Array.from(path).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127) &&\n        path\n            .split(\"/\")\n            .every((part) => !!part &&\n            part !== \".\" &&\n            part !== \"..\" &&\n            !part.startsWith(\".\") &&\n            ![\"node_modules\", \"dist\", \"build\", \"coverage\"].includes(part.toLowerCase()) &&\n            !/(?:secret|credential|password|private[-_.]?key)/i.test(part)) &&\n        /\\.(?:md|mdx|txt|json|yaml|yml|toml)$/i.test(path));\n}"
+      },
+      {
+        "id": "project_memory.super_refine.abd6f34468",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(brief, context) => {\n    if (new Set(brief.decisions.map((d) => d.id)).size !== brief.decisions.length ||\n        new Set(brief.documents).size !== brief.documents.length)\n        context.addIssue({ code: \"custom\", message: \"Duplicate entries\" });\n}"
+      }
+    ],
+    "project-review.ts": [
+      {
+        "id": "project_review.refine.32c6c503d2",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 14,
+        "source": "(value) => !!value &&\n    !/[\\\\:]/.test(value) &&\n    !Array.from(value).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127) &&\n    value\n        .split(\"/\")\n        .every((part) => !!part &&\n        part !== \".\" &&\n        part !== \"..\" &&\n        !part.startsWith(\".\") &&\n        !/^(?:node_modules|dist|build|coverage|output|vendor)$/i.test(part) &&\n        !/(?:secret|credential|password|private[-_.]?key)/i.test(part)) &&\n    /\\.(?:md|mdx|txt|json|ya?ml|toml)$/i.test(value)"
+      },
+      {
+        "id": "project_review.super_refine.8dd600014e",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 11,
+        "source": "(doc, ctx) => {\n    if (new Set(doc.presets.map((preset) => preset.id)).size !== doc.presets.length)\n        ctx.addIssue({ code: \"custom\", message: \"Duplicate preset IDs\" });\n}"
+      },
+      {
+        "id": "project_review.super_refine.f5f6ff9872",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 12,
+        "source": "(preset, ctx) => {\n    const unique = (values) => new Set(values).size === values.length;\n    if (!unique(preset.instructionFiles) ||\n        !unique(preset.documents) ||\n        !unique(preset.decisions) ||\n        !unique(preset.checks.map((check) => check.kind)))\n        ctx.addIssue({ code: \"custom\", message: \"Duplicate references\" });\n}"
+      }
+    ],
+    "provider-config.ts": [
+      {
+        "id": "provider_config.super_refine.143c8cddaf",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(providers, ctx) => {\n    for (const providerId of Object.keys(providers)) {\n        const parsedProviderId = AgentProviderSchema.safeParse(providerId);\n        if (!parsedProviderId.success) {\n            ctx.addIssue({\n                code: z.ZodIssueCode.custom,\n                path: [providerId],\n                message: `Invalid agent provider \"${providerId}\".`,\n            });\n        }\n    }\n}"
+      },
+      {
+        "id": "provider_config.super_refine.f361b78259",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(providers, ctx) => {\n    const builtinProviderIdSet = new Set(BUILTIN_PROVIDER_IDS);\n    const validExtendsValues = new Set([...BUILTIN_PROVIDER_IDS, \"acp\", \"remote\"]);\n    for (const [providerId, provider] of Object.entries(providers)) {\n        if (!PROVIDER_ID_PATTERN.test(providerId)) {\n            ctx.addIssue({\n                code: z.ZodIssueCode.custom,\n                path: [providerId],\n                message: `Provider ID \"${providerId}\" must match ${PROVIDER_ID_PATTERN}.`,\n            });\n        }\n        const isBuiltinProvider = builtinProviderIdSet.has(providerId);\n        // Config loads before plugin registration. An entry without extends is an override;\n        // registry construction decides whether its provider exists. Configurable plugin IDs\n        // use this existing config alphabet; dots/underscores remain registration-only.\n        if (!isBuiltinProvider && provider.extends && !provider.label) {\n            ctx.addIssue({\n                code: z.ZodIssueCode.custom,\n                path: [providerId, \"label\"],\n                message: `Custom provider \"${providerId}\" must declare label.`,\n            });\n        }\n        if (provider.extends && !validExtendsValues.has(provider.extends)) {\n            ctx.addIssue({\n                code: z.ZodIssueCode.custom,\n                path: [providerId, \"extends\"],\n                message: `Provider \"${providerId}\" extends unknown provider \"${provider.extends}\".`,\n            });\n        }\n        const remoteBindings = [\n            ...(provider.remoteModel ? [provider.remoteModel] : []),\n            ...(provider.remoteModels ?? []),\n        ];\n        const hasRemoteBinding = remoteBindings.length > 0;\n        if ((provider.extends === \"remote\") !== hasRemoteBinding) {\n            ctx.addIssue({\n                code: z.ZodIssueCode.custom,\n                path: [providerId, \"remoteModel\"],\n                message: \"Remote providers require at least one remote model binding.\",\n            });\n        }\n        if (provider.remoteModel && provider.remoteModels) {\n            ctx.addIssue({\n                code: z.ZodIssueCode.custom,\n                path: [providerId, \"remoteModels\"],\n                message: \"Remote providers declare either one binding or a grouped list, not both.\",\n            });\n        }\n        for (const binding of remoteBindings) {\n            if (binding.provider.startsWith(\"remote-\")) {\n                ctx.addIssue({\n                    code: z.ZodIssueCode.custom,\n                    path: [providerId, \"remoteModel\"],\n                    message: \"Remote providers cannot forward another remote provider.\",\n                });\n            }\n        }\n        if (provider.extends === \"acp\" && !provider.command) {\n            ctx.addIssue({\n                code: z.ZodIssueCode.custom,\n                path: [providerId, \"command\"],\n                message: `Provider \"${providerId}\" extending \"acp\" must declare command.`,\n            });\n        }\n    }\n}"
+      }
+    ],
+    "provider-session-rpc.ts": [
+      {
+        "id": "provider_session_rpc.refine.fa4ef6f10c",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 7,
+        "source": "(value) => value.trim() === value &&\n    Array.from(value).every((character) => character.charCodeAt(0) > 31 && character.charCodeAt(0) !== 127)"
+      }
+    ],
+    "provider-setup.ts": [
+      {
+        "id": "provider_setup.refine.83cda3eebe",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => {\n        const url = new URL(value);\n        return url.protocol === \"https:\" && !url.username && !url.password;\n    }"
+      }
+    ],
+    "provider-workbench.ts": [
+      {
+        "id": "provider_workbench.refine.264118a5ed",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value) => !value.startsWith(\"/\") &&\n    !value.includes(\"\\\\\") &&\n    !value.includes(\":\") &&\n    !value.split(\"/\").some((part) => part === \"..\" || part === \".\" || !part) &&\n    !Array.from(value).some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)"
+      }
+    ],
+    "remote-access.ts": [
+      {
+        "id": "remote_access.transform.437f55a29f",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(value) => (typeof value === \"number\" && Number.isInteger(value) ? String(value) : value)"
+      }
+    ],
+    "remote-desktop.ts": [
+      {
+        "id": "remote_desktop.refine.51ccd8e6f2",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => !hasControlCharacters(value) &&\n        !/^[\\\\/]|^[A-Za-z]:/.test(value) &&\n        !value.split(/[\\\\/]/).some((part) => part === \"..\" || part === \".\" || part === \"\")"
+      },
+      {
+        "id": "remote_desktop.refine.b373d42c10",
+        "kind": "refine",
+        "instances": 2,
+        "schemasBlocked": 6,
+        "source": "(value) => !hasControlCharacters(value)"
+      }
+    ],
+    "remote-models.ts": [
+      {
+        "id": "remote_models.refine.274621f546",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 10,
+        "source": "(value) => withinJsonBound(value, 262144)"
+      },
+      {
+        "id": "remote_models.refine.87a52aeeab",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 9,
+        "source": "(value) => withinJsonBound(value, 524288)"
+      },
+      {
+        "id": "remote_models.refine.bd6d614c70",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 4,
+        "source": "(value) => Object.keys(value).length <= 64"
+      }
+    ],
+    "review-base.ts": [
+      {
+        "id": "review_base.refine.193a99a566",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 7,
+        "source": "(value) => value.startsWith(\"refs/heads/\") || value.startsWith(\"refs/remotes/\")"
+      }
+    ],
+    "safety-reporting.ts": [
+      {
+        "id": "safety_reporting.refine.02cfe0bb95",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => Number.isFinite(Date.parse(value))"
+      },
+      {
+        "id": "safety_reporting.refine.0ce3d156c9",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => value.excerpt.trim().length > 0 || value.comment.trim().length > 0"
+      },
+      {
+        "id": "safety_reporting.refine.0e6dbe860e",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value) => !/[\\t\\n]/.test(value)"
+      },
+      {
+        "id": "safety_reporting.refine.4420177d79",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 2,
+        "source": "(value) => value.trim().length > 0 && !/[\\t\\n]/.test(value)"
+      },
+      {
+        "id": "safety_reporting.refine.f1708c349f",
+        "kind": "refine",
+        "instances": 4,
+        "schemasBlocked": 3,
+        "source": "(value) => [...value].every((character) => {\n    const code = character.charCodeAt(0);\n    return code === 9 || code === 10 || (code >= 32 && !(code >= 127 && code <= 159));\n})"
+      }
+    ],
+    "schedule/types.ts": [
+      {
+        "id": "schedule_types.refine.02cfe0bb95",
+        "kind": "refine",
+        "instances": 2,
+        "schemasBlocked": 18,
+        "source": "(value) => Number.isFinite(Date.parse(value))"
+      }
+    ],
+    "setup-import.ts": [
+      {
+        "id": "setup_import.super_refine.3c769fc544",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(request, ctx) => {\n    const encoder = new TextEncoder();\n    let bytes = 0;\n    for (const file of request.files) {\n        const size = encoder.encode(file.content).length;\n        bytes += size;\n        if (size > 128 * 1024)\n            ctx.addIssue({ code: \"custom\", message: \"Import file is too large\" });\n    }\n    if (bytes > 512 * 1024)\n        ctx.addIssue({ code: \"custom\", message: \"Import package is too large\" });\n    if (request.targets && new Set(request.targets).size !== request.targets.length)\n        ctx.addIssue({ code: \"custom\", message: \"Import targets must be unique\" });\n}"
+      }
+    ],
+    "sidebar-sync.ts": [
+      {
+        "id": "sidebar_sync.refine.799e965d5e",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 9,
+        "source": "(value) => ![\"__proto__\", \"prototype\", \"constructor\"].includes(value)"
+      },
+      {
+        "id": "sidebar_sync.super_refine.31c9455c99",
+        "kind": "super_refine",
+        "instances": 1,
+        "schemasBlocked": 9,
+        "source": "(entries, context) => {\n    if (Object.keys(entries).length > SIDEBAR_SYNC_MAX_ENTRIES ||\n        new TextEncoder().encode(JSON.stringify(entries)).byteLength > SIDEBAR_SYNC_MAX_BYTES) {\n        context.addIssue({ code: \"custom\", message: \"SIDEBAR_SYNC_INVALID\" });\n    }\n}"
+      },
+      {
+        "id": "sidebar_sync.transform.d48b25cdee",
+        "kind": "transform",
+        "instances": 1,
+        "schemasBlocked": 9,
+        "source": "(value, context) => {\n    // Zod intentionally omits __proto__ while reading records. Reject the raw\n    // reserved keys first instead of silently accepting a different document.\n    if (value &&\n        typeof value === \"object\" &&\n        [\"__proto__\", \"prototype\", \"constructor\"].some((reservedKey) => Object.hasOwn(value, reservedKey))) {\n        context.addIssue({ code: \"custom\", message: \"SIDEBAR_SYNC_INVALID\" });\n    }\n    return value;\n}"
+      }
+    ],
+    "skill-effectiveness.ts": [
+      {
+        "id": "skill_effectiveness.refine.09b2ef3a39",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(value) => (!value.observedUse || value.loaded) && (!value.loaded || value.selected)"
+      }
+    ],
+    "slack-agent.ts": [
+      {
+        "id": "slack_agent.refine.887c05e555",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => new Set(value.channels.map((channel) => channel.channelId)).size === value.channels.length"
+      }
+    ],
+    "store-submission.ts": [
+      {
+        "id": "store_submission.super_refine.ff0ac59056",
+        "kind": "super_refine",
+        "instances": 2,
+        "schemasBlocked": 5,
+        "source": "(value, ctx) => {\n    if (value.platform === \"ios\" && value.androidRelease) {\n        ctx.addIssue({\n            code: z.ZodIssueCode.custom,\n            path: [\"androidRelease\"],\n            message: \"androidRelease is only valid for Android\",\n        });\n    }\n}"
+      }
+    ],
+    "stream-engine.ts": [
+      {
+        "id": "stream_engine.refine.b27a7c110a",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(request) => request.operation === \"read\" ? request.text === undefined : request.text !== undefined"
+      }
+    ],
+    "team-member.ts": [
+      {
+        "id": "team_member.refine.00c034d8ab",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(link) => link.relay !== undefined || link.lan !== undefined"
+      },
+      {
+        "id": "team_member.refine.6085fbbe75",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "({ lan, relay }) => !lan ||\n    !relay ||\n    (lan.serverId === relay.serverId && lan.daemonPublicKeyB64 === relay.daemonPublicKeyB64)"
+      }
+    ],
+    "temporary-containers.ts": [
+      {
+        "id": "temporary_containers.refine.91948c50de",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => value.startsWith(\"/\")"
+      },
+      {
+        "id": "temporary_containers.refine.f3a97a8d1b",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 5,
+        "source": "(value) => !value.includes(\"\\0\")"
+      }
+    ],
+    "whole-desktop.ts": [
+      {
+        "id": "whole_desktop.refine.106a9d7f89",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 12,
+        "source": "(value) => value.minWidth <= value.maxWidth && value.minHeight <= value.maxHeight"
+      },
+      {
+        "id": "whole_desktop.refine.2c1b141b16",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 11,
+        "source": "(mode) => mode.width * mode.height <= 16777216"
+      },
+      {
+        "id": "whole_desktop.refine.49e2187efb",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 15,
+        "source": "function isValidNativeClipboardText(text) {\n    if (typeof text !== \"string\" || text.length > NATIVE_CLIPBOARD_MAX_BYTES || text.includes(\"\\0\"))\n        return false;\n    for (let i = 0; i < text.length; i++) {\n        const unit = text.charCodeAt(i);\n        if (unit >= 0xd800 && unit <= 0xdbff) {\n            const next = text.charCodeAt(++i);\n            if (!(next >= 0xdc00 && next <= 0xdfff))\n                return false;\n        }\n        else if (unit >= 0xdc00 && unit <= 0xdfff)\n            return false;\n    }\n    return new TextEncoder().encode(text).byteLength <= NATIVE_CLIPBOARD_MAX_BYTES;\n}"
+      },
+      {
+        "id": "whole_desktop.refine.7503e53943",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 12,
+        "source": "(value) => value.minHz <= value.maxHz"
+      },
+      {
+        "id": "whole_desktop.refine.f6ecfacac9",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 9,
+        "source": "(batch) => JSON.stringify(batch).length <= 65536"
+      }
+    ],
+    "workspace-environments.ts": [
+      {
+        "id": "workspace_environments.refine.1dec0e2be0",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 10,
+        "source": "(value) => !value.includes(\"\\0\") && !value.includes(\"\\r\") && !value.includes(\"\\n\")"
+      },
+      {
+        "id": "workspace_environments.refine.4d39cb04a8",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 8,
+        "source": "(recipe) => Boolean(recipe.suspend) === Boolean(recipe.resume)"
+      },
+      {
+        "id": "workspace_environments.refine.682188084f",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 9,
+        "source": "(value) => !hasControlCharacters(value) &&\n    !value.split(/[\\\\/]/).includes(\"..\") &&\n    (value.startsWith(\"/\") || /^[A-Za-z]:[\\\\/]/.test(value))"
+      },
+      {
+        "id": "workspace_environments.refine.82fcf4af03",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 9,
+        "source": "(value) => !hasControlCharacters(value, true)"
+      },
+      {
+        "id": "workspace_environments.refine.b09fdd5b64",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 7,
+        "source": "(file) => new Set(file.recipes.map((recipe) => recipe.id)).size === file.recipes.length"
+      },
+      {
+        "id": "workspace_environments.refine.f3a97a8d1b",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 10,
+        "source": "(value) => !value.includes(\"\\0\")"
+      }
+    ],
+    "workspace-notifications.ts": [
+      {
+        "id": "workspace_notifications.refine.77cd083e78",
+        "kind": "refine",
+        "instances": 1,
+        "schemasBlocked": 6,
+        "source": "(value) => Object.keys(value).length <= 2000"
+      }
+    ],
+    "workspace-share.ts": [
+      {
+        "id": "workspace_share.custom.1624f97d64",
+        "kind": "custom",
+        "instances": 1,
+        "schemasBlocked": 1,
+        "source": "(value) => typeof value === \"object\" && value !== null && \"type\" in value"
+      }
+    ]
+  }
+}

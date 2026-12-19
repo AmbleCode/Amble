@@ -55,11 +55,14 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - name: Install and build the TypeScript relay the interop test talks to
+      - name: Install and build the TypeScript packages the Rust tests compare against
         run: |
           set -euo pipefail
-          npm ci --ignore-scripts --no-audit --no-fund --workspace=@getpaseo/relay
+          npm ci --ignore-scripts --no-audit --no-fund --workspace=@getpaseo/relay --workspace=@getpaseo/protocol
           npm run build --workspace=@getpaseo/relay
+          npm run build --workspace=@getpaseo/protocol
+      - name: Check the generated Rust protocol is current
+        run: node rust/protocol/generate.mjs --check
       - name: Format, lint and test
         working-directory: app/rust
         run: |
