@@ -42,10 +42,10 @@
 </p>
 
 <p align="center">
-  <img src=".github/assets/phones-tools.webp" alt="Amble on a phone: a live app preview and Bots, next to Remote Desktop in the desktop app" width="100%">
+  <img src=".github/assets/phones-tools.webp" alt="Amble on a phone: a live app preview, the Remote Desktop menu and Bots" width="100%">
 </p>
 
-<p align="center"><sub>Demo projects and Bots. Phone screens are from the iPhone app and the web app at phone size; Remote Desktop is shown in the desktop app.</sub></p>
+<p align="center"><sub>Demo projects and Bots. Screens are from the iPhone app and the web app at phone size.</sub></p>
 
 ## Why Amble
 
