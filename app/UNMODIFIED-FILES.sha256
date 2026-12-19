@@ -927,7 +927,6 @@ a350430b2ae0210f641d14a15ea18d8a3bf8194f850d073ef27e9a8615d1d121  app/packages/a
 780c1c8080c30b40dc9705a156ec7986017717967117a3ffe7074df6b98633af  app/packages/app/src/components/markdown/fence/mermaid/runtime/request-driver.test.ts
 518805090fb19ba108f5cf92d8bd2c33ad2262b9b1cdf9a641612cd81ebcc18f  app/packages/app/src/components/markdown/fence/mermaid/runtime/request-driver.ts
 a3ceab3bfb9ebf70d5ad4b2e939a809637bfb65b747f15d6b35c57809bd498c9  app/packages/app/src/components/markdown/fence/mermaid/runtime/runtime.browser.test.ts
-dc7b082b73ad19f73ddae3d4ce073f62d1258ffe2f314c6540d2161eb99cc9a1  app/packages/app/src/components/markdown/fence/mermaid/segments.ts
 cff532ee83350dcaa73a87f613e3f7967666b9411048b92d2483eb0ddcdb36b7  app/packages/app/src/components/markdown/fence/mermaid/source-policy.test.ts
 359fd878512b3bbf707be459d0dde6a4d4b96018fb4e3ae495991b5aaa0ea625  app/packages/app/src/components/markdown/fence/mermaid/source-policy.ts
 a4888b8eab3b02cdd4344c54a7aa0fa1751e0554828a688c2d24706ab91ee9ea  app/packages/app/src/components/markdown/fence/mermaid/types.ts
