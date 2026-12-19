@@ -84,7 +84,8 @@ vi.mock("@/runtime/host-runtime", async () => {
     useHostRuntimeIsConnected: () => state.online,
   };
 });
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useHostFeature: (_serverId: string, feature: string) => {
     if (feature === "providerInstallation") return state.providerInstallFeature;
     if (feature === "cliToolDiscovery") return state.lookupFeature;
@@ -105,7 +106,7 @@ vi.mock("@/features/providers/provider-setup", () => ({
 vi.mock("@/hooks/use-daemon-config", () => {
   return { useDaemonConfig: () => ({ config: { terminalProfiles: state.profiles } }) };
 });
-vi.mock("@/stores/session-store", () => {
+vi.mock("@/stores/session-store", async (importOriginal) => {
   const workspaces = new Map([
     [
       "w1",
@@ -129,6 +130,7 @@ vi.mock("@/stores/session-store", () => {
     ],
   ]);
   return {
+    ...(await importOriginal<Record<string, unknown>>()),
     useSessionStore: (select: (value: unknown) => unknown) =>
       select({
         sessions: {

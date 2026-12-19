@@ -16,7 +16,8 @@ vi.mock("./live-sources", () => ({
   openAccountPlans: () => navigation.push("/settings/account"),
 }));
 
-vi.mock("@/components/adaptive-modal-sheet", async () => ({
+vi.mock("@/components/adaptive-modal-sheet", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   ...(await import("../../../../test-stubs/adaptive-modal-sheet")),
   AdaptiveModalSheet: ({
     visible,

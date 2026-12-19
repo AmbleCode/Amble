@@ -30,7 +30,8 @@ vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeIsConnected: () => fixture.connected,
 }));
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.supported }));
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()), useHostFeature: () => fixture.supported }));
 vi.mock("@/stores/session-store", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (select: (state: unknown) => unknown) =>

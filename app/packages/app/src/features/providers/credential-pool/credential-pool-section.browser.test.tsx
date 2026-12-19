@@ -97,7 +97,8 @@ vi.mock("react-i18next", async () => {
     useTranslation: () => ({ t }),
   };
 });
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => true }));
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()), useHostFeature: () => true }));
 vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => host.client,

@@ -264,6 +264,7 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
         searchForWorkspaceRoot(path.resolve(__dirname)),
         path.resolve(__dirname, "../../../output"),
         path.resolve(__dirname, "../../../examples"),
+        "C:/Users/Jon/Documents/GitHub/LyreEngineering/worktrees/amble-train2-026",
       ],
     },
   },
