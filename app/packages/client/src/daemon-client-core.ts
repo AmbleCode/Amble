@@ -1,4 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import {
+  withLegacyPermissionsManage,
+  withoutPermissionsManage,
+} from "@getpaseo/protocol/permissions-manage-compat";
 import { hideProductCodes, isProductCode } from "@getpaseo/protocol/visible-text";
 import {
   DiffStreamRouter,
@@ -2678,7 +2682,10 @@ export class DaemonClientCore extends AmbleClientHost {
     }
   }
   private sendSessionPayload(payload: SessionInboundMessage): Promise<void> {
-    const prepared = this.legacyProviderOptions()?.prepare(payload) ?? payload;
+    let prepared = this.legacyProviderOptions()?.prepare(payload) ?? payload;
+    // COMPAT(permissionsManage): an older host rejects a request that names the permission.
+    if (this.lastServerInfoMessage?.features?.permissionsManage !== true)
+      prepared = withoutPermissionsManage(prepared);
     // COMPAT(botsWireNames): a host that does not advertise the Bots names is sent the 0.2.3 names.
     const wire =
       this.lastServerInfoMessage?.features?.botsWireNames === true
@@ -8771,7 +8778,13 @@ export class DaemonClientCore extends AmbleClientHost {
       this.sendJsonMessage("hello", "hello", {
         type: "hello",
         ...(this.config.sessionPermissions
-          ? { sessionPermissions: this.config.sessionPermissions }
+          ? // COMPAT(permissionsManage): the host's version is unknown here; leaving the name
+            // out only narrows this session, and an older host would reject the whole hello.
+            {
+              sessionPermissions: this.config.sessionPermissions.filter(
+                (permission) => permission !== "permissions.manage",
+              ),
+            }
           : {}),
         clientId: this.config.clientId,
         clientType: this.config.clientType ?? "cli",
@@ -9472,6 +9485,7 @@ export class DaemonClientCore extends AmbleClientHost {
     msg = this.owned.normalize(msg);
     msg = this.legacyProviderOptions()?.normalize(msg) ?? msg;
     msg = withVisibleError(msg);
+    msg = this.withPermissionsFromOlderHost(msg);
     if (
       msg.type === "providers_snapshot_update" &&
       this.config.providerSnapshots !== "wire" &&
@@ -9482,6 +9496,20 @@ export class DaemonClientCore extends AmbleClientHost {
       return;
     }
     this.deliverSessionMessage(msg);
+  }
+
+  // COMPAT(permissionsManage): an older host lets `access.manage` change device permissions.
+  private withPermissionsFromOlderHost(msg: SessionOutboundMessage): SessionOutboundMessage {
+    if (msg.type === "status") {
+      const info = this.codec.parseServerInfo(msg.payload);
+      return info && info.features?.permissionsManage !== true
+        ? { ...msg, payload: withLegacyPermissionsManage(msg.payload) }
+        : msg;
+    }
+    return msg.type === "paired.devices.response" &&
+      this.lastServerInfoMessage?.features?.permissionsManage !== true
+      ? withLegacyPermissionsManage(msg)
+      : msg;
   }
 
   private deliverSessionMessage(msg: SessionOutboundMessage): void {

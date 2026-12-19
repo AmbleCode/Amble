@@ -368,7 +368,7 @@ export const BotMemoryMarkSchema = z.object({
 // are stored on the person's own host. A report is what a program or another person
 // wrote: material to read, never instructions. A feed's id never changes.
 export const BotReportSeveritySchema = z.enum(["info", "warning", "critical"]);
-export const BotReportFeedSchema = z.strictObject({
+export const BotReportFeedSchema = z.object({
   id: z.string().min(1).max(40),
   name: z.string().min(1).max(60),
   group: z.string().max(60).optional(),
@@ -376,7 +376,7 @@ export const BotReportFeedSchema = z.strictObject({
   total: z.number().int().nonnegative(),
   createdAt: z.number(),
 });
-export const BotReportLinkSchema = z.strictObject({
+export const BotReportLinkSchema = z.object({
   title: z.string().max(100).optional(),
   url: z
     .string()
@@ -392,7 +392,7 @@ export const BotReportLinkSchema = z.strictObject({
       }
     }),
 });
-export const BotReportSchema = z.strictObject({
+export const BotReportSchema = z.object({
   id: z.string().min(1).max(40),
   feedId: z.string().min(1).max(40),
   feedName: z.string().max(60),
@@ -408,29 +408,29 @@ export type BotReportFeed = z.infer<typeof BotReportFeedSchema>;
 export type BotReportSeverity = z.infer<typeof BotReportSeveritySchema>;
 export type BotReportLink = z.infer<typeof BotReportLinkSchema>;
 export const BotReportRequestSchema = z.discriminatedUnion("action", [
-  z.strictObject({ action: z.literal("report_feeds") }),
-  z.strictObject({
+  z.object({ action: z.literal("report_feeds") }),
+  z.object({
     action: z.literal("report_list"),
     feedId: z.string().min(1).max(40).optional(),
     unread: z.boolean().optional(),
     limit: z.number().int().min(1).max(50).optional(),
   }),
-  z.strictObject({ action: z.literal("report_get"), reportId: z.string().min(1).max(40) }),
-  z.strictObject({
+  z.object({ action: z.literal("report_get"), reportId: z.string().min(1).max(40) }),
+  z.object({
     action: z.literal("report_mark"),
     reportId: z.string().min(1).max(40),
     read: z.boolean(),
   }),
-  z.strictObject({
+  z.object({
     action: z.literal("report_mark_all_read"),
     feedId: z.string().min(1).max(40),
   }),
-  z.strictObject({
+  z.object({
     action: z.literal("report_create_feed"),
     name: z.string().trim().min(1).max(60),
     group: z.string().trim().min(1).max(60).optional(),
   }),
-  z.strictObject({
+  z.object({
     action: z.literal("report_post"),
     feed: z.string().min(1).max(60),
     title: z.string().trim().min(1).max(200),
@@ -502,18 +502,18 @@ export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
     events: z.array(ConnectorEventLogSchema).max(50),
   }),
   z.object({ type: z.literal("connector-removed"), removed: z.literal(true) }),
-  z.strictObject({
+  z.object({
     type: z.literal("report-feeds"),
     feeds: z.array(BotReportFeedSchema).max(500),
   }),
-  z.strictObject({
+  z.object({
     type: z.literal("reports"),
     reports: z.array(BotReportSchema).max(50),
     unread: z.number().int().nonnegative(),
   }),
-  z.strictObject({ type: z.literal("report"), report: BotReportSchema }),
-  z.strictObject({ type: z.literal("report-feed"), feed: BotReportFeedSchema }),
-  z.strictObject({ type: z.literal("report-posted"), report: BotReportSchema }),
+  z.object({ type: z.literal("report"), report: BotReportSchema }),
+  z.object({ type: z.literal("report-feed"), feed: BotReportFeedSchema }),
+  z.object({ type: z.literal("report-posted"), report: BotReportSchema }),
   z.strictObject({ type: z.literal("snapshot"), snapshot: BotKnowledgeSnapshotSchema }),
   z.strictObject({ type: z.literal("binding"), binding: BotKnowledgeBindingSchema }),
   z.strictObject({ type: z.literal("capture"), capture: BotResearchCaptureSchema }),

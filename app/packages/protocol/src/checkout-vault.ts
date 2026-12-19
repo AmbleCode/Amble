@@ -14,41 +14,35 @@ export const CheckoutVaultForgetRequestMessageSchema = z.object({
   id: z.string().min(1).max(64),
 });
 
-export const SavedCardSummarySchema = z
-  .object({
-    id: z.string(),
-    label: z.string(),
-    brand: z.string(),
-    holder: z.string(),
-    last4: z.string(),
-    expMonth: z.number().int().min(1).max(12),
-    expYear: z.number().int().min(2000).max(2100),
-    savedAt: z.string(),
-  })
-  .strict();
+export const SavedCardSummarySchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  brand: z.string(),
+  holder: z.string(),
+  last4: z.string(),
+  expMonth: z.number().int().min(1).max(12),
+  expYear: z.number().int().min(2000).max(2100),
+  savedAt: z.string(),
+});
 
-export const SavedAddressSummarySchema = z
-  .object({
-    id: z.string(),
-    label: z.string(),
-    name: z.string(),
-    line1: z.string(),
-    line2: z.string().optional(),
-    city: z.string(),
-    region: z.string().optional(),
-    postalCode: z.string(),
-    country: z.string(),
-    savedAt: z.string(),
-  })
-  .strict();
+export const SavedAddressSummarySchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  name: z.string(),
+  line1: z.string(),
+  line2: z.string().optional(),
+  city: z.string(),
+  region: z.string().optional(),
+  postalCode: z.string(),
+  country: z.string(),
+  savedAt: z.string(),
+});
 
-const PayloadSchema = z
-  .object({
-    requestId: z.string(),
-    cards: z.array(SavedCardSummarySchema),
-    addresses: z.array(SavedAddressSummarySchema),
-  })
-  .strict();
+const PayloadSchema = z.object({
+  requestId: z.string(),
+  cards: z.array(SavedCardSummarySchema),
+  addresses: z.array(SavedAddressSummarySchema),
+});
 
 export const CheckoutVaultListResponseMessageSchema = z.object({
   type: z.literal("checkout_vault.list.response"),

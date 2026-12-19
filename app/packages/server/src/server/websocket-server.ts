@@ -26,6 +26,7 @@ import {
   RequestTimings,
   tracksRequestPhases,
 } from "./request-timings/index.js";
+import { withoutPermissionsManage } from "@getpaseo/protocol/permissions-manage-compat";
 import {
   ChunkedTransport,
   ChunkedTransportProtocolError,
@@ -3872,7 +3873,10 @@ export class VoiceAssistantWebSocketServer {
       version: this.daemonVersion,
       ...(machineKind ? { machineKind } : {}),
       sourceId: session.getHostSourceId(),
-      permissions: session.getPermissions(),
+      // COMPAT(permissionsManage): older clients reject the whole message over an unknown name.
+      permissions: session.supports(CLIENT_CAPS.permissionsManage)
+        ? session.getPermissions()
+        : withoutPermissionsManage({ permissions: session.getPermissions() }).permissions,
       ...this.authenticatedRoutes?.(),
       ...this.storageDiagnosticsFor(session),
       ...this.recoveredDatabaseFor(session),
@@ -3996,6 +4000,8 @@ export class VoiceAssistantWebSocketServer {
         providerOptionControls: true,
         entityMetadata: true,
         diffSubscription: true,
+        // COMPAT(permissionsManage): added in v0.2.7.
+        permissionsManage: true,
         // COMPAT(diffReview): added in Amble 0.1.8, remove gate when the daemon floor includes it.
         diffReview: true,
         // COMPAT(checkoutComparisonBase): added in Amble 0.1.8, remove gate when the daemon floor includes it.

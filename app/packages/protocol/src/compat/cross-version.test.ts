@@ -105,6 +105,18 @@ describe("current -> previous release", () => {
   // Differences from 0.2.3 that exist in the schema but are kept off the wire for that peer.
   // Every entry names its gate; adding one without a gate is a compatibility defect.
   const GATED_INBOUND = {
+    // COMPAT(permissionsManage): the client leaves `permissions.manage` out of requests to a host
+    // that does not advertise features.permissionsManage.
+    "daemon.get_pairing_offer.request":
+      "COMPAT(permissionsManage): client daemon-client-core.ts sendSessionPayload",
+    "hub.management.daemon.connect.request":
+      "COMPAT(permissionsManage): client daemon-client-core.ts sendSessionPayload",
+    "hub.management.daemon.permissions.update.request":
+      "COMPAT(permissionsManage): client daemon-client-core.ts sendSessionPayload",
+    // COMPAT(agentRemoteControl): `agent-input` is sent only by a control tool to a named computer;
+    // an older one refuses it and the tool returns that refusal.
+    "stream.desktop.agent.request":
+      "COMPAT(agentRemoteControl): server agent-remote-desktop/tools.ts control tools",
     // COMPAT(botDesktopAct): no app sends the `act` action. The host forwards a Bot's desktop
     // input to the Amble Cloud desktop broker with it.
     "bot.bot-desktop.request":
@@ -155,6 +167,17 @@ describe("current -> previous release", () => {
       "COMPAT(nativePreviewHostDevices): app native-host-targets.ts gates devices on features.nativePreviewHostDevices",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(permissionsManage): permission lists an older client reads as a closed set.
+    "paired.devices.response":
+      "COMPAT(permissionsManage): server session.ts emit drops the name for clients without the capability",
+    "hub.management.daemon.connect.response":
+      "COMPAT(permissionsManage): server session.ts emit drops the name for clients without the capability",
+    "hub.management.daemon.disconnect.response":
+      "COMPAT(permissionsManage): server session.ts emit drops the name for clients without the capability",
+    "hub.management.daemon.get_status.response":
+      "COMPAT(permissionsManage): server session.ts emit drops the name for clients without the capability",
+    "hub.management.daemon.permissions.update.response":
+      "COMPAT(permissionsManage): server session.ts emit drops the name for clients without the capability",
     // COMPAT(botDesktopAct): the `act` result answers only the `act` action, which no app sends.
     "bot.bot-desktop.response":
       "COMPAT(botDesktopAct): the act result answers only an act request, which 0.2.3 clients never send",
@@ -313,6 +336,7 @@ describe("current -> previous release", () => {
     // Sent only when the host advertises features.screenAsk.
     "screen_ask.ask.request",
     "screen_ask.targets.list.request",
+    "stream.engine.agent-input.response",
     "workspace.script.tunnel.close.request",
     "workspace.script.tunnel.open.request",
     // COMPAT(botCostHistory): sent only when the host advertises features.botCostHistory.
@@ -384,6 +408,7 @@ describe("current -> previous release", () => {
     "sandbox.tools.set.response",
     "screen_ask.ask.response",
     "screen_ask.targets.list.response",
+    "stream.engine.agent-input.request",
     "workspace.script.tunnel.close.response",
     "workspace.script.tunnel.open.response",
     // COMPAT(botCostHistory): answers only the request gated on features.botCostHistory.

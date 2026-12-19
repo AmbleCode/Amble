@@ -15,6 +15,7 @@ import {
   uploadTransferPolicy as resolveUploadTransferPolicy,
   type FileTransferDenial,
 } from "../features/file-previews/file-transfer/index.js";
+import { withoutPermissionsManage } from "@getpaseo/protocol/permissions-manage-compat";
 import { parseAmbleRoutingStrategy } from "@getpaseo/protocol/amble-routing";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import {
@@ -16833,6 +16834,14 @@ export class Session {
     const action = appActionCapability(msg.type);
     if (action !== null && !this.allowsAppAction(action)) return;
     if (!this.authorization.allowsOutbound(msg)) return;
+    // COMPAT(permissionsManage): older clients reject the whole message over an unknown name.
+    if (
+      (msg.type === "paired.devices.response" ||
+        msg.type.startsWith("daemon.clients.") ||
+        msg.type.startsWith("hub.management.")) &&
+      !this.supports(CLIENT_CAPS.permissionsManage)
+    )
+      msg = withoutPermissionsManage(msg);
     if (msg.type === "workspace_setup_progress") {
       const { workspaceId, subscriptionId: _subscriptionId, ...snapshot } = msg.payload;
       this.workspaceSetupObservation.publish(workspaceId, snapshot);

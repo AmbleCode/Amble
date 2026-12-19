@@ -182,7 +182,7 @@ export const BotImportDraftSchema = z.strictObject({
     .array(z.object({ title: Name, text: z.string().max(4000) }))
     .max(128)
     .optional(),
-  look: BotImportLookSchema.optional(),
+  look: z.object(BotImportLookSchema.shape).optional(),
   // The package format above is strict; what the host sends back must accept newer keys.
   toolSettings: z
     .object({

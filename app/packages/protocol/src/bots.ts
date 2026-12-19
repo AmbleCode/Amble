@@ -256,8 +256,8 @@ export const BotsRequestSchema = z.discriminatedUnion("action", [
   // COMPAT(botCapabilityDefaults): added in 0.2.7. The Bots defaults, saved beside the document so
   // an older app cannot erase them. An older host rejects the unknown action, so the app sends them
   // only after `features.botCapabilityDefaults`.
-  z.strictObject({ action: z.literal("capability_defaults") }),
-  z.strictObject({ action: z.literal("set_capability_defaults"), policy }),
+  z.object({ action: z.literal("capability_defaults") }),
+  z.object({ action: z.literal("set_capability_defaults"), policy }),
 ]);
 export const BotsResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("document"), generation, document: BotDocumentSchema }),
@@ -280,7 +280,7 @@ export const BotsResultSchema = z.discriminatedUnion("type", [
   // COMPAT(botHandoffRules): sent only in answer to the two handoff rule actions.
   BotHandoffRuleResultSchema,
   // COMPAT(botCapabilityDefaults): null until a device has sent them to this computer.
-  z.strictObject({ type: z.literal("capability_defaults"), policy: policy.nullable() }),
+  z.object({ type: z.literal("capability_defaults"), policy: policy.nullable() }),
 ]);
 export const BotsSessionRequestSchema = z.strictObject({
   type: z.literal("bot.bots.request"),

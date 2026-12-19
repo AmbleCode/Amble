@@ -64,8 +64,10 @@ describe("saved checkout vault messages", () => {
           payload: { ...payload, cards: [{ ...payload.cards[0], number: "4242424242424242" }] },
         },
       };
-      // Extra fields (such as an accidental full number) are rejected by the Zod summaries.
-      expect(WSOutboundMessageSchema.safeParse(withNumber).success).toBe(false);
+      // The Zod summaries drop extra fields, so an accidental full number never reaches a reader.
+      expect(JSON.stringify(WSOutboundMessageSchema.parse(withNumber))).not.toContain(
+        "4242424242424242",
+      );
     },
   );
 });
