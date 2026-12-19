@@ -1,0 +1,32 @@
+# Amble on your own server, with HTTPS. Needs a domain that points at the server and ports 80 and
+# 443 open. Put these in a .env file beside this one, then run `docker compose up -d`:
+#
+#   AMBLE_DOMAIN=amble.example.com
+#   AMBLE_PASSWORD=a-long-password
+#
+services:
+  amble:
+    image: ghcr.io/amblecode/amble:latest-agents
+    restart: unless-stopped
+    environment:
+      AMBLE_PASSWORD: ${AMBLE_PASSWORD:?set AMBLE_PASSWORD}
+      AMBLE_HOSTNAMES: ${AMBLE_DOMAIN:?set AMBLE_DOMAIN}
+      AMBLE_TRUSTED_PROXIES: uniquelocal
+    volumes:
+      - home:/home/paseo
+      - workspace:/workspace
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${AMBLE_DOMAIN} --to amble:6767
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+
+volumes:
+  home:
+  workspace:
+  caddy-data:

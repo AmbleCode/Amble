@@ -1,0 +1,10 @@
+# For app/docker/base/Dockerfile, built from the repository root. .git stays: the web UI build
+# reads tracked files. Tracked folders are named build/ and artifacts/, so do not exclude those.
+**/node_modules
+app/packages/*/dist
+app/packages/app/.expo
+**/.env
+**/.env.local
+**/.dev.vars
+**/.secrets
+**/*.pem

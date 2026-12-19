@@ -2,31 +2,30 @@
 
 # Amble Docker image
 
-This directory holds the Dockerfile for the Amble daemon image. Amble does not publish a container
-image: build it yourself from this repository.
+This directory holds the Dockerfiles for Amble. Published images are
+`ghcr.io/amblecode/amble:latest-agents` (with agents) and `:latest` (without).
 
-The image runs the daemon headless and serves the bundled web UI from the same HTTP origin. From
-the `app/` directory of a Git checkout:
+The image runs the daemon headless and serves the bundled web UI from the same HTTP origin:
 
 ```bash
-docker build -f docker/base/Dockerfile -t amble-daemon:local .
 docker run -d --name amble \
   -p 6767:6767 \
   -e AMBLE_PASSWORD=change-me \
-  -v "$PWD/amble-home:/home/paseo" \
+  -v amble-home:/home/paseo \
   -v "$PWD:/workspace" \
-  amble-daemon:local
+  ghcr.io/amblecode/amble:latest-agents
 ```
 
 Then open `http://localhost:6767`.
 
-The base image does not bundle agent CLIs. Extend it with the agents you use:
+To build from source, or for HTTPS and hosting providers, see the guide below. To add other
+agents, extend an image:
 
 ```Dockerfile
-FROM amble-daemon:local
+FROM ghcr.io/amblecode/amble:latest
 
 USER root
-RUN npm install -g @openai/codex @anthropic-ai/claude-code
+RUN npm install -g @openai/codex
 ```
 
 See [docs/docker.md](../docs/docker.md) for Compose, reverse proxy, security, agent auth and

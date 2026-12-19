@@ -24,28 +24,30 @@ Some environment variables and paths keep the older `PASEO_` and `paseo` names. 
   `gosu`. There is one supervised process, the Amble daemon. There is no s6 or systemd.
 - Port 6767 serves the web UI, the API and the WebSocket. Health check: `GET /api/health`.
 - `/home/paseo` holds Amble's state (`.paseo/`) and agent logins. `/workspace` holds the code.
-- No agent CLIs are included. Add them in a child image.
+- Published images: `ghcr.io/amblecode/amble:latest-agents` (Codex, OpenCode, and Claude Code
+  installed on first start) and `:latest` (no agent CLIs).
 
 ## Run it
 
-Ask before building (it takes a while and several GB) or exposing a port beyond this machine.
+Ask before pulling or building (several GB) or exposing a port beyond this machine.
 
 ```bash
-cd app
-docker build -f docker/base/Dockerfile -t amble-daemon:local .
 docker run -d --name amble -p 127.0.0.1:6767:6767 \
-  -e PASEO_PASSWORD \
+  -e AMBLE_PASSWORD \
   -v "$PWD/amble-home:/home/paseo" -v "$PWD:/workspace" \
-  amble-daemon:local
+  ghcr.io/amblecode/amble:latest-agents
 ```
 
-Have the person set `PASEO_PASSWORD` in their own shell first. Without it, anyone who can reach
+Have the person set `AMBLE_PASSWORD` in their own shell first. Without it, anyone who can reach
 the port controls the daemon. For Compose, start from `app/docker/docker-compose.example.yml`.
 
-Agents go in a child image (see `app/docker/Dockerfile.agents.example`):
+For HTTPS on a domain, use `app/docker/docker-compose.https.yml`. To build from source, run
+`docker build -f app/docker/base/Dockerfile -t amble-daemon:local .` at the repository root.
+
+Other agents go in a child image (see `app/docker/Dockerfile.agents.example`):
 
 ```Dockerfile
-FROM amble-daemon:local
+FROM ghcr.io/amblecode/amble:latest
 USER root
 RUN npm install -g @openai/codex @anthropic-ai/claude-code
 ```

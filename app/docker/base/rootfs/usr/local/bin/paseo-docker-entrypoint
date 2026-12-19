@@ -65,6 +65,19 @@ if [[ -z "${AMBLE_PASSWORD:-}${LYRE_PASSWORD:-}${PASEO_PASSWORD:-}" ]]; then
   } >&2
 fi
 
+# Claude Code's licence does not allow shipping it inside the image, so the agents image installs
+# it here on first start and keeps it in the home volume. The daemon still starts if this fails.
+if [[ "${AMBLE_INSTALL_CLAUDE_CODE:-false}" == "true" ]] && ! command -v claude >/dev/null; then
+  echo "[paseo] installing Claude Code ${CLAUDE_CODE_VERSION} (first start only)"
+  as_daemon=()
+  if [[ "$(id -u)" == "0" ]]; then
+    as_daemon=(gosu paseo)
+  fi
+  "${as_daemon[@]}" npm install -g --prefix "${HOME}/.local/amble-cli" \
+    "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" ||
+    echo "[paseo] WARNING: Claude Code did not install; add it from the app's provider settings." >&2
+fi
+
 if [[ ! -f /etc/paseo-server-entry ]]; then
   echo "[paseo] FATAL: /etc/paseo-server-entry is missing." >&2
   exit 1

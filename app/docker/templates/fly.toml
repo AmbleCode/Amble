@@ -1,0 +1,23 @@
+# Fly.io deployment of the published Amble image. See docs/docker.md.
+# Change `app` to a free name before launching.
+app = "my-amble"
+
+[build]
+image = "ghcr.io/amblecode/amble:latest-agents"
+
+[env]
+AMBLE_HOSTNAMES = ".fly.dev"
+AMBLE_TRUSTED_PROXIES = "uniquelocal"
+
+[http_service]
+internal_port = 6767
+force_https = true
+auto_stop_machines = "off"
+min_machines_running = 1
+
+[mounts]
+source = "amble_home"
+destination = "/home/paseo"
+
+[[vm]]
+memory = "2gb"

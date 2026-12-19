@@ -135,6 +135,18 @@ Agents, plugins, extensions and project scripts run code on your computer. Read
 [SECURITY.md](SECURITY.md) before you expose a daemon to a network or install code you did not
 write.
 
+## 🌐 Host it on a server
+
+Run Amble on a VPS or home server and use the full app from any browser, with no desktop app:
+
+```bash
+docker run -d --name amble -p 127.0.0.1:6767:6767 \
+  -e AMBLE_PASSWORD=a-long-password -v amble-home:/home/paseo \
+  ghcr.io/amblecode/amble:latest-agents
+```
+
+For HTTPS and hosting providers, see [running Amble in Docker](app/docs/docker.md).
+
 ## ⚙️ How it works
 
 A host daemon on your computer starts and manages agent sessions. The desktop app, phone, tablet,
