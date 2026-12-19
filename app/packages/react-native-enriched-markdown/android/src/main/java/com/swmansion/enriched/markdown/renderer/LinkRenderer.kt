@@ -57,6 +57,8 @@ class LinkRenderer(
           factory.context,
           recognizedLink = recognizedLink,
           recognizedInlineCodeLink = recognizedLink && node.children.any { it.type == MarkdownASTNode.NodeType.Code },
+          preserveCodeStyle =
+            node.children.isNotEmpty() && node.children.all { it.type == MarkdownASTNode.NodeType.Code },
         ),
         start,
         end,

@@ -4,6 +4,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
+import { MarkdownRenderer } from "./renderer";
 import { WEB_RENDERERS } from "./renderers.web";
 
 import { PENDING_MARKDOWN_LINK } from "./streaming";
@@ -62,6 +63,25 @@ function renderAnchor(
   }
   return anchor;
 }
+
+it("keeps inline code styling when a recognized code span becomes a link", async () => {
+  const client = new QueryClient();
+  await act(async () =>
+    root.render(
+      <QueryClientProvider client={client}>
+        <MarkdownRenderer
+          text={"Plain `plainName` and URL `https://example.test/path` here."}
+        />
+      </QueryClientProvider>,
+    ),
+  );
+  await expect.poll(() => container.querySelectorAll("code").length).toBe(2);
+  const plain = container.querySelector("code");
+  const linked = container.querySelector("a code");
+  expect(plain).not.toBeNull();
+  expect(linked).not.toBeNull();
+  expect(getComputedStyle(linked!).color).toBe(getComputedStyle(plain!).color);
+});
 
 it("marks a link it recognized from a path for selection copy", () => {
   const anchor = renderAnchor({ url: LINK_TEXT, sourceType: "text" });

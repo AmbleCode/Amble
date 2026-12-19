@@ -92,11 +92,10 @@ function HighlightRenderer({
 function CodeRenderer({
   node,
   styles,
-  parentType,
   renderChildren
 }) {
   return /*#__PURE__*/_jsx("code", {
-    style: parentType === 'Link' ? { ...styles.code, color: 'inherit' } : styles.code,
+    style: styles.code,
     children: node.content ?? renderChildren(node)
   });
 }

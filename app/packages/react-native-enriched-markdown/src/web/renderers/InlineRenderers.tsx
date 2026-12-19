@@ -48,10 +48,8 @@ function HighlightRenderer({ node, styles, renderChildren }: RendererProps) {
   return <mark style={styles.highlight}>{renderChildren(node)}</mark>;
 }
 
-function CodeRenderer({ node, styles, parentType, renderChildren }: RendererProps) {
-  return (
-    <code style={parentType === 'Link' ? { ...styles.code, color: 'inherit' } : styles.code}>{node.content ?? renderChildren(node)}</code>
-  );
+function CodeRenderer({ node, styles, renderChildren }: RendererProps) {
+  return <code style={styles.code}>{node.content ?? renderChildren(node)}</code>;
 }
 
 function LinkRenderer({
