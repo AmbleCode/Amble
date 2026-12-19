@@ -81,7 +81,7 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.lg,
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing[2],
+    gap: { xs: 14, md: theme.spacing[2] },
     userSelect: "none",
   },
   rowHovered: {

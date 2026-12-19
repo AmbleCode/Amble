@@ -237,7 +237,7 @@ const styles = StyleSheet.create((theme) => ({
   rowLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing[2],
+    gap: { xs: 14, md: theme.spacing[2] },
     flex: 1,
     minWidth: 0,
   },

@@ -3113,7 +3113,8 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: 0,
   },
   listContent: {
-    paddingHorizontal: theme.spacing[2],
+    paddingLeft: { xs: 0, md: theme.spacing[2] },
+    paddingRight: theme.spacing[2],
     // Optical inset: aligns the visible Pinned/Workspaces glyph edge with the
     // Schedules icon across the divider; their layout boxes have different insets.
     paddingTop: 2,
@@ -3155,7 +3156,7 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.lg,
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing[2],
+    gap: { xs: 14, md: theme.spacing[2] },
     userSelect: "none",
   },
   newWorkspaceGhostRowHovered: {
@@ -3215,7 +3216,7 @@ const styles = StyleSheet.create((theme) => ({
   projectRowLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing[2],
+    gap: { xs: 14, md: theme.spacing[2] },
     flex: 1,
     minWidth: 0,
   },
