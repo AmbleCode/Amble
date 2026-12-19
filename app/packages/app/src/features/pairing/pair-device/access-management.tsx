@@ -672,12 +672,13 @@ function DeviceList({
 }) {
   const { t } = useTranslation();
   const { busy, refreshing, onRefresh } = props;
+  const compact = useIsCompactFormFactor();
   const { page, loadState, rows } = useDeviceRows(props, model);
   const { selecting, toggleSelecting } = model;
   const canSelect = model.selectable.length > 0;
   const trailing = useMemo(
     () => (
-      <View style={styles.selectionActions}>
+      <View style={[styles.selectionActions, styles.headingActions]}>
         {canSelect ? (
           <Button variant="ghost" size="sm" disabled={busy} onPress={toggleSelecting}>
             {selecting ? t("deviceList.done") : t("deviceList.select")}
@@ -690,14 +691,15 @@ function DeviceList({
             leftIcon={RefreshCw}
             loading={refreshing}
             disabled={busy}
+            accessibilityLabel={t("deviceList.refresh")}
             onPress={onRefresh}
           >
-            {t("deviceList.refresh")}
+            {compact ? undefined : t("deviceList.refresh")}
           </Button>
         ) : null}
       </View>
     ),
-    [canSelect, busy, toggleSelecting, selecting, t, onRefresh, refreshing],
+    [canSelect, busy, toggleSelecting, selecting, t, onRefresh, refreshing, compact],
   );
   return (
     <>
@@ -1032,6 +1034,8 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
     marginLeft: "auto",
   },
+  // Section headings own a single line; a wrapped second control would spill into the card.
+  headingActions: { flexWrap: "nowrap", marginLeft: 0 },
   label: { color: theme.colors.foreground, flex: 1, minWidth: 0 },
   teamRow: {
     flexDirection: "row",
