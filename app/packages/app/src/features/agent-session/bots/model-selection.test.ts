@@ -56,7 +56,8 @@ test("only a Coordinator or a connected Bot keeps the model setting; saved value
   const bound = selectBotsModel(data, "writer", saved);
   expect(keepsBotModelSetting(bound, bound.dots[0]!)).toBe(false);
   expect(bound.dots[0]!.modelBinding).toEqual(saved);
-  expect(keepsBotModelSetting(data, { ...dot!, profileBinding: null })).toBe(false);
+  const unbound = { ...dot!, profileBinding: null };
+  expect(keepsBotModelSetting(data, unbound)).toBe(false);
   expect(
     keepsBotModelSetting(data, {
       id: "writer",

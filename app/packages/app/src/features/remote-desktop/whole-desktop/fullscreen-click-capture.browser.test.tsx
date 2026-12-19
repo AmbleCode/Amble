@@ -7,6 +7,8 @@ import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
 import { DesktopViewer } from "./viewer.web";
 import type { RemotePeer } from "@/features/remote-desktop/remote-app";
 
+type ConnectionStateHandler = Parameters<NonNullable<RemotePeer["setConnectionStateHandler"]>>[0];
+
 const mocks = vi.hoisted(() => ({
   qualityReady: true,
   viewingPreference: {
@@ -278,10 +280,12 @@ function mountViewer(
   } as unknown as DaemonClient;
 
   let onTrack: ((event: { streams: readonly unknown[] }) => void) | undefined;
-  let onConnectionState: ((state: string) => void) | undefined;
+  let onConnectionState: ConnectionStateHandler | undefined;
   const createNativePeer = (): RemotePeer => ({
-    applyOffer: async () => ({ kind: "answer", sdp: "v=0" }),
-    applyAnswer: async () => {},
+    setRemoteDescription: async () => {},
+    createAnswer: async () => ({ sdp: "v=0" }),
+    setLocalDescription: async () => {},
+    localDescription: { sdp: "v=0" },
     addIceCandidate: async () => {},
     setIceCandidateHandler: () => {},
     setTrackHandler: (handler) => {
