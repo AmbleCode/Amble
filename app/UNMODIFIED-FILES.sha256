@@ -4300,7 +4300,7 @@ ad096873f3f3b8c79910a3301932f5a25cfb142521a27b86f82bb3e61d88679e  app/packages/s
 88d697bbc4c8fe3ed3b35d1cebfd415d53a445cd19b7232f2842f0ea5a16f761  app/packages/server/src/server/agent/providers/opencode/tool-call-detail-parser.ts
 70be990fe03be3dcb992a6540e43c4bdcb6eb0f0bb2e36645ebcb4ce4d33a6e6  app/packages/server/src/server/agent/providers/opencode/tool-call-mapper.test.ts
 c329331869a51c9a281a11653229717d66951e1f8aae3efea7cfc566eb031b28  app/packages/server/src/server/agent/providers/opencode/tool-call-mapper.ts
-edcc6caf0c42c2ed2439c725a432e5a13b0358a476708aceac5848c106e5fa81  app/packages/server/src/server/agent/providers/opencode/v2/bridge-provisioning.test.ts
+af1c763b345e68b4e1a93016c613f7c8a6af51e5697f0e94f16065929e4b8564  app/packages/server/src/server/agent/providers/opencode/v2/bridge-provisioning.test.ts
 eb85da9208659a97fd186c9733a3cacf5cb61f18673a7de9059a323666c1f772  app/packages/server/src/server/agent/providers/opencode/v2/capabilities.ts
 5d2192aa7bb38e89277f090581d99f75dff12f728f68d1bd4fbbc200368287ee  app/packages/server/src/server/agent/providers/opencode/v2/commands.ts
 755d53a010c80044447d0db9e639864ab7c6404f3362f7ae1c6898d84c7a5699  app/packages/server/src/server/agent/providers/opencode/v2/configuration.test.ts
