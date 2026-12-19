@@ -4856,8 +4856,8 @@ f463f24f0573a8a973c038edda7f45260173be42675d4c3885aa62b3bdee1f30  app/packages/s
 ce9a83f0050576004fe6e0e53093da74ee36ff142abcd326911b65855d236e1d  app/packages/server/src/terminal/terminal-worker-pool.test.ts
 d151f3ad65c3580cabadd9d8c5dd4d158d9f15795e341733be8e7fa24b77d8b7  app/packages/server/src/terminal/terminal-worker-record-publisher.test.ts
 783dcf3f9db216705cdb2fad6ed968dbf1410f31195840396f91ff87f42ffcf8  app/packages/server/src/terminal/terminal-worker-record-publisher.ts
-fb092d9e83ee9d99fd6e12f1c21dffad1760917a2ea611a2129f2e21dc7f688d  app/packages/server/src/terminal/terminal-worker-runtime.test.ts
-81e03f68efaa9354d2467dafa0ac60960b86f35940bd6b34f330aaba29737e0b  app/packages/server/src/terminal/terminal-worker-runtime.ts
+cf6df01cb9f2566032b74c285039ed4cd2babce78459a80abc3bb2e1a6fa9f9f  app/packages/server/src/terminal/terminal-worker-runtime.test.ts
+d2b01cfaaf1d8d5effc442ba469505a6b9986c8dedc51eb78833f5972371c3d5  app/packages/server/src/terminal/terminal-worker-runtime.ts
 e210c263140971e9d8a6e83116ba1607a4306a0383ba46330c5b70e6eed560c0  app/packages/server/src/terminal/terminal-worker-socket-path.test.ts
 8da6215e7ca89be4d0ac248fe08e3c268a9233a366130ec6f0defcfc37a09b9f  app/packages/server/src/terminal/terminal-worker-socket-path.ts
 26c9abd942cc11a1754ff3041a04ba2339dcb5ae194e711eb40300ae2edec59a  app/packages/server/src/terminal/terminal.posix.test.ts
