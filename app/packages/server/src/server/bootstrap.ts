@@ -1944,6 +1944,11 @@ async function assemblePaseoDaemon({
       onBotSwitchedOff: (agentId) => computerUse.withdrawAgentAccess(agentId),
       saveSettings: (settings) => daemonConfigStore.saveComputerUse(settings),
       talk: computerUseTalk,
+      remoteDesktop: {
+        enabled: () => daemonConfigStore.getAgentDesktopControl(),
+        available: () => streamEngineRegistry.nativeAgentInputAvailable(),
+        save: (enabled) => daemonConfigStore.saveAgentDesktopControl(enabled),
+      },
     }),
   );
   app.use(
@@ -4140,6 +4145,7 @@ async function assemblePaseoDaemon({
   wholeDesktopService.agentDesktop = createAgentRemoteDesktopService({
     engine: streamEngineRegistry,
     planAllows: () => privatePreview.entitlement.allows(),
+    controlEnabled: () => daemonConfigStore.getAgentDesktopControl(),
     logger,
   });
   const syncStreamGrants = () => {

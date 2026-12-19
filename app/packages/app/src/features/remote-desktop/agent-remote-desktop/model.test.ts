@@ -79,4 +79,13 @@ describe("agent remote desktop client model", () => {
       "Let an agent on another computer view Studio Mac?",
     );
   });
+
+  it("says an agent with control can click and type, in the note and the prompt", () => {
+    const text = agentDesktopCalloutText([row({ control: true })], "Studio Mac")!;
+    expect(text.title).toBe("Reviewer is controlling Studio Mac");
+    expect(text.description).toContain("click and type");
+    const copy = agentDesktopApprovalCopy(row({ state: "pending", control: true }), "Studio Mac");
+    expect(copy.approveLabel).toBe("Allow control");
+    expect(copy.body).toContain("click and type as you");
+  });
 });

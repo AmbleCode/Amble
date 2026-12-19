@@ -25,6 +25,9 @@ function makeService(options: { plan?: boolean } = {}) {
       height: 10,
       capturedAtMs: 1_000,
     }),
+    controlEnabled: () => false,
+    controlAvailable: () => false,
+    sendInput: async () => ({ status: "applied" }),
     audit: () => undefined,
   });
 }

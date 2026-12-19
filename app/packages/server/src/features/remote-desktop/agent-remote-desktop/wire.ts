@@ -26,7 +26,7 @@ const failed = (failure: AgentRemoteDesktopFailure): Result => ({
  * - `approve` / `deny` / `stop`: a person on an Owner connection; the service checks Owner authority again.
  * - `agent-*`: an agent on a paired computer, acting through that computer's Owner route (cross-host). The calling
  *   computer has proved the agent (Owner-level, not Bots-managed); this host names it `peer:agentId` so it can never
- *   collide with or reach a local agent\'s session, and the session still needs a person\'s approval here.
+ *   collide with or reach a local agent's session, and this host's own switch and approval rules apply.
  */
 export async function handleAgentDesktopRequest(
   service: AgentRemoteDesktopService,
@@ -78,31 +78,12 @@ async function handleAgentSide(
       const out = service.screens(caller);
       return out.ok ? { ok: true, screens: out.screens } : failed(out);
     }
-    case "agent-request": {
-      if (!message.screenId) return failed({ ok: false, code: "ARD_UNKNOWN_SCREEN" });
-      const out = service.requestSession(caller, { screenId: message.screenId });
-      return out.ok
-        ? {
-            ok: true,
-            session: { sessionId: out.sessionId, state: out.state, expiresAtMs: out.expiresAtMs },
-          }
-        : failed(out);
-    }
-    case "agent-status": {
-      if (!sessionId) return failed({ ok: false, code: "ARD_NO_SUCH_SESSION" });
-      const out = service.status(caller, sessionId);
-      return out.ok
-        ? {
-            ok: true,
-            session: {
-              sessionId,
-              state: out.state,
-              screenId: out.screenId,
-              expiresAtMs: out.expiresAtMs,
-            },
-          }
-        : failed(out);
-    }
+    case "agent-request":
+      return agentRequest(service, caller, message.screenId);
+    case "agent-status":
+      return agentStatus(service, caller, sessionId);
+    case "agent-input":
+      return agentInput(service, caller, sessionId, message.input);
     case "agent-snapshot": {
       if (!sessionId) return failed({ ok: false, code: "ARD_NO_SUCH_SESSION" });
       const out = await service.snapshot(caller, sessionId, {
@@ -130,4 +111,45 @@ async function handleAgentSide(
     default:
       return failed({ ok: false, code: "ARD_CALLER_REFUSED" });
   }
+}
+
+const controlFlag = (control: boolean | undefined) => (control ? { control: true } : {});
+
+function agentRequest(
+  service: AgentRemoteDesktopService,
+  caller: AgentCaller,
+  screenId: string | undefined,
+): Result {
+  if (!screenId) return failed({ ok: false, code: "ARD_UNKNOWN_SCREEN" });
+  const out = service.requestSession(caller, { screenId });
+  if (!out.ok) return failed(out);
+  const { sessionId, state, expiresAtMs, control } = out;
+  return { ok: true, session: { sessionId, state, expiresAtMs, ...controlFlag(control) } };
+}
+
+function agentStatus(
+  service: AgentRemoteDesktopService,
+  caller: AgentCaller,
+  sessionId: string | undefined,
+): Result {
+  if (!sessionId) return failed({ ok: false, code: "ARD_NO_SUCH_SESSION" });
+  const out = service.status(caller, sessionId);
+  if (!out.ok) return failed(out);
+  const { state, screenId, expiresAtMs, control } = out;
+  return {
+    ok: true,
+    session: { sessionId, state, screenId, expiresAtMs, ...controlFlag(control) },
+  };
+}
+
+async function agentInput(
+  service: AgentRemoteDesktopService,
+  caller: AgentCaller,
+  sessionId: string | undefined,
+  input: StreamDesktopAgentRequest["input"],
+): Promise<Result> {
+  if (!sessionId) return failed({ ok: false, code: "ARD_NO_SUCH_SESSION" });
+  if (!input) return failed({ ok: false, code: "ARD_INPUT_INVALID" });
+  const out = await service.input(caller, sessionId, input);
+  return out.ok ? { ok: true } : failed(out);
 }

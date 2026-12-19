@@ -32,6 +32,7 @@ const TalkRequestSchema = z
 const TalkConfirmSchema = z
   .object({ token: z.string().min(1).max(120), approve: z.boolean() })
   .strict();
+const SetRemoteDesktopSchema = z.object({ enabled: z.boolean() }).strict();
 
 export const COMPUTER_USE_BOT_SAVE_FAILED = "COMPUTER_USE_BOT_SAVE_FAILED";
 export const COMPUTER_USE_BOT_LIST_FAILED = "COMPUTER_USE_BOT_LIST_FAILED";
@@ -55,6 +56,13 @@ export interface ComputerUseRouteDependencies {
   onBotSwitchedOff?: (agentId: string) => void;
   /** Talk, it clicks; absent on a composition without it. */
   talk?: TalkService;
+  /** Agent control of this computer through remote desktop (ADR-0165); the same local-owner rule applies. */
+  remoteDesktop?: {
+    enabled(): boolean;
+    /** False when this computer's desktop engine cannot apply agent input. */
+    available(): boolean;
+    save(enabled: boolean): void;
+  };
 }
 
 /**
@@ -162,6 +170,24 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
         next(error);
       }
     })();
+  });
+  const sendRemoteDesktop = (res: Response) => {
+    const remoteDesktop = dependencies.remoteDesktop;
+    if (!remoteDesktop) {
+      res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
+      return;
+    }
+    res.json({ enabled: remoteDesktop.enabled(), available: remoteDesktop.available() });
+  };
+  router.get("/remote-desktop", (_req, res) => sendRemoteDesktop(res));
+  router.post("/remote-desktop", (req, res) => {
+    const parsed = SetRemoteDesktopSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
+      return;
+    }
+    dependencies.remoteDesktop?.save(parsed.data.enabled);
+    sendRemoteDesktop(res);
   });
   router.post("/", (req, res) => {
     const parsed = SetComputerUseSchema.safeParse(req.body);

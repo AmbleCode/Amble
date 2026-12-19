@@ -587,12 +587,60 @@ export const StreamDesktopClipboardWriteResponseSchema =
  * Agent viewing sessions on this computer (ADR-0158). One pair: list the sessions to show a note for,
  * or let an Owner approve, deny or stop one. Rows carry no image data and no credentials.
  */
+const AgentDesktopPointSchema = z.number().int().min(0).max(16384);
+const AgentDesktopButtonSchema = z.enum(["left", "middle", "right"]);
+
+/**
+ * One thing an agent does on a screen it controls. Points are pixels of the last screenshot that agent
+ * took; the host that owns the screen maps them, so a caller never names raw screen coordinates.
+ */
+export const AgentDesktopActionSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("click"),
+    x: AgentDesktopPointSchema,
+    y: AgentDesktopPointSchema,
+    button: AgentDesktopButtonSchema.optional(),
+    count: z.number().int().min(1).max(3).optional(),
+  }),
+  z.object({ action: z.literal("move"), x: AgentDesktopPointSchema, y: AgentDesktopPointSchema }),
+  z.object({
+    action: z.literal("drag"),
+    x: AgentDesktopPointSchema,
+    y: AgentDesktopPointSchema,
+    toX: AgentDesktopPointSchema,
+    toY: AgentDesktopPointSchema,
+    button: AgentDesktopButtonSchema.optional(),
+  }),
+  z.object({
+    action: z.literal("scroll"),
+    x: AgentDesktopPointSchema,
+    y: AgentDesktopPointSchema,
+    direction: z.enum(["up", "down", "left", "right"]),
+    amount: z.number().int().min(1).max(50).optional(),
+  }),
+  z.object({ action: z.literal("type"), text: z.string().min(1).max(4000) }),
+  z.object({ action: z.literal("key"), key: z.string().min(1).max(64) }),
+]);
+export type AgentDesktopAction = z.infer<typeof AgentDesktopActionSchema>;
+
+/** The host engine's answer to one batch of agent input (ADR-0165). */
+export const NativeAgentInputResultSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("applied") }),
+  z.object({
+    status: z.literal("unavailable"),
+    reason: z.enum(["locked", "no-source", "permission", "busy", "failed", "unsupported"]),
+  }),
+]);
+export type NativeAgentInputResult = z.infer<typeof NativeAgentInputResultSchema>;
+
 export const StreamDesktopAgentSessionSchema = z.object({
   sessionId: z.string().min(1).max(200),
   agentId: z.string().min(1).max(200),
   screenId: z.string().min(1).max(200),
   state: z.enum(["pending", "active"]),
   requestedAtMs: z.number().int().nonnegative(),
+  /** COMPAT(agentDesktopControl): true when the session may click and type. Absent means view only. */
+  control: z.boolean().optional(),
 });
 export type StreamDesktopAgentSession = z.infer<typeof StreamDesktopAgentSessionSchema>;
 
@@ -613,6 +661,7 @@ export const StreamDesktopAgentRequestSchema = z.object({
     "agent-status",
     "agent-snapshot",
     "agent-end",
+    "agent-input",
   ]),
   sessionId: z.string().min(1).max(200).optional(),
   /** `agent-*` only: the calling agent's id on its own computer, and that computer's server id. */
@@ -621,6 +670,8 @@ export const StreamDesktopAgentRequestSchema = z.object({
   screenId: z.string().min(1).max(200).optional(),
   maxWidth: z.number().int().min(64).max(4096).optional(),
   maxHeight: z.number().int().min(64).max(4096).optional(),
+  /** `agent-input` only. An older host does not know the action and answers nothing. */
+  input: AgentDesktopActionSchema.optional(),
 });
 export type StreamDesktopAgentRequest = z.infer<typeof StreamDesktopAgentRequestSchema>;
 
@@ -646,6 +697,7 @@ export const StreamDesktopAgentResponseSchema = z.object({
               state: z.enum(["pending", "active"]),
               screenId: z.string().max(200).optional(),
               expiresAtMs: z.number().int().nonnegative(),
+              control: z.boolean().optional(),
             })
             .optional(),
           /** `agent-snapshot`. */

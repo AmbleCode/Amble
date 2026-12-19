@@ -289,6 +289,10 @@ const FeatureComputerUseSchema = z
   })
   .strict();
 
+// Host-owned "let agents control this computer through remote desktop" (ADR-0165). Absent means OFF.
+// Written only through the host-local owner route.
+const FeatureAgentRemoteDesktopSchema = z.object({ enabled: z.boolean().optional() }).strict();
+
 const StructuredGenerationProviderConfigSchema = z
   .object({
     provider: z.string().min(1),
@@ -508,6 +512,7 @@ export const PersistedConfigSchema = z
         // Host-owned desktop-control permission. Written only through the
         // host-local owner route, never the client-mutable daemon config.
         computerUse: FeatureComputerUseSchema.optional(),
+        agentRemoteDesktop: FeatureAgentRemoteDesktopSchema.optional(),
         enableTerminalAgentHooks: z.boolean().optional(),
         // Absent means on. Off runs terminals inside the daemon and closes them on every stop,
         // the behaviour before the detached terminal worker. Changed only at daemon start.

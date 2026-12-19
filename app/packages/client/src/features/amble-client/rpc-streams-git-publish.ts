@@ -1,4 +1,5 @@
 import { assertHostAnswered } from "./host-answered.js";
+import type { AgentDesktopAction } from "@getpaseo/protocol/whole-desktop";
 import {
   isValidNativeClipboardText,
   type DesktopGatewayConfig,
@@ -194,13 +195,20 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   /** ADR-0158 cross-host: an agent on another computer acts on this host through its Owner route. */
   async agentDesktopAgentCall(params: {
-    action: "agent-screens" | "agent-request" | "agent-status" | "agent-snapshot" | "agent-end";
+    action:
+      | "agent-screens"
+      | "agent-request"
+      | "agent-status"
+      | "agent-snapshot"
+      | "agent-end"
+      | "agent-input";
     agentId: string;
     peerServerId: string;
     sessionId?: string;
     screenId?: string;
     maxWidth?: number;
     maxHeight?: number;
+    input?: AgentDesktopAction;
   }): Promise<CorrelatedResponsePayload<"stream.desktop.agent.response">> {
     return this.sendNamespacedCorrelatedSessionRequest<"stream.desktop.agent.response">({
       message: { type: "stream.desktop.agent.request", ...params },
