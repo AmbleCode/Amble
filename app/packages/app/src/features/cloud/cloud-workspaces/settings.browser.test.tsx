@@ -22,6 +22,8 @@ const fixture = vi.hoisted(() => ({
   openUrl: vi.fn(async (_url: string) => undefined),
   pair: vi.fn(),
   generation: 0,
+  syncSource: null as string | null,
+  sync: vi.fn(async (_input: { enabled: boolean; cloudComputerId: string }) => undefined),
   sessionListeners: new Set<(reason: "initial-discovery" | "retirement") => void>(),
 }));
 vi.mock("@/constants/layout", async (original) => ({
@@ -39,6 +41,19 @@ vi.mock("@/features/account-billing/account", () => ({
   },
 }));
 vi.mock("@/hosts/add-host/internal/pair-link-modal", () => ({ PairLinkModal: () => null }));
+vi.mock("@/desktop/daemon/desktop-daemon", async (original) => ({
+  ...(await original<typeof import("@/desktop/daemon/desktop-daemon")>()),
+  shouldUseDesktopDaemon: () => fixture.syncSource !== null,
+  getDesktopDaemonStatus: async () => ({ serverId: fixture.syncSource }),
+}));
+vi.mock("@/runtime/host-features", async (original) => ({
+  ...(await original<typeof import("@/runtime/host-features")>()),
+  selectHostFeature: () => fixture.syncSource !== null,
+}));
+vi.mock("./project-sync", async (original) => ({
+  ...(await original<typeof import("./project-sync")>()),
+  setCloudProjectSyncForSource: fixture.sync,
+}));
 vi.mock("./transfer-chooser", () => ({ CloudTransferChooser: () => null }));
 vi.mock("@/features/account-billing/account/session/index", () => ({
   getAccountBridge: () => null,
@@ -130,6 +145,7 @@ async function mount(
     retainedGiB?: number;
     refuseDelete?: boolean;
     github?: Array<{ installationId: number; login: string; connectedAt: string }>;
+    renderSetup?: (control: React.ReactNode) => React.ReactNode;
   } = {},
 ) {
   let github = options.github ?? [];
@@ -138,6 +154,8 @@ async function mount(
   fixture.compact = (options.width ?? 1200) < 500;
   fixture.scale = fixture.compact ? 1.2 : 1;
   fixture.generation = 0;
+  fixture.syncSource = null;
+  fixture.sync.mockClear();
   fixture.confirm.mockReset().mockResolvedValue(true);
   fixture.openUrl.mockReset().mockResolvedValue(undefined);
   fixture.pair.mockReset().mockResolvedValue(undefined);
@@ -195,7 +213,7 @@ async function mount(
     await act(async () =>
       root!.render(
         <PanelVisibilityProvider visible={visible}>
-          <CloudComputersSettings client={client} />
+          <CloudComputersSettings client={client} renderSetup={options.renderSetup} />
         </PanelVisibilityProvider>,
       ),
     );
@@ -746,6 +764,66 @@ test("the primary switch creates and starts the default cloud computer", async (
   await expect
     .element(page.getByTestId("cloud-run-switch"))
     .toHaveAttribute("aria-checked", "true");
+});
+
+const setupSteps = (control: React.ReactNode) => <div data-testid="setup-steps">{control}</div>;
+
+test("the setup steps hold while a background refresh runs, and stay out of the way of a computer", async () => {
+  const { request, render } = await mount({ computers: [], renderSetup: setupSteps });
+  await expect.element(page.getByTestId("setup-steps")).toBeVisible();
+  expect(container!.textContent).not.toContain("Private repositories");
+  const steps = document.querySelector('[data-testid="setup-steps"]');
+  const slow = deferred<typeof listFixture>();
+  const answer = request.getMockImplementation()!;
+  request.mockImplementation(async (input) =>
+    input.action === "list" ? slow.promise : answer(input),
+  );
+  const reads = () => request.mock.calls.filter(([input]) => input.action === "list").length;
+  const before = reads();
+  // Showing the panel again reads the account's computers again.
+  await render(false);
+  await render(true);
+  await vi.waitFor(() => expect(reads()).toBeGreaterThan(before));
+  expect(document.querySelector('[data-testid="setup-steps"]')).toBe(steps);
+  await act(async () => slow.resolve(listFixture));
+  await expect.element(page.getByText(computerFixture.name, { exact: true })).toBeVisible();
+  expect(document.querySelector('[data-testid="setup-steps"]')).toBeNull();
+});
+
+test("project sync still starts when the first computer replaces the setup steps", async () => {
+  const { request } = await mount({ computers: [], renderSetup: setupSteps });
+  fixture.syncSource = "this-computer";
+  let status: "none" | "creating" | "running" = "none";
+  const answer = request.getMockImplementation()!;
+  request.mockImplementation(async (input) => {
+    const computer = {
+      ...computerFixture,
+      status: status === "running" ? ("running" as const) : ("creating" as const),
+      connectionReady: status === "running",
+    };
+    if (input.action === "list")
+      return { ...listFixture, computers: status === "none" ? [] : [computer] };
+    if (input.action === "create") {
+      status = "creating";
+      return { computer, operationId: "operation-one" };
+    }
+    return answer(input);
+  });
+  await act(async () => page.getByTestId("cloud-run-switch").click());
+  await expect
+    .element(page.getByRole("button", { name: "Refresh cloud computers", exact: true }))
+    .toBeVisible();
+  expect(document.querySelector('[data-testid="setup-steps"]')).toBeNull();
+  expect(fixture.sync).not.toHaveBeenCalled();
+  status = "running";
+  await act(async () =>
+    page.getByRole("button", { name: "Refresh cloud computers", exact: true }).click(),
+  );
+  await vi.waitFor(() =>
+    expect(fixture.sync).toHaveBeenCalledWith(
+      expect.objectContaining({ enabled: true, cloudComputerId: computerFixture.id }),
+    ),
+  );
 });
 
 test("the switch starts an existing stopped computer without creating another", async () => {
