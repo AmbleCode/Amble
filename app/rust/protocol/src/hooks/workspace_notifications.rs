@@ -2,4 +2,11 @@
 
 use crate::Hook;
 
-pub(crate) static HOOKS: &[Hook] = &[];
+pub(crate) static HOOKS: &[Hook] = &[Hook::refine(
+    "workspace_notifications.refine.77cd083e78",
+    |value| {
+        value
+            .as_object()
+            .is_some_and(|entries| entries.len() <= 2000)
+    },
+)];

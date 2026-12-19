@@ -2,4 +2,8 @@
 
 use crate::Hook;
 
-pub(crate) static HOOKS: &[Hook] = &[];
+pub(crate) static HOOKS: &[Hook] = &[Hook::refine("workspace_share.custom.1624f97d64", |value| {
+    value
+        .as_object()
+        .is_some_and(|item| item.contains_key("type"))
+})];

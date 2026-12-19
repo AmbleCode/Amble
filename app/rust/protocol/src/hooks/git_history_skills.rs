@@ -2,4 +2,12 @@
 
 use crate::Hook;
 
-pub(crate) static HOOKS: &[Hook] = &[];
+pub(crate) static HOOKS: &[Hook] = &[Hook::refine(
+    "git_history_skills.refine.3daed36af8",
+    |value| {
+        matches!(
+            (value["occurrences"].as_f64(), value["sample"].as_f64()),
+            (Some(occurrences), Some(sample)) if occurrences <= sample
+        )
+    },
+)];
