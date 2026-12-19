@@ -156,6 +156,7 @@ vi.mock("react-i18next", () => ({
     t: (key: string, values: Record<string, string> = {}) => {
       const resources: Record<string, string> = {
         "botsActions.spaceNotLinked": botsActionsResources.en.spaceNotLinked,
+        "botsActions.spaceElsewhere": botsActionsResources.en.spaceElsewhere,
         "settings.host.skills.catalog.computerLabel":
           enDelta.settings.host.skills.catalog.computerLabel,
       };
@@ -242,3 +243,50 @@ test("sends nothing when the person cancels", async () => {
     await view.close();
   }
 });
+
+test("a ticked Space on another computer says so and names it; one on the Bot's own does not", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  await page.viewport(390, 900);
+  const base = buildProps();
+  const props = {
+    ...base,
+    dot: {
+      ...base.dot,
+      spaceId: "held",
+      authorizedSpaceIds: ["held", "away"],
+      computerBinding: { serverId: "host", workspaceId: null, source: null },
+    },
+    data: {
+      ...base.data,
+      spaces: [
+        ...base.data.spaces,
+        {
+          id: "away",
+          name: "Away",
+          description: "",
+          hostBinding: { serverId: "laptop", spaceId: "away" },
+        },
+      ],
+    },
+    actions: { ...base.actions, hosts: [{ serverId: "laptop", label: "Travel laptop" }] },
+  };
+  const container = document.createElement("div");
+  Object.assign(container.style, { width: "390px", padding: "0" });
+  document.body.append(container);
+  const root = createRoot(container);
+  await act(async () => root.render(<DotSettings {...(props as never as typeof base)} />));
+  try {
+    await act(async () => {
+      await page.getByTestId("bot-settings-spaces-toggle").click();
+    });
+    const notice = page.getByText("BOT_PAGES_SPACE_ELSEWHERE", { exact: false });
+    await expect.element(notice).toBeVisible();
+    expect(notice.elements()).toHaveLength(1);
+    expect(notice.element().getBoundingClientRect().right).toBeLessThanOrEqual(391);
+    await expect.element(page.getByText("Travel laptop", { exact: false })).toBeVisible();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+    vi.unstubAllGlobals();
+  }
+}, 60_000);

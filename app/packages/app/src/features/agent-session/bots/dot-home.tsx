@@ -72,7 +72,7 @@ import {
 } from "./model";
 import type { BotPageReview, BotPage } from "@getpaseo/protocol/bot-pages";
 import { useChordsStyles } from "./styles";
-import { SpaceLinkRow } from "./space-link";
+import { SpaceReachRow } from "./space-link";
 import { BotsPolicyControls } from "./capability-controls";
 import { validBotsSource } from "./composer-source";
 import { BotsComposerSource } from "./composer-source-row";
@@ -767,8 +767,8 @@ export function DotSettings({
                 onDecide={spaceGrants.decide}
               />
             )}
-            {canUseBotsSpace(dot, item.id) && !item.hostBinding && (
-              <SpaceLinkRow spaceId={item.id} serverId={computerServerId} actions={actions} />
+            {canUseBotsSpace(dot, item.id) && (
+              <SpaceReachRow space={item} serverId={computerServerId} actions={actions} />
             )}
           </View>
         ))}

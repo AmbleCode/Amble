@@ -13,6 +13,8 @@ export function botsSessionFeatureFlags(session: {
     // COMPAT(botLook): the host stores the global Bot look in the Bots feature directory.
     // Viewer and agent sessions never see it; absent hosts keep the device cache.
     botLook: session.allowsBotCapability("bots"),
+    // COMPAT(botCapabilityDefaults): the host applies a Bot's switches to its existing chats.
+    botCapabilityDefaults: session.allowsBotCapability("botCapabilityDefaults"),
     // COMPAT(botPetLibrary): the host stores imported Bot sprite sheets and syncs the Bot icon.
     botPetLibrary: session.allowsBotCapability("pets"),
     // COMPAT(botHandoffNote): the host stores the Bot's one-line hand-off note with its document.

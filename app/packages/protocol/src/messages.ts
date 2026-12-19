@@ -6620,6 +6620,10 @@ export const ServerInfoStatusPayloadSchema = z
         // 2026-11-25, ADR-0175 rewritten). Absent hosts keep the look on the device cache and are
         // never sent a look action.
         botLook: z.boolean().optional(),
+        // COMPAT(botCapabilityDefaults): added in 0.2.7. This computer applies a Bot's Research,
+        // Memories and Learning switches to its existing chats, within the Bots defaults it keeps.
+        // Absent hosts apply them to new chats only and are never sent the defaults.
+        botCapabilityDefaults: z.boolean().optional(),
         // COMPAT(botTracking, ADR-0179): Owner-only page Trackings. Absent hosts show no Tracking.
         botTracking: z.boolean().optional(),
         // COMPAT(agUiProviders, ADR-0183): Owner-only AG-UI endpoints. Absent hosts show no panel.
