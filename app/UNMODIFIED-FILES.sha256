@@ -1824,8 +1824,10 @@ e7e303fddb7a7a711a1aba96cea989b0cf647f4e0ed47183a3a6c365a05c2e8b  app/packages/a
 f7b47e87c360167302c3cb8c805222e8e6867845a5f88ee48df23b35b0ced991  app/packages/app/src/plugins/buttons/validation.ts
 601f035a53bfe21c7ef7422de13117258d7b94262cef96ba5087cf98a1224a04  app/packages/app/src/plugins/buttons/view.tsx
 9ee7726d85bb56674e2f8d3017baa04610a57f6bd38f183a98e1299bba4971a4  app/packages/app/src/plugins/client-bundles/index.ts
-9b23f5374203ea994a9351b881688941321e616d627f8de9d18fc16f53119610  app/packages/app/src/plugins/client-bundles/index.web.ts
-456acc98115bd7e6cc95a93dd2e01cf9f7981783c16c267881591c9bf8a6b184  app/packages/app/src/plugins/client-bundles/storage.browser.test.ts
+696fcacbf608c2148053c779b0d82b684a4ea3c1a4f04dd04c0ec6e1b3f4e9ec  app/packages/app/src/plugins/client-bundles/index.web.ts
+abeb73e2c8db1047d569ec907345458110af50e5d4e4b9d15dc816d9d8019d74  app/packages/app/src/plugins/client-bundles/sha256.test.ts
+7f449f1cb4450a26eda1a9785cb264d4e1b555ca110f495669ccff7e4d1ffdf7  app/packages/app/src/plugins/client-bundles/sha256.ts
+72259baeff375a3b9cac2d11581767473d209e6cceac126e9232e970137bd5f6  app/packages/app/src/plugins/client-bundles/storage.browser.test.ts
 c68215b7b18ad858cf134a2a3569fc29660a2bfb19285a1a68ac3c947d7f4bb3  app/packages/app/src/plugins/client-bundles/store.ts
 a5ec1e42954c3056e907b9a170e098daf5b7983740e26473e4257b0780e3a354  app/packages/app/src/plugins/client-slash-commands/index.ts
 ae8dcfb314749429159e60760258b4c06efaf2b9edd8ad8204da359f78c64456  app/packages/app/src/plugins/client-slash-commands/model.test.ts
