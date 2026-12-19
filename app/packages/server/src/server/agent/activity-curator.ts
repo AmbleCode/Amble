@@ -114,6 +114,7 @@ function formatToolCallEntry(
   const inputJson = formatToolInputJson(inputFromUnknownDetail(item.detail));
   const display = buildToolCallDisplayModel({
     name: item.name,
+    mcp: item.mcp,
     status: item.status,
     error: item.error,
     detail: item.detail,
@@ -123,7 +124,7 @@ function formatToolCallEntry(
   const summary = formatToolSummary(display.summary);
   if (
     (options?.includeExternalToolInput ?? true) &&
-    isLikelyExternalToolName(item.name) &&
+    (item.mcp !== undefined || isLikelyExternalToolName(item.name)) &&
     inputJson
   ) {
     return activityEntry(`[${displayName}] ${inputJson}`);

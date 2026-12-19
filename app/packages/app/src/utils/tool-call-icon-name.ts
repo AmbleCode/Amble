@@ -1,5 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ToolCallDetail, ToolCallIconName } from "@getpaseo/protocol/agent-types";
+import type {
+  McpToolIdentity,
+  ToolCallDetail,
+  ToolCallIconName,
+} from "@getpaseo/protocol/agent-types";
 import { isPaseoToolName } from "@getpaseo/protocol/tool-name-normalization";
 
 export type ToolCallIcon = ToolCallIconName | "paseo";
@@ -18,7 +22,11 @@ const TOOL_DETAIL_ICON_NAMES: Record<ToolCallDetail["type"], ToolCallIcon> = {
   unknown: "wrench",
 };
 
-export function resolveToolCallIconName(toolName: string, detail?: ToolCallDetail): ToolCallIcon {
+export function resolveToolCallIconName(
+  toolName: string,
+  detail?: ToolCallDetail,
+  mcp?: McpToolIdentity,
+): ToolCallIcon {
   const lowerName = toolName.trim().toLowerCase();
 
   if (detail?.type === "plain_text" && detail.icon) {
@@ -36,7 +44,7 @@ export function resolveToolCallIconName(toolName: string, detail?: ToolCallDetai
   if (/(?:^|__|[.:/])request_browser_help$/.test(lowerName)) {
     return "eye";
   }
-  if (isPaseoToolName(lowerName)) {
+  if (isPaseoToolName(lowerName, mcp)) {
     return "paseo";
   }
   if (lowerName === "task") {

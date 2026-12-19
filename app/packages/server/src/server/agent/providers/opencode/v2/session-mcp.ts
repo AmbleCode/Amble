@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { McpServerConfig } from "../../../agent-sdk-types.js";
+import type { McpServerConfig, McpToolIdentity } from "../../../agent-sdk-types.js";
 import { connectMcpServer, type McpClientConnection } from "../../../mcp-client-connection.js";
 import type { LaunchWrap } from "../../../../../utils/launch-wrap.js";
 import type { PaseoToolResult } from "../../../tools/types.js";
@@ -16,6 +16,7 @@ function normalize(name: string): string {
 
 interface SessionMcpTool extends OpenCodeBridgeMcpTool {
   connection: McpClientConnection;
+  server: string;
   tool: string;
 }
 
@@ -77,6 +78,7 @@ export class SessionMcp {
             description: tool.description ?? "",
             inputSchema: tool.inputSchema,
             connection,
+            server,
             tool: tool.name,
           });
         }
@@ -93,6 +95,12 @@ export class SessionMcp {
       description,
       inputSchema,
     }));
+  }
+
+  /** The server and tool behind OpenCode's effective tool name, for this session's tools. */
+  identify(name: string): McpToolIdentity | undefined {
+    const tool = this.byName.get(name);
+    return tool && { server: tool.server, tool: tool.tool };
   }
 
   /** Server instructions in the shape OpenCode gives its own MCP servers. */

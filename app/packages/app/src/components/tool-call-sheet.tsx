@@ -3,7 +3,7 @@ import React, { createContext, useContext, useCallback, useMemo } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail, McpToolIdentity } from "@getpaseo/protocol/agent-types";
 import {
   IsolatedBottomSheetModal,
   type ContextBridge,
@@ -22,6 +22,7 @@ import { ToolCallDetailsContent } from "./tool-call-details";
 
 export interface ToolCallSheetData {
   toolName: string;
+  mcp?: McpToolIdentity;
   displayName: string;
   summary?: string;
   detail?: ToolCallDetail;
@@ -151,6 +152,7 @@ interface ToolCallSheetContentProps {
 function ToolCallSheetContent({ data, onClose }: ToolCallSheetContentProps) {
   const {
     toolName,
+    mcp,
     displayName,
     detail,
     errorText,
@@ -173,6 +175,7 @@ function ToolCallSheetContent({ data, onClose }: ToolCallSheetContentProps) {
       <BottomSheetScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
         <ToolCallDetailsContent
           toolName={toolName}
+          mcp={mcp}
           detail={detail}
           errorText={errorText}
           fillAvailableHeight

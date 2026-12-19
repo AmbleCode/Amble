@@ -9,6 +9,7 @@ import {
   type AgentProviderNotice,
   type AgentTaskItem,
   type JsonValue,
+  type McpToolIdentity,
   type ProviderOptions,
   type ProviderSwitchContextSummary,
   type ProviderSwitchTimelineItem,
@@ -39,6 +40,7 @@ export type {
   AgentOptionToggleControl,
   AgentProviderNotice,
   AgentTaskItem,
+  McpToolIdentity,
   ProviderSwitchContextSummary,
   ProviderSwitchTimelineItem,
 };
@@ -521,6 +523,7 @@ interface ToolCallBase {
   type: "tool_call";
   callId: string;
   name: string;
+  mcp?: McpToolIdentity;
   detail: ToolCallDetail;
   metadata?: Record<string, unknown>;
   /** Set when the row is a delivered agent message rather than a provider tool call. */
@@ -726,6 +729,7 @@ export interface AgentPermissionRequest {
   id: string;
   provider: AgentProvider;
   name: string;
+  mcp?: McpToolIdentity;
   kind: AgentPermissionRequestKind;
   title?: string;
   description?: string;

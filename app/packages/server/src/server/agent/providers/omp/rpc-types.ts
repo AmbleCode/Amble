@@ -9,6 +9,7 @@ export const OmpThinkingLevelSchema = z.enum([
   "high",
   "xhigh",
   "max",
+  "persistent",
   "auto",
 ]);
 

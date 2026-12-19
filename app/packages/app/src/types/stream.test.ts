@@ -464,6 +464,7 @@ function canonicalToolTimeline(params: {
   error?: unknown;
   metadata?: Record<string, unknown>;
   detail?: ToolCallDetail;
+  mcp?: { server: string; tool: string };
 }): AgentStreamEventPayload {
   const detail: ToolCallDetail = params.detail ?? {
     type: "unknown",
@@ -478,6 +479,7 @@ function canonicalToolTimeline(params: {
     status: params.status,
     detail,
     metadata: params.metadata,
+    ...(params.mcp ? { mcp: params.mcp } : {}),
   };
 
   const item =
@@ -2654,4 +2656,21 @@ it("keeps host-recorded images on canonical user messages, including image-only 
     messageId: "provider-1",
     images: [localMeta],
   });
+});
+
+it("keeps a tool call's MCP identity across its updates", () => {
+  const mcp = { server: "test_mcp", tool: "echo_ping" };
+  const call = { provider: "pi" as const, callId: "mcp-1", name: "test_mcp.echo_ping" };
+  const running = reduceStreamUpdate(
+    [],
+    canonicalToolTimeline({ ...call, status: "running", mcp }),
+    new Date(1),
+  );
+  const completed = reduceStreamUpdate(
+    running,
+    canonicalToolTimeline({ ...call, status: "completed" }),
+    new Date(2),
+  );
+
+  expect(completed).toMatchObject([{ payload: { data: { status: "completed", mcp } } }]);
 });

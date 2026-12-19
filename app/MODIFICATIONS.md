@@ -586,6 +586,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/terminal-profile-icon.tsx`
 - `packages/app/src/components/toast-host.browser.test.tsx`
 - `packages/app/src/components/toast-host.tsx`
+- `packages/app/src/components/tool-call-details.tsx`
 - `packages/app/src/components/tool-call-sheet.tsx`
 - `packages/app/src/components/ui/autocomplete-popover/internal/frame.web.tsx`
 - `packages/app/src/components/ui/autocomplete.tsx`
@@ -1245,6 +1246,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/terminal/runtime/terminal-resize-repro.browser.test.ts`
 - `packages/app/src/test/agent-queue-daemon.ts`
 - `packages/app/src/test/sync-host.ts`
+- `packages/app/src/timeline/session-stream-reducers.test.ts`
 - `packages/app/src/timeline/session-stream-reducers.ts`
 - `packages/app/src/timeline/timeline-sync-plan.ts`
 - `packages/app/src/timeline/viewed-timeline-sync.test.ts`
@@ -1740,7 +1742,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/tests/validation/evolvability.test.ts`
 - `packages/protocol/tests/validation/ws-outbound.test.ts`
 - `packages/protocol/tsconfig.json`
-- `packages/react-native-enriched-markdown/android/consumer-rules.pro`
 - `packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/EnrichedMarkdown.kt`
 - `packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/renderer/LinkRenderer.kt`
 - `packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/segments/SegmentViewCreators.kt`
@@ -1901,6 +1902,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/subagents/live-source.ts`
 - `packages/server/src/server/agent/providers/claude/subagents/replay-source.ts`
 - `packages/server/src/server/agent/providers/claude/tool-call-detail-parser.ts`
+- `packages/server/src/server/agent/providers/claude/tool-call-mapper.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.features.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.ts`

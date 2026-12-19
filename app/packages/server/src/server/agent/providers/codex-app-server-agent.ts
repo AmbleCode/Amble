@@ -83,6 +83,7 @@ import {
   type McpServerConfig,
   type AgentPersistenceHandle,
   type AgentPermissionRequest,
+  type McpToolIdentity,
   type AgentPermissionResponse,
   type AgentPermissionResult,
   type AgentProviderNotice,
@@ -141,6 +142,7 @@ import {
   normalizeCollabAgentChildStatus,
   splitCodexMcpToolResultImages,
 } from "./codex/tool-call-mapper.js";
+import { mapCodexSleepItem } from "./codex/sleep-item.js";
 import { normalizeCodexFilePath } from "./codex/tool-call-detail-parser.js";
 import {
   buildProviderUsageLaunch,
@@ -2248,7 +2250,12 @@ function mapCodexAgentMessage(item: Record<string, unknown>): AgentTimelineItem 
 
 export async function threadItemToTimeline(
   item: unknown,
-  options?: { includeUserMessage?: boolean; cwd?: string | null },
+  options?: {
+    includeUserMessage?: boolean;
+    cwd?: string | null;
+    /** Codex has not finished the item. Only items without their own status read it. */
+    inFlight?: boolean;
+  },
 ): Promise<AgentTimelineItem | null> {
   const itemRecord = toObjectRecord(item);
   if (!itemRecord) return null;
@@ -2267,6 +2274,9 @@ export async function threadItemToTimeline(
   }
   if (normalizedType && CODEX_TOOL_THREAD_ITEM_TYPES.has(normalizedType)) {
     return mapCodexToolCallFromThreadItem(normalizedItem, { cwd });
+  }
+  if (normalizedType === "sleep") {
+    return mapCodexSleepItem(normalizedItem, options);
   }
 
   switch (normalizedType) {
@@ -2316,7 +2326,7 @@ async function mcpToolResultImagesToTimeline(item: unknown): Promise<AgentTimeli
 
 async function threadItemToTimelineEntries(
   item: unknown,
-  options?: { includeUserMessage?: boolean; cwd?: string | null },
+  options?: Parameters<typeof threadItemToTimeline>[1],
 ): Promise<AgentTimelineItem[]> {
   const timelineItem = await threadItemToTimeline(item, options);
   if (!timelineItem) {
@@ -2429,7 +2439,10 @@ async function projectCodexThreadHistory(
         continue;
       }
     }
-    for (const projectedItem of await threadItemToTimelineEntries(item, { cwd: params.cwd })) {
+    for (const projectedItem of await threadItemToTimelineEntries(item, {
+      cwd: params.cwd,
+      inFlight: row.inFlight,
+    })) {
       // Older Codex threads can return a user message without an id; sync needs one.
       const timelineItem: AgentTimelineItem =
         projectedItem.type === "user_message" && !projectedItem.messageId
@@ -7400,6 +7413,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         type: "tool_call",
         callId: typeof itemId === "string" ? itemId : requestId,
         name: fallbackName,
+        ...(pendingRequest.mcp ? { mcp: pendingRequest.mcp } : {}),
         status: "failed",
         error,
         detail: pendingRequest.detail ?? {
@@ -10500,6 +10514,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     const timelineItem = await threadItemToTimeline(parsed.item, {
       includeUserMessage: false,
       cwd: this.config.cwd ?? null,
+      inFlight: true,
     });
     if (!timelineItem || timelineItem.type !== "tool_call") {
       return;
@@ -10904,6 +10919,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         requestedSchema: z.unknown().optional(),
         url: z.string().optional(),
         elicitationId: z.string().max(200).optional(),
+        _meta: z.unknown().optional(),
       })
       .safeParse(params);
     const decline = () => Promise.resolve({ action: "decline", content: null, _meta: null });
@@ -10923,10 +10939,12 @@ export class CodexAppServerAgentSession implements AgentSession {
     );
     if (!form) return decline();
     const requestId = `permission-${randomUUID()}`;
+    const mcp = readCodexMcpToolApproval(parsed.serverName, parsed._meta);
     const request: AgentPermissionRequest = {
       id: requestId,
       provider: CODEX_PROVIDER,
-      name: "CodexMcpElicitation",
+      name: mcp ? `${mcp.server}.${mcp.tool}` : "CodexMcpElicitation",
+      ...(mcp ? { mcp } : {}),
       kind: form.fields.length ? "question" : "tool",
       title: `MCP approval: ${parsed.serverName}`,
       description: parsed.message,
@@ -10957,6 +10975,17 @@ export class CodexAppServerAgentSession implements AgentSession {
   }
 }
 
+const CodexMcpToolApprovalMetaSchema = z.object({
+  codex_approval_kind: z.literal("mcp_tool_call"),
+  tool_name: z.string().min(1),
+});
+
+/** Codex asks to approve an MCP tool call as an elicitation from that server. */
+function readCodexMcpToolApproval(server: string, meta: unknown): McpToolIdentity | undefined {
+  const approval = CodexMcpToolApprovalMetaSchema.safeParse(meta).data;
+  return approval ? { server, tool: approval.tool_name } : undefined;
+}
+
 const CODEX_INSTALL_URL = "https://developers.openai.com/codex/cli";
 
 /** `codex --version` prints `codex-cli <version>`; report the version part. */
@@ -10978,6 +11007,7 @@ const lookupLatestCodexRelease: LatestReleaseLookup = async ({ executablePath, s
   if (cask) return fetchHomebrewCaskVersion(cask, signal);
   const tag = await fetchReleaseField({
     url: "https://api.github.com/repos/openai/codex/releases/latest",
+    githubReleasePage: "https://github.com/openai/codex/releases/latest",
     field: "tag_name",
     signal,
   });

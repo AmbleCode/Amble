@@ -1058,6 +1058,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
                     itemId={item.id}
                     onInlineDetailsExpandedChangeByItemId={setInlineDetailsExpanded}
                     toolName={data.name}
+                    mcp={data.mcp}
                     error={data.error}
                     status={data.status}
                     detail={retryLineDetail(data)}

@@ -570,6 +570,7 @@ import {
 } from "./workspace-archive-service.js";
 import { createArchiveHeads, listArchivedWorkspaces, type ArchiveHeads } from "./archive/index.js";
 import { renameCurrentBranch as renameCurrentBranchDefault } from "../utils/checkout-git.js";
+import { isValidCheckoutDirectoryName } from "../utils/checkout-directory-name.js";
 import {
   createGitMutationService,
   type GitMutationService,
@@ -3453,6 +3454,8 @@ export class Session {
               ...reloadOptions,
               initializationAdmission: this.remoteProviderInitializationAdmission(),
             }),
+          rewriteClosedAgentConfig: (rewrite) =>
+            this.agentManager.rewriteClosedAgentConfig(rewrite),
           sendSpokenInput: async (agentId, text) => {
             await this.handleSendAgentMessage(
               agentId,
@@ -17069,7 +17072,9 @@ function normalizeCloneRepository(input: {
   if (remote) {
     const segments = remote.path.split("/").filter(Boolean);
     const name = segments.at(-1);
-    if (!name || !isValidGitHubRepoSegment(name)) {
+    // The remote can be any forge, so judge the last path segment as a checkout directory name:
+    // GitLab and Gitea mint names GitHub's character class would reject.
+    if (!name || !isValidCheckoutDirectoryName(name)) {
       throw new Error("Repository name contains invalid characters");
     }
     return { name, displayName: remote.path, cloneUrl: trimmed };

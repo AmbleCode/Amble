@@ -201,6 +201,7 @@ import type {
 import type { GitCommandRuntimeMetricsSnapshot } from "../utils/git-command-runtime-metrics.js";
 import { snapshotGitCommandRuntimeMetrics } from "../utils/run-git-command.js";
 import { sharedSuspendGapDetector, SuspendGapDetector } from "../utils/suspend-gap-detector.js";
+import type { PluginNotificationDelivery } from "./plugins/notifications.js";
 import { createPluginClientId, isPluginClientId } from "./plugins/plugin-session-identity.js";
 import type { WorkspaceAutoName } from "./workspace-auto-name.js";
 import { deriveProjectSlug } from "./workspace-git-metadata.js";
@@ -241,6 +242,7 @@ import {
   extractWsBearerProtocol,
   extractWsBearerToken,
   type DaemonAuthConfig,
+  hasExternalForwardedClient,
 } from "./auth.js";
 import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { resolveSessionAdmission } from "./session-admission-auth.js";
@@ -2981,7 +2983,12 @@ export class VoiceAssistantWebSocketServer {
     }
 
     const requestMetadata = extractSocketRequestMetadata(request);
-    const identity = createWebSocketConnectionIdentity(requestMetadata, metadata, admission);
+    const identity = createWebSocketConnectionIdentity(
+      request,
+      requestMetadata,
+      metadata,
+      admission,
+    );
     if (requestMetadata.localEndpoint)
       this.socketLocalEndpoints.set(ws, requestMetadata.localEndpoint);
     this.socketIdentities.set(ws, identity);
@@ -3641,6 +3648,10 @@ export class VoiceAssistantWebSocketServer {
         credential: message.auth,
         passwordHash: this.passwordStore.getPasswordHash(),
         localCredential: this.credentialSource?.localCredential?.() ?? null,
+        // The local credential proves a process on this computer, never a relayed or network peer.
+        allowLocalCredential:
+          pending.identity.transport === "direct" &&
+          (pending.identity.peer === "loopback" || pending.identity.peer === "local_ipc"),
         verifyPassword: (candidate) => this.passwordStore.verify(candidate),
       });
       if (this.pendingConnections.get(ws) !== pending) return false;
@@ -5725,7 +5736,7 @@ export class VoiceAssistantWebSocketServer {
     // does not use up the one notification an unread finish gets.
     const silent = await this.finishedWithoutReply(params.agentId, params.reason, params.notice);
     const plan = silent
-      ? { inAppRecipientIndex: null, shouldPush: false }
+      ? { inAppRecipientIndex: null, shouldPush: false, suppressedByFocus: false }
       : this.planOncePerUnreadFinish(
           params,
           computeNotificationPlan({
@@ -5816,7 +5827,7 @@ export class VoiceAssistantWebSocketServer {
     }
     const unreadFinishAt = params.attentionTimestamp.getTime();
     if (this.notifiedUnreadFinishAt.get(params.agentId) === unreadFinishAt) {
-      return { inAppRecipientIndex: null, shouldPush: false };
+      return { inAppRecipientIndex: null, shouldPush: false, suppressedByFocus: false };
     }
     if (plan.shouldPush || plan.inAppRecipientIndex !== null) {
       this.notifiedUnreadFinishAt.set(params.agentId, unreadFinishAt);
@@ -5927,7 +5938,7 @@ export class VoiceAssistantWebSocketServer {
     body: string;
     open?: import("@getpaseo/protocol/messages").PluginNotificationOpenTarget;
     data?: Record<string, import("@getpaseo/protocol/agent-types").JsonValue>;
-  }): void {
+  }): PluginNotificationDelivery {
     const clientEntries: Array<{
       ws: WebSocketLike;
       state: ClientPresenceState;
@@ -6008,6 +6019,10 @@ export class VoiceAssistantWebSocketServer {
         this.sessions.get(ws)!.session.publishToSource(ws, message.message);
       else this.sendToClient(ws, message);
     }
+
+    return plan.suppressedByFocus
+      ? { status: "suppressed", reason: "focused" }
+      : { status: "delivered" };
   }
 }
 
@@ -6020,11 +6035,13 @@ interface SocketRequestMetadata {
 }
 
 function createWebSocketConnectionIdentity(
+  request: unknown,
   requestMetadata: SocketRequestMetadata,
   metadata: ExternalSocketMetadata | undefined,
   admission?: SessionAdmission | null,
 ): WebSocketConnectionIdentity {
-  const peer = admission?.inheritedPeer ?? resolveConnectionPeer(requestMetadata, metadata);
+  const peer =
+    admission?.inheritedPeer ?? resolveConnectionPeer(request, requestMetadata, metadata);
   return {
     connectionId: `conn_${randomUUID().replaceAll("-", "")}`,
     transport: metadata?.transport ?? "direct",
@@ -6110,10 +6127,13 @@ function toConnectionLogFields(identity: WebSocketConnectionIdentity): Record<st
 }
 
 function resolveConnectionPeer(
+  request: unknown,
   requestMetadata: SocketRequestMetadata,
   metadata: ExternalSocketMetadata | undefined,
 ): WebSocketConnectionIdentity["peer"] {
   if (metadata !== undefined) return "external";
+  // A proxy on this computer forwarding a remote client is not a local peer.
+  if (hasExternalForwardedClient(request)) return "external";
   if (!requestMetadata.remoteAddress) return "local_ipc";
   return isLoopbackAddress(requestMetadata.remoteAddress) ? "loopback" : "external";
 }

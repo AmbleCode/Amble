@@ -1,5 +1,5 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
-import { isAgentMcpRequestAuthorized } from "../../../server/auth.js";
+import { isAgentMcpRequestAuthorized, isLocalSocketRequest } from "../../../server/auth.js";
 import { deriveAgentMcpCapability } from "../../../server/agent/runtime-mcp-config.js";
 import type { HttpResourceBudget } from "../../../server/http-resource-budget.js";
 
@@ -55,6 +55,7 @@ export function createAgentMcpAuthMiddleware(deps: AgentMcpAuthDeps): RequestHan
         verifyPassword: (token) => deps.verifyPassword(token),
         capabilityToken: deps.capabilityRoot,
         localCredential: deps.localCredential?.(),
+        allowLocalCredential: isLocalSocketRequest(req),
         authorizationHeader: req.header("authorization"),
         // Defined for any callerAgentId query, including a malformed or unknown ID.
         ...(Object.hasOwn(req.query, "callerAgentId")
