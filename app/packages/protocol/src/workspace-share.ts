@@ -396,6 +396,8 @@ export const WorkspaceShareHostFrameSchema = z.discriminatedUnion("type", [
     type: z.literal("amble.workspace-share.welcome"),
     workspaceLabel: z.string(),
     title: z.string(),
+    /** The sharing computer's display name; absent from older computers. */
+    computerName: z.string().max(200).optional(),
     status: WorkspaceShareAgentStatusSchema,
     expiresAt: z.number(),
     guestName: z.string(),

@@ -35,8 +35,14 @@ export async function joinSharedChat(
   };
   const session = await openGuestSession(ports, access);
   session.close();
-  const { workspaceLabel, title, expiresAt } = session.welcome;
-  const saved: SavedSharedChat = { ...access, workspaceLabel, title, expiresAt };
+  const { workspaceLabel, title, expiresAt, computerName } = session.welcome;
+  const saved: SavedSharedChat = {
+    ...access,
+    workspaceLabel,
+    title,
+    ...(computerName ? { computerName } : {}),
+    expiresAt,
+  };
   await chats.save(saved);
   return saved;
 }
@@ -47,6 +53,8 @@ export interface GuestChatState {
   expiresAt: number;
   title: string;
   workspaceLabel: string;
+  /** The computer's display name; null when the computer is older and does not name itself. */
+  computerName: string | null;
   items: GuestItem[];
   /** Everyone connected through the link. */
   people: string[];
@@ -66,7 +74,7 @@ const RETRY_MS = [1000, 2000, 5000, 10_000, 30_000];
 function changes(state: GuestChatState, frame: WorkspaceShareHostFrame): Partial<GuestChatState> {
   switch (frame.type) {
     case "amble.workspace-share.welcome": {
-      const { status, expiresAt, title, workspaceLabel, guestName } = frame;
+      const { status, expiresAt, title, workspaceLabel, guestName, computerName } = frame;
       return {
         viewOnly: frame.mode === "view",
         phase: "ready",
@@ -74,6 +82,7 @@ function changes(state: GuestChatState, frame: WorkspaceShareHostFrame): Partial
         expiresAt,
         title,
         workspaceLabel,
+        computerName: computerName ?? state.computerName,
         name: guestName,
         problem: null,
       };
@@ -108,6 +117,7 @@ export function createGuestChat(
     expiresAt: saved.expiresAt,
     title: saved.title,
     workspaceLabel: saved.workspaceLabel,
+    computerName: saved.computerName ?? null,
     items: [],
     people: [],
     name: saved.name ?? "",
@@ -160,8 +170,13 @@ export function createGuestChat(
     const before = state.expiresAt;
     set(changes(state, frame));
     if (frame.type === "amble.workspace-share.welcome") {
-      const { expiresAt, title, workspaceLabel } = frame;
-      remember({ expiresAt, title, workspaceLabel });
+      const { expiresAt, title, workspaceLabel, computerName } = frame;
+      remember({
+        expiresAt,
+        title,
+        workspaceLabel,
+        ...(computerName ? { computerName } : {}),
+      });
     }
     if (frame.type === "amble.workspace-share.renamed") {
       wanted = frame.guestName;

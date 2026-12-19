@@ -11,6 +11,8 @@ export const SavedSharedChatSchema = z.object({
   lan: OwnerLanOfferSchema.optional(),
   workspaceLabel: z.string(),
   title: z.string(),
+  /** The sharing computer's display name; absent from older computers. */
+  computerName: z.string().optional(),
   expiresAt: z.number(),
   /** The name this guest chose. */
   name: z.string().optional(),
