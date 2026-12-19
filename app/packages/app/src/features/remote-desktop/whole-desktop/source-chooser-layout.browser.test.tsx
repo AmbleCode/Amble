@@ -150,6 +150,15 @@ test("a ready virtual screen is one Add action until the person asks for its opt
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
 });
 
+test("a phone puts the Add action under the virtual screen copy, not beside it", async () => {
+  await page.viewport(390, 900);
+  renderChooser({ ...twoScreens, virtualDisplay: ready });
+  await expect.element(page.getByTestId("add-virtual-screen")).toBeVisible();
+  expect(box("add-virtual-screen").top).toBeGreaterThanOrEqual(
+    box("virtual-screen-summary").bottom,
+  );
+});
+
 test("the long virtual screen explanation is one Learn more away", async () => {
   await page.viewport(1024, 800);
   renderChooser({ ...twoScreens, virtualDisplay: ready });
