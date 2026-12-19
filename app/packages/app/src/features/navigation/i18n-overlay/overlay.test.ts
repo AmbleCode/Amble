@@ -122,17 +122,22 @@ import { mergeResources } from "./merge";
 // request), which deleted its four strings in every locale. No other string changed.
 // Re-pinned 2026-12-17 for all ten locales: the Help & support guides were rewritten for 0.2.6. Only
 // helpCenter strings changed.
+// Re-pinned 2026-12-19 on the merged 0.2.7 tree after the post-2026-12-17 merges: new Amble groups
+// promptSuggestions, restartRecovery and turnWorkLog, queue retry waits, the low-disk worktree guard,
+// device permission choices, OpenRouter routing, tool filters and the MCP launch diff (all excluded
+// above), plus the reviewed updates wording in settings.about.autoUpdate.descriptions.automatic
+// ("Check, download, and install updates automatically"). No other existing string changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "b5186d931232d856bbe3c7a38c6887c173b281e18204f982d3822080d3d867c3",
-  en: "264929e7a22f96259c285146fd0dc759e15bdd4ee9fdbd53cc648a0f8e776a5c",
-  es: "7fd70e9e8e756f332b80f8406159ffb283e449968fde8f49bb97615fc2a954f4",
-  fr: "05997a4dcdc8d1b4aad7d9cf7e0af0febcc52e221858950c54dd47ece383d174",
-  ja: "7b143b14c4a92687ff9beb4c4a9cd873f6695ad723be12f461cb7251024b77c7",
-  ko: "76bfcb03e07eaea2ebd0a10504d8d2e695e561843dae5934d2083817f83cfba6",
-  "pt-BR": "9b8690f5ff84e62864ee216040e55c31d75da591a2a24c0f4e36bca5b00469b4",
-  ru: "19d0cc70434bd935ac15096c1feb59eab98ea43ce888328a1b74d3c0dbfb99d9",
-  "zh-CN": "b08b3da233659367507b249f463452dcf6fdf8ac383e5b710b0191aa04bb6a79",
-  uk: "0996af1c55ad8e55863f03545aa13ed25994083694f4795c69c0223ac9736e86",
+  ar: "0f6e016e824866fa9a4be8aefe143d07d675d53d43d2ebbf88467ac983df0c10",
+  en: "732321b75b8434afb3622de68f04f0db11f654a5e85530131d2d1f7a5b5b0606",
+  es: "e1fe1a7be7abf0b467aa39de9dc32a975175ffa390080284ba658c8f924d5770",
+  fr: "05dcaedf2df48dbff6c67704c717799dc221283cd931e301c3e784a6f9d87e6c",
+  ja: "fcd0ae8d117fb724a2966ef06930071c96ac3738c9ff53a4da60b964d50421f3",
+  ko: "61ef47e021d3e043d3ab401f6dea977cf93baffa60f37069daa67ed99d86e5ae",
+  "pt-BR": "167927be0171d626bf14452d821c0d7fe7c187bfd9d425250f3ec0533ab7564f",
+  ru: "e6a8059823b851191dcbffef6fc931aa0808d6859247201cefdff04bb112dac8",
+  "zh-CN": "560e3d57aaf0eb15abeba80ee91ff80f4f289a4938e32b96eec7f4958a8dd294",
+  uk: "b53b593d699b465c8de85cceb2647156e4796510463bf47b58ae64519364a429",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -313,6 +318,29 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "workOnThisComputer",
   // Added with per-agent notification controls, present in all ten locales.
   "agentNotifications",
+  // Added with the 0.2.7 Hermes audit features: prompt suggestions, restart recovery, turn work log,
+  // queue retry waits, low-disk worktree guard, device permission choices, OpenRouter routing,
+  // tool filters and the launch connection diff, present in all ten locales.
+  "promptSuggestions",
+  "restartRecovery",
+  "turnWorkLog",
+  "composer.queue.retryAt",
+  "composer.queue.retryExhausted",
+  "composer.queue.retryUnclear",
+  "composer.queue.retryApproval",
+  "newWorkspace.errors.lowDiskBlocked",
+  "newWorkspace.errors.createAnyway",
+  "settings.aiAgents.connections.openRouterRouting",
+  "settings.aiAgents.tools.row.toolFilter",
+  "settings.aiAgents.tools.row.toolFilterInclude",
+  "settings.aiAgents.tools.row.toolFilterExclude",
+  "settings.aiAgents.tools.field.toolFilterInclude",
+  "settings.aiAgents.tools.field.toolFilterExclude",
+  "settings.aiAgents.tools.field.toolFilterHint",
+  "settings.aiAgents.tools.field.toolFilterExcludeHint",
+  "settings.aiAgents.tools.field.toolFilterPlaceholder",
+  "settings.aiAgents.tools.launchDiff",
+  "settings.aiAgents.tools.validation.toolFilterInvalid",
 ];
 
 interface Node {
