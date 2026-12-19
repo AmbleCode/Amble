@@ -147,3 +147,10 @@ targetRules = ["stripe-access-token"]
 paths = [
   '''^app/packages/app/src/features/app-development/app-preview/launch-error\.test\.ts$''',
 ]
+
+[[allowlists]]
+description = "Reviewed test fixtures: throwaway keys generated from a fixed byte stream"
+targetRules = ["generic-api-key"]
+paths = [
+  '''^app/rust/relay/fixtures/vectors\.json$''',
+]
