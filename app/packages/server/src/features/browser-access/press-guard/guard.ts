@@ -123,6 +123,8 @@ export interface PressGuardOptions {
   prompts: Pick<PressPrompts, "ask">;
   /** Whether the agent is still working: an answer after Stop presses nothing. */
   isLive(agentId: string): boolean;
+  /** Whether the agent is in a mode that asks for nothing, such as Bypass or Full Access. */
+  skipsPrompts?(agentId: string): boolean;
   /**
    * Optional owner-words check (adapted from n8n-io/nod): when it proves the person's own recent
    * messages cover this exact press, a held "ask" press goes ahead without another card. Any
@@ -140,7 +142,7 @@ export class BrowserPressGuard {
   /** Null lets the command through; anything else is the agent's answer and nothing is pressed. */
   async check(press: GuardedPress): Promise<BrowserToolsResponsePayload | null> {
     const level = this.options.book.level;
-    if (level === "never") return null;
+    if (this.off(level, press.agentId)) return null;
     const planned = pressOf(press.command);
     if (!planned) return null;
 
@@ -175,6 +177,13 @@ export class BrowserPressGuard {
     const again = await this.look(press, planned.input);
     if ("ok" in again) return again;
     return samePress(looked, again) ? null : refuse(press, PAGE_CHANGED);
+  }
+
+  /** A mode that asks for nothing covers these cards too, unless the owner chose otherwise. */
+  private off(level: GuardLevel, agentId: string | undefined): boolean {
+    if (level !== "ask") return level === "never";
+    if (this.options.book.askUnattended) return false;
+    return agentId !== undefined && this.options.skipsPrompts?.(agentId) === true;
   }
 
   /** Allowed earlier, or covered by the person's own words: no card is needed. */

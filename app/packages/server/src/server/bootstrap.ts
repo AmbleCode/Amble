@@ -1246,12 +1246,14 @@ async function assemblePaseoDaemon({
   // agent manager, which is built later; until then nothing can be asked and held presses are refused.
   let pressPrompts: PressPrompts | null = null;
   let isAgentRunning: (agentId: string) => boolean = () => false;
+  let isAgentUnattended: (agentId: string) => boolean = () => false;
   // Filled once the agent manager exists. Until then a held press always asks.
   let requestTrust: HostRequestTrust | null = null;
   const browserPressGuard = new BrowserPressGuard({
     book: pressGuardBook,
     prompts: { ask: async (agentId, card) => pressPrompts?.ask(agentId, card) ?? null },
     isLive: (agentId) => isAgentRunning(agentId),
+    skipsPrompts: (agentId) => isAgentUnattended(agentId),
     trust: {
       check: async (input) => {
         if (!requestTrust) return false;
@@ -3684,6 +3686,18 @@ async function assemblePaseoDaemon({
   const browserPressPrompts = new PressPrompts(agentManager);
   pressPrompts = browserPressPrompts;
   isAgentRunning = (agentId) => agentManager.getAgent(agentId)?.lifecycle === "running";
+  isAgentUnattended = (agentId) => {
+    const agent = agentManager.getAgent(agentId);
+    if (!agent) return false;
+    return providerSnapshotManager.classifyMode({
+      provider: agent.provider,
+      cwd: agent.cwd,
+      modeId: agent.currentModeId,
+      providerOptions: agent.effectiveOptions ?? agent.config.providerOptions,
+      controls: agent.controls,
+      availableModes: agent.availableModes,
+    }).isUnattended;
+  };
   // Answers the desktop-control and browser press cards as well; every other host prompt is a site
   // sign-in.
   emitAppAccessEvent = connectComputerUsePrompts({
