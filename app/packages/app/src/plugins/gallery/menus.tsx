@@ -64,8 +64,8 @@ import { openExternalUrl } from "@/utils/open-external-url";
 import type { PluginAction } from "./actions";
 import { InstallPluginSheet } from "./install-sheet";
 import { pluginErrorText } from "./error-text";
+import { SUBMIT_PLUGIN_URL } from "./submit-plugin";
 
-const SUBMIT_PLUGIN_URL = "https://github.com/AmbleCode/extensions/blob/main/CONTRIBUTING.md";
 const ThemedMore = withUnistyles(MoreHorizontal);
 const dangerIconMapping = (theme: Theme) => ({ color: theme.colors.statusDanger });
 const ThemedPackagePlus = withUnistyles(PackagePlus);
