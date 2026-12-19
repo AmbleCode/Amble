@@ -149,6 +149,7 @@ import { registerPluginTools } from "./plugin-tools.js";
 import type { FinishSubscriptions, FinishRegistration } from "../finish-subscriptions/index.js";
 import { defaultAgentReplyBehavior, type AgentMessageDelivery } from "../agent-messages/index.js";
 import type { AgentMessageReceipt } from "../agent-messages/delivery.js";
+import { TOP_LEVEL_QUEUED_PROMPT_GUIDANCE } from "../agent-messages/guidance.js";
 import {
   createHostResolver,
   HostOperationRejectedError,
@@ -210,7 +211,6 @@ import type {
 } from "../agent-sdk-types.js";
 import type { AgentManager, ManagedAgent } from "../agent-manager.js";
 import {
-  ActiveTurnBehaviorSchema,
   AgentActiveTurnBehaviorSchema,
   AgentProfileSchema,
   OrchestrationModelRefSchema,
@@ -2072,8 +2072,8 @@ function createToolCatalog(
   };
   const topLevelSendAgentPromptInputSchema = {
     ...commonSendAgentPromptInputSchema,
-    activeTurnBehavior: ActiveTurnBehaviorSchema.optional().describe(
-      'Default "interrupt": the running turn stops and a new turn starts with the prompt. "steer": the prompt joins the running turn; a provider that cannot steer interrupts the turn instead.',
+    activeTurnBehavior: AgentActiveTurnBehaviorSchema.optional().describe(
+      'Default "interrupt": the running turn stops and a new turn starts with the prompt. "steer": the prompt joins the running turn; a provider that cannot steer interrupts the turn instead. "queue": ordinary prompts wait for the running turn to end. Some provider commands can run alongside an active turn.',
     ),
     notifyOnFinish: z
       .boolean()
@@ -3438,6 +3438,12 @@ function createToolCatalog(
   const PROMPTED_AGENT_NOTIFICATION_GUIDANCE =
     "You will get notified when the prompted agent finishes, errors, or needs permission. Do not poll for status; continue with other work until the notification arrives.";
 
+  async function assertQueueRecipientExists(agentId: string): Promise<void> {
+    if (!agentManager.getAgent(agentId) && !(await agentStorage.get(agentId))) {
+      throw new PaseoToolInputError(`Agent ${agentId} not found`);
+    }
+  }
+
   registerTool(
     "send_agent_prompt",
     {
@@ -3445,7 +3451,7 @@ function createToolCatalog(
       description:
         scope === "agent"
           ? 'Send a message to another agent. The response returns at once. Its guidance says whether the message steers the running turn, waits for it to end, or interrupts it, and how to deliver a waiting message now. Without activeTurnBehavior the computer\'s "Subagent replies" setting applies: steer unless the owner changed it (a provider that cannot steer queues), or queue while the recipient waits on a permission request and the setting is interrupt. Pass queue to wait for turn end. The recipient reads your messages in the order you sent them. A steer the recipient has not read is lost if its turn stops or is interrupted, along with the agent-queued messages it carried. Completion reports include the target’s last response by default. Amble supplies caller identity.'
-          : "Send a prompt to an agent. A running turn is interrupted unless activeTurnBehavior is steer.",
+          : "Send a prompt to an agent. With activeTurnBehavior queue, ordinary prompts wait for a running turn to end. Some provider commands can run alongside an active turn. The default is interrupt.",
       inputSchema: sendAgentPromptInputSchema,
       outputSchema: {
         success: z.boolean(),
@@ -3469,9 +3475,8 @@ function createToolCatalog(
       context,
     ) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
-      if (callerAgentId && !agentManager.getAgent(agentId) && !(await agentStorage.get(agentId))) {
-        throw new PaseoToolInputError(`Agent ${agentId} not found`);
-      }
+      const useQueue = Boolean(callerAgentId) || requestedBehavior === "queue";
+      if (useQueue) await assertQueueRecipientExists(agentId);
       // A mode change riding on a prompt is a permission change like any other.
       if (sessionMode) {
         await protect.assertMayManage(agentId, "change the mode of");
@@ -3526,6 +3531,7 @@ function createToolCatalog(
       }
       function formatQueuedResponse(receipt: AgentMessageReceipt) {
         notification?.followDispatch(receipt.dispatched);
+        const guidance = callerAgentId ? receipt.guidance : TOP_LEVEL_QUEUED_PROMPT_GUIDANCE;
         return {
           content: [],
           structuredContent: {
@@ -3534,28 +3540,30 @@ function createToolCatalog(
             messageId: receipt.messageId,
             activeTurnBehavior: receipt.activeTurnBehavior,
             status: agentManager.getAgent(agentId)?.lifecycle ?? "idle",
-            guidance: notifying
-              ? `${receipt.guidance} ${PROMPTED_AGENT_NOTIFICATION_GUIDANCE}`
-              : receipt.guidance,
+            guidance: notifying ? `${guidance} ${PROMPTED_AGENT_NOTIFICATION_GUIDANCE}` : guidance,
           },
         };
       }
 
-      if (callerAgentId) {
+      if (callerAgentId || activeTurnBehavior === "queue") {
         // The queue delivers without a sender check, so the sender is admitted here.
         const receipt = await Promise.resolve(
-          agentManager.authorizeAgentMessage?.(callerAgentId, agentId),
+          callerAgentId
+            ? agentManager.authorizeAgentMessage?.(callerAgentId, agentId)
+            : undefined,
         )
           .then(() =>
             agentMessages().enqueue({
               recipientId: agentId,
               messageId,
               text: prompt,
-              source: {
-                kind: "agent-message",
-                agentId: callerAgentId,
-                title: resolveCallerAgent()?.config.title ?? undefined,
-              },
+              source: callerAgentId
+                ? {
+                    kind: "agent-message",
+                    agentId: callerAgentId,
+                    title: resolveCallerAgent()?.config.title ?? undefined,
+                  }
+                : undefined,
               sessionMode,
               modeActor,
               activeTurnBehavior:
@@ -3571,15 +3579,20 @@ function createToolCatalog(
             rejectNotification();
             throw error;
           });
-        reportFailedAgentMessage({
-          dispatched: receipt.dispatched,
-          messages: agentMessages,
-          senderId: callerAgentId,
-          recipientId: agentId,
-          recipientTitle: agentManager.getAgent(agentId)?.config.title ?? undefined,
-          messageId: receipt.messageId,
-          logger: childLogger,
-        });
+        if (callerAgentId) {
+          reportFailedAgentMessage({
+            dispatched: receipt.dispatched,
+            messages: agentMessages,
+            senderId: callerAgentId,
+            recipientId: agentId,
+            recipientTitle: agentManager.getAgent(agentId)?.config.title ?? undefined,
+            messageId: receipt.messageId,
+            logger: childLogger,
+          });
+        } else {
+          // Nobody to tell; the queue keeps the failure on the message.
+          void receipt.dispatched.catch(() => {});
+        }
         return formatQueuedResponse(receipt);
       }
 
