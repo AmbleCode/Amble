@@ -255,7 +255,9 @@ test("OAuth metadata, DCR, PKCE consent and token endpoints work through the rea
   );
   expect(authorize.status).toBe(200);
   expect(authorize.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
-  const cookie = authorize.headers.get("set-cookie")!.split(";")[0]!;
+  const setCookie = authorize.headers.get("set-cookie")!;
+  expect(setCookie).toMatch(/; Secure(?:;|$)/u);
+  const cookie = setCookie.split(";")[0]!;
   const html = await authorize.text();
   const requestIdMatch = /name="request_id" value="([^"]+)"/u.exec(html);
   if (!requestIdMatch) throw new Error("consent form did not include request_id");

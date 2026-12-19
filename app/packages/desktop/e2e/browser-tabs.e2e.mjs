@@ -806,17 +806,21 @@ async function readViewport(client, browserId) {
   return JSON.parse(evaluated.resultJson);
 }
 
-async function clickGuestElement(page, client, browserId, selector) {
+async function readSelectorFixture(client, browserId, selector) {
   const evaluated = await callBrowserTool(client, "browser_evaluate", {
     browserId,
-    function: `() => {
-      const element = document.querySelector(${JSON.stringify(selector)});
-      if (!(element instanceof HTMLElement)) return null;
-      const rect = element.getBoundingClientRect();
-      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
-    }`,
+    function: `() => Object.fromEntries(
+      Array.from(document.querySelectorAll("#selector-target, #covered-target, #disabled-group-status"), element => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return ["#" + element.id, { x, y, width, height, text: element.textContent }];
+      }),
+    )`,
   });
-  const elementRect = JSON.parse(evaluated.resultJson);
+  return JSON.parse(evaluated.resultJson)[selector];
+}
+
+async function clickGuestElement(page, client, browserId, selector) {
+  const elementRect = await readSelectorFixture(client, browserId, selector);
   assert(elementRect, `Guest element ${selector} was unavailable`);
   await page.locator(`[data-paseo-browser-id="${browserId}"]`).click({
     position: {
@@ -827,11 +831,7 @@ async function clickGuestElement(page, client, browserId, selector) {
 }
 
 async function assertGuestElementText(client, browserId, selector, expected) {
-  const guestText = await callBrowserTool(client, "browser_evaluate", {
-    browserId,
-    function: `() => document.querySelector(${JSON.stringify(selector)}).textContent`,
-  });
-  const elementText = JSON.parse(guestText.resultJson);
+  const elementText = (await readSelectorFixture(client, browserId, selector))?.text;
   assert(elementText === expected, `Picking ${expected} changed its text to ${elementText}`);
 }
 

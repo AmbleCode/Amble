@@ -116,10 +116,7 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
       } catch (error) {
         const status = error instanceof ExternalOAuthError ? error.status : 400;
         const code = error instanceof ExternalOAuthError ? error.error : "invalid_client_metadata";
-        response
-          .status(status)
-          .type("application/json")
-          .send(JSON.stringify({ error: code }));
+        response.status(status).json({ error: code });
       }
     })();
   });
@@ -158,20 +155,19 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
               "default-src 'none'; form-action 'self' https: http://127.0.0.1:* http://localhost:*; frame-ancestors 'none'; base-uri 'none'",
             "Referrer-Policy": "same-origin",
             "X-Content-Type-Options": "nosniff",
-            "Set-Cookie": `amble_oauth_csrf=${encodeURIComponent(consent.csrf)}; Path=/api/external-bots/oauth; HttpOnly; SameSite=Strict; Max-Age=300${
-              request.protocol === "https" || request.headers["x-forwarded-proto"] === "https"
-                ? "; Secure"
-                : ""
-            }`,
+          })
+          .cookie("amble_oauth_csrf", consent.csrf, {
+            path: "/api/external-bots/oauth",
+            httpOnly: true,
+            sameSite: "strict",
+            secure: true,
+            maxAge: 300_000,
           })
           .send(body);
       } catch (error) {
         const status = error instanceof ExternalOAuthError ? error.status : 400;
         const code = error instanceof ExternalOAuthError ? error.error : "invalid_request";
-        response
-          .status(status)
-          .type("application/json")
-          .send(JSON.stringify({ error: code }));
+        response.status(status).json({ error: code });
       }
     })();
   });
@@ -213,10 +209,7 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
       } catch (error) {
         const status = error instanceof ExternalOAuthError ? error.status : 400;
         const code = error instanceof ExternalOAuthError ? error.error : "invalid_request";
-        response
-          .status(status)
-          .type("application/json")
-          .send(JSON.stringify({ error: code }));
+        response.status(status).json({ error: code });
       }
     })();
   });
@@ -240,10 +233,7 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
       } catch (error) {
         const status = error instanceof ExternalOAuthError ? error.status : 400;
         const code = error instanceof ExternalOAuthError ? error.error : "invalid_request";
-        response
-          .status(status)
-          .type("application/json")
-          .send(JSON.stringify({ error: code }));
+        response.status(status).json({ error: code });
       }
     })();
   });

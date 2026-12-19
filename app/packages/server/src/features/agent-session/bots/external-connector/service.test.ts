@@ -280,12 +280,14 @@ test("vendor wake senders post only when enabled and refer to check_in, never le
   expect(webhook.requests).toHaveLength(0);
   expect(await service.processDeliveries()).toBe(2);
   expect(webhook.requests).toHaveLength(2);
-  const grokRequest = webhook.requests.find((request) => request.url.includes("grok.example"))!;
+  const grokRequest = webhook.requests.find(
+    (request) => new URL(request.url).hostname === "grok.example",
+  )!;
   expect(grokRequest.headers.authorization).toBe("Bearer grok-secret-key");
   expect(grokRequest.body.toString("utf8")).toContain(grokTask.id);
   expect(grokRequest.body.toString("utf8")).toContain("check_in");
-  const claudeRequest = webhook.requests.find((request) =>
-    request.url.includes("api.anthropic.com"),
+  const claudeRequest = webhook.requests.find(
+    (request) => new URL(request.url).hostname === "api.anthropic.com",
   )!;
   expect(claudeRequest.headers.authorization).toBe("Bearer sk-ant-oat01-secret-token");
   expect(claudeRequest.headers["anthropic-version"]).toBe("2023-06-01");
