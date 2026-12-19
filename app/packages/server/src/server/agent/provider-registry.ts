@@ -754,6 +754,7 @@ function wrapClientProvider(
         modes: catalog.modes,
       };
     },
+    ...(inner.fixedModes ? { fixedModes: inner.fixedModes } : {}),
     resolveDefaultModeId: inner.resolveDefaultModeId
       ? async ({ config, env, signal }: ResolveAgentDefaultModeInput) =>
           await inner.resolveDefaultModeId?.({

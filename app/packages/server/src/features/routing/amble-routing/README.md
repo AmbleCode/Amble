@@ -152,7 +152,7 @@ the requests with `rpc_error` like any unknown type.
   - same native session owner (the same connection, or connections sharing one native login
     home): the native session resumes; any other pair, including two keys of one service: the chat
     is forked through the existing Fork context and continues in the same chat. A fork drops the thinking option
-    (a service-specific id) and maps the permission mode, see "Permission mode on a fork";
+    and the provider options (both belong to one service) and maps the permission mode, see "Permission mode on a fork";
   - entries that are cooling down, disabled, unavailable, manual-only or blocked by the policy
     hooks or consent rule are skipped; when none is left the request fails with a warning.
 - A request that starts while the chat is idle picks its entry by mode: priority returns to the
@@ -176,14 +176,17 @@ the requests with `rpc_error` like any unknown type.
 - `warning`: `LYRE_ROUTING_EXHAUSTED: <entry> failed: <reason>. Every other entry in the routing list
 was tried or is unavailable. The earliest reset is 3:40 PM. Your message is saved.`
 - `warning`: `LYRE_ROUTING_SWITCH_FAILED: Could not switch from ... to ...` when a switch itself fails.
+  It ends with `Trying the next one.` when another entry is tried right away, else with
+  `Check the routing list, then retry.`
 
 ## Permission mode on a fork
 
 The safe mapping selects a mode from the target service's own catalogue. The chat's
 current mode is ranked by how much it asks before acting (plan or read-only 4, ask-first 3,
 accept-edits or workspace-write 2, bypass or full access 1; an unrecognised id counts as ask-first;
-a provider's `colorTier` is used for ids the host does not know). The target's catalog is read
-before anything is closed and the closest mode that is at least as restrictive is used.
+a provider's `colorTier` is used for ids the host does not know). The target's modes are read
+before anything is closed (from `fixedModes` when the provider's modes never vary, which skips model
+discovery, else from its catalog) and the closest mode that is at least as restrictive is used.
 If the target has no such mode, or none the host recognises, the switch is refused with
 `LYRE_ROUTING_SWITCH_FAILED` and the chat stays where it is. The provider's own default mode is
 never used. A chat with no mode set has nothing to preserve.
@@ -236,6 +239,17 @@ file, so sibling entries on the same key keep running. It needs an entry that pi
 an entry on the connection's default model has nothing narrower than the connection. A success on
 that model clears its cooldown. A 429 stays account-wide while a
 model-named failure locks only that model.
+
+### An entry that cannot start
+
+A switch that fails before the entry runs anything is different from a failed request. The reason can
+be the chat's own, such as a permission mode the entry cannot match, so the pause is kept per chat in
+memory and the connection stays usable for other chats. It lasts one minute and doubles per failure up
+to an hour; starting on the entry ends it. While it lasts a new request does not return to that entry,
+and a failover uses it only when nothing else is left. A request the person stopped pauses nothing.
+
+During a failover the next entry is tried at once. If the failed switch had already closed the chat's
+session, the session is opened again from its saved record first, and host admission repeats for it.
 
 ## Consent before a history transfer
 
@@ -307,7 +321,7 @@ vendor without `separateAccount`.
 - Resume rule is the doc's: same connection, or connections sharing one native home. The
   adapter-declared cross-connection resume capability does not exist yet (default false).
 - A resume that fails does not fall back to a fork into the same entry; the failed switch is
-  reported with `LYRE_ROUTING_SWITCH_FAILED` and the request ends.
+  reported with `LYRE_ROUTING_SWITCH_FAILED` and the next entry is tried.
 - The cooldown store is `<home>/amble-routing-usage.json`, keyed by connection, plus a hashed
   model key for model-scoped failures. A failure without a known reset time backs off by default
   (see Cooldowns).

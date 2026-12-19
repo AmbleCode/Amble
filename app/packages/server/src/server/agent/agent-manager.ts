@@ -5627,6 +5627,14 @@ export class AgentManager {
         manager.isOwnerHeld(agent.owner) && !manager.workspaceShare?.isShared(agent.id),
       reloadAgentSession: (agentId, overrides, options) =>
         manager.reloadAgentSession(agentId, overrides, options),
+      reopenAgent: async (agentId) => {
+        await ensureAgentLoaded(agentId, {
+          agentManager: manager,
+          agentStorage: manager.requireRegistry(),
+          logger: manager.logger,
+        });
+        return manager.requireSessionAgent(agentId);
+      },
       requireAgent: (id) => manager.requireAgent(id),
       requireClient: (provider) => manager.requireClient(provider),
       requireEnabledProvider: (provider) => manager.requireEnabledProvider(provider),

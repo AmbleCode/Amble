@@ -1315,6 +1315,12 @@ export interface AgentClient {
     options: FetchCatalogOptions,
     context?: ProviderRefreshContext,
   ): Promise<ProviderCatalog>;
+  /**
+   * The permission modes, for a provider whose modes never depend on its runtime, account or
+   * project. Reading them starts nothing, so a caller that needs only modes can skip model
+   * discovery. Omit it when any mode has to be discovered.
+   */
+  readonly fixedModes?: readonly AgentMode[];
   /** Apply provider-owned defaults to a model supplied through provider configuration. */
   resolveConfiguredModel?(model: AgentModelDefinition): AgentModelDefinition;
   resolveDefaultModeId?(input: ResolveAgentDefaultModeInput): Promise<string | undefined>;

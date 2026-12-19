@@ -137,6 +137,21 @@ export type FailoverPlan =
     }
   | { kind: "stop"; notice: string };
 
+export interface FailoverInput {
+  chat: ChatRoutingState;
+  attempted: Set<string>;
+  /** Entries that hit a rate or usage limit in this request; updated here. */
+  limited?: Set<string>;
+  failure: {
+    message: string;
+    headers?: Record<string, string | number | undefined>;
+    /** A structured provider signal, preferred over the message text. */
+    signal?: import("../../../server/agent/agent-sdk-types.js").ProviderLimitSignal;
+    /** A usage reset Amble learned elsewhere (the account's live usage), for text without one. */
+    resetsAt?: number;
+  };
+}
+
 export interface CoordinatorOptions {
   lists: RoutingListStore;
   /** Host storage for which chats are routed and which services hold their history. */
@@ -306,6 +321,11 @@ export class AmbleRoutingCoordinator {
     this.now = options.now ?? Date.now;
     this.random = options.random ?? Math.random;
     this.chats = options.chats;
+  }
+
+  /** The clock cooldowns use, for a caller that keeps its own pause next to them. */
+  currentTime(): number {
+    return this.now();
   }
 
   list(): StoredRoutingList {
@@ -575,7 +595,7 @@ export class AmbleRoutingCoordinator {
     const selection = this.select(
       chat,
       "top",
-      new Set(),
+      chat.pausedEntryIds ?? new Set(),
       undefined,
       new Set(),
       strategy === "priority" || strategy === "fill-first"
@@ -619,20 +639,7 @@ export class AmbleRoutingCoordinator {
    * Run when the entry the chat is on failed a request. `attempted` holds the entries already
    * tried for this request, including the one that just failed.
    */
-  planFailover(input: {
-    chat: ChatRoutingState;
-    attempted: Set<string>;
-    /** Entries that hit a rate or usage limit in this request; updated here. */
-    limited?: Set<string>;
-    failure: {
-      message: string;
-      headers?: Record<string, string | number | undefined>;
-      /** A structured provider signal, preferred over the message text. */
-      signal?: import("../../../server/agent/agent-sdk-types.js").ProviderLimitSignal;
-      /** A usage reset Amble learned elsewhere (the account's live usage), for text without one. */
-      resetsAt?: number;
-    };
-  }): FailoverPlan {
+  planFailover(input: FailoverInput): FailoverPlan {
     if (!this.isSwitchableFailure(input.failure)) return { kind: "ignore" };
     const list = this.listForFailover(input.chat);
     const current = list.entries.find((entry) => entry.id === input.chat.currentEntryId);
@@ -677,16 +684,39 @@ export class AmbleRoutingCoordinator {
       lastFailoverAt: this.now(),
       lastFailoverReason: info.reason,
     };
-    const failed = current ? this.noticeEntry(list.entries, current) : null;
-    const selection = this.select(
-      input.chat,
-      "after-current",
-      input.attempted,
-      info,
-      limited,
-      undefined,
-      "failover",
+    return this.chooseFailover(input, info);
+  }
+
+  /**
+   * The next entry after the one `planFailover` chose could not be started, for the same failed
+   * turn. That failure is already recorded, so this only chooses.
+   */
+  planNextFailover(input: FailoverInput): FailoverPlan {
+    return this.chooseFailover(
+      input,
+      withLearnedReset(this.parse(input.failure), input.failure.resetsAt),
     );
+  }
+
+  private chooseFailover(input: FailoverInput, info: LimitInfo): FailoverPlan {
+    const list = this.listForFailover(input.chat);
+    const current = list.entries.find((entry) => entry.id === input.chat.currentEntryId);
+    const failed = current ? this.noticeEntry(list.entries, current) : null;
+    const choose = (skip: ReadonlySet<string>) =>
+      this.select(
+        input.chat,
+        "after-current",
+        skip,
+        info,
+        input.limited ?? new Set(),
+        undefined,
+        "failover",
+      );
+    const paused = input.chat.pausedEntryIds;
+    let selection = choose(paused ? new Set([...input.attempted, ...paused]) : input.attempted);
+    // Better to try an entry that failed to start a moment ago than to give up on the request.
+    if (paused?.size && (selection.kind === "none" || selection.mode === "none"))
+      selection = choose(input.attempted);
     const format = { now: this.now(), timeZone: this.options.timeZone };
     if (selection.kind === "none" || selection.mode === "none") {
       const fallback = failed ?? { index: 0, entry: { id: "", providerId: "" } };

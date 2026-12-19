@@ -18,6 +18,7 @@ export { routingEntryVisibleToCaller, type RoutingCallerLookup } from "./caller-
 export { chooseSafeMode, modeRestrictiveness, type ModeCandidate } from "./mode-safety.js";
 export {
   AmbleRoutingCoordinator,
+  type FailoverInput,
   type FailoverPlan,
   type RequestStartPlan,
   type RoutingProviderEntry,
@@ -37,6 +38,7 @@ export {
 } from "./session.js";
 export { FORK_LOST_LINE, formatResetTime, switchFailedNotice } from "./notices.js";
 export { parseLimitInfo, type LimitInfo } from "./limit-info.js";
+export { fallbackCooldownMs } from "./cooldown.js";
 export { copyAside, readJsonFileTolerant, writeJsonFileAtomic } from "./json-file.js";
 export {
   isRoutingProvider,
