@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SettingsPlainRows } from "@/components/settings/plain-rows";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
@@ -54,6 +54,11 @@ import { PanelVisibilityProvider, usePanelVisible } from "@/components/settings/
 export interface CloudComputersSettingsProps {
   client?: CloudWorkspacesClient | null;
   onConnect?(offer: HostDirectoryOffer): Promise<void>;
+  /**
+   * Draws the control that turns Cloud on while the account has no cloud computer and can create
+   * one. The page uses it for its setup steps; without it the control keeps its usual row.
+   */
+  renderSetup?(control: ReactNode): ReactNode;
 }
 
 const TRANSITIONAL_STATUSES = new Set<CloudComputer["status"]>([
@@ -181,6 +186,7 @@ export function CloudComputersSettings(props: CloudComputersSettingsProps) {
       key={scope.version}
       client={client}
       onConnect={props.onConnect ?? pairAccountHostOffer}
+      renderSetup={props.renderSetup}
     />
   );
 }
@@ -188,6 +194,7 @@ export function CloudComputersSettings(props: CloudComputersSettingsProps) {
 function CloudComputersAccountScope(props: {
   client: CloudWorkspacesClient | null;
   onConnect(offer: HostDirectoryOffer): Promise<void>;
+  renderSetup: CloudComputersSettingsProps["renderSetup"];
 }) {
   const { model, state, revision } = useCloudComputersModel(props.client);
   return <CloudComputersPanel key={revision} {...props} model={model} state={state} />;
@@ -196,36 +203,35 @@ function CloudComputersAccountScope(props: {
 function CloudComputersPanel({
   client,
   onConnect,
+  renderSetup,
   model,
   state,
 }: {
   client: CloudWorkspacesClient | null;
   onConnect(offer: HostDirectoryOffer): Promise<void>;
+  renderSetup: CloudComputersSettingsProps["renderSetup"];
   model: CloudComputersModel;
   state: CloudComputersState;
 }) {
   const { t } = useTranslation();
+  // Owned here, not by the row: creating the first computer replaces the setup steps with its card,
+  // and project sync still has to start when that computer reports running.
+  const run = useCloudRun({ model, state, client });
   const visible = usePanelVisible();
   const [pairingUrl, setPairingUrl] = useState<string | null>(null);
   const pairInvitation = useCallback(async (invitation: OwnerInvitation) => {
     setPairingUrl(cloudOwnerPairingUrl(invitation));
   }, []);
   const closePairing = useCallback(() => setPairingUrl(null), []);
-  const openCreate = useCallback(() => model.setCreateOpen(true), [model]);
   const compact = useIsCompactFormFactor();
   const size = compact ? "md" : "sm";
   const unavailable = state.phase === "unconfigured" || state.error === "CLOUD_SETUP_REQUIRED";
   const webAccessBlocked = state.error === "WEB_ACCESS_UNAVAILABLE";
   const statusRows = cloudStatusRows({ state, model, unavailable, size }).filter(Boolean);
-  const refreshControl = useMemo(
-    () =>
-      client ? (
-        <Button size={size} variant="ghost" disabled={!!state.busy} onPress={model.refresh}>
-          Refresh cloud computers
-        </Button>
-      ) : undefined,
-    [client, size, state.busy, model],
-  );
+  const setup =
+    renderSetup && cloudNeedsSetup(state)
+      ? renderSetup(<CloudSetupControl run={run} model={model} state={state} size={size} />)
+      : null;
   return (
     <View testID="cloud-computers-settings">
       {webAccessBlocked ? (
@@ -255,55 +261,26 @@ function CloudComputersPanel({
               <SettingsPlainRows>{statusRows}</SettingsPlainRows>
             </SettingsSection>
           ) : null}
-          <SettingsSection
-            title="Amble Cloud"
-            info="Keep a cloud Amble computer available to your phone when this computer is off. Files move only through Transfer work. Your phone still uses this computer while it can reach it."
-          >
-            <SettingsPlainRows>
-              <CloudRunControl model={model} state={state} client={client} />
-            </SettingsPlainRows>
-          </SettingsSection>
-          {state.data ? <CloudUsage state={state} model={model} /> : null}
-          {!unavailable ? (
-            <SettingsSection
-              title="Cloud computer"
-              info="Start, stop, connect and transfer work for your Amble cloud computer."
-              trailing={refreshControl}
-            >
-              <SettingsCard>
-                {state.notice ? <CloudStorageNoticeRow notice={state.notice} /> : null}
-                {cloudListedComputers(state).map((computer) => (
-                  <CloudComputerRow
-                    key={computer.id}
-                    computer={computer}
-                    model={model}
-                    state={state}
-                    client={client}
-                    onConnect={onConnect}
-                    pairInvitation={pairInvitation}
-                  />
-                ))}
-                {state.catalog?.available ? (
-                  <SettingsRow
-                    label="Add a cloud computer"
-                    hint="Use the explicit setup when the default region or size does not fit."
-                    stackOnCompact
-                  >
-                    <Button
-                      size={size}
-                      variant="outline"
-                      disabled={!!state.busy || !!state.unknown}
-                      onPress={openCreate}
-                    >
-                      Add cloud computer
-                    </Button>
-                  </SettingsRow>
-                ) : null}
-              </SettingsCard>
-            </SettingsSection>
-          ) : null}
+          {setup ?? (
+            <CloudComputerSection
+              run={run}
+              model={model}
+              state={state}
+              client={client}
+              size={size}
+              // The setup steps may take this place as soon as the first read arrives.
+              hidden={!!renderSetup && state.phase === "loading" && !state.data}
+              unavailable={unavailable}
+              onConnect={onConnect}
+              pairInvitation={pairInvitation}
+            />
+          )}
           {state.createOpen ? (
             <CloudCreateForm key={state.draftKey} model={model} state={state} />
+          ) : null}
+          {state.data ? <CloudUsage state={state} model={model} /> : null}
+          {!unavailable && cloudGithubShown(state, !!setup) ? (
+            <CloudGithubSection model={model} state={state} size={size} />
           ) : null}
           {state.environments.length ? (
             <SettingsSection
@@ -323,7 +300,6 @@ function CloudComputersPanel({
               </SettingsCard>
             </SettingsSection>
           ) : null}
-          {!unavailable ? <CloudGithubSection model={model} state={state} size={size} /> : null}
           {pairingUrl ? (
             <PairLinkModal
               visible={!webAccessBlocked}
@@ -337,7 +313,151 @@ function CloudComputersPanel({
   );
 }
 
-function CloudRunControl({
+/**
+ * Whether the account can create a cloud computer and has none. Read from the last loaded
+ * inventory, because every background refresh passes through the loading phase.
+ */
+function cloudNeedsSetup(state: CloudComputersState): boolean {
+  return (
+    state.phase !== "unconfigured" &&
+    !!state.data &&
+    !!state.catalog?.available &&
+    !state.notice &&
+    cloudListedComputers(state).length === 0
+  );
+}
+
+/** Private repositories matter once there is a computer, or one being set up by hand. */
+function cloudGithubShown(state: CloudComputersState, settingUp: boolean): boolean {
+  return !settingUp || state.createOpen || state.github.length > 0;
+}
+
+function CloudCustomSetupRow({
+  model,
+  state,
+  size,
+  label,
+}: {
+  model: CloudComputersModel;
+  state: CloudComputersState;
+  size: "md" | "sm";
+  label: string;
+}) {
+  const openCreate = useCallback(() => model.setCreateOpen(true), [model]);
+  return (
+    <SettingsRow label={label} hint="Choose its project, region, size and storage." stackOnCompact>
+      <Button
+        size={size}
+        variant="outline"
+        disabled={!!state.busy || !!state.unknown}
+        onPress={openCreate}
+      >
+        Add cloud computer
+      </Button>
+    </SettingsRow>
+  );
+}
+
+function CloudSetupControl({
+  run,
+  model,
+  state,
+  size,
+}: {
+  run: CloudRun;
+  model: CloudComputersModel;
+  state: CloudComputersState;
+  size: "md" | "sm";
+}) {
+  return (
+    <SettingsCard>
+      <CloudRunRow run={run} />
+      <CloudCustomSetupRow model={model} state={state} size={size} label="Set it up yourself" />
+    </SettingsCard>
+  );
+}
+
+/** The account's cloud computers, led by the switch that runs the main one. */
+function CloudComputerSection({
+  run,
+  model,
+  state,
+  client,
+  size,
+  hidden,
+  unavailable,
+  onConnect,
+  pairInvitation,
+}: {
+  run: CloudRun;
+  model: CloudComputersModel;
+  state: CloudComputersState;
+  client: CloudWorkspacesClient | null;
+  size: "md" | "sm";
+  hidden: boolean;
+  unavailable: boolean;
+  onConnect(offer: HostDirectoryOffer): Promise<void>;
+  pairInvitation(invitation: OwnerInvitation): Promise<void>;
+}) {
+  const refresh = useMemo(
+    () =>
+      client && !unavailable ? (
+        <Button
+          size={size}
+          variant="ghost"
+          disabled={!!state.busy}
+          onPress={model.refresh}
+          accessibilityLabel="Refresh cloud computers"
+        >
+          Refresh
+        </Button>
+      ) : undefined,
+    [client, unavailable, size, state.busy, model],
+  );
+  if (hidden) return null;
+  const computers = unavailable ? [] : cloudListedComputers(state);
+  return (
+    <SettingsSection
+      title="Cloud computer"
+      info="Your phone uses this computer while it can reach it, and the cloud computer when it can't. Files move only through Transfer work."
+      trailing={refresh}
+    >
+      <SettingsCard>
+        <CloudRunRow run={run} />
+        {!unavailable && state.notice ? <CloudStorageNoticeRow notice={state.notice} /> : null}
+        {computers.map((computer) => (
+          <CloudComputerRow
+            key={computer.id}
+            computer={computer}
+            model={model}
+            state={state}
+            client={client}
+            onConnect={onConnect}
+            pairInvitation={pairInvitation}
+          />
+        ))}
+        {!unavailable && state.catalog?.available ? (
+          <CloudCustomSetupRow
+            model={model}
+            state={state}
+            size={size}
+            label="Add a cloud computer"
+          />
+        ) : null}
+      </SettingsCard>
+    </SettingsSection>
+  );
+}
+
+interface CloudRun {
+  value: boolean;
+  disabled: boolean;
+  hint: string;
+  onValueChange(next: boolean): void;
+}
+
+/** The one switch that creates, starts and stops the account's main cloud computer. */
+function useCloudRun({
   model,
   state,
   client,
@@ -345,7 +465,7 @@ function CloudRunControl({
   model: CloudComputersModel;
   state: CloudComputersState;
   client: CloudWorkspacesClient | null;
-}) {
+}): CloudRun {
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -468,21 +588,18 @@ ${PROJECT_SYNC_CONSENT}`
     primary && computers && computers.length > 1
       ? `Controls ${primary.name}. ${cloudRunHint(state, primary)}`
       : cloudRunHint(state, primary);
-  const statusBadge = useMemo(
-    () =>
-      primary ? (
-        <StatusBadge label={primary.status} variant={cloudStatusVariant(primary.status)} />
-      ) : undefined,
-    [primary],
-  );
+  return { value, disabled, hint, onValueChange: handleValueChange };
+}
+
+function CloudRunRow({ run }: { run: CloudRun }) {
   return (
-    <SettingsRow label="Run Amble in the Cloud" hint={hint} labelAccessory={statusBadge}>
+    <SettingsRow label="Run Amble in the Cloud" hint={run.hint}>
       <Switch
-        value={value}
-        onValueChange={handleValueChange}
-        disabled={disabled}
+        value={run.value}
+        onValueChange={run.onValueChange}
+        disabled={run.disabled}
         accessibilityLabel="Run Amble in the Cloud"
-        accessibilityHint={hint}
+        accessibilityHint={run.hint}
         testID="cloud-run-switch"
       />
     </SettingsRow>
@@ -492,14 +609,14 @@ ${PROJECT_SYNC_CONSENT}`
 function cloudRunHint(state: CloudComputersState, primary: CloudComputer | null): string {
   const phone = " Sign in to the same account on your phone to use it there.";
   if (state.phase === "unconfigured") {
-    return "Cloud is not configured on this build. Local projects remain available.";
+    return "This build has no cloud service set up. Your local projects still work.";
   }
   if (!primary) {
     if (state.phase === "loading") return "Checking cloud availability...";
     if (state.error && state.error !== "CLOUD_CONFLICT")
-      return "Cloud status is unavailable. Local projects remain available.";
+      return "Cloud status is unavailable. Your local projects still work.";
     if (state.catalog && !state.catalog.available) {
-      return "Cloud provisioning is unavailable. Local projects remain available.";
+      return "New cloud computers aren't available right now. Your local projects still work.";
     }
     return (
       cloudDefaultCreateDisabledReason(state) ??
@@ -508,7 +625,7 @@ function cloudRunHint(state: CloudComputersState, primary: CloudComputer | null)
   }
   switch (primary.status) {
     case "running":
-      return `Available to your phone when this computer is off. Amble keeps using this computer while it is on. Files move only through Transfer work.${phone}`;
+      return `Available to your phone when this computer is off. Amble keeps using this computer while it is on.${phone}`;
     case "creating":
       return "Creating the cloud computer...";
     case "starting":
@@ -516,7 +633,7 @@ function cloudRunHint(state: CloudComputersState, primary: CloudComputer | null)
     case "stopping":
       return "Stopping the cloud computer...";
     case "stopped":
-      return `Off. Turn on to make the cloud computer available to your phone.${phone}`;
+      return `Turn on to make the cloud computer available to your phone.${phone}`;
     case "failed":
       return "The cloud computer needs attention. Open More to check or remove it.";
     case "unknown":
@@ -580,7 +697,7 @@ function cloudStatusRows({
       <SettingsRow
         key="unconfigured"
         label="Cloud Computers unavailable"
-        hint="A cloud control service has not been configured. Local projects remain available"
+        hint="This build has no cloud service set up. Your local projects still work."
         testID="cloud-unconfigured"
       />
     ) : null,
@@ -588,7 +705,7 @@ function cloudStatusRows({
       <SettingsRow
         key="loading"
         label="Loading cloud computers..."
-        hint="Local projects remain available while this refreshes"
+        hint="Your local projects still work while this loads."
       />
     ) : null,
     !unavailable && state.error && !wakeFailureShown(state) ? (
@@ -618,11 +735,17 @@ function cloudStatusRows({
     !unavailable && state.catalog && !state.catalog.available ? (
       <SettingsRow
         key="provisioning"
-        label="Cloud provisioning unavailable"
-        hint="The control service is reachable, but provisioning is not enabled"
+        label="New cloud computers aren't available right now"
+        hint="Try again later. Your local projects still work."
       />
     ) : null,
   ];
+}
+
+function cloudStatusLabel(status: CloudComputer["status"]): string {
+  if (status === "failed") return "Needs attention";
+  if (status === "unknown") return "Checking";
+  return `${status[0]!.toUpperCase()}${status.slice(1)}`;
 }
 
 function cloudStatusVariant(status: CloudComputer["status"]) {
@@ -870,7 +993,7 @@ function cloudComputerStatusLine(
   if (queuedReview) return "Finishing a status check, then Amble will ask you to confirm the stop.";
   switch (computer.status) {
     case "running":
-      return "On. Available to your phone when this computer is off.";
+      return computer.connectionReady ? "Ready to use." : "On. Getting the connection ready...";
     case "stopped":
       return "Off.";
     case "creating":
@@ -1029,7 +1152,10 @@ function CloudComputerRow({
   const details = useMemo(
     () => (
       <View style={styles.details}>
-        <StatusBadge label={computer.status} variant={cloudStatusVariant(computer.status)} />
+        <StatusBadge
+          label={cloudStatusLabel(computer.status)}
+          variant={cloudStatusVariant(computer.status)}
+        />
         <Text style={settingsStyles.rowHint}>{statusLine}</Text>
       </View>
     ),
@@ -1374,7 +1500,7 @@ function CloudUsage({ state, model }: { state: CloudComputersState; model: Cloud
     });
   }, [cents, model]);
   return (
-    <SettingsSection title="Cloud usage and limits">
+    <SettingsSection title="Usage and limits">
       <SettingsPlainRows>
         <SettingsCollapsibleRow label="Usage and spending">
           <SettingsRow
@@ -1434,10 +1560,6 @@ function CloudUsage({ state, model }: { state: CloudComputersState; model: Cloud
               </Button>
             </View>
           </SettingsRow>
-          <SettingsRow
-            label="Idle shutdown"
-            hint="Managed by the cloud operator. Idle timeout reporting is unavailable"
-          />
           <SettingsRow label={t("ambleCloud.botsLabel")} hint={t("ambleCloud.botsHint")} />
         </SettingsCollapsibleRow>
       </SettingsPlainRows>

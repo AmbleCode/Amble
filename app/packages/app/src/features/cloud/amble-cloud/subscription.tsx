@@ -1,8 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { SettingsPlainRows } from "@/components/settings/plain-rows";
 import { useTranslation } from "react-i18next";
+import { Text, View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import { SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
+import { settingsStyles } from "@/styles/settings";
 import { isMacAppStoreDesktop } from "@/features/host-presence/host-distribution";
 import {
   CHECKOUT_UNAVAILABLE,
@@ -21,6 +24,7 @@ export type CloudSubscriptionView =
   | { kind: "signed-out" }
   | { kind: "unavailable"; detail: string | null }
   | { kind: "included"; renewalEndsOn: string | null }
+  | { kind: "not-in-plan" }
   | { kind: "upgrade"; from: "free" | "premium" }
   | { kind: "active"; on: string | null }
   | { kind: "ending"; on: string | null };
@@ -65,7 +69,7 @@ export function cloudSubscriptionView(upgrade: CloudSubscriptionInput): CloudSub
   if (granted) return granted;
   const tier = upgrade.currentTier;
   // Business has no Cloud (plan lineup 2026-11-17); only a granted Cloud state above shows it.
-  if (tier === "business") return { kind: "unavailable", detail: null };
+  if (tier === "business") return { kind: "not-in-plan" };
   if (tier === "ai" || tier === "enterprise") return { kind: "included", renewalEndsOn: null };
   if (tier === "free" || tier === "premium") return { kind: "upgrade", from: tier };
   return { kind: "unavailable", detail: upgrade.error };
@@ -148,7 +152,8 @@ function PaidRow({
   );
 }
 
-function UpgradeRow({
+/** The plan step already says what Cloud needs, so this is only the action and its result. */
+function UpgradeAction({
   view,
   actions,
 }: {
@@ -158,18 +163,8 @@ function UpgradeRow({
   const { t } = useTranslation();
   const { upgrade } = actions;
   const busy = upgrade.busy !== null;
-  const waiting = actions.awaitingPayment && !busy;
   return (
-    <SettingsRow
-      label={t("ambleCloud.planName")}
-      hint={
-        waiting
-          ? t("ambleCloud.awaitingPayment")
-          : `${t("ambleCloud.allowance")} ${t("ambleCloud.includedInPro")}`
-      }
-      error={upgrade.error ?? undefined}
-      testID="amble-cloud-upgrade"
-    >
+    <View style={styles.action} testID="amble-cloud-upgrade">
       <Button
         variant="default"
         disabled={busy || upgrade.managing}
@@ -178,7 +173,15 @@ function UpgradeRow({
       >
         {busy ? t("ambleCloud.opening") : t("ambleCloud.upgradeToPro")}
       </Button>
-    </SettingsRow>
+      {actions.awaitingPayment && !busy ? (
+        <Text style={settingsStyles.rowHint}>{t("ambleCloud.awaitingPayment")}</Text>
+      ) : null}
+      {upgrade.error ? (
+        <Text accessibilityRole="alert" style={settingsStyles.rowError}>
+          {upgrade.error}
+        </Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -205,10 +208,18 @@ function CloudRow({ view, actions }: { view: CloudSubscriptionView; actions: Row
           testID="amble-cloud-unavailable"
         />
       );
+    case "not-in-plan":
+      return (
+        <SettingsRow
+          label={t("ambleCloud.notInBusiness")}
+          hint={t("ambleCloud.notInBusinessHint")}
+          testID="amble-cloud-not-in-plan"
+        />
+      );
     case "included":
       return <IncludedRow view={view} actions={actions} />;
     case "upgrade":
-      return <UpgradeRow view={view} actions={actions} />;
+      return <UpgradeAction view={view} actions={actions} />;
     case "active":
     case "ending":
       return <PaidRow view={view} actions={actions} />;
@@ -220,7 +231,13 @@ function CloudRow({ view, actions }: { view: CloudSubscriptionView; actions: Row
  * is the Pro upgrade through the account checkout owner (Stripe-hosted, desktop and web only);
  * this surface never prices, grants or cancels anything.
  */
-export function CloudSubscriptionSection({ upgrade }: { upgrade: UpgradeController }) {
+export function CloudSubscriptionSection({
+  upgrade,
+  placement = "section",
+}: {
+  upgrade: UpgradeController;
+  placement?: "section" | "step";
+}) {
   const { t } = useTranslation();
   const view = cloudSubscriptionView(upgrade);
   const [awaitingPayment, setAwaitingPayment] = useState(false);
@@ -258,11 +275,20 @@ export function CloudSubscriptionSection({ upgrade }: { upgrade: UpgradeControll
     () => ({ upgrade, awaitingPayment, goPro, manage }),
     [upgrade, awaitingPayment, goPro, manage],
   );
+  const row = <CloudRow view={view} actions={actions} />;
+  if (view.kind === "upgrade") return row;
+  const rows = <SettingsPlainRows>{row}</SettingsPlainRows>;
+  if (placement === "step") return rows;
   return (
     <SettingsSection title={t("ambleCloud.subscription")} testID="amble-cloud-subscription">
-      <SettingsPlainRows>
-        <CloudRow view={view} actions={actions} />
-      </SettingsPlainRows>
+      {rows}
     </SettingsSection>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  action: {
+    alignItems: "flex-start",
+    gap: theme.spacing[2],
+  },
+}));
