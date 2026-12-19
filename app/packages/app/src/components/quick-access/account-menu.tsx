@@ -39,8 +39,7 @@ const ThemedUserRound = withUnistyles(UserRound);
 const pictureIconMapping = (theme: Theme) => ({ color: theme.colors.foreground });
 const HELP_PAGE_ID = "help";
 
-/** Destinations the Quick Access Bar and project sidebar give no button of their own. */
-// "library" is here as well as on the Projects heading, which an empty project list does not draw.
+/** Destinations this menu lists while the Quick Access Bar shows no icon for them. */
 const MENU_DESTINATIONS = [
   "library",
   "search",
@@ -86,19 +85,16 @@ const HELP_PAGE = (
   </View>
 );
 
-/** The account's initial, or a plain person, with the Activity attention mark. */
-function ProfilePicture({ initial, attention }: { initial: string; attention: boolean }) {
+/** The account's initial, or a plain person. */
+function ProfilePicture({ initial }: { initial: string }) {
   return (
-    <>
-      <View style={styles.picture} testID="quick-access-profile-picture">
-        {initial ? (
-          <Text style={styles.initial}>{initial}</Text>
-        ) : (
-          <ThemedUserRound size={16} uniProps={pictureIconMapping} />
-        )}
-      </View>
-      {attention ? <View style={styles.attention} testID="sidebar-account-attention" /> : null}
-    </>
+    <View style={styles.picture} testID="quick-access-profile-picture">
+      {initial ? (
+        <Text style={styles.initial}>{initial}</Text>
+      ) : (
+        <ThemedUserRound size={16} uniProps={pictureIconMapping} />
+      )}
+    </View>
   );
 }
 
@@ -125,7 +121,8 @@ export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate:
   const handleBlur = useCallback(() => setFocused(false), []);
 
   const destinations = items.flatMap((item) => {
-    if (item.kind !== "builtin" || !isMenuDestination(item.id)) return [];
+    // A row that is switched on has its own icon on the bar.
+    if (item.kind !== "builtin" || item.visible || !isMenuDestination(item.id)) return [];
     if (item.id === "shared-apps" && !sharedApps.available) return [];
     return [item.id];
   });
@@ -134,11 +131,6 @@ export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate:
     activity: activity.total,
     "shared-apps": sharedApps.count,
   };
-  // The Activity row's attention mark, for people who keep that row switched on.
-  const showAttention =
-    activity.total > 0 &&
-    items.some((item) => item.kind === "builtin" && item.id === "activity" && item.visible);
-
   const openAccount = useCallback(() => {
     onBeforeNavigate();
     router.push(buildSettingsSectionRoute("account"));
@@ -187,7 +179,7 @@ export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate:
                 onFocus={handleFocus}
                 onBlur={handleBlur}
               >
-                <ProfilePicture initial={initial} attention={showAttention} />
+                <ProfilePicture initial={initial} />
               </DropdownMenuTrigger>
             </View>
           </TooltipTrigger>
@@ -271,15 +263,6 @@ const styles = StyleSheet.create((theme) => ({
     color: theme.colors.foreground,
     fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.semibold,
-  },
-  attention: {
-    position: "absolute",
-    top: 4,
-    right: 4,
-    width: 8,
-    height: 8,
-    borderRadius: theme.borderRadius.full,
-    backgroundColor: theme.colors.accent,
   },
   count: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   tooltipText: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.base },
