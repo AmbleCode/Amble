@@ -1051,10 +1051,10 @@ d7a3ac9fda728ecab4bb675d694f256156ed741b30cc5857bbd8fc381cf19fb1  app/packages/a
 9c84f1095c38170b953524438232a403b679112fbc71d8f3cfaadffd95ccf243  app/packages/app/src/components/task-list-row.test.tsx
 be7ecddb68de5826e2237cec7998fffc47a678873f0e878f6f982b710591c619  app/packages/app/src/components/task-list-row.tsx
 d3fb8c2ec8924dc8bc7e8b142745b7e35746838639851c69373ea848c006b4a8  app/packages/app/src/components/terminal-copy-paste-actions.tsx
-fcf97fe6e265209f1a88f5132c8a864a9c8dbe136d91a6cea35250cf093bde9d  app/packages/app/src/components/terminal-emulator-contract.ts
-7113965d7326342bff13042fd7954ede2c019949a6b10bb064fbd81dc2af7475  app/packages/app/src/components/terminal-emulator-native-grid.native.tsx
+ff60d800a14b17ac7c87b6ccc48df916bbf25b16de0971f968768ad9101b92eb  app/packages/app/src/components/terminal-emulator-contract.ts
+7447e5c33a158597611d4c3d97530c69348f7609e839644b4a68b17aa786c527  app/packages/app/src/components/terminal-emulator-native-grid.native.tsx
 a64b4aa7bf12283b354b32ce4d1dffcad114fb406cf2aa4dd155001b434bf5ba  app/packages/app/src/components/terminal-emulator.native.tsx
-c444af3fac5526e5da401f9683bae01d451e1d9933ab85ecce0777f03f27b5e5  app/packages/app/src/components/terminal-emulator.tsx
+e40fd72430fa780157c5721c0a787e680075ca468fd665dbaedf80cf5207df6f  app/packages/app/src/components/terminal-emulator.tsx
 f6847319312d8b467cd9ae468f8df70f50eadb4ddee667661935ebeed8e04d04  app/packages/app/src/components/terminal-pane-focus-claim.test.ts
 9948e81f530379c14a0383beebd20640dddec657871e402a5cb6f649a659545e  app/packages/app/src/components/terminal-pane-focus-claim.ts
 e36741bc0de1e3ec5ae89d08c5f2d02fed0434a67e47a4cbe22dd3a629c652d6  app/packages/app/src/components/terminal-resize-debouncer.test.ts
@@ -2216,8 +2216,8 @@ c7c97be50a3e993d80ad505e13b479f3df8644128c37c17af133a908c5602356  app/packages/a
 9b20c484dc574eeb77e0715c75298699f6972a3f5fc29bff1ee0dab7a8d366b7  app/packages/app/src/terminal/native-renderer/colors.ts
 55c5033c19d3fd52f64c0ed66cf77144c5af626aaf63ebb94ad5d68ae9f8b51e  app/packages/app/src/terminal/native-renderer/headless-terminal-output-drain.test.ts
 85f915f50e08bcbae4037c48e7c9d397d5b1799e46e43c2987a81a1654956379  app/packages/app/src/terminal/native-renderer/headless-terminal-output-drain.ts
-b29dc239cba2913946dfa11d4e8cf99365250c35f33888fe0573bb6a00514f81  app/packages/app/src/terminal/native-renderer/headless-terminal-state.test.ts
-1bc04bda76ee1c2f76f43e06b1c34f07b3f0b43ea5bed67def147895673d46f5  app/packages/app/src/terminal/native-renderer/headless-terminal-state.ts
+ba8caa677f18b294043e9b7d4a737b5d4be87665e8c2db55ab26c7804fe6faae  app/packages/app/src/terminal/native-renderer/headless-terminal-state.test.ts
+482553171442c4ce67d3956ec0e058bd6ca70acdb4d071ae47e957084524bacc  app/packages/app/src/terminal/native-renderer/headless-terminal-state.ts
 2534439e958fbd0883246df82980483339572b7e4c7e976c548e0bcca225c830  app/packages/app/src/terminal/native-renderer/native-terminal-benchmark-payload.ts
 7879bfe7a8b99b01eb70b5508bc5e52e2a6c0243cff17324252cb23d9b97cf92  app/packages/app/src/terminal/native-renderer/terminal-frame.test.ts
 fcc0f7d1b39d4f5df794993bf3c09b543a5e46e55597c61ccb5ea6ca912b9d1e  app/packages/app/src/terminal/native-renderer/terminal-frame.ts
@@ -2242,8 +2242,8 @@ a6479728e05b8b1e260700b922db2a06dc2a78e2ae8bca1ef0c782e722225e17  app/packages/a
 5a11aa4199afdbcb0e3a9dc8b515ed5edc281295fea8842e6d1bf6d0914811ec  app/packages/app/src/terminal/native-renderer/terminal-screen-model.test.ts
 be6dbdbfb87569bb4984e207468bfa2dd9675db39bf159ded1e1a2b4548a1a8c  app/packages/app/src/terminal/native-renderer/terminal-screen-model.ts
 0ef66ac60771705451721af07f620efb53f19586ceeb27ccf94dfd4ba9155b7a  app/packages/app/src/terminal/native-renderer/terminal-scrollback.test.ts
-8f5cad4086818c23b87c77ae7501c22299fa9668cd3de14d7d64355641d35e97  app/packages/app/src/terminal/native-renderer/terminal-selection-controller.test.ts
-067be3afb7677720077db495f7c1dd852719fc5dc1c4ef1f9d8a1a7a80738998  app/packages/app/src/terminal/native-renderer/terminal-selection-controller.ts
+136a1fb415ac1808e6b18bdb01b62793ced6d4590360a44eae644ebe25979358  app/packages/app/src/terminal/native-renderer/terminal-selection-controller.test.ts
+cb421b6302c93e6ed6cabb055cad925b54cc11f357a37893f71ff970963766d6  app/packages/app/src/terminal/native-renderer/terminal-selection-controller.ts
 366cdd8ead66ac8473a3aeeae9bd56b6f71e27a88570213797ef00bc69da1ff1  app/packages/app/src/terminal/native-renderer/terminal-selection.test.ts
 9300c59d48d61abbb9cc30e996ca60dbd23a06bc78348484607288e91baaf71c  app/packages/app/src/terminal/native-renderer/terminal-selection.ts
 fe8d4255dae2b5881e0cf05a4b8fb8048798bab3e36f3288c9c2a03c4fe895bc  app/packages/app/src/terminal/native-renderer/terminal-size-measurement.test.ts
@@ -2441,8 +2441,8 @@ e4a3b1a17b114711197a7f739883b642078b0ddad20fa566c952a8fb39febc4c  app/packages/a
 6e124b3779bb70bcae347b8ab3ccadeb770b6b78eb2c290b07449410810354ad  app/packages/app/src/utils/status-loader.test.ts
 84e8d2b767ad114852c1e3c2180e9c4600c657546340b585a711250fbdc8a452  app/packages/app/src/utils/status-loader.ts
 8260b74076b33a070d84bc232bbb0a925b2ae20fc9b8046b876d9f997c8dba41  app/packages/app/src/utils/terminal-default-colors.ts
-e372092ddf487f5dbb5b57b743781361cf62eca3bc0e07cd41973f4bfe8c30de  app/packages/app/src/utils/terminal-keys.test.ts
-0b7f561ce751cbd29e1b611737e5b2533c0e87a9ba9113e279feb9d64f43e38b  app/packages/app/src/utils/terminal-keys.ts
+cee16f8ee2de45ceefd059bdfaa8d874fc60f9557830dde93a34b24e250f9312  app/packages/app/src/utils/terminal-keys.test.ts
+92c8ee0dc9759a6b6a73e7d8918baaa2c578650ef77124e0913d402c18e4ea42  app/packages/app/src/utils/terminal-keys.ts
 2ee857b88e2764c4d4d2ff777d4f7c26cbae5072da8a3f4cc538087b87348b02  app/packages/app/src/utils/terminal-list.test.ts
 6486aebf3c6d98ce460166fbda375cd89ca5eeebd60c00c5074b77df6231b3bb  app/packages/app/src/utils/terminal-list.ts
 6a523cb7795cda6670d77a6300b9adeb13beaa111fe73e541c5f9a4c83255487  app/packages/app/src/utils/terminal-renderer-readiness.test.ts
