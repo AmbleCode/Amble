@@ -154,6 +154,15 @@ test("Android Back hides the visible desktop and preserves its media ownership",
   expect(fixture.alert).not.toHaveBeenCalled();
 });
 
+test("Back before a desktop session opens discards the viewer so the chooser returns", () => {
+  useNativeDesktopSessions.getState().start("host", "Computer", null);
+  render(<NativeDesktopSessionHost />);
+  const viewer = fixture.viewers.at(-1) as ComponentProps<typeof DesktopViewer>;
+  act(() => viewer.onBack?.());
+  expect(useNativeDesktopSessions.getState().byHost.host).toBeUndefined();
+  expect(fixture.routerReplace).toHaveBeenCalledExactlyOnceWith("/open-project");
+});
+
 test("hidden desktop yields Android Back without changing the underlying route", () => {
   const original = startVisible();
   useNativeDesktopSessions.getState().hide("host");
