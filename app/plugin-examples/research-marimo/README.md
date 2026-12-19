@@ -20,10 +20,10 @@ the limitation and offer no misleading localhost or external-tab fallback.
 
 ## Install deliberately
 
-Use Amble with foundation runtime `0.11.2` and the public optional `AmbleApi.files`
-facade. The manifest accepts `>=0.11.2 <0.12.0`; older `0.11.2` hosts without that
-facade fail closed with **Update Amble**, rather than reading files through a
-different route. The client and daemon both need a compatible plugin runtime.
+Use Amble with a compatible foundation runtime (`>=0.11.2 <1.0.0`) and the public
+optional `AmbleApi.files` facade. Older `0.11.2` hosts without that facade fail
+closed with **Update Amble**, rather than reading files through a different route.
+The client and daemon both need a compatible plugin runtime.
 
 On the selected computer, prepare Python and marimo yourself using the
 [marimo installation guide](https://docs.marimo.io/getting_started/installation/).

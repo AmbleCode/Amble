@@ -30,6 +30,18 @@ export const PluginRegistryArtifactSchema = z.discriminatedUnion("kind", [
       .regex(/^[^\\:]+$/)
       .optional(),
   }),
+  // Amble's own plugins install from the archive attached to one reviewed release in the add-on's
+  // repository. The repository, exact tag, asset and digest are all pinned; the host never derives
+  // any of them from free text in the listing.
+  z.object({
+    kind: z.literal("release"),
+    repository: z.string().regex(/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/),
+    version: z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/),
+    tag: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/),
+    asset: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/),
+    checksums: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  }),
 ]);
 /**
  * Listing text and media in other languages, keyed by language tag such as `zh-CN`. Missing fields
@@ -324,6 +336,11 @@ const PluginListingArtifactSchema = z.object({
   package: z.string().optional(),
   version: z.string().optional(),
   commit: z.string().optional(),
+  repository: z.string().optional(),
+  tag: z.string().optional(),
+  asset: z.string().optional(),
+  checksums: z.string().optional(),
+  sha256: z.string().optional(),
 });
 export const PluginListingSchema = PublishedPluginSchema.extend({
   artifact: PluginListingArtifactSchema,
@@ -710,6 +727,19 @@ export function pluginRevisions(
         commit: plugin.repository.commit,
         publishedAt: plugin.updatedAt,
         url: `https://www.npmjs.com/package/${plugin.artifact.package}/v/${plugin.artifact.version}`,
+      },
+    ];
+  }
+  if (plugin.artifact.kind === "release" && plugin.artifact.version) {
+    return [
+      {
+        label: plugin.artifact.version,
+        kind: "release",
+        version: plugin.artifact.version,
+        tag: plugin.artifact.tag,
+        commit: plugin.repository.commit,
+        publishedAt: plugin.updatedAt,
+        url: pluginSafeHttpsUrl(plugin.repository.url),
       },
     ];
   }

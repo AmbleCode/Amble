@@ -2,9 +2,6 @@
 import { handleSidebarAndHistoryRequest } from "./session/sidebar-and-history.js";
 import { HostMemorySession } from "../features/agent-tools/host-memory/index.js";
 import { parseSideQuestion } from "../features/queueing/side-questions/index.js";
-import { isSuggestedRepliesRequest } from "../features/queueing/suggested-replies/index.js";
-import { parseDraftGuessesRequest } from "../features/queueing/draft-guesses/index.js";
-import { isPromptSuggestionsRequest } from "../features/queueing/prompt-suggestions/index.js";
 import { ChatShellSession } from "../features/agent-session/chat-shell/index.js";
 import type { QueuedMessageDetailsStore } from "../features/queueing/host-queue/details.js";
 import type { QueuedTurnOptions } from "../features/queueing/host-queue/turn-options.js";
@@ -230,21 +227,12 @@ import {
   createWorkspaceScriptsService,
   type WorkspaceScriptsService,
 } from "./session/workspace-scripts/workspace-scripts-service.js";
-import { readReplyCosts } from "../features/work-tracking/reply-costs/index.js";
-import {
-  evaluateMonthlyLimit,
-  localMonthBounds,
-  spendLimitMessage,
-} from "../features/work-tracking/reply-costs/spend-limit.js";
 import { toWireDaemonConfig, type DaemonConfigStore } from "./daemon-config-store.js";
 import { SharedConfigurationService } from "../features/knowledge-and-memory/shared-configuration/index.js";
 import { releaseWorkspaceServicePortPlan } from "./workspace-service-port-registry.js";
 import { getErrorMessage, getErrorMessageOr } from "@getpaseo/protocol/error-utils";
 import { getAgentStatusPriority } from "@getpaseo/protocol/agent-state-bucket";
-import {
-  getParentAgentIdFromLabels,
-  PARENT_SERVER_ID_LABEL,
-} from "@getpaseo/protocol/agent-labels";
+import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
 import { applyRecordPatch } from "./record-patch.js";
 import type { WorkspaceGitRuntimeSnapshot, WorkspaceGitService } from "./workspace-git-service.js";
 import type { ProjectUpdate } from "./workspace-reconciliation-service.js";
@@ -331,7 +319,6 @@ import {
   listImportableProviderSessions,
   normalizeImportAgentRequest,
 } from "./agent/import-sessions.js";
-import { resolvePaseoWorktreesBaseRoot } from "../utils/worktree.js";
 import { listProjectSuggestions, ProjectSuggestionsRequestError } from "./project-suggestions.js";
 import { DaemonStateGuard } from "./daemon-state-guard.js";
 import {
@@ -394,8 +381,10 @@ import {
   type SidebarSyncHost,
 } from "../features/navigation/sidebar-sync/index.js";
 import { installAddonDownload } from "../features/plugin-inventory/addon-download/index.js";
+import type { AddonDownloadRequest } from "../features/plugin-inventory/addon-download/index.js";
 import { getCuratedRelease } from "../features/plugin-inventory/curated-plugins/index.js";
 import { resolveCuratedRelease } from "../features/plugin-inventory/curated-plugins/index.js";
+import type { PluginListingDetail } from "@getpaseo/protocol/plugin-registry";
 import {
   createProviderInstallSession,
   type HostProviderInstallation,
@@ -426,10 +415,6 @@ import {
   isBotsHomeProject,
 } from "../features/workspaces/workspace-management/index.js";
 import { RemoteModelsSession } from "../features/models/remote-models/index.js";
-import {
-  WorkOnThisComputerSession,
-  type CrossHostComputerBroker,
-} from "../features/cross-host/work-on-this-computer/index.js";
 import { EngineeringWorkbench } from "./session/engineering-workbench.js";
 import {
   crossHostToolsAccessResponse,
@@ -499,10 +484,6 @@ import {
   type SiteLoginsSessionContext,
 } from "../features/browser-access/site-logins/index.js";
 import {
-  handleCheckoutVaultRequest,
-  type CheckoutVaultSessionContext,
-} from "../features/browser-access/checkout-vault/index.js";
-import {
   createSlackAgentSessionHandler,
   type SlackAgentSessionService,
 } from "./session/slack-agent/index.js";
@@ -512,8 +493,6 @@ import {
 } from "./session/channel-agent/index.js";
 import { createA2ASessionHandler } from "./session/a2a-channel/index.js";
 import type { A2AService } from "../features/chat-agents/a2a-channel/index.js";
-import { createExternalBotsSessionHandler } from "./session/external-bots/index.js";
-import type { ExternalConnectorService } from "../features/agent-session/bots/external-connector/service.js";
 import {
   createWorkspaceShareSessionHandler,
   type WorkspaceShareRequest,
@@ -558,7 +537,6 @@ import { HubExecutionController } from "./hub/execution-controller.js";
 import type { HubExecutionAgents } from "./hub/daemon-executions.js";
 import { DownloadTokenStore } from "./file-download/token-store.js";
 import type { PushNotifications } from "./push/index.js";
-import type { VoipRingService } from "./push/voip-ring.js";
 import {
   archivePersistedWorkspaceRecord,
   archiveWorkspaceContents,
@@ -937,7 +915,6 @@ export interface SessionOptions {
   /** True only for sessions of plugin code running inside this daemon. */
   computerCode?: boolean;
   browserToolsBroker?: BrowserToolsBroker | null;
-  workOnThisComputerBroker?: CrossHostComputerBroker | null;
   /** Remote-desktop control plane; absent on daemons without a stream engine. */
   streamControlPlane?: StreamControlPlane | null;
   /** Engine slot a local owner session registers into (bridge option (a)). */
@@ -974,7 +951,7 @@ export interface SessionOptions {
   /** App-Only (viewer) session: desktop viewing is limited to the viewer grant. */
   viewerDesktop?: true;
   /** Limited device (ADR-0426): what the owner currently lets it do. */
-  deviceToggles?: () => ReadonlySet<DeviceToggle> | null;
+  deviceToggles?: () => ReadonlySet<DeviceToggle>;
   getClientPreviewDiagnostics?: () => ClientPreviewDiagnosticRecord[];
   clientId: string;
   permissions: readonly DaemonPermission[];
@@ -997,8 +974,6 @@ export interface SessionOptions {
     expiresAtMs: number;
   };
   pushNotifications: PushNotifications;
-  /** PushKit tokens for a Bot's incoming call; absent: no incoming call push. */
-  voipRing?: VoipRingService;
   paseoHome: string;
   worktreesRoot?: string;
   agentManager: AgentManager;
@@ -1052,7 +1027,6 @@ export interface SessionOptions {
       path: string;
     }): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
     installSource(input: {
-      enabled?: boolean;
       source: string;
       id?: string;
       ref?: string;
@@ -1144,7 +1118,6 @@ export interface SessionOptions {
   skillProposals?: SkillProposalsSessionService;
   channelAgent?: ChannelAgentSessionService;
   a2a?: A2AService;
-  externalBots?: ExternalConnectorService;
   cloudCheckpoints?: CloudCheckpointHostPort;
   /** Set only on an Amble Cloud computer; refuses new work while the runtime drains for a stop. */
   cloudRuntimeAdmission?: Pick<
@@ -1548,7 +1521,6 @@ export class Session {
   private readonly daemonConfigStore: DaemonConfigStore;
   private readonly sharedConfiguration: SharedConfigurationService;
   private readonly pushNotifications: PushNotifications;
-  private readonly voipRing: VoipRingService | undefined;
   private readonly pluginRuntime: SessionOptions["pluginRuntime"];
   // What worktree setup and teardown commands run through: the plugins' hooks, or none.
   private get commandLifecycle(): NonNullable<SessionOptions["pluginRuntime"]> | null {
@@ -2175,14 +2147,10 @@ export class Session {
       appVersion: string | null;
       activity: ClientActivity | null;
       pushToken: string | null;
-      /** PushKit token for incoming calls, when the phone sent one. */
-      voipToken?: string | null;
       workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
-      agentNotificationMutes?: import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes;
       // Amble notification modes (Mine / All / Off), sent with registration and heartbeats.
       notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
       appBadge?: import("@getpaseo/protocol/app-badge").PushAppBadge;
-      notificationSound?: import("@getpaseo/protocol/notification-sound").NotificationSoundId;
     }
   >();
   private unsubscribeTerminalWorkspaceContributionEvents: (() => void) | null = null;
@@ -2247,14 +2215,12 @@ export class Session {
   private readonly skillProposalsSession: ReturnType<typeof createSkillProposalsSessionHandler>;
   private readonly channelAgentSession: ReturnType<typeof createChannelAgentSessionHandler>;
   private readonly a2aSession: ReturnType<typeof createA2ASessionHandler>;
-  private readonly externalBotsSession: ReturnType<typeof createExternalBotsSessionHandler>;
   private readonly agentAssistance: ReturnType<typeof createAgentAssistanceSession>;
   private readonly accountTransferTransport?: SessionOptions["accountTransferTransport"];
   private readonly ownerAccountTransferSessions = new Map<object, OwnerAccountTransferSession>();
   private readonly temporaryContainersSession: TemporaryContainersSession;
   private readonly localModelSession: LocalModelSession;
   private readonly remoteModelsSession: RemoteModelsSession;
-  private readonly workOnThisComputerSession: WorkOnThisComputerSession | null;
   private readonly workspaceManagementHost?: SessionOptions["workspaceManagement"];
   private workspaceManagementSession?: ReturnType<typeof createWorkspaceManagementSession>;
   private readonly botPages: SessionOptions["botPages"];
@@ -2427,7 +2393,6 @@ export class Session {
     this.onWorkspaceArchiveUpdate = options.publishWorkspaceArchiveUpdates;
     this.onWorkspaceRecovered = onWorkspaceRecovered ?? null;
     this.pushNotifications = pushNotifications;
-    this.voipRing = options.voipRing;
     this.paseoHome = paseoHome;
     this.messageReceipts = options.messageReceipts;
     this.agentMessages = options.agentMessages;
@@ -2699,12 +2664,6 @@ export class Session {
     });
     this.a2aSession = createA2ASessionHandler({
       service: options.a2a,
-      emit: (message) => this.emit(message),
-      active: () => !this.isCleanedUp,
-      captureManagement: () => this.captureChannelManagement(),
-    });
-    this.externalBotsSession = createExternalBotsSessionHandler({
-      service: options.externalBots,
       emit: (message) => this.emit(message),
       active: () => !this.isCleanedUp,
       captureManagement: () => this.captureChannelManagement(),
@@ -3101,13 +3060,6 @@ export class Session {
       options,
       providerSnapshotManager,
     );
-    this.workOnThisComputerSession = options.workOnThisComputerBroker
-      ? new WorkOnThisComputerSession({
-          broker: options.workOnThisComputerBroker,
-          delivery: this.delivery,
-          emit: (message) => this.emit(message),
-        })
-      : null;
     this.aiGatewaySession = new AiGatewaySession({
       host: { emit: (msg) => this.emit(msg) },
       logger: this.sessionLogger,
@@ -3264,7 +3216,7 @@ export class Session {
       logger: this.sessionLogger,
       getPermissions: () => this.getPermissions(),
       hubRelationships: options.hubRelationships,
-      reloadConfig: () => daemonConfigStore.reload(() => this.canSetWorkerPermissionLevel()),
+      reloadConfig: () => daemonConfigStore.reload(),
     });
     this.hubExecutionController = options.hubExecutionAgents
       ? new HubExecutionController({
@@ -3499,9 +3451,7 @@ export class Session {
         appVersion,
         activity: this.clientSources.get(source)?.activity ?? null,
         pushToken: this.clientSources.get(source)?.pushToken ?? null,
-        voipToken: this.clientSources.get(source)?.voipToken ?? null,
         appBadge: this.clientSources.get(source)?.appBadge,
-        notificationSound: this.clientSources.get(source)?.notificationSound,
       });
       this.refreshObservationProducers();
       // COMPAT(ownedSubscriptions): added in v0.8.0, remove capability-driven legacy host registration after 2027-03-09.
@@ -3865,7 +3815,6 @@ export class Session {
         appVersion: this.appVersion,
         activity: null,
         pushToken: null,
-        voipToken: null,
       };
       this.clientSources.set(source, metadata);
     }
@@ -4826,7 +4775,6 @@ export class Session {
       this.serviceConnections.revoke();
       this.remoteModelsSession.revokeRoutes();
       this.remoteModelsSession.revoke();
-      this.workOnThisComputerSession?.revoke();
       this.nativePreviewSession.revoke();
       this.providerInstallation?.revoke(this.providerInstallOwner);
       this.providerCatalogSession.revokeSetup();
@@ -4850,9 +4798,6 @@ export class Session {
           ),
         );
     }
-    // Provider visibility itself follows daemon.manage; push the newly visible or hidden
-    // account providers to a connected remote device without waiting for a reconnect.
-    if (this.providerCatalogSession) this.providerCatalogSession.refreshVisibility();
   }
 
   public getPermissions(): DaemonPermission[] {
@@ -5282,8 +5227,6 @@ export class Session {
     if (harness) return harness;
     const remoteModels = this.remoteModelsSession.dispatch(msg, source);
     if (remoteModels) return remoteModels;
-    const workOnThisComputer = this.workOnThisComputerSession?.dispatch(msg, source);
-    if (workOnThisComputer) return workOnThisComputer;
     const nativePreview = this.nativePreviewSession.dispatch(msg);
     if (nativePreview) return nativePreview;
     if (msg.type === "browser.host.register.request") return this.registerBrowserHost(msg);
@@ -7179,8 +7122,7 @@ export class Session {
       this.slackAgentSession(msg) ??
       this.skillProposalsSession(msg) ??
       this.channelAgentSession(msg) ??
-      this.a2aSession(msg) ??
-      this.externalBotsSession(msg)
+      this.a2aSession(msg)
     );
   }
 
@@ -7616,40 +7558,61 @@ export class Session {
 
   private dispatchPluginDirectoryMessage(msg: SessionInboundMessage): Promise<void> | undefined {
     if (msg.type === "plugin.source.install.request") {
-      if (!this.pluginRuntime) throw new Error("Plugin service is unavailable");
-      // An Amble-released package installs from its verified release download, like add-ons did.
-      const release = getCuratedRelease(msg.source);
-      if (release) {
-        const pluginRuntime = this.pluginRuntime;
-        return resolveCuratedRelease(release).then((request) =>
-          installAddonDownload({
+      const pluginRuntime = this.pluginRuntime;
+      if (!pluginRuntime) throw new Error("Plugin service is unavailable");
+      const source = msg.source;
+      const install = async (): Promise<void> => {
+        // A registry listing of an Amble add-on pins the release in the add-on's own repository.
+        // Read the reviewed registry detail first; older hosts and cached bundles fall through to
+        // the curated compatibility path below.
+        if (/^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(source)) {
+          try {
+            const listing = await pluginRuntime.getRegistryPlugin(source);
+            const request = releaseDownloadFor(source, listing.artifact);
+            if (request) {
+              const plugin = await installAddonDownload({
+                request,
+                plugins: pluginRuntime,
+                home: this.paseoHome,
+              });
+              this.emit({
+                type: "plugin.source.install.response",
+                payload: { requestId: msg.requestId, plugin },
+              });
+              return;
+            }
+          } catch {
+            // A missing or unreachable registry record leaves the compatible path in control.
+          }
+        }
+        // An Amble-released package installs from its verified release download, like add-ons did.
+        const release = getCuratedRelease(source);
+        if (release) {
+          const request = await resolveCuratedRelease(release);
+          const plugin = await installAddonDownload({
             request,
             plugins: pluginRuntime,
             home: this.paseoHome,
-          }).then((plugin) => {
-            this.emit({
-              type: "plugin.source.install.response",
-              payload: { requestId: msg.requestId, plugin },
-            });
-            return undefined;
-          }),
-        );
-      }
-      return this.pluginRuntime
-        .installSource({
+          });
+          this.emit({
+            type: "plugin.source.install.response",
+            payload: { requestId: msg.requestId, plugin },
+          });
+          return;
+        }
+        const plugin = await pluginRuntime.installSource({
           // COMPAT(plugin-source-path): accepted for v0.7 clients; remove after 2027-09-01.
           source: formatPluginSourceReference(msg.source, msg.pluginPath),
           ...(msg.id ? { id: msg.id } : {}),
           ...(msg.ref ? { ref: msg.ref } : {}),
           ...(msg.enabled === false ? { enabled: false } : {}),
-        })
-        .then((plugin) => {
-          this.emit({
-            type: "plugin.source.install.response",
-            payload: { requestId: msg.requestId, plugin },
-          });
-          return undefined;
         });
+        this.emit({
+          type: "plugin.source.install.response",
+          payload: { requestId: msg.requestId, plugin },
+        });
+      };
+      return install();
     }
     if (msg.type === "plugin.addon.install.request") {
       const pluginRuntime = this.pluginRuntime;
@@ -8089,11 +8052,6 @@ export class Session {
     agentManager: () => this.agentManager,
     emit: (message) => this.emit(message),
   };
-  private readonly checkoutVaultContext: CheckoutVaultSessionContext = {
-    allowsOwner: () => this.allowsOwnerAccountTransfer(),
-    agentManager: () => this.agentManager,
-    emit: (message) => this.emit(message),
-  };
 
   /** Task budgets, site sign-ins and native review: owner operations backed by AgentManager. */
   private dispatchAgentOwnerMessage(msg: SessionInboundMessage): Promise<void> | undefined {
@@ -8110,16 +8068,9 @@ export class Session {
       case "site_logins.list.request":
       case "site_logins.forget.request":
         return handleSiteLoginsRequest(this.siteLoginsContext, msg);
-      case "checkout_vault.list.request":
-      case "checkout_vault.forget.request":
-        return handleCheckoutVaultRequest(this.checkoutVaultContext, msg);
       default:
         return undefined;
     }
-  }
-
-  private canSetWorkerPermissionLevel(): boolean {
-    return this.isOwnerClient() && !this.principalId?.startsWith("hub:");
   }
 
   private dispatchConfigMessage(
@@ -8149,11 +8100,6 @@ export class Session {
         });
         return undefined;
       case "set_daemon_config_request":
-        if (
-          msg.config.orchestration?.workerPermissionLevel !== undefined &&
-          !this.canSetWorkerPermissionLevel()
-        )
-          throw new Error("Only the computer owner can set orchestration permissions.");
         // The reviewed profile import carries its revision; the response gains the new revision
         // when the outbound projection decorates it for an owner.
         return (
@@ -8162,14 +8108,7 @@ export class Session {
                 msg.config,
                 this.authorization.allowsPermission("daemon.manage"),
               )
-            : patchDaemonConfigFromSettings(
-                {
-                  get: () => this.daemonConfigStore.get(),
-                  patch: (patch) =>
-                    this.daemonConfigStore.patch(patch, () => this.canSetWorkerPermissionLevel()),
-                },
-                msg.config,
-              )
+            : patchDaemonConfigFromSettings(this.daemonConfigStore, msg.config)
         ).then((config) => {
           return this.emit({
             type: "set_daemon_config_response",
@@ -8441,8 +8380,6 @@ export class Session {
         return this.handleWorkspaceClearAttentionRequest(msg);
       case "workspace.mark_unread.request":
         return this.handleWorkspaceMarkUnreadRequest(msg);
-      case "agent.mark_unread.request":
-        return this.handleAgentMarkUnreadRequest(msg);
       default:
         return undefined;
     }
@@ -8560,7 +8497,6 @@ export class Session {
         return this.usageSession.handleListReports(msg);
       case "daemon.get_computer_stats.request":
       case "daemon.get_reply_costs.request":
-      case "usage.history.get.request":
       case "checkout.history.read.request":
       case "checkout.history.write.request":
         return handleSidebarAndHistoryRequest(msg, {
@@ -8717,20 +8653,12 @@ export class Session {
           msg.workspaceNotificationMutes,
           msg.notificationMode,
           msg.appBadge,
-          msg.notificationSound,
-          msg.voipToken,
-          msg.agentNotificationMutes,
         );
         return;
       case "push.unregister.request":
         this.pushNotifications.revoke(msg.token);
         if (this.currentClientMetadata().pushToken?.trim() === msg.token.trim()) {
           this.currentClientMetadata().pushToken = null;
-        }
-        // The PushKit token belongs to the same registration; revoke it with the push token.
-        if (this.currentClientMetadata().voipToken) {
-          this.voipRing?.revoke(this.currentClientMetadata().voipToken);
-          this.currentClientMetadata().voipToken = null;
         }
         this.emit({
           type: "push.unregister.response",
@@ -10223,14 +10151,9 @@ export class Session {
           paseoHome: this.paseoHome,
           worktreesRoot: this.worktreesRoot,
           providerSnapshotManager: this.providerSnapshotManager,
-          workerPermissionLevel:
-            this.daemonConfigStore.get().orchestration?.workerPermissionLevel ?? undefined,
         },
         {
           kind: "session",
-          crossHostOrchestration: Boolean(
-            msg.crossHostOrchestration || (this.isRemote && msg.labels?.[PARENT_SERVER_ID_LABEL]),
-          ),
           routingEntryOwner: msg.callerAgentId ? undefined : routingEntryOwner,
           routingEntryBlocked: !routingEntryOwner,
           unattended,
@@ -11073,7 +10996,6 @@ export class Session {
     appVisible: boolean;
     appVisibilityChangedAt?: string;
     workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
-    agentNotificationMutes?: import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes;
     notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
   }): void {
     const focusedTerminalId = msg.focusedTerminalId?.trim() || null;
@@ -11094,8 +11016,6 @@ export class Session {
     }
     if (msg.workspaceNotificationMutes !== undefined)
       metadata.workspaceNotificationMutes = msg.workspaceNotificationMutes;
-    if (msg.agentNotificationMutes !== undefined)
-      metadata.agentNotificationMutes = msg.agentNotificationMutes;
     if (msg.notificationMode !== undefined) metadata.notificationMode = msg.notificationMode;
     if (metadata.pushToken) this.renewPushSubscription(metadata);
   }
@@ -11117,10 +11037,8 @@ export class Session {
     metadata: {
       pushToken: string | null;
       workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
-      agentNotificationMutes?: import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes;
       notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
       appBadge?: import("@getpaseo/protocol/app-badge").PushAppBadge;
-      notificationSound?: import("@getpaseo/protocol/notification-sound").NotificationSoundId;
     },
     preferences?: Parameters<PushNotifications["renew"]>[1],
   ): void {
@@ -11130,9 +11048,7 @@ export class Session {
       ...promptNotificationSource({ clientId: this.clientId, principalId: this.principalId }),
       mode: metadata.notificationMode ?? "all",
       workspaceNotificationMutes: metadata.workspaceNotificationMutes,
-      agentNotificationMutes: metadata.agentNotificationMutes,
       appBadge: metadata.appBadge,
-      notificationSound: metadata.notificationSound,
     });
   }
 
@@ -11145,29 +11061,14 @@ export class Session {
     workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes,
     notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode,
     appBadge?: import("@getpaseo/protocol/app-badge").PushAppBadge,
-    notificationSound?: import("@getpaseo/protocol/notification-sound").NotificationSoundId,
-    voipToken?: string,
-    agentNotificationMutes?: import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes,
   ): void {
     const metadata = this.currentClientMetadata();
     metadata.pushToken = token;
     if (notificationMode !== undefined) metadata.notificationMode = notificationMode;
     // Each registration states the whole choice; one without it asks for no number.
     metadata.appBadge = appBadge;
-    metadata.notificationSound = notificationSound;
     if (workspaceNotificationMutes !== undefined)
       metadata.workspaceNotificationMutes = workspaceNotificationMutes;
-    // Only a build with incoming call push sends this; an older or normal phone leaves it out and
-    // its previous token (if any) keeps its lease.
-    if (voipToken !== undefined) {
-      this.voipRing?.register(voipToken, {
-        principalId: this.principalId,
-        clientId: this.clientId,
-      });
-      metadata.voipToken = voipToken;
-    }
-    if (agentNotificationMutes !== undefined)
-      metadata.agentNotificationMutes = agentNotificationMutes;
     this.renewPushSubscription(metadata, preferences);
     this.sessionLogger.info("Registered push token");
   }
@@ -12383,18 +12284,13 @@ export class Session {
   private async createPaseoWorktree(
     input: CreatePaseoWorktreeInput,
   ): Promise<CreatePaseoWorktreeResult> {
-    const configuredDirectory = this.daemonConfigStore.get().worktreeDirectory?.trim() || undefined;
-    const worktreeDirectory = input.worktreeDirectory ?? configuredDirectory;
-    const result = await createPaseoWorktree(
-      worktreeDirectory ? { ...input, worktreeDirectory } : input,
-      {
-        lifecycle: this.pluginRuntime,
-        worktreeManagers: this.pluginRuntime,
-        github: this.github,
-        workspaceGitService: this.workspaceGitService,
-        workspaceProvisioning: this.workspaceProvisioning,
-      },
-    );
+    const result = await createPaseoWorktree(input, {
+      lifecycle: this.pluginRuntime,
+      worktreeManagers: this.pluginRuntime,
+      github: this.github,
+      workspaceGitService: this.workspaceGitService,
+      workspaceProvisioning: this.workspaceProvisioning,
+    });
     void Promise.all([
       this.gitMutation.notifyGitMutation(input.cwd, "create-worktree"),
       this.gitMutation.notifyGitMutation(result.worktree.worktreePath, "create-worktree"),
@@ -13198,10 +13094,6 @@ export class Session {
         agentManager: this.agentManager,
         projectRegistry: this.projectRegistry,
         workspaceGitService: this.workspaceGitService,
-        paseoWorktreesRoot: resolvePaseoWorktreesBaseRoot({
-          paseoHome: this.paseoHome,
-          worktreesRoot: this.worktreesRoot,
-        }),
       });
       this.emit({
         type: "project.suggestions.response",
@@ -13665,14 +13557,10 @@ export class Session {
       branchName: source.branchName,
       checkoutSource: source.checkoutSource,
       githubPrNumber: source.githubPrNumber,
-      allowLowDisk: source.allowLowDisk,
       firstAgentContext: request.firstAgentContext,
       title: request.title,
       metadata: request.metadata,
       ...(await this.workspaceBackgroundIntent(request.background, request.callerAgentId)),
-      ...(this.daemonConfigStore.get().worktreeDirectory?.trim()
-        ? { worktreeDirectory: this.daemonConfigStore.get().worktreeDirectory }
-        : {}),
     });
 
     const descriptor = await this.describeCreatedWorktreeWorkspace(result);
@@ -14750,40 +14638,6 @@ export class Session {
           requestId,
           workspaceId,
           markedAgentId,
-          success: false,
-          error: message,
-        },
-      });
-    }
-  }
-
-  private async handleAgentMarkUnreadRequest(
-    request: Extract<SessionInboundMessage, { type: "agent.mark_unread.request" }>,
-  ): Promise<void> {
-    const { requestId, agentId } = request;
-    try {
-      const stored = await this.agentStorage.get(agentId);
-      if (!stored) {
-        throw new Error(`Agent not found: ${agentId}`);
-      }
-      await this.agentManager.markAgentUnread(agentId);
-      this.emit({
-        type: "agent.mark_unread.response",
-        payload: {
-          requestId,
-          agentId,
-          success: true,
-          error: null,
-        },
-      });
-    } catch (error) {
-      const message = getErrorMessage(error);
-      this.sessionLogger.error({ err: error, agentId }, "Failed to mark agent unread");
-      this.emit({
-        type: "agent.mark_unread.response",
-        payload: {
-          requestId,
-          agentId,
           success: false,
           error: message,
         },
@@ -16167,23 +16021,6 @@ export class Session {
     await this.agentManager.authorizeAgentMessage?.(sourceAgentId, agentId, actor);
   }
 
-  /** A blocker for a new turn once this calendar month's reported API cost reaches the cap. */
-  private async monthlySpendRefusal(): Promise<string | null> {
-    const limitUsd = this.daemonConfigStore.get().monthlyApiLimitUsd;
-    if (typeof limitUsd !== "number") return null;
-    const now = new Date();
-    try {
-      const { start } = localMonthBounds(now);
-      const summary = await readReplyCosts(this.paseoHome, start);
-      const state = evaluateMonthlyLimit({ limitUsd, summary, now });
-      return state.limited ? spendLimitMessage(state) : null;
-    } catch (error) {
-      // A broken cost ledger must not lock the person out of every chat.
-      this.sessionLogger.warn({ err: error }, "Could not read reply costs for the monthly limit");
-      return null;
-    }
-  }
-
   private async handleSendAgentMessageRequest(
     msg: Extract<SessionInboundMessage, { type: "send_agent_message_request" }>,
   ): Promise<void> {
@@ -16223,15 +16060,6 @@ export class Session {
         this.emit({
           type: "send_agent_message_response",
           payload: { requestId: msg.requestId, agentId, accepted: false, error: modeRefusal },
-        });
-        observeRequestPhase(this.delivery.requestTimings, "serialize");
-        return;
-      }
-      const spendRefusal = await this.monthlySpendRefusal();
-      if (spendRefusal) {
-        this.emit({
-          type: "send_agent_message_response",
-          payload: { requestId: msg.requestId, agentId, accepted: false, error: spendRefusal },
         });
         observeRequestPhase(this.delivery.requestTimings, "serialize");
         return;
@@ -16317,14 +16145,8 @@ export class Session {
         });
       };
       const send = async (beforeDispatch: () => Promise<void>): Promise<"queued" | void> => {
-        // A side question, suggested-replies, prompt-suggestion or draft-guess request must not load or retitle the target conversation.
-        if (
-          !msg.sourceAgentId &&
-          parseSideQuestion(msg.text) === undefined &&
-          !isSuggestedRepliesRequest(msg.text) &&
-          !isPromptSuggestionsRequest(msg.text) &&
-          parseDraftGuessesRequest(msg.text) === undefined
-        ) {
+        // A side question must not load or retitle the target conversation.
+        if (!msg.sourceAgentId && parseSideQuestion(msg.text) === undefined) {
           await this.prepareAgentMessage(agentId, msg.text);
         }
         let result: Awaited<ReturnType<typeof sendPromptToAgent>>;
@@ -16412,9 +16234,6 @@ export class Session {
         !msg.sourceAgentId &&
         requested !== "queue" &&
         parseSideQuestion(msg.text) === undefined &&
-        !isSuggestedRepliesRequest(msg.text) &&
-        !isPromptSuggestionsRequest(msg.text) &&
-        parseDraftGuessesRequest(msg.text) === undefined &&
         this.agentMessages.mustWaitForSlot(agentId, msg.text);
       if (msg.sourceAgentId || requested === "queue" || waitsForSlot) {
         // The queue owns the message until it is delivered, so a retry is answered at once.
@@ -17181,4 +17000,32 @@ function dedupeSlashCommands<T extends { name: string }>(commands: readonly T[])
     unique.push(command);
   }
   return unique;
+}
+
+/** A reviewed Amble registry release artifact as the host's verified add-on download request. */
+function releaseDownloadFor(
+  source: string,
+  artifact: PluginListingDetail["artifact"],
+): AddonDownloadRequest | null {
+  const id = source.split("/")[1];
+  if (
+    !id ||
+    artifact.kind !== "release" ||
+    !artifact.repository ||
+    !artifact.version ||
+    !artifact.tag ||
+    !artifact.asset ||
+    !artifact.checksums ||
+    !artifact.sha256
+  )
+    return null;
+  const base = `${artifact.repository}/releases/download/${artifact.tag}/`;
+  return {
+    id,
+    version: artifact.version,
+    url: `${base}${artifact.asset}`,
+    checksumsUrl: `${base}${artifact.checksums}`,
+    sha256: artifact.sha256,
+    repository: artifact.repository,
+  };
 }

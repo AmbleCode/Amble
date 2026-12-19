@@ -171,9 +171,9 @@
     "id": "research-marimo",
     "category": "plugin",
     "name": "marimo Notebooks",
-    "version": "0.1.2",
+    "version": "0.1.4",
     "directory": "plugin-examples/research-marimo",
-    "releaseTag": "research-marimo-v0.1.2",
+    "releaseTag": "research-marimo-v0.1.4",
     "license": "Apache-2.0",
     "summary": "Find reactive Python notebooks and open the marimo editor on the host desktop.",
     "overview": [
@@ -189,9 +189,9 @@
       "Includes inherited foundation material under Apache-2.0, Copyright (c) 2025-present Mohamed Boudra; the licence text is kept in LICENSE-PASEO.txt. The Amble integration code is covered by the Amble licence."
     ],
     "status": "source",
-    "reason": "Release 0.1.2 is prepared from the Apache-2.0 source; the plugin release lane provides its package and checksum. Installed Amble acceptance is pending. The editor is limited to the same computer's desktop.",
+    "reason": "Release 0.1.4 is published from the add-on's own repository with its package and checksum. Installed Amble acceptance is pending. The editor is limited to the same computer's desktop.",
     "requirements": [
-      "Requires foundation >=0.11.2 <0.12.0, the public workspace-files API and Owner access.",
+      "Requires foundation >=0.11.2 <1.0.0, the public workspace-files API and Owner access.",
       "Install a compatible Python and marimo on the host yourself. The plugin neither installs them nor changes PATH. Paired phones can control notebooks but cannot open this editor."
     ],
     "setup": [
@@ -205,9 +205,9 @@
     "id": "video-editor",
     "category": "addon",
     "name": "Video editor",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "directory": "extensions/video-editor",
-    "releaseTag": "video-editor-v0.2.0",
+    "releaseTag": "video-editor-v0.2.1",
     "license": "Apache-2.0",
     "summary": "Edit imported footage in the workspace panel, with Amble agents operating the same project.",
     "overview": [
@@ -223,7 +223,7 @@
       "The previous editor, project model, history and Amble agent tools are original Amble code except where their NOTICE.md credits adapted MIT work. Full licences and source offers are in the package's THIRD-PARTY-NOTICES.md and NOTICE.md."
     ],
     "status": "source",
-    "reason": "Release 0.2.0 is prepared from AmbleCode/amble-video-editor; package checks and packaged desktop tests on Linux, Windows and macOS pass. The full editor needs a desktop app that serves add-on interfaces; older apps keep the previous editor.",
+    "reason": "Release 0.2.1 is published from AmbleCode/amble-video-editor on OpenReel 2.0.2; package checks and packaged desktop tests on Linux, Windows and macOS pass. The full editor needs a desktop app that serves add-on interfaces; older apps keep the previous editor.",
     "requirements": [
       "Requires foundation >=0.11.2 <1.0.0 and Amble >=0.1.9 <1.0.0. The full editor interface needs a desktop app that serves add-on interfaces; browsers, phones and older desktop apps keep the previous editor.",
       "Owner access to the selected computer is required to install, enable and use it. The add-on carries its caption and segmentation models (about 80 MB download, 150 MB archive limit)."
@@ -377,7 +377,8 @@
         }
       ],
       "agentUses": [
-        "Inspect clips and capabilities, apply timeline edits, undo or redo changes, and start or check an export while the editor is available."
+        "Inspect clips and capabilities, apply timeline edits, undo or redo changes, and start or check an export while the editor is available.",
+        "Detect captions, silences and beats in a clip from chat while the editor panel is open, then apply the result as one undoable edit."
       ]
     }
   },
@@ -385,9 +386,9 @@
     "id": "amble-design",
     "category": "addon",
     "name": "Amble Design",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "directory": "extensions/amble-design",
-    "releaseTag": "amble-design-v0.2.0",
+    "releaseTag": "amble-design-v0.2.1",
     "license": "Apache-2.0",
     "summary": "Turn a brief into an editable HTML design in the workspace panel while Amble agents edit the same artifacts.",
     "overview": [
@@ -403,7 +404,7 @@
       "Bundled design systems, craft rulebooks, templates, skills and scaffolds come from OpenDesign (Apache-2.0) and Open CoDesign (MIT) at pinned commits, plus templates converted from Amble Marketplace listings. Full notices and licence texts are in the package."
     ],
     "status": "source",
-    "reason": "Release 0.2.0 is prepared from AmbleCode/amble-design; package checks and packaged desktop tests on Linux, Windows and macOS pass.",
+    "reason": "Release 0.2.1 is published from AmbleCode/amble-design on the latest Open CoDesign source; package checks and packaged desktop tests on Linux, Windows and macOS pass.",
     "requirements": [
       "Requires foundation >=0.11.2 <1.0.0 and Amble >=0.1.9 <1.0.0. Agent tools require a host advertising Amble extension tools.",
       "Owner access to the selected computer is required to install, enable and use it. The live preview runs in Amble desktop or a browser; phones show an availability state. The desktop app's isolated preview frame is needed for design scripts in previews."

@@ -276,10 +276,24 @@ test('an add-on with its own repository is never written from here', (t) => {
   const { root } = releasedElsewhere(t);
   assert.throws(() => main(['standalone', '--id', 'demo', '--dir', root], root), /nothing is mirrored/);
   const real = fileURLToPath(new URL('..', import.meta.url));
-  for (const id of ['amble-design', 'video-editor']) {
-    assert.equal(publishedSource(real, id).repository, `AmbleCode/amble-${id === 'video-editor' ? id : 'design'}`);
+  const ownRepositories = {
+    'amble-design': 'AmbleCode/amble-design',
+    'video-editor': 'AmbleCode/amble-video-editor',
+    'terminal-appearance': 'AmbleCode/amble-terminal-appearance',
+    'github-panel': 'AmbleCode/amble-github-panel',
+    'vscodium-ide': 'AmbleCode/amble-vscodium-ide',
+    'amble-notebooks': 'AmbleCode/amble-notebooks',
+    'craft-anything': 'AmbleCode/amble-craft-anything',
+    'amble-organization': 'AmbleCode/amble-organization',
+    'research-marimo': 'AmbleCode/amble-research-marimo',
+  };
+  const inventory = JSON.parse(readFileSync(join(real, INVENTORY), 'utf8'));
+  for (const [id, repository] of Object.entries(ownRepositories)) {
+    const source = publishedSource(real, id);
+    const product = inventory.products.find((candidate) => candidate.id === id);
+    assert.equal(source.repository, repository);
+    assert.equal(source.tag, `v${product.version}`);
   }
-  assert.equal(publishedSource(real, 'github-panel'), null);
 });
 
 test('a version already offered to apps is refused, and so is an unreadable feed', async (t) => {

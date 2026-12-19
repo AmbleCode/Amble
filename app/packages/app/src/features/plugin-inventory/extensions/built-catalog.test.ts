@@ -14,9 +14,6 @@ test("every built product stays discoverable without host compatibility or regis
     "amble-notebooks",
     "craft-anything",
     "amble-organization",
-    "code-safety",
-    "computer-health",
-    "git-history",
   ]);
   expect(new Set(builtExtensions.map((entry) => entry.id)).size).toBe(builtExtensions.length);
 });
@@ -48,9 +45,6 @@ test("product search and desktop platform filters retain package identity and li
     "amble-notebooks",
     "craft-anything",
     "amble-organization",
-    "code-safety",
-    "computer-health",
-    "git-history",
   ]);
   expect(filterBuiltExtensions("reactive python", "macos").map((entry) => entry.id)).toEqual([
     "research-marimo",
@@ -72,7 +66,8 @@ test("unpublished and held products retain concrete setup and release limits", (
     expect(["source", "held"]).toContain(entry.status);
     expect(entry).not.toHaveProperty("download");
   }
-  // Every product now reports a published source status; no built-in product is held.
+  // No curated product is held: marimo's stale hold was lifted and its current package is
+  // published from its own repository.
   expect(
     builtExtensions.filter((entry) => entry.status === "held").map((entry) => entry.id),
   ).toEqual([]);

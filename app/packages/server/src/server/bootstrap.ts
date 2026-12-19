@@ -645,6 +645,7 @@ import { refusePublicTunnelTarget } from "./network-tunnel/index.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { BundledAddonLoader } from "./plugins/builtin/addons.js";
 import { ManagedPluginSources } from "./plugins/managed-source.js";
+import { AMBLE_PLUGINS_REGISTRY_URL } from "./plugins/managed-source/registry.js";
 
 const MCP_DEBUG_BATCH_LIMIT = 10;
 const MCP_DEBUG_SECRET = "[redacted]";
@@ -1308,7 +1309,7 @@ async function assemblePaseoDaemon({
     usageNow: dependencies.usageSourcesNow,
     managedSources: new ManagedPluginSources(config.paseoHome, {
       registries: config.pluginRegistries,
-      defaultUrl: config.pluginRegistryUrl,
+      defaultUrl: config.pluginRegistryUrl?.trim() || AMBLE_PLUGINS_REGISTRY_URL,
     }),
     builtinPlugins: resolveBuiltinPluginLoader(dependencies),
     bundledAddons: resolveBundledAddonLoader(dependencies),
